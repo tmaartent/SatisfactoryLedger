@@ -75,16 +75,21 @@ internal static class EvalGuardrails
         }
         else
         {
+            problems.AddRange(ExplanationChecks.All.Where(check => !baseline.PassRates.ContainsKey(check))
+                .Select(check => $"The baseline has no pass rate for {ExplanationChecks.NameOf(check)}: write it anew with --baseline."));
+            problems.AddRange(baseline.PassRates.Where(rate => rate.Value is < 0 or > 1)
+                .Select(rate => $"The baseline's {ExplanationChecks.NameOf(rate.Key)} isn't a pass rate."));
             problems.AddRange(baseline.PassRates
-                .Where(rate => !ExplanationChecks.All.Contains(rate.Key) || rate.Value is < 0 or > 1)
-                .Select(rate => $"The baseline's {rate.Key} isn't a check's pass rate."));
-            problems.AddRange(baseline.PassRates
-                .Where(rate => newest.PassRates.GetValueOrDefault(rate.Key) < rate.Value - Rounding)
-                .Select(rate => $"{name}: {rate.Key} passes {newest.PassRates.GetValueOrDefault(rate.Key):P0}, below the baseline's {rate.Value:P0}."));
+                .Where(rate => newest.PassRates.TryGetValue(rate.Key, out double now) && now < rate.Value - Rounding)
+                .Select(rate => $"{name}: {ExplanationChecks.NameOf(rate.Key)} passes {newest.PassRates[rate.Key]:P0}, below the baseline's {rate.Value:P0}."));
         }
 
+        List<string> flaky = [.. newest.Cases.Where(result => result.Flaky.Count > 0)
+            .Select(result => $"{result.Name} ({string.Join(", ", result.Flaky.Select(ExplanationChecks.NameOf))})")];
         string held = baseline is null ? "no baseline" : $"the baseline of {baseline.Run}";
-        return new GuardrailReport(problems, $"{runs.Count} run(s); the newest, {name}, held to {held}.");
+        return new GuardrailReport(
+            problems,
+            $"{runs.Count} run(s); the newest, {name}, held to {held}." + (flaky.Count == 0 ? "" : $" Flaky: {string.Join("; ", flaky)}."));
     }
 
     /// <summary>Why a run isn't valid: each problem, none when it is.</summary>
@@ -95,18 +100,42 @@ internal static class EvalGuardrails
             yield return $"\"{result.Name}\" has {result.Answers.Count} answers for {run.Repeats} repeats.";
         }
 
-        foreach (string check in ExplanationChecks.All)
+        foreach (Check check in ExplanationChecks.All)
         {
             if (run.Cases.SelectMany(result => result.Answers).Any(answer => !answer.Checks.ContainsKey(check)))
             {
-                yield return $"an answer has no outcome for {check}.";
+                yield return $"an answer has no outcome for {ExplanationChecks.NameOf(check)}.";
+            }
+
+            if (!run.PassRates.ContainsKey(check))
+            {
+                yield return $"it has no pass rate for {ExplanationChecks.NameOf(check)}.";
             }
         }
 
-        IReadOnlyDictionary<string, double> rates = EvalRun.RatesOf(run.Cases, ExplanationChecks.All);
-        foreach ((string check, double rate) in rates.Where(rate => Math.Abs(run.PassRates.GetValueOrDefault(rate.Key, -1) - rate.Value) > Rounding))
+        foreach (string problem in Unfollowed(run.PassRates, EvalRun.RatesOf([.. run.Cases.SelectMany(result => result.Answers)])))
         {
-            yield return $"its {check} pass rate doesn't follow from its answers ({rate:P0}).";
+            yield return $"its {problem}";
+        }
+
+        foreach (CaseResult result in run.Cases)
+        {
+            IReadOnlyDictionary<Check, double> rates = EvalRun.RatesOf(result.Answers);
+            foreach (string problem in Unfollowed(result.PassRates, rates))
+            {
+                yield return $"\"{result.Name}\": its {problem}";
+            }
+
+            if (!result.Flaky.Order().SequenceEqual(CaseResult.FlakyIn(rates).Order()))
+            {
+                yield return $"\"{result.Name}\": its flaky checks don't follow from its answers.";
+            }
         }
     }
+
+    /// <summary>The pass rates recorded that differ from those the answers give.</summary>
+    private static IEnumerable<string> Unfollowed(IReadOnlyDictionary<Check, double> recorded, IReadOnlyDictionary<Check, double> answers) =>
+        answers
+            .Where(rate => recorded.TryGetValue(rate.Key, out double written) && Math.Abs(written - rate.Value) > Rounding)
+            .Select(rate => $"{ExplanationChecks.NameOf(rate.Key)} pass rate doesn't follow from its answers ({rate.Value:P0}).");
 }

@@ -17,7 +17,6 @@
     <InternalsVisibleTo Include="SatisfactoryLedger.Assistant.Tests" />
     <!-- The eval set calls the explaining code itself, so the prompt it grades is the real one (ADR-0035). -->
     <InternalsVisibleTo Include="SatisfactoryLedger.Assistant.Evals" />
-    <InternalsVisibleTo Include="SatisfactoryLedger.Assistant.Evals.Tests" />
   </ItemGroup>
 
 </Project>

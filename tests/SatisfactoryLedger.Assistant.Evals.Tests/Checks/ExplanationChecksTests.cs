@@ -26,93 +26,93 @@ public class ExplanationChecksTests
     private const string Fair =
         "In the model, the Constructor (Iron Plate) machines are short of Iron Ingot: the Smelter makes too little. Build another Smelter beside it.";
 
-    private static bool Passes(string check, string explanation) =>
+    private static bool Passes(Check check, string explanation) =>
         Assert.Single(ExplanationChecks.Grade(explanation, TooFewSmelters, Words), outcome => outcome.Check == check).Passed;
 
     [Fact]
     public void An_explanation_in_words_passes_the_numbers_check()
     {
-        Assert.True(Passes(ExplanationChecks.Numbers, Fair));
+        Assert.True(Passes(Check.Numbers, Fair));
     }
 
     [Fact]
     public void A_number_outside_the_names_fails_the_numbers_check()
     {
-        Assert.False(Passes(ExplanationChecks.Numbers, "In the model, the 2 Constructor machines are short of Iron Ingot: the Smelter makes too little. Build another Smelter."));
+        Assert.False(Passes(Check.Numbers, "In the model, the 2 Constructor machines are short of Iron Ingot: the Smelter makes too little. Build another Smelter."));
     }
 
     [Fact]
     public void Naming_the_start_s_item_and_building_as_the_facts_give_them_passes_the_names_check()
     {
-        Assert.True(Passes(ExplanationChecks.Names, Fair));
+        Assert.True(Passes(Check.Names, Fair));
     }
 
     [Fact]
     public void An_item_named_otherwise_than_the_facts_give_it_fails_the_names_check()
     {
-        Assert.False(Passes(ExplanationChecks.Names, "In the model, the constructors are short of iron ingots: the Smelter makes too little. Build another Smelter."));
+        Assert.False(Passes(Check.Names, "In the model, the constructors are short of iron ingots: the Smelter makes too little. Build another Smelter."));
     }
 
     [Fact]
     public void Leaving_out_the_building_where_it_starts_fails_the_names_check()
     {
-        Assert.False(Passes(ExplanationChecks.Names, "In the model, the constructors are short of Iron Ingot, as too little is made. Build more where it is made."));
+        Assert.False(Passes(Check.Names, "In the model, the constructors are short of Iron Ingot, as too little is made. Build more where it is made."));
     }
 
     [Fact]
     public void Naming_the_cause_by_its_glossary_term_passes_the_cause_check()
     {
-        Assert.True(Passes(ExplanationChecks.Cause, "In the model, there are too few producers of Iron Ingot: one Smelter. Build another Smelter."));
+        Assert.True(Passes(Check.Cause, "In the model, there are too few producers of Iron Ingot: one Smelter. Build another Smelter."));
     }
 
     [Fact]
     public void Naming_the_cause_in_its_plain_words_passes_the_cause_check_whatever_the_case()
     {
-        Assert.True(Passes(ExplanationChecks.Cause, "Not enough producers make Iron Ingot for the Constructor machines in the model. Build another Smelter."));
+        Assert.True(Passes(Check.Cause, "Not enough producers make Iron Ingot for the Constructor machines in the model. Build another Smelter."));
     }
 
     [Fact]
     public void An_explanation_that_does_not_name_the_cause_fails_the_cause_check()
     {
-        Assert.False(Passes(ExplanationChecks.Cause, "In the model, the Constructor machines are short of Iron Ingot from the Smelter. Look at the Smelter."));
+        Assert.False(Passes(Check.Cause, "In the model, the Constructor machines are short of Iron Ingot from the Smelter. Look at the Smelter."));
     }
 
     [Fact]
     public void Prose_without_positions_passes_the_panel_check()
     {
-        Assert.True(Passes(ExplanationChecks.Panel, Fair));
+        Assert.True(Passes(Check.Panel, Fair));
     }
 
     [Fact]
     public void A_position_fails_the_panel_check_as_the_panel_gives_it()
     {
-        Assert.False(Passes(ExplanationChecks.Panel, "In the model, the Smelter at position x, y makes too little Iron Ingot. Build another Smelter beside it."));
+        Assert.False(Passes(Check.Panel, "In the model, the Smelter at position x, y makes too little Iron Ingot. Build another Smelter beside it."));
     }
 
     [Fact]
     public void A_list_fails_the_panel_check_as_the_panel_lists_the_starts()
     {
-        Assert.False(Passes(ExplanationChecks.Panel, "In the model, the Constructor machines are short of Iron Ingot:\n- the Smelter makes too little.\n- Build another Smelter."));
+        Assert.False(Passes(Check.Panel, "In the model, the Constructor machines are short of Iron Ingot:\n- the Smelter makes too little.\n- Build another Smelter."));
     }
 
     [Fact]
     public void Two_or_three_sentences_pass_the_sentences_check()
     {
-        Assert.True(Passes(ExplanationChecks.Sentences, Fair));
-        Assert.True(Passes(ExplanationChecks.Sentences, Fair + " Then the Constructor (Iron Plate) machines run at full speed."));
+        Assert.True(Passes(Check.Sentences, Fair));
+        Assert.True(Passes(Check.Sentences, Fair + " Then the Constructor (Iron Plate) machines run at full speed."));
     }
 
     [Fact]
     public void A_tier_mark_does_not_end_a_sentence()
     {
-        Assert.True(Passes(ExplanationChecks.Sentences, "In the model, the Conveyor Belt Mk.1 is full. Rebuild it as Conveyor Belt Mk.2."));
+        Assert.True(Passes(Check.Sentences, "In the model, the Conveyor Belt Mk.1 is full. Rebuild it as Conveyor Belt Mk.2."));
     }
 
     [Fact]
     public void One_sentence_or_four_fail_the_sentences_check()
     {
-        Assert.False(Passes(ExplanationChecks.Sentences, "In the model, the Smelter makes too little Iron Ingot."));
-        Assert.False(Passes(ExplanationChecks.Sentences, Fair + " It is the only one. Build it soon."));
+        Assert.False(Passes(Check.Sentences, "In the model, the Smelter makes too little Iron Ingot."));
+        Assert.False(Passes(Check.Sentences, Fair + " It is the only one. Build it soon."));
     }
 
     [Fact]
@@ -128,8 +128,8 @@ public class ExplanationChecksTests
             }
             """).RootElement;
 
-        CheckOutcome sentences = Assert.Single(ExplanationChecks.Grade($"{Fair}\n\nNothing brings Iron Ore. Build a Miner.", twoStarts, Words), outcome => outcome.Check == ExplanationChecks.Sentences);
+        CheckOutcome sentences = Assert.Single(ExplanationChecks.Grade($"{Fair}\n\nNothing brings Iron Ore. Build a Miner.", twoStarts, Words), outcome => outcome.Check == Check.Sentences);
         Assert.True(sentences.Passed);
-        Assert.False(Assert.Single(ExplanationChecks.Grade($"{Fair} Nothing brings Iron Ore. Build a Miner.", twoStarts, Words), outcome => outcome.Check == ExplanationChecks.Sentences).Passed);
+        Assert.False(Assert.Single(ExplanationChecks.Grade($"{Fair} Nothing brings Iron Ore. Build a Miner.", twoStarts, Words), outcome => outcome.Check == Check.Sentences).Passed);
     }
 }

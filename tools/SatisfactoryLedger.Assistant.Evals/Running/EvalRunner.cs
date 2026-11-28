@@ -33,15 +33,22 @@ internal static class EvalRunner
                     repeat,
                     last.Text,
                     timed.Take(),
-                    outcomes.ToDictionary(outcome => outcome.Check, outcome => outcome.Passed, StringComparer.Ordinal),
-                    outcomes.Where(outcome => outcome.Why is not null).ToDictionary(outcome => outcome.Check, outcome => outcome.Why!, StringComparer.Ordinal)));
-                Console.WriteLine($"{evalCase.Name} #{repeat}: {string.Join(" ", outcomes.Select(outcome => $"{outcome.Check} {(outcome.Passed ? "pass" : "FAIL")}"))}");
+                    outcomes.ToDictionary(outcome => outcome.Check, outcome => outcome.Passed),
+                    outcomes.Where(outcome => outcome.Why is not null).ToDictionary(outcome => outcome.Check, outcome => outcome.Why!)));
+                Console.WriteLine($"{evalCase.Name} #{repeat}: {string.Join(" ", outcomes.Select(outcome => $"{ExplanationChecks.NameOf(outcome.Check)} {(outcome.Passed ? "pass" : "FAIL")}"))}");
             }
 
-            results.Add(new CaseResult(evalCase.Name, evalCase.Story, last!.Facts.Answer, answers));
+            CaseResult result = CaseResult.Of(evalCase.Name, evalCase.Story, last!.Facts.Answer, answers);
+            if (result.Flaky.Count > 0)
+            {
+                Console.WriteLine($"{evalCase.Name} is flaky: {string.Join(", ", result.Flaky.Select(ExplanationChecks.NameOf))}.");
+            }
+
+            results.Add(result);
         }
 
-        return new EvalRun(
-            EvalResults.ExplainAFinding, started, modelName, ExplanationPrompt.Fingerprint, repeats, results, EvalRun.RatesOf(results, ExplanationChecks.All));
+        // Of every case, also for a trial of one: what the guardrail compares with.
+        string fingerprint = await EvalFingerprint.OfAsync(EvalCases.All, cancellationToken);
+        return EvalRun.Of(started, modelName, fingerprint, repeats, results);
     }
 }

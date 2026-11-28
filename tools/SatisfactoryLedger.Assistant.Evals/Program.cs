@@ -1,9 +1,9 @@
 using Microsoft.Extensions.AI;
 
 using SatisfactoryLedger.Assistant.Evals.Cases;
+using SatisfactoryLedger.Assistant.Evals.Checks;
 using SatisfactoryLedger.Assistant.Evals.Results;
 using SatisfactoryLedger.Assistant.Evals.Running;
-using SatisfactoryLedger.Assistant.Explaining;
 
 namespace SatisfactoryLedger.Assistant.Evals;
 
@@ -28,7 +28,9 @@ internal static class Program
         }
 
         IReadOnlyList<EvalCase> cases = options.Case is null ? EvalCases.All : [EvalCases.Named(options.Case)];
-        EvalResults results = options.Results is null ? EvalResults.Committed(EvalResults.ExplainAFinding) : new EvalResults(options.Results);
+        // A trial of one case goes to the git-ignored trials/, never among the runs the guardrail reads.
+        EvalResults committed = EvalResults.Committed(EvalResults.ExplainAFinding);
+        EvalResults results = options.Results is not null ? new EvalResults(options.Results) : options.Case is null ? committed : committed.Trials();
         using var cancellation = new CancellationTokenSource();
         Console.CancelKeyPress += (_, press) =>
         {
@@ -42,7 +44,7 @@ internal static class Program
 
         string file = results.Write(run);
         Console.WriteLine($"Written: {file}");
-        Console.WriteLine(string.Join(Environment.NewLine, run.PassRates.Select(rate => $"  {rate.Key}: {rate.Value:P0}")));
+        Console.WriteLine(string.Join(Environment.NewLine, run.PassRates.Select(rate => $"  {ExplanationChecks.NameOf(rate.Key)}: {rate.Value:P0}")));
         if (options.Baseline)
         {
             results.WriteBaseline(new Baseline(Path.GetFileName(file), run.PassRates));
@@ -50,7 +52,7 @@ internal static class Program
         }
 
         // What CI will say of it once committed.
-        GuardrailReport report = EvalGuardrails.Check(results, ExplanationPrompt.Fingerprint, [.. EvalCases.All.Select(evalCase => evalCase.Name)]);
+        GuardrailReport report = EvalGuardrails.Check(results, run.PromptFingerprint, [.. EvalCases.All.Select(evalCase => evalCase.Name)]);
         Console.WriteLine(report.Summary);
         Console.WriteLine(report.Problems.Count == 0 ? "The guardrails hold." : string.Join(Environment.NewLine, report.Problems.Select(problem => $"  {problem}")));
         return 0;

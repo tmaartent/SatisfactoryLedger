@@ -2,23 +2,19 @@ using System.Text.Json;
 
 using SatisfactoryLedger.Assistant.Evals.Cases;
 using SatisfactoryLedger.Assistant.Evals.Checks;
-using SatisfactoryLedger.Assistant.Explaining;
 
 namespace SatisfactoryLedger.Assistant.Evals.Tests.Cases;
 
 /// <summary>
 /// The cases are what they claim (ADR-0035): each world's trace, through the real MCP server and the Assistant's own
-/// explaining code, gives the starts the case expects. A model isn't asked: a fixed answer stands in for it.
+/// explaining code, gives the starts the case expects. A model isn't asked: a fixed answer stands in for it (<see cref="PromptRecorder"/>).
 /// </summary>
 public class EvalCasesTests
 {
     public static TheoryData<string> Names => [.. EvalCases.All.Select(evalCase => evalCase.Name)];
 
-    private static async Task<ExplanationResponse> ExplainAsync(EvalCase evalCase)
-    {
-        await using CaseTools tools = await CaseTools.StartAsync(evalCase.World(), TestContext.Current.CancellationToken);
-        return await new FindingExplainer(tools.Client).ExplainAsync(evalCase.Request, new FixedChatClient(), TestContext.Current.CancellationToken);
-    }
+    private static async Task<JsonElement> FactsAsync(EvalCase evalCase) =>
+        (await CasePrompts.OfAsync(evalCase, TestContext.Current.CancellationToken)).Facts;
 
     [Theory]
     [MemberData(nameof(Names))]
@@ -26,11 +22,11 @@ public class EvalCasesTests
     {
         EvalCase evalCase = EvalCases.Named(name);
 
-        ExplanationResponse explanation = await ExplainAsync(evalCase);
+        JsonElement facts = await FactsAsync(evalCase);
 
         Assert.Equal(
             evalCase.Expected,
-            explanation.Facts.Answer.GetProperty("starts").EnumerateArray()
+            facts.GetProperty("starts").EnumerateArray()
                 .Select(start => new ExpectedStart(start.GetProperty("causeTerm").GetString()!, start.GetProperty("item").GetString()!)));
     }
 
@@ -38,9 +34,9 @@ public class EvalCasesTests
     [MemberData(nameof(Names))]
     public async Task A_case_s_facts_name_every_building_recipe_and_item_as_the_game_does(string name)
     {
-        ExplanationResponse explanation = await ExplainAsync(EvalCases.Named(name));
+        JsonElement facts = await FactsAsync(EvalCases.Named(name));
 
-        Assert.DoesNotContain("_C\"", JsonSerializer.Serialize(explanation.Facts.Answer), StringComparison.Ordinal);
+        Assert.DoesNotContain("_C\"", JsonSerializer.Serialize(facts), StringComparison.Ordinal);
     }
 
     [Fact]

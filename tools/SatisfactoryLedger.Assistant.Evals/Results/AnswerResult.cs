@@ -1,3 +1,5 @@
+using SatisfactoryLedger.Assistant.Evals.Checks;
+
 namespace SatisfactoryLedger.Assistant.Evals.Results;
 
 /// <summary>
@@ -8,6 +10,6 @@ internal sealed record AnswerResult(
     int Repeat,
     string Text,
     IReadOnlyList<long> LatencyMilliseconds,
-    IReadOnlyDictionary<string, bool> Checks,
-    IReadOnlyDictionary<string, string> Why,
+    IReadOnlyDictionary<Check, bool> Checks,
+    IReadOnlyDictionary<Check, string> Why,
     Judgement? Judgement = null);

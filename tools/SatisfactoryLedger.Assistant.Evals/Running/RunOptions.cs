@@ -17,11 +17,11 @@ internal sealed record RunOptions(
         Runs the eval set of explain a finding against Qwen on Ollama (ADR-0035) and writes the run.
         Needs Docker with the GPU, and the AppHost's Ollama volume with the model in it.
 
-          --case <name>     only this case: a try, not a run to commit
+          --case <name>     only this case: a trial, written to the git-ignored trials/
           --repeats <n>     answers per case (3)
           --model <name>    the Ollama model (qwen2.5:7b, as the AppHost runs)
           --volume <name>   the AppHost's Ollama volume, when there's more than one
-          --results <dir>   where to write the run (evals/explain-a-finding)
+          --results <dir>   where to write the run (evals/explain-a-finding, or its trials/)
           --baseline        also write the run's pass rates as the new baseline
         """;
 

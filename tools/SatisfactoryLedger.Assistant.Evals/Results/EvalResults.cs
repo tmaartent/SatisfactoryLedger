@@ -1,5 +1,6 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace SatisfactoryLedger.Assistant.Evals.Results;
 
@@ -16,6 +17,8 @@ internal sealed class EvalResults(string folder)
     {
         WriteIndented = true,
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        // The checks by name ("numbers"), as values and as keys.
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
     };
 
     public string Folder { get; } = folder;
@@ -26,6 +29,11 @@ internal sealed class EvalResults(string folder)
 
     /// <summary>A feature's results as committed: evals/&lt;feature&gt;/ at the repository's root.</summary>
     public static EvalResults Committed(string feature) => new(Path.Combine(RepositoryRoot(), "evals", feature));
+
+    /// <summary>
+    /// Where a trial of some cases goes (--case): beside the runs, git-ignored, so the guardrail never reads it.
+    /// </summary>
+    public EvalResults Trials() => new(Path.Combine(Folder, "trials"));
 
     /// <summary>The runs' files, oldest first: their names are when each started, in UTC.</summary>
     public IReadOnlyList<string> RunFiles() =>
