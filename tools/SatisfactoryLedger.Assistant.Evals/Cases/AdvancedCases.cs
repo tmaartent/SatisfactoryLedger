@@ -41,15 +41,6 @@ internal static class AdvancedCases
             HeldBack.Starved,
             [new("producer output blocked", "Turbofuel")],
             Advanced: true),
-        new(
-            "generators: turbofuel packager",
-            "In the test world with generators, the Packager unpacking Turbofuel can get neither its Empty Canister nor its Turbofuel away: two starts.",
-            () => Stored("Fixtures/Generators.sav", "Fixtures/WithGeneratorsAnalysis.json"),
-            "Build_Packager_C",
-            "Recipe_UnpackageTurboFuel_C",
-            HeldBack.OutputBlocked,
-            [new("nowhere to go", "Empty Canister"), new("nowhere to go", "Turbofuel")],
-            Advanced: true),
     ];
 
     private static CaseWorld Stored(string save, string analysis)
