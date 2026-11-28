@@ -1,0 +1,78 @@
+# Step 134 · An eval set for the Assistant's explanations
+
+AI enhancement 2 (`docs/domain/ai-enhancements.md`), for *explain a finding* (ADR-0030); issue #92, grilled 2026-11-28; ADR-0035. Steps 1 to 5 of the spec's order: the ADR and the glossary lines, the checks, the cases, the runner, the results and the guardrails. Step 6, the first full run judged as the baseline, needs the GPU and is done with the owner. Branch `impl/92`, on `feat/assistant-evals`.
+
+## Design
+
+- **Its own module, a tool:** `tools/SatisfactoryLedger.Assistant.Evals`, a console app beside the map tool (ADR-0015's pattern). No part of the app references it; an architecture test (`SourceLayoutTests.Only_the_eval_tool_s_own_tests_reference_it`) keeps it so. CI builds it and runs its tests, never it. Four parts:
+  - **The checks** (`Checks/`): `ExplanationChecks.Grade(explanation, facts, words)` gives one `CheckOutcome` per check, pass or fail with why: *numbers* (the Assistant's own `NumberCheck`), *names* (each start's item and the building where it starts, as the facts give them), *cause* (the glossary term or its In plain words), *panel* (no positions, no list), *sentences* (a paragraph per start, two or three sentences each, no Markdown). `PlainWords` reads the cause wordings from the glossary's Cause entry.
+  - **The cases** (`Cases/`): an `EvalCase` is a name, a story, a world, the machines to explain by class name, what holds them back, and the starts expected. `PredictableCases` has one per cause term, each a `SmallWorld` built in code: what a save would say, stored with `EvalCatalog`, and its analysis set by hand. `AdvancedCases` reads the stored test worlds (`Development.sav`, `Generators.sav`) with their stored analyses; one has two starts.
+  - **The facts:** `CaseTools` hosts the real MCP server in memory (`AddLedgerMcp`, `UseTestServer`) and hands the Assistant's own `LedgerToolsClient` to its `FindingExplainer`. The MCP server's API is a `CaseLedger`, an `HttpMessageHandler` that answers the snapshot, the Catalog's names and the traces; the traces are the World module's own `SnapshotTraces`, written as the API writes JSON.
+  - **The runner** (`Running/`, `Program.cs`): `OllamaContainer` starts Ollama through Testcontainers with the GPU, on the AppHost's model volume; `EvalRunner` explains each case three times, timing each call (`TimedChatClient`), and grades each answer.
+  - **The results** (`Results/`): an `EvalRun` per run in `evals/explain-a-finding/runs/<started, UTC>.json`, beside `baseline.json`. `EvalGuardrails.Check` is what CI asks.
+- **The Assistant's interface:** one member more, `ExplanationPrompt.Fingerprint`, a SHA-256 of the prompt's rules, which the runner records and the guardrail compares. Its callers are the eval tool and its tests, not `src/`: the spec puts it in the explaining code so both compute it the same way, against the standard that every member in `src/` has a caller there. The HTTP API and what a player sees don't change. The Assistant and the World module each name the tool in an `InternalsVisibleTo`.
+- **The glossary:** an **In plain words:** line for each of the 15 cause terms, under the Cause entry, and the terms **Eval case**, **Check**, **Eval run** (with the fingerprint and the judge) and **Baseline**.
+- **Deletion test:**
+  - Delete `ExplanationChecks`, and the runner and a judge grade by hand again: the five rules of ADR-0030's prompt that code can decide are written once, here.
+  - Delete `PlainWords`, and the wordings move into the checks, where the glossary and the eval can drift apart: ADR-0035 says they mustn't.
+  - Delete `CaseLedger` and `CaseTools`, and the runner needs the real API on PostgreSQL and RabbitMQ in containers, which can't import a world built in code. They are shallow, adapters, but the only way in for a small world.
+  - Delete `SmallWorld`, and fifteen cases build `SavedWorld`s and `AnalysisDocument`s in full. It is shallow too: a builder.
+  - Delete `EvalGuardrails`, and CI can't tell an unevaluated prompt from an evaluated one.
+- **Seams (agreed in the spec):** the checks, tested with fixed answers, one test per check passing and failing, reading In plain words included; the guardrails over fixed results files, in the normal `dotnet test` run; the runner only built in CI. One test class beyond those, named as a choice below: `EvalCasesTests`.
+
+## How it was built
+
+1. **The ADR and the glossary** first, two `docs:` commits. ADR-0035 is in the shape of ADR-0030 and *Accepted*, as the owner decided its points on 2026-11-28; the In plain words wordings are drafts for the owner to review in the PR.
+2. **The checks, one slice at a time**, each red before green. The first test, *an explanation in words passes the numbers check*, failed on a `NotImplementedException`. Then the names check (passing, an item named otherwise, the building left out), the cause check with `PlainWords` (by the term, by its plain words in any case, not named), the panel and the sentences checks (a tier mark's point isn't a full stop; two starts need two paragraphs). `PlainWordsTests` reads a glossary fixture and, once, the real `GLOSSARY.md`: every cause term the entry lists has its wordings. 18 tests.
+3. **The cases.** `EvalCasesTests` asks the real MCP server and the Assistant's `FindingExplainer`, with a fixed chat client, for each case: its trace gives the starts expected, and no class name (`…_C`) reaches the facts. All 15 predictable cases gave their cause the first time; the advanced cases' expected starts were read from the trace and written in (a characterisation, for cases from a real world). 40 tests.
+4. **The runner**, without a test of its own, as agreed. One run of one case against Qwen proved it (below).
+5. **The guardrails**, red first: *with no run committed yet, the guardrails pass and say so* failed on a `NotImplementedException`; then a run at the baseline, a check below it, only the newest held to it, another prompt, no baseline, a case missing, pass rates that don't follow from the answers, too few answers for the repeats, and the committed results. 10 tests.
+
+**One case against Qwen, to prove the runner** (not committed): `dotnet run --project tools/SatisfactoryLedger.Assistant.Evals -- --case "too few producers" --repeats 1 --volume satisfactoryledger.apphost-8efc104d2d-ollama-ollama --results <scratch>`. Ollama started on the GPU from the AppHost's volume in about 5 s, the answer took 6.9 s. Qwen wrote: *"The Constructor (Iron Plate) machines are short of Iron Ingot because there are too few Smelter machines producing Iron Ingot. The Smelter machines run at full speed and all of their output arrives at the Constructor machines, but there aren't enough of them to meet the demand."* Numbers, names, panel and sentences passed; the cause failed, as "too few Smelter machines producing" is in neither the term nor its plain words. That is the question ADR-0035 leaves to the glossary: a fair wording is added there, on purpose. It gave no next step either, which is the judge's to say.
+
+**Test run:** `dotnet build SatisfactoryLedger.slnx` 0 warnings, 0 errors; `dotnet test SatisfactoryLedger.slnx` 1442 passed, 0 failed (integration tests included, Docker running), 68 of them in `Assistant.Evals.Tests`. With no run committed, the guardrail over `evals/` passes and says so.
+
+## .NET points
+
+| Here | In Java / Spring (or TypeScript) |
+|---|---|
+| **Testcontainers for any image** (`new ContainerBuilder("ollama/ollama:0.34.4")`), the GPU through `WithCreateParameterModifier(p => p.HostConfig.DeviceRequests = …)`, a named volume through `WithVolumeMount`. Primer: *Testing → Testcontainers for any image*. | Testcontainers for Java: `new GenericContainer<>("ollama/ollama:0.34.4").withCreateContainerCmdModifier(cmd -> cmd.getHostConfig().withDeviceRequests(…))`. Same library, same ideas. |
+| **`UseTestServer()` in a console tool**: the MCP server runs in memory, no port, its client from `app.GetTestClient()`. Primer: *Backend → `UseTestServer()` outside a test*. | `MockMvc` or a `@SpringBootTest` context, which Spring keeps in `spring-test`. |
+| **An `HttpMessageHandler` as the API** (`CaseLedger`): the MCP server's typed client is given it as its primary handler, so every call it makes is answered in process. Primer: *Backend → An `HttpMessageHandler` that is the server*. | A WireMock stub or OkHttp's `MockWebServer`, but a plain class. |
+| **`DelegatingChatClient`** wraps the model to time each call (`TimedChatClient`). Primer: *Backend → `DelegatingChatClient`*. | A Spring AI advisor around the call. |
+| **`InternalsVisibleTo` for a tool**: the World module and the Assistant name the eval tool as a friend, as they name their tests. | A Java module's `exports … to` a named module, or a test-jar. |
+| **A repository file copied beside the DLL** (`<Content Include="..\..\GLOSSARY.md" Link=… />`), read from `AppContext.BaseDirectory`; and the test worlds the same way. Primer: *Testing → A repository file copied beside the DLL*. | A resource under `src/main/resources`, or Maven's resources plugin pointing elsewhere. |
+| **`SHA256.HashData` and `Convert.ToHexStringLower`**, after `ReplaceLineEndings("\n")`: one line for a stable hash of a raw string literal. Primer: *Backend*. | `MessageDigest.getInstance("SHA-256")` and `HexFormat.of().formatHex(…)`. |
+| **`HttpUtility.ParseQueryString`** reads `?building=…&recipe=…` in the handler, from `System.Web`, which .NET still ships for this. | `UriComponentsBuilder.fromUri(uri).build().getQueryParams()`; `new URLSearchParams(url.search)` in TypeScript. |
+| **`Regex.Count(text)`** instead of `Matches(text).Count`, asked by analyzer CA1875: it counts without making match objects. | `matcher.results().count()`. |
+
+**Eval terms** (primer, *Testing*): eval set, code check and LLM judge, pass rate, flaky case and baseline, prompt fingerprint.
+
+## How to run it
+
+```
+dotnet run --project tools/SatisfactoryLedger.Assistant.Evals -- [--case <name>] [--repeats 3] [--volume <name>] [--results <dir>] [--baseline]
+```
+
+Docker Desktop with the GPU, and the AppHost's Ollama volume holding `qwen2.5:7b` (the runner pulls it when it isn't there). With more than one AppHost volume (a worktree's AppHost makes its own), name the main checkout's with `--volume`; `docker volume ls` lists them. A run of every case writes `evals/explain-a-finding/runs/<started>.json`; `--baseline` also writes `baseline.json`, only for a run of every case. The runner ends with what CI will say of the run.
+
+**The loop:** run the eval; a Claude Code session reads the run and writes each answer's `judgement` (`faithful`, `nextStepFollows`, `reason`) and the run's `proposals` into the file; change the prompt or the facts' wording; run again; keep the change only if no check got worse.
+
+## Choices to overrule
+
+- **The facts come from the World module's traces, answered in process, not from the real API on PostgreSQL.** The API can only import a save, and a small world built in code isn't one. `CaseLedger` answers what the MCP server asks with the World's `SnapshotTraces`, the function the trace endpoints call, written with the API's JSON options. What it leaves out is the API's host: the database, the 202 while analysing.
+- **The Catalog's names for the cases are a table in `EvalCatalog`**, written from the game's Docs file (`en-US.json`), not read from it: some 25 buildings, 9 recipes and 18 items. A test checks no class name reaches a case's facts.
+- **The predictable cases' analyses are set by hand** (as `StockFindingsTests` does), not solved: predictable, and the tool needs no reference to the solver, which `SourceLayoutTests` keeps to the analysis service.
+- **The advanced cases are four:** the test world's rod constructor (*nothing brings it*) and smelters (*supplied by others*), the world with generators' Fuel-Powered Generator (*producer output blocked*, Turbofuel) and its Turbofuel Packager, with two starts (*nowhere to go*, for both Empty Canister and Turbofuel). The last is what the ledger's model says; whether it reads right is worth a look.
+- **The names check asks for each start's item and the building of its first place** (`at[0].building`), exactly as written. A start at a belt (*nothing brings it*, *bottleneck*) then needs the belt named.
+- **The panel check fails on a position word** (position, coordinates, metres) **or a line that starts a list**; the sentences check on Markdown, and on a paragraph count other than the starts'.
+- **The cause wordings match as text, ignoring case**, nothing cleverer: "too few Smelter machines" doesn't say "too few producers". The glossary decides.
+- **The guardrail's rules beyond the spec:** once a run is committed, a baseline must be too; the newest run must have every current case and no other, so adding a case needs a run; every run, not just the newest, must be valid. Pass rates are compared to four places.
+- **The fingerprint covers the prompt's rules only**, as the spec says. A change to the facts' wording (`ExplanationPrompt.ForTheModel`) or to the MCP tools' descriptions doesn't change it, though the model reads both.
+- **A run records each case's facts once** (the trace tool's full answer), for the judge and for fine-tuning later, and each answer's latency per call.
+- **The results live at the root, `evals/explain-a-finding/`**, one folder per feature, so a second feature adds its own.
+- **The runner finds the AppHost's volume by its name** and stops when there are several, rather than guess which checkout's is meant.
+- **`EvalCasesTests`**, a test beyond the agreed seams: it runs every case's facts through the real MCP server and explaining code, with a fixed chat client, so a case can't quietly stop giving the start it claims.
+- **CLAUDE.md's commands** don't list the runner yet; that's the owner's file.
+
+**Files:** `tools/SatisfactoryLedger.Assistant.Evals/` (new: `Checks/`, `Cases/`, `Running/`, `Results/`, `Program.cs`); `tests/SatisfactoryLedger.Assistant.Evals.Tests/` (new); `src/SatisfactoryLedger.Assistant/Explaining/ExplanationPrompt.cs`, `SatisfactoryLedger.Assistant.csproj`; `src/Modules/World/SatisfactoryLedger.World/SatisfactoryLedger.World.csproj`; `tests/SatisfactoryLedger.ArchitectureTests/SourceLayoutTests.cs`; `Directory.Packages.props`; `SatisfactoryLedger.slnx`; `GLOSSARY.md`; `docs/adr/0035-an-eval-set-for-the-assistant.md`, `docs/adr/README.md`; `docs/domain/ai-enhancements.md`; `docs/guide/primer.md`; this log.
