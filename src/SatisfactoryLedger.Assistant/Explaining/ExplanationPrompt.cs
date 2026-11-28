@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -35,6 +37,12 @@ internal static class ExplanationPrompt
 
         The tool's own description of what it answers:
         """;
+
+    /// <summary>
+    /// The prompt's fingerprint (ADR-0035): a hash of its rules, which an eval run records. The eval's guardrail fails
+    /// when the newest run has another, so a change to the rules can't be merged unevaluated.
+    /// </summary>
+    public static string Fingerprint { get; } = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(Rules.ReplaceLineEndings("\n"))));
 
     /// <summary>
     /// The question about one of the trace's starts. With two starts in one prompt, a small model merged them into one
