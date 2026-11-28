@@ -13,9 +13,11 @@ namespace SatisfactoryLedger.World.Domain;
 /// as it lives (card F, decided 2026-11-28): a factory's handovers keep one for all their inputs, whose lines upstream
 /// are often the same.
 /// </remarks>
-/// <param name="readings">The analysis: each branch weighs what it sends on of the item (<see cref="FlowReadings.OutOf"/>).</param>
-public sealed class InputSources(WorldGraph world, FlowReadings readings)
+public sealed class InputSources
 {
+    private readonly WorldGraph world;
+    private readonly FlowReadings readings;
+
     /// <summary>
     /// What part of what arrives at a buildable comes from each start, per buildable and item, for the buildables whose
     /// walk met no buildable already on the path. Nothing upstream of such a buildable lies on a path to it (a loop
@@ -30,54 +32,62 @@ public sealed class InputSources(WorldGraph world, FlowReadings readings)
     /// </summary>
     private readonly HashSet<BuildableId> passed = [];
 
+    /// <param name="readings">The analysis: each branch weighs what it sends on of the item (<see cref="FlowReadings.OutOf"/>).</param>
+    internal InputSources(WorldGraph world, FlowReadings readings)
+    {
+        this.world = world;
+        this.readings = readings;
+    }
+
     /// <summary>
     /// How much of the <paramref name="perMinute"/> of <paramref name="item"/> arriving at <paramref name="to"/> comes
     /// from each start of its line. A line that only leads back to where the walk passed (a loop) brings nothing of its
     /// own: its share goes to the others.
     /// </summary>
-    /// <param name="readings">The analysis: each branch weighs what it sends on of the item (<see cref="FlowReadings.OutOf"/>).</param>
+    /// <param name="readings"><inheritdoc cref="InputSources(WorldGraph, FlowReadings)" path="/param[@name='readings']"/></param>
     public static IReadOnlyDictionary<BuildableId, double> Of(
         WorldGraph world, BuildableId to, ItemId item, double perMinute, FlowReadings readings) =>
         new InputSources(world, readings).Of(to, item, perMinute);
 
     /// <summary>
-    /// How much of the <paramref name="perMinute"/> of <paramref name="item"/> arriving at <paramref name="to"/> comes
-    /// from each start of its line, as <see cref="Of(WorldGraph, BuildableId, ItemId, double, FlowReadings)"/> says,
-    /// reusing what earlier walks of this instance found upstream.
+    /// As <see cref="Of(WorldGraph, BuildableId, ItemId, double, FlowReadings)"/>, reusing what earlier walks of this
+    /// instance found upstream.
     /// </summary>
-    public IReadOnlyDictionary<BuildableId, double> Of(BuildableId to, ItemId item, double perMinute) =>
-        Fractions(to, item).Parts.ToDictionary(start => start.Key, start => start.Value * perMinute);
+    internal IReadOnlyDictionary<BuildableId, double> Of(BuildableId to, ItemId item, double perMinute) =>
+        PartsOf(to, item).Parts.ToDictionary(start => start.Key, start => start.Value * perMinute);
 
     /// <summary>
     /// What part of what arrives at <paramref name="at"/> comes from each start: parts that add up to 1, or none for a
-    /// loop. <c>MetPath</c> says whether the walk met a buildable already on the path, here or anywhere upstream.
+    /// loop, remembered where it may be. <see cref="Walked.MetPath"/> says whether the walk met a buildable already on
+    /// the path, here or anywhere upstream.
     /// </summary>
-    private (Dictionary<BuildableId, double> Parts, bool MetPath) Fractions(BuildableId at, ItemId item)
+    private Walked PartsOf(BuildableId at, ItemId item)
     {
         if (remembered.TryGetValue((at, item), out Dictionary<BuildableId, double>? known))
         {
-            return (known, false);
+            return new Walked(known, MetPath: false);
         }
 
-        (Dictionary<BuildableId, double> parts, bool metPath) = Walk(at, item);
-        if (!metPath)
+        Walked walked = WalkFrom(at, item);
+        if (!walked.MetPath)
         {
-            remembered[(at, item)] = parts;
+            remembered[(at, item)] = walked.Parts;
         }
 
-        return (parts, metPath);
+        return walked;
     }
 
-    private (Dictionary<BuildableId, double> Parts, bool MetPath) Walk(BuildableId at, ItemId item)
+    /// <summary>Walks upstream from <paramref name="at"/>, asking <see cref="PartsOf"/> for each buildable it comes from.</summary>
+    private Walked WalkFrom(BuildableId at, ItemId item)
     {
         if (world.Find(at) is not Logistics)
         {
-            return (new() { [at] = 1 }, false);
+            return new Walked(new() { [at] = 1 }, MetPath: false);
         }
 
         if (!world.Upstream(at).Any())
         {
-            return (new() { [at] = 1 }, false);
+            return new Walked(new() { [at] = 1 }, MetPath: false);
         }
 
         bool metPath = false;
@@ -95,11 +105,11 @@ public sealed class InputSources(WorldGraph world, FlowReadings readings)
                     continue;
                 }
 
-                (Dictionary<BuildableId, double> parts, bool upstreamMetPath) = Fractions(from, item);
-                metPath |= upstreamMetPath;
-                if (parts.Count > 0)
+                Walked upstream = PartsOf(from, item);
+                metPath |= upstream.MetPath;
+                if (upstream.Parts.Count > 0)
                 {
-                    branches.Add((parts, readings.OutOf(from, item)));
+                    branches.Add((upstream.Parts, readings.OutOf(from, item)));
                 }
             }
         }
@@ -119,6 +129,9 @@ public sealed class InputSources(WorldGraph world, FlowReadings readings)
             }
         }
 
-        return (fractions, metPath);
+        return new Walked(fractions, metPath);
     }
+
+    /// <summary>What part of what arrives at a buildable comes from each start, and whether its walk met the path.</summary>
+    private readonly record struct Walked(Dictionary<BuildableId, double> Parts, bool MetPath);
 }
