@@ -10,6 +10,9 @@
   <ItemGroup>
     <!-- The In plain words lines the cause check reads (ADR-0035). -->
     <Content Include="..\..\GLOSSARY.md" Link="GLOSSARY.md" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The stored test worlds and their stored analyses, for the advanced cases: the same files the World tests read. -->
+    <Content Include="..\..\tests\SatisfactoryLedger.World.SaveFile.Tests\Fixtures\*.sav" LinkBase="Fixtures" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\tests\SatisfactoryLedger.World.Tests\Fixtures\*.json" LinkBase="Fixtures" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
