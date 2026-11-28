@@ -3,6 +3,7 @@ using Microsoft.Extensions.AI;
 using SatisfactoryLedger.Assistant.Evals.Cases;
 using SatisfactoryLedger.Assistant.Evals.Results;
 using SatisfactoryLedger.Assistant.Evals.Running;
+using SatisfactoryLedger.Assistant.Explaining;
 
 namespace SatisfactoryLedger.Assistant.Evals;
 
@@ -18,6 +19,12 @@ internal static class Program
         {
             Console.WriteLine(RunOptions.Usage);
             return args is ["-h"] or ["--help"] ? 0 : 2;
+        }
+
+        if (options is { Baseline: true, Case: not null })
+        {
+            Console.WriteLine("A baseline comes from a run of every case, not of one: leave out --case.");
+            return 2;
         }
 
         IReadOnlyList<EvalCase> cases = options.Case is null ? EvalCases.All : [EvalCases.Named(options.Case)];
@@ -42,6 +49,10 @@ internal static class Program
             Console.WriteLine("Written as the new baseline too.");
         }
 
+        // What CI will say of it once committed.
+        GuardrailReport report = EvalGuardrails.Check(results, ExplanationPrompt.Fingerprint, [.. EvalCases.All.Select(evalCase => evalCase.Name)]);
+        Console.WriteLine(report.Summary);
+        Console.WriteLine(report.Problems.Count == 0 ? "The guardrails hold." : string.Join(Environment.NewLine, report.Problems.Select(problem => $"  {problem}")));
         return 0;
     }
 }
