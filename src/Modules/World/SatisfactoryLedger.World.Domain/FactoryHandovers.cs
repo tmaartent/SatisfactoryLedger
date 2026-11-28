@@ -85,6 +85,9 @@ public sealed class FactoryHandovers
 
         // Per item and source, the machines and generators it starts at.
         Dictionary<(ItemId Item, Source Source), SortedSet<BuildableId>> startMachines = [];
+
+        // One walk for all its inputs: their lines upstream are often the same, and it remembers what it found there.
+        InputSources inputSources = new(world, readings);
         foreach (FactoryConnection input in members.Inputs)
         {
             BuildableId start = input.Outside ?? input.Inside;
@@ -98,7 +101,7 @@ public sealed class FactoryHandovers
                 startsOf[item].Add(world.Find(input.Inside) is Logistics ? input.Inside : start);
 
                 Dictionary<Source, double> from = sources.TryGetValue(item, out var found) ? found : sources[item] = [];
-                foreach ((BuildableId source, double perMinute) in InputSources.Of(world, start, item, amount, readings))
+                foreach ((BuildableId source, double perMinute) in inputSources.Of(start, item, amount))
                 {
                     Source key = SourceOf(source);
                     from[key] = from.GetValueOrDefault(key) + perMinute;
