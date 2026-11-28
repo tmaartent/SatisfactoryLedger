@@ -51,8 +51,14 @@ internal sealed partial class PlainWords
     /// <summary>The term and its wordings; nothing for a term the glossary doesn't have.</summary>
     public IReadOnlyList<string> For(string term) => _wordings.GetValueOrDefault(term) ?? [];
 
-    /// <summary>Whether a text says the cause, by its term or a wording of it, in any case.</summary>
-    public bool Says(string text, string term) => For(term).Any(words => text.Contains(words, StringComparison.OrdinalIgnoreCase));
+    /// <summary>
+    /// Whether a text says the cause, by its term or a wording of it, in any case. A wording's "…" stands for any words
+    /// within the same sentence: "too few … producing" is said by "too few Smelter machines producing".
+    /// </summary>
+    public bool Says(string text, string term) => For(term).Any(words => Pattern(words).IsMatch(text));
+
+    private static Regex Pattern(string words) =>
+        new(string.Join(@"[^.!?]*?", words.Split('…', StringSplitOptions.TrimEntries).Select(Regex.Escape)), RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     /// <summary>The next entry: "**Explanation**:" or "**More capacity** (of a bottleneck):" at the start of a line.</summary>
     [GeneratedRegex(@"^\*\*[^*]+\*\*( \([^)]*\))?:$")]

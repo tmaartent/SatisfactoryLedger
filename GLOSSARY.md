@@ -284,8 +284,8 @@ Following a shortage upstream, or an output blockage downstream, from the held-b
 **Cause** (of a start):
 Why a start holds the item back (decided 2026-11-22). Upstream: *too few producers*, *bottleneck*, *source at its limit*, *taken by others*, *producer output blocked*, *unknown supply*, *nothing brings it*, *without a recipe*, *unclear*. Downstream: *too few consumers*, *bottleneck*, *supplied by others*, *consumer starved*, *storage full*, *nowhere to go*, *no drone refuels here*, *without a recipe*, *unclear*.
 
-Each term, with **In plain words:** how an explanation may also say it (ADR-0035). The eval reads these wordings; a fair wording that isn't here is added here, never to the eval.
-- *too few producers*: the producers run at full speed and all they make arrives, but it isn't enough. **In plain words:** "not enough producers", "more producers", "not enough machines make", "make too little", "makes too little", "can't make enough".
+Each term, with **In plain words:** how an explanation may also say it (ADR-0035). The eval reads these wordings, ignoring case; a "…" stands for any words in the same sentence. A fair wording that isn't here is added here, never to the eval.
+- *too few producers*: the producers run at full speed and all they make arrives, but it isn't enough. **In plain words:** "not enough producers", "more producers", "not enough machines make", "make too little", "makes too little", "can't make enough", "too few … producing".
 - *bottleneck*: a belt, lift or pipe on the way is at its capacity while more is offered to it. **In plain words:** "at its capacity", "at capacity", "at full capacity", "can't carry more", "carries all it can".
 - *source at its limit*: a miner or extractor gives all it can. **In plain words:** "at its limit", "gives all it can", "extracts all it can", "mines all it can", "delivers all it can", "can't give more".
 - *taken by others*: enough is made, but other machines get part of it first. **In plain words:** "taken by other", "other machines take", "others take", "goes to other machines", "used by other machines".

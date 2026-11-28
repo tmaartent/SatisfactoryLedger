@@ -38,6 +38,27 @@ public class PlainWordsTests
     }
 
     [Fact]
+    public void A_wording_with_a_gap_takes_any_words_in_it_within_one_sentence()
+    {
+        PlainWords words = PlainWords.Read("""
+            **Cause** (of a start):
+            - *too few producers*: the producers run at full speed. **In plain words:** "too few … producing".
+            """);
+
+        Assert.True(words.Says("There are too few Smelter machines producing Iron Ingot.", "too few producers"));
+        Assert.False(words.Says("There are too few belts. The Smelter is producing Iron Ingot.", "too few producers"));
+    }
+
+    /// <summary>The owner's decision (2026-11-28), on the first answer Qwen gave in a trial of the runner.</summary>
+    [Fact]
+    public void Too_few_smelters_producing_it_says_too_few_producers()
+    {
+        Assert.True(PlainWords.FromGlossary().Says(
+            "The Constructor (Iron Plate) machines are short of Iron Ingot because there are too few Smelter machines producing Iron Ingot.",
+            "too few producers"));
+    }
+
+    [Fact]
     public void Every_cause_term_the_glossary_lists_has_its_plain_words()
     {
         PlainWords words = PlainWords.FromGlossary();

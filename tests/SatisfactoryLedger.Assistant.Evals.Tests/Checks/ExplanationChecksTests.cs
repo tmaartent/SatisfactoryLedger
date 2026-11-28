@@ -71,6 +71,16 @@ public class ExplanationChecksTests
         Assert.True(Passes(Check.Cause, "Not enough producers make Iron Ingot for the Constructor machines in the model. Build another Smelter."));
     }
 
+    /// <summary>The owner's decision (2026-11-28), on Qwen's answer in the runner's first trial: the glossary says it so.</summary>
+    [Fact]
+    public void Too_few_smelters_producing_it_passes_the_cause_check_of_too_few_producers()
+    {
+        const string qwen = "The Constructor (Iron Plate) machines are short of Iron Ingot because there are too few Smelter machines producing Iron Ingot. "
+            + "The Smelter machines run at full speed and all of their output arrives at the Constructor machines, but there aren't enough of them to meet the demand.";
+
+        Assert.True(Assert.Single(ExplanationChecks.Grade(qwen, TooFewSmelters, PlainWords.FromGlossary()), outcome => outcome.Check == Check.Cause).Passed);
+    }
+
     [Fact]
     public void An_explanation_that_does_not_name_the_cause_fails_the_cause_check()
     {
