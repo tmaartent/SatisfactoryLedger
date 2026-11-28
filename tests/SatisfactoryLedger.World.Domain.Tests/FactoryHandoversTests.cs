@@ -136,6 +136,62 @@ public class FactoryHandoversTests
         Assert.Equal((InputSourceKind.Nowhere, 30.0), (source.Kind, source.PerMinute));
     }
 
+    private static (InputSourceKind Kind, Guid? Owner, double PerMinute)[] SourcesOf(IncomingItem item) =>
+        [.. item.Sources.Select(source => (source.Kind, source.Owner, Math.Round(source.PerMinute, 4)))];
+
+    [Fact]
+    public void A_loop_upstream_of_its_inputs_is_followed_once_from_each_input()
+    {
+        // Another factory's smelter A and smelter B of no factory each bring 30 ingots into a loop: merge, x1, split 2,
+        // x2, merge 2, y, split and back to merge. Our constructor 2 takes 20 off it at split 2, constructor 1 takes 40
+        // at split. Each walk follows the loop until it comes back to where it passed, so from constructor 1 it reaches
+        // smelter A only through x2 (16 of A, 24 of B), and from constructor 2 smelter B only through back (15 of A, 5
+        // of B).
+        WorldGraph world = new TestWorld()
+            .Machine("smelter A", Items.IronOre, 30, Items.IronIngot, 30).Belt("a", 120)
+            .Machine("smelter B", Items.IronOre, 30, Items.IronIngot, 30).Belt("b", 120)
+            .Merger("merge").Belt("x1", 120).Splitter("split 2").Belt("x2", 120).Merger("merge 2").Belt("y", 120)
+            .Splitter("split").Belt("back", 120).Belt("out", 120).Belt("out 2", 120)
+            .Machine("constructor 1", Items.IronIngot, 40, Items.IronPlate, 20).Machine("constructor 2", Items.IronIngot, 20, Items.IronPlate, 10)
+            .Connect("smelter A", "a", "merge", "x1", "split 2", "x2", "merge 2", "y", "split", "out", "constructor 1")
+            .Connect("smelter B", "b", "merge 2").Connect("split", "back", "merge").Connect("split 2", "out 2", "constructor 2").Build();
+
+        IncomingItem ingots = Only(Handovers(
+            world,
+            new TestReadings().Starved("smelter A", Items.IronOre, 0.5).Starved("smelter B", Items.IronOre, 0.5)
+                .Into("a", Items.IronIngot, 30).Into("b", Items.IronIngot, 30).Into("back", Items.IronIngot, 10).Into("x1", Items.IronIngot, 40)
+                .Into("out 2", Items.IronIngot, 20).Into("x2", Items.IronIngot, 20).Into("y", Items.IronIngot, 50).Into("out", Items.IronIngot, 40),
+            ["constructor 1", "constructor 2"],
+            theirs: ["smelter A"]));
+
+        Assert.Equal([(InputSourceKind.Factory, Theirs, 31.0), (InputSourceKind.NoFactory, null, 29.0)], SourcesOf(ingots));
+    }
+
+    [Fact]
+    public void Inputs_sharing_one_line_upstream_get_the_same_sources_as_each_alone()
+    {
+        // Another factory's smelter A brings 20 and smelter B of no factory 10 onto one line, split evenly to our two
+        // constructors.
+        WorldGraph world = new TestWorld()
+            .Machine("smelter A", Items.IronOre, 30, Items.IronIngot, 30).Belt("a", 120)
+            .Machine("smelter B", Items.IronOre, 30, Items.IronIngot, 30).Belt("b", 120)
+            .Merger("merge").Belt("line", 120).Splitter("split").Belt("left", 120).Belt("right", 120)
+            .Machine("constructor L", Items.IronIngot, 60, Items.IronPlate, 40).Machine("constructor R", Items.IronIngot, 60, Items.IronPlate, 40)
+            .Connect("smelter A", "a", "merge", "line", "split", "left", "constructor L").Connect("smelter B", "b", "merge")
+            .Connect("split", "right", "constructor R").Build();
+        TestReadings readings = new TestReadings().Starved("smelter A", Items.IronOre, 0.5).Starved("smelter B", Items.IronOre, 0.5)
+            .Into("a", Items.IronIngot, 20).Into("b", Items.IronIngot, 10).Into("line", Items.IronIngot, 30)
+            .Into("left", Items.IronIngot, 15).Into("right", Items.IronIngot, 15);
+
+        var both = SourcesOf(Only(Handovers(world, readings, ["constructor L", "constructor R"], theirs: ["smelter A"])));
+        var left = SourcesOf(Only(Handovers(world, readings, ["constructor L"], theirs: ["smelter A"])));
+        var right = SourcesOf(Only(Handovers(world, readings, ["constructor R"], theirs: ["smelter A"])));
+
+        Assert.Equal([(InputSourceKind.Factory, Theirs, 20.0), (InputSourceKind.NoFactory, null, 10.0)], both);
+        Assert.Equal([(InputSourceKind.Factory, Theirs, 10.0), (InputSourceKind.NoFactory, null, 5.0)], left);
+        Assert.Equal(left, right);
+    }
+
     // Short: what it would need more at 100% than arrives now and its sources could bring more (decided 2026-11-11).
     // In the worlds below our smelter or constructor asks 100 a minute and 60 arrive, unless said otherwise.
 
