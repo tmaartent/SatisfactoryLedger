@@ -89,9 +89,12 @@ public partial class SourceLayoutTests
         Assert.Equal(SimulationUsers, referencing);
     }
 
-    /// <summary>ADR-0035: the eval set is a tool run by hand, like the map tool; only its own tests reference it.</summary>
+    /// <summary>
+    /// ADR-0035: the eval set is a tool run by hand, like the map tool; only its own tests reference it, and these, which
+    /// check what it reaches.
+    /// </summary>
     [Fact]
-    public void Only_the_eval_tool_s_own_tests_reference_it()
+    public void Only_the_eval_tool_s_own_tests_and_these_reference_it()
     {
         string root = RepositoryRoot();
 
@@ -102,10 +105,11 @@ public partial class SourceLayoutTests
                 .Where(Directory.Exists)
                 .SelectMany(folder => Directory.EnumerateFiles(folder, "*.csproj", SearchOption.AllDirectories))
                 .Where(project => File.ReadAllText(project).Contains("SatisfactoryLedger.Assistant.Evals.csproj", StringComparison.Ordinal))
-                .Select(project => Path.GetFileNameWithoutExtension(project)),
+                .Select(project => Path.GetFileNameWithoutExtension(project))
+                .Order(StringComparer.Ordinal),
         ];
 
-        Assert.Equal(["SatisfactoryLedger.Assistant.Evals.Tests"], referencing);
+        Assert.Equal(["SatisfactoryLedger.ArchitectureTests", "SatisfactoryLedger.Assistant.Evals.Tests"], referencing);
     }
 
     private static bool IsBuildOutput(string projectFolder, string file)
