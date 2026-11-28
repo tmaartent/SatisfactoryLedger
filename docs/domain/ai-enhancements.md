@@ -37,7 +37,7 @@ The project suits this well. It has real domain data (the game's Docs file, the 
 
 **What it would take:** the questions with expected facts as a file in the repo, a runner, and snapshots of the owner's saves at known points (or small fixture worlds built in code, as `StockFindingsTests` does).
 
-**As built (step 134):** a tool of its own, `tools/SatisfactoryLedger.Assistant.Evals`, for explain a finding only. One case per cause term from a small world built in code, and four from the stored test worlds, never the owner's saves. A run asks Qwen 2.5 7B each case three times through the Assistant's own code, on Ollama in a container with the GPU, and grades every answer with five code checks; a Claude Code session judges a committed run. CI checks the committed runs against a baseline and the current prompt, without a model.
+**As built (step 134):** a tool of its own, `tools/SatisfactoryLedger.Assistant.Evals`, for explain a finding only. One case per cause term from a small world built in code, and three from the stored test worlds, never the owner's saves. A run asks Qwen 2.5 7B each case three times through the Assistant's own code, on Ollama in a container with the GPU, and grades every answer with five code checks; a Claude Code session judges a committed run. CI checks the committed runs against a baseline and the current prompt, without a model.
 
 ## 3. Explain a finding
 *Raised 2026-11-08. Started 2026-11-21: [ADR-0030](../adr/0030-assistant-explains-a-finding.md), [step 57](../guide/log/57-explain-a-finding.md).*
