@@ -8,7 +8,7 @@ Work follows the `mattpocock-skills` plugin, and its skills are the reference: `
 
 - **The owner decides the domain:** business rules, modelling choices and ADR decisions, settled through `/grill-with-docs`. Technical choices with a sensible default may be made, but are named in the step log so the owner can overrule them.
 - **Seams in an `/implement-spec` run** are the ones named in the spec or its tickets; they count as agreed for `tdd`.
-- **Reviews** run `/code-review`, which reads `CODING_STANDARDS.md`, on any PR that changes code, with its reviewer subagents on `model: sonnet`. A docs-only or test-only PR goes without one.
+- **Reviews** run `/code-review`, which reads `CODING_STANDARDS.md`, on any PR that changes code: its spec reviewer on the main model, its standards reviewer on `model: sonnet`. A docs-only or test-only PR goes without one.
 - **Pull requests** are opened with `/pr`: call the Skill tool with it every time, for each PR, even when the user doesn't type it.
 - **`/improve-codebase-architecture`** runs every ten steps, or sooner when one concept spreads over more than three files. Its cards go into `docs/architecture/reviews/<date>.md`; the step that does a card updates its **Status:** line (step, branch: GitHub links the branch to its PR).
 - **A run that stops partway** ends with `/handoff`.
