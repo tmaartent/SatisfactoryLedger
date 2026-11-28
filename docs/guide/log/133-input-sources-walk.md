@@ -57,3 +57,17 @@ Guards, green after each change without editing a test: `World.Domain.Tests` (42
 - **The "before" numbers are taken again on `f03c8b7`** with the same simple stopwatch, not the profile's 3.50 s, which had nested stopwatches inside the walk. Both say the same: about 3.5–3.6 s.
 
 **Files:** `src/Modules/World/SatisfactoryLedger.World.Domain/InputSources.cs`, `FactoryHandovers.cs` (`IncomingOf`); `tests/SatisfactoryLedger.World.Domain.Tests/FactoryHandoversTests.cs`; `docs/guide/primer.md`; `docs/architecture/reviews/2026-11-28.md` (card F's Status line); this log.
+
+## Review fixes
+
+From the two-axis review of PR #93; behaviour unchanged:
+
+- **The instance interface is internal.** `InputSources`' constructor and instance `Of` are `internal`: only `FactoryHandovers`, in the same assembly, keeps one. The static `Of` stays public for the blockage trace and the tests. That takes back the widening the step had flagged.
+- **Its fields are `readonly`.** The primary constructor became an ordinary one with two `private readonly` fields, as this step's own primer entry advises for a class that keeps state: a primary-constructor parameter can't be `readonly`, and an internal constructor can't be written as a primary one either.
+- **One name per concept.** `Fractions` and `Walk` became `PartsOf` (looks up the cache, or walks) and `WalkFrom` (walks), and the `(Parts, MetPath)` tuple a private `record struct Walked`.
+- **No doc written twice.** The static `Of`'s `readings` parameter inherits the constructor's text (`<inheritdoc path=...>`), and the instance `Of` points to the static one.
+
+| .NET / C# | Java / Spring |
+|---|---|
+| **A primary constructor is always as visible as the class's default** and its parameters are mutable captures; for an `internal` constructor or `readonly` state you write the constructor out. | Java records' canonical constructor can't be narrowed either; a plain class with `private final` fields is the usual answer. |
+| **`<inheritdoc cref=... path=...>`** copies one part of another member's XML doc. | Javadoc's `{@inheritDoc}`, which only works for overrides; C#'s works for any member. |
