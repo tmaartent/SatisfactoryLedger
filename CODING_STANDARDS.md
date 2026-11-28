@@ -6,7 +6,7 @@ Structure is described in the vocabulary of the `codebase-design` skill: **modul
 
 ## Modules
 
-- **Every member in `src/` has a caller in `src/`.** Logic lives in the module that owns the concept, which production calls and tests test; a helper added to another module just to have something to assert on is a finding. Example: `DronePort.EnergyOf` and `Generator.BurnRate`, `SupplementalRate`, `ByproductRate` in the Catalog, used only by tests while the World module computed the real rates.
+- **Every member in `src/` has a caller in `src/`, or in a tool in `tools/`** (decided 2026-11-28: the eval tool's `ExplanationPrompt.FingerprintOf`, ADR-0035). Logic lives in the module that owns the concept, which production calls and tests test; a helper added to another module just to have something to assert on is a finding. Example: `DronePort.EnergyOf` and `Generator.BurnRate`, `SupplementalRate`, `ByproductRate` in the Catalog, used only by tests while the World module computed the real rates.
 - **The second copy moves home.** A calculation of a concept that a module already derives, written again next to its caller, is a finding: the caller asks the module, and the module's interface widens if it can't answer yet. Search for the concept by its glossary term and its code names. Example: "oldest factory" decided both by a sort in `MachineMatch` and by a comparison in `SnapshotFactories` (step 122).
 - **Callers stay on the interface.** A caller that reaches past a module's interface into its implementation is a finding.
 - **The interface is the one agreed.** A module interface wider than the spec or ticket agreed is flagged, so the owner can accept it or rework it.

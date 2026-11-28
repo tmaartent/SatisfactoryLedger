@@ -24,6 +24,8 @@
     <ProjectReference Include="..\..\src\Modules\World\SatisfactoryLedger.World.SaveFile\SatisfactoryLedger.World.SaveFile.csproj" />
     <ProjectReference Include="..\..\src\Modules\World\SatisfactoryLedger.World.Simulation\SatisfactoryLedger.World.Simulation.csproj" />
     <ProjectReference Include="..\..\src\SatisfactoryLedger.Api\SatisfactoryLedger.Api.csproj" />
+    <!-- The eval tool, to check which of the app's internals it reaches (ADR-0035). -->
+    <ProjectReference Include="..\..\tools\SatisfactoryLedger.Assistant.Evals\SatisfactoryLedger.Assistant.Evals.csproj" />
   </ItemGroup>
 
 </Project>

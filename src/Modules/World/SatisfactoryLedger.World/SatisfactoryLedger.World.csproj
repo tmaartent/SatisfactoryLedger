@@ -38,6 +38,8 @@
     <InternalsVisibleTo Include="SatisfactoryLedger.World.Tests" />
     <InternalsVisibleTo Include="SatisfactoryLedger.World.Simulation.Tests" />
     <InternalsVisibleTo Include="SatisfactoryLedger.Api.IntegrationTests" />
+    <!-- The eval set turns its cases' worlds into the API's trace answers, as the tests do (ADR-0035). -->
+    <InternalsVisibleTo Include="SatisfactoryLedger.Assistant.Evals" />
   </ItemGroup>
 
 </Project>

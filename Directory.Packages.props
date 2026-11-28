@@ -31,6 +31,7 @@
     <!-- Only for one type per file (SA1402, SA1649); every other StyleCop rule is off in .editorconfig. The 1.1 release predates records. -->
     <PackageVersion Include="StyleCop.Analyzers" Version="1.3.177-beta" />
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.14" />
+    <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="10.0.14" />
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.14" />
     <!-- Not used directly: pins CUE4Parse's dependency (9.0.0) past GHSA-73j8-2gch-69rq, fixed in 9.0.14. The MCP SDK needs 10.0.14. -->
     <PackageVersion Include="Microsoft.Bcl.Memory" Version="10.0.14" />
@@ -48,6 +49,8 @@
     <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.17.0" />
     <PackageVersion Include="Scalar.AspNetCore" Version="2.18.6" />
     <PackageVersion Include="JsonSchema.Net" Version="9.7.0" />
+    <!-- The eval runner starts Ollama in a container of its own, with the GPU (ADR-0035). -->
+    <PackageVersion Include="Testcontainers" Version="4.16.0" />
     <PackageVersion Include="Testcontainers.PostgreSql" Version="4.16.0" />
     <PackageVersion Include="Testcontainers.RabbitMq" Version="4.16.0" />
     <!-- Messaging between the API and the analysis service (ADR-0018). -->

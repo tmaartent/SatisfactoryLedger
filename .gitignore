@@ -490,3 +490,6 @@ icons.json
 
 # The map tool writes its node table here by default (ADR-0015); the copy the tests use is in the Catalog tests' Fixtures.
 /resource-nodes.json
+
+# A trial of the eval set (--case) lands here, never in runs/, so it can't trip the guardrail (ADR-0035).
+/evals/*/trials/

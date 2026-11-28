@@ -27,5 +27,7 @@
     <!-- The module's own tests may use its internal types; other modules still can't. -->
     <InternalsVisibleTo Include="SatisfactoryLedger.Catalog.Tests" />
     <InternalsVisibleTo Include="SatisfactoryLedger.Api.IntegrationTests" />
+    <!-- The eval set reads the in-game names with the Catalog's own Docs file parser (ADR-0035). -->
+    <InternalsVisibleTo Include="SatisfactoryLedger.Assistant.Evals" />
   </ItemGroup>
 </Project>
