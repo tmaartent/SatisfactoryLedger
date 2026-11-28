@@ -13,6 +13,8 @@
     <!-- The stored test worlds and their stored analyses, for the advanced cases: the same files the World tests read. -->
     <Content Include="..\..\tests\SatisfactoryLedger.World.SaveFile.Tests\Fixtures\*.sav" LinkBase="Fixtures" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\tests\SatisfactoryLedger.World.Tests\Fixtures\*.json" LinkBase="Fixtures" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The game's Docs file the Catalog's tests read: the in-game names, read with the Catalog's own parser. -->
+    <Content Include="..\..\tests\SatisfactoryLedger.Catalog.Tests\Fixtures\en-US.json" Link="Fixtures\en-US.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
@@ -28,6 +30,10 @@
     <ProjectReference Include="..\..\src\SatisfactoryLedger.Mcp\SatisfactoryLedger.Mcp.csproj" />
     <!-- The World's snapshots and traces, to turn a case's world into the API's answer, as the module's tests do. -->
     <ProjectReference Include="..\..\src\Modules\World\SatisfactoryLedger.World\SatisfactoryLedger.World.csproj" />
+    <!-- The Catalog's Docs file parser, for the in-game names, as its tests read them. -->
+    <ProjectReference Include="..\..\src\Modules\Catalog\SatisfactoryLedger.Catalog\SatisfactoryLedger.Catalog.csproj" />
+    <!-- The Catalog's Docs file parser, for the in-game names, as its tests read them. -->
+    <ProjectReference Include="..\..\src\Modules\Catalog\SatisfactoryLedger.Catalog\SatisfactoryLedger.Catalog.csproj" />
   </ItemGroup>
 
   <ItemGroup>

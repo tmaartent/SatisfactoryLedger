@@ -24,6 +24,8 @@ internal sealed class CaseLedger(CaseWorld world) : HttpMessageHandler
         Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
     };
 
+    private static readonly HashSet<string> Fluids = [.. EvalCatalog.Catalog.Items.Where(item => item.IsFluid).Select(item => item.Id)];
+
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         string path = request.RequestUri!.AbsolutePath;
@@ -34,12 +36,12 @@ internal sealed class CaseLedger(CaseWorld world) : HttpMessageHandler
             {
                 new { id = SnapshotId, sessionName = "Eval case", savedAt = new DateTimeOffset(2026, 11, 28, 0, 0, 0, TimeSpan.Zero), analysis = "ready" },
             },
-            "/api/v1/catalog/items" => EvalCatalog.Catalog.Items.Select(item => new { id = item.Id, name = item.Name, form = item.IsFluid ? "fluid" : "solid", isRawResource = false }),
-            "/api/v1/catalog/buildables" => EvalCatalog.BuildingNames.Select(building => new { id = building.Key, name = building.Value }),
+            "/api/v1/catalog/items" => GameNames.Docs.Items.Select(item => new { id = item.Key, name = item.Value, form = Fluids.Contains(item.Key) ? "fluid" : "solid", isRawResource = false }),
+            "/api/v1/catalog/buildables" => GameNames.Docs.Buildables.Select(buildable => new { id = buildable.Key, name = buildable.Value }),
             "/api/v1/catalog/recipes" => EvalCatalog.Recipes.Select(recipe => new
             {
                 id = recipe.Id,
-                name = EvalCatalog.RecipeNames[recipe.Id],
+                name = GameNames.Docs.Recipes[recipe.Id],
                 buildingId = recipe.BuildingId,
                 isAlternate = false,
                 inputs = recipe.Inputs.Select(input => Ingredient(input.ItemId, input.AmountPerCycle, recipe.CycleSeconds)),

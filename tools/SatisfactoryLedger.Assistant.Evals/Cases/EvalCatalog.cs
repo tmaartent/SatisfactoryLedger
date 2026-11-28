@@ -4,9 +4,9 @@ using SatisfactoryLedger.World.Snapshots;
 namespace SatisfactoryLedger.Assistant.Evals.Cases;
 
 /// <summary>
-/// What the Catalog says about the cases' worlds: the rates a snapshot copies at import, and the in-game names the MCP
-/// server reads from the API. Values and names as the game's Docs file has them (fluids in m³); only what the cases use.
-/// The stored test worlds' analyses were computed with the same recipes, extractors and generators.
+/// What the Catalog says about the cases' worlds: the rates a snapshot copies at import, as the game's Docs file has them
+/// (fluids in m³), only what the cases use. The stored test worlds' analyses were computed with the same recipes,
+/// extractors and generators. The names come from the Docs file itself (<see cref="GameNames"/>).
 /// </summary>
 internal static class EvalCatalog
 {
@@ -36,50 +36,6 @@ internal static class EvalCatalog
         Recipe("Recipe_UnpackageTurboFuel_C", "Build_Packager_C", 6, [("Desc_TurboFuel_C", 2)], [("Desc_LiquidTurboFuel_C", 2), (EmptyCanister, 2)]),
     ];
 
-    /// <summary>Each recipe's in-game name, by its class name.</summary>
-    public static readonly IReadOnlyDictionary<string, string> RecipeNames = new Dictionary<string, string>(StringComparer.Ordinal)
-    {
-        ["Recipe_IngotIron_C"] = "Iron Ingot",
-        ["Recipe_IronPlate_C"] = "Iron Plate",
-        ["Recipe_IronRod_C"] = "Iron Rod",
-        ["Recipe_Screw_C"] = "Screws",
-        ["Recipe_IronPlateReinforced_C"] = "Reinforced Iron Plate",
-        ["Recipe_Fuel_C"] = "Packaged Fuel",
-        ["Recipe_PackagedWater_C"] = "Packaged Water",
-        ["Recipe_UnpackageWater_C"] = "Unpackage Water",
-        ["Recipe_UnpackageTurboFuel_C"] = "Unpackage Turbofuel",
-    };
-
-    /// <summary>Each building's in-game name, by its class name: machines, logistics and the rest.</summary>
-    public static readonly IReadOnlyDictionary<string, string> BuildingNames = new Dictionary<string, string>(StringComparer.Ordinal)
-    {
-        ["Build_SmelterMk1_C"] = "Smelter",
-        ["Build_ConstructorMk1_C"] = "Constructor",
-        ["Build_AssemblerMk1_C"] = "Assembler",
-        ["Build_Packager_C"] = "Packager",
-        ["Build_MinerMk1_C"] = "Miner Mk.1",
-        ["Build_WaterPump_C"] = "Water Extractor",
-        ["Build_ConveyorBeltMk1_C"] = "Conveyor Belt Mk.1",
-        ["Build_ConveyorBeltMk2_C"] = "Conveyor Belt Mk.2",
-        ["Build_ConveyorBeltMk6_C"] = "Conveyor Belt Mk.6",
-        ["Build_ConveyorLiftMk1_C"] = "Conveyor Lift Mk.1",
-        ["Build_ConveyorAttachmentSplitter_C"] = "Conveyor Splitter",
-        ["Build_ConveyorAttachmentMerger_C"] = "Conveyor Merger",
-        ["Build_StorageContainerMk1_C"] = "Storage Container",
-        ["Build_StorageContainerMk2_C"] = "Industrial Storage Container",
-        ["Build_PipeStorageTank_C"] = "Fluid Buffer",
-        ["Build_Pipeline_C"] = "Pipeline Mk.1",
-        ["Build_PipelineMK2_NoIndicator_C"] = "Clean Pipeline Mk.2",
-        ["Build_PipelineJunction_Cross_C"] = "Pipeline Junction",
-        ["Build_PipelinePumpMk2_C"] = "Pipeline Pump Mk.2",
-        ["Build_TrainDockingStation_C"] = "Freight Platform",
-        ["Build_DroneStation_C"] = "Drone Port",
-        ["Build_ResourceSink_C"] = "AWESOME Sink",
-        ["Build_GeneratorNuclear_C"] = "Nuclear Power Plant",
-        ["Build_GeneratorCoal_C"] = "Coal-Powered Generator",
-        ["Build_GeneratorFuel_C"] = "Fuel-Powered Generator",
-    };
-
     /// <summary>The Catalog as a snapshot copies it at import.</summary>
     public static readonly CatalogCopy Catalog = new(
         Recipes,
@@ -94,15 +50,24 @@ internal static class EvalCatalog
             new("BP_ResourceNodeNormal", "resourceNode", OreIron, "normal"),
         ],
         [
-            new(OreIron, "Iron Ore", false, StackSize: 100), new(IronIngot, "Iron Ingot", false, StackSize: 100),
-            new(IronPlate, "Iron Plate", false, StackSize: 200), new(IronRod, "Iron Rod", false, StackSize: 200),
-            new(Screws, "Screws", false, StackSize: 500), new(ReinforcedIronPlate, "Reinforced Iron Plate", false, StackSize: 100),
-            new(PackagedFuel, "Packaged Fuel", false, StackSize: 100), new(PackagedWater, "Packaged Water", false, StackSize: 100),
-            new(EmptyCanister, "Empty Canister", false, StackSize: 100),
-            new("Desc_Water_C", "Water", true), new("Desc_LiquidOil_C", "Crude Oil", true), new("Desc_LiquidFuel_C", "Fuel", true),
-            new("Desc_TurboFuel_C", "Packaged Turbofuel", false, StackSize: 100), new("Desc_LiquidTurboFuel_C", "Turbofuel", true),
-            new("Desc_NuclearFuelRod_C", "Uranium Fuel Rod", false, StackSize: 50), new("Desc_NuclearWaste_C", "Uranium Waste", false, StackSize: 500),
-            new("Desc_Coal_C", "Coal", false, StackSize: 100), new("Desc_CompactedCoal_C", "Compacted Coal", false, StackSize: 100),
+            new(OreIron, Name(OreIron), false, StackSize: 100),
+            new(IronIngot, Name(IronIngot), false, StackSize: 100),
+            new(IronPlate, Name(IronPlate), false, StackSize: 200),
+            new(IronRod, Name(IronRod), false, StackSize: 200),
+            new(Screws, Name(Screws), false, StackSize: 500),
+            new(ReinforcedIronPlate, Name(ReinforcedIronPlate), false, StackSize: 100),
+            new(PackagedFuel, Name(PackagedFuel), false, StackSize: 100),
+            new(PackagedWater, Name(PackagedWater), false, StackSize: 100),
+            new(EmptyCanister, Name(EmptyCanister), false, StackSize: 100),
+            new("Desc_Water_C", Name("Desc_Water_C"), true),
+            new("Desc_LiquidOil_C", Name("Desc_LiquidOil_C"), true),
+            new("Desc_LiquidFuel_C", Name("Desc_LiquidFuel_C"), true),
+            new("Desc_TurboFuel_C", Name("Desc_TurboFuel_C"), false, StackSize: 100),
+            new("Desc_LiquidTurboFuel_C", Name("Desc_LiquidTurboFuel_C"), true),
+            new("Desc_NuclearFuelRod_C", Name("Desc_NuclearFuelRod_C"), false, StackSize: 50),
+            new("Desc_NuclearWaste_C", Name("Desc_NuclearWaste_C"), false, StackSize: 500),
+            new("Desc_Coal_C", Name("Desc_Coal_C"), false, StackSize: 100),
+            new("Desc_CompactedCoal_C", Name("Desc_CompactedCoal_C"), false, StackSize: 100),
         ],
         [
             new("Build_SmelterMk1_C", -250, -500, 250, 500, []), new("Build_ConstructorMk1_C", -400, -500, 400, 500, []),
@@ -122,7 +87,9 @@ internal static class EvalCatalog
         Pumps: [new("Build_PipelinePumpMk2_C", 50)]);
 
     /// <summary>An item's in-game name.</summary>
-    public static string Item(string id) => Catalog.Items.First(item => item.Id == id).Name;
+    public static string Item(string id) => GameNames.Docs.Items[id];
+
+    private static string Name(string item) => GameNames.Docs.Items[item];
 
     private static CatalogRecipe Recipe(string id, string building, decimal seconds, (string Item, decimal Amount)[] inputs, (string Item, decimal Amount)[] outputs) =>
         new(id, building, seconds, [.. inputs.Select(input => new CatalogIngredient(input.Item, input.Amount))], [.. outputs.Select(output => new CatalogIngredient(output.Item, output.Amount))]);
