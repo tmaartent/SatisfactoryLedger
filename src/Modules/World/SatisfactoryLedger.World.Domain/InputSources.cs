@@ -19,10 +19,13 @@ public static class InputSources
     public static IReadOnlyDictionary<BuildableId, double> Of(
         WorldGraph world, BuildableId to, ItemId item, double perMinute, FlowReadings readings)
     {
-        return Fractions(to, []).ToDictionary(start => start.Key, start => start.Value * perMinute);
+        // The buildables on the path from `to` to where the walk is now. Each one adds itself before it goes further
+        // upstream and takes itself off again after, so the path is never copied.
+        HashSet<BuildableId> passed = [];
+        return Fractions(to).ToDictionary(start => start.Key, start => start.Value * perMinute);
 
         // What part of what arrives at a buildable comes from each start: parts that add up to 1, or none for a loop.
-        Dictionary<BuildableId, double> Fractions(BuildableId at, HashSet<BuildableId> passed)
+        Dictionary<BuildableId, double> Fractions(BuildableId at)
         {
             if (world.Find(at) is not Logistics)
             {
@@ -34,15 +37,24 @@ public static class InputSources
                 return new() { [at] = 1 };
             }
 
-            HashSet<BuildableId> here = [.. passed, at];
             List<(Dictionary<BuildableId, double> Parts, double Weight)> branches = [];
-            foreach (BuildableId from in world.Upstream(at).Select(from => from.Id).Distinct().Where(from => !here.Contains(from)))
+            passed.Add(at);
+            try
             {
-                Dictionary<BuildableId, double> parts = Fractions(from, here);
-                if (parts.Count > 0)
+                // Lazy, so each upstream buildable is checked against the path only after its sibling before it has
+                // taken itself off again: the same path the walk saw when it copied it at every step.
+                foreach (BuildableId from in world.Upstream(at).Select(from => from.Id).Distinct().Where(from => !passed.Contains(from)))
                 {
-                    branches.Add((parts, readings.OutOf(from, item)));
+                    Dictionary<BuildableId, double> parts = Fractions(from);
+                    if (parts.Count > 0)
+                    {
+                        branches.Add((parts, readings.OutOf(from, item)));
+                    }
                 }
+            }
+            finally
+            {
+                passed.Remove(at);
             }
 
             double total = branches.Sum(branch => branch.Weight);
