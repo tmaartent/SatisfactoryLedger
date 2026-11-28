@@ -311,7 +311,7 @@ A finding with a known answer, for grading explanations (ADR-0035): a world, the
 A rule code grades an explanation by, pass or fail (ADR-0035): no unsupported numbers, the names as the facts give them, the cause named, no positions or list of the starts, two or three sentences.
 
 **Eval run**:
-Every eval case explained a set number of times by one model with one prompt, each answer graded by the checks, with the prompt's **fingerprint** (a hash of its rules) and each call's latency (ADR-0035). A **judge** may add a verdict and a reason per answer later.
+Every eval case explained a set number of times by one model with one prompt, each answer graded by the checks, with the **fingerprint** of what the model reads (a hash of its prompts) and each call's latency (ADR-0035). A case that passes a check only in some of its repeats is **flaky**. A **judge** may add a verdict and a reason per answer later.
 
 **Baseline**:
 The pass rate per check that an eval run must reach, written anew only on purpose (ADR-0035).

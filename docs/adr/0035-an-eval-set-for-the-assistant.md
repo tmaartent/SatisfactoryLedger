@@ -18,7 +18,7 @@ A change to the prompt or to the facts' wording can make the explanations worse,
   - it starts Ollama through Testcontainers with the GPU, on the AppHost's model volume, so it runs without the AppHost and without downloading the model again;
   - it gets the facts from the MCP server's tools in memory, over each case's world, so it evaluates what a player gets;
   - it calls the Assistant's own explaining code, so the prompt under test is the real one;
-  - it asks each case **3 times** and reports a **pass rate per check**, so a case that passes only sometimes shows as flaky.
+  - it asks each case **3 times** and reports a **pass rate per check**, and per case and check, so a case that passes only sometimes is marked **flaky**.
 - **Code checks first** *(decided 2026-11-28)*, on every answer:
   - *numbers*: no number outside the names the facts give (the Assistant's own number check, step 64);
   - *names*: the start's item, and its buildings and recipes, as the facts give them;
@@ -27,8 +27,8 @@ A change to the prompt or to the facts' wording can make the explanations worse,
   - *sentences*: two or three per start.
 - **The cause wordings are glossary content** *(decided 2026-11-28)*: an **In plain words:** line per cause term in `GLOSSARY.md`, which the checks read. A fair answer the glossary doesn't cover is settled by extending the glossary, never the eval.
 - **Claude Code judges what code can't,** in a session over a committed run *(decided 2026-11-28)*: is the answer faithful to the facts, and does its next step follow from the cause. It writes a verdict and a reason per answer into the same run, and proposes changes. "Adjusting" means the prompt and the facts' wording, not the model.
-- **The results are committed** *(decided 2026-11-28)*, in `evals/explain-a-finding/`: each run per case and repeat with the answer, each check's outcome and latency, and the prompt's **fingerprint**, a hash of its rules computed by the Assistant's explaining code. Beside them, a **baseline** of pass rates per check, written anew only with a deliberate flag (`--baseline`).
-- **CI checks guardrails without a model,** a test in the normal `dotnet test` run *(decided 2026-11-28)*: the runs and the baseline are valid; the newest run's pass rate per check is at or above the baseline; and its fingerprint is the current prompt's. A prompt change can't be merged unevaluated, and a regression shows up. The runner is only built in CI, never run: CI has no GPU.
+- **The results are committed** *(decided 2026-11-28)*, in `evals/explain-a-finding/`: each run per case and repeat with the answer, each check's outcome and latency, and the prompt's **fingerprint**: a hash, computed by the Assistant's explaining code, of every prompt the model reads for the cases (the rules, the question, the tool's description and the facts as rewritten for the model). A trial of one case (`--case`) goes to a git-ignored `trials/` instead. Beside them, a **baseline** of pass rates per check, written anew only with a deliberate flag (`--baseline`).
+- **CI checks guardrails without a model,** a test in the normal `dotnet test` run *(decided 2026-11-28)*: the runs and the baseline are valid; the newest run has every case, and a pass rate for every check at or above the baseline's, which has every check too; and its fingerprint is that of what the model reads now. A prompt change can't be merged unevaluated, and a regression shows up. The runner is only built in CI, never run: CI has no GPU.
 - **The loop:** run the eval, judge it, change the prompt or the facts' wording, run again, and keep the change only if no check got worse.
 
 ## Alternatives considered
@@ -41,7 +41,7 @@ A change to the prompt or to the facts' wording can make the explanations worse,
 ## Consequences
 - **A prompt change needs a run on the owner's machine** before it can be merged: the guardrail fails on a fingerprint that no committed run has.
 - **With no run committed yet, the guardrail passes and says so.** The first full run, judged, is the first baseline.
-- **The fingerprint covers the prompt's rules, not the facts' wording.** A change to how the facts are put to the model (ADR-0030's leaving out of numbers, ids and positions) doesn't change it; that change still needs a run by agreement.
+- **The fingerprint covers all the model reads,** so a change to the facts' wording (ADR-0030's leaving out of numbers, ids and positions), to a tool's description or to a trace also needs a run. A change to the World's traces that changes a case's facts does too. *(Amended 2026-11-28 after the review of PR #94: at first it covered the rules only.)*
 - **The runner needs Docker and the GPU,** and the AppHost's Ollama volume with `qwen2.5:7b` in it. While the AppHost runs its own Ollama, the two share the GPU.
-- **The eval tool reads the World module's implementation** (its snapshot documents and traces), as the module's own test projects do, to turn a world built in code into the API's answer. It stays a tool: no part of the app references it.
+- **The eval tool reads some of the app's implementation,** as the modules' own test projects do: the World's snapshot documents and traces, to turn a world built in code into the API's answer; the Assistant's explaining code and MCP client; and the Catalog's Docs file parser, for the in-game names. An architecture test (`EvalToolTests`) holds it to those. It stays a tool: no part of the app references it.
 - **The judged failures are kept,** in the committed runs, for fine-tuning later (idea 6).
