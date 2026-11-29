@@ -9,7 +9,8 @@ namespace SatisfactoryLedger.Assistant.Evals;
 
 /// <summary>
 /// The eval runner (ADR-0035), run by hand: dotnet run --project tools/SatisfactoryLedger.Assistant.Evals. It starts
-/// Ollama with the GPU, runs every case, writes the run, and with --baseline the baseline too. With --regrade it grades a
+/// Ollama with the GPU, runs every case, writes the run, and with --baseline the baseline too. It closes with keep or
+/// drop: the run against the previous committed run, on the cases whose prompt changed. With --regrade it grades a
 /// committed run anew by the current checks instead, without the model.
 /// </summary>
 internal static class Program
@@ -48,6 +49,8 @@ internal static class Program
         IChatClient model = await ollama.ModelAsync(options.Model, cancellation.Token);
         EvalRun run = await EvalRunner.RunAsync(cases, model, options.Model, options.Repeats, cancellation.Token);
 
+        // The previous committed run, read before this one may land beside it.
+        string? previous = committed.RunFiles() is [.., string newest] ? newest : null;
         string file = results.Write(run);
         Console.WriteLine($"Written: {file}");
         Console.WriteLine(string.Join(Environment.NewLine, run.PassRates.Select(rate => $"  {ExplanationChecks.NameOf(rate.Key)}: {rate.Value:P0}")));
@@ -59,6 +62,9 @@ internal static class Program
 
         // What CI will say of it once committed.
         Report(results, run.PromptFingerprint);
+        Console.WriteLine(previous is null
+            ? "No previous committed run to compare with: nothing to keep or drop."
+            : string.Join(Environment.NewLine, RunComparison.Of(Path.GetFileName(previous), EvalResults.ReadRun(previous), run).Verdict()));
         return 0;
     }
 

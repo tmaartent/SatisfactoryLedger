@@ -42,7 +42,7 @@ public class EvalRunRegradeTests
                         ExplanationChecks.All.ToDictionary(check => check, _ => false),
                         ExplanationChecks.All.ToDictionary(check => check, _ => "Failed by an older check."),
                         Judged),
-                ])])
+                ], "the-case's-prompt")])
             with { Proposals = ["Prompt: a proposal."] };
 
     [Fact]
@@ -67,7 +67,7 @@ public class EvalRunRegradeTests
         Assert.Equal((before.Feature, before.StartedAt, before.Model, before.PromptFingerprint, before.Repeats), (regraded.Feature, regraded.StartedAt, regraded.Model, regraded.PromptFingerprint, regraded.Repeats));
         Assert.Equal(before.Proposals, regraded.Proposals);
         CaseResult result = Assert.Single(regraded.Cases);
-        Assert.Equal(("too few producers", "A story."), (result.Name, result.Story));
+        Assert.Equal(("too few producers", "A story.", "the-case's-prompt"), (result.Name, result.Story, result.PromptFingerprint));
         Assert.Equal(TooFewSmelters.GetRawText(), result.Facts.GetRawText());
         AnswerResult answer = Assert.Single(result.Answers);
         Assert.Equal((1, Fair, Judged), (answer.Repeat, answer.Text, answer.Judgement));

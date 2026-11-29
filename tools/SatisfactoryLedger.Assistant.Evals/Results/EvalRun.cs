@@ -34,7 +34,8 @@ internal sealed record EvalRun(
                 result.Name,
                 result.Story,
                 result.Facts,
-                [.. result.Answers.Select(answer => AnswerResult.Graded(answer.Repeat, answer.Text, answer.LatencyMilliseconds, result.Facts, words, answer.Judgement))])),
+                [.. result.Answers.Select(answer => AnswerResult.Graded(answer.Repeat, answer.Text, answer.LatencyMilliseconds, result.Facts, words, answer.Judgement))],
+                result.PromptFingerprint)),
         ];
         return this with { Cases = cases, PassRates = RatesOf([.. cases.SelectMany(result => result.Answers)]) };
     }
