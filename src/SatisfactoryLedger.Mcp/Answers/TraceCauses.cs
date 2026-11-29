@@ -43,6 +43,9 @@ internal static class TraceCauses
         ["unclear"] = Unclear,
     };
 
+    /// <summary>The API's cause codes this server has a term for.</summary>
+    public static IEnumerable<string> Codes => Terms.Keys;
+
     /// <summary>A cause's term; a cause the MCP server doesn't know yet keeps its code.</summary>
     public static string TermOf(string cause) => Terms.GetValueOrDefault(cause, cause);
 }
