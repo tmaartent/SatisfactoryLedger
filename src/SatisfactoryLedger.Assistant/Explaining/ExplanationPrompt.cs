@@ -87,7 +87,8 @@ internal static class ExplanationPrompt
     /// A start's path is a sentence too, its way: given the steps, a small model skipped from the machines asked about
     /// to the start's item. A starved consumer's shortOf keeps the names of what it lacks, without their shares.
     /// A start without a recipe says at its machines that they have none set: told the cause alone, a small model said
-    /// the Iron Plate recipe was missing, not the Smelter's (step 137, 3 of 3).
+    /// the Iron Plate recipe was missing, not the Smelter's (step 137, 3 of 3). Every other start gets a nextStep from its
+    /// cause, its item and its building: without one, a small model's step chased a cause the facts don't give (step 137).
     /// </summary>
     private static string ForTheModel(JsonElement answer, int start)
     {
@@ -124,6 +125,17 @@ internal static class ExplanationPrompt
                 {
                     properties.Remove("moreCapacity");
                     properties["nextStep"] = NextStep(more, properties["at"]?[0]?["building"]?.GetValue<string>());
+                }
+
+                // Every other start's next step, from its cause: a bottleneck's is what it needs, above.
+                if (properties["nextStep"] is null && properties["cause"] is JsonValue causeCode
+                    && causeCode.TryGetValue(out string? causeOfStart)
+                    && properties["item"] is JsonValue itemName && itemName.TryGetValue(out string? startItem)
+                    && properties["at"] is JsonArray { Count: > 0 } groups
+                    && groups[0]?["building"] is JsonValue at && at.TryGetValue(out string? building)
+                    && NextStepFrom(causeOfStart, startItem, building) is { } step)
+                {
+                    properties["nextStep"] = step;
                 }
 
                 // What a starved consumer lacks, by name: its shares are numbers, and dropping them left it empty.
@@ -182,6 +194,30 @@ internal static class ExplanationPrompt
             : lines == 2 ? $"Lay another {tier} beside it."
             : $"Lay more lines of {tier} beside it.";
     }
+
+    /// <summary>
+    /// A start's next step, written from its cause (the API's code) for its item and the building where it starts: one
+    /// plain sentence that doesn't word the cause again, so the model keeps the cause's term (steps 143 to 146). A
+    /// bottleneck's is what it needs (<see cref="NextStep"/>); a cause without a sentence here gets none.
+    /// </summary>
+    private static string? NextStepFrom(string cause, string item, string building) => cause switch
+    {
+        "tooFewProducers" => $"Build more {building} machines that make {item}.",
+        "sourceAtLimit" => $"Upgrade the {building}, or build another one for {item}.",
+        "takenByOthers" => $"Build another {building} that makes {item}, for the machines asked about alone.",
+        "nothingBringsIt" => $"Connect a producer of {item} to the {building}.",
+        "noRecipe" => $"Set the {building}'s recipe to one that makes {item}.",
+        "unknownSupply" => $"Check that enough {item} reaches the {building}.",
+        "producerOutputBlocked" => $"Give every output of the {building} machines a way out, so they keep making {item}.",
+        "unclear" => $"Look at the {building} in the game to see what holds back the {item}.",
+        "tooFewConsumers" => $"Build more {building} machines that take {item}.",
+        "suppliedByOthers" => $"Send the {building} machines less {item} from other producers.",
+        "consumerStarved" => $"Bring the {building} machines more of their other inputs, so they take more {item}.",
+        "storageFull" => $"Empty the {building}, or build a line that takes the {item} on from it.",
+        "nowhereToGo" => $"Connect the {building} to a machine that takes {item}.",
+        "noDroneRefuels" => $"Send a drone to refuel at the {building}, or take the {item} out of its fuel slot.",
+        _ => null,
+    };
 
     /// <summary>
     /// The path to a start as a sentence: "The Assembler (Nobelisk) machines are short of Black Powder, made by the
