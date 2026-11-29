@@ -87,9 +87,7 @@ internal static class ExplanationPrompt
     /// A start's path is a sentence too, its way: given the steps, a small model skipped from the machines asked about
     /// to the start's item. A starved consumer's shortOf keeps the names of what it lacks, without their shares.
     /// A start without a recipe says at its machines that they have none set: told the cause alone, a small model said
-    /// the Iron Plate recipe was missing, not the Smelter's (step 137, 3 of 3). A producer whose output is blocked says
-    /// at the end of its way which of its outputs can't leave, or that it's another than the item that's short: told the
-    /// cause alone, a small model pinned it on the item that is short (step 137, 5 of 6).
+    /// the Iron Plate recipe was missing, not the Smelter's (step 137, 3 of 3).
     /// </summary>
     private static string ForTheModel(JsonElement answer, int start)
     {
@@ -134,23 +132,9 @@ internal static class ExplanationPrompt
                     properties["shortOf"] = new JsonArray([.. lacks.Select(lack => JsonValue.Create(lack.Key))]);
                 }
 
-                string? cause = properties["cause"] is JsonValue code && code.TryGetValue(out string? named) ? named : null;
-
-                // Which output a blocked producer can't get away, as a sentence in its way: given it as a field,
-                // a small model said the item that's short can't leave (step 143, 3 of 3). When the trace doesn't
-                // say which, it is still not the item that's short.
-                if (cause == "producerOutputBlocked" && properties["item"] is JsonValue shortItem && shortItem.TryGetValue(out string? short_))
-                {
-                    JsonObject? stuck = properties["cannotLeave"] as JsonObject;
-                    properties.Remove("cannotLeave");
-                    string blocked = BlockedOutput(stuck, short_, properties["at"] as JsonArray);
-                    properties["way"] = properties["way"] is JsonValue way && way.TryGetValue(out string? before)
-                        ? $"{before} {blocked}"
-                        : blocked;
-                }
-
                 // Which recipe is missing: the start's own machines have none set.
-                if (cause == "noRecipe" && properties["at"] is JsonArray unset)
+                if (properties["cause"] is JsonValue code && code.TryGetValue(out string? cause) && cause == "noRecipe"
+                    && properties["at"] is JsonArray unset)
                 {
                     foreach (JsonObject group in unset.OfType<JsonObject>().Where(group => group["recipe"] is null))
                     {
@@ -231,24 +215,6 @@ internal static class ExplanationPrompt
         }
 
         return way + ".";
-    }
-
-    /// <summary>
-    /// Why a blocked producer stops making the item that's short: "The Packager (Unpackage Water) machines' Water can't
-    /// leave, so they stop making Empty Canister too." Without the outputs, it says it's another than the item.
-    /// </summary>
-    private static string BlockedOutput(JsonObject? stuck, string item, JsonArray? at)
-    {
-        List<string> kinds = [.. (at ?? []).OfType<JsonObject>().Select(group =>
-            group["building"]?.GetValue<string>() is { } building
-                ? group["recipe"]?.GetValue<string>() is { } recipe ? $"{building} ({recipe})" : building
-                : null).OfType<string>()];
-        string producers = kinds.Count > 0 ? $"the {string.Join(" and ", kinds)} machines" : $"the machines that make {item}";
-        List<string> outputs = [.. (stuck ?? []).Select(output => output.Key)];
-        string cannotLeave = outputs.Count > 0
-            ? $"{char.ToUpperInvariant(producers[0])}{producers[1..]}' {string.Join(" and ", outputs)} can't leave"
-            : $"An output of {producers} other than {item} can't leave";
-        return $"{cannotLeave}, so they stop making {item} too.";
     }
 
     /// <summary>The machines asked about as the trace names them: "Constructor (Iron Plate)".</summary>

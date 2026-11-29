@@ -388,59 +388,6 @@ public class ExplanationTests
     }
 
     [Fact]
-    public async Task Says_in_the_way_which_output_of_a_blocked_producer_cannot_leave_so_it_stops_making_the_one_that_is_short()
-    {
-        const string water = """
-            {
-              "building": "Packager", "recipe": "Packaged Fuel", "machines": 1, "traced": 1,
-              "starts": [{
-                "cause": "producerOutputBlocked", "causeTerm": "producer output blocked", "item": "Empty Canister", "perMinute": 0,
-                "at": [{ "building": "Packager", "recipe": "Unpackage Water", "count": 1, "ids": ["unpack"] }],
-                "path": [{ "building": "Packager", "recipe": "Packaged Fuel", "machines": 1, "ids": ["pack"], "shortOf": "Empty Canister", "perMinute": 60 }],
-                "cannotLeave": { "Water": 0 }
-              }]
-            }
-            """;
-        var chat = new FakeChatClient(Explanation);
-        await using var server = await AssistantTestServer.StartAsync(new FakeLedger().Answer("trace_upstream", water), chat);
-
-        await ExplainAsync(server, new { snapshotId = "s1", building = "Build_Packager_C", recipe = "Recipe_Fuel_C", limit = "starved" });
-
-        string question = Assert.Single(chat.Messages, message => message.Role == ChatRole.User).Text;
-        Assert.Contains(
-            "\"way\":\"The Packager (Packaged Fuel) machines are short of Empty Canister. The Packager (Unpackage Water) machines' Water can't leave, so they stop making Empty Canister too.\"",
-            question,
-            StringComparison.Ordinal);
-        Assert.DoesNotContain("cannotLeave", question, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public async Task Says_in_the_way_that_another_output_than_the_one_that_is_short_cannot_leave_when_the_trace_does_not_say_which()
-    {
-        const string unnamed = """
-            {
-              "building": "Packager", "recipe": "Packaged Fuel", "machines": 1, "traced": 1,
-              "starts": [{
-                "cause": "producerOutputBlocked", "causeTerm": "producer output blocked", "item": "Empty Canister", "perMinute": 0,
-                "at": [{ "building": "Packager", "recipe": "Unpackage Water", "count": 1, "ids": ["unpack"] }],
-                "path": [{ "building": "Packager", "recipe": "Packaged Fuel", "machines": 1, "ids": ["pack"], "shortOf": "Empty Canister", "perMinute": 60 }]
-              }]
-            }
-            """;
-        var chat = new FakeChatClient(Explanation);
-        await using var server = await AssistantTestServer.StartAsync(new FakeLedger().Answer("trace_upstream", unnamed), chat);
-
-        await ExplainAsync(server, new { snapshotId = "s1", building = "Build_Packager_C", recipe = "Recipe_Fuel_C", limit = "starved" });
-
-        string question = Assert.Single(chat.Messages, message => message.Role == ChatRole.User).Text;
-        Assert.Contains(
-            "\"way\":\"The Packager (Packaged Fuel) machines are short of Empty Canister. An output of the Packager (Unpackage Water) machines other than Empty Canister can't leave, so they stop making Empty Canister too.\"",
-            question,
-            StringComparison.Ordinal);
-        Assert.DoesNotContain("cannotLeave", question, StringComparison.Ordinal);
-    }
-
-    [Fact]
     public async Task Traces_an_output_blocked_finding_downstream()
     {
         var chat = new FakeChatClient("The Smelter makes more Iron Ingot than its consumers take.");

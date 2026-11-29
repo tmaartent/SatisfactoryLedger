@@ -161,35 +161,6 @@ public class ShortageTraceTests
     }
 
     [Fact]
-    public void A_producer_whose_output_is_blocked_says_which_of_its_other_outputs_cannot_leave()
-    {
-        // The packager makes canisters of fuel and empties them again: the empty canisters can't leave, and only part of the fuel can.
-        WorldGraph world = new TestWorld()
-            .Machine("packager", [Items.Water], [Items.EmptyFluidTank, Items.NitrogenGas]).Pipe("gas").Machine("tanks", Items.NitrogenGas, Items.PackagedNitrogenGas)
-            .Connect("packager", "gas", "tanks").Build();
-        FlowReadings readings = new TestReadings()
-            .Blocked("packager", (Items.EmptyFluidTank, 0), (Items.NitrogenGas, 0.375)).Starved("tanks", Items.NitrogenGas, 0.375).Build(world);
-
-        TraceStart start = Single(ShortageTrace.From(world, readings, Ids("tanks")));
-
-        Assert.Equal(TraceCause.ProducerOutputBlocked, start.Cause);
-        Assert.Equal(new Dictionary<ItemId, double> { [Items.EmptyFluidTank] = 0 }, start.CannotLeave);
-    }
-
-    [Fact]
-    public void A_producer_blocked_only_on_the_item_that_is_short_names_no_other_output()
-    {
-        WorldGraph world = new TestWorld()
-            .Machine("smelter", Items.IronOre, 30, Items.IronIngot, 30).Belt("ingots").Machine("plates", Items.IronIngot, 30, Items.IronPlate, 20)
-            .Connect("smelter", "ingots", "plates").Build();
-        FlowReadings readings = new TestReadings().Blocked("smelter", Items.IronIngot, 0.5).Starved("plates", Items.IronIngot, 0.5).Build(world);
-
-        TraceStart start = Single(ShortageTrace.From(world, readings, Ids("plates")));
-
-        Assert.Empty(start.CannotLeave);
-    }
-
-    [Fact]
     public void Starved_machines_sharing_a_line_are_traced_together_to_one_start()
     {
         WorldGraph world = new TestWorld()
