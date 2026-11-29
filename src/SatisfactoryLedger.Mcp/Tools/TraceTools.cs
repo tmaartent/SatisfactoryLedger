@@ -20,8 +20,8 @@ internal sealed class TraceTools(LedgerClient ledger, SnapshotChoice snapshots, 
         "Where the shortage of starved machines starts. Follows what the machines of a building (and recipe) are short of upstream, through " +
         "producers that are starved themselves, to the first cause. Each start gives its cause as a code and, in causeTerm, as the ledger's " +
         $"term: {TraceCauses.TooFewProducers} (they run at full speed and all of it arrives), {TraceCauses.Bottleneck} (a belt, lift or pipe " +
-        $"at capacity; {MoreCapacityText}), {TraceCauses.SourceAtLimit} (a miner or extractor gives all it can), {TraceCauses.TakenByOthers} (enough is made, but " +
-        $"other machines get part of it first; 'others' says who and how much), {TraceCauses.ProducerOutputBlocked} (the producers can't get " +
+        $"at capacity; {MoreCapacityText}), {TraceCauses.SourceAtLimit} (a miner or extractor gives all it can), {TraceCauses.TakenByOthers} (the producers make " +
+        $"enough for the machines asked about, but other machines get part of it first), {TraceCauses.ProducerOutputBlocked} (the producers can't get " +
         $"their own output away), {TraceCauses.UnknownSupply} (a station or container), {TraceCauses.NothingBringsIt}, " +
         $"{TraceCauses.WithoutARecipe}, {TraceCauses.Unclear}. Each start comes with the path of steps from the machines asked about.")]
     public Task<TraceAnswer> TraceUpstreamAsync(
@@ -37,7 +37,7 @@ internal sealed class TraceTools(LedgerClient ledger, SnapshotChoice snapshots, 
         "through consumers that are blocked themselves, to the first cause. Each start gives its cause as a code and, in causeTerm, as the " +
         $"ledger's term: {TraceCauses.TooFewConsumers} (they run at full speed on all that's sent), {TraceCauses.Bottleneck} (a belt, lift or " +
         $"pipe at capacity; {MoreCapacityText}), {TraceCauses.SuppliedByOthers} (the consumers also take from other producers; 'others' says who and how much), " +
-        $"{TraceCauses.ConsumerStarved} (they lack another input; 'shortOf' says which, in percent), {TraceCauses.StorageFull} (a full " +
+        $"{TraceCauses.ConsumerStarved} (they lack another input; 'shortOf' says which), {TraceCauses.StorageFull} (a full " +
         $"container or station), {TraceCauses.NowhereToGo} (a belt to nothing, or no line out at all), " +
         $"{TraceCauses.NoDroneRefuelsHere} (a drone port has the item in its fuel slot, but no drone refuels there, so it burns none), {TraceCauses.WithoutARecipe}, " +
         $"{TraceCauses.Unclear}. Each start comes with the path.")]

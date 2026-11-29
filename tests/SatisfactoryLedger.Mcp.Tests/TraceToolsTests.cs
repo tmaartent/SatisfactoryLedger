@@ -41,6 +41,29 @@ public class TraceToolsTests
     }
 
     [Fact]
+    public async Task Describes_what_a_starved_consumer_lacks_by_name_alone()
+    {
+        await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.Api());
+
+        IList<McpClientTool> tools = await server.Client.ListToolsAsync(cancellationToken: TestContext.Current.CancellationToken);
+
+        string description = tools.Single(listed => listed.Name == "trace_downstream").Description;
+        Assert.Contains("consumer starved (they lack another input; 'shortOf' says which)", description, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Describes_taken_by_others_as_enough_made_for_the_machines_asked_about_without_the_others_field()
+    {
+        await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.Api());
+
+        IList<McpClientTool> tools = await server.Client.ListToolsAsync(cancellationToken: TestContext.Current.CancellationToken);
+
+        string description = tools.Single(listed => listed.Name == "trace_upstream").Description;
+        Assert.Contains("taken by others (the producers make enough for the machines asked about, but other machines get part of it first)", description, StringComparison.Ordinal);
+        Assert.DoesNotContain("'others'", description, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Names_the_machines_of_each_step_by_their_ids_so_they_can_be_found_on_the_map()
     {
         await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.Api());

@@ -38,6 +38,12 @@ internal static class ExplanationPrompt
         The tool's own description of what it answers:
         """;
 
+    /// <summary>The API's cause code for a start without a recipe, as <c>TraceCause</c> is written in JSON.</summary>
+    private const string NoRecipeCause = "noRecipe";
+
+    /// <summary>What a start without a recipe says at its machines: they have no recipe set (step 142).</summary>
+    private const string NoneSet = "none set";
+
     /// <summary>
     /// The fingerprint of what a model reads (ADR-0035): a hash of every message of the prompts given, each with its role,
     /// so the rules, the question, the tool's description and the facts as rewritten here all count. An eval run records
@@ -85,7 +91,9 @@ internal static class ExplanationPrompt
     /// A bottleneck's more capacity is a sentence, its nextStep: given the tier, lines and rate, a small model took the
     /// rate for the belt's capacity and the lines for how many there are now. The panel shows the lines and the rate.
     /// A start's path is a sentence too, its way: given the steps, a small model skipped from the machines asked about
-    /// to the start's item.
+    /// to the start's item. A starved consumer's shortOf keeps the names of what it lacks, without their shares.
+    /// A start without a recipe says at its machines that they have none set: told the cause alone, a small model said
+    /// the Iron Plate recipe was missing, not the Smelter's (step 137, 3 of 3).
     /// </summary>
     private static string ForTheModel(JsonElement answer, int start)
     {
@@ -122,6 +130,22 @@ internal static class ExplanationPrompt
                 {
                     properties.Remove("moreCapacity");
                     properties["nextStep"] = NextStep(more, properties["at"]?[0]?["building"]?.GetValue<string>());
+                }
+
+                // What a starved consumer lacks, by name: its shares are numbers, and dropping them left it empty.
+                if (properties["shortOf"] is JsonObject lacks)
+                {
+                    properties["shortOf"] = new JsonArray([.. lacks.Select(lack => JsonValue.Create(lack.Key))]);
+                }
+
+                // Which recipe is missing: the start's own machines have none set.
+                if (properties["cause"] is JsonValue code && code.TryGetValue(out string? cause) && cause == NoRecipeCause
+                    && properties["at"] is JsonArray unset)
+                {
+                    foreach (JsonObject group in unset.OfType<JsonObject>().Where(group => group["recipe"] is null))
+                    {
+                        group["recipe"] = NoneSet;
+                    }
                 }
 
                 if (properties["causeTerm"] is JsonValue term && term.TryGetValue(out string? words))

@@ -9,7 +9,8 @@ namespace SatisfactoryLedger.Assistant.Evals.Running;
 
 /// <summary>
 /// A run of the eval set (ADR-0035): each case's facts from the MCP server in memory, explained by the Assistant's own
-/// code with the model given, <see cref="RunOptions.Repeats"/> times, each answer graded by the checks.
+/// code with the model given, <see cref="RunOptions.Repeats"/> times, each answer graded by the checks, each case with
+/// the fingerprint of what its model read.
 /// </summary>
 internal static class EvalRunner
 {
@@ -33,7 +34,9 @@ internal static class EvalRunner
                 Console.WriteLine($"{evalCase.Name} #{repeat}: {string.Join(" ", answer.Checks.Select(outcome => $"{ExplanationChecks.NameOf(outcome.Key)} {(outcome.Value ? "pass" : "FAIL")}"))}");
             }
 
-            CaseResult result = CaseResult.Of(evalCase.Name, evalCase.Story, last!.Facts.Answer, answers);
+            // What this case's model read, so the next run can tell whether a change touched it.
+            string caseFingerprint = await EvalFingerprint.OfCaseAsync(evalCase, cancellationToken);
+            CaseResult result = CaseResult.Of(evalCase.Name, evalCase.Story, last!.Facts.Answer, answers, caseFingerprint);
             if (result.Flaky.Count > 0)
             {
                 Console.WriteLine($"{evalCase.Name} is flaky: {string.Join(", ", result.Flaky.Select(ExplanationChecks.NameOf))}.");

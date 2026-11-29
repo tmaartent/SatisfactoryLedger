@@ -35,4 +35,15 @@ public class EvalFingerprintTests
 
         Assert.NotEqual(await EvalFingerprint.OfAsync([TooFewProducers], Cancellation), await EvalFingerprint.OfAsync([TooFewProducers, rods], Cancellation));
     }
+
+    [Fact]
+    public async Task A_case_s_own_fingerprint_is_of_what_its_model_reads_alone_not_of_the_run()
+    {
+        EvalCase rods = EvalCases.Named("too few consumers");
+
+        string producers = await EvalFingerprint.OfCaseAsync(TooFewProducers, Cancellation);
+
+        Assert.NotEqual(await EvalFingerprint.OfCaseAsync(rods, Cancellation), producers);
+        Assert.NotEqual(await EvalFingerprint.OfAsync([TooFewProducers, rods], Cancellation), producers);
+    }
 }
