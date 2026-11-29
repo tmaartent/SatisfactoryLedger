@@ -64,16 +64,21 @@ internal static partial class ExplanationChecks
 
     /// <summary>
     /// Each start with the text that tells it: its own paragraph, in the trace's order, as the Assistant asks for each
-    /// start in a call of its own. When the paragraphs don't match the starts, the sentences check fails on that, and
-    /// each start is looked for in the whole text, so the other checks still say what they see.
+    /// start in a call of its own. Paragraphs past the starts, such as a closing "Next, you should check…", join the last
+    /// start's text (the owner's decision, 2026-11-29). With fewer paragraphs than starts, which text tells which start
+    /// can't be told, so each is looked for in the whole text. Either way the sentences check fails on the count.
     /// </summary>
     private static IEnumerable<(JsonElement Start, string Text)> PerStart(string explanation, JsonElement facts)
     {
         List<JsonElement> starts = [.. Starts(facts)];
         List<string> paragraphs = Paragraphs(explanation);
-        return paragraphs.Count == starts.Count
-            ? starts.Zip(paragraphs)
-            : starts.Select(start => (start, explanation));
+        if (starts.Count == 0 || paragraphs.Count < starts.Count)
+        {
+            return starts.Select(start => (start, explanation));
+        }
+
+        List<string> texts = [.. paragraphs[..(starts.Count - 1)], string.Join("\n\n", paragraphs[(starts.Count - 1)..])];
+        return starts.Zip(texts);
     }
 
     private static List<string> Paragraphs(string explanation) =>

@@ -186,4 +186,41 @@ public class ExplanationChecksTests
 
         Assert.False(Passes(Check.Cause, $"{merged}\n\n{withoutCause}", TwoStarts));
     }
+
+    /// <summary>
+    /// The owner's decision (2026-11-29), on the shape Qwen wrote in the first run: a closing paragraph after the starts'
+    /// joins the last start's text, so each start is still graded on its own text, and the sentences check still fails.
+    /// </summary>
+    [Fact]
+    public void A_closing_paragraph_after_the_starts_joins_the_last_start_s_text()
+    {
+        const string withoutCause = "In the model, the Assembler is short of Screws from a Storage Container. Look at the Storage Container.";
+        const string closing = "Next, you should check the Storage Container: its supply is unknown.";
+
+        Assert.True(Passes(Check.Cause, $"{PlatesStart}\n\n{withoutCause}\n\n{closing}", TwoStarts));
+        Assert.True(Passes(Check.Names, $"{PlatesStart}\n\n{ScrewsStart}\n\n{closing}", TwoStarts));
+        Assert.False(Passes(Check.Sentences, $"{PlatesStart}\n\n{ScrewsStart}\n\n{closing}", TwoStarts));
+    }
+
+    /// <summary>A closing paragraph doesn't let a start's cause said in another start's paragraph count for it.</summary>
+    [Fact]
+    public void With_a_closing_paragraph_a_start_s_cause_in_another_start_s_paragraph_still_fails_the_cause_check()
+    {
+        const string merged = "In the model, the Assembler is short of Iron Plate: the Constructor makes too little, and the supply is unknown. Look at both.";
+        const string withoutCause = "In the model, the Assembler is short of Screws from a Storage Container. Look at the Storage Container.";
+        const string closing = "Next, you should check the Constructor and the Storage Container.";
+
+        Assert.False(Passes(Check.Cause, $"{merged}\n\n{withoutCause}\n\n{closing}", TwoStarts));
+    }
+
+    /// <summary>Fewer paragraphs than starts: which text tells which start can't be told, so each is looked for in all of it.</summary>
+    [Fact]
+    public void With_fewer_paragraphs_than_starts_each_start_is_looked_for_in_the_whole_text()
+    {
+        const string oneParagraph = $"{PlatesStart} {ScrewsStart}";
+
+        Assert.True(Passes(Check.Names, oneParagraph, TwoStarts));
+        Assert.True(Passes(Check.Cause, oneParagraph, TwoStarts));
+        Assert.False(Passes(Check.Sentences, oneParagraph, TwoStarts));
+    }
 }
