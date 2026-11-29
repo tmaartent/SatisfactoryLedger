@@ -494,3 +494,6 @@ icons.json
 # Claude Code: agents' worktrees and personal settings
 .claude/worktrees/
 .claude/settings.local.json
+
+# A trial of the eval set (--case) lands here, never in runs/, so it can't trip the guardrail (ADR-0035).
+/evals/*/trials/

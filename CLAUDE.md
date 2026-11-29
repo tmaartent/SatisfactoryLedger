@@ -8,15 +8,15 @@ Work follows the `mattpocock-skills` plugin, and its skills are the reference: `
 
 - **The owner decides the domain:** business rules, modelling choices and ADR decisions, settled through `/grill-with-docs`. Technical choices with a sensible default may be made, but are named in the step log so the owner can overrule them.
 - **Seams in an `/implement-spec` run** are the ones named in the spec or its tickets; they count as agreed for `tdd`.
-- **Reviews** run `/code-review`, which reads `CODING_STANDARDS.md`.
+- **Reviews** run `/code-review`, which reads `CODING_STANDARDS.md`, on any PR that changes code: its spec reviewer on the main model, its standards reviewer on `model: sonnet`. A docs-only or test-only PR goes without one.
 - **Pull requests** are opened with `/pr`: call the Skill tool with it every time, for each PR, even when the user doesn't type it.
-- **`/improve-codebase-architecture`** runs every ten steps, or sooner when one concept spreads over more than three files. Its cards go into `docs/architecture/reviews/<date>.md`; the step that does a card updates its **Status:** line (step, branch, PR).
+- **`/improve-codebase-architecture`** runs every ten steps, or sooner when one concept spreads over more than three files. Its cards go into `docs/architecture/reviews/<date>.md`; the step that does a card updates its **Status:** line (step, branch: GitHub links the branch to its PR).
 - **A run that stops partway** ends with `/handoff`.
 
 ## Explaining .NET
 
 - **Owner's background:** experienced with DDD, TDD, Java/Spring, Python, databases and unit testing; new to .NET. Explain .NET by mapping it to the Java/Spring equivalent (see `docs/guide/from-java-spring.md`), and don't re-explain DDD or TDD.
-- **Each step gets a log**, `docs/guide/log/NN-<step>.md`, summarised in the reply: what was built, how, which files, and the .NET / ASP.NET Core / C# points worth noticing, each mapped to Java/Spring (and TypeScript where useful). Its **Design** section names the module that owns the concept, whether its interface changes, and what the deletion test says about anything new.
+- **Each step gets a log**, `docs/guide/log/NN-<step>.md`, summarised in the reply: what was built, how, which files, and the .NET / ASP.NET Core / C# points worth noticing, each mapped to Java/Spring (and TypeScript where useful). Its **Design** section names the module that owns the concept, whether its interface changes, and what the deletion test says about anything new. A docs-only or test-only step gets a short log: what changed and why.
 - **Quirks go into `docs/guide/primer.md`:** anything that surprises someone coming from Java or TypeScript, and every new term, pointing to exact file and section names.
 
 ## Project conventions
@@ -33,6 +33,8 @@ dotnet test SatisfactoryLedger.slnx   # the integration tests need Docker Deskto
 dotnet run --project src/SatisfactoryLedger.AppHost
 # After a deliberate change to the solver or the analysis version: write the test worlds' stored analyses anew, then read the diff
 REGENERATE_ANALYSIS_FIXTURES=1 dotnet test tests/SatisfactoryLedger.World.Simulation.Tests
+# The Assistant's eval set (ADR-0035): Docker with the GPU, the AppHost's Ollama volume; --case writes a trial to the git-ignored trials/
+dotnet run --project tools/SatisfactoryLedger.Assistant.Evals -- [--case <name>] [--baseline]
 cd web && npm start | npm test | npm run build | npm run lint | npm run format
 cd web && npm run typecheck   # templates, specs and e2e: tsc --noEmit alone skips the templates
 npx ng test --include src/app/<path>.spec.ts --watch=false   # one web spec
@@ -47,7 +49,7 @@ Claude may stop and restart the AppHost whenever a step needs it.
 
 ### Issue tracker
 
-Issues live in GitHub Issues on `tmaartent/SatisfactoryLedger`, through the `gh` CLI. See `docs/agents/issue-tracker.md`.
+Issues live in GitHub Issues on `tmaartent/SatisfactoryLedger`, through the `gh` CLI. See `docs/agents/issue-tracker.md`. From PowerShell, shape `gh` output with `--template`, or run `gh … --jq` in the Bash tool: PowerShell 5.1 breaks the quotes inside a `--jq` filter.
 
 ### Triage labels
 

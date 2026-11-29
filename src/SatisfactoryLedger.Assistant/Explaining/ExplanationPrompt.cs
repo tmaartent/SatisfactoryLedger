@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -35,6 +37,24 @@ internal static class ExplanationPrompt
 
         The tool's own description of what it answers:
         """;
+
+    /// <summary>
+    /// The fingerprint of what a model reads (ADR-0035): a hash of every message of the prompts given, each with its role,
+    /// so the rules, the question, the tool's description and the facts as rewritten here all count. An eval run records
+    /// it for its cases' prompts; the eval's guardrail fails when the newest run has another, so a change to any of them,
+    /// or to a trace, can't be merged unevaluated.
+    /// </summary>
+    public static string FingerprintOf(IEnumerable<IEnumerable<ChatMessage>> prompts)
+    {
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        foreach (ChatMessage message in prompts.SelectMany(prompt => prompt))
+        {
+            // A NUL between messages, so where one ends can't be moved without changing the hash.
+            hash.AppendData(Encoding.UTF8.GetBytes($"{message.Role}\n{message.Text.ReplaceLineEndings("\n")}\0"));
+        }
+
+        return Convert.ToHexStringLower(hash.GetHashAndReset());
+    }
 
     /// <summary>
     /// The question about one of the trace's starts. With two starts in one prompt, a small model merged them into one

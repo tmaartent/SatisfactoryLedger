@@ -1,0 +1,47 @@
+# ADR-0035: An eval set for the Assistant, judged by code and by Claude Code
+
+- **Status:** Accepted
+- **Date:** 2026-11-28
+
+## Context
+AI enhancement 2 ([ai-enhancements.md](../domain/ai-enhancements.md)), for the Assistant's *explain a finding* (ADR-0030). Its explanations come from Qwen 2.5 7B, and nothing measures how good they are: the Assistant's tests run on a fake chat client, so they check the wiring, not what a real model writes. Every lesson so far was found by hand, then fixed in the prompt and written into ADR-0030: numbers pinned on the wrong things (step 64), one start picked out of several, and causes merged into one no start says (step 65).
+
+A change to the prompt or to the facts' wording can make the explanations worse, and nobody would notice until a player read a wrong one. Nor is there a record of how well the local model does, to improve it against. Five questions: what is graded, against what, who grades, where it runs, and what CI checks.
+
+## Decision
+- **Explain a finding only, with Qwen 2.5 7B only, and no Claude API,** neither as the model under test nor as the judge *(decided 2026-11-28)*. The set is built so another feature can add its own cases later.
+- **The cases** *(decided 2026-11-28)*: each is a finding with its facts and a known answer, the starts its trace gives.
+  - *Predictable*: one per cause term, from a small world built in code, with its analysis set by hand.
+  - *Advanced*: from the stored test worlds (`Development.sav`, `Generators.sav`) and their stored analyses.
+  - Never from the owner's live saves, so a case means the same thing next month.
+- **Its own module, run on demand,** `tools/SatisfactoryLedger.Assistant.Evals`, a console app *(decided 2026-11-28)*:
+  - it starts Ollama through Testcontainers with the GPU, on the AppHost's model volume, so it runs without the AppHost and without downloading the model again;
+  - it gets the facts from the MCP server's tools in memory, over each case's world, so it evaluates what a player gets;
+  - it calls the Assistant's own explaining code, so the prompt under test is the real one;
+  - it asks each case **3 times** and reports a **pass rate per check**, and per case and check, so a case that passes only sometimes is marked **flaky**.
+- **Code checks first** *(decided 2026-11-28)*, on every answer:
+  - *numbers*: no number outside the names the facts give (the Assistant's own number check, step 64);
+  - *names*: the start's item, and its buildings and recipes, as the facts give them;
+  - *cause*: named by its glossary term or one of its **In plain words** wordings;
+  - *panel*: no positions, and no list of the starts;
+  - *sentences*: two or three per start.
+- **The cause wordings are glossary content** *(decided 2026-11-28)*: an **In plain words:** line per cause term in `GLOSSARY.md`, which the checks read. A fair answer the glossary doesn't cover is settled by extending the glossary, never the eval.
+- **Claude Code judges what code can't,** in a session over a committed run *(decided 2026-11-28)*: is the answer faithful to the facts, and does its next step follow from the cause. It writes a verdict and a reason per answer into the same run, and proposes changes. "Adjusting" means the prompt and the facts' wording, not the model.
+- **The results are committed** *(decided 2026-11-28)*, in `evals/explain-a-finding/`: each run per case and repeat with the answer, each check's outcome and latency, and the prompt's **fingerprint**: a hash, computed by the Assistant's explaining code, of every prompt the model reads for the cases (the rules, the question, the tool's description and the facts as rewritten for the model). A trial of one case (`--case`) goes to a git-ignored `trials/` instead. Beside them, a **baseline** of pass rates per check, written anew only with a deliberate flag (`--baseline`).
+- **CI checks guardrails without a model,** a test in the normal `dotnet test` run *(decided 2026-11-28)*: the runs and the baseline are valid; the newest run has every case, and a pass rate for every check at or above the baseline's, which has every check too; and its fingerprint is that of what the model reads now. A prompt change can't be merged unevaluated, and a regression shows up. The runner is only built in CI, never run: CI has no GPU.
+- **The loop:** run the eval, judge it, change the prompt or the facts' wording, run again, and keep the change only if no check got worse.
+
+## Alternatives considered
+- **An LLM judge through the Claude API:** grades every run automatically, but costs per run and adds an API key to a learning project. A Claude Code session reads a committed run as well, and its proposals land in the same diff.
+- **Running the eval in CI:** catches a regression without anyone running it, but CI has no GPU, and a CPU run of a 7B model is too slow. The guardrail on committed results gives CI the same say without a model.
+- **Cases from the owner's saves:** the real findings, but the saves change as the world grows, so a case would mean something else next month.
+- **The cause wordings in the eval:** quicker to change, but the eval and the glossary would drift apart, and a check would accept words the domain doesn't use.
+- **The real API on PostgreSQL in containers** for the facts, as `Api.IntegrationTests` runs it: it imports a save, but a world built in code can't be imported, and it would add two more containers to a run. The runner answers the MCP server with what the API's trace endpoint computes, from the same World code.
+
+## Consequences
+- **A prompt change needs a run on the owner's machine** before it can be merged: the guardrail fails on a fingerprint that no committed run has.
+- **With no run committed yet, the guardrail passes and says so.** The first full run, judged, is the first baseline.
+- **The fingerprint covers all the model reads,** so a change to the facts' wording (ADR-0030's leaving out of numbers, ids and positions), to a tool's description or to a trace also needs a run. A change to the World's traces that changes a case's facts does too. *(Amended 2026-11-28 after the review of PR #94: at first it covered the rules only.)*
+- **The runner needs Docker and the GPU,** and the AppHost's Ollama volume with `qwen2.5:7b` in it. While the AppHost runs its own Ollama, the two share the GPU.
+- **The eval tool reads some of the app's implementation,** as the modules' own test projects do: the World's snapshot documents and traces, to turn a world built in code into the API's answer; the Assistant's explaining code and MCP client; and the Catalog's Docs file parser, for the in-game names. An architecture test (`EvalToolTests`) holds it to those. It stays a tool: no part of the app references it.
+- **The judged failures are kept,** in the committed runs, for fine-tuning later (idea 6).
