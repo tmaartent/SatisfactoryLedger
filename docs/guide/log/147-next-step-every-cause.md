@@ -91,3 +91,58 @@ Qwen (`qwen2.5:7b`) on the GPU, every case, 3 repeats (`2026-11-29T14-24-43Z`), 
 - **`TraceCauses.Codes`** was added to the MCP server for the test; it went out with the revert.
 
 **Test run:** with the change, `dotnet test tests/SatisfactoryLedger.Assistant.Tests` passed 59 of 59. After the revert, `dotnet test SatisfactoryLedger.slnx` passed 1491 of 1491 (Docker running), with the guardrails reading step 146's run.
+
+## Wider plain words, then re-graded (the owner's decision)
+
+The owner decided after the drop to widen the glossary's **In plain words** from the run's failing answers and re-grade, with the 14 sentences as written. Only **In plain words** lines changed, so the prompt and its fingerprint stay as they were (as in step 138). Commit `910f624`.
+
+### The wordings added
+
+Each comes from a failing answer of the trial, or of step 146's run.
+
+| Cause term | Added | From |
+|---|---|---|
+| *too few producers* | "not enough … machines producing" | "there are not enough Smelter machines producing Iron Ingot" |
+| *producer output blocked* | "not getting away", "can't get away" | "the Empty Canisters they produce are not getting away", "the Turbofuel produced by the Packager machines can't get away" |
+| *nothing brings it* | "no source brings", "no supply of", "not being brought", "nothing is bringing" | "no source brings it", "there is no supply of Iron Ingot available", "is not being brought to the Conveyor Belt Mk.1" and "nothing is bringing it" (both step 146's run) |
+| *too few consumers* | "on all that's sent" | "too few Constructor machines running at full speed on all that's sent" |
+| *nowhere to go* | "leading to nothing", "connected to nowhere" | "the Conveyor Belt Mk.1 at the output is leading to nothing", "…is connected to nowhere" |
+| *no drone refuels here* | "does not refuel", "doesn't refuel" | "a drone does not refuel at the Drone Port" |
+
+**Left out,** because they say another cause or the wrong machines:
+
+- *unknown supply*: "not being supplied" and "unable to supply" (*two starts*, and step 146's *unknown supply* #2). Both say nothing supplies the Storage Container, which is *nothing brings it*. *Unknown supply* means the save doesn't say what it supplies.
+- *consumer starved*: "they lack Screws". All six failing answers put the lack on the Constructors, the machines asked about, and not on the Assembler, the consumer. That is the wrong reading, not a paraphrase.
+- *too few consumers*: "too few … machines running" would pass a *too few producers* answer as well, so only the definition's "on all that's sent" went in.
+
+**Tests first:** `PlainWordsTests.A_fair_wording_beside_a_next_step_says_its_cause` reads the real glossary, one case per wording added (12), quoting the answers. `A_wording_of_another_cause_does_not_say_this_one` pins the three left out. The 12 failed before the glossary edit and passed after.
+
+### Re-graded
+
+No model ran. The committed run `2026-11-29T14-14-53Z` was graded anew with `--regrade … --baseline` (commit `04c57f0`). The trial was graded anew without `--baseline`: the runner wrote it to `evals/explain-a-finding/trials/runs/2026-11-29T14-24-43Z.json`, beside the ungraded copy in `trials/147/`. Neither trial file is committed.
+
+**Overall** (every case):
+
+| Check | Step 146's run, re-graded | The trial, re-graded |
+|---|---|---|
+| numbers | 100% | 100% |
+| names | 95% | 98% |
+| cause | 88% → **91%** | 58% → **89%** |
+| panel | 100% | 100% |
+| sentences | 93% | 93% |
+
+**Pooled** over the 18 changed cases, worked out by the runner's rule (`RunComparison`): the same cases, the pass rate over all their answers.
+
+| Check | Before (step 146's run) | After (the trial) |
+|---|---|---|
+| numbers | 100% | 100% |
+| names | 94% | 100% |
+| cause | 91% (49 of 54) | **89%** (48 of 54), fell |
+| panel | 100% | 100% |
+| sentences | 93% | 93% |
+
+- **By case**, re-graded, cause now passes 3 of 3 in both runs everywhere except three cases. *Unknown supply* goes from 2 to 3 and *two starts* from 2 to 0. *Consumer starved* is 0 in both.
+- **Verdict:** a pooled rate fell, so the rule asks for a confirm run. A re-grade has none, so this step stops here, as the owner said. The change stays reverted. The wordings and the re-graded baseline stay.
+- **For the owner:** the one-answer fall is all *two starts*. Its *unknown supply* start is worded "not being supplied" in all three answers, which was left out above because it says *nothing brings it*. Before the change, two of the three named *unknown supply*. With a real confirm run (a model run of the 18 cases) the rule could still keep it: the fall is one answer in 54, all in one case. Otherwise, the owner can keep the change by decision, as in step 146.
+
+**Test run:** with the wordings and the re-graded baseline, `dotnet test SatisfactoryLedger.slnx` passed 1506 of 1506 (Docker running).
