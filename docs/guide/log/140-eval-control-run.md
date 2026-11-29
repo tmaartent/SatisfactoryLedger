@@ -61,5 +61,5 @@ The guardrails hold: *2 run(s); the newest, 2026-11-29T10-06-49Z.json, held to t
 ## Choices to overrule
 
 - **Older runs count every case as changed.** A run without case fingerprints can't say which cases a change touched, so the comparison judges them all, which is how the loop worked before. Only the run before this one is affected: from the control run on, every run records them.
-- **Per case, not pooled:** a check falls when it falls in one changed case, as the ticket says. With 3 repeats one answer moves a case by 33 points, so a change that touches many cases still meets some noise; pooling the changed cases' answers would be the softer rule.
+- **Per case, not pooled:** a check falls when it falls in one changed case, as the ticket says. With 3 repeats one answer moves a case by 33 points, so a change that touches many cases still meets some noise; pooling the changed cases' answers would be the softer rule. *Overruled by the owner: step 141 pools, with a confirm run.*
 - **A trial is compared too,** with the newest committed run on its one case, as a hint; only a full run is committed.
