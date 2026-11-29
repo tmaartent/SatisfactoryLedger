@@ -293,9 +293,9 @@ Why a start holds the item back (decided 2026-11-22). Upstream: *too few produce
 Each term, with **In plain words:** how an explanation may also say it (ADR-0035). The eval reads these wordings, ignoring case; a "…" stands for any words in the same sentence. A fair wording that isn't here is added here, never to the eval.
 - *too few producers*: the producers run at full speed and all they make arrives, but it isn't enough. **In plain words:** "not enough producers", "more producers", "not enough machines make", "make too little", "makes too little", "can't make enough", "too few … producing".
 - *bottleneck*: a belt, lift or pipe on the way is at its capacity while more is offered to it. **In plain words:** "at its capacity", "at capacity", "at full capacity", "can't carry more", "carries all it can".
-- *source at its limit*: a miner or extractor gives all it can. **In plain words:** "at its limit", "gives all it can", "extracts all it can", "mines all it can", "delivers all it can", "can't give more".
+- *source at its limit*: a miner or extractor gives all it can. **In plain words:** "at its limit", "gives all it can", "extracts all it can", "mines all it can", "delivers all it can", "can't give more", "producing all … it can".
 - *taken by others*: enough is made, but other machines get part of it first. **In plain words:** "taken by other", "other machines take", "others take", "goes to other machines", "used by other machines".
-- *producer output blocked*: the producers can't get their own output away. **In plain words:** "output blocked", "output is blocked", "can't get its output away", "can't get their output away", "output can't leave".
+- *producer output blocked*: the producers can't get their own output away. **In plain words:** "output blocked", "output is blocked", "can't get its output away", "can't get their output away", "output can't leave", "can't be taken away", "blocked from leaving", "unable to get … output away".
 - *unknown supply*: a station or container, of which the save doesn't say what it supplies. **In plain words:** "supply isn't known", "supply is unknown", "doesn't say how much", "not known how much".
 - *nothing brings it*: no producer is connected; the line starts at nothing. **In plain words:** "nothing brings", "no belt brings", "nothing supplies", "nothing feeds", "isn't connected to a producer".
 - *without a recipe*: a machine on the line has no recipe set. **In plain words:** "no recipe", "recipe isn't set", "recipe is not set".
@@ -305,7 +305,7 @@ Each term, with **In plain words:** how an explanation may also say it (ADR-0035
 - *consumer starved*: the consumers are short of another input, so they take no more of this one. **In plain words:** "starved of", "short of another input", "lack another input", "missing another input", "short of an input".
 - *storage full*: the line ends in a full container or station. **In plain words:** "is full", "full container", "full station".
 - *nowhere to go*: the line ends at nothing, or at a machine that doesn't take the item. **In plain words:** "goes nowhere", "leads nowhere", "ends at nothing", "no line out", "isn't connected", "not connected".
-- *no drone refuels here*: a drone port has the item in its fuel slot, but no drone refuels there, so it burns none. **In plain words:** "no drone refuels", "no drones refuel", "burns none", "isn't burned", "no drone uses".
+- *no drone refuels here*: a drone port has the item in its fuel slot, but no drone refuels there, so it burns none. **In plain words:** "no drone refuels", "no drones refuel", "burns none", "isn't burned", "no drone uses", "lacks a drone".
 
 **Explanation**:
 A finding put in words by a chat model, with a next step, where it starts, and any **unsupported numbers** it wrote (ADR-0030). It's the model's wording of the ledger's model, not a fact about the game.
