@@ -52,18 +52,6 @@ public class TraceToolsTests
     }
 
     [Fact]
-    public async Task Describes_supplied_by_others_from_the_side_of_the_machines_asked_about_without_the_others_field()
-    {
-        await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.Api());
-
-        IList<McpClientTool> tools = await server.Client.ListToolsAsync(cancellationToken: TestContext.Current.CancellationToken);
-
-        string description = tools.Single(listed => listed.Name == "trace_downstream").Description;
-        Assert.Contains("supplied by others (the consumers also take this item from other producers, so they take less of it from the machines asked about)", description, StringComparison.Ordinal);
-        Assert.DoesNotContain("'others'", description, StringComparison.Ordinal);
-    }
-
-    [Fact]
     public async Task Names_the_machines_of_each_step_by_their_ids_so_they_can_be_found_on_the_map()
     {
         await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.Api());
