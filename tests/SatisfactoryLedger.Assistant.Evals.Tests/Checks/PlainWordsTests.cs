@@ -58,6 +58,25 @@ public class PlainWordsTests
             "too few producers"));
     }
 
+    /// <summary>The owner's decision (2026-11-29) on the judge's proposals 10 to 12 (step 137).</summary>
+    [Theory]
+    [InlineData("The Miner is producing all the Iron Ore it can.", "source at its limit")]
+    [InlineData("The Iron Ingot can't be taken away from the Smelter machines.", "producer output blocked")]
+    [InlineData("The Smelter machines' Iron Ingot is blocked from leaving.", "producer output blocked")]
+    [InlineData("The Smelter machines are unable to get their Iron Ingot output away.", "producer output blocked")]
+    [InlineData("The Drone Port lacks a drone that refuels with Battery.", "no drone refuels here")]
+    public void A_fair_wording_the_judge_proposed_says_its_cause(string text, string term)
+    {
+        Assert.True(PlainWords.FromGlossary().Says(text, term));
+    }
+
+    /// <summary>A producer blocked on its input is another cause (the owner, 2026-11-29).</summary>
+    [Fact]
+    public void Producers_are_blocked_does_not_say_producer_output_blocked()
+    {
+        Assert.False(PlainWords.FromGlossary().Says("The Smelter producers are blocked.", "producer output blocked"));
+    }
+
     [Fact]
     public void Every_cause_term_the_glossary_lists_has_its_plain_words()
     {
