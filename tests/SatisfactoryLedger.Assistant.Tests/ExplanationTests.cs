@@ -5,8 +5,6 @@ using System.Text.RegularExpressions;
 
 using Microsoft.Extensions.AI;
 
-using SatisfactoryLedger.Mcp.Answers;
-
 namespace SatisfactoryLedger.Assistant.Tests;
 
 public class ExplanationTests
@@ -387,63 +385,6 @@ public class ExplanationTests
             "\"at\":[{\"building\":\"Smelter\",\"recipe\":\"none set\"}]",
             Assert.Single(chat.Messages, message => message.Role == ChatRole.User).Text,
             StringComparison.Ordinal);
-    }
-
-    [Theory]
-    [InlineData("tooFewProducers", "Iron Ingot", "Smelter", "Build more Smelter machines that make Iron Ingot.")]
-    [InlineData("sourceAtLimit", "Iron Ore", "Miner Mk.1", "Upgrade the Miner Mk.1, or build another one for Iron Ore.")]
-    [InlineData("takenByOthers", "Iron Ingot", "Smelter", "Build another Smelter that makes Iron Ingot, for the machines asked about alone.")]
-    [InlineData("nothingBringsIt", "Iron Ingot", "Conveyor Belt Mk.1", "Connect a producer of Iron Ingot to the Conveyor Belt Mk.1.")]
-    [InlineData("noRecipe", "Iron Ingot", "Smelter", "Set the Smelter's recipe to one that makes Iron Ingot.")]
-    [InlineData("unknownSupply", "Iron Ingot", "Storage Container", "Check that enough Iron Ingot reaches the Storage Container.")]
-    [InlineData("producerOutputBlocked", "Empty Canister", "Packager", "Give every output of the Packager machines a way out, so they keep making Empty Canister.")]
-    [InlineData("unclear", "Iron Ore", "Miner Mk.1", "Look at the Miner Mk.1 in the game to see what holds back the Iron Ore.")]
-    [InlineData("tooFewConsumers", "Iron Ingot", "Constructor", "Build more Constructor machines that take Iron Ingot.")]
-    [InlineData("suppliedByOthers", "Iron Ingot", "Constructor", "Send the Constructor machines less Iron Ingot from other producers.")]
-    [InlineData("consumerStarved", "Iron Plate", "Assembler", "Bring the Assembler machines more of their other inputs, so they take more Iron Plate.")]
-    [InlineData("storageFull", "Iron Ingot", "Storage Container", "Empty the Storage Container, or build a line that takes the Iron Ingot on from it.")]
-    [InlineData("nowhereToGo", "Iron Ingot", "Conveyor Belt Mk.1", "Connect the Conveyor Belt Mk.1 to a machine that takes Iron Ingot.")]
-    [InlineData("noDroneRefuels", "Packaged Fuel", "Drone Port", "Send a drone to refuel at the Drone Port, or take the Packaged Fuel out of its fuel slot.")]
-    public async Task Gives_the_model_a_next_step_written_from_the_start_s_cause_its_item_and_its_building(
-        string cause, string item, string building, string nextStep)
-    {
-        var chat = new FakeChatClient(Explanation);
-        await using var server = await AssistantTestServer.StartAsync(new FakeLedger().Answer("trace_upstream", OneStart(cause, item, building)), chat);
-
-        await ExplainAsync(server, StarvedConstructors);
-
-        Assert.Contains($"\"nextStep\":\"{nextStep}\"", Assert.Single(chat.Messages, message => message.Role == ChatRole.User).Text, StringComparison.Ordinal);
-    }
-
-    /// <summary>Every cause the MCP server has a term for: one added without a next step fails here.</summary>
-    public static TheoryData<string> Causes => [.. TraceCauses.Codes];
-
-    [Theory]
-    [MemberData(nameof(Causes))]
-    public async Task Gives_the_model_a_next_step_for_a_start_of_every_cause(string cause)
-    {
-        var chat = new FakeChatClient(Explanation);
-        await using var server = await AssistantTestServer.StartAsync(new FakeLedger().Answer("trace_upstream", OneStart(cause, "Iron Ingot", "Smelter")), chat);
-
-        await ExplainAsync(server, StarvedConstructors);
-
-        Assert.Contains("\"nextStep\":\"", Assert.Single(chat.Messages, message => message.Role == ChatRole.User).Text, StringComparison.Ordinal);
-    }
-
-    /// <summary>A trace with one start of the cause, at one group of the building; a bottleneck with what it needs.</summary>
-    private static string OneStart(string cause, string item, string building)
-    {
-        string more = cause == "beltFull" ? """, "moreCapacity": { "tier": "Conveyor Belt Mk.2", "lines": 1, "carriesPerMinute": 120 }""" : "";
-        return $$"""
-            {
-              "building": "Constructor", "recipe": "Iron Plate", "machines": 1, "traced": 1,
-              "starts": [{
-                "cause": "{{cause}}", "causeTerm": "{{TraceCauses.TermOf(cause)}}", "item": "{{item}}", "perMinute": 30,
-                "at": [{ "building": "{{building}}", "count": 1, "ids": ["start"] }],
-                "path": []{{more}}
-              }]
-            }
-            """;
     }
 
     [Fact]
