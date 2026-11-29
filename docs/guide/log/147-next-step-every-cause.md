@@ -146,3 +146,30 @@ No model ran. The committed run `2026-11-29T14-14-53Z` was graded anew with `--r
 - **For the owner:** the one-answer fall is all *two starts*. Its *unknown supply* start is worded "not being supplied" in all three answers, which was left out above because it says *nothing brings it*. Before the change, two of the three named *unknown supply*. With a real confirm run (a model run of the 18 cases) the rule could still keep it: the fall is one answer in 54, all in one case. Otherwise, the owner can keep the change by decision, as in step 146.
 
 **Test run:** with the wordings and the re-graded baseline, `dotnet test SatisfactoryLedger.slnx` passed 1506 of 1506 (Docker running).
+
+## The confirm run (the owner's decision)
+
+The owner asked for the confirm run the rule needs, on the GPU. The change came back (`ae14067`, reverting the revert), with the new wordings in place. It was measured against the re-graded baseline (`04c57f0`).
+
+- **How:** a full run (every case, 3 repeats) written to a folder outside the repo with `--results`, so the runner judged it against the newest committed run, `2026-11-29T14-14-53Z` (re-graded). Its pooled rates over the 18 changed cases are this step's confirm. The runner's verdict made another confirm run of its own, and its rates are recorded too. Neither run is committed. The first is kept, git-ignored, at `evals/explain-a-finding/trials/147/confirm/2026-11-29T14-46-43Z.json`. The runner writes no file for its own confirm run.
+
+| Check (pooled, 18 cases) | Before (re-graded) | Trial (re-graded) | Confirm run | The runner's confirm |
+|---|---|---|---|---|
+| numbers | 100% | 100% | 100% | 100% |
+| names | 94% | 100% | 100% | 100% |
+| cause | 91% | 89% | **80%** | **85%** |
+| panel | 100% | 100% | 100% | 100% |
+| sentences | 93% | 93% | 94% | 94% |
+
+- **Overall rates of the confirm run** (every case): numbers 100%, names 100%, cause 81%, panel 100%, sentences 95%.
+- **Verdict:** *Drop: a check's pooled rate fell, and fell again in the confirm run.* The change is reverted again (`718eae6`). The wordings and the re-graded baseline stay.
+- **Where cause fell in the confirm run** (passes of 3): *producer output blocked* 0, *consumer starved* 0, *two starts* 1, *unclear* 2, *nowhere to go* 2 and *test world: rod constructor* 2.
+- **The answers, again in words the glossary lacks:**
+  - *producer output blocked*: "unable to leave the building", "not being taken away";
+  - *consumer starved*: "the Assembler machines … are starved for Screws" (the glossary has "starved of"), and twice the Constructors "lack Screws" again;
+  - *nowhere to go*: "a belt leading nowhere";
+  - *nothing brings it*: "there is no Iron Ingot being brought to them";
+  - *unclear*: names no cause at all, only the step.
+- **For the owner:** every run so far has given the step as written. With the step in the prompt, the model words the cause anew each run, so a fixed list of wordings keeps lagging behind. Adding these wordings would only make the code check more lenient. The judge (#118) would grade the steps as well. The change is in `47157c7` and `ae14067` if the owner keeps it by decision.
+
+**Test run, after the second revert:** `dotnet test SatisfactoryLedger.slnx` passed 1506 of 1506 (Docker running).
