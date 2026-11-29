@@ -388,6 +388,55 @@ public class ExplanationTests
     }
 
     [Fact]
+    public async Task Names_the_output_a_blocked_producer_cannot_get_away_without_its_share()
+    {
+        const string water = """
+            {
+              "building": "Packager", "recipe": "Packaged Fuel", "machines": 1, "traced": 1,
+              "starts": [{
+                "cause": "producerOutputBlocked", "causeTerm": "producer output blocked", "item": "Empty Canister", "perMinute": 0,
+                "at": [{ "building": "Packager", "recipe": "Unpackage Water", "count": 1, "ids": ["unpack"] }],
+                "path": [{ "building": "Packager", "recipe": "Packaged Fuel", "machines": 1, "ids": ["pack"], "shortOf": "Empty Canister", "perMinute": 60 }],
+                "cannotLeave": { "Water": 0 }
+              }]
+            }
+            """;
+        var chat = new FakeChatClient(Explanation);
+        await using var server = await AssistantTestServer.StartAsync(new FakeLedger().Answer("trace_upstream", water), chat);
+
+        await ExplainAsync(server, new { snapshotId = "s1", building = "Build_Packager_C", recipe = "Recipe_Fuel_C", limit = "starved" });
+
+        Assert.Contains(
+            "\"cannotLeave\":[\"Water\"]",
+            Assert.Single(chat.Messages, message => message.Role == ChatRole.User).Text,
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Says_a_blocked_producer_cannot_get_away_another_output_than_the_one_that_is_short_when_the_trace_does_not_say_which()
+    {
+        const string unnamed = """
+            {
+              "building": "Packager", "recipe": "Packaged Fuel", "machines": 1, "traced": 1,
+              "starts": [{
+                "cause": "producerOutputBlocked", "causeTerm": "producer output blocked", "item": "Empty Canister", "perMinute": 0,
+                "at": [{ "building": "Packager", "recipe": "Unpackage Water", "count": 1, "ids": ["unpack"] }],
+                "path": [{ "building": "Packager", "recipe": "Packaged Fuel", "machines": 1, "ids": ["pack"], "shortOf": "Empty Canister", "perMinute": 60 }]
+              }]
+            }
+            """;
+        var chat = new FakeChatClient(Explanation);
+        await using var server = await AssistantTestServer.StartAsync(new FakeLedger().Answer("trace_upstream", unnamed), chat);
+
+        await ExplainAsync(server, new { snapshotId = "s1", building = "Build_Packager_C", recipe = "Recipe_Fuel_C", limit = "starved" });
+
+        Assert.Contains(
+            "\"cannotLeave\":\"another of their outputs than Empty Canister\"",
+            Assert.Single(chat.Messages, message => message.Role == ChatRole.User).Text,
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Traces_an_output_blocked_finding_downstream()
     {
         var chat = new FakeChatClient("The Smelter makes more Iron Ingot than its consumers take.");

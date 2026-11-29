@@ -96,7 +96,10 @@ public static class ShortageTrace
 
                         break;
                     case Machine when reading?.Limit == MachineLimit.OutputBlocked:
-                        starts.Add(new TraceStart(TraceCause.ProducerOutputBlocked, item, [source], here, readings.OutOf(buildable.Id, item)));
+                        starts.Add(new TraceStart(TraceCause.ProducerOutputBlocked, item, [source], here, readings.OutOf(buildable.Id, item))
+                        {
+                            CannotLeave = reading.BlockedOn.Where(blocked => blocked.Key != item).ToDictionary(),
+                        });
                         break;
                     case Machine or Consumer:
                         fullSpeed.Add(source);

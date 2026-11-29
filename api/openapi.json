@@ -4293,6 +4293,7 @@
           "perMinute",
           "others",
           "shortOf",
+          "cannotLeave",
           "moreCapacity"
         ],
         "type": "object",
@@ -4326,6 +4327,13 @@
             }
           },
           "shortOf": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "cannotLeave": {
             "type": "object",
             "additionalProperties": {
               "type": "number",

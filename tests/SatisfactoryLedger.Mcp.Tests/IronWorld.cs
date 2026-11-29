@@ -70,6 +70,7 @@ internal static class IronWorld
                     perMinute = 30.0,
                     others = Array.Empty<object>(),
                     shortOf = new Dictionary<string, double>(),
+                    cannotLeave = new Dictionary<string, double>(),
                     moreCapacity = (object?)null,
                 },
             },
@@ -95,6 +96,7 @@ internal static class IronWorld
                     perMinute = 270.0,
                     others = Array.Empty<object>(),
                     shortOf = new Dictionary<string, double>(),
+                    cannotLeave = new Dictionary<string, double>(),
                     moreCapacity = new { tier = "Build_ConveyorBeltMk4_C", lines = 1, carries = 300.0 },
                 },
             },
@@ -116,6 +118,7 @@ internal static class IronWorld
                     perMinute = 15.0,
                     others = new[] { Group("Build_SmelterMk1_C", "Recipe_IngotIron_C", 1, 10, "m-3") },
                     shortOf = new Dictionary<string, double>(),
+                    cannotLeave = new Dictionary<string, double>(),
                     moreCapacity = (object?)null,
                 },
             },
@@ -232,7 +235,7 @@ internal static class IronWorld
             stockMinutes = (double?)null,
         };
 
-    private static object Group(string className, string? recipe, int count, double perMinute, params string[] ids) =>
+    internal static object Group(string className, string? recipe, int count, double perMinute, params string[] ids) =>
         new { className, recipe, count, perMinute, ids, position = new { x = 1250.0, y = -300.0, z = 400.0 } };
 
     private static object Item(string id, string name, string form = "solid", bool raw = false) =>

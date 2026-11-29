@@ -20,6 +20,10 @@ internal sealed class TestReadings
     public TestReadings Blocked(string id, ItemId item, double share) =>
         Machine(id, new MachineReading(MachineLimit.OutputBlocked, share, new Dictionary<ItemId, double>(), new Dictionary<ItemId, double> { [item] = share }));
 
+    /// <summary>A machine of which more than one product can't all leave: the share of each that can.</summary>
+    public TestReadings Blocked(string id, params (ItemId Item, double Share)[] products) => Machine(id, new MachineReading(
+        MachineLimit.OutputBlocked, products.Min(product => product.Share), new Dictionary<ItemId, double>(), products.ToDictionary(product => product.Item, product => product.Share)));
+
     public TestReadings WithoutRecipe(string id) =>
         Machine(id, new MachineReading(MachineLimit.NoRecipe, 0, new Dictionary<ItemId, double>(), new Dictionary<ItemId, double>()));
 

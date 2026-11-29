@@ -87,7 +87,9 @@ internal static class ExplanationPrompt
     /// A start's path is a sentence too, its way: given the steps, a small model skipped from the machines asked about
     /// to the start's item. A starved consumer's shortOf keeps the names of what it lacks, without their shares.
     /// A start without a recipe says at its machines that they have none set: told the cause alone, a small model said
-    /// the Iron Plate recipe was missing, not the Smelter's (step 137, 3 of 3).
+    /// the Iron Plate recipe was missing, not the Smelter's (step 137, 3 of 3). A producer whose output is blocked says
+    /// in cannotLeave which of its outputs can't get away, or that it's another than the item that's short: told the
+    /// cause alone, a small model pinned it on the item that is short (step 137, 5 of 6).
     /// </summary>
     private static string ForTheModel(JsonElement answer, int start)
     {
@@ -132,9 +134,21 @@ internal static class ExplanationPrompt
                     properties["shortOf"] = new JsonArray([.. lacks.Select(lack => JsonValue.Create(lack.Key))]);
                 }
 
+                string? cause = properties["cause"] is JsonValue code && code.TryGetValue(out string? named) ? named : null;
+
+                // Which output a blocked producer can't get away, by name: its shares are numbers. When the trace doesn't
+                // say, it is still not the item that's short.
+                if (properties["cannotLeave"] is JsonObject stuck)
+                {
+                    properties["cannotLeave"] = new JsonArray([.. stuck.Select(output => JsonValue.Create(output.Key))]);
+                }
+                else if (cause == "producerOutputBlocked" && properties["item"] is JsonValue item && item.TryGetValue(out string? short_))
+                {
+                    properties["cannotLeave"] = $"another of their outputs than {short_}";
+                }
+
                 // Which recipe is missing: the start's own machines have none set.
-                if (properties["cause"] is JsonValue code && code.TryGetValue(out string? cause) && cause == "noRecipe"
-                    && properties["at"] is JsonArray unset)
+                if (cause == "noRecipe" && properties["at"] is JsonArray unset)
                 {
                     foreach (JsonObject group in unset.OfType<JsonObject>().Where(group => group["recipe"] is null))
                     {
