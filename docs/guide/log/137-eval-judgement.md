@@ -69,4 +69,13 @@ Proposals 1 to 7 change what the model reads, and the fingerprint with it: each 
 
 **Test run:** `dotnet test SatisfactoryLedger.slnx` passed, 1462 of 1462 (Docker running), with the guardrails reading the judged run: its judgements and proposals don't change what they check.
 
+## Re-graded after the review of PR #101
+
+The owner decided how *names* and *cause* treat a closing paragraph (ADR-0035): paragraphs past the starts join the last start's text, so each start is still graded on its own. Only with fewer paragraphs than starts do they look in the whole text. Branch `fix/eval-review`.
+
+- **How:** the runner got `--regrade <run>` (`EvalRun.Regraded`, tests in `EvalRunRegradeTests`). It reads the run, grades every answer's text anew against its case's recorded facts, and writes it back over itself. Then `--baseline` writes its rates as the baseline. No model runs. Answers, latencies, the fingerprint, the judgements and the proposals stay as they are. The run's stories stay too, so the *too few producers* story there still says "at half speed". The fixed story ("clocked at 50% runs at full speed") reaches neither the facts nor the fingerprint, and the next run records it.
+- **Result:** nothing changed. The run and the baseline came out identical: numbers 100%, names 94.74%, cause 71.93%, panel 100%, sentences 92.98%, before and after. The only answers with more paragraphs than starts are *two starts* #1 to #3. They name each start, and its cause, in its own paragraph, so they passed with the whole text and still pass per start. *Sentences* fails them 3 of 3, as before.
+- **The test helper:** `Passes(check, explanation, facts?, words?)` replaces `PassesTwoStarts` and the inline `Assert.Single(Grade(...))` calls in `ExplanationChecksTests`.
+- **.NET:** slicing a `List<T>` with a range (`paragraphs[..n]`), in the primer.
+
 **Files:** `evals/explain-a-finding/runs/2026-11-29T08-18-12Z.json`, this log.
