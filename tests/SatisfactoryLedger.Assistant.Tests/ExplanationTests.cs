@@ -364,6 +364,30 @@ public class ExplanationTests
     }
 
     [Fact]
+    public async Task Says_a_start_without_a_recipe_has_no_recipe_set_where_it_is()
+    {
+        const string noRecipe = """
+            {
+              "building": "Constructor", "recipe": "Iron Plate", "machines": 1, "traced": 1,
+              "starts": [{
+                "cause": "noRecipe", "causeTerm": "without a recipe", "item": "Iron Ingot", "perMinute": 0,
+                "at": [{ "building": "Smelter", "count": 1, "ids": ["smelter"] }],
+                "path": [{ "building": "Constructor", "recipe": "Iron Plate", "machines": 1, "ids": ["plates"], "shortOf": "Iron Ingot", "perMinute": 30 }]
+              }]
+            }
+            """;
+        var chat = new FakeChatClient(Explanation);
+        await using var server = await AssistantTestServer.StartAsync(new FakeLedger().Answer("trace_upstream", noRecipe), chat);
+
+        await ExplainAsync(server, new { snapshotId = "s1", building = "Build_ConstructorMk1_C", recipe = "Recipe_IronPlate_C", limit = "starved" });
+
+        Assert.Contains(
+            "\"at\":[{\"building\":\"Smelter\",\"recipe\":\"none set\"}]",
+            Assert.Single(chat.Messages, message => message.Role == ChatRole.User).Text,
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Traces_an_output_blocked_finding_downstream()
     {
         var chat = new FakeChatClient("The Smelter makes more Iron Ingot than its consumers take.");
