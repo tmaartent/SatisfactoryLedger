@@ -85,7 +85,6 @@ internal sealed class TraceTools(LedgerClient ledger, SnapshotChoice snapshots, 
             start.PerMinute,
             start.Others.Count == 0 ? null : [.. start.Others.Select(group => Buildings(group, game))],
             MachineFacts.Shares(start.ShortOf, game),
-            MachineFacts.Shares(start.CannotLeave, game),
             start.MoreCapacity is { } more ? new MoreCapacityAnswer(game.Building(more.Tier), more.Lines, more.Carries) : null);
     }
 

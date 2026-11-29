@@ -52,41 +52,6 @@ public class TraceToolsTests
     }
 
     [Fact]
-    public async Task Names_the_other_output_a_producer_whose_output_is_blocked_cannot_get_away()
-    {
-        // A made-up smelter that also gives off water, which has no pipe out.
-        FakeLedgerApi api = IronWorld.Api().Answer(
-            $"/api/v1/world/snapshots/{IronWorld.Newest}/traces/shortage?building=Build_ConstructorMk1_C&recipe=Recipe_IronPlate_C",
-            new
-            {
-                building = "Build_ConstructorMk1_C",
-                recipe = "Recipe_IronPlate_C",
-                machines = 3,
-                traced = 2,
-                starts = new[]
-                {
-                    new
-                    {
-                        cause = "producerOutputBlocked",
-                        item = "Desc_IronIngot_C",
-                        at = new[] { IronWorld.Group("Build_SmelterMk1_C", "Recipe_IngotIron_C", 1, 0, "m-3") },
-                        path = Array.Empty<object>(),
-                        perMinute = 15.0,
-                        others = Array.Empty<object>(),
-                        shortOf = new Dictionary<string, double>(),
-                        cannotLeave = new Dictionary<string, double> { ["Desc_Water_C"] = 0 },
-                        moreCapacity = (object?)null,
-                    },
-                },
-            });
-        await using var server = await LedgerMcpTestServer.StartAsync(api);
-
-        JsonElement start = (await server.CallAsync("trace_upstream", new() { ["building"] = "Constructor", ["recipe"] = "Iron Plate" })).GetProperty("starts")[0];
-
-        Assert.Equal(0, start.GetProperty("cannotLeave").GetProperty("Water").GetInt32());
-    }
-
-    [Fact]
     public async Task Names_the_machines_of_each_step_by_their_ids_so_they_can_be_found_on_the_map()
     {
         await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.Api());

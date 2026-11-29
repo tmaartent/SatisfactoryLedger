@@ -52,16 +52,6 @@ public class SnapshotTracesTests
     }
 
     [Fact]
-    public void A_packager_blocked_on_its_empty_canisters_says_they_cannot_leave()
-    {
-        TraceResponse trace = SnapshotTraces.Shortage(WithGenerators, WithGeneratorsAnalysis, "Build_GeneratorFuel_C", null, []);
-
-        TraceStartResponse start = Assert.Single(trace.Starts);
-        Assert.Equal((TraceCause.ProducerOutputBlocked, "Desc_LiquidTurboFuel_C"), (start.Cause, start.Item));
-        Assert.Equal(new Dictionary<string, double> { ["Desc_FluidCanister_C"] = 0 }, start.CannotLeave);
-    }
-
-    [Fact]
     public void Machines_that_run_as_they_should_give_nothing_to_trace()
     {
         TraceResponse trace = SnapshotTraces.Shortage(Document, TestWorldAnalysis, Constructor, "Recipe_IronPlate_C", []);

@@ -65,7 +65,6 @@ internal static class SnapshotTraces
         SnapshotAnalysis.Round(start.PerMinute),
         Groups(start.Others.Select(other => (other.Key, other.Value)), buildables),
         start.ShortOf.ToDictionary(share => share.Key.Id, share => SnapshotAnalysis.Round(share.Value)),
-        start.CannotLeave.ToDictionary(share => share.Key.Id, share => SnapshotAnalysis.Round(share.Value)),
         start.MoreCapacity is { } more ? more with { Carries = SnapshotAnalysis.Round(more.Carries) } : null);
 
     /// <summary>Buildables of one class and recipe together, the biggest group first.</summary>
