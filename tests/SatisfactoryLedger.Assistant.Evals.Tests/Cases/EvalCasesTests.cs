@@ -42,12 +42,22 @@ public class EvalCasesTests
     [Fact]
     public void Every_cause_term_has_a_predictable_case_of_its_own()
     {
-        List<EvalCase> predictable = [.. EvalCases.All.Where(evalCase => !evalCase.Advanced)];
+        List<EvalCase> oneStart = [.. EvalCases.All.Where(evalCase => !evalCase.Advanced && evalCase.Expected.Count == 1)];
 
-        Assert.All(predictable, evalCase => Assert.Single(evalCase.Expected));
         Assert.Equal(
             PlainWords.FromGlossary().Terms.Order(StringComparer.Ordinal),
-            predictable.Select(evalCase => evalCase.Expected[0].CauseTerm).Order(StringComparer.Ordinal));
+            oneStart.Select(evalCase => evalCase.Expected[0].CauseTerm).Order(StringComparer.Ordinal));
+    }
+
+    /// <summary>Step 65's lessons, one start picked out of several and causes merged, need a finding with more than one start.</summary>
+    [Fact]
+    public void A_predictable_case_traces_one_finding_to_two_starts_with_causes_of_their_own()
+    {
+        EvalCase evalCase = Assert.Single(EvalCases.All, evalCase => !evalCase.Advanced && evalCase.Expected.Count > 1);
+
+        Assert.Equal(2, evalCase.Expected.Count);
+        Assert.NotEqual(evalCase.Expected[0].CauseTerm, evalCase.Expected[1].CauseTerm);
+        Assert.NotEqual(evalCase.Expected[0].Item, evalCase.Expected[1].Item);
     }
 
     [Fact]

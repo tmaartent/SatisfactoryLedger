@@ -64,6 +64,17 @@ internal sealed class SmallWorld(string session)
     public SmallWorld Starved(string name, string item, double share) => State(new MachineStateDocument(
         name, share, MachineLimit.Starved, item, new Dictionary<string, double> { [item] = share }, new Dictionary<string, double>()));
 
+    /// <summary>
+    /// A machine short of more than one input: offered only its share of each. It runs at the smallest, and the item
+    /// with that share is what limits it.
+    /// </summary>
+    public SmallWorld Starved(string name, params (string Item, double Share)[] inputs)
+    {
+        (string limiting, double share) = inputs.MinBy(input => input.Share);
+        return State(new MachineStateDocument(
+            name, share, MachineLimit.Starved, limiting, inputs.ToDictionary(input => input.Item, input => input.Share), new Dictionary<string, double>()));
+    }
+
     /// <summary>A machine of which only <paramref name="share"/> of a product can leave.</summary>
     public SmallWorld Blocked(string name, string item, double share) => State(new MachineStateDocument(
         name, share, MachineLimit.OutputBlocked, item, new Dictionary<string, double>(), new Dictionary<string, double> { [item] = share }));

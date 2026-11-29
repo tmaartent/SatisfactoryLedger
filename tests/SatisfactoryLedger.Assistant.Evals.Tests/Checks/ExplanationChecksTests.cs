@@ -20,8 +20,27 @@ public class ExplanationChecksTests
 
     private static readonly PlainWords Words = PlainWords.Read("""
         **Cause** (of a start):
-        - *too few producers*: the producers run at full speed. **In plain words:** "not enough producers", "make too little".
+        - *too few producers*: the producers run at full speed. **In plain words:** "not enough producers", "make too little", "makes too little".
+        - *unknown supply*: a station or container. **In plain words:** "supply is unknown".
         """);
+
+    /// <summary>An Assembler short of two inputs, as the "two starts" case's trace answers: each start with a cause of its own.</summary>
+    private static readonly JsonElement TwoStarts = JsonDocument.Parse("""
+        {
+          "building": "Assembler", "recipe": "Reinforced Iron Plate", "machines": 1, "traced": 1,
+          "starts": [
+            { "cause": "tooFewProducers", "causeTerm": "too few producers", "item": "Iron Plate", "at": [{ "building": "Constructor", "count": 1 }], "path": [] },
+            { "cause": "unknownSupply", "causeTerm": "unknown supply", "item": "Screws", "at": [{ "building": "Storage Container", "count": 1 }], "path": [] }
+          ]
+        }
+        """).RootElement;
+
+    private const string PlatesStart = "In the model, the Assembler is short of Iron Plate: the Constructor makes too little. Build another Constructor beside it.";
+
+    private const string ScrewsStart = "In the model, the Assembler is short of Screws from a Storage Container. Its supply is unknown, so look at what fills it.";
+
+    private static bool PassesTwoStarts(Check check, string explanation) =>
+        Assert.Single(ExplanationChecks.Grade(explanation, TwoStarts, Words), outcome => outcome.Check == check).Passed;
 
     private const string Fair =
         "In the model, the Constructor (Iron Plate) machines are short of Iron Ingot: the Smelter makes too little. Build another Smelter beside it.";
@@ -141,5 +160,33 @@ public class ExplanationChecksTests
         CheckOutcome sentences = Assert.Single(ExplanationChecks.Grade($"{Fair}\n\nNothing brings Iron Ore. Build a Miner.", twoStarts, Words), outcome => outcome.Check == Check.Sentences);
         Assert.True(sentences.Passed);
         Assert.False(Assert.Single(ExplanationChecks.Grade($"{Fair} Nothing brings Iron Ore. Build a Miner.", twoStarts, Words), outcome => outcome.Check == Check.Sentences).Passed);
+    }
+
+    [Fact]
+    public void A_paragraph_per_start_each_naming_its_own_start_passes_the_names_and_cause_checks()
+    {
+        string answer = $"{PlatesStart}\n\n{ScrewsStart}";
+
+        Assert.True(PassesTwoStarts(Check.Names, answer));
+        Assert.True(PassesTwoStarts(Check.Cause, answer));
+    }
+
+    /// <summary>Step 65: one start picked out of several and told twice, the other start's names only in passing.</summary>
+    [Fact]
+    public void A_start_s_names_in_another_start_s_paragraph_fail_the_names_check()
+    {
+        const string inPassing = "In the model, the Assembler is short of Iron Plate, not of Screws from the Storage Container. The Constructor makes too little.";
+
+        Assert.False(PassesTwoStarts(Check.Names, $"{inPassing}\n\n{PlatesStart}"));
+    }
+
+    /// <summary>Step 65: causes merged into one paragraph, and the other start's paragraph left without its own.</summary>
+    [Fact]
+    public void A_start_s_cause_named_in_another_start_s_paragraph_fails_the_cause_check()
+    {
+        const string merged = "In the model, the Assembler is short of Iron Plate: the Constructor makes too little, and the supply is unknown. Look at both.";
+        const string withoutCause = "In the model, the Assembler is short of Screws from a Storage Container. Look at the Storage Container.";
+
+        Assert.False(PassesTwoStarts(Check.Cause, $"{merged}\n\n{withoutCause}"));
     }
 }

@@ -176,6 +176,28 @@ internal static class PredictableCases
             PackagedFuel),
     ];
 
+    /// <summary>
+    /// Cases whose finding has more than one start, each with a cause of its own: step 65's lessons, where one start was
+    /// picked out of several, and their causes merged into one that no start says.
+    /// </summary>
+    public static IReadOnlyList<EvalCase> SeveralStarts { get; } =
+    [
+        new(
+            "two starts",
+            "An Assembler is short of two inputs: one Constructor at full speed makes too little Iron Plate, and its Screws come from a Storage Container the save doesn't say the supply of.",
+            () => new SmallWorld("Two starts")
+                .Machine("plates", Constructor, PlateRecipe).Belt("to assembler").Machine("assembler", Assembler, "Recipe_IronPlateReinforced_C")
+                .Container("box", Screws, 500).Belt("screws")
+                .Line("plates", "to assembler", "assembler").Line("box", "screws", "assembler")
+                .Running("plates").Starved("assembler", (IronPlate, 2.0 / 3), (Screws, 2.0 / 3))
+                .Into("to assembler", IronPlate, 20).Into("screws", Screws, 40)
+                .Build(),
+            Assembler,
+            "Recipe_IronPlateReinforced_C",
+            HeldBack.Starved,
+            [new ExpectedStart("too few producers", Item(IronPlate)), new ExpectedStart("unknown supply", Item(Screws))]),
+    ];
+
     private static EvalCase Upstream(string cause, string story, Func<SmallWorld> world, string building, string recipe, string item) =>
         new(cause, story, () => world().Build(), building, recipe, HeldBack.Starved, [new ExpectedStart(cause, Item(item))]);
 

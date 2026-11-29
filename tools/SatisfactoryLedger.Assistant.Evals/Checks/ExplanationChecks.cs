@@ -36,25 +36,48 @@ internal static partial class ExplanationChecks
     {
         List<string> missing =
         [
-            .. Starts(facts)
-                .SelectMany(start => new[]
-                {
-                    start.GetProperty("item").GetString(),
-                    start.GetProperty("at").EnumerateArray().Select(at => at.GetProperty("building").GetString()).FirstOrDefault(),
-                })
-                .OfType<string>()
-                .Distinct(StringComparer.Ordinal)
-                .Where(name => !explanation.Contains(name, StringComparison.Ordinal)),
+            .. PerStart(explanation, facts)
+                .SelectMany(told => new[]
+                    {
+                        told.Start.GetProperty("item").GetString(),
+                        told.Start.GetProperty("at").EnumerateArray().Select(at => at.GetProperty("building").GetString()).FirstOrDefault(),
+                    }
+                    .OfType<string>()
+                    .Where(name => !told.Text.Contains(name, StringComparison.Ordinal)))
+                .Distinct(StringComparer.Ordinal),
         ];
         return missing.Count == 0 ? new(Check.Names, true) : new(Check.Names, false, $"Not named as the facts give them: {string.Join(", ", missing)}.");
     }
 
     private static CheckOutcome CauseIn(string explanation, JsonElement facts, PlainWords words)
     {
-        List<string> unsaid = [.. Starts(facts).Select(start => start.GetProperty("causeTerm").GetString()!).Distinct(StringComparer.Ordinal)
-            .Where(term => !words.Says(explanation, term))];
+        List<string> unsaid =
+        [
+            .. PerStart(explanation, facts)
+                .Select(told => (Term: told.Start.GetProperty("causeTerm").GetString()!, told.Text))
+                .Where(told => !words.Says(told.Text, told.Term))
+                .Select(told => told.Term)
+                .Distinct(StringComparer.Ordinal),
+        ];
         return unsaid.Count == 0 ? new(Check.Cause, true) : new(Check.Cause, false, $"The cause isn't named: {string.Join(", ", unsaid)}.");
     }
+
+    /// <summary>
+    /// Each start with the text that tells it: its own paragraph, in the trace's order, as the Assistant asks for each
+    /// start in a call of its own. When the paragraphs don't match the starts, the sentences check fails on that, and
+    /// each start is looked for in the whole text, so the other checks still say what they see.
+    /// </summary>
+    private static IEnumerable<(JsonElement Start, string Text)> PerStart(string explanation, JsonElement facts)
+    {
+        List<JsonElement> starts = [.. Starts(facts)];
+        List<string> paragraphs = Paragraphs(explanation);
+        return paragraphs.Count == starts.Count
+            ? starts.Zip(paragraphs)
+            : starts.Select(start => (start, explanation));
+    }
+
+    private static List<string> Paragraphs(string explanation) =>
+        [.. Paragraph().Split(explanation.Trim()).Where(paragraph => paragraph.Length > 0)];
 
     private static CheckOutcome PanelIn(string explanation)
     {
@@ -75,7 +98,7 @@ internal static partial class ExplanationChecks
             return new(Check.Sentences, false, $"Markdown: \"{markdown}\".");
         }
 
-        List<string> paragraphs = [.. Paragraph().Split(explanation.Trim()).Where(paragraph => paragraph.Length > 0)];
+        List<string> paragraphs = Paragraphs(explanation);
         int starts = facts.GetProperty("starts").GetArrayLength();
         if (paragraphs.Count != starts)
         {
