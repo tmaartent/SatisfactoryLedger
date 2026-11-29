@@ -1,6 +1,6 @@
-# Step 146 · Taken by others and supplied by others, from the producers' side (both dropped)
+# Step 146 · Taken by others and supplied by others, from the producers' side (taken by others kept by the owner, supplied by others dropped)
 
-Issue #115, of spec #109 (ADR-0035): the judge's proposals 2 and 3 (step 137). Branch `feat/others-from-producers`, on `feat/judge-proposals`. Two changes, one eval run each, judged by the pooled keep-or-drop rule of step 141. In both runs the pooled cause rate fell, and fell again in the confirm run. Both changes are reverted, neither run is committed, and both proposals go back to the owner.
+Issue #115, of spec #109 (ADR-0035): the judge's proposals 2 and 3 (step 137). Branch `feat/others-from-producers`, on `feat/judge-proposals`. Two changes, one eval run each, judged by the pooled keep-or-drop rule of step 141. In both runs the pooled cause rate fell, and fell again in the confirm run. Both changes were reverted and went back to the owner. The owner then kept *taken by others* against the rule; see *Kept by the owner's decision*. *Supplied by others* stays dropped.
 
 ## The changes (both reverted)
 
@@ -58,7 +58,27 @@ Qwen (`qwen2.5:7b`) on the GPU, every case, 3 repeats. Both runs are held to the
   - keep proposal 3 by the owner's decision against the rule, and commit a run with it;
   - rerun proposal 3 once more to see whether the fall repeats;
   - drop both and go on to #116.
-- **The glossary isn't changed,** since both definitions went out with their reverts. Neither change touched an **In plain words** wording; the guardrails, those included, passed after the reverts. The full suite wasn't run with a change in, where the fingerprint guardrail fails until a run is committed (steps 144, 145).
+- **The glossary, at the time of the drops:** both definitions went out with their reverts. Neither change touched an **In plain words** wording; the guardrails, those included, passed after the reverts. The full suite wasn't run with a change in, where the fingerprint guardrail fails until a run is committed (steps 144, 145).
+
+## Kept by the owner's decision
+
+The owner decided after the two runs to keep the *taken by others* change against the keep-or-drop rule. The reason is faithfulness over the check: all 3 answers now read the cause from the producers' side, with no surplus. *Supplied by others* stays dropped.
+
+- **The change:** `3e6f584`, back by reverting its revert. *Taken by others*'s definition in `GLOSSARY.md` and its parenthesis in `trace_upstream`'s description change, and nothing else. Its test, `Describes_taken_by_others_as_enough_made_for_the_machines_asked_about_without_the_others_field`, is back with it.
+- **The committed run:** the run files of the two earlier runs had been deleted with the drop, so the eval ran once more with `--baseline`. That run's first run, `2026-11-29T14-14-53Z`, is committed and is the new baseline. The runner's confirm run writes no file.
+
+| Check | Pooled before (step 142) | Pooled after | Confirm |
+|---|---|---|---|
+| numbers | 100% | 100% | 100% |
+| names | 94% | 100% | 100% |
+| cause | 92% | 89% | 81% |
+| panel | 100% | 100% | 100% |
+| sentences | 94% | 89% | 89% |
+
+- **Verdict:** the runner said *Drop* again, and the owner's decision overrules it. The pool is the 12 upstream cases.
+- **Overall rates** (every case): numbers 100%, names 95%, cause 88%, panel 100%, sentences 93%. Before, against step 142's run: 100%, 91%, 89%, 100%, 95%.
+- **What the answers say:** "The Smelter is producing enough Iron Ingot for the Constructor, but other machines are also claiming their share first", 2 of 3. The third says "taken by other machines first" and doesn't mention the surplus.
+- **Known wrong, for #118:** *supplied by others* still passes every check 3 of 3 and still reads the cause backwards: "These Constructor machines are providing Iron Ingot to other consumers, leaving none for the Smelter machines". The code checks can't catch it. The judge can.
 
 ## .NET points
 
@@ -73,4 +93,4 @@ Qwen (`qwen2.5:7b`) on the GPU, every case, 3 repeats. Both runs are held to the
 - **The full-speed half of *supplied by others* is left out,** as proposal 2 words it: "the consumers run at full speed" is the part the model read as "they take everything".
 - **The second run starts from step 142's run,** not from the first change, because the first was dropped.
 
-**Test run:** with each change, `dotnet test tests/SatisfactoryLedger.Mcp.Tests` passed 31 of 31. After both reverts, `dotnet test SatisfactoryLedger.slnx` passed 1490 of 1490 (Docker running), guardrails included.
+**Test run:** with each change, `dotnet test tests/SatisfactoryLedger.Mcp.Tests` passed 31 of 31. After both reverts, `dotnet test SatisfactoryLedger.slnx` passed 1490 of 1490. With *taken by others* kept and its run committed, it passed 1491 of 1491 (Docker running), with the guardrails, *In plain words* included, accepting the new baseline.
