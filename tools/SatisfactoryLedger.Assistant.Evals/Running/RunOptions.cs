@@ -5,13 +5,15 @@ namespace SatisfactoryLedger.Assistant.Evals.Running;
 /// <param name="Volume">The AppHost's Ollama volume; found by its name when left out.</param>
 /// <param name="Results">Where to write the run; the committed folder when left out.</param>
 /// <param name="Baseline">Also write the run's pass rates as the new baseline, on purpose.</param>
+/// <param name="Regrade">Grade this committed run anew by the current checks instead, without the model.</param>
 internal sealed record RunOptions(
     string? Case = null,
     int Repeats = 3,
     string Model = "qwen2.5:7b",
     string? Volume = null,
     string? Results = null,
-    bool Baseline = false)
+    bool Baseline = false,
+    string? Regrade = null)
 {
     public const string Usage = """
         Runs the eval set of explain a finding against Qwen on Ollama (ADR-0035) and writes the run.
@@ -23,6 +25,8 @@ internal sealed record RunOptions(
           --volume <name>   the AppHost's Ollama volume, when there's more than one
           --results <dir>   where to write the run (evals/explain-a-finding, or its trials/)
           --baseline        also write the run's pass rates as the new baseline
+          --regrade <run>   grade a committed run anew by the current checks, without the model;
+                            with --baseline, its pass rates become the baseline
         """;
 
     /// <returns>The options; none when the arguments ask for help or aren't understood.</returns>
@@ -48,6 +52,9 @@ internal sealed record RunOptions(
                     break;
                 case "--results" when Value() is { } results:
                     options = options with { Results = results };
+                    break;
+                case "--regrade" when Value() is { } run:
+                    options = options with { Regrade = run };
                     break;
                 case "--baseline":
                     options = options with { Baseline = true };

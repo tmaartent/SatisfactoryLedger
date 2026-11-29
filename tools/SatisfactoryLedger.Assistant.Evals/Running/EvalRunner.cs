@@ -28,14 +28,9 @@ internal static class EvalRunner
             for (int repeat = 1; repeat <= repeats; repeat++)
             {
                 last = await explainer.ExplainAsync(evalCase.Request, timed, cancellationToken);
-                IReadOnlyList<CheckOutcome> outcomes = ExplanationChecks.Grade(last.Text, last.Facts.Answer, words);
-                answers.Add(new AnswerResult(
-                    repeat,
-                    last.Text,
-                    timed.Take(),
-                    outcomes.ToDictionary(outcome => outcome.Check, outcome => outcome.Passed),
-                    outcomes.Where(outcome => outcome.Why is not null).ToDictionary(outcome => outcome.Check, outcome => outcome.Why!)));
-                Console.WriteLine($"{evalCase.Name} #{repeat}: {string.Join(" ", outcomes.Select(outcome => $"{ExplanationChecks.NameOf(outcome.Check)} {(outcome.Passed ? "pass" : "FAIL")}"))}");
+                AnswerResult answer = AnswerResult.Graded(repeat, last.Text, timed.Take(), last.Facts.Answer, words);
+                answers.Add(answer);
+                Console.WriteLine($"{evalCase.Name} #{repeat}: {string.Join(" ", answer.Checks.Select(outcome => $"{ExplanationChecks.NameOf(outcome.Key)} {(outcome.Value ? "pass" : "FAIL")}"))}");
             }
 
             CaseResult result = CaseResult.Of(evalCase.Name, evalCase.Story, last!.Facts.Answer, answers);

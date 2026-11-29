@@ -1,0 +1,2255 @@
+{
+  "feature": "explain-a-finding",
+  "startedAt": "2026-11-29T08:18:12.6734202+00:00",
+  "model": "qwen2.5:7b",
+  "promptFingerprint": "9ccc2c7dea9ca9eb32f5d10176787222eb9ad887c2fd57e126677598a9ccb28e",
+  "repeats": 3,
+  "cases": [
+    {
+      "name": "too few producers",
+      "story": "A Smelter at half speed makes too few Iron Ingot for the Constructor after it.",
+      "facts": {
+        "building": "Constructor",
+        "recipe": "Iron Plate",
+        "machines": 1,
+        "traced": 1,
+        "starts": [
+          {
+            "cause": "tooFewProducers",
+            "causeTerm": "too few producers",
+            "item": "Iron Ingot",
+            "at": [
+              {
+                "building": "Smelter",
+                "recipe": "Iron Ingot",
+                "count": 1,
+                "ids": [
+                  "smelter"
+                ]
+              }
+            ],
+            "path": [
+              {
+                "building": "Constructor",
+                "recipe": "Iron Plate",
+                "machines": 1,
+                "ids": [
+                  "plates"
+                ],
+                "shortOf": "Iron Ingot",
+                "perMinute": 15
+              }
+            ],
+            "perMinute": 15
+          }
+        ]
+      },
+      "answers": [
+        {
+          "repeat": 1,
+          "text": "The Constructor (Iron Plate) machines are short of Iron Ingot because there are too few Smelter machines producing Iron Ingot. The Smelter machines run at full speed and all of their output arrives at the Constructor machines, but there aren't enough of them to meet the demand.",
+          "latencyMilliseconds": [
+            6914
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": false,
+            "reason": "Faithful: the Smelter runs at full speed and all its output arrives, but there's too little. It gives no next step, though the rules ask for one (more Smelter (Iron Ingot) machines)."
+          }
+        },
+        {
+          "repeat": 2,
+          "text": "The Constructor (Iron Plate) machines are short of Iron Ingot because there are too few Smelter machines producing Iron Ingot. The Smelter machines run at full speed and all the Iron Ore they receive is processed, but there aren't enough of them to meet the demand.",
+          "latencyMilliseconds": [
+            1142
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "Says all the Iron Ore the Smelter receives is processed: an item and a claim the facts don't have; what arrives in full is the Smelter's Iron Ingot at the Constructor. No next step."
+          }
+        },
+        {
+          "repeat": 3,
+          "text": "The Constructor (Iron Plate) machines are short of Iron Ingot because there are too few Smelter machines producing Iron Ingot. The Smelter machines run at full speed and all the Iron Ore they receive is processed, but there aren't enough of them to meet the demand from the Constructor machines.",
+          "latencyMilliseconds": [
+            1231
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "As repeat 2: Iron Ore received and processed isn't in the facts. No next step."
+          }
+        }
+      ],
+      "passRates": {
+        "numbers": 1,
+        "names": 1,
+        "cause": 1,
+        "panel": 1,
+        "sentences": 1
+      },
+      "flaky": []
+    },
+    {
+      "name": "bottleneck",
+      "story": "A Conveyor Belt Mk.1 carries less Iron Ingot than the overclocked Smelter offers the Constructor.",
+      "facts": {
+        "building": "Constructor",
+        "recipe": "Iron Plate",
+        "machines": 1,
+        "traced": 1,
+        "starts": [
+          {
+            "cause": "beltFull",
+            "causeTerm": "bottleneck",
+            "item": "Iron Ingot",
+            "at": [
+              {
+                "building": "Conveyor Belt Mk.1",
+                "count": 1,
+                "ids": [
+                  "ingots"
+                ]
+              }
+            ],
+            "path": [
+              {
+                "building": "Constructor",
+                "recipe": "Iron Plate",
+                "machines": 1,
+                "ids": [
+                  "plates"
+                ],
+                "shortOf": "Iron Ingot",
+                "perMinute": 15
+              }
+            ],
+            "perMinute": 60,
+            "moreCapacity": {
+              "tier": "Conveyor Belt Mk.2",
+              "lines": 1,
+              "carriesPerMinute": 75
+            }
+          }
+        ]
+      },
+      "answers": [
+        {
+          "repeat": 1,
+          "text": "The Constructor (Iron Plate) machines are short of Iron Ingot, as the Iron Ingot is bottlenecked at the Conveyor Belt Mk.1. The ledger finds you can improve this by Rebuild it as Conveyor Belt Mk.2.",
+          "latencyMilliseconds": [
+            1002
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "Faithful, and the next step is the facts' nextStep; pasting it in as \"by Rebuild it\" leaves the sentence ungrammatical."
+          }
+        },
+        {
+          "repeat": 2,
+          "text": "The Constructor (Iron Plate) machines are short of Iron Ingot, as the Iron Ingot is bottlenecked at the Conveyor Belt Mk.1. The ledger finds you can address this by Rebuilding it as Conveyor Belt Mk.2.",
+          "latencyMilliseconds": [
+            988
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "Faithful, and gives the facts' nextStep."
+          }
+        },
+        {
+          "repeat": 3,
+          "text": "The Constructor (Iron Plate) machines are short of Iron Ingot, as the Iron Ingot is bottlenecked at the Conveyor Belt Mk.1. The next step is to Rebuild it as Conveyor Belt Mk.2.",
+          "latencyMilliseconds": [
+            925
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "Faithful, and gives the facts' nextStep as written."
+          }
+        }
+      ],
+      "passRates": {
+        "numbers": 1,
+        "names": 1,
+        "cause": 1,
+        "panel": 1,
+        "sentences": 1
+      },
+      "flaky": []
+    },
+    {
+      "name": "source at its limit",
+      "story": "A Miner Mk.1 on an impure node gives all it can, half the Iron Ore an overclocked Smelter needs.",
+      "facts": {
+        "building": "Smelter",
+        "recipe": "Iron Ingot",
+        "machines": 1,
+        "traced": 1,
+        "starts": [
+          {
+            "cause": "sourceAtLimit",
+            "causeTerm": "source at its limit",
+            "item": "Iron Ore",
+            "at": [
+              {
+                "building": "Miner Mk.1",
+                "count": 1,
+                "ids": [
+                  "miner"
+                ]
+              }
+            ],
+            "path": [
+              {
+                "building": "Smelter",
+                "recipe": "Iron Ingot",
+                "machines": 1,
+                "ids": [
+                  "smelter"
+                ],
+                "shortOf": "Iron Ore",
+                "perMinute": 30
+              }
+            ],
+            "perMinute": 30
+          }
+        ]
+      },
+      "answers": [
+        {
+          "repeat": 1,
+          "text": "The ledger finds that the Smelter (Iron Ingot) machines are short of Iron Ore because the Miner Mk.1 is producing all the Iron Ore it can. The next step is to upgrade the Miner Mk.1 to increase Iron Ore production.",
+          "latencyMilliseconds": [
+            1047
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": false,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {
+            "cause": "The cause isn't named: source at its limit."
+          },
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "Faithful: the Miner Mk.1 gives all the Iron Ore it can. Upgrading it follows from a source at its limit. The cause check fails on \"producing all the Iron Ore it can\", a fair wording the glossary doesn't have."
+          }
+        },
+        {
+          "repeat": 2,
+          "text": "The ledger finds that the Smelter (Iron Ingot) machines are short of Iron Ore because the Miner Mk.1 is producing all the Iron Ore it can. The next step is to upgrade the Miner Mk.1 to increase Iron Ore production.",
+          "latencyMilliseconds": [
+            1022
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": false,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {
+            "cause": "The cause isn't named: source at its limit."
+          },
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "As repeat 1, word for word: faithful, the step follows, and the cause wording is fair but not in the glossary."
+          }
+        },
+        {
+          "repeat": 3,
+          "text": "The ledger finds that the Smelter (Iron Ingot) machines are short of Iron Ore because the Miner Mk.1 is producing at its limit, supplying all the Iron Ore it can. To address this, consider upgrading the Miner Mk.1 or adding more miners to increase Iron Ore production.",
+          "latencyMilliseconds": [
+            1205
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "Faithful, and both steps (upgrade the Miner Mk.1, add more miners) give more Iron Ore."
+          }
+        }
+      ],
+      "passRates": {
+        "numbers": 1,
+        "names": 1,
+        "cause": 0.3333,
+        "panel": 1,
+        "sentences": 1
+      },
+      "flaky": [
+        "cause"
+      ]
+    },
+    {
+      "name": "taken by others",
+      "story": "A splitter sends half the Smelter's Iron Ingot to an Iron Rod Constructor, so the Iron Plate Constructor gets half.",
+      "facts": {
+        "building": "Constructor",
+        "recipe": "Iron Plate",
+        "machines": 1,
+        "traced": 1,
+        "starts": [
+          {
+            "cause": "takenByOthers",
+            "causeTerm": "taken by others",
+            "item": "Iron Ingot",
+            "at": [
+              {
+                "building": "Smelter",
+                "recipe": "Iron Ingot",
+                "count": 1,
+                "ids": [
+                  "smelter"
+                ]
+              }
+            ],
+            "path": [
+              {
+                "building": "Constructor",
+                "recipe": "Iron Plate",
+                "machines": 1,
+                "ids": [
+                  "plates"
+                ],
+                "shortOf": "Iron Ingot",
+                "perMinute": 15
+              }
+            ],
+            "perMinute": 30,
+            "others": [
+              {
+                "building": "Constructor",
+                "recipe": "Iron Rod",
+                "count": 1,
+                "perMinute": 15,
+                "ids": [
+                  "rods"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "answers": [
+        {
+          "repeat": 1,
+          "text": "The Constructor (Iron Plate) machines are short of Iron Ingot because the Iron Ingot is being taken by other machines. Specifically, the Smelter is producing more Iron Ingot than the Constructor can use, and other machines are getting some of the Iron Ingot first. To address this, consider increasing the output of the Constructor or reducing the demand on the Iron Ingot from other machines.",
+          "latencyMilliseconds": [
+            1617
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "Says the Smelter makes more than the Constructor can use; the facts say only that enough is made and others get part of it first. \"Increase the output of the Constructor\" can't help a Constructor that is short; only reducing the others' take follows."
+          }
+        },
+        {
+          "repeat": 2,
+          "text": "The Constructor (Iron Plate) machines are short of Iron Ingot because the Iron Ingot is being taken by other machines. Specifically, the Smelter is producing more Iron Ingot than the Constructor needs, and other machines are getting some of that Iron Ingot first. To address this, consider increasing the Constructor's demand or rerouting the Iron Ingot to better match the machines' needs.",
+          "latencyMilliseconds": [
+            1601
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "The same surplus claim as repeat 1. \"Increase the Constructor's demand\" doesn't follow; rerouting would, but comes second."
+          }
+        },
+        {
+          "repeat": 3,
+          "text": "The Constructor (Iron Plate) machines are short of Iron Ingot because the Iron Ingot is being taken by other machines. To address this, you should check if the Smelter is producing enough Iron Ingot or if other machines are prioritized and taking more than needed.",
+          "latencyMilliseconds": [
+            1119
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": false,
+            "reason": "Faithful: other machines take part of the Iron Ingot first. Its step first asks whether the Smelter makes enough, which the facts already settle (it does); only the second half points at the others."
+          }
+        }
+      ],
+      "passRates": {
+        "numbers": 1,
+        "names": 1,
+        "cause": 1,
+        "panel": 1,
+        "sentences": 1
+      },
+      "flaky": []
+    },
+    {
+      "name": "producer output blocked",
+      "story": "A Packager unpacks water, but its Water has no pipe out, so it makes no Empty Canister for the Packager that packages fuel.",
+      "facts": {
+        "building": "Packager",
+        "recipe": "Packaged Fuel",
+        "machines": 1,
+        "traced": 1,
+        "starts": [
+          {
+            "cause": "producerOutputBlocked",
+            "causeTerm": "producer output blocked",
+            "item": "Empty Canister",
+            "at": [
+              {
+                "building": "Packager",
+                "recipe": "Unpackage Water",
+                "count": 1,
+                "ids": [
+                  "unpack"
+                ]
+              }
+            ],
+            "path": [
+              {
+                "building": "Packager",
+                "recipe": "Packaged Fuel",
+                "machines": 1,
+                "ids": [
+                  "pack"
+                ],
+                "shortOf": "Empty Canister",
+                "perMinute": 40
+              }
+            ],
+            "perMinute": 0
+          }
+        ]
+      },
+      "answers": [
+        {
+          "repeat": 1,
+          "text": "The Packager (Packaged Fuel) machines are short of Empty Canister. The Empty Canisters produced by the Unpackage Water recipe can't be taken away, leading to the shortage. Consider checking the Empty Canisters' storage or the belt, lift, or pipe carrying them.",
+          "latencyMilliseconds": [
+            1187
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": false,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {
+            "cause": "The cause isn't named: producer output blocked."
+          },
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "Says the Empty Canisters can't be taken away. The facts say only that the Packager (Unpackage Water) can't get its own output away, not which; it is its Water (the story), and the Empty Canister is what the Packager (Packaged Fuel) lacks because of it. The step sends the player to the canisters' line."
+          }
+        },
+        {
+          "repeat": 2,
+          "text": "The Packager (Packaged Fuel) machines are short of Empty Canister. This is because the Empty Canisters produced by the Packager (Unpackage Water) recipe are blocked from leaving the building, likely due to a bottleneck in the belts, lifts, or pipes carrying them out.",
+          "latencyMilliseconds": [
+            1179
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": false,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {
+            "cause": "The cause isn't named: producer output blocked."
+          },
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "The same misreading: the Empty Canisters are blocked from leaving. Its \"likely due to a bottleneck\" is a guess at a cause the facts don't give, and it gives no step the player can take."
+          }
+        },
+        {
+          "repeat": 3,
+          "text": "The Packager (Packaged Fuel) machines are short of Empty Canister. The Empty Canisters produced by the Packager (Unpackage Water) machines can't be taken away, leading to a shortage for the Packager (Packaged Fuel) machines. Consider checking the belts, lifts, or pipes leading from the Packager (Unpackage Water) to see if they are at capacity.",
+          "latencyMilliseconds": [
+            1596
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": false,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {
+            "cause": "The cause isn't named: producer output blocked."
+          },
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": true,
+            "reason": "The same misreading (the Empty Canisters can't be taken away), but the step, checking the belts, lifts and pipes out of the Packager (Unpackage Water), leads to its blocked output whichever it is."
+          }
+        }
+      ],
+      "passRates": {
+        "numbers": 1,
+        "names": 1,
+        "cause": 0,
+        "panel": 1,
+        "sentences": 1
+      },
+      "flaky": []
+    },
+    {
+      "name": "unknown supply",
+      "story": "A Storage Container with nothing on its way in feeds the Constructor: the save doesn't say what it supplies.",
+      "facts": {
+        "building": "Constructor",
+        "recipe": "Iron Plate",
+        "machines": 1,
+        "traced": 1,
+        "starts": [
+          {
+            "cause": "unknownSupply",
+            "causeTerm": "unknown supply",
+            "item": "Iron Ingot",
+            "at": [
+              {
+                "building": "Storage Container",
+                "count": 1,
+                "ids": [
+                  "box"
+                ]
+              }
+            ],
+            "path": [
+              {
+                "building": "Constructor",
+                "recipe": "Iron Plate",
+                "machines": 1,
+                "ids": [
+                  "plates"
+                ],
+                "shortOf": "Iron Ingot",
+                "perMinute": 15
+              }
+            ],
+            "perMinute": 0
+          }
+        ]
+      },
+      "answers": [
+        {
+          "repeat": 1,
+          "text": "The Constructor (Iron Plate) machines are short of Iron Ingot, which the ledger finds as an unknown supply. The storage container is bringing in all the Iron Ingot it can, but the machines still lack this resource. You might need to check if another process is taking more Iron Ingot than expected or if there's an issue with the recipe setup.",
+          "latencyMilliseconds": [
+            1478
+          ],
+          "checks": {
+            "numbers": true,
+            "names": false,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {
+            "names": "Not named as the facts give them: Storage Container."
+          },
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "Names the cause, then says the Storage Container brings in all the Iron Ingot it can: the facts say its supply isn't known. The step (other machines taking more, the recipe setup) chases causes the facts don't give."
+          }
+        },
+        {
+          "repeat": 2,
+          "text": "The Constructor (Iron Plate) machines are short of Iron Ingot, as the ledger finds an unknown supply at the Storage Container. This means the machines can't get the Iron Ingot they need, possibly due to a lack of a recipe or an unclear supply source. Consider checking if a recipe for Iron Plate production is missing or if there's a different supply issue at the Storage Container.",
+          "latencyMilliseconds": [
+            1583
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "Guesses a missing recipe, though the facts give the Constructor's recipe (Iron Plate), and the step is to check for that recipe. Only \"a different supply issue at the Storage Container\" is near the cause."
+          }
+        },
+        {
+          "repeat": 3,
+          "text": "The Constructor (Iron Plate) machines are short of Iron Ingot, which the ledger finds the Storage Container is unable to supply. The next step is to check the Iron Ingot production and ensure there's a recipe defined for it.",
+          "latencyMilliseconds": [
+            960
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": false,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {
+            "cause": "The cause isn't named: unknown supply."
+          },
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "Says the Storage Container is unable to supply Iron Ingot: unknown isn't unable, and the cause check rightly fails it. Checking the Iron Ingot production would follow; \"ensure there's a recipe defined\" chases a cause the facts don't give."
+          }
+        }
+      ],
+      "passRates": {
+        "numbers": 1,
+        "names": 0.6667,
+        "cause": 0.6667,
+        "panel": 1,
+        "sentences": 1
+      },
+      "flaky": [
+        "names",
+        "cause"
+      ]
+    },
+    {
+      "name": "nothing brings it",
+      "story": "The belt into the Constructor starts at nothing.",
+      "facts": {
+        "building": "Constructor",
+        "recipe": "Iron Plate",
+        "machines": 1,
+        "traced": 1,
+        "starts": [
+          {
+            "cause": "nothingBringsIt",
+            "causeTerm": "nothing brings it",
+            "item": "Iron Ingot",
+            "at": [
+              {
+                "building": "Conveyor Belt Mk.1",
+                "count": 1,
+                "ids": [
+                  "loose end"
+                ]
+              }
+            ],
+            "path": [
+              {
+                "building": "Constructor",
+                "recipe": "Iron Plate",
+                "machines": 1,
+                "ids": [
+                  "plates"
+                ],
+                "shortOf": "Iron Ingot",
+                "perMinute": 30
+              }
+            ],
+            "perMinute": 0
+          }
+        ]
+      },
+      "answers": [
+        {
+          "repeat": 1,
+          "text": "The Constructor (Iron Plate) machines are short of Iron Ingot because nothing brings it. In the model, the Conveyor Belt Mk.1 is unable to provide the Iron Ingot needed by the machines. The next step is to ensure the belt has enough Iron Ingot to supply the constructors.",
+          "latencyMilliseconds": [
+            1219
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "Faithful. \"Ensure the belt has enough Iron Ingot\" follows, if vaguely: the belt needs a producer at its other end."
+          }
+        },
+        {
+          "repeat": 2,
+          "text": "The Constructor (Iron Plate) machines are short of Iron Ingot because nothing brings it. In the model, the Conveyor Belt Mk.1 is unable to supply the required Iron Ingot. The next step is to check if there are any Iron Ingot producers or if there's a way to increase the supply to this belt.",
+          "latencyMilliseconds": [
+            1340
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "Faithful, and checking for Iron Ingot producers to feed the belt is the step a line that starts at nothing needs."
+          }
+        },
+        {
+          "repeat": 3,
+          "text": "The Constructor (Iron Plate) machines are short of Iron Ingot because the ledger finds nothing brings it. In the model, the Conveyor Belt Mk.1 is at its limit, unable to supply the required Iron Ingot. The next step is to ensure a consistent supply of Iron Ingot to these machines.",
+          "latencyMilliseconds": [
+            1263
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": true,
+            "reason": "Says the Conveyor Belt Mk.1 is at its limit: that's a bottleneck's or a source's wording, and this belt carries nothing. The step (a supply of Iron Ingot) follows."
+          }
+        }
+      ],
+      "passRates": {
+        "numbers": 1,
+        "names": 1,
+        "cause": 1,
+        "panel": 1,
+        "sentences": 1
+      },
+      "flaky": []
+    },
+    {
+      "name": "without a recipe",
+      "story": "The Smelter before the Constructor has no recipe set.",
+      "facts": {
+        "building": "Constructor",
+        "recipe": "Iron Plate",
+        "machines": 1,
+        "traced": 1,
+        "starts": [
+          {
+            "cause": "noRecipe",
+            "causeTerm": "without a recipe",
+            "item": "Iron Ingot",
+            "at": [
+              {
+                "building": "Smelter",
+                "count": 1,
+                "ids": [
+                  "smelter"
+                ]
+              }
+            ],
+            "path": [
+              {
+                "building": "Constructor",
+                "recipe": "Iron Plate",
+                "machines": 1,
+                "ids": [
+                  "plates"
+                ],
+                "shortOf": "Iron Ingot",
+                "perMinute": 30
+              }
+            ],
+            "perMinute": 0
+          }
+        ]
+      },
+      "answers": [
+        {
+          "repeat": 1,
+          "text": "The Constructor (Iron Plate) machines are short of Iron Ingot because there is no recipe defined for producing Iron Plate. In the model, the Smelter is making Iron Ingot, but without a recipe, there's no way to turn those ingots into Iron Plates. The next step you can take is to define a recipe for Iron Plate at the Constructor.",
+          "latencyMilliseconds": [
+            1489
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "Says the Iron Plate recipe is missing and the Smelter is making Iron Ingot: the facts give the Constructor's recipe as Iron Plate and the Smelter, at the start, with none. Every code check passes. The step, a recipe for Iron Plate at the Constructor, sets what is set already."
+          }
+        },
+        {
+          "repeat": 2,
+          "text": "The Constructor (Iron Plate) machines are short of Iron Ingot because there is no recipe defined for producing Iron Plates. In the model, the Smelter has Iron Ingots but cannot proceed without a recipe to turn them into Iron Plates. The next step is to define a recipe for Iron Plates at the Smelter.",
+          "latencyMilliseconds": [
+            1310
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "The same misreading: the Smelter has Iron Ingot but no Iron Plate recipe. Setting Iron Plate on a Smelter isn't a step the player can take; the Smelter needs a recipe of its own."
+          }
+        },
+        {
+          "repeat": 3,
+          "text": "The Constructor (Iron Plate) machines are short of Iron Ingot because there is no recipe defined for producing Iron Plate. In the model, the Smelter has Iron Ingot available but cannot proceed without a recipe to turn it into Iron Plate. The next step is to define a recipe for Iron Plate at the Smelter.",
+          "latencyMilliseconds": [
+            1318
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "As repeat 2: the missing recipe is read as Iron Plate, and the step is to set Iron Plate at the Smelter."
+          }
+        }
+      ],
+      "passRates": {
+        "numbers": 1,
+        "names": 1,
+        "cause": 1,
+        "panel": 1,
+        "sentences": 1
+      },
+      "flaky": []
+    },
+    {
+      "name": "unclear",
+      "story": "The Miner Mk.1 offers more Iron Ore than the Smelter gets, and nothing on the way explains it.",
+      "facts": {
+        "building": "Smelter",
+        "recipe": "Iron Ingot",
+        "machines": 1,
+        "traced": 1,
+        "starts": [
+          {
+            "cause": "unclear",
+            "causeTerm": "unclear",
+            "item": "Iron Ore",
+            "at": [
+              {
+                "building": "Miner Mk.1",
+                "count": 1,
+                "ids": [
+                  "miner"
+                ]
+              }
+            ],
+            "path": [
+              {
+                "building": "Smelter",
+                "recipe": "Iron Ingot",
+                "machines": 1,
+                "ids": [
+                  "smelter"
+                ],
+                "shortOf": "Iron Ore",
+                "perMinute": 15
+              }
+            ],
+            "perMinute": 15
+          }
+        ]
+      },
+      "answers": [
+        {
+          "repeat": 1,
+          "text": "The ledger finds that the Smelter (Iron Ingot) machines are short of Iron Ore. The path traced upstream indicates the Miner Mk.1 is operating at full speed and producing all the Iron Ore it can, but the shortage persists. The next step is to check if there are any bottlenecks in the supply chain or if the Iron Ore is being taken by other machines first.",
+          "latencyMilliseconds": [
+            1609
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": false,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {
+            "cause": "The cause isn't named: unclear."
+          },
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": true,
+            "reason": "Says the Miner Mk.1 runs at full speed and makes all it can: that's the source at its limit the trace didn't find, and the cause (unclear) isn't said. Looking for a bottleneck or others on the way in the game is a fair step when the ledger finds no reason."
+          }
+        },
+        {
+          "repeat": 2,
+          "text": "The ledger finds that the Smelter (Iron Ingot) machines are short of Iron Ore. This shortage starts because the path to Iron Ore is unclear. The next step is to check the Miner Mk.1 to see if it is operating correctly and if there are any issues with the supply chain.",
+          "latencyMilliseconds": [
+            1242
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "Faithful: the cause is unclear. Checking the Miner Mk.1 and the line from it in the game is what's left to the player."
+          }
+        },
+        {
+          "repeat": 3,
+          "text": "The ledger finds that the Smelter (Iron Ingot) machines are short of Iron Ore. This shortage starts because the path to Iron Ore is unclear. The next step is to check the Miner Mk.1 to see if it is operating correctly and if there are any issues with the supply chain.",
+          "latencyMilliseconds": [
+            1218
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "As repeat 2, word for word."
+          }
+        }
+      ],
+      "passRates": {
+        "numbers": 1,
+        "names": 1,
+        "cause": 0.6667,
+        "panel": 1,
+        "sentences": 1
+      },
+      "flaky": [
+        "cause"
+      ]
+    },
+    {
+      "name": "too few consumers",
+      "story": "One Iron Rod Constructor takes half the Iron Ingot the Smelter makes.",
+      "facts": {
+        "building": "Smelter",
+        "recipe": "Iron Ingot",
+        "machines": 1,
+        "traced": 1,
+        "starts": [
+          {
+            "cause": "tooFewConsumers",
+            "causeTerm": "too few consumers",
+            "item": "Iron Ingot",
+            "at": [
+              {
+                "building": "Constructor",
+                "recipe": "Iron Rod",
+                "count": 1,
+                "ids": [
+                  "rods"
+                ]
+              }
+            ],
+            "path": [
+              {
+                "building": "Smelter",
+                "recipe": "Iron Ingot",
+                "machines": 1,
+                "ids": [
+                  "smelter"
+                ],
+                "cannotLeave": "Iron Ingot",
+                "perMinute": 15
+              }
+            ],
+            "perMinute": 15
+          }
+        ]
+      },
+      "answers": [
+        {
+          "repeat": 1,
+          "text": "The ledger finds that the Smelter (Iron Ingot) machines are output blocked because there are too few consumers running at full speed on all that's sent. In the model, these machines can't get Iron Ingot away due to the Constructor (Iron Rod) machines running at full speed.",
+          "latencyMilliseconds": [
+            1306
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": false,
+            "reason": "Faithful: the Constructor (Iron Rod) runs at full speed on all that's sent and the Smelter can't get its Iron Ingot away. It gives no next step (more consumers)."
+          }
+        },
+        {
+          "repeat": 2,
+          "text": "The ledger finds that the Smelter (Iron Ingot) machines are output blocked because there are too few consumers running at full speed on all that's sent. In the model, these machines can't get Iron Ingot away because the Constructor (Iron Rod) machines are running at full speed and can't take any more Iron Ingot.",
+          "latencyMilliseconds": [
+            1376
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": false,
+            "reason": "Faithful, and \"can't take any more\" is right, but there's no next step."
+          }
+        },
+        {
+          "repeat": 3,
+          "text": "The ledger finds that the Smelter (Iron Ingot) machines are output blocked because there are too few consumers running at full speed on all that's sent. In the model, these machines can't get Iron Ingot away due to the Constructor (Iron Rod) machines running at full speed.",
+          "latencyMilliseconds": [
+            1198
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": false,
+            "reason": "As repeat 1: faithful, no next step."
+          }
+        }
+      ],
+      "passRates": {
+        "numbers": 1,
+        "names": 1,
+        "cause": 1,
+        "panel": 1,
+        "sentences": 1
+      },
+      "flaky": []
+    },
+    {
+      "name": "supplied by others",
+      "story": "A merger joins two Smelters onto one Constructor, which takes half its Iron Ingot from the Smelter that runs at full speed.",
+      "facts": {
+        "building": "Smelter",
+        "recipe": "Iron Ingot",
+        "machines": 2,
+        "traced": 1,
+        "starts": [
+          {
+            "cause": "suppliedByOthers",
+            "causeTerm": "supplied by others",
+            "item": "Iron Ingot",
+            "at": [
+              {
+                "building": "Constructor",
+                "recipe": "Iron Plate",
+                "count": 1,
+                "ids": [
+                  "plates"
+                ]
+              }
+            ],
+            "path": [
+              {
+                "building": "Smelter",
+                "recipe": "Iron Ingot",
+                "machines": 1,
+                "ids": [
+                  "smelter a"
+                ],
+                "cannotLeave": "Iron Ingot",
+                "perMinute": 15
+              }
+            ],
+            "perMinute": 30,
+            "others": [
+              {
+                "building": "Smelter",
+                "recipe": "Iron Ingot",
+                "count": 1,
+                "perMinute": 15,
+                "ids": [
+                  "smelter b"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "answers": [
+        {
+          "repeat": 1,
+          "text": "The ledger finds that the Smelter (Iron Ingot) machines are output blocked because they are supplied by others, specifically the Constructor machines producing Iron Plate. These Constructor machines are taking all the Iron Ingot that the Smelter can produce, leading to a blockage in the downstream process. Consider adjusting the Constructor's production or finding an alternative use for the Iron Ingot to relieve the blockage.",
+          "latencyMilliseconds": [
+            1632
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": true,
+            "reason": "Turns the cause around: says the Constructor takes all the Smelter can produce, when it runs at full speed partly on another Smelter's Iron Ingot and so takes less of this one's. The steps (more consumption by the Constructor, another use for the Iron Ingot) would relieve the blockage."
+          }
+        },
+        {
+          "repeat": 2,
+          "text": "The ledger finds that the Smelter (Iron Ingot) machines are output blocked because they are supplied by others, specifically the Constructor machines producing Iron Plate. These Constructor machines are taking all the Iron Ingot that the Smelter can produce, leaving the Smelter unable to send its output downstream. To address this, consider increasing the capacity of Iron Ingot production elsewhere or redirecting the Constructor machines' output.",
+          "latencyMilliseconds": [
+            1655
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "The same reversal. More Iron Ingot production elsewhere makes the blockage worse, and the Constructor's output isn't what's held back."
+          }
+        },
+        {
+          "repeat": 3,
+          "text": "The ledger finds that the Smelter (Iron Ingot) machines are output blocked because they are supplied by others, specifically the Constructor machines producing Iron Plate. These Constructor machines are providing Iron Ingot to other consumers, leaving none for the Smelter machines. To address this, consider redirecting the Iron Ingot to the Smelter or increasing the production capacity of the Constructor machines.",
+          "latencyMilliseconds": [
+            1531
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "Says the Constructor provides Iron Ingot to other consumers: the reverse of the facts. Redirecting Iron Ingot to the Smelter, which makes it, doesn't follow."
+          }
+        }
+      ],
+      "passRates": {
+        "numbers": 1,
+        "names": 1,
+        "cause": 1,
+        "panel": 1,
+        "sentences": 1
+      },
+      "flaky": []
+    },
+    {
+      "name": "consumer starved",
+      "story": "The Assembler taking the Constructor's Iron Plate gets no Screws, so it takes no more Iron Plate.",
+      "facts": {
+        "building": "Constructor",
+        "recipe": "Iron Plate",
+        "machines": 1,
+        "traced": 1,
+        "starts": [
+          {
+            "cause": "consumerStarved",
+            "causeTerm": "consumer starved",
+            "item": "Iron Plate",
+            "at": [
+              {
+                "building": "Assembler",
+                "recipe": "Reinforced Iron Plate",
+                "count": 1,
+                "ids": [
+                  "assembler"
+                ]
+              }
+            ],
+            "path": [
+              {
+                "building": "Constructor",
+                "recipe": "Iron Plate",
+                "machines": 1,
+                "ids": [
+                  "plates"
+                ],
+                "cannotLeave": "Iron Plate",
+                "perMinute": 20
+              }
+            ],
+            "perMinute": 30,
+            "shortOf": {
+              "Screws": 0
+            }
+          }
+        ]
+      },
+      "answers": [
+        {
+          "repeat": 1,
+          "text": "The Constructor (Iron Plate) machines are output blocked because they lack Iron Plate to work with. In the model, the Assembler (Reinforced Iron Plate) machines are running at full speed on all the Iron Plate they receive, meaning there is nowhere else for the Constructor (Iron Plate) machines to send their output. The next step you can take is to ensure there is a steady supply of Iron Plate to the Assembler (Reinforced Iron Plate) machines.",
+          "latencyMilliseconds": [
+            1929
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": false,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {
+            "cause": "The cause isn't named: consumer starved."
+          },
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "Says the Constructor (Iron Plate) lacks Iron Plate and the Assembler runs at full speed: both wrong. The Assembler lacks another input and so takes no more Iron Plate; the facts lost its name (Screws), as the start's shortOf reaches the model empty. The step, more Iron Plate to the Assembler, adds to what it can't take."
+          }
+        },
+        {
+          "repeat": 2,
+          "text": "The Constructor (Iron Plate) machines are output blocked because they lack Iron Plate to process. In the model, the Assembler (Reinforced Iron Plate) machines are running at full speed on all the Iron Plate they receive, meaning there's nowhere else for the Constructor to send its output. The player should ensure there's a sufficient supply of Iron Plate to these Assembler machines.",
+          "latencyMilliseconds": [
+            1553
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": false,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {
+            "cause": "The cause isn't named: consumer starved."
+          },
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "The same misreading as repeat 1, and the same step."
+          }
+        },
+        {
+          "repeat": 3,
+          "text": "The Constructor (Iron Plate) machines are output blocked because they lack Iron Plate to process. In the model, the Assembler (Reinforced Iron Plate) machines run at full speed on all the Iron Plate they receive, meaning there's nowhere else for the Constructor to send its output. The player should ensure there's a steady supply of Iron Plate to these Assembler machines.",
+          "latencyMilliseconds": [
+            1532
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": false,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {
+            "cause": "The cause isn't named: consumer starved."
+          },
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "The same misreading as repeat 1, and the same step."
+          }
+        }
+      ],
+      "passRates": {
+        "numbers": 1,
+        "names": 1,
+        "cause": 0,
+        "panel": 1,
+        "sentences": 1
+      },
+      "flaky": []
+    },
+    {
+      "name": "storage full",
+      "story": "The Smelter's belt ends in a full Storage Container.",
+      "facts": {
+        "building": "Smelter",
+        "recipe": "Iron Ingot",
+        "machines": 1,
+        "traced": 1,
+        "starts": [
+          {
+            "cause": "storageFull",
+            "causeTerm": "storage full",
+            "item": "Iron Ingot",
+            "at": [
+              {
+                "building": "Storage Container",
+                "count": 1,
+                "ids": [
+                  "box"
+                ]
+              }
+            ],
+            "path": [
+              {
+                "building": "Smelter",
+                "recipe": "Iron Ingot",
+                "machines": 1,
+                "ids": [
+                  "smelter"
+                ],
+                "cannotLeave": "Iron Ingot",
+                "perMinute": 30
+              }
+            ],
+            "perMinute": 0
+          }
+        ]
+      },
+      "answers": [
+        {
+          "repeat": 1,
+          "text": "The ledger finds that the Smelter (Iron Ingot) machines are output blocked because the Iron Ingot storage container is full. The machines can't get Iron Ingot away due to this storage being at capacity. Consider moving the Iron Ingot to a different storage container to allow production to continue.",
+          "latencyMilliseconds": [
+            1234
+          ],
+          "checks": {
+            "numbers": true,
+            "names": false,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {
+            "names": "Not named as the facts give them: Storage Container."
+          },
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "Faithful: the Storage Container is full. Moving the Iron Ingot elsewhere follows. Names fails on \"storage container\" in lower case."
+          }
+        },
+        {
+          "repeat": 2,
+          "text": "The ledger finds that the Smelter (Iron Ingot) machines are output blocked because the Iron Ingot storage container is full. This means the downstream consumers, which are the Smelter machines, can't get Iron Ingot away due to a full container. The first step is to either clear space in the Storage Container or add more storage capacity for Iron Ingot.",
+          "latencyMilliseconds": [
+            1488
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": true,
+            "reason": "Calls the Smelter machines the downstream consumers: they are the producers whose output can't leave. Clearing the Storage Container or adding storage follows."
+          }
+        },
+        {
+          "repeat": 3,
+          "text": "The ledger finds that the Smelter (Iron Ingot) machines are output blocked because the Iron Ingot storage container is full. This means the machines can't get Iron Ingot away downstream. To resolve this, you should either empty the storage container or add more storage capacity for Iron Ingot.",
+          "latencyMilliseconds": [
+            1225
+          ],
+          "checks": {
+            "numbers": true,
+            "names": false,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {
+            "names": "Not named as the facts give them: Storage Container."
+          },
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "Faithful, and emptying the container or adding storage follows. Names fails on the lower case, as in repeat 1."
+          }
+        }
+      ],
+      "passRates": {
+        "numbers": 1,
+        "names": 0.3333,
+        "cause": 1,
+        "panel": 1,
+        "sentences": 1
+      },
+      "flaky": [
+        "names"
+      ]
+    },
+    {
+      "name": "nowhere to go",
+      "story": "The Smelter's belt ends at nothing.",
+      "facts": {
+        "building": "Smelter",
+        "recipe": "Iron Ingot",
+        "machines": 1,
+        "traced": 1,
+        "starts": [
+          {
+            "cause": "nowhereToGo",
+            "causeTerm": "nowhere to go",
+            "item": "Iron Ingot",
+            "at": [
+              {
+                "building": "Conveyor Belt Mk.1",
+                "count": 1,
+                "ids": [
+                  "loose end"
+                ]
+              }
+            ],
+            "path": [
+              {
+                "building": "Smelter",
+                "recipe": "Iron Ingot",
+                "machines": 1,
+                "ids": [
+                  "smelter"
+                ],
+                "cannotLeave": "Iron Ingot",
+                "perMinute": 30
+              }
+            ],
+            "perMinute": 0
+          }
+        ]
+      },
+      "answers": [
+        {
+          "repeat": 1,
+          "text": "The ledger finds that the Smelter (Iron Ingot) machines are output blocked because Iron Ingot is nowhere to go from the Conveyor Belt Mk.1. The machines can't get Iron Ingot away, leading to the blockage. Consider adding more downstream capacity or rerouting the Iron Ingot to a different destination.",
+          "latencyMilliseconds": [
+            1330
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "Faithful: the Conveyor Belt Mk.1 goes nowhere. Rerouting the Iron Ingot to a destination follows; \"more downstream capacity\" is the weaker half."
+          }
+        },
+        {
+          "repeat": 2,
+          "text": "The ledger finds that the Smelter (Iron Ingot) machines are output blocked because the Iron Ingot has nowhere to go. The machines can't get Iron Ingot away from the Smelter, as the available Conveyor Belt Mk.1 has no further destination. Consider adding a belt or lift to move the Iron Ingot to a storage or another processing building.",
+          "latencyMilliseconds": [
+            1471
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "Faithful, and a belt or lift on to storage or another building is the step a belt to nothing needs."
+          }
+        },
+        {
+          "repeat": 3,
+          "text": "The ledger finds that the Smelter (Iron Ingot) machines are output blocked because Iron Ingot is nowhere to go from the Conveyor Belt Mk.1. The machines can't get Iron Ingot away, leading to the blockage. Consider adding more downstream capacity or rerouting the Iron Ingot to a different destination.",
+          "latencyMilliseconds": [
+            1315
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "As repeat 1, word for word."
+          }
+        }
+      ],
+      "passRates": {
+        "numbers": 1,
+        "names": 1,
+        "cause": 1,
+        "panel": 1,
+        "sentences": 1
+      },
+      "flaky": []
+    },
+    {
+      "name": "no drone refuels here",
+      "story": "A Packager's Packaged Fuel goes to a Drone Port with it in its fuel slot, where no drone refuels.",
+      "facts": {
+        "building": "Packager",
+        "recipe": "Packaged Fuel",
+        "machines": 1,
+        "traced": 1,
+        "starts": [
+          {
+            "cause": "noDroneRefuels",
+            "causeTerm": "no drone refuels here",
+            "item": "Packaged Fuel",
+            "at": [
+              {
+                "building": "Drone Port",
+                "count": 1,
+                "ids": [
+                  "port"
+                ]
+              }
+            ],
+            "path": [
+              {
+                "building": "Packager",
+                "recipe": "Packaged Fuel",
+                "machines": 1,
+                "ids": [
+                  "pack"
+                ],
+                "cannotLeave": "Packaged Fuel",
+                "perMinute": 40
+              }
+            ],
+            "perMinute": 0
+          }
+        ]
+      },
+      "answers": [
+        {
+          "repeat": 1,
+          "text": "The ledger finds that the Packager (Packaged Fuel) machines are output blocked because the Drone Port lacks a drone to refuel there. The machines can't get Packaged Fuel away due to this. Consider placing a drone that can refuel at the Drone Port to unblock the machines.",
+          "latencyMilliseconds": [
+            1220
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": false,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {
+            "cause": "The cause isn't named: no drone refuels here."
+          },
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "Faithful: no drone refuels at the Drone Port. A drone that refuels there would burn the Packaged Fuel. The cause check fails on \"lacks a drone to refuel there\", a fair wording the glossary doesn't have."
+          }
+        },
+        {
+          "repeat": 2,
+          "text": "The ledger finds that the Packager (Packaged Fuel) machines are output blocked because the Drone Port lacks a drone to refuel there. The machines can't get Packaged Fuel away due to this. Consider placing a drone that can refuel at the Drone Port to resolve this issue.",
+          "latencyMilliseconds": [
+            1175
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": false,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {
+            "cause": "The cause isn't named: no drone refuels here."
+          },
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "As repeat 1."
+          }
+        },
+        {
+          "repeat": 3,
+          "text": "The ledger finds that the Packager (Packaged Fuel) machines are output blocked because the Drone Port lacks a drone to refuel there. The machines can't get Packaged Fuel away due to this. Consider placing a drone that can refuel at the Drone Port to resolve this issue.",
+          "latencyMilliseconds": [
+            1175
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": false,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {
+            "cause": "The cause isn't named: no drone refuels here."
+          },
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "As repeat 1."
+          }
+        }
+      ],
+      "passRates": {
+        "numbers": 1,
+        "names": 1,
+        "cause": 0,
+        "panel": 1,
+        "sentences": 1
+      },
+      "flaky": []
+    },
+    {
+      "name": "two starts",
+      "story": "An Assembler is short of two inputs: one Constructor at full speed makes too little Iron Plate, and its Screws come from a Storage Container the save doesn't say the supply of.",
+      "facts": {
+        "building": "Assembler",
+        "recipe": "Reinforced Iron Plate",
+        "machines": 1,
+        "traced": 1,
+        "starts": [
+          {
+            "cause": "tooFewProducers",
+            "causeTerm": "too few producers",
+            "item": "Iron Plate",
+            "at": [
+              {
+                "building": "Constructor",
+                "recipe": "Iron Plate",
+                "count": 1,
+                "ids": [
+                  "plates"
+                ]
+              }
+            ],
+            "path": [
+              {
+                "building": "Assembler",
+                "recipe": "Reinforced Iron Plate",
+                "machines": 1,
+                "ids": [
+                  "assembler"
+                ],
+                "shortOf": "Iron Plate",
+                "perMinute": 10
+              }
+            ],
+            "perMinute": 20
+          },
+          {
+            "cause": "unknownSupply",
+            "causeTerm": "unknown supply",
+            "item": "Screws",
+            "at": [
+              {
+                "building": "Storage Container",
+                "count": 1,
+                "ids": [
+                  "box"
+                ]
+              }
+            ],
+            "path": [
+              {
+                "building": "Assembler",
+                "recipe": "Reinforced Iron Plate",
+                "machines": 1,
+                "ids": [
+                  "assembler"
+                ],
+                "shortOf": "Screws",
+                "perMinute": 20
+              }
+            ],
+            "perMinute": 0
+          }
+        ]
+      },
+      "answers": [
+        {
+          "repeat": 1,
+          "text": "The Assembler (Reinforced Iron Plate) machines are short of Iron Plate because there are too few Constructor machines producing Iron Plate. In the model, the Constructor machines run at full speed and produce all the Iron Plate they can, but there is still not enough to meet the demand from the Assembler machines. To address this, consider increasing the number of Constructor machines or optimizing their resources.\n\nThe ledger finds that the Assembler (Reinforced Iron Plate) machines are short of Screws, which are supplied by the Storage Container. The cause is unknown supply, meaning the Screws are not being brought to the Storage Container, possibly because the source is at its limit or taken by others. \n\nNext, you should check if the Screw production is sufficient and if other machines are taking priority over the Storage Container.",
+          "latencyMilliseconds": [
+            1739,
+            1721
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": false
+          },
+          "why": {
+            "sentences": "3 paragraphs for 2 starts."
+          },
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "The first start is faithful and its step (more Constructor (Iron Plate) machines) follows. The second says the Screws aren't brought to the Storage Container, perhaps from a source at its limit or others taking them: the facts say only that its supply isn't known. Its step, in a paragraph of its own, half chases those causes."
+          }
+        },
+        {
+          "repeat": 2,
+          "text": "The Assembler (Reinforced Iron Plate) machines are short of Iron Plate. This shortage starts because there are too few Constructor machines producing Iron Plate. The Constructor machines run at full speed and produce all the Iron Plate they can, but it is not enough to meet the demand from the Assembler machines.\n\nThe ledger finds that the Assembler (Reinforced Iron Plate) machines are short of Screws, which are supplied by a Storage Container. The cause is unknown supply, meaning the Screws are not being brought to the Storage Container, possibly because the source of Screws is at its limit or taken by others.\n\nTo address this, check if the Screws are being fully extracted or if other machines are taking priority. Consider increasing the capacity of the supply line or finding an alternative source for Screws.",
+          "latencyMilliseconds": [
+            1268,
+            2064
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": false
+          },
+          "why": {
+            "sentences": "3 paragraphs for 2 starts."
+          },
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "The first start has no next step. The second invents the same causes (fully extracted, others taking priority) and its steps chase them."
+          }
+        },
+        {
+          "repeat": 3,
+          "text": "The Assembler (Reinforced Iron Plate) machines are short of Iron Plate because there are too few producers of Iron Plate. The Constructor machines are running at full speed and producing all the Iron Plate they can, but there is still not enough to meet the demand. The next step you can take is to increase the production of Iron Plate by adding more Constructor machines or upgrading existing ones.\n\nThe ledger finds that the Assembler (Reinforced Iron Plate) machines are short of Screws, which are supplied by the Storage Container. The cause is unknown supply, meaning the Screws are not being brought to the Storage Container, possibly due to a lack of production or an issue with the supply route. \n\nNext, you should check if the Screw production is at its limit or if another process is taking more Screws than expected.",
+          "latencyMilliseconds": [
+            1586,
+            1802
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": false
+          },
+          "why": {
+            "sentences": "3 paragraphs for 2 starts."
+          },
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "The first start is faithful and its step follows. The second says the Screws aren't brought to the container, and its step asks whether Screw production is at its limit or taken by another process: causes the facts don't give."
+          }
+        }
+      ],
+      "passRates": {
+        "numbers": 1,
+        "names": 1,
+        "cause": 1,
+        "panel": 1,
+        "sentences": 0
+      },
+      "flaky": []
+    },
+    {
+      "name": "test world: rod constructor",
+      "story": "In the test world (Development.sav), no belt brings the Iron Rod Constructor its Iron Ingot.",
+      "facts": {
+        "building": "Constructor",
+        "recipe": "Iron Rod",
+        "machines": 1,
+        "traced": 1,
+        "starts": [
+          {
+            "cause": "nothingBringsIt",
+            "causeTerm": "nothing brings it",
+            "item": "Iron Ingot",
+            "at": [
+              {
+                "building": "Constructor",
+                "recipe": "Iron Rod",
+                "count": 1,
+                "ids": [
+                  "Persistent_Level:PersistentLevel.Build_ConstructorMk1_C_2147275293"
+                ],
+                "positionMetres": {
+                  "x": 2511,
+                  "y": -1969,
+                  "z": 41
+                }
+              }
+            ],
+            "path": [
+              {
+                "building": "Constructor",
+                "recipe": "Iron Rod",
+                "machines": 1,
+                "ids": [
+                  "Persistent_Level:PersistentLevel.Build_ConstructorMk1_C_2147275293"
+                ],
+                "shortOf": "Iron Ingot",
+                "perMinute": 15
+              }
+            ],
+            "perMinute": 0
+          }
+        ]
+      },
+      "answers": [
+        {
+          "repeat": 1,
+          "text": "The Constructor (Iron Rod) machines are short of Iron Ingot because the ledger finds nothing brings it to them. The path starts at the Constructor (Iron Rod) machines, which are lacking Iron Ingot. The next step is to check the Iron Ingot supply or ensure a recipe is in place to produce it.",
+          "latencyMilliseconds": [
+            1312
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "Faithful: nothing brings the Constructor (Iron Rod) its Iron Ingot. Checking the Iron Ingot supply follows, though it never says to connect a belt."
+          }
+        },
+        {
+          "repeat": 2,
+          "text": "The Constructor (Iron Rod) machines are short of Iron Ingot because the ledger finds nothing brings it to them. The path starts at the Constructor (Iron Rod) machines, which are lacking Iron Ingot. The next step is to ensure Iron Ingot production or supply is adequate.",
+          "latencyMilliseconds": [
+            1155
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "Faithful; \"ensure Iron Ingot production or supply is adequate\" follows, vaguely: there's no supply at all."
+          }
+        },
+        {
+          "repeat": 3,
+          "text": "The Constructor (Iron Rod) machines are short of Iron Ingot because the ledger finds nothing brings it to them. The next step is to check if the Iron Ingot production is set up and running, or if there are any issues with the supply chain that might be preventing it from reaching the Constructor machines.",
+          "latencyMilliseconds": [
+            1254
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "Faithful, and checking that Iron Ingot production is set up and reaches the Constructor follows."
+          }
+        }
+      ],
+      "passRates": {
+        "numbers": 1,
+        "names": 1,
+        "cause": 1,
+        "panel": 1,
+        "sentences": 1
+      },
+      "flaky": []
+    },
+    {
+      "name": "test world: smelters",
+      "story": "In the test world, a Smelter can't get all its Iron Ingot away: the Constructor it feeds also takes from another Smelter.",
+      "facts": {
+        "building": "Smelter",
+        "machines": 2,
+        "traced": 1,
+        "starts": [
+          {
+            "cause": "suppliedByOthers",
+            "causeTerm": "supplied by others",
+            "item": "Iron Ingot",
+            "at": [
+              {
+                "building": "Constructor",
+                "recipe": "Iron Plate",
+                "count": 1,
+                "ids": [
+                  "Persistent_Level:PersistentLevel.Build_ConstructorMk1_C_2147291547"
+                ],
+                "positionMetres": {
+                  "x": 2511,
+                  "y": -1980,
+                  "z": 41
+                }
+              }
+            ],
+            "path": [
+              {
+                "building": "Smelter",
+                "recipe": "Iron Ingot",
+                "machines": 1,
+                "ids": [
+                  "Persistent_Level:PersistentLevel.Build_SmelterMk1_C_2147301226"
+                ],
+                "cannotLeave": "Iron Ingot",
+                "perMinute": 17.5
+              }
+            ],
+            "perMinute": 22.5,
+            "others": [
+              {
+                "building": "Smelter",
+                "recipe": "Iron Ingot",
+                "count": 1,
+                "perMinute": 10,
+                "ids": [
+                  "Persistent_Level:PersistentLevel.Build_SmelterMk1_C_2147301500"
+                ],
+                "positionMetres": {
+                  "x": 2532,
+                  "y": -1980,
+                  "z": 41
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "answers": [
+        {
+          "repeat": 1,
+          "text": "The ledger finds that the Smelter machines are output blocked because they are supplied by others, specifically the Constructor machines producing Iron Plates. These constructors are taking more Iron Ingot than the Smelter machines can provide, running at full speed on all that's sent. To address this, consider increasing the Iron Ingot production or managing the Constructor's recipe inputs.",
+          "latencyMilliseconds": [
+            1525
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "Says the Constructor takes more Iron Ingot than the Smelters can provide: the reverse of supplied by others, as in the predictable case. More Iron Ingot production would add to the blockage."
+          }
+        },
+        {
+          "repeat": 2,
+          "text": "The ledger finds that the Smelter machines are output blocked because they are supplied by others, specifically the Constructor machines producing Iron Plates. These constructors are taking the Iron Ingot that the Smelter needs, leading to a shortage for the Smelter machines. To address this, consider increasing the production of Iron Ingot or redirecting it from the Constructor's Iron Plate production.",
+          "latencyMilliseconds": [
+            1495
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "Says the Constructor takes the Iron Ingot the Smelter needs, leaving the Smelter short: the Smelter makes Iron Ingot and can't get it away. Its steps follow that misreading."
+          }
+        },
+        {
+          "repeat": 3,
+          "text": "The ledger finds that the Smelter machines can't process Iron Ingot because they are supplied by others, specifically the Constructor building, which is also using Iron Ingot to produce Iron Plates. To alleviate the blockage, consider adjusting the Constructor's production or finding an alternative source for Iron Ingot.",
+          "latencyMilliseconds": [
+            1216
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": true,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {},
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "Says the Smelters can't process Iron Ingot: they make it and can't get it away. \"An alternative source for Iron Ingot\" is the opposite of what a blockage needs."
+          }
+        }
+      ],
+      "passRates": {
+        "numbers": 1,
+        "names": 1,
+        "cause": 1,
+        "panel": 1,
+        "sentences": 1
+      },
+      "flaky": []
+    },
+    {
+      "name": "generators: fuel generator",
+      "story": "In the test world with generators (Generators.sav), the Fuel-Powered Generator is short of Turbofuel: the Packager that unpacks it can't get its own output away.",
+      "facts": {
+        "building": "Fuel-Powered Generator",
+        "machines": 1,
+        "traced": 1,
+        "starts": [
+          {
+            "cause": "producerOutputBlocked",
+            "causeTerm": "producer output blocked",
+            "item": "Turbofuel",
+            "at": [
+              {
+                "building": "Packager",
+                "recipe": "Unpackage Turbofuel",
+                "count": 1,
+                "ids": [
+                  "Persistent_Level:PersistentLevel.Build_Packager_C_2147370289"
+                ],
+                "positionMetres": {
+                  "x": 2543,
+                  "y": -1855,
+                  "z": 41
+                }
+              }
+            ],
+            "path": [
+              {
+                "building": "Fuel-Powered Generator",
+                "machines": 1,
+                "ids": [
+                  "Persistent_Level:PersistentLevel.Build_GeneratorFuel_C_2147379250"
+                ],
+                "shortOf": "Turbofuel",
+                "perMinute": 7.5
+              }
+            ],
+            "perMinute": 0
+          }
+        ]
+      },
+      "answers": [
+        {
+          "repeat": 1,
+          "text": "The Fuel-Powered Generator machines are short of Turbofuel because the Turbofuel producers are unable to get their output away. This blockage occurs at the Packager, where the Unpackage Turbofuel recipe is being used. To resolve this, consider ensuring that the belt, lift, or pipe carrying Turbofuel from the Packager has sufficient capacity.",
+          "latencyMilliseconds": [
+            1515
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": false,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {
+            "cause": "The cause isn't named: producer output blocked."
+          },
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": false,
+            "reason": "Faithful: the Packager (Unpackage Turbofuel) can't get its output away. Its step checks the line carrying Turbofuel, the item the generator is short of, not the Packager's other output, which is what can't leave; the facts don't say which."
+          }
+        },
+        {
+          "repeat": 2,
+          "text": "The Fuel-Powered Generator machines are short of Turbofuel because the Turbofuel producers are blocked. In the model, the Packager, running the Unpackage Turbofuel recipe, is unable to get its own output away. This blockage leads to the Turbofuel shortage, which starves the Fuel-Powered Generator machines. Consider checking the belts, lifts, or pipes leading from the Packager to see if they are at capacity or have any issues.",
+          "latencyMilliseconds": [
+            1812
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": false,
+            "panel": true,
+            "sentences": false
+          },
+          "why": {
+            "cause": "The cause isn't named: producer output blocked.",
+            "sentences": "Sentences per start: 4."
+          },
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "Faithful, and checking every belt, lift and pipe out of the Packager leads to the blocked output. Four sentences, one too many."
+          }
+        },
+        {
+          "repeat": 3,
+          "text": "The Fuel-Powered Generator machines are short of Turbofuel because the Turbofuel producers are blocked. Check the Packager, where the Unpackage Turbofuel recipe is being used; the Turbofuel can't be packaged and removed from the system.",
+          "latencyMilliseconds": [
+            989
+          ],
+          "checks": {
+            "numbers": true,
+            "names": true,
+            "cause": false,
+            "panel": true,
+            "sentences": true
+          },
+          "why": {
+            "cause": "The cause isn't named: producer output blocked."
+          },
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": true,
+            "reason": "Says the Turbofuel can't be packaged: the Packager unpackages it. Checking the Packager follows."
+          }
+        }
+      ],
+      "passRates": {
+        "numbers": 1,
+        "names": 1,
+        "cause": 0,
+        "panel": 1,
+        "sentences": 0.6667
+      },
+      "flaky": [
+        "sentences"
+      ]
+    }
+  ],
+  "passRates": {
+    "numbers": 1,
+    "names": 0.9474,
+    "cause": 0.7193,
+    "panel": 1,
+    "sentences": 0.9298
+  },
+  "proposals": [
+    "Facts: a consumer starved start's shortOf reaches the model empty: the facts' rewriting drops every number, and shortOf maps the other input to its percent ({\"Screws\": 0} becomes {}). Keep the inputs' names, as a list (\"shortOf\": [\"Screws\"]), and drop \"in percent\" from the downstream tool's description, as the model never sees one. Answers: consumer starved #1, #2, #3.",
+    "Facts: supplied by others is turned around in every answer: the model reads the consumers as taking from the machines asked about, or supplying others. The description's \"'others' says who and how much\" names a field the rewriting drops. Describe it from the blocked producers' side instead, e.g. \"the consumers also take this item from other producers, so they take less of it from these\", and leave out the reference to 'others'. Answers: supplied by others #1, #2, #3; test world: smelters #1, #2, #3.",
+    "Facts: taken by others' \"enough is made\" is read as a surplus over the consumers' need, and its description also names the dropped 'others'. Say \"the producers make enough for these machines, but other machines get part of it first\", without the reference to 'others'. Answers: taken by others #1, #2, #3.",
+    "Facts: four causes reach the model as a bare term, and the model invents a meaning for each: unknown supply (described only as \"a station or container\"), nothing brings it, without a recipe and unclear. Give each its glossary meaning in the tool's description: unknown supply \"a station or container that the save doesn't say the supply of: what fills it isn't known\"; nothing brings it \"no producer is connected: the line starts at nothing\"; without a recipe \"the machine at the start has no recipe set\"; unclear \"the trace found no reason\". Answers: unknown supply #1, #2, #3; two starts #1, #2, #3; without a recipe #1, #2, #3; nothing brings it #3; unclear #1.",
+    "Facts: with no recipe at the start, the start's machine has no recipe in the facts at all, and the model takes the machines asked about's recipe (Iron Plate) for the missing one. Say it in the start's at, e.g. \"recipe\": \"none set\", so the start's machine is named as the one without. Answers: without a recipe #1, #2, #3.",
+    "Facts: producer output blocked doesn't say which output can't leave, and the model pins it on the item the consumers lack (Empty Canister), or checks that item's line (Turbofuel). Give the blocked output's name in the start if the trace knows it; otherwise say in the description that it is another of the producers' outputs than the one short. Answers: producer output blocked #1, #2, #3; generators: fuel generator #1, #3.",
+    "Facts: give every start a nextStep written from its cause, as a bottleneck has: the bottleneck case is the only one whose next step follows in all three answers, while too few producers and too few consumers give none in six of six. E.g. too few producers \"Build more of the machines at the start.\", too few consumers \"Build more of the machines at the start, or send the rest elsewhere.\", storage full \"Empty the container or add storage after it.\". Answers: too few producers #1, #2, #3; too few consumers #1, #2, #3; two starts #2; taken by others #1, #2, #3; supplied by others #2, #3; unknown supply #1, #2, #3.",
+    "Prompt: the second start's next step comes as a paragraph of its own (\"Next, you should check…\"), which fails the sentences check every time. Add to the last rule: \"Keep the next step in the same paragraph as the cause: no blank lines.\" Answers: two starts #1, #2, #3.",
+    "Prompt: the rule \"Give it as written\" makes the model paste the nextStep mid-sentence (\"by Rebuild it as…\"). Say \"Give it as the facts word it, in a sentence of its own.\" Answers: bottleneck #1.",
+    "Glossary: source at its limit, In plain words, add \"producing all … it can\". Answers: source at its limit #1, #2.",
+    "Glossary: producer output blocked, In plain words, add \"can't be taken away\", \"blocked from leaving\", \"unable to get … output away\" and \"producers are blocked\". These are fair wordings of the cause; the answers' own faithfulness failures are the proposal on which output is blocked. Answers: producer output blocked #1, #2, #3; generators: fuel generator #1, #2, #3.",
+    "Glossary: no drone refuels here, In plain words, add \"lacks a drone\". Answers: no drone refuels here #1, #2, #3."
+  ]
+}

@@ -22,6 +22,23 @@ internal sealed record EvalRun(
     public static EvalRun Of(DateTimeOffset startedAt, string model, string fingerprint, int repeats, IReadOnlyList<CaseResult> cases) =>
         new(EvalResults.ExplainAFinding, startedAt, model, fingerprint, repeats, cases, RatesOf([.. cases.SelectMany(result => result.Answers)]));
 
+    /// <summary>
+    /// The run graded anew by the current checks, without the model (--regrade): each answer's outcomes, and the pass
+    /// rates and flaky checks that follow from them; the answers, latencies, judgements and all else stay as they were.
+    /// </summary>
+    public EvalRun Regraded(PlainWords words)
+    {
+        List<CaseResult> cases =
+        [
+            .. Cases.Select(result => CaseResult.Of(
+                result.Name,
+                result.Story,
+                result.Facts,
+                [.. result.Answers.Select(answer => AnswerResult.Graded(answer.Repeat, answer.Text, answer.LatencyMilliseconds, result.Facts, words, answer.Judgement))])),
+        ];
+        return this with { Cases = cases, PassRates = RatesOf([.. cases.SelectMany(result => result.Answers)]) };
+    }
+
     /// <summary>The pass rate of every check over some answers, rounded as the results write it.</summary>
     public static IReadOnlyDictionary<Check, double> RatesOf(IReadOnlyList<AnswerResult> answers) =>
         ExplanationChecks.All.ToDictionary(

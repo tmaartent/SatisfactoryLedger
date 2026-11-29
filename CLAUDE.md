@@ -35,6 +35,8 @@ dotnet run --project src/SatisfactoryLedger.AppHost
 REGENERATE_ANALYSIS_FIXTURES=1 dotnet test tests/SatisfactoryLedger.World.Simulation.Tests
 # The Assistant's eval set (ADR-0035): Docker with the GPU, the AppHost's Ollama volume; --case writes a trial to the git-ignored trials/
 dotnet run --project tools/SatisfactoryLedger.Assistant.Evals -- [--case <name>] [--baseline]
+# After a change to the checks only: grade a committed run anew, without the model
+dotnet run --project tools/SatisfactoryLedger.Assistant.Evals -- --regrade evals/explain-a-finding/runs/<run>.json [--baseline]
 cd web && npm start | npm test | npm run build | npm run lint | npm run format
 cd web && npm run typecheck   # templates, specs and e2e: tsc --noEmit alone skips the templates
 npx ng test --include src/app/<path>.spec.ts --watch=false   # one web spec

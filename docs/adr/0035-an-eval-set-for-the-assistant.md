@@ -11,7 +11,7 @@ A change to the prompt or to the facts' wording can make the explanations worse,
 ## Decision
 - **Explain a finding only, with Qwen 2.5 7B only, and no Claude API,** neither as the model under test nor as the judge *(decided 2026-11-28)*. The set is built so another feature can add its own cases later.
 - **The cases** *(decided 2026-11-28)*: each is a finding with its facts and a known answer, the starts its trace gives.
-  - *Predictable*: one per cause term, from a small world built in code, with its analysis set by hand.
+  - *Predictable*: one per cause term, from a small world built in code, with its analysis set by hand; and one whose finding has two starts with causes of their own, for step 65's lessons (step 135).
   - *Advanced*: from the stored test worlds (`Development.sav`, `Generators.sav`) and their stored analyses.
   - Never from the owner's live saves, so a case means the same thing next month.
 - **Its own module, run on demand,** `tools/SatisfactoryLedger.Assistant.Evals`, a console app *(decided 2026-11-28)*:
@@ -23,11 +23,12 @@ A change to the prompt or to the facts' wording can make the explanations worse,
   - *numbers*: no number outside the names the facts give (the Assistant's own number check, step 64);
   - *names*: the start's item, and its buildings and recipes, as the facts give them;
   - *cause*: named by its glossary term or one of its **In plain words** wordings;
+  - with several starts, *names* and *cause* look for each start in its own paragraph, in the trace's order (step 135). Paragraphs past the starts, such as a closing "Next, you should check…", join the last start's text; only with fewer paragraphs than starts is each start looked for in the whole text *(decided 2026-11-29, after the review of PR #101)*. *Sentences* fails on the count either way;
   - *panel*: no positions, and no list of the starts;
   - *sentences*: two or three per start.
 - **The cause wordings are glossary content** *(decided 2026-11-28)*: an **In plain words:** line per cause term in `GLOSSARY.md`, which the checks read. A fair answer the glossary doesn't cover is settled by extending the glossary, never the eval.
 - **Claude Code judges what code can't,** in a session over a committed run *(decided 2026-11-28)*: is the answer faithful to the facts, and does its next step follow from the cause. It writes a verdict and a reason per answer into the same run, and proposes changes. "Adjusting" means the prompt and the facts' wording, not the model.
-- **The results are committed** *(decided 2026-11-28)*, in `evals/explain-a-finding/`: each run per case and repeat with the answer, each check's outcome and latency, and the prompt's **fingerprint**: a hash, computed by the Assistant's explaining code, of every prompt the model reads for the cases (the rules, the question, the tool's description and the facts as rewritten for the model). A trial of one case (`--case`) goes to a git-ignored `trials/` instead. Beside them, a **baseline** of pass rates per check, written anew only with a deliberate flag (`--baseline`).
+- **The results are committed** *(decided 2026-11-28)*, in `evals/explain-a-finding/`: each run per case and repeat with the answer, each check's outcome and latency, and the prompt's **fingerprint**: a hash, computed by the Assistant's explaining code, of every prompt the model reads for the cases (the rules, the question, the tool's description and the facts as rewritten for the model). A trial of one case (`--case`) goes to a git-ignored `trials/` instead. Beside them, a **baseline** of pass rates per check, written anew only with a deliberate flag (`--baseline`). After a change to the checks, `--regrade <run>` grades a committed run anew without the model: only its check outcomes and pass rates change *(added 2026-11-29)*.
 - **CI checks guardrails without a model,** a test in the normal `dotnet test` run *(decided 2026-11-28)*: the runs and the baseline are valid; the newest run has every case, and a pass rate for every check at or above the baseline's, which has every check too; and its fingerprint is that of what the model reads now. A prompt change can't be merged unevaluated, and a regression shows up. The runner is only built in CI, never run: CI has no GPU.
 - **The loop:** run the eval, judge it, change the prompt or the facts' wording, run again, and keep the change only if no check got worse.
 
