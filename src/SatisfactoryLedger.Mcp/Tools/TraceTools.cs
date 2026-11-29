@@ -37,7 +37,7 @@ internal sealed class TraceTools(LedgerClient ledger, SnapshotChoice snapshots, 
         "through consumers that are blocked themselves, to the first cause. Each start gives its cause as a code and, in causeTerm, as the " +
         $"ledger's term: {TraceCauses.TooFewConsumers} (they run at full speed on all that's sent), {TraceCauses.Bottleneck} (a belt, lift or " +
         $"pipe at capacity; {MoreCapacityText}), {TraceCauses.SuppliedByOthers} (the consumers also take from other producers; 'others' says who and how much), " +
-        $"{TraceCauses.ConsumerStarved} (they lack another input; 'shortOf' says which, in percent), {TraceCauses.StorageFull} (a full " +
+        $"{TraceCauses.ConsumerStarved} (they lack another input; 'shortOf' says which), {TraceCauses.StorageFull} (a full " +
         $"container or station), {TraceCauses.NowhereToGo} (a belt to nothing, or no line out at all), " +
         $"{TraceCauses.NoDroneRefuelsHere} (a drone port has the item in its fuel slot, but no drone refuels there, so it burns none), {TraceCauses.WithoutARecipe}, " +
         $"{TraceCauses.Unclear}. Each start comes with the path.")]

@@ -339,6 +339,31 @@ public class ExplanationTests
     }
 
     [Fact]
+    public async Task Names_the_inputs_a_starved_consumer_lacks_without_their_numbers()
+    {
+        const string screws = """
+            {
+              "building": "Constructor", "recipe": "Iron Rod", "machines": 1, "traced": 1,
+              "starts": [{
+                "cause": "consumerStarved", "causeTerm": "consumer starved", "item": "Iron Rod", "perMinute": 10,
+                "at": [{ "building": "Assembler", "recipe": "Reinforced Iron Plate", "count": 1, "ids": ["a1"] }],
+                "path": [{ "building": "Constructor", "recipe": "Iron Rod", "machines": 1, "ids": ["c1"], "cannotLeave": "Iron Rod", "perMinute": 10 }],
+                "shortOf": { "Screws": 0, "Iron Plate": 40 }
+              }]
+            }
+            """;
+        var chat = new FakeChatClient(Explanation);
+        await using var server = await AssistantTestServer.StartAsync(new FakeLedger().Answer("trace_downstream", screws), chat);
+
+        await ExplainAsync(server, new { snapshotId = "s1", building = "Build_ConstructorMk1_C", limit = "outputBlocked" });
+
+        Assert.Contains(
+            "\"shortOf\":[\"Screws\",\"Iron Plate\"]",
+            Assert.Single(chat.Messages, message => message.Role == ChatRole.User).Text,
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Traces_an_output_blocked_finding_downstream()
     {
         var chat = new FakeChatClient("The Smelter makes more Iron Ingot than its consumers take.");
