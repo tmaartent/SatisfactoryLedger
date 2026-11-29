@@ -157,6 +157,9 @@ internal static class GameClasses
     /// <summary>A pipeline pump: it lifts fluid (BR-A22). A valve has the same ports, but lifts nothing.</summary>
     public static bool IsPump(string className) => className is "Build_PipelinePump_C" or "Build_PipelinePumpMk2_C";
 
+    /// <summary>A valve: one-way, with the ports of a pump, and a flow limit the player can set (rules 21 and 23 of the Pipeline Manual).</summary>
+    public static bool IsValve(string className) => className == "Build_Valve_C";
+
     /// <summary>The item a provider extracts when its class decides it, not its node: a water extractor pumps water.</summary>
     public static string? FixedResourceOf(string className) => className == "Build_WaterPump_C" ? "Desc_Water_C" : null;
 

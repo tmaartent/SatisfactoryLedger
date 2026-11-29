@@ -14,7 +14,11 @@ namespace SatisfactoryLedger.World.Snapshots;
 /// <param name="LooseEnds">How many ends of a belt, lift or pipe are connected to nothing; null for other buildables, and
 /// in a snapshot from before they were read (version 13).</param>
 /// <param name="PumpsInto">For a pump, the pipe piece it pushes fluid into (BR-A22); null for everything else, and in a
-/// snapshot from before version 15.</param>
+/// snapshot from before version 15. A valve's since version 16.</param>
+/// <param name="HasPowerConnection">For a pump, whether a power line is wired to it; null for everything else, and in a
+/// snapshot from before version 16.</param>
+/// <param name="FlowLimit">For a valve, the limit the player set, as the save stores it; null when it limits nothing, for
+/// everything else, and in a snapshot from before version 16.</param>
 internal sealed record BuildableDocument(
     string Id,
     BuildableDocumentRole Role,
@@ -39,7 +43,9 @@ internal sealed record BuildableDocument(
     bool TakesLeftoversOnly = false,
     DroneDocument? Drone = null,
     int? LooseEnds = null,
-    string? PumpsInto = null)
+    string? PumpsInto = null,
+    bool? HasPowerConnection = null,
+    decimal? FlowLimit = null)
 {
     /// <summary>What it does in the analysis, as the save-file adapter decides it from its class: derived on read, not stored.</summary>
     [JsonIgnore]
@@ -66,6 +72,8 @@ internal sealed record BuildableDocument(
         Contents = (saved as SavedLogistics)?.Contents,
         LooseEnds = saved is SavedLogistics { Curve: not null } conveyor ? conveyor.LooseEnds : null,
         PumpsInto = (saved as SavedLogistics)?.PumpsInto?.Id,
+        HasPowerConnection = (saved as SavedLogistics)?.HasPowerConnection,
+        FlowLimit = (saved as SavedLogistics)?.FlowLimit,
         InputContents = CubicMetres((saved as SavedMachine)?.InputContents ?? (saved as SavedConsumer)?.FuelContents, fluids),
         OutputContents = CubicMetres((saved as SavedMachine)?.OutputContents, fluids),
         Position = saved.Position is { } position ? new PositionDocument(position.X, position.Y, position.Z) : null,

@@ -287,6 +287,26 @@ public class SaveFileReaderTests
     }
 
     [Fact]
+    public void A_pump_without_a_power_line_has_no_power_connection()
+    {
+        SavedLogistics pump = Save.Buildables.OfType<SavedLogistics>().Single(logistics => logistics.ClassName == "Build_PipelinePumpMk2_C");
+
+        Assert.False(pump.HasPowerConnection);
+    }
+
+    [Fact]
+    public void A_pipe_has_no_power_connection_to_speak_of()
+    {
+        Assert.Null(Get<SavedLogistics>(Pipeline).HasPowerConnection);
+    }
+
+    [Fact]
+    public void A_pipe_has_no_flow_limit()
+    {
+        Assert.Null(Get<SavedLogistics>(Pipeline).FlowLimit);
+    }
+
+    [Fact]
     public void The_sink_is_a_consumer()
     {
         Assert.Equal("Build_ResourceSink_C", Get<SavedConsumer>(Sink).ClassName);

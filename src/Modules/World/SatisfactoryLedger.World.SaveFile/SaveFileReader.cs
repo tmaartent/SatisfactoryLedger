@@ -120,7 +120,9 @@ public static class SaveFileReader
                     Contents = GameClasses.LogisticsKindOf(className) is LogisticsKind.Pipe or LogisticsKind.PipeJunction
                         ? FluidStockOf(actor, byPath, fluidOfNetwork)
                         : onConveyors.GetValueOrDefault(actor.ObjectReference.PathName) ?? InventoryOf(actor, "mBufferInventory", byPath),
-                    PumpsInto = GameClasses.IsPump(className) ? PumpOutletOf(ports) : null,
+                    PumpsInto = GameClasses.IsPump(className) || GameClasses.IsValve(className) ? PumpOutletOf(ports) : null,
+                    HasPowerConnection = GameClasses.IsPump(className) ? HasPowerLine(actor, byPath) : null,
+                    FlowLimit = GameClasses.IsValve(className) && Float(actor, "mUserFlowLimit") is float limit and >= 0 ? (decimal)limit : null,
                     Stock = GameClasses.LogisticsKindOf(className) == LogisticsKind.FluidBuffer
                         ? FluidStockOf(actor, byPath, fluidOfNetwork)
                         : inventory is null ? null : StockOf(actor, inventory, byPath),
@@ -236,6 +238,18 @@ public static class SaveFileReader
         ports.FirstOrDefault(port => port.Port == GameClasses.PumpOutletPort).LinkedTo is { } linked
             ? BuildableId.Of(linked[..linked.LastIndexOf('.')])
             : null;
+
+    /// <summary>
+    /// Whether a power line is wired to a building: its <c>FGPowerConnectionComponent</c> lists one in <c>mWires</c>. In
+    /// the owner's save 329 pumps had the component; one without a line has no <c>mWires</c> at all.
+    /// </summary>
+    private static bool HasPowerLine(ActorObject actor, Dictionary<string, ComponentObject> byPath) =>
+        actor.Components
+            .Select(reference => byPath.GetValueOrDefault(reference.PathName))
+            .OfType<ComponentObject>()
+            .Where(component => ShortName(component.TypePath) == "FGPowerConnectionComponent")
+            .Any(component => component.Properties.OfType<ArrayProperty>().FirstOrDefault(property => property.Name == "mWires")?.Property
+                is ArrayObjectProperty { Values.Count: > 0 });
 
     /// <summary>
     /// What a fluid buffer, pipe, pump or junction holds: its <c>mFluidBox</c>, in m³, of the fluid of the pipe network
