@@ -86,6 +86,8 @@ internal static class ExplanationPrompt
     /// rate for the belt's capacity and the lines for how many there are now. The panel shows the lines and the rate.
     /// A start's path is a sentence too, its way: given the steps, a small model skipped from the machines asked about
     /// to the start's item. A starved consumer's shortOf keeps the names of what it lacks, without their shares.
+    /// A start without a recipe says at its machines that they have none set: told the cause alone, a small model said
+    /// the Iron Plate recipe was missing, not the Smelter's (step 137, 3 of 3).
     /// </summary>
     private static string ForTheModel(JsonElement answer, int start)
     {
@@ -128,6 +130,16 @@ internal static class ExplanationPrompt
                 if (properties["shortOf"] is JsonObject lacks)
                 {
                     properties["shortOf"] = new JsonArray([.. lacks.Select(lack => JsonValue.Create(lack.Key))]);
+                }
+
+                // Which recipe is missing: the start's own machines have none set.
+                if (properties["cause"] is JsonValue code && code.TryGetValue(out string? cause) && cause == "noRecipe"
+                    && properties["at"] is JsonArray unset)
+                {
+                    foreach (JsonObject group in unset.OfType<JsonObject>().Where(group => group["recipe"] is null))
+                    {
+                        group["recipe"] = "none set";
+                    }
                 }
 
                 if (properties["causeTerm"] is JsonValue term && term.TryGetValue(out string? words))
