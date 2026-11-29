@@ -242,6 +242,10 @@ Something the analysis reports about a snapshot, with where it stands in the gam
 **Design Risk**:
 A pattern in a pipe network that the Pipeline Manual says will fail, named by its rule and page, whether or not it fails in this snapshot. Not a **Finding**: a finding says how the snapshot runs.
 
+**Head Lift**:
+The height a fluid can rise above what pushes it: a machine's fluid output, a pump, or a fluid buffer by its fill. Each has a **design** head lift and a **max** head lift about 12% above it; up to the design head lift the fluid flows, between the two it is **near the limit**, and above the max it doesn't flow (BR-A22). Gas has none. Not what **reaches** a buildable (BR-A23).
+_Avoid_: pressure, reach
+
 **Utilisation**:
 The share of 100% a machine runs at: the lowest of what its inputs supply and its outputs take (BR-A1).
 
