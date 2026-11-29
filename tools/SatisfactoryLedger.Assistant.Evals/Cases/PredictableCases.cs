@@ -22,7 +22,7 @@ internal static class PredictableCases
     [
         Upstream(
             "too few producers",
-            "A Smelter at half speed makes too few Iron Ingot for the Constructor after it.",
+            "A Smelter clocked at 50% runs at full speed and still makes too few Iron Ingot for the Constructor after it.",
             () => new SmallWorld("Too few producers")
                 .Machine("smelter", Smelter, IngotRecipe, clockPercent: 50).Belt("ingots").Machine("plates", Constructor, PlateRecipe)
                 .Line("smelter", "ingots", "plates")

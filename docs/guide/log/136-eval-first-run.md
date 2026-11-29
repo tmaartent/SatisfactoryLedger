@@ -38,7 +38,7 @@ These cases passed a check in some repeats and failed it in others:
 These failures aren't flaky. They are the model's steady weak points, and they're now part of the baseline:
 
 - ***cause* fails 3 of 3** on *producer output blocked*, *consumer starved*, *no drone refuels here* and *generators: fuel generator* (also producer output blocked). In each, Qwen describes the situation but uses neither the glossary term nor its In plain words.
-- ***sentences* fails 3 of 3 on *two starts***, with "3 paragraphs for 2 starts": the answer for the second start ends with a paragraph of advice of its own ("Next, you should check…"). *Names* and *cause* pass in all three repeats, because they fall back to the whole text when the paragraph count is off (step 135's choice). **For the owner:** this is the model's behaviour, but it also means a start's answer can't contain a blank line without failing *sentences*. Whether to change the prompt or the check is a question for a later step (#100 or after).
+- ***sentences* fails 3 of 3 on *two starts***, with "3 paragraphs for 2 starts": the answer for the second start ends with a paragraph of advice of its own ("Next, you should check…"). *Names* and *cause* pass in all three repeats, because they fall back to the whole text when the paragraph count is off (step 135's choice). **For the owner:** this is the model's behaviour, but it also means a start's answer can't contain a blank line without failing *sentences*. Whether to change the prompt or the check is a question for a later step (#100 or after). *(Since the review of PR #101, a closing paragraph joins the last start's text instead: see step 137's re-grade.)*
 
 ## Closing verdict
 
