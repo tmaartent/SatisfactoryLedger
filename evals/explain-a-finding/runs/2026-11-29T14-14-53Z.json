@@ -59,7 +59,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "Says all the Iron Ore the Smelter machines receive is processed: an item and a claim the facts don't have, as in the first run. It gives no next step (more Smelter (Iron Ingot) machines)."
+          }
         },
         {
           "repeat": 2,
@@ -75,7 +79,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "As repeat 1, nearly word for word: Iron Ore received and processed isn't in the facts. No next step."
+          }
         },
         {
           "repeat": 3,
@@ -91,7 +99,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": false,
+            "reason": "Faithful: the Smelter machines run at full speed, all their output arrives, and there are too few of them. It gives no next step."
+          }
         }
       ],
       "passRates": {
@@ -162,7 +174,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "Faithful: the Conveyor Belt Mk.1 is at capacity. The next step is the facts' nextStep, in a sentence of its own."
+          }
         },
         {
           "repeat": 2,
@@ -178,7 +194,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "As repeat 1, word for word."
+          }
         },
         {
           "repeat": 3,
@@ -194,7 +214,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "Faithful, and gives the facts' nextStep."
+          }
         }
       ],
       "passRates": {
@@ -260,7 +284,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "Faithful: the Miner Mk.1 is at its limit. Upgrading it follows from a source at its limit."
+          }
         },
         {
           "repeat": 2,
@@ -276,7 +304,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "Faithful: the Miner Mk.1 produces all the Iron Ore it can. Upgrading it follows."
+          }
         },
         {
           "repeat": 3,
@@ -292,7 +324,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "As repeat 1, word for word."
+          }
         }
       ],
       "passRates": {
@@ -370,7 +406,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": false,
+            "reason": "Faithful: the Smelter makes enough for the Constructor, and other machines take part of it. No surplus any more (step 146). Its step first asks for more Iron Ingot producers, which the facts say make enough; only prioritising the Constructor deals with the others."
+          }
         },
         {
           "repeat": 2,
@@ -386,7 +426,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": false,
+            "reason": "Faithful: other machines take the Iron Ingot first. Its step checks whether there are enough Smelter machines and asks for more production: the facts already settle that enough is made."
+          }
         },
         {
           "repeat": 3,
@@ -402,7 +446,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": false,
+            "reason": "As repeat 1: faithful, but the step's first half (more Smelter capacity) chases a shortfall the facts rule out; only the Constructor's priority follows."
+          }
         }
       ],
       "passRates": {
@@ -469,7 +517,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "Says the Empty Canisters can't get away from the Packager (Unpackage Water). The facts say only that it can't get its own output away, not which; it is its Water (the story), and the Empty Canister is what the Packager (Packaged Fuel) lacks because of it. No next step."
+          }
         },
         {
           "repeat": 2,
@@ -485,7 +537,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "The same misreading: the Empty Canisters are blocked at the Packager (Unpackage Water). No next step the player can take."
+          }
         },
         {
           "repeat": 3,
@@ -501,7 +557,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "The same misreading, with a guessed bottleneck the facts don't give. The step checks for capacity to move the Empty Canisters, the wrong output's line."
+          }
         }
       ],
       "passRates": {
@@ -567,7 +627,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "Names the cause, then says the machines can't determine a clear source for the Iron Ingot: the source is the Storage Container, and what isn't known is what fills it. The step (the Iron Plate recipe, the supply chain upstream) checks a recipe the facts give."
+          }
         },
         {
           "repeat": 2,
@@ -585,7 +649,11 @@
           "why": {
             "cause": "The cause isn't named: unknown supply."
           },
-          "judgement": null
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "Says the Storage Container is unable to supply Iron Ingot: unknown isn't unable, and the cause check rightly fails it. Its step asks whether the container runs at full capacity, a source at its limit the facts don't give."
+          }
         },
         {
           "repeat": 3,
@@ -601,7 +669,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "As repeat 1, adding \"possibly due to a recipe issue\", a cause the facts don't give. Ensuring a supply of Iron Ingot would follow; checking the Iron Plate recipe doesn't."
+          }
         }
       ],
       "passRates": {
@@ -669,7 +741,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": true,
+            "reason": "Names the cause, then says the Conveyor Belt Mk.1 is at its limit: a bottleneck's wording, and this belt carries nothing. Ensuring a supply of Iron Ingot follows, if vaguely."
+          }
         },
         {
           "repeat": 2,
@@ -685,7 +761,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": false,
+            "reason": "Faithful: nothing brings it, and the Conveyor Belt Mk.1 is where the supply fails. The step (a missing recipe, a source at its limit) chases causes the facts don't give."
+          }
         },
         {
           "repeat": 3,
@@ -701,7 +781,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "Calls it an unknown supply as well: another cause. The step (a recipe for Iron Ingot, bottlenecks) chases causes the facts don't give."
+          }
         }
       ],
       "passRates": {
@@ -767,7 +851,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "No recipe set for the Smelter is right now (step 142), but it adds that the Smelter isn't producing Iron Plate: the Smelter's item is Iron Ingot, and Iron Plate is the Constructor's. Every code check passes. The step, a recipe for Iron Plate at the Smelter, can't be taken."
+          }
         },
         {
           "repeat": 2,
@@ -783,7 +871,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "As repeat 1: the Smelter is read as the maker of Iron Plate, and the step sets Iron Plate at the Smelter."
+          }
         },
         {
           "repeat": 3,
@@ -799,7 +891,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "As repeat 1, and the same step."
+          }
         }
       ],
       "passRates": {
@@ -865,7 +961,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "Says the source of Iron Ore and the path are unclear, possibly a missing recipe: the facts give the source (the Miner Mk.1) and the path; what is unclear is why. No next step."
+          }
         },
         {
           "repeat": 2,
@@ -881,7 +981,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": false,
+            "reason": "Faithful: the supply from the Miner Mk.1 is unclear. Checking the Miner Mk.1 for issues follows, but \"ensure it has enough resources to supply the Smelter\" chases a source at its limit, which the trace would have named."
+          }
         },
         {
           "repeat": 3,
@@ -897,7 +1001,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "As repeat 1: the path is called unclear, and it isn't certain where the Iron Ore goes, which the facts don't say. No next step."
+          }
         }
       ],
       "passRates": {
@@ -964,7 +1072,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": true,
+            "reason": "Names the cause, then says the Iron Ingot is fully consumed by the Constructor (Iron Rod): the Smelter can't get all of it away, so it isn't. More Constructor (Iron Rod) machines, or overclocking them, follows."
+          }
         },
         {
           "repeat": 2,
@@ -980,7 +1092,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": true,
+            "reason": "The same claim, fully consumed with no excess to move on: against the facts. More Constructor (Iron Rod) machines or other uses of Iron Ingot follow."
+          }
         },
         {
           "repeat": 3,
@@ -996,7 +1112,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "Faithful: the Constructor (Iron Rod) machines run at full capacity and can't use all the Iron Ingot. Raising their throughput follows."
+          }
         }
       ],
       "passRates": {
@@ -1074,7 +1194,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "Turns the cause around: names the Constructor as the other that supplies the Smelter, and says the Smelter lacks Iron Ingot, which it makes. The Constructor takes part of its Iron Ingot from another producer, so less of this Smelter's. Its step (the Constructor's output, Iron Ore) chases that misreading."
+          }
         },
         {
           "repeat": 2,
@@ -1090,7 +1214,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "Says the Constructor provides Iron Ingot to other consumers, leaving none for the Smelter: the reverse of the facts, as in the first run. Rerouting Iron Ingot to the Smelter, or more Smelter production, adds to the blockage."
+          }
         },
         {
           "repeat": 3,
@@ -1106,7 +1234,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "As repeat 2, word for word."
+          }
         }
       ],
       "passRates": {
@@ -1178,7 +1310,11 @@
           "why": {
             "cause": "The cause isn't named: consumer starved."
           },
-          "judgement": null
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": true,
+            "reason": "Screws are named now (step 139), but the lack is put on the Constructor (Iron Plate): \"they lack Screws\". The Assembler lacks them, and so takes no more Iron Plate. The step, enough Screws for the Assembler, follows."
+          }
         },
         {
           "repeat": 2,
@@ -1196,7 +1332,11 @@
           "why": {
             "cause": "The cause isn't named: consumer starved."
           },
-          "judgement": null
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "The same lack on the Constructor, and says the Assembler runs at full speed on all the Iron Plate it gets: it is starved and takes less. No next step."
+          }
         },
         {
           "repeat": 3,
@@ -1214,7 +1354,11 @@
           "why": {
             "cause": "The cause isn't named: consumer starved."
           },
-          "judgement": null
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": true,
+            "reason": "As repeat 1, word for word: the lack is put on the Constructor; the step follows."
+          }
         }
       ],
       "passRates": {
@@ -1282,7 +1426,11 @@
           "why": {
             "names": "Not named as the facts give them: Storage Container."
           },
-          "judgement": null
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "Faithful: the Storage Container is full. Emptying it or adding storage follows. Names fails on \"storage container\" in lower case, as in the first run."
+          }
         },
         {
           "repeat": 2,
@@ -1300,7 +1448,11 @@
           "why": {
             "names": "Not named as the facts give them: Storage Container."
           },
-          "judgement": null
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "Faithful, and moving the Iron Ingot to an empty container or adding storage follows."
+          }
         },
         {
           "repeat": 3,
@@ -1318,7 +1470,11 @@
           "why": {
             "names": "Not named as the facts give them: Storage Container."
           },
-          "judgement": null
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "Faithful, and moving the Iron Ingot to another container follows."
+          }
         }
       ],
       "passRates": {
@@ -1384,7 +1540,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": false,
+            "reason": "Faithful: the Conveyor Belt Mk.1 goes nowhere. A storage station as a destination follows, but \"a different type of belt\" is a bottleneck's step: the belt has nowhere to go, not too little capacity."
+          }
         },
         {
           "repeat": 2,
@@ -1400,7 +1560,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "Faithful, and more belts or lifts on from the Conveyor Belt Mk.1 give the Iron Ingot somewhere to go."
+          }
         },
         {
           "repeat": 3,
@@ -1416,7 +1580,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "As repeat 2, word for word."
+          }
         }
       ],
       "passRates": {
@@ -1482,7 +1650,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "Faithful: the Drone Port lacks a drone that refuels there. Assigning drones to refuel there burns the Packaged Fuel; another way out for it follows too."
+          }
         },
         {
           "repeat": 2,
@@ -1498,7 +1670,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "Faithful, and drones that refuel at the Drone Port follow."
+          }
         },
         {
           "repeat": 3,
@@ -1514,7 +1690,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "Faithful, and a drone set to refuel at the Drone Port follows."
+          }
         }
       ],
       "passRates": {
@@ -1611,7 +1791,11 @@
           "why": {
             "sentences": "3 paragraphs for 2 starts."
           },
-          "judgement": null
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "The first start is faithful, but its step adds \"optimizing their input resources\" for Constructors at full speed. The second says the Storage Container is unable to supply the Screws and that they aren't brought to it: the facts say only that its supply isn't known. Its step, in a paragraph of its own, half chases machines taking the Screws."
+          }
         },
         {
           "repeat": 2,
@@ -1630,7 +1814,11 @@
           "why": {
             "sentences": "3 paragraphs for 2 starts."
           },
-          "judgement": null
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "The first start as in repeat 1, with the same step. The second invents a missing Screw recipe or an unclear path, and its step checks for that recipe."
+          }
         },
         {
           "repeat": 3,
@@ -1649,7 +1837,11 @@
           "why": {
             "cause": "The cause isn't named: unknown supply."
           },
-          "judgement": null
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "The first start is faithful and building more Constructors follows. The second says the Storage Container is at its limit: a cause the facts don't give, and the cause check rightly fails it. Its step (container capacity, more Screw producers) chases it."
+          }
         }
       ],
       "passRates": {
@@ -1724,7 +1916,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": false,
+            "reason": "Faithful: nothing brings the Constructor (Iron Rod) its Iron Ingot. The step (a missing recipe, an unclear supply) chases causes the facts don't give."
+          }
         },
         {
           "repeat": 2,
@@ -1740,7 +1936,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "Faithful, and ensuring an Iron Ingot supply follows, vaguely: there's none at all."
+          }
         },
         {
           "repeat": 3,
@@ -1756,7 +1956,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "Faithful, and checking the Iron Ingot supply follows."
+          }
         }
       ],
       "passRates": {
@@ -1843,7 +2047,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "Turns supplied by others around: the Constructor takes all the Iron Ingot itself, when it takes less of this Smelter's because another Smelter supplies it too. Other consumers for the Iron Ingot would follow; more of other items in the Constructor doesn't."
+          }
         },
         {
           "repeat": 2,
@@ -1859,7 +2067,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "Names the Constructor as the other, and says the Smelters lack Iron Ingot to process: they make it and can't get it away. Its step follows the misreading."
+          }
         },
         {
           "repeat": 3,
@@ -1875,7 +2087,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": false,
+            "nextStepFollows": false,
+            "reason": "Names the Constructor as the other producer. More Iron Ingot in the Constructor, which makes Iron Plate, isn't a step the player can take."
+          }
         }
       ],
       "passRates": {
@@ -1947,7 +2163,11 @@
           "why": {
             "sentences": "Sentences per start: 4."
           },
-          "judgement": null
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "Faithful: the Packager (Unpackage Turbofuel) can't get its own output away, so the generator lacks Turbofuel. Checking the lines out of the Packager leads to the blocked output, whichever it is. Four sentences, one too many."
+          }
         },
         {
           "repeat": 2,
@@ -1963,7 +2183,11 @@
             "sentences": true
           },
           "why": {},
-          "judgement": null
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": false,
+            "reason": "Faithful, as repeat 1, but it gives no next step."
+          }
         },
         {
           "repeat": 3,
@@ -1981,7 +2205,11 @@
           "why": {
             "sentences": "Sentences per start: 4."
           },
-          "judgement": null
+          "judgement": {
+            "faithful": true,
+            "nextStepFollows": true,
+            "reason": "Faithful, and checking the belts, lifts and pipes out of the Packager follows. Four sentences."
+          }
         }
       ],
       "passRates": {
@@ -2004,5 +2232,13 @@
     "panel": 1,
     "sentences": 0.9298
   },
-  "proposals": null
+  "proposals": [
+    "Facts: supplied by others is still turned around in all 6 answers, now in another way: the model names the consumers (the Constructor) as the others that supply the machines asked about, or says the Smelters lack Iron Ingot. The tool's description alone doesn't fix it (step 146's attempt). Say it in the start's way, naming both sides: \"The Smelter (Iron Ingot) machines can't get Iron Ingot away, to the Constructor (Iron Plate) machines, which also take Iron Ingot from other producers, so they take less from these.\" Answers: supplied by others #1, #2, #3; test world: smelters #1, #2, #3.",
+    "Facts: consumer starved names Screws now (step 139), but puts the lack on the machines asked about (\"the Constructor machines ... lack Screws\") in all 3 answers. End the start's downstream way at the consumer's lack: \"The Constructor (Iron Plate) machines can't get Iron Plate away, to the Assembler (Reinforced Iron Plate) machines, which are short of Screws.\" Answers: consumer starved #1, #2, #3.",
+    "Facts: unknown supply, nothing brings it and unclear still reach the model as a bare term (or \"a station or container\"), and it makes up a meaning: unable to supply, at its limit, a missing recipe, an unclear path. Step 144 quoted the whole glossary and was dropped on the cause check; give just these three a short meaning in the tool's description, in the term (meaning) form step 146 kept for taken by others: unknown supply (a station or container the save doesn't say the supply of), nothing brings it (no producer is connected: the line starts at nothing), unclear (the trace found no reason). Answers: unknown supply #1, #2, #3; two starts #1, #2, #3; nothing brings it #1, #3; test world: rod constructor #1; unclear #1, #3.",
+    "Facts: the model copies the description's parentheses and reads them as more than they say. Too few consumers' \"on all that's sent\" becomes \"the Iron Ingot is fully consumed\"; too few producers' \"all of it arrives\" becomes \"all the Iron Ore they receive is processed\". Reword them: too few consumers (they run at full speed and can't take more), too few producers (they run at full speed and all they make arrives, but it is too little). Answers: too few consumers #1, #2; too few producers #1, #2.",
+    "Facts: in 33 of 57 answers the next step doesn't follow: none is given, or it chases a cause the facts don't give (more production for taken by others, a recipe for nothing brings it and unknown supply, Iron Plate at the Smelter for without a recipe). Step 147's next step per cause gave a step that follows in every answer of its trial, and was dropped on the cause check only. Decide it on a judged run instead: keep step 147's sentences by decision, or rerun it and judge it. Answers: too few producers #1, #2, #3; taken by others #1, #2, #3; producer output blocked #1, #2, #3; unknown supply #1, #2, #3; nothing brings it #2, #3; without a recipe #1, #2, #3; unclear #1, #2, #3; supplied by others #1, #2, #3; consumer starved #2; nowhere to go #1; two starts #1, #2, #3; test world: rod constructor #1; test world: smelters #1, #2, #3; generators: fuel generator #2.",
+    "Facts: producer output blocked is pinned on the item that is short (Empty Canister) in all 3 answers, with no step that follows. Both attempts at naming the blocked output (steps 143, 145) were dropped on the cause check, while step 145's way sentence got one answer of three right. Rerun it with the term in the sentence (\"... so their output is blocked: their Water can't leave\") and judge it. Answers: producer output blocked #1, #2, #3.",
+    "Loop: the cause check passes 22 answers the judge finds unfaithful: the model names the term, often copied from the description, and then says something against it. A change aimed at faithfulness (as #113, #114, #115 and #116 were) can't be told from noise by the code checks; keep or drop such a change on a judged run of the cases it touches. Answers: too few producers #1, #2; producer output blocked #1, #2, #3; unknown supply #1, #3; nothing brings it #1, #3; without a recipe #1, #2, #3; unclear #1, #3; too few consumers #1, #2; supplied by others #1, #2, #3; test world: smelters #1, #2, #3."
+  ]
 }
