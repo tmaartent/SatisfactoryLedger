@@ -490,3 +490,7 @@ icons.json
 
 # The map tool writes its node table here by default (ADR-0015); the copy the tests use is in the Catalog tests' Fixtures.
 /resource-nodes.json
+
+# Claude Code: agents' worktrees and personal settings
+.claude/worktrees/
+.claude/settings.local.json
