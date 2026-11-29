@@ -1,4 +1,4 @@
-# Step 139 · A starved consumer names what it lacks (dropped)
+# Step 139 · A starved consumer names what it lacks (dropped, then kept)
 
 Issue #111, of spec #109 (ADR-0035): the judge's proposal 1 (step 137). Branch `feat/starved-names`, on `feat/judge-proposals`. Run by the loop per proposal: one change, one eval run. A check fell, so the change is reverted, the run isn't committed and the proposal goes back to the owner.
 
@@ -42,3 +42,27 @@ Qwen (`qwen2.5:7b`) on the GPU, every case, 3 repeats (`2026-11-29T09-54-59Z`, n
 - **Options:** run again to tell the noise from the fall, keep the `shortOf` change without the description edit, or raise the repeats for this kind of decision.
 
 **Test run:** `dotnet test SatisfactoryLedger.slnx` passed after the revert, 1473 of 1473 (Docker running), guardrails included.
+
+## Second attempt (kept)
+
+Branch `feat/starved-names-2`, on `feat/judge-proposals`. Steps 140 and 141 changed the rule since the first attempt: keep or drop is now judged on the cases whose prompt the change touched, pooled, against the previous committed run, with a confirm run if a pooled rate falls.
+
+- **The change:** commit `753067c` reapplied as it was, with its two tests written first (`ExplanationTests.Names_the_inputs_a_starved_consumer_lacks_without_their_numbers`, `TraceToolsTests.Describes_what_a_starved_consumer_lacks_by_name_alone`). Both failed before the change and passed after.
+- **The run:** Qwen (`qwen2.5:7b`) on the GPU, every case, 3 repeats (`2026-11-29T11-02-50Z`), held to the control run `2026-11-29T10-06-49Z` (step 140). It is committed and written as the baseline with `--baseline`.
+- **The changed cases**, 7 of 19, each reaching the model through `trace_downstream`'s description or a `shortOf`: *too few consumers*, *supplied by others*, *consumer starved*, *storage full*, *nowhere to go*, *no drone refuels here*, *test world: smelters*. The `trace_upstream` cases read the same prompt as before, so they stay out of the pool.
+
+| Check | Pooled before | Pooled after |
+|---|---|---|
+| numbers | 100% | 100% |
+| names | 86% | 86% |
+| cause | 81% | 86% |
+| panel | 100% | 100% |
+| sentences | 100% | 100% |
+
+- **The one case that moved:** *nowhere to go*, cause 2/3 to 3/3. *test world: smelters*, the fall in the first attempt, kept cause at 3/3. *storage full* stays at names 0/3 (step 136's weak point), and *consumer starved* stays at cause 0/3, as in the control run.
+- **Confirm run:** none needed, because no pooled rate fell.
+- **Verdict:** *Keep: no check's pooled rate fell.*
+- **Overall rates** (every case, against the control run): numbers 100%, names 92.98%, cause 84.21% (from 89.47%), panel 100%, sentences 96.49% (from 92.98%). The fall in cause comes from cases the change didn't touch (*generators: fuel generator*, *two starts*, *unclear*, *unknown supply*, *nothing brings it*), which the guardrail calls flaky.
+- **For the owner:** the *consumer starved* answers now name Screws, the input that's missing, but all three still fail *cause*. They say the Constructors are "output blocked because they lack Screws", when it is the Assembler that lacks them. That is the same 0/3 as before the change, so the check doesn't measure what the proposal fixed.
+
+**Test run:** `dotnet test SatisfactoryLedger.slnx` passed, 1489 of 1489 (Docker running), with the guardrails checking the new run.
