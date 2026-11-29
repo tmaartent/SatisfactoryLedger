@@ -464,13 +464,11 @@
           "checks": {
             "numbers": true,
             "names": true,
-            "cause": false,
+            "cause": true,
             "panel": true,
             "sentences": true
           },
-          "why": {
-            "cause": "The cause isn't named: producer output blocked."
-          },
+          "why": {},
           "judgement": null
         },
         {
@@ -509,13 +507,11 @@
       "passRates": {
         "numbers": 1,
         "names": 1,
-        "cause": 0.6667,
+        "cause": 1,
         "panel": 1,
         "sentences": 1
       },
-      "flaky": [
-        "cause"
-      ],
+      "flaky": [],
       "promptFingerprint": "ac9dab455331d087fb34036a91693ace6113f61f3ebd3af2b2b7a061bd8a933d"
     },
     {
@@ -700,26 +696,22 @@
           "checks": {
             "numbers": true,
             "names": true,
-            "cause": false,
+            "cause": true,
             "panel": true,
             "sentences": true
           },
-          "why": {
-            "cause": "The cause isn't named: nothing brings it."
-          },
+          "why": {},
           "judgement": null
         }
       ],
       "passRates": {
         "numbers": 1,
         "names": 1,
-        "cause": 0.6667,
+        "cause": 1,
         "panel": 1,
         "sentences": 1
       },
-      "flaky": [
-        "cause"
-      ],
+      "flaky": [],
       "promptFingerprint": "b522bbcb04bf1493d6a4189d5124936cfbc82e66b1bb846f85bbd26362910334"
     },
     {
@@ -2008,7 +2000,7 @@
   "passRates": {
     "numbers": 1,
     "names": 0.9474,
-    "cause": 0.8772,
+    "cause": 0.9123,
     "panel": 1,
     "sentences": 0.9298
   },

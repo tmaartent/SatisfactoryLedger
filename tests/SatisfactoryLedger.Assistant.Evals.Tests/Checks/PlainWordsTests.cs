@@ -70,6 +70,38 @@ public class PlainWordsTests
         Assert.True(PlainWords.FromGlossary().Says(text, term));
     }
 
+    /// <summary>The owner's decision (2026-11-29) on the answers of the next-step run (step 147): each from an answer.</summary>
+    [Theory]
+    [InlineData("There are not enough Smelter machines producing Iron Ingot.", "too few producers")]
+    [InlineData("The Empty Canisters they produce are not getting away from the building.", "producer output blocked")]
+    [InlineData("The Turbofuel produced by the Packager machines can't get away.", "producer output blocked")]
+    [InlineData("The ledger finds no source brings it.", "nothing brings it")]
+    [InlineData("There is no supply of Iron Ingot available.", "nothing brings it")]
+    [InlineData("The Iron Ingot is not being brought to the Conveyor Belt Mk.1.", "nothing brings it")]
+    [InlineData("Nothing is bringing it to the belt.", "nothing brings it")]
+    [InlineData("There are too few Constructor machines running at full speed on all that's sent.", "too few consumers")]
+    [InlineData("The Conveyor Belt Mk.1 at the output is leading to nothing.", "nowhere to go")]
+    [InlineData("The Conveyor Belt Mk.1 at the output is connected to nowhere.", "nowhere to go")]
+    [InlineData("A drone does not refuel at the Drone Port.", "no drone refuels here")]
+    [InlineData("A drone doesn't refuel at the Drone Port.", "no drone refuels here")]
+    public void A_fair_wording_beside_a_next_step_says_its_cause(string text, string term)
+    {
+        Assert.True(PlainWords.FromGlossary().Says(text, term));
+    }
+
+    /// <summary>
+    /// Not supplied says nothing brings it, not that the supply isn't known; and the machines asked about lacking an
+    /// input puts the lack on the wrong machines (step 147).
+    /// </summary>
+    [Theory]
+    [InlineData("The Screws are not being supplied to the Storage Container.", "unknown supply")]
+    [InlineData("The Storage Container is unable to supply Screws.", "unknown supply")]
+    [InlineData("The Constructor (Iron Plate) machines are output blocked because they lack Screws.", "consumer starved")]
+    public void A_wording_of_another_cause_does_not_say_this_one(string text, string term)
+    {
+        Assert.False(PlainWords.FromGlossary().Says(text, term));
+    }
+
     /// <summary>A producer blocked on its input is another cause (the owner, 2026-11-29).</summary>
     [Fact]
     public void Producers_are_blocked_does_not_say_producer_output_blocked()
