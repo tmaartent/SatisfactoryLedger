@@ -62,9 +62,19 @@ internal static class Program
 
         // What CI will say of it once committed.
         Report(results, run.PromptFingerprint);
-        Console.WriteLine(previous is null
-            ? "No previous committed run to compare with: nothing to keep or drop."
-            : string.Join(Environment.NewLine, RunComparison.Of(Path.GetFileName(previous), EvalResults.ReadRun(previous), run).Verdict()));
+        if (previous is null)
+        {
+            Console.WriteLine("No previous committed run to compare with: nothing to keep or drop.");
+            return 0;
+        }
+
+        // A confirm run is only judged, never written: the run above, as it is, is the one a kept change commits.
+        RunComparison comparison = await RunComparison.JudgeAsync(Path.GetFileName(previous), EvalResults.ReadRun(previous), run, pooled =>
+        {
+            Console.WriteLine($"A pooled rate fell: the confirm run, of {pooled.Count} case(s).");
+            return EvalRunner.RunAsync([.. pooled.Select(EvalCases.Named)], model, options.Model, options.Repeats, cancellation.Token);
+        });
+        Console.WriteLine(string.Join(Environment.NewLine, comparison.Verdict()));
         return 0;
     }
 
