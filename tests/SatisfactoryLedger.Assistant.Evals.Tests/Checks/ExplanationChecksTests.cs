@@ -39,14 +39,12 @@ public class ExplanationChecksTests
 
     private const string ScrewsStart = "In the model, the Assembler is short of Screws from a Storage Container. Its supply is unknown, so look at what fills it.";
 
-    private static bool PassesTwoStarts(Check check, string explanation) =>
-        Assert.Single(ExplanationChecks.Grade(explanation, TwoStarts, Words), outcome => outcome.Check == check).Passed;
-
     private const string Fair =
         "In the model, the Constructor (Iron Plate) machines are short of Iron Ingot: the Smelter makes too little. Build another Smelter beside it.";
 
-    private static bool Passes(Check check, string explanation) =>
-        Assert.Single(ExplanationChecks.Grade(explanation, TooFewSmelters, Words), outcome => outcome.Check == check).Passed;
+    /// <summary>Whether the explanation passes the check, on the facts given: one smelter too few when left out.</summary>
+    private static bool Passes(Check check, string explanation, JsonElement? facts = null, PlainWords? words = null) =>
+        Assert.Single(ExplanationChecks.Grade(explanation, facts ?? TooFewSmelters, words ?? Words), outcome => outcome.Check == check).Passed;
 
     [Fact]
     public void An_explanation_in_words_passes_the_numbers_check()
@@ -97,7 +95,7 @@ public class ExplanationChecksTests
         const string qwen = "The Constructor (Iron Plate) machines are short of Iron Ingot because there are too few Smelter machines producing Iron Ingot. "
             + "The Smelter machines run at full speed and all of their output arrives at the Constructor machines, but there aren't enough of them to meet the demand.";
 
-        Assert.True(Assert.Single(ExplanationChecks.Grade(qwen, TooFewSmelters, PlainWords.FromGlossary()), outcome => outcome.Check == Check.Cause).Passed);
+        Assert.True(Passes(Check.Cause, qwen, words: PlainWords.FromGlossary()));
     }
 
     [Fact]
@@ -157,9 +155,8 @@ public class ExplanationChecksTests
             }
             """).RootElement;
 
-        CheckOutcome sentences = Assert.Single(ExplanationChecks.Grade($"{Fair}\n\nNothing brings Iron Ore. Build a Miner.", twoStarts, Words), outcome => outcome.Check == Check.Sentences);
-        Assert.True(sentences.Passed);
-        Assert.False(Assert.Single(ExplanationChecks.Grade($"{Fair} Nothing brings Iron Ore. Build a Miner.", twoStarts, Words), outcome => outcome.Check == Check.Sentences).Passed);
+        Assert.True(Passes(Check.Sentences, $"{Fair}\n\nNothing brings Iron Ore. Build a Miner.", twoStarts));
+        Assert.False(Passes(Check.Sentences, $"{Fair} Nothing brings Iron Ore. Build a Miner.", twoStarts));
     }
 
     [Fact]
@@ -167,8 +164,8 @@ public class ExplanationChecksTests
     {
         string answer = $"{PlatesStart}\n\n{ScrewsStart}";
 
-        Assert.True(PassesTwoStarts(Check.Names, answer));
-        Assert.True(PassesTwoStarts(Check.Cause, answer));
+        Assert.True(Passes(Check.Names, answer, TwoStarts));
+        Assert.True(Passes(Check.Cause, answer, TwoStarts));
     }
 
     /// <summary>Step 65: one start picked out of several and told twice, the other start's names only in passing.</summary>
@@ -177,7 +174,7 @@ public class ExplanationChecksTests
     {
         const string inPassing = "In the model, the Assembler is short of Iron Plate, not of Screws from the Storage Container. The Constructor makes too little.";
 
-        Assert.False(PassesTwoStarts(Check.Names, $"{inPassing}\n\n{PlatesStart}"));
+        Assert.False(Passes(Check.Names, $"{inPassing}\n\n{PlatesStart}", TwoStarts));
     }
 
     /// <summary>Step 65: causes merged into one paragraph, and the other start's paragraph left without its own.</summary>
@@ -187,6 +184,6 @@ public class ExplanationChecksTests
         const string merged = "In the model, the Assembler is short of Iron Plate: the Constructor makes too little, and the supply is unknown. Look at both.";
         const string withoutCause = "In the model, the Assembler is short of Screws from a Storage Container. Look at the Storage Container.";
 
-        Assert.False(PassesTwoStarts(Check.Cause, $"{merged}\n\n{withoutCause}"));
+        Assert.False(Passes(Check.Cause, $"{merged}\n\n{withoutCause}", TwoStarts));
     }
 }
