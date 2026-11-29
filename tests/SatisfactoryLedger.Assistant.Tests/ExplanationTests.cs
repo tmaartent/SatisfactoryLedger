@@ -83,18 +83,6 @@ public class ExplanationTests
     }
 
     [Fact]
-    public async Task Tells_the_model_to_keep_the_next_step_in_its_cause_s_paragraph_with_no_blank_lines()
-    {
-        var chat = new FakeChatClient(Explanation);
-        await using var server = await AssistantTestServer.StartAsync(new FakeLedger().Answer("trace_upstream", ShortageTrace), chat);
-
-        await ExplainAsync(server, StarvedConstructors);
-
-        string rules = Assert.Single(chat.Messages, message => message.Role == ChatRole.System).Text;
-        Assert.Contains("Keep the next step in the same paragraph as its cause: no blank lines.", rules, StringComparison.Ordinal);
-    }
-
-    [Fact]
     public async Task Gives_the_model_each_cause_by_the_ledger_s_term_alone_so_it_does_not_repeat_the_code()
     {
         var chat = new FakeChatClient(Explanation);

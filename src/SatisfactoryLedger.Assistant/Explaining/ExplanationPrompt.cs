@@ -27,7 +27,6 @@ internal static class ExplanationPrompt
           Say in words what is short, full or left over, and where.
         - The facts give one start. Say its cause in the ledger's term the facts give it ("taken by others") and the
           item it concerns, then one next step the player can take. Never write the tool's names for the causes.
-        - Keep the next step in the same paragraph as its cause: no blank lines.
         - A start with a nextStep: that is the next step for it. Give it as written, and suggest no other belt, lift or pipe.
         - Each start's way says what the machines asked about lack (or can't get away) and how that leads to the start.
           Name what they lack first, as the way does; don't skip to the start's item.
