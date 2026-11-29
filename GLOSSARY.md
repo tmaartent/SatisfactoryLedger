@@ -13,6 +13,9 @@ An item extracted from the world: ores, limestone, coal, SAM, water, crude oil, 
 **Recipe**:
 The game's input amounts, output amounts and cycle time for one building type. It may be an *alternate* recipe.
 
+**Secondary Output**:
+An output of a recipe that isn't its main product, such as Heavy Oil Residue from Plastic. Not a **Byproduct**, which a blueprint's designer declares.
+
 **Building**:
 A production machine type that runs a recipe: Smelter, Constructor, Assembler, Refinery and the like.
 
@@ -235,6 +238,9 @@ Whether a snapshot's analysis is ready: *pending* until it's computed, *ready*, 
 
 **Finding**:
 Something the analysis reports about a snapshot, with where it stands in the game: every machine and why one runs below 100%, a bottleneck, unused supply, or a source of unknown rate and how long its stock lasts (BR-A9, BR-A11 to A13).
+
+**Design Risk**:
+A pattern in a pipe network that the Pipeline Manual says will fail, named by its rule and page, whether or not it fails in this snapshot. Not a **Finding**: a finding says how the snapshot runs.
 
 **Utilisation**:
 The share of 100% a machine runs at: the lowest of what its inputs supply and its outputs take (BR-A1).
