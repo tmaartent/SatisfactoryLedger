@@ -14,6 +14,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The glossary, inside the assembly: the explanation quotes its cause terms' meanings (spec #109). A glossary edit
+         then changes what the model reads, and so the fingerprint (ADR-0035). -->
+    <EmbeddedResource Include="..\..\GLOSSARY.md" LogicalName="GLOSSARY.md" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="SatisfactoryLedger.Assistant.Tests" />
     <!-- The eval set calls the explaining code itself, so the prompt it grades is the real one (ADR-0035). -->
     <InternalsVisibleTo Include="SatisfactoryLedger.Assistant.Evals" />
