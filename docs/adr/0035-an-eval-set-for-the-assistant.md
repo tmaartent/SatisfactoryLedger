@@ -11,7 +11,7 @@ A change to the prompt or to the facts' wording can make the explanations worse,
 ## Decision
 - **Explain a finding only, with Qwen 2.5 7B only, and no Claude API,** neither as the model under test nor as the judge *(decided 2026-11-28)*. The set is built so another feature can add its own cases later.
 - **The cases** *(decided 2026-11-28)*: each is a finding with its facts and a known answer, the starts its trace gives.
-  - *Predictable*: one per cause term, from a small world built in code, with its analysis set by hand.
+  - *Predictable*: one per cause term, from a small world built in code, with its analysis set by hand; and one whose finding has two starts with causes of their own, for step 65's lessons (step 135).
   - *Advanced*: from the stored test worlds (`Development.sav`, `Generators.sav`) and their stored analyses.
   - Never from the owner's live saves, so a case means the same thing next month.
 - **Its own module, run on demand,** `tools/SatisfactoryLedger.Assistant.Evals`, a console app *(decided 2026-11-28)*:
@@ -23,6 +23,7 @@ A change to the prompt or to the facts' wording can make the explanations worse,
   - *numbers*: no number outside the names the facts give (the Assistant's own number check, step 64);
   - *names*: the start's item, and its buildings and recipes, as the facts give them;
   - *cause*: named by its glossary term or one of its **In plain words** wordings;
+  - with several starts, *names* and *cause* look for each start in its own paragraph, in the trace's order (step 135);
   - *panel*: no positions, and no list of the starts;
   - *sentences*: two or three per start.
 - **The cause wordings are glossary content** *(decided 2026-11-28)*: an **In plain words:** line per cause term in `GLOSSARY.md`, which the checks read. A fair answer the glossary doesn't cover is settled by extending the glossary, never the eval.
