@@ -20,8 +20,8 @@ internal sealed class TraceTools(LedgerClient ledger, SnapshotChoice snapshots, 
         "Where the shortage of starved machines starts. Follows what the machines of a building (and recipe) are short of upstream, through " +
         "producers that are starved themselves, to the first cause. Each start gives its cause as a code and, in causeTerm, as the ledger's " +
         $"term: {TraceCauses.TooFewProducers} (they run at full speed and all of it arrives), {TraceCauses.Bottleneck} (a belt, lift or pipe " +
-        $"at capacity; {MoreCapacityText}), {TraceCauses.SourceAtLimit} (a miner or extractor gives all it can), {TraceCauses.TakenByOthers} (the producers make " +
-        $"enough for the machines asked about, but other machines get part of it first), {TraceCauses.ProducerOutputBlocked} (the producers can't get " +
+        $"at capacity; {MoreCapacityText}), {TraceCauses.SourceAtLimit} (a miner or extractor gives all it can), {TraceCauses.TakenByOthers} (enough is made, but " +
+        $"other machines get part of it first; 'others' says who and how much), {TraceCauses.ProducerOutputBlocked} (the producers can't get " +
         $"their own output away), {TraceCauses.UnknownSupply} (a station or container), {TraceCauses.NothingBringsIt}, " +
         $"{TraceCauses.WithoutARecipe}, {TraceCauses.Unclear}. Each start comes with the path of steps from the machines asked about.")]
     public Task<TraceAnswer> TraceUpstreamAsync(
