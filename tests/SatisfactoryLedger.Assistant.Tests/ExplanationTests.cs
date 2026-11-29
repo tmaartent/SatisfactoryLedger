@@ -388,36 +388,6 @@ public class ExplanationTests
     }
 
     [Fact]
-    public async Task Quotes_the_glossary_s_meaning_of_each_cause_the_upstream_trace_can_answer_with()
-    {
-        var chat = new FakeChatClient(Explanation);
-        await using var server = await AssistantTestServer.StartAsync(new FakeLedger().Answer("trace_upstream", ShortageTrace), chat);
-
-        await ExplainAsync(server, StarvedConstructors);
-
-        string system = Assert.Single(chat.Messages, message => message.Role == ChatRole.System).Text;
-        Assert.Contains("- taken by others: enough is made, but other machines get part of it first.", system, StringComparison.Ordinal);
-        Assert.Contains("- unknown supply: a station or container, of which the save doesn't say what it supplies.", system, StringComparison.Ordinal);
-        Assert.Contains("- without a recipe: a machine on the line has no recipe set.", system, StringComparison.Ordinal);
-        Assert.DoesNotContain("- supplied by others:", system, StringComparison.Ordinal);
-        Assert.DoesNotContain("In plain words", system, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public async Task Quotes_the_glossary_s_meaning_of_each_cause_the_downstream_trace_can_answer_with()
-    {
-        var chat = new FakeChatClient("The Smelter makes more Iron Ingot than its consumers take.");
-        await using var server = await AssistantTestServer.StartAsync(new FakeLedger().Answer("trace_downstream", BlockageTrace), chat);
-
-        await ExplainAsync(server, new { snapshotId = "s1", building = "Build_SmelterMk1_C", limit = "outputBlocked" });
-
-        string system = Assert.Single(chat.Messages, message => message.Role == ChatRole.System).Text;
-        Assert.Contains("- supplied by others: the consumers run at full speed, partly on what other producers send them.", system, StringComparison.Ordinal);
-        Assert.Contains("- consumer starved: the consumers are short of another input, so they take no more of this one.", system, StringComparison.Ordinal);
-        Assert.DoesNotContain("- taken by others:", system, StringComparison.Ordinal);
-    }
-
-    [Fact]
     public async Task Traces_an_output_blocked_finding_downstream()
     {
         var chat = new FakeChatClient("The Smelter makes more Iron Ingot than its consumers take.");

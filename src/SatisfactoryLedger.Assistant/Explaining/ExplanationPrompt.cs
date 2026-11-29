@@ -59,8 +59,7 @@ internal static class ExplanationPrompt
     /// <summary>
     /// The question about one of the trace's starts. With two starts in one prompt, a small model merged them into one
     /// cause that neither gives: "Iron Ore taken by others" from "nothing brings Iron Ore" and "Iron Ingot taken by
-    /// others" (asked 2026-11-22). So each start is asked about on its own. After the tool's description, the glossary's
-    /// meaning of each cause the trace can answer with: told none, a small model read some backwards (step 137).
+    /// others" (asked 2026-11-22). So each start is asked about on its own.
     /// </summary>
     public static IReadOnlyList<ChatMessage> For(HeldBack limit, ToolCall facts, int start)
     {
@@ -74,14 +73,7 @@ internal static class ExplanationPrompt
             The facts, from {facts.Tool}:
             {ForTheModel(facts.Answer, start)}
             """;
-        string system = $"""
-            {Rules}
-            {facts.Description}
-
-            What each cause means, in the ledger's glossary:
-            {CauseGlossary.Embedded.Quote(limit)}
-            """;
-        return [new ChatMessage(ChatRole.System, system), new ChatMessage(ChatRole.User, question)];
+        return [new ChatMessage(ChatRole.System, $"{Rules}\n{facts.Description}"), new ChatMessage(ChatRole.User, question)];
     }
 
     /// <summary>
