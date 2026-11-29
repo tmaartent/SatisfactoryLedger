@@ -9,4 +9,5 @@ internal sealed record TraceStartResponse(
     double PerMinute,
     IReadOnlyList<TraceGroupResponse> Others,
     IReadOnlyDictionary<string, double> ShortOf,
+    IReadOnlyDictionary<string, double>? CannotLeave,
     MoreCapacityResponse? MoreCapacity);
