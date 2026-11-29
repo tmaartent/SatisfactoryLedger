@@ -301,7 +301,7 @@ Each term, with **In plain words:** how an explanation may also say it (ADR-0035
 - *without a recipe*: a machine on the line has no recipe set. **In plain words:** "no recipe", "recipe isn't set", "recipe is not set".
 - *unclear*: the trace found no reason. **In plain words:** "not clear", "no clear reason", "no clear cause", "found no reason", "can't tell why".
 - *too few consumers*: the consumers run at full speed on all that's sent, and take no more. **In plain words:** "not enough consumers", "more consumers", "not enough machines take", "take too little", "can't take all", "can't use all".
-- *supplied by others*: the consumers run at full speed, partly on what other producers send them. **In plain words:** "also supplied by", "other producers supply", "also take from other", "also get it from other", "also fed by".
+- *supplied by others*: the consumers also take this item from other producers, so they take less of it from the blocked machines. **In plain words:** "also supplied by", "other producers supply", "also take from other", "also get it from other", "also fed by".
 - *consumer starved*: the consumers are short of another input, so they take no more of this one. **In plain words:** "starved of", "short of another input", "lack another input", "missing another input", "short of an input".
 - *storage full*: the line ends in a full container or station. **In plain words:** "is full", "full container", "full station".
 - *nowhere to go*: the line ends at nothing, or at a machine that doesn't take the item. **In plain words:** "goes nowhere", "leads nowhere", "ends at nothing", "no line out", "isn't connected", "not connected".
