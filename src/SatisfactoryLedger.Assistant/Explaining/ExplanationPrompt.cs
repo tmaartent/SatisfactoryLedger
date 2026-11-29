@@ -85,7 +85,7 @@ internal static class ExplanationPrompt
     /// A bottleneck's more capacity is a sentence, its nextStep: given the tier, lines and rate, a small model took the
     /// rate for the belt's capacity and the lines for how many there are now. The panel shows the lines and the rate.
     /// A start's path is a sentence too, its way: given the steps, a small model skipped from the machines asked about
-    /// to the start's item. A starved consumer's shortOf keeps the names of what it lacks, without their shares.
+    /// to the start's item.
     /// </summary>
     private static string ForTheModel(JsonElement answer, int start)
     {
@@ -122,12 +122,6 @@ internal static class ExplanationPrompt
                 {
                     properties.Remove("moreCapacity");
                     properties["nextStep"] = NextStep(more, properties["at"]?[0]?["building"]?.GetValue<string>());
-                }
-
-                // What a starved consumer lacks, by name: its shares are numbers, and dropping them left it empty.
-                if (properties["shortOf"] is JsonObject lacks)
-                {
-                    properties["shortOf"] = new JsonArray([.. lacks.Select(lack => JsonValue.Create(lack.Key))]);
                 }
 
                 if (properties["causeTerm"] is JsonValue term && term.TryGetValue(out string? words))
