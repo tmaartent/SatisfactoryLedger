@@ -14,6 +14,7 @@ namespace SatisfactoryLedger.Assistant.Evals.Results;
 /// falls in the confirm run too.
 /// </summary>
 /// <param name="Previous">The previous run's name, for the verdict.</param>
+/// <param name="Changed">The cases of this run whose prompt changed, in this run's order; the verdict names them.</param>
 /// <param name="Pooled">The changed cases the previous run has, whose answers the rates pool.</param>
 /// <param name="Rates">Per check, the pooled rate in the previous run and in this one; none when nothing is pooled.</param>
 /// <param name="Confirm">Per check, the pooled rate in the previous run and in the confirm run; none when none was made.</param>

@@ -38,6 +38,12 @@ internal static class ExplanationPrompt
         The tool's own description of what it answers:
         """;
 
+    /// <summary>The API's cause code for a start without a recipe, as <c>TraceCause</c> is written in JSON.</summary>
+    private const string NoRecipeCause = "noRecipe";
+
+    /// <summary>What a start without a recipe says at its machines: they have no recipe set (step 142).</summary>
+    private const string NoneSet = "none set";
+
     /// <summary>
     /// The fingerprint of what a model reads (ADR-0035): a hash of every message of the prompts given, each with its role,
     /// so the rules, the question, the tool's description and the facts as rewritten here all count. An eval run records
@@ -133,12 +139,12 @@ internal static class ExplanationPrompt
                 }
 
                 // Which recipe is missing: the start's own machines have none set.
-                if (properties["cause"] is JsonValue code && code.TryGetValue(out string? cause) && cause == "noRecipe"
+                if (properties["cause"] is JsonValue code && code.TryGetValue(out string? cause) && cause == NoRecipeCause
                     && properties["at"] is JsonArray unset)
                 {
                     foreach (JsonObject group in unset.OfType<JsonObject>().Where(group => group["recipe"] is null))
                     {
-                        group["recipe"] = "none set";
+                        group["recipe"] = NoneSet;
                     }
                 }
 
