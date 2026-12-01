@@ -79,13 +79,20 @@ internal static class FlowRules
         }
 
         int twoFluidOutputs = world.Snapshot.Recipes.Count(recipe => recipe.Outputs.Count(output => world.Fluids.Contains(output.Item)) >= 2);
+        HashSet<string> fluids = [.. world.Catalog.Copy.Items.Where(item => item.IsFluid).Select(item => item.Id)];
+        List<string> inGame =
+        [
+            .. world.Catalog.Copy.Recipes.Where(recipe => recipe.Outputs.Count(output => fluids.Contains(output.ItemId)) >= 2)
+                .Select(recipe => $"{world.Catalog.NameOf(recipe.Id)}: {string.Join(", ", recipe.Outputs.Select(output => world.Catalog.NameOf(output.ItemId)))}"),
+        ];
         return new RuleResult(
             "33 (p. 14)", "A secondary output fed back", hits.Count, "networks",
             [.. hits.Select(hit => new Hit(hit.Secondary, FormattableString.Invariant(
                 $"{world.Catalog.NameOf(hit.Fluid)}: {world.Describe(world.Feeds.First(feed => feed.Pipe == hit.Secondary).Building)} and others put in {hit.Supply:0}, inputs take {hit.Demand:0} m³/min")))],
             [
                 $"{fedBySecondary} networks a secondary output feeds.",
-                $"Recipes in the save with two fluid outputs, to check \"main product is the first output\" on: {twoFluidOutputs}.",
+                $"Recipes with two fluid outputs, to check \"the main product is the first output\" on: {twoFluidOutputs} in the save; "
+                    + $"in the Docs file, outputs in mProduct order: {(inGame.Count == 0 ? "none" : string.Join("; ", inGame))}.",
             ]);
     }
 

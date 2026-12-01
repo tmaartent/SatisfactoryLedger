@@ -193,6 +193,12 @@ internal sealed class PipeWorld
             : null;
     }
 
+    /// <summary>What a network's outputs put in per minute of the fluid it carries, at their clock speeds; 0 when not known.</summary>
+    public double SupplyOf(IReadOnlySet<string> network) => FluidOf(network) is { } fluid
+        ? Feeds.Where(feed => network.Contains(feed.Pipe)).Select(feed => feed.Building).Distinct()
+            .Sum(building => OutputRates(building).GetValueOrDefault(fluid))
+        : 0;
+
     /// <summary>The fluids a building can put out: its recipe's fluid outputs, or the fluid its extractor pumps.</summary>
     public IEnumerable<string> FluidsPutOut(string building) =>
         OutputRates(building).Keys.Where(Fluids.Contains);

@@ -20,7 +20,7 @@ internal static class HeadLiftRules
         Dictionary<string, double> max = PipeReach.Reaches(world, ReachScenario.Max(BufferFill.AsSaved), gas);
         Dictionary<string, double> maxNoBuffers = PipeReach.Reaches(world, ReachScenario.Max(BufferFill.None), gas);
         Dictionary<string, double> maxFull = PipeReach.Reaches(world, ReachScenario.Max(BufferFill.Full), gas);
-        Dictionary<string, double> maxPowered = PipeReach.Reaches(world, ReachScenario.Max(BufferFill.AsSaved, unpoweredPumpsLift: true), gas);
+        Dictionary<string, double> maxUnpowered = PipeReach.Reaches(world, ReachScenario.Max(BufferFill.AsSaved, unpoweredPumpsLift: false), gas);
 
         HashSet<string> Short(Dictionary<string, double> reaches) =>
         [
@@ -28,7 +28,7 @@ internal static class HeadLiftRules
                 .Select(segment => segment.Id),
         ];
 
-        yield return Rule6(world, segments, gas, maxPowered, max);
+        yield return Rule6(world, segments, gas, max, maxUnpowered);
         yield return Rule10(
             world,
             segments,

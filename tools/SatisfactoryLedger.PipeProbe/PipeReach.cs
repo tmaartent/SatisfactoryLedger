@@ -2,7 +2,7 @@ namespace SatisfactoryLedger.PipeProbe;
 
 /// <summary>
 /// How high fluid reaches in each piece, as BR-A22's <c>HeadLift.Reaches</c> walks it, with what each scenario changes:
-/// the lift of an output and of a pump, pumps without power, fluid buffers as sources, one-way valves. A copy for the
+/// the lift of an output and of a pump, pumps without power, fluid buffers as sources. A copy for the
 /// probe: the spec puts the changes into the domain.
 /// </summary>
 internal static class PipeReach
@@ -35,17 +35,16 @@ internal static class PipeReach
         {
             if (!world.Pieces.TryGetValue(next.Piece, out var piece)
                 || carryingGas.Contains(next.Piece)
-                || (OneWay(piece, scenario) && piece.PumpsInto == next.From && next.From is not null)
+                || (PipeWorld.IsPump(piece) && piece.PumpsInto == next.From && next.From is not null)
                 || (reaches.TryGetValue(next.Piece, out double reached) && reached >= next.Reach))
             {
                 continue;
             }
 
             reaches[next.Piece] = next.Reach;
-            if (OneWay(piece, scenario) && piece.PumpsInto is { } outlet)
+            if (PipeWorld.IsPump(piece) && piece.PumpsInto is { } outlet)
             {
-                double lift = PipeWorld.IsPump(piece) ? LiftOf(piece, scenario, designLifts) : 0;
-                flowing.Enqueue((outlet, Math.Max(next.Reach, PipeWorld.TopOf(piece) + lift), piece.Id));
+                flowing.Enqueue((outlet, Math.Max(next.Reach, PipeWorld.TopOf(piece) + LiftOf(world, piece, scenario, designLifts)), piece.Id));
                 continue;
             }
 
@@ -70,10 +69,7 @@ internal static class PipeReach
         .. world.Networks.Where(network => network.Any(id => world.Pieces[id].Contents?.Keys.Any(world.Gases.Contains) == true)).SelectMany(network => network),
     ];
 
-    private static bool OneWay(World.Snapshots.BuildableDocument piece, ReachScenario scenario) =>
-        PipeWorld.IsPump(piece) || (scenario.ValvesOneWay && PipeWorld.IsValve(piece));
-
-    private static double LiftOf(World.Snapshots.BuildableDocument pump, ReachScenario scenario, IReadOnlyDictionary<string, decimal> designLifts)
+    private static double LiftOf(PipeWorld world, World.Snapshots.BuildableDocument pump, ReachScenario scenario, IReadOnlyDictionary<string, decimal> designLifts)
     {
         if (!scenario.UnpoweredPumpsLift && pump.HasPowerConnection == false)
         {
@@ -81,7 +77,7 @@ internal static class PipeReach
         }
 
         return scenario.UseMaxPumpLift
-            ? ProbeCatalog.PumpMaxLift.GetValueOrDefault(pump.ClassName)
+            ? world.Catalog.PumpMaxLift.GetValueOrDefault(pump.ClassName)
             : (double)designLifts.GetValueOrDefault(pump.ClassName);
     }
 }

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 
 using SatisfactoryLedger.Catalog.Contracts;
@@ -14,18 +15,12 @@ namespace SatisfactoryLedger.PipeProbe;
 /// </summary>
 /// <param name="Copy">Everything the Catalog knows; a snapshot keeps only what its save uses.</param>
 /// <param name="Names">Each item's, building's and recipe's in-game name, by class name.</param>
-internal sealed record ProbeCatalog(CatalogCopy Copy, IReadOnlyDictionary<string, string> Names)
+/// <param name="PumpMaxLift">
+/// Each pump's max head lift, its <c>mMaxPressure</c> in the Docs file (22 and 55 m): how high it lifts with no flow
+/// (rule 10 of the Pipeline Manual). Not in the Catalog yet; the spec adds it.
+/// </param>
+internal sealed record ProbeCatalog(CatalogCopy Copy, IReadOnlyDictionary<string, string> Names, IReadOnlyDictionary<string, double> PumpMaxLift)
 {
-    /// <summary>
-    /// Each pump's max head lift, its <c>mMaxPressure</c> in the Docs file (22 and 55 m): how high it lifts with no flow
-    /// (rule 10 of the Pipeline Manual). Not in the Catalog yet; the spec adds it.
-    /// </summary>
-    public static readonly IReadOnlyDictionary<string, double> PumpMaxLift = new Dictionary<string, double>(StringComparer.Ordinal)
-    {
-        ["Build_PipelinePump_C"] = 22,
-        ["Build_PipelinePumpMk2_C"] = 55,
-    };
-
     public static ProbeCatalog Load(string docsFile, string nodeTable)
     {
         using FileStream file = File.OpenRead(docsFile);
@@ -66,11 +61,31 @@ internal sealed record ProbeCatalog(CatalogCopy Copy, IReadOnlyDictionary<string
             names.TryAdd(id, name);
         }
 
-        return new ProbeCatalog(copy, names);
+        return new ProbeCatalog(copy, names, ReadMaxPressures(docsFile));
     }
 
     /// <summary>The in-game name of a class, or the class itself when the Docs file has none.</summary>
     public string NameOf(string? className) => className is null ? "?" : Names.GetValueOrDefault(className, className);
+
+    /// <summary>
+    /// Every class in the Docs file with an <c>mMaxPressure</c> above 0: the pumps. The Catalog's <c>PumpDto</c> doesn't
+    /// read it yet, so the probe reads the file's JSON itself.
+    /// </summary>
+    private static Dictionary<string, double> ReadMaxPressures(string docsFile)
+    {
+        using JsonDocument docs = JsonDocument.Parse(File.ReadAllText(docsFile));
+        Dictionary<string, double> lifts = new(StringComparer.Ordinal);
+        foreach (JsonElement entry in docs.RootElement.EnumerateArray().SelectMany(group => group.GetProperty("Classes").EnumerateArray()))
+        {
+            if (entry.TryGetProperty("mMaxPressure", out JsonElement pressure)
+                && double.TryParse(pressure.GetString(), NumberStyles.Float, CultureInfo.InvariantCulture, out double metres) && metres > 0)
+            {
+                lifts.TryAdd(entry.GetProperty("ClassName").GetString()!, metres);
+            }
+        }
+
+        return lifts;
+    }
 
     /// <summary>The node table the map tool writes (resource-nodes.json): which resource each node has, and how pure.</summary>
     private static List<CatalogResourceNode> ReadNodes(string nodeTable)
