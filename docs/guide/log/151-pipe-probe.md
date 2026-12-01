@@ -1,0 +1,56 @@
+# Step 151 · The pipe design probe
+
+The probe task on the map *Pipe design risks from the Pipeline Manual* (issue #105): count each manual rule chosen for the first spec on the owner's world, before the spec is written. Branch `feat/pipe-probe`. It finishes the save-reader commit parked there on 2026-11-29 (pump power lines, valve direction and flow limit, snapshot version 16).
+
+## What was built
+
+`tools/SatisfactoryLedger.PipeProbe`, a console tool run by hand:
+
+```bash
+dotnet run --project tools/SatisfactoryLedger.PipeProbe -- "<save>.sav" [samples per rule, default 5]
+```
+
+It reads the save with the app's `SaveFileReader`, makes the snapshot an import makes (`SnapshotDocument.Create`, through JSON and back), and runs eleven checks: rules 6, 7, 10, 14, 17, 20, 21, 23, 24 + 32, 30 and 33 of the Pipeline Manual, plus the count *Can a fluid model predict a pipe's fill order and overflow?* asked for (short networks with height gaps). It prints Markdown: per rule a count, notes that say how to read it, and sample places in metres to check in the game. Every hit says its network, and whether any fluid output feeds that network.
+
+The Catalog comes from the Docs file and the node table the Catalog's tests read (`en-US.json`, `resource-nodes.json`), turned into a `CatalogCopy` with the Catalog's own translator, as `CatalogQueries` turns its rows into contracts. A pump's max head lift (`mMaxPressure`, 22 and 55 m) isn't in the Catalog yet; the probe has the two numbers in `ProbeCatalog.PumpMaxLift`.
+
+## How
+
+| File | What it does |
+|---|---|
+| `ProbeCatalog.cs` | The Catalog from the Docs file, and the in-game names to point at things with. |
+| `PipeWorld.cs` | The snapshot's pipe networks indexed for the rules: links, which buildings feed a piece and which a piece feeds, heights, rates per minute from recipes, extractors and generators. One definition of a fluid output, as BR-A22 has it. |
+| `PipeReach.cs`, `ReachScenario.cs`, `BufferFill.cs` | A copy of BR-A22's walk (`HeadLift.Reaches`) with what the rules change: 12 m at an output and `mMaxPressure` at a pump (rule 10), an unpowered pump lifts 0 m (rule 6), a buffer lifts its fill times its height (rule 18), a valve is one-way. |
+| `HeadLiftRules.cs` | Rules 6, 10 and 17. |
+| `TopologyRules.cs` | Rules 7, 14, 20, 21, 23, and 24 with 32. |
+| `FlowRules.cs` | Rules 30 and 33, and the short networks with height gaps. |
+| `Hit.cs`, `RuleResult.cs`, `ShortCounts.cs`, `Program.cs` | What a check returns, and the report. |
+
+Outside the tool: `InternalsVisibleTo` for the probe in `SatisfactoryLedger.World.csproj` and `SatisfactoryLedger.Catalog.csproj`, and the project in `SatisfactoryLedger.slnx`.
+
+**Checked against the app:** the *today* scenario must give the app's own count of pipes short of head lift (`PipeHeadLifts.ToSpare`), and it does (4 = 4 on the owner's world). That's what showed the first version counted a fluid freight platform differently from BR-A22.
+
+## Technical choices to overrule
+
+- **No test project.** The probe is a measuring tool for one decision. The checks get written test-first when the spec moves them into the World module, and the probe's code is a draft for that. The "today = app" check above is its one cross-check.
+- **Where the probe has to interpret the ticket**, each is printed beside the count so it can be judged:
+  - **Rule 23**, a branch "leaves" a junction when its side reaches no fluid output. It "has a valve" when one comes before the next junction or buffer.
+  - **Rules 24 + 32**, "exactly one feeding pipe" became "a Mk.2 piece every path from the outputs to the inputs passes, in a network without a cycle, fed 600 m³/min or more, with two or more inputs". Gas networks are left out, as the map rules gases out.
+  - **Rule 17** takes the reach at the max head lift, with the other buffers as full as the save says.
+  - **Short networks** are those whose outputs, at their clock speeds, put in less than their inputs take. The height gap is between the inputs' pipe ends.
+- **Rule 18 uses each buffer's fill from the save.** The parking note thought it wasn't read, but the save reader already reads a buffer's fluid into `Stock`.
+
+## Design
+
+- **The module that owns the concept:** the World module, when the spec moves the checks in. Today the head lift is `World.Domain.Pipes.HeadLift` plus `World.Map.PipeHeadLifts`. The probe changes neither interface. It reads `SnapshotDocument` and copies `HeadLift.Reaches` into `PipeReach`, with the scenario's changes as parameters.
+- **The deletion test:** deleting the probe loses only the counts in issue #105's resolution comment. Nothing in the app calls it, and the CI only builds it. `PipeWorld` is the one deep piece: one class hides how a snapshot spreads a pipe network over buildables, connections and links. The spec's design-risk module will want the same thing, and this is a draft of it.
+- **`PipeReach` beside `HeadLift.Reaches`:** a duplicate on purpose, so the probe could try variants without touching the app's numbers. The spec decides which variant `HeadLift` takes, and then this copy goes.
+
+## .NET points
+
+| .NET / C# | Java / Spring |
+|---|---|
+| **`field` in a property (C# 14):** `public IReadOnlySet<string> Fed => field ??= …;` declares the property's backing field without naming it. `field` is that hidden field, so this computes once, on first read. | Java has no properties: a private field plus a getter that checks `if (fed == null)`, or Lombok's `@Getter(lazy = true)`. Kotlin's `by lazy` is closest. |
+| **`InternalsVisibleTo` for a tool:** a friend assembly sees every `internal` type, not a chosen few. The eval tool's architecture test (`EvalToolTests`) names the namespaces it may reach; the probe has no such test yet. | Java's module system can `opens`/`exports … to` a named module per package, which is finer grained than this per-assembly grant. |
+| **`using (FileStream file = …) { … }`:** the block form disposes the file at the closing brace, so the save is closed before the long work starts. `using var` would hold it until `Main` returns. | try-with-resources: `try (var file = new FileInputStream(…)) { … }`. |
+| **`FormattableString.Invariant($"…{x:0.0}")`:** formats an interpolated string with the invariant culture, so `45.1` doesn't print as `45,1` on a Dutch Windows. Plain `$"…"` uses the current culture. | `String.format(Locale.ROOT, "%.1f", x)`. |
