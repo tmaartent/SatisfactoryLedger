@@ -59,8 +59,10 @@ internal sealed record SnapshotDocument(
     /// 13 snapshot knows none.
     /// Version 15 added the fluid in pipes, pumps and junctions, which way each pump pushes, the Catalog's pumps and which
     /// fluids are gases, to estimate head lift (BR-A22); a version 14 snapshot knows none of them, and has no estimate.
+    /// Version 16 added whether a pump has a power line, and a valve's direction and flow limit (rules 6, 21 and 23 of the
+    /// Pipeline Manual); a version 15 snapshot knows none of them.
     /// </summary>
-    public const int CurrentVersion = 15;
+    public const int CurrentVersion = 16;
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
@@ -185,7 +187,7 @@ internal sealed record SnapshotDocument(
         {
             CurrentVersion => document,
             // Imported before stock, splitter rules and ports, or curves were read: everything else is the same.
-            2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13 or 14 => document with { Version = CurrentVersion },
+            2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13 or 14 or 15 => document with { Version = CurrentVersion },
             // Imported before rates were copied: it traces as before, but the flow analysis knows no rates.
             1 => document with { Version = CurrentVersion, Extractors = [], TransportTiers = [], ResourceNodes = [], Fluids = [] },
             _ => throw new NotSupportedException($"Snapshot document version {document.Version} is not supported"),
