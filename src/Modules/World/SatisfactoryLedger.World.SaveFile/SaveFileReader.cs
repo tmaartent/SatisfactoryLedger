@@ -162,7 +162,41 @@ public static class SaveFileReader
         {
             DepotStock = DepotStockOf(byPath.Values),
             PipeLinks = wiring.PipeLinks,
+            Signs = SignsOf(byPath.Values),
         };
+    }
+
+    /// <summary>
+    /// The signs and their text: a sign's layout has text elements (<c>mPrefabTextElementSaveData</c>), each an
+    /// <c>ElementName</c> and a <c>Text</c>. The one named <c>Name</c> is the sign's main line; a layout without it gives
+    /// its texts joined. A sign without text is left out.
+    /// </summary>
+    private static List<SavedSign> SignsOf(IEnumerable<ComponentObject> objects)
+    {
+        List<SavedSign> signs = [];
+        foreach (ActorObject actor in objects.OfType<ActorObject>())
+        {
+            if (actor.Properties.OfType<ArrayProperty>().FirstOrDefault(property => property.Name == "mPrefabTextElementSaveData")?.Property
+                is not ArrayStructProperty elements)
+            {
+                continue;
+            }
+
+            List<(string? Name, string? Text)> texts =
+            [
+                .. elements.Values.OfType<ArrayProperties>().Select(element => (
+                    element.Values.OfType<StrProperty>().FirstOrDefault(property => property.Name == "ElementName")?.Value,
+                    element.Values.OfType<StrProperty>().FirstOrDefault(property => property.Name == "Text")?.Value)),
+            ];
+            string text = texts.FirstOrDefault(element => element.Name == "Name").Text
+                ?? string.Join(" / ", texts.Select(element => element.Text).Where(value => !string.IsNullOrWhiteSpace(value)));
+            if (!string.IsNullOrWhiteSpace(text))
+            {
+                signs.Add(new SavedSign(text.Trim(), new SavedPosition(actor.Position.X, actor.Position.Y, actor.Position.Z)));
+            }
+        }
+
+        return signs;
     }
 
     /// <summary>

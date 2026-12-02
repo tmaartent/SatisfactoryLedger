@@ -20,4 +20,7 @@ public sealed record SavedWorld(
     /// one network (BR-A6), and these say which way a pipe runs, to follow it piece by piece.
     /// </summary>
     public IReadOnlyList<(BuildableId A, BuildableId B)> PipeLinks { get; init; } = [];
+
+    /// <summary>The signs in the world and what they say. Nothing in the item network: tools use them to name places.</summary>
+    public IReadOnlyList<SavedSign> Signs { get; init; } = [];
 }

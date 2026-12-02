@@ -122,6 +122,12 @@ public class SaveFileReaderTests
     }
 
     [Fact]
+    public void A_world_without_signs_has_none()
+    {
+        Assert.Empty(Save.Signs);
+    }
+
+    [Fact]
     public void An_unloading_platform_holds_what_is_on_it()
     {
         Assert.Equal(new Dictionary<string, decimal> { ["Desc_IronScrew_C"] = 7118 }, Get<SavedProvider>(FreightPlatformUnloading).Stock);
