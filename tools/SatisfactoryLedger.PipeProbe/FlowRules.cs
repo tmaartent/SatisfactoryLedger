@@ -31,7 +31,7 @@ internal static class FlowRules
         return new RuleResult(
             "30 (p. 13)", "A feed pipe below the input", hits.Count, "inputs",
             [.. hits.Select(hit => new Hit(hit.Pipe, FormattableString.Invariant(
-                $"into {world.Describe(hit.Building)}: end {hit.End:0.0} m, lowest {hit.Lowest:0.0} m")))],
+                $"into {world.Describe(hit.Building)}: its lowest point {hit.End - hit.Lowest:0.0} m below its end at the input")))],
             [$"{world.Inputs.Count} inputs a pipe feeds; {world.Inputs.Count(input => !PipeWorld.IsSegment(world.Pieces[input.Pipe]))} of them straight from a junction, pump or buffer."]);
     }
 

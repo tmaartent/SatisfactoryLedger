@@ -82,7 +82,7 @@ internal static class HeadLiftRules
             "10 (p. 5)", "Near the limit", near.Count, "pipes",
             [
                 .. near.Select(id => new Hit(id, FormattableString.Invariant(
-                    $"pipe: top {PipeWorld.TopOf(world.Pieces[id]):0.0} m, design reach {reaches.Design[id]:0.0} m, max reach {reaches.Max[id]:0.0} m"))),
+                    $"pipe: top {world.Height(id, PipeWorld.TopOf(world.Pieces[id]))}, fluid reaches {world.Height(id, reaches.Design[id])} at the design head lift, {world.Height(id, reaches.Max[id])} at the max"))),
             ],
             [
                 $"Near the limit: {near.Count} pipes in {NetworksOf(near)} networks.",
@@ -132,7 +132,7 @@ internal static class HeadLiftRules
             "17 (p. 9)", "A buffer too high to fill", tooHigh.Count, "buffers",
             [
                 .. tooHigh.Select(hit => new Hit(hit.Buffer.Id, FormattableString.Invariant(
-                    $"{world.Describe(hit.Buffer.Id)}: top {hit.Top:0.0} m, reach {hit.Reach:0.0} m, {world.FillOf(hit.Buffer) ?? 0:P0} full"))),
+                    $"{world.Describe(hit.Buffer.Id)}: top {world.Height(hit.Buffer.Id, hit.Top)}, fluid reaches {world.Height(hit.Buffer.Id, hit.Reach)}, {world.FillOf(hit.Buffer) ?? 0:P0} full"))),
             ],
             [
                 $"{buffers.Count} buffers: {onGas} on a gas network, {unreached} nothing else feeds (no reach to judge).",

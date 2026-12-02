@@ -34,7 +34,8 @@ internal static class Program
         Console.WriteLine($"# Pipe design probe: {Path.GetFileName(save)}");
         Console.WriteLine();
         Console.WriteLine($"{saved.Info.SessionName}, saved {saved.Info.SavedAtUtc:yyyy-MM-dd HH:mm} UTC. {world.Networks.Count} pipe networks, "
-            + $"{world.Pieces.Count} pieces, {world.Feeds.Count} fluid outputs and {world.Inputs.Count} inputs on pipes. Positions in metres (x, y, z).");
+            + $"{world.Pieces.Count} pieces, {world.Feeds.Count} fluid outputs and {world.Inputs.Count} inputs on pipes. "
+            + "Positions in metres (x, y, z), as the game's map shows them; heights in a rule are above the lowest fluid output's pipe end in that network, where a head lift starts from.");
         IEnumerable<RuleResult> results = HeadLiftRules.Run(world).Concat(TopologyRules.Run(world)).Concat(FlowRules.Run(world));
         foreach (RuleResult result in results.OrderBy(result => RuleOrder(result.Rule)))
         {

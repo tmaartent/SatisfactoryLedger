@@ -115,6 +115,19 @@ internal sealed class PipeWorld
         return (Distance(first, at) <= Distance(last, at) ? first.Z : last.Z) / CentimetresPerMetre;
     }
 
+    /// <summary>
+    /// A height as the rules read it: above the lowest pipe end of a fluid output in the piece's network, where a head
+    /// lift starts from. In a network no output feeds, the height in the world.
+    /// </summary>
+    public string Height(string piece, double metres)
+    {
+        IReadOnlySet<string> network = Networks[NetworkOf(piece)];
+        List<double> outputs = [.. Feeds.Where(feed => network.Contains(feed.Pipe) && IsFluidOutput(feed.Building)).Select(feed => EndBeside(feed.Pipe, feed.Building))];
+        return outputs.Count == 0
+            ? FormattableString.Invariant($"{metres:0.0} m in the world")
+            : FormattableString.Invariant($"{metres - outputs.Min():+0.0;-0.0;0.0} m");
+    }
+
     /// <summary>Where a buildable stands, in metres, to find it in the game; a segment by its middle point.</summary>
     public string Where(string id)
     {
