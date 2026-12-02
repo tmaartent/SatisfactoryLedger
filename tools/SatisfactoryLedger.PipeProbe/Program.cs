@@ -29,13 +29,14 @@ internal static class Program
 
         // Through JSON, as the app stores and reads it back.
         SnapshotDocument snapshot = SnapshotDocument.FromJson(SnapshotDocument.Create(saved, catalog.Copy).ToJson());
-        var world = new PipeWorld(snapshot, catalog);
+        var world = new PipeWorld(snapshot, catalog, saved.Signs);
 
         Console.WriteLine($"# Pipe design probe: {Path.GetFileName(save)}");
         Console.WriteLine();
         Console.WriteLine($"{saved.Info.SessionName}, saved {saved.Info.SavedAtUtc:yyyy-MM-dd HH:mm} UTC. {world.Networks.Count} pipe networks, "
             + $"{world.Pieces.Count} pieces, {world.Feeds.Count} fluid outputs and {world.Inputs.Count} inputs on pipes. "
-            + "Positions in metres (x, y, z), as the game's map shows them; heights in a rule are above the lowest fluid output's pipe end in that network, where a head lift starts from.");
+            + "Positions in metres (x, y, z), as the game's map shows them; heights in a rule are above the lowest fluid output's pipe end in that network, where a head lift starts from. "
+            + "A network is named by the sign nearest it, within 25 m.");
         IEnumerable<RuleResult> results = HeadLiftRules.Run(world).Concat(TopologyRules.Run(world)).Concat(FlowRules.Run(world));
         foreach (RuleResult result in results.OrderBy(result => RuleOrder(result.Rule)))
         {
@@ -56,7 +57,9 @@ internal static class Program
             foreach (Hit hit in result.Hits.Take(samples))
             {
                 string fed = world.IsFed(hit.Piece) ? string.Empty : ", nothing feeds it";
-                Console.WriteLine($"  - {world.Where(hit.Piece)} network {world.NetworkOf(hit.Piece)}{fed}: {hit.What}");
+                int network = world.NetworkOf(hit.Piece);
+                string label = world.LabelOf(network) is { } sign ? $" \"{sign}\"" : string.Empty;
+                Console.WriteLine($"  - {world.Where(hit.Piece)} network {network}{label}{fed}: {hit.What}");
             }
         }
 

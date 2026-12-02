@@ -1,4 +1,5 @@
 using SatisfactoryLedger.World.Domain;
+using SatisfactoryLedger.World.SaveFile;
 using SatisfactoryLedger.World.Snapshots;
 
 namespace SatisfactoryLedger.PipeProbe;
@@ -11,14 +12,20 @@ internal sealed class PipeWorld
 {
     private const double CentimetresPerMetre = 100;
 
+    /// <summary>How near a sign must stand to a network's pipes or buildings to name it, in metres.</summary>
+    private const double SignReach = 25;
+
     private readonly Dictionary<string, RecipeDocument> recipes;
     private readonly Dictionary<string, ExtractorDocument> extractors;
     private readonly Dictionary<string, ResourceNodeDocument> nodes;
     private readonly Dictionary<string, GeneratorDocument> generators;
     private readonly Dictionary<string, int> networkOf = new(StringComparer.Ordinal);
+    private readonly IReadOnlyList<SavedSign> signs;
+    private readonly Dictionary<int, string?> labels = [];
 
-    public PipeWorld(SnapshotDocument snapshot, ProbeCatalog catalog)
+    public PipeWorld(SnapshotDocument snapshot, ProbeCatalog catalog, IReadOnlyList<SavedSign> signs)
     {
+        this.signs = signs;
         Snapshot = snapshot;
         Catalog = catalog;
         ById = snapshot.Buildables.ToDictionary(buildable => buildable.Id, StringComparer.Ordinal);
@@ -134,6 +141,36 @@ internal sealed class PipeWorld
         BuildableDocument buildable = ById[id];
         PositionDocument? at = buildable.Curve is { Count: > 0 } curve ? curve[curve.Count / 2].Location : buildable.Position;
         return at is null ? "(nowhere)" : FormattableString.Invariant($"({at.X / CentimetresPerMetre:0}, {at.Y / CentimetresPerMetre:0}, {at.Z / CentimetresPerMetre:0.0})");
+    }
+
+    /// <summary>
+    /// The text of the sign nearest a network's pipes and the buildings on them, within <see cref="SignReach"/>: what the
+    /// player called that build. Null when no sign stands that near.
+    /// </summary>
+    public string? LabelOf(int network)
+    {
+        if (labels.TryGetValue(network, out string? known))
+        {
+            return known;
+        }
+
+        IReadOnlySet<string> pieces = Networks[network];
+        List<PositionDocument> points =
+        [
+            .. pieces.SelectMany(id => Pieces[id].Curve is { Count: > 0 } curve
+                ? curve.Select(point => point.Location)
+                : Pieces[id].Position is { } at ? [at] : []),
+            .. Feeds.Concat(Inputs).Where(link => pieces.Contains(link.Pipe)).Select(link => ById[link.Building].Position).OfType<PositionDocument>(),
+        ];
+        string? label = signs
+            .Select(sign => (sign.Text, Metres: points.Count == 0 ? double.MaxValue : points.Min(point => Math.Sqrt(
+                Math.Pow(point.X - sign.Position.X, 2) + Math.Pow(point.Y - sign.Position.Y, 2) + Math.Pow(point.Z - sign.Position.Z, 2)) / CentimetresPerMetre)))
+            .Where(sign => sign.Metres <= SignReach)
+            .OrderBy(sign => sign.Metres)
+            .Select(sign => sign.Text)
+            .FirstOrDefault();
+        labels[network] = label;
+        return label;
     }
 
     /// <summary>A building's or piece's in-game name, with its recipe for a machine.</summary>
