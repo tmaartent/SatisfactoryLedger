@@ -144,7 +144,8 @@ internal static class TopologyRules
             }
             else if (valves.Count > 0 && valves.All(valve => valve?.FlowLimit is not null))
             {
-                double limits = valves.Sum(valve => (double)valve!.FlowLimit!.Value);
+                // The save stores a limit per second: 50 m³/min typed in the game is 0.833 (#131's test world).
+                double limits = valves.Sum(valve => (double)valve!.FlowLimit!.Value) * 60;
                 double coming = world.SupplyOf(world.Networks[world.NetworkOf(junction.Id)]);
                 if (limits < coming - 0.01)
                 {
