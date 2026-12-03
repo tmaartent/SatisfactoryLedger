@@ -12,6 +12,8 @@ dotnet run --project tools/SatisfactoryLedger.PipeProbe -- "<save>.sav" [samples
 
 It reads the save with the app's `SaveFileReader`, makes the snapshot an import makes (`SnapshotDocument.Create`, through JSON and back), and runs eleven checks: rules 6, 7, 10, 14, 17, 20, 21, 23, 24 + 32, 30 and 33 of the Pipeline Manual. It also runs the counts #105 asks for the fog: junctions whose branches climb to different heights, short networks with height gaps, and the recipes with two fluid outputs. It prints Markdown: per rule a count, notes that say how to read it, and sample places in metres to check in the game. Places are the game's own coordinates; a height in a rule is measured from the lowest fluid output's pipe end in that network, where a head lift starts from, so a pipe 11 m above its extractor reads "+11.0 m". Each network is named by the text of the nearest sign within 25 m ("17 wrong"): the save reader now reads signs (`SavedWorld.Signs`, a sign's `Name` text element), for tools only; the snapshot doesn't carry them. Every hit says its network, and whether any fluid output feeds that network.
 
+Beside the rules, two views of the networks themselves answer "did I build it right?" on the test world: `--networks` prints one line per network, and `--network "<sign text>"` prints every machine and piece of the networks that sign names, with clocks and rates on paper, the machines' input and output buffers, each junction arm's height against its centre and what lies beyond it, and a pump's or valve's direction (`NetworkReport.cs`). The project skill `.claude/skills/pipe-probe` says when to run which view and how to read it, so a session no longer writes a throwaway diagnostic for each question.
+
 The Catalog comes from the Docs file and the node table the Catalog's tests read (`en-US.json`, `resource-nodes.json`). The Catalog's own translator turns them into a `CatalogCopy`, the way `CatalogQueries` turns its rows into contracts. A pump's max head lift (`mMaxPressure`, 22 and 55 m) isn't in the Catalog yet, so the probe reads it from the Docs file's JSON itself (`ProbeCatalog.ReadMaxPressures`).
 
 ## How
@@ -25,6 +27,7 @@ The Catalog comes from the Docs file and the node table the Catalog's tests read
 | `TopologyRules.cs` | Rules 7, 14, 20, 21, 23, and 24 with 32; junctions whose branches climb to different heights. |
 | `FlowRules.cs` | Rules 30 and 33, and the short networks with height gaps. |
 | `Hit.cs`, `RuleResult.cs`, `ShortCounts.cs`, `Program.cs` | What a check returns, and the report. |
+| `NetworkReport.cs` | The `--networks` and `--network` views. |
 
 Outside the tool: `InternalsVisibleTo` for the probe in `SatisfactoryLedger.World.csproj` and `SatisfactoryLedger.Catalog.csproj`, and the project in `SatisfactoryLedger.slnx`.
 

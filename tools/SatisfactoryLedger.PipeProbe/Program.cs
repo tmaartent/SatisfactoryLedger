@@ -6,19 +6,29 @@ namespace SatisfactoryLedger.PipeProbe;
 /// <summary>
 /// The pipe design probe (issue #105), run by hand: dotnet run --project tools/SatisfactoryLedger.PipeProbe -- save.sav
 /// [samples]. It reads the save as an import does, runs each Pipeline Manual rule chosen for the first spec, and prints
-/// in Markdown how often each hits, with up to <c>samples</c> places (default 5) to check in the game.
+/// in Markdown how often each hits, with up to <c>samples</c> places (default 5) to check in the game. With
+/// <c>--networks</c> or <c>--network "<sign text>"</c> it shows the networks themselves instead (<see cref="NetworkReport"/>).
 /// </summary>
 internal static class Program
 {
     public static int Main(string[] args)
     {
-        if (args is not [string save, ..] || !File.Exists(save) || (args.Length > 1 && !int.TryParse(args[1], out _)))
+        bool valid = args switch
+        {
+            [string _] or [string _, "--networks"] or [string _, "--network", string _] => true,
+            [string _, string count] => int.TryParse(count, out _),
+            _ => false,
+        };
+        if (!valid || !File.Exists(args[0]))
         {
             Console.WriteLine("Usage: dotnet run --project tools/SatisfactoryLedger.PipeProbe -- <save.sav> [samples per rule, default 5]");
+            Console.WriteLine("       ... -- <save.sav> --networks              one line per network, named by its sign");
+            Console.WriteLine("       ... -- <save.sav> --network \"<sign text>\"  every piece and machine of the networks that sign names");
             return args is ["-h"] or ["--help"] ? 0 : 2;
         }
 
-        int samples = args.Length > 1 ? int.Parse(args[1], System.Globalization.CultureInfo.InvariantCulture) : 5;
+        string save = args[0];
+        int samples = args is [_, string number] && int.TryParse(number, out int parsed) ? parsed : 5;
         string fixtures = Path.Combine(AppContext.BaseDirectory, "Fixtures");
         ProbeCatalog catalog = ProbeCatalog.Load(Path.Combine(fixtures, "en-US.json"), Path.Combine(fixtures, "resource-nodes.json"));
         SavedWorld saved;
@@ -30,6 +40,14 @@ internal static class Program
         // Through JSON, as the app stores and reads it back.
         SnapshotDocument snapshot = SnapshotDocument.FromJson(SnapshotDocument.Create(saved, catalog.Copy).ToJson());
         var world = new PipeWorld(snapshot, catalog, saved.Signs);
+        switch (args)
+        {
+            case [_, "--networks"]:
+                NetworkReport.List(world);
+                return 0;
+            case [_, "--network", string sign]:
+                return NetworkReport.Show(world, sign);
+        }
 
         Console.WriteLine($"# Pipe design probe: {Path.GetFileName(save)}");
         Console.WriteLine();

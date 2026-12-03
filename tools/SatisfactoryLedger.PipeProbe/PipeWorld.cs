@@ -10,7 +10,7 @@ namespace SatisfactoryLedger.PipeProbe;
 /// </summary>
 internal sealed class PipeWorld
 {
-    private const double CentimetresPerMetre = 100;
+    public const double CentimetresPerMetre = 100;
 
     /// <summary>How near a sign must stand to a network's pipes or buildings to name it, in metres.</summary>
     private const double SignReach = 25;
