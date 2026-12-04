@@ -252,11 +252,12 @@ public static class SaveFileReader
         Dictionary<int, string> fluids = [];
         foreach (ComponentObject network in objects.Where(saved => saved.TypePath.EndsWith(".FGPipeNetwork", StringComparison.Ordinal)))
         {
-            int? id = network.Properties.OfType<IntProperty>().FirstOrDefault(property => property.Name == "mPipeNetworkID")?.Value;
+            // The game leaves a property out when it holds its default, so the network numbered 0 has no id at all.
+            int id = network.Properties.OfType<IntProperty>().FirstOrDefault(property => property.Name == "mPipeNetworkID")?.Value ?? 0;
             string? fluid = ObjectPath(network, "mFluidDescriptor");
-            if (id is not null && !string.IsNullOrEmpty(fluid))
+            if (!string.IsNullOrEmpty(fluid))
             {
-                fluids[id.Value] = ShortName(fluid);
+                fluids[id] = ShortName(fluid);
             }
         }
 

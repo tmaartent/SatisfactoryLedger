@@ -33,6 +33,8 @@ Outside the tool: `InternalsVisibleTo` for the probe in `SatisfactoryLedger.Worl
 
 **Checked against the app:** the *today* scenario must give the app's own count of pipes short of head lift (`PipeHeadLifts.ToSpare`), and it does (4 = 4 on the owner's world). That's what showed the first version counted a fluid freight platform differently from BR-A22.
 
+**A save-reader fix the test world found:** the game leaves a property out of the save when it holds its default value, so the pipe network numbered 0 is saved without `mPipeNetworkID`. The reader skipped it, and everything on that network lost its fluid: the test world's "18 right" buffer read 0 % while it held 359.5 m³ (90 %). `FluidsOfPipeNetworks` now reads a missing id as 0. The fixture saves have no such network, so no test covers it yet; the test world becomes a fixture when it's done (#131), and its test goes in then. The same rule explains a fluid freight platform's mode: `mIsInLoadMode` is written only when the platform unloads.
+
 ## Technical choices to overrule
 
 - **No test project.** The probe is a measuring tool for one decision. The checks get written test-first when the spec moves them into the World module, and the probe's code is a draft for that. The "today = app" check above is its one cross-check.
