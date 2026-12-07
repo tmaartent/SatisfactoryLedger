@@ -28,11 +28,7 @@ export const ruleColours: Record<string, string> = {
   '20': '#1e88e5',
   '21': '#c2185b',
   '23': '#00897b',
-  '24': {
-    title: 'A full line with no loop back',
-    summary:
-      "One pipe carries a full 600 m³/min to several machines and its end doesn't loop back, so the last machines get less. Join the end back to the start.",
-  },
+  '24': '#3949ab',
   '30': '#7cb342',
   '33': '#f4511e',
   VIP: '#fdd835',
@@ -77,9 +73,9 @@ export const ruleTexts: Record<string, { title: string; summary: string }> = {
       'Where a pipe splits, a branch without a valve takes what it can and starves the branches with one; or the valves together let through less than is put in.',
   },
   '24': {
-    title: 'A full pipe into a tree',
+    title: 'A full line with no loop back',
     summary:
-      'One full Mk.2 (600 m³/min) feeds several machines with no loop, so the last ones get less. Close it into a loop.',
+      "One pipe carries a full 600 m³/min to several machines and its end doesn't loop back, so the last machines get less. Join the end back to the start.",
   },
   '30': {
     title: 'A feed pipe below the input',
