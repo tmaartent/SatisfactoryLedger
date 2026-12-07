@@ -6,8 +6,7 @@ import { importMapArt } from '../api/fn/catalog/import-map-art';
 import { CatalogNames } from '../shared/catalog-names';
 import { CatalogPage } from './catalog-page';
 
-// What the API answers to a map art import: every count there, all zero; a map art import changes no entries.
-const none = { added: 0, updated: 0, noLongerInGame: 0 };
+const noEntriesChanged = { added: 0, updated: 0, noLongerInGame: 0 };
 const mapArtImport = {
   id: 'import-1',
   source: 'mapArt',
@@ -27,7 +26,7 @@ const mapArtImport = {
       'resourceNodes',
       'storages',
       'transportTiers',
-    ].map((kind) => [kind, none]),
+    ].map((kind) => [kind, noEntriesChanged]),
   ),
 };
 

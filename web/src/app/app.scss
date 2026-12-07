@@ -23,33 +23,25 @@ nav .active {
   align-items: flex-start;
 }
 
-// The whole width of the window (asked 2026-11-19): the map is the main view. Less the sidebar beside it.
 main {
   flex: 1;
   min-width: 0;
   padding: 24px 16px;
 }
 
-// Held below the toolbar while the page scrolls. Above Leaflet's panes (up to 1000), which share the page's stacking
-// context: on a narrow screen its open tab lies over the map.
 app-sidebar {
   position: sticky;
   top: var(--mat-toolbar-standard-height, 64px);
   z-index: 1100;
   flex-shrink: 0;
-  // The height a phone's browser shows, its address bar left out (dvh; vh counts the screen behind it).
   height: calc(100dvh - var(--mat-toolbar-standard-height, 64px));
 }
 
-// A phone (asked 2026-11-24): the sidebar is a bar of tabs held to the bottom of the window, its open tab a sheet over
-// the page (sidebar.scss); the page leaves room for the bar, and the toolbar its logo without the title.
 @media (max-width: 599px) {
   .title {
     display: none;
   }
 
-  // Room for the bar of tabs (50 px) and, on a page that has it, the snapshot picker above it (57 px), which stays when
-  // the tab is closed. A page without the picker, as the optimal arrangement, doesn't keep its room (asked 2026-11-25).
   main {
     padding: 12px 8px 59px;
 
@@ -65,7 +57,6 @@ app-sidebar {
     bottom: 0;
     left: 0;
     height: auto;
-    // Never over the toolbar: a sheet at full height takes what's left below it.
     max-height: calc(100dvh - var(--mat-toolbar-mobile-height, 56px));
   }
 }

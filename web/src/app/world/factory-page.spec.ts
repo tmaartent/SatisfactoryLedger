@@ -12,11 +12,9 @@ import { FactoryDraft } from './factory-draft';
 import { AreaPage } from './area/area-page';
 import { FactoryPage } from './factory-page';
 
-/** The 3D view, without WebGL (jsdom has none): what the factory page gives it, and the draft the two share. */
 @Component({
   selector: 'app-area-page',
   imports: [NgTemplateOutlet],
-  // What the page puts at the top of the 3D view's Info tab.
   template: '<ng-container *ngTemplateOutlet="infoTop()" />',
 })
 class AreaPageStub {
@@ -26,7 +24,6 @@ class AreaPageStub {
   readonly embedded = input(false);
 
   constructor() {
-    // As the 3D view does, once it has them: the snapshot, its world and the world's factories as traced there.
     inject(FactoryDraft).within({
       snapshotId: signal('snapshot-1'),
       world: signal('Ficsit'),
@@ -48,7 +45,6 @@ const rubber: FactoryAnalysisResponse = {
   bottlenecks: [],
   unusedSupply: [],
   unknownSupply: [],
-  // Ore comes in and plates leave: the ingots made and taken inside are neither.
   input: [{ item: 'Desc_OreIron_C', now: 60, atFullSpeed: 120, short: 60, sources: [] }],
   output: [
     {
@@ -75,7 +71,6 @@ describe("a factory's page", () => {
     const deletion = { confirmAndDelete: vi.fn(() => Promise.resolve(confirmed)) };
     const api = {
       invoke$Response: vi.fn(() => Promise.resolve({ status: 200, body: rubber })),
-      // Saving; the 3D view's preview isn't asked for here, its stand-in has none.
       invoke: vi.fn(save),
     };
     TestBed.configureTestingModule({
@@ -127,16 +122,18 @@ describe("a factory's page", () => {
     expect(order).toEqual(['overview', '3D', 'Input', 'Output']);
   });
 
-  it('sums up at the top of the Info tab what comes in from outside and what leaves, now and at 100%', async () => {
-    const { element } = await render();
+  describe('what comes in (BR-A19) and what leaves (BR-A18)', () => {
+    it('sums up at the top of the Info tab what comes in from outside and what leaves, now and at 100%', async () => {
+      const { element } = await render();
 
-    const totals = element.querySelector<HTMLElement>('app-area-page .totals')!;
-    const rows = (kind: string) =>
-      [...totals.querySelectorAll(`.${kind} li`)].map((row) =>
-        (row.textContent ?? '').replace(/\s+/g, ' ').trim(),
-      );
-    expect(rows('in')).toEqual(['Desc_OreIron_C 60/min · 120/min at 100%']);
-    expect(rows('out')).toEqual(['Desc_IronPlate_C 20/min · 40/min at 100%']);
+      const totals = element.querySelector<HTMLElement>('app-area-page .totals')!;
+      const rows = (kind: string) =>
+        [...totals.querySelectorAll(`.${kind} li`)].map((row) =>
+          (row.textContent ?? '').replace(/\s+/g, ' ').trim(),
+        );
+      expect(rows('in')).toEqual(['Desc_OreIron_C 60/min · 120/min at 100%']);
+      expect(rows('out')).toEqual(['Desc_IronPlate_C 20/min · 40/min at 100%']);
+    });
   });
 
   it('shows how many of its machines are starved, output blocked and without a recipe', async () => {

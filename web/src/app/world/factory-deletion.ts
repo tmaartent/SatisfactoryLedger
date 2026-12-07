@@ -8,14 +8,12 @@ import { deleteFactory } from '../api/fn/world/delete-factory';
 import { ConfirmDialog, ConfirmDialogData } from '../shared/confirm-dialog';
 import { problemMessage } from '../shared/problem';
 
-/** Deleting a factory definition, after asking. Its machines belong to no factory again (BR-W5). */
 @Injectable({ providedIn: 'root' })
 export class FactoryDeletion {
   private readonly api = inject(Api);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
 
-  /** True once it's deleted; false when the player cancelled or the API refused. */
   async confirmAndDelete(factory: { factoryId: string; name: string }): Promise<boolean> {
     const data: ConfirmDialogData = {
       title: `Delete the factory ${factory.name}?`,

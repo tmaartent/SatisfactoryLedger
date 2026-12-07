@@ -5,11 +5,9 @@ import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 export interface ConfirmDialogData {
   title: string;
   message: string;
-  /** The label of the button that goes ahead, e.g. "Delete". */
   confirm: string;
 }
 
-/** Asks before something that can't be undone. Closes with true to go ahead. */
 @Component({
   selector: 'app-confirm-dialog',
   imports: [MatButtonModule, MatDialogModule],
