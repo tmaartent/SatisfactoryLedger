@@ -17,7 +17,7 @@ internal static class SnapshotDesignRisks
     private const int FirstWithPumpDirection = 15;
 
     /// <summary>The snapshot version that first says whether a pump has a power line, and which way a valve points.</summary>
-    private const int FirstWithPumpPower = 16;
+    private const int FirstWithPumpPowerAndValves = 16;
 
     public static DesignRisksResponse For(SnapshotDocument snapshot)
     {
@@ -66,7 +66,7 @@ internal static class SnapshotDesignRisks
             [.. snapshot.PipeNetworks().Select(network => (IReadOnlySet<BuildableId>)network.Select(BuildableId.Of).ToHashSet())],
             ends,
             (snapshot.Version >= FirstWithPumpDirection ? KnownPipeFacts.PumpDirection : KnownPipeFacts.None)
-                | (snapshot.Version >= FirstWithPumpPower ? KnownPipeFacts.PumpPowerAndValveDirection : KnownPipeFacts.None));
+                | (snapshot.Version >= FirstWithPumpPowerAndValves ? KnownPipeFacts.PumpPowerAndValveDirection : KnownPipeFacts.None));
     }
 
     private static DesignRiskPosition? PositionOf(BuildableDocument piece) =>

@@ -67,6 +67,24 @@ public class DesignRisksTests
     }
 
     [Fact]
+    public void A_pump_without_power_built_backwards_is_both()
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Network("14 wrong");
+        SnapshotDocument unpowered = PipeTestWorld.Document with
+        {
+            Buildables = [.. PipeTestWorld.Document.Buildables.Select(buildable => network.Contains(buildable.Id) && buildable.HasPowerConnection is not null
+                ? buildable with { HasPowerConnection = false }
+                : buildable)],
+        };
+
+        DesignRisksResponse report = SnapshotDesignRisks.For(unpowered);
+
+        Assert.Equal(
+            [DesignRiskKind.PumpWithoutPower, DesignRiskKind.PumpBuiltBackwards],
+            report.Risks.Where(risk => network.Contains(risk.Piece)).Select(risk => risk.Kind));
+    }
+
+    [Fact]
     public void A_snapshot_that_knows_which_way_pumps_push_but_not_valves_checks_only_the_pumps()
     {
         DesignRisksResponse report = SnapshotDesignRisks.For(PipeTestWorld.Document with { Version = 15 });

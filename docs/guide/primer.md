@@ -8,6 +8,7 @@ Every technical term in the guide, in plain language: what it is, and where you'
 |---|---|---|
 | **.NET 10** | Microsoft's free, cross-platform platform for running C# programs. Version 10 is the current *LTS* (Long Term Support, 3 years of updates). | Everything in `src/` and `tests/` |
 | **C# 14** | The language version that comes with .NET 10. | All backend code |
+| **A `[Flags]` enum** | An enum whose values are bits (1, 2, 4…), combined with `|` and asked with `HasFlag`: one value holds a set. `KnownPipeFacts.PumpDirection | KnownPipeFacts.PumpPowerAndValveDirection` is a snapshot that knows both. Java keeps such a set as an `EnumSet`, not as bits. | `KnownPipeFacts` (step 156) |
 | **A `using` alias** | `using PipeDesignRisks = SatisfactoryLedger.World.Domain.Pipes.DesignRisks;` gives a type a second name in one file. Needed where a namespace and a class share a name: inside `namespace SatisfactoryLedger.World.DesignRisks`, `DesignRisks` means the namespace, never the domain's class. Java has no aliases; you'd write the fully qualified name. TypeScript: `import { DesignRisks as PipeDesignRisks }`. | `SnapshotDesignRisks.cs` (step 154) |
 | **`unchecked` is a keyword** | C# keeps `checked` and `unchecked` for integer overflow (`unchecked(a + b)` wraps silently), so neither can name a variable. `@unchecked` would work, but a different name reads better. Java has no such keyword. | `DesignRisks.Find`'s `leftOut` (step 154) |
 | **SDK** | The toolkit for building .NET: compiler plus the `dotnet` command. | Installed. `global.json` pins the version. |
