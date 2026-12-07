@@ -23,10 +23,6 @@ internal static class PipeHeadLifts
             .ToDictionary(piece => piece.Id.Id, piece => Math.Round(piece.Headroom(reaches[piece.Id]), 1), StringComparer.Ordinal);
     }
 
-    /// <summary>
-    /// What the head lift estimate reads from a snapshot (BR-A22): each pipe piece with its top, a pump's lift and whether
-    /// it carries gas, and each fluid output at its pipe's end. The map and the design risks read it alike.
-    /// </summary>
     public static (List<PipePiece> Pieces, List<FluidOutput> Outputs) Inputs(SnapshotDocument snapshot, Dictionary<string, BuildableDocument> byId)
     {
         Dictionary<string, decimal> lifts = (snapshot.Pumps ?? []).ToDictionary(pump => pump.Id, pump => pump.HeadLiftMetres, StringComparer.Ordinal);

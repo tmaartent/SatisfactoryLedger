@@ -43,7 +43,6 @@ public class HeadLiftTests
     [Fact]
     public void A_fluid_buffer_lifts_nothing_of_its_own()
     {
-        // A buffer is a piece like any pipe: in a network no fluid output feeds, however full, it gives no reach (#129).
         var reaches = HeadLift.Reaches([new PipePiece(A, TopMetres: 8), new PipePiece(B, 2)], [(A, B)], [], HeadLiftAt.Max);
 
         Assert.Empty(reaches);

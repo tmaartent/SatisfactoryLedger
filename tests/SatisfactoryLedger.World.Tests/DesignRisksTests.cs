@@ -4,10 +4,7 @@ using SatisfactoryLedger.World.Snapshots;
 
 namespace SatisfactoryLedger.World.Tests;
 
-/// <summary>
-/// The design risks of a snapshot (#133): patterns in a pipe network the Pipeline Manual says will fail, on the pipe
-/// test world, where each is built once wrong and once right.
-/// </summary>
+[Trait("Rule", "BR-A24")]
 public class DesignRisksTests
 {
     private static readonly DesignRisksResponse Report = SnapshotDesignRisks.For(PipeTestWorld.Document);
@@ -86,14 +83,12 @@ public class DesignRisksTests
         IReadOnlySet<string> network = PipeTestWorld.Network("23b wrong");
         DesignRiskResponse split = Assert.Single(Report.Risks, risk => risk.Kind == DesignRiskKind.SplitWithAnUnlimitedBranch && network.Contains(risk.Piece));
 
-        // The owner typed a limit of 50 m³/min on each of the two valves; two water extractors put in 240.
         Assert.Equal([("valve limits", 100.0, "m³/min"), ("put in", 240.0, "m³/min")], split.Numbers.Select(number => (number.Name, Math.Round(number.Value, 1), number.Unit)));
     }
 
     [Fact]
     public void Buffers_in_a_row_on_a_gas_line_are_not_flagged()
     {
-        // "20 wrong" as if its pipes held nitrogen: a fluid buffer on a gas line is a design risk of its own.
         IReadOnlySet<string> network = PipeTestWorld.Network("20 wrong");
         SnapshotDocument gas = PipeTestWorld.Document with
         {
@@ -112,7 +107,6 @@ public class DesignRisksTests
     [InlineData("10 max", false)]
     public void A_pipe_between_the_design_and_the_max_head_lift_is_near_the_limit(string sign, bool hits)
     {
-        // "10 max" climbs 12 m: past the max, short of head lift (a finding on the map), not near the limit.
         IReadOnlySet<string> network = PipeTestWorld.Network(sign);
 
         Assert.Equal(hits, Report.Risks.Any(risk => risk.Kind == DesignRiskKind.NearTheLimit && network.Contains(risk.Piece)));
@@ -134,7 +128,6 @@ public class DesignRisksTests
     {
         IReadOnlySet<string> network = PipeTestWorld.Network("10 wrong");
 
-        // Its top is 11.0 m above the extractor's pipe end, which lifts water 11 m at the max head lift.
         Assert.All(
             Report.Risks.Where(risk => risk.Kind == DesignRiskKind.NearTheLimit && network.Contains(risk.Piece)),
             risk => Assert.Equal(("height left", 0.0, "m"), (Assert.Single(risk.Numbers).Name, Math.Round(risk.Numbers[0].Value, 1), risk.Numbers[0].Unit)));
@@ -145,7 +138,6 @@ public class DesignRisksTests
     {
         DesignRiskResponse pump = PumpOf("6 Wrong");
 
-        // The pipe climbs 18 m through the pump 5 m up: past 11 m only the pump gets water there. The pipe probe (retired in step 161) counted 1.
         var lifted = Assert.Single(pump.Numbers);
         Assert.Equal(("pipes only unpowered pumps lift", 1.0), (lifted.Name, lifted.Value));
     }
@@ -176,7 +168,6 @@ public class DesignRisksTests
     [Fact]
     public void A_design_risk_on_a_network_with_only_stations_and_buffers_is_unconnected()
     {
-        // "FFP Idle": buffers into a freight platform's inputs, nothing built to feed them; one of its two networks dips.
         IReadOnlySet<string> networks = PipeTestWorld.Networks("FFP Idle");
         List<DesignRiskResponse> below = [.. Report.Risks.Where(risk => risk.Kind == DesignRiskKind.FeedPipeBelowTheInput && networks.Contains(risk.Piece))];
 
@@ -189,8 +180,6 @@ public class DesignRisksTests
     [InlineData("7 right", false)]
     public void A_fluid_buffer_on_a_gas_line_is_a_design_risk(string sign, bool hits)
     {
-        // The test catalog doesn't know the nitrogen well "7 Wrong" draws from, so its snapshot wouldn't list the gas.
-        // "7 right" is two builds: the gas line without a buffer, and a water line with one.
         IReadOnlySet<string> network = PipeTestWorld.Networks(sign);
         DesignRisksResponse report = SnapshotDesignRisks.For(PipeTestWorld.Document with { Gases = ["Desc_NitrogenGas_C"] });
 
@@ -226,7 +215,6 @@ public class DesignRisksTests
     [InlineData("byproduct VIP level", false)]
     public void A_secondary_output_sharing_a_line_that_is_put_more_into_than_taken_is_fed_back(string sign, bool hits)
     {
-        // "byproduct VIP level": its residual fuel refinery takes all 35 m³/min on paper, so nothing is too much.
         IReadOnlySet<string> network = PipeTestWorld.Networks(sign);
 
         Assert.Equal(hits, Report.Risks.Any(risk => risk.Kind == DesignRiskKind.SecondaryOutputFedBack && network.Contains(risk.Piece)));
@@ -268,10 +256,6 @@ public class DesignRisksTests
         Assert.Equal(new DesignRiskPosition(stands.X / 100, stands.Y / 100, stands.Z / 100), pump.Position);
     }
 
-    /// <summary>
-    /// The pipe test world as a snapshot imported in version 15 reads back: its version says 16 (`FromJson` upgrades it),
-    /// but no pump says whether it has power, and no valve which way it points or its limit.
-    /// </summary>
     private static SnapshotDocument ImportedInVersion15() => PipeTestWorld.Document with
     {
         Buildables =
