@@ -2382,7 +2382,9 @@
           "pumpBuiltBackwards",
           "valveBuiltBackwards",
           "buffersInARow",
-          "splitWithAnUnlimitedBranch"
+          "splitWithAnUnlimitedBranch",
+          "nearTheLimit",
+          "bufferTooHighToFill"
         ]
       },
       "DesignRiskKindResponse": {

@@ -17,6 +17,13 @@ internal static class SnapshotDesignRisks
 
     private const int SecondsPerMinute = 60;
 
+    /// <summary>How tall a fluid buffer is, and an industrial one (the Pipeline Manual, p. 9).</summary>
+    private const double BufferMetres = 8;
+
+    private const double IndustrialBufferMetres = 12;
+
+    private const string IndustrialBuffer = "Build_IndustrialTank_C";
+
     /// <summary>The snapshot version that first says which way a pump pushes.</summary>
     private const int FirstWithPumpDirection = 15;
 
@@ -59,6 +66,7 @@ internal static class SnapshotDesignRisks
             null => Rate.Zero,
         };
         HashSet<string> carryingGas = PipeHeadLifts.CarryingGas(snapshot);
+        (List<PipePiece> heights, List<FluidOutput> outputs) = snapshot.Pumps is null ? ([], []) : PipeHeadLifts.Inputs(snapshot, byId);
 
         // A connection between a pipe piece and a building that isn't one: the building at that pipe's end.
         List<PipeEnd> ends =
@@ -82,7 +90,9 @@ internal static class SnapshotDesignRisks
             [.. snapshot.PipeNetworks().Select(network => (IReadOnlySet<BuildableId>)network.Select(BuildableId.Of).ToHashSet())],
             ends,
             (snapshot.Version >= FirstWithPumpDirection ? KnownPipeFacts.PumpDirection : KnownPipeFacts.None)
-                | (snapshot.Version >= FirstWithPumpPowerAndValves ? KnownPipeFacts.PumpPowerAndValveDirection | KnownPipeFacts.Gases : KnownPipeFacts.None));
+                | (snapshot.Version >= FirstWithPumpPowerAndValves ? KnownPipeFacts.PumpPowerAndValveDirection | KnownPipeFacts.Gases : KnownPipeFacts.None),
+            heights,
+            outputs);
     }
 
     /// <summary>A design risk's number as the player reads it: a rate in m³/min, or a count.</summary>
@@ -90,6 +100,7 @@ internal static class SnapshotDesignRisks
     {
         { PerMinute: { } rate } => new DesignRiskNumber(number.Name, rate.ToDouble(), "m³/min"),
         { Count: { } count } => new DesignRiskNumber(number.Name, count, "pieces"),
+        { Metres: { } metres } => new DesignRiskNumber(number.Name, Math.Round(metres, 1), "m"),
         _ => throw new ArgumentOutOfRangeException(nameof(number), number, "A number with neither a rate nor a count."),
     };
 
@@ -112,5 +123,9 @@ internal static class SnapshotDesignRisks
         piece.PumpsInto is { } outlet ? BuildableId.Of(outlet) : null,
         // The save stores a valve's limit per second: 50 m³/min typed in the game is 0.833 (#131's test world).
         piece.FlowLimit is { } perSecond ? Rate.PerMinute(perSecond * SecondsPerMinute) : null,
-        carriesGas);
+        carriesGas,
+        piece.Curve is { Count: > 0 },
+        piece.Kind == LogisticsKind.FluidBuffer && piece.Position is { } at
+            ? (at.Z / CentimetresPerMetre) + (piece.ClassName == IndustrialBuffer ? IndustrialBufferMetres : BufferMetres)
+            : null);
 }

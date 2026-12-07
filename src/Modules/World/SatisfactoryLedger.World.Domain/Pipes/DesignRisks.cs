@@ -16,6 +16,7 @@ public static class DesignRisks
             .ToLookup(link => link.From, link => link.To);
         HashSet<BuildableId> fed = [.. layout.Ends.Where(end => end.PutsIn).Select(end => end.Pipe)];
         ILookup<BuildableId, BuildableId> putIntoBy = layout.Ends.Where(end => end.PutsIn).ToLookup(end => end.Pipe, end => end.Building);
+        Reaches reaches = ReachesOf(layout);
         List<DesignRisk> risks = [];
         foreach (IReadOnlySet<BuildableId> network in layout.Networks)
         {
@@ -28,7 +29,8 @@ public static class DesignRisks
                 fed,
                 putIntoBy,
                 // Each fluid output once, however many of its pipes are on the network.
-                ends.Where(end => end.PutsIn).DistinctBy(end => end.Building).Aggregate(Rate.Zero, (sum, end) => sum + (end.Rate ?? Rate.Zero)));
+                ends.Where(end => end.PutsIn).DistinctBy(end => end.Building).Aggregate(Rate.Zero, (sum, end) => sum + (end.Rate ?? Rate.Zero)),
+                reaches);
             risks.AddRange(view.Parts
                 .SelectMany(part => RisksOf(part, view).Select(risk => (Part: part, risk.Kind, risk.Numbers)))
                 .Where(risk => !leftOut.Contains(risk.Kind))
@@ -44,7 +46,8 @@ public static class DesignRisks
         HashSet<DesignRiskKind> leftOut = [];
         if (!known.HasFlag(KnownPipeFacts.PumpDirection))
         {
-            leftOut.Add(DesignRiskKind.PumpBuiltBackwards);
+            // Without which way pumps push, every pipe past one would look above the head lift.
+            leftOut.UnionWith([DesignRiskKind.PumpBuiltBackwards, DesignRiskKind.NearTheLimit, DesignRiskKind.BufferTooHighToFill]);
         }
 
         if (!known.HasFlag(KnownPipeFacts.PumpPowerAndValveDirection))
@@ -67,7 +70,17 @@ public static class DesignRisks
     {
         if (part is { Kind: PipePartKind.Pump, HasPower: false })
         {
-            yield return (DesignRiskKind.PumpWithoutPower, []);
+            yield return (DesignRiskKind.PumpWithoutPower, [new("pipes only unpowered pumps lift", Count: view.LiftedOnlyByUnpoweredPumps())]);
+        }
+
+        if (part is { IsSegment: true, CarriesGas: false } && view.HeightLeftNearTheLimit(part) is { } left)
+        {
+            yield return (DesignRiskKind.NearTheLimit, [new("height left", Metres: left)]);
+        }
+
+        if (part is { Kind: PipePartKind.Buffer, CarriesGas: false } && view.ShortOfTheTop(part) is { } above)
+        {
+            yield return (DesignRiskKind.BufferTooHighToFill, [new("top above the reach", Metres: above)]);
         }
 
         if (part.Kind is PipePartKind.Pump or PipePartKind.Valve && view.IsBackwards(part))
@@ -86,6 +99,31 @@ public static class DesignRisks
         }
     }
 
+    /// <summary>
+    /// How high fluid reaches in each piece (BR-A22): at the design head lift, at the max, and at the max with pumps that
+    /// have no power line lifting nothing (rule 6's comparison).
+    /// </summary>
+    private sealed record Reaches(
+        IReadOnlyDictionary<BuildableId, double> AtDesign,
+        IReadOnlyDictionary<BuildableId, double> AtMax,
+        IReadOnlyDictionary<BuildableId, double> AtMaxWithoutUnpowered,
+        IReadOnlyDictionary<BuildableId, double> Tops);
+
+    private static Reaches ReachesOf(PipeLayout layout)
+    {
+        HashSet<BuildableId> unpowered = [.. layout.Parts.Where(part => part is { Kind: PipePartKind.Pump, HasPower: false }).Select(part => part.Id)];
+        List<PipePiece> withoutUnpowered =
+        [
+            // Lifting nothing, it passes on what reaches it: with a lift of 0 m it would still raise the reach to its own top.
+            .. layout.Heights.Select(piece => unpowered.Contains(piece.Id) ? piece with { Lift = null } : piece),
+        ];
+        return new Reaches(
+            HeadLift.Reaches(layout.Heights, layout.Links, layout.Outputs, HeadLiftAt.Design),
+            HeadLift.Reaches(layout.Heights, layout.Links, layout.Outputs, HeadLiftAt.Max),
+            HeadLift.Reaches(withoutUnpowered, layout.Links, layout.Outputs, HeadLiftAt.Max),
+            layout.Heights.ToDictionary(piece => piece.Id, piece => piece.TopMetres));
+    }
+
     /// <summary>One pipe network as the checks walk it: its pieces, which touch, and what its fluid outputs put in.</summary>
     /// <param name="Fed">The pipes a fluid output puts fluid into, in every network.</param>
     /// <param name="PutIntoBy">Per pipe, the buildings that put fluid into it.</param>
@@ -95,9 +133,36 @@ public static class DesignRisks
         ILookup<BuildableId, BuildableId> Touching,
         HashSet<BuildableId> Fed,
         ILookup<BuildableId, BuildableId> PutIntoBy,
-        Rate PutIn)
+        Rate PutIn,
+        Reaches Lifted)
     {
+        /// <summary>How far below a top a reach must be to count as below it: the save's heights are floats.</summary>
+        private const double Tolerance = 0.05;
+
         private Dictionary<BuildableId, PipePart> ById { get; } = Parts.ToDictionary(part => part.Id);
+
+        /// <summary>
+        /// Near the limit (p. 5): fluid reaches the pipe's top at the max head lift but not at the design head lift. How
+        /// much height is left before the max, or null.
+        /// </summary>
+        public double? HeightLeftNearTheLimit(PipePart pipe) =>
+            Lifted.Tops.TryGetValue(pipe.Id, out double top)
+            && Lifted.AtDesign.TryGetValue(pipe.Id, out double design) && design < top - Tolerance
+            && Lifted.AtMax.TryGetValue(pipe.Id, out double max) && max >= top - Tolerance
+                ? Math.Max(0, max - top)
+                : null;
+
+        /// <summary>A buffer too high to fill (p. 9): how far its top is above the reach at it at the max head lift, or null.</summary>
+        public double? ShortOfTheTop(PipePart buffer) =>
+            buffer.BufferTopMetres is { } top && Lifted.AtMax.TryGetValue(buffer.Id, out double max) && max < top - Tolerance
+                ? top - max
+                : null;
+
+        /// <summary>The network's pipes fluid reaches at the max head lift only while pumps without power still lift.</summary>
+        public int LiftedOnlyByUnpoweredPumps() => Parts.Count(part => part.IsSegment
+            && Lifted.Tops.TryGetValue(part.Id, out double top)
+            && Lifted.AtMax.TryGetValue(part.Id, out double max) && max >= top - Tolerance
+            && !(Lifted.AtMaxWithoutUnpowered.TryGetValue(part.Id, out double without) && without >= top - Tolerance));
 
         /// <summary>
         /// Built backwards (pp. 7, 10): walking the links without passing the piece, its outlet side reaches a fluid

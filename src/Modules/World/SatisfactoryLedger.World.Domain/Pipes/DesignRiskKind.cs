@@ -17,4 +17,10 @@ public enum DesignRiskKind
 
     /// <summary>A junction's branches fluid leaves by: some with a valve and some without, or all with a limit that together let less through than is put in (p. 10).</summary>
     SplitWithAnUnlimitedBranch,
+
+    /// <summary>A pipe whose top is above the reach at the design head lift but within the max (p. 5).</summary>
+    NearTheLimit,
+
+    /// <summary>A fluid buffer whose top is above the reach at it at the max head lift (p. 9).</summary>
+    BufferTooHighToFill,
 }
