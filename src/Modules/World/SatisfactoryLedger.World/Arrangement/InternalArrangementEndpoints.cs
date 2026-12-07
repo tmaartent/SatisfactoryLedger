@@ -12,10 +12,6 @@ using SatisfactoryLedger.World.Snapshots;
 
 namespace SatisfactoryLedger.World.Arrangement;
 
-/// <summary>
-/// What the analysis service calls for an arrangement: it fetches the problem and sends the proposal back. Not part of
-/// the public API (the ADR-0018 pattern).
-/// </summary>
 internal static class InternalArrangementEndpoints
 {
     public static RouteGroupBuilder MapInternalArrangementEndpoints(this RouteGroupBuilder world)
@@ -26,7 +22,6 @@ internal static class InternalArrangementEndpoints
         return world;
     }
 
-    /// <summary>Makes the run's problem from its snapshot, its world's factories and the snapshot's analysis, and keeps it.</summary>
     private static async Task<Results<ContentHttpResult, NotFound, Conflict>> GetProblemAsync(Guid id, WorldDbContext db, CancellationToken cancellationToken)
     {
         StoredArrangement? run = await db.Arrangements.SingleOrDefaultAsync(arrangement => arrangement.Id == id, cancellationToken);

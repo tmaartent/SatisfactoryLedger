@@ -10,9 +10,6 @@ using SatisfactoryLedger.World.Persistence;
 
 namespace SatisfactoryLedger.Api.IntegrationTests.World;
 
-/// <summary>
-/// Factory definitions over the API: defining by machines, editing, deleting, and tracing (BR-W2, BR-W4, BR-W5, BR-W11).
-/// </summary>
 public sealed class WorldFactoryApiTests(LedgerApiFactory api) : IAsyncLifetime
 {
     private readonly HttpClient _client = api.CreateClient();
@@ -38,6 +35,7 @@ public sealed class WorldFactoryApiTests(LedgerApiFactory api) : IAsyncLifetime
         (await response.Content.ReadFromJsonAsync<ProblemDetails>(TestContext.Current.CancellationToken))!;
 
     [Fact]
+    [Trait("Rule", "BR-W2")]
     public async Task Defining_a_factory_by_its_machines_returns_it_and_its_location()
     {
         HttpResponseMessage response = await _client.DefineFactoryAsync("Development", "Iron plates", WorldClient.IronPlateMachines);
@@ -65,6 +63,7 @@ public sealed class WorldFactoryApiTests(LedgerApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Rule", "BR-W4")]
     public async Task A_traced_factory_lists_its_outputs_and_inputs()
     {
         await DefineIronPlatesAsync();
@@ -77,6 +76,7 @@ public sealed class WorldFactoryApiTests(LedgerApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Rule", "BR-W11")]
     public async Task A_factory_is_traced_in_snapshots_imported_before_and_after_it_was_defined()
     {
         await DefineIronPlatesAsync();
@@ -90,6 +90,7 @@ public sealed class WorldFactoryApiTests(LedgerApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Rule", "BR-W11")]
     public async Task Factories_are_listed_per_world()
     {
         Factory factory = await DefineIronPlatesAsync();
@@ -113,6 +114,7 @@ public sealed class WorldFactoryApiTests(LedgerApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Rule", "BR-W2")]
     public async Task A_generator_can_be_one_of_a_factorys_machines()
     {
         await _client.ImportSaveAsync(WorldClient.WorldWithGenerators);
@@ -123,6 +125,7 @@ public sealed class WorldFactoryApiTests(LedgerApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Rule", "BR-W5")]
     public async Task A_machine_of_one_factory_cannot_be_in_another()
     {
         await DefineIronPlatesAsync();
@@ -214,6 +217,7 @@ public sealed class WorldFactoryApiTests(LedgerApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Rule", "BR-W5")]
     public async Task A_factory_cannot_be_edited_to_take_another_factorys_machine()
     {
         Factory plates = await DefineIronPlatesAsync();

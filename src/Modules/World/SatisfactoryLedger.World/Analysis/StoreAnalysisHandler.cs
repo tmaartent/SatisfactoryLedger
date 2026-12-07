@@ -5,10 +5,8 @@ using SatisfactoryLedger.World.Contracts.Analysis;
 
 namespace SatisfactoryLedger.World.Analysis;
 
-/// <summary>Stores what the analysis service sends back for a snapshot (ADR-0017, ADR-0018).</summary>
 internal sealed class StoreAnalysisHandler(WorldDbContext db, TimeProvider clock)
 {
-    /// <returns>False when there's no such snapshot.</returns>
     public async Task<bool> StoreAsync(Guid snapshotId, AnalysisResult result, CancellationToken cancellationToken) =>
         await StoreAsync(snapshotId, stored =>
         {
@@ -19,7 +17,6 @@ internal sealed class StoreAnalysisHandler(WorldDbContext db, TimeProvider clock
             stored.Error = null;
         }, cancellationToken);
 
-    /// <returns>False when there's no such snapshot.</returns>
     public async Task<bool> StoreFailureAsync(Guid snapshotId, string error, CancellationToken cancellationToken) =>
         await StoreAsync(snapshotId, stored =>
         {
@@ -49,7 +46,6 @@ internal sealed class StoreAnalysisHandler(WorldDbContext db, TimeProvider clock
             await db.SaveChangesAsync(cancellationToken);
             return true;
         }
-        // The snapshot was deleted meanwhile, taking its analysis with it: as if it was never there.
         catch (DbUpdateConcurrencyException)
         {
             return false;

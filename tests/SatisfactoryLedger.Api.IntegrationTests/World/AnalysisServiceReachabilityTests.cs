@@ -2,10 +2,6 @@ using SatisfactoryLedger.Api.IntegrationTests.Catalog;
 
 namespace SatisfactoryLedger.Api.IntegrationTests.World;
 
-/// <summary>
-/// The analysis service when it can't reach the API for a while (ADR-0018, step 99): a snapshot imported then is still
-/// analysed once it can.
-/// </summary>
 public sealed class AnalysisServiceReachabilityTests(LedgerApiFactory api) : IAsyncLifetime
 {
     private readonly HttpClient _client = api.CreateClient();
@@ -37,8 +33,8 @@ public sealed class AnalysisServiceReachabilityTests(LedgerApiFactory api) : IAs
     [Fact]
     public async Task A_snapshot_imported_while_the_api_cant_be_reached_for_longer_is_still_analysed()
     {
-        // Longer than the World client's own retries (a call and three more): the message itself is tried again.
-        api.UnreachableCalls = 5;
+        const int MoreThanTheWorldClientsOwnRetries = 5;
+        api.UnreachableCalls = MoreThanTheWorldClientsOwnRetries;
 
         Snapshot snapshot = await _client.ImportSaveAsync(WorldClient.TestWorld);
 

@@ -8,7 +8,6 @@ using SatisfactoryLedger.Mcp.LedgerApi;
 
 namespace SatisfactoryLedger.Mcp.Tools;
 
-/// <summary>The game's data from the Catalog: for a model to check against, never to guess.</summary>
 [McpServerToolType]
 internal sealed class CatalogTools(LedgerClient ledger, GameDataSource gameData)
 {

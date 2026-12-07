@@ -8,11 +8,7 @@ using SatisfactoryLedger.World.Snapshots;
 
 namespace SatisfactoryLedger.World.Tests;
 
-/// <summary>
-/// Drone port findings (BR-A16): what each port where drones refuel burns, and what fuel reaches it. A small world: a
-/// container feeds rocket fuel to a hub; one drone refuels there, another at its own home port, which nothing feeds. A
-/// fourth port has rocket fuel in its slot, but no drone refuels there.
-/// </summary>
+[Trait("Rule", "BR-A16")]
 public class DronePortFindingsTests
 {
     private const string RocketFuel = "Desc_PackagedRocketFuel_C";
@@ -28,7 +24,6 @@ public class DronePortFindingsTests
     private static AnalysisResponse Analyse()
     {
         static HashSet<string> Fuel() => [RocketFuel];
-        // Each drone flies 3 km and its latest trip took 5 minutes: 5/3 rocket fuel a minute.
         var saved = new SavedWorld(
             new SaveInfo("Drones", 517554, new DateTime(2026, 11, 7, 0, 0, 0, DateTimeKind.Utc)),
             [
@@ -57,7 +52,6 @@ public class DronePortFindingsTests
             DronePorts = [new CatalogDronePort("Build_DroneStation_C", 24_000, 6, [new(RocketFuel, 7_200)])],
         };
         SnapshotDocument snapshot = SnapshotDocument.FromJson(SnapshotDocument.Create(saved, catalog).ToJson());
-        // The container's belt brings the hub all its drone burns. What each port burns comes from the snapshot (BR-A16).
         return SnapshotAnalysis.For(snapshot, new TestAnalysis().Into(Belt, RocketFuel, 5.0 / 3).Build());
     }
 

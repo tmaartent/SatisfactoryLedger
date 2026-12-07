@@ -9,10 +9,6 @@ using SatisfactoryLedger.World.Snapshots;
 
 namespace SatisfactoryLedger.World.Analysis;
 
-/// <summary>
-/// What the analysis service calls (ADR-0018): it fetches a snapshot's flow network and sends the analysis back.
-/// Not part of the public API: these routes are left out of the OpenAPI document, and aren't for clients.
-/// </summary>
 internal static class InternalAnalysisEndpoints
 {
     public static RouteGroupBuilder MapInternalAnalysisEndpoints(this RouteGroupBuilder world)

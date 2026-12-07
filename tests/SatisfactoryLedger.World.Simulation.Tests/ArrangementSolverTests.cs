@@ -2,10 +2,6 @@ using SatisfactoryLedger.World.Domain.Arrangement;
 
 namespace SatisfactoryLedger.World.Simulation.Tests;
 
-/// <summary>
-/// The optimal arrangement (decided 2026-11-12), solved with OR-Tools' CP-SAT: factories placed so the belt work between
-/// them and their fixed inputs is least, without overlapping, with gaps between them, inside the area.
-/// </summary>
 public class ArrangementSolverTests
 {
     private static readonly GridRectangle World = new(0, 0, 60, 60);
@@ -14,7 +10,6 @@ public class ArrangementSolverTests
         ArrangedFactory[] factories, FixedPlace[] fixedPlaces, ArrangementLink[] links, int gapX = 1, int gapY = 1, int together = 0) =>
         ArrangementSolver.Solve(new ArrangementProblem(factories, fixedPlaces, links, World, gapX, gapY, together), TimeSpan.FromSeconds(10));
 
-    /// <summary>Whether two rectangles keep the gaps between them: apart along x by gapX, or along y by gapY.</summary>
     private static bool Apart(GridRectangle a, GridRectangle b, int gapX, int gapY) =>
         a.X + a.Width + gapX <= b.X || b.X + b.Width + gapX <= a.X || a.Y + a.Depth + gapY <= b.Y || b.Y + b.Depth + gapY <= a.Y;
 
@@ -26,14 +21,12 @@ public class ArrangementSolverTests
             [],
             [new ArrangementLink("smelting", "plates", Belts: 2)]);
 
-        // Side by side along y: half of 2, the gap of 1, half of 2: 3 cells between the centres, two belts.
         Assert.Equal((ArrangementStatus.Optimal, 6.0), (proposal.Status, proposal.Cost));
     }
 
     [Fact]
     public void A_placement_asked_to_avoid_earlier_ones_puts_a_factory_elsewhere()
     {
-        // Step 101: placing again after belts were left unrouted must not find the same layout.
         var problem = new ArrangementProblem(
             [new ArrangedFactory("smelting", new GridRectangle(0, 0, 4, 2)), new ArrangedFactory("plates", new GridRectangle(50, 50, 2, 2))],
             [],
@@ -65,7 +58,6 @@ public class ArrangementSolverTests
     [Fact]
     public void Without_a_layout_nothing_is_placed()
     {
-        // Two factories, one plot.
         ArrangementProposal proposal = ArrangementSolver.Solve(
             new ArrangementProblem(
                 [new ArrangedFactory("smelting", new GridRectangle(0, 0, 1, 1)), new ArrangedFactory("plates", new GridRectangle(0, 0, 1, 1))],
@@ -112,7 +104,6 @@ public class ArrangementSolverTests
             [new ArrangementLink("station", "smelting", 1)]);
 
         Assert.True(Apart(proposal.Places["smelting"], station, 1, 1));
-        // Half of 4, the gap of 1, half of 2: 4 cells between the centres.
         Assert.Equal(4, proposal.Cost);
     }
 
@@ -187,7 +178,6 @@ public class ArrangementSolverTests
             [new ArrangementLink("iron", "smelting", 1), new ArrangementLink("oil", "refinery", 1)],
             together: 2);
 
-        // Each on its own node, the two would span the whole area: 60 + 60 cells, 240 at a weight of 2. Side by side, 5 + 2.
         GridRectangle smelting = proposal.Places["smelting"];
         GridRectangle refinery = proposal.Places["refinery"];
         Assert.Equal(3, Math.Abs(smelting.X - refinery.X) + Math.Abs(smelting.Y - refinery.Y));

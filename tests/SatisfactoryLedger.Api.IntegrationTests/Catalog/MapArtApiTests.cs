@@ -6,10 +6,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace SatisfactoryLedger.Api.IntegrationTests.Catalog;
 
-/// <summary>
-/// Importing the map art the map tool writes, and serving it to the map (ADR-0020). Made-up tiles of a few bytes: the
-/// real map art is the game's picture and never committed.
-/// </summary>
 public sealed class MapArtApiTests(LedgerApiFactory api) : IAsyncLifetime
 {
     private readonly HttpClient _client = api.CreateClient();
@@ -21,7 +17,6 @@ public sealed class MapArtApiTests(LedgerApiFactory api) : IAsyncLifetime
     private static string Tile(int column, int row, byte[] image) =>
         $$"""{ "column": {{column}}, "row": {{row}}, "contentType": "image/jpeg", "image": "{{Convert.ToBase64String(image)}}" }""";
 
-    /// <summary>Two tiles side by side, over a world 2,000 cm wide and 1,000 cm high.</summary>
     private static string TwoTiles(string gameVersion = "1.2") =>
         $$"""{ "version": 1, "gameVersion": "{{gameVersion}}", "x0": -1000, "y0": -500, "width": 2000, "height": 1000, "tiles": [ {{Tile(0, 0, [1, 2, 3])}}, {{Tile(1, 0, [4, 5, 6])}} ] }""";
 

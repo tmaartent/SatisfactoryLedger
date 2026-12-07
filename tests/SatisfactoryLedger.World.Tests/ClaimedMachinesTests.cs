@@ -5,7 +5,7 @@ using static SatisfactoryLedger.World.Tests.TestWorldSnapshot;
 
 namespace SatisfactoryLedger.World.Tests;
 
-/// <summary>A machine belongs to one factory at most (BR-W5): which chosen machines another factory already has.</summary>
+[Trait("Rule", "BR-W5")]
 public class ClaimedMachinesTests
 {
     private static StoredFactory Smelting() => new()

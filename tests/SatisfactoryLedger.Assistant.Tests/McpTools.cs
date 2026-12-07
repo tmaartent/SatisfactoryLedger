@@ -5,7 +5,6 @@ using ModelContextProtocol.Client;
 
 namespace SatisfactoryLedger.Assistant.Tests;
 
-/// <summary>The tools an MCP server in memory offers, as a model lists them (step 99).</summary>
 internal static class McpTools
 {
     public static async Task<IList<McpClientTool>> ListAsync(Action<WebApplicationBuilder> serve, Action<WebApplication> map)

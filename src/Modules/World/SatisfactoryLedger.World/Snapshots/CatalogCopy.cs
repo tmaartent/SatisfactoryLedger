@@ -2,7 +2,6 @@ using SatisfactoryLedger.Catalog.Contracts;
 
 namespace SatisfactoryLedger.World.Snapshots;
 
-/// <summary>What the Catalog said, at import, about the recipes, extractors, belts, nodes, items and footprints a save uses.</summary>
 internal sealed record CatalogCopy(
     IReadOnlyCollection<CatalogRecipe> Recipes,
     IReadOnlyCollection<CatalogExtractor> Extractors,

@@ -3,7 +3,6 @@ using SatisfactoryLedger.World.Domain.Arrangement;
 
 namespace SatisfactoryLedger.World.Simulation.Tests;
 
-/// <summary>What the analysis service does with an arrangement request: solve the problem document into a proposal one.</summary>
 public class ArrangementDocumentsTests
 {
     [Fact]
@@ -70,8 +69,6 @@ public class ArrangementDocumentsTests
     [Fact]
     public void When_belts_are_left_unrouted_it_places_again_up_to_three_times_and_keeps_the_fewest_left()
     {
-        // Step 101 (asked 2026-11-25): a strip one square wide, with one level, holds one belt of the two the link needs,
-        // wherever the factories stand. Each new placement differs from the ones before.
         var problem = new ArrangementProblemDocument(
             [new ArrangedFactoryDocument("smelting", new GridRectangleDocument(0, 0, 1, 1)), new ArrangedFactoryDocument("plates", new GridRectangleDocument(5, 0, 1, 1))],
             [],
@@ -92,10 +89,6 @@ public class ArrangementDocumentsTests
     [Fact]
     public void When_belts_need_last_resort_crossings_it_places_again_and_keeps_the_fewest()
     {
-        // Step 102 (decided 2026-11-25): the belts here run between spots, so every layout routes them the same way. Spots
-        // whose existing belts come in at the floor's edge close the north and south rows between the corners; the
-        // corners' belts stack along the middle row and part swapped, crossing as a last resort. The two factories have
-        // no links: placed again, they change nothing, but each placement is tried.
         static SpotDocument Corner(string id, int x, int y) => new(id, new GridRectangleDocument(x, y, 1, 1));
         static SpotDocument Edge(string id, int x, int y) => new(id, new GridRectangleDocument(x, y < 1 ? -10 : 10, 1, 1), new GridRectangleDocument(x, y, 1, 1));
         SpotDocument[] spots =
@@ -187,7 +180,6 @@ public class ArrangementDocumentsTests
     [Fact]
     public void With_supply_lines_a_line_runs_past_the_factories_instead_of_a_belt_to_each()
     {
-        // Miners of 900 by the first plot; three factories taking 300 each. Placing still counts a belt to each.
         var problem = new ArrangementProblemDocument(
             [
                 new ArrangedFactoryDocument("first", new GridRectangleDocument(0, 0, 1, 1)),
@@ -254,9 +246,6 @@ public class ArrangementDocumentsTests
     [Fact]
     public void A_top_up_merges_onto_its_own_items_line_on_the_floor()
     {
-        // One plot of 20 squares, the smelters on it; iron ore from the east, limestone from the north-east and more
-        // limestone from the north-west. The legs of each item count from 0, so limestone's top-up must find its line
-        // among all the legs, not ore's.
         var problem = new ArrangementProblemDocument(
             [new ArrangedFactoryDocument("smelters", new GridRectangleDocument(0, 0, 1, 1))],
             [],
@@ -292,7 +281,6 @@ public class ArrangementDocumentsTests
         Assert.Contains(topUp.Corners[^1], Squares(line));
     }
 
-    /// <summary>The squares a routed belt passes, corner to corner.</summary>
     private static List<FloorSquareDocument> Squares(RoutedBeltDocument belt)
     {
         List<FloorSquareDocument> squares = [belt.Corners[0]];

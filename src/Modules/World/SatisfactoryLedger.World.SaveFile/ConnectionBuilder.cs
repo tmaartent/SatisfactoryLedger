@@ -2,11 +2,8 @@ using SatisfactoryLedger.World.Domain;
 
 namespace SatisfactoryLedger.World.SaveFile;
 
-/// <summary>Turns the save's links into connections with a direction.</summary>
 internal static class ConnectionBuilder
 {
-    /// <param name="inWorld">The buildables in the world. Links to anything else (an unsupported station) are left out.</param>
-    /// <param name="fluidBuffers">The fluid buffers in the world: in a pipe network, a buffer is no pipe (see <see cref="Networks"/>).</param>
     public static Wiring Build(IReadOnlyCollection<Connector> connectors, IReadOnlySet<BuildableId> inWorld, IReadOnlySet<BuildableId> fluidBuffers)
     {
         Dictionary<string, Connector> byPath = connectors.ToDictionary(connector => connector.Path, StringComparer.Ordinal);
@@ -22,7 +19,6 @@ internal static class ConnectionBuilder
                 throw new SaveFileException($"{one.Path} is linked to {other.Path}, but that link is stored on one end only");
             }
 
-            // Each link is stored on both ends: handle it once, from the end that sorts first.
             if (string.CompareOrdinal(one.Path, other.Path) > 0 || !inWorld.Contains(one.Owner) || !inWorld.Contains(other.Owner))
             {
                 continue;
@@ -49,17 +45,6 @@ internal static class ConnectionBuilder
         return Networks(directed, undirected, fluidBuffers);
     }
 
-    /// <summary>
-    /// Pipes have no direction of their own (decided 2026-11-07): each connected set of pipe links becomes one hub.
-    /// <list type="bullet">
-    /// <item>A pipe an output feeds sends into the hub; a pipe that feeds an input gets from the hub. Those pipes stay in
-    /// the flow, so their capacity still counts. A pipe that does both sends into the hub, and its input gets its share
-    /// straight from the hub.</item>
-    /// <item>The pipes inside a network aren't connected: they no longer carry anything of their own.</item>
-    /// <item>A fluid buffer in a network something feeds is full in steady state: it passes nothing. In a network nothing
-    /// else feeds, it feeds the hub (BR-A9).</item>
-    /// </list>
-    /// </summary>
     private static Wiring Networks(List<Connection> directed, List<(BuildableId A, BuildableId B)> undirected, IReadOnlySet<BuildableId> fluidBuffers)
     {
         Dictionary<BuildableId, BuildableId> root = [];
@@ -101,7 +86,6 @@ internal static class ConnectionBuilder
         {
             if (hubOf.TryGetValue(connection.From, out BuildableId? hub) && fed.Contains(connection.From))
             {
-                // A pipe an output feeds sends everything into the hub; its input gets its share from there.
                 connections.Add(connection with { From = hub, FromPort = null });
             }
             else if (hubOf.TryGetValue(connection.From, out hub))

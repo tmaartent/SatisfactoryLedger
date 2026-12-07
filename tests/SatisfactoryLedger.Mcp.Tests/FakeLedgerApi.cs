@@ -4,16 +4,10 @@ using System.Text.Json;
 
 namespace SatisfactoryLedger.Mcp.Tests;
 
-/// <summary>
-/// The ledger's API as the MCP server sees it: a JSON answer per path and query, 404 for anything else. Each answer must
-/// be one the real API could give, as api/openapi.json describes it (step 99): otherwise the tests would pass against an
-/// API that no longer exists.
-/// </summary>
 internal sealed class FakeLedgerApi
 {
     private readonly Dictionary<string, (HttpStatusCode Status, string Json)> _answers = new(StringComparer.Ordinal);
 
-    /// <summary>Every path and query asked, in order.</summary>
     public List<string> Asked { get; } = [];
 
     public FakeLedgerApi Answer(string pathAndQuery, object body, HttpStatusCode status = HttpStatusCode.OK)
@@ -29,8 +23,7 @@ internal sealed class FakeLedgerApi
         return this;
     }
 
-    /// <summary>A new handler each time: the client factory disposes the handlers it's given.</summary>
-    public HttpMessageHandler Handler() => new AnsweringHandler(this);
+    public HttpMessageHandler NewHandler() => new AnsweringHandler(this);
 
     private HttpResponseMessage Respond(HttpRequestMessage request)
     {

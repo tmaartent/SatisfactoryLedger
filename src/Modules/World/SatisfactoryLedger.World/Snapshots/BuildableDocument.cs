@@ -7,18 +7,6 @@ using SatisfactoryLedger.World.SaveFile;
 
 namespace SatisfactoryLedger.World.Snapshots;
 
-/// <param name="ClockPercent">The clock speed as the game shows it (33.3333), exact to its 4 decimals.</param>
-/// <param name="Resource">The item a provider extracts when its class decides it (water); otherwise its node decides.</param>
-/// <param name="Stock">What a station or container holds now, per item; null when the save says nothing about it.</param>
-/// <param name="Burns">The fuel a drone port or truck station burns; null for buildables without a fuel slot.</param>
-/// <param name="LooseEnds">How many ends of a belt, lift or pipe are connected to nothing; null for other buildables, and
-/// in a snapshot from before they were read (version 13).</param>
-/// <param name="PumpsInto">For a pump, the pipe piece it pushes fluid into (BR-A22); null for everything else, and in a
-/// snapshot from before version 15. A valve's since version 16.</param>
-/// <param name="HasPowerConnection">For a pump, whether a power line is wired to it; null for everything else, and in a
-/// snapshot from before version 16.</param>
-/// <param name="FlowLimit">For a valve, the limit the player set, as the save stores it; null when it limits nothing, for
-/// everything else, and in a snapshot from before version 16.</param>
 internal sealed record BuildableDocument(
     string Id,
     BuildableDocumentRole Role,
@@ -47,26 +35,18 @@ internal sealed record BuildableDocument(
     bool? HasPowerConnection = null,
     decimal? FlowLimit = null)
 {
-    /// <summary>What it does in the analysis, as the save-file adapter decides it from its class: derived on read, not stored.</summary>
     [JsonIgnore]
     public BuildableKind BuildableKind => GameClasses.KindOf(ClassName);
 
-    /// <summary>
-    /// A generator (BR-A8): it burns fuel. Geothermal burns nothing. By its kind alone: snapshots from before generators
-    /// were copied (version 7) aren't supported (decided 2026-11-28).
-    /// </summary>
     [JsonIgnore]
     public bool IsGenerator => BuildableKind == BuildableKind.Generator;
 
-    /// <summary>What a factory's machines can be (BR-W2): a machine, or a generator (decided 2026-11-11). Sinks, uploaders and stations can't.</summary>
     [JsonIgnore]
     public bool IsMachineOrGenerator => Role == BuildableDocumentRole.Machine || IsGenerator;
 
-    /// <summary>A piece of a pipe network (BR-A6): a pipe, pump or valve, a junction, or a fluid buffer. The hub is none.</summary>
     [JsonIgnore]
     public bool IsPipePiece => Kind is LogisticsKind.Pipe or LogisticsKind.PipeJunction or LogisticsKind.FluidBuffer;
 
-    /// <param name="fluids">The fluids the Catalog knows: the save counts them in litres in a machine, the snapshot in cubic metres.</param>
     public static BuildableDocument From(SavedBuildable saved, IReadOnlySet<string> fluids) => FromKind(saved) with
     {
         Contents = (saved as SavedLogistics)?.Contents,
@@ -102,13 +82,11 @@ internal sealed record BuildableDocument(
         _ => throw new ArgumentException($"{saved} is not a kind of buildable a snapshot knows", nameof(saved)),
     };
 
-    /// <param name="fuelBurn">For a drone port with fuel in its slot: what it burns (BR-A16); not known when left out.</param>
     public Buildable ToBuildable(CopiedCatalog catalog, FuelBurn? fuelBurn = null)
     {
         var id = BuildableId.Of(Id);
         return Role switch
         {
-            // BR-W10: a machine whose recipe is unknown stays in the world, without known inputs or outputs.
             BuildableDocumentRole.Machine => new Machine(
                 id,
                 Recipe is not null && catalog.Recipes.TryGetValue(Recipe, out RecipeDocument? recipe) ? recipe.ToRecipe() : null,
@@ -122,7 +100,6 @@ internal sealed record BuildableDocument(
             BuildableDocumentRole.Provider => new Provider(id, OfferOf(catalog), StockOf(), BurnsOf(), fuelBurn)
             {
                 Inventory = InventoryOf(catalog),
-                // The save reads what a station holds; an extractor has none.
                 IsStation = Stock is not null,
             },
             BuildableDocumentRole.Consumer => new Consumer(id, BurnsOf(), GenerationOf(catalog), TakesLeftoversOnly, fuelBurn)
@@ -140,7 +117,6 @@ internal sealed record BuildableDocument(
                 InputPriorities)
             {
                 Inventory = InventoryOf(catalog),
-                // The fluid in a pipe only shows on the map: the model goes by belts, as before pipes had any (step 94).
                 Carrying = Kind is LogisticsKind.Pipe or LogisticsKind.PipeJunction
                     ? new Dictionary<ItemId, decimal>()
                     : (Contents ?? new Dictionary<string, decimal>()).ToDictionary(entry => ItemId.Of(entry.Key), entry => entry.Value),
@@ -149,10 +125,6 @@ internal sealed record BuildableDocument(
         };
     }
 
-    /// <summary>
-    /// BR-A8: what a generator burning a known fuel takes and leaves per minute, at its clock speed. Null when it's no
-    /// generator, its fuel slot was empty, or the Catalog has no entry for it or its fuel: it then takes everything.
-    /// </summary>
     private Generation? GenerationOf(CopiedCatalog catalog)
     {
         if (Fuel is null || !catalog.Generators.TryGetValue(ClassName, out GeneratorDocument? generator)
@@ -173,10 +145,6 @@ internal sealed record BuildableDocument(
             burnt.Byproduct is null ? null : ItemId.Of(burnt.Byproduct), leaves);
     }
 
-    /// <summary>
-    /// BR-W9: what a provider offers, from its extractor's rate and its node's resource and purity. Null when the
-    /// Catalog didn't know one of them: the analysis then assumes it supplies what is asked (BR-A9).
-    /// </summary>
     private ItemOffer? OfferOf(CopiedCatalog catalog)
     {
         if (!catalog.Extractors.TryGetValue(ClassName, out ExtractorDocument? extractor))
@@ -195,7 +163,6 @@ internal sealed record BuildableDocument(
             : ItemOffer.Extracting(ItemId.Of(resource), Rate.FromRecipe(extractor.AmountPerCycle, extractor.CycleSeconds), purity, Clock());
     }
 
-    /// <summary>BR-A17: what a machine or generator holds of its inputs; none in a snapshot older than its contents.</summary>
     private Dictionary<ItemId, decimal> InputStockOf() =>
         (InputContents ?? new Dictionary<string, decimal>()).ToDictionary(entry => ItemId.Of(entry.Key), entry => entry.Value);
 
@@ -203,10 +170,6 @@ internal sealed record BuildableDocument(
 
     private Dictionary<ItemId, decimal>? StockOf() => Stock?.ToDictionary(entry => ItemId.Of(entry.Key), entry => entry.Value);
 
-    /// <summary>
-    /// BR-A7: its inventory, when the Catalog knows the size of its class: slots, or a volume of fluid. Null otherwise,
-    /// and it then takes everything, as before.
-    /// </summary>
     private Inventory? InventoryOf(CopiedCatalog catalog)
     {
         if (!catalog.Storages.TryGetValue(ClassName, out StorageDocument? storage))
@@ -222,6 +185,5 @@ internal sealed record BuildableDocument(
 
     private ClockSpeed Clock() => ClockSpeed.Percent(ClockPercent ?? 100);
 
-    /// <summary>A clock speed is a fraction of 1 (333333/1000000); stored as the percent the game shows.</summary>
     private static decimal Percent(ClockSpeed clockSpeed) => (decimal)clockSpeed.Numerator * 100 / (decimal)clockSpeed.Denominator;
 }

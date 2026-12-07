@@ -3,19 +3,12 @@ using SatisfactoryLedger.Mcp.LedgerApi;
 
 namespace SatisfactoryLedger.Mcp.Answers;
 
-/// <summary>What the tools say about machines: their status, their shares by item name, and their groups.</summary>
 internal static class MachineFacts
 {
-    /// <summary>The API's "none" is a machine nothing holds back: running, to a model.</summary>
     public static string Status(string limit) => limit == "none" ? "running" : limit;
 
-    /// <summary>The status a model asks for, as the API's limit.</summary>
     public static string Limit(string status) => status == "running" ? "none" : status;
 
-    /// <summary>
-    /// Each item's share as the game shows a percentage: whole numbers, never 100% for less than all (as the web's
-    /// limit text does). Nothing when there are none.
-    /// </summary>
     public static IReadOnlyDictionary<string, int>? Shares(IEnumerable<KeyValuePair<string, double>>? shares, GameData game)
     {
         Dictionary<string, int> named = [];
@@ -41,10 +34,6 @@ internal static class MachineFacts
         machine.StockMinutes is null ? null : Math.Round(machine.StockMinutes.Value),
         Metres.Of(machine.Position));
 
-    /// <summary>
-    /// The machines held back, grouped by building, recipe and cause; the groups losing the most output first, then the
-    /// biggest. A model gets the pattern in a few lines, not hundreds of machines.
-    /// </summary>
     public static IReadOnlyList<MachineGroup> BelowFullSpeed(IEnumerable<MachineFinding> machines, GameData game, int groups) =>
     [
         .. machines

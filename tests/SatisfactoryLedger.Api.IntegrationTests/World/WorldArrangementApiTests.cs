@@ -5,10 +5,6 @@ using SatisfactoryLedger.Api.IntegrationTests.Catalog;
 
 namespace SatisfactoryLedger.Api.IntegrationTests.World;
 
-/// <summary>
-/// The optimal arrangement over the API (decided 2026-11-12): requested for a snapshot, computed by the analysis service
-/// in the background, and every run kept per world.
-/// </summary>
 public sealed class WorldArrangementApiTests(LedgerApiFactory api) : IAsyncLifetime
 {
     private readonly HttpClient _client = api.CreateClient();
@@ -76,21 +72,16 @@ public sealed class WorldArrangementApiTests(LedgerApiFactory api) : IAsyncLifet
         Assert.Equal(12, ready.Summary.CeilingMetres);
         Assert.Equal((belts, 0), (ready.Belts.Count(belt => arranged.Contains(belt.From) && arranged.Contains(belt.To)), ready.Summary.UnroutedBelts));
 
-        // Smelting's ore comes up from its miner's spot.
         Assert.Contains(ready.Belts, belt => !arranged.Contains(belt.From) && arranged.Contains(belt.To));
         Assert.All(ready.Belts, belt => Assert.True(belt.Corners.Length >= 2));
 
-        // Its level on each straight run, from 0 on the floor.
         Assert.All(ready.Belts, belt => Assert.Equal(belt.Corners.Length - 1, belt.Levels.Length));
 
-        // Each says what it carries.
         Assert.All(ready.Belts, belt => Assert.True(belt.Item is not null && belt.PerMinute > 0, $"{belt.From} → {belt.To} carries {belt.Item} at {belt.PerMinute}"));
         Assert.True(ready.Summary.BeltMetres > 0, $"{ready.Summary.BeltMetres} metres of belt");
 
-        // The levels it says it uses are those the 3D view shows: up to its highest belt.
         Assert.Equal(ready.Belts.Max(belt => belt.Levels.Max()) + 1, ready.Summary.LevelsUsed);
 
-        // Routed cleanly: no belt needed a last-resort crossing (step 102).
         Assert.Equal(0, ready.Summary.LastResortCrossings);
         Assert.All(ready.Belts, belt => Assert.Empty(belt.LastResortCrossings));
     }
@@ -105,13 +96,10 @@ public sealed class WorldArrangementApiTests(LedgerApiFactory api) : IAsyncLifet
 
         Assert.True(ready.Summary.SupplyLines);
         Assert.Equal(0, ready.Summary.UnroutedBelts);
-        // Every belt routed at the first placement: no other was tried (step 101).
         Assert.Equal(1, ready.Summary.Placements);
         Assert.Contains(ready.Belts, belt => belt.Item == "Desc_IronIngot_C");
         Assert.All(ready.Belts, belt => Assert.True(belt.Item is not null && belt.PerMinute > 0, $"{belt.From} → {belt.To} carries {belt.Item} at {belt.PerMinute}"));
 
-        // Smelting brings Plates 12.5 ingots a minute; the smelter no factory owns tops the line up with the other 10
-        // (decided 2026-11-25).
         Assert.Contains(ready.Belts, belt => belt is { Item: "Desc_IronIngot_C", PerMinute: 10, Injection: true });
     }
 
@@ -172,8 +160,6 @@ public sealed class WorldArrangementApiTests(LedgerApiFactory api) : IAsyncLifet
     [Fact]
     public async Task Every_run_is_kept_for_its_world()
     {
-        // On footprints: on the default 48-metre plots, the test world's machines no factory owns leave no room. The plot
-        // sizes are kept with the run all the same.
         ArrangementSummary first = (await (await RequestAsync(new { footprints = true, seconds = 2 })).Content.ReadFromJsonAsync<ArrangementSummary>(TestContext.Current.CancellationToken))!;
         ArrangementSummary second = (await (await RequestAsync(new { plotWidthMetres = 40, together = 0, footprints = true, seconds = 2 })).Content.ReadFromJsonAsync<ArrangementSummary>(TestContext.Current.CancellationToken))!;
 
@@ -186,7 +172,6 @@ public sealed class WorldArrangementApiTests(LedgerApiFactory api) : IAsyncLifet
     [Fact]
     public async Task A_run_can_be_deleted_even_while_it_is_computed()
     {
-        // On footprints, for room (see above).
         ArrangementSummary kept = (await (await RequestAsync(new { footprints = true, seconds = 2 })).Content.ReadFromJsonAsync<ArrangementSummary>(TestContext.Current.CancellationToken))!;
         ArrangementSummary deleted = (await (await RequestAsync(new { footprints = true, seconds = 2 })).Content.ReadFromJsonAsync<ArrangementSummary>(TestContext.Current.CancellationToken))!;
 
@@ -200,8 +185,9 @@ public sealed class WorldArrangementApiTests(LedgerApiFactory api) : IAsyncLifet
     [Fact]
     public async Task A_run_without_a_free_plot_for_every_factory_is_refused_with_the_reason()
     {
-        // Plots of 100 km: the area holds one, and the freight platform takes it; two factories.
-        HttpResponseMessage response = await RequestAsync(new { plotWidthMetres = 100_000, plotDepthMetres = 100_000 });
+        const int HundredKilometresSoTheAreaHoldsOnePlot = 100_000;
+        HttpResponseMessage response = await RequestAsync(
+            new { plotWidthMetres = HundredKilometresSoTheAreaHoldsOnePlot, plotDepthMetres = HundredKilometresSoTheAreaHoldsOnePlot });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         string problem = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);

@@ -10,15 +10,6 @@ using Wolverine;
 
 namespace SatisfactoryLedger.World.Analysis;
 
-/// <summary>
-/// At startup, asks for an analysis of every snapshot without a current one (ADR-0017, ADR-0018): still pending,
-/// failed, computed with an older analysis version, or imported before analyses were stored.
-/// </summary>
-/// <remarks>
-/// A <see cref="BackgroundService"/> starts while the host is still starting, before Wolverine can publish. So it
-/// waits for <see cref="IHostApplicationLifetime.ApplicationStarted"/>. A failure is logged, not thrown: by default an
-/// exception from a background service stops the whole host.
-/// </remarks>
 internal sealed partial class AnalysisRequeue(IServiceScopeFactory scopes, IHostApplicationLifetime lifetime, ILogger<AnalysisRequeue> logger)
     : BackgroundService
 {
@@ -50,7 +41,6 @@ internal sealed partial class AnalysisRequeue(IServiceScopeFactory scopes, IHost
         }
     }
 
-    /// <summary>Waits until the host has started; false when it stops first.</summary>
     private async Task<bool> StartedAsync(CancellationToken stoppingToken)
     {
         var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -67,7 +57,6 @@ internal sealed partial class AnalysisRequeue(IServiceScopeFactory scopes, IHost
         }
     }
 
-    /// <summary>The snapshots whose analysis isn't current, oldest first.</summary>
     public static async Task<List<Guid>> ToAnalyseAsync(WorldDbContext db, CancellationToken cancellationToken) =>
         await db.Snapshots.AsNoTracking()
             .Where(snapshot => !db.Analyses.Any(analysis =>
