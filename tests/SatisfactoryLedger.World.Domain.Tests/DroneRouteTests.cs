@@ -2,10 +2,9 @@ using SatisfactoryLedger.SharedKernel;
 
 namespace SatisfactoryLedger.World.Domain.Tests;
 
-/// <summary>What a drone burns (BR-A16): the energy of a round trip, paid in fuel, as often as its latest trip took.</summary>
+[Trait("Rule", "BR-A16")]
 public class DroneRouteTests
 {
-    // The Docs file's drone port: 24,000 MJ a trip and 6 MJ per metre flown; packaged rocket fuel has 7,200 MJ.
     private static readonly DroneTripCost DronePort = new(24_000, 6);
     private const decimal RocketFuel = 7_200;
 
@@ -20,7 +19,6 @@ public class DroneRouteTests
     [Fact]
     public void A_drone_burns_a_trips_worth_of_fuel_as_often_as_its_latest_trip_took()
     {
-        // 60,000 MJ is 8⅓ rocket fuel a trip; a trip every 5 minutes is 0.2 a minute.
         var route = new DroneRoute(DistanceMetres: 3_000, LatestTripSeconds: 300);
 
         Assert.Equal(Rate.Of(5, 3), route.FuelPerMinute(DronePort, RocketFuel));

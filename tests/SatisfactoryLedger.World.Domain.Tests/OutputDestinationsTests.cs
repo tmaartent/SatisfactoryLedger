@@ -3,10 +3,7 @@ using SatisfactoryLedger.World.Domain.Tracing;
 
 namespace SatisfactoryLedger.World.Domain.Tests;
 
-/// <summary>
-/// Where a factory's output goes (BR-A18, decided 2026-11-11): followed through logistics to the machines, consumers
-/// and containers at the ends of its line, shared at each split as the flow there is.
-/// </summary>
+[Trait("Rule", "BR-A18")]
 public class OutputDestinationsTests
 {
     private static BuildableId Id(string name) => BuildableId.Of(name);
@@ -44,7 +41,6 @@ public class OutputDestinationsTests
     [Fact]
     public void Where_other_supply_merges_in_it_goes_on_in_proportion_to_its_share_of_the_mix()
     {
-        // 10 of ours and 30 from elsewhere merge; the 40 split evenly, so each side gets a quarter of ours on each.
         WorldGraph world = new TestWorld()
             .Belt("ours").Belt("theirs").Merger("merger").Belt("mixed").Splitter("splitter").Belt("left").Belt("right")
             .Machine("assembler A", Items.IronPlate, 30, Items.ReinforcedIronPlate, 5)
@@ -85,7 +81,6 @@ public class OutputDestinationsTests
     [Fact]
     public void A_line_that_loops_back_is_followed_once()
     {
-        // The splitter sends half back round to the merger before it: that half isn't followed a second time.
         WorldGraph world = new TestWorld()
             .Belt("plates").Merger("merger").Belt("on").Splitter("splitter").Belt("back").Belt("out").Sink("sink")
             .Connect("plates", "merger", "on", "splitter", "out", "sink").Connect("splitter", "back", "merger").Build();

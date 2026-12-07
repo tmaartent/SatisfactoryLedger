@@ -2,7 +2,6 @@ using SatisfactoryLedger.SharedKernel;
 
 namespace SatisfactoryLedger.World.Domain.Tests;
 
-/// <summary>What buildables ask, make, offer and carry per minute (BR-A1, BR-A2, BR-A3, BR-W9).</summary>
 public class BuildableRatesTests
 {
     private static readonly BuildableId Id = BuildableId.Of("Build_ConstructorMk1_C_1");
@@ -12,6 +11,7 @@ public class BuildableRatesTests
         new Dictionary<ItemId, Rate> { [Items.IronPlate] = Rate.PerMinute(20) });
 
     [Fact]
+    [Trait("Rule", "BR-A7")]
     public void A_machine_with_somersloops_makes_a_bigger_batch_each_cycle()
     {
         var machine = new Machine(Id, IronPlate with { Batches = new Dictionary<ItemId, decimal> { [Items.IronPlate] = 2 } }, ClockSpeed.Percent(100), productionBoost: 2);
@@ -20,6 +20,7 @@ public class BuildableRatesTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A1")]
     public void A_machine_asks_its_recipe_rate_times_its_clock_speed()
     {
         var machine = new Machine(Id, IronPlate, ClockSpeed.Percent(150));
@@ -28,6 +29,7 @@ public class BuildableRatesTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A1")]
     public void A_machine_makes_its_recipe_rate_times_its_clock_speed()
     {
         var machine = new Machine(Id, IronPlate, ClockSpeed.Percent(50));
@@ -36,6 +38,8 @@ public class BuildableRatesTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A1")]
+    [Trait("Rule", "BR-B11")]
     public void A_somersloop_boost_raises_what_a_machine_makes()
     {
         var machine = new Machine(Id, IronPlate, ClockSpeed.Percent(100), productionBoost: 2);
@@ -44,6 +48,8 @@ public class BuildableRatesTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A1")]
+    [Trait("Rule", "BR-B11")]
     public void A_somersloop_boost_leaves_what_a_machine_asks()
     {
         var machine = new Machine(Id, IronPlate, ClockSpeed.Percent(100), productionBoost: 2);
@@ -52,6 +58,7 @@ public class BuildableRatesTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-W10")]
     public void A_machine_whose_recipe_isnt_known_asks_and_makes_nothing()
     {
         var machine = new Machine(Id, recipe: null, ClockSpeed.Percent(100));
@@ -61,6 +68,7 @@ public class BuildableRatesTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A8")]
     public void A_generator_asks_its_fuel_and_its_water_at_full_power()
     {
         Buildable generator = new Consumer(Id, generation: new Generation(
@@ -72,6 +80,7 @@ public class BuildableRatesTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A8")]
     public void A_generator_that_needs_no_water_asks_only_its_fuel()
     {
         Buildable generator = new Consumer(Id, generation: new Generation(Items.Coal, Rate.PerMinute(15), Items.Water, Rate.Zero, null, Rate.Zero));
@@ -81,6 +90,7 @@ public class BuildableRatesTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A8")]
     public void A_generator_makes_its_waste()
     {
         Buildable generator = new Consumer(Id, generation: new Generation(
@@ -90,6 +100,7 @@ public class BuildableRatesTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A8")]
     public void A_generator_makes_its_waste_only_when_some_leaves_it()
     {
         Buildable leaving = new Consumer(Id, generation: new Generation(
@@ -102,6 +113,7 @@ public class BuildableRatesTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A8")]
     public void A_generator_burning_a_known_fuel_accepts_only_its_fuel_and_its_water()
     {
         Buildable generator = new Consumer(Id, generation: new Generation(
@@ -113,6 +125,7 @@ public class BuildableRatesTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A8")]
     public void A_consumer_without_known_generation_accepts_every_item()
     {
         Buildable sink = new Consumer(Id);
@@ -125,6 +138,7 @@ public class BuildableRatesTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A17")]
     public void A_generator_holds_its_fuel_as_input_stock()
     {
         Buildable generator = new Consumer(Id, generation: new Generation(Items.Coal, Rate.PerMinute(15), Items.Water, Rate.Zero, null, Rate.Zero))
@@ -144,6 +158,7 @@ public class BuildableRatesTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A8")]
     public void A_generator_whose_fuel_is_not_known_asks_and_makes_nothing_in_particular()
     {
         Buildable generator = new Consumer(Id) { IsGenerator = true };
@@ -153,6 +168,7 @@ public class BuildableRatesTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A16")]
     public void A_drone_port_that_loads_asks_the_fuel_its_drones_burn()
     {
         Buildable port = new Consumer(Id, new HashSet<ItemId> { Items.Battery }, fuelBurn: new FuelBurn.Known(Rate.PerMinute(2)));
@@ -161,6 +177,7 @@ public class BuildableRatesTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A16")]
     public void A_drone_port_that_unloads_asks_the_fuel_its_drones_burn()
     {
         Buildable port = new Provider(Id, burns: new HashSet<ItemId> { Items.Battery }, fuelBurn: new FuelBurn.Known(Rate.PerMinute(2)));
@@ -169,6 +186,7 @@ public class BuildableRatesTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A16")]
     public void A_drone_port_that_loads_where_no_drone_refuels_asks_and_consumes_none_of_its_fuel()
     {
         Buildable port = new Consumer(Id, new HashSet<ItemId> { Items.Battery }, fuelBurn: new FuelBurn.NoDroneRefuels());
@@ -178,6 +196,7 @@ public class BuildableRatesTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A16")]
     public void A_drone_port_that_unloads_where_no_drone_refuels_asks_and_consumes_none_of_its_fuel()
     {
         Buildable port = new Provider(Id, burns: new HashSet<ItemId> { Items.Battery }, fuelBurn: new FuelBurn.NoDroneRefuels());
@@ -187,6 +206,7 @@ public class BuildableRatesTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A8")]
     public void A_truck_station_consumes_its_fuel_at_a_rate_that_is_not_known()
     {
         Buildable station = new Provider(Id, burns: new HashSet<ItemId> { Items.Coal });
@@ -205,6 +225,8 @@ public class BuildableRatesTests
     }
 
     [Theory]
+    [Trait("Rule", "BR-A2")]
+    [Trait("Rule", "BR-W9")]
     [InlineData(Purity.Impure, 30)]
     [InlineData(Purity.Normal, 60)]
     [InlineData(Purity.Pure, 120)]
@@ -216,6 +238,8 @@ public class BuildableRatesTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A2")]
+    [Trait("Rule", "BR-W9")]
     public void An_overclocked_extractor_offers_more()
     {
         ItemOffer offer = ItemOffer.Extracting(Items.IronOre, Rate.PerMinute(120), Purity.Pure, ClockSpeed.Percent(250));
