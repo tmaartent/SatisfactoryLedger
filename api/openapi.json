@@ -1319,6 +1319,42 @@
         }
       }
     },
+    "/api/v1/world/snapshots/{id}/design-risks": {
+      "get": {
+        "tags": [
+          "World"
+        ],
+        "summary": "What the Pipeline Manual says will fail in a snapshot's pipe networks, whether or not it fails now",
+        "description": "Design risks, not findings: each kind with a title, a summary of the manual's advice and its pages. Positions are in metres. A risk on a network with no machine or extractor on it is unconnected.",
+        "operationId": "GetDesignRisks",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DesignRisksResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/v1/world/snapshots/{id}/arrangements": {
       "post": {
         "tags": [
@@ -2336,6 +2372,172 @@
             ],
             "items": {
               "type": "string"
+            }
+          }
+        }
+      },
+      "DesignRiskKind": {
+        "enum": [
+          "pumpWithoutPower"
+        ]
+      },
+      "DesignRiskKindResponse": {
+        "required": [
+          "kind",
+          "title",
+          "summary",
+          "pages",
+          "count",
+          "checked"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/DesignRiskKind"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "pages": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "checked": {
+            "type": "boolean"
+          }
+        }
+      },
+      "DesignRiskMachine": {
+        "required": [
+          "id",
+          "className",
+          "recipe"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "className": {
+            "type": "string"
+          },
+          "recipe": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "DesignRiskNumber": {
+        "required": [
+          "name",
+          "value",
+          "unit"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number",
+            "format": "double"
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      },
+      "DesignRiskPosition": {
+        "required": [
+          "x",
+          "y",
+          "z"
+        ],
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number",
+            "format": "double"
+          },
+          "y": {
+            "type": "number",
+            "format": "double"
+          },
+          "z": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "DesignRiskResponse": {
+        "required": [
+          "kind",
+          "piece",
+          "position",
+          "machines",
+          "unconnected",
+          "numbers"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/DesignRiskKind"
+          },
+          "piece": {
+            "type": "string"
+          },
+          "position": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DesignRiskPosition"
+              }
+            ]
+          },
+          "machines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DesignRiskMachine"
+            }
+          },
+          "unconnected": {
+            "type": "boolean"
+          },
+          "numbers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DesignRiskNumber"
+            }
+          }
+        }
+      },
+      "DesignRisksResponse": {
+        "required": [
+          "risks",
+          "kinds"
+        ],
+        "type": "object",
+        "properties": {
+          "risks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DesignRiskResponse"
+            }
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DesignRiskKindResponse"
             }
           }
         }

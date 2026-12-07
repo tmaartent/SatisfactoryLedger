@@ -9,6 +9,7 @@ using Microsoft.Extensions.Hosting;
 
 using SatisfactoryLedger.World.Analysis;
 using SatisfactoryLedger.World.Arrangement;
+using SatisfactoryLedger.World.DesignRisks;
 using SatisfactoryLedger.World.Factories;
 using SatisfactoryLedger.World.Map;
 using SatisfactoryLedger.World.Persistence;
@@ -54,6 +55,7 @@ public static class WorldModule
             .MapAnalysisEndpoints()
             .MapTraceEndpoints()
             .MapWorldMapEndpoints()
+            .MapDesignRiskEndpoints()
             .MapArrangementEndpoints();
 
         // For the analysis service only (ADR-0018): not part of the public API or its OpenAPI document.

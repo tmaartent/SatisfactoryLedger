@@ -1,0 +1,71 @@
+using SatisfactoryLedger.World.DesignRisks;
+using SatisfactoryLedger.World.Domain.Pipes;
+using SatisfactoryLedger.World.Snapshots;
+
+namespace SatisfactoryLedger.World.Tests;
+
+/// <summary>
+/// The design risks of a snapshot (#133): patterns in a pipe network the Pipeline Manual says will fail, on the pipe
+/// test world, where each is built once wrong and once right.
+/// </summary>
+public class DesignRisksTests
+{
+    private static readonly DesignRisksResponse Report = SnapshotDesignRisks.For(PipeTestWorld.Document);
+
+    [Theory]
+    [InlineData("6 Wrong", true)]
+    [InlineData("6 Right", false)]
+    public void A_pump_with_no_power_line_is_a_design_risk(string sign, bool hits)
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Network(sign);
+
+        Assert.Equal(hits, Report.Risks.Any(risk => risk.Kind == DesignRiskKind.PumpWithoutPower && network.Contains(risk.Piece)));
+    }
+
+    [Fact]
+    public void A_design_risk_names_the_buildings_at_its_network_s_pipe_ends()
+    {
+        DesignRiskResponse pump = PumpOf("6 Wrong");
+
+        Assert.Equal(["Build_Packager_C", "Build_WaterPump_C"], pump.Machines.Select(machine => machine.ClassName).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void A_design_risk_on_a_network_with_a_machine_on_it_is_connected()
+    {
+        Assert.False(PumpOf("6 Wrong").Unconnected);
+    }
+
+    [Fact]
+    public void Each_kind_has_a_title_a_summary_of_the_manual_and_its_pages_and_how_often_it_hits()
+    {
+        DesignRiskKindResponse pump = Assert.Single(Report.Kinds, kind => kind.Kind == DesignRiskKind.PumpWithoutPower);
+
+        Assert.Equal(("A pump without power", "pp. 5, 7", 1, true), (pump.Title, pump.Pages, pump.Count, pump.Checked));
+        Assert.NotEmpty(pump.Summary);
+    }
+
+    [Fact]
+    public void A_snapshot_from_before_pump_power_was_read_leaves_the_check_out()
+    {
+        DesignRisksResponse report = SnapshotDesignRisks.For(PipeTestWorld.Document with { Version = 15 });
+
+        Assert.DoesNotContain(report.Risks, risk => risk.Kind == DesignRiskKind.PumpWithoutPower);
+        Assert.False(Assert.Single(report.Kinds, kind => kind.Kind == DesignRiskKind.PumpWithoutPower).Checked);
+    }
+
+    [Fact]
+    public void A_design_risk_says_where_its_piece_stands_in_metres()
+    {
+        DesignRiskResponse pump = PumpOf("6 Wrong");
+        PositionDocument stands = PipeTestWorld.Document.Buildables.Single(buildable => buildable.Id == pump.Piece).Position!;
+
+        Assert.Equal(new DesignRiskPosition(stands.X / 100, stands.Y / 100, stands.Z / 100), pump.Position);
+    }
+
+    private static DesignRiskResponse PumpOf(string sign)
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Network(sign);
+        return Assert.Single(Report.Risks, risk => risk.Kind == DesignRiskKind.PumpWithoutPower && network.Contains(risk.Piece));
+    }
+}

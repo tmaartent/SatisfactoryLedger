@@ -240,7 +240,11 @@ Whether a snapshot's analysis is ready: *pending* until it's computed, *ready*, 
 Something the analysis reports about a snapshot, with where it stands in the game: every machine and why one runs below 100%, a bottleneck, unused supply, or a source of unknown rate and how long its stock lasts (BR-A9, BR-A11 to A13).
 
 **Design Risk**:
-A pattern in a pipe network that the Pipeline Manual says will fail, named by its rule and page, whether or not it fails in this snapshot. Not a **Finding**: a finding says how the snapshot runs.
+A pattern in a pipe network that the Pipeline Manual says will fail, named by a title, a summary of the manual's advice and its page, whether or not it fails in this snapshot. Not a **Finding**: a finding says how the snapshot runs.
+
+**Unconnected** (network):
+A pipe network with no machine or extractor on it, only stations, buffers and pipes, like an unused blueprint's. Its design risks are still found, and shown apart.
+_Avoid_: unfed (a station can feed a network that has nothing built on it yet)
 
 **Head Lift**:
 The height a fluid can rise above what pushes it: a machine's fluid output, an extractor, or a pump. Each has a **design** head lift and a **max** head lift 10% above it (10 m and 11 m for a fluid output or an extractor); up to the design head lift the fluid flows, between the two it is **near the limit**, and above the max it doesn't flow (BR-A22). A pipe whose top is above it is **short of head lift**. A fluid buffer has none of its own: it feeds over a rise only once something else has filled the pipe across it. Gas has none. Not what **reaches** a buildable (BR-A23).
