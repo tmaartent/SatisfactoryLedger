@@ -1,20 +1,25 @@
+using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.Snapshots;
 
 namespace SatisfactoryLedger.PipeProbe;
 
 /// <summary>
-/// The rules that go by what an input's pipe does or what a network's outputs and inputs make and take: 30 and 33. And
-/// the count "Can a fluid model predict a pipe's fill order and overflow?" asked for: short networks with height gaps.
+/// The rules that go by what an input's pipe does or what a network's outputs and inputs make and take: 30, 33 and the
+/// byproduct VIP check. And the count "Can a fluid model predict a pipe's fill order and overflow?" asked for: short networks with height gaps.
 /// </summary>
 internal static class FlowRules
 {
     /// <summary>How far below its end at the machine an input's pipe may dip before rule 30 hits, in metres.</summary>
     private const double Dip = 1;
 
+    /// <summary>How near two pipe ends at a junction count as level, in metres: a port sits 1 m above or below the centre.</summary>
+    private const double Level = 0.5;
+
     public static IEnumerable<RuleResult> Run(PipeWorld world)
     {
         yield return Rule30(world);
         yield return Rule33(world);
+        yield return SecondaryNotLowest(world);
         yield return ShortWithHeightGaps(world);
     }
 
@@ -94,6 +99,51 @@ internal static class FlowRules
                 $"Recipes with two fluid outputs, to check \"the main product is the first output\" on: {twoFluidOutputs} in the save; "
                     + $"in the Docs file, outputs in mProduct order: {(inGame.Count == 0 ? "none" : string.Join("; ", inGame))}.",
             ]);
+    }
+
+    /// <summary>
+    /// Byproduct VIP (#131): a junction where a machine's secondary output and another source of the same fluid come in
+    /// on different arms, the secondary output's not the lowest. In the pipe test world the secondary output backed up
+    /// whether it came in higher or level, whichever port it used; only from below did it go first.
+    /// </summary>
+    private static RuleResult SecondaryNotLowest(PipeWorld world)
+    {
+        List<(string Junction, string Secondary, double At, string Other, double OtherAt)> hits = [];
+        int compared = 0;
+        foreach (BuildableDocument junction in world.Pieces.Values.Where(piece => piece.Kind == LogisticsKind.PipeJunction))
+        {
+            if (world.FluidOf(world.Networks[world.NetworkOf(junction.Id)]) is not { } fluid)
+            {
+                continue;
+            }
+
+            // Each arm with the one source of this fluid beyond it, and the height its pipe comes in at.
+            List<(string Source, bool IsSecondary, double At)> arms =
+            [
+                .. world.Touching[junction.Id].Distinct()
+                    .Select(arm => (Arm: arm, Sources: world.Feeds.Where(feed => world.Side(arm, junction.Id).Contains(feed.Pipe))
+                        .Select(feed => feed.Building).Distinct().Where(building => world.OutputRates(building).ContainsKey(fluid)).ToList()))
+                    .Where(arm => arm.Sources.Count == 1)
+                    .Select(arm => (arm.Sources[0], world.MainProductOf(arm.Sources[0]) is { } main && main != fluid, world.EndBeside(arm.Arm, junction.Id))),
+            ];
+            foreach ((string secondary, _, double at) in arms.Where(arm => arm.IsSecondary))
+            {
+                foreach ((string other, _, double otherAt) in arms.Where(arm => !arm.IsSecondary))
+                {
+                    compared++;
+                    if (at > otherAt - Level)
+                    {
+                        hits.Add((junction.Id, secondary, at, other, otherAt));
+                    }
+                }
+            }
+        }
+
+        return new RuleResult(
+            "#131", "A secondary output that doesn't come in lowest", hits.Count, "junctions",
+            [.. hits.Select(hit => new Hit(hit.Junction, FormattableString.Invariant(
+                $"{world.Describe(hit.Secondary)} comes in at {world.Height(hit.Junction, hit.At)}, {world.Describe(hit.Other)} at {world.Height(hit.Junction, hit.OtherAt)}: {(hit.At > hit.OtherAt + Level ? "higher" : "level")}, so it comes last")))],
+            [$"{compared} pairs of a secondary output and another source coming in on different arms of one junction."]);
     }
 
     /// <summary>
