@@ -1,5 +1,7 @@
 # Step 151 · The pipe design probe
 
+> **Retired in step 161** (#156): the design-risks endpoint answers what the probe did, and the tool, its skill and its `InternalsVisibleTo` grants are gone. This log keeps its story; the commands below no longer run.
+
 The probe task on the map *Pipe design risks from the Pipeline Manual* (issue #105): count each manual rule chosen for the first spec on the owner's world, before the spec is written. Branch `feat/pipe-probe`. It finishes the save-reader commit parked there on 2026-11-29 (pump power lines, valve direction and flow limit, snapshot version 16).
 
 ## What was built

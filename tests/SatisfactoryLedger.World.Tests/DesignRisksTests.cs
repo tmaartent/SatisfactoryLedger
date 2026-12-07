@@ -145,7 +145,7 @@ public class DesignRisksTests
     {
         DesignRiskResponse pump = PumpOf("6 Wrong");
 
-        // The pipe climbs 18 m through the pump 5 m up: past 11 m only the pump gets water there. The pipe probe counted 1.
+        // The pipe climbs 18 m through the pump 5 m up: past 11 m only the pump gets water there. The pipe probe (retired in step 161) counted 1.
         var lifted = Assert.Single(pump.Numbers);
         Assert.Equal(("pipes only unpowered pumps lift", 1.0), (lifted.Name, lifted.Value));
     }
@@ -195,6 +195,41 @@ public class DesignRisksTests
         DesignRisksResponse report = SnapshotDesignRisks.For(PipeTestWorld.Document with { Gases = ["Desc_NitrogenGas_C"] });
 
         Assert.Equal(hits, report.Risks.Any(risk => risk.Kind == DesignRiskKind.BufferOnAGasLine && network.Contains(risk.Piece)));
+    }
+
+    [Theory]
+    [InlineData("byproduct VIP top", true)]
+    [InlineData("byproduct VIP level", true)]
+    [InlineData("byproduct VIP right", false)]
+    [InlineData("33 Wrong", true)]
+    public void A_secondary_output_that_does_not_enter_its_junction_lowest_is_a_design_risk(string sign, bool hits)
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Networks(sign);
+
+        Assert.Equal(hits, Report.Risks.Any(risk => risk.Kind == DesignRiskKind.SecondaryOutputNotAtTheBottom && network.Contains(risk.Piece)));
+    }
+
+    [Theory]
+    [InlineData("byproduct VIP top", SecondaryOutputPlacement.ComesLast)]
+    [InlineData("byproduct VIP level", SecondaryOutputPlacement.SharesEvenly)]
+    public void A_secondary_output_higher_comes_last_and_level_shares_evenly(string sign, SecondaryOutputPlacement placement)
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Networks(sign);
+        DesignRiskResponse risk = Assert.Single(Report.Risks, risk => risk.Kind == DesignRiskKind.SecondaryOutputNotAtTheBottom && network.Contains(risk.Piece));
+
+        Assert.Equal(placement, risk.Placement);
+    }
+
+    [Theory]
+    [InlineData("33 Wrong", true)]
+    [InlineData("33 right", false)]
+    [InlineData("byproduct VIP level", false)]
+    public void A_secondary_output_sharing_a_line_that_is_put_more_into_than_taken_is_fed_back(string sign, bool hits)
+    {
+        // "byproduct VIP level": its residual fuel refinery takes all 35 m³/min on paper, so nothing is too much.
+        IReadOnlySet<string> network = PipeTestWorld.Networks(sign);
+
+        Assert.Equal(hits, Report.Risks.Any(risk => risk.Kind == DesignRiskKind.SecondaryOutputFedBack && network.Contains(risk.Piece)));
     }
 
     [Fact]

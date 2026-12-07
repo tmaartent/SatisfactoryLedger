@@ -32,4 +32,10 @@ public enum DesignRiskKind
 
     /// <summary>A fluid buffer on a network that carries a gas (p. 5).</summary>
     BufferOnAGasLine,
+
+    /// <summary>At the junction its pipe first reaches, a secondary output comes in level with or higher than another source of the same liquid (VIP, p. 16).</summary>
+    SecondaryOutputNotAtTheBottom,
+
+    /// <summary>A secondary output shares a network with another source of its fluid, together putting in more than is taken, and not every secondary output comes in at the bottom (p. 14).</summary>
+    SecondaryOutputFedBack,
 }

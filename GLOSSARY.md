@@ -16,6 +16,9 @@ The game's input amounts, output amounts and cycle time for one building type. I
 **Secondary Output**:
 An output of a recipe that isn't its main product, such as Heavy Oil Residue from Plastic. Not a **Byproduct**, which a blueprint's designer declares.
 
+**Comes last / Shares evenly**:
+Where a secondary output comes into the junction its pipe first reaches: higher than another source of its liquid, it **comes last** and backs up as soon as the other source can meet the demand; level, the junction **shares evenly** and it backs up when it makes more than its share. Lowest, it goes first (BR-A24).
+
 **Building**:
 A production machine type that runs a recipe: Smelter, Constructor, Assembler, Refinery and the like.
 

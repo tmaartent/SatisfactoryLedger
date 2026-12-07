@@ -2387,7 +2387,9 @@
           "bufferTooHighToFill",
           "fullLineWithNoLoopBack",
           "feedPipeBelowTheInput",
-          "bufferOnAGasLine"
+          "bufferOnAGasLine",
+          "secondaryOutputNotAtTheBottom",
+          "secondaryOutputFedBack"
         ]
       },
       "DesignRiskKindResponse": {
@@ -2493,7 +2495,8 @@
           "position",
           "machines",
           "unconnected",
-          "numbers"
+          "numbers",
+          "placement"
         ],
         "type": "object",
         "properties": {
@@ -2527,6 +2530,16 @@
             "items": {
               "$ref": "#/components/schemas/DesignRiskNumber"
             }
+          },
+          "placement": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SecondaryOutputPlacement"
+              }
+            ]
           }
         }
       },
@@ -4270,6 +4283,13 @@
             }
           }
         }
+      },
+      "SecondaryOutputPlacement": {
+        "enum": [
+          "comesLast",
+          "sharesEvenly",
+          null
+        ]
       },
       "SnapshotCounts": {
         "required": [

@@ -32,6 +32,20 @@ public sealed class WorldDesignRiskApiTests(LedgerApiFactory api) : IAsyncLifeti
     }
 
     [Fact]
+    public async Task Every_kind_hits_on_the_pipe_test_world_where_it_is_built_wrong()
+    {
+        await _client.ImportAsync(CatalogClient.GameFile);
+        await _client.ImportResourceNodesAsync();
+        Snapshot snapshot = await _client.ImportSaveAsync(WorldClient.PipeTestWorld);
+
+        JsonNode report = (await _client.GetFromJsonAsync<JsonNode>($"/api/v1/world/snapshots/{snapshot.Id}/design-risks", TestContext.Current.CancellationToken))!;
+
+        JsonArray kinds = report["kinds"]!.AsArray();
+        Assert.Equal(12, kinds.Count);
+        Assert.All(kinds, kind => Assert.True(kind!["count"]!.GetValue<int>() > 0 && kind["checked"]!.GetValue<bool>(), kind["kind"]!.GetValue<string>()));
+    }
+
+    [Fact]
     public async Task An_unknown_snapshot_has_no_design_risks()
     {
         HttpResponseMessage response = await _client.GetAsync($"/api/v1/world/snapshots/{Guid.NewGuid()}/design-risks", TestContext.Current.CancellationToken);

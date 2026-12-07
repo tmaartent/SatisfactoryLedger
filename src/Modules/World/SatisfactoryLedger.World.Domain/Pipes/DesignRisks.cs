@@ -31,16 +31,22 @@ public static class DesignRisks
                 fed,
                 putIntoBy,
                 // Each fluid output once, however many of its pipes are on the network.
-                ends.Where(end => end.PutsIn).DistinctBy(end => end.Building).Aggregate(Rate.Zero, (sum, end) => sum + (end.Rate ?? Rate.Zero)),
-                reaches);
+                Total(ends.Where(end => end.PutsIn)),
+                reaches,
+                layout.EndHeights);
             risks.AddRange(view.Parts
-                .SelectMany(part => RisksOf(part, view).Select(risk => (Part: part, risk.Kind, risk.Numbers)))
+                .SelectMany(part => RisksOf(part, view).Select(risk => (Piece: part.Id, risk.Kind, risk.Numbers, Placement: (SecondaryOutputPlacement?)null)))
+                .Concat(SecondaryOutputRisks(view))
                 .Where(risk => !leftOut.Contains(risk.Kind))
-                .Select(risk => new DesignRisk(risk.Kind, risk.Part.Id, machines, unconnected, risk.Numbers)));
+                .Select(risk => new DesignRisk(risk.Kind, risk.Piece, machines, unconnected, risk.Numbers, risk.Placement)));
         }
 
         return new DesignRiskReport(risks, leftOut);
     }
+
+    /// <summary>What these pipe ends put in or take on paper, each building once however many of its pipes are there.</summary>
+    private static Rate Total(IEnumerable<PipeEnd> ends) =>
+        ends.DistinctBy(end => end.Building).Aggregate(Rate.Zero, (sum, end) => sum + (end.Rate ?? Rate.Zero));
 
     /// <summary>The kinds a snapshot lacks the facts for: each would otherwise judge what it can't see.</summary>
     private static HashSet<DesignRiskKind> LeftOut(KnownPipeFacts known)
@@ -117,6 +123,48 @@ public static class DesignRisks
     }
 
     /// <summary>
+    /// How much more must be put in than taken before it counts as too much: a clock the game shows as 58.3333 % takes
+    /// 34.998 m³/min on paper where the player matched 35.
+    /// </summary>
+    private static readonly Rate ClockSlack = Rate.PerMinute(0.01m);
+
+    /// <summary>
+    /// The network's secondary outputs (VIP, p. 16; rule 33, p. 14): each judged where it enters, at the first junction
+    /// its own pipe reaches; and a network fed back, put more into than taken, where not every secondary output enters
+    /// at the bottom.
+    /// </summary>
+    private static IEnumerable<(BuildableId Piece, DesignRiskKind Kind, IReadOnlyList<DesignRiskNumber> Numbers, SecondaryOutputPlacement? Placement)> SecondaryOutputRisks(
+        NetworkView view)
+    {
+        List<NetworkView.Entry> entries = view.SecondaryOutputEntries();
+        foreach (NetworkView.Entry entry in entries.Where(entry => entry.Others.Any(other => entry.At > other.At - NetworkView.Level)))
+        {
+            // One verdict per secondary output: it comes last as soon as one other source comes in lower.
+            double lowestOther = entry.Others.Min(other => other.At);
+            SecondaryOutputPlacement placement = entry.At > lowestOther + NetworkView.Level ? SecondaryOutputPlacement.ComesLast : SecondaryOutputPlacement.SharesEvenly;
+            yield return (
+                entry.Junction,
+                DesignRiskKind.SecondaryOutputNotAtTheBottom,
+                [new("above the lowest other source", Metres: entry.At - lowestOther), new("other sources", Count: entry.Others.SelectMany(other => other.Sources).Distinct().Count())],
+                placement);
+        }
+
+        // When every secondary output comes in lowest, the other source gives way, not the machine (#133, 2026-12-07).
+        HashSet<BuildableId> lowest = [.. entries.Where(entry => entry.Others.All(other => entry.At <= other.At - NetworkView.Level)).Select(entry => entry.Secondary.Building)];
+        foreach (IGrouping<ItemId, PipeEnd> fluid in view.Ends.Where(end => end.PutsIn && end.Fluid is not null).GroupBy(end => end.Fluid!))
+        {
+            List<PipeEnd> feeders = [.. fluid.DistinctBy(end => end.Building)];
+            List<PipeEnd> secondary = [.. feeders.Where(end => end.IsSecondaryOutput)];
+            Rate putIn = Total(feeders);
+            Rate taken = Total(view.Ends.Where(end => !end.PutsIn && end.Fluid == fluid.Key));
+            if (secondary.Count > 0 && feeders.Count > 1 && putIn > taken + ClockSlack && secondary.FirstOrDefault(end => !lowest.Contains(end.Building)) is { } fedBack)
+            {
+                yield return (fedBack.Pipe, DesignRiskKind.SecondaryOutputFedBack, [new("put in", PerMinute: putIn), new("taken", PerMinute: taken)], null);
+            }
+        }
+    }
+
+    /// <summary>
     /// How high fluid reaches in each piece (BR-A22): at the design head lift, at the max, and at the max with pumps that
     /// have no power line lifting nothing (rule 6's comparison).
     /// </summary>
@@ -153,8 +201,83 @@ public static class DesignRisks
         HashSet<BuildableId> Fed,
         ILookup<BuildableId, BuildableId> PutIntoBy,
         Rate PutIn,
-        Reaches Lifted)
+        Reaches Lifted,
+        IReadOnlyDictionary<(BuildableId Pipe, BuildableId Next), double> EndHeights)
     {
+        /// <summary>How near two pipe ends at a junction count as level, in metres: a port sits 1 m above or below the centre.</summary>
+        public const double Level = 0.5;
+
+        /// <summary>Where a secondary output enters its network: the first junction its pipe reaches, and the other sources' arms there.</summary>
+        public sealed record Entry(PipeEnd Secondary, BuildableId Junction, double At, List<(List<BuildableId> Sources, double At)> Others);
+
+        /// <summary>
+        /// Each secondary output on a liquid line, at the first junction its own pipe reaches (never back through a pump),
+        /// against the junction's other arms that carry another source of its fluid. An arm that also reaches the secondary
+        /// output itself is a loop, and isn't compared.
+        /// </summary>
+        public List<Entry> SecondaryOutputEntries()
+        {
+            List<Entry> entries = [];
+            foreach (PipeEnd secondary in Ends.Where(end => end.IsSecondaryOutput && end.Fluid is not null).DistinctBy(end => end.Building))
+            {
+                if (!ById.TryGetValue(secondary.Pipe, out PipePart? first) || first.CarriesGas
+                    || FirstJunction(secondary.Pipe) is not var (junction, arm) || !EndHeights.TryGetValue((arm, junction), out double at))
+                {
+                    continue;
+                }
+
+                List<(List<BuildableId> Sources, double At)> others = [];
+                foreach (BuildableId other in Touching[junction].Distinct().Where(other => other != arm))
+                {
+                    HashSet<BuildableId> side = Side(other, junction);
+                    List<PipeEnd> sources = [.. Ends.Where(end => end.PutsIn && end.Fluid == secondary.Fluid && side.Contains(end.Pipe)).DistinctBy(end => end.Building)];
+                    if (sources.Any(end => end.Building == secondary.Building) || !sources.Any(end => !end.IsSecondaryOutput)
+                        || !EndHeights.TryGetValue((other, junction), out double otherAt))
+                    {
+                        continue;
+                    }
+
+                    others.Add(([.. sources.Select(end => end.Building)], otherAt));
+                }
+
+                if (others.Count > 0)
+                {
+                    entries.Add(new Entry(secondary, junction, at, others));
+                }
+            }
+
+            return entries;
+        }
+
+        /// <summary>The first junction a pipe run reaches from <paramref name="pipe"/>, and the piece it comes in by; fluid doesn't go back through a pump.</summary>
+        private (BuildableId Junction, BuildableId Arm)? FirstJunction(BuildableId pipe)
+        {
+            HashSet<BuildableId> seen = [pipe];
+            Queue<BuildableId> next = new([pipe]);
+            while (next.TryDequeue(out BuildableId? piece))
+            {
+                ById.TryGetValue(piece, out PipePart? here);
+                foreach (BuildableId touching in Touching[piece].Where(seen.Add))
+                {
+                    if (!ById.TryGetValue(touching, out PipePart? there)
+                        || (here is { Kind: PipePartKind.Pump, Outlet: { } outlet } && touching != outlet)
+                        || (there is { Kind: PipePartKind.Pump, Outlet: { } into } && into == piece))
+                    {
+                        continue;
+                    }
+
+                    if (there.Kind == PipePartKind.Junction)
+                    {
+                        return (touching, piece);
+                    }
+
+                    next.Enqueue(touching);
+                }
+            }
+
+            return null;
+        }
+
         /// <summary>How far below a top a reach must be to count as below it: the save's heights are floats.</summary>
         private const double Tolerance = 0.05;
 

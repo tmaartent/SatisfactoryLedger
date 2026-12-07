@@ -40,7 +40,8 @@ internal static class SnapshotDesignRisks
                     PositionOf(byId[risk.Piece.Id]),
                     [.. risk.Machines.Select(machine => byId[machine.Id]).Select(machine => new DesignRiskMachine(machine.Id, machine.ClassName, machine.Recipe))],
                     risk.Unconnected,
-                    [.. risk.Numbers.Select(ToResponse)])),
+                    [.. risk.Numbers.Select(ToResponse)],
+                    risk.Placement)),
             ],
             [
                 .. Enum.GetValues<DesignRiskKind>().Select(kind =>
@@ -53,16 +54,34 @@ internal static class SnapshotDesignRisks
 
     private static PipeLayout LayoutOf(SnapshotDocument snapshot, Dictionary<string, BuildableDocument> byId)
     {
-        // What each fluid output puts in on paper (ADR-0004): its recipe or extraction rate at its clock.
+        // What each fluid output puts in, and each input takes, on paper (ADR-0004): its recipe or extraction rate at its clock.
         WorldGraph graph = snapshot.ToWorldGraph();
         List<ItemId> fluids = [.. snapshot.Fluids.Select(ItemId.Of)];
-        // An extractor's is its offer (BR-A2); a machine's, its production.
-        Rate PutsIn(string building) => graph.Find(BuildableId.Of(building)) switch
+        Dictionary<string, RecipeDocument> recipes = snapshot.Recipes.ToDictionary(recipe => recipe.Id, StringComparer.Ordinal);
+
+        // Per pipe, the fluids its network holds or is put into: a machine with two fluids has one on each pipe.
+        Dictionary<string, HashSet<ItemId>> carried = NetworkFluids(snapshot, byId, graph, fluids);
+        ItemId? Pick(IEnumerable<ItemId> candidates, string pipe)
         {
-            Provider { Offer: { } offer } when fluids.Contains(offer.Item) => offer.PerMinute,
-            { } found => fluids.Aggregate(Rate.Zero, (sum, fluid) => sum + found.ProductionOf(fluid)),
-            null => Rate.Zero,
+            List<ItemId> all = [.. candidates];
+            return all.FirstOrDefault(carried.GetValueOrDefault(pipe, []).Contains) ?? all.FirstOrDefault();
+        }
+
+        // An extractor's is its offer (BR-A2); a machine's, its production of the fluid its pipe carries.
+        (ItemId? Fluid, Rate Rate) PutsIn(string building, string pipe) => graph.Find(BuildableId.Of(building)) switch
+        {
+            Provider { Offer: { } offer } when fluids.Contains(offer.Item) => (offer.Item, offer.PerMinute),
+            { } found when Pick(fluids.Where(fluid => found.ProductionOf(fluid) > Rate.Zero), pipe) is { } fluid => (fluid, found.ProductionOf(fluid)),
+            _ => (null, Rate.Zero),
         };
+        (ItemId? Fluid, Rate Rate) Takes(string building, string pipe) => graph.Find(BuildableId.Of(building)) is { } found
+            && Pick(fluids.Where(fluid => found.DemandOf(fluid) > Rate.Zero), pipe) is { } fluid
+                ? (fluid, found.DemandOf(fluid))
+                : (null, Rate.Zero);
+
+        // A machine's output that isn't its recipe's main product (the first output, as the Docs file orders them).
+        bool IsSecondary(string building, ItemId? fluid) => fluid is not null
+            && byId[building].Recipe is { } recipe && recipes.TryGetValue(recipe, out RecipeDocument? made) && made.Outputs[0].Item != fluid.Id;
         HashSet<string> carryingGas = PipeHeadLifts.CarryingGas(snapshot);
         (List<PipePiece> heights, List<FluidOutput> outputs) = snapshot.Pumps is null ? ([], []) : PipeHeadLifts.Inputs(snapshot, byId);
 
@@ -80,10 +99,34 @@ internal static class SnapshotDesignRisks
                     // Each network's hub (ADR-0023) is the model's, not a building.
                     && building.Kind != LogisticsKind.PipeNetwork)
                 .Distinct()
-                .Select(end => new PipeEnd(BuildableId.Of(end.Building), BuildableId.Of(end.Pipe), byId[end.Building].BuildableKind == BuildableKind.Station, end.PutsIn, end.PutsIn ? PutsIn(end.Building) : null,
-                    // Only an input's end height is read (a feed pipe below the input).
-                    end.PutsIn ? null : PipeHeadLifts.EndBeside(byId[end.Pipe], byId[end.Building].Position))),
+                .Select(end =>
+                {
+                    (ItemId? fluid, Rate rate) = end.PutsIn ? PutsIn(end.Building, end.Pipe) : Takes(end.Building, end.Pipe);
+                    return new PipeEnd(
+                        BuildableId.Of(end.Building),
+                        BuildableId.Of(end.Pipe),
+                        byId[end.Building].BuildableKind == BuildableKind.Station,
+                        end.PutsIn,
+                        rate,
+                        // Only an input's end height is read (a feed pipe below the input).
+                        end.PutsIn ? null : PipeHeadLifts.EndBeside(byId[end.Pipe], byId[end.Building].Position),
+                        fluid,
+                        end.PutsIn && IsSecondary(end.Building, fluid));
+                }),
         ];
+
+        // Per pipe and a piece it touches, how high the pipe's end beside it is: a junction's arms are compared by it.
+        Dictionary<(BuildableId Pipe, BuildableId Next), double> endHeights = [];
+        foreach (PipeLinkDocument link in snapshot.PipeLinks ?? [])
+        {
+            foreach ((string pipe, string next) in new[] { (link.A, link.B), (link.B, link.A) })
+            {
+                if (byId[pipe].Curve is { Count: > 0 })
+                {
+                    endHeights[(BuildableId.Of(pipe), BuildableId.Of(next))] = PipeHeadLifts.EndBeside(byId[pipe], byId[next].Position);
+                }
+            }
+        }
         return new PipeLayout(
             [.. snapshot.Buildables.Where(buildable => buildable.IsPipePiece).Select(piece => PartOf(piece, carryingGas.Contains(piece.Id)))],
             [.. (snapshot.PipeLinks ?? []).Select(link => (BuildableId.Of(link.A), BuildableId.Of(link.B)))],
@@ -91,7 +134,36 @@ internal static class SnapshotDesignRisks
             ends,
             KnownFacts(snapshot),
             heights,
-            outputs);
+            outputs,
+            endHeights);
+    }
+
+    /// <summary>
+    /// Per pipe, the fluids its network holds in the save or is put into by a building that makes only one: what a
+    /// machine with two fluids has on that pipe.
+    /// </summary>
+    private static Dictionary<string, HashSet<ItemId>> NetworkFluids(
+        SnapshotDocument snapshot, Dictionary<string, BuildableDocument> byId, WorldGraph graph, List<ItemId> fluids)
+    {
+        ILookup<string, string> putInBy = snapshot.Connections.Where(connection => byId.TryGetValue(connection.To, out BuildableDocument? pipe) && pipe.IsPipePiece)
+            .ToLookup(connection => connection.To, connection => connection.From, StringComparer.Ordinal);
+        Dictionary<string, HashSet<ItemId>> carried = new(StringComparer.Ordinal);
+        foreach (IReadOnlySet<string> network in snapshot.PipeNetworks())
+        {
+            HashSet<ItemId> held =
+            [
+                .. network.SelectMany(id => byId[id].Contents?.Keys ?? Enumerable.Empty<string>()).Select(ItemId.Of).Where(fluids.Contains),
+                .. network.SelectMany(id => putInBy[id]).Select(building => graph.Find(BuildableId.Of(building)))
+                    .Select(found => found is null ? [] : fluids.Where(fluid => found.ProductionOf(fluid) > Rate.Zero).ToList())
+                    .Where(made => made.Count == 1).Select(made => made[0]),
+            ];
+            foreach (string id in network)
+            {
+                carried[id] = held;
+            }
+        }
+
+        return carried;
     }
 
     /// <summary>

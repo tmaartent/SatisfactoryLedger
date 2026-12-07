@@ -1,3 +1,4 @@
+using SatisfactoryLedger.Catalog.Contracts;
 using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.SaveFile;
 using SatisfactoryLedger.World.Snapshots;
@@ -11,7 +12,7 @@ namespace SatisfactoryLedger.World.Tests;
 /// </summary>
 internal static class PipeTestWorld
 {
-    /// <summary>How near a sign must stand to a network's pieces to name it, in metres, as the pipe probe had it.</summary>
+    /// <summary>How near a sign must stand to a network's pieces to name it, in metres, as the retired pipe probe had it.</summary>
     private const double SignReach = 25;
 
     private const double CentimetresPerMetre = 100;
@@ -22,8 +23,33 @@ internal static class PipeTestWorld
         return SaveFileReader.Read(file);
     });
 
+    /// <summary>
+    /// The test world's catalog and the recipes the pipe test world's refineries run, as the Docs file has them (fluids
+    /// in m³): a refinery's main product decides which of its outputs is secondary.
+    /// </summary>
+    private static readonly CatalogCopy Catalog = TestWorldSnapshot.Catalog with
+    {
+        Recipes =
+        [
+            .. TestWorldSnapshot.Catalog.Recipes,
+            new("Recipe_Plastic_C", "Build_OilRefinery_C", 6, [new("Desc_LiquidOil_C", 3)], [new("Desc_Plastic_C", 2), new("Desc_HeavyOilResidue_C", 1)]),
+            new("Recipe_Alternate_HeavyOilResidue_C", "Build_OilRefinery_C", 6, [new("Desc_LiquidOil_C", 3)], [new("Desc_HeavyOilResidue_C", 4), new("Desc_PolymerResin_C", 2)]),
+            new("Recipe_ResidualFuel_C", "Build_OilRefinery_C", 6, [new("Desc_HeavyOilResidue_C", 6)], [new("Desc_LiquidFuel_C", 4)]),
+            new("Recipe_PetroleumCoke_C", "Build_OilRefinery_C", 6, [new("Desc_HeavyOilResidue_C", 4)], [new("Desc_PetroleumCoke_C", 12)]),
+        ],
+        Items =
+        [
+            .. TestWorldSnapshot.Catalog.Items,
+            new("Desc_HeavyOilResidue_C", "Heavy Oil Residue", true),
+            new("Desc_LiquidFuel_C", "Fuel", true),
+            new("Desc_Plastic_C", "Plastic", false),
+            new("Desc_PolymerResin_C", "Polymer Resin", false),
+            new("Desc_PetroleumCoke_C", "Petroleum Coke", false),
+        ],
+    };
+
     private static readonly Lazy<SnapshotDocument> LazyDocument =
-        new(() => SnapshotDocument.FromJson(SnapshotDocument.Create(Saved.Value, TestWorldSnapshot.Catalog).ToJson()));
+        new(() => SnapshotDocument.FromJson(SnapshotDocument.Create(Saved.Value, Catalog).ToJson()));
 
     /// <summary>Stored and read back, as the database does with it.</summary>
     public static SnapshotDocument Document => LazyDocument.Value;
@@ -52,7 +78,7 @@ internal static class PipeTestWorld
             .ToHashSet(StringComparer.Ordinal);
     }
 
-    /// <summary>Where a network stands: its pieces, and the buildings at its pipes' ends, as the pipe probe measured.</summary>
+    /// <summary>Where a network stands: its pieces, and the buildings at its pipes' ends, as the retired pipe probe measured.</summary>
     private static IEnumerable<PositionDocument> PointsOf(IReadOnlySet<string> network, Dictionary<string, BuildableDocument> byId) =>
     [
         .. network.SelectMany(id => PointsOf(byId[id])),
