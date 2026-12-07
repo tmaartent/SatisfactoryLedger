@@ -2,16 +2,12 @@ using SatisfactoryLedger.World.Domain;
 
 namespace SatisfactoryLedger.World.SaveFile.Tests;
 
-/// <summary>
-/// From the save's connectors (two ends that point at each other) to connections with a direction. Pipes have no
-/// direction: each connected pipe network becomes one hub (BR-A6).
-/// </summary>
+[Trait("Rule", "BR-A6")]
 public class ConnectionBuilderTests
 {
     private static BuildableId B(string name) => BuildableId.Of(name);
 
-    /// <summary>A connector "owner.port", linked to another connector "owner.port" (or to nothing).</summary>
-    private static Connector C(string path, Port port, string? linkedTo = null) =>
+    private static Connector OwnerPort(string path, Port port, string? linkedTo = null) =>
         new(B(path.Split('.')[0]), path, port, linkedTo);
 
     private static IReadOnlyList<Connection> Build(params Connector[] connectors) => Wire(connectors).Connections;
@@ -23,8 +19,8 @@ public class ConnectionBuilderTests
     public void Items_flow_from_an_output_to_the_input_it_is_linked_to()
     {
         var connections = Build(
-            C("miner.Output0", Port.Out, "belt.ConveyorAny0"),
-            C("belt.ConveyorAny0", Port.In, "miner.Output0"));
+            OwnerPort("miner.Output0", Port.Out, "belt.ConveyorAny0"),
+            OwnerPort("belt.ConveyorAny0", Port.In, "miner.Output0"));
 
         Assert.Equal([new Connection(B("miner"), B("belt"))], connections);
     }
@@ -33,33 +29,32 @@ public class ConnectionBuilderTests
     public void A_link_stored_on_one_end_only_is_rejected()
     {
         Assert.Throws<SaveFileException>(() => Build(
-            C("miner.Output0", Port.Out, "belt.ConveyorAny0"),
-            C("belt.ConveyorAny0", Port.In)));
+            OwnerPort("miner.Output0", Port.Out, "belt.ConveyorAny0"),
+            OwnerPort("belt.ConveyorAny0", Port.In)));
     }
 
     [Fact]
     public void A_link_to_a_connector_that_is_not_in_the_save_is_rejected()
     {
-        Assert.Throws<SaveFileException>(() => Build(C("miner.Output0", Port.Out, "nowhere.Input0")));
+        Assert.Throws<SaveFileException>(() => Build(OwnerPort("miner.Output0", Port.Out, "nowhere.Input0")));
     }
 
     [Fact]
     public void Two_outputs_linked_to_each_other_are_rejected()
     {
         Assert.Throws<SaveFileException>(() => Build(
-            C("left.Output0", Port.Out, "right.Output0"),
-            C("right.Output0", Port.Out, "left.Output0")));
+            OwnerPort("left.Output0", Port.Out, "right.Output0"),
+            OwnerPort("right.Output0", Port.Out, "left.Output0")));
     }
 
     [Fact]
     public void A_connector_without_a_link_gives_no_connection()
     {
-        Assert.Empty(Build(C("constructor.Input0", Port.In)));
+        Assert.Empty(Build(OwnerPort("constructor.Input0", Port.In)));
     }
 
-    /// <summary>Two connectors that point at each other: one link, stored on both ends as the save does.</summary>
     private static Connector[] Link(string one, Port onePort, string other, Port otherPort) =>
-        [C(one, onePort, other), C(other, otherPort, one)];
+        [OwnerPort(one, onePort, other), OwnerPort(other, otherPort, one)];
 
     private static Connector[] Pipe(string one, string other) => Link(one, Port.Undirected, other, Port.Undirected);
 
@@ -75,7 +70,6 @@ public class ConnectionBuilderTests
     [Fact]
     public void A_pipe_network_takes_from_every_output_that_feeds_it_and_feeds_every_input_it_reaches()
     {
-        // Two encoders feed a manifold from both ends; a collider takes from its middle.
         Wiring wiring = Wire(
         [
             .. Feeds("encoder1.PipeOutputFactory", "a.PipelineConnection0"),
@@ -139,7 +133,6 @@ public class ConnectionBuilderTests
     [Fact]
     public void A_fluid_buffer_in_a_network_something_feeds_passes_nothing()
     {
-        // In steady state it's full.
         Wiring wiring = Wire(
         [
             .. Feeds("extractor.Out", "a.PipelineConnection0"),
@@ -197,8 +190,8 @@ public class ConnectionBuilderTests
     {
         Connector[] connectors =
         [
-            C("station.Output0", Port.Out, "belt.ConveyorAny0"),
-            C("belt.ConveyorAny0", Port.In, "station.Output0"),
+            OwnerPort("station.Output0", Port.Out, "belt.ConveyorAny0"),
+            OwnerPort("belt.ConveyorAny0", Port.In, "station.Output0"),
         ];
 
         var connections = ConnectionBuilder.Build(connectors, new HashSet<BuildableId> { B("belt") }, new HashSet<BuildableId>()).Connections;

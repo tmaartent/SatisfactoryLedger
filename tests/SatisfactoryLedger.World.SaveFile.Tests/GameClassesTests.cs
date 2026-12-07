@@ -2,7 +2,6 @@ using SatisfactoryLedger.World.Domain;
 
 namespace SatisfactoryLedger.World.SaveFile.Tests;
 
-/// <summary>The game knowledge in the anti-corruption layer: what a class is, and which way a port points.</summary>
 public class GameClassesTests
 {
     [Theory]
@@ -22,8 +21,9 @@ public class GameClassesTests
         Assert.Equal(Enum.Parse<BuildableRole>(role), GameClasses.RoleOf(className));
     }
 
-    // Whether a station is a provider or a consumer, its linked ports decide (BR-W1, BR-W8): see SaveFileReaderTests.
     [Theory]
+    [Trait("Rule", "BR-W1")]
+    [Trait("Rule", "BR-W8")]
     [InlineData("Build_TrainDockingStation_C")]
     [InlineData("Build_TrainDockingStationLiquid_C")]
     [InlineData("Build_TruckStation_C")]
@@ -44,9 +44,9 @@ public class GameClassesTests
     }
 
     [Theory]
+    [Trait("Rule", "BR-A7")]
     [InlineData("Build_TrainDockingStation_C", "inventory")]
     [InlineData("Build_TruckStation_C", "inventory")]
-    // A drone port keeps what it sends apart from what its drones bring (BR-A7).
     [InlineData("Build_DroneStation_C", "InputInventory")]
     public void A_station_that_loads_holds_what_it_sends_in_its_loading_inventory(string className, string inventory)
     {
@@ -88,7 +88,6 @@ public class GameClassesTests
         Assert.Equal(Enum.Parse<Port>(expected), GameClasses.DirectionOf(portName, className));
     }
 
-    // The unnamed fluid port: an extractor and the Converter put fluid out; generators and the Particle Accelerator take it in.
     [Theory]
     [InlineData("Build_WaterPump_C", "Out")]
     [InlineData("Build_Converter_C", "Out")]
@@ -99,8 +98,8 @@ public class GameClassesTests
         Assert.Equal(Enum.Parse<Port>(expected), GameClasses.DirectionOf("FGPipeConnectionFactory", className));
     }
 
-    // What a buildable does in the analysis, decided here once (decided 2026-11-28): every reader asks the kind.
     [Theory]
+    [Trait("Rule", "BR-A8")]
     [InlineData("Build_ResourceSink_C", "Sink")]
     [InlineData("Build_Portal_C", "EndConsumer")]
     [InlineData("Build_AlienPowerBuilding_C", "EndConsumer")]
@@ -114,13 +113,11 @@ public class GameClassesTests
     [InlineData("Build_GeneratorFuel_C", "Generator")]
     [InlineData("Build_GeneratorNuclear_C", "Generator")]
     [InlineData("Build_GeneratorBiomass_Automated_C", "Generator")]
-    // Geothermal burns nothing (BR-A8): no generator.
     [InlineData("Build_GeneratorGeoThermal_C", "Other")]
     [InlineData("Build_ConveyorBeltMk6_C", "BeltOrLift")]
     [InlineData("Build_ConveyorLiftMk1_C", "BeltOrLift")]
     [InlineData("Build_Pipeline_C", "Pipe")]
     [InlineData("Build_PipelineMK2_NoIndicator_C", "Pipe")]
-    // A pipe support carries nothing, though its name starts like a pipe's.
     [InlineData("Build_PipelineSupport_C", "Other")]
     [InlineData("Build_SmelterMk1_C", "Other")]
     [InlineData("Build_StorageContainerMk2_C", "Other")]
