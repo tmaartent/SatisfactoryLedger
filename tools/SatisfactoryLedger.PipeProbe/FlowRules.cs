@@ -103,8 +103,9 @@ internal static class FlowRules
 
     /// <summary>
     /// Byproduct VIP (#131): a junction where a machine's secondary output and another source of the same fluid come in
-    /// on different arms, the secondary output's not the lowest. In the pipe test world the secondary output backed up
-    /// whether it came in higher or level, whichever port it used; only from below did it go first.
+    /// on different arms, the secondary output's not the lowest (#130, amended 2026-12-03). Higher, it comes last; level,
+    /// the junction shares evenly, and the secondary output backs up when it makes more than its share of what's taken.
+    /// Which port of the junction a pipe uses doesn't matter: the pipe test world's swap showed it.
     /// </summary>
     private static RuleResult SecondaryNotLowest(PipeWorld world)
     {
@@ -142,7 +143,7 @@ internal static class FlowRules
         return new RuleResult(
             "#131", "A secondary output that doesn't come in lowest", hits.Count, "junctions",
             [.. hits.Select(hit => new Hit(hit.Junction, FormattableString.Invariant(
-                $"{world.Describe(hit.Secondary)} comes in at {world.Height(hit.Junction, hit.At)}, {world.Describe(hit.Other)} at {world.Height(hit.Junction, hit.OtherAt)}: {(hit.At > hit.OtherAt + Level ? "higher" : "level")}, so it comes last")))],
+                $"{world.Describe(hit.Secondary)} comes in at {world.Height(hit.Junction, hit.At)}, {world.Describe(hit.Other)} at {world.Height(hit.Junction, hit.OtherAt)}: {(hit.At > hit.OtherAt + Level ? "higher, so it comes last" : "level, so it shares evenly")}")))],
             [$"{compared} pairs of a secondary output and another source coming in on different arms of one junction."]);
     }
 
