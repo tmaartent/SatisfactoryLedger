@@ -39,6 +39,7 @@ import { PipeDesignPrototype, ruleColours } from './pipe-design-prototype/design
 import {
   PipeDesignByNetwork,
   PipeDesignByRule,
+  PipeDesignCombined,
   PipeDesignOnMap,
 } from './pipe-design-prototype/variants.prototype';
 import { buildingShape } from './building-shape';
@@ -121,6 +122,7 @@ const SmallestArea = 200;
     PipeDesignByRule,
     PipeDesignByNetwork,
     PipeDesignOnMap,
+    PipeDesignCombined,
   ],
   templateUrl: './map-page.html',
   styleUrl: './map-page.scss',
@@ -943,7 +945,7 @@ export class MapPage {
   /** PROTOTYPE, variant C: a marker per design risk, coloured by rule. */
   private drawPipeDesignPrototype(): void {
     const risks = this.pipeDesign.onMap();
-    const shown = this.pipeDesignVariant() === 'C';
+    const shown = ['C', 'D'].includes(this.pipeDesignVariant());
     this.pipeDesignLayer.clearLayers();
     if (!this.map || !shown) return;
     for (const risk of risks) {

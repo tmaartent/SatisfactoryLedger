@@ -34,12 +34,100 @@ export const ruleColours: Record<string, string> = {
   VIP: '#fdd835',
 };
 
+/** Variant D: each rule as the player reads it, a title and what the manual says, instead of our own rule numbers. */
+export const ruleTexts: Record<string, { title: string; summary: string }> = {
+  '6': {
+    title: 'A pump without power',
+    summary:
+      'An unpowered pump lifts nothing: past it, fluid reaches no higher than it already did.',
+  },
+  '7': {
+    title: 'A fluid buffer on a gas line',
+    summary: 'The manual says not to put a fluid buffer on a gas line.',
+  },
+  '10': {
+    title: 'Near the limit',
+    summary: 'Fluid gets over this pipe, but only just: a little higher and the flow stops.',
+  },
+  '14': {
+    title: 'A pump built backwards',
+    summary: 'The pump pushes towards where the fluid comes from, not away from it.',
+  },
+  '17': {
+    title: 'A buffer too high to fill',
+    summary: "What feeds it can't lift fluid to the buffer's top, so it never fills.",
+  },
+  '20': {
+    title: 'Buffers in a row',
+    summary:
+      'Fluid must pass through one buffer to reach the next. Put buffers side by side, not in a row.',
+  },
+  '21': {
+    title: 'A valve built backwards',
+    summary:
+      'The valve points towards where the fluid comes from, so its limit works the wrong way.',
+  },
+  '23': {
+    title: 'A split with an unlimited branch',
+    summary:
+      'Where a pipe splits, a branch without a valve takes what it can and starves the branches with one; or the valves together let through less than is put in.',
+  },
+  '24': {
+    title: 'A full pipe into a tree',
+    summary:
+      'One full Mk.2 (600 m³/min) feeds several machines with no loop, so the last ones get less. Close it into a loop.',
+  },
+  '30': {
+    title: 'A feed pipe below the input',
+    summary:
+      "The pipe dips more than 1 m below the machine's input, so fluid has to climb back up into it.",
+  },
+  '33': {
+    title: 'A secondary output fed back',
+    summary:
+      "A machine's secondary output shares a line with another source, and together they put in more than is taken. When the secondary output backs up, its machine stops making its main product.",
+  },
+  VIP: {
+    title: 'A secondary output not at the bottom',
+    summary:
+      'Where a secondary output meets another source, it should come in lowest so it goes first. Higher it comes last; level it shares evenly. When it backs up, its machine stops.',
+  },
+};
+
+/** The stations a network can hold without anything being built on it yet. */
+const stations = [
+  'Build_TrainDockingStationLiquid_C',
+  'Build_FluidTruckStation_C',
+  'Build_TrainDockingStation_C',
+];
+
+/** A network with no machine or extractor on it: only stations and buffers, like an unused blueprint's. */
+export function unconnected(risk: PrototypeRisk): boolean {
+  return (
+    risk.nothingFeeds || risk.machines.every((machine) => stations.includes(machine.className))
+  );
+}
+
+/** Near the limit: how far the pipe's top is below what the max head lift reaches, from the probe's text. */
+export function metresLeft(risk: PrototypeRisk): string | null {
+  const top = /top ([+-][\d.]+) m/.exec(risk.what);
+  const max = /([+-][\d.]+) m at the max/.exec(risk.what);
+  return top && max
+    ? `${(Number(max[1]) - Number(top[1])).toFixed(1)} m left before the max head lift`
+    : null;
+}
+
 @Injectable({ providedIn: 'root' })
 export class PipeDesignPrototype {
   readonly risks = signal<PrototypeRisk[]>([]);
   /** Variant C: the rules shown on the map. */
   readonly shownRules = signal<Set<string>>(new Set(Object.keys(ruleColours)));
   readonly showUnfed = signal(true);
+  /** Variant D: networks with no machine or extractor, hidden unless asked for. */
+  readonly showUnconnected = signal(false);
+  readonly connected = computed(() =>
+    this.risks().filter((risk) => this.showUnconnected() || !unconnected(risk)),
+  );
 
   readonly byRule = computed(() => {
     const groups = new Map<string, PrototypeRisk[]>();
@@ -70,7 +158,10 @@ export class PipeDesignPrototype {
 
   readonly onMap = computed(() =>
     this.risks().filter(
-      (risk) => this.shownRules().has(risk.rule) && (this.showUnfed() || !risk.nothingFeeds),
+      (risk) =>
+        this.shownRules().has(risk.rule) &&
+        (this.showUnfed() || !risk.nothingFeeds) &&
+        (this.showUnconnected() || !unconnected(risk)),
     ),
   );
 

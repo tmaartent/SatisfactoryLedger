@@ -329,14 +329,17 @@
       @case ('C') {
         <app-pipe-design-on-map />
       }
+      @case ('D') {
+        <app-pipe-design-combined />
+      }
       @default {
         <app-pipe-design-by-rule />
       }
     }
   </ng-template>
   <app-prototype-switcher
-    [variants]="['A', 'B', 'C']"
-    [names]="['By rule', 'By network', 'On the map']"
+    [variants]="['A', 'B', 'C', 'D']"
+    [names]="['By rule', 'By network', 'On the map', 'A with the map']"
     [current]="pipeDesignVariant()"
   />
 }
