@@ -21,6 +21,8 @@ internal static class WorldClient
 
     public const string WorldWithGenerators = "Fixtures/Generators.sav";
 
+    public const string PipeTestWorld = "Fixtures/PipeTestWorld.sav";
+
     public static readonly string NuclearPlant = Id("Build_GeneratorNuclear_C_2147427188");
 
     public static async Task<HttpResponseMessage> PostSaveAsync(this HttpClient client, byte[] save, string fileName = "Development.sav")
