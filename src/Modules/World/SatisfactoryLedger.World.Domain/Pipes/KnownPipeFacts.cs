@@ -1,6 +1,6 @@
 namespace SatisfactoryLedger.World.Domain.Pipes;
 
-/// <summary>What a snapshot says about its pipe pieces, by the version it was read in (#133): a check without its facts is left out.</summary>
+/// <summary>What a snapshot says about its pipe pieces (#133): a check without its facts is left out.</summary>
 [Flags]
 public enum KnownPipeFacts
 {

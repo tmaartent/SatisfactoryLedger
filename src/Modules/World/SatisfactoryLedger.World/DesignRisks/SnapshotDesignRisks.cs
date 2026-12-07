@@ -24,11 +24,9 @@ internal static class SnapshotDesignRisks
 
     private const string IndustrialBuffer = "Build_IndustrialTank_C";
 
-    /// <summary>The snapshot version that first says which way a pump pushes.</summary>
-    private const int FirstWithPumpDirection = 15;
+    /// <summary>The start of a Mk.2 pipe's class: with or without its flow indicator.</summary>
+    private const string Mk2Pipe = "Build_PipelineMK2";
 
-    /// <summary>The snapshot version that first says whether a pump has a power line, and which way a valve points.</summary>
-    private const int FirstWithPumpPowerAndValves = 16;
 
     public static DesignRisksResponse For(SnapshotDocument snapshot)
     {
@@ -82,17 +80,41 @@ internal static class SnapshotDesignRisks
                     // Each network's hub (ADR-0023) is the model's, not a building.
                     && building.Kind != LogisticsKind.PipeNetwork)
                 .Distinct()
-                .Select(end => new PipeEnd(BuildableId.Of(end.Building), BuildableId.Of(end.Pipe), byId[end.Building].BuildableKind == BuildableKind.Station, end.PutsIn, end.PutsIn ? PutsIn(end.Building) : null)),
+                .Select(end => new PipeEnd(BuildableId.Of(end.Building), BuildableId.Of(end.Pipe), byId[end.Building].BuildableKind == BuildableKind.Station, end.PutsIn, end.PutsIn ? PutsIn(end.Building) : null,
+                    // Only an input's end height is read (a feed pipe below the input).
+                    end.PutsIn ? null : PipeHeadLifts.EndBeside(byId[end.Pipe], byId[end.Building].Position))),
         ];
         return new PipeLayout(
             [.. snapshot.Buildables.Where(buildable => buildable.IsPipePiece).Select(piece => PartOf(piece, carryingGas.Contains(piece.Id)))],
             [.. (snapshot.PipeLinks ?? []).Select(link => (BuildableId.Of(link.A), BuildableId.Of(link.B)))],
             [.. snapshot.PipeNetworks().Select(network => (IReadOnlySet<BuildableId>)network.Select(BuildableId.Of).ToHashSet())],
             ends,
-            (snapshot.Version >= FirstWithPumpDirection ? KnownPipeFacts.PumpDirection : KnownPipeFacts.None)
-                | (snapshot.Version >= FirstWithPumpPowerAndValves ? KnownPipeFacts.PumpPowerAndValveDirection | KnownPipeFacts.Gases : KnownPipeFacts.None),
+            KnownFacts(snapshot),
             heights,
             outputs);
+    }
+
+    /// <summary>
+    /// What the snapshot says about its pipe pieces, read from the data itself: a stored snapshot is read back as the
+    /// current version whatever version it was imported in (`SnapshotDocument.FromJson`), so its version can't tell.
+    /// Which way pumps push came with the list of pumps (version 15); whether a pump has power, and which way a valve
+    /// points, with version 16, where every pump says; which lines carry gas with the list of gases.
+    /// </summary>
+    private static KnownPipeFacts KnownFacts(SnapshotDocument snapshot) =>
+        (snapshot.Pumps is not null ? KnownPipeFacts.PumpDirection : KnownPipeFacts.None)
+        | (KnowsPumpPowerAndValves(snapshot) ? KnownPipeFacts.PumpPowerAndValveDirection : KnownPipeFacts.None)
+        | (snapshot.Gases is not null ? KnownPipeFacts.Gases : KnownPipeFacts.None);
+
+    /// <summary>
+    /// Whether the snapshot was read with pump power and valve direction (version 16): every pump says whether it has
+    /// power. Without pumps, the valves tell: one read before then says nothing about where it points.
+    /// </summary>
+    private static bool KnowsPumpPowerAndValves(SnapshotDocument snapshot)
+    {
+        List<BuildableDocument> pumps = [.. snapshot.Buildables.Where(buildable => GameClasses.IsPump(buildable.ClassName))];
+        return pumps.Count > 0
+            ? pumps.All(pump => pump.HasPowerConnection is not null)
+            : snapshot.Buildables.Where(buildable => GameClasses.IsValve(buildable.ClassName)).All(valve => valve.PumpsInto is not null);
     }
 
     /// <summary>A design risk's number as the player reads it: a rate in m³/min, or a count.</summary>
@@ -127,5 +149,7 @@ internal static class SnapshotDesignRisks
         piece.Curve is { Count: > 0 },
         piece.Kind == LogisticsKind.FluidBuffer && piece.Position is { } at
             ? (at.Z / CentimetresPerMetre) + (piece.ClassName == IndustrialBuffer ? IndustrialBufferMetres : BufferMetres)
-            : null);
+            : null,
+        piece.ClassName.StartsWith(Mk2Pipe, StringComparison.Ordinal),
+        piece.Curve is { Count: > 0 } curve ? curve.Min(point => point.Location.Z) / CentimetresPerMetre : null);
 }

@@ -1,3 +1,4 @@
+using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.SaveFile;
 using SatisfactoryLedger.World.Snapshots;
 
@@ -33,12 +34,33 @@ internal static class PipeTestWorld
         SavedSign named = Assert.Single(Saved.Value.Signs, saved => saved.Text == sign);
         Dictionary<string, BuildableDocument> byId = Document.Buildables.ToDictionary(buildable => buildable.Id, StringComparer.Ordinal);
         return Document.PipeNetworks()
-            .Select(network => (Network: network, Metres: network.SelectMany(id => PointsOf(byId[id])).Min(point => Distance(point, named.Position))))
+            .Select(network => (Network: network, Metres: PointsOf(network, byId).Min(point => Distance(point, named.Position))))
             .Where(network => network.Metres <= SignReach)
             .OrderBy(network => network.Metres)
             .Select(network => network.Network)
             .First();
     }
+
+    /// <summary>The pieces of every network a sign with exactly this text stands within 25 m of: one build can be two networks.</summary>
+    public static IReadOnlySet<string> Networks(string sign)
+    {
+        SavedSign named = Assert.Single(Saved.Value.Signs, saved => saved.Text == sign);
+        Dictionary<string, BuildableDocument> byId = Document.Buildables.ToDictionary(buildable => buildable.Id, StringComparer.Ordinal);
+        return Document.PipeNetworks()
+            .Where(network => PointsOf(network, byId).Min(point => Distance(point, named.Position)) <= SignReach)
+            .SelectMany(network => network)
+            .ToHashSet(StringComparer.Ordinal);
+    }
+
+    /// <summary>Where a network stands: its pieces, and the buildings at its pipes' ends, as the pipe probe measured.</summary>
+    private static IEnumerable<PositionDocument> PointsOf(IReadOnlySet<string> network, Dictionary<string, BuildableDocument> byId) =>
+    [
+        .. network.SelectMany(id => PointsOf(byId[id])),
+        .. Document.Connections.Where(connection => network.Contains(connection.From) || network.Contains(connection.To))
+            .Select(connection => network.Contains(connection.From) ? connection.To : connection.From)
+            .Where(id => byId.TryGetValue(id, out BuildableDocument? building) && building.Kind != LogisticsKind.PipeNetwork)
+            .Select(id => byId[id].Position).OfType<PositionDocument>(),
+    ];
 
     private static IEnumerable<PositionDocument> PointsOf(BuildableDocument piece) =>
         piece.Curve is { Count: > 0 } curve ? curve.Select(point => point.Location) : piece.Position is { } at ? [at] : [];

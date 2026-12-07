@@ -25,6 +25,8 @@ public static class DesignRisks
             bool unconnected = ends.All(end => end.IsStation);
             var view = new NetworkView(
                 [.. layout.Parts.Where(part => network.Contains(part.Id))],
+                ends,
+                layout.Links.Count(link => network.Contains(link.A)),
                 touching,
                 fed,
                 putIntoBy,
@@ -59,7 +61,7 @@ public static class DesignRisks
         if (!known.HasFlag(KnownPipeFacts.Gases))
         {
             // Every network would count as a liquid, and buffers on a gas line would show as in a row.
-            leftOut.Add(DesignRiskKind.BuffersInARow);
+            leftOut.UnionWith([DesignRiskKind.BuffersInARow, DesignRiskKind.BufferOnAGasLine]);
         }
 
         return leftOut;
@@ -97,6 +99,21 @@ public static class DesignRisks
         {
             yield return (DesignRiskKind.SplitWithAnUnlimitedBranch, numbers);
         }
+
+        if (part is { Kind: PipePartKind.Buffer, CarriesGas: true })
+        {
+            yield return (DesignRiskKind.BufferOnAGasLine, []);
+        }
+
+        if (part is { IsSegment: true, CarriesGas: false } && view.DipBelowItsInput(part) is { } dip)
+        {
+            yield return (DesignRiskKind.FeedPipeBelowTheInput, [new("dips below the input", Metres: dip)]);
+        }
+
+        if (view.IsTrunkOfAFullTree(part))
+        {
+            yield return (DesignRiskKind.FullLineWithNoLoopBack, [new("put in", PerMinute: view.PutIn)]);
+        }
     }
 
     /// <summary>
@@ -130,6 +147,8 @@ public static class DesignRisks
     /// <param name="PutIn">What the network's fluid outputs put in, on paper.</param>
     private sealed record NetworkView(
         List<PipePart> Parts,
+        List<PipeEnd> Ends,
+        int LinkCount,
         ILookup<BuildableId, BuildableId> Touching,
         HashSet<BuildableId> Fed,
         ILookup<BuildableId, BuildableId> PutIntoBy,
@@ -138,6 +157,52 @@ public static class DesignRisks
     {
         /// <summary>How far below a top a reach must be to count as below it: the save's heights are floats.</summary>
         private const double Tolerance = 0.05;
+
+        /// <summary>What a Mk.2 pipe carries at most: a line fed this much is full (pp. 11, 13).</summary>
+        private static readonly Rate FullMk2 = Rate.PerMinute(600);
+
+        /// <summary>How far an input's own pipe may dip below its end at the machine (p. 13), in metres.</summary>
+        private const double Dip = 1;
+
+        /// <summary>
+        /// A feed pipe below the input (p. 13): this pipe is an input's own, and its lowest point is more than 1 m below
+        /// its end at the machine. How far below, or null.
+        /// </summary>
+        public double? DipBelowItsInput(PipePart pipe) =>
+            pipe.BottomMetres is { } bottom
+            && Ends.FirstOrDefault(end => end.Pipe == pipe.Id && !end.PutsIn) is { EndMetres: { } end } && end - bottom > Dip
+                ? end - bottom
+                : null;
+
+        /// <summary>
+        /// A full line with no loop back (pp. 11, 13): the network has no loop, its outputs put in a full Mk.2 or more,
+        /// it feeds two or more inputs, and this Mk.2 pipe is a trunk every path from the outputs to the inputs passes. The
+        /// first such pipe walking out from the outputs is the network's one hit. Not on a gas line: #102 leaves gases out,
+        /// their problems being capacity.
+        /// </summary>
+        public bool IsTrunkOfAFullTree(PipePart pipe) => FullTreeTrunk.Value == pipe.Id;
+
+        /// <summary>The network's full-tree trunk, worked out once: null when it has none.</summary>
+        private Lazy<BuildableId?> FullTreeTrunk => field ??= new(() =>
+        {
+            if (LinkCount != Parts.Count - 1 || PutIn < FullMk2 || Parts.Any(part => part.CarriesGas))
+            {
+                return null;
+            }
+
+            HashSet<BuildableId> inputs = [.. Ends.Where(end => !end.PutsIn).Select(end => end.Pipe)];
+            List<BuildableId> sources = [.. Parts.Where(part => Fed.Contains(part.Id)).Select(part => part.Id)];
+            if (inputs.Count < 2 || sources.Count == 0)
+            {
+                return null;
+            }
+
+            bool Separates(BuildableId trunk) => !Reached([.. sources.Where(source => source != trunk)], avoid: trunk).Overlaps(inputs);
+            return Walk(sources, avoid: null)
+                .Where(id => ById[id] is { IsMk2: true, IsSegment: true } && !inputs.Contains(id))
+                .Cast<BuildableId?>()
+                .FirstOrDefault(id => Separates(id!));
+        });
 
         private Dictionary<BuildableId, PipePart> ById { get; } = Parts.ToDictionary(part => part.Id);
 
@@ -255,7 +320,10 @@ public static class DesignRisks
         private HashSet<BuildableId> Side(BuildableId start, BuildableId avoid) => Reached([start], avoid);
 
         /// <summary>The pieces reached from <paramref name="starts"/> along the links, never passing <paramref name="avoid"/>.</summary>
-        private HashSet<BuildableId> Reached(List<BuildableId> starts, BuildableId? avoid)
+        private HashSet<BuildableId> Reached(List<BuildableId> starts, BuildableId? avoid) => [.. Walk(starts, avoid)];
+
+        /// <summary>The pieces reached from <paramref name="starts"/>, nearest first, never passing <paramref name="avoid"/>.</summary>
+        private List<BuildableId> Walk(List<BuildableId> starts, BuildableId? avoid)
         {
             HashSet<BuildableId> seen = [.. starts];
             if (avoid is not null)
@@ -269,7 +337,7 @@ public static class DesignRisks
                 reached.AddRange(Touching[reached[next]].Where(seen.Add));
             }
 
-            return [.. reached];
+            return reached;
         }
     }
 }
