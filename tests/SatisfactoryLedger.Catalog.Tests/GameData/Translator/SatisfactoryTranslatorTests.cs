@@ -543,7 +543,7 @@ public class SatisfactoryTranslatorTests
     {
         var resources = await DocsFixture.Import("Fixtures/en-US.json");
 
-        Assert.Equal(metres, SatisfactoryTranslator.TranslateToPumps(resources).Single(found => found.Id == PumpId.Of(pump)).HeadLiftMetres);
+        Assert.Equal(metres, SatisfactoryTranslator.TranslateToPumps(resources).Single(found => found.Id == PumpId.Of(pump)).DesignHeadLiftMetres);
     }
 
     [Fact]

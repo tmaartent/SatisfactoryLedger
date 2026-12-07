@@ -51,7 +51,7 @@ internal sealed record ProbeCatalog(CatalogCopy Copy, IReadOnlyDictionary<string
             ],
             null,
             [.. SatisfactoryTranslator.TranslateToStorages(groups).Select(storage => new CatalogStorage(storage.Id.Id, storage.Slots, storage.FluidCubicMetres))],
-            [.. SatisfactoryTranslator.TranslateToPumps(groups).Select(pump => new CatalogPump(pump.Id.Id, pump.HeadLiftMetres))]);
+            [.. SatisfactoryTranslator.TranslateToPumps(groups).Select(pump => new CatalogPump(pump.Id.Id, pump.DesignHeadLiftMetres))]);
 
         Dictionary<string, string> names = new(StringComparer.Ordinal);
         foreach ((string id, string name) in items.Select(item => (item.Id.Id, item.Name))

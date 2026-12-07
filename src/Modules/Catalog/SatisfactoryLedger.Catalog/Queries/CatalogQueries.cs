@@ -150,7 +150,7 @@ internal sealed class CatalogQueries(CatalogDbContext db) : ICatalogQueries
         return await db.Pumps.AsNoTracking()
             .Where(pump => ids.Contains(pump.Id))
             .OrderBy(pump => pump.Id)
-            .Select(pump => new CatalogPump(pump.Id.Id, pump.HeadLiftMetres))
+            .Select(pump => new CatalogPump(pump.Id.Id, pump.DesignHeadLiftMetres))
             .ToListAsync(cancellationToken);
     }
 

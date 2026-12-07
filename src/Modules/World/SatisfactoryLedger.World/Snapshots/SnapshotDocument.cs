@@ -117,7 +117,7 @@ internal sealed record SnapshotDocument(
             saved.DepotStock.Count > 0 ? saved.DepotStock : null,
             saved.PipeLinks.Count > 0 ? [.. saved.PipeLinks.Select(link => new PipeLinkDocument(link.A.Id, link.B.Id))] : null,
             [.. (catalog.Pumps ?? []).Where(pump => classes.Contains(pump.Id)).OrderBy(pump => pump.Id, StringComparer.Ordinal)
-                .Select(pump => new PumpDocument(pump.Id, pump.HeadLiftMetres))],
+                .Select(pump => new PumpDocument(pump.Id, pump.DesignHeadLiftMetres))],
             [.. catalog.Items.Where(item => item.IsGas && items.Contains(item.Id)).Select(item => item.Id).Order(StringComparer.Ordinal)]);
     }
 
