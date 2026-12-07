@@ -80,7 +80,7 @@ internal static class PipeHeadLifts
     /// The pieces of the networks that carry gas: a network holds one fluid, so a gas in any of its pieces at save time
     /// says it. A network empty throughout is taken to carry a liquid.
     /// </summary>
-    private static HashSet<string> CarryingGas(SnapshotDocument snapshot)
+    public static HashSet<string> CarryingGas(SnapshotDocument snapshot)
     {
         HashSet<string> gases = [.. snapshot.Gases ?? []];
         HashSet<string> holdingGas = [.. snapshot.Buildables.Where(piece => piece.Contents?.Keys.Any(gases.Contains) == true).Select(piece => piece.Id)];

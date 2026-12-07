@@ -1,3 +1,5 @@
+using SatisfactoryLedger.SharedKernel;
+
 namespace SatisfactoryLedger.World.Domain.Pipes;
 
 /// <summary>
@@ -11,8 +13,8 @@ public static class DesignRisks
         HashSet<DesignRiskKind> leftOut = [];
         if (!layout.Known.HasFlag(KnownPipeFacts.PumpPowerAndValveDirection))
         {
-            // Without them, every pump would look like it has no power, and no valve could be judged.
-            leftOut.UnionWith([DesignRiskKind.PumpWithoutPower, DesignRiskKind.ValveBuiltBackwards]);
+            // Without them, every pump would look like it has no power, and no valve could be judged or limit read.
+            leftOut.UnionWith([DesignRiskKind.PumpWithoutPower, DesignRiskKind.ValveBuiltBackwards, DesignRiskKind.SplitWithAnUnlimitedBranch]);
         }
 
         if (!layout.Known.HasFlag(KnownPipeFacts.PumpDirection))
@@ -31,10 +33,23 @@ public static class DesignRisks
             List<PipeEnd> ends = [.. layout.Ends.Where(end => network.Contains(end.Pipe))];
             List<BuildableId> machines = [.. ends.Select(end => end.Building).Distinct()];
             bool unconnected = ends.All(end => end.IsStation);
-            foreach (PipePart part in layout.Parts.Where(part => network.Contains(part.Id)))
+            Rate putIn = ends.Where(end => end.PutsIn).Aggregate(Rate.Zero, (sum, end) => sum + (end.Rate ?? Rate.Zero));
+            List<PipePart> parts = [.. layout.Parts.Where(part => network.Contains(part.Id))];
+            Dictionary<BuildableId, PipePart> byId = parts.ToDictionary(part => part.Id);
+            foreach (PipePart part in parts)
             {
                 risks.AddRange(KindsOf(part, touching, fed, putIntoBy).Where(kind => !leftOut.Contains(kind))
-                    .Select(kind => new DesignRisk(kind, part.Id, machines, unconnected)));
+                    .Select(kind => new DesignRisk(kind, part.Id, machines, unconnected, [])));
+                if (part is { Kind: PipePartKind.Buffer, CarriesGas: false } && InARow(part, parts, touching, fed))
+                {
+                    risks.Add(new DesignRisk(DesignRiskKind.BuffersInARow, part.Id, machines, unconnected, []));
+                }
+
+                if (part.Kind == PipePartKind.Junction && Split(part, byId, touching, fed, putIn) is { } numbers
+                    && !leftOut.Contains(DesignRiskKind.SplitWithAnUnlimitedBranch))
+                {
+                    risks.Add(new DesignRisk(DesignRiskKind.SplitWithAnUnlimitedBranch, part.Id, machines, unconnected, numbers));
+                }
             }
         }
 
@@ -73,6 +88,75 @@ public static class DesignRisks
         bool inletFed = putIntoBy[part.Id].Any(building => building != outlet)
             || touching[part.Id].Where(inlet => inlet != outlet).Any(inlet => Side(inlet, part.Id, touching).Overlaps(fed));
         return outletFed && !inletFed;
+    }
+
+    /// <summary>
+    /// Buffers in a row (p. 9): from a side of this buffer that a fluid output feeds, another buffer lies beyond it, so
+    /// fluid must pass through this one to reach it.
+    /// </summary>
+    private static bool InARow(PipePart buffer, List<PipePart> network, ILookup<BuildableId, BuildableId> touching, HashSet<BuildableId> fed)
+    {
+        List<BuildableId> ports = [.. touching[buffer.Id].Distinct()];
+        if (ports.Count < 2)
+        {
+            return false;
+        }
+
+        return ports.Select(port => Side(port, buffer.Id, touching)).Where(side => side.Overlaps(fed))
+            .Any(side => network.Any(other => other.Kind == PipePartKind.Buffer && other.Id != buffer.Id && !side.Contains(other.Id)));
+    }
+
+    /// <summary>
+    /// A split with an unlimited branch (p. 10): of a junction's branches fluid leaves by (those whose side reaches no
+    /// fluid output), some have a valve and some don't; or every one has a valve with a limit, and the limits add up to
+    /// less than the network's outputs put in. The numbers when it hits, else null.
+    /// </summary>
+    private static List<DesignRiskNumber>? Split(
+        PipePart junction, Dictionary<BuildableId, PipePart> byId, ILookup<BuildableId, BuildableId> touching, HashSet<BuildableId> fed, Rate putIn)
+    {
+        List<PipePart?> valves =
+        [
+            .. touching[junction.Id].Distinct().Where(branch => !Side(branch, junction.Id, touching).Overlaps(fed))
+                .Select(branch => ValveOn(branch, junction.Id, byId, touching)),
+        ];
+        if (valves.Any(valve => valve is not null) && valves.Any(valve => valve is null))
+        {
+            return [new("branches with a valve", valves.Count(valve => valve is not null), "branches"), new("branches without", valves.Count(valve => valve is null), "branches")];
+        }
+
+        if (valves.Count > 0 && valves.All(valve => valve?.FlowLimit is not null))
+        {
+            Rate limits = valves.Aggregate(Rate.Zero, (sum, valve) => sum + valve!.FlowLimit!);
+            return limits < putIn ? [new("valve limits", limits.ToDouble(), "m³/min"), new("put in", putIn.ToDouble(), "m³/min")] : null;
+        }
+
+        return null;
+    }
+
+    /// <summary>The valve on a branch, walking its pipes, pumps and valves up to the next junction, buffer or end; null when none.</summary>
+    private static PipePart? ValveOn(BuildableId branch, BuildableId junction, Dictionary<BuildableId, PipePart> byId, ILookup<BuildableId, BuildableId> touching)
+    {
+        HashSet<BuildableId> seen = [junction, branch];
+        Queue<BuildableId> walking = new([branch]);
+        while (walking.TryDequeue(out BuildableId? next))
+        {
+            if (!byId.TryGetValue(next, out PipePart? piece) || piece.Kind is PipePartKind.Junction or PipePartKind.Buffer)
+            {
+                continue;
+            }
+
+            if (piece.Kind == PipePartKind.Valve)
+            {
+                return piece;
+            }
+
+            foreach (BuildableId other in touching[next].Where(seen.Add))
+            {
+                walking.Enqueue(other);
+            }
+        }
+
+        return null;
     }
 
     /// <summary>The pieces reached from <paramref name="start"/> along the links without passing <paramref name="avoid"/>.</summary>
