@@ -7,11 +7,6 @@ import { MatMenuModule } from '@angular/material/menu';
 import { ArrangementSummary } from '../../api/models/arrangement-summary';
 import { runStatus, runSummary } from './run-settings';
 
-/**
- * The runs of the optimal arrangement for a world, as the snapshot picker lists snapshots (asked 2026-11-25): the run
- * shown names the button, and its list has every run, newest first, summed up in a line, each with a delete button. It
- * was a table above the map, which pushed the map down and, beside a Settings tab, read as unclear.
- */
 @Component({
   selector: 'app-run-picker',
   imports: [DatePipe, MatButtonModule, MatIconModule, MatMenuModule],
@@ -19,9 +14,7 @@ import { runStatus, runSummary } from './run-settings';
   styleUrl: './run-picker.scss',
 })
 export class RunPicker {
-  /** The world's runs, newest first. */
   readonly runs = input.required<readonly ArrangementSummary[]>();
-  /** The run shown; none while a new area is drawn. */
   readonly selected = input.required<string | null>();
 
   readonly picked = output<string>();
@@ -33,7 +26,6 @@ export class RunPicker {
 
   private readonly locale = inject(LOCALE_ID);
 
-  /** What the button shows, and so what it's called: voice control goes by the words on it. */
   protected readonly label = computed(() => {
     const run = this.shown();
     if (run)
