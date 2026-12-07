@@ -33,7 +33,7 @@ Run as `dotnet run --project tools/SatisfactoryLedger.PipeProbe -- …`. For the
 - **"puts in it" / "takes from it":** machines and extractors on the network, with their clock and rates **on paper** (recipe × clock). What actually flows can be less: a backed-up output or a generator that follows the power grid.
 - **"holds in … out …":** the machine's input and output buffers in the save (max 50 m³ for a fluid). An output buffer near 50 means it can't get rid of its fluid: it is **backed up**. Near 0 means it flows away freely. This is how to tell in the save who backs off.
 - **Junction, pump, valve, buffer lines:** each pipe on it, how far its end sits from the piece's centre (a vertical junction's bottom port is −1.00 m, side ports 0.00 m), and what lies beyond it. "nothing (an open end)" is a stub pipe. A pump or valve says which way it points, a pump whether a power line is wired, a valve its limit in m³/min (the save stores it per second; the probe converts).
-- A buffer's fill is a share of its capacity; it lifts fluid to its base + fill × 8 m (× 12 m for an Industrial one).
+- A buffer's fill is a share of its capacity (8 m tall, 12 m for an Industrial one). It adds no head lift (#129): once its pipe is full it feeds over a rise, which the save can't show.
 - A piece whose pipe end never snapped isn't in the network at all: missing and unconnected look the same.
 
 ## Reporting back

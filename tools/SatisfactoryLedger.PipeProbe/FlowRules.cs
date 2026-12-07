@@ -4,8 +4,8 @@ using SatisfactoryLedger.World.Snapshots;
 namespace SatisfactoryLedger.PipeProbe;
 
 /// <summary>
-/// The rules that go by what an input's pipe does or what a network's outputs and inputs make and take: 30, 33 and the
-/// byproduct VIP check. And the count "Can a fluid model predict a pipe's fill order and overflow?" asked for: short networks with height gaps.
+/// The rules that go by what an input's pipe does or what a network's outputs and inputs make and take: 30, 33 and
+/// "Secondary output comes in lowest". And the count "Can a fluid model predict a pipe's fill order and overflow?" asked for: short networks with height gaps.
 /// </summary>
 internal static class FlowRules
 {
@@ -102,34 +102,39 @@ internal static class FlowRules
     }
 
     /// <summary>
-    /// Byproduct VIP (#131): a junction where a machine's secondary output and another source of the same fluid come in
+    /// Secondary output comes in lowest (VIP, p. 16; #129): a junction where a machine's secondary output and another source of the same liquid come in
     /// on different arms, the secondary output's not the lowest (#130, amended 2026-12-03). Higher, it comes last; level,
     /// the junction shares evenly, and the secondary output backs up when it makes more than its share of what's taken.
-    /// Which port of the junction a pipe uses doesn't matter: the pipe test world's swap showed it.
+    /// Which port of the junction a pipe uses doesn't matter: the pipe test world's swap showed it. An arm whose sources
+    /// are all secondary outputs counts as one; an arm with any other source counts as another source, its secondary
+    /// outputs judged at the junction where they met it. Two arms that reach a same source are joined by a loop, and
+    /// aren't compared.
     /// </summary>
     private static RuleResult SecondaryNotLowest(PipeWorld world)
     {
-        List<(string Junction, string Secondary, double At, string Other, double OtherAt)> hits = [];
+        List<(string Junction, List<string> Secondary, double At, List<string> Other, double OtherAt)> hits = [];
         int compared = 0;
         foreach (BuildableDocument junction in world.Pieces.Values.Where(piece => piece.Kind == LogisticsKind.PipeJunction))
         {
-            if (world.FluidOf(world.Networks[world.NetworkOf(junction.Id)]) is not { } fluid)
+            // Heights order a liquid, not a gas: a gas network has no head lift (BR-A22).
+            if (world.FluidOf(world.Networks[world.NetworkOf(junction.Id)]) is not { } fluid || world.Gases.Contains(fluid))
             {
                 continue;
             }
 
-            // Each arm with the one source of this fluid beyond it, and the height its pipe comes in at.
-            List<(string Source, bool IsSecondary, double At)> arms =
+            // Each arm with the sources of this fluid beyond it, whether all of them are secondary outputs, and the height its pipe comes in at.
+            List<(List<string> Sources, bool IsSecondary, double At)> arms =
             [
                 .. world.Touching[junction.Id].Distinct()
                     .Select(arm => (Arm: arm, Sources: world.Feeds.Where(feed => world.Side(arm, junction.Id).Contains(feed.Pipe))
                         .Select(feed => feed.Building).Distinct().Where(building => world.OutputRates(building).ContainsKey(fluid)).ToList()))
-                    .Where(arm => arm.Sources.Count == 1)
-                    .Select(arm => (arm.Sources[0], world.MainProductOf(arm.Sources[0]) is { } main && main != fluid, world.EndBeside(arm.Arm, junction.Id))),
+                    .Where(arm => arm.Sources.Count > 0)
+                    .Select(arm => (arm.Sources, arm.Sources.All(source => world.MainProductOf(source) is { } main && main != fluid), world.EndBeside(arm.Arm, junction.Id))),
             ];
-            foreach ((string secondary, _, double at) in arms.Where(arm => arm.IsSecondary))
+            foreach ((List<string> secondary, _, double at) in arms.Where(arm => arm.IsSecondary))
             {
-                foreach ((string other, _, double otherAt) in arms.Where(arm => !arm.IsSecondary))
+                // Arms that share a source are joined by a loop beyond the junction: fluid comes in by either.
+                foreach ((List<string> other, _, double otherAt) in arms.Where(arm => !arm.IsSecondary && !arm.Sources.Intersect(secondary).Any()))
                 {
                     compared++;
                     if (at > otherAt - Level)
@@ -141,11 +146,15 @@ internal static class FlowRules
         }
 
         return new RuleResult(
-            "#131", "A secondary output that doesn't come in lowest", hits.Count, "junctions",
+            "VIP (p. 16)", "Secondary output comes in lowest", hits.Count, "pairs",
             [.. hits.Select(hit => new Hit(hit.Junction, FormattableString.Invariant(
-                $"{world.Describe(hit.Secondary)} comes in at {world.Height(hit.Junction, hit.At)}, {world.Describe(hit.Other)} at {world.Height(hit.Junction, hit.OtherAt)}: {(hit.At > hit.OtherAt + Level ? "higher, so it comes last" : "level, so it shares evenly")}")))],
+                $"{Sources(world, hit.Secondary)} comes in at {world.Height(hit.Junction, hit.At)}, {Sources(world, hit.Other)} at {world.Height(hit.Junction, hit.OtherAt)}: {(hit.At > hit.OtherAt + Level ? "higher, so it comes last" : "level, so it shares evenly")}")))],
             [$"{compared} pairs of a secondary output and another source coming in on different arms of one junction."]);
     }
+
+    /// <summary>The sources beyond one arm: the first by name, and how many more.</summary>
+    private static string Sources(PipeWorld world, List<string> sources) =>
+        sources.Count == 1 ? world.Describe(sources[0]) : $"{world.Describe(sources[0])} and {sources.Count - 1} more";
 
     /// <summary>
     /// For "Can a fluid model predict a pipe's fill order and overflow?": networks whose outputs put in less than their
