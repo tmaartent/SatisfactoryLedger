@@ -48,3 +48,32 @@ template.run('no-comments in an inline template', noComments, {
     },
   ],
 });
+
+const component = (styles) =>
+  `@Component({ selector: 'app-belts', template: '', styles: ${styles} })\nclass Belts {}`;
+
+typescript.run('no-comments in inline styles', noComments, {
+  valid: [
+    { code: component('`:host { display: block; }`') },
+    {
+      code: component(
+        "`.icon { background: url(https://example.com/a.png); content: '/* not one */'; }`",
+      ),
+    },
+    { code: 'const styles = `/* not a component */`;' },
+  ],
+  invalid: [
+    {
+      code: component('`/* The host. */\n:host { display: block; }`'),
+      errors: [{ messageId: 'comment', line: 1 }],
+    },
+    {
+      code: component('`:host {\n  // The host.\n  display: block;\n}`'),
+      errors: [{ messageId: 'comment', line: 2 }],
+    },
+    {
+      code: component("[`:host { display: block; }`, '.a { color: red; /* red */ }']"),
+      errors: [{ messageId: 'comment' }],
+    },
+  ],
+});
