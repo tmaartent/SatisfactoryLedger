@@ -8,6 +8,8 @@ Every technical term in the guide, in plain language: what it is, and where you'
 |---|---|---|
 | **.NET 10** | Microsoft's free, cross-platform platform for running C# programs. Version 10 is the current *LTS* (Long Term Support, 3 years of updates). | Everything in `src/` and `tests/` |
 | **C# 14** | The language version that comes with .NET 10. | All backend code |
+| **`short` is a keyword** | A 16-bit integer type, so it can't name a variable, like `unchecked` and Java's own `short`. | `DesignRisks.RisksOf`'s `above` (step 159) |
+| **Deconstructing a returned tuple** | `(List<PipePiece> heights, List<FluidOutput> outputs) = PipeHeadLifts.Inputs(…)` names both parts of a returned tuple in one line. Java returns a record and reads its accessors. | `SnapshotDesignRisks.LayoutOf` (step 159) |
 | **A type pattern with a property pattern** | `Provider { Offer: { } offer } when … => offer.PerMinute`: one `switch` arm matches a subclass, takes a non-null property into a variable and checks a condition. Java 21: `case Provider p when p.offer() != null && … ->`. | `SnapshotDesignRisks.LayoutOf` (step 158) |
 | **`Aggregate` with a seed** | `ends.Aggregate(Rate.Zero, (sum, end) => sum + end.Rate)` folds a list into one value of any type; `Sum` only knows the built-in numbers. Java: `stream.reduce(Rate.ZERO, Rate::plus)`. | `DesignRisks.Find` (step 158) |
 | **A `[Flags]` enum** | An enum whose values are bits (1, 2, 4…), combined with `|` and asked with `HasFlag`: one value holds a set. `KnownPipeFacts.PumpDirection | KnownPipeFacts.PumpPowerAndValveDirection` is a snapshot that knows both. Java keeps such a set as an `EnumSet`, not as bits. | `KnownPipeFacts` (step 156) |

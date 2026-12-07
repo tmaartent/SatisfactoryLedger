@@ -107,16 +107,26 @@ public class DesignRisksTests
     }
 
     [Theory]
-    [InlineData("10 wrong", DesignRiskKind.NearTheLimit, true)]
-    [InlineData("10 right", DesignRiskKind.NearTheLimit, false)]
-    [InlineData("17 wrong", DesignRiskKind.BufferTooHighToFill, true)]
-    [InlineData("18 wrong", DesignRiskKind.BufferTooHighToFill, true)]
-    [InlineData("17 right", DesignRiskKind.BufferTooHighToFill, false)]
-    public void Near_the_limit_and_a_buffer_too_high_to_fill_are_design_risks(string sign, DesignRiskKind kind, bool hits)
+    [InlineData("10 wrong", true)]
+    [InlineData("10 right", false)]
+    [InlineData("10 max", false)]
+    public void A_pipe_between_the_design_and_the_max_head_lift_is_near_the_limit(string sign, bool hits)
+    {
+        // "10 max" climbs 12 m: past the max, short of head lift (a finding on the map), not near the limit.
+        IReadOnlySet<string> network = PipeTestWorld.Network(sign);
+
+        Assert.Equal(hits, Report.Risks.Any(risk => risk.Kind == DesignRiskKind.NearTheLimit && network.Contains(risk.Piece)));
+    }
+
+    [Theory]
+    [InlineData("17 wrong", true)]
+    [InlineData("18 wrong", true)]
+    [InlineData("17 right", false)]
+    public void A_buffer_whose_top_is_above_the_reach_at_the_max_is_too_high_to_fill(string sign, bool hits)
     {
         IReadOnlySet<string> network = PipeTestWorld.Network(sign);
 
-        Assert.Equal(hits, Report.Risks.Any(risk => risk.Kind == kind && network.Contains(risk.Piece)));
+        Assert.Equal(hits, Report.Risks.Any(risk => risk.Kind == DesignRiskKind.BufferTooHighToFill && network.Contains(risk.Piece)));
     }
 
     [Fact]
@@ -135,10 +145,9 @@ public class DesignRisksTests
     {
         DesignRiskResponse pump = PumpOf("6 Wrong");
 
-        // The pipe climbs to 18 m through the pump 5 m up: past 11 m only the pump gets water there.
+        // The pipe climbs 18 m through the pump 5 m up: past 11 m only the pump gets water there. The pipe probe counted 1.
         var lifted = Assert.Single(pump.Numbers);
-        Assert.Equal("pipes only unpowered pumps lift", lifted.Name);
-        Assert.True(lifted.Value > 0);
+        Assert.Equal(("pipes only unpowered pumps lift", 1.0), (lifted.Name, lifted.Value));
     }
 
     [Fact]

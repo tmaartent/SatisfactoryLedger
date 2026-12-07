@@ -114,7 +114,8 @@ public static class DesignRisks
         HashSet<BuildableId> unpowered = [.. layout.Parts.Where(part => part is { Kind: PipePartKind.Pump, HasPower: false }).Select(part => part.Id)];
         List<PipePiece> withoutUnpowered =
         [
-            .. layout.Heights.Select(piece => unpowered.Contains(piece.Id) && piece.Lift is { } lift ? piece with { Lift = lift with { HeadLiftMetres = 0 } } : piece),
+            // Lifting nothing, it passes on what reaches it: with a lift of 0 m it would still raise the reach to its own top.
+            .. layout.Heights.Select(piece => unpowered.Contains(piece.Id) ? piece with { Lift = null } : piece),
         ];
         return new Reaches(
             HeadLift.Reaches(layout.Heights, layout.Links, layout.Outputs, HeadLiftAt.Design),

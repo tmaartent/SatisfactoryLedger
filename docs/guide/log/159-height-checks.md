@@ -24,6 +24,12 @@ No height check on a gas line. On the pipe test world: "10 wrong" (+11 m) is nea
 - **Rule 6's number is the network's,** shared by each unpowered pump on it: what all of them together lift, as the probe counted it.
 - **A tolerance of 0.05 m** before a reach counts as below a top: the save's heights are floats.
 
+## Review
+
+- **Spec:** "10 max" (+12 m) now has its case: short of head lift, not near the limit, which tests the top of the band. Rule 6's count is checked against the probe's on the test world (1 pipe), not only above 0. An unpowered pump in rule 6's comparison lifted 0 m but still raised the reach to its own top: it now lifts nothing at all. The rule 6 count stays the network's, as the spec's table words it; the ticket says "only it lifts", which the owner can settle.
+- **Standards:** one behaviour per test (near the limit and a buffer too high are two theories). The primer gets the two .NET points.
+- **On the owner's world** (`Desert Start Cleaned_autosave_1`), the probe's counts with these rules: near the limit 3 pipes, a buffer too high to fill 24 (all on unconnected networks), pipes only unpowered pumps lift 0. The endpoint's own counts are set beside them when the probe retires (#156).
+
 ## Design
 
 - **The module that owns the concept:** the World domain (`DesignRisks`), on top of `HeadLift`. **The interface changes:** `PipeLayout` gains the head lift's inputs, `PipePart` whether it's a pipe and a buffer's top, `DesignRiskNumber` a height. `PipeHeadLifts.Inputs` is new and public.
