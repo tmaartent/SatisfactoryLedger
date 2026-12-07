@@ -4,7 +4,7 @@ using SatisfactoryLedger.World.Snapshots;
 
 namespace SatisfactoryLedger.PipeProbe;
 
-/// <summary>The rules that go by how high fluid reaches (BR-A22): 6, 10 and 17, with 18's buffer lift as an input.</summary>
+/// <summary>The rules that go by how high fluid reaches (BR-A22): 6, 10 and 17.</summary>
 internal static class HeadLiftRules
 {
     /// <summary>How far below a top a reach must be to count as short: the save's heights are floats.</summary>
@@ -16,11 +16,9 @@ internal static class HeadLiftRules
         List<BuildableDocument> segments = [.. world.Pieces.Values.Where(PipeWorld.IsSegment)];
 
         Dictionary<string, double> today = PipeReach.Reaches(world, ReachScenario.Today, gas);
-        Dictionary<string, double> design = PipeReach.Reaches(world, ReachScenario.Design(BufferFill.AsSaved), gas);
-        Dictionary<string, double> max = PipeReach.Reaches(world, ReachScenario.Max(BufferFill.AsSaved), gas);
-        Dictionary<string, double> maxNoBuffers = PipeReach.Reaches(world, ReachScenario.Max(BufferFill.None), gas);
-        Dictionary<string, double> maxFull = PipeReach.Reaches(world, ReachScenario.Max(BufferFill.Full), gas);
-        Dictionary<string, double> maxUnpowered = PipeReach.Reaches(world, ReachScenario.Max(BufferFill.AsSaved, unpoweredPumpsLift: false), gas);
+        Dictionary<string, double> design = PipeReach.Reaches(world, ReachScenario.Design, gas);
+        Dictionary<string, double> max = PipeReach.Reaches(world, ReachScenario.Max(), gas);
+        Dictionary<string, double> maxUnpowered = PipeReach.Reaches(world, ReachScenario.Max(unpoweredPumpsLift: false), gas);
 
         HashSet<string> Short(Dictionary<string, double> reaches) =>
         [
@@ -33,9 +31,9 @@ internal static class HeadLiftRules
             world,
             segments,
             gas,
-            new ShortCounts(Short(today), Short(design), Short(max), Short(maxNoBuffers), Short(maxFull)),
+            new ShortCounts(Short(today), Short(design), Short(max)),
             (today, design, max));
-        yield return Rule17(world, gas);
+        yield return Rule17(world, gas, max);
     }
 
     /// <summary>Rule 6: a pump with no power line, and the pieces fluid no longer reaches when it lifts 0 m.</summary>
@@ -63,7 +61,7 @@ internal static class HeadLiftRules
 
     /// <summary>
     /// Rule 10: a piece above the design head lift but within the max: near the limit. The finding "short of head lift"
-    /// moves to the max. Buffers lift as full as the save says (rule 18); set beside today's count, none and all full.
+    /// moves to the max, set beside today's count.
     /// </summary>
     private static RuleResult Rule10(
         PipeWorld world,
@@ -87,12 +85,10 @@ internal static class HeadLiftRules
             [
                 $"Near the limit: {near.Count} pipes in {NetworksOf(near)} networks.",
                 $"Short of head lift (the finding): today {counts.Today.Count} pipes in {NetworksOf(counts.Today)} networks "
-                    + $"(the app's own estimate: {app.Count(spare => spare.Value < 0)}); at the max {counts.Max.Count} in {NetworksOf(counts.Max)} networks; "
-                    + $"at the max without buffer lift {counts.MaxNoBuffers.Count} in {NetworksOf(counts.MaxNoBuffers)}; "
-                    + $"with every buffer full {counts.MaxFull.Count} in {NetworksOf(counts.MaxFull)}. "
+                    + $"(the app's own estimate: {app.Count(spare => spare.Value < 0)}); at the max {counts.Max.Count} in {NetworksOf(counts.Max)} networks. "
                     + $"In networks a fluid output feeds: today {counts.Today.Count(world.IsFed)}, at the max {counts.Max.Count(world.IsFed)}.",
                 $"Pipes: {segments.Count}; on a gas network {segments.Count(segment => gas.Contains(segment.Id))}; fluid reaches today "
-                    + $"{segments.Count(segment => reaches.Today.ContainsKey(segment.Id))}, at the max with buffers as saved "
+                    + $"{segments.Count(segment => reaches.Today.ContainsKey(segment.Id))}, at the max "
                     + $"{segments.Count(segment => reaches.Max.ContainsKey(segment.Id))}. Of the {unreached.Count} liquid pipes it doesn't reach today, "
                     + $"{unfed} are in a network no output feeds.",
                 $"Buffers holding fluid in the save: {world.Pieces.Values.Count(piece => world.FillOf(piece) > 0)} of "
@@ -100,8 +96,8 @@ internal static class HeadLiftRules
             ]);
     }
 
-    /// <summary>Rule 17: a fluid buffer whose top is above how high fluid reaches at it, from everything but itself.</summary>
-    private static RuleResult Rule17(PipeWorld world, HashSet<string> gas)
+    /// <summary>Rule 17: a fluid buffer whose top is above how high fluid reaches at it at the max head lift.</summary>
+    private static RuleResult Rule17(PipeWorld world, HashSet<string> gas, Dictionary<string, double> reaches)
     {
         List<BuildableDocument> buffers = [.. world.Pieces.Values.Where(piece => piece.Kind == LogisticsKind.FluidBuffer)];
         List<(BuildableDocument Buffer, double Reach, double Top)> tooHigh = [];
@@ -115,8 +111,6 @@ internal static class HeadLiftRules
                 continue;
             }
 
-            // Other buffers lift as much as they hold in the save (rule 18).
-            Dictionary<string, double> reaches = PipeReach.Reaches(world, ReachScenario.Max(BufferFill.AsSaved), gas, leaveOut: buffer.Id);
             double top = PipeWorld.TopOf(buffer) + PipeReach.BufferHeight(buffer.ClassName);
             if (!reaches.TryGetValue(buffer.Id, out double reach))
             {
@@ -136,7 +130,7 @@ internal static class HeadLiftRules
             ],
             [
                 $"{buffers.Count} buffers: {onGas} on a gas network, {unreached} nothing else feeds (no reach to judge).",
-                $"Reach at the max head lift, the other buffers as full as saved. Of the hits, {tooHigh.Count(hit => world.FillOf(hit.Buffer) >= 0.99)} are full in the save.",
+                $"Reach at the max head lift. Of the hits, {tooHigh.Count(hit => world.FillOf(hit.Buffer) >= 0.99)} are full in the save.",
             ]);
     }
 }

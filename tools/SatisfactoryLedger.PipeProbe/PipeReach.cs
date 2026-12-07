@@ -2,16 +2,16 @@ namespace SatisfactoryLedger.PipeProbe;
 
 /// <summary>
 /// How high fluid reaches in each piece, as BR-A22's <c>HeadLift.Reaches</c> walks it, with what each scenario changes:
-/// the lift of an output and of a pump, pumps without power, fluid buffers as sources. A copy for the
+/// the lift of an output and of a pump, pumps without power. A copy for the
 /// probe: the spec puts the changes into the domain.
 /// </summary>
 internal static class PipeReach
 {
     /// <summary>
     /// Per piece some source feeds, how high fluid reaches there, in metres. Pieces of networks that carry a gas are left
-    /// out, as are pieces nothing feeds. <paramref name="leaveOut"/> names buffers not to count as a source.
+    /// out, as are pieces nothing feeds.
     /// </summary>
-    public static Dictionary<string, double> Reaches(PipeWorld world, ReachScenario scenario, IReadOnlySet<string> carryingGas, string? leaveOut = null)
+    public static Dictionary<string, double> Reaches(PipeWorld world, ReachScenario scenario, IReadOnlySet<string> carryingGas)
     {
         IReadOnlyDictionary<string, decimal> designLifts = (world.Snapshot.Pumps ?? []).ToDictionary(pump => pump.Id, pump => pump.HeadLiftMetres, StringComparer.Ordinal);
         Dictionary<string, double> reaches = new(StringComparer.Ordinal);
@@ -20,15 +20,6 @@ internal static class PipeReach
         foreach ((string pipe, string building) in world.Feeds.Where(feed => world.IsFluidOutput(feed.Building)))
         {
             flowing.Enqueue((pipe, world.EndBeside(pipe, building) + scenario.OutputLiftMetres, null));
-        }
-
-        if (scenario.BufferFill is not BufferFill.None)
-        {
-            foreach (var buffer in world.Pieces.Values.Where(piece => piece.Kind == World.Domain.LogisticsKind.FluidBuffer && piece.Id != leaveOut))
-            {
-                double fill = scenario.BufferFill == BufferFill.Full ? 1 : world.FillOf(buffer) ?? 0;
-                flowing.Enqueue((buffer.Id, PipeWorld.TopOf(buffer) + (fill * BufferHeight(buffer.ClassName)), null));
-            }
         }
 
         while (flowing.TryDequeue(out (string Piece, double Reach, string? From) next))
