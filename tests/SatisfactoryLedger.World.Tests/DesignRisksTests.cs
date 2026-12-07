@@ -22,6 +22,18 @@ public class DesignRisksTests
         Assert.Equal(hits, Report.Risks.Any(risk => risk.Kind == DesignRiskKind.PumpWithoutPower && network.Contains(risk.Piece)));
     }
 
+    [Theory]
+    [InlineData("14 wrong", DesignRiskKind.PumpBuiltBackwards, true)]
+    [InlineData("14 right", DesignRiskKind.PumpBuiltBackwards, false)]
+    [InlineData("21 wrong", DesignRiskKind.ValveBuiltBackwards, true)]
+    [InlineData("21 right", DesignRiskKind.ValveBuiltBackwards, false)]
+    public void A_pump_or_valve_that_points_towards_where_the_fluid_comes_from_is_built_backwards(string sign, DesignRiskKind kind, bool hits)
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Network(sign);
+
+        Assert.Equal(hits, Report.Risks.Any(risk => risk.Kind == kind && network.Contains(risk.Piece)));
+    }
+
     [Fact]
     public void A_design_risk_names_the_buildings_at_its_network_s_pipe_ends()
     {
@@ -52,6 +64,33 @@ public class DesignRisksTests
 
         Assert.DoesNotContain(report.Risks, risk => risk.Kind == DesignRiskKind.PumpWithoutPower);
         Assert.False(Assert.Single(report.Kinds, kind => kind.Kind == DesignRiskKind.PumpWithoutPower).Checked);
+    }
+
+    [Fact]
+    public void A_pump_without_power_built_backwards_is_both()
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Network("14 wrong");
+        SnapshotDocument unpowered = PipeTestWorld.Document with
+        {
+            Buildables = [.. PipeTestWorld.Document.Buildables.Select(buildable => network.Contains(buildable.Id) && buildable.HasPowerConnection is not null
+                ? buildable with { HasPowerConnection = false }
+                : buildable)],
+        };
+
+        DesignRisksResponse report = SnapshotDesignRisks.For(unpowered);
+
+        Assert.Equal(
+            [DesignRiskKind.PumpWithoutPower, DesignRiskKind.PumpBuiltBackwards],
+            report.Risks.Where(risk => network.Contains(risk.Piece)).Select(risk => risk.Kind));
+    }
+
+    [Fact]
+    public void A_snapshot_that_knows_which_way_pumps_push_but_not_valves_checks_only_the_pumps()
+    {
+        DesignRisksResponse report = SnapshotDesignRisks.For(PipeTestWorld.Document with { Version = 15 });
+
+        Assert.True(Assert.Single(report.Kinds, kind => kind.Kind == DesignRiskKind.PumpBuiltBackwards).Checked);
+        Assert.False(Assert.Single(report.Kinds, kind => kind.Kind == DesignRiskKind.ValveBuiltBackwards).Checked);
     }
 
     [Fact]

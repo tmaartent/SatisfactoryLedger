@@ -14,6 +14,14 @@ internal static class DesignRiskTexts
             "A pump without power",
             "An unpowered pump lifts nothing: past it, fluid reaches no higher than it already did.",
             "pp. 5, 7"),
+        DesignRiskKind.PumpBuiltBackwards => (
+            "A pump built backwards",
+            "The pump pushes towards where the fluid comes from, not away from it.",
+            "p. 7"),
+        DesignRiskKind.ValveBuiltBackwards => (
+            "A valve built backwards",
+            "The valve points towards where the fluid comes from, so its limit works the wrong way.",
+            "p. 10"),
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A design risk without its text."),
     };
 }

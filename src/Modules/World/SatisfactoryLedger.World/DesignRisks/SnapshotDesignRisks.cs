@@ -13,8 +13,11 @@ internal static class SnapshotDesignRisks
 {
     private const double CentimetresPerMetre = 100;
 
-    /// <summary>The snapshot version that first says whether a pump has a power line.</summary>
-    private const int FirstWithPumpPower = 16;
+    /// <summary>The snapshot version that first says which way a pump pushes.</summary>
+    private const int FirstWithPumpDirection = 15;
+
+    /// <summary>The snapshot version that first says whether a pump has a power line, and which way a valve points.</summary>
+    private const int FirstWithPumpPowerAndValves = 16;
 
     public static DesignRisksResponse For(SnapshotDocument snapshot)
     {
@@ -45,19 +48,25 @@ internal static class SnapshotDesignRisks
         List<PipeEnd> ends =
         [
             .. snapshot.Connections
-                .SelectMany(connection => new[] { (Pipe: connection.From, Building: connection.To), (Pipe: connection.To, Building: connection.From) })
+                .SelectMany(connection => new[]
+                {
+                    (Pipe: connection.From, Building: connection.To, PutsIn: false),
+                    (Pipe: connection.To, Building: connection.From, PutsIn: true),
+                })
                 .Where(end => byId.TryGetValue(end.Pipe, out BuildableDocument? pipe) && pipe.IsPipePiece
                     && byId.TryGetValue(end.Building, out BuildableDocument? building) && !building.IsPipePiece
                     // Each network's hub (ADR-0023) is the model's, not a building.
                     && building.Kind != LogisticsKind.PipeNetwork)
                 .Distinct()
-                .Select(end => new PipeEnd(BuildableId.Of(end.Building), BuildableId.Of(end.Pipe), byId[end.Building].BuildableKind == BuildableKind.Station)),
+                .Select(end => new PipeEnd(BuildableId.Of(end.Building), BuildableId.Of(end.Pipe), byId[end.Building].BuildableKind == BuildableKind.Station, end.PutsIn)),
         ];
         return new PipeLayout(
             [.. snapshot.Buildables.Where(buildable => buildable.IsPipePiece).Select(PartOf)],
+            [.. (snapshot.PipeLinks ?? []).Select(link => (BuildableId.Of(link.A), BuildableId.Of(link.B)))],
             [.. snapshot.PipeNetworks().Select(network => (IReadOnlySet<BuildableId>)network.Select(BuildableId.Of).ToHashSet())],
             ends,
-            snapshot.Version >= FirstWithPumpPower);
+            (snapshot.Version >= FirstWithPumpDirection ? KnownPipeFacts.PumpDirection : KnownPipeFacts.None)
+                | (snapshot.Version >= FirstWithPumpPowerAndValves ? KnownPipeFacts.PumpPowerAndValveDirection : KnownPipeFacts.None));
     }
 
     private static DesignRiskPosition? PositionOf(BuildableDocument piece) =>
@@ -75,5 +84,6 @@ internal static class SnapshotDesignRisks
             _ when GameClasses.IsValve(piece.ClassName) => PipePartKind.Valve,
             _ => PipePartKind.Pipe,
         },
-        piece.HasPowerConnection);
+        piece.HasPowerConnection,
+        piece.PumpsInto is { } outlet ? BuildableId.Of(outlet) : null);
 }
