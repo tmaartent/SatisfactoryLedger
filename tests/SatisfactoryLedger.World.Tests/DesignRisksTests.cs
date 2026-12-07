@@ -197,6 +197,41 @@ public class DesignRisksTests
         Assert.Equal(hits, report.Risks.Any(risk => risk.Kind == DesignRiskKind.BufferOnAGasLine && network.Contains(risk.Piece)));
     }
 
+    [Theory]
+    [InlineData("byproduct VIP top", true)]
+    [InlineData("byproduct VIP level", true)]
+    [InlineData("byproduct VIP right", false)]
+    [InlineData("33 Wrong", true)]
+    public void A_secondary_output_that_does_not_enter_its_junction_lowest_is_a_design_risk(string sign, bool hits)
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Networks(sign);
+
+        Assert.Equal(hits, Report.Risks.Any(risk => risk.Kind == DesignRiskKind.SecondaryOutputNotAtTheBottom && network.Contains(risk.Piece)));
+    }
+
+    [Theory]
+    [InlineData("byproduct VIP top", SecondaryOutputPlacement.ComesLast)]
+    [InlineData("byproduct VIP level", SecondaryOutputPlacement.SharesEvenly)]
+    public void A_secondary_output_higher_comes_last_and_level_shares_evenly(string sign, SecondaryOutputPlacement placement)
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Networks(sign);
+        DesignRiskResponse risk = Assert.Single(Report.Risks, risk => risk.Kind == DesignRiskKind.SecondaryOutputNotAtTheBottom && network.Contains(risk.Piece));
+
+        Assert.Equal(placement, risk.Placement);
+    }
+
+    [Theory]
+    [InlineData("33 Wrong", true)]
+    [InlineData("33 right", false)]
+    [InlineData("byproduct VIP level", false)]
+    public void A_secondary_output_sharing_a_line_that_is_put_more_into_than_taken_is_fed_back(string sign, bool hits)
+    {
+        // "byproduct VIP level": its residual fuel refinery takes all 35 m³/min on paper, so nothing is too much.
+        IReadOnlySet<string> network = PipeTestWorld.Networks(sign);
+
+        Assert.Equal(hits, Report.Risks.Any(risk => risk.Kind == DesignRiskKind.SecondaryOutputFedBack && network.Contains(risk.Piece)));
+    }
+
     [Fact]
     public void A_pump_without_power_built_backwards_is_both()
     {

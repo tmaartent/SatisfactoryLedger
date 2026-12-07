@@ -41,7 +41,6 @@
     <!-- The eval set turns its cases' worlds into the API's trace answers, as the tests do (ADR-0035). -->
     <InternalsVisibleTo Include="SatisfactoryLedger.Assistant.Evals" />
     <!-- The pipe design probe (issue #105) reads snapshots as an import makes them. -->
-    <InternalsVisibleTo Include="SatisfactoryLedger.PipeProbe" />
   </ItemGroup>
 
 </Project>

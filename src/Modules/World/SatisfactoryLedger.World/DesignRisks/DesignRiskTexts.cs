@@ -50,6 +50,14 @@ internal static class DesignRiskTexts
             "A fluid buffer on a gas line",
             "The manual says not to put a fluid buffer on a gas line.",
             "p. 5"),
+        DesignRiskKind.SecondaryOutputNotAtTheBottom => (
+            "A secondary output not at the bottom",
+            "Where a secondary output meets another source, it should come in lowest so it goes first. Higher it comes last; level it shares evenly. When it backs up, its machine stops.",
+            "p. 16"),
+        DesignRiskKind.SecondaryOutputFedBack => (
+            "A secondary output fed back",
+            "A machine's secondary output shares a line with another source, and together they put in more than is taken. When the secondary output backs up, its machine stops making its main product.",
+            "p. 14"),
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A design risk without its text."),
     };
 }
