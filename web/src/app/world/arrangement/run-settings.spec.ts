@@ -69,14 +69,12 @@ describe("a run's settings, and the run as the list of runs says it", () => {
     });
 
     it('says when it took more than one placement to leave the fewest belts unrouted', () => {
-      // Step 101: placed again when belts were left over, keeping the best.
       expect(runSummary({ ...run, unroutedBelts: 1, placements: 3 })).toBe(
         '6 × 6 · roads 4 · 4 · −34% · 1 not routed · best of 3 placements · Optimal',
       );
     });
 
     it('says how many last-resort crossings its belts make', () => {
-      // Step 102: where a belt couldn't get through otherwise.
       expect(runSummary({ ...run, lastResortCrossings: 2 })).toBe(
         '6 × 6 · roads 4 · 4 · −34% · 2 crossings · Optimal',
       );
@@ -111,8 +109,10 @@ describe("a run's settings, and the run as the list of runs says it", () => {
     expect(saving(0, 0)).toBe('—');
   });
 
-  it('gives the ceiling of the belt floor in foundation heights of 4 metres', () => {
-    expect([ceilingMetres(8), ceilingHeights(32)]).toEqual([32, 8]);
+  describe('the belt floor below the factories (BR-O2)', () => {
+    it('gives its ceiling in foundation heights of 4 metres', () => {
+      expect([ceilingMetres(8), ceilingHeights(32)]).toEqual([32, 8]);
+    });
   });
 
   it('gives the solver a quarter of a minute, a minute or ten minutes', () => {

@@ -8,10 +8,6 @@
   <p>The map couldn't be loaded: {{ problem(error) }}</p>
 }
 
-<!--
-  The map first, filling what the screen has left (asked 2026-11-25): the settings and how it works are tabs of the
-  sidebar, beside the map or, on a phone, a sheet over it; the runs a list above it, as the snapshots are listed.
--->
 <ng-template appSidebarTab="settings" label="Settings" icon="tune">
   <form id="settings" class="settings" (ngSubmit)="request()">
     <p class="muted">Sizes in foundations, of 8 m each.</p>
@@ -80,10 +76,6 @@
   </form>
 </ng-template>
 
-<!--
-  The factories in the area (asked 2026-11-25): a run's, or before one those inside the area drawn. A click picks one
-  alone, as a click on it on the map does: what feeds it lights up.
--->
 <ng-template appSidebarTab="factories" label="Factories" icon="factory" [order]="0.5">
   <nav class="factories" aria-label="Factories in the area">
     @for (factory of areaFactories(); track factory.factoryId) {
@@ -105,7 +97,6 @@
   </nav>
 </ng-template>
 
-<!-- The levels to show in 3D, one by one (decided 2026-11-18), as a tab while the 3D view shows (asked 2026-11-25). -->
 @if (shows3d()) {
   <ng-template appSidebarTab="levels" label="Levels" icon="layers" [order]="0.75">
     <section class="levels">
@@ -141,7 +132,6 @@
   </ng-template>
 }
 
-<!-- With keys on a keyboard, or on a touch screen with the select button (asked 2026-11-24, ADR-0033). -->
 <ng-template appSidebarTab="info" label="Info" icon="info" [order]="1">
   <section class="about">
     <ul>
@@ -169,7 +159,6 @@
   </section>
 </ng-template>
 
-<!-- A slot of its own, so the map doesn't jump when the bar comes and goes. -->
 <div class="progress">
   @if (busy()) {
     <mat-progress-bar mode="indeterminate" />
@@ -184,7 +173,6 @@
   }
 }
 <div class="map-tools">
-  <!-- A click, not the form's submit: the Settings tab and its form may be closed. -->
   <button mat-flat-button type="button" (click)="request()" [disabled]="!area() || requesting()">
     <mat-icon>auto_fix_high</mat-icon> Arrange
   </button>
@@ -199,7 +187,6 @@
     (picked)="selected.set($event)"
     (deleted)="delete($event)"
   />
-  <!-- As on the world map, with keys rather than buttons (asked 2026-11-23). -->
   <span class="muted how">
     @if (!canSelect()) {
       Reset to draw a new area
@@ -234,7 +221,6 @@
 <div class="layout">
   <div class="map-frame">
     <div #map class="map" [class.drawing]="drawing() || selection.selecting()"></div>
-    <!-- The belt floor in 3D in the map's place (asked 2026-11-25), as the area's 3D view: the map waits below. -->
     @if (shows3d() && loaded(arrangement); as shown) {
       <div class="floor-3d">
         <app-belt-floor-3d
@@ -247,7 +233,6 @@
           [focused]="focused()"
           (picked)="toggleFocus($event)"
         />
-        <!-- With a mouse, or on a touch screen, which has neither a wheel nor a right button, as the area's hint. -->
         <span class="hint-3d">
           <span class="keys"
             >Drag to turn, scroll to zoom, right-drag to move. Click a factory to pick it; point at
@@ -259,10 +244,6 @@
         </span>
       </div>
     }
-    <!--
-      On a touch screen, with no keys to hold: select a rectangle, then say what it is (asked 2026-11-24, ADR-0033). Only
-      for a new run (step 105).
-    -->
     @if (canSelect()) {
       <button
         mat-mini-fab

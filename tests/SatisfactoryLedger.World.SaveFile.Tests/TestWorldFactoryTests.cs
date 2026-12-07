@@ -5,10 +5,6 @@ using static SatisfactoryLedger.World.SaveFile.Tests.TestWorldSave;
 
 namespace SatisfactoryLedger.World.SaveFile.Tests;
 
-/// <summary>
-/// End to end: the test world, read by the adapter, turned into a world graph, and a factory traced in it
-/// (BR-W3, BR-W4). The recipes are written out here; at import the Catalog provides them.
-/// </summary>
 public class TestWorldFactoryTests
 {
     private static readonly ItemId IronOre = ItemId.Of("Desc_OreIron_C");
@@ -34,7 +30,6 @@ public class TestWorldFactoryTests
         }),
         Save.Connections);
 
-    /// <summary>Tracing only looks at which items a machine takes and makes, so every rate is 1 per minute.</summary>
     private static Recipe Traced((ItemId[] Consumes, ItemId[] Produces) recipe) => new(
         recipe.Consumes.ToDictionary(item => item, _ => Rate.PerMinute(1)),
         recipe.Produces.ToDictionary(item => item, _ => Rate.PerMinute(1)));
@@ -44,6 +39,7 @@ public class TestWorldFactoryTests
     private static FactoryMembers IronPlates(WorldGraph world) => new FactoryDefinition(IronPlateMachines).TraceMembers(world, new HashSet<ItemId> { Water });
 
     [Fact]
+    [Trait("Rule", "BR-W3")]
     public void The_iron_plate_factory_owns_its_supply_line_from_the_miner_since_it_feeds_nothing_else()
     {
         FactoryMembers members = IronPlates(Graph());
@@ -55,6 +51,7 @@ public class TestWorldFactoryTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-W4")]
     public void The_iron_plate_factory_hands_its_plates_to_the_sink_and_to_the_container_at_the_end_of_its_line()
     {
         WorldGraph world = Graph();
@@ -70,6 +67,7 @@ public class TestWorldFactoryTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-W3")]
     public void The_overflow_sink_is_not_part_of_the_iron_plate_factory()
     {
         Assert.False(IronPlates(Graph()).Contains(Sink));

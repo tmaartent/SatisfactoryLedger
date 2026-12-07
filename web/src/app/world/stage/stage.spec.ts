@@ -2,9 +2,7 @@ import * as THREE from 'three';
 
 import { Press, Stage, StageOptions, StageRenderer } from './stage';
 
-/** A renderer without WebGL (jsdom has none): its canvas is real, the drawing isn't. */
 class FakeRenderer implements StageRenderer {
-  // OrbitControls captures the pointer it's pressed with; jsdom's canvas can't.
   readonly domElement = Object.assign(document.createElement('canvas'), {
     setPointerCapture: vi.fn(),
     releasePointerCapture: vi.fn(),
@@ -25,7 +23,6 @@ function fakeRenderer() {
   return new FakeRenderer();
 }
 
-/** jsdom lays nothing out: the observers made, to call back as if their element were resized. */
 let observers: { callback: () => void; disconnected: boolean }[] = [];
 
 beforeEach(() => {
@@ -38,27 +35,19 @@ beforeEach(() => {
         this.entry = { callback, disconnected: false };
         observers.push(this.entry);
       }
-      observe() {
-        /* calls back when a test says so */
-      }
+      readonly observe = vi.fn();
       disconnect() {
         this.entry.disconnected = true;
       }
     },
   );
 });
-/**
- * Every stage a test made. A press leaves OrbitControls listening on the document for the pointer to be let go, and the
- * let-go sent to a canvas outside the document never reaches it: disposing takes the listener off, or a later spec's
- * pointer events in the same document land in it.
- */
 const stages: Stage[] = [];
 afterEach(() => {
   stages.splice(0).forEach((stage) => stage.dispose());
   vi.unstubAllGlobals();
 });
 
-/** An element of the size given, with one child already in it, and a stage on it. */
 function stageOn(options: Partial<StageOptions> = {}, size = { width: 800, height: 600 }) {
   const element = document.createElement('div');
   element.append(document.createElement('span'));
@@ -104,16 +93,11 @@ describe('a 3D stage', () => {
   });
 });
 
-/** A pointer pressed or let go at a point on the page (jsdom may lack PointerEvent: a mouse event with its fields). */
 function pointer(type: 'pointerdown' | 'pointerup', x: number, y: number, pointerType = 'mouse') {
   const event = new MouseEvent(type, { clientX: x, clientY: y, bubbles: true });
   return Object.assign(event, { pointerType, isPrimary: true });
 }
 
-/**
- * A box of a metre on the camera's axis, `distance` metres in front of it: the camera starts looking down -z. A little
- * off the axis, so the ray doesn't run along the diagonal its face is cut into triangles by, and hit both.
- */
 function boxAhead(distance: number): THREE.Mesh {
   const box = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1));
   box.position.set(0.2, 0.1, -distance);
@@ -138,7 +122,6 @@ describe('a press on a 3D stage', () => {
     const { presses, press } = pressing();
     const [near, far] = [boxAhead(10), boxAhead(20)];
 
-    // The middle of the canvas, which stands 100 px from the page's left and 50 px from its top.
     press([500, 350], [500, 350]);
 
     expect(presses).toHaveLength(1);
@@ -165,7 +148,6 @@ describe('a press on a 3D stage', () => {
 });
 
 describe('framing on a 3D stage', () => {
-  /** A box 2 metres each way around (10, 0, 0). */
   const box = new THREE.Box3(new THREE.Vector3(9, -1, -1), new THREE.Vector3(11, 1, 1));
 
   it('looks at the middle of what it frames, from the side and as far back as the view says', () => {
@@ -176,7 +158,6 @@ describe('framing on a 3D stage', () => {
 
     expect(distance).toHaveBeenCalledWith(new THREE.Vector3(2, 2, 2), 800 / 600);
     expect(stage.onScreen(new THREE.Vector3(10, 0, 0))).toEqual({ x: 400, y: 300 });
-    // 5 metres back, along +z: a point a metre to its right at the box's middle lies right of the middle of the screen.
     expect(stage.onScreen(new THREE.Vector3(11, 0, 0))!.x).toBeGreaterThan(400);
   });
 
@@ -205,7 +186,6 @@ describe('framing on a 3D stage', () => {
 });
 
 describe('arrows on a 3D stage', () => {
-  /** Where the scene's arrows stand: each is drawn at its point, in the layer of arrows. */
   function arrowsIn(stage: Stage): { x: number; z: number }[] {
     const layer = stage.scene.getObjectByName('arrows');
     return (layer?.children ?? []).map(({ position }) => ({ x: position.x, z: position.z }));

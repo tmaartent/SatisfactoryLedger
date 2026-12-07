@@ -5,7 +5,6 @@ using static SatisfactoryLedger.World.Tests.TestWorldSnapshot;
 
 namespace SatisfactoryLedger.World.Tests;
 
-/// <summary>What the world map draws of a snapshot: its machines, providers, belts and pipes, where they stand.</summary>
 public class WorldMapTests
 {
     private static readonly WorldMapResponse Map = WorldMap.For(Document);
@@ -21,6 +20,7 @@ public class WorldMapTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-W8")]
     public void A_generator_is_a_consumer_that_says_it_is_a_generator()
     {
         WorldMapResponse map = WorldMap.For(WithGenerators);
@@ -30,6 +30,7 @@ public class WorldMapTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-W1")]
     public void A_miner_shows_the_resource_and_the_purity_of_its_node()
     {
         MapProvider miner = Assert.Single(Map.Providers, provider => provider.Id == Miner);
@@ -40,13 +41,13 @@ public class WorldMapTests
     [Fact]
     public void A_water_extractor_shows_water_and_no_purity()
     {
-        // Its "node" is the water volume it stands in, which has no purity.
         MapProvider extractor = Assert.Single(Map.Providers, provider => provider.Id == WaterExtractor);
 
         Assert.Equal(("Desc_Water_C", (string?)null), (extractor.Resource, extractor.Purity));
     }
 
     [Fact]
+    [Trait("Rule", "BR-W1")]
     public void A_station_is_on_the_map_as_a_provider_without_a_resource()
     {
         MapProvider port = Assert.Single(Map.Providers, provider => provider.Id == Id("Build_DroneStation_C_2147399058"));
@@ -79,18 +80,18 @@ public class WorldMapTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A22")]
     public void A_pipe_the_water_extractor_feeds_has_head_lift_to_spare()
     {
         MapConveyor pipe = Assert.Single(Map.Conveyors, conveyor => conveyor.Id == Id("Build_Pipeline_C_2147257932"));
 
-        // It climbs 4.3 m above its end at the extractor, which lifts water 10 m.
         Assert.Equal(5.7, pipe.HeadLiftToSpare!.Value, 1);
     }
 
     [Fact]
+    [Trait("Rule", "BR-A22")]
     public void A_pipe_of_a_network_carrying_gas_has_no_head_lift()
     {
-        // As if water were a gas: gas needs no head lift (asked 2026-11-24).
         CatalogCopy waterAsGas = TestWorldSnapshot.Catalog with
         {
             Items = [.. TestWorldSnapshot.Catalog.Items.Select(item => item.Id == "Desc_Water_C" ? item with { IsGas = true } : item)],
@@ -102,16 +103,16 @@ public class WorldMapTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A22")]
     public void A_pipe_a_machine_feeds_has_head_lift_while_its_recipe_makes_a_fluid()
     {
         Assert.All(PipesFedBy(WithGenerators, TurbofuelPackager), pipe => Assert.NotNull(pipe.HeadLiftToSpare));
     }
 
     [Fact]
+    [Trait("Rule", "BR-A22")]
     public void A_machine_whose_recipe_makes_no_fluid_lifts_nothing_into_the_pipe_on_its_fluid_port()
     {
-        // As an all-purpose blueprint's refinery on Pure Iron Ingot: its fluid output stays empty (asked 2026-11-24). Packaging
-        // water, already in the world, makes no fluid.
         SnapshotDocument packagingWater = WithGenerators with
         {
             Buildables = [.. WithGenerators.Buildables.Select(buildable => buildable.Id == TurbofuelPackager ? buildable with { Recipe = PackagedWater.Id } : buildable)],
@@ -129,6 +130,7 @@ public class WorldMapTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A22")]
     public void A_belt_has_no_head_lift()
     {
         Assert.All(Map.Conveyors.Where(conveyor => conveyor.Kind == MapConveyorKind.Belt), belt => Assert.Null(belt.HeadLiftToSpare));
@@ -137,7 +139,6 @@ public class WorldMapTests
     [Fact]
     public void Splitters_and_mergers_are_not_drawn_as_conveyors()
     {
-        // They have no curve: a splitter is a point on a belt.
         HashSet<string> withoutCurve = [.. Document.Buildables.Where(buildable => buildable.Curve is null).Select(buildable => buildable.Id)];
 
         Assert.DoesNotContain(Map.Conveyors, conveyor => withoutCurve.Contains(conveyor.Id));
@@ -169,6 +170,7 @@ public class WorldMapTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-W8")]
     public void A_sink_is_on_the_map_as_a_consumer()
     {
         Assert.Contains(Map.Consumers, consumer => consumer.ClassName == "Build_ResourceSink_C");

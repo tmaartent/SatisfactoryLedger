@@ -40,8 +40,6 @@ internal static class SnapshotEndpoints
         return world;
     }
 
-    // ExecuteDeleteAsync deletes in the database without loading the snapshot (its document is large). The database
-    // deletes the analysis with it (a cascading foreign key).
     private static async Task<Results<NoContent, NotFound>> DeleteAsync(Guid id, WorldDbContext db, CancellationToken cancellationToken)
     {
         int deleted = await db.Snapshots.Where(snapshot => snapshot.Id == id).ExecuteDeleteAsync(cancellationToken);
@@ -76,7 +74,6 @@ internal static class SnapshotEndpoints
         }
     }
 
-    // The content column (megabytes for a big world) is never selected here: lists and details only need the columns.
     private static async Task<Ok<List<SnapshotSummaryResponse>>> ListAsync(WorldDbContext db, CancellationToken cancellationToken)
     {
         List<SnapshotSummaryResponse> snapshots = await db.Snapshots.AsNoTracking()

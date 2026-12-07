@@ -1,8 +1,3 @@
-// Include theming for Angular Material with `mat.theme()`.
-// This Sass mixin will define CSS variables that are used for styling Angular Material
-// components according to the Material 3 design spec.
-// Learn more about theming and how to use it for your application's
-// custom components at https://material.angular.dev/guide/theming
 @use '@angular/material' as mat;
 
 html {
@@ -20,22 +15,16 @@ html {
 }
 
 body {
-  // A dark theme (ADR-0019): `light dark` would follow the system setting instead.
   color-scheme: dark;
 
-  // Set a default background, font and text colors for the application using
-  // Angular Material's system-level CSS variables. Learn more about these
-  // variables at https://material.angular.dev/guide/system-variables
   background-color: var(--mat-sys-surface);
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-body-medium);
 
-  // Reset the user agent margin.
   margin: 0;
   height: 100%;
 }
 
-// Shared by the pages.
 .page-header {
   display: flex;
   align-items: center;
@@ -66,8 +55,6 @@ table.mat-mdc-table {
   width: 100%;
 }
 
-// A wide table scrolls sideways on a phone. The templates give it tabindex="0", a role and a name, so a keyboard can
-// reach it to scroll (axe: scrollable-region-focusable, found by the layout sweep 2026-11-25).
 .table-scroll {
   overflow-x: auto;
 }
@@ -76,27 +63,19 @@ table.mat-mdc-table {
   padding-top: 16px;
 }
 
-// The game's icons on the map (ADR-0032). Leaflet puts tooltips and markers outside the page's component, so here.
 .tooltip-icon {
   margin-right: 4px;
   vertical-align: middle;
 }
 
-// A free resource node: its resource's icon on its purity's colour, in a white ring on a white stick.
 .node-pin {
-  // A pin, as on the game's map (asked 2026-11-23): the ring up and to the left of the node, on a stick down to a dot
-  // where the node lies. The marker Leaflet puts it in has no size, its top left on the node (see map-page.ts), and
-  // everything is drawn from there, sized by the map's --node-size. White, as the game's; the purity shows as the
-  // colour behind the icon (--purity, set on the pin).
   --pin: #fff;
   --size: var(--node-size, 22px);
-  // Where the ring's middle is, from the node: up and to the left, one ring's width away, 60 degrees from level.
   --ring-x: calc(var(--size) * -0.5);
   --ring-y: calc(var(--size) * -0.866);
 
   position: relative;
 
-  // The stick, from the node to the ring's edge.
   &::before {
     content: '';
     position: absolute;
@@ -110,7 +89,6 @@ table.mat-mdc-table {
     transition: width 0.25s;
   }
 
-  // The dot where the node lies.
   &::after {
     content: '';
     position: absolute;
@@ -129,15 +107,12 @@ table.mat-mdc-table {
   box-sizing: border-box;
   width: var(--size);
   height: var(--size);
-  // Centred on its place at the stick's top.
   transform: translate(-50%, -50%);
   padding: calc(var(--size) / 11);
   border: max(1.5px, calc(var(--size) / 16)) solid var(--pin);
   border-radius: 50%;
   background: var(--purity);
-  // A shadow, so a white ring stands out on light ground too.
   box-shadow: 0 1px 3px rgb(0 0 0 / 50%);
-  // As long as Leaflet's zoom animation: the pins grow along with the map.
   transition:
     width 0.25s,
     height 0.25s,
@@ -152,8 +127,6 @@ table.mat-mdc-table {
   }
 }
 
-// The list of snapshots the picker above the sidebar opens (snapshot-picker.html): an overlay, outside the picker's
-// own styles. Each row is the snapshot's link, when it was saved, and its delete button.
 .snapshot-list {
   .row {
     display: flex;
@@ -164,7 +137,6 @@ table.mat-mdc-table {
   .snapshot {
     flex: 1;
 
-    // Its name and when it was saved, apart: the link holds both, so the date opens it too.
     .mat-mdc-menu-item-text {
       display: flex;
       justify-content: space-between;
@@ -184,8 +156,6 @@ table.mat-mdc-table {
   }
 }
 
-// Where a routed belt crosses another as a last resort, on the arrangement's map (arrangement-page.ts, step 102): a
-// Leaflet marker, outside the page's own styles. An amber ×, as the rings where belts leave the floor are amber.
 .leaflet-marker-icon.crossing-mark {
   display: flex;
   align-items: center;
@@ -197,8 +167,6 @@ table.mat-mdc-table {
   font: 700 13px/1 sans-serif;
 }
 
-// A factory's name on the arrangement's map, always shown (arrangement-page.ts, asked 2026-11-25): a Leaflet tooltip,
-// outside the page's own styles. Small and dark, so the plots under it still show; the picked one in the primary colour.
 .leaflet-tooltip.factory-label {
   padding: 1px 6px;
   border: none;
@@ -221,8 +189,6 @@ table.mat-mdc-table {
   }
 }
 
-// A run of the optimal arrangement in a list: when it was asked for over its summary. In the run picker's list
-// (run-picker.html) and the world map's Arrangements tab (map-page.html, asked 2026-11-25).
 .run-list .run .mat-mdc-menu-item-text,
 .arrangements .run {
   display: flex;
@@ -234,7 +200,6 @@ table.mat-mdc-table {
   font: var(--mat-sys-body-small);
 }
 
-// In the Arrangements tab each run is a link to it. Here, not in the map page's styles: those are at Angular's budget.
 .arrangements .run {
   padding: 6px 8px;
   border-radius: 8px;
@@ -247,8 +212,6 @@ table.mat-mdc-table {
   }
 }
 
-// The list of runs the arrangement's run picker opens (run-picker.html): an overlay, as the snapshot list. Each row is
-// a run and its delete button.
 .run-list {
   .row {
     display: flex;
@@ -268,8 +231,6 @@ table.mat-mdc-table {
   }
 }
 
-// A row of the snapshot or run list, with its own delete button beside the item: the whole row lights up under the
-// pointer, as one item would, not only the part Material makes the menu item (asked 2026-11-25). Material's own colour.
 :is(.snapshot-list, .run-list) .row {
   &:hover {
     background-color: var(
@@ -287,8 +248,6 @@ table.mat-mdc-table {
   }
 }
 
-// What a line between a factory picked and its suppliers carries, on the arrangement's map (arrangement-page.ts): a
-// Leaflet marker, outside the page's own styles. Its item icons in a pill, centred on the line's middle.
 .line-items {
   display: inline-flex;
   gap: 2px;
@@ -301,11 +260,6 @@ table.mat-mdc-table {
   font-size: 11px;
 }
 
-// Selecting an area on a touch screen, the world map's and the optimal arrangement's (AreaSelection, ADR-0033). Here,
-// not in each page's styles: one copy for both.
-
-// The select button, in the map's top right corner: only on a touch screen, where no key can be held. With its element,
-// to outrank Material's own position for the button, whose styles come after these.
 button.area-select {
   display: none;
   position: absolute;
@@ -318,7 +272,6 @@ button.area-select {
   }
 }
 
-// What to do with the rectangle drawn, where the hint stood while drawing it.
 .area-choices {
   position: absolute;
   top: 12px;
@@ -332,8 +285,6 @@ button.area-select {
   background: color-mix(in srgb, var(--mat-sys-surface-container) 90%, transparent);
   white-space: nowrap;
 
-  // A phone: too narrow between the zoom buttons and the select button. At the bottom, clear of a button in the
-  // bottom left corner, in words only.
   @media (max-width: 599px) {
     top: auto;
     bottom: 12px;
@@ -343,7 +294,6 @@ button.area-select {
     justify-content: center;
     gap: 4px;
 
-    // Past a Material button's own rule for its icon.
     button .mat-icon {
       display: none;
     }

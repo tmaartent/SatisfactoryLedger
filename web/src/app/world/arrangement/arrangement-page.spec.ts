@@ -11,31 +11,28 @@ import { CatalogNames } from '../../shared/catalog-names';
 import { Sidebar } from '../../sidebar/sidebar';
 import { ArrangementPage } from './arrangement-page';
 
-// jsdom draws no canvas, and Leaflet draws on one: a context where everything does nothing.
 beforeEach(() => {
-  const nothing: unknown = new Proxy(() => nothing, { get: () => nothing });
+  const canvasContextThatDrawsNothing: unknown = new Proxy(() => canvasContextThatDrawsNothing, {
+    get: () => canvasContextThatDrawsNothing,
+  });
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- a stand-in, not a context
-    nothing as CanvasRenderingContext2D,
+    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+    canvasContextThatDrawsNothing as CanvasRenderingContext2D,
   );
-  // Nor does it lay anything out, so nothing is ever resized: an observer that never calls back.
   vi.stubGlobal(
     'ResizeObserver',
-    class {
-      observe() {
-        /* never calls back */
-      }
-      disconnect() {
-        /* nothing to stop */
-      }
+    class ResizeObserverThatNeverCallsBack {
+      observe = () => undefined;
+      disconnect = () => undefined;
     },
   );
 });
-// Leaflet redraws its canvas on the next animation frame: let it, before jsdom goes.
-afterEach(() => new Promise((drawn) => requestAnimationFrame(drawn)));
+afterEach(
+  () =>
+    new Promise((leafletRedrawnOnNextFrame) => requestAnimationFrame(leafletRedrawnOnNextFrame)),
+);
 
-/** The game's map picture in two tiles, as the Catalog serves it. */
-const art = {
+const mapArtInTwoTiles = {
   gameVersion: '1.2',
   x0: -1000,
   y0: -500,
@@ -63,8 +60,7 @@ const art = {
   ],
 };
 
-/** A world with one factory's machine in it, Rubber's. */
-const world = {
+const worldWithRubbersMachine = {
   machines: [
     {
       id: 'm-1',
@@ -92,7 +88,6 @@ const rubber = {
   logistics: 0,
 };
 
-/** An area around Rubber's machine, as the world map hands one over in the address. */
 const aroundRubber = { x0: '-1000', y0: '-1000', x1: '1000', y1: '1000' };
 
 describe('the optimal arrangement', () => {
@@ -108,9 +103,9 @@ describe('the optimal arrangement', () => {
             invoke: vi.fn((fn: unknown) =>
               Promise.resolve(
                 fn === getMapArt
-                  ? art
+                  ? mapArtInTwoTiles
                   : fn === getWorldMap
-                    ? world
+                    ? worldWithRubbersMachine
                     : fn === traceFactories
                       ? [rubber]
                       : fn === previewFactory
@@ -135,12 +130,10 @@ describe('the optimal arrangement', () => {
     if (area)
       for (const [corner, value] of Object.entries(area))
         fixture.componentRef.setInput(corner, value);
-    // The sidebar the shell puts beside the page: the settings are a tab of it.
     const sidebar = TestBed.createComponent(Sidebar);
     await fixture.whenStable();
     await sidebar.whenStable();
     const element: HTMLElement = fixture.nativeElement;
-    /** A drag over the map with a key held, shift or ctrl, from one point to another down its diagonal. */
     const drag = async (key: 'shiftKey' | 'ctrlKey', from: number, to: number) => {
       const map = element.querySelector<HTMLElement>('.leaflet-container')!;
       const at = (type: string, x: number) =>
@@ -152,7 +145,6 @@ describe('the optimal arrangement', () => {
       map.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
       await fixture.whenStable();
     };
-    /** On a touch screen: the select button on, a finger's drag, and one of the choices offered once let go. */
     const select = async (from: number, to: number, choice: string) => {
       const map = element.querySelector<HTMLElement>('.leaflet-container')!;
       const pointer = (type: string, x: number) =>
@@ -236,8 +228,6 @@ describe('the optimal arrangement', () => {
     });
 
     it('stops selecting when a run is asked for, so the map pans again, and offers no selecting over it', async () => {
-      // Asked 2026-11-25: the run came back with the map still in select mode. Step 105: over a run shown, an area is
-      // only selected after Reset.
       const { element, fixture, select } = await render();
       await select(10, 200, 'Area');
       const button = element.querySelector<HTMLButtonElement>('button.area-select')!;
@@ -275,8 +265,6 @@ describe('the optimal arrangement', () => {
   });
 
   it('has its settings in a Settings tab, the first, and Arrange above the map', async () => {
-    // Step 85 kept them on the page, beside a table of runs that read unclear with a tab; the runs are a list of their
-    // own now, so the map can come first (asked 2026-11-25).
     const { element, tabs } = await render();
 
     expect(
@@ -359,7 +347,6 @@ describe('the optimal arrangement', () => {
     });
 
     it('names on the map only the factory picked and those lit up with it', async () => {
-      // Asked 2026-11-25: every name at once piled up on a phone.
       const rendered = await render(aroundRubber);
       const named = () =>
         [...rendered.element.querySelectorAll('.leaflet-tooltip.factory-label')].map((name) =>

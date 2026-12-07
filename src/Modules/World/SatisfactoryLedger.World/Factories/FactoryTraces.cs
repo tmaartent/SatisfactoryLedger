@@ -6,10 +6,8 @@ using SatisfactoryLedger.World.Snapshots;
 
 namespace SatisfactoryLedger.World.Factories;
 
-/// <summary>Factory definitions traced in a stored snapshot.</summary>
 internal static class FactoryTraces
 {
-    /// <summary>Every factory traced in the snapshot, matched once (<see cref="SnapshotFactories"/>), in the order given.</summary>
     public static IReadOnlyList<FactoryTrace> TraceAll(SnapshotDocument snapshot, IEnumerable<StoredFactory> factories)
     {
         Dictionary<string, BuildableDocument> buildables = snapshot.Buildables.ToDictionary(buildable => buildable.Id, StringComparer.Ordinal);
@@ -46,11 +44,6 @@ internal static class FactoryTraces
         ];
     }
 
-    /// <summary>
-    /// What the chosen machines would make a factory in this snapshot, before it's saved (part 2b(2)). Ids that aren't
-    /// machines or generators here are left out; with none left, it owns and hands over nothing.
-    /// </summary>
-    /// <param name="analysis">The snapshot's stored analysis, for what crosses now; null while it isn't ready.</param>
     public static FactoryPreview Preview(SnapshotDocument snapshot, IEnumerable<string> machines, AnalysisDocument? analysis)
     {
         Dictionary<string, BuildableDocument> buildables = snapshot.Buildables.ToDictionary(buildable => buildable.Id, StringComparer.Ordinal);
@@ -78,7 +71,6 @@ internal static class FactoryTraces
             readings is null ? null : SnapshotAnalysis.PowerOf(snapshot, members, readings));
     }
 
-    /// <summary>Per item over the connections, what crosses now: summed, most first; without rates when they aren't known.</summary>
     private static List<PreviewItem> PerItem(IEnumerable<FactoryConnection> connections, Func<FactoryConnection, ItemId, double> crossing, bool known)
     {
         Dictionary<string, double> perItem = new(StringComparer.Ordinal);

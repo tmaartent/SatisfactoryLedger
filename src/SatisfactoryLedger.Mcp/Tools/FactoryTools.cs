@@ -9,7 +9,6 @@ using SatisfactoryLedger.Mcp.LedgerApi;
 
 namespace SatisfactoryLedger.Mcp.Tools;
 
-/// <summary>The factories the player defined (BR-W2) and their findings.</summary>
 [McpServerToolType]
 internal sealed class FactoryTools(LedgerClient ledger, SnapshotChoice snapshots, GameDataSource gameData)
 {
@@ -55,7 +54,6 @@ internal sealed class FactoryTools(LedgerClient ledger, SnapshotChoice snapshots
             MachineFacts.BelowFullSpeed(analysis.Machines, game, FactoryGroups));
     }
 
-    /// <summary>The world's factories, by name: the ledger gives them oldest first, an order only the web's colours use.</summary>
     private async Task<IReadOnlyList<FactoryTrace>> FactoriesByNameAsync(string snapshotId, CancellationToken cancellationToken) =>
         [.. (await ledger.GetFactoriesAsync(snapshotId, cancellationToken)).OrderBy(factory => factory.Name, StringComparer.CurrentCulture)];
 }

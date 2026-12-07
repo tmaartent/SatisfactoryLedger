@@ -2,7 +2,6 @@ using SatisfactoryLedger.World.Analysis;
 using SatisfactoryLedger.World.Persistence;
 namespace SatisfactoryLedger.World.Snapshots;
 
-/// <param name="Analysis">Whether its analysis is ready (ADR-0017): pending until the background worker has computed it.</param>
 internal sealed record SnapshotResponse(
     Guid Id,
     string SessionName,

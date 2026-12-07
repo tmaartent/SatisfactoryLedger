@@ -85,7 +85,7 @@ import { loaded } from '../../shared/loaded';
 const GridStep = 1000;
 const GridExtent = { from: -5000, to: 5000 };
 const MinZoomWithoutMapPicture = -4;
-const SmallestAreaSideCm = 200;
+const SmallestAreaSideCentimetres = 200;
 
 @Component({
   selector: 'app-map-page',
@@ -157,7 +157,7 @@ export class MapPage {
   protected readonly pointer = signal<string>('');
   protected readonly legendOpen = signal(false);
   private readonly areaDrag = new AreaDrag<'3d' | 'arrangement'>({
-    minimumSideCm: SmallestAreaSideCm,
+    minimumSideCentimetres: SmallestAreaSideCentimetres,
     kindOf: (press) => {
       if (!this.id()) return null;
       if (press.shiftKey) return '3d';
@@ -167,7 +167,7 @@ export class MapPage {
     drawn: (kind, area) => this.open(kind === 'arrangement' ? 'arrangement' : 'area', area),
   });
   protected readonly drawing = this.areaDrag.drawing;
-  protected readonly selection = new AreaSelection(SmallestAreaSideCm, {
+  protected readonly selection = new AreaSelection(SmallestAreaSideCentimetres, {
     color: '#ffeb3b',
     weight: 2,
     fillOpacity: 0.1,

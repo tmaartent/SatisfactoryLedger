@@ -12,12 +12,6 @@ import { ItemResponse } from '../api/models/item-response';
 import { classNameAsWords } from './display';
 import { loaded } from './loaded';
 
-/**
- * The catalog's names for items, recipes and buildings, loaded once, with fluids' colours, what extractors take and the
- * game's icons (ADR-0032). The
- * analysis speaks in class names (Desc_IronPlate_C, Build_TrainDockingStation_C); the pages show the game's names (Iron
- * Plate, Freight Platform).
- */
 @Injectable({ providedIn: 'root' })
 export class CatalogNames {
   private readonly api = inject(Api);
@@ -41,7 +35,6 @@ export class CatalogNames {
     },
   });
 
-  /** The descriptors that have an icon: none before the icons are imported (404), and nothing else waits on them. */
   private readonly icons = resource({
     loader: async () => {
       try {
@@ -53,7 +46,6 @@ export class CatalogNames {
     },
   });
 
-  /** Every item in the catalog, by name. Empty until the catalog is loaded. */
   items(): ItemResponse[] {
     return [...(loaded(this.catalog)?.items ?? [])].sort((a, b) => a.name.localeCompare(b.name));
   }
@@ -68,26 +60,18 @@ export class CatalogNames {
     return loaded(this.catalog)?.recipeNames.get(id) ?? classNameAsWords(id);
   }
 
-  /** The game's name for a building; one the catalog doesn't know, its class name as words. */
   building(className: string): string {
     return loaded(this.catalog)?.buildingNames.get(className) ?? classNameAsWords(className);
   }
 
-  /** A fluid's colour in the game, "#rrggbb"; null for a solid, or one the catalog has none for. */
   fluidColour(id: string): string | null {
     return loaded(this.catalog)?.fluidColours.get(id) ?? null;
   }
 
-  /** What an extractor building takes from a node, solid (a miner) or fluid; null for a building that isn't one. */
   extractorForm(className: string): ItemForm | null {
     return loaded(this.catalog)?.extractorForms.get(className) ?? null;
   }
 
-  /**
-   * The game's icon of an item, a resource or a building, as a URL; null when there's none, or before the icons are
-   * imported. A building shows its descriptor's icon, which the API looks up (IconSet.DescriptorOf): named alike,
-   * Build_X_C and Desc_X_C.
-   */
   icon(className: string | null | undefined): string | null {
     const icons = loaded(this.icons);
     if (!className || !icons) return null;
@@ -97,13 +81,11 @@ export class CatalogNames {
     return icons.has(descriptor) ? `/api/v1/catalog/icons/${encodeURIComponent(className)}` : null;
   }
 
-  /** An item's icon by its name, as a trace names items ("Iron Ore"); null when no item is named so, or it has none. */
   iconOfItemNamed(name: string): string | null {
     const item = loaded(this.catalog)?.items.find((candidate) => candidate.name === name);
     return item ? this.icon(item.id) : null;
   }
 
-  /** A building's icon by its name, as a trace names buildings ("Smelter"); null when no building is named so, or it has none. */
   iconOfBuildingNamed(name: string): string | null {
     const entry = [...(loaded(this.catalog)?.buildingNames ?? [])].find(
       ([, buildingName]) => buildingName === name,
@@ -111,7 +93,6 @@ export class CatalogNames {
     return entry ? this.icon(entry[0]) : null;
   }
 
-  /** After a new catalog import, or a new import of the icons. */
   reload(): void {
     this.catalog.reload();
     this.icons.reload();

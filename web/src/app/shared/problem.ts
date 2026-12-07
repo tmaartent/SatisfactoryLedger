@@ -1,6 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
 
-/** The message of a failed call: the API's problem details (RFC 9457) when it sent them. */
 export function problemMessage(error: unknown): string {
   if (error instanceof HttpErrorResponse) {
     const problem: {
@@ -16,7 +15,6 @@ export function problemMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-/** Waits, unless the page is left first. */
 export function delay(milliseconds: number, abortSignal: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(resolve, milliseconds);
@@ -27,7 +25,6 @@ export function delay(milliseconds: number, abortSignal: AbortSignal): Promise<v
   });
 }
 
-/** Calls an analysis endpoint until it stops answering 202 Accepted: the analysis is pending (ADR-0017). */
 export async function whenAnalysed<T>(
   call: () => Promise<{ status: number; body: T }>,
   abortSignal: AbortSignal,

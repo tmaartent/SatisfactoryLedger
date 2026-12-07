@@ -99,7 +99,7 @@ interface AreaBuilding {
   isGenerator?: boolean;
 }
 
-const factoryViewMarginCm = 1500;
+const factoryViewMarginCentimetres = 1500;
 
 const UnconnectedToFactoryOpacity = 0.18;
 
@@ -163,7 +163,7 @@ export class AreaPage {
     const corners = [...(world?.machines ?? []), ...(world?.consumers ?? [])]
       .filter((b) => members.has(b.id))
       .flatMap((b) => buildingBoxes(b, footprints).flat());
-    return areaAround(corners, factoryViewMarginCm) ?? { x0: 0, y0: 0, x1: 0, y1: 0 };
+    return areaAround(corners, factoryViewMarginCentimetres) ?? { x0: 0, y0: 0, x1: 0, y1: 0 };
   });
 
   private readonly factoryMachines = computed(() => {

@@ -11,12 +11,6 @@ import { Explainer } from './explainer';
 import { whereItStarts } from './trace-starts';
 import { GameIcon } from '../../shared/game-icon';
 
-/**
- * A finding explained in words by a chat model (AI enhancement 3), in the sidebar's Explanation tab so it stays while
- * the player follows its links (asked 2026-11-22). With what it stands on: the model, the tool whose answer it was given,
- * where that answer says it starts (linked to the map) with its numbers, and any numbers the model wrote anyway. With
- * nothing asked, where to ask.
- */
 @Component({
   selector: 'app-explain-panel',
   imports: [
@@ -39,7 +33,6 @@ export class ExplainPanel {
   protected readonly held = computed(() =>
     this.explainer.question()?.finding.limit === 'starved' ? 'starved' : 'output blocked',
   );
-  /** The model being asked, by what it runs. */
   protected readonly modelName = computed(
     () =>
       this.explainer.models().find((model) => model.key === this.explainer.model())?.model ??

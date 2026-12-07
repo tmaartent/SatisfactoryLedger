@@ -7,7 +7,6 @@ using SatisfactoryLedger.World.Snapshots;
 
 namespace SatisfactoryLedger.World.Tests;
 
-/// <summary>The stored form of a snapshot (ADR-0016): what goes in, what comes back out, and BR-W10.</summary>
 public class SnapshotDocumentTests
 {
     private static readonly SavedWorld TestWorld = ReadTestWorld();
@@ -35,7 +34,6 @@ public class SnapshotDocumentTests
     private static readonly CatalogRecipe Screw =
         new("Recipe_Screw_C", "Build_ConstructorMk1_C", 6, [new("Desc_IronRod_C", 1)], [new("Desc_IronScrew_C", 4)]);
 
-    /// <summary>Stored and read back, as the database does with it.</summary>
     private static SnapshotDocument Stored(params CatalogRecipe[] recipes) =>
         TestWorldSnapshot.Stored(TestWorldSnapshot.Catalog with { Recipes = recipes });
 
@@ -72,6 +70,7 @@ public class SnapshotDocumentTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-W10")]
     public void A_recipe_the_catalog_does_not_know_is_listed_as_unknown()
     {
         SnapshotDocument snapshot = Stored(IngotIron, IronPlate, IronRod);
@@ -80,6 +79,7 @@ public class SnapshotDocumentTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-W10")]
     public void A_machine_with_an_unknown_recipe_stays_in_the_world_without_known_inputs_or_outputs()
     {
         WorldGraph world = Stored(IngotIron, IronPlate, IronRod).ToWorldGraph();
@@ -122,7 +122,6 @@ public class SnapshotDocumentTests
         BuildableDocument belt = Stored().Buildables.Single(b => b.Id == Id("Build_ConveyorBeltMk1_C_2147303056").Id);
 
         Assert.Equal(8, belt.Curve!.Count);
-        // The curve starts where the belt stands, to the hundredth of a centimetre it's kept at.
         Assert.Equal(belt.Position!.X, belt.Curve[0].Location.X, tolerance: 0.01);
         Assert.Equal(belt.Position.Y, belt.Curve[0].Location.Y, tolerance: 0.01);
     }
@@ -209,7 +208,6 @@ public class SnapshotDocumentTests
     [Fact]
     public void A_machine_keeps_its_ingredients_and_products_with_fluids_in_cubic_metres()
     {
-        // The save counts the packager's water in litres: 50,000 is 50 m³.
         BuildableDocument packager = Stored().Buildables.Single(b => b.Id == Id("Build_Packager_C_2147260704").Id);
         BuildableDocument smelter = Stored().Buildables.Single(b => b.Id == Id("Build_SmelterMk1_C_2147301226").Id);
 
@@ -259,7 +257,6 @@ public class SnapshotDocumentTests
     [Fact]
     public void A_snapshot_copies_the_footprints_of_the_buildings_it_has()
     {
-        // The test world has smelters and constructors, but no assembler.
         Assert.Equal(["Build_ConstructorMk1_C", "Build_SmelterMk1_C"], Stored().Footprints!.Select(footprint => footprint.Id));
     }
 
@@ -271,9 +268,8 @@ public class SnapshotDocumentTests
         Assert.Equal([new VolumeDocument(-400, -500, 0, 400, 500, 1000, 0, 0, 0, 1, 0, 0, 0)], constructor.Volumes!);
     }
 
-    // ---- BR-A7: what inventories hold, and how much fits ----------------------------------------------------------------
-
     [Fact]
+    [Trait("Rule", "BR-A7")]
     public void A_snapshot_keeps_the_size_of_every_storage_its_world_has()
     {
         Assert.Equal(
@@ -282,9 +278,9 @@ public class SnapshotDocumentTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A7")]
     public void A_station_that_loads_takes_until_its_inventory_is_full()
     {
-        // The loading freight platform holds 822 rods in its 48 slots: room for more.
         Consumer station = Find<Consumer>(Stored().ToWorldGraph(), "Build_TrainDockingStation_C_2147409101");
 
         Assert.Equal((InventoryKind.Slots, 48m, 822m), (station.Inventory!.Kind, station.Inventory.Size, station.Inventory.Holds[ItemId.Of("Desc_IronRod_C")]));
@@ -303,6 +299,7 @@ public class SnapshotDocumentTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A7")]
     public void A_snapshot_from_before_inventories_can_still_be_read_and_takes_everything()
     {
         string version11 = TestWorldSnapshot.Document.ToJson().Replace($"\"version\":{SnapshotDocument.CurrentVersion}", "\"version\":11", StringComparison.Ordinal);
@@ -364,6 +361,7 @@ public class SnapshotDocumentTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-W9")]
     public void A_miner_offers_the_ore_of_its_node_at_its_extraction_rate()
     {
         Provider miner = Find<Provider>(TestWorldSnapshot.Document.ToWorldGraph(), "Build_MinerMk1_C_2147339296");
@@ -372,6 +370,7 @@ public class SnapshotDocumentTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-W9")]
     public void A_water_extractor_offers_water_at_its_extraction_rate()
     {
         Provider extractor = Find<Provider>(TestWorldSnapshot.Document.ToWorldGraph(), "Build_WaterPump_C_2147271168");
@@ -406,13 +405,11 @@ public class SnapshotDocumentTests
     [Fact]
     public void A_snapshot_knows_which_of_the_items_it_uses_are_fluids()
     {
-        // Crude oil is a fluid too, but nothing in the test world uses it.
         Assert.Equal(["Desc_Water_C"], TestWorldSnapshot.Document.Fluids);
     }
 
     private const string CanisterContainer = "Build_StorageContainerMk2_C_2147239114";
 
-    /// <summary>The test world with stock in the container that feeds the packager, as the adapter will read it.</summary>
     private static SnapshotDocument WithCanisters(decimal count) => SnapshotDocument.FromJson(SnapshotDocument.Create(
         TestWorldSnapshot.Saved with
         {
@@ -474,9 +471,6 @@ public class SnapshotDocumentTests
         Assert.Null(Find<Provider>(world, "Build_MinerMk1_C_2147339296").Offer);
     }
 
-    // ---- BR-A6: the pipe networks of a snapshot ---------------------------------------------------------------------------
-
-    /// <summary>A pipe piece of the kind, with a class of that kind.</summary>
     private static BuildableDocument Piece(string id, LogisticsKind kind = LogisticsKind.Pipe) =>
         new(id, BuildableDocumentRole.Logistics, kind switch
         {
@@ -490,11 +484,11 @@ public class SnapshotDocumentTests
         new(SnapshotDocument.CurrentVersion, buildables, [], [], [], [], [], [], [], [],
             PipeLinks: [.. links.Select(link => new PipeLinkDocument(link.A, link.B))]);
 
-    /// <summary>Each network as its pieces in order, the networks in the order of their first piece.</summary>
     private static List<string> Networks(SnapshotDocument snapshot) =>
         [.. snapshot.PipeNetworks().Select(network => string.Join(" ", network.Order(StringComparer.Ordinal))).Order(StringComparer.Ordinal)];
 
     [Fact]
+    [Trait("Rule", "BR-A6")]
     public void Pipes_that_dont_touch_make_separate_networks()
     {
         SnapshotDocument snapshot = OfPipes([Piece("a1"), Piece("a2"), Piece("b1"), Piece("b2")], ("a1", "a2"), ("b2", "b1"));
@@ -503,6 +497,7 @@ public class SnapshotDocumentTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A6")]
     public void A_junction_joins_the_pipes_on_each_of_its_sides_into_one_network()
     {
         SnapshotDocument snapshot = OfPipes(
@@ -513,6 +508,7 @@ public class SnapshotDocumentTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A6")]
     public void A_pipe_touching_nothing_is_a_network_of_its_own()
     {
         SnapshotDocument snapshot = OfPipes([Piece("a1"), Piece("a2"), Piece("alone"), Piece("buffer", LogisticsKind.FluidBuffer)], ("a1", "a2"));
@@ -521,6 +517,7 @@ public class SnapshotDocumentTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A6")]
     public void A_belt_is_in_no_pipe_network()
     {
         SnapshotDocument snapshot = OfPipes(

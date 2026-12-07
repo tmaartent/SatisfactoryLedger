@@ -64,7 +64,6 @@ describe('explaining a finding', () => {
         { provide: Assistant, useValue: assistant },
         {
           provide: CatalogNames,
-          // The game's icons, imported: the Constructor and the Smelter have one, by class and by name.
           useValue: {
             icon: (className: string) =>
               className === 'Build_ConstructorMk1_C'
@@ -88,7 +87,6 @@ describe('explaining a finding', () => {
     return fixture;
   }
 
-  /** Lets the panel's calls answer: they're promises the test resolves at once. */
   async function settled(fixture: ComponentFixture<ExplainPanel>) {
     await new Promise((resolve) => setTimeout(resolve));
     await fixture.whenStable();

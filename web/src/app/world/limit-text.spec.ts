@@ -1,7 +1,7 @@
 import { classNameAsWords } from '../shared/display';
 import { limitParts, limitText } from './limit-text';
 
-describe('limitText', () => {
+describe('limitText (BR-A11, BR-A17)', () => {
   const name = (item: string | null | undefined) => (item ? classNameAsWords(item) : '—');
 
   it('names every input a starved machine is short of, the worst first, with the share it is offered', () => {

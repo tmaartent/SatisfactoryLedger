@@ -221,8 +221,6 @@ describe('where a shortage starts, as the dialog lists it', () => {
   });
 
   describe('the way from the machines asked about to where it starts', () => {
-    // Singularity Cells lack Nuclear Pasta, which lacks Pressure Conversion Cubes, which lack Radio Control Units, whose
-    // manufacturer lacks Computers: the Crystal Computer assemblers make enough, but other machines get them first.
     const computers: TraceStart = {
       cause: 'takenByOthers',
       causeTerm: 'taken by others',

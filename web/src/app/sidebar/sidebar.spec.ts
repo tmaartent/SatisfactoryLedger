@@ -5,7 +5,6 @@ import { Sidebar } from './sidebar';
 import { SidebarTab } from './sidebar-tab';
 import { SidebarTabs } from './sidebar-tabs';
 
-/** A page with two tabs, its content bound to the page's own state, and the sidebar beside it. */
 @Component({
   imports: [Sidebar, SidebarTab],
   template: `
@@ -98,7 +97,6 @@ describe('the sidebar', () => {
   });
 
   describe('on a phone, as a sheet over the map', () => {
-    /** A finger on the open tab's handle, moved this many pixels down (up when less than 0) and lifted. */
     async function swipe(
       fixture: { whenStable: () => Promise<unknown> },
       element: HTMLElement,

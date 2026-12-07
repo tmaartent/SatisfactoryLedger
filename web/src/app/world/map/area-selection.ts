@@ -10,7 +10,7 @@ export class AreaSelection {
   private box: L.Rectangle | null = null;
 
   constructor(
-    private readonly minimumSideCm: number,
+    private readonly minimumSideCentimetres: number,
     private readonly style: L.PathOptions,
   ) {}
 
@@ -33,7 +33,7 @@ export class AreaSelection {
     });
     const letGo = (event: PointerEvent) => {
       if (!from || !event.isPrimary) return;
-      const area = areaDrawn(from, map.mouseEventToLatLng(event), this.minimumSideCm);
+      const area = areaDrawn(from, map.mouseEventToLatLng(event), this.minimumSideCentimetres);
       from = null;
       if (area) this.drawn.set(area);
       else this.clear();
@@ -58,7 +58,7 @@ export class AreaSelection {
 }
 
 export interface AreaDragOptions<K extends string> {
-  minimumSideCm: number;
+  minimumSideCentimetres: number;
   kindOf: (press: PointerEvent) => K | null;
   style: (kind: K) => L.PathOptions;
   drawn: (kind: K, area: Area) => void;
@@ -106,7 +106,7 @@ export class AreaDrag<K extends string> {
     });
     map.on('mouseup', (event: L.LeafletMouseEvent) => {
       if (!start || !draws) return;
-      const area = areaDrawn(start, event.latlng, this.options.minimumSideCm);
+      const area = areaDrawn(start, event.latlng, this.options.minimumSideCentimetres);
       const drew = draws;
       rectangle?.remove();
       [start, rectangle, draws] = [null, null, null];
@@ -125,7 +125,9 @@ export function ctrlOrCommand(press: PointerEvent): boolean {
   return press.ctrlKey || press.metaKey;
 }
 
-function areaDrawn(from: L.LatLng, to: L.LatLng, minimumSideCm: number): Area | null {
+function areaDrawn(from: L.LatLng, to: L.LatLng, minimumSideCentimetres: number): Area | null {
   const area = areaBetween(fromMapPoint(from.lat, from.lng), fromMapPoint(to.lat, to.lng));
-  return area.x1 - area.x0 >= minimumSideCm && area.y1 - area.y0 >= minimumSideCm ? area : null;
+  return area.x1 - area.x0 >= minimumSideCentimetres && area.y1 - area.y0 >= minimumSideCentimetres
+    ? area
+    : null;
 }

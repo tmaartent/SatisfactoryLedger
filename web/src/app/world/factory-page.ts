@@ -25,11 +25,6 @@ import { FindingsSummary } from './findings-summary';
 import { GameIcon } from '../shared/game-icon';
 import { loaded } from '../shared/loaded';
 
-/**
- * A factory's findings in one snapshot: the overview of its machines and power, the factory in 3D with all the 3D view
- * can do, then what comes in (BR-A19) and what leaves: what it makes now and at 100%, where that goes, what its
- * receivers would take, what's sunk and what can't leave (BR-A18).
- */
 @Component({
   selector: 'app-factory-page',
   imports: [
@@ -43,7 +38,6 @@ import { loaded } from '../shared/loaded';
     FindingsSummary,
     AreaPage,
   ],
-  // Its own draft, which the 3D view inside it shares: the name and Save are in this page's header.
   providers: [FactoryDraft],
   templateUrl: './factory-page.html',
   styles: `
@@ -89,8 +83,6 @@ import { loaded } from '../shared/loaded';
       font: var(--mat-sys-headline-small);
     }
 
-    // What comes in and what leaves, at the top of the 3D view's Info tab (asked 2026-11-23). It's drawn there, but the
-    // template is this page's, so these styles reach it.
     .totals {
       padding-bottom: 12px;
       border-bottom: 1px solid var(--mat-sys-outline-variant);
@@ -120,22 +112,18 @@ export class FactoryPage {
   private readonly router = inject(Router);
   private readonly deletion = inject(FactoryDeletion);
   protected readonly names = inject(CatalogNames);
-  /** The factory being edited, in the 3D view below and in this page's header. */
   protected readonly draft = inject(FactoryDraft);
 
-  /** From the route: /snapshots/:id/factories/:factoryId. */
   readonly id = input.required<string>();
   readonly factoryId = input.required<string>();
 
   protected readonly analysis = resource({
     params: () => ({ id: this.id(), factoryId: this.factoryId() }),
-    // A link can arrive before the analysis is ready: then the API answers 202 until it is.
     loader: ({ params, abortSignal }) =>
       whenAnalysed(() => this.api.invoke$Response(analyseFactory, params), abortSignal),
   });
 
   constructor() {
-    // Saved: its findings as its machines are now.
     this.draft.saved$.pipe(takeUntilDestroyed()).subscribe(() => this.analysis.reload());
   }
 
@@ -160,7 +148,6 @@ export class FactoryPage {
     nowhere: 'A belt or pipe that goes nowhere',
   };
 
-  // Material's table rows are untyped (let o is any) in the template: these methods type them.
   protected readonly inputColumns = ['item', 'now', 'atFullSpeed', 'short', 'sources'];
 
   private readonly sourceLabels: Record<InputSourceKind, string> = {
@@ -192,7 +179,6 @@ export class FactoryPage {
     return destination.factory ?? this.destinationLabels[destination.kind];
   }
 
-  /** After asking; then there's nothing left to show of it, so back to the map. */
   protected async delete(): Promise<void> {
     const name = loaded(this.analysis)?.name;
     if (!name || !(await this.deletion.confirmAndDelete({ factoryId: this.factoryId(), name })))

@@ -3,7 +3,7 @@ using SatisfactoryLedger.World.Snapshots;
 
 namespace SatisfactoryLedger.World.Tests;
 
-/// <summary>A dimensional depot uploader in a stored snapshot (BR-A8): it takes only what's left over.</summary>
+[Trait("Rule", "BR-A8")]
 public class UploaderSnapshotTests
 {
     private static readonly CopiedCatalog NoCatalog = new(

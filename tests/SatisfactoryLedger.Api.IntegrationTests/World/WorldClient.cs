@@ -8,7 +8,6 @@ internal static class WorldClient
 
     public static readonly string BeltIntoContainer = Id("Build_ConveyorBeltMk1_C_2147276358");
 
-    /// <summary>The test world's iron plate factory: two smelters and a constructor.</summary>
     public static readonly string[] IronPlateMachines =
         [Id("Build_ConstructorMk1_C_2147291547"), Id("Build_SmelterMk1_C_2147301226"), Id("Build_SmelterMk1_C_2147301500")];
 
@@ -18,10 +17,8 @@ internal static class WorldClient
     public static Task<HttpResponseMessage> EditFactoryAsync(this HttpClient client, Guid id, string name, params string[] machines) =>
         client.PutAsJsonAsync($"/api/v1/world/factories/{id}", new { name, machines }, TestContext.Current.CancellationToken);
 
-    /// <summary>The test world, linked from the save-file adapter's tests (see docs/guide/log/07).</summary>
     public const string TestWorld = "Fixtures/Development.sav";
 
-    /// <summary>The test world saved again with a nuclear plant, a coal and a fuel generator (see docs/guide/log/23).</summary>
     public const string WorldWithGenerators = "Fixtures/Generators.sav";
 
     public static readonly string NuclearPlant = Id("Build_GeneratorNuclear_C_2147427188");
@@ -36,10 +33,6 @@ internal static class WorldClient
     public static Task<HttpResponseMessage> PostSaveAsync(this HttpClient client, string fixture) =>
         client.PostSaveAsync(File.ReadAllBytes(fixture), Path.GetFileName(fixture));
 
-    /// <summary>
-    /// Waits until the background worker has analysed the snapshot (ADR-0017): the test world takes well under a
-    /// second, so a minute is plenty even on a slow machine.
-    /// </summary>
     public static async Task WaitForAnalysisAsync(this HttpClient client, Guid snapshotId)
     {
         DateTime giveUp = DateTime.UtcNow.AddMinutes(1);

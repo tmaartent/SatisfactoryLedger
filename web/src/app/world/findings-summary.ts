@@ -8,7 +8,6 @@ import { AnalysisResponse } from '../api/models/analysis-response';
 import { MachineLimit } from '../api/models/machine-limit';
 import { ShownStatus } from './shown-status';
 
-/** One card of the overview: a count, what it counts, and the status it can show, if any. */
 interface Count {
   figure: number;
   label: string;
@@ -16,12 +15,6 @@ interface Count {
   status?: ShownStatus;
 }
 
-/**
- * The overview of a world's or a factory's findings, in cards: its machines and how many run, are starved, output
- * blocked or without a recipe; its generators alike; and whether part of the network didn't settle. Where something
- * can show them (the map, asked 2026-11-23), a count of a status is a button: clicked, it shows those buildings, and
- * clicked again, none.
- */
 @Component({
   selector: 'app-findings-summary',
   imports: [NgTemplateOutlet, MatCardModule, MatIconModule, MatTooltipModule],
@@ -31,12 +24,9 @@ interface Count {
 export class FindingsSummary {
   readonly findings =
     input.required<Pick<AnalysisResponse, 'summary' | 'generatorSummary' | 'settled'>>();
-  /** Whether a count of a status can be clicked to show its buildings. */
   readonly selectable = input(false);
-  /** The status whose buildings are shown, if any. */
   readonly shown = input<ShownStatus | null>(null);
   readonly show = output<ShownStatus | null>();
-  /** How many bottlenecks there are, for a row of their own; none where it isn't given (asked for the map 2026-11-23). */
   readonly bottlenecks = input<number | null>(null);
 
   protected readonly machines = computed<Count[]>(() => {
@@ -69,7 +59,6 @@ export class FindingsSummary {
         tone: 'bad',
         status: of('outputBlocked'),
       },
-      // Not shown on the map: a generator whose fuel isn't known has no status there.
       { figure: summary.fuelUnknown, label: 'fuel unknown' },
     ];
   });
@@ -88,7 +77,6 @@ export class FindingsSummary {
         ];
   });
 
-  /** The count's status, when it can be clicked: there's something to show, and something to show it. */
   protected clickable(count: Count): ShownStatus | null {
     return this.selectable() && count.status && count.figure > 0 ? count.status : null;
   }
@@ -104,7 +92,6 @@ export class FindingsSummary {
   }
 }
 
-/** Two counts' statuses alike: of the same, and of the same status where it has one. */
 function sameStatus(a: ShownStatus, b: ShownStatus): boolean {
   if (a.of === 'bottlenecks' || b.of === 'bottlenecks') return a.of === b.of;
   return a.of === b.of && a.limit === b.limit;

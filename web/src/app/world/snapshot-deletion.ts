@@ -10,7 +10,6 @@ import { ConfirmDialog, ConfirmDialogData } from '../shared/confirm-dialog';
 import { problemMessage } from '../shared/problem';
 import { LastSnapshot } from './last-snapshot';
 
-/** Deleting a snapshot and its analysis, after asking. The world's factories stay (BR-W2). */
 @Injectable({ providedIn: 'root' })
 export class SnapshotDeletion {
   private readonly api = inject(Api);
@@ -18,7 +17,6 @@ export class SnapshotDeletion {
   private readonly snackBar = inject(MatSnackBar);
   private readonly lastSnapshot = inject(LastSnapshot);
 
-  /** True once it's deleted; false when the player cancelled or the API refused. */
   async confirmAndDelete(snapshot: {
     id: string;
     sessionName: string;

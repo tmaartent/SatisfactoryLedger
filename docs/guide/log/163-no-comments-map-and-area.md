@@ -12,11 +12,11 @@ Ticket #145 of spec #134 (no comments, ADR-0036). The web folders `world/map` an
   |---|---|---|
   | `map/remove-map.ts` | `removeMap` | `map/leaflet-zoom-timer-workaround.ts`, `removeMapWorkingAroundLeafletZoomTimer` |
   | `AreaPage` | `choosable` (private) | `choosableAsFactoryMachine`, exported from `area/selection.ts` |
-  | `AreaDrag` / `AreaSelection` | `minimum` | `minimumSideCm` |
-  | `MapPage` | `MinZoom`, `SmallestArea` | `MinZoomWithoutMapPicture`, `SmallestAreaSideCm` |
+  | `AreaDrag` / `AreaSelection` | `minimum` | `minimumSideCentimetres` |
+  | `MapPage` | `MinZoom`, `SmallestArea` | `MinZoomWithoutMapPicture`, `SmallestAreaSideCentimetres` |
   | `MapPage` | `generators`, `drawOthers` | `generatorFindings`, `drawLogisticsAndConsumers` |
   | `MapPage` | `fitting`, `lastFit`, `flow` | `zoomStartedByThePage`, `lastZoomedTo`, `modelFlow` |
-  | `AreaPage` | `factoryMargin`, `FadedOpacity` | `factoryViewMarginCm`, `UnconnectedToFactoryOpacity` |
+  | `AreaPage` | `factoryMargin`, `FadedOpacity` | `factoryViewMarginCentimetres`, `UnconnectedToFactoryOpacity` |
   | `hold-to-extent.ts` | `Holdable`, `extent`, the size check | `HoldableLeafletMap`, `mapPictureExtent`, `laidOut` |
   | `hidden-nodes.ts` | `Key`, an empty `catch` | `StorageKey`, `keptForThisVisitOnlyWhenStorageIsBlocked` |
   | `visible-part.ts` | `least` | `leastPixelsToCentreIn` |
@@ -44,7 +44,7 @@ Ticket #145 of spec #134 (no comments, ADR-0036). The web folders `world/map` an
 
 ## Design
 
-- **The module that owns the concept:** the map and area pages own their names. The one interface change: `choosableAsFactoryMachine` leaves `AreaPage` for `area/selection.ts`, beside the other rules of choosing machines, so a test can reach it without three.js. `AreaDrag`'s option `minimum` is now `minimumSideCm`, which the arrangement page passes too.
+- **The module that owns the concept:** the map and area pages own their names. The one interface change: `choosableAsFactoryMachine` leaves `AreaPage` for `area/selection.ts`, beside the other rules of choosing machines, so a test can reach it without three.js. `AreaDrag`'s option `minimum` is now `minimumSideCentimetres`, which the arrangement page passes too.
 - **Deletion test:** the new test seams are existing pure modules, and the one new helper (`keptForThisVisitOnlyWhenStorageIsBlocked`) only names what the empty `catch` did. Inlined again, its name would need the comment back.
 
 ## TypeScript points

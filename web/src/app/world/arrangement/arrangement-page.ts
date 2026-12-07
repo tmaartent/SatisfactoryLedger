@@ -94,12 +94,9 @@ import {
 } from './run-settings';
 import { loaded } from '../../shared/loaded';
 
-/** How far out the map zooms without a map picture to hold it to. */
-const LeastZoom = -4;
-/** The least a side of an area drawn, in the game's centimetres: a smaller drag is a tap. */
-const SmallestArea = 1000;
+const LeastZoomWithoutMapArt = -4;
+const SmallestAreaSideCentimetres = 1000;
 
-/** The area to arrange: blue, as the rectangle drawn with ctrl on the world map (asked 2026-11-24). */
 const areaStyle: L.PathOptions = { color: dragColours.arrangement, weight: 2, fillOpacity: 0.05 };
 const exclusionStyle: L.PathOptions = {
   color: '#ef5350',
@@ -108,11 +105,9 @@ const exclusionStyle: L.PathOptions = {
   fillColor: '#ef5350',
   fillOpacity: 0.25,
 };
-/**
- * The optimal arrangement (decided 2026-11-12): draw an area, and see where its factories would best stand on plots in
- * rows and columns, so the belt work to their inputs is least. A proposal only: runs are computed by the analysis
- * service and every run is kept.
- */
+const invisibleWidePointingTarget: L.PolylineOptions = { opacity: 0, weight: 10 };
+const serverDefault = null;
+
 @Component({
   selector: 'app-arrangement-page',
   imports: [
@@ -135,11 +130,8 @@ const exclusionStyle: L.PathOptions = {
   styleUrl: './arrangement-page.scss',
 })
 export class ArrangementPage {
-  /** The snapshot, from the route. */
   readonly id = input.required<string>();
-  /** ?run=…: the run shown; the newest when not given, and none when an area is given. */
   readonly run = input<string>();
-  /** ?x0=…&y0=…&x1=…&y1=…: an area to arrange, dragged with ctrl held on the world map (asked 2026-11-23). */
   readonly x0 = input<string>();
   readonly y0 = input<string>();
   readonly x1 = input<string>();
@@ -152,33 +144,18 @@ export class ArrangementPage {
   protected readonly problem = problemMessage;
   protected readonly loaded = loaded;
 
-  /** Plots and roads in foundations: 6 by 6 plots with roads of 4 when nothing else is picked. */
   protected readonly plotWidth = signal(6);
   protected readonly plotDepth = signal(6);
   protected readonly roadX = signal(4);
   protected readonly roadY = signal(4);
-  /** The ceiling of the belt floor below the factories, in foundation heights of 4 metres (BR-O2). */
   protected readonly ceiling = signal(8);
-  /**
-   * Whether each factory takes the foundations its machines cover instead of one plot (decided 2026-11-25): the roads
-   * are then kept between factories, staggered, and the plot sizes don't count.
-   */
   protected readonly footprints = signal(false);
-  /** Whether belts are routed as supply lines, topped up by priority mergers (BR-O2). */
   protected readonly supplyLines = signal(false);
-  /** How long the solver looks for a better layout: a minute when nothing else is picked. */
   protected readonly solverTime = signal<SolverTime>('balanced');
-  /** The area drawn to arrange, in the game's centimetres; at first, the one dragged on the world map, if any. */
   protected readonly area = linkedSignal<WorldRectangle | null>(() => this.dragged());
-  /** Where no factory may stand inside the area, in the game's centimetres: the plots they touch stay free. */
   protected readonly exclusions = signal<WorldRectangle[]>([]);
-  /**
-   * A drag on the map draws the area to arrange, with shift held, or an exclusion inside it, with ctrl held (asked
-   * 2026-11-23; they were buttons), at least 1000 cm a side; or nothing, and the map pans. A part kept out lies in the
-   * area: without one, ctrl does nothing. Not over a run shown.
-   */
   private readonly areaDrag = new AreaDrag<'area' | 'exclusion'>({
-    minimumSideCm: SmallestArea,
+    minimumSideCentimetres: SmallestAreaSideCentimetres,
     kindOf: (press) => {
       if (!this.canSelect()) return null;
       if (press.shiftKey) return 'area';
@@ -187,18 +164,9 @@ export class ArrangementPage {
     style: (kind) => (kind === 'area' ? areaStyle : exclusionStyle),
     drawn: (kind, area) => this.use(kind, area),
   });
-  /** What a drag on the map draws now, with a key held; null while not drawing. */
   protected readonly drawing = this.areaDrag.drawing;
-  /**
-   * Selecting on a touch screen, with no keys to hold (asked 2026-11-24, ADR-0033): a drag draws a rectangle, which the
-   * page then offers as the area or, inside one, as a part kept out. As small as with a key held is a tap.
-   */
-  protected readonly selection = new AreaSelection(SmallestArea, areaStyle);
+  protected readonly selection = new AreaSelection(SmallestAreaSideCentimetres, areaStyle);
 
-  /**
-   * The rectangle selected becomes the area, or a part kept out. Selecting goes on, so the next part can be drawn at
-   * once; the select button ends it.
-   */
   protected useSelected(as: 'area' | 'exclusion'): void {
     const area = this.selection.drawn();
     if (!area) return;
@@ -206,13 +174,11 @@ export class ArrangementPage {
     this.selection.clear();
   }
 
-  /** An area drawn becomes the area to arrange, or a part kept out. */
   private use(as: 'area' | 'exclusion', area: WorldRectangle): void {
     if (as === 'area') this.area.set(area);
     else this.exclusions.update((exclusions) => [...exclusions, area]);
   }
 
-  /** Back to the start: no area, no exclusions, no run shown; the settings stay. */
   protected reset(): void {
     this.areaDrag.letGo();
     this.selected.set(null);
@@ -220,16 +186,10 @@ export class ArrangementPage {
     this.exclusions.set([]);
   }
 
-  /**
-   * The map, or the shown run's belt floor in 3D in its place (asked 2026-11-25: in the page, as the area's 3D view, not
-   * over it). Switching to 3D opens the Levels tab with a mouse, and closes the tabs on a touch screen (asked 2026-11-25).
-   */
   protected readonly view = signal<'map' | '3d'>('map');
 
-  /** Whether the shown run has belts to show in 3D. */
   protected readonly hasBelts = computed(() => (loaded(this.arrangement)?.belts.length ?? 0) > 0);
 
-  /** Whether the 3D view shows: asked for, with belts to show. */
   protected readonly shows3d = computed(() => this.view() === '3d' && this.hasBelts());
 
   protected showView(view: 'map' | '3d'): void {
@@ -237,16 +197,12 @@ export class ArrangementPage {
     if (view === '3d') this.sidebar.showBeside3d('levels');
   }
 
-  /** Every level the shown run's belts run on: the Levels tab's list. */
   protected readonly allLevels = computed(() => beltLevels(loaded(this.arrangement)?.belts ?? []));
 
-  /** The levels ticked in the Levels tab; every one for each run shown. */
   protected readonly ticked = linkedSignal(() => this.allLevels());
 
-  /** The levels shown in 3D: null while every one is ticked, so every factory shows too. */
   protected readonly levels = computed(() => shownLevels(this.allLevels(), this.ticked()));
 
-  /** Whether the factories' machines show in 3D; only the flat slabs when not. */
   protected readonly showMachines = signal(true);
 
   protected readonly emptyPicks: ReadonlySet<string> = new Set();
@@ -257,7 +213,6 @@ export class ArrangementPage {
     );
   }
 
-  /** Deletes a run after asking; the list shows the newest left. */
   protected async delete(run: ArrangementSummary): Promise<void> {
     const requested = new Date(run.requestedAt).toLocaleString();
     if (await this.deletion.confirmAndDelete({ id: run.id, requested })) this.runs.reload();
@@ -277,7 +232,6 @@ export class ArrangementPage {
     params: () => ({ id: this.id() }),
     loader: ({ params }) => this.api.invoke(traceFactories, params),
   });
-  /** The world's runs, newest first. */
   protected readonly runs = resource({
     params: () => {
       const world = loaded(this.snapshot)?.sessionName;
@@ -287,21 +241,12 @@ export class ArrangementPage {
   });
 
   protected readonly selected = linkedSignal(
-    // An area dragged on the world map is a new run to make: no earlier run's area over it.
     () => this.run() ?? (this.dragged() ? null : (loaded(this.runs)?.[0]?.id ?? null)),
   );
-  /**
-   * The run shown, once the runs are loaded. The same while it's the same run, however often the runs are asked for
-   * again while one is computed: picking another is what changes it.
-   */
   private readonly selectedRun = computed(
     () => loaded(this.runs)?.find((run) => run.id === this.selected()) ?? null,
     { equal: (a, b) => a?.id === b?.id },
   );
-  /**
-   * Whether an area may be drawn or selected (step 105, asked 2026-11-25): only for a new run, while none is shown, so
-   * before the first one or after Reset. Over a run shown, a drag only moves the map.
-   */
   protected readonly canSelect = computed(() => this.selected() === null);
   protected readonly arrangement = resource({
     params: () => {
@@ -311,18 +256,10 @@ export class ArrangementPage {
     loader: ({ params }) => this.api.invoke(getArrangement, params),
   });
 
-  /**
-   * Whether the shown run is being loaded or computed: the whole time it's computed, not only while it's asked for again
-   * every two seconds, so the progress bar doesn't blink (2026-11-19). A resource keeps its value while it reloads.
-   */
   protected readonly busy = computed(
     () => this.arrangement.isLoading() || loaded(this.arrangement)?.summary.status === 'pending',
   );
 
-  /**
-   * The shown run's machines as they stand now, to draw moved with their factories as the map draws machines: asked
-   * once the run is ready, since they're read from its snapshot.
-   */
   protected readonly machines = resource({
     params: () => {
       const summary = loaded(this.arrangement)?.summary;
@@ -331,10 +268,6 @@ export class ArrangementPage {
     loader: ({ params }) => this.api.invoke(getArrangementMachines, params),
   });
 
-  /**
-   * Before a run, what's connected to each factory picked, and the logistics it owns, by factory, in the order picked:
-   * through its lines to their ends and the machines of the factories they reach (asked 2026-11-23). None with a run shown.
-   */
   private readonly connectedParts = resource({
     params: () => {
       const running = (loaded(this.arrangement)?.factories.length ?? 0) > 0;
@@ -377,33 +310,21 @@ export class ArrangementPage {
   private readonly names = inject(CatalogNames);
   private readonly deletion = inject(ArrangementDeletion);
   private readonly sidebar = inject(SidebarTabs);
-  /** A factory's colour, as the map draws it. */
   protected readonly colourOf = computed(() => {
     const traces = loaded(this.factories) ?? [];
     return (factoryId: string) => factoryColour(traces, factoryId);
   });
 
-  /**
-   * The factory a machine belongs to, with its colour: where a line ends at a machine outside the arranged factories,
-   * one of a factory outside the area, or of none, an undefined factory (asked 2026-11-25).
-   */
   protected readonly ownerOf = computed(() => {
     const owners = machineOwners(loaded(this.factories) ?? []);
     return (machine: string) => owners.get(machine)?.owner;
   });
-  /** The factories picked in the side bar or on the map: they, their belts and the factories linked to them stand out. */
   protected readonly focused = signal<ReadonlySet<string>>(new Set());
 
-  /** A click on a factory, on the map or in the Factories tab: it alone is picked, or let go. */
   protected toggleFocus(factoryId: string): void {
     this.focused.update((focused) => pickedAlone(focused, factoryId));
   }
 
-  /**
-   * A factory picked in the Factories tab (step 105, asked 2026-11-25): picked as on the map, and centred on the map,
-   * its plot or its machines, at the zoom the player chose; zoomed out only as far as it takes to fit. Where the tab lies
-   * over the map, it closes, so the factory can be seen.
-   */
   protected pickFromList(factory: AreaFactory): void {
     this.toggleFocus(factory.factoryId);
     if (!this.map || !this.focused().has(factory.factoryId)) return;
@@ -414,10 +335,6 @@ export class ArrangementPage {
     });
   }
 
-  /**
-   * The factories in the area (asked 2026-11-25): the Factories tab lists them and the map names them, so what lights up
-   * can be told. A run's, on the plots it proposes; before one, those inside the area drawn, where they stand.
-   */
   protected readonly areaFactories = computed<AreaFactory[]>(() => {
     const arrangement = loaded(this.arrangement);
     if (arrangement && this.selected()) return arrangedFactories(arrangement.factories);
@@ -432,7 +349,6 @@ export class ArrangementPage {
 
   private readonly container = viewChild.required<ElementRef<HTMLElement>>('map');
   private map?: L.Map;
-  /** The game's map picture under everything, as on the world map (asked 2026-11-23). */
   private readonly mapArt = inject(MapArt).art;
   private readonly artLayer = L.layerGroup();
   private readonly worldLayer = L.layerGroup();
@@ -440,26 +356,21 @@ export class ArrangementPage {
   private readonly beltLayer = L.layerGroup();
   private readonly areaLayer = L.layerGroup();
   private readonly nameLayer = L.layerGroup();
-  /** The factories' names on the map, the picked first. */
   private nameLabels: L.Tooltip[] = [];
   private fitted = false;
 
   constructor() {
-    // The map in view on arriving (step 105, asked 2026-11-25): a tab left open on the page before, as the world map's
-    // Arrangements tab, lies over it on a phone or a tablet.
     this.sidebar.closeWhereItCovers();
     afterNextRender(() => {
       this.map = L.map(this.container().nativeElement, {
         crs: L.CRS.Simple,
         preferCanvas: true,
-        minZoom: LeastZoom,
-        // Shift and drag draws the area to arrange (areaDrag), not a box to zoom to.
+        minZoom: LeastZoomWithoutMapArt,
         boxZoom: false,
         maxZoom: 3,
         zoomSnap: 0.25,
         attributionControl: false,
       });
-      // The map picture first, so everything else lies over it.
       for (const layer of [
         this.artLayer,
         this.worldLayer,
@@ -481,11 +392,10 @@ export class ArrangementPage {
       this.drawNames();
       this.fitToArea();
     });
-    // Leaflet follows the window's size only: the sidebar's tabs beside the map change its size too, as on the world map.
-    const resized = new ResizeObserver(() => this.map?.invalidateSize());
-    afterNextRender(() => resized.observe(this.container().nativeElement));
+    const followsTheMapFramesSize = new ResizeObserver(() => this.map?.invalidateSize());
+    afterNextRender(() => followsTheMapFramesSize.observe(this.container().nativeElement));
     inject(DestroyRef).onDestroy(() => {
-      resized.disconnect();
+      followsTheMapFramesSize.disconnect();
       if (this.map) removeMapWorkingAroundLeafletZoomTimer(this.map);
     });
     effect(() => this.fitToArea());
@@ -494,8 +404,6 @@ export class ArrangementPage {
     effect(() => this.drawRun());
     effect(() => this.drawArea());
     effect(() => this.drawNames());
-    // Another run: nothing picked, and its area, exclusions and settings are where a new run starts. The map shows its
-    // area, each run picked (step 105: only the first was).
     effect(() => {
       const run = this.selectedRun();
       this.focused.set(new Set());
@@ -513,12 +421,10 @@ export class ArrangementPage {
       this.solverTime.set(solverTimeOf(run.seconds));
     });
 
-    // A run shown ends selecting: an area is only drawn for a new run.
     effect(() => {
       if (!this.canSelect() && untracked(() => this.selection.selecting())) this.selection.toggle();
     });
 
-    // While a run is computed, ask again every two seconds.
     effect((onCleanup) => {
       const pending = (loaded(this.runs) ?? []).some((run) => run.status === 'pending');
       if (!pending) return;
@@ -533,7 +439,6 @@ export class ArrangementPage {
   protected async request(): Promise<void> {
     const area = this.area();
     if (!area) return;
-    // The run is asked for: done selecting, so the map pans again when it's shown (asked 2026-11-25).
     if (this.selection.selecting()) this.selection.toggle();
     this.requesting.set(true);
     this.requestError.set(null);
@@ -550,9 +455,8 @@ export class ArrangementPage {
           ceilingMetres: ceilingMetres(this.ceiling()),
           supplyLines: this.supplyLines(),
           footprints: this.footprints(),
-          // The server's: 2 for keeping together, 0.5 for nodes and stations (owner, 2026-11-19).
-          together: null,
-          spotWeight: null,
+          together: serverDefault,
+          spotWeight: serverDefault,
           seconds: solverTime(this.solverTime()),
         },
       });
@@ -565,11 +469,6 @@ export class ArrangementPage {
     }
   }
 
-  /**
-   * What the lines between a factory picked and its suppliers carry (asked 2026-11-23): once per line, the pieces that
-   * meet end to end, the icons of its items in a pill at its middle, their names on hover. What's on its belts at save
-   * time, and what its handover into the factory brings, for a pipe or an empty belt.
-   */
   private drawLineItems(lit: MapConveyor[], picked: ReadonlyMap<string, PickedConnections>): void {
     const handovers = new Map<string, readonly string[]>();
     for (const { handovers: across } of picked.values())
@@ -581,8 +480,7 @@ export class ArrangementPage {
       from: conveyor.curve[0].location,
       to: conveyor.curve[conveyor.curve.length - 1].location,
     }));
-    // Each piece's length along its curve, in centimetres.
-    const lengths = new Map(
+    const lengthsCentimetres = new Map(
       lit.map((conveyor): [string, number] => {
         const points = sampleCurve(conveyor.curve);
         let length = 0;
@@ -592,16 +490,14 @@ export class ArrangementPage {
         return [conveyor.id, length];
       }),
     );
-    for (const line of linesToLabel(lineGroups(pieces), (id) => lengths.get(id) ?? 0)) {
+    for (const line of linesToLabel(lineGroups(pieces), (id) => lengthsCentimetres.get(id) ?? 0)) {
       const items = [...lineItems(line, contents, handovers)];
       if (items.length === 0) continue;
-      // Halfway along the line: the middle of its middle piece.
       const middle = sampleCurve(byId.get(line[Math.floor(line.length / 2)])!.curve);
       this.itemPill(items, middle[Math.floor(middle.length / 2)]).addTo(this.worldLayer);
     }
   }
 
-  /** The icons of what a line carries in a pill at a point on it, their names on hover. */
   private itemPill(items: readonly string[], at: L.LatLngExpression): L.Marker {
     const html = items
       .map((item) => {
@@ -620,7 +516,6 @@ export class ArrangementPage {
     }).bindTooltip(items.map((item) => this.names.item(item)).join(', '));
   }
 
-  /** The game's map picture, a tile at a time over its part of the world; not clickable, so it never takes a click. */
   private drawMapArt(): void {
     const art = loaded(this.mapArt) ?? null;
     if (!this.map) return;
@@ -630,24 +525,12 @@ export class ArrangementPage {
     this.holdToMapArt();
   }
 
-  /**
-   * Held to the map picture as the world map is (asked 2026-11-23): out no further than the whole picture, no further
-   * than its edges, which buildings past them take along.
-   */
   private holdToMapArt(): void {
     if (!this.map) return;
     const extent = mapExtent(loaded(this.mapArt) ?? null, loaded(this.world) ?? null);
-    holdToExtent(this.map, extent, LeastZoom);
+    holdToExtent(this.map, extent, LeastZoomWithoutMapArt);
   }
 
-  /**
-   * The world as it stands, before a run: each factory's machines in its colour, and the miners and extractors,
-   * stations and sinks, each the ground it covers; no belts. With factories picked in the Factories tab (asked
-   * 2026-11-23), each factory is a whole: the picked ones and every factory their lines reach light up, all their
-   * machines; the belts and pipes between them are drawn as built, with the splitters on them and the miners, stations
-   * and sinks at their ends, in the colour of the factory picked; the rest fades. A factory's own belts aren't drawn.
-   * With a run shown, the run is drawn instead.
-   */
   private drawWorld(): void {
     const world = loaded(this.world);
     const traces = loaded(this.factories) ?? [];
@@ -663,7 +546,6 @@ export class ArrangementPage {
     const footprints = new Map(world.footprints.map((footprint) => [footprint.id, footprint]));
     const named = (className: string) => this.names.building(className);
 
-    // The belts and pipes between the factories picked and what supplies them, as built; none else.
     const lit = world.conveyors.filter(
       (conveyor) => parts.has(conveyor.id) && conveyor.curve.length >= 2,
     );
@@ -678,7 +560,6 @@ export class ArrangementPage {
     }
     this.drawLineItems(lit, picked);
 
-    // Splitters, mergers and containers only on those lines; miners and extractors, stations and sinks always.
     const others = [
       ...world.providers.map((building) => ({ building, colour: '#42a5f5' })),
       ...world.logistics
@@ -709,10 +590,6 @@ export class ArrangementPage {
         .addTo(this.worldLayer);
     }
 
-    // The factories' machines last, on top: a factory lit up or faded as a whole. While picking, the factories lit up
-    // take the colour of the factory picked they supply (a factory's own colour can be any of eight, often shared:
-    // 2026-11-23, two suppliers lit in their own salmon and mint couldn't be told from the rest), and the rest are grey,
-    // so stacked floors don't add up to a colour; with none picked, each its own.
     const points: L.LatLngExpression[] = [];
     for (const machine of [
       ...world.machines,
@@ -740,7 +617,6 @@ export class ArrangementPage {
         2,
       )
         .bindTooltip(owner?.name ?? 'No factory')
-        // A click on a factory picks it alone (asked 2026-11-23): what supplies it lights up.
         .on('click', (event: L.LeafletMouseEvent) => {
           if (!owner || this.drawing() || this.selection.selecting()) return;
           L.DomEvent.stopPropagation(event);
@@ -748,17 +624,12 @@ export class ArrangementPage {
         })
         .addTo(this.worldLayer);
     }
-    // The whole world, unless there's an area to show (fitToArea).
     if (!this.fitted && !untracked(() => this.area()) && points.length > 0) {
       this.map.fitBounds(L.latLngBounds(points), { padding: [24, 24] });
       this.fitted = true;
     }
   }
 
-  /**
-   * Opens on the area to arrange (asked 2026-11-25): one handed over by the world map, or the shown run's once the runs
-   * come. Once only: an area drawn here afterwards is where the player already looks.
-   */
   private fitToArea(): void {
     const area = this.area();
     if (!this.map || !area || this.fitted) return;
@@ -766,10 +637,6 @@ export class ArrangementPage {
     this.fitted = true;
   }
 
-  /**
-   * The factories that stand out: the one picked and those lit up with it, what feeds it (a run's links, or before one
-   * what supplies it as built). None while nothing is picked.
-   */
   private readonly highlighted = computed<ReadonlySet<string>>(() => {
     const focused = this.focused();
     if (focused.size === 0) return focused;
@@ -782,11 +649,6 @@ export class ArrangementPage {
     return new Set([...focused, ...factories.keys()]);
   });
 
-  /**
-   * The highlighted factories named at their middle, not only when pointed at (asked 2026-11-25; first every factory in
-   * the area, which piled up on a phone). A tap or click on a name picks the factory, as on its shapes; the picked one's
-   * name stands out.
-   */
   private drawNames(): void {
     const highlighted = this.highlighted();
     const factories = this.areaFactories().filter((factory) => highlighted.has(factory.factoryId));
@@ -794,7 +656,6 @@ export class ArrangementPage {
     if (!this.map) return;
     this.nameLayer.clearLayers();
     this.nameLabels = [];
-    // The picked first: its name always shows (declutterNames).
     const ordered = [
       ...factories.filter((factory) => focused.has(factory.factoryId)),
       ...factories.filter((factory) => !focused.has(factory.factoryId)),
@@ -815,10 +676,6 @@ export class ArrangementPage {
     this.declutterNames();
   }
 
-  /**
-   * Hides a name that would lie over one shown before it, until a closer zoom leaves room (asked 2026-11-25: on a
-   * phone the names of factories close together piled up). The picked factory's comes first, so it always shows.
-   */
   private declutterNames(): void {
     const shown: DOMRect[] = [];
     for (const name of this.nameLabels) {
@@ -838,7 +695,6 @@ export class ArrangementPage {
     }
   }
 
-  /** The area drawn and its exclusions: what a new run would arrange. Clicking an exclusion removes it. */
   private drawArea(): void {
     const area = this.area();
     const exclusions = this.exclusions();
@@ -858,10 +714,6 @@ export class ArrangementPage {
     );
   }
 
-  /**
-   * The shown run: its area and where each factory would go (filled, in its colour, with its machines), and the belts
-   * and pipes on the floor below, always (asked 2026-11-23). With factories picked, those that don't feed one fade.
-   */
   private drawRun(): void {
     const arrangement = loaded(this.arrangement);
     const focused = this.focused();
@@ -896,14 +748,11 @@ export class ArrangementPage {
       }).addTo(this.runLayer);
     }
 
-    // Always (asked 2026-11-23): the belts and pipes on the floor below are part of the proposal.
     this.drawBelts(floor);
-    // With a factory picked, what its long belts and pipes carry, as the lines before a run (asked 2026-11-25).
     for (const { label } of floor.belts)
       if (label)
         this.itemPill([label.item], toMapPoint({ ...label.at, z: 0 })).addTo(this.beltLayer);
 
-    // With factories picked, the others fade, unless they feed one picked.
     for (const factory of floor.factories) {
       const standing = owned.get(factory.factoryId) ?? [];
       const fade = factory.faded ? 0.25 : 1;
@@ -918,7 +767,6 @@ export class ArrangementPage {
         .on('click', () => this.toggleFocus(factory.factoryId))
         .addTo(this.runLayer);
 
-      // Its machines in the middle of the plot, as the map draws them, facing the same way (decided 2026-11-18).
       for (const moved of placedMachines(standing, footprints, factory.plot)) {
         if (!footprints.has(moved.className)) continue;
         L.polygon(
@@ -937,14 +785,6 @@ export class ArrangementPage {
     }
   }
 
-  /**
-   * The belt floor on the map (BR-O2), as `beltFloor` says it: a thin line per belt, dashed for a pipe, wider where it
-   * stands out, with a dot at each lift; at a miner or extractor a circle, at a station or drone port a dark dot; an
-   * amber ring where a belt leaves the floor. Belts on one square are stacked, so their lines lie on each other.
-   * Outside the area, the existing belts the routed ones join, dotted, to an amber ring on the area's edge; an amber ×
-   * where a belt crosses another as a last resort (step 102); and the supply lines' priority mergers, squares, and
-   * splitters, diamonds.
-   */
   private drawBelts(floor: BeltFloor): void {
     const at = (point: WorldPoint) => toMapPoint({ ...point, z: 0 });
     for (const mark of floor.belts) {
@@ -954,12 +794,10 @@ export class ArrangementPage {
         color: mark.colour,
         weight: mark.standsOut ? 3 : 1.5,
         opacity: opacity(0.9),
-        // A pipe dashed, a belt solid.
         dashArray: mark.belt.pipe ? '6 4' : undefined,
         interactive: false,
       }).addTo(this.beltLayer);
-      // What it carries, on a wider line that can't be seen, so a thin belt is easy to point at.
-      L.polyline(line, { opacity: 0, weight: 10 })
+      L.polyline(line, invisibleWidePointingTarget)
         .bindTooltip(() => mark.tooltip, { sticky: true })
         .addTo(this.beltLayer);
       for (const lift of mark.lifts) {
@@ -1017,7 +855,7 @@ export class ArrangementPage {
         dashArray: '2 4',
         interactive: false,
       }).addTo(this.beltLayer);
-      L.polyline(line, { opacity: 0, weight: 10 })
+      L.polyline(line, invisibleWidePointingTarget)
         .bindTooltip(way.tooltip, { sticky: true })
         .addTo(this.beltLayer);
       for (const link of way.links)
@@ -1058,20 +896,20 @@ export class ArrangementPage {
 
     for (const joint of floor.joints) {
       const [lat, lng] = at(joint.at);
-      const [r, d] = [2.5, 3.5];
+      const [mergerHalfSide, splitterHalfDiagonal] = [2.5, 3.5];
       const shape: [number, number][] =
         joint.kind === 'merger'
           ? [
-              [lat - r, lng - r],
-              [lat - r, lng + r],
-              [lat + r, lng + r],
-              [lat + r, lng - r],
+              [lat - mergerHalfSide, lng - mergerHalfSide],
+              [lat - mergerHalfSide, lng + mergerHalfSide],
+              [lat + mergerHalfSide, lng + mergerHalfSide],
+              [lat + mergerHalfSide, lng - mergerHalfSide],
             ]
           : [
-              [lat - d, lng],
-              [lat, lng + d],
-              [lat + d, lng],
-              [lat, lng - d],
+              [lat - splitterHalfDiagonal, lng],
+              [lat, lng + splitterHalfDiagonal],
+              [lat + splitterHalfDiagonal, lng],
+              [lat, lng - splitterHalfDiagonal],
             ];
       L.polygon(shape, {
         color: '#111111',

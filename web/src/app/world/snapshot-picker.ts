@@ -25,11 +25,6 @@ import { problemMessage } from '../shared/problem';
 import { SnapshotDeletion } from './snapshot-deletion';
 import { loaded } from '../shared/loaded';
 
-/**
- * Which snapshot the World pages show, above the sidebar on every one of them (asked 2026-11-23): the sidebar's tabs are
- * all about that snapshot, so picking it is apart from them. Its name opens the list of snapshots, newest first, each
- * linking to its map, with a delete button; beside it, the import of a new save. It was the map's Snapshots tab.
- */
 @Component({
   selector: 'app-snapshot-picker',
   imports: [
@@ -50,7 +45,6 @@ export class SnapshotPicker {
   private readonly snackBar = inject(MatSnackBar);
   private readonly deletion = inject(SnapshotDeletion);
 
-  /** The snapshot the page shows; null on the World's start, before one is picked. */
   readonly current = input<string | null>(null);
 
   protected readonly snapshots = resource({ loader: () => this.api.invoke(getSnapshots) });
@@ -62,8 +56,6 @@ export class SnapshotPicker {
   protected readonly loaded = loaded;
 
   constructor() {
-    // A list that failed to load, as while the API is starting, is said where it shows on every screen: the picker is
-    // as narrow as the rail when the sidebar is collapsed, as on a tablet. Nothing asks again by itself (step 98).
     effect(() => {
       if (!this.snapshots.error()) return;
       untracked(() =>
@@ -75,7 +67,6 @@ export class SnapshotPicker {
     });
   }
 
-  /** Deletes a snapshot after asking; when it's the one shown, back to the map with no snapshot loaded. */
   protected async delete(snapshot: SnapshotSummaryResponse): Promise<void> {
     if (!(await this.deletion.confirmAndDelete(snapshot))) return;
     if (snapshot.id === this.current()) await this.router.navigate(['/snapshots']);

@@ -8,14 +8,12 @@ import { deleteArrangement } from '../../api/fn/world/delete-arrangement';
 import { ConfirmDialog, ConfirmDialogData } from '../../shared/confirm-dialog';
 import { problemMessage } from '../../shared/problem';
 
-/** Deleting a run of the optimal arrangement, after asking; one still being computed too. */
 @Injectable({ providedIn: 'root' })
 export class ArrangementDeletion {
   private readonly api = inject(Api);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
 
-  /** True once it's deleted; false when the player cancelled or the API refused. */
   async confirmAndDelete(run: { id: string; requested: string }): Promise<boolean> {
     const data: ConfirmDialogData = {
       title: 'Delete this run?',

@@ -8,10 +8,6 @@ using SatisfactoryLedger.Assistant.Models;
 
 namespace SatisfactoryLedger.Assistant.Tests;
 
-/// <summary>
-/// The Assistant in memory, as the AppHost runs it, but with a fake MCP server for the ledger's tools (a real one, over
-/// HTTP, answering what a <see cref="FakeLedger"/> holds) and a fake chat model as its only model.
-/// </summary>
 internal sealed class AssistantTestServer : IAsyncDisposable
 {
     private readonly WebApplication _ledgerTools;
@@ -38,7 +34,6 @@ internal sealed class AssistantTestServer : IAsyncDisposable
 
         WebApplicationBuilder builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
-        // Only the handler is swapped: the address stays the one the AppHost resolves, so the MCP client gets it as is.
         builder.AddLedgerAssistant(mcp => mcp
             .ConfigurePrimaryHttpMessageHandler(() => tools.GetTestServer().CreateHandler()));
         builder.Services.AddKeyedSingleton(ChatModels.Local, chat);

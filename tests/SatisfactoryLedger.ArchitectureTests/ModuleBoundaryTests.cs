@@ -8,10 +8,10 @@ using Type = System.Type;
 
 namespace SatisfactoryLedger.ArchitectureTests;
     
-
 public class ModuleBoundaryTests
 {
-    
+    private const string MigrationsEfGeneratesAsPublic = @"\.Persistence\.Migrations$";
+
     private static readonly Architecture Architecture = new ArchLoader()
         .LoadAssemblies(SolutionAssemblies.All)
         .Build();
@@ -32,8 +32,6 @@ public class ModuleBoundaryTests
 
     private static readonly IObjectProvider<IType> AspNetCore =
         Types(true).That().ResideInNamespaceMatching(@"^Microsoft\.AspNetCore(\.|$)").As("ASP.NET Core layer");
-
-    
 
     [Fact]
     public void Domain_layers_do_not_use_the_EntityFramework()
@@ -79,8 +77,7 @@ public class ModuleBoundaryTests
         
         Types().That().ResideInAssembly(implementations)
             .And().AreNot(implementationMarker)
-            // `dotnet ef migrations add` always generates public classes; nothing outside the module uses them.
-            .And().DoNotResideInNamespaceMatching(@"\.Persistence\.Migrations$")
+            .And().DoNotResideInNamespaceMatching(MigrationsEfGeneratesAsPublic)
             .As(implementations.GetName().Name)
             .Should().NotBePublic()
             .Because("implementation classes should be internal except for the Module Entrypoint class")
@@ -94,7 +91,6 @@ public class ModuleBoundaryTests
     public void Implementation_modules_only_depend_on_other_modules_contracts(Type implementationMarker) 
     {
         var ownImplementations = implementationMarker.Assembly;
-        // The module's own projects: SatisfactoryLedger.World plus SatisfactoryLedger.World.Domain, .Contracts, .SaveFile.
         string ownName = ownImplementations.GetName().Name!;
         var ownModule = SolutionAssemblies.All
             .Where(assembly => assembly == ownImplementations || assembly.GetName().Name!.StartsWith(ownName + ".", StringComparison.Ordinal))
@@ -123,9 +119,8 @@ public class ModuleBoundaryTests
             .Check(Architecture);
     }
 
-    // Without this, the rule above would also pass if the namespace pattern matched nothing at all.
     [Fact]
-    public void The_save_file_reader_is_where_the_library_is_used()
+    public void The_save_file_reader_uses_the_library_so_the_rule_above_is_not_vacuous()
     {
         Types().That().ResideInAssembly(SolutionAssemblies.WorldSaveFile).And().HaveName("SaveFileReader")
             .Should().DependOnAny(SaveFileLibrary)
@@ -142,16 +137,14 @@ public class ModuleBoundaryTests
             .Check(Architecture);
     }
 
-    // Without this, the rule above would also pass if the namespace pattern matched nothing at all.
     [Fact]
-    public void The_linear_programme_is_where_OR_Tools_is_used()
+    public void The_linear_programme_uses_OR_Tools_so_the_rule_above_is_not_vacuous()
     {
         Types().That().ResideInAssembly(SolutionAssemblies.WorldSimulation).And().HaveName("LinearProgramme")
             .Should().DependOnAny(OrTools)
             .Check(Architecture);
     }
 
-    // ADR-0015: the map tool and CUE4Parse are run by hand and never become part of the app.
     [Fact]
     public void No_part_of_the_app_references_the_map_tool_or_CUE4Parse()
     {

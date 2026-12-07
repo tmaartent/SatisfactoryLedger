@@ -2,10 +2,6 @@ import { Component, computed, inject, input } from '@angular/core';
 
 import { CatalogNames } from './catalog-names';
 
-/**
- * The game's icon of an item, a resource or a building (ADR-0032), small, beside its name: decoration, so no alt text,
- * the name says it. Nothing when it has none, or before the icons are imported.
- */
 @Component({
   selector: 'app-game-icon',
   template: `@if (src(); as src) {
@@ -26,11 +22,8 @@ import { CatalogNames } from './catalog-names';
 export class GameIcon {
   private readonly names = inject(CatalogNames);
 
-  /** The class name: Desc_IronPlate_C, or a building's Build_ConstructorMk1_C. */
   readonly of = input<string | null>();
-  /** Or an item's name, as a trace names items. */
   readonly itemNamed = input<string | null>();
-  /** Or a building's name, as a trace names buildings. */
   readonly buildingNamed = input<string | null>();
   readonly size = input(20);
 

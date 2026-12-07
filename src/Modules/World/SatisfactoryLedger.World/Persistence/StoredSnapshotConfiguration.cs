@@ -15,9 +15,7 @@ internal sealed class StoredSnapshotConfiguration : IEntityTypeConfiguration<Sto
         snapshot.Property(s => s.ImportedAt);
         snapshot.HasIndex(s => s.ImportedAt);
 
-        // Value objects without identity: their fields become columns (counts_machines, ...).
         snapshot.ComplexProperty(s => s.Counts);
-        // A list of strings becomes a PostgreSQL text[] column.
         snapshot.PrimitiveCollection(s => s.UnknownRecipes);
         snapshot.ComplexCollection(s => s.Unsupported, unsupported => unsupported.ToJson("unsupported"));
 

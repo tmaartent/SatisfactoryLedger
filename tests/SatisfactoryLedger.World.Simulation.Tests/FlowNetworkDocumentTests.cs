@@ -10,7 +10,6 @@ using SortRuleKind = SatisfactoryLedger.World.Domain.SortRuleKind;
 
 namespace SatisfactoryLedger.World.Simulation.Tests;
 
-/// <summary>The flow network as the API sends it to the analysis service (ADR-0018), and back.</summary>
 public class FlowNetworkDocumentTests
 {
     private static readonly ItemId Ore = ItemId.Of("Desc_OreIron_C");
@@ -20,7 +19,6 @@ public class FlowNetworkDocumentTests
 
     private static BuildableId Id(string name) => BuildableId.Of(name);
 
-    /// <summary>Every kind of node, with ports, rules, priorities, stock and fuel.</summary>
     private static FlowNetwork Network() => new(
         [
             new FlowProvider(Id("miner"), Ore, 60),
@@ -62,7 +60,6 @@ public class FlowNetworkDocumentTests
         FlowResult original = SteadyState.Of(Network());
         FlowResult readBack = SteadyState.Of(RoundTrip(Network()));
 
-        // A record compares its dictionaries by reference: compare the state and the lists apart.
         (MachineState before, MachineState after) = (original.Machine(Id("smelter")), readBack.Machine(Id("smelter")));
         Assert.Equal(before with { StarvedOf = null, BlockedOn = null }, after with { StarvedOf = null, BlockedOn = null });
         Assert.Equal(before.StarvedOf, after.StarvedOf);

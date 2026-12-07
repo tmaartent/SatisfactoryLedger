@@ -13,7 +13,6 @@ using SatisfactoryLedger.World.Snapshots;
 
 namespace SatisfactoryLedger.Api.IntegrationTests.World;
 
-/// <summary>Importing a save into a world snapshot over the API (BR-W10, ADR-0016), on a real PostgreSQL.</summary>
 public sealed class WorldSnapshotApiTests(LedgerApiFactory api) : IAsyncLifetime
 {
     private readonly HttpClient _client = api.CreateClient();
@@ -70,6 +69,7 @@ public sealed class WorldSnapshotApiTests(LedgerApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Rule", "BR-W10")]
     public async Task Every_import_is_kept_and_listed_newest_first()
     {
         await _client.ImportAsync(CatalogClient.GameFile);
@@ -82,9 +82,9 @@ public sealed class WorldSnapshotApiTests(LedgerApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Rule", "BR-W10")]
     public async Task A_save_with_recipes_the_catalog_does_not_know_is_still_imported_and_lists_them()
     {
-        // No catalog import, so the Catalog knows no recipe at all.
         HttpResponseMessage response = await _client.PostSaveAsync(WorldClient.TestWorld);
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -121,8 +121,6 @@ public sealed class WorldSnapshotApiTests(LedgerApiFactory api) : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
-
-    // ---- Deleting a snapshot ---------------------------------------------------------------------------------
 
     [Fact]
     public async Task A_deleted_snapshot_is_gone_with_its_findings()

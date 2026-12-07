@@ -2,7 +2,7 @@ import { ArrangementResponse } from '../../api/models/arrangement-response';
 import { RoutedBeltResponse } from '../../api/models/routed-belt-response';
 import { beltFloor } from './belt-floor';
 
-describe('what the belt floor shows, flat and in 3D', () => {
+describe('what the belt floor shows, flat and in 3D (BR-O2)', () => {
   const miner = 'Persistent_Level:PersistentLevel.Build_MinerMk3_C_2147327191';
   const station = 'Persistent_Level:PersistentLevel.Build_TrainDockingStation_C_7';
   const names = {
@@ -41,7 +41,6 @@ describe('what the belt floor shows, flat and in 3D', () => {
     lastResortCrossings: [],
     ...fields,
   });
-  // The miner feeds the smelters; the smelters feed the foundry.
   const ore = belt({});
   const ingots = belt({
     from: 'smelters',
@@ -147,7 +146,6 @@ describe('what the belt floor shows, flat and in 3D', () => {
     });
 
     it('in 3D, show only where a belt on a level picked connects them', () => {
-      // The ore runs on level 0, into the smelters; the ingots on level 1, on to the foundry.
       expect(floor(nothingPicked, new Set([0])).map(({ hidden }) => hidden)).toEqual([false, true]);
     });
 
@@ -212,7 +210,6 @@ describe('what the belt floor shows, flat and in 3D', () => {
     });
 
     it('between two factories, are in the colour of the one they leave, one colour for the map and 3D', () => {
-      // Decided by the owner, 2026-11-28: 3D gave them the colour of the factory they go to.
       const [, between] = beltFloor({
         arrangement: arrangement(),
         colourOf,
@@ -259,7 +256,6 @@ describe('what the belt floor shows, flat and in 3D', () => {
           (mark) => mark.label,
         );
 
-      // The ore runs 20 m, the ingots 30 m.
       expect(labels(new Set(['foundry']))).toEqual([
         null,
         { item: 'Desc_IronIngot_C', at: { x: 2000, y: 1500, z: undefined } },
@@ -329,7 +325,6 @@ describe('what the belt floor shows, flat and in 3D', () => {
   });
 
   describe('the existing belts outside the area that routed belts join', () => {
-    // From the miner far west to where it comes into the area, at x = -1000; the belt leaves the floor at x = 0.
     const way = {
       spotId: miner,
       points: [
@@ -402,7 +397,6 @@ describe('what the belt floor shows, flat and in 3D', () => {
   });
 
   describe("the supply lines' splitters and priority mergers", () => {
-    // A top-up of ore ends on the line into the smelters, at its priority merger, on the floor.
     const line = belt({
       corners: [
         { x: 0, y: 0 },

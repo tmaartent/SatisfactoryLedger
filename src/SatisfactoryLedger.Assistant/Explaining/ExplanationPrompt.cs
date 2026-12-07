@@ -10,10 +10,6 @@ using SatisfactoryLedger.Assistant.LedgerTools;
 
 namespace SatisfactoryLedger.Assistant.Explaining;
 
-/// <summary>
-/// What a model is told to explain a finding: rules that keep it to the facts, the tool's own description of what its
-/// answer means, and the answer itself. Grounding, not knowledge: the model may not know the game, and needn't.
-/// </summary>
 internal static class ExplanationPrompt
 {
     private const string Rules = """
@@ -38,35 +34,23 @@ internal static class ExplanationPrompt
         The tool's own description of what it answers:
         """;
 
-    /// <summary>The API's cause code for a start without a recipe, as <c>TraceCause</c> is written in JSON.</summary>
     private const string NoRecipeCause = "noRecipe";
 
-    /// <summary>What a start without a recipe says at its machines: they have no recipe set (step 142).</summary>
-    private const string NoneSet = "none set";
+    private const string NoRecipeSetAtItsMachines = "none set";
 
-    /// <summary>
-    /// The fingerprint of what a model reads (ADR-0035): a hash of every message of the prompts given, each with its role,
-    /// so the rules, the question, the tool's description and the facts as rewritten here all count. An eval run records
-    /// it for its cases' prompts; the eval's guardrail fails when the newest run has another, so a change to any of them,
-    /// or to a trace, can't be merged unevaluated.
-    /// </summary>
+    private static readonly JsonSerializerOptions ApostrophesAsWrittenNotForHtml = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
     public static string FingerprintOf(IEnumerable<IEnumerable<ChatMessage>> prompts)
     {
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         foreach (ChatMessage message in prompts.SelectMany(prompt => prompt))
         {
-            // A NUL between messages, so where one ends can't be moved without changing the hash.
             hash.AppendData(Encoding.UTF8.GetBytes($"{message.Role}\n{message.Text.ReplaceLineEndings("\n")}\0"));
         }
 
         return Convert.ToHexStringLower(hash.GetHashAndReset());
     }
 
-    /// <summary>
-    /// The question about one of the trace's starts. With two starts in one prompt, a small model merged them into one
-    /// cause that neither gives: "Iron Ore taken by others" from "nothing brings Iron Ore" and "Iron Ingot taken by
-    /// others" (asked 2026-11-22). So each start is asked about on its own.
-    /// </summary>
     public static IReadOnlyList<ChatMessage> For(HeldBack limit, ToolCall facts, int start)
     {
         string held = limit == HeldBack.Starved ? "starved" : "output blocked";
@@ -74,7 +58,7 @@ internal static class ExplanationPrompt
             ? "\nThe ledger finds this starts in more than one place. These facts are one of several places; the others are explained beside it.\n"
             : "";
         string question = $"""
-            Why are the {Kind(facts.Answer)} machines {held}?
+            Why are the {MachinesAskedAbout(facts.Answer)} machines {held}?
             {others}
             The facts, from {facts.Tool}:
             {ForTheModel(facts.Answer, start)}
@@ -82,19 +66,6 @@ internal static class ExplanationPrompt
         return [new ChatMessage(ChatRole.System, $"{Rules}\n{facts.Description}"), new ChatMessage(ChatRole.User, question)];
     }
 
-    /// <summary>
-    /// The answer without its numbers, the machines' ids and positions, and who else takes an item. The panel gives the
-    /// numbers: a small model copied them right but pinned them on the wrong things (asked 2026-11-22). It also names
-    /// who else takes an item, which a model listed in full. The panel links the ids and positions to the map, and they
-    /// take most of a large trace's tokens. A prompt longer than the model's context loses its start, the rules.
-    /// Each cause is the ledger's term alone (the MCP server's causeTerm), so the model doesn't repeat the code for it.
-    /// A bottleneck's more capacity is a sentence, its nextStep: given the tier, lines and rate, a small model took the
-    /// rate for the belt's capacity and the lines for how many there are now. The panel shows the lines and the rate.
-    /// A start's path is a sentence too, its way: given the steps, a small model skipped from the machines asked about
-    /// to the start's item. A starved consumer's shortOf keeps the names of what it lacks, without their shares.
-    /// A start without a recipe says at its machines that they have none set: told the cause alone, a small model said
-    /// the Iron Plate recipe was missing, not the Smelter's (step 137, 3 of 3).
-    /// </summary>
     private static string ForTheModel(JsonElement answer, int start)
     {
         JsonNode node = JsonNode.Parse(answer.GetRawText())!;
@@ -102,8 +73,7 @@ internal static class ExplanationPrompt
         node["starts"] = new JsonArray(only!.DeepClone());
         Simplify(node);
 
-        // Not for HTML: "can't" stays as written, not ', for the model to read and copy.
-        return node.ToJsonString(new JsonSerializerOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+        return node.ToJsonString(ApostrophesAsWrittenNotForHtml);
     }
 
     private static void Simplify(JsonNode? node)
@@ -114,7 +84,6 @@ internal static class ExplanationPrompt
                 properties.Remove("ids");
                 properties.Remove("positionMetres");
 
-                // Who else takes it: the panel names them, and a model given them lists them all.
                 properties.Remove("others");
 
                 if (properties["path"] is JsonArray path)
@@ -122,7 +91,7 @@ internal static class ExplanationPrompt
                     properties.Remove("path");
                     if (path.Count > 0)
                     {
-                        properties["way"] = Way(path);
+                        properties["way"] = PathAsASentence(path);
                     }
                 }
 
@@ -132,19 +101,17 @@ internal static class ExplanationPrompt
                     properties["nextStep"] = NextStep(more, properties["at"]?[0]?["building"]?.GetValue<string>());
                 }
 
-                // What a starved consumer lacks, by name: its shares are numbers, and dropping them left it empty.
                 if (properties["shortOf"] is JsonObject lacks)
                 {
                     properties["shortOf"] = new JsonArray([.. lacks.Select(lack => JsonValue.Create(lack.Key))]);
                 }
 
-                // Which recipe is missing: the start's own machines have none set.
                 if (properties["cause"] is JsonValue code && code.TryGetValue(out string? cause) && cause == NoRecipeCause
                     && properties["at"] is JsonArray unset)
                 {
                     foreach (JsonObject group in unset.OfType<JsonObject>().Where(group => group["recipe"] is null))
                     {
-                        group["recipe"] = NoneSet;
+                        group["recipe"] = NoRecipeSetAtItsMachines;
                     }
                 }
 
@@ -175,10 +142,6 @@ internal static class ExplanationPrompt
         }
     }
 
-    /// <summary>
-    /// What a bottleneck needs, as the step to take, in words: how many lines is the panel's. Another line beside it when
-    /// it's of the tier needed already, otherwise a rebuild as the tier, in lines side by side when one isn't enough.
-    /// </summary>
     private static string NextStep(JsonObject more, string? bottleneck)
     {
         string tier = more["tier"]!.GetValue<string>();
@@ -189,12 +152,7 @@ internal static class ExplanationPrompt
             : $"Lay more lines of {tier} beside it.";
     }
 
-    /// <summary>
-    /// The path to a start as a sentence: "The Assembler (Nobelisk) machines are short of Black Powder, made by the
-    /// Assembler (Black Powder) machines, which are short of Sulfur." Downstream: what they can't get away, and to whom.
-    /// The path lists a step's machines one kind at a time, each with the step's item.
-    /// </summary>
-    private static string Way(JsonArray path)
+    private static string PathAsASentence(JsonArray path)
     {
         List<(string Item, List<string> Machines)> steps = [];
         bool upstream = path[0]?["shortOf"] is not null;
@@ -223,8 +181,7 @@ internal static class ExplanationPrompt
         return way + ".";
     }
 
-    /// <summary>The machines asked about as the trace names them: "Constructor (Iron Plate)".</summary>
-    private static string Kind(JsonElement trace)
+    private static string MachinesAskedAbout(JsonElement trace)
     {
         string building = trace.GetProperty("building").GetString()!;
         return trace.TryGetProperty("recipe", out JsonElement recipe) && recipe.ValueKind == JsonValueKind.String

@@ -6,10 +6,6 @@ using Wire = SatisfactoryLedger.World.Contracts.Analysis;
 
 namespace SatisfactoryLedger.World.Simulation;
 
-/// <summary>
-/// A flow network document, as World sends it (ADR-0018), turned back into the domain's network. The document is a
-/// plain contract; reading it is this side's job.
-/// </summary>
 public static class DocumentToNetwork
 {
     extension(FlowNetworkDocument document)

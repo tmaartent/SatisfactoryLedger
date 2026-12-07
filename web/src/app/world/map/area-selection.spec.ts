@@ -35,11 +35,11 @@ describe('choosing an area with a mouse, by a drag with a key held', () => {
     container.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
   }
 
-  function chooser(minimumSideCm: number) {
+  function chooser(minimumSideCentimetres: number) {
     const map = mapOnPage();
     const chosen: [string, Area][] = [];
     const areaDrag = new AreaDrag<'area'>({
-      minimumSideCm,
+      minimumSideCentimetres,
       kindOf: (press) => (press.shiftKey ? 'area' : null),
       style: () => ({ color: '#ffeb3b' }),
       drawn: (kind, area) => chosen.push([kind, area]),
