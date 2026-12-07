@@ -270,6 +270,16 @@ public class SaveFileReaderTests
     }
 
     [Fact]
+    public void A_fluid_buffer_on_the_pipe_network_numbered_0_holds_its_fluid()
+    {
+        // The game leaves a property out when it holds its default, so network 0 has no mPipeNetworkID.
+        SavedLogistics buffer = Assert.IsType<SavedLogistics>(Assert.Single(PipeTestWorldSave.Buildables, buildable => buildable.Id == BufferOnNetworkZero));
+
+        Assert.Equal(["Desc_Water_C"], buffer.Stock!.Keys);
+        Assert.Equal(66, buffer.Stock["Desc_Water_C"], 0);
+    }
+
+    [Fact]
     public void A_pipe_holds_the_fluid_of_its_pipe_network_in_cubic_metres()
     {
         Dictionary<string, decimal> contents = new(Get<SavedLogistics>(Pipeline).Contents!);

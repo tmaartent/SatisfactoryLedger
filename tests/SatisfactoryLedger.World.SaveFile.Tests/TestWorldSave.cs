@@ -42,6 +42,21 @@ internal static class TestWorldSave
     /// </summary>
     public static SavedWorld GeneratorsSave => WithGenerators.Value;
 
+    private static readonly Lazy<SavedWorld> PipeTests = new(() =>
+    {
+        using FileStream file = File.OpenRead("Fixtures/PipeTestWorld.sav");
+        return SaveFileReader.Read(file);
+    });
+
+    /// <summary>
+    /// The pipe test world (Fixtures/PipeTestWorld.sav, #131): each Pipeline Manual rule the probe checks built once wrong
+    /// and once right, each its own pipe network beside a sign naming it ("14 wrong", "byproduct VIP right").
+    /// </summary>
+    public static SavedWorld PipeTestWorldSave => PipeTests.Value;
+
+    /// <summary>"18 right"'s fluid buffer: the only water in its network, which the game numbers 0.</summary>
+    public static readonly BuildableId BufferOnNetworkZero = Id("Build_PipeStorageTank_C_2147399611");
+
     public static readonly BuildableId NuclearPlant = Id("Build_GeneratorNuclear_C_2147427188");
     public static readonly BuildableId CoalGenerator = Id("Build_GeneratorCoal_C_2147408929");
     public static readonly BuildableId FuelGenerator = Id("Build_GeneratorFuel_C_2147379250");
