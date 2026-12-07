@@ -1,6 +1,8 @@
+using System.Text.RegularExpressions;
+
 namespace SatisfactoryLedger.ArchitectureTests;
 
-public class RuleCoverageOverTheTreeTests
+public partial class RuleCoverageOverTheTreeTests
 {
     private const string BusinessRulesPath = "docs/domain/business-rules.md";
     private const string UntestedRulesPath = "tests/SatisfactoryLedger.ArchitectureTests/untested-rules.txt";
@@ -26,18 +28,29 @@ public class RuleCoverageOverTheTreeTests
         Assert.True(stale.Count == 0, $"Rules in {UntestedRulesPath} that a test now carries, or that are no longer live; remove them:\n" + string.Join("\n", stale));
     }
 
+    [Fact]
+    public void Every_untested_rule_names_the_issue_that_will_test_it()
+    {
+        List<string> unlinked = [.. UntestedEntries().Where(entry => !UntestedEntry().IsMatch(entry))];
+
+        Assert.True(unlinked.Count == 0, $"Entries in {UntestedRulesPath} that are not \"<rule> #<issue>\":\n" + string.Join("\n", unlinked));
+    }
+
     private static IReadOnlyList<string> Uncovered()
     {
         string root = Repository.Root();
         return RuleCoverage.Uncovered(File.ReadAllText(Path.Combine(root, BusinessRulesPath)), TestSources(root));
     }
 
-    private static IReadOnlyList<string> UntestedRules() =>
-    [
-        .. File.ReadAllLines(Path.Combine(Repository.Root(), UntestedRulesPath))
+    private static IReadOnlyList<string> UntestedRules() => [.. UntestedEntries().Select(entry => entry.Split(' ')[0])];
+
+    private static IEnumerable<string> UntestedEntries() =>
+        File.ReadAllLines(Path.Combine(Repository.Root(), UntestedRulesPath))
             .Select(line => line.Trim())
-            .Where(line => line.Length > 0),
-    ];
+            .Where(line => line.Length > 0);
+
+    [GeneratedRegex(@"^BR-[A-Z]+\d+ #\d+$")]
+    private static partial Regex UntestedEntry();
 
     private static IEnumerable<TestSource> TestSources(string root)
     {
