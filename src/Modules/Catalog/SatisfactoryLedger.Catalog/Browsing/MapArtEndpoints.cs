@@ -10,10 +10,8 @@ using SatisfactoryLedger.Catalog.Persistence;
 
 namespace SatisfactoryLedger.Catalog.Browsing;
 
-/// <summary>The game's map picture for the map (ADR-0020): where it lies in the world, and each tile's image.</summary>
 internal static class MapArtEndpoints
 {
-    /// <summary>A day: the tiles change only with an import, and the map asks for them on every visit.</summary>
     private const string TileCaching = "private, max-age=86400";
 
     public static RouteGroupBuilder MapMapArtEndpoints(this RouteGroupBuilder catalog)
@@ -31,7 +29,6 @@ internal static class MapArtEndpoints
 
     private static async Task<Results<Ok<MapArtResponse>, NotFound>> GetAsync(CatalogDbContext db, CancellationToken cancellationToken)
     {
-        // Only where the tiles lie: their images stay in the database.
         var art = await db.MapArts.AsNoTracking()
             .Select(a => new
             {

@@ -5,7 +5,6 @@ describe("a 3D view's background", () => {
     expect(sceneBackground('rgb(14, 14, 17)')).toBe('rgb(14, 14, 17)');
   });
 
-  // Material's colours are light-dark(…) with the site's dark colour scheme; three.js can't read that, and stayed white.
   it('never takes a colour three.js cannot read', () => {
     expect(sceneBackground('light-dark(#fff, #0e0e11)')).toBe('#1b1f24');
   });

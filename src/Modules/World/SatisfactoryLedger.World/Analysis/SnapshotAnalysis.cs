@@ -6,25 +6,16 @@ using SatisfactoryLedger.World.Factories;
 using SatisfactoryLedger.World.Snapshots;
 namespace SatisfactoryLedger.World.Analysis;
 
-/// <summary>Turns a snapshot's stored analysis (ADR-0017) into findings a player can act on.</summary>
 internal static class SnapshotAnalysis
 {
-    /// <summary>Results are meaningful to 0.0001 a minute, so that's what they show (BR-A10).</summary>
-    private const int Decimals = 4;
+    private const int MeaningfulDecimals = 4;
 
-    /// <summary>The findings of the whole world.</summary>
     public static AnalysisResponse For(SnapshotDocument snapshot, AnalysisDocument analysis)
     {
         WorldGraph world = snapshot.ToWorldGraph();
         return Findings(snapshot, world, AnalysisReadings.Of(world, analysis), analysis, analysis.UnsettledParts, _ => true, _ => true, _ => true, wholeWorld: true);
     }
 
-    /// <summary>
-    /// The findings of one factory (BR-A14): its machines and logistics, and its suppliers. The simulation was of the
-    /// whole world, because a factory depends on its supply. Null when the factory can't be traced in this snapshot
-    /// (BR-W11).
-    /// </summary>
-    /// <param name="factories">The world's factories, this one among them: where its output goes (BR-A18).</param>
     public static FactoryAnalysisResponse? ForFactory(
         SnapshotDocument snapshot, StoredFactory factory, AnalysisDocument analysis, IReadOnlyList<StoredFactory> factories)
     {
@@ -49,7 +40,6 @@ internal static class SnapshotAnalysis
             id => members.Machines.Contains(BuildableId.Of(id)),
             id => members.Logistics.Contains(BuildableId.Of(id)),
             id => members.Suppliers.Contains(BuildableId.Of(id)),
-            // A drone port is never part of a factory (BR-W1, BR-W8); a generator is, when chosen as one of its machines.
             wholeWorld: false);
         FactoryHandovers handovers = SnapshotHandovers.Of(inSnapshot, traced, readings);
         Dictionary<Guid, string> names = SnapshotHandovers.NamesOf(factory, factories);
@@ -70,11 +60,6 @@ internal static class SnapshotAnalysis
             findings.UnknownSupply);
     }
 
-    /// <summary>
-    /// The power its generators make (decided 2026-11-11): at 100%, each generator's power at its clock speed; now, that
-    /// times how fast the flow lets it run. A generator whose fuel isn't known isn't simulated: it counts at 100% only.
-    /// Null for a factory without generators. Also for the preview while choosing a factory's machines (asked 2026-11-24).
-    /// </summary>
     internal static FactoryPower? PowerOf(SnapshotDocument snapshot, FactoryMembers members, FlowReadings readings)
     {
         Dictionary<string, GeneratorDocument> catalog = (snapshot.Generators ?? []).ToDictionary(generator => generator.Id, StringComparer.Ordinal);
@@ -91,12 +76,6 @@ internal static class SnapshotAnalysis
                 Round(generators.Sum(generator => generator.AtFullSpeed)));
     }
 
-    /// <summary>
-    /// The findings of the machines, conduits and suppliers the filters let through; worst first. Whether they settled
-    /// is read from <paramref name="unsettled"/>: the parts of the world they're in that didn't settle.
-    /// </summary>
-    /// <param name="world">The snapshot's world graph, and <paramref name="readings"/> the analysis read in it: built once by the caller.</param>
-    /// <param name="wholeWorld">True for the whole world: drone ports are listed too.</param>
     private static AnalysisResponse Findings(
         SnapshotDocument snapshot,
         WorldGraph world,
@@ -112,13 +91,10 @@ internal static class SnapshotAnalysis
         HashSet<string> approximate = analysis.Approximate();
         (string? Item, double? Minutes) Stock(MachineStateDocument state) => OnStock(world, readings, state);
 
-        // The flow simulates generators like machines (BR-A8), but they're consumers: their own findings (BR-A15).
         List<MachineStateDocument> machines = [.. analysis.Machines
             .Where(machine => buildables[machine.Id].Role == BuildableDocumentRole.Machine && isMachine(machine.Id))];
-        // A factory lists the generators it has as machines (BR-W2); the whole world lists them all.
         List<MachineStateDocument> generators = [.. analysis.Machines
             .Where(machine => buildables[machine.Id].Role == BuildableDocumentRole.Consumer && buildables[machine.Id].Fuel is not null && isMachine(machine.Id))];
-        // A generator whose fuel isn't known isn't simulated (BR-A15); the summary still counts it.
         int fuelUnknown = snapshot.Buildables.Count(buildable =>
             buildable.IsGenerator && buildable.Fuel is null && isMachine(buildable.Id));
         return new AnalysisResponse(
@@ -181,7 +157,6 @@ internal static class SnapshotAnalysis
                         approximate.Contains(supply.Id)))
             ],
             [
-                // Assumed supplied first, the shortest stock first: those need checking in the game.
                 .. analysis.UnknownSupply.Where(supply => isSupplier(supply.Id))
                     .OrderBy(supply => supply.Confirmed).ThenBy(supply => supply.StockMinutes ?? -1).ThenBy(supply => supply.Id, StringComparer.Ordinal)
                     .Select(supply => new UnknownSupplyFinding(
@@ -214,10 +189,6 @@ internal static class SnapshotAnalysis
             wholeWorld ? PipeFlows.Of(snapshot, readings) : []);
     }
 
-    /// <summary>
-    /// BR-A17: the stocked input a machine or generator runs on, because its belts bring less than it uses, and how long
-    /// that stock lasts. When several do, the one that runs out first.
-    /// </summary>
     private static (string? Item, double? Minutes) OnStock(WorldGraph world, FlowReadings readings, MachineStateDocument state)
     {
         (string? Item, double? Minutes) first = (null, null);
@@ -245,10 +216,6 @@ internal static class SnapshotAnalysis
         return first;
     }
 
-    /// <summary>
-    /// BR-A16: every drone port where drones refuel at a known rate, the least supplied first, then every port with fuel
-    /// in its slot where no drone refuels (issue #44).
-    /// </summary>
     private static List<DronePortFinding> DronePorts(
         WorldGraph world, FlowReadings readings, Dictionary<string, BuildableDocument> buildables, HashSet<string> approximate)
     {
@@ -290,7 +257,6 @@ internal static class SnapshotAnalysis
         ];
     }
 
-    /// <summary>Shares worst first, to 4 decimals; none when the analysis is older than version 6.</summary>
     private static Dictionary<string, double> Shares(IReadOnlyDictionary<string, double>? shares)
     {
         Dictionary<string, double> ordered = new(StringComparer.Ordinal);
@@ -302,12 +268,8 @@ internal static class SnapshotAnalysis
         return ordered;
     }
 
-    internal static double Round(double value) => Math.Round(value, Decimals, MidpointRounding.AwayFromZero);
+    internal static double Round(double value) => Math.Round(value, MeaningfulDecimals, MidpointRounding.AwayFromZero);
 
-    /// <summary>
-    /// Sources or destinations as the factory page shows them: each with its rate per minute rounded (BR-A10), and left
-    /// out when that rounds to nothing (#52). The factory page and the arrangement both list them this way.
-    /// </summary>
     internal static IEnumerable<(T Value, double PerMinute)> Shown<T>(IEnumerable<T> values, Func<T, double> perMinute) =>
         values.Select(value => (Value: value, PerMinute: Round(perMinute(value)))).Where(shown => shown.PerMinute > 0);
 }

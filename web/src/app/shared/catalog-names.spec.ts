@@ -35,8 +35,7 @@ describe('CatalogNames', () => {
     const api = {
       invoke: vi.fn((fn: unknown) =>
         fn === getIcons && !iconsImported
-          ? // Before the icons are imported, the API has none.
-            Promise.reject(new HttpErrorResponse({ status: 404 }))
+          ? Promise.reject(new HttpErrorResponse({ status: 404 }))
           : Promise.resolve(answers.get(fn)),
       ),
     };

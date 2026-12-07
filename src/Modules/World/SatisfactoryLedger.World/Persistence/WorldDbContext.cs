@@ -5,12 +5,10 @@ using SatisfactoryLedger.World.Factories;
 
 namespace SatisfactoryLedger.World.Persistence;
 
-/// <summary>The World module's own database context, in its own schema (ADR-0007).</summary>
 internal sealed class WorldDbContext(DbContextOptions<WorldDbContext> options) : DbContext(options)
 {
     public const string Schema = "world";
 
-    /// <summary>The connection string name the AppHost gives the database (see AppHost.cs). One database, a schema per module.</summary>
     public const string ConnectionStringName = "ledger";
 
     public DbSet<StoredSnapshot> Snapshots => Set<StoredSnapshot>();
@@ -21,7 +19,6 @@ internal sealed class WorldDbContext(DbContextOptions<WorldDbContext> options) :
 
     public DbSet<Arrangement.StoredArrangement> Arrangements => Set<Arrangement.StoredArrangement>();
 
-    /// <summary>The PostgreSQL settings, shared by the app and the design-time factory used by `dotnet ef`.</summary>
     public static DbContextOptionsBuilder Configure(DbContextOptionsBuilder options, string? connectionString)
     {
         return options

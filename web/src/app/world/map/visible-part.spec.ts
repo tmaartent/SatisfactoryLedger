@@ -1,7 +1,6 @@
 import { coveredBySidebar, coveredSides } from './visible-part';
 
 describe('the part of the map left in view by the open tab', () => {
-  // A phone's map, 390 wide and 640 high, 116 down from the top of the window.
   const map = { left: 0, top: 116, right: 390, bottom: 756 };
 
   it('is above a sheet that covers its lower part', () => {
@@ -11,7 +10,6 @@ describe('the part of the map left in view by the open tab', () => {
   });
 
   it('is left of a tab lying over its right part', () => {
-    // A tablet's map, with the tab over its right side, left of the rail.
     const wide = { left: 16, top: 136, right: 756, bottom: 1120 };
     const tab = { left: 432, top: 64, right: 772, bottom: 1180 };
 
@@ -36,7 +34,6 @@ describe('the part of the map left in view by the open tab', () => {
 });
 
 describe('what of the page the sidebar covers, its bar and its open tab, closed or open', () => {
-  /** The shell's sidebar as the browser lays it out: its own box, and the open tab's, if a tab is open. */
   const sidebar = (bar: DOMRect, tab: DOMRect | null) => {
     const element = document.createElement('app-sidebar');
     vi.spyOn(element, 'getBoundingClientRect').mockReturnValue(bar);
@@ -50,7 +47,6 @@ describe('what of the page the sidebar covers, its bar and its open tab, closed 
   };
   afterEach(() => document.querySelector('app-sidebar')?.remove());
 
-  // A phone's map, 390 wide and 640 high, 116 down from the top of the window.
   const phoneMap = { left: 0, top: 116, right: 390, bottom: 756 };
 
   it('is the bar of tabs along the bottom of a phone, with every tab closed', () => {
@@ -67,7 +63,6 @@ describe('what of the page the sidebar covers, its bar and its open tab, closed 
   });
 
   it('is the open tab lying over the right of a tablet, left of the rail beside the page', () => {
-    // A tablet's map; the rail stands beside it, and the tab lies over it, outside the rail's box.
     const map = { left: 16, top: 136, right: 756, bottom: 1120 };
     sidebar(new DOMRect(772, 64, 48, 1116), new DOMRect(432, 64, 340, 1116));
 
@@ -82,7 +77,6 @@ describe('what of the page the sidebar covers, its bar and its open tab, closed 
   });
 
   it("is nothing when the bar and the tab together leave too little to show anything in: there's nothing to centre on", () => {
-    // Each leaves 200 of the 300 across; both together only 100.
     const map = { left: 0, top: 0, right: 300, bottom: 600 };
     sidebar(new DOMRect(0, 0, 100, 600), new DOMRect(200, 0, 100, 600));
 

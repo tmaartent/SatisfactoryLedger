@@ -90,7 +90,6 @@
     </button>
   </footer>
 
-  <!-- Buildings of one kind each, linked to the map where the trace gives an id, with what they take or give. -->
   <ng-template #placesList let-places>
     <ul>
       @for (place of places; track place.name) {
@@ -114,7 +113,6 @@
     </ul>
   </ng-template>
 } @else {
-  <!-- Nothing asked yet: where to ask. -->
   <p class="muted hint">
     Ask why a starved or output-blocked machine runs as it does: <b>Explain why</b> in the findings
     or beside a machine clicked in 3D, or click a machine of no factory on the map.

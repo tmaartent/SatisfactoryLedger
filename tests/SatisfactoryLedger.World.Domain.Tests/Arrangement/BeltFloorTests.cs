@@ -2,13 +2,9 @@ using SatisfactoryLedger.World.Domain.Arrangement;
 
 namespace SatisfactoryLedger.World.Domain.Tests.Arrangement;
 
-/// <summary>
-/// The belt floor below the factories (decided 2026-11-18), in squares of one foundation: a plot with its road is as
-/// many squares as it is foundations, and a stack holds a belt per 2 metres of ceiling.
-/// </summary>
+[Trait("Rule", "BR-O2")]
 public class BeltFloorTests
 {
-    // Plots of 6 foundations with roads of 4, both ways: 10 squares a plot with its road.
     private static readonly BeltFloor Floor = new(SquaresPerPlotX: 10, SquaresPerPlotY: 10, RoadSquaresX: 4, RoadSquaresY: 4, Levels: 16);
 
     [Fact]
@@ -38,7 +34,6 @@ public class BeltFloorTests
     [Fact]
     public void A_belt_ramps_up_or_down_two_metres_four_or_more_need_a_lift()
     {
-        // Decided 2026-11-18.
         Assert.Equal((false, false, true, true), (BeltFloor.ClimbNeedsLift(0), BeltFloor.ClimbNeedsLift(1), BeltFloor.ClimbNeedsLift(2), BeltFloor.ClimbNeedsLift(-3)));
     }
 
@@ -51,9 +46,6 @@ public class BeltFloorTests
     [Fact]
     public void The_levels_a_floor_uses_reach_its_highest_belt_not_its_tallest_stack()
     {
-        // A belt keeps its level along a straight run, so it may run high over a square with few belts: no square holds
-        // more than 5 belts here, but one runs on level 7, so the floor uses 8 levels (2026-11-24: "stacks up to 5", yet 8
-        // levels in 3D).
         Assert.Equal(8, BeltFloor.LevelsUsed([[0, 1], [2, 4], [3], [7], [4, 5]]));
     }
 

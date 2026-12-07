@@ -15,10 +15,16 @@ using Wolverine.EntityFrameworkCore;
 
 namespace SatisfactoryLedger.World.Arrangement;
 
-/// <summary>The optimal arrangement (decided 2026-11-12): request a run, list a world's runs, read one, delete one.</summary>
 internal static class ArrangementEndpoints
 {
     public const string AnalysisNotReadyCode = "World.AnalysisNotReady";
+
+    private const double SixFoundationsMetres = 48;
+    private const double FourFoundationsMetres = 32;
+    private const int DefaultTogetherWeight = 2;
+    private const double DefaultSpotWeight = 0.5;
+    private const double StackOfSixteenBeltsMetres = 32;
+    private const int DefaultSolveSeconds = 60;
 
     public static RouteGroupBuilder MapArrangementEndpoints(this RouteGroupBuilder world)
     {
@@ -49,23 +55,17 @@ internal static class ArrangementEndpoints
     }
 
     private static async Task<Results<Accepted<ArrangementSummary>, NotFound, ValidationProblem, ProblemHttpResult>> RequestAsync(
-        // [FromServices]: without it, the build-time OpenAPI generation (where Wolverine isn't there) takes it for a body.
         Guid id, ArrangementRequest request, [FromServices] IDbContextOutbox<WorldDbContext> outbox, TimeProvider clock, CancellationToken cancellationToken)
     {
-        // 6 by 6 foundations of 8 metres, with roads of 4 foundations: how the player builds.
-        double plotWidth = request.PlotWidthMetres ?? 48;
-        double plotDepth = request.PlotDepthMetres ?? 48;
-        double roadX = request.RoadXMetres ?? 32;
-        double roadY = request.RoadYMetres ?? 32;
-        int together = request.Together ?? 2;
-
-        // Half a belt between factories: factories close to each other first, then to what feeds them (decided 2026-11-18).
-        double spotWeight = request.SpotWeight ?? 0.5;
-
-        // 8 foundations of 4 metres high: a stack of 16 belts on stackable poles 2 metres apart.
-        double ceiling = request.CeilingMetres ?? 32;
+        double plotWidth = request.PlotWidthMetres ?? SixFoundationsMetres;
+        double plotDepth = request.PlotDepthMetres ?? SixFoundationsMetres;
+        double roadX = request.RoadXMetres ?? FourFoundationsMetres;
+        double roadY = request.RoadYMetres ?? FourFoundationsMetres;
+        int together = request.Together ?? DefaultTogetherWeight;
+        double spotWeight = request.SpotWeight ?? DefaultSpotWeight;
+        double ceiling = request.CeilingMetres ?? StackOfSixteenBeltsMetres;
         List<WorldRectangle> exclusions = [.. request.Exclusions ?? []];
-        int seconds = request.Seconds ?? 60;
+        int seconds = request.Seconds ?? DefaultSolveSeconds;
         Dictionary<string, string[]> errors = [];
         if (plotWidth <= 0 || plotDepth <= 0)
         {
@@ -152,15 +152,12 @@ internal static class ArrangementEndpoints
             RequestedAt = clock.GetUtcNow(),
         };
 
-        // Refused at once when the factories can't fit: fewer free plots than factories (2026-11-18: roads of 42
-        // foundations by mistake left 18 plots for 48 factories, and the run came back with none found, a minute later).
         ArrangementProblem problem = await ArrangementProblems.PlacingAsync(db, run, snapshot, cancellationToken);
         if (!problem.HasRoom)
         {
             return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["area"] = [ArrangementProblems.NoRoom(problem, run.Footprints)] });
         }
 
-        // The run and the message to the analysis service in one transaction (the transactional outbox, ADR-0018).
         db.Arrangements.Add(run);
         await outbox.PublishAsync(new ArrangementRequested(run.Id));
         await outbox.SaveChangesAndFlushMessagesAsync(cancellationToken);
@@ -203,7 +200,6 @@ internal static class ArrangementEndpoints
             return TypedResults.Ok(new ArrangementMachinesResponse([], []));
         }
 
-        // Every factory of the world is matched, so a rebuilt machine goes to the factory it goes to everywhere (BR-W11).
         HashSet<Guid> ids = [.. ArrangementProblemDocument.FromJson(problemJson).Factories.Select(factory => Guid.Parse(factory.Id))];
         List<StoredFactory> factories = await db.Factories.AsNoTracking().Where(factory => factory.World == run.World).ToListAsync(cancellationToken);
         Dictionary<string, BuildableDocument> buildables = document.Buildables.ToDictionary(buildable => buildable.Id, StringComparer.Ordinal);
@@ -240,8 +236,6 @@ internal static class ArrangementEndpoints
             .Where(factory => ids.Contains(factory.Id))
             .ToDictionaryAsync(factory => factory.Id, factory => factory.Name, cancellationToken);
 
-        // What a belt carries: as the analysis service says, or in runs from before it did, its link's load at its number
-        // among the link's belts, or among its pipes.
         Dictionary<(string From, string To), ArrangementLinkDocument> links = [];
         foreach (ArrangementLinkDocument link in problem.Links)
         {

@@ -2,11 +2,6 @@ using SatisfactoryLedger.Catalog.Domain.Import;
 
 namespace SatisfactoryLedger.Catalog.Domain.GameObjects;
 
-/// <summary>
-/// What a building with an inventory holds (BR-A7): <see cref="Slots"/> of items, each a stack of an item's stack size,
-/// or <see cref="FluidCubicMetres"/> of fluid. A storage container, fluid buffer, freight platform, drone port, truck
-/// station or dimensional depot uploader. It takes everything until it's full.
-/// </summary>
 public class Storage : ICatalogEntry<Storage>
 {
     private Storage(StorageId id, string name, int slots, decimal fluidCubicMetres)
@@ -35,10 +30,8 @@ public class Storage : ICatalogEntry<Storage>
 
     public string Name { get; private set; }
 
-    /// <summary>Its inventory slots; 0 for a fluid buffer.</summary>
     public int Slots { get; private set; }
 
-    /// <summary>The fluid it holds, in m³; 0 for an inventory of slots.</summary>
     public decimal FluidCubicMetres { get; private set; }
 
     public bool IsInGame { get; private set; } = true;

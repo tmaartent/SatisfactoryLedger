@@ -3,6 +3,7 @@ const eslint = require('@eslint/js');
 const { defineConfig } = require('eslint/config');
 const tseslint = require('typescript-eslint');
 const angular = require('angular-eslint');
+const noComments = require('./eslint-rules/no-comments');
 
 module.exports = defineConfig([
   // The API client is generated from api/openapi.json (npm run generate:api) and git-ignored: not ours to lint.
@@ -57,5 +58,12 @@ module.exports = defineConfig([
     files: ['**/*.html'],
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
     rules: {},
+  },
+  {
+    // Hand-written TS and the templates inline in it; the config files at the root keep their comments. The HTML and
+    // SCSS files are checked by the architecture tests.
+    files: ['src/**/*.ts', 'e2e/**/*.ts', 'src/**/*.ts/*.html', 'e2e/**/*.ts/*.html'],
+    plugins: { local: { rules: { 'no-comments': noComments } } },
+    rules: { 'local/no-comments': 'error' },
   },
 ]);

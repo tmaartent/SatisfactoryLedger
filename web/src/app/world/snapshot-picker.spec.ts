@@ -33,12 +33,11 @@ describe('the snapshot picker above the sidebar', () => {
     confirmed: boolean,
     current: string | null = 'snapshot-2',
     snapshots = [desert, development],
-    /** How many times the list fails to load first. */
-    listFails = 0,
+    listFailuresFirst = 0,
   ) {
     const api = {
       invoke: vi.fn((fn: unknown) =>
-        fn === getSnapshots && listFails-- > 0
+        fn === getSnapshots && listFailuresFirst-- > 0
           ? Promise.reject(new Error('503 Service Unavailable'))
           : Promise.resolve(
               fn === getSnapshots
@@ -49,13 +48,13 @@ describe('the snapshot picker above the sidebar', () => {
             ),
       ),
     };
+    const dialog = { open: vi.fn(() => ({ afterClosed: () => of(confirmed) })) };
     TestBed.configureTestingModule({
       imports: [SnapshotPicker],
       providers: [
         provideRouter([]),
         { provide: Api, useValue: api },
-        // The confirmation: what the player answers.
-        { provide: MatDialog, useValue: { open: () => ({ afterClosed: () => of(confirmed) }) } },
+        { provide: MatDialog, useValue: dialog },
       ],
     });
     const router = TestBed.inject(Router);
@@ -64,15 +63,13 @@ describe('the snapshot picker above the sidebar', () => {
     fixture.componentRef.setInput('current', current);
     await fixture.whenStable();
     const element: HTMLElement = fixture.nativeElement;
-    /** Opens the list of snapshots: a menu, drawn in an overlay outside the picker. */
     const openList = async () => {
       element.querySelector<HTMLButtonElement>('button.current')!.click();
       await fixture.whenStable();
     };
-    /** The tooltip on what the selector finds: a tooltip's text is only drawn on hover. */
     const tooltip = (selector: string) =>
       fixture.debugElement.query(By.css(selector)).injector.get(MatTooltip).message;
-    return { fixture, api, navigate, element, openList, tooltip };
+    return { fixture, api, dialog, navigate, element, openList, tooltip };
   }
 
   const menu = () => document.querySelector<HTMLElement>('.snapshot-list')!;
@@ -82,7 +79,6 @@ describe('the snapshot picker above the sidebar', () => {
   afterEach(() => document.querySelectorAll('.cdk-overlay-container').forEach((o) => o.remove()));
 
   it('says so when its list failed to load, and loads it on Try again', async () => {
-    // Step 98: the list failed once, as while the API is starting, and the picker stayed greyed out, saying nothing.
     const { fixture, element } = await render(true, 'snapshot-2', [desert, development], 1);
     const snackBar = () => document.querySelector<HTMLElement>('.mat-mdc-snack-bar-container');
 
@@ -127,35 +123,51 @@ describe('the snapshot picker above the sidebar', () => {
     );
   });
 
-  it('deletes a snapshot once the player confirms, staying on the map shown', async () => {
-    const { fixture, api, navigate, openList } = await render(true);
+  describe("deleting a snapshot, its world's factories kept (BR-W2)", () => {
+    it("tells the player the world's factories stay", async () => {
+      const { fixture, dialog, openList } = await render(false);
 
-    await openList();
-    deleteButton('Development').click();
-    await fixture.whenStable();
+      await openList();
+      deleteButton('Development').click();
+      await fixture.whenStable();
 
-    expect(api.invoke).toHaveBeenCalledWith(deleteSnapshot, { id: 'snapshot-1' });
-    expect(navigate).not.toHaveBeenCalled();
-  });
+      expect(dialog.open).toHaveBeenCalledWith(expect.anything(), {
+        data: expect.objectContaining({
+          message: expect.stringContaining('The factories of Development stay.'),
+        }),
+      });
+    });
 
-  it('keeps the snapshot when the player cancels', async () => {
-    const { fixture, api, openList } = await render(false);
+    it('deletes a snapshot once the player confirms, staying on the map shown', async () => {
+      const { fixture, api, navigate, openList } = await render(true);
 
-    await openList();
-    deleteButton('Development').click();
-    await fixture.whenStable();
+      await openList();
+      deleteButton('Development').click();
+      await fixture.whenStable();
 
-    expect(api.invoke).not.toHaveBeenCalledWith(deleteSnapshot, expect.anything());
-  });
+      expect(api.invoke).toHaveBeenCalledWith(deleteSnapshot, { id: 'snapshot-1' });
+      expect(navigate).not.toHaveBeenCalled();
+    });
 
-  it('goes back to the map with no snapshot loaded once the snapshot shown is deleted', async () => {
-    const { fixture, navigate, openList } = await render(true);
+    it('keeps the snapshot when the player cancels', async () => {
+      const { fixture, api, openList } = await render(false);
 
-    await openList();
-    deleteButton('Desert Start').click();
-    await fixture.whenStable();
+      await openList();
+      deleteButton('Development').click();
+      await fixture.whenStable();
 
-    expect(navigate).toHaveBeenCalledWith(['/snapshots']);
+      expect(api.invoke).not.toHaveBeenCalledWith(deleteSnapshot, expect.anything());
+    });
+
+    it('goes back to the map with no snapshot loaded once the snapshot shown is deleted', async () => {
+      const { fixture, navigate, openList } = await render(true);
+
+      await openList();
+      deleteButton('Desert Start').click();
+      await fixture.whenStable();
+
+      expect(navigate).toHaveBeenCalledWith(['/snapshots']);
+    });
   });
 
   it('says what the import is for, and where the game keeps its saves', async () => {
@@ -185,7 +197,6 @@ describe('the snapshot picker above the sidebar', () => {
     const { element, tooltip } = await render(true, null, []);
 
     expect(element.querySelector<HTMLButtonElement>('button.current')!.disabled).toBe(true);
-    // On what holds the button: a disabled button takes no pointer, so shows no tooltip of its own.
     expect(tooltip('.current-holder')).toContain('No snapshots yet');
     expect(tooltip('.current-holder')).toContain('import');
   });

@@ -10,7 +10,6 @@
     <span class="muted"
       >{{ machineCount() }} machines, {{ buildings().length }} buildings in the area</span
     >
-    <!-- While defining, the name and Save and Cancel are here, as on a factory's own page (asked 2026-11-22). -->
     @if (draft.defining()) {
       <input
         class="name"
@@ -43,7 +42,6 @@
 
 <div class="viewer">
   <div #stage class="stage" [class.embedded]="embedded()">
-    <!-- What the machines' colours mean, so the starved, output blocked and recipe-less ones can be told apart. -->
     <div class="status-legend">
       @for (entry of statusLegend; track entry.status) {
         <span><span class="dot" [style.background]="entry.colour"></span>{{ entry.label }}</span>
@@ -66,7 +64,6 @@
       ></div>
     }
     @if (draft.defining()) {
-      <!-- On a touch screen, with no keys to hold: box machines, then say what to do with them (asked 2026-11-24). -->
       <button
         mat-mini-fab
         class="area-select"
@@ -104,7 +101,6 @@
           }
         </span>
       } @else {
-        <!-- With a mouse, or on a touch screen, which has neither a wheel nor a right button (asked 2026-11-24). -->
         <span class="mouse"
           >Drag to turn, scroll to zoom, right-drag to move. Click a machine, belt, pipe or lift to
           see it.</span
@@ -131,13 +127,11 @@
   }
 </div>
 
-<!-- The building or belt clicked, or the steps of defining a factory: the sidebar's Info tab (asked 2026-11-22). -->
 <ng-template appSidebarTab="info" label="Info" icon="info">
   <div class="panel" aria-live="polite">
     @if (!draft.defining() && infoTop(); as top) {
       <ng-container *ngTemplateOutlet="top" />
     }
-    <!-- What something holds, each item with its icon: "Bauxite × 100, Water × 50". -->
     <ng-template #held let-contents>
       @for (entry of entries(contents); track entry.item; let last = $last) {
         <span class="item"
@@ -157,7 +151,6 @@
         </p>
         @if (loaded(draft.preview); as preview) {
           <div class="preview">
-            <!-- Output and input, power among the output, now, as the items (asked 2026-11-24). -->
             <p><span class="swatch output"></span> Output</p>
             <ul>
               @if (preview.power; as power) {
@@ -204,10 +197,6 @@
             }
           </p>
         }
-        <!--
-          How, below what the machines chosen make and take: with a mouse only. On a touch screen the hint in the view
-          says it, and the tab stays short (asked 2026-11-24).
-        -->
         <ul class="how">
           <li>
             <b>Click</b> a machine or generator to add it; it turns blue. Click it again to take it
@@ -228,7 +217,6 @@
       </section>
     }
     @if (draft.defining()) {
-      <!-- While defining, the panel names the machine clicked and nothing more. -->
     } @else if (selected(); as building) {
       <h2>
         <app-game-icon [of]="building.className" [size]="48" />{{
@@ -271,7 +259,6 @@
       } @else if (building.kind === 'machine') {
         <p class="muted">Not analysed yet</p>
       }
-      <!-- What its drones burn isn't in the save: the model's, from their latest trips (BR-A16). -->
       @if (selectedDronePort(); as port) {
         <dl>
           <dt>In the model</dt>
@@ -301,7 +288,6 @@
             <ng-container *ngTemplateOutlet="held; context: { $implicit: building.contents }" />
           </dd>
         }
-        <!-- On a factory's own page, which factory it is, where it stands and the way to the map say nothing new. -->
         @if (selectedOwners().length > 0 && !embedded()) {
           <dt>Factory</dt>
           <dd>
@@ -355,7 +341,6 @@
           </dd>
         </dl>
       }
-      <!-- Neither is in the save: the model's flow, and its estimate of head lift (BR-A22). -->
       @if (selectedPipeFlow(); as flow) {
         <dl>
           <dt>In the model</dt>
@@ -376,7 +361,6 @@
     }
   </div>
 </ng-template>
-<!-- The factories with machines in the area; on a factory's own page, the page edits and deletes it. -->
 @if (!embedded()) {
   <ng-template appSidebarTab="factories" label="Factories" icon="factory" [order]="1">
     <section class="panel legend">

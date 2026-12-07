@@ -5,10 +5,6 @@ using SatisfactoryLedger.Catalog.GameData.IconFile;
 
 namespace SatisfactoryLedger.Catalog.Tests.GameData.IconFile;
 
-/// <summary>
-/// Reading the icons the map tool writes (ADR-0032). No fixture from the game: the icons are the game's own art, never
-/// committed; these files are made up, an image of three bytes.
-/// </summary>
 public class IconFileReaderTests
 {
     private static readonly string Image = Convert.ToBase64String([1, 2, 3]);

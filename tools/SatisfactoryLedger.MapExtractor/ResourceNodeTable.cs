@@ -3,10 +3,6 @@ using System.Text.Json.Serialization;
 
 namespace SatisfactoryLedger.MapExtractor;
 
-/// <summary>
-/// The node table the Catalog imports (ADR-0015): one entry per resource node, with the game's quirks translated
-/// (<c>RP_Inpure</c>, "not stored" meaning normal). Nothing of the game's format gets past this class.
-/// </summary>
 internal sealed record ResourceNodeTable(int Version, string GameVersion, IReadOnlyList<ResourceNodeEntry> Nodes)
 {
     public const int CurrentVersion = 1;
@@ -42,14 +38,9 @@ internal sealed record ResourceNodeTable(int Version, string GameVersion, IReadO
         return new ResourceNodeEntry(node.Name, node.Kind, ClassName(node.ResourceClass), PurityOf(node), node.Position);
     }
 
-    /// <summary><c>BlueprintGeneratedClass'/Game/…/Desc_OreIron.Desc_OreIron_C'</c> becomes <c>Desc_OreIron_C</c>.</summary>
     private static string ClassName(string resourceClass) =>
         resourceClass.TrimEnd('\'')[(resourceClass.TrimEnd('\'').LastIndexOf('.') + 1)..];
 
-    /// <summary>
-    /// Unreal stores only values that differ from the default. Impure and pure are stored, so "not stored" is normal.
-    /// The game spells impure <c>RP_Inpure</c>. A value may come with its enum name: <c>EResourcePurity::RP_Pure</c>.
-    /// </summary>
     private static Purity PurityOf(MapNode node) => node.Purity?[(node.Purity.LastIndexOf(':') + 1)..] switch
     {
         null => Purity.Normal,

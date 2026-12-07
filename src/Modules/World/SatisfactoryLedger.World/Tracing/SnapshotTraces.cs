@@ -8,25 +8,16 @@ using SatisfactoryLedger.World.Snapshots;
 
 namespace SatisfactoryLedger.World.Tracing;
 
-/// <summary>
-/// Where the shortage or blockage of a kind of machine starts, in a snapshot (decided 2026-11-20): the machines of one
-/// class and recipe, traced together over the snapshot's stored analysis, with the buildables on the way grouped by
-/// class and recipe.
-/// </summary>
 internal static class SnapshotTraces
 {
-    /// <summary>How many ids a group names: enough to find them, few enough to read.</summary>
     private const int IdsShown = 10;
 
-    /// <param name="recipe">Only the machines with this recipe; all of the class when null.</param>
-    /// <param name="tiers">The game's belt, lift and pipe tiers, for what a bottleneck needs (decided 2026-11-22).</param>
     public static TraceResponse Shortage(SnapshotDocument snapshot, AnalysisDocument analysis, string building, string? recipe, IReadOnlyCollection<TransportTier> tiers) =>
         Trace(snapshot, analysis, building, recipe, MachineLimit.Starved, (world, readings, machines) => ShortageTrace.From(world, readings, machines, tiers));
 
     public static TraceResponse Blockage(SnapshotDocument snapshot, AnalysisDocument analysis, string building, string? recipe, IReadOnlyCollection<TransportTier> tiers) =>
         Trace(snapshot, analysis, building, recipe, MachineLimit.OutputBlocked, (world, readings, machines) => BlockageTrace.From(world, readings, machines, tiers));
 
-    /// <summary>The Catalog's tiers as a trace reads them, by kind. A class that isn't a belt, lift or pipe is left out.</summary>
     public static IReadOnlyList<TransportTier> Tiers(IEnumerable<CatalogTransportTier> tiers) =>
     [
         .. tiers
@@ -67,7 +58,6 @@ internal static class SnapshotTraces
         start.ShortOf.ToDictionary(share => share.Key.Id, share => SnapshotAnalysis.Round(share.Value)),
         start.MoreCapacity is { } more ? more with { Carries = SnapshotAnalysis.Round(more.Carries) } : null);
 
-    /// <summary>Buildables of one class and recipe together, the biggest group first.</summary>
     private static IReadOnlyList<TraceGroupResponse> Groups(IEnumerable<(BuildableId Id, double PerMinute)> members, IReadOnlyDictionary<string, BuildableDocument> buildables) =>
     [
         .. members

@@ -6,10 +6,6 @@ using SatisfactoryLedger.Assistant.Evals.Results;
 
 namespace SatisfactoryLedger.Assistant.Evals.Tests.Results;
 
-/// <summary>
-/// What CI checks without a model (ADR-0035): the committed runs and the baseline are valid, the newest run reaches the
-/// baseline on every check, and it was made with what the model reads now. Fixed results files, in a folder of their own.
-/// </summary>
 public sealed class EvalGuardrailsTests : IDisposable
 {
     private const string Prompt = "the-current-prompt";
@@ -32,7 +28,6 @@ public sealed class EvalGuardrailsTests : IDisposable
     private static CaseResult Case(string name, params Check[] failing) =>
         CaseResult.Of(name, "A story.", JsonDocument.Parse("{}").RootElement, [.. Enumerable.Range(1, 3).Select(repeat => Answer(repeat, failing))]);
 
-    /// <summary>A run in which each case's answers pass every check but those named.</summary>
     private static EvalRun Run(DateTimeOffset startedAt, string fingerprint = Prompt, IEnumerable<string>? cases = null, params Check[] failing) =>
         EvalRun.Of(startedAt, "qwen2.5:7b", fingerprint, 3, [.. (cases ?? CaseNames).Select(name => Case(name, failing))]);
 
@@ -181,7 +176,6 @@ public sealed class EvalGuardrailsTests : IDisposable
         Assert.Equal(0, EvalResults.ReadRun(file).PassRates[Check.Panel]);
     }
 
-    /// <summary>The guardrails over the runs and the baseline committed in evals/, with what the model reads now and the cases.</summary>
     [Fact]
     public async Task The_committed_results_hold_for_what_the_model_reads_now_and_the_cases()
     {

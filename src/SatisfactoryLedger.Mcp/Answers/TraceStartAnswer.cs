@@ -1,10 +1,5 @@
 namespace SatisfactoryLedger.Mcp.Answers;
 
-/// <summary>
-/// Where a shortage or blockage starts: why (as the API's code, and as the ledger's term from <see cref="TraceCauses"/>),
-/// of which item, at which buildings, and the steps from the machines traced. <see cref="PerMinute"/> is what those
-/// buildings make, offer, carry or take of the item; <see cref="MoreCapacity"/>, for a bottleneck, what carries all that's offered to it.
-/// </summary>
 internal sealed record TraceStartAnswer(
     string Cause,
     string CauseTerm,

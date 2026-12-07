@@ -5,7 +5,7 @@ using static SatisfactoryLedger.World.Tests.TestWorldSnapshot;
 
 namespace SatisfactoryLedger.World.Tests;
 
-/// <summary>The findings of one factory in a snapshot (BR-A14), for the iron plate factory of the test world.</summary>
+[Trait("Rule", "BR-A14")]
 public class FactoryAnalysisTests
 {
     private static readonly StoredFactory IronPlates = new()
@@ -21,8 +21,6 @@ public class FactoryAnalysisTests
     [Fact]
     public void A_factory_says_what_it_makes_now_over_all_its_outputs_and_at_100_percent()
     {
-        // Constructor C is clocked at 75%: 15 plates a minute at full speed, and it runs fully. They leave to the
-        // container, and to the sink when it is full.
         FactoryOutput plates = Assert.Single(Analysis.Output);
         Assert.Equal(("Desc_IronPlate_C", 15.0, 15.0), (plates.Item, plates.Now, plates.AtFullSpeed));
     }
@@ -36,7 +34,6 @@ public class FactoryAnalysisTests
     [Fact]
     public void Only_the_factorys_own_machines_are_machine_findings()
     {
-        // Constructor D (starved) and the packager are in the world, but not in this factory.
         Assert.Equal(
             new HashSet<string> { SmelterA, SmelterB, ConstructorC },
             Analysis.Machines.Select(machine => machine.Id).ToHashSet());
@@ -53,7 +50,6 @@ public class FactoryAnalysisTests
     [Fact]
     public void A_source_of_unknown_rate_that_feeds_another_factory_is_not_listed()
     {
-        // The packager's canister container is in the world's findings, not in this factory's.
         Assert.Empty(Analysis.UnknownSupply);
     }
 

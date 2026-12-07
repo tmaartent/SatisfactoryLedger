@@ -9,10 +9,6 @@ using ModelContextProtocol.Protocol;
 
 namespace SatisfactoryLedger.Mcp.Tests;
 
-/// <summary>
-/// The MCP server in memory, as the AppHost runs it, but with its API answered by a <see cref="FakeLedgerApi"/>; and a
-/// real MCP client talking to it over HTTP. A test calls tools as Claude Code would.
-/// </summary>
 internal sealed class LedgerMcpTestServer : IAsyncDisposable
 {
     private readonly WebApplication _app;
@@ -30,7 +26,7 @@ internal sealed class LedgerMcpTestServer : IAsyncDisposable
         WebApplicationBuilder builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
         builder.AddLedgerMcp(ledger => ledger
-            .ConfigurePrimaryHttpMessageHandler(api.Handler)
+            .ConfigurePrimaryHttpMessageHandler(api.NewHandler)
             .ConfigureHttpClient(client => client.BaseAddress = new Uri("http://api.test")));
         WebApplication app = builder.Build();
         app.MapLedgerMcp();
@@ -42,7 +38,6 @@ internal sealed class LedgerMcpTestServer : IAsyncDisposable
         return new LedgerMcpTestServer(app, client);
     }
 
-    /// <summary>Calls a tool and reads its answer as JSON; fails the test when the tool reports an error.</summary>
     public async Task<JsonElement> CallAsync(string tool, Dictionary<string, object?>? arguments = null)
     {
         CallToolResult result = await Client.CallToolAsync(tool, arguments, cancellationToken: TestContext.Current.CancellationToken);
@@ -51,7 +46,6 @@ internal sealed class LedgerMcpTestServer : IAsyncDisposable
         return JsonDocument.Parse(text).RootElement.Clone();
     }
 
-    /// <summary>Calls a tool that should fail, and gives what it told the model.</summary>
     public async Task<string> CallFailingAsync(string tool, Dictionary<string, object?>? arguments = null)
     {
         CallToolResult result = await Client.CallToolAsync(tool, arguments, cancellationToken: TestContext.Current.CancellationToken);

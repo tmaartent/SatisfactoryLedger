@@ -11,10 +11,7 @@ using MachineLimit = SatisfactoryLedger.World.Contracts.Analysis.MachineLimit;
 
 namespace SatisfactoryLedger.World.Tests;
 
-/// <summary>
-/// Generator findings (BR-A15) in the test world saved with a nuclear plant, a coal and a fuel generator, from its stored
-/// analysis. How the generators run is the solver's call: tested end to end in World.Simulation.Tests.
-/// </summary>
+[Trait("Rule", "BR-A15")]
 public class GeneratorFindingsTests
 {
     private static readonly AnalysisResponse Analysis = SnapshotAnalysis.For(WithGenerators, WithGeneratorsAnalysis);
@@ -22,7 +19,6 @@ public class GeneratorFindingsTests
     [Fact]
     public void Generators_are_not_machines()
     {
-        // Five machines as before, and the packager added to unpack turbofuel; not the three generators.
         Assert.Equal(6, Analysis.Summary.Machines);
         Assert.DoesNotContain(Analysis.Machines, machine => machine.Id == NuclearPlant);
     }
@@ -51,7 +47,6 @@ public class GeneratorFindingsTests
     [Fact]
     public void The_generator_summary_counts_its_generators_by_how_they_run()
     {
-        // The nuclear plant and the coal generator run; the fuel generator starves.
         Assert.Equal(new GeneratorSummary(3, 2, 1, 0, 0), Analysis.GeneratorSummary);
     }
 
@@ -65,7 +60,6 @@ public class GeneratorFindingsTests
             []);
         SnapshotDocument snapshot = SnapshotDocument.FromJson(SnapshotDocument.Create(saved, TestWorldSnapshot.Catalog).ToJson());
 
-        // Not simulated: the analysis has nothing to say about it.
         AnalysisResponse analysis = SnapshotAnalysis.For(snapshot, new TestAnalysis().Build());
 
         Assert.Equal(new GeneratorSummary(1, 0, 0, 0, 1), analysis.GeneratorSummary);

@@ -9,7 +9,6 @@ using SatisfactoryLedger.Mcp.LedgerApi;
 
 namespace SatisfactoryLedger.Mcp.Tools;
 
-/// <summary>Single machines, looked up by what they make, what they are, or how they run.</summary>
 [McpServerToolType]
 internal sealed class MachineTools(LedgerClient ledger, SnapshotChoice snapshots, GameDataSource gameData)
 {

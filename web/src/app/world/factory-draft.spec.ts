@@ -9,7 +9,6 @@ import { TracedFactory } from './area/factory-outlines';
 import { FactoryDraft, ownDraftOrThePages } from './factory-draft';
 
 describe('a factory draft', () => {
-  /** A draft in a snapshot whose world has the factories given, over an Api that answers as told. */
   function draft(
     factories: TracedFactory[] = [],
     invoke: (fn: unknown, params: unknown) => Promise<unknown> = () => new Promise(() => undefined),
@@ -82,9 +81,8 @@ describe('a factory draft', () => {
     expect(d.name()).toBe('');
   });
 
-  describe('saving', () => {
+  describe('saving, in the world of its snapshot (BR-W11)', () => {
     const stored = { id: 'f-9', name: 'Screws', machines: [], world: 'Ficsit' };
-    /** The Api's answer to a save; a preview is never answered. */
     const answering =
       (save: () => Promise<unknown>) =>
       (fn: unknown): Promise<unknown> =>

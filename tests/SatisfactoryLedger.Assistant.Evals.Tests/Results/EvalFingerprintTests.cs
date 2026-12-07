@@ -3,11 +3,6 @@ using SatisfactoryLedger.Assistant.Evals.Results;
 
 namespace SatisfactoryLedger.Assistant.Evals.Tests.Results;
 
-/// <summary>
-/// The fingerprint a run records covers everything the model reads for the cases (review of PR #94): the rules, the
-/// question, the tool's description and the facts as rewritten for the model. So a change to any of them, or to a
-/// trace, fails the guardrail until the eval is run again.
-/// </summary>
 public class EvalFingerprintTests
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;

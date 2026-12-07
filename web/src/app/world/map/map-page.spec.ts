@@ -26,32 +26,34 @@ const factory = (factoryId: string, name: string, traceable = true): FactoryTrac
   logistics: 0,
 });
 
-// jsdom draws no canvas, and Leaflet draws on one: a context where everything does nothing.
+class ResizeObserverThatNeverCallsBackInJsdom {
+  observe(): void {
+    return;
+  }
+  disconnect(): void {
+    return;
+  }
+}
+
 beforeEach(() => {
-  const nothing: unknown = new Proxy(() => nothing, { get: () => nothing });
+  const canvasContextThatDoesNothingInJsdom: unknown = new Proxy(
+    () => canvasContextThatDoesNothingInJsdom,
+    { get: () => canvasContextThatDoesNothingInJsdom },
+  );
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- a stand-in, not a context
-    nothing as CanvasRenderingContext2D,
+    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+    canvasContextThatDoesNothingInJsdom as CanvasRenderingContext2D,
   );
-  // Nor does it lay anything out, so nothing is ever resized: an observer that never calls back.
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      observe() {
-        /* never calls back */
-      }
-      disconnect() {
-        /* nothing to stop */
-      }
-    },
-  );
+  vi.stubGlobal('ResizeObserver', ResizeObserverThatNeverCallsBackInJsdom);
 });
 
-// Leaflet redraws its canvas on the next animation frame. Removed before that frame, the map left it to draw on a
-// canvas that was gone, an error after the test that failed the run: let it draw first.
-afterEach(() => new Promise((drawn) => requestAnimationFrame(drawn)));
+afterEach(
+  () =>
+    new Promise((leafletDrewItsCanvasBeforeTheMapIsRemoved) =>
+      requestAnimationFrame(leafletDrewItsCanvasBeforeTheMapIsRemoved),
+    ),
+);
 
-/** A run of the optimal arrangement for the world, ready. */
 const run = (id: string, requestedAt: string, unroutedBelts = 0): ArrangementSummary => ({
   id,
   snapshotId: 'snapshot-1',
@@ -92,7 +94,6 @@ async function render(
     factory('f-2', 'Plastic'),
     factory('f-3', 'Gone', false),
   ],
-  // The world's runs of the optimal arrangement, newest first, as the API lists them.
   runs: ArrangementSummary[] = [
     run('run-2', '2026-11-25T14:30:00Z', 1),
     run('run-1', '2026-11-24T09:05:00Z'),
@@ -122,7 +123,6 @@ async function render(
           consumers: 693,
           connections: 39228,
         },
-        // What the import couldn't take in: shown on the Info tab.
         unknownRecipes: ['Recipe_Alternate_Mystery_C'],
         unsupported: [{ className: 'Build_SpaceElevator_C', count: 1 }],
       },
@@ -139,8 +139,28 @@ async function render(
             yaw: 0,
           },
         ],
-        conveyors: [],
-        // A miner on the one resource node.
+        conveyors: [
+          {
+            id: 'pipe-1',
+            className: 'Build_Pipeline_C',
+            kind: 'pipe',
+            contents: null,
+            looseEnds: 0,
+            headLiftToSpare: -4.3,
+            curve: [
+              {
+                location: { x: 4000, y: 0, z: 0 },
+                arriveTangent: { x: 0, y: 0, z: 0 },
+                leaveTangent: { x: 0, y: 0, z: 0 },
+              },
+              {
+                location: { x: 5000, y: 0, z: 0 },
+                arriveTangent: { x: 0, y: 0, z: 0 },
+                leaveTangent: { x: 0, y: 0, z: 0 },
+              },
+            ],
+          },
+        ],
         providers: [
           {
             id: 'miner-1',
@@ -151,7 +171,6 @@ async function render(
             position: { x: 1000, y: 2000, z: 0 },
             yaw: 0,
           },
-          // A drone port that unloads, with fuel in its slot that no drone burns.
           {
             id: 'port-1',
             className: 'Build_DroneStation_C',
@@ -159,8 +178,34 @@ async function render(
             yaw: 0,
           },
         ],
-        logistics: [],
-        consumers: [],
+        logistics: [
+          {
+            id: 'splitter-1',
+            className: 'Build_ConveyorAttachmentSplitter_C',
+            contents: null,
+            isGenerator: false,
+            position: { x: 0, y: 4000, z: 0 },
+            yaw: 0,
+          },
+        ],
+        consumers: [
+          {
+            id: 'sink-1',
+            className: 'Build_ResourceSink_C',
+            contents: null,
+            isGenerator: false,
+            position: { x: 0, y: 5000, z: 0 },
+            yaw: 0,
+          },
+          {
+            id: 'generator-1',
+            className: 'Build_GeneratorCoal_C',
+            contents: null,
+            isGenerator: true,
+            position: { x: 0, y: 6000, z: 0 },
+            yaw: 0,
+          },
+        ],
         footprints: [],
       },
     ],
@@ -172,11 +217,9 @@ async function render(
       fn === getMapArt
         ? mapArt
           ? Promise.resolve(mapArt)
-          : // Before the map art is imported, the API has none.
-            Promise.reject(new HttpErrorResponse({ status: 404 }))
+          : Promise.reject(new HttpErrorResponse({ status: 404 }))
         : Promise.resolve(answers.get(fn) ?? []),
     ),
-    // The analysis, ready: a smelter of no factory, starved.
     invoke$Response: vi.fn(() =>
       Promise.resolve({
         status: 200,
@@ -192,9 +235,24 @@ async function render(
               blockedOn: {},
             },
           ],
-          generators: [],
+          generators: [
+            {
+              id: 'generator-1',
+              className: 'Build_GeneratorCoal_C',
+              fuel: 'Desc_Coal_C',
+              limit: 'starved',
+              utilisation: 0.5,
+              limitingItem: 'Desc_Coal_C',
+              starvedOf: { Desc_Coal_C: 0.5 },
+              blockedOn: {},
+              position: null,
+              approximate: false,
+            },
+          ],
+          pipeFlows: [
+            { id: 'pipe-1', perMinute: { Desc_Water_C: 300 }, ofNetwork: true, capacity: 600 },
+          ],
           bottlenecks: [],
-          // A miner that could give more, and a freight platform whose rate the save doesn't tell.
           unusedSupply: [
             {
               id: 'miner-1',
@@ -242,7 +300,6 @@ async function render(
       }),
     ),
   };
-  // Which kinds of node are hidden is kept in the browser: every test starts with none hidden.
   localStorage.clear();
   TestBed.configureTestingModule({
     imports: [MapPage],
@@ -251,7 +308,6 @@ async function render(
       { provide: Api, useValue: api },
       {
         provide: CatalogNames,
-        // The game's icons, imported: Iron Ore has one.
         useValue: {
           icon: (className: string) =>
             className === 'Desc_OreIron_C' ? '/api/v1/catalog/icons/Desc_OreIron_C' : null,
@@ -266,12 +322,10 @@ async function render(
   const fixture = TestBed.createComponent(MapPage);
   if (id) fixture.componentRef.setInput('id', id);
   if (focus) fixture.componentRef.setInput('focus', focus);
-  // The sidebar the shell puts beside the page: the map's factories and snapshots are tabs of it.
   const sidebar = TestBed.createComponent(Sidebar);
   await fixture.whenStable();
   await sidebar.whenStable();
   const tabs: HTMLElement = sidebar.nativeElement;
-  /** Opens a tab of the sidebar by its icon on the rail; an open one stays open (a click would collapse it). */
   const open = async (label: string) => {
     const icon = tabs.querySelector<HTMLButtonElement>(`.rail button[aria-label="${label}"]`)!;
     if (icon.getAttribute('aria-pressed') !== 'true') icon.click();
@@ -292,7 +346,6 @@ describe('the world map with no snapshot loaded', () => {
     await open('Resource nodes');
 
     expect(tabs.querySelectorAll('.node-kinds .row')).toHaveLength(1);
-    // Iron Ore has a pure node only: no cell to click for impure or normal.
     expect(cells(tabs).map((cell) => cell.getAttribute('aria-label'))).toEqual([
       'Pure Desc_OreIron_C · 1 node',
     ]);
@@ -346,15 +399,16 @@ describe('the world map with no snapshot loaded', () => {
     expect(api.invoke$Response).not.toHaveBeenCalled();
   });
 
-  it("draws a resource node as a pin: its resource's icon on its purity's colour, on a stick to where it lies", async () => {
-    const { element } = await render();
+  describe("a resource node's pin, coloured by its purity (BR-W9)", () => {
+    it("draws a resource node as a pin: its resource's icon on its purity's colour, on a stick to where it lies", async () => {
+      const { element } = await render();
 
-    const pin = element.querySelector<HTMLElement>('.node-pin');
-    expect(pin?.querySelector('.node-marker img')?.getAttribute('src')).toBe(
-      '/api/v1/catalog/icons/Desc_OreIron_C',
-    );
-    // Pure: green, behind the icon.
-    expect(pin?.style.getPropertyValue('--purity')).toBe('#43a047');
+      const pin = element.querySelector<HTMLElement>('.node-pin');
+      expect(pin?.querySelector('.node-marker img')?.getAttribute('src')).toBe(
+        '/api/v1/catalog/icons/Desc_OreIron_C',
+      );
+      expect(pin?.style.getPropertyValue('--purity')).toBe('#43a047');
+    });
   });
 
   it('sizes the resource nodes for how far the map is zoomed in', async () => {
@@ -666,7 +720,6 @@ describe('the world map of a snapshot', () => {
     expect(element.querySelector('.factories')).toBeNull();
   });
 
-  /** A factory's button in the Factories tab, by its name. */
   const factoryButton = (tabs: HTMLElement, name: string) =>
     [...tabs.querySelectorAll<HTMLButtonElement>('.factories button.factory-name')].find(
       (button) => button.textContent?.trim() === name,
@@ -706,7 +759,6 @@ describe('the world map of a snapshot', () => {
     expect(names(tabs, '.factories .highlighted .factory-name')).toEqual([]);
   });
 
-  /** A click on the map itself, where nothing is drawn. */
   const clickTheMap = async (
     element: HTMLElement,
     fixture: { whenStable: () => Promise<unknown> },
@@ -744,20 +796,70 @@ describe('the world map of a snapshot', () => {
     expect(starved().getAttribute('aria-pressed')).toBe('false');
   });
 
-  it('offers to explain a held-back machine of no factory, in its tooltip', async () => {
-    const { element } = await render('snapshot-1', null, 'smelter-1');
+  describe("a held-back machine's tooltip (BR-A11)", () => {
+    it('offers to explain a held-back machine of no factory, in its tooltip', async () => {
+      const { element } = await render('snapshot-1', null, 'smelter-1');
 
-    expect(element.querySelector('.leaflet-tooltip')?.textContent).toContain(
-      'Click to explain why',
-    );
+      expect(element.querySelector('.leaflet-tooltip')?.textContent).toContain(
+        'Click to explain why',
+      );
+    });
   });
 
-  it("says in a drone port's tooltip that no drone refuels there", async () => {
-    const { element } = await render('snapshot-1', null, 'port-1');
+  describe("a drone port's tooltip (BR-A16)", () => {
+    it("says in a drone port's tooltip that no drone refuels there", async () => {
+      const { element } = await render('snapshot-1', null, 'port-1');
 
-    expect(element.querySelector('.leaflet-tooltip')?.textContent).toContain(
-      'No drone refuels here: its Desc_PackagedRocketFuel_C burns nothing',
-    );
+      expect(element.querySelector('.leaflet-tooltip')?.textContent).toContain(
+        'No drone refuels here: its Desc_PackagedRocketFuel_C burns nothing',
+      );
+    });
+  });
+
+  describe('a generator burning a known fuel (BR-A15)', () => {
+    it('says in its tooltip what it burns and how it runs', async () => {
+      const { element } = await render('snapshot-1', null, 'generator-1');
+
+      expect(element.querySelector('.leaflet-tooltip')?.textContent).toContain(
+        'Burns Desc_Coal_C · Starved · 50%',
+      );
+    });
+  });
+
+  describe('a pipe in the model, from what the save does not keep (BR-A6, BR-A22)', () => {
+    it('says in its tooltip what its network takes in', async () => {
+      const { element } = await render('snapshot-1', null, 'pipe-1');
+
+      expect(element.querySelector('.leaflet-tooltip')?.textContent).toContain(
+        'In the model: its network takes in Desc_Water_C 300 m³/min',
+      );
+    });
+
+    it('says in its tooltip how far it climbs above its head lift', async () => {
+      const { element } = await render('snapshot-1', null, 'pipe-1');
+
+      expect(element.querySelector('.leaflet-tooltip')?.textContent).toContain(
+        'Head lift in the model: 4.3 m short: fluid may not get across',
+      );
+    });
+  });
+
+  describe('the buildings belts end in, so belts do not stop in mid-air (BR-W8)', () => {
+    it('draws a splitter', async () => {
+      const { element } = await render('snapshot-1', null, 'splitter-1');
+
+      expect(element.querySelector('.leaflet-tooltip')?.textContent).toContain(
+        'Build_ConveyorAttachmentSplitter_C',
+      );
+    });
+
+    it('draws a consumer', async () => {
+      const { element } = await render('snapshot-1', null, 'sink-1');
+
+      expect(element.querySelector('.leaflet-tooltip')?.textContent).toContain(
+        'Build_ResourceSink_C',
+      );
+    });
   });
 
   it('offers no factory to highlight that cannot be traced', async () => {
@@ -771,7 +873,6 @@ describe('the world map of a snapshot', () => {
   });
 
   describe("a factory's building tapped on a touch screen", () => {
-    // The Rubber factory owns the smelter.
     const owning = [
       {
         ...factory('f-1', 'Rubber'),
@@ -781,7 +882,6 @@ describe('the world map of a snapshot', () => {
       },
       factory('f-2', 'Plastic'),
     ];
-    // A media query list as the browser gives it: Material's breakpoints listen to it too.
     const screen = (touch: boolean) =>
       vi.stubGlobal(
         'matchMedia',
@@ -794,7 +894,6 @@ describe('the world map of a snapshot', () => {
       );
     afterEach(() => vi.unstubAllGlobals());
 
-    /** A tap on the smelter, as the map's canvas passes it on to its shape once it finds it under the finger. */
     async function tap(rendered: Awaited<ReturnType<typeof render>>) {
       const shapes = rendered.fixture.componentInstance['shapes'];
       shapes.get('smelter-1')!.fire('click', { originalEvent: new MouseEvent('click') });

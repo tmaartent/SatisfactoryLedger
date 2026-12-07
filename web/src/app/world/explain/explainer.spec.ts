@@ -27,7 +27,6 @@ const plates = {
 };
 const smelters = { className: 'Build_SmelterMk1_C', recipe: null, limit: 'outputBlocked' };
 
-/** Lets the explainer's calls answer: they're promises the test resolves at once. */
 const settled = () => new Promise((resolve) => setTimeout(resolve));
 
 describe('explaining a held-back machine, kept beside every page', () => {
@@ -127,7 +126,7 @@ describe('explaining a held-back machine, kept beside every page', () => {
       label: 'Info',
       icon: 'info',
       order: 0,
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- never drawn here; only Angular makes a real one
+      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
       template: {} as TemplateRef<unknown>,
     });
     sidebar.add({
@@ -135,7 +134,7 @@ describe('explaining a held-back machine, kept beside every page', () => {
       label: 'Explanation',
       icon: 'lightbulb',
       order: 9,
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- never drawn here; only Angular makes a real one
+      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
       template: {} as TemplateRef<unknown>,
     });
     sidebar.collapsed.set(true);

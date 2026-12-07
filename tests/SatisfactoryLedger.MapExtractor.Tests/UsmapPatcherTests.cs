@@ -2,20 +2,18 @@ using System.Text;
 
 namespace SatisfactoryLedger.MapExtractor.Tests;
 
-/// <summary>
-/// The type map the game ships writes optional properties without an inner type, which CUE4Parse can't read
-/// (spike log 06). The patcher rewrites them, so CUE4Parse can load the rest.
-/// </summary>
 public class UsmapPatcherTests
 {
     private const byte Optional = 28;
     private const byte Str = 10;
     private const byte Int = 2;
+    private const uint NoEnums = 0;
+    private const uint OneStruct = 1;
+    private const uint TestStructName = 0;
+    private const uint NoSuperStruct = uint.MaxValue;
+    private const byte ArrayDimensionOne = 1;
+    private const int NoPackageVersioning = 0;
 
-    /// <summary>
-    /// A minimal type map in the game's format (version 1, uncompressed): one struct with an optional property,
-    /// a string and an int. Returns the bytes and where each property's type byte is.
-    /// </summary>
     private static (byte[] Usmap, int[] TypeOffsets) TypeMap(byte version = 1, byte compression = 0)
     {
         using var data = new MemoryStream();
@@ -28,17 +26,17 @@ public class UsmapPatcherTests
             writer.Write(Encoding.ASCII.GetBytes(name));
         }
 
-        writer.Write(0u); // enums
-        writer.Write(1u); // structs
-        writer.Write(0u); // struct name: TestStruct
-        writer.Write(uint.MaxValue); // no super struct
+        writer.Write(NoEnums);
+        writer.Write(OneStruct);
+        writer.Write(TestStructName);
+        writer.Write(NoSuperStruct);
         writer.Write((ushort)3);
         writer.Write((ushort)3);
         List<int> offsets = [];
         foreach ((ushort index, uint name, byte type) in new (ushort, uint, byte)[] { (0, 1, Optional), (1, 2, Str), (2, 3, Int) })
         {
             writer.Write(index);
-            writer.Write((byte)1); // array dim
+            writer.Write(ArrayDimensionOne);
             writer.Write(name);
             offsets.Add((int)data.Position);
             writer.Write(type);
@@ -49,7 +47,7 @@ public class UsmapPatcherTests
         using var header = new BinaryWriter(file);
         header.Write((ushort)0x30C4);
         header.Write(version);
-        header.Write(0); // no package versioning info
+        header.Write(NoPackageVersioning);
         header.Write(compression);
         header.Write((uint)body.Length);
         header.Write((uint)body.Length);

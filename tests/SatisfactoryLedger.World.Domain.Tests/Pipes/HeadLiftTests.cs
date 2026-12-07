@@ -2,10 +2,7 @@ using SatisfactoryLedger.World.Domain.Pipes;
 
 namespace SatisfactoryLedger.World.Domain.Tests.Pipes;
 
-/// <summary>
-/// BR-A22: how high fluid reaches in a pipe network, estimated: a fluid output lifts it 10 m above the pipe's end at
-/// the output, a pump its head lift above the pump. Heights in metres.
-/// </summary>
+[Trait("Rule", "BR-A22")]
 public class HeadLiftTests
 {
     private static readonly BuildableId A = BuildableId.Of("a");
@@ -20,7 +17,7 @@ public class HeadLiftTests
     [Fact]
     public void A_fluid_output_lifts_fluid_ten_metres_above_where_its_pipe_starts()
     {
-        var reaches = Reaches([new PipePiece(A, TopMetres: 8)], [], new FluidOutput(A, HeightMetres: 3));
+        var reaches = Reaches([new PipePiece(A, TopMetres: 8)], [], new FluidOutput(A, PipeEndHeightMetres: 3));
 
         Assert.Equal(13, reaches[A]);
     }
@@ -46,7 +43,6 @@ public class HeadLiftTests
     [Fact]
     public void A_fluid_buffer_lifts_nothing_of_its_own()
     {
-        // A buffer is a piece like any pipe: in a network no fluid output feeds, however full, it gives no reach (#129).
         var reaches = HeadLift.Reaches([new PipePiece(A, TopMetres: 8), new PipePiece(B, 2)], [(A, B)], [], HeadLiftAt.Max);
 
         Assert.Empty(reaches);

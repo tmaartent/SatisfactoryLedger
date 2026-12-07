@@ -7,11 +7,6 @@ using static SatisfactoryLedger.World.Tests.TestWorldSnapshot;
 
 namespace SatisfactoryLedger.World.Tests;
 
-/// <summary>
-/// Where shortages and blockages start in the test world (decided 2026-11-20), over its analysis: the rod constructor gets
-/// no ingots at all; smelter A can't get all its ingots away, because constructor C, which takes them, also takes 10 a
-/// minute from smelter B.
-/// </summary>
 public class SnapshotTracesTests
 {
     private const string Constructor = "Build_ConstructorMk1_C";

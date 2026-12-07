@@ -2,7 +2,7 @@ using SatisfactoryLedger.SharedKernel;
 
 namespace SatisfactoryLedger.World.Domain.Tests;
 
-/// <summary>Where a drone refuels, and what that port burns for it (BR-A16).</summary>
+[Trait("Rule", "BR-A16")]
 public class DroneRefuellingTests
 {
     private static readonly DroneTripCost Cost = new(24_000, 6);
@@ -11,7 +11,6 @@ public class DroneRefuellingTests
     private static readonly BuildableId Hub = BuildableId.Of("hub");
     private static readonly BuildableId OtherHome = BuildableId.Of("other home");
 
-    // 3 km, a trip every 5 minutes: 60,000 MJ, so 8⅓ rocket fuel five times an hour, 5/3 a minute.
     private static readonly DroneRoute Route = new(3_000, 300);
     private static readonly Rate RoutePerMinute = Rate.Of(5, 3);
 

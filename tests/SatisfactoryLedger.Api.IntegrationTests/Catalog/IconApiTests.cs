@@ -6,10 +6,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace SatisfactoryLedger.Api.IntegrationTests.Catalog;
 
-/// <summary>
-/// Importing the icons the map tool writes, and serving them to the pages (ADR-0032). Made-up images of a few bytes:
-/// the real icons are the game's art and never committed.
-/// </summary>
 public sealed class IconApiTests(LedgerApiFactory api) : IAsyncLifetime
 {
     private readonly HttpClient _client = api.CreateClient();
@@ -21,7 +17,6 @@ public sealed class IconApiTests(LedgerApiFactory api) : IAsyncLifetime
     private static string Icon(string className, byte[] image) =>
         $$"""{ "className": "{{className}}", "contentType": "image/png", "image": "{{Convert.ToBase64String(image)}}" }""";
 
-    /// <summary>An item's icon and a building's descriptor's.</summary>
     private static string TwoIcons(string gameVersion = "1.2") =>
         $$"""{ "version": 1, "gameVersion": "{{gameVersion}}", "icons": [ {{Icon("Desc_IronPlate_C", [1, 2, 3])}}, {{Icon("Desc_ConstructorMk1_C", [4, 5, 6])}} ] }""";
 

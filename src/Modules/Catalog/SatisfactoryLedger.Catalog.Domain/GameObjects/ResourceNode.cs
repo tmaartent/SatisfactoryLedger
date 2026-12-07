@@ -2,10 +2,6 @@ using SatisfactoryLedger.Catalog.Domain.Import;
 
 namespace SatisfactoryLedger.Catalog.Domain.GameObjects;
 
-/// <summary>
-/// A spot on the map where a resource can be extracted (ADR-0015). Game data like the rest of the Catalog, but it comes
-/// from the node table the map tool writes, not from the Docs file.
-/// </summary>
 public class ResourceNode : ICatalogEntry<ResourceNode>
 {
     private ResourceNode(ResourceNodeId id, ResourceNodeKind kind, ItemId resource, Purity purity)
@@ -29,12 +25,10 @@ public class ResourceNode : ICatalogEntry<ResourceNode>
 
     public ResourceNodeKind Kind { get; private set; }
 
-    /// <summary>The item extracted here.</summary>
     public ItemId Resource { get; private set; }
 
     public Purity Purity { get; private set; }
 
-    // EF Core binds only scalar constructor parameters; it sets this complex value afterwards.
     public MapPosition Position { get; private set; } = null!;
 
     public bool IsInGame { get; private set; } = true;

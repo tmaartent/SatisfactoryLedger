@@ -2,10 +2,7 @@ using SatisfactoryLedger.World.Map;
 
 namespace SatisfactoryLedger.World.Tests;
 
-/// <summary>
-/// The map's head lift (BR-A22), on the pipe test world: short of head lift is judged at the max head lift, 10 % above
-/// the design (#129). In the game, water got over a rise of +11 m and not over +12 m.
-/// </summary>
+[Trait("Rule", "BR-A22")]
 public class HeadLiftMapTests
 {
     private static readonly WorldMapResponse Map = WorldMap.For(PipeTestWorld.Document);

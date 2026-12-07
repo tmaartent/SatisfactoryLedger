@@ -34,7 +34,6 @@ internal static class AnalysisEndpoints
     }
 
     private static async Task<Results<Ok<AnalysisResponse>, Accepted<AnalysisPendingResponse>, NotFound, ProblemHttpResult>> AnalyseAsync(
-        // [FromServices]: without it, the build-time OpenAPI generation (where Wolverine isn't there) takes it for a body.
         Guid id, WorldDbContext db, [FromServices] IMessageBus bus, CancellationToken cancellationToken)
     {
         var snapshot = await db.LoadSnapshotAsync(id, cancellationToken);
@@ -77,7 +76,6 @@ internal static class AnalysisEndpoints
         }
     }
 
-    /// <summary>The snapshot's analysis when it's current, or why it failed. Queues it when it's missing or outdated.</summary>
     internal static async Task<(AnalysisDocument? Document, string? Error)> StoredAsync(
         Guid id, WorldDbContext db, IMessageBus bus, CancellationToken cancellationToken)
     {
@@ -92,7 +90,6 @@ internal static class AnalysisEndpoints
             return (null, stored.Error);
         }
 
-        // Imported before analyses were stored, or computed with older rules: ask the analysis service (ADR-0018).
         if (stored is null || (stored.Status != AnalysisStatus.Pending && stored.Version != AnalysisDocument.CurrentVersion))
         {
             await bus.PublishAsync(new SnapshotImported(id));

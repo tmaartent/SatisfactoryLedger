@@ -12,10 +12,6 @@ using SatisfactoryLedger.Catalog.Persistence.Configurations;
 
 namespace SatisfactoryLedger.Catalog.Browsing;
 
-/// <summary>
-/// Read-only queries. They skip the use-case layer and read straight from the DbContext (chapter 04, light CQRS).
-/// Entries that are no longer in the game are included, flagged with inGame = false.
-/// </summary>
 internal static class BrowseEndpoints
 {
     public static RouteGroupBuilder MapBrowseEndpoints(this RouteGroupBuilder catalog)
@@ -47,8 +43,6 @@ internal static class BrowseEndpoints
         return catalog;
     }
 
-    // `form` is a string, not an ItemForm: minimal APIs bind enums case-sensitively ("Fluid"),
-    // but the API writes them as "fluid", so it has to read them that way too.
     private static async Task<Results<Ok<List<ItemResponse>>, ValidationProblem>> GetItemsAsync(
         string? form, CatalogDbContext db, CancellationToken cancellationToken)
     {
@@ -81,14 +75,12 @@ internal static class BrowseEndpoints
         if (!string.IsNullOrWhiteSpace(produces))
         {
             ItemId product = ItemId.Of(produces);
-            // Queries go through the mapped field, because the public Outputs property isn't mapped (see RecipeConfiguration).
             recipes = recipes.Where(recipe => EF.Property<List<RecipeIngredient>>(recipe, RecipeConfiguration.OutputsField)
                 .Any(output => output.ItemId == product));
         }
 
         List<Recipe> found = await recipes.OrderBy(recipe => recipe.Name).ToListAsync(cancellationToken);
 
-        // Rates are computed by the domain (Recipe.BaseInputRates), so this mapping runs in memory, not in SQL.
         return TypedResults.Ok(found.Select(RecipeResponse.From).ToList());
     }
 
@@ -121,7 +113,6 @@ internal static class BrowseEndpoints
             .OrderBy(extractor => extractor.Name)
             .ToListAsync(cancellationToken);
 
-        // The rate is computed by the domain (Extractor.ExtractionRate), so this mapping runs in memory, like recipes.
         return TypedResults.Ok(extractors.Select(ExtractorResponse.From).ToList());
     }
 

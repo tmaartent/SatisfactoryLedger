@@ -6,12 +6,6 @@ import { join } from 'node:path';
 
 import recorded from './fixtures/api.json' with { type: 'json' };
 
-/**
- * The recorded answers (e2e/fixtures/api.json) still fit the API (step 96): each is checked against the schema
- * api/openapi.json gives for its path and status. The build writes that file from the API's code, and CI fails when it
- * changes uncommitted; this fails when the API changed and the answers weren't recorded again. Runs once, not per
- * device: it needs no browser.
- */
 interface Operation {
   responses: Record<string, { content?: Record<string, { schema: object }> }>;
 }
@@ -21,14 +15,11 @@ const api: {
   components: object;
 } = JSON.parse(readFileSync(join(__dirname, '../../api/openapi.json'), 'utf8'));
 
-// The API's schemas, so a $ref to #/components/schemas/… resolves. OpenAPI's number formats (double, int32) say how
-// a number is stored, which JSON doesn't tell: any number fits them.
 const ajv = new Ajv2020({ allErrors: true, strict: false });
 addFormats(ajv);
 for (const format of ['double', 'float', 'int32', 'int64']) ajv.addFormat(format, true);
 ajv.addSchema({ $id: 'openapi.json', components: api.components });
 
-/** The API's path that a recorded one is, by its template: /snapshots/{id}/map takes any id. */
 function operationOf(
   method: string,
   path: string,
@@ -41,7 +32,6 @@ function operationOf(
   return null;
 }
 
-/** A schema's $refs pointed at the API's schemas, added above under openapi.json. */
 function againstApi(schema: object): object {
   return JSON.parse(
     JSON.stringify(schema).replaceAll('"#/components/', '"openapi.json#/components/'),

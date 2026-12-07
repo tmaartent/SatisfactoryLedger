@@ -1,49 +1,9 @@
 namespace SatisfactoryLedger.World.Domain.Arrangement;
 
-/// <summary>
-/// Routes the belts between arranged factories on the floor below them (decided 2026-11-18):
-/// <list type="bullet">
-/// <item>A belt runs at right angles, square by square, from a lift under one factory to a lift under the other. A lift
-/// takes its square on the levels it runs through: under a factory from its belt's level up, at a spot from its belt's
-/// level down to the ground (step 102, decided 2026-11-25). Other belts may pass it on the levels it leaves free; a lift
-/// itself only goes on a square no belt passes yet.</item>
-/// <item>Belts never cross seen from above, but one: a belt may cross over another where both run straight through
-/// the square, on another level, so neither turns or changes level there (decided 2026-11-18). They may stack on a
-/// square, one a level up to the floor's levels, and a stack keeps its order: a belt leaves it on the side it
-/// joined.</item>
-/// <item>A belt keeps its level from turn to turn; where it turns it may change level, by a ramp for 2 metres or a lift
-/// for 4 or more (decided 2026-11-18).</item>
-/// <item>Pipes are routed as belts are, but stack only with pipes: a stack is of stackable conveyor poles or of stackable
-/// pipeline supports, 2 m a level either way. A pipe may cross over a belt as a belt does another: both straight through
-/// the square, on another level (decided 2026-11-18).</item>
-/// <item>Of the shortest ways a belt takes one with the fewest turns and crossings, then the fewest ramps and lifts. Links go shortest
-/// first, one belt at a time; a belt that can't get through is reported, and so are the rest of its link's belts (or
-/// pipes).</item>
-/// <item>Last-resort crossings (step 102, decided 2026-11-25): once every belt has been laid so, those that couldn't get
-/// through are laid again, now also allowed to cross another where one of them turns, or to part from a stack swapped,
-/// on another level. Each such crossing outweighs any length of belt, so a belt takes the way with the fewest.</item>
-/// <item>Rip-up and reroute (decided 2026-11-18): when belts can't get through cleanly, every belt is taken up and laid
-/// again, the links that failed or needed last-resort crossings first, the most often foremost. The try with the fewest
-/// belts left over is kept, then the fewest last-resort crossings.</item>
-/// <item>Besides factories, a belt may end at a <em>spot</em>: where a node's extractor, a station or a drone port
-/// stands, with a lift down there (decided 2026-11-18). A spot outside the area is reached at the floor's edge facing
-/// it: the belt leaves the floor there, and the way still to go counts as belt. Where an existing belt in the save comes
-/// into the area from it, the belt leaves the floor there instead, to join that one (its <em>entry</em>).</item>
-/// <item>Links with a factory outside the area aren't routed: it isn't on the floor.</item>
-/// </list>
-/// How it keeps belts from crossing: each side of a square holds the belts across it in order, and a belt through a
-/// square joins two of its sides. Walking round a square, the belts through it must nest like brackets; two that
-/// interleave cross, which only two running straight across each other may, but as a last resort. That order is seen from above; apart from it, each belt has a level, one belt to a level on a
-/// square. The search picks, side by side, where in each order a new belt goes, and at which level.
-/// </summary>
 public static class BeltRouter
 {
-    /// <summary>How often the belts are laid at most: the first time, and again after each try that left some over.</summary>
-    private const int Tries = 8;
+    private const int RoutingAttempts = 8;
 
-    /// <param name="places">Where the arranged factories stand, in plots.</param>
-    /// <param name="spots">Where the nodes' extractors, stations and drone ports that links reach stand, in squares.</param>
-    /// <param name="entries">For a spot outside the area, where its existing belt comes into the area, in squares.</param>
     public static BeltRouting Route(
         BeltFloor floor,
         GridRectangle area,
@@ -63,16 +23,6 @@ public static class BeltRouter
         return Lay(floor, area, places, spots, entries, jobs);
     }
 
-    /// <summary>
-    /// The legs of supply lines (decided 2026-11-18): each a belt of its own, numbered as the legs are. A top-up ends on the
-    /// line's belt before the factory, at a priority merger; an overflow starts on the top-up's belt, at a smart splitter;
-    /// a line running on past a factory starts on the leg into it, at a splitter after its mergers (decided 2026-11-19).
-    /// Each takes a square of the other belt, but its ends, where that belt is alone, and joins it at its level from a side
-    /// it doesn't use; the square is then taken whole, as a lift's. Where none fits, it goes to the factory as before.
-    /// </summary>
-    /// <param name="places">Where the arranged factories stand, in plots.</param>
-    /// <param name="spots">Where the nodes' extractors, stations and drone ports that the legs reach stand, in squares.</param>
-    /// <param name="entries">For a spot outside the area, where its existing belt comes into the area, in squares.</param>
     public static BeltRouting RouteLines(
         BeltFloor floor,
         GridRectangle area,
@@ -100,18 +50,14 @@ public static class BeltRouter
         ArgumentNullException.ThrowIfNull(spots);
         GridRectangle squares = floor.SquaresOf(area);
 
-        // On the board, squares count from the area's lowest corner.
         GridRectangle OnBoard(GridRectangle at) => new(at.X - squares.X, at.Y - squares.Y, at.Width, at.Depth);
         var empty = new Board(squares.Width, squares.Depth, floor.Levels);
         Dictionary<string, End> ends = places.ToDictionary(place => place.Key, place => new End(OnBoard(floor.SquaresUnder(place.Value)), Outside: false, Lift: LiftSpan.Up));
         foreach ((string id, GridRectangle spot) in spots)
         {
-            // Where its existing belt comes in, the belt leaves the floor for it: on the floor's edge there, or facing it.
             ends.TryAdd(id, entries?.GetValueOrDefault(id) is { } entry ? empty.EdgeAt(OnBoard(entry)) : empty.EndAt(OnBoard(spot)));
         }
 
-        // A belt that joins another is laid after it: lines, then their top-ups, then the overflows off those. One leaving
-        // a belt at a splitter is laid after the top-ups onto that belt too, so it can leave after their mergers.
         IEnumerable<int> Before(int job) =>
             new[] { jobs[job].Onto, jobs[job].Off }.OfType<int>()
                 .Concat(jobs[job].Off is int off ? Enumerable.Range(0, job).Where(other => jobs[other].Onto == off) : [])
@@ -125,32 +71,26 @@ public static class BeltRouter
         List<int> routable = [.. Enumerable.Range(0, jobs.Count)
             .Where(job => ends.ContainsKey(jobs[job].Link.From) && ends.ContainsKey(jobs[job].Link.To))
             .OrderBy(job => depth[job])
-            .ThenBy(job => Distance(ends[jobs[job].Link.From].Space, ends[jobs[job].Link.To].Space))];
+            .ThenBy(job => TwiceTheDistance(ends[jobs[job].Link.From].Space, ends[jobs[job].Link.To].Space))];
         int[] failed = new int[jobs.Count];
 
-        // Per join, how often it found no room on the belt it joins and went to the factory instead: like a belt left
-        // over, it's tried again, laid right after what it joins (decided 2026-11-18).
         int[] fellBack = new int[jobs.Count];
         HashSet<int> routableJobs = [.. routable];
         IEnumerable<int> Joined(int job) => Before(job).Where(routableJobs.Contains);
         BeltRouting? best = null;
         int bestFallbacks = 0;
-        for (int attempt = 0; attempt < Tries; attempt++)
+        for (int attempt = 0; attempt < RoutingAttempts; attempt++)
         {
             var board = new Board(squares.Width, squares.Depth, floor.Levels);
             List<RoutedBelt> belts = [];
             Dictionary<int, (List<int> Squares, List<int> Levels)> laid = [];
 
-            // Where each top-up laid ends: on the belt it joins, at the square of its merger; null where it fell back.
             Dictionary<int, int?> merged = [];
             List<int> unrouted = [];
             List<int> fallbacks = [];
 
-            // The jobs laid with last-resort crossings.
             List<int> crossing = [];
 
-            // The joins that fell back before go first, each right after what it joins (and what that joins); then the
-            // belts that failed before, joins after what they join; the rest, and ties, shortest first.
             List<int> order = [];
             HashSet<int> placed = [];
             void Front(int job)
@@ -176,15 +116,12 @@ public static class BeltRouter
 
             order.AddRange(routable.OrderBy(job => depth[job]).ThenByDescending(job => failed[job]).Where(job => !placed.Contains(job)));
 
-            // A splitter leaves a belt after the mergers onto it, so what they bring runs on too; none where a merger fell
-            // back to the factory, since what it brings then only reaches the factory: the belt leaves from there.
             End? SplitterOn(int off, (List<int> Squares, List<int> Levels) belt)
             {
                 List<int?> mergers = [.. merged.Where(top => jobs[top.Key].Onto == off).Select(top => top.Value)];
                 return mergers.Contains(null) ? null : board.JointsOn(belt, after: mergers.Select(square => belt.Squares.IndexOf(square!.Value)).DefaultIfEmpty(0).Max());
             }
 
-            // Every belt cleanly first; then those that couldn't get through, with last-resort crossings (step 102).
             LayAll(order, lastResort: false);
             if (unrouted.Count > 0)
             {
@@ -195,7 +132,6 @@ public static class BeltRouter
 
             void LayAll(List<int> lay, bool lastResort)
             {
-                // A link's belts (or pipes) after one that couldn't get through are reported with it.
                 HashSet<(int Link, bool Pipe)> stopped = [];
                 foreach (int index in lay)
                 {
@@ -260,8 +196,6 @@ public static class BeltRouter
                 .Select(link => jobs[link.First()].Link with { Belts = link.Count(job => !jobs[job].Pipe), Pipes = link.Count(job => jobs[job].Pipe) })];
             var routing = new BeltRouting(belts, leftOver);
 
-            // The fewest belts left over, then the fewest last-resort crossings, then the fewest joins that fell back to the
-            // factory.
             if (best is null
                 || (LeftOver(routing), routing.LastResortCrossings, fallbacks.Count).CompareTo((LeftOver(best), best.LastResortCrossings, bestFallbacks)) < 0)
             {
@@ -287,22 +221,13 @@ public static class BeltRouter
         return best!;
     }
 
-    /// <summary>
-    /// One belt (or pipe) to lay: of a link, at its number among the link's (or for a supply line's leg, among the legs);
-    /// and for a leg, the leg it merges onto or whose splitter it leaves, by their numbers.
-    /// </summary>
     private sealed record Job(ArrangementLink Link, int Number, bool Pipe, int Index, int? Onto = null, int? Off = null);
 
     private static int LeftOver(BeltRouting routing) => routing.Unrouted.Sum(link => link.BeltsAndPipes);
 
-    /// <summary>Twice the distance along the grid between the centres.</summary>
-    private static long Distance(GridRectangle a, GridRectangle b) =>
+    private static long TwiceTheDistance(GridRectangle a, GridRectangle b) =>
         Math.Abs(a.DoubleCentreX - b.DoubleCentreX) + Math.Abs(a.DoubleCentreY - b.DoubleCentreY);
 
-    /// <summary>
-    /// The first square, every square where the belt turns, and the last; and its level on each straight run between
-    /// them. <paramref name="crossings"/> holds its level from each square to the next.
-    /// </summary>
     private static (List<(int X, int Y)> Corners, List<int> Levels) Runs(List<int> path, List<int> crossings, int width)
     {
         List<(int X, int Y)> corners = [(path[0] % width, path[0] / width)];
@@ -321,18 +246,9 @@ public static class BeltRouter
     }
 }
 
-/// <summary>
-/// The belt floor as the router fills it. Squares are numbered row by row. Sides of a square: 0 south (y − 1), 1 east
-/// (x + 1), 2 north (y + 1), 3 west (x − 1). A side between two squares holds the belts across it in order: along x on
-/// a south or north side, along y on an east or west side, seen from above. Their levels are kept per square.
-/// </summary>
 file sealed class Board(int width, int depth, int levels)
 {
-    private const int Lift = 4;
 
-    // A last-resort crossing outweighs any length of belt: a way is some 20,000 squares at most, under 1 << 47 (step 102).
-    // Then belt work: one square of belt outweighs every turn and climb a belt could make. Then turns, then climbs: a
-    // ramp (2 m) before a lift (4 m or more). Last, low before high: a stack builds from the floor up.
     private const long LastResortCross = 1L << 50;
     private const long Step = 1L << 32;
     private const long Turn = 1L << 16;
@@ -341,27 +257,21 @@ file sealed class Board(int width, int depth, int levels)
     private const long LiftUp = 8L << 16;
     private const long High = 1;
 
+    private static readonly Side[] Compass = [Side.South, Side.East, Side.North, Side.West];
     private static readonly (int X, int Y)[] Offsets = [(0, -1), (1, 0), (0, 1), (-1, 0)];
 
     private readonly int[] stacked = new int[width * depth];
 
-    // Per belt laid, whether it's a pipe.
     private readonly List<bool> pipes = [];
 
-    // Per square and level, whether a belt is there: a lift takes the levels it runs through on its square.
     private readonly bool[] taken = new bool[width * depth * levels];
 
-    // The side between (x, y) and (x + 1, y), and between (x, y) and (x, y + 1).
     private readonly List<int>?[] eastSides = new List<int>?[width * depth];
     private readonly List<int>?[] northSides = new List<int>?[width * depth];
     private int laid;
 
     public int Width => width;
 
-    /// <summary>
-    /// An end on this board: a rectangle on the floor, clipped to it; or, for one wholly off the floor, the rectangle as
-    /// it is, reached at the floor's edge.
-    /// </summary>
     public End EndAt(GridRectangle space)
     {
         int x0 = Math.Max(0, space.X);
@@ -373,11 +283,6 @@ file sealed class Board(int width, int depth, int levels)
             : new End(space, Outside: true);
     }
 
-    /// <summary>
-    /// Where a belt leaves the floor to join an existing one that comes in there: the squares of the floor nearest it,
-    /// on its edge when it comes in beyond the floor (the drawn area reaches past the whole plots), so the belt runs along
-    /// the floor to there rather than to any square of the edge.
-    /// </summary>
     public End EdgeAt(GridRectangle entry)
     {
         static int Clamp(int value, int size) => Math.Clamp(value, 0, size - 1);
@@ -386,18 +291,6 @@ file sealed class Board(int width, int depth, int levels)
         return new End(new GridRectangle(x0, y0, x1 - x0 + 1, y1 - y0 + 1), Outside: false, Leaves: true);
     }
 
-    /// <summary>
-    /// The way for a new belt (or pipe) with the least belt work, then the fewest turns, from a free square of
-    /// <paramref name="from"/> to one of <paramref name="to"/>, with a level for each straight run and the fewest climbs;
-    /// laid on the board; null when there's none. Its squares, its level from each to the next, and the squares where it
-    /// crosses as a last resort, which only <paramref name="lastResort"/> allows (step 102). An end off the floor is
-    /// reached at a free square of the floor's edge, and the way from there to it counts as belt.
-    /// </summary>
-    /// <remarks>
-    /// The way is found first with only a free level asked of each square, and the levels picked along it after: searching
-    /// every level everywhere took minutes on a real floor, mostly for belts with no way at all. Only when no levels fit
-    /// the way found is the search made again, level by level.
-    /// </remarks>
     public (List<int> Squares, List<int> Levels, List<int> Crossed)? Find(End from, End to, bool pipe, bool lastResort)
     {
         if (Search(from, to, pipe, levelled: false, lastResort) is not { } way)
@@ -410,7 +303,6 @@ file sealed class Board(int width, int depth, int levels)
             return null;
         }
 
-        // Where it crosses as a last resort: from each square to the next, as the search went, before it's laid.
         List<int> crossed = [];
         for (int i = 1; i < states.Count - 1; i++)
         {
@@ -424,13 +316,6 @@ file sealed class Board(int width, int depth, int levels)
         return Lay(states, pipe, from, to) is { } laidOut ? (laidOut.Squares, laidOut.Levels, crossed) : null;
     }
 
-    /// <summary>
-    /// Where another belt may join one laid, as an end: its squares but its ends, where it's alone, keeps its level and
-    /// has a side free; at its level, from one of those sides. Anywhere along it (2026-11-18: only near its end, short
-    /// or crowded belts had no room, and the join fell back to the factory): the search takes the nearest. Null when
-    /// there's none.
-    /// </summary>
-    /// <param name="after">Only squares after this one along the belt, by its place on it: after a merger onto it.</param>
     public End? JointsOn((List<int> Squares, List<int> Levels) belt, int after = 0)
     {
         (List<int> squares, List<int> crossings) = belt;
@@ -444,8 +329,8 @@ file sealed class Board(int width, int depth, int levels)
                 continue;
             }
 
-            (int into, int outOf) = (SideTowards(square, squares[i - 1]), SideTowards(square, squares[i + 1]));
-            List<int> sides = [.. Enumerable.Range(0, 4).Where(side => side != into && side != outOf && IsInside(square, side))];
+            (Side into, Side outOf) = (SideTowards(square, squares[i - 1]), SideTowards(square, squares[i + 1]));
+            List<Side> sides = [.. Compass.Where(side => side != into && side != outOf && IsInside(square, side))];
             if (sides.Count > 0)
             {
                 joints[square] = new Joint(crossings[i], sides);
@@ -464,39 +349,29 @@ file sealed class Board(int width, int depth, int levels)
         return new End(new GridRectangle(x0, y0, x1 - x0 + 1, y1 - y0 + 1), Outside: false, joints);
     }
 
-    /// <summary>The side of a square that faces a neighbouring one.</summary>
-    private int SideTowards(int square, int neighbour) =>
+    private Side SideTowards(int square, int neighbour) =>
         (neighbour - square) switch
         {
-            var d when d == -width => 0,
-            1 => 1,
-            var d when d == width => 2,
-            _ => 3,
+            var d when d == -width => Side.South,
+            1 => Side.East,
+            var d when d == width => Side.North,
+            _ => Side.West,
         };
 
-    /// <summary>Whether a square has a neighbour on that side, on the floor.</summary>
-    private bool IsInside(int square, int side)
+    private bool IsInside(int square, Side side)
     {
         (int x, int y) = (square % width, square / width);
         return side switch
         {
-            0 => y > 0,
-            1 => x < width - 1,
-            2 => y < depth - 1,
+            Side.South => y > 0,
+            Side.East => x < width - 1,
+            Side.North => y < depth - 1,
             _ => x > 0,
         };
     }
 
-    /// <summary>
-    /// The states of the cheapest way; null when there's none. <paramref name="levelled"/>: with a level for each,
-    /// changing only where it turns; else at level 0 throughout, through squares with a level free.
-    /// <paramref name="lastResort"/>: crossing another where one turns, or parting from a stack swapped, allowed at a cost
-    /// outweighing any length of belt.
-    /// </summary>
     private List<State>? Search(End from, End to, bool pipe, bool levelled, bool lastResort)
     {
-        // A state: the square the belt is on, the side it came in by (or its lift), its place in that side's order, its
-        // level (on its lift, the one it leaves at), and whether it ends there.
         Dictionary<State, long> cost = [];
         Dictionary<State, State?> before = [];
         var open = new PriorityQueue<State, (long Estimate, long Left)>();
@@ -511,7 +386,7 @@ file sealed class Board(int width, int depth, int levels)
                     continue;
                 }
 
-                var start = new State(square, Lift, 0, level);
+                var start = new State(square, Side.Lift, 0, level);
                 cost[start] = beyond + (High * level);
                 before[start] = null;
                 open.Enqueue(start, (cost[start] + left, left));
@@ -523,7 +398,6 @@ file sealed class Board(int width, int depth, int levels)
             long here = cost[state];
             if (here + priority.Left != priority.Estimate)
             {
-                // Reached more cheaply since it was queued.
                 continue;
             }
 
@@ -540,14 +414,14 @@ file sealed class Board(int width, int depth, int levels)
             }
 
             (int x, int y) = (state.Square % width, state.Square / width);
-            for (int side = 0; side < 4; side++)
+            foreach (Side side in Compass)
             {
-                if (side == state.Side || (state.Side == Lift && JointAt(from, state.Square) is { } leaving && !leaving.Sides.Contains(side)))
+                if (side == state.Side || (state.Side == Side.Lift && JointAt(from, state.Square) is { } leaving && !leaving.Sides.Contains(side)))
                 {
                     continue;
                 }
 
-                (int nx, int ny) = (x + Offsets[side].X, y + Offsets[side].Y);
+                (int nx, int ny) = (x + Offsets[(int)side].X, y + Offsets[(int)side].Y);
                 if (nx < 0 || ny < 0 || nx >= width || ny >= depth)
                 {
                     continue;
@@ -557,22 +431,19 @@ file sealed class Board(int width, int depth, int levels)
                 Joint? joining = JointAt(to, next);
                 bool arrives = IsEnd(next, to) && (joining is null || joining.Sides.Contains(Opposite(side)));
 
-                // Another belt's square where this one may join it is only ever an end.
                 bool passes = joining is null && JointAt(from, next) is null;
-                bool turns = state.Side != Lift && side != Opposite(state.Side);
+                bool turns = state.Side != Side.Lift && side != Opposite(state.Side);
 
-                // Arriving at the edge for an end off the floor, the way still to go from there counts too.
                 long beyond = to.Outside ? Step * DistanceTo(next, to.Space) : 0;
 
                 int slots = (Across(state.Square, side)?.Count ?? 0) + 1;
                 for (int slot = 0; slot < slots; slot++)
                 {
-                    if ((state.Side == Lift ? (0, 0) : Crossings(state.Square, state.Side, state.Slot, side, slot, pipe, lastResort)) is not (int crossed, int forced))
+                    if ((state.Side == Side.Lift ? (0, 0) : Crossings(state.Square, state.Side, state.Slot, side, slot, pipe, lastResort)) is not (int crossed, int forced))
                     {
                         continue;
                     }
 
-                    // Straight on, or off its lift, a belt keeps its level; where it turns it may change it.
                     (int lowest, int highest) = !levelled ? (0, 0) : turns ? (0, levels - 1) : (state.Level, state.Level);
                     for (int level = lowest; level <= highest; level++)
                     {
@@ -611,12 +482,8 @@ file sealed class Board(int width, int depth, int levels)
         }
     }
 
-    private static int Opposite(int side) => (side + 2) % 4;
+    private static Side Opposite(Side side) => (Side)(((int)side + 2) % 4);
 
-    /// <summary>
-    /// The way with a level for each straight run: free on every square of it, changing where it turns only through
-    /// levels free there; of those, the fewest and smallest climbs, low before high. Null when no levels fit.
-    /// </summary>
     private List<State>? Levelled(List<State> way, End from, End to)
     {
         const long None = long.MaxValue;
@@ -677,11 +544,9 @@ file sealed class Board(int width, int depth, int levels)
             top = came[run, top];
         }
 
-        // A state's level is the one it came in at: from the square before it, on that square's run.
         int RunOf(int crossing) => corners.FindLastIndex(corner => corner <= crossing) is var run && run < runs ? run : runs - 1;
         return [.. way.Select((state, i) => state with { Level = picked[RunOf(Math.Max(0, i - 1))] })];
 
-        // Whether a level is free on every square of a run but its lifts, which take their squares whole.
         bool Open(int run, int level)
         {
             for (int i = corners[run]; i <= corners[run + 1]; i++)
@@ -696,7 +561,6 @@ file sealed class Board(int width, int depth, int levels)
         }
     }
 
-    /// <summary>Whether a square has a level no belt takes yet.</summary>
     private bool HasFreeLevel(int square)
     {
         for (int level = 0; level < levels; level++)
@@ -712,7 +576,6 @@ file sealed class Board(int width, int depth, int levels)
 
     private static long Climb(int levels) => (levels == 0 ? 0 : BeltFloor.ClimbNeedsLift(levels) ? LiftUp : Ramp) + (High * Math.Abs(levels));
 
-    /// <summary>Whether a belt on a square may go from one level to another there: every level between is free.</summary>
     private bool Climbs(int square, int from, int to)
     {
         for (int level = Math.Min(from, to); level <= Math.Max(from, to); level++)
@@ -726,17 +589,11 @@ file sealed class Board(int width, int depth, int levels)
         return true;
     }
 
-    /// <summary>
-    /// Lays a belt or pipe along its states: into each side's order at its place, and its levels on each square taken.
-    /// Its ends are its lifts, which take the levels they run through: from its level up under a factory, down at a spot,
-    /// and all of them where it leaves the floor or joins another belt (step 102).
-    /// </summary>
     private (List<int> Squares, List<int> Levels)? Lay(List<State> states, bool pipe, End from, End to)
     {
         List<int> squares = [.. states.Select(state => state.Square)];
         if (squares.Distinct().Count() != squares.Count)
         {
-            // It would pass a square twice and might cross itself there: none of the tests found one, so it's simply refused.
             return null;
         }
 
@@ -745,7 +602,7 @@ file sealed class Board(int width, int depth, int levels)
         List<int> crossings = [];
         for (int i = 1; i < states.Count; i++)
         {
-            int side = Opposite(states[i].Side);
+            Side side = Opposite(states[i].Side);
             List<int> across = Across(states[i - 1].Square, side, create: true)!;
             across.Insert(states[i].Slot, belt);
             crossings.Add(states[i].Level);
@@ -775,23 +632,11 @@ file sealed class Board(int width, int depth, int levels)
         };
     }
 
-    /// <summary>
-    /// How many belts a belt crosses that comes into a square by one side at a place in its order, and leaves by another
-    /// at a place in that one's: straight over straight, and as a last resort (<see cref="Find"/>); null when it may not
-    /// go so. Walking round the square, every belt shows twice; two that interleave cross. Only a belt running straight
-    /// through may cross, and only belts running straight across it: on another level, which the levels taken on the
-    /// square see to (decided 2026-11-18). With <paramref name="lastResort"/>, two of a kind may interleave too, as forced
-    /// crossings: where one turns, or where two part from a stack swapped; still on another level, since two belts never
-    /// share one on a square and a turning belt takes the levels between those it comes and goes at (step 102). Two running
-    /// straight the same way never do: along its run a stack keeps its order. A belt that ends on the
-    /// square, at its lift, shows only once: a belt passes it on a level it leaves free, which the levels taken see to. A
-    /// pipe and a belt share a square only crossing, or by a lift: they never stack together (decided 2026-11-18).
-    /// </summary>
-    private (int Crossed, int Forced)? Crossings(int square, int inSide, int inSlot, int outSide, int outSlot, bool pipe, bool lastResort)
+    private (int Crossed, int Forced)? Crossings(int square, Side inSide, int inSlot, Side outSide, int outSlot, bool pipe, bool lastResort)
     {
         const int New = -1;
-        List<(int Belt, int Side)> round = [];
-        for (int side = 0; side < 4; side++)
+        List<(int Belt, Side Side)> round = [];
+        foreach (Side side in Compass)
         {
             List<int> belts = [.. Across(square, side) ?? []];
             if (side == inSide)
@@ -804,8 +649,7 @@ file sealed class Board(int width, int depth, int levels)
                 belts.Insert(outSlot, New);
             }
 
-            // Round the square anticlockwise: south and east sides in their order, north and west against it.
-            if (side >= 2)
+            if (side is Side.North or Side.West)
             {
                 belts.Reverse();
             }
@@ -817,22 +661,20 @@ file sealed class Board(int width, int depth, int levels)
         int second = round.FindLastIndex(entry => entry.Belt == New);
         bool straight = outSide == Opposite(inSide);
         (int crossed, int forced) = (0, 0);
-        foreach (IGrouping<int, (int Index, int Side)> belt in round
+        foreach (IGrouping<int, (int Index, Side Side)> belt in round
             .Select((entry, index) => (entry.Belt, Index: index, entry.Side))
             .Where(entry => entry.Belt != New)
             .GroupBy(entry => entry.Belt, entry => (entry.Index, entry.Side)))
         {
-            (int Index, int Side)[] ends = [.. belt];
+            (int Index, Side Side)[] ends = [.. belt];
             if (ends.Length != 2)
             {
-                // A lift (step 102).
                 continue;
             }
 
             bool inside = first < ends[0].Index && ends[0].Index < second;
             if (inside == (first < ends[1].Index && ends[1].Index < second))
             {
-                // Beside or in a stack with it: only of one kind.
                 if (pipes[belt.Key] != pipe)
                 {
                     return null;
@@ -841,10 +683,8 @@ file sealed class Board(int width, int depth, int levels)
                 continue;
             }
 
-            // They interleave: a crossing, straight over straight at right angles; else only as a last resort, between two
-            // of a kind that don't both run straight the same way, where a stack keeps its order.
             bool through = ends[1].Side == Opposite(ends[0].Side);
-            if (straight && through && ends[0].Side % 2 != inSide % 2)
+            if (straight && through && (int)ends[0].Side % 2 != (int)inSide % 2)
             {
                 crossed++;
             }
@@ -861,15 +701,14 @@ file sealed class Board(int width, int depth, int levels)
         return (crossed, forced);
     }
 
-    /// <summary>The belts across a side of a square, in order; null when there are none, or it's the floor's edge.</summary>
-    private List<int>? Across(int square, int side, bool create = false)
+    private List<int>? Across(int square, Side side, bool create = false)
     {
         (int x, int y) = (square % width, square / width);
         (List<int>?[] sides, int index, bool inside) = side switch
         {
-            0 => (northSides, square - width, y > 0),
-            1 => (eastSides, square, x < width - 1),
-            2 => (northSides, square, y < depth - 1),
+            Side.South => (northSides, square - width, y > 0),
+            Side.East => (eastSides, square, x < width - 1),
+            Side.North => (northSides, square, y < depth - 1),
             _ => (eastSides, square - 1, x > 0),
         };
         if (!inside)
@@ -885,13 +724,8 @@ file sealed class Board(int width, int depth, int levels)
         return sides[index];
     }
 
-    /// <summary>A square a lift may take: no belt on it yet.</summary>
     private bool Free(int square) => stacked[square] == 0;
 
-    /// <summary>
-    /// Where a belt may end: a free square of the end, or of the floor's edge for an end off the floor; or a square of
-    /// another belt it joins.
-    /// </summary>
     private bool IsEnd(int square, End end) =>
         end.Joints is { } joints ? joints.ContainsKey(square) : Free(square) && (end.Outside ? OnEdge(square) : Within(square, end.Space));
 
@@ -931,33 +765,26 @@ file sealed class Board(int width, int depth, int levels)
     }
 }
 
-/// <summary>
-/// Where a belt being routed is: on a square, come in by a side (or its lift), at a place in that side's order and at a
-/// level; and whether it ends there.
-/// </summary>
-file readonly record struct State(int Square, int Side, int Slot, int Level, bool Ends = false);
+file readonly record struct State(int Square, Side Side, int Slot, int Level, bool Ends = false);
 
-/// <summary>
-/// Where a belt may start or end on the board: under a factory or at a spot; or off the floor, reached at its edge; or on
-/// another belt, at the squares it may join it (<see cref="Joints"/>, within <see cref="Space"/>).
-/// </summary>
-/// <param name="Leaves">Whether a belt there leaves the floor, to join an existing belt that comes in there.</param>
-/// <param name="Lift">Which levels a lift there runs through on its square (step 102).</param>
 file sealed record End(GridRectangle Space, bool Outside, IReadOnlyDictionary<int, Joint>? Joints = null, bool Leaves = false, LiftSpan Lift = LiftSpan.Whole);
 
-/// <summary>Which levels of its square a belt's lift runs through, from the belt's level (step 102, decided 2026-11-25).</summary>
 file enum LiftSpan
 {
-    /// <summary>Every level: where the belt leaves the floor, or joins another belt.</summary>
     Whole,
 
-    /// <summary>Up to a factory above the floor: the levels below stay free.</summary>
     Up,
 
-    /// <summary>Down to the ground, at a node's extractor, a station or a drone port: the levels above stay free.</summary>
     Down,
 }
 
-/// <summary>A square of a belt laid where another may join it: at that belt's level, by one of the sides it doesn't use.</summary>
-file sealed record Joint(int Level, IReadOnlyList<int> Sides);
+file sealed record Joint(int Level, IReadOnlyList<Side> Sides);
 
+file enum Side
+{
+    South,
+    East,
+    North,
+    West,
+    Lift,
+}

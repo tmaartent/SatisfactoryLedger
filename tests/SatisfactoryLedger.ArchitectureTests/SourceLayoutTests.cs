@@ -2,25 +2,20 @@ using System.Text.RegularExpressions;
 
 namespace SatisfactoryLedger.ArchitectureTests;
 
-/// <summary>
-/// The layout of the source files themselves. IDE0130 (a namespace follows its folder) only runs in an IDE, not in a
-/// command-line build, so it's checked here, where CI runs it.
-/// </summary>
 public partial class SourceLayoutTests
 {
     private static readonly string[] SourceFolders = ["src", "tests", "tools"];
 
-    /// <summary>Files allowed another namespace, and why.</summary>
-    private static readonly Dictionary<string, string> Exceptions = new(StringComparer.Ordinal)
+    private static readonly Dictionary<string, (string Namespace, string Reason)> OtherNamespaces = new(StringComparer.Ordinal)
     {
-        // Aspire's template: in this namespace, builder.AddServiceDefaults() works without a using.
-        ["src/SatisfactoryLedger.ServiceDefaults/Extensions.cs"] = "Microsoft.Extensions.Hosting",
+        ["src/SatisfactoryLedger.ServiceDefaults/Extensions.cs"] =
+            ("Microsoft.Extensions.Hosting", "Aspire's template: in this namespace, builder.AddServiceDefaults() works without a using"),
     };
 
     [Fact]
     public void Every_namespace_follows_its_project_and_folder()
     {
-        string root = RepositoryRoot();
+        string root = Repository.Root();
         List<string> wrong = [];
 
         foreach (string project in SourceFolders
@@ -35,17 +30,18 @@ public partial class SourceLayoutTests
                          .Where(file => !IsBuildOutput(projectFolder, file)))
             {
                 Match declared = Namespace().Match(File.ReadAllText(file));
-                if (!declared.Success)
+                bool topLevelStatements = !declared.Success;
+                if (topLevelStatements)
                 {
-                    continue; // Top-level statements (Program.cs) have no namespace.
+                    continue;
                 }
 
                 string folder = Path.GetRelativePath(projectFolder, Path.GetDirectoryName(file)!);
                 string expected = folder == "." ? rootNamespace : $"{rootNamespace}.{folder.Replace(Path.DirectorySeparatorChar, '.')}";
                 string relative = Path.GetRelativePath(root, file).Replace(Path.DirectorySeparatorChar, '/');
-                if (Exceptions.TryGetValue(relative, out string? allowed))
+                if (OtherNamespaces.TryGetValue(relative, out (string Namespace, string Reason) other))
                 {
-                    expected = allowed;
+                    expected = other.Namespace;
                 }
 
                 if (declared.Groups["name"].Value != expected)
@@ -58,11 +54,6 @@ public partial class SourceLayoutTests
         Assert.True(wrong.Count == 0, "Namespaces that don't follow their folder:\n" + string.Join("\n", wrong));
     }
 
-    /// <summary>
-    /// The projects that may reference the simulation (World.Simulation): the analysis service, which runs it
-    /// (ADR-0026); its own tests; and these, which check its rules. The API and the World module's tests read the stored
-    /// analysis instead (issue #47).
-    /// </summary>
     private static readonly string[] SimulationUsers =
     [
         "SatisfactoryLedger.AnalysisService",
@@ -73,7 +64,7 @@ public partial class SourceLayoutTests
     [Fact]
     public void Only_the_analysis_service_and_the_simulations_own_tests_reference_the_simulation()
     {
-        string root = RepositoryRoot();
+        string root = Repository.Root();
 
         List<string> referencing =
         [
@@ -89,14 +80,10 @@ public partial class SourceLayoutTests
         Assert.Equal(SimulationUsers, referencing);
     }
 
-    /// <summary>
-    /// ADR-0035: the eval set is a tool run by hand, like the map tool; only its own tests reference it, and these, which
-    /// check what it reaches.
-    /// </summary>
     [Fact]
     public void Only_the_eval_tool_s_own_tests_and_these_reference_it()
     {
-        string root = RepositoryRoot();
+        string root = Repository.Root();
 
         List<string> referencing =
         [
@@ -116,17 +103,6 @@ public partial class SourceLayoutTests
     {
         string first = Path.GetRelativePath(projectFolder, file).Split(Path.DirectorySeparatorChar)[0];
         return first is "bin" or "obj";
-    }
-
-    private static string RepositoryRoot()
-    {
-        DirectoryInfo? folder = new(AppContext.BaseDirectory);
-        while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "SatisfactoryLedger.slnx")))
-        {
-            folder = folder.Parent;
-        }
-
-        return folder?.FullName ?? throw new InvalidOperationException("The repository root (SatisfactoryLedger.slnx) wasn't found");
     }
 
     [GeneratedRegex(@"^namespace\s+(?<name>[\w.]+)\s*;", RegexOptions.Multiline)]

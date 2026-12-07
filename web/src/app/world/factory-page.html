@@ -1,6 +1,4 @@
-<!-- While editing, in the 3D view below, the name is edited here and saved or cancelled here (asked 2026-11-19). -->
 <div class="page-header">
-  <!-- Back to the map, the factory highlighted and zoomed to (asked 2026-11-23); no longer the findings. -->
   <a
     mat-icon-button
     [routerLink]="['/snapshots', id(), 'map']"
@@ -38,7 +36,6 @@
 }
 
 @if (loaded(analysis); as factory) {
-  <!-- The overview, then the factory in 3D with all it can do, then what comes in and what leaves (asked 2026-11-19). -->
   <app-findings-summary [findings]="factory" />
   @if (factory.power; as power) {
     <p class="power">
@@ -50,10 +47,6 @@
     </p>
   }
 
-  <!--
-    At the top of the Info tab (asked 2026-11-23): what comes into the factory from outside and what leaves it, per
-    item. Only what crosses its edge: what its machines make and take inside isn't in either.
-  -->
   <ng-template #totals>
     <section class="totals">
       <h3>Comes in</h3>

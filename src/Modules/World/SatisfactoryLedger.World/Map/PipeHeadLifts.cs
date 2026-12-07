@@ -4,21 +4,12 @@ using SatisfactoryLedger.World.Snapshots;
 
 namespace SatisfactoryLedger.World.Map;
 
-/// <summary>
-/// BR-A22: per pipe, how much head lift it has to spare, estimated from where things stand. Heights in the snapshot are
-/// centimetres, the estimate's metres.
-/// </summary>
 internal static class PipeHeadLifts
 {
     private const double CentimetresPerMetre = 100;
 
-    /// <summary>
-    /// Per pipe some fluid output feeds, the metres between how high fluid reaches there and its top: negative when it
-    /// climbs above the head lift. Pipes nothing feeds are left out, as are all in a snapshot from before version 15.
-    /// </summary>
     public static IReadOnlyDictionary<string, double> ToSpare(SnapshotDocument snapshot)
     {
-        // Without which way pumps push, every pipe past one would look above the head lift.
         if (snapshot.Pumps is null)
         {
             return new Dictionary<string, double>();
@@ -32,10 +23,6 @@ internal static class PipeHeadLifts
             .ToDictionary(piece => piece.Id.Id, piece => Math.Round(piece.Headroom(reaches[piece.Id]), 1), StringComparer.Ordinal);
     }
 
-    /// <summary>
-    /// What the head lift estimate reads from a snapshot (BR-A22): each pipe piece with its top, a pump's lift and whether
-    /// it carries gas, and each fluid output at its pipe's end. The map and the design risks read it alike.
-    /// </summary>
     public static (List<PipePiece> Pieces, List<FluidOutput> Outputs) Inputs(SnapshotDocument snapshot, Dictionary<string, BuildableDocument> byId)
     {
         Dictionary<string, decimal> lifts = (snapshot.Pumps ?? []).ToDictionary(pump => pump.Id, pump => pump.HeadLiftMetres, StringComparer.Ordinal);
@@ -53,7 +40,6 @@ internal static class PipeHeadLifts
         ];
         HashSet<string> pieceIds = [.. pieces.Select(piece => piece.Id.Id)];
 
-        // A machine, extractor or station that puts a fluid into a pipe: a fluid output, at the pipe's end beside it.
         Func<BuildableDocument, bool> putsOutFluid = PutsOutFluid(snapshot);
         List<FluidOutput> outputs =
         [
@@ -65,10 +51,6 @@ internal static class PipeHeadLifts
         return (pieces, outputs);
     }
 
-    /// <summary>
-    /// Whether a building puts fluid out (asked 2026-11-24): a machine whose recipe makes a fluid, an extractor of one, a
-    /// station. An all-purpose blueprint's refinery on Pure Iron Ingot has a pipe on its fluid output that stays empty.
-    /// </summary>
     private static Func<BuildableDocument, bool> PutsOutFluid(SnapshotDocument snapshot)
     {
         HashSet<string> fluids = [.. snapshot.Fluids];
@@ -85,10 +67,6 @@ internal static class PipeHeadLifts
         };
     }
 
-    /// <summary>
-    /// The pieces of the networks that carry gas: a network holds one fluid, so a gas in any of its pieces at save time
-    /// says it. A network empty throughout is taken to carry a liquid.
-    /// </summary>
     public static HashSet<string> CarryingGas(SnapshotDocument snapshot)
     {
         HashSet<string> gases = [.. snapshot.Gases ?? []];
@@ -96,11 +74,9 @@ internal static class PipeHeadLifts
         return [.. snapshot.PipeNetworks().Where(network => network.Overlaps(holdingGas)).SelectMany(network => network)];
     }
 
-    /// <summary>A pipe's highest point of its curve; a pump's, junction's or buffer's where it stands.</summary>
     private static double TopOf(BuildableDocument piece) =>
         (piece.Curve is { Count: > 0 } curve ? curve.Max(point => point.Location.Z) : piece.Position!.Z) / CentimetresPerMetre;
 
-    /// <summary>How high a pipe's end is beside a building: of its two ends, the nearer one.</summary>
     public static double EndBeside(BuildableDocument pipe, PositionDocument? building)
     {
         if (pipe.Curve is not { Count: > 0 } curve)

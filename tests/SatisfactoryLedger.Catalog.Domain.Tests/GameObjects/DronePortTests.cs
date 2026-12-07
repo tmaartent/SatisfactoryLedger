@@ -2,13 +2,12 @@ using SatisfactoryLedger.Catalog.Domain.GameObjects;
 
 namespace SatisfactoryLedger.Catalog.Domain.Tests.GameObjects;
 
-/// <summary>The drone port from the Docs file (BR-A16): what a trip costs, and the fuels a drone can burn with their energy.</summary>
+[Trait("Rule", "BR-A16")]
 public class DronePortTests
 {
     private static readonly ItemId RocketFuel = ItemId.Of("Desc_PackagedRocketFuel_C");
     private static readonly ItemId Battery = ItemId.Of("Desc_Battery_C");
 
-    // As the Docs file has it: 24,000 MJ a trip and 6 MJ per metre; packaged rocket fuel 7,200 MJ.
     private static DronePort DronePort() =>
         Domain.GameObjects.DronePort.Create(DronePortId.Of("Build_DroneStation_C"), "Drone Port", 24_000, 6, [new DroneFuel(RocketFuel, 7_200)]);
 

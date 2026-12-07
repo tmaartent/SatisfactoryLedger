@@ -70,7 +70,6 @@ describe('map model', () => {
   });
 
   it('places a position in metres, with north up', () => {
-    // The game's y grows southwards; the map's latitude grows upwards.
     expect(toMapPoint({ x: 12345, y: -50000, z: 900 })).toEqual([500, 123.45]);
   });
 
@@ -136,7 +135,6 @@ describe('map model', () => {
   });
 
   it('follows a bend through the middle of its curve, not the straight line', () => {
-    // Leaves along +x, arrives along +y: halfway along the Hermite curve it's at (62.5, 37.5) cm.
     const bend = [point(0, 0, [100, 0], [100, 0]), point(100, 100, [0, 100], [0, 100])];
 
     const line = sampleCurve(bend);
@@ -163,7 +161,6 @@ describe('map model', () => {
       { className: footprint.id, position, yaw },
       new Map([[footprint.id, footprint]]),
     );
-  // The extent of a building's shapes on the map, in metres: [south, north] and [west, east].
   const extent = (rings: [number, number][][]) => extentOf(rings.flat());
   const extentOf = (corners: [number, number][]) => ({
     lat: [Math.min(...corners.map((c) => c[0])), Math.max(...corners.map((c) => c[0]))].map(
@@ -179,12 +176,10 @@ describe('map model', () => {
   });
 
   it('turns a footprint with its building', () => {
-    // A quarter turn: its 10 m now run along x, its 8 m along y.
     expect(extent(shapes(origin, 90, constructor))).toEqual({ lat: [-4, 4], lng: [-5, 5] });
   });
 
   it('keeps a footprint that sticks out to one side where it is', () => {
-    // A miner covers y −5 to 9 m in its own coordinates; the game's y grows southwards, the map's latitude upwards.
     const miner: FootprintDocument = {
       id: 'Build_MinerMk1_C',
       minX: -300,
@@ -200,7 +195,6 @@ describe('map model', () => {
   });
 
   it("draws each of a building's boxes as seen from above, not the rectangle around them", () => {
-    // A cross of two boxes: 20 by 4 metres along x, and along y.
     const box = {
       minZ: 0,
       maxZ: 400,
@@ -231,7 +225,6 @@ describe('map model', () => {
   });
 
   it('draws a box tilted up as the ground it covers', () => {
-    // 10 m long, 2 m wide and 2 m high, tilted a quarter around its y axis: from above it's 2 by 2 metres.
     const tilted: FootprintDocument = {
       id: 'Build_Tilted_C',
       minX: -500,
@@ -268,16 +261,37 @@ describe('map model', () => {
     );
   });
 
-  it('describes what flows through a pipe in the model, against what it carries at most', () => {
-    expect(
-      describePipeFlow(
-        { id: 'pipe', perMinute: { Desc_Water_C: 60 }, ofNetwork: false, capacity: 300 },
-        name,
-      ),
-    ).toBe('Water 60 of 300 m³/min');
+  describe('what flows through a pipe in the model (BR-A6)', () => {
+    it('describes what flows through a pipe in the model, against what it carries at most', () => {
+      expect(
+        describePipeFlow(
+          { id: 'pipe', perMinute: { Desc_Water_C: 60 }, ofNetwork: false, capacity: 300 },
+          name,
+        ),
+      ).toBe('Water 60 of 300 m³/min');
+    });
+
+    it('describes what the network of a pipe inside it takes in, as the model takes a network as one', () => {
+      expect(
+        describePipeFlow(
+          { id: 'pipe', perMinute: { Desc_Water_C: 300 }, ofNetwork: true, capacity: 600 },
+          name,
+        ),
+      ).toBe('its network takes in Water 300 m³/min');
+    });
   });
 
-  describe('a drone port in the model', () => {
+  describe("a pipe's head lift in the model (BR-A22)", () => {
+    it('says how much head lift a pipe has to spare', () => {
+      expect(describeHeadLift(5.7)).toBe('5.7 m to spare');
+    });
+
+    it('says how far a pipe climbs above its head lift', () => {
+      expect(describeHeadLift(-4.3)).toBe('4.3 m short: fluid may not get across');
+    });
+  });
+
+  describe('a drone port in the model (BR-A16)', () => {
     const port = {
       id: 'port',
       className: 'Build_DroneStation_C',
@@ -297,23 +311,6 @@ describe('map model', () => {
         describeDronePort({ ...port, burns: null, supplied: 0, noDroneRefuels: true }, name),
       ).toBe('No drone refuels here: its PackagedRocketFuel burns nothing');
     });
-  });
-
-  it('describes what the network of a pipe inside it takes in, as the model takes a network as one', () => {
-    expect(
-      describePipeFlow(
-        { id: 'pipe', perMinute: { Desc_Water_C: 300 }, ofNetwork: true, capacity: 600 },
-        name,
-      ),
-    ).toBe('its network takes in Water 300 m³/min');
-  });
-
-  it('says how much head lift a pipe has to spare (BR-A22)', () => {
-    expect(describeHeadLift(5.7)).toBe('5.7 m to spare');
-  });
-
-  it('says how far a pipe climbs above its head lift (BR-A22)', () => {
-    expect(describeHeadLift(-4.3)).toBe('4.3 m short: fluid may not get across');
   });
 
   it('draws the rectangle for an arrangement blue, and the one for 3D yellow, so it says which page opens (asked 2026-11-24)', () => {
@@ -488,6 +485,17 @@ describe('map model', () => {
         expect(
           mapExtent(art, off([], [[point(0, 0, [0, 0], [0, 0]), point(0, 4000, [0, 0], [0, 0])]])),
         ).toEqual([
+          [-40 - MapMargin, -10],
+          [5, 10],
+        ]);
+      });
+
+      it("reaches past a large world's belts, with more points than a call takes arguments", () => {
+        const longBelt = Array.from({ length: 300_000 }, (_, i) =>
+          point(0, i === 0 ? 4000 : 0, [0, 0], [0, 0]),
+        );
+
+        expect(mapExtent(art, off([], [longBelt]))).toEqual([
           [-40 - MapMargin, -10],
           [5, 10],
         ]);

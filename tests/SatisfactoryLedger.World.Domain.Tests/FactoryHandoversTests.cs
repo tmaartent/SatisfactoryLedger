@@ -4,20 +4,11 @@ using SatisfactoryLedger.World.Domain.Tracing;
 
 namespace SatisfactoryLedger.World.Domain.Tests;
 
-/// <summary>
-/// A factory's handovers (decided 2026-11-11, card 3). The inputs side: per item, what arrives over its inputs, what it
-/// needs from outside at 100%, how short it is, and where what arrives comes from. The outputs side: per item, what
-/// leaves now and at 100%, where it goes, what its receivers would take, what's sunk, and what can't leave (BR-A18).
-/// </summary>
 public class FactoryHandoversTests
 {
     private static readonly Guid Ours = Guid.Parse("00000000-0000-0000-0000-0000000000a1");
     private static readonly Guid Theirs = Guid.Parse("00000000-0000-0000-0000-0000000000b2");
 
-    /// <summary>
-    /// The handovers of the factory of <paramref name="machines"/>: they're ours, the machines in
-    /// <paramref name="theirs"/> another factory's, and every other machine no factory's.
-    /// </summary>
     private static FactoryHandovers Handovers(
         WorldGraph world,
         TestReadings readings,
@@ -58,10 +49,6 @@ public class FactoryHandoversTests
         Assert.Equal((Items.IronOre, 30.0, 60.0), (ore.Item, ore.Arriving, ore.Need));
     }
 
-    /// <summary>
-    /// smelter A (another factory's) and smelter B (no factory's) each send 15 ingots onto belts that merge onto the one
-    /// into our constructor.
-    /// </summary>
     private static WorldGraph Merging() => new TestWorld()
         .Machine("smelter A", Items.IronOre, 30, Items.IronIngot, 30).Belt("from A")
         .Machine("smelter B", Items.IronOre, 30, Items.IronIngot, 30).Belt("from B")
@@ -73,6 +60,7 @@ public class FactoryHandoversTests
         .Into("from A", Items.IronIngot, 15).Into("from B", Items.IronIngot, 15).Into("ingots", Items.IronIngot, 30);
 
     [Fact]
+    [Trait("Rule", "BR-A19")]
     public void Machines_of_another_factory_are_a_source_of_that_factory_with_the_machines_it_starts_at()
     {
         IncomingSource source = Only(Handovers(Merging(), MergingReadings(), ["constructor"], theirs: ["smelter A"])).Sources
@@ -83,6 +71,7 @@ public class FactoryHandoversTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A19")]
     public void Machines_of_no_factory_are_one_source_of_no_factory()
     {
         IncomingSource source = Only(Handovers(Merging(), MergingReadings(), ["constructor"])).Sources.Single();
@@ -92,6 +81,7 @@ public class FactoryHandoversTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A19")]
     public void Sources_come_most_first()
     {
         IncomingItem ingots = Only(Handovers(
@@ -104,6 +94,7 @@ public class FactoryHandoversTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A19")]
     public void A_building_is_a_source_on_its_own_by_its_class()
     {
         WorldGraph world = new TestWorld()
@@ -119,9 +110,9 @@ public class FactoryHandoversTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A19")]
     public void A_belt_that_starts_at_nothing_brings_it_from_nowhere()
     {
-        // A loose belt shared with another smelter, so it isn't ours.
         WorldGraph world = new TestWorld()
             .Belt("loose", 120).Splitter("split").Belt("to us", 120).Belt("to them", 120)
             .Machine("smelter", Items.IronOre, 60, Items.IronIngot, 60).Machine("their smelter", Items.IronOre, 60, Items.IronIngot, 60)
@@ -140,13 +131,9 @@ public class FactoryHandoversTests
         [.. item.Sources.Select(source => (source.Kind, source.Owner, Math.Round(source.PerMinute, 4)))];
 
     [Fact]
+    [Trait("Rule", "BR-A19")]
     public void A_loop_upstream_of_its_inputs_is_followed_once_from_each_input()
     {
-        // Another factory's smelter A and smelter B of no factory each bring 30 ingots into a loop: merge, x1, split 2,
-        // x2, merge 2, y, split and back to merge. Our constructor 2 takes 20 off it at split 2, constructor 1 takes 40
-        // at split. Each walk follows the loop until it comes back to where it passed, so from constructor 1 it reaches
-        // smelter A only through x2 (16 of A, 24 of B), and from constructor 2 smelter B only through back (15 of A, 5
-        // of B).
         WorldGraph world = new TestWorld()
             .Machine("smelter A", Items.IronOre, 30, Items.IronIngot, 30).Belt("a", 120)
             .Machine("smelter B", Items.IronOre, 30, Items.IronIngot, 30).Belt("b", 120)
@@ -168,10 +155,9 @@ public class FactoryHandoversTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A19")]
     public void Inputs_sharing_one_line_upstream_get_the_same_sources_as_each_alone()
     {
-        // Another factory's smelter A brings 20 and smelter B of no factory 10 onto one line, split evenly to our two
-        // constructors.
         WorldGraph world = new TestWorld()
             .Machine("smelter A", Items.IronOre, 30, Items.IronIngot, 30).Belt("a", 120)
             .Machine("smelter B", Items.IronOre, 30, Items.IronIngot, 30).Belt("b", 120)
@@ -192,10 +178,8 @@ public class FactoryHandoversTests
         Assert.Equal(left, right);
     }
 
-    // Short: what it would need more at 100% than arrives now and its sources could bring more (decided 2026-11-11).
-    // In the worlds below our smelter or constructor asks 100 a minute and 60 arrive, unless said otherwise.
-
     [Fact]
+    [Trait("Rule", "BR-A19")]
     public void What_its_sources_have_to_spare_can_come_when_the_line_has_room()
     {
         WorldGraph world = new TestWorld()
@@ -208,6 +192,7 @@ public class FactoryHandoversTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A19")]
     public void A_full_belt_on_the_way_lets_nothing_more_through()
     {
         WorldGraph world = new TestWorld()
@@ -221,9 +206,9 @@ public class FactoryHandoversTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A19")]
     public void The_tightest_room_on_the_way_decides()
     {
-        // The miner has 60 to spare; the belt has room for 20 more.
         WorldGraph world = new TestWorld()
             .Miner("miner", Items.IronOre, 120).Belt("ore", 80).Machine("smelter", Items.IronOre, 100, Items.IronIngot, 100)
             .Connect("miner", "ore", "smelter").Build();
@@ -234,9 +219,9 @@ public class FactoryHandoversTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A19")]
     public void Sources_sharing_a_narrow_belt_share_its_room()
     {
-        // Two smelters of another factory, each with 30 to make more, merge onto a belt with room for 30 more.
         WorldGraph world = new TestWorld()
             .Machine("smelter A", Items.IronOre, 60, Items.IronIngot, 60).Belt("a", 120)
             .Machine("smelter B", Items.IronOre, 60, Items.IronIngot, 60).Belt("b", 120)
@@ -254,10 +239,9 @@ public class FactoryHandoversTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A19")]
     public void Each_of_its_inputs_takes_what_its_own_line_can_bring()
     {
-        // A splitter sends another factory's ingots to two of our constructors, each line with room for 20 more; the
-        // smelter could make 60 more. Both ask 100, so 200 in all, and 60 arrive.
         WorldGraph world = new TestWorld()
             .Machine("smelter", Items.IronOre, 120, Items.IronIngot, 120).Belt("ingots", 400).Splitter("split").Belt("left", 50).Belt("right", 50)
             .Machine("constructor L", Items.IronIngot, 100, Items.IronPlate, 50).Machine("constructor R", Items.IronIngot, 100, Items.IronPlate, 50)
@@ -273,10 +257,6 @@ public class FactoryHandoversTests
         Assert.Equal(100, ingots.Short(), 4);
     }
 
-    /// <summary>
-    /// Another factory's smelter runs flat out onto a full line; a splitter sends 60 to us and 30 over the overflow to
-    /// <paramref name="end"/>.
-    /// </summary>
     private static WorldGraph Overflowing(decimal roomToUs, Func<TestWorld, TestWorld> end) =>
         end(new TestWorld()
             .Machine("smelter", Items.IronOre, 90, Items.IronIngot, 90).Belt("line", 90).Splitter("split")
@@ -287,6 +267,7 @@ public class FactoryHandoversTests
         .Running("smelter").Into("line", Items.IronIngot, 90).Into("to us", Items.IronIngot, 60).Into("overflow", Items.IronIngot, 30);
 
     [Fact]
+    [Trait("Rule", "BR-A19")]
     public void What_overflows_into_a_sink_could_come_instead()
     {
         WorldGraph world = Overflowing(roomToUs: 100, world => world.Sink("end"));
@@ -297,6 +278,7 @@ public class FactoryHandoversTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A19")]
     public void What_overflows_into_a_sink_could_come_only_as_far_as_its_line_has_room()
     {
         WorldGraph world = Overflowing(roomToUs: 10, world => world.Sink("end"));
@@ -307,6 +289,7 @@ public class FactoryHandoversTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A19")]
     public void What_another_machine_takes_is_not_there_to_take()
     {
         WorldGraph world = Overflowing(roomToUs: 100, world => world.Machine("end", Items.IronIngot, 30, Items.IronRod, 30));
@@ -316,7 +299,6 @@ public class FactoryHandoversTests
         Assert.Equal(40, ingots.Short(), 4);
     }
 
-    /// <summary>A station unloading 30 ore a minute (BR-A9) onto a belt to our smelter, <paramref name="via"/> what's between.</summary>
     private static IncomingItem FromStation(decimal stock, Func<TestWorld, TestWorld> world, Func<TestReadings, TestReadings> readings, params string[] via)
     {
         WorldGraph built = world(new TestWorld()
@@ -327,18 +309,20 @@ public class FactoryHandoversTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A17")]
+    [Trait("Rule", "BR-A19")]
     public void A_station_could_bring_more_as_far_as_its_stock_lasts_half_an_hour()
     {
-        // 1,200 ore last 30 minutes at 40 a minute: 10 more than the 30 it brings.
         IncomingItem ore = FromStation(1200, world => world, readings => readings);
 
         Assert.Equal(60, ore.Short(), 4);
     }
 
     [Fact]
+    [Trait("Rule", "BR-A17")]
+    [Trait("Rule", "BR-A19")]
     public void The_stock_of_the_containers_a_station_unloads_into_counts_with_its_own()
     {
-        // 2,400 ore last 30 minutes at 80 a minute: 50 more than the 30 it brings.
         IncomingItem ore = FromStation(
             1200,
             world => world.Belt("unloading", 600).Container("buffer", (Items.IronOre, 1200)),
@@ -350,10 +334,9 @@ public class FactoryHandoversTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A19")]
     public void Its_own_machines_are_no_outside_supply()
     {
-        // Our smelter A and smelter B of no factory each make 15 of their 30 ingots; our constructor asks 90, less the 30
-        // smelter A makes. Only smelter B's 15 could come more.
         WorldGraph world = new TestWorld()
             .Machine("smelter A", Items.IronOre, 30, Items.IronIngot, 30).Belt("from A")
             .Machine("smelter B", Items.IronOre, 30, Items.IronIngot, 30).Belt("from B")
@@ -366,6 +349,7 @@ public class FactoryHandoversTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A19")]
     public void A_shortfall_within_a_hundredth_of_a_percent_of_the_need_is_none()
     {
         WorldGraph world = new TestWorld()
@@ -377,11 +361,8 @@ public class FactoryHandoversTests
         Assert.Equal(0, ore.Short());
     }
 
-    // The outputs side. In the worlds below our constructor makes 40 plates a minute at 100%.
-
     private static OutgoingItem Leaving(FactoryHandovers handovers) => Assert.Single(handovers.Outputs);
 
-    /// <summary>Our constructor's plates go over a belt to <paramref name="end"/>, which <paramref name="world"/> adds.</summary>
     private static WorldGraph PlatesTo(string end, Func<TestWorld, TestWorld> world) => world(new TestWorld()
             .Machine("constructor", Items.IronIngot, 60, Items.IronPlate, 40).Belt("plates"))
         .Connect("constructor", "plates", end).Build();
@@ -399,9 +380,9 @@ public class FactoryHandoversTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A18")]
     public void What_its_own_machines_take_of_what_it_makes_does_not_leave_at_full_speed()
     {
-        // Our assembler takes 30 of the 40 plates; the rest goes on to a sink.
         WorldGraph world = new TestWorld()
             .Machine("constructor", Items.IronIngot, 60, Items.IronPlate, 40).Belt("plates").Splitter("split")
             .Belt("to assembler").Machine("assembler", Items.IronPlate, 30, Items.ReinforcedIronPlate, 5)
@@ -415,6 +396,7 @@ public class FactoryHandoversTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A18")]
     public void What_its_own_machines_take_all_of_does_not_leave()
     {
         WorldGraph world = PlatesTo("assembler", world => world.Machine("assembler", Items.IronPlate, 40, Items.ReinforcedIronPlate, 5));
@@ -423,6 +405,7 @@ public class FactoryHandoversTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A18")]
     public void What_leaves_into_a_container_of_its_own_is_what_flows_into_it()
     {
         WorldGraph world = PlatesTo("box", world => world.Container("box"));
@@ -435,6 +418,7 @@ public class FactoryHandoversTests
     private static OutgoingDestination GoesTo(FactoryHandovers handovers) => Assert.Single(Leaving(handovers).Destinations);
 
     [Fact]
+    [Trait("Rule", "BR-A18")]
     public void What_reaches_a_machine_of_another_factory_goes_to_that_factory()
     {
         WorldGraph world = PlatesTo("assembler", world => world.Machine("assembler", Items.IronPlate, 30, Items.ReinforcedIronPlate, 5));
@@ -445,6 +429,7 @@ public class FactoryHandoversTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A18")]
     public void What_reaches_a_machine_no_factory_has_goes_to_no_factory()
     {
         WorldGraph world = PlatesTo("assembler", world => world.Machine("assembler", Items.IronPlate, 30, Items.ReinforcedIronPlate, 5));
@@ -455,6 +440,7 @@ public class FactoryHandoversTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A18")]
     public void What_reaches_an_awesome_sink_is_sunk()
     {
         WorldGraph world = PlatesTo("sink", world => world.Sink("sink"));
@@ -465,6 +451,7 @@ public class FactoryHandoversTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A18")]
     public void What_reaches_a_consumer_that_uses_it_up_goes_to_that_consumer_by_its_building()
     {
         WorldGraph world = PlatesTo("portal", world => world.Sink("portal"));
@@ -475,9 +462,9 @@ public class FactoryHandoversTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A18")]
     public void What_reaches_any_other_consumer_goes_to_storage_and_is_not_sunk()
     {
-        // A station that loads, say: it stores what it gets.
         WorldGraph world = PlatesTo("station", world => world.Sink("station"));
 
         OutgoingItem plates = Leaving(Handovers(world, Sending(20), ["constructor"]));
@@ -486,9 +473,9 @@ public class FactoryHandoversTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A18")]
     public void A_belt_that_goes_nowhere_takes_it_nowhere()
     {
-        // Shared with another constructor, so the belt isn't ours.
         WorldGraph world = new TestWorld()
             .Machine("constructor", Items.IronIngot, 60, Items.IronPlate, 40).Belt("plates")
             .Machine("their constructor", Items.IronIngot, 60, Items.IronPlate, 40).Belt("theirs")
@@ -502,6 +489,7 @@ public class FactoryHandoversTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A18")]
     public void Where_it_goes_comes_most_first()
     {
         WorldGraph world = new TestWorld()
@@ -516,6 +504,7 @@ public class FactoryHandoversTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A18")]
     public void Its_receivers_would_take_what_their_recipes_ask_for_at_100_percent()
     {
         WorldGraph world = new TestWorld()
@@ -530,6 +519,7 @@ public class FactoryHandoversTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A18")]
     public void A_receiver_that_does_not_use_the_item_asks_for_none_of_it()
     {
         WorldGraph world = PlatesTo("rods", world => world.Machine("rods", Items.IronIngot, 30, Items.IronRod, 15));
@@ -538,6 +528,7 @@ public class FactoryHandoversTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A18")]
     public void A_sink_or_a_container_asks_for_nothing_in_particular()
     {
         WorldGraph world = new TestWorld()
@@ -552,6 +543,7 @@ public class FactoryHandoversTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A18")]
     public void A_generator_asks_for_its_fuel_and_its_water()
     {
         WorldGraph world = new TestWorld()
@@ -567,6 +559,7 @@ public class FactoryHandoversTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A18")]
     public void A_receiver_is_counted_once_however_many_lines_lead_to_it()
     {
         WorldGraph world = new TestWorld()
@@ -580,6 +573,8 @@ public class FactoryHandoversTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A16")]
+    [Trait("Rule", "BR-A18")]
     public void A_drone_port_asks_for_the_fuel_its_drones_burn()
     {
         WorldGraph world = new TestWorld()
@@ -592,10 +587,6 @@ public class FactoryHandoversTests
         Assert.Equal(2, batteries.ReceiversNeed, 4);
     }
 
-    /// <summary>
-    /// Our 16 plates split: 10 to an assembler that asks 30 and runs at 80%, the 6 others to a sink. A constructor of no
-    /// factory brings the assembler the other 14 of the 24 it takes.
-    /// </summary>
     private static OutgoingItem SharingAnAssembler()
     {
         WorldGraph world = new TestWorld()
@@ -614,21 +605,23 @@ public class FactoryHandoversTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A18")]
     public void Others_bring_its_receivers_what_they_take_now_less_what_it_brings_them()
     {
         Assert.Equal(14, SharingAnAssembler().OthersBring, 4);
     }
 
     [Fact]
+    [Trait("Rule", "BR-A18")]
     public void Its_receivers_are_short_of_what_they_would_take_more_at_100_percent_from_all_sources_together()
     {
         Assert.Equal(6, SharingAnAssembler().Short, 4);
     }
 
     [Fact]
+    [Trait("Rule", "BR-A18")]
     public void What_its_output_blocked_machines_would_make_more_at_100_percent_cannot_leave()
     {
-        // Blocked at a quarter of its 40 plates.
         WorldGraph world = PlatesTo("box", world => world.Container("box"));
 
         OutgoingItem plates = Leaving(Handovers(world, Sending(10).Into("box", Items.IronPlate, 10).Blocked("constructor", Items.IronPlate, 0.25), ["constructor"]));
@@ -637,6 +630,7 @@ public class FactoryHandoversTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A18")]
     public void What_leaves_reaches_each_end_of_its_lines_per_item()
     {
         WorldGraph world = new TestWorld()

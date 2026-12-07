@@ -2,7 +2,6 @@
   <h1>{{ loaded(snapshot)?.sessionName ?? 'World' }}</h1>
   @if (id()) {
     <span class="spacer"></span>
-    <!-- As defining a factory in 3D does: no button (asked 2026-11-23). -->
     <span class="muted how"
       ><mat-icon inline>view_in_ar</mat-icon> Hold shift and drag to see an area in 3D, or ctrl to
       arrange its factories</span
@@ -29,7 +28,6 @@
     [class.with-intro]="!id()"
   ></div>
   @if (id()) {
-    <!-- On a touch screen, with no keys to hold: select an area to open (asked 2026-11-24, ADR-0033). -->
     <button
       mat-mini-fab
       class="area-select"
@@ -64,7 +62,6 @@
     </div>
   }
   <div class="legend" [class.open]="legendOpen()">
-    <!-- On a phone it covers the map: folded behind this button (asked 2026-11-24); elsewhere always open. -->
     <button
       mat-icon-button
       class="legend-toggle"
@@ -101,7 +98,6 @@
 </div>
 
 @if (id(); as id) {
-  <!-- The overview of the findings, first in the sidebar (asked 2026-11-23): a count clicked shows its buildings. -->
   <ng-template appSidebarTab="info" label="Info" icon="info" [order]="-1">
     <section class="info">
       @if (analysis.error(); as error) {
@@ -117,11 +113,9 @@
         <p class="muted">
           Click a count to show those buildings on the map; click it again to show all.
         </p>
-        <!-- What the snapshot holds, as the findings page said it before it went (asked 2026-11-23). -->
         @if (loaded(snapshot); as shown) {
           <h3>What it holds</h3>
           <app-what-it-holds [counts]="shown.counts" />
-          <!-- What the import couldn't take in, as the findings page warned of it (until 2026-11-23). -->
           @if (shown.unknownRecipes.length > 0) {
             <h3>Recipes the catalog doesn't know</h3>
             <p class="muted">Import a newer Docs file in the Catalog, then the save again.</p>
@@ -154,7 +148,6 @@
     </section>
   </ng-template>
 
-  <!-- The factories, in the sidebar (asked 2026-11-22): picking one highlights it; picked again, none is. -->
   <ng-template appSidebarTab="factories" label="Factories" icon="factory">
     <nav class="factories" aria-label="Factories">
       @for (factory of factoryOptions(); track factory.factoryId) {
@@ -181,7 +174,6 @@
     </nav>
   </ng-template>
 
-  <!-- The world's runs of the optimal arrangement (asked 2026-11-25): it was reached only by drawing an area. -->
   <ng-template appSidebarTab="arrangements" label="Arrangements" icon="grid_view" [order]="0.1">
     <nav class="arrangements" aria-label="Arrangements">
       @if (arrangements.error(); as error) {
@@ -208,10 +200,6 @@
     </nav>
   </ng-template>
 }
-<!--
-  The resource nodes by kind (asked 2026-11-23): a row per resource, a cell per purity from impure to pure, each the
-  node's pin head. A click hides that kind on the map, or shows it again; a shown kind is edged in its purity's colour.
--->
 <ng-template appSidebarTab="nodes" label="Resource nodes" icon="landscape" [order]="2">
   <section class="node-kinds">
     <div class="all">
@@ -257,7 +245,6 @@
   </section>
 </ng-template>
 @if (id(); as id) {
-  <!-- The supply the findings page listed before it went, in the sidebar (asked 2026-11-23); an entry clicked is focused on the map. -->
   <ng-template appSidebarTab="unused" label="Unused supply" icon="savings" [order]="0.2">
     <section class="supply">
       <p class="muted">

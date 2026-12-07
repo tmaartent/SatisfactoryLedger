@@ -27,7 +27,6 @@ import { problemMessage } from '../shared/problem';
 import { GameIcon } from '../shared/game-icon';
 import { loaded } from '../shared/loaded';
 
-/** The game data (ADR-0005), the resource nodes (ADR-0015) and the map art (ADR-0020): their imports, and what's in them. */
 @Component({
   selector: 'app-catalog-page',
   imports: [
@@ -61,7 +60,6 @@ export class CatalogPage {
   protected readonly lastImport = signal<ImportResponse | null>(null);
   protected readonly search = signal('');
 
-  /** What the last import changed, per kind. */
   protected readonly importCounts = computed(() => {
     const i = this.lastImport();
     if (!i) return [];
@@ -115,13 +113,11 @@ export class CatalogPage {
     if (file) await this.run(() => this.api.invoke(importResourceNodes, { body: { file } }));
   }
 
-  /** The game's map picture: it replaces the one before, and shows under the world map from then on. */
   protected async importMapArt(files: FileList | null): Promise<void> {
     const file = files?.item(0);
     if (file) await this.run(() => this.api.invoke(importMapArt, { body: { file } }));
   }
 
-  /** The game's icons: they replace the ones before, and show beside names from then on (the names reload them). */
   protected async importIcons(files: FileList | null): Promise<void> {
     const file = files?.item(0);
     if (file) await this.run(() => this.api.invoke(importIcons, { body: { file } }));

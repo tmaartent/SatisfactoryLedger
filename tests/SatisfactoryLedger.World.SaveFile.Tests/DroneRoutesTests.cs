@@ -2,10 +2,7 @@ using SatisfactoryLedger.World.Domain;
 
 namespace SatisfactoryLedger.World.SaveFile.Tests;
 
-/// <summary>
-/// A drone's route from what the save says (BR-A16): where its home port and the paired port stand, and how long its
-/// latest trips took. No fixture has a drone flying between two ports yet, so these use the save's values directly.
-/// </summary>
+[Trait("Rule", "BR-A16")]
 public class DroneRoutesTests
 {
     private static readonly BuildableId Paired = BuildableId.Of("Persistent_Level:PersistentLevel.Build_DroneStation_C_2");
@@ -13,7 +10,6 @@ public class DroneRoutesTests
     [Fact]
     public void The_distance_between_two_ports_is_measured_flat_in_metres()
     {
-        // 3,000 m east and 4,000 m north, and 200 m higher: the game leaves the height out.
         SavedDroneRoute? route = DroneRoutes.Of(new SavedPosition(0, 0, 0), (Paired, new SavedPosition(300_000, 400_000, 20_000)), [300f]);
 
         Assert.Equal((Paired, 5_000m), (route!.Paired, route.DistanceMetres));

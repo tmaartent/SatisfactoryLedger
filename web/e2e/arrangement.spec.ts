@@ -1,12 +1,17 @@
 import { Page } from '@playwright/test';
 
 import { factory, snapshot } from './api';
-import { covered, dragOver, expect, inView, noSidewaysScroll, pages, test, touch } from './test';
+import {
+  tabLiesOverPage,
+  dragOver,
+  expect,
+  inView,
+  noSidewaysScroll,
+  pages,
+  test,
+  touch,
+} from './test';
 
-/**
- * The optimal arrangement page (step 91, ADR-0033): on a touch screen the area and the parts to keep out are selected
- * with the select button, then named; with a mouse, with shift and ctrl held.
- */
 test.describe('the optimal arrangement', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto(pages.arrangement);
@@ -29,7 +34,6 @@ test.describe('the optimal arrangement', () => {
   });
 
   test('opens on the area to arrange, its map in view without scrolling', async ({ page }) => {
-    // Step 100: the map lay below the introduction, the settings and the runs, and showed the whole world.
     await inView(page, '.leaflet-container');
     const area = page.locator('.leaflet-overlay-pane path, .leaflet-overlay-pane canvas').first();
     await expect(area).toBeAttached();
@@ -47,7 +51,6 @@ test.describe('the optimal arrangement', () => {
     await page.getByRole('button', { name: 'Select an area' }).tap();
     await dragOver(page, '.leaflet-container', [0.4, 0.4], [0.6, 0.6]);
 
-    // The area came with the page, so a part of it can be kept out.
     await expect(page.locator('.area-choices button')).toHaveText([/Area/, /Keep out/, /Cancel/]);
     await inView(page, '.area-choices');
   });
@@ -68,7 +71,6 @@ test.describe('the optimal arrangement', () => {
   });
 });
 
-/** What the tests read of a Leaflet map the page made. */
 interface CaughtMap {
   getBounds(): Record<'getWest' | 'getEast' | 'getNorth' | 'getSouth', () => number>;
   panBy(by: [number, number]): void;
@@ -77,15 +79,10 @@ interface CaughtMap {
 
 declare global {
   interface Window {
-    /** The page's Leaflet maps, oldest first, as catchMaps hears of them. */
     maps: CaughtMap[];
   }
 }
 
-/**
- * Each Leaflet map a page makes, caught as it's made, so a test can read what it shows: the maps draw on a canvas, with
- * nothing in the page to measure. Leaflet sets window.L as it loads, and an init hook then hears of every map.
- */
 async function catchMaps(page: Page): Promise<void> {
   await page.addInitScript(() => {
     window.maps = [];
@@ -110,13 +107,11 @@ interface WorldRectangle {
   y1: number;
 }
 
-/** What the page's last map shows, in the world's centimetres, as an area is given; nothing before it's made. */
 function shown(page: Page): Promise<WorldRectangle | null> {
   return page.evaluate(() => {
     const maps = window.maps;
     if (maps.length === 0) return null;
     const view = maps[maps.length - 1].getBounds();
-    // A map point is [-y, x] in metres (toMapPoint).
     return {
       x0: view.getWest() * 100,
       x1: view.getEast() * 100,
@@ -126,7 +121,6 @@ function shown(page: Page): Promise<WorldRectangle | null> {
   });
 }
 
-/** How wide the page's last map shows the world, in centimetres; 0 before it's made. */
 const width = async (page: Page) => {
   const view = await shown(page);
   return view ? view.x1 - view.x0 : 0;
@@ -139,7 +133,6 @@ const within = (inner: WorldRectangle, outer: WorldRectangle | null) =>
   inner.y0 >= outer.y0 &&
   inner.y1 <= outer.y1;
 
-/** Two runs of the test world's arrangement, a short way apart: the recording has none. */
 const runs = {
   near: { id: 'run-near', area: { x0: 243000, y0: -199500, x1: 255000, y1: -193000 } },
   west: { id: 'run-west', area: { x0: 238000, y0: -192000, x1: 244000, y1: -187000 } },
@@ -178,7 +171,6 @@ function summary(run: { id: string; area: WorldRectangle }, requestedAt: string)
   };
 }
 
-/** Answers the world's runs, newest first (the near one, then the one to the west), and each run. */
 async function answerRuns(page: Page): Promise<void> {
   const summaries = [
     summary(runs.near, '2026-11-25T14:00:00Z'),
@@ -188,7 +180,6 @@ async function answerRuns(page: Page): Promise<void> {
     route.fulfill({ json: summaries }),
   );
   for (const run of summaries) {
-    // Its one factory on a plot in the middle of its area.
     const { x0, y0, x1, y1 } = run.area;
     const plot = {
       x0: (x0 * 3 + x1) / 4,
@@ -215,7 +206,6 @@ async function answerRuns(page: Page): Promise<void> {
   }
 }
 
-/** Presses with shift held on the map and drags a little, still pressed: with a mouse, how an area is drawn. */
 async function startShiftDrag(page: Page): Promise<() => Promise<void>> {
   const box = (await page.locator('.leaflet-container').boundingBox())!;
   await page.keyboard.down('Shift');
@@ -228,10 +218,6 @@ async function startShiftDrag(page: Page): Promise<() => Promise<void>> {
   };
 }
 
-/**
- * Step 105 (asked 2026-11-25, on an Android phone): the map in view on arriving, a run's area shown when it's picked, a
- * factory picked zoomed to, and selecting an area only for a new run.
- */
 test.describe('the optimal arrangement and its runs', () => {
   test.beforeEach(async ({ page }) => {
     await catchMaps(page);
@@ -262,7 +248,6 @@ test.describe('the optimal arrangement and its runs', () => {
     await expect.poll(async () => within(runs.west.area, await shown(page))).toBe(true);
     const view = (await shown(page))!;
     const { area } = runs.west;
-    // Within 50 m of its middle.
     expect(Math.abs((view.x0 + view.x1) / 2 - (area.x0 + area.x1) / 2)).toBeLessThan(5000);
     expect(Math.abs((view.y0 + view.y1) / 2 - (area.y0 + area.y1) / 2)).toBeLessThan(5000);
   });
@@ -272,7 +257,6 @@ test.describe('the optimal arrangement and its runs', () => {
   }) => {
     await page.goto(pages.arrangement);
     await expect.poll(() => width(page)).toBeGreaterThan(0);
-    // Away from it first: the test world's factory stands in the area the page opens on.
     await page.evaluate(() => {
       const maps = window.maps;
       maps[maps.length - 1].panBy([300, 200]);
@@ -280,9 +264,8 @@ test.describe('the optimal arrangement and its runs', () => {
     await page.getByRole('button', { name: 'Factories', exact: true }).click();
     await page.locator('.factories .factory', { hasText: 'Iron Plates' }).click();
 
-    if (covered(page)) await expect(page.locator('app-sidebar .tab')).toBeHidden();
+    if (tabLiesOverPage(page)) await expect(page.locator('app-sidebar .tab')).toBeHidden();
     else await expect(page.locator('app-sidebar .tab')).toBeVisible();
-    // Its name, at its middle, in the middle of the map: within a tenth of the map's size.
     await expect(async () => {
       await inView(page, '.factory-label.picked');
       const map = (await page.locator('.leaflet-container').boundingBox())!;
@@ -304,7 +287,6 @@ test.describe('the optimal arrangement and its runs', () => {
 
     if (await touch(page)) await expect(select).toBeHidden();
     else {
-      // With a mouse, shift and a drag only pans the map while a run is shown.
       const letGo = await startShiftDrag(page);
       await expect(hint).toBeHidden();
       await letGo();
@@ -321,13 +303,8 @@ test.describe('the optimal arrangement and its runs', () => {
   });
 });
 
-/** A miner outside the area, whose existing belt comes into the area at its west edge. */
 const miner = 'Persistent_Level:PersistentLevel.Build_MinerMk2_C_1';
 
-/**
- * A run with one supply line of iron ore: from the miner outside the area to Smelting, on the floor, and running on from
- * a splitter under Smelting to Iron Plates. Iron Plates is the second factory on the line.
- */
 async function answerLine(page: Page): Promise<void> {
   const run = { id: 'run-line', area: runs.near.area };
   const at = (x: number) => ({ x, y: -196000, z: 0 });
@@ -377,7 +354,6 @@ async function answerLine(page: Page): Promise<void> {
   );
 }
 
-/** How strongly the map draws the existing belt outside the area, dotted; null while there's none. */
 function wayOpacity(page: Page): Promise<number | null> {
   return page.evaluate(() => {
     const maps = window.maps;
@@ -390,10 +366,6 @@ function wayOpacity(page: Page): Promise<number | null> {
   });
 }
 
-/**
- * Step 106 (asked 2026-11-25): a factory picked lights up its sources outside the area too, along the existing belts
- * there, not only its belts on the floor up to the area's edge.
- */
 test.describe('the optimal arrangement, its sources outside the area', () => {
   test.beforeEach(async ({ page }) => {
     await catchMaps(page);
@@ -409,17 +381,11 @@ test.describe('the optimal arrangement, its sources outside the area', () => {
     await page.getByRole('button', { name: 'Factories', exact: true }).click();
     await page.locator('.factories .factory', { hasText: 'Iron Plates' }).click();
 
-    // Picked: its name shows on the map.
     await expect(page.locator('.factory-label.picked')).toContainText('Iron Plates');
     await expect.poll(() => wayOpacity(page)).toBe(0.8);
   });
 });
 
-/**
- * Step 109 (asked 2026-11-25): a run's belt floor in 3D in the map's place, as the area's 3D view, with its levels in a
- * tab of the sidebar, instead of a pop-up over the page.
- */
-/** The Map or 3D toggle: a radio of the group. */
 const viewToggle = (page: Page, name: 'Map' | '3D') =>
   page.getByRole('radiogroup', { name: 'Map or 3D' }).getByRole('radio', { name, exact: true });
 
@@ -453,12 +419,10 @@ test.describe('the optimal arrangement in 3D', () => {
   test('picks the levels to show in a Levels tab, there only while the 3D view is', async ({
     page,
   }) => {
-    // Open already with a mouse; on a touch screen it's tapped open.
     if (await touch(page)) await page.getByRole('button', { name: 'Levels', exact: true }).click();
     await expect(page.getByRole('checkbox', { name: 'Level 0 (floor)' })).toBeChecked();
     await page.getByRole('button', { name: 'None', exact: true }).click();
     await expect(page.getByRole('checkbox', { name: 'Level 0 (floor)' })).not.toBeChecked();
-    // Closed first: where the open tab lies over the page, it lies over the toggle too.
     await page.getByRole('button', { name: 'Levels', exact: true }).click();
 
     await viewToggle(page, 'Map').click();

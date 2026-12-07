@@ -1,11 +1,5 @@
 namespace SatisfactoryLedger.Assistant.Evals.Running;
 
-/// <summary>What a run is asked to do, from the command line.</summary>
-/// <param name="Case">Only this case: a try, not a run to commit (the guardrail refuses a run without every case).</param>
-/// <param name="Volume">The AppHost's Ollama volume; found by its name when left out.</param>
-/// <param name="Results">Where to write the run; the committed folder when left out.</param>
-/// <param name="Baseline">Also write the run's pass rates as the new baseline, on purpose.</param>
-/// <param name="Regrade">Grade this committed run anew by the current checks instead, without the model.</param>
 internal sealed record RunOptions(
     string? Case = null,
     int Repeats = 3,
@@ -29,7 +23,6 @@ internal sealed record RunOptions(
                             with --baseline, its pass rates become the baseline
         """;
 
-    /// <returns>The options; none when the arguments ask for help or aren't understood.</returns>
     public static RunOptions? Parse(IReadOnlyList<string> args)
     {
         var options = new RunOptions();

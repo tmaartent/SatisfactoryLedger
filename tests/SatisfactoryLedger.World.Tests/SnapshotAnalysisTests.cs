@@ -7,7 +7,10 @@ using MachineLimit = SatisfactoryLedger.World.Contracts.Analysis.MachineLimit;
 
 namespace SatisfactoryLedger.World.Tests;
 
-/// <summary>The findings of a snapshot (BR-A9, BR-A11 to A13), as the API gives them, for the test world.</summary>
+[Trait("Rule", "BR-A9")]
+[Trait("Rule", "BR-A11")]
+[Trait("Rule", "BR-A12")]
+[Trait("Rule", "BR-A13")]
 public class SnapshotAnalysisTests
 {
     private static readonly AnalysisResponse Analysis = SnapshotAnalysis.For(Document, TestWorldAnalysis);
@@ -15,7 +18,6 @@ public class SnapshotAnalysisTests
     [Fact]
     public void The_summary_counts_the_machines_by_how_they_run()
     {
-        // Smelter B, constructor C and the packager run fully; smelter A is blocked; constructor D has no input.
         Assert.Equal(new AnalysisSummary(Machines: 5, Running: 3, Starved: 1, OutputBlocked: 1, NoRecipe: 0), Analysis.Summary);
     }
 
@@ -24,7 +26,6 @@ public class SnapshotAnalysisTests
     {
         PipeFlowFinding pipe = Assert.Single(Analysis.PipeFlows, flow => flow.Id == Id("Build_Pipeline_C_2147257932"));
 
-        // From the water extractor to the packager, which takes 60 m³ a minute.
         Assert.Equal((false, 60.0, 300.0), (pipe.OfNetwork, pipe.PerMinute["Desc_Water_C"], pipe.Capacity));
     }
 
@@ -33,7 +34,6 @@ public class SnapshotAnalysisTests
     {
         PipeFlowFinding pipe = Assert.Single(Analysis.PipeFlows, flow => flow.Id == Id("Build_PipelineMK2_C_2147409670"));
 
-        // Past the pump: its network takes in 300 m³ a minute, over the pipe before the pump.
         Assert.Equal((true, 300.0), (pipe.OfNetwork, pipe.PerMinute["Desc_Water_C"]));
     }
 
@@ -88,7 +88,6 @@ public class SnapshotAnalysisTests
     [Fact]
     public void A_source_of_unknown_rate_says_what_it_supplies_and_whether_its_stock_lasts()
     {
-        // The packager's canister container is empty now: assumed supplied, and its stock tells nothing.
         UnknownSupplyFinding container = Assert.Single(Analysis.UnknownSupply, supply => supply.Id == Id("Build_StorageContainerMk2_C_2147239114"));
 
         Assert.Equal(60, container.Delivered["Desc_FluidCanister_C"]);
@@ -97,9 +96,9 @@ public class SnapshotAnalysisTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A10")]
     public void A_source_or_destination_that_rounds_to_nothing_on_the_page_is_not_listed()
     {
-        // Per minute, unrounded: what the factory page shows to 0.0001 a minute (BR-A10), and leaves out at 0 (#52).
         (string Name, double PerMinute)[] handovers = [("smelter", 12.34567), ("next to nothing", 0.00004), ("just enough", 0.00005)];
 
         Assert.Equal(

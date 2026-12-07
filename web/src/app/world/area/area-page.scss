@@ -5,7 +5,6 @@
 }
 
 .stage {
-  // The scene's background, read by the page when it starts.
   --scene: var(--mat-sys-surface-container-lowest);
   position: relative;
   height: calc(100dvh - 230px);
@@ -16,14 +15,10 @@
   touch-action: none;
 }
 
-// The select button above the canvas only: the maps lift it over Leaflet's panes, but here that would put it over the
-// toolbar when the view is scrolled under it.
 .stage button.area-select {
   z-index: 1;
 }
 
-// The choices for a box drawn stand beside it, where the finger let go (choicesAt), not at the top or the bottom of the
-// view as on the maps: on a phone the view is higher than what's in sight, and they could lie off the screen.
 .stage .area-choices {
   bottom: auto;
   left: 50%;
@@ -31,14 +26,12 @@
   transform: translateX(-50%);
 }
 
-// While defining on a touch screen, the legend leaves room for the select button in the top right corner.
 @media (hover: none) {
   .status-legend {
     right: 64px;
   }
 }
 
-// Inside a factory's page, the overview above it and its input and output below.
 .stage.embedded {
   height: 65dvh;
 }
@@ -65,7 +58,6 @@
     vertical-align: middle;
   }
 
-  // A belt, lift or pipe: a short thick line.
   .line {
     display: inline-block;
     width: 14px;
@@ -88,7 +80,6 @@
     display: none;
   }
 
-  // A touch screen: no pointer hovers, so it has no mouse to scroll or right-drag with.
   @media (hover: none) {
     .mouse {
       display: none;
@@ -118,7 +109,6 @@
     padding-left: 18px;
     font: var(--mat-sys-body-medium);
 
-    // With a mouse only; on a touch screen the hint in the view says how (asked 2026-11-24).
     @media (hover: none) {
       display: none;
     }
@@ -129,7 +119,6 @@
   }
 }
 
-// The factory's name while defining one, in the page's header, as on a factory's own page.
 .name {
   min-width: 0;
   padding: 4px 8px;
@@ -140,7 +129,6 @@
   font: var(--mat-sys-title-medium);
 }
 
-// The Factories tab: each factory with machines in the area, to open, edit or delete.
 .legend {
   ul {
     display: grid;
@@ -162,7 +150,6 @@
   }
 }
 
-// A factory's colour as an outline, the way its machines are drawn.
 .swatch {
   width: 12px;
   height: 12px;
@@ -178,7 +165,6 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  // Room for the slider's thumb at its end, which Material centres on the track's end: past the screen on a phone.
   padding-right: 12px;
   font: var(--mat-sys-body-medium);
 
@@ -188,14 +174,12 @@
   }
 }
 
-// A tab of the sidebar: the Info tab, and the Factories tab.
 .panel {
   display: grid;
   align-content: start;
   gap: 8px;
   padding: 4px 16px 16px;
 
-  // The building's icon beside its name, in the middle of the line.
   h2 {
     display: flex;
     align-items: center;
@@ -224,7 +208,6 @@
     overflow-wrap: anywhere;
   }
 
-  // An item with its icon: the two stay on one line.
   .item {
     white-space: nowrap;
   }
@@ -234,7 +217,6 @@
   color: var(--mat-sys-on-surface-variant);
 }
 
-// Under why a held-back machine runs as it does, before what it holds.
 .explain {
   margin-bottom: 12px;
 }
@@ -254,7 +236,6 @@
     color: #4caf50;
   }
 
-  // The map's red for a bottleneck (BR-A12).
   &.bottleneck {
     color: #ef5350;
   }
@@ -274,7 +255,6 @@
     padding-left: 20px;
   }
 
-  // As high as an item's icon beside it.
   .power-icon {
     width: 20px;
     height: 20px;

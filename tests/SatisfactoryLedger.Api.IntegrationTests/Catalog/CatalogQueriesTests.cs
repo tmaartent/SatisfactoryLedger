@@ -1,12 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
 
-// This namespace has its own CatalogRecipe (the API's JSON), and types in the current namespace win over
-// `using` imports. An alias makes clear these are the contract's types.
 using Contracts = SatisfactoryLedger.Catalog.Contracts;
 
 namespace SatisfactoryLedger.Api.IntegrationTests.Catalog;
 
-/// <summary>What other modules ask the Catalog (Catalog.Contracts), against a real catalog in PostgreSQL.</summary>
 public sealed class CatalogQueriesTests(LedgerApiFactory api) : IAsyncLifetime
 {
     private readonly HttpClient _client = api.CreateClient();
@@ -107,6 +104,7 @@ public sealed class CatalogQueriesTests(LedgerApiFactory api) : IAsyncLifetime
         Assert.NotEmpty(constructor.Volumes);
     }
 
+    [Trait("Rule", "BR-A8")]
     [Fact]
     public async Task A_generator_is_found_by_its_class_name_with_its_power_and_fuels()
     {
@@ -121,6 +119,7 @@ public sealed class CatalogQueriesTests(LedgerApiFactory api) : IAsyncLifetime
         Assert.Contains(new Contracts.CatalogGeneratorFuel("Desc_NuclearFuelRod_C", 750_000, "Desc_Water_C", "Desc_NuclearWaste_C", 50), plant.Fuels);
     }
 
+    [Trait("Rule", "BR-A16")]
     [Fact]
     public async Task A_drone_port_is_found_by_its_class_name_with_its_trip_cost_and_fuels()
     {
@@ -133,6 +132,24 @@ public sealed class CatalogQueriesTests(LedgerApiFactory api) : IAsyncLifetime
         Contracts.CatalogDronePort port = Assert.Single(ports);
         Assert.Equal((24_000m, 6m), (port.TripEnergyMegajoules, port.TripEnergyPerMetreMegajoules));
         Assert.Contains(new Contracts.CatalogDroneFuel("Desc_PackagedRocketFuel_C", 7_200), port.Fuels);
+    }
+
+    [Trait("Rule", "BR-A7")]
+    [Fact]
+    public async Task What_a_building_with_an_inventory_holds_is_found_by_its_class_name_in_slots_or_cubic_metres()
+    {
+        await using AsyncServiceScope scope = api.Services.CreateAsyncScope();
+        var catalog = scope.ServiceProvider.GetRequiredService<Contracts.ICatalogQueries>();
+
+        IReadOnlyList<Contracts.CatalogStorage> storages = await catalog.GetStoragesAsync(
+            ["Build_StorageContainerMk1_C", "Build_IndustrialTank_C", "Build_ConstructorMk1_C"], TestContext.Current.CancellationToken);
+
+        Assert.Equal(
+            [
+                new Contracts.CatalogStorage("Build_IndustrialTank_C", Slots: 0, FluidCubicMetres: 2400),
+                new Contracts.CatalogStorage("Build_StorageContainerMk1_C", Slots: 24, FluidCubicMetres: 0),
+            ],
+            storages.OrderBy(storage => storage.Id, StringComparer.Ordinal));
     }
 
     [Fact]

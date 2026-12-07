@@ -2,20 +2,13 @@ using SatisfactoryLedger.World.Domain.Arrangement;
 
 namespace SatisfactoryLedger.World.Domain.Tests.Arrangement;
 
-/// <summary>
-/// The belts between arranged factories, routed on the floor below them (decided 2026-11-18): at right angles, from a
-/// lift under one factory to a lift under the other, never crossing seen from above. Belts may stack, and a stack keeps
-/// its order; a lift takes its square on the levels it runs through. A belt that can't get through cleanly may cross
-/// another where one turns, or part from a stack swapped, as a last resort (step 102). One that can't even so is reported.
-/// </summary>
-/// <remarks>The tests' plots are one square each, without roads, so a plot is a square.</remarks>
+[Trait("Rule", "BR-O2")]
 public class BeltRouterTests
 {
     private static BeltRouting Route(
         GridRectangle area, Dictionary<string, GridRectangle> places, ArrangementLink[] links, int levels = 16, Dictionary<string, GridRectangle>? spots = null) =>
         BeltRouter.Route(new BeltFloor(1, 1, 0, 0, levels), area, places, links, spots ?? []);
 
-    /// <summary>The belt's level on a square of one of its straight runs.</summary>
     private static int LevelAt(RoutedBelt belt, FloorSquare square)
     {
         for (int run = 0; run < belt.Levels.Count; run++)
@@ -55,7 +48,6 @@ public class BeltRouterTests
             new() { ["smelting"] = new(0, 0, 1, 1), ["plates"] = new(6, 4, 1, 1), ["wire"] = new(3, 0, 1, 1), ["cable"] = new(4, 0, 1, 1) },
             [new ArrangementLink("smelting", "plates", Belts: 1), new ArrangementLink("wire", "cable", Belts: 1)]);
 
-        // Wire's and cable's lifts stand in the way east; a way round them is as short as north then east, with more turns.
         RoutedBelt belt = routing.Belts.Single(belt => belt.From == "smelting");
         Assert.Equal((10, 3), (Length(belt), belt.Corners.Count));
     }
@@ -87,8 +79,6 @@ public class BeltRouterTests
     [Fact]
     public void A_belt_never_passes_a_lift_on_the_levels_it_takes()
     {
-        // The short link goes first, on the floor: its lifts rise from there up to the factories, through every level,
-        // and close the only row.
         BeltRouting routing = Route(
             new GridRectangle(0, 0, 6, 1),
             new() { ["smelting"] = new(0, 0, 1, 1), ["ingots"] = new(2, 0, 1, 1), ["rods"] = new(3, 0, 1, 1), ["plates"] = new(5, 0, 1, 1) },
@@ -101,9 +91,6 @@ public class BeltRouterTests
     [Fact]
     public void A_belt_passes_under_a_factory_s_lift_below_the_level_its_belt_leaves_at()
     {
-        // Step 102 (decided 2026-11-25): a lift under a factory rises from its belt's level to the factory. Assemblers'
-        // belt crosses over the short north-south one, so it runs a level up, and its lift at (2, 2) leaves the floor
-        // level free. The long belt north runs straight through under it.
         BeltRouting routing = Route(
             new GridRectangle(0, 0, 8, 7),
             new()
@@ -123,8 +110,6 @@ public class BeltRouterTests
     [Fact]
     public void A_belt_passes_over_a_spot_s_lift_above_the_level_its_belt_comes_in_at()
     {
-        // Step 102 (decided 2026-11-25): a lift at an extractor or a station runs down from its belt's level to the
-        // ground. The miner's belt to the station takes the floor level of the only row; the long belt passes above.
         BeltRouting routing = Route(
             new GridRectangle(0, 0, 6, 1),
             new() { ["smelting"] = new(0, 0, 1, 1), ["plates"] = new(5, 0, 1, 1) },
@@ -140,7 +125,6 @@ public class BeltRouterTests
     [Fact]
     public void A_belt_crosses_over_another_where_both_run_straight_on_another_level()
     {
-        // Smelting west, plates east, ingots north, rods south: the two links cross in the middle (decided 2026-11-18).
         BeltRouting routing = Route(
             new GridRectangle(0, 0, 3, 3),
             new() { ["smelting"] = new(0, 1, 1, 1), ["plates"] = new(2, 1, 1, 1), ["ingots"] = new(1, 2, 1, 1), ["rods"] = new(1, 0, 1, 1) },
@@ -154,7 +138,6 @@ public class BeltRouterTests
     [Fact]
     public void Belts_never_cross_on_one_level_one_that_cannot_go_around_is_reported()
     {
-        // As above, under a ceiling of one level.
         BeltRouting routing = Route(
             new GridRectangle(0, 0, 3, 3),
             new() { ["smelting"] = new(0, 1, 1, 1), ["plates"] = new(2, 1, 1, 1), ["ingots"] = new(1, 2, 1, 1), ["rods"] = new(1, 0, 1, 1) },
@@ -165,7 +148,6 @@ public class BeltRouterTests
         Assert.Single(routing.Unrouted);
     }
 
-    /// <summary>Lifts close every way along the middle row but one, where the belt from the north turns twice.</summary>
     private static readonly Dictionary<string, GridRectangle> AroundATurn = new()
     {
         ["smelting"] = new(0, 1, 1, 1), ["plates"] = new(4, 1, 1, 1), ["ingots"] = new(1, 2, 1, 1), ["rods"] = new(2, 0, 1, 1),
@@ -181,8 +163,6 @@ public class BeltRouterTests
     [Fact]
     public void A_straight_belt_crosses_another_where_that_one_turns_only_as_a_last_resort_on_another_level()
     {
-        // Ingots to rods, the shorter, goes first: down from the north, east along the middle row, south again. Smelting
-        // to plates along the middle row can't get by without crossing it where it turns (step 102, decided 2026-11-25).
         BeltRouting routing = Route(new GridRectangle(0, 0, 5, 3), AroundATurn, AroundATurnLinks);
 
         RoutedBelt smelting = routing.Belts.Single(belt => belt.From == "smelting");
@@ -206,8 +186,6 @@ public class BeltRouterTests
     [Fact]
     public void A_turning_belt_crosses_a_straight_one_only_as_a_last_resort_on_another_level()
     {
-        // Smelting to plates runs along the middle row. Ingots, north of it, can only reach rods, south-east, by turning
-        // east on the middle row and south again: crossing smelting's belt where it turns. Lifts close every other way.
         BeltRouting routing = Route(
             new GridRectangle(0, 0, 4, 3),
             new()
@@ -229,7 +207,6 @@ public class BeltRouterTests
     [Fact]
     public void A_clean_way_goes_before_a_shorter_one_that_crosses_as_a_last_resort()
     {
-        // As the straight belt above, with a free row along the north: smelting goes round by it, twice as far.
         BeltRouting routing = Route(new GridRectangle(0, 0, 5, 4), AroundATurn, AroundATurnLinks);
 
         RoutedBelt smelting = routing.Belts.Single(belt => belt.From == "smelting");
@@ -241,8 +218,6 @@ public class BeltRouterTests
     [Fact]
     public void Two_belts_in_a_stack_part_swapped_only_as_a_last_resort_on_another_level()
     {
-        // Lifts close the north and south rows between the corners: both long belts stack along the middle row, the one
-        // from the south-west on its south side. It leaves north, the other south, so they part swapped (step 102).
         BeltRouting routing = Route(
             new GridRectangle(0, 0, 5, 3),
             new()
@@ -260,7 +235,6 @@ public class BeltRouterTests
         RoutedBelt ingots = routing.Belts.Single(belt => belt.From == "ingots");
         FloorSquare crossing = Assert.Single(smelting.LastResortCrossings.Concat(ingots.LastResortCrossings));
         Assert.Empty(routing.Unrouted);
-        // Where they join the stack or leave it: along it, a stack keeps its order.
         Assert.Contains(crossing, new[] { new FloorSquare(0, 1), new FloorSquare(4, 1) });
         Assert.NotEqual(LevelAt(smelting, crossing), LevelAt(ingots, crossing));
     }
@@ -268,9 +242,6 @@ public class BeltRouterTests
     [Fact]
     public void Two_belts_in_a_stack_never_swap_sides_one_crosses_over_the_other_outside_it()
     {
-        // The short links' lifts leave one gap in the middle, so the long belts must stack through it. Smelting (south-west)
-        // to plates (north-east) and ingots (north-west) to rods (south-east) would leave that stack swapped; instead
-        // ingots crosses over smelting's belt west of the gap, where both run straight (decided 2026-11-18).
         BeltRouting routing = Route(
             new GridRectangle(0, 0, 7, 3),
             new()
@@ -293,7 +264,6 @@ public class BeltRouterTests
     [Fact]
     public void Belts_stack_where_there_is_no_room_beside_them()
     {
-        // The short link's lifts take the bottom row in the middle: both belts of the long one pass above, stacked.
         BeltRouting routing = Route(
             new GridRectangle(0, 0, 6, 2),
             new() { ["smelting"] = new(0, 0, 1, 2), ["ingots"] = new(2, 0, 1, 1), ["rods"] = new(3, 0, 1, 1), ["plates"] = new(5, 0, 1, 2) },
@@ -306,7 +276,6 @@ public class BeltRouterTests
     [Fact]
     public void Belts_stacked_on_a_square_are_on_levels_of_their_own()
     {
-        // As above: both long belts pass over (2, 1) and (3, 1).
         BeltRouting routing = Route(
             new GridRectangle(0, 0, 6, 2),
             new() { ["smelting"] = new(0, 0, 1, 2), ["ingots"] = new(2, 0, 1, 1), ["rods"] = new(3, 0, 1, 1), ["plates"] = new(5, 0, 1, 2) },
@@ -384,7 +353,6 @@ public class BeltRouterTests
     [Fact]
     public void A_belt_from_a_spot_outside_the_area_leaves_the_floor_at_the_edge_facing_it()
     {
-        // The miner stands far west of the floor, level with its second row, as smelting in the east does.
         BeltRouting routing = Route(
             new GridRectangle(0, 0, 6, 4),
             new() { ["smelting"] = new(5, 1, 1, 1) },
@@ -421,7 +389,6 @@ public class BeltRouterTests
     [Fact]
     public void Pipes_stack_with_pipes()
     {
-        // As belts stack: the short link's lifts take the bottom row in the middle, both pipes pass above.
         BeltRouting routing = Route(
             new GridRectangle(0, 0, 6, 2),
             new() { ["water"] = new(0, 0, 1, 2), ["ingots"] = new(2, 0, 1, 1), ["rods"] = new(3, 0, 1, 1), ["refinery"] = new(5, 0, 1, 2) },
@@ -433,8 +400,6 @@ public class BeltRouterTests
     [Fact]
     public void A_pipe_never_joins_a_stack_of_belts()
     {
-        // The same squares, but a belt and a pipe: stackable pipeline supports and conveyor poles don't mix (decided
-        // 2026-11-18), so one of them can't get past.
         BeltRouting routing = Route(
             new GridRectangle(0, 0, 6, 2),
             new() { ["water"] = new(0, 0, 1, 2), ["ingots"] = new(2, 0, 1, 1), ["rods"] = new(3, 0, 1, 1), ["refinery"] = new(5, 0, 1, 2) },
@@ -448,7 +413,6 @@ public class BeltRouterTests
     [Fact]
     public void A_pipe_crosses_over_a_belt_where_both_run_straight_on_another_level()
     {
-        // Water west to the refinery east, ingots north to rods south: they cross in the middle (decided 2026-11-18).
         BeltRouting routing = Route(
             new GridRectangle(0, 0, 3, 3),
             new() { ["water"] = new(0, 1, 1, 1), ["refinery"] = new(2, 1, 1, 1), ["ingots"] = new(1, 2, 1, 1), ["rods"] = new(1, 0, 1, 1) },
@@ -473,14 +437,12 @@ public class BeltRouterTests
     private static SupplyLeg Leg(string from, string to, bool injection = false, int? onto = null, int? off = null) =>
         new(from, to, "Desc_OreIron_C", Pipe: false, 300, injection, Overflow: off is not null, onto, off);
 
-    /// <summary>A leg of a line running on past a factory, from a splitter on the leg into it.</summary>
     private static SupplyLeg RunOn(string from, string to, int off) =>
         new(from, to, "Desc_OreIron_C", Pipe: false, 300, Injection: false, Overflow: false, Off: off);
 
     private static BeltRouting RouteLines(GridRectangle area, Dictionary<string, GridRectangle> places, params SupplyLeg[] legs) =>
         BeltRouter.RouteLines(new BeltFloor(1, 1, 0, 0, 16), area, places, legs, new Dictionary<string, GridRectangle>());
 
-    /// <summary>The squares a belt passes, corner to corner.</summary>
     private static List<FloorSquare> Squares(RoutedBelt belt)
     {
         List<FloorSquare> squares = [belt.Corners[0]];
@@ -498,7 +460,6 @@ public class BeltRouterTests
     [Fact]
     public void A_top_up_belt_ends_on_the_lines_belt_before_the_factory_at_a_priority_merger()
     {
-        // The line runs east along the middle row to the smelters; more miners stand north of it (decided 2026-11-18).
         BeltRouting routing = RouteLines(
             new GridRectangle(0, 0, 10, 5),
             new() { ["miners"] = new(0, 2, 1, 1), ["smelters"] = new(9, 2, 1, 1), ["more"] = new(5, 4, 1, 1) },
@@ -517,8 +478,6 @@ public class BeltRouterTests
     [Fact]
     public void A_top_up_joins_the_line_anywhere_along_it_nearest_where_it_comes_from()
     {
-        // A long line east; the more miners stand by its start, far from the factory (2026-11-18: joins only near the
-        // factory found no room on short or crowded belts, and the top-up went up into the factory instead).
         BeltRouting routing = RouteLines(
             new GridRectangle(0, 0, 20, 5),
             new() { ["miners"] = new(0, 2, 1, 1), ["smelters"] = new(19, 2, 1, 1), ["more"] = new(3, 4, 1, 1) },
@@ -533,9 +492,6 @@ public class BeltRouterTests
     [Fact]
     public void A_top_up_boxed_out_of_its_line_is_laid_right_after_it_on_another_try()
     {
-        // Two shorter belts run beside the line, north and south, on the floor, so they're laid first: the top-up can't
-        // reach the line on its level, and falls back to the factory. On another try the line and its top-up go first
-        // (decided 2026-11-18), and the two cross over the top-up instead.
         BeltRouting routing = RouteLines(
             new GridRectangle(0, 0, 12, 7),
             new()
@@ -555,7 +511,6 @@ public class BeltRouterTests
     [Fact]
     public void A_top_ups_overflow_leaves_its_belt_at_a_smart_splitter()
     {
-        // The top-up comes down from the north onto the line; its overflow runs on west to a factory of its own.
         BeltRouting routing = RouteLines(
             new GridRectangle(0, 0, 10, 7),
             new() { ["miners"] = new(0, 2, 1, 1), ["smelters"] = new(9, 2, 1, 1), ["more"] = new(5, 6, 1, 1), ["plates"] = new(0, 4, 1, 1) },
@@ -573,7 +528,6 @@ public class BeltRouterTests
     [Fact]
     public void A_line_runs_on_past_a_factory_from_a_splitter_on_the_floor_not_from_the_factory()
     {
-        // The line runs east to the smelters; the plates are fed after them, south of the line (decided 2026-11-19).
         BeltRouting routing = RouteLines(
             new GridRectangle(0, 0, 10, 5),
             new() { ["miners"] = new(0, 2, 1, 1), ["smelters"] = new(9, 2, 1, 1), ["plates"] = new(6, 0, 1, 1) },
@@ -591,9 +545,6 @@ public class BeltRouterTests
     [Fact]
     public void A_line_runs_on_from_its_splitter_only_after_its_priority_merger()
     {
-        // The plates, fed after the smelters, stand south by the line's start; the top-up joins near its end. Split off
-        // before the merger, the plates would miss what the top-up brings: the splitter comes after it, and the top-up is
-        // laid first, though its way is longer (decided 2026-11-19).
         BeltRouting routing = RouteLines(
             new GridRectangle(0, 0, 13, 12),
             new() { ["miners"] = new(0, 2, 1, 1), ["smelters"] = new(12, 2, 1, 1), ["more"] = new(10, 11, 1, 1), ["plates"] = new(4, 0, 1, 1) },
@@ -614,8 +565,6 @@ public class BeltRouterTests
     [Fact]
     public void A_belt_to_a_spot_outside_leaves_the_floor_where_its_existing_belt_comes_in()
     {
-        // The miner stands far east, but its belt in the save comes in at the north edge, above the smelters
-        // (decided 2026-11-18): the belt leaves the floor there, not at the east edge facing the miner.
         BeltRouting routing = BeltRouter.Route(
             new BeltFloor(1, 1, 0, 0, 16),
             new GridRectangle(0, 0, 10, 5),
@@ -633,9 +582,6 @@ public class BeltRouterTests
     [Fact]
     public void A_belt_whose_existing_belt_comes_in_beyond_the_floor_runs_along_the_floor_to_the_edge_by_it()
     {
-        // The drawn area reaches past the floor (whole plots): the miner's belt comes in east of it, by the top rows. The
-        // belt runs along the floor to the edge there, not to the edge by the smelters (2026-11-18: it left by its
-        // factory, and the rest of the way was a line across the map).
         BeltRouting routing = BeltRouter.Route(
             new BeltFloor(1, 1, 0, 0, 16),
             new GridRectangle(0, 0, 10, 5),
@@ -653,8 +599,6 @@ public class BeltRouterTests
     [Fact]
     public void A_belt_that_cannot_get_through_is_routed_first_on_another_try()
     {
-        // Shortest first, ingots to rods runs straight over (2, 1), the only square of the plates' lift. Routed first,
-        // plates' belt goes its way and ingots' goes round below.
         BeltRouting routing = Route(
             new GridRectangle(0, 0, 5, 4),
             new() { ["ingots"] = new(1, 0, 1, 2), ["rods"] = new(3, 1, 1, 1), ["plates"] = new(2, 1, 1, 1), ["screws"] = new(0, 3, 1, 1) },

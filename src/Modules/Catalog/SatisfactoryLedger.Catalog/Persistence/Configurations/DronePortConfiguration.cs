@@ -16,7 +16,6 @@ internal sealed class DronePortConfiguration : IEntityTypeConfiguration<DronePor
         port.Property(p => p.TripEnergyPerMetreMegajoules);
         port.Property(p => p.IsInGame);
 
-        // Like a generator's fuels: one jsonb column, mapped through the private List<T> field.
         port.Ignore(p => p.Fuels);
         port.ComplexCollection<List<DroneFuel>, DroneFuel>(GeneratorConfiguration.FuelsField, fuel =>
         {

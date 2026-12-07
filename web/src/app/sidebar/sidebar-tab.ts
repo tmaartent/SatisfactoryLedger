@@ -2,11 +2,6 @@ import { DestroyRef, Directive, inject, input, OnInit, TemplateRef } from '@angu
 
 import { SidebarTabs } from './sidebar-tabs';
 
-/**
- * Declares a tab of the sidebar where its content is written, in the page's own template:
- * `<ng-template appSidebarTab="info" label="Info" icon="info">…</ng-template>`. The tab is there while the page is, and
- * its content keeps the page's bindings and styles, wherever the sidebar draws it.
- */
 @Directive({ selector: 'ng-template[appSidebarTab]' })
 export class SidebarTab implements OnInit {
   private readonly tabs = inject(SidebarTabs);

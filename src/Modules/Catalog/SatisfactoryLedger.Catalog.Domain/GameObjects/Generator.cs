@@ -2,16 +2,10 @@ using SatisfactoryLedger.Catalog.Domain.Import;
 
 namespace SatisfactoryLedger.Catalog.Domain.GameObjects;
 
-/// <summary>
-/// A power generator (BR-A8), as the Docs file has it: its power, the litres of supplemental fluid (water) it needs per
-/// megajoule, and per fuel the energy, supplemental fluid and byproduct. The World module turns these into rates.
-/// </summary>
 public class Generator : ICatalogEntry<Generator>
 {
-    // EF Core stores this field (it needs a mutable List<T>); the domain only hands out a read-only view.
     private List<GeneratorFuel> _fuels = [];
 
-    // EF Core can only pass scalar properties to a constructor; it fills _fuels afterwards.
     private Generator(GeneratorId id, string name, decimal powerMegawatts, decimal supplementalLitresPerMegajoule)
     {
         Id = id;
@@ -34,10 +28,8 @@ public class Generator : ICatalogEntry<Generator>
 
     public string Name { get; private set; }
 
-    /// <summary>At 100% clock speed.</summary>
     public decimal PowerMegawatts { get; private set; }
 
-    /// <summary>Litres of its supplemental fluid per megajoule it produces (1.6 for a nuclear plant); 0 when it needs none.</summary>
     public decimal SupplementalLitresPerMegajoule { get; private set; }
 
     public IReadOnlyList<GeneratorFuel> Fuels => _fuels;

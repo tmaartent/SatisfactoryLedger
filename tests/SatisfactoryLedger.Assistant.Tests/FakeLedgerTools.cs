@@ -4,7 +4,6 @@ using ModelContextProtocol.Server;
 
 namespace SatisfactoryLedger.Assistant.Tests;
 
-/// <summary>The ledger's trace tools as the MCP server names them, answering what <see cref="FakeLedger"/> holds.</summary>
 [McpServerToolType]
 internal sealed class FakeLedgerTools(FakeLedger ledger)
 {

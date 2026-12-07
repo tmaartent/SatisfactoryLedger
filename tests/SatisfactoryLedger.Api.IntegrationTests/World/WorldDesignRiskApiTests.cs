@@ -6,7 +6,6 @@ using SatisfactoryLedger.Api.IntegrationTests.Catalog;
 
 namespace SatisfactoryLedger.Api.IntegrationTests.World;
 
-/// <summary>GET /api/v1/world/snapshots/{id}/design-risks: what the Pipeline Manual says will fail in its pipe networks (#133).</summary>
 public sealed class WorldDesignRiskApiTests(LedgerApiFactory api) : IAsyncLifetime
 {
     private readonly HttpClient _client = api.CreateClient();

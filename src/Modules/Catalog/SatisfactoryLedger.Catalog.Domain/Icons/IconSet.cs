@@ -1,16 +1,10 @@
 namespace SatisfactoryLedger.Catalog.Domain.Icons;
 
-/// <summary>
-/// The game's icons (asked 2026-11-23), game data like the rest of the Catalog, from the player's own install through
-/// the map tool (ADR-0015, ADR-0032). One per descriptor: items, resources and the descriptors buildings are built from.
-/// There is one icon set at a time: an import replaces it whole.
-/// </summary>
 public sealed class IconSet
 {
     private const string BuildingPrefix = "Build_";
     private const string DescriptorPrefix = "Desc_";
 
-    // EF Core binds only scalar constructor parameters; it sets the icons afterwards.
     private IconSet(string gameVersion)
     {
         GameVersion = gameVersion;
@@ -37,10 +31,6 @@ public sealed class IconSet
 
     public IReadOnlyList<Icon> Icons { get; private init; } = [];
 
-    /// <summary>
-    /// The descriptor whose icon a class shows. An item or resource is its own descriptor. A building has none of its
-    /// own: the game shows the one it's built from, which it names alike (Build_ConstructorMk1_C, Desc_ConstructorMk1_C).
-    /// </summary>
     public static string DescriptorOf(string className)
     {
         ArgumentNullException.ThrowIfNull(className);

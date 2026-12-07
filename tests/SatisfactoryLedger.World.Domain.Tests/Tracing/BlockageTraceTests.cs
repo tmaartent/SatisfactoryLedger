@@ -3,11 +3,7 @@ using SatisfactoryLedger.World.Domain.Tracing;
 
 namespace SatisfactoryLedger.World.Domain.Tests.Tracing;
 
-/// <summary>
-/// Where an output blockage starts (decided 2026-11-20), the mirror of a shortage: from output-blocked machines,
-/// downstream along the item that can't leave, through consumers that are blocked themselves, to the first place that
-/// takes no more for a reason of its own.
-/// </summary>
+[Trait("Rule", "BR-A21")]
 public class BlockageTraceTests
 {
     private static BuildableId[] Ids(params string[] ids) => [.. ids.Select(BuildableId.Of)];
@@ -15,7 +11,6 @@ public class BlockageTraceTests
     [Fact]
     public void Consumers_running_at_full_speed_on_all_it_sends_are_too_few()
     {
-        // The smelter could make 60 ingots; the constructor takes 30 at full speed.
         WorldGraph world = new TestWorld()
             .Machine("smelter", Items.IronOre, 60, Items.IronIngot, 60).Belt("ingots").Machine("plates", Items.IronIngot, 30, Items.IronPlate, 20)
             .Connect("smelter", "ingots", "plates").Build();
@@ -87,7 +82,6 @@ public class BlockageTraceTests
     [Fact]
     public void A_machine_with_no_line_for_the_item_it_cannot_get_away_is_where_it_starts()
     {
-        // The blender's tanks have a belt; its gas has no pipe that carries it (decided 2026-11-22, Nitro Rocket Fuel).
         WorldGraph world = new TestWorld()
             .Machine("blender", [Items.Coal, Items.Water], [Items.NitrogenGas, Items.EmptyFluidTank]).BeltCarrying("tanks", (Items.EmptyFluidTank, 10))
             .Machine("packager", Items.EmptyFluidTank, Items.PackagedNitrogenGas)
@@ -115,7 +109,6 @@ public class BlockageTraceTests
     [Fact]
     public void Blocked_machines_the_trace_finds_no_start_for_are_unclear_not_left_out()
     {
-        // The box still has room, so nothing on the way explains the blockage the readings report.
         Inventory room = Inventory.OfSlots(1, new Dictionary<ItemId, decimal> { [Items.IronIngot] = 10 }, new Dictionary<ItemId, int> { [Items.IronIngot] = 100 });
         WorldGraph world = new TestWorld()
             .Machine("smelter", Items.IronOre, 30, Items.IronIngot, 30).Belt("ingots").Container("box", room)
@@ -198,7 +191,6 @@ public class BlockageTraceTests
     [Fact]
     public void A_generator_that_does_not_burn_the_item_is_nowhere_for_it_to_go()
     {
-        // The coal plant burns coal and water: the plates reach it, but it takes none of them, as a machine wouldn't.
         WorldGraph world = new TestWorld()
             .Machine("plates", Items.IronIngot, 30, Items.IronPlate, 20).Belt("to plant").Generator("coal plant", Items.Coal, 15, Items.Water, 45)
             .Connect("plates", "to plant", "coal plant").Build();

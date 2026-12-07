@@ -2,15 +2,11 @@ using SatisfactoryLedger.Catalog.Domain.GameObjects;
 
 namespace SatisfactoryLedger.Catalog.Domain.Tests.GameObjects;
 
-/// <summary>
-/// Generators from the Docs file (BR-A8): their power, the water they need per megajoule, and per fuel its energy and
-/// waste. The World module turns these into rates per minute (<c>GeneratorSnapshotTests</c>).
-/// </summary>
+[Trait("Rule", "BR-A8")]
 public class GeneratorTests
 {
     private static readonly ItemId Fuel = ItemId.Of("Desc_LiquidFuel_C");
 
-    // 250 MW; fuel has 0.75 MJ per litre, so 750 per cubic metre.
     private static Generator FuelGenerator() => Generator.Create(GeneratorId.Of("Build_GeneratorFuel_C"), "Fuel-Powered Generator", 250, 0,
         [new GeneratorFuel(Fuel, 750, null, null, 0)]);
 

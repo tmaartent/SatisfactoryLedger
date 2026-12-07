@@ -6,10 +6,7 @@ using static SatisfactoryLedger.World.Tests.TestWorldSnapshot;
 
 namespace SatisfactoryLedger.World.Tests;
 
-/// <summary>
-/// A factory with a generator among its machines (BR-W2, decided 2026-11-11), in the test world saved with a nuclear
-/// plant: rods from a container, water from a pipe network, its waste on a belt into a container.
-/// </summary>
+[Trait("Rule", "BR-W2")]
 public class GeneratorFactoryTests
 {
     private static readonly StoredFactory Power = new()
@@ -42,7 +39,6 @@ public class GeneratorFactoryTests
     [Fact]
     public void Its_preview_while_choosing_says_what_power_it_makes_as_an_output()
     {
-        // Asked 2026-11-24: power is what a generator puts out, beside the items that leave.
         FactoryPreview preview = FactoryTraces.Preview(
             WithGenerators, [NuclearPlant], WithGeneratorsAnalysis);
 
@@ -52,14 +48,12 @@ public class GeneratorFactoryTests
     [Fact]
     public void It_says_what_power_it_makes_now_and_at_100_percent()
     {
-        // A nuclear plant makes 2500 MW at 100% clock; this one runs at full power.
         Assert.Equal(new FactoryPower(2500, 2500), Analysis.Power);
     }
 
     [Fact]
     public void The_waste_its_plant_leaves_is_its_output()
     {
-        // 0.2 rods a minute leave 10 waste a minute.
         FactoryOutput waste = Assert.Single(Analysis.Output);
         Assert.Equal(("Desc_NuclearWaste_C", 10.0, 10.0), (waste.Item, waste.Now, waste.AtFullSpeed));
     }

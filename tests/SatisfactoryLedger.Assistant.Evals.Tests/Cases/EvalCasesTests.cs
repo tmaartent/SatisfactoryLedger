@@ -5,10 +5,6 @@ using SatisfactoryLedger.Assistant.Evals.Checks;
 
 namespace SatisfactoryLedger.Assistant.Evals.Tests.Cases;
 
-/// <summary>
-/// The cases are what they claim (ADR-0035): each world's trace, through the real MCP server and the Assistant's own
-/// explaining code, gives the starts the case expects. A model isn't asked: a fixed answer stands in for it (<see cref="PromptRecorder"/>).
-/// </summary>
 public class EvalCasesTests
 {
     public static TheoryData<string> Names => [.. EvalCases.All.Select(evalCase => evalCase.Name)];
@@ -49,7 +45,6 @@ public class EvalCasesTests
             oneStart.Select(evalCase => evalCase.Expected[0].CauseTerm).Order(StringComparer.Ordinal));
     }
 
-    /// <summary>Step 65's lessons, one start picked out of several and causes merged, need a finding with more than one start.</summary>
     [Fact]
     public void A_predictable_case_traces_one_finding_to_two_starts_with_causes_of_their_own()
     {

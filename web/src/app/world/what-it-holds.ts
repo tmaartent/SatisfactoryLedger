@@ -2,10 +2,6 @@ import { Component, input } from '@angular/core';
 
 import { SnapshotCounts } from '../api/models/snapshot-counts';
 
-/**
- * What a snapshot holds: how many machines, logistics, providers, consumers and connections, each said in words. Under
- * the overview on the map's Info tab (asked 2026-11-23); it was a tab of the findings page, gone since.
- */
 @Component({
   selector: 'app-what-it-holds',
   template: `

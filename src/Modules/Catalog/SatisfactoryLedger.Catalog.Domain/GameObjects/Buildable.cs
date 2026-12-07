@@ -2,10 +2,6 @@ using SatisfactoryLedger.Catalog.Domain.Import;
 
 namespace SatisfactoryLedger.Catalog.Domain.GameObjects;
 
-/// <summary>
-/// Anything the player places, with the name the game shows for it: a Freight Platform, not a train docking station.
-/// Every buildable class of the Docs file, whatever its section, so pages can name what the save holds.
-/// </summary>
 public class Buildable : ICatalogEntry<Buildable>
 {
     private Buildable(BuildableId id, string name)

@@ -13,7 +13,6 @@ using SatisfactoryLedger.World.Contracts.Analysis;
 
 namespace SatisfactoryLedger.Api.IntegrationTests.World;
 
-/// <summary>A snapshot's analysis, computed in the background after the import and stored (ADR-0017).</summary>
 public sealed class WorldAnalysisStorageTests(LedgerApiFactory api) : IAsyncLifetime
 {
     private readonly HttpClient _client = api.CreateClient();
@@ -28,10 +27,6 @@ public sealed class WorldAnalysisStorageTests(LedgerApiFactory api) : IAsyncLife
         return await _client.ImportSaveAsync(WorldClient.TestWorld);
     }
 
-    /// <summary>
-    /// A copy of an imported snapshot with an analysis in the given state, written straight to the database: the
-    /// worker isn't told about it, so it stays as it is until the API asks.
-    /// </summary>
     private async Task<Guid> CopyWithAnalysisAsync(Guid original, Func<Guid, StoredAnalysis> analysisFor)
     {
         await using AsyncServiceScope scope = api.Services.CreateAsyncScope();
@@ -138,7 +133,6 @@ public sealed class WorldAnalysisStorageTests(LedgerApiFactory api) : IAsyncLife
         });
         Guid failed = await CopyWithAnalysisAsync(imported.Id, id => new StoredAnalysis { SnapshotId = id, Status = AnalysisStatus.Failed, Error = "Restart" });
 
-        // A second API on the same database and broker: what a restart does.
         await using WebApplicationFactory<Program> restarted = api.WithWebHostBuilder(_ => { });
         HttpClient client = restarted.CreateClient();
 

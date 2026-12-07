@@ -3,7 +3,6 @@ import * as THREE from 'three';
 import { Position } from '../../shared/display';
 import { Box } from './area-model';
 
-/** The six sides of a box, as corner numbers (see Box): drawn as two triangles each. */
 const SIDES = [
   [0, 1, 3, 2],
   [4, 6, 7, 5],
@@ -13,11 +12,6 @@ const SIDES = [
   [1, 5, 7, 3],
 ];
 
-/**
- * A box as a three.js geometry, each corner placed in the scene by `at`. Each side faces away from the box's middle,
- * whatever `at` does: placing the game's height as the scene's y mirrors the box, which would turn its sides inside out,
- * and a material drawing one side only would leave out the walls in front.
- */
 export function boxGeometry(box: Box, at: (p: Position) => THREE.Vector3): THREE.BufferGeometry {
   const corners = box.map(at);
   const middle = corners

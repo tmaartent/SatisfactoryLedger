@@ -1,13 +1,14 @@
-// The map first, filling what the screen has left (asked 2026-11-25): the page is a column as high as the shell leaves
-// it (its toolbar of 64 px, and 24 px of padding above and below), and the map takes what the header and tools don't.
+$shell-toolbar-and-padding: 112px;
+$phone-shell-toolbar-padding-and-tab-bar: 127px;
+$above-leaflet-panes-and-controls: 1001;
+
 :host {
   display: flex;
   flex-direction: column;
-  height: calc(100dvh - 112px);
+  height: calc(100dvh - #{$shell-toolbar-and-padding});
   min-height: 420px;
 }
 
-// In the Settings tab: two fields a row, the switch and the solver's time each a row of their own.
 .settings {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -30,7 +31,6 @@
   }
 }
 
-// In the Factories tab: a row each, its colour beside its name; the picked one stands out (asked 2026-11-25).
 .factories {
   display: flex;
   flex-direction: column;
@@ -69,11 +69,9 @@
   }
 }
 
-// In the Info tab.
 .about {
   padding: 0 16px 16px;
 
-  // Room under the tab's header, as the other tabs have.
   ul {
     margin: 12px 0 0;
     padding-left: 18px;
@@ -122,15 +120,12 @@
   min-height: 0;
 }
 
-// The belt floor in 3D, over the map it takes the place of (asked 2026-11-25).
 .floor-3d {
   position: absolute;
   inset: 0;
-  // Above Leaflet's panes and controls (up to 1000).
-  z-index: 1001;
+  z-index: $above-leaflet-panes-and-controls;
   overflow: hidden;
   border-radius: 12px;
-  // The site's colours behind the scene, as the area's 3D view and the map frame have.
   --scene: var(--mat-sys-surface-container-lowest);
 
   app-belt-floor-3d {
@@ -138,7 +133,6 @@
   }
 }
 
-// As the area's 3D view says how, at its bottom left.
 .hint-3d {
   position: absolute;
   left: 12px;
@@ -186,7 +180,6 @@
 }
 
 .map {
-  // A finger's drag draws, so the browser mustn't take it to pan the page either.
   &.drawing {
     cursor: crosshair;
     touch-action: none;
@@ -198,17 +191,13 @@
   background: var(--mat-sys-surface-container-lowest);
 }
 
-// No keys to hold without a keyboard and mouse: the hint about shift and ctrl only shows where something hovers, as on
-// the world map. The select button on the map takes its place.
-// The introduction says how in either way: with keys, or with the select button on a touch screen.
 .touch {
   display: none;
 }
 
-// A phone: the shell's toolbar is 56 px, its padding 12 px above and 59 px below, room for the bar of tabs (app.scss).
 @media (max-width: 599px) {
   :host {
-    height: calc(100dvh - 127px);
+    height: calc(100dvh - #{$phone-shell-toolbar-padding-and-tab-bar});
     min-height: 360px;
   }
 }

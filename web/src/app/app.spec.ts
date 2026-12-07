@@ -27,7 +27,6 @@ describe('App', () => {
           { path: 'snapshots/:id/factories/:factoryId', component: EmptyPage },
           { path: 'catalog', component: EmptyPage },
         ]),
-        // The snapshots the picker above the sidebar lists.
         {
           provide: Api,
           useValue: {
@@ -60,7 +59,6 @@ describe('App', () => {
     return { fixture, element, sidebar: () => element.querySelector('.shell > app-sidebar') };
   }
 
-  /** The Explanation tab's code loads when it's first shown (@defer): load it now. */
   async function loadExplanation(fixture: Awaited<ReturnType<typeof render>>['fixture']) {
     const [deferred] = await fixture.getDeferBlocks();
     await deferred.render(DeferBlockState.Complete);
@@ -121,7 +119,6 @@ describe('App', () => {
 
   it("has the snapshot picker above the sidebar's tabs on a World page, naming the snapshot shown", async () => {
     const { fixture, sidebar } = await render('/snapshots/s1/map');
-    // Its code loads once the page is up (@defer): load it now.
     for (const deferred of await fixture.getDeferBlocks())
       await deferred.render(DeferBlockState.Complete);
     await fixture.whenStable();

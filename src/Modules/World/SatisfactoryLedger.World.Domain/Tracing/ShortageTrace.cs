@@ -2,24 +2,8 @@ using SatisfactoryLedger.World.Domain.Flow.Objects;
 
 namespace SatisfactoryLedger.World.Domain.Tracing;
 
-/// <summary>
-/// Where a shortage starts (decided 2026-11-20). From the starved machines asked about, each item they're short of is
-/// followed upstream along their lines:
-/// <list type="bullet">
-/// <item>a full belt, lift or pipe on the way is where it starts, and what's behind it isn't looked at;</item>
-/// <item>a producer starved itself is followed in turn, along the items it's short of;</item>
-/// <item>producers at full speed and sources giving all they can: if part of what they send goes to other machines, it's
-/// taken by others; otherwise there are too few producers, or the source is at its limit;</item>
-/// <item>a producer that can't get its output away, a station or container whose supply is unknown, a line from nothing,
-/// a machine without a recipe: each is a start of its own. A station counts only for the items the analysis has it
-/// deliver (decided 2026-11-22).</item>
-/// </list>
-/// Machines short of the same item are followed together, so a line they share is walked once.
-/// </summary>
 public static class ShortageTrace
 {
-    /// <param name="machines">The machines asked about; only the starved among them are traced.</param>
-    /// <param name="tiers">The game's belt, lift and pipe tiers, for what a full one needs; none, and it says nothing.</param>
     public static IReadOnlyList<TraceStart> From(
         WorldGraph world, FlowReadings readings, IReadOnlyCollection<BuildableId> machines, IReadOnlyCollection<TransportTier>? tiers = null)
     {
@@ -32,7 +16,6 @@ public static class ShortageTrace
         ];
         foreach (ItemId item in starved.SelectMany(m => m.Reading.StarvedOf.Keys).Distinct())
         {
-            // Starved machines that nothing found explains get an unclear start: a trace never leaves them out.
             List<BuildableId> group = [.. starved.Where(m => m.Reading.StarvedOf.ContainsKey(item)).Select(m => m.Id)];
             bool fresh = group.Exists(id => !followed.Contains((id, item)));
             int found = starts.Found;
@@ -165,18 +148,12 @@ public static class ShortageTrace
             }
         }
 
-        // What a starved machine or generator lacks of an item per minute: what it asks at its clock speed less the share it gets.
         double Missing(BuildableId id, ItemId item) =>
             world.Find(id) is { } starved && readings.Machine(id) is { } reading
                 ? Math.Round(starved.DemandOf(item).ToDouble() * (1 - reading.StarvedOf.GetValueOrDefault(item, 1)), 6)
                 : 0;
     }
 
-    /// <summary>
-    /// The lines into some machines, followed upstream through logistics for one item, to where they start: the
-    /// producers and sources of the item, a full belt (instead of what's behind it), belts that start at nothing, and
-    /// machines without a recipe at a line's start. Each buildable is walked once.
-    /// </summary>
     private sealed class UpstreamLine
     {
         private readonly WorldGraph _world;
@@ -211,7 +188,6 @@ public static class ShortageTrace
             return line;
         }
 
-        /// <returns>Whether the item can come from here: a source of it lies upstream.</returns>
         private bool Walk(BuildableId id)
         {
             if (!_walked.Add(id))
@@ -241,7 +217,6 @@ public static class ShortageTrace
                         brings |= Walk(from.Id);
                     }
 
-                    // A full belt limits all behind it: it's where the shortage starts, not what's behind it.
                     if (brings && _readings.IsBottleneck(id))
                     {
                         Sources.RemoveRange(sources, Sources.Count - sources);
@@ -253,13 +228,11 @@ public static class ShortageTrace
                 case Machine { Produces.Count: 0 }:
                     WithoutRecipe.Add(id);
                     return false;
-                // A station could unload anything: it brings the item only if the analysis has it deliver some.
                 case Provider provider:
                     return Source(
                         provider.Offer?.Item == _item
                         || (!provider.IsStation && provider.Stock.ContainsKey(_item))
                         || _readings.Delivered(id, _item) > TraceStarts.Tolerance);
-                // A machine its recipe's products; a generator its waste, only when some leaves it at its rate.
                 case { } producer:
                     return Source(producer.Makes(_item));
                 default:

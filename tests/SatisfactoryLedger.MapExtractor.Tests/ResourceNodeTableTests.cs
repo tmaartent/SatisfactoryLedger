@@ -1,6 +1,5 @@
 namespace SatisfactoryLedger.MapExtractor.Tests;
 
-/// <summary>From what the game's map says about a node to an entry of the node table (ADR-0015).</summary>
 public class ResourceNodeTableTests
 {
     private const string IronOre = "BlueprintGeneratedClass'/Game/FactoryGame/Resource/RawResources/OreIron/Desc_OreIron.Desc_OreIron_C'";
@@ -23,7 +22,6 @@ public class ResourceNodeTableTests
         Assert.Equal("Desc_OreIron_C", Single(Node()).Resource);
     }
 
-    // Unreal stores only values that differ from the default. 119 nodes store impure and 141 pure, so the default is normal.
     [Fact]
     public void A_node_without_a_stored_purity_is_normal()
     {
@@ -31,13 +29,18 @@ public class ResourceNodeTableTests
     }
 
     [Theory]
-    [InlineData("RP_Inpure", "Impure")] // The game's own spelling.
     [InlineData("RP_Normal", "Normal")]
     [InlineData("RP_Pure", "Pure")]
     [InlineData("EResourcePurity::RP_Pure", "Pure")]
     public void A_stored_purity_is_translated(string stored, string expected)
     {
         Assert.Equal(Enum.Parse<Purity>(expected), Single(Node(purity: stored)).Purity);
+    }
+
+    [Fact]
+    public void The_game_s_own_spelling_of_impure_is_translated()
+    {
+        Assert.Equal(Purity.Impure, Single(Node(purity: "RP_Inpure")).Purity);
     }
 
     [Fact]

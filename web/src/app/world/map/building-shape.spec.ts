@@ -4,7 +4,6 @@ import { FootprintDocument } from '../../api/models/footprint-document';
 import { buildingShape } from './building-shape';
 
 describe('a building on a map', () => {
-  // A constructor covers 10 m by 10 m around where it stands.
   const footprints = new Map<string, FootprintDocument>([
     [
       'Build_ConstructorMk1_C',

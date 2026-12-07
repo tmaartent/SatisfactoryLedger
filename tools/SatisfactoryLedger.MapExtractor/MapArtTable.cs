@@ -4,11 +4,6 @@ using System.Text.RegularExpressions;
 
 namespace SatisfactoryLedger.MapExtractor;
 
-/// <summary>
-/// The map art the Catalog imports (ADR-0020): the rectangle of the world the game's map picture covers, in
-/// centimetres, and its tiles. The game's capture actor stands over the middle and saw a square; its textures are
-/// named <c>Map_column-row</c>. Nothing of the game's format gets past this class.
-/// </summary>
 internal sealed partial record MapArtTable(
     int Version, string GameVersion, double X0, double Y0, double Width, double Height, IReadOnlyList<MapArtTileEntry> Tiles)
 {
@@ -26,7 +21,6 @@ internal sealed partial record MapArtTable(
         return new MapArtTable(CurrentVersion, gameVersion, capture.CentreX - half, capture.CentreY - half, capture.Width, capture.Width, tiles);
     }
 
-    /// <summary>Byte arrays are written as base64, as System.Text.Json does.</summary>
     public string ToJson() => JsonSerializer.Serialize(this, Json);
 
     private static MapArtTileEntry ToTile(MapImage image)

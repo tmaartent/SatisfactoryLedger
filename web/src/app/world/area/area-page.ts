@@ -74,11 +74,18 @@ import { FactoryDraft, ownDraftOrThePages } from '../factory-draft';
 import { factoriesInArea, factoriesOf, machineOwners, OutlinedFactory } from './factory-outlines';
 import { handoverPoint } from './factory-preview';
 import { pieceAt, pieceStarts } from './merged-pieces';
-import { choicesTop, isTap, rectBetween, ScreenRect, SeenRange, inBox } from './selection';
+import {
+  choicesTop,
+  choosableAsFactoryMachine,
+  isTap,
+  rectBetween,
+  ScreenRect,
+  SeenRange,
+  inBox,
+} from './selection';
 import { GameIcon } from '../../shared/game-icon';
 import { loaded } from '../../shared/loaded';
 
-/** A building in the area, with what the panel shows about it. */
 interface AreaBuilding {
   id: string;
   className: string;
@@ -92,26 +99,10 @@ interface AreaBuilding {
   isGenerator?: boolean;
 }
 
-/** How far past a factory's outermost machines its 3D view reaches, in centimetres, below and above too: its belts in and out. */
-const factoryMargin = 1500;
+const factoryViewMarginCentimetres = 1500;
 
-/** How see-through what isn't connected to a factory is drawn in its view: there, but not in the way. */
-const FadedOpacity = 0.18;
+const UnconnectedToFactoryOpacity = 0.18;
 
-/** What a factory's machines can be (BR-W2): a machine, or a generator (decided 2026-11-11). */
-function choosable(building: AreaBuilding | null | undefined): building is AreaBuilding {
-  return (
-    building?.kind === 'machine' || (building?.kind === 'consumer' && building.isGenerator === true)
-  );
-}
-
-/**
- * An area of a snapshot in 3D (ADR-0024): every building inside a rectangle drawn on the map, as its clearance boxes,
- * with belts, pipes and lifts along their curves. Machines are coloured by the analysis; a click shows what a building or
- * a belt is and holds, in the sidebar's Info tab; the factories in the area are its Factories tab (asked 2026-11-22).
- * While defining a factory, a click adds or takes out a machine, and a box dragged with shift or alt adds or takes out
- * every machine inside it (BR-W2).
- */
 @Component({
   selector: 'app-area-page',
   imports: [
@@ -125,7 +116,6 @@ function choosable(building: AreaBuilding | null | undefined): building is AreaB
     MatSliderModule,
     SidebarTab,
   ],
-  // The factory's page's draft when it's inside one, else its own: either way gone with the page.
   providers: [ownDraftOrThePages],
   templateUrl: './area-page.html',
   styleUrl: './area-page.scss',
@@ -133,29 +123,20 @@ function choosable(building: AreaBuilding | null | undefined): building is AreaB
 export class AreaPage {
   private readonly api = inject(Api);
   private readonly factoryDeletion = inject(FactoryDeletion);
-  /** The factory being defined or edited here: the page's, shared with the factory's page around this view. */
   protected readonly draft = inject(FactoryDraft);
   protected readonly names = inject(CatalogNames);
   protected readonly explainer = inject(Explainer);
   private readonly sidebar = inject(SidebarTabs);
 
-  /** From the route: /snapshots/:id/area?x0=…&y0=…&x1=…&y1=… (centimetres), or ?factory=… for the area around a factory. */
   readonly id = input.required<string>();
   readonly x0 = input<string>();
   readonly y0 = input<string>();
   readonly x1 = input<string>();
   readonly y1 = input<string>();
   readonly factory = input<string>();
-  /** Shown inside a factory's page (asked 2026-11-19): no title or way back of its own; the page says what changed. */
   readonly embedded = input(false);
-  /**
-   * What the page around puts at the top of the Info tab: a factory's page, what comes in and what leaves (asked
-   * 2026-11-23). Not while defining, where the tab has the steps.
-   */
   readonly infoTop = input<TemplateRef<unknown> | null>(null);
 
-  /** What the machines' colours mean: how they run (BR-A11). */
-  /** The legend's last entry: what a red belt, lift or pipe means. */
   protected readonly troubleColour = conveyorColours.bottleneck;
   protected readonly statusLegend = (
     ['none', 'starved', 'outputBlocked', 'noRecipe'] satisfies MachineStatus[]
@@ -179,14 +160,12 @@ export class AreaPage {
     const footprints = new Map(
       world?.footprints.map((footprint): [string, FootprintDocument] => [footprint.id, footprint]),
     );
-    // Every corner of the machines' boxes, so the area reaches from their feet to their roofs.
     const corners = [...(world?.machines ?? []), ...(world?.consumers ?? [])]
       .filter((b) => members.has(b.id))
       .flatMap((b) => buildingBoxes(b, footprints).flat());
-    return areaAround(corners, factoryMargin) ?? { x0: 0, y0: 0, x1: 0, y1: 0 };
+    return areaAround(corners, factoryViewMarginCentimetres) ?? { x0: 0, y0: 0, x1: 0, y1: 0 };
   });
 
-  /** The machines of the factory shown, by id: none when this is an area drawn on the map. */
   private readonly factoryMachines = computed(() => {
     const factoryId = this.factory();
     return factoryId === undefined
@@ -195,7 +174,6 @@ export class AreaPage {
           ?.find((trace) => trace.factoryId === factoryId)
           ?.machines.map((m) => m.id) ?? []);
   });
-  /** What's connected to the factory shown, as a preview of its own machines traces it. */
   private readonly factoryParts = resource({
     params: () =>
       this.factoryMachines().length > 0
@@ -203,11 +181,6 @@ export class AreaPage {
         : undefined,
     loader: ({ params }) => this.api.invoke(previewFactory, params),
   });
-  /**
-   * In a factory's view, what's connected to it, by id: through its lines, owned or shared, to their ends. The rest is
-   * faded but can still be clicked (asked 2026-11-23). Null in an area drawn on the map, and until it's known: then
-   * nothing is faded.
-   */
   private readonly connected = computed(() => {
     const parts = loaded(this.factoryParts);
     return parts ? new Set(parts.connected) : null;
@@ -229,7 +202,6 @@ export class AreaPage {
   protected readonly problem = problemMessage;
   protected readonly loaded = loaded;
 
-  /** Every building inside the area, at any height. */
   protected readonly buildings = computed<AreaBuilding[]>(() => {
     const world = loaded(this.world);
     const area = this.area();
@@ -245,7 +217,6 @@ export class AreaPage {
     () => this.buildings().filter((b) => b.kind === 'machine').length,
   );
 
-  /** What the analysis says about each machine and generator, by id. */
   private readonly findings = computed(() => {
     const analysis = loaded(this.analysis);
     const all: (MachineFinding | GeneratorFinding)[] = [
@@ -255,12 +226,10 @@ export class AreaPage {
     return new Map(all.map((finding) => [finding.id, finding]));
   });
 
-  /** The world's factories as traced in this snapshot: their machines are outlined, and can't be chosen again (BR-W5). */
   protected readonly factories = resource({
     params: () => ({ id: this.id() }),
     loader: ({ params }) => this.api.invoke(traceFactories, params),
   });
-  /** Who each machine belongs to, as the trace says (BR-W5). */
   private readonly owners = computed(() => machineOwners(loaded(this.factories) ?? []));
   protected readonly factoriesShown = computed(() =>
     factoriesInArea(loaded(this.factories) ?? [], new Set(this.buildings().map((b) => b.id))),
@@ -271,13 +240,11 @@ export class AreaPage {
     const building = this.selected();
     return building ? this.findings().get(building.id) : undefined;
   });
-  /** What the drone port looked at burns, in the model (BR-A16): or that no drone refuels there (issue #44). */
   protected readonly selectedDronePort = computed(() => {
     const building = this.selected();
     const ports = loaded(this.analysis)?.dronePorts ?? [];
     return building ? ports.find((port) => port.id === building.id) : undefined;
   });
-  /** The belt, pipe or lift looked at (asked 2026-11-20); a building and a belt aren't looked at both at once. */
   protected readonly selectedConveyor = signal<MapConveyor | null>(null);
   private readonly bottlenecks = computed(
     () =>
@@ -289,34 +256,28 @@ export class AreaPage {
     const conveyor = this.selectedConveyor();
     return conveyor ? this.bottlenecks().get(conveyor.id) : undefined;
   });
-  /** What flows through the pipe looked at, in the model; neither it nor head lift is in the save (asked 2026-11-24). */
   protected readonly selectedPipeFlow = computed(() => {
     const conveyor = this.selectedConveyor();
     const flows = loaded(this.analysis)?.pipeFlows ?? [];
     return conveyor ? flows.find((flow) => flow.id === conveyor.id) : undefined;
   });
   protected readonly headLiftColour = conveyorColours.headLift;
-  /** The building that glows: the one looked at, except while defining, where a click only turns a machine blue or back. */
   private readonly glowing = computed(() =>
     this.draft.defining() ? null : (this.selected()?.id ?? null),
   );
-  /** While defining, the machine or generator clicked, to name in the panel; any other building isn't named. */
   protected readonly clickedMachine = computed(() => {
     const building = this.selected();
-    return choosable(building) ? building : null;
+    return choosableAsFactoryMachine(building) ? building : null;
   });
-  /** Who the building clicked belongs to (BR-W5), if any factory has it. */
   protected readonly selectedOwner = computed(() => {
     const building = this.selected();
     return building ? this.owners().get(building.id) : undefined;
   });
-  /** The factories the building clicked is in, its owner first. */
   protected readonly selectedOwners = computed(() => {
     const owner = this.selectedOwner();
     return owner ? factoriesOf(owner) : [];
   });
 
-  /** The lowest and highest building in the area, in metres: the range of the height cut-off. */
   protected readonly heights = computed(() => {
     const zs = this.buildings().map((b) => b.position.z / 100);
     return zs.length
@@ -327,18 +288,10 @@ export class AreaPage {
 
   private readonly owned = computed(() => new Set(loaded(this.draft.preview)?.logistics ?? []));
   private readonly previewLayer = new THREE.Group();
-  /** The belt, pipe or lift looked at, drawn again over itself, glowing. */
   private readonly selectionLayer = new THREE.Group();
-  /** The box being dragged, on screen, while shift or alt is held, or while boxing on a touch screen. */
   protected readonly dragBox = signal<ScreenRect | null>(null);
-  /**
-   * Boxing machines on a touch screen, with no keys to hold (asked 2026-11-24, ADR-0033): while defining, a button turns
-   * it on; the view stops turning, and a one-finger drag draws a box instead.
-   */
   protected readonly boxing = signal(false);
-  /** The box drawn while boxing, once let go: its machines to add or take out. */
   protected readonly drawnBox = signal<ScreenRect | null>(null);
-  /** Where the choices for the box drawn stand, from the view's top: beside the box (choicesTop). */
   protected readonly choicesAt = signal(0);
 
   protected readonly percent = percent;
@@ -347,13 +300,10 @@ export class AreaPage {
   protected readonly position = positionInMetres;
 
   private readonly element = viewChild.required<ElementRef<HTMLElement>>('stage');
-  /** Where the area is drawn, once the view is on the page. */
   private stage?: Stage;
   private readonly content = new THREE.Group();
   private readonly materials = new Map<string, THREE.MeshLambertMaterial>();
-  /** Cuts belts and pipes off above the roof of the highest floor still shown (see applyCutOff). */
   private readonly clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), Infinity);
-  /** Cuts belts and pipes off at the sides, floor and roof of a factory's area (see clipToArea); in a drawn area, nowhere. */
   private readonly bounds = [
     new THREE.Vector3(1, 0, 0),
     new THREE.Vector3(-1, 0, 0),
@@ -371,24 +321,19 @@ export class AreaPage {
       world: computed(() => loaded(this.snapshot)?.sessionName),
       factories: computed(() => loaded(this.factories)),
     });
-    // Defining shows the Info tab, which has the steps, also when the factory's page started it from its header;
-    // stopping lets go of a box being drawn.
     effect(() => {
       if (this.draft.defining()) untracked(() => this.showStepsBeside());
       else if (untracked(this.boxing)) untracked(() => this.toggleBoxing());
     });
-    // Saved: its machines as they are now, edged in its colour. The factory's own page has no Factories tab.
     this.draft.saved$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.factories.reload();
       if (!this.embedded()) this.sidebar.show('factories');
     });
 
     afterNextRender(() => this.start());
-    // Where the open tab would lie over the view, it starts closed, until something in the view is clicked.
     this.sidebar.closeWhereItCovers();
     inject(DestroyRef).onDestroy(() => this.stop());
 
-    // Redraw when the world or its analysis arrives; three.js knows nothing about signals.
     effect(() => this.draw());
     effect(() => this.applyCutOff(this.cutOff()));
     effect(() => this.paint(this.glowing(), this.draft.chosen(), this.owned()));
@@ -398,24 +343,17 @@ export class AreaPage {
     effect(() => this.drawAttachmentArrows());
   }
 
-  /**
-   * The Info tab, where defining shows what the machines chosen make and take: opened where it stands beside the view;
-   * where it would lie over it, on a phone or a tablet, it stays closed until a machine is added or taken out (asked
-   * 2026-11-24).
-   */
   private showStepsBeside(): void {
     this.sidebar.show('info');
     this.sidebar.closeWhereItCovers();
   }
 
-  /** After asking; then the factories again, without it. */
   protected async deleteFactory(factory: OutlinedFactory): Promise<void> {
     if (!(await this.factoryDeletion.confirmAndDelete(factory))) return;
     if (this.draft.editing() === factory.factoryId) this.draft.stop();
     this.factories.reload();
   }
 
-  /** The select button while defining: boxing starts, and the view no longer turns; or it stops, letting go of a box. */
   protected toggleBoxing(): void {
     const on = !this.boxing();
     this.boxing.set(on);
@@ -423,13 +361,11 @@ export class AreaPage {
     if (this.stage) this.stage.orbiting = !on;
   }
 
-  /** Adds or takes out every machine in the box drawn. Boxing goes on, so the next box can be drawn at once. */
   protected useBox(mode: 'add' | 'remove'): void {
     const box = this.drawnBox();
     if (!box || !this.stage) return;
     this.draft.box(inBox(this.machinesOnScreen(this.stage), box), mode);
     this.letGoOfBox();
-    // What they make and take now, in the Info tab, as after a tap on a machine.
     this.sidebar.show('info');
   }
 
@@ -438,7 +374,6 @@ export class AreaPage {
     this.dragBox.set(null);
   }
 
-  /** What the panel says about why the selected machine runs as it does: words around its items, each with its icon. */
   protected why(finding: LimitFacts): LimitParts | null {
     const parts = limitParts(finding);
     return parts.before || parts.items.length > 0 ? parts : null;
@@ -448,22 +383,18 @@ export class AreaPage {
     return statusLabels[finding.limit];
   }
 
-  /** What a drone port burns in the model, for the panel. */
   protected dronePort(port: DronePortFinding): string {
     return describeDronePort(port, (item) => this.names.item(item));
   }
 
-  /** What flows through a pipe in the model, for the panel. */
   protected pipeFlow(flow: PipeFlowFinding): string {
     return describePipeFlow(flow, (item) => this.names.item(item));
   }
 
-  /** A pipe's head lift in the model; "" for a belt, and a pipe nothing feeds. */
   protected headLift(toSpare: number | null | undefined): string {
     return toSpare === null || toSpare === undefined ? '' : describeHeadLift(toSpare);
   }
 
-  /** What a machine, belt or container holds, item by item, for the panel to show with icons. */
   protected entries(contents: Contents): { item: string; count: number }[] {
     return contentEntries(contents);
   }
@@ -483,7 +414,6 @@ export class AreaPage {
     this.listenForClicks(this.stage);
     this.listenForBoxes(this.stage, element);
     this.draw();
-    // The arrows of a splitter looked at before the stage was there.
     this.drawAttachmentArrows();
   }
 
@@ -494,7 +424,6 @@ export class AreaPage {
     this.outlineMaterials.forEach((material) => material.dispose());
   }
 
-  /** A line material per factory colour, for the edges of its machines; faded with them. */
   private readonly outlineMaterials = new Map<string, THREE.LineBasicMaterial>();
 
   private outlineMaterial(colour: string, faded: boolean): THREE.LineBasicMaterial {
@@ -504,14 +433,13 @@ export class AreaPage {
       material = new THREE.LineBasicMaterial({
         color: colour,
         transparent: faded,
-        opacity: faded ? FadedOpacity : 1,
+        opacity: faded ? UnconnectedToFactoryOpacity : 1,
       });
       this.outlineMaterials.set(key, material);
     }
     return material;
   }
 
-  /** A material per colour; belts and pipes get their own, cut off by the clipping planes; what isn't connected, a faded one. */
   private material(colour: string, clipped = false, faded = false): THREE.MeshLambertMaterial {
     const key = `${colour}${clipped ? ':clipped' : ''}${faded ? ':faded' : ''}`;
     let material = this.materials.get(key);
@@ -522,7 +450,11 @@ export class AreaPage {
         clippingPlanes: clipped ? this.clips : [],
       });
       if (faded)
-        Object.assign(material, { transparent: true, opacity: FadedOpacity, depthWrite: false });
+        Object.assign(material, {
+          transparent: true,
+          opacity: UnconnectedToFactoryOpacity,
+          depthWrite: false,
+        });
       this.materials.set(key, material);
     }
     return material;
@@ -562,7 +494,6 @@ export class AreaPage {
       const mesh = new THREE.Mesh(geometry, material);
       const top = Math.max(...boxes.flat().map((corner) => corner.z)) / 100;
       mesh.userData = { building, material, z: building.position.z / 100, top };
-      // A factory's machines are outlined in its colour. As a child of the mesh, the outline hides with it.
       const owner = owners.get(building.id)?.owner;
       if (owner)
         mesh.add(
@@ -574,9 +505,6 @@ export class AreaPage {
       this.content.add(mesh);
     }
 
-    // Belts, pipes and lifts, merged per kind and per metre of their lowest point: thousands of meshes would slow a big
-    // area down, and one mesh per kind couldn't follow the height cut-off. Each mesh keeps which belt lies where in it,
-    // so a click can find the belt it hit.
     const bottleneckIds = new Set(this.bottlenecks().keys());
     const tubes = new Map<
       string,
@@ -585,7 +513,6 @@ export class AreaPage {
     for (const conveyor of world.conveyors) {
       if (conveyor.curve.length < 2 || !curveInArea(conveyor.curve, area)) continue;
       const base = Math.floor(Math.min(...sampleCurve3d(conveyor.curve).map((p) => p.z)) / 100);
-      // Per colour rather than kind: a bottleneck or a belt with a loose end is red (asked 2026-11-23).
       const key = `${tubeColour(conveyor, bottleneckIds)}:${base}:${faded(conveyor.id)}`;
       const group = tubes.get(key) ?? { conveyors: [], geometries: [] };
       group.conveyors.push(conveyor);
@@ -608,17 +535,12 @@ export class AreaPage {
       this.framed = true;
     }
 
-    // A redraw makes new meshes: the cut-off and the colours of the selection apply to those too.
     untracked(() => {
       this.applyCutOff(this.cutOff());
       this.paint(this.glowing(), this.draft.chosen(), this.owned());
     });
   }
 
-  /**
-   * The preview in 3D: the belts and pipes the factory would own drawn again over the others, a little thicker, and a
-   * marker where each of its lines crosses: green going out, orange coming in.
-   */
   private drawPreview(): void {
     const preview = loaded(this.draft.preview);
     const world = loaded(this.world);
@@ -664,12 +586,7 @@ export class AreaPage {
     }
   }
 
-  /**
-   * The splitter or merger looked at, with its ways in and out as arrows at the ends of its belts (asked 2026-11-26);
-   * nothing while defining, as with a building.
-   */
   private drawAttachmentArrows(): void {
-    // Every signal read before the stage is asked for: an effect only hears again the signals its last run read.
     const building = this.selected();
     const world = loaded(this.world);
     const area = this.area();
@@ -688,7 +605,6 @@ export class AreaPage {
     );
   }
 
-  /** The belt, pipe or lift looked at, a little thicker and glowing; nothing while defining, as with a building. */
   private drawSelectedConveyor(): void {
     const conveyor = this.selectedConveyor();
     const defining = this.draft.defining();
@@ -703,7 +619,6 @@ export class AreaPage {
     );
   }
 
-  /** A belt, pipe or lift as a tube along its curve; thicker by the extra metres, to be drawn over itself. */
   private tube(
     conveyor: MapConveyor,
     at: (p: Position) => THREE.Vector3,
@@ -720,11 +635,6 @@ export class AreaPage {
     );
   }
 
-  /**
-   * The height cut-off (metres), so one floor can be seen from above: every building, belt and pipe whose base is above
-   * it is hidden. Belts and pipes that climb higher, such as a pipe to the floors above, are cut off at the roof of the
-   * tallest building still shown, so they don't stick out of the floor you're looking at.
-   */
   private applyCutOff(limit: number | null): void {
     let roof = -Infinity;
     for (const object of this.content.children) {
@@ -735,16 +645,11 @@ export class AreaPage {
     this.clip.constant = limit === null ? Infinity : roof;
   }
 
-  /**
-   * Cuts belts and pipes off where a factory's area ends, at its sides, floor and roof, so a long belt out doesn't run
-   * on across the scene (asked 2026-11-23). An area drawn on the map has no floor or roof: there they run on, as before.
-   */
   private clipToArea(area: Area, middle: { x: number; y: number }): void {
     if (area.z0 === undefined || area.z1 === undefined) {
       this.bounds.forEach((plane) => (plane.constant = Infinity));
       return;
     }
-    // A plane keeps what lies on the side its normal points to: normal . p + constant >= 0.
     const [west, floor, north] = toScene({ x: area.x0, y: area.y0, z: area.z0 }, middle);
     const [east, roof, south] = toScene({ x: area.x1, y: area.y1, z: area.z1 }, middle);
     [-west, east, -floor, roof, -north, south].forEach(
@@ -752,11 +657,6 @@ export class AreaPage {
     );
   }
 
-  /**
-   * Looks at the whole area from the south-east, a little from above. At its buildings, not at all that's drawn: a belt
-   * out of a factory runs on in the scene, cut off only where the area ends, and would pull the middle its way. An area
-   * with no buildings, only belts and pipes, is framed at them where they lie in it.
-   */
   private frame(
     stage: Stage,
     conveyors: MapConveyor[],
@@ -772,22 +672,16 @@ export class AreaPage {
         area,
       ))
         bounds.expandByPoint(at(point));
-    // Seen from a corner, a floor's width across is its diagonal.
     stage.frame(bounds, new THREE.Vector3(1, 0.75, 1.15), (size, aspect) =>
       framingDistance({ across: Math.max(Math.hypot(size.x, size.z), 20), high: size.y }, aspect),
     );
   }
 
-  /**
-   * A click without a drag selects the building, belt, pipe or lift under the pointer; a click on nothing clears the
-   * selection. While defining a factory, a click on a machine or generator also adds it or takes it out.
-   */
   private listenForClicks(stage: Stage): void {
     stage.onPress((press) => {
       const shown = this.content.children.filter(
         (o) => o.visible && (o.userData['building'] || o.userData['conveyors']),
       );
-      // The ray passes through what the cut-off and the area's bounds clip away: a belt counts only where it's still drawn.
       const hit = press
         .hits(shown)
         .find(
@@ -803,21 +697,11 @@ export class AreaPage {
           ? conveyors[pieceAt(hit.object.userData['starts'], hit.faceIndex)]
           : null,
       );
-      // What was clicked is in the Info tab: shown, and the sidebar opened, also when it was collapsed (asked 2026-11-22).
       if (building || this.selectedConveyor()) this.sidebar.show('info');
-      if (choosable(building)) this.draft.choose(building.id);
+      if (choosableAsFactoryMachine(building)) this.draft.choose(building.id);
     });
   }
 
-  /**
-   * While defining a factory, a drag with shift or alt draws a box instead of turning the view: on release, every
-   * machine shown whose middle lies inside it is added (shift) or taken out (alt). The stage listens in the capture
-   * phase, so it hears the press before OrbitControls on the canvas does, and can switch the controls off in time.
-   *
-   * While boxing on a touch screen, a one-finger drag draws the box too, and on release it stays, for the page to offer
-   * to add or take out its machines. A tap draws none: the click on the machine under it adds or takes it out. The
-   * pointer isn't captured then: a touch stays with the canvas it pressed, whose click listens for the release.
-   */
   private listenForBoxes(stage: Stage, element: HTMLElement): void {
     let start: ScreenPoint | null = null;
     let mode: 'add' | 'remove' | 'offer' = 'add';
@@ -835,8 +719,6 @@ export class AreaPage {
           element.setPointerCapture(event.pointerId);
           event.preventDefault();
         } else if (this.boxing() && event.isPrimary && event.target === stage.canvas) {
-          // On the canvas only: a press on the choices or the select button, which lie over it, would let go of the box
-          // before the button's click comes to use it (asked 2026-11-24: Add did nothing).
           mode = 'offer';
           this.letGoOfBox();
         } else return;
@@ -868,11 +750,6 @@ export class AreaPage {
     element.addEventListener('pointercancel', letGo);
   }
 
-  /**
-   * The part of the stage in sight, from its top: inside the window, below the toolbar, which the page scrolls under, and
-   * clear of the sidebar where it lies over the stage (decided 2026-11-28): the bar of tabs and the sheet on a phone, the
-   * open tab on a tablet.
-   */
   private seenRange(stage: HTMLElement): SeenRange {
     const rect = stage.getBoundingClientRect();
     const toolbar = document.querySelector('.toolbar')?.getBoundingClientRect().bottom ?? 0;
@@ -889,15 +766,11 @@ export class AreaPage {
     };
   }
 
-  /**
-   * Where the middle of every machine or generator shown lies on screen, in pixels from the stage's top left; none
-   * behind the camera. The draft leaves out another factory's (BR-W5).
-   */
   private machinesOnScreen(stage: Stage): (ScreenPoint & { id: string })[] {
     return this.content.children
       .filter((o) => {
         const building: AreaBuilding | undefined = o.userData['building'];
-        return o.visible && choosable(building);
+        return o.visible && choosableAsFactoryMachine(building);
       })
       .flatMap((o) => {
         if (!(o instanceof THREE.Mesh)) return [];
@@ -909,7 +782,6 @@ export class AreaPage {
       });
   }
 
-  /** The building looked at glows a little, so it can be found again after turning the view; chosen machines are blue. */
   private readonly highlightMaterial = new THREE.MeshLambertMaterial({
     color: '#ffffff',
     emissive: '#ffd54f',
@@ -929,7 +801,6 @@ export class AreaPage {
     emissiveIntensity: 0.5,
     side: THREE.DoubleSide,
   });
-  /** The preview: what the factory would own in teal, its outputs green and its inputs orange. */
   private readonly ownedMaterial = new THREE.MeshLambertMaterial({
     color: '#26a69a',
     emissive: '#00695c',

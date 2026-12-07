@@ -1,4 +1,3 @@
-// A factory's colour as an outline, the way its machines are edged on the map and in 3D.
 .swatch {
   display: inline-block;
   width: 10px;
@@ -13,8 +12,6 @@
   position: relative;
 }
 
-// The Info tab of the sidebar: the overview of the findings, in rows of three compact cards (asked 2026-11-23; three
-// and compact 2026-11-24).
 .info {
   padding: 0 16px 16px;
 
@@ -29,7 +26,6 @@
   }
 }
 
-// The Factories tab of the sidebar (asked 2026-11-22).
 .factories,
 .arrangements {
   padding: 0 8px 8px;
@@ -73,7 +69,6 @@
 .map {
   height: calc(100dvh - 190px);
 
-  // A finger's drag draws, so the browser mustn't take it to pan the page either.
   &.drawing {
     cursor: crosshair;
     touch-action: none;
@@ -161,7 +156,6 @@
   }
 }
 
-// Leaflet's own controls and tooltips, on the dark theme.
 :host ::ng-deep {
   .leaflet-control-layers,
   .leaflet-bar a,
@@ -176,7 +170,6 @@ button.active {
   background: var(--mat-sys-primary-container);
 }
 
-// The Resource nodes tab (asked 2026-11-23): a row per resource, a column per purity, from impure to pure.
 .node-kinds {
   --cell: 56px;
 
@@ -204,8 +197,6 @@ button.active {
     font: var(--mat-sys-label-medium);
   }
 
-  // A kind of node: grey edged and its badge faded while hidden on the map; while shown, edged and filled in its
-  // purity's colour, the badge standing out on it by its white ring.
   .kind {
     display: grid;
     place-items: center;
@@ -227,7 +218,6 @@ button.active {
     }
   }
 
-  // The pin's head, as on the map: the resource's icon on its purity's colour, in a white ring.
   .badge {
     display: grid;
     place-items: center;
@@ -247,14 +237,12 @@ button.active {
     }
   }
 
-  // A purity the resource has no node of.
   .none {
     width: var(--cell);
     height: var(--cell);
   }
 }
 
-// The Unused supply and Unknown supply tabs (asked 2026-11-23): a source per entry, linked to it on the map.
 .supply {
   padding: 4px 16px 16px;
 
@@ -273,21 +261,15 @@ button.active {
   }
 }
 
-// Elsewhere the legend is always open, without its button.
 .legend-toggle {
   display: none;
 }
 
-// A phone (asked 2026-11-24): the map takes what the page has left above the snapshot picker and the bar of tabs,
-// and the legend is folded
-// behind a button in its corner, as it would cover much of the map.
 @media (max-width: 599px) {
   .map {
     height: calc(100dvh - 232px);
     min-height: 300px;
 
-    // The start map has two lines of intro above it, which push its corners under the picker (found by the layout
-    // sweep, 2026-11-25).
     &.with-intro {
       height: calc(100dvh - 288px);
     }
@@ -316,7 +298,6 @@ button.active {
   }
 }
 
-// No keys to hold without a keyboard and mouse: the hint about shift and ctrl only shows where something hovers.
 @media (hover: none) {
   .how {
     display: none;

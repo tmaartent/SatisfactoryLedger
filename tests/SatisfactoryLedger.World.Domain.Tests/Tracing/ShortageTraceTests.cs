@@ -2,10 +2,7 @@ using SatisfactoryLedger.World.Domain.Tracing;
 
 namespace SatisfactoryLedger.World.Domain.Tests.Tracing;
 
-/// <summary>
-/// Where a shortage starts (decided 2026-11-20): from starved machines, upstream along the item they're short of, through
-/// producers that are starved themselves, to the first place that holds the item back for a reason of its own.
-/// </summary>
+[Trait("Rule", "BR-A20")]
 public class ShortageTraceTests
 {
     private static BuildableId[] Ids(params string[] ids) => [.. ids.Select(BuildableId.Of)];
@@ -15,7 +12,6 @@ public class ShortageTraceTests
     [Fact]
     public void Producers_running_at_full_speed_that_send_it_all_here_are_too_few()
     {
-        // The smelter makes 30 ingots at full speed; the constructor needs 60.
         WorldGraph world = new TestWorld()
             .Machine("smelter", Items.IronOre, 30, Items.IronIngot, 30).Belt("ingots").Machine("plates", Items.IronIngot, 60, Items.IronPlate, 40)
             .Connect("smelter", "ingots", "plates").Build();
@@ -67,7 +63,6 @@ public class ShortageTraceTests
     [Fact]
     public void A_starved_producer_is_followed_to_where_its_own_shortage_starts()
     {
-        // The miner gives all it can; the smelter gets half its ore; the constructor half its ingots.
         WorldGraph world = new TestWorld()
             .Miner("miner", Items.IronOre, 30).Belt("ore").Machine("smelter", Items.IronOre, 60, Items.IronIngot, 60)
             .Belt("ingots").Machine("plates", Items.IronIngot, 60, Items.IronPlate, 40)
@@ -132,7 +127,6 @@ public class ShortageTraceTests
     [Fact]
     public void A_station_that_delivered_only_other_items_onto_a_shared_line_is_not_where_it_starts()
     {
-        // The platform unloads ore onto the belt the smelter's ingots also take; the analysis has it deliver no ingots.
         WorldGraph world = new TestWorld()
             .Machine("smelter", Items.IronOre, 30, Items.IronIngot, 30).Station("platform").Merger("merge").Belt("mixed")
             .Machine("plates", Items.IronIngot, 60, Items.IronPlate, 40)
@@ -209,7 +203,6 @@ public class ShortageTraceTests
     [Fact]
     public void A_generator_that_leaves_none_of_its_waste_is_not_where_the_waste_comes_from()
     {
-        // The plant's fuel names a waste, but none of it leaves at its rate; iron plates stand in for what the waste becomes.
         WorldGraph world = new TestWorld()
             .Generator("plant", Items.UraniumFuelRod, 0.2m, Items.Water, 240, Items.UraniumWaste, 0).Belt("waste")
             .Machine("reprocessor", Items.UraniumWaste, 10, Items.IronPlate, 1)

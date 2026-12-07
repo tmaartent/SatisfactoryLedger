@@ -1,21 +1,15 @@
-// The factories of a world in the 3D view, on the map and in the findings, apart from three.js: who owns which machine, and each factory's edge colour.
-
-/** A factory as traced in a snapshot: only what the 3D view needs of it. */
 export interface TracedFactory {
   factoryId: string;
   name: string;
-  /** Each machine with the factory that owns it world-wide, as the back end decides it (BR-W5). */
   machines: { id: string; owner: string }[];
 }
 
-/** A factory as the 3D view outlines it. */
 export interface OutlinedFactory {
   factoryId: string;
   name: string;
   colour: string;
 }
 
-/** Edge colours, apart from the status colours, the blue of chosen machines and the yellow of the one looked at. */
 export const outlineColours = [
   '#ff4081',
   '#b388ff',
@@ -27,7 +21,6 @@ export const outlineColours = [
   '#ea80fc',
 ];
 
-/** Each factory with its colour, from its place among all the world's factories: the same in every area. */
 function outlined(
   factories: readonly TracedFactory[],
 ): (OutlinedFactory & Pick<TracedFactory, 'machines'>)[] {
@@ -37,19 +30,11 @@ function outlined(
   }));
 }
 
-/**
- * Who a machine belongs to: its owner, and the other factories stored with it from before BR-W5, by name, to show
- * the overlap.
- */
 export interface MachineOwner {
   owner: OutlinedFactory;
   alsoIn: OutlinedFactory[];
 }
 
-/**
- * The owner of each machine some factory has, by machine id, as the trace says (BR-W5). The owner is always one of the
- * factories that list the machine; a trace that names another is a bug, so it throws rather than guess.
- */
 export function machineOwners(factories: readonly TracedFactory[]): Map<string, MachineOwner> {
   const outlinedFactories = outlined(factories);
   const byId = new Map(
@@ -73,7 +58,6 @@ export function machineOwners(factories: readonly TracedFactory[]): Map<string, 
   return owners;
 }
 
-/** The factories a machine is in: its owner first, then the others by name. */
 export function factoriesOf({ owner, alsoIn }: MachineOwner): OutlinedFactory[] {
   return [owner, ...alsoIn];
 }
@@ -81,7 +65,6 @@ export function factoriesOf({ owner, alsoIn }: MachineOwner): OutlinedFactory[] 
 const byName = (one: { name: string }, other: { name: string }) =>
   one.name.localeCompare(other.name);
 
-/** The factories with at least one machine among the buildings in the area, by name, for the legend. */
 export function factoriesInArea(
   factories: readonly TracedFactory[],
   inArea: ReadonlySet<string>,
@@ -92,7 +75,6 @@ export function factoriesInArea(
     .sort(byName);
 }
 
-/** The colour a factory's machines are outlined in, for the map's highlight; undefined when the world has no such factory. */
 export function factoryColour(
   factories: readonly TracedFactory[],
   factoryId: string,
@@ -100,10 +82,6 @@ export function factoryColour(
   return outlined(factories).find((factory) => factory.factoryId === factoryId)?.colour;
 }
 
-/**
- * The machines that can't be chosen (BR-W5): every factory's, or, while editing a factory, the other factories'. Its
- * own machines can be taken out and put back.
- */
 export function blockedMachines(
   owners: ReadonlyMap<string, MachineOwner>,
   editing: string | null,

@@ -8,16 +8,11 @@ using static SatisfactoryLedger.World.Tests.TestWorldSnapshot;
 
 namespace SatisfactoryLedger.World.Tests;
 
-/// <summary>
-/// The way an existing belt takes in the save from a building outside the arranged area to a factory inside it, and where
-/// it crosses into the area (decided 2026-11-18): a belt leaving the floor joins it there.
-/// </summary>
 public class ExistingWaysTests
 {
     [Fact]
     public void A_way_enters_the_area_where_it_crosses_its_edge()
     {
-        // East along y = 0 from outside, then north inside: it crosses the west edge at x = 500.
         ExistingWay? way = ExistingWays.Entering(
             [new WorldPoint(0, 0), new WorldPoint(1000, 0), new WorldPoint(1000, 1000)], new WorldRectangle(500, -500, 2000, 2000));
 
@@ -43,8 +38,6 @@ public class ExistingWaysTests
 
         Assert.NotNull(way);
 
-        // It starts where the miner's belt does, by its output, not at the miner's middle (2026-11-18: a short diagonal
-        // from each freight platform's middle to its belt).
         BuildableDocument belt = Document.Buildables.Single(buildable => Document.Connections.Any(connection => connection.From == Miner && connection.To == buildable.Id));
         PositionDocument start = belt.Curve![0].Location;
         Assert.Equal(new WorldPoint(start.X, start.Y, start.Z), way.Outside[0]);
@@ -58,8 +51,6 @@ public class ExistingWaysTests
     [Fact]
     public void The_way_followed_is_the_shortest_not_the_one_of_fewest_buildings()
     {
-        // miner → s1 → s2 → smelter straight east, or miner → detour (500 m north) → smelter: fewer buildings, much
-        // longer (2026-11-18: a freight platform's rubber was followed round the outside of the area).
         static BuildableId Saved(string name) => BuildableId.Of(Id(name));
         static SavedPosition At(double x, double y) => new(x, y, 0);
         static SavedLogistics Belt(string name, double x, double y) => new(Saved(name), "Build_ConveyorBeltMk1_C", LogisticsKind.Belt) { Position = At(x, y) };
@@ -91,9 +82,6 @@ public class ExistingWaysTests
     [Fact]
     public void A_belt_is_followed_along_its_curve_not_straight_from_point_to_point()
     {
-        // A belt bends from heading east at (0, 0) to heading north at (10 m, 10 m); the smelter is north of it. In the
-        // game it curves along the tangents; from point to point it would cut the corner (2026-11-19: existing belts
-        // drawn as zigzags).
         static BuildableId Saved(string name) => BuildableId.Of(Id(name));
         static SavedPosition At(double x, double y) => new(x, y, 0);
         var bend = new SavedLogistics(Saved("bend"), "Build_ConveyorBeltMk1_C", LogisticsKind.Belt)
@@ -120,7 +108,6 @@ public class ExistingWaysTests
             new HashSet<string> { Id("smelter") },
             new WorldRectangle(500, 1500, 1500, 4000));
 
-        // Halfway along the bend: (7.5 m, 2.5 m) on the curve, not (5 m, 5 m) on the straight line.
         Assert.NotNull(way);
         Assert.Contains(new WorldPoint(750, 250, 0), way.Outside);
         Assert.DoesNotContain(way.Outside, point => point == new WorldPoint(500, 500, 0));
@@ -129,7 +116,6 @@ public class ExistingWaysTests
     [Fact]
     public void A_way_keeps_the_heights_of_its_belts_along_their_curves()
     {
-        // The same bend, climbing from the ground to 8 m: halfway along, 4 m up (asked 2026-11-23: drawn in 3D as built).
         static BuildableId Saved(string name) => BuildableId.Of(Id(name));
         static SavedPosition At(double x, double y, double z = 0) => new(x, y, z);
         var bend = new SavedLogistics(Saved("bend"), "Build_ConveyorBeltMk1_C", LogisticsKind.Belt)
@@ -163,7 +149,6 @@ public class ExistingWaysTests
     [Fact]
     public void A_way_comes_into_the_area_at_the_height_it_has_there()
     {
-        // From the ground at x 0 to 10 m up at x 10 m; the area starts at x 5 m.
         ExistingWay? way = ExistingWays.Entering(
             [new WorldPoint(0, 0, 0), new WorldPoint(1000, 0, 1000)], new WorldRectangle(500, -500, 2000, 500));
 
@@ -173,8 +158,6 @@ public class ExistingWaysTests
     [Fact]
     public void A_pipe_is_followed_piece_by_piece_through_its_network()
     {
-        // pump → a → b → c → refinery, east along y = 0, every 10 m. The model joins the pipes into one network, so only
-        // the pipes touching each other say which way it runs (decided 2026-11-18).
         static BuildableId Saved(string name) => BuildableId.Of(Id(name));
         static SavedPosition At(double x) => new(x, 0, 0);
         static SavedLogistics Pipe(string name, double x) => new(Saved(name), "Build_Pipeline_C", LogisticsKind.Pipe) { Position = At(x) };

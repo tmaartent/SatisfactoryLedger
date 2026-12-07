@@ -16,7 +16,6 @@ internal sealed class CatalogImportConfiguration : IEntityTypeConfiguration<Cata
         import.Property(i => i.GameVersion);
         import.Property(i => i.ImportedAt);
 
-        // Value objects without identity: their fields become columns of the imports table (items_added, ...).
         import.ComplexProperty(i => i.Items);
         import.ComplexProperty(i => i.Buildings);
         import.ComplexProperty(i => i.TransportTiers);
@@ -30,7 +29,6 @@ internal sealed class CatalogImportConfiguration : IEntityTypeConfiguration<Cata
         import.ComplexProperty(i => i.Pumps);
         import.ComplexProperty(i => i.ResourceNodes);
 
-        // A list of strings becomes a PostgreSQL text[] column.
         import.PrimitiveCollection(i => i.NoLongerInGame);
     }
 }

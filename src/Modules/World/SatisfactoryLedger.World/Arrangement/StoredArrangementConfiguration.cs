@@ -14,13 +14,11 @@ internal sealed class StoredArrangementConfiguration : IEntityTypeConfiguration<
     {
         arrangement.ToTable("arrangements");
         arrangement.HasKey(a => a.Id);
-        // A run is made from one snapshot; it goes when its snapshot goes.
         arrangement.HasOne<StoredSnapshot>().WithMany().HasForeignKey(a => a.SnapshotId).OnDelete(DeleteBehavior.Cascade);
         arrangement.HasIndex(a => a.World);
         arrangement.Property(a => a.Status).HasConversion<string>();
         arrangement.Property(a => a.Problem).HasColumnType("jsonb");
         arrangement.Property(a => a.Proposal).HasColumnType("jsonb");
-        // A list of rectangles as JSON; compared by its items, so a change to it is seen.
         arrangement.Property(a => a.Exclusions)
             .HasColumnType("jsonb")
             .HasConversion(

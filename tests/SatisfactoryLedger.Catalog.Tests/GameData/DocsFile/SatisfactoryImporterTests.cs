@@ -88,7 +88,6 @@ public class SatisfactoryImporterTests
 
         Assert.Equal(4, item.Tiers.Count);
         
-        // The clean ("NoIndicator") pipelines are imported too: blueprints use them, so saves contain them.
         Assert.Equal(
             ["Build_PipelineMK2_C", "Build_PipelineMK2_NoIndicator_C", "Build_Pipeline_C", "Build_Pipeline_NoIndicator_C"],
             item.Tiers.Select(pipe => pipe.ClassName).Order(StringComparer.Ordinal));
@@ -158,7 +157,6 @@ public class SatisfactoryImporterTests
         Assert.Equal(withoutUnsupportedSection.Count, withUnsupportedSection.Count);
     }
 
-    // en-US.json is a snapshot of the game's Docs file. The expected counts belong to that snapshot.
     [Fact]
     public async Task Import_of_the_game_file_keeps_only_production_recipes()
     {

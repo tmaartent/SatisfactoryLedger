@@ -1,23 +1,18 @@
 import * as L from 'leaflet';
 import { Area } from '../area/area-model';
 import { AreaDrag, AreaSelection } from './area-selection';
-import { removeMap } from './remove-map';
+import { removeMapWorkingAroundLeafletZoomTimer } from './leaflet-zoom-timer-workaround';
 
-/** The maps a test put in the page, taken out after it. */
 const maps: L.Map[] = [];
 
 afterEach(() => {
   for (const map of maps.splice(0)) {
     const container = map.getContainer();
-    removeMap(map);
+    removeMapWorkingAroundLeafletZoomTimer(map);
     container.remove();
   }
 });
 
-/**
- * A map in the page at zoom 0, so a point on the screen is a metre on the map: (10, 20) on the screen is x 1000 cm,
- * y 2000 cm in the game's units.
- */
 function mapOnPage(): L.Map {
   const container = document.createElement('div');
   document.body.append(container);
@@ -27,7 +22,6 @@ function mapOnPage(): L.Map {
 }
 
 describe('choosing an area with a mouse, by a drag with a key held', () => {
-  /** A drag from one point on the screen to another, with shift held. */
   function drag(map: L.Map, from: [number, number], to: [number, number]): void {
     const container = map.getContainer();
     const at = (type: string, [x, y]: [number, number]) =>
@@ -41,12 +35,11 @@ describe('choosing an area with a mouse, by a drag with a key held', () => {
     container.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
   }
 
-  /** The area chooser on a map: shift draws an area, nothing else does; what it chose, by kind. */
-  function chooser(minimum: number) {
+  function chooser(minimumSideCentimetres: number) {
     const map = mapOnPage();
     const chosen: [string, Area][] = [];
     const areaDrag = new AreaDrag<'area'>({
-      minimum,
+      minimumSideCentimetres,
       kindOf: (press) => (press.shiftKey ? 'area' : null),
       style: () => ({ color: '#ffeb3b' }),
       drawn: (kind, area) => chosen.push([kind, area]),
@@ -117,7 +110,6 @@ describe('choosing an area on a touch screen, by a drag while selecting', () => 
   const pointer = (type: string, [x, y]: [number, number]) =>
     new PointerEvent(type, { bubbles: true, isPrimary: true, button: 0, clientX: x, clientY: y });
 
-  /** Selecting turned on, and a finger's drag from one point on the screen to another. */
   function select(minimum: number, from: [number, number], to: [number, number]): AreaSelection {
     const map = mapOnPage();
     const selection = new AreaSelection(minimum, { color: '#ffeb3b' });

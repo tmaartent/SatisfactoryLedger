@@ -2,10 +2,7 @@ using SatisfactoryLedger.World.Domain.Arrangement;
 
 namespace SatisfactoryLedger.World.Domain.Tests.Arrangement;
 
-/// <summary>
-/// Extractors feeding a factory one item merge onto belts up to the top belt's capacity (decided 2026-11-18): not a belt
-/// each. The nearest merge first.
-/// </summary>
+[Trait("Rule", "BR-O2")]
 public class SupplyBeltsTests
 {
     private static IReadOnlyList<IReadOnlyList<string>> Merged(double capacity, params Supply[] supplies) =>
@@ -33,7 +30,6 @@ public class SupplyBeltsTests
     [Fact]
     public void The_nearest_extractors_share_a_belt()
     {
-        // a and c stand together; b far away.
         IReadOnlyList<IReadOnlyList<string>> belts = Merged(
             1200, new Supply("a", 0, 0, 600), new Supply("b", 5000, 0, 600), new Supply("c", 10, 0, 600));
 
@@ -41,8 +37,6 @@ public class SupplyBeltsTests
         Assert.Contains(["b"], belts);
     }
 
-    // 2026-11-19: a Caterium miner outside the area merged with a source far away; the belt started in the rectangle
-    // around both, where neither stands.
     [Fact]
     public void Extractors_that_do_not_stand_together_keep_belts_of_their_own_though_one_could_carry_both()
     {
