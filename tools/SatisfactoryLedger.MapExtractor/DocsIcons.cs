@@ -2,11 +2,6 @@ using System.Text.Json;
 
 namespace SatisfactoryLedger.MapExtractor;
 
-/// <summary>
-/// Which texture is each descriptor's icon, from the game's Docs file (ADR-0032): its big icon, as the game's menus
-/// show it. The Docs file names it as an object of the game (<c>Texture2D /Game/…/X.X</c>); this gives its path in the
-/// game's files, as CUE4Parse loads it.
-/// </summary>
 internal static class DocsIcons
 {
     private const string BigIcon = "mPersistentBigIcon";

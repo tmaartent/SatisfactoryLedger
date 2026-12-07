@@ -2,15 +2,6 @@ using System.Buffers.Binary;
 
 namespace SatisfactoryLedger.MapExtractor;
 
-/// <summary>
-/// The game's type map (<c>CommunityResources/FactoryGame.usmap</c>) writes optional properties without the inner type
-/// that CUE4Parse expects, and CUE4Parse fails on it (spike log 06). This rewrites each such property as a string.
-/// None of them belong to resource nodes, so nothing the tool reads changes.
-/// </summary>
-/// <remarks>
-/// Only the format the game ships is supported: usmap version 1 or lower, uncompressed. Anything else is refused,
-/// so the tool fails clearly instead of producing a partial table (ADR-0015).
-/// </remarks>
 internal static class UsmapPatcher
 {
     private const ushort Magic = 0x30C4;
@@ -23,7 +14,18 @@ internal static class UsmapPatcher
     private const byte MapProperty = 24;
     private const byte SetProperty = 25;
     private const byte EnumProperty = 26;
-    private const byte LastKnownProperty = 30; // AnsiStrProperty, the last type UE 5.6 writes
+    private const byte AnsiStrProperty = 30;
+    private const byte LastKnownProperty = AnsiStrProperty;
+
+    private const int NameIndexBytes = 4;
+    private const int GuidBytes = 16;
+    private const int PackageFileVersionsBytes = 8;
+    private const int CustomVersionBytes = GuidBytes + 4;
+    private const int NetChangelistBytes = 4;
+    private const int CompressedAndDecompressedSizeBytes = 8;
+    private const int StructNameAndSuperStructBytes = 2 * NameIndexBytes;
+    private const int PropertyCountBytes = 2;
+    private const int IndexArrayDimensionAndNameBytes = 2 + 1 + NameIndexBytes;
 
     public sealed record Result(byte[] Usmap, int OptionalsRewritten);
 
@@ -45,9 +47,9 @@ internal static class UsmapPatcher
 
         if (version >= 1 && reader.Int32() != 0)
         {
-            reader.Skip(8); // UE4 and UE5 package file versions
-            reader.Skip(reader.Int32() * 20); // custom versions: a 16-byte GUID and a version each
-            reader.Skip(4); // net changelist
+            reader.Skip(PackageFileVersionsBytes);
+            reader.Skip(reader.Int32() * CustomVersionBytes);
+            reader.Skip(NetChangelistBytes);
         }
 
         byte compression = reader.Byte();
@@ -56,7 +58,7 @@ internal static class UsmapPatcher
             throw new NotSupportedException($"A compressed type map (method {compression}) is not supported");
         }
 
-        reader.Skip(8); // compressed and decompressed size: the same when uncompressed
+        reader.Skip(CompressedAndDecompressedSizeBytes);
 
         uint names = reader.UInt32();
         for (uint i = 0; i < names; i++)
@@ -67,20 +69,20 @@ internal static class UsmapPatcher
         uint enums = reader.UInt32();
         for (uint i = 0; i < enums; i++)
         {
-            reader.Skip(4);
-            reader.Skip(reader.Byte() * 4);
+            reader.Skip(NameIndexBytes);
+            reader.Skip(reader.Byte() * NameIndexBytes);
         }
 
         int rewritten = 0;
         uint structs = reader.UInt32();
         for (uint i = 0; i < structs; i++)
         {
-            reader.Skip(8); // name and super struct
-            reader.Skip(2); // property count
+            reader.Skip(StructNameAndSuperStructBytes);
+            reader.Skip(PropertyCountBytes);
             ushort serialized = reader.UInt16();
             for (int p = 0; p < serialized; p++)
             {
-                reader.Skip(2 + 1 + 4); // index, array dimension, name
+                reader.Skip(IndexArrayDimensionAndNameBytes);
                 rewritten += PatchType(reader, patched);
             }
         }
@@ -99,10 +101,10 @@ internal static class UsmapPatcher
                 return 1;
             case EnumProperty:
                 int inner = PatchType(reader, patched);
-                reader.Skip(4); // enum name
+                reader.Skip(NameIndexBytes);
                 return inner;
             case StructProperty:
-                reader.Skip(4); // struct name
+                reader.Skip(NameIndexBytes);
                 return 0;
             case ArrayProperty or SetProperty:
                 return PatchType(reader, patched);
@@ -111,11 +113,10 @@ internal static class UsmapPatcher
             case > LastKnownProperty:
                 throw new InvalidDataException($"Unknown property type {type} at byte {at}");
             default:
-                return 0; // A type without inner types or names: bool, int, float, string, object, …
+                return 0;
         }
     }
 
-    /// <summary>Little-endian reads over the bytes, with a position, like a BinaryReader without a stream.</summary>
     private sealed class Reader(byte[] bytes)
     {
         public int Position { get; private set; }

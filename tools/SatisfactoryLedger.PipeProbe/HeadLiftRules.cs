@@ -4,11 +4,9 @@ using SatisfactoryLedger.World.Snapshots;
 
 namespace SatisfactoryLedger.PipeProbe;
 
-/// <summary>The rules that go by how high fluid reaches (BR-A22): 6, 10 and 17.</summary>
 internal static class HeadLiftRules
 {
-    /// <summary>How far below a top a reach must be to count as short: the save's heights are floats.</summary>
-    private const double Tolerance = 0.05;
+    private const double FloatHeightToleranceMetres = 0.05;
 
     public static IEnumerable<RuleResult> Run(PipeWorld world)
     {
@@ -22,7 +20,7 @@ internal static class HeadLiftRules
 
         HashSet<string> Short(Dictionary<string, double> reaches) =>
         [
-            .. segments.Where(segment => reaches.TryGetValue(segment.Id, out double reach) && reach < PipeWorld.TopOf(segment) - Tolerance)
+            .. segments.Where(segment => reaches.TryGetValue(segment.Id, out double reach) && reach < PipeWorld.TopOf(segment) - FloatHeightToleranceMetres)
                 .Select(segment => segment.Id),
         ];
 
@@ -36,7 +34,6 @@ internal static class HeadLiftRules
         yield return Rule17(world, gas, max);
     }
 
-    /// <summary>Rule 6: a pump with no power line, and the pieces fluid no longer reaches when it lifts 0 m.</summary>
     private static RuleResult Rule6(
         PipeWorld world, List<BuildableDocument> segments, HashSet<string> gas, Dictionary<string, double> powered, Dictionary<string, double> unpowered)
     {
@@ -45,8 +42,8 @@ internal static class HeadLiftRules
         List<BuildableDocument> lost =
         [
             .. segments.Where(segment =>
-                powered.TryGetValue(segment.Id, out double was) && was >= PipeWorld.TopOf(segment) - Tolerance
-                && (!unpowered.TryGetValue(segment.Id, out double now) || now < PipeWorld.TopOf(segment) - Tolerance)),
+                powered.TryGetValue(segment.Id, out double was) && was >= PipeWorld.TopOf(segment) - FloatHeightToleranceMetres
+                && (!unpowered.TryGetValue(segment.Id, out double now) || now < PipeWorld.TopOf(segment) - FloatHeightToleranceMetres)),
         ];
 
         return new RuleResult(
@@ -59,10 +56,6 @@ internal static class HeadLiftRules
             ]);
     }
 
-    /// <summary>
-    /// Rule 10: a piece above the design head lift but within the max: near the limit. The finding "short of head lift"
-    /// moves to the max, set beside today's count.
-    /// </summary>
     private static RuleResult Rule10(
         PipeWorld world,
         List<BuildableDocument> segments,
@@ -96,7 +89,6 @@ internal static class HeadLiftRules
             ]);
     }
 
-    /// <summary>Rule 17: a fluid buffer whose top is above how high fluid reaches at it at the max head lift.</summary>
     private static RuleResult Rule17(PipeWorld world, HashSet<string> gas, Dictionary<string, double> reaches)
     {
         List<BuildableDocument> buffers = [.. world.Pieces.Values.Where(piece => piece.Kind == LogisticsKind.FluidBuffer)];
@@ -111,12 +103,12 @@ internal static class HeadLiftRules
                 continue;
             }
 
-            double top = PipeWorld.TopOf(buffer) + PipeReach.BufferHeight(buffer.ClassName);
+            double top = PipeWorld.TopOf(buffer) + PipeReach.BufferHeightMetres(buffer.ClassName);
             if (!reaches.TryGetValue(buffer.Id, out double reach))
             {
                 unreached++;
             }
-            else if (reach < top - Tolerance)
+            else if (reach < top - FloatHeightToleranceMetres)
             {
                 tooHigh.Add((buffer, reach, top));
             }

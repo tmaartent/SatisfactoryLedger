@@ -10,10 +10,6 @@ using SatisfactoryLedger.Mcp;
 
 namespace SatisfactoryLedger.Assistant.Evals.Cases;
 
-/// <summary>
-/// The ledger's MCP server in memory, as the AppHost runs it, over one case's world (its API answered by a
-/// <see cref="CaseLedger"/>), and the Assistant's own MCP client of it: the facts a player's explanation stands on.
-/// </summary>
 internal sealed class CaseTools : IAsyncDisposable
 {
     private readonly WebApplication _mcp;

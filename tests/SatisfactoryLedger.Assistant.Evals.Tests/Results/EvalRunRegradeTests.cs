@@ -5,10 +5,6 @@ using SatisfactoryLedger.Assistant.Evals.Results;
 
 namespace SatisfactoryLedger.Assistant.Evals.Tests.Results;
 
-/// <summary>
-/// A committed run graded anew by the current checks, without the model (--regrade): only the check outcomes and the
-/// pass rates that follow from them change; the answers, latencies, fingerprint, judgements and proposals stay.
-/// </summary>
 public class EvalRunRegradeTests
 {
     private static readonly JsonElement TooFewSmelters = JsonDocument.Parse("""
@@ -27,7 +23,6 @@ public class EvalRunRegradeTests
 
     private static readonly Judgement Judged = new(true, false, "Faithful, but no next step.");
 
-    /// <summary>A run whose one answer was graded by older checks that failed it on everything.</summary>
     private static EvalRun GradedByOlderChecks() =>
         EvalRun.Of(
                 new DateTimeOffset(2026, 11, 29, 8, 18, 12, TimeSpan.Zero),

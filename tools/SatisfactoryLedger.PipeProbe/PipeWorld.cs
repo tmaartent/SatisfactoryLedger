@@ -4,16 +4,13 @@ using SatisfactoryLedger.World.Snapshots;
 
 namespace SatisfactoryLedger.PipeProbe;
 
-/// <summary>
-/// A snapshot's pipe networks, indexed for the rules: which pieces touch, what feeds them and what they feed, how high
-/// they run, and the rates the recipes and extractors give at their clock speeds. Heights are in metres.
-/// </summary>
 internal sealed class PipeWorld
 {
     public const double CentimetresPerMetre = 100;
 
-    /// <summary>How near a sign must stand to a network's pipes or buildings to name it, in metres.</summary>
-    private const double SignReach = 25;
+    public const double SecondsPerMinute = 60;
+
+    private const double SignReachMetres = 25;
 
     private readonly Dictionary<string, RecipeDocument> recipes;
     private readonly Dictionary<string, ExtractorDocument> extractors;
@@ -47,8 +44,6 @@ internal sealed class PipeWorld
         Fluids = snapshot.Fluids.ToHashSet(StringComparer.Ordinal);
         Gases = (snapshot.Gases ?? []).ToHashSet(StringComparer.Ordinal);
 
-        // A building that puts fluid into a pipe piece, and a pipe piece that feeds a building's input: a pipe network's
-        // hub isn't one, nor is any other logistics.
         Feeds = [.. snapshot.Connections.Where(connection => Pieces.ContainsKey(connection.To) && IsBuilding(connection.From))
             .Select(connection => (Pipe: connection.To, Building: connection.From)).Distinct()];
         Inputs = [.. snapshot.Connections.Where(connection => Pieces.ContainsKey(connection.From) && IsBuilding(connection.To))
@@ -61,24 +56,16 @@ internal sealed class PipeWorld
 
     public IReadOnlyDictionary<string, BuildableDocument> ById { get; }
 
-    /// <summary>Every pipe, pump, valve, junction and fluid buffer, by id.</summary>
     public IReadOnlyDictionary<string, BuildableDocument> Pieces { get; }
 
-    /// <summary>Per piece, the pieces it touches, both ways.</summary>
     public ILookup<string, string> Touching { get; }
 
     public IReadOnlyList<IReadOnlySet<string>> Networks { get; }
 
-    /// <summary>Each building that puts fluid into a piece, with that piece: a fluid output.</summary>
     public IReadOnlyList<(string Pipe, string Building)> Feeds { get; }
 
-    /// <summary>
-    /// The pieces a fluid output feeds, as BR-A22 has it (asked 2026-11-24): a machine whose recipe makes a fluid, or
-    /// any extractor or station. An all-purpose refinery on a solid recipe keeps an empty pipe on its fluid output.
-    /// </summary>
     public IReadOnlySet<string> Fed => field ??= Feeds.Where(feed => IsFluidOutput(feed.Building)).Select(feed => feed.Pipe).ToHashSet(StringComparer.Ordinal);
 
-    /// <summary>Each piece that feeds a building's input, with that building.</summary>
     public IReadOnlyList<(string Pipe, string Building)> Inputs { get; }
 
     public IReadOnlySet<string> Fluids { get; }
@@ -91,23 +78,18 @@ internal sealed class PipeWorld
 
     public static bool IsMk2Pipe(BuildableDocument piece) => piece.ClassName.StartsWith("Build_PipelineMK2", StringComparison.Ordinal);
 
-    /// <summary>A pipe with a curve: a segment, not a pump, valve, junction or buffer.</summary>
     public static bool IsSegment(BuildableDocument piece) => piece.Curve is { Count: > 0 };
 
     public int NetworkOf(string piece) => networkOf[piece];
 
-    /// <summary>Whether a fluid output feeds the network a piece is in: some networks only a buffer or nothing feeds.</summary>
     public bool IsFed(string piece) => Networks[NetworkOf(piece)].Overlaps(Fed);
 
-    /// <summary>The highest point of a piece: a segment's curve, or where a pump, junction or buffer stands.</summary>
     public static double TopOf(BuildableDocument piece) =>
         (piece.Curve is { Count: > 0 } curve ? curve.Max(point => point.Location.Z) : piece.Position?.Z ?? 0) / CentimetresPerMetre;
 
-    /// <summary>The lowest point of a piece.</summary>
     public static double BottomOf(BuildableDocument piece) =>
         (piece.Curve is { Count: > 0 } curve ? curve.Min(point => point.Location.Z) : piece.Position?.Z ?? 0) / CentimetresPerMetre;
 
-    /// <summary>How high a segment's end is beside a building: of its two ends, the nearer one.</summary>
     public double EndBeside(string pipe, string building)
     {
         BuildableDocument piece = Pieces[pipe];
@@ -122,10 +104,6 @@ internal sealed class PipeWorld
         return (Distance(first, at) <= Distance(last, at) ? first.Z : last.Z) / CentimetresPerMetre;
     }
 
-    /// <summary>
-    /// A height as the rules read it: above the lowest pipe end of a fluid output in the piece's network, where a head
-    /// lift starts from. In a network no output feeds, the height in the world.
-    /// </summary>
     public string Height(string piece, double metres)
     {
         IReadOnlySet<string> network = Networks[NetworkOf(piece)];
@@ -135,7 +113,6 @@ internal sealed class PipeWorld
             : FormattableString.Invariant($"{metres - outputs.Min():+0.0;-0.0;0.0} m");
     }
 
-    /// <summary>Where a buildable stands, in metres, to find it in the game; a segment by its middle point.</summary>
     public string Where(string id)
     {
         BuildableDocument buildable = ById[id];
@@ -143,10 +120,6 @@ internal sealed class PipeWorld
         return at is null ? "(nowhere)" : FormattableString.Invariant($"({at.X / CentimetresPerMetre:0}, {at.Y / CentimetresPerMetre:0}, {at.Z / CentimetresPerMetre:0.0})");
     }
 
-    /// <summary>
-    /// The text of the sign nearest a network's pipes and the buildings on them, within <see cref="SignReach"/>: what the
-    /// player called that build. Null when no sign stands that near.
-    /// </summary>
     public string? LabelOf(int network)
     {
         if (labels.TryGetValue(network, out string? known))
@@ -165,7 +138,7 @@ internal sealed class PipeWorld
         string? label = signs
             .Select(sign => (sign.Text, Metres: points.Count == 0 ? double.MaxValue : points.Min(point => Math.Sqrt(
                 Math.Pow(point.X - sign.Position.X, 2) + Math.Pow(point.Y - sign.Position.Y, 2) + Math.Pow(point.Z - sign.Position.Z, 2)) / CentimetresPerMetre)))
-            .Where(sign => sign.Metres <= SignReach)
+            .Where(sign => sign.Metres <= SignReachMetres)
             .OrderBy(sign => sign.Metres)
             .Select(sign => sign.Text)
             .FirstOrDefault();
@@ -173,7 +146,6 @@ internal sealed class PipeWorld
         return label;
     }
 
-    /// <summary>A building's or piece's in-game name, with its recipe for a machine.</summary>
     public string Describe(string id)
     {
         BuildableDocument buildable = ById[id];
@@ -181,11 +153,7 @@ internal sealed class PipeWorld
         return buildable.Recipe is { } recipe ? $"{name} ({Catalog.NameOf(recipe)})" : name;
     }
 
-    /// <summary>
-    /// The pieces reached from <paramref name="start"/> along pipe links without passing <paramref name="avoid"/>:
-    /// <paramref name="start"/> included, <paramref name="avoid"/> not.
-    /// </summary>
-    public HashSet<string> Side(string start, string avoid)
+    public HashSet<string> ReachedWithoutPassing(string start, string avoid)
     {
         HashSet<string> seen = new(StringComparer.Ordinal) { avoid, start };
         List<string> side = [start];
@@ -197,10 +165,6 @@ internal sealed class PipeWorld
         return [.. side];
     }
 
-    /// <summary>
-    /// The fluid a network carries: the one most of it holds in the save, or else the one fluid its outputs put in, or
-    /// else the one its inputs take. Null when none tells.
-    /// </summary>
     public string? FluidOf(IReadOnlySet<string> network)
     {
         Dictionary<string, decimal> held = new(StringComparer.Ordinal);
@@ -227,14 +191,9 @@ internal sealed class PipeWorld
         return taken.Count == 1 ? taken[0] : null;
     }
 
-    /// <summary>Whether a building that feeds a pipe puts fluid into it (BR-A22): a machine making a fluid, any provider.</summary>
     public bool IsFluidOutput(string building) =>
         ById[building].Role == BuildableDocumentRole.Provider || FluidsPutOut(building).Any();
 
-    /// <summary>
-    /// How full a fluid buffer is, as a share of what it holds: from its stock in the save, against the Catalog's
-    /// capacity. Null when either isn't known.
-    /// </summary>
     public double? FillOf(BuildableDocument buffer)
     {
         StorageDocument? storage = Snapshot.Storages?.FirstOrDefault(candidate => candidate.Id == buffer.ClassName);
@@ -243,24 +202,17 @@ internal sealed class PipeWorld
             : null;
     }
 
-    /// <summary>What a network's outputs put in per minute of the fluid it carries, at their clock speeds; 0 when not known.</summary>
     public double SupplyOf(IReadOnlySet<string> network) => FluidOf(network) is { } fluid
         ? Feeds.Where(feed => network.Contains(feed.Pipe)).Select(feed => feed.Building).Distinct()
             .Sum(building => OutputRates(building).GetValueOrDefault(fluid))
         : 0;
 
-    /// <summary>The fluids a building can put out: its recipe's fluid outputs, or the fluid its extractor pumps.</summary>
     public IEnumerable<string> FluidsPutOut(string building) =>
         OutputRates(building).Keys.Where(Fluids.Contains);
 
-    /// <summary>The fluids a building takes in: its recipe's fluid inputs, or a generator's fluid fuel and water.</summary>
     public IEnumerable<string> FluidsTaken(string building) =>
         InputRates(building).Keys.Where(Fluids.Contains);
 
-    /// <summary>
-    /// What a building puts out per minute at its clock speed: a machine's recipe outputs (times its production boost),
-    /// an extractor's resource. Empty when that isn't known, as for a station.
-    /// </summary>
     public IReadOnlyDictionary<string, double> OutputRates(string building)
     {
         BuildableDocument found = ById[building];
@@ -285,10 +237,6 @@ internal sealed class PipeWorld
         return new Dictionary<string, double>();
     }
 
-    /// <summary>
-    /// What a building takes per minute at its clock speed: a machine's recipe inputs, a generator's fuel and water. A
-    /// generator with no fuel in its slot is taken to burn the first fuel the Catalog lists that its pipe can bring.
-    /// </summary>
     public IReadOnlyDictionary<string, double> InputRates(string building)
     {
         BuildableDocument found = ById[building];
@@ -318,7 +266,6 @@ internal sealed class PipeWorld
         return takes;
     }
 
-    /// <summary>The main product of a recipe: its first output (decided on "Which manual rules go into the first spec").</summary>
     public string? MainProductOf(string building) =>
         ById[building].Recipe is { } recipe && recipes.TryGetValue(recipe, out RecipeDocument? made) ? made.Outputs[0].Item : null;
 

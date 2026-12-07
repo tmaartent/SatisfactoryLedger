@@ -4,20 +4,9 @@ using SatisfactoryLedger.Assistant.Evals.Checks;
 
 namespace SatisfactoryLedger.Assistant.Evals.Results;
 
-/// <summary>
-/// The guardrails CI checks on every PR, without a model (ADR-0035):
-/// <list type="bullet">
-/// <item>every committed run, and the baseline, is valid: each case has an answer per repeat, each answer an outcome
-/// per check, and the pass rates follow from the answers;</item>
-/// <item>the newest run has every current case, reaches the baseline on every check, and was made with the current
-/// prompt, so a prompt change can't be merged unevaluated.</item>
-/// </list>
-/// With no run committed yet there is nothing to hold to: they pass, and say so. Once there is one, a baseline must be too.
-/// </summary>
 internal static class EvalGuardrails
 {
-    /// <summary>A pass rate within this of the baseline reaches it: the results round rates to four places.</summary>
-    private const double Rounding = 1e-4;
+    private const double ResultsRounding = 1e-4;
 
     public static GuardrailReport Check(EvalResults results, string fingerprint, IReadOnlyCollection<string> cases)
     {
@@ -80,7 +69,7 @@ internal static class EvalGuardrails
             problems.AddRange(baseline.PassRates.Where(rate => rate.Value is < 0 or > 1)
                 .Select(rate => $"The baseline's {ExplanationChecks.NameOf(rate.Key)} isn't a pass rate."));
             problems.AddRange(baseline.PassRates
-                .Where(rate => newest.PassRates.TryGetValue(rate.Key, out double now) && now < rate.Value - Rounding)
+                .Where(rate => newest.PassRates.TryGetValue(rate.Key, out double now) && now < rate.Value - ResultsRounding)
                 .Select(rate => $"{name}: {ExplanationChecks.NameOf(rate.Key)} passes {newest.PassRates[rate.Key]:P0}, below the baseline's {rate.Value:P0}."));
         }
 
@@ -92,7 +81,6 @@ internal static class EvalGuardrails
             $"{runs.Count} run(s); the newest, {name}, held to {held}." + (flaky.Count == 0 ? "" : $" Flaky: {string.Join("; ", flaky)}."));
     }
 
-    /// <summary>Why a run isn't valid: each problem, none when it is.</summary>
     private static IEnumerable<string> Invalid(EvalRun run)
     {
         foreach (CaseResult result in run.Cases.Where(result => result.Answers.Count != run.Repeats))
@@ -133,9 +121,8 @@ internal static class EvalGuardrails
         }
     }
 
-    /// <summary>The pass rates recorded that differ from those the answers give.</summary>
     private static IEnumerable<string> Unfollowed(IReadOnlyDictionary<Check, double> recorded, IReadOnlyDictionary<Check, double> answers) =>
         answers
-            .Where(rate => recorded.TryGetValue(rate.Key, out double written) && Math.Abs(written - rate.Value) > Rounding)
+            .Where(rate => recorded.TryGetValue(rate.Key, out double written) && Math.Abs(written - rate.Value) > ResultsRounding)
             .Select(rate => $"{ExplanationChecks.NameOf(rate.Key)} pass rate doesn't follow from its answers ({rate.Value:P0}).");
 }

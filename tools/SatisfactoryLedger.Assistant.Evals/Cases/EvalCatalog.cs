@@ -3,11 +3,6 @@ using SatisfactoryLedger.World.Snapshots;
 
 namespace SatisfactoryLedger.Assistant.Evals.Cases;
 
-/// <summary>
-/// What the Catalog says about the cases' worlds: the rates a snapshot copies at import, as the game's Docs file has them
-/// (fluids in m³), only what the cases use. The stored test worlds' analyses were computed with the same recipes,
-/// extractors and generators. The names come from the Docs file itself (<see cref="GameNames"/>).
-/// </summary>
 internal static class EvalCatalog
 {
     public const string OreIron = "Desc_OreIron_C";
@@ -20,8 +15,7 @@ internal static class EvalCatalog
     public const string PackagedWater = "Desc_PackagedWater_C";
     public const string EmptyCanister = "Desc_FluidCanister_C";
 
-    /// <summary>A Storage Container's slots, as the Docs file has them; an Iron Ingot stacks to 100.</summary>
-    public const int ContainerSlots = 24;
+    public const int StorageContainerSlots = 24;
 
     public static readonly IReadOnlyList<CatalogRecipe> Recipes =
     [
@@ -36,7 +30,6 @@ internal static class EvalCatalog
         Recipe("Recipe_UnpackageTurboFuel_C", "Build_Packager_C", 6, [("Desc_TurboFuel_C", 2)], [("Desc_LiquidTurboFuel_C", 2), (EmptyCanister, 2)]),
     ];
 
-    /// <summary>The Catalog as a snapshot copies it at import.</summary>
     public static readonly CatalogCopy Catalog = new(
         Recipes,
         [new("Build_MinerMk1_C", 1, 1), new("Build_WaterPump_C", 2, 1)],
@@ -81,12 +74,11 @@ internal static class EvalCatalog
         DronePorts: [new CatalogDronePort("Build_DroneStation_C", 24_000, 6, [new(PackagedFuel, 750)])],
         Storages:
         [
-            new("Build_StorageContainerMk1_C", ContainerSlots, 0), new("Build_StorageContainerMk2_C", 48, 0),
+            new("Build_StorageContainerMk1_C", StorageContainerSlots, 0), new("Build_StorageContainerMk2_C", 48, 0),
             new("Build_TrainDockingStation_C", 48, 0), new("Build_PipeStorageTank_C", 0, 400),
         ],
         Pumps: [new("Build_PipelinePumpMk2_C", 50)]);
 
-    /// <summary>An item's in-game name.</summary>
     public static string Item(string id) => GameNames.Docs.Items[id];
 
     private static string Name(string item) => GameNames.Docs.Items[item];

@@ -1,16 +1,7 @@
 namespace SatisfactoryLedger.PipeProbe;
 
-/// <summary>
-/// How high fluid reaches in each piece, as BR-A22's <c>HeadLift.Reaches</c> walks it, with what each scenario changes:
-/// the lift of an output and of a pump, pumps without power. A copy for the
-/// probe: the spec puts the changes into the domain.
-/// </summary>
 internal static class PipeReach
 {
-    /// <summary>
-    /// Per piece some source feeds, how high fluid reaches there, in metres. Pieces of networks that carry a gas are left
-    /// out, as are pieces nothing feeds.
-    /// </summary>
     public static Dictionary<string, double> Reaches(PipeWorld world, ReachScenario scenario, IReadOnlySet<string> carryingGas)
     {
         IReadOnlyDictionary<string, decimal> designLifts = (world.Snapshot.Pumps ?? []).ToDictionary(pump => pump.Id, pump => pump.HeadLiftMetres, StringComparer.Ordinal);
@@ -48,13 +39,8 @@ internal static class PipeReach
         return reaches;
     }
 
-    /// <summary>How high a fluid buffer is: 8 m for a fluid buffer, 12 m for an industrial one (rule 17 of the Pipeline Manual).</summary>
-    public static double BufferHeight(string className) => className == "Build_IndustrialTank_C" ? 12 : 8;
+    public static double BufferHeightMetres(string className) => className == "Build_IndustrialTank_C" ? 12 : 8;
 
-    /// <summary>
-    /// The pieces of the networks that carry gas: a network holds one fluid, so a gas in any of its pieces at save time
-    /// says it, as BR-A22 has it.
-    /// </summary>
     public static HashSet<string> CarryingGas(PipeWorld world) =>
     [
         .. world.Networks.Where(network => network.Any(id => world.Pieces[id].Contents?.Keys.Any(world.Gases.Contains) == true)).SelectMany(network => network),

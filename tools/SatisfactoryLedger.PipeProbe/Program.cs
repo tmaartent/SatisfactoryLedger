@@ -3,12 +3,6 @@ using SatisfactoryLedger.World.Snapshots;
 
 namespace SatisfactoryLedger.PipeProbe;
 
-/// <summary>
-/// The pipe design probe (issue #105), run by hand: dotnet run --project tools/SatisfactoryLedger.PipeProbe -- save.sav
-/// [samples]. It reads the save as an import does, runs each Pipeline Manual rule chosen for the first spec, and prints
-/// in Markdown how often each hits, with up to <c>samples</c> places (default 5) to check in the game. With
-/// <c>--networks</c> or <c>--network "<sign text>"</c> it shows the networks themselves instead (<see cref="NetworkReport"/>).
-/// </summary>
 internal static class Program
 {
     public static int Main(string[] args)
@@ -37,7 +31,6 @@ internal static class Program
             saved = SaveFileReader.Read(file);
         }
 
-        // Through JSON, as the app stores and reads it back.
         SnapshotDocument snapshot = SnapshotDocument.FromJson(SnapshotDocument.Create(saved, catalog.Copy).ToJson());
         var world = new PipeWorld(snapshot, catalog, saved.Signs);
         switch (args)
@@ -84,7 +77,6 @@ internal static class Program
         return 0;
     }
 
-    /// <summary>The rules in the manual's order, the extra count last.</summary>
     private static int RuleOrder(string rule) =>
         int.TryParse(rule.Split(' ')[0], System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int number) ? number : int.MaxValue;
 }
