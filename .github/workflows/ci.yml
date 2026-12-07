@@ -136,25 +136,20 @@ jobs:
     name: Layout (Playwright)
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Playwright's own image: Node, the browsers and the Linux libraries they need, so nothing is installed per run (it
+    # took 15 minutes). Its tag must be the @playwright/test version in web/package-lock.json; when they drift,
+    # Playwright stops with "Executable doesn't exist".
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --user 1001
     defaults:
       run:
         working-directory: web
     steps:
       - uses: actions/checkout@v7
 
-      - name: Set up Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-
       - name: Install
         run: npm ci
-
-      # The browsers, and the Linux libraries they need.
-      - name: Install browsers
-        run: npx playwright install --with-deps chromium webkit
 
       - name: Test
         run: npm run e2e
