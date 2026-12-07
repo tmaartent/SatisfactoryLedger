@@ -98,7 +98,6 @@ internal sealed class TestWorld
     /// <summary>A drone port or truck station that unloads, and burns <paramref name="fuel"/>.</summary>
     public TestWorld StationBurning(string id, ItemId fuel) => Add(new Provider(BuildableId.Of(id), burns: new HashSet<ItemId> { fuel }));
 
-    /// <summary>A truck station that only loads, and burns <paramref name="fuel"/>.</summary>
     /// <summary>A generator burning a known fuel (BR-A8), at the rates given per minute.</summary>
     public TestWorld Generator(string id, ItemId fuel, decimal burns, ItemId? water = null, decimal needs = 0, ItemId? waste = null, decimal leaves = 0) =>
         Add(new Consumer(BuildableId.Of(id), generation: new Generation(

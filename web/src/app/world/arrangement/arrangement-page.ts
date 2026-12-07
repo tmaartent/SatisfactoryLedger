@@ -94,7 +94,6 @@ import {
 } from './run-settings';
 import { loaded } from '../../shared/loaded';
 
-/** What stays where it is and takes its plots: the stations' classes, as the arrangement counts them. */
 /** How far out the map zooms without a map picture to hold it to. */
 const LeastZoom = -4;
 /** The least a side of an area drawn, in the game's centimetres: a smaller drag is a tap. */
@@ -332,7 +331,6 @@ export class ArrangementPage {
     loader: ({ params }) => this.api.invoke(getArrangementMachines, params),
   });
 
-  /** The factories of the shown run, the farthest move first. */
   /**
    * Before a run, what's connected to each factory picked, and the logistics it owns, by factory, in the order picked:
    * through its lines to their ends and the machines of the factories they reach (asked 2026-11-23). None with a run shown.

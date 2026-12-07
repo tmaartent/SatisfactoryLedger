@@ -501,14 +501,6 @@ export class BeltFloor3d {
   }
 
   /**
-   * A straight stretch of belt or pipe from one point to the next: a belt as a flat box, level across; a pipe as a
-   * cylinder. None between two points that are the same.
-   */
-  /**
-   * A miner's or extractor's drum on the ground, lit from within, saying what it is when pointed at; found before the
-   * plots, as a belt.
-   */
-  /**
    * A line's end outside the arranged factories, on the ground: a miner's or extractor's drum, or a dot for a station,
    * a drone port or machines; lit from within, saying what it is when pointed at.
    */

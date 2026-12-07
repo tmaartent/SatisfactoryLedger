@@ -453,10 +453,6 @@ public static class SaveFileReader
     }
 
     /// <summary>
-    /// The save leaves out values that equal the default, so a missing clock speed is 100%. The save stores a float
-    /// (0.333333); the game works to 4 decimals of a percent (BR-B9), so round there before making it exact.
-    /// </summary>
-    /// <summary>
     /// BR-A16: the route of the drone this port is home to (<c>mStationDrone</c>). Its <c>FGDroneStationInfo</c> names
     /// the paired port's info (<c>mPairedStation</c>), and keeps the latest trips (<c>mLatestDroneTrips</c>).
     /// </summary>

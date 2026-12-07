@@ -154,7 +154,6 @@ export class AreaPage {
    */
   readonly infoTop = input<TemplateRef<unknown> | null>(null);
 
-  /** What the machines' colours mean: how they run (BR-A11). */
   /** The legend's last entry: what a red belt, lift or pipe means. */
   protected readonly troubleColour = conveyorColours.bottleneck;
   protected readonly statusLegend = (
