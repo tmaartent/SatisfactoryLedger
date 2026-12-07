@@ -20,7 +20,7 @@ public partial class SourceLayoutTests
     [Fact]
     public void Every_namespace_follows_its_project_and_folder()
     {
-        string root = RepositoryRoot();
+        string root = Repository.Root();
         List<string> wrong = [];
 
         foreach (string project in SourceFolders
@@ -73,7 +73,7 @@ public partial class SourceLayoutTests
     [Fact]
     public void Only_the_analysis_service_and_the_simulations_own_tests_reference_the_simulation()
     {
-        string root = RepositoryRoot();
+        string root = Repository.Root();
 
         List<string> referencing =
         [
@@ -96,7 +96,7 @@ public partial class SourceLayoutTests
     [Fact]
     public void Only_the_eval_tool_s_own_tests_and_these_reference_it()
     {
-        string root = RepositoryRoot();
+        string root = Repository.Root();
 
         List<string> referencing =
         [
@@ -116,17 +116,6 @@ public partial class SourceLayoutTests
     {
         string first = Path.GetRelativePath(projectFolder, file).Split(Path.DirectorySeparatorChar)[0];
         return first is "bin" or "obj";
-    }
-
-    private static string RepositoryRoot()
-    {
-        DirectoryInfo? folder = new(AppContext.BaseDirectory);
-        while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "SatisfactoryLedger.slnx")))
-        {
-            folder = folder.Parent;
-        }
-
-        return folder?.FullName ?? throw new InvalidOperationException("The repository root (SatisfactoryLedger.slnx) wasn't found");
     }
 
     [GeneratedRegex(@"^namespace\s+(?<name>[\w.]+)\s*;", RegexOptions.Multiline)]

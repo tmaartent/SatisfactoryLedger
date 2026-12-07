@@ -28,13 +28,13 @@ public class RuleCoverageOverTheTreeTests
 
     private static IReadOnlyList<string> Uncovered()
     {
-        string root = RepositoryRoot();
+        string root = Repository.Root();
         return RuleCoverage.Uncovered(File.ReadAllText(Path.Combine(root, BusinessRulesPath)), TestSources(root));
     }
 
     private static IReadOnlyList<string> UntestedRules() =>
     [
-        .. File.ReadAllLines(Path.Combine(RepositoryRoot(), UntestedRulesPath))
+        .. File.ReadAllLines(Path.Combine(Repository.Root(), UntestedRulesPath))
             .Select(line => line.Trim())
             .Where(line => line.Length > 0),
     ];
@@ -53,15 +53,4 @@ public class RuleCoverageOverTheTreeTests
 
     private static bool IsUnder(string root, string file, string folderName) =>
         Path.GetRelativePath(root, file).Split(Path.DirectorySeparatorChar).Contains(folderName, StringComparer.Ordinal);
-
-    private static string RepositoryRoot()
-    {
-        DirectoryInfo? folder = new(AppContext.BaseDirectory);
-        while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "SatisfactoryLedger.slnx")))
-        {
-            folder = folder.Parent;
-        }
-
-        return folder?.FullName ?? throw new InvalidOperationException("The repository root (SatisfactoryLedger.slnx) wasn't found");
-    }
 }

@@ -17,7 +17,7 @@ public class NoCommentTests
     [Fact]
     public void No_source_file_off_the_allowlist_holds_a_comment()
     {
-        string root = RepositoryRoot();
+        string root = Repository.Root();
         HashSet<string> allowed = [.. Allowlist(root)];
 
         List<string> commented =
@@ -36,7 +36,7 @@ public class NoCommentTests
     [Fact]
     public void Every_file_on_the_allowlist_still_holds_a_comment()
     {
-        string root = RepositoryRoot();
+        string root = Repository.Root();
         Dictionary<string, SourceLanguage> checkable = SourceFiles(root).ToDictionary(file => file.Path, file => file.Language, StringComparer.Ordinal);
 
         List<string> stale =
@@ -53,7 +53,7 @@ public class NoCommentTests
     [Fact]
     public void The_allowlist_is_sorted()
     {
-        string[] allowlist = Allowlist(RepositoryRoot());
+        string[] allowlist = Allowlist(Repository.Root());
 
         Assert.Equal(allowlist.Order(StringComparer.Ordinal), allowlist);
     }
@@ -85,16 +85,5 @@ public class NoCommentTests
             : Directory.EnumerateFiles(start, pattern, SearchOption.AllDirectories)
                 .Select(file => Path.GetRelativePath(root, file).Replace(Path.DirectorySeparatorChar, '/'))
                 .Where(path => !path.Split('/').Intersect(SkippedFolders, StringComparer.Ordinal).Any());
-    }
-
-    private static string RepositoryRoot()
-    {
-        DirectoryInfo? folder = new(AppContext.BaseDirectory);
-        while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "SatisfactoryLedger.slnx")))
-        {
-            folder = folder.Parent;
-        }
-
-        return folder?.FullName ?? throw new InvalidOperationException("The repository root (SatisfactoryLedger.slnx) wasn't found");
     }
 }
