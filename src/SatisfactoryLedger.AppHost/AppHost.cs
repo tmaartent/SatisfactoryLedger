@@ -1,6 +1,6 @@
 const string contextTokensForALargeTrace = "16384";
-const string npmPassesTheRestToTheScript = "--";
-const string everyNetworkThePcIsOn = "0.0.0.0";
+const string npmScriptArguments = "--";
+const string allInterfaces = "0.0.0.0";
 
 var builder = DistributedApplication.CreateBuilder(args);
 
@@ -46,7 +46,7 @@ if (!string.IsNullOrEmpty(builder.Configuration["Parameters:anthropic-api-key"])
 }
 
 builder.AddJavaScriptApp("web", "../../web", "start")
-    .WithRunScript("start", [npmPassesTheRestToTheScript, "--host", everyNetworkThePcIsOn])
+    .WithRunScript("start", [npmScriptArguments, "--host", allInterfaces])
     .WithReference(api)
     .WithReference(assistant)
     .WaitFor(api)

@@ -4,7 +4,7 @@ public class NoCommentTests
 {
     private static readonly string[] CSharpFolders = ["src", "tests", "tools"];
 
-    private static readonly string[] SkippedFolders = ["bin", "obj", "node_modules", "Migrations"];
+    private const string Migrations = "Migrations";
 
     private static readonly Dictionary<string, SourceLanguage> WebLanguages = new(StringComparer.Ordinal)
     {
@@ -43,13 +43,6 @@ public class NoCommentTests
         return csharp.Concat(web);
     }
 
-    private static IEnumerable<string> FilesUnder(string root, string folder, string pattern)
-    {
-        string start = Path.Combine(root, folder);
-        return !Directory.Exists(start)
-            ? []
-            : Directory.EnumerateFiles(start, pattern, SearchOption.AllDirectories)
-                .Select(file => Path.GetRelativePath(root, file).Replace(Path.DirectorySeparatorChar, '/'))
-                .Where(path => !path.Split('/').Intersect(SkippedFolders, StringComparer.Ordinal).Any());
-    }
+    private static IEnumerable<string> FilesUnder(string root, string folder, string pattern) =>
+        Repository.FilesUnder(root, folder, pattern).Where(path => !path.Split('/').Contains(Migrations, StringComparer.Ordinal));
 }

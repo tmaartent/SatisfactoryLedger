@@ -2,7 +2,7 @@ namespace SatisfactoryLedger.World.Domain.Arrangement;
 
 public static class BeltRouter
 {
-    private const int MostTries = 8;
+    private const int RoutingAttempts = 8;
 
     public static BeltRouting Route(
         BeltFloor floor,
@@ -79,7 +79,7 @@ public static class BeltRouter
         IEnumerable<int> Joined(int job) => Before(job).Where(routableJobs.Contains);
         BeltRouting? best = null;
         int bestFallbacks = 0;
-        for (int attempt = 0; attempt < MostTries; attempt++)
+        for (int attempt = 0; attempt < RoutingAttempts; attempt++)
         {
             var board = new Board(squares.Width, squares.Depth, floor.Levels);
             List<RoutedBelt> belts = [];
@@ -248,11 +248,6 @@ public static class BeltRouter
 
 file sealed class Board(int width, int depth, int levels)
 {
-    private const int South = 0;
-    private const int East = 1;
-    private const int North = 2;
-    private const int West = 3;
-    private const int Lift = 4;
 
     private const long LastResortCross = 1L << 50;
     private const long Step = 1L << 32;
@@ -262,6 +257,7 @@ file sealed class Board(int width, int depth, int levels)
     private const long LiftUp = 8L << 16;
     private const long High = 1;
 
+    private static readonly Side[] Compass = [Side.South, Side.East, Side.North, Side.West];
     private static readonly (int X, int Y)[] Offsets = [(0, -1), (1, 0), (0, 1), (-1, 0)];
 
     private readonly int[] stacked = new int[width * depth];
@@ -333,8 +329,8 @@ file sealed class Board(int width, int depth, int levels)
                 continue;
             }
 
-            (int into, int outOf) = (SideTowards(square, squares[i - 1]), SideTowards(square, squares[i + 1]));
-            List<int> sides = [.. Enumerable.Range(0, 4).Where(side => side != into && side != outOf && IsInside(square, side))];
+            (Side into, Side outOf) = (SideTowards(square, squares[i - 1]), SideTowards(square, squares[i + 1]));
+            List<Side> sides = [.. Compass.Where(side => side != into && side != outOf && IsInside(square, side))];
             if (sides.Count > 0)
             {
                 joints[square] = new Joint(crossings[i], sides);
@@ -353,23 +349,23 @@ file sealed class Board(int width, int depth, int levels)
         return new End(new GridRectangle(x0, y0, x1 - x0 + 1, y1 - y0 + 1), Outside: false, joints);
     }
 
-    private int SideTowards(int square, int neighbour) =>
+    private Side SideTowards(int square, int neighbour) =>
         (neighbour - square) switch
         {
-            var d when d == -width => South,
-            1 => East,
-            var d when d == width => North,
-            _ => West,
+            var d when d == -width => Side.South,
+            1 => Side.East,
+            var d when d == width => Side.North,
+            _ => Side.West,
         };
 
-    private bool IsInside(int square, int side)
+    private bool IsInside(int square, Side side)
     {
         (int x, int y) = (square % width, square / width);
         return side switch
         {
-            South => y > 0,
-            East => x < width - 1,
-            North => y < depth - 1,
+            Side.South => y > 0,
+            Side.East => x < width - 1,
+            Side.North => y < depth - 1,
             _ => x > 0,
         };
     }
@@ -390,7 +386,7 @@ file sealed class Board(int width, int depth, int levels)
                     continue;
                 }
 
-                var start = new State(square, Lift, 0, level);
+                var start = new State(square, Side.Lift, 0, level);
                 cost[start] = beyond + (High * level);
                 before[start] = null;
                 open.Enqueue(start, (cost[start] + left, left));
@@ -418,14 +414,14 @@ file sealed class Board(int width, int depth, int levels)
             }
 
             (int x, int y) = (state.Square % width, state.Square / width);
-            for (int side = South; side <= West; side++)
+            foreach (Side side in Compass)
             {
-                if (side == state.Side || (state.Side == Lift && JointAt(from, state.Square) is { } leaving && !leaving.Sides.Contains(side)))
+                if (side == state.Side || (state.Side == Side.Lift && JointAt(from, state.Square) is { } leaving && !leaving.Sides.Contains(side)))
                 {
                     continue;
                 }
 
-                (int nx, int ny) = (x + Offsets[side].X, y + Offsets[side].Y);
+                (int nx, int ny) = (x + Offsets[(int)side].X, y + Offsets[(int)side].Y);
                 if (nx < 0 || ny < 0 || nx >= width || ny >= depth)
                 {
                     continue;
@@ -436,14 +432,14 @@ file sealed class Board(int width, int depth, int levels)
                 bool arrives = IsEnd(next, to) && (joining is null || joining.Sides.Contains(Opposite(side)));
 
                 bool passes = joining is null && JointAt(from, next) is null;
-                bool turns = state.Side != Lift && side != Opposite(state.Side);
+                bool turns = state.Side != Side.Lift && side != Opposite(state.Side);
 
                 long beyond = to.Outside ? Step * DistanceTo(next, to.Space) : 0;
 
                 int slots = (Across(state.Square, side)?.Count ?? 0) + 1;
                 for (int slot = 0; slot < slots; slot++)
                 {
-                    if ((state.Side == Lift ? (0, 0) : Crossings(state.Square, state.Side, state.Slot, side, slot, pipe, lastResort)) is not (int crossed, int forced))
+                    if ((state.Side == Side.Lift ? (0, 0) : Crossings(state.Square, state.Side, state.Slot, side, slot, pipe, lastResort)) is not (int crossed, int forced))
                     {
                         continue;
                     }
@@ -486,7 +482,7 @@ file sealed class Board(int width, int depth, int levels)
         }
     }
 
-    private static int Opposite(int side) => (side + 2) % 4;
+    private static Side Opposite(Side side) => (Side)(((int)side + 2) % 4);
 
     private List<State>? Levelled(List<State> way, End from, End to)
     {
@@ -606,7 +602,7 @@ file sealed class Board(int width, int depth, int levels)
         List<int> crossings = [];
         for (int i = 1; i < states.Count; i++)
         {
-            int side = Opposite(states[i].Side);
+            Side side = Opposite(states[i].Side);
             List<int> across = Across(states[i - 1].Square, side, create: true)!;
             across.Insert(states[i].Slot, belt);
             crossings.Add(states[i].Level);
@@ -636,11 +632,11 @@ file sealed class Board(int width, int depth, int levels)
         };
     }
 
-    private (int Crossed, int Forced)? Crossings(int square, int inSide, int inSlot, int outSide, int outSlot, bool pipe, bool lastResort)
+    private (int Crossed, int Forced)? Crossings(int square, Side inSide, int inSlot, Side outSide, int outSlot, bool pipe, bool lastResort)
     {
         const int New = -1;
-        List<(int Belt, int Side)> round = [];
-        for (int side = South; side <= West; side++)
+        List<(int Belt, Side Side)> round = [];
+        foreach (Side side in Compass)
         {
             List<int> belts = [.. Across(square, side) ?? []];
             if (side == inSide)
@@ -653,7 +649,7 @@ file sealed class Board(int width, int depth, int levels)
                 belts.Insert(outSlot, New);
             }
 
-            if (side is North or West)
+            if (side is Side.North or Side.West)
             {
                 belts.Reverse();
             }
@@ -665,12 +661,12 @@ file sealed class Board(int width, int depth, int levels)
         int second = round.FindLastIndex(entry => entry.Belt == New);
         bool straight = outSide == Opposite(inSide);
         (int crossed, int forced) = (0, 0);
-        foreach (IGrouping<int, (int Index, int Side)> belt in round
+        foreach (IGrouping<int, (int Index, Side Side)> belt in round
             .Select((entry, index) => (entry.Belt, Index: index, entry.Side))
             .Where(entry => entry.Belt != New)
             .GroupBy(entry => entry.Belt, entry => (entry.Index, entry.Side)))
         {
-            (int Index, int Side)[] ends = [.. belt];
+            (int Index, Side Side)[] ends = [.. belt];
             if (ends.Length != 2)
             {
                 continue;
@@ -688,7 +684,7 @@ file sealed class Board(int width, int depth, int levels)
             }
 
             bool through = ends[1].Side == Opposite(ends[0].Side);
-            if (straight && through && ends[0].Side % 2 != inSide % 2)
+            if (straight && through && (int)ends[0].Side % 2 != (int)inSide % 2)
             {
                 crossed++;
             }
@@ -705,14 +701,14 @@ file sealed class Board(int width, int depth, int levels)
         return (crossed, forced);
     }
 
-    private List<int>? Across(int square, int side, bool create = false)
+    private List<int>? Across(int square, Side side, bool create = false)
     {
         (int x, int y) = (square % width, square / width);
         (List<int>?[] sides, int index, bool inside) = side switch
         {
-            South => (northSides, square - width, y > 0),
-            East => (eastSides, square, x < width - 1),
-            North => (northSides, square, y < depth - 1),
+            Side.South => (northSides, square - width, y > 0),
+            Side.East => (eastSides, square, x < width - 1),
+            Side.North => (northSides, square, y < depth - 1),
             _ => (eastSides, square - 1, x > 0),
         };
         if (!inside)
@@ -769,7 +765,7 @@ file sealed class Board(int width, int depth, int levels)
     }
 }
 
-file readonly record struct State(int Square, int Side, int Slot, int Level, bool Ends = false);
+file readonly record struct State(int Square, Side Side, int Slot, int Level, bool Ends = false);
 
 file sealed record End(GridRectangle Space, bool Outside, IReadOnlyDictionary<int, Joint>? Joints = null, bool Leaves = false, LiftSpan Lift = LiftSpan.Whole);
 
@@ -782,4 +778,13 @@ file enum LiftSpan
     Down,
 }
 
-file sealed record Joint(int Level, IReadOnlyList<int> Sides);
+file sealed record Joint(int Level, IReadOnlyList<Side> Sides);
+
+file enum Side
+{
+    South,
+    East,
+    North,
+    West,
+    Lift,
+}

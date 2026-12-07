@@ -14,7 +14,7 @@ public static class SteadyState
 
     public const double RunningFrom = 0.999;
 
-    internal const double NoDifference = 1e-9;
+    internal const double Epsilon = 1e-9;
 
     internal static readonly bool[] SolidsThenFluids = [false, true];
 

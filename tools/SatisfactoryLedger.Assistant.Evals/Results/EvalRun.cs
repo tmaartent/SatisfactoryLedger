@@ -12,6 +12,10 @@ internal sealed record EvalRun(
     IReadOnlyDictionary<Check, double> PassRates,
     IReadOnlyList<string>? Proposals = null)
 {
+    internal const double RateRounding = 1e-4;
+
+    private const int RateDecimals = 4;
+
     public static EvalRun Of(DateTimeOffset startedAt, string model, string fingerprint, int repeats, IReadOnlyList<CaseResult> cases) =>
         new(EvalResults.ExplainAFinding, startedAt, model, fingerprint, repeats, cases, RatesOf([.. cases.SelectMany(result => result.Answers)]));
 
@@ -32,5 +36,5 @@ internal sealed record EvalRun(
     public static IReadOnlyDictionary<Check, double> RatesOf(IReadOnlyList<AnswerResult> answers) =>
         ExplanationChecks.All.ToDictionary(
             check => check,
-            check => answers.Count == 0 ? 0 : Math.Round((double)answers.Count(answer => answer.Checks.GetValueOrDefault(check)) / answers.Count, 4));
+            check => answers.Count == 0 ? 0 : Math.Round((double)answers.Count(answer => answer.Checks.GetValueOrDefault(check)) / answers.Count, RateDecimals));
 }

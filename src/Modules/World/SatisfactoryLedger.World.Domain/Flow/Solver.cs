@@ -626,7 +626,7 @@ internal sealed class Solver
         double utilisation = Math.Min(inputs, outputs);
 
         (MachineLimit limit, ItemId? item) = utilisation >= SteadyState.RunningFrom ? (MachineLimit.None, (ItemId?)null)
-            : outputs < offeredShare - SteadyState.NoDifference ? (MachineLimit.OutputBlocked, blocked ?? machine.Production.Keys.First())
+            : outputs < offeredShare - SteadyState.Epsilon ? (MachineLimit.OutputBlocked, blocked ?? machine.Production.Keys.First())
             : (MachineLimit.Starved, scarcest);
         Dictionary<ItemId, double> offered = Offered(node);
         Dictionary<ItemId, double> shortOf = machine.Demand
@@ -915,7 +915,7 @@ internal sealed class Solver
             double? minutes = delivered.Keys.All(source.Stock.ContainsKey)
                 ? delivered.Min(entry => source.Stock[entry.Key] / entry.Value)
                 : null;
-            unknown.Add(new UnknownSupply(source.Id, delivered, minutes, minutes >= SteadyState.ConfirmedMinutes - SteadyState.NoDifference));
+            unknown.Add(new UnknownSupply(source.Id, delivered, minutes, minutes >= SteadyState.ConfirmedMinutes - SteadyState.Epsilon));
         }
 
         return unknown;
@@ -927,7 +927,7 @@ internal sealed class Solver
         HashSet<int> open = [.. Enumerable.Range(0, caps.Length).Where(k => caps[k] > 0)];
         double left = Math.Max(0, total);
 
-        while (open.Count > 0 && left > SteadyState.NoDifference)
+        while (open.Count > 0 && left > SteadyState.Epsilon)
         {
             double share = left / open.Count;
             List<int> full = [.. open.Where(k => caps[k] - given[k] <= share)];

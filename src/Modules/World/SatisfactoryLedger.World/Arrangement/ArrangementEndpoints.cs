@@ -21,10 +21,10 @@ internal static class ArrangementEndpoints
 
     private const double SixFoundationsMetres = 48;
     private const double FourFoundationsMetres = 32;
-    private const int DefaultTogether = 2;
-    private const double HalfABeltBetweenFactories = 0.5;
+    private const int DefaultTogetherWeight = 2;
+    private const double DefaultSpotWeight = 0.5;
     private const double StackOfSixteenBeltsMetres = 32;
-    private const int DefaultSeconds = 60;
+    private const int DefaultSolveSeconds = 60;
 
     public static RouteGroupBuilder MapArrangementEndpoints(this RouteGroupBuilder world)
     {
@@ -61,11 +61,11 @@ internal static class ArrangementEndpoints
         double plotDepth = request.PlotDepthMetres ?? SixFoundationsMetres;
         double roadX = request.RoadXMetres ?? FourFoundationsMetres;
         double roadY = request.RoadYMetres ?? FourFoundationsMetres;
-        int together = request.Together ?? DefaultTogether;
-        double spotWeight = request.SpotWeight ?? HalfABeltBetweenFactories;
+        int together = request.Together ?? DefaultTogetherWeight;
+        double spotWeight = request.SpotWeight ?? DefaultSpotWeight;
         double ceiling = request.CeilingMetres ?? StackOfSixteenBeltsMetres;
         List<WorldRectangle> exclusions = [.. request.Exclusions ?? []];
-        int seconds = request.Seconds ?? DefaultSeconds;
+        int seconds = request.Seconds ?? DefaultSolveSeconds;
         Dictionary<string, string[]> errors = [];
         if (plotWidth <= 0 || plotDepth <= 0)
         {

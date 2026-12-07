@@ -54,16 +54,9 @@ public partial class RuleCoverageOverTheTreeTests
 
     private static IEnumerable<TestSource> TestSources(string root)
     {
-        IEnumerable<string> csharp = Directory.EnumerateFiles(Path.Combine(root, "tests"), "*.cs", SearchOption.AllDirectories)
-            .Where(file => !IsUnder(root, file, "bin") && !IsUnder(root, file, "obj"));
-        IEnumerable<string> web = WebTestFolders
-            .Select(folder => Path.Combine(root, folder))
-            .SelectMany(folder => Directory.EnumerateFiles(folder, "*.spec.ts", SearchOption.AllDirectories));
+        IEnumerable<string> csharp = Repository.FilesUnder(root, "tests", "*.cs");
+        IEnumerable<string> web = WebTestFolders.SelectMany(folder => Repository.FilesUnder(root, folder, "*.spec.ts"));
 
-        return csharp.Concat(web)
-            .Select(file => new TestSource(Path.GetRelativePath(root, file).Replace(Path.DirectorySeparatorChar, '/'), File.ReadAllText(file)));
+        return csharp.Concat(web).Select(path => new TestSource(path, File.ReadAllText(Path.Combine(root, path))));
     }
-
-    private static bool IsUnder(string root, string file, string folderName) =>
-        Path.GetRelativePath(root, file).Split(Path.DirectorySeparatorChar).Contains(folderName, StringComparer.Ordinal);
 }

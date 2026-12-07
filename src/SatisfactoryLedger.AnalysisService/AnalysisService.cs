@@ -12,9 +12,9 @@ public static class AnalysisService
 {
     private const string HttpsThenHttp = "https+http";
 
-    private static readonly TimeSpan WorldCallAttemptWithRoomForABigWorld = TimeSpan.FromMinutes(2);
+    private static readonly TimeSpan WorldCallAttemptTimeout = TimeSpan.FromMinutes(2);
 
-    private static readonly TimeSpan LongestArrangementWithRoom = TimeSpan.FromMinutes(15);
+    private static readonly TimeSpan ArrangementTimeout = TimeSpan.FromMinutes(15);
 
     private static readonly TimeSpan[] EveryFiveMinutesForAnHour = Enumerable.Repeat(TimeSpan.FromMinutes(5), 12).ToArray();
 
@@ -32,16 +32,16 @@ public static class AnalysisService
         world.RemoveAllResilienceHandlers().AddStandardResilienceHandler(options =>
 #pragma warning restore EXTEXP0001
         {
-            options.AttemptTimeout.Timeout = WorldCallAttemptWithRoomForABigWorld;
+            options.AttemptTimeout.Timeout = WorldCallAttemptTimeout;
             options.TotalRequestTimeout.Timeout = TimeSpan.FromMinutes(5);
-            options.CircuitBreaker.SamplingDuration = WorldCallAttemptWithRoomForABigWorld * 2;
+            options.CircuitBreaker.SamplingDuration = WorldCallAttemptTimeout * 2;
         });
         configureWorldClientForTests?.Invoke(world);
 
         builder.UseWolverine(options =>
         {
             options.ServiceName = "analysis";
-            options.DefaultExecutionTimeout = LongestArrangementWithRoom;
+            options.DefaultExecutionTimeout = ArrangementTimeout;
             options.OnException(
                     exception => exception is HttpRequestException or ExecutionRejectedException,
                     "World can't be reached")

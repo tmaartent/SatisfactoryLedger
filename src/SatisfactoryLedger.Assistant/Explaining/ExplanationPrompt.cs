@@ -38,7 +38,7 @@ internal static class ExplanationPrompt
 
     private const string NoRecipeSetAtItsMachines = "none set";
 
-    private static readonly JsonSerializerOptions ApostrophesAsWrittenNotForHtml = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+    private static readonly JsonSerializerOptions PromptJson = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     public static string FingerprintOf(IEnumerable<IEnumerable<ChatMessage>> prompts)
     {
@@ -73,7 +73,7 @@ internal static class ExplanationPrompt
         node["starts"] = new JsonArray(only!.DeepClone());
         Simplify(node);
 
-        return node.ToJsonString(ApostrophesAsWrittenNotForHtml);
+        return node.ToJsonString(PromptJson);
     }
 
     private static void Simplify(JsonNode? node)

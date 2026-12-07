@@ -28,7 +28,7 @@ public static class ArrangementDocuments
 
         List<IReadOnlyDictionary<string, GridRectangle>> tried = [];
         (ArrangementProposal Proposal, BeltRouting? Routing, List<SupplyLeg>? Legs)? best = null;
-        for (int seed = 0; seed < MostPlacements; seed++)
+        for (int seed = 0; seed < PlacementSeeds; seed++)
         {
             ArrangementProposal placed = ArrangementSolver.Solve(problem, TimeSpan.FromSeconds(document.Seconds), tried, seed);
             if (placed.Status == ArrangementStatus.NotFound)
@@ -84,7 +84,7 @@ public static class ArrangementDocuments
             Math.Max(tried.Count, 1));
     }
 
-    private const int MostPlacements = 3;
+    private const int PlacementSeeds = 3;
 
     private static int BeltsAndPipesLeftOver(BeltRouting? routing) => routing?.Unrouted.Sum(link => link.BeltsAndPipes) ?? 0;
 

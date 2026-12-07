@@ -6,8 +6,6 @@ namespace SatisfactoryLedger.Assistant.Evals.Results;
 
 internal static class EvalGuardrails
 {
-    private const double ResultsRounding = 1e-4;
-
     public static GuardrailReport Check(EvalResults results, string fingerprint, IReadOnlyCollection<string> cases)
     {
         IReadOnlyList<string> files = results.RunFiles();
@@ -69,7 +67,7 @@ internal static class EvalGuardrails
             problems.AddRange(baseline.PassRates.Where(rate => rate.Value is < 0 or > 1)
                 .Select(rate => $"The baseline's {ExplanationChecks.NameOf(rate.Key)} isn't a pass rate."));
             problems.AddRange(baseline.PassRates
-                .Where(rate => newest.PassRates.TryGetValue(rate.Key, out double now) && now < rate.Value - ResultsRounding)
+                .Where(rate => newest.PassRates.TryGetValue(rate.Key, out double now) && now < rate.Value - EvalRun.RateRounding)
                 .Select(rate => $"{name}: {ExplanationChecks.NameOf(rate.Key)} passes {newest.PassRates[rate.Key]:P0}, below the baseline's {rate.Value:P0}."));
         }
 
@@ -123,6 +121,6 @@ internal static class EvalGuardrails
 
     private static IEnumerable<string> Unfollowed(IReadOnlyDictionary<Check, double> recorded, IReadOnlyDictionary<Check, double> answers) =>
         answers
-            .Where(rate => recorded.TryGetValue(rate.Key, out double written) && Math.Abs(written - rate.Value) > ResultsRounding)
+            .Where(rate => recorded.TryGetValue(rate.Key, out double written) && Math.Abs(written - rate.Value) > EvalRun.RateRounding)
             .Select(rate => $"{ExplanationChecks.NameOf(rate.Key)} pass rate doesn't follow from its answers ({rate.Value:P0}).");
 }
