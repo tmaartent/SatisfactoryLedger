@@ -16,7 +16,7 @@ describe('factories in the 3D view', () => {
   const plates = factory('f1', 'Iron plates', 'smelter', 'constructor');
   const rods = factory('f2', 'Iron rods', 'rod maker');
 
-  describe('the machines that cannot be chosen', () => {
+  describe('the machines that cannot be chosen (BR-W5)', () => {
     it("are every factory's machines when defining a new one", () => {
       expect([...blockedMachines(machineOwners([plates, rods]), null)].sort()).toEqual([
         'constructor',
@@ -30,7 +30,7 @@ describe('factories in the 3D view', () => {
     });
   });
 
-  describe('the owner of a machine', () => {
+  describe('the owner of a machine (BR-W5)', () => {
     it('is the factory it is in', () => {
       const owners = machineOwners([plates, rods]);
 

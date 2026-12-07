@@ -49,7 +49,7 @@ import { AreaDrag, AreaSelection, ctrlOrCommand } from '../map/area-selection';
 import { buildingShape } from '../map/building-shape';
 import { holdToExtent } from '../map/hold-to-extent';
 import { MapArt } from '../map/map-art';
-import { removeMap } from '../map/remove-map';
+import { removeMapWorkingAroundLeafletZoomTimer } from '../map/leaflet-zoom-timer-workaround';
 import { SidebarTab } from '../../sidebar/sidebar-tab';
 import { SidebarTabs } from '../../sidebar/sidebar-tabs';
 import { BeltFloor, beltFloor } from './belt-floor';
@@ -178,7 +178,7 @@ export class ArrangementPage {
    * area: without one, ctrl does nothing. Not over a run shown.
    */
   private readonly areaDrag = new AreaDrag<'area' | 'exclusion'>({
-    minimum: SmallestArea,
+    minimumSideCm: SmallestArea,
     kindOf: (press) => {
       if (!this.canSelect()) return null;
       if (press.shiftKey) return 'area';
@@ -486,7 +486,7 @@ export class ArrangementPage {
     afterNextRender(() => resized.observe(this.container().nativeElement));
     inject(DestroyRef).onDestroy(() => {
       resized.disconnect();
-      if (this.map) removeMap(this.map);
+      if (this.map) removeMapWorkingAroundLeafletZoomTimer(this.map);
     });
     effect(() => this.fitToArea());
     effect(() => this.drawMapArt());

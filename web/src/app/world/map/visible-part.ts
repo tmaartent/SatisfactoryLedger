@@ -1,4 +1,3 @@
-/** A rectangle on the screen, in pixels from the window's top left, as `getBoundingClientRect` gives it. */
 export interface ScreenBox {
   left: number;
   top: number;
@@ -6,7 +5,6 @@ export interface ScreenBox {
   bottom: number;
 }
 
-/** How many pixels of each side of the map something lies over. */
 export interface Sides {
   top: number;
   right: number;
@@ -14,15 +12,8 @@ export interface Sides {
   left: number;
 }
 
-/** Less than this left in view, in either direction, is too little to centre anything in. */
-const least = 120;
+const leastPixelsToCentreIn = 120;
 
-/**
- * How much of each side of the map the open tab lies over (asked 2026-11-24): a sheet over its lower part on a phone,
- * a tab over its right part on a narrow screen; nothing when it stands beside the map, or when no tab is open. Of the
- * four sides it could be cut from, the one leaving the most in view. Nothing either when that's too little to show
- * anything in, as under a sheet at full height.
- */
 export function coveredSides(map: ScreenBox, tab: ScreenBox | null): Sides {
   const none = { top: 0, right: 0, bottom: 0, left: 0 };
   if (
@@ -48,20 +39,12 @@ export function coveredSides(map: ScreenBox, tab: ScreenBox | null): Sides {
   return tooLittleLeft(map, best) ? none : best;
 }
 
-/** Whether what a cut leaves of the map in view is too little, in either direction, to centre anything in. */
 function tooLittleLeft(map: ScreenBox, cut: Sides): boolean {
   const width = map.right - map.left - cut.left - cut.right;
   const height = map.bottom - map.top - cut.top - cut.bottom;
-  return width < least || height < least;
+  return width < leastPixelsToCentreIn || height < leastPixelsToCentreIn;
 }
 
-/**
- * How much of each side of a part of the page the sidebar covers, as the browser has laid it out (decided
- * 2026-11-28): whatever of it lies over the page, closed or open. Its own box, the rail or, on a phone, the bar of
- * tabs and the snapshot picker along the bottom with the sheet above them; and the open tab, which on a narrow screen
- * lies over the page outside that box. One read for the area page and the world map. Nothing when they leave too
- * little in view together, as `coveredSides` for one.
- */
 export function coveredBySidebar(page: ScreenBox): Sides {
   const sidebar = document.querySelector('app-sidebar');
   const covered = [sidebar, sidebar?.querySelector('.tab')]
@@ -74,6 +57,5 @@ export function coveredBySidebar(page: ScreenBox): Sides {
     bottom: most('bottom'),
     left: most('left'),
   };
-  // Too little left between the two, as under one alone: nothing to centre on.
   return tooLittleLeft(page, cut) ? { top: 0, right: 0, bottom: 0, left: 0 } : cut;
 }

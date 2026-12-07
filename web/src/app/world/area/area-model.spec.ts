@@ -121,7 +121,6 @@ describe('area model', () => {
     });
 
     it('turns a box by its quaternion, then moves it by its offset', () => {
-      // A quarter turn around the vertical axis: x becomes y. Then 1 m up.
       const quarter = Math.SQRT1_2;
       const corners = volumeCorners(
         volume({ rotationZ: quarter, rotationW: quarter, offsetZ: 100 }),
@@ -145,7 +144,6 @@ describe('area model', () => {
         new Map([['Build_ConstructorMk1_C', footprint([volume()])]]),
       );
 
-      // A quarter turn: the box's own corner (-400, -500) lands at (+500, -400) from where it stands.
       expect(round([box[0]])).toEqual([[10500, -400, 500]]);
     });
 
@@ -175,7 +173,6 @@ describe('area model', () => {
   });
 
   it('puts game positions in a scene in metres, height up, around the middle of the area', () => {
-    // The game: x east, y south, z up (centimetres). The scene: x east, y up, z south (metres).
     expect(toScene({ x: 1500, y: 2500, z: 300 }, { x: 1000, y: 2000 })).toEqual([5, 3, 5]);
   });
 
@@ -199,7 +196,7 @@ describe('area model', () => {
     ]);
   });
 
-  describe('the colour of a belt, lift or pipe in 3D', () => {
+  describe('the colour of a belt, lift or pipe in 3D (BR-A12, BR-A22)', () => {
     const belt = { id: 'belt', kind: 'belt' as const, looseEnds: 0 };
 
     it("is its kind's, when nothing is wrong with it", () => {
@@ -227,7 +224,6 @@ describe('area model', () => {
   });
 
   describe("a splitter's or merger's ways in and out, as built (asked 2026-11-26)", () => {
-    // A belt along x, its ends as the save keeps them: a point and the way the belt runs there.
     const belt = (from: [number, number], to: [number, number]) => {
       const along = { x: Math.sign(to[0] - from[0]), y: Math.sign(to[1] - from[1]), z: 0 };
       return {
@@ -244,7 +240,6 @@ describe('area model', () => {
     const splitter = { x: 0, y: 0, z: 100 };
 
     it('takes in a belt that ends at it, the arrow on the belt just outside it, pointing the way the belt runs', () => {
-      // Its middle 1.5 m back along the belt from the port, so it lies beside the splitter, not over it.
       expect(attachmentArrows(splitter, [belt([-2000, 0], [-100, 0])])).toEqual([
         { at: { x: -250, y: 0, z: 100 }, along: { x: 1, y: 0 }, way: 'in' },
       ]);

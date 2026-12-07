@@ -1,7 +1,6 @@
 import { pieceAt, pieceStarts } from './merged-pieces';
 
 describe('the pieces of a merged mesh', () => {
-  // Three belts merged into one mesh: 10, 4 and 6 triangles.
   const starts = pieceStarts([10, 4, 6]);
 
   it('start one after the other, each where the one before ends', () => {

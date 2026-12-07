@@ -6,7 +6,6 @@ import { Api } from '../../api/api';
 import { MapArt } from './map-art';
 
 describe("the game's map picture, for every map", () => {
-  /** The picture as the service has it once the Catalog answered: a loading resource keeps the app unstable. */
   async function load(answer: () => Promise<unknown>) {
     TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: { invoke: answer } }] });
     const art = TestBed.inject(MapArt).art;

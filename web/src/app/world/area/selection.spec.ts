@@ -1,6 +1,33 @@
-import { choicesTop, inBox, isTap, rectBetween, toggle } from './selection';
+import {
+  choicesTop,
+  choosableAsFactoryMachine,
+  inBox,
+  isTap,
+  rectBetween,
+  toggle,
+} from './selection';
 
-describe('selecting machines for a factory', () => {
+describe('selecting machines for a factory (BR-W2)', () => {
+  describe('what can be chosen as one of its machines', () => {
+    it('is a machine', () => {
+      expect(choosableAsFactoryMachine({ kind: 'machine' })).toBe(true);
+    });
+
+    it('is a generator', () => {
+      expect(choosableAsFactoryMachine({ kind: 'consumer', isGenerator: true })).toBe(true);
+    });
+
+    it('is no other consumer, no provider and no logistics', () => {
+      expect(choosableAsFactoryMachine({ kind: 'consumer', isGenerator: false })).toBe(false);
+      expect(choosableAsFactoryMachine({ kind: 'provider' })).toBe(false);
+      expect(choosableAsFactoryMachine({ kind: 'logistics' })).toBe(false);
+    });
+
+    it('is nothing when nothing is there', () => {
+      expect(choosableAsFactoryMachine(undefined)).toBe(false);
+    });
+  });
+
   describe('a click', () => {
     it('adds a machine that is not selected yet', () => {
       expect([...toggle(new Set(['a']), 'b')]).toEqual(['a', 'b']);
@@ -30,7 +57,6 @@ describe('selecting machines for a factory', () => {
   });
 
   describe('what to do with a box drawn by touch, offered beside it', () => {
-    // The part of the view in sight, from its top: 500 pixels of it; the choices take 56.
     const seen = { top: 0, bottom: 500 };
 
     it('stands just below the box, where the finger let go', () => {
@@ -42,7 +68,6 @@ describe('selecting machines for a factory', () => {
     });
 
     it('counts only the part of the view in sight: below that, the choices would lie off the screen', () => {
-      // The view runs on below the screen, and the box was drawn near the screen's bottom edge.
       const scrolled = { top: 0, bottom: 400 };
 
       expect(choicesTop({ left: 50, top: 150, right: 200, bottom: 380 }, scrolled)).toBe(86);

@@ -1,7 +1,6 @@
 import { inAnyRing } from './ring-hit';
 
 describe('whether a point lies on a building of several boxes', () => {
-  // A machine as two boxes that overlap from x 5 to 10: its body and what sticks out of it.
   const body = [
     { x: 0, y: 0 },
     { x: 10, y: 0 },
