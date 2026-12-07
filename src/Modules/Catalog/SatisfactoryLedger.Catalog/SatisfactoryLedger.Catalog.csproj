@@ -29,6 +29,5 @@
     <InternalsVisibleTo Include="SatisfactoryLedger.Api.IntegrationTests" />
     <!-- The eval set reads the in-game names with the Catalog's own Docs file parser (ADR-0035). -->
     <InternalsVisibleTo Include="SatisfactoryLedger.Assistant.Evals" />
-    <!-- The pipe design probe (issue #105) builds a snapshot's Catalog copy from the Docs file. -->
   </ItemGroup>
 </Project>

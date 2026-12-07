@@ -145,7 +145,7 @@ public class DesignRisksTests
     {
         DesignRiskResponse pump = PumpOf("6 Wrong");
 
-        // The pipe climbs 18 m through the pump 5 m up: past 11 m only the pump gets water there. The pipe probe counted 1.
+        // The pipe climbs 18 m through the pump 5 m up: past 11 m only the pump gets water there. The pipe probe (retired in step 161) counted 1.
         var lifted = Assert.Single(pump.Numbers);
         Assert.Equal(("pipes only unpowered pumps lift", 1.0), (lifted.Name, lifted.Value));
     }

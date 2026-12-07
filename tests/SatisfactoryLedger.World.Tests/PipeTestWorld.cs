@@ -12,7 +12,7 @@ namespace SatisfactoryLedger.World.Tests;
 /// </summary>
 internal static class PipeTestWorld
 {
-    /// <summary>How near a sign must stand to a network's pieces to name it, in metres, as the pipe probe had it.</summary>
+    /// <summary>How near a sign must stand to a network's pieces to name it, in metres, as the retired pipe probe had it.</summary>
     private const double SignReach = 25;
 
     private const double CentimetresPerMetre = 100;
@@ -78,7 +78,7 @@ internal static class PipeTestWorld
             .ToHashSet(StringComparer.Ordinal);
     }
 
-    /// <summary>Where a network stands: its pieces, and the buildings at its pipes' ends, as the pipe probe measured.</summary>
+    /// <summary>Where a network stands: its pieces, and the buildings at its pipes' ends, as the retired pipe probe measured.</summary>
     private static IEnumerable<PositionDocument> PointsOf(IReadOnlySet<string> network, Dictionary<string, BuildableDocument> byId) =>
     [
         .. network.SelectMany(id => PointsOf(byId[id])),

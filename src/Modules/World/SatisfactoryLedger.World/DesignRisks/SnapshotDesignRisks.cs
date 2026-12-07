@@ -59,15 +59,23 @@ internal static class SnapshotDesignRisks
         List<ItemId> fluids = [.. snapshot.Fluids.Select(ItemId.Of)];
         Dictionary<string, RecipeDocument> recipes = snapshot.Recipes.ToDictionary(recipe => recipe.Id, StringComparer.Ordinal);
 
-        // An extractor's is its offer (BR-A2); a machine's, its production of a fluid.
-        (ItemId? Fluid, Rate Rate) PutsIn(string building) => graph.Find(BuildableId.Of(building)) switch
+        // Per pipe, the fluids its network holds or is put into: a machine with two fluids has one on each pipe.
+        Dictionary<string, HashSet<ItemId>> carried = NetworkFluids(snapshot, byId, graph, fluids);
+        ItemId? Pick(IEnumerable<ItemId> candidates, string pipe)
+        {
+            List<ItemId> all = [.. candidates];
+            return all.FirstOrDefault(carried.GetValueOrDefault(pipe, []).Contains) ?? all.FirstOrDefault();
+        }
+
+        // An extractor's is its offer (BR-A2); a machine's, its production of the fluid its pipe carries.
+        (ItemId? Fluid, Rate Rate) PutsIn(string building, string pipe) => graph.Find(BuildableId.Of(building)) switch
         {
             Provider { Offer: { } offer } when fluids.Contains(offer.Item) => (offer.Item, offer.PerMinute),
-            { } found when fluids.FirstOrDefault(fluid => found.ProductionOf(fluid) > Rate.Zero) is { } fluid => (fluid, found.ProductionOf(fluid)),
+            { } found when Pick(fluids.Where(fluid => found.ProductionOf(fluid) > Rate.Zero), pipe) is { } fluid => (fluid, found.ProductionOf(fluid)),
             _ => (null, Rate.Zero),
         };
-        (ItemId? Fluid, Rate Rate) Takes(string building) => graph.Find(BuildableId.Of(building)) is { } found
-            && fluids.FirstOrDefault(fluid => found.DemandOf(fluid) > Rate.Zero) is { } fluid
+        (ItemId? Fluid, Rate Rate) Takes(string building, string pipe) => graph.Find(BuildableId.Of(building)) is { } found
+            && Pick(fluids.Where(fluid => found.DemandOf(fluid) > Rate.Zero), pipe) is { } fluid
                 ? (fluid, found.DemandOf(fluid))
                 : (null, Rate.Zero);
 
@@ -93,7 +101,7 @@ internal static class SnapshotDesignRisks
                 .Distinct()
                 .Select(end =>
                 {
-                    (ItemId? fluid, Rate rate) = end.PutsIn ? PutsIn(end.Building) : Takes(end.Building);
+                    (ItemId? fluid, Rate rate) = end.PutsIn ? PutsIn(end.Building, end.Pipe) : Takes(end.Building, end.Pipe);
                     return new PipeEnd(
                         BuildableId.Of(end.Building),
                         BuildableId.Of(end.Pipe),
@@ -128,6 +136,34 @@ internal static class SnapshotDesignRisks
             heights,
             outputs,
             endHeights);
+    }
+
+    /// <summary>
+    /// Per pipe, the fluids its network holds in the save or is put into by a building that makes only one: what a
+    /// machine with two fluids has on that pipe.
+    /// </summary>
+    private static Dictionary<string, HashSet<ItemId>> NetworkFluids(
+        SnapshotDocument snapshot, Dictionary<string, BuildableDocument> byId, WorldGraph graph, List<ItemId> fluids)
+    {
+        ILookup<string, string> putInBy = snapshot.Connections.Where(connection => byId.TryGetValue(connection.To, out BuildableDocument? pipe) && pipe.IsPipePiece)
+            .ToLookup(connection => connection.To, connection => connection.From, StringComparer.Ordinal);
+        Dictionary<string, HashSet<ItemId>> carried = new(StringComparer.Ordinal);
+        foreach (IReadOnlySet<string> network in snapshot.PipeNetworks())
+        {
+            HashSet<ItemId> held =
+            [
+                .. network.SelectMany(id => byId[id].Contents?.Keys ?? Enumerable.Empty<string>()).Select(ItemId.Of).Where(fluids.Contains),
+                .. network.SelectMany(id => putInBy[id]).Select(building => graph.Find(BuildableId.Of(building)))
+                    .Select(found => found is null ? [] : fluids.Where(fluid => found.ProductionOf(fluid) > Rate.Zero).ToList())
+                    .Where(made => made.Count == 1).Select(made => made[0]),
+            ];
+            foreach (string id in network)
+            {
+                carried[id] = held;
+            }
+        }
+
+        return carried;
     }
 
     /// <summary>

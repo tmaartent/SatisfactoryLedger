@@ -31,7 +31,7 @@ public static class DesignRisks
                 fed,
                 putIntoBy,
                 // Each fluid output once, however many of its pipes are on the network.
-                ends.Where(end => end.PutsIn).DistinctBy(end => end.Building).Aggregate(Rate.Zero, (sum, end) => sum + (end.Rate ?? Rate.Zero)),
+                Total(ends.Where(end => end.PutsIn)),
                 reaches,
                 layout.EndHeights);
             risks.AddRange(view.Parts
@@ -43,6 +43,10 @@ public static class DesignRisks
 
         return new DesignRiskReport(risks, leftOut);
     }
+
+    /// <summary>What these pipe ends put in or take on paper, each building once however many of its pipes are there.</summary>
+    private static Rate Total(IEnumerable<PipeEnd> ends) =>
+        ends.DistinctBy(end => end.Building).Aggregate(Rate.Zero, (sum, end) => sum + (end.Rate ?? Rate.Zero));
 
     /// <summary>The kinds a snapshot lacks the facts for: each would otherwise judge what it can't see.</summary>
     private static HashSet<DesignRiskKind> LeftOut(KnownPipeFacts known)
@@ -133,13 +137,16 @@ public static class DesignRisks
         NetworkView view)
     {
         List<NetworkView.Entry> entries = view.SecondaryOutputEntries();
-        foreach (NetworkView.Entry entry in entries)
+        foreach (NetworkView.Entry entry in entries.Where(entry => entry.Others.Any(other => entry.At > other.At - NetworkView.Level)))
         {
-            foreach ((_, double otherAt) in entry.Others.Where(other => entry.At > other.At - NetworkView.Level))
-            {
-                SecondaryOutputPlacement placement = entry.At > otherAt + NetworkView.Level ? SecondaryOutputPlacement.ComesLast : SecondaryOutputPlacement.SharesEvenly;
-                yield return (entry.Junction, DesignRiskKind.SecondaryOutputNotAtTheBottom, [new("above the other source", Metres: entry.At - otherAt)], placement);
-            }
+            // One verdict per secondary output: it comes last as soon as one other source comes in lower.
+            double lowestOther = entry.Others.Min(other => other.At);
+            SecondaryOutputPlacement placement = entry.At > lowestOther + NetworkView.Level ? SecondaryOutputPlacement.ComesLast : SecondaryOutputPlacement.SharesEvenly;
+            yield return (
+                entry.Junction,
+                DesignRiskKind.SecondaryOutputNotAtTheBottom,
+                [new("above the lowest other source", Metres: entry.At - lowestOther), new("other sources", Count: entry.Others.SelectMany(other => other.Sources).Distinct().Count())],
+                placement);
         }
 
         // When every secondary output comes in lowest, the other source gives way, not the machine (#133, 2026-12-07).
@@ -148,9 +155,8 @@ public static class DesignRisks
         {
             List<PipeEnd> feeders = [.. fluid.DistinctBy(end => end.Building)];
             List<PipeEnd> secondary = [.. feeders.Where(end => end.IsSecondaryOutput)];
-            Rate putIn = feeders.Aggregate(Rate.Zero, (sum, end) => sum + (end.Rate ?? Rate.Zero));
-            Rate taken = view.Ends.Where(end => !end.PutsIn && end.Fluid == fluid.Key).DistinctBy(end => end.Building)
-                .Aggregate(Rate.Zero, (sum, end) => sum + (end.Rate ?? Rate.Zero));
+            Rate putIn = Total(feeders);
+            Rate taken = Total(view.Ends.Where(end => !end.PutsIn && end.Fluid == fluid.Key));
             if (secondary.Count > 0 && feeders.Count > 1 && putIn > taken + ClockSlack && secondary.FirstOrDefault(end => !lowest.Contains(end.Building)) is { } fedBack)
             {
                 yield return (fedBack.Pipe, DesignRiskKind.SecondaryOutputFedBack, [new("put in", PerMinute: putIn), new("taken", PerMinute: taken)], null);

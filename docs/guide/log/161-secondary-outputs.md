@@ -37,7 +37,13 @@ On the pipe test world: "byproduct VIP top" comes last, "byproduct VIP level" sh
 ## Technical choices to overrule
 
 - **0.01 m³/min of slack** before "put in" counts as more than "taken": a clock the game shows as 58.3333 % takes 34.998 m³/min where the player matched 35 ("byproduct VIP level").
+- **An arm with only another secondary output isn't compared:** two secondary outputs meeting each other aren't the case the manual draws (a secondary output against the main supply).
 - **Rule 33 is judged on gas lines too,** where no secondary output can come in "at the bottom": the Quantum Encoders' Dark Matter Residue is its one hit on the owner's world.
+
+## Review
+
+- **Spec:** a machine taking two fluids (a Blender on Diluted Fuel: Heavy Oil Residue and Water) had one fluid on both its input pipes, so one network's "taken" lost it: an end's fluid is now the one its own network holds or is put into (`NetworkFluids`). A secondary output met by several lower or level arms gave one hit per arm: one verdict now, *comes last* as soon as one other source comes in lower, with how many other sources it meets. Log 151 says the probe is retired; the test comments too.
+- **Standards:** the glossary gets *comes last / shares evenly*; the Catalog project's comment for the probe goes; a summed rate is one helper (`Total`).
 
 ## Design
 
