@@ -5,4 +5,10 @@ public enum DesignRiskKind
 {
     /// <summary>A pump with no power line (pp. 5, 7).</summary>
     PumpWithoutPower,
+
+    /// <summary>A pump that pushes towards where the fluid comes from (p. 7).</summary>
+    PumpBuiltBackwards,
+
+    /// <summary>A valve that points towards where the fluid comes from (p. 10).</summary>
+    ValveBuiltBackwards,
 }

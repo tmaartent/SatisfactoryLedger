@@ -2378,7 +2378,9 @@
       },
       "DesignRiskKind": {
         "enum": [
-          "pumpWithoutPower"
+          "pumpWithoutPower",
+          "pumpBuiltBackwards",
+          "valveBuiltBackwards"
         ]
       },
       "DesignRiskKindResponse": {
