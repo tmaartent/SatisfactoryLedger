@@ -43,3 +43,9 @@ We will run the analysis in its own service, `SatisfactoryLedger.AnalysisService
 
 ## Amendment (2026-11-25, step 99): when World can't be reached
 A test found that a message whose call to World failed after the World client's own retries (a few seconds) went to RabbitMQ's error queue at once: the snapshot stayed pending until the API restarted and queued it again. The owner chose retries in the service: such a message is tried again after 5 s, 30 s and 2 min, then every 5 minutes for an hour, before the error queue (`AnalysisService.AddAnalysisService`). Only failed calls to World count (an `HttpRequestException`, or Polly's rejection when a call times out or the circuit is open); the handlers catch what fails in their own work. The scheduled tries are kept in memory: a restart of the service loses them, and the API's queueing at startup is the net for that.
+
+## Amendment (2026-12-07, step 153): how the service takes a message
+Written down from the comment in `AnalysisService.AddAnalysisService`, before the comments go (ADR-0036).
+- **Inline delivery.** The service listens to its queue with Wolverine's `ProcessInline()`: a message is handled as it arrives, and RabbitMQ gets its ack only once the handler is done. A crash during a simulation leaves the message on the queue, for the service's next start. Buffered delivery would take messages into the service's memory first, where a crash loses them. A message waiting for a scheduled retry (the amendment above) is held in memory, not on the queue; the API's queueing at startup covers that.
+- **One snapshot at a time.** Inline also means the listener hands over one message at a time: a big world's simulation takes all of a core for seconds. More instances on the same queue are the way to more at once (Consequences).
+- **Arrangements alike** (ADR-0027): their own queue, also inline, one run at a time, since a run takes up to its solver's time limit on all cores.

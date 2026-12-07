@@ -2,6 +2,8 @@
 
 The judgement calls a review checks in this repo. The build already enforces one type per file (StyleCop SA1402, SA1649) and the module dependencies (`tests/SatisfactoryLedger.ArchitectureTests`), so they aren't repeated here.
 
+**No comments in the code** (ADR-0036): names, types and tests say what it does, and a comment stays behind when its code moves. The architecture tests and the web lint fail on one; only directives (`#pragma warning`, `<inheritdoc/>`, `eslint-disable…`, `@ts-expect-error`) stay, with no text after them.
+
 Structure is described in the vocabulary of the `codebase-design` skill: **module**, **interface**, **implementation**, **depth**, **seam**, **adapter**, **leverage**, **locality**. Domain words come from `GLOSSARY.md`.
 
 ## Modules
@@ -21,6 +23,10 @@ Structure is described in the vocabulary of the `codebase-design` skill: **modul
 - **The model is not the game.** Docs, step logs, UI text and replies say what happens *in the model*; a model result stated as what happens in the owner's game is a finding.
 - **Items and buildings go by their in-game display names** (Ficsite Trigon, not "ficsite mesh"), as the Docs file fixture names them.
 
+## Persistence
+
+- **A transaction you open yourself runs inside the execution strategy, so a retry repeats all of it.** Aspire's Npgsql retries a command that fails for a passing reason, and refuses a `BeginTransactionAsync` it didn't start: the whole transaction goes inside `db.Database.CreateExecutionStrategy().ExecuteAsync(…)`, as `ImportMapArtHandler` does. Where a library opens the transaction (Wolverine's outbox), that `DbContext` has retries off instead (`WorldModule`). A transaction opened around the strategy is a finding.
+
 ## Commits
 
 - **One feature per commit.** Unrelated changes go into separate commits, even when they touch the same files.
@@ -32,4 +38,4 @@ Structure is described in the vocabulary of the `codebase-design` skill: **modul
 - **Replace, don't layer:** when a deepened module's interface has its own tests, the old tests of the shallow modules it replaced are deleted, unless the owner keeps them as a safety net.
 - **End-to-end tests are few**, and say they're end-to-end.
 - **Ages in a test are fixed.** A test whose outcome hangs on which factory, snapshot or run is oldest gives them fixed ids (`019ac000-0000-7000-8000-00000000000N`, as `SnapshotFactoriesTests` does), never `Guid.CreateVersion7()`: two made in the same millisecond sort at random. Example: the first `TraceAll` test of step 125, green half the time.
-- **A type assertion left in the web code says why.** The lint rule bans `as`; an `eslint-disable-next-line` for it is only for a stand-in for something jsdom or Angular can't make (a canvas context, a `TemplateRef`), with the reason after `--`. Any other is a finding: annotate, use `satisfies`, `querySelector<T>()` or `instanceof`, or give the test data every field.
+- **A type assertion left in the web code is only for a stand-in.** The lint rule bans `as`; an `eslint-disable-next-line` for it is only for a stand-in for something jsdom or Angular can't make (a canvas context, a `TemplateRef`), named so it says so, with no reason after `--` (ADR-0036). Any other is a finding: annotate, use `satisfies`, `querySelector<T>()` or `instanceof`, or give the test data every field.
