@@ -47,7 +47,6 @@ public class FootprintTests
     [Fact]
     public void A_building_with_only_soft_boxes_takes_the_room_they_give()
     {
-        // A splitter: its one box is soft, the room a belt passes through.
         Footprint footprint = Footprint.Around(FootprintId.Of("Build_ConveyorAttachmentSplitter_C"), [new ClearanceBox(-200, -200, 200, 200, Soft: true)]);
 
         Assert.Equal((400m, 400m), (footprint.Width, footprint.Length));

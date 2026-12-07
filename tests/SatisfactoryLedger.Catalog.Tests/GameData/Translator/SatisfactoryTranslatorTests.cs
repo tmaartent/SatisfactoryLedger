@@ -157,7 +157,6 @@ public class SatisfactoryTranslatorTests
         });
     }
 
-    // en-US.json is a snapshot of the game's Docs file. The expected values belong to that snapshot.
     [Fact]
     public async Task The_game_file_translates_into_a_complete_catalog()
     {
@@ -180,7 +179,6 @@ public class SatisfactoryTranslatorTests
         Assert.True(water.IsRawResource);
     }
 
-    // The game writes a fluid's colour as "(B=212,G=176,R=122,A=0)": blue, green, red, in that order.
     [Fact]
     public async Task Water_from_the_game_file_has_the_colour_the_game_gives_it()
     {
@@ -190,6 +188,7 @@ public class SatisfactoryTranslatorTests
         Assert.Equal("#7ab0d4", water.FluidColour);
     }
 
+    [Trait("Rule", "BR-A22")]
     [Theory]
     [InlineData("Desc_RocketFuel_C")]
     [InlineData("Desc_NitrogenGas_C")]
@@ -203,6 +202,7 @@ public class SatisfactoryTranslatorTests
         Assert.True(Assert.Single(SatisfactoryTranslator.TranslateToItems(resources), item => item.Id.Id == gas).IsGas);
     }
 
+    [Trait("Rule", "BR-A22")]
     [Theory]
     [InlineData("Desc_Water_C")]
     [InlineData("Desc_LiquidTurboFuel_C")]
@@ -214,7 +214,6 @@ public class SatisfactoryTranslatorTests
         Assert.False(Assert.Single(SatisfactoryTranslator.TranslateToItems(resources), found => found.Id.Id == item).IsGas);
     }
 
-    // Every solid has a white fluid colour in the Docs file; it means none.
     [Fact]
     public async Task An_ore_from_the_game_file_has_no_fluid_colour()
     {
@@ -258,7 +257,6 @@ public class SatisfactoryTranslatorTests
         Assert.False(ironPlate.IsAlternate);
     }
 
-    // The game writes "6.000000". A decimal keeps that scale, so without care the API would answer 6.000000.
     [Fact]
     public async Task Cycle_times_from_the_game_file_keep_no_trailing_zeros()
     {
@@ -268,7 +266,6 @@ public class SatisfactoryTranslatorTests
         Assert.Equal("6", ironPlate.CycleSeconds.ToString(CultureInfo.InvariantCulture));
     }
 
-    // The game stores fluid amounts in litres (x1000); the catalog uses cubic metres, like the game's UI.
     [Fact]
     public async Task Fluid_amounts_from_the_game_file_are_in_cubic_metres()
     {
@@ -281,7 +278,6 @@ public class SatisfactoryTranslatorTests
             plastic.Outputs);
     }
 
-    // A lift carries as much as the belt of the same mark: Mk.1 60 per minute up to Mk.6 1200.
     [Fact]
     public async Task Lifts_from_the_game_file_carry_as_much_as_belts_of_the_same_mark()
     {
@@ -298,7 +294,6 @@ public class SatisfactoryTranslatorTests
         Assert.All(lifts, lift => Assert.Equal(TransportForm.Belt, lift.Form));
     }
 
-    // "Clean" pipelines have no flow indicator, nothing else. They carry as much as the pipeline of the same mark.
     [Theory]
     [InlineData("Build_Pipeline_NoIndicator_C", "Clean Pipeline Mk.1", 300)]
     [InlineData("Build_PipelineMK2_NoIndicator_C", "Clean Pipeline Mk.2", 600)]
@@ -325,7 +320,6 @@ public class SatisfactoryTranslatorTests
             actual);
     }
 
-    // Rates on a normal-purity node at 100% clock speed. Fluid amounts are in cubic metres, like recipes.
     [Theory]
     [InlineData("Build_MinerMk1_C", 60, ItemForm.Solid)]
     [InlineData("Build_MinerMk3_C", 240, ItemForm.Solid)]
@@ -341,8 +335,6 @@ public class SatisfactoryTranslatorTests
         Assert.Equal(Rate.PerMinute(perMinute), extractor.ExtractionRate);
         Assert.Equal(form, extractor.Form);
     }
-
-    // ---- Footprints (ADR-0020): the ground a building covers, from its clearance boxes ---------------------------
 
     private static async Task<Footprint> FootprintOfAsync(string id)
     {
@@ -361,7 +353,6 @@ public class SatisfactoryTranslatorTests
     [Fact]
     public async Task A_miners_boxes_are_moved_by_their_offsets_and_its_soft_box_left_out()
     {
-        // Two boxes 2 m along y from where it stands, and a small soft one on top.
         Footprint miner = await FootprintOfAsync("Build_MinerMk1_C");
 
         Assert.Equal((-300m, -500m, 300m, 900m), (miner.MinX, miner.MinY, miner.MaxX, miner.MaxY));
@@ -374,15 +365,12 @@ public class SatisfactoryTranslatorTests
 
         Assert.Equal(23, collider.Volumes.Count);
         Assert.Equal(new ClearanceVolume(900, 300, 0, 1900, 1300, 800, 0, 0, 0, 1, 0, 0, 0), collider.Volumes[0]);
-        // The first box of its arch: turned around the y axis, and moved up and along.
         Assert.Equal(new ClearanceVolume(100, 100, 0, 500, 400, 1200, 0, -0.258819m, 0, 0.965926m, 1150, 450, 1600), collider.Volumes[1]);
     }
 
     [Fact]
     public async Task A_particle_accelerators_tilted_arch_counts_tilted_seen_from_above_37_by_27_metres()
     {
-        // Its arch's boxes are turned around the y axis, up to a quarter: seen from above they're shorter than their
-        // length (2026-11-18: counted flat, the accelerator covered 53 metres and overflowed its plot).
         Footprint collider = await FootprintOfAsync("Build_HadronCollider_C");
 
         Assert.Equal((-1800m, -1400m, 1900m, 1300m), (collider.MinX, collider.MinY, collider.MaxX, collider.MaxY));
@@ -412,13 +400,10 @@ public class SatisfactoryTranslatorTests
     [Fact]
     public async Task A_box_turned_a_quarter_covers_its_turned_ground()
     {
-        // A low barrier: its 4 m by 0.6 m box is turned a quarter about the vertical axis.
         Footprint barrier = await FootprintOfAsync("Build_Barrier_Low_01_C");
 
         Assert.Equal((60m, 400m), (Math.Round(barrier.Width), Math.Round(barrier.Length)));
     }
-
-    // ---- Generators (BR-A8): power, fuels and their energy, water, waste ------------------------------------------
 
     private static async Task<Generator> GeneratorOfAsync(string id)
     {
@@ -426,6 +411,7 @@ public class SatisfactoryTranslatorTests
         return Assert.Single(SatisfactoryTranslator.TranslateToGenerators(resources), generator => generator.Id.Id == id);
     }
 
+    [Trait("Rule", "BR-A8")]
     [Fact]
     public async Task The_generators_from_the_game_file_are_the_ones_that_burn_fuel()
     {
@@ -436,6 +422,7 @@ public class SatisfactoryTranslatorTests
         Assert.Equal(["Build_GeneratorBiomass_Automated_C", "Build_GeneratorCoal_C", "Build_GeneratorFuel_C", "Build_GeneratorNuclear_C"], ids);
     }
 
+    [Trait("Rule", "BR-A8")]
     [Fact]
     public async Task A_nuclear_plant_from_the_game_file_makes_2500_megawatts_and_needs_1_6_litres_of_water_per_megajoule()
     {
@@ -444,6 +431,7 @@ public class SatisfactoryTranslatorTests
         Assert.Equal((2500m, 1.6m), (plant.PowerMegawatts, plant.SupplementalLitresPerMegajoule));
     }
 
+    [Trait("Rule", "BR-A8")]
     [Fact]
     public async Task A_uranium_rod_from_the_game_file_has_750000_megajoules_needs_water_and_leaves_50_waste()
     {
@@ -452,6 +440,7 @@ public class SatisfactoryTranslatorTests
         Assert.Contains(new GeneratorFuel(ItemId.Of("Desc_NuclearFuelRod_C"), 750_000, ItemId.Of("Desc_Water_C"), ItemId.Of("Desc_NuclearWaste_C"), 50), plant.Fuels);
     }
 
+    [Trait("Rule", "BR-A8")]
     [Fact]
     public async Task A_fluid_fuels_energy_is_per_litre_in_the_game_file_so_per_cubic_metre_it_is_a_thousand_times_more()
     {
@@ -460,6 +449,7 @@ public class SatisfactoryTranslatorTests
         Assert.Equal(750m, generator.Fuels.Single(fuel => fuel.Fuel == ItemId.Of("Desc_LiquidFuel_C")).EnergyMegajoules);
     }
 
+    [Trait("Rule", "BR-A8")]
     [Fact]
     public async Task A_coal_generator_from_the_game_file_makes_75_megawatts_from_coal_of_300_megajoules_and_needs_10_litres_of_water_per_megajoule()
     {
@@ -469,8 +459,7 @@ public class SatisfactoryTranslatorTests
             (generator.PowerMegawatts, generator.SupplementalLitresPerMegajoule, generator.Fuels.Single(fuel => fuel.Fuel == ItemId.Of("Desc_Coal_C")).EnergyMegajoules));
     }
 
-    // ---- The drone port (BR-A16): what a trip costs, and the fuels a drone can burn --------------------------------
-
+    [Trait("Rule", "BR-A16")]
     [Fact]
     public async Task A_drone_trip_from_the_game_file_costs_24000_megajoules_and_6_more_per_metre()
     {
@@ -481,6 +470,7 @@ public class SatisfactoryTranslatorTests
         Assert.Equal(("Build_DroneStation_C", 24_000m, 6m), (port.Id.Id, port.TripEnergyMegajoules, port.TripEnergyPerMetreMegajoules));
     }
 
+    [Trait("Rule", "BR-A16")]
     [Fact]
     public async Task A_drone_can_burn_every_solid_fuel_in_the_game_file_at_its_energy_per_item()
     {
@@ -494,8 +484,7 @@ public class SatisfactoryTranslatorTests
         Assert.DoesNotContain(port.Fuels, fuel => fuel.Fuel == ItemId.Of("Desc_LiquidFuel_C"));
     }
 
-    // ---- What inventories hold (BR-A7): stack sizes, and the size of every building with an inventory ----------------
-
+    [Trait("Rule", "BR-A7")]
     [Fact]
     public async Task An_aluminium_casing_from_the_game_file_stacks_to_200()
     {
@@ -504,6 +493,7 @@ public class SatisfactoryTranslatorTests
         Assert.Equal(200, SatisfactoryTranslator.TranslateToItems(resources).Single(item => item.Id == ItemId.Of("Desc_AluminumCasing_C")).StackSize);
     }
 
+    [Trait("Rule", "BR-A7")]
     [Fact]
     public async Task A_fluid_from_the_game_file_has_no_stack_size()
     {
@@ -512,6 +502,7 @@ public class SatisfactoryTranslatorTests
         Assert.Equal(0, SatisfactoryTranslator.TranslateToItems(resources).Single(item => item.Id == ItemId.Of("Desc_Water_C")).StackSize);
     }
 
+    [Trait("Rule", "BR-A7")]
     [Theory]
     [InlineData("Build_StorageContainerMk1_C", 24)]
     [InlineData("Build_StorageContainerMk2_C", 48)]
@@ -526,6 +517,7 @@ public class SatisfactoryTranslatorTests
         Assert.Equal(slots, SatisfactoryTranslator.TranslateToStorages(resources).Single(storage => storage.Id == StorageId.Of(building)).Slots);
     }
 
+    [Trait("Rule", "BR-A7")]
     [Theory]
     [InlineData("Build_PipeStorageTank_C", 400)]
     [InlineData("Build_IndustrialTank_C", 2400)]
@@ -536,6 +528,7 @@ public class SatisfactoryTranslatorTests
         Assert.Equal(cubicMetres, SatisfactoryTranslator.TranslateToStorages(resources).Single(storage => storage.Id == StorageId.Of(building)).FluidCubicMetres);
     }
 
+    [Trait("Rule", "BR-A22")]
     [Theory]
     [InlineData("Build_PipelinePump_C", 20)]
     [InlineData("Build_PipelinePumpMk2_C", 50)]
@@ -563,7 +556,6 @@ public class SatisfactoryTranslatorTests
     [InlineData("Build_PipelineJunction_Cross_C", "Pipeline Junction")]
     public async Task Every_buildable_in_the_game_file_has_the_name_the_game_shows(string buildable, string name)
     {
-        // From any section, imported or not: splitters, junctions and sinks have no section of their own here.
         var resources = await DocsFixture.Import("Fixtures/en-US.json");
 
         Assert.Equal(name, SatisfactoryTranslator.TranslateToBuildables(resources).Single(entry => entry.Id == BuildableId.Of(buildable)).Name);
@@ -577,10 +569,10 @@ public class SatisfactoryTranslatorTests
         Assert.All(SatisfactoryTranslator.TranslateToBuildables(resources), entry => Assert.StartsWith("Build_", entry.Id.Id, StringComparison.Ordinal));
     }
 
+    [Trait("Rule", "BR-A7")]
     [Fact]
     public async Task A_fluid_freight_platform_has_no_size_the_game_file_states_plainly()
     {
-        // 1 slot of fluid × 64: what a "slot" of fluid holds isn't in the Docs file, so its size is left out.
         var resources = await DocsFixture.Import("Fixtures/en-US.json");
 
         Assert.DoesNotContain(SatisfactoryTranslator.TranslateToStorages(resources), storage => storage.Id == StorageId.Of("Build_TrainDockingStationLiquid_C"));

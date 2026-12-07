@@ -5,10 +5,6 @@ using SatisfactoryLedger.Catalog.GameData.MapArtFile;
 
 namespace SatisfactoryLedger.Catalog.Tests.GameData.MapArtFile;
 
-/// <summary>
-/// Reading the map art the map tool writes (ADR-0020). No fixture from the game: the map art is the game's own picture,
-/// never committed; these files are made up, a tile of three bytes.
-/// </summary>
 public class MapArtReaderTests
 {
     private static readonly string Image = Convert.ToBase64String([1, 2, 3]);

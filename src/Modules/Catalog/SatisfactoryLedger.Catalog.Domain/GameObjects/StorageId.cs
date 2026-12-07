@@ -1,6 +1,5 @@
 namespace SatisfactoryLedger.Catalog.Domain.GameObjects;
 
-/// <summary>A building with an inventory, by its class name: <c>Build_StorageContainerMk2_C</c>.</summary>
 public sealed record StorageId
 {
     private StorageId(string id)

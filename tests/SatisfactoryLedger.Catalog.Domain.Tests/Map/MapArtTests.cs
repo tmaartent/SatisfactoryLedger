@@ -4,7 +4,6 @@ namespace SatisfactoryLedger.Catalog.Domain.Tests.Map;
 
 public class MapArtTests
 {
-    // The game's map: 750,000 cm square around the capture actor at (50,301.832, 0), in 2 by 2 tiles.
     private const double X0 = -324698.168;
     private const double Y0 = -375000;
     private const double Size = 750000;

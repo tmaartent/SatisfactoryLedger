@@ -2,13 +2,8 @@ using SatisfactoryLedger.Catalog.Domain.Import;
 
 namespace SatisfactoryLedger.Catalog.Domain.GameObjects;
 
-/// <summary>
-/// The ground a building covers, seen from above (ADR-0020): a rectangle in its own coordinates, in centimetres. The map
-/// turns it with the building. Read from the game's Docs file, like the other catalog entries.
-/// </summary>
 public class Footprint : ICatalogEntry<Footprint>
 {
-    // EF Core stores this field (it needs a mutable List<T>); the domain only hands out a read-only view.
     private List<ClearanceVolume> _volumes = [];
 
     private Footprint(FootprintId id, decimal minX, decimal minY, decimal maxX, decimal maxY)
@@ -29,10 +24,6 @@ public class Footprint : ICatalogEntry<Footprint>
         return new Footprint(id, minX, minY, maxX, maxY);
     }
 
-    /// <summary>
-    /// The rectangle around a building's boxes. Soft boxes count only when it has nothing else: the room around a
-    /// building isn't the building.
-    /// </summary>
     public static Footprint Around(FootprintId id, IReadOnlyCollection<ClearanceBox> boxes)
     {
         ArgumentNullException.ThrowIfNull(boxes);
@@ -50,7 +41,6 @@ public class Footprint : ICatalogEntry<Footprint>
 
     public FootprintId Id { get; }
 
-    /// <summary>The boxes it covers, in 3D: the same ones as the rectangle, to draw the building in 3D.</summary>
     public IReadOnlyList<ClearanceVolume> Volumes => _volumes;
 
     public decimal MinX { get; private set; }
@@ -61,10 +51,8 @@ public class Footprint : ICatalogEntry<Footprint>
 
     public decimal MaxY { get; private set; }
 
-    /// <summary>Along the building's own x axis, in centimetres.</summary>
     public decimal Width => MaxX - MinX;
 
-    /// <summary>Along the building's own y axis, in centimetres.</summary>
     public decimal Length => MaxY - MinY;
 
     public bool IsInGame { get; private set; } = true;

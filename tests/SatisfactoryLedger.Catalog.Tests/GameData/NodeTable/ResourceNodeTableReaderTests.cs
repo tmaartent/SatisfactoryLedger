@@ -6,7 +6,6 @@ using SatisfactoryLedger.Catalog.GameData.NodeTable;
 
 namespace SatisfactoryLedger.Catalog.Tests.GameData.NodeTable;
 
-/// <summary>Reading the node table the map tool writes (ADR-0015) into resource nodes.</summary>
 public class ResourceNodeTableReaderTests
 {
     private static async Task<ResourceNodeTable> ReadFixtureAsync()
@@ -44,6 +43,7 @@ public class ResourceNodeTableReaderTests
         Assert.Equal(256611.65625, node.Position.X);
     }
 
+    [Trait("Rule", "BR-W9")]
     [Theory]
     [InlineData("impure", "Impure")]
     [InlineData("normal", "Normal")]

@@ -4,11 +4,6 @@ using SatisfactoryLedger.Catalog.Domain.Icons;
 
 namespace SatisfactoryLedger.Catalog.GameData.IconFile;
 
-/// <summary>
-/// Reads the icons the map tool writes (ADR-0032). Our own format, version 1; anything else is refused with an
-/// <see cref="InvalidDataException"/>, never half read. Icons are served back as the type they say they are, so only
-/// PNG gets in: the tool writes nothing else.
-/// </summary>
 internal static class IconFileReader
 {
     private const int SupportedVersion = 1;

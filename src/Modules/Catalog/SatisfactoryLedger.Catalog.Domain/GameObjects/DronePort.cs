@@ -2,16 +2,10 @@ using SatisfactoryLedger.Catalog.Domain.Import;
 
 namespace SatisfactoryLedger.Catalog.Domain.GameObjects;
 
-/// <summary>
-/// The drone port (BR-A16): a round trip of its drone costs <see cref="TripEnergyMegajoules"/>, plus
-/// <see cref="TripEnergyPerMetreMegajoules"/> for every metre flown. The drone pays for it with the fuel at its home port.
-/// </summary>
 public class DronePort : ICatalogEntry<DronePort>
 {
-    // EF Core stores this field (it needs a mutable List<T>); the domain only hands out a read-only view.
     private List<DroneFuel> _fuels = [];
 
-    // EF Core can only pass scalar properties to a constructor; it fills _fuels afterwards.
     private DronePort(DronePortId id, string name, decimal tripEnergyMegajoules, decimal tripEnergyPerMetreMegajoules)
     {
         Id = id;
@@ -34,10 +28,8 @@ public class DronePort : ICatalogEntry<DronePort>
 
     public string Name { get; private set; }
 
-    /// <summary>What every round trip costs, however short.</summary>
     public decimal TripEnergyMegajoules { get; private set; }
 
-    /// <summary>What every metre flown adds, there and back.</summary>
     public decimal TripEnergyPerMetreMegajoules { get; private set; }
 
     public IReadOnlyList<DroneFuel> Fuels => _fuels;

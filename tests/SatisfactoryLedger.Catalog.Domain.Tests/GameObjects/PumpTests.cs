@@ -2,7 +2,6 @@ using SatisfactoryLedger.Catalog.Domain.GameObjects;
 
 namespace SatisfactoryLedger.Catalog.Domain.Tests.GameObjects;
 
-/// <summary>A pump lifts fluid by its head lift, from the Docs file (asked 2026-11-24).</summary>
 public class PumpTests
 {
     private static Pump Mk1() => Pump.Create(PumpId.Of("Build_PipelinePump_C"), "Pipeline Pump Mk.1", designHeadLiftMetres: 20);

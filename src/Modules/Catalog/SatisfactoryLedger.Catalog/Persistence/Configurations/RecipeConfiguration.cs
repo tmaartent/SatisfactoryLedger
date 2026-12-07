@@ -17,8 +17,6 @@ internal sealed class RecipeConfiguration : IEntityTypeConfiguration<Recipe>
         recipe.Property(r => r.IsAlternate);
         recipe.Property(r => r.IsInGame);
 
-        // Inputs and outputs are value objects that only exist inside their recipe: one jsonb column each.
-        // EF needs an IList<T>, so it maps the private List<T> fields; the read-only properties are not mapped.
         recipe.Ignore(r => r.Inputs);
         recipe.Ignore(r => r.Outputs);
         recipe.ComplexCollection<List<RecipeIngredient>, RecipeIngredient>(InputsField, ingredient => MapIngredient(ingredient, "inputs"));
