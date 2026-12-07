@@ -1,6 +1,5 @@
 namespace SatisfactoryLedger.Mcp.Answers;
 
-/// <summary>One machine: what it makes, how fast it runs, and what holds it back (shares in percent).</summary>
 internal sealed record MachineAnswer(
     string Id,
     string Building,

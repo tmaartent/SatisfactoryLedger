@@ -13,7 +13,6 @@ using SatisfactoryLedger.World.Simulation;
 
 namespace SatisfactoryLedger.Api.IntegrationTests.World;
 
-/// <summary>The endpoints the analysis service calls (ADR-0018): the flow network out, the analysis back in.</summary>
 public sealed class WorldInternalApiTests(LedgerApiFactory api) : IAsyncLifetime
 {
     private readonly HttpClient _client = api.CreateClient();
@@ -22,7 +21,6 @@ public sealed class WorldInternalApiTests(LedgerApiFactory api) : IAsyncLifetime
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
-    /// <summary>An imported test world, copied with a pending analysis the background doesn't know about.</summary>
     private async Task<Guid> PendingSnapshotAsync()
     {
         await _client.ImportAsync(CatalogClient.GameFile);

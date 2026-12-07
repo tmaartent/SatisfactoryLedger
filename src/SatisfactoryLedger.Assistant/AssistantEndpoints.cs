@@ -6,7 +6,6 @@ using SatisfactoryLedger.Assistant.Models;
 
 namespace SatisfactoryLedger.Assistant;
 
-/// <summary>The Assistant's HTTP endpoints. The web app reaches them through its dev server's proxy, as it does the API.</summary>
 internal static class AssistantEndpoints
 {
     public static IEndpointRouteBuilder MapAssistantEndpoints(this IEndpointRouteBuilder app)
@@ -22,10 +21,6 @@ internal static class AssistantEndpoints
         return app;
     }
 
-    /// <summary>
-    /// Explains a finding with the model asked for. A model it doesn't have is a 400 naming the ones it has; what the
-    /// ledger's tools can't answer is a 422 with their message.
-    /// </summary>
     private static async Task<IResult> ExplainAsync(
         ExplanationRequest request, ChatModels models, IServiceProvider services, FindingExplainer explainer, CancellationToken cancellationToken)
     {

@@ -10,10 +10,8 @@ public class ArrayArgumentException(string message, string? paramName) : Argumen
         int minimumLength, 
         [CallerArgumentExpression(nameof(argument))] string? paramName = null)
     {
-        // 1. Ensure the array itself is not null
         ArgumentNullException.ThrowIfNull(argument, paramName);
 
-        // 2. Ensure it meets the required length threshold
         if (argument.Length < minimumLength)
         {
             throw new ArrayArgumentException(
@@ -27,10 +25,8 @@ public class ArrayArgumentException(string message, string? paramName) : Argumen
         int maximumLength, 
         [CallerArgumentExpression(nameof(argument))] string? paramName = null)
     {
-        // 1. Ensure the array itself is not null
         ArgumentNullException.ThrowIfNull(argument, paramName);
 
-        // 2. Ensure it meets the required length threshold
         if (argument.Length > maximumLength)
         {
             throw new ArrayArgumentException(
@@ -38,6 +34,5 @@ public class ArrayArgumentException(string message, string? paramName) : Argumen
                 paramName);
         }
     }
-    
     
 }

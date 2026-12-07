@@ -8,10 +8,8 @@ using SatisfactoryLedger.World.Contracts.Arrangement;
 
 namespace SatisfactoryLedger.AnalysisService;
 
-/// <summary>World's internal endpoints for the analysis service (ADR-0018), as a typed HttpClient.</summary>
 public sealed class WorldClient(HttpClient http)
 {
-    /// <returns>Null when World has no such snapshot.</returns>
     public async Task<FlowNetworkDocument?> GetFlowNetworkAsync(Guid snapshotId, CancellationToken cancellationToken)
     {
         using HttpResponseMessage response = await http.GetAsync(new Uri($"/internal/world/snapshots/{snapshotId}/flow-network", UriKind.Relative), cancellationToken);
@@ -38,7 +36,6 @@ public sealed class WorldClient(HttpClient http)
         EnsureStoredOrGone(response);
     }
 
-    /// <returns>Null when World has no such run, or its snapshot is gone.</returns>
     public async Task<ArrangementProblemDocument?> GetArrangementProblemAsync(Guid arrangementId, CancellationToken cancellationToken)
     {
         using HttpResponseMessage response = await http.GetAsync(new Uri($"/internal/world/arrangements/{arrangementId}/problem", UriKind.Relative), cancellationToken);
@@ -65,7 +62,6 @@ public sealed class WorldClient(HttpClient http)
         EnsureStoredOrGone(response);
     }
 
-    /// <summary>404 means the snapshot was deleted meanwhile: there's nothing to store it for.</summary>
     private static void EnsureStoredOrGone(HttpResponseMessage response)
     {
         if (response.StatusCode != HttpStatusCode.NotFound)

@@ -2,19 +2,14 @@ using System.Text.RegularExpressions;
 
 namespace SatisfactoryLedger.ArchitectureTests;
 
-/// <summary>
-/// The layout of the source files themselves. IDE0130 (a namespace follows its folder) only runs in an IDE, not in a
-/// command-line build, so it's checked here, where CI runs it.
-/// </summary>
 public partial class SourceLayoutTests
 {
     private static readonly string[] SourceFolders = ["src", "tests", "tools"];
 
-    /// <summary>Files allowed another namespace, and why.</summary>
-    private static readonly Dictionary<string, string> Exceptions = new(StringComparer.Ordinal)
+    private static readonly Dictionary<string, (string Namespace, string Reason)> OtherNamespaces = new(StringComparer.Ordinal)
     {
-        // Aspire's template: in this namespace, builder.AddServiceDefaults() works without a using.
-        ["src/SatisfactoryLedger.ServiceDefaults/Extensions.cs"] = "Microsoft.Extensions.Hosting",
+        ["src/SatisfactoryLedger.ServiceDefaults/Extensions.cs"] =
+            ("Microsoft.Extensions.Hosting", "Aspire's template: in this namespace, builder.AddServiceDefaults() works without a using"),
     };
 
     [Fact]
@@ -35,17 +30,18 @@ public partial class SourceLayoutTests
                          .Where(file => !IsBuildOutput(projectFolder, file)))
             {
                 Match declared = Namespace().Match(File.ReadAllText(file));
-                if (!declared.Success)
+                bool topLevelStatements = !declared.Success;
+                if (topLevelStatements)
                 {
-                    continue; // Top-level statements (Program.cs) have no namespace.
+                    continue;
                 }
 
                 string folder = Path.GetRelativePath(projectFolder, Path.GetDirectoryName(file)!);
                 string expected = folder == "." ? rootNamespace : $"{rootNamespace}.{folder.Replace(Path.DirectorySeparatorChar, '.')}";
                 string relative = Path.GetRelativePath(root, file).Replace(Path.DirectorySeparatorChar, '/');
-                if (Exceptions.TryGetValue(relative, out string? allowed))
+                if (OtherNamespaces.TryGetValue(relative, out (string Namespace, string Reason) other))
                 {
-                    expected = allowed;
+                    expected = other.Namespace;
                 }
 
                 if (declared.Groups["name"].Value != expected)
@@ -58,11 +54,6 @@ public partial class SourceLayoutTests
         Assert.True(wrong.Count == 0, "Namespaces that don't follow their folder:\n" + string.Join("\n", wrong));
     }
 
-    /// <summary>
-    /// The projects that may reference the simulation (World.Simulation): the analysis service, which runs it
-    /// (ADR-0026); its own tests; and these, which check its rules. The API and the World module's tests read the stored
-    /// analysis instead (issue #47).
-    /// </summary>
     private static readonly string[] SimulationUsers =
     [
         "SatisfactoryLedger.AnalysisService",
@@ -89,10 +80,6 @@ public partial class SourceLayoutTests
         Assert.Equal(SimulationUsers, referencing);
     }
 
-    /// <summary>
-    /// ADR-0035: the eval set is a tool run by hand, like the map tool; only its own tests reference it, and these, which
-    /// check what it reaches.
-    /// </summary>
     [Fact]
     public void Only_the_eval_tool_s_own_tests_and_these_reference_it()
     {
