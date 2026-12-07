@@ -5,11 +5,9 @@ namespace SatisfactoryLedger.Catalog.Domain.GameObjects;
 
 public class Recipe : ICatalogEntry<Recipe>
 {
-    // EF Core stores these fields (it needs a mutable List<T>); the domain only hands out read-only views.
     private List<RecipeIngredient> _inputs = [];
     private List<RecipeIngredient> _outputs = [];
 
-    // EF Core can only pass scalar properties to a constructor; it fills _inputs and _outputs afterwards.
     private Recipe(RecipeId id, string name, BuildingId buildingId, decimal cycleSeconds, bool isAlternate)
     {
         Id = id;

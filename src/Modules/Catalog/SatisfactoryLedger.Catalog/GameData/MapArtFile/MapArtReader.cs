@@ -4,11 +4,6 @@ using SatisfactoryLedger.Catalog.Domain.Map;
 
 namespace SatisfactoryLedger.Catalog.GameData.MapArtFile;
 
-/// <summary>
-/// Reads the map art the map tool writes (ADR-0020). Our own format, version 1; anything else is refused with an
-/// <see cref="InvalidDataException"/>, never half read. Tiles are served back as the type they say they are, so only
-/// JPEG and PNG get in.
-/// </summary>
 internal static class MapArtReader
 {
     private const int SupportedVersion = 1;

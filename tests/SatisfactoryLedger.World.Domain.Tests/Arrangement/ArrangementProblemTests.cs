@@ -2,11 +2,7 @@ using SatisfactoryLedger.World.Domain.Arrangement;
 
 namespace SatisfactoryLedger.World.Domain.Tests.Arrangement;
 
-/// <summary>
-/// The optimal arrangement's problem (decided 2026-11-12): factories as rectangles on a grid, stations and resource
-/// nodes as fixed ones, and what a layout costs: per link, the belts it needs times the distance along the grid between
-/// the two centres.
-/// </summary>
+[Trait("Rule", "BR-O1")]
 public class ArrangementProblemTests
 {
     private static ArrangementProblem Problem(params ArrangementLink[] links) => new(
@@ -21,7 +17,6 @@ public class ArrangementProblemTests
     [Fact]
     public void A_link_costs_the_belts_it_needs_times_the_grid_distance_between_the_centres()
     {
-        // Centres (2, 1) and (11, 1): 9 cells apart; two belts.
         ArrangementProblem problem = Problem(new ArrangementLink("smelting", "plates", Belts: 2));
 
         Assert.Equal(18, problem.CostNow);
@@ -30,7 +25,6 @@ public class ArrangementProblemTests
     [Fact]
     public void A_link_to_a_fixed_place_counts_too()
     {
-        // Centres (1, 11) and (2, 1): 1 + 10 cells apart; one belt.
         ArrangementProblem problem = Problem(new ArrangementLink("miner", "smelting", Belts: 1));
 
         Assert.Equal(11, problem.CostNow);
@@ -47,14 +41,12 @@ public class ArrangementProblemTests
             ["plates"] = new(5, 0, 2, 2),
         });
 
-        // Centres (2, 1) and (6, 1).
         Assert.Equal(4, cost);
     }
 
     [Fact]
     public void A_link_to_a_node_or_station_counts_at_its_weight()
     {
-        // Centres (1, 11) and (2, 1): 11 cells apart; one belt, weighed at half (decided 2026-11-18).
         ArrangementProblem problem = Problem(new ArrangementLink("miner", "smelting", 1, WeightPercent: 50));
 
         Assert.Equal(5.5, problem.CostNow);
@@ -63,7 +55,6 @@ public class ArrangementProblemTests
     [Fact]
     public void A_link_s_pipes_count_as_its_belts_do()
     {
-        // Centres (2, 1) and (11, 1): 9 cells apart; a belt and a pipe.
         ArrangementProblem problem = Problem(new ArrangementLink("smelting", "plates", Belts: 1, Pipes: 1));
 
         Assert.Equal(18, problem.CostNow);
@@ -72,8 +63,6 @@ public class ArrangementProblemTests
     [Fact]
     public void The_free_plots_are_the_area_less_what_blocks_it()
     {
-        // 10 by 10; a station on 2 by 2, an exclusion overlapping it by one plot, a node that doesn't block, and a
-        // factory that stays reaching one plot into the area.
         var problem = new ArrangementProblem(
             [new ArrangedFactory("smelting", new GridRectangle(4, 4, 1, 1))],
             [

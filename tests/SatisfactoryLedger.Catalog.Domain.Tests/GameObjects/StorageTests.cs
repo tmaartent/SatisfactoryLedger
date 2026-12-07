@@ -2,7 +2,7 @@ using SatisfactoryLedger.Catalog.Domain.GameObjects;
 
 namespace SatisfactoryLedger.Catalog.Domain.Tests.GameObjects;
 
-/// <summary>What a building with an inventory holds, from the Docs file (BR-A7): slots of items, or a volume of fluid.</summary>
+[Trait("Rule", "BR-A7")]
 public class StorageTests
 {
     private static Storage Container() => Storage.Create(StorageId.Of("Build_StorageContainerMk2_C"), "Storage Container Mk.2", slots: 48, fluidCubicMetres: 0);

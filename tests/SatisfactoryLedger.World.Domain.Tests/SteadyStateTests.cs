@@ -7,7 +7,6 @@ using BuildableInventory = SatisfactoryLedger.World.Domain.Inventory;
 
 namespace SatisfactoryLedger.World.Domain.Tests;
 
-/// <summary>The steady-state flow simulation (BR-A1 to BR-A10), on small hand-built networks.</summary>
 public class SteadyStateTests
 {
     private const double Precision = 0.0001;
@@ -19,9 +18,8 @@ public class SteadyStateTests
     private static readonly ItemId Rods = ItemId.Of("Desc_NuclearFuelRod_C");
     private static readonly ItemId Waste = ItemId.Of("Desc_NuclearWaste_C");
 
-    // ---- BR-A1: machines ------------------------------------------------------------------------------------
-
     [Fact]
+    [Trait("Rule", "BR-A1")]
     public void A_machine_that_gets_all_it_asks_for_runs_at_100_percent()
     {
         FlowResult result = new TestFlow()
@@ -34,6 +32,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A1")]
     public void What_flows_into_a_belt_is_what_its_inputs_bring_together()
     {
         FlowResult result = new TestFlow()
@@ -45,6 +44,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A1")]
     public void A_machine_that_gets_half_of_its_input_runs_at_half_speed_and_is_starved_of_that_item()
     {
         FlowResult result = new TestFlow()
@@ -60,6 +60,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A1")]
     public void A_machine_whose_output_has_nowhere_to_go_stops_and_is_output_blocked()
     {
         FlowResult result = new TestFlow()
@@ -74,6 +75,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A1")]
     public void A_machine_with_two_inputs_runs_at_the_share_of_its_scarcest_input()
     {
         ItemId screw = Items.Screw;
@@ -91,9 +93,9 @@ public class SteadyStateTests
         Assert.Equal(15, result.Flow(Id("plate belt"), Id("assembler"), Plate), Precision);
     }
 
-    // ---- BR-A2: providers -----------------------------------------------------------------------------------
-
     [Fact]
+    [Trait("Rule", "BR-A2")]
+    [Trait("Rule", "BR-A13")]
     public void A_provider_delivers_only_what_is_taken_and_the_rest_is_unused_supply()
     {
         FlowResult result = new TestFlow()
@@ -107,9 +109,8 @@ public class SteadyStateTests
         Assert.Equal(30, unused.Delivered, Precision);
     }
 
-    // ---- BR-A3: belt capacity, BR-A12: bottlenecks -----------------------------------------------------------
-
     [Fact]
+    [Trait("Rule", "BR-A3")]
     public void A_belt_carries_at_most_its_capacity()
     {
         FlowResult result = new TestFlow()
@@ -121,6 +122,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A12")]
     public void A_belt_at_capacity_with_more_offered_upstream_is_a_bottleneck()
     {
         FlowResult result = new TestFlow()
@@ -134,6 +136,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A12")]
     public void A_belt_below_its_capacity_is_not_a_bottleneck()
     {
         FlowResult result = new TestFlow()
@@ -145,6 +148,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A12")]
     public void A_line_of_equally_slow_segments_is_one_bottleneck_at_its_first_segment()
     {
         FlowResult result = new TestFlow()
@@ -156,9 +160,9 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A12")]
     public void A_full_belt_is_no_bottleneck_when_what_it_cant_take_goes_another_way()
     {
-        // As on the owner's plastic line: "any" to a full belt, the overflow elsewhere. The miner delivers all it has.
         FlowResult result = new TestFlow()
             .Provider("miner", Ore, 120).Belt("in").SmartSplitter("split", Rule(0, SortRuleKind.Any), Rule(1, SortRuleKind.Overflow))
             .Belt("mk1", capacity: 60).Sink("sink").Belt("overflow").Sink("elsewhere")
@@ -171,10 +175,9 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A12")]
     public void Belts_that_a_miner_fills_exactly_are_no_bottleneck()
     {
-        // As the owner's copper miner: 1200 a minute over belts that together take 1200. What's left when the
-        // simulation settles is noise, not ore held back.
         FlowResult result = new TestFlow()
             .Provider("miner", Ore, 120).Splitter("split").Belt("left", capacity: 60).Belt("right", capacity: 60).Sink("sink")
             .Connect("miner", "split", "left", "sink").Connect("split", "right", "sink")
@@ -184,9 +187,10 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A3")]
+    [Trait("Rule", "BR-A12")]
     public void A_belt_offers_on_no_more_than_it_can_carry_so_a_split_and_merged_line_is_not_counted_twice()
     {
-        // 1200 split over two belts of 600 and merged again: each half was offered nearly all 1200, and the merger added them up.
         FlowResult result = new TestFlow()
             .Provider("station", Ore, 1200).Splitter("split").Belt("left", capacity: 600).Belt("right", capacity: 600)
             .Merger("merge").Belt("out", capacity: 600).Sink("sink")
@@ -199,9 +203,9 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A12")]
     public void An_output_belt_too_slow_for_its_machine_is_a_bottleneck_and_the_machine_is_output_blocked()
     {
-        // A smelter making 120 ingots a minute onto a Mk.1 belt (60).
         FlowResult result = new TestFlow()
             .Provider("miner", Ore, 120).Machine("smelter", Ore, 120, Ingot, 120).Belt("mk1", capacity: 60).Sink("sink")
             .Connect("miner", "smelter", "mk1", "sink")
@@ -213,9 +217,9 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A11")]
     public void A_machine_held_back_by_less_than_a_tenth_of_a_percent_is_running()
     {
-        // 10,000 ingots a minute onto a belt that takes 9,995: 99.95%.
         FlowResult result = new TestFlow()
             .Provider("miner", Ore, 10_000).Machine("smelter", Ore, 10_000, Ingot, 10_000).Belt("belt", capacity: 9_995).Sink("sink")
             .Connect("miner", "smelter", "belt", "sink")
@@ -227,9 +231,9 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A11")]
     public void A_machine_held_back_by_a_fifth_of_a_percent_is_still_output_blocked()
     {
-        // 10,000 ingots a minute onto a belt that takes 9,980: 99.8%.
         FlowResult result = new TestFlow()
             .Provider("miner", Ore, 10_000).Machine("smelter", Ore, 10_000, Ingot, 10_000).Belt("belt", capacity: 9_980).Sink("sink")
             .Connect("miner", "smelter", "belt", "sink")
@@ -238,12 +242,10 @@ public class SteadyStateTests
         Assert.Equal(MachineLimit.OutputBlocked, result.Machine(Id("smelter")).Limit);
     }
 
-    // ---- BR-A8: generators -----------------------------------------------------------------------------------
-
     [Fact]
+    [Trait("Rule", "BR-A8")]
     public void A_generator_takes_only_the_fuel_it_burns_and_leaves_the_rest_on_the_belt()
     {
-        // A fuel generator burns 20 m³ a minute; 50 are offered.
         FlowResult result = new TestFlow()
             .Fluid(Fuel).Provider("refinery", Fuel, 50).Pipe("pipe").Machine("generator", [(Fuel, 20)], [])
             .Connect("refinery", "pipe", "generator")
@@ -254,6 +256,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A8")]
     public void A_nuclear_plant_whose_waste_cannot_leave_stops()
     {
         FlowResult result = new TestFlow()
@@ -266,9 +269,9 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A8")]
     public void An_uploader_behind_a_smart_splitter_gets_only_what_the_factory_leaves()
     {
-        // As in the owner's world: "any" to the uploader, "overflow" to the factory. A full depot takes nothing more.
         FlowResult result = new TestFlow()
             .Provider("miner", Ore, 300).Belt("in").SmartSplitter("split", Rule(2, SortRuleKind.Any), Rule(0, SortRuleKind.Overflow))
             .Belt("to factory").Machine("cells", [(Ore, 100)], []).Belt("to depot").Uploader("uploader")
@@ -281,10 +284,9 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A8")]
     public void What_an_uploader_takes_from_the_leftovers_is_still_offered_to_the_factory()
     {
-        // The owner's uranium line: the machine takes only half its ore, because only half its coal comes. The uploader
-        // gets the rest, but the machine is starved of coal, not of ore: all the ore is still offered to it.
         FlowResult result = new TestFlow()
             .Provider("miner", Ore, 60).Belt("ore").SmartSplitter("split", new SortRule(0, SortRuleKind.Overflow), new SortRule(2, SortRuleKind.Any))
             .Belt("to factory").Machine("foundry", [(Ore, 60), (Coal, 30)], []).Belt("to depot").Uploader("uploader")
@@ -299,6 +301,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A8")]
     public void What_an_uploader_takes_behind_a_plain_splitter_is_still_offered_to_the_factory()
     {
         FlowResult result = new TestFlow()
@@ -314,6 +317,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A8")]
     public void An_uploader_at_the_end_of_a_line_takes_everything_that_reaches_it()
     {
         FlowResult result = new TestFlow()
@@ -325,17 +329,10 @@ public class SteadyStateTests
         Assert.Empty(result.UnusedSupply);
     }
 
-    // ---- BR-A10: loops -------------------------------------------------------------------------------------------
-
     private static readonly ItemId Nitrogen = ItemId.Of("Desc_NitrogenGas_C");
     private static readonly ItemId NitricAcid = ItemId.Of("Desc_NitricAcid_C");
     private static readonly ItemId NonFissile = ItemId.Of("Desc_NonFissibleUranium_C");
 
-    /// <summary>
-    /// The owner's nitric acid loop: the acid blender needs water that only the non-fissile blender gives back, and
-    /// that one needs the acid. Both at zero is a steady state too. Whether a loop that can keep itself going should be
-    /// found running is open: solving from the top was tried in step 23 and taken out (see its log).
-    /// </summary>
     private static FlowResult NitricAcidLoop(double waterBack) => new TestFlow()
         .Fluid(Water).Fluid(Nitrogen).Fluid(NitricAcid)
         .Provider("nitrogen well", Nitrogen, 10).Provider("waste", Waste, 10)
@@ -348,6 +345,7 @@ public class SteadyStateTests
         .Run();
 
     [Fact]
+    [Trait("Rule", "BR-A10")]
     public void A_loop_that_gives_back_all_it_needs_runs_as_it_does_once_started_in_the_game()
     {
         FlowResult result = NitricAcidLoop(waterBack: 10);
@@ -362,10 +360,9 @@ public class SteadyStateTests
     private static readonly ItemId FicsoniumRod = ItemId.Of("Desc_FicsoniumFuelRod_C");
 
     [Fact]
+    [Trait("Rule", "BR-A10")]
     public void An_encoder_and_a_collider_that_feed_each_other_run_as_they_do_in_the_game()
     {
-        // The owner's Ficsonium loop: the collider needs the residue the encoder leaves, half of it; a converter makes
-        // the other half. The encoder needs the collider's Ficsonium. The residue meets in one pipe network.
         FlowResult result = new TestFlow()
             .Fluid(DarkMatterResidue)
             .Provider("converter", DarkMatterResidue, 60).Pipe("converter pipe")
@@ -388,10 +385,6 @@ public class SteadyStateTests
     private static readonly ItemId AluminaSolution = ItemId.Of("Desc_AluminaSolution_C");
     private static readonly ItemId AluminumScrap = ItemId.Of("Desc_AluminumScrap_C");
 
-    /// <summary>
-    /// The owner's aluminium loop: the alumina refinery needs 10 water, 6 of which the scrap refinery gives back; a
-    /// pump brings the rest. Both meet in one pipe junction, or come straight into the refinery.
-    /// </summary>
     private static FlowResult AluminiumLoop(double pump, bool junction = true)
     {
         TestFlow flow = new TestFlow()
@@ -410,11 +403,9 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A10")]
     public void A_loop_takes_back_its_own_byproduct_before_what_a_pump_brings()
     {
-        // The pump brings 3.99 of the 4 the loop lacks. In the game the byproduct goes first, so only the pump's
-        // shortfall slows the loop: 10u = 3.99 + 6u, u = 99.75%. Served evenly, the cut would land on the water
-        // coming back, grow every round, and wind the loop down to nothing.
         FlowResult result = AluminiumLoop(pump: 3.99);
 
         Assert.Equal(0.9975, result.Machine(Id("alumina refinery")).Utilisation, Precision);
@@ -422,6 +413,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A10")]
     public void A_machine_in_a_loop_takes_its_own_byproduct_first_over_its_inputs_too()
     {
         FlowResult result = AluminiumLoop(pump: 3.99, junction: false);
@@ -430,6 +422,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A10")]
     public void In_a_loop_the_pump_is_what_waits_when_there_is_more_water_than_needed()
     {
         FlowResult result = AluminiumLoop(pump: 5);
@@ -440,9 +433,9 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A10")]
     public void A_loop_that_gives_back_too_little_winds_down()
     {
-        // Half the water comes back each round: 50%, 25%, … down to nothing.
         FlowResult result = NitricAcidLoop(waterBack: 5);
 
         Assert.Equal(0, result.Machine(Id("acid blender")).Utilisation, 0.001);
@@ -450,9 +443,9 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A10")]
     public void A_sweep_started_from_more_than_can_flow_settles_on_what_does()
     {
-        // A running start claims 30 ore a minute everywhere; the miner offers only 10 (ADR-0026).
         TestFlow flow = new TestFlow()
             .Provider("miner", Ore, 10).Belt("ore").Machine("smelter", Ore, 30, Ingot, 30).Belt("ingots").Sink("sink")
             .Connect("miner", "ore", "smelter", "ingots", "sink");
@@ -465,9 +458,8 @@ public class SteadyStateTests
         Assert.Equal(10, result.Flow(Id("ingots"), Id("sink"), Ingot), Precision);
     }
 
-    // ---- BR-A4: splitters -------------------------------------------------------------------------------------
-
     [Fact]
+    [Trait("Rule", "BR-A4")]
     public void A_splitter_divides_evenly_when_every_output_can_take_its_share()
     {
         FlowResult result = new TestFlow()
@@ -482,6 +474,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A4")]
     public void What_one_splitter_output_cannot_take_goes_to_the_others()
     {
         FlowResult result = new TestFlow()
@@ -496,9 +489,9 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A4")]
     public void A_manifold_short_of_supply_feeds_the_first_machines_more_than_the_last()
     {
-        // 60 ore for three machines that want 30 each (the BR-S3 example): 30, 15, 15, not 20 each.
         FlowResult result = new TestFlow()
             .Provider("miner", Ore, 60).Splitter("s1").Splitter("s2")
             .Machine("m1", Ore, 30, Ingot, 30).Machine("m2", Ore, 30, Ingot, 30).Machine("m3", Ore, 30, Ingot, 30).Sink("sink")
@@ -513,10 +506,9 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A4")]
     public void A_belt_into_a_machine_that_brings_nothing_leaves_its_share_to_the_belts_that_do()
     {
-        // Your crystal oscillator manufacturers have a fourth belt connected that brings nothing. A belt that hasn't
-        // offered anything may bring any input, so it was given half of each, and the manufacturers ran at 50%.
         FlowResult result = new TestFlow()
             .Provider("miner", Ore, 60).Belt("ore").Belt("empty").Machine("smelter", Ore, 30, Ingot, 30).Belt("ingots").Sink("sink")
             .Connect("miner", "ore", "smelter", "ingots", "sink")
@@ -527,10 +519,9 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A7")]
     public void A_machine_the_save_shows_with_room_for_its_next_batch_is_not_output_blocked()
     {
-        // Your cooling system blenders make a little more than the machines after them take; the surplus is still
-        // filling the belts, and their output slots are empty. Trust the save: they run (decided 2026-11-10).
         FlowResult result = new TestFlow()
             .Provider("miner", Ore, 60).Belt("ore").MachineLeaving("smelter", Ore, 30, Ingot, 30)
             .Belt("ingots").Machine("constructor", Ingot, 20, Plate, 20).Belt("plates").Sink("sink")
@@ -541,9 +532,8 @@ public class SteadyStateTests
         Assert.Equal((1.0, MachineLimit.None), (smelter.Utilisation, smelter.Limit));
     }
 
-    // ---- BR-A5: mergers ---------------------------------------------------------------------------------------
-
     [Fact]
+    [Trait("Rule", "BR-A5")]
     public void A_merger_over_capacity_takes_evenly_from_its_inputs()
     {
         FlowResult result = new TestFlow()
@@ -557,6 +547,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A5")]
     public void A_merger_input_that_offers_less_leaves_its_share_to_the_others()
     {
         FlowResult result = new TestFlow()
@@ -570,11 +561,9 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A5")]
     public void A_merger_input_that_sends_less_than_it_offers_leaves_the_rest_to_the_others()
     {
-        // The smelter offers 30 ingots (the ore belt offers all 600 the miner has) but its Mk.1 belt brings it only
-        // 15 ore: it sends 15. The merger's 60 then go 15 to the smelter and 45 to the other line, as in the game, not
-        // 30 and 30 with 15 of the smelter's share unused.
         FlowResult result = new TestFlow()
             .Provider("miner", Ore, 600).Belt("ore", capacity: 15).Machine("smelter", Ore, 30, Ingot, 30)
             .Provider("ingots", Ingot, 600).Merger("merge").Belt("mk1", capacity: 60).Sink("sink")
@@ -586,9 +575,9 @@ public class SteadyStateTests
         Assert.Equal(45, result.Flow(Id("ingots"), Id("merge"), Ingot), Precision);
     }
 
-    // ---- BR-A7 and BR-A8: containers and consumers ------------------------------------------------------------
-
     [Fact]
+    [Trait("Rule", "BR-A7")]
+    [Trait("Rule", "BR-A8")]
     public void A_sink_takes_everything_it_is_offered()
     {
         FlowResult result = new TestFlow()
@@ -600,8 +589,6 @@ public class SteadyStateTests
         Assert.Empty(result.UnusedSupply);
     }
 
-    // ---- BR-A7: an inventory at the end of a line takes everything until it's full ------------------------------
-
     private static FlowResult IntoInventory(Inventory inventory, bool leftoversOnly = false) => new TestFlow()
         .Provider("miner", Ore, 60).Belt("ore").Machine("smelter", Ore, 30, Ingot, 30).Belt("ingots")
         .Inventory("container", inventory, leftoversOnly)
@@ -611,6 +598,7 @@ public class SteadyStateTests
     private static readonly Dictionary<ItemId, int> IngotStacks = new() { [Ingot] = 100 };
 
     [Fact]
+    [Trait("Rule", "BR-A7")]
     public void A_container_at_the_end_of_a_line_with_room_takes_everything()
     {
         FlowResult result = IntoInventory(BuildableInventory.OfSlots(24, new Dictionary<ItemId, decimal> { [Ingot] = 100 }, IngotStacks));
@@ -619,6 +607,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A7")]
     public void A_full_container_at_the_end_of_a_line_takes_nothing_and_its_machine_is_output_blocked()
     {
         FlowResult result = IntoInventory(BuildableInventory.OfSlots(24, new Dictionary<ItemId, decimal> { [Ingot] = 2400 }, IngotStacks));
@@ -628,9 +617,9 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A7")]
     public void A_full_container_takes_only_as_much_as_the_save_shows_arriving()
     {
-        // The smelter makes 30 a minute; the machines that showed ingots leaving make 20 of them.
         FlowResult result = IntoInventory(BuildableInventory.OfSlots(24, new Dictionary<ItemId, decimal> { [Ingot] = 2400 }, IngotStacks) with
         {
             Arriving = new Dictionary<ItemId, double> { [Ingot] = 20 },
@@ -642,6 +631,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A7")]
     public void A_full_depot_takes_nothing_more_of_that_item()
     {
         FlowResult result = IntoInventory(BuildableInventory.OfDepot(new Dictionary<ItemId, decimal> { [Ingot] = 500 }, IngotStacks, stacks: 5), leftoversOnly: true);
@@ -650,6 +640,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A7")]
     public void A_depot_full_of_another_item_still_takes_this_one()
     {
         FlowResult result = IntoInventory(BuildableInventory.OfDepot(new Dictionary<ItemId, decimal> { [Ore] = 500, [Ingot] = 300 }, new Dictionary<ItemId, int> { [Ore] = 100, [Ingot] = 100 }, stacks: 5), leftoversOnly: true);
@@ -657,9 +648,8 @@ public class SteadyStateTests
         Assert.Equal(1.0, result.Machine(Id("smelter")).Utilisation, Precision);
     }
 
-    // ---- BR-A9: sources with an unknown rate ------------------------------------------------------------------
-
     [Fact]
+    [Trait("Rule", "BR-A9")]
     public void A_source_with_an_unknown_rate_supplies_what_is_asked_and_what_it_feeds_is_assumed_supplied()
     {
         FlowResult result = new TestFlow()
@@ -674,9 +664,9 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A9")]
     public void A_machine_with_each_input_from_its_own_station_is_supplied_fully()
     {
-        // Each station offers what its belt can carry, without waiting for the machine to accept the other input first.
         FlowResult result = new TestFlow()
             .UnknownSource("casing station").Belt("casings", capacity: 120)
             .UnknownSource("frame station").Belt("frames", capacity: 120)
@@ -690,9 +680,9 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A9")]
     public void Two_belts_bringing_the_same_item_to_a_machine_share_what_it_asks()
     {
-        // Each belt offers 30 and the smelter asks 30: it takes 15 from each, as from a merger, and that settles.
         FlowResult result = new TestFlow()
             .Provider("miner 1", Ore, 30).Belt("ore 1").Provider("miner 2", Ore, 30).Belt("ore 2")
             .Machine("smelter", Ore, 30, Ingot, 30).Belt("ingots").Sink("sink")
@@ -706,11 +696,9 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A10")]
     public void The_largest_part_of_your_big_world_settles()
     {
-        // 15,328 buildables of "Desert Start Cleaned" (step 15). Manufacturers that take motors and cooling systems
-        // from manifolds flip-flop between two states for good unless what connections accept is damped. No smaller
-        // piece of it does: every neighbourhood of up to 7,880 nodes settles on its own.
         FlowNetwork part = FlowText.ReadGzip("Fixtures/big-world-part.flow.gz");
 
         FlowResult result = SteadyState.Of(part);
@@ -720,6 +708,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A9")]
     public void A_source_whose_rate_is_not_known_offers_what_its_belt_can_carry()
     {
         FlowResult result = new TestFlow()
@@ -732,9 +721,9 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A9")]
     public void A_source_with_stock_for_30_minutes_or_more_is_confirmed_supplied()
     {
-        // The packager's canisters from the test world: 60 a minute asked, 1,800 in stock, exactly 30 minutes.
         ItemId canister = ItemId.Of("Desc_FluidCanister_C");
         FlowResult result = new TestFlow()
             .UnknownSource("container", (canister, 1800)).Belt("canisters")
@@ -748,6 +737,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A9")]
     public void A_source_whose_stock_runs_out_sooner_is_assumed_supplied_with_how_long_it_lasts()
     {
         ItemId canister = ItemId.Of("Desc_FluidCanister_C");
@@ -763,9 +753,9 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A9")]
     public void A_drone_port_takes_everything_its_input_brings_and_supplies_its_output()
     {
-        // It sends what comes in to another port, and unloads what drones bring: both at once.
         FlowResult result = new TestFlow()
             .Provider("miner", Ore, 120).Belt("to port")
             .UnknownSource("drone port").Belt("from port").Machine("smelter", Ore, 30, Ingot, 30).Belt("ingots").Sink("sink")
@@ -776,11 +766,8 @@ public class SteadyStateTests
         Assert.Equal(30, result.Flow(Id("drone port"), Id("from port"), Ore), Precision);
     }
 
-    // ---- BR-A4: smart splitters ----------------------------------------------------------------------------------
-
     private static SortRule Rule(int output, SortRuleKind kind, ItemId? item = null) => new(output, kind, item);
 
-    /// <summary>60 ore into a smart splitter: output 0 to a smelter that burns 40, output 1 to a sink.</summary>
     private static FlowResult SplitOre(SortRuleKind second) => new TestFlow()
         .Provider("miner", Ore, 60).Belt("in").SmartSplitter("split", Rule(0, SortRuleKind.Any), Rule(1, second))
         .Belt("main").Machine("smelter", [(Ore, 40)], []).Belt("second").Sink("sink")
@@ -789,6 +776,7 @@ public class SteadyStateTests
         .Run();
 
     [Fact]
+    [Trait("Rule", "BR-A4")]
     public void An_overflow_output_gets_only_what_the_other_outputs_cannot_take()
     {
         FlowResult result = SplitOre(SortRuleKind.Overflow);
@@ -798,6 +786,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A4")]
     public void An_output_set_to_none_gets_nothing()
     {
         FlowResult result = SplitOre(SortRuleKind.None);
@@ -807,6 +796,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A4")]
     public void Two_outputs_set_to_any_share_evenly_like_a_plain_splitter()
     {
         FlowResult result = SplitOre(SortRuleKind.Any);
@@ -814,7 +804,6 @@ public class SteadyStateTests
         Assert.Equal(30, result.Flow(Id("second"), Id("sink"), Ore), Precision);
     }
 
-    /// <summary>A belt with 30 ore and 20 plates a minute into a smart splitter, to a smelter and a constructor.</summary>
     private static FlowResult SortMixed(SortRule second) => new TestFlow()
         .Provider("miner", Ore, 30).Provider("plates", Plate, 20).Merger("merge").Belt("mixed")
         .SmartSplitter("sort", Rule(0, SortRuleKind.Item, Ore), second)
@@ -826,6 +815,7 @@ public class SteadyStateTests
         .Run();
 
     [Fact]
+    [Trait("Rule", "BR-A4")]
     public void An_item_rule_sorts_a_mixed_belt_so_each_machine_gets_its_item()
     {
         FlowResult result = SortMixed(Rule(1, SortRuleKind.Item, Plate));
@@ -835,6 +825,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A4")]
     public void Any_undefined_takes_the_items_no_other_output_names()
     {
         FlowResult result = SortMixed(Rule(1, SortRuleKind.AnyUndefined));
@@ -843,9 +834,6 @@ public class SteadyStateTests
         Assert.Equal(1.0, result.Machine(Id("constructor")).Utilisation, Precision);
     }
 
-    // ---- BR-A5: priority mergers ---------------------------------------------------------------------------------
-
-    /// <summary>Two lines into a priority merger, onto a belt that carries 60: input 0 has priority 2, input 1 has 0.</summary>
     private static FlowResult Merge(double first, double second, int firstPriority = 2) => new TestFlow()
         .Provider("first", Ore, first).Belt("first line").Provider("second", Ore, second).Belt("second line")
         .PriorityMerger("merge", firstPriority, 0).Belt("out", capacity: 60).Sink("sink")
@@ -855,6 +843,7 @@ public class SteadyStateTests
         .Run();
 
     [Fact]
+    [Trait("Rule", "BR-A5")]
     public void A_priority_merger_takes_from_its_highest_priority_input_first()
     {
         FlowResult result = Merge(60, 60);
@@ -864,6 +853,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A5")]
     public void A_priority_merger_tops_up_from_a_lower_priority_input()
     {
         FlowResult result = Merge(40, 60);
@@ -872,6 +862,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A5")]
     public void Inputs_of_equal_priority_share_evenly_like_a_plain_merger()
     {
         FlowResult result = Merge(60, 60, firstPriority: 0);
@@ -879,9 +870,8 @@ public class SteadyStateTests
         Assert.Equal(30, result.Flow(Id("second line"), Id("merge"), Ore), Precision);
     }
 
-    // ---- Which inputs are short, which outputs can't leave (BR-A11) ------------------------------------------------
-
     [Fact]
+    [Trait("Rule", "BR-A11")]
     public void A_machine_short_of_two_inputs_names_both_with_the_share_it_is_offered_of_each()
     {
         FlowResult result = new TestFlow()
@@ -897,6 +887,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A11")]
     public void A_machine_short_of_one_input_names_only_that_one()
     {
         FlowResult result = new TestFlow()
@@ -910,6 +901,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A11")]
     public void A_machine_whose_output_cannot_leave_names_the_product_with_the_share_that_can()
     {
         FlowResult result = new TestFlow()
@@ -923,6 +915,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A11")]
     public void A_running_machine_names_nothing()
     {
         FlowResult result = new TestFlow()
@@ -933,11 +926,10 @@ public class SteadyStateTests
         Assert.Equal((0, 0), (result.Machine(Id("smelter")).StarvedOf!.Count, result.Machine(Id("smelter")).BlockedOn!.Count));
     }
 
-    // ---- Running on stock (BR-A17): what a machine holds counts as supplied when it lasts --------------------------
-
     private static readonly ItemId Coal = Items.Coal;
 
     [Fact]
+    [Trait("Rule", "BR-A17")]
     public void A_machine_whose_stock_of_an_input_lasts_runs_while_nothing_brings_that_input()
     {
         FlowResult result = new TestFlow()
@@ -950,6 +942,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A17")]
     public void A_machine_running_on_stock_still_takes_what_its_belt_brings()
     {
         FlowResult result = new TestFlow()
@@ -964,6 +957,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A17")]
     public void What_a_machine_running_on_stock_makes_flows_on()
     {
         FlowResult result = new TestFlow()
@@ -975,6 +969,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A17")]
     public void A_machine_without_stock_is_still_starved_of_what_nothing_brings()
     {
         FlowResult result = new TestFlow()
@@ -986,11 +981,8 @@ public class SteadyStateTests
         Assert.Equal((MachineLimit.Starved, (ItemId?)Coal), (result.Machine(Id("foundry")).Limit, result.Machine(Id("foundry")).LimitingItem));
     }
 
-    // ---- Fuel for drones and trucks: what the other consumers leave ------------------------------------------------
-
     private static readonly ItemId RocketFuel = ItemId.Of("Desc_PackagedRocketFuel_C");
 
-    /// <summary>60 rocket fuel split between a machine that burns 40 and a station that burns it too.</summary>
     private static TestFlow FuelLine(Func<TestFlow, TestFlow> station) => station(new TestFlow()
             .Provider("fuel source", RocketFuel, 60).Belt("fuel").Splitter("split")
             .Belt("to generator").Machine("generator", [(RocketFuel, 40)], [])
@@ -999,6 +991,7 @@ public class SteadyStateTests
         .Connect("split", "to station", "station");
 
     [Fact]
+    [Trait("Rule", "BR-A8")]
     public void A_drone_port_takes_only_the_fuel_the_other_consumers_on_the_line_leave()
     {
         FlowResult result = FuelLine(flow => flow.StationBurning("station", RocketFuel)).Run();
@@ -1008,6 +1001,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A8")]
     public void A_truck_station_that_only_loads_takes_only_the_fuel_the_others_leave()
     {
         FlowResult result = FuelLine(flow => flow.LoadingStationBurning("station", RocketFuel)).Run();
@@ -1016,6 +1010,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A16")]
     public void A_drone_port_that_burns_a_known_rate_takes_no_more_fuel_than_that()
     {
         FlowResult result = FuelLine(flow => flow.StationBurning("station", RocketFuel, 10)).Run();
@@ -1024,9 +1019,9 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A16")]
     public void A_drone_port_that_burns_a_known_rate_shares_the_line_with_the_other_consumers()
     {
-        // 40 for the machine and 30 for the port is more than the 60 there is: the splitter divides it evenly.
         FlowResult result = FuelLine(flow => flow.StationBurning("station", RocketFuel, 30)).Run();
 
         Assert.Equal(0.75, result.Machine(Id("generator")).Utilisation, Precision);
@@ -1034,6 +1029,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A16")]
     public void A_drone_port_that_only_loads_takes_no_more_fuel_than_it_burns()
     {
         FlowResult result = FuelLine(flow => flow.LoadingStationBurning("station", RocketFuel, 10)).Run();
@@ -1042,10 +1038,10 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A1")]
+    [Trait("Rule", "BR-A9")]
     public void An_empty_station_supplies_only_its_cargo_so_it_clogs_no_machine_with_what_others_further_on_ask()
     {
-        // Asked for everything the machines it reaches use, an empty station offered coal on the smelter's belt too,
-        // and a belt bringing an item a machine doesn't ask for clogs it (BR-A1). It carries only ore.
         FlowResult result = new TestFlow()
             .EmptyStation("platform", Ore).Belt("out").Splitter("split").Belt("to smelter").Belt("to foundry")
             .Machine("smelter", Ore, 30, Ingot, 30).Belt("ingots").Sink("sink")
@@ -1058,10 +1054,10 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A1")]
+    [Trait("Rule", "BR-A11")]
     public void A_machine_whose_inputs_are_all_offered_is_starved_of_the_one_that_does_not_arrive()
     {
-        // The station offers coal and plates on the foundry's belt; plates clog it, so no coal comes in. The foundry is
-        // short of coal, not of the ore that arrives in full (your encoder was named short of its photonic matter).
         FlowResult result = new TestFlow()
             .Provider("miner", Ore, 60).Belt("ore")
             .UnknownSource("station").Belt("out").Splitter("split").Belt("to foundry").Belt("to press")
@@ -1077,10 +1073,9 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A9")]
     public void A_station_takes_back_none_of_what_it_supplies_itself_as_fuel()
     {
-        // Your drone port that brings rocket fuel refuels itself from its own cargo, through a splitter that also feeds
-        // the port beside it. Fuel going round from a station into itself gains nothing: no flow, not a full belt.
         FlowResult result = new TestFlow()
             .StationBurning("fuel port", RocketFuel).Belt("out").Splitter("split").Belt("back").Belt("on")
             .LoadingStationBurning("ingot port", RocketFuel, 2)
@@ -1093,6 +1088,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A16")]
     public void Fuel_over_two_belts_into_a_drone_port_together_makes_up_what_it_burns()
     {
         FlowResult result = new TestFlow()
@@ -1107,6 +1103,8 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A9")]
+    [Trait("Rule", "BR-A16")]
     public void A_source_whose_rate_is_not_known_sends_a_drone_port_the_fuel_it_burns()
     {
         FlowResult result = new TestFlow()
@@ -1118,6 +1116,8 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A8")]
+    [Trait("Rule", "BR-A9")]
     public void A_source_whose_rate_is_not_known_does_not_ask_for_what_a_station_burns_at_an_unknown_rate()
     {
         FlowResult result = new TestFlow()
@@ -1131,7 +1131,6 @@ public class SteadyStateTests
     [Fact]
     public void Cargo_for_a_station_is_taken_like_by_any_consumer()
     {
-        // Ore isn't what it burns: the splitter divides it evenly, so the machine gets 30 of its 40.
         FlowResult result = new TestFlow()
             .Provider("miner", Ore, 60).Belt("ore").Splitter("split")
             .Belt("to smelter").Machine("smelter", [(Ore, 40)], [])
@@ -1144,6 +1143,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A16")]
     public void A_machine_whose_fuel_only_goes_to_a_drone_port_still_runs()
     {
         FlowResult result = new TestFlow()
@@ -1155,8 +1155,6 @@ public class SteadyStateTests
         Assert.Equal(1.0, result.Machine(Id("packager")).Utilisation, Precision);
     }
 
-    // ---- Belts carry solids, pipes carry fluids ----------------------------------------------------------------
-
     private static readonly ItemId Water = ItemId.Of("Desc_Water_C");
     private static readonly ItemId Canister = ItemId.Of("Desc_FluidCanister_C");
     private static readonly ItemId PackagedWater = ItemId.Of("Desc_PackagedWater_C");
@@ -1164,7 +1162,6 @@ public class SteadyStateTests
     private static readonly ItemId Plastic = ItemId.Of("Desc_Plastic_C");
     private static readonly ItemId Residue = ItemId.Of("Desc_HeavyOilResidue_C");
 
-    /// <summary>The packager of the test world: water over a pipe from an extractor, canisters over a belt from a container.</summary>
     private static TestFlow Packager() => new TestFlow()
         .Fluid(Water)
         .Provider("extractor", Water, 120).Pipe("water")
@@ -1174,6 +1171,7 @@ public class SteadyStateTests
         .Connect("container", "canisters", "packager");
 
     [Fact]
+    [Trait("Rule", "BR-A3")]
     public void A_source_whose_rate_is_not_known_sends_no_fluid_over_a_belt()
     {
         FlowResult result = Packager().Run();
@@ -1183,6 +1181,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A3")]
     public void A_machine_takes_its_fluid_from_the_pipe()
     {
         FlowResult result = Packager().Run();
@@ -1191,7 +1190,6 @@ public class SteadyStateTests
         Assert.Equal(1.0, result.Machine(Id("packager")).Utilisation, Precision);
     }
 
-    /// <summary>A plastic refinery: 30 oil makes 20 plastic and 10 residue.</summary>
     private static TestFlow Refinery() => new TestFlow()
         .Fluid(CrudeOil).Fluid(Residue)
         .Provider("pump", CrudeOil, 30).Pipe("oil")
@@ -1200,6 +1198,7 @@ public class SteadyStateTests
         .Connect("pump", "oil", "refinery", "plastic", "plastic sink");
 
     [Fact]
+    [Trait("Rule", "BR-A3")]
     public void A_machine_sends_each_product_over_the_line_that_carries_its_form()
     {
         FlowResult result = Refinery()
@@ -1212,6 +1211,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A3")]
     public void A_fluid_product_with_no_pipe_to_leave_by_blocks_the_machine()
     {
         FlowResult result = Refinery().Run();
@@ -1222,12 +1222,10 @@ public class SteadyStateTests
         Assert.Equal(Residue, refinery.LimitingItem);
     }
 
-    // ---- Settling ----------------------------------------------------------------------------------------------
-
     [Fact]
+    [Trait("Rule", "BR-A10")]
     public void A_branch_that_rejoins_the_line_settles_in_one_sweep_and_two_that_confirm_it()
     {
-        // Each node is handled after everything that feeds it, so the merger waits for the long branch.
         FlowResult result = new TestFlow()
             .Provider("miner", Ore, 60).Splitter("split").Belt("short")
             .Belt("long 1").Belt("long 2").Belt("long 3").Merger("merge").Belt("out").Sink("sink")
@@ -1238,7 +1236,6 @@ public class SteadyStateTests
         Assert.Equal(3, result.Sweeps);
     }
 
-    /// <summary>Two lines that don't touch: a smelter line, and the loop of the conservation test below.</summary>
     private static TestFlow TwoParts() => new TestFlow()
         .Provider("miner", Ore, 60).Belt("ore").Machine("smelter", Ore, 30, Ingot, 30).Belt("ingots").Sink("sink")
         .Connect("miner", "ore", "smelter", "ingots", "sink")
@@ -1249,6 +1246,7 @@ public class SteadyStateTests
         .Connect("split", "back", "merge");
 
     [Fact]
+    [Trait("Rule", "BR-A10")]
     public void Parts_of_the_world_that_do_not_touch_are_settled_on_their_own()
     {
         FlowResult result = TwoParts().Run();
@@ -1259,6 +1257,7 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A10")]
     public void A_part_that_does_not_settle_within_the_limit_is_approximate_while_the_others_still_settle()
     {
         FlowResult result = TwoParts().Run(maxSweeps: 4);
@@ -1269,22 +1268,18 @@ public class SteadyStateTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A10")]
     public void A_part_has_settled_when_no_flow_changes_by_more_than_the_tolerance_for_two_sweeps()
     {
-        // The loop comes closer to its steady state by a fraction each sweep. It stops at BR-A10's 0.0001 a minute
-        // after 21 sweeps; waiting until changes are below 1e-9 took 38.
         FlowResult result = TwoParts().Run();
 
         Assert.InRange(result.PartOf(Id("loop smelter")).Sweeps, 3, 25);
     }
 
-    // ---- Loops and BR-A10 -------------------------------------------------------------------------------------
-
     [Fact]
+    [Trait("Rule", "BR-A10")]
     public void Items_circling_in_a_loop_are_conserved_so_the_source_delivers_only_what_leaves_the_loop()
     {
-        // smelter → merge → loop → split → constructor; split → back → merge. The constructor takes 20 of the 30
-        // ingots, the rest can't leave the loop, so in a steady state the smelter runs at 20/30 and is output blocked.
         FlowResult result = new TestFlow()
             .Provider("miner", Ore, 30).Machine("smelter", Ore, 30, Ingot, 30)
             .Merger("merge").Belt("loop", capacity: 60).Splitter("split").Belt("back", capacity: 60)

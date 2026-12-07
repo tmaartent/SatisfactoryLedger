@@ -312,9 +312,9 @@ namespace SatisfactoryLedger.Catalog.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("id");
 
-                    b.Property<decimal>("HeadLiftMetres")
+                    b.Property<decimal>("DesignHeadLiftMetres")
                         .HasColumnType("numeric")
-                        .HasColumnName("head_lift_metres");
+                        .HasColumnName("design_head_lift_metres");
 
                     b.Property<bool>("IsInGame")
                         .HasColumnType("boolean")

@@ -12,17 +12,12 @@ using SatisfactoryLedger.Catalog.Imports.Exceptions;
 
 namespace SatisfactoryLedger.Catalog.Imports;
 
-/// <summary>
-/// Imports the game's Docs file into the catalog (ADR-0005): parse, translate into the domain, reconcile
-/// with what is stored, save. Re-importing the same file changes nothing.
-/// </summary>
 internal sealed class ImportCatalogHandler(CatalogDbContext db, TimeProvider clock)
 {
     public async Task<CatalogImport> HandleAsync(ImportCatalogCommand command, CancellationToken cancellationToken)
     {
         Domain.GameObjects.GameData fromGame = await ReadDocsFileAsync(command.DocsFile, cancellationToken);
 
-        // Loaded entities are tracked: the changes Reconcile makes to them are saved by SaveChangesAsync.
         var items = CatalogEntries.Reconcile(await db.Items.ToListAsync(cancellationToken), fromGame.Items);
         var buildings = CatalogEntries.Reconcile(await db.Buildings.ToListAsync(cancellationToken), fromGame.Buildings);
         var transportTiers = CatalogEntries.Reconcile(await db.TransportTiers.ToListAsync(cancellationToken), fromGame.TransportTiers);

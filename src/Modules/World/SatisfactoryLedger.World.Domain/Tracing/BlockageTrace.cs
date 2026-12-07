@@ -2,26 +2,8 @@ using SatisfactoryLedger.World.Domain.Flow.Objects;
 
 namespace SatisfactoryLedger.World.Domain.Tracing;
 
-/// <summary>
-/// Where an output blockage starts (decided 2026-11-20), the mirror of <see cref="ShortageTrace"/>. From the
-/// output-blocked machines asked about, each item that can't all leave is followed downstream along their lines:
-/// <list type="bullet">
-/// <item>a full belt, lift or pipe on the way is where it starts;</item>
-/// <item>a consumer blocked itself is followed in turn, along the items it can't get away;</item>
-/// <item>a consumer short of another input takes no more: that's where it starts;</item>
-/// <item>consumers at full speed: if part of what they take comes from other producers, they're supplied by others;
-/// otherwise there are too few consumers;</item>
-/// <item>a full container or station, a belt to nowhere, a machine or a generator burning a known fuel that doesn't take
-/// the item (decided 2026-11-28), a machine with no recipe, a drone
-/// port with the item in its fuel slot where no drone refuels (issue #44): each is a start of its own;</item>
-/// <item>a machine asked about with no line that carries the item has nowhere to send it (decided 2026-11-22).</item>
-/// </list>
-/// Blocked machines that none of these explain get an unclear start: a trace never leaves them out.
-/// </summary>
 public static class BlockageTrace
 {
-    /// <param name="machines">The machines asked about; only the output-blocked among them are traced.</param>
-    /// <param name="tiers">The game's belt, lift and pipe tiers, for what a full one needs; none, and it says nothing.</param>
     public static IReadOnlyList<TraceStart> From(
         WorldGraph world, FlowReadings readings, IReadOnlyCollection<BuildableId> machines, IReadOnlyCollection<TransportTier>? tiers = null)
     {
@@ -141,18 +123,12 @@ public static class BlockageTrace
                 : new TraceStart(TraceCause.TooFewConsumers, item, fullSpeed, here, taken));
         }
 
-        // What a blocked machine or generator can't get away of an item per minute: what it makes at its clock speed less the share that leaves.
         double CannotLeave(BuildableId id, ItemId item) =>
             world.Find(id) is { } blocked && readings.Machine(id) is { } reading
                 ? Math.Round(blocked.ProductionOf(item).ToDouble() * (1 - reading.BlockedOn.GetValueOrDefault(item, 1)), 6)
                 : 0;
     }
 
-    /// <summary>
-    /// The lines out of some machines, followed downstream through logistics for one item, to where they end: the
-    /// consumers that take it, a full belt (instead of what's after it), a full container or station, and belts or
-    /// machines where it can go no further. Each buildable is walked once.
-    /// </summary>
     private sealed class DownstreamLine
     {
         private readonly WorldGraph _world;
@@ -176,7 +152,6 @@ public static class BlockageTrace
 
         public List<BuildableId> Nowhere { get; } = [];
 
-        /// <summary>Drone ports with the item in their fuel slot where no drone refuels: they burn none of it.</summary>
         public List<BuildableId> NoDroneRefuels { get; } = [];
 
         public static DownstreamLine Of(WorldGraph world, FlowReadings readings, IReadOnlyList<BuildableId> machines, ItemId item)
@@ -184,12 +159,10 @@ public static class BlockageTrace
             var line = new DownstreamLine(world, readings, item, machines);
             foreach (BuildableId machine in machines)
             {
-                // A machine with more than one product sends each on its own lines: only those that carry this one.
                 bool oneProduct = world.Find(machine) is not Machine { Produces.Count: > 1 };
                 List<Buildable> lines = [.. world.Downstream(machine).Where(next => oneProduct || line.Carries(next))];
                 if (lines.Count == 0)
                 {
-                    // No belt or pipe takes the item away from the machine itself: an output left unconnected.
                     line.Nowhere.Add(machine);
                 }
 
@@ -205,7 +178,6 @@ public static class BlockageTrace
         private bool Carries(Buildable buildable) =>
             _readings.Into(buildable.Id, _item) > 0 || (buildable is Logistics logistics && logistics.Carrying.ContainsKey(_item));
 
-        /// <returns>Whether the item goes this way: something downstream takes it, or holds it up.</returns>
         private bool Walk(BuildableId id)
         {
             if (!_walked.Add(id))
@@ -235,7 +207,6 @@ public static class BlockageTrace
                         goes |= Walk(next.Id);
                     }
 
-                    // A full belt holds up all after it: it's where the blockage starts, not what's after it.
                     if (goes && _readings.IsBottleneck(id))
                     {
                         Consumers.RemoveRange(consumers, Consumers.Count - consumers);
@@ -253,14 +224,11 @@ public static class BlockageTrace
                 case Provider { FuelBurn: FuelBurn.NoDroneRefuels } port when port.Burns.Contains(_item):
                     NoDroneRefuels.Add(id);
                     return true;
-                // A machine with no recipe: its reading says so.
                 case Machine { Consumes.Count: 0 }:
                     Consumers.Add(id);
                     return true;
                 case Consumer { BurnsKnownFuel: false, Inventory: { } inventory }:
                     return Store(inventory);
-                // A machine its recipe's inputs, a generator burning a known fuel what it burns (decided 2026-11-28);
-                // the other consumers every item.
                 case (Machine or Consumer) and { } receiver when receiver.Accepts(_item):
                     Consumers.Add(id);
                     return true;

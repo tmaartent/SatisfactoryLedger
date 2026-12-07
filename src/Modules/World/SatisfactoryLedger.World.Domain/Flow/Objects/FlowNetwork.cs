@@ -1,9 +1,7 @@
 namespace SatisfactoryLedger.World.Domain.Flow.Objects;
 
-/// <summary>The nodes and their connections, ready to simulate.</summary>
 public sealed class FlowNetwork
 {
-    /// <param name="fluids">The items that are fluids: they go over pipes. Every other item is a solid and goes over belts.</param>
     public FlowNetwork(IEnumerable<FlowNode> nodes, IEnumerable<Connection> connections, IEnumerable<ItemId>? fluids = null)
     {
         Nodes = nodes.ToList();
@@ -28,20 +26,14 @@ public sealed class FlowNetwork
 
     public IReadOnlyList<FlowNode> Nodes { get; }
 
-    /// <summary>Each connection by the positions of its nodes in <see cref="Nodes"/>.</summary>
     public IReadOnlyList<(int From, int To)> Edges { get; }
 
     public IReadOnlyDictionary<BuildableId, int> IndexOf { get; }
 
     public IReadOnlySet<ItemId> Fluids { get; }
 
-    /// <summary>Per connection, as in <see cref="Edges"/>: the splitter output it leaves from and the merger input it enters, if known.</summary>
     public IReadOnlyList<(int? From, int? To)> Ports { get; }
 
-    /// <summary>
-    /// The connected parts of the network, ignoring direction, each as a network of its own: they settle on their own
-    /// (BR-A10). Found with a union-find: every connection joins the parts of its two ends.
-    /// </summary>
     public IReadOnlyList<NetworkPart> Parts()
     {
         int[] root = [.. Enumerable.Range(0, Nodes.Count)];

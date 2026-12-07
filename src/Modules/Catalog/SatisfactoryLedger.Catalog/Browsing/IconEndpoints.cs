@@ -10,10 +10,8 @@ using SatisfactoryLedger.Catalog.Persistence;
 
 namespace SatisfactoryLedger.Catalog.Browsing;
 
-/// <summary>The game's icons (ADR-0032): which descriptors have one, and each one's image.</summary>
 internal static class IconEndpoints
 {
-    /// <summary>A day, as the map art's tiles: the icons change only with an import, and pages show many.</summary>
     private const string IconCaching = "private, max-age=86400";
 
     public static RouteGroupBuilder MapIconEndpoints(this RouteGroupBuilder catalog)
@@ -31,7 +29,6 @@ internal static class IconEndpoints
 
     private static async Task<Results<Ok<IconsResponse>, NotFound>> GetAsync(CatalogDbContext db, CancellationToken cancellationToken)
     {
-        // Only which there are: the images stay in the database.
         var set = await db.IconSets.AsNoTracking()
             .Select(s => new { s.GameVersion, Descriptors = s.Icons.Select(i => i.ClassName).OrderBy(name => name).ToList() })
             .FirstOrDefaultAsync(cancellationToken);

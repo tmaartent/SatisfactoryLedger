@@ -12,7 +12,7 @@ internal sealed class PumpConfiguration : IEntityTypeConfiguration<Pump>
         pump.HasKey(p => p.Id);
         pump.Property(p => p.Id).HasConversion(id => id.Id, value => PumpId.Of(value));
         pump.Property(p => p.Name);
-        pump.Property(p => p.HeadLiftMetres);
+        pump.Property(p => p.DesignHeadLiftMetres);
         pump.Property(p => p.IsInGame);
     }
 }

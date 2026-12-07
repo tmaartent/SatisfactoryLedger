@@ -16,7 +16,6 @@ internal sealed class GeneratorConfiguration : IEntityTypeConfiguration<Generato
         generator.Property(g => g.SupplementalLitresPerMegajoule);
         generator.Property(g => g.IsInGame);
 
-        // The fuels only exist inside their generator: one jsonb column, mapped through the private List<T> field.
         generator.Ignore(g => g.Fuels);
         generator.ComplexCollection<List<GeneratorFuel>, GeneratorFuel>(FuelsField, fuel =>
         {

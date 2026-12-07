@@ -2,14 +2,9 @@ using SatisfactoryLedger.World.Domain.Arrangement;
 
 namespace SatisfactoryLedger.World.Domain.Tests.Arrangement;
 
-/// <summary>
-/// Supply lines (decided 2026-11-18, BR-S): what brings an item runs as a line past the factories that need it, each
-/// tapping what it takes, topped up by a priority merger when the line runs short; instead of a belt from each source to
-/// each factory.
-/// </summary>
+[Trait("Rule", "BR-O2")]
 public class SupplyLinesTests
 {
-    /// <summary>Ends one square each, along a row: the number is how far east.</summary>
     private static Dictionary<string, GridRectangle> Row(params (string Id, int X)[] ends) =>
         ends.ToDictionary(end => end.Id, end => new GridRectangle(end.X, 0, 1, 1));
 
@@ -18,9 +13,10 @@ public class SupplyLinesTests
         SupplyLines.Plan(new ItemSupply("Desc_OreIron_C", pipe, capacity, sources, consumers), ends);
 
     [Fact]
+    [Trait("Rule", "BR-S3")]
+    [Trait("Rule", "BR-S4")]
     public void A_line_runs_past_the_factories_on_from_a_splitter_under_each_and_a_priority_merger_tops_it_up_before_the_one_it_cannot_feed()
     {
-        // The owner's example: miners of 1200; factories taking 500, 400 and 600 in a row; more miners by the third.
         IReadOnlyList<SupplyLeg> legs = Plan(
             1200,
             pipe: false,
@@ -39,6 +35,7 @@ public class SupplyLinesTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-S3")]
     public void A_line_taps_the_nearest_factory_next()
     {
         IReadOnlyList<SupplyLeg> legs = Plan(
@@ -52,6 +49,7 @@ public class SupplyLinesTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-S4")]
     public void An_injection_comes_from_the_source_nearest_the_factory_that_would_come_short()
     {
         IReadOnlyList<SupplyLeg> legs = Plan(
@@ -65,9 +63,10 @@ public class SupplyLinesTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-S1")]
+    [Trait("Rule", "BR-S4")]
     public void An_injection_fills_the_line_for_the_factories_after_too_up_to_the_belt()
     {
-        // 200 left after the first; the second needs 500 and the third 300: the merger brings 600, not 300.
         IReadOnlyList<SupplyLeg> legs = Plan(
             1200,
             pipe: false,
@@ -80,10 +79,9 @@ public class SupplyLinesTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-S5")]
     public void The_overflow_of_a_top_up_runs_on_past_a_smart_splitter_to_the_next_merger()
     {
-        // The belt is full after the merger at the second: 700 of the top-up's 1000 overflow, and run on to top up the
-        // third (decided 2026-11-18). The top-up belt to the second carries what both mergers take.
         IReadOnlyList<SupplyLeg> legs = Plan(
             1200,
             pipe: false,
@@ -103,10 +101,9 @@ public class SupplyLinesTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-S5")]
     public void The_overflow_of_a_top_up_may_start_a_line_of_its_own_and_feed_the_factory_it_stands_at()
     {
-        // The first needs more than a belt: its line ends full there. The top-up's overflow feeds it the rest straight
-        // from the smart splitter, no belt on the floor, and runs on as a line to the second.
         IReadOnlyList<SupplyLeg> legs = Plan(
             1200,
             pipe: false,
@@ -114,7 +111,6 @@ public class SupplyLinesTests
             [new SupplyEnd("first", 1500), new SupplyEnd("second", 300)],
             Row(("miners", 0), ("first", 10), ("more", 12), ("second", 40)));
 
-        // The top-up brings 100 to fill the belt, then 300 straight into the first and 300 on to the second.
         Assert.Equal(
             [
                 new SupplyLeg("miners", "first", "Desc_OreIron_C", Pipe: false, 1100, Injection: false),
@@ -125,10 +121,10 @@ public class SupplyLinesTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-S3")]
+    [Trait("Rule", "BR-S5")]
     public void A_line_from_an_overflow_runs_on_past_its_first_factory_from_a_plain_splitter()
     {
-        // The overflow starts a line at the smart splitter; past the second it runs on from a splitter under it, as any
-        // line does: not an overflow any more.
         IReadOnlyList<SupplyLeg> legs = Plan(
             1200,
             pipe: false,
@@ -145,6 +141,7 @@ public class SupplyLinesTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-S1")]
     public void A_line_carries_no_more_than_its_factories_take()
     {
         IReadOnlyList<SupplyLeg> legs = Plan(
@@ -158,6 +155,7 @@ public class SupplyLinesTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-S1")]
     public void A_factory_that_needs_more_than_a_belt_is_fed_by_another_line_too()
     {
         IReadOnlyList<SupplyLeg> legs = Plan(
@@ -171,9 +169,9 @@ public class SupplyLinesTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-S11")]
     public void A_pipe_has_no_injections_the_factory_takes_what_is_left_and_a_new_pipe_starts()
     {
-        // Water: 300 from the first extractors, 200 and 300 needed.
         IReadOnlyList<SupplyLeg> legs = Plan(
             600,
             pipe: true,
@@ -193,7 +191,6 @@ public class SupplyLinesTests
     [Fact]
     public void A_factory_never_feeds_itself()
     {
-        // The factory makes the item and needs it from elsewhere too.
         IReadOnlyList<SupplyLeg> legs = Plan(
             1200,
             pipe: false,
