@@ -26,6 +26,7 @@ Ticket #136 of spec #134 (no comments, ADR-0036). The build now fails on a comme
 ## Design
 
 - **The module that owns the concept:** the architecture tests own "a source file holds no comment" for C#, HTML and SCSS; the web lint owns it for TS. No production interface changes.
+- **One repository root:** `SourceLayoutTests`, the comment check and #137's rule-coverage check each had a private `RepositoryRoot()`; after merging #137, `Repository.Root()` is the one they share, in a `refactor:` commit of its own.
 - **Deletion test:** `CommentFinder` passes: its three scans are the knowledge the check needs, and the tests reach it through one function. `SourceLanguage` and `SourceComment` are the finder's input and output. The allowlist goes in the spec's last commit; the check stays.
 
 ## .NET points
