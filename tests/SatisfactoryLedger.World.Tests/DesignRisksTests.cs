@@ -91,6 +91,22 @@ public class DesignRisksTests
     }
 
     [Fact]
+    public void Buffers_in_a_row_on_a_gas_line_are_not_flagged()
+    {
+        // "20 wrong" as if its pipes held nitrogen: a fluid buffer on a gas line is a design risk of its own.
+        IReadOnlySet<string> network = PipeTestWorld.Network("20 wrong");
+        SnapshotDocument gas = PipeTestWorld.Document with
+        {
+            Gases = [.. PipeTestWorld.Document.Gases ?? [], "Desc_NitrogenGas_C"],
+            Buildables = [.. PipeTestWorld.Document.Buildables.Select(buildable => network.Contains(buildable.Id) && buildable.Curve is { Count: > 0 }
+                ? buildable with { Contents = new Dictionary<string, decimal> { ["Desc_NitrogenGas_C"] = 1 } }
+                : buildable)],
+        };
+
+        Assert.DoesNotContain(SnapshotDesignRisks.For(gas).Risks, risk => risk.Kind == DesignRiskKind.BuffersInARow && network.Contains(risk.Piece));
+    }
+
+    [Fact]
     public void A_pump_without_power_built_backwards_is_both()
     {
         IReadOnlySet<string> network = PipeTestWorld.Network("14 wrong");

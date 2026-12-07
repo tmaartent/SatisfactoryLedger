@@ -35,7 +35,7 @@ internal static class SnapshotDesignRisks
                     PositionOf(byId[risk.Piece.Id]),
                     [.. risk.Machines.Select(machine => byId[machine.Id]).Select(machine => new DesignRiskMachine(machine.Id, machine.ClassName, machine.Recipe))],
                     risk.Unconnected,
-                    [.. risk.Numbers.Select(number => new DesignRiskNumber(number.Name, number.Value, number.Unit))])),
+                    [.. risk.Numbers.Select(ToResponse)])),
             ],
             [
                 .. Enum.GetValues<DesignRiskKind>().Select(kind =>
@@ -82,8 +82,16 @@ internal static class SnapshotDesignRisks
             [.. snapshot.PipeNetworks().Select(network => (IReadOnlySet<BuildableId>)network.Select(BuildableId.Of).ToHashSet())],
             ends,
             (snapshot.Version >= FirstWithPumpDirection ? KnownPipeFacts.PumpDirection : KnownPipeFacts.None)
-                | (snapshot.Version >= FirstWithPumpPowerAndValves ? KnownPipeFacts.PumpPowerAndValveDirection : KnownPipeFacts.None));
+                | (snapshot.Version >= FirstWithPumpPowerAndValves ? KnownPipeFacts.PumpPowerAndValveDirection | KnownPipeFacts.Gases : KnownPipeFacts.None));
     }
+
+    /// <summary>A design risk's number as the player reads it: a rate in m³/min, or a count.</summary>
+    private static DesignRiskNumber ToResponse(Domain.Pipes.DesignRiskNumber number) => number switch
+    {
+        { PerMinute: { } rate } => new DesignRiskNumber(number.Name, rate.ToDouble(), "m³/min"),
+        { Count: { } count } => new DesignRiskNumber(number.Name, count, "pieces"),
+        _ => throw new ArgumentOutOfRangeException(nameof(number), number, "A number with neither a rate nor a count."),
+    };
 
     private static DesignRiskPosition? PositionOf(BuildableDocument piece) =>
         (piece.Curve is { Count: > 0 } curve ? curve[curve.Count / 2].Location : piece.Position) is { } at
