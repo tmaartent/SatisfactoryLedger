@@ -44,6 +44,24 @@ public class HeadLiftTests
     }
 
     [Fact]
+    public void At_the_max_head_lift_a_fluid_output_lifts_fluid_eleven_metres()
+    {
+        var reaches = HeadLift.Reaches([new PipePiece(A, 8)], [], [new FluidOutput(A, 3)], HeadLiftAt.Max);
+
+        Assert.Equal(14, reaches[A], 6);
+    }
+
+    [Fact]
+    public void At_the_max_head_lift_a_pump_lifts_a_tenth_more_than_its_design_head_lift()
+    {
+        PipePiece pump = new(Pump, TopMetres: 30, new PumpLift(HeadLiftMetres: 50, Outlet: B));
+
+        var reaches = HeadLift.Reaches([new PipePiece(A, 0), pump, new PipePiece(B, 70)], [(A, Pump), (Pump, B)], [new FluidOutput(A, 0)], HeadLiftAt.Max);
+
+        Assert.Equal(85, reaches[B], 6);
+    }
+
+    [Fact]
     public void A_pumps_head_lift_does_not_add_to_what_is_left_of_the_fluid_outputs()
     {
         PipePiece pump = new(Pump, TopMetres: 0, new PumpLift(20, Outlet: B));

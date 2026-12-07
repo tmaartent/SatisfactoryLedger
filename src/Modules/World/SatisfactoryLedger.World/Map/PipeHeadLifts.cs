@@ -51,7 +51,7 @@ internal static class PipeHeadLifts
         ];
 
         IReadOnlyDictionary<BuildableId, double> reaches = HeadLift.Reaches(
-            pieces, (snapshot.PipeLinks ?? []).Select(link => (BuildableId.Of(link.A), BuildableId.Of(link.B))), outputs);
+            pieces, (snapshot.PipeLinks ?? []).Select(link => (BuildableId.Of(link.A), BuildableId.Of(link.B))), outputs, HeadLiftAt.Max);
         return pieces.Where(piece => byId[piece.Id.Id].Curve is { Count: > 0 } && reaches.ContainsKey(piece.Id))
             .ToDictionary(piece => piece.Id.Id, piece => Math.Round(piece.Headroom(reaches[piece.Id]), 1), StringComparer.Ordinal);
     }

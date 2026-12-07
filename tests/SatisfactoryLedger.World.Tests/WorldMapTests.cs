@@ -83,8 +83,8 @@ public class WorldMapTests
     {
         MapConveyor pipe = Assert.Single(Map.Conveyors, conveyor => conveyor.Id == Id("Build_Pipeline_C_2147257932"));
 
-        // It climbs 4.3 m above its end at the extractor, which lifts water 10 m.
-        Assert.Equal(5.7, pipe.HeadLiftToSpare!.Value, 1);
+        // It climbs 4.3 m above its end at the extractor, which lifts water 11 m at the max head lift (#129).
+        Assert.Equal(6.7, pipe.HeadLiftToSpare!.Value, 1);
     }
 
     [Fact]
