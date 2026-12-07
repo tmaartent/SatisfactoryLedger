@@ -10,13 +10,13 @@ public static class DesignRisks
     {
         // Without whether pumps have power, every pump would look like it has none.
         HashSet<DesignRiskKind> leftOut = [];
-        if (layout.Parts.Any(part => part is { Kind: PipePartKind.Pump, HasPower: null }))
+        if (!layout.KnowsPumpPower)
         {
             leftOut.Add(DesignRiskKind.PumpWithoutPower);
         }
 
         List<DesignRisk> risks = [];
-        foreach (IReadOnlySet<BuildableId> network in layout.Networks())
+        foreach (IReadOnlySet<BuildableId> network in layout.Networks)
         {
             List<PipeEnd> ends = [.. layout.Ends.Where(end => network.Contains(end.Pipe))];
             List<BuildableId> machines = [.. ends.Select(end => end.Building).Distinct()];

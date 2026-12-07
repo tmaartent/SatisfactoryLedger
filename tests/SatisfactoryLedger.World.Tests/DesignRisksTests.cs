@@ -23,13 +23,17 @@ public class DesignRisksTests
     }
 
     [Fact]
-    public void A_design_risk_names_the_machines_on_its_network_and_that_it_is_connected()
+    public void A_design_risk_names_the_buildings_at_its_network_s_pipe_ends()
     {
-        IReadOnlySet<string> network = PipeTestWorld.Network("6 Wrong");
-        DesignRiskResponse pump = Assert.Single(Report.Risks, risk => network.Contains(risk.Piece));
+        DesignRiskResponse pump = PumpOf("6 Wrong");
 
         Assert.Equal(["Build_Packager_C", "Build_WaterPump_C"], pump.Machines.Select(machine => machine.ClassName).Order(StringComparer.Ordinal));
-        Assert.False(pump.Unconnected);
+    }
+
+    [Fact]
+    public void A_design_risk_on_a_network_with_a_machine_on_it_is_connected()
+    {
+        Assert.False(PumpOf("6 Wrong").Unconnected);
     }
 
     [Fact]
@@ -42,14 +46,9 @@ public class DesignRisksTests
     }
 
     [Fact]
-    public void A_snapshot_that_does_not_say_whether_pumps_have_power_leaves_the_check_out()
+    public void A_snapshot_from_before_pump_power_was_read_leaves_the_check_out()
     {
-        SnapshotDocument before16 = PipeTestWorld.Document with
-        {
-            Buildables = [.. PipeTestWorld.Document.Buildables.Select(buildable => buildable with { HasPowerConnection = null })],
-        };
-
-        DesignRisksResponse report = SnapshotDesignRisks.For(before16);
+        DesignRisksResponse report = SnapshotDesignRisks.For(PipeTestWorld.Document with { Version = 15 });
 
         Assert.DoesNotContain(report.Risks, risk => risk.Kind == DesignRiskKind.PumpWithoutPower);
         Assert.False(Assert.Single(report.Kinds, kind => kind.Kind == DesignRiskKind.PumpWithoutPower).Checked);
@@ -58,10 +57,15 @@ public class DesignRisksTests
     [Fact]
     public void A_design_risk_says_where_its_piece_stands_in_metres()
     {
-        IReadOnlySet<string> network = PipeTestWorld.Network("6 Wrong");
-        DesignRiskResponse pump = Assert.Single(Report.Risks, risk => network.Contains(risk.Piece));
+        DesignRiskResponse pump = PumpOf("6 Wrong");
         PositionDocument stands = PipeTestWorld.Document.Buildables.Single(buildable => buildable.Id == pump.Piece).Position!;
 
         Assert.Equal(new DesignRiskPosition(stands.X / 100, stands.Y / 100, stands.Z / 100), pump.Position);
+    }
+
+    private static DesignRiskResponse PumpOf(string sign)
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Network(sign);
+        return Assert.Single(Report.Risks, risk => risk.Kind == DesignRiskKind.PumpWithoutPower && network.Contains(risk.Piece));
     }
 }

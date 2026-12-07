@@ -13,15 +13,22 @@ On the pipe test world, "6 Wrong" hits and "6 Right" doesn't.
 
 ## How
 
-- **Domain (`World.Domain/Pipes`):** `PipeLayout` holds a world's pipe networks as the design risks read them: the pieces (`PipePart`, with its kind and a pump's power), the links between them, and the buildings at the pipes' ends (`PipeEnd`, a station or not). `DesignRisks.Find(layout)` returns a `DesignRiskReport`: the risks and the kinds it couldn't check. It walks one network at a time, so each risk knows its network's machines and whether it's unconnected.
+- **Domain (`World.Domain/Pipes`):** `PipeLayout` holds a world's pipe networks as the design risks read them: the pieces (`PipePart`, with its kind and a pump's power), the networks as the snapshot derives them (BR-A6), the buildings at the pipes' ends (`PipeEnd`, a station or not), and whether the snapshot knows pump power. `DesignRisks.Find(layout)` returns a `DesignRiskReport`: the risks and the kinds it couldn't check. It walks one network at a time, so each risk knows its network's machines and whether it's unconnected.
 - **World module (`DesignRisks/`):** `SnapshotDesignRisks.For(snapshot)` turns a stored snapshot into the layout and the report into the response, with the texts from `DesignRiskTexts`. `DesignRiskEndpoints` serves it, beside the map's endpoint. Like the map, it's computed when asked for: no solver, no analysis service.
 - **Tests:** `DesignRisksTests` in World.Tests reads the pipe test world (`PipeTestWorld`, linked from the save reader's fixtures) and finds a build's network by its sign, from the save's signs: the snapshot never carries them. `WorldDesignRiskApiTests` imports the test world through the API with the real Docs file.
 
 ## Technical choices to overrule
 
 - **The hub left out of a network's machines:** each pipe network has a hub buildable (ADR-0023) connected to its pipes. It's the model's, not a building, so it isn't a pipe end.
-- **No numbers yet:** the contract's named numbers (the height left near the limit, rates) come with the first check that has one (#152), not as an empty list now.
+- **Numbers empty for now:** each risk has its named numbers (the height left near the limit, rates) in the contract; a pump without power gets its first one, the pipes only it lifts, in #152.
+- **Machines by class and recipe, not by name:** like the map's endpoint; the web app turns a class into its name from the Catalog (`CatalogNames`). The spec says "by id and name".
+- **Piece kinds the checks don't read yet** (junction, valve, buffer): #133's tickets use them next.
 - **Position in metres**, as the spec asks, while the map's endpoint gives centimetres. A design risk is read by a player; the map's positions feed its drawing.
+
+## Review
+
+- **Standards:** the layout walked the networks itself, a second copy of `SnapshotDocument.PipeNetworks()` (BR-A6), and the tests used the first: the layout now takes the snapshot's networks. The rule wasn't in `business-rules.md`: it's BR-A24 now. A test asserted two behaviours (the machines and *connected*): two tests now.
+- **Spec:** "left out before version 16" went by whether a pump's power was missing, so a snapshot from before 16 without pumps said *checked*: it goes by the snapshot's version now, and the test sets the version. The contract's numbers were missing: they're there, empty until #152. Not covered yet: a risk marked *unconnected* ("FFP Idle" with #155), and the head lift sharing the layout (#151).
 
 ## Design
 

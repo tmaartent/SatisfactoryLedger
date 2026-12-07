@@ -13,6 +13,9 @@ internal static class SnapshotDesignRisks
 {
     private const double CentimetresPerMetre = 100;
 
+    /// <summary>The snapshot version that first says whether a pump has a power line.</summary>
+    private const int FirstWithPumpPower = 16;
+
     public static DesignRisksResponse For(SnapshotDocument snapshot)
     {
         Dictionary<string, BuildableDocument> byId = snapshot.Buildables.ToDictionary(buildable => buildable.Id, StringComparer.Ordinal);
@@ -24,7 +27,8 @@ internal static class SnapshotDesignRisks
                     risk.Piece.Id,
                     PositionOf(byId[risk.Piece.Id]),
                     [.. risk.Machines.Select(machine => byId[machine.Id]).Select(machine => new DesignRiskMachine(machine.Id, machine.ClassName, machine.Recipe))],
-                    risk.Unconnected)),
+                    risk.Unconnected,
+                    [])),
             ],
             [
                 .. Enum.GetValues<DesignRiskKind>().Select(kind =>
@@ -51,8 +55,9 @@ internal static class SnapshotDesignRisks
         ];
         return new PipeLayout(
             [.. snapshot.Buildables.Where(buildable => buildable.IsPipePiece).Select(PartOf)],
-            [.. (snapshot.PipeLinks ?? []).Select(link => (BuildableId.Of(link.A), BuildableId.Of(link.B)))],
-            ends);
+            [.. snapshot.PipeNetworks().Select(network => (IReadOnlySet<BuildableId>)network.Select(BuildableId.Of).ToHashSet())],
+            ends,
+            snapshot.Version >= FirstWithPumpPower);
     }
 
     private static DesignRiskPosition? PositionOf(BuildableDocument piece) =>

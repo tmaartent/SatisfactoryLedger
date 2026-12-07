@@ -2435,6 +2435,26 @@
           }
         }
       },
+      "DesignRiskNumber": {
+        "required": [
+          "name",
+          "value",
+          "unit"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number",
+            "format": "double"
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      },
       "DesignRiskPosition": {
         "required": [
           "x",
@@ -2463,7 +2483,8 @@
           "piece",
           "position",
           "machines",
-          "unconnected"
+          "unconnected",
+          "numbers"
         ],
         "type": "object",
         "properties": {
@@ -2491,6 +2512,12 @@
           },
           "unconnected": {
             "type": "boolean"
+          },
+          "numbers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DesignRiskNumber"
+            }
           }
         }
       },
