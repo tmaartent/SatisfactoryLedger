@@ -14,11 +14,22 @@ internal static class SnapshotDesignRisks
     public static DesignRisksResponse For(SnapshotDocument snapshot)
     {
         Dictionary<string, BuildableDocument> byId = snapshot.Buildables.ToDictionary(buildable => buildable.Id, StringComparer.Ordinal);
-        return new([.. PipeDesignRisks.Find(LayoutOf(snapshot, byId)).Select(risk => new DesignRiskResponse(
-            risk.Kind,
-            risk.Piece.Id,
-            [.. risk.Machines.Select(machine => byId[machine.Id]).Select(machine => new DesignRiskMachine(machine.Id, machine.ClassName, machine.Recipe))],
-            risk.Unconnected))]);
+        DesignRiskReport report = PipeDesignRisks.Find(LayoutOf(snapshot, byId));
+        return new DesignRisksResponse(
+            [
+                .. report.Risks.Select(risk => new DesignRiskResponse(
+                    risk.Kind,
+                    risk.Piece.Id,
+                    [.. risk.Machines.Select(machine => byId[machine.Id]).Select(machine => new DesignRiskMachine(machine.Id, machine.ClassName, machine.Recipe))],
+                    risk.Unconnected)),
+            ],
+            [
+                .. Enum.GetValues<DesignRiskKind>().Select(kind =>
+                {
+                    (string title, string summary, string pages) = DesignRiskTexts.Of(kind);
+                    return new DesignRiskKindResponse(kind, title, summary, pages, report.Risks.Count(risk => risk.Kind == kind), !report.Unchecked.Contains(kind));
+                }),
+            ]);
     }
 
     private static PipeLayout LayoutOf(SnapshotDocument snapshot, Dictionary<string, BuildableDocument> byId)

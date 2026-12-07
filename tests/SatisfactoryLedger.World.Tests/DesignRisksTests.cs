@@ -1,5 +1,6 @@
 using SatisfactoryLedger.World.DesignRisks;
 using SatisfactoryLedger.World.Domain.Pipes;
+using SatisfactoryLedger.World.Snapshots;
 
 namespace SatisfactoryLedger.World.Tests;
 
@@ -29,5 +30,28 @@ public class DesignRisksTests
 
         Assert.Equal(["Build_Packager_C", "Build_WaterPump_C"], pump.Machines.Select(machine => machine.ClassName).Order(StringComparer.Ordinal));
         Assert.False(pump.Unconnected);
+    }
+
+    [Fact]
+    public void Each_kind_has_a_title_a_summary_of_the_manual_and_its_pages_and_how_often_it_hits()
+    {
+        DesignRiskKindResponse pump = Assert.Single(Report.Kinds, kind => kind.Kind == DesignRiskKind.PumpWithoutPower);
+
+        Assert.Equal(("A pump without power", "pp. 5, 7", 1, true), (pump.Title, pump.Pages, pump.Count, pump.Checked));
+        Assert.NotEmpty(pump.Summary);
+    }
+
+    [Fact]
+    public void A_snapshot_that_does_not_say_whether_pumps_have_power_leaves_the_check_out()
+    {
+        SnapshotDocument before16 = PipeTestWorld.Document with
+        {
+            Buildables = [.. PipeTestWorld.Document.Buildables.Select(buildable => buildable with { HasPowerConnection = null })],
+        };
+
+        DesignRisksResponse report = SnapshotDesignRisks.For(before16);
+
+        Assert.DoesNotContain(report.Risks, risk => risk.Kind == DesignRiskKind.PumpWithoutPower);
+        Assert.False(Assert.Single(report.Kinds, kind => kind.Kind == DesignRiskKind.PumpWithoutPower).Checked);
     }
 }

@@ -6,18 +6,25 @@ namespace SatisfactoryLedger.World.Domain.Pipes;
 /// </summary>
 public static class DesignRisks
 {
-    public static IReadOnlyList<DesignRisk> Find(PipeLayout layout)
+    public static DesignRiskReport Find(PipeLayout layout)
     {
+        // Without whether pumps have power, every pump would look like it has none.
+        HashSet<DesignRiskKind> leftOut = [];
+        if (layout.Parts.Any(part => part is { Kind: PipePartKind.Pump, HasPower: null }))
+        {
+            leftOut.Add(DesignRiskKind.PumpWithoutPower);
+        }
+
         List<DesignRisk> risks = [];
         foreach (IReadOnlySet<BuildableId> network in layout.Networks())
         {
             List<PipeEnd> ends = [.. layout.Ends.Where(end => network.Contains(end.Pipe))];
             List<BuildableId> machines = [.. ends.Select(end => end.Building).Distinct()];
             bool unconnected = ends.All(end => end.IsStation);
-            risks.AddRange(layout.Parts.Where(part => network.Contains(part.Id) && part is { Kind: PipePartKind.Pump, HasPower: false })
+            risks.AddRange(layout.Parts.Where(part => network.Contains(part.Id) && !leftOut.Contains(DesignRiskKind.PumpWithoutPower) && part is { Kind: PipePartKind.Pump, HasPower: false })
                 .Select(pump => new DesignRisk(DesignRiskKind.PumpWithoutPower, pump.Id, machines, unconnected)));
         }
 
-        return risks;
+        return new DesignRiskReport(risks, leftOut);
     }
 }
