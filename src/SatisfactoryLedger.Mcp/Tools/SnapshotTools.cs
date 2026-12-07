@@ -9,11 +9,9 @@ using SatisfactoryLedger.Mcp.LedgerApi;
 
 namespace SatisfactoryLedger.Mcp.Tools;
 
-/// <summary>The snapshots of the player's saves and their findings.</summary>
 [McpServerToolType]
 internal sealed class SnapshotTools(LedgerClient ledger, SnapshotChoice snapshots, GameDataSource gameData)
 {
-    /// <summary>How many groups of machines a summary shows: enough for the pattern, small enough for a context window.</summary>
     private const int SummaryGroups = 15;
 
     private const string SnapshotIdHelp = "The snapshot's id from list_snapshots; leave it out for the newest.";

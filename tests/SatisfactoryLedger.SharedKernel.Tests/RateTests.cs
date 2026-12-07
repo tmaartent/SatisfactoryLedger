@@ -16,13 +16,11 @@ public class RateTests
         Assert.Equal(Rate.PerMinute(15), Rate.Of(15, 1));
     }
 
-
     [Fact]
     public void Two_items_per_6_seconds_is_20_per_minute()
     {
         Assert.Equal(Rate.PerMinute(20), Rate.FromRecipe(2, 6));
     }
-
 
     [Fact]
     public void Three_items_per_32_seconds_is_non_round()
@@ -30,14 +28,12 @@ public class RateTests
         Assert.Equal(Rate.Of(45, 8), Rate.FromRecipe(3, 32));
     }
 
-    // Recipe_Alternate_RocketFuel_Nitro_C runs in 2.4 seconds.
     [Fact]
     public void One_item_per_2_point_4_seconds_is_25_per_minute()
     {
         Assert.Equal(Rate.PerMinute(25), Rate.FromRecipe(1, 2.4m));
     }
 
-    // Recipe_Battery_C takes 2.5 m³ of sulfuric acid per 3 seconds.
     [Fact]
     public void Two_and_a_half_per_3_seconds_is_50_per_minute()
     {

@@ -38,7 +38,6 @@ public class SnapshotToolsTests
 
         JsonElement groups = (await server.CallAsync("get_findings_summary")).GetProperty("belowFullSpeed");
 
-        // Two plate constructors at half speed lose a whole machine; the blocked one 0.2; the one without a recipe 1.
         JsonElement starved = groups[0];
         Assert.Equal("Constructor", starved.GetProperty("building").GetString());
         Assert.Equal("Iron Plate", starved.GetProperty("recipe").GetString());

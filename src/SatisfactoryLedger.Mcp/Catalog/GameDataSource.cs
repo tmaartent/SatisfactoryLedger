@@ -4,10 +4,6 @@ using SatisfactoryLedger.Mcp.LedgerApi;
 
 namespace SatisfactoryLedger.Mcp.Catalog;
 
-/// <summary>
-/// The Catalog's names, read from the API once every few minutes: they change only with a Catalog import, and every
-/// tool call needs them.
-/// </summary>
 internal sealed class GameDataSource(LedgerClient ledger, IMemoryCache cache)
 {
     private static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(5);
