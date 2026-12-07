@@ -4,13 +4,11 @@ using Microsoft.Extensions.AI;
 
 namespace SatisfactoryLedger.Assistant.Evals.Running;
 
-/// <summary>A chat model that times each of its calls, so a run records the latency per call (one call per start).</summary>
 internal sealed class TimedChatClient(IChatClient model) : DelegatingChatClient(model)
 {
     private readonly List<long> _calls = [];
 
-    /// <summary>Each call's time in milliseconds since the last <see cref="Take"/>.</summary>
-    public IReadOnlyList<long> Take()
+    public IReadOnlyList<long> TakeLatencies()
     {
         List<long> calls = [.. _calls];
         _calls.Clear();

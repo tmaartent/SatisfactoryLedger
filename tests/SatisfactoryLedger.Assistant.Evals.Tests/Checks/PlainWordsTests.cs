@@ -2,7 +2,6 @@ using SatisfactoryLedger.Assistant.Evals.Checks;
 
 namespace SatisfactoryLedger.Assistant.Evals.Tests.Checks;
 
-/// <summary>The cause wordings are glossary content (ADR-0035): read from each cause term's In plain words line.</summary>
 public class PlainWordsTests
 {
     private const string Glossary = """
@@ -49,7 +48,6 @@ public class PlainWordsTests
         Assert.False(words.Says("There are too few belts. The Smelter is producing Iron Ingot.", "too few producers"));
     }
 
-    /// <summary>The owner's decision (2026-11-28), on the first answer Qwen gave in a trial of the runner.</summary>
     [Fact]
     public void Too_few_smelters_producing_it_says_too_few_producers()
     {
@@ -58,7 +56,6 @@ public class PlainWordsTests
             "too few producers"));
     }
 
-    /// <summary>The owner's decision (2026-11-29) on the judge's proposals 10 to 12 (step 137).</summary>
     [Theory]
     [InlineData("The Miner is producing all the Iron Ore it can.", "source at its limit")]
     [InlineData("The Iron Ingot can't be taken away from the Smelter machines.", "producer output blocked")]
@@ -70,7 +67,6 @@ public class PlainWordsTests
         Assert.True(PlainWords.FromGlossary().Says(text, term));
     }
 
-    /// <summary>The owner's decision (2026-11-29) on the answers of the next-step run (step 147): each from an answer.</summary>
     [Theory]
     [InlineData("There are not enough Smelter machines producing Iron Ingot.", "too few producers")]
     [InlineData("The Empty Canisters they produce are not getting away from the building.", "producer output blocked")]
@@ -89,10 +85,6 @@ public class PlainWordsTests
         Assert.True(PlainWords.FromGlossary().Says(text, term));
     }
 
-    /// <summary>
-    /// Not supplied says nothing brings it, not that the supply isn't known; and the machines asked about lacking an
-    /// input puts the lack on the wrong machines (step 147).
-    /// </summary>
     [Theory]
     [InlineData("The Screws are not being supplied to the Storage Container.", "unknown supply")]
     [InlineData("The Storage Container is unable to supply Screws.", "unknown supply")]
@@ -102,7 +94,6 @@ public class PlainWordsTests
         Assert.False(PlainWords.FromGlossary().Says(text, term));
     }
 
-    /// <summary>A producer blocked on its input is another cause (the owner, 2026-11-29).</summary>
     [Fact]
     public void Producers_are_blocked_does_not_say_producer_output_blocked()
     {

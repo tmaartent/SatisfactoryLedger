@@ -2,7 +2,6 @@ using System.Text.Json;
 
 namespace SatisfactoryLedger.MapExtractor.Tests;
 
-/// <summary>From the game's icons to the file the Catalog imports (ADR-0032).</summary>
 public class IconTableTests
 {
     [Fact]

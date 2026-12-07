@@ -8,17 +8,10 @@ using SatisfactoryLedger.World.Tracing;
 
 namespace SatisfactoryLedger.Assistant.Evals.Cases;
 
-/// <summary>
-/// The ledger's API as the MCP server reads it, over one case's world: the snapshot, the Catalog's names, and the
-/// traces, which the World module computes as its trace endpoints do (<see cref="SnapshotTraces"/>), written as the API
-/// writes JSON. What the API's host adds (a database, a 202 while analysing) the cases don't need. Anything else is a 404.
-/// </summary>
 internal sealed class CaseLedger(CaseWorld world) : HttpMessageHandler
 {
-    /// <summary>The one snapshot of a case's world.</summary>
     public const string SnapshotId = "019ac000-0000-7000-8000-000000000001";
 
-    /// <summary>As the API's Program.cs sets it: web defaults, enums as camelCase strings.</summary>
     private static readonly JsonSerializerOptions ApiJson = new(JsonSerializerDefaults.Web)
     {
         Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },

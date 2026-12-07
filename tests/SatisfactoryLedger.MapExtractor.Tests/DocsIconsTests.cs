@@ -1,6 +1,5 @@
 namespace SatisfactoryLedger.MapExtractor.Tests;
 
-/// <summary>Which texture is each descriptor's icon, as the game's Docs file names them (ADR-0032).</summary>
 public class DocsIconsTests
 {
     private const string Docs = """

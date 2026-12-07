@@ -3,11 +3,9 @@ using SatisfactoryLedger.World.Snapshots;
 
 namespace SatisfactoryLedger.PipeProbe;
 
-/// <summary>The rules that go by how pieces are linked: 7, 14, 20, 21, 23, and 24 with 32.</summary>
 internal static class TopologyRules
 {
-    /// <summary>Mk.2's capacity in m³/min: a pipe carrying this much is full (rules 24 and 32).</summary>
-    private const double FullMk2 = 600;
+    private const double Mk2CapacityPerMinute = 600;
 
     public static IEnumerable<RuleResult> Run(PipeWorld world)
     {
@@ -21,10 +19,8 @@ internal static class TopologyRules
         yield return JunctionsAtHeights(world, fed);
     }
 
-    /// <summary>Rule 7: a fluid buffer on a network that carries a gas.</summary>
     private static RuleResult Rule7(PipeWorld world)
     {
-        // A gas in any piece says the network carries one, as BR-A22 has it: the same networks the head lift leaves out.
         HashSet<string> gas = PipeReach.CarryingGas(world);
         List<(int Network, string Gas, List<string> Buffers)> hits = [];
         for (int index = 0; index < world.Networks.Count; index++)
@@ -45,10 +41,6 @@ internal static class TopologyRules
             [$"{gasNetworks} networks carry a gas."]);
     }
 
-    /// <summary>
-    /// Rules 14 and 21: walking the links without passing the pump or valve, its outlet side reaches a fluid output and
-    /// its inlet side none. Both sides reaching one (a loop, a two-way build) isn't flagged.
-    /// </summary>
     private static RuleResult Backwards(PipeWorld world, HashSet<string> fed, string rule, string name, Func<BuildableDocument, bool> isOne, string unit)
     {
         List<BuildableDocument> all = [.. world.Pieces.Values.Where(isOne)];
@@ -65,8 +57,8 @@ internal static class TopologyRules
                 continue;
             }
 
-            bool outletFed = world.Side(outlet, piece.Id).Overlaps(fed);
-            bool inletFed = world.Side(inlet, piece.Id).Overlaps(fed);
+            bool outletFed = world.ReachedWithoutPassing(outlet, piece.Id).Overlaps(fed);
+            bool inletFed = world.ReachedWithoutPassing(inlet, piece.Id).Overlaps(fed);
             switch (outletFed, inletFed)
             {
                 case (true, false):
@@ -87,10 +79,6 @@ internal static class TopologyRules
             [$"{all.Count} in all: {bothSides} with an output on both sides, {neither} with none on either, {noOutlet} not linked on both ports."]);
     }
 
-    /// <summary>
-    /// Rule 20: fluid from an output must pass through one buffer (both ports linked) to reach another: every path
-    /// between them goes through it.
-    /// </summary>
     private static RuleResult Rule20(PipeWorld world, HashSet<string> fed)
     {
         List<(string Through, string Behind)> hits = [];
@@ -103,7 +91,7 @@ internal static class TopologyRules
             }
 
             IReadOnlySet<string> network = world.Networks[world.NetworkOf(buffer.Id)];
-            List<HashSet<string>> sides = [.. ports.Select(port => world.Side(port, buffer.Id))];
+            List<HashSet<string>> sides = [.. ports.Select(port => world.ReachedWithoutPassing(port, buffer.Id))];
             foreach (HashSet<string> source in sides.Where(side => side.Overlaps(fed)))
             {
                 foreach (string other in network.Where(id => id != buffer.Id && world.Pieces[id].Kind == LogisticsKind.FluidBuffer && !source.Contains(id)))
@@ -120,18 +108,13 @@ internal static class TopologyRules
             [$"{hits.Count} pairs of a buffer and one behind it."]);
     }
 
-    /// <summary>
-    /// Rule 23: at a junction, of the branches fluid leaves by (those whose side reaches no output), some have a valve
-    /// and others don't; or every one has a valve with a limit, and the limits add up to less than what the network's
-    /// outputs put in. A limit is taken as the save stores it, in m³/min: its unit isn't checked yet.
-    /// </summary>
     private static RuleResult Rule23(PipeWorld world, HashSet<string> fed)
     {
         List<(string Junction, string What)> hits = [];
         int withValve = 0;
         foreach (BuildableDocument junction in world.Pieces.Values.Where(piece => piece.Kind == LogisticsKind.PipeJunction))
         {
-            List<string> leaving = [.. world.Touching[junction.Id].Distinct().Where(branch => !world.Side(branch, junction.Id).Overlaps(fed))];
+            List<string> leaving = [.. world.Touching[junction.Id].Distinct().Where(branch => !world.ReachedWithoutPassing(branch, junction.Id).Overlaps(fed))];
             List<BuildableDocument?> valves = [.. leaving.Select(branch => ValveOn(world, branch, junction.Id))];
             if (valves.Any(valve => valve is not null))
             {
@@ -144,8 +127,7 @@ internal static class TopologyRules
             }
             else if (valves.Count > 0 && valves.All(valve => valve?.FlowLimit is not null))
             {
-                // The save stores a limit per second: 50 m³/min typed in the game is 0.833 (#131's test world).
-                double limits = valves.Sum(valve => (double)valve!.FlowLimit!.Value) * 60;
+                double limits = valves.Sum(valve => (double)valve!.FlowLimit!.Value) * PipeWorld.SecondsPerMinute;
                 double coming = world.SupplyOf(world.Networks[world.NetworkOf(junction.Id)]);
                 if (limits < coming - 0.01)
                 {
@@ -161,14 +143,9 @@ internal static class TopologyRules
             [$"{withValve} junctions with a valve on a branch leaving them; {limited} valves have a limit set."]);
     }
 
-    /// <summary>The valve on a branch before the next junction, buffer or end; null when none.</summary>
     private static BuildableDocument? ValveOn(PipeWorld world, string branch, string junction) =>
         Branch(world, branch, junction).FirstOrDefault(PipeWorld.IsValve);
 
-    /// <summary>
-    /// A branch from a junction: its pipes, pumps and valves up to the next junction, buffer or end, and that junction or
-    /// buffer itself.
-    /// </summary>
     private static List<BuildableDocument> Branch(PipeWorld world, string branch, string junction)
     {
         HashSet<string> seen = new(StringComparer.Ordinal) { junction, branch };
@@ -192,12 +169,6 @@ internal static class TopologyRules
         return pieces;
     }
 
-    /// <summary>
-    /// For "Priority circuits" in the map's fog: junctions on a liquid network an output feeds whose branches fluid leaves
-    /// by climb to different heights, each branch's highest point up to the next junction or buffer. A gap of 8 m or 10 m
-    /// is the threshold the circuits' research left open; how many such junctions there are says whether a priority
-    /// circuit the player meant can be told apart.
-    /// </summary>
     private static RuleResult JunctionsAtHeights(PipeWorld world, HashSet<string> fed)
     {
         HashSet<string> gas = PipeReach.CarryingGas(world);
@@ -207,7 +178,7 @@ internal static class TopologyRules
             List<double> tops =
             [
                 .. world.Touching[junction.Id].Distinct()
-                    .Where(branch => !world.Side(branch, junction.Id).Overlaps(fed))
+                    .Where(branch => !world.ReachedWithoutPassing(branch, junction.Id).Overlaps(fed))
                     .Select(branch => Branch(world, branch, junction.Id).Max(PipeWorld.TopOf)),
             ];
             if (tops.Count >= 2)
@@ -226,11 +197,6 @@ internal static class TopologyRules
             ]);
     }
 
-    /// <summary>
-    /// Rules 24 and 32: a network with no cycle, fed with a full Mk.2's worth (600 m³/min) that reaches two or more
-    /// inputs through one Mk.2 trunk: a piece every path from the outputs to the inputs passes. With one output, its own
-    /// pipe is such a trunk.
-    /// </summary>
     private static RuleResult Rule24And32(PipeWorld world, HashSet<string> fed)
     {
         List<(int Network, double Supply, string Trunk)> hits = [];
@@ -249,14 +215,13 @@ internal static class TopologyRules
             string? fluid = world.FluidOf(network);
             if (fluid is not null && world.Gases.Contains(fluid))
             {
-                // Out of the map's scope: a gas's problems are capacity, which the trace covers.
                 continue;
             }
 
             double supply = world.SupplyOf(network);
             HashSet<string> inputPipes = [.. world.Inputs.Where(input => network.Contains(input.Pipe)).Select(input => input.Pipe)];
             HashSet<string> sources = [.. network.Where(fed.Contains)];
-            if (supply < FullMk2 - 0.01 || inputPipes.Count < 2 || sources.Count == 0)
+            if (supply < Mk2CapacityPerMinute - 0.01 || inputPipes.Count < 2 || sources.Count == 0)
             {
                 continue;
             }
@@ -278,13 +243,12 @@ internal static class TopologyRules
             [$"{trees} networks without a cycle; {fullTrees} of them carry a liquid fed 600 m³/min or more into two or more inputs."]);
     }
 
-    /// <summary>Whether every path from an output's pipe to an input's pipe passes <paramref name="trunk"/>.</summary>
     private static bool Separates(PipeWorld world, string trunk, HashSet<string> sources, HashSet<string> inputs)
     {
         HashSet<string> reached = [];
         foreach (string source in sources.Where(source => source != trunk))
         {
-            reached.UnionWith(world.Side(source, trunk));
+            reached.UnionWith(world.ReachedWithoutPassing(source, trunk));
         }
 
         return !reached.Overlaps(inputs);

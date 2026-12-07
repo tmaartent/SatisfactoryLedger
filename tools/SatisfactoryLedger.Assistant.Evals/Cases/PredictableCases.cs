@@ -4,10 +4,6 @@ using static SatisfactoryLedger.Assistant.Evals.Cases.EvalCatalog;
 
 namespace SatisfactoryLedger.Assistant.Evals.Cases;
 
-/// <summary>
-/// One predictable case per cause term (ADR-0035), each a small world built in code whose analysis is set by hand, so
-/// its trace gives that cause and no other: iron ore to ingots, plates, rods and screws, as far as each needs.
-/// </summary>
 internal static class PredictableCases
 {
     private const string Smelter = "Build_SmelterMk1_C";
@@ -26,7 +22,7 @@ internal static class PredictableCases
             () => new SmallWorld("Too few producers")
                 .Machine("smelter", Smelter, IngotRecipe, clockPercent: 50).Belt("ingots").Machine("plates", Constructor, PlateRecipe)
                 .Line("smelter", "ingots", "plates")
-                .Running("smelter").Starved("plates", IronIngot, 0.5).Into("ingots", IronIngot, 15),
+                .Running("smelter").Starved("plates", IronIngot, 0.5).FlowingInto("ingots", IronIngot, 15),
             Constructor,
             PlateRecipe,
             IronIngot),
@@ -36,7 +32,7 @@ internal static class PredictableCases
             () => new SmallWorld("Bottleneck")
                 .Machine("smelter", Smelter, IngotRecipe, clockPercent: 250).Belt("ingots").Machine("plates", Constructor, PlateRecipe, clockPercent: 250)
                 .Line("smelter", "ingots", "plates")
-                .Blocked("smelter", IronIngot, 0.8).Bottleneck("ingots", 60, 15).Starved("plates", IronIngot, 0.8).Into("ingots", IronIngot, 60),
+                .Blocked("smelter", IronIngot, 0.8).Bottleneck("ingots", 60, 15).Starved("plates", IronIngot, 0.8).FlowingInto("ingots", IronIngot, 60),
             Constructor,
             PlateRecipe,
             IronIngot),
@@ -46,7 +42,7 @@ internal static class PredictableCases
             () => new SmallWorld("Source at its limit")
                 .Miner("miner", "BP_ResourceNodeImpure").Belt("ore").Machine("smelter", Smelter, IngotRecipe, clockPercent: 200)
                 .Line("miner", "ore", "smelter")
-                .Starved("smelter", OreIron, 0.5).Into("ore", OreIron, 30),
+                .Starved("smelter", OreIron, 0.5).FlowingInto("ore", OreIron, 30),
             Smelter,
             IngotRecipe,
             OreIron),
@@ -58,7 +54,7 @@ internal static class PredictableCases
                 .Belt("to plates").Machine("plates", Constructor, PlateRecipe).Belt("to rods").Machine("rods", Constructor, RodRecipe)
                 .Line("smelter", "ingots", "split", "to plates", "plates").Line("split", "to rods", "rods")
                 .Running("smelter").Starved("plates", IronIngot, 0.5).Running("rods")
-                .Into("ingots", IronIngot, 30).Into("split", IronIngot, 30).Into("to plates", IronIngot, 15).Into("to rods", IronIngot, 15),
+                .FlowingInto("ingots", IronIngot, 30).FlowingInto("split", IronIngot, 30).FlowingInto("to plates", IronIngot, 15).FlowingInto("to rods", IronIngot, 15),
             Constructor,
             PlateRecipe,
             IronIngot),
@@ -78,7 +74,7 @@ internal static class PredictableCases
             () => new SmallWorld("Unknown supply")
                 .Container("box", IronIngot, 200).Belt("ingots").Machine("plates", Constructor, PlateRecipe)
                 .Line("box", "ingots", "plates")
-                .Starved("plates", IronIngot, 0.5).Into("ingots", IronIngot, 15),
+                .Starved("plates", IronIngot, 0.5).FlowingInto("ingots", IronIngot, 15),
             Constructor,
             PlateRecipe,
             IronIngot),
@@ -108,7 +104,7 @@ internal static class PredictableCases
             () => new SmallWorld("Unclear")
                 .Miner("miner", "BP_ResourceNodeNormal").Belt("ore").Machine("smelter", Smelter, IngotRecipe)
                 .Line("miner", "ore", "smelter")
-                .Starved("smelter", OreIron, 0.5).Into("ore", OreIron, 15).Unused("miner", OreIron, 60, 15),
+                .Starved("smelter", OreIron, 0.5).FlowingInto("ore", OreIron, 15).UnusedSupply("miner", OreIron, 60, 15),
             Smelter,
             IngotRecipe,
             OreIron),
@@ -118,7 +114,7 @@ internal static class PredictableCases
             () => new SmallWorld("Too few consumers")
                 .Machine("smelter", Smelter, IngotRecipe).Belt("ingots").Machine("rods", Constructor, RodRecipe)
                 .Line("smelter", "ingots", "rods")
-                .Blocked("smelter", IronIngot, 0.5).Running("rods").Into("ingots", IronIngot, 15),
+                .Blocked("smelter", IronIngot, 0.5).Running("rods").FlowingInto("ingots", IronIngot, 15),
             Smelter,
             IngotRecipe,
             IronIngot),
@@ -130,7 +126,7 @@ internal static class PredictableCases
                 .Merger("merge").Belt("ingots").Machine("plates", Constructor, PlateRecipe)
                 .Line("smelter a", "a", "merge", "ingots", "plates").Line("smelter b", "b", "merge")
                 .Blocked("smelter a", IronIngot, 0.5).Running("smelter b").Running("plates")
-                .Into("a", IronIngot, 15).Into("b", IronIngot, 15).Into("merge", IronIngot, 30).Into("ingots", IronIngot, 30),
+                .FlowingInto("a", IronIngot, 15).FlowingInto("b", IronIngot, 15).FlowingInto("merge", IronIngot, 30).FlowingInto("ingots", IronIngot, 30),
             Smelter,
             IngotRecipe,
             IronIngot),
@@ -148,7 +144,7 @@ internal static class PredictableCases
             "storage full",
             "The Smelter's belt ends in a full Storage Container.",
             () => new SmallWorld("Storage full")
-                .Machine("smelter", Smelter, IngotRecipe).Belt("ingots").Container("box", IronIngot, ContainerSlots * 100)
+                .Machine("smelter", Smelter, IngotRecipe).Belt("ingots").Container("box", IronIngot, StorageContainerSlots * 100)
                 .Line("smelter", "ingots", "box")
                 .Blocked("smelter", IronIngot, 0),
             Smelter,
@@ -176,10 +172,6 @@ internal static class PredictableCases
             PackagedFuel),
     ];
 
-    /// <summary>
-    /// Cases whose finding has more than one start, each with a cause of its own: step 65's lessons, where one start was
-    /// picked out of several, and their causes merged into one that no start says.
-    /// </summary>
     public static IReadOnlyList<EvalCase> SeveralStarts { get; } =
     [
         new(
@@ -190,7 +182,7 @@ internal static class PredictableCases
                 .Container("box", Screws, 500).Belt("screws")
                 .Line("plates", "to assembler", "assembler").Line("box", "screws", "assembler")
                 .Running("plates").Starved("assembler", (IronPlate, 2.0 / 3), (Screws, 2.0 / 3))
-                .Into("to assembler", IronPlate, 20).Into("screws", Screws, 40)
+                .FlowingInto("to assembler", IronPlate, 20).FlowingInto("screws", Screws, 40)
                 .Build(),
             Assembler,
             "Recipe_IronPlateReinforced_C",

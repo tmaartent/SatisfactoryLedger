@@ -1,8 +1,5 @@
 using SatisfactoryLedger.MapExtractor;
 
-// Writes the resource node table from a game install (ADR-0015), and the map art (ADR-0020) and icons (ADR-0032) when asked. Run it after
-// a game update, then import what it wrote into the Catalog. Exit code 0 on success, 1 on wrong arguments, 2 when the game files can't be read.
-
 string? game = Option("--game");
 string? gameVersion = Option("--game-version");
 string output = Option("--out") ?? "resource-nodes.json";
@@ -39,7 +36,6 @@ try
 }
 catch (Exception e) when (e is InvalidDataException or NotSupportedException)
 {
-    // Fail clearly rather than write a partial table (ADR-0015).
     Console.Error.WriteLine($"The game files can't be read into a node table: {e.Message}");
     return 2;
 }
@@ -73,7 +69,6 @@ if (iconsOutput is not null)
     IconTable icons;
     try
     {
-        // The Docs file says which texture is whose icon; it's UTF-16, as the game writes it.
         string docs = await File.ReadAllTextAsync(Path.Combine(game, "CommunityResources", "Docs", "en-US.json"));
         icons = IconTable.Build(gameVersion, map.Icons(DocsIcons.Read(docs)));
     }

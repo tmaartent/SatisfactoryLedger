@@ -5,11 +5,6 @@ using SatisfactoryLedger.World.Snapshots;
 
 namespace SatisfactoryLedger.Assistant.Evals.Cases;
 
-/// <summary>
-/// Advanced cases (ADR-0035): real findings of the stored test worlds, read from their saves, with the analyses stored
-/// beside them, which World.Simulation.Tests guards and writes anew (REGENERATE_ANALYSIS_FIXTURES). Never the owner's
-/// live saves: a case must mean the same thing next month.
-/// </summary>
 internal static class AdvancedCases
 {
     public static IReadOnlyList<EvalCase> All { get; } =

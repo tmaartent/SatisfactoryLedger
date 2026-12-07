@@ -5,16 +5,10 @@ using SatisfactoryLedger.Assistant.Explaining;
 
 namespace SatisfactoryLedger.Assistant.Evals.Checks;
 
-/// <summary>
-/// The checks code grades an explanation by (ADR-0035), each pass or fail, from the explanation, the facts it stands on
-/// (the trace tool's answer) and the glossary's wordings. Each holds a rule of the prompt (ADR-0030) that code can decide;
-/// whether the answer is faithful and its next step follows is the judge's.
-/// </summary>
 internal static partial class ExplanationChecks
 {
     public static readonly IReadOnlyList<Check> All = Enum.GetValues<Check>();
 
-    /// <summary>A check's name as a run writes it, and as reports say it: "numbers".</summary>
     public static string NameOf(Check check) => JsonNamingPolicy.CamelCase.ConvertName(check.ToString());
 
     public static IReadOnlyList<CheckOutcome> Grade(string explanation, JsonElement facts, PlainWords words) =>
@@ -62,12 +56,6 @@ internal static partial class ExplanationChecks
         return unsaid.Count == 0 ? new(Check.Cause, true) : new(Check.Cause, false, $"The cause isn't named: {string.Join(", ", unsaid)}.");
     }
 
-    /// <summary>
-    /// Each start with the text that tells it: its own paragraph, in the trace's order, as the Assistant asks for each
-    /// start in a call of its own. Paragraphs past the starts, such as a closing "Next, you should check…", join the last
-    /// start's text (the owner's decision, 2026-11-29). With fewer paragraphs than starts, which text tells which start
-    /// can't be told, so each is looked for in the whole text. Either way the sentences check fails on the count.
-    /// </summary>
     private static IEnumerable<(JsonElement Start, string Text)> PerStart(string explanation, JsonElement facts)
     {
         List<JsonElement> starts = [.. Starts(facts)];
@@ -86,7 +74,7 @@ internal static partial class ExplanationChecks
 
     private static CheckOutcome PanelIn(string explanation)
     {
-        if (Position().Match(explanation) is { Success: true } position)
+        if (PositionInWords().Match(explanation) is { Success: true } position)
         {
             return new(Check.Panel, false, $"Gives a position: \"{position.Value}\".");
         }
@@ -120,18 +108,15 @@ internal static partial class ExplanationChecks
 
     private static IEnumerable<string> Lines(string text) => text.Split('\n').Select(line => line.Trim());
 
-    /// <summary>Where something stands, in words: the panel links each place to the map instead.</summary>
     [GeneratedRegex(@"\b(positions?|coordinates?|metres?|meters?)\b", RegexOptions.IgnoreCase)]
-    private static partial Regex Position();
+    private static partial Regex PositionInWords();
 
-    /// <summary>A bullet or a numbered item at the start of a line.</summary>
     [GeneratedRegex(@"^([-*•]|\d+[.)])\s")]
     private static partial Regex ListItem();
 
     [GeneratedRegex(@"\n\s*\n")]
     private static partial Regex Paragraph();
 
-    /// <summary>A full stop, question or exclamation mark before a space or the end: the point of "Mk.1" isn't one.</summary>
     [GeneratedRegex(@"[.!?]+(?=\s|$)")]
     private static partial Regex SentenceEnd();
 }

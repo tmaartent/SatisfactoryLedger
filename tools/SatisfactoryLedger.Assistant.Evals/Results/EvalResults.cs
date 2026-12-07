@@ -4,20 +4,14 @@ using System.Text.Json.Serialization;
 
 namespace SatisfactoryLedger.Assistant.Evals.Results;
 
-/// <summary>
-/// A feature's committed results (ADR-0035): its runs in <c>runs/</c>, each named after when it started, and its
-/// <c>baseline.json</c>. Written as indented JSON with text as it reads, so a diff of two runs shows what changed.
-/// </summary>
 internal sealed class EvalResults(string folder)
 {
-    /// <summary>The feature the eval set has cases for so far; another adds its own folder beside it.</summary>
     public const string ExplainAFinding = "explain-a-finding";
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
         WriteIndented = true,
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-        // The checks by name ("numbers"), as values and as keys.
         Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
     };
 
@@ -27,28 +21,21 @@ internal sealed class EvalResults(string folder)
 
     private string BaselineFile => Path.Combine(Folder, "baseline.json");
 
-    /// <summary>A feature's results as committed: evals/&lt;feature&gt;/ at the repository's root.</summary>
     public static EvalResults Committed(string feature) => new(Path.Combine(RepositoryRoot(), "evals", feature));
 
-    /// <summary>
-    /// Where a trial of some cases goes (--case): beside the runs, git-ignored, so the guardrail never reads it.
-    /// </summary>
     public EvalResults Trials() => new(Path.Combine(Folder, "trials"));
 
-    /// <summary>The runs' files, oldest first: their names are when each started, in UTC.</summary>
     public IReadOnlyList<string> RunFiles() =>
         Directory.Exists(Runs) ? [.. Directory.EnumerateFiles(Runs, "*.json").Order(StringComparer.Ordinal)] : [];
 
     public static EvalRun ReadRun(string file) =>
         JsonSerializer.Deserialize<EvalRun>(File.ReadAllText(file), Json) ?? throw new JsonException($"{file} holds no run.");
 
-    /// <summary>The baseline; none before the first is written.</summary>
     public Baseline? ReadBaseline() =>
         File.Exists(BaselineFile)
             ? JsonSerializer.Deserialize<Baseline>(File.ReadAllText(BaselineFile), Json) ?? throw new JsonException($"{BaselineFile} holds no baseline.")
             : null;
 
-    /// <returns>The run's file.</returns>
     public string Write(EvalRun run)
     {
         Directory.CreateDirectory(Runs);

@@ -2,10 +2,6 @@ using Microsoft.Extensions.AI;
 
 namespace SatisfactoryLedger.Assistant.Evals.Cases;
 
-/// <summary>
-/// A chat model that keeps the prompts it's sent and answers each with the same sentence: what a model would read for a
-/// case, without asking one.
-/// </summary>
 internal sealed class PromptRecorder : IChatClient
 {
     private readonly List<IReadOnlyList<ChatMessage>> _prompts = [];

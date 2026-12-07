@@ -5,11 +5,6 @@ using SatisfactoryLedger.Assistant.Evals.Results;
 
 namespace SatisfactoryLedger.Assistant.Evals.Tests.Results;
 
-/// <summary>
-/// Keep or drop (ADR-0035, issue #120): a run is compared with the previous committed run on the cases whose prompt
-/// changed only, their answers pooled per check, so Qwen's noise on a case the change didn't touch can't fail a proposal.
-/// A pooled rate that fell is confirmed by a second run of those cases. Fixed runs, no model.
-/// </summary>
 public class RunComparisonTests
 {
     private static readonly DateTimeOffset Monday = new(2026, 11, 30, 9, 0, 0, TimeSpan.Zero);
@@ -17,7 +12,6 @@ public class RunComparisonTests
     private static AnswerResult Answer(int repeat, params Check[] failing) =>
         new(repeat, "An answer.", [1200], ExplanationChecks.All.ToDictionary(check => check, check => !failing.Contains(check)), new Dictionary<Check, string>());
 
-    /// <summary>A case read with the prompt named, its first answer failing the checks named, the other two passing all.</summary>
     private static CaseResult Case(string name, string? prompt, params Check[] failing) =>
         CaseResult.Of(name, "A story.", JsonDocument.Parse("{}").RootElement, [Answer(1, failing), Answer(2), Answer(3)], prompt);
 
