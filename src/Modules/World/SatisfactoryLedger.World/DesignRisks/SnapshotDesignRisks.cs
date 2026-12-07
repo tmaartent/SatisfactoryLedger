@@ -1,5 +1,7 @@
+using SatisfactoryLedger.SharedKernel;
 using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.Domain.Pipes;
+using SatisfactoryLedger.World.Map;
 using SatisfactoryLedger.World.SaveFile;
 using SatisfactoryLedger.World.Snapshots;
 
@@ -12,6 +14,8 @@ namespace SatisfactoryLedger.World.DesignRisks;
 internal static class SnapshotDesignRisks
 {
     private const double CentimetresPerMetre = 100;
+
+    private const int SecondsPerMinute = 60;
 
     /// <summary>The snapshot version that first says which way a pump pushes.</summary>
     private const int FirstWithPumpDirection = 15;
@@ -31,7 +35,7 @@ internal static class SnapshotDesignRisks
                     PositionOf(byId[risk.Piece.Id]),
                     [.. risk.Machines.Select(machine => byId[machine.Id]).Select(machine => new DesignRiskMachine(machine.Id, machine.ClassName, machine.Recipe))],
                     risk.Unconnected,
-                    [])),
+                    [.. risk.Numbers.Select(ToResponse)])),
             ],
             [
                 .. Enum.GetValues<DesignRiskKind>().Select(kind =>
@@ -44,6 +48,18 @@ internal static class SnapshotDesignRisks
 
     private static PipeLayout LayoutOf(SnapshotDocument snapshot, Dictionary<string, BuildableDocument> byId)
     {
+        // What each fluid output puts in on paper (ADR-0004): its recipe or extraction rate at its clock.
+        WorldGraph graph = snapshot.ToWorldGraph();
+        List<ItemId> fluids = [.. snapshot.Fluids.Select(ItemId.Of)];
+        // An extractor's is its offer (BR-A2); a machine's, its production.
+        Rate PutsIn(string building) => graph.Find(BuildableId.Of(building)) switch
+        {
+            Provider { Offer: { } offer } when fluids.Contains(offer.Item) => offer.PerMinute,
+            { } found => fluids.Aggregate(Rate.Zero, (sum, fluid) => sum + found.ProductionOf(fluid)),
+            null => Rate.Zero,
+        };
+        HashSet<string> carryingGas = PipeHeadLifts.CarryingGas(snapshot);
+
         // A connection between a pipe piece and a building that isn't one: the building at that pipe's end.
         List<PipeEnd> ends =
         [
@@ -58,23 +74,31 @@ internal static class SnapshotDesignRisks
                     // Each network's hub (ADR-0023) is the model's, not a building.
                     && building.Kind != LogisticsKind.PipeNetwork)
                 .Distinct()
-                .Select(end => new PipeEnd(BuildableId.Of(end.Building), BuildableId.Of(end.Pipe), byId[end.Building].BuildableKind == BuildableKind.Station, end.PutsIn)),
+                .Select(end => new PipeEnd(BuildableId.Of(end.Building), BuildableId.Of(end.Pipe), byId[end.Building].BuildableKind == BuildableKind.Station, end.PutsIn, end.PutsIn ? PutsIn(end.Building) : null)),
         ];
         return new PipeLayout(
-            [.. snapshot.Buildables.Where(buildable => buildable.IsPipePiece).Select(PartOf)],
+            [.. snapshot.Buildables.Where(buildable => buildable.IsPipePiece).Select(piece => PartOf(piece, carryingGas.Contains(piece.Id)))],
             [.. (snapshot.PipeLinks ?? []).Select(link => (BuildableId.Of(link.A), BuildableId.Of(link.B)))],
             [.. snapshot.PipeNetworks().Select(network => (IReadOnlySet<BuildableId>)network.Select(BuildableId.Of).ToHashSet())],
             ends,
             (snapshot.Version >= FirstWithPumpDirection ? KnownPipeFacts.PumpDirection : KnownPipeFacts.None)
-                | (snapshot.Version >= FirstWithPumpPowerAndValves ? KnownPipeFacts.PumpPowerAndValveDirection : KnownPipeFacts.None));
+                | (snapshot.Version >= FirstWithPumpPowerAndValves ? KnownPipeFacts.PumpPowerAndValveDirection | KnownPipeFacts.Gases : KnownPipeFacts.None));
     }
+
+    /// <summary>A design risk's number as the player reads it: a rate in m³/min, or a count.</summary>
+    private static DesignRiskNumber ToResponse(Domain.Pipes.DesignRiskNumber number) => number switch
+    {
+        { PerMinute: { } rate } => new DesignRiskNumber(number.Name, rate.ToDouble(), "m³/min"),
+        { Count: { } count } => new DesignRiskNumber(number.Name, count, "pieces"),
+        _ => throw new ArgumentOutOfRangeException(nameof(number), number, "A number with neither a rate nor a count."),
+    };
 
     private static DesignRiskPosition? PositionOf(BuildableDocument piece) =>
         (piece.Curve is { Count: > 0 } curve ? curve[curve.Count / 2].Location : piece.Position) is { } at
             ? new DesignRiskPosition(at.X / CentimetresPerMetre, at.Y / CentimetresPerMetre, at.Z / CentimetresPerMetre)
             : null;
 
-    private static PipePart PartOf(BuildableDocument piece) => new(
+    private static PipePart PartOf(BuildableDocument piece, bool carriesGas) => new(
         BuildableId.Of(piece.Id),
         piece.Kind switch
         {
@@ -85,5 +109,8 @@ internal static class SnapshotDesignRisks
             _ => PipePartKind.Pipe,
         },
         piece.HasPowerConnection,
-        piece.PumpsInto is { } outlet ? BuildableId.Of(outlet) : null);
+        piece.PumpsInto is { } outlet ? BuildableId.Of(outlet) : null,
+        // The save stores a valve's limit per second: 50 m³/min typed in the game is 0.833 (#131's test world).
+        piece.FlowLimit is { } perSecond ? Rate.PerMinute(perSecond * SecondsPerMinute) : null,
+        carriesGas);
 }

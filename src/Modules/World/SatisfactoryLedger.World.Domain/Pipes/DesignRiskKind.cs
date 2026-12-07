@@ -11,4 +11,10 @@ public enum DesignRiskKind
 
     /// <summary>A valve that points towards where the fluid comes from (p. 10).</summary>
     ValveBuiltBackwards,
+
+    /// <summary>Fluid must pass through one fluid buffer to reach another (p. 9).</summary>
+    BuffersInARow,
+
+    /// <summary>A junction's branches fluid leaves by: some with a valve and some without, or all with a limit that together let less through than is put in (p. 10).</summary>
+    SplitWithAnUnlimitedBranch,
 }

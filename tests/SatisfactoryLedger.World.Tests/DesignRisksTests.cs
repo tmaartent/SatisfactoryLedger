@@ -66,6 +66,46 @@ public class DesignRisksTests
         Assert.False(Assert.Single(report.Kinds, kind => kind.Kind == DesignRiskKind.PumpWithoutPower).Checked);
     }
 
+    [Theory]
+    [InlineData("20 wrong", DesignRiskKind.BuffersInARow, true)]
+    [InlineData("20 Right", DesignRiskKind.BuffersInARow, false)]
+    [InlineData("23a wrong", DesignRiskKind.SplitWithAnUnlimitedBranch, true)]
+    [InlineData("23a right", DesignRiskKind.SplitWithAnUnlimitedBranch, false)]
+    [InlineData("23b wrong", DesignRiskKind.SplitWithAnUnlimitedBranch, true)]
+    [InlineData("23b right", DesignRiskKind.SplitWithAnUnlimitedBranch, false)]
+    public void Buffers_in_a_row_and_a_split_with_an_unlimited_branch_are_design_risks(string sign, DesignRiskKind kind, bool hits)
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Network(sign);
+
+        Assert.Equal(hits, Report.Risks.Any(risk => risk.Kind == kind && network.Contains(risk.Piece)));
+    }
+
+    [Fact]
+    public void A_split_whose_valves_let_through_less_than_is_put_in_says_both()
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Network("23b wrong");
+        DesignRiskResponse split = Assert.Single(Report.Risks, risk => risk.Kind == DesignRiskKind.SplitWithAnUnlimitedBranch && network.Contains(risk.Piece));
+
+        // The owner typed a limit of 50 m³/min on each of the two valves; two water extractors put in 240.
+        Assert.Equal([("valve limits", 100.0, "m³/min"), ("put in", 240.0, "m³/min")], split.Numbers.Select(number => (number.Name, Math.Round(number.Value, 1), number.Unit)));
+    }
+
+    [Fact]
+    public void Buffers_in_a_row_on_a_gas_line_are_not_flagged()
+    {
+        // "20 wrong" as if its pipes held nitrogen: a fluid buffer on a gas line is a design risk of its own.
+        IReadOnlySet<string> network = PipeTestWorld.Network("20 wrong");
+        SnapshotDocument gas = PipeTestWorld.Document with
+        {
+            Gases = [.. PipeTestWorld.Document.Gases ?? [], "Desc_NitrogenGas_C"],
+            Buildables = [.. PipeTestWorld.Document.Buildables.Select(buildable => network.Contains(buildable.Id) && buildable.Curve is { Count: > 0 }
+                ? buildable with { Contents = new Dictionary<string, decimal> { ["Desc_NitrogenGas_C"] = 1 } }
+                : buildable)],
+        };
+
+        Assert.DoesNotContain(SnapshotDesignRisks.For(gas).Risks, risk => risk.Kind == DesignRiskKind.BuffersInARow && network.Contains(risk.Piece));
+    }
+
     [Fact]
     public void A_pump_without_power_built_backwards_is_both()
     {

@@ -22,6 +22,14 @@ internal static class DesignRiskTexts
             "A valve built backwards",
             "The valve points towards where the fluid comes from, so its limit works the wrong way.",
             "p. 10"),
+        DesignRiskKind.BuffersInARow => (
+            "Buffers in a row",
+            "Fluid must pass through one buffer to reach the next. Put buffers side by side, not in a row.",
+            "p. 9"),
+        DesignRiskKind.SplitWithAnUnlimitedBranch => (
+            "A split with an unlimited branch",
+            "Where a pipe splits, a branch without a valve takes what it can and starves the branches with one; or the valves together let through less than is put in.",
+            "p. 10"),
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A design risk without its text."),
     };
 }

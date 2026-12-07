@@ -4,4 +4,5 @@ namespace SatisfactoryLedger.World.Domain.Pipes;
 /// <param name="Machines">The buildings at the ends of its network's pipes.</param>
 /// <param name="Unconnected">Its network has no machine or extractor on it, only stations, buffers and pipes, like an
 /// unused blueprint's: still a design risk (decided 2026-12-02), shown apart (2026-12-07).</param>
-public sealed record DesignRisk(DesignRiskKind Kind, BuildableId Piece, IReadOnlyList<BuildableId> Machines, bool Unconnected);
+/// <param name="Numbers">What triggered it, when a number did.</param>
+public sealed record DesignRisk(DesignRiskKind Kind, BuildableId Piece, IReadOnlyList<BuildableId> Machines, bool Unconnected, IReadOnlyList<DesignRiskNumber> Numbers);

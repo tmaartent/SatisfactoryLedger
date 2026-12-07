@@ -2380,7 +2380,9 @@
         "enum": [
           "pumpWithoutPower",
           "pumpBuiltBackwards",
-          "valveBuiltBackwards"
+          "valveBuiltBackwards",
+          "buffersInARow",
+          "splitWithAnUnlimitedBranch"
         ]
       },
       "DesignRiskKindResponse": {
