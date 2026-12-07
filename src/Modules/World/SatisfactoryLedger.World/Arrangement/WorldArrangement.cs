@@ -10,45 +10,17 @@ using SatisfactoryLedger.World.Snapshots;
 
 namespace SatisfactoryLedger.World.Arrangement;
 
-/// <summary>
-/// The optimal arrangement's problem made from a world and its stored analysis (decided 2026-11-12):
-/// <list type="bullet">
-/// <item>The area: the rectangle drawn on the map (everything built when none is), divided into plots in rows and
-/// columns with roads between them; a cell of the problem is a plot and its road.</item>
-/// <item>The factories inside it (their machines' middle): each on one plot, where its machines' middle is (decided
-/// 2026-11-18: every factory is built to fit a plot); or, on footprints (decided 2026-11-25), on the whole foundations
-/// its machines cover, with the roads kept between factories as gaps.</item>
-/// <item>Their links: what inputs bring now (the sources of its <see cref="FactoryHandovers"/>, BR-A19) from another factory, to or from a
-/// factory inside, each item weighing the belts (or, for a fluid, pipes) it needs: its rate over the top tier's
-/// capacity, rounded up.
-/// Inputs from nodes and stations don't count, as a first step (decided 2026-11-12).</item>
-/// <item>Links with nodes' extractors, stations and drone ports (decided 2026-11-18): what they bring the arranged
-/// factories, and what the factories send to stations and drone ports, at the weight of the settings; each building
-/// at its spot on the belt floor, where its belts are routed to. A node doesn't block: factories may stand over it.
-/// Extractors, stations and drone ports feeding a factory one item share belts up to the top belt's (or pipe's)
-/// capacity, and so do stations and drone ports a factory sends one item to (<see cref="SupplyBelts"/>).</item>
-/// <item>Machines no factory owns, and factories outside the area, that feed an arranged factory (decided 2026-11-25):
-/// like a node's extractor, at the weight of the settings, from a spot at the one of their machines nearest the factory
-/// as it stands now; one outside the area reached where its existing belt comes into it.</item>
-/// <item>What stays: the other factories and every train or truck station and drone port, which keep the plots they
-/// touch; every machine no factory owns that reaches into the area, which keeps the plots it touches too (decided
-/// 2026-11-25); and the exclusions drawn, whose plots are kept free.</item>
-/// </list>
-/// </summary>
 internal static class WorldArrangement
 {
+    private const int SquaresBesideAnEntry = 2;
+
     public static MadeArrangement Of(
         SnapshotDocument snapshot, AnalysisDocument analysis, IReadOnlyList<StoredFactory> factories, ArrangementSettings settings) =>
         Make(snapshot, analysis, factories, settings);
 
-    /// <summary>
-    /// Where things stand only: the factories to arrange and what blocks the plots, without links. Enough to tell whether
-    /// the factories fit, in a second instead of the fifteen the links take on a large world (2026-11-18).
-    /// </summary>
     public static ArrangementProblem Placing(SnapshotDocument snapshot, IReadOnlyList<StoredFactory> factories, ArrangementSettings settings) =>
         Make(snapshot, analysis: null, factories, settings).Problem;
 
-    /// <param name="analysis">The flows that make the links; none without it.</param>
     private static MadeArrangement Make(
         SnapshotDocument snapshot, AnalysisDocument? analysis, IReadOnlyList<StoredFactory> factories, ArrangementSettings settings)
     {
@@ -58,7 +30,6 @@ internal static class WorldArrangement
         ArrangementGrid grid = ArrangementGrid.Of(area.X0, area.Y0, settings);
         (int plotsX, int plotsY) = grid.PlotsIn(area.X1 - area.X0, area.Y1 - area.Y0);
 
-        // The belt floor: the whole plots from the area's corner, with their roads. The area can reach past it.
         var floorArea = new WorldRectangle(area.X0, area.Y0, area.X0 + (plotsX * grid.PitchX), area.Y0 + (plotsY * grid.PitchY));
 
         var inSnapshot = SnapshotFactories.Of(snapshot, factories);
@@ -67,7 +38,6 @@ internal static class WorldArrangement
         HashSet<ItemId> fluids = [.. snapshot.Fluids.Select(ItemId.Of)];
         (double belt, double pipe) = TopCapacities(snapshot);
 
-        // Every factory traced, with the outline of its machines; those whose middle is inside the area are arranged.
         List<(TracedFactory Traced, List<(double X, double Y)> Outline)> traced = [];
         foreach (TracedFactory factory in inSnapshot.Factories.Where(factory => factory.IsTraceable))
         {
@@ -83,10 +53,6 @@ internal static class WorldArrangement
 
         HashSet<string> chosen = [.. traced.Where(entry => Inside(entry.Outline, area)).Select(entry => entry.Traced.Factory.Id.ToString())];
 
-        // Where the existing belts from buildings wholly outside the area come into it (decided 2026-11-18): followed from
-        // the building to the machines of the factories it supplies (or that send to it), not any arranged factory's: a
-        // freight platform unloads onto belts of every item (2026-11-18: rubber was followed round the outside to
-        // another factory). Of buildings merged onto one belt, the one with the shortest way outside.
         Dictionary<string, HashSet<string>> machinesOf = traced
             .Where(entry => chosen.Contains(entry.Traced.Factory.Id.ToString()))
             .ToDictionary(entry => entry.Traced.Factory.Id.ToString(), entry => entry.Traced.Members.Machines.Select(machine => machine.Id).ToHashSet(StringComparer.Ordinal));
@@ -101,10 +67,6 @@ internal static class WorldArrangement
         ILookup<string, string> pipes = snapshot.PipeNeighbours();
         void Enter(string id, IEnumerable<string> standing, List<(double X, double Y)> outline)
         {
-            // Only for a building off the belt floor: one on it is reached where it stands. One wholly outside the area
-            // comes in where its belt crosses the area's edge; one on the area's edge but off the floor, where its belt
-            // reaches the floor's (2026-11-19: such a miner's belt left the floor 280 metres from it, nothing showing
-            // the rest).
             if (entries.ContainsKey(id) || Touches(outline, floorArea))
             {
                 return;
@@ -127,19 +89,14 @@ internal static class WorldArrangement
             {
                 GridRectangle at = grid.SquaresTouching([(shortest.Entry.X, shortest.Entry.Y)], settings.Floor);
 
-                // A few squares round where it comes in, so the belts of a station can leave side by side.
-                entries[id] = new SpotEntry(new GridRectangle(at.X - 2, at.Y - 2, at.Width + 4, at.Depth + 4), shortest.Outside);
+                entries[id] = new SpotEntry(new GridRectangle(at.X - SquaresBesideAnEntry, at.Y - SquaresBesideAnEntry, at.Width + (2 * SquaresBesideAnEntry), at.Depth + (2 * SquaresBesideAnEntry)), shortest.Outside);
             }
         }
         List<ArrangedFactory> arranged = [];
         Dictionary<string, FixedPlace> fixedPlaces = new(StringComparer.Ordinal);
-        // Per link between factories and item, what it carries: rounded to belts only once it's all added up.
         Dictionary<(string From, string To, string Item), double> factoryRates = [];
         BeltFloor floor = settings.Floor;
         Dictionary<string, GridRectangle> spots = new(StringComparer.Ordinal);
-        // Per link and item, what it carries: rounded to belts only once it's all added up, since a factory's outputs
-        // can reach one station over several lines (2026-11-18: four Manufacturers' 2.5 Singularity Cells a minute to a
-        // drone port were four belts).
         Dictionary<(string From, string To, string Item), double> spotRates = [];
         List<(double X, double Y)> OutlineOf(IEnumerable<string> standing) => [.. standing
             .Select(buildables.GetValueOrDefault)
@@ -156,15 +113,12 @@ internal static class WorldArrangement
             spots.TryAdd(id, grid.SquaresTouching(outline, floor));
             Enter(id, standing, outline);
 
-            // A station or drone port blocks its plots below; a node doesn't.
             fixedPlaces.TryAdd(id, new FixedPlace(id, grid.PlotsTouching(outline), Blocks: false));
             spotRates[(from, to, item)] = spotRates.GetValueOrDefault((from, to, item)) + perMinute;
         }
 
-        // What the arranged factories send to stations and drone ports, per station and item: for the supply lines.
         List<(string From, Supply Station, string Item)> stationRates = [];
 
-        // Per arranged factory and item, the extractors, stations and drone ports that feed it: merged onto belts afterwards.
         Dictionary<(string To, string Item), List<Supply>> supplies = [];
         foreach ((TracedFactory factory, List<(double X, double Y)> outline) in traced)
         {
@@ -179,15 +133,11 @@ internal static class WorldArrangement
                 fixedPlaces[to] = new FixedPlace(to, grid.PlotsTouching(outline), Blocks: true);
             }
 
-            // The sources of what the factory takes in, with the machines they start at. Rounded as the factory page
-            // shows them, and left out when they round to nothing, as when the arrangement read the page's inputs (#54).
             foreach (IncomingItem input in readings is null ? [] : SnapshotHandovers.Of(inSnapshot, factory, readings).Inputs)
             {
                 string item = input.Item.Id;
                 foreach ((IncomingSource source, double perMinute) in SnapshotAnalysis.Shown(input.Sources, source => source.PerMinute))
                 {
-                    // A node's extractor, a station or a drone port feeding a factory being arranged: merged with the
-                    // others that bring it the item.
                     if (chosen.Contains(to) && source is { Kind: InputSourceKind.Building, Id.Id: { } building } && IsSpot(building)
                         && buildables.GetValueOrDefault(building)?.Position is { } position)
                     {
@@ -196,8 +146,6 @@ internal static class WorldArrangement
                         Feeds(building, to);
                     }
 
-                    // Machines no factory owns, or a factory outside the area, feeding a factory being arranged: like a
-                    // node's extractor, from a spot at the machine nearest the factory (decided 2026-11-25).
                     bool fromOutside = source is { Kind: InputSourceKind.Factory, Owner: { } supplier } && supplier != factoryId
                         && !chosen.Contains(supplier.ToString());
                     if (chosen.Contains(to) && (source.Kind == InputSourceKind.NoFactory || fromOutside))
@@ -214,7 +162,6 @@ internal static class WorldArrangement
 
                     string? from = source is { Kind: InputSourceKind.Factory, Owner: { } other } && other != factoryId ? other.ToString() : null;
 
-                    // Only links that touch a factory being arranged change with the arrangement.
                     if (from is null || !(chosen.Contains(to) || chosen.Contains(from)))
                     {
                         continue;
@@ -225,8 +172,6 @@ internal static class WorldArrangement
             }
         }
 
-        // Extractors, stations and drone ports feeding a factory one item share belts up to the top belt's capacity
-        // (decided 2026-11-18): each shared belt starts at a lift over the buildings it merges.
         foreach (((string to, string item), List<Supply> feeding) in supplies)
         {
             foreach (IReadOnlyList<Supply> merged in SupplyBelts.Merge(feeding, fluids.Contains(ItemId.Of(item)) ? pipe : belt))
@@ -236,9 +181,6 @@ internal static class WorldArrangement
             }
         }
 
-        // What the arranged factories send to stations and drone ports, merged the same way (decided 2026-11-18): a
-        // shared belt leaves the factory and goes down a lift over the stations it serves. A factory's outputs can reach
-        // one station over several lines, so each station's rate is added up first.
         foreach ((TracedFactory factory, _) in traced.Where(entry => readings is not null && chosen.Contains(entry.Traced.Factory.Id.ToString())))
         {
             string from = factory.Factory.Id.ToString();
@@ -268,13 +210,11 @@ internal static class WorldArrangement
             }
         }
 
-        // Every station keeps its plots, whether or not it feeds a factory.
         foreach (BuildableDocument station in snapshot.Buildables.Where(buildable => buildable.BuildableKind == BuildableKind.Station && buildable.Position is not null))
         {
             fixedPlaces[station.Id] = new FixedPlace(station.Id, grid.PlotsTouching([.. Outline(station, footprints)]), Blocks: true);
         }
 
-        // Every machine no factory owns that reaches into the area keeps its plots, as a station does (decided 2026-11-25).
         HashSet<string> owned = [.. traced.SelectMany(entry => entry.Traced.Members.Machines.Select(machine => machine.Id))];
         foreach (BuildableDocument machine in snapshot.Buildables.Where(buildable => buildable.Position is not null && !owned.Contains(buildable.Id)
             && world.Find(BuildableId.Of(buildable.Id)) is Machine or Consumer { IsGenerator: true }))
@@ -286,15 +226,12 @@ internal static class WorldArrangement
             }
         }
 
-        // Where the player keeps factories out, as places that stay and block.
         foreach ((WorldRectangle exclusion, int index) in settings.Exclusions.Select((exclusion, index) => (exclusion, index)))
         {
             string id = $"exclusion.{index}";
             fixedPlaces[id] = new FixedPlace(id, grid.PlotsTouching([(exclusion.X0, exclusion.Y0), (exclusion.X1, exclusion.Y1)]), Blocks: true);
         }
 
-        // Each link's belts and pipes, item by item, each filled up to the top tier's capacity: what they carry, and how
-        // many there are.
         Dictionary<(string From, string To), IReadOnlyList<BeltLoadDocument>> loads = [];
         List<ArrangementLink> LinksOf(Dictionary<(string From, string To, string Item), double> rates, int weightPercent)
         {
@@ -318,9 +255,6 @@ internal static class WorldArrangement
 
         IReadOnlyList<ItemSupplyDocument>? lines = settings.SupplyLines ? SuppliesOf() : null;
 
-        // Supply lines (decided 2026-11-18, BR-S): per item, everything that brings it and everything that takes it, on
-        // the floor. The extractors, stations and drone ports bringing an item merge onto belts as before, but whichever
-        // factories they feed; a factory brings what it sends to the others, and a station takes what it's sent.
         List<ItemSupplyDocument> SuppliesOf()
         {
             Dictionary<string, Dictionary<string, double>> sources = [];
@@ -382,7 +316,6 @@ internal static class WorldArrangement
             })];
         }
 
-        // On plots the roads come with them: no gap besides them. On footprints the roads are the gaps.
         (int gapX, int gapY) = settings.Gaps;
         var problem = new ArrangementProblem(
             arranged,
@@ -394,7 +327,6 @@ internal static class WorldArrangement
             settings.Together);
         return new MadeArrangement(problem, grid, spots, loads, lines, entries);
 
-        // Of some machines, the one standing nearest the middle of a factory's outline; none without a position.
         BuildableDocument? Nearest(IEnumerable<string> machines, List<(double X, double Y)> outline)
         {
             double x = (outline.Min(point => point.X) + outline.Max(point => point.X)) / 2;
@@ -406,12 +338,10 @@ internal static class WorldArrangement
                 .MinBy(machine => Math.Pow(machine.Position!.X - x, 2) + Math.Pow(machine.Position.Y - y, 2));
         }
 
-        // A node's extractor, or a station or drone port: what a belt may go down to at its spot.
         bool IsSpot(string id) => world.Find(BuildableId.Of(id)) is Provider || IsStation(id);
         bool IsStation(string id) => buildables.GetValueOrDefault(id) is { BuildableKind: BuildableKind.Station };
     }
 
-    /// <summary>Whether an outline's middle is inside the area.</summary>
     private static bool Inside(List<(double X, double Y)> outline, WorldRectangle area)
     {
         double x = (outline.Min(point => point.X) + outline.Max(point => point.X)) / 2;
@@ -419,11 +349,9 @@ internal static class WorldArrangement
         return x >= area.X0 && x <= area.X1 && y >= area.Y0 && y <= area.Y1;
     }
 
-    /// <summary>How long a way is, seen from above, in centimetres.</summary>
     private static double Length(IReadOnlyList<WorldPoint> way) =>
         way.Zip(way.Skip(1), (a, b) => Math.Abs(b.X - a.X) + Math.Abs(b.Y - a.Y)).Sum();
 
-    /// <summary>Whether the rectangle around an outline reaches into an area at all.</summary>
     private static bool Touches(List<(double X, double Y)> outline, WorldRectangle area) =>
         outline.Min(point => point.X) <= area.X1 && outline.Max(point => point.X) >= area.X0
         && outline.Min(point => point.Y) <= area.Y1 && outline.Max(point => point.Y) >= area.Y0;
@@ -431,10 +359,6 @@ internal static class WorldArrangement
     private static WorldRectangle Around(List<(double X, double Y)> points) =>
         new(points.Min(point => point.X), points.Min(point => point.Y), points.Max(point => point.X), points.Max(point => point.Y));
 
-    /// <summary>
-    /// The points that outline a buildable seen from above, in centimetres: a belt's or pipe's curve, the corners of
-    /// its footprint turned by its yaw, or else where it stands; none without a position.
-    /// </summary>
     private static IEnumerable<(double X, double Y)> Outline(BuildableDocument buildable, Dictionary<string, FootprintDocument> footprints)
     {
         if (buildable.Curve is { Count: > 0 } curve)
@@ -462,7 +386,6 @@ internal static class WorldArrangement
         return corners.Select(corner => (position.X + (corner.X * cos) - (corner.Y * sin), position.Y + (corner.X * sin) + (corner.Y * cos)));
     }
 
-    /// <summary>The top belt's and the top pipe's capacity per minute among the tiers the snapshot knows.</summary>
     private static (double Belt, double Pipe) TopCapacities(SnapshotDocument snapshot)
     {
         double belt = snapshot.TransportTiers.Where(tier => tier.BuildableKind == BuildableKind.BeltOrLift).Select(tier => (double)tier.CapacityPerMinute).DefaultIfEmpty(1200).Max();

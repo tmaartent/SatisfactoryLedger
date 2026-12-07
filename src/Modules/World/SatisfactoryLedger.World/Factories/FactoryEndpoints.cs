@@ -50,7 +50,6 @@ internal static class FactoryEndpoints
             .WithName("TraceFactories")
             .WithSummary("Every factory of the snapshot's world, traced in this snapshot, oldest first; each machine says who owns it (BR-W3, BR-W5, BR-W11)");
 
-        // A POST that stores nothing: a selection can hold hundreds of ids, too many for a query string.
         world.MapPost("/snapshots/{id:guid}/factory-preview", PreviewAsync)
             .WithName("PreviewFactory")
             .WithSummary("What chosen machines would make a factory in this snapshot, before it's saved: the logistics it would own and its outputs and inputs (BR-W3, BR-W4)");
@@ -67,7 +66,6 @@ internal static class FactoryEndpoints
             return TypedResults.NotFound();
         }
 
-        // What crosses now, once the snapshot's analysis is stored; the preview doesn't ask for one.
         StoredAnalysis? stored = await db.Analyses.AsNoTracking().SingleOrDefaultAsync(analysis => analysis.SnapshotId == id, cancellationToken);
         AnalysisDocument? analysis = stored is { IsCurrent: true, Content: { } content } ? AnalysisDocument.FromJson(content) : null;
         return TypedResults.Ok(FactoryTraces.Preview(snapshot.Value.Document, request.Machines ?? [], analysis));
@@ -147,7 +145,6 @@ internal static class FactoryEndpoints
         return TypedResults.NoContent();
     }
 
-    /// <summary>The problem for an outcome that isn't a factory defined or edited.</summary>
     private static ProblemHttpResult ProblemOf(DefineFactoryOutcome outcome, string name, string? world) => outcome switch
     {
         DefineFactoryOutcome.UnknownWorld => Problem(StatusCodes.Status422UnprocessableEntity, UnknownWorldCode,
@@ -198,7 +195,6 @@ internal static class FactoryEndpoints
         return TypedResults.Ok(FactoryTraces.TraceAll(snapshot.Value.Document, factories));
     }
 
-    /// <param name="extra">More machine-readable fields next to <c>code</c>, so a client doesn't have to parse <c>detail</c>.</param>
     private static ProblemHttpResult Problem(int status, string code, string title, string detail, params (string Name, object? Value)[] extra)
     {
         Dictionary<string, object?> extensions = new() { ["code"] = code };

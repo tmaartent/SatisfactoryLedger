@@ -7,7 +7,7 @@ using static SatisfactoryLedger.World.Tests.TestWorldSnapshot;
 
 namespace SatisfactoryLedger.World.Tests;
 
-/// <summary>Generators in a stored snapshot (BR-A8): the fuel they burn, and what that takes and leaves per minute.</summary>
+[Trait("Rule", "BR-A8")]
 public class GeneratorSnapshotTests
 {
     private static Generation GenerationOf(string id) =>
@@ -32,7 +32,6 @@ public class GeneratorSnapshotTests
     [Fact]
     public void A_coal_generator_on_compacted_coal_burns_fifty_sevenths_a_minute_exactly()
     {
-        // 75 MW for 630 MJ per item: 75 × 60 ÷ 630 = 50/7.
         Assert.Equal(Rate.Of(50, 7), GenerationOf(CoalGenerator).Burns);
     }
 
@@ -45,9 +44,9 @@ public class GeneratorSnapshotTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A17")]
     public void A_nuclear_plant_holding_50_rods_counts_its_fuel_as_stocked_but_not_its_few_minutes_of_water()
     {
-        // 50 rods at 0.2 a minute last 250 minutes; 50 m³ of water at 240 a minute, 12.5 seconds (BR-A17).
         var plant = Assert.IsType<FlowMachine>(
             WithGenerators.ToFlowNetwork().Nodes.Single(node => node.Id == BuildableId.Of(NuclearPlant)));
 

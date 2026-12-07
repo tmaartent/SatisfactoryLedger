@@ -13,7 +13,6 @@ using Wolverine;
 
 namespace SatisfactoryLedger.World.Tracing;
 
-/// <summary>Where a shortage or an output blockage starts (decided 2026-11-20), over a snapshot's stored analysis.</summary>
 internal static class TraceEndpoints
 {
     public static RouteGroupBuilder MapTraceEndpoints(this RouteGroupBuilder world)

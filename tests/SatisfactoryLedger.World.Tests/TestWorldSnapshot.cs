@@ -6,7 +6,6 @@ using SatisfactoryLedger.World.Snapshots;
 
 namespace SatisfactoryLedger.World.Tests;
 
-/// <summary>The test world (Fixtures/Development.sav) as a stored snapshot, with the recipes it uses.</summary>
 internal static class TestWorldSnapshot
 {
     public static readonly CatalogRecipe IngotIron =
@@ -21,14 +20,11 @@ internal static class TestWorldSnapshot
     public static readonly CatalogRecipe PackagedWater =
         new("Recipe_PackagedWater_C", "Build_Packager_C", 2, [new("Desc_Water_C", 2), new("Desc_FluidCanister_C", 2)], [new("Desc_PackagedWater_C", 2)]);
 
-    /// <summary>In the later save (Generators.sav): a packager unpacks turbofuel for the fuel generator.</summary>
     public static readonly CatalogRecipe UnpackageTurboFuel =
         new("Recipe_UnpackageTurboFuel_C", "Build_Packager_C", 6, [new("Desc_TurboFuel_C", 2)], [new("Desc_LiquidTurboFuel_C", 2), new("Desc_FluidCanister_C", 2)]);
 
-    /// <summary>The constructor's one box in 3D: 8 by 10 metres and 10 metres high, not turned or moved.</summary>
     public static readonly CatalogVolume ConstructorVolume = new(-400, -500, 0, 400, 500, 1000, 0, 0, 0, 1, 0, 0, 0);
 
-    /// <summary>What the Catalog says, with values as the game's Docs file has them. The Mk.2 belt isn't in the test world.</summary>
     public static readonly CatalogCopy Catalog = new(
         [IngotIron, IronPlate, IronRod, PackagedWater, UnpackageTurboFuel],
         [new("Build_MinerMk1_C", 1, 1), new("Build_WaterPump_C", 2, 1)],
@@ -48,7 +44,6 @@ internal static class TestWorldSnapshot
             new("Build_SmelterMk1_C", -250, -500, 250, 500, []), new("Build_ConstructorMk1_C", -400, -500, 400, 500, [ConstructorVolume]),
             new("Build_AssemblerMk1_C", -500, -750, 500, 750, []),
         ],
-        // As the Docs file has them: power, litres of water per MJ, and per fuel its energy (per item, or per m³).
         [
             new("Build_GeneratorNuclear_C", 2500, 1.6m,
                 [new("Desc_NuclearFuelRod_C", 750_000, "Desc_Water_C", "Desc_NuclearWaste_C", 50)]),
@@ -62,21 +57,14 @@ internal static class TestWorldSnapshot
 
     public static readonly SavedWorld Saved = Read();
 
-    /// <summary>Stored and read back, as the database does with it.</summary>
     public static SnapshotDocument Document { get; } = Stored(Catalog);
 
-    /// <summary>
-    /// The test world's analysis as the database stores it (ADR-0017), read from a fixture instead of running the solver
-    /// (issue #47). World.Simulation.Tests guards that the solver still computes it.
-    /// </summary>
     public static AnalysisDocument TestWorldAnalysis => LazyTestWorldAnalysis.Value;
 
     public static SnapshotDocument Stored(CatalogCopy catalog) => SnapshotDocument.FromJson(SnapshotDocument.Create(Saved, catalog).ToJson());
 
-    /// <summary>The same world saved later, with a nuclear plant, a coal generator and a fuel generator (Fixtures/Generators.sav).</summary>
     public static SnapshotDocument WithGenerators { get; } = SnapshotDocument.FromJson(SnapshotDocument.Create(Read("Fixtures/Generators.sav"), Catalog).ToJson());
 
-    /// <summary>The analysis of the world with generators, as stored; guarded like <see cref="TestWorldAnalysis"/>.</summary>
     public static AnalysisDocument WithGeneratorsAnalysis => LazyWithGeneratorsAnalysis.Value;
 
     public const string TestWorldAnalysisFixture = "Fixtures/TestWorldAnalysis.json";
@@ -97,7 +85,6 @@ internal static class TestWorldSnapshot
     public static readonly string WaterExtractor = Id("Build_WaterPump_C_2147271168");
     public static readonly string Packager = Id("Build_Packager_C_2147260704");
 
-    // Read when first asked for, so the guard that writes a missing fixture can still use the rest of this class.
     private static readonly Lazy<AnalysisDocument> LazyTestWorldAnalysis = new(() => StoredAnalysis(TestWorldAnalysisFixture));
     private static readonly Lazy<AnalysisDocument> LazyWithGeneratorsAnalysis = new(() => StoredAnalysis(WithGeneratorsAnalysisFixture));
 
@@ -111,7 +98,6 @@ internal static class TestWorldSnapshot
         return SaveFileReader.Read(file);
     }
 
-    /// <summary>The same snapshot with one buildable taken out, as if it were rebuilt or not built yet.</summary>
     public static SnapshotDocument Without(string id) => Document with
     {
         Buildables = [.. Document.Buildables.Where(buildable => buildable.Id != id)],

@@ -10,10 +10,7 @@ using static SatisfactoryLedger.World.Tests.TestWorldSnapshot;
 
 namespace SatisfactoryLedger.World.Tests;
 
-/// <summary>
-/// What a factory takes in per item, and where it comes from (decided 2026-11-11), in the test world. Constructor C,
-/// clocked at 75%, takes 22.5 ingots a minute: 12.5 from smelter A, 10 from smelter B.
-/// </summary>
+[Trait("Rule", "BR-A19")]
 public class FactoryInputsTests
 {
     private static StoredFactory Factory(SnapshotDocument snapshot, string name, params string[] machines) => new()
@@ -64,9 +61,6 @@ public class FactoryInputsTests
     [Fact]
     public void Two_miners_merging_onto_one_belt_are_two_sources()
     {
-        // miner A → a ─┐
-        //              merge → ore → smelter → ingots → box
-        // miner B → b ─┘
         static BuildableId Saved(string name) => BuildableId.Of(Id(name));
         SavedProvider Miner(string name) => new(Saved(name), "Build_MinerMk1_C", "BP_ResourceNode35", ClockSpeed.Percent(100), "Desc_OreIron_C");
         SavedLogistics Belt(string name) => new(Saved(name), "Build_ConveyorBeltMk1_C", LogisticsKind.Belt);
@@ -86,7 +80,6 @@ public class FactoryInputsTests
             ],
             []);
         SnapshotDocument snapshot = SnapshotDocument.FromJson(SnapshotDocument.Create(saved, TestWorldSnapshot.Catalog).ToJson());
-        // The merger takes 15 a minute from each miner; the smelter runs at full speed.
         AnalysisDocument analysis = new TestAnalysis()
             .Running(Id("smelter"))
             .Into(Id("a"), Ore, 15).Into(Id("b"), Ore, 15).Into(Id("ore"), Ore, 30).Into(Id("ingots"), Ingot, 30)
@@ -102,8 +95,6 @@ public class FactoryInputsTests
     [Fact]
     public void It_is_not_short_when_its_sources_have_the_rest_to_spare_and_the_line_has_room_for_it()
     {
-        // miner → ore → smelter → dead end: the smelter's ingots can't leave, so it stands still and no ore arrives;
-        // but the miner has ore to spare and the belt room for it, so at 100% it would get what it needs.
         static BuildableId Saved(string name) => BuildableId.Of(Id(name));
         var saved = new SavedWorld(
             new SaveInfo("Standing still", 517554, new DateTime(2026, 11, 11, 0, 0, 0, DateTimeKind.Utc)),
@@ -119,7 +110,6 @@ public class FactoryInputsTests
             ],
             []);
         SnapshotDocument snapshot = SnapshotDocument.FromJson(SnapshotDocument.Create(saved, TestWorldSnapshot.Catalog).ToJson());
-        // The smelter can't get its ingots away, so it stands still and the miner delivers nothing.
         AnalysisDocument analysis = new TestAnalysis().Blocked(Id("smelter"), Ingot, 0).Unused(Id("miner"), Ore, 60, 0).Build();
         StoredFactory smelting = Factory(snapshot, "Smelting", Id("smelter"));
 
@@ -132,9 +122,6 @@ public class FactoryInputsTests
     [Fact]
     public void It_is_not_short_of_what_overflows_into_a_sink_over_a_merger()
     {
-        // miner → line → split → (to A → smelter A, to B → smelter B, overflow → merge → into sink → sink). The split
-        // shares the miner's 60 three ways, so smelter A, the factory, gets less than its 30; what overflows into the
-        // sink could come to it instead. Smelter B is no factory's, so the line is shared and the sink outside.
         static BuildableId Saved(string name) => BuildableId.Of(Id(name));
         static SavedLogistics Belt(string name) => new(Saved(name), "Build_ConveyorBeltMk2_C", LogisticsKind.Belt);
         static SavedMachine Smelter(string name) => new(Saved(name), "Build_SmelterMk1_C", "Recipe_IngotIron_C", ClockSpeed.Percent(100), 1);
@@ -159,7 +146,6 @@ public class FactoryInputsTests
             ],
             []);
         SnapshotDocument snapshot = SnapshotDocument.FromJson(SnapshotDocument.Create(saved, TestWorldSnapshot.Catalog).ToJson());
-        // The split shares the miner's 60 three ways: 20 for each smelter, 20 into the sink.
         AnalysisDocument analysis = new TestAnalysis()
             .Starved(Id("smelter A"), Ore, 2.0 / 3).Starved(Id("smelter B"), Ore, 2.0 / 3)
             .Into(Id("line"), Ore, 60).Into(Id("to A"), Ore, 20).Into(Id("to B"), Ore, 20).Into(Id("overflow"), Ore, 20).Into(Id("into sink"), Ore, 20)
@@ -175,8 +161,6 @@ public class FactoryInputsTests
     [Fact]
     public void A_sink_on_an_overflow_that_carries_nothing_has_nothing_to_give()
     {
-        // miner → line → smart split → (any: main → split → three smelters; overflow: spill → sink). The three smelters
-        // would take 90 a minute and take all the miner's 60, so nothing overflows: the sink has nothing they could get.
         static BuildableId Saved(string name) => BuildableId.Of(Id(name));
         static SavedLogistics Belt(string name) => new(Saved(name), "Build_ConveyorBeltMk2_C", LogisticsKind.Belt);
         static SavedMachine Smelter(string name) => new(Saved(name), "Build_SmelterMk1_C", "Recipe_IngotIron_C", ClockSpeed.Percent(100), 1);
@@ -204,7 +188,6 @@ public class FactoryInputsTests
 
         var saved = new SavedWorld(new SaveInfo("Nothing spills", 517554, new DateTime(2026, 11, 11, 0, 0, 0, DateTimeKind.Utc)), buildables, connections, []);
         SnapshotDocument snapshot = SnapshotDocument.FromJson(SnapshotDocument.Create(saved, TestWorldSnapshot.Catalog).ToJson());
-        // The three smelters share the miner's 60: 20 each, and nothing spills.
         AnalysisDocument analysis = new TestAnalysis()
             .Starved(Id("smelter 1"), Ore, 2.0 / 3).Starved(Id("smelter 2"), Ore, 2.0 / 3).Starved(Id("smelter 3"), Ore, 2.0 / 3)
             .Into(Id("line"), Ore, 60).Into(Id("main"), Ore, 60).Into(Id("to 1"), Ore, 20).Into(Id("to 2"), Ore, 20).Into(Id("to 3"), Ore, 20)
@@ -217,11 +200,6 @@ public class FactoryInputsTests
         Assert.True(ore.Short > 0, $"it takes {ore.Now} of {ore.AtFullSpeed}");
     }
 
-    /// <summary>
-    /// platform → in → [box →  on →] smelter → dead end: the smelter stands still, so it takes less than its 30 a
-    /// minute; a Freight Platform has spare as far as its stock, and that of the containers on its line, lasts 30
-    /// minutes at the higher rate (decided 2026-11-11).
-    /// </summary>
     private static FactoryInput OreFromAPlatform(decimal onPlatform, decimal inBox)
     {
         static BuildableId Saved(string name) => BuildableId.Of(Id(name));
@@ -249,7 +227,6 @@ public class FactoryInputsTests
             ],
             []);
         SnapshotDocument snapshot = SnapshotDocument.FromJson(SnapshotDocument.Create(saved, TestWorldSnapshot.Catalog).ToJson());
-        // The smelter can't get its ingots away, so it stands still and the platform delivers nothing.
         AnalysisDocument analysis = new TestAnalysis().Blocked(Id("smelter"), Ingot, 0).Build();
         StoredFactory smelting = Factory(snapshot, "Smelting", Id("smelter"));
         return Assert.Single(SnapshotAnalysis.ForFactory(snapshot, smelting, analysis, [smelting])!.Input);
@@ -264,7 +241,6 @@ public class FactoryInputsTests
     [Fact]
     public void A_platform_has_to_spare_only_what_its_stock_keeps_up_for_half_an_hour()
     {
-        // 300 ore last half an hour at 10 a minute: 20 of the smelter's 30 can't come.
         Assert.Equal(20, OreFromAPlatform(onPlatform: 300, inBox: 0).Short, 2);
     }
 
@@ -277,8 +253,6 @@ public class FactoryInputsTests
     [Fact]
     public void At_100_percent_it_needs_from_outside_only_what_its_own_machines_do_not_make()
     {
-        // Smelter A's ingots reach constructor C over the line smelter B shares, so ingots are an input; but A makes 30
-        // a minute at 100% and C takes 22.5, so none are needed from outside.
         StoredFactory smeltAndPress = Factory(Document, "Smelt and press", SmelterA, ConstructorC);
 
         FactoryInput ingots = Input(smeltAndPress, "Desc_IronIngot_C", smeltAndPress);

@@ -3,11 +3,6 @@ using SatisfactoryLedger.World.Domain.Arrangement;
 
 namespace SatisfactoryLedger.World.Arrangement;
 
-/// <summary>An arrangement's problem as made from a world, with what the analysis service needs besides to route its belts.</summary>
-/// <param name="Spots">Where the nodes' extractors, stations and drone ports stand, in squares.</param>
-/// <param name="Loads">Per link, what each of its belts and pipes carries, in the order the router numbers them.</param>
-/// <param name="Supplies">Per item, what brings it and what takes it, to route as supply lines; null without them.</param>
-/// <param name="Entries">For spots outside the area, where their existing belts come into it.</param>
 internal sealed record MadeArrangement(
     ArrangementProblem Problem,
     ArrangementGrid Grid,
@@ -16,7 +11,6 @@ internal sealed record MadeArrangement(
     IReadOnlyList<ItemSupplyDocument>? Supplies,
     IReadOnlyDictionary<string, SpotEntry> Entries)
 {
-    /// <summary>The problem as the analysis service receives it, with how long the solver may take and the floor to route belts on.</summary>
     public ArrangementProblemDocument ToDocument(int seconds, BeltFloor floor)
     {
         ArgumentNullException.ThrowIfNull(floor);

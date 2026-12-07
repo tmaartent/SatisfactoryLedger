@@ -6,7 +6,8 @@ using static SatisfactoryLedger.World.Tests.TestWorldSnapshot;
 
 namespace SatisfactoryLedger.World.Tests;
 
-/// <summary>The stored factories of a world, matched in one of its snapshots (BR-W5, BR-W11).</summary>
+[Trait("Rule", "BR-W5")]
+[Trait("Rule", "BR-W11")]
 public class SnapshotFactoriesTests
 {
     private static StoredMachine Machine(string id) => StoredMachine.From(Document.Buildables.Single(buildable => buildable.Id == id));
@@ -225,7 +226,6 @@ public class SnapshotFactoriesTests
 
     private static BuildableDocument Find(string id) => Document.Buildables.Single(buildable => buildable.Id == id);
 
-    /// <summary>The snapshot with one buildable replaced by another, connected the same way.</summary>
     private static SnapshotDocument Replaced(BuildableDocument old, BuildableDocument replacement)
     {
         string Swap(string id) => id == old.Id ? replacement.Id : id;

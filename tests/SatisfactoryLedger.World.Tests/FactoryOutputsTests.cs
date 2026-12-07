@@ -11,11 +11,7 @@ using static SatisfactoryLedger.World.Tests.TestWorldSnapshot;
 
 namespace SatisfactoryLedger.World.Tests;
 
-/// <summary>
-/// Where a factory's output goes, what its receivers would take, and what can't leave (BR-A18), in the test world.
-/// Smelter A makes ingots for constructor C, which smelter B feeds too; in the model, A is output blocked at 12.5 of
-/// its 30 a minute, and C, clocked at 75%, takes 22.5.
-/// </summary>
+[Trait("Rule", "BR-A18")]
 public class FactoryOutputsTests
 {
     private static StoredFactory Factory(SnapshotDocument snapshot, string name, params string[] machines) => new()
@@ -51,14 +47,12 @@ public class FactoryOutputsTests
     [Fact]
     public void Its_receivers_would_take_what_their_recipes_ask_for_at_100_percent_whatever_else_feeds_them()
     {
-        // Constructor C asks 30 ingots a minute at 100% clock; at its 75%, 22.5. Smelter B brings 10 of those.
         Assert.Equal(22.5, Ingots(Smelting, Plates).ReceiversNeed);
     }
 
     [Fact]
     public void Its_receivers_get_the_rest_from_others_and_are_short_of_nothing_when_that_covers_their_need()
     {
-        // Constructor C takes 22.5 a minute: 12.5 from smelter A, 10 from smelter B.
         FactoryOutput ingots = Ingots(Smelting, Plates);
 
         Assert.Equal((10.0, 0.0), (ingots.OthersBring, ingots.Short));
@@ -84,7 +78,6 @@ public class FactoryOutputsTests
     [Fact]
     public void A_generator_it_feeds_would_take_its_fuel()
     {
-        // In the later save a packager unpacks turbofuel for the fuel generator: 250 MW of 2,000 MJ a cubic metre.
         StoredFactory unpacking = Factory(WithGenerators, "Unpacking", TurbofuelPackager);
 
         FactoryOutput turbofuel = SnapshotAnalysis.ForFactory(WithGenerators, unpacking, WithGeneratorsAnalysis, [unpacking])!.Output
@@ -96,8 +89,6 @@ public class FactoryOutputsTests
     [Fact]
     public void What_its_producers_make_for_its_own_machines_only_is_no_output()
     {
-        // box → in → packager → (fuel → generator, cans → sink): the packager unpacks turbofuel for the factory's own
-        // fuel generator, so only its empty canisters leave.
         var saved = new SavedWorld(
             new SaveInfo("Unpacking", 517554, new DateTime(2026, 11, 11, 0, 0, 0, DateTimeKind.Utc)),
             [
@@ -126,7 +117,6 @@ public class FactoryOutputsTests
     [Fact]
     public void What_goes_into_a_portal_goes_to_a_consumer_named_after_its_building()
     {
-        // box → ore → smelter → ingots → portal.
         var saved = new SavedWorld(
             new SaveInfo("Portal", 517554, new DateTime(2026, 11, 11, 0, 0, 0, DateTimeKind.Utc)),
             [
@@ -145,7 +135,6 @@ public class FactoryOutputsTests
             ],
             []);
 
-        // The smelter runs at full speed: its 30 ingots a minute go into the portal.
         TestAnalysis analysis = new TestAnalysis().Running(Id("smelter")).Into(Id("ingots"), "Desc_IronIngot_C", 30);
 
         OutputDestination destination = Assert.Single(Assert.Single(OutputOf(saved, analysis, "smelter")).Destinations);
@@ -156,8 +145,6 @@ public class FactoryOutputsTests
     [Fact]
     public void What_its_own_machines_take_of_an_item_that_leaves_is_not_what_it_could_make_more()
     {
-        // box → ore → smelter → ingots → split → (to constructor → constructor at 50% → plates → sink, spare → sink):
-        // the smelter makes 30 ingots a minute, its own constructor takes 15, so 15 can leave at most.
         var saved = new SavedWorld(
             new SaveInfo("Own use", 517554, new DateTime(2026, 11, 11, 0, 0, 0, DateTimeKind.Utc)),
             [
@@ -192,7 +179,6 @@ public class FactoryOutputsTests
 
     private static BuildableId Saved(string name) => BuildableId.Of(TestWorldSnapshot.Id(name));
 
-    /// <summary>A hand-built world with its hand-built analysis, and the output of a factory of the named machines in it.</summary>
     private static IReadOnlyList<FactoryOutput> OutputOf(SavedWorld saved, TestAnalysis analysis, params string[] machines)
     {
         SnapshotDocument snapshot = SnapshotDocument.FromJson(SnapshotDocument.Create(saved, TestWorldSnapshot.Catalog).ToJson());
@@ -203,7 +189,6 @@ public class FactoryOutputsTests
     [Fact]
     public void A_drone_port_its_belt_brings_all_the_fuel_its_drones_burn_is_short_of_nothing()
     {
-        // A packager makes packaged turbofuel onto the belt into a drone port, where one drone refuels: 5/3 a minute.
         const string PackagedTurbofuel = "Desc_TurboFuel_C";
         string tank = Id("Build_PipeStorageTank_C_1"), pipe = Id("Build_Pipeline_C_1"), canisters = Id("Build_StorageContainerMk2_C_1");
         string canisterBelt = Id("Build_ConveyorBeltMk1_C_1"), packager = Id("Build_Packager_C_1"), fuelBelt = Id("Build_ConveyorBeltMk1_C_2");
@@ -241,11 +226,9 @@ public class FactoryOutputsTests
             Recipes = [.. TestWorldSnapshot.Catalog.Recipes, new CatalogRecipe(
                 "Recipe_PackagedTurboFuel_C", "Build_Packager_C", 6, [new("Desc_LiquidTurboFuel_C", 2), new("Desc_FluidCanister_C", 2)], [new(PackagedTurbofuel, 2)])],
             Items = [.. TestWorldSnapshot.Catalog.Items, new CatalogItem(PackagedTurbofuel, "Packaged Turbofuel", false)],
-            // A trip of 3 km costs 24,000 + 6 × 6,000 MJ: 60,000 MJ every 5 minutes, of fuel with 7,200 MJ an item.
             DronePorts = [new CatalogDronePort("Build_DroneStation_C", 24_000, 6, [new(PackagedTurbofuel, 7_200)])],
         };
         SnapshotDocument snapshot = SnapshotDocument.FromJson(SnapshotDocument.Create(saved, catalog).ToJson());
-        // The packager runs at the port's pace: the 5/3 a minute its drone burns goes over the belt.
         AnalysisDocument analysis = new TestAnalysis().Into(fuelBelt, PackagedTurbofuel, 5.0 / 3).Build();
         StoredFactory fuel = Factory(snapshot, "Drone fuel", packager);
 

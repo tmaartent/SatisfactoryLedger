@@ -3,10 +3,6 @@ using SatisfactoryLedger.World.Snapshots;
 
 namespace SatisfactoryLedger.World.Map;
 
-/// <summary>
-/// Everything of a snapshot the map draws, where it stands and which way it faces (ADR-0020). A snapshot imported
-/// before version 5 has no curves, headings or footprints: its belts are missing and its buildings face along x.
-/// </summary>
 internal static class WorldMap
 {
     public static WorldMapResponse For(SnapshotDocument snapshot)

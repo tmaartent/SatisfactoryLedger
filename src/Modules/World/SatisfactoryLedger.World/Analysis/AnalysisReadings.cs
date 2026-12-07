@@ -6,10 +6,6 @@ using DomainLimit = SatisfactoryLedger.World.Domain.Flow.Objects.MachineLimit;
 
 namespace SatisfactoryLedger.World.Analysis;
 
-/// <summary>
-/// A snapshot's stored analysis as every finding and trace reads it (decided 2026-11-26): the one place that turns the
-/// stored document into <see cref="FlowReadings"/>.
-/// </summary>
 internal static class AnalysisReadings
 {
     public static FlowReadings Of(WorldGraph world, AnalysisDocument analysis)
