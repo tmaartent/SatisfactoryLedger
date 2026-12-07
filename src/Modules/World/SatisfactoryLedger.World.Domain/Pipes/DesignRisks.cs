@@ -177,25 +177,32 @@ public static class DesignRisks
         /// <summary>
         /// A full line with no loop back (pp. 11, 13): the network has no loop, its outputs put in a full Mk.2 or more,
         /// it feeds two or more inputs, and this Mk.2 pipe is a trunk every path from the outputs to the inputs passes. The
-        /// first such pipe from the outputs is the network's one hit.
+        /// first such pipe walking out from the outputs is the network's one hit. Not on a gas line: #102 leaves gases out,
+        /// their problems being capacity.
         /// </summary>
-        public bool IsTrunkOfAFullTree(PipePart pipe)
+        public bool IsTrunkOfAFullTree(PipePart pipe) => FullTreeTrunk.Value == pipe.Id;
+
+        /// <summary>The network's full-tree trunk, worked out once: null when it has none.</summary>
+        private Lazy<BuildableId?> FullTreeTrunk => field ??= new(() =>
         {
-            if (pipe is not { IsMk2: true, IsSegment: true, CarriesGas: false } || LinkCount != Parts.Count - 1 || PutIn < FullMk2)
+            if (LinkCount != Parts.Count - 1 || PutIn < FullMk2 || Parts.Any(part => part.CarriesGas))
             {
-                return false;
+                return null;
             }
 
             HashSet<BuildableId> inputs = [.. Ends.Where(end => !end.PutsIn).Select(end => end.Pipe)];
             List<BuildableId> sources = [.. Parts.Where(part => Fed.Contains(part.Id)).Select(part => part.Id)];
-            if (inputs.Count < 2 || sources.Count == 0 || inputs.Contains(pipe.Id))
+            if (inputs.Count < 2 || sources.Count == 0)
             {
-                return false;
+                return null;
             }
 
-            bool Separates(PipePart trunk) => !Reached([.. sources.Where(source => source != trunk.Id)], avoid: trunk.Id).Overlaps(inputs);
-            return Separates(pipe) && Parts.First(part => part is { IsMk2: true, IsSegment: true } && !inputs.Contains(part.Id) && Separates(part)) == pipe;
-        }
+            bool Separates(BuildableId trunk) => !Reached([.. sources.Where(source => source != trunk)], avoid: trunk).Overlaps(inputs);
+            return Walk(sources, avoid: null)
+                .Where(id => ById[id] is { IsMk2: true, IsSegment: true } && !inputs.Contains(id))
+                .Cast<BuildableId?>()
+                .FirstOrDefault(id => Separates(id!));
+        });
 
         private Dictionary<BuildableId, PipePart> ById { get; } = Parts.ToDictionary(part => part.Id);
 
@@ -313,7 +320,10 @@ public static class DesignRisks
         private HashSet<BuildableId> Side(BuildableId start, BuildableId avoid) => Reached([start], avoid);
 
         /// <summary>The pieces reached from <paramref name="starts"/> along the links, never passing <paramref name="avoid"/>.</summary>
-        private HashSet<BuildableId> Reached(List<BuildableId> starts, BuildableId? avoid)
+        private HashSet<BuildableId> Reached(List<BuildableId> starts, BuildableId? avoid) => [.. Walk(starts, avoid)];
+
+        /// <summary>The pieces reached from <paramref name="starts"/>, nearest first, never passing <paramref name="avoid"/>.</summary>
+        private List<BuildableId> Walk(List<BuildableId> starts, BuildableId? avoid)
         {
             HashSet<BuildableId> seen = [.. starts];
             if (avoid is not null)
@@ -327,7 +337,7 @@ public static class DesignRisks
                 reached.AddRange(Touching[reached[next]].Where(seen.Add));
             }
 
-            return [.. reached];
+            return reached;
         }
     }
 }

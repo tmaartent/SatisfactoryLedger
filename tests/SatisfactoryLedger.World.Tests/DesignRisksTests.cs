@@ -163,6 +163,8 @@ public class DesignRisksTests
 
     [Theory]
     [InlineData("6 Wrong", true)]
+    [InlineData("20 Right", true)]
+    [InlineData("21 right", true)]
     [InlineData("30 right", false)]
     public void An_input_whose_own_pipe_dips_more_than_a_metre_below_it_is_fed_from_below(string sign, bool hits)
     {
@@ -174,12 +176,12 @@ public class DesignRisksTests
     [Fact]
     public void A_design_risk_on_a_network_with_only_stations_and_buffers_is_unconnected()
     {
-        // "FFP Idle": a buffer into a freight platform's input from below, nothing built to feed it. Its sign stands
-        // between two such networks; the one whose pipe dips is the other's neighbour.
-        DesignRiskResponse below = Assert.Single(Report.Risks, risk => risk.Kind == DesignRiskKind.FeedPipeBelowTheInput
-            && risk.Machines.All(machine => machine.ClassName == "Build_TrainDockingStationLiquid_C"));
+        // "FFP Idle": buffers into a freight platform's inputs, nothing built to feed them; one of its two networks dips.
+        IReadOnlySet<string> networks = PipeTestWorld.Networks("FFP Idle");
+        List<DesignRiskResponse> below = [.. Report.Risks.Where(risk => risk.Kind == DesignRiskKind.FeedPipeBelowTheInput && networks.Contains(risk.Piece))];
 
-        Assert.True(below.Unconnected);
+        Assert.NotEmpty(below);
+        Assert.All(below, risk => Assert.True(risk.Unconnected));
     }
 
     [Theory]
@@ -188,7 +190,8 @@ public class DesignRisksTests
     public void A_fluid_buffer_on_a_gas_line_is_a_design_risk(string sign, bool hits)
     {
         // The test catalog doesn't know the nitrogen well "7 Wrong" draws from, so its snapshot wouldn't list the gas.
-        IReadOnlySet<string> network = PipeTestWorld.Network(sign);
+        // "7 right" is two builds: the gas line without a buffer, and a water line with one.
+        IReadOnlySet<string> network = PipeTestWorld.Networks(sign);
         DesignRisksResponse report = SnapshotDesignRisks.For(PipeTestWorld.Document with { Gases = ["Desc_NitrogenGas_C"] });
 
         Assert.Equal(hits, report.Risks.Any(risk => risk.Kind == DesignRiskKind.BufferOnAGasLine && network.Contains(risk.Piece)));

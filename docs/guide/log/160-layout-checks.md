@@ -24,7 +24,14 @@ On the pipe test world: "24+32 wrong" hits, "24+32 right" (the loop) and "24+32 
 ## Technical choices to overrule
 
 - **A network fed from below** shows one hit per input whose own pipe dips, as before; the whole-network version (a feed line below an input anywhere) is out of scope (#133).
-- **One hit per full line,** on the first trunk pipe from the outputs, not on every pipe of the trunk.
+- **One hit per full line,** on the first trunk pipe walking out from the outputs, not on every pipe of the trunk.
+- **A full line on a gas line isn't flagged:** #133's table doesn't say, but #102 leaves gases out (their problems are capacity), as the probe did.
+- **One commit for the checks and the fix:** the fix to steps 154 and 156 should have been its own commit; the branch was pushed before the review said so, and rewriting it would take a force-push, which the git guardrail blocks.
+
+## Review
+
+- **Spec:** a snapshot with valves and no pumps counted as knowing valve direction ("every pump says" holds for none): without pumps, the valves tell now. The full-line hit was the first trunk in the snapshot's order, not from the outputs: it walks out from the outputs now. The tests check both "7 right" builds and both "FFP Idle" networks (`PipeTestWorld.Networks`), and more inputs fed from below.
+- **Standards:** the Mk.2 class prefix is named, an end's height is read only for an input, and a network's full-tree trunk is worked out once (`Lazy`). The primer gets the `FromJson` trap.
 
 ## Design
 

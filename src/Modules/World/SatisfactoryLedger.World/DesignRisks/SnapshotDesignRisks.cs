@@ -24,6 +24,9 @@ internal static class SnapshotDesignRisks
 
     private const string IndustrialBuffer = "Build_IndustrialTank_C";
 
+    /// <summary>The start of a Mk.2 pipe's class: with or without its flow indicator.</summary>
+    private const string Mk2Pipe = "Build_PipelineMK2";
+
 
     public static DesignRisksResponse For(SnapshotDocument snapshot)
     {
@@ -78,7 +81,8 @@ internal static class SnapshotDesignRisks
                     && building.Kind != LogisticsKind.PipeNetwork)
                 .Distinct()
                 .Select(end => new PipeEnd(BuildableId.Of(end.Building), BuildableId.Of(end.Pipe), byId[end.Building].BuildableKind == BuildableKind.Station, end.PutsIn, end.PutsIn ? PutsIn(end.Building) : null,
-                    PipeHeadLifts.EndBeside(byId[end.Pipe], byId[end.Building].Position))),
+                    // Only an input's end height is read (a feed pipe below the input).
+                    end.PutsIn ? null : PipeHeadLifts.EndBeside(byId[end.Pipe], byId[end.Building].Position))),
         ];
         return new PipeLayout(
             [.. snapshot.Buildables.Where(buildable => buildable.IsPipePiece).Select(piece => PartOf(piece, carryingGas.Contains(piece.Id)))],
@@ -98,10 +102,20 @@ internal static class SnapshotDesignRisks
     /// </summary>
     private static KnownPipeFacts KnownFacts(SnapshotDocument snapshot) =>
         (snapshot.Pumps is not null ? KnownPipeFacts.PumpDirection : KnownPipeFacts.None)
-        | (snapshot.Buildables.Where(buildable => GameClasses.IsPump(buildable.ClassName)).All(pump => pump.HasPowerConnection is not null)
-            ? KnownPipeFacts.PumpPowerAndValveDirection
-            : KnownPipeFacts.None)
+        | (KnowsPumpPowerAndValves(snapshot) ? KnownPipeFacts.PumpPowerAndValveDirection : KnownPipeFacts.None)
         | (snapshot.Gases is not null ? KnownPipeFacts.Gases : KnownPipeFacts.None);
+
+    /// <summary>
+    /// Whether the snapshot was read with pump power and valve direction (version 16): every pump says whether it has
+    /// power. Without pumps, the valves tell: one read before then says nothing about where it points.
+    /// </summary>
+    private static bool KnowsPumpPowerAndValves(SnapshotDocument snapshot)
+    {
+        List<BuildableDocument> pumps = [.. snapshot.Buildables.Where(buildable => GameClasses.IsPump(buildable.ClassName))];
+        return pumps.Count > 0
+            ? pumps.All(pump => pump.HasPowerConnection is not null)
+            : snapshot.Buildables.Where(buildable => GameClasses.IsValve(buildable.ClassName)).All(valve => valve.PumpsInto is not null);
+    }
 
     /// <summary>A design risk's number as the player reads it: a rate in m³/min, or a count.</summary>
     private static DesignRiskNumber ToResponse(Domain.Pipes.DesignRiskNumber number) => number switch
@@ -136,6 +150,6 @@ internal static class SnapshotDesignRisks
         piece.Kind == LogisticsKind.FluidBuffer && piece.Position is { } at
             ? (at.Z / CentimetresPerMetre) + (piece.ClassName == IndustrialBuffer ? IndustrialBufferMetres : BufferMetres)
             : null,
-        piece.ClassName.StartsWith("Build_PipelineMK2", StringComparison.Ordinal),
+        piece.ClassName.StartsWith(Mk2Pipe, StringComparison.Ordinal),
         piece.Curve is { Count: > 0 } curve ? curve.Min(point => point.Location.Z) / CentimetresPerMetre : null);
 }
