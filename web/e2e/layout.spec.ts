@@ -10,10 +10,6 @@ import {
   whole,
 } from './test';
 
-/**
- * The world map and the 3D view on a phone, a tablet and a desktop (step 95, ADR-0033): what steps 90 to 94 fixed by
- * hand, checked in real browsers. Each test runs once per device in playwright.config.ts.
- */
 test.describe('the world map', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto(pages.map);
@@ -32,7 +28,6 @@ test.describe('the world map', () => {
   });
 
   test('keeps the snapshot picker in view, also with the sidebar collapsed', async ({ page }) => {
-    // Step 90: it hid with the tabs when they collapsed.
     if (!(await touch(page)))
       await page.getByRole('button', { name: 'Collapse the sidebar' }).click();
     await expect(page.locator('app-sidebar section.tab')).toHaveCount(0);
@@ -91,7 +86,6 @@ test.describe('the snapshot picker', () => {
   });
 
   test('says so when the list failed to load, and loads it on Try again', async ({ page }) => {
-    // Step 98: it failed once, as while the API is starting, and the picker stayed greyed out, saying nothing.
     let failures = 1;
     await page.route('**/api/v1/world/snapshots', (route) =>
       failures-- > 0
@@ -100,7 +94,6 @@ test.describe('the snapshot picker', () => {
     );
     await page.goto(pages.start);
 
-    // In a snack bar: inside the picker, as narrow as the rail on a tablet, the words didn't show.
     const snackBar = page.locator('.mat-mdc-snack-bar-container');
     await expect(snackBar).toContainText("couldn't be loaded");
     await inView(page, '.mat-mdc-snack-bar-container');
@@ -115,7 +108,6 @@ test.describe('the 3D view', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto(pages.area);
     await expect(page.locator('.stage canvas')).toBeVisible();
-    // The canvas stands before the world arrives: wait for its machines, or a drag lands on a view still loading.
     await expect(page.locator('.page-header')).toContainText('5 machines');
     await whole(page);
   });
@@ -125,7 +117,6 @@ test.describe('the 3D view', () => {
   });
 
   test('draws on a canvas as big as its stage, at any pixel ratio', async ({ page }) => {
-    // Step 90: on a phone with a pixel ratio of 2.6, the canvas came out twice the stage and the scene off to the side.
     const stage = (await page.locator('.stage').boundingBox())!;
     const canvas = (await page.locator('.stage canvas').boundingBox())!;
 

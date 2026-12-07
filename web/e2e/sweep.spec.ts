@@ -3,11 +3,6 @@ import { Page } from '@playwright/test';
 
 import { expect, pages, phone, test, touch, whole } from './test';
 
-/**
- * Every page on every device, against rules that hold everywhere (step 95, asked 2026-11-24): written once, so a new page
- * needs only its address in the list below. The rules are what most of the touch-screen fixes of steps 90 to 95 were
- * about, without a test of their own.
- */
 const sweep: Record<
   string,
   { path: string; ready: (page: Page) => Promise<void>; fills?: boolean }
@@ -38,16 +33,9 @@ const sweep: Record<
   },
 };
 
-/** What a finger or the mouse acts on. */
 const controls =
   'button, a[href], input, select, textarea, [role="button"], [role="tab"], [role="checkbox"]';
 
-/**
- * The controls that something else covers: at their middle, what a finger touches isn't them. Under something fixed to
- * the window, as the bar of tabs along a phone's bottom, the page is scrolled to bring the control to the middle first,
- * as a person would; only the page, not what scrolls inside it, which could carry the control away from what covers it.
- * A form field's own label doesn't count: a tap on it reaches the field. Hidden controls don't count.
- */
 function coveredControls(selector: string): string[] {
   const nameOf = (element: Element) =>
     element.getAttribute('aria-label') ??
@@ -84,7 +72,6 @@ function coveredControls(selector: string): string[] {
       box.height < 4
     )
       continue;
-    // A control drawn hidden for a screen reader, as Material's slide toggle keeps its own input, isn't touched.
     if (element.closest('.cdk-visually-hidden, [aria-hidden="true"]')) continue;
     let hit = hitAt(element);
     if (free(element, hit)) continue;
@@ -104,11 +91,6 @@ function coveredControls(selector: string): string[] {
   return covered;
 }
 
-/**
- * The controls in the window smaller than 24 × 24 px, the least WCAG 2.2 (AA, target size) asks for a finger. A
- * Material button counts with its touch target, an invisible larger area it reacts to. Links in running text are left
- * out, as WCAG does.
- */
 function smallTargets(selector: string): string[] {
   const small: string[] = [];
   for (const element of document.querySelectorAll<HTMLElement>(selector)) {
@@ -135,17 +117,13 @@ function smallTargets(selector: string): string[] {
 }
 
 for (const [name, { path, ready, fills }] of Object.entries(sweep)) {
-  // Before its page is ready, as for the others below: with the API down, it never is.
   test(`${name} says so when the API fails, and throws nothing`, async ({ page }) => {
-    // Step 98: a page that read what failed to load threw, and was left half drawn. Routes added later come first, so
-    // this answers before the recording does.
     await page.route('**/api/v1/**', (route) =>
       route.fulfill({ status: 503, json: { title: 'Service Unavailable', status: 503 } }),
     );
     await page.goto(path);
 
     await expect(page.getByText(/couldn't be loaded/).first()).toBeVisible();
-    // The test's fixture fails it when the page threw (e2e/test.ts).
   });
 
   test.describe(name, () => {
@@ -166,8 +144,6 @@ for (const [name, { path, ready, fills }] of Object.entries(sweep)) {
     test('fits a phone without scrolling up and down, when it is made to fill the screen', async ({
       page,
     }) => {
-      // A map fills what the screen has above the snapshot picker and the bar of tabs (step 90): if the page scrolls,
-      // the map runs on under them, with what's in its corners. Found on the start map: its legend lay under the picker.
       test.skip(!fills || !phone(page), 'Only a map page on a phone is made to fit the screen.');
       const { scroll, screen } = await page.evaluate(() => ({
         scroll: document.documentElement.scrollHeight,

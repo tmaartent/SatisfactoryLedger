@@ -342,15 +342,6 @@ tests/SatisfactoryLedger.World.Tests/TestWorldSnapshot.cs
 tests/SatisfactoryLedger.World.Tests/UploaderSnapshotTests.cs
 tests/SatisfactoryLedger.World.Tests/WorldArrangementTests.cs
 tests/SatisfactoryLedger.World.Tests/WorldMapTests.cs
-web/e2e/api.ts
-web/e2e/arrangement.spec.ts
-web/e2e/define.spec.ts
-web/e2e/factory.spec.ts
-web/e2e/layout.spec.ts
-web/e2e/recording.spec.ts
-web/e2e/stack/journey.spec.ts
-web/e2e/sweep.spec.ts
-web/e2e/test.ts
 web/src/app/world/area/area-model.spec.ts
 web/src/app/world/area/area-model.ts
 web/src/app/world/area/area-page.html
