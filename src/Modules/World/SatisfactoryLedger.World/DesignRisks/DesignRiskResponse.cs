@@ -1,0 +1,9 @@
+using SatisfactoryLedger.World.Domain.Pipes;
+
+namespace SatisfactoryLedger.World.DesignRisks;
+
+/// <summary>One design risk of a snapshot (#133): its kind, and the piece it's about.</summary>
+/// <param name="Machines">The buildings at the ends of its network's pipes.</param>
+/// <param name="Unconnected">Its network has no machine or extractor on it, only stations, buffers and pipes.</param>
+internal sealed record DesignRiskResponse(DesignRiskKind Kind, string Piece, IReadOnlyList<DesignRiskMachine> Machines, bool Unconnected);
+

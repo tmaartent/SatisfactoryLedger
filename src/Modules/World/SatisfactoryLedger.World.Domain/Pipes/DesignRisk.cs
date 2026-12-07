@@ -1,0 +1,7 @@
+namespace SatisfactoryLedger.World.Domain.Pipes;
+
+/// <summary>One design risk (#133): its kind, and the piece it's about.</summary>
+/// <param name="Machines">The buildings at the ends of its network's pipes.</param>
+/// <param name="Unconnected">Its network has no machine or extractor on it, only stations, buffers and pipes, like an
+/// unused blueprint's: still a design risk (decided 2026-12-02), shown apart (2026-12-07).</param>
+public sealed record DesignRisk(DesignRiskKind Kind, BuildableId Piece, IReadOnlyList<BuildableId> Machines, bool Unconnected);
