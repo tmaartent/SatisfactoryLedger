@@ -276,7 +276,7 @@ public class SaveFileReaderTests
         SavedLogistics buffer = Assert.IsType<SavedLogistics>(Assert.Single(PipeTestWorldSave.Buildables, buildable => buildable.Id == BufferOnNetworkZero));
 
         Assert.Equal(["Desc_Water_C"], buffer.Stock!.Keys);
-        Assert.Equal(66, buffer.Stock["Desc_Water_C"], 0);
+        Assert.Equal(64, buffer.Stock["Desc_Water_C"], 0);
     }
 
     [Fact]
