@@ -5,9 +5,13 @@ namespace SatisfactoryLedger.World.Domain.Pipes;
 /// <param name="Networks">Each the set of pieces that touch (BR-A6), as the snapshot derives them.</param>
 /// <param name="Ends">The buildings at the ends of its pipes.</param>
 /// <param name="Known">What the snapshot says about its pieces.</param>
+/// <param name="Heights">Each piece as the head lift sees it (BR-A22): its top, a pump's lift, whether it carries gas.</param>
+/// <param name="Outputs">Each fluid output, at the height of its pipe's end.</param>
 public sealed record PipeLayout(
     IReadOnlyCollection<PipePart> Parts,
     IReadOnlyCollection<(BuildableId A, BuildableId B)> Links,
     IReadOnlyList<IReadOnlySet<BuildableId>> Networks,
     IReadOnlyCollection<PipeEnd> Ends,
-    KnownPipeFacts Known);
+    KnownPipeFacts Known,
+    IReadOnlyCollection<PipePiece> Heights,
+    IReadOnlyCollection<FluidOutput> Outputs);

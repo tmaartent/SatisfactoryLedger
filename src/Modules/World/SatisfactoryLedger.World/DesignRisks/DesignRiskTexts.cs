@@ -30,6 +30,14 @@ internal static class DesignRiskTexts
             "A split with an unlimited branch",
             "Where a pipe splits, a branch without a valve takes what it can and starves the branches with one; or the valves together let through less than is put in.",
             "p. 10"),
+        DesignRiskKind.NearTheLimit => (
+            "Near the limit",
+            "Fluid gets over this pipe, but only just: a little higher and the flow stops.",
+            "p. 5"),
+        DesignRiskKind.BufferTooHighToFill => (
+            "A buffer too high to fill",
+            "What feeds it can't lift fluid to the buffer's top, so it never fills.",
+            "p. 9"),
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A design risk without its text."),
     };
 }

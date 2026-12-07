@@ -106,6 +106,41 @@ public class DesignRisksTests
         Assert.DoesNotContain(SnapshotDesignRisks.For(gas).Risks, risk => risk.Kind == DesignRiskKind.BuffersInARow && network.Contains(risk.Piece));
     }
 
+    [Theory]
+    [InlineData("10 wrong", DesignRiskKind.NearTheLimit, true)]
+    [InlineData("10 right", DesignRiskKind.NearTheLimit, false)]
+    [InlineData("17 wrong", DesignRiskKind.BufferTooHighToFill, true)]
+    [InlineData("18 wrong", DesignRiskKind.BufferTooHighToFill, true)]
+    [InlineData("17 right", DesignRiskKind.BufferTooHighToFill, false)]
+    public void Near_the_limit_and_a_buffer_too_high_to_fill_are_design_risks(string sign, DesignRiskKind kind, bool hits)
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Network(sign);
+
+        Assert.Equal(hits, Report.Risks.Any(risk => risk.Kind == kind && network.Contains(risk.Piece)));
+    }
+
+    [Fact]
+    public void A_pipe_near_the_limit_says_how_much_height_is_left_before_the_max()
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Network("10 wrong");
+
+        // Its top is 11.0 m above the extractor's pipe end, which lifts water 11 m at the max head lift.
+        Assert.All(
+            Report.Risks.Where(risk => risk.Kind == DesignRiskKind.NearTheLimit && network.Contains(risk.Piece)),
+            risk => Assert.Equal(("height left", 0.0, "m"), (Assert.Single(risk.Numbers).Name, Math.Round(risk.Numbers[0].Value, 1), risk.Numbers[0].Unit)));
+    }
+
+    [Fact]
+    public void A_pump_without_power_says_how_many_pipes_only_it_lifts()
+    {
+        DesignRiskResponse pump = PumpOf("6 Wrong");
+
+        // The pipe climbs to 18 m through the pump 5 m up: past 11 m only the pump gets water there.
+        var lifted = Assert.Single(pump.Numbers);
+        Assert.Equal("pipes only unpowered pumps lift", lifted.Name);
+        Assert.True(lifted.Value > 0);
+    }
+
     [Fact]
     public void A_pump_without_power_built_backwards_is_both()
     {
