@@ -5,7 +5,6 @@ using static SatisfactoryLedger.World.SaveFile.Tests.TestWorldSave;
 
 namespace SatisfactoryLedger.World.SaveFile.Tests;
 
-/// <summary>Reading the test world (ADR-0013): what the anti-corruption layer makes of a real 1.2 save.</summary>
 public class SaveFileReaderTests
 {
     [Fact]
@@ -42,7 +41,6 @@ public class SaveFileReaderTests
     [Fact]
     public void A_saved_clock_speed_is_read_to_the_game_precision_of_four_decimals()
     {
-        // The save stores the float 0.333333; the game shows 33.3333%.
         Assert.Equal(ClockSpeed.Percent(33.3333m), Get<SavedMachine>(SmelterB).ClockSpeed);
     }
 
@@ -97,25 +95,28 @@ public class SaveFileReaderTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-W1")]
     public void A_freight_platform_with_a_belt_on_its_output_unloads_so_it_is_a_provider()
     {
         Assert.Equal("Build_TrainDockingStation_C", Get<SavedProvider>(FreightPlatformUnloading).ClassName);
     }
 
     [Fact]
+    [Trait("Rule", "BR-W8")]
     public void A_freight_platform_with_a_belt_on_its_input_loads_so_it_is_a_consumer()
     {
         Assert.Equal("Build_TrainDockingStation_C", Get<SavedConsumer>(FreightPlatformLoading).ClassName);
     }
 
     [Fact]
+    [Trait("Rule", "BR-A7")]
     public void A_loading_platform_holds_what_is_loaded_onto_it()
     {
-        // BR-A7: it takes everything until it's full.
         Assert.Equal(new Dictionary<string, decimal> { ["Desc_IronRod_C"] = 822 }, Get<SavedConsumer>(FreightPlatformLoading).Stock);
     }
 
     [Fact]
+    [Trait("Rule", "BR-A7")]
     public void A_world_without_a_dimensional_depot_holds_nothing_in_one()
     {
         Assert.Empty(Save.DepotStock);
@@ -128,31 +129,35 @@ public class SaveFileReaderTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A9")]
     public void An_unloading_platform_holds_what_is_on_it()
     {
         Assert.Equal(new Dictionary<string, decimal> { ["Desc_IronScrew_C"] = 7118 }, Get<SavedProvider>(FreightPlatformUnloading).Stock);
     }
 
     [Fact]
+    [Trait("Rule", "BR-W1")]
     public void A_drone_port_with_belts_on_both_sides_is_a_provider_holding_what_drones_brought()
     {
-        // What it sends (reinforced plates) and its fuel are not what it supplies.
         Assert.Equal(new Dictionary<string, decimal> { ["Desc_ModularFrame_C"] = 121 }, Get<SavedProvider>(DronePort).Stock);
     }
 
     [Fact]
+    [Trait("Rule", "BR-W1")]
     public void A_truck_station_that_unloads_is_a_provider_holding_its_cargo_but_not_its_fuel()
     {
         Assert.Equal(new Dictionary<string, decimal> { ["Desc_IronPlate_C"] = 140 }, Get<SavedProvider>(TruckStationUnloading).Stock);
     }
 
     [Fact]
+    [Trait("Rule", "BR-W8")]
     public void A_truck_station_that_only_loads_is_a_consumer()
     {
         Assert.Equal("Build_TruckStation_C", Get<SavedConsumer>(TruckStationLoading).ClassName);
     }
 
     [Fact]
+    [Trait("Rule", "BR-A16")]
     public void A_drone_port_burns_the_fuel_in_its_fuel_slot()
     {
         Assert.Equal(["Desc_PackagedRocketFuel_C"], Get<SavedProvider>(DronePort).Burns!);
@@ -212,7 +217,6 @@ public class SaveFileReaderTests
     [Fact]
     public void A_belt_leaving_a_smart_splitter_knows_which_output_it_leaves_from()
     {
-        // Output 0 (any) goes to the container, output 1 (overflow) to the sink, as the test world was built.
         Assert.Contains(new Connection(SmartSplitter, BeltIntoContainer, FromPort: 0), Save.Connections);
         Assert.Contains(new Connection(SmartSplitter, Id("Build_ConveyorBeltMk1_C_2147281116"), FromPort: 1), Save.Connections);
     }
@@ -227,7 +231,6 @@ public class SaveFileReaderTests
     [Fact]
     public void A_priority_merger_keeps_its_priority_per_input()
     {
-        // Smelter B's belt is on the center input, Input1, which has the highest priority in the game.
         Assert.Equal([2, 0, 0], Get<SavedLogistics>(PriorityMerger).InputPriorities!);
         Assert.Contains(new Connection(Id("Build_ConveyorBeltMk1_C_2147295053"), PriorityMerger, ToPort: 0), Save.Connections);
     }
@@ -240,6 +243,7 @@ public class SaveFileReaderTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-W1")]
     public void A_fluid_truck_station_that_unloads_is_a_provider_holding_its_fluid_in_cubic_metres()
     {
         SavedProvider station = Get<SavedProvider>(FluidTruckStationUnloading);
@@ -249,6 +253,7 @@ public class SaveFileReaderTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-W8")]
     public void A_fluid_truck_station_that_loads_is_a_consumer_that_burns_its_fuel()
     {
         Assert.Equal(["Desc_PackagedRocketFuel_C"], Get<SavedConsumer>(FluidTruckStationLoading).Burns!);
@@ -272,7 +277,6 @@ public class SaveFileReaderTests
     [Fact]
     public void A_fluid_buffer_on_the_pipe_network_numbered_0_holds_its_fluid()
     {
-        // The game leaves a property out when it holds its default, so network 0 has no mPipeNetworkID.
         SavedLogistics buffer = Assert.IsType<SavedLogistics>(Assert.Single(PipeTestWorldSave.Buildables, buildable => buildable.Id == BufferOnNetworkZero));
 
         Assert.Equal(["Desc_Water_C"], buffer.Stock!.Keys);
@@ -289,6 +293,7 @@ public class SaveFileReaderTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A22")]
     public void A_pump_pushes_into_what_its_second_connection_is_linked_to()
     {
         SavedLogistics pump = Save.Buildables.OfType<SavedLogistics>().Single(logistics => logistics.ClassName == "Build_PipelinePumpMk2_C");
@@ -303,6 +308,7 @@ public class SaveFileReaderTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A22")]
     public void A_pump_without_a_power_line_has_no_power_connection()
     {
         SavedLogistics pump = Save.Buildables.OfType<SavedLogistics>().Single(logistics => logistics.ClassName == "Build_PipelinePumpMk2_C");
@@ -373,9 +379,9 @@ public class SaveFileReaderTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A6")]
     public void Water_flows_from_the_extractor_through_the_pipe_network_into_the_packager()
     {
-        // BR-A6: the two pipelines are one network; its hub is named after the pipe that sorts first.
         BuildableId hub = PipeNetwork.HubOf(new[] { Pipeline, CleanPipeline }.MinBy(id => id.Id, StringComparer.Ordinal)!);
 
         Assert.Contains(new Connection(WaterExtractor, Pipeline), Save.Connections);
@@ -385,6 +391,7 @@ public class SaveFileReaderTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A6")]
     public void A_pipe_network_is_a_logistics_hub_that_stands_nowhere()
     {
         List<SavedLogistics> hubs = [.. Save.Buildables.OfType<SavedLogistics>().Where(logistics => logistics.Kind == LogisticsKind.PipeNetwork)];
@@ -396,7 +403,6 @@ public class SaveFileReaderTests
     [Fact]
     public void An_unconnected_input_or_belt_end_gives_no_connection()
     {
-        // Constructor D: nothing feeds it, and its output belt leads nowhere.
         Assert.DoesNotContain(Save.Connections, connection => connection.To == ConstructorD);
         Assert.Single(Save.Connections, connection => connection.From == ConstructorD);
     }
@@ -421,15 +427,12 @@ public class SaveFileReaderTests
         Assert.Throws<SaveFileException>(() => SaveFileReader.Read(notASave));
     }
 
-    // ---- Curves: how a belt or pipe runs, as built -------------------------------------------------------------
-
     private static SavedLogistics Logistics(string name) =>
         Assert.IsType<SavedLogistics>(Save.Buildables.Single(buildable => buildable.Id == Id(name)));
 
     [Fact]
     public void A_straight_belt_runs_from_where_it_stands_to_its_end_point()
     {
-        // A 9 m belt, westwards: two points, in world coordinates.
         IReadOnlyList<SavedCurvePoint> curve = Logistics("Build_ConveyorBeltMk1_C_2147299536").Curve!;
 
         Assert.Equal(2, curve.Count);
@@ -443,7 +446,6 @@ public class SaveFileReaderTests
         IReadOnlyList<SavedCurvePoint> curve = Logistics("Build_ConveyorBeltMk1_C_2147303056").Curve!;
 
         Assert.Equal(8, curve.Count);
-        // The tangent the curve leaves its first point with: about a metre westwards, a little south.
         Assert.Equal((-99.76, -6.86), (Math.Round(curve[0].LeaveTangent.X, 2), Math.Round(curve[0].LeaveTangent.Y, 2)));
     }
 
@@ -476,13 +478,11 @@ public class SaveFileReaderTests
         Assert.Equal((0, 0, LiftHeight), (Math.Round(curve[1].Location.X - curve[0].Location.X), Math.Round(curve[1].Location.Y - curve[0].Location.Y), Math.Round(curve[1].Location.Z - curve[0].Location.Z)));
     }
 
-    /// <summary>How high the test world's lift goes, in centimetres: from the belt on the ground to the one a 4 m wall up.</summary>
     private const double LiftHeight = 400;
 
     [Fact]
     public void A_turned_belt_turns_its_curve_with_it()
     {
-        // A quarter turn about the vertical axis: what pointed along x now points along y.
         var quarterTurn = new SatisfactorySaveNet.Abstracts.Maths.Vector.Vector4(0, 0, MathF.Sqrt(0.5f), MathF.Sqrt(0.5f));
 
         SavedPosition turned = SaveFileReader.Rotate(quarterTurn, new SavedPosition(100, 0, 0));
@@ -490,12 +490,9 @@ public class SaveFileReaderTests
         Assert.Equal((0, 100, 0), (Math.Round(turned.X, 3), Math.Round(turned.Y, 3), Math.Round(turned.Z, 3)));
     }
 
-    // ---- Which way a buildable faces, seen from above: so the map can turn its footprint ----------------------
-
     [Fact]
     public void A_buildable_keeps_which_way_it_faces()
     {
-        // The smelters and constructors of the main line face along y (a quarter turn); the packager is turned −100°.
         Assert.Equal(90, Math.Round(Save.Buildables.Single(buildable => buildable.Id == SmelterA).Yaw), 0);
         Assert.Equal(-100, Math.Round(Save.Buildables.Single(buildable => buildable.Id == Id("Build_Packager_C_2147260704")).Yaw), 0);
     }
@@ -507,8 +504,6 @@ public class SaveFileReaderTests
 
         Assert.Equal(90, SaveFileReader.YawOf(quarterTurn), 3);
     }
-
-    // ---- Loose ends: a belt, lift or pipe end connected to nothing (asked 2026-11-23) ----------------------------
 
     [Fact]
     public void A_belt_with_an_end_connected_to_nothing_has_a_loose_end()
@@ -522,12 +517,9 @@ public class SaveFileReaderTests
         Assert.Equal((0, 0), (Logistics("Build_ConveyorBeltMk1_C_2147303056").LooseEnds, Logistics("Build_ConveyorLiftMk1_C_2147312952").LooseEnds));
     }
 
-    // ---- Contents: what's on a belt, in a splitter, in a machine at save time (not stock: the analysis ignores it) -
-
     [Fact]
     public void A_belt_carries_the_items_its_conveyor_chain_has_on_it()
     {
-        // The miner's chain: belt, lift, belt, with 12 iron ore; 7 of them on this belt.
         Assert.Equal(new Dictionary<string, decimal> { ["Desc_OreIron_C"] = 7 }, Logistics("Build_ConveyorBeltMk1_C_2147303056").Contents);
     }
 
@@ -540,7 +532,6 @@ public class SaveFileReaderTests
     [Fact]
     public void Items_are_counted_on_a_belt_whose_stretch_of_the_chain_wraps_around()
     {
-        // Its items run from index 5 of the chain's ring of 10 round to index 2: 8 items.
         Assert.Equal(new Dictionary<string, decimal> { ["Desc_OreIron_C"] = 8 }, Logistics("Build_ConveyorBeltMk1_C_2147299536").Contents);
     }
 
@@ -559,7 +550,6 @@ public class SaveFileReaderTests
     [Fact]
     public void A_machine_holds_its_ingredients_and_the_products_waiting_to_leave()
     {
-        // Smelter A is output blocked: its ingots pile up.
         var smelter = Assert.IsType<SavedMachine>(Save.Buildables.Single(buildable => buildable.Id == SmelterA));
 
         Assert.Equal(new Dictionary<string, decimal> { ["Desc_OreIron_C"] = 100 }, smelter.InputContents);
@@ -567,18 +557,17 @@ public class SaveFileReaderTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A9")]
     public void Contents_are_not_stock()
     {
-        // Stock is what the analysis may count as supply (BR-A9); what's on a belt never is.
         Assert.Null(Logistics("Build_ConveyorBeltMk1_C_2147303056").Stock);
     }
-
-    // ---- Generators (BR-A8): the fuel in them at save time, and their clock speed ----------------------------
 
     private static SavedConsumer GeneratorIn(BuildableId id) =>
         Assert.IsType<SavedConsumer>(GeneratorsSave.Buildables.Single(buildable => buildable.Id == id));
 
     [Theory]
+    [Trait("Rule", "BR-A8")]
     [InlineData("Build_GeneratorNuclear_C_2147427188", "Desc_NuclearFuelRod_C")]
     [InlineData("Build_GeneratorCoal_C_2147408929", "Desc_CompactedCoal_C")]
     [InlineData("Build_GeneratorFuel_C_2147379250", "Desc_LiquidTurboFuel_C")]
@@ -588,12 +577,14 @@ public class SaveFileReaderTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A8")]
     public void A_generator_without_a_saved_clock_speed_runs_at_100_percent()
     {
         Assert.Equal(ClockSpeed.Percent(100), GeneratorIn(NuclearPlant).ClockSpeed);
     }
 
     [Fact]
+    [Trait("Rule", "BR-A8")]
     public void A_sink_burns_nothing()
     {
         Assert.All(
@@ -602,6 +593,8 @@ public class SaveFileReaderTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A8")]
+    [Trait("Rule", "BR-A17")]
     public void A_generator_holds_the_fuel_in_it_and_its_water_in_litres()
     {
         var plant = Assert.IsType<SavedConsumer>(GeneratorsSave.Buildables.Single(buildable => buildable.Id == NuclearPlant));
@@ -610,12 +603,14 @@ public class SaveFileReaderTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A8")]
     public void A_nuclear_plants_waste_leaves_on_the_belt_on_its_output()
     {
         Assert.Contains(GeneratorsSave.Connections, connection => connection.From == NuclearPlant && connection.To == Id("Build_ConveyorBeltMk6_C_2147424725"));
     }
 
     [Fact]
+    [Trait("Rule", "BR-A8")]
     public void A_generator_is_fed_water_by_a_pipe()
     {
         Assert.Contains(GeneratorsSave.Connections, connection => connection.From == Id("Build_PipelineMK2_C_2147412050") && connection.To == NuclearPlant);
