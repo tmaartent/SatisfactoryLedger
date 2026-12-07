@@ -19,13 +19,24 @@ public static class HeadLift
     public const double OfFluidOutput = 10;
 
     /// <summary>
+    /// How far the max head lift is above the design head lift (#129): the Docs file's own ratio for pumps (20 and 22 m,
+    /// 50 and 55 m), and the pipe test world got water over +11 m above an extractor, not over +12 m.
+    /// </summary>
+    public const double MaxOverDesign = 1.1;
+
+    /// <summary>
     /// Per piece some fluid output feeds, how high fluid reaches there, in metres. Pieces nothing feeds are left out, and
     /// so are pieces that carry gas.
     /// </summary>
     /// <param name="links">Which pieces touch, either way round.</param>
+    /// <param name="at">At the design head lift, up to where fluid flows; or at the max, past which it doesn't.</param>
     public static IReadOnlyDictionary<BuildableId, double> Reaches(
-        IReadOnlyCollection<PipePiece> pieces, IEnumerable<(BuildableId A, BuildableId B)> links, IEnumerable<FluidOutput> outputs)
+        IReadOnlyCollection<PipePiece> pieces,
+        IEnumerable<(BuildableId A, BuildableId B)> links,
+        IEnumerable<FluidOutput> outputs,
+        HeadLiftAt at = HeadLiftAt.Design)
     {
+        double scale = at == HeadLiftAt.Max ? MaxOverDesign : 1;
         Dictionary<BuildableId, PipePiece> byId = pieces.ToDictionary(piece => piece.Id);
         ILookup<BuildableId, BuildableId> touching = links
             .SelectMany(link => new[] { (From: link.A, To: link.B), (From: link.B, To: link.A) })
@@ -34,7 +45,7 @@ public static class HeadLift
 
         // A reach only grows, to one of finitely many heights: each piece is passed on again only when it grew.
         Queue<(BuildableId Piece, double Reach, BuildableId? From)> flowing = new(outputs.Select(output =>
-            (output.Pipe, output.HeightMetres + OfFluidOutput, (BuildableId?)null)));
+            (output.Pipe, output.HeightMetres + (OfFluidOutput * scale), (BuildableId?)null)));
         while (flowing.TryDequeue(out (BuildableId Piece, double Reach, BuildableId? From) next))
         {
             if (!byId.TryGetValue(next.Piece, out PipePiece? piece)
@@ -48,7 +59,7 @@ public static class HeadLift
             reaches[next.Piece] = next.Reach;
             if (piece.Lift is { } lift)
             {
-                flowing.Enqueue((lift.Outlet, Math.Max(next.Reach, piece.TopMetres + lift.HeadLiftMetres), piece.Id));
+                flowing.Enqueue((lift.Outlet, Math.Max(next.Reach, piece.TopMetres + (lift.HeadLiftMetres * scale)), piece.Id));
                 continue;
             }
 

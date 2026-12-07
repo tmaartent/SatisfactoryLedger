@@ -11,7 +11,7 @@ internal sealed record ReachScenario(
     bool UseMaxPumpLift,
     bool UnpoweredPumpsLift)
 {
-    /// <summary>BR-A22 as the app has it now.</summary>
+    /// <summary>BR-A22 at the design head lift, as the app had it before #151.</summary>
     public static readonly ReachScenario Today = new("today (BR-A22)", 10, false, true);
 
     /// <summary>The design head lift: above it a piece is near the limit (rule 10).</summary>
