@@ -5,9 +5,6 @@ using SatisfactoryLedger.Catalog.Domain.GameObjects;
 
 namespace SatisfactoryLedger.Catalog.Persistence.Configurations;
 
-// The mapping lives here, not as attributes on the domain classes (chapter 04, "Persistence with EF Core").
-// Properties without a setter (`Id { get; }`) are not mapped by convention, so every property is listed explicitly.
-
 internal sealed class ItemConfiguration : IEntityTypeConfiguration<Item>
 {
     public void Configure(EntityTypeBuilder<Item> item)

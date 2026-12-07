@@ -8,14 +8,12 @@ namespace SatisfactoryLedger.Catalog.GameData.DocsFile;
 
 internal class SatisfactoryImporter
 {
-    // The NativeClass values registered with [JsonDerivedType] on GameDataGroupDto: the sections we import.
     private static readonly HashSet<string> SupportedNativeClasses =
         JsonSerializerOptions.Default.GetTypeInfo(typeof(GameDataGroupDto))
             .PolymorphismOptions!.DerivedTypes
             .Select(derivedType => (string)derivedType.TypeDiscriminator!)
             .ToHashSet(StringComparer.Ordinal);
 
-    // STJ throws on an unknown type discriminator, so sections we don't import are dropped before deserializing.
     private static List<GameDataGroupDto> DeserializeSupportedGroups(string json)
     {
         using JsonDocument document = JsonDocument.Parse(json);
@@ -40,7 +38,6 @@ internal class SatisfactoryImporter
         ];
     }
 
-    // Clearance boxes are on buildings of every section, imported or not: collected from all of them.
     private static FootprintGroupDto FootprintsOf(JsonElement groups)
     {
         var footprints = new FootprintGroupDto();
@@ -66,7 +63,6 @@ internal class SatisfactoryImporter
         return footprints;
     }
 
-    // What the game calls each thing the player places, from every section: the Build_ classes and their display names.
     private static BuildableNameGroupDto BuildableNamesOf(JsonElement groups)
     {
         var names = new BuildableNameGroupDto();
@@ -106,7 +102,6 @@ internal class SatisfactoryImporter
         }
     }
     
-    // The game writes the file as UTF-16. StreamReader picks the encoding from the byte order mark.
     internal static async Task<List<GameDataGroupDto>> Import(Stream docsFile, CancellationToken cancellationToken = default)
     {
         using var reader = new StreamReader(docsFile, detectEncodingFromByteOrderMarks: true);
@@ -134,7 +129,6 @@ internal class SatisfactoryImporter
 
         foreach (RecipeDto recipe in recipes)
         {
-            // Inputs
             foreach (RecipeIngredientDto input in recipe.Ingredients)
             {
                 input.Item = items.TryGetValue(input.ClassName, out ItemDto? resource)
@@ -142,7 +136,6 @@ internal class SatisfactoryImporter
                     : throw new JsonException($"Item {input.ClassName} not found");
             }
 
-            // Outputs
             foreach (RecipeIngredientDto output in recipe.Products)
             {
                 output.Item = items.TryGetValue(output.ClassName, out ItemDto? itemDto)

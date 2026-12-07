@@ -2,7 +2,6 @@ using SatisfactoryLedger.Catalog.Domain.GameObjects;
 
 namespace SatisfactoryLedger.Catalog.Domain.Tests.GameObjects;
 
-/// <summary>Anything the player places, with the name the game shows for it.</summary>
 public class BuildableTests
 {
     [Fact]

@@ -15,8 +15,6 @@ public class Item : ICatalogEntry<Item>
         IsGas = isGas;
     }
 
-    /// <param name="stackSize">How many fit in one inventory slot (BR-A7); 0 for a fluid, which doesn't go in slots.</param>
-    /// <param name="fluidColour">A fluid's colour in the game, as "#rrggbb"; null for a solid.</param>
     public static Item Create(
         ItemId id, string name, ItemForm itemForm, bool isRawResource, int stackSize = 0, string? fluidColour = null, bool isGas = false)
     {
@@ -48,13 +46,10 @@ public class Item : ICatalogEntry<Item>
     
     public bool IsRawResource { get; private set; }
 
-    /// <summary>How many fit in one inventory slot (BR-A7); 0 for a fluid.</summary>
     public int StackSize { get; private set; }
 
-    /// <summary>A fluid's or gas's colour in the game, as "#rrggbb", as its pipes show it; null for a solid.</summary>
     public string? FluidColour { get; private set; }
 
-    /// <summary>A gas (the Docs file's <c>RF_GAS</c>): a fluid that needs no head lift (BR-A22, asked 2026-11-24).</summary>
     public bool IsGas { get; private set; }
 
     public bool IsInGame { get; private set; } = true;

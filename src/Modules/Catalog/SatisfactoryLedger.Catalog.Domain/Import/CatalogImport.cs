@@ -2,10 +2,8 @@ using SatisfactoryLedger.Catalog.Domain.GameObjects;
 
 namespace SatisfactoryLedger.Catalog.Domain.Import;
 
-/// <summary>The record of one import of the game's Docs file (ADR-0005): which game version, when, and what changed.</summary>
 public sealed class CatalogImport
 {
-    // EF Core can only pass scalar properties to a constructor; it sets the counts and the list afterwards.
     private CatalogImport(CatalogImportId id, CatalogImportSource source, string gameVersion, DateTimeOffset importedAt)
     {
         Id = id;
@@ -60,12 +58,10 @@ public sealed class CatalogImport
             Storages = storages.Counts,
             Buildables = buildables.Counts,
             Pumps = pumps.Counts,
-            // A building that left the game takes its footprint with it: one class name, listed once.
             NoLongerInGame = [.. noLongerInGame.Distinct(StringComparer.Ordinal)]
         };
     }
 
-    /// <summary>An import of the node table: only resource nodes change (ADR-0015).</summary>
     public static CatalogImport RecordResourceNodes(
         CatalogImportId id, string gameVersion, DateTimeOffset importedAt, CatalogEntryChanges<ResourceNode> resourceNodes)
     {
@@ -78,7 +74,6 @@ public sealed class CatalogImport
         };
     }
 
-    /// <summary>An import of the map art: it replaces the map art whole and changes no entries (ADR-0020).</summary>
     public static CatalogImport RecordMapArt(CatalogImportId id, string gameVersion, DateTimeOffset importedAt)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(gameVersion);
@@ -86,7 +81,6 @@ public sealed class CatalogImport
         return new CatalogImport(id, CatalogImportSource.MapArt, gameVersion.Trim(), importedAt);
     }
 
-    /// <summary>An import of the game's icons: it replaces the icon set whole and changes no entries (ADR-0032).</summary>
     public static CatalogImport RecordIcons(CatalogImportId id, string gameVersion, DateTimeOffset importedAt)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(gameVersion);
@@ -118,17 +112,13 @@ public sealed class CatalogImport
 
     public ImportCounts DronePorts { get; private init; } = new(0, 0, 0);
 
-    /// <summary>Buildings with an inventory, and what each holds (BR-A7).</summary>
     public ImportCounts Storages { get; private init; } = new(0, 0, 0);
 
-    /// <summary>Everything the player places, by the name the game shows.</summary>
     public ImportCounts Buildables { get; private init; } = new(0, 0, 0);
 
-    /// <summary>Pipeline pumps, and their head lift (asked 2026-11-24).</summary>
     public ImportCounts Pumps { get; private init; } = new(0, 0, 0);
 
     public ImportCounts ResourceNodes { get; private init; } = new(0, 0, 0);
 
-    /// <summary>Class names of the entries this import marked as no longer in the game.</summary>
     public IReadOnlyList<string> NoLongerInGame { get; private init; } = [];
 }

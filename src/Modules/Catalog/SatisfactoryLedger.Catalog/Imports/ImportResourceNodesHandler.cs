@@ -12,17 +12,12 @@ using SatisfactoryLedger.Catalog.Persistence;
 
 namespace SatisfactoryLedger.Catalog.Imports;
 
-/// <summary>
-/// Imports the node table the map tool writes (ADR-0015): read it, reconcile with the stored nodes (ADR-0009), save.
-/// The game version comes from the table itself. Importing the same table again changes nothing.
-/// </summary>
 internal sealed class ImportResourceNodesHandler(CatalogDbContext db, TimeProvider clock)
 {
     public async Task<CatalogImport> HandleAsync(ImportResourceNodesCommand command, CancellationToken cancellationToken)
     {
         ResourceNodeTable table = await ReadAsync(command.Table, cancellationToken);
 
-        // Loaded entities are tracked: the changes Reconcile makes to them are saved by SaveChangesAsync.
         var nodes = CatalogEntries.Reconcile(await db.ResourceNodes.ToListAsync(cancellationToken), table.Nodes);
         db.ResourceNodes.AddRange(nodes.Added);
 

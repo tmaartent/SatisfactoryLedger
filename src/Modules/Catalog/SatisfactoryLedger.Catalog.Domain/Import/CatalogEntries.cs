@@ -2,11 +2,6 @@ namespace SatisfactoryLedger.Catalog.Domain.Import;
 
 public static class CatalogEntries
 {
-    /// <summary>
-    /// Brings the stored entries in line with a game file (ADR-0005): entries only in the file are added,
-    /// stored entries in the file are updated from it, and stored entries missing from the file are
-    /// marked no longer in the game instead of being deleted.
-    /// </summary>
     public static CatalogEntryChanges<TEntry> Reconcile<TEntry>(IEnumerable<TEntry> stored, IEnumerable<TEntry> fromGame)
         where TEntry : ICatalogEntry<TEntry>
     {

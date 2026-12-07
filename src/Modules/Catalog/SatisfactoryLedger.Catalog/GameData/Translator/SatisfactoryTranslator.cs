@@ -56,7 +56,6 @@ internal class SatisfactoryTranslator
         var liftDtos = dataList.OfType<LiftGroupDto>().SelectMany(dto => dto.Tiers);
         var pipeDtos = dataList.OfType<PipeGroupDto>().SelectMany(dto => dto.Tiers);
 
-        // A lift carries solids at the speed of the belt of the same mark, so it's a belt-form tier.
         return
         [
             .. beltDtos.Select(CreateBeltTransportTier),
@@ -131,7 +130,6 @@ internal class SatisfactoryTranslator
         [
             .. dataList.OfType<ExtractorGroupDto>().SelectMany(dto => dto.Extractors).Select(dto =>
             {
-                // "(RF_LIQUID,RF_GAS)": a resource well extractor takes either; both are fluids.
                 string firstForm = dto.AllowedResourceForms.Trim('(', ')').Split(',')[0];
                 ItemForm form = FormConverter.ToItemForm(firstForm);
                 decimal itemsPerCycle = ParseGameDecimal(dto.ItemsPerCycle);
@@ -146,10 +144,6 @@ internal class SatisfactoryTranslator
         ];
     }
 
-    /// <summary>
-    /// Generators with the fuels they burn (BR-A8). A fuel's energy is the item's <c>mEnergyValue</c>: per item, or per
-    /// litre of a fluid, so ×1000 for a cubic metre. A fuel the file has no item or no energy for is left out.
-    /// </summary>
     public static List<Generator> TranslateToGenerators(List<GameDataGroupDto> dataList)
     {
         Dictionary<string, ItemDto> items = dataList.OfType<ItemGroupDto>().SelectMany(dto => dto.Items)
@@ -181,10 +175,6 @@ internal class SatisfactoryTranslator
         ];
     }
 
-    /// <summary>
-    /// The drone port with what a trip costs (BR-A16). A drone "can use any fuel type": every solid item with energy is
-    /// a fuel it can burn, at its <c>mEnergyValue</c> per item.
-    /// </summary>
     public static List<DronePort> TranslateToDronePorts(List<GameDataGroupDto> dataList)
     {
         List<DroneFuel> fuels =
@@ -207,11 +197,6 @@ internal class SatisfactoryTranslator
         ];
     }
 
-    /// <summary>
-    /// The pipeline pumps and their head lift (asked 2026-11-24): the <c>mDesignPressure</c> of each, as their descriptions
-    /// give it (the owner chose it over <c>mMaxPressure</c>). The valve is in their
-    /// section with none: it's no pump.
-    /// </summary>
     public static List<Pump> TranslateToPumps(List<GameDataGroupDto> dataList)
     {
         return
@@ -223,11 +208,6 @@ internal class SatisfactoryTranslator
         ];
     }
 
-    /// <summary>
-    /// BR-A7: how many of an item fit in one slot. The Docs file names the size, not the number: <c>SS_ONE</c> 1,
-    /// <c>SS_SMALL</c> 50, <c>SS_MEDIUM</c> 100, <c>SS_BIG</c> 200, <c>SS_HUGE</c> 500. A fluid (<c>SS_FLUID</c>) doesn't go
-    /// in slots: 0.
-    /// </summary>
     private static int StackSizeOf(string stackSize) => stackSize switch
     {
         "SS_ONE" => 1,
@@ -238,10 +218,6 @@ internal class SatisfactoryTranslator
         _ => 0,
     };
 
-    /// <summary>
-    /// A fluid's colour as "#rrggbb", from the Docs file's "(B=212,G=176,R=122,A=0)": the channels by name, so their
-    /// order doesn't matter. Alpha is left out. Null when it can't be read.
-    /// </summary>
     private static string? ColourOf(string colour)
     {
         Dictionary<string, int> channels = colour.Trim('(', ')').Split(',')
@@ -253,11 +229,6 @@ internal class SatisfactoryTranslator
             : null;
     }
 
-    /// <summary>
-    /// BR-A7: every building with an inventory, and what it holds. A storage container, freight platform, drone port,
-    /// truck station or depot uploader holds slots; a fluid buffer a volume. The fluid freight platform and a fluid truck
-    /// station are left out: their size is in "stacks of fluid", and how much fluid a stack is isn't in the Docs file.
-    /// </summary>
     public static List<Storage> TranslateToStorages(List<GameDataGroupDto> dataList)
     {
         static int Times(string x, string y) => int.Parse(x, CultureInfo.InvariantCulture) * int.Parse(y, CultureInfo.InvariantCulture);
@@ -282,10 +253,6 @@ internal class SatisfactoryTranslator
         ];
     }
 
-    /// <summary>
-    /// The footprint of every building with clearance boxes (ADR-0020). A class can be in more than one section; the
-    /// first is taken.
-    /// </summary>
     public static List<Buildable> TranslateToBuildables(List<GameDataGroupDto> dataList)
     {
         return
@@ -308,8 +275,6 @@ internal class SatisfactoryTranslator
         ];
     }
 
-    // The game writes decimals as "6.000000". A C# decimal remembers those six places (its scale) and prints
-    // them again, so drop the trailing zeros here: dividing by 1.000…0m with more places than any value has does that.
     private static decimal ParseGameDecimal(string value)
     {
         return decimal.Parse(value, CultureInfo.InvariantCulture) / 1.000000000000000000000000000000000m;

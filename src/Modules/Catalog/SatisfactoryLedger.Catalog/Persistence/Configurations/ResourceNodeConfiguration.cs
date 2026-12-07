@@ -15,7 +15,6 @@ internal sealed class ResourceNodeConfiguration : IEntityTypeConfiguration<Resou
         node.Property(n => n.Resource).HasConversion(id => id.Id, value => ItemId.Of(value));
         node.Property(n => n.Purity).HasConversion<string>();
         node.Property(n => n.IsInGame);
-        // A value object: its fields become columns (position_x, position_y, position_z).
         node.ComplexProperty(n => n.Position);
         node.HasIndex(n => n.Resource);
     }

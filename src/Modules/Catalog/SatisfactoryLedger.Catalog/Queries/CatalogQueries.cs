@@ -7,7 +7,6 @@ using SatisfactoryLedger.Catalog.Persistence;
 
 namespace SatisfactoryLedger.Catalog.Queries;
 
-/// <summary>Answers what other modules ask the Catalog, in the shape of <c>Catalog.Contracts</c> (Open Host Service).</summary>
 internal sealed class CatalogQueries(CatalogDbContext db) : ICatalogQueries
 {
     public async Task<IReadOnlyList<CatalogRecipe>> GetRecipesAsync(IReadOnlyCollection<string> recipeIds, CancellationToken cancellationToken)
@@ -45,7 +44,6 @@ internal sealed class CatalogQueries(CatalogDbContext db) : ICatalogQueries
             .Where(node => ids.Contains(node.Id))
             .ToListAsync(cancellationToken);
 
-        // The contract has no enums of the Catalog's own: kinds and purities go out as the API writes them.
         return
         [
             .. nodes.OrderBy(node => node.Id.Id, StringComparer.Ordinal).Select(node => new CatalogResourceNode(
@@ -150,7 +148,7 @@ internal sealed class CatalogQueries(CatalogDbContext db) : ICatalogQueries
         return await db.Pumps.AsNoTracking()
             .Where(pump => ids.Contains(pump.Id))
             .OrderBy(pump => pump.Id)
-            .Select(pump => new CatalogPump(pump.Id.Id, pump.HeadLiftMetres))
+            .Select(pump => new CatalogPump(pump.Id.Id, pump.DesignHeadLiftMetres))
             .ToListAsync(cancellationToken);
     }
 

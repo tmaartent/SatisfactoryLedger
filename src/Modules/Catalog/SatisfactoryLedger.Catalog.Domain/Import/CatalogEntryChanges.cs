@@ -1,6 +1,5 @@
 namespace SatisfactoryLedger.Catalog.Domain.Import;
 
-/// <summary>What one import does to one kind of catalog entry.</summary>
 public sealed record CatalogEntryChanges<TEntry>(
     IReadOnlyList<TEntry> Added,
     IReadOnlyList<TEntry> Updated,

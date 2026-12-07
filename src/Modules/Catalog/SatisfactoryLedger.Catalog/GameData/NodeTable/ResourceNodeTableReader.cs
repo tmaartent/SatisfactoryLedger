@@ -5,10 +5,6 @@ using SatisfactoryLedger.Catalog.Domain.GameObjects;
 
 namespace SatisfactoryLedger.Catalog.GameData.NodeTable;
 
-/// <summary>
-/// Reads the node table the map tool writes (ADR-0015). The table is our own format, version 1; anything else is
-/// refused with an <see cref="InvalidDataException"/>, never half read.
-/// </summary>
 internal static class ResourceNodeTableReader
 {
     private const int SupportedVersion = 1;

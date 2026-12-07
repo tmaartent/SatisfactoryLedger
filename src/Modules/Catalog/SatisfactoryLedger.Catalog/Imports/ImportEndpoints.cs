@@ -21,9 +21,6 @@ internal static class ImportEndpoints
     public const string InvalidMapArtCode = "Catalog.InvalidMapArt";
     public const string InvalidIconsCode = "Catalog.InvalidIcons";
 
-    /// <summary>
-    /// The icons file is larger than Kestrel's 30 MB default: the game's 741 icons, each a 256-pixel PNG, as base64.
-    /// </summary>
     private const long IconsFileLimit = 200L * 1024 * 1024;
 
     public static RouteGroupBuilder MapImportEndpoints(this RouteGroupBuilder catalog)
@@ -32,9 +29,7 @@ internal static class ImportEndpoints
             .WithName("ImportCatalog")
             .WithSummary("Import the game's Docs file (en-US.json)")
             .WithDescription("Adds new entries, updates existing ones and marks entries missing from the file as no longer in the game. Importing the same file again changes nothing.")
-            // A ProblemHttpResult doesn't tell OpenAPI its status code, so the 422 is declared here.
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
-            // The API uses no cookies, so there is nothing for antiforgery tokens to protect (see primer).
             .DisableAntiforgery();
 
         catalog.MapPost("/resource-node-imports", ImportResourceNodesAsync)
