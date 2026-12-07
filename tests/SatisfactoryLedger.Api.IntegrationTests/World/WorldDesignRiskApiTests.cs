@@ -1,0 +1,41 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json.Nodes;
+
+using SatisfactoryLedger.Api.IntegrationTests.Catalog;
+
+namespace SatisfactoryLedger.Api.IntegrationTests.World;
+
+/// <summary>GET /api/v1/world/snapshots/{id}/design-risks: what the Pipeline Manual says will fail in its pipe networks (#133).</summary>
+public sealed class WorldDesignRiskApiTests(LedgerApiFactory api) : IAsyncLifetime
+{
+    private readonly HttpClient _client = api.CreateClient();
+
+    public async ValueTask InitializeAsync() => await api.ResetAsync();
+
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+
+    [Fact]
+    public async Task The_design_risks_of_a_snapshot_say_each_kind_and_where_each_risk_is()
+    {
+        await _client.ImportAsync(CatalogClient.GameFile);
+        Snapshot snapshot = await _client.ImportSaveAsync(WorldClient.PipeTestWorld);
+
+        JsonNode report = (await _client.GetFromJsonAsync<JsonNode>($"/api/v1/world/snapshots/{snapshot.Id}/design-risks", TestContext.Current.CancellationToken))!;
+
+        JsonNode pump = report["risks"]!.AsArray().Single(risk => risk!["kind"]!.GetValue<string>() == "pumpWithoutPower")!;
+        Assert.NotNull(pump["position"]!["x"]);
+        Assert.Equal(2, pump["machines"]!.AsArray().Count);
+        Assert.False(pump["unconnected"]!.GetValue<bool>());
+        JsonNode kind = report["kinds"]!.AsArray().Single(kind => kind!["kind"]!.GetValue<string>() == "pumpWithoutPower")!;
+        Assert.Equal(("A pump without power", "pp. 5, 7", 1, true), (kind["title"]!.GetValue<string>(), kind["pages"]!.GetValue<string>(), kind["count"]!.GetValue<int>(), kind["checked"]!.GetValue<bool>()));
+    }
+
+    [Fact]
+    public async Task An_unknown_snapshot_has_no_design_risks()
+    {
+        HttpResponseMessage response = await _client.GetAsync($"/api/v1/world/snapshots/{Guid.NewGuid()}/design-risks", TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+}

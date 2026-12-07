@@ -8,6 +8,8 @@ Every technical term in the guide, in plain language: what it is, and where you'
 |---|---|---|
 | **.NET 10** | Microsoft's free, cross-platform platform for running C# programs. Version 10 is the current *LTS* (Long Term Support, 3 years of updates). | Everything in `src/` and `tests/` |
 | **C# 14** | The language version that comes with .NET 10. | All backend code |
+| **A `using` alias** | `using PipeDesignRisks = SatisfactoryLedger.World.Domain.Pipes.DesignRisks;` gives a type a second name in one file. Needed where a namespace and a class share a name: inside `namespace SatisfactoryLedger.World.DesignRisks`, `DesignRisks` means the namespace, never the domain's class. Java has no aliases; you'd write the fully qualified name. TypeScript: `import { DesignRisks as PipeDesignRisks }`. | `SnapshotDesignRisks.cs` (step 154) |
+| **`unchecked` is a keyword** | C# keeps `checked` and `unchecked` for integer overflow (`unchecked(a + b)` wraps silently), so neither can name a variable. `@unchecked` would work, but a different name reads better. Java has no such keyword. | `DesignRisks.Find`'s `leftOut` (step 154) |
 | **SDK** | The toolkit for building .NET: compiler plus the `dotnet` command. | Installed. `global.json` pins the version. |
 | **`dotnet` CLI** | The command-line tool: `dotnet build`, `dotnet test`, `dotnet run`, `dotnet add package`. Rider runs the same commands behind its buttons. | Daily use |
 | **Project (`.csproj`)** | One unit that compiles into one **assembly** (a `.dll` or `.exe`). | Each folder under `src/` and `tests/` |

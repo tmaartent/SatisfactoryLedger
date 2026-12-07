@@ -24,6 +24,9 @@ internal static class WorldClient
     /// <summary>The test world saved again with a nuclear plant, a coal and a fuel generator (see docs/guide/log/23).</summary>
     public const string WorldWithGenerators = "Fixtures/Generators.sav";
 
+    /// <summary>The pipe test world: each pipe design risk built once wrong and once right (#131).</summary>
+    public const string PipeTestWorld = "Fixtures/PipeTestWorld.sav";
+
     public static readonly string NuclearPlant = Id("Build_GeneratorNuclear_C_2147427188");
 
     public static async Task<HttpResponseMessage> PostSaveAsync(this HttpClient client, byte[] save, string fileName = "Development.sav")

@@ -54,4 +54,14 @@ public class DesignRisksTests
         Assert.DoesNotContain(report.Risks, risk => risk.Kind == DesignRiskKind.PumpWithoutPower);
         Assert.False(Assert.Single(report.Kinds, kind => kind.Kind == DesignRiskKind.PumpWithoutPower).Checked);
     }
+
+    [Fact]
+    public void A_design_risk_says_where_its_piece_stands_in_metres()
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Network("6 Wrong");
+        DesignRiskResponse pump = Assert.Single(Report.Risks, risk => network.Contains(risk.Piece));
+        PositionDocument stands = PipeTestWorld.Document.Buildables.Single(buildable => buildable.Id == pump.Piece).Position!;
+
+        Assert.Equal(new DesignRiskPosition(stands.X / 100, stands.Y / 100, stands.Z / 100), pump.Position);
+    }
 }

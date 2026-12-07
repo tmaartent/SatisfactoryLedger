@@ -11,6 +11,8 @@ namespace SatisfactoryLedger.World.DesignRisks;
 /// <summary>The design risks of a snapshot (#133), from its pipe networks as stored.</summary>
 internal static class SnapshotDesignRisks
 {
+    private const double CentimetresPerMetre = 100;
+
     public static DesignRisksResponse For(SnapshotDocument snapshot)
     {
         Dictionary<string, BuildableDocument> byId = snapshot.Buildables.ToDictionary(buildable => buildable.Id, StringComparer.Ordinal);
@@ -20,6 +22,7 @@ internal static class SnapshotDesignRisks
                 .. report.Risks.Select(risk => new DesignRiskResponse(
                     risk.Kind,
                     risk.Piece.Id,
+                    PositionOf(byId[risk.Piece.Id]),
                     [.. risk.Machines.Select(machine => byId[machine.Id]).Select(machine => new DesignRiskMachine(machine.Id, machine.ClassName, machine.Recipe))],
                     risk.Unconnected)),
             ],
@@ -51,6 +54,11 @@ internal static class SnapshotDesignRisks
             [.. (snapshot.PipeLinks ?? []).Select(link => (BuildableId.Of(link.A), BuildableId.Of(link.B)))],
             ends);
     }
+
+    private static DesignRiskPosition? PositionOf(BuildableDocument piece) =>
+        (piece.Curve is { Count: > 0 } curve ? curve[curve.Count / 2].Location : piece.Position) is { } at
+            ? new DesignRiskPosition(at.X / CentimetresPerMetre, at.Y / CentimetresPerMetre, at.Z / CentimetresPerMetre)
+            : null;
 
     private static PipePart PartOf(BuildableDocument piece) => new(
         BuildableId.Of(piece.Id),
