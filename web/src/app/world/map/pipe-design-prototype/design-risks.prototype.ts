@@ -28,7 +28,11 @@ export const ruleColours: Record<string, string> = {
   '20': '#1e88e5',
   '21': '#c2185b',
   '23': '#00897b',
-  '24': '#3949ab',
+  '24': {
+    title: 'A full line with no loop back',
+    summary:
+      "One pipe carries a full 600 m³/min to several machines and its end doesn't loop back, so the last machines get less. Join the end back to the start.",
+  },
   '30': '#7cb342',
   '33': '#f4511e',
   VIP: '#fdd835',
