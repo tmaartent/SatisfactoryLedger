@@ -319,4 +319,24 @@
       </ul>
     </section>
   </ng-template>
+
+  <!-- PROTOTYPE (branch prototype/pipe-design-ui): the Pipe design tab's variants, ?variant=A|B|C. -->
+  <ng-template appSidebarTab="pipe-design" label="Pipe design" icon="plumbing" [order]="0.05">
+    @switch (pipeDesignVariant()) {
+      @case ('B') {
+        <app-pipe-design-by-network />
+      }
+      @case ('C') {
+        <app-pipe-design-on-map />
+      }
+      @default {
+        <app-pipe-design-by-rule />
+      }
+    }
+  </ng-template>
+  <app-prototype-switcher
+    [variants]="['A', 'B', 'C']"
+    [names]="['By rule', 'By network', 'On the map']"
+    [current]="pipeDesignVariant()"
+  />
 }

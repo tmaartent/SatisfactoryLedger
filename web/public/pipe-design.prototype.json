@@ -1,0 +1,4878 @@
+[
+  {
+    "rule": "6",
+    "pages": "pp. 5, 7",
+    "name": "A pump without power",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelinePumpMk2_C_2147426287",
+    "pieceName": "Pipeline Pump Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147426286",
+    "at": {
+      "x": 3001.903125,
+      "y": -1675.9428125,
+      "z": 112.531181640625
+    },
+    "network": 192,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147426559",
+        "name": "Blender (Fused Modular Frame)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147426558",
+        "name": "Blender (Fused Modular Frame)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147426557",
+        "name": "Blender (Fused Modular Frame)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147426556",
+        "name": "Blender (Fused Modular Frame)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147426447",
+        "name": "Blender (Fused Modular Frame)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147426446",
+        "name": "Blender (Fused Modular Frame)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147426445",
+        "name": "Blender (Fused Modular Frame)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147426444",
+        "name": "Blender (Fused Modular Frame)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      }
+    ],
+    "nothingFeeds": true,
+    "what": "Pipeline Pump Mk.2"
+  },
+  {
+    "rule": "6",
+    "pages": "pp. 5, 7",
+    "name": "A pump without power",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelinePumpMk2_C_2147212786",
+    "pieceName": "Pipeline Pump Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147212785",
+    "at": {
+      "x": 3001.903125,
+      "y": -1531.9428125,
+      "z": 112.531181640625
+    },
+    "network": 195,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147213058",
+        "name": "Blender (Cooling System)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147213057",
+        "name": "Blender (Cooling System)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147213056",
+        "name": "Blender (Cooling System)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147213055",
+        "name": "Blender (Cooling System)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147212946",
+        "name": "Blender (Cooling System)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147212945",
+        "name": "Blender (Cooling System)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147212944",
+        "name": "Blender (Cooling System)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147212943",
+        "name": "Blender (Cooling System)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      }
+    ],
+    "nothingFeeds": true,
+    "what": "Pipeline Pump Mk.2"
+  },
+  {
+    "rule": "6",
+    "pages": "pp. 5, 7",
+    "name": "A pump without power",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelinePumpMk2_C_2146648359",
+    "pieceName": "Pipeline Pump Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146648358",
+    "at": {
+      "x": 2761.903125,
+      "y": -1675.9428125,
+      "z": 112.531181640625
+    },
+    "network": 287,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146648626",
+        "name": "Blender (Biochemical Sculptor)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146648625",
+        "name": "Blender (Biochemical Sculptor)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146648624",
+        "name": "Blender (Biochemical Sculptor)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146648623",
+        "name": "Blender (Biochemical Sculptor)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146648514",
+        "name": "Blender (Biochemical Sculptor)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146648513",
+        "name": "Blender (Biochemical Sculptor)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146648512",
+        "name": "Blender (Biochemical Sculptor)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146648511",
+        "name": "Blender (Biochemical Sculptor)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      }
+    ],
+    "nothingFeeds": true,
+    "what": "Pipeline Pump Mk.2"
+  },
+  {
+    "rule": "6",
+    "pages": "pp. 5, 7",
+    "name": "A pump without power",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelinePumpMk2_C_2147385383",
+    "pieceName": "Pipeline Pump Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147385382",
+    "at": {
+      "x": 3001.903125,
+      "y": -1531.9428125,
+      "z": 146.531181640625
+    },
+    "network": 290,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147385652",
+        "name": "Blender (Cooling System)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147385651",
+        "name": "Blender (Cooling System)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147385650",
+        "name": "Blender (Cooling System)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147385649",
+        "name": "Blender (Cooling System)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147385538",
+        "name": "Blender (Cooling System)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147385537",
+        "name": "Blender (Cooling System)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147385536",
+        "name": "Blender (Cooling System)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147385535",
+        "name": "Blender (Cooling System)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      }
+    ],
+    "nothingFeeds": true,
+    "what": "Pipeline Pump Mk.2"
+  },
+  {
+    "rule": "10",
+    "pages": "p. 5",
+    "name": "Near the limit",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146735712",
+    "pieceName": "Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146735712",
+    "at": {
+      "x": -2655.3594,
+      "y": -613.0646,
+      "z": 38.423899999999996
+    },
+    "network": 47,
+    "fluid": "Water",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2146659639",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2146659206",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146735979",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146735978",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146735977",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146735976",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "pipe: top \u002B59.4 m, fluid reaches \u002B55.5 m at the design head lift, \u002B60.5 m at the max"
+  },
+  {
+    "rule": "10",
+    "pages": "p. 5",
+    "name": "Near the limit",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146114950",
+    "pieceName": "Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146114950",
+    "at": {
+      "x": -2655.3594,
+      "y": -613.0646,
+      "z": 82.42399999999999
+    },
+    "network": 49,
+    "fluid": "Water",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2146104360",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2146103884",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146115200",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146115199",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146115198",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146115197",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "pipe: top \u002B103.4 m, fluid reaches \u002B100.7 m at the design head lift, \u002B105.7 m at the max"
+  },
+  {
+    "rule": "10",
+    "pages": "p. 5",
+    "name": "Near the limit",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147266242",
+    "pieceName": "Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147266242",
+    "at": {
+      "x": -2027,
+      "y": -1672,
+      "z": 42.75
+    },
+    "network": 178,
+    "fluid": "Water",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147223358",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147223849",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147266492",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147266491",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147266490",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147266489",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146457329",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146457328",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146457327",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146457326",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146406654",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146406653",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146406652",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146406651",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146373069",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146373068",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146373067",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146373066",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146343523",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146343522",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146343521",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146343520",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "pipe: top \u002B64.3 m, fluid reaches \u002B60.6 m at the design head lift, \u002B65.6 m at the max"
+  },
+  {
+    "rule": "7",
+    "pages": "p. 5",
+    "name": "A fluid buffer on a gas network",
+    "piece": "Persistent_Level:PersistentLevel.Build_IndustrialTank_C_778462387",
+    "pieceName": "Industrial Fluid Buffer",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_1957802345",
+    "at": {
+      "x": 2910.903125,
+      "y": -1778.9428125,
+      "z": 88.842919921875
+    },
+    "network": 20,
+    "fluid": "Nitrogen Gas",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_842528632",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "puts in"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "carries Nitrogen Gas: 2 buffers"
+  },
+  {
+    "rule": "7",
+    "pages": "p. 5",
+    "name": "A fluid buffer on a gas network",
+    "piece": "Persistent_Level:PersistentLevel.Build_IndustrialTank_C_1419918887",
+    "pieceName": "Industrial Fluid Buffer",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_1699988545",
+    "at": {
+      "x": 2862.903125,
+      "y": -1778.9428125,
+      "z": 88.8428125
+    },
+    "network": 23,
+    "fluid": "Nitrogen Gas",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_756520753",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "puts in"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "carries Nitrogen Gas: 2 buffers"
+  },
+  {
+    "rule": "7",
+    "pages": "p. 5",
+    "name": "A fluid buffer on a gas network",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipeStorageTank_C_2147016034",
+    "pieceName": "Fluid Buffer",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147016032",
+    "at": {
+      "x": 3150.903125,
+      "y": -1979.9428125,
+      "z": 88.84275390625
+    },
+    "network": 66,
+    "fluid": "Dark Matter Residue",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Converter_C_2147016076",
+        "name": "Converter (Dark Matter Residue)",
+        "className": "Build_Converter_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_QuantumEncoder_C_2146425563",
+        "name": "Quantum Encoder (Synthetic Power Shard)",
+        "className": "Build_QuantumEncoder_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_QuantumEncoder_C_2146425565",
+        "name": "Quantum Encoder (Synthetic Power Shard)",
+        "className": "Build_QuantumEncoder_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_QuantumEncoder_C_2147171474",
+        "name": "Quantum Encoder (Neural-Quantum Processor)",
+        "className": "Build_QuantumEncoder_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_QuantumEncoder_C_2147171476",
+        "name": "Quantum Encoder (Neural-Quantum Processor)",
+        "className": "Build_QuantumEncoder_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_QuantumEncoder_C_2146059701",
+        "name": "Quantum Encoder (Alien Power Matrix)",
+        "className": "Build_QuantumEncoder_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_QuantumEncoder_C_2146059703",
+        "name": "Quantum Encoder (Alien Power Matrix)",
+        "className": "Build_QuantumEncoder_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_QuantumEncoder_C_2146425854",
+        "name": "Quantum Encoder (AI Expansion Server)",
+        "className": "Build_QuantumEncoder_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_QuantumEncoder_C_2146425856",
+        "name": "Quantum Encoder (AI Expansion Server)",
+        "className": "Build_QuantumEncoder_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_HadronCollider_C_2146891440",
+        "name": "Particle Accelerator (Alternate: Dark Matter Crystallization)",
+        "className": "Build_HadronCollider_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_HadronCollider_C_2146891439",
+        "name": "Particle Accelerator (Alternate: Dark Matter Crystallization)",
+        "className": "Build_HadronCollider_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "carries Dark Matter Residue: 1 buffers"
+  },
+  {
+    "rule": "7",
+    "pages": "p. 5",
+    "name": "A fluid buffer on a gas network",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipeStorageTank_C_2147016036",
+    "pieceName": "Fluid Buffer",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147016031",
+    "at": {
+      "x": 3150.903125,
+      "y": -1963.9428125,
+      "z": 88.84275390625
+    },
+    "network": 67,
+    "fluid": "Dark Matter Residue",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Converter_C_2147016078",
+        "name": "Converter (Dark Matter Residue)",
+        "className": "Build_Converter_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Converter_C_2147016077",
+        "name": "Converter (Dark Matter Residue)",
+        "className": "Build_Converter_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_HadronCollider_C_2147258371",
+        "name": "Particle Accelerator (Alternate: Dark Matter Crystallization)",
+        "className": "Build_HadronCollider_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_HadronCollider_C_2147258370",
+        "name": "Particle Accelerator (Alternate: Dark Matter Crystallization)",
+        "className": "Build_HadronCollider_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "carries Dark Matter Residue: 2 buffers"
+  },
+  {
+    "rule": "20",
+    "pages": "p. 9",
+    "name": "Buffers in series",
+    "piece": "Persistent_Level:PersistentLevel.Build_IndustrialTank_C_1917127684",
+    "pieceName": "Industrial Fluid Buffer",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_57494999",
+    "at": {
+      "x": -2193.63453125,
+      "y": -576.33890625,
+      "z": 29.6660400390625
+    },
+    "network": 4,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_1178411577",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "puts in"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Industrial Fluid Buffer: 1 buffers behind it"
+  },
+  {
+    "rule": "20",
+    "pages": "p. 9",
+    "name": "Buffers in series",
+    "piece": "Persistent_Level:PersistentLevel.Build_IndustrialTank_C_881123166",
+    "pieceName": "Industrial Fluid Buffer",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_864329563",
+    "at": {
+      "x": -2193.63453125,
+      "y": -592.33890625,
+      "z": 29.6660205078125
+    },
+    "network": 5,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_620135758",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "puts in"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Industrial Fluid Buffer: 1 buffers behind it"
+  },
+  {
+    "rule": "20",
+    "pages": "p. 9",
+    "name": "Buffers in series",
+    "piece": "Persistent_Level:PersistentLevel.Build_IndustrialTank_C_1080704062",
+    "pieceName": "Industrial Fluid Buffer",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_1268549551",
+    "at": {
+      "x": -2193.63453125,
+      "y": -608.33890625,
+      "z": 29.6660302734375
+    },
+    "network": 6,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_528208843",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "puts in"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Industrial Fluid Buffer: 1 buffers behind it"
+  },
+  {
+    "rule": "20",
+    "pages": "p. 9",
+    "name": "Buffers in series",
+    "piece": "Persistent_Level:PersistentLevel.Build_IndustrialTank_C_1553917834",
+    "pieceName": "Industrial Fluid Buffer",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_1041976211",
+    "at": {
+      "x": -2193.63453125,
+      "y": -624.33890625,
+      "z": 29.6659326171875
+    },
+    "network": 7,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_893525817",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "puts in"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Industrial Fluid Buffer: 1 buffers behind it"
+  },
+  {
+    "rule": "20",
+    "pages": "p. 9",
+    "name": "Buffers in series",
+    "piece": "Persistent_Level:PersistentLevel.Build_IndustrialTank_C_1565663555",
+    "pieceName": "Industrial Fluid Buffer",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_1650475154",
+    "at": {
+      "x": -2193.63453125,
+      "y": -696.33890625,
+      "z": 29.6660595703125
+    },
+    "network": 8,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_1164517071",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "puts in"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Industrial Fluid Buffer: 1 buffers behind it"
+  },
+  {
+    "rule": "20",
+    "pages": "p. 9",
+    "name": "Buffers in series",
+    "piece": "Persistent_Level:PersistentLevel.Build_IndustrialTank_C_1143666242",
+    "pieceName": "Industrial Fluid Buffer",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_1190789646",
+    "at": {
+      "x": -2193.63453125,
+      "y": -712.33890625,
+      "z": 29.6660498046875
+    },
+    "network": 9,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_1132629671",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "puts in"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Industrial Fluid Buffer: 1 buffers behind it"
+  },
+  {
+    "rule": "20",
+    "pages": "p. 9",
+    "name": "Buffers in series",
+    "piece": "Persistent_Level:PersistentLevel.Build_IndustrialTank_C_1305018133",
+    "pieceName": "Industrial Fluid Buffer",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_1419214462",
+    "at": {
+      "x": -2193.63453125,
+      "y": -728.33890625,
+      "z": 29.6659814453125
+    },
+    "network": 10,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_474933745",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "puts in"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Industrial Fluid Buffer: 1 buffers behind it"
+  },
+  {
+    "rule": "20",
+    "pages": "p. 9",
+    "name": "Buffers in series",
+    "piece": "Persistent_Level:PersistentLevel.Build_IndustrialTank_C_1594344446",
+    "pieceName": "Industrial Fluid Buffer",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_685502418",
+    "at": {
+      "x": -2193.63453125,
+      "y": -744.33890625,
+      "z": 29.6659228515625
+    },
+    "network": 11,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_1028996514",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "puts in"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Industrial Fluid Buffer: 1 buffers behind it"
+  },
+  {
+    "rule": "20",
+    "pages": "p. 9",
+    "name": "Buffers in series",
+    "piece": "Persistent_Level:PersistentLevel.Build_IndustrialTank_C_778462387",
+    "pieceName": "Industrial Fluid Buffer",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_1957802345",
+    "at": {
+      "x": 2910.903125,
+      "y": -1778.9428125,
+      "z": 88.842919921875
+    },
+    "network": 20,
+    "fluid": "Nitrogen Gas",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_842528632",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "puts in"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Industrial Fluid Buffer: 1 buffers behind it"
+  },
+  {
+    "rule": "20",
+    "pages": "p. 9",
+    "name": "Buffers in series",
+    "piece": "Persistent_Level:PersistentLevel.Build_IndustrialTank_C_1129173559",
+    "pieceName": "Industrial Fluid Buffer",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_1556703556",
+    "at": {
+      "x": 2894.903125,
+      "y": -1778.9428125,
+      "z": 88.842900390625
+    },
+    "network": 21,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_791971228",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "puts in"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Industrial Fluid Buffer: 1 buffers behind it"
+  },
+  {
+    "rule": "20",
+    "pages": "p. 9",
+    "name": "Buffers in series",
+    "piece": "Persistent_Level:PersistentLevel.Build_IndustrialTank_C_1002075551",
+    "pieceName": "Industrial Fluid Buffer",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_1534369107",
+    "at": {
+      "x": 2878.903125,
+      "y": -1778.9428125,
+      "z": 88.84291015625
+    },
+    "network": 22,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_985255045",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "puts in"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Industrial Fluid Buffer: 1 buffers behind it"
+  },
+  {
+    "rule": "20",
+    "pages": "p. 9",
+    "name": "Buffers in series",
+    "piece": "Persistent_Level:PersistentLevel.Build_IndustrialTank_C_1419918887",
+    "pieceName": "Industrial Fluid Buffer",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_1699988545",
+    "at": {
+      "x": 2862.903125,
+      "y": -1778.9428125,
+      "z": 88.8428125
+    },
+    "network": 23,
+    "fluid": "Nitrogen Gas",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_756520753",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "puts in"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Industrial Fluid Buffer: 1 buffers behind it"
+  },
+  {
+    "rule": "20",
+    "pages": "p. 9",
+    "name": "Buffers in series",
+    "piece": "Persistent_Level:PersistentLevel.Build_IndustrialTank_C_1186426963",
+    "pieceName": "Industrial Fluid Buffer",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_241512423",
+    "at": {
+      "x": 2790.903125,
+      "y": -1778.9428125,
+      "z": 88.842939453125
+    },
+    "network": 24,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_1459507562",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "puts in"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Industrial Fluid Buffer: 1 buffers behind it"
+  },
+  {
+    "rule": "20",
+    "pages": "p. 9",
+    "name": "Buffers in series",
+    "piece": "Persistent_Level:PersistentLevel.Build_IndustrialTank_C_510148082",
+    "pieceName": "Industrial Fluid Buffer",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_1956738736",
+    "at": {
+      "x": 2774.903125,
+      "y": -1778.9428125,
+      "z": 88.8429296875
+    },
+    "network": 25,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_808939843",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "puts in"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Industrial Fluid Buffer: 1 buffers behind it"
+  },
+  {
+    "rule": "20",
+    "pages": "p. 9",
+    "name": "Buffers in series",
+    "piece": "Persistent_Level:PersistentLevel.Build_IndustrialTank_C_765285660",
+    "pieceName": "Industrial Fluid Buffer",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_2122656885",
+    "at": {
+      "x": 2758.903125,
+      "y": -1778.9428125,
+      "z": 88.842861328125
+    },
+    "network": 26,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_695287110",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "puts in"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Industrial Fluid Buffer: 1 buffers behind it"
+  },
+  {
+    "rule": "20",
+    "pages": "p. 9",
+    "name": "Buffers in series",
+    "piece": "Persistent_Level:PersistentLevel.Build_IndustrialTank_C_102334504",
+    "pieceName": "Industrial Fluid Buffer",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_1097752025",
+    "at": {
+      "x": 2742.903125,
+      "y": -1778.9428125,
+      "z": 88.842802734375
+    },
+    "network": 27,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_792348480",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "puts in"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Industrial Fluid Buffer: 1 buffers behind it"
+  },
+  {
+    "rule": "20",
+    "pages": "p. 9",
+    "name": "Buffers in series",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipeStorageTank_C_2147016038",
+    "pieceName": "Fluid Buffer",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147016030",
+    "at": {
+      "x": 3150.903125,
+      "y": -1947.9428125,
+      "z": 88.84275390625
+    },
+    "network": 67,
+    "fluid": "Dark Matter Residue",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Converter_C_2147016078",
+        "name": "Converter (Dark Matter Residue)",
+        "className": "Build_Converter_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Converter_C_2147016077",
+        "name": "Converter (Dark Matter Residue)",
+        "className": "Build_Converter_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_HadronCollider_C_2147258371",
+        "name": "Particle Accelerator (Alternate: Dark Matter Crystallization)",
+        "className": "Build_HadronCollider_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_HadronCollider_C_2147258370",
+        "name": "Particle Accelerator (Alternate: Dark Matter Crystallization)",
+        "className": "Build_HadronCollider_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Fluid Buffer: 1 buffers behind it"
+  },
+  {
+    "rule": "20",
+    "pages": "p. 9",
+    "name": "Buffers in series",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipeStorageTank_C_2147016036",
+    "pieceName": "Fluid Buffer",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147016031",
+    "at": {
+      "x": 3150.903125,
+      "y": -1963.9428125,
+      "z": 88.84275390625
+    },
+    "network": 67,
+    "fluid": "Dark Matter Residue",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Converter_C_2147016078",
+        "name": "Converter (Dark Matter Residue)",
+        "className": "Build_Converter_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Converter_C_2147016077",
+        "name": "Converter (Dark Matter Residue)",
+        "className": "Build_Converter_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_HadronCollider_C_2147258371",
+        "name": "Particle Accelerator (Alternate: Dark Matter Crystallization)",
+        "className": "Build_HadronCollider_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_HadronCollider_C_2147258370",
+        "name": "Particle Accelerator (Alternate: Dark Matter Crystallization)",
+        "className": "Build_HadronCollider_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Fluid Buffer: 1 buffers behind it"
+  },
+  {
+    "rule": "20",
+    "pages": "p. 9",
+    "name": "Buffers in series",
+    "piece": "Persistent_Level:PersistentLevel.Build_IndustrialTank_C_2146821493",
+    "pieceName": "Industrial Fluid Buffer",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146818324",
+    "at": {
+      "x": -940,
+      "y": -1428,
+      "z": 4.0000634765625
+    },
+    "network": 176,
+    "fluid": "Water",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147016841",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147017312",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147100659",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147100658",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147100657",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147100656",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146959344",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146959343",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146959342",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146959341",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146930694",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146930693",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146930692",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146930691",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146901236",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146901235",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146901234",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146901233",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146870497",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146870496",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146870495",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146870494",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Industrial Fluid Buffer: 1 buffers behind it"
+  },
+  {
+    "rule": "20",
+    "pages": "p. 9",
+    "name": "Buffers in series",
+    "piece": "Persistent_Level:PersistentLevel.Build_IndustrialTank_C_2147149027",
+    "pieceName": "Industrial Fluid Buffer",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147146392",
+    "at": {
+      "x": -2044,
+      "y": -1646,
+      "z": -9.999863891601562
+    },
+    "network": 178,
+    "fluid": "Water",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147223358",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147223849",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147266492",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147266491",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147266490",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147266489",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146457329",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146457328",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146457327",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146457326",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146406654",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146406653",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146406652",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146406651",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146373069",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146373068",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146373067",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146373066",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146343523",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146343522",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146343521",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146343520",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Industrial Fluid Buffer: 1 buffers behind it"
+  },
+  {
+    "rule": "20",
+    "pages": "p. 9",
+    "name": "Buffers in series",
+    "piece": "Persistent_Level:PersistentLevel.Build_IndustrialTank_C_2144814251",
+    "pieceName": "Industrial Fluid Buffer",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_2144814250",
+    "at": {
+      "x": 2894.91,
+      "y": -2004.84,
+      "z": 88.799560546875
+    },
+    "network": 201,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_2144814399",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "puts in"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Industrial Fluid Buffer: 1 buffers behind it"
+  },
+  {
+    "rule": "20",
+    "pages": "p. 9",
+    "name": "Buffers in series",
+    "piece": "Persistent_Level:PersistentLevel.Build_IndustrialTank_C_2144814249",
+    "pieceName": "Industrial Fluid Buffer",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_2144814248",
+    "at": {
+      "x": 2878.91,
+      "y": -2004.84,
+      "z": 88.799541015625
+    },
+    "network": 202,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_2144814396",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "puts in"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Industrial Fluid Buffer: 1 buffers behind it"
+  },
+  {
+    "rule": "20",
+    "pages": "p. 9",
+    "name": "Buffers in series",
+    "piece": "Persistent_Level:PersistentLevel.Build_IndustrialTank_C_2144814247",
+    "pieceName": "Industrial Fluid Buffer",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_2144814246",
+    "at": {
+      "x": 2862.91,
+      "y": -2004.84,
+      "z": 88.79955078125
+    },
+    "network": 203,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_2144814393",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "puts in"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Industrial Fluid Buffer: 1 buffers behind it"
+  },
+  {
+    "rule": "20",
+    "pages": "p. 9",
+    "name": "Buffers in series",
+    "piece": "Persistent_Level:PersistentLevel.Build_IndustrialTank_C_2144814245",
+    "pieceName": "Industrial Fluid Buffer",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_2144814244",
+    "at": {
+      "x": 2846.91,
+      "y": -2004.84,
+      "z": 88.799453125
+    },
+    "network": 204,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_2144814390",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "puts in"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Industrial Fluid Buffer: 1 buffers behind it"
+  },
+  {
+    "rule": "20",
+    "pages": "p. 9",
+    "name": "Buffers in series",
+    "piece": "Persistent_Level:PersistentLevel.Build_IndustrialTank_C_2144814207",
+    "pieceName": "Industrial Fluid Buffer",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_2144814199",
+    "at": {
+      "x": 2774.91,
+      "y": -2004.84,
+      "z": 88.799580078125
+    },
+    "network": 205,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_2144814402",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "puts in"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Industrial Fluid Buffer: 1 buffers behind it"
+  },
+  {
+    "rule": "20",
+    "pages": "p. 9",
+    "name": "Buffers in series",
+    "piece": "Persistent_Level:PersistentLevel.Build_IndustrialTank_C_2144814206",
+    "pieceName": "Industrial Fluid Buffer",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_2144814196",
+    "at": {
+      "x": 2758.91,
+      "y": -2004.84,
+      "z": 88.7995703125
+    },
+    "network": 206,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_2144814405",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "puts in"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Industrial Fluid Buffer: 1 buffers behind it"
+  },
+  {
+    "rule": "20",
+    "pages": "p. 9",
+    "name": "Buffers in series",
+    "piece": "Persistent_Level:PersistentLevel.Build_IndustrialTank_C_2144814205",
+    "pieceName": "Industrial Fluid Buffer",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_2144814193",
+    "at": {
+      "x": 2742.91,
+      "y": -2004.84,
+      "z": 88.799501953125
+    },
+    "network": 207,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_2144814408",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "puts in"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Industrial Fluid Buffer: 1 buffers behind it"
+  },
+  {
+    "rule": "20",
+    "pages": "p. 9",
+    "name": "Buffers in series",
+    "piece": "Persistent_Level:PersistentLevel.Build_IndustrialTank_C_2144814204",
+    "pieceName": "Industrial Fluid Buffer",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_2144814190",
+    "at": {
+      "x": 2726.91,
+      "y": -2004.84,
+      "z": 88.799443359375
+    },
+    "network": 208,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_2144814411",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "puts in"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Industrial Fluid Buffer: 1 buffers behind it"
+  },
+  {
+    "rule": "23",
+    "pages": "p. 10",
+    "name": "An unlimited branch at a junction",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineJunction_Cross_C_375881463",
+    "pieceName": "Pipeline Junction",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_1893921109",
+    "at": {
+      "x": -2515.9003125,
+      "y": -1973.1525,
+      "z": 5.058409118652344
+    },
+    "network": 0,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_4214193",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": true,
+    "what": "junction: 1 branches with a valve, 2 without"
+  },
+  {
+    "rule": "23",
+    "pages": "p. 10",
+    "name": "An unlimited branch at a junction",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineJunction_Cross_C_1051766260",
+    "pieceName": "Pipeline Junction",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_553505577",
+    "at": {
+      "x": -2517.29421875,
+      "y": -1967.9503125,
+      "z": 5.0591122436523435
+    },
+    "network": 0,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_4214193",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": true,
+    "what": "junction: 1 branches with a valve, 2 without"
+  },
+  {
+    "rule": "23",
+    "pages": "p. 10",
+    "name": "An unlimited branch at a junction",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineJunction_Cross_C_1571040299",
+    "pieceName": "Pipeline Junction",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_1199451632",
+    "at": {
+      "x": -2481.09796875,
+      "y": -1963.94375,
+      "z": 5.058116149902344
+    },
+    "network": 3,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_557267785",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": true,
+    "what": "junction: 1 branches with a valve, 2 without"
+  },
+  {
+    "rule": "23",
+    "pages": "p. 10",
+    "name": "An unlimited branch at a junction",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineJunction_Cross_C_63536437",
+    "pieceName": "Pipeline Junction",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_1150786366",
+    "at": {
+      "x": -2482.52734375,
+      "y": -1958.609375,
+      "z": 5.058213806152343
+    },
+    "network": 3,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_557267785",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": true,
+    "what": "junction: 1 branches with a valve, 2 without"
+  },
+  {
+    "rule": "23",
+    "pages": "p. 10",
+    "name": "An unlimited branch at a junction",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineJunction_Cross_C_1101233562",
+    "pieceName": "Pipeline Junction",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_1394508293",
+    "at": {
+      "x": -2492.68015625,
+      "y": -1967.08234375,
+      "z": 5.058213806152343
+    },
+    "network": 2,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_222643486",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": true,
+    "what": "junction: 1 branches with a valve, 2 without"
+  },
+  {
+    "rule": "23",
+    "pages": "p. 10",
+    "name": "An unlimited branch at a junction",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineJunction_Cross_C_1054995107",
+    "pieceName": "Pipeline Junction",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_1721450034",
+    "at": {
+      "x": -2494.12546875,
+      "y": -1961.68828125,
+      "z": 5.058233337402344
+    },
+    "network": 2,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_222643486",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": true,
+    "what": "junction: 1 branches with a valve, 2 without"
+  },
+  {
+    "rule": "23",
+    "pages": "p. 10",
+    "name": "An unlimited branch at a junction",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineJunction_Cross_C_105547329",
+    "pieceName": "Pipeline Junction",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_1658359001",
+    "at": {
+      "x": -2504.29890625,
+      "y": -1970.085,
+      "z": 5.059288024902344
+    },
+    "network": 1,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_1149664624",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": true,
+    "what": "junction: 1 branches with a valve, 2 without"
+  },
+  {
+    "rule": "23",
+    "pages": "p. 10",
+    "name": "An unlimited branch at a junction",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineJunction_Cross_C_769907531",
+    "pieceName": "Pipeline Junction",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_963546270",
+    "at": {
+      "x": -2505.71578125,
+      "y": -1964.796875,
+      "z": 5.059288024902344
+    },
+    "network": 1,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_1149664624",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": true,
+    "what": "junction: 1 branches with a valve, 2 without"
+  },
+  {
+    "rule": "24",
+    "pages": "pp. 11, 13",
+    "name": "A full pipe into a tree",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146960785",
+    "pieceName": "Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146960785",
+    "at": {
+      "x": -2723.3594,
+      "y": -756.0645,
+      "z": -0.5761
+    },
+    "network": 42,
+    "fluid": "Water",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2146966719",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2146923189",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147294606",
+        "name": "Refinery (Alternate: Pure Iron Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147294605",
+        "name": "Refinery (Alternate: Pure Iron Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147294604",
+        "name": "Refinery (Alternate: Pure Iron Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147294603",
+        "name": "Refinery (Alternate: Pure Iron Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147207595",
+        "name": "Refinery (Alternate: Pure Iron Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147207594",
+        "name": "Refinery (Alternate: Pure Iron Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147207593",
+        "name": "Refinery (Alternate: Pure Iron Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147207592",
+        "name": "Refinery (Alternate: Pure Iron Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147172020",
+        "name": "Refinery (Alternate: Pure Iron Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147172019",
+        "name": "Refinery (Alternate: Pure Iron Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147172018",
+        "name": "Refinery (Alternate: Pure Iron Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147172017",
+        "name": "Refinery (Alternate: Pure Iron Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "600 m\u00B3/min of Water through one Mk.2"
+  },
+  {
+    "rule": "24",
+    "pages": "pp. 11, 13",
+    "name": "A full pipe into a tree",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146537685",
+    "pieceName": "Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146537685",
+    "at": {
+      "x": -2663.0556,
+      "y": -742.6486,
+      "z": 163.5937
+    },
+    "network": 44,
+    "fluid": "Water",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2146796269",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2146794102",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147052044",
+        "name": "Refinery (Alternate: Pure Iron Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147052043",
+        "name": "Refinery (Alternate: Pure Iron Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147052042",
+        "name": "Refinery (Alternate: Pure Iron Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147052041",
+        "name": "Refinery (Alternate: Pure Iron Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147015975",
+        "name": "Refinery (Alternate: Pure Iron Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147015974",
+        "name": "Refinery (Alternate: Pure Iron Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147015973",
+        "name": "Refinery (Alternate: Pure Iron Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147015972",
+        "name": "Refinery (Alternate: Pure Iron Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147003587",
+        "name": "Refinery (Alternate: Pure Iron Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147003586",
+        "name": "Refinery (Alternate: Pure Iron Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147003585",
+        "name": "Refinery (Alternate: Pure Iron Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147003584",
+        "name": "Refinery (Alternate: Pure Iron Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "600 m\u00B3/min of Water through one Mk.2"
+  },
+  {
+    "rule": "24",
+    "pages": "pp. 11, 13",
+    "name": "A full pipe into a tree",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146735713",
+    "pieceName": "Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146735713",
+    "at": {
+      "x": -2656.0029,
+      "y": -612.32,
+      "z": 56.4239
+    },
+    "network": 47,
+    "fluid": "Water",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2146659639",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2146659206",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146735979",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146735978",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146735977",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146735976",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "600 m\u00B3/min of Water through one Mk.2"
+  },
+  {
+    "rule": "24",
+    "pages": "pp. 11, 13",
+    "name": "A full pipe into a tree",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146114951",
+    "pieceName": "Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146114951",
+    "at": {
+      "x": -2656.0029,
+      "y": -612.32,
+      "z": 100.42389999999999
+    },
+    "network": 49,
+    "fluid": "Water",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2146104360",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2146103884",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146115200",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146115199",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146115198",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146115197",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "600 m\u00B3/min of Water through one Mk.2"
+  },
+  {
+    "rule": "24",
+    "pages": "pp. 11, 13",
+    "name": "A full pipe into a tree",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2145699915",
+    "pieceName": "Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2145699915",
+    "at": {
+      "x": -2473.8815,
+      "y": 741.0187,
+      "z": -1.3083
+    },
+    "network": 50,
+    "fluid": "Crude Oil",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilPump_C_2145818936",
+        "name": "Oil Extractor",
+        "className": "Build_OilPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_HadronCollider_C_2145805457",
+        "name": "Particle Accelerator (Alternate: Oil-Based Diamonds)",
+        "className": "Build_HadronCollider_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_HadronCollider_C_2145805456",
+        "name": "Particle Accelerator (Alternate: Oil-Based Diamonds)",
+        "className": "Build_HadronCollider_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "600 m\u00B3/min of Crude Oil through one Mk.2"
+  },
+  {
+    "rule": "24",
+    "pages": "pp. 11, 13",
+    "name": "A full pipe into a tree",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2145400125",
+    "pieceName": "Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2145400125",
+    "at": {
+      "x": -2473.8815,
+      "y": 741.0187,
+      "z": 31.6917
+    },
+    "network": 52,
+    "fluid": "Crude Oil",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilPump_C_2145468841",
+        "name": "Oil Extractor",
+        "className": "Build_OilPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_HadronCollider_C_2145501016",
+        "name": "Particle Accelerator (Alternate: Oil-Based Diamonds)",
+        "className": "Build_HadronCollider_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_HadronCollider_C_2145501015",
+        "name": "Particle Accelerator (Alternate: Oil-Based Diamonds)",
+        "className": "Build_HadronCollider_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "600 m\u00B3/min of Crude Oil through one Mk.2"
+  },
+  {
+    "rule": "24",
+    "pages": "pp. 11, 13",
+    "name": "A full pipe into a tree",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147326677",
+    "pieceName": "Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147326677",
+    "at": {
+      "x": -2560.5224,
+      "y": 716.8903,
+      "z": -5.3083
+    },
+    "network": 53,
+    "fluid": "Crude Oil",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_FrackingExtractor_C_2147426084",
+        "name": "Resource Well Extractor",
+        "className": "Build_FrackingExtractor_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_FrackingExtractor_C_2147425624",
+        "name": "Resource Well Extractor",
+        "className": "Build_FrackingExtractor_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_FrackingExtractor_C_2147425009",
+        "name": "Resource Well Extractor",
+        "className": "Build_FrackingExtractor_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_FrackingExtractor_C_2147423040",
+        "name": "Resource Well Extractor",
+        "className": "Build_FrackingExtractor_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_FrackingExtractor_C_2147418140",
+        "name": "Resource Well Extractor",
+        "className": "Build_FrackingExtractor_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_FrackingExtractor_C_2147359924",
+        "name": "Resource Well Extractor",
+        "className": "Build_FrackingExtractor_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_HadronCollider_C_2147174213",
+        "name": "Particle Accelerator (Alternate: Oil-Based Diamonds)",
+        "className": "Build_HadronCollider_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_HadronCollider_C_2147174212",
+        "name": "Particle Accelerator (Alternate: Oil-Based Diamonds)",
+        "className": "Build_HadronCollider_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "600 m\u00B3/min of Crude Oil through one Mk.2"
+  },
+  {
+    "rule": "24",
+    "pages": "pp. 11, 13",
+    "name": "A full pipe into a tree",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146951376",
+    "pieceName": "Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146951376",
+    "at": {
+      "x": 447,
+      "y": -2279.8903,
+      "z": -14.2499
+    },
+    "network": 68,
+    "fluid": "Crude Oil",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilPump_C_2146964889",
+        "name": "Oil Extractor",
+        "className": "Build_OilPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147256922",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147109261",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147057123",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147025238",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146981419",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146927065",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146881499",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146844147",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146688809",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146598571",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146566963",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146530622",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146506554",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146448255",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147354695",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "600 m\u00B3/min of Crude Oil through one Mk.2"
+  },
+  {
+    "rule": "24",
+    "pages": "pp. 11, 13",
+    "name": "A full pipe into a tree",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147213988",
+    "pieceName": "Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147213988",
+    "at": {
+      "x": 50,
+      "y": -2278,
+      "z": 10.75
+    },
+    "network": 103,
+    "fluid": "Crude Oil",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilPump_C_2147143824",
+        "name": "Oil Extractor",
+        "className": "Build_OilPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147225927",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147062004",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147012155",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146987071",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146934099",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146864693",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146820309",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146631654",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147442570",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147357119",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147339535",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147319313",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147297916",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147201702",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "600 m\u00B3/min of Crude Oil through one Mk.2"
+  },
+  {
+    "rule": "24",
+    "pages": "pp. 11, 13",
+    "name": "A full pipe into a tree",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146467257",
+    "pieceName": "Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146467257",
+    "at": {
+      "x": -2028.2354,
+      "y": -1664.2801000000002,
+      "z": 35.969
+    },
+    "network": 178,
+    "fluid": "Water",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147223358",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147223849",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147266492",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147266491",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147266490",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147266489",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146457329",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146457328",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146457327",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146457326",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146406654",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146406653",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146406652",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146406651",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146373069",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146373068",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146373067",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146373066",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146343523",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146343522",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146343521",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146343520",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "600 m\u00B3/min of Water through one Mk.2"
+  },
+  {
+    "rule": "24",
+    "pages": "pp. 11, 13",
+    "name": "A full pipe into a tree",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147179863",
+    "pieceName": "Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147179863",
+    "at": {
+      "x": 3019.9031,
+      "y": -1533.9429,
+      "z": 89.59280000000001
+    },
+    "network": 193,
+    "fluid": "Water",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147351209",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147350770",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147213058",
+        "name": "Blender (Cooling System)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147213057",
+        "name": "Blender (Cooling System)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147213056",
+        "name": "Blender (Cooling System)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147213055",
+        "name": "Blender (Cooling System)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147212946",
+        "name": "Blender (Cooling System)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147212945",
+        "name": "Blender (Cooling System)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147212944",
+        "name": "Blender (Cooling System)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147212943",
+        "name": "Blender (Cooling System)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147385652",
+        "name": "Blender (Cooling System)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147385651",
+        "name": "Blender (Cooling System)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147385650",
+        "name": "Blender (Cooling System)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147385649",
+        "name": "Blender (Cooling System)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147385538",
+        "name": "Blender (Cooling System)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147385537",
+        "name": "Blender (Cooling System)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147385536",
+        "name": "Blender (Cooling System)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147385535",
+        "name": "Blender (Cooling System)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "600 m\u00B3/min of Water through one Mk.2"
+  },
+  {
+    "rule": "24",
+    "pages": "pp. 11, 13",
+    "name": "A full pipe into a tree",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147317885",
+    "pieceName": "Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147317885",
+    "at": {
+      "x": 1968.9031,
+      "y": -1766.9428,
+      "z": 231.5927
+    },
+    "network": 196,
+    "fluid": "Water",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147362235",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147361857",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146648626",
+        "name": "Blender (Biochemical Sculptor)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146648625",
+        "name": "Blender (Biochemical Sculptor)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146648624",
+        "name": "Blender (Biochemical Sculptor)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146648623",
+        "name": "Blender (Biochemical Sculptor)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146648514",
+        "name": "Blender (Biochemical Sculptor)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146648513",
+        "name": "Blender (Biochemical Sculptor)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146648512",
+        "name": "Blender (Biochemical Sculptor)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146648511",
+        "name": "Blender (Biochemical Sculptor)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "600 m\u00B3/min of Water through one Mk.2"
+  },
+  {
+    "rule": "24",
+    "pages": "pp. 11, 13",
+    "name": "A full pipe into a tree",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147304368",
+    "pieceName": "Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147304368",
+    "at": {
+      "x": 1964.9031,
+      "y": -1766.9428,
+      "z": 231.5927
+    },
+    "network": 197,
+    "fluid": "Water",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147355300",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147355699",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147214764",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147214719",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "600 m\u00B3/min of Water through one Mk.2"
+  },
+  {
+    "rule": "24",
+    "pages": "pp. 11, 13",
+    "name": "A full pipe into a tree",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147284310",
+    "pieceName": "Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147284310",
+    "at": {
+      "x": 1962.9031,
+      "y": -1766.9428,
+      "z": 231.5927
+    },
+    "network": 198,
+    "fluid": "Water",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147296759",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147356545",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146086289",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146086244",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "600 m\u00B3/min of Water through one Mk.2"
+  },
+  {
+    "rule": "24",
+    "pages": "pp. 11, 13",
+    "name": "A full pipe into a tree",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147410630",
+    "pieceName": "Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147410630",
+    "at": {
+      "x": 1647,
+      "y": 2069.0001,
+      "z": -25.2498
+    },
+    "network": 217,
+    "fluid": "Crude Oil",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilPump_C_2146703496",
+        "name": "Oil Extractor",
+        "className": "Build_OilPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147410651",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147439237",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147207275",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147029107",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147031752",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146252464",
+        "name": "Refinery (Alternate: Heavy Oil Residue)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "600 m\u00B3/min of Crude Oil through one Mk.2"
+  },
+  {
+    "rule": "24",
+    "pages": "pp. 11, 13",
+    "name": "A full pipe into a tree",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146761113",
+    "pieceName": "Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146761113",
+    "at": {
+      "x": -143.7199,
+      "y": -1404.2354,
+      "z": 145.969
+    },
+    "network": 291,
+    "fluid": "Water",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147185895",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147187125",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147285746",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147285745",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147285744",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147285743",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146745060",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146745059",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146745058",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146745057",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146718811",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146718810",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146718809",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146718808",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146694586",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146694585",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146694584",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146694583",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147417428",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147417427",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147417426",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147417425",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147379458",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147379457",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147379456",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147379455",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147346743",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147346742",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147346741",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147346740",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "600 m\u00B3/min of Water through one Mk.2"
+  },
+  {
+    "rule": "24",
+    "pages": "pp. 11, 13",
+    "name": "A full pipe into a tree",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147141985",
+    "pieceName": "Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147141985",
+    "at": {
+      "x": -487,
+      "y": -1600,
+      "z": -12.25
+    },
+    "network": 293,
+    "fluid": "Water",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147186732",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147187545",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147231734",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147231733",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147231732",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147231731",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146880313",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146880312",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146880311",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146880310",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146833413",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146833412",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146833411",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146833410",
+        "name": "Refinery (Alternate: Pure Copper Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "600 m\u00B3/min of Water through one Mk.2"
+  },
+  {
+    "rule": "24",
+    "pages": "pp. 11, 13",
+    "name": "A full pipe into a tree",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146225610",
+    "pieceName": "Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146225610",
+    "at": {
+      "x": -2663.345,
+      "y": -748.86,
+      "z": 295.4399
+    },
+    "network": 295,
+    "fluid": "Water",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2146368753",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2146369232",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146972303",
+        "name": "Refinery (Alternate: Pure Iron Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146972302",
+        "name": "Refinery (Alternate: Pure Iron Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146972301",
+        "name": "Refinery (Alternate: Pure Iron Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146972300",
+        "name": "Refinery (Alternate: Pure Iron Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146648246",
+        "name": "Refinery (Alternate: Pure Iron Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146648245",
+        "name": "Refinery (Alternate: Pure Iron Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146648244",
+        "name": "Refinery (Alternate: Pure Iron Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146648243",
+        "name": "Refinery (Alternate: Pure Iron Ingot)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "600 m\u00B3/min of Water through one Mk.2"
+  },
+  {
+    "rule": "30",
+    "pages": "p. 13",
+    "name": "A feed pipe below the input",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_1223004843",
+    "pieceName": "Clean Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_1223004843",
+    "at": {
+      "x": -2519.7225,
+      "y": -1989.7389,
+      "z": 33.4542
+    },
+    "network": 0,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_4214193",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": true,
+    "what": "into Fluid Freight Platform: its lowest point 2.0 m below its end at the input"
+  },
+  {
+    "rule": "30",
+    "pages": "p. 13",
+    "name": "A feed pipe below the input",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_320938040",
+    "pieceName": "Clean Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_320938040",
+    "at": {
+      "x": -2504.2972,
+      "y": -1985.6055,
+      "z": 33.454299999999996
+    },
+    "network": 1,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_1149664624",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": true,
+    "what": "into Fluid Freight Platform: its lowest point 2.0 m below its end at the input"
+  },
+  {
+    "rule": "30",
+    "pages": "p. 13",
+    "name": "A feed pipe below the input",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_640477767",
+    "pieceName": "Clean Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_640477767",
+    "at": {
+      "x": -2488.843,
+      "y": -1981.4017000000001,
+      "z": 33.4576
+    },
+    "network": 2,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_222643486",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": true,
+    "what": "into Fluid Freight Platform: its lowest point 2.0 m below its end at the input"
+  },
+  {
+    "rule": "30",
+    "pages": "p. 13",
+    "name": "A feed pipe below the input",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_1537022210",
+    "pieceName": "Clean Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_1537022210",
+    "at": {
+      "x": -2473.3876,
+      "y": -1977.3232,
+      "z": 33.454299999999996
+    },
+    "network": 3,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_557267785",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": true,
+    "what": "into Fluid Freight Platform: its lowest point 2.0 m below its end at the input"
+  },
+  {
+    "rule": "30",
+    "pages": "p. 13",
+    "name": "A feed pipe below the input",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_90666608",
+    "pieceName": "Clean Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_90666608",
+    "at": {
+      "x": -2369.6955,
+      "y": 704.6654,
+      "z": 23.0879
+    },
+    "network": 12,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_1955555624",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": true,
+    "what": "into Fluid Freight Platform: its lowest point 2.0 m below its end at the input"
+  },
+  {
+    "rule": "30",
+    "pages": "p. 13",
+    "name": "A feed pipe below the input",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_111830448",
+    "pieceName": "Clean Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_111830448",
+    "at": {
+      "x": -2366.1035,
+      "y": 720.2257000000001,
+      "z": 23.0879
+    },
+    "network": 13,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_636256415",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": true,
+    "what": "into Fluid Freight Platform: its lowest point 2.0 m below its end at the input"
+  },
+  {
+    "rule": "30",
+    "pages": "p. 13",
+    "name": "A feed pipe below the input",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_1449834339",
+    "pieceName": "Clean Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_1449834339",
+    "at": {
+      "x": -2362.5597,
+      "y": 735.8444000000001,
+      "z": 23.0913
+    },
+    "network": 14,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_487795488",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": true,
+    "what": "into Fluid Freight Platform: its lowest point 2.0 m below its end at the input"
+  },
+  {
+    "rule": "30",
+    "pages": "p. 13",
+    "name": "A feed pipe below the input",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_2100308527",
+    "pieceName": "Clean Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_2100308527",
+    "at": {
+      "x": -2358.905,
+      "y": 751.4055000000001,
+      "z": 23.0879
+    },
+    "network": 15,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_1421659537",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": true,
+    "what": "into Fluid Freight Platform: its lowest point 2.0 m below its end at the input"
+  },
+  {
+    "rule": "30",
+    "pages": "p. 13",
+    "name": "A feed pipe below the input",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_1215896301",
+    "pieceName": "Clean Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_1215896301",
+    "at": {
+      "x": 1617.5653,
+      "y": -937.0097999999999,
+      "z": 31.7916
+    },
+    "network": 16,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_25396078",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": true,
+    "what": "into Fluid Freight Platform: its lowest point 2.0 m below its end at the input"
+  },
+  {
+    "rule": "30",
+    "pages": "p. 13",
+    "name": "A feed pipe below the input",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_1283009820",
+    "pieceName": "Clean Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_1283009820",
+    "at": {
+      "x": 1620.3382000000001,
+      "y": -921.2828999999999,
+      "z": 31.7916
+    },
+    "network": 17,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_693296359",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": true,
+    "what": "into Fluid Freight Platform: its lowest point 2.0 m below its end at the input"
+  },
+  {
+    "rule": "30",
+    "pages": "p. 13",
+    "name": "A feed pipe below the input",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_277764055",
+    "pieceName": "Clean Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_277764055",
+    "at": {
+      "x": 1623.0595,
+      "y": -905.5,
+      "z": 31.795
+    },
+    "network": 18,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_868778584",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": true,
+    "what": "into Fluid Freight Platform: its lowest point 2.0 m below its end at the input"
+  },
+  {
+    "rule": "30",
+    "pages": "p. 13",
+    "name": "A feed pipe below the input",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_2109728556",
+    "pieceName": "Clean Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_2109728556",
+    "at": {
+      "x": 1625.8949,
+      "y": -889.7689999999999,
+      "z": 31.7916
+    },
+    "network": 19,
+    "fluid": null,
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_1940528457",
+        "name": "Fluid Freight Platform",
+        "className": "Build_TrainDockingStationLiquid_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": true,
+    "what": "into Fluid Freight Platform: its lowest point 2.0 m below its end at the input"
+  },
+  {
+    "rule": "33",
+    "pages": "p. 14",
+    "name": "A secondary output fed back",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146425494",
+    "pieceName": "Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146425494",
+    "at": {
+      "x": 3108.6704999999997,
+      "y": -1843.5385999999999,
+      "z": 93.59280000000001
+    },
+    "network": 66,
+    "fluid": "Dark Matter Residue",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Converter_C_2147016076",
+        "name": "Converter (Dark Matter Residue)",
+        "className": "Build_Converter_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_QuantumEncoder_C_2146425563",
+        "name": "Quantum Encoder (Synthetic Power Shard)",
+        "className": "Build_QuantumEncoder_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_QuantumEncoder_C_2146425565",
+        "name": "Quantum Encoder (Synthetic Power Shard)",
+        "className": "Build_QuantumEncoder_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_QuantumEncoder_C_2147171474",
+        "name": "Quantum Encoder (Neural-Quantum Processor)",
+        "className": "Build_QuantumEncoder_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_QuantumEncoder_C_2147171476",
+        "name": "Quantum Encoder (Neural-Quantum Processor)",
+        "className": "Build_QuantumEncoder_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_QuantumEncoder_C_2146059701",
+        "name": "Quantum Encoder (Alien Power Matrix)",
+        "className": "Build_QuantumEncoder_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_QuantumEncoder_C_2146059703",
+        "name": "Quantum Encoder (Alien Power Matrix)",
+        "className": "Build_QuantumEncoder_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_QuantumEncoder_C_2146425854",
+        "name": "Quantum Encoder (AI Expansion Server)",
+        "className": "Build_QuantumEncoder_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_QuantumEncoder_C_2146425856",
+        "name": "Quantum Encoder (AI Expansion Server)",
+        "className": "Build_QuantumEncoder_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_HadronCollider_C_2146891440",
+        "name": "Particle Accelerator (Alternate: Dark Matter Crystallization)",
+        "className": "Build_HadronCollider_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_HadronCollider_C_2146891439",
+        "name": "Particle Accelerator (Alternate: Dark Matter Crystallization)",
+        "className": "Build_HadronCollider_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Dark Matter Residue: Quantum Encoder (Synthetic Power Shard) and others put in 700, inputs take 600 m\u00B3/min"
+  },
+  {
+    "rule": "33",
+    "pages": "p. 14",
+    "name": "A secondary output fed back",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146481422",
+    "pieceName": "Pipeline Mk.2",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146481422",
+    "at": {
+      "x": -1903.0035999999998,
+      "y": -1960.8111999999999,
+      "z": 83.66159999999999
+    },
+    "network": 234,
+    "fluid": "Water",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146481465",
+        "name": "Blender (Non-Fissile Uranium)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2146180230",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2146180663",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2144237077",
+        "name": "Blender (Non-Fissile Uranium)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147201319",
+        "name": "Blender (Non-Fissile Uranium)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146481499",
+        "name": "Blender (Nitric Acid)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146481475",
+        "name": "Refinery (Sulfuric Acid)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146481460",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2144237111",
+        "name": "Blender (Nitric Acid)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2144237087",
+        "name": "Refinery (Sulfuric Acid)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2144237072",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147201353",
+        "name": "Blender (Nitric Acid)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147201329",
+        "name": "Refinery (Sulfuric Acid)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147201314",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Water: Blender (Non-Fissile Uranium) and others put in 708, inputs take 486 m\u00B3/min"
+  },
+  {
+    "rule": "VIP",
+    "pages": "p. 16",
+    "name": "Secondary output comes in lowest",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineJunction_T_C_2146481498",
+    "pieceName": "Pipeline T-Junction",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146481493",
+    "at": {
+      "x": -1888,
+      "y": -1964,
+      "z": 85.75
+    },
+    "network": 234,
+    "fluid": "Water",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146481465",
+        "name": "Blender (Non-Fissile Uranium)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2146180230",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2146180663",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2144237077",
+        "name": "Blender (Non-Fissile Uranium)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147201319",
+        "name": "Blender (Non-Fissile Uranium)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146481499",
+        "name": "Blender (Nitric Acid)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146481475",
+        "name": "Refinery (Sulfuric Acid)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146481460",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2144237111",
+        "name": "Blender (Nitric Acid)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2144237087",
+        "name": "Refinery (Sulfuric Acid)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2144237072",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147201353",
+        "name": "Blender (Nitric Acid)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147201329",
+        "name": "Refinery (Sulfuric Acid)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147201314",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Blender (Non-Fissile Uranium) and 2 more comes in at \u002B100.7 m, Water Extractor and 1 more at \u002B100.7 m: level, so it shares evenly"
+  },
+  {
+    "rule": "VIP",
+    "pages": "p. 16",
+    "name": "Secondary output comes in lowest",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineJunction_T_C_2146481470",
+    "pieceName": "Pipeline T-Junction",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146481423",
+    "at": {
+      "x": -1916.02375,
+      "y": -1964,
+      "z": 85.75
+    },
+    "network": 234,
+    "fluid": "Water",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146481465",
+        "name": "Blender (Non-Fissile Uranium)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2146180230",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2146180663",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2144237077",
+        "name": "Blender (Non-Fissile Uranium)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147201319",
+        "name": "Blender (Non-Fissile Uranium)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146481499",
+        "name": "Blender (Nitric Acid)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146481475",
+        "name": "Refinery (Sulfuric Acid)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146481460",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2144237111",
+        "name": "Blender (Nitric Acid)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2144237087",
+        "name": "Refinery (Sulfuric Acid)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2144237072",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147201353",
+        "name": "Blender (Nitric Acid)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147201329",
+        "name": "Refinery (Sulfuric Acid)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147201314",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Blender (Non-Fissile Uranium) and 1 more comes in at \u002B100.7 m, Blender (Non-Fissile Uranium) and 2 more at \u002B100.7 m: level, so it shares evenly"
+  },
+  {
+    "rule": "VIP",
+    "pages": "p. 16",
+    "name": "Secondary output comes in lowest",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineJunction_T_C_2146481425",
+    "pieceName": "Pipeline T-Junction",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146481424",
+    "at": {
+      "x": -1903.078125,
+      "y": -1964,
+      "z": 85.75
+    },
+    "network": 234,
+    "fluid": "Water",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146481465",
+        "name": "Blender (Non-Fissile Uranium)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2146180230",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2146180663",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2144237077",
+        "name": "Blender (Non-Fissile Uranium)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147201319",
+        "name": "Blender (Non-Fissile Uranium)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146481499",
+        "name": "Blender (Nitric Acid)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146481475",
+        "name": "Refinery (Sulfuric Acid)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146481460",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2144237111",
+        "name": "Blender (Nitric Acid)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2144237087",
+        "name": "Refinery (Sulfuric Acid)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2144237072",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147201353",
+        "name": "Blender (Nitric Acid)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147201329",
+        "name": "Refinery (Sulfuric Acid)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147201314",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Blender (Non-Fissile Uranium) and 1 more comes in at \u002B100.7 m, Water Extractor and 1 more at \u002B100.7 m: level, so it shares evenly"
+  },
+  {
+    "rule": "VIP",
+    "pages": "p. 16",
+    "name": "Secondary output comes in lowest",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineJunction_T_C_2146176027",
+    "pieceName": "Pipeline T-Junction",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146173369",
+    "at": {
+      "x": -1867,
+      "y": -2016,
+      "z": -14.25002685546875
+    },
+    "network": 234,
+    "fluid": "Water",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146481465",
+        "name": "Blender (Non-Fissile Uranium)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2146180230",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2146180663",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2144237077",
+        "name": "Blender (Non-Fissile Uranium)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147201319",
+        "name": "Blender (Non-Fissile Uranium)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146481499",
+        "name": "Blender (Nitric Acid)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146481475",
+        "name": "Refinery (Sulfuric Acid)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146481460",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2144237111",
+        "name": "Blender (Nitric Acid)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2144237087",
+        "name": "Refinery (Sulfuric Acid)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2144237072",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147201353",
+        "name": "Blender (Nitric Acid)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147201329",
+        "name": "Refinery (Sulfuric Acid)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147201314",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Blender (Non-Fissile Uranium) and 2 more comes in at \u002B0.7 m, Water Extractor at \u002B0.7 m: level, so it shares evenly"
+  },
+  {
+    "rule": "VIP",
+    "pages": "p. 16",
+    "name": "Secondary output comes in lowest",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineJunction_T_C_2146176027",
+    "pieceName": "Pipeline T-Junction",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146173369",
+    "at": {
+      "x": -1867,
+      "y": -2016,
+      "z": -14.25002685546875
+    },
+    "network": 234,
+    "fluid": "Water",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146481465",
+        "name": "Blender (Non-Fissile Uranium)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2146180230",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2146180663",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2144237077",
+        "name": "Blender (Non-Fissile Uranium)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147201319",
+        "name": "Blender (Non-Fissile Uranium)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146481499",
+        "name": "Blender (Nitric Acid)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146481475",
+        "name": "Refinery (Sulfuric Acid)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146481460",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2144237111",
+        "name": "Blender (Nitric Acid)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2144237087",
+        "name": "Refinery (Sulfuric Acid)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2144237072",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147201353",
+        "name": "Blender (Nitric Acid)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147201329",
+        "name": "Refinery (Sulfuric Acid)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147201314",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Blender (Non-Fissile Uranium) and 2 more comes in at \u002B0.7 m, Water Extractor at \u002B0.7 m: level, so it shares evenly"
+  },
+  {
+    "rule": "VIP",
+    "pages": "p. 16",
+    "name": "Secondary output comes in lowest",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineJunction_T_C_2144237110",
+    "pieceName": "Pipeline T-Junction",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2144237105",
+    "at": {
+      "x": -1984,
+      "y": -1964,
+      "z": 85.75
+    },
+    "network": 234,
+    "fluid": "Water",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146481465",
+        "name": "Blender (Non-Fissile Uranium)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2146180230",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2146180663",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2144237077",
+        "name": "Blender (Non-Fissile Uranium)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147201319",
+        "name": "Blender (Non-Fissile Uranium)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146481499",
+        "name": "Blender (Nitric Acid)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146481475",
+        "name": "Refinery (Sulfuric Acid)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146481460",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2144237111",
+        "name": "Blender (Nitric Acid)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2144237087",
+        "name": "Refinery (Sulfuric Acid)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2144237072",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147201353",
+        "name": "Blender (Nitric Acid)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147201329",
+        "name": "Refinery (Sulfuric Acid)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147201314",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Blender (Non-Fissile Uranium) and 1 more comes in at \u002B100.7 m, Blender (Non-Fissile Uranium) and 2 more at \u002B100.7 m: level, so it shares evenly"
+  },
+  {
+    "rule": "VIP",
+    "pages": "p. 16",
+    "name": "Secondary output comes in lowest",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineJunction_T_C_2144237082",
+    "pieceName": "Pipeline T-Junction",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2144237035",
+    "at": {
+      "x": -2012.02375,
+      "y": -1964,
+      "z": 85.75
+    },
+    "network": 234,
+    "fluid": "Water",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146481465",
+        "name": "Blender (Non-Fissile Uranium)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2146180230",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2146180663",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2144237077",
+        "name": "Blender (Non-Fissile Uranium)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147201319",
+        "name": "Blender (Non-Fissile Uranium)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146481499",
+        "name": "Blender (Nitric Acid)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146481475",
+        "name": "Refinery (Sulfuric Acid)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146481460",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2144237111",
+        "name": "Blender (Nitric Acid)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2144237087",
+        "name": "Refinery (Sulfuric Acid)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2144237072",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147201353",
+        "name": "Blender (Nitric Acid)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147201329",
+        "name": "Refinery (Sulfuric Acid)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147201314",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Blender (Non-Fissile Uranium) comes in at \u002B100.7 m, Blender (Non-Fissile Uranium) and 3 more at \u002B100.7 m: level, so it shares evenly"
+  },
+  {
+    "rule": "VIP",
+    "pages": "p. 16",
+    "name": "Secondary output comes in lowest",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineJunction_T_C_2144237037",
+    "pieceName": "Pipeline T-Junction",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2144237036",
+    "at": {
+      "x": -1999.078125,
+      "y": -1964,
+      "z": 85.75
+    },
+    "network": 234,
+    "fluid": "Water",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146481465",
+        "name": "Blender (Non-Fissile Uranium)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2146180230",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2146180663",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2144237077",
+        "name": "Blender (Non-Fissile Uranium)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147201319",
+        "name": "Blender (Non-Fissile Uranium)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146481499",
+        "name": "Blender (Nitric Acid)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146481475",
+        "name": "Refinery (Sulfuric Acid)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146481460",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2144237111",
+        "name": "Blender (Nitric Acid)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2144237087",
+        "name": "Refinery (Sulfuric Acid)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2144237072",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147201353",
+        "name": "Blender (Nitric Acid)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147201329",
+        "name": "Refinery (Sulfuric Acid)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147201314",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Blender (Non-Fissile Uranium) comes in at \u002B100.7 m, Blender (Non-Fissile Uranium) and 2 more at \u002B100.7 m: level, so it shares evenly"
+  },
+  {
+    "rule": "VIP",
+    "pages": "p. 16",
+    "name": "Secondary output comes in lowest",
+    "piece": "Persistent_Level:PersistentLevel.Build_PipelineJunction_T_C_2147201352",
+    "pieceName": "Pipeline T-Junction",
+    "focus": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147201347",
+    "at": {
+      "x": -2080,
+      "y": -1964,
+      "z": 85.75
+    },
+    "network": 234,
+    "fluid": "Water",
+    "machines": [
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146481465",
+        "name": "Blender (Non-Fissile Uranium)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2146180230",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2146180663",
+        "name": "Water Extractor",
+        "className": "Build_WaterPump_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2144237077",
+        "name": "Blender (Non-Fissile Uranium)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147201319",
+        "name": "Blender (Non-Fissile Uranium)",
+        "className": "Build_Blender_C",
+        "role": "puts in"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2146481499",
+        "name": "Blender (Nitric Acid)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146481475",
+        "name": "Refinery (Sulfuric Acid)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2146481460",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2144237111",
+        "name": "Blender (Nitric Acid)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2144237087",
+        "name": "Refinery (Sulfuric Acid)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2144237072",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_Blender_C_2147201353",
+        "name": "Blender (Nitric Acid)",
+        "className": "Build_Blender_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147201329",
+        "name": "Refinery (Sulfuric Acid)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      },
+      {
+        "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147201314",
+        "name": "Refinery (Alternate: Wet Concrete)",
+        "className": "Build_OilRefinery_C",
+        "role": "takes"
+      }
+    ],
+    "nothingFeeds": false,
+    "what": "Blender (Non-Fissile Uranium) comes in at \u002B100.7 m, Blender (Non-Fissile Uranium) and 3 more at \u002B100.7 m: level, so it shares evenly"
+  }
+]

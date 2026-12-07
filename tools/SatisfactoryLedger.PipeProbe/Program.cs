@@ -15,7 +15,7 @@ internal static class Program
     {
         bool valid = args switch
         {
-            [string _] or [string _, "--networks"] or [string _, "--network", string _] => true,
+            [string _] or [string _, "--networks"] or [string _, "--network", string _] or [string _, "--json", string _] => true,
             [string _, string count] => int.TryParse(count, out _),
             _ => false,
         };
@@ -56,6 +56,12 @@ internal static class Program
             + "Positions in metres (x, y, z), as the game's map shows them; heights in a rule are above the lowest fluid output's pipe end in that network, where a head lift starts from. "
             + "A network is named by the sign nearest it, within 25 m.");
         IEnumerable<RuleResult> results = HeadLiftRules.Run(world).Concat(TopologyRules.Run(world)).Concat(FlowRules.Run(world));
+        if (args is [_, "--json", string json])
+        {
+            PrototypeExport.Write(world, results.ToList(), json);
+            return 0;
+        }
+
         foreach (RuleResult result in results.OrderBy(result => RuleOrder(result.Rule)))
         {
             Console.WriteLine();

@@ -33,6 +33,14 @@ import { DronePortFinding } from '../../api/models/drone-port-finding';
 import { FootprintDocument } from '../../api/models/footprint-document';
 import { PositionDocument } from '../../api/models/position-document';
 import { GameIcon } from '../../shared/game-icon';
+// PROTOTYPE (branch prototype/pipe-design-ui): the Pipe design tab's variants.
+import { PrototypeSwitcher } from '../../shared/prototype-switcher';
+import { PipeDesignPrototype, ruleColours } from './pipe-design-prototype/design-risks.prototype';
+import {
+  PipeDesignByNetwork,
+  PipeDesignByRule,
+  PipeDesignOnMap,
+} from './pipe-design-prototype/variants.prototype';
 import { buildingShape } from './building-shape';
 import { coveredBySidebar } from './visible-part';
 import { holdToExtent } from './hold-to-extent';
@@ -109,6 +117,10 @@ const SmallestArea = 200;
     MatButtonModule,
     MatIconModule,
     MatProgressBarModule,
+    PrototypeSwitcher,
+    PipeDesignByRule,
+    PipeDesignByNetwork,
+    PipeDesignOnMap,
   ],
   templateUrl: './map-page.html',
   styleUrl: './map-page.scss',
@@ -128,6 +140,11 @@ export class MapPage {
   });
   /** From the query, ?focus=<buildable id>: the buildable a finding links to. The map zooms to it and rings it. */
   readonly focus = input<string>();
+  /** PROTOTYPE: ?variant=A|B|C, the Pipe design tab's variant. */
+  readonly variant = input<string>();
+  protected readonly pipeDesignVariant = computed(() => this.variant() ?? 'A');
+  private readonly pipeDesign = inject(PipeDesignPrototype);
+  private readonly pipeDesignLayer = L.layerGroup();
 
   protected readonly snapshot = resource({
     params: () => this.snapshotParams(),
@@ -327,6 +344,7 @@ export class MapPage {
     effect(() => this.fitToHighlighted());
     // Last, so the shapes it opens a tooltip on are drawn.
     effect(() => this.focusOnBuildable());
+    effect(() => this.drawPipeDesignPrototype());
     // The open tab folded, opened or changed height: what was zoomed to, centred again in what's left in view, once the
     // page has its new layout.
     effect(() => {
@@ -379,6 +397,7 @@ export class MapPage {
     this.providerLayer.addTo(this.map);
     this.machineLayer.addTo(this.map);
     this.shownLayer.addTo(this.map);
+    this.pipeDesignLayer.addTo(this.map);
     this.focusLayer.addTo(this.map);
     this.map.setView([0, 0], -3);
     sizeNodes();
@@ -919,6 +938,34 @@ export class MapPage {
     this.map.invalidateSize({ pan: false });
     const { bounds, margin, maxZoom } = this.lastFit;
     this.fitVisible(bounds, margin, maxZoom);
+  }
+
+  /** PROTOTYPE, variant C: a marker per design risk, coloured by rule. */
+  private drawPipeDesignPrototype(): void {
+    const risks = this.pipeDesign.onMap();
+    const shown = this.pipeDesignVariant() === 'C';
+    this.pipeDesignLayer.clearLayers();
+    if (!this.map || !shown) return;
+    for (const risk of risks) {
+      if (!risk.at) continue;
+      L.circleMarker([-risk.at.y, risk.at.x], {
+        radius: 7,
+        color: '#000',
+        weight: risk.nothingFeeds ? 1 : 2,
+        dashArray: risk.nothingFeeds ? '3 3' : undefined,
+        fillColor: ruleColours[risk.rule] ?? '#999',
+        fillOpacity: 0.9,
+      })
+        .bindPopup(
+          `<strong>${risk.name}</strong> (rule ${risk.rule}, ${risk.pages ?? ''})<br>${risk.pieceName}${
+            risk.nothingFeeds ? ' · <em>nothing feeds it yet</em>' : ''
+          }<br>${risk.what}<br><small>${risk.machines
+            .map((m) => m.name)
+            .slice(0, 4)
+            .join(', ')}</small>`,
+        )
+        .addTo(this.pipeDesignLayer);
+    }
   }
 
   /** A finding's buildable (?focus=): zoom to it, ring it, and open its tooltip. Nothing when the map doesn't have it. */
