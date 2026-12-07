@@ -1,6 +1,5 @@
 namespace SatisfactoryLedger.World.Domain;
 
-/// <summary>The buildables of the world and how they're connected, as read from one save. Never changed after import.</summary>
 public sealed class WorldGraph
 {
     private readonly Dictionary<BuildableId, Buildable> _buildables = [];
@@ -33,14 +32,11 @@ public sealed class WorldGraph
 
     public IEnumerable<Buildable> Buildables => _buildables.Values;
 
-    /// <summary>Every connection, in the direction items flow.</summary>
     public IReadOnlyList<Connection> Connections { get; }
 
     public Buildable? Find(BuildableId id) => _buildables.GetValueOrDefault(id);
 
-    /// <summary>What feeds this buildable.</summary>
     public IEnumerable<Buildable> Upstream(BuildableId id) => _upstream[id];
 
-    /// <summary>What this buildable feeds.</summary>
     public IEnumerable<Buildable> Downstream(BuildableId id) => _downstream[id];
 }

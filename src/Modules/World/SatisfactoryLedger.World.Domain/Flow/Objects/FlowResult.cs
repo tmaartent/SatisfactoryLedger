@@ -1,11 +1,9 @@
 namespace SatisfactoryLedger.World.Domain.Flow.Objects;
 
-/// <summary>The steady state of a flow network: approximations to 0.0001/min (BR-A10, ADR-0004).</summary>
 public sealed class FlowResult
 {
     private ILookup<BuildableId, ConnectionFlow>? _into;
 
-    /// <param name="flows">Per connection of <paramref name="network"/>, in its order: what flows over it.</param>
     public FlowResult(
         FlowNetwork network,
         IReadOnlyList<IReadOnlyDictionary<ItemId, double>> flows,
@@ -27,7 +25,6 @@ public sealed class FlowResult
         Parts = parts;
     }
 
-    /// <summary>Every connection, with what flows over it.</summary>
     public IReadOnlyList<ConnectionFlow> Connections { get; }
 
     public IReadOnlyList<FlowPart> Parts { get; }
@@ -40,11 +37,6 @@ public sealed class FlowResult
 
     public IReadOnlyList<UnknownSupply> UnknownSupply { get; }
 
-    /// <summary>
-    /// What flows into a buildable over all its inputs together, per item and minute. The connections into each
-    /// buildable are looked up once: asking this for every belt of a big world would otherwise walk every connection
-    /// for each of them.
-    /// </summary>
     public IReadOnlyDictionary<ItemId, double> Into(BuildableId id)
     {
         _into ??= Connections.ToLookup(connection => connection.To);

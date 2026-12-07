@@ -6,21 +6,6 @@ using SatisfactoryLedger.World.Domain.Flow.Objects;
 
 namespace SatisfactoryLedger.World.Domain.Tests;
 
-/// <summary>
-/// Reads a flow network exported as text, one line each:
-/// <code>
-/// F|fluid;fluid                          the items that are fluids
-/// N|provider|id|item=offer
-/// N|unknown|id|carries|item=stock;…|fuel;…
-/// N|machine|id|item=demand;…|item=production;…
-/// N|conduit|id|capacity|carries
-/// N|splitter|id|carries|output:kind:item;…
-/// N|merger|id|carries
-/// N|sink|id|fuel;…
-/// E|from|to|fromPort|toPort
-/// </code>
-/// The step 15 probe wrote it from a real world; the format is for test fixtures only.
-/// </summary>
 internal static class FlowText
 {
     public static FlowNetwork ReadGzip(string path)

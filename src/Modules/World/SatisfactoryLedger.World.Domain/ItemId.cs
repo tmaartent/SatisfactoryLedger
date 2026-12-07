@@ -1,6 +1,5 @@
 namespace SatisfactoryLedger.World.Domain;
 
-/// <summary>An item by the game's class name (<c>Desc_IronPlate_C</c>), the same id the Catalog uses.</summary>
 public sealed record ItemId
 {
     private ItemId(string id)

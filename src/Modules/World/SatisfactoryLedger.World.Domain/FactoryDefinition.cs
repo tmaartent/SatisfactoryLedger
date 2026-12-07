@@ -2,13 +2,8 @@ using SatisfactoryLedger.SharedKernel;
 
 namespace SatisfactoryLedger.World.Domain;
 
-/// <summary>
-/// A factory as the player defines it: its machines, generators included (BR-W2). The game has no notion of a factory,
-/// so this is the player's own data. Its logistics, outputs and inputs are derived from the world (BR-W3, BR-W4).
-/// </summary>
 public sealed class FactoryDefinition
 {
-    /// <remarks>Its name is the player's label, kept with the stored definition: tracing doesn't need it.</remarks>
     public FactoryDefinition(IEnumerable<BuildableId> machines)
     {
         Machines = machines.ToHashSet();
@@ -20,17 +15,10 @@ public sealed class FactoryDefinition
 
     public IReadOnlySet<BuildableId> Machines { get; }
 
-    /// <summary>Whether any of its machines is in the world (BR-W11).</summary>
     public bool IsTraceableIn(WorldGraph world) => Machines.Any(id => CanBeChosen(world.Find(id)));
 
-    /// <summary>
-    /// BR-W2: what a factory's machines can be: a machine, or a generator (decided 2026-11-11). A generator not chosen
-    /// stays a consumer at the end of a line, as sinks and stations do (BR-W8).
-    /// </summary>
     private static bool CanBeChosen(Buildable? buildable) => buildable is Machine or Consumer { IsGenerator: true };
 
-    /// <summary>Finds what belongs to the factory in a world: its machines there, its logistics, outputs and inputs.</summary>
-    /// <param name="fluids">The items pipes carry; belts carry the rest (BR-W4).</param>
     public FactoryMembers TraceMembers(WorldGraph world, IReadOnlySet<ItemId> fluids)
     {
         HashSet<BuildableId> machines = Machines.Where(id => CanBeChosen(world.Find(id))).ToHashSet();
@@ -48,11 +36,6 @@ public sealed class FactoryDefinition
             outputs.SelectMany(output => factory.MachinesReaching(output.Inside)).ToHashSet());
     }
 
-    /// <summary>
-    /// What's connected to the factory in a world: its machines, and everything reached from them through logistics,
-    /// owned or shared, up to the providers, consumers and containers at the lines' ends. The walk stops at a machine
-    /// that isn't the factory's. Its 3D view draws the rest faded (asked 2026-11-23).
-    /// </summary>
     public IReadOnlySet<BuildableId> ConnectedIn(WorldGraph world)
     {
         HashSet<BuildableId> machines = Machines.Where(id => CanBeChosen(world.Find(id))).ToHashSet();
@@ -62,7 +45,6 @@ public sealed class FactoryDefinition
         {
             foreach (Buildable next in Neighbours(world, current).Where(next => next is not Machine && connected.Add(next.Id)))
             {
-                // A line goes on through logistics; a provider or consumer is where it ends.
                 if (next is Logistics)
                 {
                     toVisit.Enqueue(next.Id);
@@ -73,19 +55,10 @@ public sealed class FactoryDefinition
         return connected;
     }
 
-    /// <summary>
-    /// What supplies the factory in a world (asked 2026-11-23, to show before an arrangement): the providers (miners,
-    /// extractors, stations, drone ports) where its lines start, the machines of the factories that feed it, and the
-    /// logistics between them and its machines, its own lines from miners included. Walking upstream only from its
-    /// machines, so at a splitter the walk goes up its input and never down its other outputs: a factory fed from the
-    /// same splitter isn't a supplier, nor is what this factory feeds. Not its own machines, nor its belts between them:
-    /// a piece counts only when such a source lies upstream of it.
-    /// </summary>
     public IReadOnlySet<BuildableId> SuppliesIn(WorldGraph world)
     {
         HashSet<BuildableId> machines = Machines.Where(id => CanBeChosen(world.Find(id))).ToHashSet();
 
-        // Upstream from its machines: the logistics on the way, and the sources where the lines start.
         HashSet<BuildableId> upstream = [.. machines];
         List<BuildableId> sources = [];
         Queue<BuildableId> toVisit = new(machines);
@@ -93,7 +66,6 @@ public sealed class FactoryDefinition
         {
             foreach (Buildable next in world.Upstream(current).Where(next => upstream.Add(next.Id)))
             {
-                // A line goes on up through logistics; a provider, or another factory's machine, is where it starts.
                 if (next is Logistics)
                 {
                     toVisit.Enqueue(next.Id);
@@ -105,7 +77,6 @@ public sealed class FactoryDefinition
             }
         }
 
-        // Then down from the sources, on the way just found: the pieces between them and its machines.
         HashSet<BuildableId> supplies = [.. sources];
         Queue<BuildableId> down = new(sources);
         while (down.TryDequeue(out BuildableId? current))
@@ -120,12 +91,6 @@ public sealed class FactoryDefinition
         return supplies;
     }
 
-    /// <summary>
-    /// BR-W3: the logistics connected to the factory's machines whose every machine, through logistics, upstream or
-    /// downstream, is the factory's. Pieces of logistics connected to each other form one line, so this is decided per
-    /// line: a line that also touches another factory's machine connects the two and belongs to neither. Providers,
-    /// consumers and containers are the ends of a line and don't count as another factory.
-    /// </summary>
     private static HashSet<BuildableId> OwnedLogistics(WorldGraph world, HashSet<BuildableId> machines)
     {
         HashSet<BuildableId> owned = [];
@@ -168,18 +133,12 @@ public sealed class FactoryDefinition
     private static IEnumerable<Buildable> Neighbours(WorldGraph world, BuildableId id) =>
         world.Upstream(id).Concat(world.Downstream(id));
 
-    /// <summary>A factory's members in one world, and what can be read from them.</summary>
     private sealed class Trace(WorldGraph world, IReadOnlySet<ItemId> fluids, HashSet<BuildableId> machines, HashSet<BuildableId> logistics)
     {
         private bool IsMember(BuildableId id) => machines.Contains(id) || logistics.Contains(id);
 
         private IEnumerable<BuildableId> Members => machines.Concat(logistics);
 
-        /// <summary>
-        /// Every handover from a member to what isn't one, and every owned line that ends in its own container, carrying
-        /// what can leave there. One whose line carries none of what its machines make (a pipe on a fluid port its
-        /// recipe doesn't use) is no output.
-        /// </summary>
         public List<FactoryConnection> Outputs() =>
         [
             .. Members
@@ -189,10 +148,6 @@ public sealed class FactoryDefinition
                 .OfType<FactoryConnection>(),
         ];
 
-        /// <summary>
-        /// Every handover to a member from what isn't one, and every owned line that starts at a container nothing feeds, carrying
-        /// what can arrive there. One whose line carries none of what its machines ask for is no input.
-        /// </summary>
         public List<FactoryConnection> Inputs() =>
         [
             .. Members
@@ -202,10 +157,6 @@ public sealed class FactoryDefinition
                 .OfType<FactoryConnection>(),
         ];
 
-        /// <summary>
-        /// BR-W4: a handover carries the items of its line's form: a pipe fluids, a belt solids. Its line is the side
-        /// that's logistics; between a machine and a consumer, anything goes. Null when none of the items fits.
-        /// </summary>
         private FactoryConnection? Carried((BuildableId Inside, BuildableId? Outside) handover, List<ItemId> items)
         {
             Logistics? line = world.Find(handover.Inside) as Logistics
@@ -214,10 +165,6 @@ public sealed class FactoryDefinition
             return items.Count > 0 && carried.Count == 0 ? null : new FactoryConnection(handover.Inside, handover.Outside, carried);
         }
 
-        /// <summary>
-        /// The providers and unfed containers upstream of its inputs, through logistics (BR-A14). The walk stops at
-        /// machines: what lies beyond a machine is another factory's supply.
-        /// </summary>
         public HashSet<BuildableId> Suppliers(IEnumerable<FactoryConnection> inputs)
         {
             HashSet<BuildableId> suppliers = [];
@@ -249,13 +196,8 @@ public sealed class FactoryDefinition
             return suppliers;
         }
 
-        /// <summary>The factory's machines whose output reaches this member through its own logistics, or the member itself.</summary>
         public HashSet<BuildableId> MachinesReaching(BuildableId member) => Reach(member, world.Upstream);
 
-        /// <summary>
-        /// The handovers across the given neighbours of a member, or one to nothing when an owned line ends there in a
-        /// container or fluid buffer (BR-W4). A belt, lift or pipe that just stops is no handover (decided 2026-11-11).
-        /// </summary>
         private IEnumerable<(BuildableId Inside, BuildableId? Outside)> Across(IEnumerable<Buildable> neighbours, BuildableId inside)
         {
             List<Buildable> all = neighbours.ToList();
@@ -271,10 +213,8 @@ public sealed class FactoryDefinition
             }
         }
 
-        /// <summary>What the factory's machines that reach this member make.</summary>
         private List<ItemId> Made(BuildableId member) => Ordered(MachinesReaching(member).SelectMany(Produces));
 
-        /// <summary>What the factory's machines this member reaches ask for and don't get from inside the factory.</summary>
         private List<ItemId> Asked(BuildableId member) => Ordered(Reach(member, world.Downstream).SelectMany(id =>
         {
             HashSet<ItemId> fromInside = Reach(id, world.Upstream, startsAtMachine: false)
@@ -283,11 +223,6 @@ public sealed class FactoryDefinition
             return Consumes(id).Where(item => !fromInside.Contains(item));
         }));
 
-        /// <summary>
-        /// The factory's machines reached from a member through its own logistics, in one direction. A machine stops the
-        /// walk. When the member is a machine itself, it is what's reached, unless <paramref name="startsAtMachine"/> is
-        /// false: then the walk starts at its neighbours.
-        /// </summary>
         private HashSet<BuildableId> Reach(
             BuildableId member, Func<BuildableId, IEnumerable<Buildable>> step, bool startsAtMachine = true)
         {
@@ -317,10 +252,8 @@ public sealed class FactoryDefinition
             return reached;
         }
 
-        /// <summary>What one of its machines makes: a machine its recipe's products, a generator its waste.</summary>
         private IEnumerable<ItemId> Produces(BuildableId id) => world.Find(id) is { } member ? member.Produces : [];
 
-        /// <summary>What one of its machines takes in: a machine its recipe's inputs, a generator its fuel and water.</summary>
         private IEnumerable<ItemId> Consumes(BuildableId id) => world.Find(id) is { } member ? member.Consumes : [];
 
         private static List<ItemId> Ordered(IEnumerable<ItemId> items) =>
