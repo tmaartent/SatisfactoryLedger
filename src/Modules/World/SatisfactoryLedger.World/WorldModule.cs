@@ -9,6 +9,7 @@ using Microsoft.Extensions.Hosting;
 
 using SatisfactoryLedger.World.Analysis;
 using SatisfactoryLedger.World.Arrangement;
+using SatisfactoryLedger.World.DesignRisks;
 using SatisfactoryLedger.World.Factories;
 using SatisfactoryLedger.World.Map;
 using SatisfactoryLedger.World.Persistence;
@@ -48,6 +49,7 @@ public static class WorldModule
             .MapAnalysisEndpoints()
             .MapTraceEndpoints()
             .MapWorldMapEndpoints()
+            .MapDesignRiskEndpoints()
             .MapArrangementEndpoints();
 
         endpoints.MapGroup("/internal/world")

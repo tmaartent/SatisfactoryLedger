@@ -16,6 +16,19 @@ internal static class PipeHeadLifts
         }
 
         Dictionary<string, BuildableDocument> byId = snapshot.Buildables.ToDictionary(buildable => buildable.Id, StringComparer.Ordinal);
+        (List<PipePiece> pieces, List<FluidOutput> outputs) = Inputs(snapshot, byId);
+        IReadOnlyDictionary<BuildableId, double> reaches = HeadLift.Reaches(
+            pieces, (snapshot.PipeLinks ?? []).Select(link => (BuildableId.Of(link.A), BuildableId.Of(link.B))), outputs, HeadLiftAt.Max);
+        return pieces.Where(piece => byId[piece.Id.Id].Curve is { Count: > 0 } && reaches.ContainsKey(piece.Id))
+            .ToDictionary(piece => piece.Id.Id, piece => Math.Round(piece.Headroom(reaches[piece.Id]), 1), StringComparer.Ordinal);
+    }
+
+    /// <summary>
+    /// What the head lift estimate reads from a snapshot (BR-A22): each pipe piece with its top, a pump's lift and whether
+    /// it carries gas, and each fluid output at its pipe's end. The map and the design risks read it alike.
+    /// </summary>
+    public static (List<PipePiece> Pieces, List<FluidOutput> Outputs) Inputs(SnapshotDocument snapshot, Dictionary<string, BuildableDocument> byId)
+    {
         Dictionary<string, decimal> lifts = (snapshot.Pumps ?? []).ToDictionary(pump => pump.Id, pump => pump.HeadLiftMetres, StringComparer.Ordinal);
         HashSet<string> carryingGas = CarryingGas(snapshot);
         List<PipePiece> pieces =
@@ -39,11 +52,7 @@ internal static class PipeHeadLifts
                     && byId.TryGetValue(connection.From, out BuildableDocument? from) && putsOutFluid(from))
                 .Select(connection => new FluidOutput(BuildableId.Of(connection.To), EndBeside(byId[connection.To], byId[connection.From].Position)))
         ];
-
-        IReadOnlyDictionary<BuildableId, double> reaches = HeadLift.Reaches(
-            pieces, (snapshot.PipeLinks ?? []).Select(link => (BuildableId.Of(link.A), BuildableId.Of(link.B))), outputs);
-        return pieces.Where(piece => byId[piece.Id.Id].Curve is { Count: > 0 } && reaches.ContainsKey(piece.Id))
-            .ToDictionary(piece => piece.Id.Id, piece => Math.Round(piece.Headroom(reaches[piece.Id]), 1), StringComparer.Ordinal);
+        return (pieces, outputs);
     }
 
     private static Func<BuildableDocument, bool> PutsOutFluid(SnapshotDocument snapshot)
@@ -62,7 +71,7 @@ internal static class PipeHeadLifts
         };
     }
 
-    private static HashSet<string> CarryingGas(SnapshotDocument snapshot)
+    public static HashSet<string> CarryingGas(SnapshotDocument snapshot)
     {
         HashSet<string> gases = [.. snapshot.Gases ?? []];
         HashSet<string> holdingGas = [.. snapshot.Buildables.Where(piece => piece.Contents?.Keys.Any(gases.Contains) == true).Select(piece => piece.Id)];
@@ -72,7 +81,7 @@ internal static class PipeHeadLifts
     private static double TopOf(BuildableDocument piece) =>
         (piece.Curve is { Count: > 0 } curve ? curve.Max(point => point.Location.Z) : piece.Position!.Z) / CentimetresPerMetre;
 
-    private static double EndBeside(BuildableDocument pipe, PositionDocument? building)
+    public static double EndBeside(BuildableDocument pipe, PositionDocument? building)
     {
         if (pipe.Curve is not { Count: > 0 } curve)
         {

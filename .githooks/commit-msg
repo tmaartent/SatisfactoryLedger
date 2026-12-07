@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Refuses a commit whose message carries AI attribution, before it exists: the same rule CI checks
+# (.github/scripts/no-ai-attribution.sh). It checks the message as git keeps it: the diff `git commit -v` adds below
+# the scissors line is cut off, and git strips the comment lines (whatever core.commentChar is). Turn it on once per
+# clone:
+#   git config core.hooksPath .githooks
+set -euo pipefail
+
+sed '/^. -* >8 -*$/,$d' "$1" | git stripspace --strip-comments | "$(git rev-parse --show-toplevel)/.github/scripts/no-ai-attribution.sh" > /dev/null

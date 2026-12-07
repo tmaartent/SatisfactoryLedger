@@ -1,0 +1,290 @@
+using SatisfactoryLedger.World.DesignRisks;
+using SatisfactoryLedger.World.Domain.Pipes;
+using SatisfactoryLedger.World.Snapshots;
+
+namespace SatisfactoryLedger.World.Tests;
+
+/// <summary>
+/// The design risks of a snapshot (#133): patterns in a pipe network the Pipeline Manual says will fail, on the pipe
+/// test world, where each is built once wrong and once right.
+/// </summary>
+public class DesignRisksTests
+{
+    private static readonly DesignRisksResponse Report = SnapshotDesignRisks.For(PipeTestWorld.Document);
+
+    [Theory]
+    [InlineData("6 Wrong", true)]
+    [InlineData("6 Right", false)]
+    public void A_pump_with_no_power_line_is_a_design_risk(string sign, bool hits)
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Network(sign);
+
+        Assert.Equal(hits, Report.Risks.Any(risk => risk.Kind == DesignRiskKind.PumpWithoutPower && network.Contains(risk.Piece)));
+    }
+
+    [Theory]
+    [InlineData("14 wrong", DesignRiskKind.PumpBuiltBackwards, true)]
+    [InlineData("14 right", DesignRiskKind.PumpBuiltBackwards, false)]
+    [InlineData("21 wrong", DesignRiskKind.ValveBuiltBackwards, true)]
+    [InlineData("21 right", DesignRiskKind.ValveBuiltBackwards, false)]
+    public void A_pump_or_valve_that_points_towards_where_the_fluid_comes_from_is_built_backwards(string sign, DesignRiskKind kind, bool hits)
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Network(sign);
+
+        Assert.Equal(hits, Report.Risks.Any(risk => risk.Kind == kind && network.Contains(risk.Piece)));
+    }
+
+    [Fact]
+    public void A_design_risk_names_the_buildings_at_its_network_s_pipe_ends()
+    {
+        DesignRiskResponse pump = PumpOf("6 Wrong");
+
+        Assert.Equal(["Build_Packager_C", "Build_WaterPump_C"], pump.Machines.Select(machine => machine.ClassName).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void A_design_risk_on_a_network_with_a_machine_on_it_is_connected()
+    {
+        Assert.False(PumpOf("6 Wrong").Unconnected);
+    }
+
+    [Fact]
+    public void Each_kind_has_a_title_a_summary_of_the_manual_and_its_pages_and_how_often_it_hits()
+    {
+        DesignRiskKindResponse pump = Assert.Single(Report.Kinds, kind => kind.Kind == DesignRiskKind.PumpWithoutPower);
+
+        Assert.Equal(("A pump without power", "pp. 5, 7", 1, true), (pump.Title, pump.Pages, pump.Count, pump.Checked));
+        Assert.NotEmpty(pump.Summary);
+    }
+
+    [Fact]
+    public void A_snapshot_from_before_pump_power_was_read_leaves_the_check_out()
+    {
+        DesignRisksResponse report = SnapshotDesignRisks.For(ImportedInVersion15());
+
+        Assert.DoesNotContain(report.Risks, risk => risk.Kind == DesignRiskKind.PumpWithoutPower);
+        Assert.False(Assert.Single(report.Kinds, kind => kind.Kind == DesignRiskKind.PumpWithoutPower).Checked);
+    }
+
+    [Theory]
+    [InlineData("20 wrong", DesignRiskKind.BuffersInARow, true)]
+    [InlineData("20 Right", DesignRiskKind.BuffersInARow, false)]
+    [InlineData("23a wrong", DesignRiskKind.SplitWithAnUnlimitedBranch, true)]
+    [InlineData("23a right", DesignRiskKind.SplitWithAnUnlimitedBranch, false)]
+    [InlineData("23b wrong", DesignRiskKind.SplitWithAnUnlimitedBranch, true)]
+    [InlineData("23b right", DesignRiskKind.SplitWithAnUnlimitedBranch, false)]
+    public void Buffers_in_a_row_and_a_split_with_an_unlimited_branch_are_design_risks(string sign, DesignRiskKind kind, bool hits)
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Network(sign);
+
+        Assert.Equal(hits, Report.Risks.Any(risk => risk.Kind == kind && network.Contains(risk.Piece)));
+    }
+
+    [Fact]
+    public void A_split_whose_valves_let_through_less_than_is_put_in_says_both()
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Network("23b wrong");
+        DesignRiskResponse split = Assert.Single(Report.Risks, risk => risk.Kind == DesignRiskKind.SplitWithAnUnlimitedBranch && network.Contains(risk.Piece));
+
+        // The owner typed a limit of 50 m³/min on each of the two valves; two water extractors put in 240.
+        Assert.Equal([("valve limits", 100.0, "m³/min"), ("put in", 240.0, "m³/min")], split.Numbers.Select(number => (number.Name, Math.Round(number.Value, 1), number.Unit)));
+    }
+
+    [Fact]
+    public void Buffers_in_a_row_on_a_gas_line_are_not_flagged()
+    {
+        // "20 wrong" as if its pipes held nitrogen: a fluid buffer on a gas line is a design risk of its own.
+        IReadOnlySet<string> network = PipeTestWorld.Network("20 wrong");
+        SnapshotDocument gas = PipeTestWorld.Document with
+        {
+            Gases = [.. PipeTestWorld.Document.Gases ?? [], "Desc_NitrogenGas_C"],
+            Buildables = [.. PipeTestWorld.Document.Buildables.Select(buildable => network.Contains(buildable.Id) && buildable.Curve is { Count: > 0 }
+                ? buildable with { Contents = new Dictionary<string, decimal> { ["Desc_NitrogenGas_C"] = 1 } }
+                : buildable)],
+        };
+
+        Assert.DoesNotContain(SnapshotDesignRisks.For(gas).Risks, risk => risk.Kind == DesignRiskKind.BuffersInARow && network.Contains(risk.Piece));
+    }
+
+    [Theory]
+    [InlineData("10 wrong", true)]
+    [InlineData("10 right", false)]
+    [InlineData("10 max", false)]
+    public void A_pipe_between_the_design_and_the_max_head_lift_is_near_the_limit(string sign, bool hits)
+    {
+        // "10 max" climbs 12 m: past the max, short of head lift (a finding on the map), not near the limit.
+        IReadOnlySet<string> network = PipeTestWorld.Network(sign);
+
+        Assert.Equal(hits, Report.Risks.Any(risk => risk.Kind == DesignRiskKind.NearTheLimit && network.Contains(risk.Piece)));
+    }
+
+    [Theory]
+    [InlineData("17 wrong", true)]
+    [InlineData("18 wrong", true)]
+    [InlineData("17 right", false)]
+    public void A_buffer_whose_top_is_above_the_reach_at_the_max_is_too_high_to_fill(string sign, bool hits)
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Network(sign);
+
+        Assert.Equal(hits, Report.Risks.Any(risk => risk.Kind == DesignRiskKind.BufferTooHighToFill && network.Contains(risk.Piece)));
+    }
+
+    [Fact]
+    public void A_pipe_near_the_limit_says_how_much_height_is_left_before_the_max()
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Network("10 wrong");
+
+        // Its top is 11.0 m above the extractor's pipe end, which lifts water 11 m at the max head lift.
+        Assert.All(
+            Report.Risks.Where(risk => risk.Kind == DesignRiskKind.NearTheLimit && network.Contains(risk.Piece)),
+            risk => Assert.Equal(("height left", 0.0, "m"), (Assert.Single(risk.Numbers).Name, Math.Round(risk.Numbers[0].Value, 1), risk.Numbers[0].Unit)));
+    }
+
+    [Fact]
+    public void A_pump_without_power_says_how_many_pipes_only_it_lifts()
+    {
+        DesignRiskResponse pump = PumpOf("6 Wrong");
+
+        // The pipe climbs 18 m through the pump 5 m up: past 11 m only the pump gets water there. The pipe probe (retired in step 161) counted 1.
+        var lifted = Assert.Single(pump.Numbers);
+        Assert.Equal(("pipes only unpowered pumps lift", 1.0), (lifted.Name, lifted.Value));
+    }
+
+    [Theory]
+    [InlineData("24+32 wrong", true)]
+    [InlineData("24+32 right", false)]
+    [InlineData("24+32 under 600", false)]
+    public void A_full_mk2_line_into_several_machines_without_a_loop_back_is_a_design_risk(string sign, bool hits)
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Network(sign);
+
+        Assert.Equal(hits, Report.Risks.Any(risk => risk.Kind == DesignRiskKind.FullLineWithNoLoopBack && network.Contains(risk.Piece)));
+    }
+
+    [Theory]
+    [InlineData("6 Wrong", true)]
+    [InlineData("20 Right", true)]
+    [InlineData("21 right", true)]
+    [InlineData("30 right", false)]
+    public void An_input_whose_own_pipe_dips_more_than_a_metre_below_it_is_fed_from_below(string sign, bool hits)
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Network(sign);
+
+        Assert.Equal(hits, Report.Risks.Any(risk => risk.Kind == DesignRiskKind.FeedPipeBelowTheInput && network.Contains(risk.Piece)));
+    }
+
+    [Fact]
+    public void A_design_risk_on_a_network_with_only_stations_and_buffers_is_unconnected()
+    {
+        // "FFP Idle": buffers into a freight platform's inputs, nothing built to feed them; one of its two networks dips.
+        IReadOnlySet<string> networks = PipeTestWorld.Networks("FFP Idle");
+        List<DesignRiskResponse> below = [.. Report.Risks.Where(risk => risk.Kind == DesignRiskKind.FeedPipeBelowTheInput && networks.Contains(risk.Piece))];
+
+        Assert.NotEmpty(below);
+        Assert.All(below, risk => Assert.True(risk.Unconnected));
+    }
+
+    [Theory]
+    [InlineData("7 Wrong", true)]
+    [InlineData("7 right", false)]
+    public void A_fluid_buffer_on_a_gas_line_is_a_design_risk(string sign, bool hits)
+    {
+        // The test catalog doesn't know the nitrogen well "7 Wrong" draws from, so its snapshot wouldn't list the gas.
+        // "7 right" is two builds: the gas line without a buffer, and a water line with one.
+        IReadOnlySet<string> network = PipeTestWorld.Networks(sign);
+        DesignRisksResponse report = SnapshotDesignRisks.For(PipeTestWorld.Document with { Gases = ["Desc_NitrogenGas_C"] });
+
+        Assert.Equal(hits, report.Risks.Any(risk => risk.Kind == DesignRiskKind.BufferOnAGasLine && network.Contains(risk.Piece)));
+    }
+
+    [Theory]
+    [InlineData("byproduct VIP top", true)]
+    [InlineData("byproduct VIP level", true)]
+    [InlineData("byproduct VIP right", false)]
+    [InlineData("33 Wrong", true)]
+    public void A_secondary_output_that_does_not_enter_its_junction_lowest_is_a_design_risk(string sign, bool hits)
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Networks(sign);
+
+        Assert.Equal(hits, Report.Risks.Any(risk => risk.Kind == DesignRiskKind.SecondaryOutputNotAtTheBottom && network.Contains(risk.Piece)));
+    }
+
+    [Theory]
+    [InlineData("byproduct VIP top", SecondaryOutputPlacement.ComesLast)]
+    [InlineData("byproduct VIP level", SecondaryOutputPlacement.SharesEvenly)]
+    public void A_secondary_output_higher_comes_last_and_level_shares_evenly(string sign, SecondaryOutputPlacement placement)
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Networks(sign);
+        DesignRiskResponse risk = Assert.Single(Report.Risks, risk => risk.Kind == DesignRiskKind.SecondaryOutputNotAtTheBottom && network.Contains(risk.Piece));
+
+        Assert.Equal(placement, risk.Placement);
+    }
+
+    [Theory]
+    [InlineData("33 Wrong", true)]
+    [InlineData("33 right", false)]
+    [InlineData("byproduct VIP level", false)]
+    public void A_secondary_output_sharing_a_line_that_is_put_more_into_than_taken_is_fed_back(string sign, bool hits)
+    {
+        // "byproduct VIP level": its residual fuel refinery takes all 35 m³/min on paper, so nothing is too much.
+        IReadOnlySet<string> network = PipeTestWorld.Networks(sign);
+
+        Assert.Equal(hits, Report.Risks.Any(risk => risk.Kind == DesignRiskKind.SecondaryOutputFedBack && network.Contains(risk.Piece)));
+    }
+
+    [Fact]
+    public void A_pump_without_power_built_backwards_is_both()
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Network("14 wrong");
+        SnapshotDocument unpowered = PipeTestWorld.Document with
+        {
+            Buildables = [.. PipeTestWorld.Document.Buildables.Select(buildable => network.Contains(buildable.Id) && buildable.HasPowerConnection is not null
+                ? buildable with { HasPowerConnection = false }
+                : buildable)],
+        };
+
+        DesignRisksResponse report = SnapshotDesignRisks.For(unpowered);
+
+        Assert.Equal(
+            [DesignRiskKind.PumpWithoutPower, DesignRiskKind.PumpBuiltBackwards],
+            report.Risks.Where(risk => network.Contains(risk.Piece) && risk.Kind is DesignRiskKind.PumpWithoutPower or DesignRiskKind.PumpBuiltBackwards).Select(risk => risk.Kind));
+    }
+
+    [Fact]
+    public void A_snapshot_that_knows_which_way_pumps_push_but_not_valves_checks_only_the_pumps()
+    {
+        DesignRisksResponse report = SnapshotDesignRisks.For(ImportedInVersion15());
+
+        Assert.True(Assert.Single(report.Kinds, kind => kind.Kind == DesignRiskKind.PumpBuiltBackwards).Checked);
+        Assert.False(Assert.Single(report.Kinds, kind => kind.Kind == DesignRiskKind.ValveBuiltBackwards).Checked);
+    }
+
+    [Fact]
+    public void A_design_risk_says_where_its_piece_stands_in_metres()
+    {
+        DesignRiskResponse pump = PumpOf("6 Wrong");
+        PositionDocument stands = PipeTestWorld.Document.Buildables.Single(buildable => buildable.Id == pump.Piece).Position!;
+
+        Assert.Equal(new DesignRiskPosition(stands.X / 100, stands.Y / 100, stands.Z / 100), pump.Position);
+    }
+
+    /// <summary>
+    /// The pipe test world as a snapshot imported in version 15 reads back: its version says 16 (`FromJson` upgrades it),
+    /// but no pump says whether it has power, and no valve which way it points or its limit.
+    /// </summary>
+    private static SnapshotDocument ImportedInVersion15() => PipeTestWorld.Document with
+    {
+        Buildables =
+        [
+            .. PipeTestWorld.Document.Buildables.Select(buildable => buildable.ClassName == "Build_Valve_C"
+                ? buildable with { PumpsInto = null, FlowLimit = null }
+                : buildable with { HasPowerConnection = null }),
+        ],
+    };
+
+    private static DesignRiskResponse PumpOf(string sign)
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Network(sign);
+        return Assert.Single(Report.Risks, risk => risk.Kind == DesignRiskKind.PumpWithoutPower && network.Contains(risk.Piece));
+    }
+}
