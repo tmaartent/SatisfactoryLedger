@@ -10,6 +10,8 @@ namespace SatisfactoryLedger.World.Domain.Pipes;
 /// <param name="CarriesGas">Its network carries a gas (BR-A22): no buffer belongs on it, and no height matters.</param>
 /// <param name="IsSegment">A pipe with a curve, as against a pump, valve, junction or buffer.</param>
 /// <param name="BufferTopMetres">For a fluid buffer, how high its top is: its base plus 8 m, or 12 m for an industrial one.</param>
+/// <param name="IsMk2">A Mk.2 pipe, which carries 600 m³/min at most.</param>
+/// <param name="BottomMetres">For a pipe, its lowest point.</param>
 public sealed record PipePart(
     BuildableId Id,
     PipePartKind Kind,
@@ -18,4 +20,6 @@ public sealed record PipePart(
     Rate? FlowLimit = null,
     bool CarriesGas = false,
     bool IsSegment = false,
-    double? BufferTopMetres = null);
+    double? BufferTopMetres = null,
+    bool IsMk2 = false,
+    double? BottomMetres = null);

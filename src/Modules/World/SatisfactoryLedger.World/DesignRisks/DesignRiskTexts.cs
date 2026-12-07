@@ -38,6 +38,18 @@ internal static class DesignRiskTexts
             "A buffer too high to fill",
             "What feeds it can't lift fluid to the buffer's top, so it never fills.",
             "p. 9"),
+        DesignRiskKind.FullLineWithNoLoopBack => (
+            "A full line with no loop back",
+            "One pipe carries a full 600 m³/min to several machines and its end doesn't loop back, so the last machines get less. Join the end back to the start.",
+            "pp. 11, 13"),
+        DesignRiskKind.FeedPipeBelowTheInput => (
+            "A feed pipe below the input",
+            "The pipe dips more than 1 m below the machine's input, so fluid has to climb back up into it.",
+            "p. 13"),
+        DesignRiskKind.BufferOnAGasLine => (
+            "A fluid buffer on a gas line",
+            "The manual says not to put a fluid buffer on a gas line.",
+            "p. 5"),
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A design risk without its text."),
     };
 }

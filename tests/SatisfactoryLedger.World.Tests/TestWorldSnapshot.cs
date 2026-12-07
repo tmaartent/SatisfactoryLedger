@@ -43,6 +43,7 @@ internal static class TestWorldSnapshot
             new("Desc_Water_C", "Water", true), new("Desc_FluidCanister_C", "Empty Canister", false),
             new("Desc_LiquidOil_C", "Crude Oil", true),
             new("Desc_LiquidTurboFuel_C", "Turbofuel", true),
+            new("Desc_NitrogenGas_C", "Nitrogen Gas", true, IsGas: true),
         ],
         [
             new("Build_SmelterMk1_C", -250, -500, 250, 500, []), new("Build_ConstructorMk1_C", -400, -500, 400, 500, [ConstructorVolume]),

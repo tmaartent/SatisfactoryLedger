@@ -101,7 +101,7 @@ internal static class PipeHeadLifts
         (piece.Curve is { Count: > 0 } curve ? curve.Max(point => point.Location.Z) : piece.Position!.Z) / CentimetresPerMetre;
 
     /// <summary>How high a pipe's end is beside a building: of its two ends, the nearer one.</summary>
-    private static double EndBeside(BuildableDocument pipe, PositionDocument? building)
+    public static double EndBeside(BuildableDocument pipe, PositionDocument? building)
     {
         if (pipe.Curve is not { Count: > 0 } curve)
         {

@@ -60,7 +60,7 @@ public class DesignRisksTests
     [Fact]
     public void A_snapshot_from_before_pump_power_was_read_leaves_the_check_out()
     {
-        DesignRisksResponse report = SnapshotDesignRisks.For(PipeTestWorld.Document with { Version = 15 });
+        DesignRisksResponse report = SnapshotDesignRisks.For(ImportedInVersion15());
 
         Assert.DoesNotContain(report.Risks, risk => risk.Kind == DesignRiskKind.PumpWithoutPower);
         Assert.False(Assert.Single(report.Kinds, kind => kind.Kind == DesignRiskKind.PumpWithoutPower).Checked);
@@ -150,6 +150,50 @@ public class DesignRisksTests
         Assert.Equal(("pipes only unpowered pumps lift", 1.0), (lifted.Name, lifted.Value));
     }
 
+    [Theory]
+    [InlineData("24+32 wrong", true)]
+    [InlineData("24+32 right", false)]
+    [InlineData("24+32 under 600", false)]
+    public void A_full_mk2_line_into_several_machines_without_a_loop_back_is_a_design_risk(string sign, bool hits)
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Network(sign);
+
+        Assert.Equal(hits, Report.Risks.Any(risk => risk.Kind == DesignRiskKind.FullLineWithNoLoopBack && network.Contains(risk.Piece)));
+    }
+
+    [Theory]
+    [InlineData("6 Wrong", true)]
+    [InlineData("30 right", false)]
+    public void An_input_whose_own_pipe_dips_more_than_a_metre_below_it_is_fed_from_below(string sign, bool hits)
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Network(sign);
+
+        Assert.Equal(hits, Report.Risks.Any(risk => risk.Kind == DesignRiskKind.FeedPipeBelowTheInput && network.Contains(risk.Piece)));
+    }
+
+    [Fact]
+    public void A_design_risk_on_a_network_with_only_stations_and_buffers_is_unconnected()
+    {
+        // "FFP Idle": a buffer into a freight platform's input from below, nothing built to feed it. Its sign stands
+        // between two such networks; the one whose pipe dips is the other's neighbour.
+        DesignRiskResponse below = Assert.Single(Report.Risks, risk => risk.Kind == DesignRiskKind.FeedPipeBelowTheInput
+            && risk.Machines.All(machine => machine.ClassName == "Build_TrainDockingStationLiquid_C"));
+
+        Assert.True(below.Unconnected);
+    }
+
+    [Theory]
+    [InlineData("7 Wrong", true)]
+    [InlineData("7 right", false)]
+    public void A_fluid_buffer_on_a_gas_line_is_a_design_risk(string sign, bool hits)
+    {
+        // The test catalog doesn't know the nitrogen well "7 Wrong" draws from, so its snapshot wouldn't list the gas.
+        IReadOnlySet<string> network = PipeTestWorld.Network(sign);
+        DesignRisksResponse report = SnapshotDesignRisks.For(PipeTestWorld.Document with { Gases = ["Desc_NitrogenGas_C"] });
+
+        Assert.Equal(hits, report.Risks.Any(risk => risk.Kind == DesignRiskKind.BufferOnAGasLine && network.Contains(risk.Piece)));
+    }
+
     [Fact]
     public void A_pump_without_power_built_backwards_is_both()
     {
@@ -165,13 +209,13 @@ public class DesignRisksTests
 
         Assert.Equal(
             [DesignRiskKind.PumpWithoutPower, DesignRiskKind.PumpBuiltBackwards],
-            report.Risks.Where(risk => network.Contains(risk.Piece)).Select(risk => risk.Kind));
+            report.Risks.Where(risk => network.Contains(risk.Piece) && risk.Kind is DesignRiskKind.PumpWithoutPower or DesignRiskKind.PumpBuiltBackwards).Select(risk => risk.Kind));
     }
 
     [Fact]
     public void A_snapshot_that_knows_which_way_pumps_push_but_not_valves_checks_only_the_pumps()
     {
-        DesignRisksResponse report = SnapshotDesignRisks.For(PipeTestWorld.Document with { Version = 15 });
+        DesignRisksResponse report = SnapshotDesignRisks.For(ImportedInVersion15());
 
         Assert.True(Assert.Single(report.Kinds, kind => kind.Kind == DesignRiskKind.PumpBuiltBackwards).Checked);
         Assert.False(Assert.Single(report.Kinds, kind => kind.Kind == DesignRiskKind.ValveBuiltBackwards).Checked);
@@ -185,6 +229,20 @@ public class DesignRisksTests
 
         Assert.Equal(new DesignRiskPosition(stands.X / 100, stands.Y / 100, stands.Z / 100), pump.Position);
     }
+
+    /// <summary>
+    /// The pipe test world as a snapshot imported in version 15 reads back: its version says 16 (`FromJson` upgrades it),
+    /// but no pump says whether it has power, and no valve which way it points or its limit.
+    /// </summary>
+    private static SnapshotDocument ImportedInVersion15() => PipeTestWorld.Document with
+    {
+        Buildables =
+        [
+            .. PipeTestWorld.Document.Buildables.Select(buildable => buildable.ClassName == "Build_Valve_C"
+                ? buildable with { PumpsInto = null, FlowLimit = null }
+                : buildable with { HasPowerConnection = null }),
+        ],
+    };
 
     private static DesignRiskResponse PumpOf(string sign)
     {

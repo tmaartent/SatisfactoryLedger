@@ -2384,7 +2384,10 @@
           "buffersInARow",
           "splitWithAnUnlimitedBranch",
           "nearTheLimit",
-          "bufferTooHighToFill"
+          "bufferTooHighToFill",
+          "fullLineWithNoLoopBack",
+          "feedPipeBelowTheInput",
+          "bufferOnAGasLine"
         ]
       },
       "DesignRiskKindResponse": {

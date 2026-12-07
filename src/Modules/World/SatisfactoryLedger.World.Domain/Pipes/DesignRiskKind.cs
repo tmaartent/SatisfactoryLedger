@@ -23,4 +23,13 @@ public enum DesignRiskKind
 
     /// <summary>A fluid buffer whose top is above the reach at it at the max head lift (p. 9).</summary>
     BufferTooHighToFill,
+
+    /// <summary>A network without a loop, fed a full Mk.2 (600 m³/min) into two or more inputs through one trunk (pp. 11, 13).</summary>
+    FullLineWithNoLoopBack,
+
+    /// <summary>An input whose own pipe dips more than 1 m below its end at the machine (p. 13).</summary>
+    FeedPipeBelowTheInput,
+
+    /// <summary>A fluid buffer on a network that carries a gas (p. 5).</summary>
+    BufferOnAGasLine,
 }
