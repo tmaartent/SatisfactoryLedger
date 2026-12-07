@@ -43,7 +43,7 @@ npx ng test --include src/app/<path>.spec.ts --watch=false   # one web spec
 npm run e2e | npm run e2e:stack   # pages on recorded answers | journeys, against the running AppHost
 ```
 
-A new git worktree needs `git submodule update --init` before it builds; removing one takes `git worktree remove --force`, once its submodule shows no changes. To put a worktree's branch on the integration branch, use `git switch -C <branch> <integration-branch>`: a global git guardrail blocks `reset --hard`, `branch -D`, `push --force` and a push to a branch whose PR is merged.
+A clone needs `git config core.hooksPath .githooks` once: its `commit-msg` hook refuses a commit with AI attribution, as CI does. A new git worktree needs `git submodule update --init` before it builds; removing one takes `git worktree remove --force`, once its submodule shows no changes. To put a worktree's branch on the integration branch, use `git switch -C <branch> <integration-branch>`: a global git guardrail blocks `reset --hard`, `branch -D`, `push --force` and a push to a branch whose PR is merged.
 
 Claude may stop and restart the AppHost whenever a step needs it.
 
