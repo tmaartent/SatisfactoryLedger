@@ -142,8 +142,6 @@ describe('optimal arrangement', () => {
   });
 
   describe('the belts a factory picked stands out with: its supply, back to the source, and what it makes (step 104)', () => {
-    // The owner's rubber line (2026-11-25): from a freight platform past five factories, a splitter under each, topped
-    // up before Radio Control Systems by a priority merger from the same platform.
     const leg = (
       from: string,
       to: string,
@@ -429,8 +427,7 @@ describe('optimal arrangement', () => {
   });
 
   describe('the machines of an arranged factory', () => {
-    // A footprint 10 metres along its x and 2 across, from its position forward.
-    const footprints = new Map([
+    const smelterTenMetresByTwo = new Map([
       [
         'Build_SmelterMk1_C',
         { id: 'Build_SmelterMk1_C', minX: 0, maxX: 1000, minY: -100, maxY: 100 },
@@ -444,22 +441,20 @@ describe('optimal arrangement', () => {
         { className: 'Build_SmelterMk1_C', position: { x: 12000, y: 20000, z: 900 }, yaw: 0 },
       ];
 
-      // Around them: x from 10000 to 13000, y from 19900 to 20100; the plot's middle is (2400, 2400).
-      expect(placedMachines(machines, footprints, plot).map((machine) => machine.position)).toEqual(
-        [
-          { x: 900, y: 2400, z: 900 },
-          { x: 2900, y: 2400, z: 900 },
-        ],
-      );
+      expect(
+        placedMachines(machines, smelterTenMetresByTwo, plot).map((machine) => machine.position),
+      ).toEqual([
+        { x: 900, y: 2400, z: 900 },
+        { x: 2900, y: 2400, z: 900 },
+      ]);
     });
 
     it('count their footprints turned the way they face', () => {
-      // Turned a quarter, the footprint runs along y: from 0 to 1000 there, its middle 500 past its position.
       const machines = [
         { className: 'Build_SmelterMk1_C', position: { x: 0, y: 0, z: 0 }, yaw: 90 },
       ];
 
-      const [placed] = placedMachines(machines, footprints, plot);
+      const [placed] = placedMachines(machines, smelterTenMetresByTwo, plot);
 
       expect(placed.position.x).toBeCloseTo(2400);
       expect(placed.position.y).toBeCloseTo(1900);
@@ -559,7 +554,6 @@ describe('optimal arrangement', () => {
     });
 
     it("marks a machine of a factory outside the area in that factory's colour, by its name", () => {
-      // Step 108: a factory outside the area is reached at its machine nearest the factory it feeds.
       expect(spotMark({ ...fromMiner, from: caterium }, factories, names)).toEqual({
         kind: 'factory',
         end: 'start',
@@ -755,7 +749,6 @@ describe('optimal arrangement', () => {
       item: (item: string) => ({ Desc_Stone_C: 'Limestone' })[item] ?? item,
       building: (className: string) => ({ Build_MinerMk2_C: 'Miner Mk.2' })[className] ?? className,
     };
-    // From the miner far west to where it comes in at the area's edge, x = 0; the floor ends 10 m inside it.
     const way = {
       spotId: miner,
       points: [
@@ -925,7 +918,6 @@ describe('optimal arrangement', () => {
         lifts: [],
       };
 
-      // Down its lift, along at 0, up the ramp, along at 1, up its lift.
       expect(beltStretches3d(belt, middle, 32).map((stretch) => stretch.level)).toEqual([
         0, 0, 0, 1, 1,
       ]);
@@ -941,7 +933,6 @@ describe('optimal arrangement', () => {
         lifts: [],
       };
 
-      // Down to the station, along at 7, up into the smelters.
       expect(
         beltStretches3d(belt, middle, 32, new Set(['smelters'])).map((stretch) => stretch.level),
       ).toEqual([7, 7, 7]);
@@ -973,20 +964,18 @@ describe('optimal arrangement', () => {
   });
 
   describe("a factory's relations, picked before a run", () => {
-    // Rubber (machine r-1, its own belt r-belt) sends on belt out-1 to Plastic's machine p-1; a miner feeds it on ore-1.
     const owners = new Map([
       ['r-1', 'f-rubber'],
       ['p-1', 'f-plastic'],
     ]);
     const ownerOf = (id: string) => owners.get(id);
-    // What the server says supplies Rubber: the sources and the pieces between, not its own machine or belt.
-    const rubber = {
+    const whatSuppliesRubber = {
       supplies: new Set(['out-1', 'p-1', 'ore-1', 'miner-1']),
       handovers: new Map<string, string[]>(),
     };
 
     it('light up the factory picked, and every factory its lines reach, as a whole', () => {
-      const { factories } = relationsOf(new Map([['f-rubber', rubber]]), ownerOf);
+      const { factories } = relationsOf(new Map([['f-rubber', whatSuppliesRubber]]), ownerOf);
 
       expect([...factories]).toEqual([
         ['f-rubber', 'f-rubber'],
@@ -995,7 +984,7 @@ describe('optimal arrangement', () => {
     });
 
     it('are the lines between it and them, and the miners and stations at their ends', () => {
-      const { parts } = relationsOf(new Map([['f-rubber', rubber]]), ownerOf);
+      const { parts } = relationsOf(new Map([['f-rubber', whatSuppliesRubber]]), ownerOf);
 
       expect([...parts.keys()].sort()).toEqual(['miner-1', 'ore-1', 'out-1']);
       expect(parts.get('out-1')).toBe('f-rubber');
@@ -1009,7 +998,7 @@ describe('optimal arrangement', () => {
 
       const { parts, factories } = relationsOf(
         new Map([
-          ['f-rubber', rubber],
+          ['f-rubber', whatSuppliesRubber],
           ['f-plastic', plastic],
         ]),
         ownerOf,
@@ -1022,7 +1011,6 @@ describe('optimal arrangement', () => {
 
   describe('the lines between a factory picked and its suppliers', () => {
     const at = (x: number, y: number, z = 0) => ({ x, y, z });
-    // A belt from (0, 0) to (1000, 0) joined by one on to (1000, 1000); another far off; one stacked 4 m above the first.
     const belts = [
       { id: 'a', from: at(0, 0), to: at(1000, 0) },
       { id: 'b', from: at(1000, 0), to: at(1000, 1000) },
@@ -1037,7 +1025,6 @@ describe('optimal arrangement', () => {
     });
 
     it('are labelled only when long enough to run between two places, not the stubs of a manifold', () => {
-      // A trunk of two pieces, 40 m all told, and a 4 m stub from a splitter into a machine.
       const lengths = new Map([
         ['a', 1000],
         ['b', 3000],
@@ -1064,19 +1051,18 @@ describe('optimal arrangement', () => {
   });
 
   describe('an existing belt outside the area, in 3D', () => {
-    // It comes into the area 12 m up in the game: there it meets the belt floor.
-    const entry = { x: 0, y: 0, z: 1200 };
+    const entryTwelveMetresUp = { x: 0, y: 0, z: 1200 };
 
     it('is drawn at its height as built, from where it comes into the area on the belt floor', () => {
       expect([
-        wayHeight({ x: 5000, y: 0, z: 2000 }, entry),
-        wayHeight({ x: 9000, y: 0, z: 700 }, entry),
+        wayHeight({ x: 5000, y: 0, z: 2000 }, entryTwelveMetresUp),
+        wayHeight({ x: 9000, y: 0, z: 700 }, entryTwelveMetresUp),
       ]).toEqual([8, -5]);
     });
 
     it("lies on the floor where its heights aren't known, as in runs from before they were kept", () => {
       expect([
-        wayHeight({ x: 5000, y: 0 }, entry),
+        wayHeight({ x: 5000, y: 0 }, entryTwelveMetresUp),
         wayHeight({ x: 5000, y: 0, z: 2000 }, { x: 0, y: 0 }),
       ]).toEqual([0, 0]);
     });
@@ -1111,7 +1097,6 @@ describe('optimal arrangement', () => {
   });
 
   describe("a supply line's splitter or merger, its ways in and out (asked 2026-11-26)", () => {
-    // A line along x, through the joint at (2000, 0); half a foundation (4 m) either side of it, the arrows.
     const routed = (corners: [number, number][], more: object = {}) => ({
       corners: corners.map(([x, y]) => ({ x, y })),
       levels: [0],

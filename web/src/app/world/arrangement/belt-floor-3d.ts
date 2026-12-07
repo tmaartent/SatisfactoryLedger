@@ -33,25 +33,15 @@ import {
   wayHeight,
 } from './arrangement-model';
 
-/**
- * The mark a piece draws, by its key in the view (`beltFloor`); for a belt, the level its piece is on, as a belt is
- * drawn one piece per level.
- */
 interface MarkOf {
   key: string;
   level?: number;
 }
 
-/** A belt as a flat band, in metres; a pipe round and a little wider, as in the game. */
-const beltWidth = 1.2;
-const beltThickness = 0.25;
-const pipeRadius = 0.7;
+const beltWidthMetres = 1.2;
+const beltThicknessMetres = 0.25;
+const pipeRadiusMetres = 0.7;
 
-/**
- * The belt floor of a run in 3D (decided 2026-11-18): the floor, the proposed factories on their plots at the ceiling,
- * and every routed belt and pipe at its heights, with its ramps and lifts. Drag to turn, scroll to zoom; pointing at a
- * belt or a factory tells what it is, as on the map.
- */
 @Component({
   selector: 'app-belt-floor-3d',
   template: `
@@ -67,7 +57,6 @@ const pipeRadius = 0.7;
     </div>
   `,
   styles: `
-    /* As high as where it's put: the page puts it where the map is. */
     :host {
       display: block;
       height: 100%;
@@ -96,46 +85,29 @@ const pipeRadius = 0.7;
 export class BeltFloor3d {
   readonly arrangement = input.required<ArrangementResponse>();
 
-  /** A factory's colour, as on the map. */
   readonly colourOf = input.required<(factoryId: string) => string | undefined>();
 
-  /** The factory a machine belongs to, with its colour: to mark a line's end at a machine, as the map does. */
   readonly ownerOf = input<(machine: string) => { name: string; colour: string } | undefined>(
     () => undefined,
   );
 
-  /**
-   * The levels shown, picked one by one (decided 2026-11-18): only their belts and pipes, the splitters and mergers on
-   * them, the existing belts outside they join, and the factories they connect; null for every level and factory.
-   */
   readonly levels = input<ReadonlySet<number> | null>(null);
 
-  /** The factories' machines as they stand now, drawn on their slabs moved with them; none until they're fetched. */
   readonly machines = input<ArrangementMachinesResponse | null>(null);
 
-  /** Whether the factories' machines show on their slabs; only the flat slabs when not. */
   readonly showMachines = input(true);
 
-  /**
-   * The factories picked, as on the map: the factories that don't feed one fade, and the belts that don't start or end
-   * at one; none picked, nothing fades.
-   */
   readonly focused = input<ReadonlySet<string>>(new Set());
 
-  /** A factory clicked (not dragged across), to pick or unpick. */
   readonly picked = output<string>();
 
-  /** What the pointer is on, and where: shown beside it. */
   protected readonly tip = signal<{ html: string; x: number; y: number } | null>(null);
 
   private readonly names = inject(CatalogNames);
   private readonly element = viewChild.required<ElementRef<HTMLElement>>('stage');
-  /** Where the floor is drawn, once the view is on the page. */
   private stage?: Stage;
   private readonly content = new THREE.Group();
-  /** The run whose pieces are drawn: what shows is asked of the view for it, whichever effect runs first. */
   private drawn: ArrangementResponse | null = null;
-  /** The splitter or merger whose arrows show, its ways in and out (asked 2026-11-26); none when none is clicked. */
   private arrowsOf: THREE.Object3D | null = null;
   private readonly materials = new Map<string, THREE.Material>();
 
@@ -145,7 +117,6 @@ export class BeltFloor3d {
     effect(() => {
       const arrangement = this.arrangement();
       const machines = this.machines();
-      // The colours and names its marks are drawn in.
       this.colourOf();
       this.ownerOf();
       if (this.stage) this.draw(arrangement, machines);
@@ -164,12 +135,9 @@ export class BeltFloor3d {
     stage.scene.add(this.content, new THREE.AmbientLight('#ffffff', 1.2), sun);
     const canvas = stage.canvas;
     canvas.addEventListener('pointermove', (event) => this.point(event));
-    // A finger leaves the canvas as it's lifted, right after a tap: the label it showed stays.
     canvas.addEventListener('pointerleave', (event) => {
       if (event.pointerType === 'mouse') this.tip.set(null);
     });
-    // A click picks the factory under it; a drag turns the view and picks nothing. On a touch screen, where nothing
-    // hovers, a tap also shows what it's on, as a tap on the map does (asked 2026-11-25); a tap on nothing closes it.
     stage.onPress((press) => {
       const hits = press.hits(this.content.children).filter((hit) => hit.object.visible);
       this.pick(hits);
@@ -194,7 +162,6 @@ export class BeltFloor3d {
     this.content.clear();
   }
 
-  /** What the floor shows for these factories and levels picked (`beltFloor`), in the colours and names given now. */
   private marksFor(
     arrangement: ArrangementResponse,
     focused: ReadonlySet<string>,
@@ -230,8 +197,6 @@ export class BeltFloor3d {
     };
     const middle = { x: (bounds.x0 + bounds.x1) / 2, y: (bounds.y0 + bounds.y1) / 2 };
 
-    // The floor, under the area: half see-through, so seen from below it hides nothing above it (asked 2026-11-25), and
-    // drawn without hiding what's behind it, as the faded pieces are.
     const [width, depth] = [(bounds.x1 - bounds.x0) / 100, (bounds.y1 - bounds.y0) / 100];
     const floorMaterial = this.material('#3a4048', 0.5);
     floorMaterial.depthWrite = false;
@@ -239,7 +204,6 @@ export class BeltFloor3d {
     floor.position.set(0, -0.75, 0);
     this.content.add(floor);
 
-    // The factories on their plots, as slabs at the ceiling.
     marks.factories.forEach(({ key, factoryId, plot, colour, tooltip }) => {
       const slab = new THREE.Mesh(
         new THREE.BoxGeometry((plot.x1 - plot.x0) / 100, 1, (plot.y1 - plot.y0) / 100),
@@ -256,8 +220,6 @@ export class BeltFloor3d {
       this.content.add(slab);
     });
 
-    // Each factory's machines on its slab, as the area view draws them: in the middle of its plot, each at its height
-    // over the factory's lowest (decided 2026-11-18).
     const footprints = new Map(
       (machines?.footprints ?? []).map((footprint) => [footprint.id, footprint]),
     );
@@ -286,9 +248,6 @@ export class BeltFloor3d {
       this.content.add(mesh);
     });
 
-    // Outside the area, the existing belts the routed ones join where they leave the floor (decided 2026-11-18): thin
-    // lines in the colour of the factory they serve, at their heights as built from where they come in on the floor
-    // (asked 2026-11-23); flat in runs from before heights were kept.
     marks.ways.forEach((way) => {
       const line = new THREE.Line(
         new THREE.BufferGeometry().setFromPoints(
@@ -303,26 +262,19 @@ export class BeltFloor3d {
         ),
         new THREE.LineBasicMaterial({ color: way.colour }),
       );
-      // What it is when pointed at, as on the map; found before the plots, as a belt.
       line.userData['tooltip'] = way.tooltip;
-      line.userData['belt'] = true;
+      line.userData['pointedBeforeFactories'] = true;
       this.shows(line, { key: way.key });
       this.content.add(line);
 
-      // At a miner or extractor, its drum, as inside the area (asked 2026-11-19); elsewhere a dot (asked 2026-11-25).
       if (way.spot) {
         const drum = this.mark(way.spot, middle);
-        // At the height the way starts at, as built.
         drum.position.y += wayHeight(way.points[0] ?? way.entry, way.entry);
-        // It shows as its way does.
         this.shows(drum, { key: way.key });
         this.content.add(drum);
       }
     });
 
-    // The supply lines' smart splitters and priority mergers (decided 2026-11-18): on the belt, where it joins another
-    // on the floor; else at the ceiling, where the belts go up into the factory. Lit from within, so they stand out in
-    // any light.
     marks.joints.forEach((joint) => {
       const cube = new THREE.Mesh(
         new THREE.BoxGeometry(2.5, 2, 2.5),
@@ -333,10 +285,8 @@ export class BeltFloor3d {
         joint.height === null ? ceilingMetres - 1 : joint.height + 0.5,
         (joint.at.y - middle.y) / 100,
       );
-      // Pointing finds it before the slab above, as it does a belt.
       cube.userData['tooltip'] = joint.tooltip;
-      cube.userData['belt'] = true;
-      // Its ways in and out, shown when it's clicked.
+      cube.userData['pointedBeforeFactories'] = true;
       cube.userData['arrows'] = joint.arrows.map((arrow) => ({
         ...arrow,
         at: new THREE.Vector3(
@@ -349,8 +299,6 @@ export class BeltFloor3d {
       this.content.add(cube);
     });
 
-    // Where a belt crosses another as a last resort (step 102, decided 2026-11-25): an amber ball on the belt, lit from
-    // within, as on the map.
     marks.crossings.forEach((crossing) => {
       const ball = new THREE.Mesh(
         new THREE.SphereGeometry(1.2, 12, 8),
@@ -362,13 +310,11 @@ export class BeltFloor3d {
         (crossing.at.y - middle.y) / 100,
       );
       ball.userData['tooltip'] = crossing.tooltip;
-      ball.userData['belt'] = true;
+      ball.userData['pointedBeforeFactories'] = true;
       this.shows(ball, { key: crossing.key });
       this.content.add(ball);
     });
 
-    // Where a line starts or ends outside the arranged factories: a miner's or extractor's drum on the ground at the
-    // foot of its lift, a dot for a station, a drone port or machines (asked 2026-11-19 and 2026-11-25).
     marks.belts.forEach(({ spot }) => {
       if (!spot) return;
       const drum = this.mark(spot, middle);
@@ -376,9 +322,6 @@ export class BeltFloor3d {
       this.content.add(drum);
     });
 
-    // The belts and pipes: each straight stretch a piece of its own, a flat box for a belt and a cylinder for a pipe,
-    // with a joint at every corner; one mesh per belt and level, so pointing finds it and levels can be shown one by
-    // one.
     marks.belts.forEach(({ key, belt, colour, tooltip }) => {
       const stretches = beltStretches3d(belt, middle, ceilingMetres, arranged);
       const byLevel = new Map<number, THREE.BufferGeometry[]>();
@@ -396,7 +339,7 @@ export class BeltFloor3d {
         const mesh = new THREE.Mesh(mergeGeometries(geometries), this.material(colour, opacity));
         geometries.forEach((geometry) => geometry.dispose());
         mesh.userData['tooltip'] = tooltip;
-        mesh.userData['belt'] = true;
+        mesh.userData['pointedBeforeFactories'] = true;
         this.shows(mesh, { key, level });
         this.content.add(mesh);
       }
@@ -406,10 +349,6 @@ export class BeltFloor3d {
     this.show(untracked(this.levels), untracked(this.showMachines), untracked(this.focused));
   }
 
-  /**
-   * What shows for the levels and factories picked, as `beltFloor` says it: each piece hidden or faded as its mark is;
-   * the machines on the slabs, unless they're switched off.
-   */
   private show(
     levels: ReadonlySet<number> | null,
     machines: boolean,
@@ -435,13 +374,11 @@ export class BeltFloor3d {
     }
   }
 
-  /** A piece that shows as its mark does (`show`), faded or hidden. */
   private shows(object: THREE.Mesh | THREE.Line, mark: MarkOf): void {
     object.userData['mark'] = mark;
     this.fadable(object);
   }
 
-  /** Something that can fade, for the levels or the factories picked: how it's drawn as it is, and faded. */
   private fadable(object: THREE.Mesh | THREE.Line): void {
     if (Array.isArray(object.material))
       throw new Error('A piece that fades is drawn with one material');
@@ -453,10 +390,6 @@ export class BeltFloor3d {
     Object.assign(object.userData, { full, faded });
   }
 
-  /**
-   * A click on a splitter or merger on the floor shows its ways in and out as arrows (asked 2026-11-26); a click on it
-   * again, or anywhere else, lets go of them.
-   */
   private toggleArrows(stage: Stage, hits: readonly THREE.Intersection[]): void {
     const hit = hits.find((candidate) => candidate.object.userData['arrows']);
     const clicked = hit && hit.object !== this.arrowsOf ? hit.object : null;
@@ -469,18 +402,12 @@ export class BeltFloor3d {
     this.stage?.showArrows([]);
   }
 
-  /** The factory under a click, picked or unpicked: its slab or its machines, not a belt in front of it. */
   private pick(hits: readonly THREE.Intersection[]): void {
     const hit = hits.find((candidate) => candidate.object.userData['factory']);
     if (hit) this.picked.emit(hit.object.userData['factory']);
   }
 
-  /**
-   * What the pointer is on: a belt or pipe before a factory, since the factories' slabs above would hide the belts
-   * under them when looking down.
-   */
   private point(event: PointerEvent): void {
-    // Turning or moving the view: no tip in the way.
     if (event.buttons !== 0) {
       this.tip.set(null);
       return;
@@ -493,17 +420,14 @@ export class BeltFloor3d {
     this.tipAt({ x: event.clientX - rect.left, y: event.clientY - rect.top }, hits);
   }
 
-  /** The label of what's under a pointer, beside it; none on nothing. */
   private tipAt(at: { x: number; y: number }, hits: readonly THREE.Intersection[]): void {
     const labelled = hits.filter((hit) => hit.object.userData['tooltip']);
-    const hit = labelled.find((candidate) => candidate.object.userData['belt']) ?? labelled[0];
+    const hit =
+      labelled.find((candidate) => candidate.object.userData['pointedBeforeFactories']) ??
+      labelled[0];
     this.tip.set(hit ? { html: hit.object.userData['tooltip'], x: at.x, y: at.y } : null);
   }
 
-  /**
-   * A line's end outside the arranged factories, on the ground: a miner's or extractor's drum, or a dot for a station,
-   * a drone port or machines; lit from within, saying what it is when pointed at.
-   */
   private mark(
     mark: { kind: SourceKind; at: WorldPoint; colour: string; tooltip: string },
     middle: { x: number; y: number },
@@ -519,7 +443,7 @@ export class BeltFloor3d {
       (mark.at.y - middle.y) / 100,
     );
     shown.userData['tooltip'] = mark.tooltip;
-    shown.userData['belt'] = true;
+    shown.userData['pointedBeforeFactories'] = true;
     return shown;
   }
 
@@ -531,8 +455,10 @@ export class BeltFloor3d {
     const length = from.distanceTo(to);
     if (length === 0) return null;
     const geometry = pipe
-      ? new THREE.CylinderGeometry(pipeRadius, pipeRadius, length, 8).rotateX(Math.PI / 2)
-      : new THREE.BoxGeometry(beltWidth, beltThickness, length);
+      ? new THREE.CylinderGeometry(pipeRadiusMetres, pipeRadiusMetres, length, 8).rotateX(
+          Math.PI / 2,
+        )
+      : new THREE.BoxGeometry(beltWidthMetres, beltThicknessMetres, length);
     const along = to.clone().sub(from).normalize();
     const turn = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), along);
     const middle = from.clone().add(to).multiplyScalar(0.5);
@@ -541,15 +467,13 @@ export class BeltFloor3d {
     );
   }
 
-  /** What fills a corner, so the two stretches meet: a square of belt, a ball of pipe. */
   private joint(at: THREE.Vector3, pipe: boolean): THREE.BufferGeometry {
     const geometry = pipe
-      ? new THREE.SphereGeometry(pipeRadius, 8, 6)
-      : new THREE.BoxGeometry(beltWidth, beltThickness, beltWidth);
+      ? new THREE.SphereGeometry(pipeRadiusMetres, 8, 6)
+      : new THREE.BoxGeometry(beltWidthMetres, beltThicknessMetres, beltWidthMetres);
     return geometry.translate(at.x, at.y, at.z);
   }
 
-  /** One material per colour and opacity, shared by everything drawn in it. */
   private material(colour: string, opacity = 1): THREE.Material {
     const key = `${colour}/${opacity}`;
     let material = this.materials.get(key);
@@ -564,7 +488,6 @@ export class BeltFloor3d {
     return material;
   }
 
-  /** Looks at the whole floor from the south-east, a little from above. */
   private frame(): void {
     this.stage?.frame(
       new THREE.Box3().setFromObject(this.content),
@@ -574,7 +497,6 @@ export class BeltFloor3d {
   }
 }
 
-/** Every mark of the view by its key, the spots of the belts included. */
 function marksByKey(marks: BeltFloor): ReadonlyMap<string, Shown | BeltMark> {
   const spots = marks.belts.flatMap(({ spot }) => (spot ? [spot] : []));
   return new Map(
