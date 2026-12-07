@@ -31,6 +31,7 @@
   <Folder Name="/tools/">
     <Project Path="tools/SatisfactoryLedger.Assistant.Evals/SatisfactoryLedger.Assistant.Evals.csproj" />
     <Project Path="tools/SatisfactoryLedger.MapExtractor/SatisfactoryLedger.MapExtractor.csproj" />
+    <Project Path="tools/SatisfactoryLedger.PipeProbe/SatisfactoryLedger.PipeProbe.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/SatisfactoryLedger.Api.IntegrationTests/SatisfactoryLedger.Api.IntegrationTests.csproj" />

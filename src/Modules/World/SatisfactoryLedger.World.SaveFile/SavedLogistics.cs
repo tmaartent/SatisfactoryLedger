@@ -30,6 +30,22 @@ public sealed record SavedLogistics(
     /// </summary>
     public int LooseEnds { get; init; }
 
-    /// <summary>For a pump, the pipe piece it pushes fluid into (BR-A22); null for other logistics, and when it's linked to nothing there.</summary>
+    /// <summary>
+    /// For a pump or valve, the pipe piece it passes fluid into (BR-A22): it passes none back. Null for other logistics,
+    /// and when it's linked to nothing there.
+    /// </summary>
     public BuildableId? PumpsInto { get; init; }
+
+    /// <summary>
+    /// For a pump, whether a power line is wired to it (rule 6 of the Pipeline Manual): without one it lifts nothing. A
+    /// blown fuse or an unpowered grid isn't read: that's a moment, not how it's built. Null for other logistics.
+    /// </summary>
+    public bool? HasPowerConnection { get; init; }
+
+    /// <summary>
+    /// For a valve, the most it lets through as the player set it: <c>mUserFlowLimit</c>, as the save stores it. No save
+    /// read so far has a valve with a limit, so its unit isn't checked yet. Null for a valve left at its default, which
+    /// limits nothing, and for other logistics.
+    /// </summary>
+    public decimal? FlowLimit { get; init; }
 }

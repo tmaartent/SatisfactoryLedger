@@ -148,6 +148,22 @@ Generators are assumed to run at full power (ADR-0021). In the game they throttl
 - **three.js in the web app** (npm `three`, with its `OrbitControls`), so an ADR. One coordinate rule to keep: the game is left-handed with z up, three.js right-handed with y up. Swapping y and z fixes both and keeps north at the top when looking down. Each building is turned by its yaw in game coordinates first, then converted.
 - The prototype's code is in [`docs/prototypes/factory-3d/`](../prototypes/factory-3d/README.md): boxes from 8 corners each, Hermite curves sampled into tubes, a perspective camera with orbit controls.
 
+## In the game
+
+### Findings and design risks shown in the game, from the autosave
+*Raised 2026-12-04.*
+
+**What:** a Satisfactory mod that shows the Ledger's findings and design risks in the game while the owner plays. The game autosaves, the Ledger notices the new save and imports it, and the mod fetches the result and shows it: markers on the map, the building a finding is about highlighted, a list in a widget.
+
+**Why:** today the owner has to leave the game, import a save and look things up on the web map before walking back to the spot. In the game, a design risk (a junction that lets a secondary output back up, a pipe over the max head lift) is shown on the junction or pipe itself.
+
+**What it would take:**
+- **The Ledger watches the save folder:** a `FileSystemWatcher` in a `BackgroundService` imports each new autosave on its own. This is worth doing first even without a mod: the web app on a second screen or a tablet then keeps up with the game, most of the value for a fraction of the work.
+- **One endpoint for the mod:** the latest snapshot's findings and design risks, each with its buildable's id and position. Localhost only.
+- **Pointing at the right thing is mostly free:** positions are already in the game's world coordinates (the Ledger keeps metres, the game centimetres), and a buildable's id is its actor name in the save (`Persistent_Level:PersistentLevel.Build_…`), the same name the actor has in the running game, so the mod can find and highlight it.
+- **The mod:** built on the Satisfactory Mod Loader (SML) in C++ and Unreal Blueprints, with the modding project's own Unreal Engine build, Visual Studio and Alpakit to package it. A C++ mod can read files and make HTTP requests through Unreal's own modules; Ficsit Remote Monitoring (a web server in the game) and Ficsit Networks (an internet card for in-game computers) show both work. To research before starting: what SML offers for custom map markers and for highlighting an actor, and whether the mod should poll the endpoint or read a JSON file the Ledger writes.
+- **The cost:** a second toolchain and language (C++ and Unreal, outside this project's .NET learning goal), and a mod that waits for a new SML after each game update. "Realtime" means the autosave interval (5 minutes by default, can be set lower) plus the import's few seconds: enough for design risks, which don't change by the second.
+
 ## Testing
 
 ### Mutation tests with Stryker, for .NET and Angular

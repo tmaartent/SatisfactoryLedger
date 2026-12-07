@@ -120,7 +120,9 @@ public static class SaveFileReader
                     Contents = GameClasses.LogisticsKindOf(className) is LogisticsKind.Pipe or LogisticsKind.PipeJunction
                         ? FluidStockOf(actor, byPath, fluidOfNetwork)
                         : onConveyors.GetValueOrDefault(actor.ObjectReference.PathName) ?? InventoryOf(actor, "mBufferInventory", byPath),
-                    PumpsInto = GameClasses.IsPump(className) ? PumpOutletOf(ports) : null,
+                    PumpsInto = GameClasses.IsPump(className) || GameClasses.IsValve(className) ? PumpOutletOf(ports) : null,
+                    HasPowerConnection = GameClasses.IsPump(className) ? HasPowerLine(actor, byPath) : null,
+                    FlowLimit = GameClasses.IsValve(className) && Float(actor, "mUserFlowLimit") is float limit and >= 0 ? (decimal)limit : null,
                     Stock = GameClasses.LogisticsKindOf(className) == LogisticsKind.FluidBuffer
                         ? FluidStockOf(actor, byPath, fluidOfNetwork)
                         : inventory is null ? null : StockOf(actor, inventory, byPath),
@@ -160,7 +162,41 @@ public static class SaveFileReader
         {
             DepotStock = DepotStockOf(byPath.Values),
             PipeLinks = wiring.PipeLinks,
+            Signs = SignsOf(byPath.Values),
         };
+    }
+
+    /// <summary>
+    /// The signs and their text: a sign's layout has text elements (<c>mPrefabTextElementSaveData</c>), each an
+    /// <c>ElementName</c> and a <c>Text</c>. The one named <c>Name</c> is the sign's main line; a layout without it gives
+    /// its texts joined. A sign without text is left out.
+    /// </summary>
+    private static List<SavedSign> SignsOf(IEnumerable<ComponentObject> objects)
+    {
+        List<SavedSign> signs = [];
+        foreach (ActorObject actor in objects.OfType<ActorObject>())
+        {
+            if (actor.Properties.OfType<ArrayProperty>().FirstOrDefault(property => property.Name == "mPrefabTextElementSaveData")?.Property
+                is not ArrayStructProperty elements)
+            {
+                continue;
+            }
+
+            List<(string? Name, string? Text)> texts =
+            [
+                .. elements.Values.OfType<ArrayProperties>().Select(element => (
+                    element.Values.OfType<StrProperty>().FirstOrDefault(property => property.Name == "ElementName")?.Value,
+                    element.Values.OfType<StrProperty>().FirstOrDefault(property => property.Name == "Text")?.Value)),
+            ];
+            string text = texts.FirstOrDefault(element => element.Name == "Name").Text
+                ?? string.Join(" / ", texts.Select(element => element.Text).Where(value => !string.IsNullOrWhiteSpace(value)));
+            if (!string.IsNullOrWhiteSpace(text))
+            {
+                signs.Add(new SavedSign(text.Trim(), new SavedPosition(actor.Position.X, actor.Position.Y, actor.Position.Z)));
+            }
+        }
+
+        return signs;
     }
 
     /// <summary>
@@ -216,11 +252,12 @@ public static class SaveFileReader
         Dictionary<int, string> fluids = [];
         foreach (ComponentObject network in objects.Where(saved => saved.TypePath.EndsWith(".FGPipeNetwork", StringComparison.Ordinal)))
         {
-            int? id = network.Properties.OfType<IntProperty>().FirstOrDefault(property => property.Name == "mPipeNetworkID")?.Value;
+            // The game leaves a property out when it holds its default, so the network numbered 0 has no id at all.
+            int id = network.Properties.OfType<IntProperty>().FirstOrDefault(property => property.Name == "mPipeNetworkID")?.Value ?? 0;
             string? fluid = ObjectPath(network, "mFluidDescriptor");
-            if (id is not null && !string.IsNullOrEmpty(fluid))
+            if (!string.IsNullOrEmpty(fluid))
             {
-                fluids[id.Value] = ShortName(fluid);
+                fluids[id] = ShortName(fluid);
             }
         }
 
@@ -236,6 +273,18 @@ public static class SaveFileReader
         ports.FirstOrDefault(port => port.Port == GameClasses.PumpOutletPort).LinkedTo is { } linked
             ? BuildableId.Of(linked[..linked.LastIndexOf('.')])
             : null;
+
+    /// <summary>
+    /// Whether a power line is wired to a building: its <c>FGPowerConnectionComponent</c> lists one in <c>mWires</c>. In
+    /// the owner's save 329 pumps had the component; one without a line has no <c>mWires</c> at all.
+    /// </summary>
+    private static bool HasPowerLine(ActorObject actor, Dictionary<string, ComponentObject> byPath) =>
+        actor.Components
+            .Select(reference => byPath.GetValueOrDefault(reference.PathName))
+            .OfType<ComponentObject>()
+            .Where(component => ShortName(component.TypePath) == "FGPowerConnectionComponent")
+            .Any(component => component.Properties.OfType<ArrayProperty>().FirstOrDefault(property => property.Name == "mWires")?.Property
+                is ArrayObjectProperty { Values.Count: > 0 });
 
     /// <summary>
     /// What a fluid buffer, pipe, pump or junction holds: its <c>mFluidBox</c>, in m³, of the fluid of the pipe network

@@ -122,6 +122,12 @@ public class SaveFileReaderTests
     }
 
     [Fact]
+    public void A_world_without_signs_has_none()
+    {
+        Assert.Empty(Save.Signs);
+    }
+
+    [Fact]
     public void An_unloading_platform_holds_what_is_on_it()
     {
         Assert.Equal(new Dictionary<string, decimal> { ["Desc_IronScrew_C"] = 7118 }, Get<SavedProvider>(FreightPlatformUnloading).Stock);
@@ -264,6 +270,16 @@ public class SaveFileReaderTests
     }
 
     [Fact]
+    public void A_fluid_buffer_on_the_pipe_network_numbered_0_holds_its_fluid()
+    {
+        // The game leaves a property out when it holds its default, so network 0 has no mPipeNetworkID.
+        SavedLogistics buffer = Assert.IsType<SavedLogistics>(Assert.Single(PipeTestWorldSave.Buildables, buildable => buildable.Id == BufferOnNetworkZero));
+
+        Assert.Equal(["Desc_Water_C"], buffer.Stock!.Keys);
+        Assert.Equal(66, buffer.Stock["Desc_Water_C"], 0);
+    }
+
+    [Fact]
     public void A_pipe_holds_the_fluid_of_its_pipe_network_in_cubic_metres()
     {
         Dictionary<string, decimal> contents = new(Get<SavedLogistics>(Pipeline).Contents!);
@@ -284,6 +300,26 @@ public class SaveFileReaderTests
     public void A_pipe_pushes_into_nothing()
     {
         Assert.Null(Get<SavedLogistics>(Pipeline).PumpsInto);
+    }
+
+    [Fact]
+    public void A_pump_without_a_power_line_has_no_power_connection()
+    {
+        SavedLogistics pump = Save.Buildables.OfType<SavedLogistics>().Single(logistics => logistics.ClassName == "Build_PipelinePumpMk2_C");
+
+        Assert.False(pump.HasPowerConnection);
+    }
+
+    [Fact]
+    public void A_pipe_has_no_power_connection_to_speak_of()
+    {
+        Assert.Null(Get<SavedLogistics>(Pipeline).HasPowerConnection);
+    }
+
+    [Fact]
+    public void A_pipe_has_no_flow_limit()
+    {
+        Assert.Null(Get<SavedLogistics>(Pipeline).FlowLimit);
     }
 
     [Fact]
