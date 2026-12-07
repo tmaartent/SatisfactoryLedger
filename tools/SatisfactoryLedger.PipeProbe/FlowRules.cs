@@ -48,6 +48,7 @@ internal static class FlowRules
     {
         List<(int Network, string Fluid, string Secondary, double Supply, double Demand)> hits = [];
         int fedBySecondary = 0;
+        HashSet<string> lowest = [.. Entries(world).Where(entry => entry.Others.All(other => entry.At <= other.At - Level)).Select(entry => entry.Secondary)];
         for (int index = 0; index < world.Networks.Count; index++)
         {
             IReadOnlySet<string> network = world.Networks[index];
@@ -77,7 +78,8 @@ internal static class FlowRules
             double supply = feeders.Sum(building => world.OutputRates(building).GetValueOrDefault(fluid));
             double demand = world.Inputs.Where(input => network.Contains(input.Pipe)).Select(input => input.Building).Distinct()
                 .Sum(building => world.InputRates(building).GetValueOrDefault(fluid));
-            if (supply > demand + 0.01)
+            // When every secondary output comes in lowest, the other source gives way, not the machine (#133, 2026-12-07).
+            if (supply > demand + 0.01 && secondary.Any(building => !lowest.Contains(building)))
             {
                 hits.Add((index, fluid, world.Feeds.First(feed => feed.Building == secondary[0] && network.Contains(feed.Pipe)).Pipe, supply, demand));
             }
@@ -102,54 +104,83 @@ internal static class FlowRules
     }
 
     /// <summary>
-    /// Secondary output comes in lowest (VIP, p. 16; #129): a junction where a machine's secondary output and another source of the same liquid come in
-    /// on different arms, the secondary output's not the lowest (#130, amended 2026-12-03). Higher, it comes last; level,
-    /// the junction shares evenly, and the secondary output backs up when it makes more than its share of what's taken.
-    /// Which port of the junction a pipe uses doesn't matter: the pipe test world's swap showed it. An arm whose sources
-    /// are all secondary outputs counts as one; an arm with any other source counts as another source, its secondary
-    /// outputs judged at the junction where they met it. Two arms that reach a same source are joined by a loop, and
-    /// aren't compared.
+    /// Secondary output comes in lowest (VIP, p. 16; #129, amended on #133 2026-12-07): each machine's secondary output is
+    /// judged at the junction its own pipe first reaches, where it enters the network, against the arms there that carry
+    /// another source of the same liquid. Higher, it comes last; level, the junction shares evenly. Further along a
+    /// pipe its liquid is already in, so nothing more is judged there. An arm that also reaches the secondary output
+    /// itself is joined to it by a loop, and isn't compared.
     /// </summary>
     private static RuleResult SecondaryNotLowest(PipeWorld world)
     {
-        List<(string Junction, List<string> Secondary, double At, List<string> Other, double OtherAt)> hits = [];
-        int compared = 0;
-        foreach (BuildableDocument junction in world.Pieces.Values.Where(piece => piece.Kind == LogisticsKind.PipeJunction))
+        List<(string Junction, string Secondary, double At, List<string> Other, double OtherAt)> hits = [];
+        List<Entry> entries = Entries(world);
+        foreach (Entry entry in entries)
         {
-            // Heights order a liquid, not a gas: a gas network has no head lift (BR-A22).
-            if (world.FluidOf(world.Networks[world.NetworkOf(junction.Id)]) is not { } fluid || world.Gases.Contains(fluid))
+            foreach ((List<string> other, double otherAt) in entry.Others.Where(other => entry.At > other.At - Level))
             {
-                continue;
-            }
-
-            // Each arm with the sources of this fluid beyond it, whether all of them are secondary outputs, and the height its pipe comes in at.
-            List<(List<string> Sources, bool IsSecondary, double At)> arms =
-            [
-                .. world.Touching[junction.Id].Distinct()
-                    .Select(arm => (Arm: arm, Sources: world.Feeds.Where(feed => world.Side(arm, junction.Id).Contains(feed.Pipe))
-                        .Select(feed => feed.Building).Distinct().Where(building => world.OutputRates(building).ContainsKey(fluid)).ToList()))
-                    .Where(arm => arm.Sources.Count > 0)
-                    .Select(arm => (arm.Sources, arm.Sources.All(source => world.MainProductOf(source) is { } main && main != fluid), world.EndBeside(arm.Arm, junction.Id))),
-            ];
-            foreach ((List<string> secondary, _, double at) in arms.Where(arm => arm.IsSecondary))
-            {
-                // Arms that share a source are joined by a loop beyond the junction: fluid comes in by either.
-                foreach ((List<string> other, _, double otherAt) in arms.Where(arm => !arm.IsSecondary && !arm.Sources.Intersect(secondary).Any()))
-                {
-                    compared++;
-                    if (at > otherAt - Level)
-                    {
-                        hits.Add((junction.Id, secondary, at, other, otherAt));
-                    }
-                }
+                hits.Add((entry.Junction, entry.Secondary, entry.At, other, otherAt));
             }
         }
 
         return new RuleResult(
             "VIP (p. 16)", "Secondary output comes in lowest", hits.Count, "pairs",
             [.. hits.Select(hit => new Hit(hit.Junction, FormattableString.Invariant(
-                $"{Sources(world, hit.Secondary)} comes in at {world.Height(hit.Junction, hit.At)}, {Sources(world, hit.Other)} at {world.Height(hit.Junction, hit.OtherAt)}: {(hit.At > hit.OtherAt + Level ? "higher, so it comes last" : "level, so it shares evenly")}")))],
-            [$"{compared} pairs of a secondary output and another source coming in on different arms of one junction."]);
+                $"{world.Describe(hit.Secondary)} comes in at {world.Height(hit.Junction, hit.At)}, {Sources(world, hit.Other)} at {world.Height(hit.Junction, hit.OtherAt)}: {(hit.At > hit.OtherAt + Level ? "higher, so it comes last" : "level, so it shares evenly")}")))],
+            [$"{entries.Count} secondary outputs whose pipe reaches a junction with another source of the same liquid."]);
+    }
+
+    /// <summary>Where a secondary output enters its network: the first junction its pipe reaches, and the other sources' arms there.</summary>
+    private sealed record Entry(string Secondary, string Junction, double At, List<(List<string> Sources, double At)> Others);
+
+    private static List<Entry> Entries(PipeWorld world)
+    {
+        List<Entry> entries = [];
+        foreach ((string pipe, string building) in world.Feeds)
+        {
+            // Heights order a liquid, not a gas: a gas network has no head lift (BR-A22).
+            if (world.FluidOf(world.Networks[world.NetworkOf(pipe)]) is not { } fluid || world.Gases.Contains(fluid)
+                || !world.OutputRates(building).ContainsKey(fluid) || world.MainProductOf(building) is not { } main || main == fluid
+                || FirstJunction(world, pipe) is not var (junction, arm))
+            {
+                continue;
+            }
+
+            List<(List<string> Sources, double At)> others =
+            [
+                .. world.Touching[junction].Distinct().Where(other => other != arm)
+                    .Select(other => (Arm: other, Sources: world.Feeds.Where(feed => world.Side(other, junction).Contains(feed.Pipe))
+                        .Select(feed => feed.Building).Distinct().Where(source => world.OutputRates(source).ContainsKey(fluid)).ToList()))
+                    .Where(other => !other.Sources.Contains(building) && other.Sources.Any(source => world.MainProductOf(source) == fluid || world.MainProductOf(source) is null))
+                    .Select(other => (other.Sources, world.EndBeside(other.Arm, junction))),
+            ];
+            if (others.Count > 0)
+            {
+                entries.Add(new Entry(building, junction, world.EndBeside(arm, junction), others));
+            }
+        }
+
+        return entries;
+    }
+
+    /// <summary>The first junction a pipe run reaches from <paramref name="pipe"/>, and the piece it comes in by; null when none.</summary>
+    private static (string Junction, string Arm)? FirstJunction(PipeWorld world, string pipe)
+    {
+        HashSet<string> seen = new(StringComparer.Ordinal) { pipe };
+        Queue<string> next = new([pipe]);
+        while (next.TryDequeue(out string? piece))
+        {
+            foreach (string touching in world.Touching[piece].Where(seen.Add))
+            {
+                if (world.Pieces[touching].Kind == LogisticsKind.PipeJunction)
+                {
+                    return (touching, piece);
+                }
+
+                next.Enqueue(touching);
+            }
+        }
+
+        return null;
     }
 
     /// <summary>The sources beyond one arm: the first by name, and how many more.</summary>

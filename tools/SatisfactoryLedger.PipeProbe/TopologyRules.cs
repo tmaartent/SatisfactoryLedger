@@ -89,12 +89,14 @@ internal static class TopologyRules
 
     /// <summary>
     /// Rule 20: fluid from an output must pass through one buffer (both ports linked) to reach another: every path
-    /// between them goes through it.
+    /// between them goes through it. Not on a gas line, where rule 7 flags each buffer.
     /// </summary>
     private static RuleResult Rule20(PipeWorld world, HashSet<string> fed)
     {
+        // A buffer on a gas line is rule 7's already (#133, 2026-12-07).
+        HashSet<string> gas = PipeReach.CarryingGas(world);
         List<(string Through, string Behind)> hits = [];
-        foreach (BuildableDocument buffer in world.Pieces.Values.Where(piece => piece.Kind == LogisticsKind.FluidBuffer))
+        foreach (BuildableDocument buffer in world.Pieces.Values.Where(piece => piece.Kind == LogisticsKind.FluidBuffer && !gas.Contains(piece.Id)))
         {
             List<string> ports = [.. world.Touching[buffer.Id].Distinct()];
             if (ports.Count < 2)
