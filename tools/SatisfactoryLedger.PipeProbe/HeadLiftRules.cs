@@ -84,8 +84,8 @@ internal static class HeadLiftRules
             ],
             [
                 $"Near the limit: {near.Count} pipes in {NetworksOf(near)} networks.",
-                $"Short of head lift (the finding): today {counts.Today.Count} pipes in {NetworksOf(counts.Today)} networks "
-                    + $"(the app's own estimate: {app.Count(spare => spare.Value < 0)}); at the max {counts.Max.Count} in {NetworksOf(counts.Max)} networks. "
+                $"Short of head lift (the finding): today {counts.Today.Count} pipes in {NetworksOf(counts.Today)} networks; "
+                    + $"at the max {counts.Max.Count} in {NetworksOf(counts.Max)} networks (the app's own estimate, at the max since #151: {app.Count(spare => spare.Value < 0)}). "
                     + $"In networks a fluid output feeds: today {counts.Today.Count(world.IsFed)}, at the max {counts.Max.Count(world.IsFed)}.",
                 $"Pipes: {segments.Count}; on a gas network {segments.Count(segment => gas.Contains(segment.Id))}; fluid reaches today "
                     + $"{segments.Count(segment => reaches.Today.ContainsKey(segment.Id))}, at the max "
