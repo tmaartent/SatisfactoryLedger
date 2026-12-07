@@ -8,7 +8,6 @@ internal static class CatalogClient
     public const string GameFile = "Fixtures/en-US.json";
     public const string SmallFile = "Fixtures/Valid.json";
 
-    /// <summary>The node table the map tool wrote from a 1.2 install (ADR-0015).</summary>
     public const string ResourceNodeTable = "Fixtures/resource-nodes.json";
 
     public static async Task<HttpResponseMessage> PostResourceNodeImportAsync(this HttpClient client, byte[] table)

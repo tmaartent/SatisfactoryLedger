@@ -2,10 +2,6 @@ using System.Net;
 
 namespace SatisfactoryLedger.Mcp.Tests;
 
-/// <summary>
-/// A small made-up world, as the API would answer about it: iron ore to ingots to plates. Two snapshots, the newest
-/// analysed: two plate constructors starved of ingots, one blocked, one without a recipe, one smelter at full speed.
-/// </summary>
 internal static class IronWorld
 {
     public const string Newest = "11111111-1111-1111-1111-111111111111";
@@ -123,7 +119,6 @@ internal static class IronWorld
         return api;
     }
 
-    /// <summary>The newest snapshot still being analysed: the API answers 202 with how far it is.</summary>
     public static FakeLedgerApi Analysing()
     {
         FakeLedgerApi api = Api();
@@ -165,7 +160,6 @@ internal static class IronWorld
         });
     }
 
-    /// <summary>A plate constructor of the factory, as its trace names it.</summary>
     private static object PlateMachine(string id) =>
         new { id, className = "Build_ConstructorMk1_C", recipe = "Recipe_IronPlate_C", owner = PlateFactory };
 

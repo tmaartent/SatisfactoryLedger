@@ -1,10 +1,5 @@
 namespace SatisfactoryLedger.Mcp.Answers;
 
-/// <summary>
-/// The trace's causes in the ledger's terms (BR-A20, BR-A21; decided 2026-11-22): the one place they're written. The
-/// trace tools' descriptions are built from these constants, each start's <c>causeTerm</c> comes from them, and the
-/// Assistant and the web app read that term instead of keeping words of their own.
-/// </summary>
 internal static class TraceCauses
 {
     public const string TooFewProducers = "too few producers";
@@ -23,7 +18,6 @@ internal static class TraceCauses
     public const string NoDroneRefuelsHere = "no drone refuels here";
     public const string Unclear = "unclear";
 
-    /// <summary>The API's cause codes, as <c>TraceCause</c> is written in JSON.</summary>
     private static readonly Dictionary<string, string> Terms = new(StringComparer.Ordinal)
     {
         ["tooFewProducers"] = TooFewProducers,
@@ -43,6 +37,5 @@ internal static class TraceCauses
         ["unclear"] = Unclear,
     };
 
-    /// <summary>A cause's term; a cause the MCP server doesn't know yet keeps its code.</summary>
     public static string TermOf(string cause) => Terms.GetValueOrDefault(cause, cause);
 }

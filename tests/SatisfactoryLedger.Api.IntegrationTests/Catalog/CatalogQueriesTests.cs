@@ -1,12 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
 
-// This namespace has its own CatalogRecipe (the API's JSON), and types in the current namespace win over
-// `using` imports. An alias makes clear these are the contract's types.
 using Contracts = SatisfactoryLedger.Catalog.Contracts;
 
 namespace SatisfactoryLedger.Api.IntegrationTests.Catalog;
 
-/// <summary>What other modules ask the Catalog (Catalog.Contracts), against a real catalog in PostgreSQL.</summary>
 public sealed class CatalogQueriesTests(LedgerApiFactory api) : IAsyncLifetime
 {
     private readonly HttpClient _client = api.CreateClient();

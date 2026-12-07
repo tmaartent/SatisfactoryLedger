@@ -14,10 +14,6 @@ using SatisfactoryLedger.Mcp;
 
 namespace SatisfactoryLedger.Api.IntegrationTests.Mcp;
 
-/// <summary>
-/// The MCP server against the real API (step 99): the test world imported and analysed, and its tools called as a
-/// model would. The MCP's own tests answer it with a fake API; these check that its reading of the real one holds.
-/// </summary>
 public sealed class LedgerMcpApiTests(LedgerApiFactory api) : IAsyncLifetime
 {
     private readonly HttpClient _client = api.CreateClient();
@@ -32,7 +28,6 @@ public sealed class LedgerMcpApiTests(LedgerApiFactory api) : IAsyncLifetime
         Snapshot snapshot = await _client.ImportSaveAsync(WorldClient.TestWorld);
         await _client.WaitForAnalysisAsync(snapshot.Id);
 
-        // The MCP server in memory, as the AppHost runs it, its ledger client pointed at the API in memory.
         WebApplicationBuilder builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
         builder.AddLedgerMcp(ledger => ledger
@@ -90,7 +85,6 @@ public sealed class LedgerMcpApiTests(LedgerApiFactory api) : IAsyncLifetime
         Assert.False(string.IsNullOrEmpty(start.GetProperty("causeTerm").GetString()));
     }
 
-    /// <summary>Calls a tool and reads its answer as JSON; fails the test when the tool reports an error.</summary>
     private async Task<JsonElement> CallAsync(string tool, Dictionary<string, object?>? arguments = null)
     {
         CallToolResult result = await _model!.CallToolAsync(tool, arguments, cancellationToken: TestContext.Current.CancellationToken);

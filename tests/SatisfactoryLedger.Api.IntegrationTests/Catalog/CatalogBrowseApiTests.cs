@@ -57,7 +57,6 @@ public sealed class CatalogBrowseApiTests(LedgerApiFactory api) : IAsyncLifetime
     {
         var recipes = await _client.GetAsync<CatalogRecipe[]>("/api/v1/catalog/recipes?produces=Desc_RocketFuel_C");
 
-        // 2.4 seconds per cycle, so 60 / 2.4 = 25 cycles per minute.
         CatalogRecipe nitroRocketFuel = Assert.Single(recipes, recipe => recipe.Id == "Recipe_Alternate_RocketFuel_Nitro_C");
         Assert.Equal(2.4m, nitroRocketFuel.CycleSeconds);
         Assert.All(nitroRocketFuel.Inputs.Concat(nitroRocketFuel.Outputs),

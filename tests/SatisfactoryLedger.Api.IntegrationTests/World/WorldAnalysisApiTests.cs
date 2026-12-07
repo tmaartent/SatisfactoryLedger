@@ -6,7 +6,6 @@ using SatisfactoryLedger.Api.IntegrationTests.Catalog;
 
 namespace SatisfactoryLedger.Api.IntegrationTests.World;
 
-/// <summary>The findings of a snapshot over the API (BR-A9, BR-A11 to A13), on a real PostgreSQL.</summary>
 public sealed class WorldAnalysisApiTests(LedgerApiFactory api) : IAsyncLifetime
 {
     private readonly HttpClient _client = api.CreateClient();
@@ -28,6 +27,7 @@ public sealed class WorldAnalysisApiTests(LedgerApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Rule", "BR-A11")]
     public async Task The_analysis_of_a_snapshot_counts_its_machines_by_how_they_run()
     {
         JsonNode analysis = await AnalyseTestWorldAsync();
@@ -39,12 +39,11 @@ public sealed class WorldAnalysisApiTests(LedgerApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Rule", "BR-A11")]
     public async Task A_machine_below_100_percent_comes_with_its_cause_its_recipe_and_where_it_stands()
     {
         JsonNode analysis = await AnalyseTestWorldAsync();
 
-        // The rod constructor gets no ingots. Smelter A, output blocked here before 2026-11-10, has room for its next
-        // batch in the save (98 of 100 waiting), so it runs (BR-A7).
         JsonNode rods = analysis["machines"]!.AsArray()
             .Single(machine => machine!["id"]!.GetValue<string>().EndsWith("Build_ConstructorMk1_C_2147275293", StringComparison.Ordinal))!;
         Assert.Equal("starved", rods["limit"]!.GetValue<string>());
@@ -54,6 +53,18 @@ public sealed class WorldAnalysisApiTests(LedgerApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Rule", "BR-A7")]
+    public async Task A_smelter_whose_output_slot_has_room_for_its_next_batch_runs_and_is_not_output_blocked()
+    {
+        JsonNode analysis = await AnalyseTestWorldAsync();
+
+        JsonNode smelterA = analysis["machines"]!.AsArray()
+            .Single(machine => machine!["id"]!.GetValue<string>().EndsWith("Build_SmelterMk1_C_2147301226", StringComparison.Ordinal))!;
+        Assert.Equal(("none", 1.0), (smelterA["limit"]!.GetValue<string>(), smelterA["utilisation"]!.GetValue<double>()));
+    }
+
+    [Fact]
+    [Trait("Rule", "BR-A11")]
     public async Task The_findings_list_every_machine_the_running_ones_last()
     {
         JsonNode analysis = await AnalyseTestWorldAsync();
@@ -65,6 +76,7 @@ public sealed class WorldAnalysisApiTests(LedgerApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Rule", "BR-A13")]
     public async Task Unused_supply_says_what_a_provider_could_deliver_more()
     {
         JsonNode analysis = await AnalyseTestWorldAsync();

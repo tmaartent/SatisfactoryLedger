@@ -1,6 +1,5 @@
 ﻿using System.Reflection;
 
-
 namespace SatisfactoryLedger.ArchitectureTests;
 
 internal static class SolutionAssemblies
@@ -18,10 +17,8 @@ internal static class SolutionAssemblies
     public static readonly Assembly[] Contracts = [CatalogContracts, WorldContracts];
     private static readonly Assembly[] Implementation = [CatalogImplementation, WorldImplementation];
 
-    /// <summary>Anti-corruption layers around a third-party library, part of their module (ADR-0013).</summary>
     public static readonly Assembly WorldSaveFile = typeof(World.SaveFile.SaveFileReader).Assembly;
 
-    /// <summary>The solver around OR-Tools, run by the analysis service only (ADR-0026).</summary>
     public static readonly Assembly WorldSimulation = typeof(World.Simulation.DocumentToNetwork).Assembly;
     private static readonly Assembly[] Adapters = [WorldSaveFile, WorldSimulation];
 
