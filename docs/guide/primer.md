@@ -306,6 +306,7 @@ Every technical term in the guide, in plain language: what it is, and where you'
 | **Component** | A building block of the UI: a TypeScript class plus an HTML template plus styles. | Everything you see |
 | **Standalone component** | A modern component that declares its own dependencies (no `NgModule`). The default in Angular 22. | — |
 | **`!=` is a lint error in a template, not in TypeScript** | `@angular-eslint/template/eqeqeq` wants `!==` in templates, while the TypeScript rules allow `x != null` (both null and undefined). A generated optional `number \| null` then needs two checks in the template; a method that returns `''` for both, with `@if (text(x); as text)`, reads better. Not `@if (x; as x)`: 0 is falsy. | `AreaPage.headLift` (`area-page.html`) |
+| **An empty `catch` is a lint error** | ESLint's `no-empty` refuses `catch {}`; with comments banned (ADR-0036) the block can't say why it's empty either, so `catch { return; }` does: nothing is done, on purpose. Java's Checkstyle `EmptyCatchBlock` allows a comment instead. | `web/src/app/world/last-snapshot.ts` (`storeUnlessBlocked`, step 164) |
 | **Signals** | Angular's mechanism for reactive state: when a value changes, everything that depends on it updates automatically. | All UI state |
 | **Zoneless** | Angular without Zone.js, the old trick for detecting changes. Signals do that job now. | Default in the scaffold |
 | **npm** | The package manager for JavaScript (installs Angular and the other libraries). | `npm install`, `npm start` |
