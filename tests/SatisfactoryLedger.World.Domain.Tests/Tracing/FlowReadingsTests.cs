@@ -3,10 +3,7 @@ using SatisfactoryLedger.World.Domain.Tracing;
 
 namespace SatisfactoryLedger.World.Domain.Tests.Tracing;
 
-/// <summary>
-/// What the analysis found, as every finding and trace reads it (decided 2026-11-26): what logistics carries, what reaches
-/// a buildable over its lines, what a machine takes and sends on.
-/// </summary>
+[Trait("Rule", "BR-A23")]
 public class FlowReadingsTests
 {
     private static BuildableId Id(string id) => BuildableId.Of(id);
@@ -113,6 +110,7 @@ public class FlowReadingsTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A17")]
     public void What_reaches_a_machine_over_its_belts_leaves_out_what_it_takes_from_its_stock()
     {
         WorldGraph world = new TestWorld().Belt("ore").Machine("smelter", Items.IronOre, 30, Items.IronIngot, 30).Connect("ore", "smelter").Build();
@@ -122,6 +120,7 @@ public class FlowReadingsTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A17")]
     public void What_reaches_a_machine_from_a_pipe_network_others_share_is_what_it_takes()
     {
         WorldGraph world = new TestWorld().Pipe("in").PipeNetwork("network")

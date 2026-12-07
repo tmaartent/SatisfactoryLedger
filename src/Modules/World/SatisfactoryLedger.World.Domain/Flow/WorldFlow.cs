@@ -3,13 +3,8 @@ using SatisfactoryLedger.World.Domain.Flow.Objects;
 
 namespace SatisfactoryLedger.World.Domain.Flow;
 
-/// <summary>
-/// Turns the world into a flow network: which kind of node each buildable is, what it carries, and its rates as
-/// doubles from here on (ADR-0004, amended).
-/// </summary>
 public static class WorldFlow
 {
-    /// <param name="fluids">The items that are fluids (Catalog): they go over pipes, every other item over belts.</param>
     public static FlowNetwork From(WorldGraph world, IEnumerable<ItemId> fluids)
     {
         ArgumentNullException.ThrowIfNull(world);
@@ -18,12 +13,6 @@ public static class WorldFlow
         return new FlowNetwork(world.Buildables.Select(buildable => NodeOf(buildable, world, cargo)), world.Connections, fluids);
     }
 
-    /// <summary>
-    /// BR-A9: an empty station carries what the stations its lines meet hold, all of it when they differ: freight
-    /// platforms on a load balancer, of which only one has cargo yet. When those hold nothing either, it carries what's
-    /// on the belts of its lines (decided 2026-11-10). With nothing to go by, it has none here, and supplies whatever
-    /// is asked.
-    /// </summary>
     private static Dictionary<BuildableId, IReadOnlySet<ItemId>> CargoOfEmptyStations(WorldGraph world)
     {
         List<Provider> stations = [.. world.Buildables.OfType<Provider>().Where(provider => provider is { IsStation: true, Offer: null })];
@@ -51,7 +40,6 @@ public static class WorldFlow
         return cargo;
     }
 
-    /// <summary>The logistics a buildable's products pass through, up to the next machine, consumer or station.</summary>
     private static HashSet<BuildableId> LineOf(BuildableId id, WorldGraph world)
     {
         HashSet<BuildableId> line = [];
@@ -67,10 +55,6 @@ public static class WorldFlow
         return line;
     }
 
-    /// <summary>
-    /// What a drone port takes of its fuel at most per minute: what its drones burn (BR-A16), nothing where no drone
-    /// refuels (issue #44), or null when that isn't known, so it takes only what the line's other consumers leave.
-    /// </summary>
     private static double? MostFuel(FuelBurn burn) => burn switch
     {
         FuelBurn.Known known => known.PerMinute.ToDouble(),
@@ -84,11 +68,8 @@ public static class WorldFlow
             machine.Id, PerMinute(machine.Demand), PerMinute(machine.Production), Stocked(machine.Demand, machine.InputStock),
             machine.Leaving is { Count: > 0 } leaving ? leaving : null),
         Provider { Offer: { } offer } provider => new FlowProvider(provider.Id, offer.Item, offer.PerMinute.ToDouble()),
-        // BR-A9: its rate isn't known (a station, an unknown node), so it supplies what is asked. A station also
-        // takes everything loaded onto it.
         Provider provider => new FlowUnknownSource(
             provider.Id, Count(provider.Stock), Carries.Anything, provider.Burns, MostFuel(provider.FuelBurn), provider.Inventory, cargo.GetValueOrDefault(provider.Id)),
-        // BR-A8: a generator burning a known fuel takes what it burns and makes its waste, like a machine.
         Consumer { BurnsKnownFuel: true } generator => new FlowMachine(
             generator.Id, PerMinute(generator.Demand), PerMinute(generator.Production), Stocked(generator.Demand, generator.InputStock)),
         Consumer consumer => new FlowSink(consumer.Id, consumer.Burns, consumer.TakesLeftoversOnly, MostFuel(consumer.FuelBurn), Evidenced(consumer.Inventory, consumer.Id, world)),
@@ -100,10 +81,6 @@ public static class WorldFlow
         _ => throw new ArgumentException($"{buildable} is not a kind of buildable the flow analysis knows", nameof(buildable)),
     };
 
-    /// <summary>
-    /// BR-A7: at the end of a line a container takes everything until it's full; inside a line it passes items through.
-    /// BR-A9: a container nothing feeds supplies what is asked.
-    /// </summary>
     private static FlowNode Container(Logistics container, WorldGraph world)
     {
         if (!world.Downstream(container.Id).Any())
@@ -116,11 +93,6 @@ public static class WorldFlow
             : new FlowUnknownSource(container.Id, Count(container.Stock), CarriesOf(container));
     }
 
-    /// <summary>
-    /// BR-A7: the save overrules "full". An item a machine feeding it (through logistics) shows leaving still arrives,
-    /// so something empties the inventory (a train, a truck, a drone) at least as fast as those machines make it, each
-    /// machine's share of it when its line reaches several ends.
-    /// </summary>
     private static Inventory? Evidenced(Inventory? inventory, BuildableId id, WorldGraph world)
     {
         if (inventory is null)
@@ -134,7 +106,6 @@ public static class WorldFlow
             foreach ((ItemId item, Rate makes) in machine.Production.Where(product =>
                          inventory.StackSizes.GetValueOrDefault(product.Key) is > 0 and var stackSize && machine.ShowsLeaving(product.Key, stackSize)))
             {
-                // Its line may reach several ends: what it sends is shared over them.
                 arriving[item] = arriving.GetValueOrDefault(item) + makes.ToDouble() / Math.Max(1, EndsOf(machine.Id, world));
             }
         }
@@ -142,10 +113,6 @@ public static class WorldFlow
         return arriving.Count == 0 ? inventory : inventory with { Arriving = arriving };
     }
 
-    /// <summary>
-    /// How many ends the line of <paramref name="id"/> reaches through logistics: machines, consumers and stations, and
-    /// containers at the end of a line.
-    /// </summary>
     private static int EndsOf(BuildableId id, WorldGraph world)
     {
         int ends = 0;
@@ -169,7 +136,6 @@ public static class WorldFlow
         return ends;
     }
 
-    /// <summary>The machines whose products reach <paramref name="id"/> through logistics only.</summary>
     private static List<Machine> FeedingMachines(BuildableId id, WorldGraph world)
     {
         List<Machine> machines = [];
@@ -196,7 +162,6 @@ public static class WorldFlow
 
     private static Carries CarriesOf(Logistics logistics) => logistics.CarriesFluids ? Carries.Fluids : Carries.Solids;
 
-    /// <summary>BR-A17: the inputs whose stock lasts at least as long as a station's must to be confirmed (BR-A9).</summary>
     private static HashSet<ItemId> Stocked(IReadOnlyDictionary<ItemId, Rate> demand, IReadOnlyDictionary<ItemId, decimal> stock) =>
     [
         .. demand.Where(input => input.Value > Rate.Zero

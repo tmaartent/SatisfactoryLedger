@@ -3,10 +3,7 @@ using SatisfactoryLedger.World.Domain.Tracing;
 
 namespace SatisfactoryLedger.World.Domain.Tests.Tracing;
 
-/// <summary>
-/// What a bottleneck needs to carry what's offered to it (decided 2026-11-22): the lowest tier of its kind that carries
-/// it alone; when even the highest tier can't, the highest tier in as many lines as it takes.
-/// </summary>
+[Trait("Rule", "BR-A20")]
 public class MoreCapacityTests
 {
     private static readonly TransportTier[] Tiers =
