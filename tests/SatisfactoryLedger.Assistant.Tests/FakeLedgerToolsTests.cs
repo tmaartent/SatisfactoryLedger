@@ -7,7 +7,6 @@ using ModelContextProtocol.Client;
 
 namespace SatisfactoryLedger.Assistant.Tests;
 
-/// <summary>The fake ledger tools stand in for the real MCP server's (step 99): by name, and by what they take.</summary>
 public class FakeLedgerToolsTests
 {
     [Fact]
@@ -30,7 +29,6 @@ public class FakeLedgerToolsTests
         });
     }
 
-    /// <summary>A tool's parameters: each name with its type, and which are required.</summary>
     private static string Parameters(JsonElement schema)
     {
         IEnumerable<string> each = schema.GetProperty("properties").EnumerateObject()

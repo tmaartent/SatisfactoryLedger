@@ -7,12 +7,7 @@ using SatisfactoryLedger.World.Snapshots;
 
 namespace SatisfactoryLedger.World.Tests;
 
-/// <summary>
-/// Machines running on stock (BR-A17): a machine whose belts bring less than it uses says so, with how long its stock
-/// lasts. A small world: a smelter (30 ore a minute) holding 900 ore with nothing bringing ore, and one fed from a
-/// container. Both run at full speed in its analysis, built by hand; that the solver lets a machine run on half an hour
-/// of stock is tested end to end in World.Simulation.Tests.
-/// </summary>
+[Trait("Rule", "BR-A17")]
 public class StockFindingsTests
 {
     private const string Ore = "Desc_OreIron_C";
@@ -48,7 +43,6 @@ public class StockFindingsTests
             ],
             []);
         SnapshotDocument snapshot = SnapshotDocument.FromJson(SnapshotDocument.Create(saved, TestWorldSnapshot.Catalog).ToJson());
-        // Both smelters run at full speed: one on its stock, the other on the 30 ore a minute its belt brings.
         AnalysisDocument analysis = new TestAnalysis().Running(Holding).Running(Fed).Into(Id("in2"), Ore, 30).Build();
         return SnapshotAnalysis.For(snapshot, analysis);
     }
@@ -58,7 +52,6 @@ public class StockFindingsTests
     [Fact]
     public void A_machine_running_on_its_stock_says_so_with_how_long_it_lasts()
     {
-        // 900 ore at 30 a minute, with nothing coming in.
         MachineFinding smelter = Machine(Holding);
 
         Assert.Equal((Ore, 30.0), (smelter.OnStock, smelter.StockMinutes));

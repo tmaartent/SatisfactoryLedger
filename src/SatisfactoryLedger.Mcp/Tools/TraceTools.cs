@@ -8,7 +8,6 @@ using SatisfactoryLedger.Mcp.LedgerApi;
 
 namespace SatisfactoryLedger.Mcp.Tools;
 
-/// <summary>Where a shortage or an output blockage starts (decided 2026-11-20), for one kind of machine.</summary>
 [McpServerToolType]
 internal sealed class TraceTools(LedgerClient ledger, SnapshotChoice snapshots, GameDataSource gameData)
 {

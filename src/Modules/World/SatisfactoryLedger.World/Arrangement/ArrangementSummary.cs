@@ -3,19 +3,6 @@ using SatisfactoryLedger.World.Domain.Arrangement;
 
 namespace SatisfactoryLedger.World.Arrangement;
 
-/// <summary>A run of the optimal arrangement: its settings, where it stands, and once ready what it saves.</summary>
-/// <param name="CostNow">The belt work of the layout as built: per link, belts times cells between the centres.</param>
-/// <param name="Cost">The belt work of the proposed layout.</param>
-/// <param name="BeltMetres">How long the routed belts and pipes are together, lifts not counted; null without routed belts.</param>
-/// <param name="LevelsUsed">How many levels of the belt floor its belts use, up to the highest (2026-11-24: not the most
-/// belts on one square, which said 5 where 3D showed 8 levels); null without routed belts or with belts from before levels.</param>
-/// <param name="SupplyLines">Whether its belts were routed as supply lines.</param>
-/// <param name="Footprints">Whether its factories took their footprints instead of one plot each.</param>
-/// <param name="UnroutedBelts">How many belts and pipes couldn't be routed, not even with last-resort crossings.</param>
-/// <param name="Placements">How many placements were tried: more than one when belts were left unrouted or needed
-/// last-resort crossings (steps 101 and 102).</param>
-/// <param name="LastResortCrossings">How many last-resort crossings its belts make together (step 102); null without a
-/// belt floor or with belts from before.</param>
 internal sealed record ArrangementSummary(
     Guid Id,
     Guid SnapshotId,

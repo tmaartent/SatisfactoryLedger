@@ -2,15 +2,12 @@ using Microsoft.Extensions.AI;
 
 namespace SatisfactoryLedger.Assistant.Tests;
 
-/// <summary>A chat model that always gives the same answer, and keeps what it was sent.</summary>
 internal sealed class FakeChatClient(string answer) : IChatClient
 {
     public const string Model = "fake-model";
 
-    /// <summary>The messages of the last call.</summary>
     public List<ChatMessage> Messages { get; } = [];
 
-    /// <summary>The question of each call, in order.</summary>
     public List<string> Questions { get; } = [];
 
     public int Calls => Questions.Count;

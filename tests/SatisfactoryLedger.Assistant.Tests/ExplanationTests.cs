@@ -9,7 +9,6 @@ namespace SatisfactoryLedger.Assistant.Tests;
 
 public class ExplanationTests
 {
-    /// <summary>Two of three iron plate constructors are starved: the one smelter makes too little, as trace_upstream answers.</summary>
     private const string ShortageTrace = """
         {
           "building": "Constructor", "recipe": "Iron Plate", "machines": 3, "traced": 2,
@@ -205,15 +204,10 @@ public class ExplanationTests
         JsonElement explanation = await ExplainAsync(server, StarvedConstructors);
 
         string question = Assert.Single(chat.Messages, message => message.Role == ChatRole.User).Text;
-        // Only the 6 of Mk.6, a name.
         Assert.All(Regex.Matches(question, @"\d+(?:\.\d+)?"), number => Assert.Equal("6", number.Value));
         Assert.Equal(21, explanation.GetProperty("facts").GetProperty("answer").GetProperty("machines").GetInt32());
     }
 
-    /// <summary>
-    /// Three iron wire constructors are short of Iron Ingot for two reasons: two smelters get no Iron Ore, and the ingots
-    /// of the others are taken by other constructors first.
-    /// </summary>
     private const string TwoStarts = """
         {
           "building": "Constructor", "recipe": "Alternate: Iron Wire", "machines": 14, "traced": 3,

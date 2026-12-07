@@ -5,9 +5,9 @@ using static SatisfactoryLedger.World.Tests.TestWorldSnapshot;
 
 namespace SatisfactoryLedger.World.Tests;
 
-/// <summary>
-/// A factory definition traced in a stored snapshot (BR-W3, BR-W4, BR-W11).
-/// </summary>
+[Trait("Rule", "BR-W3")]
+[Trait("Rule", "BR-W4")]
+[Trait("Rule", "BR-W11")]
 public class FactoryTracesTests
 {
     private static StoredMachine Machine(string id) => StoredMachine.From(Document.Buildables.Single(buildable => buildable.Id == id));

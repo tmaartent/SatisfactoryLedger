@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace SatisfactoryLedger.Api.IntegrationTests.Catalog;
 
-/// <summary>Importing the node table the map tool writes (ADR-0015), and browsing the nodes.</summary>
 public sealed class ResourceNodeImportApiTests(LedgerApiFactory api) : IAsyncLifetime
 {
     private readonly HttpClient _client = api.CreateClient();

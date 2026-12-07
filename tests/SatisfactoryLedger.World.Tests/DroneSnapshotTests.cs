@@ -6,10 +6,7 @@ using SatisfactoryLedger.World.Snapshots;
 
 namespace SatisfactoryLedger.World.Tests;
 
-/// <summary>
-/// Drone ports in a stored snapshot (BR-A16): each drone's route, and what the port it refuels at burns. No fixture has a
-/// drone flying between two ports, so these build a small world as the save reader gives it.
-/// </summary>
+[Trait("Rule", "BR-A16")]
 public class DroneSnapshotTests
 {
     private const string RocketFuel = "Desc_PackagedRocketFuel_C";
@@ -21,7 +18,6 @@ public class DroneSnapshotTests
         DronePorts = [new CatalogDronePort("Build_DroneStation_C", 24_000, 6, [new(RocketFuel, 7_200), new("Desc_Battery_C", 6_000)])],
     };
 
-    /// <summary>A home port that sends cargo, its drone 3 km away from the hub, its latest trip 5 minutes.</summary>
     private static SnapshotDocument World(bool fuelAtHome, bool fuelAtHub, decimal? latestTripSeconds = 300)
     {
         var saved = new SavedWorld(
@@ -52,9 +48,9 @@ public class DroneSnapshotTests
         };
 
     [Fact]
+    [Trait("Rule", "BR-A9")]
     public void A_port_that_unloads_is_a_station_whose_cargo_its_neighbours_can_tell()
     {
-        // BR-A9: the save reads what it holds; an empty one is taken to carry what the stations its lines meet hold.
         Provider hub = Assert.IsType<Provider>(World(fuelAtHome: true, fuelAtHub: false).ToWorldGraph().Find(Hub));
 
         Assert.True(hub.IsStation);
@@ -72,7 +68,6 @@ public class DroneSnapshotTests
     [Fact]
     public void A_drone_port_with_fuel_in_its_slot_burns_what_its_drone_burns()
     {
-        // 24,000 + 6 × 6,000 m = 60,000 MJ a trip, 8⅓ rocket fuel, every 5 minutes.
         Assert.Equal(new FuelBurn.Known(Rate.Of(5, 3)), FuelBurnOf(World(fuelAtHome: true, fuelAtHub: false), Home));
     }
 

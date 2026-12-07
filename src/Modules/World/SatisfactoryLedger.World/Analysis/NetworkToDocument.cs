@@ -6,10 +6,6 @@ using Wire = SatisfactoryLedger.World.Contracts.Analysis;
 
 namespace SatisfactoryLedger.World.Analysis;
 
-/// <summary>
-/// A snapshot's flow network as the document World sends the analysis service (ADR-0018): every node with its rates,
-/// every connection with its ports, and which items are fluids.
-/// </summary>
 internal static class NetworkToDocument
 {
     extension(FlowNetworkDocument)
@@ -38,7 +34,6 @@ internal static class NetworkToDocument
         FlowUnknownSource source => new UnknownSourceDocument(
             source.Id.Id, Items(source.Stock), ToWire(source.Carries), Names(source.Burns), source.BurnRate, ToWire(source.Inventory), Names(source.Cargo)),
         FlowMachine machine => new MachineDocument(machine.Id.Id, Items(machine.Demand), Items(machine.Production), Names(machine.Stocked), Names(machine.Leaving)),
-        // JSON has no infinity: a conduit without a limit has no capacity.
         FlowConduit conduit => new ConduitDocument(conduit.Id.Id, double.IsPositiveInfinity(conduit.Capacity) ? null : conduit.Capacity, ToWire(conduit.Carries)),
         FlowSplitter splitter => new SplitterDocument(splitter.Id.Id, ToWire(splitter.Carries),
             splitter.Rules is { Count: > 0 } rules ? [.. rules.Select(rule => new Wire.SortRuleDocument(rule.Output, ToWire(rule.Kind), rule.Item?.Id))] : null),
