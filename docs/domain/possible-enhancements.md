@@ -74,9 +74,9 @@ Generators are assumed to run at full power (ADR-0021). In the game they throttl
 **What:** use the community [Pipeline Manual](https://static.wikia.nocookie.net/satisfactory_gamepedia_en/images/3/39/Pipeline_Manual.pdf) (v1.4, 2022, Update 5/6, by McGalleon) to find pipe issues in a save. Step 94 already follows it where it overlaps: 10 m from machines and freight platforms, pumps 20/50 m that don't stack and don't pass fluid back, no head lift for gas, head lift that doesn't decline along pipes (BR-A22).
 
 **Fluid behaviour** the estimate could add:
-- **The tolerance** (p. 5): head lift may go about 12% over design (12 / 22 / 55 m, the Docs file's `mMaxPressure`) before "the Flow Rate will be reduced to 0". Two levels: *at the limit* above `mDesignPressure`, *no flow* above `mMaxPressure`. In the owner's world: 3 water pipes at the limit, 1 oil pipe with no flow.
+- **The tolerance** (p. 5): head lift may go 10% over design (11 / 22 / 55 m; the pumps' `mMaxPressure`, and the pipe test world for a fluid output, decided on #129 and now in BR-A22) before "the Flow Rate will be reduced to 0". Two levels: *at the limit* above `mDesignPressure`, *no flow* above `mMaxPressure`. In the owner's world: 3 water pipes at the limit, 1 oil pipe with no flow.
 - **Unpowered pumps** set the head lift on their exit side to 0 m (p. 7).
-- **Fluid buffers** (p. 9): head lift by fill, up to 8 m (small) or 12 m (industrial); filling one takes a reach up to its top; it outputs at full rate only above 1.5 m of fill (75 / 300 m³).
+- **Fluid buffers** (p. 9): ~~head lift by fill, up to 8 m (small) or 12 m (industrial)~~ dropped on #129: a buffer feeds over a rise once its pipe is full, which the save can't show; filling one takes a reach up to its top; it outputs at full rate only above 1.5 m of fill (75 / 300 m³).
 - **Valves** (p. 10) are one-way and don't block head lift; their `mUserFlowLimit` could be their capacity in the model.
 - **The save as evidence** ("Full pipes are happy pipes", p. 3): a pipe the model says carries fluid but that's empty in the save points at a problem.
 

@@ -19,6 +19,8 @@ The owner's grilling of *Which rules the probe's counts keep in the first spec* 
 ## Technical choices to overrule
 
 - **Deleted, not kept as a variant:** buffer lift was one of the probe's scenarios. The owner dropped it, so the code that computed it goes rather than staying switchable; git has it.
+- **Gas networks left out of the secondary-output check:** #129's decision table doesn't say; its issue body speaks of "the same liquid", and BR-A22 gives gas no head lift. It takes the owner's world from 40 hits to 9.
+- **Arms joined by a loop aren't compared:** not in #129. When two arms reach a same source, fluid comes in by either, so "which comes in lower" has no answer. It changed no count on either world.
 - **The hit's unit is "pairs":** a junction can hit more than once, once per other source it has (two Water Extractors at one junction are two pairs).
 
 ## Design

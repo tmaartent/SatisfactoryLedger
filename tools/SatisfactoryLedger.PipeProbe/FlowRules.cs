@@ -4,8 +4,8 @@ using SatisfactoryLedger.World.Snapshots;
 namespace SatisfactoryLedger.PipeProbe;
 
 /// <summary>
-/// The rules that go by what an input's pipe does or what a network's outputs and inputs make and take: 30, 33 and the
-/// byproduct VIP check. And the count "Can a fluid model predict a pipe's fill order and overflow?" asked for: short networks with height gaps.
+/// The rules that go by what an input's pipe does or what a network's outputs and inputs make and take: 30, 33 and
+/// "Secondary output comes in lowest". And the count "Can a fluid model predict a pipe's fill order and overflow?" asked for: short networks with height gaps.
 /// </summary>
 internal static class FlowRules
 {
