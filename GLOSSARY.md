@@ -128,7 +128,7 @@ What a line can carry: belts, lifts, splitters, mergers and containers carry sol
 **Pipe network**:
 Every pipe, junction, pump, valve and fluid buffer connected by pipe, treated as one hub that takes from what feeds it and shares over what it feeds (BR-A6, ADR-0023).
 
-**Unconnected Network**:
+**Unconnected network**:
 A **pipe network** with no machine on it yet: one still being built.
 _Avoid_: unfed network
 
