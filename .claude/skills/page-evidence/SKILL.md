@@ -1,22 +1,28 @@
 ---
 name: page-evidence
-description: Every feature the owner can see in the web app gets a Playwright page test that takes its screenshot as PR evidence. Use when building or changing anything visible in web/, and when writing that PR's Evidence.
+description: Every feature the owner can see in the web app is asserted in a Playwright page test, and each view that looks different gets one screenshot as PR evidence. Use when building or changing anything visible in web/, and when writing that PR's Evidence.
 ---
 
 ## The rule
 
-Each **feature** the owner can see (a list, a toggle, a popup, a marker, a phone layout) has its own Playwright page test in `web/e2e/`, on recorded answers. The test calls `evidence(page, '<feature>')` from `web/e2e/test.ts` at the moment that shows the feature. One feature, one test, one name. A changed feature gets its test updated, keeping its name.
+Each **feature** the owner can see (a list, a toggle, a popup, a marker, a phone layout) is asserted in a Playwright page test in `web/e2e/`, on recorded answers. Screenshots are expensive (four devices each, and the owner reads every one), and every test pays the page load again, so keep both few:
+
+- **One test per journey, not per feature.** Features on the same page that follow from one another (open the tab, fold a kind, untick it, switch on the unconnected networks) go in one test that asserts each step. Before writing a new test, extend the one that already opens that page.
+- **One screenshot per view that looks different.** Call `evidence(page, '<view>')` only when the screen differs at a glance from every other shot in the PR. Features that show in the same view share its shot: assert them all, then take it once. A checkbox ticked or a row folded is an assertion, not a screenshot.
+- **Aim for a handful.** A PR with more than about four `evidence()` names likely has near-duplicates: merge them before publishing.
+
+A changed feature gets its test updated, keeping its shot's name.
 
 ## Writing the test
 
-- Name the screenshot after the feature in kebab-case: `risk-popup`, `kind-unticked`.
-- Bring the page into the state that shows the feature (tab open, kind unticked, marker clicked), assert it, then call `evidence()`.
-- Every project (Android, iPhone, tablet, desktop) runs the test and saves its own shot. Gate a test with `phone(page)`, `touch(page)` or `tabLiesOverPage(page)` when the feature exists on some devices only; a skipped project shows as "–" in the table.
+- Name the screenshot after the view in kebab-case: `pipe-design-tab`, `risk-popup`.
+- Bring the page into that view (tab open, kind unticked, marker clicked), assert every feature it shows, then call `evidence()`; carry on in the same test to the next view.
+- Every project (Android, iPhone, tablet, desktop) runs the test and saves its own shot. Gate a step with `phone(page)`, `touch(page)` or `tabLiesOverPage(page)` when it exists on some devices only; a skipped project shows as "–" in the table. A phone layout needs no shot of its own: the phone columns of the other shots already show it.
 - When the recorded answers can't show the feature (a state a fresh import never produces), edit the answer in `web/e2e/fixtures/api.json` so it stays valid against the contract, and name that in the step log.
 - Prior art: `web/e2e/layout.spec.ts`.
 
 ## The PR's evidence
 
 1. `scripts/agent/check.sh e2e` takes the screenshots, after clearing old ones.
-2. `scripts/agent/pr-evidence.sh <pr>` publishes the screenshots whose `evidence()` call the PR adds, and prints a table with a column per device. For a changed feature whose test already existed, add its name after the PR number.
+2. `scripts/agent/pr-evidence.sh <pr>` publishes the screenshots whose `evidence()` call the PR adds, and prints a table with a column per device. For a changed view whose test already existed, add its name after the PR number.
 3. Put the table in the PR's **Evidence** section as the After.
