@@ -256,6 +256,18 @@ public class DesignRisksTests
         Assert.Equal(new DesignRiskPosition(stands.X / 100, stands.Y / 100, stands.Z / 100), pump.Position);
     }
 
+    [Fact]
+    public void A_design_risk_on_a_piece_with_no_place_in_the_world_fails_loudly()
+    {
+        string pump = PumpOf("6 Wrong").Piece;
+        SnapshotDocument placeless = PipeTestWorld.Document with
+        {
+            Buildables = [.. PipeTestWorld.Document.Buildables.Select(buildable => buildable.Id == pump ? buildable with { Position = null } : buildable)],
+        };
+
+        Assert.Throws<InvalidOperationException>(() => SnapshotDesignRisks.For(placeless));
+    }
+
     private static SnapshotDocument ImportedInVersion15() => PipeTestWorld.Document with
     {
         Buildables =

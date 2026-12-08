@@ -171,10 +171,10 @@ internal static class SnapshotDesignRisks
         _ => throw new ArgumentOutOfRangeException(nameof(number), number, "A number with neither a rate nor a count."),
     };
 
-    private static DesignRiskPosition? PositionOf(BuildableDocument piece) =>
+    private static DesignRiskPosition PositionOf(BuildableDocument piece) =>
         (piece.Curve is { Count: > 0 } curve ? curve[curve.Count / 2].Location : piece.Position) is { } at
             ? new DesignRiskPosition(at.X / CentimetresPerMetre, at.Y / CentimetresPerMetre, at.Z / CentimetresPerMetre)
-            : null;
+            : throw new InvalidOperationException($"The pipe piece {piece.Id} has no place in the world.");
 
     private static PipePart PartOf(BuildableDocument piece, bool carriesGas) => new(
         BuildableId.Of(piece.Id),

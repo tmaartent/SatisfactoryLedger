@@ -2507,14 +2507,7 @@
             "type": "string"
           },
           "position": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/DesignRiskPosition"
-              }
-            ]
+            "$ref": "#/components/schemas/DesignRiskPosition"
           },
           "machines": {
             "type": "array",

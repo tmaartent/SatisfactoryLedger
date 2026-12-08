@@ -45,6 +45,26 @@ public sealed class WorldDesignRiskApiTests(LedgerApiFactory api) : IAsyncLifeti
     }
 
     [Fact]
+    public async Task Every_design_risk_says_where_it_is()
+    {
+        await _client.ImportAsync(CatalogClient.GameFile);
+        Snapshot snapshot = await _client.ImportSaveAsync(WorldClient.PipeTestWorld);
+
+        JsonNode report = (await _client.GetFromJsonAsync<JsonNode>($"/api/v1/world/snapshots/{snapshot.Id}/design-risks", TestContext.Current.CancellationToken))!;
+
+        Assert.All(report["risks"]!.AsArray(), risk => Assert.NotNull(risk!["position"]?["x"]));
+    }
+
+    [Fact]
+    public async Task The_contract_says_every_design_risk_has_a_position()
+    {
+        JsonNode openApi = (await _client.GetFromJsonAsync<JsonNode>("/openapi/v1.json", TestContext.Current.CancellationToken))!;
+
+        JsonNode position = openApi["components"]!["schemas"]!["DesignRiskResponse"]!["properties"]!["position"]!;
+        Assert.Equal("#/components/schemas/DesignRiskPosition", position["$ref"]?.GetValue<string>());
+    }
+
+    [Fact]
     public async Task An_unknown_snapshot_has_no_design_risks()
     {
         HttpResponseMessage response = await _client.GetAsync($"/api/v1/world/snapshots/{Guid.NewGuid()}/design-risks", TestContext.Current.CancellationToken);
