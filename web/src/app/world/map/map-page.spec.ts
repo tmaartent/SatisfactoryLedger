@@ -94,7 +94,15 @@ const kind = (
   count: number,
   summary = '',
   pages = 'p. 5',
-): DesignRiskKindResponse => ({ kind: of, title, summary, pages, count, checked: true });
+): DesignRiskKindResponse => ({
+  kind: of,
+  title,
+  summary,
+  pages,
+  count,
+  checked: true,
+  notCheckedBecause: null,
+});
 
 const designRisks: DesignRisksResponse = {
   risks: [
@@ -138,6 +146,11 @@ const designRisks: DesignRisksResponse = {
       'An unpowered pump lifts nothing.',
       'pp. 5, 7',
     ),
+    {
+      ...kind('bufferOnAGasLine', 'A fluid buffer on a gas line', 0),
+      checked: false,
+      notCheckedBecause: "The snapshot doesn't say which fluids are gases.",
+    },
     kind('nearTheLimit', 'Near the limit', 0),
     kind(
       'secondaryOutputNotAtTheBottom',
@@ -543,7 +556,10 @@ describe('the world map of a snapshot', () => {
   });
 
   describe('the Pipe design tab: the design risks by kind (BR-A24)', () => {
-    const sections = (tabs: HTMLElement) => [...tabs.querySelectorAll('.pipe-design details')];
+    const sections = (tabs: HTMLElement) => [
+      ...tabs.querySelectorAll('.pipe-design details:not(.quiet)'),
+    ];
+    const quiet = (tabs: HTMLElement) => [...tabs.querySelectorAll('.pipe-design details.quiet')];
     const heading = (section: Element) =>
       [...section.querySelectorAll('summary > *')]
         .map((part) => part.textContent?.trim())
@@ -561,6 +577,31 @@ describe('the world map of a snapshot', () => {
       const about = sections(tabs)[0].querySelector('.about')?.textContent;
       expect(about).toContain('An unpowered pump lifts nothing.');
       expect(about).toContain('Pipeline Manual, pp. 5, 7');
+    });
+
+    it('lists the kinds checked without a risk greyed out below the kinds with risks, and the kinds not checked below them', async () => {
+      const { tabs, open } = await render('s1');
+
+      await open('Pipe design');
+
+      const headings = [...tabs.querySelectorAll('.pipe-design details')].map(heading);
+      expect(headings).toEqual([
+        'A pump without power · 1',
+        'A secondary output not at the bottom · 1',
+        'Near the limit · 0',
+        'A fluid buffer on a gas line · not checked',
+      ]);
+      expect(quiet(tabs).map(heading)).toEqual(headings.slice(2));
+    });
+
+    it('says why a kind was not checked, never counting it as 0', async () => {
+      const { tabs, open } = await render('s1');
+
+      await open('Pipe design');
+
+      const notChecked = quiet(tabs)[1];
+      expect(notChecked.textContent).toContain("The snapshot doesn't say which fluids are gases.");
+      expect(notChecked.querySelector('summary')?.textContent).not.toContain('0');
     });
 
     it("names each risk's piece and the machines on its network, with its numbers and their units", async () => {

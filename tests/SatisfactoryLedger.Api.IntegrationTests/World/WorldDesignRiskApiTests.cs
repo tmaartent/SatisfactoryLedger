@@ -2,7 +2,12 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
 
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
 using SatisfactoryLedger.Api.IntegrationTests.Catalog;
+using SatisfactoryLedger.World.Persistence;
+using SatisfactoryLedger.World.Snapshots;
 
 namespace SatisfactoryLedger.Api.IntegrationTests.World;
 
@@ -74,10 +79,40 @@ public sealed class WorldDesignRiskApiTests(LedgerApiFactory api) : IAsyncLifeti
     }
 
     [Fact]
+    public async Task A_kind_the_snapshot_lacks_the_facts_for_says_why_it_is_not_checked()
+    {
+        await _client.ImportAsync(CatalogClient.GameFile);
+        Snapshot snapshot = await _client.ImportSaveAsync(WorldClient.PipeTestWorld);
+        Guid withoutGases = await StoredWithoutGasesAsync(snapshot.Id);
+
+        JsonNode report = (await _client.GetFromJsonAsync<JsonNode>($"/api/v1/world/snapshots/{withoutGases}/design-risks", TestContext.Current.CancellationToken))!;
+
+        JsonNode kind = report["kinds"]!.AsArray().Single(kind => kind!["kind"]!.GetValue<string>() == "bufferOnAGasLine")!;
+        Assert.False(kind["checked"]!.GetValue<bool>());
+        Assert.Contains("gases", kind["notCheckedBecause"]!.GetValue<string>(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task An_unknown_snapshot_has_no_design_risks()
     {
         HttpResponseMessage response = await _client.GetAsync($"/api/v1/world/snapshots/{Guid.NewGuid()}/design-risks", TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    private async Task<Guid> StoredWithoutGasesAsync(Guid original)
+    {
+        await using AsyncServiceScope scope = api.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<WorldDbContext>();
+        StoredSnapshot source = await db.Snapshots.AsNoTracking().SingleAsync(snapshot => snapshot.Id == original, TestContext.Current.CancellationToken);
+        var copy = new StoredSnapshot
+        {
+            Id = Guid.CreateVersion7(), SessionName = source.SessionName, GameBuild = source.GameBuild, SavedAt = source.SavedAt,
+            ImportedAt = source.ImportedAt, Counts = source.Counts, UnknownRecipes = source.UnknownRecipes, Unsupported = source.Unsupported,
+            Content = (SnapshotDocument.FromJson(source.Content) with { Gases = null }).ToJson(),
+        };
+        db.Snapshots.Add(copy);
+        await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+        return copy.Id;
     }
 }

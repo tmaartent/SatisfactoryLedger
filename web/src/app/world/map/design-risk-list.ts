@@ -25,7 +25,12 @@ export function designRiskGroups(
 ): DesignRiskGroup[] {
   return (report?.kinds ?? [])
     .map((kind) => ({ kind, risks: listed.filter((risk) => risk.kind === kind.kind) }))
-    .filter((group) => group.risks.length > 0);
+    .sort((one, other) => standing(one) - standing(other));
+}
+
+function standing(group: DesignRiskGroup): number {
+  if (!group.kind.checked) return 2;
+  return group.risks.length > 0 ? 0 : 1;
 }
 
 export function machineSummary(

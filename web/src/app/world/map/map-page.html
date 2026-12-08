@@ -166,15 +166,20 @@
           Show unconnected networks (no machine on them yet)
         </label>
         @for (group of designRiskGroups(); track group.kind.kind) {
-          <details>
+          <details [class.quiet]="group.risks.length === 0">
             <summary>
               <strong>{{ group.kind.title }}</strong>
-              <span class="muted">· {{ group.risks.length }}</span>
+              <span class="muted"
+                >· {{ group.kind.checked ? group.risks.length : 'not checked' }}</span
+              >
             </summary>
             <p class="about">
               {{ group.kind.summary }}
               <span class="muted">Pipeline Manual, {{ group.kind.pages }}.</span>
             </p>
+            @if (group.kind.notCheckedBecause; as reason) {
+              <p class="about">{{ reason }}</p>
+            }
             <ul>
               @for (risk of group.risks; track $index) {
                 <li>

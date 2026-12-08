@@ -277,6 +277,14 @@ button.active {
     border-bottom: 1px solid rgb(128 128 128 / 25%);
   }
 
+  details.quiet {
+    color: var(--mat-sys-on-surface-variant);
+
+    strong {
+      font-weight: normal;
+    }
+  }
+
   summary {
     display: flex;
     gap: 6px;
