@@ -165,6 +165,34 @@ public class DesignRisksTests
         Assert.Equal(hits, Report.Risks.Any(risk => risk.Kind == DesignRiskKind.FeedPipeBelowTheInput && network.Contains(risk.Piece)));
     }
 
+    [Theory]
+    [InlineData("OF 0", false)]
+    [InlineData("OF 2", true)]
+    [InlineData("OF 4", true)]
+    [InlineData("OF 8", false)]
+    [InlineData("OF 13", false)]
+    [InlineData("VOP", false)]
+    public void A_branch_over_a_heap_under_eight_metres_beside_a_lower_branch_is_served_last(string sign, bool hits)
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Network(sign);
+
+        Assert.Equal(hits, Report.Risks.Any(risk => risk.Kind == DesignRiskKind.MachinesPastAHeapServedLast && network.Contains(risk.Piece)));
+    }
+
+    [Theory]
+    [InlineData("OF 2", 2.0)]
+    [InlineData("OF 4", 4.0)]
+    public void A_heap_is_reported_on_its_crown_with_how_high_it_climbs(string sign, double climbs)
+    {
+        Dictionary<string, BuildableDocument> byId = PipeTestWorld.Document.Buildables.ToDictionary(buildable => buildable.Id, StringComparer.Ordinal);
+        IReadOnlySet<string> network = PipeTestWorld.Network(sign);
+        DesignRiskResponse heap = Assert.Single(Report.Risks, risk => risk.Kind == DesignRiskKind.MachinesPastAHeapServedLast && network.Contains(risk.Piece));
+        string crown = network.Select(id => byId[id]).Where(piece => piece.Curve is { Count: > 0 }).MaxBy(piece => piece.Curve!.Min(point => point.Location.Z))!.Id;
+
+        Assert.Equal(crown, heap.Piece);
+        Assert.Equal([("climbs above the junction", climbs, "m"), ("the other branch's way is lower by", climbs, "m")], heap.Numbers.Select(number => (number.Name, number.Value, number.Unit)));
+    }
+
     [Fact]
     public void A_design_risk_on_a_network_with_only_stations_and_buffers_is_unconnected()
     {

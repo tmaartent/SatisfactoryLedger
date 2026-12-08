@@ -12,4 +12,5 @@ public sealed record PipePart(
     bool IsSegment = false,
     double? BufferTopMetres = null,
     bool IsMk2 = false,
-    double? BottomMetres = null);
+    double? BottomMetres = null,
+    double? TopMetres = null);
