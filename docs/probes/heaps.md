@@ -2,33 +2,24 @@
 
 | Threshold | Branches (sibling climbs < threshold) | Junctions | Without the sibling rule |
 |---|---|---|---|
-| 1 m | 50 | 50 | 50 |
-| 2 m | 50 | 50 | 50 |
-| 3 m | 0 | 0 | 0 |
-| 4 m | 0 | 0 | 0 |
-| 6 m | 0 | 0 | 0 |
-| 8 m | 0 | 0 | 0 |
+| under 8 m, other branch's lowest way 1 m+ lower | 37 | 37 | 8 m or more: 0 |
+| under 8 m, other branch's lowest way 2 m+ lower | 37 | 37 | 8 m or more: 0 |
 
-## At 2 m, by what the heap leads to
+## Under 8 m, other branch 1 m+ lower, by what the heap leads to
 
-- Rocket Fuel: 22 inputs
 - Plastic: 14 inputs
+- Rocket Fuel: 12 inputs
 - Rubber: 11 inputs
-- Time Crystals: 3 inputs
 
-- junction at (1647.0, 2103.5, -25.2): climbs 3.0 m, down 7.0 m to its highest input, sibling climbs 0.0 m; leads to OilRefinery of Rocket Fuel
-- junction at (1647.0, 2159.5, -25.2): climbs 3.0 m, down 7.0 m to its highest input, sibling climbs 0.0 m; leads to OilRefinery of Rocket Fuel
-- junction at (1647.0, 2215.5, -25.2): climbs 3.0 m, down 7.0 m to its highest input, sibling climbs 0.0 m; leads to OilRefinery of Rocket Fuel
-- junction at (1647.0, 2271.5, -25.2): climbs 3.0 m, down 7.0 m to its highest input, sibling climbs 0.0 m; leads to OilRefinery of Rocket Fuel
-- junction at (1647.0, 2327.5, -25.2): climbs 3.0 m, down 7.0 m to its highest input, sibling climbs 0.0 m; leads to OilRefinery of Rocket Fuel
-- junction at (115.1, -2092.0, 9.8): climbs 3.0 m, down 7.0 m to its highest input, sibling climbs 0.0 m; leads to Blender of Rubber
-- junction at (157.1, -2092.0, 9.8): climbs 3.0 m, down 7.0 m to its highest input, sibling climbs 0.0 m; leads to Blender of Rubber
-- junction at (199.1, -2092.0, 9.8): climbs 3.0 m, down 7.0 m to its highest input, sibling climbs 0.0 m; leads to Blender of Rubber
-- junction at (283.1, -2092.0, 9.8): climbs 3.0 m, down 7.0 m to its highest input, sibling climbs 0.0 m; leads to Blender of Rubber
-- junction at (325.1, -2092.0, 9.8): climbs 3.0 m, down 7.0 m to its highest input, sibling climbs 0.0 m; leads to Blender of Rubber
-- junction at (367.1, -2092.0, 9.8): climbs 3.0 m, down 7.0 m to its highest input, sibling climbs 0.0 m; leads to Blender of Rubber
-- junction at (172.9, -2164.0, 9.8): climbs 3.0 m, down 7.0 m to its highest input, sibling climbs 0.0 m; leads to Blender of Rubber
-
-## At 4 m, by what the heap leads to
-
-
+- junction at (115.1, -2092.0, 9.8): climbs 3.0 m, down 7.0 m to its highest input, other branch reaches an input over 0.0 m; leads to Blender of Rubber
+- junction at (157.1, -2092.0, 9.8): climbs 3.0 m, down 7.0 m to its highest input, other branch reaches an input over 0.0 m; leads to Blender of Rubber
+- junction at (199.1, -2092.0, 9.8): climbs 3.0 m, down 7.0 m to its highest input, other branch reaches an input over 0.0 m; leads to Blender of Rubber
+- junction at (283.1, -2092.0, 9.8): climbs 3.0 m, down 7.0 m to its highest input, other branch reaches an input over 0.0 m; leads to Blender of Rubber
+- junction at (325.1, -2092.0, 9.8): climbs 3.0 m, down 7.0 m to its highest input, other branch reaches an input over 0.0 m; leads to Blender of Rubber
+- junction at (367.1, -2092.0, 9.8): climbs 3.0 m, down 7.0 m to its highest input, other branch reaches an input over 0.0 m; leads to Blender of Rubber
+- junction at (172.9, -2164.0, 9.8): climbs 3.0 m, down 7.0 m to its highest input, other branch reaches an input over 0.0 m; leads to Blender of Rubber
+- junction at (214.9, -2164.0, 9.8): climbs 3.0 m, down 7.0 m to its highest input, other branch reaches an input over 0.0 m; leads to Blender of Rubber
+- junction at (256.9, -2164.0, 9.8): climbs 3.0 m, down 7.0 m to its highest input, other branch reaches an input over 0.0 m; leads to Blender of Rubber
+- junction at (340.9, -2164.0, 9.8): climbs 3.0 m, down 7.0 m to its highest input, other branch reaches an input over 0.0 m; leads to Blender of Rubber
+- junction at (382.9, -2164.0, 9.8): climbs 3.0 m, down 7.0 m to its highest input, other branch reaches an input over 0.0 m; leads to Blender of Rubber
+- junction at (28.0, -2295.1, 9.8): climbs 3.0 m, down 7.0 m to its highest input, other branch reaches an input over 0.0 m; leads to Blender of Plastic

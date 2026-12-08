@@ -104,6 +104,37 @@ public class HeapProbe
         string M(double metres) => metres.ToString("0.0", CultureInfo.InvariantCulture);
         string Where(BuildableId id) => byId[id.Id].Position is { } p ? $"({M(p.X / 100)}, {M(p.Y / 100)}, {M(p.Z / 100)})" : "(no position)";
 
+        double LowestWayToAnInput(BuildableId start, BuildableId junction)
+        {
+            HashSet<BuildableId> side = Side(start, junction);
+            Dictionary<BuildableId, double> best = new() { [start] = tops.GetValueOrDefault(start, double.NegativeInfinity) };
+            PriorityQueue<BuildableId, double> queue = new();
+            queue.Enqueue(start, best[start]);
+            double lowest = double.NaN;
+            while (queue.Count > 0)
+            {
+                BuildableId at = queue.Dequeue();
+                double height = best[at];
+
+                if (endsOn[at].Any(e => !e.PutsIn))
+                {
+                    lowest = double.IsNaN(lowest) ? height : Math.Min(lowest, height);
+                }
+
+                foreach (BuildableId next in touching[at].Where(side.Contains))
+                {
+                    double h = Math.Max(height, tops.GetValueOrDefault(next, double.NegativeInfinity));
+                    if (!best.TryGetValue(next, out double known) || h < known)
+                    {
+                        best[next] = h;
+                        queue.Enqueue(next, h);
+                    }
+                }
+            }
+
+            return lowest;
+        }
+
         string Rel(BuildableId j) => Where(j);
         double[] thresholds = [1, 2, 3, 4, 6, 8];
         List<(BuildableId Junction, double Climb, double Drop, double SiblingClimb, Branch Branch)> heaps = [];
@@ -128,7 +159,7 @@ public class HeapProbe
             {
                 double climb = b.Top - at0;
                 double drop = b.Top - b.HighestInput;
-                double sibling = withInputs.Where(o => o != b).Min(o => o.Top - at0);
+                double sibling = withInputs.Where(o => o != b).Min(o => LowestWayToAnInput(o.Start, junction.Id) - at0);
                 if (climb >= 1 && drop >= 1)
                 {
                     heaps.Add((junction.Id, climb, drop, sibling, b));
@@ -141,18 +172,19 @@ public class HeapProbe
         report.AppendLine();
         report.AppendLine("| Threshold | Branches (sibling climbs < threshold) | Junctions | Without the sibling rule |");
         report.AppendLine("|---|---|---|---|");
-        foreach (double t in thresholds)
+        foreach (double gap in new double[] { 1, 2 })
         {
-            var hits = heaps.Where(h => h.Climb >= t && h.SiblingClimb < t).ToList();
-            report.AppendLine(CultureInfo.InvariantCulture, $"| {t} m | {hits.Count} | {hits.Select(h => h.Junction).Distinct().Count()} | {heaps.Count(h => h.Climb >= t)} |");
+            var b = heaps.Where(h => h.Climb < 8 && h.Climb - h.SiblingClimb >= gap).ToList();
+            var a = heaps.Where(h => h.Climb >= 8 && h.Climb - h.SiblingClimb >= gap).ToList();
+            report.AppendLine(CultureInfo.InvariantCulture, $"| under 8 m, other branch's lowest way {gap} m+ lower | {b.Count} | {b.Select(h => h.Junction).Distinct().Count()} | 8 m or more: {a.Count} |");
         }
 
-        foreach (double t in new double[] { 2, 4 })
+        foreach (double t in new double[] { 1 })
         {
             report.AppendLine();
-            report.AppendLine(CultureInfo.InvariantCulture, $"## At {t} m, by what the heap leads to");
+            report.AppendLine(CultureInfo.InvariantCulture, $"## Under 8 m, other branch {t} m+ lower, by what the heap leads to");
             report.AppendLine();
-            var hits = heaps.Where(h => h.Climb >= t && h.SiblingClimb < t).ToList();
+            var hits = heaps.Where(h => h.Climb < 8 && h.Climb - h.SiblingClimb >= t).ToList();
             foreach (var g in hits.SelectMany(h => h.Branch.LeadsTo).GroupBy(n => n.Contains(" of ", StringComparison.Ordinal) ? n[(n.IndexOf(" of ", StringComparison.Ordinal) + 4)..] : "(no factory)").OrderByDescending(g => g.Count()))
             {
                 report.AppendLine(CultureInfo.InvariantCulture, $"- {g.Key}: {g.Count()} inputs");
@@ -161,7 +193,7 @@ public class HeapProbe
             report.AppendLine();
             foreach (var h in hits.OrderByDescending(h => h.Climb).Take(12))
             {
-                report.AppendLine(CultureInfo.InvariantCulture, $"- junction at {Rel(h.Junction)}: climbs {M(h.Climb)} m, down {M(h.Drop)} m to its highest input, sibling climbs {M(h.SiblingClimb)} m; leads to {Count(h.Branch.LeadsTo)}");
+                report.AppendLine(CultureInfo.InvariantCulture, $"- junction at {Rel(h.Junction)}: climbs {M(h.Climb)} m, down {M(h.Drop)} m to its highest input, other branch reaches an input over {M(h.SiblingClimb)} m; leads to {Count(h.Branch.LeadsTo)}");
             }
         }
 
