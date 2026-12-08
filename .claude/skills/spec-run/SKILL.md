@@ -21,7 +21,7 @@ Implement ticket #<n> of spec #<spec>, repo tmaartent/SatisfactoryLedger (`gh is
 Read CLAUDE.md, CODING_STANDARDS.md and the notes at <notes path>; read only the file ranges the notes point to.
 1. `scripts/agent/worktree-setup.sh feat/<n>-<slug> <integration branch>`
 2. Skill `mattpocock-skills:tdd`. In the loop use skill `check` (`check.sh spec <path>` / `check.sh dotnet <filter>`), never the full suites.
-3. A visual change: one e2e page test per feature the owner can see (a list, a toggle, a popup, a phone layout), each calling `evidence(page, '<feature>')` (web/e2e/test.ts) at the moment that shows it; the e2e run saves a screenshot per device.
+3. A visible change: skill `page-evidence` (a Playwright page test with a screenshot for each feature).
 4. Step log docs/guide/log/<NN>-<slug>.md; quirks into docs/guide/primer.md. Name technical choices under "Technical choices to overrule".
 5. `scripts/agent/check.sh all`, then commit (Conventional Commits, no AI attribution; from PowerShell `git commit -F <file>`).
 6. `git fetch origin && git merge origin/<integration branch>`, then `check.sh all` again if the merge brought anything.
@@ -40,7 +40,7 @@ Exit 0 prints the new tip. Exit 2 lists the conflicting files and changes nothin
 
 ## Evidence
 
-For a visual change, run `scripts/agent/check.sh e2e` on the integration branch after the last merge. Then run `scripts/agent/pr-evidence.sh <pr>`: it publishes the screenshots whose `evidence()` call the PR adds. Add names after the PR number for a page the PR changes whose test already calls `evidence()`. Put the table it prints in the PR's **Evidence** section, as the After: one column per device (Android, iPhone, tablet, mouse and keyboard).
+For a visible change, after the last merge, follow skill `page-evidence`, **The PR's evidence**, on the integration branch.
 
 ## Cleanup
 
