@@ -28,6 +28,7 @@ export const designRiskLooks: Record<DesignRiskKind, DesignRiskLook> = {
   bufferOnAGasLine: { colour: '#ab47bc', offset: [-5, 10] },
   secondaryOutputNotAtTheBottom: { colour: '#fdd835', offset: [5, 10] },
   secondaryOutputFedBack: { colour: '#f4511e', offset: [15, 10] },
+  machinesPastAHeapServedLast: { colour: '#26c6da', offset: [0, 20] },
 };
 
 export interface DesignRiskGroup {

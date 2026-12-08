@@ -88,21 +88,23 @@ test.describe('the Pipe design tab (BR-A24)', () => {
     await openPipeDesign(page, pages.pipes);
     const pump = kind(page, 'A pump without power');
     const feedPipe = kind(page, 'A feed pipe below the input');
+    const heap = kind(page, 'Machines past a heap are served last');
     const unconnected = tab(page).getByLabel('Show unconnected networks');
 
     await expect(pump.locator('summary')).toContainText('· 1');
-    await expect(feedPipe.locator('summary')).toContainText('· 25');
-    await expect(tab(page).locator('summary .dot')).toHaveCount(12);
-    await expect(tab(page).locator('.shown')).toHaveText('41 shown.');
+    await expect(feedPipe.locator('summary')).toContainText('· 45');
+    await expect(heap.locator('summary')).toContainText('· 2');
+    await expect(tab(page).locator('summary .dot')).toHaveCount(13);
+    await expect(tab(page).locator('.shown')).toHaveText('63 shown.');
     if (phone(page)) await noSidewaysScroll(page);
     await evidence(page, 'pipe-design-tab', tab(page));
 
     await unconnected.check();
-    await expect(tab(page).locator('.shown')).toHaveText('42 shown.');
-    await expect(feedPipe.locator('summary')).toContainText('· 26');
-    await expect(markers(page)).toHaveCount(42);
+    await expect(tab(page).locator('.shown')).toHaveText('64 shown.');
+    await expect(feedPipe.locator('summary')).toContainText('· 46');
+    await expect(markers(page)).toHaveCount(64);
     await unconnected.uncheck();
-    await expect(tab(page).locator('.shown')).toHaveText('41 shown.');
+    await expect(tab(page).locator('.shown')).toHaveText('63 shown.');
 
     await pump.locator('summary strong').click();
     await expect(pump.locator('.about').first()).toBeVisible();
@@ -133,7 +135,7 @@ test.describe('the Pipe design tab (BR-A24)', () => {
     const quiet = tab(page).locator('details.quiet');
     const notChecked = kind(page, 'Buffers in a row');
 
-    await expect(quiet).toHaveCount(10);
+    await expect(quiet).toHaveCount(11);
     await expect(quiet.last().locator('summary')).toHaveText(/Buffers in a row\s*· not checked/);
     await notChecked.locator('summary strong').click();
     await expect(notChecked).toContainText("doesn't say which fluids are gases");
@@ -147,17 +149,27 @@ test.describe('the Pipe design tab (BR-A24)', () => {
     const dot = kind(page, 'A pump without power').locator('summary .dot');
     const colour = await dot.evaluate((element) => getComputedStyle(element).backgroundColor);
     const feedPipe = kind(page, 'A feed pipe below the input').getByLabel('Show on the map');
+    const heap = 'Machines past a heap are served last';
+    const heapColour = await kind(page, heap)
+      .locator('summary .dot')
+      .evaluate((element) => getComputedStyle(element).backgroundColor);
 
     await feedPipe.uncheck();
     await expect(markers(page, 'A feed pipe below the input')).toHaveCount(0);
-    await expect(markers(page)).toHaveCount(16);
+    await expect(markers(page)).toHaveCount(18);
     await feedPipe.check();
     await uncoverTheMap(page);
 
-    await expect(markers(page)).toHaveCount(41);
+    await expect(markers(page)).toHaveCount(63);
     await expect(markers(page, 'A pump without power').locator('span')).toHaveCSS(
       'background-color',
       colour,
+    );
+    expect(heapColour).not.toBe(colour);
+    await expect(markers(page, heap)).toHaveCount(2);
+    await expect(markers(page, heap).first().locator('span')).toHaveCSS(
+      'background-color',
+      heapColour,
     );
     await evidence(page, 'risk-markers', page.locator('.map'));
     await open(page, 'Info');

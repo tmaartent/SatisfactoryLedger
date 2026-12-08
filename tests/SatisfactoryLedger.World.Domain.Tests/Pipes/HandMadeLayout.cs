@@ -12,15 +12,15 @@ internal sealed class HandMadeLayout
 
     private readonly List<PipeEnd> ends = [];
 
-    public HandMadeLayout Pipe(string id, double bottom, bool gas = false)
+    public HandMadeLayout Pipe(string id, double bottom, double? top = null, bool gas = false)
     {
-        parts.Add(new PipePart(BuildableId.Of(id), PipePartKind.Pipe, IsSegment: true, BottomMetres: bottom, CarriesGas: gas));
+        parts.Add(new PipePart(BuildableId.Of(id), PipePartKind.Pipe, IsSegment: true, BottomMetres: bottom, CarriesGas: gas, TopMetres: top ?? bottom));
         return this;
     }
 
-    public HandMadeLayout Junction(string id, bool gas = false)
+    public HandMadeLayout Junction(string id, double? at = null, bool gas = false)
     {
-        parts.Add(new PipePart(BuildableId.Of(id), PipePartKind.Junction, CarriesGas: gas));
+        parts.Add(new PipePart(BuildableId.Of(id), PipePartKind.Junction, CarriesGas: gas, TopMetres: at));
         return this;
     }
 
@@ -41,6 +41,11 @@ internal sealed class HandMadeLayout
         ends.Add(new PipeEnd(BuildableId.Of(machine), BuildableId.Of(pipe), IsStation: false, PutsIn: true, EndMetres: at));
         return this;
     }
+
+    public HandMadeLayout TapOverAHeap(string name, string from, double heap) => this
+        .Pipe($"{name} up", bottom: 10, top: 10 + heap - 0.1).Pipe($"{name} heap", bottom: 10 + heap - 0.1, top: 10 + heap).Pipe($"{name} down", bottom: 10, top: 10 + heap - 0.1)
+        .Line(from, $"{name} up", $"{name} heap", $"{name} down")
+        .Input($"{name} refinery", $"{name} down", at: 10);
 
     public PipeLayout Build() => new(parts, links, Networks(), ends, EveryFact, [], [], new Dictionary<(BuildableId, BuildableId), double>());
 

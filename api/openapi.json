@@ -2388,7 +2388,8 @@
           "feedPipeBelowTheInput",
           "bufferOnAGasLine",
           "secondaryOutputNotAtTheBottom",
-          "secondaryOutputFedBack"
+          "secondaryOutputFedBack",
+          "machinesPastAHeapServedLast"
         ]
       },
       "DesignRiskKindResponse": {

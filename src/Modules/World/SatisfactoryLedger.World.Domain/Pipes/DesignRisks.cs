@@ -99,6 +99,11 @@ public static class DesignRisks
             yield return (DesignRiskKind.FeedPipeBelowTheInput, [new("dips below the input", Metres: dip)]);
         }
 
+        if (view.HeapToppedBy(part) is { } heap)
+        {
+            yield return (DesignRiskKind.MachinesPastAHeapServedLast, [new("climbs above the junction", Metres: heap.Climb), new("the other branch's way is lower by", Metres: heap.Lower)]);
+        }
+
         if (view.IsTrunkOfAFullTree(part))
         {
             yield return (DesignRiskKind.FullLineWithNoLoopBack, [new("put in", PerMinute: view.PutIn)]);
@@ -297,6 +302,115 @@ public static class DesignRisks
 
             yield return start;
         }
+
+        private const double HeapTolerance = 1;
+
+        private const double PriorityCircuitHeapOfThePipelineManualPage17 = 8;
+
+        public (double Climb, double Lower)? HeapToppedBy(PipePart piece) => Heaps.Value.TryGetValue(piece.Id, out (double, double) heap) ? heap : null;
+
+        private Lazy<Dictionary<BuildableId, (double Climb, double Lower)>> Heaps => field ??= new(() =>
+        {
+            Dictionary<BuildableId, (double Climb, double Lower)> heaps = [];
+            if (!Parts.Any(part => Fed.Contains(part.Id)) || Parts.Any(part => part.CarriesGas))
+            {
+                return heaps;
+            }
+
+            Dictionary<BuildableId, double> inputs = Ends.Where(end => !end.PutsIn && end.EndMetres is not null && ById.ContainsKey(end.Pipe))
+                .GroupBy(end => end.Pipe)
+                .ToDictionary(group => group.Key, group => group.Max(end => end.EndMetres!.Value));
+            foreach (PipePart junction in Parts.Where(part => part.Kind == PipePartKind.Junction))
+            {
+                if (junction.TopMetres is not { } at)
+                {
+                    continue;
+                }
+
+                List<(BuildableId Start, HashSet<BuildableId> Side)> branches =
+                [
+                    .. Touching[junction.Id].Distinct().Where(ById.ContainsKey)
+                        .Select(start => (Start: start, Side: Side(start, junction.Id)))
+                        .Where(branch => !branch.Side.Overlaps(Fed) && branch.Side.Overlaps(inputs.Keys)),
+                ];
+                foreach ((BuildableId start, HashSet<BuildableId> side) in branches.Count < 2 ? [] : branches)
+                {
+                    if (HighestBefore(start, junction.Id) is not { TopMetres: { } top } highest)
+                    {
+                        continue;
+                    }
+
+                    double climb = top - at;
+                    double highestInput = side.Where(inputs.ContainsKey).Max(pipe => inputs[pipe]);
+                    if (climb < HeapTolerance || climb >= PriorityCircuitHeapOfThePipelineManualPage17 || top - highestInput < HeapTolerance)
+                    {
+                        continue;
+                    }
+
+                    double lowestOtherWay = branches.Where(other => other.Start != start).Min(other => LowestWayToAnInput(other.Start, junction.Id, inputs));
+                    if (top - lowestOtherWay >= HeapTolerance)
+                    {
+                        heaps.TryAdd(highest.Id, (climb, top - lowestOtherWay));
+                    }
+                }
+            }
+
+            return heaps;
+        });
+
+        private PipePart? HighestBefore(BuildableId start, BuildableId junction)
+        {
+            List<PipePart> pieces = [];
+            HashSet<BuildableId> seen = [junction, start];
+            Queue<BuildableId> next = new([start]);
+            while (next.TryDequeue(out BuildableId? piece))
+            {
+                PipePart part = ById[piece];
+                pieces.Add(part);
+                if (part.Kind == PipePartKind.Pipe)
+                {
+                    foreach (BuildableId touching in Touching[piece].Where(touching => ById.ContainsKey(touching) && seen.Add(touching)))
+                    {
+                        next.Enqueue(touching);
+                    }
+                }
+            }
+
+            return pieces.Where(part => part.TopMetres is not null)
+                .OrderByDescending(part => part.TopMetres).ThenByDescending(part => part.BottomMetres ?? part.TopMetres).FirstOrDefault();
+        }
+
+        private double LowestWayToAnInput(BuildableId start, BuildableId junction, Dictionary<BuildableId, double> inputs)
+        {
+            Dictionary<BuildableId, double> lowest = new() { [start] = TopOf(start) };
+            PriorityQueue<BuildableId, double> next = new([(start, lowest[start])]);
+            while (next.TryDequeue(out BuildableId? piece, out double way))
+            {
+                if (way > lowest[piece])
+                {
+                    continue;
+                }
+
+                if (inputs.ContainsKey(piece))
+                {
+                    return way;
+                }
+
+                foreach (BuildableId touching in Touching[piece].Where(touching => touching != junction && ById.ContainsKey(touching)))
+                {
+                    double over = Math.Max(way, TopOf(touching));
+                    if (!lowest.TryGetValue(touching, out double known) || over < known)
+                    {
+                        lowest[touching] = over;
+                        next.Enqueue(touching, over);
+                    }
+                }
+            }
+
+            return double.PositiveInfinity;
+        }
+
+        private double TopOf(BuildableId piece) => ById[piece].TopMetres ?? double.NegativeInfinity;
 
         public bool IsTrunkOfAFullTree(PipePart pipe) => FullTreeTrunk.Value == pipe.Id;
 

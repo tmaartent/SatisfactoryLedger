@@ -203,5 +203,6 @@ internal static class SnapshotDesignRisks
             ? (at.Z / CentimetresPerMetre) + (piece.ClassName == IndustrialBuffer ? IndustrialBufferMetres : BufferMetres)
             : null,
         piece.ClassName.StartsWith(Mk2Pipe, StringComparison.Ordinal),
-        piece.Curve is { Count: > 0 } curve ? curve.Min(point => point.Location.Z) / CentimetresPerMetre : null);
+        piece.Curve is { Count: > 0 } curve ? curve.Min(point => point.Location.Z) / CentimetresPerMetre : null,
+        piece.Curve is { Count: > 0 } arc ? arc.Max(point => point.Location.Z) / CentimetresPerMetre : piece.Position?.Z / CentimetresPerMetre);
 }
