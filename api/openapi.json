@@ -2398,7 +2398,8 @@
           "summary",
           "pages",
           "count",
-          "checked"
+          "checked",
+          "notCheckedBecause"
         ],
         "type": "object",
         "properties": {
@@ -2420,6 +2421,12 @@
           },
           "checked": {
             "type": "boolean"
+          },
+          "notCheckedBecause": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

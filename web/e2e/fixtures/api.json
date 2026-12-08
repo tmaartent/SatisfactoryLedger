@@ -15705,7 +15705,8 @@
             "summary": "An unpowered pump lifts nothing: past it, fluid reaches no higher than it already did.",
             "pages": "pp. 5, 7",
             "count": 1,
-            "checked": true
+            "checked": true,
+            "notCheckedBecause": null
           },
           {
             "kind": "pumpBuiltBackwards",
@@ -15713,7 +15714,8 @@
             "summary": "The pump pushes towards where the fluid comes from, not away from it.",
             "pages": "p. 7",
             "count": 0,
-            "checked": true
+            "checked": true,
+            "notCheckedBecause": null
           },
           {
             "kind": "valveBuiltBackwards",
@@ -15721,7 +15723,8 @@
             "summary": "The valve points towards where the fluid comes from, so its limit works the wrong way.",
             "pages": "p. 10",
             "count": 0,
-            "checked": true
+            "checked": true,
+            "notCheckedBecause": null
           },
           {
             "kind": "buffersInARow",
@@ -15729,7 +15732,8 @@
             "summary": "Fluid must pass through one buffer to reach the next. Put buffers side by side, not in a row.",
             "pages": "p. 9",
             "count": 0,
-            "checked": true
+            "checked": true,
+            "notCheckedBecause": null
           },
           {
             "kind": "splitWithAnUnlimitedBranch",
@@ -15737,7 +15741,8 @@
             "summary": "Where a pipe splits, a branch without a valve takes what it can and starves the branches with one; or the valves together let through less than is put in.",
             "pages": "p. 10",
             "count": 0,
-            "checked": true
+            "checked": true,
+            "notCheckedBecause": null
           },
           {
             "kind": "nearTheLimit",
@@ -15745,7 +15750,8 @@
             "summary": "Fluid gets over this pipe, but only just: a little higher and the flow stops.",
             "pages": "p. 5",
             "count": 0,
-            "checked": true
+            "checked": true,
+            "notCheckedBecause": null
           },
           {
             "kind": "bufferTooHighToFill",
@@ -15753,7 +15759,8 @@
             "summary": "What feeds it can't lift fluid to the buffer's top, so it never fills.",
             "pages": "p. 9",
             "count": 0,
-            "checked": true
+            "checked": true,
+            "notCheckedBecause": null
           },
           {
             "kind": "fullLineWithNoLoopBack",
@@ -15761,7 +15768,8 @@
             "summary": "One pipe carries a full 600 m³/min to several machines and its end doesn't loop back, so the last machines get less. Join the end back to the start.",
             "pages": "pp. 11, 13",
             "count": 0,
-            "checked": true
+            "checked": true,
+            "notCheckedBecause": null
           },
           {
             "kind": "feedPipeBelowTheInput",
@@ -15769,7 +15777,8 @@
             "summary": "The pipe dips more than 1 m below the machine's input, so fluid has to climb back up into it.",
             "pages": "p. 13",
             "count": 1,
-            "checked": true
+            "checked": true,
+            "notCheckedBecause": null
           },
           {
             "kind": "bufferOnAGasLine",
@@ -15777,7 +15786,8 @@
             "summary": "The manual says not to put a fluid buffer on a gas line.",
             "pages": "p. 5",
             "count": 0,
-            "checked": true
+            "checked": true,
+            "notCheckedBecause": null
           },
           {
             "kind": "secondaryOutputNotAtTheBottom",
@@ -15785,7 +15795,8 @@
             "summary": "Where a secondary output meets another source, it should come in lowest so it goes first. Higher it comes last; level it shares evenly. When it backs up, its machine stops.",
             "pages": "p. 16",
             "count": 0,
-            "checked": true
+            "checked": true,
+            "notCheckedBecause": null
           },
           {
             "kind": "secondaryOutputFedBack",
@@ -15793,7 +15804,8 @@
             "summary": "A machine's secondary output shares a line with another source, and together they put in more than is taken. When the secondary output backs up, its machine stops making its main product.",
             "pages": "p. 14",
             "count": 0,
-            "checked": true
+            "checked": true,
+            "notCheckedBecause": null
           }
         ]
       }

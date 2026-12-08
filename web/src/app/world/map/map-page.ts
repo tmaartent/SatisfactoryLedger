@@ -42,12 +42,15 @@ import { removeMapWorkingAroundLeafletZoomTimer } from './leaflet-zoom-timer-wor
 import { HiddenNodes } from './hidden-nodes';
 import {
   designRiskGroups,
+  designRiskLooks,
   listedRisks,
   machineSummary,
   numberText,
   placementTexts,
 } from './design-risk-list';
+import { DesignRiskKind } from '../../api/models/design-risk-kind';
 import { DesignRiskMachine } from '../../api/models/design-risk-machine';
+import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { nodeKey, nodeKinds, Purities, shownNodes } from './node-filter';
 import { CatalogNames } from '../../shared/catalog-names';
 import { perMinute, percent, positionInMetres } from '../../shared/display';
@@ -95,6 +98,7 @@ const GridStep = 1000;
 const GridExtent = { from: -5000, to: 5000 };
 const MinZoomWithoutMapPicture = -4;
 const SmallestAreaSideCentimetres = 200;
+const DesignRiskDot = 10;
 
 @Component({
   selector: 'app-map-page',
@@ -165,8 +169,15 @@ export class MapPage {
   protected readonly designRiskGroups = computed(() =>
     designRiskGroups(loaded(this.designRisks), this.listedRisks()),
   );
+  protected readonly unticked = signal<ReadonlySet<DesignRiskKind>>(new Set());
+  private readonly risksOnTheMap = computed(() =>
+    this.openTab() === 'pipe-design'
+      ? this.listedRisks().filter((risk) => !this.unticked().has(risk.kind))
+      : [],
+  );
   protected readonly numberText = numberText;
   protected readonly placementTexts = placementTexts;
+  protected readonly designRiskLooks = designRiskLooks;
   private readonly pieceClasses = computed(() => {
     const world = loaded(this.world);
     return new Map(
@@ -277,6 +288,7 @@ export class MapPage {
   private readonly otherLayer = L.layerGroup();
   private readonly nodeLayer = L.layerGroup();
   private readonly artLayer = L.layerGroup();
+  private readonly designRiskLayer = L.layerGroup();
   private readonly focusLayer = L.layerGroup();
   private readonly shownLayer = L.layerGroup();
   private readonly shapes = new Map<string, L.Path>();
@@ -303,6 +315,7 @@ export class MapPage {
     effect(() => this.drawProviders());
     effect(() => this.drawLogisticsAndConsumers());
     effect(() => this.drawNodes());
+    effect(() => this.drawDesignRisks());
     effect(() => this.drawMapArt());
     effect(() => this.holdToMapArt());
     effect(() => this.fitToHighlighted());
@@ -349,6 +362,7 @@ export class MapPage {
     this.providerLayer.addTo(this.map);
     this.machineLayer.addTo(this.map);
     this.shownLayer.addTo(this.map);
+    this.designRiskLayer.addTo(this.map);
     this.focusLayer.addTo(this.map);
     this.map.setView([0, 0], -3);
     sizeNodes();
@@ -367,6 +381,7 @@ export class MapPage {
     this.drawProviders();
     this.drawLogisticsAndConsumers();
     this.drawNodes();
+    this.drawDesignRisks();
     this.drawMapArt();
     this.focusOnBuildable();
   }
@@ -793,6 +808,52 @@ export class MapPage {
         )
         .addTo(this.nodeLayer);
     }
+  }
+
+  protected toggleOnTheMap(kind: DesignRiskKind): void {
+    this.unticked.update((unticked) => {
+      const next = new Set(unticked);
+      if (!next.delete(kind)) next.add(kind);
+      return next;
+    });
+  }
+
+  private drawDesignRisks(): void {
+    const risks = this.risksOnTheMap();
+    const titles = new Map(
+      (loaded(this.designRisks)?.kinds ?? []).map((kind) => [kind.kind, kind.title]),
+    );
+    this.pieceClasses();
+    if (!this.map) return;
+
+    this.designRiskLayer.clearLayers();
+    for (const risk of risks) {
+      const { colour, offset } = designRiskLooks[risk.kind];
+      const title = titles.get(risk.kind) ?? risk.kind;
+      L.marker([-risk.position.y, risk.position.x], {
+        icon: L.divIcon({
+          html: `<span style="background-color: ${colour}"></span>`,
+          className: 'design-risk',
+          iconSize: [DesignRiskDot, DesignRiskDot],
+          iconAnchor: [DesignRiskDot / 2 - offset[0], DesignRiskDot / 2 - offset[1]],
+        }),
+        title,
+      })
+        .bindPopup(this.designRiskPopup(risk, title))
+        .addTo(this.designRiskLayer);
+    }
+  }
+
+  private designRiskPopup(risk: DesignRiskResponse, title: string): string {
+    const numbers = risk.numbers.map((number) => escapeHtml(numberText(number)));
+    const placement = risk.placement ? [placementTexts[risk.placement]] : [];
+    return [
+      `<strong>${escapeHtml(title)}</strong>`,
+      escapeHtml(this.pieceName(risk.piece)),
+      escapeHtml(this.machineSummary(risk.machines)),
+      ...numbers,
+      ...placement,
+    ].join('<br>');
   }
 
   private fitToHighlighted(): void {

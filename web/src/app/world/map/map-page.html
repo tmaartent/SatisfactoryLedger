@@ -154,7 +154,7 @@
         <p class="muted">The design risks couldn't be loaded: {{ problem(error) }}</p>
       } @else if (designRisks.hasValue()) {
         <p class="muted">
-          What the Pipeline Manual says will fail.
+          What the Pipeline Manual says will fail. Tick a kind to show it on the map.
           <span class="shown">{{ listedRisks().length }} shown.</span>
         </p>
         <label class="unconnected">
@@ -166,15 +166,33 @@
           Show unconnected networks (no machine on them yet)
         </label>
         @for (group of designRiskGroups(); track group.kind.kind) {
-          <details>
+          <details [class.quiet]="group.risks.length === 0">
             <summary>
+              @if (group.risks.length > 0) {
+                <input
+                  type="checkbox"
+                  aria-label="Show on the map"
+                  [checked]="!unticked().has(group.kind.kind)"
+                  (click)="$event.stopPropagation()"
+                  (change)="toggleOnTheMap(group.kind.kind)"
+                />
+              }
+              <span
+                class="dot"
+                [style.background-color]="designRiskLooks[group.kind.kind].colour"
+              ></span>
               <strong>{{ group.kind.title }}</strong>
-              <span class="muted">· {{ group.risks.length }}</span>
+              <span class="muted"
+                >· {{ group.kind.checked ? group.risks.length : 'not checked' }}</span
+              >
             </summary>
             <p class="about">
               {{ group.kind.summary }}
               <span class="muted">Pipeline Manual, {{ group.kind.pages }}.</span>
             </p>
+            @if (group.kind.notCheckedBecause; as reason) {
+              <p class="about">{{ reason }}</p>
+            }
             <ul>
               @for (risk of group.risks; track $index) {
                 <li>

@@ -1,3 +1,4 @@
+import { DesignRiskKind } from '../../api/models/design-risk-kind';
 import { DesignRiskKindResponse } from '../../api/models/design-risk-kind-response';
 import { DesignRiskMachine } from '../../api/models/design-risk-machine';
 import { DesignRiskNumber } from '../../api/models/design-risk-number';
@@ -6,6 +7,26 @@ import { DesignRisksResponse } from '../../api/models/design-risks-response';
 import { SecondaryOutputPlacement } from '../../api/models/secondary-output-placement';
 
 const MachinesNamed = 3;
+
+export interface DesignRiskLook {
+  colour: string;
+  offset: [x: number, y: number];
+}
+
+export const designRiskLooks: Record<DesignRiskKind, DesignRiskLook> = {
+  pumpWithoutPower: { colour: '#e53935', offset: [-15, -10] },
+  pumpBuiltBackwards: { colour: '#d81b60', offset: [-5, -10] },
+  valveBuiltBackwards: { colour: '#c2185b', offset: [5, -10] },
+  buffersInARow: { colour: '#1e88e5', offset: [15, -10] },
+  splitWithAnUnlimitedBranch: { colour: '#00897b', offset: [-15, 0] },
+  nearTheLimit: { colour: '#fb8c00', offset: [-5, 0] },
+  bufferTooHighToFill: { colour: '#a1887f', offset: [5, 0] },
+  fullLineWithNoLoopBack: { colour: '#5c6bc0', offset: [15, 0] },
+  feedPipeBelowTheInput: { colour: '#7cb342', offset: [-15, 10] },
+  bufferOnAGasLine: { colour: '#ab47bc', offset: [-5, 10] },
+  secondaryOutputNotAtTheBottom: { colour: '#fdd835', offset: [5, 10] },
+  secondaryOutputFedBack: { colour: '#f4511e', offset: [15, 10] },
+};
 
 export interface DesignRiskGroup {
   kind: DesignRiskKindResponse;
@@ -25,7 +46,12 @@ export function designRiskGroups(
 ): DesignRiskGroup[] {
   return (report?.kinds ?? [])
     .map((kind) => ({ kind, risks: listed.filter((risk) => risk.kind === kind.kind) }))
-    .filter((group) => group.risks.length > 0);
+    .sort((one, other) => standing(one) - standing(other));
+}
+
+function standing(group: DesignRiskGroup): number {
+  if (!group.kind.checked) return 2;
+  return group.risks.length > 0 ? 0 : 1;
 }
 
 export function machineSummary(

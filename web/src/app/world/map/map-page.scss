@@ -277,6 +277,14 @@ button.active {
     border-bottom: 1px solid rgb(128 128 128 / 25%);
   }
 
+  details.quiet {
+    color: var(--mat-sys-on-surface-variant);
+
+    strong {
+      font-weight: normal;
+    }
+  }
+
   summary {
     display: flex;
     gap: 6px;
@@ -286,6 +294,15 @@ button.active {
 
   .about {
     margin: 6px 0 4px 18px;
+  }
+
+  .dot {
+    flex: none;
+    box-sizing: border-box;
+    width: 12px;
+    height: 12px;
+    border: 1px solid #000;
+    border-radius: 50%;
   }
 
   ul {
