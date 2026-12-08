@@ -53,6 +53,30 @@ internal static class SnapshotDesignRisks
                         isChecked,
                         isChecked ? null : DesignRiskTexts.NotCheckedBecause(missing));
                 }),
+            ],
+            [
+                .. report.NeedlessParts.Select(part => new NeedlessPartResponse(
+                    part.Kind,
+                    part.Piece.Id,
+                    PositionOf(byId[part.Piece.Id]),
+                    [.. part.Machines.Select(machine => byId[machine.Id]).Select(machine => new DesignRiskMachine(machine.Id, machine.ClassName, machine.Recipe))],
+                    part.Unconnected,
+                    [.. part.Numbers.Select(ToResponse)])),
+            ],
+            [
+                .. Enum.GetValues<NeedlessPartKind>().Select(kind =>
+                {
+                    DesignRiskText text = DesignRiskTexts.Of(kind);
+                    bool isChecked = !report.NeedlessUnchecked.TryGetValue(kind, out KnownPipeFacts missing);
+                    return new NeedlessPartKindResponse(
+                        kind,
+                        text.Title,
+                        text.Summary,
+                        text.Pages,
+                        report.NeedlessParts.Count(part => part.Kind == kind),
+                        isChecked,
+                        isChecked ? null : DesignRiskTexts.NotCheckedBecause(missing));
+                }),
             ]);
     }
 

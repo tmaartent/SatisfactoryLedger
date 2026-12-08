@@ -6,7 +6,8 @@ public static class DesignRisks
 {
     public static DesignRiskReport Find(PipeLayout layout)
     {
-        Dictionary<DesignRiskKind, KnownPipeFacts> leftOut = LeftOut(layout.Known);
+        Dictionary<DesignRiskKind, KnownPipeFacts> leftOut = LeftOut(Needs, layout.Known);
+        Dictionary<NeedlessPartKind, KnownPipeFacts> needlessLeftOut = LeftOut(NeedlessNeeds, layout.Known);
         ILookup<BuildableId, BuildableId> touching = layout.Links
             .SelectMany(link => new[] { (From: link.A, To: link.B), (From: link.B, To: link.A) })
             .ToLookup(link => link.From, link => link.To);
@@ -14,6 +15,7 @@ public static class DesignRisks
         ILookup<BuildableId, BuildableId> putIntoBy = layout.Ends.Where(end => end.PutsIn).ToLookup(end => end.Pipe, end => end.Building);
         Reaches reaches = ReachesOf(layout);
         List<DesignRisk> risks = [];
+        List<NeedlessPart> needless = [];
         foreach (IReadOnlySet<BuildableId> network in layout.Networks)
         {
             List<PipeEnd> ends = [.. layout.Ends.Where(end => network.Contains(end.Pipe))];
@@ -34,9 +36,12 @@ public static class DesignRisks
                 .Concat(SecondaryOutputRisks(view))
                 .Where(risk => !leftOut.ContainsKey(risk.Kind))
                 .Select(risk => new DesignRisk(risk.Kind, risk.Piece, machines, unconnected, risk.Numbers, risk.Placement)));
+            needless.AddRange(NeedlessPartsOf(view, layout)
+                .Where(part => !needlessLeftOut.ContainsKey(part.Kind))
+                .Select(part => new NeedlessPart(part.Kind, part.Piece, machines, unconnected, part.Numbers)));
         }
 
-        return new DesignRiskReport(risks, leftOut);
+        return new DesignRiskReport(risks, leftOut, needless, needlessLeftOut);
     }
 
     private static Rate Total(IEnumerable<PipeEnd> ends) =>
@@ -54,8 +59,14 @@ public static class DesignRisks
         [DesignRiskKind.BufferOnAGasLine] = KnownPipeFacts.Gases,
     };
 
-    private static Dictionary<DesignRiskKind, KnownPipeFacts> LeftOut(KnownPipeFacts known) =>
-        Needs.Where(need => !known.HasFlag(need.Value)).ToDictionary();
+    private static readonly Dictionary<NeedlessPartKind, KnownPipeFacts> NeedlessNeeds = new()
+    {
+        [NeedlessPartKind.PumpThatLiftsNothing] = KnownPipeFacts.PumpDirection,
+    };
+
+    private static Dictionary<TKind, KnownPipeFacts> LeftOut<TKind>(Dictionary<TKind, KnownPipeFacts> needs, KnownPipeFacts known)
+        where TKind : notnull =>
+        needs.Where(need => !known.HasFlag(need.Value)).ToDictionary();
 
     private static IEnumerable<(DesignRiskKind Kind, IReadOnlyList<DesignRiskNumber> Numbers)> RisksOf(PipePart part, NetworkView view)
     {
@@ -107,6 +118,17 @@ public static class DesignRisks
         if (view.IsTrunkOfAFullTree(part))
         {
             yield return (DesignRiskKind.FullLineWithNoLoopBack, [new("put in", PerMinute: view.PutIn)]);
+        }
+    }
+
+    private static IEnumerable<(BuildableId Piece, NeedlessPartKind Kind, IReadOnlyList<DesignRiskNumber> Numbers)> NeedlessPartsOf(NetworkView view, PipeLayout layout)
+    {
+        foreach (PipePart pump in view.Parts.Where(part => part is { Kind: PipePartKind.Pump, CarriesGas: false } && !view.IsBackwards(part)))
+        {
+            if (view.RoomLeftWithout(pump, layout) is { } room)
+            {
+                yield return (pump.Id, NeedlessPartKind.PumpThatLiftsNothing, [new("room left without it", Metres: room)]);
+            }
         }
     }
 
@@ -457,6 +479,32 @@ public static class DesignRisks
             && Lifted.Tops.TryGetValue(part.Id, out double top)
             && Lifted.AtMax.TryGetValue(part.Id, out double max) && max >= top - Tolerance
             && !(Lifted.AtMaxWithoutUnpowered.TryGetValue(part.Id, out double without) && without >= top - Tolerance));
+
+        public double? RoomLeftWithout(PipePart pump, PipeLayout layout)
+        {
+            if (pump.Outlet is not { } outlet || !Lifted.AtDesign.ContainsKey(pump.Id))
+            {
+                return null;
+            }
+
+            IReadOnlyDictionary<BuildableId, double> without = HeadLift.Reaches(
+                [.. layout.Heights.Select(piece => piece.Id == pump.Id ? piece with { Lift = null } : piece)],
+                layout.Links,
+                layout.Outputs,
+                HeadLiftAt.Design);
+            List<BuildableId> reachedBefore = [.. Parts.Select(part => part.Id).Where(id => IsReached(Lifted.AtDesign, id))];
+            if (!reachedBefore.All(id => IsReached(without, id)))
+            {
+                return null;
+            }
+
+            HashSet<BuildableId> past = Side(outlet, pump.Id);
+            List<double> room = [.. reachedBefore.Where(past.Contains).Select(id => without[id] - Lifted.Tops[id])];
+            return room.Count == 0 ? null : Math.Max(0, room.Min());
+        }
+
+        private bool IsReached(IReadOnlyDictionary<BuildableId, double> reaches, BuildableId piece) =>
+            Lifted.Tops.TryGetValue(piece, out double top) && reaches.TryGetValue(piece, out double reach) && reach >= top - Tolerance;
 
         public bool IsBackwards(PipePart part)
         {
