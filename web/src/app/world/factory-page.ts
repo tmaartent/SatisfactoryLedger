@@ -1,4 +1,4 @@
-import { Component, inject, input, resource } from '@angular/core';
+import { Component, computed, inject, input, resource } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -24,6 +24,12 @@ import { FactoryDraft } from './factory-draft';
 import { FindingsSummary } from './findings-summary';
 import { GameIcon } from '../shared/game-icon';
 import { loaded } from '../shared/loaded';
+import { PrototypeSwitcher } from '../shared/prototype-switcher';
+import {
+  FactoryDesignRisksPrototype,
+  prototypeNames,
+  prototypeVariants,
+} from './factory-design-risks-prototype/factory-design-risks.prototype';
 
 @Component({
   selector: 'app-factory-page',
@@ -37,6 +43,8 @@ import { loaded } from '../shared/loaded';
     MatTooltipModule,
     FindingsSummary,
     AreaPage,
+    FactoryDesignRisksPrototype,
+    PrototypeSwitcher,
   ],
   providers: [FactoryDraft],
   templateUrl: './factory-page.html',
@@ -116,6 +124,11 @@ export class FactoryPage {
 
   readonly id = input.required<string>();
   readonly factoryId = input.required<string>();
+  // PROTOTYPE (#218)
+  readonly variant = input<string>();
+  protected readonly v = computed(() => this.variant() ?? 'A');
+  protected readonly variants = prototypeVariants;
+  protected readonly variantNames = prototypeNames;
 
   protected readonly analysis = resource({
     params: () => ({ id: this.id(), factoryId: this.factoryId() }),
