@@ -125,7 +125,7 @@ const designRisks: DesignRisksResponse = {
       position: { x: 0, y: 80, z: 0 },
       machines: [],
       unconnected: true,
-      numbers: [{ name: 'pipes only unpowered pumps lift', value: 1, unit: 'pieces' }],
+      numbers: [{ name: 'pipes only unpowered pumps lift', value: 1, unit: 'piece' }],
       placement: null,
     },
     {

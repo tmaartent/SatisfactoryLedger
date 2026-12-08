@@ -205,7 +205,7 @@ test.describe('the Pipe design tab (BR-A24)', () => {
     await expect(() => inView(page, '.leaflet-popup-content')).toPass();
     await expect(popup).toContainText('Pipeline Pump Mk.1');
     await expect(popup).toContainText('Water Extractor');
-    await expect(popup).toContainText('pipes only unpowered pumps lift: 1 pieces');
+    await expect(popup).toContainText('pipes only unpowered pumps lift: 1 piece');
     await evidence(page, 'risk-popup');
   });
 

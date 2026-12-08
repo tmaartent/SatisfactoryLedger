@@ -24983,7 +24983,7 @@
               {
                 "name": "pipes only unpowered pumps lift",
                 "value": 1,
-                "unit": "pieces"
+                "unit": "piece"
               }
             ],
             "placement": null
@@ -25321,7 +25321,7 @@
               {
                 "name": "buffers before it",
                 "value": 1,
-                "unit": "pieces"
+                "unit": "piece"
               }
             ],
             "placement": null
@@ -25505,12 +25505,12 @@
               {
                 "name": "branches with a valve",
                 "value": 1,
-                "unit": "pieces"
+                "unit": "piece"
               },
               {
                 "name": "branches without",
                 "value": 1,
-                "unit": "pieces"
+                "unit": "piece"
               }
             ],
             "placement": null
@@ -26480,7 +26480,7 @@
               {
                 "name": "other sources",
                 "value": 1,
-                "unit": "pieces"
+                "unit": "piece"
               }
             ],
             "placement": "sharesEvenly"
@@ -26560,7 +26560,7 @@
               {
                 "name": "other sources",
                 "value": 1,
-                "unit": "pieces"
+                "unit": "piece"
               }
             ],
             "placement": "sharesEvenly"
@@ -26600,7 +26600,7 @@
               {
                 "name": "other sources",
                 "value": 1,
-                "unit": "pieces"
+                "unit": "piece"
               }
             ],
             "placement": "comesLast"

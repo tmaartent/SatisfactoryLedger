@@ -174,7 +174,7 @@ internal static class SnapshotDesignRisks
     private static DesignRiskNumber ToResponse(Domain.Pipes.DesignRiskNumber number) => number switch
     {
         { PerMinute: { } rate } => new DesignRiskNumber(number.Name, rate.ToDouble(), "m³/min"),
-        { Count: { } count } => new DesignRiskNumber(number.Name, count, "pieces"),
+        { Count: { } count } => new DesignRiskNumber(number.Name, count, count == 1 ? "piece" : "pieces"),
         { Metres: { } metres } => new DesignRiskNumber(number.Name, Math.Round(metres, 1), "m"),
         _ => throw new ArgumentOutOfRangeException(nameof(number), number, "A number with neither a rate nor a count."),
     };
