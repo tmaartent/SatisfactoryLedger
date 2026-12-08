@@ -24,6 +24,12 @@ internal sealed class HandMadeLayout
         return this;
     }
 
+    public HandMadeLayout Pump(string id, double at)
+    {
+        parts.Add(new PipePart(BuildableId.Of(id), PipePartKind.Pump, HasPower: true, TopMetres: at));
+        return this;
+    }
+
     public HandMadeLayout Line(params string[] pieces)
     {
         links.AddRange(pieces.Zip(pieces.Skip(1), (a, b) => (BuildableId.Of(a), BuildableId.Of(b))));

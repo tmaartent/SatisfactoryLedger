@@ -33,6 +33,23 @@ public class HeapTests
         Assert.Equal(["end refinery", "extractor", "first refinery", "second refinery"], risk.Machines.Select(machine => machine.Id).Order());
     }
 
+    [Theory]
+    [InlineData("junction")]
+    [InlineData("pump")]
+    public void A_climb_up_to_a_junction_or_pump_is_reported_on_its_pipe_not_on_the_piece_it_stops_at(string stop)
+    {
+        HandMadeLayout layout = new HandMadeLayout()
+            .Pipe("feed", bottom: 10).Junction("tee", at: 10).Pipe("level", bottom: 10).Pipe("up", bottom: 10, top: 12.9)
+            .Line("feed", "tee", "level").Line("tee", "up", "top", "down")
+            .Pipe("down", bottom: 10, top: 12.9)
+            .Output("extractor", "feed", at: 10)
+            .Input("level refinery", "level", at: 10)
+            .Input("heap refinery", "down", at: 10);
+        layout = stop == "pump" ? layout.Pump("top", at: 13) : layout.Junction("top", at: 13);
+
+        Assert.Equal(["up"], ServedLast(layout).Select(risk => risk.Piece.Id));
+    }
+
     [Fact]
     public void Taps_that_all_climb_the_same_with_no_level_end_share_evenly()
     {

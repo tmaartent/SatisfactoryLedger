@@ -366,13 +366,15 @@ public static class DesignRisks
             while (next.TryDequeue(out BuildableId? piece))
             {
                 PipePart part = ById[piece];
-                pieces.Add(part);
-                if (part.Kind == PipePartKind.Pipe)
+                if (part.Kind != PipePartKind.Pipe)
                 {
-                    foreach (BuildableId touching in Touching[piece].Where(touching => ById.ContainsKey(touching) && seen.Add(touching)))
-                    {
-                        next.Enqueue(touching);
-                    }
+                    continue;
+                }
+
+                pieces.Add(part);
+                foreach (BuildableId touching in Touching[piece].Where(touching => ById.ContainsKey(touching) && seen.Add(touching)))
+                {
+                    next.Enqueue(touching);
                 }
             }
 
