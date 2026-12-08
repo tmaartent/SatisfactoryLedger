@@ -1,5 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// scripts/agent/check.sh gives each worktree a port of its own, so parallel runs never share a dev server.
+const port = Number(process.env['E2E_PORT'] ?? 4300);
+
 /**
  * Layout tests in real browsers (step 95, ADR-0008): the web app on a phone, a tablet and a desktop, with the API's
  * answers recorded (e2e/fixtures/api.json), so they run with Node only. `npm run e2e`.
@@ -19,7 +22,7 @@ export default defineConfig({
   // that holds passes at once, so this only costs time when it fails.
   expect: { timeout: 15_000 },
   use: {
-    baseURL: 'http://localhost:4300',
+    baseURL: `http://localhost:${port}`,
     trace: 'retain-on-failure',
   },
   projects: [
@@ -38,9 +41,9 @@ export default defineConfig({
   ],
   // Its own port, beside the app the AppHost serves on 4200.
   webServer: {
-    command: 'npx ng serve --port 4300',
-    url: 'http://localhost:4300',
-    reuseExistingServer: !process.env['CI'],
+    command: `npx ng serve --port ${port}`,
+    url: `http://localhost:${port}`,
+    reuseExistingServer: !process.env['CI'] && !process.env['E2E_PORT'],
     timeout: 180_000,
   },
 });
