@@ -10,6 +10,8 @@
 | ValleyToTheFirstJunction | 0 | 0 | 0 | 0 | 0 |
 | ValleyToAPumpOrBuffer | 12 | 4 | 0 | 0 | 12 |
 | ValleyToTheFeeders | 108 | 11 | 6 | 66 | 36 |
+| FeedLineBetweenInputs | 180 | 26 | 0 | 0 | 180 |
+| FeedLineOnOneFloor | 0 | 0 | 0 | 0 | 0 |
 
 ## OwnPipe: samples, deepest first
 
@@ -83,6 +85,20 @@
 - Build_Blender_C at (3010.9, -1547.9, 122.8): dips 110.0 m at (2289.9, -1714.9, 14.6), 55 pieces back, past a junction, past a pump
 - Build_Blender_C at (2992.9, -1547.9, 122.8): dips 110.0 m at (2289.9, -1714.9, 14.6), 59 pieces back, past a junction, past a pump
 
+## FeedLineBetweenInputs: samples, deepest first
+
+- Build_OilRefinery_C at (-151.3, -1383.3, 421.0): dips 275.8 m at (-136.0, -1403.0, 151.3), 8 pieces back, past a junction
+- Build_OilRefinery_C at (-152.7, -1407.3, 421.0): dips 275.8 m at (-136.0, -1403.0, 151.3), 8 pieces back, past a junction
+- Build_OilRefinery_C at (-128.7, -1408.7, 421.0): dips 275.8 m at (-136.0, -1403.0, 151.3), 8 pieces back, past a junction
+- Build_OilRefinery_C at (-127.3, -1384.7, 421.0): dips 275.8 m at (-136.0, -1403.0, 151.3), 8 pieces back, past a junction
+- Build_OilRefinery_C at (-152.7, -1407.3, 377.0): dips 231.8 m at (-136.0, -1403.0, 151.3), 8 pieces back, past a junction
+- Build_OilRefinery_C at (-1328.7, -272.7, 285.0): dips 231.8 m at (-1333.0, -256.0, 59.3), 8 pieces back, past a junction
+- Build_OilRefinery_C at (-1352.7, -271.3, 285.0): dips 231.8 m at (-1333.0, -256.0, 59.3), 8 pieces back, past a junction
+- Build_OilRefinery_C at (-1327.3, -248.7, 285.0): dips 231.8 m at (-1333.0, -256.0, 59.3), 8 pieces back, past a junction
+
+## FeedLineOnOneFloor: samples, deepest first
+
+
 ## ValleyToAPumpOrBuffer: every valley piece
 
 - (2289.9, -1710.9, 14.6): up to 110.0 m deep, 2 inputs (OilRefinery ×2)
@@ -103,3 +119,35 @@
 - (-185.7, -1546.4, -8.7): up to 4.0 m deep, 12 inputs (OilRefinery ×12), before a pump
 - (-2451.2, 776.8, -10.9): up to 2.0 m deep, 2 inputs (HadronCollider ×2), before a pump
 - (1695.0, 2061.0, -91.3): up to 1.0 m deep, 6 inputs (OilRefinery ×6), before a pump
+
+## FeedLineBetweenInputs: every valley piece
+
+- (-136.0, -1403.0, 151.3): up to 275.8 m deep, 24 inputs (OilRefinery ×24)
+- (-1333.0, -256.0, 59.3): up to 231.8 m deep, 20 inputs (OilRefinery ×20)
+- (-2027.0, -1672.0, 41.3): up to 187.8 m deep, 16 inputs (OilRefinery ×16)
+- (-957.0, -1408.0, 24.2): up to 187.8 m deep, 16 inputs (OilRefinery ×16)
+- (-1285.0, -336.0, 59.3): up to 143.8 m deep, 12 inputs (OilRefinery ×12)
+- (-136.0, -1403.0, 459.3): up to 99.8 m deep, 8 inputs (OilRefinery ×8)
+- (-2655.4, -741.1, 36.9): up to 99.8 m deep, 8 inputs (OilRefinery ×8)
+- (-2655.4, -741.1, 168.9): up to 99.8 m deep, 8 inputs (OilRefinery ×8)
+- (-2655.4, -741.1, 300.9): up to 55.8 m deep, 4 inputs (OilRefinery ×4)
+- (2991.0, -1532.9, 90.6): up to 51.0 m deep, 12 inputs (Blender ×12)
+- (1656.0, 2083.0, -60.2): up to 33.0 m deep, 2 inputs (Blender ×1, OilRefinery ×1)
+- (1656.0, 2139.0, -60.2): up to 33.0 m deep, 2 inputs (Blender ×1, OilRefinery ×1)
+- (1656.0, 2195.0, -60.2): up to 33.0 m deep, 2 inputs (Blender ×1, OilRefinery ×1)
+- (1656.0, 2251.0, -60.2): up to 33.0 m deep, 2 inputs (Blender ×1, OilRefinery ×1)
+- (1656.0, 2307.0, -60.2): up to 33.0 m deep, 2 inputs (Blender ×1, OilRefinery ×1)
+- (1656.0, 2363.0, -60.2): up to 33.0 m deep, 2 inputs (Blender ×1, OilRefinery ×1)
+- (2738.9, -1677.9, 98.9): up to 17.0 m deep, 4 inputs (Blender ×4)
+- (-2659.4, -741.1, 168.9): up to 11.8 m deep, 4 inputs (OilRefinery ×4)
+- (-1285.0, -340.0, 59.3): up to 11.8 m deep, 4 inputs (OilRefinery ×4)
+- (-1333.0, -260.0, 59.3): up to 11.8 m deep, 4 inputs (OilRefinery ×4)
+- (-2027.0, -1668.0, 41.3): up to 11.8 m deep, 4 inputs (OilRefinery ×4)
+- (-957.0, -1412.0, 24.2): up to 11.8 m deep, 4 inputs (OilRefinery ×4)
+- (-2659.4, -741.1, 36.9): up to 11.8 m deep, 4 inputs (OilRefinery ×4)
+- (-140.0, -1403.0, 151.3): up to 11.8 m deep, 4 inputs (OilRefinery ×4)
+- (-2659.4, -741.1, 300.9): up to 11.8 m deep, 4 inputs (OilRefinery ×4)
+- (-140.0, -1403.0, 459.3): up to 11.8 m deep, 4 inputs (OilRefinery ×4)
+
+## FeedLineOnOneFloor: every valley piece
+

@@ -24,6 +24,8 @@ public class Rule30WholeNetworkProbe
         ValleyToTheFirstJunction,
         ValleyToAPumpOrBuffer,
         ValleyToTheFeeders,
+        FeedLineBetweenInputs,
+        FeedLineOnOneFloor,
     }
 
     private sealed record Hit(BuildableId Input, BuildableId Machine, BuildableId Piece, double Dip, int StepsFromInput, bool PastAJunction, bool PastAPump, bool PastABuffer);
@@ -149,7 +151,7 @@ public class Rule30WholeNetworkProbe
                         }
 
                         var hit = new Hit(input.Pipe, input.Building, part.Id, end - bottom, step, pastJunction, pastPump, pastBuffer);
-                        foreach (Stretch stretch in Enum.GetValues<Stretch>().Where(s => !s.ToString().StartsWith("Valley", StringComparison.Ordinal)))
+                        foreach (Stretch stretch in Enum.GetValues<Stretch>().Where(s => !s.ToString().StartsWith("Valley", StringComparison.Ordinal) && s != Stretch.FeedLineBetweenInputs && s != Stretch.FeedLineOnOneFloor))
                         {
                             bool within = stretch switch
                             {
@@ -164,6 +166,31 @@ public class Rule30WholeNetworkProbe
                                 worst[stretch] = hit;
                             }
                         }
+                    }
+                }
+
+                // The feed line: the pieces on a route from this input to another input of the same network.
+                foreach (PipeEnd other in taking.Where(o => o.Pipe != input.Pipe && parent.ContainsKey(o.Pipe)))
+                {
+                    int step = 0;
+                    bool pastJunction = false;
+                    for (BuildableId? at = other.Pipe; at is { } id; at = parent[id])
+                    {
+                        PipePart part = parts[id];
+                        if (part is { IsSegment: true, BottomMetres: { } bottom } && end - bottom > Dip
+                            && (worst[Stretch.FeedLineBetweenInputs] is null || worst[Stretch.FeedLineBetweenInputs]!.Dip < end - bottom))
+                        {
+                            worst[Stretch.FeedLineBetweenInputs] = new Hit(input.Pipe, input.Building, id, end - bottom, step, pastJunction, false, false);
+                        }
+
+                        if (Math.Abs(other.EndMetres!.Value - end) <= Dip && part is { IsSegment: true, BottomMetres: { } low } && end - low > Dip
+                            && (worst[Stretch.FeedLineOnOneFloor] is null || worst[Stretch.FeedLineOnOneFloor]!.Dip < end - low))
+                        {
+                            worst[Stretch.FeedLineOnOneFloor] = new Hit(input.Pipe, input.Building, id, end - low, step, pastJunction, false, false);
+                        }
+
+                        pastJunction |= part.Kind == PipePartKind.Junction;
+                        step++;
                     }
                 }
 
@@ -207,7 +234,7 @@ public class Rule30WholeNetworkProbe
             }
         }
 
-        foreach (Stretch stretch in new[] { Stretch.ValleyToAPumpOrBuffer, Stretch.ValleyToTheFeeders })
+        foreach (Stretch stretch in new[] { Stretch.ValleyToAPumpOrBuffer, Stretch.ValleyToTheFeeders, Stretch.FeedLineBetweenInputs, Stretch.FeedLineOnOneFloor })
         {
             report.AppendLine();
             report.AppendLine(CultureInfo.InvariantCulture, $"## {stretch}: every valley piece");
