@@ -257,6 +257,13 @@ _Avoid_: unfed (a station can feed a network that has nothing built on it yet)
 The height a fluid can rise above what pushes it: a machine's fluid output, an extractor, or a pump. Each has a **design** head lift and a **max** head lift 10% above it (10 m and 11 m for a fluid output or an extractor); up to the design head lift the fluid flows, between the two it is **near the limit**, and above the max it doesn't flow (BR-A22). A pipe whose top is above it is **short of head lift**. A fluid buffer has none of its own: it feeds over a rise only once something else has filled the pipe across it. Gas has none. Not what **reaches** a buildable (BR-A23).
 _Avoid_: pressure, reach
 
+**Feed Line**:
+The pipes that bring a fluid along machines at one height to their inputs: each input's own pipe and the pipes between it and the other inputs whose ends are within 1 m of its height. Not a **riser**, which brings the fluid up to them; **head lift** alone judges that. A feed line more than 1 m below the inputs is a design risk.
+_Avoid_: manifold, header
+
+**Riser**:
+The pipes that bring a fluid up to a feed line, from an extractor, a machine's output or a pump, or between the floors of a tower.
+
 **Utilisation**:
 The share of 100% a machine runs at: the lowest of what its inputs supply and its outputs take (BR-A1).
 
