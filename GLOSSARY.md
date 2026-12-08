@@ -264,6 +264,10 @@ _Avoid_: manifold, header
 **Riser**:
 The pipes that bring a fluid up to a feed line, from an extractor, a machine's output or a pump, or between the floors of a tower.
 
+**Heap**:
+A pipe that climbs above the junction it leaves and comes back down to the inputs it feeds. When the supply runs short, the machines past it are served last, after those on a branch that doesn't climb as high. Not a riser, which stays up.
+_Avoid_: hump, overflow junction
+
 **Utilisation**:
 The share of 100% a machine runs at: the lowest of what its inputs supply and its outputs take (BR-A1).
 
