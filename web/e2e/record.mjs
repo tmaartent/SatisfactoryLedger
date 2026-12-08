@@ -1,8 +1,9 @@
 // Records what the API answers for the pages the layout tests open, into e2e/fixtures/api.json (step 95).
 // Run it against the running app (the AppHost) after importing the test world, the save in
-// tests/SatisfactoryLedger.World.SaveFile.Tests/Fixtures/Development.sav:
+// tests/SatisfactoryLedger.World.SaveFile.Tests/Fixtures/Development.sav, and the pipe test world beside it,
+// PipeTestWorld.sav, for its design risks (step 173):
 //
-//   node e2e/record.mjs <snapshot id> [http://localhost:4200]
+//   node e2e/record.mjs <snapshot id> <pipe test world snapshot id> [http://localhost:4200]
 //
 // Map art and icons are the game's art (Coffee Stain's): never recorded, and the tests answer them with a 404.
 import { chromium } from '@playwright/test';
@@ -10,9 +11,11 @@ import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as prettier from 'prettier';
 
-const [snapshot, base = 'http://localhost:4200'] = process.argv.slice(2);
-if (!snapshot) {
-  console.error('Usage: node e2e/record.mjs <snapshot id> [base url]');
+const [snapshot, pipes, base = 'http://localhost:4200'] = process.argv.slice(2);
+if (!snapshot || !pipes) {
+  console.error(
+    'Usage: node e2e/record.mjs <snapshot id> <pipe test world snapshot id> [base url]',
+  );
   process.exit(1);
 }
 
@@ -49,6 +52,7 @@ const pages = [
   `/snapshots/${snapshot}/area?${area}`,
   `/snapshots/${snapshot}/arrangement?${area}`,
   `/snapshots/${snapshot}/factories/${factory}`,
+  `/snapshots/${pipes}/map`,
 ];
 const art = /\/api\/v1\/catalog\/(icons|map-art)/;
 
@@ -78,11 +82,13 @@ if (made) await fetch(`${base}/api/v1/world/factories/${factory}`, { method: 'DE
 // Only what's the test world's: the snapshot list names the player's other worlds too, and the node table comes from
 // the player's own resource-nodes.json, which stays out of the repo. Of it, the nodes the test world's providers use.
 const list = answers['GET /api/v1/world/snapshots'];
-if (list) list.body = list.body.filter((entry) => entry.id === snapshot);
-const map = answers[`GET /api/v1/world/snapshots/${snapshot}/map`]?.body;
+if (list) list.body = list.body.filter((entry) => [snapshot, pipes].includes(entry.id));
+const providers = [snapshot, pipes].flatMap(
+  (id) => answers[`GET /api/v1/world/snapshots/${id}/map`]?.body?.providers ?? [],
+);
 const nodes = answers['GET /api/v1/catalog/resource-nodes'];
 if (nodes) {
-  const used = new Set((map?.providers ?? []).map((provider) => provider.node).filter(Boolean));
+  const used = new Set(providers.map((provider) => provider.node).filter(Boolean));
   nodes.body = nodes.body.filter((node) => used.has(node.name));
 }
 
@@ -92,7 +98,10 @@ const fixture = fileURLToPath(new URL('./fixtures/api.json', import.meta.url));
 const options = { ...(await prettier.resolveConfig(fixture)), filepath: fixture };
 writeFileSync(
   fixture,
-  await prettier.format(JSON.stringify({ snapshot, factory, answers: sorted }, null, 2), options),
+  await prettier.format(
+    JSON.stringify({ snapshot, pipes, factory, answers: sorted }, null, 2),
+    options,
+  ),
 );
 console.log(`Recorded ${Object.keys(sorted).length} answers:`);
 for (const key of Object.keys(sorted)) console.log(' ', key, sorted[key].status);

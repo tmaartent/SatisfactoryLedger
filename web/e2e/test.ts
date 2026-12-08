@@ -1,7 +1,7 @@
 import { expect, Page, test as base } from '@playwright/test';
 import { join } from 'node:path';
 
-import { answerFromRecording, factory, snapshot } from './api';
+import { answerFromRecording, factory, pipes, snapshot } from './api';
 
 export { expect } from '@playwright/test';
 
@@ -39,6 +39,7 @@ export const pages = {
   arrangement: `/snapshots/${snapshot}/arrangement?${area}`,
   factory: `/snapshots/${snapshot}/factories/${factory}`,
   smelter: `/snapshots/${snapshot}/map?focus=Persistent_Level:PersistentLevel.Build_SmelterMk1_C_2147301500`,
+  pipes: `/snapshots/${pipes}/map`,
 };
 
 export async function whole(page: Page): Promise<void> {

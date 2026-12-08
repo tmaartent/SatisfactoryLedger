@@ -4,6 +4,8 @@ import recorded from './fixtures/api.json' with { type: 'json' };
 
 export const snapshot = recorded.snapshot;
 
+export const pipes = recorded.pipes;
+
 export const factory = recorded.factory;
 
 const answers: Record<string, { status: number; body: unknown }> = recorded.answers;
