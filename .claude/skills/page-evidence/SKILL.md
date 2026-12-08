@@ -8,7 +8,7 @@ description: Every feature the owner can see in the web app is asserted in a Pla
 Each **feature** the owner can see (a list, a toggle, a popup, a marker, a phone layout) is asserted in a Playwright page test in `web/e2e/`, on recorded answers. Screenshots are expensive (four devices each, and the owner reads every one), and every test pays the page load again, so keep both few:
 
 - **One test per journey, not per feature.** Features on the same page that follow from one another (open the tab, fold a kind, untick it, switch on the unconnected networks) go in one test that asserts each step. Before writing a new test, extend the one that already opens that page.
-- **One screenshot per view that looks different.** Call `evidence(page, '<view>')` only when the screen differs from every other shot in the PR. `pr-evidence.sh` measures it: it refuses two shots that differ by less than 5% of their pixels on every device, and names the pair. Features that show in the same view share its shot: assert them all, then take it once. A checkbox ticked or a row folded is an assertion, not a screenshot.
+- **One screenshot per view that looks different.** Call `evidence(page, '<view>')` only when the screen differs from every other shot in the PR. `pr-evidence.sh` measures it: it refuses two shots that differ by less than 7% of their pixels on every device, and names the pair. Features that show in the same view share its shot: assert them all, then take it once. A checkbox ticked or a row folded is an assertion, not a screenshot.
 
 A changed feature gets its test updated, keeping its shot's name.
 
@@ -16,6 +16,7 @@ A changed feature gets its test updated, keeping its shot's name.
 
 - Name the screenshot after the view in kebab-case: `pipe-design-tab`, `risk-popup`.
 - Bring the page into that view (tab open, kind unticked, marker clicked), assert every feature it shows, then call `evidence()`; carry on in the same test to the next view.
+- Pass `evidence()` the elements that show the feature: `evidence(page, 'kind-folds', tab(page))`, `evidence(page, 'risk-popup', page.locator('.leaflet-popup'))`. The shot stays the whole screen; only the comparison looks inside their boxes, so a change in a panel isn't drowned by the map. Without them the whole screen is compared.
 - Every project (Android, iPhone, tablet, desktop) runs the test and saves its own shot. Gate a step with `phone(page)`, `touch(page)` or `tabLiesOverPage(page)` when it exists on some devices only; a skipped project shows as "–" in the table. A phone layout needs no shot of its own: the phone columns of the other shots already show it.
 - When the recorded answers can't show the feature (a state a fresh import never produces), edit the answer in `web/e2e/fixtures/api.json` so it stays valid against the contract, and name that in the step log.
 - Prior art: `web/e2e/layout.spec.ts`.

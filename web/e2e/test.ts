@@ -1,4 +1,5 @@
-import { expect, Page, test as base } from '@playwright/test';
+import { expect, Locator, Page, test as base } from '@playwright/test';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { answerFromRecording, factory, snapshot } from './api';
@@ -47,9 +48,24 @@ export async function whole(page: Page): Promise<void> {
     await expect(page.locator('app-snapshot-picker button.current')).toBeAttached();
 }
 
-export async function evidence(page: Page, name: string): Promise<void> {
+export async function evidence(
+  page: Page,
+  name: string,
+  ...comparedOnlyWhereTheseShow: Locator[]
+): Promise<void> {
   const { project } = base.info();
-  await page.screenshot({ path: join(project.testDir, 'evidence', project.name, `${name}.png`) });
+  const dir = join(project.testDir, 'evidence', project.name);
+  await page.screenshot({ path: join(dir, `${name}.png`) });
+  const boxesInCssPixels = [];
+  for (const shown of comparedOnlyWhereTheseShow) boxesInCssPixels.push(await shown.boundingBox());
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(
+    join(dir, `${name}.json`),
+    JSON.stringify({
+      viewport: page.viewportSize(),
+      boxes: boxesInCssPixels.filter((box) => box !== null),
+    }),
+  );
 }
 
 export const touch = (page: Page) => page.evaluate(() => matchMedia('(hover: none)').matches);
