@@ -3,6 +3,7 @@
 # in web/e2e/test.ts) to the pr-evidence branch under <pr>/, and prints a markdown table for the PR's Evidence section.
 # This PR's screenshots are the evidence() calls its diff against origin/main adds under web/e2e, plus any names given.
 # The branch only ever gains commits; no worktree or local branch is made.
+# Shots that look nearly the same are refused (web/e2e/evidence-alike.mjs).
 # Usage: scripts/agent/pr-evidence.sh <pr number> [name...]
 set -euo pipefail
 pr=${1:?usage: pr-evidence.sh <pr number> [name...]}
@@ -16,6 +17,13 @@ names=$( { printf '%s\n' "$@"; git diff origin/main...HEAD -- "$root/web/e2e" | 
 for name in $names; do
   [ -n "$(find "$shots" -name "$name.png" 2> /dev/null)" ] || { echo "no screenshot $name.png in $shots: run check.sh e2e first" >&2; exit 1; }
 done
+# A near-duplicate is refused: one shot per view that looks different (skill page-evidence). The limit is the share of
+# pixels that must differ on at least one device, calibrated on PR #210's shots; EVIDENCE_ALIKE_LIMIT overrides it.
+if ! alike=$(cd "$root/web" && node e2e/evidence-alike.mjs "$shots" "${EVIDENCE_ALIKE_LIMIT:-5}" $names); then
+  echo "near-duplicate screenshots; merge each pair into one evidence() call, or give it a view that differs:" >&2
+  echo "$alike" >&2
+  exit 1
+fi
 
 export GIT_INDEX_FILE
 GIT_INDEX_FILE=$(mktemp)

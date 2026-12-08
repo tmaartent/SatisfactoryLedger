@@ -8,8 +8,7 @@ description: Every feature the owner can see in the web app is asserted in a Pla
 Each **feature** the owner can see (a list, a toggle, a popup, a marker, a phone layout) is asserted in a Playwright page test in `web/e2e/`, on recorded answers. Screenshots are expensive (four devices each, and the owner reads every one), and every test pays the page load again, so keep both few:
 
 - **One test per journey, not per feature.** Features on the same page that follow from one another (open the tab, fold a kind, untick it, switch on the unconnected networks) go in one test that asserts each step. Before writing a new test, extend the one that already opens that page.
-- **One screenshot per view that looks different.** Call `evidence(page, '<view>')` only when the screen differs at a glance from every other shot in the PR. Features that show in the same view share its shot: assert them all, then take it once. A checkbox ticked or a row folded is an assertion, not a screenshot.
-- **Aim for a handful.** A PR with more than about four `evidence()` names likely has near-duplicates: merge them before publishing.
+- **One screenshot per view that looks different.** Call `evidence(page, '<view>')` only when the screen differs from every other shot in the PR. `pr-evidence.sh` measures it: it refuses two shots that differ by less than 5% of their pixels on every device, and names the pair. Features that show in the same view share its shot: assert them all, then take it once. A checkbox ticked or a row folded is an assertion, not a screenshot.
 
 A changed feature gets its test updated, keeping its shot's name.
 
@@ -24,5 +23,5 @@ A changed feature gets its test updated, keeping its shot's name.
 ## The PR's evidence
 
 1. `scripts/agent/check.sh e2e` takes the screenshots, after clearing old ones.
-2. `scripts/agent/pr-evidence.sh <pr>` publishes the screenshots whose `evidence()` call the PR adds, and prints a table with a column per device. For a changed view whose test already existed, add its name after the PR number.
+2. `scripts/agent/pr-evidence.sh <pr>` refuses near-duplicate shots (merge each pair it names into one `evidence()` call, then run the e2e again), then publishes the screenshots whose `evidence()` call the PR adds, and prints a table with a column per device. For a changed view whose test already existed, add its name after the PR number.
 3. Put the table in the PR's **Evidence** section as the After.
