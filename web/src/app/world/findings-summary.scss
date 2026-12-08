@@ -29,6 +29,12 @@
     }
   }
 
+  .quiet {
+    border-style: dashed;
+    background: transparent;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
   .shown {
     border-color: #ffeb3b;
     background: var(--mat-sys-surface-container-highest);

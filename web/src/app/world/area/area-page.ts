@@ -255,6 +255,11 @@ export class AreaPage {
   protected readonly risksHere = computed(() =>
     risksStandingIn(loaded(this.designRisks)?.risks ?? [], this.area()),
   );
+  readonly designRiskCount = computed(() =>
+    loaded(this.designRisks) && loaded(this.world) && loaded(this.factories)
+      ? this.risksHere().length
+      : null,
+  );
   protected readonly riskNames = computed(() =>
     designRiskNames(loaded(this.world), (className) => this.names.building(className)),
   );
@@ -376,6 +381,10 @@ export class AreaPage {
     effect(() => this.drawSelectedConveyor());
     effect(() => this.drawAttachmentArrows());
     effect(() => this.drawRiskHighlights());
+  }
+
+  showPipeDesign(): void {
+    this.sidebar.show('pipe-design');
   }
 
   private showStepsBeside(): void {
