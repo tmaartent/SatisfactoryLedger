@@ -15929,7 +15929,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "title": "A feed pipe below the input",
-            "summary": "The pipe dips more than 1 m below the machine's input, so fluid has to climb back up into it.",
+            "summary": "The feed line to machines at one height runs more than 1 m below their inputs, so fluid has to climb back up into them.",
             "pages": "p. 13",
             "count": 1,
             "checked": true,
@@ -26827,7 +26827,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "title": "A feed pipe below the input",
-            "summary": "The pipe dips more than 1 m below the machine's input, so fluid has to climb back up into it.",
+            "summary": "The feed line to machines at one height runs more than 1 m below their inputs, so fluid has to climb back up into them.",
             "pages": "p. 13",
             "count": 26,
             "checked": true,
