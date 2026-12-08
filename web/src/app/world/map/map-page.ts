@@ -41,15 +41,15 @@ import { MapArt } from './map-art';
 import { removeMapWorkingAroundLeafletZoomTimer } from './leaflet-zoom-timer-workaround';
 import { HiddenNodes } from './hidden-nodes';
 import {
-  DesignRiskNames,
   designRiskGroups,
+  designRiskNames,
   designRiskLooks,
   designRiskPopup,
   listedRisks,
   machineSummary,
   numberText,
   placementTexts,
-} from './design-risk-list';
+} from '../design-risks/design-risk-list';
 import { DesignRiskKind } from '../../api/models/design-risk-kind';
 import { DesignRiskMachine } from '../../api/models/design-risk-machine';
 import { nodeKey, nodeKinds, Purities, shownNodes } from './node-filter';
@@ -181,23 +181,9 @@ export class MapPage {
   protected readonly numberText = numberText;
   protected readonly placementTexts = placementTexts;
   protected readonly designRiskLooks = designRiskLooks;
-  private readonly riskNames = computed<DesignRiskNames>(() => {
-    const world = loaded(this.world);
-    const classes = new Map(
-      [...(world?.conveyors ?? []), ...(world?.logistics ?? [])].map((piece) => [
-        piece.id,
-        piece.className,
-      ]),
-    );
-    const building = (className: string) => this.names.building(className);
-    return {
-      piece: (id) => {
-        const className = classes.get(id);
-        return className ? building(className) : id;
-      },
-      building,
-    };
-  });
+  private readonly riskNames = computed(() =>
+    designRiskNames(loaded(this.world), (className) => this.names.building(className)),
+  );
 
   readonly factory = input<string>();
   protected readonly factoryId = linkedSignal(() => this.factory() ?? null);
