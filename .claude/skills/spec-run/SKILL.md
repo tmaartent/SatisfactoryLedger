@@ -40,7 +40,7 @@ Exit 0 prints the new tip. Exit 2 lists the conflicting files and changes nothin
 
 ## Evidence
 
-For a visual change, run `scripts/agent/check.sh e2e` on the integration branch after the last merge. Then run `scripts/agent/pr-evidence.sh <pr>` and put the table it prints in the PR's **Evidence** section, as the After: one column per device (Android, iPhone, tablet, mouse and keyboard).
+For a visual change, run `scripts/agent/check.sh e2e` on the integration branch after the last merge. Then run `scripts/agent/pr-evidence.sh <pr>`: it publishes the screenshots whose `evidence()` call the PR adds. Add names after the PR number for a page the PR changes whose test already calls `evidence()`. Put the table it prints in the PR's **Evidence** section, as the After: one column per device (Android, iPhone, tablet, mouse and keyboard).
 
 ## Cleanup
 
