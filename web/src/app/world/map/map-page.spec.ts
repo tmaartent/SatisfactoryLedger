@@ -611,8 +611,47 @@ describe('the world map of a snapshot', () => {
     });
   });
 
+  describe('the resource nodes, on the map only under their own tab and under Arrangements', () => {
+    it('leaves the resource nodes off the map under the overview of its findings', async () => {
+      const { element } = await render('s1');
+
+      expect(element.querySelector('.node-pin')).toBeNull();
+    });
+
+    it('draws the resource nodes under their own tab, and takes them off again under another', async () => {
+      const { element, open } = await render('s1');
+
+      await open('Resource nodes');
+      expect(element.querySelector('.node-pin')).not.toBeNull();
+
+      await open('Unused supply');
+      expect(element.querySelector('.node-pin')).toBeNull();
+    });
+
+    it('draws the resource nodes under Arrangements: they explain where a proposal places a factory (BR-O1)', async () => {
+      const { element, open } = await render('s1');
+
+      await open('Arrangements');
+
+      expect(element.querySelector('.node-pin')).not.toBeNull();
+    });
+
+    it('keeps a kind of node hidden by its switch under Arrangements too', async () => {
+      const { fixture, element, tabs, open } = await render('s1');
+      await open('Resource nodes');
+      tabs.querySelector<HTMLButtonElement>('.node-kinds button.kind')!.click();
+      await fixture.whenStable();
+      expect(element.querySelector('.node-pin')).toBeNull();
+
+      await open('Arrangements');
+
+      expect(element.querySelector('.node-pin')).toBeNull();
+    });
+  });
+
   it('draws a pin for a resource node a miner stands on too, saying what stands on it', async () => {
-    const { element } = await render('s1');
+    const { element, open } = await render('s1');
+    await open('Resource nodes');
 
     const pin = element.querySelector<HTMLElement>('.node-pin');
     expect(pin?.querySelector('.node-marker img')?.getAttribute('src')).toBe(

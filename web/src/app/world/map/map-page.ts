@@ -282,6 +282,10 @@ export class MapPage {
   private readonly shapes = new Map<string, L.Path>();
   private fitted = false;
   private readonly sidebar = inject(SidebarTabs);
+  private readonly openTab = computed(() => this.sidebar.current()?.key);
+  private readonly showsNodes = computed(
+    () => !this.id() || this.openTab() === 'nodes' || this.openTab() === 'arrangements',
+  );
   private lastZoomedTo: { bounds: L.LatLngBounds; margin: number; maxZoom?: number } | null = null;
   private zoomStartedByThePage = false;
 
@@ -746,7 +750,9 @@ export class MapPage {
   }
 
   private drawNodes(): void {
-    const nodes = shownNodes(loaded(this.nodes) ?? [], this.hiddenNodes.hidden());
+    const nodes = this.showsNodes()
+      ? shownNodes(loaded(this.nodes) ?? [], this.hiddenNodes.hidden())
+      : [];
     const takers = nodeTakers(loaded(this.world)?.providers ?? []);
     if (!this.map) return;
 
