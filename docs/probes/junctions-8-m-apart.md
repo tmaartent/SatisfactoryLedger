@@ -51,3 +51,20 @@ Fed by: WaterPump ×2.
 Fed by: WaterPump ×2.
 - top 98.9 m (8.3 above the junction), ends at a pump; leads to Blender of Biochemical Sculptors ×4
 - top 90.6 m (0.0 above the junction); leads to Blender of Biochemical Sculptors
+
+# Crests: a branch fluid leaves a fed junction by, climbing 1 m or more above the junction and above every input it leads to
+
+Branches: 56; crest 4 m or more: 56; 8 m or more: 0.
+
+Climb 4 m or more: 0; 8 m or more: 0.
+
+- junction at (-2500.3, 747.1, 31.7): climbs 3.0 m, crest 7.0 m above its highest input; leads to HadronCollider of Time Crystals
+- junction at (-2500.3, 747.1, 64.7): climbs 3.0 m, crest 7.0 m above its highest input; leads to HadronCollider of Time Crystals
+- junction at (-2500.3, 747.1, -1.3): climbs 3.0 m, crest 7.0 m above its highest input; leads to HadronCollider of Time Crystals
+- junction at (1647.0, 2103.5, -25.2): climbs 3.0 m, crest 7.0 m above its highest input; leads to OilRefinery of Rocket Fuel
+- junction at (1647.0, 2159.5, -25.2): climbs 3.0 m, crest 7.0 m above its highest input; leads to OilRefinery of Rocket Fuel
+- junction at (1647.0, 2215.5, -25.2): climbs 3.0 m, crest 7.0 m above its highest input; leads to OilRefinery of Rocket Fuel
+- junction at (1647.0, 2271.5, -25.2): climbs 3.0 m, crest 7.0 m above its highest input; leads to OilRefinery of Rocket Fuel
+- junction at (1647.0, 2327.5, -25.2): climbs 3.0 m, crest 7.0 m above its highest input; leads to OilRefinery of Rocket Fuel
+- junction at (1647.0, 2383.5, -25.2): climbs 3.0 m, crest 7.0 m above its highest input; leads to OilRefinery of Rocket Fuel
+- junction at (115.1, -2092.0, 9.8): climbs 3.0 m, crest 7.0 m above its highest input; leads to Blender of Rubber

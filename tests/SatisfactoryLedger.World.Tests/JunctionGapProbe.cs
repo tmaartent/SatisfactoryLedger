@@ -13,7 +13,7 @@ namespace SatisfactoryLedger.World.Tests;
 
 public class JunctionGapProbe
 {
-    private sealed record Branch(BuildableId Start, double Top, List<PipePart> Pieces, List<string> LeadsTo, BuildableId? StopsAt);
+    private sealed record Branch(BuildableId Start, double Top, List<PipePart> Pieces, List<string> LeadsTo, BuildableId? StopsAt, double HighestInput);
 
     [Fact]
     public void Lists()
@@ -95,8 +95,10 @@ public class JunctionGapProbe
             }
 
             HashSet<BuildableId> side = Side(start, junction);
-            List<string> leadsTo = [.. side.SelectMany(p => endsOn[p]).Where(e => !e.PutsIn).DistinctBy(e => e.Building).Select(e => Name(e.Building))];
-            return new Branch(start, pieces.Max(p => tops.GetValueOrDefault(p.Id, double.NegativeInfinity)), pieces, leadsTo, stopsAt);
+            List<PipeEnd> inputsBeyond = [.. side.SelectMany(p => endsOn[p]).Where(e => !e.PutsIn)];
+            List<string> leadsTo = [.. inputsBeyond.DistinctBy(e => e.Building).Select(e => Name(e.Building))];
+            double highestInput = inputsBeyond.Where(e => e.EndMetres is not null).Select(e => e.EndMetres!.Value).DefaultIfEmpty(double.NaN).Max();
+            return new Branch(start, pieces.Max(p => tops.GetValueOrDefault(p.Id, double.NegativeInfinity)), pieces, leadsTo, stopsAt, highestInput);
         }
 
         string M(double metres) => metres.ToString("0.0", CultureInfo.InvariantCulture);
@@ -104,6 +106,7 @@ public class JunctionGapProbe
 
         List<(BuildableId Junction, double Gap, List<Branch> Leaving, List<string> Feeders, bool Fed)> found = [];
         int junctionsWithTwo = 0;
+        List<(BuildableId Junction, double Crest, double Climb, Branch Branch)> crests = [];
         int unfedWide = 0;
         foreach (PipePart junction in layout.Parts.Where(p => p is { Kind: PipePartKind.Junction, CarriesGas: false }))
         {
@@ -117,6 +120,20 @@ public class JunctionGapProbe
             }
 
             List<Branch> walked = [.. leaving.Select(b => BranchOf(b, junction.Id))];
+            if (isFed)
+            {
+                double at0 = tops.GetValueOrDefault(junction.Id, double.NaN);
+                foreach (Branch b in walked.Where(b => !double.IsNaN(b.HighestInput)))
+                {
+                    double crest = b.Top - b.HighestInput;
+                    double climb = b.Top - at0;
+                    if (crest >= 1 && climb >= 1)
+                    {
+                        crests.Add((junction.Id, crest, climb, b));
+                    }
+                }
+            }
+
             double gap = walked.Max(b => b.Top) - walked.Min(b => b.Top);
             if (isFed)
             {
@@ -158,6 +175,19 @@ public class JunctionGapProbe
                 string stop = branch.StopsAt is { } s ? $", ends at a {parts[s].Kind.ToString().ToLowerInvariant()}" + (parts[s].Kind == PipePartKind.Valve && parts[s].FlowLimit is { } limit ? $" (limit {limit})" : string.Empty) : string.Empty;
                 report.AppendLine(CultureInfo.InvariantCulture, $"- top {M(branch.Top)} m ({M(branch.Top - at)} above the junction){stop}; leads to {(branch.LeadsTo.Count == 0 ? "no input" : Count(branch.LeadsTo))}");
             }
+        }
+
+        report.AppendLine();
+        report.AppendLine("# Crests: a branch fluid leaves a fed junction by, climbing 1 m or more above the junction and above every input it leads to");
+        report.AppendLine();
+        report.AppendLine(CultureInfo.InvariantCulture, $"Branches: {crests.Count}; crest 4 m or more: {crests.Count(c => c.Crest >= 4)}; 8 m or more: {crests.Count(c => c.Crest >= 8)}.");
+        report.AppendLine();
+        report.AppendLine(CultureInfo.InvariantCulture, $"Climb 4 m or more: {crests.Count(c => c.Climb >= 4)}; 8 m or more: {crests.Count(c => c.Climb >= 8)}.");
+        report.AppendLine();
+        foreach ((BuildableId junction, double crest, double climb, Branch branch) in crests.OrderByDescending(c => c.Climb).Take(10))
+        {
+            string stop = branch.StopsAt is { } s2 ? $", ends at a {parts[s2].Kind.ToString().ToLowerInvariant()}" : string.Empty;
+            report.AppendLine(CultureInfo.InvariantCulture, $"- junction at {Where(junction)}: climbs {M(climb)} m, crest {M(crest)} m above its highest input{stop}; leads to {Count(branch.LeadsTo)}");
         }
 
         File.WriteAllText(output, report.ToString());
