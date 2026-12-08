@@ -66,6 +66,15 @@ A drone's latest trip (BR-A16) is one sample: a drone that waited docked for hou
 
 Generators are assumed to run at full power (ADR-0021). In the game they throttle down to what their power grid demands. The save has the power circuits; their demand would give each generator its real load, and so its real fuel burn and waste.
 
+### A valve's flow limit as a capacity
+*Raised 2026-12-08, ruled out of the design risks in [Pipe design risks: the second slice](https://github.com/tmaartent/SatisfactoryLedger/issues/217).*
+
+**What:** a valve whose flow limit is set in the game (`mUserFlowLimit`) passes no more than that, so the machines behind it get at most the limit, whatever the network has.
+
+**Why:** a pipe network is one hub that shares evenly over its inputs, and the pipes inside it don't limit (BR-A6). A valve turned down on purpose, to hold a branch back, is ignored, so the model may feed that branch's machines more than they get and the others less. It changes findings, not design risks: rule 23 already reads the limit as a check. No valve in the owner's world has a limit set (step 151), so nothing changes there today.
+
+**What it would take:** the snapshot already keeps the limit (a valve's `FlowLimit`, per second as the save stores it; the design risks turn it into a rate per minute for rule 23). In the solver, the hub splits at a limited valve into the part before it and the part after, joined by a link with the limit as its capacity, as a machine's own pipe limits its link now. Valves are one-way (p. 10), so the link has a direction. A new analysis version, so every snapshot is analysed again.
+
 ## Pipes
 
 ### Fluid behaviour and pipe design checks, from the Pipeline Manual
@@ -77,7 +86,7 @@ Generators are assumed to run at full power (ADR-0021). In the game they throttl
 - **The tolerance** (p. 5): head lift may go 10% over design (11 / 22 / 55 m; the pumps' `mMaxPressure`, and the pipe test world for a fluid output, decided on #129 and now in BR-A22) before "the Flow Rate will be reduced to 0". Two levels: *at the limit* above `mDesignPressure`, *no flow* above `mMaxPressure`. In the owner's world: 3 water pipes at the limit, 1 oil pipe with no flow.
 - **Unpowered pumps** set the head lift on their exit side to 0 m (p. 7).
 - **Fluid buffers** (p. 9): ~~head lift by fill, up to 8 m (small) or 12 m (industrial)~~ dropped on #129: a buffer feeds over a rise once its pipe is full, which the save can't show; filling one takes a reach up to its top; it outputs at full rate only above 1.5 m of fill (75 / 300 m³).
-- **Valves** (p. 10) are one-way and don't block head lift; their `mUserFlowLimit` could be their capacity in the model.
+- **Valves** (p. 10) are one-way and don't block head lift; their `mUserFlowLimit` could be their capacity in the model ([A valve's flow limit as a capacity](#a-valves-flow-limit-as-a-capacity)).
 - **The save as evidence** ("Full pipes are happy pipes", p. 3): a pipe the model says carries fluid but that's empty in the save points at a problem.
 
 **Design checks** (pp. 7–17), from the geometry the snapshot holds:

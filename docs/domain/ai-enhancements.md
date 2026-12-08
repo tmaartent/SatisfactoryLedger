@@ -65,6 +65,8 @@ The project suits this well. It has real domain data (the game's Docs file, the 
 - **pgvector** in the PostgreSQL the app already runs, an embedding model, and retrieval questions added to the eval set.
 - A choice of where the pipeline lives. **LangChain** (or LlamaIndex) in the Python project of idea 6 gives ready-made loaders, splitters, retrievers and rerankers. In .NET, **Semantic Kernel** plays that role on top of `IChatClient`. Building it once in each and comparing them on the retrieval evals is a lesson in itself: how much the framework does for you, and how much it hides.
 
+**The Pipeline Manual too** (*raised 2026-12-08, ruled out of the design risks in [Pipe design risks: the second slice](https://github.com/tmaartent/SatisfactoryLedger/issues/217)*): the Assistant could answer open questions about pipes ("why does a buffer slosh?", "where does a pump go?") from the community [Pipeline Manual](https://static.wikia.nocookie.net/satisfactory_gamepedia_en/images/3/39/Pipeline_Manual.pdf), citing its page as the design risk checks do. It's no design risk check: retrieval finds nothing in the save, it only answers a question. A third kind of data beside the docs and the Catalog: a PDF of short pages whose point is often in a drawing (the Overflow Junction, p. 17), so chunking by page and what to do with the figures are the questions.
+
 ## 5. Plain language to a plan
 *Raised 2026-11-08.*
 
