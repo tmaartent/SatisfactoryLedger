@@ -36,7 +36,11 @@
 }
 
 @if (loaded(analysis); as factory) {
-  <app-findings-summary [findings]="factory" />
+  <app-findings-summary
+    [findings]="factory"
+    [designRisks]="view()?.designRiskCount() ?? null"
+    (openDesignRisks)="showDesignRisks()"
+  />
   @if (factory.power; as power) {
     <p class="power">
       Power:

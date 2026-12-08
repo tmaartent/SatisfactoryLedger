@@ -50,6 +50,19 @@ const lit = (page: Page) => litPixels(page, feedPipeGreen);
 
 const viewUncovered = (page: Page) => !tabLiesOverPage(page);
 
+const designRisksTile = (page: Page) =>
+  page.locator('app-findings-summary mat-card').filter({ hasText: /design risks?$/ });
+
+const designRisks = `/api/v1/world/snapshots/${snapshot}/design-risks`;
+
+function recordedDesignRisks(): {
+  kinds: { kind: string; checked: boolean; notCheckedBecause?: string | null }[];
+  risks: { kind: string; position: { x: number; y: number; z: number } }[];
+} {
+  const answers: Record<string, { body: unknown }> = recorded.answers;
+  return JSON.parse(JSON.stringify(answers[`GET ${designRisks}`].body));
+}
+
 test.describe('the Pipe design tab in the 3D view (BR-A24)', () => {
   test("lists the kinds standing in the area as chips, opens one, lights up its pieces in the kind's colour and clears them when unticked or closed", async ({
     page,
@@ -91,11 +104,7 @@ test.describe('the Pipe design tab in the 3D view (BR-A24)', () => {
   test("shows on a factory's page only the risks standing in its area, and the kinds not checked with their reason", async ({
     page,
   }) => {
-    const designRisks = `/api/v1/world/snapshots/${snapshot}/design-risks`;
-    const answers: Record<string, { body: unknown }> = recorded.answers;
-    const body: { kinds: { kind: string }[] } = JSON.parse(
-      JSON.stringify(answers[`GET ${designRisks}`].body),
-    );
+    const body = recordedDesignRisks();
     Object.assign(
       body.kinds.find((one) => one.kind === 'bufferOnAGasLine')!,
       {
@@ -107,6 +116,9 @@ test.describe('the Pipe design tab in the 3D view (BR-A24)', () => {
     await page.route(`**${designRisks}`, (route) => route.fulfill({ json: body }));
     await page.goto(pages.factory);
     await expect(page.locator('h1')).toContainText('Iron Plates');
+    await expect(designRisksTile(page)).toContainText('0 design risks');
+    await expect(designRisksTile(page)).toHaveCSS('border-style', 'dashed');
+    await expect(designRisksTile(page)).not.toHaveAttribute('role', 'button');
     await open(page, 'Pipe design');
 
     await expect(tab(page)).toContainText('No design risks stand here.');
@@ -119,5 +131,25 @@ test.describe('the Pipe design tab in the 3D view (BR-A24)', () => {
       "A fluid buffer on a gas line · not checked: The snapshot doesn't say which fluids are gases",
     );
     await evidence(page, 'pipe-design-in-a-factory', tab(page));
+  });
+
+  test("counts on a factory's tile the design risks standing in its area, and opens the Pipe design tab", async ({
+    page,
+  }) => {
+    const body = recordedDesignRisks();
+    const betweenTheSmelters = { x: 2522, y: -1976, z: 41 };
+    body.risks.find((risk) => risk.kind === 'feedPipeBelowTheInput')!.position = betweenTheSmelters;
+    await page.route(`**${designRisks}`, (route) => route.fulfill({ json: body }));
+    await page.goto(pages.factory);
+    await expect(page.locator('h1')).toContainText('Iron Plates');
+
+    await expect(designRisksTile(page)).toContainText('1 design risk');
+    await expect(designRisksTile(page)).toHaveCSS('border-style', 'solid');
+    await evidence(page, 'design-risks-tile', page.locator('app-findings-summary'));
+
+    await designRisksTile(page).click();
+    await expect(tab(page)).toBeVisible();
+    await expect(tab(page).locator('li.kind')).toHaveCount(1);
+    await expect(chip(page, 'A feed pipe below the input')).toContainText('1');
   });
 });
