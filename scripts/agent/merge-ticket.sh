@@ -15,7 +15,7 @@ trap cleanup EXIT
 
 cd "$tmp"
 if ! git merge -q --ff-only "$branch" 2> /dev/null; then
-  if ! git merge -q --no-ff --no-edit "$branch" > /dev/null; then
+  if ! git merge -q --no-ff -m "Merge branch '$branch' into $target" "$branch" > /dev/null; then
     echo "conflict merging $branch into $target:"
     git diff --name-only --diff-filter=U
     git merge --abort

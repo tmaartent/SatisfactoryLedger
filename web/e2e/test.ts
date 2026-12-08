@@ -1,4 +1,5 @@
 import { expect, Page, test as base } from '@playwright/test';
+import { join } from 'node:path';
 
 import { answerFromRecording, factory, snapshot } from './api';
 
@@ -44,6 +45,11 @@ export async function whole(page: Page): Promise<void> {
   const [, world, snapshot, shown] = new URL(page.url()).pathname.split('/');
   if (world === 'snapshots' && !(snapshot && ['arrangement', 'factories'].includes(shown)))
     await expect(page.locator('app-snapshot-picker button.current')).toBeAttached();
+}
+
+export async function evidence(page: Page, name: string): Promise<void> {
+  const { project } = base.info();
+  await page.screenshot({ path: join(project.testDir, 'evidence', project.name, `${name}.png`) });
 }
 
 export const touch = (page: Page) => page.evaluate(() => matchMedia('(hover: none)').matches);
