@@ -39,6 +39,7 @@ public class SaveFileReaderTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-B9")]
     public void A_saved_clock_speed_is_read_to_the_game_precision_of_four_decimals()
     {
         Assert.Equal(ClockSpeed.Percent(33.3333m), Get<SavedMachine>(SmelterB).ClockSpeed);

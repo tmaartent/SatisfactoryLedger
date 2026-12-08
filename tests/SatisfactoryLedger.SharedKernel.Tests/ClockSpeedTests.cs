@@ -3,6 +3,7 @@
 public class ClockSpeedTests
 {
     [Theory]
+    [Trait("Rule", "BR-B9")]
     [InlineData(1, 2, 50)]
     [InlineData(231, 200, 115.5)]
     [InlineData(333333, 1000000, 33.3333)]
@@ -16,6 +17,7 @@ public class ClockSpeedTests
     }
     
     [Fact]
+    [Trait("Rule", "BR-B9")]
     public void ClockSpeed_percent_cannot_be_less_than_1()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => ClockSpeed.Percent((decimal)0.5));
@@ -23,6 +25,7 @@ public class ClockSpeedTests
     
     
     [Fact]
+    [Trait("Rule", "BR-B9")]
     public void ClockSpeed_percent_cannot_be_more_than_250()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => ClockSpeed.Percent(251));

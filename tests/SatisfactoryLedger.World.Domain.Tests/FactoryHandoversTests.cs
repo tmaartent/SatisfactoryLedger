@@ -60,6 +60,7 @@ public class FactoryHandoversTests
         .Into("from A", Items.IronIngot, 15).Into("from B", Items.IronIngot, 15).Into("ingots", Items.IronIngot, 30);
 
     [Fact]
+    [Trait("Rule", "BR-W6")]
     [Trait("Rule", "BR-A19")]
     public void Machines_of_another_factory_are_a_source_of_that_factory_with_the_machines_it_starts_at()
     {
