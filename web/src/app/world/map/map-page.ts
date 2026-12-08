@@ -26,6 +26,7 @@ import { Api } from '../../api/api';
 import { getResourceNodes } from '../../api/fn/catalog/get-resource-nodes';
 import { analyseSnapshot } from '../../api/fn/world/analyse-snapshot';
 import { getArrangements } from '../../api/fn/world/get-arrangements';
+import { getDesignRisks } from '../../api/fn/world/get-design-risks';
 import { getSnapshot } from '../../api/fn/world/get-snapshot';
 import { getWorldMap } from '../../api/fn/world/get-world-map';
 import { traceFactories } from '../../api/fn/world/trace-factories';
@@ -39,6 +40,18 @@ import { holdToExtent } from './hold-to-extent';
 import { MapArt } from './map-art';
 import { removeMapWorkingAroundLeafletZoomTimer } from './leaflet-zoom-timer-workaround';
 import { HiddenNodes } from './hidden-nodes';
+import {
+  DesignRiskNames,
+  designRiskGroups,
+  designRiskLooks,
+  designRiskPopup,
+  listedRisks,
+  machineSummary,
+  numberText,
+  placementTexts,
+} from './design-risk-list';
+import { DesignRiskKind } from '../../api/models/design-risk-kind';
+import { DesignRiskMachine } from '../../api/models/design-risk-machine';
 import { nodeKey, nodeKinds, Purities, shownNodes } from './node-filter';
 import { CatalogNames } from '../../shared/catalog-names';
 import { perMinute, percent, positionInMetres } from '../../shared/display';
@@ -86,6 +99,9 @@ const GridStep = 1000;
 const GridExtent = { from: -5000, to: 5000 };
 const MinZoomWithoutMapPicture = -4;
 const SmallestAreaSideCentimetres = 200;
+const DesignRiskDot = 10;
+const AutoPanMargin = 5;
+const ClearOfTheAreaButton = 64;
 
 @Component({
   selector: 'app-map-page',
@@ -145,6 +161,43 @@ export class MapPage {
     loader: ({ params }) => this.api.invoke(getArrangements, params),
   });
   protected readonly runSummary = runSummary;
+  protected readonly designRisks = resource({
+    params: () => this.snapshotParams(),
+    loader: ({ params }) => this.api.invoke(getDesignRisks, params),
+  });
+  protected readonly showUnconnected = signal(false);
+  protected readonly listedRisks = computed(() =>
+    listedRisks(loaded(this.designRisks), this.showUnconnected()),
+  );
+  protected readonly designRiskGroups = computed(() =>
+    designRiskGroups(loaded(this.designRisks), this.listedRisks()),
+  );
+  protected readonly unticked = signal<ReadonlySet<DesignRiskKind>>(new Set());
+  private readonly risksOnTheMap = computed(() =>
+    this.openTab() === 'pipe-design'
+      ? this.listedRisks().filter((risk) => !this.unticked().has(risk.kind))
+      : [],
+  );
+  protected readonly numberText = numberText;
+  protected readonly placementTexts = placementTexts;
+  protected readonly designRiskLooks = designRiskLooks;
+  private readonly riskNames = computed<DesignRiskNames>(() => {
+    const world = loaded(this.world);
+    const classes = new Map(
+      [...(world?.conveyors ?? []), ...(world?.logistics ?? [])].map((piece) => [
+        piece.id,
+        piece.className,
+      ]),
+    );
+    const building = (className: string) => this.names.building(className);
+    return {
+      piece: (id) => {
+        const className = classes.get(id);
+        return className ? building(className) : id;
+      },
+      building,
+    };
+  });
 
   readonly factory = input<string>();
   protected readonly factoryId = linkedSignal(() => this.factory() ?? null);
@@ -246,11 +299,16 @@ export class MapPage {
   private readonly otherLayer = L.layerGroup();
   private readonly nodeLayer = L.layerGroup();
   private readonly artLayer = L.layerGroup();
+  private readonly designRiskLayer = L.layerGroup();
   private readonly focusLayer = L.layerGroup();
   private readonly shownLayer = L.layerGroup();
   private readonly shapes = new Map<string, L.Path>();
   private fitted = false;
   private readonly sidebar = inject(SidebarTabs);
+  private readonly openTab = computed(() => this.sidebar.current()?.key);
+  private readonly showsNodes = computed(
+    () => !this.id() || this.openTab() === 'nodes' || this.openTab() === 'arrangements',
+  );
   private lastZoomedTo: { bounds: L.LatLngBounds; margin: number; maxZoom?: number } | null = null;
   private zoomStartedByThePage = false;
 
@@ -268,6 +326,7 @@ export class MapPage {
     effect(() => this.drawProviders());
     effect(() => this.drawLogisticsAndConsumers());
     effect(() => this.drawNodes());
+    effect(() => this.drawDesignRisks());
     effect(() => this.drawMapArt());
     effect(() => this.holdToMapArt());
     effect(() => this.fitToHighlighted());
@@ -314,6 +373,7 @@ export class MapPage {
     this.providerLayer.addTo(this.map);
     this.machineLayer.addTo(this.map);
     this.shownLayer.addTo(this.map);
+    this.designRiskLayer.addTo(this.map);
     this.focusLayer.addTo(this.map);
     this.map.setView([0, 0], -3);
     sizeNodes();
@@ -332,6 +392,7 @@ export class MapPage {
     this.drawProviders();
     this.drawLogisticsAndConsumers();
     this.drawNodes();
+    this.drawDesignRisks();
     this.drawMapArt();
     this.focusOnBuildable();
   }
@@ -683,6 +744,14 @@ export class MapPage {
     return this.names.building(className);
   }
 
+  protected pieceName(piece: string): string {
+    return this.riskNames().piece(piece);
+  }
+
+  protected machineSummary(machines: DesignRiskMachine[]): string {
+    return machineSummary(machines, this.riskNames().building);
+  }
+
   protected itemName(item: string): string {
     return this.names.item(item);
   }
@@ -706,7 +775,9 @@ export class MapPage {
   }
 
   private drawNodes(): void {
-    const nodes = shownNodes(loaded(this.nodes) ?? [], this.hiddenNodes.hidden());
+    const nodes = this.showsNodes()
+      ? shownNodes(loaded(this.nodes) ?? [], this.hiddenNodes.hidden())
+      : [];
     const takers = nodeTakers(loaded(this.world)?.providers ?? []);
     if (!this.map) return;
 
@@ -746,6 +817,42 @@ export class MapPage {
             `<br>${positionInMetres(node.position)}`,
         )
         .addTo(this.nodeLayer);
+    }
+  }
+
+  protected toggleOnTheMap(kind: DesignRiskKind): void {
+    this.unticked.update((unticked) => {
+      const next = new Set(unticked);
+      if (!next.delete(kind)) next.add(kind);
+      return next;
+    });
+  }
+
+  private drawDesignRisks(): void {
+    const risks = this.risksOnTheMap();
+    const titles = new Map(
+      (loaded(this.designRisks)?.kinds ?? []).map((kind) => [kind.kind, kind.title]),
+    );
+    const names = this.riskNames();
+    if (!this.map) return;
+
+    this.designRiskLayer.clearLayers();
+    for (const risk of risks) {
+      const { colour, offset } = designRiskLooks[risk.kind];
+      const title = titles.get(risk.kind) ?? risk.kind;
+      L.marker([-risk.position.y, risk.position.x], {
+        icon: L.divIcon({
+          html: `<span style="background-color: ${colour}"></span>`,
+          className: 'design-risk',
+          iconSize: [DesignRiskDot, DesignRiskDot],
+          iconAnchor: [DesignRiskDot / 2 - offset[0], DesignRiskDot / 2 - offset[1]],
+        }),
+        title,
+      })
+        .bindPopup(designRiskPopup(risk, title, names), {
+          autoPanPaddingTopLeft: [AutoPanMargin, ClearOfTheAreaButton],
+        })
+        .addTo(this.designRiskLayer);
     }
   }
 

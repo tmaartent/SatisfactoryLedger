@@ -42,8 +42,16 @@ internal static class SnapshotDesignRisks
             [
                 .. Enum.GetValues<DesignRiskKind>().Select(kind =>
                 {
-                    (string title, string summary, string pages) = DesignRiskTexts.Of(kind);
-                    return new DesignRiskKindResponse(kind, title, summary, pages, report.Risks.Count(risk => risk.Kind == kind), !report.Unchecked.Contains(kind));
+                    DesignRiskText text = DesignRiskTexts.Of(kind);
+                    bool isChecked = !report.Unchecked.TryGetValue(kind, out KnownPipeFacts missing);
+                    return new DesignRiskKindResponse(
+                        kind,
+                        text.Title,
+                        text.Summary,
+                        text.Pages,
+                        report.Risks.Count(risk => risk.Kind == kind),
+                        isChecked,
+                        isChecked ? null : DesignRiskTexts.NotCheckedBecause(missing));
                 }),
             ]);
     }
@@ -166,15 +174,15 @@ internal static class SnapshotDesignRisks
     private static DesignRiskNumber ToResponse(Domain.Pipes.DesignRiskNumber number) => number switch
     {
         { PerMinute: { } rate } => new DesignRiskNumber(number.Name, rate.ToDouble(), "m³/min"),
-        { Count: { } count } => new DesignRiskNumber(number.Name, count, "pieces"),
+        { Count: { } count } => new DesignRiskNumber(number.Name, count, count == 1 ? "piece" : "pieces"),
         { Metres: { } metres } => new DesignRiskNumber(number.Name, Math.Round(metres, 1), "m"),
         _ => throw new ArgumentOutOfRangeException(nameof(number), number, "A number with neither a rate nor a count."),
     };
 
-    private static DesignRiskPosition? PositionOf(BuildableDocument piece) =>
+    private static DesignRiskPosition PositionOf(BuildableDocument piece) =>
         (piece.Curve is { Count: > 0 } curve ? curve[curve.Count / 2].Location : piece.Position) is { } at
             ? new DesignRiskPosition(at.X / CentimetresPerMetre, at.Y / CentimetresPerMetre, at.Z / CentimetresPerMetre)
-            : null;
+            : throw new InvalidOperationException($"The pipe piece {piece.Id} has no place in the world.");
 
     private static PipePart PartOf(BuildableDocument piece, bool carriesGas) => new(
         BuildableId.Of(piece.Id),

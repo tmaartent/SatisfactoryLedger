@@ -5,6 +5,8 @@ using System.Text.Json.Serialization;
 using SatisfactoryLedger.Catalog;
 using SatisfactoryLedger.World;
 
+using Microsoft.OpenApi;
+
 using Scalar.AspNetCore;
 
 using Wolverine;
@@ -16,7 +18,15 @@ builder.AddCatalogModule();
 builder.AddWorldModule();
 
 builder.Services.AddProblemDetails();
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options => options.AddDocumentTransformer((document, _, _) =>
+{
+    foreach (OpenApiSchema schema in document.Components?.Schemas?.Values.OfType<OpenApiSchema>() ?? [])
+    {
+        schema.Enum = schema.Enum?.Where(value => value is not null).ToList();
+    }
+
+    return Task.CompletedTask;
+}));
 
 builder.Services.ConfigureHttpJsonOptions(options =>
 {

@@ -1827,8 +1827,7 @@
         "enum": [
           "optimal",
           "feasible",
-          "notFound",
-          null
+          "notFound"
         ]
       },
       "ArrangementRequest": {
@@ -2399,7 +2398,8 @@
           "summary",
           "pages",
           "count",
-          "checked"
+          "checked",
+          "notCheckedBecause"
         ],
         "type": "object",
         "properties": {
@@ -2421,6 +2421,12 @@
           },
           "checked": {
             "type": "boolean"
+          },
+          "notCheckedBecause": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -2507,14 +2513,7 @@
             "type": "string"
           },
           "position": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/DesignRiskPosition"
-              }
-            ]
+            "$ref": "#/components/schemas/DesignRiskPosition"
           },
           "machines": {
             "type": "array",
@@ -4287,8 +4286,7 @@
       "SecondaryOutputPlacement": {
         "enum": [
           "comesLast",
-          "sharesEvenly",
-          null
+          "sharesEvenly"
         ]
       },
       "SnapshotCounts": {

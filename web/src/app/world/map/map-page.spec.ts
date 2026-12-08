@@ -5,11 +5,14 @@ import { Router, provideRouter } from '@angular/router';
 import { Api } from '../../api/api';
 import { getMapArt } from '../../api/fn/catalog/get-map-art';
 import { getArrangements } from '../../api/fn/world/get-arrangements';
+import { getDesignRisks } from '../../api/fn/world/get-design-risks';
 import { getResourceNodes } from '../../api/fn/catalog/get-resource-nodes';
 import { getSnapshot } from '../../api/fn/world/get-snapshot';
 import { getWorldMap } from '../../api/fn/world/get-world-map';
 import { traceFactories } from '../../api/fn/world/trace-factories';
 import { ArrangementSummary } from '../../api/models/arrangement-summary';
+import { DesignRiskKindResponse } from '../../api/models/design-risk-kind-response';
+import { DesignRisksResponse } from '../../api/models/design-risks-response';
 import { FactoryTrace } from '../../api/models/factory-trace';
 import { CatalogNames } from '../../shared/catalog-names';
 import { Sidebar } from '../../sidebar/sidebar';
@@ -84,6 +87,80 @@ const run = (id: string, requestedAt: string, unroutedBelts = 0): ArrangementSum
   placements: 1,
   lastResortCrossings: 0,
 });
+
+const kind = (
+  of: DesignRiskKindResponse['kind'],
+  title: string,
+  count: number,
+  summary = '',
+  pages = 'p. 5',
+): DesignRiskKindResponse => ({
+  kind: of,
+  title,
+  summary,
+  pages,
+  count,
+  checked: true,
+  notCheckedBecause: null,
+});
+
+const designRisks: DesignRisksResponse = {
+  risks: [
+    {
+      kind: 'pumpWithoutPower',
+      piece: 'pump-1',
+      position: { x: 0, y: 70, z: 0 },
+      machines: [
+        { id: 'blender-1', className: 'Build_Blender_C', recipe: null },
+        { id: 'blender-2', className: 'Build_Blender_C', recipe: null },
+        { id: 'extractor-1', className: 'Build_WaterPump_C', recipe: null },
+      ],
+      unconnected: false,
+      numbers: [{ name: 'pipes only unpowered pumps lift', value: 3, unit: 'pieces' }],
+      placement: null,
+    },
+    {
+      kind: 'pumpWithoutPower',
+      piece: 'pump-2',
+      position: { x: 0, y: 80, z: 0 },
+      machines: [],
+      unconnected: true,
+      numbers: [{ name: 'pipes only unpowered pumps lift', value: 1, unit: 'piece' }],
+      placement: null,
+    },
+    {
+      kind: 'secondaryOutputNotAtTheBottom',
+      piece: 'pipe-1',
+      position: { x: 45, y: 0, z: 0 },
+      machines: [{ id: 'refinery-1', className: 'Build_OilRefinery_C', recipe: null }],
+      unconnected: false,
+      numbers: [{ name: 'above the lowest other source', value: 1.5, unit: 'm' }],
+      placement: 'comesLast',
+    },
+  ],
+  kinds: [
+    kind(
+      'pumpWithoutPower',
+      'A pump without power',
+      2,
+      'An unpowered pump lifts nothing.',
+      'pp. 5, 7',
+    ),
+    {
+      ...kind('bufferOnAGasLine', 'A fluid buffer on a gas line', 0),
+      checked: false,
+      notCheckedBecause: "The snapshot doesn't say which fluids are gases.",
+    },
+    kind('nearTheLimit', 'Near the limit', 0),
+    kind(
+      'secondaryOutputNotAtTheBottom',
+      'A secondary output not at the bottom',
+      1,
+      'It should come in lowest.',
+      'p. 16',
+    ),
+  ],
+};
 
 async function render(
   id?: string,
@@ -187,6 +264,22 @@ async function render(
             position: { x: 0, y: 4000, z: 0 },
             yaw: 0,
           },
+          {
+            id: 'pump-1',
+            className: 'Build_PipelinePump_C',
+            contents: null,
+            isGenerator: false,
+            position: { x: 0, y: 7000, z: 0 },
+            yaw: 0,
+          },
+          {
+            id: 'pump-2',
+            className: 'Build_PipelinePumpMk2_C',
+            contents: null,
+            isGenerator: false,
+            position: { x: 0, y: 8000, z: 0 },
+            yaw: 0,
+          },
         ],
         consumers: [
           {
@@ -211,6 +304,7 @@ async function render(
     ],
     [traceFactories, traces],
     [getArrangements, runs],
+    [getDesignRisks, designRisks],
   ]);
   const api = {
     invoke: vi.fn((fn: unknown) =>
@@ -461,8 +555,231 @@ describe('the world map of a snapshot', () => {
     expect(entries[0].querySelector('a')?.getAttribute('href')).toContain('focus=platform-1');
   });
 
+  describe('the Pipe design tab: the design risks by kind (BR-A24)', () => {
+    const sections = (tabs: HTMLElement) => [
+      ...tabs.querySelectorAll('.pipe-design details:not(.quiet)'),
+    ];
+    const quiet = (tabs: HTMLElement) => [...tabs.querySelectorAll('.pipe-design details.quiet')];
+    const heading = (section: Element) =>
+      [...section.querySelectorAll('summary > *')]
+        .map((part) => part.textContent?.trim())
+        .filter(Boolean)
+        .join(' ');
+
+    it("lists the snapshot's design risks under their kind, each kind folding open with the manual's summary and pages", async () => {
+      const { tabs, open } = await render('s1');
+
+      await open('Pipe design');
+
+      expect(sections(tabs).map(heading)).toEqual([
+        'A pump without power · 1',
+        'A secondary output not at the bottom · 1',
+      ]);
+      const about = sections(tabs)[0].querySelector('.about')?.textContent;
+      expect(about).toContain('An unpowered pump lifts nothing.');
+      expect(about).toContain('Pipeline Manual, pp. 5, 7');
+    });
+
+    it('lists the kinds checked without a risk greyed out below the kinds with risks, and the kinds not checked below them', async () => {
+      const { tabs, open } = await render('s1');
+
+      await open('Pipe design');
+
+      const headings = [...tabs.querySelectorAll('.pipe-design details')].map(heading);
+      expect(headings).toEqual([
+        'A pump without power · 1',
+        'A secondary output not at the bottom · 1',
+        'Near the limit · 0',
+        'A fluid buffer on a gas line · not checked',
+      ]);
+      expect(quiet(tabs).map(heading)).toEqual(headings.slice(2));
+    });
+
+    it('says why a kind was not checked, never counting it as 0', async () => {
+      const { tabs, open } = await render('s1');
+
+      await open('Pipe design');
+
+      const notChecked = quiet(tabs)[1];
+      expect(notChecked.textContent).toContain("The snapshot doesn't say which fluids are gases.");
+      expect(notChecked.querySelector('summary')?.textContent).not.toContain('0');
+    });
+
+    it("names each risk's piece and the machines on its network, with its numbers and their units", async () => {
+      const { tabs, open } = await render('s1');
+
+      await open('Pipe design');
+
+      const [pump, output] = sections(tabs).map((section) => section.querySelector('li')!);
+      expect(pump.querySelector('a')?.textContent?.trim()).toBe('Build_PipelinePump_C');
+      expect(pump.textContent).toContain('Build_Blender_C ×2, Build_WaterPump_C');
+      expect(pump.textContent).toContain('pipes only unpowered pumps lift: 3 pieces');
+      expect(output.querySelector('a')?.textContent?.trim()).toBe('Build_Pipeline_C');
+      expect(output.textContent).toContain('above the lowest other source: 1.5 m');
+      expect(output.textContent).toContain('comes last');
+    });
+
+    it('links each risk to its piece on the map', async () => {
+      const { tabs, open } = await render('s1');
+
+      await open('Pipe design');
+
+      expect(
+        [...tabs.querySelectorAll('.pipe-design li a')].map((link) => link.getAttribute('href')),
+      ).toEqual([expect.stringContaining('focus=pump-1'), expect.stringContaining('focus=pipe-1')]);
+    });
+
+    it('hides the risks on an unconnected network until the switch shows them, and counts only what it lists', async () => {
+      const { fixture, tabs, open } = await render('s1');
+      await open('Pipe design');
+      const shown = () => tabs.querySelector('.pipe-design .shown')?.textContent?.trim();
+      expect(shown()).toBe('2 shown.');
+
+      tabs.querySelector<HTMLInputElement>('.pipe-design .unconnected input')!.click();
+      await fixture.whenStable();
+
+      expect(shown()).toBe('3 shown.');
+      expect(heading(sections(tabs)[0])).toBe('A pump without power · 2');
+      expect(sections(tabs)[0].textContent).toContain('no machines');
+    });
+
+    it('follows the snapshot the map shows', async () => {
+      const { fixture, api } = await render('s1');
+
+      fixture.componentRef.setInput('id', 's2');
+      await fixture.whenStable();
+
+      expect(api.invoke).toHaveBeenCalledWith(getDesignRisks, { id: 's2' });
+    });
+  });
+
+  describe('the design risks on the map, while the Pipe design tab is open (BR-A24)', () => {
+    const markers = (element: HTMLElement) => [
+      ...element.querySelectorAll<HTMLElement>('.leaflet-marker-pane .design-risk'),
+    ];
+    const tick = (tabs: HTMLElement, title: string) =>
+      [...tabs.querySelectorAll('.pipe-design details')]
+        .find((section) => section.querySelector('summary strong')?.textContent?.trim() === title)!
+        .querySelector<HTMLInputElement>('summary input[type="checkbox"]')!;
+
+    it('puts one marker per listed risk on the map only while the tab is open', async () => {
+      const { element, open } = await render('s1');
+      expect(markers(element)).toEqual([]);
+
+      await open('Pipe design');
+      expect(markers(element).length).toBe(2);
+
+      await open('Info');
+      expect(markers(element)).toEqual([]);
+    });
+
+    it("colours each marker in its kind's colour, the colour of the kind's dot in the tab", async () => {
+      const { element, tabs, open } = await render('s1');
+
+      await open('Pipe design');
+
+      const colours = markers(element).map(
+        (marker) => marker.querySelector<HTMLElement>('span')?.style.backgroundColor,
+      );
+      const dots = [...tabs.querySelectorAll<HTMLElement>('.pipe-design summary .dot')]
+        .slice(0, 2)
+        .map((dot) => dot.style.backgroundColor);
+      expect(colours).toEqual(dots);
+      expect(colours[0]).not.toBe(colours[1]);
+      expect(colours[0]).not.toBe('');
+    });
+
+    it("nudges each marker by its kind's own offset, so two risks on one pipe sit side by side", async () => {
+      const { element, open } = await render('s1');
+
+      await open('Pipe design');
+
+      const [pump, output] = markers(element).map(
+        (marker) => `${marker.style.marginLeft} ${marker.style.marginTop}`,
+      );
+      expect(pump).not.toBe(output);
+    });
+
+    it("leaves a hidden unconnected network's risks off the map", async () => {
+      const { fixture, element, tabs, open } = await render('s1');
+      await open('Pipe design');
+
+      tabs.querySelector<HTMLInputElement>('.pipe-design .unconnected input')!.click();
+      await fixture.whenStable();
+
+      expect(markers(element).length).toBe(3);
+    });
+
+    it('takes a kind off the map when it is unticked, and brings it back when ticked', async () => {
+      const { fixture, element, tabs, open } = await render('s1');
+      await open('Pipe design');
+      expect(tick(tabs, 'A pump without power').checked).toBe(true);
+
+      tick(tabs, 'A pump without power').click();
+      await fixture.whenStable();
+      expect(markers(element).length).toBe(1);
+
+      tick(tabs, 'A pump without power').click();
+      await fixture.whenStable();
+      expect(markers(element).length).toBe(2);
+    });
+
+    it('opens a popup with the kind, the piece, the machines and the numbers with their units', async () => {
+      const { fixture, element, open } = await render('s1');
+      await open('Pipe design');
+
+      markers(element)[0].click();
+      await fixture.whenStable();
+
+      const popup = element.querySelector('.leaflet-popup-content')?.textContent;
+      expect(popup).toContain('A pump without power');
+      expect(popup).toContain('Build_PipelinePump_C');
+      expect(popup).toContain('Build_Blender_C ×2, Build_WaterPump_C');
+      expect(popup).toContain('pipes only unpowered pumps lift: 3 pieces');
+    });
+  });
+
+  describe('the resource nodes, on the map only under their own tab and under Arrangements', () => {
+    it('leaves the resource nodes off the map under the overview of its findings', async () => {
+      const { element } = await render('s1');
+
+      expect(element.querySelector('.node-pin')).toBeNull();
+    });
+
+    it('draws the resource nodes under their own tab, and takes them off again under another', async () => {
+      const { element, open } = await render('s1');
+
+      await open('Resource nodes');
+      expect(element.querySelector('.node-pin')).not.toBeNull();
+
+      await open('Unused supply');
+      expect(element.querySelector('.node-pin')).toBeNull();
+    });
+
+    it('draws the resource nodes under Arrangements: they explain where a proposal places a factory (BR-O1)', async () => {
+      const { element, open } = await render('s1');
+
+      await open('Arrangements');
+
+      expect(element.querySelector('.node-pin')).not.toBeNull();
+    });
+
+    it('keeps a kind of node hidden by its switch under Arrangements too', async () => {
+      const { fixture, element, tabs, open } = await render('s1');
+      await open('Resource nodes');
+      tabs.querySelector<HTMLButtonElement>('.node-kinds button.kind')!.click();
+      await fixture.whenStable();
+      expect(element.querySelector('.node-pin')).toBeNull();
+
+      await open('Arrangements');
+
+      expect(element.querySelector('.node-pin')).toBeNull();
+    });
+  });
+
   it('draws a pin for a resource node a miner stands on too, saying what stands on it', async () => {
-    const { element } = await render('s1');
+    const { element, open } = await render('s1');
+    await open('Resource nodes');
 
     const pin = element.querySelector<HTMLElement>('.node-pin');
     expect(pin?.querySelector('.node-marker img')?.getAttribute('src')).toBe(
@@ -511,6 +828,7 @@ describe('the world map of a snapshot', () => {
       [...tabs.querySelectorAll('.rail button')].map((b) => b.getAttribute('aria-label')),
     ).toEqual([
       'Info',
+      'Pipe design',
       'Factories',
       'Arrangements',
       'Unused supply',

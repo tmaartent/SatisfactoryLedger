@@ -20,7 +20,7 @@ run() {
     echo "ok   $name  $(grep -E -o 'Tests +[0-9]+ passed[^|]*|Passed! +- Failed: +[0-9]+, Passed: +[0-9]+|[0-9]+ passed|[0-9]+ skipped' "$log" | tr '\n' ' ' | head -c 160)"
   else
     echo "FAIL $name  (full log: $log)"
-    grep -E -i -n 'fail|error|expected|received' "$log" | grep -v -E 'Failed: +0|0 failed' | head -40
+    grep -E -v '^\[[0-9]+/[0-9]+\]' "$log" | grep -E -i -n 'fail|error|expected|received|^ +[0-9]+\) ' | grep -v -E 'Failed: +0|0 failed' | head -40
     status=1
   fi
 }
@@ -29,10 +29,11 @@ web() {
   run web-test bash -c 'cd web && npm test --silent -- --watch=false'
   run web-lint bash -c 'cd web && npm run -s lint'
   run web-typecheck bash -c 'cd web && npm run -s typecheck'
+  local before after
+  before=$(cd "$root" && git diff --stat -- web | tail -1)
   run web-format bash -c 'cd web && npm run -s format'
-  local changed
-  changed=$(cd "$root" && git status --porcelain -- web | wc -l)
-  [ "$changed" -eq 0 ] || echo "note web has $changed changed files after format; commit them"
+  after=$(cd "$root" && git diff --stat -- web | tail -1)
+  [ "$before" = "$after" ] || echo "note format changed files in web; commit them"
 }
 
 e2e() {
@@ -43,7 +44,7 @@ e2e() {
 dotnet_checks() {
   run dotnet-build dotnet build SatisfactoryLedger.slnx -v q -nologo
   if [ -n "${1:-}" ]; then
-    run dotnet-test dotnet test SatisfactoryLedger.slnx --no-build -v q --nologo --filter "$1"
+    run dotnet-test dotnet test SatisfactoryLedger.slnx --no-build -v q --nologo --filter "$1" --ignore-exit-code 8
   else
     run dotnet-test dotnet test SatisfactoryLedger.slnx --no-build -v q --nologo
   fi

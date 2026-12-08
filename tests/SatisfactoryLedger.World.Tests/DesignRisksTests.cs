@@ -139,7 +139,7 @@ public class DesignRisksTests
         DesignRiskResponse pump = PumpOf("6 Wrong");
 
         var lifted = Assert.Single(pump.Numbers);
-        Assert.Equal(("pipes only unpowered pumps lift", 1.0), (lifted.Name, lifted.Value));
+        Assert.Equal(("pipes only unpowered pumps lift", 1.0, "piece"), (lifted.Name, lifted.Value, lifted.Unit));
     }
 
     [Theory]
@@ -248,12 +248,35 @@ public class DesignRisksTests
     }
 
     [Fact]
+    public void A_kind_not_checked_says_which_fact_the_snapshot_lacks()
+    {
+        DesignRisksResponse report = SnapshotDesignRisks.For(ImportedInVersion15());
+
+        Assert.Equal(
+            "The snapshot doesn't say which pumps have power or which way its valves point: import the save again to check this.",
+            Assert.Single(report.Kinds, kind => kind.Kind == DesignRiskKind.SplitWithAnUnlimitedBranch).NotCheckedBecause);
+        Assert.Null(Assert.Single(report.Kinds, kind => kind.Kind == DesignRiskKind.NearTheLimit).NotCheckedBecause);
+    }
+
+    [Fact]
     public void A_design_risk_says_where_its_piece_stands_in_metres()
     {
         DesignRiskResponse pump = PumpOf("6 Wrong");
         PositionDocument stands = PipeTestWorld.Document.Buildables.Single(buildable => buildable.Id == pump.Piece).Position!;
 
         Assert.Equal(new DesignRiskPosition(stands.X / 100, stands.Y / 100, stands.Z / 100), pump.Position);
+    }
+
+    [Fact]
+    public void A_design_risk_on_a_piece_with_no_place_in_the_world_fails_loudly()
+    {
+        string pump = PumpOf("6 Wrong").Piece;
+        SnapshotDocument placeless = PipeTestWorld.Document with
+        {
+            Buildables = [.. PipeTestWorld.Document.Buildables.Select(buildable => buildable.Id == pump ? buildable with { Position = null } : buildable)],
+        };
+
+        Assert.Throws<InvalidOperationException>(() => SnapshotDesignRisks.For(placeless));
     }
 
     private static SnapshotDocument ImportedInVersion15() => PipeTestWorld.Document with
