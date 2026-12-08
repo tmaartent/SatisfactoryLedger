@@ -17,7 +17,7 @@ internal static class PipeTestWorld
         return SaveFileReader.Read(file);
     });
 
-    private static readonly CatalogCopy Catalog = TestWorldSnapshot.Catalog with
+    internal static readonly CatalogCopy Catalog = TestWorldSnapshot.Catalog with
     {
         Recipes =
         [
