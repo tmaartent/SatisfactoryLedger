@@ -18,8 +18,9 @@ for name in $names; do
   [ -n "$(find "$shots" -name "$name.png" 2> /dev/null)" ] || { echo "no screenshot $name.png in $shots: run check.sh e2e first" >&2; exit 1; }
 done
 # A near-duplicate is refused: one shot per view that looks different (skill page-evidence). The limit is the share of
-# pixels that must differ on at least one device, calibrated on PR #210's shots; EVIDENCE_ALIKE_LIMIT overrides it.
-if ! alike=$(cd "$root/web" && node e2e/evidence-alike.mjs "$shots" "${EVIDENCE_ALIKE_LIMIT:-5}" $names); then
+# pixels that must differ on at least one device, inside the boxes of the elements evidence() was given (else the whole
+# screen); calibrated on PR #210's shots, EVIDENCE_ALIKE_LIMIT overrides it.
+if ! alike=$(cd "$root/web" && node e2e/evidence-alike.mjs "$shots" "${EVIDENCE_ALIKE_LIMIT:-7}" $names); then
   echo "near-duplicate screenshots; merge each pair into one evidence() call, or give it a view that differs:" >&2
   echo "$alike" >&2
   exit 1
