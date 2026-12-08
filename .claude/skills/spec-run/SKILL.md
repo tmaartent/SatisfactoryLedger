@@ -21,9 +21,10 @@ Implement ticket #<n> of spec #<spec>, repo tmaartent/SatisfactoryLedger (`gh is
 Read CLAUDE.md, CODING_STANDARDS.md and the notes at <notes path>; read only the file ranges the notes point to.
 1. `scripts/agent/worktree-setup.sh feat/<n>-<slug> <integration branch>`
 2. Skill `mattpocock-skills:tdd`. In the loop use skill `check` (`check.sh spec <path>` / `check.sh dotnet <filter>`), never the full suites.
-3. Step log docs/guide/log/<NN>-<slug>.md; quirks into docs/guide/primer.md. Name technical choices under "Technical choices to overrule".
-4. `scripts/agent/check.sh all`, then commit (Conventional Commits, no AI attribution; from PowerShell `git commit -F <file>`).
-5. `git fetch origin && git merge origin/<integration branch>`, then `check.sh all` again if the merge brought anything.
+3. A visible change: skill `page-evidence` (a Playwright page test with a screenshot for each feature).
+4. Step log docs/guide/log/<NN>-<slug>.md; quirks into docs/guide/primer.md. Name technical choices under "Technical choices to overrule".
+5. `scripts/agent/check.sh all`, then commit (Conventional Commits, no AI attribution; from PowerShell `git commit -F <file>`).
+6. `git fetch origin && git merge origin/<integration branch>`, then `check.sh all` again if the merge brought anything.
 Report in under 15 lines: branch, commits, check results, choices named.
 ```
 
@@ -36,6 +37,10 @@ scripts/agent/merge-ticket.sh <ticket branch> <integration branch>
 ```
 
 Exit 0 prints the new tip. Exit 2 lists the conflicting files and changes nothing: send the implementer back (`SendMessage`) to merge the integration branch and resolve them. After the first merge, open the draft PR with skill `mattpocock-skills:pr`, closing the spec and every ticket.
+
+## Evidence
+
+For a visible change, after the last merge, follow skill `page-evidence`, **The PR's evidence**, on the integration branch.
 
 ## Cleanup
 

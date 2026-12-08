@@ -36,6 +36,7 @@ web() {
 }
 
 e2e() {
+  rm -rf "$root/web/e2e/evidence"
   run e2e bash -c 'cd web && npm run -s e2e -- --reporter=line'
 }
 
