@@ -249,6 +249,10 @@ Something the analysis reports about a snapshot, with where it stands in the gam
 **Design Risk**:
 A pattern in a pipe network that the Pipeline Manual says will fail, named by a title, a summary of the manual's advice and its page, whether or not it fails in this snapshot. Not a **Finding**: a finding says how the snapshot runs.
 
+**Needless Part**:
+A part of a pipe network that the Pipeline Manual says does nothing where it's built: it costs a build or power and changes nothing about how the network runs, like a pump on a gas line, or a pump the fluid reaches past without, within the design **head lift**. Not a **Design Risk**: nothing fails.
+_Avoid_: waste (a generator's byproduct), wasted pump
+
 **Unconnected** (network):
 A pipe network with no machine or extractor on it, only stations, buffers and pipes, like an unused blueprint's. Its design risks are still found, and shown apart.
 _Avoid_: unfed (a station can feed a network that has nothing built on it yet)
