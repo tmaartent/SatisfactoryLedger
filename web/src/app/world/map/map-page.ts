@@ -99,6 +99,8 @@ const GridExtent = { from: -5000, to: 5000 };
 const MinZoomWithoutMapPicture = -4;
 const SmallestAreaSideCentimetres = 200;
 const DesignRiskDot = 10;
+const AutoPanMargin = 5;
+const ClearOfTheAreaButton = 64;
 
 @Component({
   selector: 'app-map-page',
@@ -839,7 +841,9 @@ export class MapPage {
         }),
         title,
       })
-        .bindPopup(this.designRiskPopup(risk, title))
+        .bindPopup(this.designRiskPopup(risk, title), {
+          autoPanPaddingTopLeft: [AutoPanMargin, ClearOfTheAreaButton],
+        })
         .addTo(this.designRiskLayer);
     }
   }

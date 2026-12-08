@@ -49,6 +49,24 @@ async function uncoverTheMap(page: Page): Promise<void> {
     await page.getByRole('button', { name: 'Collapse the sidebar' }).click();
 }
 
+const LeafletInertiaWindow = 100;
+
+async function panBack(page: Page, marker: Locator, was: { x: number; y: number }): Promise<void> {
+  const now = (await marker.boundingBox())!;
+  const map = (await page.locator('.map').boundingBox())!;
+  if (Math.hypot(now.x - was.x, now.y - was.y) < 1) return;
+  const [x, y] = [map.x + map.width / 4, map.y + map.height / 4];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + was.x - now.x, y + was.y - now.y, { steps: 8 });
+  await page.waitForTimeout(LeafletInertiaWindow);
+  await page.mouse.up();
+  await expect(async () => {
+    const back = (await marker.boundingBox())!;
+    expect(Math.hypot(back.x - was.x, back.y - was.y)).toBeLessThan(2);
+  }).toPass();
+}
+
 async function nearest(page: Page, to: Locator, title: string): Promise<Locator> {
   const from = (await to.boundingBox())!;
   const all = markers(page, title);
@@ -167,8 +185,9 @@ test.describe('the Pipe design tab (BR-A24)', () => {
     expect(Math.hypot(one.x - other.x, one.y - other.y)).toBeGreaterThanOrEqual(one.width);
     await pump.click();
     await popupOpens(page, 'A pump without power');
-    await page.locator('.leaflet-popup-close-button').dispatchEvent('click');
+    await page.locator('.leaflet-popup-close-button').click();
     await expect(page.locator('.leaflet-popup')).toHaveCount(0);
+    await panBack(page, pump, one);
     await pipe.click();
     await popupOpens(page, 'A feed pipe below the input');
     await evidence(page, 'two-risks-one-pipe');
