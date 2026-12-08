@@ -51,12 +51,12 @@ export function inArea(position: Position, area: Area): boolean {
   );
 }
 
-export function riskAt({ position: { x, y, z } }: DesignRiskResponse): Position {
+export function riskInCentimetres({ position: { x, y, z } }: DesignRiskResponse): Position {
   return { x: x * 100, y: y * 100, z: z * 100 };
 }
 
 export function risksStandingIn(risks: DesignRiskResponse[], area: Area): DesignRiskResponse[] {
-  return risks.filter((risk) => inArea(riskAt(risk), area));
+  return risks.filter((risk) => inArea(riskInCentimetres(risk), area));
 }
 
 export function curveInArea(curve: CurvePointDocument[], area: Area): boolean {

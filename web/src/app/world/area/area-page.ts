@@ -54,14 +54,13 @@ import {
   statusLabels,
   MachineStatus,
 } from '../map/map-model';
-import { boxGeometry } from './box-geometry';
+import { boxGeometry, tubeGeometry } from './box-geometry';
 import {
   Area,
   areaAround,
   buildingBoxes,
   curveInArea,
   inArea,
-  riskAt,
   risksStandingIn,
   attachmentArrows,
   sampleCurve3d,
@@ -69,9 +68,9 @@ import {
   tubeColour,
 } from './area-model';
 import { disposeGeometry, ScreenPoint, Stage } from '../stage/stage';
-import { designRiskLooks, designRiskNames } from '../design-risks/design-risk-list';
+import { designRiskNames } from '../design-risks/design-risk-list';
 import { PipeDesignTab } from '../design-risks/pipe-design-tab';
-import { DesignRiskHighlight, DesignRiskHighlights } from './design-risk-highlights';
+import { designRiskHighlights, DesignRiskHighlights } from './design-risk-highlights';
 import { SidebarTab } from '../../sidebar/sidebar-tab';
 import { SidebarTabs } from '../../sidebar/sidebar-tabs';
 import { framingDistance, pointsToFrame } from './framing';
@@ -562,7 +561,7 @@ export class AreaPage {
       const key = `${tubeColour(conveyor, bottleneckIds)}:${base}:${faded(conveyor.id)}`;
       const group = tubes.get(key) ?? { conveyors: [], geometries: [] };
       group.conveyors.push(conveyor);
-      group.geometries.push(this.tube(conveyor, at, 0));
+      group.geometries.push(tubeGeometry(conveyor, at, 0));
       tubes.set(key, group);
     }
     for (const [key, { conveyors, geometries }] of tubes) {
@@ -605,7 +604,7 @@ export class AreaPage {
         !curveInArea(conveyor.curve, area)
       )
         continue;
-      tubes.push(this.tube(conveyor, at, 0.1));
+      tubes.push(tubeGeometry(conveyor, at, 0.1));
     }
     if (tubes.length > 0)
       this.previewLayer.add(new THREE.Mesh(mergeGeometries(tubes), this.ownedMaterial));
@@ -661,7 +660,7 @@ export class AreaPage {
     const middle = { x: (area.x0 + area.x1) / 2, y: (area.y0 + area.y1) / 2 };
     const at = (p: Position) => new THREE.Vector3(...toScene(p, middle));
     this.selectionLayer.add(
-      new THREE.Mesh(this.tube(conveyor, at, 0.15), this.highlightTubeMaterial),
+      new THREE.Mesh(tubeGeometry(conveyor, at, 0.15), this.highlightTubeMaterial),
     );
   }
 
@@ -673,48 +672,18 @@ export class AreaPage {
     const area = this.area();
     const middle = { x: (area.x0 + area.x1) / 2, y: (area.y0 + area.y1) / 2 };
     const at = (p: Position) => new THREE.Vector3(...toScene(p, middle));
-    const conveyors = new Map(world.conveyors.map((conveyor) => [conveyor.id, conveyor]));
-    const buildings = new Map(this.buildings().map((building) => [building.id, building]));
-    const footprints = new Map(
-      world.footprints.map((footprint): [string, FootprintDocument] => [footprint.id, footprint]),
-    );
-    const piece = (id: string): THREE.BufferGeometry | null => {
-      const conveyor = conveyors.get(id);
-      if (conveyor && conveyor.curve.length >= 2) return this.tube(conveyor, at, 0.25);
-      const building = buildings.get(id);
-      if (!building) return null;
-      return mergeGeometries(
-        buildingBoxes(building, footprints).map((box) => boxGeometry(box, at)),
-      );
-    };
     this.riskHighlights.show(
-      risks.map((risk): DesignRiskHighlight => ({
-        colour: designRiskLooks[risk.kind].colour,
-        piece: piece(risk.piece),
-        at: at(riskAt(risk)),
-        focused: risk === focused,
-      })),
+      designRiskHighlights(risks, focused, {
+        conveyors: world.conveyors,
+        buildings: this.buildings(),
+        footprints: world.footprints,
+        at,
+      }),
     );
     const bounds = this.riskHighlights.focusedBounds();
     if (bounds && this.stage && focused !== this.framedRisk)
       this.frameBox(this.stage, bounds, FocusedRiskMinimumAcrossMetres);
     this.framedRisk = bounds ? focused : null;
-  }
-
-  private tube(
-    conveyor: MapConveyor,
-    at: (p: Position) => THREE.Vector3,
-    extra: number,
-  ): THREE.TubeGeometry {
-    const points = sampleCurve3d(conveyor.curve).map(at);
-    const radius = (conveyor.kind === 'pipe' ? 0.45 : 0.3) + extra;
-    return new THREE.TubeGeometry(
-      new THREE.CatmullRomCurve3(points),
-      Math.max(2, points.length),
-      radius,
-      5,
-      false,
-    );
   }
 
   private applyCutOff(limit: number | null): void {
