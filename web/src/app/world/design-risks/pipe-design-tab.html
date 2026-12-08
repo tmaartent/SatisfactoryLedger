@@ -1,0 +1,63 @@
+<p class="muted">
+  What the Pipeline Manual says will fail here, whether or not it fails now. Lit up in the view
+  while this tab is open.
+</p>
+@if (found().length === 0) {
+  <p>No design risks stand here.</p>
+}
+<ul class="kinds">
+  @for (group of found(); track group.kind.kind) {
+    <li class="kind">
+      <div class="chip">
+        <input
+          type="checkbox"
+          [checked]="!unticked().has(group.kind.kind)"
+          (change)="toggle(group.kind.kind)"
+          [attr.aria-label]="'Light up ' + group.kind.title"
+        />
+        <button
+          type="button"
+          [attr.aria-expanded]="opened() === group.kind.kind"
+          (click)="open(group.kind.kind)"
+        >
+          <span class="dot" [style.background-color]="looks[group.kind.kind].colour"></span>
+          <span class="title">{{ group.kind.title }}</span>
+          <strong>{{ group.risks.length }}</strong>
+        </button>
+      </div>
+      @if (opened() === group.kind.kind) {
+        <p class="about">
+          {{ group.kind.summary }}
+          <span class="muted">Pipeline Manual, {{ group.kind.pages }}.</span>
+        </p>
+        <ul class="risks">
+          @for (risk of group.risks; track $index) {
+            <li class="risk">
+              <strong>{{ names().piece(risk.piece) }}</strong>
+              <span>
+                @for (number of risk.numbers; track number.name; let last = $last) {
+                  {{ numberText(number) }}{{ last ? '' : ' · ' }}
+                }
+                @if (risk.placement; as placement) {
+                  · {{ placementTexts[placement] }}
+                }
+              </span>
+              <span class="muted">{{ machines(risk) }}</span>
+            </li>
+          }
+        </ul>
+      }
+    </li>
+  }
+</ul>
+@if (nothingFound().length > 0) {
+  <p class="muted nothing-found">
+    Nothing found:
+    @for (kind of nothingFound(); track kind.kind; let last = $last) {
+      {{ kind.title }}{{ last ? '.' : ',' }}
+    }
+  </p>
+}
+@for (kind of notChecked(); track kind.kind) {
+  <p class="muted not-checked">{{ kind.title }} · not checked: {{ kind.notCheckedBecause }}</p>
+}

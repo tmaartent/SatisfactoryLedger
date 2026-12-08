@@ -1,0 +1,67 @@
+:host {
+  display: block;
+  padding: 4px 16px 16px;
+}
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+
+  button {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    padding: 4px 10px;
+    border: 1px solid var(--mat-sys-outline-variant);
+    border-radius: 16px;
+    color: inherit;
+    font: inherit;
+    background: var(--mat-sys-surface-container);
+    cursor: pointer;
+  }
+
+  button[aria-expanded='true'] {
+    background: var(--mat-sys-surface-container-high);
+  }
+}
+
+.dot {
+  flex: none;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 1px solid #000;
+  border-radius: 50%;
+}
+
+.about {
+  margin: 6px 0 4px 24px;
+}
+
+.risks {
+  padding-left: 24px;
+}
+
+.risk {
+  display: grid;
+  padding: 4px 6px;
+}
+
+.nothing-found,
+.not-checked {
+  margin: 12px 0 0;
+  font-size: 12px;
+}
