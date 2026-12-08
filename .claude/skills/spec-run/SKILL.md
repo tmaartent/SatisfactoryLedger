@@ -21,7 +21,7 @@ Implement ticket #<n> of spec #<spec>, repo tmaartent/SatisfactoryLedger (`gh is
 Read CLAUDE.md, CODING_STANDARDS.md and the notes at <notes path>; read only the file ranges the notes point to.
 1. `scripts/agent/worktree-setup.sh feat/<n>-<slug> <integration branch>`
 2. Skill `mattpocock-skills:tdd`. In the loop use skill `check` (`check.sh spec <path>` / `check.sh dotnet <filter>`), never the full suites.
-3. A visual change: in its page test, call `evidence(page, '<name>')` (web/e2e/test.ts) where the change shows; it saves a screenshot per device during the e2e run.
+3. A visual change: one e2e page test per feature the owner can see (a list, a toggle, a popup, a phone layout), each calling `evidence(page, '<feature>')` (web/e2e/test.ts) at the moment that shows it; the e2e run saves a screenshot per device.
 4. Step log docs/guide/log/<NN>-<slug>.md; quirks into docs/guide/primer.md. Name technical choices under "Technical choices to overrule".
 5. `scripts/agent/check.sh all`, then commit (Conventional Commits, no AI attribution; from PowerShell `git commit -F <file>`).
 6. `git fetch origin && git merge origin/<integration branch>`, then `check.sh all` again if the merge brought anything.
