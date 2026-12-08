@@ -261,6 +261,48 @@ button.active {
   }
 }
 
+.pipe-design {
+  padding: 4px 16px 16px;
+
+  .unconnected {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin: 6px 0 10px;
+    cursor: pointer;
+  }
+
+  details {
+    padding: 6px 0;
+    border-bottom: 1px solid rgb(128 128 128 / 25%);
+  }
+
+  summary {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  .about {
+    margin: 6px 0 4px 18px;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding: 5px 0 5px 18px;
+  }
+
+  li > a {
+    font-weight: 500;
+  }
+}
+
 .legend-toggle {
   display: none;
 }

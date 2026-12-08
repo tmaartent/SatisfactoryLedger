@@ -26,6 +26,7 @@ import { Api } from '../../api/api';
 import { getResourceNodes } from '../../api/fn/catalog/get-resource-nodes';
 import { analyseSnapshot } from '../../api/fn/world/analyse-snapshot';
 import { getArrangements } from '../../api/fn/world/get-arrangements';
+import { getDesignRisks } from '../../api/fn/world/get-design-risks';
 import { getSnapshot } from '../../api/fn/world/get-snapshot';
 import { getWorldMap } from '../../api/fn/world/get-world-map';
 import { traceFactories } from '../../api/fn/world/trace-factories';
@@ -39,6 +40,14 @@ import { holdToExtent } from './hold-to-extent';
 import { MapArt } from './map-art';
 import { removeMapWorkingAroundLeafletZoomTimer } from './leaflet-zoom-timer-workaround';
 import { HiddenNodes } from './hidden-nodes';
+import {
+  designRiskGroups,
+  listedRisks,
+  machineSummary,
+  numberText,
+  placementTexts,
+} from './design-risk-list';
+import { DesignRiskMachine } from '../../api/models/design-risk-machine';
 import { nodeKey, nodeKinds, Purities, shownNodes } from './node-filter';
 import { CatalogNames } from '../../shared/catalog-names';
 import { perMinute, percent, positionInMetres } from '../../shared/display';
@@ -145,6 +154,28 @@ export class MapPage {
     loader: ({ params }) => this.api.invoke(getArrangements, params),
   });
   protected readonly runSummary = runSummary;
+  protected readonly designRisks = resource({
+    params: () => this.snapshotParams(),
+    loader: ({ params }) => this.api.invoke(getDesignRisks, params),
+  });
+  protected readonly showUnconnected = signal(false);
+  protected readonly listedRisks = computed(() =>
+    listedRisks(loaded(this.designRisks), this.showUnconnected()),
+  );
+  protected readonly designRiskGroups = computed(() =>
+    designRiskGroups(loaded(this.designRisks), this.listedRisks()),
+  );
+  protected readonly numberText = numberText;
+  protected readonly placementTexts = placementTexts;
+  private readonly pieceClasses = computed(() => {
+    const world = loaded(this.world);
+    return new Map(
+      [...(world?.conveyors ?? []), ...(world?.logistics ?? [])].map((piece) => [
+        piece.id,
+        piece.className,
+      ]),
+    );
+  });
 
   readonly factory = input<string>();
   protected readonly factoryId = linkedSignal(() => this.factory() ?? null);
@@ -681,6 +712,15 @@ export class MapPage {
 
   protected buildingName(className: string): string {
     return this.names.building(className);
+  }
+
+  protected pieceName(piece: string): string {
+    const className = this.pieceClasses().get(piece);
+    return className ? this.names.building(className) : piece;
+  }
+
+  protected machineSummary(machines: DesignRiskMachine[]): string {
+    return machineSummary(machines, (className) => this.names.building(className));
   }
 
   protected itemName(item: string): string {

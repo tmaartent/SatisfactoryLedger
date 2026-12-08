@@ -148,6 +148,62 @@
     </section>
   </ng-template>
 
+  <ng-template appSidebarTab="pipe-design" label="Pipe design" icon="plumbing" [order]="-0.5">
+    <section class="pipe-design">
+      @if (designRisks.error(); as error) {
+        <p class="muted">The design risks couldn't be loaded: {{ problem(error) }}</p>
+      } @else if (designRisks.hasValue()) {
+        <p class="muted">
+          What the Pipeline Manual says will fail.
+          <span class="shown">{{ listedRisks().length }} shown.</span>
+        </p>
+        <label class="unconnected">
+          <input
+            type="checkbox"
+            [checked]="showUnconnected()"
+            (change)="showUnconnected.set(!showUnconnected())"
+          />
+          Show unconnected networks (no machine on them yet)
+        </label>
+        @for (group of designRiskGroups(); track group.kind.kind) {
+          <details>
+            <summary>
+              <strong>{{ group.kind.title }}</strong>
+              <span class="muted">· {{ group.risks.length }}</span>
+            </summary>
+            <p class="about">
+              {{ group.kind.summary }}
+              <span class="muted">Pipeline Manual, {{ group.kind.pages }}.</span>
+            </p>
+            <ul>
+              @for (risk of group.risks; track $index) {
+                <li>
+                  <a
+                    [routerLink]="[]"
+                    [queryParams]="{ focus: risk.piece }"
+                    queryParamsHandling="merge"
+                    >{{ pieceName(risk.piece) }}</a
+                  >
+                  <span class="muted"> · {{ machineSummary(risk.machines) }}</span>
+                  <div>
+                    @for (number of risk.numbers; track number.name; let last = $last) {
+                      {{ numberText(number) }}{{ last ? '' : ' · ' }}
+                    }
+                    @if (risk.placement; as placement) {
+                      <span class="muted"> · {{ placementTexts[placement] }}</span>
+                    }
+                  </div>
+                </li>
+              }
+            </ul>
+          </details>
+        }
+      } @else {
+        <mat-progress-bar mode="indeterminate" />
+      }
+    </section>
+  </ng-template>
+
   <ng-template appSidebarTab="factories" label="Factories" icon="factory">
     <nav class="factories" aria-label="Factories">
       @for (factory of factoryOptions(); track factory.factoryId) {

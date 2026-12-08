@@ -15628,6 +15628,176 @@
         ]
       }
     },
+    "GET /api/v1/world/snapshots/01a20f6e-dc08-7af2-bf47-c9c8cb1cf20e/design-risks": {
+      "status": 200,
+      "body": {
+        "risks": [
+          {
+            "kind": "feedPipeBelowTheInput",
+            "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_2147257019",
+            "position": {
+              "x": 2439.6549,
+              "y": -1941.5029000000002,
+              "z": 19.1073
+            },
+            "machines": [
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_Packager_C_2147260704",
+                "className": "Build_Packager_C",
+                "recipe": "Recipe_PackagedWater_C"
+              },
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147271168",
+                "className": "Build_WaterPump_C",
+                "recipe": null
+              }
+            ],
+            "unconnected": false,
+            "numbers": [
+              {
+                "name": "dips below the input",
+                "value": 2,
+                "unit": "m"
+              }
+            ],
+            "placement": null
+          },
+          {
+            "kind": "pumpWithoutPower",
+            "piece": "Persistent_Level:PersistentLevel.Build_PipelinePumpMk2_C_2147409672",
+            "position": {
+              "x": 2420.2403125,
+              "y": -1882.5690625,
+              "z": 16.291961669921875
+            },
+            "machines": [
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_FluidTruckStation_C_2147456504",
+                "className": "Build_FluidTruckStation_C",
+                "recipe": null
+              },
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147455764",
+                "className": "Build_WaterPump_C",
+                "recipe": null
+              },
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_2147387476",
+                "className": "Build_TrainDockingStationLiquid_C",
+                "recipe": null
+              }
+            ],
+            "unconnected": false,
+            "numbers": [
+              {
+                "name": "pipes only unpowered pumps lift",
+                "value": 8,
+                "unit": "pieces"
+              }
+            ],
+            "placement": null
+          }
+        ],
+        "kinds": [
+          {
+            "kind": "pumpWithoutPower",
+            "title": "A pump without power",
+            "summary": "An unpowered pump lifts nothing: past it, fluid reaches no higher than it already did.",
+            "pages": "pp. 5, 7",
+            "count": 1,
+            "checked": true
+          },
+          {
+            "kind": "pumpBuiltBackwards",
+            "title": "A pump built backwards",
+            "summary": "The pump pushes towards where the fluid comes from, not away from it.",
+            "pages": "p. 7",
+            "count": 0,
+            "checked": true
+          },
+          {
+            "kind": "valveBuiltBackwards",
+            "title": "A valve built backwards",
+            "summary": "The valve points towards where the fluid comes from, so its limit works the wrong way.",
+            "pages": "p. 10",
+            "count": 0,
+            "checked": true
+          },
+          {
+            "kind": "buffersInARow",
+            "title": "Buffers in a row",
+            "summary": "Fluid must pass through one buffer to reach the next. Put buffers side by side, not in a row.",
+            "pages": "p. 9",
+            "count": 0,
+            "checked": true
+          },
+          {
+            "kind": "splitWithAnUnlimitedBranch",
+            "title": "A split with an unlimited branch",
+            "summary": "Where a pipe splits, a branch without a valve takes what it can and starves the branches with one; or the valves together let through less than is put in.",
+            "pages": "p. 10",
+            "count": 0,
+            "checked": true
+          },
+          {
+            "kind": "nearTheLimit",
+            "title": "Near the limit",
+            "summary": "Fluid gets over this pipe, but only just: a little higher and the flow stops.",
+            "pages": "p. 5",
+            "count": 0,
+            "checked": true
+          },
+          {
+            "kind": "bufferTooHighToFill",
+            "title": "A buffer too high to fill",
+            "summary": "What feeds it can't lift fluid to the buffer's top, so it never fills.",
+            "pages": "p. 9",
+            "count": 0,
+            "checked": true
+          },
+          {
+            "kind": "fullLineWithNoLoopBack",
+            "title": "A full line with no loop back",
+            "summary": "One pipe carries a full 600 m³/min to several machines and its end doesn't loop back, so the last machines get less. Join the end back to the start.",
+            "pages": "pp. 11, 13",
+            "count": 0,
+            "checked": true
+          },
+          {
+            "kind": "feedPipeBelowTheInput",
+            "title": "A feed pipe below the input",
+            "summary": "The pipe dips more than 1 m below the machine's input, so fluid has to climb back up into it.",
+            "pages": "p. 13",
+            "count": 1,
+            "checked": true
+          },
+          {
+            "kind": "bufferOnAGasLine",
+            "title": "A fluid buffer on a gas line",
+            "summary": "The manual says not to put a fluid buffer on a gas line.",
+            "pages": "p. 5",
+            "count": 0,
+            "checked": true
+          },
+          {
+            "kind": "secondaryOutputNotAtTheBottom",
+            "title": "A secondary output not at the bottom",
+            "summary": "Where a secondary output meets another source, it should come in lowest so it goes first. Higher it comes last; level it shares evenly. When it backs up, its machine stops.",
+            "pages": "p. 16",
+            "count": 0,
+            "checked": true
+          },
+          {
+            "kind": "secondaryOutputFedBack",
+            "title": "A secondary output fed back",
+            "summary": "A machine's secondary output shares a line with another source, and together they put in more than is taken. When the secondary output backs up, its machine stops making its main product.",
+            "pages": "p. 14",
+            "count": 0,
+            "checked": true
+          }
+        ]
+      }
+    },
     "GET /api/v1/world/snapshots/01a20f6e-dc08-7af2-bf47-c9c8cb1cf20e/factories": {
       "status": 200,
       "body": [
