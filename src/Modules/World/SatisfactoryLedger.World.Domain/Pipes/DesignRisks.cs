@@ -94,7 +94,7 @@ public static class DesignRisks
             yield return (DesignRiskKind.BufferOnAGasLine, []);
         }
 
-        if (part is { IsSegment: true, CarriesGas: false } && view.DipBelowItsInput(part) is { } dip)
+        if (part is { IsSegment: true, CarriesGas: false } && view.DipBelowItsFeedLine(part) is { } dip)
         {
             yield return (DesignRiskKind.FeedPipeBelowTheInput, [new("dips below the input", Metres: dip)]);
         }
@@ -237,13 +237,66 @@ public static class DesignRisks
 
         private static readonly Rate FullMk2 = Rate.PerMinute(600);
 
-        private const double Dip = 1;
+        private const double FeedLineTolerance = 1;
 
-        public double? DipBelowItsInput(PipePart pipe) =>
-            pipe.BottomMetres is { } bottom
-            && Ends.FirstOrDefault(end => end.Pipe == pipe.Id && !end.PutsIn) is { EndMetres: { } end } && end - bottom > Dip
-                ? end - bottom
-                : null;
+        public double? DipBelowItsFeedLine(PipePart pipe) => FeedLineDips.Value.TryGetValue(pipe.Id, out double dip) ? dip : null;
+
+        private Lazy<Dictionary<BuildableId, double>> FeedLineDips => field ??= new(() =>
+        {
+            List<(BuildableId Pipe, double At)> inputs =
+            [
+                .. Ends.Where(end => !end.PutsIn && end.EndMetres is not null && ById.ContainsKey(end.Pipe))
+                    .Select(end => (end.Pipe, end.EndMetres!.Value)),
+            ];
+            Dictionary<BuildableId, double> dips = [];
+            foreach ((BuildableId pipe, double at) in inputs)
+            {
+                Dictionary<BuildableId, BuildableId> cameFrom = RoutesFrom(pipe);
+                IEnumerable<BuildableId> line = inputs
+                    .Where(other => Math.Abs(other.At - at) <= FeedLineTolerance)
+                    .SelectMany(other => RouteTo(other.Pipe, pipe, cameFrom));
+                foreach (BuildableId piece in line.Distinct())
+                {
+                    if (ById[piece] is { IsSegment: true, BottomMetres: { } bottom } && at - bottom > FeedLineTolerance
+                        && (!dips.TryGetValue(piece, out double deepest) || at - bottom > deepest))
+                    {
+                        dips[piece] = at - bottom;
+                    }
+                }
+            }
+
+            return dips;
+        });
+
+        private Dictionary<BuildableId, BuildableId> RoutesFrom(BuildableId start)
+        {
+            Dictionary<BuildableId, BuildableId> cameFrom = new() { [start] = start };
+            Queue<BuildableId> next = new([start]);
+            while (next.TryDequeue(out BuildableId? piece))
+            {
+                foreach (BuildableId touching in Touching[piece].Where(touching => ById.ContainsKey(touching) && cameFrom.TryAdd(touching, piece)))
+                {
+                    next.Enqueue(touching);
+                }
+            }
+
+            return cameFrom;
+        }
+
+        private static IEnumerable<BuildableId> RouteTo(BuildableId end, BuildableId start, Dictionary<BuildableId, BuildableId> cameFrom)
+        {
+            if (!cameFrom.ContainsKey(end))
+            {
+                yield break;
+            }
+
+            for (BuildableId piece = end; piece != start; piece = cameFrom[piece])
+            {
+                yield return piece;
+            }
+
+            yield return start;
+        }
 
         public bool IsTrunkOfAFullTree(PipePart pipe) => FullTreeTrunk.Value == pipe.Id;
 

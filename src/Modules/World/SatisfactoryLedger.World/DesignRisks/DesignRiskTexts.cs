@@ -49,7 +49,7 @@ internal static class DesignRiskTexts
             "pp. 11, 13"),
         DesignRiskKind.FeedPipeBelowTheInput => new(
             "A feed pipe below the input",
-            "The pipe dips more than 1 m below the machine's input, so fluid has to climb back up into it.",
+            "The feed line to machines at one height runs more than 1 m below their inputs, so fluid has to climb back up into them.",
             "p. 13"),
         DesignRiskKind.BufferOnAGasLine => new(
             "A fluid buffer on a gas line",

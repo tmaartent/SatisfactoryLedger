@@ -158,7 +158,7 @@ public class DesignRisksTests
     [InlineData("20 Right", true)]
     [InlineData("21 right", true)]
     [InlineData("30 right", false)]
-    public void An_input_whose_own_pipe_dips_more_than_a_metre_below_it_is_fed_from_below(string sign, bool hits)
+    public void A_feed_line_dipping_more_than_a_metre_below_its_inputs_is_a_feed_pipe_below_the_input(string sign, bool hits)
     {
         IReadOnlySet<string> network = PipeTestWorld.Network(sign);
 
