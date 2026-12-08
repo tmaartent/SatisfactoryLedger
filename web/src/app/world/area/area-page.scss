@@ -279,3 +279,58 @@
     }
   }
 }
+
+// PROTOTYPE (#218)
+.risks {
+  h3 {
+    margin: 4px 0;
+    font: var(--mat-sys-title-small);
+  }
+  .muted {
+    color: var(--mat-sys-on-surface-variant);
+  }
+  .risk-kinds,
+  .risk-list {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .risk-list {
+    padding-left: 24px;
+  }
+  .risk-kind {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .risk-chip,
+  .risk-item {
+    all: unset;
+    cursor: pointer;
+  }
+  .risk-item {
+    display: grid;
+    padding: 4px 6px;
+    border-radius: 6px;
+  }
+  .risk-item:hover,
+  .risk-item.focused {
+    background: var(--mat-sys-surface-container-high);
+  }
+  .dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 4px;
+    border-radius: 50%;
+  }
+  .summary {
+    margin: 2px 0 4px 24px;
+  }
+  .clean {
+    margin-top: 12px;
+    font-size: 12px;
+  }
+}

@@ -29,6 +29,17 @@ import { analyseSnapshot } from '../../api/fn/world/analyse-snapshot';
 import { getSnapshot } from '../../api/fn/world/get-snapshot';
 import { traceFactories } from '../../api/fn/world/trace-factories';
 import { getWorldMap } from '../../api/fn/world/get-world-map';
+// PROTOTYPE (#218): design risks in the 3D view
+import { getDesignRisks } from '../../api/fn/world/get-design-risks';
+import { DesignRiskKind } from '../../api/models/design-risk-kind';
+import { DesignRiskKindResponse } from '../../api/models/design-risk-kind-response';
+import { DesignRiskResponse } from '../../api/models/design-risk-response';
+import {
+  designRiskLooks,
+  machineSummary,
+  numberText,
+  placementTexts,
+} from '../map/design-risk-list';
 import { previewFactory } from '../../api/fn/world/preview-factory';
 import { FootprintDocument } from '../../api/models/footprint-document';
 import { DronePortFinding } from '../../api/models/drone-port-finding';
@@ -235,6 +246,136 @@ export class AreaPage {
     factoriesInArea(loaded(this.factories) ?? [], new Set(this.buildings().map((b) => b.id))),
   );
 
+  // PROTOTYPE (#218): the design risks whose piece is in this area, lit up while the tab is open
+  protected readonly designRisks = resource({
+    params: () => ({ id: this.id() }),
+    loader: ({ params }) => this.api.invoke(getDesignRisks, params),
+  });
+  protected readonly risksHere = computed(() => {
+    const area = this.area();
+    return (loaded(this.designRisks)?.risks ?? []).filter((risk) => inArea(this.riskAt(risk), area));
+  });
+  protected readonly riskGroups = computed(() =>
+    (loaded(this.designRisks)?.kinds ?? [])
+      .map((kind) => ({ kind, risks: this.risksHere().filter((r) => r.kind === kind.kind) }))
+      .filter((group) => group.risks.length > 0),
+  );
+  protected readonly riskKindsClean = computed(() =>
+    (loaded(this.designRisks)?.kinds ?? []).filter(
+      (kind) => !this.risksHere().some((r) => r.kind === kind.kind),
+    ),
+  );
+  protected readonly untickedRisks = signal<ReadonlySet<DesignRiskKind>>(new Set());
+  protected readonly openedRiskKind = signal<DesignRiskKind | null>(null);
+  protected readonly focusedRisk = signal<DesignRiskResponse | null>(null);
+  protected readonly riskLooks = designRiskLooks;
+  private readonly riskLayer = new THREE.Group();
+  // A design risk's position is in metres; the map's in centimetres.
+  private riskAt(risk: DesignRiskResponse): Position {
+    return { x: risk.position.x * 100, y: risk.position.y * 100, z: risk.position.z * 100 };
+  }
+  private readonly riskMarker = new THREE.SphereGeometry(1.6, 16, 12);
+
+  protected toggleRiskKind(kind: DesignRiskKind): void {
+    this.untickedRisks.update((all) => {
+      const next = new Set(all);
+      if (next.has(kind)) next.delete(kind);
+      else next.add(kind);
+      return next;
+    });
+  }
+
+  protected openRiskKind(kind: DesignRiskKind): void {
+    this.openedRiskKind.update((open) => (open === kind ? null : kind));
+  }
+
+  protected riskDetails(risk: DesignRiskResponse): string {
+    const placement = risk.placement ? [placementTexts[risk.placement]] : [];
+    return [...risk.numbers.map(numberText), ...placement].join(' · ');
+  }
+
+  protected riskMachines(risk: DesignRiskResponse): string {
+    return machineSummary(risk.machines, (c) => this.names.building(c));
+  }
+
+  protected riskPieceName(risk: DesignRiskResponse): string {
+    const world = loaded(this.world);
+    const conveyor = world?.conveyors.find((c) => c.id === risk.piece);
+    if (conveyor) return this.names.building(conveyor.className);
+    const building = this.buildings().find((b) => b.id === risk.piece);
+    return building ? this.names.building(building.className) : 'Piece';
+  }
+
+  protected kindText(kind: DesignRiskKindResponse): string {
+    return `${kind.title} · p. ${kind.pages}`;
+  }
+
+  protected focusRisk(risk: DesignRiskResponse): void {
+    const world = loaded(this.world);
+    const stage = this.stage;
+    if (!world || !stage) return;
+    this.focusedRisk.set(risk);
+    const area = this.area();
+    const middle = { x: (area.x0 + area.x1) / 2, y: (area.y0 + area.y1) / 2 };
+    const at = (p: Position) => new THREE.Vector3(...toScene(p, middle));
+    const conveyor = world.conveyors.find((c) => c.id === risk.piece);
+    this.selectedConveyor.set(null);
+    this.selected.set(null);
+    const box = new THREE.Box3();
+    if (conveyor) for (const point of conveyor.curve) box.expandByPoint(at(point.location));
+    box.expandByPoint(at(this.riskAt(risk)));
+    stage.frame(box, new THREE.Vector3(1, 0.75, 1.15), (size, aspect) =>
+      framingDistance({ across: Math.max(Math.hypot(size.x, size.z), 45), high: size.y }, aspect),
+    );
+  }
+
+  private drawRisks(): void {
+    this.riskLayer.traverse((o) => {
+      if (o instanceof THREE.Mesh && o.geometry !== this.riskMarker) o.geometry.dispose();
+    });
+    this.riskLayer.clear();
+    const world = loaded(this.world);
+    if (!world || this.sidebar.current()?.key !== 'pipe-design' || this.draft.defining()) return;
+    const area = this.area();
+    const middle = { x: (area.x0 + area.x1) / 2, y: (area.y0 + area.y1) / 2 };
+    const at = (p: Position) => new THREE.Vector3(...toScene(p, middle));
+    const unticked = this.untickedRisks();
+    const focused = this.focusedRisk();
+    for (const risk of this.risksHere()) {
+      if (unticked.has(risk.kind)) continue;
+      const material = this.riskMaterial(designRiskLooks[risk.kind].colour, risk === focused);
+      const conveyor = world.conveyors.find((c) => c.id === risk.piece);
+      if (conveyor && conveyor.curve.length >= 2)
+        this.riskLayer.add(
+          Object.assign(new THREE.Mesh(this.tube(conveyor, at, 0.25), material), { renderOrder: 10 }),
+        );
+      const marker = new THREE.Mesh(this.riskMarker, material);
+      marker.renderOrder = 10;
+      marker.position.copy(at(this.riskAt(risk))).add(new THREE.Vector3(0, 4, 0));
+      this.riskLayer.add(marker);
+    }
+  }
+
+  private readonly riskMaterials = new Map<string, THREE.MeshLambertMaterial>();
+  private riskMaterial(colour: string, focused: boolean): THREE.MeshLambertMaterial {
+    const key = `${colour}${focused ? ':focused' : ''}`;
+    let material = this.riskMaterials.get(key);
+    if (!material) {
+      material = new THREE.MeshLambertMaterial({
+        color: colour,
+        emissive: colour,
+        emissiveIntensity: focused ? 0.9 : 0.45,
+        side: THREE.DoubleSide,
+        // Drawn through whatever stands in front, so a risk is never hidden.
+        depthTest: false,
+        transparent: true,
+        opacity: focused ? 1 : 0.8,
+      });
+      this.riskMaterials.set(key, material);
+    }
+    return material;
+  }
+
   protected readonly selected = signal<AreaBuilding | null>(null);
   protected readonly selectedFinding = computed(() => {
     const building = this.selected();
@@ -341,6 +482,7 @@ export class AreaPage {
     effect(() => this.drawPreview());
     effect(() => this.drawSelectedConveyor());
     effect(() => this.drawAttachmentArrows());
+    effect(() => this.drawRisks());
   }
 
   private showStepsBeside(): void {
@@ -408,6 +550,7 @@ export class AreaPage {
       this.content,
       this.previewLayer,
       this.selectionLayer,
+      this.riskLayer,
       new THREE.HemisphereLight(0xffffff, 0x445566, 2.2),
       sun,
     );
@@ -697,7 +840,8 @@ export class AreaPage {
           ? conveyors[pieceAt(hit.object.userData['starts'], hit.faceIndex)]
           : null,
       );
-      if (building || this.selectedConveyor()) this.sidebar.show('info');
+      if ((building || this.selectedConveyor()) && this.sidebar.current()?.key !== 'pipe-design')
+        this.sidebar.show('info');
       if (choosableAsFactoryMachine(building)) this.draft.choose(building.id);
     });
   }

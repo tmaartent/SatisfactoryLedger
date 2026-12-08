@@ -361,6 +361,66 @@
     }
   </div>
 </ng-template>
+<!-- PROTOTYPE (#218): design risks in the 3D view -->
+<ng-template appSidebarTab="pipe-design" label="Pipe design" icon="plumbing" [order]="0.5">
+  <section class="panel risks">
+    <h3>Pipe design</h3>
+    <p class="muted">
+      What the Pipeline Manual says will fail here, whether or not it fails now. Lit up in the view
+      while this tab is open.
+    </p>
+    @if (risksHere().length === 0) {
+      <p class="muted">No design risks in this area.</p>
+    }
+    <ul class="risk-kinds">
+      @for (group of riskGroups(); track group.kind.kind) {
+        <li>
+          <div class="risk-kind">
+            <input
+              type="checkbox"
+              [checked]="!untickedRisks().has(group.kind.kind)"
+              (change)="toggleRiskKind(group.kind.kind)"
+              [attr.aria-label]="'Show ' + group.kind.title"
+            />
+            <button type="button" class="risk-chip" (click)="openRiskKind(group.kind.kind)">
+              <span class="dot" [style.background]="riskLooks[group.kind.kind].colour"></span>
+              {{ group.kind.title }} <strong>{{ group.risks.length }}</strong>
+            </button>
+          </div>
+          @if (openedRiskKind() === group.kind.kind) {
+            <p class="muted summary">{{ group.kind.summary }} ({{ group.kind.pages }})</p>
+            <ul class="risk-list">
+              @for (risk of group.risks; track $index) {
+                <li>
+                  <button
+                    type="button"
+                    class="risk-item"
+                    [class.focused]="focusedRisk() === risk"
+                    (click)="focusRisk(risk)"
+                  >
+                    <strong>{{ riskPieceName(risk) }}</strong>
+                    @if (riskDetails(risk); as details) {
+                      <span>{{ details }}</span>
+                    }
+                    <span class="muted">{{ riskMachines(risk) }}</span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </li>
+      }
+    </ul>
+    @if (riskKindsClean().length > 0) {
+      <p class="muted clean">
+        Nothing found:
+        @for (kind of riskKindsClean(); track kind.kind; let last = $last) {
+          {{ kind.checked ? kind.title : kind.title + ' (not checked)' }}{{ last ? '' : ', ' }}
+        }
+      </p>
+    }
+  </section>
+</ng-template>
 @if (!embedded()) {
   <ng-template appSidebarTab="factories" label="Factories" icon="factory" [order]="1">
     <section class="panel legend">

@@ -37,9 +37,6 @@
 
 @if (loaded(analysis); as factory) {
   <app-findings-summary [findings]="factory" />
-  @if (v() === 'A' || v() === 'D') {
-    <app-factory-design-risks-prototype [id]="id()" [factoryId]="factoryId()" [variant]="v()" />
-  }
   @if (factory.power; as power) {
     <p class="power">
       Power:
@@ -76,9 +73,6 @@
           <li class="muted">Nothing</li>
         }
       </ul>
-      @if (v() === 'C') {
-        <app-factory-design-risks-prototype [id]="id()" [factoryId]="factoryId()" [variant]="v()" />
-      }
     </section>
   </ng-template>
   <app-area-page [id]="id()" [factory]="factoryId()" [embedded]="true" [infoTop]="totals" />
@@ -277,13 +271,8 @@
       </table>
     </div>
   }
-  @if (v() === 'B') {
-    <app-factory-design-risks-prototype [id]="id()" [factoryId]="factoryId()" [variant]="v()" />
-  }
 } @else if (analysis.error(); as error) {
   <p>The factory's findings couldn't be loaded: {{ problem(error) }}</p>
 } @else {
   <mat-progress-bar mode="indeterminate" />
 }
-
-<app-prototype-switcher [variants]="variants" [names]="variantNames" [current]="v()" />
