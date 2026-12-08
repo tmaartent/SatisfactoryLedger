@@ -13,6 +13,7 @@ interface Count {
   label: string;
   tone?: 'good' | 'bad';
   status?: ShownStatus;
+  opensDesignRisks?: true;
 }
 
 @Component({
@@ -28,6 +29,8 @@ export class FindingsSummary {
   readonly shown = input<ShownStatus | null>(null);
   readonly show = output<ShownStatus | null>();
   readonly bottlenecks = input<number | null>(null);
+  readonly designRisks = input<number | null>(null);
+  readonly openDesignRisks = output();
 
   protected readonly machines = computed<Count[]>(() => {
     const summary = this.findings().summary;
@@ -43,8 +46,23 @@ export class FindingsSummary {
         status: of('outputBlocked'),
       },
       { figure: summary.noRecipe, label: 'without a recipe', status: of('noRecipe') },
+      ...this.designRiskCount(),
     ];
   });
+
+  private designRiskCount(): Count[] {
+    const risks = this.designRisks();
+    return risks === null
+      ? []
+      : [
+          {
+            figure: risks,
+            label: risks === 1 ? 'design risk' : 'design risks',
+            tone: risks > 0 ? 'bad' : undefined,
+            opensDesignRisks: true,
+          },
+        ];
+  }
 
   protected readonly generators = computed<Count[]>(() => {
     const summary = this.findings().generatorSummary;
@@ -77,8 +95,15 @@ export class FindingsSummary {
         ];
   });
 
-  protected clickable(count: Count): ShownStatus | null {
-    return this.selectable() && count.status && count.figure > 0 ? count.status : null;
+  protected clickable(count: Count): boolean {
+    if (count.figure === 0) return false;
+    return !!count.opensDesignRisks || (this.selectable() && !!count.status);
+  }
+
+  protected title(count: Count): string | null {
+    if (!this.clickable(count)) return null;
+    if (count.opensDesignRisks) return 'Show them in the 3D view';
+    return this.isShown(count) ? 'Show all again' : 'Show them on the map';
   }
 
   protected isShown(count: Count): boolean {
@@ -87,8 +112,9 @@ export class FindingsSummary {
   }
 
   protected toggle(count: Count): void {
-    const status = this.clickable(count);
-    if (status) this.show.emit(this.isShown(count) ? null : status);
+    if (!this.clickable(count)) return;
+    if (count.opensDesignRisks) this.openDesignRisks.emit();
+    else if (count.status) this.show.emit(this.isShown(count) ? null : count.status);
   }
 }
 

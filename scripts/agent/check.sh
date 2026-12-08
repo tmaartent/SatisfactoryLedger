@@ -36,9 +36,35 @@ web() {
   [ "$before" = "$after" ] || echo "note format changed files in web; commit them"
 }
 
+port_in_use() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
+
+# One e2e run on the machine at a time: parallel runs starve each other's browsers of WebGL and time.
+e2e_lock="$(cd "$root" && git rev-parse --path-format=absolute --git-common-dir)/e2e.lock"
+take_e2e_lock() {
+  local waited=0
+  until mkdir "$e2e_lock" 2>/dev/null; do
+    local holder
+    holder=$(cat "$e2e_lock/pid" 2>/dev/null)
+    if [ -n "$holder" ] && ! kill -0 "$holder" 2>/dev/null || [ $waited -ge 2700 ]; then
+      rm -rf "$e2e_lock"
+      continue
+    fi
+    [ $waited -eq 0 ] && echo "wait e2e  another worktree's e2e run holds $e2e_lock"
+    sleep 15
+    waited=$((waited + 15))
+  done
+  echo $$ > "$e2e_lock/pid"
+  trap 'rm -rf "$e2e_lock"' EXIT
+}
+
 e2e() {
   rm -rf "$root/web/e2e/evidence"
-  run e2e bash -c 'cd web && npm run -s e2e -- --reporter=line'
+  # A port of this worktree's own, from its path, and the next free one if that's taken.
+  local port=$((4400 + $(printf '%s' "$root" | cksum | cut -d' ' -f1) % 500))
+  while port_in_use $port; do port=$((port + 1)); done
+  take_e2e_lock
+  run e2e env E2E_PORT=$port bash -c 'cd web && npm run -s e2e -- --reporter=line'
+  rm -rf "$e2e_lock"
 }
 
 dotnet_checks() {
