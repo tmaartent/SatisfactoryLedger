@@ -14,17 +14,19 @@ The plugin's `implement-spec` decides what happens; this skill fixes how, so a r
 
 ## Implementers
 
-Give tickets that edit the same large files (for example a page's component, template and spec) to **one** implementer, one ticket after the other; run tickets in parallel only when their files differ. Each implementer runs with `isolation: worktree` in the background, with a prompt of pointers:
+Give tickets that edit the same large files (for example a page's component, template and spec) to **one** implementer, one ticket after the other; run tickets in parallel only when their files differ. Each implementer runs with `isolation: worktree` in the background, with a prompt of pointers.
+
+Pick the model per ticket. `model: sonnet` when the ticket follows a pattern the code already has, named in the notes: docs-only, a fixture or test-only change, a tile, chip or text beside existing ones, a mechanical refactor. The main model when it needs judgement the code doesn't show yet: a new domain rule or graph walk, 3D rendering, a contract that crosses layers, a ticket whose acceptance criteria leave room to read the spec wrongly. Unsure: the main model.
 
 ```text
 Implement ticket #<n> of spec #<spec>, repo tmaartent/SatisfactoryLedger (`gh issue view <n>`, `gh issue view <spec>`).
-Read CLAUDE.md, CODING_STANDARDS.md and the notes at <notes path>; read only the file ranges the notes point to.
+Read CLAUDE.md, CODING_STANDARDS.md and the notes at <notes path>. Read code by `Grep` and line ranges (`Read` with offset/limit), never a whole large file; keep command output to the failing lines.
 1. `scripts/agent/worktree-setup.sh feat/<n>-<slug> <integration branch>`
 2. Skill `mattpocock-skills:tdd`. In the loop use skill `check` (`check.sh spec <path>` / `check.sh dotnet <filter>`), never the full suites.
 3. A visible change: skill `page-evidence` (features asserted in one journey test per page, a screenshot per view that looks different).
 4. Step log docs/guide/log/<NN>-<slug>.md; quirks into docs/guide/primer.md. Name technical choices under "Technical choices to overrule".
-5. `scripts/agent/check.sh all`, then commit (Conventional Commits, no AI attribution; from PowerShell `git commit -F <file>`).
-6. `git fetch origin && git merge origin/<integration branch>`, then `check.sh all` again if the merge brought anything.
+5. Run only the checks the ticket's changes touch: `check.sh dotnet` for .NET, `check.sh web` for web/src, `check.sh e2e` for anything the pages show; none for docs only. Each worktree gets its own e2e port and e2e runs wait their turn, so a failure is real: fix it, don't rerun it away. Then commit (Conventional Commits, no AI attribution; from PowerShell `git commit -F <file>`).
+6. `git fetch origin && git merge origin/<integration branch>`; if the merge brought code, rerun the checks of step 5.
 Report in under 15 lines: branch, commits, check results, choices named.
 ```
 
@@ -39,6 +41,8 @@ scripts/agent/merge-ticket.sh <ticket branch> <integration branch>
 Exit 0 prints the new tip. Exit 2 lists the conflicting files and changes nothing: send the implementer back (`SendMessage`) to merge the integration branch and resolve them. After the first merge, open the draft PR with skill `mattpocock-skills:pr`, closing the spec and every ticket.
 
 ## Evidence
+
+After the last merge, run `scripts/agent/check.sh all` once on the integration branch: the only full run of the spec.
 
 For a visible change, after the last merge, follow skill `page-evidence`, **The PR's evidence**, on the integration branch.
 
