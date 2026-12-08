@@ -33,16 +33,22 @@
         <ul class="risks">
           @for (risk of group.risks; track $index) {
             <li class="risk">
-              <strong>{{ names().piece(risk.piece) }}</strong>
-              <span>
-                @for (number of risk.numbers; track number.name; let last = $last) {
-                  {{ numberText(number) }}{{ last ? '' : ' · ' }}
-                }
-                @if (risk.placement; as placement) {
-                  · {{ placementTexts[placement] }}
-                }
-              </span>
-              <span class="muted">{{ machines(risk) }}</span>
+              <button
+                type="button"
+                [attr.aria-pressed]="focused() === risk"
+                (click)="focused.set(risk)"
+              >
+                <strong>{{ names().piece(risk.piece) }}</strong>
+                <span>
+                  @for (number of risk.numbers; track number.name; let last = $last) {
+                    {{ numberText(number) }}{{ last ? '' : ' · ' }}
+                  }
+                  @if (risk.placement; as placement) {
+                    · {{ placementTexts[placement] }}
+                  }
+                </span>
+                <span class="muted">{{ machines(risk) }}</span>
+              </button>
             </li>
           }
         </ul>

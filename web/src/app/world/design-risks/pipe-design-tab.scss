@@ -55,9 +55,22 @@ ul {
   padding-left: 24px;
 }
 
-.risk {
+.risk button {
   display: grid;
+  width: 100%;
   padding: 4px 6px;
+  border: none;
+  border-radius: 6px;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  background: none;
+  cursor: pointer;
+}
+
+.risk button:hover,
+.risk button[aria-pressed='true'] {
+  background: var(--mat-sys-surface-container-high);
 }
 
 .nothing-found,

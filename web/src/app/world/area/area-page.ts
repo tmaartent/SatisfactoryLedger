@@ -31,6 +31,7 @@ import { traceFactories } from '../../api/fn/world/trace-factories';
 import { getWorldMap } from '../../api/fn/world/get-world-map';
 import { getDesignRisks } from '../../api/fn/world/get-design-risks';
 import { DesignRiskKind } from '../../api/models/design-risk-kind';
+import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { previewFactory } from '../../api/fn/world/preview-factory';
 import { FootprintDocument } from '../../api/models/footprint-document';
 import { DronePortFinding } from '../../api/models/drone-port-finding';
@@ -109,6 +110,10 @@ interface AreaBuilding {
 const factoryViewMarginCentimetres = 1500;
 
 const UnconnectedToFactoryOpacity = 0.18;
+
+const AreaMinimumAcrossMetres = 20;
+
+const FocusedRiskMinimumAcrossMetres = 45;
 
 @Component({
   selector: 'app-area-page',
@@ -254,12 +259,15 @@ export class AreaPage {
     designRiskNames(loaded(this.world), (className) => this.names.building(className)),
   );
   protected readonly untickedRisks = signal<ReadonlySet<DesignRiskKind>>(new Set());
+  private readonly pipeDesignOpen = computed(() => this.sidebar.current()?.key === 'pipe-design');
   private readonly risksLit = computed(() =>
-    this.sidebar.current()?.key === 'pipe-design' && !this.draft.defining()
+    this.pipeDesignOpen() && !this.draft.defining()
       ? this.risksHere().filter((risk) => !this.untickedRisks().has(risk.kind))
       : [],
   );
+  protected readonly focusedRisk = signal<DesignRiskResponse | null>(null);
   private readonly riskHighlights = new DesignRiskHighlights();
+  private framedRisk: DesignRiskResponse | null = null;
 
   protected readonly selected = signal<AreaBuilding | null>(null);
   protected readonly selectedFinding = computed(() => {
@@ -650,6 +658,7 @@ export class AreaPage {
 
   private drawRiskHighlights(): void {
     const risks = this.risksLit();
+    const focused = this.focusedRisk();
     const world = loaded(this.world);
     if (!world) return;
     const area = this.area();
@@ -674,8 +683,13 @@ export class AreaPage {
         colour: designRiskLooks[risk.kind].colour,
         piece: piece(risk.piece),
         at: at(riskAt(risk)),
+        focused: risk === focused,
       })),
     );
+    const bounds = this.riskHighlights.focusedBounds();
+    if (bounds && this.stage && focused !== this.framedRisk)
+      this.frameBox(this.stage, bounds, FocusedRiskMinimumAcrossMetres);
+    this.framedRisk = bounds ? focused : null;
   }
 
   private tube(
@@ -731,8 +745,15 @@ export class AreaPage {
         area,
       ))
         bounds.expandByPoint(at(point));
-    stage.frame(bounds, new THREE.Vector3(1, 0.75, 1.15), (size, aspect) =>
-      framingDistance({ across: Math.max(Math.hypot(size.x, size.z), 20), high: size.y }, aspect),
+    this.frameBox(stage, bounds, AreaMinimumAcrossMetres);
+  }
+
+  private frameBox(stage: Stage, box: THREE.Box3, minimumAcross: number): void {
+    stage.frame(box, new THREE.Vector3(1, 0.75, 1.15), (size, aspect) =>
+      framingDistance(
+        { across: Math.max(Math.hypot(size.x, size.z), minimumAcross), high: size.y },
+        aspect,
+      ),
     );
   }
 
@@ -756,7 +777,8 @@ export class AreaPage {
           ? conveyors[pieceAt(hit.object.userData['starts'], hit.faceIndex)]
           : null,
       );
-      if (building || this.selectedConveyor()) this.sidebar.show('info');
+      if ((building || this.selectedConveyor()) && !this.pipeDesignOpen())
+        this.sidebar.show('info');
       if (choosableAsFactoryMachine(building)) this.draft.choose(building.id);
     });
   }

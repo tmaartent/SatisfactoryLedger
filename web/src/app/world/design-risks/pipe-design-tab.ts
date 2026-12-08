@@ -22,6 +22,7 @@ export class PipeDesignTab {
   readonly risks = input.required<DesignRiskResponse[]>();
   readonly names = input.required<DesignRiskNames>();
   readonly unticked = model<ReadonlySet<DesignRiskKind>>(new Set());
+  readonly focused = model<DesignRiskResponse | null>(null);
 
   private readonly groups = computed(() => designRiskGroups(this.report(), this.risks()));
   protected readonly found = computed(() => this.groups().filter((group) => group.risks.length));

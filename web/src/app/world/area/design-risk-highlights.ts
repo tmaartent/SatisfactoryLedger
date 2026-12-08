@@ -6,9 +6,12 @@ export interface DesignRiskHighlight {
   colour: string;
   piece: THREE.BufferGeometry | null;
   at: THREE.Vector3;
+  focused: boolean;
 }
 
 const DrawnLast = 10;
+
+const FocusedDrawnLast = 11;
 
 const MarkerAbovePiece = 4;
 
@@ -16,16 +19,26 @@ export class DesignRiskHighlights {
   readonly layer = new THREE.Group();
   private readonly marker = new THREE.SphereGeometry(1.6, 16, 12);
   private readonly materials = new Map<string, THREE.MeshBasicMaterial>();
+  private focused: THREE.Mesh[] = [];
 
   show(highlights: DesignRiskHighlight[]): void {
     this.clear();
-    for (const { colour, piece, at } of highlights) {
-      const material = this.material(colour);
-      if (piece) this.layer.add(this.drawnThrough(new THREE.Mesh(piece, material)));
-      const marker = this.drawnThrough(new THREE.Mesh(this.marker, material));
-      marker.position.copy(at).add(new THREE.Vector3(0, MarkerAbovePiece, 0));
-      this.layer.add(marker);
+    this.focused = [];
+    for (const { colour, piece, at, focused } of highlights) {
+      const material = this.material(focused ? brighter(colour) : colour);
+      const meshes: THREE.Mesh[] = [new THREE.Mesh(this.marker, material)];
+      meshes[0].position.copy(at).add(new THREE.Vector3(0, MarkerAbovePiece, 0));
+      if (piece) meshes.push(new THREE.Mesh(piece, material));
+      for (const mesh of meshes) this.layer.add(this.drawnThrough(mesh, focused));
+      if (focused) this.focused = meshes;
     }
+  }
+
+  focusedBounds(): THREE.Box3 | null {
+    if (this.focused.length === 0) return null;
+    const bounds = new THREE.Box3();
+    for (const mesh of this.focused) bounds.expandByObject(mesh);
+    return bounds;
   }
 
   dispose(): void {
@@ -40,8 +53,8 @@ export class DesignRiskHighlights {
     this.layer.clear();
   }
 
-  private drawnThrough(mesh: THREE.Mesh): THREE.Mesh {
-    mesh.renderOrder = DrawnLast;
+  private drawnThrough(mesh: THREE.Mesh, focused: boolean): THREE.Mesh {
+    mesh.renderOrder = focused ? FocusedDrawnLast : DrawnLast;
     return mesh;
   }
 
@@ -58,4 +71,12 @@ export class DesignRiskHighlights {
     }
     return material;
   }
+}
+
+function brighter(colour: string): string {
+  const halfwayToWhite = (at: number) =>
+    Math.round((parseInt(colour.slice(at, at + 2), 16) + 255) / 2)
+      .toString(16)
+      .padStart(2, '0');
+  return `#${halfwayToWhite(1)}${halfwayToWhite(3)}${halfwayToWhite(5)}`;
 }

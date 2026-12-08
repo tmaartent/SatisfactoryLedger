@@ -6,6 +6,8 @@ import { evidence, expect, noSidewaysScroll, pages, phone, tabLiesOverPage, test
 
 const feedPipeGreen = [0x7c, 0xb3, 0x42];
 
+const feedPipeGreenFocused = [190, 217, 161];
+
 const ColourTolerance = 12;
 
 const tab = (page: Page) => page.locator('app-pipe-design-tab');
@@ -48,16 +50,22 @@ async function litPixels(page: Page, colour: number[]): Promise<number> {
 
 const lit = (page: Page) => litPixels(page, feedPipeGreen);
 
+const litFocused = (page: Page) => litPixels(page, feedPipeGreenFocused);
+
+const railButton = (page: Page, label: string) =>
+  page.locator(`app-sidebar nav.rail button[aria-label="${label}"]`);
+
 const viewUncovered = (page: Page) => !tabLiesOverPage(page);
 
 test.describe('the Pipe design tab in the 3D view (BR-A24)', () => {
-  test("lists the kinds standing in the area as chips, opens one, lights up its pieces in the kind's colour and clears them when unticked or closed", async ({
+  test("lists the kinds standing in the area as chips, opens one, lights up its pieces in the kind's colour, frames a risk's piece on a click and clears them when unticked or closed", async ({
     page,
   }) => {
     await page.goto(pages.area);
     await expect(page.locator('.page-header')).toContainText('5 machines');
     await expect(page.locator('.stage canvas')).toBeVisible();
     const before = viewUncovered(page) ? await lit(page) : 0;
+    const beforeFocused = viewUncovered(page) ? await litFocused(page) : 0;
     await open(page, 'Pipe design');
     const feedPipe = chip(page, 'A feed pipe below the input');
 
@@ -83,9 +91,29 @@ test.describe('the Pipe design tab in the 3D view (BR-A24)', () => {
     if (viewUncovered(page)) await expect.poll(() => lit(page)).toBeLessThanOrEqual(before);
     await feedPipe.getByRole('checkbox').check();
     if (viewUncovered(page)) await expect.poll(() => lit(page)).toBeGreaterThan(before + 50);
+    const litFromAfar = viewUncovered(page) ? await lit(page) : 0;
+
+    const risk = feedPipe.getByRole('button', { name: /Clean Pipeline Mk\.2/ });
+    await risk.click();
+    await expect(risk).toHaveAttribute('aria-pressed', 'true');
+    await expect(railButton(page, 'Pipe design')).toHaveAttribute('aria-pressed', 'true');
+    if (viewUncovered(page))
+      await expect.poll(() => litFocused(page)).toBeGreaterThan(3 * litFromAfar);
+    await evidence(page, 'risk-framed-in-3d', page.locator('.stage'));
+
+    if (viewUncovered(page)) {
+      const view = (await page.locator('.stage canvas').boundingBox())!;
+      await page
+        .locator('.stage canvas')
+        .click({ position: { x: view.width * 0.56, y: view.height * 0.56 } });
+      await expect(railButton(page, 'Pipe design')).toHaveAttribute('aria-pressed', 'true');
+    }
 
     await open(page, 'Info');
-    if (viewUncovered(page)) await expect.poll(() => lit(page)).toBeLessThanOrEqual(before);
+    if (viewUncovered(page)) {
+      await expect.poll(() => lit(page)).toBeLessThanOrEqual(before);
+      await expect.poll(() => litFocused(page)).toBeLessThanOrEqual(beforeFocused);
+    }
   });
 
   test("shows on a factory's page only the risks standing in its area, and the kinds not checked with their reason", async ({
