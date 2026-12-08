@@ -20,6 +20,7 @@ public class BuildableRatesTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-B2")]
     [Trait("Rule", "BR-A1")]
     public void A_machine_asks_its_recipe_rate_times_its_clock_speed()
     {
@@ -29,6 +30,7 @@ public class BuildableRatesTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-B2")]
     [Trait("Rule", "BR-A1")]
     public void A_machine_makes_its_recipe_rate_times_its_clock_speed()
     {

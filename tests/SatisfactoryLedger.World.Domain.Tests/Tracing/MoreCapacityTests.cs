@@ -30,6 +30,7 @@ public class MoreCapacityTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-F5")]
     public void At_the_highest_tier_it_takes_as_many_lines_as_carry_what_is_offered()
     {
         MoreCapacity? more = MoreCapacity.For(Conduit(LogisticsKind.Belt, 1200), offeredMore: 1300, Tiers);
