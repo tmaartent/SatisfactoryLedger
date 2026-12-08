@@ -56,7 +56,7 @@ internal static class SnapshotDesignRisks
             ]);
     }
 
-    private static PipeLayout LayoutOf(SnapshotDocument snapshot, Dictionary<string, BuildableDocument> byId)
+    internal static PipeLayout LayoutOf(SnapshotDocument snapshot, Dictionary<string, BuildableDocument> byId)
     {
         WorldGraph graph = snapshot.ToWorldGraph();
         List<ItemId> fluids = [.. snapshot.Fluids.Select(ItemId.Of)];
