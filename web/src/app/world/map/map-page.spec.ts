@@ -563,6 +563,7 @@ describe('the world map of a snapshot', () => {
     const heading = (section: Element) =>
       [...section.querySelectorAll('summary > *')]
         .map((part) => part.textContent?.trim())
+        .filter(Boolean)
         .join(' ');
 
     it("lists the snapshot's design risks under their kind, each kind folding open with the manual's summary and pages", async () => {
@@ -649,6 +650,92 @@ describe('the world map of a snapshot', () => {
       await fixture.whenStable();
 
       expect(api.invoke).toHaveBeenCalledWith(getDesignRisks, { id: 's2' });
+    });
+  });
+
+  describe('the design risks on the map, while the Pipe design tab is open (BR-A24)', () => {
+    const markers = (element: HTMLElement) => [
+      ...element.querySelectorAll<HTMLElement>('.leaflet-marker-pane .design-risk'),
+    ];
+    const tick = (tabs: HTMLElement, title: string) =>
+      [...tabs.querySelectorAll('.pipe-design details')]
+        .find((section) => section.querySelector('summary strong')?.textContent?.trim() === title)!
+        .querySelector<HTMLInputElement>('summary input[type="checkbox"]')!;
+
+    it('puts one marker per listed risk on the map only while the tab is open', async () => {
+      const { element, open } = await render('s1');
+      expect(markers(element)).toEqual([]);
+
+      await open('Pipe design');
+      expect(markers(element).length).toBe(2);
+
+      await open('Info');
+      expect(markers(element)).toEqual([]);
+    });
+
+    it("colours each marker in its kind's colour, the colour of the kind's dot in the tab", async () => {
+      const { element, tabs, open } = await render('s1');
+
+      await open('Pipe design');
+
+      const colours = markers(element).map(
+        (marker) => marker.querySelector<HTMLElement>('span')?.style.backgroundColor,
+      );
+      const dots = [...tabs.querySelectorAll<HTMLElement>('.pipe-design summary .dot')]
+        .slice(0, 2)
+        .map((dot) => dot.style.backgroundColor);
+      expect(colours).toEqual(dots);
+      expect(colours[0]).not.toBe(colours[1]);
+      expect(colours[0]).not.toBe('');
+    });
+
+    it("nudges each marker by its kind's own offset, so two risks on one pipe sit side by side", async () => {
+      const { element, open } = await render('s1');
+
+      await open('Pipe design');
+
+      const [pump, output] = markers(element).map(
+        (marker) => `${marker.style.marginLeft} ${marker.style.marginTop}`,
+      );
+      expect(pump).not.toBe(output);
+    });
+
+    it("leaves a hidden unconnected network's risks off the map", async () => {
+      const { fixture, element, tabs, open } = await render('s1');
+      await open('Pipe design');
+
+      tabs.querySelector<HTMLInputElement>('.pipe-design .unconnected input')!.click();
+      await fixture.whenStable();
+
+      expect(markers(element).length).toBe(3);
+    });
+
+    it('takes a kind off the map when it is unticked, and brings it back when ticked', async () => {
+      const { fixture, element, tabs, open } = await render('s1');
+      await open('Pipe design');
+      expect(tick(tabs, 'A pump without power').checked).toBe(true);
+
+      tick(tabs, 'A pump without power').click();
+      await fixture.whenStable();
+      expect(markers(element).length).toBe(1);
+
+      tick(tabs, 'A pump without power').click();
+      await fixture.whenStable();
+      expect(markers(element).length).toBe(2);
+    });
+
+    it('opens a popup with the kind, the piece, the machines and the numbers with their units', async () => {
+      const { fixture, element, open } = await render('s1');
+      await open('Pipe design');
+
+      markers(element)[0].click();
+      await fixture.whenStable();
+
+      const popup = element.querySelector('.leaflet-popup-content')?.textContent;
+      expect(popup).toContain('A pump without power');
+      expect(popup).toContain('Build_PipelinePump_C');
+      expect(popup).toContain('Build_Blender_C ×2, Build_WaterPump_C');
+      expect(popup).toContain('pipes only unpowered pumps lift: 3 pieces');
     });
   });
 

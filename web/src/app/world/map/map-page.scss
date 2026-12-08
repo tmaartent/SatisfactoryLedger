@@ -296,6 +296,15 @@ button.active {
     margin: 6px 0 4px 18px;
   }
 
+  .dot {
+    flex: none;
+    box-sizing: border-box;
+    width: 12px;
+    height: 12px;
+    border: 1px solid #000;
+    border-radius: 50%;
+  }
+
   ul {
     margin: 0;
     padding: 0;
