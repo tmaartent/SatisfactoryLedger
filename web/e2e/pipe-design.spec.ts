@@ -82,27 +82,36 @@ async function nearest(page: Page, to: Locator, title: string): Promise<Locator>
 }
 
 test.describe('the Pipe design tab (BR-A24)', () => {
-  test('lists the design risks by kind, with a dot, a title and a count', async ({ page }) => {
+  test("lists the risks by kind, shows the unconnected networks' on the switch, folds a kind open and focuses the map on its piece", async ({
+    page,
+  }) => {
     await openPipeDesign(page, pages.pipes);
+    const pump = kind(page, 'A pump without power');
+    const feedPipe = kind(page, 'A feed pipe below the input');
+    const unconnected = tab(page).getByLabel('Show unconnected networks');
 
-    await expect(kind(page, 'A pump without power').locator('summary')).toContainText('· 1');
-    await expect(kind(page, 'A feed pipe below the input').locator('summary')).toContainText(
-      '· 25',
-    );
+    await expect(pump.locator('summary')).toContainText('· 1');
+    await expect(feedPipe.locator('summary')).toContainText('· 25');
     await expect(tab(page).locator('summary .dot')).toHaveCount(12);
     await expect(tab(page).locator('.shown')).toHaveText('41 shown.');
-    await evidence(page, 'pipe-design-tab');
-  });
+    if (phone(page)) await noSidewaysScroll(page);
+    await evidence(page, 'pipe-design-tab', tab(page));
 
-  test("folds a kind open on its title, with the manual's summary and pages", async ({ page }) => {
-    await openPipeDesign(page, pages.pipes);
-    const section = kind(page, 'A pump without power');
+    await unconnected.check();
+    await expect(tab(page).locator('.shown')).toHaveText('42 shown.');
+    await expect(feedPipe.locator('summary')).toContainText('· 26');
+    await expect(markers(page)).toHaveCount(42);
+    await unconnected.uncheck();
+    await expect(tab(page).locator('.shown')).toHaveText('41 shown.');
 
-    await section.locator('summary strong').click();
+    await pump.locator('summary strong').click();
+    await expect(pump.locator('.about').first()).toBeVisible();
+    await expect(pump.locator('.about').first()).toContainText('Pipeline Manual, pp. 5, 7.');
+    await evidence(page, 'kind-folds', tab(page));
 
-    await expect(section.locator('.about').first()).toBeVisible();
-    await expect(section.locator('.about').first()).toContainText('Pipeline Manual, pp. 5, 7.');
-    await evidence(page, 'kind-folds');
+    await pump.locator('li a').click();
+    await expect.poll(() => new URL(page.url()).searchParams.get('focus')).toBe(pumpWithoutPower);
+    await evidence(page, 'risk-focus', page.locator('.map'));
   });
 
   test('greys out the kinds with no risks, and below them those not checked, with the reason', async ({
@@ -128,41 +137,21 @@ test.describe('the Pipe design tab (BR-A24)', () => {
     await expect(quiet.last().locator('summary')).toHaveText(/Buffers in a row\s*· not checked/);
     await notChecked.locator('summary strong').click();
     await expect(notChecked).toContainText("doesn't say which fluids are gases");
-    await evidence(page, 'kinds-greyed');
+    await evidence(page, 'kinds-greyed', tab(page));
   });
 
-  test("focuses the map on a risk's piece from its link", async ({ page }) => {
-    await openPipeDesign(page, pages.pipes);
-    const section = kind(page, 'A pump without power');
-    await section.locator('summary strong').click();
-
-    await section.locator('li a').click();
-
-    await expect.poll(() => new URL(page.url()).searchParams.get('focus')).toBe(pumpWithoutPower);
-    await evidence(page, 'risk-focus');
-  });
-
-  test("shows the unconnected networks' risks with the switch, and counts them", async ({
-    page,
-  }) => {
-    await openPipeDesign(page, pages.pipes);
-
-    await tab(page).getByLabel('Show unconnected networks').check();
-
-    await expect(tab(page).locator('.shown')).toHaveText('42 shown.');
-    await expect(kind(page, 'A feed pipe below the input').locator('summary')).toContainText(
-      '· 26',
-    );
-    await expect(markers(page)).toHaveCount(42);
-    await evidence(page, 'unconnected-switch');
-  });
-
-  test("puts a marker per risk on the map in its kind's colour, only while the tab is open", async ({
+  test("puts a marker per risk on the map in its kind's colour, without an unticked kind's, only while the tab is open", async ({
     page,
   }) => {
     await openPipeDesign(page, pages.pipes);
     const dot = kind(page, 'A pump without power').locator('summary .dot');
     const colour = await dot.evaluate((element) => getComputedStyle(element).backgroundColor);
+    const feedPipe = kind(page, 'A feed pipe below the input').getByLabel('Show on the map');
+
+    await feedPipe.uncheck();
+    await expect(markers(page, 'A feed pipe below the input')).toHaveCount(0);
+    await expect(markers(page)).toHaveCount(16);
+    await feedPipe.check();
     await uncoverTheMap(page);
 
     await expect(markers(page)).toHaveCount(41);
@@ -170,12 +159,14 @@ test.describe('the Pipe design tab (BR-A24)', () => {
       'background-color',
       colour,
     );
-    await evidence(page, 'risk-markers');
+    await evidence(page, 'risk-markers', page.locator('.map'));
     await open(page, 'Info');
     await expect(markers(page)).toHaveCount(0);
   });
 
-  test('sets two risks on one pipe side by side, and opens the popup of each', async ({ page }) => {
+  test("opens a marker's popup with the kind, the piece, the machines and the numbers, and sets two risks on one pipe side by side", async ({
+    page,
+  }) => {
     await openPipeDesign(page, `${pages.pipes}?focus=${pumpWithoutPower}`);
     await uncoverTheMap(page);
     const pump = markers(page, 'A pump without power');
@@ -184,49 +175,22 @@ test.describe('the Pipe design tab (BR-A24)', () => {
 
     expect(Math.hypot(one.x - other.x, one.y - other.y)).toBeGreaterThanOrEqual(one.width);
     await pump.click();
-    await popupOpens(page, 'A pump without power');
-    await page.locator('.leaflet-popup-close-button').click();
-    await expect(page.locator('.leaflet-popup')).toHaveCount(0);
-    await panBack(page, pump, one);
-    await pipe.click();
-    await popupOpens(page, 'A feed pipe below the input');
-    await evidence(page, 'two-risks-one-pipe');
-  });
-
-  test("opens a marker's popup with the kind, the piece, the machines and the numbers", async ({
-    page,
-  }) => {
-    await openPipeDesign(page, `${pages.pipes}?focus=${pumpWithoutPower}`);
-    await uncoverTheMap(page);
-
-    await markers(page, 'A pump without power').click();
-
     const popup = await popupOpens(page, 'A pump without power');
     await expect(() => inView(page, '.leaflet-popup-content')).toPass();
     await expect(popup).toContainText('Pipeline Pump Mk.1');
     await expect(popup).toContainText('Water Extractor');
     await expect(popup).toContainText('pipes only unpowered pumps lift: 1 piece');
-    await evidence(page, 'risk-popup');
-  });
+    await evidence(page, 'risk-popup', popup);
 
-  test('takes the markers of an unticked kind off the map', async ({ page }) => {
-    await openPipeDesign(page, pages.pipes);
-
-    await kind(page, 'A feed pipe below the input').getByLabel('Show on the map').uncheck();
-    await uncoverTheMap(page);
-
-    await expect(markers(page, 'A feed pipe below the input')).toHaveCount(0);
-    await expect(markers(page)).toHaveCount(16);
-    await evidence(page, 'kind-unticked');
-  });
-
-  test('reads on a phone without sideways scroll', async ({ page }) => {
-    test.skip(!phone(page), 'A phone only.');
-    await openPipeDesign(page, pages.pipes);
-
-    await expect(kind(page, 'A pump without power')).toBeVisible();
-    await noSidewaysScroll(page);
-    await evidence(page, 'pipe-design-phone');
+    await page.locator('.leaflet-popup-close-button').click();
+    await expect(page.locator('.leaflet-popup')).toHaveCount(0);
+    await panBack(page, pump, one);
+    await pipe.click();
+    await evidence(
+      page,
+      'two-risks-one-pipe',
+      await popupOpens(page, 'A feed pipe below the input'),
+    );
   });
 });
 
@@ -244,7 +208,7 @@ test.describe('the resource nodes on a snapshot (BR-W9)', () => {
     await expect(pins).not.toHaveCount(0);
     await open(page, 'Arrangements');
     await expect(pins).not.toHaveCount(0);
-    await evidence(page, 'nodes-under-their-tab');
+    await evidence(page, 'nodes-under-their-tab', page.locator('.map'));
     await open(page, 'Pipe design');
     await expect(pins).toHaveCount(0);
   });
