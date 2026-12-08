@@ -277,6 +277,11 @@ button.active {
     border-bottom: 1px solid rgb(128 128 128 / 25%);
   }
 
+  h3 {
+    margin: 18px 0 0;
+    font: var(--mat-sys-title-small);
+  }
+
   details.quiet {
     color: var(--mat-sys-on-surface-variant);
 

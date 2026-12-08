@@ -5,8 +5,8 @@ import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { DesignRisksResponse } from '../../api/models/design-risks-response';
 import {
   DesignRiskNames,
-  designRiskGroups,
-  designRiskLooks,
+  kindGroups,
+  pipeDesignLooks,
   machineSummary,
   numberText,
   placementTexts,
@@ -24,11 +24,11 @@ export class PipeDesignTab {
   readonly unticked = model<ReadonlySet<DesignRiskKind>>(new Set());
   readonly focused = model<DesignRiskResponse | null>(null);
 
-  private readonly groups = computed(() => designRiskGroups(this.report(), this.risks()));
-  protected readonly found = computed(() => this.groups().filter((group) => group.risks.length));
+  private readonly groups = computed(() => kindGroups(this.report().kinds, this.risks()));
+  protected readonly found = computed(() => this.groups().filter((group) => group.parts.length));
   protected readonly nothingFound = computed(() =>
     this.groups()
-      .filter((group) => group.kind.checked && group.risks.length === 0)
+      .filter((group) => group.kind.checked && group.parts.length === 0)
       .map((group) => group.kind),
   );
   protected readonly notChecked = computed(() =>
@@ -38,7 +38,7 @@ export class PipeDesignTab {
   );
   protected readonly opened = signal<DesignRiskKind | null>(null);
 
-  protected readonly looks = designRiskLooks;
+  protected readonly looks = pipeDesignLooks;
   protected readonly numberText = numberText;
   protected readonly placementTexts = placementTexts;
 

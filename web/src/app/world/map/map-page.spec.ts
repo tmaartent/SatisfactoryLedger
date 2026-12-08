@@ -160,6 +160,27 @@ const designRisks: DesignRisksResponse = {
       'p. 16',
     ),
   ],
+  needlessParts: [
+    {
+      kind: 'pumpThatLiftsNothing',
+      piece: 'pump-3',
+      position: { x: 30, y: 0, z: 0 },
+      machines: [{ id: 'refinery-1', className: 'Build_OilRefinery_C', recipe: null }],
+      unconnected: false,
+      numbers: [{ name: 'room left without it', value: 8, unit: 'm' }],
+    },
+  ],
+  needlessKinds: [
+    {
+      kind: 'pumpThatLiftsNothing',
+      title: 'A pump that lifts nothing',
+      summary: "Pumps don't add flow, and head lift doesn't stack.",
+      pages: 'p. 7',
+      count: 1,
+      checked: true,
+      notCheckedBecause: null,
+    },
+  ],
 };
 
 async function render(
@@ -557,9 +578,11 @@ describe('the world map of a snapshot', () => {
 
   describe('the Pipe design tab: the design risks by kind (BR-A24)', () => {
     const sections = (tabs: HTMLElement) => [
-      ...tabs.querySelectorAll('.pipe-design details:not(.quiet)'),
+      ...tabs.querySelectorAll('.pipe-design .design-risks details:not(.quiet)'),
     ];
-    const quiet = (tabs: HTMLElement) => [...tabs.querySelectorAll('.pipe-design details.quiet')];
+    const quiet = (tabs: HTMLElement) => [
+      ...tabs.querySelectorAll('.pipe-design .design-risks details.quiet'),
+    ];
     const heading = (section: Element) =>
       [...section.querySelectorAll('summary > *')]
         .map((part) => part.textContent?.trim())
@@ -585,7 +608,9 @@ describe('the world map of a snapshot', () => {
 
       await open('Pipe design');
 
-      const headings = [...tabs.querySelectorAll('.pipe-design details')].map(heading);
+      const headings = [...tabs.querySelectorAll('.pipe-design .design-risks details')].map(
+        heading,
+      );
       expect(headings).toEqual([
         'A pump without power · 1',
         'A secondary output not at the bottom · 1',
@@ -625,7 +650,9 @@ describe('the world map of a snapshot', () => {
       await open('Pipe design');
 
       expect(
-        [...tabs.querySelectorAll('.pipe-design li a')].map((link) => link.getAttribute('href')),
+        [...tabs.querySelectorAll('.pipe-design .design-risks li a')].map((link) =>
+          link.getAttribute('href'),
+        ),
       ).toEqual([expect.stringContaining('focus=pump-1'), expect.stringContaining('focus=pipe-1')]);
     });
 
@@ -681,7 +708,9 @@ describe('the world map of a snapshot', () => {
       const colours = markers(element).map(
         (marker) => marker.querySelector<HTMLElement>('span')?.style.backgroundColor,
       );
-      const dots = [...tabs.querySelectorAll<HTMLElement>('.pipe-design summary .dot')]
+      const dots = [
+        ...tabs.querySelectorAll<HTMLElement>('.pipe-design .design-risks summary .dot'),
+      ]
         .slice(0, 2)
         .map((dot) => dot.style.backgroundColor);
       expect(colours).toEqual(dots);
@@ -736,6 +765,44 @@ describe('the world map of a snapshot', () => {
       expect(popup).toContain('Build_PipelinePump_C');
       expect(popup).toContain('Build_Blender_C ×2, Build_WaterPump_C');
       expect(popup).toContain('pipes only unpowered pumps lift: 3 pieces');
+    });
+  });
+
+  describe('the needless parts, below the design risks on the Pipe design tab (BR-A25)', () => {
+    const needless = (tabs: HTMLElement) => tabs.querySelector('.pipe-design .needless-parts')!;
+    const markers = (element: HTMLElement) => [
+      ...element.querySelectorAll<HTMLElement>('.leaflet-marker-pane .needless-part'),
+    ];
+
+    it("lists the needless parts under their kind below the design risks, with the manual's summary, page and the room left", async () => {
+      const { tabs, open } = await render('s1');
+
+      await open('Pipe design');
+
+      const section = needless(tabs).querySelector('details')!;
+      expect(section.querySelector('summary')?.textContent).toMatch(
+        /A pump that lifts nothing\s*· 1/,
+      );
+      expect(section.querySelector('.about')?.textContent).toContain('Pipeline Manual, p. 7.');
+      expect(section.querySelector('li')?.textContent).toContain('room left without it: 8 m');
+      expect(section.querySelector('li a')?.getAttribute('href')).toContain('focus=pump-3');
+      expect(
+        tabs.querySelector('.pipe-design .design-risks')!.compareDocumentPosition(needless(tabs)),
+      ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+
+    it("marks each needless part on the map in its kind's colour, apart from the design risks' markers, until it is unticked", async () => {
+      const { fixture, element, tabs, open } = await render('s1');
+      await open('Pipe design');
+
+      const dot = needless(tabs).querySelector<HTMLElement>('summary .dot')!.style.backgroundColor;
+      expect(
+        markers(element).map((marker) => marker.querySelector('span')?.style.backgroundColor),
+      ).toEqual([dot]);
+
+      needless(tabs).querySelector<HTMLInputElement>('summary input[type="checkbox"]')!.click();
+      await fixture.whenStable();
+      expect(markers(element)).toEqual([]);
     });
   });
 

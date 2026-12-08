@@ -22,7 +22,7 @@
         >
           <span class="dot" [style.background-color]="looks[group.kind.kind].colour"></span>
           <span class="title">{{ group.kind.title }}</span>
-          <strong>{{ group.risks.length }}</strong>
+          <strong>{{ group.parts.length }}</strong>
         </button>
       </div>
       @if (opened() === group.kind.kind) {
@@ -31,7 +31,7 @@
           <span class="muted">Pipeline Manual, {{ group.kind.pages }}.</span>
         </p>
         <ul class="risks">
-          @for (risk of group.risks; track $index) {
+          @for (risk of group.parts; track $index) {
             <li class="risk">
               <button
                 type="button"
