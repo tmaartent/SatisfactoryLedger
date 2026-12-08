@@ -5,7 +5,8 @@ import { DesignRiskNumber } from '../../api/models/design-risk-number';
 import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { DesignRisksResponse } from '../../api/models/design-risks-response';
 import { SecondaryOutputPlacement } from '../../api/models/secondary-output-placement';
-import { escapeHtml } from './map-model';
+import { WorldMapResponse } from '../../api/models/world-map-response';
+import { escapeHtml } from '../map/map-model';
 
 const MostMachinesNamed = 3;
 
@@ -27,6 +28,7 @@ export const designRiskLooks: Record<DesignRiskKind, DesignRiskLook> = {
   bufferOnAGasLine: { colour: '#ab47bc', offset: [-5, 10] },
   secondaryOutputNotAtTheBottom: { colour: '#fdd835', offset: [5, 10] },
   secondaryOutputFedBack: { colour: '#f4511e', offset: [15, 10] },
+  machinesPastAHeapServedLast: { colour: '#26c6da', offset: [0, 20] },
 };
 
 export interface DesignRiskGroup {
@@ -58,6 +60,25 @@ function rankInTheList(group: DesignRiskGroup): number {
 export interface DesignRiskNames {
   piece: (id: string) => string;
   building: (className: string) => string;
+}
+
+export function designRiskNames(
+  world: WorldMapResponse | undefined,
+  building: (className: string) => string,
+): DesignRiskNames {
+  const classes = new Map(
+    [...(world?.conveyors ?? []), ...(world?.logistics ?? [])].map((piece) => [
+      piece.id,
+      piece.className,
+    ]),
+  );
+  return {
+    piece: (id) => {
+      const className = classes.get(id);
+      return className ? building(className) : id;
+    },
+    building,
+  };
 }
 
 export function machineSummary(

@@ -49,7 +49,7 @@ internal static class DesignRiskTexts
             "pp. 11, 13"),
         DesignRiskKind.FeedPipeBelowTheInput => new(
             "A feed pipe below the input",
-            "The pipe dips more than 1 m below the machine's input, so fluid has to climb back up into it.",
+            "The feed line to machines at one height runs more than 1 m below their inputs, so fluid has to climb back up into them.",
             "p. 13"),
         DesignRiskKind.BufferOnAGasLine => new(
             "A fluid buffer on a gas line",
@@ -63,6 +63,11 @@ internal static class DesignRiskTexts
             "A secondary output fed back",
             "A machine's secondary output shares a line with another source, and together they put in more than is taken. When the secondary output backs up, its machine stops making its main product.",
             "p. 14"),
+        DesignRiskKind.MachinesPastAHeapServedLast => new(
+            "Machines past a heap are served last",
+            "A branch that climbs over a heap and comes back down is served after a branch that stays lower: when the supply runs short, its machines get what's left. "
+            + "Built on purpose, as the manual's \"Overflow Junction\" with \"a heap about 8 m tall\", that's a priority circuit; a lower heap gives the same priority by accident.",
+            "p. 17"),
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A design risk without its text."),
     };
 

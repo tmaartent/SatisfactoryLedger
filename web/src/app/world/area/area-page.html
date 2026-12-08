@@ -361,6 +361,21 @@
     }
   </div>
 </ng-template>
+<ng-template appSidebarTab="pipe-design" label="Pipe design" icon="plumbing" [order]="0.5">
+  @if (designRisks.error(); as error) {
+    <p class="panel muted">The design risks couldn't be loaded: {{ problem(error) }}</p>
+  } @else if (loaded(designRisks); as report) {
+    <app-pipe-design-tab
+      [report]="report"
+      [risks]="risksHere()"
+      [names]="riskNames()"
+      [(unticked)]="untickedRisks"
+      [(focused)]="focusedRisk"
+    />
+  } @else {
+    <mat-progress-bar mode="indeterminate" />
+  }
+</ng-template>
 @if (!embedded()) {
   <ng-template appSidebarTab="factories" label="Factories" icon="factory" [order]="1">
     <section class="panel legend">

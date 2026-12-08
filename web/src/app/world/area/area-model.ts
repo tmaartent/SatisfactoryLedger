@@ -1,4 +1,5 @@
 import { CurvePointDocument } from '../../api/models/curve-point-document';
+import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { FootprintDocument } from '../../api/models/footprint-document';
 import { VolumeDocument } from '../../api/models/volume-document';
 import { conveyorColours, shortOfHeadLift } from '../map/map-model';
@@ -48,6 +49,14 @@ export function inArea(position: Position, area: Area): boolean {
     (area.z0 === undefined || position.z >= area.z0) &&
     (area.z1 === undefined || position.z <= area.z1)
   );
+}
+
+export function riskInCentimetres({ position: { x, y, z } }: DesignRiskResponse): Position {
+  return { x: x * 100, y: y * 100, z: z * 100 };
+}
+
+export function risksStandingIn(risks: DesignRiskResponse[], area: Area): DesignRiskResponse[] {
+  return risks.filter((risk) => inArea(riskInCentimetres(risk), area));
 }
 
 export function curveInArea(curve: CurvePointDocument[], area: Area): boolean {

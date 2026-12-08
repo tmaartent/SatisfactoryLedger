@@ -25,4 +25,6 @@ public enum DesignRiskKind
     SecondaryOutputNotAtTheBottom,
 
     SecondaryOutputFedBack,
+
+    MachinesPastAHeapServedLast,
 }

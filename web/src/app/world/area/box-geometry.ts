@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 
+import { MapConveyor } from '../../api/models/map-conveyor';
 import { Position } from '../../shared/display';
-import { Box } from './area-model';
+import { Box, sampleCurve3d } from './area-model';
 
 const SIDES = [
   [0, 1, 3, 2],
@@ -29,4 +30,20 @@ export function boxGeometry(box: Box, at: (p: Position) => THREE.Vector3): THREE
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.computeVertexNormals();
   return geometry;
+}
+
+export function tubeGeometry(
+  conveyor: MapConveyor,
+  at: (p: Position) => THREE.Vector3,
+  extra: number,
+): THREE.TubeGeometry {
+  const points = sampleCurve3d(conveyor.curve).map(at);
+  const radius = (conveyor.kind === 'pipe' ? 0.45 : 0.3) + extra;
+  return new THREE.TubeGeometry(
+    new THREE.CatmullRomCurve3(points),
+    Math.max(2, points.length),
+    radius,
+    5,
+    false,
+  );
 }

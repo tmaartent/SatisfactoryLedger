@@ -1,4 +1,5 @@
 import { CurvePointDocument } from '../../api/models/curve-point-document';
+import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { FootprintDocument } from '../../api/models/footprint-document';
 import { VolumeDocument } from '../../api/models/volume-document';
 import {
@@ -9,6 +10,7 @@ import {
   buildingBoxes,
   curveInArea,
   inArea,
+  risksStandingIn,
   sampleCurve3d,
   toScene,
   tubeColour,
@@ -53,6 +55,22 @@ describe('area model', () => {
         inArea({ x: 500, y: 500, z: 99999 }, area),
         inArea({ x: 1500, y: 500, z: 0 }, area),
       ]).toEqual([true, false]);
+    });
+
+    it('holds a design risk whose piece stands inside it, its position given in metres (BR-A24)', () => {
+      const risk = (x: number): DesignRiskResponse => ({
+        kind: 'feedPipeBelowTheInput',
+        piece: `pipe at ${x} m`,
+        position: { x, y: 5, z: 0 },
+        machines: [],
+        unconnected: false,
+        numbers: [],
+        placement: null,
+      });
+
+      expect(risksStandingIn([risk(5), risk(15)], area).map((one) => one.piece)).toEqual([
+        'pipe at 5 m',
+      ]);
     });
 
     it('holds a belt when any of its points lies inside', () => {

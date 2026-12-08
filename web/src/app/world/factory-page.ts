@@ -1,4 +1,4 @@
-import { Component, inject, input, resource } from '@angular/core';
+import { Component, ElementRef, inject, input, resource, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -117,6 +117,9 @@ export class FactoryPage {
   readonly id = input.required<string>();
   readonly factoryId = input.required<string>();
 
+  protected readonly view = viewChild(AreaPage);
+  private readonly viewElement = viewChild(AreaPage, { read: ElementRef });
+
   protected readonly analysis = resource({
     params: () => ({ id: this.id(), factoryId: this.factoryId() }),
     loader: ({ params, abortSignal }) =>
@@ -177,6 +180,11 @@ export class FactoryPage {
       return this.names.building(destination.building);
     }
     return destination.factory ?? this.destinationLabels[destination.kind];
+  }
+
+  protected showDesignRisks(): void {
+    this.view()?.showPipeDesign();
+    this.viewElement()?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   protected async delete(): Promise<void> {
