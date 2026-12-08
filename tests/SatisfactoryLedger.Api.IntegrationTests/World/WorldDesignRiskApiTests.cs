@@ -65,6 +65,15 @@ public sealed class WorldDesignRiskApiTests(LedgerApiFactory api) : IAsyncLifeti
     }
 
     [Fact]
+    public async Task The_contract_says_a_risk_without_a_placement_once_not_twice()
+    {
+        JsonNode openApi = (await _client.GetFromJsonAsync<JsonNode>("/openapi/v1.json", TestContext.Current.CancellationToken))!;
+
+        JsonArray placements = openApi["components"]!["schemas"]!["SecondaryOutputPlacement"]!["enum"]!.AsArray();
+        Assert.Equal(["comesLast", "sharesEvenly"], placements.Select(placement => placement?.GetValue<string>()));
+    }
+
+    [Fact]
     public async Task An_unknown_snapshot_has_no_design_risks()
     {
         HttpResponseMessage response = await _client.GetAsync($"/api/v1/world/snapshots/{Guid.NewGuid()}/design-risks", TestContext.Current.CancellationToken);

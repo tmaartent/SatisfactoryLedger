@@ -1827,8 +1827,7 @@
         "enum": [
           "optimal",
           "feasible",
-          "notFound",
-          null
+          "notFound"
         ]
       },
       "ArrangementRequest": {
@@ -4280,8 +4279,7 @@
       "SecondaryOutputPlacement": {
         "enum": [
           "comesLast",
-          "sharesEvenly",
-          null
+          "sharesEvenly"
         ]
       },
       "SnapshotCounts": {
