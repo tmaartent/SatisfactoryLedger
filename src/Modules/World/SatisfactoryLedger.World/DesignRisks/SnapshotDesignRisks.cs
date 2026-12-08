@@ -42,10 +42,16 @@ internal static class SnapshotDesignRisks
             [
                 .. Enum.GetValues<DesignRiskKind>().Select(kind =>
                 {
-                    (string title, string summary, string pages, string? notChecked) = DesignRiskTexts.Of(kind);
-                    bool isChecked = !report.Unchecked.Contains(kind);
+                    DesignRiskText text = DesignRiskTexts.Of(kind);
+                    bool isChecked = !report.Unchecked.TryGetValue(kind, out KnownPipeFacts missing);
                     return new DesignRiskKindResponse(
-                        kind, title, summary, pages, report.Risks.Count(risk => risk.Kind == kind), isChecked, isChecked ? null : notChecked);
+                        kind,
+                        text.Title,
+                        text.Summary,
+                        text.Pages,
+                        report.Risks.Count(risk => risk.Kind == kind),
+                        isChecked,
+                        isChecked ? null : DesignRiskTexts.NotCheckedBecause(missing));
                 }),
             ]);
     }

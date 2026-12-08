@@ -248,6 +248,17 @@ public class DesignRisksTests
     }
 
     [Fact]
+    public void A_kind_not_checked_says_which_fact_the_snapshot_lacks()
+    {
+        DesignRisksResponse report = SnapshotDesignRisks.For(ImportedInVersion15());
+
+        Assert.Equal(
+            "The snapshot doesn't say which pumps have power or which way its valves point: import the save again to check this.",
+            Assert.Single(report.Kinds, kind => kind.Kind == DesignRiskKind.SplitWithAnUnlimitedBranch).NotCheckedBecause);
+        Assert.Null(Assert.Single(report.Kinds, kind => kind.Kind == DesignRiskKind.NearTheLimit).NotCheckedBecause);
+    }
+
+    [Fact]
     public void A_design_risk_says_where_its_piece_stands_in_metres()
     {
         DesignRiskResponse pump = PumpOf("6 Wrong");

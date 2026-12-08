@@ -6,7 +6,7 @@ public static class DesignRisks
 {
     public static DesignRiskReport Find(PipeLayout layout)
     {
-        HashSet<DesignRiskKind> leftOut = LeftOut(layout.Known);
+        Dictionary<DesignRiskKind, KnownPipeFacts> leftOut = LeftOut(layout.Known);
         ILookup<BuildableId, BuildableId> touching = layout.Links
             .SelectMany(link => new[] { (From: link.A, To: link.B), (From: link.B, To: link.A) })
             .ToLookup(link => link.From, link => link.To);
@@ -32,7 +32,7 @@ public static class DesignRisks
             risks.AddRange(view.Parts
                 .SelectMany(part => RisksOf(part, view).Select(risk => (Piece: part.Id, risk.Kind, risk.Numbers, Placement: (SecondaryOutputPlacement?)null)))
                 .Concat(SecondaryOutputRisks(view))
-                .Where(risk => !leftOut.Contains(risk.Kind))
+                .Where(risk => !leftOut.ContainsKey(risk.Kind))
                 .Select(risk => new DesignRisk(risk.Kind, risk.Piece, machines, unconnected, risk.Numbers, risk.Placement)));
         }
 
@@ -42,26 +42,20 @@ public static class DesignRisks
     private static Rate Total(IEnumerable<PipeEnd> ends) =>
         ends.DistinctBy(end => end.Building).Aggregate(Rate.Zero, (sum, end) => sum + (end.Rate ?? Rate.Zero));
 
-    private static HashSet<DesignRiskKind> LeftOut(KnownPipeFacts known)
+    private static readonly Dictionary<DesignRiskKind, KnownPipeFacts> Needs = new()
     {
-        HashSet<DesignRiskKind> leftOut = [];
-        if (!known.HasFlag(KnownPipeFacts.PumpDirection))
-        {
-            leftOut.UnionWith([DesignRiskKind.PumpBuiltBackwards, DesignRiskKind.NearTheLimit, DesignRiskKind.BufferTooHighToFill]);
-        }
+        [DesignRiskKind.PumpBuiltBackwards] = KnownPipeFacts.PumpDirection,
+        [DesignRiskKind.NearTheLimit] = KnownPipeFacts.PumpDirection,
+        [DesignRiskKind.BufferTooHighToFill] = KnownPipeFacts.PumpDirection,
+        [DesignRiskKind.PumpWithoutPower] = KnownPipeFacts.PumpPowerAndValveDirection,
+        [DesignRiskKind.ValveBuiltBackwards] = KnownPipeFacts.PumpPowerAndValveDirection,
+        [DesignRiskKind.SplitWithAnUnlimitedBranch] = KnownPipeFacts.PumpPowerAndValveDirection,
+        [DesignRiskKind.BuffersInARow] = KnownPipeFacts.Gases,
+        [DesignRiskKind.BufferOnAGasLine] = KnownPipeFacts.Gases,
+    };
 
-        if (!known.HasFlag(KnownPipeFacts.PumpPowerAndValveDirection))
-        {
-            leftOut.UnionWith([DesignRiskKind.PumpWithoutPower, DesignRiskKind.ValveBuiltBackwards, DesignRiskKind.SplitWithAnUnlimitedBranch]);
-        }
-
-        if (!known.HasFlag(KnownPipeFacts.Gases))
-        {
-            leftOut.UnionWith([DesignRiskKind.BuffersInARow, DesignRiskKind.BufferOnAGasLine]);
-        }
-
-        return leftOut;
-    }
+    private static Dictionary<DesignRiskKind, KnownPipeFacts> LeftOut(KnownPipeFacts known) =>
+        Needs.Where(need => !known.HasFlag(need.Value)).ToDictionary();
 
     private static IEnumerable<(DesignRiskKind Kind, IReadOnlyList<DesignRiskNumber> Numbers)> RisksOf(PipePart part, NetworkView view)
     {
