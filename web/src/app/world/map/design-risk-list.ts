@@ -5,8 +5,9 @@ import { DesignRiskNumber } from '../../api/models/design-risk-number';
 import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { DesignRisksResponse } from '../../api/models/design-risks-response';
 import { SecondaryOutputPlacement } from '../../api/models/secondary-output-placement';
+import { escapeHtml } from './map-model';
 
-const MachinesNamed = 3;
+const MostMachinesNamed = 3;
 
 export interface DesignRiskLook {
   colour: string;
@@ -46,12 +47,17 @@ export function designRiskGroups(
 ): DesignRiskGroup[] {
   return (report?.kinds ?? [])
     .map((kind) => ({ kind, risks: listed.filter((risk) => risk.kind === kind.kind) }))
-    .sort((one, other) => standing(one) - standing(other));
+    .sort((one, other) => rankInTheList(one) - rankInTheList(other));
 }
 
-function standing(group: DesignRiskGroup): number {
+function rankInTheList(group: DesignRiskGroup): number {
   if (!group.kind.checked) return 2;
   return group.risks.length > 0 ? 0 : 1;
+}
+
+export interface DesignRiskNames {
+  piece: (id: string) => string;
+  building: (className: string) => string;
 }
 
 export function machineSummary(
@@ -67,8 +73,10 @@ export function machineSummary(
   const named = [...counts.entries()]
     .sort(([, one], [, other]) => other - one)
     .map(([building, count]) => (count > 1 ? `${building} ×${count}` : building));
-  const shown = named.slice(0, MachinesNamed).join(', ');
-  return named.length > MachinesNamed ? `${shown} and ${named.length - MachinesNamed} more` : shown;
+  const shown = named.slice(0, MostMachinesNamed).join(', ');
+  return named.length > MostMachinesNamed
+    ? `${shown} and ${named.length - MostMachinesNamed} more`
+    : shown;
 }
 
 export function numberText(number: DesignRiskNumber): string {
@@ -80,3 +88,20 @@ export const placementTexts: Record<SecondaryOutputPlacement, string> = {
   comesLast: 'comes last',
   sharesEvenly: 'shares evenly',
 };
+
+export function designRiskPopup(
+  risk: DesignRiskResponse,
+  title: string,
+  names: DesignRiskNames,
+): string {
+  const placement = risk.placement ? [placementTexts[risk.placement]] : [];
+  return [
+    `<strong>${escapeHtml(title)}</strong>`,
+    ...[
+      names.piece(risk.piece),
+      machineSummary(risk.machines, names.building),
+      ...risk.numbers.map(numberText),
+      ...placement,
+    ].map(escapeHtml),
+  ].join('<br>');
+}

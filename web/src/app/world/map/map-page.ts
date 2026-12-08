@@ -41,8 +41,10 @@ import { MapArt } from './map-art';
 import { removeMapWorkingAroundLeafletZoomTimer } from './leaflet-zoom-timer-workaround';
 import { HiddenNodes } from './hidden-nodes';
 import {
+  DesignRiskNames,
   designRiskGroups,
   designRiskLooks,
+  designRiskPopup,
   listedRisks,
   machineSummary,
   numberText,
@@ -50,7 +52,6 @@ import {
 } from './design-risk-list';
 import { DesignRiskKind } from '../../api/models/design-risk-kind';
 import { DesignRiskMachine } from '../../api/models/design-risk-machine';
-import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { nodeKey, nodeKinds, Purities, shownNodes } from './node-filter';
 import { CatalogNames } from '../../shared/catalog-names';
 import { perMinute, percent, positionInMetres } from '../../shared/display';
@@ -180,14 +181,22 @@ export class MapPage {
   protected readonly numberText = numberText;
   protected readonly placementTexts = placementTexts;
   protected readonly designRiskLooks = designRiskLooks;
-  private readonly pieceClasses = computed(() => {
+  private readonly riskNames = computed<DesignRiskNames>(() => {
     const world = loaded(this.world);
-    return new Map(
+    const classes = new Map(
       [...(world?.conveyors ?? []), ...(world?.logistics ?? [])].map((piece) => [
         piece.id,
         piece.className,
       ]),
     );
+    const building = (className: string) => this.names.building(className);
+    return {
+      piece: (id) => {
+        const className = classes.get(id);
+        return className ? building(className) : id;
+      },
+      building,
+    };
   });
 
   readonly factory = input<string>();
@@ -736,12 +745,11 @@ export class MapPage {
   }
 
   protected pieceName(piece: string): string {
-    const className = this.pieceClasses().get(piece);
-    return className ? this.names.building(className) : piece;
+    return this.riskNames().piece(piece);
   }
 
   protected machineSummary(machines: DesignRiskMachine[]): string {
-    return machineSummary(machines, (className) => this.names.building(className));
+    return machineSummary(machines, this.riskNames().building);
   }
 
   protected itemName(item: string): string {
@@ -825,7 +833,7 @@ export class MapPage {
     const titles = new Map(
       (loaded(this.designRisks)?.kinds ?? []).map((kind) => [kind.kind, kind.title]),
     );
-    this.pieceClasses();
+    const names = this.riskNames();
     if (!this.map) return;
 
     this.designRiskLayer.clearLayers();
@@ -841,23 +849,11 @@ export class MapPage {
         }),
         title,
       })
-        .bindPopup(this.designRiskPopup(risk, title), {
+        .bindPopup(designRiskPopup(risk, title, names), {
           autoPanPaddingTopLeft: [AutoPanMargin, ClearOfTheAreaButton],
         })
         .addTo(this.designRiskLayer);
     }
-  }
-
-  private designRiskPopup(risk: DesignRiskResponse, title: string): string {
-    const numbers = risk.numbers.map((number) => escapeHtml(numberText(number)));
-    const placement = risk.placement ? [placementTexts[risk.placement]] : [];
-    return [
-      `<strong>${escapeHtml(title)}</strong>`,
-      escapeHtml(this.pieceName(risk.piece)),
-      escapeHtml(this.machineSummary(risk.machines)),
-      ...numbers,
-      ...placement,
-    ].join('<br>');
   }
 
   private fitToHighlighted(): void {
