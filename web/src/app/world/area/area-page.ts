@@ -29,6 +29,8 @@ import { analyseSnapshot } from '../../api/fn/world/analyse-snapshot';
 import { getSnapshot } from '../../api/fn/world/get-snapshot';
 import { traceFactories } from '../../api/fn/world/trace-factories';
 import { getWorldMap } from '../../api/fn/world/get-world-map';
+import { getDesignRisks } from '../../api/fn/world/get-design-risks';
+import { DesignRiskKind } from '../../api/models/design-risk-kind';
 import { previewFactory } from '../../api/fn/world/preview-factory';
 import { FootprintDocument } from '../../api/models/footprint-document';
 import { DronePortFinding } from '../../api/models/drone-port-finding';
@@ -58,12 +60,17 @@ import {
   buildingBoxes,
   curveInArea,
   inArea,
+  riskAt,
+  risksStandingIn,
   attachmentArrows,
   sampleCurve3d,
   toScene,
   tubeColour,
 } from './area-model';
 import { disposeGeometry, ScreenPoint, Stage } from '../stage/stage';
+import { designRiskLooks, designRiskNames } from '../design-risks/design-risk-list';
+import { PipeDesignTab } from '../design-risks/pipe-design-tab';
+import { DesignRiskHighlight, DesignRiskHighlights } from './design-risk-highlights';
 import { SidebarTab } from '../../sidebar/sidebar-tab';
 import { SidebarTabs } from '../../sidebar/sidebar-tabs';
 import { framingDistance, pointsToFrame } from './framing';
@@ -114,6 +121,7 @@ const UnconnectedToFactoryOpacity = 0.18;
     MatIconModule,
     MatProgressBarModule,
     MatSliderModule,
+    PipeDesignTab,
     SidebarTab,
   ],
   providers: [ownDraftOrThePages],
@@ -235,6 +243,24 @@ export class AreaPage {
     factoriesInArea(loaded(this.factories) ?? [], new Set(this.buildings().map((b) => b.id))),
   );
 
+  protected readonly designRisks = resource({
+    params: () => ({ id: this.id() }),
+    loader: ({ params }) => this.api.invoke(getDesignRisks, params),
+  });
+  protected readonly risksHere = computed(() =>
+    risksStandingIn(loaded(this.designRisks)?.risks ?? [], this.area()),
+  );
+  protected readonly riskNames = computed(() =>
+    designRiskNames(loaded(this.world), (className) => this.names.building(className)),
+  );
+  protected readonly untickedRisks = signal<ReadonlySet<DesignRiskKind>>(new Set());
+  private readonly risksLit = computed(() =>
+    this.sidebar.current()?.key === 'pipe-design' && !this.draft.defining()
+      ? this.risksHere().filter((risk) => !this.untickedRisks().has(risk.kind))
+      : [],
+  );
+  private readonly riskHighlights = new DesignRiskHighlights();
+
   protected readonly selected = signal<AreaBuilding | null>(null);
   protected readonly selectedFinding = computed(() => {
     const building = this.selected();
@@ -341,6 +367,7 @@ export class AreaPage {
     effect(() => this.drawPreview());
     effect(() => this.drawSelectedConveyor());
     effect(() => this.drawAttachmentArrows());
+    effect(() => this.drawRiskHighlights());
   }
 
   private showStepsBeside(): void {
@@ -408,6 +435,7 @@ export class AreaPage {
       this.content,
       this.previewLayer,
       this.selectionLayer,
+      this.riskHighlights.layer,
       new THREE.HemisphereLight(0xffffff, 0x445566, 2.2),
       sun,
     );
@@ -422,6 +450,7 @@ export class AreaPage {
     this.content.traverse(disposeGeometry);
     this.materials.forEach((material) => material.dispose());
     this.outlineMaterials.forEach((material) => material.dispose());
+    this.riskHighlights.dispose();
   }
 
   private readonly outlineMaterials = new Map<string, THREE.LineBasicMaterial>();
@@ -616,6 +645,36 @@ export class AreaPage {
     const at = (p: Position) => new THREE.Vector3(...toScene(p, middle));
     this.selectionLayer.add(
       new THREE.Mesh(this.tube(conveyor, at, 0.15), this.highlightTubeMaterial),
+    );
+  }
+
+  private drawRiskHighlights(): void {
+    const risks = this.risksLit();
+    const world = loaded(this.world);
+    if (!world) return;
+    const area = this.area();
+    const middle = { x: (area.x0 + area.x1) / 2, y: (area.y0 + area.y1) / 2 };
+    const at = (p: Position) => new THREE.Vector3(...toScene(p, middle));
+    const conveyors = new Map(world.conveyors.map((conveyor) => [conveyor.id, conveyor]));
+    const buildings = new Map(this.buildings().map((building) => [building.id, building]));
+    const footprints = new Map(
+      world.footprints.map((footprint): [string, FootprintDocument] => [footprint.id, footprint]),
+    );
+    const piece = (id: string): THREE.BufferGeometry | null => {
+      const conveyor = conveyors.get(id);
+      if (conveyor && conveyor.curve.length >= 2) return this.tube(conveyor, at, 0.25);
+      const building = buildings.get(id);
+      if (!building) return null;
+      return mergeGeometries(
+        buildingBoxes(building, footprints).map((box) => boxGeometry(box, at)),
+      );
+    };
+    this.riskHighlights.show(
+      risks.map((risk): DesignRiskHighlight => ({
+        colour: designRiskLooks[risk.kind].colour,
+        piece: piece(risk.piece),
+        at: at(riskAt(risk)),
+      })),
     );
   }
 

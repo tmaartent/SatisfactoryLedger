@@ -1,0 +1,123 @@
+import { Page } from '@playwright/test';
+
+import { snapshot } from './api';
+import recorded from './fixtures/api.json' with { type: 'json' };
+import { evidence, expect, noSidewaysScroll, pages, phone, tabLiesOverPage, test } from './test';
+
+const feedPipeGreen = [0x7c, 0xb3, 0x42];
+
+const ColourTolerance = 12;
+
+const tab = (page: Page) => page.locator('app-pipe-design-tab');
+
+const chip = (page: Page, title: string) =>
+  tab(page)
+    .locator('li.kind')
+    .filter({ has: page.getByRole('button', { name: title }) });
+
+async function open(page: Page, label: string): Promise<void> {
+  const button = page.locator(`app-sidebar nav.rail button[aria-label="${label}"]`);
+  if ((await button.getAttribute('aria-pressed')) !== 'true') await button.click();
+}
+
+async function litPixels(page: Page, colour: number[]): Promise<number> {
+  const shot = (await page.locator('.stage canvas').screenshot()).toString('base64');
+  return page.evaluate(
+    async ({ shot, colour: [red, green, blue], tolerance }) => {
+      const image = await createImageBitmap(
+        await (await fetch(`data:image/png;base64,${shot}`)).blob(),
+      );
+      const canvas = new OffscreenCanvas(image.width, image.height);
+      const context = canvas.getContext('2d')!;
+      context.drawImage(image, 0, 0);
+      const { data } = context.getImageData(0, 0, image.width, image.height);
+      let lit = 0;
+      for (let at = 0; at < data.length; at += 4) {
+        const apart = Math.max(
+          Math.abs(data[at] - red),
+          Math.abs(data[at + 1] - green),
+          Math.abs(data[at + 2] - blue),
+        );
+        if (apart <= tolerance) lit++;
+      }
+      return lit;
+    },
+    { shot, colour, tolerance: ColourTolerance },
+  );
+}
+
+const lit = (page: Page) => litPixels(page, feedPipeGreen);
+
+const viewUncovered = (page: Page) => !tabLiesOverPage(page);
+
+test.describe('the Pipe design tab in the 3D view (BR-A24)', () => {
+  test("lists the kinds standing in the area as chips, opens one, lights up its pieces in the kind's colour and clears them when unticked or closed", async ({
+    page,
+  }) => {
+    await page.goto(pages.area);
+    await expect(page.locator('.page-header')).toContainText('5 machines');
+    await expect(page.locator('.stage canvas')).toBeVisible();
+    const before = viewUncovered(page) ? await lit(page) : 0;
+    await open(page, 'Pipe design');
+    const feedPipe = chip(page, 'A feed pipe below the input');
+
+    await expect(tab(page).locator('li.kind')).toHaveCount(1);
+    await expect(feedPipe).toContainText('1');
+    await expect(feedPipe.locator('.dot')).toHaveCSS('background-color', 'rgb(124, 179, 66)');
+    await expect(tab(page).locator('.nothing-found')).toContainText('A pump without power');
+    await expect(tab(page).locator('.nothing-found')).not.toContainText(
+      'A feed pipe below the input',
+    );
+    if (viewUncovered(page)) await expect.poll(() => lit(page)).toBeGreaterThan(before + 50);
+    if (phone(page)) await noSidewaysScroll(page);
+    await evidence(page, 'pipe-design-in-3d');
+
+    await feedPipe.getByRole('button', { name: 'A feed pipe below the input' }).click();
+    await expect(feedPipe.locator('.about')).toContainText('Pipeline Manual, p. 13.');
+    await expect(feedPipe.locator('li.risk')).toContainText('Clean Pipeline Mk.2');
+    await expect(feedPipe.locator('li.risk')).toContainText('dips below the input: 2 m');
+    await expect(feedPipe.locator('li.risk')).toContainText('Packager');
+    await evidence(page, 'pipe-design-kind-in-3d', tab(page));
+
+    await feedPipe.getByRole('checkbox').uncheck();
+    if (viewUncovered(page)) await expect.poll(() => lit(page)).toBeLessThanOrEqual(before);
+    await feedPipe.getByRole('checkbox').check();
+    if (viewUncovered(page)) await expect.poll(() => lit(page)).toBeGreaterThan(before + 50);
+
+    await open(page, 'Info');
+    if (viewUncovered(page)) await expect.poll(() => lit(page)).toBeLessThanOrEqual(before);
+  });
+
+  test("shows on a factory's page only the risks standing in its area, and the kinds not checked with their reason", async ({
+    page,
+  }) => {
+    const designRisks = `/api/v1/world/snapshots/${snapshot}/design-risks`;
+    const answers: Record<string, { body: unknown }> = recorded.answers;
+    const body: { kinds: { kind: string }[] } = JSON.parse(
+      JSON.stringify(answers[`GET ${designRisks}`].body),
+    );
+    Object.assign(
+      body.kinds.find((one) => one.kind === 'bufferOnAGasLine')!,
+      {
+        checked: false,
+        notCheckedBecause:
+          "The snapshot doesn't say which fluids are gases: import the save again to check this.",
+      },
+    );
+    await page.route(`**${designRisks}`, (route) => route.fulfill({ json: body }));
+    await page.goto(pages.factory);
+    await expect(page.locator('h1')).toContainText('Iron Plates');
+    await open(page, 'Pipe design');
+
+    await expect(tab(page)).toContainText('No design risks stand here.');
+    await expect(tab(page).locator('li.kind')).toHaveCount(0);
+    await expect(tab(page).locator('.nothing-found')).toContainText('A feed pipe below the input');
+    await expect(tab(page).locator('.nothing-found')).not.toContainText(
+      'A fluid buffer on a gas line',
+    );
+    await expect(tab(page).locator('.not-checked')).toContainText(
+      "A fluid buffer on a gas line · not checked: The snapshot doesn't say which fluids are gases",
+    );
+    await evidence(page, 'pipe-design-in-a-factory', tab(page));
+  });
+});
