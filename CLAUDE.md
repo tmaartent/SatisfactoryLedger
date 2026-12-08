@@ -11,7 +11,7 @@ Work follows the `mattpocock-skills` plugin, and its skills are the reference: `
 - **An `/implement-spec` run** follows the `spec-run` skill for its mechanics (set-up, implementer prompts, merges); every check goes through the `check` skill.
 - **Repeatable work gets a script.** When a task repeats across runs, script it under `scripts/agent/` and point a skill at it, so no run works it out again.
 - **Reviews** run `/code-review`, which reads `CODING_STANDARDS.md`, on any PR that changes code: its spec reviewer on the main model, its standards reviewer on `model: sonnet`. A docs-only or test-only PR goes without one.
-- **Pull requests** are opened with `/pr`: call the Skill tool with it every time, for each PR, even when the user doesn't type it. A visible change follows the `page-evidence` skill: a Playwright page test per feature, its screenshots as the PR's evidence.
+- **Pull requests** are opened with `/pr`: call the Skill tool with it every time, for each PR, even when the user doesn't type it. A visible change follows the `page-evidence` skill: features asserted in a Playwright journey test, one screenshot per view that looks different as the PR's evidence.
 - **`/improve-codebase-architecture`** runs every ten steps, or sooner when one concept spreads over more than three files. Its cards go into `docs/architecture/reviews/<date>.md`; the step that does a card updates its **Status:** line (step, branch: GitHub links the branch to its PR).
 - **A run that stops partway** ends with `/handoff`.
 
