@@ -321,17 +321,15 @@ export class RailPrototype {
 
   private drawTrainView(train: Train): void {
     const onRoute = new Set(train.route);
-    for (const track of Tracks)
-      if (!onRoute.has(track.id))
-        this.trackLine(track, { color: '#757575', weight: 2, opacity: 0.5 }).bindTooltip(
-          this.trackTip(track),
-        );
-    for (const id of onRoute) {
-      const track = Tracks.find((t) => t.id === id)!;
-      this.trackLine(track, { color: '#111', weight: 9, opacity: 0.85 });
-      this.trackLine(track, { color: train.colour, weight: 5 }).bindTooltip(this.trackTip(track));
-    }
-    // The train's length laid back from the far signal of each block after a path block.
+    // The route as an outline in the train's colour, under the block colours.
+    for (const id of onRoute)
+      this.trackLine(Tracks.find((t) => t.id === id)!, {
+        color: train.colour,
+        weight: 15,
+        opacity: 0.95,
+        interactive: false,
+      });
+    // The train's length laid back from the far signal of each block after a path block, as part of the outline.
     const line = routeLine(train);
     const length = trainLength(train);
     line.blocks.forEach((entry, i) => {
@@ -341,8 +339,8 @@ export class RailPrototype {
       const fits = tail >= entry.start;
       L.polyline(sub(line, Math.max(fits ? tail : entry.start, 0), head).map(toLatLng), {
         color: '#ffffff',
-        weight: 11,
-        opacity: 0.9,
+        weight: 15,
+        opacity: 0.95,
       })
         .bindTooltip(
           `${train.name} (${length} m) stopped at the signal after ${line.blocks[i - 1].name}` +
@@ -354,7 +352,7 @@ export class RailPrototype {
       if (!fits)
         L.polyline(sub(line, Math.max(tail, 0), entry.start).map(toLatLng), {
           color: '#e53935',
-          weight: 11,
+          weight: 15,
           opacity: 0.95,
         })
           .bindTooltip(
@@ -362,6 +360,19 @@ export class RailPrototype {
           )
           .addTo(this.layer);
     });
+    // Every track in its block's colour, as in B; off the route a little fainter.
+    for (const track of Tracks) {
+      const block = Blocks.find((b) => b.id === track.block)!;
+      const on = onRoute.has(track.id);
+      this.trackLine(track, { color: '#111', weight: on ? 8 : 6, opacity: on ? 0.9 : 0.5, interactive: false });
+      this.trackLine(track, {
+        color: BlockColours[block.id],
+        weight: on ? 5 : 3.5,
+        opacity: on ? 1 : 0.55,
+      }).bindTooltip(this.trackTip(track));
+      if (block.path)
+        this.trackLine(track, { color: '#111', weight: on ? 5 : 3.5, dashArray: '2 5', interactive: false });
+    }
     this.drawStations(false, new Set(train.stops));
     this.drawBufferStops();
     const routeBlocks = new Set(line.blocks.map((b) => b.id));
