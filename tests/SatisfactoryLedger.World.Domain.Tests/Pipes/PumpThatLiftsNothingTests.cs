@@ -5,8 +5,8 @@ namespace SatisfactoryLedger.World.Domain.Tests.Pipes;
 [Trait("Rule", "BR-A25")]
 public class PumpThatLiftsNothingTests
 {
-    private static List<NeedlessPart> LiftNothing(HandMadeLayout layout) =>
-        [.. layout.Risks().NeedlessParts.Where(part => part.Kind == NeedlessPartKind.PumpThatLiftsNothing)];
+    private static List<DesignRisk> LiftNothing(HandMadeLayout layout) =>
+        [.. layout.Risks().Risks.Where(risk => risk.Kind == DesignRiskKind.PumpThatLiftsNothing)];
 
     private static HandMadeLayout StackedOnAClimb() => new HandMadeLayout()
         .Pipe("from the extractor", bottom: 0).Pump("first", at: 0, outlet: "climb").Pipe("climb", bottom: 0, top: 12)
@@ -67,7 +67,7 @@ public class PumpThatLiftsNothingTests
     [Fact]
     public void Its_number_is_the_room_left_without_it_above_the_highest_pipe_past_it()
     {
-        NeedlessPart second = Assert.Single(LiftNothing(StackedOnAClimb()));
+        DesignRisk second = Assert.Single(LiftNothing(StackedOnAClimb()));
 
         Assert.Equal([("room left without it", 2.0)], second.Numbers.Select(number => (number.Name, Math.Round(number.Metres!.Value, 6))));
         Assert.Equal(["extractor", "refinery"], second.Machines.Select(machine => machine.Id).Order());
@@ -79,7 +79,7 @@ public class PumpThatLiftsNothingTests
         DesignRiskReport report = LevelLine(outlet: "to the refinery", powered: false).Risks();
 
         Assert.Contains(report.Risks, risk => risk is { Kind: DesignRiskKind.PumpWithoutPower, Piece.Id: "pump" });
-        Assert.Contains(report.NeedlessParts, part => part is { Kind: NeedlessPartKind.PumpThatLiftsNothing, Piece.Id: "pump" });
+        Assert.Contains(report.Risks, risk => risk is { Kind: DesignRiskKind.PumpThatLiftsNothing, Piece.Id: "pump" });
     }
 
     [Fact]
@@ -105,7 +105,7 @@ public class PumpThatLiftsNothingTests
     {
         DesignRiskReport report = LevelLine(outlet: "to the refinery").Without(KnownPipeFacts.PumpDirection).Risks();
 
-        Assert.Empty(report.NeedlessParts);
-        Assert.Equal(KnownPipeFacts.PumpDirection, report.NeedlessUnchecked[NeedlessPartKind.PumpThatLiftsNothing]);
+        Assert.DoesNotContain(report.Risks, risk => risk.Kind == DesignRiskKind.PumpThatLiftsNothing);
+        Assert.Equal(KnownPipeFacts.PumpDirection, report.Unchecked[DesignRiskKind.PumpThatLiftsNothing]);
     }
 }

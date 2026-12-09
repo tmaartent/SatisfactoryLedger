@@ -6,8 +6,10 @@ public static class DesignRisks
 {
     public static DesignRiskReport Find(PipeLayout layout)
     {
-        Dictionary<DesignRiskKind, KnownPipeFacts> leftOut = LeftOut(Needs, layout.Known);
-        Dictionary<NeedlessPartKind, KnownPipeFacts> needlessLeftOut = LeftOut(NeedlessNeeds, layout.Known);
+        Dictionary<DesignRiskKind, KnownPipeFacts> leftOut = Enum.GetValues<DesignRiskKind>()
+            .Select(kind => (Kind: kind, DesignRiskKinds.Of(kind).Needs))
+            .Where(kind => !layout.Known.HasFlag(kind.Needs))
+            .ToDictionary(kind => kind.Kind, kind => kind.Needs);
         ILookup<BuildableId, BuildableId> touching = layout.Links
             .SelectMany(link => new[] { (From: link.A, To: link.B), (From: link.B, To: link.A) })
             .ToLookup(link => link.From, link => link.To);
@@ -15,7 +17,6 @@ public static class DesignRisks
         ILookup<BuildableId, BuildableId> putIntoBy = layout.Ends.Where(end => end.PutsIn).ToLookup(end => end.Pipe, end => end.Building);
         Reaches reaches = ReachesOf(layout);
         List<DesignRisk> risks = [];
-        List<NeedlessPart> needless = [];
         foreach (IReadOnlySet<BuildableId> network in layout.Networks)
         {
             List<PipeEnd> ends = [.. layout.Ends.Where(end => network.Contains(end.Pipe))];
@@ -34,40 +35,16 @@ public static class DesignRisks
             risks.AddRange(view.Parts
                 .SelectMany(part => RisksOf(part, view).Select(risk => (Piece: part.Id, risk.Kind, risk.Numbers, Placement: (SecondaryOutputPlacement?)null)))
                 .Concat(SecondaryOutputRisks(view))
+                .Concat(NeedlessPartsOf(view, layout))
                 .Where(risk => !leftOut.ContainsKey(risk.Kind))
                 .Select(risk => new DesignRisk(risk.Kind, risk.Piece, machines, unconnected, risk.Numbers, risk.Placement)));
-            needless.AddRange(NeedlessPartsOf(view, layout)
-                .Where(part => !needlessLeftOut.ContainsKey(part.Kind))
-                .Select(part => new NeedlessPart(part.Kind, part.Piece, machines, unconnected, part.Numbers)));
         }
 
-        return new DesignRiskReport(risks, leftOut, needless, needlessLeftOut);
+        return new DesignRiskReport(risks, leftOut);
     }
 
     private static Rate Total(IEnumerable<PipeEnd> ends) =>
         ends.DistinctBy(end => end.Building).Aggregate(Rate.Zero, (sum, end) => sum + (end.Rate ?? Rate.Zero));
-
-    private static readonly Dictionary<DesignRiskKind, KnownPipeFacts> Needs = new()
-    {
-        [DesignRiskKind.PumpBuiltBackwards] = KnownPipeFacts.PumpDirection,
-        [DesignRiskKind.NearTheLimit] = KnownPipeFacts.PumpDirection,
-        [DesignRiskKind.BufferTooHighToFill] = KnownPipeFacts.PumpDirection,
-        [DesignRiskKind.PumpWithoutPower] = KnownPipeFacts.PumpPowerAndValveDirection,
-        [DesignRiskKind.ValveBuiltBackwards] = KnownPipeFacts.PumpPowerAndValveDirection,
-        [DesignRiskKind.SplitWithAnUnlimitedBranch] = KnownPipeFacts.PumpPowerAndValveDirection,
-        [DesignRiskKind.BuffersInARow] = KnownPipeFacts.Gases,
-        [DesignRiskKind.BufferOnAGasLine] = KnownPipeFacts.Gases,
-    };
-
-    private static readonly Dictionary<NeedlessPartKind, KnownPipeFacts> NeedlessNeeds = new()
-    {
-        [NeedlessPartKind.PumpThatLiftsNothing] = KnownPipeFacts.PumpDirection,
-        [NeedlessPartKind.PumpOnAGasLine] = KnownPipeFacts.Gases,
-    };
-
-    private static Dictionary<TKind, KnownPipeFacts> LeftOut<TKind>(Dictionary<TKind, KnownPipeFacts> needs, KnownPipeFacts known)
-        where TKind : notnull =>
-        needs.Where(need => !known.HasFlag(need.Value)).ToDictionary();
 
     private static IEnumerable<(DesignRiskKind Kind, IReadOnlyList<DesignRiskNumber> Numbers)> RisksOf(PipePart part, NetworkView view)
     {
@@ -122,11 +99,11 @@ public static class DesignRisks
         }
     }
 
-    private static IEnumerable<(BuildableId Piece, NeedlessPartKind Kind, IReadOnlyList<DesignRiskNumber> Numbers)> NeedlessPartsOf(NetworkView view, PipeLayout layout)
+    private static IEnumerable<(BuildableId Piece, DesignRiskKind Kind, IReadOnlyList<DesignRiskNumber> Numbers, SecondaryOutputPlacement? Placement)> NeedlessPartsOf(NetworkView view, PipeLayout layout)
     {
         foreach (PipePart pump in view.Parts.Where(part => part is { Kind: PipePartKind.Pump, CarriesGas: true }))
         {
-            yield return (pump.Id, NeedlessPartKind.PumpOnAGasLine, []);
+            yield return (pump.Id, DesignRiskKind.PumpOnAGasLine, [], null);
         }
 
         HashSet<BuildableId> liftingNothing = [];
@@ -135,7 +112,7 @@ public static class DesignRisks
             if (view.RoomLeftWithout([.. liftingNothing, pump.Id], pump, layout) is { } room)
             {
                 liftingNothing.Add(pump.Id);
-                yield return (pump.Id, NeedlessPartKind.PumpThatLiftsNothing, [new("room left without it", Metres: room)]);
+                yield return (pump.Id, DesignRiskKind.PumpThatLiftsNothing, [new("room left without it", Metres: room)], null);
             }
         }
     }
