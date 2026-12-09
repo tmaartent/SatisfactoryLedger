@@ -23,6 +23,11 @@ internal static class Program
             return 2;
         }
 
+        if (options.Verdict is { } verdict)
+        {
+            return options is { Case: null, Baseline: false, Regrade: null } ? Verdict(verdict) : Refuse("A verdict is of a whole committed run: leave out --case, --baseline and --regrade.");
+        }
+
         if (options.Regrade is { } regrade)
         {
             return options.Case is null ? await RegradeAsync(regrade, options.Baseline) : Refuse("A regrade is of a whole run: leave out --case.");
@@ -43,7 +48,14 @@ internal static class Program
         EvalRun run = await EvalRunner.RunAsync(cases, model, options.Model, options.Repeats, cancellation.Token);
 
         string? previousCommittedRun = committed.RunFiles() is [.., string newest] ? newest : null;
-        string file = results.Write(run);
+        RunComparison? comparison = previousCommittedRun is null
+            ? null
+            : await RunComparison.JudgeAsync(Path.GetFileName(previousCommittedRun), EvalResults.ReadRun(previousCommittedRun), run, pooled =>
+            {
+                Console.WriteLine($"A pooled rate fell: the confirm run, of {pooled.Count} case(s).");
+                return EvalRunner.RunAsync([.. pooled.Select(EvalCases.Named)], model, options.Model, options.Repeats, cancellation.Token);
+            });
+        string file = results.Write(run with { Confirm = comparison?.Recorded });
         Console.WriteLine($"Written: {file}");
         Console.WriteLine(string.Join(Environment.NewLine, run.PassRates.Select(rate => $"  {ExplanationChecks.NameOf(rate.Key)}: {rate.Value:P0}")));
         if (options.Baseline)
@@ -53,17 +65,21 @@ internal static class Program
         }
 
         ReportGuardrails(results, run.PromptFingerprint);
-        if (previousCommittedRun is null)
+        Console.WriteLine(comparison is null ? "No previous committed run to compare with: nothing to keep or drop." : string.Join(Environment.NewLine, comparison.Verdict()));
+        return 0;
+    }
+
+    private static int Verdict(string file)
+    {
+        string path = Path.GetFullPath(file);
+        var results = new EvalResults(Path.GetDirectoryName(Path.GetDirectoryName(path))!);
+        if (results.RunBefore(path) is not { } previous)
         {
-            Console.WriteLine("No previous committed run to compare with: nothing to keep or drop.");
+            Console.WriteLine($"No committed run before {Path.GetFileName(path)}: nothing to keep or drop.");
             return 0;
         }
 
-        RunComparison comparison = await RunComparison.JudgeAsync(Path.GetFileName(previousCommittedRun), EvalResults.ReadRun(previousCommittedRun), run, pooled =>
-        {
-            Console.WriteLine($"A pooled rate fell: the confirm run, of {pooled.Count} case(s).");
-            return EvalRunner.RunAsync([.. pooled.Select(EvalCases.Named)], model, options.Model, options.Repeats, cancellation.Token);
-        });
+        RunComparison comparison = RunComparison.Of(Path.GetFileName(previous), EvalResults.ReadRun(previous), EvalResults.ReadRun(path));
         Console.WriteLine(string.Join(Environment.NewLine, comparison.Verdict()));
         return 0;
     }
