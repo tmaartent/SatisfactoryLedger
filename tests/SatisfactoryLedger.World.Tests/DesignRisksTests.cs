@@ -344,6 +344,21 @@ public class DesignRisksTests
     }
 
     [Fact]
+    public void A_snapshot_that_does_not_say_which_fluids_are_gases_checks_only_the_kinds_that_do_not_leave_out_gas_lines()
+    {
+        DesignRisksResponse report = SnapshotDesignRisks.For(PipeTestWorld.Document with { Gases = null });
+
+        Assert.Equal(
+            [DesignRiskKind.PumpBuiltBackwards, DesignRiskKind.ValveBuiltBackwards, DesignRiskKind.SplitWithAnUnlimitedBranch],
+            report.Kinds.Where(kind => kind.Checked).Select(kind => kind.Kind).Order());
+        Assert.All(
+            report.Kinds.Where(kind => !kind.Checked),
+            kind => Assert.Equal("The snapshot doesn't say which fluids are gases: import the save again to check this.", kind.NotCheckedBecause));
+        Assert.Equal(13, report.Kinds.Count(kind => !kind.Checked));
+        Assert.All(report.Risks, risk => Assert.Contains(risk.Kind, new[] { DesignRiskKind.PumpBuiltBackwards, DesignRiskKind.ValveBuiltBackwards, DesignRiskKind.SplitWithAnUnlimitedBranch }));
+    }
+
+    [Fact]
     public void A_design_risk_says_where_its_piece_stands_in_metres()
     {
         DesignRiskResponse pump = PumpOf("6 Wrong");
