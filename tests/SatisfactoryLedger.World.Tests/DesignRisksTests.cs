@@ -1,6 +1,7 @@
 using SatisfactoryLedger.World.DesignRisks;
-using SatisfactoryLedger.World.Domain.Pipes;
 using SatisfactoryLedger.World.Snapshots;
+
+using SecondaryOutputPlacement = SatisfactoryLedger.World.Domain.Pipes.SecondaryOutputPlacement;
 
 namespace SatisfactoryLedger.World.Tests;
 
@@ -20,15 +21,15 @@ public class DesignRisksTests
     }
 
     [Theory]
-    [InlineData("14 wrong", DesignRiskKind.PumpBuiltBackwards, true)]
-    [InlineData("14 right", DesignRiskKind.PumpBuiltBackwards, false)]
-    [InlineData("21 wrong", DesignRiskKind.ValveBuiltBackwards, true)]
-    [InlineData("21 right", DesignRiskKind.ValveBuiltBackwards, false)]
-    public void A_pump_or_valve_that_points_towards_where_the_fluid_comes_from_is_built_backwards(string sign, DesignRiskKind kind, bool hits)
+    [InlineData("14 wrong", nameof(DesignRiskKind.PumpBuiltBackwards), true)]
+    [InlineData("14 right", nameof(DesignRiskKind.PumpBuiltBackwards), false)]
+    [InlineData("21 wrong", nameof(DesignRiskKind.ValveBuiltBackwards), true)]
+    [InlineData("21 right", nameof(DesignRiskKind.ValveBuiltBackwards), false)]
+    public void A_pump_or_valve_that_points_towards_where_the_fluid_comes_from_is_built_backwards(string sign, string kind, bool hits)
     {
         IReadOnlySet<string> network = PipeTestWorld.Network(sign);
 
-        Assert.Equal(hits, Report.Risks.Any(risk => risk.Kind == kind && network.Contains(risk.Piece)));
+        Assert.Equal(hits, Report.Risks.Any(risk => risk.Kind == Enum.Parse<DesignRiskKind>(kind) && network.Contains(risk.Piece)));
     }
 
     [Fact]
@@ -64,17 +65,17 @@ public class DesignRisksTests
     }
 
     [Theory]
-    [InlineData("20 wrong", DesignRiskKind.BuffersInARow, true)]
-    [InlineData("20 Right", DesignRiskKind.BuffersInARow, false)]
-    [InlineData("23a wrong", DesignRiskKind.SplitWithAnUnlimitedBranch, true)]
-    [InlineData("23a right", DesignRiskKind.SplitWithAnUnlimitedBranch, false)]
-    [InlineData("23b wrong", DesignRiskKind.SplitWithAnUnlimitedBranch, true)]
-    [InlineData("23b right", DesignRiskKind.SplitWithAnUnlimitedBranch, false)]
-    public void Buffers_in_a_row_and_a_split_with_an_unlimited_branch_are_design_risks(string sign, DesignRiskKind kind, bool hits)
+    [InlineData("20 wrong", nameof(DesignRiskKind.BuffersInARow), true)]
+    [InlineData("20 Right", nameof(DesignRiskKind.BuffersInARow), false)]
+    [InlineData("23a wrong", nameof(DesignRiskKind.SplitWithAnUnlimitedBranch), true)]
+    [InlineData("23a right", nameof(DesignRiskKind.SplitWithAnUnlimitedBranch), false)]
+    [InlineData("23b wrong", nameof(DesignRiskKind.SplitWithAnUnlimitedBranch), true)]
+    [InlineData("23b right", nameof(DesignRiskKind.SplitWithAnUnlimitedBranch), false)]
+    public void Buffers_in_a_row_and_a_split_with_an_unlimited_branch_are_design_risks(string sign, string kind, bool hits)
     {
         IReadOnlySet<string> network = PipeTestWorld.Network(sign);
 
-        Assert.Equal(hits, Report.Risks.Any(risk => risk.Kind == kind && network.Contains(risk.Piece)));
+        Assert.Equal(hits, Report.Risks.Any(risk => risk.Kind == Enum.Parse<DesignRiskKind>(kind) && network.Contains(risk.Piece)));
     }
 
     [Fact]

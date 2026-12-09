@@ -5,6 +5,7 @@ using SatisfactoryLedger.World.Map;
 using SatisfactoryLedger.World.SaveFile;
 using SatisfactoryLedger.World.Snapshots;
 
+using FoundKind = SatisfactoryLedger.World.Domain.Pipes.DesignRiskKind;
 using PipeDesignRisks = SatisfactoryLedger.World.Domain.Pipes.DesignRisks;
 
 namespace SatisfactoryLedger.World.DesignRisks;
@@ -28,50 +29,54 @@ internal static class SnapshotDesignRisks
     {
         Dictionary<string, BuildableDocument> byId = snapshot.Buildables.ToDictionary(buildable => buildable.Id, StringComparer.Ordinal);
         DesignRiskReport report = PipeDesignRisks.Find(LayoutOf(snapshot, byId));
+        List<(DesignRiskKind Kind, DesignRisk Risk)> risks = HalfOf<DesignRiskKind>(report.Risks);
+        List<(NeedlessPartKind Kind, DesignRisk Risk)> needless = HalfOf<NeedlessPartKind>(report.Risks);
         return new DesignRisksResponse(
             [
-                .. report.Risks.Select(risk => new DesignRiskResponse(
-                    risk.Kind,
-                    risk.Piece.Id,
-                    PositionOf(byId[risk.Piece.Id]),
-                    MachinesOf(risk.Machines, byId),
-                    risk.Unconnected,
-                    [.. risk.Numbers.Select(ToResponse)],
-                    risk.Placement)),
+                .. risks.Select(found => new DesignRiskResponse(
+                    found.Kind,
+                    found.Risk.Piece.Id,
+                    PositionOf(byId[found.Risk.Piece.Id]),
+                    MachinesOf(found.Risk.Machines, byId),
+                    found.Risk.Unconnected,
+                    [.. found.Risk.Numbers.Select(ToResponse)],
+                    found.Risk.Placement)),
             ],
             [
-                .. KindsOf(report.Risks.Select(risk => risk.Kind), report.Unchecked, DesignRiskTexts.Of, (kind, text, count, notCheckedBecause) =>
-                    new DesignRiskKindResponse(kind, text.Title, text.Summary, text.Pages, count, notCheckedBecause is null, notCheckedBecause)),
+                .. KindsOf(risks, report.Unchecked, (kind, row, count, notCheckedBecause) =>
+                    new DesignRiskKindResponse(kind, row.Title, row.Summary, row.Pages, count, notCheckedBecause is null, notCheckedBecause)),
             ],
             [
-                .. report.NeedlessParts.Select(part => new NeedlessPartResponse(
-                    part.Kind,
-                    part.Piece.Id,
-                    PositionOf(byId[part.Piece.Id]),
-                    MachinesOf(part.Machines, byId),
-                    part.Unconnected,
-                    [.. part.Numbers.Select(ToResponse)])),
+                .. needless.Select(found => new NeedlessPartResponse(
+                    found.Kind,
+                    found.Risk.Piece.Id,
+                    PositionOf(byId[found.Risk.Piece.Id]),
+                    MachinesOf(found.Risk.Machines, byId),
+                    found.Risk.Unconnected,
+                    [.. found.Risk.Numbers.Select(ToResponse)])),
             ],
             [
-                .. KindsOf(report.NeedlessParts.Select(part => part.Kind), report.NeedlessUnchecked, DesignRiskTexts.Of, (kind, text, count, notCheckedBecause) =>
-                    new NeedlessPartKindResponse(kind, text.Title, text.Summary, text.Pages, count, notCheckedBecause is null, notCheckedBecause)),
+                .. KindsOf(needless, report.Unchecked, (kind, row, count, notCheckedBecause) =>
+                    new NeedlessPartKindResponse(kind, row.Title, row.Summary, row.Pages, count, notCheckedBecause is null, notCheckedBecause)),
             ]);
     }
 
+    private static List<(TKind Kind, DesignRisk Risk)> HalfOf<TKind>(IEnumerable<DesignRisk> risks)
+        where TKind : struct, Enum =>
+        [.. risks.SelectMany(risk => Enum.TryParse(risk.Kind.ToString(), out TKind kind) ? [(kind, risk)] : Array.Empty<(TKind, DesignRisk)>())];
+
     private static IEnumerable<TResponse> KindsOf<TKind, TResponse>(
-        IEnumerable<TKind> found,
-        IReadOnlyDictionary<TKind, KnownPipeFacts> notChecked,
-        Func<TKind, DesignRiskText> textOf,
-        Func<TKind, DesignRiskText, int, string?, TResponse> response)
-        where TKind : struct, Enum
-    {
-        List<TKind> kinds = [.. found];
-        return Enum.GetValues<TKind>().Select(kind => response(
-            kind,
-            textOf(kind),
-            kinds.Count(other => other.Equals(kind)),
-            notChecked.TryGetValue(kind, out KnownPipeFacts missing) ? DesignRiskTexts.NotCheckedBecause(missing) : null));
-    }
+        List<(TKind Kind, DesignRisk Risk)> found,
+        IReadOnlyDictionary<FoundKind, KnownPipeFacts> notChecked,
+        Func<TKind, DesignRiskKindRow, int, string?, TResponse> response)
+        where TKind : struct, Enum =>
+        Enum.GetValues<TKind>()
+            .Select(kind => (Kind: kind, Found: Enum.Parse<FoundKind>(kind.ToString())))
+            .Select(kind => response(
+                kind.Kind,
+                DesignRiskKinds.Of(kind.Found),
+                found.Count(risk => risk.Kind.Equals(kind.Kind)),
+                notChecked.TryGetValue(kind.Found, out KnownPipeFacts missing) ? DesignRiskKinds.NotCheckedBecause(missing) : null));
 
     private static List<DesignRiskMachine> MachinesOf(IEnumerable<BuildableId> machines, Dictionary<string, BuildableDocument> byId) =>
         [.. machines.Select(machine => byId[machine.Id]).Select(machine => new DesignRiskMachine(machine.Id, machine.ClassName, machine.Recipe))];

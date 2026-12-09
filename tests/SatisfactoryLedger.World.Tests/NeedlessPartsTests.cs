@@ -1,5 +1,4 @@
 using SatisfactoryLedger.World.DesignRisks;
-using SatisfactoryLedger.World.Domain.Pipes;
 using SatisfactoryLedger.World.Snapshots;
 
 namespace SatisfactoryLedger.World.Tests;
