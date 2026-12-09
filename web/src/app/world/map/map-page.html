@@ -152,79 +152,20 @@
     <section class="pipe-design">
       @if (designRisks.error(); as error) {
         <p class="muted">The design risks couldn't be loaded: {{ problem(error) }}</p>
-      } @else if (designRisks.hasValue()) {
-        <p class="muted">
-          What the Pipeline Manual says will fail. Tick a kind to show it on the map.
-          <span class="shown">{{ listedRisks().length }} shown.</span>
-        </p>
-        <label class="unconnected">
-          <input
-            type="checkbox"
-            [checked]="showUnconnected()"
-            (change)="showUnconnected.set(!showUnconnected())"
-          />
-          Show unconnected networks (no machine on them yet)
-        </label>
-        <div class="design-risks">
-          @for (group of designRiskGroups(); track group.kind.kind) {
-            <ng-container *ngTemplateOutlet="kindGroup; context: { $implicit: group }" />
-          }
-        </div>
-        <h3>Needless parts</h3>
-        <p class="muted">What the Pipeline Manual says does nothing where it's built.</p>
-        <div class="needless-parts">
-          @for (group of needlessPartGroups(); track group.kind.kind) {
-            <ng-container *ngTemplateOutlet="kindGroup; context: { $implicit: group }" />
-          }
-        </div>
-        <ng-template #kindGroup let-group>
-          <details [class.quiet]="group.parts.length === 0">
-            <summary>
-              @if (group.parts.length > 0) {
-                <input
-                  type="checkbox"
-                  aria-label="Show on the map"
-                  [checked]="!unticked().has(group.kind.kind)"
-                  (click)="$event.stopPropagation()"
-                  (change)="toggleOnTheMap(group.kind.kind)"
-                />
-              }
-              <span class="dot" [style.background-color]="colourOf(group.kind.kind)"></span>
-              <strong>{{ group.kind.title }}</strong>
-              <span class="muted"
-                >· {{ group.kind.checked ? group.parts.length : 'not checked' }}</span
-              >
-            </summary>
-            <p class="about">
-              {{ group.kind.summary }}
-              <span class="muted">Pipeline Manual, {{ group.kind.pages }}.</span>
-            </p>
-            @if (group.kind.notCheckedBecause; as reason) {
-              <p class="about">{{ reason }}</p>
-            }
-            <ul>
-              @for (part of group.parts; track $index) {
-                <li>
-                  <a
-                    [routerLink]="[]"
-                    [queryParams]="{ focus: part.piece }"
-                    queryParamsHandling="merge"
-                    >{{ pieceName(part.piece) }}</a
-                  >
-                  <span class="muted"> · {{ machineSummary(part.machines) }}</span>
-                  <div>
-                    @for (number of part.numbers; track number.name; let last = $last) {
-                      {{ numberText(number) }}{{ last ? '' : ' · ' }}
-                    }
-                    @if (part.placement; as placement) {
-                      <span class="muted"> · {{ placementText(placement) }}</span>
-                    }
-                  </div>
-                </li>
-              }
-            </ul>
-          </details>
-        </ng-template>
+      } @else if (loaded(designRisks); as report) {
+        <app-pipe-design-tab
+          [kinds]="report.kinds"
+          [listing]="riskListing()"
+          [names]="riskNames()"
+          [partsLinkToPlace]="true"
+          [(showUnconnected)]="showUnconnectedRisks"
+          [(unticked)]="unticked"
+        >
+          <p class="muted">
+            What the Pipeline Manual advises against. Tick a kind to show it on the map; click a
+            part to go to its place.
+          </p>
+        </app-pipe-design-tab>
       } @else {
         <mat-progress-bar mode="indeterminate" />
       }

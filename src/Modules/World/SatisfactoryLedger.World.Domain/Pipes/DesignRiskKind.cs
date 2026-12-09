@@ -27,4 +27,8 @@ public enum DesignRiskKind
     SecondaryOutputFedBack,
 
     MachinesPastAHeapServedLast,
+
+    PumpThatLiftsNothing,
+
+    PumpOnAGasLine,
 }

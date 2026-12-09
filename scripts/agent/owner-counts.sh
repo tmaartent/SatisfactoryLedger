@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Counts each design risk and needless part kind on the owner's save: one line per kind, for a step log's before and after.
+# Counts each design risk kind on the owner's save: one line per kind, for a step log's before and after.
 # The save is imported into the Testcontainers database (Docker), never the owner's own. Run it on each branch to compare.
 # Usage: scripts/agent/owner-counts.sh [save]   (default: the owner's newest save, leaving out the Pipe Test World and calculator copies)
 set -euo pipefail

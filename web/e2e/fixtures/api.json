@@ -15994,10 +15994,7 @@
             "count": 0,
             "checked": true,
             "notCheckedBecause": null
-          }
-        ],
-        "needlessParts": [],
-        "needlessKinds": [
+          },
           {
             "kind": "pumpThatLiftsNothing",
             "title": "A pump that lifts nothing",
@@ -28589,6 +28586,36 @@
               }
             ],
             "placement": null
+          },
+          {
+            "kind": "pumpThatLiftsNothing",
+            "piece": "Persistent_Level:PersistentLevel.Build_PipelinePump_C_2147107337",
+            "position": {
+              "x": -2965.8284375,
+              "y": -835.5290625,
+              "z": -13.595687255859374
+            },
+            "machines": [
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147115536",
+                "className": "Build_WaterPump_C",
+                "recipe": null
+              },
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_Packager_C_2147110202",
+                "className": "Build_Packager_C",
+                "recipe": "Recipe_PackagedWater_C"
+              }
+            ],
+            "unconnected": false,
+            "numbers": [
+              {
+                "name": "room left without it",
+                "value": 8,
+                "unit": "m"
+              }
+            ],
+            "placement": null
           }
         ],
         "kinds": [
@@ -28708,40 +28735,7 @@
             "count": 2,
             "checked": true,
             "notCheckedBecause": null
-          }
-        ],
-        "needlessParts": [
-          {
-            "kind": "pumpThatLiftsNothing",
-            "piece": "Persistent_Level:PersistentLevel.Build_PipelinePump_C_2147107337",
-            "position": {
-              "x": -2965.8284375,
-              "y": -835.5290625,
-              "z": -13.595687255859374
-            },
-            "machines": [
-              {
-                "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147115536",
-                "className": "Build_WaterPump_C",
-                "recipe": null
-              },
-              {
-                "id": "Persistent_Level:PersistentLevel.Build_Packager_C_2147110202",
-                "className": "Build_Packager_C",
-                "recipe": "Recipe_PackagedWater_C"
-              }
-            ],
-            "unconnected": false,
-            "numbers": [
-              {
-                "name": "room left without it",
-                "value": 8,
-                "unit": "m"
-              }
-            ]
-          }
-        ],
-        "needlessKinds": [
+          },
           {
             "kind": "pumpThatLiftsNothing",
             "title": "A pump that lifts nothing",

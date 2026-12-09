@@ -6,8 +6,10 @@ public static class DesignRisks
 {
     public static DesignRiskReport Find(PipeLayout layout)
     {
-        Dictionary<DesignRiskKind, KnownPipeFacts> leftOut = LeftOut(Needs, layout.Known);
-        Dictionary<NeedlessPartKind, KnownPipeFacts> needlessLeftOut = LeftOut(NeedlessNeeds, layout.Known);
+        Dictionary<DesignRiskKind, KnownPipeFacts> leftOut = Enum.GetValues<DesignRiskKind>()
+            .Select(kind => (Kind: kind, DesignRiskKinds.Of(kind).Needs))
+            .Where(kind => !layout.Known.HasFlag(kind.Needs))
+            .ToDictionary(kind => kind.Kind, kind => kind.Needs);
         ILookup<BuildableId, BuildableId> touching = layout.Links
             .SelectMany(link => new[] { (From: link.A, To: link.B), (From: link.B, To: link.A) })
             .ToLookup(link => link.From, link => link.To);
@@ -15,7 +17,6 @@ public static class DesignRisks
         ILookup<BuildableId, BuildableId> putIntoBy = layout.Ends.Where(end => end.PutsIn).ToLookup(end => end.Pipe, end => end.Building);
         Reaches reaches = ReachesOf(layout);
         List<DesignRisk> risks = [];
-        List<NeedlessPart> needless = [];
         foreach (IReadOnlySet<BuildableId> network in layout.Networks)
         {
             List<PipeEnd> ends = [.. layout.Ends.Where(end => network.Contains(end.Pipe))];
@@ -32,42 +33,18 @@ public static class DesignRisks
                 reaches,
                 layout.EndHeights);
             risks.AddRange(view.Parts
-                .SelectMany(part => RisksOf(part, view).Select(risk => (Piece: part.Id, risk.Kind, risk.Numbers, Placement: (SecondaryOutputPlacement?)null)))
+                .SelectMany(part => RisksOf(part, view).Select(risk => new RiskFound(part.Id, risk.Kind, risk.Numbers)))
                 .Concat(SecondaryOutputRisks(view))
+                .Concat(PumpsThatDoNothing(view, layout))
                 .Where(risk => !leftOut.ContainsKey(risk.Kind))
                 .Select(risk => new DesignRisk(risk.Kind, risk.Piece, machines, unconnected, risk.Numbers, risk.Placement)));
-            needless.AddRange(NeedlessPartsOf(view, layout)
-                .Where(part => !needlessLeftOut.ContainsKey(part.Kind))
-                .Select(part => new NeedlessPart(part.Kind, part.Piece, machines, unconnected, part.Numbers)));
         }
 
-        return new DesignRiskReport(risks, leftOut, needless, needlessLeftOut);
+        return new DesignRiskReport(risks, leftOut);
     }
 
     private static Rate Total(IEnumerable<PipeEnd> ends) =>
         ends.DistinctBy(end => end.Building).Aggregate(Rate.Zero, (sum, end) => sum + (end.Rate ?? Rate.Zero));
-
-    private static readonly Dictionary<DesignRiskKind, KnownPipeFacts> Needs = new()
-    {
-        [DesignRiskKind.PumpBuiltBackwards] = KnownPipeFacts.PumpDirection,
-        [DesignRiskKind.NearTheLimit] = KnownPipeFacts.PumpDirection,
-        [DesignRiskKind.BufferTooHighToFill] = KnownPipeFacts.PumpDirection,
-        [DesignRiskKind.PumpWithoutPower] = KnownPipeFacts.PumpPowerAndValveDirection,
-        [DesignRiskKind.ValveBuiltBackwards] = KnownPipeFacts.PumpPowerAndValveDirection,
-        [DesignRiskKind.SplitWithAnUnlimitedBranch] = KnownPipeFacts.PumpPowerAndValveDirection,
-        [DesignRiskKind.BuffersInARow] = KnownPipeFacts.Gases,
-        [DesignRiskKind.BufferOnAGasLine] = KnownPipeFacts.Gases,
-    };
-
-    private static readonly Dictionary<NeedlessPartKind, KnownPipeFacts> NeedlessNeeds = new()
-    {
-        [NeedlessPartKind.PumpThatLiftsNothing] = KnownPipeFacts.PumpDirection,
-        [NeedlessPartKind.PumpOnAGasLine] = KnownPipeFacts.Gases,
-    };
-
-    private static Dictionary<TKind, KnownPipeFacts> LeftOut<TKind>(Dictionary<TKind, KnownPipeFacts> needs, KnownPipeFacts known)
-        where TKind : notnull =>
-        needs.Where(need => !known.HasFlag(need.Value)).ToDictionary();
 
     private static IEnumerable<(DesignRiskKind Kind, IReadOnlyList<DesignRiskNumber> Numbers)> RisksOf(PipePart part, NetworkView view)
     {
@@ -122,11 +99,11 @@ public static class DesignRisks
         }
     }
 
-    private static IEnumerable<(BuildableId Piece, NeedlessPartKind Kind, IReadOnlyList<DesignRiskNumber> Numbers)> NeedlessPartsOf(NetworkView view, PipeLayout layout)
+    private static IEnumerable<RiskFound> PumpsThatDoNothing(NetworkView view, PipeLayout layout)
     {
         foreach (PipePart pump in view.Parts.Where(part => part is { Kind: PipePartKind.Pump, CarriesGas: true }))
         {
-            yield return (pump.Id, NeedlessPartKind.PumpOnAGasLine, []);
+            yield return new RiskFound(pump.Id, DesignRiskKind.PumpOnAGasLine, []);
         }
 
         HashSet<BuildableId> liftingNothing = [];
@@ -135,14 +112,14 @@ public static class DesignRisks
             if (view.RoomLeftWithout([.. liftingNothing, pump.Id], pump, layout) is { } room)
             {
                 liftingNothing.Add(pump.Id);
-                yield return (pump.Id, NeedlessPartKind.PumpThatLiftsNothing, [new("room left without it", Metres: room)]);
+                yield return new RiskFound(pump.Id, DesignRiskKind.PumpThatLiftsNothing, [new("room left without it", Metres: room)]);
             }
         }
     }
 
     private static readonly Rate ClockSlack = Rate.PerMinute(0.01m);
 
-    private static IEnumerable<(BuildableId Piece, DesignRiskKind Kind, IReadOnlyList<DesignRiskNumber> Numbers, SecondaryOutputPlacement? Placement)> SecondaryOutputRisks(
+    private static IEnumerable<RiskFound> SecondaryOutputRisks(
         NetworkView view)
     {
         List<NetworkView.Entry> entries = view.SecondaryOutputEntries();
@@ -150,7 +127,7 @@ public static class DesignRisks
         {
             double lowestOther = entry.Others.Min(other => other.At);
             SecondaryOutputPlacement placement = entry.At > lowestOther + NetworkView.Level ? SecondaryOutputPlacement.ComesLast : SecondaryOutputPlacement.SharesEvenly;
-            yield return (
+            yield return new RiskFound(
                 entry.Junction,
                 DesignRiskKind.SecondaryOutputNotAtTheBottom,
                 [new("above the lowest other source", Metres: entry.At - lowestOther), new("other sources", Count: entry.Others.SelectMany(other => other.Sources).Distinct().Count())],
@@ -166,10 +143,12 @@ public static class DesignRisks
             Rate taken = Total(view.Ends.Where(end => !end.PutsIn && end.Fluid == fluid.Key));
             if (secondary.Count > 0 && feeders.Count > 1 && putIn > taken + ClockSlack && secondary.FirstOrDefault(end => !lowest.Contains(end.Building)) is { } fedBack)
             {
-                yield return (fedBack.Pipe, DesignRiskKind.SecondaryOutputFedBack, [new("put in", PerMinute: putIn), new("taken", PerMinute: taken)], null);
+                yield return new RiskFound(fedBack.Pipe, DesignRiskKind.SecondaryOutputFedBack, [new("put in", PerMinute: putIn), new("taken", PerMinute: taken)]);
             }
         }
     }
+
+    private sealed record RiskFound(BuildableId Piece, DesignRiskKind Kind, IReadOnlyList<DesignRiskNumber> Numbers, SecondaryOutputPlacement? Placement = null);
 
     private sealed record Reaches(
         IReadOnlyDictionary<BuildableId, double> AtDesign,

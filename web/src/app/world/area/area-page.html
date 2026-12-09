@@ -366,13 +366,18 @@
     <p class="panel muted">The design risks couldn't be loaded: {{ problem(error) }}</p>
   } @else if (loaded(designRisks); as report) {
     <app-pipe-design-tab
-      [report]="report"
-      [risks]="risksHere()"
-      [needlessParts]="needlessPartsHere()"
+      [kinds]="report.kinds"
+      [listing]="riskListing()"
       [names]="riskNames()"
+      [(showUnconnected)]="showUnconnectedRisks"
       [(unticked)]="untickedKinds"
       [(focused)]="focusedPart"
-    />
+    >
+      <p class="muted">
+        What the Pipeline Manual advises against here, lit up in the view while this tab is open.
+        Click a part to frame it.
+      </p>
+    </app-pipe-design-tab>
   } @else {
     <mat-progress-bar mode="indeterminate" />
   }

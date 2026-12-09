@@ -11,8 +11,8 @@ public class PumpOnAGasLineTests
         .Output("extractor", "from the extractor", at: 0)
         .Input("refinery", "to the refinery", at: 0);
 
-    private static List<NeedlessPart> OnAGasLine(DesignRiskReport report) =>
-        [.. report.NeedlessParts.Where(part => part.Kind == NeedlessPartKind.PumpOnAGasLine)];
+    private static List<DesignRisk> OnAGasLine(DesignRiskReport report) =>
+        [.. report.Risks.Where(risk => risk.Kind == DesignRiskKind.PumpOnAGasLine)];
 
     [Fact]
     public void A_powered_pump_on_a_gas_line_is_reported()
@@ -44,7 +44,7 @@ public class PumpOnAGasLineTests
     [Fact]
     public void A_pump_on_a_gas_line_is_never_also_a_pump_that_lifts_nothing()
     {
-        Assert.DoesNotContain(Line(gas: true).Risks().NeedlessParts, part => part.Kind == NeedlessPartKind.PumpThatLiftsNothing);
+        Assert.DoesNotContain(Line(gas: true).Risks().Risks, risk => risk.Kind == DesignRiskKind.PumpThatLiftsNothing);
     }
 
     [Fact]
@@ -53,6 +53,6 @@ public class PumpOnAGasLineTests
         DesignRiskReport report = Line(gas: true).Without(KnownPipeFacts.Gases).Risks();
 
         Assert.Empty(OnAGasLine(report));
-        Assert.Equal(KnownPipeFacts.Gases, report.NeedlessUnchecked[NeedlessPartKind.PumpOnAGasLine]);
+        Assert.Equal(KnownPipeFacts.Gases, report.Unchecked[DesignRiskKind.PumpOnAGasLine]);
     }
 }

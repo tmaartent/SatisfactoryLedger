@@ -2,39 +2,19 @@ import { DesignRiskKind } from '../../api/models/design-risk-kind';
 import { DesignRiskKindResponse } from '../../api/models/design-risk-kind-response';
 import { DesignRiskMachine } from '../../api/models/design-risk-machine';
 import { DesignRiskNumber } from '../../api/models/design-risk-number';
-import { DesignRiskPosition } from '../../api/models/design-risk-position';
 import { DesignRiskResponse } from '../../api/models/design-risk-response';
-import { NeedlessPartKind } from '../../api/models/needless-part-kind';
 import { SecondaryOutputPlacement } from '../../api/models/secondary-output-placement';
 import { WorldMapResponse } from '../../api/models/world-map-response';
 import { escapeHtml } from '../map/map-model';
 
 const MostMachinesNamed = 3;
 
-export type PipeDesignKind = DesignRiskKind | NeedlessPartKind;
-
-export interface PipeDesignPart {
-  kind: PipeDesignKind;
-  piece: string;
-  position: DesignRiskPosition;
-  machines: DesignRiskMachine[];
-  unconnected: boolean;
-  numbers: DesignRiskNumber[];
-  placement?: SecondaryOutputPlacement | null;
-}
-
-export interface PipeDesignKindText {
-  kind: PipeDesignKind;
-  title: string;
-  checked: boolean;
-}
-
 export interface PipeDesignLook {
   colour: string;
   offset: [x: number, y: number];
 }
 
-export const pipeDesignLooks: Record<PipeDesignKind, PipeDesignLook> = {
+export const pipeDesignLooks: Record<DesignRiskKind, PipeDesignLook> = {
   pumpWithoutPower: { colour: '#e53935', offset: [-15, -10] },
   pumpBuiltBackwards: { colour: '#d81b60', offset: [-5, -10] },
   valveBuiltBackwards: { colour: '#c2185b', offset: [5, -10] },
@@ -52,31 +32,36 @@ export const pipeDesignLooks: Record<PipeDesignKind, PipeDesignLook> = {
   pumpOnAGasLine: { colour: '#b0bec5', offset: [-5, 20] },
 };
 
-export interface PipeDesignGroup<
-  Kind extends PipeDesignKindText = DesignRiskKindResponse,
-  Part extends PipeDesignPart = DesignRiskResponse,
-> {
-  kind: Kind;
-  parts: Part[];
+export interface PipeDesignGroup {
+  kind: DesignRiskKindResponse;
+  parts: DesignRiskResponse[];
 }
 
-export function listedParts<Part extends PipeDesignPart>(
-  parts: Part[] | undefined,
+export interface DesignRiskListing {
+  listed: DesignRiskResponse[];
+  unconnected: number;
+}
+
+export function designRiskListing(
+  risks: DesignRiskResponse[],
   showUnconnected: boolean,
-): Part[] {
-  return (parts ?? []).filter((part) => showUnconnected || !part.unconnected);
+): DesignRiskListing {
+  return {
+    listed: risks.filter((risk) => showUnconnected || !risk.unconnected),
+    unconnected: risks.filter((risk) => risk.unconnected).length,
+  };
 }
 
-export function kindGroups<Kind extends PipeDesignKindText, Part extends PipeDesignPart>(
-  kinds: Kind[] | undefined,
-  listed: Part[],
-): PipeDesignGroup<Kind, Part>[] {
-  return (kinds ?? [])
+export function kindGroups(
+  kinds: DesignRiskKindResponse[],
+  listed: DesignRiskResponse[],
+): PipeDesignGroup[] {
+  return kinds
     .map((kind) => ({ kind, parts: listed.filter((part) => part.kind === kind.kind) }))
     .sort((one, other) => rankInTheList(one) - rankInTheList(other));
 }
 
-function rankInTheList(group: PipeDesignGroup<PipeDesignKindText, PipeDesignPart>): number {
+function rankInTheList(group: PipeDesignGroup): number {
   if (!group.kind.checked) return 2;
   return group.parts.length > 0 ? 0 : 1;
 }
@@ -135,7 +120,7 @@ export const placementTexts: Record<SecondaryOutputPlacement, string> = {
 };
 
 export function designRiskPopup(
-  part: PipeDesignPart,
+  part: DesignRiskResponse,
   title: string,
   names: DesignRiskNames,
 ): string {

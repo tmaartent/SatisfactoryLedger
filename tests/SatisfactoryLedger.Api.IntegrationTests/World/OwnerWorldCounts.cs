@@ -26,17 +26,17 @@ public sealed class OwnerWorldCounts(LedgerApiFactory api) : IAsyncLifetime
         JsonNode report = (await _client.GetFromJsonAsync<JsonNode>($"/api/v1/world/snapshots/{snapshot.Id}/design-risks", TestContext.Current.CancellationToken))!;
 
         List<string> lines = [$"save {Path.GetFileName(save)}"];
-        lines.AddRange(Counts(report, "kinds", "risks", "risk"));
-        lines.AddRange(Counts(report, "needlessKinds", "needlessParts", "needless"));
+        lines.AddRange(Counts(report));
+
         await File.WriteAllLinesAsync(output, lines, TestContext.Current.CancellationToken);
     }
 
-    private static IEnumerable<string> Counts(JsonNode report, string kinds, string parts, string label) =>
-        report[kinds]?.AsArray().Select(kind =>
+    private static IEnumerable<string> Counts(JsonNode report) =>
+        report["kinds"]!.AsArray().Select(kind =>
         {
             string name = kind!["kind"]!.GetValue<string>();
-            int unconnected = report[parts]!.AsArray().Count(part => part!["kind"]!.GetValue<string>() == name && part["unconnected"]!.GetValue<bool>());
+            int unconnected = report["risks"]!.AsArray().Count(part => part!["kind"]!.GetValue<string>() == name && part["unconnected"]!.GetValue<bool>());
             string state = kind["checked"]!.GetValue<bool>() ? "" : "  not checked";
-            return $"{label,-8} {name,-30} {kind["count"]!.GetValue<int>(),5}  unconnected {unconnected}{state}";
-        }) ?? [];
+            return $"{name,-30} {kind["count"]!.GetValue<int>(),5}  unconnected {unconnected}{state}";
+        });
 }
