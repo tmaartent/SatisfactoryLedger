@@ -10,7 +10,7 @@ import {
   buildingBoxes,
   curveInArea,
   inArea,
-  partsStandingIn,
+  risksStandingIn,
   sampleCurve3d,
   toScene,
   tubeColour,
@@ -68,7 +68,7 @@ describe('area model', () => {
         placement: null,
       });
 
-      expect(partsStandingIn([risk(5), risk(15)], area).map((one) => one.piece)).toEqual([
+      expect(risksStandingIn([risk(5), risk(15)], area).map((one) => one.piece)).toEqual([
         'pipe at 5 m',
       ]);
     });

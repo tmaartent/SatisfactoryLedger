@@ -366,8 +366,8 @@
     <p class="panel muted">The design risks couldn't be loaded: {{ problem(error) }}</p>
   } @else if (loaded(designRisks); as report) {
     <app-pipe-design-tab
-      [report]="report"
-      [risks]="risksHere()"
+      [kinds]="report.kinds"
+      [listing]="riskListing()"
       [names]="riskNames()"
       [(showUnconnected)]="showUnconnectedRisks"
       [(unticked)]="untickedKinds"
