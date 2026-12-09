@@ -3,11 +3,11 @@ import { Component, computed, input, model } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { DesignRiskKind } from '../../api/models/design-risk-kind';
+import { DesignRiskKindResponse } from '../../api/models/design-risk-kind-response';
 import { DesignRiskResponse } from '../../api/models/design-risk-response';
-import { DesignRisksResponse } from '../../api/models/design-risks-response';
 import { SecondaryOutputPlacement } from '../../api/models/secondary-output-placement';
 import {
-  designRiskListing,
+  DesignRiskListing,
   DesignRiskNames,
   kindGroups,
   machineSummary,
@@ -23,20 +23,15 @@ import {
   styleUrl: './pipe-design-tab.scss',
 })
 export class PipeDesignTab {
-  readonly report = input.required<DesignRisksResponse>();
-  readonly risks = input.required<DesignRiskResponse[]>();
+  readonly kinds = input.required<DesignRiskKindResponse[]>();
+  readonly listing = input.required<DesignRiskListing>();
   readonly names = input.required<DesignRiskNames>();
   readonly partsLinkToPlace = input(false);
   readonly showUnconnected = model(false);
   readonly unticked = model<ReadonlySet<DesignRiskKind>>(new Set());
   readonly focused = model<DesignRiskResponse | null>(null);
 
-  protected readonly listing = computed(() =>
-    designRiskListing(this.risks(), this.showUnconnected()),
-  );
-  protected readonly groups = computed(() =>
-    kindGroups(this.report().kinds, this.listing().listed),
-  );
+  protected readonly groups = computed(() => kindGroups(this.kinds(), this.listing().listed));
 
   protected readonly numberText = numberText;
 

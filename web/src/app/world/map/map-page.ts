@@ -164,12 +164,12 @@ export class MapPage {
   });
   protected readonly showUnconnectedRisks = signal(false);
   protected readonly unticked = signal<ReadonlySet<DesignRiskKind>>(new Set());
+  protected readonly riskListing = computed(() =>
+    designRiskListing(loaded(this.designRisks)?.risks ?? [], this.showUnconnectedRisks()),
+  );
   private readonly onTheMap = computed(() =>
     this.openTab() === 'pipe-design'
-      ? designRiskListing(
-          loaded(this.designRisks)?.risks ?? [],
-          this.showUnconnectedRisks(),
-        ).listed.filter((risk) => !this.unticked().has(risk.kind))
+      ? this.riskListing().listed.filter((risk) => !this.unticked().has(risk.kind))
       : [],
   );
   protected readonly riskNames = computed(() =>

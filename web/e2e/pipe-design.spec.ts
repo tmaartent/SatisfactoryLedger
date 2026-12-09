@@ -163,7 +163,7 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
     await evidence(page, 'kinds-greyed', tab(page));
   });
 
-  test("puts a marker per risk on the map in its kind's colour, without an unticked kind's, a needless kind's in a calmer colour, only while the tab is open", async ({
+  test("puts a marker per risk on the map in its kind's colour, without an unticked kind's, a needless kind's in a calmer colour and gone when unticked, only while the tab is open", async ({
     page,
   }) => {
     await openPipeDesign(page, pages.pipes);
@@ -184,6 +184,13 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
     await expect(markers(page, 'A feed pipe below the input')).toHaveCount(0);
     await expect(markers(page)).toHaveCount(19);
     await feedPipe.check();
+    const liftsNothing = kind(page, 'A pump that lifts nothing').getByLabel(
+      'Show A pump that lifts nothing',
+    );
+    await liftsNothing.uncheck();
+    await expect(markers(page, 'A pump that lifts nothing')).toHaveCount(0);
+    await expect(markers(page)).toHaveCount(63);
+    await liftsNothing.check();
     await uncoverTheMap(page);
 
     await expect(markers(page)).toHaveCount(64);

@@ -7,7 +7,7 @@ import { Position } from '../../shared/display';
 import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { pipeDesignLooks } from '../design-risks/design-risk-list';
 import { disposeGeometry } from '../stage/stage';
-import { buildingBoxes, partInCentimetres } from './area-model';
+import { buildingBoxes, riskInCentimetres } from './area-model';
 import { boxGeometry, tubeGeometry } from './box-geometry';
 
 export interface DesignRiskHighlight {
@@ -46,7 +46,7 @@ export function designRiskHighlights(
   return parts.map((part) => ({
     colour: pipeDesignLooks[part.kind].colour,
     piece: piece(part.piece),
-    at: at(partInCentimetres(part)),
+    at: at(riskInCentimetres(part)),
     focused: part === focused,
   }));
 }

@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
@@ -6,7 +6,7 @@ import { DesignRiskKind } from '../../api/models/design-risk-kind';
 import { DesignRiskKindResponse } from '../../api/models/design-risk-kind-response';
 import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { DesignRisksResponse } from '../../api/models/design-risks-response';
-import { DesignRiskNames } from './design-risk-list';
+import { designRiskListing, DesignRiskNames } from './design-risk-list';
 import { PipeDesignTab } from './pipe-design-tab';
 
 const kind = (
@@ -85,8 +85,8 @@ const names: DesignRiskNames = {
 @Component({
   imports: [PipeDesignTab],
   template: `<app-pipe-design-tab
-    [report]="report"
-    [risks]="risks()"
+    [kinds]="report.kinds"
+    [listing]="listing()"
     [names]="names"
     [partsLinkToPlace]="partsLinkToPlace()"
     [(showUnconnected)]="showUnconnected"
@@ -102,6 +102,7 @@ class Host {
   readonly risks = signal(report.risks);
   readonly partsLinkToPlace = signal(false);
   readonly showUnconnected = signal(false);
+  readonly listing = computed(() => designRiskListing(this.risks(), this.showUnconnected()));
   readonly unticked = signal<ReadonlySet<DesignRiskKind>>(new Set());
   readonly focused = signal<DesignRiskResponse | null>(null);
 }

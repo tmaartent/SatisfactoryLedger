@@ -154,8 +154,8 @@
         <p class="muted">The design risks couldn't be loaded: {{ problem(error) }}</p>
       } @else if (loaded(designRisks); as report) {
         <app-pipe-design-tab
-          [report]="report"
-          [risks]="report.risks"
+          [kinds]="report.kinds"
+          [listing]="riskListing()"
           [names]="riskNames()"
           [partsLinkToPlace]="true"
           [(showUnconnected)]="showUnconnectedRisks"

@@ -61,7 +61,7 @@ import {
   buildingBoxes,
   curveInArea,
   inArea,
-  partsStandingIn,
+  risksStandingIn,
   attachmentArrows,
   sampleCurve3d,
   toScene,
@@ -251,16 +251,16 @@ export class AreaPage {
     params: () => ({ id: this.id() }),
     loader: ({ params }) => this.api.invoke(getDesignRisks, params),
   });
-  protected readonly risksHere = computed(() =>
-    partsStandingIn(loaded(this.designRisks)?.risks ?? [], this.area()),
-  );
   protected readonly showUnconnectedRisks = signal(false);
-  private readonly risksListed = computed(
-    () => designRiskListing(this.risksHere(), this.showUnconnectedRisks()).listed,
+  protected readonly riskListing = computed(() =>
+    designRiskListing(
+      risksStandingIn(loaded(this.designRisks)?.risks ?? [], this.area()),
+      this.showUnconnectedRisks(),
+    ),
   );
   readonly designRiskCount = computed(() =>
     loaded(this.designRisks) && loaded(this.world) && loaded(this.factories)
-      ? this.risksListed().length
+      ? this.riskListing().listed.length
       : null,
   );
   protected readonly riskNames = computed(() =>
@@ -270,7 +270,7 @@ export class AreaPage {
   private readonly pipeDesignOpen = computed(() => this.sidebar.current()?.key === 'pipe-design');
   private readonly partsLit = computed(() =>
     this.pipeDesignOpen() && !this.draft.defining()
-      ? this.risksListed().filter((part) => !this.untickedKinds().has(part.kind))
+      ? this.riskListing().listed.filter((part) => !this.untickedKinds().has(part.kind))
       : [],
   );
   protected readonly focusedPart = signal<DesignRiskResponse | null>(null);
