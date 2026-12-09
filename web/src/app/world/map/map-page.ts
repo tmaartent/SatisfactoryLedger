@@ -1,4 +1,4 @@
-import { DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import {
   afterNextRender,
   Component,
@@ -41,19 +41,13 @@ import { MapArt } from './map-art';
 import { removeMapWorkingAroundLeafletZoomTimer } from './leaflet-zoom-timer-workaround';
 import { HiddenNodes } from './hidden-nodes';
 import {
+  designRiskListing,
   designRiskNames,
   designRiskPopup,
-  kindGroups,
-  listedParts,
-  machineSummary,
-  numberText,
-  PipeDesignKind,
   pipeDesignLooks,
-  PipeDesignPart,
-  placementTexts,
 } from '../design-risks/design-risk-list';
-import { DesignRiskMachine } from '../../api/models/design-risk-machine';
-import { SecondaryOutputPlacement } from '../../api/models/secondary-output-placement';
+import { PipeDesignTab } from '../design-risks/pipe-design-tab';
+import { DesignRiskKind } from '../../api/models/design-risk-kind';
 import { nodeKey, nodeKinds, Purities, shownNodes } from './node-filter';
 import { CatalogNames } from '../../shared/catalog-names';
 import { perMinute, percent, positionInMetres } from '../../shared/display';
@@ -113,7 +107,7 @@ const ClearOfTheAreaButton = 64;
     GameIcon,
     DatePipe,
     DecimalPipe,
-    NgTemplateOutlet,
+    PipeDesignTab,
     FindingsSummary,
     WhatItHolds,
     SidebarTab,
@@ -168,30 +162,17 @@ export class MapPage {
     params: () => this.snapshotParams(),
     loader: ({ params }) => this.api.invoke(getDesignRisks, params),
   });
-  protected readonly showUnconnected = signal(false);
-  protected readonly listedRisks = computed(() =>
-    listedParts(loaded(this.designRisks)?.risks, this.showUnconnected()),
+  protected readonly showUnconnectedRisks = signal(false);
+  protected readonly unticked = signal<ReadonlySet<DesignRiskKind>>(new Set());
+  private readonly onTheMap = computed(() =>
+    this.openTab() === 'pipe-design'
+      ? designRiskListing(
+          loaded(this.designRisks)?.risks ?? [],
+          this.showUnconnectedRisks(),
+        ).listed.filter((risk) => !this.unticked().has(risk.kind))
+      : [],
   );
-  protected readonly designRiskGroups = computed(() =>
-    kindGroups(loaded(this.designRisks)?.kinds, this.listedRisks()),
-  );
-  private readonly listedNeedlessParts = computed(() =>
-    listedParts(loaded(this.designRisks)?.needlessParts, this.showUnconnected()),
-  );
-  protected readonly needlessPartGroups = computed(() =>
-    kindGroups(loaded(this.designRisks)?.needlessKinds, this.listedNeedlessParts()),
-  );
-  protected readonly unticked = signal<ReadonlySet<PipeDesignKind>>(new Set());
-  private readonly onTheMap = computed(() => {
-    if (this.openTab() !== 'pipe-design') return { risks: [], needless: [] };
-    const ticked = (part: PipeDesignPart) => !this.unticked().has(part.kind);
-    return {
-      risks: this.listedRisks().filter(ticked),
-      needless: this.listedNeedlessParts().filter(ticked),
-    };
-  });
-  protected readonly numberText = numberText;
-  private readonly riskNames = computed(() =>
+  protected readonly riskNames = computed(() =>
     designRiskNames(loaded(this.world), (className) => this.names.building(className)),
   );
 
@@ -740,14 +721,6 @@ export class MapPage {
     return this.names.building(className);
   }
 
-  protected pieceName(piece: string): string {
-    return this.riskNames().piece(piece);
-  }
-
-  protected machineSummary(machines: DesignRiskMachine[]): string {
-    return machineSummary(machines, this.riskNames().building);
-  }
-
   protected itemName(item: string): string {
     return this.names.item(item);
   }
@@ -816,52 +789,28 @@ export class MapPage {
     }
   }
 
-  protected colourOf(kind: PipeDesignKind): string {
-    return pipeDesignLooks[kind].colour;
-  }
-
-  protected placementText(placement: SecondaryOutputPlacement): string {
-    return placementTexts[placement];
-  }
-
-  protected toggleOnTheMap(kind: PipeDesignKind): void {
-    this.unticked.update((unticked) => {
-      const next = new Set(unticked);
-      if (!next.delete(kind)) next.add(kind);
-      return next;
-    });
-  }
-
   private drawDesignRisks(): void {
-    const { risks, needless } = this.onTheMap();
-    const report = loaded(this.designRisks);
-    const titles = new Map<PipeDesignKind, string>(
-      [...(report?.kinds ?? []), ...(report?.needlessKinds ?? [])].map((kind) => [
-        kind.kind,
-        kind.title,
-      ]),
+    const risks = this.onTheMap();
+    const titles = new Map(
+      (loaded(this.designRisks)?.kinds ?? []).map((kind) => [kind.kind, kind.title]),
     );
     const names = this.riskNames();
     if (!this.map) return;
 
     this.designRiskLayer.clearLayers();
-    const marked: [PipeDesignPart, string][] = [
-      ...risks.map((risk): [PipeDesignPart, string] => [risk, 'design-risk']),
-      ...needless.map((part): [PipeDesignPart, string] => [part, 'needless-part']),
-    ];
-    for (const [part, className] of marked) {
-      const { colour, offset } = pipeDesignLooks[part.kind];
-      const title = titles.get(part.kind) ?? part.kind;
-      L.marker([-part.position.y, part.position.x], {
+    for (const risk of risks) {
+      const { colour, offset } = pipeDesignLooks[risk.kind];
+      const title = titles.get(risk.kind) ?? risk.kind;
+      L.marker([-risk.position.y, risk.position.x], {
         icon: L.divIcon({
           html: `<span style="background-color: ${colour}"></span>`,
-          className,
+          className: 'design-risk',
           iconSize: [DesignRiskDot, DesignRiskDot],
           iconAnchor: [DesignRiskDot / 2 - offset[0], DesignRiskDot / 2 - offset[1]],
         }),
         title,
       })
-        .bindPopup(designRiskPopup(part, title, names), {
+        .bindPopup(designRiskPopup(risk, title, names), {
           autoPanPaddingTopLeft: [AutoPanMargin, ClearOfTheAreaButton],
         })
         .addTo(this.designRiskLayer);
