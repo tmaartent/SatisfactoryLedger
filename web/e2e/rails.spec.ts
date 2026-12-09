@@ -19,6 +19,10 @@ const LegendGap = 16;
 
 const EmptyCorner = 20;
 
+const EmptySpotTries = 6;
+
+const LeafletHoverThrottle = 50;
+
 const marker = (page: Page, kind: string) => page.locator(`.leaflet-rails-pane path.${kind}`);
 
 const freightPlatform = 'Persistent_Level:PersistentLevel.Build_TrainDockingStation_C_2147427754';
@@ -39,8 +43,40 @@ async function clearOfTheLegendAndTheFocus(page: Page, row: Locator): Promise<vo
     await page.mouse.up();
     await page.waitForTimeout(LeafletZoomAnimation);
   }
-  await page.mouse.click(map.x + map.width - EmptyCorner, map.y + map.height - EmptyCorner);
+  const [x, y] = await nothingDrawnAt(page, map);
+  await page.mouse.click(x, y);
   await expect(page.locator('.leaflet-tooltip')).toHaveCount(0);
+}
+
+async function nothingDrawnAt(
+  page: Page,
+  map: { x: number; y: number; width: number; height: number },
+): Promise<[number, number]> {
+  const across = Array.from({ length: EmptySpotTries }, (_, i) => i / (EmptySpotTries - 1));
+  const spots = across.flatMap((down) =>
+    across.map((left): [number, number] => [
+      map.x + map.width - EmptyCorner - left * (map.width - 2 * EmptyCorner),
+      map.y + map.height - EmptyCorner - down * (map.height - 2 * EmptyCorner),
+    ]),
+  );
+  for (const [x, y] of spots) {
+    await page.mouse.move(x, y);
+    await page.waitForTimeout(LeafletHoverThrottle);
+    const empty = await page.evaluate(
+      ([x, y]) => {
+        const under = document.elementFromPoint(x, y);
+        return (
+          !!under?.closest('.leaflet-container') &&
+          !under.closest('.leaflet-control-container, .legend, .leaflet-tooltip') &&
+          !under.classList.contains('leaflet-interactive') &&
+          !under.closest('.leaflet-marker-icon')
+        );
+      },
+      [x, y],
+    );
+    if (empty) return [x, y];
+  }
+  throw new Error('No spot on the map with nothing drawn at it');
 }
 
 async function withABufferStopAndASwitch(page: Page): Promise<void> {
