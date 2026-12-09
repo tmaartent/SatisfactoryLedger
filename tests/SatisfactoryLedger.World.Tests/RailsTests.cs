@@ -158,6 +158,63 @@ public class RailsTests
         Assert.Equal(("stop", 150, 0, 1, 0), (stop.Id, stop.At.X, stop.At.Y, stop.Towards.X, stop.Towards.Y));
     }
 
+    [Fact]
+    public void A_train_is_answered_with_its_vehicles_in_order_its_length_and_whether_it_is_two_headed()
+    {
+        TrainResponse train = Assert.Single(SnapshotRails.For(WithTrain()).Trains);
+
+        Assert.Equal(("Coal Express", 48, true), (train.Name, train.Length, train.TwoHeaded));
+        Assert.Equal(
+            [(VehicleKind.Locomotive, false), (VehicleKind.FreightWagon, false), (VehicleKind.Locomotive, true)],
+            train.Vehicles.Select(vehicle => (vehicle.Kind, vehicle.FacesBackwards)));
+    }
+
+    [Fact]
+    public void A_train_is_answered_with_its_timetable_stops_at_their_train_stations()
+    {
+        TrainResponse train = Assert.Single(SnapshotRails.For(WithTrain()).Trains);
+
+        Assert.Equal([("north", "Copper Hill"), ("south", "Coal Mine")], train.Stops.Select(stop => (stop.Station, stop.Name)));
+    }
+
+    [Fact]
+    public void A_snapshot_of_rails_read_before_trains_were_answers_no_trains()
+    {
+        Assert.Empty(SnapshotRails.For(Document with { Rails = WithTrain().Rails! with { Trains = null } }).Trains);
+    }
+
+    [Fact]
+    public void A_snapshot_from_before_rails_were_read_answers_no_trains()
+    {
+        Assert.Empty(SnapshotRails.For(Document with { Rails = null }).Trains);
+    }
+
+    private static SnapshotDocument WithTrain()
+    {
+        PointInMetres east = new(1, 0, 0);
+        SavedRails rails = new([Straight("north", 0, 16), Straight("south", 100, 116)], [])
+        {
+            Stations =
+            [
+                new TrainStation(BuildableId.Of("north"), "Copper Hill", BuildableId.Of("north"), east, []) { Identifier = BuildableId.Of("north identifier") },
+                new TrainStation(BuildableId.Of("south"), "Coal Mine", BuildableId.Of("south"), east, []) { Identifier = BuildableId.Of("south identifier") },
+            ],
+            Trains =
+            [
+                new Train(
+                    BuildableId.Of("train"),
+                    "Coal Express",
+                    [
+                        new Vehicle(BuildableId.Of("front"), VehicleKind.Locomotive, FacesBackwards: false),
+                        new Vehicle(BuildableId.Of("wagon"), VehicleKind.FreightWagon, FacesBackwards: false),
+                        new Vehicle(BuildableId.Of("back"), VehicleKind.Locomotive, FacesBackwards: true),
+                    ],
+                    [BuildableId.Of("north identifier"), BuildableId.Of("south identifier")]),
+            ],
+        };
+        return SnapshotDocument.FromJson((Document with { Rails = RailsDocument.From(rails) }).ToJson());
+    }
+
     private static SnapshotDocument WithSwitchAndBufferStop()
     {
         SavedRails rails = new(

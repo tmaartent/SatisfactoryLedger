@@ -6,18 +6,26 @@ public sealed class RailLayout
 
     private readonly IReadOnlyCollection<TrackJoin> joins;
 
+    private readonly Dictionary<BuildableId, TrainStation> stationAt;
+
     public RailLayout(
         IReadOnlyCollection<Track> tracks,
         IReadOnlyCollection<TrackJoin> joins,
         IReadOnlyCollection<Signal> signals,
         IReadOnlyCollection<TrainStation> stations,
-        IReadOnlyCollection<BufferStop> bufferStops)
+        IReadOnlyCollection<BufferStop> bufferStops,
+        IReadOnlyCollection<Train> trains)
     {
         byId = tracks.ToDictionary(track => track.Id);
         this.joins = joins;
         Tracks = tracks;
         Signals = signals;
         BufferStops = [.. bufferStops.Where(stop => byId.ContainsKey(stop.End.Track))];
+        Trains = trains;
+        stationAt = stations
+            .Where(station => station.Identifier is not null)
+            .GroupBy(station => station.Identifier!)
+            .ToDictionary(group => group.Key, group => group.First());
         Networks = NetworksOf(tracks, joins, signals, stations);
         Switches =
         [
@@ -39,6 +47,11 @@ public sealed class RailLayout
     public IReadOnlyList<Switch> Switches { get; }
 
     public IReadOnlyList<BufferStop> BufferStops { get; }
+
+    public IReadOnlyCollection<Train> Trains { get; }
+
+    public IReadOnlyList<TrainStation> TimetableOf(Train train) =>
+        [.. train.Timetable.Where(stationAt.ContainsKey).Select(identifier => stationAt[identifier])];
 
     public TrackEndPlace PlaceOf(TrackEnd end)
     {

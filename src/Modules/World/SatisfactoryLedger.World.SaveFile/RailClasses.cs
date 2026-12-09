@@ -29,6 +29,15 @@ internal static class RailClasses
         _ => null,
     };
 
+    public static bool IsTrain(string className) => className is "BP_Train_C" or "FGTrain";
+
+    public static VehicleKind? VehicleKindOf(string className) => className switch
+    {
+        "BP_Locomotive_C" => VehicleKind.Locomotive,
+        "BP_FreightWagon_C" => VehicleKind.FreightWagon,
+        _ => null,
+    };
+
     public static bool IsPlatformConnection(string className) => className == "FGTrainPlatformConnection";
 
     public static bool IsTrackConnection(string className) => className == "FGRailroadTrackConnectionComponent";

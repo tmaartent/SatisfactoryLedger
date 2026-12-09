@@ -102,6 +102,56 @@ async function withSignalsAtAStation(page: Page): Promise<void> {
   await page.route(`**${rails}`, (route) => route.fulfill({ json: body }));
 }
 
+const station = (id: string) => `Persistent_Level:PersistentLevel.Build_TrainStation_C_${id}`;
+
+const vehicle = (id: string, kind: 'locomotive' | 'freightWagon', facesBackwards = false) => ({
+  id: `Persistent_Level:PersistentLevel.BP_${kind === 'locomotive' ? 'Locomotive' : 'FreightWagon'}_C_${id}`,
+  kind,
+  facesBackwards,
+});
+
+async function withTrains(page: Page): Promise<void> {
+  const rails = `/api/v1/world/snapshots/${pipes}/rails`;
+  const answers: Record<string, { body: unknown }> = recorded.answers;
+  const body: { trains: unknown[] } = JSON.parse(JSON.stringify(answers[`GET ${rails}`].body));
+  body.trains = [
+    {
+      id: 'Persistent_Level:PersistentLevel.BP_Train_C_1',
+      name: 'Fluid Express',
+      length: 80,
+      twoHeaded: true,
+      vehicles: [
+        vehicle('1', 'locomotive'),
+        vehicle('2', 'freightWagon'),
+        vehicle('3', 'freightWagon'),
+        vehicle('4', 'freightWagon'),
+        vehicle('5', 'locomotive', true),
+      ],
+      stops: [
+        { station: station('2147290408'), name: 'Timmersdala' },
+        { station: station('2147384129'), name: 'Tilburg' },
+        { station: station('2147406283'), name: 'Skövde' },
+      ],
+    },
+    {
+      id: 'Persistent_Level:PersistentLevel.BP_Train_C_2',
+      name: 'Shunter',
+      length: 16,
+      twoHeaded: false,
+      vehicles: [vehicle('6', 'locomotive', true)],
+      stops: [{ station: station('2147406283'), name: 'Skövde' }],
+    },
+  ];
+  await page.route(`**${rails}`, (route) => route.fulfill({ json: body }));
+}
+
+const trainsTab = (page: Page) => page.locator('app-trains-tab');
+
+async function openTrains(page: Page): Promise<void> {
+  const button = page.locator('app-sidebar nav.rail button[aria-label="Trains"]');
+  if ((await button.getAttribute('aria-pressed')) !== 'true') await button.click();
+}
+
 test.describe('the rail layer on the world map', () => {
   test('draws every track along its curve, on by default, each block in a colour other than the blocks it meets, path blocks hatched, signals facing their way on the right of the track, and its toggle hides them', async ({
     page,
@@ -188,6 +238,46 @@ test.describe('the rail layer on the world map', () => {
     await expect(marker(page, 'switch')).toHaveCount(0);
   });
 
+  test('lists every train in the Trains tab; a chosen one shows its vehicles to scale and facing, its length, whether it is two-headed and its stops, or that it has no route', async ({
+    page,
+  }) => {
+    await withTrains(page);
+    await page.goto(pages.pipes);
+    await whole(page);
+    await openTrains(page);
+
+    const pills = trainsTab(page).getByRole('radio');
+    await expect(pills).toHaveText(['Fluid Express', 'Shunter']);
+    await expect(pills.first()).toHaveAttribute('aria-checked', 'false');
+    await expect(trainsTab(page).locator('.train')).toHaveCount(0);
+
+    await pills.filter({ hasText: 'Shunter' }).click();
+    await expect(trainsTab(page).locator('.train h3')).toContainText('Shunter · 16 m');
+    await expect(trainsTab(page).locator('.badge')).toHaveCount(0);
+    await expect(trainsTab(page).locator('.vehicle')).toHaveText(['◀L']);
+    await expect(trainsTab(page).locator('.no-route')).toHaveText(
+      'One stop, at Skövde: it has no route.',
+    );
+
+    await pills.filter({ hasText: 'Fluid Express' }).click();
+    await expect(pills.first()).toHaveAttribute('aria-checked', 'true');
+    await expect(trainsTab(page).locator('.train h3')).toContainText('Fluid Express · 80 m');
+    await expect(trainsTab(page).locator('.badge')).toHaveText('two-headed');
+    const vehicles = trainsTab(page).locator('.vehicle');
+    await expect(vehicles).toHaveText(['L▶', 'F', 'F', 'F', '◀L']);
+    const widths = await vehicles.evaluateAll((spans) =>
+      spans.map((span) => span.getBoundingClientRect().width),
+    );
+    expect(new Set(widths).size).toBe(1);
+    await expect(trainsTab(page).locator('.stops li')).toHaveText([
+      'Timmersdala',
+      'Tilburg',
+      'Skövde',
+    ]);
+    await expect(trainsTab(page).locator('.no-route')).toHaveCount(0);
+    await evidence(page, 'trains-tab', trainsTab(page));
+  });
+
   test("says a snapshot imported before rails were read doesn't hold the rails, and draws none", async ({
     page,
   }) => {
@@ -200,6 +290,7 @@ test.describe('the rail layer on the world map', () => {
           stations: [],
           bufferStops: [],
           switches: [],
+          trains: [],
         },
       }),
     );
@@ -209,5 +300,9 @@ test.describe('the rail layer on the world map', () => {
     await expect(page.locator('.legend')).toContainText("This snapshot doesn't hold the rails");
     await expect(toggle(page)).toHaveCount(0);
     await expect(tracks(page)).toHaveCount(0);
+    await openTrains(page);
+    await expect(page.locator('section.trains')).toContainText(
+      "This snapshot doesn't hold the rails.",
+    );
   });
 });

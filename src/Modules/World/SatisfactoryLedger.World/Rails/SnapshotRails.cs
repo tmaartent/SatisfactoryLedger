@@ -18,7 +18,7 @@ internal static class SnapshotRails
     {
         if (snapshot.Rails is not { } rails)
         {
-            return new RailsResponse(HoldsRails: false, [], [], [], [], []);
+            return new RailsResponse(HoldsRails: false, [], [], [], [], [], []);
         }
 
         RailLayout layout = LayoutOf(rails);
@@ -74,7 +74,16 @@ internal static class SnapshotRails
                     .Select(stop => (stop.Id, Place: layout.PlaceOf(stop.End)))
                     .Select(stop => new BufferStopResponse(stop.Id.Id, Answered(stop.Place.At), Answered(stop.Place.Outward, DecimalsOfAHeading))),
             ],
-            [.. layout.Switches.Select(junction => new SwitchResponse(Answered(layout.PlaceOf(junction.End).At), junction.Branches.Count))]);
+            [.. layout.Switches.Select(junction => new SwitchResponse(Answered(layout.PlaceOf(junction.End).At), junction.Branches.Count))],
+            [
+                .. layout.Trains.Select(train => new TrainResponse(
+                    train.Id.Id,
+                    train.Name,
+                    train.LengthMetres,
+                    train.IsTwoHeaded,
+                    [.. train.Vehicles.Select(vehicle => new VehicleResponse(vehicle.Id.Id, vehicle.Kind, vehicle.FacesBackwards))],
+                    [.. layout.TimetableOf(train).Select(station => new StopResponse(station.Id.Id, station.Name))])),
+            ]);
     }
 
     private static RailLayout LayoutOf(RailsDocument rails) => new(
@@ -103,7 +112,14 @@ internal static class SnapshotRails
                 Identifier = station.Identifier is { } identifier ? BuildableId.Of(identifier) : null,
             }),
         ],
-        [.. (rails.BufferStops ?? []).Select(stop => new BufferStop(BuildableId.Of(stop.Id), EndOf(stop.End)))]);
+        [.. (rails.BufferStops ?? []).Select(stop => new BufferStop(BuildableId.Of(stop.Id), EndOf(stop.End)))],
+        [
+            .. (rails.Trains ?? []).Select(train => new Train(
+                BuildableId.Of(train.Id),
+                train.Name,
+                [.. train.Vehicles.Select(vehicle => new Vehicle(BuildableId.Of(vehicle.Id), vehicle.Kind, vehicle.FacesBackwards))],
+                [.. train.Timetable.Select(BuildableId.Of)])),
+        ]);
 
     private static PointInMetres Direction(PositionDocument direction) => new(direction.X, direction.Y, direction.Z);
 

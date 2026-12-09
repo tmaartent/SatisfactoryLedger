@@ -21145,7 +21145,8 @@
           }
         ],
         "bufferStops": [],
-        "switches": []
+        "switches": [],
+        "trains": []
       }
     },
     "GET /api/v1/world/snapshots/01a25715-09b6-774f-b409-27b09b680643": {
@@ -89596,7 +89597,8 @@
           }
         ],
         "bufferStops": [],
-        "switches": []
+        "switches": [],
+        "trains": []
       }
     }
   }

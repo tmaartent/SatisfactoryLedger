@@ -200,6 +200,7 @@ async function render(
     stations: [],
     bufferStops: [],
     switches: [],
+    trains: [],
   },
 ) {
   const answers = new Map<unknown, unknown>([
@@ -594,11 +595,79 @@ describe('the world map of a snapshot', () => {
         stations: [],
         bufferStops: [],
         switches: [],
+        trains: [],
       });
 
       expect(toggle(element)).toBeNull();
       expect(element.querySelector('.legend')?.textContent).toContain(
         "This snapshot doesn't hold the rails",
+      );
+    });
+  });
+
+  describe('the Trains tab', () => {
+    const rails = (trains: RailsResponse['trains'], holdsRails = true): RailsResponse => ({
+      holdsRails,
+      tracks: [],
+      signals: [],
+      stations: [],
+      bufferStops: [],
+      switches: [],
+      trains,
+    });
+
+    it('lists the trains of the snapshot to choose from', async () => {
+      const { tabs, open } = await render(
+        's1',
+        null,
+        undefined,
+        undefined,
+        undefined,
+        rails([
+          {
+            id: 'coal',
+            name: 'Coal Express',
+            length: 16,
+            twoHeaded: false,
+            vehicles: [{ id: 'l1', kind: 'locomotive', facesBackwards: false }],
+            stops: [],
+          },
+        ]),
+      );
+
+      await open('Trains');
+
+      expect(
+        [...tabs.querySelectorAll('.trains [role="radio"]')].map((pill) =>
+          pill.textContent?.trim(),
+        ),
+      ).toEqual(['Coal Express']);
+    });
+
+    it('says when no trains run in the snapshot', async () => {
+      const { tabs, open } = await render('s1');
+
+      await open('Trains');
+
+      expect(tabs.querySelector('.trains')?.textContent).toContain(
+        'No trains run in this snapshot.',
+      );
+    });
+
+    it("says a snapshot imported before rails were read doesn't hold the rails", async () => {
+      const { tabs, open } = await render(
+        's1',
+        null,
+        undefined,
+        undefined,
+        undefined,
+        rails([], false),
+      );
+
+      await open('Trains');
+
+      expect(tabs.querySelector('.trains')?.textContent).toContain(
+        "This snapshot doesn't hold the rails.",
       );
     });
   });
@@ -849,6 +918,7 @@ describe('the world map of a snapshot', () => {
       [...tabs.querySelectorAll('.rail button')].map((b) => b.getAttribute('aria-label')),
     ).toEqual([
       'Info',
+      'Trains',
       'Pipe design',
       'Factories',
       'Arrangements',
