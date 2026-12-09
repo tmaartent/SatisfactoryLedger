@@ -31,11 +31,11 @@ internal sealed class HandMadeLayout
         return this;
     }
 
-    public HandMadeLayout Pump(string id, double at, string? outlet = null, bool powered = true, double headLift = 20)
+    public HandMadeLayout Pump(string id, double at, string? outlet = null, bool powered = true, double headLift = 20, bool gas = false)
     {
         BuildableId? pushesInto = outlet is null ? null : BuildableId.Of(outlet);
-        parts.Add(new PipePart(BuildableId.Of(id), PipePartKind.Pump, HasPower: powered, Outlet: pushesInto, TopMetres: at));
-        heights.Add(new PipePiece(BuildableId.Of(id), at, pushesInto is null ? null : new PumpLift(headLift, pushesInto)));
+        parts.Add(new PipePart(BuildableId.Of(id), PipePartKind.Pump, HasPower: powered, Outlet: pushesInto, CarriesGas: gas, TopMetres: at));
+        heights.Add(new PipePiece(BuildableId.Of(id), at, pushesInto is null ? null : new PumpLift(headLift, pushesInto), gas));
         return this;
     }
 

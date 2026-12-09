@@ -48,8 +48,10 @@ public sealed class WorldDesignRiskApiTests(LedgerApiFactory api) : IAsyncLifeti
         Assert.Equal("pumpThatLiftsNothing", pump["kind"]!.GetValue<string>());
         Assert.NotNull(pump["position"]!["x"]);
         Assert.Equal("m", pump["numbers"]![0]!["unit"]!.GetValue<string>());
-        JsonNode kind = Assert.Single(report["needlessKinds"]!.AsArray())!;
+        JsonNode kind = report["needlessKinds"]!.AsArray().Single(kind => kind!["kind"]!.GetValue<string>() == "pumpThatLiftsNothing")!;
         Assert.Equal(("A pump that lifts nothing", "p. 7", 1, true), (kind["title"]!.GetValue<string>(), kind["pages"]!.GetValue<string>(), kind["count"]!.GetValue<int>(), kind["checked"]!.GetValue<bool>()));
+        JsonNode onGas = report["needlessKinds"]!.AsArray().Single(kind => kind!["kind"]!.GetValue<string>() == "pumpOnAGasLine")!;
+        Assert.Equal(("A pump on a gas line", "p. 5", 0, true), (onGas["title"]!.GetValue<string>(), onGas["pages"]!.GetValue<string>(), onGas["count"]!.GetValue<int>(), onGas["checked"]!.GetValue<bool>()));
     }
 
     [Fact]

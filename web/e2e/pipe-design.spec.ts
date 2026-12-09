@@ -111,7 +111,8 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
     const needless = tab(page).locator('.needless-parts');
     const liftsNothing = kind(page, 'A pump that lifts nothing');
     await expect(tab(page).getByRole('heading', { name: 'Needless parts' })).toBeVisible();
-    await expect(needless.locator('details')).toHaveCount(1);
+    await expect(needless.locator('details')).toHaveCount(2);
+    await expect(kind(page, 'A pump on a gas line').locator('summary')).toContainText('· 0');
     await expect(liftsNothing.locator('summary')).toContainText('· 1');
     await liftsNothing.locator('summary strong').click();
     await expect(liftsNothing.locator('.about').first()).toContainText('Pipeline Manual, p. 7.');
