@@ -62,6 +62,7 @@ public static class DesignRisks
     private static readonly Dictionary<NeedlessPartKind, KnownPipeFacts> NeedlessNeeds = new()
     {
         [NeedlessPartKind.PumpThatLiftsNothing] = KnownPipeFacts.PumpDirection,
+        [NeedlessPartKind.PumpOnAGasLine] = KnownPipeFacts.Gases,
     };
 
     private static Dictionary<TKind, KnownPipeFacts> LeftOut<TKind>(Dictionary<TKind, KnownPipeFacts> needs, KnownPipeFacts known)
@@ -70,7 +71,7 @@ public static class DesignRisks
 
     private static IEnumerable<(DesignRiskKind Kind, IReadOnlyList<DesignRiskNumber> Numbers)> RisksOf(PipePart part, NetworkView view)
     {
-        if (part is { Kind: PipePartKind.Pump, HasPower: false })
+        if (part is { Kind: PipePartKind.Pump, HasPower: false, CarriesGas: false })
         {
             yield return (DesignRiskKind.PumpWithoutPower, [new("pipes only unpowered pumps lift", Count: view.LiftedOnlyByUnpoweredPumps())]);
         }
@@ -123,6 +124,11 @@ public static class DesignRisks
 
     private static IEnumerable<(BuildableId Piece, NeedlessPartKind Kind, IReadOnlyList<DesignRiskNumber> Numbers)> NeedlessPartsOf(NetworkView view, PipeLayout layout)
     {
+        foreach (PipePart pump in view.Parts.Where(part => part is { Kind: PipePartKind.Pump, CarriesGas: true }))
+        {
+            yield return (pump.Id, NeedlessPartKind.PumpOnAGasLine, []);
+        }
+
         foreach (PipePart pump in view.Parts.Where(part => part is { Kind: PipePartKind.Pump, CarriesGas: false } && !view.IsBackwards(part)))
         {
             if (view.RoomLeftWithout(pump, layout) is { } room)

@@ -49,6 +49,7 @@ export const pipeDesignLooks: Record<PipeDesignKind, PipeDesignLook> = {
   secondaryOutputFedBack: { colour: '#f4511e', offset: [15, 10] },
   machinesPastAHeapServedLast: { colour: '#26c6da', offset: [0, 20] },
   pumpThatLiftsNothing: { colour: '#90a4ae', offset: [-15, 20] },
+  pumpOnAGasLine: { colour: '#b0bec5', offset: [-5, 20] },
 };
 
 export interface PipeDesignGroup<
