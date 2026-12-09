@@ -62,6 +62,7 @@ const OtherNetworkCasing = '#e0e0e0';
 const Hatching = '2 5';
 const SignalSize = 18;
 const SignalBesideTrack = 8;
+export const SignalsFromZoom = -1;
 const StationWeight = 17;
 const PlatformWeight = 15;
 const EmptyPlatformDashes = '3 2';
@@ -76,6 +77,7 @@ const fromMetres = (position: Position): [number, number] => [-position.y, posit
 
 export class RailLayer {
   private readonly tracks = L.layerGroup();
+  private readonly signals = L.layerGroup();
   private map?: L.Map;
   private renderer?: L.Renderer;
 
@@ -87,14 +89,17 @@ export class RailLayer {
     pane.style.pointerEvents = 'none';
     this.renderer = L.svg({ pane: Pane }) ?? undefined;
     this.map = map;
+    map.on('zoomend', () => this.showSignalsWhenZoomedIn());
   }
 
   draw(rails: RailsResponse | undefined, shown: boolean, chosenTrain: string | null = null): void {
     if (!this.map) return;
 
     this.tracks.clearLayers();
+    this.signals.clearLayers();
     if (!shown || !rails?.holdsRails) {
       this.tracks.remove();
+      this.signals.remove();
       return;
     }
     const networks = Math.max(0, ...rails.tracks.map((track) => track.railNetwork + 1));
@@ -118,6 +123,13 @@ export class RailLayer {
     for (const signal of rails.signals) this.drawSignal(signal);
     if (train) this.drawRouteStops(train, rails.stations, trainColour(chosen));
     this.tracks.addTo(this.map);
+    this.showSignalsWhenZoomedIn();
+  }
+
+  private showSignalsWhenZoomedIn(): void {
+    if (!this.map || !this.map.hasLayer(this.tracks)) return;
+    if (this.map.getZoom() >= SignalsFromZoom) this.signals.addTo(this.map);
+    else this.signals.remove();
   }
 
   private drawRouteOutline(track: TrackResponse, colour: string): void {
@@ -311,6 +323,6 @@ export class RailLayer {
       alt: name,
     })
       .bindTooltip(`<b>${name}</b>${signal.twoWay ? '<br>One of a two-way pair' : ''}`)
-      .addTo(this.tracks);
+      .addTo(this.signals);
   }
 }

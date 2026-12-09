@@ -29,3 +29,11 @@ The rail layout (`World.Domain/Rails/RailLayout`) still owns blocks, timetables 
 ## The pipe design journey pans back until the marker is there
 
 The full e2e run on the integration branch failed once on phone-android in `pipe-design.spec.ts`: `panBack` dragged the map once and then only waited for the marker to come back, and the drag landed 2 px short (likely the drag now starting on a track of the rail layer, which is on by default). `panBack` now drags again inside its `toPass` until the marker is within 2 px. Test-only.
+
+## Signals only when zoomed in (the owner's review)
+
+On the owner's world (1,074 signals) the triangles buried the map when zoomed out. `RailLayer` now keeps signals in a layer group of their own, shown only from zoom `SignalsFromZoom` (−1, about 2 m a pixel) and switched on `zoomend`; tracks and markers stay at every zoom. The rails journey zooms all the way out and asserts no signal is drawn.
+
+Technical choice to overrule: the threshold −1 (the map goes from −4 to 3). The owner found the signals good at a zoom near 0.
+
+The full e2e run failed once on the tablet in `pipe-design.spec.ts:291` (`orangeAtTheFocus` found no orange after the sidebar collapsed). It passed eight times running alone and in the next full run: a timing race under load in re-centring the map after the sidebar collapses, as #276 saw, not this change.

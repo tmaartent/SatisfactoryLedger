@@ -294,7 +294,7 @@ async function openTrains(page: Page): Promise<void> {
 }
 
 test.describe('the rail layer on the world map', () => {
-  test('draws every track along its curve, on by default, each block in a colour other than the blocks it meets, path blocks hatched, tracks off the largest rail network with a dashed edge, signals facing their way on the right of the track, and its toggle hides them', async ({
+  test('draws every track along its curve, on by default, each block in a colour other than the blocks it meets, path blocks hatched, tracks off the largest rail network with a dashed edge, signals facing their way on the right of the track and only when zoomed in, and its toggle hides them', async ({
     page,
   }) => {
     await withSignalsAtAStation(page);
@@ -334,6 +334,15 @@ test.describe('the rail layer on the world map', () => {
     await page.getByRole('button', { name: 'Zoom in' }).click();
     await page.waitForTimeout(LeafletZoomAnimation);
     await evidence(page, 'rail-layer', page.locator('.map'));
+
+    const zoomOut = page.getByRole('button', { name: 'Zoom out' });
+    while (await zoomOut.isEnabled()) {
+      await zoomOut.click();
+      await page.waitForTimeout(LeafletZoomAnimation);
+    }
+    await expect(tracks(page)).toHaveCount(6);
+    await expect(signal(page, 'path')).toHaveCount(0);
+    await expect(signal(page, 'block')).toHaveCount(0);
 
     await toggle(page).click();
     await expect(toggle(page)).toHaveAttribute('aria-pressed', 'false');
