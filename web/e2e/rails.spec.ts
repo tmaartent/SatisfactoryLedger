@@ -350,7 +350,7 @@ test.describe('the rail layer on the world map', () => {
     await expect(signal(page, 'path')).toHaveCount(0);
   });
 
-  test('marks each train station with its platforms in their row and their kind, a platform built turned round, buffer stops and switches', async ({
+  test('marks each train station with its platforms in their row and their kind, a platform built turned round, buffer stops, and switches only when zoomed in', async ({
     page,
   }) => {
     await withABufferStopAndASwitch(page);
@@ -392,6 +392,16 @@ test.describe('the rail layer on the world map', () => {
     await page.waitForTimeout(LeafletZoomAnimation);
     await clearOfTheLegendAndTheFocus(page, marker(page, 'platform'));
     await evidence(page, 'rail-markers', page.locator('.map'));
+
+    const zoomOut = page.getByRole('button', { name: 'Zoom out' });
+    while (await zoomOut.isEnabled()) {
+      await zoomOut.click();
+      await page.waitForTimeout(LeafletZoomAnimation);
+    }
+    await expect(marker(page, 'train-station')).toHaveCount(1);
+    await expect(marker(page, 'switch')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Zoom in' }).click();
+    await page.waitForTimeout(LeafletZoomAnimation);
 
     await toggle(page).click();
     await expect(marker(page, 'train-station')).toHaveCount(0);
