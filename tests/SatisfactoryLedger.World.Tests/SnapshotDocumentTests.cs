@@ -156,7 +156,7 @@ public class SnapshotDocumentTests
         SnapshotDocument read = SnapshotDocument.FromJson(version14.ToJson());
 
         Assert.Equal(16, read.Version);
-        Assert.All(WorldMap.For(read).Conveyors, conveyor => Assert.Null(conveyor.HeadLiftToSpare));
+        Assert.All(WorldMap.For(read).Conveyors, conveyor => Assert.Null(conveyor.HeadLift));
     }
 
     [Fact]

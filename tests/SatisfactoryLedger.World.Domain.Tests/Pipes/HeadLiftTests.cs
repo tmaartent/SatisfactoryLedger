@@ -130,15 +130,62 @@ public class HeadLiftTests
         Assert.False(reaches.ContainsKey(B));
     }
 
+    private static PieceHeadLift? StatusOfAPipeWithItsTopAt(double topMetres) =>
+        HeadLift.Statuses([new PipePiece(A, topMetres)], [], [new FluidOutput(A, PipeEndHeightMetres: 0)]).GetValueOrDefault(A);
+
     [Fact]
-    public void A_pipe_has_head_lift_to_spare_while_the_reach_is_above_its_top()
+    public void A_pipe_whose_top_is_under_the_design_head_lift_is_within_head_lift_with_the_metres_to_spare()
     {
-        Assert.Equal(6, new PipePiece(A, TopMetres: 14).Headroom(reachMetres: 20));
+        Assert.Equal(new PieceHeadLift(HeadLiftStatus.WithinHeadLift, 3.5), StatusOfAPipeWithItsTopAt(6.5));
     }
 
     [Fact]
-    public void A_pipe_whose_top_is_above_the_reach_is_short_of_head_lift()
+    public void A_pipe_whose_top_is_between_the_design_and_the_max_head_lift_is_near_the_limit_with_the_height_left_under_the_max()
     {
-        Assert.Equal(-4, new PipePiece(A, TopMetres: 14).Headroom(reachMetres: 10));
+        Assert.Equal(new PieceHeadLift(HeadLiftStatus.NearTheLimit, 0.5), StatusOfAPipeWithItsTopAt(10.5));
+    }
+
+    [Fact]
+    public void A_pipe_whose_top_is_above_the_max_head_lift_is_short_of_head_lift_with_the_metres_above_the_max()
+    {
+        Assert.Equal(new PieceHeadLift(HeadLiftStatus.ShortOfHeadLift, 4), StatusOfAPipeWithItsTopAt(15));
+    }
+
+    [Theory]
+    [InlineData(10.05, HeadLiftStatus.WithinHeadLift)]
+    [InlineData(10.06, HeadLiftStatus.NearTheLimit)]
+    [InlineData(11.05, HeadLiftStatus.NearTheLimit)]
+    [InlineData(11.06, HeadLiftStatus.ShortOfHeadLift)]
+    public void A_top_up_to_five_centimetres_above_a_limit_counts_as_under_it(double topMetres, HeadLiftStatus status)
+    {
+        Assert.Equal(status, StatusOfAPipeWithItsTopAt(topMetres)?.Status);
+    }
+
+    [Fact]
+    public void A_top_just_above_the_design_head_lift_has_nothing_to_spare()
+    {
+        Assert.Equal(0, StatusOfAPipeWithItsTopAt(10.05)?.Metres);
+    }
+
+    [Fact]
+    public void A_top_just_above_the_max_head_lift_has_no_height_left()
+    {
+        Assert.Equal(0, StatusOfAPipeWithItsTopAt(11.05)?.Metres);
+    }
+
+    [Fact]
+    public void A_pipe_carrying_gas_has_no_head_lift_status()
+    {
+        var statuses = HeadLift.Statuses([new PipePiece(A, 0, CarriesGas: true)], [], [new FluidOutput(A, 0)]);
+
+        Assert.Empty(statuses);
+    }
+
+    [Fact]
+    public void A_pipe_no_fluid_reaches_has_no_head_lift_status()
+    {
+        var statuses = HeadLift.Statuses([new PipePiece(A, 0), new PipePiece(B, 0)], [], [new FluidOutput(A, 0)]);
+
+        Assert.False(statuses.ContainsKey(B));
     }
 }

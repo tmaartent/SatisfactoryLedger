@@ -175,7 +175,8 @@ public static class DesignRisks
         IReadOnlyDictionary<BuildableId, double> AtDesign,
         IReadOnlyDictionary<BuildableId, double> AtMax,
         IReadOnlyDictionary<BuildableId, double> AtMaxWithoutUnpowered,
-        IReadOnlyDictionary<BuildableId, double> Tops);
+        IReadOnlyDictionary<BuildableId, double> Tops,
+        IReadOnlyDictionary<BuildableId, PieceHeadLift> Statuses);
 
     private static Reaches ReachesOf(PipeLayout layout)
     {
@@ -188,7 +189,8 @@ public static class DesignRisks
             HeadLift.Reaches(layout.Heights, layout.Links, layout.Outputs, HeadLiftAt.Design),
             HeadLift.Reaches(layout.Heights, layout.Links, layout.Outputs, HeadLiftAt.Max),
             HeadLift.Reaches(withoutUnpowered, layout.Links, layout.Outputs, HeadLiftAt.Max),
-            layout.Heights.ToDictionary(piece => piece.Id, piece => piece.TopMetres));
+            layout.Heights.ToDictionary(piece => piece.Id, piece => piece.TopMetres),
+            HeadLift.Statuses(layout.Heights, layout.Links, layout.Outputs));
     }
 
     private sealed record NetworkView(
@@ -268,7 +270,7 @@ public static class DesignRisks
             return null;
         }
 
-        private const double Tolerance = 0.05;
+        private const double Tolerance = HeadLift.Tolerance;
 
         private static readonly Rate FullMk2 = Rate.PerMinute(600);
 
@@ -472,9 +474,7 @@ public static class DesignRisks
         private Dictionary<BuildableId, PipePart> ById { get; } = Parts.ToDictionary(part => part.Id);
 
         public double? HeightLeftNearTheLimit(PipePart pipe) =>
-            Lifted.AtDesign.ContainsKey(pipe.Id) && !IsReached(Lifted.AtDesign, pipe.Id) && IsReached(Lifted.AtMax, pipe.Id)
-                ? Math.Max(0, Lifted.AtMax[pipe.Id] - Lifted.Tops[pipe.Id])
-                : null;
+            Lifted.Statuses.GetValueOrDefault(pipe.Id) is { Status: HeadLiftStatus.NearTheLimit, Metres: var left } ? left : null;
 
         public double? ShortOfTheTop(PipePart buffer) =>
             buffer.BufferTopMetres is { } top && Lifted.AtMax.TryGetValue(buffer.Id, out double max) && max < top - Tolerance

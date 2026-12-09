@@ -8,19 +8,22 @@ internal static class PipeHeadLifts
 {
     private const double CentimetresPerMetre = 100;
 
-    public static IReadOnlyDictionary<string, double> ToSpare(SnapshotDocument snapshot)
+    public static IReadOnlyDictionary<string, MapHeadLift> Of(SnapshotDocument snapshot)
     {
         if (snapshot.Pumps is null)
         {
-            return new Dictionary<string, double>();
+            return new Dictionary<string, MapHeadLift>();
         }
 
         Dictionary<string, BuildableDocument> byId = snapshot.Buildables.ToDictionary(buildable => buildable.Id, StringComparer.Ordinal);
         (List<PipePiece> pieces, List<FluidOutput> outputs) = Inputs(snapshot, byId);
-        IReadOnlyDictionary<BuildableId, double> reaches = HeadLift.Reaches(
-            pieces, (snapshot.PipeLinks ?? []).Select(link => (BuildableId.Of(link.A), BuildableId.Of(link.B))), outputs, HeadLiftAt.Max);
-        return pieces.Where(piece => byId[piece.Id.Id].Curve is { Count: > 0 } && reaches.ContainsKey(piece.Id))
-            .ToDictionary(piece => piece.Id.Id, piece => Math.Round(piece.Headroom(reaches[piece.Id]), 1), StringComparer.Ordinal);
+        IReadOnlyDictionary<BuildableId, PieceHeadLift> statuses = HeadLift.Statuses(
+            pieces, [.. (snapshot.PipeLinks ?? []).Select(link => (BuildableId.Of(link.A), BuildableId.Of(link.B)))], outputs);
+        return statuses.Where(status => byId[status.Key.Id].Curve is { Count: > 0 })
+            .ToDictionary(
+                status => status.Key.Id,
+                status => new MapHeadLift(status.Value.Status, Math.Round(status.Value.Metres, 1)),
+                StringComparer.Ordinal);
     }
 
     public static (List<PipePiece> Pieces, List<FluidOutput> Outputs) Inputs(SnapshotDocument snapshot, Dictionary<string, BuildableDocument> byId)

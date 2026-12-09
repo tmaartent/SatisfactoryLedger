@@ -34,6 +34,7 @@ import { previewFactory } from '../../api/fn/world/preview-factory';
 import { FootprintDocument } from '../../api/models/footprint-document';
 import { DronePortFinding } from '../../api/models/drone-port-finding';
 import { GeneratorFinding } from '../../api/models/generator-finding';
+import { MapHeadLift } from '../../api/models/map-head-lift';
 import { MachineFinding } from '../../api/models/machine-finding';
 import { MapConveyor } from '../../api/models/map-conveyor';
 import { PipeFlowFinding } from '../../api/models/pipe-flow-finding';
@@ -45,7 +46,7 @@ import {
   contentEntries,
   Contents,
   conveyorColours,
-  describeHeadLift,
+  headLiftLook,
   describeDronePort,
   describePipeFlow,
   statusColours,
@@ -437,8 +438,8 @@ export class AreaPage {
     return describePipeFlow(flow, (item) => this.names.item(item));
   }
 
-  protected headLift(toSpare: number | null | undefined): string {
-    return toSpare === null || toSpare === undefined ? '' : describeHeadLift(toSpare);
+  protected headLift(headLift: MapHeadLift | null | undefined): string {
+    return headLift ? headLiftLook(headLift).sentence : '';
   }
 
   protected entries(contents: Contents): { item: string; count: number }[] {
