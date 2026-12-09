@@ -102,6 +102,48 @@ public class DesignRisksTests
         Assert.DoesNotContain(SnapshotDesignRisks.For(gas).Risks, risk => risk.Kind == DesignRiskKind.BuffersInARow && network.Contains(risk.Piece));
     }
 
+    [Fact]
+    public void An_empty_network_fed_a_gas_is_a_gas_line_so_only_a_gas_line_s_own_kind_is_reported_on_it()
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Network("20 wrong");
+
+        DesignRisksResponse report = SnapshotDesignRisks.For(PipeTestWorld.EmptiedAndFed("20 wrong", PipeTestWorld.Nitrogen));
+
+        Assert.Equal([DesignRiskKind.BufferOnAGasLine], KindsOn(network, report));
+    }
+
+    [Fact]
+    public void An_empty_network_fed_by_a_machine_whose_recipe_puts_out_a_gas_is_a_gas_line()
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Network("20 wrong");
+
+        DesignRisksResponse report = SnapshotDesignRisks.For(PipeTestWorld.EmptiedAndFedByAMachineMakingNitrogen("20 wrong"));
+
+        Assert.Equal([DesignRiskKind.BufferOnAGasLine], KindsOn(network, report));
+    }
+
+    [Fact]
+    public void An_empty_network_fed_both_a_gas_and_a_liquid_counts_as_a_gas_line()
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Network("20 wrong");
+
+        DesignRisksResponse report = SnapshotDesignRisks.For(PipeTestWorld.EmptiedAndFed("20 wrong", PipeTestWorld.Nitrogen, "Desc_Water_C"));
+
+        Assert.Equal([DesignRiskKind.BufferOnAGasLine], KindsOn(network, report));
+    }
+
+    [Theory]
+    [InlineData("Desc_Water_C")]
+    [InlineData]
+    public void An_empty_network_fed_a_liquid_or_nothing_is_a_liquid_line(params string[] fluids)
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Network("6 Wrong");
+
+        DesignRisksResponse report = SnapshotDesignRisks.For(PipeTestWorld.EmptiedAndFed("6 Wrong", fluids));
+
+        Assert.Contains(report.Risks, risk => risk.Kind == DesignRiskKind.PumpWithoutPower && network.Contains(risk.Piece));
+    }
+
     [Theory]
     [InlineData("10 wrong", true)]
     [InlineData("10 right", false)]
@@ -306,6 +348,21 @@ public class DesignRisksTests
     }
 
     [Fact]
+    public void A_secondary_output_fed_back_on_a_gas_line_is_not_flagged()
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Networks("33 Wrong");
+        SnapshotDocument gas = PipeTestWorld.Document with
+        {
+            Gases = [.. PipeTestWorld.Document.Gases ?? [], "Desc_NitrogenGas_C"],
+            Buildables = [.. PipeTestWorld.Document.Buildables.Select(buildable => network.Contains(buildable.Id) && buildable.IsPipePiece
+                ? buildable with { Contents = new Dictionary<string, decimal> { ["Desc_NitrogenGas_C"] = 1 } }
+                : buildable)],
+        };
+
+        Assert.DoesNotContain(SnapshotDesignRisks.For(gas).Risks, risk => risk.Kind == DesignRiskKind.SecondaryOutputFedBack && network.Contains(risk.Piece));
+    }
+
+    [Fact]
     public void A_pump_without_power_built_backwards_is_both()
     {
         IReadOnlySet<string> network = PipeTestWorld.Network("14 wrong");
@@ -344,6 +401,34 @@ public class DesignRisksTests
     }
 
     [Fact]
+    public void A_snapshot_that_does_not_say_which_fluids_are_gases_checks_only_the_kinds_that_do_not_leave_out_gas_lines()
+    {
+        DesignRisksResponse report = SnapshotDesignRisks.For(PipeTestWorld.Document with { Gases = null });
+
+        Assert.Equal(
+            [DesignRiskKind.PumpBuiltBackwards, DesignRiskKind.ValveBuiltBackwards, DesignRiskKind.SplitWithAnUnlimitedBranch],
+            report.Kinds.Where(kind => kind.Checked).Select(kind => kind.Kind).Order());
+        Assert.All(
+            report.Kinds.Where(kind => !kind.Checked),
+            kind => Assert.Equal("The snapshot doesn't say which fluids are gases: import the save again to check this.", kind.NotCheckedBecause));
+        Assert.Equal(13, report.Kinds.Count(kind => !kind.Checked));
+        Assert.All(report.Risks, risk => Assert.Contains(risk.Kind, new[] { DesignRiskKind.PumpBuiltBackwards, DesignRiskKind.ValveBuiltBackwards, DesignRiskKind.SplitWithAnUnlimitedBranch }));
+    }
+
+    [Fact]
+    public void A_kind_that_lacks_pump_data_and_gases_names_both_in_one_reason()
+    {
+        DesignRisksResponse report = SnapshotDesignRisks.For(PipeTestWorld.Document with { Pumps = null, Gases = null });
+
+        Assert.Equal(
+            "The snapshot doesn't say which way its pumps push, nor which fluids are gases: import the save again to check this.",
+            Assert.Single(report.Kinds, kind => kind.Kind == DesignRiskKind.ShortOfHeadLift).NotCheckedBecause);
+        Assert.Equal(
+            "The snapshot doesn't say which way its pumps push: import the save again to check this.",
+            Assert.Single(report.Kinds, kind => kind.Kind == DesignRiskKind.PumpBuiltBackwards).NotCheckedBecause);
+    }
+
+    [Fact]
     public void A_design_risk_says_where_its_piece_stands_in_metres()
     {
         DesignRiskResponse pump = PumpOf("6 Wrong");
@@ -363,6 +448,9 @@ public class DesignRisksTests
 
         Assert.Throws<InvalidOperationException>(() => SnapshotDesignRisks.For(placeless));
     }
+
+    private static List<DesignRiskKind> KindsOn(IReadOnlySet<string> network, DesignRisksResponse report) =>
+        [.. report.Risks.Where(risk => network.Contains(risk.Piece)).Select(risk => risk.Kind).Distinct()];
 
     private static SnapshotDocument ImportedInVersion15() => PipeTestWorld.Document with
     {
