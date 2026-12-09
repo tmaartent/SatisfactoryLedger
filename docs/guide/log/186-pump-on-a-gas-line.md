@@ -17,7 +17,7 @@ Ticket #237 of spec #235 (needless parts), on branch `feat/237-pump-on-a-gas-lin
 
 ## The owner's world
 
-Not counted: a throwaway import of the owner's save was not quick enough this run.
+Counted after the spec's last merge (review fixes included), with the same throwaway import of *Desert Start Cleaned_autosave_2.sav* into the test database: **3 pumps on a gas line** and **99 pumps that lift nothing**, none on an unconnected network. *A pump without power* stays at **4**, as before this step, so none of the owner's unpowered pumps was on a gas line. The 99 is down from step 185's 119: the review fix reports only the later of two pumps that cover for each other.
 
 ## Technical choices to overrule
 

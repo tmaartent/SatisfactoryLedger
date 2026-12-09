@@ -28,7 +28,7 @@ An AppHost from the main checkout was already running on port 4200, so mine coul
 
 ## The owner's world
 
-The owner's newest real save, *Desert Start Cleaned_autosave_2.sav* (7 Dec), imported the same way: **119 pumps that lift nothing**, all on connected networks; none of them is one of its 4 *pumps without power*. Before this step there was no such count (0 reported). These are model results: the reach is BR-A22's estimate, not the game's.
+The owner's newest real save, *Desert Start Cleaned_autosave_2.sav* (7 Dec), imported the same way: **119 pumps that lift nothing**, all on connected networks; none of them is one of its 4 *pumps without power*. Before this step there was no such count (0 reported). These are model results: the reach is BR-A22's estimate, not the game's. After the review fixes the count is 99; see step 186.
 
 ## .NET / Angular points
 
