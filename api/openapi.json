@@ -1361,7 +1361,7 @@
           "World"
         ],
         "summary": "A snapshot's rail layout, as the world map draws it",
-        "description": "Every track with its curve, its length and the rail network it belongs to, worked out on request from the stored snapshot. Positions and tangents are in metres. A snapshot imported before rails were read doesn't hold the rails, and answers so with no tracks.",
+        "description": "Every track with its curve, its length, the rail network and the block it belongs to and whether that is a path block, and every signal with its kind, where it stands and the way it faces, worked out on request from the stored snapshot. Positions and tangents are in metres. A snapshot imported before rails were read doesn't hold the rails, and answers so with no tracks and no signals.",
         "operationId": "GetRails",
         "parameters": [
           {
@@ -4162,7 +4162,8 @@
       "RailsResponse": {
         "required": [
           "holdsRails",
-          "tracks"
+          "tracks",
+          "signals"
         ],
         "type": "object",
         "properties": {
@@ -4173,6 +4174,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TrackResponse"
+            }
+          },
+          "signals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SignalResponse"
             }
           }
         }
@@ -4372,6 +4379,39 @@
           "comesLast",
           "sharesEvenly"
         ]
+      },
+      "SignalKind": {
+        "enum": [
+          "block",
+          "path"
+        ]
+      },
+      "SignalResponse": {
+        "required": [
+          "id",
+          "kind",
+          "twoWay",
+          "at",
+          "towards"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SignalKind"
+          },
+          "twoWay": {
+            "type": "boolean"
+          },
+          "at": {
+            "$ref": "#/components/schemas/TrackPosition"
+          },
+          "towards": {
+            "$ref": "#/components/schemas/TrackPosition"
+          }
+        }
       },
       "SnapshotCounts": {
         "required": [
@@ -4725,6 +4765,9 @@
         "required": [
           "id",
           "railNetwork",
+          "block",
+          "blockColour",
+          "pathBlock",
           "lengthMetres",
           "curve"
         ],
@@ -4736,6 +4779,17 @@
           "railNetwork": {
             "type": "integer",
             "format": "int32"
+          },
+          "block": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "blockColour": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pathBlock": {
+            "type": "boolean"
           },
           "lengthMetres": {
             "type": "number",
