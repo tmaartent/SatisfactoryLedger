@@ -38,7 +38,7 @@ public static class DesignRisks
 
     private static IEnumerable<RiskFound> PartRisks(PipeNetwork network, Reaches lifted)
     {
-        Dictionary<BuildableId, double> dips = network.IsGasLine ? [] : FeedLineDips(network);
+        Lazy<Dictionary<BuildableId, double>> dips = new(() => FeedLineDips(network));
         Dictionary<BuildableId, Heap> heaps = Heaps(network);
         BuildableId? trunk = FullTreeTrunk(network);
         foreach (PipePart part in network.Parts)
@@ -54,7 +54,7 @@ public static class DesignRisks
         PipePart part,
         PipeNetwork network,
         Reaches lifted,
-        Dictionary<BuildableId, double> dips,
+        Lazy<Dictionary<BuildableId, double>> dips,
         Dictionary<BuildableId, Heap> heaps,
         BuildableId? trunk)
     {
@@ -99,7 +99,7 @@ public static class DesignRisks
             yield return (DesignRiskKind.BufferOnAGasLine, []);
         }
 
-        if (part.IsSegment && dips.TryGetValue(part.Id, out double dip))
+        if (liquid && part.IsSegment && dips.Value.TryGetValue(part.Id, out double dip))
         {
             yield return (DesignRiskKind.FeedPipeBelowTheInput, [new("dips below the input", Metres: dip)]);
         }
