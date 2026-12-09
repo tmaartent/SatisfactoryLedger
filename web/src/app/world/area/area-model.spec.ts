@@ -1,5 +1,4 @@
 import { CurvePointDocument } from '../../api/models/curve-point-document';
-import { NeedlessPartResponse } from '../../api/models/needless-part-response';
 import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { FootprintDocument } from '../../api/models/footprint-document';
 import { VolumeDocument } from '../../api/models/volume-document';
@@ -71,21 +70,6 @@ describe('area model', () => {
 
       expect(partsStandingIn([risk(5), risk(15)], area).map((one) => one.piece)).toEqual([
         'pipe at 5 m',
-      ]);
-    });
-
-    it('holds a needless part by the same rule (BR-A25)', () => {
-      const part = (x: number): NeedlessPartResponse => ({
-        kind: 'pumpThatLiftsNothing',
-        piece: `pump at ${x} m`,
-        position: { x, y: 5, z: 0 },
-        machines: [],
-        unconnected: false,
-        numbers: [],
-      });
-
-      expect(partsStandingIn([part(5), part(15)], area).map((one) => one.piece)).toEqual([
-        'pump at 5 m',
       ]);
     });
 

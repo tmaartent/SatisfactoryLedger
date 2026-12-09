@@ -1,7 +1,7 @@
 import { CurvePointDocument } from '../../api/models/curve-point-document';
 import { FootprintDocument } from '../../api/models/footprint-document';
 import { VolumeDocument } from '../../api/models/volume-document';
-import { PipeDesignPart } from '../design-risks/design-risk-list';
+import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { conveyorColours, shortOfHeadLift } from '../map/map-model';
 import { Position } from '../../shared/display';
 
@@ -51,11 +51,11 @@ export function inArea(position: Position, area: Area): boolean {
   );
 }
 
-export function partInCentimetres({ position: { x, y, z } }: PipeDesignPart): Position {
+export function partInCentimetres({ position: { x, y, z } }: DesignRiskResponse): Position {
   return { x: x * 100, y: y * 100, z: z * 100 };
 }
 
-export function partsStandingIn<Part extends PipeDesignPart>(parts: Part[], area: Area): Part[] {
+export function partsStandingIn(parts: DesignRiskResponse[], area: Area): DesignRiskResponse[] {
   return parts.filter((part) => inArea(partInCentimetres(part), area));
 }
 

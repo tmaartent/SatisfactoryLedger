@@ -4,7 +4,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { FootprintDocument } from '../../api/models/footprint-document';
 import { MapConveyor } from '../../api/models/map-conveyor';
 import { Position } from '../../shared/display';
-import { PipeDesignPart, pipeDesignLooks } from '../design-risks/design-risk-list';
+import { DesignRiskResponse } from '../../api/models/design-risk-response';
+import { pipeDesignLooks } from '../design-risks/design-risk-list';
 import { disposeGeometry } from '../stage/stage';
 import { buildingBoxes, partInCentimetres } from './area-model';
 import { boxGeometry, tubeGeometry } from './box-geometry';
@@ -24,8 +25,8 @@ export interface RiskPieces {
 }
 
 export function designRiskHighlights(
-  parts: PipeDesignPart[],
-  focused: PipeDesignPart | null,
+  parts: DesignRiskResponse[],
+  focused: DesignRiskResponse | null,
   { conveyors, buildings, footprints, at }: RiskPieces,
 ): DesignRiskHighlight[] {
   const conveyorById = new Map(conveyors.map((conveyor) => [conveyor.id, conveyor]));
