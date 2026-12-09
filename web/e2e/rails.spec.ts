@@ -2,7 +2,7 @@ import { Locator, Page } from '@playwright/test';
 
 import { pipes, snapshot } from './api';
 import recorded from './fixtures/api.json' with { type: 'json' };
-import { evidence, expect, pages, test, touch, whole } from './test';
+import { evidence, expect, pages, phone, tabLiesOverPage, test, touch, whole } from './test';
 
 const tracks = (page: Page) => page.locator('.leaflet-rails-pane path.track');
 
@@ -110,6 +110,9 @@ const vehicle = (id: string, kind: 'locomotive' | 'freightWagon', facesBackwards
   facesBackwards,
 });
 
+const integrated = (id: string) =>
+  `Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_${id}`;
+
 async function withTrains(page: Page): Promise<void> {
   const rails = `/api/v1/world/snapshots/${pipes}/rails`;
   const answers: Record<string, { body: unknown }> = recorded.answers;
@@ -132,6 +135,31 @@ async function withTrains(page: Page): Promise<void> {
         { station: station('2147384129'), name: 'Tilburg' },
         { station: station('2147406283'), name: 'Skövde' },
       ],
+      legs: [
+        {
+          from: { station: station('2147290408'), name: 'Timmersdala' },
+          to: { station: station('2147384129'), name: 'Tilburg' },
+          tracks: [
+            integrated('2147290407'),
+            integrated('2147287543'),
+            integrated('2147384128'),
+            integrated('2147380557'),
+          ],
+          blocks: [0, 1],
+        },
+      ],
+      unpredictableLegs: [
+        {
+          from: { station: station('2147384129'), name: 'Tilburg' },
+          to: { station: station('2147406283'), name: 'Skövde' },
+          why: 'equalRoutes',
+        },
+        {
+          from: { station: station('2147406283'), name: 'Skövde' },
+          to: { station: station('2147290408'), name: 'Timmersdala' },
+          why: 'noWay',
+        },
+      ],
     },
     {
       id: 'Persistent_Level:PersistentLevel.BP_Train_C_2',
@@ -140,12 +168,20 @@ async function withTrains(page: Page): Promise<void> {
       twoHeaded: false,
       vehicles: [vehicle('6', 'locomotive', true)],
       stops: [{ station: station('2147406283'), name: 'Skövde' }],
+      legs: [],
+      unpredictableLegs: [],
     },
   ];
   await page.route(`**${rails}`, (route) => route.fulfill({ json: body }));
 }
 
 const trainsTab = (page: Page) => page.locator('app-trains-tab');
+
+const routeOutline = (page: Page) => page.locator('.leaflet-rails-pane path.route-outline');
+
+const offRoute = (page: Page) => page.locator('.leaflet-rails-pane path.track.off-route');
+
+const routeStops = (page: Page) => page.locator('.leaflet-marker-pane .route-stop');
 
 async function openTrains(page: Page): Promise<void> {
   const button = page.locator('app-sidebar nav.rail button[aria-label="Trains"]');
@@ -238,13 +274,17 @@ test.describe('the rail layer on the world map', () => {
     await expect(marker(page, 'switch')).toHaveCount(0);
   });
 
-  test('lists every train in the Trains tab; a chosen one shows its vehicles to scale and facing, its length, whether it is two-headed and its stops, or that it has no route', async ({
+  test('lists every train in the Trains tab; a chosen one shows its vehicles to scale and facing, its length, whether it is two-headed, its stops or that it has no route, the legs not predicted, and its route on the map in its colour with numbered stops', async ({
     page,
   }) => {
     await withTrains(page);
-    await page.goto(pages.pipes);
+    await page.goto(`${pages.pipes}?focus=${fluidPlatform}`);
     await whole(page);
     await openTrains(page);
+    await expect(tracks(page)).toHaveCount(6);
+    await expect(routeOutline(page)).toHaveCount(0);
+    await expect(routeStops(page)).toHaveCount(0);
+    await expect(offRoute(page)).toHaveCount(0);
 
     const pills = trainsTab(page).getByRole('radio');
     await expect(pills).toHaveText(['Fluid Express', 'Shunter']);
@@ -275,7 +315,41 @@ test.describe('the rail layer on the world map', () => {
       'Skövde',
     ]);
     await expect(trainsTab(page).locator('.no-route')).toHaveCount(0);
+    await expect(trainsTab(page).locator('.unpredictable li')).toHaveText([
+      'Tilburg → Skövde not predicted: two routes of equal length',
+      'Skövde → Timmersdala not predicted: no way there',
+    ]);
     await evidence(page, 'trains-tab', trainsTab(page));
+
+    await expect(routeOutline(page)).toHaveCount(4);
+    const outline = await routeOutline(page).evaluateAll((paths) =>
+      paths.map((path) => path.getAttribute('stroke')),
+    );
+    expect(new Set(outline)).toEqual(new Set(['#26c6da']));
+    await expect(offRoute(page)).toHaveCount(2);
+    await expect(offRoute(page).first()).toHaveAttribute('stroke-opacity', '0.55');
+    const onRoute = page.locator('.leaflet-rails-pane path.track:not(.off-route)');
+    await expect(onRoute).toHaveCount(4);
+    await expect(onRoute.first()).toHaveAttribute('stroke-opacity', '1');
+    const insideTheOutline = await onRoute.evaluateAll((paths) =>
+      paths.map((path) => path.getAttribute('stroke')),
+    );
+    expect(new Set(insideTheOutline)).toEqual(new Set(['#42a5f5']));
+    await expect(routeStops(page)).toHaveText(['1', '2', '3']);
+    await expect(routeStops(page).first()).toHaveAttribute('title', 'Stop 1: Timmersdala');
+
+    const fluidExpress = trainsTab(page).getByRole('radio').filter({ hasText: 'Fluid Express' });
+    await fluidExpress.click();
+    await expect(routeOutline(page)).toHaveCount(0);
+    await expect(routeStops(page)).toHaveCount(0);
+    await expect(offRoute(page)).toHaveCount(0);
+
+    await fluidExpress.click();
+    await expect(routeOutline(page)).toHaveCount(4);
+    if (tabLiesOverPage(page) && !phone(page))
+      await page.getByRole('button', { name: 'Collapse the sidebar' }).click();
+    if (!phone(page)) await clearOfTheLegendAndTheFocus(page, routeOutline(page));
+    await evidence(page, 'train-route', page.locator('.map'));
   });
 
   test("says a snapshot imported before rails were read doesn't hold the rails, and draws none", async ({

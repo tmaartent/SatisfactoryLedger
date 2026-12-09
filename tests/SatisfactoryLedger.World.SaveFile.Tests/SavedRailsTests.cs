@@ -1,6 +1,7 @@
 using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.Domain.Rails;
 
+using static SatisfactoryLedger.World.SaveFile.Tests.HandBuiltSave;
 using static SatisfactoryLedger.World.SaveFile.Tests.TestWorldSave;
 
 namespace SatisfactoryLedger.World.SaveFile.Tests;
@@ -50,5 +51,28 @@ public class SavedRailsTests
     public void The_pipe_test_world_has_three_train_stations_each_with_two_tracks_joined()
     {
         Assert.Equal((6, 3), (PipeTestWorldSave.Rails.Tracks.Count, PipeTestWorldSave.Rails.Joins.Count));
+    }
+
+    [Fact]
+    public void A_switchs_branches_keep_their_saved_order_left_to_right()
+    {
+        string main = LevelPath + "Build_RailroadTrack_C_3";
+        string left = LevelPath + "Build_RailroadTrack_C_2";
+        string right = LevelPath + "Build_RailroadTrack_C_1";
+        SavedRails rails = SaveFileReader.RailsOf(SavedObjects(
+        [
+            TrackActor(right), TrackActor(left), TrackActor(main),
+            TrackConnection(right + ".TrackConnection0", main + ".TrackConnection1"),
+            TrackConnection(right + ".TrackConnection1"),
+            TrackConnection(left + ".TrackConnection0", main + ".TrackConnection1"),
+            TrackConnection(left + ".TrackConnection1"),
+            TrackConnection(main + ".TrackConnection0"),
+            TrackConnection(main + ".TrackConnection1", left + ".TrackConnection0", right + ".TrackConnection0"),
+        ]));
+
+        TrackEnd atTheSwitch = End(BuildableId.Of(main), 1);
+        Assert.Equal(
+            [BuildableId.Of(left), BuildableId.Of(right)],
+            rails.Joins.Where(join => join.A == atTheSwitch || join.B == atTheSwitch).Select(join => join.A == atTheSwitch ? join.B.Track : join.A.Track));
     }
 }

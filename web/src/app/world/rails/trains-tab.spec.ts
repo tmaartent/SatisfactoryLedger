@@ -2,6 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { TrainResponse } from '../../api/models/train-response';
+import { UnpredictableLegResponse } from '../../api/models/unpredictable-leg-response';
 import { VehicleResponse } from '../../api/models/vehicle-response';
 import { trainColour } from './rail-layer';
 import { TrainsTab } from './trains-tab';
@@ -23,6 +24,7 @@ const train = (
   vehicles: VehicleResponse[],
   stops: string[],
   twoHeaded = false,
+  unpredictableLegs: UnpredictableLegResponse[] = [],
 ): TrainResponse => ({
   id,
   name,
@@ -30,7 +32,11 @@ const train = (
   twoHeaded,
   vehicles,
   stops: stops.map((stop) => ({ station: stop.toLowerCase(), name: stop })),
+  legs: [],
+  unpredictableLegs,
 });
+
+const stop = (name: string) => ({ station: name.toLowerCase(), name });
 
 const coalExpress = train(
   'coal',
@@ -38,6 +44,11 @@ const coalExpress = train(
   [locomotive('l1'), wagon('w1'), wagon('w2'), locomotive('l2', true)],
   ['Coal Mine', 'Copper Hill', 'Steel Works'],
   true,
+  [
+    { from: stop('Copper Hill'), to: stop('Steel Works'), why: 'equalRoutes' },
+    { from: stop('Steel Works'), to: stop('Coal Mine'), why: 'noWay' },
+    { from: stop('Coal Mine'), to: null, why: 'noTrainStation' },
+  ],
 );
 const shunter = train('shunter', 'Shunter', [locomotive('l3')], []);
 const shuttle = train('shuttle', 'Shuttle', [locomotive('l4', true), wagon('w3')], ['Coal Mine']);
@@ -138,6 +149,30 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
       [...element.querySelectorAll('.stops li')].map((stop) => stop.textContent?.trim()),
     ).toEqual(['Coal Mine', 'Copper Hill', 'Steel Works']);
     expect(element.querySelector('.no-route')).toBeNull();
+  });
+
+  it('names each leg of the route that is not predicted, and why', async () => {
+    const { pick, element } = await render();
+
+    await pick('Coal Express');
+
+    expect(
+      [...element.querySelectorAll('.unpredictable li')].map((leg) =>
+        leg.textContent?.replace(/\s+/g, ' ').trim(),
+      ),
+    ).toEqual([
+      'Copper Hill → Steel Works not predicted: two routes of equal length',
+      'Steel Works → Coal Mine not predicted: no way there',
+      'Coal Mine → a stop no longer built not predicted: its train station is gone',
+    ]);
+  });
+
+  it('names no leg when every leg is predicted', async () => {
+    const { pick, element } = await render();
+
+    await pick('Shuttle');
+
+    expect(element.querySelector('.unpredictable')).toBeNull();
   });
 
   it('says a train without a timetable has no route', async () => {

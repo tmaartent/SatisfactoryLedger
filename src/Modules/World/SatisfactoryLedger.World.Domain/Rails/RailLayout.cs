@@ -8,6 +8,10 @@ public sealed class RailLayout
 
     private readonly Dictionary<BuildableId, TrainStation> stationAt;
 
+    private readonly Dictionary<BuildableId, Block> blockOf;
+
+    private readonly RoutePrediction routes;
+
     public RailLayout(
         IReadOnlyCollection<Track> tracks,
         IReadOnlyCollection<TrackJoin> joins,
@@ -36,6 +40,15 @@ public sealed class RailLayout
                 .OrderBy(junction => junction.End.Track.Id, StringComparer.Ordinal)
                 .ThenBy(junction => junction.End.Index),
         ];
+        blockOf = Networks
+            .SelectMany(network => network.Blocks)
+            .SelectMany(block => block.Tracks.Select(track => (track.Id, Block: block)))
+            .ToDictionary(entry => entry.Id, entry => entry.Block);
+        routes = new RoutePrediction(
+            byId,
+            joins.SelectMany(join => new[] { (End: join.A, Joined: join.B), (End: join.B, Joined: join.A) }).ToLookup(join => join.End, join => join.Joined),
+            stations.Select(station => station.Track).ToHashSet(),
+            EntryOf);
     }
 
     public IReadOnlyCollection<Track> Tracks { get; }
@@ -52,6 +65,36 @@ public sealed class RailLayout
 
     public IReadOnlyList<TrainStation> TimetableOf(Train train) =>
         [.. train.Timetable.Where(stationAt.ContainsKey).Select(identifier => stationAt[identifier])];
+
+    public Route RouteOf(Train train)
+    {
+        List<Leg> legs = [];
+        List<UnpredictableLeg> unpredictable = [];
+        IReadOnlyList<BuildableId> stops = train.Timetable;
+        for (int stop = 0; stops.Count > 1 && stop < stops.Count; stop++)
+        {
+            TrainStation? from = stationAt.GetValueOrDefault(stops[stop]);
+            TrainStation? to = stationAt.GetValueOrDefault(stops[(stop + 1) % stops.Count]);
+            if (from is null || to is null)
+            {
+                unpredictable.Add(new UnpredictableLeg(from, to, LegProblem.NoTrainStation));
+                continue;
+            }
+
+            (IReadOnlyList<Track>? tracks, LegProblem why) = train.Vehicles.Any(vehicle => vehicle.Kind == VehicleKind.Locomotive)
+                ? routes.Between(from, to, train.IsTwoHeaded)
+                : (null, LegProblem.NoWay);
+            if (tracks is null)
+            {
+                unpredictable.Add(new UnpredictableLeg(from, to, why));
+                continue;
+            }
+
+            legs.Add(new Leg(from, to, tracks, BlocksAlong(tracks)));
+        }
+
+        return new Route(legs, unpredictable);
+    }
 
     public TrackEndPlace PlaceOf(TrackEnd end)
     {
@@ -93,6 +136,27 @@ public sealed class RailLayout
         }
 
         return null;
+    }
+
+    private List<Block> BlocksAlong(IReadOnlyList<Track> tracks)
+    {
+        List<Block> blocks = [];
+        foreach (Block block in tracks.Select(track => blockOf[track.Id]))
+        {
+            if (blocks.Count == 0 || blocks[^1] != block)
+            {
+                blocks.Add(block);
+            }
+        }
+
+        return blocks;
+    }
+
+    private TrackEnd EntryOf(TrainStation station)
+    {
+        PointInMetres along = Inward(new TrackEnd(station.Track, 0));
+        bool arrivesAtTheStart = (along.X * station.Facing.X) + (along.Y * station.Facing.Y) + (along.Z * station.Facing.Z) >= 0;
+        return new TrackEnd(station.Track, arrivesAtTheStart ? 0 : 1);
     }
 
     private PointInMetres EndAt(TrackEnd end)

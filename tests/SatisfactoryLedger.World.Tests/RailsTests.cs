@@ -178,6 +178,27 @@ public class RailsTests
     }
 
     [Fact]
+    public void A_train_is_answered_with_each_predicted_leg_its_tracks_and_blocks_in_order()
+    {
+        RailsResponse rails = SnapshotRails.For(WithTrain());
+        LegResponse leg = Assert.Single(Assert.Single(rails.Trains).Legs);
+
+        Assert.Equal(("north", "Coal Mine"), (leg.From.Station, leg.To.Name));
+        Assert.Equal(["north", "south"], leg.Tracks);
+        Assert.Equal(
+            [rails.Tracks.Single(track => track.Id == "north").Block, rails.Tracks.Single(track => track.Id == "south").Block],
+            leg.Blocks);
+    }
+
+    [Fact]
+    public void A_train_is_answered_with_the_legs_it_has_no_route_for_and_why()
+    {
+        UnpredictableLegResponse leg = Assert.Single(Assert.Single(SnapshotRails.For(WithTrain()).Trains).UnpredictableLegs);
+
+        Assert.Equal(("Coal Mine", "Copper Hill", LegProblem.NoWay), (leg.From?.Name, leg.To?.Name, leg.Why));
+    }
+
+    [Fact]
     public void A_snapshot_of_rails_read_before_trains_were_answers_no_trains()
     {
         Assert.Empty(SnapshotRails.For(Document with { Rails = WithTrain().Rails! with { Trains = null } }).Trains);
@@ -192,8 +213,11 @@ public class RailsTests
     private static SnapshotDocument WithTrain()
     {
         PointInMetres east = new(1, 0, 0);
-        SavedRails rails = new([Straight("north", 0, 16), Straight("south", 100, 116)], [])
+        SavedRails rails = new(
+            [Straight("north", 0, 16), Straight("south", 16, 32)],
+            [new TrackJoin(new TrackEnd(BuildableId.Of("north"), 1), new TrackEnd(BuildableId.Of("south"), 0))])
         {
+            Signals = [new Signal(BuildableId.Of("signal"), SignalKind.Block, [new TrackEnd(BuildableId.Of("north"), 1)], [new TrackEnd(BuildableId.Of("south"), 0)], IsTwoWay: false)],
             Stations =
             [
                 new TrainStation(BuildableId.Of("north"), "Copper Hill", BuildableId.Of("north"), east, []) { Identifier = BuildableId.Of("north identifier") },

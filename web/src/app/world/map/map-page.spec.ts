@@ -631,6 +631,8 @@ describe('the world map of a snapshot', () => {
             twoHeaded: false,
             vehicles: [{ id: 'l1', kind: 'locomotive', facesBackwards: false }],
             stops: [],
+            legs: [],
+            unpredictableLegs: [],
           },
         ]),
       );

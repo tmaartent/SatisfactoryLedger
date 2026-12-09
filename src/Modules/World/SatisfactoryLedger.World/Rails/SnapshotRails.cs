@@ -30,6 +30,10 @@ internal static class SnapshotRails
             .SelectMany(network => network.Blocks)
             .SelectMany((block, number) => block.Tracks.Select(track => (track.Id, Block: (number, colourOf[block], block.IsPathBlock))))
             .ToDictionary(entry => entry.Id, entry => entry.Block);
+        Dictionary<Block, int> numberOf = layout.Networks
+            .SelectMany(network => network.Blocks)
+            .Select((block, number) => (block, number))
+            .ToDictionary(entry => entry.block, entry => entry.number);
 
         return new RailsResponse(
             HoldsRails: true,
@@ -76,15 +80,32 @@ internal static class SnapshotRails
             ],
             [.. layout.Switches.Select(junction => new SwitchResponse(Answered(layout.PlaceOf(junction.End).At), junction.Branches.Count))],
             [
-                .. layout.Trains.Select(train => new TrainResponse(
-                    train.Id.Id,
-                    train.Name,
-                    train.LengthMetres,
-                    train.IsTwoHeaded,
-                    [.. train.Vehicles.Select(vehicle => new VehicleResponse(vehicle.Id.Id, vehicle.Kind, vehicle.FacesBackwards))],
-                    [.. layout.TimetableOf(train).Select(station => new StopResponse(station.Id.Id, station.Name))])),
+                .. layout.Trains
+                    .Select(train => (Train: train, Route: layout.RouteOf(train)))
+                    .Select(train => new TrainResponse(
+                        train.Train.Id.Id,
+                        train.Train.Name,
+                        train.Train.LengthMetres,
+                        train.Train.IsTwoHeaded,
+                        [.. train.Train.Vehicles.Select(vehicle => new VehicleResponse(vehicle.Id.Id, vehicle.Kind, vehicle.FacesBackwards))],
+                        [.. layout.TimetableOf(train.Train).Select(StopAt)],
+                        [
+                            .. train.Route.Legs.Select(leg => new LegResponse(
+                                StopAt(leg.From),
+                                StopAt(leg.To),
+                                [.. leg.Tracks.Select(track => track.Id.Id)],
+                                [.. leg.Blocks.Select(block => numberOf[block])])),
+                        ],
+                        [
+                            .. train.Route.Unpredictable.Select(leg => new UnpredictableLegResponse(
+                                leg.From is null ? null : StopAt(leg.From),
+                                leg.To is null ? null : StopAt(leg.To),
+                                leg.Why)),
+                        ])),
             ]);
     }
+
+    private static StopResponse StopAt(TrainStation station) => new(station.Id.Id, station.Name);
 
     private static RailLayout LayoutOf(RailsDocument rails) => new(
         [

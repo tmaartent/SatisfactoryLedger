@@ -173,17 +173,21 @@ public static class SaveFileReader
 
         HashSet<(string, string)> seen = [];
         List<TrackJoin> joins = [];
-        foreach (ComponentObject connection in tracks
+        IReadOnlyList<string> JoinedTo(ComponentObject connection) =>
+            connection.Properties.OfType<ArrayProperty>()
+                .FirstOrDefault(property => property.Name == "mConnectedComponents")?.Property is ArrayObjectProperty connected
+                ? [.. connected.Values.Select(reference => reference.PathName)]
+                : [];
+
+        foreach ((ComponentObject connection, IReadOnlyList<string> joined) in tracks
             .SelectMany(track => track.Components)
             .Select(reference => byPath.GetValueOrDefault(reference.PathName))
             .OfType<ComponentObject>()
-            .Where(component => RailClasses.IsTrackConnection(ShortName(component.TypePath))))
+            .Where(component => RailClasses.IsTrackConnection(ShortName(component.TypePath)))
+            .Select(connection => (Connection: connection, Joined: JoinedTo(connection)))
+            .OrderByDescending(connection => connection.Joined.Count > 1))
         {
             string own = connection.ObjectReference.PathName;
-            IEnumerable<string> joined = connection.Properties.OfType<ArrayProperty>()
-                .FirstOrDefault(property => property.Name == "mConnectedComponents")?.Property is ArrayObjectProperty connected
-                ? connected.Values.Select(reference => reference.PathName)
-                : [];
             foreach (string other in joined)
             {
                 if (EndOf(own) is { } a && EndOf(other) is { } b

@@ -7,6 +7,7 @@ import { SignalResponse } from '../../api/models/signal-response';
 import { StationResponse } from '../../api/models/station-response';
 import { SwitchResponse } from '../../api/models/switch-response';
 import { TrackResponse } from '../../api/models/track-response';
+import { TrainResponse } from '../../api/models/train-response';
 import { Position } from '../../shared/display';
 import { escapeHtml, sampleCurve } from '../map/map-model';
 
@@ -64,6 +65,9 @@ const EmptyPlatformDashes = '3 2';
 const BufferStopWeight = 5;
 const BufferStopHalfWidthMetres = 6;
 const SwitchRadius = 3.5;
+const RouteOutlineWeight = 21;
+const OffRoute = { casing: 0.5, track: 0.55 };
+const RouteStopSize = 22;
 
 const fromMetres = (position: Position): [number, number] => [-position.y, position.x];
 
@@ -80,7 +84,7 @@ export class RailLayer {
     this.map = map;
   }
 
-  draw(rails: RailsResponse | undefined, shown: boolean): void {
+  draw(rails: RailsResponse | undefined, shown: boolean, chosenTrain: string | null = null): void {
     if (!this.map) return;
 
     this.tracks.clearLayers();
@@ -89,22 +93,78 @@ export class RailLayer {
       return;
     }
     const networks = Math.max(0, ...rails.tracks.map((track) => track.railNetwork + 1));
+    const chosen = rails.trains.findIndex((train) => train.id === chosenTrain);
+    const train = chosen >= 0 ? rails.trains[chosen] : undefined;
+    const onRoute = new Set(train?.legs.flatMap((leg) => leg.tracks) ?? []);
+    if (train) {
+      for (const track of rails.tracks.filter((track) => onRoute.has(track.id)))
+        this.drawRouteOutline(track, trainColour(chosen));
+    }
     for (const station of rails.stations) this.drawStation(station);
-    for (const track of rails.tracks) this.drawTrack(track, networks);
+    for (const track of rails.tracks)
+      this.drawTrack(track, networks, !train || onRoute.has(track.id));
     for (const stop of rails.bufferStops) this.drawBufferStop(stop);
     for (const junction of rails.switches) this.drawSwitch(junction);
     for (const signal of rails.signals) this.drawSignal(signal);
+    if (train) this.drawRouteStops(train, rails.stations, trainColour(chosen));
     this.tracks.addTo(this.map);
   }
 
-  private drawTrack(track: TrackResponse, networks: number): void {
+  private drawRouteOutline(track: TrackResponse, colour: string): void {
+    L.polyline(sampleCurve(track.curve, fromMetres), {
+      pane: Pane,
+      renderer: this.renderer,
+      color: colour,
+      weight: RouteOutlineWeight,
+      opacity: 0.95,
+      interactive: false,
+      className: 'route-outline',
+    }).addTo(this.tracks);
+  }
+
+  private drawRouteStops(train: TrainResponse, stations: StationResponse[], colour: string): void {
+    const numbers = new Map<string, number[]>();
+    train.stops.forEach((stop, i) =>
+      numbers.set(stop.station, [...(numbers.get(stop.station) ?? []), i + 1]),
+    );
+    for (const station of stations) {
+      const stops = numbers.get(station.id);
+      if (!stops) continue;
+      const middle: Position = {
+        x: (station.from.x + station.to.x) / 2,
+        y: (station.from.y + station.to.y) / 2,
+        z: station.from.z,
+      };
+      const title = `Stop ${stops.join(', ')}: ${station.name}`;
+      L.marker(fromMetres(middle), {
+        icon: L.divIcon({
+          className: 'route-stop',
+          html:
+            `<span style="display: flex; align-items: center; justify-content: center; ` +
+            `width: ${RouteStopSize}px; height: ${RouteStopSize}px; border-radius: 50%; ` +
+            `background: ${colour}; border: 2px solid #000; box-sizing: border-box; ` +
+            `color: #000; font: bold 12px/1 sans-serif">${stops.join(' · ')}</span>`,
+          iconSize: [RouteStopSize, RouteStopSize],
+          iconAnchor: [RouteStopSize / 2, RouteStopSize / 2],
+        }),
+        title,
+        alt: title,
+      })
+        .bindTooltip(
+          `<b>Stop ${stops.join(', ')}</b> of ${escapeHtml(train.name)}<br>${escapeHtml(station.name)}`,
+        )
+        .addTo(this.tracks);
+    }
+  }
+
+  private drawTrack(track: TrackResponse, networks: number, onRoute: boolean): void {
     const line = sampleCurve(track.curve, fromMetres);
     const look: L.PolylineOptions = { pane: Pane, renderer: this.renderer, lineCap: 'butt' };
     L.polyline(line, {
       ...look,
       color: Casing,
       weight: CasingWeight,
-      opacity: 0.9,
+      opacity: onRoute ? 0.9 : OffRoute.casing,
       interactive: false,
       className: 'track-casing',
     }).addTo(this.tracks);
@@ -112,8 +172,8 @@ export class RailLayer {
       ...look,
       color: blockColour(track.blockColour),
       weight: TrackWeight,
-      opacity: 1,
-      className: `track block-${track.block}`,
+      opacity: onRoute ? 1 : OffRoute.track,
+      className: `track block-${track.block}${onRoute ? '' : ' off-route'}`,
     })
       .bindTooltip(
         `<b>Track</b> · ${Math.round(track.lengthMetres)} m<br>` +
