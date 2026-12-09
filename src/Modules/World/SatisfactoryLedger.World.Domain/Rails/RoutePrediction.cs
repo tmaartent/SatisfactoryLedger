@@ -6,9 +6,9 @@ internal sealed class RoutePrediction(
     IReadOnlySet<BuildableId> stationTracks,
     Func<TrainStation, TrackEnd> entryOf)
 {
-    public const double StationPenaltyMetres = 100;
+    private const double StationPenaltyMetres = 100;
 
-    public const double TieMetres = 1;
+    private const double TieMetres = 1;
 
     private const int MostStepsPerSearch = 100_000;
 

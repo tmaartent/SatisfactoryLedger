@@ -40,8 +40,8 @@ public sealed class RailLayout
                 .OrderBy(junction => junction.End.Track.Id, StringComparer.Ordinal)
                 .ThenBy(junction => junction.End.Index),
         ];
-        blockOf = Networks
-            .SelectMany(network => network.Blocks)
+        Blocks = [.. Networks.SelectMany(network => network.Blocks)];
+        blockOf = Blocks
             .SelectMany(block => block.Tracks.Select(track => (track.Id, Block: block)))
             .ToDictionary(entry => entry.Id, entry => entry.Block);
         routes = new RoutePrediction(
@@ -56,6 +56,8 @@ public sealed class RailLayout
     public IReadOnlyCollection<Signal> Signals { get; }
 
     public IReadOnlyList<RailNetwork> Networks { get; }
+
+    public IReadOnlyList<Block> Blocks { get; }
 
     public IReadOnlyList<Switch> Switches { get; }
 
@@ -98,29 +100,18 @@ public sealed class RailLayout
 
     public TrackEndPlace PlaceOf(TrackEnd end)
     {
-        PointInMetres inward = Inward(end);
-        return new TrackEndPlace(EndAt(end), new PointInMetres(-inward.X, -inward.Y, -inward.Z));
+        return new TrackEndPlace(EndAt(end), Inward(end).Negated());
     }
 
-    public IReadOnlyDictionary<Block, int> BlockColours(int colours)
-    {
-        List<Block> blocks = [.. Networks.SelectMany(network => network.Blocks)];
-        Dictionary<BuildableId, Block> blockOf = blocks
-            .SelectMany(block => block.Tracks.Select(track => (track.Id, Block: block)))
-            .ToDictionary(entry => entry.Id, entry => entry.Block);
-        ILookup<Block, Block> meeting = joins
+    public Block BlockOf(Track track) => blockOf[track.Id];
+
+    public IReadOnlyDictionary<Block, int> BlockColours(int colours) => Rails.BlockColours.Of(
+        Blocks,
+        joins
             .Where(join => blockOf.ContainsKey(join.A.Track) && blockOf.ContainsKey(join.B.Track) && blockOf[join.A.Track] != blockOf[join.B.Track])
             .SelectMany(join => new[] { (From: blockOf[join.A.Track], To: blockOf[join.B.Track]), (From: blockOf[join.B.Track], To: blockOf[join.A.Track]) })
-            .ToLookup(pair => pair.From, pair => pair.To);
-        Dictionary<Block, int> colourOf = [];
-        foreach (Block block in blocks)
-        {
-            HashSet<int> taken = [.. meeting[block].Where(colourOf.ContainsKey).Select(neighbour => colourOf[neighbour])];
-            colourOf[block] = Enumerable.Range(0, colours).Where(colour => !taken.Contains(colour)).DefaultIfEmpty(0).First();
-        }
-
-        return colourOf;
-    }
+            .ToLookup(pair => pair.From, pair => pair.To),
+        colours);
 
     public SignalFacing? FacingOf(Signal signal)
     {
@@ -131,8 +122,7 @@ public sealed class RailLayout
 
         if (signal.Guarded.FirstOrDefault(end => byId.ContainsKey(end.Track)) is { } from)
         {
-            PointInMetres outward = Inward(from);
-            return new SignalFacing(EndAt(from), new PointInMetres(-outward.X, -outward.Y, -outward.Z));
+            return new SignalFacing(EndAt(from), Inward(from).Negated());
         }
 
         return null;
@@ -154,8 +144,7 @@ public sealed class RailLayout
 
     private TrackEnd EntryOf(TrainStation station)
     {
-        PointInMetres along = Inward(new TrackEnd(station.Track, 0));
-        bool arrivesAtTheStart = (along.X * station.Facing.X) + (along.Y * station.Facing.Y) + (along.Z * station.Facing.Z) >= 0;
+        bool arrivesAtTheStart = Inward(new TrackEnd(station.Track, 0)).Dot(station.Facing) >= 0;
         return new TrackEnd(station.Track, arrivesAtTheStart ? 0 : 1);
     }
 
@@ -168,11 +157,7 @@ public sealed class RailLayout
     private PointInMetres Inward(TrackEnd end)
     {
         IReadOnlyList<CurvePoint> curve = byId[end.Track].Curve;
-        PointInMetres tangent = end.Index == 0
-            ? curve[0].LeaveTangent
-            : new PointInMetres(-curve[^1].ArriveTangent.X, -curve[^1].ArriveTangent.Y, -curve[^1].ArriveTangent.Z);
-        double length = Math.Sqrt((tangent.X * tangent.X) + (tangent.Y * tangent.Y) + (tangent.Z * tangent.Z));
-        return length == 0 ? tangent : new PointInMetres(tangent.X / length, tangent.Y / length, tangent.Z / length);
+        return (end.Index == 0 ? curve[0].LeaveTangent : curve[^1].ArriveTangent.Negated()).Normalised();
     }
 
     private static List<RailNetwork> NetworksOf(
