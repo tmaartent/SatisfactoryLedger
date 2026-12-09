@@ -5,6 +5,10 @@ description: This repo's mechanics for an /implement-spec run: the integration b
 
 The plugin's `implement-spec` decides what happens; this skill fixes how, so a run spends no tokens working it out. All scripts run with the Bash tool.
 
+## Resuming
+
+When the spec already has an integration branch or a PR, start from `scripts/agent/run-state.sh <spec>`: it prints each ticket as merged, on a branch or not started, and every branch and worktree holding work not yet merged, pushed or not. Carry on from there, then go to **Implementers**, **Merging** or **Evidence**, whichever comes next.
+
 ## Set-up
 
 1. Read the spec and its tickets with `gh issue view <n> --json title,body --jq '.title, .body'`. The tickets list the spec under **Parent**; blockers are in each ticket's **Blocked by** or GitHub's dependencies.
@@ -43,6 +47,8 @@ Exit 0 prints the new tip. Exit 2 lists the conflicting files and changes nothin
 ## Evidence
 
 After the last merge, run `scripts/agent/check.sh all` once on the integration branch: the only full run of the spec.
+
+When the spec asks for the owner's-world counts, take them after the last merge with `scripts/agent/owner-counts.sh` (Docker; one line per kind), in a worktree on `origin/main` for before and on the integration branch for after, and record both in the last ticket's step log.
 
 For a visible change, after the last merge, follow skill `page-evidence`, **The PR's evidence**, on the integration branch.
 

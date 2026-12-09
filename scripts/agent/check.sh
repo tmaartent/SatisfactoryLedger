@@ -67,10 +67,36 @@ e2e() {
   rm -rf "$e2e_lock"
 }
 
+docker_up() { docker info > /dev/null 2>&1; }
+
+# The integration tests need Docker: start Docker Desktop when it's installed and down, and wait for it.
+start_docker() {
+  docker_up && return 0
+  local desktop
+  for desktop in "${LOCALAPPDATA:-}/Programs/DockerDesktop/Docker Desktop.exe" "/c/Program Files/Docker/Docker/Docker Desktop.exe"; do
+    [ -f "$desktop" ] || continue
+    echo "wait docker  starting Docker Desktop"
+    powershell.exe -NoProfile -Command "Start-Process -FilePath '$(cygpath -w "$desktop")'" > /dev/null 2>&1
+    local waited=0
+    until docker_up || [ $waited -ge 180 ]; do
+      sleep 5
+      waited=$((waited + 5))
+    done
+    docker_up && return 0
+  done
+  return 1
+}
+
 dotnet_checks() {
   run dotnet-build dotnet build SatisfactoryLedger.slnx -v q -nologo
-  if [ -n "${1:-}" ]; then
-    run dotnet-test dotnet test SatisfactoryLedger.slnx --no-build -v q --nologo --filter "$1" --ignore-exit-code 8
+  local filter=${1:-}
+  if ! start_docker; then
+    echo "FAIL docker  not running and couldn't be started: the integration tests are left out"
+    status=1
+    filter="${filter:+($filter)&}FullyQualifiedName!~IntegrationTests"
+  fi
+  if [ -n "$filter" ]; then
+    run dotnet-test dotnet test SatisfactoryLedger.slnx --no-build -v q --nologo --filter "$filter" --ignore-exit-code 8
   else
     run dotnet-test dotnet test SatisfactoryLedger.slnx --no-build -v q --nologo
   fi
