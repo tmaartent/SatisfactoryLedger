@@ -52,6 +52,40 @@ public class BlockTests
     }
 
     [Fact]
+    public void A_signal_at_a_switch_splits_only_the_branch_it_stands_on()
+    {
+        RailLayout layout = new RailLayoutBuilder().Track("main").Track("left").Track("right")
+            .Join("main", 1, "left", 0).Join("main", 1, "right", 0)
+            .Signal("s", SignalKind.Block, guarded: "left", observed: "main")
+            .Build();
+
+        Assert.Equal([["left"], ["main", "right"]], BlocksOf(layout));
+    }
+
+    [Fact]
+    public void A_signal_on_a_switchs_single_side_leaves_its_branches_in_one_block()
+    {
+        RailLayout layout = new RailLayoutBuilder().Track("in").Track("main").Track("left").Track("right")
+            .Join("in", 1, "main", 0).Join("main", 1, "left", 0).Join("main", 1, "right", 0)
+            .Signal("s", SignalKind.Block, guarded: "in", observed: "main")
+            .Build();
+
+        Assert.Equal([["in"], ["left", "main", "right"]], BlocksOf(layout));
+    }
+
+    [Fact]
+    public void A_two_way_signal_pair_at_a_switch_splits_its_branch_both_ways()
+    {
+        RailLayout layout = new RailLayoutBuilder().Track("main").Track("left").Track("right")
+            .Join("main", 1, "left", 0).Join("main", 1, "right", 0)
+            .Signal("towards main", SignalKind.Block, guarded: "left", observed: "main", twoWay: true)
+            .Signal("towards left", SignalKind.Block, guarded: "main", observed: "left", twoWay: true)
+            .Build();
+
+        Assert.Equal([["left"], ["main", "right"]], BlocksOf(layout));
+    }
+
+    [Fact]
     public void A_path_signal_into_a_junction_makes_a_path_block()
     {
         RailLayout layout = new RailLayoutBuilder().Track("in").Track("main").Track("left").Track("right")

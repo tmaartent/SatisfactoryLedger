@@ -181,10 +181,13 @@ public sealed class RailLayout
         IReadOnlyCollection<Signal> signals,
         IReadOnlyCollection<TrainStation> stations)
     {
-        HashSet<TrackEnd> atSignals = [.. signals.SelectMany(signal => signal.Guarded.Concat(signal.Observed))];
+        HashSet<(TrackEnd, TrackEnd)> acrossSignals =
+        [
+            .. signals.SelectMany(signal => signal.Guarded.SelectMany(guarded => signal.Observed.SelectMany(observed => new[] { (guarded, observed), (observed, guarded) }))),
+        ];
         HashSet<TrackEnd> intoPathBlocks = [.. signals.Where(signal => signal.Kind == SignalKind.Path).SelectMany(signal => signal.Observed)];
         ILookup<BuildableId, BuildableId> joined = Joined(joins);
-        ILookup<BuildableId, BuildableId> joinedWithinBlocks = Joined(joins.Where(join => !atSignals.Contains(join.A) && !atSignals.Contains(join.B)));
+        ILookup<BuildableId, BuildableId> joinedWithinBlocks = Joined(joins.Where(join => !acrossSignals.Contains((join.A, join.B))));
 
         return
         [
