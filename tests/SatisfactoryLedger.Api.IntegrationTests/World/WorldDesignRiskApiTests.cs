@@ -62,7 +62,7 @@ public sealed class WorldDesignRiskApiTests(LedgerApiFactory api) : IAsyncLifeti
         JsonNode report = (await _client.GetFromJsonAsync<JsonNode>($"/api/v1/world/snapshots/{snapshot.Id}/design-risks", TestContext.Current.CancellationToken))!;
 
         List<JsonNode> kinds = [.. report["kinds"]!.AsArray().Select(kind => kind!).Where(kind => kind["kind"]!.GetValue<string>() != "pumpOnAGasLine")];
-        Assert.Equal(14, kinds.Count);
+        Assert.Equal(15, kinds.Count);
         Assert.All(kinds, kind => Assert.True(kind!["count"]!.GetValue<int>() > 0 && kind["checked"]!.GetValue<bool>(), kind["kind"]!.GetValue<string>()));
     }
 

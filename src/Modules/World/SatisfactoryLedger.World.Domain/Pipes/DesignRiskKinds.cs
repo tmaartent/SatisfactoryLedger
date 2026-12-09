@@ -43,6 +43,11 @@ public static class DesignRiskKinds
             "Near the limit",
             "Fluid gets over this pipe, but only just: a little higher and the flow stops.",
             "p. 5"),
+        DesignRiskKind.ShortOfHeadLift => new(
+            KnownPipeFacts.PumpDirection,
+            "Short of head lift",
+            "Fluid can't get over this pipe: its top is above where the fluid's push runs out.",
+            "p. 5"),
         DesignRiskKind.BufferTooHighToFill => new(
             KnownPipeFacts.PumpDirection,
             "A buffer too high to fill",

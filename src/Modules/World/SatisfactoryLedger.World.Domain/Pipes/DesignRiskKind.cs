@@ -14,6 +14,8 @@ public enum DesignRiskKind
 
     NearTheLimit,
 
+    ShortOfHeadLift,
+
     BufferTooHighToFill,
 
     FullLineWithNoLoopBack,

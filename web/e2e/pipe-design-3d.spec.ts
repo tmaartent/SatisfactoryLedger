@@ -100,6 +100,61 @@ function recordedDesignRisks(): {
   return JSON.parse(JSON.stringify(answers[`GET ${designRisks}`].body));
 }
 
+const shortDarkRed = [0xb7, 0x1c, 0x1c];
+
+const shortDarkRedFocused = [219, 142, 142];
+
+const litShort = (page: Page) => litPixels(page, shortDarkRed);
+
+const litShortFocused = (page: Page) => litPixels(page, shortDarkRedFocused);
+
+async function orangeish(page: Page): Promise<number> {
+  const shot = (await page.locator('.stage canvas').screenshot()).toString('base64');
+  return page.evaluate(async (shot) => {
+    const image = await createImageBitmap(
+      await (await fetch(`data:image/png;base64,${shot}`)).blob(),
+    );
+    const canvas = new OffscreenCanvas(image.width, image.height);
+    const context = canvas.getContext('2d')!;
+    context.drawImage(image, 0, 0);
+    const { data } = context.getImageData(0, 0, image.width, image.height);
+    let lit = 0;
+    for (let at = 0; at < data.length; at += 4) {
+      const [red, green, blue] = [data[at], data[at + 1], data[at + 2]];
+      if (red < 60 || !(red > green && green > blue)) continue;
+      const hue = (60 * (green - blue)) / (red - blue);
+      if (hue >= 25 && hue <= 45 && (red - blue) / red > 0.6) lit++;
+    }
+    return lit;
+  }, shot);
+}
+
+const feedPipePiece = 'Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_2147257019';
+
+const map = `/api/v1/world/snapshots/${snapshot}/map`;
+
+function withTheFeedPipeShort(): unknown {
+  const answers: Record<string, { body: unknown }> = recorded.answers;
+  const body: { conveyors: { id: string; headLift?: unknown }[] } = JSON.parse(
+    JSON.stringify(answers[`GET ${map}`].body),
+  );
+  body.conveyors.find((conveyor) => conveyor.id === feedPipePiece)!.headLift = {
+    status: 'shortOfHeadLift',
+    metres: 4,
+  };
+  return body;
+}
+
+function withTheFeedPipeShortOfHeadLift(): ReturnType<typeof recordedDesignRisks> {
+  const body = recordedDesignRisks();
+  const feedPipe = body.risks.find((risk) => risk.piece === feedPipePiece)!;
+  Object.assign(feedPipe, {
+    kind: 'shortOfHeadLift',
+    numbers: [{ name: 'how far short', value: 4, unit: 'm' }],
+  });
+  return body;
+}
+
 test.describe('the Pipe design tab in the 3D view (BR-A24, BR-A25)', () => {
   test("lists the kinds standing in the area one row each, opens one, lights up its pieces in the kind's colour, frames a risk's piece on a click and clears them when unticked or closed", async ({
     page,
@@ -290,5 +345,43 @@ test.describe('the Pipe design tab in the 3D view (BR-A24, BR-A25)', () => {
     await open(page, 'Pipe design');
     await expect(found(page)).toHaveCount(1);
     await expect(kind(page, 'A pump that lifts nothing').locator('summary')).toContainText('· 1');
+  });
+
+  test('lists a pipe short of head lift in its colour, frames it on a click, and leaves its orange tube when unticked', async ({
+    page,
+  }) => {
+    await page.route(`**${map}`, (route) => route.fulfill({ json: withTheFeedPipeShort() }));
+    await page.route(`**${designRisks}`, (route) =>
+      route.fulfill({ json: withTheFeedPipeShortOfHeadLift() }),
+    );
+    await page.goto(pages.area);
+    await expect(page.locator('.page-header')).toContainText('5 machines');
+    await expect(page.locator('.stage canvas')).toBeVisible();
+    const before = viewUncovered(page) ? await litShort(page) : 0;
+    await open(page, 'Pipe design');
+    const row = kind(page, 'Short of head lift');
+
+    await expect(found(page)).toHaveCount(1);
+    await expect(row.locator('summary')).toContainText('· 1');
+    await expect(row.locator('.dot')).toHaveCSS('background-color', 'rgb(183, 28, 28)');
+    if (viewUncovered(page)) await expect.poll(() => litShort(page)).toBeGreaterThan(before + 50);
+    await row.locator('summary strong').click();
+    await expect(row.locator('.about').first()).toContainText('Pipeline Manual, p. 5.');
+    await expect(row.locator('li')).toContainText('how far short: 4 m');
+    const litFromAfar = viewUncovered(page) ? await litShort(page) : 0;
+
+    const part = row.getByRole('button', { name: /Clean Pipeline Mk\.2/ });
+    await part.click();
+    await expect(part).toHaveAttribute('aria-pressed', 'true');
+    if (viewUncovered(page))
+      await expect.poll(() => litShortFocused(page)).toBeGreaterThan(3 * litFromAfar);
+
+    const orangeUnderTheHighlight = viewUncovered(page) ? await orangeish(page) : 0;
+
+    await row.getByRole('checkbox').uncheck();
+    if (viewUncovered(page)) {
+      await expect.poll(() => litShortFocused(page)).toBe(0);
+      await expect.poll(() => orangeish(page)).toBeGreaterThan(orangeUnderTheHighlight + 50);
+    }
   });
 });

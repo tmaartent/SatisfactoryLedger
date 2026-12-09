@@ -11,7 +11,7 @@ public class DesignRiskKindsTests
     {
         {
             KnownPipeFacts.PumpDirection,
-            [DesignRiskKind.PumpBuiltBackwards, DesignRiskKind.NearTheLimit, DesignRiskKind.BufferTooHighToFill, DesignRiskKind.PumpThatLiftsNothing]
+            [DesignRiskKind.PumpBuiltBackwards, DesignRiskKind.NearTheLimit, DesignRiskKind.ShortOfHeadLift, DesignRiskKind.BufferTooHighToFill, DesignRiskKind.PumpThatLiftsNothing]
         },
         {
             KnownPipeFacts.PumpPowerAndValveDirection,
