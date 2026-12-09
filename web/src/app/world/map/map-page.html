@@ -27,6 +27,10 @@
     [class.drawing]="drawing() || selection.selecting()"
     [class.with-intro]="!id()"
   ></div>
+  <!-- PROTOTYPE (#265): the rail variants, branch prototype/rail-map only -->
+  @if (id()) {
+    <app-rail-prototype [map]="leafletMap()" [variant]="railVariant()" />
+  }
   @if (id()) {
     <button
       mat-mini-fab
@@ -331,3 +335,9 @@
     </section>
   </ng-template>
 }
+<!-- PROTOTYPE (#265) -->
+<app-prototype-switcher
+  [variants]="railVariants"
+  [names]="railVariantNames"
+  [variant]="railVariant()"
+/>

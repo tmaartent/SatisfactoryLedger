@@ -89,6 +89,9 @@ import { FindingsSummary } from '../findings-summary';
 import { ShownStatus } from '../shown-status';
 import { WhatItHolds } from '../what-it-holds';
 import { loaded } from '../../shared/loaded';
+// PROTOTYPE (#265): the rail variants, branch prototype/rail-map only.
+import { RailPrototype, RailVariant, RailVariantNames } from './rail-prototype';
+import { PrototypeSwitcher } from '../../shared/prototype-switcher';
 
 const GridStep = 1000;
 const GridExtent = { from: -5000, to: 5000 };
@@ -113,6 +116,8 @@ const ClearOfTheAreaButton = 64;
     MatButtonModule,
     MatIconModule,
     MatProgressBarModule,
+    RailPrototype,
+    PrototypeSwitcher,
   ],
   templateUrl: './map-page.html',
   styleUrl: './map-page.scss',
@@ -129,6 +134,14 @@ export class MapPage {
     return id ? { id } : undefined;
   });
   readonly focus = input<string>();
+  // PROTOTYPE (#265): ?variant=A|B|C
+  readonly variant = input<string>();
+  protected readonly railVariant = computed<RailVariant>(
+    () => (['A', 'B', 'C'] as const).find((v) => v === this.variant()) ?? 'A',
+  );
+  protected readonly railVariants = ['A', 'B', 'C'];
+  protected readonly railVariantNames = RailVariantNames;
+  protected readonly leafletMap = signal<L.Map | undefined>(undefined);
 
   protected readonly snapshot = resource({
     params: () => this.snapshotParams(),
@@ -371,6 +384,9 @@ export class MapPage {
     this.drawDesignRisks();
     this.drawMapArt();
     this.focusOnBuildable();
+    // PROTOTYPE (#265): the rail prototype fits the map to its rails instead.
+    this.fitted = true;
+    this.leafletMap.set(this.map);
   }
 
   private drawMapArt(): void {

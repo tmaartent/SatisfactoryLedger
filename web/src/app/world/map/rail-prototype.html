@@ -1,0 +1,280 @@
+<!-- PROTOTYPE (#265), throwaway: see rail-prototype.ts -->
+<button
+  mat-mini-fab
+  class="rail-toggle"
+  [attr.aria-pressed]="layerOn()"
+  aria-label="Rail layer"
+  [title]="layerOn() ? 'Hide the rail layer' : 'Show the rail layer'"
+  (click)="layerOn.set(!layerOn())"
+>
+  <mat-icon>{{ layerOn() ? 'train' : 'directions_railway_filled' }}</mat-icon>
+</button>
+
+@if (layerOn()) {
+  <div class="rail-legend">
+    <div class="example">Rails: example data</div>
+    <div>
+      <svg viewBox="0 0 16 16">
+        <polygon points="1,1 15,8 1,15" fill="#fafafa" stroke="#000" stroke-width="1.5" /></svg
+      >Block signal
+    </div>
+    <div>
+      <svg viewBox="0 0 16 16">
+        <polygon points="1,1 15,8 1,15" fill="#ffb300" stroke="#000" stroke-width="1.5" />
+        <circle cx="6" cy="8" r="2.4" fill="#000" /></svg
+      >Path signal
+    </div>
+    <div class="muted">points the way it faces</div>
+    <div><span class="bar" style="background: #ff7043"></span>Train station</div>
+    <div><span class="bar" style="background: #a1887f"></span>Freight platform</div>
+    <div><span class="bar" style="background: #29b6f6"></span>Fluid platform</div>
+    <div><span class="bar tick"></span>Buffer stop</div>
+    <div><span class="dot"></span>Switch</div>
+    @if (variant() === 'B') {
+      <div><span class="bar hatched"></span>Path block</div>
+      <div class="muted">colour: one per block</div>
+    }
+    @if (variant() === 'C') {
+      <div><span class="bar" style="background: #fff"></span>Train length at a stop</div>
+      <div><span class="bar" style="background: #e53935"></span>…left in the path block</div>
+    }
+  </div>
+}
+
+@if (variant() === 'A') {
+  <ng-template appSidebarTab="trains" label="Trains" icon="train" [order]="-0.9">
+    <section class="rail-tab">
+      <p class="example">Example data: our save reader doesn't read rails yet.</p>
+      @for (train of trains; track train.id) {
+        <article class="train">
+          <h3>
+            {{ train.name }}
+            <span class="muted">· {{ trainLength(train) }} m</span>
+            @if (twoHeaded(train)) {
+              <span class="badge">two-headed</span>
+            }
+          </h3>
+          <ol class="vehicles" aria-label="Locomotives and wagons, front first">
+            @for (vehicle of train.vehicles; track $index) {
+              <li [class]="vehicle.startsWith('locomotive') ? 'loco' : vehicle.replace(' ', '-')">
+                {{ vehicleText(vehicle) }}
+              </li>
+            }
+          </ol>
+          <div class="muted">Timetable</div>
+          <ol class="stops">
+            @for (stop of train.stops; track $index) {
+              <li>{{ stationName(stop) }}</li>
+            }
+          </ol>
+        </article>
+      }
+    </section>
+  </ng-template>
+
+  <ng-template appSidebarTab="rail-design" label="Rail design" icon="signpost" [order]="-0.8">
+    <section class="rail-tab">
+      <p class="example">
+        Example data: the game's signal verdict isn't in the save, and these risks are made up to
+        show how they'd look. Tick a kind to show it on the map; click one to go to its place.
+      </p>
+      @for (entry of kinds; track entry[0]) {
+        <details open>
+          <summary>
+            <input
+              type="checkbox"
+              [attr.aria-label]="'Show ' + entry[1].title"
+              [checked]="!unticked().has(entry[0])"
+              (click)="$event.stopPropagation()"
+              (change)="toggleKind(entry[0])"
+            />
+            <span class="risk-dot" [style.background-color]="entry[1].colour"></span>
+            <strong>{{ entry[1].title }}</strong>
+            <span class="muted">· {{ risksOf(entry[0]).length }}</span>
+          </summary>
+          <p class="about">
+            {{ entry[1].summary }} <span class="muted">{{ entry[1].source }}.</span>
+          </p>
+          <ul>
+            @for (risk of risksOf(entry[0]); track risk.id) {
+              <li>
+                <button type="button" (click)="focusRisk(risk)">{{ risk.text }}</button>
+              </li>
+            }
+          </ul>
+        </details>
+      }
+    </section>
+  </ng-template>
+}
+
+@if (variant() === 'B') {
+  <ng-template appSidebarTab="rail-network" label="Rail network" icon="alt_route" [order]="-0.9">
+    <section class="rail-tab">
+      <p class="example">
+        Example data: our save reader doesn't read rails yet; the risks are made up.
+      </p>
+      <h3>Design risks</h3>
+      <ol class="numbered">
+        @for (risk of risks; track risk.id) {
+          <li>
+            <button type="button" (click)="focusRisk(risk)">
+              <span class="risk-num" [style.background-color]="riskColour(risk)">{{
+                riskNumber(risk)
+              }}</span>
+              <strong>{{ riskTitle(risk) }}</strong
+              ><br />
+              <span class="muted">{{ risk.text }}</span>
+            </button>
+          </li>
+        }
+      </ol>
+      <h3>Blocks</h3>
+      <table class="blocks">
+        <thead>
+          <tr>
+            <th></th>
+            <th>Block</th>
+            <th>Length</th>
+            <th>Signals in</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (block of blocks; track block.id) {
+            <tr>
+              <td>
+                <span
+                  class="swatch"
+                  [class.hatched]="block.path"
+                  [style.background-color]="blockColours[block.id]"
+                ></span>
+              </td>
+              <td>
+                {{ block.name }}
+                @if (block.path) {
+                  <span class="badge">path block</span>
+                }
+                @if (!block.twoWay) {
+                  <span class="badge">one way</span>
+                }
+              </td>
+              <td>{{ blockLength(block.id) }} m</td>
+              <td class="muted">{{ signalsInto(block.id) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <h3>Trains</h3>
+      <table class="blocks">
+        <thead>
+          <tr>
+            <th>Train</th>
+            <th>Length</th>
+            <th>Front first</th>
+            <th>Stops</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (train of trains; track train.id) {
+            <tr>
+              <td>{{ train.name }}</td>
+              <td>{{ trainLength(train) }} m</td>
+              <td class="mono">
+                @for (vehicle of train.vehicles; track $index) {
+                  {{ vehicleShort(vehicle) }}
+                }
+              </td>
+              <td>
+                @for (stop of train.stops; track $index; let last = $last) {
+                  {{ stationName(stop) }}{{ last ? '' : ' → ' }}
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  </ng-template>
+}
+
+@if (variant() === 'C') {
+  <ng-template appSidebarTab="trains" label="Trains" icon="train" [order]="-0.9">
+    <section class="rail-tab">
+      <p class="example">
+        Example data: our save reader doesn't read rails yet; the risks are made up.
+      </p>
+      <div class="picker" role="radiogroup" aria-label="Train">
+        @for (train of trains; track train.id) {
+          <button
+            type="button"
+            role="radio"
+            [attr.aria-checked]="train.id === selected().id"
+            [style.--train]="train.colour"
+            (click)="pickedTrain.set(train.id)"
+          >
+            {{ train.name }}
+          </button>
+        }
+      </div>
+      @let shown = selected();
+      <h3>
+        {{ shown.name }} <span class="muted">· {{ trainLength(shown) }} m</span>
+        @if (twoHeaded(shown)) {
+          <span class="badge">two-headed</span>
+        }
+      </h3>
+      <div class="to-scale" aria-label="Locomotives and wagons to scale, front first">
+        @for (vehicle of shown.vehicles; track $index) {
+          <span
+            [class]="vehicle.startsWith('locomotive') ? 'loco' : vehicle.replace(' ', '-')"
+            [style.width.px]="vehicleLength * 3"
+            >{{ vehicleShort(vehicle) }}</span
+          >
+        }
+        <span class="muted scale">16 m each</span>
+      </div>
+      <h4>Timetable</h4>
+      <ol class="stops">
+        @for (stop of shown.stops; track $index) {
+          <li>{{ stationName(stop) }}</li>
+        }
+      </ol>
+      <h4>Its route, block by block</h4>
+      <p class="muted">
+        Each bar is a block to scale; a hatched one is a path block. The line under the block after
+        a path block is the train's length: red where the train doesn't fit and holds the junction.
+      </p>
+      <div class="strip">
+        @for (part of routeStrip(shown); track $index) {
+          <div
+            class="part"
+            [style.flex-grow]="part.length"
+            [title]="part.name + ' · ' + part.length + ' m'"
+          >
+            <span
+              class="block"
+              [class.hatched]="part.path"
+              [style.background-color]="part.colour"
+            ></span>
+            @if (part.tooShort) {
+              <span class="too-short">{{ part.length }} m &lt; {{ trainLength(shown) }} m</span>
+            }
+          </div>
+        }
+      </div>
+      <h4>Design risks on its route</h4>
+      <ul class="numbered">
+        @for (risk of risksOfTrain(shown); track risk.id) {
+          <li>
+            <button type="button" (click)="focusRisk(risk)">
+              <strong>{{ riskTitle(risk) }}</strong
+              ><br /><span class="muted">{{ risk.text }}</span>
+            </button>
+          </li>
+        } @empty {
+          <li class="muted">None.</li>
+        }
+      </ul>
+    </section>
+  </ng-template>
+}
