@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
 saves="${LOCALAPPDATA:-$HOME/AppData/Local}/FactoryGame/Saved/SaveGames"
-save=${1:-$(ls -t "$saves"/*/*.sav 2> /dev/null | grep -v -e 'Pipe Test World' -e '_CALCULATOR' | head -1)}
+save=${1:-$(ls -t "$saves"/*/*.sav 2> /dev/null | grep -v -e 'Pipe Test World' -e '_CALCULATOR' | head -1 || true)}
 [ -f "$save" ] || { echo "no save: pass its path"; exit 1; }
 
 out=$(mktemp)

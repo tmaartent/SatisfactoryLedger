@@ -8,9 +8,10 @@ spec=${1:?usage: run-state.sh <spec> [integration-branch]}
 cd "$(git rev-parse --show-toplevel)"
 git fetch -q --prune origin
 
-pr=$(gh pr list --state all --search "closes #$spec in:body" --json number,headRefName,state,isDraft \
-  --jq "first // empty | \"\(.number) \(.headRefName) \(.state) \(if .isDraft then \"draft\" else \"ready\" end)\"")
-read -r pr_number pr_branch pr_state pr_draft <<< "${pr:-}"
+closes='[.[] | select(.body | test("(?i)(close[sd]?|fix(e[sd])?|resolve[sd]?) #'$spec'\\b"))] | first // empty'
+pr=$(gh pr list --state all --search "$spec in:body" --json number,headRefName,state,isDraft,body,mergeCommit \
+  --jq "$closes"' | "\(.number) \(.headRefName) \(.state) \(if .isDraft then "draft" else "ready" end) \(.mergeCommit.oid // "")"')
+read -r pr_number pr_branch pr_state pr_draft pr_merge <<< "${pr:-}"
 target=${2:-${pr_branch:-}}
 if [ -z "$target" ]; then
   echo "spec #$spec: no PR closes it yet; pass the integration branch as the second argument"
@@ -18,22 +19,24 @@ if [ -z "$target" ]; then
 fi
 ref="origin/$target"
 git rev-parse -q --verify "$ref" > /dev/null || ref=$target
+# A merged PR's branch may be deleted: its merge commit holds the same history.
+git rev-parse -q --verify "$ref" > /dev/null || ref=${pr_merge:-$target}
 git rev-parse -q --verify "$ref" > /dev/null || { echo "$target exists neither on origin nor here"; exit 1; }
 echo "spec #$spec  integration branch $target  $(git rev-list --count "origin/main..$ref") commits ahead of main"
 [ -n "${pr_number:-}" ] && echo "PR #$pr_number  $pr_state  $pr_draft"
 
-tickets=$(gh issue list --state all --limit 100 --search "$spec in:body" --json number,state,title,body \
+tickets=$(gh issue list --state all --limit 300 --search "$spec in:body" --json number,state,title,body \
   --jq ".[] | select(.body | test(\"## Parent\\\\s+#$spec\\\\b\")) | \"\(.number)\t\(.state)\t\(.title)\"" | sort -n)
 numbers=$(cut -f1 <<< "$tickets" | paste -sd'|')
 
-# merge-ticket.sh always writes a merge commit naming the ticket branch (feat/<n>-<slug>).
+# merge-ticket.sh always writes a merge commit naming the ticket branch (feat/<n>-<slug>); a branch still here can say so itself.
 echo
 echo "tickets"
 merged_log=$(git log "$ref" -n 1000 --merges --format=%s)
 while IFS=$'\t' read -r n state title; do
   [ -n "$n" ] || continue
   branch=$(git for-each-ref --format='%(refname:short)' "refs/heads/*/$n-*" "refs/remotes/origin/*/$n-*" | head -1)
-  if grep -q -E "/$n-" <<< "$merged_log"; then
+  if grep -q -E "/$n-" <<< "$merged_log" || { [ -n "$branch" ] && git merge-base --is-ancestor "$branch" "$ref"; }; then
     where="merged"
   elif [ -n "$branch" ]; then
     where="on $branch, $(git rev-list --count "$ref..$branch") commits not merged"
@@ -67,16 +70,10 @@ done < <(git for-each-ref --format='%(refname:short)' refs/heads)
 [ $found -eq 1 ] || echo "  none"
 
 echo
-echo "worktrees with changes, or off a branch"
-found=0
+echo "worktrees"
 while IFS=$'\t' read -r path branch; do
-  dirty=$(git -C "$path" status --porcelain 2> /dev/null | grep -c . || true)
-  if [ "$branch" = "(detached)" ] || [ "$dirty" -gt 0 ]; then
-    echo "  $path  $branch  $dirty changed files"
-    found=1
-  fi
+  echo "  $path  $branch  $(git -C "$path" status --porcelain 2> /dev/null | grep -c . || true) changed files"
 done < <(git worktree list --porcelain | awk '
   /^worktree / { path = substr($0, 10) }
   /^branch / { sub("refs/heads/", "", $2); print path "\t" $2 }
   /^detached/ { print path "\t(detached)" }')
-[ $found -eq 1 ] || echo "  none"
