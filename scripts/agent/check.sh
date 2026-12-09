@@ -4,7 +4,8 @@
 #   spec <path>       one web spec, e.g. src/app/world/map/map-page.spec.ts
 #   web               npm test, lint, typecheck, format
 #   e2e               the Playwright page tests on recorded answers
-#   dotnet [filter]   build, then dotnet test (with --filter when given; the integration tests need Docker)
+#   dotnet [filter]   build (a note when it changes the API contract in api/), then dotnet test (with --filter when
+#                     given; the integration tests need Docker)
 #   all               web, dotnet, e2e
 set -uo pipefail
 root=$(git rev-parse --show-toplevel)
@@ -87,8 +88,13 @@ start_docker() {
   return 1
 }
 
+contract() { (cd "$root" && { git diff -- api; git status --porcelain -- api; } | cksum); }
+
 dotnet_checks() {
+  local before
+  before=$(contract)
   run dotnet-build dotnet build SatisfactoryLedger.slnx -v q -nologo
+  [ "$before" = "$(contract)" ] || echo "note the build changed the API contract in api/; commit it, or undo what changed it"
   local filter=${1:-}
   if ! start_docker; then
     echo "FAIL docker  not running and couldn't be started: the integration tests are left out"

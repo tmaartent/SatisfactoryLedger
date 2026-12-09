@@ -12,13 +12,13 @@ Work follows the `mattpocock-skills` plugin, and its skills are the reference: `
 - **Repeatable work gets a script.** When a task repeats across runs, script it under `scripts/agent/` and point a skill at it, so no run works it out again.
 - **Reviews** run `/code-review`, which reads `CODING_STANDARDS.md`, on any PR that changes code: its spec reviewer on the main model, its standards reviewer on `model: sonnet`. A docs-only or test-only PR goes without one.
 - **Pull requests** are opened with `/pr`: call the Skill tool with it every time, for each PR, even when the user doesn't type it. A visible change follows the `page-evidence` skill: features asserted in a Playwright journey test, one screenshot per view that looks different as the PR's evidence.
-- **`/improve-codebase-architecture`** runs every ten steps, or sooner when one concept spreads over more than three files. Its cards go into `docs/architecture/reviews/<date>.md`; the step that does a card updates its **Status:** line (step, branch: GitHub links the branch to its PR).
+- **`/improve-codebase-architecture`** runs every ten step logs, or sooner when one concept spreads over more than three files. Its cards go into `docs/architecture/reviews/<date>.md`; the step that does a card updates its **Status:** line (its step log, branch: GitHub links the branch to its PR).
 - **A run that stops partway** ends with `/handoff`.
 
 ## Explaining .NET
 
 - **Owner's background:** experienced with DDD, TDD, Java/Spring, Python, databases and unit testing; new to .NET. Explain .NET by mapping it to the Java/Spring equivalent (see `docs/guide/from-java-spring.md`), and don't re-explain DDD or TDD.
-- **Each step gets a log**, `docs/guide/log/NN-<step>.md`, summarised in the reply: what was built, how, which files, and the .NET / ASP.NET Core / C# points worth noticing, each mapped to Java/Spring (and TypeScript where useful). Its **Design** section names the module that owns the concept, whether its interface changes, and what the deletion test says about anything new. A docs-only or test-only step gets a short log: what changed and why.
+- **Each step gets a log**, `docs/guide/log/<YYYY-MM-DD>-<step>.md` named by the day it starts (the numbered logs are older steps), summarised in the reply: what was built, how, which files, and the .NET / ASP.NET Core / C# points worth noticing, each mapped to Java/Spring (and TypeScript where useful). Its **Design** section names the module that owns the concept, whether its interface changes, and what the deletion test says about anything new. A docs-only or test-only step gets a short log: what changed and why.
 - **Quirks go into `docs/guide/primer.md`:** anything that surprises someone coming from Java or TypeScript, and every new term, pointing to exact file and section names.
 
 ## Project conventions
