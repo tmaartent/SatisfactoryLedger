@@ -17,6 +17,14 @@ public class RunComparisonTests
 
     private static EvalRun Run(params CaseResult[] cases) => EvalRun.Of(Monday, "qwen2.5:7b", "the-run's-prompt", 3, cases);
 
+    private static CaseResult Judged(string name, string prompt, int faithful, int nextStepFollows, params Check[] failing) =>
+        CaseResult.Of(
+            name,
+            "A story.",
+            JsonDocument.Parse("{}").RootElement,
+            [.. Enumerable.Range(1, 3).Select(repeat => Answer(repeat, repeat == 1 ? failing : []) with { Judgement = new Judgement(repeat <= faithful, repeat <= nextStepFollows, "A reason.") })],
+            prompt);
+
     [Fact]
     public void The_changed_cases_answers_are_pooled_per_check_so_one_case_s_fall_can_be_made_up_by_another()
     {
@@ -197,5 +205,186 @@ public class RunComparisonTests
         IReadOnlyList<string> verdict = RunComparison.Of("the previous run", Run(Case("bottleneck", "same")), Run(Case("bottleneck", "same"), Case("two starts", "new"))).Verdict();
 
         Assert.Equal(["Against the previous run, the prompt changed for 1 case(s): two starts. None of them is in it: nothing to compare, so keep."], verdict);
+    }
+
+    [Fact]
+    public void On_judged_runs_a_rise_in_faithful_keeps_the_change()
+    {
+        EvalRun before = Run(Judged("bottleneck", "old", faithful: 1, nextStepFollows: 2));
+        EvalRun after = Run(Judged("bottleneck", "new", faithful: 2, nextStepFollows: 2));
+
+        RunComparison comparison = RunComparison.Of("the previous run", before, after);
+
+        Assert.NotNull(comparison.Judged);
+        Assert.True(comparison.Keep);
+    }
+
+    [Fact]
+    public void On_judged_runs_a_fall_in_the_cause_check_gives_way_to_a_rise_in_faithful()
+    {
+        EvalRun before = Run(Judged("bottleneck", "old", faithful: 1, nextStepFollows: 2));
+        EvalRun after = Run(Judged("bottleneck", "new", faithful: 2, nextStepFollows: 2, Check.Cause));
+
+        RunComparison comparison = RunComparison.Of("the previous run", before, after);
+
+        Assert.Equal([Check.Cause], comparison.Falls.Select(fall => fall.Check));
+        Assert.True(comparison.Keep);
+    }
+
+    [Theory]
+    [InlineData(2, 2, 1, 3)]
+    [InlineData(2, 2, 2, 3)]
+    [InlineData(1, 2, 3, 1)]
+    public void On_judged_runs_faithful_that_did_not_rise_or_next_step_follows_that_fell_drops_the_change(int faithfulThen, int nextStepThen, int faithfulNow, int nextStepNow)
+    {
+        EvalRun before = Run(Judged("bottleneck", "old", faithfulThen, nextStepThen));
+        EvalRun after = Run(Judged("bottleneck", "new", faithfulNow, nextStepNow));
+
+        Assert.False(RunComparison.Of("the previous run", before, after).Keep);
+    }
+
+    [Fact]
+    public void On_judged_runs_another_check_still_gates_a_rise_in_faithful()
+    {
+        EvalRun before = Run(Judged("bottleneck", "old", faithful: 1, nextStepFollows: 2));
+        EvalRun after = Run(Judged("bottleneck", "new", faithful: 3, nextStepFollows: 3, Check.Names));
+
+        Assert.False(RunComparison.Of("the previous run", before, after).Keep);
+    }
+
+    [Fact]
+    public void With_one_run_not_judged_in_full_the_code_checks_decide_as_before()
+    {
+        EvalRun before = Run(Judged("bottleneck", "old", faithful: 1, nextStepFollows: 2), Case("unclear", "old"));
+        EvalRun after = Run(Judged("bottleneck", "new", faithful: 3, nextStepFollows: 3, Check.Cause), Judged("unclear", "new", faithful: 3, nextStepFollows: 3));
+
+        RunComparison comparison = RunComparison.Of("the previous run", before, after);
+
+        Assert.Null(comparison.Judged);
+        Assert.False(comparison.Keep);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_run_without_judgements_falls_back_to_the_code_checks(bool causeFell)
+    {
+        EvalRun before = Run(Judged("bottleneck", "old", faithful: 1, nextStepFollows: 2));
+        EvalRun after = Run(causeFell ? Case("bottleneck", "new", Check.Cause) : Case("bottleneck", "new"));
+
+        RunComparison comparison = RunComparison.Of("the previous run", before, after);
+
+        Assert.Null(comparison.Judged);
+        Assert.Equal(!causeFell, comparison.Keep);
+    }
+
+    [Fact]
+    public void A_confirm_run_recorded_without_every_check_is_left_out()
+    {
+        EvalRun before = Run(Judged("bottleneck", "old", faithful: 1, nextStepFollows: 2));
+        EvalRun after = Run(Judged("bottleneck", "new", faithful: 2, nextStepFollows: 2, Check.Names)) with
+        {
+            Confirm = new ConfirmRun("the previous run", new Dictionary<Check, double> { [Check.Names] = 1.0 }),
+        };
+
+        Assert.Null(RunComparison.Of("the previous run", before, after).Confirm);
+    }
+
+    [Fact]
+    public void A_case_whose_prompt_is_unchanged_needs_no_judgement()
+    {
+        EvalRun before = Run(Judged("bottleneck", "old", faithful: 1, nextStepFollows: 2), Case("unclear", "same"));
+        EvalRun after = Run(Judged("bottleneck", "new", faithful: 2, nextStepFollows: 2), Case("unclear", "same"));
+
+        Assert.NotNull(RunComparison.Of("the previous run", before, after).Judged);
+    }
+
+    [Fact]
+    public async Task The_runner_records_the_confirm_run_so_a_later_verdict_reads_it()
+    {
+        EvalRun before = Run(Judged("bottleneck", "old", faithful: 1, nextStepFollows: 2));
+        RunComparison atTheRun = await RunComparison.JudgeAsync("the previous run", before, Run(Case("bottleneck", "new", Check.Names)),
+            _ => Task.FromResult(Run(Case("bottleneck", "new"))));
+
+        EvalRun judgedLater = Run(Judged("bottleneck", "new", faithful: 2, nextStepFollows: 2, Check.Names)) with { Confirm = atTheRun.Recorded };
+        RunComparison later = RunComparison.Of("the previous run", before, judgedLater);
+
+        Assert.Equal("the previous run", atTheRun.Recorded!.Against);
+        Assert.Equal(1.0, atTheRun.Recorded.PassRates[Check.Names]);
+        Assert.NotNull(later.Confirm);
+        Assert.True(later.Keep);
+    }
+
+    [Fact]
+    public void A_confirm_run_recorded_against_another_run_is_left_out()
+    {
+        EvalRun before = Run(Judged("bottleneck", "old", faithful: 1, nextStepFollows: 2));
+        EvalRun after = Run(Judged("bottleneck", "new", faithful: 2, nextStepFollows: 2, Check.Names)) with
+        {
+            Confirm = new ConfirmRun("an older run", ExplanationChecks.All.ToDictionary(check => check, _ => 1.0)),
+        };
+
+        RunComparison comparison = RunComparison.Of("the previous run", before, after);
+
+        Assert.Null(comparison.Confirm);
+        Assert.False(comparison.Keep);
+    }
+
+    [Fact]
+    public void The_judged_verdict_gives_the_judged_rates_and_says_it_is_judged()
+    {
+        EvalRun before = Run(Judged("bottleneck", "old", faithful: 1, nextStepFollows: 2));
+        EvalRun after = Run(Judged("bottleneck", "new", faithful: 2, nextStepFollows: 2, Check.Cause));
+
+        IReadOnlyList<string> verdict = RunComparison.Of("the previous run", before, after).Verdict();
+
+        Assert.Equal(
+            [
+                "Against the previous run, the prompt changed for 1 case(s): bottleneck. Pooled over 1 case(s), then and now, judged in both runs:",
+                "  numbers: 100% to 100%",
+                "  names: 100% to 100%",
+                "  cause: 100% to 67% (fell, gives way to faithful)",
+                "  panel: 100% to 100%",
+                "  sentences: 100% to 100%",
+                "  faithful: 33% to 67% (rose)",
+                "  next step follows: 67% to 67%",
+                "Keep, on the judgements: faithful rose, next step follows didn't fall, and no other check's pooled rate fell.",
+            ],
+            verdict);
+    }
+
+    [Theory]
+    [InlineData(2, 3, "Drop, on the judgements: faithful didn't rise.")]
+    [InlineData(3, 1, "Drop, on the judgements: next step follows fell.")]
+    public void The_judged_verdict_says_why_it_drops(int faithful, int nextStepFollows, string last)
+    {
+        EvalRun before = Run(Judged("bottleneck", "old", faithful: 2, nextStepFollows: 2));
+        EvalRun after = Run(Judged("bottleneck", "new", faithful, nextStepFollows));
+
+        Assert.Equal(last, RunComparison.Of("the previous run", before, after).Verdict()[^1]);
+    }
+
+    [Fact]
+    public void The_judged_verdict_drops_on_another_check_that_fell()
+    {
+        EvalRun before = Run(Judged("bottleneck", "old", faithful: 1, nextStepFollows: 2));
+        EvalRun after = Run(Judged("bottleneck", "new", faithful: 3, nextStepFollows: 3, Check.Names));
+
+        Assert.Equal("Drop, on the judgements: a check other than cause fell.", RunComparison.Of("the previous run", before, after).Verdict()[^1]);
+    }
+
+    [Fact]
+    public void Against_a_judged_run_the_verdict_of_a_run_not_yet_judged_says_to_judge_it()
+    {
+        EvalRun before = Run(Judged("bottleneck", "old", faithful: 1, nextStepFollows: 2));
+
+        IReadOnlyList<string> verdict = RunComparison.Of("the previous run", before, Run(Case("bottleneck", "new"))).Verdict();
+
+        Assert.Equal(
+            [
+                "Keep: no check's pooled rate fell.",
+                "The previous run is judged: judge the changed cases in this run, then take the verdict again with --verdict.",
+            ],
+            verdict.TakeLast(2));
     }
 }

@@ -10,7 +10,8 @@ internal sealed record EvalRun(
     int Repeats,
     IReadOnlyList<CaseResult> Cases,
     IReadOnlyDictionary<Check, double> PassRates,
-    IReadOnlyList<string>? Proposals = null)
+    IReadOnlyList<string>? Proposals = null,
+    ConfirmRun? Confirm = null)
 {
     internal const double RateRounding = 1e-4;
 
