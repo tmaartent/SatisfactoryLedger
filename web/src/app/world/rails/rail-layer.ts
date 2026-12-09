@@ -1,10 +1,14 @@
 import * as L from 'leaflet';
 
+import { BufferStopResponse } from '../../api/models/buffer-stop-response';
+import { PlatformResponse } from '../../api/models/platform-response';
 import { RailsResponse } from '../../api/models/rails-response';
 import { SignalResponse } from '../../api/models/signal-response';
+import { StationResponse } from '../../api/models/station-response';
+import { SwitchResponse } from '../../api/models/switch-response';
 import { TrackResponse } from '../../api/models/track-response';
 import { Position } from '../../shared/display';
-import { sampleCurve } from '../map/map-model';
+import { escapeHtml, sampleCurve } from '../map/map-model';
 
 export const blockColours = [
   '#42a5f5',
@@ -28,6 +32,20 @@ export const signalShapes = {
 
 const signalNames = { block: 'Block signal', path: 'Path signal' };
 
+export const markerColours = {
+  station: '#ff7043',
+  freight: '#a1887f',
+  fluid: '#29b6f6',
+  empty: '#9e9e9e',
+  bufferStop: '#fafafa',
+};
+
+const platformNames = {
+  freight: 'Freight platform',
+  fluid: 'Fluid platform',
+  empty: 'Empty platform',
+};
+
 const Pane = 'rails';
 const AboveBuildingsBelowMarkers = '450';
 const Casing = '#111111';
@@ -36,6 +54,12 @@ const TrackWeight = 4;
 const Hatching = '2 5';
 const SignalSize = 18;
 const SignalBesideTrack = 8;
+const StationWeight = 17;
+const PlatformWeight = 15;
+const EmptyPlatformDashes = '3 2';
+const BufferStopWeight = 5;
+const BufferStopHalfWidthMetres = 6;
+const SwitchRadius = 3.5;
 
 const fromMetres = (position: Position): [number, number] => [-position.y, position.x];
 
@@ -61,7 +85,10 @@ export class RailLayer {
       return;
     }
     const networks = Math.max(0, ...rails.tracks.map((track) => track.railNetwork + 1));
+    for (const station of rails.stations) this.drawStation(station);
     for (const track of rails.tracks) this.drawTrack(track, networks);
+    for (const stop of rails.bufferStops) this.drawBufferStop(stop);
+    for (const junction of rails.switches) this.drawSwitch(junction);
     for (const signal of rails.signals) this.drawSignal(signal);
     this.tracks.addTo(this.map);
   }
@@ -101,6 +128,80 @@ export class RailLayer {
         className: 'path-block-hatching',
       }).addTo(this.tracks);
     }
+  }
+
+  private drawStation(station: StationResponse): void {
+    const kinds = station.platforms.map((platform) => platform.kind).join(', ');
+    L.polyline([fromMetres(station.from), fromMetres(station.to)], {
+      pane: Pane,
+      renderer: this.renderer,
+      color: markerColours.station,
+      weight: StationWeight,
+      lineCap: 'butt',
+      className: 'train-station',
+    })
+      .bindTooltip(
+        `<b>Train station</b> ${escapeHtml(station.name)}<br>` +
+          (kinds ? `Platforms in their row: ${kinds}` : 'No platforms'),
+        { sticky: true },
+      )
+      .addTo(this.tracks);
+    station.platforms.forEach((platform, i) => this.drawPlatform(station, platform, i));
+  }
+
+  private drawPlatform(station: StationResponse, platform: PlatformResponse, i: number): void {
+    L.polyline([fromMetres(platform.from), fromMetres(platform.to)], {
+      pane: Pane,
+      renderer: this.renderer,
+      color: markerColours[platform.kind],
+      weight: PlatformWeight,
+      lineCap: 'butt',
+      dashArray: platform.kind === 'empty' ? EmptyPlatformDashes : undefined,
+      className: `platform ${platform.kind}-platform${platform.turnedRound ? ' turned-round' : ''}`,
+    })
+      .bindTooltip(
+        `<b>${platformNames[platform.kind]}</b> ${i + 1} of ${station.platforms.length} ` +
+          `of ${escapeHtml(station.name)}` +
+          (platform.turnedRound
+            ? '<br>Built turned round, facing the other way to its station'
+            : ''),
+        { sticky: true },
+      )
+      .addTo(this.tracks);
+  }
+
+  private drawBufferStop(stop: BufferStopResponse): void {
+    const [dx, dy] = [stop.towards.x, stop.towards.y];
+    const across = (side: number): Position => ({
+      x: stop.at.x - dy * BufferStopHalfWidthMetres * side,
+      y: stop.at.y + dx * BufferStopHalfWidthMetres * side,
+      z: stop.at.z,
+    });
+    L.polyline([fromMetres(across(1)), fromMetres(across(-1))], {
+      pane: Pane,
+      renderer: this.renderer,
+      color: markerColours.bufferStop,
+      weight: BufferStopWeight,
+      lineCap: 'butt',
+      className: 'buffer-stop',
+    })
+      .bindTooltip('<b>Buffer stop</b><br>Closes this track end')
+      .addTo(this.tracks);
+  }
+
+  private drawSwitch(junction: SwitchResponse): void {
+    L.circleMarker(fromMetres(junction.at), {
+      pane: Pane,
+      renderer: this.renderer,
+      radius: SwitchRadius,
+      color: '#000',
+      weight: 1.5,
+      fillColor: '#fff',
+      fillOpacity: 1,
+      className: 'switch',
+    })
+      .bindTooltip(`<b>Switch</b><br>Leads to ${junction.tracks} tracks`)
+      .addTo(this.tracks);
   }
 
   private drawSignal(signal: SignalResponse): void {

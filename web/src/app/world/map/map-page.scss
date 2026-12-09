@@ -157,6 +157,34 @@
     &.path-block {
       background-image: repeating-linear-gradient(90deg, transparent 0 2px, #111 2px 5px);
     }
+
+    &.rail-marker {
+      height: 8px;
+    }
+
+    &.empty-platform {
+      background: repeating-linear-gradient(90deg, #9e9e9e 0 6px, transparent 6px 10px);
+    }
+
+    &.buffer-stop-key {
+      width: 5px;
+      height: 12px;
+      margin-left: 4px;
+      margin-right: 11px;
+      background: #fafafa;
+      box-shadow: 0 0 0 1px #111;
+    }
+  }
+
+  .switch-key {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin: 0 9px 0 2px;
+    border: 1.5px solid #000;
+    border-radius: 50%;
+    background: #fff;
+    vertical-align: middle;
   }
 
   .signal-key {

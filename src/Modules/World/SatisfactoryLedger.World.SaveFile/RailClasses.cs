@@ -15,6 +15,22 @@ internal static class RailClasses
         _ => null,
     };
 
+    public static bool IsTrainStation(string className) => className == "Build_TrainStation_C";
+
+    public static bool IsTrainStationIdentifier(string className) => className == "FGTrainStationIdentifier";
+
+    public static bool IsBufferStop(string className) => className == "Build_RailroadEndStop_C";
+
+    public static PlatformKind? PlatformKindOf(string className) => className switch
+    {
+        "Build_TrainDockingStation_C" => PlatformKind.Freight,
+        "Build_TrainDockingStationLiquid_C" => PlatformKind.Fluid,
+        "Build_TrainPlatformEmpty_C" or "Build_TrainPlatformEmpty_02_C" => PlatformKind.Empty,
+        _ => null,
+    };
+
+    public static bool IsPlatformConnection(string className) => className == "FGTrainPlatformConnection";
+
     public static bool IsTrackConnection(string className) => className == "FGRailroadTrackConnectionComponent";
 
     public static int? TrackEndIndexOf(string portName) =>

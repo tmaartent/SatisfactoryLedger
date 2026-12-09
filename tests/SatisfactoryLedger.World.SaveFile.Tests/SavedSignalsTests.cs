@@ -4,17 +4,16 @@ using SatisfactoryLedger.World.Domain.Rails;
 using SatisfactorySaveNet.Abstracts.Model;
 using SatisfactorySaveNet.Abstracts.Model.Properties;
 
+using static SatisfactoryLedger.World.SaveFile.Tests.HandBuiltSave;
 using static SatisfactoryLedger.World.SaveFile.Tests.TestWorldSave;
 
 namespace SatisfactoryLedger.World.SaveFile.Tests;
 
 public class SavedSignalsTests
 {
-    private const string Level = "Persistent_Level:PersistentLevel.";
+    private static readonly string Approach = LevelPath + "Build_RailroadTrack_C_1";
 
-    private static readonly string Approach = Level + "Build_RailroadTrack_C_1";
-
-    private static readonly string Beyond = Level + "Build_RailroadTrack_C_2";
+    private static readonly string Beyond = LevelPath + "Build_RailroadTrack_C_2";
 
     private static Signal Only(params ComponentObject[] signals) =>
         Assert.Single(SaveFileReader.RailsOf(SavedObjects([.. Tracks(), .. signals])).Signals);
@@ -67,9 +66,6 @@ public class SavedSignalsTests
         Assert.Equal((0, 0), (Save.Rails.Signals.Count, PipeTestWorldSave.Rails.Signals.Count));
     }
 
-    private static Dictionary<string, ComponentObject> SavedObjects(IEnumerable<ComponentObject> objects) =>
-        objects.ToDictionary(saved => saved.ObjectReference.PathName, StringComparer.Ordinal);
-
     private static IEnumerable<ComponentObject> Tracks() =>
     [
         TrackActor(Approach),
@@ -80,24 +76,10 @@ public class SavedSignalsTests
         TrackConnection(Beyond + ".TrackConnection1"),
     ];
 
-    private static ActorObject TrackActor(string path) => new()
-    {
-        TypePath = "/Game/FactoryGame/Buildable/Factory/Train/Track/Build_RailroadTrack.Build_RailroadTrack_C",
-        ObjectReference = Reference(path),
-        Components = [Reference(path + ".TrackConnection0"), Reference(path + ".TrackConnection1")],
-    };
-
-    private static ComponentObject TrackConnection(string path, params string[] joined) => new()
-    {
-        TypePath = "/Script/FactoryGame.FGRailroadTrackConnectionComponent",
-        ObjectReference = Reference(path),
-        Properties = joined.Length == 0 ? [] : [References("mConnectedComponents", joined)],
-    };
-
     private static ActorObject SignalActor(string className, string guarded, string observed, bool twoWay = false) => new()
     {
         TypePath = $"/Game/FactoryGame/Buildable/Factory/Train/Signal/{className}.{className}",
-        ObjectReference = Reference(Level + className + "_1"),
+        ObjectReference = Reference(LevelPath + className + "_1"),
         Properties =
         [
             References("mGuardedConnections", guarded),
@@ -105,12 +87,4 @@ public class SavedSignalsTests
             .. twoWay ? new Property[] { new BoolProperty { Name = "mIsBiDirectional", Value = 1 } } : [],
         ],
     };
-
-    private static ArrayProperty References(string name, params string[] paths) => new()
-    {
-        Name = name,
-        Property = new ArrayObjectProperty { Values = [.. paths.Select(Reference)] },
-    };
-
-    private static ObjectReference Reference(string path) => new() { LevelName = "Persistent_Level", PathName = path };
 }

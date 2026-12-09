@@ -126,6 +126,21 @@
               <circle cx="6" cy="8" r="2.4" fill="#000" /></svg
             >Path signal
           </div>
+          <div>
+            <span class="line rail-marker" [style.background]="markerColours.station"></span>Train
+            station
+          </div>
+          <div>
+            <span class="line rail-marker" [style.background]="markerColours.freight"></span>Freight
+            platform
+          </div>
+          <div>
+            <span class="line rail-marker" [style.background]="markerColours.fluid"></span>Fluid
+            platform
+          </div>
+          <div><span class="line rail-marker empty-platform"></span>Empty platform</div>
+          <div><span class="line buffer-stop-key"></span>Buffer stop</div>
+          <div><span class="switch-key"></span>Switch</div>
         } @else if (holdsRails() === false) {
           <div class="no-rails">This snapshot doesn't hold the rails</div>
         }
