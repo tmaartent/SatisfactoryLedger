@@ -28,6 +28,9 @@ internal sealed class EvalResults(string folder)
     public IReadOnlyList<string> RunFiles() =>
         Directory.Exists(Runs) ? [.. Directory.EnumerateFiles(Runs, "*.json").Order(StringComparer.Ordinal)] : [];
 
+    public string? RunBefore(string file) =>
+        RunFiles().LastOrDefault(run => string.CompareOrdinal(Path.GetFileName(run), Path.GetFileName(file)) < 0);
+
     public static EvalRun ReadRun(string file) =>
         JsonSerializer.Deserialize<EvalRun>(File.ReadAllText(file), Json) ?? throw new JsonException($"{file} holds no run.");
 

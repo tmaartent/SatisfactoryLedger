@@ -7,7 +7,8 @@ internal sealed record RunOptions(
     string? Volume = null,
     string? Results = null,
     bool Baseline = false,
-    string? Regrade = null)
+    string? Regrade = null,
+    string? Verdict = null)
 {
     public const string Usage = """
         Runs the eval set of explain a finding against Qwen on Ollama (ADR-0035) and writes the run.
@@ -21,6 +22,9 @@ internal sealed record RunOptions(
           --baseline        also write the run's pass rates as the new baseline
           --regrade <run>   grade a committed run anew by the current checks, without the model;
                             with --baseline, its pass rates become the baseline
+          --verdict <run>   keep or drop for a committed run, against the committed run before it,
+                            without the model: on the judgements when both runs are judged;
+                            with --baseline, a kept run's pass rates become the baseline
         """;
 
     public static RunOptions? Parse(IReadOnlyList<string> args)
@@ -48,6 +52,9 @@ internal sealed record RunOptions(
                     break;
                 case "--regrade" when Value() is { } run:
                     options = options with { Regrade = run };
+                    break;
+                case "--verdict" when Value() is { } run:
+                    options = options with { Verdict = run };
                     break;
                 case "--baseline":
                     options = options with { Baseline = true };
