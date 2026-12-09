@@ -14,7 +14,7 @@ internal static class DesignRiskEndpoints
     {
         world.MapGet("/snapshots/{id:guid}/design-risks", GetAsync)
             .WithName("GetDesignRisks")
-            .WithSummary("What the Pipeline Manual says will fail in a snapshot's pipe networks, whether or not it fails now")
+            .WithSummary("What the Pipeline Manual advises against in a snapshot's pipe networks, whether or not it fails now")
             .WithDescription("Design risks, not findings: each kind with a title, a summary of the manual's advice and its pages. "
                 + "Positions are in metres. A risk on a network with no machine or extractor on it is unconnected.");
 

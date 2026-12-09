@@ -12,10 +12,12 @@ const ColourTolerance = 12;
 
 const tab = (page: Page) => page.locator('app-pipe-design-tab');
 
-const chip = (page: Page, title: string) =>
+const kind = (page: Page, title: string) =>
   tab(page)
-    .locator('li.kind')
-    .filter({ has: page.getByRole('button', { name: title }) });
+    .locator('details')
+    .filter({ has: page.locator('summary strong', { hasText: title }) });
+
+const found = (page: Page) => tab(page).locator('.design-risks details:not(.quiet)');
 
 async function open(page: Page, label: string): Promise<void> {
   const button = page.locator(`app-sidebar nav.rail button[aria-label="${label}"]`);
@@ -60,16 +62,15 @@ const litNeedlessFocused = (page: Page) => litPixels(page, needlessGreyFocused);
 
 const withANeedlessPump = (at: { x: number; y: number; z: number }) => {
   const body = recordedDesignRisks();
-  body.needlessParts = [
-    {
-      kind: 'pumpThatLiftsNothing',
-      piece: 'Persistent_Level:PersistentLevel.Build_WaterPump_C_2147271168',
-      position: at,
-      machines: [],
-      unconnected: false,
-      numbers: [{ name: 'room left without it', value: 8, unit: 'm' }],
-    },
-  ];
+  body.risks.push({
+    kind: 'pumpThatLiftsNothing',
+    piece: 'Persistent_Level:PersistentLevel.Build_WaterPump_C_2147271168',
+    position: at,
+    machines: [],
+    unconnected: false,
+    numbers: [{ name: 'room left without it', value: 8, unit: 'm' }],
+    placement: null,
+  });
   return body;
 };
 
@@ -87,15 +88,20 @@ const designRisks = `/api/v1/world/snapshots/${snapshot}/design-risks`;
 
 function recordedDesignRisks(): {
   kinds: { kind: string; checked: boolean; notCheckedBecause?: string | null }[];
-  risks: { kind: string; position: { x: number; y: number; z: number } }[];
-  needlessParts: unknown[];
+  risks: {
+    kind: string;
+    piece: string;
+    position: { x: number; y: number; z: number };
+    unconnected: boolean;
+    [more: string]: unknown;
+  }[];
 } {
   const answers: Record<string, { body: unknown }> = recorded.answers;
   return JSON.parse(JSON.stringify(answers[`GET ${designRisks}`].body));
 }
 
-test.describe('the Pipe design tab in the 3D view (BR-A24)', () => {
-  test("lists the kinds standing in the area as chips, opens one, lights up its pieces in the kind's colour, frames a risk's piece on a click and clears them when unticked or closed", async ({
+test.describe('the Pipe design tab in the 3D view (BR-A24, BR-A25)', () => {
+  test("lists the kinds standing in the area one row each, opens one, lights up its pieces in the kind's colour, frames a risk's piece on a click and clears them when unticked or closed", async ({
     page,
   }) => {
     await page.goto(pages.area);
@@ -104,26 +110,22 @@ test.describe('the Pipe design tab in the 3D view (BR-A24)', () => {
     const before = viewUncovered(page) ? await lit(page) : 0;
     const beforeFocused = viewUncovered(page) ? await litFocused(page) : 0;
     await open(page, 'Pipe design');
-    const feedPipe = chip(page, 'A feed pipe below the input');
+    const feedPipe = kind(page, 'A feed pipe below the input');
 
-    await expect(tab(page).locator('.design-risks li.kind')).toHaveCount(1);
-    await expect(feedPipe).toContainText('1');
+    await expect(found(page)).toHaveCount(1);
+    await expect(feedPipe.locator('summary')).toContainText('· 1');
     await expect(feedPipe.locator('.dot')).toHaveCSS('background-color', 'rgb(124, 179, 66)');
-    await expect(tab(page).locator('.design-risks .nothing-found')).toContainText(
-      'A pump without power',
-    );
-    await expect(tab(page).locator('.design-risks .nothing-found')).not.toContainText(
-      'A feed pipe below the input',
-    );
+    await expect(kind(page, 'A pump without power')).toHaveClass(/quiet/);
+    await expect(kind(page, 'A pump without power').locator('summary')).toContainText('· 0');
+    await expect(tab(page).locator('.unconnected')).toHaveCount(0);
     if (viewUncovered(page)) await expect.poll(() => lit(page)).toBeGreaterThan(before + 50);
     if (phone(page)) await noSidewaysScroll(page);
-    await evidence(page, 'pipe-design-in-3d');
 
-    await feedPipe.getByRole('button', { name: 'A feed pipe below the input' }).click();
-    await expect(feedPipe.locator('.about')).toContainText('Pipeline Manual, p. 13.');
-    await expect(feedPipe.locator('li.part')).toContainText('Clean Pipeline Mk.2');
-    await expect(feedPipe.locator('li.part')).toContainText('dips below the input: 2 m');
-    await expect(feedPipe.locator('li.part')).toContainText('Packager');
+    await feedPipe.locator('summary strong').click();
+    await expect(feedPipe.locator('.about').first()).toContainText('Pipeline Manual, p. 13.');
+    await expect(feedPipe.locator('li')).toContainText('Clean Pipeline Mk.2');
+    await expect(feedPipe.locator('li')).toContainText('dips below the input: 2 m');
+    await expect(feedPipe.locator('li')).toContainText('Packager');
     await evidence(page, 'pipe-design-kind-in-3d', tab(page));
 
     await feedPipe.getByRole('checkbox').uncheck();
@@ -174,27 +176,28 @@ test.describe('the Pipe design tab in the 3D view (BR-A24)', () => {
     await expect(designRisksTile(page)).toHaveCSS('border-style', 'dashed');
     await expect(designRisksTile(page)).not.toHaveAttribute('role', 'button');
     await open(page, 'Pipe design');
+    const gasLine = kind(page, 'A fluid buffer on a gas line');
 
     await expect(tab(page)).toContainText('No design risks stand here.');
-    await expect(tab(page).locator('.design-risks li.kind')).toHaveCount(0);
-    await expect(tab(page).locator('.design-risks .nothing-found')).toContainText(
-      'A feed pipe below the input',
-    );
-    await expect(tab(page).locator('.design-risks .nothing-found')).not.toContainText(
+    await expect(found(page)).toHaveCount(0);
+    await expect(kind(page, 'A feed pipe below the input').locator('summary')).toContainText('· 0');
+    await expect(gasLine.locator('summary')).toContainText('· not checked');
+    await expect(tab(page).locator('.design-risks details').last()).toContainText(
       'A fluid buffer on a gas line',
     );
-    await expect(tab(page).locator('.design-risks .not-checked')).toContainText(
-      "A fluid buffer on a gas line · not checked: The snapshot doesn't say which fluids are gases",
-    );
+    await gasLine.locator('summary strong').click();
+    await expect(gasLine).toContainText("The snapshot doesn't say which fluids are gases");
     await evidence(page, 'pipe-design-in-a-factory', tab(page));
   });
 
-  test("counts on a factory's tile the design risks standing in its area, and opens the Pipe design tab", async ({
+  test("counts on a factory's tile the design risks its Pipe design tab lists, an unconnected one once the tab shows them, and opens the tab", async ({
     page,
   }) => {
     const body = recordedDesignRisks();
     const betweenTheSmelters = { x: 2522, y: -1976, z: 41 };
-    body.risks.find((risk) => risk.kind === 'feedPipeBelowTheInput')!.position = betweenTheSmelters;
+    const feedPipe = body.risks.find((risk) => risk.kind === 'feedPipeBelowTheInput')!;
+    feedPipe.position = betweenTheSmelters;
+    body.risks.push({ ...feedPipe, piece: `${feedPipe.piece}-unconnected`, unconnected: true });
     await page.route(`**${designRisks}`, (route) => route.fulfill({ json: body }));
     await page.goto(pages.factory);
     await expect(page.locator('h1')).toContainText('Iron Plates');
@@ -204,12 +207,23 @@ test.describe('the Pipe design tab in the 3D view (BR-A24)', () => {
     await evidence(page, 'design-risks-tile', page.locator('app-findings-summary'));
 
     await designRisksTile(page).click();
+    const row = kind(page, 'A feed pipe below the input');
+    const unconnected = tab(page).getByLabel(
+      'Show 1 more on unconnected networks (no machine on them yet)',
+    );
     await expect(tab(page)).toBeVisible();
-    await expect(tab(page).locator('.design-risks li.kind')).toHaveCount(1);
-    await expect(chip(page, 'A feed pipe below the input')).toContainText('1');
+    await expect(found(page)).toHaveCount(1);
+    await expect(row.locator('summary')).toContainText('· 1');
+    await expect(unconnected).not.toBeChecked();
+
+    await unconnected.check();
+    await expect(row.locator('summary')).toContainText('· 2');
+    await row.locator('summary strong').click();
+    await expect(row.locator('li', { hasText: '· unconnected' })).toHaveCount(1);
+    await expect(designRisksTile(page)).toContainText('2 design risks');
   });
 
-  test("lists the needless parts standing in the area below the design risks, lights each up in its kind's colour, frames one on a click without leaving the tab, and keeps them out of the factory tile (BR-A25)", async ({
+  test('lists a needless kind in the one list, last among the kinds found, lights it up in its calmer colour, frames its part on a click without leaving the tab (BR-A25)', async ({
     page,
   }) => {
     const insideTheArea = { x: 2439.6549, y: -1941.5029, z: 19.1073 };
@@ -222,25 +236,24 @@ test.describe('the Pipe design tab in the 3D view (BR-A24)', () => {
     const before = viewUncovered(page) ? await litNeedless(page) : 0;
     const beforeFocused = viewUncovered(page) ? await litNeedlessFocused(page) : 0;
     await open(page, 'Pipe design');
-    const needless = tab(page).locator('.needless-parts');
-    const pump = needless.locator('li.kind');
+    const pump = kind(page, 'A pump that lifts nothing');
 
-    await expect(tab(page).getByRole('heading', { name: 'Needless parts' })).toBeVisible();
-    await expect(pump).toHaveCount(1);
-    await expect(pump).toContainText('A pump that lifts nothing');
-    await expect(pump).toContainText('1');
-    await expect(pump.locator('.dot')).toHaveCSS('background-color', 'rgb(144, 164, 174)');
-    await expect(tab(page).locator('.design-risks li.kind')).toHaveCount(1);
-    await expect(needless.locator('.nothing-found')).toHaveText(
-      'Nothing found: A pump on a gas line.',
+    await expect(tab(page).getByRole('heading', { name: 'Needless parts' })).toHaveCount(0);
+    await expect(found(page)).toHaveCount(2);
+    await expect(found(page).last().locator('summary strong')).toHaveText(
+      'A pump that lifts nothing',
     );
+    await expect(pump.locator('summary')).toContainText('· 1');
+    await expect(pump.locator('.dot')).toHaveCSS('background-color', 'rgb(144, 164, 174)');
+    await expect(kind(page, 'A pump on a gas line')).toHaveClass(/quiet/);
     if (viewUncovered(page))
       await expect.poll(() => litNeedless(page)).toBeGreaterThan(before + 50);
-    await evidence(page, 'needless-parts-in-3d');
+    if (phone(page)) await noSidewaysScroll(page);
+    await evidence(page, 'pipe-design-in-3d', tab(page));
 
-    await pump.getByRole('button', { name: 'A pump that lifts nothing' }).click();
-    await expect(pump.locator('.about')).toContainText('Pipeline Manual, p. 7.');
-    await expect(pump.locator('li.part')).toContainText('room left without it: 8 m');
+    await pump.locator('summary strong').click();
+    await expect(pump.locator('.about').first()).toContainText('Pipeline Manual, p. 7.');
+    await expect(pump.locator('li')).toContainText('room left without it: 8 m');
 
     await pump.getByRole('checkbox').uncheck();
     if (viewUncovered(page)) await expect.poll(() => litNeedless(page)).toBeLessThanOrEqual(before);
@@ -263,7 +276,7 @@ test.describe('the Pipe design tab in the 3D view (BR-A24)', () => {
       await expect.poll(() => litNeedlessFocused(page)).toBeLessThanOrEqual(beforeFocused);
   });
 
-  test("lists a needless part on a factory's page and leaves the design risks tile counting design risks only (BR-A25)", async ({
+  test("counts a needless part on a factory's design risks tile and lists it on its tab (BR-A25)", async ({
     page,
   }) => {
     const betweenTheSmelters = { x: 2522, y: -1976, z: 41 };
@@ -273,12 +286,9 @@ test.describe('the Pipe design tab in the 3D view (BR-A24)', () => {
     await page.goto(pages.factory);
     await expect(page.locator('h1')).toContainText('Iron Plates');
 
-    await expect(designRisksTile(page)).toContainText('0 design risks');
+    await expect(designRisksTile(page)).toContainText('1 design risk');
     await open(page, 'Pipe design');
-    await expect(tab(page)).toContainText('No design risks stand here.');
-    await expect(tab(page).locator('.needless-parts li.kind')).toHaveCount(1);
-    await expect(tab(page).locator('.needless-parts li.kind')).toContainText(
-      'A pump that lifts nothing',
-    );
+    await expect(found(page)).toHaveCount(1);
+    await expect(kind(page, 'A pump that lifts nothing').locator('summary')).toContainText('· 1');
   });
 });

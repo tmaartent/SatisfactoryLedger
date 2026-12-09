@@ -261,68 +261,8 @@ button.active {
   }
 }
 
-.pipe-design {
-  padding: 4px 16px 16px;
-
-  .unconnected {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-    margin: 6px 0 10px;
-    cursor: pointer;
-  }
-
-  details {
-    padding: 6px 0;
-    border-bottom: 1px solid rgb(128 128 128 / 25%);
-  }
-
-  h3 {
-    margin: 18px 0 0;
-    font: var(--mat-sys-title-small);
-  }
-
-  details.quiet {
-    color: var(--mat-sys-on-surface-variant);
-
-    strong {
-      font-weight: normal;
-    }
-  }
-
-  summary {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-    cursor: pointer;
-  }
-
-  .about {
-    margin: 6px 0 4px 18px;
-  }
-
-  .dot {
-    flex: none;
-    box-sizing: border-box;
-    width: 12px;
-    height: 12px;
-    border: 1px solid #000;
-    border-radius: 50%;
-  }
-
-  ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  li {
-    padding: 5px 0 5px 18px;
-  }
-
-  li > a {
-    font-weight: 500;
-  }
+.pipe-design > .muted {
+  margin: 4px 16px;
 }
 
 .legend-toggle {

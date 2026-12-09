@@ -1324,7 +1324,7 @@
         "tags": [
           "World"
         ],
-        "summary": "What the Pipeline Manual says will fail in a snapshot's pipe networks, whether or not it fails now",
+        "summary": "What the Pipeline Manual advises against in a snapshot's pipe networks, whether or not it fails now",
         "description": "Design risks, not findings: each kind with a title, a summary of the manual's advice and its pages. Positions are in metres. A risk on a network with no machine or extractor on it is unconnected.",
         "operationId": "GetDesignRisks",
         "parameters": [
@@ -2389,7 +2389,9 @@
           "bufferOnAGasLine",
           "secondaryOutputNotAtTheBottom",
           "secondaryOutputFedBack",
-          "machinesPastAHeapServedLast"
+          "machinesPastAHeapServedLast",
+          "pumpThatLiftsNothing",
+          "pumpOnAGasLine"
         ]
       },
       "DesignRiskKindResponse": {
@@ -2546,9 +2548,7 @@
       "DesignRisksResponse": {
         "required": [
           "risks",
-          "kinds",
-          "needlessParts",
-          "needlessKinds"
+          "kinds"
         ],
         "type": "object",
         "properties": {
@@ -2562,18 +2562,6 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/DesignRiskKindResponse"
-            }
-          },
-          "needlessParts": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/NeedlessPartResponse"
-            }
-          },
-          "needlessKinds": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/NeedlessPartKindResponse"
             }
           }
         }
@@ -3946,88 +3934,6 @@
           "carries": {
             "type": "number",
             "format": "double"
-          }
-        }
-      },
-      "NeedlessPartKind": {
-        "enum": [
-          "pumpThatLiftsNothing",
-          "pumpOnAGasLine"
-        ]
-      },
-      "NeedlessPartKindResponse": {
-        "required": [
-          "kind",
-          "title",
-          "summary",
-          "pages",
-          "count",
-          "checked",
-          "notCheckedBecause"
-        ],
-        "type": "object",
-        "properties": {
-          "kind": {
-            "$ref": "#/components/schemas/NeedlessPartKind"
-          },
-          "title": {
-            "type": "string"
-          },
-          "summary": {
-            "type": "string"
-          },
-          "pages": {
-            "type": "string"
-          },
-          "count": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "checked": {
-            "type": "boolean"
-          },
-          "notCheckedBecause": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
-      "NeedlessPartResponse": {
-        "required": [
-          "kind",
-          "piece",
-          "position",
-          "machines",
-          "unconnected",
-          "numbers"
-        ],
-        "type": "object",
-        "properties": {
-          "kind": {
-            "$ref": "#/components/schemas/NeedlessPartKind"
-          },
-          "piece": {
-            "type": "string"
-          },
-          "position": {
-            "$ref": "#/components/schemas/DesignRiskPosition"
-          },
-          "machines": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DesignRiskMachine"
-            }
-          },
-          "unconnected": {
-            "type": "boolean"
-          },
-          "numbers": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DesignRiskNumber"
-            }
           }
         }
       },

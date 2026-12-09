@@ -40,37 +40,17 @@ internal static class SnapshotDesignRisks
                     risk.Placement)),
             ],
             [
-                .. KindsOf(report.Risks.Select(risk => risk.Kind), report.Unchecked, DesignRiskTexts.Of, (kind, text, count, notCheckedBecause) =>
-                    new DesignRiskKindResponse(kind, text.Title, text.Summary, text.Pages, count, notCheckedBecause is null, notCheckedBecause)),
-            ],
-            [
-                .. report.NeedlessParts.Select(part => new NeedlessPartResponse(
-                    part.Kind,
-                    part.Piece.Id,
-                    PositionOf(byId[part.Piece.Id]),
-                    MachinesOf(part.Machines, byId),
-                    part.Unconnected,
-                    [.. part.Numbers.Select(ToResponse)])),
-            ],
-            [
-                .. KindsOf(report.NeedlessParts.Select(part => part.Kind), report.NeedlessUnchecked, DesignRiskTexts.Of, (kind, text, count, notCheckedBecause) =>
-                    new NeedlessPartKindResponse(kind, text.Title, text.Summary, text.Pages, count, notCheckedBecause is null, notCheckedBecause)),
+                .. Enum.GetValues<DesignRiskKind>().Select(kind => KindOf(
+                    kind,
+                    report.Risks.Count(risk => risk.Kind == kind),
+                    report.Unchecked.TryGetValue(kind, out KnownPipeFacts missing) ? DesignRiskKinds.NotCheckedBecause(missing) : null)),
             ]);
     }
 
-    private static IEnumerable<TResponse> KindsOf<TKind, TResponse>(
-        IEnumerable<TKind> found,
-        IReadOnlyDictionary<TKind, KnownPipeFacts> notChecked,
-        Func<TKind, DesignRiskText> textOf,
-        Func<TKind, DesignRiskText, int, string?, TResponse> response)
-        where TKind : struct, Enum
+    private static DesignRiskKindResponse KindOf(DesignRiskKind kind, int count, string? notCheckedBecause)
     {
-        List<TKind> kinds = [.. found];
-        return Enum.GetValues<TKind>().Select(kind => response(
-            kind,
-            textOf(kind),
-            kinds.Count(other => other.Equals(kind)),
-            notChecked.TryGetValue(kind, out KnownPipeFacts missing) ? DesignRiskTexts.NotCheckedBecause(missing) : null));
+        DesignRiskKindRow row = DesignRiskKinds.Of(kind);
+        return new DesignRiskKindResponse(kind, row.Title, row.Summary, row.Pages, count, notCheckedBecause is null, notCheckedBecause);
     }
 
     private static List<DesignRiskMachine> MachinesOf(IEnumerable<BuildableId> machines, Dictionary<string, BuildableDocument> byId) =>

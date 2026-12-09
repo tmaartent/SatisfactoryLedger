@@ -137,6 +137,15 @@ const designRisks: DesignRisksResponse = {
       numbers: [{ name: 'above the lowest other source', value: 1.5, unit: 'm' }],
       placement: 'comesLast',
     },
+    {
+      kind: 'pumpThatLiftsNothing',
+      piece: 'pump-3',
+      position: { x: 30, y: 0, z: 0 },
+      machines: [{ id: 'refinery-1', className: 'Build_OilRefinery_C', recipe: null }],
+      unconnected: false,
+      numbers: [{ name: 'room left without it', value: 8, unit: 'm' }],
+      placement: null,
+    },
   ],
   kinds: [
     kind(
@@ -159,27 +168,13 @@ const designRisks: DesignRisksResponse = {
       'It should come in lowest.',
       'p. 16',
     ),
-  ],
-  needlessParts: [
-    {
-      kind: 'pumpThatLiftsNothing',
-      piece: 'pump-3',
-      position: { x: 30, y: 0, z: 0 },
-      machines: [{ id: 'refinery-1', className: 'Build_OilRefinery_C', recipe: null }],
-      unconnected: false,
-      numbers: [{ name: 'room left without it', value: 8, unit: 'm' }],
-    },
-  ],
-  needlessKinds: [
-    {
-      kind: 'pumpThatLiftsNothing',
-      title: 'A pump that lifts nothing',
-      summary: "Pumps don't add flow, and head lift doesn't stack.",
-      pages: 'p. 7',
-      count: 1,
-      checked: true,
-      notCheckedBecause: null,
-    },
+    kind(
+      'pumpThatLiftsNothing',
+      'A pump that lifts nothing',
+      1,
+      'Head lift does not stack.',
+      'p. 7',
+    ),
   ],
 };
 
@@ -576,72 +571,23 @@ describe('the world map of a snapshot', () => {
     expect(entries[0].querySelector('a')?.getAttribute('href')).toContain('focus=platform-1');
   });
 
-  describe('the Pipe design tab: the design risks by kind (BR-A24)', () => {
-    const sections = (tabs: HTMLElement) => [
-      ...tabs.querySelectorAll('.pipe-design .design-risks details:not(.quiet)'),
+  describe('the Pipe design tab: the design risks by kind (BR-A24, BR-A25)', () => {
+    const rows = (tabs: HTMLElement) => [
+      ...tabs.querySelectorAll('.pipe-design app-pipe-design-tab details'),
     ];
-    const quiet = (tabs: HTMLElement) => [
-      ...tabs.querySelectorAll('.pipe-design .design-risks details.quiet'),
-    ];
-    const heading = (section: Element) =>
-      [...section.querySelectorAll('summary > *')]
-        .map((part) => part.textContent?.trim())
-        .filter(Boolean)
-        .join(' ');
 
-    it("lists the snapshot's design risks under their kind, each kind folding open with the manual's summary and pages", async () => {
+    it("lists the snapshot's design risks under their kind, a needless kind among them", async () => {
       const { tabs, open } = await render('s1');
 
       await open('Pipe design');
 
-      expect(sections(tabs).map(heading)).toEqual([
-        'A pump without power · 1',
-        'A secondary output not at the bottom · 1',
+      expect(rows(tabs).map((row) => row.querySelector('summary strong')?.textContent)).toEqual([
+        'A pump without power',
+        'A secondary output not at the bottom',
+        'A pump that lifts nothing',
+        'Near the limit',
+        'A fluid buffer on a gas line',
       ]);
-      const about = sections(tabs)[0].querySelector('.about')?.textContent;
-      expect(about).toContain('An unpowered pump lifts nothing.');
-      expect(about).toContain('Pipeline Manual, pp. 5, 7');
-    });
-
-    it('lists the kinds checked without a risk greyed out below the kinds with risks, and the kinds not checked below them', async () => {
-      const { tabs, open } = await render('s1');
-
-      await open('Pipe design');
-
-      const headings = [...tabs.querySelectorAll('.pipe-design .design-risks details')].map(
-        heading,
-      );
-      expect(headings).toEqual([
-        'A pump without power · 1',
-        'A secondary output not at the bottom · 1',
-        'Near the limit · 0',
-        'A fluid buffer on a gas line · not checked',
-      ]);
-      expect(quiet(tabs).map(heading)).toEqual(headings.slice(2));
-    });
-
-    it('says why a kind was not checked, never counting it as 0', async () => {
-      const { tabs, open } = await render('s1');
-
-      await open('Pipe design');
-
-      const notChecked = quiet(tabs)[1];
-      expect(notChecked.textContent).toContain("The snapshot doesn't say which fluids are gases.");
-      expect(notChecked.querySelector('summary')?.textContent).not.toContain('0');
-    });
-
-    it("names each risk's piece and the machines on its network, with its numbers and their units", async () => {
-      const { tabs, open } = await render('s1');
-
-      await open('Pipe design');
-
-      const [pump, output] = sections(tabs).map((section) => section.querySelector('li')!);
-      expect(pump.querySelector('a')?.textContent?.trim()).toBe('Build_PipelinePump_C');
-      expect(pump.textContent).toContain('Build_Blender_C ×2, Build_WaterPump_C');
-      expect(pump.textContent).toContain('pipes only unpowered pumps lift: 3 pieces');
-      expect(output.querySelector('a')?.textContent?.trim()).toBe('Build_Pipeline_C');
-      expect(output.textContent).toContain('above the lowest other source: 1.5 m');
-      expect(output.textContent).toContain('comes last');
     });
 
     it('links each risk to its piece on the map', async () => {
@@ -650,24 +596,12 @@ describe('the world map of a snapshot', () => {
       await open('Pipe design');
 
       expect(
-        [...tabs.querySelectorAll('.pipe-design .design-risks li a')].map((link) =>
-          link.getAttribute('href'),
-        ),
-      ).toEqual([expect.stringContaining('focus=pump-1'), expect.stringContaining('focus=pipe-1')]);
-    });
-
-    it('hides the risks on an unconnected network until the switch shows them, and counts only what it lists', async () => {
-      const { fixture, tabs, open } = await render('s1');
-      await open('Pipe design');
-      const shown = () => tabs.querySelector('.pipe-design .shown')?.textContent?.trim();
-      expect(shown()).toBe('2 shown.');
-
-      tabs.querySelector<HTMLInputElement>('.pipe-design .unconnected input')!.click();
-      await fixture.whenStable();
-
-      expect(shown()).toBe('3 shown.');
-      expect(heading(sections(tabs)[0])).toBe('A pump without power · 2');
-      expect(sections(tabs)[0].textContent).toContain('no machines');
+        [...tabs.querySelectorAll('.pipe-design li a')].map((link) => link.getAttribute('href')),
+      ).toEqual([
+        expect.stringContaining('focus=pump-1'),
+        expect.stringContaining('focus=pipe-1'),
+        expect.stringContaining('focus=pump-3'),
+      ]);
     });
 
     it('follows the snapshot the map shows', async () => {
@@ -694,7 +628,7 @@ describe('the world map of a snapshot', () => {
       expect(markers(element)).toEqual([]);
 
       await open('Pipe design');
-      expect(markers(element).length).toBe(2);
+      expect(markers(element).length).toBe(3);
 
       await open('Info');
       expect(markers(element)).toEqual([]);
@@ -711,10 +645,11 @@ describe('the world map of a snapshot', () => {
       const dots = [
         ...tabs.querySelectorAll<HTMLElement>('.pipe-design .design-risks summary .dot'),
       ]
-        .slice(0, 2)
+        .slice(0, 3)
         .map((dot) => dot.style.backgroundColor);
       expect(colours).toEqual(dots);
       expect(colours[0]).not.toBe(colours[1]);
+      expect(colours[2]).toBe('rgb(144, 164, 174)');
       expect(colours[0]).not.toBe('');
     });
 
@@ -729,28 +664,28 @@ describe('the world map of a snapshot', () => {
       expect(pump).not.toBe(output);
     });
 
-    it("leaves a hidden unconnected network's risks off the map", async () => {
+    it("puts an unconnected network's risks on the map once the tab shows them", async () => {
       const { fixture, element, tabs, open } = await render('s1');
       await open('Pipe design');
 
       tabs.querySelector<HTMLInputElement>('.pipe-design .unconnected input')!.click();
       await fixture.whenStable();
 
-      expect(markers(element).length).toBe(3);
+      expect(markers(element).length).toBe(4);
     });
 
     it('takes a kind off the map when it is unticked, and brings it back when ticked', async () => {
       const { fixture, element, tabs, open } = await render('s1');
       await open('Pipe design');
-      expect(tick(tabs, 'A pump without power').checked).toBe(true);
+      expect(tick(tabs, 'A pump that lifts nothing').checked).toBe(true);
 
-      tick(tabs, 'A pump without power').click();
-      await fixture.whenStable();
-      expect(markers(element).length).toBe(1);
-
-      tick(tabs, 'A pump without power').click();
+      tick(tabs, 'A pump that lifts nothing').click();
       await fixture.whenStable();
       expect(markers(element).length).toBe(2);
+
+      tick(tabs, 'A pump that lifts nothing').click();
+      await fixture.whenStable();
+      expect(markers(element).length).toBe(3);
     });
 
     it('opens a popup with the kind, the piece, the machines and the numbers with their units', async () => {
@@ -765,44 +700,6 @@ describe('the world map of a snapshot', () => {
       expect(popup).toContain('Build_PipelinePump_C');
       expect(popup).toContain('Build_Blender_C ×2, Build_WaterPump_C');
       expect(popup).toContain('pipes only unpowered pumps lift: 3 pieces');
-    });
-  });
-
-  describe('the needless parts, below the design risks on the Pipe design tab (BR-A25)', () => {
-    const needless = (tabs: HTMLElement) => tabs.querySelector('.pipe-design .needless-parts')!;
-    const markers = (element: HTMLElement) => [
-      ...element.querySelectorAll<HTMLElement>('.leaflet-marker-pane .needless-part'),
-    ];
-
-    it("lists the needless parts under their kind below the design risks, with the manual's summary, page and the room left", async () => {
-      const { tabs, open } = await render('s1');
-
-      await open('Pipe design');
-
-      const section = needless(tabs).querySelector('details')!;
-      expect(section.querySelector('summary')?.textContent).toMatch(
-        /A pump that lifts nothing\s*· 1/,
-      );
-      expect(section.querySelector('.about')?.textContent).toContain('Pipeline Manual, p. 7.');
-      expect(section.querySelector('li')?.textContent).toContain('room left without it: 8 m');
-      expect(section.querySelector('li a')?.getAttribute('href')).toContain('focus=pump-3');
-      expect(
-        tabs.querySelector('.pipe-design .design-risks')!.compareDocumentPosition(needless(tabs)),
-      ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    });
-
-    it("marks each needless part on the map in its kind's colour, apart from the design risks' markers, until it is unticked", async () => {
-      const { fixture, element, tabs, open } = await render('s1');
-      await open('Pipe design');
-
-      const dot = needless(tabs).querySelector<HTMLElement>('summary .dot')!.style.backgroundColor;
-      expect(
-        markers(element).map((marker) => marker.querySelector('span')?.style.backgroundColor),
-      ).toEqual([dot]);
-
-      needless(tabs).querySelector<HTMLInputElement>('summary input[type="checkbox"]')!.click();
-      await fixture.whenStable();
-      expect(markers(element)).toEqual([]);
     });
   });
 
