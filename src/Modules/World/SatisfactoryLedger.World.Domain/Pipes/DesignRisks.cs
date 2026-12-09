@@ -472,10 +472,8 @@ public static class DesignRisks
         private Dictionary<BuildableId, PipePart> ById { get; } = Parts.ToDictionary(part => part.Id);
 
         public double? HeightLeftNearTheLimit(PipePart pipe) =>
-            Lifted.Tops.TryGetValue(pipe.Id, out double top)
-            && Lifted.AtDesign.TryGetValue(pipe.Id, out double design) && design < top - Tolerance
-            && Lifted.AtMax.TryGetValue(pipe.Id, out double max) && max >= top - Tolerance
-                ? Math.Max(0, max - top)
+            Lifted.AtDesign.ContainsKey(pipe.Id) && !IsReached(Lifted.AtDesign, pipe.Id) && IsReached(Lifted.AtMax, pipe.Id)
+                ? Math.Max(0, Lifted.AtMax[pipe.Id] - Lifted.Tops[pipe.Id])
                 : null;
 
         public double? ShortOfTheTop(PipePart buffer) =>
@@ -484,9 +482,8 @@ public static class DesignRisks
                 : null;
 
         public int LiftedOnlyByUnpoweredPumps() => Parts.Count(part => part.IsSegment
-            && Lifted.Tops.TryGetValue(part.Id, out double top)
-            && Lifted.AtMax.TryGetValue(part.Id, out double max) && max >= top - Tolerance
-            && !(Lifted.AtMaxWithoutUnpowered.TryGetValue(part.Id, out double without) && without >= top - Tolerance));
+            && IsReached(Lifted.AtMax, part.Id)
+            && !IsReached(Lifted.AtMaxWithoutUnpowered, part.Id));
 
         public IEnumerable<PipePart> FurthestDownstreamFirst(IEnumerable<PipePart> parts) => parts
             .OrderByDescending(part => HopsFromAnOutput.Value.GetValueOrDefault(part.Id, -1))
