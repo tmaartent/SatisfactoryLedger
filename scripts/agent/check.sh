@@ -26,15 +26,17 @@ run() {
   fi
 }
 
+# What a directory's uncommitted changes look like, to tell whether a step changed files in it.
+fingerprint() { (cd "$root" && { git diff -- "$1"; git status --porcelain -- "$1"; } 2> /dev/null | cksum); }
+
 web() {
   run web-test bash -c 'cd web && npm test --silent -- --watch=false'
   run web-lint bash -c 'cd web && npm run -s lint'
   run web-typecheck bash -c 'cd web && npm run -s typecheck'
-  local before after
-  before=$(cd "$root" && git diff --stat -- web | tail -1)
+  local before
+  before=$(fingerprint web)
   run web-format bash -c 'cd web && npm run -s format'
-  after=$(cd "$root" && git diff --stat -- web | tail -1)
-  [ "$before" = "$after" ] || echo "note format changed files in web; commit them"
+  [ "$before" = "$(fingerprint web)" ] || echo "note format changed files in web; commit them"
 }
 
 port_in_use() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
@@ -88,13 +90,11 @@ start_docker() {
   return 1
 }
 
-contract() { (cd "$root" && { git diff -- api; git status --porcelain -- api; } | cksum); }
-
 dotnet_checks() {
   local before
-  before=$(contract)
+  before=$(fingerprint api)
   run dotnet-build dotnet build SatisfactoryLedger.slnx -v q -nologo
-  [ "$before" = "$(contract)" ] || echo "note the build changed the API contract in api/; commit it, or undo what changed it"
+  [ "$before" = "$(fingerprint api)" ] || echo "note the build changed the API contract in api/; commit it, or undo what changed it"
   local filter=${1:-}
   if ! start_docker; then
     echo "FAIL docker  not running and couldn't be started: the integration tests are left out"
