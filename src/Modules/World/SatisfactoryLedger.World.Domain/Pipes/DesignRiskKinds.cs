@@ -2,9 +2,9 @@ namespace SatisfactoryLedger.World.Domain.Pipes;
 
 public static class DesignRiskKinds
 {
-    private const string ImportAgain = ": import the save again to check this.";
+    private const KnownPipeFacts FactsWithAReason = KnownPipeFacts.PumpDirection | KnownPipeFacts.PumpPowerAndValveDirection | KnownPipeFacts.Gases;
 
-    private static readonly (KnownPipeFacts Fact, string Unknown)[] WhatTheSnapshotDoesNotSay =
+    private static readonly (KnownPipeFacts Fact, string Question)[] WhatEachFactAnswers =
     [
         (KnownPipeFacts.PumpDirection, "which way its pumps push"),
         (KnownPipeFacts.PumpPowerAndValveDirection, "which pumps have power or which way its valves point"),
@@ -99,12 +99,12 @@ public static class DesignRiskKinds
 
     public static string NotCheckedBecause(KnownPipeFacts missing)
     {
-        List<string> unknown = [.. WhatTheSnapshotDoesNotSay.Where(fact => missing.HasFlag(fact.Fact)).Select(fact => fact.Unknown)];
-        if (unknown.Count == 0 || WhatTheSnapshotDoesNotSay.Aggregate(missing, (left, fact) => left & ~fact.Fact) != KnownPipeFacts.None)
+        if (missing == KnownPipeFacts.None || (missing & ~FactsWithAReason) != KnownPipeFacts.None)
         {
             throw new ArgumentOutOfRangeException(nameof(missing), missing, "A missing fact without its reason.");
         }
 
-        return $"The snapshot doesn't say {string.Join(", nor ", unknown)}{ImportAgain}";
+        IEnumerable<string> unanswered = WhatEachFactAnswers.Where(fact => missing.HasFlag(fact.Fact)).Select(fact => fact.Question);
+        return $"The snapshot doesn't say {string.Join(", nor ", unanswered)}: import the save again to check this.";
     }
 }

@@ -82,8 +82,8 @@ internal static class SnapshotDesignRisks
 
         bool IsSecondary(string building, ItemId? fluid) => fluid is not null
             && byId[building].Recipe is { } recipe && recipes.TryGetValue(recipe, out RecipeDocument? made) && made.Outputs[0].Item != fluid.Id;
-        HashSet<string> carryingGas = PipeHeadLifts.CarryingGas(snapshot);
-        (List<PipePiece> heights, List<FluidOutput> outputs) = snapshot.Pumps is null ? ([], []) : PipeHeadLifts.Inputs(snapshot, byId);
+        HashSet<string> carryingGas = PipeHeadLifts.CarryingGas(snapshot, graph);
+        (List<PipePiece> heights, List<FluidOutput> outputs) = snapshot.Pumps is null ? ([], []) : PipeHeadLifts.Inputs(snapshot, byId, carryingGas);
 
         List<PipeEnd> ends =
         [
@@ -145,9 +145,9 @@ internal static class SnapshotDesignRisks
             HashSet<ItemId> held =
             [
                 .. network.SelectMany(id => byId[id].Contents?.Keys ?? Enumerable.Empty<string>()).Select(ItemId.Of).Where(fluids.Contains),
-                .. network.SelectMany(id => putInBy[id])
-                    .Select(building => PipeHeadLifts.OneFluidPutOutBy(graph.Find(BuildableId.Of(building)), fluids))
-                    .OfType<ItemId>(),
+                .. network.SelectMany(id => putInBy[id]).Select(building => graph.Find(BuildableId.Of(building)))
+                    .Select(found => found is null ? [] : fluids.Where(fluid => found.ProductionOf(fluid) > Rate.Zero).ToList())
+                    .Where(made => made.Count == 1).Select(made => made[0]),
             ];
             foreach (string id in network)
             {

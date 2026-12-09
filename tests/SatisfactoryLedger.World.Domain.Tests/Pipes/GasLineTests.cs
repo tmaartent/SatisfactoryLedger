@@ -15,6 +15,7 @@ public class GasLineTests
         DesignRiskKind.SecondaryOutputNotAtTheBottom,
         DesignRiskKind.SecondaryOutputFedBack,
         DesignRiskKind.FullLineWithNoLoopBack,
+        DesignRiskKind.PumpThatLiftsNothing,
     ];
 
     [Theory]
@@ -50,12 +51,19 @@ public class GasLineTests
         DesignRiskKind.BuffersInARow => TwoBuffersInARow(gas),
         DesignRiskKind.SecondaryOutputNotAtTheBottom or DesignRiskKind.SecondaryOutputFedBack => SecondaryOutputAbove(gas),
         DesignRiskKind.FullLineWithNoLoopBack => FullMk2Tree(gas),
+        DesignRiskKind.PumpThatLiftsNothing => PumpedLevel(gas),
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "No line built for this kind."),
     };
 
     private static HandMadeLayout Climb(double top, bool gas) => new HandMadeLayout()
         .Pipe("from the extractor", bottom: 0, gas: gas).Pipe("riser", bottom: 0, top: top, gas: gas).Pipe("to the refinery", bottom: 0, gas: gas)
         .Line("from the extractor", "riser", "to the refinery")
+        .Output("extractor", "from the extractor", at: 0)
+        .Input("refinery", "to the refinery", at: 0);
+
+    private static HandMadeLayout PumpedLevel(bool gas) => new HandMadeLayout()
+        .Pipe("from the extractor", bottom: 0, gas: gas).Pump("pump", at: 0, outlet: "to the refinery", gas: gas).Pipe("to the refinery", bottom: 0, gas: gas)
+        .Line("from the extractor", "pump", "to the refinery")
         .Output("extractor", "from the extractor", at: 0)
         .Input("refinery", "to the refinery", at: 0);
 
