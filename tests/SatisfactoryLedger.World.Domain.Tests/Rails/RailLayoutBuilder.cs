@@ -14,6 +14,8 @@ internal sealed class RailLayoutBuilder
 
     private readonly List<BufferStop> bufferStops = [];
 
+    private readonly List<Train> trains = [];
+
     private double nextX;
 
     public RailLayoutBuilder Track(string id, double metres = 100)
@@ -63,7 +65,10 @@ internal sealed class RailLayoutBuilder
             name,
             BuildableId.Of(track),
             facing,
-            [.. platforms.Select(platform => new Platform(BuildableId.Of(platform.Id), platform.Kind, BuildableId.Of(platform.Track), facing))]));
+            [.. platforms.Select(platform => new Platform(BuildableId.Of(platform.Id), platform.Kind, BuildableId.Of(platform.Track), facing))])
+        {
+            Identifier = IdentifierOf(name),
+        });
         return this;
     }
 
@@ -73,5 +78,17 @@ internal sealed class RailLayoutBuilder
         return this;
     }
 
-    public RailLayout Build() => new(tracks, joins, signals, stations, bufferStops);
+    public RailLayoutBuilder Train(string name, string vehicles, params string[] stops)
+    {
+        trains.Add(new Train(
+            BuildableId.Of(name),
+            name,
+            [.. vehicles.Split(' ').Select((vehicle, place) => new Vehicle(BuildableId.Of($"{name} {place}"), vehicle.Contains('L') ? VehicleKind.Locomotive : VehicleKind.FreightWagon, vehicle.StartsWith('<')))],
+            [.. stops.Select(IdentifierOf)]));
+        return this;
+    }
+
+    public RailLayout Build() => new(tracks, joins, signals, stations, bufferStops, trains);
+
+    private static BuildableId IdentifierOf(string station) => BuildableId.Of(station + " identifier");
 }

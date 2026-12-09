@@ -203,6 +203,26 @@
     </section>
   </ng-template>
 
+  <ng-template appSidebarTab="trains" label="Trains" icon="train" [order]="-0.9">
+    <section class="trains">
+      @if (rails.error(); as error) {
+        <p class="muted">The rails couldn't be loaded: {{ problem(error) }}</p>
+      } @else if (loaded(rails); as shown) {
+        @if (!shown.holdsRails) {
+          <p class="muted">This snapshot doesn't hold the rails.</p>
+        } @else if (shown.trains.length === 0) {
+          <p class="muted">No trains run in this snapshot.</p>
+        } @else {
+          <app-trains-tab [trains]="shown.trains" [(chosen)]="chosenTrain">
+            <p class="muted">Choose a train to see how it's built and where it stops.</p>
+          </app-trains-tab>
+        }
+      } @else {
+        <mat-progress-bar mode="indeterminate" />
+      }
+    </section>
+  </ng-template>
+
   <ng-template appSidebarTab="pipe-design" label="Pipe design" icon="plumbing" [order]="-0.5">
     <section class="pipe-design">
       @if (designRisks.error(); as error) {

@@ -8,7 +8,8 @@ internal sealed record RailsDocument(
     IReadOnlyList<TrackJoinDocument> Joins,
     IReadOnlyList<SignalDocument>? Signals = null,
     IReadOnlyList<TrainStationDocument>? Stations = null,
-    IReadOnlyList<BufferStopDocument>? BufferStops = null)
+    IReadOnlyList<BufferStopDocument>? BufferStops = null,
+    IReadOnlyList<TrainDocument>? Trains = null)
 {
     public static RailsDocument From(SavedRails rails) => new(
         [.. rails.Tracks.Select(track => new TrackDocument(track.Id.Id, [.. track.Curve.Select(CurvePointDocument.From)]))],
@@ -23,7 +24,14 @@ internal sealed record RailsDocument(
                 Direction(station.Facing),
                 [.. station.Platforms.Select(platform => new PlatformDocument(platform.Id.Id, platform.Kind, platform.Track.Id, Direction(platform.Facing)))])),
         ],
-        [.. rails.BufferStops.Select(stop => new BufferStopDocument(stop.Id.Id, EndOf(stop.End)))]);
+        [.. rails.BufferStops.Select(stop => new BufferStopDocument(stop.Id.Id, EndOf(stop.End)))],
+        [
+            .. rails.Trains.Select(train => new TrainDocument(
+                train.Id.Id,
+                train.Name,
+                [.. train.Vehicles.Select(vehicle => new VehicleDocument(vehicle.Id.Id, vehicle.Kind, vehicle.FacesBackwards))],
+                [.. train.Timetable.Select(stop => stop.Id)])),
+        ]);
 
     private static TrackEndDocument EndOf(TrackEnd end) => new(end.Track.Id, end.Index);
 

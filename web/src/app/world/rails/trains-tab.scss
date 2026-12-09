@@ -1,0 +1,84 @@
+:host {
+  display: block;
+  padding: 4px 16px 16px;
+}
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+
+  button {
+    padding: 4px 10px;
+    border: 2px solid var(--train);
+    border-radius: 14px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    &[aria-checked='true'] {
+      background: var(--train);
+      color: #000;
+      font-weight: 500;
+    }
+  }
+}
+
+h3 {
+  margin: 12px 0 6px;
+}
+
+h4 {
+  margin: 12px 0 4px;
+}
+
+.badge {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border: 1px solid currentcolor;
+  border-radius: 8px;
+  font: var(--mat-sys-label-small);
+  vertical-align: middle;
+}
+
+.to-scale {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  align-items: center;
+
+  .vehicle {
+    display: inline-block;
+    height: 18px;
+    border: 1px solid #000;
+    background: #a1887f;
+    color: #000;
+    font: var(--mat-sys-label-small);
+    line-height: 18px;
+    text-align: center;
+  }
+
+  .locomotive {
+    background: #ffb300;
+  }
+
+  .scale {
+    margin-left: 6px;
+    font: var(--mat-sys-label-small);
+  }
+}
+
+.stops {
+  margin: 0;
+  padding-left: 22px;
+}
+
+.no-route {
+  margin: 4px 0;
+}

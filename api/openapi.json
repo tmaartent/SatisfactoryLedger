@@ -4219,7 +4219,8 @@
           "signals",
           "stations",
           "bufferStops",
-          "switches"
+          "switches",
+          "trains"
         ],
         "type": "object",
         "properties": {
@@ -4254,6 +4255,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SwitchResponse"
+            }
+          },
+          "trains": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrainResponse"
             }
           }
         }
@@ -4641,6 +4648,21 @@
           }
         }
       },
+      "StopResponse": {
+        "required": [
+          "station",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "station": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
       "SwitchResponse": {
         "required": [
           "at",
@@ -4923,6 +4945,44 @@
           }
         }
       },
+      "TrainResponse": {
+        "required": [
+          "id",
+          "name",
+          "length",
+          "twoHeaded",
+          "vehicles",
+          "stops"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "length": {
+            "type": "number",
+            "format": "double"
+          },
+          "twoHeaded": {
+            "type": "boolean"
+          },
+          "vehicles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VehicleResponse"
+            }
+          },
+          "stops": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StopResponse"
+            }
+          }
+        }
+      },
       "TransportForm": {
         "enum": [
           "pipe",
@@ -5063,6 +5123,31 @@
             ]
           },
           "approximate": {
+            "type": "boolean"
+          }
+        }
+      },
+      "VehicleKind": {
+        "enum": [
+          "locomotive",
+          "freightWagon"
+        ]
+      },
+      "VehicleResponse": {
+        "required": [
+          "id",
+          "kind",
+          "facesBackwards"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/VehicleKind"
+          },
+          "facesBackwards": {
             "type": "boolean"
           }
         }

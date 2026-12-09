@@ -11,4 +11,6 @@ public sealed record SavedRails(IReadOnlyList<SavedTrack> Tracks, IReadOnlyList<
     public IReadOnlyList<TrainStation> Stations { get; init; } = [];
 
     public IReadOnlyList<BufferStop> BufferStops { get; init; } = [];
+
+    public IReadOnlyList<Train> Trains { get; init; } = [];
 }

@@ -49,6 +49,7 @@ import {
 } from '../design-risks/design-risk-list';
 import { PipeDesignTab } from '../design-risks/pipe-design-tab';
 import { RailLayer, blockColour, markerColours } from '../rails/rail-layer';
+import { TrainsTab } from '../rails/trains-tab';
 import { DesignRiskKind } from '../../api/models/design-risk-kind';
 import { nodeKey, nodeKinds, Purities, shownNodes } from './node-filter';
 import { CatalogNames } from '../../shared/catalog-names';
@@ -109,6 +110,7 @@ const ClearOfTheAreaButton = 64;
     DatePipe,
     DecimalPipe,
     PipeDesignTab,
+    TrainsTab,
     FindingsSummary,
     WhatItHolds,
     SidebarTab,
@@ -169,6 +171,7 @@ export class MapPage {
   });
   protected readonly holdsRails = computed(() => loaded(this.rails)?.holdsRails);
   protected readonly showsRails = signal(true);
+  protected readonly chosenTrain = signal<string | null>(null);
   protected readonly firstBlockColour = blockColour(0);
   protected readonly markerColours = markerColours;
   protected readonly showUnconnectedRisks = signal(false);

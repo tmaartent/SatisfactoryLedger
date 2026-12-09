@@ -3,6 +3,7 @@ using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.Domain.Rails;
 
 using SatisfactorySaveNet;
+using SatisfactorySaveNet.Abstracts.Extra;
 using SatisfactorySaveNet.Abstracts.Model;
 using SatisfactorySaveNet.Abstracts.Model.Properties;
 using SatisfactorySaveNet.Abstracts.Model.Typed;
@@ -203,6 +204,7 @@ public static class SaveFileReader
         {
             Stations = StationsOf(byPath),
             BufferStops = BufferStopsOf(byPath, savedTracks, joins, EndOf),
+            Trains = TrainsOf(byPath),
             Signals =
             [
                 .. byPath.Values.OfType<ActorObject>()
@@ -284,6 +286,52 @@ public static class SaveFileReader
                         Identifier = named is { } identifier ? BuildableId.Of(identifier.Identifier) : null,
                     };
                 }),
+        ];
+    }
+
+    private static List<Train> TrainsOf(Dictionary<string, ComponentObject> byPath)
+    {
+        List<Vehicle> VehiclesFrom(string? first)
+        {
+            List<Vehicle> vehicles = [];
+            HashSet<string> placed = [];
+            for (string? next = first; next is { Length: > 0 } && placed.Add(next);)
+            {
+                if (byPath.GetValueOrDefault(next) is not { } vehicle || RailClasses.VehicleKindOf(ShortName(vehicle.TypePath)) is not { } kind)
+                {
+                    break;
+                }
+
+                vehicles.Add(new Vehicle(
+                    BuildableId.Of(next),
+                    kind,
+                    vehicle.Properties.OfType<BoolProperty>().Any(property => property.Name == "mIsOrientationReversed" && property.Value != 0)));
+                next = vehicle.ExtraData is LocomotiveData coupled
+                    ? new[] { coupled.Previous.PathName, coupled.Next.PathName }.FirstOrDefault(neighbour => !string.IsNullOrEmpty(neighbour) && !placed.Contains(neighbour))
+                    : null;
+            }
+
+            return vehicles;
+        }
+
+        List<BuildableId> StopsOf(string? timetable) =>
+            timetable is not null
+            && byPath.GetValueOrDefault(timetable) is { } table
+            && table.Properties.OfType<ArrayProperty>().FirstOrDefault(property => property.Name == "mStops")?.Property is ArrayStructProperty stops
+                ? [.. stops.Values.OfType<ArrayProperties>().Select(stop => stop.Values.OfType<ObjectProperty>().FirstOrDefault(property => property.Name == "Station")?.Value.PathName).OfType<string>().Where(station => station.Length > 0).Select(BuildableId.Of)]
+                : [];
+
+        return
+        [
+            .. byPath.Values
+                .Where(saved => RailClasses.IsTrain(ShortName(saved.TypePath)))
+                .Select(train => new Train(
+                    BuildableId.Of(train.ObjectReference.PathName),
+                    train.Properties.OfType<TextProperty>().FirstOrDefault(property => property.Name == "mTrainName")?.Value ?? "",
+                    VehiclesFrom(ObjectPath(train, "FirstVehicle")),
+                    StopsOf(ObjectPath(train, "TimeTable"))))
+                .OrderBy(train => train.Name, StringComparer.Ordinal)
+                .ThenBy(train => train.Id.Id, StringComparer.Ordinal),
         ];
     }
 

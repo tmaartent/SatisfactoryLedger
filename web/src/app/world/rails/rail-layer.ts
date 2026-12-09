@@ -23,6 +23,10 @@ export const blockColours = [
 
 export const blockColour = (block: number): string => blockColours[block % blockColours.length];
 
+export const trainColours = ['#26c6da', '#ffca28', '#9ccc65', '#f06292', '#9575cd', '#ff8a65'];
+
+export const trainColour = (train: number): string => trainColours[train % trainColours.length];
+
 export const signalShapes = {
   block: '<polygon points="1,1 15,8 1,15" fill="#fafafa" stroke="#000" stroke-width="1.5"/>',
   path:
