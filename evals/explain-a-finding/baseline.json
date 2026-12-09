@@ -1,10 +1,10 @@
 {
-  "run": "2026-11-29T14-14-53Z.json",
+  "run": "2026-12-09T14-30-49Z.json",
   "passRates": {
     "numbers": 1,
-    "names": 0.9474,
-    "cause": 0.9123,
+    "names": 0.9649,
+    "cause": 0.8947,
     "panel": 1,
-    "sentences": 0.9298
+    "sentences": 0.9649
   }
 }
