@@ -58,6 +58,11 @@ public static class DesignRisks
             yield return (DesignRiskKind.NearTheLimit, [new("height left", Metres: left)]);
         }
 
+        if (part is { IsSegment: true, CarriesGas: false } && view.HowFarShortOfHeadLift(part) is { } shortBy)
+        {
+            yield return (DesignRiskKind.ShortOfHeadLift, [new("how far short", Metres: shortBy)]);
+        }
+
         if (part is { Kind: PipePartKind.Buffer, CarriesGas: false } && view.ShortOfTheTop(part) is { } above)
         {
             yield return (DesignRiskKind.BufferTooHighToFill, [new("top above the reach", Metres: above)]);
@@ -454,6 +459,9 @@ public static class DesignRisks
 
         public double? HeightLeftNearTheLimit(PipePart pipe) =>
             Lifted.Statuses.GetValueOrDefault(pipe.Id) is { Status: HeadLiftStatus.NearTheLimit, Metres: var left } ? left : null;
+
+        public double? HowFarShortOfHeadLift(PipePart pipe) =>
+            Lifted.Statuses.GetValueOrDefault(pipe.Id) is { Status: HeadLiftStatus.ShortOfHeadLift, Metres: var shortBy } ? shortBy : null;
 
         public double? ShortOfTheTop(PipePart buffer) =>
             buffer.BufferTopMetres is { } top && Lifted.AtMax.TryGetValue(buffer.Id, out double max) && max < top - Tolerance

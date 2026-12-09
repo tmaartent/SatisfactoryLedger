@@ -15933,6 +15933,15 @@
             "notCheckedBecause": null
           },
           {
+            "kind": "shortOfHeadLift",
+            "title": "Short of head lift",
+            "summary": "Fluid can't get over this pipe: its top is above where the fluid's push runs out.",
+            "pages": "p. 5",
+            "count": 0,
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
             "kind": "bufferTooHighToFill",
             "title": "A buffer too high to fill",
             "summary": "What feeds it can't lift fluid to the buffer's top, so it never fills.",
@@ -25854,6 +25863,31 @@
             "placement": null
           },
           {
+            "kind": "shortOfHeadLift",
+            "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147135140",
+            "position": {
+              "x": -2982.6756,
+              "y": -768.5291000000001,
+              "z": -13.3574
+            },
+            "machines": [
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147168345",
+                "className": "Build_WaterPump_C",
+                "recipe": null
+              }
+            ],
+            "unconnected": false,
+            "numbers": [
+              {
+                "name": "how far short",
+                "value": 4,
+                "unit": "m"
+              }
+            ],
+            "placement": null
+          },
+          {
             "kind": "pumpBuiltBackwards",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelinePump_C_2147120223",
             "position": {
@@ -25938,6 +25972,36 @@
             "placement": null
           },
           {
+            "kind": "pumpThatLiftsNothing",
+            "piece": "Persistent_Level:PersistentLevel.Build_PipelinePump_C_2147107337",
+            "position": {
+              "x": -2965.8284375,
+              "y": -835.5290625,
+              "z": -13.595687255859374
+            },
+            "machines": [
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147115536",
+                "className": "Build_WaterPump_C",
+                "recipe": null
+              },
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_Packager_C_2147110202",
+                "className": "Build_Packager_C",
+                "recipe": "Recipe_PackagedWater_C"
+              }
+            ],
+            "unconnected": false,
+            "numbers": [
+              {
+                "name": "room left without it",
+                "value": 8,
+                "unit": "m"
+              }
+            ],
+            "placement": null
+          },
+          {
             "kind": "bufferTooHighToFill",
             "piece": "Persistent_Level:PersistentLevel.Build_IndustrialTank_C_2147418254",
             "position": {
@@ -25987,6 +26051,126 @@
               {
                 "name": "top above the reach",
                 "value": 5.2,
+                "unit": "m"
+              }
+            ],
+            "placement": null
+          },
+          {
+            "kind": "shortOfHeadLift",
+            "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146429506",
+            "position": {
+              "x": -3000.3774,
+              "y": -947.5291000000001,
+              "z": 0.597
+            },
+            "machines": [
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147366610",
+                "className": "Build_WaterPump_C",
+                "recipe": null
+              },
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_Packager_C_2146426764",
+                "className": "Build_Packager_C",
+                "recipe": "Recipe_PackagedWater_C"
+              }
+            ],
+            "unconnected": false,
+            "numbers": [
+              {
+                "name": "how far short",
+                "value": 4,
+                "unit": "m"
+              }
+            ],
+            "placement": null
+          },
+          {
+            "kind": "shortOfHeadLift",
+            "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146424472",
+            "position": {
+              "x": -3006.6756,
+              "y": -947.5291000000001,
+              "z": 0.6426000000000001
+            },
+            "machines": [
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147366610",
+                "className": "Build_WaterPump_C",
+                "recipe": null
+              },
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_Packager_C_2146426764",
+                "className": "Build_Packager_C",
+                "recipe": "Recipe_PackagedWater_C"
+              }
+            ],
+            "unconnected": false,
+            "numbers": [
+              {
+                "name": "how far short",
+                "value": 4,
+                "unit": "m"
+              }
+            ],
+            "placement": null
+          },
+          {
+            "kind": "shortOfHeadLift",
+            "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146422409",
+            "position": {
+              "x": -3018.8756,
+              "y": -949.5291000000001,
+              "z": -0.3574
+            },
+            "machines": [
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147366610",
+                "className": "Build_WaterPump_C",
+                "recipe": null
+              },
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_Packager_C_2146426764",
+                "className": "Build_Packager_C",
+                "recipe": "Recipe_PackagedWater_C"
+              }
+            ],
+            "unconnected": false,
+            "numbers": [
+              {
+                "name": "how far short",
+                "value": 4,
+                "unit": "m"
+              }
+            ],
+            "placement": null
+          },
+          {
+            "kind": "shortOfHeadLift",
+            "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146413715",
+            "position": {
+              "x": -2998.6375,
+              "y": -947.5291000000001,
+              "z": -3.6313999999999997
+            },
+            "machines": [
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147366610",
+                "className": "Build_WaterPump_C",
+                "recipe": null
+              },
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_Packager_C_2146426764",
+                "className": "Build_Packager_C",
+                "recipe": "Recipe_PackagedWater_C"
+              }
+            ],
+            "unconnected": false,
+            "numbers": [
+              {
+                "name": "how far short",
+                "value": 1.7,
                 "unit": "m"
               }
             ],
@@ -28547,6 +28731,66 @@
             "placement": null
           },
           {
+            "kind": "shortOfHeadLift",
+            "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147298760",
+            "position": {
+              "x": -3113.6041999999998,
+              "y": -523.5291000000001,
+              "z": -2.9863999999999997
+            },
+            "machines": [
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147303971",
+                "className": "Build_WaterPump_C",
+                "recipe": null
+              },
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147153533",
+                "className": "Build_OilRefinery_C",
+                "recipe": "Recipe_Alternate_WetConcrete_C"
+              }
+            ],
+            "unconnected": false,
+            "numbers": [
+              {
+                "name": "how far short",
+                "value": 1,
+                "unit": "m"
+              }
+            ],
+            "placement": null
+          },
+          {
+            "kind": "shortOfHeadLift",
+            "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147152226",
+            "position": {
+              "x": -3106.072,
+              "y": -525.4472000000001,
+              "z": -2.3574
+            },
+            "machines": [
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147303971",
+                "className": "Build_WaterPump_C",
+                "recipe": null
+              },
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147153533",
+                "className": "Build_OilRefinery_C",
+                "recipe": "Recipe_Alternate_WetConcrete_C"
+              }
+            ],
+            "unconnected": false,
+            "numbers": [
+              {
+                "name": "how far short",
+                "value": 1,
+                "unit": "m"
+              }
+            ],
+            "placement": null
+          },
+          {
             "kind": "machinesPastAHeapServedLast",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147076198",
             "position": {
@@ -28627,30 +28871,105 @@
             "placement": null
           },
           {
-            "kind": "pumpThatLiftsNothing",
-            "piece": "Persistent_Level:PersistentLevel.Build_PipelinePump_C_2147107337",
+            "kind": "shortOfHeadLift",
+            "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147234272",
             "position": {
-              "x": -2965.8284375,
-              "y": -835.5290625,
-              "z": -13.595687255859374
+              "x": -3094.6756,
+              "y": -255.5291,
+              "z": -1.3574000000000002
             },
             "machines": [
               {
-                "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147115536",
+                "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147318851",
+                "className": "Build_OilRefinery_C",
+                "recipe": "Recipe_Alternate_PureCopperIngot_C"
+              },
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147303191",
                 "className": "Build_WaterPump_C",
                 "recipe": null
               },
               {
-                "id": "Persistent_Level:PersistentLevel.Build_Packager_C_2147110202",
-                "className": "Build_Packager_C",
-                "recipe": "Recipe_PackagedWater_C"
+                "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147227986",
+                "className": "Build_OilRefinery_C",
+                "recipe": "Recipe_Alternate_PureCopperIngot_C"
               }
             ],
             "unconnected": false,
             "numbers": [
               {
-                "name": "room left without it",
-                "value": 8,
+                "name": "how far short",
+                "value": 2,
+                "unit": "m"
+              }
+            ],
+            "placement": null
+          },
+          {
+            "kind": "shortOfHeadLift",
+            "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147225620",
+            "position": {
+              "x": -3107.9755999999998,
+              "y": -251.5291,
+              "z": -14.3573
+            },
+            "machines": [
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147318851",
+                "className": "Build_OilRefinery_C",
+                "recipe": "Recipe_Alternate_PureCopperIngot_C"
+              },
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147303191",
+                "className": "Build_WaterPump_C",
+                "recipe": null
+              },
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147227986",
+                "className": "Build_OilRefinery_C",
+                "recipe": "Recipe_Alternate_PureCopperIngot_C"
+              }
+            ],
+            "unconnected": false,
+            "numbers": [
+              {
+                "name": "how far short",
+                "value": 2,
+                "unit": "m"
+              }
+            ],
+            "placement": null
+          },
+          {
+            "kind": "shortOfHeadLift",
+            "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147108696",
+            "position": {
+              "x": -3073.2661,
+              "y": -256.4925,
+              "z": -1.7016999999999998
+            },
+            "machines": [
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147318851",
+                "className": "Build_OilRefinery_C",
+                "recipe": "Recipe_Alternate_PureCopperIngot_C"
+              },
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147303191",
+                "className": "Build_WaterPump_C",
+                "recipe": null
+              },
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_OilRefinery_C_2147227986",
+                "className": "Build_OilRefinery_C",
+                "recipe": "Recipe_Alternate_PureCopperIngot_C"
+              }
+            ],
+            "unconnected": false,
+            "numbers": [
+              {
+                "name": "how far short",
+                "value": 2,
                 "unit": "m"
               }
             ],
@@ -28709,6 +29028,15 @@
             "summary": "Fluid gets over this pipe, but only just: a little higher and the flow stops.",
             "pages": "p. 5",
             "count": 2,
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "shortOfHeadLift",
+            "title": "Short of head lift",
+            "summary": "Fluid can't get over this pipe: its top is above where the fluid's push runs out.",
+            "pages": "p. 5",
+            "count": 10,
             "checked": true,
             "notCheckedBecause": null
           },

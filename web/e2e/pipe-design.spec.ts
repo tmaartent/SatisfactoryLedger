@@ -81,6 +81,52 @@ async function nearest(page: Page, to: Locator, title: string): Promise<Locator>
   return all.nth(best);
 }
 
+const headLiftOrange = [0xff, 0xa7, 0x26];
+
+const ColourTolerance = 12;
+
+const FocusRing = 40;
+
+async function orangeAtTheFocus(page: Page): Promise<number> {
+  const map = (await page.locator('.leaflet-container').boundingBox())!;
+  const shot = (
+    await page.screenshot({
+      clip: {
+        x: map.x + map.width / 2 - FocusRing / 2,
+        y: map.y + map.height / 2 - FocusRing / 2,
+        width: FocusRing,
+        height: FocusRing,
+      },
+    })
+  ).toString('base64');
+  return page.evaluate(
+    async ({ shot, colour: [red, green, blue], tolerance }) => {
+      const image = await createImageBitmap(
+        await (await fetch(`data:image/png;base64,${shot}`)).blob(),
+      );
+      const canvas = document.createElement('canvas');
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const context = canvas.getContext('2d')!;
+      context.drawImage(image, 0, 0);
+      const { data } = context.getImageData(0, 0, image.width, image.height);
+      let lit = 0;
+      for (let at = 0; at < data.length; at += 4) {
+        const apart = Math.max(
+          Math.abs(data[at] - red),
+          Math.abs(data[at + 1] - green),
+          Math.abs(data[at + 2] - blue),
+        );
+        if (apart <= tolerance) lit++;
+      }
+      return lit;
+    },
+    { shot, colour: headLiftOrange, tolerance: ColourTolerance },
+  );
+}
+
+const pipeId = (name: string) => `Persistent_Level:PersistentLevel.${name}`;
+
 test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
   test("lists the risks by kind in one list, a needless kind last among those found, shows the unconnected networks' on the toggle, folds a kind open and focuses the map on its piece", async ({
     page,
@@ -101,22 +147,22 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
     await expect(liftsNothing.locator('summary')).toContainText('· 1');
     await expect(kind(page, 'A pump on a gas line').locator('summary')).toContainText('· 0');
     await expect(found.last().locator('summary strong')).toHaveText('A pump that lifts nothing');
-    await expect(tab(page).locator('.design-risks summary .dot')).toHaveCount(15);
+    await expect(tab(page).locator('.design-risks summary .dot')).toHaveCount(16);
     await expect(tab(page).getByRole('heading', { name: 'Needless parts' })).toHaveCount(0);
-    await expect(markers(page)).toHaveCount(64);
+    await expect(markers(page)).toHaveCount(74);
     await expect(unconnected).not.toBeChecked();
     if (phone(page)) await noSidewaysScroll(page);
     await evidence(page, 'pipe-design-tab', tab(page));
 
     await unconnected.check();
     await expect(feedPipe.locator('summary')).toContainText('· 46');
-    await expect(markers(page)).toHaveCount(65);
+    await expect(markers(page)).toHaveCount(75);
     await feedPipe.locator('summary strong').click();
     await expect(feedPipe.locator('li', { hasText: '· unconnected' })).toHaveCount(1);
     await feedPipe.locator('summary strong').click();
     await unconnected.uncheck();
     await expect(feedPipe.locator('summary')).toContainText('· 45');
-    await expect(markers(page)).toHaveCount(64);
+    await expect(markers(page)).toHaveCount(74);
 
     await liftsNothing.locator('summary strong').click();
     await expect(liftsNothing.locator('.about').first()).toContainText('Pipeline Manual, p. 7.');
@@ -156,7 +202,7 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
     const quiet = tab(page).locator('.design-risks details.quiet');
     const notChecked = kind(page, 'Buffers in a row');
 
-    await expect(quiet).toHaveCount(13);
+    await expect(quiet).toHaveCount(14);
     await expect(quiet.last().locator('summary')).toHaveText(/Buffers in a row\s*· not checked/);
     await notChecked.locator('summary strong').click();
     await expect(notChecked).toContainText("doesn't say which fluids are gases");
@@ -182,18 +228,18 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
 
     await feedPipe.uncheck();
     await expect(markers(page, 'A feed pipe below the input')).toHaveCount(0);
-    await expect(markers(page)).toHaveCount(19);
+    await expect(markers(page)).toHaveCount(29);
     await feedPipe.check();
     const liftsNothing = kind(page, 'A pump that lifts nothing').getByLabel(
       'Show A pump that lifts nothing',
     );
     await liftsNothing.uncheck();
     await expect(markers(page, 'A pump that lifts nothing')).toHaveCount(0);
-    await expect(markers(page)).toHaveCount(63);
+    await expect(markers(page)).toHaveCount(73);
     await liftsNothing.check();
     await uncoverTheMap(page);
 
-    await expect(markers(page)).toHaveCount(64);
+    await expect(markers(page)).toHaveCount(74);
     await expect(markers(page, 'A pump that lifts nothing').locator('span')).toHaveCSS(
       'background-color',
       calmColour,
@@ -241,53 +287,37 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
       await popupOpens(page, 'A feed pipe below the input'),
     );
   });
+  test('lists a pipe short of head lift in its colour, hides its markers but not the orange tube when unticked, and focuses the map on its piece', async ({
+    page,
+  }) => {
+    await openPipeDesign(page, pages.pipes);
+    const short = kind(page, 'Short of head lift');
+
+    await expect(short.locator('summary')).toContainText('· 10');
+    await expect(short.locator('summary .dot')).toHaveCSS('background-color', 'rgb(183, 28, 28)');
+    await expect(markers(page, 'Short of head lift')).toHaveCount(10);
+    await expect(markers(page, 'Short of head lift').first().locator('span')).toHaveCSS(
+      'background-color',
+      'rgb(183, 28, 28)',
+    );
+    await short.locator('summary strong').click();
+    await expect(short.locator('.about').first()).toContainText('Pipeline Manual, p. 5.');
+    const part = short.locator('li').filter({ has: page.locator('a[href*="2147135140"]') });
+    await expect(part).toContainText('how far short: 4 m');
+    await evidence(page, 'short-of-head-lift', tab(page));
+
+    await short.getByLabel('Show Short of head lift').uncheck();
+    await expect(markers(page, 'Short of head lift')).toHaveCount(0);
+    await expect(markers(page)).toHaveCount(64);
+    await part.locator('a').click();
+    await expect
+      .poll(() => new URL(page.url()).searchParams.get('focus'))
+      .toBe(pipeId('Build_PipelineMK2_C_2147135140'));
+    await uncoverTheMap(page);
+    if (!phone(page)) await expect.poll(() => orangeAtTheFocus(page)).toBeGreaterThan(0);
+    await expect(markers(page, 'Short of head lift')).toHaveCount(0);
+  });
 });
-
-const headLiftOrange = [0xff, 0xa7, 0x26];
-
-const ColourTolerance = 12;
-
-const FocusRing = 40;
-
-async function orangeAtTheFocus(page: Page): Promise<number> {
-  const map = (await page.locator('.leaflet-container').boundingBox())!;
-  const shot = (
-    await page.screenshot({
-      clip: {
-        x: map.x + map.width / 2 - FocusRing / 2,
-        y: map.y + map.height / 2 - FocusRing / 2,
-        width: FocusRing,
-        height: FocusRing,
-      },
-    })
-  ).toString('base64');
-  return page.evaluate(
-    async ({ shot, colour: [red, green, blue], tolerance }) => {
-      const image = await createImageBitmap(
-        await (await fetch(`data:image/png;base64,${shot}`)).blob(),
-      );
-      const canvas = document.createElement('canvas');
-      canvas.width = image.width;
-      canvas.height = image.height;
-      const context = canvas.getContext('2d')!;
-      context.drawImage(image, 0, 0);
-      const { data } = context.getImageData(0, 0, image.width, image.height);
-      let lit = 0;
-      for (let at = 0; at < data.length; at += 4) {
-        const apart = Math.max(
-          Math.abs(data[at] - red),
-          Math.abs(data[at + 1] - green),
-          Math.abs(data[at + 2] - blue),
-        );
-        if (apart <= tolerance) lit++;
-      }
-      return lit;
-    },
-    { shot, colour: headLiftOrange, tolerance: ColourTolerance },
-  );
-}
-
-const pipeId = (name: string) => `Persistent_Level:PersistentLevel.${name}`;
 
 test.describe("a pipe's head lift status on the map (BR-A22)", () => {
   test('says in its tooltip whether it is within head lift, near the limit or short of it, and draws only a short one orange', async ({
