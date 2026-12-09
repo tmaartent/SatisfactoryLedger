@@ -4,6 +4,5 @@ public sealed record TrainStation(BuildableId Id, string Name, BuildableId Track
 {
     public BuildableId? Identifier { get; init; }
 
-    public bool IsTurnedRound(Platform platform) =>
-        (Facing.X * platform.Facing.X) + (Facing.Y * platform.Facing.Y) + (Facing.Z * platform.Facing.Z) < 0;
+    public bool IsTurnedRound(Platform platform) => Facing.Dot(platform.Facing) < 0;
 }

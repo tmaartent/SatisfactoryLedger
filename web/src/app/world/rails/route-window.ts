@@ -23,6 +23,7 @@ export interface RouteWindow {
   first: number;
   last: number;
   total: number;
+  centre: number;
   centredOn: string;
 }
 
@@ -53,10 +54,19 @@ export function routeWindow(
   train: TrainResponse,
   tracks: TrackResponse[],
   focus: RouteFocus | null,
+  near = 0,
 ): RouteWindow | null {
   const visits = blocksAlong(train, tracks);
   if (visits.length === 0) return null;
-  const clicked = focus ? visits.findIndex((visit) => visit.tracks.has(focus.track)) : -1;
+  const clicked = visits.reduce(
+    (nearest, visit, i) =>
+      focus &&
+      visit.tracks.has(focus.track) &&
+      (nearest < 0 || Math.abs(i - near) < Math.abs(nearest - near))
+        ? i
+        : nearest,
+    -1,
+  );
   const centre = Math.max(0, clicked);
   const first = Math.max(
     0,
@@ -75,6 +85,7 @@ export function routeWindow(
     first: first + 1,
     last: first + shown.length,
     total: visits.length,
+    centre,
     centredOn:
       clicked >= 0 && focus ? `block ${clicked + 1}, ${focus.why}` : 'the start of the route',
   };

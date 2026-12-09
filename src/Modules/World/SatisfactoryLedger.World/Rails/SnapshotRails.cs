@@ -26,12 +26,7 @@ internal static class SnapshotRails
             .SelectMany((network, number) => network.Tracks.Select(track => (track.Id, number)))
             .ToDictionary(entry => entry.Id, entry => entry.number);
         IReadOnlyDictionary<Block, int> colourOf = layout.BlockColours(BlockPalette);
-        Dictionary<BuildableId, (int Number, int Colour, bool IsPathBlock)> blockOf = layout.Networks
-            .SelectMany(network => network.Blocks)
-            .SelectMany((block, number) => block.Tracks.Select(track => (track.Id, Block: (number, colourOf[block], block.IsPathBlock))))
-            .ToDictionary(entry => entry.Id, entry => entry.Block);
-        Dictionary<Block, int> numberOf = layout.Networks
-            .SelectMany(network => network.Blocks)
+        Dictionary<Block, int> numberOf = layout.Blocks
             .Select((block, number) => (block, number))
             .ToDictionary(entry => entry.block, entry => entry.number);
 
@@ -41,9 +36,9 @@ internal static class SnapshotRails
                 .. layout.Tracks.Select(track => new TrackResponse(
                     track.Id.Id,
                     networkOf[track.Id],
-                    blockOf[track.Id].Number,
-                    blockOf[track.Id].Colour,
-                    blockOf[track.Id].IsPathBlock,
+                    numberOf[layout.BlockOf(track)],
+                    colourOf[layout.BlockOf(track)],
+                    layout.BlockOf(track).IsPathBlock,
                     Math.Round(track.LengthMetres, DecimalsOfACentimetre),
                     [.. track.Curve.Select(point => new TrackCurvePoint(Answered(point.Location), Answered(point.ArriveTangent), Answered(point.LeaveTangent)))])),
             ],
@@ -88,7 +83,7 @@ internal static class SnapshotRails
                         train.Train.LengthMetres,
                         train.Train.IsTwoHeaded,
                         [.. train.Train.Vehicles.Select(vehicle => new VehicleResponse(vehicle.Id.Id, vehicle.Kind, vehicle.FacesBackwards))],
-                        [.. layout.TimetableOf(train.Train).Select(StopAt)],
+                        [.. layout.TimetableOf(train.Train).Select(station => new TimetableStopResponse(station is null ? null : StopAt(station)))],
                         [
                             .. train.Route.Legs.Select(leg => new LegResponse(
                                 StopAt(leg.From),

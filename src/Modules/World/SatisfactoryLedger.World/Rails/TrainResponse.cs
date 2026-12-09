@@ -6,6 +6,6 @@ internal sealed record TrainResponse(
     double Length,
     bool TwoHeaded,
     IReadOnlyList<VehicleResponse> Vehicles,
-    IReadOnlyList<StopResponse> Stops,
+    IReadOnlyList<TimetableStopResponse> Stops,
     IReadOnlyList<LegResponse> Legs,
     IReadOnlyList<UnpredictableLegResponse> UnpredictableLegs);

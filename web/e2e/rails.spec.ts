@@ -13,11 +13,17 @@ const signal = (page: Page, kind: 'block' | 'path') =>
 
 const toggle = (page: Page) => page.getByRole('button', { name: 'Rail layer' });
 
+const OtherNetworkDashes = '6 4';
+
 const LeafletZoomAnimation = 300;
 
 const LegendGap = 16;
 
 const EmptyCorner = 20;
+
+const EmptySpotTries = 6;
+
+const LeafletHoverThrottle = 50;
 
 const marker = (page: Page, kind: string) => page.locator(`.leaflet-rails-pane path.${kind}`);
 
@@ -39,8 +45,40 @@ async function clearOfTheLegendAndTheFocus(page: Page, row: Locator): Promise<vo
     await page.mouse.up();
     await page.waitForTimeout(LeafletZoomAnimation);
   }
-  await page.mouse.click(map.x + map.width - EmptyCorner, map.y + map.height - EmptyCorner);
+  const [x, y] = await nothingDrawnAt(page, map);
+  await page.mouse.click(x, y);
   await expect(page.locator('.leaflet-tooltip')).toHaveCount(0);
+}
+
+async function nothingDrawnAt(
+  page: Page,
+  map: { x: number; y: number; width: number; height: number },
+): Promise<[number, number]> {
+  const across = Array.from({ length: EmptySpotTries }, (_, i) => i / (EmptySpotTries - 1));
+  const spots = across.flatMap((down) =>
+    across.map((left): [number, number] => [
+      map.x + map.width - EmptyCorner - left * (map.width - 2 * EmptyCorner),
+      map.y + map.height - EmptyCorner - down * (map.height - 2 * EmptyCorner),
+    ]),
+  );
+  for (const [x, y] of spots) {
+    await page.mouse.move(x, y);
+    await page.waitForTimeout(LeafletHoverThrottle);
+    const empty = await page.evaluate(
+      ([x, y]) => {
+        const under = document.elementFromPoint(x, y);
+        return (
+          !!under?.closest('.leaflet-container') &&
+          !under.closest('.leaflet-control-container, .legend, .leaflet-tooltip') &&
+          !under.classList.contains('leaflet-interactive') &&
+          !under.closest('.leaflet-marker-icon')
+        );
+      },
+      [x, y],
+    );
+    if (empty) return [x, y];
+  }
+  throw new Error('No spot on the map with nothing drawn at it');
 }
 
 async function withABufferStopAndASwitch(page: Page): Promise<void> {
@@ -165,9 +203,9 @@ async function withTrains(page: Page): Promise<void> {
         vehicle('5', 'locomotive', true),
       ],
       stops: [
-        { station: station('2147290408'), name: 'Timmersdala' },
-        { station: station('2147384129'), name: 'Tilburg' },
-        { station: station('2147406283'), name: 'Skövde' },
+        { trainStation: { station: station('2147290408'), name: 'Timmersdala' } },
+        { trainStation: { station: station('2147384129'), name: 'Tilburg' } },
+        { trainStation: { station: station('2147406283'), name: 'Skövde' } },
       ],
       legs: [
         {
@@ -201,7 +239,7 @@ async function withTrains(page: Page): Promise<void> {
       length: 16,
       twoHeaded: false,
       vehicles: [vehicle('6', 'locomotive', true)],
-      stops: [{ station: station('2147406283'), name: 'Skövde' }],
+      stops: [{ trainStation: { station: station('2147406283'), name: 'Skövde' } }],
       legs: [],
       unpredictableLegs: [],
     },
@@ -212,8 +250,8 @@ async function withTrains(page: Page): Promise<void> {
       twoHeaded: false,
       vehicles: [vehicle('7', 'locomotive'), vehicle('8', 'freightWagon')],
       stops: [
-        { station: station('2147384129'), name: 'Tilburg' },
-        { station: station('2147406283'), name: 'Skövde' },
+        { trainStation: { station: station('2147384129'), name: 'Tilburg' } },
+        { trainStation: { station: station('2147406283'), name: 'Skövde' } },
       ],
       legs: [
         {
@@ -256,7 +294,7 @@ async function openTrains(page: Page): Promise<void> {
 }
 
 test.describe('the rail layer on the world map', () => {
-  test('draws every track along its curve, on by default, each block in a colour other than the blocks it meets, path blocks hatched, signals facing their way on the right of the track, and its toggle hides them', async ({
+  test('draws every track along its curve, on by default, each block in a colour other than the blocks it meets, path blocks hatched, tracks off the largest rail network with a dashed edge, signals facing their way on the right of the track, and its toggle hides them', async ({
     page,
   }) => {
     await withSignalsAtAStation(page);
@@ -272,6 +310,16 @@ test.describe('the rail layer on the world map', () => {
     await expect(hatching(page)).toHaveCount(1);
     await expect(page.locator('.legend')).toContainText('Track (colour: its block)');
     await expect(page.locator('.legend')).toContainText('Path block (hatched)');
+    const offTheMainLine = page.locator('.leaflet-rails-pane path.track-casing.other-rail-network');
+    await expect(offTheMainLine).toHaveCount(4);
+    await expect(offTheMainLine.first()).toHaveAttribute('stroke-dasharray', OtherNetworkDashes);
+    await expect(offTheMainLine.first()).toHaveAttribute('stroke', '#e0e0e0');
+    await expect(
+      page.locator('.leaflet-rails-pane path.track-casing:not(.other-rail-network)').first(),
+    ).not.toHaveAttribute('stroke-dasharray', /./);
+    await expect(page.locator('.legend')).toContainText(
+      'Track off the largest rail network (light dashed edge)',
+    );
 
     await expect(signal(page, 'path')).toHaveCount(1);
     await expect(signal(page, 'block')).toHaveCount(1);

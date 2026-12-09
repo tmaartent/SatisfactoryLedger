@@ -24,7 +24,7 @@ const train = (
   id: string,
   name: string,
   vehicles: VehicleResponse[],
-  stops: string[],
+  stops: (string | null)[],
   twoHeaded = false,
   unpredictableLegs: UnpredictableLegResponse[] = [],
 ): TrainResponse => ({
@@ -33,7 +33,9 @@ const train = (
   length: vehicles.length * 16,
   twoHeaded,
   vehicles,
-  stops: stops.map((stop) => ({ station: stop.toLowerCase(), name: stop })),
+  stops: stops.map((stop) => ({
+    trainStation: stop === null ? null : { station: stop.toLowerCase(), name: stop },
+  })),
   legs: [],
   unpredictableLegs,
 });
@@ -75,6 +77,10 @@ const coalExpress: TrainResponse = {
 };
 const shunter = train('shunter', 'Shunter', [locomotive('l3')], []);
 const shuttle = train('shuttle', 'Shuttle', [locomotive('l4', true), wagon('w3')], ['Coal Mine']);
+const ghostRun = train('ghost', 'Ghost Run', [locomotive('l5')], ['Coal Mine', null], false, [
+  { from: stop('Coal Mine'), to: null, why: 'noTrainStation' },
+  { from: null, to: stop('Coal Mine'), why: 'noTrainStation' },
+]);
 
 @Component({
   imports: [TrainsTab],
@@ -86,7 +92,7 @@ const shuttle = train('shuttle', 'Shuttle', [locomotive('l4', true), wagon('w3')
   />`,
 })
 class Host {
-  readonly trains = [coalExpress, shunter, shuttle];
+  readonly trains = [coalExpress, shunter, shuttle, ghostRun];
   readonly tracks = tracks;
   readonly chosen = signal<string | null>(null);
   readonly focus = signal<RouteFocus | null>(null);
@@ -116,11 +122,13 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
       'Coal Express',
       'Shunter',
       'Shuttle',
+      'Ghost Run',
     ]);
     expect(pills().map((pill) => pill.style.getPropertyValue('--train'))).toEqual([
       trainColour(0),
       trainColour(1),
       trainColour(2),
+      trainColour(3),
     ]);
     expect(pills().every((pill) => pill.getAttribute('aria-checked') === 'false')).toBe(true);
     expect(element.querySelector('.train')).toBeNull();
@@ -179,6 +187,21 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
       [...element.querySelectorAll('.stops li')].map((stop) => stop.textContent?.trim()),
     ).toEqual(['Coal Mine', 'Copper Hill', 'Steel Works']);
     expect(element.querySelector('.no-route')).toBeNull();
+  });
+
+  it('keeps a stop whose train station is gone in the timetable, named so, and lists its legs not predicted rather than saying it has no route', async () => {
+    const { pick, element } = await render();
+
+    await pick('Ghost Run');
+
+    expect(
+      [...element.querySelectorAll('.stops li')].map((stop) => stop.textContent?.trim()),
+    ).toEqual(['Coal Mine', 'a stop no longer built']);
+    expect(element.querySelector('.stops li.gone')?.textContent?.trim()).toBe(
+      'a stop no longer built',
+    );
+    expect(element.querySelector('.no-route')).toBeNull();
+    expect(element.querySelectorAll('.unpredictable li')).toHaveLength(2);
   });
 
   it('names each leg of the route that is not predicted, and why', async () => {

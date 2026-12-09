@@ -36,7 +36,7 @@
     @if (train.stops.length > 0) {
       <ol class="stops">
         @for (stop of train.stops; track $index) {
-          <li>{{ stop.name }}</li>
+          <li [class.gone]="!stop.trainStation">{{ stopName(stop.trainStation) }}</li>
         }
       </ol>
     }
@@ -86,7 +86,9 @@
     @if (train.stops.length === 0) {
       <p class="no-route muted">No timetable: it has no route.</p>
     } @else if (train.stops.length === 1) {
-      <p class="no-route muted">One stop, at {{ train.stops[0].name }}: it has no route.</p>
+      <p class="no-route muted">
+        One stop, at {{ stopName(train.stops[0].trainStation) }}: it has no route.
+      </p>
     }
   </section>
 }
