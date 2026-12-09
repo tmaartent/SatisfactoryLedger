@@ -258,7 +258,7 @@ A pipe network with no machine or extractor on it, only stations, buffers and pi
 _Avoid_: unfed (a station can feed a network that has nothing built on it yet)
 
 **Head Lift**:
-The height a fluid can rise above what pushes it: a machine's fluid output, an extractor, or a pump. Each has a **design** head lift and a **max** head lift 10% above it (10 m and 11 m for a fluid output or an extractor); up to the design head lift the fluid flows, between the two it is **near the limit**, and above the max it doesn't flow (BR-A22). A pipe whose top is above it is **short of head lift**. A fluid buffer has none of its own: it feeds over a rise only once something else has filled the pipe across it. Gas has none. Not what **reaches** a buildable (BR-A23).
+The height a fluid can rise above what pushes it: a machine's fluid output, an extractor, or a pump. Each has a **design** head lift and a **max** head lift 10% above it (10 m and 11 m for a fluid output or an extractor); up to the design head lift the fluid flows, between the two it is **near the limit**, and above the max it doesn't flow (BR-A22). Each piece fluid is estimated to reach has one **head lift status**: **within head lift** (its top at or under the design head lift), **near the limit**, or **short of head lift** (its top above the max). A fluid buffer has none of its own: it feeds over a rise only once something else has filled the pipe across it. Gas has none. Not what **reaches** a buildable (BR-A23).
 _Avoid_: pressure, reach
 
 **Feed Line**:
