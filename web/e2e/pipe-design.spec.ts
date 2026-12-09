@@ -26,6 +26,8 @@ const kind = (page: Page, title: string) =>
 const markers = (page: Page, title?: string) =>
   page.locator(title ? `.design-risk[title="${title}"]` : '.design-risk');
 
+const needlessMarkers = (page: Page) => page.locator('.needless-part');
+
 async function popupOpens(page: Page, title: string): Promise<Locator> {
   const popup = page.locator('.leaflet-popup', { hasText: title });
   await expect(popup).toHaveCSS('opacity', '1');
@@ -81,8 +83,8 @@ async function nearest(page: Page, to: Locator, title: string): Promise<Locator>
   return all.nth(best);
 }
 
-test.describe('the Pipe design tab (BR-A24)', () => {
-  test("lists the risks by kind, shows the unconnected networks' on the switch, folds a kind open and focuses the map on its piece", async ({
+test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
+  test("lists the risks by kind, shows the unconnected networks' on the switch, folds a kind open and focuses the map on its piece, with the needless parts below", async ({
     page,
   }) => {
     await openPipeDesign(page, pages.pipes);
@@ -94,7 +96,7 @@ test.describe('the Pipe design tab (BR-A24)', () => {
     await expect(pump.locator('summary')).toContainText('· 1');
     await expect(feedPipe.locator('summary')).toContainText('· 45');
     await expect(heap.locator('summary')).toContainText('· 2');
-    await expect(tab(page).locator('summary .dot')).toHaveCount(13);
+    await expect(tab(page).locator('.design-risks summary .dot')).toHaveCount(13);
     await expect(tab(page).locator('.shown')).toHaveText('63 shown.');
     if (phone(page)) await noSidewaysScroll(page);
     await evidence(page, 'pipe-design-tab', tab(page));
@@ -105,6 +107,19 @@ test.describe('the Pipe design tab (BR-A24)', () => {
     await expect(markers(page)).toHaveCount(64);
     await unconnected.uncheck();
     await expect(tab(page).locator('.shown')).toHaveText('63 shown.');
+
+    const needless = tab(page).locator('.needless-parts');
+    const liftsNothing = kind(page, 'A pump that lifts nothing');
+    await expect(tab(page).getByRole('heading', { name: 'Needless parts' })).toBeVisible();
+    await expect(needless.locator('details')).toHaveCount(2);
+    await expect(kind(page, 'A pump on a gas line').locator('summary')).toContainText('· 0');
+    await expect(liftsNothing.locator('summary')).toContainText('· 1');
+    await liftsNothing.locator('summary strong').click();
+    await expect(liftsNothing.locator('.about').first()).toContainText('Pipeline Manual, p. 7.');
+    await expect(liftsNothing.locator('li')).toContainText('room left without it: 8 m');
+    await needless.scrollIntoViewIfNeeded();
+    await evidence(page, 'needless-parts', needless);
+    await liftsNothing.locator('summary strong').click();
 
     await pump.locator('summary strong').click();
     await expect(pump.locator('.about').first()).toBeVisible();
@@ -132,7 +147,7 @@ test.describe('the Pipe design tab (BR-A24)', () => {
     });
     await page.route(`**${designRisks}`, (route) => route.fulfill({ json: body }));
     await openPipeDesign(page, pages.map);
-    const quiet = tab(page).locator('details.quiet');
+    const quiet = tab(page).locator('.design-risks details.quiet');
     const notChecked = kind(page, 'Buffers in a row');
 
     await expect(quiet).toHaveCount(11);
@@ -142,7 +157,7 @@ test.describe('the Pipe design tab (BR-A24)', () => {
     await evidence(page, 'kinds-greyed', tab(page));
   });
 
-  test("puts a marker per risk on the map in its kind's colour, without an unticked kind's, only while the tab is open", async ({
+  test("puts a marker per risk on the map in its kind's colour, without an unticked kind's, a needless part's in a calmer colour, only while the tab is open", async ({
     page,
   }) => {
     await openPipeDesign(page, pages.pipes);
@@ -153,6 +168,9 @@ test.describe('the Pipe design tab (BR-A24)', () => {
     const heapColour = await kind(page, heap)
       .locator('summary .dot')
       .evaluate((element) => getComputedStyle(element).backgroundColor);
+    const calmColour = await kind(page, 'A pump that lifts nothing')
+      .locator('summary .dot')
+      .evaluate((element) => getComputedStyle(element).backgroundColor);
 
     await feedPipe.uncheck();
     await expect(markers(page, 'A feed pipe below the input')).toHaveCount(0);
@@ -161,6 +179,8 @@ test.describe('the Pipe design tab (BR-A24)', () => {
     await uncoverTheMap(page);
 
     await expect(markers(page)).toHaveCount(63);
+    await expect(needlessMarkers(page)).toHaveCount(1);
+    await expect(needlessMarkers(page).locator('span')).toHaveCSS('background-color', calmColour);
     await expect(markers(page, 'A pump without power').locator('span')).toHaveCSS(
       'background-color',
       colour,
@@ -174,6 +194,7 @@ test.describe('the Pipe design tab (BR-A24)', () => {
     await evidence(page, 'risk-markers', page.locator('.map'));
     await open(page, 'Info');
     await expect(markers(page)).toHaveCount(0);
+    await expect(needlessMarkers(page)).toHaveCount(0);
   });
 
   test("opens a marker's popup with the kind, the piece, the machines and the numbers, and sets two risks on one pipe side by side", async ({

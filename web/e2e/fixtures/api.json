@@ -15995,6 +15995,27 @@
             "checked": true,
             "notCheckedBecause": null
           }
+        ],
+        "needlessParts": [],
+        "needlessKinds": [
+          {
+            "kind": "pumpThatLiftsNothing",
+            "title": "A pump that lifts nothing",
+            "summary": "Pumps don't add flow, and head lift doesn't stack: without this pump the fluid still reaches every pipe past it. A valve stops backflow without power.",
+            "pages": "p. 7",
+            "count": 0,
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "pumpOnAGasLine",
+            "title": "A pump on a gas line",
+            "summary": "Gas has no head lift, so a pump on it does nothing but draw power.",
+            "pages": "p. 5",
+            "count": 0,
+            "checked": true,
+            "notCheckedBecause": null
+          }
         ]
       }
     },
@@ -28685,6 +28706,57 @@
             "summary": "A branch that climbs over a heap and comes back down is served after a branch that stays lower: when the supply runs short, its machines get what's left. Built on purpose, as the manual's \"Overflow Junction\" with \"a heap about 8 m tall\", that's a priority circuit; a lower heap gives the same priority by accident.",
             "pages": "p. 17",
             "count": 2,
+            "checked": true,
+            "notCheckedBecause": null
+          }
+        ],
+        "needlessParts": [
+          {
+            "kind": "pumpThatLiftsNothing",
+            "piece": "Persistent_Level:PersistentLevel.Build_PipelinePump_C_2147107337",
+            "position": {
+              "x": -2965.8284375,
+              "y": -835.5290625,
+              "z": -13.595687255859374
+            },
+            "machines": [
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_WaterPump_C_2147115536",
+                "className": "Build_WaterPump_C",
+                "recipe": null
+              },
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_Packager_C_2147110202",
+                "className": "Build_Packager_C",
+                "recipe": "Recipe_PackagedWater_C"
+              }
+            ],
+            "unconnected": false,
+            "numbers": [
+              {
+                "name": "room left without it",
+                "value": 8,
+                "unit": "m"
+              }
+            ]
+          }
+        ],
+        "needlessKinds": [
+          {
+            "kind": "pumpThatLiftsNothing",
+            "title": "A pump that lifts nothing",
+            "summary": "Pumps don't add flow, and head lift doesn't stack: without this pump the fluid still reaches every pipe past it. A valve stops backflow without power.",
+            "pages": "p. 7",
+            "count": 1,
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "pumpOnAGasLine",
+            "title": "A pump on a gas line",
+            "summary": "Gas has no head lift, so a pump on it does nothing but draw power.",
+            "pages": "p. 5",
+            "count": 0,
             "checked": true,
             "notCheckedBecause": null
           }

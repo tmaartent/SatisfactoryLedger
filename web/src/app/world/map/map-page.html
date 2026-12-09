@@ -165,10 +165,22 @@
           />
           Show unconnected networks (no machine on them yet)
         </label>
-        @for (group of designRiskGroups(); track group.kind.kind) {
-          <details [class.quiet]="group.risks.length === 0">
+        <div class="design-risks">
+          @for (group of designRiskGroups(); track group.kind.kind) {
+            <ng-container *ngTemplateOutlet="kindGroup; context: { $implicit: group }" />
+          }
+        </div>
+        <h3>Needless parts</h3>
+        <p class="muted">What the Pipeline Manual says does nothing where it's built.</p>
+        <div class="needless-parts">
+          @for (group of needlessPartGroups(); track group.kind.kind) {
+            <ng-container *ngTemplateOutlet="kindGroup; context: { $implicit: group }" />
+          }
+        </div>
+        <ng-template #kindGroup let-group>
+          <details [class.quiet]="group.parts.length === 0">
             <summary>
-              @if (group.risks.length > 0) {
+              @if (group.parts.length > 0) {
                 <input
                   type="checkbox"
                   aria-label="Show on the map"
@@ -177,13 +189,10 @@
                   (change)="toggleOnTheMap(group.kind.kind)"
                 />
               }
-              <span
-                class="dot"
-                [style.background-color]="designRiskLooks[group.kind.kind].colour"
-              ></span>
+              <span class="dot" [style.background-color]="colourOf(group.kind.kind)"></span>
               <strong>{{ group.kind.title }}</strong>
               <span class="muted"
-                >· {{ group.kind.checked ? group.risks.length : 'not checked' }}</span
+                >· {{ group.kind.checked ? group.parts.length : 'not checked' }}</span
               >
             </summary>
             <p class="about">
@@ -194,28 +203,28 @@
               <p class="about">{{ reason }}</p>
             }
             <ul>
-              @for (risk of group.risks; track $index) {
+              @for (part of group.parts; track $index) {
                 <li>
                   <a
                     [routerLink]="[]"
-                    [queryParams]="{ focus: risk.piece }"
+                    [queryParams]="{ focus: part.piece }"
                     queryParamsHandling="merge"
-                    >{{ pieceName(risk.piece) }}</a
+                    >{{ pieceName(part.piece) }}</a
                   >
-                  <span class="muted"> · {{ machineSummary(risk.machines) }}</span>
+                  <span class="muted"> · {{ machineSummary(part.machines) }}</span>
                   <div>
-                    @for (number of risk.numbers; track number.name; let last = $last) {
+                    @for (number of part.numbers; track number.name; let last = $last) {
                       {{ numberText(number) }}{{ last ? '' : ' · ' }}
                     }
-                    @if (risk.placement; as placement) {
-                      <span class="muted"> · {{ placementTexts[placement] }}</span>
+                    @if (part.placement; as placement) {
+                      <span class="muted"> · {{ placementText(placement) }}</span>
                     }
                   </div>
                 </li>
               }
             </ul>
           </details>
-        }
+        </ng-template>
       } @else {
         <mat-progress-bar mode="indeterminate" />
       }
