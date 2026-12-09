@@ -178,6 +178,93 @@ The port a drone takes its fuel from: its home port when fuel is in that port's 
 **No drone refuels here**:
 A drone port with fuel in its slot where no drone refuels: it burns none of that fuel, and a line that brings it backs up. A state of its own, not a burn rate of 0 (decided 2026-11-26).
 
+## Rail network
+
+**Rail layout**:
+A snapshot's tracks, signals, train stations and trains, as read from its save: kept next to the **world graph**, not in it, since a track moves no items by itself (decided 2026-12-09). Never changed after import.
+
+**Rail network**:
+Every **track** joined to the others, the tracks built into train stations and platforms included. A world can hold several; each is checked on its own.
+
+**Unused rail network**:
+A **rail network** that no train's **timetable** stops on: abandoned or still being built. Its design risks are found, but shown only when asked for, as for an **unconnected** pipe network.
+
+**Track**:
+One piece of track as built, between its two **track ends**, with its **curve**.
+_Avoid_: rail, segment, section
+
+**Track end**:
+One of a track's two ends, joined to the track ends it meets.
+
+**Switch**:
+A track end joined to more than one track.
+
+**Buffer stop**:
+The building that closes a track end.
+
+**Dead end** (of track):
+A track end joined to nothing and closed by no **buffer stop**. A design risk, not a part. Two such ends within 1 m of each other are one risk, **not joined**, instead of two dead ends.
+
+**Junction**:
+Where tracks split, join or cross.
+_Avoid_: crossing (the belt floor's)
+
+**Turning loop**:
+A loop of track a train turns round in.
+_Avoid_: loop (the flow's)
+
+**Block signal / Path signal**:
+The game's two signals. A signal **faces** the block it lets trains into.
+
+**Block**:
+The track between signals: a train enters it only when no other train is in it. Worked out from the signals, since the save doesn't keep it. A switch doesn't split a block.
+
+**Path block**:
+A **block** a **path signal** lets trains into.
+
+**Signal error**:
+What the game shows on every signal into a **block** it judges wrong: *no exit signal*, *contains loop*, *mixed entry signals*, *contains station*, or a signal with *missing connections*. Trains stop at a signal in error. The save doesn't keep it, so we work it out; each is a design risk.
+
+**Ring of blocks**:
+**Blocks**, each leading into the next, that come back to the first. Only blocks a train can stop in count, not **path blocks**.
+_Avoid_: loop (the flow's), roundabout
+
+**Two-way track**:
+Track a train may run either way: signals face both ways along it, or there are none.
+
+**Train station**:
+The named building a **timetable** stops at. Not every **Station** is one: a freight platform is a Station in the flow, and a **platform** of a train station on the rails.
+
+**Platform**:
+A freight, fluid or empty platform built onto a **train station**, in a row.
+
+**Train**:
+Its **locomotives** and **freight wagons** in order, each facing one way, and its **timetable**. Part of the **rail layout**: we don't read where it is.
+_Avoid_: consist
+
+**Train length**:
+16 m per locomotive or wagon (the wiki's; the save doesn't keep it).
+
+**Timetable**:
+A train's **stops** in order, each at a **train station**.
+
+**Route** (of a train):
+The tracks a train takes from one **stop** of its **timetable** to the next, last to first included: the shortest, with 100 m added per **train station** passed, as the game chooses. Worked out from the layout; a leg the game's tie-breaks don't settle is **unpredictable** and left out. Not where the train is now.
+
+**Room**:
+The length along a train's **route** from a signal to the next place it may stop: a signal, or its own stop. A train longer than the room leaves its tail behind the signal.
+
+**Passing siding**:
+Two tracks side by side between two **switches** on otherwise **two-way track**, where a train waits for an oncoming one to pass.
+_Avoid_: crossing (the belt floor's), passing loop
+
+**Wait cycle**:
+**Blocks**, each one where some train's **route** may stop waiting to enter the next, that come back to the first, with enough trains on those routes to hold every one at once: they would wait on each other for ever. Two trains meeting head-on are the smallest.
+_Avoid_: deadlock (the outcome, not the pattern)
+
+**Two-headed train**:
+A train with a locomotive facing each way, so it can drive either way. Only such a train turns round without a **turning loop**.
+
 ## Factories
 
 **Factory**:
@@ -251,7 +338,7 @@ Whether a snapshot's analysis is ready: *pending* until it's computed, *ready*, 
 Something the analysis reports about a snapshot, with where it stands in the game: every machine and why one runs below 100%, a bottleneck, unused supply, or a source of unknown rate and how long its stock lasts (BR-A9, BR-A11 to A13).
 
 **Design Risk**:
-A pattern in a pipe network that the Pipeline Manual advises against: one that will fail, or a **needless part**. Named by a title, a summary of the manual's advice and its page, whether or not it fails in this snapshot. Not a **Finding**: a finding says how the snapshot runs.
+A pattern in a pipe network or a **rail network** that will fail, or a **needless part**, whether or not it fails in this snapshot. Named by a title and a summary of its source's advice: for a pipe network the Pipeline Manual and its page, for a rail network the game's own signal error or the wiki's page. Not a **Finding**: a finding says how the snapshot runs.
 
 **Needless Part**:
 A design risk whose part does nothing where it's built: it costs a build or power and changes nothing about how the network runs, like a pump on a gas line, or a pump the fluid reaches past without, within the design **head lift**. Minor, since nothing fails, but still a design risk: one more part to build, power and get wrong.
