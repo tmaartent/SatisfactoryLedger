@@ -65,6 +65,43 @@ internal static class PipeTestWorld
             .ToHashSet(StringComparer.Ordinal);
     }
 
+    public const string Nitrogen = "Desc_NitrogenGas_C";
+
+    public static SnapshotDocument EmptiedAndFed(string sign, params string[] fluids)
+    {
+        IReadOnlySet<string> network = Network(sign);
+        Dictionary<string, BuildableDocument> byId = Document.Buildables.ToDictionary(buildable => buildable.Id, StringComparer.Ordinal);
+        List<ConnectionDocument> feeding =
+        [
+            .. Document.Connections.Where(connection => network.Contains(connection.To) && !network.Contains(connection.From)
+                && byId[connection.From].Role is BuildableDocumentRole.Provider or BuildableDocumentRole.Machine),
+        ];
+        BuildableDocument extractor = Assert.Single(Document.Buildables, buildable => buildable.ClassName == "Build_WaterPump_C"
+            && feeding.Any(connection => connection.From == buildable.Id));
+        ConnectionDocument first = feeding.First(connection => connection.From == extractor.Id);
+        List<BuildableDocument> extractors =
+        [
+            .. fluids.Select((fluid, index) => extractor with { Id = $"{extractor.Id}_{index}", Resource = fluid, Node = null }),
+        ];
+
+        return Document with
+        {
+            Fluids = [.. Document.Fluids, Nitrogen],
+            Gases = [.. Document.Gases ?? [], Nitrogen],
+            Buildables =
+            [
+                .. Document.Buildables.Where(buildable => !feeding.Any(connection => connection.From == buildable.Id))
+                    .Select(buildable => network.Contains(buildable.Id) ? buildable with { Contents = null } : buildable),
+                .. extractors,
+            ],
+            Connections =
+            [
+                .. Document.Connections.Where(connection => !feeding.Contains(connection)),
+                .. extractors.Select(extractor => first with { From = extractor.Id }),
+            ],
+        };
+    }
+
     private static IEnumerable<PositionDocument> PointsOf(IReadOnlySet<string> network, Dictionary<string, BuildableDocument> byId) =>
     [
         .. network.SelectMany(id => PointsOf(byId[id])),

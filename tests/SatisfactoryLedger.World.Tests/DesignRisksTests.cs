@@ -102,6 +102,38 @@ public class DesignRisksTests
         Assert.DoesNotContain(SnapshotDesignRisks.For(gas).Risks, risk => risk.Kind == DesignRiskKind.BuffersInARow && network.Contains(risk.Piece));
     }
 
+    [Fact]
+    public void An_empty_network_fed_a_gas_is_a_gas_line_so_only_a_gas_line_s_own_kind_is_reported_on_it()
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Network("20 wrong");
+
+        DesignRisksResponse report = SnapshotDesignRisks.For(PipeTestWorld.EmptiedAndFed("20 wrong", PipeTestWorld.Nitrogen));
+
+        Assert.Equal([DesignRiskKind.BufferOnAGasLine], KindsOn(network, report));
+    }
+
+    [Fact]
+    public void An_empty_network_fed_both_a_gas_and_a_liquid_counts_as_a_gas_line()
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Network("20 wrong");
+
+        DesignRisksResponse report = SnapshotDesignRisks.For(PipeTestWorld.EmptiedAndFed("20 wrong", PipeTestWorld.Nitrogen, "Desc_Water_C"));
+
+        Assert.Equal([DesignRiskKind.BufferOnAGasLine], KindsOn(network, report));
+    }
+
+    [Theory]
+    [InlineData("Desc_Water_C")]
+    [InlineData]
+    public void An_empty_network_fed_a_liquid_or_nothing_is_a_liquid_line(params string[] fluids)
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Network("6 Wrong");
+
+        DesignRisksResponse report = SnapshotDesignRisks.For(PipeTestWorld.EmptiedAndFed("6 Wrong", fluids));
+
+        Assert.Contains(report.Risks, risk => risk.Kind == DesignRiskKind.PumpWithoutPower && network.Contains(risk.Piece));
+    }
+
     [Theory]
     [InlineData("10 wrong", true)]
     [InlineData("10 right", false)]
@@ -406,6 +438,9 @@ public class DesignRisksTests
 
         Assert.Throws<InvalidOperationException>(() => SnapshotDesignRisks.For(placeless));
     }
+
+    private static List<DesignRiskKind> KindsOn(IReadOnlySet<string> network, DesignRisksResponse report) =>
+        [.. report.Risks.Where(risk => network.Contains(risk.Piece)).Select(risk => risk.Kind).Distinct()];
 
     private static SnapshotDocument ImportedInVersion15() => PipeTestWorld.Document with
     {
