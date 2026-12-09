@@ -56,6 +56,9 @@ const AboveBuildingsBelowMarkers = '450';
 const Casing = '#111111';
 const CasingWeight = 7;
 const TrackWeight = 4;
+const LargestRailNetwork = 0;
+const OtherNetworkDashes = '6 4';
+const OtherNetworkCasing = '#e0e0e0';
 const Hatching = '2 5';
 const SignalSize = 18;
 const SignalBesideTrack = 8;
@@ -179,7 +182,13 @@ export class RailLayer {
       weight: CasingWeight,
       opacity: onRoute ? 0.9 : OffRoute.casing,
       interactive: false,
-      className: 'track-casing',
+      ...(track.railNetwork === LargestRailNetwork
+        ? { className: 'track-casing' }
+        : {
+            className: 'track-casing other-rail-network',
+            color: OtherNetworkCasing,
+            dashArray: OtherNetworkDashes,
+          }),
     }).addTo(this.tracks);
     const drawn = L.polyline(line, {
       ...look,

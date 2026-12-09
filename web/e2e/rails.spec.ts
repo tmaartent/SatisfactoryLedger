@@ -13,6 +13,8 @@ const signal = (page: Page, kind: 'block' | 'path') =>
 
 const toggle = (page: Page) => page.getByRole('button', { name: 'Rail layer' });
 
+const OtherNetworkDashes = '6 4';
+
 const LeafletZoomAnimation = 300;
 
 const LegendGap = 16;
@@ -292,7 +294,7 @@ async function openTrains(page: Page): Promise<void> {
 }
 
 test.describe('the rail layer on the world map', () => {
-  test('draws every track along its curve, on by default, each block in a colour other than the blocks it meets, path blocks hatched, signals facing their way on the right of the track, and its toggle hides them', async ({
+  test('draws every track along its curve, on by default, each block in a colour other than the blocks it meets, path blocks hatched, tracks off the largest rail network with a dashed edge, signals facing their way on the right of the track, and its toggle hides them', async ({
     page,
   }) => {
     await withSignalsAtAStation(page);
@@ -308,6 +310,16 @@ test.describe('the rail layer on the world map', () => {
     await expect(hatching(page)).toHaveCount(1);
     await expect(page.locator('.legend')).toContainText('Track (colour: its block)');
     await expect(page.locator('.legend')).toContainText('Path block (hatched)');
+    const offTheMainLine = page.locator('.leaflet-rails-pane path.track-casing.other-rail-network');
+    await expect(offTheMainLine).toHaveCount(4);
+    await expect(offTheMainLine.first()).toHaveAttribute('stroke-dasharray', OtherNetworkDashes);
+    await expect(offTheMainLine.first()).toHaveAttribute('stroke', '#e0e0e0');
+    await expect(
+      page.locator('.leaflet-rails-pane path.track-casing:not(.other-rail-network)').first(),
+    ).not.toHaveAttribute('stroke-dasharray', /./);
+    await expect(page.locator('.legend')).toContainText(
+      'Track off the largest rail network (light dashed edge)',
+    );
 
     await expect(signal(page, 'path')).toHaveCount(1);
     await expect(signal(page, 'block')).toHaveCount(1);

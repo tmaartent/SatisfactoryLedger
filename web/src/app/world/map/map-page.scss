@@ -154,6 +154,11 @@
       box-shadow: 0 0 0 1.5px #111;
     }
 
+    &.other-rail-network {
+      box-shadow: none;
+      outline: 1.5px dashed #e0e0e0;
+    }
+
     &.path-block {
       background-image: repeating-linear-gradient(90deg, transparent 0 2px, #111 2px 5px);
     }
