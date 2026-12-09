@@ -193,7 +193,7 @@ async function render(
     run('run-2', '2026-11-25T14:30:00Z', 1),
     run('run-1', '2026-11-24T09:05:00Z'),
   ],
-  rails: RailsResponse = { holdsRails: true, tracks: [] },
+  rails: RailsResponse = { holdsRails: true, tracks: [], signals: [] },
 ) {
   const answers = new Map<unknown, unknown>([
     [
@@ -563,16 +563,21 @@ describe('the world map of a snapshot', () => {
       expect(toggle(element)?.getAttribute('aria-pressed')).toBe('false');
     });
 
-    it('names the tracks in the legend, coloured by their rail network', async () => {
+    it('names the tracks in the legend, coloured by their block, path blocks hatched, and both signals', async () => {
       const { element } = await render('s1');
 
-      expect(element.querySelector('.legend')?.textContent).toContain('Track');
+      const legend = element.querySelector('.legend')?.textContent;
+      expect(legend).toContain('Track (colour: its block)');
+      expect(legend).toContain('Path block (hatched)');
+      expect(legend).toContain('Block signal');
+      expect(legend).toContain('Path signal');
     });
 
     it("says a snapshot imported before rails were read doesn't hold the rails, with no toggle", async () => {
       const { element } = await render('s1', null, undefined, undefined, undefined, {
         holdsRails: false,
         tracks: [],
+        signals: [],
       });
 
       expect(toggle(element)).toBeNull();

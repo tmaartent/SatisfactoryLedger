@@ -103,8 +103,28 @@
         </div>
         @if (holdsRails() === true) {
           <div>
-            <span class="line track" [style.background]="firstRailNetworkColour"></span>Track
-            (colour: its rail network)
+            <span class="line track" [style.background]="firstBlockColour"></span>Track (colour: its
+            block)
+          </div>
+          <div>
+            <span class="line track path-block" [style.background-color]="firstBlockColour"></span
+            >Path block (hatched)
+          </div>
+          <div>
+            <svg class="signal-key" width="12" height="12" viewBox="0 0 16 16" aria-hidden="true">
+              <polygon
+                points="1,1 15,8 1,15"
+                fill="#fafafa"
+                stroke="#000"
+                stroke-width="1.5"
+              /></svg
+            >Block signal, facing the block it lets trains into
+          </div>
+          <div>
+            <svg class="signal-key" width="12" height="12" viewBox="0 0 16 16" aria-hidden="true">
+              <polygon points="1,1 15,8 1,15" fill="#ffb300" stroke="#000" stroke-width="1.5" />
+              <circle cx="6" cy="8" r="2.4" fill="#000" /></svg
+            >Path signal
           </div>
         } @else if (holdsRails() === false) {
           <div class="no-rails">This snapshot doesn't hold the rails</div>

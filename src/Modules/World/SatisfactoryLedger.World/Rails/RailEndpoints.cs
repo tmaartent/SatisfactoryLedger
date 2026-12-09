@@ -15,8 +15,9 @@ internal static class RailEndpoints
         world.MapGet("/snapshots/{id:guid}/rails", GetAsync)
             .WithName("GetRails")
             .WithSummary("A snapshot's rail layout, as the world map draws it")
-            .WithDescription("Every track with its curve, its length and the rail network it belongs to, worked out on request from the stored snapshot. "
-                + "Positions and tangents are in metres. A snapshot imported before rails were read doesn't hold the rails, and answers so with no tracks.");
+            .WithDescription("Every track with its curve, its length, the rail network and the block it belongs to and whether that is a path block, "
+                + "and every signal with its kind, where it stands and the way it faces, worked out on request from the stored snapshot. "
+                + "Positions and tangents are in metres. A snapshot imported before rails were read doesn't hold the rails, and answers so with no tracks and no signals.");
 
         return world;
     }

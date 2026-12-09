@@ -20906,6 +20906,8 @@
           {
             "id": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147427751",
             "railNetwork": 0,
+            "block": 0,
+            "pathBlock": false,
             "lengthMetres": 16,
             "curve": [
               {
@@ -20947,6 +20949,8 @@
           {
             "id": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147409099",
             "railNetwork": 0,
+            "block": 0,
+            "pathBlock": false,
             "lengthMetres": 16,
             "curve": [
               {
@@ -20988,6 +20992,8 @@
           {
             "id": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147387473",
             "railNetwork": 0,
+            "block": 0,
+            "pathBlock": false,
             "lengthMetres": 16,
             "curve": [
               {
@@ -21029,6 +21035,8 @@
           {
             "id": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147385645",
             "railNetwork": 0,
+            "block": 0,
+            "pathBlock": false,
             "lengthMetres": 16,
             "curve": [
               {
@@ -21067,7 +21075,8 @@
               }
             ]
           }
-        ]
+        ],
+        "signals": []
       }
     },
     "GET /api/v1/world/snapshots/01a25715-09b6-774f-b409-27b09b680643": {
@@ -89159,6 +89168,8 @@
           {
             "id": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147406280",
             "railNetwork": 2,
+            "block": 2,
+            "pathBlock": false,
             "lengthMetres": 16,
             "curve": [
               {
@@ -89200,6 +89211,8 @@
           {
             "id": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147401921",
             "railNetwork": 2,
+            "block": 2,
+            "pathBlock": false,
             "lengthMetres": 16,
             "curve": [
               {
@@ -89241,6 +89254,8 @@
           {
             "id": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147384128",
             "railNetwork": 1,
+            "block": 1,
+            "pathBlock": false,
             "lengthMetres": 16,
             "curve": [
               {
@@ -89282,6 +89297,8 @@
           {
             "id": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147380557",
             "railNetwork": 1,
+            "block": 1,
+            "pathBlock": false,
             "lengthMetres": 16,
             "curve": [
               {
@@ -89323,6 +89340,8 @@
           {
             "id": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147290407",
             "railNetwork": 0,
+            "block": 0,
+            "pathBlock": false,
             "lengthMetres": 16,
             "curve": [
               {
@@ -89364,6 +89383,8 @@
           {
             "id": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147287543",
             "railNetwork": 0,
+            "block": 0,
+            "pathBlock": false,
             "lengthMetres": 16,
             "curve": [
               {
@@ -89402,7 +89423,8 @@
               }
             ]
           }
-        ]
+        ],
+        "signals": []
       }
     }
   }

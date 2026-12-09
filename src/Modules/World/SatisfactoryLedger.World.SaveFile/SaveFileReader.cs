@@ -157,7 +157,7 @@ public static class SaveFileReader
         };
     }
 
-    private static SavedRails RailsOf(Dictionary<string, ComponentObject> byPath)
+    internal static SavedRails RailsOf(Dictionary<string, ComponentObject> byPath)
     {
         List<ActorObject> tracks = [.. byPath.Values.OfType<ActorObject>().Where(actor => RailClasses.IsTrack(ShortName(actor.TypePath)))];
         HashSet<string> trackPaths = new(tracks.Select(track => track.ObjectReference.PathName), StringComparer.Ordinal);
@@ -191,9 +191,28 @@ public static class SaveFileReader
             }
         }
 
+        IEnumerable<TrackEnd> EndsOf(ActorObject signal, string property) =>
+            signal.Properties.OfType<ArrayProperty>().FirstOrDefault(candidate => candidate.Name == property)?.Property is ArrayObjectProperty connections
+                ? connections.Values.Select(reference => EndOf(reference.PathName)).OfType<TrackEnd>()
+                : [];
+
         return new SavedRails(
             [.. tracks.Select(track => new SavedTrack(BuildableId.Of(track.ObjectReference.PathName), CurveOf(track) ?? []))],
-            joins);
+            joins)
+        {
+            Signals =
+            [
+                .. byPath.Values.OfType<ActorObject>()
+                    .Select(actor => (Actor: actor, Kind: RailClasses.SignalKindOf(ShortName(actor.TypePath))))
+                    .Where(signal => signal.Kind is not null)
+                    .Select(signal => new Signal(
+                        BuildableId.Of(signal.Actor.ObjectReference.PathName),
+                        signal.Kind!.Value,
+                        [.. EndsOf(signal.Actor, "mGuardedConnections")],
+                        [.. EndsOf(signal.Actor, "mObservedConnections")],
+                        signal.Actor.Properties.OfType<BoolProperty>().Any(property => property.Name == "mIsBiDirectional" && property.Value != 0))),
+            ],
+        };
     }
 
     private static List<SavedSign> SignsOf(IEnumerable<ComponentObject> objects)

@@ -8,6 +8,8 @@ internal sealed class RailLayoutBuilder
 
     private readonly List<TrackJoin> joins = [];
 
+    private readonly List<Signal> signals = [];
+
     private double nextX;
 
     public RailLayoutBuilder Track(string id, double metres = 100)
@@ -41,5 +43,13 @@ internal sealed class RailLayoutBuilder
         return this;
     }
 
-    public RailLayout Build() => new(tracks, joins);
+    public RailLayoutBuilder Signal(string id, SignalKind kind, string guarded, string observed, bool twoWay = false)
+    {
+        TrackJoin join = joins.Single(join => (join.A.Track.Id, join.B.Track.Id) == (guarded, observed) || (join.A.Track.Id, join.B.Track.Id) == (observed, guarded));
+        TrackEnd EndOf(string track) => join.A.Track.Id == track ? join.A : join.B;
+        signals.Add(new Signal(BuildableId.Of(id), kind, [EndOf(guarded)], [EndOf(observed)], twoWay));
+        return this;
+    }
+
+    public RailLayout Build() => new(tracks, joins, signals);
 }

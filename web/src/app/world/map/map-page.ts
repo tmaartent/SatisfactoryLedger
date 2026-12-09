@@ -48,7 +48,7 @@ import {
   pipeDesignLooks,
 } from '../design-risks/design-risk-list';
 import { PipeDesignTab } from '../design-risks/pipe-design-tab';
-import { RailLayer, railNetworkColour } from '../rails/rail-layer';
+import { RailLayer, blockColour } from '../rails/rail-layer';
 import { DesignRiskKind } from '../../api/models/design-risk-kind';
 import { nodeKey, nodeKinds, Purities, shownNodes } from './node-filter';
 import { CatalogNames } from '../../shared/catalog-names';
@@ -169,7 +169,7 @@ export class MapPage {
   });
   protected readonly holdsRails = computed(() => loaded(this.rails)?.holdsRails);
   protected readonly showsRails = signal(true);
-  protected readonly firstRailNetworkColour = railNetworkColour(0);
+  protected readonly firstBlockColour = blockColour(0);
   protected readonly showUnconnectedRisks = signal(false);
   protected readonly unticked = signal<ReadonlySet<DesignRiskKind>>(new Set());
   protected readonly riskListing = computed(() =>
