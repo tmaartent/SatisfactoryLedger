@@ -27,13 +27,14 @@ async function withSignalsAtAStation(page: Page): Promise<void> {
   const rails = `/api/v1/world/snapshots/${pipes}/rails`;
   const answers: Record<string, { body: unknown }> = recorded.answers;
   const body: {
-    tracks: { id: string; block: number; pathBlock: boolean }[];
+    tracks: { id: string; block: number; blockColour: number; pathBlock: boolean }[];
     signals: unknown[];
   } = JSON.parse(JSON.stringify(answers[`GET ${rails}`].body));
   Object.assign(
     body.tracks.find((track) => track.id === pathBlockTrack)!,
     {
       block: 3,
+      blockColour: 1,
       pathBlock: true,
     },
   );
@@ -57,7 +58,7 @@ async function withSignalsAtAStation(page: Page): Promise<void> {
 }
 
 test.describe('the rail layer on the world map', () => {
-  test('draws every track along its curve, on by default, each block in its own colour, path blocks hatched, signals facing their way on the right of the track, and its toggle hides them', async ({
+  test('draws every track along its curve, on by default, each block in a colour other than the blocks it meets, path blocks hatched, signals facing their way on the right of the track, and its toggle hides them', async ({
     page,
   }) => {
     await withSignalsAtAStation(page);
@@ -69,7 +70,7 @@ test.describe('the rail layer on the world map', () => {
     const colours = await tracks(page).evaluateAll((paths) =>
       paths.map((path) => path.getAttribute('stroke')),
     );
-    expect(new Set(colours).size).toBe(4);
+    expect(new Set(colours).size).toBe(2);
     await expect(hatching(page)).toHaveCount(1);
     await expect(page.locator('.legend')).toContainText('Track (colour: its block)');
     await expect(page.locator('.legend')).toContainText('Path block (hatched)');

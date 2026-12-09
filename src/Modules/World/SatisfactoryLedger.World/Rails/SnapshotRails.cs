@@ -12,6 +12,8 @@ internal static class SnapshotRails
 
     private const int DecimalsOfAHeading = 3;
 
+    private const int BlockPalette = 8;
+
     public static RailsResponse For(SnapshotDocument snapshot)
     {
         if (snapshot.Rails is not { } rails)
@@ -23,9 +25,10 @@ internal static class SnapshotRails
         Dictionary<BuildableId, int> networkOf = layout.Networks
             .SelectMany((network, number) => network.Tracks.Select(track => (track.Id, number)))
             .ToDictionary(entry => entry.Id, entry => entry.number);
-        Dictionary<BuildableId, (int Number, bool IsPathBlock)> blockOf = layout.Networks
+        IReadOnlyDictionary<Block, int> colourOf = layout.BlockColours(BlockPalette);
+        Dictionary<BuildableId, (int Number, int Colour, bool IsPathBlock)> blockOf = layout.Networks
             .SelectMany(network => network.Blocks)
-            .SelectMany((block, number) => block.Tracks.Select(track => (track.Id, Block: (number, block.IsPathBlock))))
+            .SelectMany((block, number) => block.Tracks.Select(track => (track.Id, Block: (number, colourOf[block], block.IsPathBlock))))
             .ToDictionary(entry => entry.Id, entry => entry.Block);
 
         return new RailsResponse(
@@ -35,6 +38,7 @@ internal static class SnapshotRails
                     track.Id.Id,
                     networkOf[track.Id],
                     blockOf[track.Id].Number,
+                    blockOf[track.Id].Colour,
                     blockOf[track.Id].IsPathBlock,
                     Math.Round(track.LengthMetres, DecimalsOfACentimetre),
                     [.. track.Curve.Select(point => new TrackCurvePoint(Answered(point.Location), Answered(point.ArriveTangent), Answered(point.LeaveTangent)))])),

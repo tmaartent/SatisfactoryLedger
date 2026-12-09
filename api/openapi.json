@@ -4766,6 +4766,7 @@
           "id",
           "railNetwork",
           "block",
+          "blockColour",
           "pathBlock",
           "lengthMetres",
           "curve"
@@ -4780,6 +4781,10 @@
             "format": "int32"
           },
           "block": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "blockColour": {
             "type": "integer",
             "format": "int32"
           },

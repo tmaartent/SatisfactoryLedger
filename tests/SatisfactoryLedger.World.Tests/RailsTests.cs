@@ -78,6 +78,14 @@ public class RailsTests
     }
 
     [Fact]
+    public void Tracks_of_blocks_that_meet_are_answered_in_different_colours()
+    {
+        RailsResponse rails = SnapshotRails.For(WithSignal(SignalKind.Block));
+
+        Assert.Equal([("approach", 0), ("beyond", 1)], rails.Tracks.Select(track => (track.Id, track.BlockColour)).Order());
+    }
+
+    [Fact]
     public void A_track_in_a_block_a_path_signal_leads_into_is_answered_as_in_a_path_block()
     {
         RailsResponse rails = SnapshotRails.For(WithSignal(SignalKind.Path));

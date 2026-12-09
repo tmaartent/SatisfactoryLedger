@@ -79,7 +79,7 @@ export class RailLayer {
     }).addTo(this.tracks);
     L.polyline(line, {
       ...look,
-      color: blockColour(track.block),
+      color: blockColour(track.blockColour),
       weight: TrackWeight,
       opacity: 1,
       className: `track block-${track.block}`,

@@ -4,9 +4,12 @@ public sealed class RailLayout
 {
     private readonly Dictionary<BuildableId, Track> byId;
 
+    private readonly IReadOnlyCollection<TrackJoin> joins;
+
     public RailLayout(IReadOnlyCollection<Track> tracks, IReadOnlyCollection<TrackJoin> joins, IReadOnlyCollection<Signal> signals)
     {
         byId = tracks.ToDictionary(track => track.Id);
+        this.joins = joins;
         Tracks = tracks;
         Signals = signals;
         Networks = NetworksOf(tracks, joins, signals);
@@ -17,6 +20,26 @@ public sealed class RailLayout
     public IReadOnlyCollection<Signal> Signals { get; }
 
     public IReadOnlyList<RailNetwork> Networks { get; }
+
+    public IReadOnlyDictionary<Block, int> BlockColours(int colours)
+    {
+        List<Block> blocks = [.. Networks.SelectMany(network => network.Blocks)];
+        Dictionary<BuildableId, Block> blockOf = blocks
+            .SelectMany(block => block.Tracks.Select(track => (track.Id, Block: block)))
+            .ToDictionary(entry => entry.Id, entry => entry.Block);
+        ILookup<Block, Block> meeting = joins
+            .Where(join => blockOf.ContainsKey(join.A.Track) && blockOf.ContainsKey(join.B.Track) && blockOf[join.A.Track] != blockOf[join.B.Track])
+            .SelectMany(join => new[] { (From: blockOf[join.A.Track], To: blockOf[join.B.Track]), (From: blockOf[join.B.Track], To: blockOf[join.A.Track]) })
+            .ToLookup(pair => pair.From, pair => pair.To);
+        Dictionary<Block, int> colourOf = [];
+        foreach (Block block in blocks)
+        {
+            HashSet<int> taken = [.. meeting[block].Where(colourOf.ContainsKey).Select(neighbour => colourOf[neighbour])];
+            colourOf[block] = Enumerable.Range(0, colours).Where(colour => !taken.Contains(colour)).DefaultIfEmpty(0).First();
+        }
+
+        return colourOf;
+    }
 
     public SignalFacing? FacingOf(Signal signal)
     {
