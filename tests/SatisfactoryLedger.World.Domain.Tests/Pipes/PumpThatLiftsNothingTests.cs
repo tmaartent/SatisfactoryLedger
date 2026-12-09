@@ -15,6 +15,25 @@ public class PumpThatLiftsNothingTests
         .Output("extractor", "from the extractor", at: 0)
         .Input("refinery", "on top", at: 18);
 
+    private static HandMadeLayout SideBySideBeforeAClimb(params string[] pumps)
+    {
+        HandMadeLayout layout = new HandMadeLayout().Pipe("from the extractor", bottom: 0).Output("extractor", "from the extractor", at: 0);
+        List<string> line = ["from the extractor"];
+        foreach ((string pump, int index) in pumps.Select((pump, index) => (pump, index)))
+        {
+            string outlet = index == pumps.Length - 1 ? "climb" : $"after {pump}";
+            layout.Pump(pump, at: 0, outlet: outlet);
+            line.Add(pump);
+            if (outlet != "climb")
+            {
+                layout.Pipe(outlet, bottom: 0);
+                line.Add(outlet);
+            }
+        }
+
+        return layout.Pipe("climb", bottom: 0, top: 15).Line([.. line, "climb"]).Input("refinery", "climb", at: 15);
+    }
+
     private static HandMadeLayout PastOnePump(double top) => new HandMadeLayout()
         .Pipe("from the extractor", bottom: 0).Pump("pump", at: 0, outlet: "up").Pipe("up", bottom: 0, top: top)
         .Line("from the extractor", "pump", "up")
@@ -31,6 +50,18 @@ public class PumpThatLiftsNothingTests
     public void Of_two_pumps_stacked_on_a_climb_the_second_lifts_nothing_the_first_does_not_lift()
     {
         Assert.Equal(["second"], LiftNothing(StackedOnAClimb()).Select(part => part.Piece.Id));
+    }
+
+    [Fact]
+    public void Of_two_pumps_side_by_side_before_a_climb_only_the_one_past_the_other_lifts_nothing()
+    {
+        Assert.Equal(["second"], LiftNothing(SideBySideBeforeAClimb("first", "second")).Select(part => part.Piece.Id));
+    }
+
+    [Fact]
+    public void Of_three_pumps_in_a_row_where_one_is_enough_the_two_past_the_first_lift_nothing()
+    {
+        Assert.Equal(["second", "third"], LiftNothing(SideBySideBeforeAClimb("first", "second", "third")).Select(part => part.Piece.Id).Order());
     }
 
     [Fact]

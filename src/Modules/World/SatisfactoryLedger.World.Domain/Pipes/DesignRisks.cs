@@ -129,10 +129,12 @@ public static class DesignRisks
             yield return (pump.Id, NeedlessPartKind.PumpOnAGasLine, []);
         }
 
-        foreach (PipePart pump in view.Parts.Where(part => part is { Kind: PipePartKind.Pump, CarriesGas: false } && !view.IsBackwards(part)))
+        HashSet<BuildableId> liftingNothing = [];
+        foreach (PipePart pump in view.FurthestDownstreamFirst(view.Parts.Where(part => part is { Kind: PipePartKind.Pump, CarriesGas: false } && !view.IsBackwards(part))))
         {
-            if (view.RoomLeftWithout(pump, layout) is { } room)
+            if (view.RoomLeftWithout([.. liftingNothing, pump.Id], pump, layout) is { } room)
             {
+                liftingNothing.Add(pump.Id);
                 yield return (pump.Id, NeedlessPartKind.PumpThatLiftsNothing, [new("room left without it", Metres: room)]);
             }
         }
@@ -486,7 +488,27 @@ public static class DesignRisks
             && Lifted.AtMax.TryGetValue(part.Id, out double max) && max >= top - Tolerance
             && !(Lifted.AtMaxWithoutUnpowered.TryGetValue(part.Id, out double without) && without >= top - Tolerance));
 
-        public double? RoomLeftWithout(PipePart pump, PipeLayout layout)
+        public IEnumerable<PipePart> FurthestDownstreamFirst(IEnumerable<PipePart> parts) => parts
+            .OrderByDescending(part => HopsFromAnOutput.Value.GetValueOrDefault(part.Id, -1))
+            .ThenBy(part => part.Id.Id, StringComparer.Ordinal);
+
+        private Lazy<Dictionary<BuildableId, int>> HopsFromAnOutput => field ??= new(() =>
+        {
+            Dictionary<BuildableId, int> hops = Parts.Where(part => Fed.Contains(part.Id)).ToDictionary(part => part.Id, _ => 0);
+            Queue<BuildableId> walking = new(hops.Keys);
+            while (walking.TryDequeue(out BuildableId? piece))
+            {
+                foreach (BuildableId other in Touching[piece].Where(other => !hops.ContainsKey(other)))
+                {
+                    hops[other] = hops[piece] + 1;
+                    walking.Enqueue(other);
+                }
+            }
+
+            return hops;
+        });
+
+        public double? RoomLeftWithout(HashSet<BuildableId> liftingNothing, PipePart pump, PipeLayout layout)
         {
             if (pump.Outlet is not { } outlet || !Lifted.AtDesign.ContainsKey(pump.Id))
             {
@@ -494,7 +516,7 @@ public static class DesignRisks
             }
 
             IReadOnlyDictionary<BuildableId, double> without = HeadLift.Reaches(
-                [.. layout.Heights.Select(piece => piece.Id == pump.Id ? piece with { Lift = null } : piece)],
+                [.. layout.Heights.Select(piece => liftingNothing.Contains(piece.Id) ? piece with { Lift = null } : piece)],
                 layout.Links,
                 layout.Outputs,
                 HeadLiftAt.Design);
