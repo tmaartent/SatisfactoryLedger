@@ -108,6 +108,6 @@ public class NeedlessPartsTests
 
         DesignRiskKindResponse kind = Assert.Single(report.Kinds, kind => kind.Kind == DesignRiskKind.PumpOnAGasLine);
         Assert.False(kind.Checked);
-        Assert.NotNull(kind.NotCheckedBecause);
+        Assert.Equal("The snapshot doesn't say which fluids are gases: import the save again to check this.", kind.NotCheckedBecause);
     }
 }
