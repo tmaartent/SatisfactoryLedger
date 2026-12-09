@@ -297,10 +297,10 @@ export class MapPage {
       if (this.map) removeMapWorkingAroundLeafletZoomTimer(this.map);
     });
 
-    effect(() => this.drawConveyors());
-    effect(() => this.drawMachines());
-    effect(() => this.drawProviders());
-    effect(() => this.drawLogisticsAndConsumers());
+    effect(() => this.keepingItsTooltipOpen(() => this.drawConveyors()));
+    effect(() => this.keepingItsTooltipOpen(() => this.drawMachines()));
+    effect(() => this.keepingItsTooltipOpen(() => this.drawProviders()));
+    effect(() => this.keepingItsTooltipOpen(() => this.drawLogisticsAndConsumers()));
     effect(() => this.drawNodes());
     effect(() => this.drawDesignRisks());
     effect(() => this.drawMapArt());
@@ -499,6 +499,14 @@ export class MapPage {
       this.fitVisible(L.latLngBounds(points), 24);
       this.fitted = true;
     }
+  }
+
+  private keepingItsTooltipOpen(redraw: () => void): void {
+    const open = [...this.shapes].find(([, shape]) => shape.isTooltipOpen());
+    const at = open?.[1].getTooltip()?.getLatLng();
+    redraw();
+    const redrawn = open && this.shapes.get(open[0]);
+    if (at && redrawn && redrawn !== open[1] && !redrawn.isTooltipOpen()) redrawn.openTooltip(at);
   }
 
   private drawConveyors(): void {

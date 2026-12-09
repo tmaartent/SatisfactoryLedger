@@ -320,7 +320,7 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
 });
 
 test.describe("a pipe's head lift status on the map (BR-A22)", () => {
-  test('says in its tooltip whether it is within head lift, near the limit or short of it, and draws only a short one orange', async ({
+  test('says in its tooltip whether it is within head lift, near the limit or short of it, still once the analysis comes in, and draws only a short one orange', async ({
     page,
   }) => {
     const tooltip = page.locator('.leaflet-tooltip', { hasText: 'Head lift' }).last();
@@ -329,7 +329,17 @@ test.describe("a pipe's head lift status on the map (BR-A22)", () => {
     await expect(tooltip).toContainText('Head lift: 10 m to spare');
     expect(await orangeAtTheFocus(page)).toBe(0);
 
+    const heldAnalyses: (() => Promise<void>)[] = [];
+    await page.route('**/analysis', (route) => {
+      heldAnalyses.push(() => route.fallback());
+    });
     await page.goto(`${pages.pipes}?focus=${pipeId('Build_PipelineMK2_C_2147264909')}`);
+    await expect(tooltip).toContainText('Head lift: near the limit, 0 m left under the max');
+    const analysis = page.waitForResponse('**/analysis');
+    await page.unroute('**/analysis');
+    await Promise.all(heldAnalyses.map((answer) => answer()));
+    await analysis;
+    await page.evaluate(() => new Promise((drawn) => setTimeout(drawn, 500)));
     await expect(tooltip).toContainText('Head lift: near the limit, 0 m left under the max');
     await evidence(page, 'head-lift-near-the-limit', tooltip);
     expect(await orangeAtTheFocus(page)).toBe(0);
