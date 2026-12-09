@@ -19,7 +19,28 @@ public class DesignRiskKindsTests
         },
         {
             KnownPipeFacts.Gases,
-            [DesignRiskKind.BuffersInARow, DesignRiskKind.BufferOnAGasLine, DesignRiskKind.PumpOnAGasLine]
+            [
+                DesignRiskKind.PumpWithoutPower, DesignRiskKind.BuffersInARow, DesignRiskKind.NearTheLimit, DesignRiskKind.ShortOfHeadLift,
+                DesignRiskKind.BufferTooHighToFill, DesignRiskKind.FullLineWithNoLoopBack, DesignRiskKind.FeedPipeBelowTheInput, DesignRiskKind.BufferOnAGasLine,
+                DesignRiskKind.SecondaryOutputNotAtTheBottom, DesignRiskKind.SecondaryOutputFedBack, DesignRiskKind.MachinesPastAHeapServedLast,
+                DesignRiskKind.PumpThatLiftsNothing, DesignRiskKind.PumpOnAGasLine,
+            ]
+        },
+    };
+
+    public static TheoryData<KnownPipeFacts, string> ReasonForEachSetOfMissingFacts => new()
+    {
+        {
+            KnownPipeFacts.Gases,
+            "The snapshot doesn't say which fluids are gases: import the save again to check this."
+        },
+        {
+            KnownPipeFacts.PumpDirection | KnownPipeFacts.Gases,
+            "The snapshot doesn't say which way its pumps push, nor which fluids are gases: import the save again to check this."
+        },
+        {
+            KnownPipeFacts.PumpDirection | KnownPipeFacts.PumpPowerAndValveDirection | KnownPipeFacts.Gases,
+            "The snapshot doesn't say which way its pumps push, nor which pumps have power or which way its valves point, nor which fluids are gases: import the save again to check this."
         },
     };
 
@@ -48,4 +69,18 @@ public class DesignRiskKindsTests
         Assert.All(report.Unchecked.Values, fact => Assert.Equal(missing, fact));
         Assert.DoesNotContain(report.Risks, risk => needIt.Contains(risk.Kind));
     }
+
+    [Fact]
+    public void A_kind_lacking_several_facts_stores_each_one_and_no_fact_it_has()
+    {
+        DesignRiskReport report = PumpedLine().Without(KnownPipeFacts.PumpDirection | KnownPipeFacts.Gases).Risks();
+
+        Assert.Equal(KnownPipeFacts.PumpDirection | KnownPipeFacts.Gases, report.Unchecked[DesignRiskKind.NearTheLimit]);
+        Assert.Equal(KnownPipeFacts.Gases, report.Unchecked[DesignRiskKind.PumpWithoutPower]);
+    }
+
+    [Theory]
+    [MemberData(nameof(ReasonForEachSetOfMissingFacts))]
+    public void A_reason_names_each_missing_fact_in_one_sentence_in_order(KnownPipeFacts missing, string reason) =>
+        Assert.Equal(reason, DesignRiskKinds.NotCheckedBecause(missing));
 }
