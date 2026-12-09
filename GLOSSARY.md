@@ -186,6 +186,9 @@ A snapshot's tracks, signals, train stations and trains, as read from its save: 
 **Rail network**:
 Every **track** joined to the others, the tracks built into train stations and platforms included. A world can hold several; each is checked on its own.
 
+**Unused rail network**:
+A **rail network** that no train's **timetable** stops on: abandoned or still being built. Its design risks are found, but shown only when asked for, as for an **unconnected** pipe network.
+
 **Track**:
 One piece of track as built, between its two **track ends**, with its **curve**.
 _Avoid_: rail, segment, section
@@ -200,7 +203,7 @@ A track end joined to more than one track.
 The building that closes a track end.
 
 **Dead end** (of track):
-A track end joined to nothing and closed by no **buffer stop**. A design risk, not a part.
+A track end joined to nothing and closed by no **buffer stop**. A design risk, not a part. Two such ends within 1 m of each other are one risk, **not joined**, instead of two dead ends.
 
 **Junction**:
 Where tracks split, join or cross.
@@ -218,6 +221,13 @@ The track between signals: a train enters it only when no other train is in it. 
 
 **Path block**:
 A **block** a **path signal** lets trains into.
+
+**Signal error**:
+What the game shows on every signal into a **block** it judges wrong: *no exit signal*, *contains loop*, *mixed entry signals*, *contains station*, or a signal with *missing connections*. Trains stop at a signal in error. The save doesn't keep it, so we work it out; each is a design risk.
+
+**Ring of blocks**:
+**Blocks**, each leading into the next, that come back to the first. Only blocks a train can stop in count, not **path blocks**.
+_Avoid_: loop (the flow's), roundabout
 
 **Two-way track**:
 Track a train may run either way: signals face both ways along it, or there are none.
