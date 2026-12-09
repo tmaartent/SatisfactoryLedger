@@ -1,5 +1,6 @@
 using SatisfactoryLedger.SharedKernel;
 using SatisfactoryLedger.World.Domain;
+using SatisfactoryLedger.World.Domain.Rails;
 
 using SatisfactorySaveNet;
 using SatisfactorySaveNet.Abstracts.Model;
@@ -152,7 +153,47 @@ public static class SaveFileReader
             DepotStock = DepotStockOf(byPath.Values),
             PipeLinks = wiring.PipeLinks,
             Signs = SignsOf(byPath.Values),
+            Rails = RailsOf(byPath),
         };
+    }
+
+    private static SavedRails RailsOf(Dictionary<string, ComponentObject> byPath)
+    {
+        List<ActorObject> tracks = [.. byPath.Values.OfType<ActorObject>().Where(actor => RailClasses.IsTrack(ShortName(actor.TypePath)))];
+        HashSet<string> trackPaths = new(tracks.Select(track => track.ObjectReference.PathName), StringComparer.Ordinal);
+        TrackEnd? EndOf(string connection) =>
+            connection.LastIndexOf('.') is var dot and > 0
+            && trackPaths.Contains(connection[..dot])
+            && RailClasses.TrackEndIndexOf(connection[(dot + 1)..]) is { } index
+                ? new TrackEnd(BuildableId.Of(connection[..dot]), index)
+                : null;
+
+        HashSet<(string, string)> seen = [];
+        List<TrackJoin> joins = [];
+        foreach (ComponentObject connection in tracks
+            .SelectMany(track => track.Components)
+            .Select(reference => byPath.GetValueOrDefault(reference.PathName))
+            .OfType<ComponentObject>()
+            .Where(component => RailClasses.IsTrackConnection(ShortName(component.TypePath))))
+        {
+            string own = connection.ObjectReference.PathName;
+            IEnumerable<string> joined = connection.Properties.OfType<ArrayProperty>()
+                .FirstOrDefault(property => property.Name == "mConnectedComponents")?.Property is ArrayObjectProperty connected
+                ? connected.Values.Select(reference => reference.PathName)
+                : [];
+            foreach (string other in joined)
+            {
+                if (EndOf(own) is { } a && EndOf(other) is { } b
+                    && seen.Add(string.CompareOrdinal(own, other) < 0 ? (own, other) : (other, own)))
+                {
+                    joins.Add(new TrackJoin(a, b));
+                }
+            }
+        }
+
+        return new SavedRails(
+            [.. tracks.Select(track => new SavedTrack(BuildableId.Of(track.ObjectReference.PathName), CurveOf(track) ?? []))],
+            joins);
     }
 
     private static List<SavedSign> SignsOf(IEnumerable<ComponentObject> objects)

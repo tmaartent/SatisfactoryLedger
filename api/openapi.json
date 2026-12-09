@@ -1355,6 +1355,42 @@
         }
       }
     },
+    "/api/v1/world/snapshots/{id}/rails": {
+      "get": {
+        "tags": [
+          "World"
+        ],
+        "summary": "A snapshot's rail layout, as the world map draws it",
+        "description": "Every track with its curve, its length and the rail network it belongs to, worked out on request from the stored snapshot. Positions and tangents are in metres. A snapshot imported before rails were read doesn't hold the rails, and answers so with no tracks.",
+        "operationId": "GetRails",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RailsResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/v1/world/snapshots/{id}/arrangements": {
       "post": {
         "tags": [
@@ -4123,6 +4159,24 @@
           "pure"
         ]
       },
+      "RailsResponse": {
+        "required": [
+          "holdsRails",
+          "tracks"
+        ],
+        "type": "object",
+        "properties": {
+          "holdsRails": {
+            "type": "boolean"
+          },
+          "tracks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrackResponse"
+            }
+          }
+        }
+      },
       "RateResponse": {
         "required": [
           "perMinute",
@@ -4623,6 +4677,75 @@
           "perMinute": {
             "type": "number",
             "format": "double"
+          }
+        }
+      },
+      "TrackCurvePoint": {
+        "required": [
+          "location",
+          "arriveTangent",
+          "leaveTangent"
+        ],
+        "type": "object",
+        "properties": {
+          "location": {
+            "$ref": "#/components/schemas/TrackPosition"
+          },
+          "arriveTangent": {
+            "$ref": "#/components/schemas/TrackPosition"
+          },
+          "leaveTangent": {
+            "$ref": "#/components/schemas/TrackPosition"
+          }
+        }
+      },
+      "TrackPosition": {
+        "required": [
+          "x",
+          "y",
+          "z"
+        ],
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number",
+            "format": "double"
+          },
+          "y": {
+            "type": "number",
+            "format": "double"
+          },
+          "z": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "TrackResponse": {
+        "required": [
+          "id",
+          "railNetwork",
+          "lengthMetres",
+          "curve"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "railNetwork": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lengthMetres": {
+            "type": "number",
+            "format": "double"
+          },
+          "curve": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrackCurvePoint"
+            }
           }
         }
       },

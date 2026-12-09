@@ -27,6 +27,7 @@ import { getResourceNodes } from '../../api/fn/catalog/get-resource-nodes';
 import { analyseSnapshot } from '../../api/fn/world/analyse-snapshot';
 import { getArrangements } from '../../api/fn/world/get-arrangements';
 import { getDesignRisks } from '../../api/fn/world/get-design-risks';
+import { getRails } from '../../api/fn/world/get-rails';
 import { getSnapshot } from '../../api/fn/world/get-snapshot';
 import { getWorldMap } from '../../api/fn/world/get-world-map';
 import { traceFactories } from '../../api/fn/world/trace-factories';
@@ -47,6 +48,7 @@ import {
   pipeDesignLooks,
 } from '../design-risks/design-risk-list';
 import { PipeDesignTab } from '../design-risks/pipe-design-tab';
+import { RailLayer, railNetworkColour } from '../rails/rail-layer';
 import { DesignRiskKind } from '../../api/models/design-risk-kind';
 import { nodeKey, nodeKinds, Purities, shownNodes } from './node-filter';
 import { CatalogNames } from '../../shared/catalog-names';
@@ -161,6 +163,13 @@ export class MapPage {
     params: () => this.snapshotParams(),
     loader: ({ params }) => this.api.invoke(getDesignRisks, params),
   });
+  protected readonly rails = resource({
+    params: () => this.snapshotParams(),
+    loader: ({ params }) => this.api.invoke(getRails, params),
+  });
+  protected readonly holdsRails = computed(() => loaded(this.rails)?.holdsRails);
+  protected readonly showsRails = signal(true);
+  protected readonly firstRailNetworkColour = railNetworkColour(0);
   protected readonly showUnconnectedRisks = signal(false);
   protected readonly unticked = signal<ReadonlySet<DesignRiskKind>>(new Set());
   protected readonly riskListing = computed(() =>
@@ -276,6 +285,7 @@ export class MapPage {
   private readonly nodeLayer = L.layerGroup();
   private readonly artLayer = L.layerGroup();
   private readonly designRiskLayer = L.layerGroup();
+  private readonly railLayer = new RailLayer();
   private readonly focusLayer = L.layerGroup();
   private readonly shownLayer = L.layerGroup();
   private readonly shapes = new Map<string, L.Path>();
@@ -303,6 +313,7 @@ export class MapPage {
     effect(() => this.keepingItsTooltipOpen(() => this.drawLogisticsAndConsumers()));
     effect(() => this.drawNodes());
     effect(() => this.drawDesignRisks());
+    effect(() => this.drawRails());
     effect(() => this.drawMapArt());
     effect(() => this.holdToMapArt());
     effect(() => this.fitToHighlighted());
@@ -351,6 +362,7 @@ export class MapPage {
     this.shownLayer.addTo(this.map);
     this.designRiskLayer.addTo(this.map);
     this.focusLayer.addTo(this.map);
+    this.railLayer.attach(this.map);
     this.map.setView([0, 0], -3);
     sizeNodes();
     this.areaDrag.attach(this.map);
@@ -369,8 +381,13 @@ export class MapPage {
     this.drawLogisticsAndConsumers();
     this.drawNodes();
     this.drawDesignRisks();
+    this.drawRails();
     this.drawMapArt();
     this.focusOnBuildable();
+  }
+
+  private drawRails(): void {
+    this.railLayer.draw(loaded(this.rails), this.showsRails());
   }
 
   private drawMapArt(): void {

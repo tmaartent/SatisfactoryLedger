@@ -13,6 +13,7 @@ using SatisfactoryLedger.World.DesignRisks;
 using SatisfactoryLedger.World.Factories;
 using SatisfactoryLedger.World.Map;
 using SatisfactoryLedger.World.Persistence;
+using SatisfactoryLedger.World.Rails;
 using SatisfactoryLedger.World.Snapshots;
 using SatisfactoryLedger.World.Tracing;
 
@@ -50,6 +51,7 @@ public static class WorldModule
             .MapTraceEndpoints()
             .MapWorldMapEndpoints()
             .MapDesignRiskEndpoints()
+            .MapRailEndpoints()
             .MapArrangementEndpoints();
 
         endpoints.MapGroup("/internal/world")

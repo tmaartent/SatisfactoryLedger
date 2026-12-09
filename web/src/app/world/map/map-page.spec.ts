@@ -6,6 +6,7 @@ import { Api } from '../../api/api';
 import { getMapArt } from '../../api/fn/catalog/get-map-art';
 import { getArrangements } from '../../api/fn/world/get-arrangements';
 import { getDesignRisks } from '../../api/fn/world/get-design-risks';
+import { getRails } from '../../api/fn/world/get-rails';
 import { getResourceNodes } from '../../api/fn/catalog/get-resource-nodes';
 import { getSnapshot } from '../../api/fn/world/get-snapshot';
 import { getWorldMap } from '../../api/fn/world/get-world-map';
@@ -14,6 +15,7 @@ import { ArrangementSummary } from '../../api/models/arrangement-summary';
 import { DesignRiskKindResponse } from '../../api/models/design-risk-kind-response';
 import { DesignRisksResponse } from '../../api/models/design-risks-response';
 import { FactoryTrace } from '../../api/models/factory-trace';
+import { RailsResponse } from '../../api/models/rails-response';
 import { CatalogNames } from '../../shared/catalog-names';
 import { Sidebar } from '../../sidebar/sidebar';
 import { MapPage } from './map-page';
@@ -191,6 +193,7 @@ async function render(
     run('run-2', '2026-11-25T14:30:00Z', 1),
     run('run-1', '2026-11-24T09:05:00Z'),
   ],
+  rails: RailsResponse = { holdsRails: true, tracks: [] },
 ) {
   const answers = new Map<unknown, unknown>([
     [
@@ -321,6 +324,7 @@ async function render(
     [traceFactories, traces],
     [getArrangements, runs],
     [getDesignRisks, designRisks],
+    [getRails, rails],
   ]);
   const api = {
     invoke: vi.fn((fn: unknown) =>
@@ -546,6 +550,38 @@ describe('the world map with no snapshot loaded', () => {
 });
 
 describe('the world map of a snapshot', () => {
+  describe('the rail layer', () => {
+    const toggle = (element: HTMLElement) =>
+      element.querySelector<HTMLButtonElement>('button.rail-toggle');
+
+    it('is on by default, and its toggle switches it off', async () => {
+      const { fixture, element } = await render('s1');
+
+      expect(toggle(element)?.getAttribute('aria-pressed')).toBe('true');
+      toggle(element)!.click();
+      fixture.detectChanges();
+      expect(toggle(element)?.getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('names the tracks in the legend, coloured by their rail network', async () => {
+      const { element } = await render('s1');
+
+      expect(element.querySelector('.legend')?.textContent).toContain('Track');
+    });
+
+    it("says a snapshot imported before rails were read doesn't hold the rails, with no toggle", async () => {
+      const { element } = await render('s1', null, undefined, undefined, undefined, {
+        holdsRails: false,
+        tracks: [],
+      });
+
+      expect(toggle(element)).toBeNull();
+      expect(element.querySelector('.legend')?.textContent).toContain(
+        "This snapshot doesn't hold the rails",
+      );
+    });
+  });
+
   it('lists the unused supply in a tab: each source, its item, what it gives of what it could, linked to it on the map', async () => {
     const { tabs, open } = await render('s1');
 
