@@ -1,3 +1,4 @@
+using SatisfactoryLedger.SharedKernel;
 using SatisfactoryLedger.World.Domain.Pipes;
 
 namespace SatisfactoryLedger.World.Domain.Tests.Pipes;
@@ -16,11 +17,13 @@ internal sealed class HandMadeLayout
 
     private readonly List<FluidOutput> outputs = [];
 
+    private readonly Dictionary<(BuildableId Pipe, BuildableId Next), double> endHeights = [];
+
     private KnownPipeFacts known = EveryFact;
 
-    public HandMadeLayout Pipe(string id, double bottom, double? top = null, bool gas = false)
+    public HandMadeLayout Pipe(string id, double bottom, double? top = null, bool gas = false, bool mk2 = false)
     {
-        parts.Add(new PipePart(BuildableId.Of(id), PipePartKind.Pipe, IsSegment: true, BottomMetres: bottom, CarriesGas: gas, TopMetres: top ?? bottom));
+        parts.Add(new PipePart(BuildableId.Of(id), PipePartKind.Pipe, IsSegment: true, BottomMetres: bottom, CarriesGas: gas, IsMk2: mk2, TopMetres: top ?? bottom));
         heights.Add(new PipePiece(BuildableId.Of(id), top ?? bottom, CarriesGas: gas));
         return this;
     }
@@ -39,22 +42,35 @@ internal sealed class HandMadeLayout
         return this;
     }
 
+    public HandMadeLayout Buffer(string id, double at, double top, bool gas = false)
+    {
+        parts.Add(new PipePart(BuildableId.Of(id), PipePartKind.Buffer, CarriesGas: gas, BufferTopMetres: top, TopMetres: at));
+        heights.Add(new PipePiece(BuildableId.Of(id), at, CarriesGas: gas));
+        return this;
+    }
+
     public HandMadeLayout Line(params string[] pieces)
     {
         links.AddRange(pieces.Zip(pieces.Skip(1), (a, b) => (BuildableId.Of(a), BuildableId.Of(b))));
         return this;
     }
 
-    public HandMadeLayout Input(string machine, string pipe, double at)
+    public HandMadeLayout Input(string machine, string pipe, double at, decimal? perMinute = null, string? fluid = null)
     {
-        ends.Add(new PipeEnd(BuildableId.Of(machine), BuildableId.Of(pipe), IsStation: false, PutsIn: false, EndMetres: at));
+        ends.Add(new PipeEnd(BuildableId.Of(machine), BuildableId.Of(pipe), IsStation: false, PutsIn: false, RateOf(perMinute), at, FluidOf(fluid)));
         return this;
     }
 
-    public HandMadeLayout Output(string machine, string pipe, double at)
+    public HandMadeLayout Output(string machine, string pipe, double at, decimal? perMinute = null, string? fluid = null, bool secondary = false)
     {
-        ends.Add(new PipeEnd(BuildableId.Of(machine), BuildableId.Of(pipe), IsStation: false, PutsIn: true, EndMetres: at));
+        ends.Add(new PipeEnd(BuildableId.Of(machine), BuildableId.Of(pipe), IsStation: false, PutsIn: true, RateOf(perMinute), at, FluidOf(fluid), secondary));
         outputs.Add(new FluidOutput(BuildableId.Of(pipe), at));
+        return this;
+    }
+
+    public HandMadeLayout EndHeight(string pipe, string next, double metres)
+    {
+        endHeights[(BuildableId.Of(pipe), BuildableId.Of(next))] = metres;
         return this;
     }
 
@@ -69,9 +85,13 @@ internal sealed class HandMadeLayout
         return this;
     }
 
-    public PipeLayout Build() => new(parts, links, Networks(), ends, known, heights, outputs, new Dictionary<(BuildableId, BuildableId), double>());
+    public PipeLayout Build() => new(parts, links, Networks(), ends, known, heights, outputs, endHeights);
 
     public DesignRiskReport Risks() => DesignRisks.Find(Build());
+
+    private static Rate? RateOf(decimal? perMinute) => perMinute is { } amount ? Rate.PerMinute(amount) : null;
+
+    private static ItemId? FluidOf(string? fluid) => fluid is null ? null : ItemId.Of(fluid);
 
     private List<IReadOnlySet<BuildableId>> Networks()
     {
