@@ -145,9 +145,9 @@ internal static class SnapshotDesignRisks
             HashSet<ItemId> held =
             [
                 .. network.SelectMany(id => byId[id].Contents?.Keys ?? Enumerable.Empty<string>()).Select(ItemId.Of).Where(fluids.Contains),
-                .. network.SelectMany(id => putInBy[id]).Select(building => graph.Find(BuildableId.Of(building)))
-                    .Select(found => found is null ? [] : fluids.Where(fluid => found.ProductionOf(fluid) > Rate.Zero).ToList())
-                    .Where(made => made.Count == 1).Select(made => made[0]),
+                .. network.SelectMany(id => putInBy[id])
+                    .Select(building => PipeHeadLifts.OneFluidPutOutBy(graph.Find(BuildableId.Of(building)), fluids))
+                    .OfType<ItemId>(),
             ];
             foreach (string id in network)
             {
