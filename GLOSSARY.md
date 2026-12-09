@@ -254,7 +254,7 @@ A design risk whose part does nothing where it's built: it costs a build or powe
 _Avoid_: waste (a generator's byproduct), wasted pump
 
 **Unconnected** (network):
-A pipe network with no machine or extractor on it, only stations, buffers and pipes, like an unused blueprint's. Its design risks are still found, and shown apart.
+A pipe network with no machine or extractor on it, only stations, buffers and pipes, like an unused blueprint's. Its design risks are still found, but listed, drawn and counted only when asked for, and then marked as unconnected.
 _Avoid_: unfed (a station can feed a network that has nothing built on it yet)
 
 **Head Lift**:
