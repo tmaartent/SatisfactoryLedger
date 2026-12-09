@@ -30,8 +30,6 @@ import { getSnapshot } from '../../api/fn/world/get-snapshot';
 import { traceFactories } from '../../api/fn/world/trace-factories';
 import { getWorldMap } from '../../api/fn/world/get-world-map';
 import { getDesignRisks } from '../../api/fn/world/get-design-risks';
-import { DesignRiskKind } from '../../api/models/design-risk-kind';
-import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { previewFactory } from '../../api/fn/world/preview-factory';
 import { FootprintDocument } from '../../api/models/footprint-document';
 import { DronePortFinding } from '../../api/models/drone-port-finding';
@@ -61,14 +59,14 @@ import {
   buildingBoxes,
   curveInArea,
   inArea,
-  risksStandingIn,
+  partsStandingIn,
   attachmentArrows,
   sampleCurve3d,
   toScene,
   tubeColour,
 } from './area-model';
 import { disposeGeometry, ScreenPoint, Stage } from '../stage/stage';
-import { designRiskNames } from '../design-risks/design-risk-list';
+import { designRiskNames, PipeDesignKind, PipeDesignPart } from '../design-risks/design-risk-list';
 import { PipeDesignTab } from '../design-risks/pipe-design-tab';
 import { designRiskHighlights, DesignRiskHighlights } from './design-risk-highlights';
 import { SidebarTab } from '../../sidebar/sidebar-tab';
@@ -252,7 +250,10 @@ export class AreaPage {
     loader: ({ params }) => this.api.invoke(getDesignRisks, params),
   });
   protected readonly risksHere = computed(() =>
-    risksStandingIn(loaded(this.designRisks)?.risks ?? [], this.area()),
+    partsStandingIn(loaded(this.designRisks)?.risks ?? [], this.area()),
+  );
+  protected readonly needlessPartsHere = computed(() =>
+    partsStandingIn(loaded(this.designRisks)?.needlessParts ?? [], this.area()),
   );
   readonly designRiskCount = computed(() =>
     loaded(this.designRisks) && loaded(this.world) && loaded(this.factories)
@@ -262,16 +263,18 @@ export class AreaPage {
   protected readonly riskNames = computed(() =>
     designRiskNames(loaded(this.world), (className) => this.names.building(className)),
   );
-  protected readonly untickedRisks = signal<ReadonlySet<DesignRiskKind>>(new Set());
+  protected readonly untickedRisks = signal<ReadonlySet<PipeDesignKind>>(new Set());
   private readonly pipeDesignOpen = computed(() => this.sidebar.current()?.key === 'pipe-design');
   private readonly risksLit = computed(() =>
     this.pipeDesignOpen() && !this.draft.defining()
-      ? this.risksHere().filter((risk) => !this.untickedRisks().has(risk.kind))
+      ? [...this.risksHere(), ...this.needlessPartsHere()].filter(
+          (part) => !this.untickedRisks().has(part.kind),
+        )
       : [],
   );
-  protected readonly focusedRisk = signal<DesignRiskResponse | null>(null);
+  protected readonly focusedRisk = signal<PipeDesignPart | null>(null);
   private readonly riskHighlights = new DesignRiskHighlights();
-  private framedRisk: DesignRiskResponse | null = null;
+  private framedRisk: PipeDesignPart | null = null;
 
   protected readonly selected = signal<AreaBuilding | null>(null);
   protected readonly selectedFinding = computed(() => {
