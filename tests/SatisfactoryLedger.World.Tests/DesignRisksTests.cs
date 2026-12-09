@@ -134,6 +134,33 @@ public class DesignRisksTests
     }
 
     [Fact]
+    public void The_pipes_short_of_head_lift_with_nitrogen_known_as_a_gas_are_the_ten_the_map_drew_short_before_the_status()
+    {
+        string[] drawnShort =
+        [
+            "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147135140",
+            "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146429506",
+            "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146424472",
+            "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146422409",
+            "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146413715",
+            "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147298760",
+            "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147152226",
+            "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147234272",
+            "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147225620",
+            "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147108696",
+        ];
+
+        DesignRisksResponse report = SnapshotDesignRisks.For(PipeTestWorld.Document with
+        {
+            Gases = [.. PipeTestWorld.Document.Gases ?? [], "Desc_NitrogenGas_C"],
+        });
+
+        Assert.Equal(
+            drawnShort.Order(),
+            report.Risks.Where(risk => risk.Kind == DesignRiskKind.ShortOfHeadLift).Select(risk => risk.Piece).Order());
+    }
+
+    [Fact]
     public void Short_of_head_lift_has_its_title_summary_and_page()
     {
         DesignRiskKindResponse kind = Assert.Single(Report.Kinds, kind => kind.Kind == DesignRiskKind.ShortOfHeadLift);
