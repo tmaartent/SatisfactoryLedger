@@ -113,6 +113,16 @@ public class DesignRisksTests
     }
 
     [Fact]
+    public void An_empty_network_fed_by_a_machine_whose_recipe_puts_out_a_gas_is_a_gas_line()
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Network("20 wrong");
+
+        DesignRisksResponse report = SnapshotDesignRisks.For(PipeTestWorld.EmptiedAndFedByAMachineMakingNitrogen("20 wrong"));
+
+        Assert.Equal([DesignRiskKind.BufferOnAGasLine], KindsOn(network, report));
+    }
+
+    [Fact]
     public void An_empty_network_fed_both_a_gas_and_a_liquid_counts_as_a_gas_line()
     {
         IReadOnlySet<string> network = PipeTestWorld.Network("20 wrong");
