@@ -1,10 +1,18 @@
 import { Component, computed, input, model } from '@angular/core';
 
+import { LegProblem } from '../../api/models/leg-problem';
+import { StopResponse } from '../../api/models/stop-response';
 import { TrainResponse } from '../../api/models/train-response';
 import { VehicleResponse } from '../../api/models/vehicle-response';
 import { trainColour } from './rail-layer';
 
 const VehicleLengthMetres = 16;
+
+const whyNotPredicted: Record<LegProblem, string> = {
+  equalRoutes: 'two routes of equal length',
+  noWay: 'no way there',
+  noTrainStation: 'its train station is gone',
+};
 const PixelsPerMetre = 3;
 
 @Component({
@@ -26,6 +34,12 @@ export class TrainsTab {
 
   protected choose(train: TrainResponse): void {
     this.chosen.update((chosen) => (chosen === train.id ? null : train.id));
+  }
+
+  protected readonly whyNotPredicted = whyNotPredicted;
+
+  protected stopName(stop: StopResponse | null): string {
+    return stop?.name ?? 'a stop no longer built';
   }
 
   protected label(vehicle: VehicleResponse): string {

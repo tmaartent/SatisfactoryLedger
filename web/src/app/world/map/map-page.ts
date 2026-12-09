@@ -391,7 +391,7 @@ export class MapPage {
   }
 
   private drawRails(): void {
-    this.railLayer.draw(loaded(this.rails), this.showsRails());
+    this.railLayer.draw(loaded(this.rails), this.showsRails(), this.chosenTrain());
   }
 
   private drawMapArt(): void {

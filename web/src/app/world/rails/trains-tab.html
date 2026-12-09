@@ -40,6 +40,16 @@
         }
       </ol>
     }
+    @if (train.unpredictableLegs.length > 0) {
+      <ul class="unpredictable">
+        @for (leg of train.unpredictableLegs; track $index) {
+          <li>
+            {{ stopName(leg.from) }} → {{ stopName(leg.to) }} not predicted:
+            {{ whyNotPredicted[leg.why] }}
+          </li>
+        }
+      </ul>
+    }
     @if (train.stops.length === 0) {
       <p class="no-route muted">No timetable: it has no route.</p>
     } @else if (train.stops.length === 1) {

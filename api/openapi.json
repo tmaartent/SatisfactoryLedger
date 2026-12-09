@@ -1361,7 +1361,7 @@
           "World"
         ],
         "summary": "A snapshot's rail layout, as the world map draws it",
-        "description": "Every track with its curve, its length, the rail network and the block it belongs to and whether that is a path block, every signal with its kind, where it stands and the way it faces, every train station with its name and its platforms in their row, every buffer stop with the way the track end it closes runs out, and every switch, worked out on request from the stored snapshot. Positions and tangents are in metres. A snapshot imported before rails were read doesn't hold the rails, and answers so with no tracks and nothing on them.",
+        "description": "Every track with its curve, its length, the rail network and the block it belongs to and whether that is a path block, every signal with its kind, where it stands and the way it faces, every train station with its name and its platforms in their row, every buffer stop with the way the track end it closes runs out, every switch, and every train with its vehicles, its timetable stops, its route predicted leg by leg (the tracks and blocks in order) and the legs it has no route for, with why, worked out on request from the stored snapshot. Positions and tangents are in metres. A snapshot imported before rails were read doesn't hold the rails, and answers so with no tracks and nothing on them.",
         "operationId": "GetRails",
         "parameters": [
           {
@@ -3565,6 +3565,43 @@
           }
         }
       },
+      "LegProblem": {
+        "enum": [
+          "equalRoutes",
+          "noWay",
+          "noTrainStation"
+        ]
+      },
+      "LegResponse": {
+        "required": [
+          "from",
+          "to",
+          "tracks",
+          "blocks"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "$ref": "#/components/schemas/StopResponse"
+          },
+          "to": {
+            "$ref": "#/components/schemas/StopResponse"
+          },
+          "tracks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        }
+      },
       "MachineFinding": {
         "required": [
           "id",
@@ -4952,7 +4989,9 @@
           "length",
           "twoHeaded",
           "vehicles",
-          "stops"
+          "stops",
+          "legs",
+          "unpredictableLegs"
         ],
         "type": "object",
         "properties": {
@@ -4979,6 +5018,18 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/StopResponse"
+            }
+          },
+          "legs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegResponse"
+            }
+          },
+          "unpredictableLegs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnpredictableLegResponse"
             }
           }
         }
@@ -5064,6 +5115,39 @@
           },
           "approximate": {
             "type": "boolean"
+          }
+        }
+      },
+      "UnpredictableLegResponse": {
+        "required": [
+          "from",
+          "to",
+          "why"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StopResponse"
+              }
+            ]
+          },
+          "to": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StopResponse"
+              }
+            ]
+          },
+          "why": {
+            "$ref": "#/components/schemas/LegProblem"
           }
         }
       },
