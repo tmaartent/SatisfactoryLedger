@@ -9,6 +9,8 @@ internal sealed class HandMadeLayout
 
     private readonly List<PipePart> parts = [];
 
+    private readonly HashSet<BuildableId> carryingGas = [];
+
     private readonly List<(BuildableId A, BuildableId B)> links = [];
 
     private readonly List<PipeEnd> ends = [];
@@ -23,29 +25,33 @@ internal sealed class HandMadeLayout
 
     public HandMadeLayout Pipe(string id, double bottom, double? top = null, bool gas = false, bool mk2 = false)
     {
-        parts.Add(new PipePart(BuildableId.Of(id), PipePartKind.Pipe, IsSegment: true, BottomMetres: bottom, CarriesGas: gas, IsMk2: mk2, TopMetres: top ?? bottom));
+        parts.Add(new PipePart(BuildableId.Of(id), PipePartKind.Pipe, IsSegment: true, BottomMetres: bottom, IsMk2: mk2, TopMetres: top ?? bottom));
         heights.Add(new PipePiece(BuildableId.Of(id), top ?? bottom, CarriesGas: gas));
+        CarryGas(id, gas);
         return this;
     }
 
     public HandMadeLayout Junction(string id, double? at = null, bool gas = false)
     {
-        parts.Add(new PipePart(BuildableId.Of(id), PipePartKind.Junction, CarriesGas: gas, TopMetres: at));
+        parts.Add(new PipePart(BuildableId.Of(id), PipePartKind.Junction, TopMetres: at));
+        CarryGas(id, gas);
         return this;
     }
 
     public HandMadeLayout Pump(string id, double at, string? outlet = null, bool powered = true, double headLift = 20, bool gas = false)
     {
         BuildableId? pushesInto = outlet is null ? null : BuildableId.Of(outlet);
-        parts.Add(new PipePart(BuildableId.Of(id), PipePartKind.Pump, HasPower: powered, Outlet: pushesInto, CarriesGas: gas, TopMetres: at));
+        parts.Add(new PipePart(BuildableId.Of(id), PipePartKind.Pump, HasPower: powered, Outlet: pushesInto, TopMetres: at));
+        CarryGas(id, gas);
         heights.Add(new PipePiece(BuildableId.Of(id), at, pushesInto is null ? null : new PumpLift(headLift, pushesInto), gas));
         return this;
     }
 
     public HandMadeLayout Buffer(string id, double at, double top, bool gas = false)
     {
-        parts.Add(new PipePart(BuildableId.Of(id), PipePartKind.Buffer, CarriesGas: gas, BufferTopMetres: top, TopMetres: at));
+        parts.Add(new PipePart(BuildableId.Of(id), PipePartKind.Buffer, BufferTopMetres: top, TopMetres: at));
         heights.Add(new PipePiece(BuildableId.Of(id), at, CarriesGas: gas));
+        CarryGas(id, gas);
         return this;
     }
 
@@ -89,17 +95,25 @@ internal sealed class HandMadeLayout
 
     public DesignRiskReport Risks() => DesignRisks.Find(Build());
 
+    private void CarryGas(string id, bool gas)
+    {
+        if (gas)
+        {
+            carryingGas.Add(BuildableId.Of(id));
+        }
+    }
+
     private static Rate? RateOf(decimal? perMinute) => perMinute is { } amount ? Rate.PerMinute(amount) : null;
 
     private static ItemId? FluidOf(string? fluid) => fluid is null ? null : ItemId.Of(fluid);
 
-    private List<IReadOnlySet<BuildableId>> Networks()
+    private List<(IReadOnlySet<BuildableId> Pieces, bool IsGasLine)> Networks()
     {
         ILookup<BuildableId, BuildableId> touching = links
             .SelectMany(link => new[] { (From: link.A, To: link.B), (From: link.B, To: link.A) })
             .ToLookup(link => link.From, link => link.To);
         HashSet<BuildableId> placed = [];
-        List<IReadOnlySet<BuildableId>> networks = [];
+        List<(IReadOnlySet<BuildableId> Pieces, bool IsGasLine)> networks = [];
         foreach (PipePart part in parts.Where(part => !placed.Contains(part.Id)))
         {
             HashSet<BuildableId> network = [part.Id];
@@ -113,7 +127,7 @@ internal sealed class HandMadeLayout
             }
 
             placed.UnionWith(network);
-            networks.Add(network);
+            networks.Add((network, network.Overlaps(carryingGas)));
         }
 
         return networks;

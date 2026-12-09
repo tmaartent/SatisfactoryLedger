@@ -124,9 +124,9 @@ internal static class SnapshotDesignRisks
             }
         }
         return new PipeLayout(
-            [.. snapshot.Buildables.Where(buildable => buildable.IsPipePiece).Select(piece => PartOf(piece, carryingGas.Contains(piece.Id)))],
+            [.. snapshot.Buildables.Where(buildable => buildable.IsPipePiece).Select(PartOf)],
             [.. (snapshot.PipeLinks ?? []).Select(link => (BuildableId.Of(link.A), BuildableId.Of(link.B)))],
-            [.. snapshot.PipeNetworks().Select(network => (IReadOnlySet<BuildableId>)network.Select(BuildableId.Of).ToHashSet())],
+            [.. snapshot.PipeNetworks().Select(network => ((IReadOnlySet<BuildableId>)network.Select(BuildableId.Of).ToHashSet(), network.Overlaps(carryingGas)))],
             ends,
             KnownFacts(snapshot),
             heights,
@@ -184,7 +184,7 @@ internal static class SnapshotDesignRisks
             ? new DesignRiskPosition(at.X / CentimetresPerMetre, at.Y / CentimetresPerMetre, at.Z / CentimetresPerMetre)
             : throw new InvalidOperationException($"The pipe piece {piece.Id} has no place in the world.");
 
-    private static PipePart PartOf(BuildableDocument piece, bool carriesGas) => new(
+    private static PipePart PartOf(BuildableDocument piece) => new(
         BuildableId.Of(piece.Id),
         piece.Kind switch
         {
@@ -197,7 +197,6 @@ internal static class SnapshotDesignRisks
         piece.HasPowerConnection,
         piece.PumpsInto is { } outlet ? BuildableId.Of(outlet) : null,
         piece.FlowLimit is { } perSecond ? Rate.PerMinute(perSecond * SecondsPerMinute) : null,
-        carriesGas,
         piece.Curve is { Count: > 0 },
         piece.Kind == LogisticsKind.FluidBuffer && piece.Position is { } at
             ? (at.Z / CentimetresPerMetre) + (piece.ClassName == IndustrialBuffer ? IndustrialBufferMetres : BufferMetres)

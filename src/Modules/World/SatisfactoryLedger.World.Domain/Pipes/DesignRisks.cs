@@ -4,117 +4,134 @@ namespace SatisfactoryLedger.World.Domain.Pipes;
 
 public static class DesignRisks
 {
+    private const double Level = 0.5;
+
+    private const double FeedLineTolerance = 1;
+
+    private const double HeapTolerance = 1;
+
+    private const double PriorityCircuitHeapMetres = 8;
+
+    private static readonly Rate ClockSlack = Rate.PerMinute(0.01m);
+
+    private static readonly Rate FullMk2 = Rate.PerMinute(600);
+
     public static DesignRiskReport Find(PipeLayout layout)
     {
         Dictionary<DesignRiskKind, KnownPipeFacts> leftOut = Enum.GetValues<DesignRiskKind>()
             .Select(kind => (Kind: kind, Missing: DesignRiskKinds.Of(kind).Needs & ~layout.Known))
             .Where(kind => kind.Missing != KnownPipeFacts.None)
             .ToDictionary(kind => kind.Kind, kind => kind.Missing);
-        ILookup<BuildableId, BuildableId> touching = layout.Links
-            .SelectMany(link => new[] { (From: link.A, To: link.B), (From: link.B, To: link.A) })
-            .ToLookup(link => link.From, link => link.To);
-        HashSet<BuildableId> fed = [.. layout.Ends.Where(end => end.PutsIn).Select(end => end.Pipe)];
-        ILookup<BuildableId, BuildableId> putIntoBy = layout.Ends.Where(end => end.PutsIn).ToLookup(end => end.Pipe, end => end.Building);
-        Reaches reaches = ReachesOf(layout);
+        Reaches lifted = ReachesOf(layout);
         List<DesignRisk> risks = [];
-        foreach (IReadOnlySet<BuildableId> network in layout.Networks)
+        foreach (PipeNetwork network in PipeNetwork.Of(layout))
         {
-            List<PipeEnd> ends = [.. layout.Ends.Where(end => network.Contains(end.Pipe))];
-            List<BuildableId> machines = [.. ends.Select(end => end.Building).Distinct()];
-            bool unconnected = ends.All(end => end.IsStation);
-            var view = new NetworkView(
-                [.. layout.Parts.Where(part => network.Contains(part.Id))],
-                ends,
-                layout.Links.Count(link => network.Contains(link.A)),
-                touching,
-                fed,
-                putIntoBy,
-                Total(ends.Where(end => end.PutsIn)),
-                reaches,
-                layout.EndHeights);
-            risks.AddRange(view.Parts
-                .SelectMany(part => RisksOf(part, view).Select(risk => new RiskFound(part.Id, risk.Kind, risk.Numbers)))
-                .Concat(SecondaryOutputRisks(view))
-                .Concat(PumpsThatDoNothing(view, layout))
+            risks.AddRange(PartRisks(network, lifted)
+                .Concat(SecondaryOutputRisks(network, layout.EndHeights))
+                .Concat(PumpsThatDoNothing(network, lifted, layout))
                 .Where(risk => !leftOut.ContainsKey(risk.Kind))
-                .Select(risk => new DesignRisk(risk.Kind, risk.Piece, machines, unconnected, risk.Numbers, risk.Placement)));
+                .Select(risk => new DesignRisk(risk.Kind, risk.Piece, network.Machines, network.IsUnconnected, risk.Numbers, risk.Placement)));
         }
 
         return new DesignRiskReport(risks, leftOut);
     }
 
-    private static Rate Total(IEnumerable<PipeEnd> ends) =>
-        ends.DistinctBy(end => end.Building).Aggregate(Rate.Zero, (sum, end) => sum + (end.Rate ?? Rate.Zero));
-
-    private static IEnumerable<(DesignRiskKind Kind, IReadOnlyList<DesignRiskNumber> Numbers)> RisksOf(PipePart part, NetworkView view)
+    private static IEnumerable<RiskFound> PartRisks(PipeNetwork network, Reaches lifted)
     {
-        if (part is { Kind: PipePartKind.Pump, HasPower: false, CarriesGas: false })
+        Dictionary<BuildableId, double> dips = network.IsGasLine ? [] : FeedLineDips(network);
+        Dictionary<BuildableId, Heap> heaps = Heaps(network);
+        BuildableId? trunk = FullTreeTrunk(network);
+        foreach (PipePart part in network.Parts)
         {
-            yield return (DesignRiskKind.PumpWithoutPower, [new("pipes only unpowered pumps lift", Count: view.LiftedOnlyByUnpoweredPumps())]);
+            foreach ((DesignRiskKind kind, IReadOnlyList<DesignRiskNumber> numbers) in RisksOf(part, network, lifted, dips, heaps, trunk))
+            {
+                yield return new RiskFound(part.Id, kind, numbers);
+            }
+        }
+    }
+
+    private static IEnumerable<(DesignRiskKind Kind, IReadOnlyList<DesignRiskNumber> Numbers)> RisksOf(
+        PipePart part,
+        PipeNetwork network,
+        Reaches lifted,
+        Dictionary<BuildableId, double> dips,
+        Dictionary<BuildableId, Heap> heaps,
+        BuildableId? trunk)
+    {
+        bool liquid = !network.IsGasLine;
+        if (liquid && part is { Kind: PipePartKind.Pump, HasPower: false })
+        {
+            yield return (DesignRiskKind.PumpWithoutPower, [new("pipes only unpowered pumps lift", Count: LiftedOnlyByUnpoweredPumps(network, lifted))]);
         }
 
-        if (part is { IsSegment: true, CarriesGas: false } && view.HeadLiftMetres(part, HeadLiftStatus.NearTheLimit) is { } left)
+        if (liquid && part.IsSegment && HeadLiftMetres(lifted, part, HeadLiftStatus.NearTheLimit) is { } left)
         {
             yield return (DesignRiskKind.NearTheLimit, [new("height left", Metres: left)]);
         }
 
-        if (part is { IsSegment: true, CarriesGas: false } && view.HeadLiftMetres(part, HeadLiftStatus.ShortOfHeadLift) is { } shortBy)
+        if (liquid && part.IsSegment && HeadLiftMetres(lifted, part, HeadLiftStatus.ShortOfHeadLift) is { } shortBy)
         {
             yield return (DesignRiskKind.ShortOfHeadLift, [new("how far short", Metres: shortBy)]);
         }
 
-        if (part is { Kind: PipePartKind.Buffer, CarriesGas: false } && view.ShortOfTheTop(part) is { } above)
+        if (liquid && part.Kind == PipePartKind.Buffer && ShortOfTheTop(lifted, part) is { } above)
         {
             yield return (DesignRiskKind.BufferTooHighToFill, [new("top above the reach", Metres: above)]);
         }
 
-        if (part.Kind is PipePartKind.Pump or PipePartKind.Valve && view.IsBackwards(part))
+        if (part.Kind is PipePartKind.Pump or PipePartKind.Valve && IsBackwards(network, part))
         {
             yield return (part.Kind == PipePartKind.Pump ? DesignRiskKind.PumpBuiltBackwards : DesignRiskKind.ValveBuiltBackwards, []);
         }
 
-        if (part is { Kind: PipePartKind.Buffer, CarriesGas: false } && view.BuffersBefore(part) is > 0 and var before)
+        if (liquid && part.Kind == PipePartKind.Buffer && BuffersBefore(network, part) is > 0 and var before)
         {
             yield return (DesignRiskKind.BuffersInARow, [new("buffers before it", Count: before)]);
         }
 
-        if (part.Kind == PipePartKind.Junction && view.UnlimitedSplit(part) is { } numbers)
+        if (part.Kind == PipePartKind.Junction && UnlimitedSplit(network, part) is { } numbers)
         {
             yield return (DesignRiskKind.SplitWithAnUnlimitedBranch, numbers);
         }
 
-        if (part is { Kind: PipePartKind.Buffer, CarriesGas: true })
+        if (network.IsGasLine && part.Kind == PipePartKind.Buffer)
         {
             yield return (DesignRiskKind.BufferOnAGasLine, []);
         }
 
-        if (part is { IsSegment: true, CarriesGas: false } && view.DipBelowItsFeedLine(part) is { } dip)
+        if (part.IsSegment && dips.TryGetValue(part.Id, out double dip))
         {
             yield return (DesignRiskKind.FeedPipeBelowTheInput, [new("dips below the input", Metres: dip)]);
         }
 
-        if (view.HeapToppedBy(part) is { } heap)
+        if (heaps.GetValueOrDefault(part.Id) is { } heap)
         {
             yield return (DesignRiskKind.MachinesPastAHeapServedLast, [new("climbs above the junction", Metres: heap.Climb), new("the other branch's way is lower by", Metres: heap.Lower)]);
         }
 
-        if (view.IsTrunkOfAFullTree(part))
+        if (trunk == part.Id)
         {
-            yield return (DesignRiskKind.FullLineWithNoLoopBack, [new("put in", PerMinute: view.PutIn)]);
+            yield return (DesignRiskKind.FullLineWithNoLoopBack, [new("put in", PerMinute: network.PutIn)]);
         }
     }
 
-    private static IEnumerable<RiskFound> PumpsThatDoNothing(NetworkView view, PipeLayout layout)
+    private static IEnumerable<RiskFound> PumpsThatDoNothing(PipeNetwork network, Reaches lifted, PipeLayout layout)
     {
-        foreach (PipePart pump in view.Parts.Where(part => part is { Kind: PipePartKind.Pump, CarriesGas: true }))
+        List<PipePart> pumps = [.. network.Parts.Where(part => part.Kind == PipePartKind.Pump)];
+        if (network.IsGasLine)
         {
-            yield return new RiskFound(pump.Id, DesignRiskKind.PumpOnAGasLine, []);
+            foreach (PipePart pump in pumps)
+            {
+                yield return new RiskFound(pump.Id, DesignRiskKind.PumpOnAGasLine, []);
+            }
+
+            yield break;
         }
 
         HashSet<BuildableId> liftingNothing = [];
-        foreach (PipePart pump in view.FurthestDownstreamFirst(view.Parts.Where(part => part is { Kind: PipePartKind.Pump, CarriesGas: false } && !view.IsBackwards(part))))
+        foreach (PipePart pump in FurthestDownstreamFirst(network, pumps.Where(pump => !IsBackwards(network, pump))))
         {
-            if (view.RoomLeftWithout([.. liftingNothing, pump.Id], pump, layout) is { } room)
+            if (RoomLeftWithout(network, lifted, [.. liftingNothing, pump.Id], pump, layout) is { } room)
             {
                 liftingNothing.Add(pump.Id);
                 yield return new RiskFound(pump.Id, DesignRiskKind.PumpThatLiftsNothing, [new("room left without it", Metres: room)]);
@@ -122,16 +139,18 @@ public static class DesignRisks
         }
     }
 
-    private static readonly Rate ClockSlack = Rate.PerMinute(0.01m);
-
-    private static IEnumerable<RiskFound> SecondaryOutputRisks(
-        NetworkView view)
+    private static IEnumerable<RiskFound> SecondaryOutputRisks(PipeNetwork network, IReadOnlyDictionary<(BuildableId Pipe, BuildableId Next), double> endHeights)
     {
-        List<NetworkView.Entry> entries = view.SecondaryOutputEntries();
-        foreach (NetworkView.Entry entry in entries.Where(entry => entry.Others.Any(other => entry.At > other.At - NetworkView.Level)))
+        if (network.IsGasLine)
+        {
+            yield break;
+        }
+
+        List<Entry> entries = SecondaryOutputEntries(network, endHeights);
+        foreach (Entry entry in entries.Where(entry => entry.Others.Any(other => entry.At > other.At - Level)))
         {
             double lowestOther = entry.Others.Min(other => other.At);
-            SecondaryOutputPlacement placement = entry.At > lowestOther + NetworkView.Level ? SecondaryOutputPlacement.ComesLast : SecondaryOutputPlacement.SharesEvenly;
+            SecondaryOutputPlacement placement = entry.At > lowestOther + Level ? SecondaryOutputPlacement.ComesLast : SecondaryOutputPlacement.SharesEvenly;
             yield return new RiskFound(
                 entry.Junction,
                 DesignRiskKind.SecondaryOutputNotAtTheBottom,
@@ -139,18 +158,13 @@ public static class DesignRisks
                 placement);
         }
 
-        if (view.Parts.Any(part => part.CarriesGas))
-        {
-            yield break;
-        }
-
-        HashSet<BuildableId> lowest = [.. entries.Where(entry => entry.Others.All(other => entry.At <= other.At - NetworkView.Level)).Select(entry => entry.Secondary.Building)];
-        foreach (IGrouping<ItemId, PipeEnd> fluid in view.Ends.Where(end => end.PutsIn && end.Fluid is not null).GroupBy(end => end.Fluid!))
+        HashSet<BuildableId> lowest = [.. entries.Where(entry => entry.Others.All(other => entry.At <= other.At - Level)).Select(entry => entry.Secondary.Building)];
+        foreach (IGrouping<ItemId, PipeEnd> fluid in network.Ends.Where(end => end.PutsIn && end.Fluid is not null).GroupBy(end => end.Fluid!))
         {
             List<PipeEnd> feeders = [.. fluid.DistinctBy(end => end.Building)];
             List<PipeEnd> secondary = [.. feeders.Where(end => end.IsSecondaryOutput)];
-            Rate putIn = Total(feeders);
-            Rate taken = Total(view.Ends.Where(end => !end.PutsIn && end.Fluid == fluid.Key));
+            Rate putIn = PipeNetwork.Total(feeders);
+            Rate taken = PipeNetwork.Total(network.Ends.Where(end => !end.PutsIn && end.Fluid == fluid.Key));
             if (secondary.Count > 0 && feeders.Count > 1 && putIn > taken + ClockSlack && secondary.FirstOrDefault(end => !lowest.Contains(end.Building)) is { } fedBack)
             {
                 yield return new RiskFound(fedBack.Pipe, DesignRiskKind.SecondaryOutputFedBack, [new("put in", PerMinute: putIn), new("taken", PerMinute: taken)]);
@@ -158,14 +172,328 @@ public static class DesignRisks
         }
     }
 
-    private sealed record RiskFound(BuildableId Piece, DesignRiskKind Kind, IReadOnlyList<DesignRiskNumber> Numbers, SecondaryOutputPlacement? Placement = null);
+    private static List<Entry> SecondaryOutputEntries(PipeNetwork network, IReadOnlyDictionary<(BuildableId Pipe, BuildableId Next), double> endHeights)
+    {
+        List<Entry> entries = [];
+        foreach (PipeEnd secondary in network.Ends.Where(end => end.IsSecondaryOutput && end.Fluid is not null).DistinctBy(end => end.Building))
+        {
+            if (!network.Contains(secondary.Pipe)
+                || network.FirstJunction(secondary.Pipe) is not var (junction, arm) || !endHeights.TryGetValue((arm, junction), out double at))
+            {
+                continue;
+            }
 
-    private sealed record Reaches(
-        IReadOnlyDictionary<BuildableId, double> AtDesign,
-        IReadOnlyDictionary<BuildableId, double> AtMax,
-        IReadOnlyDictionary<BuildableId, double> AtMaxWithoutUnpowered,
-        IReadOnlyDictionary<BuildableId, double> Tops,
-        IReadOnlyDictionary<BuildableId, PieceHeadLift> Statuses);
+            List<(List<BuildableId> Sources, double At)> others = [];
+            foreach (BuildableId other in network.Touching(junction).Distinct().Where(other => other != arm))
+            {
+                HashSet<BuildableId> side = network.Side(other, junction);
+                List<PipeEnd> sources = [.. network.Ends.Where(end => end.PutsIn && end.Fluid == secondary.Fluid && side.Contains(end.Pipe)).DistinctBy(end => end.Building)];
+                if (sources.Any(end => end.Building == secondary.Building) || !sources.Any(end => !end.IsSecondaryOutput)
+                    || !endHeights.TryGetValue((other, junction), out double otherAt))
+                {
+                    continue;
+                }
+
+                others.Add(([.. sources.Select(end => end.Building)], otherAt));
+            }
+
+            if (others.Count > 0)
+            {
+                entries.Add(new Entry(secondary, junction, at, others));
+            }
+        }
+
+        return entries;
+    }
+
+    private static Dictionary<BuildableId, double> FeedLineDips(PipeNetwork network)
+    {
+        List<(BuildableId Pipe, double At)> inputs = [.. InputEnds(network).Select(end => (end.Pipe, end.EndMetres!.Value))];
+        Dictionary<BuildableId, double> dips = [];
+        foreach ((BuildableId pipe, double at) in inputs)
+        {
+            Dictionary<BuildableId, BuildableId> cameFrom = network.BreadthFirst(pipe);
+            IEnumerable<BuildableId> line = inputs
+                .Where(other => Math.Abs(other.At - at) <= FeedLineTolerance)
+                .SelectMany(other => RouteTo(other.Pipe, pipe, cameFrom));
+            foreach (BuildableId piece in line.Distinct())
+            {
+                if (network[piece] is { IsSegment: true, BottomMetres: { } bottom } && at - bottom > FeedLineTolerance
+                    && (!dips.TryGetValue(piece, out double deepest) || at - bottom > deepest))
+                {
+                    dips[piece] = at - bottom;
+                }
+            }
+        }
+
+        return dips;
+    }
+
+    private static IEnumerable<PipeEnd> InputEnds(PipeNetwork network) =>
+        network.Ends.Where(end => !end.PutsIn && end.EndMetres is not null && network.Contains(end.Pipe));
+
+    private static IEnumerable<BuildableId> RouteTo(BuildableId end, BuildableId start, Dictionary<BuildableId, BuildableId> cameFrom)
+    {
+        if (!cameFrom.ContainsKey(end))
+        {
+            yield break;
+        }
+
+        for (BuildableId piece = end; piece != start; piece = cameFrom[piece])
+        {
+            yield return piece;
+        }
+
+        yield return start;
+    }
+
+    private static Dictionary<BuildableId, Heap> Heaps(PipeNetwork network)
+    {
+        Dictionary<BuildableId, Heap> heaps = [];
+        if (!network.FedParts.Any() || network.IsGasLine)
+        {
+            return heaps;
+        }
+
+        Dictionary<BuildableId, double> inputs = InputEnds(network)
+            .GroupBy(end => end.Pipe)
+            .ToDictionary(group => group.Key, group => group.Max(end => end.EndMetres!.Value));
+        foreach (PipePart junction in network.Parts.Where(part => part.Kind == PipePartKind.Junction))
+        {
+            foreach ((BuildableId top, Heap heap) in HeapsAt(network, junction, inputs))
+            {
+                heaps.TryAdd(top, heap);
+            }
+        }
+
+        return heaps;
+    }
+
+    private static IEnumerable<(BuildableId Top, Heap Heap)> HeapsAt(PipeNetwork network, PipePart junction, Dictionary<BuildableId, double> inputs)
+    {
+        if (junction.TopMetres is not { } at)
+        {
+            yield break;
+        }
+
+        List<(BuildableId Start, HashSet<BuildableId> Side)> branches =
+        [
+            .. network.Touching(junction.Id).Distinct().Where(network.Contains)
+                .Select(start => (Start: start, Side: network.Side(start, junction.Id)))
+                .Where(branch => !branch.Side.Overlaps(network.Fed) && branch.Side.Overlaps(inputs.Keys)),
+        ];
+        if (branches.Count < 2)
+        {
+            yield break;
+        }
+
+        foreach ((BuildableId start, HashSet<BuildableId> side) in branches)
+        {
+            if (HighestBefore(network, start, junction.Id) is not { TopMetres: { } top } highest)
+            {
+                continue;
+            }
+
+            double climb = top - at;
+            double highestInput = side.Where(inputs.ContainsKey).Max(pipe => inputs[pipe]);
+            if (climb < HeapTolerance || climb >= PriorityCircuitHeapMetres || top - highestInput < HeapTolerance)
+            {
+                continue;
+            }
+
+            double lowestOtherWay = branches.Where(other => other.Start != start).Min(other => LowestWayToAnInput(network, other.Start, junction.Id, inputs));
+            if (top - lowestOtherWay >= HeapTolerance)
+            {
+                yield return (highest.Id, new Heap(climb, top - lowestOtherWay));
+            }
+        }
+    }
+
+    private static PipePart? HighestBefore(PipeNetwork network, BuildableId start, BuildableId junction) =>
+        network.BreadthFirst(start, avoid: junction, goesOn: part => part.Kind == PipePartKind.Pipe).Keys
+            .Select(piece => network[piece])
+            .Where(part => part is { Kind: PipePartKind.Pipe, TopMetres: not null })
+            .OrderByDescending(part => part.TopMetres).ThenByDescending(part => part.BottomMetres ?? part.TopMetres).FirstOrDefault();
+
+    private static double LowestWayToAnInput(PipeNetwork network, BuildableId start, BuildableId junction, Dictionary<BuildableId, double> inputs)
+    {
+        double TopOf(BuildableId piece) => network[piece].TopMetres ?? double.NegativeInfinity;
+
+        Dictionary<BuildableId, double> lowest = new() { [start] = TopOf(start) };
+        PriorityQueue<BuildableId, double> next = new([(start, lowest[start])]);
+        while (next.TryDequeue(out BuildableId? piece, out double way))
+        {
+            if (way > lowest[piece])
+            {
+                continue;
+            }
+
+            if (inputs.ContainsKey(piece))
+            {
+                return way;
+            }
+
+            foreach (BuildableId touching in network.Touching(piece).Where(touching => touching != junction && network.Contains(touching)))
+            {
+                double over = Math.Max(way, TopOf(touching));
+                if (!lowest.TryGetValue(touching, out double known) || over < known)
+                {
+                    lowest[touching] = over;
+                    next.Enqueue(touching, over);
+                }
+            }
+        }
+
+        return double.PositiveInfinity;
+    }
+
+    private static BuildableId? FullTreeTrunk(PipeNetwork network)
+    {
+        if (!network.IsTree || network.PutIn < FullMk2 || network.IsGasLine)
+        {
+            return null;
+        }
+
+        HashSet<BuildableId> inputs = [.. network.Ends.Where(end => !end.PutsIn).Select(end => end.Pipe)];
+        List<BuildableId> sources = [.. network.FedParts.Select(part => part.Id)];
+        if (inputs.Count < 2 || sources.Count == 0)
+        {
+            return null;
+        }
+
+        bool Separates(BuildableId trunk) => !network.Reached([.. sources.Where(source => source != trunk)], avoid: trunk).Overlaps(inputs);
+        return network.Walk(sources, avoid: null)
+            .Where(id => network[id] is { IsMk2: true, IsSegment: true } && !inputs.Contains(id))
+            .Cast<BuildableId?>()
+            .FirstOrDefault(id => Separates(id!));
+    }
+
+    private static double? HeadLiftMetres(Reaches lifted, PipePart pipe, HeadLiftStatus status) =>
+        lifted.Statuses.GetValueOrDefault(pipe.Id) is { } headLift && headLift.Status == status ? headLift.Metres : null;
+
+    private static double? ShortOfTheTop(Reaches lifted, PipePart buffer) =>
+        buffer.BufferTopMetres is { } top && lifted.AtMax.TryGetValue(buffer.Id, out double max) && !HeadLift.Clears(max, top)
+            ? top - max
+            : null;
+
+    private static int LiftedOnlyByUnpoweredPumps(PipeNetwork network, Reaches lifted) => network.Parts.Count(part => part.IsSegment
+        && IsReached(lifted, lifted.AtMax, part.Id)
+        && !IsReached(lifted, lifted.AtMaxWithoutUnpowered, part.Id));
+
+    private static IEnumerable<PipePart> FurthestDownstreamFirst(PipeNetwork network, IEnumerable<PipePart> parts)
+    {
+        Dictionary<BuildableId, int> hops = network.FedParts.ToDictionary(part => part.Id, _ => 0);
+        Queue<BuildableId> walking = new(hops.Keys);
+        while (walking.TryDequeue(out BuildableId? piece))
+        {
+            foreach (BuildableId other in network.Touching(piece).Where(other => !hops.ContainsKey(other)))
+            {
+                hops[other] = hops[piece] + 1;
+                walking.Enqueue(other);
+            }
+        }
+
+        return parts
+            .OrderByDescending(part => hops.GetValueOrDefault(part.Id, -1))
+            .ThenBy(part => part.Id.Id, StringComparer.Ordinal);
+    }
+
+    private static double? RoomLeftWithout(PipeNetwork network, Reaches lifted, HashSet<BuildableId> liftingNothing, PipePart pump, PipeLayout layout)
+    {
+        if (pump.Outlet is not { } outlet || !lifted.AtDesign.ContainsKey(pump.Id))
+        {
+            return null;
+        }
+
+        IReadOnlyDictionary<BuildableId, double> without = HeadLift.Reaches(
+            [.. layout.Heights.Select(piece => liftingNothing.Contains(piece.Id) ? piece with { Lift = null } : piece)],
+            layout.Links,
+            layout.Outputs,
+            HeadLiftAt.Design);
+        List<BuildableId> reachedBefore = [.. network.Parts.Select(part => part.Id).Where(id => IsReached(lifted, lifted.AtDesign, id))];
+        if (!reachedBefore.All(id => IsReached(lifted, without, id)))
+        {
+            return null;
+        }
+
+        HashSet<BuildableId> past = network.Side(outlet, pump.Id);
+        List<double> room = [.. reachedBefore.Where(past.Contains).Select(id => without[id] - lifted.Tops[id])];
+        return room.Count == 0 ? null : Math.Max(0, room.Min());
+    }
+
+    private static bool IsReached(Reaches lifted, IReadOnlyDictionary<BuildableId, double> reaches, BuildableId piece) =>
+        lifted.Tops.TryGetValue(piece, out double top) && reaches.TryGetValue(piece, out double reach) && HeadLift.Clears(reach, top);
+
+    private static bool IsBackwards(PipeNetwork network, PipePart part)
+    {
+        if (part.Outlet is not { } outlet)
+        {
+            return false;
+        }
+
+        bool outletFed = network.PutIntoBy(part.Id).Contains(outlet) || network.Side(outlet, part.Id).Overlaps(network.Fed);
+        bool inletFed = network.PutIntoBy(part.Id).Any(building => building != outlet)
+            || network.Touching(part.Id).Where(inlet => inlet != outlet).Any(inlet => network.Side(inlet, part.Id).Overlaps(network.Fed));
+        return outletFed && !inletFed;
+    }
+
+    private static int BuffersBefore(PipeNetwork network, PipePart buffer)
+    {
+        List<BuildableId> outputs = [.. network.FedParts.Select(part => part.Id)];
+        if (!network.Reached(outputs, avoid: null).Contains(buffer.Id))
+        {
+            return 0;
+        }
+
+        return network.Parts.Count(other => other.Kind == PipePartKind.Buffer && other.Id != buffer.Id
+            && !network.Reached([.. outputs.Where(output => output != other.Id)], avoid: other.Id).Contains(buffer.Id));
+    }
+
+    private static List<DesignRiskNumber>? UnlimitedSplit(PipeNetwork network, PipePart junction)
+    {
+        List<PipePart?> valves =
+        [
+            .. network.Touching(junction.Id).Distinct().Where(branch => !network.Side(branch, junction.Id).Overlaps(network.Fed))
+                .Select(branch => ValveOn(network, branch, junction.Id)),
+        ];
+        if (valves.Any(valve => valve is not null) && valves.Any(valve => valve is null))
+        {
+            return [new("branches with a valve", Count: valves.Count(valve => valve is not null)), new("branches without", Count: valves.Count(valve => valve is null))];
+        }
+
+        if (valves.Count > 0 && valves.All(valve => valve?.FlowLimit is not null))
+        {
+            Rate limits = valves.Aggregate(Rate.Zero, (sum, valve) => sum + valve!.FlowLimit!);
+            return limits < network.PutIn ? [new("valve limits", PerMinute: limits), new("put in", PerMinute: network.PutIn)] : null;
+        }
+
+        return null;
+    }
+
+    private static PipePart? ValveOn(PipeNetwork network, BuildableId branch, BuildableId junction)
+    {
+        HashSet<BuildableId> seen = [junction, branch];
+        Queue<BuildableId> walking = new([branch]);
+        while (walking.TryDequeue(out BuildableId? next))
+        {
+            if (!network.TryGetPart(next, out PipePart? piece) || piece.Kind is PipePartKind.Junction or PipePartKind.Buffer)
+            {
+                continue;
+            }
+
+            if (piece.Kind == PipePartKind.Valve)
+            {
+                return piece;
+            }
+
+            foreach (BuildableId other in network.Touching(next).Where(seen.Add))
+            {
+                walking.Enqueue(other);
+            }
+        }
+
+        return null;
+    }
 
     private static Reaches ReachesOf(PipeLayout layout)
     {
@@ -184,432 +512,16 @@ public static class DesignRisks
             HeadLift.Statuses(layout.Heights, atDesign, atMax));
     }
 
-    private sealed record NetworkView(
-        List<PipePart> Parts,
-        List<PipeEnd> Ends,
-        int LinkCount,
-        ILookup<BuildableId, BuildableId> Touching,
-        HashSet<BuildableId> Fed,
-        ILookup<BuildableId, BuildableId> PutIntoBy,
-        Rate PutIn,
-        Reaches Lifted,
-        IReadOnlyDictionary<(BuildableId Pipe, BuildableId Next), double> EndHeights)
-    {
-        public const double Level = 0.5;
+    private sealed record RiskFound(BuildableId Piece, DesignRiskKind Kind, IReadOnlyList<DesignRiskNumber> Numbers, SecondaryOutputPlacement? Placement = null);
 
-        public sealed record Entry(PipeEnd Secondary, BuildableId Junction, double At, List<(List<BuildableId> Sources, double At)> Others);
+    private sealed record Entry(PipeEnd Secondary, BuildableId Junction, double At, List<(List<BuildableId> Sources, double At)> Others);
 
-        public List<Entry> SecondaryOutputEntries()
-        {
-            List<Entry> entries = [];
-            foreach (PipeEnd secondary in Ends.Where(end => end.IsSecondaryOutput && end.Fluid is not null).DistinctBy(end => end.Building))
-            {
-                if (!ById.TryGetValue(secondary.Pipe, out PipePart? first) || first.CarriesGas
-                    || FirstJunction(secondary.Pipe) is not var (junction, arm) || !EndHeights.TryGetValue((arm, junction), out double at))
-                {
-                    continue;
-                }
+    private sealed record Heap(double Climb, double Lower);
 
-                List<(List<BuildableId> Sources, double At)> others = [];
-                foreach (BuildableId other in Touching[junction].Distinct().Where(other => other != arm))
-                {
-                    HashSet<BuildableId> side = Side(other, junction);
-                    List<PipeEnd> sources = [.. Ends.Where(end => end.PutsIn && end.Fluid == secondary.Fluid && side.Contains(end.Pipe)).DistinctBy(end => end.Building)];
-                    if (sources.Any(end => end.Building == secondary.Building) || !sources.Any(end => !end.IsSecondaryOutput)
-                        || !EndHeights.TryGetValue((other, junction), out double otherAt))
-                    {
-                        continue;
-                    }
-
-                    others.Add(([.. sources.Select(end => end.Building)], otherAt));
-                }
-
-                if (others.Count > 0)
-                {
-                    entries.Add(new Entry(secondary, junction, at, others));
-                }
-            }
-
-            return entries;
-        }
-
-        private (BuildableId Junction, BuildableId Arm)? FirstJunction(BuildableId pipe)
-        {
-            HashSet<BuildableId> seen = [pipe];
-            Queue<BuildableId> next = new([pipe]);
-            while (next.TryDequeue(out BuildableId? piece))
-            {
-                ById.TryGetValue(piece, out PipePart? here);
-                foreach (BuildableId touching in Touching[piece].Where(seen.Add))
-                {
-                    if (!ById.TryGetValue(touching, out PipePart? there)
-                        || (here is { Kind: PipePartKind.Pump, Outlet: { } outlet } && touching != outlet)
-                        || (there is { Kind: PipePartKind.Pump, Outlet: { } into } && into == piece))
-                    {
-                        continue;
-                    }
-
-                    if (there.Kind == PipePartKind.Junction)
-                    {
-                        return (touching, piece);
-                    }
-
-                    next.Enqueue(touching);
-                }
-            }
-
-            return null;
-        }
-
-        private static readonly Rate FullMk2 = Rate.PerMinute(600);
-
-        private const double FeedLineTolerance = 1;
-
-        public double? DipBelowItsFeedLine(PipePart pipe) => FeedLineDips.Value.TryGetValue(pipe.Id, out double dip) ? dip : null;
-
-        private Lazy<Dictionary<BuildableId, double>> FeedLineDips => field ??= new(() =>
-        {
-            List<(BuildableId Pipe, double At)> inputs = [.. InputEnds.Select(end => (end.Pipe, end.EndMetres!.Value))];
-            Dictionary<BuildableId, double> dips = [];
-            foreach ((BuildableId pipe, double at) in inputs)
-            {
-                Dictionary<BuildableId, BuildableId> cameFrom = BreadthFirst(pipe);
-                IEnumerable<BuildableId> line = inputs
-                    .Where(other => Math.Abs(other.At - at) <= FeedLineTolerance)
-                    .SelectMany(other => RouteTo(other.Pipe, pipe, cameFrom));
-                foreach (BuildableId piece in line.Distinct())
-                {
-                    if (ById[piece] is { IsSegment: true, BottomMetres: { } bottom } && at - bottom > FeedLineTolerance
-                        && (!dips.TryGetValue(piece, out double deepest) || at - bottom > deepest))
-                    {
-                        dips[piece] = at - bottom;
-                    }
-                }
-            }
-
-            return dips;
-        });
-
-        private IEnumerable<PipeEnd> InputEnds => Ends.Where(end => !end.PutsIn && end.EndMetres is not null && ById.ContainsKey(end.Pipe));
-
-        private Dictionary<BuildableId, BuildableId> BreadthFirst(BuildableId start, BuildableId? avoid = null, Func<PipePart, bool>? goesOn = null)
-        {
-            Dictionary<BuildableId, BuildableId> cameFrom = new() { [start] = start };
-            Queue<BuildableId> next = new([start]);
-            while (next.TryDequeue(out BuildableId? piece))
-            {
-                if (goesOn is not null && !goesOn(ById[piece]))
-                {
-                    continue;
-                }
-
-                foreach (BuildableId touching in Touching[piece].Where(touching => touching != avoid && ById.ContainsKey(touching) && cameFrom.TryAdd(touching, piece)))
-                {
-                    next.Enqueue(touching);
-                }
-            }
-
-            return cameFrom;
-        }
-
-        private static IEnumerable<BuildableId> RouteTo(BuildableId end, BuildableId start, Dictionary<BuildableId, BuildableId> cameFrom)
-        {
-            if (!cameFrom.ContainsKey(end))
-            {
-                yield break;
-            }
-
-            for (BuildableId piece = end; piece != start; piece = cameFrom[piece])
-            {
-                yield return piece;
-            }
-
-            yield return start;
-        }
-
-        private const double HeapTolerance = 1;
-
-        private const double PriorityCircuitHeapMetres = 8;
-
-        public sealed record Heap(double Climb, double Lower);
-
-        public Heap? HeapToppedBy(PipePart piece) => Heaps.Value.GetValueOrDefault(piece.Id);
-
-        private Lazy<Dictionary<BuildableId, Heap>> Heaps => field ??= new(() =>
-        {
-            Dictionary<BuildableId, Heap> heaps = [];
-            if (!Parts.Any(part => Fed.Contains(part.Id)) || Parts.Any(part => part.CarriesGas))
-            {
-                return heaps;
-            }
-
-            foreach (PipePart junction in Parts.Where(part => part.Kind == PipePartKind.Junction))
-            {
-                foreach ((BuildableId top, Heap heap) in HeapsAt(junction))
-                {
-                    heaps.TryAdd(top, heap);
-                }
-            }
-
-            return heaps;
-        });
-
-        private Lazy<Dictionary<BuildableId, double>> HighestInputOn => field ??= new(() => InputEnds
-            .GroupBy(end => end.Pipe)
-            .ToDictionary(group => group.Key, group => group.Max(end => end.EndMetres!.Value)));
-
-        private IEnumerable<(BuildableId Top, Heap Heap)> HeapsAt(PipePart junction)
-        {
-            if (junction.TopMetres is not { } at)
-            {
-                yield break;
-            }
-
-            Dictionary<BuildableId, double> inputs = HighestInputOn.Value;
-            List<(BuildableId Start, HashSet<BuildableId> Side)> branches =
-            [
-                .. Touching[junction.Id].Distinct().Where(ById.ContainsKey)
-                    .Select(start => (Start: start, Side: Side(start, junction.Id)))
-                    .Where(branch => !branch.Side.Overlaps(Fed) && branch.Side.Overlaps(inputs.Keys)),
-            ];
-            if (branches.Count < 2)
-            {
-                yield break;
-            }
-
-            foreach ((BuildableId start, HashSet<BuildableId> side) in branches)
-            {
-                if (HighestBefore(start, junction.Id) is not { TopMetres: { } top } highest)
-                {
-                    continue;
-                }
-
-                double climb = top - at;
-                double highestInput = side.Where(inputs.ContainsKey).Max(pipe => inputs[pipe]);
-                if (climb < HeapTolerance || climb >= PriorityCircuitHeapMetres || top - highestInput < HeapTolerance)
-                {
-                    continue;
-                }
-
-                double lowestOtherWay = branches.Where(other => other.Start != start).Min(other => LowestWayToAnInput(other.Start, junction.Id, inputs));
-                if (top - lowestOtherWay >= HeapTolerance)
-                {
-                    yield return (highest.Id, new Heap(climb, top - lowestOtherWay));
-                }
-            }
-        }
-
-        private PipePart? HighestBefore(BuildableId start, BuildableId junction) =>
-            BreadthFirst(start, avoid: junction, goesOn: part => part.Kind == PipePartKind.Pipe).Keys
-                .Select(piece => ById[piece])
-                .Where(part => part is { Kind: PipePartKind.Pipe, TopMetres: not null })
-                .OrderByDescending(part => part.TopMetres).ThenByDescending(part => part.BottomMetres ?? part.TopMetres).FirstOrDefault();
-
-        private double LowestWayToAnInput(BuildableId start, BuildableId junction, Dictionary<BuildableId, double> inputs)
-        {
-            Dictionary<BuildableId, double> lowest = new() { [start] = TopOf(start) };
-            PriorityQueue<BuildableId, double> next = new([(start, lowest[start])]);
-            while (next.TryDequeue(out BuildableId? piece, out double way))
-            {
-                if (way > lowest[piece])
-                {
-                    continue;
-                }
-
-                if (inputs.ContainsKey(piece))
-                {
-                    return way;
-                }
-
-                foreach (BuildableId touching in Touching[piece].Where(touching => touching != junction && ById.ContainsKey(touching)))
-                {
-                    double over = Math.Max(way, TopOf(touching));
-                    if (!lowest.TryGetValue(touching, out double known) || over < known)
-                    {
-                        lowest[touching] = over;
-                        next.Enqueue(touching, over);
-                    }
-                }
-            }
-
-            return double.PositiveInfinity;
-        }
-
-        private double TopOf(BuildableId piece) => ById[piece].TopMetres ?? double.NegativeInfinity;
-
-        public bool IsTrunkOfAFullTree(PipePart pipe) => FullTreeTrunk.Value == pipe.Id;
-
-        private Lazy<BuildableId?> FullTreeTrunk => field ??= new(() =>
-        {
-            if (LinkCount != Parts.Count - 1 || PutIn < FullMk2 || Parts.Any(part => part.CarriesGas))
-            {
-                return null;
-            }
-
-            HashSet<BuildableId> inputs = [.. Ends.Where(end => !end.PutsIn).Select(end => end.Pipe)];
-            List<BuildableId> sources = [.. Parts.Where(part => Fed.Contains(part.Id)).Select(part => part.Id)];
-            if (inputs.Count < 2 || sources.Count == 0)
-            {
-                return null;
-            }
-
-            bool Separates(BuildableId trunk) => !Reached([.. sources.Where(source => source != trunk)], avoid: trunk).Overlaps(inputs);
-            return Walk(sources, avoid: null)
-                .Where(id => ById[id] is { IsMk2: true, IsSegment: true } && !inputs.Contains(id))
-                .Cast<BuildableId?>()
-                .FirstOrDefault(id => Separates(id!));
-        });
-
-        private Dictionary<BuildableId, PipePart> ById { get; } = Parts.ToDictionary(part => part.Id);
-
-        public double? HeadLiftMetres(PipePart pipe, HeadLiftStatus status) =>
-            Lifted.Statuses.GetValueOrDefault(pipe.Id) is { } headLift && headLift.Status == status ? headLift.Metres : null;
-
-        public double? ShortOfTheTop(PipePart buffer) =>
-            buffer.BufferTopMetres is { } top && Lifted.AtMax.TryGetValue(buffer.Id, out double max) && !HeadLift.Clears(max, top)
-                ? top - max
-                : null;
-
-        public int LiftedOnlyByUnpoweredPumps() => Parts.Count(part => part.IsSegment
-            && IsReached(Lifted.AtMax, part.Id)
-            && !IsReached(Lifted.AtMaxWithoutUnpowered, part.Id));
-
-        public IEnumerable<PipePart> FurthestDownstreamFirst(IEnumerable<PipePart> parts) => parts
-            .OrderByDescending(part => HopsFromAnOutput.Value.GetValueOrDefault(part.Id, -1))
-            .ThenBy(part => part.Id.Id, StringComparer.Ordinal);
-
-        private Lazy<Dictionary<BuildableId, int>> HopsFromAnOutput => field ??= new(() =>
-        {
-            Dictionary<BuildableId, int> hops = Parts.Where(part => Fed.Contains(part.Id)).ToDictionary(part => part.Id, _ => 0);
-            Queue<BuildableId> walking = new(hops.Keys);
-            while (walking.TryDequeue(out BuildableId? piece))
-            {
-                foreach (BuildableId other in Touching[piece].Where(other => !hops.ContainsKey(other)))
-                {
-                    hops[other] = hops[piece] + 1;
-                    walking.Enqueue(other);
-                }
-            }
-
-            return hops;
-        });
-
-        public double? RoomLeftWithout(HashSet<BuildableId> liftingNothing, PipePart pump, PipeLayout layout)
-        {
-            if (pump.Outlet is not { } outlet || !Lifted.AtDesign.ContainsKey(pump.Id))
-            {
-                return null;
-            }
-
-            IReadOnlyDictionary<BuildableId, double> without = HeadLift.Reaches(
-                [.. layout.Heights.Select(piece => liftingNothing.Contains(piece.Id) ? piece with { Lift = null } : piece)],
-                layout.Links,
-                layout.Outputs,
-                HeadLiftAt.Design);
-            List<BuildableId> reachedBefore = [.. Parts.Select(part => part.Id).Where(id => IsReached(Lifted.AtDesign, id))];
-            if (!reachedBefore.All(id => IsReached(without, id)))
-            {
-                return null;
-            }
-
-            HashSet<BuildableId> past = Side(outlet, pump.Id);
-            List<double> room = [.. reachedBefore.Where(past.Contains).Select(id => without[id] - Lifted.Tops[id])];
-            return room.Count == 0 ? null : Math.Max(0, room.Min());
-        }
-
-        private bool IsReached(IReadOnlyDictionary<BuildableId, double> reaches, BuildableId piece) =>
-            Lifted.Tops.TryGetValue(piece, out double top) && reaches.TryGetValue(piece, out double reach) && HeadLift.Clears(reach, top);
-
-        public bool IsBackwards(PipePart part)
-        {
-            if (part.Outlet is not { } outlet)
-            {
-                return false;
-            }
-
-            bool outletFed = PutIntoBy[part.Id].Contains(outlet) || Side(outlet, part.Id).Overlaps(Fed);
-            bool inletFed = PutIntoBy[part.Id].Any(building => building != outlet)
-                || Touching[part.Id].Where(inlet => inlet != outlet).Any(inlet => Side(inlet, part.Id).Overlaps(Fed));
-            return outletFed && !inletFed;
-        }
-
-        public int BuffersBefore(PipePart buffer)
-        {
-            List<BuildableId> outputs = [.. Parts.Where(part => Fed.Contains(part.Id)).Select(part => part.Id)];
-            if (!Reached(outputs, avoid: null).Contains(buffer.Id))
-            {
-                return 0;
-            }
-
-            return Parts.Count(other => other.Kind == PipePartKind.Buffer && other.Id != buffer.Id
-                && !Reached([.. outputs.Where(output => output != other.Id)], avoid: other.Id).Contains(buffer.Id));
-        }
-
-        public List<DesignRiskNumber>? UnlimitedSplit(PipePart junction)
-        {
-            List<PipePart?> valves =
-            [
-                .. Touching[junction.Id].Distinct().Where(branch => !Side(branch, junction.Id).Overlaps(Fed))
-                    .Select(branch => ValveOn(branch, junction.Id)),
-            ];
-            if (valves.Any(valve => valve is not null) && valves.Any(valve => valve is null))
-            {
-                return [new("branches with a valve", Count: valves.Count(valve => valve is not null)), new("branches without", Count: valves.Count(valve => valve is null))];
-            }
-
-            if (valves.Count > 0 && valves.All(valve => valve?.FlowLimit is not null))
-            {
-                Rate limits = valves.Aggregate(Rate.Zero, (sum, valve) => sum + valve!.FlowLimit!);
-                return limits < PutIn ? [new("valve limits", PerMinute: limits), new("put in", PerMinute: PutIn)] : null;
-            }
-
-            return null;
-        }
-
-        private PipePart? ValveOn(BuildableId branch, BuildableId junction)
-        {
-            HashSet<BuildableId> seen = [junction, branch];
-            Queue<BuildableId> walking = new([branch]);
-            while (walking.TryDequeue(out BuildableId? next))
-            {
-                if (!ById.TryGetValue(next, out PipePart? piece) || piece.Kind is PipePartKind.Junction or PipePartKind.Buffer)
-                {
-                    continue;
-                }
-
-                if (piece.Kind == PipePartKind.Valve)
-                {
-                    return piece;
-                }
-
-                foreach (BuildableId other in Touching[next].Where(seen.Add))
-                {
-                    walking.Enqueue(other);
-                }
-            }
-
-            return null;
-        }
-
-        private HashSet<BuildableId> Side(BuildableId start, BuildableId avoid) => Reached([start], avoid);
-
-        private HashSet<BuildableId> Reached(List<BuildableId> starts, BuildableId? avoid) => [.. Walk(starts, avoid)];
-
-        private List<BuildableId> Walk(List<BuildableId> starts, BuildableId? avoid)
-        {
-            HashSet<BuildableId> seen = [.. starts];
-            if (avoid is not null)
-            {
-                seen.Add(avoid);
-            }
-
-            List<BuildableId> reached = [.. starts];
-            for (int next = 0; next < reached.Count; next++)
-            {
-                reached.AddRange(Touching[reached[next]].Where(seen.Add));
-            }
-
-            return reached;
-        }
-    }
+    private sealed record Reaches(
+        IReadOnlyDictionary<BuildableId, double> AtDesign,
+        IReadOnlyDictionary<BuildableId, double> AtMax,
+        IReadOnlyDictionary<BuildableId, double> AtMaxWithoutUnpowered,
+        IReadOnlyDictionary<BuildableId, double> Tops,
+        IReadOnlyDictionary<BuildableId, PieceHeadLift> Statuses);
 }
