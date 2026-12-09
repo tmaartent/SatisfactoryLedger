@@ -247,11 +247,11 @@ Whether a snapshot's analysis is ready: *pending* until it's computed, *ready*, 
 Something the analysis reports about a snapshot, with where it stands in the game: every machine and why one runs below 100%, a bottleneck, unused supply, or a source of unknown rate and how long its stock lasts (BR-A9, BR-A11 to A13).
 
 **Design Risk**:
-A pattern in a pipe network that the Pipeline Manual says will fail, named by a title, a summary of the manual's advice and its page, whether or not it fails in this snapshot. Not a **Finding**: a finding says how the snapshot runs. A **Needless Part** is not one: it fails nothing.
+A pattern in a pipe network that the Pipeline Manual advises against: one that will fail, or a **needless part**. Named by a title, a summary of the manual's advice and its page, whether or not it fails in this snapshot. Not a **Finding**: a finding says how the snapshot runs.
 
 **Needless Part**:
-A part of a pipe network that the Pipeline Manual says does nothing where it's built: it costs a build or power and changes nothing about how the network runs, like a pump on a gas line, or a pump the fluid reaches past without, within the design **head lift**. Not a **Design Risk**: nothing fails.
-_Avoid_: waste (a generator's byproduct), wasted pump, risk (in code and UI text too)
+A design risk whose part does nothing where it's built: it costs a build or power and changes nothing about how the network runs, like a pump on a gas line, or a pump the fluid reaches past without, within the design **head lift**. Minor, since nothing fails, but still a design risk: one more part to build, power and get wrong.
+_Avoid_: waste (a generator's byproduct), wasted pump
 
 **Unconnected** (network):
 A pipe network with no machine or extractor on it, only stations, buffers and pipes, like an unused blueprint's. Its design risks are still found, and shown apart.
