@@ -231,7 +231,9 @@ test.describe('the Pipe design tab in the 3D view (BR-A24)', () => {
     await expect(pump).toContainText('1');
     await expect(pump.locator('.dot')).toHaveCSS('background-color', 'rgb(144, 164, 174)');
     await expect(tab(page).locator('.design-risks li.kind')).toHaveCount(1);
-    await expect(needless.locator('.nothing-found')).toHaveCount(0);
+    await expect(needless.locator('.nothing-found')).toHaveText(
+      'Nothing found: A pump on a gas line.',
+    );
     if (viewUncovered(page))
       await expect.poll(() => litNeedless(page)).toBeGreaterThan(before + 50);
     await evidence(page, 'needless-parts-in-3d');
