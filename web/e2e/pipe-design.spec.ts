@@ -52,16 +52,16 @@ async function uncoverTheMap(page: Page): Promise<void> {
 const LeafletInertiaWindow = 100;
 
 async function panBack(page: Page, marker: Locator, was: { x: number; y: number }): Promise<void> {
-  const now = (await marker.boundingBox())!;
-  const map = (await page.locator('.map').boundingBox())!;
-  if (Math.hypot(now.x - was.x, now.y - was.y) < 1) return;
-  const [x, y] = [map.x + map.width / 4, map.y + map.height / 4];
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x + was.x - now.x, y + was.y - now.y, { steps: 8 });
-  await page.waitForTimeout(LeafletInertiaWindow);
-  await page.mouse.up();
   await expect(async () => {
+    const now = (await marker.boundingBox())!;
+    if (Math.hypot(now.x - was.x, now.y - was.y) < 2) return;
+    const map = (await page.locator('.map').boundingBox())!;
+    const [x, y] = [map.x + map.width / 4, map.y + map.height / 4];
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + was.x - now.x, y + was.y - now.y, { steps: 8 });
+    await page.waitForTimeout(LeafletInertiaWindow);
+    await page.mouse.up();
     const back = (await marker.boundingBox())!;
     expect(Math.hypot(back.x - was.x, back.y - was.y)).toBeLessThan(2);
   }).toPass();

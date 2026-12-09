@@ -25,3 +25,7 @@ The rail layout (`World.Domain/Rails/RailLayout`) still owns blocks, timetables 
 ## Checks
 
 `check.sh dotnet`, `web`, `e2e` green.
+
+## The pipe design journey pans back until the marker is there
+
+The full e2e run on the integration branch failed once on phone-android in `pipe-design.spec.ts`: `panBack` dragged the map once and then only waited for the marker to come back, and the drag landed 2 px short (likely the drag now starting on a track of the rail layer, which is on by default). `panBack` now drags again inside its `toPass` until the marker is within 2 px. Test-only.
