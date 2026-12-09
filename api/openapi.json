@@ -2546,7 +2546,9 @@
       "DesignRisksResponse": {
         "required": [
           "risks",
-          "kinds"
+          "kinds",
+          "needlessParts",
+          "needlessKinds"
         ],
         "type": "object",
         "properties": {
@@ -2560,6 +2562,18 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/DesignRiskKindResponse"
+            }
+          },
+          "needlessParts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NeedlessPartResponse"
+            }
+          },
+          "needlessKinds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NeedlessPartKindResponse"
             }
           }
         }
@@ -3906,6 +3920,88 @@
           "carries": {
             "type": "number",
             "format": "double"
+          }
+        }
+      },
+      "NeedlessPartKind": {
+        "enum": [
+          "pumpThatLiftsNothing",
+          "pumpOnAGasLine"
+        ]
+      },
+      "NeedlessPartKindResponse": {
+        "required": [
+          "kind",
+          "title",
+          "summary",
+          "pages",
+          "count",
+          "checked",
+          "notCheckedBecause"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/NeedlessPartKind"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "pages": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "checked": {
+            "type": "boolean"
+          },
+          "notCheckedBecause": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "NeedlessPartResponse": {
+        "required": [
+          "kind",
+          "piece",
+          "position",
+          "machines",
+          "unconnected",
+          "numbers"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/NeedlessPartKind"
+          },
+          "piece": {
+            "type": "string"
+          },
+          "position": {
+            "$ref": "#/components/schemas/DesignRiskPosition"
+          },
+          "machines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DesignRiskMachine"
+            }
+          },
+          "unconnected": {
+            "type": "boolean"
+          },
+          "numbers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DesignRiskNumber"
+            }
           }
         }
       },

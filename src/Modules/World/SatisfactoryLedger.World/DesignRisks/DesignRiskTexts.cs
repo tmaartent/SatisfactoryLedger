@@ -71,6 +71,19 @@ internal static class DesignRiskTexts
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A design risk without its text."),
     };
 
+    public static DesignRiskText Of(NeedlessPartKind kind) => kind switch
+    {
+        NeedlessPartKind.PumpThatLiftsNothing => new(
+            "A pump that lifts nothing",
+            "Pumps don't add flow, and head lift doesn't stack: without this pump the fluid still reaches every pipe past it. A valve stops backflow without power.",
+            "p. 7"),
+        NeedlessPartKind.PumpOnAGasLine => new(
+            "A pump on a gas line",
+            "Gas has no head lift, so a pump on it does nothing but draw power.",
+            "p. 5"),
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A needless part without its text."),
+    };
+
     public static string NotCheckedBecause(KnownPipeFacts missing) => missing switch
     {
         KnownPipeFacts.PumpDirection => PumpDirectionUnknown,

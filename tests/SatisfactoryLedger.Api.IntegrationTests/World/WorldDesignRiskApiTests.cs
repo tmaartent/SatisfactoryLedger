@@ -36,6 +36,25 @@ public sealed class WorldDesignRiskApiTests(LedgerApiFactory api) : IAsyncLifeti
     }
 
     [Fact]
+    [Trait("Rule", "BR-A25")]
+    public async Task The_design_risks_answer_has_the_needless_parts_and_their_kinds_beside_the_risks()
+    {
+        await _client.ImportAsync(CatalogClient.GameFile);
+        Snapshot snapshot = await _client.ImportSaveAsync(WorldClient.PipeTestWorld);
+
+        JsonNode report = (await _client.GetFromJsonAsync<JsonNode>($"/api/v1/world/snapshots/{snapshot.Id}/design-risks", TestContext.Current.CancellationToken))!;
+
+        JsonNode pump = Assert.Single(report["needlessParts"]!.AsArray())!;
+        Assert.Equal("pumpThatLiftsNothing", pump["kind"]!.GetValue<string>());
+        Assert.NotNull(pump["position"]!["x"]);
+        Assert.Equal("m", pump["numbers"]![0]!["unit"]!.GetValue<string>());
+        JsonNode kind = report["needlessKinds"]!.AsArray().Single(kind => kind!["kind"]!.GetValue<string>() == "pumpThatLiftsNothing")!;
+        Assert.Equal(("A pump that lifts nothing", "p. 7", 1, true), (kind["title"]!.GetValue<string>(), kind["pages"]!.GetValue<string>(), kind["count"]!.GetValue<int>(), kind["checked"]!.GetValue<bool>()));
+        JsonNode onGas = report["needlessKinds"]!.AsArray().Single(kind => kind!["kind"]!.GetValue<string>() == "pumpOnAGasLine")!;
+        Assert.Equal(("A pump on a gas line", "p. 5", 0, true), (onGas["title"]!.GetValue<string>(), onGas["pages"]!.GetValue<string>(), onGas["count"]!.GetValue<int>(), onGas["checked"]!.GetValue<bool>()));
+    }
+
+    [Fact]
     public async Task Every_kind_hits_on_the_pipe_test_world_where_it_is_built_wrong()
     {
         await _client.ImportAsync(CatalogClient.GameFile);

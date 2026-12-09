@@ -2,20 +2,39 @@ import { DesignRiskKind } from '../../api/models/design-risk-kind';
 import { DesignRiskKindResponse } from '../../api/models/design-risk-kind-response';
 import { DesignRiskMachine } from '../../api/models/design-risk-machine';
 import { DesignRiskNumber } from '../../api/models/design-risk-number';
+import { DesignRiskPosition } from '../../api/models/design-risk-position';
 import { DesignRiskResponse } from '../../api/models/design-risk-response';
-import { DesignRisksResponse } from '../../api/models/design-risks-response';
+import { NeedlessPartKind } from '../../api/models/needless-part-kind';
 import { SecondaryOutputPlacement } from '../../api/models/secondary-output-placement';
 import { WorldMapResponse } from '../../api/models/world-map-response';
 import { escapeHtml } from '../map/map-model';
 
 const MostMachinesNamed = 3;
 
-export interface DesignRiskLook {
+export type PipeDesignKind = DesignRiskKind | NeedlessPartKind;
+
+export interface PipeDesignPart {
+  kind: PipeDesignKind;
+  piece: string;
+  position: DesignRiskPosition;
+  machines: DesignRiskMachine[];
+  unconnected: boolean;
+  numbers: DesignRiskNumber[];
+  placement?: SecondaryOutputPlacement | null;
+}
+
+export interface PipeDesignKindText {
+  kind: PipeDesignKind;
+  title: string;
+  checked: boolean;
+}
+
+export interface PipeDesignLook {
   colour: string;
   offset: [x: number, y: number];
 }
 
-export const designRiskLooks: Record<DesignRiskKind, DesignRiskLook> = {
+export const pipeDesignLooks: Record<PipeDesignKind, PipeDesignLook> = {
   pumpWithoutPower: { colour: '#e53935', offset: [-15, -10] },
   pumpBuiltBackwards: { colour: '#d81b60', offset: [-5, -10] },
   valveBuiltBackwards: { colour: '#c2185b', offset: [5, -10] },
@@ -29,32 +48,37 @@ export const designRiskLooks: Record<DesignRiskKind, DesignRiskLook> = {
   secondaryOutputNotAtTheBottom: { colour: '#fdd835', offset: [5, 10] },
   secondaryOutputFedBack: { colour: '#f4511e', offset: [15, 10] },
   machinesPastAHeapServedLast: { colour: '#26c6da', offset: [0, 20] },
+  pumpThatLiftsNothing: { colour: '#90a4ae', offset: [-15, 20] },
+  pumpOnAGasLine: { colour: '#b0bec5', offset: [-5, 20] },
 };
 
-export interface DesignRiskGroup {
-  kind: DesignRiskKindResponse;
-  risks: DesignRiskResponse[];
+export interface PipeDesignGroup<
+  Kind extends PipeDesignKindText = DesignRiskKindResponse,
+  Part extends PipeDesignPart = DesignRiskResponse,
+> {
+  kind: Kind;
+  parts: Part[];
 }
 
-export function listedRisks(
-  report: DesignRisksResponse | undefined,
+export function listedParts<Part extends PipeDesignPart>(
+  parts: Part[] | undefined,
   showUnconnected: boolean,
-): DesignRiskResponse[] {
-  return (report?.risks ?? []).filter((risk) => showUnconnected || !risk.unconnected);
+): Part[] {
+  return (parts ?? []).filter((part) => showUnconnected || !part.unconnected);
 }
 
-export function designRiskGroups(
-  report: DesignRisksResponse | undefined,
-  listed: DesignRiskResponse[],
-): DesignRiskGroup[] {
-  return (report?.kinds ?? [])
-    .map((kind) => ({ kind, risks: listed.filter((risk) => risk.kind === kind.kind) }))
+export function kindGroups<Kind extends PipeDesignKindText, Part extends PipeDesignPart>(
+  kinds: Kind[] | undefined,
+  listed: Part[],
+): PipeDesignGroup<Kind, Part>[] {
+  return (kinds ?? [])
+    .map((kind) => ({ kind, parts: listed.filter((part) => part.kind === kind.kind) }))
     .sort((one, other) => rankInTheList(one) - rankInTheList(other));
 }
 
-function rankInTheList(group: DesignRiskGroup): number {
+function rankInTheList(group: PipeDesignGroup<PipeDesignKindText, PipeDesignPart>): number {
   if (!group.kind.checked) return 2;
-  return group.risks.length > 0 ? 0 : 1;
+  return group.parts.length > 0 ? 0 : 1;
 }
 
 export interface DesignRiskNames {
@@ -111,17 +135,17 @@ export const placementTexts: Record<SecondaryOutputPlacement, string> = {
 };
 
 export function designRiskPopup(
-  risk: DesignRiskResponse,
+  part: PipeDesignPart,
   title: string,
   names: DesignRiskNames,
 ): string {
-  const placement = risk.placement ? [placementTexts[risk.placement]] : [];
+  const placement = part.placement ? [placementTexts[part.placement]] : [];
   return [
     `<strong>${escapeHtml(title)}</strong>`,
     ...[
-      names.piece(risk.piece),
-      machineSummary(risk.machines, names.building),
-      ...risk.numbers.map(numberText),
+      names.piece(part.piece),
+      machineSummary(part.machines, names.building),
+      ...part.numbers.map(numberText),
       ...placement,
     ].map(escapeHtml),
   ].join('<br>');
