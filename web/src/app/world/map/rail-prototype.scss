@@ -299,3 +299,17 @@ table.blocks {
     white-space: nowrap;
   }
 }
+
+.strip .part {
+  .number {
+    display: block;
+    font-size: 10px;
+    text-align: center;
+    opacity: 0.7;
+  }
+
+  &.focus .block {
+    outline: 2px solid currentColor;
+    outline-offset: 1px;
+  }
+}

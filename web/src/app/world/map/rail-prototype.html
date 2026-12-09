@@ -240,22 +240,27 @@
         }
       </ol>
       <h4>Its route, block by block</h4>
+      @let strip = routeStrip(shown);
       <p class="muted">
+        Blocks {{ strip.first }}–{{ strip.last }} of {{ strip.total }}, centred on
+        {{ stripFocus().why }}. Click the route on the map to centre the strip there.
         Each bar is a block to scale; a hatched one is a path block. The line under the block after
         a path block is the train's length: red where the train doesn't fit and holds the junction.
       </p>
       <div class="strip">
-        @for (part of routeStrip(shown); track $index) {
+        @for (part of strip.shown; track part.number) {
           <div
             class="part"
+            [class.focus]="part.focus"
             [style.flex-grow]="part.length"
-            [title]="part.name + ' · ' + part.length + ' m'"
+            [title]="'Block ' + part.number + ': ' + part.name + ' · ' + part.length + ' m'"
           >
             <span
               class="block"
               [class.hatched]="part.path"
               [style.background-color]="part.colour"
             ></span>
+            <span class="number">{{ part.number }}</span>
             @if (part.tooShort) {
               <span class="too-short">{{ part.length }} m &lt; {{ trainLength(shown) }} m</span>
             }

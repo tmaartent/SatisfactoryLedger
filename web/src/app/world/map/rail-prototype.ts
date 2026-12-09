@@ -86,6 +86,27 @@ export class RailPrototype {
   protected readonly blockColours = BlockColours;
   protected readonly vehicleLength = VehicleLength;
   protected readonly selected = computed(() => Trains.find((t) => t.id === this.pickedTrain())!);
+  /** For C: how many blocks the strip shows at once; small here, since the example routes are short. */
+  protected readonly stripSize = 5;
+  /** For C: the block the strip is centred on, set by clicking the route; null is the default focus. */
+  private readonly clickedBlock = signal<{ train: string; index: number } | null>(null);
+  protected readonly stripFocus = computed(() => {
+    const train = this.selected();
+    const clicked = this.clickedBlock();
+    if (clicked?.train === train.id) return { index: clicked.index, why: 'where you clicked' };
+    const along = blocksAlong(train);
+    const first = this.risksOfTrain(train)
+      .map((risk) => ({
+        risk,
+        index: along.findIndex((entry) =>
+          risk.tracks.some((id) => Tracks.find((t) => t.id === id)?.block === entry.block.id),
+        ),
+      }))
+      .filter((at) => at.index >= 0)
+      .sort((a, b) => a.index - b.index)[0];
+    if (first) return { index: first.index, why: `its first design risk: ${this.riskTitle(first.risk)}` };
+    return { index: 0, why: 'the start of the route' };
+  });
 
   private readonly layer = L.layerGroup();
   private readonly popups = new Map<string, L.Marker>();
@@ -179,23 +200,49 @@ export class RailPrototype {
     );
   }
 
-  /** For C: the blocks along the route, with what the train's length does after each path block. */
+  /** For C: a window of the blocks along the route, centred on the focus, with what the train's length does after each path block. */
   protected routeStrip(train: Train): {
-    name: string;
-    length: number;
-    path: boolean;
-    colour: string;
-    tooShort: boolean;
-  }[] {
+    shown: {
+      name: string;
+      length: number;
+      path: boolean;
+      colour: string;
+      tooShort: boolean;
+      focus: boolean;
+      number: number;
+    }[];
+    first: number;
+    last: number;
+    total: number;
+  } {
     const along = blocksAlong(train);
     const length = trainLength(train);
-    return along.map((entry, i) => ({
-      name: entry.block.name,
-      length: Math.round(entry.length),
-      path: entry.block.path,
-      colour: BlockColours[entry.block.id],
-      tooShort: i > 0 && along[i - 1].block.path && entry.length < length,
-    }));
+    const focus = Math.min(this.stripFocus().index, along.length - 1);
+    const first = Math.max(0, Math.min(focus - Math.floor(this.stripSize / 2), along.length - this.stripSize));
+    const last = Math.min(along.length, first + this.stripSize);
+    return {
+      shown: along.slice(first, last).map((entry, j) => {
+        const i = first + j;
+        return {
+          name: entry.block.name,
+          length: Math.round(entry.length),
+          path: entry.block.path,
+          colour: BlockColours[entry.block.id],
+          tooShort: i > 0 && along[i - 1].block.path && entry.length < length,
+          focus: i === focus,
+          number: i + 1,
+        };
+      }),
+      first: first + 1,
+      last,
+      total: along.length,
+    };
+  }
+
+  private focusTrack(train: Train, trackId: string): void {
+    const block = Tracks.find((t) => t.id === trackId)!.block;
+    const index = blocksAlong(train).findIndex((entry) => entry.block.id === block);
+    if (index >= 0) this.clickedBlock.set({ train: train.id, index });
   }
 
   protected readonly riskNumber = (risk: RailRisk) => RailRisks.indexOf(risk) + 1;
@@ -365,11 +412,12 @@ export class RailPrototype {
       const block = Blocks.find((b) => b.id === track.block)!;
       const on = onRoute.has(track.id);
       this.trackLine(track, { color: '#111', weight: on ? 8 : 6, opacity: on ? 0.9 : 0.5, interactive: false });
-      this.trackLine(track, {
+      const line = this.trackLine(track, {
         color: BlockColours[block.id],
         weight: on ? 5 : 3.5,
         opacity: on ? 1 : 0.55,
       }).bindTooltip(this.trackTip(track));
+      if (on) line.on('click', () => this.focusTrack(train, track.id));
       if (block.path)
         this.trackLine(track, { color: '#111', weight: on ? 5 : 3.5, dashArray: '2 5', interactive: false });
     }
