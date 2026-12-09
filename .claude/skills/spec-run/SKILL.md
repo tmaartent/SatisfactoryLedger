@@ -14,7 +14,6 @@ When the spec already has an integration branch or a PR, start from `scripts/age
 1. Read the spec and its tickets with `gh issue view <n> --json title,body --jq '.title, .body'`. The tickets list the spec under **Parent**; blockers are in each ticket's **Blocked by** or GitHub's dependencies.
 2. Create the integration branch `feat/<slug>` from `origin/main` (or from a docs branch the spec names) and push it.
 3. Explore once: one `Explore` agent, whose notes you save to `<scratchpad>/notes/<spec>-exploration.md` with line numbers. Every implementer reads them instead of exploring again.
-4. Number the step logs: the next free `docs/guide/log/NN-*.md` on `origin/main`, one per ticket, given to each implementer.
 
 ## Implementers
 
@@ -28,7 +27,7 @@ Read CLAUDE.md, CODING_STANDARDS.md and the notes at <notes path>. Read code by 
 1. `scripts/agent/worktree-setup.sh feat/<n>-<slug> <integration branch>`
 2. Skill `mattpocock-skills:tdd`. In the loop use skill `check` (`check.sh spec <path>` / `check.sh dotnet <filter>`), never the full suites.
 3. A visible change: skill `page-evidence` (features asserted in one journey test per page, a screenshot per view that looks different).
-4. Step log docs/guide/log/<NN>-<slug>.md; quirks into docs/guide/primer.md. Name technical choices under "Technical choices to overrule".
+4. Step log docs/guide/log/<today, YYYY-MM-DD>-<slug>.md; quirks into docs/guide/primer.md. Name technical choices under "Technical choices to overrule".
 5. Run only the checks the ticket's changes touch: `check.sh dotnet` for .NET, `check.sh web` for web/src, `check.sh e2e` for anything the pages show; none for docs only. Each worktree gets its own e2e port and e2e runs wait their turn, so a failure is real: fix it, don't rerun it away. Then commit (Conventional Commits, no AI attribution; from PowerShell `git commit -F <file>`).
 6. `git fetch origin && git merge origin/<integration branch>`; if the merge brought code, rerun the checks of step 5.
 Report in under 15 lines: branch, commits, check results, choices named.
