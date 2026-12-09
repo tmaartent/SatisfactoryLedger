@@ -82,8 +82,8 @@ internal static class SnapshotDesignRisks
 
         bool IsSecondary(string building, ItemId? fluid) => fluid is not null
             && byId[building].Recipe is { } recipe && recipes.TryGetValue(recipe, out RecipeDocument? made) && made.Outputs[0].Item != fluid.Id;
-        HashSet<string> carryingGas = PipeHeadLifts.CarryingGas(snapshot);
-        (List<PipePiece> heights, List<FluidOutput> outputs) = snapshot.Pumps is null ? ([], []) : PipeHeadLifts.Inputs(snapshot, byId);
+        HashSet<string> carryingGas = PipeHeadLifts.CarryingGas(snapshot, graph);
+        (List<PipePiece> heights, List<FluidOutput> outputs) = snapshot.Pumps is null ? ([], []) : PipeHeadLifts.Inputs(snapshot, byId, carryingGas);
 
         List<PipeEnd> ends =
         [

@@ -17,7 +17,7 @@ internal static class PipeHeadLifts
         }
 
         Dictionary<string, BuildableDocument> byId = snapshot.Buildables.ToDictionary(buildable => buildable.Id, StringComparer.Ordinal);
-        (List<PipePiece> pieces, List<FluidOutput> outputs) = Inputs(snapshot, byId);
+        (List<PipePiece> pieces, List<FluidOutput> outputs) = Inputs(snapshot, byId, CarryingGas(snapshot, snapshot.ToWorldGraph()));
         IReadOnlyDictionary<BuildableId, PieceHeadLift> statuses = HeadLift.Statuses(
             pieces, [.. (snapshot.PipeLinks ?? []).Select(link => (BuildableId.Of(link.A), BuildableId.Of(link.B)))], outputs);
         return statuses.Where(status => byId[status.Key.Id].Curve is { Count: > 0 })
@@ -27,10 +27,10 @@ internal static class PipeHeadLifts
                 StringComparer.Ordinal);
     }
 
-    public static (List<PipePiece> Pieces, List<FluidOutput> Outputs) Inputs(SnapshotDocument snapshot, Dictionary<string, BuildableDocument> byId)
+    public static (List<PipePiece> Pieces, List<FluidOutput> Outputs) Inputs(
+        SnapshotDocument snapshot, Dictionary<string, BuildableDocument> byId, HashSet<string> carryingGas)
     {
         Dictionary<string, decimal> lifts = (snapshot.Pumps ?? []).ToDictionary(pump => pump.Id, pump => pump.HeadLiftMetres, StringComparer.Ordinal);
-        HashSet<string> carryingGas = CarryingGas(snapshot);
         List<PipePiece> pieces =
         [
             .. snapshot.Buildables.Where(buildable => buildable.IsPipePiece).Where(buildable => buildable.Curve is { Count: > 0 } || buildable.Position is not null)
@@ -71,7 +71,7 @@ internal static class PipeHeadLifts
         };
     }
 
-    public static HashSet<string> CarryingGas(SnapshotDocument snapshot)
+    public static HashSet<string> CarryingGas(SnapshotDocument snapshot, WorldGraph graph)
     {
         HashSet<string> gases = [.. snapshot.Gases ?? []];
         if (gases.Count == 0)
@@ -82,7 +82,6 @@ internal static class PipeHeadLifts
         Dictionary<string, BuildableDocument> byId = snapshot.Buildables.ToDictionary(buildable => buildable.Id, StringComparer.Ordinal);
         ILookup<string, string> putInBy = snapshot.Connections.Where(connection => byId.TryGetValue(connection.To, out BuildableDocument? pipe) && pipe.IsPipePiece)
             .ToLookup(connection => connection.To, connection => connection.From, StringComparer.Ordinal);
-        WorldGraph graph = snapshot.ToWorldGraph();
         List<ItemId> fluids = [.. snapshot.Fluids.Select(ItemId.Of)];
 
         bool IsGasLine(IReadOnlySet<string> network)
