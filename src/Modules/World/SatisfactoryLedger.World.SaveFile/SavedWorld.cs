@@ -13,4 +13,6 @@ public sealed record SavedWorld(
     public IReadOnlyList<(BuildableId A, BuildableId B)> PipeLinks { get; init; } = [];
 
     public IReadOnlyList<SavedSign> Signs { get; init; } = [];
+
+    public SavedRails Rails { get; init; } = SavedRails.None;
 }

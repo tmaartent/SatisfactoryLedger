@@ -98,9 +98,12 @@ export function footprintShapes(
 
 const StepsPerBend = 8;
 
-export function sampleCurve(curve: CurvePointDocument[]): [number, number][] {
+export function sampleCurve(
+  curve: CurvePointDocument[],
+  toPoint: (position: Position) => [number, number] = toMapPoint,
+): [number, number][] {
   if (curve.length === 0) return [];
-  const line: [number, number][] = [toMapPoint(curve[0].location)];
+  const line: [number, number][] = [toPoint(curve[0].location)];
   for (let i = 0; i + 1 < curve.length; i++) {
     const [from, to] = [curve[i].location, curve[i + 1].location];
     const [leave, arrive] = [curve[i].leaveTangent, curve[i + 1].arriveTangent];
@@ -114,7 +117,7 @@ export function sampleCurve(curve: CurvePointDocument[]): [number, number][] {
         t ** 3 - t ** 2,
       ];
       line.push(
-        toMapPoint({
+        toPoint({
           x: h00 * from.x + h10 * leave.x + h01 * to.x + h11 * arrive.x,
           y: h00 * from.y + h10 * leave.y + h01 * to.y + h11 * arrive.y,
           z: 0,
