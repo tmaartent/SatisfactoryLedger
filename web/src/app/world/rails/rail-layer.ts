@@ -76,6 +76,8 @@ export class RailLayer {
   private map?: L.Map;
   private renderer?: L.Renderer;
 
+  constructor(private readonly routeTrackClicked: (track: string) => void = () => undefined) {}
+
   attach(map: L.Map): void {
     const pane = map.createPane(Pane);
     pane.style.zIndex = AboveBuildingsBelowMarkers;
@@ -102,7 +104,12 @@ export class RailLayer {
     }
     for (const station of rails.stations) this.drawStation(station);
     for (const track of rails.tracks)
-      this.drawTrack(track, networks, !train || onRoute.has(track.id));
+      this.drawTrack(
+        track,
+        networks,
+        !train || onRoute.has(track.id),
+        !!train && onRoute.has(track.id),
+      );
     for (const stop of rails.bufferStops) this.drawBufferStop(stop);
     for (const junction of rails.switches) this.drawSwitch(junction);
     for (const signal of rails.signals) this.drawSignal(signal);
@@ -157,7 +164,12 @@ export class RailLayer {
     }
   }
 
-  private drawTrack(track: TrackResponse, networks: number, onRoute: boolean): void {
+  private drawTrack(
+    track: TrackResponse,
+    networks: number,
+    onRoute: boolean,
+    ofTheChosenRoute: boolean,
+  ): void {
     const line = sampleCurve(track.curve, fromMetres);
     const look: L.PolylineOptions = { pane: Pane, renderer: this.renderer, lineCap: 'butt' };
     L.polyline(line, {
@@ -168,13 +180,15 @@ export class RailLayer {
       interactive: false,
       className: 'track-casing',
     }).addTo(this.tracks);
-    L.polyline(line, {
+    const drawn = L.polyline(line, {
       ...look,
       color: blockColour(track.blockColour),
       weight: TrackWeight,
       opacity: onRoute ? 1 : OffRoute.track,
       className: `track block-${track.block}${onRoute ? '' : ' off-route'}`,
-    })
+    });
+    if (ofTheChosenRoute) drawn.on('click', () => this.routeTrackClicked(track.id));
+    drawn
       .bindTooltip(
         `<b>Track</b> · ${Math.round(track.lengthMetres)} m<br>` +
           `${track.pathBlock ? 'Path block' : 'Block'} ${track.block + 1}<br>` +

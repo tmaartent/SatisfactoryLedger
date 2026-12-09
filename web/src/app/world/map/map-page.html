@@ -213,7 +213,12 @@
         } @else if (shown.trains.length === 0) {
           <p class="muted">No trains run in this snapshot.</p>
         } @else {
-          <app-trains-tab [trains]="shown.trains" [(chosen)]="chosenTrain">
+          <app-trains-tab
+            [trains]="shown.trains"
+            [tracks]="shown.tracks"
+            [focus]="routeFocus()"
+            [(chosen)]="chosenTrain"
+          >
             <p class="muted">Choose a train to see how it's built and where it stops.</p>
           </app-trains-tab>
         }

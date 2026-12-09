@@ -50,6 +50,39 @@
         }
       </ul>
     }
+    @if (window(); as strip) {
+      <h4>Its route, block by block</h4>
+      <div class="route-window">
+        <p class="where muted">
+          Blocks {{ strip.first }}–{{ strip.last }} of {{ strip.total }}, centred on
+          {{ strip.centredOn }}.
+        </p>
+        <div class="strip" [attr.aria-label]="'A window of ' + windowSize + ' blocks of the route'">
+          @for (part of strip.parts; track part.number) {
+            <div
+              class="part"
+              [class.focus]="part.focus"
+              [style.flex-grow]="part.lengthMetres"
+              [title]="
+                (part.pathBlock ? 'Path block ' : 'Block ') +
+                part.number +
+                ' of the route · ' +
+                round(part.lengthMetres) +
+                ' m'
+              "
+            >
+              <span
+                class="block"
+                [class.hatched]="part.pathBlock"
+                [style.background-color]="part.colour"
+              ></span>
+              <span class="number">{{ part.number }}</span>
+            </div>
+          }
+        </div>
+        <p class="muted hint">Click the route on the map to centre the window there.</p>
+      </div>
+    }
     @if (train.stops.length === 0) {
       <p class="no-route muted">No timetable: it has no route.</p>
     } @else if (train.stops.length === 1) {

@@ -2,9 +2,11 @@ import { Component, computed, input, model } from '@angular/core';
 
 import { LegProblem } from '../../api/models/leg-problem';
 import { StopResponse } from '../../api/models/stop-response';
+import { TrackResponse } from '../../api/models/track-response';
 import { TrainResponse } from '../../api/models/train-response';
 import { VehicleResponse } from '../../api/models/vehicle-response';
 import { trainColour } from './rail-layer';
+import { RouteFocus, WindowSize, routeWindow } from './route-window';
 
 const VehicleLengthMetres = 16;
 
@@ -22,11 +24,22 @@ const PixelsPerMetre = 3;
 })
 export class TrainsTab {
   readonly trains = input.required<TrainResponse[]>();
+  readonly tracks = input.required<TrackResponse[]>();
+  readonly focus = input<RouteFocus | null>(null);
   readonly chosen = model<string | null>(null);
 
   protected readonly shown = computed(
     () => this.trains().find((train) => train.id === this.chosen()) ?? null,
   );
+
+  protected readonly window = computed(() => {
+    const train = this.shown();
+    return train ? routeWindow(train, this.tracks(), this.focus()) : null;
+  });
+
+  protected readonly windowSize = WindowSize;
+
+  protected readonly round = Math.round;
 
   protected readonly vehicleWidth = VehicleLengthMetres * PixelsPerMetre;
 
