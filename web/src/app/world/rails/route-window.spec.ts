@@ -130,6 +130,20 @@ describe('routeWindow, the window of 11 blocks on a train route', () => {
     expect(window.parts.find((part) => part.focus)?.number).toBe(20);
   });
 
+  it('centres on the visit to a block the route passes twice that lies nearest where the window was centred', () => {
+    const tracks = aLine(20);
+    const there = tracks.map((t) => t.id);
+    const route = along(there, [...there].reverse());
+
+    const nearTheEnd = routeWindow(route, tracks, { track: 't5', why: 'x' }, 30)!;
+    const nearTheStart = routeWindow(route, tracks, { track: 't5', why: 'x' }, 2)!;
+
+    expect(nearTheEnd.parts.find((part) => part.focus)?.number).toBe(34);
+    expect(nearTheEnd.centredOn).toBe('block 34, x');
+    expect(nearTheEnd.centre).toBe(33);
+    expect(nearTheStart.parts.find((part) => part.focus)?.number).toBe(6);
+  });
+
   it('stays at the start when the track focused on is not on the route', () => {
     const window = routeWindow(along(...theLine(30)), aLine(30), { track: 'elsewhere', why: 'x' })!;
 

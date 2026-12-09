@@ -1,4 +1,4 @@
-import { Component, computed, input, model } from '@angular/core';
+import { Component, computed, input, linkedSignal, model } from '@angular/core';
 
 import { LegProblem } from '../../api/models/leg-problem';
 import { StopResponse } from '../../api/models/stop-response';
@@ -6,7 +6,7 @@ import { TrackResponse } from '../../api/models/track-response';
 import { TrainResponse } from '../../api/models/train-response';
 import { VehicleResponse } from '../../api/models/vehicle-response';
 import { trainColour } from './rail-layer';
-import { RouteFocus, WindowSize, routeWindow } from './route-window';
+import { RouteFocus, RouteWindow, WindowSize, routeWindow } from './route-window';
 
 const VehicleLengthMetres = 16;
 
@@ -32,9 +32,20 @@ export class TrainsTab {
     () => this.trains().find((train) => train.id === this.chosen()) ?? null,
   );
 
-  protected readonly window = computed(() => {
-    const train = this.shown();
-    return train ? routeWindow(train, this.tracks(), this.focus()) : null;
+  protected readonly window = linkedSignal<
+    { train: TrainResponse | null; tracks: TrackResponse[]; focus: RouteFocus | null },
+    RouteWindow | null
+  >({
+    source: () => ({ train: this.shown(), tracks: this.tracks(), focus: this.focus() }),
+    computation: ({ train, tracks, focus }, previous) =>
+      train
+        ? routeWindow(
+            train,
+            tracks,
+            focus,
+            previous?.source.train?.id === train.id ? previous.value?.centre : undefined,
+          )
+        : null,
   });
 
   protected readonly windowSize = WindowSize;
