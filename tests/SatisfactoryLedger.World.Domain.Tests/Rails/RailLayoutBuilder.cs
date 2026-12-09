@@ -10,6 +10,10 @@ internal sealed class RailLayoutBuilder
 
     private readonly List<Signal> signals = [];
 
+    private readonly List<TrainStation> stations = [];
+
+    private readonly List<BufferStop> bufferStops = [];
+
     private double nextX;
 
     public RailLayoutBuilder Track(string id, double metres = 100)
@@ -51,5 +55,23 @@ internal sealed class RailLayoutBuilder
         return this;
     }
 
-    public RailLayout Build() => new(tracks, joins, signals);
+    public RailLayoutBuilder Station(string name, string track, params (string Id, PlatformKind Kind, string Track)[] platforms)
+    {
+        PointInMetres facing = new(1, 0, 0);
+        stations.Add(new TrainStation(
+            BuildableId.Of(name),
+            name,
+            BuildableId.Of(track),
+            facing,
+            [.. platforms.Select(platform => new Platform(BuildableId.Of(platform.Id), platform.Kind, BuildableId.Of(platform.Track), facing))]));
+        return this;
+    }
+
+    public RailLayoutBuilder BufferStop(string id, string track, int end)
+    {
+        bufferStops.Add(new BufferStop(BuildableId.Of(id), new TrackEnd(BuildableId.Of(track), end)));
+        return this;
+    }
+
+    public RailLayout Build() => new(tracks, joins, signals, stations, bufferStops);
 }

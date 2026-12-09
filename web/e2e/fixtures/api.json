@@ -21080,7 +21080,72 @@
             ]
           }
         ],
-        "signals": []
+        "signals": [],
+        "stations": [
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TrainStation_C_2147385646",
+            "name": "Skövde",
+            "from": {
+              "x": 2567,
+              "y": -1908,
+              "z": 41
+            },
+            "to": {
+              "x": 2583,
+              "y": -1908,
+              "z": 41
+            },
+            "platforms": [
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_2147387476",
+                "kind": "fluid",
+                "from": {
+                  "x": 2567,
+                  "y": -1908,
+                  "z": 41
+                },
+                "to": {
+                  "x": 2551,
+                  "y": -1908,
+                  "z": 41
+                },
+                "turnedRound": true
+              },
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStation_C_2147427754",
+                "kind": "freight",
+                "from": {
+                  "x": 2535,
+                  "y": -1908,
+                  "z": 41
+                },
+                "to": {
+                  "x": 2551,
+                  "y": -1908,
+                  "z": 41
+                },
+                "turnedRound": false
+              },
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStation_C_2147409101",
+                "kind": "freight",
+                "from": {
+                  "x": 2519,
+                  "y": -1908,
+                  "z": 41
+                },
+                "to": {
+                  "x": 2535,
+                  "y": -1908,
+                  "z": 41
+                },
+                "turnedRound": false
+              }
+            ]
+          }
+        ],
+        "bufferStops": [],
+        "switches": []
       }
     },
     "GET /api/v1/world/snapshots/01a25715-09b6-774f-b409-27b09b680643": {
@@ -89434,7 +89499,104 @@
             ]
           }
         ],
-        "signals": []
+        "signals": [],
+        "stations": [
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TrainStation_C_2147290408",
+            "name": "Timmersdala",
+            "from": {
+              "x": -3167.68,
+              "y": -1231.53,
+              "z": -16.11
+            },
+            "to": {
+              "x": -3183.68,
+              "y": -1231.53,
+              "z": -16.11
+            },
+            "platforms": [
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_2147287545",
+                "kind": "fluid",
+                "from": {
+                  "x": -3167.68,
+                  "y": -1231.53,
+                  "z": -16.11
+                },
+                "to": {
+                  "x": -3151.68,
+                  "y": -1231.53,
+                  "z": -16.11
+                },
+                "turnedRound": true
+              }
+            ]
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TrainStation_C_2147384129",
+            "name": "Tilburg",
+            "from": {
+              "x": -3160.68,
+              "y": -1181.53,
+              "z": -16.11
+            },
+            "to": {
+              "x": -3176.68,
+              "y": -1181.53,
+              "z": -16.11
+            },
+            "platforms": [
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_2147380559",
+                "kind": "fluid",
+                "from": {
+                  "x": -3144.68,
+                  "y": -1181.53,
+                  "z": -16.11
+                },
+                "to": {
+                  "x": -3160.68,
+                  "y": -1181.53,
+                  "z": -16.11
+                },
+                "turnedRound": false
+              }
+            ]
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TrainStation_C_2147406283",
+            "name": "Skövde",
+            "from": {
+              "x": -3163.68,
+              "y": -1118.53,
+              "z": -16.11
+            },
+            "to": {
+              "x": -3179.68,
+              "y": -1118.53,
+              "z": -16.11
+            },
+            "platforms": [
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_2147401924",
+                "kind": "fluid",
+                "from": {
+                  "x": -3147.68,
+                  "y": -1118.53,
+                  "z": -16.11
+                },
+                "to": {
+                  "x": -3163.68,
+                  "y": -1118.53,
+                  "z": -16.11
+                },
+                "turnedRound": false
+              }
+            ]
+          }
+        ],
+        "bufferStops": [],
+        "switches": []
       }
     }
   }

@@ -18,7 +18,7 @@ internal static class SnapshotRails
     {
         if (snapshot.Rails is not { } rails)
         {
-            return new RailsResponse(HoldsRails: false, [], []);
+            return new RailsResponse(HoldsRails: false, [], [], [], [], []);
         }
 
         RailLayout layout = LayoutOf(rails);
@@ -53,7 +53,28 @@ internal static class SnapshotRails
                         signal.Signal.IsTwoWay,
                         Answered(signal.Facing!.At),
                         Answered(signal.Facing.Towards, DecimalsOfAHeading))),
-            ]);
+            ],
+            [
+                .. layout.Networks.SelectMany(network => network.Stations).Select(station => new StationResponse(
+                    station.Id.Id,
+                    station.Name,
+                    Answered(layout.PlaceOf(new TrackEnd(station.Track, 0)).At),
+                    Answered(layout.PlaceOf(new TrackEnd(station.Track, 1)).At),
+                    [
+                        .. station.Platforms.Select(platform => new PlatformResponse(
+                            platform.Id.Id,
+                            platform.Kind,
+                            Answered(layout.PlaceOf(new TrackEnd(platform.Track, 0)).At),
+                            Answered(layout.PlaceOf(new TrackEnd(platform.Track, 1)).At),
+                            station.IsTurnedRound(platform))),
+                    ])),
+            ],
+            [
+                .. layout.BufferStops
+                    .Select(stop => (stop.Id, Place: layout.PlaceOf(stop.End)))
+                    .Select(stop => new BufferStopResponse(stop.Id.Id, Answered(stop.Place.At), Answered(stop.Place.Outward, DecimalsOfAHeading))),
+            ],
+            [.. layout.Switches.Select(junction => new SwitchResponse(Answered(layout.PlaceOf(junction.End).At), junction.Branches.Count))]);
     }
 
     private static RailLayout LayoutOf(RailsDocument rails) => new(
@@ -70,7 +91,21 @@ internal static class SnapshotRails
                 [.. signal.Guarded.Select(EndOf)],
                 [.. signal.Observed.Select(EndOf)],
                 signal.TwoWay)),
-        ]);
+        ],
+        [
+            .. (rails.Stations ?? []).Select(station => new TrainStation(
+                BuildableId.Of(station.Id),
+                station.Name,
+                BuildableId.Of(station.Track),
+                Direction(station.Facing),
+                [.. station.Platforms.Select(platform => new Platform(BuildableId.Of(platform.Id), platform.Kind, BuildableId.Of(platform.Track), Direction(platform.Facing)))])
+            {
+                Identifier = station.Identifier is { } identifier ? BuildableId.Of(identifier) : null,
+            }),
+        ],
+        [.. (rails.BufferStops ?? []).Select(stop => new BufferStop(BuildableId.Of(stop.Id), EndOf(stop.End)))]);
+
+    private static PointInMetres Direction(PositionDocument direction) => new(direction.X, direction.Y, direction.Z);
 
     private static TrackEnd EndOf(TrackEndDocument end) => new(BuildableId.Of(end.Track), end.Index);
 

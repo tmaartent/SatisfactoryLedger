@@ -109,14 +109,77 @@ public class RailsTests
         Assert.Empty(SnapshotRails.For(Document with { Rails = null }).Signals);
     }
 
+    [Fact]
+    public void A_train_station_is_answered_with_its_name_and_where_its_track_runs_in_metres()
+    {
+        StationResponse station = Assert.Single(SnapshotRails.For(Document).Stations);
+
+        Assert.Equal(("Skövde", 2567, -1908), (station.Name, Math.Round(station.From.X), Math.Round(station.From.Y)));
+        Assert.Equal(16, Math.Abs(station.To.X - station.From.X), 1);
+    }
+
+    [Fact]
+    public void A_train_station_is_answered_with_its_platforms_in_their_row_with_their_kind()
+    {
+        StationResponse station = Assert.Single(SnapshotRails.For(Document).Stations);
+
+        Assert.Equal([PlatformKind.Fluid, PlatformKind.Freight, PlatformKind.Freight], station.Platforms.Select(platform => platform.Kind));
+    }
+
+    [Fact]
+    public void A_platform_built_the_other_way_round_to_its_station_is_answered_as_turned_round()
+    {
+        StationResponse station = Assert.Single(SnapshotRails.For(Document).Stations);
+
+        Assert.Equal([true, false, false], station.Platforms.Select(platform => platform.TurnedRound));
+    }
+
+    [Fact]
+    public void A_snapshot_of_rails_read_before_stations_were_answers_no_stations()
+    {
+        SnapshotDocument document = Document with { Rails = Document.Rails! with { Stations = null, BufferStops = null } };
+
+        Assert.Equal((0, 0), (SnapshotRails.For(document).Stations.Count, SnapshotRails.For(document).BufferStops.Count));
+    }
+
+    [Fact]
+    public void A_switch_is_answered_where_it_stands_with_the_tracks_it_leads_to()
+    {
+        SwitchResponse junction = Assert.Single(SnapshotRails.For(WithSwitchAndBufferStop()).Switches);
+
+        Assert.Equal((50, 0, 2), (junction.At.X, junction.At.Y, junction.Tracks));
+    }
+
+    [Fact]
+    public void A_buffer_stop_is_answered_at_the_track_end_it_closes_facing_out_of_the_track()
+    {
+        BufferStopResponse stop = Assert.Single(SnapshotRails.For(WithSwitchAndBufferStop()).BufferStops);
+
+        Assert.Equal(("stop", 150, 0, 1, 0), (stop.Id, stop.At.X, stop.At.Y, stop.Towards.X, stop.Towards.Y));
+    }
+
+    private static SnapshotDocument WithSwitchAndBufferStop()
+    {
+        SavedRails rails = new(
+            [Straight("main", 0, 50), Straight("left", 50, 150), Straight("right", 50, 120)],
+            [
+                new TrackJoin(new TrackEnd(BuildableId.Of("main"), 1), new TrackEnd(BuildableId.Of("left"), 0)),
+                new TrackJoin(new TrackEnd(BuildableId.Of("main"), 1), new TrackEnd(BuildableId.Of("right"), 0)),
+            ])
+        {
+            BufferStops = [new BufferStop(BuildableId.Of("stop"), new TrackEnd(BuildableId.Of("left"), 1))],
+        };
+        return SnapshotDocument.FromJson((Document with { Rails = RailsDocument.From(rails) }).ToJson());
+    }
+
+    private static SavedTrack Straight(string id, double fromMetres, double toMetres)
+    {
+        SavedPosition along = new((toMetres - fromMetres) * 100, 0, 0);
+        return new SavedTrack(BuildableId.Of(id), [new(new(fromMetres * 100, 0, 0), along, along), new(new(toMetres * 100, 0, 0), along, along)]);
+    }
+
     private static SnapshotDocument WithSignal(SignalKind kind, bool twoWay = false)
     {
-        static SavedTrack Straight(string id, double fromMetres, double toMetres)
-        {
-            SavedPosition along = new((toMetres - fromMetres) * 100, 0, 0);
-            return new SavedTrack(BuildableId.Of(id), [new(new(fromMetres * 100, 0, 0), along, along), new(new(toMetres * 100, 0, 0), along, along)]);
-        }
-
         TrackEnd approach = new(BuildableId.Of("approach"), 1);
         TrackEnd beyond = new(BuildableId.Of("beyond"), 0);
         SavedRails rails = new([Straight("approach", 0, 50), Straight("beyond", 50, 150)], [new TrackJoin(approach, beyond)])

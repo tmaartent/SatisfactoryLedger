@@ -6,13 +6,28 @@ public sealed class RailLayout
 
     private readonly IReadOnlyCollection<TrackJoin> joins;
 
-    public RailLayout(IReadOnlyCollection<Track> tracks, IReadOnlyCollection<TrackJoin> joins, IReadOnlyCollection<Signal> signals)
+    public RailLayout(
+        IReadOnlyCollection<Track> tracks,
+        IReadOnlyCollection<TrackJoin> joins,
+        IReadOnlyCollection<Signal> signals,
+        IReadOnlyCollection<TrainStation> stations,
+        IReadOnlyCollection<BufferStop> bufferStops)
     {
         byId = tracks.ToDictionary(track => track.Id);
         this.joins = joins;
         Tracks = tracks;
         Signals = signals;
-        Networks = NetworksOf(tracks, joins, signals);
+        BufferStops = [.. bufferStops.Where(stop => byId.ContainsKey(stop.End.Track))];
+        Networks = NetworksOf(tracks, joins, signals, stations);
+        Switches =
+        [
+            .. joins.SelectMany(join => new[] { (End: join.A, Branch: join.B), (End: join.B, Branch: join.A) })
+                .GroupBy(join => join.End, join => join.Branch)
+                .Where(end => end.Count() > 1)
+                .Select(end => new Switch(end.Key, [.. end]))
+                .OrderBy(junction => junction.End.Track.Id, StringComparer.Ordinal)
+                .ThenBy(junction => junction.End.Index),
+        ];
     }
 
     public IReadOnlyCollection<Track> Tracks { get; }
@@ -20,6 +35,16 @@ public sealed class RailLayout
     public IReadOnlyCollection<Signal> Signals { get; }
 
     public IReadOnlyList<RailNetwork> Networks { get; }
+
+    public IReadOnlyList<Switch> Switches { get; }
+
+    public IReadOnlyList<BufferStop> BufferStops { get; }
+
+    public TrackEndPlace PlaceOf(TrackEnd end)
+    {
+        PointInMetres inward = Inward(end);
+        return new TrackEndPlace(EndAt(end), new PointInMetres(-inward.X, -inward.Y, -inward.Z));
+    }
 
     public IReadOnlyDictionary<Block, int> BlockColours(int colours)
     {
@@ -73,7 +98,11 @@ public sealed class RailLayout
         return length == 0 ? tangent : new PointInMetres(tangent.X / length, tangent.Y / length, tangent.Z / length);
     }
 
-    private static List<RailNetwork> NetworksOf(IReadOnlyCollection<Track> tracks, IReadOnlyCollection<TrackJoin> joins, IReadOnlyCollection<Signal> signals)
+    private static List<RailNetwork> NetworksOf(
+        IReadOnlyCollection<Track> tracks,
+        IReadOnlyCollection<TrackJoin> joins,
+        IReadOnlyCollection<Signal> signals,
+        IReadOnlyCollection<TrainStation> stations)
     {
         HashSet<TrackEnd> atSignals = [.. signals.SelectMany(signal => signal.Guarded.Concat(signal.Observed))];
         HashSet<TrackEnd> intoPathBlocks = [.. signals.Where(signal => signal.Kind == SignalKind.Path).SelectMany(signal => signal.Observed)];
@@ -89,7 +118,8 @@ public sealed class RailLayout
                         .. FloodOf(network, joinedWithinBlocks)
                             .Select(block => new Block(block, block.Any(track => intoPathBlocks.Contains(new TrackEnd(track.Id, 0)) || intoPathBlocks.Contains(new TrackEnd(track.Id, 1)))))
                             .OrderBy(block => block.Tracks[0].Id.Id, StringComparer.Ordinal),
-                    ]))
+                    ],
+                    [.. stations.Where(station => network.Any(track => track.Id == station.Track))]))
                 .OrderByDescending(network => network.Tracks.Count)
                 .ThenBy(network => network.Tracks[0].Id.Id, StringComparer.Ordinal),
         ];
