@@ -287,6 +287,7 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
       await popupOpens(page, 'A feed pipe below the input'),
     );
   });
+
   test('lists a pipe short of head lift in its colour, hides its markers but not the orange tube when unticked, and focuses the map on its piece', async ({
     page,
   }) => {
