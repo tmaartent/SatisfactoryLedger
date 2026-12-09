@@ -511,7 +511,7 @@ export class MapPage {
     for (const conveyor of conveyors) {
       const bottleneck = bottlenecks.get(conveyor.id);
       const headLift = conveyor.headLift ? headLiftLook(conveyor.headLift) : null;
-      const short = headLift?.marked === true;
+      const short = headLift?.shortOfHeadLift === true;
       const colour = bottleneck
         ? conveyorColours.bottleneck
         : (headLift?.colour ?? conveyorColours[conveyor.kind]);

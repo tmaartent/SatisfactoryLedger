@@ -232,36 +232,31 @@ export const conveyorColours = {
 
 export const dragColours = { '3d': '#ffeb3b', arrangement: '#448aff' } as const;
 
-const headLiftLooks: Record<
-  HeadLiftStatus,
-  { colour: string; marked: boolean; says: (metres: number) => string }
-> = {
-  withinHeadLift: {
-    colour: conveyorColours.pipe,
-    marked: false,
-    says: (metres) => `${metres} m to spare`,
-  },
-  nearTheLimit: {
-    colour: conveyorColours.pipe,
-    marked: false,
-    says: (metres) => `near the limit, ${metres} m left under the max`,
-  },
-  shortOfHeadLift: {
-    colour: conveyorColours.headLift,
-    marked: true,
-    says: (metres) => `${metres} m short: fluid may not get across`,
-  },
-};
+const headLiftLooks: Record<HeadLiftStatus, { colour: string; says: (metres: number) => string }> =
+  {
+    withinHeadLift: {
+      colour: conveyorColours.pipe,
+      says: (metres) => `${metres} m to spare`,
+    },
+    nearTheLimit: {
+      colour: conveyorColours.pipe,
+      says: (metres) => `near the limit, ${metres} m left under the max`,
+    },
+    shortOfHeadLift: {
+      colour: conveyorColours.headLift,
+      says: (metres) => `${metres} m short: fluid may not get across`,
+    },
+  };
 
 export function headLiftLook(headLift: MapHeadLift): {
   colour: string;
-  marked: boolean;
+  shortOfHeadLift: boolean;
   sentence: string;
 } {
   const look = headLiftLooks[headLift.status];
   return {
     colour: look.colour,
-    marked: look.marked,
+    shortOfHeadLift: headLift.status === 'shortOfHeadLift',
     sentence: `Head lift: ${look.says(headLift.metres)}`,
   };
 }
