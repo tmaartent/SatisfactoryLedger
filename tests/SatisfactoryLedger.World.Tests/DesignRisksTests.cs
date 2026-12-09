@@ -306,6 +306,21 @@ public class DesignRisksTests
     }
 
     [Fact]
+    public void A_secondary_output_fed_back_on_a_gas_line_is_not_flagged()
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Networks("33 Wrong");
+        SnapshotDocument gas = PipeTestWorld.Document with
+        {
+            Gases = [.. PipeTestWorld.Document.Gases ?? [], "Desc_NitrogenGas_C"],
+            Buildables = [.. PipeTestWorld.Document.Buildables.Select(buildable => network.Contains(buildable.Id) && buildable.IsPipePiece
+                ? buildable with { Contents = new Dictionary<string, decimal> { ["Desc_NitrogenGas_C"] = 1 } }
+                : buildable)],
+        };
+
+        Assert.DoesNotContain(SnapshotDesignRisks.For(gas).Risks, risk => risk.Kind == DesignRiskKind.SecondaryOutputFedBack && network.Contains(risk.Piece));
+    }
+
+    [Fact]
     public void A_pump_without_power_built_backwards_is_both()
     {
         IReadOnlySet<string> network = PipeTestWorld.Network("14 wrong");
@@ -356,6 +371,19 @@ public class DesignRisksTests
             kind => Assert.Equal("The snapshot doesn't say which fluids are gases: import the save again to check this.", kind.NotCheckedBecause));
         Assert.Equal(13, report.Kinds.Count(kind => !kind.Checked));
         Assert.All(report.Risks, risk => Assert.Contains(risk.Kind, new[] { DesignRiskKind.PumpBuiltBackwards, DesignRiskKind.ValveBuiltBackwards, DesignRiskKind.SplitWithAnUnlimitedBranch }));
+    }
+
+    [Fact]
+    public void A_kind_that_lacks_pump_data_and_gases_names_both_in_one_reason()
+    {
+        DesignRisksResponse report = SnapshotDesignRisks.For(PipeTestWorld.Document with { Pumps = null, Gases = null });
+
+        Assert.Equal(
+            "The snapshot doesn't say which way its pumps push, nor which fluids are gases: import the save again to check this.",
+            Assert.Single(report.Kinds, kind => kind.Kind == DesignRiskKind.ShortOfHeadLift).NotCheckedBecause);
+        Assert.Equal(
+            "The snapshot doesn't say which way its pumps push: import the save again to check this.",
+            Assert.Single(report.Kinds, kind => kind.Kind == DesignRiskKind.PumpBuiltBackwards).NotCheckedBecause);
     }
 
     [Fact]

@@ -104,9 +104,14 @@ public sealed class WorldDesignRiskApiTests(LedgerApiFactory api) : IAsyncLifeti
 
         JsonNode report = (await _client.GetFromJsonAsync<JsonNode>($"/api/v1/world/snapshots/{withoutGases}/design-risks", TestContext.Current.CancellationToken))!;
 
-        JsonNode kind = report["kinds"]!.AsArray().Single(kind => kind!["kind"]!.GetValue<string>() == "bufferOnAGasLine")!;
-        Assert.False(kind["checked"]!.GetValue<bool>());
-        Assert.Contains("gases", kind["notCheckedBecause"]!.GetValue<string>(), StringComparison.Ordinal);
+        List<JsonNode> notChecked = [.. report["kinds"]!.AsArray().Select(kind => kind!).Where(kind => !kind["checked"]!.GetValue<bool>())];
+        Assert.Equal(
+            [
+                "bufferOnAGasLine", "bufferTooHighToFill", "buffersInARow", "feedPipeBelowTheInput", "fullLineWithNoLoopBack", "machinesPastAHeapServedLast", "nearTheLimit",
+                "pumpOnAGasLine", "pumpThatLiftsNothing", "pumpWithoutPower", "secondaryOutputFedBack", "secondaryOutputNotAtTheBottom", "shortOfHeadLift",
+            ],
+            notChecked.Select(kind => kind["kind"]!.GetValue<string>()).Order(StringComparer.Ordinal));
+        Assert.All(notChecked, kind => Assert.Contains("gases", kind["notCheckedBecause"]!.GetValue<string>(), StringComparison.Ordinal));
     }
 
     [Fact]
