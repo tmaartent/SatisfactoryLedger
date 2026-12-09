@@ -34,6 +34,14 @@ public class HeadLiftMapTests
         Assert.All(map.Conveyors, conveyor => Assert.Null(conveyor.HeadLift));
     }
 
+    [Fact]
+    public void A_snapshot_that_does_not_say_which_fluids_are_gases_gives_no_head_lift_status()
+    {
+        WorldMapResponse map = WorldMap.For(PipeTestWorld.Document with { Gases = null });
+
+        Assert.All(map.Conveyors, conveyor => Assert.Null(conveyor.HeadLift));
+    }
+
     [Theory]
     [InlineData(PipeTestWorld.Nitrogen, false)]
     [InlineData("Desc_Water_C", true)]

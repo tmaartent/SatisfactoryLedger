@@ -11,7 +11,7 @@ internal static class PipeHeadLifts
 
     public static IReadOnlyDictionary<string, MapHeadLift> Of(SnapshotDocument snapshot)
     {
-        if (snapshot.Pumps is null)
+        if (snapshot.Pumps is null || snapshot.Gases is null)
         {
             return new Dictionary<string, MapHeadLift>();
         }

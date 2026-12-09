@@ -7,9 +7,9 @@ public static class DesignRisks
     public static DesignRiskReport Find(PipeLayout layout)
     {
         Dictionary<DesignRiskKind, KnownPipeFacts> leftOut = Enum.GetValues<DesignRiskKind>()
-            .Select(kind => (Kind: kind, DesignRiskKinds.Of(kind).Needs))
-            .Where(kind => !layout.Known.HasFlag(kind.Needs))
-            .ToDictionary(kind => kind.Kind, kind => kind.Needs);
+            .Select(kind => (Kind: kind, Missing: DesignRiskKinds.Of(kind).Needs & ~layout.Known))
+            .Where(kind => kind.Missing != KnownPipeFacts.None)
+            .ToDictionary(kind => kind.Kind, kind => kind.Missing);
         ILookup<BuildableId, BuildableId> touching = layout.Links
             .SelectMany(link => new[] { (From: link.A, To: link.B), (From: link.B, To: link.A) })
             .ToLookup(link => link.From, link => link.To);
@@ -137,6 +137,11 @@ public static class DesignRisks
                 DesignRiskKind.SecondaryOutputNotAtTheBottom,
                 [new("above the lowest other source", Metres: entry.At - lowestOther), new("other sources", Count: entry.Others.SelectMany(other => other.Sources).Distinct().Count())],
                 placement);
+        }
+
+        if (view.Parts.Any(part => part.CarriesGas))
+        {
+            yield break;
         }
 
         HashSet<BuildableId> lowest = [.. entries.Where(entry => entry.Others.All(other => entry.At <= other.At - NetworkView.Level)).Select(entry => entry.Secondary.Building)];
