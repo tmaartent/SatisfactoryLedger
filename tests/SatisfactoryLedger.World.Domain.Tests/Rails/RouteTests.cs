@@ -120,6 +120,22 @@ public class RouteTests
     }
 
     [Fact]
+    public void A_two_stop_timetable_with_one_train_station_no_longer_built_names_both_legs_unpredictable()
+    {
+        RailLayout layout = new RailLayoutBuilder()
+            .Track("a")
+            .Station("Copper Hill", "a")
+            .Train("Coal Express", "L> F", "Copper Hill", "Dismantled")
+            .Build();
+        Train train = Assert.Single(layout.Trains);
+
+        Assert.Equal(2, layout.TimetableOf(train).Count);
+        Assert.Equal(
+            [("Copper Hill", null, LegProblem.NoTrainStation), (null, "Copper Hill", LegProblem.NoTrainStation)],
+            layout.RouteOf(train).Unpredictable.Select(leg => (leg.From?.Name, leg.To?.Name, leg.Why)));
+    }
+
+    [Fact]
     public void A_leg_to_or_from_a_train_station_no_longer_built_is_named()
     {
         RailLayout layout = new RailLayoutBuilder()

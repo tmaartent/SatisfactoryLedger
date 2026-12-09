@@ -54,11 +54,11 @@ public class TrainTests
             .Train("Coal Express", "L> F", "Coal Mine", "Copper Hill", "Coal Mine")
             .Build();
 
-        Assert.Equal(["Coal Mine", "Copper Hill", "Coal Mine"], layout.TimetableOf(Assert.Single(layout.Trains)).Select(station => station.Name));
+        Assert.Equal(["Coal Mine", "Copper Hill", "Coal Mine"], layout.TimetableOf(Assert.Single(layout.Trains)).Select(station => station?.Name));
     }
 
     [Fact]
-    public void A_stop_at_a_train_station_no_longer_built_is_left_out_of_the_timetable()
+    public void A_stop_at_a_train_station_no_longer_built_keeps_its_place_in_the_timetable()
     {
         RailLayout layout = new RailLayoutBuilder()
             .Track("north")
@@ -66,6 +66,6 @@ public class TrainTests
             .Train("Coal Express", "L> F", "Copper Hill", "Dismantled")
             .Build();
 
-        Assert.Equal(["Copper Hill"], layout.TimetableOf(Assert.Single(layout.Trains)).Select(station => station.Name));
+        Assert.Equal(["Copper Hill", null], layout.TimetableOf(Assert.Single(layout.Trains)).Select(station => station?.Name));
     }
 }

@@ -88,7 +88,7 @@ internal static class SnapshotRails
                         train.Train.LengthMetres,
                         train.Train.IsTwoHeaded,
                         [.. train.Train.Vehicles.Select(vehicle => new VehicleResponse(vehicle.Id.Id, vehicle.Kind, vehicle.FacesBackwards))],
-                        [.. layout.TimetableOf(train.Train).Select(StopAt)],
+                        [.. layout.TimetableOf(train.Train).Select(station => new TimetableStopResponse(station is null ? null : StopAt(station)))],
                         [
                             .. train.Route.Legs.Select(leg => new LegResponse(
                                 StopAt(leg.From),

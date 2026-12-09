@@ -165,9 +165,9 @@ async function withTrains(page: Page): Promise<void> {
         vehicle('5', 'locomotive', true),
       ],
       stops: [
-        { station: station('2147290408'), name: 'Timmersdala' },
-        { station: station('2147384129'), name: 'Tilburg' },
-        { station: station('2147406283'), name: 'Skövde' },
+        { trainStation: { station: station('2147290408'), name: 'Timmersdala' } },
+        { trainStation: { station: station('2147384129'), name: 'Tilburg' } },
+        { trainStation: { station: station('2147406283'), name: 'Skövde' } },
       ],
       legs: [
         {
@@ -201,7 +201,7 @@ async function withTrains(page: Page): Promise<void> {
       length: 16,
       twoHeaded: false,
       vehicles: [vehicle('6', 'locomotive', true)],
-      stops: [{ station: station('2147406283'), name: 'Skövde' }],
+      stops: [{ trainStation: { station: station('2147406283'), name: 'Skövde' } }],
       legs: [],
       unpredictableLegs: [],
     },
@@ -212,8 +212,8 @@ async function withTrains(page: Page): Promise<void> {
       twoHeaded: false,
       vehicles: [vehicle('7', 'locomotive'), vehicle('8', 'freightWagon')],
       stops: [
-        { station: station('2147384129'), name: 'Tilburg' },
-        { station: station('2147406283'), name: 'Skövde' },
+        { trainStation: { station: station('2147384129'), name: 'Tilburg' } },
+        { trainStation: { station: station('2147406283'), name: 'Skövde' } },
       ],
       legs: [
         {

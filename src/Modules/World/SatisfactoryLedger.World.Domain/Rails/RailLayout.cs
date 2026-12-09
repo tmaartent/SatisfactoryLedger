@@ -63,18 +63,18 @@ public sealed class RailLayout
 
     public IReadOnlyCollection<Train> Trains { get; }
 
-    public IReadOnlyList<TrainStation> TimetableOf(Train train) =>
-        [.. train.Timetable.Where(stationAt.ContainsKey).Select(identifier => stationAt[identifier])];
+    public IReadOnlyList<TrainStation?> TimetableOf(Train train) =>
+        [.. train.Timetable.Select(identifier => stationAt.GetValueOrDefault(identifier))];
 
     public Route RouteOf(Train train)
     {
         List<Leg> legs = [];
         List<UnpredictableLeg> unpredictable = [];
-        IReadOnlyList<BuildableId> stops = train.Timetable;
+        IReadOnlyList<TrainStation?> stops = TimetableOf(train);
         for (int stop = 0; stops.Count > 1 && stop < stops.Count; stop++)
         {
-            TrainStation? from = stationAt.GetValueOrDefault(stops[stop]);
-            TrainStation? to = stationAt.GetValueOrDefault(stops[(stop + 1) % stops.Count]);
+            TrainStation? from = stops[stop];
+            TrainStation? to = stops[(stop + 1) % stops.Count];
             if (from is null || to is null)
             {
                 unpredictable.Add(new UnpredictableLeg(from, to, LegProblem.NoTrainStation));

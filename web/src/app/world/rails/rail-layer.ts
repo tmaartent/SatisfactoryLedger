@@ -131,9 +131,10 @@ export class RailLayer {
 
   private drawRouteStops(train: TrainResponse, stations: StationResponse[], colour: string): void {
     const numbers = new Map<string, number[]>();
-    train.stops.forEach((stop, i) =>
-      numbers.set(stop.station, [...(numbers.get(stop.station) ?? []), i + 1]),
-    );
+    train.stops.forEach(({ trainStation }, i) => {
+      if (trainStation)
+        numbers.set(trainStation.station, [...(numbers.get(trainStation.station) ?? []), i + 1]);
+    });
     for (const station of stations) {
       const stops = numbers.get(station.id);
       if (!stops) continue;

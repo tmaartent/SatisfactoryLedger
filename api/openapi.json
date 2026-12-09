@@ -4716,6 +4716,24 @@
           }
         }
       },
+      "TimetableStopResponse": {
+        "required": [
+          "trainStation"
+        ],
+        "type": "object",
+        "properties": {
+          "trainStation": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StopResponse"
+              }
+            ]
+          }
+        }
+      },
       "TraceCause": {
         "enum": [
           "tooFewProducers",
@@ -5017,7 +5035,7 @@
           "stops": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/StopResponse"
+              "$ref": "#/components/schemas/TimetableStopResponse"
             }
           },
           "legs": {

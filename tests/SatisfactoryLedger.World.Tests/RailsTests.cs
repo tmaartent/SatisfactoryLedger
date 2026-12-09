@@ -174,7 +174,20 @@ public class RailsTests
     {
         TrainResponse train = Assert.Single(SnapshotRails.For(WithTrain()).Trains);
 
-        Assert.Equal([("north", "Copper Hill"), ("south", "Coal Mine")], train.Stops.Select(stop => (stop.Station, stop.Name)));
+        Assert.Equal([("north", "Copper Hill"), ("south", "Coal Mine")], train.Stops.Select(stop => (stop.TrainStation!.Station, stop.TrainStation.Name)));
+    }
+
+    [Fact]
+    public void A_train_is_answered_with_every_stop_of_its_timetable_a_train_station_no_longer_built_as_none()
+    {
+        SnapshotDocument document = WithTrain();
+        document = document with { Rails = document.Rails! with { Stations = [.. document.Rails.Stations!.Where(station => station.Name == "Copper Hill")] } };
+
+        TrainResponse train = Assert.Single(SnapshotRails.For(document).Trains);
+
+        Assert.Equal(["Copper Hill", null], train.Stops.Select(stop => stop.TrainStation?.Name));
+        Assert.All(train.UnpredictableLegs, leg => Assert.Equal(LegProblem.NoTrainStation, leg.Why));
+        Assert.Equal(2, train.UnpredictableLegs.Count);
     }
 
     [Fact]

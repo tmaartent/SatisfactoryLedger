@@ -77,6 +77,11 @@ h4 {
 .stops {
   margin: 0;
   padding-left: 22px;
+
+  .gone {
+    color: var(--mat-sys-error);
+    font-style: italic;
+  }
 }
 
 .no-route {
