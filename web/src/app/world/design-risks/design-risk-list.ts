@@ -21,6 +21,7 @@ export const pipeDesignLooks: Record<DesignRiskKind, PipeDesignLook> = {
   buffersInARow: { colour: '#1e88e5', offset: [15, -10] },
   splitWithAnUnlimitedBranch: { colour: '#00897b', offset: [-15, 0] },
   nearTheLimit: { colour: '#fb8c00', offset: [-5, 0] },
+  shortOfHeadLift: { colour: '#b71c1c', offset: [15, 20] },
   bufferTooHighToFill: { colour: '#a1887f', offset: [5, 0] },
   fullLineWithNoLoopBack: { colour: '#5c6bc0', offset: [15, 0] },
   feedPipeBelowTheInput: { colour: '#7cb342', offset: [-15, 10] },

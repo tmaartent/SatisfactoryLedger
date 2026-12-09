@@ -1,9 +1,11 @@
 import { CurvePointDocument } from '../../api/models/curve-point-document';
 import { DronePortFinding } from '../../api/models/drone-port-finding';
 import { FootprintDocument } from '../../api/models/footprint-document';
+import { HeadLiftStatus } from '../../api/models/head-lift-status';
 import { buildingBoxes, fromAbove } from '../area/area-model';
 import { MachineFinding } from '../../api/models/machine-finding';
 import { MachineLimit } from '../../api/models/machine-limit';
+import { MapHeadLift } from '../../api/models/map-head-lift';
 import { MapProvider } from '../../api/models/map-provider';
 import { PipeFlowFinding } from '../../api/models/pipe-flow-finding';
 import { WorldMapResponse } from '../../api/models/world-map-response';
@@ -230,8 +232,33 @@ export const conveyorColours = {
 
 export const dragColours = { '3d': '#ffeb3b', arrangement: '#448aff' } as const;
 
-export function shortOfHeadLift(conveyor: { headLiftToSpare?: number | null }): boolean {
-  return (conveyor.headLiftToSpare ?? 0) < 0;
+const headLiftLooks: Record<HeadLiftStatus, { colour: string; says: (metres: number) => string }> =
+  {
+    withinHeadLift: {
+      colour: conveyorColours.pipe,
+      says: (metres) => `${metres} m to spare`,
+    },
+    nearTheLimit: {
+      colour: conveyorColours.pipe,
+      says: (metres) => `near the limit, ${metres} m left under the max`,
+    },
+    shortOfHeadLift: {
+      colour: conveyorColours.headLift,
+      says: (metres) => `${metres} m short: fluid may not get across`,
+    },
+  };
+
+export function headLiftLook(headLift: MapHeadLift): {
+  colour: string;
+  shortOfHeadLift: boolean;
+  sentence: string;
+} {
+  const look = headLiftLooks[headLift.status];
+  return {
+    colour: look.colour,
+    shortOfHeadLift: headLift.status === 'shortOfHeadLift',
+    sentence: `Head lift: ${look.says(headLift.metres)}`,
+  };
 }
 
 export function describePipeFlow(flow: PipeFlowFinding, name: (item: string) => string): string {
@@ -247,10 +274,6 @@ export function describeDronePort(port: DronePortFinding, name: (item: string) =
   return port.noDroneRefuels || port.burns === null
     ? `No drone refuels here: its ${name(port.fuel)} burns nothing`
     : `Drones burn ${name(port.fuel)} ${port.burns}/min · gets ${port.supplied}`;
-}
-
-export function describeHeadLift(toSpare: number): string {
-  return toSpare >= 0 ? `${toSpare} m to spare` : `${-toSpare} m short: fluid may not get across`;
 }
 
 export const purityColours: Record<string, string> = {

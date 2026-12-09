@@ -2383,6 +2383,7 @@
           "buffersInARow",
           "splitWithAnUnlimitedBranch",
           "nearTheLimit",
+          "shortOfHeadLift",
           "bufferTooHighToFill",
           "fullLineWithNoLoopBack",
           "feedPipeBelowTheInput",
@@ -3220,6 +3221,13 @@
           }
         }
       },
+      "HeadLiftStatus": {
+        "enum": [
+          "withinHeadLift",
+          "nearTheLimit",
+          "shortOfHeadLift"
+        ]
+      },
       "HttpValidationProblemDetails": {
         "type": "object",
         "properties": {
@@ -3777,12 +3785,15 @@
             "type": "integer",
             "format": "int32"
           },
-          "headLiftToSpare": {
-            "type": [
-              "null",
-              "number"
-            ],
-            "format": "double"
+          "headLift": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MapHeadLift"
+              }
+            ]
           }
         }
       },
@@ -3791,6 +3802,22 @@
           "belt",
           "pipe"
         ]
+      },
+      "MapHeadLift": {
+        "required": [
+          "status",
+          "metres"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/HeadLiftStatus"
+          },
+          "metres": {
+            "type": "number",
+            "format": "double"
+          }
+        }
       },
       "MapMachine": {
         "required": [

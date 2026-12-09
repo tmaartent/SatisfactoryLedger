@@ -2,7 +2,8 @@ import { CurvePointDocument } from '../../api/models/curve-point-document';
 import { FootprintDocument } from '../../api/models/footprint-document';
 import { VolumeDocument } from '../../api/models/volume-document';
 import { DesignRiskResponse } from '../../api/models/design-risk-response';
-import { conveyorColours, shortOfHeadLift } from '../map/map-model';
+import { MapHeadLift } from '../../api/models/map-head-lift';
+import { conveyorColours, headLiftLook } from '../map/map-model';
 import { Position } from '../../shared/display';
 
 export interface Area {
@@ -194,12 +195,14 @@ export function tubeColour(
     id: string;
     kind: 'belt' | 'pipe';
     looseEnds: number;
-    headLiftToSpare?: number | null;
+    headLift?: MapHeadLift | null;
   },
   bottlenecks: ReadonlySet<string>,
 ): string {
   if (bottlenecks.has(conveyor.id) || conveyor.looseEnds > 0) return conveyorColours.bottleneck;
-  return shortOfHeadLift(conveyor) ? conveyorColours.headLift : conveyorColours[conveyor.kind];
+  return conveyor.headLift
+    ? headLiftLook(conveyor.headLift).colour
+    : conveyorColours[conveyor.kind];
 }
 
 const PortReach = { across: 150, high: 50 };

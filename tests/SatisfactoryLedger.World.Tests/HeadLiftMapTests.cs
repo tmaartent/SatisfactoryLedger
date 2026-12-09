@@ -1,3 +1,4 @@
+using SatisfactoryLedger.World.Domain.Pipes;
 using SatisfactoryLedger.World.Map;
 
 namespace SatisfactoryLedger.World.Tests;
@@ -8,15 +9,29 @@ public class HeadLiftMapTests
     private static readonly WorldMapResponse Map = WorldMap.For(PipeTestWorld.Document);
 
     [Fact]
-    public void A_pipe_11_m_above_the_extractor_is_not_short_of_head_lift()
+    public void A_pipe_11_m_above_the_extractor_is_near_the_limit()
     {
-        Assert.All(PipesOf("10 wrong"), pipe => Assert.True(pipe.HeadLiftToSpare >= 0, $"{pipe.Id}: {pipe.HeadLiftToSpare}"));
+        Assert.Contains(PipesOf("10 wrong"), pipe => pipe.HeadLift?.Status == HeadLiftStatus.NearTheLimit);
     }
 
     [Fact]
-    public void A_pipe_12_m_above_the_extractor_is_short_of_head_lift()
+    public void A_pipe_11_m_above_the_extractor_is_not_short_of_head_lift()
     {
-        Assert.Contains(PipesOf("10 max"), pipe => pipe.HeadLiftToSpare < 0);
+        Assert.DoesNotContain(PipesOf("10 wrong"), pipe => pipe.HeadLift?.Status == HeadLiftStatus.ShortOfHeadLift);
+    }
+
+    [Fact]
+    public void A_pipe_12_m_above_the_extractor_is_short_of_head_lift_by_how_far_its_top_is_above_the_max()
+    {
+        Assert.Contains(PipesOf("10 max"), pipe => pipe.HeadLift is { Status: HeadLiftStatus.ShortOfHeadLift, Metres: > 0 });
+    }
+
+    [Fact]
+    public void A_snapshot_without_pump_data_gives_no_head_lift_status()
+    {
+        WorldMapResponse map = WorldMap.For(PipeTestWorld.Document with { Pumps = null });
+
+        Assert.All(map.Conveyors, conveyor => Assert.Null(conveyor.HeadLift));
     }
 
     private static List<MapConveyor> PipesOf(string sign)

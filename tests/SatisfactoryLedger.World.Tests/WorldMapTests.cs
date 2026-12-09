@@ -1,3 +1,4 @@
+using SatisfactoryLedger.World.Domain.Pipes;
 using SatisfactoryLedger.World.Map;
 using SatisfactoryLedger.World.Snapshots;
 
@@ -81,13 +82,14 @@ public class WorldMapTests
 
     [Fact]
     [Trait("Rule", "BR-A22")]
-    public void A_pipe_the_water_extractor_feeds_has_head_lift_to_spare()
+    public void A_pipe_the_water_extractor_feeds_is_within_head_lift_with_the_metres_to_spare_under_the_design()
     {
         MapConveyor pipe = Assert.Single(Map.Conveyors, conveyor => conveyor.Id == Id("Build_Pipeline_C_2147257932"));
 
-        double extractorLiftAtMaxMetres = 11;
+        double extractorDesignLiftMetres = 10;
         double climbAboveItsEndAtTheExtractorMetres = 4.3;
-        Assert.Equal(extractorLiftAtMaxMetres - climbAboveItsEndAtTheExtractorMetres, pipe.HeadLiftToSpare!.Value, 1);
+        Assert.Equal(HeadLiftStatus.WithinHeadLift, pipe.HeadLift!.Status);
+        Assert.Equal(extractorDesignLiftMetres - climbAboveItsEndAtTheExtractorMetres, pipe.HeadLift.Metres, 1);
     }
 
     [Fact]
@@ -101,14 +103,14 @@ public class WorldMapTests
 
         WorldMapResponse map = WorldMap.For(Stored(waterAsGas));
 
-        Assert.Null(Assert.Single(map.Conveyors, conveyor => conveyor.Id == Id("Build_Pipeline_C_2147257932")).HeadLiftToSpare);
+        Assert.Null(Assert.Single(map.Conveyors, conveyor => conveyor.Id == Id("Build_Pipeline_C_2147257932")).HeadLift);
     }
 
     [Fact]
     [Trait("Rule", "BR-A22")]
     public void A_pipe_a_machine_feeds_has_head_lift_while_its_recipe_makes_a_fluid()
     {
-        Assert.All(PipesFedBy(WithGenerators, TurbofuelPackager), pipe => Assert.NotNull(pipe.HeadLiftToSpare));
+        Assert.All(PipesFedBy(WithGenerators, TurbofuelPackager), pipe => Assert.NotNull(pipe.HeadLift));
     }
 
     [Fact]
@@ -120,7 +122,7 @@ public class WorldMapTests
             Buildables = [.. WithGenerators.Buildables.Select(buildable => buildable.Id == TurbofuelPackager ? buildable with { Recipe = PackagedWater.Id } : buildable)],
         };
 
-        Assert.All(PipesFedBy(packagingWater, TurbofuelPackager), pipe => Assert.Null(pipe.HeadLiftToSpare));
+        Assert.All(PipesFedBy(packagingWater, TurbofuelPackager), pipe => Assert.Null(pipe.HeadLift));
     }
 
     private static List<MapConveyor> PipesFedBy(SnapshotDocument snapshot, string machine)
@@ -135,7 +137,7 @@ public class WorldMapTests
     [Trait("Rule", "BR-A22")]
     public void A_belt_has_no_head_lift()
     {
-        Assert.All(Map.Conveyors.Where(conveyor => conveyor.Kind == MapConveyorKind.Belt), belt => Assert.Null(belt.HeadLiftToSpare));
+        Assert.All(Map.Conveyors.Where(conveyor => conveyor.Kind == MapConveyorKind.Belt), belt => Assert.Null(belt.HeadLift));
     }
 
     [Fact]

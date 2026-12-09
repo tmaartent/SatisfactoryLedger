@@ -347,11 +347,8 @@
           <dd>{{ pipeFlow(flow) }}</dd>
         </dl>
       }
-      @if (headLift(conveyor.headLiftToSpare); as text) {
-        <dl>
-          <dt>Head lift in the model</dt>
-          <dd>{{ text }}</dd>
-        </dl>
+      @if (headLift(conveyor.headLift); as text) {
+        <p>{{ text }}</p>
       }
     } @else {
       <p class="muted">

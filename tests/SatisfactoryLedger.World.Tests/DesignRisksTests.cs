@@ -1,5 +1,6 @@
 using SatisfactoryLedger.World.DesignRisks;
 using SatisfactoryLedger.World.Domain.Pipes;
+using SatisfactoryLedger.World.Map;
 using SatisfactoryLedger.World.Snapshots;
 
 namespace SatisfactoryLedger.World.Tests;
@@ -110,6 +111,62 @@ public class DesignRisksTests
         IReadOnlySet<string> network = PipeTestWorld.Network(sign);
 
         Assert.Equal(hits, Report.Risks.Any(risk => risk.Kind == DesignRiskKind.NearTheLimit && network.Contains(risk.Piece)));
+    }
+
+    [Theory]
+    [InlineData("10 max", true)]
+    [InlineData("10 wrong", false)]
+    public void A_pipe_whose_top_is_above_the_max_head_lift_is_short_of_head_lift(string sign, bool hits)
+    {
+        IReadOnlySet<string> network = PipeTestWorld.Network(sign);
+
+        Assert.Equal(hits, Report.Risks.Any(risk => risk.Kind == DesignRiskKind.ShortOfHeadLift && network.Contains(risk.Piece)));
+    }
+
+    [Fact]
+    public void The_pipes_short_of_head_lift_are_the_ones_the_map_draws_short()
+    {
+        IEnumerable<string> onTheMap = WorldMap.For(PipeTestWorld.Document).Conveyors
+            .Where(conveyor => conveyor.HeadLift?.Status == HeadLiftStatus.ShortOfHeadLift)
+            .Select(conveyor => conveyor.Id);
+
+        Assert.Equal(onTheMap.Order(), Report.Risks.Where(risk => risk.Kind == DesignRiskKind.ShortOfHeadLift).Select(risk => risk.Piece).Order());
+    }
+
+    [Fact]
+    public void The_pipes_short_of_head_lift_with_nitrogen_known_as_a_gas_are_the_ten_the_map_drew_short_before_the_status()
+    {
+        string[] drawnShort =
+        [
+            "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147135140",
+            "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146429506",
+            "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146424472",
+            "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146422409",
+            "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146413715",
+            "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147298760",
+            "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147152226",
+            "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147234272",
+            "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147225620",
+            "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147108696",
+        ];
+
+        DesignRisksResponse report = SnapshotDesignRisks.For(PipeTestWorld.Document with
+        {
+            Gases = [.. PipeTestWorld.Document.Gases ?? [], "Desc_NitrogenGas_C"],
+        });
+
+        Assert.Equal(
+            drawnShort.Order(),
+            report.Risks.Where(risk => risk.Kind == DesignRiskKind.ShortOfHeadLift).Select(risk => risk.Piece).Order());
+    }
+
+    [Fact]
+    public void Short_of_head_lift_has_its_title_summary_and_page()
+    {
+        DesignRiskKindResponse kind = Assert.Single(Report.Kinds, kind => kind.Kind == DesignRiskKind.ShortOfHeadLift);
+
+        Assert.Equal(("Short of head lift", "p. 5", true), (kind.Title, kind.Pages, kind.Checked));
+        Assert.Equal("Fluid can't get over this pipe: its top is above where the fluid's push runs out.", kind.Summary);
     }
 
     [Theory]

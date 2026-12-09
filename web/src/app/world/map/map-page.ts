@@ -62,10 +62,9 @@ import {
   conveyorColours,
   describeContents,
   dragColours,
-  describeHeadLift,
   describeDronePort,
   describePipeFlow,
-  shortOfHeadLift,
+  headLiftLook,
   escapeHtml,
   locate,
   buildingsShown,
@@ -298,10 +297,10 @@ export class MapPage {
       if (this.map) removeMapWorkingAroundLeafletZoomTimer(this.map);
     });
 
-    effect(() => this.drawConveyors());
-    effect(() => this.drawMachines());
-    effect(() => this.drawProviders());
-    effect(() => this.drawLogisticsAndConsumers());
+    effect(() => this.keepingItsTooltipOpen(() => this.drawConveyors()));
+    effect(() => this.keepingItsTooltipOpen(() => this.drawMachines()));
+    effect(() => this.keepingItsTooltipOpen(() => this.drawProviders()));
+    effect(() => this.keepingItsTooltipOpen(() => this.drawLogisticsAndConsumers()));
     effect(() => this.drawNodes());
     effect(() => this.drawDesignRisks());
     effect(() => this.drawMapArt());
@@ -502,6 +501,14 @@ export class MapPage {
     }
   }
 
+  private keepingItsTooltipOpen(redraw: () => void): void {
+    const open = [...this.shapes].find(([, shape]) => shape.isTooltipOpen());
+    const at = open?.[1].getTooltip()?.getLatLng();
+    redraw();
+    const redrawn = open && this.shapes.get(open[0]);
+    if (at && redrawn && redrawn !== open[1] && !redrawn.isTooltipOpen()) redrawn.openTooltip(at);
+  }
+
   private drawConveyors(): void {
     const conveyors = loaded(this.world)?.conveyors ?? [];
     const bottlenecks = this.bottlenecks();
@@ -511,12 +518,11 @@ export class MapPage {
     this.conveyorLayer.clearLayers();
     for (const conveyor of conveyors) {
       const bottleneck = bottlenecks.get(conveyor.id);
-      const short = shortOfHeadLift(conveyor);
+      const headLift = conveyor.headLift ? headLiftLook(conveyor.headLift) : null;
+      const short = headLift?.shortOfHeadLift === true;
       const colour = bottleneck
         ? conveyorColours.bottleneck
-        : short
-          ? conveyorColours.headLift
-          : conveyorColours[conveyor.kind];
+        : (headLift?.colour ?? conveyorColours[conveyor.kind]);
       const line = L.polyline(sampleCurve(conveyor.curve), {
         color: colour,
         weight: bottleneck ? 4 : short ? 3.5 : conveyor.kind === 'pipe' ? 2.5 : 1.5,
@@ -533,9 +539,7 @@ export class MapPage {
           (modelFlow
             ? `<br>In the model: ${describePipeFlow(modelFlow, (item) => this.names.item(item))}`
             : '') +
-          (conveyor.headLiftToSpare != null
-            ? `<br>Head lift in the model: ${describeHeadLift(conveyor.headLiftToSpare)}`
-            : ''),
+          (headLift ? `<br>${headLift.sentence}` : ''),
       );
       line.addTo(this.conveyorLayer);
       this.shapes.set(conveyor.id, line);

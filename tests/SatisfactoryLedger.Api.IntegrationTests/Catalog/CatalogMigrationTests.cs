@@ -8,7 +8,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 using SatisfactoryLedger.Api.IntegrationTests.World;
 using SatisfactoryLedger.Catalog.Persistence;
-using SatisfactoryLedger.World.Domain.Pipes;
 
 namespace SatisfactoryLedger.Api.IntegrationTests.Catalog;
 
@@ -18,7 +17,7 @@ public sealed class CatalogMigrationTests(LedgerApiFactory api) : IAsyncLifetime
 
     private const string PipeAfterAPump = "Build_PipelineMK2_C_2147177182";
 
-    private const double HeadLiftToSpareAtTheMaxWithTheGamesPumps = 9;
+    private const double HeadLiftToSpareAtTheDesignWithTheGamesPumps = 7;
 
     private readonly HttpClient _client = api.CreateClient();
 
@@ -57,6 +56,7 @@ public sealed class CatalogMigrationTests(LedgerApiFactory api) : IAsyncLifetime
 
         JsonNode pipe = map["conveyors"]!.AsArray()
             .Single(conveyor => conveyor!["id"]!.GetValue<string>() == WorldClient.Id(PipeAfterAPump))!;
-        Assert.Equal(HeadLiftToSpareAtTheMaxWithTheGamesPumps + (100 * HeadLift.MaxOverDesign), pipe["headLiftToSpare"]!.GetValue<double>(), 1);
+        Assert.Equal("withinHeadLift", pipe["headLift"]!["status"]!.GetValue<string>());
+        Assert.Equal(HeadLiftToSpareAtTheDesignWithTheGamesPumps + 100, pipe["headLift"]!["metres"]!.GetValue<double>(), 1);
     }
 }

@@ -9,4 +9,4 @@ internal sealed record MapConveyor(
     IReadOnlyList<CurvePointDocument> Curve,
     IReadOnlyDictionary<string, decimal>? Contents,
     int LooseEnds,
-    double? HeadLiftToSpare = null);
+    MapHeadLift? HeadLift = null);
