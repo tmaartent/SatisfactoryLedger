@@ -62,8 +62,8 @@ export class PipeDesignTab {
     });
   }
 
-  protected machines(risk: PipeDesignPart): string {
-    return machineSummary(risk.machines, this.names().building);
+  protected machines(part: PipeDesignPart): string {
+    return machineSummary(part.machines, this.names().building);
   }
 }
 

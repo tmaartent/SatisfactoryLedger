@@ -51,12 +51,12 @@ export function inArea(position: Position, area: Area): boolean {
   );
 }
 
-export function riskInCentimetres({ position: { x, y, z } }: PipeDesignPart): Position {
+export function partInCentimetres({ position: { x, y, z } }: PipeDesignPart): Position {
   return { x: x * 100, y: y * 100, z: z * 100 };
 }
 
 export function partsStandingIn<Part extends PipeDesignPart>(parts: Part[], area: Area): Part[] {
-  return parts.filter((part) => inArea(riskInCentimetres(part), area));
+  return parts.filter((part) => inArea(partInCentimetres(part), area));
 }
 
 export function curveInArea(curve: CurvePointDocument[], area: Area): boolean {

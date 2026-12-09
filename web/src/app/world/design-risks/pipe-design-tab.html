@@ -44,24 +44,24 @@
             {{ group.kind.summary }}
             <span class="muted">Pipeline Manual, {{ group.kind.pages }}.</span>
           </p>
-          <ul class="risks">
-            @for (risk of group.parts; track $index) {
-              <li class="risk">
+          <ul class="parts">
+            @for (part of group.parts; track $index) {
+              <li class="part">
                 <button
                   type="button"
-                  [attr.aria-pressed]="focused() === risk"
-                  (click)="focused.set(risk)"
+                  [attr.aria-pressed]="focused() === part"
+                  (click)="focused.set(part)"
                 >
-                  <strong>{{ names().piece(risk.piece) }}</strong>
+                  <strong>{{ names().piece(part.piece) }}</strong>
                   <span>
-                    @for (number of risk.numbers; track number.name; let last = $last) {
+                    @for (number of part.numbers; track number.name; let last = $last) {
                       {{ numberText(number) }}{{ last ? '' : ' · ' }}
                     }
-                    @if (risk.placement; as placement) {
+                    @if (part.placement; as placement) {
                       · {{ placementText(placement) }}
                     }
                   </span>
-                  <span class="muted">{{ machines(risk) }}</span>
+                  <span class="muted">{{ machines(part) }}</span>
                 </button>
               </li>
             }

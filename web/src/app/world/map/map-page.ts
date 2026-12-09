@@ -849,10 +849,10 @@ export class MapPage {
       ...risks.map((risk): [PipeDesignPart, string] => [risk, 'design-risk']),
       ...needless.map((part): [PipeDesignPart, string] => [part, 'needless-part']),
     ];
-    for (const [risk, className] of marked) {
-      const { colour, offset } = pipeDesignLooks[risk.kind];
-      const title = titles.get(risk.kind) ?? risk.kind;
-      L.marker([-risk.position.y, risk.position.x], {
+    for (const [part, className] of marked) {
+      const { colour, offset } = pipeDesignLooks[part.kind];
+      const title = titles.get(part.kind) ?? part.kind;
+      L.marker([-part.position.y, part.position.x], {
         icon: L.divIcon({
           html: `<span style="background-color: ${colour}"></span>`,
           className,
@@ -861,7 +861,7 @@ export class MapPage {
         }),
         title,
       })
-        .bindPopup(designRiskPopup(risk, title, names), {
+        .bindPopup(designRiskPopup(part, title, names), {
           autoPanPaddingTopLeft: [AutoPanMargin, ClearOfTheAreaButton],
         })
         .addTo(this.designRiskLayer);

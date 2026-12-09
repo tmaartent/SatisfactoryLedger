@@ -6,7 +6,7 @@ import { MapConveyor } from '../../api/models/map-conveyor';
 import { Position } from '../../shared/display';
 import { PipeDesignPart, pipeDesignLooks } from '../design-risks/design-risk-list';
 import { disposeGeometry } from '../stage/stage';
-import { buildingBoxes, riskInCentimetres } from './area-model';
+import { buildingBoxes, partInCentimetres } from './area-model';
 import { boxGeometry, tubeGeometry } from './box-geometry';
 
 export interface DesignRiskHighlight {
@@ -24,7 +24,7 @@ export interface RiskPieces {
 }
 
 export function designRiskHighlights(
-  risks: PipeDesignPart[],
+  parts: PipeDesignPart[],
   focused: PipeDesignPart | null,
   { conveyors, buildings, footprints, at }: RiskPieces,
 ): DesignRiskHighlight[] {
@@ -42,11 +42,11 @@ export function designRiskHighlights(
       buildingBoxes(building, footprintById).map((box) => boxGeometry(box, at)),
     );
   };
-  return risks.map((risk) => ({
-    colour: pipeDesignLooks[risk.kind].colour,
-    piece: piece(risk.piece),
-    at: at(riskInCentimetres(risk)),
-    focused: risk === focused,
+  return parts.map((part) => ({
+    colour: pipeDesignLooks[part.kind].colour,
+    piece: piece(part.piece),
+    at: at(partInCentimetres(part)),
+    focused: part === focused,
   }));
 }
 

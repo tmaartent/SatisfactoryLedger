@@ -110,7 +110,7 @@ const UnconnectedToFactoryOpacity = 0.18;
 
 const AreaMinimumAcrossMetres = 20;
 
-const FocusedRiskMinimumAcrossMetres = 45;
+const FocusedPartMinimumAcrossMetres = 45;
 
 @Component({
   selector: 'app-area-page',
@@ -263,18 +263,18 @@ export class AreaPage {
   protected readonly riskNames = computed(() =>
     designRiskNames(loaded(this.world), (className) => this.names.building(className)),
   );
-  protected readonly untickedRisks = signal<ReadonlySet<PipeDesignKind>>(new Set());
+  protected readonly untickedKinds = signal<ReadonlySet<PipeDesignKind>>(new Set());
   private readonly pipeDesignOpen = computed(() => this.sidebar.current()?.key === 'pipe-design');
-  private readonly risksLit = computed(() =>
+  private readonly partsLit = computed(() =>
     this.pipeDesignOpen() && !this.draft.defining()
       ? [...this.risksHere(), ...this.needlessPartsHere()].filter(
-          (part) => !this.untickedRisks().has(part.kind),
+          (part) => !this.untickedKinds().has(part.kind),
         )
       : [],
   );
-  protected readonly focusedRisk = signal<PipeDesignPart | null>(null);
+  protected readonly focusedPart = signal<PipeDesignPart | null>(null);
   private readonly riskHighlights = new DesignRiskHighlights();
-  private framedRisk: PipeDesignPart | null = null;
+  private framedPart: PipeDesignPart | null = null;
 
   protected readonly selected = signal<AreaBuilding | null>(null);
   protected readonly selectedFinding = computed(() => {
@@ -668,15 +668,15 @@ export class AreaPage {
   }
 
   private drawRiskHighlights(): void {
-    const risks = this.risksLit();
-    const focused = this.focusedRisk();
+    const parts = this.partsLit();
+    const focused = this.focusedPart();
     const world = loaded(this.world);
     if (!world) return;
     const area = this.area();
     const middle = { x: (area.x0 + area.x1) / 2, y: (area.y0 + area.y1) / 2 };
     const at = (p: Position) => new THREE.Vector3(...toScene(p, middle));
     this.riskHighlights.show(
-      designRiskHighlights(risks, focused, {
+      designRiskHighlights(parts, focused, {
         conveyors: world.conveyors,
         buildings: this.buildings(),
         footprints: world.footprints,
@@ -684,9 +684,9 @@ export class AreaPage {
       }),
     );
     const bounds = this.riskHighlights.focusedBounds();
-    if (bounds && this.stage && focused !== this.framedRisk)
-      this.frameBox(this.stage, bounds, FocusedRiskMinimumAcrossMetres);
-    this.framedRisk = bounds ? focused : null;
+    if (bounds && this.stage && focused !== this.framedPart)
+      this.frameBox(this.stage, bounds, FocusedPartMinimumAcrossMetres);
+    this.framedPart = bounds ? focused : null;
   }
 
   private applyCutOff(limit: number | null): void {

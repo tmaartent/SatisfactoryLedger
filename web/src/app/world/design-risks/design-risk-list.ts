@@ -135,17 +135,17 @@ export const placementTexts: Record<SecondaryOutputPlacement, string> = {
 };
 
 export function designRiskPopup(
-  risk: PipeDesignPart,
+  part: PipeDesignPart,
   title: string,
   names: DesignRiskNames,
 ): string {
-  const placement = risk.placement ? [placementTexts[risk.placement]] : [];
+  const placement = part.placement ? [placementTexts[part.placement]] : [];
   return [
     `<strong>${escapeHtml(title)}</strong>`,
     ...[
-      names.piece(risk.piece),
-      machineSummary(risk.machines, names.building),
-      ...risk.numbers.map(numberText),
+      names.piece(part.piece),
+      machineSummary(part.machines, names.building),
+      ...part.numbers.map(numberText),
       ...placement,
     ].map(escapeHtml),
   ].join('<br>');

@@ -121,9 +121,9 @@ test.describe('the Pipe design tab in the 3D view (BR-A24)', () => {
 
     await feedPipe.getByRole('button', { name: 'A feed pipe below the input' }).click();
     await expect(feedPipe.locator('.about')).toContainText('Pipeline Manual, p. 13.');
-    await expect(feedPipe.locator('li.risk')).toContainText('Clean Pipeline Mk.2');
-    await expect(feedPipe.locator('li.risk')).toContainText('dips below the input: 2 m');
-    await expect(feedPipe.locator('li.risk')).toContainText('Packager');
+    await expect(feedPipe.locator('li.part')).toContainText('Clean Pipeline Mk.2');
+    await expect(feedPipe.locator('li.part')).toContainText('dips below the input: 2 m');
+    await expect(feedPipe.locator('li.part')).toContainText('Packager');
     await evidence(page, 'pipe-design-kind-in-3d', tab(page));
 
     await feedPipe.getByRole('checkbox').uncheck();
@@ -240,7 +240,7 @@ test.describe('the Pipe design tab in the 3D view (BR-A24)', () => {
 
     await pump.getByRole('button', { name: 'A pump that lifts nothing' }).click();
     await expect(pump.locator('.about')).toContainText('Pipeline Manual, p. 7.');
-    await expect(pump.locator('li.risk')).toContainText('room left without it: 8 m');
+    await expect(pump.locator('li.part')).toContainText('room left without it: 8 m');
 
     await pump.getByRole('checkbox').uncheck();
     if (viewUncovered(page)) await expect.poll(() => litNeedless(page)).toBeLessThanOrEqual(before);
