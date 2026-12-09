@@ -53,12 +53,12 @@ public static class DesignRisks
             yield return (DesignRiskKind.PumpWithoutPower, [new("pipes only unpowered pumps lift", Count: view.LiftedOnlyByUnpoweredPumps())]);
         }
 
-        if (part is { IsSegment: true, CarriesGas: false } && view.HeightLeftNearTheLimit(part) is { } left)
+        if (part is { IsSegment: true, CarriesGas: false } && view.HeadLiftMetres(part, HeadLiftStatus.NearTheLimit) is { } left)
         {
             yield return (DesignRiskKind.NearTheLimit, [new("height left", Metres: left)]);
         }
 
-        if (part is { IsSegment: true, CarriesGas: false } && view.HowFarShortOfHeadLift(part) is { } shortBy)
+        if (part is { IsSegment: true, CarriesGas: false } && view.HeadLiftMetres(part, HeadLiftStatus.ShortOfHeadLift) is { } shortBy)
         {
             yield return (DesignRiskKind.ShortOfHeadLift, [new("how far short", Metres: shortBy)]);
         }
@@ -169,12 +169,14 @@ public static class DesignRisks
         [
             .. layout.Heights.Select(piece => unpowered.Contains(piece.Id) ? piece with { Lift = null } : piece),
         ];
+        IReadOnlyDictionary<BuildableId, double> atDesign = HeadLift.Reaches(layout.Heights, layout.Links, layout.Outputs, HeadLiftAt.Design);
+        IReadOnlyDictionary<BuildableId, double> atMax = HeadLift.Reaches(layout.Heights, layout.Links, layout.Outputs, HeadLiftAt.Max);
         return new Reaches(
-            HeadLift.Reaches(layout.Heights, layout.Links, layout.Outputs, HeadLiftAt.Design),
-            HeadLift.Reaches(layout.Heights, layout.Links, layout.Outputs, HeadLiftAt.Max),
+            atDesign,
+            atMax,
             HeadLift.Reaches(withoutUnpowered, layout.Links, layout.Outputs, HeadLiftAt.Max),
             layout.Heights.ToDictionary(piece => piece.Id, piece => piece.TopMetres),
-            HeadLift.Statuses(layout.Heights, layout.Links, layout.Outputs));
+            HeadLift.Statuses(layout.Heights, atDesign, atMax));
     }
 
     private sealed record NetworkView(
@@ -253,8 +255,6 @@ public static class DesignRisks
 
             return null;
         }
-
-        private const double Tolerance = HeadLift.Tolerance;
 
         private static readonly Rate FullMk2 = Rate.PerMinute(600);
 
@@ -457,14 +457,11 @@ public static class DesignRisks
 
         private Dictionary<BuildableId, PipePart> ById { get; } = Parts.ToDictionary(part => part.Id);
 
-        public double? HeightLeftNearTheLimit(PipePart pipe) =>
-            Lifted.Statuses.GetValueOrDefault(pipe.Id) is { Status: HeadLiftStatus.NearTheLimit, Metres: var left } ? left : null;
-
-        public double? HowFarShortOfHeadLift(PipePart pipe) =>
-            Lifted.Statuses.GetValueOrDefault(pipe.Id) is { Status: HeadLiftStatus.ShortOfHeadLift, Metres: var shortBy } ? shortBy : null;
+        public double? HeadLiftMetres(PipePart pipe, HeadLiftStatus status) =>
+            Lifted.Statuses.GetValueOrDefault(pipe.Id) is { } headLift && headLift.Status == status ? headLift.Metres : null;
 
         public double? ShortOfTheTop(PipePart buffer) =>
-            buffer.BufferTopMetres is { } top && Lifted.AtMax.TryGetValue(buffer.Id, out double max) && max < top - Tolerance
+            buffer.BufferTopMetres is { } top && Lifted.AtMax.TryGetValue(buffer.Id, out double max) && !HeadLift.Clears(max, top)
                 ? top - max
                 : null;
 
@@ -516,7 +513,7 @@ public static class DesignRisks
         }
 
         private bool IsReached(IReadOnlyDictionary<BuildableId, double> reaches, BuildableId piece) =>
-            Lifted.Tops.TryGetValue(piece, out double top) && reaches.TryGetValue(piece, out double reach) && reach >= top - Tolerance;
+            Lifted.Tops.TryGetValue(piece, out double top) && reaches.TryGetValue(piece, out double reach) && HeadLift.Clears(reach, top);
 
         public bool IsBackwards(PipePart part)
         {

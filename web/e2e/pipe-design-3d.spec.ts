@@ -108,7 +108,7 @@ const litShort = (page: Page) => litPixels(page, shortDarkRed);
 
 const litShortFocused = (page: Page) => litPixels(page, shortDarkRedFocused);
 
-async function orangeish(page: Page): Promise<number> {
+async function orangePixels(page: Page): Promise<{ across: number; down: number }[]> {
   const shot = (await page.locator('.stage canvas').screenshot()).toString('base64');
   return page.evaluate(async (shot) => {
     const image = await createImageBitmap(
@@ -118,15 +118,25 @@ async function orangeish(page: Page): Promise<number> {
     const context = canvas.getContext('2d')!;
     context.drawImage(image, 0, 0);
     const { data } = context.getImageData(0, 0, image.width, image.height);
-    let lit = 0;
+    const orange: { across: number; down: number }[] = [];
     for (let at = 0; at < data.length; at += 4) {
       const [red, green, blue] = [data[at], data[at + 1], data[at + 2]];
       if (red < 60 || !(red > green && green > blue)) continue;
       const hue = (60 * (green - blue)) / (red - blue);
-      if (hue >= 25 && hue <= 45 && (red - blue) / red > 0.6) lit++;
+      if (hue >= 25 && hue <= 45 && (red - blue) / red > 0.6) {
+        const pixel = at / 4;
+        orange.push({
+          across: (pixel % image.width) / image.width,
+          down: Math.floor(pixel / image.width) / image.height,
+        });
+      }
     }
-    return lit;
+    return orange;
   }, shot);
+}
+
+async function orangeish(page: Page): Promise<number> {
+  return (await orangePixels(page)).length;
 }
 
 const feedPipePiece = 'Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_2147257019';
@@ -382,6 +392,16 @@ test.describe('the Pipe design tab in the 3D view (BR-A24, BR-A25)', () => {
     if (viewUncovered(page)) {
       await expect.poll(() => litShortFocused(page)).toBe(0);
       await expect.poll(() => orangeish(page)).toBeGreaterThan(orangeUnderTheHighlight + 50);
+      const orange = await orangePixels(page);
+      const onTheTube = orange[Math.floor(orange.length / 2)];
+      const view = (await page.locator('.stage canvas').boundingBox())!;
+      await page.locator('.stage canvas').click({
+        position: { x: view.width * onTheTube.across, y: view.height * onTheTube.down },
+      });
+      await open(page, 'Info');
+      await expect(page.locator('app-sidebar')).toContainText(
+        'Head lift: 4 m short: fluid may not get across',
+      );
     }
   });
 });
