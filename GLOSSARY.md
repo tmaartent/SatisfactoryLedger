@@ -248,6 +248,20 @@ _Avoid_: consist
 **Timetable**:
 A train's **stops** in order, each at a **train station**.
 
+**Route** (of a train):
+The tracks a train takes from one **stop** of its **timetable** to the next, last to first included: the shortest, with 100 m added per **train station** passed, as the game chooses. Worked out from the layout; a leg the game's tie-breaks don't settle is **unpredictable** and left out. Not where the train is now.
+
+**Room**:
+The length along a train's **route** from a signal to the next place it may stop: a signal, or its own stop. A train longer than the room leaves its tail behind the signal.
+
+**Passing siding**:
+Two tracks side by side between two **switches** on otherwise **two-way track**, where a train waits for an oncoming one to pass.
+_Avoid_: crossing (the belt floor's), passing loop
+
+**Wait cycle**:
+**Blocks**, each one where some train's **route** may stop waiting to enter the next, that come back to the first, with enough trains on those routes to hold every one at once: they would wait on each other for ever. Two trains meeting head-on are the smallest.
+_Avoid_: deadlock (the outcome, not the pattern)
+
 **Two-headed train**:
 A train with a locomotive facing each way, so it can drive either way. Only such a train turns round without a **turning loop**.
 
