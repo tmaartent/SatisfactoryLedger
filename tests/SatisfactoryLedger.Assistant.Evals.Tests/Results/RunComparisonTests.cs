@@ -264,6 +264,32 @@ public class RunComparisonTests
         Assert.False(comparison.Keep);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_run_without_judgements_falls_back_to_the_code_checks(bool causeFell)
+    {
+        EvalRun before = Run(Judged("bottleneck", "old", faithful: 1, nextStepFollows: 2));
+        EvalRun after = Run(causeFell ? Case("bottleneck", "new", Check.Cause) : Case("bottleneck", "new"));
+
+        RunComparison comparison = RunComparison.Of("the previous run", before, after);
+
+        Assert.Null(comparison.Judged);
+        Assert.Equal(!causeFell, comparison.Keep);
+    }
+
+    [Fact]
+    public void A_confirm_run_recorded_without_every_check_is_left_out()
+    {
+        EvalRun before = Run(Judged("bottleneck", "old", faithful: 1, nextStepFollows: 2));
+        EvalRun after = Run(Judged("bottleneck", "new", faithful: 2, nextStepFollows: 2, Check.Names)) with
+        {
+            Confirm = new ConfirmRun("the previous run", new Dictionary<Check, double> { [Check.Names] = 1.0 }),
+        };
+
+        Assert.Null(RunComparison.Of("the previous run", before, after).Confirm);
+    }
+
     [Fact]
     public void A_case_whose_prompt_is_unchanged_needs_no_judgement()
     {

@@ -23,7 +23,8 @@ internal sealed record RunOptions(
           --regrade <run>   grade a committed run anew by the current checks, without the model;
                             with --baseline, its pass rates become the baseline
           --verdict <run>   keep or drop for a committed run, against the committed run before it,
-                            without the model: on the judgements when both runs are judged
+                            without the model: on the judgements when both runs are judged;
+                            with --baseline, a kept run's pass rates become the baseline
         """;
 
     public static RunOptions? Parse(IReadOnlyList<string> args)

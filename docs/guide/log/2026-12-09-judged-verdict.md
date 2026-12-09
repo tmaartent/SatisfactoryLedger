@@ -37,4 +37,18 @@ On the committed runs: `--verdict` on `2026-11-29T14-14-53Z.json` compares with 
 - **`--regrade` keeps the recorded confirm run as it was**, graded by the checks of its day; a regrade changes check outcomes, not the confirm run.
 - **The wording** of the verdict lines: "judged in both runs", "(fell, gives way to faithful)", "Keep, on the judgements: …", "Drop, on the judgements: …".
 
+## Review fixes
+
+`/code-review` (spec on the main model, standards on Sonnet) found these, fixed in one commit:
+
+- **A kept judged run had no way to the baseline:** `--verdict <run> --baseline` now writes a kept run's pass rates as the baseline, and says "the baseline stays" on a drop.
+- **A failed confirm run lost the run:** the runner writes the run first, then again with the confirm run's rates.
+- **A recorded confirm run without every check** (one added since) is left out instead of throwing.
+- **`--verdict` takes committed runs only**, so a trial isn't compared with trials. `Program.Verdict` no longer works out the results folder from the file's path.
+- **"One answer more"** is a rate in the ADR: the same thing only with the same repeats in both runs.
+- **The fallback test** the spec names: the new run unjudged, the code checks decide.
+- **The glossary's Eval run** names keep or drop, the confirm run and the judged verdict.
+
+Left as they are: `Judged is null` is asked in a few places in `RunComparison` (a strategy for two rules would be more code than the checks it replaces), and the names `PreviousJudged` and `Recorded`.
+
 **Checks:** `scripts/agent/check.sh dotnet` passes (build, and every test with Docker running).

@@ -25,7 +25,7 @@ internal static class Program
 
         if (options.Verdict is { } verdict)
         {
-            return options is { Case: null, Baseline: false, Regrade: null } ? Verdict(verdict) : Refuse("A verdict is of a whole committed run: leave out --case, --baseline and --regrade.");
+            return options is { Case: null, Regrade: null } ? Verdict(verdict, options.Baseline) : Refuse("A verdict is of a whole committed run: leave out --case and --regrade.");
         }
 
         if (options.Regrade is { } regrade)
@@ -47,7 +47,9 @@ internal static class Program
         IChatClient model = await ollama.ModelAsync(options.Model, cancellation.Token);
         EvalRun run = await EvalRunner.RunAsync(cases, model, options.Model, options.Repeats, cancellation.Token);
 
-        string? previousCommittedRun = committed.RunFiles() is [.., string newest] ? newest : null;
+        string file = results.Write(run);
+        Console.WriteLine($"Written: {file}");
+        string? previousCommittedRun = committed.RunBefore(file);
         RunComparison? comparison = previousCommittedRun is null
             ? null
             : await RunComparison.JudgeAsync(Path.GetFileName(previousCommittedRun), EvalResults.ReadRun(previousCommittedRun), run, pooled =>
@@ -55,8 +57,12 @@ internal static class Program
                 Console.WriteLine($"A pooled rate fell: the confirm run, of {pooled.Count} case(s).");
                 return EvalRunner.RunAsync([.. pooled.Select(EvalCases.Named)], model, options.Model, options.Repeats, cancellation.Token);
             });
-        string file = results.Write(run with { Confirm = comparison?.Recorded });
-        Console.WriteLine($"Written: {file}");
+        if (comparison?.Recorded is { } confirm)
+        {
+            results.Write(run with { Confirm = confirm });
+            Console.WriteLine($"Written again, with the confirm run's pooled pass rates: {file}");
+        }
+
         Console.WriteLine(string.Join(Environment.NewLine, run.PassRates.Select(rate => $"  {ExplanationChecks.NameOf(rate.Key)}: {rate.Value:P0}")));
         if (options.Baseline)
         {
@@ -69,18 +75,34 @@ internal static class Program
         return 0;
     }
 
-    private static int Verdict(string file)
+    private static int Verdict(string file, bool baseline)
     {
+        EvalResults committed = EvalResults.Committed(EvalResults.ExplainAFinding);
         string path = Path.GetFullPath(file);
-        var results = new EvalResults(Path.GetDirectoryName(Path.GetDirectoryName(path))!);
-        if (results.RunBefore(path) is not { } previous)
+        if (!committed.RunFiles().Contains(path, StringComparer.OrdinalIgnoreCase))
+        {
+            return Refuse($"A verdict is of a committed run, one in {Path.Combine(committed.Folder, "runs")}.");
+        }
+
+        if (committed.RunBefore(path) is not { } previous)
         {
             Console.WriteLine($"No committed run before {Path.GetFileName(path)}: nothing to keep or drop.");
             return 0;
         }
 
-        RunComparison comparison = RunComparison.Of(Path.GetFileName(previous), EvalResults.ReadRun(previous), EvalResults.ReadRun(path));
+        EvalRun run = EvalResults.ReadRun(path);
+        RunComparison comparison = RunComparison.Of(Path.GetFileName(previous), EvalResults.ReadRun(previous), run);
         Console.WriteLine(string.Join(Environment.NewLine, comparison.Verdict()));
+        if (baseline)
+        {
+            if (comparison.Keep)
+            {
+                committed.WriteBaseline(new Baseline(Path.GetFileName(path), run.PassRates));
+            }
+
+            Console.WriteLine(comparison.Keep ? "Kept: written as the new baseline." : "Dropped: the baseline stays.");
+        }
+
         return 0;
     }
 

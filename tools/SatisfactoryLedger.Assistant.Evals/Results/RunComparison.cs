@@ -35,8 +35,9 @@ internal sealed record RunComparison(
         ];
         List<string> pooled = [.. changed.Where(before.ContainsKey)];
         List<AnswerResult> then = AnswersOf(previous, pooled);
-        IReadOnlyList<PooledRate>? confirm = current.Confirm is { } recorded && recorded.Against == previousName
-            ? [.. ExplanationChecks.All.Select(check => new PooledRate(check, EvalRun.RatesOf(then)[check], recorded.PassRates[check]))]
+        IReadOnlyDictionary<Check, double> rates = EvalRun.RatesOf(then);
+        IReadOnlyList<PooledRate>? confirm = current.Confirm is { } recorded && recorded.Against == previousName && ExplanationChecks.All.All(recorded.PassRates.ContainsKey)
+            ? [.. ExplanationChecks.All.Select(check => new PooledRate(check, rates[check], recorded.PassRates[check]))]
             : null;
         return new RunComparison(
             previousName,
