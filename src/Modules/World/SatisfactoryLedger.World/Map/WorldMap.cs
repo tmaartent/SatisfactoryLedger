@@ -10,7 +10,7 @@ internal static class WorldMap
         Dictionary<string, ResourceNodeDocument> nodes = snapshot.ResourceNodes.ToDictionary(node => node.Name, StringComparer.Ordinal);
         List<BuildableDocument> placed = [.. snapshot.Buildables.Where(buildable => buildable.Position is not null)];
         IEnumerable<BuildableDocument> Having(BuildableDocumentRole role) => placed.Where(buildable => buildable.Role == role);
-        IReadOnlyDictionary<string, double> toSpare = PipeHeadLifts.ToSpare(snapshot);
+        IReadOnlyDictionary<string, MapHeadLift> headLifts = PipeHeadLifts.Of(snapshot);
 
         return new WorldMapResponse(
             [
@@ -36,7 +36,7 @@ internal static class WorldMap
                         conveyor.Curve!,
                         conveyor.Contents,
                         conveyor.LooseEnds ?? 0,
-                        toSpare.TryGetValue(conveyor.Id, out double spare) ? spare : null))
+                        headLifts.GetValueOrDefault(conveyor.Id)))
             ],
             [.. Having(BuildableDocumentRole.Logistics).Where(logistics => logistics.Curve is not { Count: > 0 }).Select(buildable => Building(buildable))],
             [.. Having(BuildableDocumentRole.Consumer).Select(buildable => Building(buildable))],

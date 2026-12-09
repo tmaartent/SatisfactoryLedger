@@ -227,6 +227,73 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
   });
 });
 
+const headLiftOrange = [0xff, 0xa7, 0x26];
+
+const ColourTolerance = 12;
+
+const FocusRing = 40;
+
+async function orangeAtTheFocus(page: Page): Promise<number> {
+  const map = (await page.locator('.leaflet-container').boundingBox())!;
+  const shot = (
+    await page.screenshot({
+      clip: {
+        x: map.x + map.width / 2 - FocusRing / 2,
+        y: map.y + map.height / 2 - FocusRing / 2,
+        width: FocusRing,
+        height: FocusRing,
+      },
+    })
+  ).toString('base64');
+  return page.evaluate(
+    async ({ shot, colour: [red, green, blue], tolerance }) => {
+      const image = await createImageBitmap(
+        await (await fetch(`data:image/png;base64,${shot}`)).blob(),
+      );
+      const canvas = document.createElement('canvas');
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const context = canvas.getContext('2d')!;
+      context.drawImage(image, 0, 0);
+      const { data } = context.getImageData(0, 0, image.width, image.height);
+      let lit = 0;
+      for (let at = 0; at < data.length; at += 4) {
+        const apart = Math.max(
+          Math.abs(data[at] - red),
+          Math.abs(data[at + 1] - green),
+          Math.abs(data[at + 2] - blue),
+        );
+        if (apart <= tolerance) lit++;
+      }
+      return lit;
+    },
+    { shot, colour: headLiftOrange, tolerance: ColourTolerance },
+  );
+}
+
+const pipeId = (name: string) => `Persistent_Level:PersistentLevel.${name}`;
+
+test.describe("a pipe's head lift status on the map (BR-A22)", () => {
+  test('says in its tooltip whether it is within head lift, near the limit or short of it, and draws only a short one orange', async ({
+    page,
+  }) => {
+    const tooltip = page.locator('.leaflet-tooltip', { hasText: 'Head lift' }).last();
+
+    await page.goto(`${pages.pipes}?focus=${pipeId('Build_PipelineMK2_C_2147442984')}`);
+    await expect(tooltip).toContainText('Head lift: 10 m to spare');
+    expect(await orangeAtTheFocus(page)).toBe(0);
+
+    await page.goto(`${pages.pipes}?focus=${pipeId('Build_PipelineMK2_C_2147264909')}`);
+    await expect(tooltip).toContainText('Head lift: near the limit, 0 m left under the max');
+    await evidence(page, 'head-lift-near-the-limit', tooltip);
+    expect(await orangeAtTheFocus(page)).toBe(0);
+
+    await page.goto(`${pages.pipes}?focus=${pipeId('Build_PipelineMK2_C_2147135140')}`);
+    await expect(tooltip).toContainText('Head lift: 4 m short: fluid may not get across');
+    await expect.poll(() => orangeAtTheFocus(page)).toBeGreaterThan(0);
+  });
+});
+
 test.describe('the resource nodes on a snapshot (BR-W9)', () => {
   test('are on the map only under Resource nodes and Arrangements', async ({ page }) => {
     await page.route('**/api/v1/catalog/icons', (route) =>

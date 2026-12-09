@@ -68,10 +68,9 @@ import {
   conveyorColours,
   describeContents,
   dragColours,
-  describeHeadLift,
   describeDronePort,
   describePipeFlow,
-  shortOfHeadLift,
+  headLiftLook,
   escapeHtml,
   locate,
   buildingsShown,
@@ -530,12 +529,11 @@ export class MapPage {
     this.conveyorLayer.clearLayers();
     for (const conveyor of conveyors) {
       const bottleneck = bottlenecks.get(conveyor.id);
-      const short = shortOfHeadLift(conveyor);
+      const headLift = conveyor.headLift ? headLiftLook(conveyor.headLift) : null;
+      const short = headLift?.marked === true;
       const colour = bottleneck
         ? conveyorColours.bottleneck
-        : short
-          ? conveyorColours.headLift
-          : conveyorColours[conveyor.kind];
+        : (headLift?.colour ?? conveyorColours[conveyor.kind]);
       const line = L.polyline(sampleCurve(conveyor.curve), {
         color: colour,
         weight: bottleneck ? 4 : short ? 3.5 : conveyor.kind === 'pipe' ? 2.5 : 1.5,
@@ -552,9 +550,7 @@ export class MapPage {
           (modelFlow
             ? `<br>In the model: ${describePipeFlow(modelFlow, (item) => this.names.item(item))}`
             : '') +
-          (conveyor.headLiftToSpare != null
-            ? `<br>Head lift in the model: ${describeHeadLift(conveyor.headLiftToSpare)}`
-            : ''),
+          (headLift ? `<br>${headLift.sentence}` : ''),
       );
       line.addTo(this.conveyorLayer);
       this.shapes.set(conveyor.id, line);

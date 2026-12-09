@@ -6,6 +6,24 @@ public static class HeadLift
 
     public const double MaxOverDesign = 1.1;
 
+    public const double Tolerance = 0.05;
+
+    public static IReadOnlyDictionary<BuildableId, PieceHeadLift> Statuses(
+        IReadOnlyCollection<PipePiece> pieces,
+        IReadOnlyCollection<(BuildableId A, BuildableId B)> links,
+        IReadOnlyCollection<FluidOutput> outputs)
+    {
+        IReadOnlyDictionary<BuildableId, double> atDesign = Reaches(pieces, links, outputs, HeadLiftAt.Design);
+        IReadOnlyDictionary<BuildableId, double> atMax = Reaches(pieces, links, outputs, HeadLiftAt.Max);
+        return pieces.Where(piece => atDesign.ContainsKey(piece.Id) && atMax.ContainsKey(piece.Id))
+            .ToDictionary(piece => piece.Id, piece => StatusOf(piece.TopMetres, atDesign[piece.Id], atMax[piece.Id]));
+    }
+
+    private static PieceHeadLift StatusOf(double top, double design, double max) =>
+        top <= design + Tolerance ? new PieceHeadLift(HeadLiftStatus.WithinHeadLift, Math.Max(0, design - top))
+        : top <= max + Tolerance ? new PieceHeadLift(HeadLiftStatus.NearTheLimit, Math.Max(0, max - top))
+        : new PieceHeadLift(HeadLiftStatus.ShortOfHeadLift, top - max);
+
     public static IReadOnlyDictionary<BuildableId, double> Reaches(
         IReadOnlyCollection<PipePiece> pieces,
         IEnumerable<(BuildableId A, BuildableId B)> links,

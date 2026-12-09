@@ -248,12 +248,31 @@ describe('area model', () => {
       expect(tubeColour({ ...belt, looseEnds: 1 }, new Set())).toBe('#ef5350');
     });
 
-    it('is orange for a pipe that climbs above its head lift (BR-A22)', () => {
-      expect(tubeColour({ ...belt, kind: 'pipe', headLiftToSpare: -2 }, new Set())).toBe('#ffa726');
+    it('is orange for a pipe short of head lift (BR-A22)', () => {
+      expect(
+        tubeColour(
+          { ...belt, kind: 'pipe', headLift: { status: 'shortOfHeadLift', metres: 2 } },
+          new Set(),
+        ),
+      ).toBe('#ffa726');
     });
 
-    it("is a pipe's with head lift to spare", () => {
-      expect(tubeColour({ ...belt, kind: 'pipe', headLiftToSpare: 2 }, new Set())).toBe('#4dd0e1');
+    it("is a pipe's for a pipe near the limit, which its design risk marks", () => {
+      expect(
+        tubeColour(
+          { ...belt, kind: 'pipe', headLift: { status: 'nearTheLimit', metres: 0.6 } },
+          new Set(),
+        ),
+      ).toBe('#4dd0e1');
+    });
+
+    it("is a pipe's for a pipe within head lift", () => {
+      expect(
+        tubeColour(
+          { ...belt, kind: 'pipe', headLift: { status: 'withinHeadLift', metres: 2 } },
+          new Set(),
+        ),
+      ).toBe('#4dd0e1');
     });
   });
 

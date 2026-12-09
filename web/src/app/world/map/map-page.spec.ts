@@ -244,7 +244,7 @@ async function render(
             kind: 'pipe',
             contents: null,
             looseEnds: 0,
-            headLiftToSpare: -4.3,
+            headLift: { status: 'shortOfHeadLift', metres: 4.3 },
             curve: [
               {
                 location: { x: 4000, y: 0, z: 0 },
@@ -1220,11 +1220,11 @@ describe('the world map of a snapshot', () => {
       );
     });
 
-    it('says in its tooltip how far it climbs above its head lift', async () => {
+    it('says in its tooltip how far it climbs above the max head lift', async () => {
       const { element } = await render('snapshot-1', null, 'pipe-1');
 
       expect(element.querySelector('.leaflet-tooltip')?.textContent).toContain(
-        'Head lift in the model: 4.3 m short: fluid may not get across',
+        'Head lift: 4.3 m short: fluid may not get across',
       );
     });
   });
