@@ -20,6 +20,8 @@ export const railDesignColours: Record<RailDesignRiskKind, string> = {
   twoWayTrackSignalledOneWay: '#1e88e5',
   junctionGuardedByBlockSignals: '#00897b',
   deadEndStation: '#3949ab',
+  twoWayTrackSplitIntoBlocks: '#f4511e',
+  ringOfBlocks: '#00acc1',
   pathSignalWhereABlockSignalWouldDo: '#757575',
 };
 

@@ -66,6 +66,16 @@ public static class RailDesignRiskKinds
             "After docking, a train facing the station's way reaches no other train station: only a two-headed train leaves it, and a train with one locomotive facing forward stays stuck. Build a turning loop past it, or give its trains a locomotive at each end.",
             "Satisfactory Wiki, Trains: Turning around",
             RailDesignRiskOrder.CanLockOrCollide),
+        RailDesignRiskKind.TwoWayTrackSplitIntoBlocks => new(
+            "Two-way track split into blocks",
+            "A run of two-way track holds more than one block a train can stop in: trains entering from both ends each take a block and meet head-on, and neither can go on. Leave one block on the run, or split it only with path signals, or add a passing siding.",
+            "Satisfactory Wiki, Train Signals: Bi-directional railways",
+            RailDesignRiskOrder.CanLockOrCollide),
+        RailDesignRiskKind.RingOfBlocks => new(
+            "Ring of blocks",
+            "Blocks a train can stop in lead one into the next and back to the first, and the network has as many trains as the ring has blocks: once each holds a train, every train waits for the one ahead. Make some of them path blocks, or add blocks to the ring.",
+            "Satisfactory Wiki, Train Signals: Deadlocks",
+            RailDesignRiskOrder.CanLockOrCollide),
         RailDesignRiskKind.PathSignalWhereABlockSignalWouldDo => new(
             "Path signal where a block signal would do",
             "A path signal leads into a block with no switch and no crossing track, where a block signal works the same and lets a train wait there. Make it a block signal.",

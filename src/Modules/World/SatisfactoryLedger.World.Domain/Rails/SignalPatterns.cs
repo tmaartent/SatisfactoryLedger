@@ -42,17 +42,23 @@ internal static class SignalPatterns
         }
     }
 
+    internal static List<SignalPoint> PointsOnRuns(List<Signal> onTrack, Dictionary<BuildableId, int> runs) =>
+        [
+            .. onTrack
+                .Select(signal => (Signal: signal, From: signal.Guarded[0], Into: signal.Observed[0]))
+                .Where(point => runs.ContainsKey(point.From.Track) && runs[point.From.Track] == runs[point.Into.Track] && point.From.Track != point.Into.Track)
+                .GroupBy(point => Ordered(point.From, point.Into))
+                .Select(point => new SignalPoint(
+                    runs[point.Key.First.Track],
+                    [.. point.Select(signal => (signal.Signal, signal.From, signal.Into))],
+                    point.Select(signal => signal.From == point.Key.First).Distinct().Count() == 2)),
+        ];
+
     private static IEnumerable<RailDesignRisk> SignalledOneWay(RailLayout layout, List<Signal> onTrack)
     {
-        Dictionary<BuildableId, int> runOf = RunsBetweenSwitches(layout);
-        var points = onTrack
-            .Select(signal => (Signal: signal, From: signal.Guarded[0], Into: signal.Observed[0]))
-            .Where(point => runOf.ContainsKey(point.From.Track) && runOf[point.From.Track] == runOf[point.Into.Track] && point.From.Track != point.Into.Track)
-            .GroupBy(point => Ordered(point.From, point.Into))
-            .Select(point => (Run: runOf[point.Key.First.Track], Signals: point.ToList(), BothWays: point.Select(signal => signal.From == point.Key.First).Distinct().Count() == 2))
-            .ToList();
+        List<SignalPoint> points = PointsOnRuns(onTrack, RunsBetweenSwitches(layout));
         HashSet<int> twoWay = [.. points.Where(point => point.BothWays).Select(point => point.Run)];
-        foreach (var point in points.Where(point => !point.BothWays && twoWay.Contains(point.Run)))
+        foreach (SignalPoint point in points.Where(point => !point.BothWays && twoWay.Contains(point.Run)))
         {
             foreach (var lone in point.Signals)
             {
@@ -69,7 +75,7 @@ internal static class SignalPatterns
         }
     }
 
-    private static Dictionary<BuildableId, int> RunsBetweenSwitches(RailLayout layout)
+    internal static Dictionary<BuildableId, int> RunsBetweenSwitches(RailLayout layout)
     {
         HashSet<TrackEnd> switchEnds = [.. layout.Switches.Select(junction => junction.End)];
         Dictionary<BuildableId, int> runOf = [];
@@ -167,4 +173,6 @@ internal static class SignalPatterns
         numbers,
         layout.FacingOf(first)!.At,
         Unused: false);
+
+    internal sealed record SignalPoint(int Run, IReadOnlyList<(Signal Signal, TrackEnd From, TrackEnd Into)> Signals, bool BothWays);
 }
