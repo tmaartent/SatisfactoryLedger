@@ -73,7 +73,7 @@ public static class RailDesignRiskKinds
             RailDesignRiskOrder.CanLockOrCollide),
         RailDesignRiskKind.RingOfBlocks => new(
             "Ring of blocks",
-            "Blocks a train can stop in lead one into the next and back to the first, and the network has as many trains as the ring has blocks: once each holds a train, every train waits for the one ahead. Make some of them path blocks, or add blocks to the ring.",
+            "Blocks a train can stop in lead one into the next and back to the first, and as many trains drive through the ring as it has blocks: once each holds a train, every train waits for the one ahead. Make some of them path blocks, or add blocks to the ring.",
             "Satisfactory Wiki, Train Signals: Deadlocks",
             RailDesignRiskOrder.CanLockOrCollide),
         RailDesignRiskKind.PathSignalWhereABlockSignalWouldDo => new(

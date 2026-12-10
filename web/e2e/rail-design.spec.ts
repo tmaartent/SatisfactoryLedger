@@ -247,7 +247,7 @@ test.describe('the Rail design tab (BR-A26)', () => {
     const split = kind(page, 'Two-way track split into blocks');
     await split.locator('summary strong').click();
     await expect(split.locator('li strong')).toHaveText('Stretch at 2,567, -1,908');
-    await expect(split.locator('li .numbers')).toHaveText('blocks: 2 pieces · length: 120 m');
+    await expect(split.locator('li .numbers')).toHaveText('2 blocks · length: 120 m');
     await split.locator('li button').click();
     await expect(page.locator('.picked-risk')).toHaveCount(3);
 
@@ -256,8 +256,8 @@ test.describe('the Rail design tab (BR-A26)', () => {
     await expect(ring.locator('.about').first()).toContainText(
       'every train waits for the one ahead',
     );
-    await expect(ring.locator('li strong')).toHaveText('Stretch at 2,567, -1,908');
-    await expect(ring.locator('li .numbers')).toHaveText('blocks: 2 pieces · trains: 2 pieces');
+    await expect(ring.locator('li strong')).toHaveText('Ring of 2 blocks at 2,567, -1,908');
+    await expect(ring.locator('li .numbers')).toHaveText('2 blocks · 2 trains');
     await expect(ring.locator('li .trains')).toHaveText('trains: Coal Express, Iron Run');
     await ring.locator('li button').click();
     await expect(page.locator('.picked-risk')).toHaveCount(4);

@@ -54,7 +54,7 @@ public class StructuralDeadlockTests
     }
 
     [Fact]
-    public void A_ring_of_three_blocks_with_three_trains_on_its_network_is_a_ring_of_blocks()
+    public void A_ring_of_three_blocks_with_three_trains_driving_through_it_is_a_ring_of_blocks()
     {
         RailLayout layout = Ring(trains: 3, SignalKind.Block, SignalKind.Block, SignalKind.Block);
 
@@ -84,6 +84,42 @@ public class StructuralDeadlockTests
         Assert.Equal([new DesignRiskNumber("blocks", Count: 3), new DesignRiskNumber("trains", Count: 3)], risk.Numbers);
         Assert.Equal(4, risk.Tracks.Count);
         Assert.DoesNotContain(RailDesignRiskKind.RingOfBlocks, KindsIn(withTwo));
+    }
+
+    [Fact]
+    public void Trains_whose_routes_keep_out_of_a_ring_are_not_counted()
+    {
+        RailLayout layout = new RailLayoutBuilder()
+            .Track("a").Track("b").Track("c").Track("link").Track("q").Track("r")
+            .Line("a", "b", "c").Join("c", 1, "a", 0).Join("c", 1, "link", 0).Join("link", 1, "q", 0).Join("q", 1, "r", 0).Join("r", 1, "q", 0)
+            .Signal("s1", SignalKind.Block, "a", "b")
+            .Signal("s2", SignalKind.Block, "b", "c")
+            .Signal("s3", SignalKind.Block, "c", "a")
+            .Signal("s4", SignalKind.Block, "c", "link")
+            .Station("Pond", "q").Station("Reed", "r")
+            .Train("train 1", "L", "Pond", "Reed")
+            .Train("train 2", "L", "Pond", "Reed")
+            .Train("train 3", "L", "Pond", "Reed")
+            .Build();
+
+        Assert.DoesNotContain(RailDesignRiskKind.RingOfBlocks, KindsIn(layout));
+    }
+
+    [Fact]
+    public void A_ring_through_the_same_blocks_by_two_tracks_side_by_side_is_reported_once()
+    {
+        RailLayout layout = new RailLayoutBuilder()
+            .Track("a").Track("left").Track("right").Track("c")
+            .Line("c", "a").Join("a", 1, "left", 0).Join("a", 1, "right", 0).Join("left", 1, "c", 0).Join("right", 1, "c", 0)
+            .Signal("s1", SignalKind.Block, "left", "c")
+            .Signal("s2", SignalKind.Block, "right", "c")
+            .Signal("s3", SignalKind.Block, "c", "a")
+            .Station("Depot", "c").Station("Yard", "a")
+            .Train("train 1", "L", "Depot", "Yard")
+            .Train("train 2", "L", "Depot", "Yard")
+            .Build();
+
+        Assert.Single(RailDesignRisks.Find(layout).Risks, risk => risk.Kind == RailDesignRiskKind.RingOfBlocks);
     }
 
     [Fact]
@@ -127,10 +163,10 @@ public class StructuralDeadlockTests
             builder.Signal($"s{place + 1}", signals[place], tracks[place], tracks[(place + 1) % tracks.Length]);
         }
 
-        builder.Station("Depot", "b");
+        builder.Station("Depot", "b").Station("Yard", tracks[^1]);
         for (int train = 1; train <= trains; train++)
         {
-            builder.Train($"train {train}", "L", "Depot");
+            builder.Train($"train {train}", "L", "Depot", "Yard");
         }
 
         return builder.Build();

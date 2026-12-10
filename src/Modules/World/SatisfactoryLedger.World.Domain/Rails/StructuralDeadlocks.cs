@@ -42,6 +42,9 @@ internal static class StructuralDeadlocks
         Block Into(Signal signal) => layout.BlockOf(tracks[signal.Observed.First(end => tracks.ContainsKey(end.Track)).Track]);
         HashSet<(TrackEnd Leaving, TrackEnd Entering)> fromBehind = Signalling.PassedFromBehind(onTrack);
         Dictionary<Signal, List<Signal>> next = onTrack.ToDictionary(signal => signal, signal => NextSignals(layout, onTrack, fromBehind, signal));
+        Dictionary<Train, HashSet<Block>> blocksDrivenThrough = layout.Trains.ToDictionary(
+            train => train,
+            train => layout.RouteOf(train).Legs.SelectMany(leg => leg.Blocks).ToHashSet());
         HashSet<string> reported = [];
         foreach (Signal start in onTrack.Where(signal => !Into(signal).IsPathBlock))
         {
@@ -51,11 +54,10 @@ internal static class StructuralDeadlocks
             }
 
             List<Block> blocks = [.. ring.Select(Into).Distinct()];
-            int stoppable = blocks.Count(block => !block.IsPathBlock);
-            RailNetwork network = layout.Networks.First(network => network.Blocks.Contains(blocks[0]));
-            List<string> trains = [.. layout.TrainsStoppingOn(network).Select(train => train.Name).Order(StringComparer.Ordinal)];
+            List<Block> stoppable = [.. blocks.Where(block => !block.IsPathBlock)];
+            List<string> trains = [.. layout.Trains.Where(train => blocksDrivenThrough[train].Overlaps(stoppable)).Select(train => train.Name).Order(StringComparer.Ordinal)];
             Signal first = ring.MinBy(signal => signal.Id.Id, StringComparer.Ordinal)!;
-            if (stoppable < FewestBlocksInARing || trains.Count < stoppable || !reported.Add(string.Join(' ', ring.Select(signal => signal.Id.Id).Order(StringComparer.Ordinal))))
+            if (stoppable.Count < FewestBlocksInARing || trains.Count < stoppable.Count || !reported.Add(string.Join(' ', stoppable.SelectMany(block => block.Tracks).Select(track => track.Id.Id).Order(StringComparer.Ordinal))))
             {
                 continue;
             }
@@ -66,7 +68,7 @@ internal static class StructuralDeadlocks
                 first.Id,
                 [.. blocks.SelectMany(block => block.Tracks).Select(track => track.Id).Distinct()],
                 layout.FacingOf(first)!.At,
-                [new DesignRiskNumber("blocks", Count: stoppable), new DesignRiskNumber("trains", Count: trains.Count)]) with
+                [new DesignRiskNumber("blocks", Count: stoppable.Count), new DesignRiskNumber("trains", Count: trains.Count)]) with
             {
                 Trains = trains,
             };
