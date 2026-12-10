@@ -20985,17 +20985,6 @@
             "notCheckedBecause": null
           },
           {
-            "kind": "signalOnNoTrack",
-            "title": "Signal on no track",
-            "summary": "\"Signal has missing connections\": the signal stands at the end of a track, or the track beyond it is gone, so it leads nowhere. Remove it, or finish the track.",
-            "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
-            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
-            "order": "stopsTrains",
-            "count": 0,
-            "checked": true,
-            "notCheckedBecause": null
-          },
-          {
             "kind": "deadEnd",
             "title": "A dead end",
             "summary": "A track end joined to nothing and closed by no buffer stop: a train can run onto it and has nowhere to go. Finish the track, or close it with a buffer stop.",
@@ -21079,6 +21068,17 @@
             "source": "Satisfactory Wiki, Train Signals: Advanced description",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Advanced_description",
             "order": "canLockOrCollide",
+            "count": 0,
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "signalOnNoTrack",
+            "title": "Signal on no track",
+            "summary": "\"Signal has missing connections\": no track runs on past the signal, so no train drives past it and it stops nothing. Remove it, or finish the track.",
+            "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
+            "order": "minor",
             "count": 0,
             "checked": true,
             "notCheckedBecause": null
@@ -89588,17 +89588,6 @@
             "notCheckedBecause": null
           },
           {
-            "kind": "signalOnNoTrack",
-            "title": "Signal on no track",
-            "summary": "\"Signal has missing connections\": the signal stands at the end of a track, or the track beyond it is gone, so it leads nowhere. Remove it, or finish the track.",
-            "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
-            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
-            "order": "stopsTrains",
-            "count": 0,
-            "checked": true,
-            "notCheckedBecause": null
-          },
-          {
             "kind": "deadEnd",
             "title": "A dead end",
             "summary": "A track end joined to nothing and closed by no buffer stop: a train can run onto it and has nowhere to go. Finish the track, or close it with a buffer stop.",
@@ -89682,6 +89671,17 @@
             "source": "Satisfactory Wiki, Train Signals: Advanced description",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Advanced_description",
             "order": "canLockOrCollide",
+            "count": 0,
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "signalOnNoTrack",
+            "title": "Signal on no track",
+            "summary": "\"Signal has missing connections\": no track runs on past the signal, so no train drives past it and it stops nothing. Remove it, or finish the track.",
+            "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
+            "order": "minor",
             "count": 0,
             "checked": true,
             "notCheckedBecause": null

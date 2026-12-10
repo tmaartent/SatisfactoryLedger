@@ -64,7 +64,6 @@ public class RailDesignRiskKindsTests
     [InlineData(RailDesignRiskKind.SignalLoopsIntoItself, "Signal loops into itself")]
     [InlineData(RailDesignRiskKind.MixedEntrySignals, "Block has conflicting entry signal types")]
     [InlineData(RailDesignRiskKind.StationInAPathBlock, "Path block cannot contain stations")]
-    [InlineData(RailDesignRiskKind.SignalOnNoTrack, "Signal has missing connections")]
     public void A_signal_error_quotes_the_games_wording_and_stops_trains(RailDesignRiskKind kind, string wording)
     {
         RailDesignRiskKindRow row = RailDesignRiskKinds.Of(kind);
@@ -75,11 +74,21 @@ public class RailDesignRiskKindsTests
     }
 
     [Fact]
-    public void The_games_signal_errors_come_first()
+    public void A_signal_on_no_track_quotes_the_games_wording_and_is_minor_since_no_train_passes_it()
+    {
+        RailDesignRiskKindRow row = RailDesignRiskKinds.Of(RailDesignRiskKind.SignalOnNoTrack);
+
+        Assert.StartsWith("\"Signal has missing connections\"", row.Summary, StringComparison.Ordinal);
+        Assert.Equal(RailDesignRiskOrder.Minor, row.Order);
+        Assert.StartsWith("The game's signal error", row.Source, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_games_signal_errors_that_stop_trains_come_first()
     {
         Assert.Equal(
-            [RailDesignRiskKind.NoExitSignal, RailDesignRiskKind.SignalLoopsIntoItself, RailDesignRiskKind.MixedEntrySignals, RailDesignRiskKind.StationInAPathBlock, RailDesignRiskKind.SignalOnNoTrack],
-            RailDesignRiskKinds.InOrder.Take(5));
+            [RailDesignRiskKind.NoExitSignal, RailDesignRiskKind.SignalLoopsIntoItself, RailDesignRiskKind.MixedEntrySignals, RailDesignRiskKind.StationInAPathBlock],
+            RailDesignRiskKinds.InOrder.Take(4));
     }
 
     [Fact]

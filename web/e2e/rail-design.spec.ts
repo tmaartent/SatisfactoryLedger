@@ -193,7 +193,6 @@ test.describe('the Rail design tab (BR-A26)', () => {
       /Signal loops into itself\s*· 0/,
       /Mixed entry signals\s*· 0/,
       /Station in a path block\s*· 1/,
-      /Signal on no track\s*· 1/,
       /A dead end\s*· 2/,
       /Track ends not joined\s*· 0/,
       /Station reached only backwards\s*· 0/,
@@ -202,6 +201,7 @@ test.describe('the Rail design tab (BR-A26)', () => {
       /Dead-end station\s*· 1/,
       /Two-way track split into blocks\s*· 1/,
       /Ring of blocks\s*· 1/,
+      /Signal on no track\s*· 1/,
       /Path signal where a block signal would do\s*· 0/,
     ]);
     await expect(tab(page).locator('h3')).toHaveText([

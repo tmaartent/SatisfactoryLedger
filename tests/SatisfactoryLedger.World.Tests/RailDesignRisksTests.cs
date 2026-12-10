@@ -114,6 +114,19 @@ public class RailDesignRisksTests
         Assert.Empty(risk.Tracks);
     }
 
+    [Fact]
+    public void A_signal_on_no_known_track_is_answered_where_it_stands_when_the_save_says()
+    {
+        SnapshotDocument snapshot = WithRails(new SavedRails([Straight("main", 0, 50)], [])
+        {
+            Signals = [new Signal(BuildableId.Of("lost"), SignalKind.Block, [], [], IsTwoWay: false) { StandsAt = new PointInMetres(300, -20.5, 5) }],
+        });
+
+        RailDesignRiskResponse risk = Assert.Single(SnapshotRailDesignRisks.For(snapshot).Risks, risk => risk.Kind == RailDesignRiskKind.SignalOnNoTrack);
+
+        Assert.Equal((300.0, -20.5, 5.0), (risk.Position?.X, risk.Position?.Y, risk.Position?.Z));
+    }
+
     private static SnapshotDocument WithADeadEndStation()
     {
         TrackEnd minesWestEnd = new(BuildableId.Of("mine"), 0);

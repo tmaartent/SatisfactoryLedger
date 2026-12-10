@@ -39,9 +39,9 @@ public static class RailDesignRiskKinds
             GameErrorLink),
         RailDesignRiskKind.SignalOnNoTrack => new(
             "Signal on no track",
-            "\"Signal has missing connections\": the signal stands at the end of a track, or the track beyond it is gone, so it leads nowhere. Remove it, or finish the track.",
+            "\"Signal has missing connections\": no track runs on past the signal, so no train drives past it and it stops nothing. Remove it, or finish the track.",
             GameError,
-            RailDesignRiskOrder.StopsTrains,
+            RailDesignRiskOrder.Minor,
             GameErrorLink),
         RailDesignRiskKind.DeadEnd => new(
             "A dead end",

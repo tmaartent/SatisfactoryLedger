@@ -115,7 +115,10 @@ internal static class SnapshotRails
                 signal.Kind,
                 [.. signal.Guarded.Select(EndOf)],
                 [.. signal.Observed.Select(EndOf)],
-                signal.TwoWay)),
+                signal.TwoWay)
+            {
+                StandsAt = signal.At is { } at ? Metres(at) : null,
+            }),
         ],
         [
             .. (rails.Stations ?? []).Select(station => new TrainStation(

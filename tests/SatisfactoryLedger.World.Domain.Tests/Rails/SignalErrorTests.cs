@@ -172,6 +172,18 @@ public class SignalErrorTests
         Assert.False(risk.Unused);
     }
 
+    [Fact]
+    public void A_signal_on_no_known_track_sits_where_it_stands()
+    {
+        RailLayout layout = new RailLayoutBuilder().Track("a").BufferStop("west", "a", 0).BufferStop("east", "a", 1)
+            .Signal("lost", SignalKind.Block, [], [], standsAt: new PointInMetres(300, -20, 5))
+            .Build();
+
+        RailDesignRisk risk = Assert.Single(RailDesignRisks.Find(layout).Risks);
+
+        Assert.Equal((RailDesignRiskKind.SignalOnNoTrack, new PointInMetres(300, -20, 5)), (risk.Kind, risk.Place));
+    }
+
     private static RailLayout Junction(SignalKind left, SignalKind right) => new RailLayoutBuilder()
         .Track("left").Track("right").Track("trunk").Track("beyond")
         .Join("left", 1, "trunk", 0).Join("right", 1, "trunk", 0).Line("trunk", "beyond")
