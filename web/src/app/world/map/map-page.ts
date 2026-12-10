@@ -171,6 +171,9 @@ export class MapPage {
     loader: ({ params }) => this.api.invoke(getRails, params),
   });
   protected readonly holdsRails = computed(() => loaded(this.rails)?.holdsRails);
+  private readonly platformTooltipsOnTheRailLayer = computed(
+    () => this.holdsRails() === true && this.showsRails(),
+  );
   protected readonly showsRails = signal(true);
   protected readonly chosenTrain = signal<string | null>(null);
   protected readonly routeFocus = linkedSignal<string | null, RouteFocus | null>({
@@ -530,11 +533,12 @@ export class MapPage {
   }
 
   private keepingItsTooltipOpen(redraw: () => void): void {
-    const open = [...this.shapes].find(([, shape]) => shape.isTooltipOpen());
+    const open = [...this.shapes].find(([, shape]) => shape.getTooltip()?.isOpen());
     const at = open?.[1].getTooltip()?.getLatLng();
     redraw();
     const redrawn = open && this.shapes.get(open[0]);
-    if (at && redrawn && redrawn !== open[1] && !redrawn.isTooltipOpen()) redrawn.openTooltip(at);
+    if (at && redrawn && redrawn !== open[1] && !redrawn.getTooltip()?.isOpen())
+      redrawn.openTooltip(at);
   }
 
   private drawConveyors(): void {
@@ -577,6 +581,7 @@ export class MapPage {
   private drawProviders(): void {
     const providers = loaded(this.world)?.providers ?? [];
     const dronePorts = this.dronePorts();
+    const platformTooltipsOnTheRailLayer = this.platformTooltipsOnTheRailLayer();
     if (!this.map) return;
 
     this.providerLayer.clearLayers();
@@ -592,8 +597,9 @@ export class MapPage {
           fillOpacity: 0.6,
         },
         5,
-      )
-        .bindTooltip(
+      ).addTo(this.providerLayer);
+      if (!(platformTooltipsOnTheRailLayer && trainPlatform(provider.className)))
+        shape.bindTooltip(
           `${this.icon(provider.className)}<b>${this.names.building(provider.className)}</b>` +
             (provider.resource
               ? ` · ${this.icon(provider.resource)}${this.names.item(provider.resource)}`
@@ -602,8 +608,7 @@ export class MapPage {
             '<br>' +
             this.dronePortLine(dronePorts.get(provider.id)) +
             positionInMetres(provider.position),
-        )
-        .addTo(this.providerLayer);
+        );
       this.shapes.set(provider.id, shape);
     }
   }
@@ -612,6 +617,7 @@ export class MapPage {
     const world = loaded(this.world);
     const generators = this.generatorFindings();
     const dronePorts = this.dronePorts();
+    const platformTooltipsOnTheRailLayer = this.platformTooltipsOnTheRailLayer();
     if (!this.map) return;
 
     this.otherLayer.clearLayers();
@@ -644,8 +650,9 @@ export class MapPage {
               )
             : style(consumer),
           2,
-        )
-          .bindTooltip(
+        ).addTo(this.otherLayer);
+        if (!(platformTooltipsOnTheRailLayer && trainPlatform(building.className)))
+          shape.bindTooltip(
             `${this.icon(building.className)}<b>${this.names.building(building.className)}</b><br>` +
               (generator
                 ? `Burns ${this.icon(generator.fuel)}${this.names.item(generator.fuel)} · ${statusLabels[generator.limit]} · ${percent(generator.utilisation)}<br>` +
@@ -655,8 +662,7 @@ export class MapPage {
               (building.contents ? `Holds: ${this.contents(building.contents)}<br>` : '') +
               this.factoryLine(owner) +
               positionInMetres(building.position),
-          )
-          .addTo(this.otherLayer);
+          );
         this.opensFactory(shape, building.id, owner);
         this.reopenTapped(building.id, shape, owner);
         this.shapes.set(building.id, shape);
@@ -922,4 +928,13 @@ export class MapPage {
 
 function touchScreen(): boolean {
   return window.matchMedia?.('(hover: none)').matches ?? false;
+}
+
+const TrainPlatforms = new Set([
+  'Build_TrainDockingStation_C',
+  'Build_TrainDockingStationLiquid_C',
+]);
+
+function trainPlatform(className: string): boolean {
+  return TrainPlatforms.has(className);
 }

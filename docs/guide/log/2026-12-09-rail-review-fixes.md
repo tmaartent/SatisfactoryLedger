@@ -45,3 +45,13 @@ CI's Layout (Playwright) job had failed on every push since the rail markers wer
 The fix is in the page, not the tests, since a legend that covers the map gets in the owner's way as much as the test's: the rail rows sit in a `<details class="rails-key">` headed **Rails**, closed at first (`map-page.html`), so the legend is back to the size it had before the rails. The map page spec checks that it starts closed; the tracks journey opens it and sees the rows (`rails.spec.ts`).
 
 **Technical choice to overrule:** closed at first on every device. Open at first, or remembered per viewer, would bring the cover back on a desktop.
+
+## One tooltip on a train platform (the owner's review)
+
+A freight or fluid platform is two things on the map: a building in the flow (a provider or a consumer, from the save reader's buildings) and a bar in its station's row on the rail layer. Both had a tooltip, and hovering a platform could show either. The owner kept the bar and its rail tooltip ("Freight platform 1 of 3 of Skövde") and dropped the building's: while the rail layer shows, a platform's building gets no tooltip (`map-page.ts`, `platformTooltipsOnTheRailLayer`, `trainPlatform`). With the rail layer off, or in a snapshot that doesn't hold the rails, the building's tooltip is back, since nothing else describes the platform then. The map page spec checks all three; the markers journey checks that hovering a platform shows one tooltip.
+
+Leaflet's `isTooltipOpen()` throws on a shape that has no tooltip (`this._tooltip.isOpen()`), and the map asks every shape when it redraws, so it now asks `getTooltip()?.isOpen()` (primer).
+
+**Technical choices to overrule:** fluid platforms go with freight ones, as they had the same two tooltips. The building's tooltip also said what the platform holds, its factory and its place in metres; the rail tooltip doesn't, yet.
+
+The e2e run had one failure outside this change: `arrangement.spec.ts:282` on the iPhone, which passed four times out of four on its own.

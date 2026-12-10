@@ -393,6 +393,7 @@ test.describe('the rail layer on the world map', () => {
       const tooltip = page.locator('.leaflet-tooltip', { hasText: 'Fluid platform' });
       await expect(tooltip).toContainText('Fluid platform 1 of 3 of Skövde');
       await expect(tooltip).toContainText('turned round');
+      await expect(page.locator('.leaflet-tooltip')).toHaveCount(1);
       await page.mouse.move(0, 0);
     }
     await page.getByRole('button', { name: 'Zoom in' }).click();

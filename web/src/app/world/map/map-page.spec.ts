@@ -325,6 +325,22 @@ async function render(
             position: { x: 0, y: 6000, z: 0 },
             yaw: 0,
           },
+          {
+            id: 'platform-1',
+            className: 'Build_TrainDockingStation_C',
+            contents: null,
+            isGenerator: false,
+            position: { x: 0, y: 9000, z: 0 },
+            yaw: 0,
+          },
+          {
+            id: 'platform-2',
+            className: 'Build_TrainDockingStationLiquid_C',
+            contents: null,
+            isGenerator: false,
+            position: { x: 0, y: 10000, z: 0 },
+            yaw: 0,
+          },
         ],
         footprints: [],
       },
@@ -1222,6 +1238,45 @@ describe('the world map of a snapshot', () => {
       expect(element.querySelector('.leaflet-tooltip')?.textContent).toContain(
         'Click to explain why',
       );
+    });
+  });
+
+  describe("a train platform's tooltip", () => {
+    const tooltip = (rendered: Awaited<ReturnType<typeof render>>, id: string) =>
+      rendered.fixture.componentInstance['shapes'].get(id)!.getTooltip();
+
+    it('leaves a freight or fluid platform to the rail tooltip while the rail layer shows', async () => {
+      const rendered = await render('snapshot-1');
+
+      expect(tooltip(rendered, 'platform-1') === undefined).toBe(true);
+      expect(tooltip(rendered, 'platform-2') === undefined).toBe(true);
+      expect(tooltip(rendered, 'generator-1') === undefined).toBe(false);
+    });
+
+    it("gives a platform its building's tooltip again once the rail layer is off", async () => {
+      const rendered = await render('snapshot-1');
+
+      rendered.element.querySelector<HTMLButtonElement>('button.rail-toggle')!.click();
+      rendered.fixture.detectChanges();
+      await rendered.fixture.whenStable();
+
+      expect(String(tooltip(rendered, 'platform-1')?.getContent())).toContain(
+        'Build_TrainDockingStation_C',
+      );
+    });
+
+    it("gives a platform its building's tooltip in a snapshot that doesn't hold the rails", async () => {
+      const rendered = await render('snapshot-1', null, undefined, undefined, undefined, {
+        holdsRails: false,
+        tracks: [],
+        signals: [],
+        stations: [],
+        bufferStops: [],
+        switches: [],
+        trains: [],
+      });
+
+      expect(tooltip(rendered, 'platform-1') === undefined).toBe(false);
     });
   });
 
