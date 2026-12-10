@@ -8,6 +8,7 @@ internal sealed record RailDesignRiskResponse(
     RailRiskSite Site,
     string SitsAt,
     IReadOnlyList<string> Tracks,
+    IReadOnlyList<string> SignalsInError,
     DesignRiskPosition Position,
     IReadOnlyList<DesignRiskNumber> Numbers,
     bool Unused);

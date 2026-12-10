@@ -4287,6 +4287,11 @@
       },
       "RailDesignRiskKind": {
         "enum": [
+          "noExitSignal",
+          "signalLoopsIntoItself",
+          "mixedEntrySignals",
+          "stationInAPathBlock",
+          "signalOnNoTrack",
           "deadEnd",
           "trackEndsNotJoined"
         ]
@@ -4347,6 +4352,7 @@
           "site",
           "sitsAt",
           "tracks",
+          "signalsInError",
           "position",
           "numbers",
           "unused"
@@ -4363,6 +4369,12 @@
             "type": "string"
           },
           "tracks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "signalsInError": {
             "type": "array",
             "items": {
               "type": "string"

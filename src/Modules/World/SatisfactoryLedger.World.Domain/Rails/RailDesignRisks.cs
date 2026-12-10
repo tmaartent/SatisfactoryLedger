@@ -12,7 +12,7 @@ public static class RailDesignRisks
             .Select((kind, place) => (Kind: kind, Place: place))
             .ToDictionary(entry => entry.Kind, entry => entry.Place);
         return new RailDesignRiskReport(
-            [.. TrackEndRisks(layout).OrderBy(risk => rank[risk.Kind]).ThenBy(risk => risk.SitsAt.Id, StringComparer.Ordinal)],
+            [.. SignalErrors.Of(layout).Concat(TrackEndRisks(layout)).OrderBy(risk => rank[risk.Kind]).ThenBy(risk => risk.SitsAt.Id, StringComparer.Ordinal)],
             new Dictionary<RailDesignRiskKind, string>());
     }
 
@@ -40,6 +40,7 @@ public static class RailDesignRisks
                 RailRiskSite.TrackEnd,
                 pair.First.End.Track,
                 [pair.First.End.Track, pair.Second.End.Track],
+                [],
                 [new DesignRiskNumber("gap", Metres: pair.Gap)],
                 Midway(pair.First.At, pair.Second.At),
                 Unused: false);
@@ -47,7 +48,7 @@ public static class RailDesignRisks
 
         foreach ((TrackEnd end, PointInMetres at) in open.Where(end => !paired.Contains(end.End)))
         {
-            yield return new RailDesignRisk(RailDesignRiskKind.DeadEnd, RailRiskSite.TrackEnd, end.Track, [end.Track], [], at, Unused: false);
+            yield return new RailDesignRisk(RailDesignRiskKind.DeadEnd, RailRiskSite.TrackEnd, end.Track, [end.Track], [], [], at, Unused: false);
         }
     }
 

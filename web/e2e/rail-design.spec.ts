@@ -1,5 +1,7 @@
 import { Page } from '@playwright/test';
 
+import { snapshot } from './api';
+import recorded from './fixtures/api.json' with { type: 'json' };
 import {
   evidence,
   expect,
@@ -20,23 +22,103 @@ const kind = (page: Page, title: string) =>
     .locator('details')
     .filter({ has: page.locator('strong', { hasText: title }) });
 
+const openTab = (page: Page, label: string) =>
+  page.locator(`app-sidebar nav.rail button[aria-label="${label}"]`).click();
+
+const stationTrack = 'Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147385645';
+const beforeTheStation = { x: 2567, y: -1908, z: 41 };
+
+async function withAPathSignalBeforeTheStation(page: Page): Promise<void> {
+  const answers: Record<string, { body: unknown }> = recorded.answers;
+  const railsPath = `/api/v1/world/snapshots/${snapshot}/rails`;
+  const rails: {
+    tracks: { id: string; block: number; blockColour: number; pathBlock: boolean }[];
+    signals: unknown[];
+  } = JSON.parse(JSON.stringify(answers[`GET ${railsPath}`].body));
+  Object.assign(
+    rails.tracks.find((track) => track.id === stationTrack)!,
+    {
+      block: 1,
+      blockColour: 1,
+      pathBlock: true,
+    },
+  );
+  rails.signals = [
+    {
+      id: 'path-signal',
+      kind: 'path',
+      twoWay: false,
+      at: beforeTheStation,
+      towards: { x: 1, y: 0, z: 0 },
+    },
+  ];
+  const risksPath = `/api/v1/world/snapshots/${snapshot}/rail-design-risks`;
+  const risks: {
+    risks: unknown[];
+    kinds: { kind: string; count: number }[];
+  } = JSON.parse(JSON.stringify(answers[`GET ${risksPath}`].body));
+  risks.risks.unshift({
+    kind: 'stationInAPathBlock',
+    site: 'block',
+    sitsAt: 'path-signal',
+    tracks: [stationTrack],
+    signalsInError: ['path-signal'],
+    position: beforeTheStation,
+    numbers: [],
+    unused: false,
+  });
+  risks.kinds.find((each) => each.kind === 'stationInAPathBlock')!.count = 1;
+  await page.route(`**${railsPath}`, (route) => route.fulfill({ json: rails }));
+  await page.route(`**${risksPath}`, (route) => route.fulfill({ json: risks }));
+}
+
 test.describe('the Rail design tab (BR-A26)', () => {
-  test("lists the rail design risks in order with a chip and count per kind, folds a kind open and highlights the picked risk's track on the map", async ({
+  test("lists the rail design risks in order with a chip and count per kind, folds a kind open, highlights the picked risk's block on the map and draws a signal in error red", async ({
     page,
   }) => {
+    await withAPathSignalBeforeTheStation(page);
     await page.goto(pages.map);
     await whole(page);
-    await page.locator('app-sidebar nav.rail button[aria-label="Rail design"]').click();
+    await openTab(page, 'Rail design');
     const deadEnd = kind(page, 'A dead end');
+    const stationInAPathBlock = kind(page, 'Station in a path block');
 
     await expect(tab(page).getByRole('heading', { name: 'Stops trains' })).toBeVisible();
     await expect(tab(page).locator('.chip')).toHaveText([
+      /No exit signal\s*0/,
+      /Signal loops into itself\s*0/,
+      /Mixed entry signals\s*0/,
+      /Station in a path block\s*1/,
+      /Signal on no track\s*0/,
       /A dead end\s*2/,
       /Track ends not joined\s*0/,
     ]);
     await expect(deadEnd.locator('summary')).toContainText('· 2');
     await expect(kind(page, 'Track ends not joined').locator('summary')).toContainText('· 0');
     await expect(page.locator('.picked-risk')).toHaveCount(0);
+
+    await stationInAPathBlock.locator('summary strong').click();
+    await expect(stationInAPathBlock.locator('.about').first()).toContainText(
+      '"Path block cannot contain stations"',
+    );
+    await expect(stationInAPathBlock.locator('.about').first()).toContainText(
+      "The game's signal error",
+    );
+    await expect(stationInAPathBlock.locator('li')).toHaveText([/Block at 2,567, -1,908/]);
+    await stationInAPathBlock.locator('li button').click();
+    await expect(page.locator('.picked-risk')).toHaveCount(1);
+    const place = page.locator('.picked-risk-place');
+    await expect(async () => {
+      const before = await place.boundingBox();
+      await page.waitForTimeout(LeafletZoomAnimation);
+      expect(await place.boundingBox()).toEqual(before);
+    }).toPass();
+    const signal = page.locator('.signal.path-signal');
+    await expect(signal).toHaveClass(/in-error/);
+    await expect(signal.locator('polygon')).toHaveAttribute('fill', '#e53935');
+    if (!tabLiesOverPage(page)) await expect(place).toBeInViewport();
+    if (phone(page)) await noSidewaysScroll(page);
+    await evidence(page, 'rail-design-tab', tab(page), page.locator('.map'));
 
     await deadEnd.locator('summary strong').click();
     await expect(deadEnd.locator('.about').first()).toContainText(
@@ -50,14 +132,9 @@ test.describe('the Rail design tab (BR-A26)', () => {
     await expect(deadEnd.locator('li button').first()).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.picked-risk')).toHaveCount(1);
     await expect(page.locator('.picked-risk-place')).toHaveCount(1);
-    const place = page.locator('.picked-risk-place');
-    await expect(async () => {
-      const before = await place.boundingBox();
-      await page.waitForTimeout(LeafletZoomAnimation);
-      expect(await place.boundingBox()).toEqual(before);
-    }).toPass();
-    if (!tabLiesOverPage(page)) await expect(place).toBeInViewport();
-    if (phone(page)) await noSidewaysScroll(page);
-    await evidence(page, 'rail-design-tab', tab(page), page.locator('.map'));
+
+    await openTab(page, 'Info');
+    await expect(page.locator('.picked-risk')).toHaveCount(0);
+    await expect(signal).toHaveClass(/in-error/);
   });
 });

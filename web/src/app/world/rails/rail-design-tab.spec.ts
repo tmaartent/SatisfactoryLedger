@@ -26,6 +26,7 @@ const risk = (more: Partial<RailDesignRiskResponse>): RailDesignRiskResponse => 
   site: 'trackEnd',
   sitsAt: 'side',
   tracks: ['side'],
+  signalsInError: [],
   position: { x: 120.4, y: -8, z: 0 },
   numbers: [],
   unused: false,

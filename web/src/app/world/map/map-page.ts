@@ -179,6 +179,9 @@ export class MapPage {
     params: () => this.snapshotParams(),
     loader: ({ params }) => this.api.invoke(getRailDesignRisks, params),
   });
+  private readonly signalsInError = computed(
+    () => new Set(loaded(this.railDesignRisks)?.risks.flatMap((risk) => risk.signalsInError)),
+  );
   protected readonly pickedRailRisk = linkedSignal<unknown, RailDesignRiskResponse | null>({
     source: this.railDesignRisks.value,
     computation: () => null,
@@ -415,7 +418,12 @@ export class MapPage {
   }
 
   private drawRails(): void {
-    this.railLayer.draw(loaded(this.rails), this.showsRails(), this.chosenTrain());
+    this.railLayer.draw(
+      loaded(this.rails),
+      this.showsRails(),
+      this.chosenTrain(),
+      this.signalsInError(),
+    );
   }
 
   private highlightRailRisk(): void {
