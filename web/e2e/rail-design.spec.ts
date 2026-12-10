@@ -294,7 +294,7 @@ test.describe('the Rail design tab (BR-A26)', () => {
     const ring = kind(page, 'Ring of blocks');
     await ring.locator('summary strong').click();
     await expect(ring.locator('.about').first()).toContainText(
-      'every train waits for the one ahead',
+      'each one waits for the block ahead to clear',
     );
     await expect(ring.locator('li strong')).toHaveText('Ring of 2 blocks at 2,567, -1,908');
     await expect(ring.locator('li .numbers')).toHaveText('2 blocks · 2 trains');

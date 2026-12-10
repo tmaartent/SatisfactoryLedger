@@ -87,7 +87,7 @@ public static class RailDesignRiskKinds
             Wiki("Train_Signals", "Tracks")),
         RailDesignRiskKind.RingOfBlocks => new(
             "Ring of blocks",
-            "Blocks a train can stop in lead one into the next and back to the first, and each step from one block into the next is driven by a train of its own: once each such train stands in its block, every train waits for the one ahead. Make some of them path blocks, or add blocks to the ring.",
+            "A circle of blocks that trains drive round, from each block into the next. If every block in the circle holds one of those trains at the same time, each one waits for the block ahead to clear, and none can move. Make some of its signals path signals, or add blocks to the circle.",
             "Satisfactory Wiki, Train Signals: Advanced description",
             RailDesignRiskOrder.CanLockOrCollide,
             Wiki("Train_Signals", "Advanced_description")),
