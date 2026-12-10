@@ -20909,6 +20909,7 @@
             "tracks": [
               "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147385645"
             ],
+            "signalsInError": [],
             "position": {
               "x": 2583,
               "y": -1908,
@@ -20924,6 +20925,7 @@
             "tracks": [
               "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147409099"
             ],
+            "signalsInError": [],
             "position": {
               "x": 2519,
               "y": -1908,
@@ -20934,6 +20936,56 @@
           }
         ],
         "kinds": [
+          {
+            "kind": "noExitSignal",
+            "title": "No exit signal",
+            "summary": "\"Block has no exit signal\": trains are let into the block but no signal lets them out, so the game holds its entry signals red. Put a signal at each way out.",
+            "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
+            "order": "stopsTrains",
+            "count": 0,
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "signalLoopsIntoItself",
+            "title": "Signal loops into itself",
+            "summary": "\"Signal loops into itself\": a train let into the block can come back round to the same signal without passing another, so the block never ends. Put a second signal on the loop.",
+            "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
+            "order": "stopsTrains",
+            "count": 0,
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "mixedEntrySignals",
+            "title": "Mixed entry signals",
+            "summary": "\"Block has conflicting entry signal types\": block and path signals both lead into the block, so the game holds them red. Make every signal into it the same kind.",
+            "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
+            "order": "stopsTrains",
+            "count": 0,
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "stationInAPathBlock",
+            "title": "Station in a path block",
+            "summary": "\"Path block cannot contain stations\": a path signal leads into a block holding a train station. Put a block signal before the station.",
+            "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
+            "order": "stopsTrains",
+            "count": 0,
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "signalOnNoTrack",
+            "title": "Signal on no track",
+            "summary": "\"Signal has missing connections\": the signal stands at the end of a track, or the track beyond it is gone, so it leads nowhere. Remove it, or finish the track.",
+            "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
+            "order": "stopsTrains",
+            "count": 0,
+            "checked": true,
+            "notCheckedBecause": null
+          },
           {
             "kind": "deadEnd",
             "title": "A dead end",
@@ -89300,6 +89352,7 @@
             "tracks": [
               "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147287543"
             ],
+            "signalsInError": [],
             "position": {
               "x": -3151.68,
               "y": -1231.53,
@@ -89315,6 +89368,7 @@
             "tracks": [
               "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147290407"
             ],
+            "signalsInError": [],
             "position": {
               "x": -3183.68,
               "y": -1231.53,
@@ -89330,6 +89384,7 @@
             "tracks": [
               "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147380557"
             ],
+            "signalsInError": [],
             "position": {
               "x": -3144.68,
               "y": -1181.53,
@@ -89345,6 +89400,7 @@
             "tracks": [
               "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147384128"
             ],
+            "signalsInError": [],
             "position": {
               "x": -3176.68,
               "y": -1181.53,
@@ -89360,6 +89416,7 @@
             "tracks": [
               "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147401921"
             ],
+            "signalsInError": [],
             "position": {
               "x": -3147.68,
               "y": -1118.53,
@@ -89375,6 +89432,7 @@
             "tracks": [
               "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147406280"
             ],
+            "signalsInError": [],
             "position": {
               "x": -3179.68,
               "y": -1118.53,
@@ -89385,6 +89443,56 @@
           }
         ],
         "kinds": [
+          {
+            "kind": "noExitSignal",
+            "title": "No exit signal",
+            "summary": "\"Block has no exit signal\": trains are let into the block but no signal lets them out, so the game holds its entry signals red. Put a signal at each way out.",
+            "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
+            "order": "stopsTrains",
+            "count": 0,
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "signalLoopsIntoItself",
+            "title": "Signal loops into itself",
+            "summary": "\"Signal loops into itself\": a train let into the block can come back round to the same signal without passing another, so the block never ends. Put a second signal on the loop.",
+            "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
+            "order": "stopsTrains",
+            "count": 0,
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "mixedEntrySignals",
+            "title": "Mixed entry signals",
+            "summary": "\"Block has conflicting entry signal types\": block and path signals both lead into the block, so the game holds them red. Make every signal into it the same kind.",
+            "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
+            "order": "stopsTrains",
+            "count": 0,
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "stationInAPathBlock",
+            "title": "Station in a path block",
+            "summary": "\"Path block cannot contain stations\": a path signal leads into a block holding a train station. Put a block signal before the station.",
+            "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
+            "order": "stopsTrains",
+            "count": 0,
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "signalOnNoTrack",
+            "title": "Signal on no track",
+            "summary": "\"Signal has missing connections\": the signal stands at the end of a track, or the track beyond it is gone, so it leads nowhere. Remove it, or finish the track.",
+            "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
+            "order": "stopsTrains",
+            "count": 0,
+            "checked": true,
+            "notCheckedBecause": null
+          },
           {
             "kind": "deadEnd",
             "title": "A dead end",

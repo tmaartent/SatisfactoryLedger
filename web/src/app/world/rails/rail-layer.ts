@@ -29,12 +29,13 @@ export const trainColours = ['#26c6da', '#ffca28', '#9ccc65', '#f06292', '#9575c
 
 export const trainColour = (train: number): string => trainColours[train % trainColours.length];
 
-export const signalShapes = {
-  block: '<polygon points="1,1 15,8 1,15" fill="#fafafa" stroke="#000" stroke-width="1.5"/>',
-  path:
-    '<polygon points="1,1 15,8 1,15" fill="#ffb300" stroke="#000" stroke-width="1.5"/>' +
-    '<circle cx="6" cy="8" r="2.4" fill="#000"/>',
-};
+const signalFills = { block: '#fafafa', path: '#ffb300' };
+
+const SignalInErrorFill = '#e53935';
+
+const signalShape = (kind: SignalResponse['kind'], inError: boolean): string =>
+  `<polygon points="1,1 15,8 1,15" fill="${inError ? SignalInErrorFill : signalFills[kind]}" stroke="#000" stroke-width="1.5"/>` +
+  (kind === 'path' ? '<circle cx="6" cy="8" r="2.4" fill="#000"/>' : '');
 
 const signalNames = { block: 'Block signal', path: 'Path signal' };
 
@@ -133,7 +134,12 @@ export class RailLayer {
     return L.latLngBounds([at, ...lines.flat()]);
   }
 
-  draw(rails: RailsResponse | undefined, shown: boolean, chosenTrain: string | null = null): void {
+  draw(
+    rails: RailsResponse | undefined,
+    shown: boolean,
+    chosenTrain: string | null = null,
+    signalsInError: ReadonlySet<string> = new Set(),
+  ): void {
     if (!this.map) return;
 
     this.tracks.clearLayers();
@@ -161,7 +167,7 @@ export class RailLayer {
       );
     for (const stop of rails.bufferStops) this.drawBufferStop(stop);
     for (const junction of rails.switches) this.drawSwitch(junction);
-    for (const signal of rails.signals) this.drawSignal(signal);
+    for (const signal of rails.signals) this.drawSignal(signal, signalsInError.has(signal.id));
     if (train) this.drawRouteStops(train, rails.stations, trainColour(chosen));
     this.tracks.addTo(this.map);
     this.showCloseUpWhenZoomedIn();
@@ -345,7 +351,7 @@ export class RailLayer {
       .addTo(this.closeUp);
   }
 
-  private drawSignal(signal: SignalResponse): void {
+  private drawSignal(signal: SignalResponse, inError: boolean): void {
     const length = Math.hypot(signal.towards.x, signal.towards.y) || 1;
     const [dx, dy] = [signal.towards.x / length, signal.towards.y / length];
     const angle = Math.round((Math.atan2(dy, dx) * 180) / Math.PI);
@@ -353,17 +359,20 @@ export class RailLayer {
     const name = signalNames[signal.kind];
     L.marker(fromMetres(signal.at), {
       icon: L.divIcon({
-        className: `signal ${signal.kind}-signal`,
+        className: `signal ${signal.kind}-signal${inError ? ' in-error' : ''}`,
         html:
           `<svg width="${SignalSize}" height="${SignalSize}" viewBox="0 0 16 16" ` +
-          `style="transform: rotate(${angle}deg); display: block">${signalShapes[signal.kind]}</svg>`,
+          `style="transform: rotate(${angle}deg); display: block">${signalShape(signal.kind, inError)}</svg>`,
         iconSize: [SignalSize, SignalSize],
         iconAnchor: [SignalSize / 2 - right, SignalSize / 2 - down],
       }),
       title: name,
       alt: name,
     })
-      .bindTooltip(`<b>${name}</b>${signal.twoWay ? '<br>One of a two-way pair' : ''}`)
+      .bindTooltip(
+        `<b>${name}</b>${signal.twoWay ? '<br>One of a two-way pair' : ''}` +
+          (inError ? '<br>A signal error: see Rail design' : ''),
+      )
       .addTo(this.closeUp);
   }
 }

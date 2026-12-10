@@ -9,6 +9,11 @@ import { RailRiskSite } from '../../api/models/rail-risk-site';
 import { numberText } from '../design-risks/design-risk-list';
 
 export const railDesignColours: Record<RailDesignRiskKind, string> = {
+  noExitSignal: '#b71c1c',
+  signalLoopsIntoItself: '#d81b60',
+  mixedEntrySignals: '#8e24aa',
+  stationInAPathBlock: '#5e35b1',
+  signalOnNoTrack: '#6d4c41',
   deadEnd: '#e53935',
   trackEndsNotJoined: '#fb8c00',
 };

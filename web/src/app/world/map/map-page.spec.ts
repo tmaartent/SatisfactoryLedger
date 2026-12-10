@@ -115,6 +115,7 @@ const railDesignRisks: RailDesignRisksResponse = {
       site: 'trackEnd',
       sitsAt: 'side',
       tracks: ['side'],
+      signalsInError: [],
       position: { x: 120, y: 0, z: 0 },
       numbers: [],
       unused: false,
