@@ -24,6 +24,8 @@ const along = (...legs: string[][]): TrainResponse => ({
   stops: [],
   legs: legs.map((tracks) => ({ from: stop('a'), to: stop('b'), tracks, blocks: [] })),
   unpredictableLegs: [],
+  risks: [],
+  riskCount: 0,
 });
 
 const aLine = (blocks: number): TrackResponse[] =>

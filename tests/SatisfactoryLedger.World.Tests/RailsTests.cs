@@ -212,6 +212,46 @@ public class RailsTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A27")]
+    public void A_train_is_answered_with_its_risks_and_their_count()
+    {
+        TrainResponse train = Assert.Single(SnapshotRails.For(WithTrain()).Trains);
+
+        TrainRiskResponse risk = Assert.Single(train.Risks);
+        Assert.Equal(
+            (TrainRiskKind.NoPath, "Coal Mine", "Copper Hill", TrainRiskSite.Station, "north", 1),
+            (risk.Kind, risk.From?.Name, risk.To?.Name, risk.Site, risk.SitsAt, train.RiskCount));
+        Assert.Equal(["train"], risk.Trains);
+        Assert.Equal(["north"], risk.Tracks);
+        Assert.Equal((0, 0), (risk.Position?.X, risk.Position?.Y));
+    }
+
+    [Fact]
+    [Trait("Rule", "BR-A27")]
+    public void The_rails_answer_every_train_risk_kind_checked_in_order_with_its_title_and_source()
+    {
+        IReadOnlyList<TrainRiskKindResponse> kinds = SnapshotRails.For(WithTrain()).TrainRiskKinds;
+
+        Assert.Equal(
+            [TrainRiskKind.NoPath, TrainRiskKind.StationUnreachableWithSignals, TrainRiskKind.InvalidLocomotivePlacement],
+            kinds.Select(kind => kind.Kind));
+        Assert.All(kinds, kind => Assert.Equal((true, null, TrainRiskOrder.TrainErrors), (kind.Checked, kind.NotCheckedBecause, kind.Order)));
+        Assert.Equal(("No path", "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation"), (kinds[0].Title, kinds[0].SourceUrl));
+    }
+
+    [Fact]
+    [Trait("Rule", "BR-A27")]
+    public void A_snapshot_of_rails_read_before_trains_were_answers_every_train_risk_kind_not_checked()
+    {
+        RailsResponse rails = SnapshotRails.For(Document with { Rails = WithTrain().Rails! with { Trains = null } });
+
+        Assert.All(rails.TrainRiskKinds, kind => Assert.Equal(
+            (false, "The snapshot was read before trains were read: import the save again to check this."),
+            (kind.Checked, kind.NotCheckedBecause)));
+        Assert.Equal(3, rails.TrainRiskKinds.Count);
+    }
+
+    [Fact]
     public void A_snapshot_of_rails_read_before_trains_were_answers_no_trains()
     {
         Assert.Empty(SnapshotRails.For(Document with { Rails = WithTrain().Rails! with { Trains = null } }).Trains);

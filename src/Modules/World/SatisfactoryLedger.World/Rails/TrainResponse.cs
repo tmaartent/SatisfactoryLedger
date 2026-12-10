@@ -8,4 +8,6 @@ internal sealed record TrainResponse(
     IReadOnlyList<VehicleResponse> Vehicles,
     IReadOnlyList<TimetableStopResponse> Stops,
     IReadOnlyList<LegResponse> Legs,
-    IReadOnlyList<UnpredictableLegResponse> UnpredictableLegs);
+    IReadOnlyList<UnpredictableLegResponse> UnpredictableLegs,
+    IReadOnlyList<TrainRiskResponse> Risks,
+    int RiskCount);

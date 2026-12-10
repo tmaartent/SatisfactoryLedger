@@ -3,6 +3,8 @@ import { TestBed } from '@angular/core/testing';
 
 import { TrackResponse } from '../../api/models/track-response';
 import { TrainResponse } from '../../api/models/train-response';
+import { TrainRiskKindResponse } from '../../api/models/train-risk-kind-response';
+import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { UnpredictableLegResponse } from '../../api/models/unpredictable-leg-response';
 import { VehicleResponse } from '../../api/models/vehicle-response';
 import { blockColour, trainColour } from './rail-layer';
@@ -38,6 +40,8 @@ const train = (
   })),
   legs: [],
   unpredictableLegs,
+  risks: [],
+  riskCount: 0,
 });
 
 const stop = (name: string) => ({ station: name.toLowerCase(), name });
@@ -84,17 +88,62 @@ const ghostRun = train('ghost', 'Ghost Run', [locomotive('l5')], ['Coal Mine', n
 
 const nameless = train('nameless', '', [locomotive('l6')], []);
 
+const kindTitles = [
+  ['noPath', 'No path'],
+  ['stationUnreachableWithSignals', 'Station unreachable with signals'],
+  ['invalidLocomotivePlacement', 'Invalid locomotive placement'],
+] as const;
+const riskKinds = (notCheckedBecause: string | null = null): TrainRiskKindResponse[] =>
+  kindTitles.map(([kind, title]) => ({
+    kind,
+    title,
+    summary: `${title}, in a line.`,
+    source: "The game's train error",
+    sourceUrl: 'https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation',
+    order: 'trainErrors',
+    checked: notCheckedBecause === null,
+    notCheckedBecause,
+  }));
+const riskAt = (
+  kind: TrainRiskResponse['kind'],
+  from: string,
+  to: string,
+  track: string,
+): TrainRiskResponse => ({
+  kind,
+  trains: ['ore'],
+  from: stop(from),
+  to: stop(to),
+  site: 'station',
+  sitsAt: to.toLowerCase(),
+  tracks: [track],
+  position: { x: 1200.4, y: -350, z: 0 },
+  numbers: [],
+});
+const oreRun: TrainResponse = {
+  ...coalExpress,
+  id: 'ore',
+  name: 'Ore Run',
+  risks: [
+    riskAt('noPath', 'Steel Works', 'Coal Mine', 't9'),
+    riskAt('stationUnreachableWithSignals', 'Coal Mine', 'Copper Hill', 't5'),
+  ],
+  riskCount: 2,
+};
+
 @Component({
   imports: [TrainsTab],
   template: `<app-trains-tab
     [trains]="trains"
     [tracks]="tracks"
+    [riskKinds]="riskKinds()"
     [focus]="focus()"
     [(chosen)]="chosen"
   />`,
 })
 class Host {
-  readonly trains = [coalExpress, shunter, shuttle, ghostRun, nameless];
+  readonly trains = [coalExpress, shunter, shuttle, ghostRun, nameless, oreRun];
+  readonly riskKinds = signal(riskKinds());
   readonly tracks = tracks;
   readonly chosen = signal<string | null>(null);
   readonly focus = signal<RouteFocus | null>(null);
@@ -107,7 +156,7 @@ async function render() {
   const pills = () => [...element.querySelectorAll<HTMLButtonElement>('[role="radio"]')];
   const pick = async (name: string) => {
     pills()
-      .find((pill) => pill.textContent?.trim() === name)!
+      .find((pill) => pill.querySelector('.name')?.textContent?.trim() === name)!
       .click();
     await fixture.whenStable();
   };
@@ -120,12 +169,13 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
   it('lists every train as a row with a dot in its own colour, none chosen at first', async () => {
     const { pills, element } = await render();
 
-    expect(pills().map((pill) => pill.textContent?.trim())).toEqual([
+    expect(pills().map((pill) => pill.querySelector('.name')?.textContent?.trim())).toEqual([
       'Coal Express',
       'Shunter',
       'Shuttle',
       'Ghost Run',
       'Unnamed train',
+      'Ore Run',
     ]);
     expect(pills().map((pill) => pill.style.getPropertyValue('--train'))).toEqual([
       trainColour(0),
@@ -133,6 +183,7 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
       trainColour(2),
       trainColour(3),
       trainColour(4),
+      trainColour(5),
     ]);
     expect(pills().every((pill) => pill.querySelector('.swatch'))).toBe(true);
     expect(pills().every((pill) => pill.getAttribute('aria-checked') === 'false')).toBe(true);
@@ -314,6 +365,60 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
       'Blocks 4–14 of 14, centred on block 13, clicked on the map.',
     );
     expect(element.querySelector('.strip .part.focus .number')?.textContent?.trim()).toBe('13');
+  });
+
+  it('shows each train its risk count beside it', async () => {
+    const { pills } = await render();
+
+    expect(
+      pills().map((pill) => pill.querySelector('.risk-count')?.getAttribute('aria-label')),
+    ).toEqual(['0 risks', '0 risks', '0 risks', '0 risks', '0 risks', '2 risks']);
+    expect(pills()[5].querySelector('.risk-count')?.textContent?.trim()).toBe('2');
+  });
+
+  it("lists the chosen train's risks in order, each with its leg and where it sits", async () => {
+    const { pick, element } = await render();
+
+    await pick('Ore Run');
+
+    const risks = [...element.querySelectorAll<HTMLElement>('.risks li')].map((risk) =>
+      risk.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(risks).toEqual([
+      'No path · Steel Works → Coal Mine · Train station at 1,200, -350',
+      'Station unreachable with signals · Coal Mine → Copper Hill · Train station at 1,200, -350',
+    ]);
+    expect(element.querySelector<HTMLElement>('.risks li')?.title).toBe('No path, in a line.');
+  });
+
+  it('says a chosen train with no risks has none', async () => {
+    const { pick, text } = await render();
+
+    await pick('Coal Express');
+
+    expect(text('.risks')).toBe('No train risks found.');
+  });
+
+  it('opens the window on the first risk along the route, not the first in order', async () => {
+    const { pick, text, element } = await render();
+
+    await pick('Ore Run');
+
+    expect(text('.route-window .where')).toBe(
+      'Blocks 1–11 of 14, centred on block 6, the first risk: Station unreachable with signals.',
+    );
+    expect(element.querySelector('.strip .part.focus .number')?.textContent?.trim()).toBe('6');
+  });
+
+  it('says the train risks were not checked, and why, and counts none', async () => {
+    const { pick, host, fixture, text, pills } = await render();
+    host.riskKinds.set(riskKinds('Read before trains were read.'));
+    await fixture.whenStable();
+
+    await pick('Coal Express');
+
+    expect(pills().some((pill) => pill.querySelector('.risk-count'))).toBe(false);
+    expect(text('.risks')).toBe('Train risks not checked: Read before trains were read.');
   });
 
   it('shows no window for a train without a predicted leg', async () => {
