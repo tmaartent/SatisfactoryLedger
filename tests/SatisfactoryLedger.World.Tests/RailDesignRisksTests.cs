@@ -13,12 +13,12 @@ namespace SatisfactoryLedger.World.Tests;
 public class RailDesignRisksTests
 {
     [Fact]
-    public void A_dead_end_is_answered_at_its_track_end_in_metres_with_the_track_to_highlight()
+    public void A_dead_end_is_answered_at_its_track_end_in_metres_with_the_track_to_highlight_and_whether_its_network_is_unused()
     {
         RailDesignRiskResponse risk = Assert.Single(SnapshotRailDesignRisks.For(WithADeadEnd()).Risks);
 
         Assert.Equal(
-            (RailDesignRiskKind.DeadEnd, RailRiskSite.TrackEnd, "side", 120.0, 0.0, false),
+            (RailDesignRiskKind.DeadEnd, RailRiskSite.TrackEnd, "side", 120.0, 0.0, true),
             (risk.Kind, risk.Site, risk.SitsAt, risk.Position.X, risk.Position.Y, risk.Unused));
         Assert.Equal(["side"], risk.Tracks);
     }

@@ -76,6 +76,9 @@ public sealed class RailLayout
 
     public IReadOnlyCollection<Train> Trains { get; }
 
+    public IEnumerable<Train> TrainsStoppingOn(RailNetwork network) =>
+        Trains.Where(train => TimetableOf(train).Any(stop => stop is not null && network.Stations.Contains(stop)));
+
     public IReadOnlyList<TrainStation?> TimetableOf(Train train) =>
         [.. train.Timetable.Select(identifier => stationAt.GetValueOrDefault(identifier))];
 

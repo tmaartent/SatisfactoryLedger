@@ -53,7 +53,7 @@ internal static class StructuralDeadlocks
             List<Block> blocks = [.. ring.Select(Into).Distinct()];
             int stoppable = blocks.Count(block => !block.IsPathBlock);
             RailNetwork network = layout.Networks.First(network => network.Blocks.Contains(blocks[0]));
-            List<string> trains = [.. layout.Trains.Where(train => layout.TimetableOf(train).Any(stop => stop is not null && network.Stations.Contains(stop))).Select(train => train.Name).Order(StringComparer.Ordinal)];
+            List<string> trains = [.. layout.TrainsStoppingOn(network).Select(train => train.Name).Order(StringComparer.Ordinal)];
             Signal first = ring.MinBy(signal => signal.Id.Id, StringComparer.Ordinal)!;
             if (stoppable < FewestBlocksInARing || trains.Count < stoppable || !reported.Add(string.Join(' ', ring.Select(signal => signal.Id.Id).Order(StringComparer.Ordinal))))
             {
