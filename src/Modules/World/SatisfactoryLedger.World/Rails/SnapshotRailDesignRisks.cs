@@ -21,10 +21,12 @@ internal static class SnapshotRailDesignRisks
                     risk.SitsAt.Id,
                     [.. risk.Tracks.Select(track => track.Id)],
                     [.. risk.SignalsInError.Select(signal => signal.Id)],
-                    new DesignRiskPosition(
-                        Math.Round(risk.Place.X, DecimalsOfACentimetre),
-                        Math.Round(risk.Place.Y, DecimalsOfACentimetre),
-                        Math.Round(risk.Place.Z, DecimalsOfACentimetre)),
+                    risk.Place is { } place
+                        ? new DesignRiskPosition(
+                            Math.Round(place.X, DecimalsOfACentimetre),
+                            Math.Round(place.Y, DecimalsOfACentimetre),
+                            Math.Round(place.Z, DecimalsOfACentimetre))
+                        : null,
                     [.. risk.Numbers.Select(SnapshotDesignRisks.NumberOf)],
                     risk.Unused,
                     risk.Trains)),

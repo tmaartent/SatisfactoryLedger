@@ -29,7 +29,10 @@ const stationTrack = 'Persistent_Level:PersistentLevel.Build_RailroadTrackIntegr
 const beforeTheStation = { x: 2567, y: -1908, z: 41 };
 const station = 'Persistent_Level:PersistentLevel.Build_TrainStation_C_2147385646';
 
-async function withAPathSignalBeforeADeadEndStationOnARing(page: Page): Promise<void> {
+async function withAPathSignalBeforeADeadEndStationOnARing(
+  page: Page,
+  { onAnUnusedNetwork = true } = {},
+): Promise<void> {
   const answers: Record<string, { body: unknown }> = recorded.answers;
   const railsPath = `/api/v1/world/snapshots/${snapshot}/rails`;
   const rails: {
@@ -55,9 +58,14 @@ async function withAPathSignalBeforeADeadEndStationOnARing(page: Page): Promise<
   ];
   const risksPath = `/api/v1/world/snapshots/${snapshot}/rail-design-risks`;
   const risks: {
-    risks: unknown[];
+    risks: Record<string, unknown>[];
     kinds: { kind: string; count: number }[];
   } = JSON.parse(JSON.stringify(answers[`GET ${risksPath}`].body));
+  const onANetworkTheseTrainsStopOn = (risk: Record<string, unknown>) => ({
+    ...risk,
+    unused: false,
+  });
+  risks.risks = risks.risks.map(onANetworkTheseTrainsStopOn);
   risks.risks.unshift({
     kind: 'stationInAPathBlock',
     site: 'block',
@@ -94,26 +102,54 @@ async function withAPathSignalBeforeADeadEndStationOnARing(page: Page): Promise<
     unused: false,
     trains: ['Coal Express', 'Iron Run'],
   });
-  risks.risks.push({
-    kind: 'deadEnd',
-    site: 'trackEnd',
-    sitsAt: 'abandoned-track',
-    tracks: ['abandoned-track'],
-    signalsInError: [],
-    position: { x: 2900, y: -1700, z: 41 },
+  risks.risks.unshift({
+    kind: 'signalOnNoTrack',
+    site: 'signal',
+    sitsAt: 'left-behind-signal',
+    tracks: [],
+    signalsInError: ['left-behind-signal'],
+    position: null,
     numbers: [],
-    unused: true,
+    unused: false,
     trains: [],
   });
+  risks.risks.push({
+    kind: 'twoWayTrackSplitIntoBlocks',
+    site: 'stretch',
+    sitsAt: 'path-signal',
+    tracks: rails.tracks.slice(0, 3).map((track) => track.id),
+    signalsInError: [],
+    position: beforeTheStation,
+    numbers: [
+      { name: 'blocks', value: 2, unit: 'pieces' },
+      { name: 'length', value: 120, unit: 'm' },
+    ],
+    unused: false,
+    trains: [],
+  });
+  if (onAnUnusedNetwork)
+    risks.risks.push({
+      kind: 'deadEnd',
+      site: 'trackEnd',
+      sitsAt: 'abandoned-track',
+      tracks: ['abandoned-track'],
+      signalsInError: [],
+      position: { x: 2900, y: -1700, z: 41 },
+      numbers: [],
+      unused: true,
+      trains: [],
+    });
   risks.kinds.find((each) => each.kind === 'stationInAPathBlock')!.count = 1;
   risks.kinds.find((each) => each.kind === 'deadEndStation')!.count = 1;
   risks.kinds.find((each) => each.kind === 'ringOfBlocks')!.count = 1;
+  risks.kinds.find((each) => each.kind === 'signalOnNoTrack')!.count = 1;
+  risks.kinds.find((each) => each.kind === 'twoWayTrackSplitIntoBlocks')!.count = 1;
   await page.route(`**${railsPath}`, (route) => route.fulfill({ json: rails }));
   await page.route(`**${risksPath}`, (route) => route.fulfill({ json: risks }));
 }
 
 test.describe('the Rail design tab (BR-A26)', () => {
-  test("lists the rail design risks in order, the minor kind last, with a chip and count per kind, folds a kind open, highlights the picked risk's block on the map, draws a signal in error red, names a dead-end station's trains and highlights every track of a ring of blocks", async ({
+  test("lists the rail design risks in order, the minor kind last, with a chip and count per kind, folds a kind open, highlights the picked risk's block on the map, draws a signal in error red, names a dead-end station's trains, highlights every track of a two-way stretch and of a ring of blocks, has nothing to highlight for a signal on no known track, and offers the unused toggle only when it hides something, off on each visit", async ({
     page,
   }) => {
     await withAPathSignalBeforeADeadEndStationOnARing(page);
@@ -129,14 +165,14 @@ test.describe('the Rail design tab (BR-A26)', () => {
       /Signal loops into itself\s*0/,
       /Mixed entry signals\s*0/,
       /Station in a path block\s*1/,
-      /Signal on no track\s*0/,
+      /Signal on no track\s*1/,
       /A dead end\s*2/,
       /Track ends not joined\s*0/,
       /Station reached only backwards\s*0/,
       /Two-way track signalled one way\s*0/,
       /Junction guarded by block signals\s*0/,
       /Dead-end station\s*1/,
-      /Two-way track split into blocks\s*0/,
+      /Two-way track split into blocks\s*1/,
       /Ring of blocks\s*1/,
       /Path signal where a block signal would do\s*0/,
     ]);
@@ -198,6 +234,23 @@ test.describe('the Rail design tab (BR-A26)', () => {
     await deadEndStation.locator('li button').click();
     await expect(page.locator('.picked-risk')).toHaveCount(1);
 
+    const onNoTrack = kind(page, 'Signal on no track');
+    await onNoTrack.locator('summary strong').click();
+    await expect(onNoTrack.locator('li strong')).toHaveText(
+      'Signal, place not known (on no track the save still holds)',
+    );
+    await onNoTrack.locator('li button').click();
+    await expect(onNoTrack.locator('li button')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.picked-risk')).toHaveCount(0);
+    await expect(page.locator('.picked-risk-place')).toHaveCount(0);
+
+    const split = kind(page, 'Two-way track split into blocks');
+    await split.locator('summary strong').click();
+    await expect(split.locator('li strong')).toHaveText('Stretch at 2,567, -1,908');
+    await expect(split.locator('li .numbers')).toHaveText('blocks: 2 pieces · length: 120 m');
+    await split.locator('li button').click();
+    await expect(page.locator('.picked-risk')).toHaveCount(3);
+
     const ring = kind(page, 'Ring of blocks');
     await ring.locator('summary strong').click();
     await expect(ring.locator('.about').first()).toContainText(
@@ -228,5 +281,20 @@ test.describe('the Rail design tab (BR-A26)', () => {
     await openTab(page, 'Info');
     await expect(page.locator('.picked-risk')).toHaveCount(0);
     await expect(signal).toHaveClass(/in-error/);
+
+    await openTab(page, 'Rail design');
+    await unused.locator('input').check();
+    await page.goto(pages.map);
+    await whole(page);
+    await openTab(page, 'Rail design');
+    await expect(unused.locator('input')).not.toBeChecked();
+    await expect(deadEnd.locator('li')).toHaveCount(2);
+
+    await withAPathSignalBeforeADeadEndStationOnARing(page, { onAnUnusedNetwork: false });
+    await page.goto(pages.map);
+    await whole(page);
+    await openTab(page, 'Rail design');
+    await expect(deadEnd.locator('summary')).toContainText('· 2');
+    await expect(unused).toHaveCount(0);
   });
 });

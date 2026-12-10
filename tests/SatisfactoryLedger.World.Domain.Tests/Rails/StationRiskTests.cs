@@ -45,7 +45,54 @@ public class StationRiskTests
     }
 
     [Fact]
-    public void A_two_way_signal_facing_out_doesnt_keep_trains_from_the_station()
+    public void Signals_facing_both_ways_at_one_point_dont_keep_trains_from_the_station()
+    {
+        RailLayout layout = new RailLayoutBuilder().Track("line").Track("stub").Line("line", "stub")
+            .BufferStop("line end", "line", 0).BufferStop("stub end", "stub", 1)
+            .Signal("facing out", SignalKind.Block, "stub", "line")
+            .Signal("facing in", SignalKind.Block, "line", "stub")
+            .Station("Copper Hill", "stub")
+            .Build();
+
+        Assert.Empty(Of(layout, RailDesignRiskKind.StationReachedOnlyBackwards));
+    }
+
+    [Fact]
+    public void A_station_built_backwards_with_its_platform_row_ending_at_a_buffer_stop_is_reached_only_backwards()
+    {
+        RailLayout layout = new RailLayoutBuilder().Track("platform").Track("stub").Track("line").Line("platform", "stub", "line")
+            .BufferStop("row end", "platform", 0).BufferStop("line end", "line", 1)
+            .Station("Copper Hill", "stub", ("freight", PlatformKind.Freight, "platform"))
+            .Build();
+
+        RailDesignRisk risk = Assert.Single(Of(layout, RailDesignRiskKind.StationReachedOnlyBackwards));
+
+        Assert.Equal(["stub", "platform"], risk.Tracks.Select(track => track.Id));
+    }
+
+    [Fact]
+    public void The_same_station_with_platforms_built_the_right_way_round_is_reached()
+    {
+        RailLayout layout = new RailLayoutBuilder().Track("line").Track("stub").Track("platform").Line("line", "stub", "platform")
+            .BufferStop("line end", "line", 0).BufferStop("row end", "platform", 1)
+            .Station("Copper Hill", "stub", ("freight", PlatformKind.Freight, "platform"))
+            .Build();
+
+        Assert.Empty(Of(layout, RailDesignRiskKind.StationReachedOnlyBackwards));
+    }
+
+    [Fact]
+    public void A_station_whose_network_is_only_its_own_track_and_platforms_has_no_rest_of_the_network_to_be_reached_from()
+    {
+        RailLayout layout = new RailLayoutBuilder().Track("platform").Track("stub").Line("platform", "stub")
+            .Station("Copper Hill", "stub", ("freight", PlatformKind.Freight, "platform"))
+            .Build();
+
+        Assert.Empty(Of(layout, RailDesignRiskKind.StationReachedOnlyBackwards));
+    }
+
+    [Fact]
+    public void A_signal_flagged_two_way_in_the_save_but_without_a_signal_facing_back_keeps_trains_from_the_station()
     {
         RailLayout layout = new RailLayoutBuilder().Track("line").Track("stub").Line("line", "stub")
             .BufferStop("line end", "line", 0).BufferStop("stub end", "stub", 1)
@@ -53,7 +100,7 @@ public class StationRiskTests
             .Station("Copper Hill", "stub")
             .Build();
 
-        Assert.Empty(Of(layout, RailDesignRiskKind.StationReachedOnlyBackwards));
+        Assert.Single(Of(layout, RailDesignRiskKind.StationReachedOnlyBackwards));
     }
 
     [Fact]

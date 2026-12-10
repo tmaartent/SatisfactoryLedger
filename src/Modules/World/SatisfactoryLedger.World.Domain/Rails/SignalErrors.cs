@@ -10,18 +10,15 @@ internal static class SignalErrors
         List<Signal> onTrack = OnTrack(layout);
         foreach (Signal signal in layout.Signals.Except(onTrack).OrderBy(signal => signal.Id.Id, StringComparer.Ordinal))
         {
-            if (layout.FacingOf(signal) is { } facing)
-            {
-                yield return new RailDesignRisk(
-                    RailDesignRiskKind.SignalOnNoTrack,
-                    RailRiskSite.Signal,
-                    signal.Id,
-                    [.. signal.Guarded.Concat(signal.Observed).Select(end => end.Track).Where(known.Contains).Distinct()],
-                    [signal.Id],
-                    [],
-                    facing.At,
-                    Unused: false);
-            }
+            yield return new RailDesignRisk(
+                RailDesignRiskKind.SignalOnNoTrack,
+                RailRiskSite.Signal,
+                signal.Id,
+                [.. signal.Guarded.Concat(signal.Observed).Select(end => end.Track).Where(known.Contains).Distinct()],
+                [signal.Id],
+                [],
+                layout.FacingOf(signal)?.At,
+                Unused: false);
         }
 
         HashSet<TrackEnd> closed = [.. layout.BufferStops.Select(stop => stop.End)];

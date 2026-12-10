@@ -19,7 +19,7 @@ public class RailDesignRisksTests
 
         Assert.Equal(
             (RailDesignRiskKind.DeadEnd, RailRiskSite.TrackEnd, "side", 120.0, 0.0, true),
-            (risk.Kind, risk.Site, risk.SitsAt, risk.Position.X, risk.Position.Y, risk.Unused));
+            (risk.Kind, risk.Site, risk.SitsAt, risk.Position?.X, risk.Position?.Y, risk.Unused));
         Assert.Equal(["side"], risk.Tracks);
     }
 
@@ -61,7 +61,7 @@ public class RailDesignRisksTests
     {
         RailDesignRiskResponse risk = Assert.Single(SnapshotRailDesignRisks.For(WithNoExitSignal()).Risks);
 
-        Assert.Equal((RailDesignRiskKind.NoExitSignal, RailRiskSite.Block, "signal", 50.0), (risk.Kind, risk.Site, risk.SitsAt, risk.Position.X));
+        Assert.Equal((RailDesignRiskKind.NoExitSignal, RailRiskSite.Block, "signal", 50.0), (risk.Kind, risk.Site, risk.SitsAt, risk.Position?.X));
         Assert.Equal(["beyond"], risk.Tracks);
         Assert.Equal(["signal", "signal 2"], risk.SignalsInError);
     }
@@ -81,7 +81,7 @@ public class RailDesignRisksTests
 
         Assert.Equal(
             (RailDesignRiskKind.DeadEndStation, RailRiskSite.Station, "copper hill", 100.0),
-            (risk.Kind, risk.Site, risk.SitsAt, risk.Position.X));
+            (risk.Kind, risk.Site, risk.SitsAt, risk.Position?.X));
         Assert.Equal(["Coal Express"], risk.Trains);
     }
 
@@ -97,6 +97,20 @@ public class RailDesignRisksTests
     public void Risks_that_are_not_about_stations_name_no_trains()
     {
         Assert.Empty(Assert.Single(SnapshotRailDesignRisks.For(WithADeadEnd()).Risks).Trains);
+    }
+
+    [Fact]
+    public void A_signal_on_no_known_track_is_answered_without_a_place_or_tracks()
+    {
+        SnapshotDocument snapshot = WithRails(new SavedRails([Straight("main", 0, 50)], [])
+        {
+            Signals = [new Signal(BuildableId.Of("lost"), SignalKind.Block, [new TrackEnd(BuildableId.Of("removed"), 1)], [new TrackEnd(BuildableId.Of("removed too"), 0)], IsTwoWay: false)],
+        });
+
+        RailDesignRiskResponse risk = Assert.Single(SnapshotRailDesignRisks.For(snapshot).Risks, risk => risk.Kind == RailDesignRiskKind.SignalOnNoTrack);
+
+        Assert.Equal(("lost", null), (risk.SitsAt, risk.Position));
+        Assert.Empty(risk.Tracks);
     }
 
     private static SnapshotDocument WithADeadEndStation()

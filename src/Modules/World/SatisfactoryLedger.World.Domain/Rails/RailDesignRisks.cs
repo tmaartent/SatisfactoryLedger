@@ -13,7 +13,7 @@ public static class RailDesignRisks
             .ToDictionary(entry => entry.Kind, entry => entry.Place);
         HashSet<BuildableId> onUnused = [.. layout.Networks.Where(network => !layout.TrainsStoppingOn(network).Any()).SelectMany(network => network.Tracks).Select(track => track.Id)];
         return new RailDesignRiskReport(
-            [.. SignalErrors.Of(layout).Concat(TrackEndRisks(layout)).Concat(SignalPatterns.Of(layout)).Concat(StationRisks.Of(layout)).Concat(StructuralDeadlocks.Of(layout)).Select(risk => risk with { Unused = onUnused.Contains(risk.Tracks[0]) }).OrderBy(risk => rank[risk.Kind]).ThenBy(risk => risk.SitsAt.Id, StringComparer.Ordinal)],
+            [.. SignalErrors.Of(layout).Concat(TrackEndRisks(layout)).Concat(SignalPatterns.Of(layout)).Concat(StationRisks.Of(layout)).Concat(StructuralDeadlocks.Of(layout)).Select(risk => risk with { Unused = risk.Tracks.Any(onUnused.Contains) }).OrderBy(risk => rank[risk.Kind]).ThenBy(risk => risk.SitsAt.Id, StringComparer.Ordinal)],
             new Dictionary<RailDesignRiskKind, string>());
     }
 

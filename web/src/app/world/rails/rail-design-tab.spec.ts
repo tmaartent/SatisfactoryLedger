@@ -70,6 +70,22 @@ describe('the Rail design tab (BR-A26)', () => {
     );
   });
 
+  it('says a signal on no known track has no known place', () => {
+    const onNoTrack: RailDesignRiskKindResponse = {
+      ...deadEnd,
+      kind: 'signalOnNoTrack',
+      title: 'Signal on no track',
+    };
+    const { element } = render({
+      risks: [risk({ kind: 'signalOnNoTrack', site: 'signal', tracks: [], position: null })],
+      kinds: [onNoTrack],
+    });
+
+    expect(element.querySelector('li button')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Signal, place not known (on no track the save still holds)',
+    );
+  });
+
   it('says which trains a dead-end station holds', () => {
     const deadEndStation: RailDesignRiskKindResponse = {
       ...deadEnd,

@@ -120,6 +120,7 @@ export class RailLayer {
         interactive: false,
         className: 'picked-risk',
       }).addTo(this.picked);
+    if (!risk.position) return lines.length > 0 ? L.latLngBounds(lines.flat()) : null;
     const at = fromMetres(risk.position);
     L.circleMarker(at, {
       pane: Pane,

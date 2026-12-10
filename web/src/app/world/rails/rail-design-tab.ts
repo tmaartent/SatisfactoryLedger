@@ -96,7 +96,9 @@ export class RailDesignTab {
   }
 
   protected place(risk: RailDesignRiskResponse): string {
+    const site = siteTitles[risk.site];
+    if (!risk.position) return `${site}, place not known (on no track the save still holds)`;
     const at = (metres: number) => Math.round(metres).toLocaleString('en-US');
-    return `${siteTitles[risk.site]} at ${at(risk.position.x)}, ${at(risk.position.y)}`;
+    return `${site} at ${at(risk.position.x)}, ${at(risk.position.y)}`;
   }
 }

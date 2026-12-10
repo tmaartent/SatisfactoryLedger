@@ -4,18 +4,14 @@ internal static class StationRisks
 {
     public static IEnumerable<RailDesignRisk> Of(RailLayout layout)
     {
-        HashSet<(TrackEnd Leaving, TrackEnd Entering)> fromBehind =
-        [
-            .. layout.Signals
-                .Where(signal => !signal.IsTwoWay)
-                .SelectMany(signal => signal.Observed.SelectMany(observed => signal.Guarded.Select(guarded => (observed, guarded)))),
-        ];
+        HashSet<(TrackEnd Leaving, TrackEnd Entering)> fromBehind = SignalPatterns.PassedFromBehind(SignalErrors.OnTrack(layout));
         foreach (RailNetwork network in layout.Networks)
         {
             foreach (TrainStation station in network.Stations)
             {
                 TrackEnd entry = layout.EntryOf(station);
-                if (network.Tracks.Count > 1 && !Walk(layout, fromBehind, entry, backwards: true).Any(entered => entered.Track != station.Track))
+                HashSet<BuildableId> itsOwn = [station.Track, .. station.Platforms.Select(platform => platform.Track)];
+                if (network.Tracks.Any(track => !itsOwn.Contains(track.Id)) && !Walk(layout, fromBehind, entry, backwards: true).Any(entered => !itsOwn.Contains(entered.Track)))
                 {
                     yield return AtStation(layout, RailDesignRiskKind.StationReachedOnlyBackwards, station, entry);
                 }

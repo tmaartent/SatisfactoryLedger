@@ -44,15 +44,31 @@ internal static class SignalPatterns
 
     internal static List<SignalPoint> PointsOnRuns(List<Signal> onTrack, Dictionary<BuildableId, int> runs) =>
         [
-            .. onTrack
-                .Select(signal => (Signal: signal, From: signal.Guarded[0], Into: signal.Observed[0]))
-                .Where(point => runs.ContainsKey(point.From.Track) && runs[point.From.Track] == runs[point.Into.Track] && point.From.Track != point.Into.Track)
-                .GroupBy(point => Ordered(point.From, point.Into))
-                .Select(point => new SignalPoint(
-                    runs[point.Key.First.Track],
-                    [.. point.Select(signal => (signal.Signal, signal.From, signal.Into))],
-                    point.Select(signal => signal.From == point.Key.First).Distinct().Count() == 2)),
+            .. PointsOf(onTrack)
+                .Where(point => runs.ContainsKey(point.First.Track) && runs.ContainsKey(point.Second.Track) && runs[point.First.Track] == runs[point.Second.Track] && point.First.Track != point.Second.Track)
+                .Select(point => point with { Run = runs[point.First.Track] }),
         ];
+
+    private static IEnumerable<SignalPoint> PointsOf(List<Signal> onTrack) => onTrack
+        .Select(signal => (Signal: signal, From: signal.Guarded[0], Into: signal.Observed[0]))
+        .GroupBy(point => Ordered(point.From, point.Into))
+        .Select(point => new SignalPoint(
+            -1,
+            point.Key.First,
+            point.Key.Second,
+            [.. point.Select(signal => (signal.Signal, signal.From, signal.Into))],
+            point.Select(signal => signal.From == point.Key.First).Distinct().Count() == 2));
+
+    internal static HashSet<(TrackEnd Leaving, TrackEnd Entering)> PassedFromBehind(List<Signal> onTrack)
+    {
+        HashSet<Signal> bothWays = [.. PointsOf(onTrack).Where(point => point.BothWays).SelectMany(point => point.Signals).Select(signal => signal.Signal)];
+        return
+        [
+            .. onTrack
+                .Where(signal => !bothWays.Contains(signal))
+                .SelectMany(signal => signal.Observed.SelectMany(observed => signal.Guarded.Select(guarded => (observed, guarded)))),
+        ];
+    }
 
     private static IEnumerable<RailDesignRisk> SignalledOneWay(RailLayout layout, List<Signal> onTrack)
     {
@@ -174,5 +190,5 @@ internal static class SignalPatterns
         layout.FacingOf(first)!.At,
         Unused: false);
 
-    internal sealed record SignalPoint(int Run, IReadOnlyList<(Signal Signal, TrackEnd From, TrackEnd Into)> Signals, bool BothWays);
+    internal sealed record SignalPoint(int Run, TrackEnd First, TrackEnd Second, IReadOnlyList<(Signal Signal, TrackEnd From, TrackEnd Into)> Signals, bool BothWays);
 }
