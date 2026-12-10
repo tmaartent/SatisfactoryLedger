@@ -142,6 +142,24 @@ async function withSignalsAtAStation(page: Page): Promise<void> {
 
 const station = (id: string) => `Persistent_Level:PersistentLevel.Build_TrainStation_C_${id}`;
 
+const trainRisk = (
+  train: string,
+  kind: 'noPath' | 'stationUnreachableWithSignals',
+  [fromName, from]: [string, string],
+  [toName, to]: [string, string],
+  tracks: string[],
+) => ({
+  kind,
+  trains: [`Persistent_Level:PersistentLevel.BP_Train_C_${train}`],
+  from: { station: station(from), name: fromName },
+  to: { station: station(to), name: toName },
+  site: 'station',
+  sitsAt: station(to),
+  tracks,
+  position: { x: -3215.4, y: -1150, z: -16.11 },
+  numbers: [],
+});
+
 const vehicle = (id: string, kind: 'locomotive' | 'freightWagon', facesBackwards = false) => ({
   id: `Persistent_Level:PersistentLevel.BP_${kind === 'locomotive' ? 'Locomotive' : 'FreightWagon'}_C_${id}`,
   kind,
@@ -232,6 +250,16 @@ async function withTrains(page: Page): Promise<void> {
           why: 'noWay',
         },
       ],
+      risks: [
+        trainRisk(
+          '1',
+          'noPath',
+          ['Skövde', '2147406283'],
+          ['Timmersdala', '2147290408'],
+          [integrated('2147290407')],
+        ),
+      ],
+      riskCount: 1,
     },
     {
       id: 'Persistent_Level:PersistentLevel.BP_Train_C_2',
@@ -242,6 +270,8 @@ async function withTrains(page: Page): Promise<void> {
       stops: [{ trainStation: { station: station('2147406283'), name: 'Skövde' } }],
       legs: [],
       unpredictableLegs: [],
+      risks: [],
+      riskCount: 0,
     },
     {
       id: 'Persistent_Level:PersistentLevel.BP_Train_C_3',
@@ -268,6 +298,23 @@ async function withTrains(page: Page): Promise<void> {
           why: 'noWay',
         },
       ],
+      risks: [
+        trainRisk(
+          '3',
+          'noPath',
+          ['Skövde', '2147406283'],
+          ['Tilburg', '2147384129'],
+          [integrated('2147384128')],
+        ),
+        trainRisk(
+          '3',
+          'stationUnreachableWithSignals',
+          ['Tilburg', '2147384129'],
+          ['Skövde', '2147406283'],
+          [longHaulTrack(9)],
+        ),
+      ],
+      riskCount: 2,
     },
   ];
   await page.route(`**${rails}`, (route) => route.fulfill({ json: body }));
@@ -429,7 +476,8 @@ test.describe('the rail layer on the world map', () => {
     await expect(offRoute(page)).toHaveCount(0);
 
     const pills = trainsTab(page).getByRole('radio');
-    await expect(pills).toHaveText(['Fluid Express', 'Shunter', 'Long Haul']);
+    await expect(pills.locator('.name')).toHaveText(['Fluid Express', 'Shunter', 'Long Haul']);
+    await expect(pills.locator('.risk-count')).toHaveText(['1', '0', '2']);
     await expect(pills.first()).toHaveAttribute('aria-checked', 'false');
     await expect(trainsTab(page).locator('.picker')).toHaveCSS('overflow-y', 'auto');
     await expect(trainsTab(page).locator('.train')).toHaveCount(0);
@@ -463,8 +511,11 @@ test.describe('the rail layer on the world map', () => {
       'Tilburg → Skövde not predicted: two routes of equal length',
       'Skövde → Timmersdala not predicted: no way there',
     ]);
+    await expect(trainsTab(page).locator('.risks li')).toHaveText([
+      'No path · Skövde → Timmersdala · Train station at -3,215, -1,150',
+    ]);
     await expect(routeWindow(page).locator('.where')).toHaveText(
-      'Blocks 1–2 of 2, centred on the start of the route.',
+      'Blocks 1–2 of 2, centred on block 1, the first risk: No path.',
     );
     await evidence(page, 'trains-tab', trainsTab(page));
 
@@ -494,8 +545,18 @@ test.describe('the rail layer on the world map', () => {
     const longHaul = trainsTab(page).getByRole('radio').filter({ hasText: 'Long Haul' });
     await longHaul.click();
     await expect(routeOutline(page)).toHaveCount(longHaulBlocks);
+    await expect(trainsTab(page).locator('.risks li strong')).toHaveText([
+      'No path',
+      'Station unreachable with signals',
+    ]);
     const where = routeWindow(page).locator('.where');
-    await expect(where).toHaveText('Blocks 1–11 of 15, centred on the start of the route.');
+    await expect(where).toHaveText(
+      'Blocks 5–15 of 15, centred on block 10, the first risk: Station unreachable with signals.',
+    );
+    await expect(routeWindow(page).locator('.part.focus .number')).toHaveText('10');
+
+    await longHaulTrackOnTheMap(page, 0).dispatchEvent('click');
+    await expect(where).toHaveText('Blocks 1–11 of 15, centred on block 1, clicked on the map.');
     await expect(windowParts(page).locator('.number')).toHaveText(
       Array.from({ length: 11 }, (_, i) => `${i + 1}`),
     );
@@ -525,9 +586,11 @@ test.describe('the rail layer on the world map', () => {
     await evidence(page, 'route-window', routeWindow(page));
 
     await fluidExpress.click();
-    await expect(where).toHaveText('Blocks 1–2 of 2, centred on the start of the route.');
+    await expect(where).toHaveText('Blocks 1–2 of 2, centred on block 1, the first risk: No path.');
     await longHaul.click();
-    await expect(where).toHaveText('Blocks 1–11 of 15, centred on the start of the route.');
+    await expect(where).toHaveText(
+      'Blocks 5–15 of 15, centred on block 10, the first risk: Station unreachable with signals.',
+    );
 
     await fluidExpress.click();
     await expect(routeOutline(page)).toHaveCount(4);
@@ -550,6 +613,7 @@ test.describe('the rail layer on the world map', () => {
           bufferStops: [],
           switches: [],
           trains: [],
+          trainRiskKinds: [],
         },
       }),
     );

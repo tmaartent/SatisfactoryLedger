@@ -8,7 +8,15 @@
       [style.--train]="trainColour(index)"
       (click)="choose(train)"
     >
-      <span class="swatch"></span>{{ trainName(train.name) }}
+      <span class="swatch"></span><span class="name">{{ trainName(train.name) }}</span>
+      @if (notChecked() === null) {
+        <span
+          class="risk-count"
+          [class.none]="train.riskCount === 0"
+          [attr.aria-label]="train.riskCount + (train.riskCount === 1 ? ' risk' : ' risks')"
+          >{{ train.riskCount }}</span
+        >
+      }
     </button>
   }
 </div>
@@ -50,6 +58,26 @@
         }
       </ul>
     }
+    <h4>Risks</h4>
+    <div class="risks">
+      @if (notChecked(); as reason) {
+        <p class="muted">Train risks not checked: {{ reason }}</p>
+      } @else if (shownRisks().length === 0) {
+        <p class="muted">No train risks found.</p>
+      } @else {
+        <ol>
+          @for (risk of shownRisks(); track $index) {
+            <li [title]="summaryOf(risk)">
+              <strong>{{ titleOf(risk) }}</strong>
+              @if (risk.from || risk.to) {
+                · {{ stopName(risk.from) }} → {{ stopName(risk.to) }}
+              }
+              <span class="muted">· {{ place(risk) }}</span>
+            </li>
+          }
+        </ol>
+      }
+    </div>
     @if (window(); as strip) {
       <h4>Its route, block by block</h4>
       <div class="route-window">

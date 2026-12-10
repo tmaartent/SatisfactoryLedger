@@ -4,6 +4,9 @@ import { LegProblem } from '../../api/models/leg-problem';
 import { StopResponse } from '../../api/models/stop-response';
 import { TrackResponse } from '../../api/models/track-response';
 import { TrainResponse } from '../../api/models/train-response';
+import { TrainRiskKindResponse } from '../../api/models/train-risk-kind-response';
+import { TrainRiskResponse } from '../../api/models/train-risk-response';
+import { TrainRiskSite } from '../../api/models/train-risk-site';
 import { VehicleResponse } from '../../api/models/vehicle-response';
 import { trainColour } from './rail-layer';
 import { trainName } from './train-name';
@@ -18,6 +21,22 @@ const whyNotPredicted: Record<LegProblem, string> = {
 };
 const PixelsPerMetre = 3;
 
+const siteTitles: Record<TrainRiskSite, string> = {
+  train: 'The train',
+  station: 'Train station',
+};
+
+function firstRiskAlong(
+  train: TrainResponse,
+  titleOf: (risk: TrainRiskResponse) => string,
+): RouteFocus | null {
+  for (const track of train.legs.flatMap((leg) => leg.tracks)) {
+    const risk = train.risks.find((risk) => risk.tracks.includes(track));
+    if (risk) return { track, why: `the first risk: ${titleOf(risk)}` };
+  }
+  return null;
+}
+
 @Component({
   selector: 'app-trains-tab',
   templateUrl: './trains-tab.html',
@@ -26,6 +45,7 @@ const PixelsPerMetre = 3;
 export class TrainsTab {
   readonly trains = input.required<TrainResponse[]>();
   readonly tracks = input.required<TrackResponse[]>();
+  readonly riskKinds = input<TrainRiskKindResponse[]>([]);
   readonly focus = input<RouteFocus | null>(null);
   readonly chosen = model<string | null>(null);
 
@@ -33,11 +53,29 @@ export class TrainsTab {
     () => this.trains().find((train) => train.id === this.chosen()) ?? null,
   );
 
+  protected readonly notChecked = computed(
+    () => this.riskKinds().find((kind) => !kind.checked)?.notCheckedBecause ?? null,
+  );
+
+  protected readonly shownRisks = computed(() => {
+    const order = this.riskKinds().map((kind) => kind.kind);
+    return [...(this.shown()?.risks ?? [])].sort(
+      (a, b) => order.indexOf(a.kind) - order.indexOf(b.kind),
+    );
+  });
+
   protected readonly window = linkedSignal<
     { train: TrainResponse | null; tracks: TrackResponse[]; focus: RouteFocus | null },
     RouteWindow | null
   >({
-    source: () => ({ train: this.shown(), tracks: this.tracks(), focus: this.focus() }),
+    source: () => {
+      const train = this.shown();
+      return {
+        train,
+        tracks: this.tracks(),
+        focus: this.focus() ?? (train ? firstRiskAlong(train, (risk) => this.titleOf(risk)) : null),
+      };
+    },
     computation: ({ train, tracks, focus }, previous) =>
       train
         ? routeWindow(
@@ -64,6 +102,21 @@ export class TrainsTab {
   }
 
   protected readonly whyNotPredicted = whyNotPredicted;
+
+  protected titleOf(risk: TrainRiskResponse): string {
+    return this.riskKinds().find((kind) => kind.kind === risk.kind)?.title ?? risk.kind;
+  }
+
+  protected summaryOf(risk: TrainRiskResponse): string {
+    return this.riskKinds().find((kind) => kind.kind === risk.kind)?.summary ?? '';
+  }
+
+  protected place(risk: TrainRiskResponse): string {
+    const site = siteTitles[risk.site];
+    if (!risk.position) return site;
+    const at = (metres: number) => Math.round(metres).toLocaleString('en-US');
+    return `${site} at ${at(risk.position.x)}, ${at(risk.position.y)}`;
+  }
 
   protected stopName(stop: StopResponse | null): string {
     return stop?.name ?? 'a stop no longer built';

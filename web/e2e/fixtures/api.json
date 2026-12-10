@@ -21345,7 +21345,39 @@
         ],
         "bufferStops": [],
         "switches": [],
-        "trains": []
+        "trains": [],
+        "trainRiskKinds": [
+          {
+            "kind": "noPath",
+            "title": "No path",
+            "summary": "\"No path\" / \"Station unreachable\": no track leads from the stop before to this stop the way the train can drive, so it stops. A train with one locomotive can't turn round at a dead-end station. Join the track, add a turning loop, or put a second locomotive at the other end, facing out.",
+            "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
+            "order": "trainErrors",
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "stationUnreachableWithSignals",
+            "title": "Station unreachable with signals",
+            "summary": "\"Station unreachable with signals\": the only way to this stop passes a signal from behind, which a train may not do. Turn that signal round, or make it two-way.",
+            "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
+            "order": "trainErrors",
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "invalidLocomotivePlacement",
+            "title": "Invalid locomotive placement",
+            "summary": "\"Invalid locomotive placement\": neither end of the train is a locomotive facing away from the rest of it, so it can't drive itself. Put a locomotive at the front, facing forwards.",
+            "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
+            "order": "trainErrors",
+            "checked": true,
+            "notCheckedBecause": null
+          }
+        ]
       }
     },
     "GET /api/v1/world/snapshots/01a25715-09b6-774f-b409-27b09b680643": {
@@ -90068,7 +90100,39 @@
         ],
         "bufferStops": [],
         "switches": [],
-        "trains": []
+        "trains": [],
+        "trainRiskKinds": [
+          {
+            "kind": "noPath",
+            "title": "No path",
+            "summary": "\"No path\" / \"Station unreachable\": no track leads from the stop before to this stop the way the train can drive, so it stops. A train with one locomotive can't turn round at a dead-end station. Join the track, add a turning loop, or put a second locomotive at the other end, facing out.",
+            "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
+            "order": "trainErrors",
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "stationUnreachableWithSignals",
+            "title": "Station unreachable with signals",
+            "summary": "\"Station unreachable with signals\": the only way to this stop passes a signal from behind, which a train may not do. Turn that signal round, or make it two-way.",
+            "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
+            "order": "trainErrors",
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "invalidLocomotivePlacement",
+            "title": "Invalid locomotive placement",
+            "summary": "\"Invalid locomotive placement\": neither end of the train is a locomotive facing away from the rest of it, so it can't drive itself. Put a locomotive at the front, facing forwards.",
+            "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
+            "order": "trainErrors",
+            "checked": true,
+            "notCheckedBecause": null
+          }
+        ]
       }
     }
   }

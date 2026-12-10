@@ -1361,7 +1361,7 @@
           "World"
         ],
         "summary": "A snapshot's rail layout, as the world map draws it",
-        "description": "Every track with its curve, its length, the rail network and the block it belongs to and whether that is a path block, every signal with its kind, where it stands and the way it faces, every train station with its name and its platforms in their row, every buffer stop with the way the track end it closes runs out, every switch, and every train with its vehicles, its timetable stops, its route predicted leg by leg (the tracks and blocks in order) and the legs it has no route for, with why, worked out on request from the stored snapshot. Positions and tangents are in metres. A snapshot imported before rails were read doesn't hold the rails, and answers so with no tracks and nothing on them.",
+        "description": "Every track with its curve, its length, the rail network and the block it belongs to and whether that is a path block, every signal with its kind, where it stands and the way it faces, every train station with its name and its platforms in their row, every buffer stop with the way the track end it closes runs out, every switch, and every train with its vehicles, its timetable stops, its route predicted leg by leg (the tracks and blocks in order), the legs it has no route for, with why, and its risks with their count, and every train risk kind with its title, summary, source and order, and whether it was checked, worked out on request from the stored snapshot. A snapshot read before trains were read answers every train risk kind not checked, with why. Positions and tangents are in metres. A snapshot imported before rails were read doesn't hold the rails, and answers so with no tracks and nothing on them.",
         "operationId": "GetRails",
         "parameters": [
           {
@@ -4464,7 +4464,8 @@
           "stations",
           "bufferStops",
           "switches",
-          "trains"
+          "trains",
+          "trainRiskKinds"
         ],
         "type": "object",
         "properties": {
@@ -4505,6 +4506,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TrainResponse"
+            }
+          },
+          "trainRiskKinds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrainRiskKindResponse"
             }
           }
         }
@@ -5216,7 +5223,9 @@
           "vehicles",
           "stops",
           "legs",
-          "unpredictableLegs"
+          "unpredictableLegs",
+          "risks",
+          "riskCount"
         ],
         "type": "object",
         "properties": {
@@ -5256,8 +5265,154 @@
             "items": {
               "$ref": "#/components/schemas/UnpredictableLegResponse"
             }
+          },
+          "risks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrainRiskResponse"
+            }
+          },
+          "riskCount": {
+            "type": "integer",
+            "format": "int32"
           }
         }
+      },
+      "TrainRiskKind": {
+        "enum": [
+          "noPath",
+          "stationUnreachableWithSignals",
+          "invalidLocomotivePlacement"
+        ]
+      },
+      "TrainRiskKindResponse": {
+        "required": [
+          "kind",
+          "title",
+          "summary",
+          "source",
+          "sourceUrl",
+          "order",
+          "checked",
+          "notCheckedBecause"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/TrainRiskKind"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "order": {
+            "$ref": "#/components/schemas/TrainRiskOrder"
+          },
+          "checked": {
+            "type": "boolean"
+          },
+          "notCheckedBecause": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "TrainRiskOrder": {
+        "enum": [
+          "trainErrors",
+          "canLock",
+          "worksBadly",
+          "minor"
+        ]
+      },
+      "TrainRiskResponse": {
+        "required": [
+          "kind",
+          "trains",
+          "from",
+          "to",
+          "site",
+          "sitsAt",
+          "tracks",
+          "position",
+          "numbers"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/TrainRiskKind"
+          },
+          "trains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "from": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StopResponse"
+              }
+            ]
+          },
+          "to": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StopResponse"
+              }
+            ]
+          },
+          "site": {
+            "$ref": "#/components/schemas/TrainRiskSite"
+          },
+          "sitsAt": {
+            "type": "string"
+          },
+          "tracks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "position": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DesignRiskPosition"
+              }
+            ]
+          },
+          "numbers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DesignRiskNumber"
+            }
+          }
+        }
+      },
+      "TrainRiskSite": {
+        "enum": [
+          "train",
+          "station"
+        ]
       },
       "TransportForm": {
         "enum": [

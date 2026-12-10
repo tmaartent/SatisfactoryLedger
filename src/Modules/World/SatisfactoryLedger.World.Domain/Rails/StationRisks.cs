@@ -28,7 +28,7 @@ internal static class StationRisks
         }
     }
 
-    private static IEnumerable<TrackEnd> EndsReachedFrom(RailLayout layout, HashSet<(TrackEnd Leaving, TrackEnd Entering)> fromBehind, TrackEnd start) =>
+    internal static IEnumerable<TrackEnd> EndsReachedFrom(RailLayout layout, HashSet<(TrackEnd Leaving, TrackEnd Entering)> fromBehind, TrackEnd start) =>
         Flood(start, entered => layout.JoinedTo(entered.Opposite).Where(into => !fromBehind.Contains((entered.Opposite, into))));
 
     private static IEnumerable<TrackEnd> EndsLeadingTo(RailLayout layout, HashSet<(TrackEnd Leaving, TrackEnd Entering)> fromBehind, TrackEnd goal) =>

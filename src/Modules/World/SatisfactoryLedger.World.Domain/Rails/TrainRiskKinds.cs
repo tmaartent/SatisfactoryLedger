@@ -1,0 +1,38 @@
+namespace SatisfactoryLedger.World.Domain.Rails;
+
+public static class TrainRiskKinds
+{
+    public const string NotCheckedWithoutTrains = "The snapshot was read before trains were read: import the save again to check this.";
+
+    private const string GameError = "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)";
+
+    private static readonly Uri GameErrorLink = Wiki("Electric_Locomotive", "Automation");
+
+    public static IReadOnlyList<TrainRiskKind> InOrder { get; } =
+        [.. Enum.GetValues<TrainRiskKind>().OrderBy(kind => Of(kind).Order).ThenBy(kind => kind)];
+
+    public static TrainRiskKindRow Of(TrainRiskKind kind) => kind switch
+    {
+        TrainRiskKind.NoPath => new(
+            "No path",
+            "\"No path\" / \"Station unreachable\": no track leads from the stop before to this stop the way the train can drive, so it stops. A train with one locomotive can't turn round at a dead-end station. Join the track, add a turning loop, or put a second locomotive at the other end, facing out.",
+            GameError,
+            TrainRiskOrder.TrainErrors,
+            GameErrorLink),
+        TrainRiskKind.StationUnreachableWithSignals => new(
+            "Station unreachable with signals",
+            "\"Station unreachable with signals\": the only way to this stop passes a signal from behind, which a train may not do. Turn that signal round, or make it two-way.",
+            GameError,
+            TrainRiskOrder.TrainErrors,
+            GameErrorLink),
+        TrainRiskKind.InvalidLocomotivePlacement => new(
+            "Invalid locomotive placement",
+            "\"Invalid locomotive placement\": neither end of the train is a locomotive facing away from the rest of it, so it can't drive itself. Put a locomotive at the front, facing forwards.",
+            GameError,
+            TrainRiskOrder.TrainErrors,
+            GameErrorLink),
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A train risk kind without its row."),
+    };
+
+    private static Uri Wiki(string page, string section) => new($"https://satisfactory.wiki.gg/wiki/{page}#{section}");
+}

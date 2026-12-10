@@ -50,6 +50,38 @@
     border-radius: 50%;
     background: var(--train);
   }
+
+  .risk-count {
+    min-width: 20px;
+    margin-left: auto;
+    padding: 0 6px;
+    border-radius: 10px;
+    background: var(--mat-sys-error);
+    color: var(--mat-sys-on-error);
+    font: var(--mat-sys-label-small);
+    line-height: 18px;
+    text-align: center;
+
+    &.none {
+      background: none;
+      color: var(--mat-sys-on-surface-variant);
+    }
+  }
+}
+
+.risks {
+  p {
+    margin: 4px 0;
+  }
+
+  ol {
+    margin: 0;
+    padding-left: 22px;
+  }
+
+  li {
+    margin: 2px 0;
+  }
 }
 
 h3 {
