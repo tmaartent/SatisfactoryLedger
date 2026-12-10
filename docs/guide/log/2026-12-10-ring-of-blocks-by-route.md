@@ -42,7 +42,11 @@ With the first round, the owner's world went from 133 rings to 11. The owner fou
 | *ring of blocks* | Train Signals: Advanced description |
 | *path signal where a block signal would do* | Train Signals: Path Signal (unchanged, capital S in the link) |
 
-Files: `src/Modules/World/SatisfactoryLedger.World.Domain/Rails/StructuralDeadlocks.cs`, `RailDesignRiskKinds.cs`, `RailDesignRisks.cs`, `PointInMetres.cs`; `web/src/app/world/rails/rail-design-tab.ts`, `rail-design-tab.html`; `web/e2e/rail-design.spec.ts`, `web/e2e/fixtures/api.json` (the kind's summary only: neither recorded world has a ring); `docs/domain/business-rules.md`, `GLOSSARY.md`. Tests: `World.Domain.Tests/Rails/StructuralDeadlockTests.cs`, `RailDesignRisksTests.cs`, `rail-design-tab.spec.ts`.
+## Fifth round: spare pieces leave the layout
+
+The owner found the two *no exit signal* risks false too. Both blocks are a single track, and both tracks are spare pieces from the second round: the signal at the switch guards the line and observes both the line onward and the spare piece, so the spare piece is a block of its own with no way out. Rather than teach each rule about spare pieces, `RailLayout`'s constructor now leaves them out before anything else (`SparePieces.Of`, the geometry that was in `RailDesignRisks`): their tracks, their joins and their ends in signals go, so they are in no block and no rule sees them; the dead-end rule lost its exception. BR-A26 and the glossary (*Spare piece*) say so. Tests: `A_signal_at_the_switch_onto_a_spare_piece_puts_it_in_no_block_and_in_no_risk`; `RailsTests`' switch fixture had a branch lying exactly on top of the other track (a spare piece by this rule), so its branch now leaves at an angle. A throwaway test confirmed both test worlds' recorded rails and rail-risk answers still equal what is computed.
+
+Files: `src/Modules/World/SatisfactoryLedger.World.Domain/Rails/StructuralDeadlocks.cs`, `RailDesignRiskKinds.cs`, `RailDesignRisks.cs`, `PointInMetres.cs`, `SparePieces.cs`, `RailLayout.cs`; `web/src/app/world/rails/rail-design-tab.ts`, `rail-design-tab.html`; `web/e2e/rail-design.spec.ts`, `web/e2e/fixtures/api.json` (the kind's summary only: neither recorded world has a ring); `docs/domain/business-rules.md`, `GLOSSARY.md`. Tests: `World.Domain.Tests/Rails/StructuralDeadlockTests.cs`, `RailDesignRisksTests.cs`, `rail-design-tab.spec.ts`.
 
 ## .NET points worth noticing
 

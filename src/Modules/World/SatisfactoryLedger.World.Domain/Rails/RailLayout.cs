@@ -24,6 +24,15 @@ public sealed class RailLayout
         IReadOnlyCollection<BufferStop> bufferStops,
         IReadOnlyCollection<Train> trains)
     {
+        HashSet<BuildableId> spare = SparePieces.Of(tracks, joins, bufferStops);
+        if (spare.Count > 0)
+        {
+            bool Kept(TrackEnd end) => !spare.Contains(end.Track);
+            tracks = [.. tracks.Where(track => !spare.Contains(track.Id))];
+            joins = [.. joins.Where(join => Kept(join.A) && Kept(join.B))];
+            signals = [.. signals.Select(signal => signal with { Guarded = [.. signal.Guarded.Where(Kept)], Observed = [.. signal.Observed.Where(Kept)] })];
+        }
+
         byId = tracks.ToDictionary(track => track.Id);
         this.joins = joins;
         joinedTo = joins

@@ -6,8 +6,6 @@ public static class RailDesignRisks
 {
     private const double NotJoinedWithinMetres = 1;
 
-    private const double LyingOnATrackWithinMetres = 2;
-
     public static RailDesignRiskReport Find(RailLayout layout)
     {
         Dictionary<RailDesignRiskKind, int> rank = RailDesignRiskKinds.InOrder
@@ -47,23 +45,9 @@ public static class RailDesignRisks
                 [new DesignRiskNumber("gap", Metres: pair.Gap)]);
         }
 
-        Dictionary<BuildableId, Track> tracks = layout.Tracks.ToDictionary(track => track.Id);
-        foreach ((TrackEnd end, PointInMetres at) in open.Where(end => !paired.Contains(end.End) && !LiesOnAnotherTrack(layout, tracks[end.End.Track])))
+        foreach ((TrackEnd end, PointInMetres at) in open.Where(end => !paired.Contains(end.End)))
         {
             yield return RailDesignRisk.Found(RailDesignRiskKind.DeadEnd, RailRiskSite.TrackEnd, end.Track, [end.Track], at);
         }
-    }
-
-    private static bool LiesOnAnotherTrack(RailLayout layout, Track track)
-    {
-        IReadOnlyList<PointInMetres> line = track.Polyline();
-        List<List<(PointInMetres From, PointInMetres To)>> near =
-        [
-            .. layout.Tracks
-                .Where(other => other.Id != track.Id)
-                .Select(other => other.Polyline().Zip(other.Polyline().Skip(1)).ToList())
-                .Where(pieces => pieces.Any(piece => line[0].DistanceToSegment(piece.First, piece.Second) <= track.LengthMetres + LyingOnATrackWithinMetres)),
-        ];
-        return near.Count > 0 && line.All(point => near.Any(pieces => pieces.Any(piece => point.DistanceToSegment(piece.From, piece.To) <= LyingOnATrackWithinMetres)));
     }
 }

@@ -203,7 +203,7 @@ A track end joined to more than one track.
 The building that closes a track end.
 
 **Dead end** (of track):
-A track end joined to nothing and closed by no **buffer stop**, on a track that doesn't lie on other track along its whole length (a spare piece under the line is no dead end). A design risk, not a part. Two such ends within 1 m of each other are one risk, **not joined**, instead of two dead ends.
+A track end joined to nothing and closed by no **buffer stop**. A design risk, not a part. Two such ends within 1 m of each other are one risk, **not joined**, instead of two dead ends.
 
 **Junction**:
 Where tracks split, join or cross.
@@ -232,6 +232,10 @@ _Avoid_: loop (the flow's), roundabout
 
 **Two-way track**:
 Track a train may run either way: signals face both ways along it, or there are none. A point is signalled both ways when a signal faces each way there; the save's two-way mark on a signal alone doesn't make it so.
+
+**Spare piece** (of track):
+A track with an end joined to nothing that lies on other track along its whole length, within 2 m: a piece a blueprint leaves under the line at a switch. You can't see it in the game and no train drives onto it, so the rail layout leaves it out: it is in no block and no rule sees it.
+_Avoid_: stub, leftover
 
 **Run of track**:
 **Tracks** joined end to end between **switches**, or between a switch and a track end joined to nothing: a train on it can only go on or come back. *Two-way track signalled one way* and *two-way track split into blocks* look at one run at a time.
