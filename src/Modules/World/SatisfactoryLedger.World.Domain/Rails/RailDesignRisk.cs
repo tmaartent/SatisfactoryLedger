@@ -7,6 +7,7 @@ public sealed record RailDesignRisk(
     RailRiskSite Site,
     BuildableId SitsAt,
     IReadOnlyList<BuildableId> Tracks,
+    IReadOnlyList<BuildableId> SignalsInError,
     IReadOnlyList<DesignRiskNumber> Numbers,
     PointInMetres Place,
     bool Unused);

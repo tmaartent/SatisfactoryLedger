@@ -24,6 +24,29 @@ public class RailDesignRiskKindsTests
         Assert.Equal(RailDesignRiskOrder.StopsTrains, RailDesignRiskKinds.Of(kind).Order);
     }
 
+    [Theory]
+    [InlineData(RailDesignRiskKind.NoExitSignal, "Block has no exit signal")]
+    [InlineData(RailDesignRiskKind.SignalLoopsIntoItself, "Signal loops into itself")]
+    [InlineData(RailDesignRiskKind.MixedEntrySignals, "Block has conflicting entry signal types")]
+    [InlineData(RailDesignRiskKind.StationInAPathBlock, "Path block cannot contain stations")]
+    [InlineData(RailDesignRiskKind.SignalOnNoTrack, "Signal has missing connections")]
+    public void A_signal_error_quotes_the_games_wording_and_stops_trains(RailDesignRiskKind kind, string wording)
+    {
+        RailDesignRiskKindRow row = RailDesignRiskKinds.Of(kind);
+
+        Assert.StartsWith($"\"{wording}\"", row.Summary, StringComparison.Ordinal);
+        Assert.Equal(RailDesignRiskOrder.StopsTrains, row.Order);
+        Assert.StartsWith("The game's signal error", row.Source, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_games_signal_errors_come_first()
+    {
+        Assert.Equal(
+            [RailDesignRiskKind.NoExitSignal, RailDesignRiskKind.SignalLoopsIntoItself, RailDesignRiskKind.MixedEntrySignals, RailDesignRiskKind.StationInAPathBlock, RailDesignRiskKind.SignalOnNoTrack],
+            RailDesignRiskKinds.InOrder.Take(5));
+    }
+
     [Fact]
     public void Every_kind_is_listed_once_in_order()
     {

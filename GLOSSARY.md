@@ -223,7 +223,8 @@ The track between signals: a train enters it only when no other train is in it. 
 A **block** a **path signal** lets trains into.
 
 **Signal error**:
-What the game shows on every signal into a **block** it judges wrong: *no exit signal*, *contains loop*, *mixed entry signals*, *contains station*, or a signal with *missing connections*. Trains stop at a signal in error. The save doesn't keep it, so we work it out; each is a design risk.
+What the game shows on every signal into a **block** it judges wrong: "Block has no exit signal", "Signal loops into itself", "Block has conflicting entry signal types", "Path block cannot contain stations", or, on the signal itself, "Signal has missing connections". Trains stop at a signal in error. The save doesn't keep it, so we work it out; each is a design risk (*no exit signal*, *signal loops into itself*, *mixed entry signals*, *station in a path block*, *signal on no track*), and a signal in error is drawn red on the map.
+An **entry signal** of a block observes a track end in it and guards one on a track; an **exit signal** guards a track end in it and observes one on a track.
 
 **Ring of blocks**:
 **Blocks**, each leading into the next, that come back to the first. Only blocks a train can stop in count, not **path blocks**.

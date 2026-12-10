@@ -20,6 +20,7 @@ internal static class SnapshotRailDesignRisks
                     risk.Site,
                     risk.SitsAt.Id,
                     [.. risk.Tracks.Select(track => track.Id)],
+                    [.. risk.SignalsInError.Select(signal => signal.Id)],
                     new DesignRiskPosition(
                         Math.Round(risk.Place.X, DecimalsOfACentimetre),
                         Math.Round(risk.Place.Y, DecimalsOfACentimetre),

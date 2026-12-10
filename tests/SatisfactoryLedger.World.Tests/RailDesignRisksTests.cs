@@ -56,6 +56,47 @@ public class RailDesignRisksTests
             (kind.Checked, kind.Count, kind.NotCheckedBecause)));
     }
 
+    [Fact]
+    public void A_signal_error_is_answered_with_the_signals_into_its_block_to_draw_red()
+    {
+        RailDesignRiskResponse risk = Assert.Single(SnapshotRailDesignRisks.For(WithNoExitSignal()).Risks);
+
+        Assert.Equal((RailDesignRiskKind.NoExitSignal, RailRiskSite.Block, "signal", 50.0), (risk.Kind, risk.Site, risk.SitsAt, risk.Position.X));
+        Assert.Equal(["beyond"], risk.Tracks);
+        Assert.Equal(["signal", "signal 2"], risk.SignalsInError);
+    }
+
+    [Fact]
+    public void Risks_that_are_no_signal_errors_have_no_signals_to_draw_red()
+    {
+        RailDesignRiskResponse risk = Assert.Single(SnapshotRailDesignRisks.For(WithADeadEnd()).Risks);
+
+        Assert.Empty(risk.SignalsInError);
+    }
+
+    private static SnapshotDocument WithNoExitSignal()
+    {
+        TrackEnd approach = new(BuildableId.Of("approach"), 1);
+        TrackEnd beyond = new(BuildableId.Of("beyond"), 0);
+        TrackEnd beyondsFarEnd = new(BuildableId.Of("beyond"), 1);
+        TrackEnd further = new(BuildableId.Of("further"), 0);
+        return WithRails(new SavedRails(
+            [Straight("approach", 0, 50), Straight("beyond", 50, 150), Straight("further", 150, 200)],
+            [new TrackJoin(approach, beyond), new TrackJoin(beyondsFarEnd, further)])
+        {
+            Signals =
+            [
+                new Signal(BuildableId.Of("signal"), SignalKind.Block, [approach], [beyond], IsTwoWay: false),
+                new Signal(BuildableId.Of("signal 2"), SignalKind.Block, [further], [beyondsFarEnd], IsTwoWay: false),
+            ],
+            BufferStops =
+            [
+                new BufferStop(BuildableId.Of("west stop"), new TrackEnd(BuildableId.Of("approach"), 0)),
+                new BufferStop(BuildableId.Of("east stop"), new TrackEnd(BuildableId.Of("further"), 1)),
+            ],
+        });
+    }
+
     private static SnapshotDocument WithADeadEnd() => WithRails(new SavedRails(
         [Straight("main", 0, 50), Straight("side", 50, 120)],
         [new TrackJoin(new TrackEnd(BuildableId.Of("main"), 1), new TrackEnd(BuildableId.Of("side"), 0))])

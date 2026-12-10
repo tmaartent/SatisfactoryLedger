@@ -57,6 +57,12 @@ internal sealed class RailLayoutBuilder
         return this;
     }
 
+    public RailLayoutBuilder Signal(string id, SignalKind kind, TrackEnd[] guarded, TrackEnd[] observed)
+    {
+        signals.Add(new Signal(BuildableId.Of(id), kind, guarded, observed, IsTwoWay: false));
+        return this;
+    }
+
     public RailLayoutBuilder Station(string name, string track, params (string Id, PlatformKind Kind, string Track)[] platforms)
     {
         PointInMetres facing = new(1, 0, 0);
