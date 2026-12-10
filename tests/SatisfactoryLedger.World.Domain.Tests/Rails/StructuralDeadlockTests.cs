@@ -21,6 +21,23 @@ public class StructuralDeadlockTests
     }
 
     [Fact]
+    public void A_two_way_track_split_into_blocks_sits_at_its_first_entry_signal_not_at_a_signal_facing_out()
+    {
+        RailLayout layout = new RailLayoutBuilder()
+            .Track("west").Track("middle").Track("east").Line("west", "middle", "east")
+            .Signal("s1", SignalKind.Block, "middle", "west")
+            .Signal("s2", SignalKind.Block, "west", "middle")
+            .Signal("s3", SignalKind.Block, "middle", "east")
+            .Signal("s4", SignalKind.Block, "east", "middle")
+            .BufferStop("west stop", "west", 0).BufferStop("east stop", "east", 1)
+            .Build();
+
+        RailDesignRisk risk = Assert.Single(RailDesignRisks.Find(layout).Risks);
+
+        Assert.Equal(("s2", new PointInMetres(100, 0, 0)), (risk.SitsAt.Id, risk.Place));
+    }
+
+    [Fact]
     public void A_two_way_stretch_split_only_by_path_signals_is_fine()
     {
         RailLayout layout = TwoWayStretch(SignalKind.Path, SignalKind.Path);

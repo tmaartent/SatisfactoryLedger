@@ -9,7 +9,7 @@ internal sealed record RailDesignRiskResponse(
     string SitsAt,
     IReadOnlyList<string> Tracks,
     IReadOnlyList<string> SignalsInError,
-    DesignRiskPosition Position,
+    DesignRiskPosition? Position,
     IReadOnlyList<DesignRiskNumber> Numbers,
     bool Unused,
     IReadOnlyList<string> Trains);

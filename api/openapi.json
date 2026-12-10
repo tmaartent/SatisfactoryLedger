@@ -4389,7 +4389,14 @@
             }
           },
           "position": {
-            "$ref": "#/components/schemas/DesignRiskPosition"
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DesignRiskPosition"
+              }
+            ]
           },
           "numbers": {
             "type": "array",

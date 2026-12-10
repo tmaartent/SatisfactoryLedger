@@ -9,14 +9,14 @@ internal static class StructuralDeadlocks
     public static IEnumerable<RailDesignRisk> Of(RailLayout layout)
     {
         Dictionary<BuildableId, Track> tracks = layout.Tracks.ToDictionary(track => track.Id);
-        List<Signal> onTrack = SignalErrors.OnTrack(layout);
+        List<Signal> onTrack = Signalling.OnTrack(layout);
         return TwoWayTrackSplitIntoBlocks(layout, tracks, onTrack).Concat(RingsOfBlocks(layout, tracks, onTrack));
     }
 
     private static IEnumerable<RailDesignRisk> TwoWayTrackSplitIntoBlocks(RailLayout layout, Dictionary<BuildableId, Track> tracks, List<Signal> onTrack)
     {
-        Dictionary<BuildableId, int> runOf = SignalPatterns.RunsBetweenSwitches(layout);
-        foreach (var run in SignalPatterns.PointsOnRuns(onTrack, runOf).GroupBy(point => point.Run).Where(run => run.Any(point => point.BothWays)))
+        Dictionary<BuildableId, int> runOf = Signalling.RunsBetweenSwitches(layout);
+        foreach (IGrouping<int, SignalPoint> run in Signalling.PointsOnRuns(onTrack, runOf).Where(run => run.Any(point => point.BothWays)))
         {
             List<Track> stretch = [.. runOf.Where(entry => entry.Value == run.Key).Select(entry => tracks[entry.Key])];
             int blocks = stretch.Select(layout.BlockOf).Distinct().Count(block => !block.IsPathBlock);
@@ -25,23 +25,23 @@ internal static class StructuralDeadlocks
                 continue;
             }
 
-            Signal first = run.SelectMany(point => point.Signals).Select(signal => signal.Signal).MinBy(signal => signal.Id.Id, StringComparer.Ordinal)!;
-            yield return new RailDesignRisk(
+            List<Signal> entries = Signalling.EntriesOfRun(layout, onTrack, [.. stretch.Select(track => track.Id)]);
+            Signal first = (entries.Count > 0 ? entries : run.SelectMany(point => point.Signals).Select(signal => signal.Signal)).MinBy(signal => signal.Id.Id, StringComparer.Ordinal)!;
+            yield return RailDesignRisk.Found(
                 RailDesignRiskKind.TwoWayTrackSplitIntoBlocks,
                 RailRiskSite.Stretch,
                 first.Id,
                 [.. stretch.Select(track => track.Id)],
-                [],
-                [new DesignRiskNumber("blocks", Count: blocks), new DesignRiskNumber("length", Metres: stretch.Sum(track => track.LengthMetres))],
                 layout.FacingOf(first)!.At,
-                Unused: false);
+                [new DesignRiskNumber("blocks", Count: blocks), new DesignRiskNumber("length", Metres: stretch.Sum(track => track.LengthMetres))]);
         }
     }
 
     private static IEnumerable<RailDesignRisk> RingsOfBlocks(RailLayout layout, Dictionary<BuildableId, Track> tracks, List<Signal> onTrack)
     {
         Block Into(Signal signal) => layout.BlockOf(tracks[signal.Observed.First(end => tracks.ContainsKey(end.Track)).Track]);
-        Dictionary<Signal, List<Signal>> next = onTrack.ToDictionary(signal => signal, signal => NextSignals(layout, onTrack, signal));
+        HashSet<(TrackEnd Leaving, TrackEnd Entering)> fromBehind = Signalling.PassedFromBehind(onTrack);
+        Dictionary<Signal, List<Signal>> next = onTrack.ToDictionary(signal => signal, signal => NextSignals(layout, onTrack, fromBehind, signal));
         HashSet<string> reported = [];
         foreach (Signal start in onTrack.Where(signal => !Into(signal).IsPathBlock))
         {
@@ -60,22 +60,20 @@ internal static class StructuralDeadlocks
                 continue;
             }
 
-            yield return new RailDesignRisk(
+            yield return RailDesignRisk.Found(
                 RailDesignRiskKind.RingOfBlocks,
                 RailRiskSite.Stretch,
                 first.Id,
                 [.. blocks.SelectMany(block => block.Tracks).Select(track => track.Id).Distinct()],
-                [],
-                [new DesignRiskNumber("blocks", Count: stoppable), new DesignRiskNumber("trains", Count: trains.Count)],
                 layout.FacingOf(first)!.At,
-                Unused: false)
+                [new DesignRiskNumber("blocks", Count: stoppable), new DesignRiskNumber("trains", Count: trains.Count)]) with
             {
                 Trains = trains,
             };
         }
     }
 
-    private static List<Signal> NextSignals(RailLayout layout, List<Signal> onTrack, Signal from)
+    private static List<Signal> NextSignals(RailLayout layout, List<Signal> onTrack, HashSet<(TrackEnd Leaving, TrackEnd Entering)> fromBehind, Signal from)
     {
         HashSet<Signal> found = [];
         HashSet<TrackEnd> entered = [];
@@ -87,7 +85,7 @@ internal static class StructuralDeadlocks
                 continue;
             }
 
-            TrackEnd leaving = into with { Index = 1 - into.Index };
+            TrackEnd leaving = into.Opposite;
             foreach (TrackEnd joined in layout.JoinedTo(leaving))
             {
                 List<Signal> passed = [.. onTrack.Where(signal => signal.Guarded.Contains(leaving) && signal.Observed.Contains(joined))];
@@ -95,7 +93,7 @@ internal static class StructuralDeadlocks
                 {
                     found.UnionWith(passed);
                 }
-                else if (!onTrack.Any(signal => !signal.IsTwoWay && signal.Guarded.Contains(joined) && signal.Observed.Contains(leaving)))
+                else if (!fromBehind.Contains((leaving, joined)))
                 {
                     next.Enqueue(joined);
                 }

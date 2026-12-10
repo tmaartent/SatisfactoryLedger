@@ -29,7 +29,7 @@ public sealed record Track(BuildableId Id, IReadOnlyList<CurvePoint> Curve)
             for (int step = 1; step <= StepsPerBend; step++)
             {
                 PointInMetres next = Along(curve[i], curve[i + 1], (double)step / StepsPerBend);
-                length += Math.Sqrt(Math.Pow(next.X - previous.X, 2) + Math.Pow(next.Y - previous.Y, 2) + Math.Pow(next.Z - previous.Z, 2));
+                length += previous.DistanceTo(next);
                 previous = next;
             }
         }
