@@ -118,6 +118,8 @@ public sealed class RailLayout
 
     public bool IsJoined(TrackEnd end) => joinedTo.Contains(end);
 
+    public IEnumerable<TrackEnd> JoinedTo(TrackEnd end) => joinedTo[end];
+
     public IEnumerable<TrackEnd> JoinedWithinItsBlock(TrackEnd end) => joinedTo[end].Where(joined => !acrossSignals.Contains((end, joined)));
 
     public IReadOnlyDictionary<Block, int> BlockColours(int colours) => Rails.BlockColours.Of(

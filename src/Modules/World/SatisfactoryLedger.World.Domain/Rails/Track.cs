@@ -6,6 +6,20 @@ public sealed record Track(BuildableId Id, IReadOnlyList<CurvePoint> Curve)
 
     public double LengthMetres { get; } = LengthOf(Curve);
 
+    internal IReadOnlyList<PointInMetres> Polyline()
+    {
+        List<PointInMetres> points = Curve.Count > 0 ? [Curve[0].Location] : [];
+        for (int i = 0; i + 1 < Curve.Count; i++)
+        {
+            for (int step = 1; step <= StepsPerBend; step++)
+            {
+                points.Add(Along(Curve[i], Curve[i + 1], (double)step / StepsPerBend));
+            }
+        }
+
+        return points;
+    }
+
     private static double LengthOf(IReadOnlyList<CurvePoint> curve)
     {
         double length = 0;

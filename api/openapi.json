@@ -4293,7 +4293,10 @@
           "stationInAPathBlock",
           "signalOnNoTrack",
           "deadEnd",
-          "trackEndsNotJoined"
+          "trackEndsNotJoined",
+          "twoWayTrackSignalledOneWay",
+          "junctionGuardedByBlockSignals",
+          "pathSignalWhereABlockSignalWouldDo"
         ]
       },
       "RailDesignRiskKindResponse": {

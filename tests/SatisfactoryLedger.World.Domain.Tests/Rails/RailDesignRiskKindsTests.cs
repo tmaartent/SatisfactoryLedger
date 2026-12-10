@@ -25,6 +25,15 @@ public class RailDesignRiskKindsTests
     }
 
     [Theory]
+    [InlineData(RailDesignRiskKind.TwoWayTrackSignalledOneWay, RailDesignRiskOrder.CanLockOrCollide)]
+    [InlineData(RailDesignRiskKind.JunctionGuardedByBlockSignals, RailDesignRiskOrder.CanLockOrCollide)]
+    [InlineData(RailDesignRiskKind.PathSignalWhereABlockSignalWouldDo, RailDesignRiskOrder.Minor)]
+    public void The_signal_patterns_can_lock_or_collide_but_a_needless_path_signal_is_minor(RailDesignRiskKind kind, RailDesignRiskOrder order)
+    {
+        Assert.Equal(order, RailDesignRiskKinds.Of(kind).Order);
+    }
+
+    [Theory]
     [InlineData(RailDesignRiskKind.NoExitSignal, "Block has no exit signal")]
     [InlineData(RailDesignRiskKind.SignalLoopsIntoItself, "Signal loops into itself")]
     [InlineData(RailDesignRiskKind.MixedEntrySignals, "Block has conflicting entry signal types")]

@@ -7,14 +7,10 @@ internal static class SignalErrors
     public static IEnumerable<RailDesignRisk> Of(RailLayout layout)
     {
         HashSet<BuildableId> known = [.. layout.Tracks.Select(track => track.Id)];
-        List<Signal> onTrack = [];
-        foreach (Signal signal in layout.Signals.OrderBy(signal => signal.Id.Id, StringComparer.Ordinal))
+        List<Signal> onTrack = OnTrack(layout);
+        foreach (Signal signal in layout.Signals.Except(onTrack).OrderBy(signal => signal.Id.Id, StringComparer.Ordinal))
         {
-            if (signal.Guarded.Any(end => known.Contains(end.Track)) && signal.Observed.Any(end => known.Contains(end.Track)))
-            {
-                onTrack.Add(signal);
-            }
-            else if (layout.FacingOf(signal) is { } facing)
+            if (layout.FacingOf(signal) is { } facing)
             {
                 yield return new RailDesignRisk(
                     RailDesignRiskKind.SignalOnNoTrack,
@@ -33,7 +29,7 @@ internal static class SignalErrors
         foreach (Block block in layout.Blocks)
         {
             HashSet<BuildableId> tracks = [.. block.Tracks.Select(track => track.Id)];
-            List<Signal> entries = [.. onTrack.Where(signal => signal.Observed.Any(end => tracks.Contains(end.Track)))];
+            List<Signal> entries = EntriesOf(onTrack, tracks);
             if (entries.Count == 0)
             {
                 continue;
@@ -60,12 +56,29 @@ internal static class SignalErrors
                     [new DesignRiskNumber("block signals", Count: entries.Count - pathSignals), new DesignRiskNumber("path signals", Count: pathSignals)]);
             }
 
-            if (block.IsPathBlock && stations.Any(station => tracks.Contains(station.Track) || station.Platforms.Any(platform => tracks.Contains(platform.Track))))
+            if (block.IsPathBlock && HoldsAStation(stations, tracks))
             {
                 yield return InError(layout, RailDesignRiskKind.StationInAPathBlock, block, entries);
             }
         }
     }
+
+    internal static List<Signal> OnTrack(RailLayout layout)
+    {
+        HashSet<BuildableId> known = [.. layout.Tracks.Select(track => track.Id)];
+        return
+        [
+            .. layout.Signals
+                .Where(signal => signal.Guarded.Any(end => known.Contains(end.Track)) && signal.Observed.Any(end => known.Contains(end.Track)))
+                .OrderBy(signal => signal.Id.Id, StringComparer.Ordinal),
+        ];
+    }
+
+    internal static List<Signal> EntriesOf(List<Signal> onTrack, HashSet<BuildableId> blockTracks) =>
+        [.. onTrack.Where(signal => signal.Observed.Any(end => blockTracks.Contains(end.Track)))];
+
+    internal static bool HoldsAStation(List<TrainStation> stations, HashSet<BuildableId> blockTracks) =>
+        stations.Any(station => blockTracks.Contains(station.Track) || station.Platforms.Any(platform => blockTracks.Contains(platform.Track)));
 
     private static bool IsTerminus(RailLayout layout, Block block, HashSet<TrackEnd> closed)
     {

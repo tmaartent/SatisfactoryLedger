@@ -16,6 +16,9 @@ export const railDesignColours: Record<RailDesignRiskKind, string> = {
   signalOnNoTrack: '#6d4c41',
   deadEnd: '#e53935',
   trackEndsNotJoined: '#fb8c00',
+  twoWayTrackSignalledOneWay: '#1e88e5',
+  junctionGuardedByBlockSignals: '#00897b',
+  pathSignalWhereABlockSignalWouldDo: '#757575',
 };
 
 const orderTitles: Record<RailDesignRiskOrder, string> = {

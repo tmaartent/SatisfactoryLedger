@@ -9,4 +9,7 @@ public enum RailDesignRiskKind
     SignalOnNoTrack,
     DeadEnd,
     TrackEndsNotJoined,
+    TwoWayTrackSignalledOneWay,
+    JunctionGuardedByBlockSignals,
+    PathSignalWhereABlockSignalWouldDo,
 }

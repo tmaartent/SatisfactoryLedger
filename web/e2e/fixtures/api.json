@@ -21005,6 +21005,36 @@
             "count": 0,
             "checked": true,
             "notCheckedBecause": null
+          },
+          {
+            "kind": "twoWayTrackSignalledOneWay",
+            "title": "Two-way track signalled one way",
+            "summary": "Signals face both ways elsewhere on this run of track, but here only one way: a train coming the other way passes no signal, so it can run into a train in the block ahead. Pair the signal with one facing the other way.",
+            "source": "Satisfactory Wiki, Train Signals: Bi-directional railways",
+            "order": "canLockOrCollide",
+            "count": 0,
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "junctionGuardedByBlockSignals",
+            "title": "Junction guarded by block signals",
+            "summary": "Two or more block signals lead into a block holding a switch: the game may let a train in at each at once, and they lock or collide at the switch. Make them path signals.",
+            "source": "Satisfactory Wiki, Train Signals: Path signal",
+            "order": "canLockOrCollide",
+            "count": 0,
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "pathSignalWhereABlockSignalWouldDo",
+            "title": "Path signal where a block signal would do",
+            "summary": "A path signal leads into a block with no switch and no crossing track, where a block signal works the same and lets a train wait there. Make it a block signal.",
+            "source": "Satisfactory Wiki, Train Signals: Path signal",
+            "order": "minor",
+            "count": 0,
+            "checked": true,
+            "notCheckedBecause": null
           }
         ]
       }
@@ -89509,6 +89539,36 @@
             "summary": "Two track ends lie within 1 m of each other but aren't joined: the track looks whole, but no train passes. Rebuild one so it snaps to the other.",
             "source": "Satisfactory Wiki, Railway: Building",
             "order": "stopsTrains",
+            "count": 0,
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "twoWayTrackSignalledOneWay",
+            "title": "Two-way track signalled one way",
+            "summary": "Signals face both ways elsewhere on this run of track, but here only one way: a train coming the other way passes no signal, so it can run into a train in the block ahead. Pair the signal with one facing the other way.",
+            "source": "Satisfactory Wiki, Train Signals: Bi-directional railways",
+            "order": "canLockOrCollide",
+            "count": 0,
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "junctionGuardedByBlockSignals",
+            "title": "Junction guarded by block signals",
+            "summary": "Two or more block signals lead into a block holding a switch: the game may let a train in at each at once, and they lock or collide at the switch. Make them path signals.",
+            "source": "Satisfactory Wiki, Train Signals: Path signal",
+            "order": "canLockOrCollide",
+            "count": 0,
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "pathSignalWhereABlockSignalWouldDo",
+            "title": "Path signal where a block signal would do",
+            "summary": "A path signal leads into a block with no switch and no crossing track, where a block signal works the same and lets a train wait there. Make it a block signal.",
+            "source": "Satisfactory Wiki, Train Signals: Path signal",
+            "order": "minor",
             "count": 0,
             "checked": true,
             "notCheckedBecause": null

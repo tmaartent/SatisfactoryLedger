@@ -73,7 +73,7 @@ async function withAPathSignalBeforeTheStation(page: Page): Promise<void> {
 }
 
 test.describe('the Rail design tab (BR-A26)', () => {
-  test("lists the rail design risks in order with a chip and count per kind, folds a kind open, highlights the picked risk's block on the map and draws a signal in error red", async ({
+  test("lists the rail design risks in order, the minor kind last, with a chip and count per kind, folds a kind open, highlights the picked risk's block on the map and draws a signal in error red", async ({
     page,
   }) => {
     await withAPathSignalBeforeTheStation(page);
@@ -92,7 +92,18 @@ test.describe('the Rail design tab (BR-A26)', () => {
       /Signal on no track\s*0/,
       /A dead end\s*2/,
       /Track ends not joined\s*0/,
+      /Two-way track signalled one way\s*0/,
+      /Junction guarded by block signals\s*0/,
+      /Path signal where a block signal would do\s*0/,
     ]);
+    await expect(tab(page).locator('h3')).toHaveText([
+      'Stops trains',
+      'Can lock or collide',
+      'Minor',
+    ]);
+    await expect(tab(page).locator('details').last()).toContainText(
+      'Path signal where a block signal would do',
+    );
     await expect(deadEnd.locator('summary')).toContainText('· 2');
     await expect(kind(page, 'Track ends not joined').locator('summary')).toContainText('· 0');
     await expect(page.locator('.picked-risk')).toHaveCount(0);
