@@ -16,8 +16,10 @@ export const railDesignColours: Record<RailDesignRiskKind, string> = {
   signalOnNoTrack: '#6d4c41',
   deadEnd: '#e53935',
   trackEndsNotJoined: '#fb8c00',
+  stationReachedOnlyBackwards: '#c0ca33',
   twoWayTrackSignalledOneWay: '#1e88e5',
   junctionGuardedByBlockSignals: '#00897b',
+  deadEndStation: '#3949ab',
   pathSignalWhereABlockSignalWouldDo: '#757575',
 };
 
@@ -32,6 +34,7 @@ const siteTitles: Record<RailRiskSite, string> = {
   signal: 'Signal',
   block: 'Block',
   stretch: 'Stretch',
+  station: 'Train station',
 };
 
 interface KindGroup {

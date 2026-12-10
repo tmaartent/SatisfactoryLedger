@@ -11,4 +11,5 @@ internal sealed record RailDesignRiskResponse(
     IReadOnlyList<string> SignalsInError,
     DesignRiskPosition Position,
     IReadOnlyList<DesignRiskNumber> Numbers,
-    bool Unused);
+    bool Unused,
+    IReadOnlyList<string> Trains);

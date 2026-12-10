@@ -74,6 +74,57 @@ public class RailDesignRisksTests
         Assert.Empty(risk.SignalsInError);
     }
 
+    [Fact]
+    public void A_dead_end_station_is_answered_with_the_one_headed_trains_that_stop_there()
+    {
+        RailDesignRiskResponse risk = Assert.Single(SnapshotRailDesignRisks.For(WithADeadEndStation()).Risks);
+
+        Assert.Equal(
+            (RailDesignRiskKind.DeadEndStation, RailRiskSite.Station, "copper hill", 100.0),
+            (risk.Kind, risk.Site, risk.SitsAt, risk.Position.X));
+        Assert.Equal(["Coal Express"], risk.Trains);
+    }
+
+    [Fact]
+    public void The_test_worlds_train_stations_are_reached_through_their_platforms()
+    {
+        Assert.DoesNotContain(
+            SnapshotRailDesignRisks.For(Document).Risks.Concat(SnapshotRailDesignRisks.For(PipeTestWorld.Document).Risks),
+            risk => risk.Kind == RailDesignRiskKind.StationReachedOnlyBackwards);
+    }
+
+    [Fact]
+    public void Risks_that_are_not_about_stations_name_no_trains()
+    {
+        Assert.Empty(Assert.Single(SnapshotRailDesignRisks.For(WithADeadEnd()).Risks).Trains);
+    }
+
+    private static SnapshotDocument WithADeadEndStation()
+    {
+        TrackEnd minesWestEnd = new(BuildableId.Of("mine"), 0);
+        PointInMetres dockedTravellingEast = new(-1, 0, 0);
+        TrainStation Station(string id, string name, string track) => new(BuildableId.Of(id), name, BuildableId.Of(track), dockedTravellingEast, []) { Identifier = BuildableId.Of(id + " identifier") };
+        return WithRails(new SavedRails(
+            [Straight("mine", 0, 100), Straight("stub", 100, 200), Straight("loop", 200, 300)],
+            [
+                new TrackJoin(new TrackEnd(BuildableId.Of("mine"), 1), new TrackEnd(BuildableId.Of("stub"), 0)),
+                new TrackJoin(minesWestEnd, new TrackEnd(BuildableId.Of("loop"), 0)),
+                new TrackJoin(minesWestEnd, new TrackEnd(BuildableId.Of("loop"), 1)),
+            ])
+        {
+            Stations = [Station("coal mine", "Coal Mine", "mine"), Station("copper hill", "Copper Hill", "stub")],
+            BufferStops = [new BufferStop(BuildableId.Of("stop"), new TrackEnd(BuildableId.Of("stub"), 1))],
+            Trains =
+            [
+                new Train(
+                    BuildableId.Of("coal express"),
+                    "Coal Express",
+                    [new Vehicle(BuildableId.Of("locomotive"), VehicleKind.Locomotive, FacesBackwards: false)],
+                    [BuildableId.Of("coal mine identifier"), BuildableId.Of("copper hill identifier")]),
+            ],
+        });
+    }
+
     private static SnapshotDocument WithNoExitSignal()
     {
         TrackEnd approach = new(BuildableId.Of("approach"), 1);

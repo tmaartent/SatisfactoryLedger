@@ -65,13 +65,13 @@ internal sealed class RailLayoutBuilder
 
     public RailLayoutBuilder Station(string name, string track, params (string Id, PlatformKind Kind, string Track)[] platforms)
     {
-        PointInMetres facing = new(1, 0, 0);
+        PointInMetres dockedTravellingEast = new(-1, 0, 0);
         stations.Add(new TrainStation(
             BuildableId.Of(name),
             name,
             BuildableId.Of(track),
-            facing,
-            [.. platforms.Select(platform => new Platform(BuildableId.Of(platform.Id), platform.Kind, BuildableId.Of(platform.Track), facing))])
+            dockedTravellingEast,
+            [.. platforms.Select(platform => new Platform(BuildableId.Of(platform.Id), platform.Kind, BuildableId.Of(platform.Track), dockedTravellingEast))])
         {
             Identifier = IdentifierOf(name),
         });

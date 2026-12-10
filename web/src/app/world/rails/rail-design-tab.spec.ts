@@ -30,6 +30,7 @@ const risk = (more: Partial<RailDesignRiskResponse>): RailDesignRiskResponse => 
   position: { x: 120.4, y: -8, z: 0 },
   numbers: [],
   unused: false,
+  trains: [],
   ...more,
 });
 const gap = risk({
@@ -66,6 +67,31 @@ describe('the Rail design tab (BR-A26)', () => {
 
     expect(element.querySelector('li button')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
       'Track end at 120, -8 gap: 0.5 m',
+    );
+  });
+
+  it('says which trains a dead-end station holds', () => {
+    const deadEndStation: RailDesignRiskKindResponse = {
+      ...deadEnd,
+      kind: 'deadEndStation',
+      title: 'Dead-end station',
+      order: 'canLockOrCollide',
+    };
+    const { element } = render({
+      risks: [
+        risk({
+          kind: 'deadEndStation',
+          site: 'station',
+          sitsAt: 'copper hill',
+          trains: ['Coal Express', 'Iron Run'],
+        }),
+      ],
+      kinds: [deadEndStation],
+    });
+
+    expect(element.querySelector('li button strong')?.textContent).toBe('Train station at 120, -8');
+    expect(element.querySelector('li button .trains')?.textContent).toBe(
+      'trains: Coal Express, Iron Run',
     );
   });
 

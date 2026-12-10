@@ -46,6 +46,9 @@
                   {{ numberText(number) }}{{ last ? '' : ' · ' }}
                 }
               </span>
+              @if (risk.trains.length > 0) {
+                <span class="trains">trains: {{ risk.trains.join(', ') }}</span>
+              }
             </button>
           </li>
         }

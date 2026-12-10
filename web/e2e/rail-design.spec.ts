@@ -27,8 +27,9 @@ const openTab = (page: Page, label: string) =>
 
 const stationTrack = 'Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147385645';
 const beforeTheStation = { x: 2567, y: -1908, z: 41 };
+const station = 'Persistent_Level:PersistentLevel.Build_TrainStation_C_2147385646';
 
-async function withAPathSignalBeforeTheStation(page: Page): Promise<void> {
+async function withAPathSignalBeforeADeadEndStation(page: Page): Promise<void> {
   const answers: Record<string, { body: unknown }> = recorded.answers;
   const railsPath = `/api/v1/world/snapshots/${snapshot}/rails`;
   const rails: {
@@ -66,17 +67,30 @@ async function withAPathSignalBeforeTheStation(page: Page): Promise<void> {
     position: beforeTheStation,
     numbers: [],
     unused: false,
+    trains: [],
+  });
+  risks.risks.push({
+    kind: 'deadEndStation',
+    site: 'station',
+    sitsAt: station,
+    tracks: [stationTrack],
+    signalsInError: [],
+    position: beforeTheStation,
+    numbers: [],
+    unused: false,
+    trains: ['Coal Express', 'Iron Run'],
   });
   risks.kinds.find((each) => each.kind === 'stationInAPathBlock')!.count = 1;
+  risks.kinds.find((each) => each.kind === 'deadEndStation')!.count = 1;
   await page.route(`**${railsPath}`, (route) => route.fulfill({ json: rails }));
   await page.route(`**${risksPath}`, (route) => route.fulfill({ json: risks }));
 }
 
 test.describe('the Rail design tab (BR-A26)', () => {
-  test("lists the rail design risks in order, the minor kind last, with a chip and count per kind, folds a kind open, highlights the picked risk's block on the map and draws a signal in error red", async ({
+  test("lists the rail design risks in order, the minor kind last, with a chip and count per kind, folds a kind open, highlights the picked risk's block on the map, draws a signal in error red and names a dead-end station's trains", async ({
     page,
   }) => {
-    await withAPathSignalBeforeTheStation(page);
+    await withAPathSignalBeforeADeadEndStation(page);
     await page.goto(pages.map);
     await whole(page);
     await openTab(page, 'Rail design');
@@ -92,8 +106,10 @@ test.describe('the Rail design tab (BR-A26)', () => {
       /Signal on no track\s*0/,
       /A dead end\s*2/,
       /Track ends not joined\s*0/,
+      /Station reached only backwards\s*0/,
       /Two-way track signalled one way\s*0/,
       /Junction guarded by block signals\s*0/,
+      /Dead-end station\s*1/,
       /Path signal where a block signal would do\s*0/,
     ]);
     await expect(tab(page).locator('h3')).toHaveText([
@@ -143,6 +159,16 @@ test.describe('the Rail design tab (BR-A26)', () => {
     await expect(deadEnd.locator('li button').first()).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.picked-risk')).toHaveCount(1);
     await expect(page.locator('.picked-risk-place')).toHaveCount(1);
+
+    const deadEndStation = kind(page, 'Dead-end station');
+    await deadEndStation.locator('summary strong').click();
+    await expect(deadEndStation.locator('.about').first()).toContainText(
+      'only a two-headed train leaves it',
+    );
+    await expect(deadEndStation.locator('li strong')).toHaveText('Train station at 2,567, -1,908');
+    await expect(deadEndStation.locator('li .trains')).toHaveText('trains: Coal Express, Iron Run');
+    await deadEndStation.locator('li button').click();
+    await expect(page.locator('.picked-risk')).toHaveCount(1);
 
     await openTab(page, 'Info');
     await expect(page.locator('.picked-risk')).toHaveCount(0);

@@ -46,6 +46,11 @@ public static class RailDesignRiskKinds
             "Two track ends lie within 1 m of each other but aren't joined: the track looks whole, but no train passes. Rebuild one so it snaps to the other.",
             "Satisfactory Wiki, Railway: Building",
             RailDesignRiskOrder.StopsTrains),
+        RailDesignRiskKind.StationReachedOnlyBackwards => new(
+            "Station reached only backwards",
+            "No way from the rest of the network reaches the train station in its docking direction without passing a signal from behind, so no train can dock there. Turn the station round, or lay track to its docking end.",
+            "Satisfactory Wiki, Train Station: Docking",
+            RailDesignRiskOrder.StopsTrains),
         RailDesignRiskKind.TwoWayTrackSignalledOneWay => new(
             "Two-way track signalled one way",
             "Signals face both ways elsewhere on this run of track, but here only one way: a train coming the other way passes no signal, so it can run into a train in the block ahead. Pair the signal with one facing the other way.",
@@ -55,6 +60,11 @@ public static class RailDesignRiskKinds
             "Junction guarded by block signals",
             "Two or more block signals lead into a block holding a switch: the game may let a train in at each at once, and they lock or collide at the switch. Make them path signals.",
             "Satisfactory Wiki, Train Signals: Path signal",
+            RailDesignRiskOrder.CanLockOrCollide),
+        RailDesignRiskKind.DeadEndStation => new(
+            "Dead-end station",
+            "After docking, a train facing the station's way reaches no other train station: only a two-headed train leaves it, and a train with one locomotive facing forward stays stuck. Build a turning loop past it, or give its trains a locomotive at each end.",
+            "Satisfactory Wiki, Trains: Turning around",
             RailDesignRiskOrder.CanLockOrCollide),
         RailDesignRiskKind.PathSignalWhereABlockSignalWouldDo => new(
             "Path signal where a block signal would do",
