@@ -13,4 +13,14 @@ public sealed record RailDesignRisk(
     bool Unused)
 {
     public IReadOnlyList<string> Trains { get; init; } = [];
+
+    internal static RailDesignRisk Found(
+        RailDesignRiskKind kind,
+        RailRiskSite site,
+        BuildableId sitsAt,
+        IReadOnlyList<BuildableId> tracks,
+        PointInMetres? place,
+        IReadOnlyList<DesignRiskNumber>? numbers = null,
+        IReadOnlyList<BuildableId>? signalsInError = null) =>
+        new(kind, site, sitsAt, tracks, signalsInError ?? [], numbers ?? [], place, Unused: false);
 }

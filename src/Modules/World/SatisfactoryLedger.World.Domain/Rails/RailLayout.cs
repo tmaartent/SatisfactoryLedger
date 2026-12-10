@@ -198,7 +198,7 @@ public sealed class RailLayout
                     network,
                     [
                         .. FloodOf(network, joinedWithinBlocks)
-                            .Select(block => new Block(block, block.Any(track => intoPathBlocks.Contains(new TrackEnd(track.Id, 0)) || intoPathBlocks.Contains(new TrackEnd(track.Id, 1)))))
+                            .Select(block => new Block(block, block.Any(track => TrackEnd.BothOf(track.Id).Any(intoPathBlocks.Contains))))
                             .OrderBy(block => block.Tracks[0].Id.Id, StringComparer.Ordinal),
                     ],
                     [.. stations.Where(station => network.Any(track => track.Id == station.Track))]))
