@@ -6,4 +6,5 @@ public enum RailRiskSite
     Signal,
     Block,
     Stretch,
+    Station,
 }

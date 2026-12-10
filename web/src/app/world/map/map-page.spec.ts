@@ -119,6 +119,7 @@ const railDesignRisks: RailDesignRisksResponse = {
       position: { x: 120, y: 0, z: 0 },
       numbers: [],
       unused: false,
+      trains: [],
     },
   ],
   kinds: [

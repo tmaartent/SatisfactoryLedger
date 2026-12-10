@@ -34,6 +34,14 @@ public class RailDesignRiskKindsTests
     }
 
     [Theory]
+    [InlineData(RailDesignRiskKind.StationReachedOnlyBackwards, RailDesignRiskOrder.StopsTrains)]
+    [InlineData(RailDesignRiskKind.DeadEndStation, RailDesignRiskOrder.CanLockOrCollide)]
+    public void A_station_reached_only_backwards_stops_trains_and_a_dead_end_station_can_lock(RailDesignRiskKind kind, RailDesignRiskOrder order)
+    {
+        Assert.Equal(order, RailDesignRiskKinds.Of(kind).Order);
+    }
+
+    [Theory]
     [InlineData(RailDesignRiskKind.NoExitSignal, "Block has no exit signal")]
     [InlineData(RailDesignRiskKind.SignalLoopsIntoItself, "Signal loops into itself")]
     [InlineData(RailDesignRiskKind.MixedEntrySignals, "Block has conflicting entry signal types")]

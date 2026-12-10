@@ -4294,8 +4294,10 @@
           "signalOnNoTrack",
           "deadEnd",
           "trackEndsNotJoined",
+          "stationReachedOnlyBackwards",
           "twoWayTrackSignalledOneWay",
           "junctionGuardedByBlockSignals",
+          "deadEndStation",
           "pathSignalWhereABlockSignalWouldDo"
         ]
       },
@@ -4358,7 +4360,8 @@
           "signalsInError",
           "position",
           "numbers",
-          "unused"
+          "unused",
+          "trains"
         ],
         "type": "object",
         "properties": {
@@ -4394,6 +4397,12 @@
           },
           "unused": {
             "type": "boolean"
+          },
+          "trains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -4423,7 +4432,8 @@
           "trackEnd",
           "signal",
           "block",
-          "stretch"
+          "stretch",
+          "station"
         ]
       },
       "RailsResponse": {

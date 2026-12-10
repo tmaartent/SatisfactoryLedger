@@ -26,7 +26,8 @@ internal static class SnapshotRailDesignRisks
                         Math.Round(risk.Place.Y, DecimalsOfACentimetre),
                         Math.Round(risk.Place.Z, DecimalsOfACentimetre)),
                     [.. risk.Numbers.Select(SnapshotDesignRisks.NumberOf)],
-                    risk.Unused)),
+                    risk.Unused,
+                    risk.Trains)),
             ],
             [
                 .. RailDesignRiskKinds.InOrder.Select(kind =>
