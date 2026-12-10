@@ -197,6 +197,11 @@
     vertical-align: middle;
   }
 
+  .rails-key summary {
+    cursor: pointer;
+    font-weight: 500;
+  }
+
   .pointer {
     margin-top: 4px;
     color: var(--mat-sys-on-surface-variant);

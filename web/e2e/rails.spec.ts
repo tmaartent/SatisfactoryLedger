@@ -310,6 +310,13 @@ test.describe('the rail layer on the world map', () => {
     await expect(hatching(page)).toHaveCount(1);
     await expect(page.locator('.legend')).toContainText('Track (colour: its block)');
     await expect(page.locator('.legend')).toContainText('Path block (hatched)');
+    if (!phone(page)) {
+      const key = page.locator('.legend details.rails-key');
+      await expect(key.getByText('Path block (hatched)')).toBeHidden();
+      await key.getByText('Rails', { exact: true }).click();
+      await expect(key.getByText('Path block (hatched)')).toBeVisible();
+      await key.getByText('Rails', { exact: true }).click();
+    }
     const offTheMainLine = page.locator('.leaflet-rails-pane path.track-casing.other-rail-network');
     await expect(offTheMainLine).toHaveCount(4);
     await expect(offTheMainLine.first()).toHaveAttribute('stroke-dasharray', OtherNetworkDashes);

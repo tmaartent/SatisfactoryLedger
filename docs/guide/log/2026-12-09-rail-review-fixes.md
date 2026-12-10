@@ -37,3 +37,11 @@ On the owner's world (1,074 signals, 818 switches) the triangles and dots buried
 Technical choice to overrule: the threshold −1 (the map goes from −4 to 3). The owner found the signals good at a zoom near 0.
 
 The full e2e run failed once on the tablet in `pipe-design.spec.ts:291` (`orangeAtTheFocus` found no orange after the sidebar collapsed). It passed eight times running alone and in the next full run: a timing race under load in re-centring the map after the sidebar collapses, as #276 saw, not this change.
+
+## The rails key folded in the legend (CI's Layout job)
+
+CI's Layout (Playwright) job had failed on every push since the rail markers were merged, always on the desktop project and never locally: the factory journey's click on a building timed out, and the pipe design journey found its popup "under something else". The traces named the culprit 239 times: `<div class="legend"> intercepts pointer events`. On a desktop the legend is always open, capped at 60% of the map's height; the eleven rail rows took it to that cap, and with the Linux fonts on the CI runner it reached over the building and the popup. On Windows it stopped just short, which is why `check.sh e2e` passed here.
+
+The fix is in the page, not the tests, since a legend that covers the map gets in the owner's way as much as the test's: the rail rows sit in a `<details class="rails-key">` headed **Rails**, closed at first (`map-page.html`), so the legend is back to the size it had before the rails. The map page spec checks that it starts closed; the tracks journey opens it and sees the rows (`rails.spec.ts`).
+
+**Technical choice to overrule:** closed at first on every device. Open at first, or remembered per viewer, would bring the cover back on a desktop.

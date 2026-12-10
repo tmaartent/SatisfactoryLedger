@@ -587,6 +587,14 @@ describe('the world map of a snapshot', () => {
       expect(legend).toContain('Switch');
     });
 
+    it('folds the rails key under its own heading, closed at first: open it would cover the map on a desktop too', async () => {
+      const { element } = await render('s1');
+
+      const rails = element.querySelector<HTMLDetailsElement>('.legend details.rails-key');
+      expect(rails?.querySelector('summary')?.textContent?.trim()).toBe('Rails');
+      expect(rails?.open).toBe(false);
+    });
+
     it("says a snapshot imported before rails were read doesn't hold the rails, with no toggle", async () => {
       const { element } = await render('s1', null, undefined, undefined, undefined, {
         holdsRails: false,
