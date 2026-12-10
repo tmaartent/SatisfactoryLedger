@@ -29,7 +29,8 @@ internal static class SnapshotRailDesignRisks
                         : null,
                     [.. risk.Numbers.Select(SnapshotDesignRisks.NumberOf)],
                     risk.Unused,
-                    risk.Trains)),
+                    risk.Trains,
+                    [.. risk.Signals.Select(signal => signal.Id)])),
             ],
             [
                 .. RailDesignRiskKinds.InOrder.Select(kind =>
@@ -41,6 +42,7 @@ internal static class SnapshotRailDesignRisks
                         row.Title,
                         row.Summary,
                         row.Source,
+                        row.SourceUrl.AbsoluteUri,
                         row.Order,
                         report.Risks.Count(risk => risk.Kind == kind),
                         notCheckedBecause is null,

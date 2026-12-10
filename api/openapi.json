@@ -4309,6 +4309,7 @@
           "title",
           "summary",
           "source",
+          "sourceUrl",
           "order",
           "count",
           "checked",
@@ -4326,6 +4327,9 @@
             "type": "string"
           },
           "source": {
+            "type": "string"
+          },
+          "sourceUrl": {
             "type": "string"
           },
           "order": {
@@ -4363,7 +4367,8 @@
           "position",
           "numbers",
           "unused",
-          "trains"
+          "trains",
+          "signals"
         ],
         "type": "object",
         "properties": {
@@ -4408,6 +4413,12 @@
             "type": "boolean"
           },
           "trains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "signals": {
             "type": "array",
             "items": {
               "type": "string"

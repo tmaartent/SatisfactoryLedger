@@ -12,4 +12,5 @@ internal sealed record RailDesignRiskResponse(
     DesignRiskPosition? Position,
     IReadOnlyList<DesignRiskNumber> Numbers,
     bool Unused,
-    IReadOnlyList<string> Trains);
+    IReadOnlyList<string> Trains,
+    IReadOnlyList<string> Signals);

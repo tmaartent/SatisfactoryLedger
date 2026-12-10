@@ -120,6 +120,7 @@ const railDesignRisks: RailDesignRisksResponse = {
       numbers: [],
       unused: false,
       trains: [],
+      signals: [],
     },
   ],
   kinds: [
@@ -127,7 +128,8 @@ const railDesignRisks: RailDesignRisksResponse = {
       kind: 'deadEnd',
       title: 'A dead end',
       summary: 'A track end joined to nothing.',
-      source: 'Satisfactory Wiki, Railway: Buffer stop',
+      source: 'Satisfactory Wiki, Buffer Stop',
+      sourceUrl: 'https://satisfactory.wiki.gg/wiki/Buffer_Stop',
       order: 'stopsTrains',
       count: 1,
       checked: true,

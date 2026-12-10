@@ -14,6 +14,8 @@ public sealed record RailDesignRisk(
 {
     public IReadOnlyList<string> Trains { get; init; } = [];
 
+    public IReadOnlyList<BuildableId> Signals { get; init; } = [];
+
     internal static RailDesignRisk Found(
         RailDesignRiskKind kind,
         RailRiskSite site,

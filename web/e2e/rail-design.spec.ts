@@ -28,6 +28,7 @@ const openTab = (page: Page, label: string) =>
 const stationTrack = 'Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147385645';
 const beforeTheStation = { x: 2567, y: -1908, z: 41 };
 const station = 'Persistent_Level:PersistentLevel.Build_TrainStation_C_2147385646';
+const junctionSignals = ['junction-left-signal', 'junction-right-signal'];
 
 async function withAPathSignalBeforeADeadEndStationOnARing(
   page: Page,
@@ -55,6 +56,13 @@ async function withAPathSignalBeforeADeadEndStationOnARing(
       at: beforeTheStation,
       towards: { x: 1, y: 0, z: 0 },
     },
+    ...junctionSignals.map((id, place) => ({
+      id,
+      kind: 'block',
+      twoWay: false,
+      at: { ...beforeTheStation, x: beforeTheStation.x - 40, y: beforeTheStation.y + 10 * place },
+      towards: { x: 1, y: 0, z: 0 },
+    })),
   ];
   const risksPath = `/api/v1/world/snapshots/${snapshot}/rail-design-risks`;
   const risks: {
@@ -76,6 +84,7 @@ async function withAPathSignalBeforeADeadEndStationOnARing(
     numbers: [],
     unused: false,
     trains: [],
+    signals: [],
   });
   risks.risks.push({
     kind: 'deadEndStation',
@@ -87,6 +96,7 @@ async function withAPathSignalBeforeADeadEndStationOnARing(
     numbers: [],
     unused: false,
     trains: ['Coal Express', 'Iron Run'],
+    signals: [],
   });
   risks.risks.push({
     kind: 'ringOfBlocks',
@@ -101,6 +111,7 @@ async function withAPathSignalBeforeADeadEndStationOnARing(
     ],
     unused: false,
     trains: ['Coal Express', 'Iron Run'],
+    signals: [],
   });
   risks.risks.unshift({
     kind: 'signalOnNoTrack',
@@ -112,6 +123,7 @@ async function withAPathSignalBeforeADeadEndStationOnARing(
     numbers: [],
     unused: false,
     trains: [],
+    signals: [],
   });
   risks.risks.push({
     kind: 'twoWayTrackSplitIntoBlocks',
@@ -126,6 +138,19 @@ async function withAPathSignalBeforeADeadEndStationOnARing(
     ],
     unused: false,
     trains: [],
+    signals: [],
+  });
+  risks.risks.push({
+    kind: 'junctionGuardedByBlockSignals',
+    site: 'block',
+    sitsAt: junctionSignals[0],
+    tracks: [stationTrack],
+    signalsInError: [],
+    position: beforeTheStation,
+    numbers: [{ name: 'entry block signals', value: 2, unit: 'pieces' }],
+    unused: false,
+    trains: [],
+    signals: junctionSignals,
   });
   if (onAnUnusedNetwork)
     risks.risks.push({
@@ -138,10 +163,12 @@ async function withAPathSignalBeforeADeadEndStationOnARing(
       numbers: [],
       unused: true,
       trains: [],
+      signals: [],
     });
   risks.kinds.find((each) => each.kind === 'stationInAPathBlock')!.count = 1;
   risks.kinds.find((each) => each.kind === 'deadEndStation')!.count = 1;
   risks.kinds.find((each) => each.kind === 'ringOfBlocks')!.count = 1;
+  risks.kinds.find((each) => each.kind === 'junctionGuardedByBlockSignals')!.count = 1;
   risks.kinds.find((each) => each.kind === 'signalOnNoTrack')!.count = 1;
   risks.kinds.find((each) => each.kind === 'twoWayTrackSplitIntoBlocks')!.count = 1;
   await page.route(`**${railsPath}`, (route) => route.fulfill({ json: rails }));
@@ -149,7 +176,7 @@ async function withAPathSignalBeforeADeadEndStationOnARing(
 }
 
 test.describe('the Rail design tab (BR-A26)', () => {
-  test("lists the rail design risks in order, the minor kind last, with a count per kind and no chips above them, folds a kind open, highlights the picked risk's block on the map, draws a signal in error red, names a dead-end station's trains, highlights every track of a two-way stretch and of a ring of blocks, has nothing to highlight for a signal on no known track, and offers the unused toggle only when it hides something, off on each visit", async ({
+  test("lists the rail design risks in order, the minor kind last, with a count per kind and no chips above them, folds a kind open, highlights the picked risk's block on the map, draws a signal in error red, names a dead-end station's trains, highlights every track of a two-way stretch and of a ring of blocks, rings the entry block signals of a junction and links its wiki source, has nothing to highlight for a signal on no known track, and offers the unused toggle only when it hides something, off on each visit", async ({
     page,
   }) => {
     await withAPathSignalBeforeADeadEndStationOnARing(page);
@@ -171,7 +198,7 @@ test.describe('the Rail design tab (BR-A26)', () => {
       /Track ends not joined\s*· 0/,
       /Station reached only backwards\s*· 0/,
       /Two-way track signalled one way\s*· 0/,
-      /Junction guarded by block signals\s*· 0/,
+      /Junction guarded by block signals\s*· 1/,
       /Dead-end station\s*· 1/,
       /Two-way track split into blocks\s*· 1/,
       /Ring of blocks\s*· 1/,
@@ -214,7 +241,7 @@ test.describe('the Rail design tab (BR-A26)', () => {
 
     await deadEnd.locator('summary strong').click();
     await expect(deadEnd.locator('.about').first()).toContainText(
-      'Satisfactory Wiki, Railway: Buffer stop.',
+      'Satisfactory Wiki, Buffer Stop.',
     );
     await expect(deadEnd.locator('li')).toHaveText([
       /Track end at 2,583, -1,908/,
@@ -251,6 +278,17 @@ test.describe('the Rail design tab (BR-A26)', () => {
     await expect(split.locator('li .numbers')).toHaveText('2 blocks · length: 120 m');
     await split.locator('li button').click();
     await expect(page.locator('.picked-risk')).toHaveCount(3);
+
+    const junction = kind(page, 'Junction guarded by block signals');
+    await junction.locator('summary strong').click();
+    await expect(junction.locator('.about a')).toHaveAttribute(
+      'href',
+      'https://satisfactory.wiki.gg/wiki/Train_Signals#Junctions',
+    );
+    await junction.locator('li button').click();
+    await expect(page.locator('.picked-risk')).toHaveCount(1);
+    await expect(page.locator('.picked-signal')).toHaveCount(2);
+    await evidence(page, 'junction-signals', page.locator('.map'));
 
     const ring = kind(page, 'Ring of blocks');
     await ring.locator('summary strong').click();

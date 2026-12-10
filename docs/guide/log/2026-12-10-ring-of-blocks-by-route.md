@@ -25,6 +25,23 @@ With the first round, the owner's world went from 133 rings to 11. The owner fou
 - **A locomotive points the way it faces.** The Trains tab draws a train front first, left to right, so it travels to the left; a locomotive facing forwards was drawn "L▶", pointing into its own wagons, which read as built the wrong way round. It is now "◀L", and one facing backwards "L▶". Tests: `trains-tab.spec.ts`, `web/e2e/rails.spec.ts`.
 - **The trains as a scrollable list.** The owner expected the wrapping pills to fill a phone screen on a world with 31 trains. The picker is now a list, one row per train with a dot in its colour, about five rows high (`max-height: calc(5 * 36px)`) and scrolling for the rest; the chosen row is highlighted. Still a `radiogroup` of `radio` buttons, so the tests pick a train as before. Tests: `trains-tab.spec.ts` (each row has its dot), the e2e journey (the list scrolls); the `trains-tab` screenshot shows it.
 
+## Fourth round: which signals, and the wiki links
+
+- **The signals that need attention are ringed on the map.** A *junction guarded by block signals* named its block, but not which signals to change. A rail risk now carries `Signals` (domain `RailDesignRisk.Signals`, answer `signals`): for a junction its entry block signals, for a *path signal where a block signal would do* the path signals into its block (the same question, so the same answer); every other kind leaves it empty. `RailLayer.highlight` draws a yellow ring (`picked-signal`, 12 px) round each, and fits the map to them too. Tests: `SignalPatternTests` (the junction's two block signals, the path block's one path signal), the e2e journey (a mocked junction: its two signals ringed; screenshot `junction-signals`).
+- **Each kind links its source.** Checking the links showed that six of our wiki citations named sections the wiki doesn't have ("Buffer stop" and "Building" on Railway, "Bi-directional railways" and "Deadlocks" on Train Signals, and a "Trains" page that redirects to Electric Locomotive, without "Turning around"). Each kind now cites a section that exists and links it: `RailDesignRiskKindRow.SourceUrl`, answered as `sourceUrl`; the tab shows the source as a link opening in a new tab. The recorded answers got the new sources, links and empty `signals` by script (both recorded worlds hold only dead ends, so nothing else changes).
+
+| Kind | Source now |
+|---|---|
+| the game's signal errors | Train Signals: States (unchanged) |
+| *dead end* | Buffer Stop (its own page) |
+| *track ends not joined* | Railway: Construction |
+| *station reached only backwards* | Train Station: Docking (unchanged) |
+| *two-way track signalled one way*, *two-way track split into blocks* | Train Signals: Tracks |
+| *junction guarded by block signals* | Train Signals: Junctions |
+| *dead-end station* | Train Station: Double-headed trains |
+| *ring of blocks* | Train Signals: Advanced description |
+| *path signal where a block signal would do* | Train Signals: Path Signal (unchanged, capital S in the link) |
+
 Files: `src/Modules/World/SatisfactoryLedger.World.Domain/Rails/StructuralDeadlocks.cs`, `RailDesignRiskKinds.cs`, `RailDesignRisks.cs`, `PointInMetres.cs`; `web/src/app/world/rails/rail-design-tab.ts`, `rail-design-tab.html`; `web/e2e/rail-design.spec.ts`, `web/e2e/fixtures/api.json` (the kind's summary only: neither recorded world has a ring); `docs/domain/business-rules.md`, `GLOSSARY.md`. Tests: `World.Domain.Tests/Rails/StructuralDeadlockTests.cs`, `RailDesignRisksTests.cs`, `rail-design-tab.spec.ts`.
 
 ## .NET points worth noticing
@@ -36,6 +53,8 @@ Files: `src/Modules/World/SatisfactoryLedger.World.Domain/Rails/StructuralDeadlo
 ## Technical choices to overrule
 
 - **Steps skip path blocks**: a train in a block waiting at a path signal waits for the block after the path block, so the step runs from block to block over it.
+- **The new sources are the nearest sections that exist** (table above), chosen from the sections' headings, not from reading each section through.
+- **Signals only for two kinds**: a junction's entry block signals and a needless path block's path signals. Others could follow (a ring's entry signals) when a kind needs it.
 - **2 m for "lies on other track"**: the nine spare pieces lie within about 1.5 m of their track; a track laid beside another stands further out (the three beside stations are 8 m out).
 - **Only predicted legs count.** A train with an unpredictable leg counts by its predicted legs alone; on the owner's world every leg is predicted.
 - **Rings with the same blocks are one ring**, whatever signals join them; it is reported at the signal of the first one found.

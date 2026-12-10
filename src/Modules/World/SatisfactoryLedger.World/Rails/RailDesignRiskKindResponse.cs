@@ -7,6 +7,7 @@ internal sealed record RailDesignRiskKindResponse(
     string Title,
     string Summary,
     string Source,
+    string SourceUrl,
     RailDesignRiskOrder Order,
     int Count,
     bool Checked,

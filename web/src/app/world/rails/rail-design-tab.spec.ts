@@ -9,7 +9,8 @@ const deadEnd: RailDesignRiskKindResponse = {
   kind: 'deadEnd',
   title: 'A dead end',
   summary: 'A track end joined to nothing.',
-  source: 'Satisfactory Wiki, Railway: Buffer stop',
+  source: 'Satisfactory Wiki, Buffer Stop',
+  sourceUrl: 'https://satisfactory.wiki.gg/wiki/Buffer_Stop',
   order: 'stopsTrains',
   count: 1,
   checked: true,
@@ -31,6 +32,7 @@ const risk = (more: Partial<RailDesignRiskResponse>): RailDesignRiskResponse => 
   numbers: [],
   unused: false,
   trains: [],
+  signals: [],
   ...more,
 });
 const gap = risk({
@@ -61,6 +63,16 @@ describe('the Rail design tab (BR-A26)', () => {
       ),
     ).toEqual(['A dead end · 1', 'Track ends not joined · 1']);
     expect(element.querySelector('.chip')).toBeNull();
+  });
+
+  it("links each kind's source on the wiki, opening in a new tab", () => {
+    const { element } = render({ risks: [risk({})], kinds: [deadEnd] });
+
+    const link = element.querySelector<HTMLAnchorElement>('.about a');
+    expect(link?.textContent?.trim()).toBe('Satisfactory Wiki, Buffer Stop');
+    expect(link?.href).toBe('https://satisfactory.wiki.gg/wiki/Buffer_Stop');
+    expect(link?.target).toBe('_blank');
+    expect(link?.rel).toBe('noopener');
   });
 
   it('says where each risk sits, in metres, with its numbers', () => {

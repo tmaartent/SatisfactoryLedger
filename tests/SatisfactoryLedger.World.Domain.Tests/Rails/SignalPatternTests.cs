@@ -61,6 +61,7 @@ public class SignalPatternTests
         Assert.Equal(["trunk"], risk.Tracks.Select(track => track.Id));
         Assert.Empty(risk.SignalsInError);
         Assert.Equal([("entry block signals", 2)], risk.Numbers.Select(number => (number.Name, number.Count)));
+        Assert.Equal(["s1", "s2"], risk.Signals.Select(signal => signal.Id).Order(StringComparer.Ordinal));
     }
 
     [Fact]
@@ -79,6 +80,7 @@ public class SignalPatternTests
             (risk.Kind, risk.Site, risk.SitsAt.Id, risk.Place));
         Assert.Equal(["middle"], risk.Tracks.Select(track => track.Id));
         Assert.Empty(risk.SignalsInError);
+        Assert.Equal(["s1"], risk.Signals.Select(signal => signal.Id));
     }
 
     [Fact]
