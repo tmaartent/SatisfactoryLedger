@@ -176,7 +176,7 @@ async function withAPathSignalBeforeADeadEndStationOnARing(
 }
 
 test.describe('the Rail design tab (BR-A26)', () => {
-  test("lists the rail design risks in order, the minor kind last, with a count per kind and no chips above them, folds a kind open, highlights the picked risk's block on the map, draws a signal in error red, names a dead-end station's trains, highlights every track of a two-way stretch and of a ring of blocks, rings the entry block signals of a junction and links its wiki source, has nothing to highlight for a signal on no known track, and offers the unused toggle only when it hides something, off on each visit", async ({
+  test("lists the rail design risks in order, the minor kind last, with a count per kind and no chips above them, folds a kind open, highlights the picked risk's block on the map, draws a signal in error red, names a dead-end station's trains, highlights every track of a two-way stretch and of a ring of blocks, draws the entry block signals of a junction yellow and links its wiki source, has nothing to highlight for a signal on no known track, and offers the unused toggle only when it hides something, off on each visit", async ({
     page,
   }) => {
     await withAPathSignalBeforeADeadEndStationOnARing(page);
@@ -287,7 +287,8 @@ test.describe('the Rail design tab (BR-A26)', () => {
     );
     await junction.locator('li button').click();
     await expect(page.locator('.picked-risk')).toHaveCount(1);
-    await expect(page.locator('.picked-signal')).toHaveCount(2);
+    await expect(page.locator('.picked-signal polygon')).toHaveCount(2);
+    await expect(page.locator('.picked-signal polygon').first()).toHaveAttribute('fill', '#ffeb3b');
     await evidence(page, 'junction-signals', page.locator('.map'));
 
     const ring = kind(page, 'Ring of blocks');
