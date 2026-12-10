@@ -17,6 +17,16 @@ public class RailDesignRiskKindsTests
     }
 
     [Theory]
+    [MemberData(nameof(EveryKind))]
+    public void Every_kind_links_its_source_on_the_Satisfactory_Wiki(RailDesignRiskKind kind)
+    {
+        RailDesignRiskKindRow row = RailDesignRiskKinds.Of(kind);
+
+        Assert.Equal(("https", "satisfactory.wiki.gg"), (row.SourceUrl.Scheme, row.SourceUrl.Host));
+        Assert.StartsWith("/wiki/", row.SourceUrl.AbsolutePath, StringComparison.Ordinal);
+    }
+
+    [Theory]
     [InlineData(RailDesignRiskKind.DeadEnd)]
     [InlineData(RailDesignRiskKind.TrackEndsNotJoined)]
     public void Dead_ends_and_track_ends_not_joined_stop_trains(RailDesignRiskKind kind)

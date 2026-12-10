@@ -32,12 +32,18 @@ internal static class SignalPatterns
             int blockSignals = entries.Count(signal => signal.Kind == SignalKind.Block);
             if (holdsASwitch && blockSignals >= 2)
             {
-                yield return AtBlock(layout, RailDesignRiskKind.JunctionGuardedByBlockSignals, block, entries[0], [new DesignRiskNumber("entry block signals", Count: blockSignals)]);
+                yield return AtBlock(layout, RailDesignRiskKind.JunctionGuardedByBlockSignals, block, entries[0], [new DesignRiskNumber("entry block signals", Count: blockSignals)]) with
+                {
+                    Signals = [.. entries.Where(signal => signal.Kind == SignalKind.Block).Select(signal => signal.Id)],
+                };
             }
 
             if (block.IsPathBlock && !holdsASwitch && !Signalling.HoldsAStation(stations, tracks) && !block.Tracks.Any(track => CrossesAnother(layout, track)))
             {
-                yield return AtBlock(layout, RailDesignRiskKind.PathSignalWhereABlockSignalWouldDo, block, entries[0]);
+                yield return AtBlock(layout, RailDesignRiskKind.PathSignalWhereABlockSignalWouldDo, block, entries[0]) with
+                {
+                    Signals = [.. entries.Select(signal => signal.Id)],
+                };
             }
         }
     }

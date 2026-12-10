@@ -33,7 +33,7 @@ public class RailDesignRisksTests
     }
 
     [Fact]
-    public void Every_kind_is_answered_in_order_with_its_title_summary_source_and_order()
+    public void Every_kind_is_answered_in_order_with_its_title_summary_source_its_link_and_order()
     {
         IReadOnlyList<RailDesignRiskKindResponse> kinds = SnapshotRailDesignRisks.For(WithADeadEnd()).Kinds;
 
@@ -43,6 +43,7 @@ public class RailDesignRisksTests
         Assert.Equal(
             (row.Title, row.Summary, row.Source, RailDesignRiskOrder.StopsTrains, 1, true, (string?)null),
             (deadEnd.Title, deadEnd.Summary, deadEnd.Source, deadEnd.Order, deadEnd.Count, deadEnd.Checked, deadEnd.NotCheckedBecause));
+        Assert.Equal("https://satisfactory.wiki.gg/wiki/Buffer_Stop", deadEnd.SourceUrl);
     }
 
     [Fact]

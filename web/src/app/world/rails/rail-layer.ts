@@ -78,6 +78,7 @@ const RouteStopSize = 22;
 const PickedRiskColour = '#ffeb3b';
 const PickedRiskWeight = 17;
 const PickedRiskRadius = 22;
+const PickedSignalRadius = 12;
 
 const fromMetres = (position: Position): [number, number] => [-position.y, position.x];
 
@@ -121,7 +122,23 @@ export class RailLayer {
         interactive: false,
         className: 'picked-risk',
       }).addTo(this.picked);
-    if (!risk.position) return lines.length > 0 ? L.latLngBounds(lines.flat()) : null;
+    const ringed = new Set(risk.signals);
+    const signals = rails.signals
+      .filter((signal) => ringed.has(signal.id))
+      .map((signal) => fromMetres(signal.at));
+    for (const at of signals)
+      L.circleMarker(at, {
+        pane: Pane,
+        renderer: this.renderer,
+        radius: PickedSignalRadius,
+        color: PickedRiskColour,
+        weight: 3,
+        fill: false,
+        interactive: false,
+        className: 'picked-signal',
+      }).addTo(this.picked);
+    const marked = [...lines.flat(), ...signals];
+    if (!risk.position) return marked.length > 0 ? L.latLngBounds(marked) : null;
     const at = fromMetres(risk.position);
     L.circleMarker(at, {
       pane: Pane,
@@ -133,7 +150,7 @@ export class RailLayer {
       interactive: false,
       className: 'picked-risk-place',
     }).addTo(this.picked);
-    return L.latLngBounds([at, ...lines.flat()]);
+    return L.latLngBounds([at, ...marked]);
   }
 
   draw(

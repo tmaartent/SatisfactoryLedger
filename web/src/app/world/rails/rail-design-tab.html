@@ -19,7 +19,10 @@
       </summary>
       <p class="about">
         {{ group.kind.summary }}
-        <span class="muted">{{ group.kind.source }}.</span>
+        <a class="muted" [href]="group.kind.sourceUrl" target="_blank" rel="noopener">{{
+          group.kind.source
+        }}</a
+        >.
       </p>
       @if (group.kind.notCheckedBecause; as reason) {
         <p class="about">{{ reason }}</p>
