@@ -1,0 +1,25 @@
+---
+name: step-log
+description: The log every step writes for the owner, the primer of .NET quirks, and the architecture review every ten logs. Use at the end of every step that changes the repo, before its last commit, and when summarising a step in the reply.
+---
+
+The owner is experienced with DDD, TDD, Java/Spring, Python, databases and unit testing, and new to .NET. Explain .NET by mapping it to the Java/Spring equivalent (see `docs/guide/from-java-spring.md`, and TypeScript where useful); don't re-explain DDD or TDD.
+
+## The step log
+
+`docs/guide/log/<YYYY-MM-DD>-<step>.md`, named by the day the step starts (the numbered logs are older steps), and summarised in the reply:
+
+- **What was built, how, and which files.**
+- **The .NET / ASP.NET Core / C# points worth noticing**, each mapped to Java/Spring.
+- **Design:** the module that owns the concept, whether its interface changes, and what the deletion test says about anything new.
+- **Technical choices to overrule:** every technical choice made with a sensible default, so the owner can overrule it. Domain matters aren't made here: the owner decides them, through `/grill-with-docs`.
+
+A docs-only or test-only step gets a short log: what changed and why.
+
+## The primer
+
+Anything that surprises someone coming from Java or TypeScript, and every new term, goes into `docs/guide/primer.md`, pointing to exact file and section names.
+
+## The architecture review
+
+`/improve-codebase-architecture` runs every ten step logs, or sooner when one concept spreads over more than three files. Its cards go into `docs/architecture/reviews/<date>.md`; the step that does a card updates its **Status:** line (its step log, branch: GitHub links the branch to its PR).
