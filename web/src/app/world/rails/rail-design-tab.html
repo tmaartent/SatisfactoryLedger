@@ -1,0 +1,55 @@
+<ng-content />
+@if (report().risks.length === 0) {
+  <p>No rail design risks stand here.</p>
+}
+<nav class="chips" aria-label="Rail design risks per kind">
+  @for (order of orders(); track order.order) {
+    @for (group of order.kinds; track group.kind.kind) {
+      <span class="chip" [class.quiet]="group.risks.length === 0">
+        <span class="dot" [style.background-color]="colourOf(group.kind.kind)"></span>
+        {{ group.kind.title }}
+        <span class="count">{{ group.kind.checked ? group.risks.length : '–' }}</span>
+      </span>
+    }
+  }
+</nav>
+@for (order of orders(); track order.order) {
+  <h3>{{ order.title }}</h3>
+  @for (group of order.kinds; track group.kind.kind) {
+    <details [class.quiet]="group.risks.length === 0">
+      <summary>
+        <span class="dot" [style.background-color]="colourOf(group.kind.kind)"></span>
+        <strong>{{ group.kind.title }}</strong>
+        <span class="muted">· {{ group.kind.checked ? group.risks.length : 'not checked' }}</span>
+      </summary>
+      <p class="about">
+        {{ group.kind.summary }}
+        <span class="muted">{{ group.kind.source }}.</span>
+      </p>
+      @if (group.kind.notCheckedBecause; as reason) {
+        <p class="about">{{ reason }}</p>
+      }
+      <ul>
+        @for (risk of group.risks; track $index) {
+          <li>
+            <button
+              type="button"
+              [attr.aria-pressed]="picked() === risk"
+              (click)="picked.set(risk)"
+            >
+              <strong>{{ place(risk) }}</strong>
+              @if (risk.unused) {
+                <span class="muted"> · unused</span>
+              }
+              <span class="numbers">
+                @for (number of risk.numbers; track number.name; let last = $last) {
+                  {{ numberText(number) }}{{ last ? '' : ' · ' }}
+                }
+              </span>
+            </button>
+          </li>
+        }
+      </ul>
+    </details>
+  }
+}

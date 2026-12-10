@@ -1,0 +1,125 @@
+using SatisfactoryLedger.World.Domain.Pipes;
+using SatisfactoryLedger.World.Domain.Rails;
+
+namespace SatisfactoryLedger.World.Domain.Tests.Rails;
+
+[Trait("Rule", "BR-A26")]
+public class RailDesignRisksTests
+{
+    [Fact]
+    public void A_track_end_joined_to_nothing_is_a_dead_end_at_that_end()
+    {
+        RailLayout layout = new RailLayoutBuilder().Track("a").Track("b").Line("a", "b").BufferStop("stop", "a", 0).Build();
+
+        RailDesignRisk risk = Assert.Single(RailDesignRisks.Find(layout).Risks);
+
+        Assert.Equal(
+            (RailDesignRiskKind.DeadEnd, RailRiskSite.TrackEnd, "b", new PointInMetres(200, 0, 0)),
+            (risk.Kind, risk.Site, risk.SitsAt.Id, risk.Place));
+        Assert.Equal(["b"], risk.Tracks.Select(track => track.Id));
+    }
+
+    [Fact]
+    public void Track_ends_closed_by_buffer_stops_are_no_dead_ends()
+    {
+        RailLayout layout = new RailLayoutBuilder().Track("a").Track("b").Line("a", "b")
+            .BufferStop("west", "a", 0).BufferStop("east", "b", 1)
+            .Build();
+
+        Assert.Empty(RailDesignRisks.Find(layout).Risks);
+    }
+
+    [Fact]
+    public void The_open_end_of_a_platform_row_is_a_dead_end()
+    {
+        RailLayout layout = new RailLayoutBuilder()
+            .Track("approach").Track("station").Track("platform").Line("approach", "station", "platform")
+            .Station("Copper Hill", "station", ("freight", PlatformKind.Freight, "platform"))
+            .BufferStop("stop", "approach", 0)
+            .Build();
+
+        RailDesignRisk risk = Assert.Single(RailDesignRisks.Find(layout).Risks);
+
+        Assert.Equal((RailDesignRiskKind.DeadEnd, "platform"), (risk.Kind, risk.SitsAt.Id));
+    }
+
+    [Fact]
+    public void Two_open_track_ends_within_a_metre_are_one_risk_of_track_ends_not_joined_with_the_gap()
+    {
+        RailLayout layout = new RailLayoutBuilder()
+            .Track("a", Straight(0, 100)).Track("b", Straight(100.6, 200))
+            .BufferStop("west", "a", 0).BufferStop("east", "b", 1)
+            .Build();
+
+        RailDesignRisk risk = Assert.Single(RailDesignRisks.Find(layout).Risks);
+
+        Assert.Equal((RailDesignRiskKind.TrackEndsNotJoined, RailRiskSite.TrackEnd), (risk.Kind, risk.Site));
+        Assert.Equal(["a", "b"], risk.Tracks.Select(track => track.Id));
+        DesignRiskNumber gap = Assert.Single(risk.Numbers);
+        Assert.Equal(("gap", 0.6), (gap.Name, Math.Round(gap.Metres!.Value, 3)));
+    }
+
+    [Fact]
+    public void Track_ends_not_joined_are_found_whatever_way_they_face()
+    {
+        RailLayout layout = new RailLayoutBuilder()
+            .Track("a", Straight(0, 100)).Track("b", Straight(200, 100.5))
+            .BufferStop("west", "a", 0).BufferStop("east", "b", 0)
+            .Build();
+
+        Assert.Equal([RailDesignRiskKind.TrackEndsNotJoined], RailDesignRisks.Find(layout).Risks.Select(risk => risk.Kind));
+    }
+
+    [Fact]
+    public void Open_track_ends_more_than_a_metre_apart_are_two_dead_ends()
+    {
+        RailLayout layout = new RailLayoutBuilder()
+            .Track("a", Straight(0, 100)).Track("b", Straight(101.5, 200))
+            .BufferStop("west", "a", 0).BufferStop("east", "b", 1)
+            .Build();
+
+        Assert.Equal([RailDesignRiskKind.DeadEnd, RailDesignRiskKind.DeadEnd], RailDesignRisks.Find(layout).Risks.Select(risk => risk.Kind));
+    }
+
+    [Fact]
+    public void Snapped_tracks_are_neither_a_dead_end_nor_ends_not_joined()
+    {
+        RailLayout layout = new RailLayoutBuilder()
+            .Track("a", Straight(0, 100)).Track("b", Straight(100, 200)).Line("a", "b")
+            .BufferStop("west", "a", 0).BufferStop("east", "b", 1)
+            .Build();
+
+        Assert.Empty(RailDesignRisks.Find(layout).Risks);
+    }
+
+    [Fact]
+    public void A_layout_checks_every_kind()
+    {
+        RailLayout layout = new RailLayoutBuilder().Track("a").Build();
+
+        Assert.Empty(RailDesignRisks.Find(layout).NotChecked);
+    }
+
+    [Fact]
+    public void Without_the_rails_every_kind_is_not_checked_because_the_snapshot_doesnt_hold_the_rails()
+    {
+        IReadOnlyDictionary<RailDesignRiskKind, string> notChecked = RailDesignRiskReport.WithoutRails.NotChecked;
+
+        Assert.Equal(Enum.GetValues<RailDesignRiskKind>(), notChecked.Keys.Order());
+        Assert.All(notChecked.Values, reason => Assert.Equal("The snapshot doesn't hold the rails: import the save again to check this.", reason));
+    }
+
+    [Fact]
+    public void Risks_on_a_rail_network_are_not_marked_unused_yet()
+    {
+        RailLayout layout = new RailLayoutBuilder().Track("a").Build();
+
+        Assert.All(RailDesignRisks.Find(layout).Risks, risk => Assert.False(risk.Unused));
+    }
+
+    private static CurvePoint[] Straight(double fromX, double toX)
+    {
+        PointInMetres along = new(toX - fromX, 0, 0);
+        return [new CurvePoint(new PointInMetres(fromX, 0, 0), along, along), new CurvePoint(new PointInMetres(toX, 0, 0), along, along)];
+    }
+}

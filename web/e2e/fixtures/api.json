@@ -20898,6 +20898,65 @@
         ]
       }
     },
+    "GET /api/v1/world/snapshots/01a25715-02e7-7b34-b0bc-8dec09bb9039/rail-design-risks": {
+      "status": 200,
+      "body": {
+        "risks": [
+          {
+            "kind": "deadEnd",
+            "site": "trackEnd",
+            "sitsAt": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147385645",
+            "tracks": [
+              "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147385645"
+            ],
+            "position": {
+              "x": 2583,
+              "y": -1908,
+              "z": 41
+            },
+            "numbers": [],
+            "unused": false
+          },
+          {
+            "kind": "deadEnd",
+            "site": "trackEnd",
+            "sitsAt": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147409099",
+            "tracks": [
+              "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147409099"
+            ],
+            "position": {
+              "x": 2519,
+              "y": -1908,
+              "z": 41
+            },
+            "numbers": [],
+            "unused": false
+          }
+        ],
+        "kinds": [
+          {
+            "kind": "deadEnd",
+            "title": "A dead end",
+            "summary": "A track end joined to nothing and closed by no buffer stop: a train can run onto it and has nowhere to go. Finish the track, or close it with a buffer stop.",
+            "source": "Satisfactory Wiki, Railway: Buffer stop",
+            "order": "stopsTrains",
+            "count": 2,
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "trackEndsNotJoined",
+            "title": "Track ends not joined",
+            "summary": "Two track ends lie within 1 m of each other but aren't joined: the track looks whole, but no train passes. Rebuild one so it snaps to the other.",
+            "source": "Satisfactory Wiki, Railway: Building",
+            "order": "stopsTrains",
+            "count": 0,
+            "checked": true,
+            "notCheckedBecause": null
+          }
+        ]
+      }
+    },
     "GET /api/v1/world/snapshots/01a25715-02e7-7b34-b0bc-8dec09bb9039/rails": {
       "status": 200,
       "body": {
@@ -89226,6 +89285,125 @@
                 "offsetZ": 400
               }
             ]
+          }
+        ]
+      }
+    },
+    "GET /api/v1/world/snapshots/01a25715-09b6-774f-b409-27b09b680643/rail-design-risks": {
+      "status": 200,
+      "body": {
+        "risks": [
+          {
+            "kind": "deadEnd",
+            "site": "trackEnd",
+            "sitsAt": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147287543",
+            "tracks": [
+              "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147287543"
+            ],
+            "position": {
+              "x": -3151.68,
+              "y": -1231.53,
+              "z": -16.11
+            },
+            "numbers": [],
+            "unused": false
+          },
+          {
+            "kind": "deadEnd",
+            "site": "trackEnd",
+            "sitsAt": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147290407",
+            "tracks": [
+              "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147290407"
+            ],
+            "position": {
+              "x": -3183.68,
+              "y": -1231.53,
+              "z": -16.11
+            },
+            "numbers": [],
+            "unused": false
+          },
+          {
+            "kind": "deadEnd",
+            "site": "trackEnd",
+            "sitsAt": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147380557",
+            "tracks": [
+              "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147380557"
+            ],
+            "position": {
+              "x": -3144.68,
+              "y": -1181.53,
+              "z": -16.11
+            },
+            "numbers": [],
+            "unused": false
+          },
+          {
+            "kind": "deadEnd",
+            "site": "trackEnd",
+            "sitsAt": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147384128",
+            "tracks": [
+              "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147384128"
+            ],
+            "position": {
+              "x": -3176.68,
+              "y": -1181.53,
+              "z": -16.11
+            },
+            "numbers": [],
+            "unused": false
+          },
+          {
+            "kind": "deadEnd",
+            "site": "trackEnd",
+            "sitsAt": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147401921",
+            "tracks": [
+              "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147401921"
+            ],
+            "position": {
+              "x": -3147.68,
+              "y": -1118.53,
+              "z": -16.11
+            },
+            "numbers": [],
+            "unused": false
+          },
+          {
+            "kind": "deadEnd",
+            "site": "trackEnd",
+            "sitsAt": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147406280",
+            "tracks": [
+              "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147406280"
+            ],
+            "position": {
+              "x": -3179.68,
+              "y": -1118.53,
+              "z": -16.11
+            },
+            "numbers": [],
+            "unused": false
+          }
+        ],
+        "kinds": [
+          {
+            "kind": "deadEnd",
+            "title": "A dead end",
+            "summary": "A track end joined to nothing and closed by no buffer stop: a train can run onto it and has nowhere to go. Finish the track, or close it with a buffer stop.",
+            "source": "Satisfactory Wiki, Railway: Buffer stop",
+            "order": "stopsTrains",
+            "count": 6,
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "trackEndsNotJoined",
+            "title": "Track ends not joined",
+            "summary": "Two track ends lie within 1 m of each other but aren't joined: the track looks whole, but no train passes. Rebuild one so it snaps to the other.",
+            "source": "Satisfactory Wiki, Railway: Building",
+            "order": "stopsTrains",
+            "count": 0,
+            "checked": true,
+            "notCheckedBecause": null
           }
         ]
       }

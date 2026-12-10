@@ -6,6 +6,7 @@ import { Api } from '../../api/api';
 import { getMapArt } from '../../api/fn/catalog/get-map-art';
 import { getArrangements } from '../../api/fn/world/get-arrangements';
 import { getDesignRisks } from '../../api/fn/world/get-design-risks';
+import { getRailDesignRisks } from '../../api/fn/world/get-rail-design-risks';
 import { getRails } from '../../api/fn/world/get-rails';
 import { getResourceNodes } from '../../api/fn/catalog/get-resource-nodes';
 import { getSnapshot } from '../../api/fn/world/get-snapshot';
@@ -15,6 +16,7 @@ import { ArrangementSummary } from '../../api/models/arrangement-summary';
 import { DesignRiskKindResponse } from '../../api/models/design-risk-kind-response';
 import { DesignRisksResponse } from '../../api/models/design-risks-response';
 import { FactoryTrace } from '../../api/models/factory-trace';
+import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
 import { RailsResponse } from '../../api/models/rails-response';
 import { CatalogNames } from '../../shared/catalog-names';
 import { Sidebar } from '../../sidebar/sidebar';
@@ -105,6 +107,32 @@ const kind = (
   checked: true,
   notCheckedBecause: null,
 });
+
+const railDesignRisks: RailDesignRisksResponse = {
+  risks: [
+    {
+      kind: 'deadEnd',
+      site: 'trackEnd',
+      sitsAt: 'side',
+      tracks: ['side'],
+      position: { x: 120, y: 0, z: 0 },
+      numbers: [],
+      unused: false,
+    },
+  ],
+  kinds: [
+    {
+      kind: 'deadEnd',
+      title: 'A dead end',
+      summary: 'A track end joined to nothing.',
+      source: 'Satisfactory Wiki, Railway: Buffer stop',
+      order: 'stopsTrains',
+      count: 1,
+      checked: true,
+      notCheckedBecause: null,
+    },
+  ],
+};
 
 const designRisks: DesignRisksResponse = {
   risks: [
@@ -349,6 +377,7 @@ async function render(
     [getArrangements, runs],
     [getDesignRisks, designRisks],
     [getRails, rails],
+    [getRailDesignRisks, railDesignRisks],
   ]);
   const api = {
     invoke: vi.fn((fn: unknown) =>
@@ -723,6 +752,77 @@ describe('the world map of a snapshot', () => {
     expect(entries[0].querySelector('a')?.getAttribute('href')).toContain('focus=platform-1');
   });
 
+  describe('the Rail design tab (BR-A26)', () => {
+    const withASideTrack: RailsResponse = {
+      holdsRails: true,
+      tracks: [
+        {
+          id: 'side',
+          railNetwork: 0,
+          block: 0,
+          blockColour: 0,
+          pathBlock: false,
+          lengthMetres: 70,
+          curve: [
+            {
+              location: { x: 50, y: 0, z: 0 },
+              arriveTangent: { x: 70, y: 0, z: 0 },
+              leaveTangent: { x: 70, y: 0, z: 0 },
+            },
+            {
+              location: { x: 120, y: 0, z: 0 },
+              arriveTangent: { x: 70, y: 0, z: 0 },
+              leaveTangent: { x: 70, y: 0, z: 0 },
+            },
+          ],
+        },
+      ],
+      signals: [],
+      stations: [],
+      bufferStops: [],
+      switches: [],
+      trains: [],
+    };
+
+    it("lists the snapshot's rail design risks and highlights the picked one's tracks on the map", async () => {
+      const { fixture, element, tabs, open } = await render(
+        's1',
+        null,
+        undefined,
+        undefined,
+        undefined,
+        withASideTrack,
+      );
+
+      await open('Rail design');
+      expect(element.querySelector('.picked-risk')).toBeNull();
+      tabs.querySelector<HTMLButtonElement>('.rail-design li button')!.click();
+      await fixture.whenStable();
+
+      expect(tabs.querySelector('.rail-design summary strong')?.textContent).toBe('A dead end');
+      expect(element.querySelectorAll('.picked-risk')).toHaveLength(1);
+      expect(element.querySelector('.picked-risk-place')).not.toBeNull();
+    });
+
+    it('takes the highlight off when another tab opens', async () => {
+      const { fixture, element, tabs, open } = await render(
+        's1',
+        null,
+        undefined,
+        undefined,
+        undefined,
+        withASideTrack,
+      );
+
+      await open('Rail design');
+      tabs.querySelector<HTMLButtonElement>('.rail-design li button')!.click();
+      await fixture.whenStable();
+      await open('Trains');
+
+      expect(element.querySelector('.picked-risk')).toBeNull();
+    });
+  });
+
   describe('the Pipe design tab: the design risks by kind (BR-A24, BR-A25)', () => {
     const rows = (tabs: HTMLElement) => [
       ...tabs.querySelectorAll('.pipe-design app-pipe-design-tab details'),
@@ -946,6 +1046,7 @@ describe('the world map of a snapshot', () => {
       'Info',
       'Trains',
       'Pipe design',
+      'Rail design',
       'Factories',
       'Arrangements',
       'Unused supply',

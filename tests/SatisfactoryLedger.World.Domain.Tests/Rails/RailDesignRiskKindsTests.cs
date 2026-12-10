@@ -1,0 +1,37 @@
+using SatisfactoryLedger.World.Domain.Rails;
+
+namespace SatisfactoryLedger.World.Domain.Tests.Rails;
+
+[Trait("Rule", "BR-A26")]
+public class RailDesignRiskKindsTests
+{
+    public static TheoryData<RailDesignRiskKind> EveryKind => [.. Enum.GetValues<RailDesignRiskKind>()];
+
+    [Theory]
+    [MemberData(nameof(EveryKind))]
+    public void Every_kind_has_a_title_a_summary_and_its_source(RailDesignRiskKind kind)
+    {
+        RailDesignRiskKindRow row = RailDesignRiskKinds.Of(kind);
+
+        Assert.All([row.Title, row.Summary, row.Source], text => Assert.False(string.IsNullOrWhiteSpace(text)));
+    }
+
+    [Theory]
+    [InlineData(RailDesignRiskKind.DeadEnd)]
+    [InlineData(RailDesignRiskKind.TrackEndsNotJoined)]
+    public void Dead_ends_and_track_ends_not_joined_stop_trains(RailDesignRiskKind kind)
+    {
+        Assert.Equal(RailDesignRiskOrder.StopsTrains, RailDesignRiskKinds.Of(kind).Order);
+    }
+
+    [Fact]
+    public void Every_kind_is_listed_once_in_order()
+    {
+        Assert.Equal(
+            Enum.GetValues<RailDesignRiskKind>().OrderBy(kind => kind),
+            RailDesignRiskKinds.InOrder.Order());
+        Assert.Equal(
+            RailDesignRiskKinds.InOrder.Select(kind => RailDesignRiskKinds.Of(kind).Order).Order(),
+            RailDesignRiskKinds.InOrder.Select(kind => RailDesignRiskKinds.Of(kind).Order));
+    }
+}

@@ -2,6 +2,7 @@ import * as L from 'leaflet';
 
 import { BufferStopResponse } from '../../api/models/buffer-stop-response';
 import { PlatformResponse } from '../../api/models/platform-response';
+import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
 import { RailsResponse } from '../../api/models/rails-response';
 import { SignalResponse } from '../../api/models/signal-response';
 import { StationResponse } from '../../api/models/station-response';
@@ -72,12 +73,16 @@ const SwitchRadius = 3.5;
 const RouteOutlineWeight = 21;
 const OffRoute = { casing: 0.5, track: 0.55 };
 const RouteStopSize = 22;
+const PickedRiskColour = '#ffeb3b';
+const PickedRiskWeight = 17;
+const PickedRiskRadius = 22;
 
 const fromMetres = (position: Position): [number, number] => [-position.y, position.x];
 
 export class RailLayer {
   private readonly tracks = L.layerGroup();
   private readonly closeUp = L.layerGroup();
+  private readonly picked = L.layerGroup();
   private map?: L.Map;
   private renderer?: L.Renderer;
 
@@ -90,6 +95,42 @@ export class RailLayer {
     this.renderer = L.svg({ pane: Pane }) ?? undefined;
     this.map = map;
     map.on('zoomend', () => this.showCloseUpWhenZoomedIn());
+    this.picked.addTo(map);
+  }
+
+  highlight(
+    rails: RailsResponse | undefined,
+    risk: RailDesignRiskResponse | null,
+  ): L.LatLngBounds | null {
+    this.picked.clearLayers();
+    if (!this.map || !rails || !risk) return null;
+
+    const highlighted = new Set(risk.tracks);
+    const lines = rails.tracks
+      .filter((track) => highlighted.has(track.id))
+      .map((track) => sampleCurve(track.curve, fromMetres));
+    for (const line of lines)
+      L.polyline(line, {
+        pane: Pane,
+        renderer: this.renderer,
+        color: PickedRiskColour,
+        weight: PickedRiskWeight,
+        opacity: 0.8,
+        interactive: false,
+        className: 'picked-risk',
+      }).addTo(this.picked);
+    const at = fromMetres(risk.position);
+    L.circleMarker(at, {
+      pane: Pane,
+      renderer: this.renderer,
+      radius: PickedRiskRadius,
+      color: PickedRiskColour,
+      weight: 3,
+      fill: false,
+      interactive: false,
+      className: 'picked-risk-place',
+    }).addTo(this.picked);
+    return L.latLngBounds([at, ...lines.flat()]);
   }
 
   draw(rails: RailsResponse | undefined, shown: boolean, chosenTrain: string | null = null): void {
