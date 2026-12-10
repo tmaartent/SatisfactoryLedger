@@ -106,6 +106,31 @@ public class StructuralDeadlockTests
     }
 
     [Fact]
+    public void A_ring_whose_steps_no_train_makes_all_of_is_fine_though_trains_cross_it()
+    {
+        RailLayout layout = new RailLayoutBuilder()
+            .Track("a").Track("b").Track("c").Track("in").Track("out")
+            .Line("a", "b", "c").Join("c", 1, "a", 0)
+            .Join("in", 1, "b", 0).Join("c", 1, "out", 0).Join("out", 1, "in", 0)
+            .Signal("s1", SignalKind.Block, "a", "b")
+            .Signal("s2", SignalKind.Block, "b", "c")
+            .Signal("s3", SignalKind.Block, "c", "a")
+            .Signal("s4", SignalKind.Block, "in", "b")
+            .Signal("s5", SignalKind.Block, "c", "out")
+            .Station("Pond", "in").Station("Reed", "out")
+            .Train("train 1", "L", "Pond", "Reed")
+            .Train("train 2", "L", "Pond", "Reed")
+            .Train("train 3", "L", "Pond", "Reed")
+            .Build();
+
+        List<RailDesignRisk> rings = [.. RailDesignRisks.Find(layout).Risks.Where(risk => risk.Kind == RailDesignRiskKind.RingOfBlocks)];
+
+        Assert.DoesNotContain(rings, ring => ring.Tracks.Any(track => track.Id == "a"));
+        RailDesignRisk theirs = Assert.Single(rings);
+        Assert.Equal(["b", "c", "in", "out"], theirs.Tracks.Select(track => track.Id).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
     public void A_ring_through_the_same_blocks_by_two_tracks_side_by_side_is_reported_once()
     {
         RailLayout layout = new RailLayoutBuilder()

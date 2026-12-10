@@ -42,9 +42,7 @@ internal static class StructuralDeadlocks
         Block Into(Signal signal) => layout.BlockOf(tracks[signal.Observed.First(end => tracks.ContainsKey(end.Track)).Track]);
         HashSet<(TrackEnd Leaving, TrackEnd Entering)> fromBehind = Signalling.PassedFromBehind(onTrack);
         Dictionary<Signal, List<Signal>> next = onTrack.ToDictionary(signal => signal, signal => NextSignals(layout, onTrack, fromBehind, signal));
-        Dictionary<Train, HashSet<Block>> blocksDrivenThrough = layout.Trains.ToDictionary(
-            train => train,
-            train => layout.RouteOf(train).Legs.SelectMany(leg => leg.Blocks).ToHashSet());
+        Dictionary<Train, HashSet<(Block From, Block Into)>> stepsOf = layout.Trains.ToDictionary(train => train, train => StepsDriven(layout.RouteOf(train)));
         HashSet<string> reported = [];
         foreach (Signal start in onTrack.Where(signal => !Into(signal).IsPathBlock))
         {
@@ -53,11 +51,13 @@ internal static class StructuralDeadlocks
                 continue;
             }
 
-            List<Block> blocks = [.. ring.Select(Into).Distinct()];
+            List<Block> blocks = [.. Enumerable.Reverse(ring).Select(Into).Distinct()];
             List<Block> stoppable = [.. blocks.Where(block => !block.IsPathBlock)];
-            List<string> trains = [.. layout.Trains.Where(train => blocksDrivenThrough[train].Overlaps(stoppable)).Select(train => train.Name).Order(StringComparer.Ordinal)];
+            List<(Block From, Block Into)> steps = [.. stoppable.Select((block, place) => (block, stoppable[(place + 1) % stoppable.Count]))];
+            List<Train> making = [.. layout.Trains.Where(train => steps.Any(stepsOf[train].Contains))];
+            List<string> trains = [.. making.Select(train => train.Name).Order(StringComparer.Ordinal)];
             Signal first = ring.MinBy(signal => signal.Id.Id, StringComparer.Ordinal)!;
-            if (stoppable.Count < FewestBlocksInARing || trains.Count < stoppable.Count || !reported.Add(string.Join(' ', stoppable.SelectMany(block => block.Tracks).Select(track => track.Id.Id).Order(StringComparer.Ordinal))))
+            if (stoppable.Count < FewestBlocksInARing || !EachStepHasATrainOfItsOwn(steps, making, stepsOf) || !reported.Add(string.Join(' ', stoppable.SelectMany(block => block.Tracks).Select(track => track.Id.Id).Order(StringComparer.Ordinal))))
             {
                 continue;
             }
@@ -73,6 +73,40 @@ internal static class StructuralDeadlocks
                 Trains = trains,
             };
         }
+    }
+
+    private static HashSet<(Block From, Block Into)> StepsDriven(Route route)
+    {
+        List<Block> driven = [];
+        foreach (Block block in route.Legs.SelectMany(leg => leg.Blocks).Where(block => !block.IsPathBlock))
+        {
+            if (driven.Count == 0 || driven[^1] != block)
+            {
+                driven.Add(block);
+            }
+        }
+
+        return [.. driven.Zip(driven.Skip(1).Append(driven.FirstOrDefault()!)).Where(step => step.First != step.Second)];
+    }
+
+    private static bool EachStepHasATrainOfItsOwn(List<(Block From, Block Into)> steps, List<Train> trains, Dictionary<Train, HashSet<(Block From, Block Into)>> stepsOf)
+    {
+        Dictionary<Train, int> stepOfTrain = [];
+        bool Give(int step, HashSet<Train> tried)
+        {
+            foreach (Train train in trains.Where(train => stepsOf[train].Contains(steps[step]) && tried.Add(train)))
+            {
+                if (!stepOfTrain.TryGetValue(train, out int taken) || Give(taken, tried))
+                {
+                    stepOfTrain[train] = step;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        return trains.Count >= steps.Count && Enumerable.Range(0, steps.Count).All(step => Give(step, []));
     }
 
     private static List<Signal> NextSignals(RailLayout layout, List<Signal> onTrack, HashSet<(TrackEnd Leaving, TrackEnd Entering)> fromBehind, Signal from)

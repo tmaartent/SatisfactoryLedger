@@ -203,7 +203,7 @@ A track end joined to more than one track.
 The building that closes a track end.
 
 **Dead end** (of track):
-A track end joined to nothing and closed by no **buffer stop**. A design risk, not a part. Two such ends within 1 m of each other are one risk, **not joined**, instead of two dead ends.
+A track end joined to nothing and closed by no **buffer stop**, on a track that doesn't lie on other track along its whole length (a spare piece under the line is no dead end). A design risk, not a part. Two such ends within 1 m of each other are one risk, **not joined**, instead of two dead ends.
 
 **Junction**:
 Where tracks split, join or cross.
@@ -227,7 +227,7 @@ What the game shows on every signal into a **block** it judges wrong: "Block has
 An **entry signal** of a block observes a track end in it and guards one on a track; an **exit signal** guards a track end in it and observes one on a track.
 
 **Ring of blocks**:
-**Blocks**, each leading into the next, that come back to the first. Only blocks a train can stop in count, not **path blocks**. A train drives through a ring when its predicted route runs through one of the ring's blocks; only those trains can fill it.
+**Blocks**, each leading into the next, that come back to the first. Only blocks a train can stop in count, not **path blocks**. A ring can lock only when each step from one of its blocks into the next is made by a train of its own: a train that crosses part of the ring and leaves it waits for a block outside the ring.
 _Avoid_: loop (the flow's), roundabout
 
 **Two-way track**:
