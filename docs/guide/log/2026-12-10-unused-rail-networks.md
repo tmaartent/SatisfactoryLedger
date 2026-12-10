@@ -29,3 +29,33 @@ Not regenerated: the journey adds a dead end marked `unused` to the routed answe
 - **A network with no train stopping on it is unused,** also one with no station at all.
 - **The map still draws signals in error red when their risk is hidden:** the game does too, whatever the list shows.
 - **The toggle lives in `RailDesignTab`** (not the map page, as the Pipe one does), so it resets on each visit without more wiring.
+
+## The owner's world, before and after the spec
+
+Taken after the last merge on the owner's "Desert Start Cleaned" (snapshot `01a25d10-0cc7-765b-9f61-6a033a699b8f`), through the AppHost: `main` for before, the integration branch for after.
+
+**Predicted routes** (BR-A27, changed by #284's docking direction: a train docks travelling through its platforms, confirmed in the game by the owner):
+
+| | `main` | after |
+|---|---|---|
+| Timetabled trains | 30 | 30 |
+| Legs predicted | 60 of 60 | 60 of 60 |
+| Legs not predicted | 0 | 0 |
+| Route length, all legs | 269,829 m | 269,829 m |
+
+Every leg runs along other tracks: in 29 of the 30 round trips the two legs traded tracks, since each leg now leaves and arrives at the other end of its stations (Coal Central to Coal: 6,468 m before, 6,054 m after). Time Crystals changed differently.
+
+**Rail design risks** (none on `main`), as the rules first stood and after the owner's review of them on this world (2026-12-10, `2026-12-10-ring-of-blocks-by-route.md`):
+
+| Kind | First | After the review |
+|---|---|---|
+| Junction guarded by block signals | 93 | 93 |
+| Path signal where a block signal would do (minor) | 88 | 88 |
+| Ring of blocks | 133 | 1 |
+| A dead end | 12 | 3 |
+| Signal on no track (minor since the review) | 4 | 4 |
+| No exit signal | 2 | 0 |
+| Every other kind | 0 | 0 |
+| **All** | 332 | 189 |
+
+The one ring left is the SAM trains' loop at the nuclear plant, which the owner confirmed is at risk. The three dead ends are 40 m blueprint pieces beside three stations. The nine dead ends and two blocks with no exit signal that went were spare pieces from blueprints lying under the line.
