@@ -6,6 +6,7 @@ import { Api } from '../../api/api';
 import { getMapArt } from '../../api/fn/catalog/get-map-art';
 import { getArrangements } from '../../api/fn/world/get-arrangements';
 import { getDesignRisks } from '../../api/fn/world/get-design-risks';
+import { getRails } from '../../api/fn/world/get-rails';
 import { getResourceNodes } from '../../api/fn/catalog/get-resource-nodes';
 import { getSnapshot } from '../../api/fn/world/get-snapshot';
 import { getWorldMap } from '../../api/fn/world/get-world-map';
@@ -14,6 +15,7 @@ import { ArrangementSummary } from '../../api/models/arrangement-summary';
 import { DesignRiskKindResponse } from '../../api/models/design-risk-kind-response';
 import { DesignRisksResponse } from '../../api/models/design-risks-response';
 import { FactoryTrace } from '../../api/models/factory-trace';
+import { RailsResponse } from '../../api/models/rails-response';
 import { CatalogNames } from '../../shared/catalog-names';
 import { Sidebar } from '../../sidebar/sidebar';
 import { MapPage } from './map-page';
@@ -191,6 +193,15 @@ async function render(
     run('run-2', '2026-11-25T14:30:00Z', 1),
     run('run-1', '2026-11-24T09:05:00Z'),
   ],
+  rails: RailsResponse = {
+    holdsRails: true,
+    tracks: [],
+    signals: [],
+    stations: [],
+    bufferStops: [],
+    switches: [],
+    trains: [],
+  },
 ) {
   const answers = new Map<unknown, unknown>([
     [
@@ -314,6 +325,22 @@ async function render(
             position: { x: 0, y: 6000, z: 0 },
             yaw: 0,
           },
+          {
+            id: 'platform-1',
+            className: 'Build_TrainDockingStation_C',
+            contents: null,
+            isGenerator: false,
+            position: { x: 0, y: 9000, z: 0 },
+            yaw: 0,
+          },
+          {
+            id: 'platform-2',
+            className: 'Build_TrainDockingStationLiquid_C',
+            contents: null,
+            isGenerator: false,
+            position: { x: 0, y: 10000, z: 0 },
+            yaw: 0,
+          },
         ],
         footprints: [],
       },
@@ -321,6 +348,7 @@ async function render(
     [traceFactories, traces],
     [getArrangements, runs],
     [getDesignRisks, designRisks],
+    [getRails, rails],
   ]);
   const api = {
     invoke: vi.fn((fn: unknown) =>
@@ -546,6 +574,130 @@ describe('the world map with no snapshot loaded', () => {
 });
 
 describe('the world map of a snapshot', () => {
+  describe('the rail layer', () => {
+    const toggle = (element: HTMLElement) =>
+      element.querySelector<HTMLButtonElement>('button.rail-toggle');
+
+    it('is on by default, and its toggle switches it off', async () => {
+      const { fixture, element } = await render('s1');
+
+      expect(toggle(element)?.getAttribute('aria-pressed')).toBe('true');
+      toggle(element)!.click();
+      fixture.detectChanges();
+      expect(toggle(element)?.getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('names the tracks in the legend, coloured by their block, path blocks hatched, and both signals', async () => {
+      const { element } = await render('s1');
+
+      const legend = element.querySelector('.legend')?.textContent;
+      expect(legend).toContain('Track (colour: its block)');
+      expect(legend).toContain('Path block (hatched)');
+      expect(legend).toContain('Block signal');
+      expect(legend).toContain('Path signal');
+      expect(legend).toContain('Train station');
+      expect(legend).toContain('Freight platform');
+      expect(legend).toContain('Fluid platform');
+      expect(legend).toContain('Empty platform');
+      expect(legend).toContain('Buffer stop');
+      expect(legend).toContain('Switch');
+    });
+
+    it('folds the rails key under its own heading, closed at first: open it would cover the map on a desktop too', async () => {
+      const { element } = await render('s1');
+
+      const rails = element.querySelector<HTMLDetailsElement>('.legend details.rails-key');
+      expect(rails?.querySelector('summary')?.textContent?.trim()).toBe('Rails');
+      expect(rails?.open).toBe(false);
+    });
+
+    it("says a snapshot imported before rails were read doesn't hold the rails, with no toggle", async () => {
+      const { element } = await render('s1', null, undefined, undefined, undefined, {
+        holdsRails: false,
+        tracks: [],
+        signals: [],
+        stations: [],
+        bufferStops: [],
+        switches: [],
+        trains: [],
+      });
+
+      expect(toggle(element)).toBeNull();
+      expect(element.querySelector('.legend')?.textContent).toContain(
+        "This snapshot doesn't hold the rails",
+      );
+    });
+  });
+
+  describe('the Trains tab', () => {
+    const rails = (trains: RailsResponse['trains'], holdsRails = true): RailsResponse => ({
+      holdsRails,
+      tracks: [],
+      signals: [],
+      stations: [],
+      bufferStops: [],
+      switches: [],
+      trains,
+    });
+
+    it('lists the trains of the snapshot to choose from', async () => {
+      const { tabs, open } = await render(
+        's1',
+        null,
+        undefined,
+        undefined,
+        undefined,
+        rails([
+          {
+            id: 'coal',
+            name: 'Coal Express',
+            length: 16,
+            twoHeaded: false,
+            vehicles: [{ id: 'l1', kind: 'locomotive', facesBackwards: false }],
+            stops: [],
+            legs: [],
+            unpredictableLegs: [],
+          },
+        ]),
+      );
+
+      await open('Trains');
+
+      expect(
+        [...tabs.querySelectorAll('.trains [role="radio"]')].map((pill) =>
+          pill.textContent?.trim(),
+        ),
+      ).toEqual(['Coal Express']);
+    });
+
+    it('says when no trains run in the snapshot', async () => {
+      const { tabs, open } = await render('s1');
+
+      await open('Trains');
+
+      expect(tabs.querySelector('.trains')?.textContent).toContain(
+        'No trains run in this snapshot.',
+      );
+    });
+
+    it("says a snapshot imported before rails were read doesn't hold the rails", async () => {
+      const { tabs, open } = await render(
+        's1',
+        null,
+        undefined,
+        undefined,
+        undefined,
+        rails([], false),
+      );
+
+      await open('Trains');
+
+      expect(tabs.querySelector('.trains')?.textContent).toContain(
+        "This snapshot doesn't hold the rails.",
+      );
+    });
+  });
+
   it('lists the unused supply in a tab: each source, its item, what it gives of what it could, linked to it on the map', async () => {
     const { tabs, open } = await render('s1');
 
@@ -792,6 +944,7 @@ describe('the world map of a snapshot', () => {
       [...tabs.querySelectorAll('.rail button')].map((b) => b.getAttribute('aria-label')),
     ).toEqual([
       'Info',
+      'Trains',
       'Pipe design',
       'Factories',
       'Arrangements',
@@ -1085,6 +1238,45 @@ describe('the world map of a snapshot', () => {
       expect(element.querySelector('.leaflet-tooltip')?.textContent).toContain(
         'Click to explain why',
       );
+    });
+  });
+
+  describe("a train platform's tooltip", () => {
+    const tooltip = (rendered: Awaited<ReturnType<typeof render>>, id: string) =>
+      rendered.fixture.componentInstance['shapes'].get(id)!.getTooltip();
+
+    it('leaves a freight or fluid platform to the rail tooltip while the rail layer shows', async () => {
+      const rendered = await render('snapshot-1');
+
+      expect(tooltip(rendered, 'platform-1') === undefined).toBe(true);
+      expect(tooltip(rendered, 'platform-2') === undefined).toBe(true);
+      expect(tooltip(rendered, 'generator-1') === undefined).toBe(false);
+    });
+
+    it("gives a platform its building's tooltip again once the rail layer is off", async () => {
+      const rendered = await render('snapshot-1');
+
+      rendered.element.querySelector<HTMLButtonElement>('button.rail-toggle')!.click();
+      rendered.fixture.detectChanges();
+      await rendered.fixture.whenStable();
+
+      expect(String(tooltip(rendered, 'platform-1')?.getContent())).toContain(
+        'Build_TrainDockingStation_C',
+      );
+    });
+
+    it("gives a platform its building's tooltip in a snapshot that doesn't hold the rails", async () => {
+      const rendered = await render('snapshot-1', null, undefined, undefined, undefined, {
+        holdsRails: false,
+        tracks: [],
+        signals: [],
+        stations: [],
+        bufferStops: [],
+        switches: [],
+        trains: [],
+      });
+
+      expect(tooltip(rendered, 'platform-1') === undefined).toBe(false);
     });
   });
 

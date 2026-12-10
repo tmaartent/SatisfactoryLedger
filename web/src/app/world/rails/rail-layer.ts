@@ -1,0 +1,328 @@
+import * as L from 'leaflet';
+
+import { BufferStopResponse } from '../../api/models/buffer-stop-response';
+import { PlatformResponse } from '../../api/models/platform-response';
+import { RailsResponse } from '../../api/models/rails-response';
+import { SignalResponse } from '../../api/models/signal-response';
+import { StationResponse } from '../../api/models/station-response';
+import { SwitchResponse } from '../../api/models/switch-response';
+import { TrackResponse } from '../../api/models/track-response';
+import { TrainResponse } from '../../api/models/train-response';
+import { Position } from '../../shared/display';
+import { escapeHtml, sampleCurve } from '../map/map-model';
+
+export const blockColours = [
+  '#42a5f5',
+  '#66bb6a',
+  '#ffa726',
+  '#ec407a',
+  '#26c6da',
+  '#ab47bc',
+  '#ffee58',
+  '#8d6e63',
+];
+
+export const blockColour = (block: number): string => blockColours[block % blockColours.length];
+
+export const trainColours = ['#26c6da', '#ffca28', '#9ccc65', '#f06292', '#9575cd', '#ff8a65'];
+
+export const trainColour = (train: number): string => trainColours[train % trainColours.length];
+
+export const signalShapes = {
+  block: '<polygon points="1,1 15,8 1,15" fill="#fafafa" stroke="#000" stroke-width="1.5"/>',
+  path:
+    '<polygon points="1,1 15,8 1,15" fill="#ffb300" stroke="#000" stroke-width="1.5"/>' +
+    '<circle cx="6" cy="8" r="2.4" fill="#000"/>',
+};
+
+const signalNames = { block: 'Block signal', path: 'Path signal' };
+
+export const markerColours = {
+  station: '#ff7043',
+  freight: '#a1887f',
+  fluid: '#29b6f6',
+  empty: '#9e9e9e',
+  bufferStop: '#fafafa',
+};
+
+const platformNames = {
+  freight: 'Freight platform',
+  fluid: 'Fluid platform',
+  empty: 'Empty platform',
+};
+
+const Pane = 'rails';
+const AboveBuildingsBelowMarkers = '450';
+const Casing = '#111111';
+const CasingWeight = 7;
+const TrackWeight = 4;
+const LargestRailNetwork = 0;
+const OtherNetworkDashes = '6 4';
+const OtherNetworkCasing = '#e0e0e0';
+const Hatching = '2 5';
+const SignalSize = 18;
+const SignalBesideTrack = 8;
+export const CloseUpFromZoom = -1;
+const StationWeight = 17;
+const PlatformWeight = 15;
+const EmptyPlatformDashes = '3 2';
+const BufferStopWeight = 5;
+const BufferStopHalfWidthMetres = 6;
+const SwitchRadius = 3.5;
+const RouteOutlineWeight = 21;
+const OffRoute = { casing: 0.5, track: 0.55 };
+const RouteStopSize = 22;
+
+const fromMetres = (position: Position): [number, number] => [-position.y, position.x];
+
+export class RailLayer {
+  private readonly tracks = L.layerGroup();
+  private readonly closeUp = L.layerGroup();
+  private map?: L.Map;
+  private renderer?: L.Renderer;
+
+  constructor(private readonly routeTrackClicked: (track: string) => void = () => undefined) {}
+
+  attach(map: L.Map): void {
+    const pane = map.createPane(Pane);
+    pane.style.zIndex = AboveBuildingsBelowMarkers;
+    pane.style.pointerEvents = 'none';
+    this.renderer = L.svg({ pane: Pane }) ?? undefined;
+    this.map = map;
+    map.on('zoomend', () => this.showCloseUpWhenZoomedIn());
+  }
+
+  draw(rails: RailsResponse | undefined, shown: boolean, chosenTrain: string | null = null): void {
+    if (!this.map) return;
+
+    this.tracks.clearLayers();
+    this.closeUp.clearLayers();
+    if (!shown || !rails?.holdsRails) {
+      this.tracks.remove();
+      this.closeUp.remove();
+      return;
+    }
+    const networks = Math.max(0, ...rails.tracks.map((track) => track.railNetwork + 1));
+    const chosen = rails.trains.findIndex((train) => train.id === chosenTrain);
+    const train = chosen >= 0 ? rails.trains[chosen] : undefined;
+    const onRoute = new Set(train?.legs.flatMap((leg) => leg.tracks) ?? []);
+    if (train) {
+      for (const track of rails.tracks.filter((track) => onRoute.has(track.id)))
+        this.drawRouteOutline(track, trainColour(chosen));
+    }
+    for (const station of rails.stations) this.drawStation(station);
+    for (const track of rails.tracks)
+      this.drawTrack(
+        track,
+        networks,
+        !train || onRoute.has(track.id),
+        !!train && onRoute.has(track.id),
+      );
+    for (const stop of rails.bufferStops) this.drawBufferStop(stop);
+    for (const junction of rails.switches) this.drawSwitch(junction);
+    for (const signal of rails.signals) this.drawSignal(signal);
+    if (train) this.drawRouteStops(train, rails.stations, trainColour(chosen));
+    this.tracks.addTo(this.map);
+    this.showCloseUpWhenZoomedIn();
+  }
+
+  private showCloseUpWhenZoomedIn(): void {
+    if (!this.map || !this.map.hasLayer(this.tracks)) return;
+    if (this.map.getZoom() >= CloseUpFromZoom) this.closeUp.addTo(this.map);
+    else this.closeUp.remove();
+  }
+
+  private drawRouteOutline(track: TrackResponse, colour: string): void {
+    L.polyline(sampleCurve(track.curve, fromMetres), {
+      pane: Pane,
+      renderer: this.renderer,
+      color: colour,
+      weight: RouteOutlineWeight,
+      opacity: 0.95,
+      interactive: false,
+      className: 'route-outline',
+    }).addTo(this.tracks);
+  }
+
+  private drawRouteStops(train: TrainResponse, stations: StationResponse[], colour: string): void {
+    const numbers = new Map<string, number[]>();
+    train.stops.forEach(({ trainStation }, i) => {
+      if (trainStation)
+        numbers.set(trainStation.station, [...(numbers.get(trainStation.station) ?? []), i + 1]);
+    });
+    for (const station of stations) {
+      const stops = numbers.get(station.id);
+      if (!stops) continue;
+      const middle: Position = {
+        x: (station.from.x + station.to.x) / 2,
+        y: (station.from.y + station.to.y) / 2,
+        z: station.from.z,
+      };
+      const title = `Stop ${stops.join(', ')}: ${station.name}`;
+      L.marker(fromMetres(middle), {
+        icon: L.divIcon({
+          className: 'route-stop',
+          html:
+            `<span style="display: flex; align-items: center; justify-content: center; ` +
+            `width: ${RouteStopSize}px; height: ${RouteStopSize}px; border-radius: 50%; ` +
+            `background: ${colour}; border: 2px solid #000; box-sizing: border-box; ` +
+            `color: #000; font: bold 12px/1 sans-serif">${stops.join(' · ')}</span>`,
+          iconSize: [RouteStopSize, RouteStopSize],
+          iconAnchor: [RouteStopSize / 2, RouteStopSize / 2],
+        }),
+        title,
+        alt: title,
+      })
+        .bindTooltip(
+          `<b>Stop ${stops.join(', ')}</b> of ${escapeHtml(train.name)}<br>${escapeHtml(station.name)}`,
+        )
+        .addTo(this.tracks);
+    }
+  }
+
+  private drawTrack(
+    track: TrackResponse,
+    networks: number,
+    onRoute: boolean,
+    ofTheChosenRoute: boolean,
+  ): void {
+    const line = sampleCurve(track.curve, fromMetres);
+    const look: L.PolylineOptions = { pane: Pane, renderer: this.renderer, lineCap: 'butt' };
+    L.polyline(line, {
+      ...look,
+      color: Casing,
+      weight: CasingWeight,
+      opacity: onRoute ? 0.9 : OffRoute.casing,
+      interactive: false,
+      ...(track.railNetwork === LargestRailNetwork
+        ? { className: 'track-casing' }
+        : {
+            className: 'track-casing other-rail-network',
+            color: OtherNetworkCasing,
+            dashArray: OtherNetworkDashes,
+          }),
+    }).addTo(this.tracks);
+    const drawn = L.polyline(line, {
+      ...look,
+      color: blockColour(track.blockColour),
+      weight: TrackWeight,
+      opacity: onRoute ? 1 : OffRoute.track,
+      className: `track block-${track.block}${onRoute ? '' : ' off-route'}`,
+    });
+    if (ofTheChosenRoute) drawn.on('click', () => this.routeTrackClicked(track.id));
+    drawn
+      .bindTooltip(
+        `<b>Track</b> · ${Math.round(track.lengthMetres)} m<br>` +
+          `${track.pathBlock ? 'Path block' : 'Block'} ${track.block + 1}<br>` +
+          `Rail network ${track.railNetwork + 1} of ${networks}`,
+        { sticky: true },
+      )
+      .addTo(this.tracks);
+    if (track.pathBlock) {
+      L.polyline(line, {
+        ...look,
+        color: Casing,
+        weight: TrackWeight,
+        dashArray: Hatching,
+        interactive: false,
+        className: 'path-block-hatching',
+      }).addTo(this.tracks);
+    }
+  }
+
+  private drawStation(station: StationResponse): void {
+    const kinds = station.platforms.map((platform) => platform.kind).join(', ');
+    L.polyline([fromMetres(station.from), fromMetres(station.to)], {
+      pane: Pane,
+      renderer: this.renderer,
+      color: markerColours.station,
+      weight: StationWeight,
+      lineCap: 'butt',
+      className: 'train-station',
+    })
+      .bindTooltip(
+        `<b>Train station</b> ${escapeHtml(station.name)}<br>` +
+          (kinds ? `Platforms in their row: ${kinds}` : 'No platforms'),
+        { sticky: true },
+      )
+      .addTo(this.tracks);
+    station.platforms.forEach((platform, i) => this.drawPlatform(station, platform, i));
+  }
+
+  private drawPlatform(station: StationResponse, platform: PlatformResponse, i: number): void {
+    L.polyline([fromMetres(platform.from), fromMetres(platform.to)], {
+      pane: Pane,
+      renderer: this.renderer,
+      color: markerColours[platform.kind],
+      weight: PlatformWeight,
+      lineCap: 'butt',
+      dashArray: platform.kind === 'empty' ? EmptyPlatformDashes : undefined,
+      className: `platform ${platform.kind}-platform${platform.turnedRound ? ' turned-round' : ''}`,
+    })
+      .bindTooltip(
+        `<b>${platformNames[platform.kind]}</b> ${i + 1} of ${station.platforms.length} ` +
+          `of ${escapeHtml(station.name)}` +
+          (platform.turnedRound
+            ? '<br>Built turned round, facing the other way to its station'
+            : ''),
+        { sticky: true },
+      )
+      .addTo(this.tracks);
+  }
+
+  private drawBufferStop(stop: BufferStopResponse): void {
+    const [dx, dy] = [stop.towards.x, stop.towards.y];
+    const across = (side: number): Position => ({
+      x: stop.at.x - dy * BufferStopHalfWidthMetres * side,
+      y: stop.at.y + dx * BufferStopHalfWidthMetres * side,
+      z: stop.at.z,
+    });
+    L.polyline([fromMetres(across(1)), fromMetres(across(-1))], {
+      pane: Pane,
+      renderer: this.renderer,
+      color: markerColours.bufferStop,
+      weight: BufferStopWeight,
+      lineCap: 'butt',
+      className: 'buffer-stop',
+    })
+      .bindTooltip('<b>Buffer stop</b><br>Closes this track end')
+      .addTo(this.tracks);
+  }
+
+  private drawSwitch(junction: SwitchResponse): void {
+    L.circleMarker(fromMetres(junction.at), {
+      pane: Pane,
+      renderer: this.renderer,
+      radius: SwitchRadius,
+      color: '#000',
+      weight: 1.5,
+      fillColor: '#fff',
+      fillOpacity: 1,
+      className: 'switch',
+    })
+      .bindTooltip(`<b>Switch</b><br>Leads to ${junction.tracks} tracks`)
+      .addTo(this.closeUp);
+  }
+
+  private drawSignal(signal: SignalResponse): void {
+    const length = Math.hypot(signal.towards.x, signal.towards.y) || 1;
+    const [dx, dy] = [signal.towards.x / length, signal.towards.y / length];
+    const angle = Math.round((Math.atan2(dy, dx) * 180) / Math.PI);
+    const [right, down] = [-dy * SignalBesideTrack, dx * SignalBesideTrack];
+    const name = signalNames[signal.kind];
+    L.marker(fromMetres(signal.at), {
+      icon: L.divIcon({
+        className: `signal ${signal.kind}-signal`,
+        html:
+          `<svg width="${SignalSize}" height="${SignalSize}" viewBox="0 0 16 16" ` +
+          `style="transform: rotate(${angle}deg); display: block">${signalShapes[signal.kind]}</svg>`,
+        iconSize: [SignalSize, SignalSize],
+        iconAnchor: [SignalSize / 2 - right, SignalSize / 2 - down],
+      }),
+      title: name,
+      alt: name,
+    })
+      .bindTooltip(`<b>${name}</b>${signal.twoWay ? '<br>One of a two-way pair' : ''}`)
+      .addTo(this.closeUp);
+  }
+}

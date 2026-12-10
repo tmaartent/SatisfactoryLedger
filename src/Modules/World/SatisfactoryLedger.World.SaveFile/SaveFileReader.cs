@@ -1,7 +1,9 @@
 using SatisfactoryLedger.SharedKernel;
 using SatisfactoryLedger.World.Domain;
+using SatisfactoryLedger.World.Domain.Rails;
 
 using SatisfactorySaveNet;
+using SatisfactorySaveNet.Abstracts.Extra;
 using SatisfactorySaveNet.Abstracts.Model;
 using SatisfactorySaveNet.Abstracts.Model.Properties;
 using SatisfactorySaveNet.Abstracts.Model.Typed;
@@ -11,6 +13,8 @@ namespace SatisfactoryLedger.World.SaveFile;
 public static class SaveFileReader
 {
     private const int NetworkIdTheGameLeavesOut = 0;
+
+    private const double BufferStopReachCentimetres = 300;
 
     private static readonly HashSet<string> ConnectorClasses =
         ["FGFactoryConnectionComponent", "FGPipeConnectionComponent", "FGPipeConnectionFactory"];
@@ -152,7 +156,238 @@ public static class SaveFileReader
             DepotStock = DepotStockOf(byPath.Values),
             PipeLinks = wiring.PipeLinks,
             Signs = SignsOf(byPath.Values),
+            Rails = RailsOf(byPath),
         };
+    }
+
+    internal static SavedRails RailsOf(Dictionary<string, ComponentObject> byPath)
+    {
+        List<ActorObject> tracks = [.. byPath.Values.OfType<ActorObject>().Where(actor => RailClasses.IsTrack(ShortName(actor.TypePath)))];
+        HashSet<string> trackPaths = new(tracks.Select(track => track.ObjectReference.PathName), StringComparer.Ordinal);
+        TrackEnd? EndOf(string connection) =>
+            connection.LastIndexOf('.') is var dot and > 0
+            && trackPaths.Contains(connection[..dot])
+            && RailClasses.TrackEndIndexOf(connection[(dot + 1)..]) is { } index
+                ? new TrackEnd(BuildableId.Of(connection[..dot]), index)
+                : null;
+
+        HashSet<(string, string)> seen = [];
+        List<TrackJoin> joins = [];
+        IReadOnlyList<string> JoinedTo(ComponentObject connection) =>
+            connection.Properties.OfType<ArrayProperty>()
+                .FirstOrDefault(property => property.Name == "mConnectedComponents")?.Property is ArrayObjectProperty connected
+                ? [.. connected.Values.Select(reference => reference.PathName)]
+                : [];
+
+        foreach ((ComponentObject connection, IReadOnlyList<string> joined) in tracks
+            .SelectMany(track => track.Components)
+            .Select(reference => byPath.GetValueOrDefault(reference.PathName))
+            .OfType<ComponentObject>()
+            .Where(component => RailClasses.IsTrackConnection(ShortName(component.TypePath)))
+            .Select(connection => (Connection: connection, Joined: JoinedTo(connection)))
+            .OrderByDescending(connection => connection.Joined.Count > 1))
+        {
+            string own = connection.ObjectReference.PathName;
+            foreach (string other in joined)
+            {
+                if (EndOf(own) is { } a && EndOf(other) is { } b
+                    && seen.Add(string.CompareOrdinal(own, other) < 0 ? (own, other) : (other, own)))
+                {
+                    joins.Add(new TrackJoin(a, b));
+                }
+            }
+        }
+
+        IEnumerable<TrackEnd> EndsOf(ActorObject signal, string property) =>
+            signal.Properties.OfType<ArrayProperty>().FirstOrDefault(candidate => candidate.Name == property)?.Property is ArrayObjectProperty connections
+                ? connections.Values.Select(reference => EndOf(reference.PathName)).OfType<TrackEnd>()
+                : [];
+
+        List<SavedTrack> savedTracks = [.. tracks.Select(track => new SavedTrack(BuildableId.Of(track.ObjectReference.PathName), CurveOf(track) ?? []))];
+        return new SavedRails(savedTracks, joins)
+        {
+            Stations = StationsOf(byPath),
+            BufferStops = BufferStopsOf(byPath, savedTracks, joins, EndOf),
+            Trains = TrainsOf(byPath),
+            Signals =
+            [
+                .. byPath.Values.OfType<ActorObject>()
+                    .Select(actor => (Actor: actor, Kind: RailClasses.SignalKindOf(ShortName(actor.TypePath))))
+                    .Where(signal => signal.Kind is not null)
+                    .Select(signal => new Signal(
+                        BuildableId.Of(signal.Actor.ObjectReference.PathName),
+                        signal.Kind!.Value,
+                        [.. EndsOf(signal.Actor, "mGuardedConnections")],
+                        [.. EndsOf(signal.Actor, "mObservedConnections")],
+                        signal.Actor.Properties.OfType<BoolProperty>().Any(property => property.Name == "mIsBiDirectional" && property.Value != 0))),
+            ],
+        };
+    }
+
+    private static List<TrainStation> StationsOf(Dictionary<string, ComponentObject> byPath)
+    {
+        Dictionary<string, (string Identifier, string Name)> namedBy = byPath.Values
+            .Where(saved => RailClasses.IsTrainStationIdentifier(ShortName(saved.TypePath)))
+            .Select(identifier => (
+                Station: ObjectPath(identifier, "mStation"),
+                Identifier: identifier.ObjectReference.PathName,
+                Name: identifier.Properties.OfType<TextProperty>().FirstOrDefault(property => property.Name == "mStationName")?.Value ?? ""))
+            .Where(identifier => !string.IsNullOrEmpty(identifier.Station))
+            .GroupBy(identifier => identifier.Station!, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => (group.First().Identifier, group.First().Name), StringComparer.Ordinal);
+
+        List<string> PlatformConnectionsOf(ActorObject actor) =>
+        [
+            .. actor.Components
+                .Select(reference => byPath.GetValueOrDefault(reference.PathName))
+                .OfType<ComponentObject>()
+                .Where(component => RailClasses.IsPlatformConnection(ShortName(component.TypePath)))
+                .Select(component => component.ObjectReference.PathName)
+                .Order(StringComparer.Ordinal),
+        ];
+
+        string? ConnectedTo(string connection) =>
+            byPath.GetValueOrDefault(connection) is { } component && ObjectPath(component, "mConnectedTo") is { Length: > 0 } other ? other : null;
+
+        List<Platform> RowOf(ActorObject station)
+        {
+            HashSet<string> placed = [station.ObjectReference.PathName];
+            List<Platform> row = [];
+            foreach (string start in PlatformConnectionsOf(station))
+            {
+                for (string? next = ConnectedTo(start); next is not null;)
+                {
+                    string owner = next[..next.LastIndexOf('.')];
+                    if (!placed.Add(owner)
+                        || byPath.GetValueOrDefault(owner) is not ActorObject platform
+                        || RailClasses.PlatformKindOf(ShortName(platform.TypePath)) is not { } kind
+                        || ObjectPath(platform, "mRailroadTrack") is not { Length: > 0 } track)
+                    {
+                        break;
+                    }
+
+                    row.Add(new Platform(BuildableId.Of(owner), kind, BuildableId.Of(track), FacingOf(platform)));
+                    string arrivedAt = next;
+                    next = PlatformConnectionsOf(platform).Where(connection => connection != arrivedAt).Select(ConnectedTo).FirstOrDefault();
+                }
+            }
+
+            return row;
+        }
+
+        return
+        [
+            .. byPath.Values.OfType<ActorObject>()
+                .Where(actor => RailClasses.IsTrainStation(ShortName(actor.TypePath)))
+                .Select(actor => (Actor: actor, Track: ObjectPath(actor, "mRailroadTrack")))
+                .Where(station => !string.IsNullOrEmpty(station.Track))
+                .Select(station =>
+                {
+                    string path = station.Actor.ObjectReference.PathName;
+                    (string Identifier, string Name)? named = namedBy.TryGetValue(path, out var found) ? found : null;
+                    return new TrainStation(BuildableId.Of(path), named?.Name ?? "", BuildableId.Of(station.Track!), FacingOf(station.Actor), RowOf(station.Actor))
+                    {
+                        Identifier = named is { } identifier ? BuildableId.Of(identifier.Identifier) : null,
+                    };
+                }),
+        ];
+    }
+
+    private static List<Train> TrainsOf(Dictionary<string, ComponentObject> byPath)
+    {
+        List<Vehicle> VehiclesFrom(string? first)
+        {
+            List<Vehicle> vehicles = [];
+            HashSet<string> placed = [];
+            for (string? next = first; next is { Length: > 0 } && placed.Add(next);)
+            {
+                if (byPath.GetValueOrDefault(next) is not { } vehicle || RailClasses.VehicleKindOf(ShortName(vehicle.TypePath)) is not { } kind)
+                {
+                    break;
+                }
+
+                vehicles.Add(new Vehicle(
+                    BuildableId.Of(next),
+                    kind,
+                    vehicle.Properties.OfType<BoolProperty>().Any(property => property.Name == "mIsOrientationReversed" && property.Value != 0)));
+                next = vehicle.ExtraData is LocomotiveData coupled
+                    ? new[] { coupled.Previous.PathName, coupled.Next.PathName }.FirstOrDefault(neighbour => !string.IsNullOrEmpty(neighbour) && !placed.Contains(neighbour))
+                    : null;
+            }
+
+            return vehicles;
+        }
+
+        List<BuildableId> StopsOf(string? timetable) =>
+            timetable is not null
+            && byPath.GetValueOrDefault(timetable) is { } table
+            && table.Properties.OfType<ArrayProperty>().FirstOrDefault(property => property.Name == "mStops")?.Property is ArrayStructProperty stops
+                ? [.. stops.Values.OfType<ArrayProperties>().Select(stop => stop.Values.OfType<ObjectProperty>().FirstOrDefault(property => property.Name == "Station")?.Value.PathName).OfType<string>().Where(station => station.Length > 0).Select(BuildableId.Of)]
+                : [];
+
+        return
+        [
+            .. byPath.Values
+                .Where(saved => RailClasses.IsTrain(ShortName(saved.TypePath)))
+                .Select(train => new Train(
+                    BuildableId.Of(train.ObjectReference.PathName),
+                    train.Properties.OfType<TextProperty>().FirstOrDefault(property => property.Name == "mTrainName")?.Value ?? "",
+                    VehiclesFrom(ObjectPath(train, "FirstVehicle")),
+                    StopsOf(ObjectPath(train, "TimeTable"))))
+                .OrderBy(train => train.Name, StringComparer.Ordinal)
+                .ThenBy(train => train.Id.Id, StringComparer.Ordinal),
+        ];
+    }
+
+    private static PointInMetres FacingOf(ActorObject actor)
+    {
+        SavedPosition ahead = Rotate(actor.Rotation, new SavedPosition(1, 0, 0));
+        double length = Math.Sqrt((ahead.X * ahead.X) + (ahead.Y * ahead.Y));
+        return length == 0 ? new PointInMetres(1, 0, 0) : new PointInMetres(Math.Round(ahead.X / length, 3), Math.Round(ahead.Y / length, 3), 0);
+    }
+
+    private static List<BufferStop> BufferStopsOf(
+        Dictionary<string, ComponentObject> byPath,
+        List<SavedTrack> tracks,
+        List<TrackJoin> joins,
+        Func<string, TrackEnd?> endOf)
+    {
+        HashSet<TrackEnd> joined = [.. joins.SelectMany(join => new[] { join.A, join.B })];
+        List<(TrackEnd End, SavedPosition At)> freeEnds =
+        [
+            .. tracks.Where(track => track.Curve.Count > 0).SelectMany(track => new[]
+            {
+                (End: new TrackEnd(track.Id, 0), At: track.Curve[0].Location),
+                (End: new TrackEnd(track.Id, 1), At: track.Curve[^1].Location),
+            }).Where(end => !joined.Contains(end.End)),
+        ];
+
+        TrackEnd? NearestFreeEnd(ActorObject stop) => freeEnds
+            .Select(end => (end.End, Distance: Math.Sqrt(Math.Pow(end.At.X - stop.Position.X, 2) + Math.Pow(end.At.Y - stop.Position.Y, 2) + Math.Pow(end.At.Z - stop.Position.Z, 2))))
+            .Where(end => end.Distance <= BufferStopReachCentimetres)
+            .OrderBy(end => end.Distance)
+            .Select(end => end.End)
+            .FirstOrDefault();
+
+        TrackEnd? ClosedEnd(ActorObject stop) => stop.Components
+            .Select(reference => byPath.GetValueOrDefault(reference.PathName))
+            .OfType<ComponentObject>()
+            .Where(component => RailClasses.IsTrackConnection(ShortName(component.TypePath)))
+            .SelectMany(component => component.Properties.OfType<ArrayProperty>()
+                .FirstOrDefault(property => property.Name == "mConnectedComponents")?.Property is ArrayObjectProperty connected
+                    ? connected.Values.Select(reference => endOf(reference.PathName))
+                    : [])
+            .OfType<TrackEnd>()
+            .FirstOrDefault();
+
+        return
+        [
+            .. byPath.Values.OfType<ActorObject>()
+                .Where(actor => RailClasses.IsBufferStop(ShortName(actor.TypePath)))
+                .Select(stop => (Stop: stop, End: ClosedEnd(stop) ?? NearestFreeEnd(stop)))
+                .Where(stop => stop.End is not null)
+                .Select(stop => new BufferStop(BuildableId.Of(stop.Stop.ObjectReference.PathName), stop.End!)),
+        ];
     }
 
     private static List<SavedSign> SignsOf(IEnumerable<ComponentObject> objects)

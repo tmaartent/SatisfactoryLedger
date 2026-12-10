@@ -20898,6 +20898,257 @@
         ]
       }
     },
+    "GET /api/v1/world/snapshots/01a25715-02e7-7b34-b0bc-8dec09bb9039/rails": {
+      "status": 200,
+      "body": {
+        "holdsRails": true,
+        "tracks": [
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147427751",
+            "railNetwork": 0,
+            "block": 0,
+            "blockColour": 0,
+            "pathBlock": false,
+            "lengthMetres": 16,
+            "curve": [
+              {
+                "location": {
+                  "x": 2535,
+                  "y": -1908,
+                  "z": 41
+                },
+                "arriveTangent": {
+                  "x": 12,
+                  "y": 0,
+                  "z": 0
+                },
+                "leaveTangent": {
+                  "x": 12,
+                  "y": 0,
+                  "z": 0
+                }
+              },
+              {
+                "location": {
+                  "x": 2551,
+                  "y": -1908,
+                  "z": 41
+                },
+                "arriveTangent": {
+                  "x": 12,
+                  "y": 0,
+                  "z": 0
+                },
+                "leaveTangent": {
+                  "x": 12,
+                  "y": 0,
+                  "z": 0
+                }
+              }
+            ]
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147409099",
+            "railNetwork": 0,
+            "block": 0,
+            "blockColour": 0,
+            "pathBlock": false,
+            "lengthMetres": 16,
+            "curve": [
+              {
+                "location": {
+                  "x": 2519,
+                  "y": -1908,
+                  "z": 41
+                },
+                "arriveTangent": {
+                  "x": 12,
+                  "y": 0,
+                  "z": 0
+                },
+                "leaveTangent": {
+                  "x": 12,
+                  "y": 0,
+                  "z": 0
+                }
+              },
+              {
+                "location": {
+                  "x": 2535,
+                  "y": -1908,
+                  "z": 41
+                },
+                "arriveTangent": {
+                  "x": 12,
+                  "y": 0,
+                  "z": 0
+                },
+                "leaveTangent": {
+                  "x": 12,
+                  "y": 0,
+                  "z": 0
+                }
+              }
+            ]
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147387473",
+            "railNetwork": 0,
+            "block": 0,
+            "blockColour": 0,
+            "pathBlock": false,
+            "lengthMetres": 16,
+            "curve": [
+              {
+                "location": {
+                  "x": 2567,
+                  "y": -1908,
+                  "z": 41
+                },
+                "arriveTangent": {
+                  "x": -12,
+                  "y": 0,
+                  "z": 0
+                },
+                "leaveTangent": {
+                  "x": -12,
+                  "y": 0,
+                  "z": 0
+                }
+              },
+              {
+                "location": {
+                  "x": 2551,
+                  "y": -1908,
+                  "z": 41
+                },
+                "arriveTangent": {
+                  "x": -12,
+                  "y": 0,
+                  "z": 0
+                },
+                "leaveTangent": {
+                  "x": -12,
+                  "y": 0,
+                  "z": 0
+                }
+              }
+            ]
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147385645",
+            "railNetwork": 0,
+            "block": 0,
+            "blockColour": 0,
+            "pathBlock": false,
+            "lengthMetres": 16,
+            "curve": [
+              {
+                "location": {
+                  "x": 2567,
+                  "y": -1908,
+                  "z": 41
+                },
+                "arriveTangent": {
+                  "x": 12,
+                  "y": 0,
+                  "z": 0
+                },
+                "leaveTangent": {
+                  "x": 12,
+                  "y": 0,
+                  "z": 0
+                }
+              },
+              {
+                "location": {
+                  "x": 2583,
+                  "y": -1908,
+                  "z": 41
+                },
+                "arriveTangent": {
+                  "x": 12,
+                  "y": 0,
+                  "z": 0
+                },
+                "leaveTangent": {
+                  "x": 12,
+                  "y": 0,
+                  "z": 0
+                }
+              }
+            ]
+          }
+        ],
+        "signals": [],
+        "stations": [
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TrainStation_C_2147385646",
+            "name": "Skövde",
+            "from": {
+              "x": 2567,
+              "y": -1908,
+              "z": 41
+            },
+            "to": {
+              "x": 2583,
+              "y": -1908,
+              "z": 41
+            },
+            "platforms": [
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_2147387476",
+                "kind": "fluid",
+                "from": {
+                  "x": 2567,
+                  "y": -1908,
+                  "z": 41
+                },
+                "to": {
+                  "x": 2551,
+                  "y": -1908,
+                  "z": 41
+                },
+                "turnedRound": true
+              },
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStation_C_2147427754",
+                "kind": "freight",
+                "from": {
+                  "x": 2535,
+                  "y": -1908,
+                  "z": 41
+                },
+                "to": {
+                  "x": 2551,
+                  "y": -1908,
+                  "z": 41
+                },
+                "turnedRound": false
+              },
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStation_C_2147409101",
+                "kind": "freight",
+                "from": {
+                  "x": 2519,
+                  "y": -1908,
+                  "z": 41
+                },
+                "to": {
+                  "x": 2535,
+                  "y": -1908,
+                  "z": 41
+                },
+                "turnedRound": false
+              }
+            ]
+          }
+        ],
+        "bufferStops": [],
+        "switches": [],
+        "trains": []
+      }
+    },
     "GET /api/v1/world/snapshots/01a25715-09b6-774f-b409-27b09b680643": {
       "status": 200,
       "body": {
@@ -88977,6 +89228,377 @@
             ]
           }
         ]
+      }
+    },
+    "GET /api/v1/world/snapshots/01a25715-09b6-774f-b409-27b09b680643/rails": {
+      "status": 200,
+      "body": {
+        "holdsRails": true,
+        "tracks": [
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147406280",
+            "railNetwork": 2,
+            "block": 2,
+            "blockColour": 0,
+            "pathBlock": false,
+            "lengthMetres": 16,
+            "curve": [
+              {
+                "location": {
+                  "x": -3163.68,
+                  "y": -1118.53,
+                  "z": -16.11
+                },
+                "arriveTangent": {
+                  "x": -12,
+                  "y": 0,
+                  "z": 0
+                },
+                "leaveTangent": {
+                  "x": -12,
+                  "y": 0,
+                  "z": 0
+                }
+              },
+              {
+                "location": {
+                  "x": -3179.68,
+                  "y": -1118.53,
+                  "z": -16.11
+                },
+                "arriveTangent": {
+                  "x": -12,
+                  "y": 0,
+                  "z": 0
+                },
+                "leaveTangent": {
+                  "x": -12,
+                  "y": 0,
+                  "z": 0
+                }
+              }
+            ]
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147401921",
+            "railNetwork": 2,
+            "block": 2,
+            "blockColour": 0,
+            "pathBlock": false,
+            "lengthMetres": 16,
+            "curve": [
+              {
+                "location": {
+                  "x": -3147.68,
+                  "y": -1118.53,
+                  "z": -16.11
+                },
+                "arriveTangent": {
+                  "x": -12,
+                  "y": 0,
+                  "z": 0
+                },
+                "leaveTangent": {
+                  "x": -12,
+                  "y": 0,
+                  "z": 0
+                }
+              },
+              {
+                "location": {
+                  "x": -3163.68,
+                  "y": -1118.53,
+                  "z": -16.11
+                },
+                "arriveTangent": {
+                  "x": -12,
+                  "y": 0,
+                  "z": 0
+                },
+                "leaveTangent": {
+                  "x": -12,
+                  "y": 0,
+                  "z": 0
+                }
+              }
+            ]
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147384128",
+            "railNetwork": 1,
+            "block": 1,
+            "blockColour": 0,
+            "pathBlock": false,
+            "lengthMetres": 16,
+            "curve": [
+              {
+                "location": {
+                  "x": -3160.68,
+                  "y": -1181.53,
+                  "z": -16.11
+                },
+                "arriveTangent": {
+                  "x": -12,
+                  "y": 0,
+                  "z": 0
+                },
+                "leaveTangent": {
+                  "x": -12,
+                  "y": 0,
+                  "z": 0
+                }
+              },
+              {
+                "location": {
+                  "x": -3176.68,
+                  "y": -1181.53,
+                  "z": -16.11
+                },
+                "arriveTangent": {
+                  "x": -12,
+                  "y": 0,
+                  "z": 0
+                },
+                "leaveTangent": {
+                  "x": -12,
+                  "y": 0,
+                  "z": 0
+                }
+              }
+            ]
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147380557",
+            "railNetwork": 1,
+            "block": 1,
+            "blockColour": 0,
+            "pathBlock": false,
+            "lengthMetres": 16,
+            "curve": [
+              {
+                "location": {
+                  "x": -3144.68,
+                  "y": -1181.53,
+                  "z": -16.11
+                },
+                "arriveTangent": {
+                  "x": -12,
+                  "y": 0,
+                  "z": 0
+                },
+                "leaveTangent": {
+                  "x": -12,
+                  "y": 0,
+                  "z": 0
+                }
+              },
+              {
+                "location": {
+                  "x": -3160.68,
+                  "y": -1181.53,
+                  "z": -16.11
+                },
+                "arriveTangent": {
+                  "x": -12,
+                  "y": 0,
+                  "z": 0
+                },
+                "leaveTangent": {
+                  "x": -12,
+                  "y": 0,
+                  "z": 0
+                }
+              }
+            ]
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147290407",
+            "railNetwork": 0,
+            "block": 0,
+            "blockColour": 0,
+            "pathBlock": false,
+            "lengthMetres": 16,
+            "curve": [
+              {
+                "location": {
+                  "x": -3167.68,
+                  "y": -1231.53,
+                  "z": -16.11
+                },
+                "arriveTangent": {
+                  "x": -12,
+                  "y": 0,
+                  "z": 0
+                },
+                "leaveTangent": {
+                  "x": -12,
+                  "y": 0,
+                  "z": 0
+                }
+              },
+              {
+                "location": {
+                  "x": -3183.68,
+                  "y": -1231.53,
+                  "z": -16.11
+                },
+                "arriveTangent": {
+                  "x": -12,
+                  "y": 0,
+                  "z": 0
+                },
+                "leaveTangent": {
+                  "x": -12,
+                  "y": 0,
+                  "z": 0
+                }
+              }
+            ]
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147287543",
+            "railNetwork": 0,
+            "block": 0,
+            "blockColour": 0,
+            "pathBlock": false,
+            "lengthMetres": 16,
+            "curve": [
+              {
+                "location": {
+                  "x": -3167.68,
+                  "y": -1231.53,
+                  "z": -16.11
+                },
+                "arriveTangent": {
+                  "x": 12,
+                  "y": 0,
+                  "z": 0
+                },
+                "leaveTangent": {
+                  "x": 12,
+                  "y": 0,
+                  "z": 0
+                }
+              },
+              {
+                "location": {
+                  "x": -3151.68,
+                  "y": -1231.53,
+                  "z": -16.11
+                },
+                "arriveTangent": {
+                  "x": 12,
+                  "y": 0,
+                  "z": 0
+                },
+                "leaveTangent": {
+                  "x": 12,
+                  "y": 0,
+                  "z": 0
+                }
+              }
+            ]
+          }
+        ],
+        "signals": [],
+        "stations": [
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TrainStation_C_2147290408",
+            "name": "Timmersdala",
+            "from": {
+              "x": -3167.68,
+              "y": -1231.53,
+              "z": -16.11
+            },
+            "to": {
+              "x": -3183.68,
+              "y": -1231.53,
+              "z": -16.11
+            },
+            "platforms": [
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_2147287545",
+                "kind": "fluid",
+                "from": {
+                  "x": -3167.68,
+                  "y": -1231.53,
+                  "z": -16.11
+                },
+                "to": {
+                  "x": -3151.68,
+                  "y": -1231.53,
+                  "z": -16.11
+                },
+                "turnedRound": true
+              }
+            ]
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TrainStation_C_2147384129",
+            "name": "Tilburg",
+            "from": {
+              "x": -3160.68,
+              "y": -1181.53,
+              "z": -16.11
+            },
+            "to": {
+              "x": -3176.68,
+              "y": -1181.53,
+              "z": -16.11
+            },
+            "platforms": [
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_2147380559",
+                "kind": "fluid",
+                "from": {
+                  "x": -3144.68,
+                  "y": -1181.53,
+                  "z": -16.11
+                },
+                "to": {
+                  "x": -3160.68,
+                  "y": -1181.53,
+                  "z": -16.11
+                },
+                "turnedRound": false
+              }
+            ]
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TrainStation_C_2147406283",
+            "name": "Skövde",
+            "from": {
+              "x": -3163.68,
+              "y": -1118.53,
+              "z": -16.11
+            },
+            "to": {
+              "x": -3179.68,
+              "y": -1118.53,
+              "z": -16.11
+            },
+            "platforms": [
+              {
+                "id": "Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_2147401924",
+                "kind": "fluid",
+                "from": {
+                  "x": -3147.68,
+                  "y": -1118.53,
+                  "z": -16.11
+                },
+                "to": {
+                  "x": -3163.68,
+                  "y": -1118.53,
+                  "z": -16.11
+                },
+                "turnedRound": false
+              }
+            ]
+          }
+        ],
+        "bufferStops": [],
+        "switches": [],
+        "trains": []
       }
     }
   }

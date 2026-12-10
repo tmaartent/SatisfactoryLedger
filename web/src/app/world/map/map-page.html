@@ -39,6 +39,18 @@
       <mat-icon>{{ selection.selecting() ? 'close' : 'highlight_alt' }}</mat-icon>
     </button>
   }
+  @if (holdsRails()) {
+    <button
+      mat-mini-fab
+      class="rail-toggle"
+      [attr.aria-pressed]="showsRails()"
+      aria-label="Rail layer"
+      title="Rail layer"
+      (click)="showsRails.set(!showsRails())"
+    >
+      <mat-icon>train</mat-icon>
+    </button>
+  }
   @if (selection.drawn()) {
     <div class="area-choices">
       <button mat-flat-button type="button" (click)="openSelected('area')">
@@ -89,6 +101,59 @@
           <span class="dot consumer"></span>Consumer (sink, loading station; a generator in the
           machines' colours)
         </div>
+        @if (holdsRails() === true) {
+          <details class="rails-key">
+            <summary>Rails</summary>
+            <div>
+              <span class="line track" [style.background]="firstBlockColour"></span>Track (colour:
+              its block)
+            </div>
+            <div>
+              <span class="line track path-block" [style.background-color]="firstBlockColour"></span
+              >Path block (hatched)
+            </div>
+            <div>
+              <span
+                class="line track other-rail-network"
+                [style.background]="firstBlockColour"
+              ></span
+              >Track off the largest rail network (light dashed edge)
+            </div>
+            <div>
+              <svg class="signal-key" width="12" height="12" viewBox="0 0 16 16" aria-hidden="true">
+                <polygon
+                  points="1,1 15,8 1,15"
+                  fill="#fafafa"
+                  stroke="#000"
+                  stroke-width="1.5"
+                /></svg
+              >Block signal, facing the block it lets trains into
+            </div>
+            <div>
+              <svg class="signal-key" width="12" height="12" viewBox="0 0 16 16" aria-hidden="true">
+                <polygon points="1,1 15,8 1,15" fill="#ffb300" stroke="#000" stroke-width="1.5" />
+                <circle cx="6" cy="8" r="2.4" fill="#000" /></svg
+              >Path signal
+            </div>
+            <div>
+              <span class="line rail-marker" [style.background]="markerColours.station"></span>Train
+              station
+            </div>
+            <div>
+              <span class="line rail-marker" [style.background]="markerColours.freight"></span
+              >Freight platform
+            </div>
+            <div>
+              <span class="line rail-marker" [style.background]="markerColours.fluid"></span>Fluid
+              platform
+            </div>
+            <div><span class="line rail-marker empty-platform"></span>Empty platform</div>
+            <div><span class="line buffer-stop-key"></span>Buffer stop</div>
+            <div><span class="switch-key"></span>Switch</div>
+          </details>
+        } @else if (holdsRails() === false) {
+          <div class="no-rails">This snapshot doesn't hold the rails</div>
+        }
       }
     </div>
     @if (pointer()) {
@@ -144,6 +209,31 @@
       } @else {
         <mat-progress-bar mode="indeterminate" />
         <p class="muted">The analysis service is simulating the world.</p>
+      }
+    </section>
+  </ng-template>
+
+  <ng-template appSidebarTab="trains" label="Trains" icon="train" [order]="-0.9">
+    <section class="trains">
+      @if (rails.error(); as error) {
+        <p class="muted">The rails couldn't be loaded: {{ problem(error) }}</p>
+      } @else if (loaded(rails); as shown) {
+        @if (!shown.holdsRails) {
+          <p class="muted">This snapshot doesn't hold the rails.</p>
+        } @else if (shown.trains.length === 0) {
+          <p class="muted">No trains run in this snapshot.</p>
+        } @else {
+          <app-trains-tab
+            [trains]="shown.trains"
+            [tracks]="shown.tracks"
+            [focus]="routeFocus()"
+            [(chosen)]="chosenTrain"
+          >
+            <p class="muted">Choose a train to see how it's built and where it stops.</p>
+          </app-trains-tab>
+        }
+      } @else {
+        <mat-progress-bar mode="indeterminate" />
       }
     </section>
   </ng-template>

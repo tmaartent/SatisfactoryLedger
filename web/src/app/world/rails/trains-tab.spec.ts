@@ -1,0 +1,318 @@
+import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+
+import { TrackResponse } from '../../api/models/track-response';
+import { TrainResponse } from '../../api/models/train-response';
+import { UnpredictableLegResponse } from '../../api/models/unpredictable-leg-response';
+import { VehicleResponse } from '../../api/models/vehicle-response';
+import { blockColour, trainColour } from './rail-layer';
+import { RouteFocus } from './route-window';
+import { TrainsTab } from './trains-tab';
+
+const locomotive = (id: string, facesBackwards = false): VehicleResponse => ({
+  id,
+  kind: 'locomotive',
+  facesBackwards,
+});
+const wagon = (id: string): VehicleResponse => ({
+  id,
+  kind: 'freightWagon',
+  facesBackwards: false,
+});
+
+const train = (
+  id: string,
+  name: string,
+  vehicles: VehicleResponse[],
+  stops: (string | null)[],
+  twoHeaded = false,
+  unpredictableLegs: UnpredictableLegResponse[] = [],
+): TrainResponse => ({
+  id,
+  name,
+  length: vehicles.length * 16,
+  twoHeaded,
+  vehicles,
+  stops: stops.map((stop) => ({
+    trainStation: stop === null ? null : { station: stop.toLowerCase(), name: stop },
+  })),
+  legs: [],
+  unpredictableLegs,
+});
+
+const stop = (name: string) => ({ station: name.toLowerCase(), name });
+
+const tracks: TrackResponse[] = Array.from({ length: 14 }, (_, i) => ({
+  id: `t${i}`,
+  block: i,
+  blockColour: i % 2,
+  pathBlock: i === 1,
+  lengthMetres: i === 0 ? 30 : 10,
+  railNetwork: 0,
+  curve: [],
+}));
+
+const coalExpressSansRoute = train(
+  'coal',
+  'Coal Express',
+  [locomotive('l1'), wagon('w1'), wagon('w2'), locomotive('l2', true)],
+  ['Coal Mine', 'Copper Hill', 'Steel Works'],
+  true,
+  [
+    { from: stop('Copper Hill'), to: stop('Steel Works'), why: 'equalRoutes' },
+    { from: stop('Steel Works'), to: stop('Coal Mine'), why: 'noWay' },
+    { from: stop('Coal Mine'), to: null, why: 'noTrainStation' },
+  ],
+);
+const coalExpress: TrainResponse = {
+  ...coalExpressSansRoute,
+  legs: [
+    {
+      from: stop('Coal Mine'),
+      to: stop('Copper Hill'),
+      tracks: tracks.map((track) => track.id),
+      blocks: tracks.map((track) => track.block),
+    },
+  ],
+};
+const shunter = train('shunter', 'Shunter', [locomotive('l3')], []);
+const shuttle = train('shuttle', 'Shuttle', [locomotive('l4', true), wagon('w3')], ['Coal Mine']);
+const ghostRun = train('ghost', 'Ghost Run', [locomotive('l5')], ['Coal Mine', null], false, [
+  { from: stop('Coal Mine'), to: null, why: 'noTrainStation' },
+  { from: null, to: stop('Coal Mine'), why: 'noTrainStation' },
+]);
+
+@Component({
+  imports: [TrainsTab],
+  template: `<app-trains-tab
+    [trains]="trains"
+    [tracks]="tracks"
+    [focus]="focus()"
+    [(chosen)]="chosen"
+  />`,
+})
+class Host {
+  readonly trains = [coalExpress, shunter, shuttle, ghostRun];
+  readonly tracks = tracks;
+  readonly chosen = signal<string | null>(null);
+  readonly focus = signal<RouteFocus | null>(null);
+}
+
+async function render() {
+  const fixture = TestBed.createComponent(Host);
+  await fixture.whenStable();
+  const element: HTMLElement = fixture.nativeElement;
+  const pills = () => [...element.querySelectorAll<HTMLButtonElement>('[role="radio"]')];
+  const pick = async (name: string) => {
+    pills()
+      .find((pill) => pill.textContent?.trim() === name)!
+      .click();
+    await fixture.whenStable();
+  };
+  const text = (selector: string) =>
+    element.querySelector(selector)?.textContent?.replace(/\s+/g, ' ').trim();
+  return { fixture, host: fixture.componentInstance, element, pills, pick, text };
+}
+
+describe('TrainsTab: every train, and the chosen one to scale with its timetable', () => {
+  it('lists every train as a pill in its own colour, none chosen at first', async () => {
+    const { pills, element } = await render();
+
+    expect(pills().map((pill) => pill.textContent?.trim())).toEqual([
+      'Coal Express',
+      'Shunter',
+      'Shuttle',
+      'Ghost Run',
+    ]);
+    expect(pills().map((pill) => pill.style.getPropertyValue('--train'))).toEqual([
+      trainColour(0),
+      trainColour(1),
+      trainColour(2),
+      trainColour(3),
+    ]);
+    expect(pills().every((pill) => pill.getAttribute('aria-checked') === 'false')).toBe(true);
+    expect(element.querySelector('.train')).toBeNull();
+  });
+
+  it('chooses a train when its pill is clicked, and lets go of it on a second click', async () => {
+    const { pick, pills, host } = await render();
+
+    await pick('Shunter');
+    expect(host.chosen()).toBe('shunter');
+    expect(pills()[1].getAttribute('aria-checked')).toBe('true');
+
+    await pick('Shunter');
+    expect(host.chosen()).toBeNull();
+  });
+
+  it("shows a chosen train's name, length and two-headedness", async () => {
+    const { pick, text } = await render();
+
+    await pick('Coal Express');
+
+    expect(text('.train h3')).toMatch(/^Coal Express · 64 m/);
+    expect(text('.train h3 .badge')).toBe('two-headed');
+  });
+
+  it('says nothing of two-headedness on a train with a locomotive facing one way', async () => {
+    const { pick, element } = await render();
+
+    await pick('Shuttle');
+
+    expect(element.querySelector('.train .badge')).toBeNull();
+  });
+
+  it('shows the locomotives and wagons front first, each 16 m to scale, a locomotive facing the way it faces', async () => {
+    const { pick, element } = await render();
+
+    await pick('Coal Express');
+
+    const vehicles = [...element.querySelectorAll<HTMLElement>('.to-scale .vehicle')];
+    expect(vehicles.map((vehicle) => vehicle.textContent?.trim())).toEqual(['L▶', 'F', 'F', '◀L']);
+    expect(vehicles.map((vehicle) => vehicle.title)).toEqual([
+      'Locomotive, facing forwards',
+      'Freight wagon',
+      'Freight wagon',
+      'Locomotive, facing backwards',
+    ]);
+    expect(new Set(vehicles.map((vehicle) => vehicle.style.width))).toEqual(new Set(['48px']));
+  });
+
+  it("lists a chosen train's timetable stops in order", async () => {
+    const { pick, element } = await render();
+
+    await pick('Coal Express');
+
+    expect(
+      [...element.querySelectorAll('.stops li')].map((stop) => stop.textContent?.trim()),
+    ).toEqual(['Coal Mine', 'Copper Hill', 'Steel Works']);
+    expect(element.querySelector('.no-route')).toBeNull();
+  });
+
+  it('keeps a stop whose train station is gone in the timetable, named so, and lists its legs not predicted rather than saying it has no route', async () => {
+    const { pick, element } = await render();
+
+    await pick('Ghost Run');
+
+    expect(
+      [...element.querySelectorAll('.stops li')].map((stop) => stop.textContent?.trim()),
+    ).toEqual(['Coal Mine', 'a stop no longer built']);
+    expect(element.querySelector('.stops li.gone')?.textContent?.trim()).toBe(
+      'a stop no longer built',
+    );
+    expect(element.querySelector('.no-route')).toBeNull();
+    expect(element.querySelectorAll('.unpredictable li')).toHaveLength(2);
+  });
+
+  it('names each leg of the route that is not predicted, and why', async () => {
+    const { pick, element } = await render();
+
+    await pick('Coal Express');
+
+    expect(
+      [...element.querySelectorAll('.unpredictable li')].map((leg) =>
+        leg.textContent?.replace(/\s+/g, ' ').trim(),
+      ),
+    ).toEqual([
+      'Copper Hill → Steel Works not predicted: two routes of equal length',
+      'Steel Works → Coal Mine not predicted: no way there',
+      'Coal Mine → a stop no longer built not predicted: its train station is gone',
+    ]);
+  });
+
+  it('names no leg when every leg is predicted', async () => {
+    const { pick, element } = await render();
+
+    await pick('Shuttle');
+
+    expect(element.querySelector('.unpredictable')).toBeNull();
+  });
+
+  it('says a train without a timetable has no route', async () => {
+    const { pick, text } = await render();
+
+    await pick('Shunter');
+
+    expect(text('.no-route')).toBe('No timetable: it has no route.');
+  });
+
+  it('says a train whose timetable has a single stop has no route', async () => {
+    const { pick, text } = await render();
+
+    await pick('Shuttle');
+
+    expect(text('.no-route')).toBe('One stop, at Coal Mine: it has no route.');
+  });
+
+  it("shows a window of 11 blocks of the chosen train's route, from its start, each in its colour and to scale, a path block hatched", async () => {
+    const { pick, element, text } = await render();
+
+    await pick('Coal Express');
+
+    expect(text('.route-window .where')).toBe(
+      'Blocks 1–11 of 14, centred on the start of the route.',
+    );
+    const parts = [...element.querySelectorAll<HTMLElement>('.strip .part')];
+    expect(parts.map((part) => part.querySelector('.number')?.textContent?.trim())).toEqual([
+      '1',
+      '2',
+      '3',
+      '4',
+      '5',
+      '6',
+      '7',
+      '8',
+      '9',
+      '10',
+      '11',
+    ]);
+    expect(parts.map((part) => part.style.flexGrow)).toEqual([
+      '30',
+      '10',
+      '10',
+      '10',
+      '10',
+      '10',
+      '10',
+      '10',
+      '10',
+      '10',
+      '10',
+    ]);
+    const blocks = parts.map((part) => part.querySelector<HTMLElement>('.block')!);
+    expect(blocks[0].style.backgroundColor).toBe(rgb(blockColour(0)));
+    expect(blocks[1].style.backgroundColor).toBe(rgb(blockColour(1)));
+    expect(blocks.map((block) => block.classList.contains('hatched'))).toEqual([
+      false,
+      true,
+      ...Array(9).fill(false),
+    ]);
+    expect(parts.findIndex((part) => part.classList.contains('focus'))).toBe(0);
+  });
+
+  it('centres the window on the block it is focused on, staying full near the end', async () => {
+    const { pick, host, fixture, text, element } = await render();
+    await pick('Coal Express');
+
+    host.focus.set({ track: 't12', why: 'clicked on the map' });
+    await fixture.whenStable();
+
+    expect(text('.route-window .where')).toBe(
+      'Blocks 4–14 of 14, centred on block 13, clicked on the map.',
+    );
+    expect(element.querySelector('.strip .part.focus .number')?.textContent?.trim()).toBe('13');
+  });
+
+  it('shows no window for a train without a predicted leg', async () => {
+    const { pick, element } = await render();
+
+    await pick('Shuttle');
+
+    expect(element.querySelector('.route-window')).toBeNull();
+  });
+});
+
+function rgb(hex: string): string {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return `rgb(${r}, ${g}, ${b})`;
+}
