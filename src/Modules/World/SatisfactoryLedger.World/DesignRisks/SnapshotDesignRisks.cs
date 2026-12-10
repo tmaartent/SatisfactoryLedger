@@ -36,7 +36,7 @@ internal static class SnapshotDesignRisks
                     PositionOf(byId[risk.Piece.Id]),
                     MachinesOf(risk.Machines, byId),
                     risk.Unconnected,
-                    [.. risk.Numbers.Select(ToResponse)],
+                    [.. risk.Numbers.Select(NumberOf)],
                     risk.Placement)),
             ],
             [
@@ -171,7 +171,7 @@ internal static class SnapshotDesignRisks
             : snapshot.Buildables.Where(buildable => GameClasses.IsValve(buildable.ClassName)).All(valve => valve.PumpsInto is not null);
     }
 
-    private static DesignRiskNumber ToResponse(Domain.Pipes.DesignRiskNumber number) => number switch
+    internal static DesignRiskNumber NumberOf(Domain.Pipes.DesignRiskNumber number) => number switch
     {
         { PerMinute: { } rate } => new DesignRiskNumber(number.Name, rate.ToDouble(), "m³/min"),
         { Count: { } count } => new DesignRiskNumber(number.Name, count, count == 1 ? "piece" : "pieces"),

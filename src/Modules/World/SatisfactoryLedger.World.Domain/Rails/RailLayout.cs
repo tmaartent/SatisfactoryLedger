@@ -6,6 +6,8 @@ public sealed class RailLayout
 
     private readonly IReadOnlyCollection<TrackJoin> joins;
 
+    private readonly HashSet<TrackEnd> joinedEnds;
+
     private readonly Dictionary<BuildableId, TrainStation> stationAt;
 
     private readonly Dictionary<BuildableId, Block> blockOf;
@@ -22,6 +24,7 @@ public sealed class RailLayout
     {
         byId = tracks.ToDictionary(track => track.Id);
         this.joins = joins;
+        joinedEnds = [.. joins.SelectMany(join => new[] { join.A, join.B })];
         Tracks = tracks;
         Signals = signals;
         BufferStops = [.. bufferStops.Where(stop => byId.ContainsKey(stop.End.Track))];
@@ -104,6 +107,8 @@ public sealed class RailLayout
     }
 
     public Block BlockOf(Track track) => blockOf[track.Id];
+
+    public bool IsJoined(TrackEnd end) => joinedEnds.Contains(end);
 
     public IReadOnlyDictionary<Block, int> BlockColours(int colours) => Rails.BlockColours.Of(
         Blocks,
