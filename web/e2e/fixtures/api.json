@@ -21075,7 +21075,7 @@
           {
             "kind": "ringOfBlocks",
             "title": "Ring of blocks",
-            "summary": "Blocks a train can stop in lead one into the next and back to the first, and each step from one block into the next is driven by a train of its own: once each such train stands in its block, every train waits for the one ahead. Make some of them path blocks, or add blocks to the ring.",
+            "summary": "A circle of blocks that trains drive round, from each block into the next. If every block in the circle holds one of those trains at the same time, each one waits for the block ahead to clear, and none can move. Make some of its signals path signals, or add blocks to the circle.",
             "source": "Satisfactory Wiki, Train Signals: Advanced description",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Advanced_description",
             "order": "canLockOrCollide",
@@ -89678,7 +89678,7 @@
           {
             "kind": "ringOfBlocks",
             "title": "Ring of blocks",
-            "summary": "Blocks a train can stop in lead one into the next and back to the first, and each step from one block into the next is driven by a train of its own: once each such train stands in its block, every train waits for the one ahead. Make some of them path blocks, or add blocks to the ring.",
+            "summary": "A circle of blocks that trains drive round, from each block into the next. If every block in the circle holds one of those trains at the same time, each one waits for the block ahead to clear, and none can move. Make some of its signals path signals, or add blocks to the circle.",
             "source": "Satisfactory Wiki, Train Signals: Advanced description",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Advanced_description",
             "order": "canLockOrCollide",
