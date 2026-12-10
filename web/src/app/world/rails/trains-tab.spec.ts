@@ -117,7 +117,7 @@ async function render() {
 }
 
 describe('TrainsTab: every train, and the chosen one to scale with its timetable', () => {
-  it('lists every train as a pill in its own colour, none chosen at first', async () => {
+  it('lists every train as a row with a dot in its own colour, none chosen at first', async () => {
     const { pills, element } = await render();
 
     expect(pills().map((pill) => pill.textContent?.trim())).toEqual([
@@ -134,11 +134,12 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
       trainColour(3),
       trainColour(4),
     ]);
+    expect(pills().every((pill) => pill.querySelector('.swatch'))).toBe(true);
     expect(pills().every((pill) => pill.getAttribute('aria-checked') === 'false')).toBe(true);
     expect(element.querySelector('.train')).toBeNull();
   });
 
-  it('chooses a train when its pill is clicked, and lets go of it on a second click', async () => {
+  it('chooses a train when its row is clicked, and lets go of it on a second click', async () => {
     const { pick, pills, host } = await render();
 
     await pick('Shunter');

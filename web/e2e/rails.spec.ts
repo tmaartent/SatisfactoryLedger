@@ -431,6 +431,7 @@ test.describe('the rail layer on the world map', () => {
     const pills = trainsTab(page).getByRole('radio');
     await expect(pills).toHaveText(['Fluid Express', 'Shunter', 'Long Haul']);
     await expect(pills.first()).toHaveAttribute('aria-checked', 'false');
+    await expect(trainsTab(page).locator('.picker')).toHaveCSS('overflow-y', 'auto');
     await expect(trainsTab(page).locator('.train')).toHaveCount(0);
 
     await pills.filter({ hasText: 'Shunter' }).click();
