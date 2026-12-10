@@ -45,7 +45,7 @@ internal sealed class RoutePrediction(
     }
 
     private IEnumerable<TrackEnd> Next(TrackEnd entered) =>
-        joinedTo[new TrackEnd(entered.Track, 1 - entered.Index)].Where(end => byId.ContainsKey(end.Track));
+        joinedTo[entered.Opposite].Where(end => byId.ContainsKey(end.Track));
 
     private double Cost(TrackEnd entered) =>
         byId[entered.Track].LengthMetres + (stationTracks.Contains(entered.Track) ? StationPenaltyMetres : 0);
@@ -64,7 +64,7 @@ internal sealed class RoutePrediction(
 
             foreach (TrackEnd left in joinedTo[entered].Where(end => byId.ContainsKey(end.Track)))
             {
-                TrackEnd before = new(left.Track, 1 - left.Index);
+                TrackEnd before = left.Opposite;
                 double through = metres + Cost(before);
                 if (through < remaining.GetValueOrDefault(before, double.PositiveInfinity))
                 {

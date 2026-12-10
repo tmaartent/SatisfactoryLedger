@@ -223,17 +223,32 @@ The track between signals: a train enters it only when no other train is in it. 
 A **block** a **path signal** lets trains into.
 
 **Signal error**:
-What the game shows on every signal into a **block** it judges wrong: *no exit signal*, *contains loop*, *mixed entry signals*, *contains station*, or a signal with *missing connections*. Trains stop at a signal in error. The save doesn't keep it, so we work it out; each is a design risk.
+What the game shows on every signal into a **block** it judges wrong: "Block has no exit signal", "Signal loops into itself", "Block has conflicting entry signal types", "Path block cannot contain stations", or, on the signal itself, "Signal has missing connections". Trains stop at a signal in error, except one with missing connections: no train passes it. The save doesn't keep it, so we work it out; each is a design risk (*no exit signal*, *signal loops into itself*, *mixed entry signals*, *station in a path block*, *signal on no track*), and a signal in error is drawn red on the map.
+An **entry signal** of a block observes a track end in it and guards one on a track; an **exit signal** guards a track end in it and observes one on a track.
 
 **Ring of blocks**:
-**Blocks**, each leading into the next, that come back to the first. Only blocks a train can stop in count, not **path blocks**.
+**Blocks**, each leading into the next, that come back to the first. Only blocks a train can stop in count, not **path blocks**. A ring can lock only when each step from one of its blocks into the next is made by a train of its own: a train that crosses part of the ring and leaves it waits for a block outside the ring.
 _Avoid_: loop (the flow's), roundabout
 
 **Two-way track**:
-Track a train may run either way: signals face both ways along it, or there are none.
+Track a train may run either way: signals face both ways along it, or there are none. A point is signalled both ways when a signal faces each way there; the save's two-way mark on a signal alone doesn't make it so.
+
+**Spare piece** (of track):
+A track with an end joined to nothing that lies on other track along its whole length, within 2 m: a piece a blueprint leaves under the line at a switch. You can't see it in the game and no train drives onto it, so the rail layout leaves it out: it is in no block and no rule sees it.
+_Avoid_: stub, leftover
+
+**Run of track**:
+**Tracks** joined end to end between **switches**, or between a switch and a track end joined to nothing: a train on it can only go on or come back. *Two-way track signalled one way* and *two-way track split into blocks* look at one run at a time.
+_Avoid_: section, segment
+
+**Stretch**:
+What a design risk covers when it is more than one track end, signal or **block**: a **run of track** split into blocks, or a **ring of blocks**. Reported once, at its first **entry signal** by id (for a run, the first signal a train passes coming onto it), with the whole of it highlighted.
 
 **Train station**:
 The named building a **timetable** stops at. Not every **Station** is one: a freight platform is a Station in the flow, and a **platform** of a train station on the rails.
+
+**Docking direction**:
+The way a train travels as it docks at a **train station**: through its **platforms** to the station, its locomotive ahead. The station's x axis in the save points the other way, along its platform row. Confirmed in the game by the owner (2026-12-10): a train drives along its platforms before it stops.
 
 **Platform**:
 A freight, fluid or empty platform built onto a **train station**, in a row.

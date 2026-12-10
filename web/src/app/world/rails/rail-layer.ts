@@ -2,6 +2,7 @@ import * as L from 'leaflet';
 
 import { BufferStopResponse } from '../../api/models/buffer-stop-response';
 import { PlatformResponse } from '../../api/models/platform-response';
+import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
 import { RailsResponse } from '../../api/models/rails-response';
 import { SignalResponse } from '../../api/models/signal-response';
 import { StationResponse } from '../../api/models/station-response';
@@ -10,6 +11,7 @@ import { TrackResponse } from '../../api/models/track-response';
 import { TrainResponse } from '../../api/models/train-response';
 import { Position } from '../../shared/display';
 import { escapeHtml, sampleCurve } from '../map/map-model';
+import { trainName } from './train-name';
 
 export const blockColours = [
   '#42a5f5',
@@ -28,12 +30,28 @@ export const trainColours = ['#26c6da', '#ffca28', '#9ccc65', '#f06292', '#9575c
 
 export const trainColour = (train: number): string => trainColours[train % trainColours.length];
 
-export const signalShapes = {
-  block: '<polygon points="1,1 15,8 1,15" fill="#fafafa" stroke="#000" stroke-width="1.5"/>',
-  path:
-    '<polygon points="1,1 15,8 1,15" fill="#ffb300" stroke="#000" stroke-width="1.5"/>' +
-    '<circle cx="6" cy="8" r="2.4" fill="#000"/>',
-};
+const signalFills = { block: '#fafafa', path: '#ffb300' };
+
+const SignalInErrorFill = '#e53935';
+
+const signalShape = (kind: SignalResponse['kind'], fill: string): string =>
+  `<polygon points="1,1 15,8 1,15" fill="${fill}" stroke="#000" stroke-width="1.5"/>` +
+  (kind === 'path' ? '<circle cx="6" cy="8" r="2.4" fill="#000"/>' : '');
+
+function signalIcon(signal: SignalResponse, fill: string, className: string): L.DivIcon {
+  const length = Math.hypot(signal.towards.x, signal.towards.y) || 1;
+  const [dx, dy] = [signal.towards.x / length, signal.towards.y / length];
+  const angle = Math.round((Math.atan2(dy, dx) * 180) / Math.PI);
+  const [right, down] = [-dy * SignalBesideTrack, dx * SignalBesideTrack];
+  return L.divIcon({
+    className,
+    html:
+      `<svg width="${SignalSize}" height="${SignalSize}" viewBox="0 0 16 16" ` +
+      `style="transform: rotate(${angle}deg); display: block">${signalShape(signal.kind, fill)}</svg>`,
+    iconSize: [SignalSize, SignalSize],
+    iconAnchor: [SignalSize / 2 - right, SignalSize / 2 - down],
+  });
+}
 
 const signalNames = { block: 'Block signal', path: 'Path signal' };
 
@@ -72,12 +90,16 @@ const SwitchRadius = 3.5;
 const RouteOutlineWeight = 21;
 const OffRoute = { casing: 0.5, track: 0.55 };
 const RouteStopSize = 22;
+const PickedRiskColour = '#ffeb3b';
+const PickedRiskWeight = 17;
+const PickedRiskRadius = 22;
 
 const fromMetres = (position: Position): [number, number] => [-position.y, position.x];
 
 export class RailLayer {
   private readonly tracks = L.layerGroup();
   private readonly closeUp = L.layerGroup();
+  private readonly picked = L.layerGroup();
   private map?: L.Map;
   private renderer?: L.Renderer;
 
@@ -90,9 +112,60 @@ export class RailLayer {
     this.renderer = L.svg({ pane: Pane }) ?? undefined;
     this.map = map;
     map.on('zoomend', () => this.showCloseUpWhenZoomedIn());
+    this.picked.addTo(map);
   }
 
-  draw(rails: RailsResponse | undefined, shown: boolean, chosenTrain: string | null = null): void {
+  highlight(
+    rails: RailsResponse | undefined,
+    risk: RailDesignRiskResponse | null,
+  ): L.LatLngBounds | null {
+    this.picked.clearLayers();
+    if (!this.map || !rails || !risk) return null;
+
+    const highlighted = new Set(risk.tracks);
+    const lines = rails.tracks
+      .filter((track) => highlighted.has(track.id))
+      .map((track) => sampleCurve(track.curve, fromMetres));
+    for (const line of lines)
+      L.polyline(line, {
+        pane: Pane,
+        renderer: this.renderer,
+        color: PickedRiskColour,
+        weight: PickedRiskWeight,
+        opacity: 0.8,
+        interactive: false,
+        className: 'picked-risk',
+      }).addTo(this.picked);
+    const picked = new Set(risk.signals);
+    const signals = rails.signals.filter((signal) => picked.has(signal.id));
+    for (const signal of signals)
+      L.marker(fromMetres(signal.at), {
+        icon: signalIcon(signal, PickedRiskColour, 'picked-signal'),
+        interactive: false,
+        zIndexOffset: 1000,
+      }).addTo(this.picked);
+    const marked = [...lines.flat(), ...signals.map((signal) => fromMetres(signal.at))];
+    if (!risk.position) return marked.length > 0 ? L.latLngBounds(marked) : null;
+    const at = fromMetres(risk.position);
+    L.circleMarker(at, {
+      pane: Pane,
+      renderer: this.renderer,
+      radius: PickedRiskRadius,
+      color: PickedRiskColour,
+      weight: 3,
+      fill: false,
+      interactive: false,
+      className: 'picked-risk-place',
+    }).addTo(this.picked);
+    return L.latLngBounds([at, ...marked]);
+  }
+
+  draw(
+    rails: RailsResponse | undefined,
+    shown: boolean,
+    chosenTrain: string | null = null,
+    signalsInError: ReadonlySet<string> = new Set(),
+  ): void {
     if (!this.map) return;
 
     this.tracks.clearLayers();
@@ -120,7 +193,7 @@ export class RailLayer {
       );
     for (const stop of rails.bufferStops) this.drawBufferStop(stop);
     for (const junction of rails.switches) this.drawSwitch(junction);
-    for (const signal of rails.signals) this.drawSignal(signal);
+    for (const signal of rails.signals) this.drawSignal(signal, signalsInError.has(signal.id));
     if (train) this.drawRouteStops(train, rails.stations, trainColour(chosen));
     this.tracks.addTo(this.map);
     this.showCloseUpWhenZoomedIn();
@@ -174,7 +247,7 @@ export class RailLayer {
         alt: title,
       })
         .bindTooltip(
-          `<b>Stop ${stops.join(', ')}</b> of ${escapeHtml(train.name)}<br>${escapeHtml(station.name)}`,
+          `<b>Stop ${stops.join(', ')}</b> of ${escapeHtml(trainName(train.name))}<br>${escapeHtml(station.name)}`,
         )
         .addTo(this.tracks);
     }
@@ -304,25 +377,21 @@ export class RailLayer {
       .addTo(this.closeUp);
   }
 
-  private drawSignal(signal: SignalResponse): void {
-    const length = Math.hypot(signal.towards.x, signal.towards.y) || 1;
-    const [dx, dy] = [signal.towards.x / length, signal.towards.y / length];
-    const angle = Math.round((Math.atan2(dy, dx) * 180) / Math.PI);
-    const [right, down] = [-dy * SignalBesideTrack, dx * SignalBesideTrack];
+  private drawSignal(signal: SignalResponse, inError: boolean): void {
     const name = signalNames[signal.kind];
     L.marker(fromMetres(signal.at), {
-      icon: L.divIcon({
-        className: `signal ${signal.kind}-signal`,
-        html:
-          `<svg width="${SignalSize}" height="${SignalSize}" viewBox="0 0 16 16" ` +
-          `style="transform: rotate(${angle}deg); display: block">${signalShapes[signal.kind]}</svg>`,
-        iconSize: [SignalSize, SignalSize],
-        iconAnchor: [SignalSize / 2 - right, SignalSize / 2 - down],
-      }),
+      icon: signalIcon(
+        signal,
+        inError ? SignalInErrorFill : signalFills[signal.kind],
+        `signal ${signal.kind}-signal${inError ? ' in-error' : ''}`,
+      ),
       title: name,
       alt: name,
     })
-      .bindTooltip(`<b>${name}</b>${signal.twoWay ? '<br>One of a two-way pair' : ''}`)
+      .bindTooltip(
+        `<b>${name}</b>${signal.twoWay ? '<br>One of a two-way pair' : ''}` +
+          (inError ? '<br>A signal error: see Rail design' : ''),
+      )
       .addTo(this.closeUp);
   }
 }

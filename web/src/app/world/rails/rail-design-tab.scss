@@ -1,0 +1,87 @@
+:host {
+  display: block;
+  padding: 4px 16px 16px;
+}
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+h3 {
+  margin: 14px 0 2px;
+}
+
+details {
+  padding: 6px 0;
+  border-bottom: 1px solid rgb(128 128 128 / 25%);
+}
+
+details.quiet {
+  color: var(--mat-sys-on-surface-variant);
+
+  strong {
+    font-weight: normal;
+  }
+}
+
+summary {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.about {
+  margin: 6px 0 4px 18px;
+}
+
+.dot {
+  flex: none;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 1px solid #000;
+  border-radius: 50%;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  padding: 2px 0 2px 12px;
+}
+
+li > button {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 3px 6px;
+  border: none;
+  border-radius: 6px;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  background: none;
+  cursor: pointer;
+}
+
+li > button:hover,
+li > button[aria-pressed='true'] {
+  background: var(--mat-sys-surface-container-high);
+}
+
+.numbers,
+.trains {
+  display: block;
+}
+
+.unused {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 6px 0 10px;
+  cursor: pointer;
+}

@@ -102,7 +102,7 @@ internal static class SnapshotRails
 
     private static StopResponse StopAt(TrainStation station) => new(station.Id.Id, station.Name);
 
-    private static RailLayout LayoutOf(RailsDocument rails) => new(
+    internal static RailLayout LayoutOf(RailsDocument rails) => new(
         [
             .. rails.Tracks.Select(track => new Track(
                 BuildableId.Of(track.Id),
@@ -115,7 +115,10 @@ internal static class SnapshotRails
                 signal.Kind,
                 [.. signal.Guarded.Select(EndOf)],
                 [.. signal.Observed.Select(EndOf)],
-                signal.TwoWay)),
+                signal.TwoWay)
+            {
+                StandsAt = signal.At is { } at ? Metres(at) : null,
+            }),
         ],
         [
             .. (rails.Stations ?? []).Select(station => new TrainStation(

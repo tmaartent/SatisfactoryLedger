@@ -225,7 +225,7 @@ public class RailsTests
 
     private static SnapshotDocument WithTrain()
     {
-        PointInMetres east = new(1, 0, 0);
+        PointInMetres dockedTravellingEast = new(-1, 0, 0);
         SavedRails rails = new(
             [Straight("north", 0, 16), Straight("south", 16, 32)],
             [new TrackJoin(new TrackEnd(BuildableId.Of("north"), 1), new TrackEnd(BuildableId.Of("south"), 0))])
@@ -233,8 +233,8 @@ public class RailsTests
             Signals = [new Signal(BuildableId.Of("signal"), SignalKind.Block, [new TrackEnd(BuildableId.Of("north"), 1)], [new TrackEnd(BuildableId.Of("south"), 0)], IsTwoWay: false)],
             Stations =
             [
-                new TrainStation(BuildableId.Of("north"), "Copper Hill", BuildableId.Of("north"), east, []) { Identifier = BuildableId.Of("north identifier") },
-                new TrainStation(BuildableId.Of("south"), "Coal Mine", BuildableId.Of("south"), east, []) { Identifier = BuildableId.Of("south identifier") },
+                new TrainStation(BuildableId.Of("north"), "Copper Hill", BuildableId.Of("north"), dockedTravellingEast, []) { Identifier = BuildableId.Of("north identifier") },
+                new TrainStation(BuildableId.Of("south"), "Coal Mine", BuildableId.Of("south"), dockedTravellingEast, []) { Identifier = BuildableId.Of("south identifier") },
             ],
             Trains =
             [
@@ -255,7 +255,7 @@ public class RailsTests
     private static SnapshotDocument WithSwitchAndBufferStop()
     {
         SavedRails rails = new(
-            [Straight("main", 0, 50), Straight("left", 50, 150), Straight("right", 50, 120)],
+            [Straight("main", 0, 50), Straight("left", 50, 150), Branching("right", 50, 120, 30)],
             [
                 new TrackJoin(new TrackEnd(BuildableId.Of("main"), 1), new TrackEnd(BuildableId.Of("left"), 0)),
                 new TrackJoin(new TrackEnd(BuildableId.Of("main"), 1), new TrackEnd(BuildableId.Of("right"), 0)),
@@ -264,6 +264,12 @@ public class RailsTests
             BufferStops = [new BufferStop(BuildableId.Of("stop"), new TrackEnd(BuildableId.Of("left"), 1))],
         };
         return SnapshotDocument.FromJson((Document with { Rails = RailsDocument.From(rails) }).ToJson());
+    }
+
+    private static SavedTrack Branching(string id, double fromMetres, double toMetres, double asideMetres)
+    {
+        SavedPosition along = new((toMetres - fromMetres) * 100, asideMetres * 100, 0);
+        return new SavedTrack(BuildableId.Of(id), [new(new(fromMetres * 100, 0, 0), along, along), new(new(toMetres * 100, asideMetres * 100, 0), along, along)]);
     }
 
     private static SavedTrack Straight(string id, double fromMetres, double toMetres)

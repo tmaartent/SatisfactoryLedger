@@ -57,15 +57,21 @@ internal sealed class RailLayoutBuilder
         return this;
     }
 
+    public RailLayoutBuilder Signal(string id, SignalKind kind, TrackEnd[] guarded, TrackEnd[] observed, PointInMetres? standsAt = null)
+    {
+        signals.Add(new Signal(BuildableId.Of(id), kind, guarded, observed, IsTwoWay: false) { StandsAt = standsAt });
+        return this;
+    }
+
     public RailLayoutBuilder Station(string name, string track, params (string Id, PlatformKind Kind, string Track)[] platforms)
     {
-        PointInMetres facing = new(1, 0, 0);
+        PointInMetres dockedTravellingEast = new(-1, 0, 0);
         stations.Add(new TrainStation(
             BuildableId.Of(name),
             name,
             BuildableId.Of(track),
-            facing,
-            [.. platforms.Select(platform => new Platform(BuildableId.Of(platform.Id), platform.Kind, BuildableId.Of(platform.Track), facing))])
+            dockedTravellingEast,
+            [.. platforms.Select(platform => new Platform(BuildableId.Of(platform.Id), platform.Kind, BuildableId.Of(platform.Track), dockedTravellingEast))])
         {
             Identifier = IdentifierOf(name),
         });

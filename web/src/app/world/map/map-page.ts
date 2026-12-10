@@ -27,6 +27,7 @@ import { getResourceNodes } from '../../api/fn/catalog/get-resource-nodes';
 import { analyseSnapshot } from '../../api/fn/world/analyse-snapshot';
 import { getArrangements } from '../../api/fn/world/get-arrangements';
 import { getDesignRisks } from '../../api/fn/world/get-design-risks';
+import { getRailDesignRisks } from '../../api/fn/world/get-rail-design-risks';
 import { getRails } from '../../api/fn/world/get-rails';
 import { getSnapshot } from '../../api/fn/world/get-snapshot';
 import { getWorldMap } from '../../api/fn/world/get-world-map';
@@ -49,7 +50,9 @@ import {
 } from '../design-risks/design-risk-list';
 import { PipeDesignTab } from '../design-risks/pipe-design-tab';
 import { RailLayer, blockColour, markerColours } from '../rails/rail-layer';
+import { RailDesignTab } from '../rails/rail-design-tab';
 import { RouteFocus } from '../rails/route-window';
+import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
 import { TrainsTab } from '../rails/trains-tab';
 import { DesignRiskKind } from '../../api/models/design-risk-kind';
 import { nodeKey, nodeKinds, Purities, shownNodes } from './node-filter';
@@ -111,6 +114,7 @@ const ClearOfTheAreaButton = 64;
     DatePipe,
     DecimalPipe,
     PipeDesignTab,
+    RailDesignTab,
     TrainsTab,
     FindingsSummary,
     WhatItHolds,
@@ -171,6 +175,17 @@ export class MapPage {
     loader: ({ params }) => this.api.invoke(getRails, params),
   });
   protected readonly holdsRails = computed(() => loaded(this.rails)?.holdsRails);
+  protected readonly railDesignRisks = resource({
+    params: () => this.snapshotParams(),
+    loader: ({ params }) => this.api.invoke(getRailDesignRisks, params),
+  });
+  private readonly signalsInError = computed(
+    () => new Set(loaded(this.railDesignRisks)?.risks.flatMap((risk) => risk.signalsInError)),
+  );
+  protected readonly pickedRailRisk = linkedSignal<unknown, RailDesignRiskResponse | null>({
+    source: this.railDesignRisks.value,
+    computation: () => null,
+  });
   private readonly platformTooltipsOnTheRailLayer = computed(
     () => this.holdsRails() === true && this.showsRails(),
   );
@@ -328,6 +343,7 @@ export class MapPage {
     effect(() => this.drawNodes());
     effect(() => this.drawDesignRisks());
     effect(() => this.drawRails());
+    effect(() => this.highlightRailRisk());
     effect(() => this.drawMapArt());
     effect(() => this.holdToMapArt());
     effect(() => this.fitToHighlighted());
@@ -396,12 +412,24 @@ export class MapPage {
     this.drawNodes();
     this.drawDesignRisks();
     this.drawRails();
+    this.highlightRailRisk();
     this.drawMapArt();
     this.focusOnBuildable();
   }
 
   private drawRails(): void {
-    this.railLayer.draw(loaded(this.rails), this.showsRails(), this.chosenTrain());
+    this.railLayer.draw(
+      loaded(this.rails),
+      this.showsRails(),
+      this.chosenTrain(),
+      this.signalsInError(),
+    );
+  }
+
+  private highlightRailRisk(): void {
+    const risk = this.openTab() === 'rail-design' ? this.pickedRailRisk() : null;
+    const bounds = this.railLayer.highlight(loaded(this.rails), risk);
+    if (bounds) this.fitVisible(bounds, 48, 1);
   }
 
   private drawMapArt(): void {

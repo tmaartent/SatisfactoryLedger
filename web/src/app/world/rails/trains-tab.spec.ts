@@ -82,6 +82,8 @@ const ghostRun = train('ghost', 'Ghost Run', [locomotive('l5')], ['Coal Mine', n
   { from: null, to: stop('Coal Mine'), why: 'noTrainStation' },
 ]);
 
+const nameless = train('nameless', '', [locomotive('l6')], []);
+
 @Component({
   imports: [TrainsTab],
   template: `<app-trains-tab
@@ -92,7 +94,7 @@ const ghostRun = train('ghost', 'Ghost Run', [locomotive('l5')], ['Coal Mine', n
   />`,
 })
 class Host {
-  readonly trains = [coalExpress, shunter, shuttle, ghostRun];
+  readonly trains = [coalExpress, shunter, shuttle, ghostRun, nameless];
   readonly tracks = tracks;
   readonly chosen = signal<string | null>(null);
   readonly focus = signal<RouteFocus | null>(null);
@@ -115,7 +117,7 @@ async function render() {
 }
 
 describe('TrainsTab: every train, and the chosen one to scale with its timetable', () => {
-  it('lists every train as a pill in its own colour, none chosen at first', async () => {
+  it('lists every train as a row with a dot in its own colour, none chosen at first', async () => {
     const { pills, element } = await render();
 
     expect(pills().map((pill) => pill.textContent?.trim())).toEqual([
@@ -123,18 +125,21 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
       'Shunter',
       'Shuttle',
       'Ghost Run',
+      'Unnamed train',
     ]);
     expect(pills().map((pill) => pill.style.getPropertyValue('--train'))).toEqual([
       trainColour(0),
       trainColour(1),
       trainColour(2),
       trainColour(3),
+      trainColour(4),
     ]);
+    expect(pills().every((pill) => pill.querySelector('.swatch'))).toBe(true);
     expect(pills().every((pill) => pill.getAttribute('aria-checked') === 'false')).toBe(true);
     expect(element.querySelector('.train')).toBeNull();
   });
 
-  it('chooses a train when its pill is clicked, and lets go of it on a second click', async () => {
+  it('chooses a train when its row is clicked, and lets go of it on a second click', async () => {
     const { pick, pills, host } = await render();
 
     await pick('Shunter');
@@ -154,6 +159,14 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
     expect(text('.train h3 .badge')).toBe('two-headed');
   });
 
+  it('names a train the save holds no name for an unnamed train', async () => {
+    const { pick, text } = await render();
+
+    await pick('Unnamed train');
+
+    expect(text('.train h3')).toMatch(/^Unnamed train · 16 m/);
+  });
+
   it('says nothing of two-headedness on a train with a locomotive facing one way', async () => {
     const { pick, element } = await render();
 
@@ -162,13 +175,13 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
     expect(element.querySelector('.train .badge')).toBeNull();
   });
 
-  it('shows the locomotives and wagons front first, each 16 m to scale, a locomotive facing the way it faces', async () => {
+  it('shows the locomotives and wagons front first, each 16 m to scale, a locomotive pointing the way it faces, forwards to the left', async () => {
     const { pick, element } = await render();
 
     await pick('Coal Express');
 
     const vehicles = [...element.querySelectorAll<HTMLElement>('.to-scale .vehicle')];
-    expect(vehicles.map((vehicle) => vehicle.textContent?.trim())).toEqual(['L▶', 'F', 'F', '◀L']);
+    expect(vehicles.map((vehicle) => vehicle.textContent?.trim())).toEqual(['◀L', 'F', 'F', 'L▶']);
     expect(vehicles.map((vehicle) => vehicle.title)).toEqual([
       'Locomotive, facing forwards',
       'Freight wagon',

@@ -14,7 +14,7 @@ internal sealed record RailsDocument(
     public static RailsDocument From(SavedRails rails) => new(
         [.. rails.Tracks.Select(track => new TrackDocument(track.Id.Id, [.. track.Curve.Select(CurvePointDocument.From)]))],
         [.. rails.Joins.Select(join => new TrackJoinDocument(EndOf(join.A), EndOf(join.B)))],
-        [.. rails.Signals.Select(signal => new SignalDocument(signal.Id.Id, signal.Kind, [.. signal.Guarded.Select(EndOf)], [.. signal.Observed.Select(EndOf)], signal.IsTwoWay))],
+        [.. rails.Signals.Select(signal => new SignalDocument(signal.Id.Id, signal.Kind, [.. signal.Guarded.Select(EndOf)], [.. signal.Observed.Select(EndOf)], signal.IsTwoWay, Centimetres(signal.StandsAt)))],
         [
             .. rails.Stations.Select(station => new TrainStationDocument(
                 station.Id.Id,
@@ -36,4 +36,7 @@ internal sealed record RailsDocument(
     private static TrackEndDocument EndOf(TrackEnd end) => new(end.Track.Id, end.Index);
 
     private static PositionDocument Direction(PointInMetres direction) => new(direction.X, direction.Y, direction.Z);
+
+    private static PositionDocument? Centimetres(PointInMetres? at) =>
+        at is null ? null : new PositionDocument(Math.Round(at.X * 100, 2), Math.Round(at.Y * 100, 2), Math.Round(at.Z * 100, 2));
 }

@@ -21,6 +21,15 @@ internal static class RailEndpoints
                 + "its route predicted leg by leg (the tracks and blocks in order) and the legs it has no route for, with why, worked out on request from the stored snapshot. "
                 + "Positions and tangents are in metres. A snapshot imported before rails were read doesn't hold the rails, and answers so with no tracks and nothing on them.");
 
+        world.MapGet("/snapshots/{id:guid}/rail-design-risks", GetDesignRisksAsync)
+            .WithName("GetRailDesignRisks")
+            .WithSummary("What will fail or is needless in a snapshot's rail networks, found from the layout alone")
+            .WithDescription("Rail design risks, not findings: each kind with a title, a one-line summary, its source (the game's error or the wiki page) "
+                + "and its order (stops trains, can lock or collide, minor), listed in that order, with how many there are. "
+                + "Each risk says where it sits (a track end, a signal, a block or a stretch), the tracks to highlight, its numbers, its place in metres "
+                + "and whether its rail network is unused. Worked out on request from the stored snapshot. "
+                + "A snapshot imported before rails were read answers every kind not checked, with why.");
+
         return world;
     }
 
@@ -28,5 +37,11 @@ internal static class RailEndpoints
     {
         var snapshot = await db.LoadSnapshotAsync(id, cancellationToken);
         return snapshot is null ? TypedResults.NotFound() : TypedResults.Ok(SnapshotRails.For(snapshot.Value.Document));
+    }
+
+    private static async Task<Results<Ok<RailDesignRisksResponse>, NotFound>> GetDesignRisksAsync(Guid id, WorldDbContext db, CancellationToken cancellationToken)
+    {
+        var snapshot = await db.LoadSnapshotAsync(id, cancellationToken);
+        return snapshot is null ? TypedResults.NotFound() : TypedResults.Ok(SnapshotRailDesignRisks.For(snapshot.Value.Document));
     }
 }

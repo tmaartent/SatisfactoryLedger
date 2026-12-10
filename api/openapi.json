@@ -1391,6 +1391,42 @@
         }
       }
     },
+    "/api/v1/world/snapshots/{id}/rail-design-risks": {
+      "get": {
+        "tags": [
+          "World"
+        ],
+        "summary": "What will fail or is needless in a snapshot's rail networks, found from the layout alone",
+        "description": "Rail design risks, not findings: each kind with a title, a one-line summary, its source (the game's error or the wiki page) and its order (stops trains, can lock or collide, minor), listed in that order, with how many there are. Each risk says where it sits (a track end, a signal, a block or a stretch), the tracks to highlight, its numbers, its place in metres and whether its rail network is unused. Worked out on request from the stored snapshot. A snapshot imported before rails were read answers every kind not checked, with why.",
+        "operationId": "GetRailDesignRisks",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RailDesignRisksResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/v1/world/snapshots/{id}/arrangements": {
       "post": {
         "tags": [
@@ -4247,6 +4283,177 @@
           "impure",
           "normal",
           "pure"
+        ]
+      },
+      "RailDesignRiskKind": {
+        "enum": [
+          "noExitSignal",
+          "signalLoopsIntoItself",
+          "mixedEntrySignals",
+          "stationInAPathBlock",
+          "signalOnNoTrack",
+          "deadEnd",
+          "trackEndsNotJoined",
+          "stationReachedOnlyBackwards",
+          "twoWayTrackSignalledOneWay",
+          "junctionGuardedByBlockSignals",
+          "deadEndStation",
+          "twoWayTrackSplitIntoBlocks",
+          "ringOfBlocks",
+          "pathSignalWhereABlockSignalWouldDo"
+        ]
+      },
+      "RailDesignRiskKindResponse": {
+        "required": [
+          "kind",
+          "title",
+          "summary",
+          "source",
+          "sourceUrl",
+          "order",
+          "count",
+          "checked",
+          "notCheckedBecause"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/RailDesignRiskKind"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "order": {
+            "$ref": "#/components/schemas/RailDesignRiskOrder"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "checked": {
+            "type": "boolean"
+          },
+          "notCheckedBecause": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "RailDesignRiskOrder": {
+        "enum": [
+          "stopsTrains",
+          "canLockOrCollide",
+          "minor"
+        ]
+      },
+      "RailDesignRiskResponse": {
+        "required": [
+          "kind",
+          "site",
+          "sitsAt",
+          "tracks",
+          "signalsInError",
+          "position",
+          "numbers",
+          "unused",
+          "trains",
+          "signals"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/RailDesignRiskKind"
+          },
+          "site": {
+            "$ref": "#/components/schemas/RailRiskSite"
+          },
+          "sitsAt": {
+            "type": "string"
+          },
+          "tracks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "signalsInError": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "position": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DesignRiskPosition"
+              }
+            ]
+          },
+          "numbers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DesignRiskNumber"
+            }
+          },
+          "unused": {
+            "type": "boolean"
+          },
+          "trains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "signals": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "RailDesignRisksResponse": {
+        "required": [
+          "risks",
+          "kinds"
+        ],
+        "type": "object",
+        "properties": {
+          "risks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RailDesignRiskResponse"
+            }
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RailDesignRiskKindResponse"
+            }
+          }
+        }
+      },
+      "RailRiskSite": {
+        "enum": [
+          "trackEnd",
+          "signal",
+          "block",
+          "stretch",
+          "station"
         ]
       },
       "RailsResponse": {

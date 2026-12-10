@@ -12,6 +12,8 @@ namespace SatisfactoryLedger.World.SaveFile;
 
 public static class SaveFileReader
 {
+    private const double CentimetresPerMetre = 100;
+
     private const int NetworkIdTheGameLeavesOut = 0;
 
     private const double BufferStopReachCentimetres = 300;
@@ -219,7 +221,10 @@ public static class SaveFileReader
                         signal.Kind!.Value,
                         [.. EndsOf(signal.Actor, "mGuardedConnections")],
                         [.. EndsOf(signal.Actor, "mObservedConnections")],
-                        signal.Actor.Properties.OfType<BoolProperty>().Any(property => property.Name == "mIsBiDirectional" && property.Value != 0))),
+                        signal.Actor.Properties.OfType<BoolProperty>().Any(property => property.Name == "mIsBiDirectional" && property.Value != 0))
+                    {
+                        StandsAt = new PointInMetres(signal.Actor.Position.X / CentimetresPerMetre, signal.Actor.Position.Y / CentimetresPerMetre, signal.Actor.Position.Z / CentimetresPerMetre),
+                    }),
             ],
         };
     }

@@ -6,6 +6,10 @@ public sealed class RailLayout
 
     private readonly IReadOnlyCollection<TrackJoin> joins;
 
+    private readonly ILookup<TrackEnd, TrackEnd> joinedTo;
+
+    private readonly HashSet<(TrackEnd, TrackEnd)> acrossSignals;
+
     private readonly Dictionary<BuildableId, TrainStation> stationAt;
 
     private readonly Dictionary<BuildableId, Block> blockOf;
@@ -20,8 +24,20 @@ public sealed class RailLayout
         IReadOnlyCollection<BufferStop> bufferStops,
         IReadOnlyCollection<Train> trains)
     {
+        HashSet<BuildableId> spare = SparePieces.Of(tracks, joins, bufferStops);
+        if (spare.Count > 0)
+        {
+            bool Kept(TrackEnd end) => !spare.Contains(end.Track);
+            tracks = [.. tracks.Where(track => !spare.Contains(track.Id))];
+            joins = [.. joins.Where(join => Kept(join.A) && Kept(join.B))];
+            signals = [.. signals.Select(signal => signal with { Guarded = [.. signal.Guarded.Where(Kept)], Observed = [.. signal.Observed.Where(Kept)] })];
+        }
+
         byId = tracks.ToDictionary(track => track.Id);
         this.joins = joins;
+        joinedTo = joins
+            .SelectMany(join => new[] { (End: join.A, Joined: join.B), (End: join.B, Joined: join.A) })
+            .ToLookup(join => join.End, join => join.Joined);
         Tracks = tracks;
         Signals = signals;
         BufferStops = [.. bufferStops.Where(stop => byId.ContainsKey(stop.End.Track))];
@@ -30,7 +46,11 @@ public sealed class RailLayout
             .Where(station => station.Identifier is not null)
             .GroupBy(station => station.Identifier!)
             .ToDictionary(group => group.Key, group => group.First());
-        Networks = NetworksOf(tracks, joins, signals, stations);
+        acrossSignals =
+        [
+            .. signals.SelectMany(signal => signal.Guarded.SelectMany(guarded => signal.Observed.SelectMany(observed => new[] { (guarded, observed), (observed, guarded) }))),
+        ];
+        Networks = NetworksOf(tracks, joins, signals, stations, acrossSignals);
         Switches =
         [
             .. joins.SelectMany(join => new[] { (End: join.A, Branch: join.B), (End: join.B, Branch: join.A) })
@@ -46,7 +66,7 @@ public sealed class RailLayout
             .ToDictionary(entry => entry.Id, entry => entry.Block);
         routes = new RoutePrediction(
             byId,
-            joins.SelectMany(join => new[] { (End: join.A, Joined: join.B), (End: join.B, Joined: join.A) }).ToLookup(join => join.End, join => join.Joined),
+            joinedTo,
             stations.Select(station => station.Track).ToHashSet(),
             EntryOf);
     }
@@ -64,6 +84,9 @@ public sealed class RailLayout
     public IReadOnlyList<BufferStop> BufferStops { get; }
 
     public IReadOnlyCollection<Train> Trains { get; }
+
+    public IEnumerable<Train> TrainsStoppingOn(RailNetwork network) =>
+        Trains.Where(train => TimetableOf(train).Any(stop => stop is not null && network.Stations.Contains(stop)));
 
     public IReadOnlyList<TrainStation?> TimetableOf(Train train) =>
         [.. train.Timetable.Select(identifier => stationAt.GetValueOrDefault(identifier))];
@@ -105,6 +128,12 @@ public sealed class RailLayout
 
     public Block BlockOf(Track track) => blockOf[track.Id];
 
+    public bool IsJoined(TrackEnd end) => joinedTo.Contains(end);
+
+    public IEnumerable<TrackEnd> JoinedTo(TrackEnd end) => joinedTo[end];
+
+    public IEnumerable<TrackEnd> JoinedWithinItsBlock(TrackEnd end) => joinedTo[end].Where(joined => !acrossSignals.Contains((end, joined)));
+
     public IReadOnlyDictionary<Block, int> BlockColours(int colours) => Rails.BlockColours.Of(
         Blocks,
         joins
@@ -142,9 +171,9 @@ public sealed class RailLayout
         return blocks;
     }
 
-    private TrackEnd EntryOf(TrainStation station)
+    internal TrackEnd EntryOf(TrainStation station)
     {
-        bool arrivesAtTheStart = Inward(new TrackEnd(station.Track, 0)).Dot(station.Facing) >= 0;
+        bool arrivesAtTheStart = Inward(new TrackEnd(station.Track, 0)).Dot(station.Facing) <= 0;
         return new TrackEnd(station.Track, arrivesAtTheStart ? 0 : 1);
     }
 
@@ -164,12 +193,9 @@ public sealed class RailLayout
         IReadOnlyCollection<Track> tracks,
         IReadOnlyCollection<TrackJoin> joins,
         IReadOnlyCollection<Signal> signals,
-        IReadOnlyCollection<TrainStation> stations)
+        IReadOnlyCollection<TrainStation> stations,
+        HashSet<(TrackEnd, TrackEnd)> acrossSignals)
     {
-        HashSet<(TrackEnd, TrackEnd)> acrossSignals =
-        [
-            .. signals.SelectMany(signal => signal.Guarded.SelectMany(guarded => signal.Observed.SelectMany(observed => new[] { (guarded, observed), (observed, guarded) }))),
-        ];
         HashSet<TrackEnd> intoPathBlocks = [.. signals.Where(signal => signal.Kind == SignalKind.Path).SelectMany(signal => signal.Observed)];
         ILookup<BuildableId, BuildableId> joined = Joined(joins);
         ILookup<BuildableId, BuildableId> joinedWithinBlocks = Joined(joins.Where(join => !acrossSignals.Contains((join.A, join.B))));
@@ -181,7 +207,7 @@ public sealed class RailLayout
                     network,
                     [
                         .. FloodOf(network, joinedWithinBlocks)
-                            .Select(block => new Block(block, block.Any(track => intoPathBlocks.Contains(new TrackEnd(track.Id, 0)) || intoPathBlocks.Contains(new TrackEnd(track.Id, 1)))))
+                            .Select(block => new Block(block, block.Any(track => TrackEnd.BothOf(track.Id).Any(intoPathBlocks.Contains))))
                             .OrderBy(block => block.Tracks[0].Id.Id, StringComparer.Ordinal),
                     ],
                     [.. stations.Where(station => network.Any(track => track.Id == station.Track))]))

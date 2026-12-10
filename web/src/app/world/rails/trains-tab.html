@@ -8,14 +8,14 @@
       [style.--train]="trainColour(index)"
       (click)="choose(train)"
     >
-      {{ train.name }}
+      <span class="swatch"></span>{{ trainName(train.name) }}
     </button>
   }
 </div>
 @if (shown(); as train) {
   <section class="train">
     <h3>
-      {{ train.name }} <span class="muted">· {{ train.length }} m</span>
+      {{ trainName(train.name) }} <span class="muted">· {{ train.length }} m</span>
       @if (train.twoHeaded) {
         <span class="badge">two-headed</span>
       }
