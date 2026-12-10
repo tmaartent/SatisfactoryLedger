@@ -15,7 +15,7 @@ internal static class SignalErrors
                 RailRiskSite.Signal,
                 signal.Id,
                 [.. signal.Guarded.Concat(signal.Observed).Select(end => end.Track).Where(known.Contains).Distinct()],
-                layout.FacingOf(signal)?.At,
+                layout.FacingOf(signal)?.At ?? signal.StandsAt,
                 signalsInError: [signal.Id]);
         }
 

@@ -48,7 +48,15 @@ The owner found the two *no exit signal* risks false too. Both blocks are a sing
 
 **The ring's summary in plain words.** The owner found the kind's summary hard to follow after the step rule went in. It now reads: "A circle of blocks that trains drive round, from each block into the next. If every block in the circle holds one of those trains at the same time, each one waits for the block ahead to clear, and none can move. Make some of its signals path signals, or add blocks to the circle." (kinds table, recorded answers, the e2e journey's check).
 
-Files: `src/Modules/World/SatisfactoryLedger.World.Domain/Rails/StructuralDeadlocks.cs`, `RailDesignRiskKinds.cs`, `RailDesignRisks.cs`, `PointInMetres.cs`, `SparePieces.cs`, `RailLayout.cs`; `web/src/app/world/rails/rail-design-tab.ts`, `rail-design-tab.html`; `web/e2e/rail-design.spec.ts`, `web/e2e/fixtures/api.json` (the kind's summary only: neither recorded world has a ring); `docs/domain/business-rules.md`, `GLOSSARY.md`. Tests: `World.Domain.Tests/Rails/StructuralDeadlockTests.cs`, `RailDesignRisksTests.cs`, `rail-design-tab.spec.ts`.
+## Sixth round: a signal on no track
+
+The owner asked whether a *signal on no track* can stop a train, and noticed that picking one neither centred the map nor showed anything. All four on the owner's world guard and observe no track end at all: leftovers from track that was torn down. No train passes such a signal, so it stops nothing; and we placed a signal only by the track end it stands at, so these had no place.
+
+- **Minor** (the owner's decision): `RailDesignRiskKinds` gives *signal on no track* the order Minor and the summary "\"Signal has missing connections\": no track runs on past the signal, so no train drives past it and it stops nothing. Remove it, or finish the track." BR-A26's order and the glossary's *Signal error* say so. Tests: `RailDesignRiskKindsTests` (the four that stop trains come first; this one is minor).
+- **Where it stands**: the save holds each signal actor's own position. `SaveFileReader` now reads it into `Signal.StandsAt` (metres), the snapshot document keeps it (`SignalDocument.At`, centimetres like every other position there; optional, still version 17, as the earlier rail steps did), and `SignalErrors` places a signal on no track by its track end or else where it stands. A snapshot imported before this has no `At`, so its signals on no known track still say "place not known": the owner imports the save again. Tests: `SavedSignalsTests` (the position in metres), `SignalErrorTests` (a signal on no known track sits where it stands), `RailDesignRisksTests` (through the snapshot document and the answer).
+- **Recorded answers** recomputed with a throwaway test, as before: the kinds' order and the summary changed; both rails answers were unchanged.
+
+Files: `src/Modules/World/SatisfactoryLedger.World.Domain/Rails/StructuralDeadlocks.cs`, `RailDesignRiskKinds.cs`, `RailDesignRisks.cs`, `PointInMetres.cs`, `SparePieces.cs`, `RailLayout.cs`, `Signal.cs`, `SignalErrors.cs`; `World.SaveFile/SaveFileReader.cs`; `World/Snapshots/SignalDocument.cs`, `RailsDocument.cs`; `World/Rails/SnapshotRails.cs`; `web/src/app/world/rails/rail-design-tab.ts`, `rail-design-tab.html`; `web/e2e/rail-design.spec.ts`, `web/e2e/fixtures/api.json` (the kind's summary only: neither recorded world has a ring); `docs/domain/business-rules.md`, `GLOSSARY.md`. Tests: `World.Domain.Tests/Rails/StructuralDeadlockTests.cs`, `RailDesignRisksTests.cs`, `rail-design-tab.spec.ts`.
 
 ## .NET points worth noticing
 
@@ -61,6 +69,8 @@ Files: `src/Modules/World/SatisfactoryLedger.World.Domain/Rails/StructuralDeadlo
 - **Steps skip path blocks**: a train in a block waiting at a path signal waits for the block after the path block, so the step runs from block to block over it.
 - **The new sources are the nearest sections that exist** (table above), chosen from the sections' headings, not from reading each section through.
 - **Signals only for two kinds**: a junction's entry block signals and a needless path block's path signals. Others could follow (a ring's entry signals) when a kind needs it.
+- **The signal's own position is stored in centimetres** in the snapshot document, as the tracks' curves are, and turned into metres when the layout is built.
+- **No arrow is drawn for a signal on no track**: its direction would come from the actor's rotation, which nothing reads yet; picking the risk marks its place with the yellow circle and centres the map there.
 - **2 m for "lies on other track"**: the nine spare pieces lie within about 1.5 m of their track; a track laid beside another stands further out (the three beside stations are 8 m out).
 - **Only predicted legs count.** A train with an unpredictable leg counts by its predicted legs alone; on the owner's world every leg is predicted.
 - **Rings with the same blocks are one ring**, whatever signals join them; it is reported at the signal of the first one found.

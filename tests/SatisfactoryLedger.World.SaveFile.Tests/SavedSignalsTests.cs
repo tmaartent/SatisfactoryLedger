@@ -29,6 +29,15 @@ public class SavedSignalsTests
     }
 
     [Fact]
+    public void A_signal_reads_where_it_stands_in_metres_whatever_track_it_is_on()
+    {
+        ActorObject actor = SignalActor("Build_RailroadBlockSignal_C", guarded: Approach + ".TrackConnection1", observed: Beyond + ".TrackConnection0");
+        actor.Position = new SatisfactorySaveNet.Abstracts.Maths.Vector.Vector3(120_000, -45_050, 1_200);
+
+        Assert.Equal(new PointInMetres(1200, -450.5, 12), Only(actor).StandsAt);
+    }
+
+    [Fact]
     public void A_path_signal_reads_as_a_path_signal()
     {
         Signal signal = Only(SignalActor("Build_RailroadPathSignal_C", guarded: Approach + ".TrackConnection1", observed: Beyond + ".TrackConnection0"));

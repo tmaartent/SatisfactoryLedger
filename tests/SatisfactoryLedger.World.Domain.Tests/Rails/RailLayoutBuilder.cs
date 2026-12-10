@@ -57,9 +57,9 @@ internal sealed class RailLayoutBuilder
         return this;
     }
 
-    public RailLayoutBuilder Signal(string id, SignalKind kind, TrackEnd[] guarded, TrackEnd[] observed)
+    public RailLayoutBuilder Signal(string id, SignalKind kind, TrackEnd[] guarded, TrackEnd[] observed, PointInMetres? standsAt = null)
     {
-        signals.Add(new Signal(BuildableId.Of(id), kind, guarded, observed, IsTwoWay: false));
+        signals.Add(new Signal(BuildableId.Of(id), kind, guarded, observed, IsTwoWay: false) { StandsAt = standsAt });
         return this;
     }
 
