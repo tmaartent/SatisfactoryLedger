@@ -19,7 +19,7 @@ Started as a background command of Claude Code, the AppHost was stopped three ti
 
 ## Design
 
-No module of the app changes: the step adds `scripts/agent/apphost.ps1` and points `CLAUDE.md` at it. Deletion test: remove it and the AppHost goes back to dying with the session's background commands under memory pressure.
+No module of the app changes: the step adds `scripts/agent/apphost.ps1` and the `apphost` skill that runs it, so CLAUDE.md stays as it was. Deletion test: remove it and the AppHost goes back to dying with the session's background commands under memory pressure.
 
 ## Technical choices to overrule
 
