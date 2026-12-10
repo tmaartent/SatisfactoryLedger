@@ -23,4 +23,5 @@ No module of the app changes: the AppHost's composition and the eval tool. The n
 ## Technical choices to overrule
 
 - **Only Ollama shared**, not PostgreSQL (above).
-- **The volume search removed** from the eval runner rather than kept for the old names: the old volumes go once this is merged.
+- **The volume search removed** from the eval runner rather than kept for the old names: the old volumes go once this is merged. A side effect: a mistyped `--volume` no longer fails but makes a new, empty volume and pulls the model into it.
+- **The name written twice** (`AppHost.cs`, `RunOptions.cs`), not shared through a project both reference: changed in one place only, the runner would pull the model into a volume of its own, costly but not wrong.
