@@ -159,9 +159,9 @@ public sealed class RailLayout
         return blocks;
     }
 
-    private TrackEnd EntryOf(TrainStation station)
+    internal TrackEnd EntryOf(TrainStation station)
     {
-        bool arrivesAtTheStart = Inward(new TrackEnd(station.Track, 0)).Dot(station.Facing) >= 0;
+        bool arrivesAtTheStart = Inward(new TrackEnd(station.Track, 0)).Dot(station.Facing) <= 0;
         return new TrackEnd(station.Track, arrivesAtTheStart ? 0 : 1);
     }
 

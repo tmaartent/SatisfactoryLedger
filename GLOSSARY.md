@@ -236,6 +236,9 @@ Track a train may run either way: signals face both ways along it, or there are 
 **Train station**:
 The named building a **timetable** stops at. Not every **Station** is one: a freight platform is a Station in the flow, and a **platform** of a train station on the rails.
 
+**Docking direction**:
+The way a train travels as it docks at a **train station**: through its **platforms** to the station, its locomotive ahead. The station's x axis in the save points the other way, along its platform row.
+
 **Platform**:
 A freight, fluid or empty platform built onto a **train station**, in a row.
 

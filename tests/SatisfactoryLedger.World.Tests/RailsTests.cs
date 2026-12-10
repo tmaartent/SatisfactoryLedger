@@ -225,7 +225,7 @@ public class RailsTests
 
     private static SnapshotDocument WithTrain()
     {
-        PointInMetres east = new(1, 0, 0);
+        PointInMetres dockedTravellingEast = new(-1, 0, 0);
         SavedRails rails = new(
             [Straight("north", 0, 16), Straight("south", 16, 32)],
             [new TrackJoin(new TrackEnd(BuildableId.Of("north"), 1), new TrackEnd(BuildableId.Of("south"), 0))])
@@ -233,8 +233,8 @@ public class RailsTests
             Signals = [new Signal(BuildableId.Of("signal"), SignalKind.Block, [new TrackEnd(BuildableId.Of("north"), 1)], [new TrackEnd(BuildableId.Of("south"), 0)], IsTwoWay: false)],
             Stations =
             [
-                new TrainStation(BuildableId.Of("north"), "Copper Hill", BuildableId.Of("north"), east, []) { Identifier = BuildableId.Of("north identifier") },
-                new TrainStation(BuildableId.Of("south"), "Coal Mine", BuildableId.Of("south"), east, []) { Identifier = BuildableId.Of("south identifier") },
+                new TrainStation(BuildableId.Of("north"), "Copper Hill", BuildableId.Of("north"), dockedTravellingEast, []) { Identifier = BuildableId.Of("north identifier") },
+                new TrainStation(BuildableId.Of("south"), "Coal Mine", BuildableId.Of("south"), dockedTravellingEast, []) { Identifier = BuildableId.Of("south identifier") },
             ],
             Trains =
             [
