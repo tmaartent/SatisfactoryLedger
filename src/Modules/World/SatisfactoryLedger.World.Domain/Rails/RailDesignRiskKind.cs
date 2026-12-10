@@ -13,5 +13,7 @@ public enum RailDesignRiskKind
     TwoWayTrackSignalledOneWay,
     JunctionGuardedByBlockSignals,
     DeadEndStation,
+    TwoWayTrackSplitIntoBlocks,
+    RingOfBlocks,
     PathSignalWhereABlockSignalWouldDo,
 }

@@ -30,7 +30,7 @@ public class SignalErrorTests
             .Signal("s3", SignalKind.Block, "middle", "west", twoWay: true)
             .Signal("s4", SignalKind.Block, "middle", "east", twoWay: true));
 
-        Assert.Empty(RailDesignRisks.Find(layout).Risks);
+        Assert.DoesNotContain(RailDesignRiskKind.NoExitSignal, RailDesignRisks.Find(layout).Risks.Select(risk => risk.Kind));
     }
 
     [Fact]

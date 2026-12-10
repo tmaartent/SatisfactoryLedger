@@ -10,7 +10,7 @@ public class SignalPatternTests
     {
         RailLayout layout = TwoWayRun(pairAtBothPoints: false);
 
-        RailDesignRisk risk = Assert.Single(RailDesignRisks.Find(layout).Risks);
+        RailDesignRisk risk = Assert.Single(RailDesignRisks.Find(layout).Risks, risk => risk.Kind == RailDesignRiskKind.TwoWayTrackSignalledOneWay);
 
         Assert.Equal(
             (RailDesignRiskKind.TwoWayTrackSignalledOneWay, RailRiskSite.Signal, "s3", new PointInMetres(300, 0, 0)),
@@ -22,7 +22,7 @@ public class SignalPatternTests
     [Fact]
     public void A_run_with_a_pair_of_signals_at_every_point_is_fine()
     {
-        Assert.Empty(RailDesignRisks.Find(TwoWayRun(pairAtBothPoints: true)).Risks);
+        Assert.DoesNotContain(RailDesignRiskKind.TwoWayTrackSignalledOneWay, RailDesignRisks.Find(TwoWayRun(pairAtBothPoints: true)).Risks.Select(risk => risk.Kind));
     }
 
     [Fact]

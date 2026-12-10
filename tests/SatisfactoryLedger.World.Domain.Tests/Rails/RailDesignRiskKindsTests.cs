@@ -42,6 +42,14 @@ public class RailDesignRiskKindsTests
     }
 
     [Theory]
+    [InlineData(RailDesignRiskKind.TwoWayTrackSplitIntoBlocks)]
+    [InlineData(RailDesignRiskKind.RingOfBlocks)]
+    public void The_structural_deadlocks_can_lock_or_collide(RailDesignRiskKind kind)
+    {
+        Assert.Equal(RailDesignRiskOrder.CanLockOrCollide, RailDesignRiskKinds.Of(kind).Order);
+    }
+
+    [Theory]
     [InlineData(RailDesignRiskKind.NoExitSignal, "Block has no exit signal")]
     [InlineData(RailDesignRiskKind.SignalLoopsIntoItself, "Signal loops into itself")]
     [InlineData(RailDesignRiskKind.MixedEntrySignals, "Block has conflicting entry signal types")]
