@@ -34,9 +34,24 @@ const signalFills = { block: '#fafafa', path: '#ffb300' };
 
 const SignalInErrorFill = '#e53935';
 
-const signalShape = (kind: SignalResponse['kind'], inError: boolean): string =>
-  `<polygon points="1,1 15,8 1,15" fill="${inError ? SignalInErrorFill : signalFills[kind]}" stroke="#000" stroke-width="1.5"/>` +
+const signalShape = (kind: SignalResponse['kind'], fill: string): string =>
+  `<polygon points="1,1 15,8 1,15" fill="${fill}" stroke="#000" stroke-width="1.5"/>` +
   (kind === 'path' ? '<circle cx="6" cy="8" r="2.4" fill="#000"/>' : '');
+
+function signalIcon(signal: SignalResponse, fill: string, className: string): L.DivIcon {
+  const length = Math.hypot(signal.towards.x, signal.towards.y) || 1;
+  const [dx, dy] = [signal.towards.x / length, signal.towards.y / length];
+  const angle = Math.round((Math.atan2(dy, dx) * 180) / Math.PI);
+  const [right, down] = [-dy * SignalBesideTrack, dx * SignalBesideTrack];
+  return L.divIcon({
+    className,
+    html:
+      `<svg width="${SignalSize}" height="${SignalSize}" viewBox="0 0 16 16" ` +
+      `style="transform: rotate(${angle}deg); display: block">${signalShape(signal.kind, fill)}</svg>`,
+    iconSize: [SignalSize, SignalSize],
+    iconAnchor: [SignalSize / 2 - right, SignalSize / 2 - down],
+  });
+}
 
 const signalNames = { block: 'Block signal', path: 'Path signal' };
 
@@ -78,7 +93,6 @@ const RouteStopSize = 22;
 const PickedRiskColour = '#ffeb3b';
 const PickedRiskWeight = 17;
 const PickedRiskRadius = 22;
-const PickedSignalRadius = 12;
 
 const fromMetres = (position: Position): [number, number] => [-position.y, position.x];
 
@@ -122,22 +136,15 @@ export class RailLayer {
         interactive: false,
         className: 'picked-risk',
       }).addTo(this.picked);
-    const ringed = new Set(risk.signals);
-    const signals = rails.signals
-      .filter((signal) => ringed.has(signal.id))
-      .map((signal) => fromMetres(signal.at));
-    for (const at of signals)
-      L.circleMarker(at, {
-        pane: Pane,
-        renderer: this.renderer,
-        radius: PickedSignalRadius,
-        color: PickedRiskColour,
-        weight: 3,
-        fill: false,
+    const picked = new Set(risk.signals);
+    const signals = rails.signals.filter((signal) => picked.has(signal.id));
+    for (const signal of signals)
+      L.marker(fromMetres(signal.at), {
+        icon: signalIcon(signal, PickedRiskColour, 'picked-signal'),
         interactive: false,
-        className: 'picked-signal',
+        zIndexOffset: 1000,
       }).addTo(this.picked);
-    const marked = [...lines.flat(), ...signals];
+    const marked = [...lines.flat(), ...signals.map((signal) => fromMetres(signal.at))];
     if (!risk.position) return marked.length > 0 ? L.latLngBounds(marked) : null;
     const at = fromMetres(risk.position);
     L.circleMarker(at, {
@@ -371,20 +378,13 @@ export class RailLayer {
   }
 
   private drawSignal(signal: SignalResponse, inError: boolean): void {
-    const length = Math.hypot(signal.towards.x, signal.towards.y) || 1;
-    const [dx, dy] = [signal.towards.x / length, signal.towards.y / length];
-    const angle = Math.round((Math.atan2(dy, dx) * 180) / Math.PI);
-    const [right, down] = [-dy * SignalBesideTrack, dx * SignalBesideTrack];
     const name = signalNames[signal.kind];
     L.marker(fromMetres(signal.at), {
-      icon: L.divIcon({
-        className: `signal ${signal.kind}-signal${inError ? ' in-error' : ''}`,
-        html:
-          `<svg width="${SignalSize}" height="${SignalSize}" viewBox="0 0 16 16" ` +
-          `style="transform: rotate(${angle}deg); display: block">${signalShape(signal.kind, inError)}</svg>`,
-        iconSize: [SignalSize, SignalSize],
-        iconAnchor: [SignalSize / 2 - right, SignalSize / 2 - down],
-      }),
+      icon: signalIcon(
+        signal,
+        inError ? SignalInErrorFill : signalFills[signal.kind],
+        `signal ${signal.kind}-signal${inError ? ' in-error' : ''}`,
+      ),
       title: name,
       alt: name,
     })
