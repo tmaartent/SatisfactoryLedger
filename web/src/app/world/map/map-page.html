@@ -262,6 +262,23 @@
     </section>
   </ng-template>
 
+  <ng-template appSidebarTab="rail-design" label="Rail design" icon="alt_route" [order]="-0.4">
+    <section class="rail-design">
+      @if (railDesignRisks.error(); as error) {
+        <p class="muted">The rail design risks couldn't be loaded: {{ problem(error) }}</p>
+      } @else if (loaded(railDesignRisks); as report) {
+        <app-rail-design-tab [report]="report" [(picked)]="pickedRailRisk">
+          <p class="muted">
+            What will stop trains, lock them or let them collide, found from the tracks and signals
+            alone. Click a risk to see it on the map.
+          </p>
+        </app-rail-design-tab>
+      } @else {
+        <mat-progress-bar mode="indeterminate" />
+      }
+    </section>
+  </ng-template>
+
   <ng-template appSidebarTab="factories" label="Factories" icon="factory">
     <nav class="factories" aria-label="Factories">
       @for (factory of factoryOptions(); track factory.factoryId) {

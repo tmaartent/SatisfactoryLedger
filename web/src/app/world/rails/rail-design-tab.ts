@@ -1,0 +1,75 @@
+import { Component, computed, input, model } from '@angular/core';
+
+import { RailDesignRiskKind } from '../../api/models/rail-design-risk-kind';
+import { RailDesignRiskKindResponse } from '../../api/models/rail-design-risk-kind-response';
+import { RailDesignRiskOrder } from '../../api/models/rail-design-risk-order';
+import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
+import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
+import { RailRiskSite } from '../../api/models/rail-risk-site';
+import { numberText } from '../design-risks/design-risk-list';
+
+export const railDesignColours: Record<RailDesignRiskKind, string> = {
+  deadEnd: '#e53935',
+  trackEndsNotJoined: '#fb8c00',
+};
+
+const orderTitles: Record<RailDesignRiskOrder, string> = {
+  stopsTrains: 'Stops trains',
+  canLockOrCollide: 'Can lock or collide',
+  minor: 'Minor',
+};
+
+const siteTitles: Record<RailRiskSite, string> = {
+  trackEnd: 'Track end',
+  signal: 'Signal',
+  block: 'Block',
+  stretch: 'Stretch',
+};
+
+interface KindGroup {
+  kind: RailDesignRiskKindResponse;
+  risks: RailDesignRiskResponse[];
+}
+
+interface OrderGroup {
+  order: RailDesignRiskOrder;
+  title: string;
+  kinds: KindGroup[];
+}
+
+@Component({
+  selector: 'app-rail-design-tab',
+  templateUrl: './rail-design-tab.html',
+  styleUrl: './rail-design-tab.scss',
+})
+export class RailDesignTab {
+  readonly report = input.required<RailDesignRisksResponse>();
+  readonly picked = model<RailDesignRiskResponse | null>(null);
+
+  protected readonly orders = computed<OrderGroup[]>(() => {
+    const groups: OrderGroup[] = [];
+    for (const kind of this.report().kinds) {
+      const risks = this.report().risks.filter((risk) => risk.kind === kind.kind);
+      const last = groups.at(-1);
+      if (last?.order === kind.order) last.kinds.push({ kind, risks });
+      else
+        groups.push({
+          order: kind.order,
+          title: orderTitles[kind.order],
+          kinds: [{ kind, risks }],
+        });
+    }
+    return groups;
+  });
+
+  protected readonly numberText = numberText;
+
+  protected colourOf(kind: RailDesignRiskKind): string {
+    return railDesignColours[kind];
+  }
+
+  protected place(risk: RailDesignRiskResponse): string {
+    const at = (metres: number) => Math.round(metres).toLocaleString('en-US');
+    return `${siteTitles[risk.site]} at ${at(risk.position.x)}, ${at(risk.position.y)}`;
+  }
+}
