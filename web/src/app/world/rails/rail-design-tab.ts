@@ -1,4 +1,4 @@
-import { Component, computed, input, model } from '@angular/core';
+import { Component, computed, input, model, signal } from '@angular/core';
 
 import { RailDesignRiskKind } from '../../api/models/rail-design-risk-kind';
 import { RailDesignRiskKindResponse } from '../../api/models/rail-design-risk-kind-response';
@@ -59,10 +59,18 @@ export class RailDesignTab {
   readonly report = input.required<RailDesignRisksResponse>();
   readonly picked = model<RailDesignRiskResponse | null>(null);
 
+  protected readonly showUnused = signal(false);
+  protected readonly hidden = computed(
+    () => this.report().risks.filter((risk) => risk.unused).length,
+  );
+  protected readonly shown = computed(() =>
+    this.report().risks.filter((risk) => this.showUnused() || !risk.unused),
+  );
+
   protected readonly orders = computed<OrderGroup[]>(() => {
     const groups: OrderGroup[] = [];
     for (const kind of this.report().kinds) {
-      const risks = this.report().risks.filter((risk) => risk.kind === kind.kind);
+      const risks = this.shown().filter((risk) => risk.kind === kind.kind);
       const last = groups.at(-1);
       if (last?.order === kind.order) last.kinds.push({ kind, risks });
       else
@@ -76,6 +84,12 @@ export class RailDesignTab {
   });
 
   protected readonly numberText = numberText;
+
+  protected toggleUnused(): void {
+    this.showUnused.update((shown) => !shown);
+    const picked = this.picked();
+    if (picked && !this.shown().includes(picked)) this.picked.set(null);
+  }
 
   protected colourOf(kind: RailDesignRiskKind): string {
     return railDesignColours[kind];

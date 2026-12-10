@@ -101,3 +101,11 @@ li > button[aria-pressed='true'] {
 .trains {
   display: block;
 }
+
+.unused {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 6px 0 10px;
+  cursor: pointer;
+}

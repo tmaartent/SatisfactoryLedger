@@ -109,14 +109,6 @@ public class RailDesignRisksTests
         Assert.All(notChecked.Values, reason => Assert.Equal("The snapshot doesn't hold the rails: import the save again to check this.", reason));
     }
 
-    [Fact]
-    public void Risks_on_a_rail_network_are_not_marked_unused_yet()
-    {
-        RailLayout layout = new RailLayoutBuilder().Track("a").Build();
-
-        Assert.All(RailDesignRisks.Find(layout).Risks, risk => Assert.False(risk.Unused));
-    }
-
     private static CurvePoint[] Straight(double fromX, double toX)
     {
         PointInMetres along = new(toX - fromX, 0, 0);

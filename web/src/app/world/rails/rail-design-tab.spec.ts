@@ -122,4 +122,51 @@ describe('the Rail design tab (BR-A26)', () => {
     ).toEqual(['· not checked', '· not checked']);
     expect(element.textContent).toContain(why);
   });
+
+  describe('the risks on unused rail networks', () => {
+    const lonely = risk({ sitsAt: 'lonely', tracks: ['lonely'], unused: true });
+    const toggle = (element: HTMLElement) =>
+      element.querySelector<HTMLInputElement>('.unused input');
+    const chips = (element: HTMLElement) =>
+      [...element.querySelectorAll('.chip')].map((chip) =>
+        chip.textContent?.replace(/\s+/g, ' ').trim(),
+      );
+
+    it('leaves them out until the toggle, off at first, says how many it hides, counts follow it and shows them marked unused', () => {
+      const { fixture, element } = render({ risks: [risk({}), lonely], kinds: [deadEnd] });
+
+      expect(toggle(element)?.checked).toBe(false);
+      expect(element.querySelector('.unused')?.textContent?.trim()).toBe(
+        'Show 1 more on unused rail networks (no train stops on them)',
+      );
+      expect(chips(element)).toEqual(['A dead end 1']);
+      expect(element.querySelectorAll('li').length).toBe(1);
+
+      toggle(element)!.click();
+      fixture.detectChanges();
+
+      expect(chips(element)).toEqual(['A dead end 2']);
+      expect(
+        [...element.querySelectorAll('li')].map((li) => li.textContent?.includes('unused')),
+      ).toEqual([false, true]);
+    });
+
+    it('is not there when it hides nothing', () => {
+      const { element } = render({ risks: [risk({})], kinds: [deadEnd] });
+
+      expect(toggle(element)).toBeNull();
+    });
+
+    it('lets go of a picked risk it hides again', () => {
+      const { fixture, element } = render({ risks: [lonely], kinds: [deadEnd] });
+      toggle(element)!.click();
+      fixture.detectChanges();
+      element.querySelector<HTMLButtonElement>('li button')!.click();
+      expect(fixture.componentInstance.picked()).not.toBeNull();
+
+      toggle(element)!.click();
+
+      expect(fixture.componentInstance.picked()).toBeNull();
+    });
+  });
 });

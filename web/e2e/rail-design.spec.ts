@@ -94,6 +94,17 @@ async function withAPathSignalBeforeADeadEndStationOnARing(page: Page): Promise<
     unused: false,
     trains: ['Coal Express', 'Iron Run'],
   });
+  risks.risks.push({
+    kind: 'deadEnd',
+    site: 'trackEnd',
+    sitsAt: 'abandoned-track',
+    tracks: ['abandoned-track'],
+    signalsInError: [],
+    position: { x: 2900, y: -1700, z: 41 },
+    numbers: [],
+    unused: true,
+    trains: [],
+  });
   risks.kinds.find((each) => each.kind === 'stationInAPathBlock')!.count = 1;
   risks.kinds.find((each) => each.kind === 'deadEndStation')!.count = 1;
   risks.kinds.find((each) => each.kind === 'ringOfBlocks')!.count = 1;
@@ -197,6 +208,22 @@ test.describe('the Rail design tab (BR-A26)', () => {
     await expect(ring.locator('li .trains')).toHaveText('trains: Coal Express, Iron Run');
     await ring.locator('li button').click();
     await expect(page.locator('.picked-risk')).toHaveCount(4);
+
+    const unused = tab(page).locator('label.unused');
+    await expect(unused).toHaveText(/Show 1 more on unused rail networks/);
+    await expect(unused.locator('input')).not.toBeChecked();
+    await expect(deadEnd.locator('li')).toHaveCount(2);
+    await unused.locator('input').check();
+    await expect(tab(page).locator('.chip').filter({ hasText: 'A dead end' })).toHaveText(
+      /A dead end\s*3/,
+    );
+    await expect(deadEnd.locator('li')).toHaveCount(3);
+    await expect(deadEnd.locator('li').filter({ hasText: 'unused' })).toHaveText([
+      /Track end at 2,900, -1,700.*unused/,
+    ]);
+    await evidence(page, 'rail-design-unused', tab(page));
+    await unused.locator('input').uncheck();
+    await expect(deadEnd.locator('li')).toHaveCount(2);
 
     await openTab(page, 'Info');
     await expect(page.locator('.picked-risk')).toHaveCount(0);
