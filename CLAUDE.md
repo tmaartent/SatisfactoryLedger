@@ -34,7 +34,6 @@ scripts/agent/check.sh spec <path> | dotnet [filter] | web | e2e | all   # quiet
 dotnet build SatisfactoryLedger.slnx
 dotnet test SatisfactoryLedger.slnx   # the integration tests need Docker Desktop running (Testcontainers)
 dotnet run --project src/SatisfactoryLedger.AppHost
-powershell -NoProfile -File scripts/agent/apphost.ps1 start | stop | status   # the AppHost of this checkout, outside Claude Code's shell: prints the app, the dashboard link and the log
 # After a deliberate change to the solver or the analysis version: write the test worlds' stored analyses anew, then read the diff
 REGENERATE_ANALYSIS_FIXTURES=1 dotnet test tests/SatisfactoryLedger.World.Simulation.Tests
 # The Assistant's eval set (ADR-0035): Docker with the GPU, the AppHost's Ollama volume; --case writes a trial to the git-ignored trials/
@@ -49,7 +48,7 @@ npm run e2e | npm run e2e:stack   # pages on recorded answers | journeys, agains
 
 A clone needs `git config core.hooksPath .githooks` once: its `commit-msg` hook refuses a commit with AI attribution, as CI does. A new git worktree needs `git submodule update --init` before it builds; removing one takes `git worktree remove --force`, once its submodule shows no changes. To put a worktree's branch on the integration branch, use `git switch -C <branch> <integration-branch>`: a global git guardrail blocks `reset --hard`, `branch -D`, `push --force` and a push to a branch whose PR is merged.
 
-Claude may stop and restart the AppHost whenever a step needs it, through `scripts/agent/apphost.ps1`: Claude Code stops its own background commands when memory runs low, and an AppHost started by the script outlives that.
+Claude may stop and restart the AppHost whenever a step needs it.
 
 ## Agent skills
 
