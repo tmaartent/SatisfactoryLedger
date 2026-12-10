@@ -71,7 +71,7 @@ export class TrainsTab {
 
   protected label(vehicle: VehicleResponse): string {
     if (vehicle.kind === 'freightWagon') return 'F';
-    return vehicle.facesBackwards ? '◀L' : 'L▶';
+    return vehicle.facesBackwards ? 'L▶' : '◀L';
   }
 
   protected title(vehicle: VehicleResponse): string {

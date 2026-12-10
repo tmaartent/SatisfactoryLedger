@@ -174,13 +174,13 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
     expect(element.querySelector('.train .badge')).toBeNull();
   });
 
-  it('shows the locomotives and wagons front first, each 16 m to scale, a locomotive facing the way it faces', async () => {
+  it('shows the locomotives and wagons front first, each 16 m to scale, a locomotive pointing the way it faces, forwards to the left', async () => {
     const { pick, element } = await render();
 
     await pick('Coal Express');
 
     const vehicles = [...element.querySelectorAll<HTMLElement>('.to-scale .vehicle')];
-    expect(vehicles.map((vehicle) => vehicle.textContent?.trim())).toEqual(['L▶', 'F', 'F', '◀L']);
+    expect(vehicles.map((vehicle) => vehicle.textContent?.trim())).toEqual(['◀L', 'F', 'F', 'L▶']);
     expect(vehicles.map((vehicle) => vehicle.title)).toEqual([
       'Locomotive, facing forwards',
       'Freight wagon',

@@ -436,7 +436,7 @@ test.describe('the rail layer on the world map', () => {
     await pills.filter({ hasText: 'Shunter' }).click();
     await expect(trainsTab(page).locator('.train h3')).toContainText('Shunter · 16 m');
     await expect(trainsTab(page).locator('.badge')).toHaveCount(0);
-    await expect(trainsTab(page).locator('.vehicle')).toHaveText(['◀L']);
+    await expect(trainsTab(page).locator('.vehicle')).toHaveText(['L▶']);
     await expect(trainsTab(page).locator('.no-route')).toHaveText(
       'One stop, at Skövde: it has no route.',
     );
@@ -447,7 +447,7 @@ test.describe('the rail layer on the world map', () => {
     await expect(trainsTab(page).locator('.train h3')).toContainText('Fluid Express · 80 m');
     await expect(trainsTab(page).locator('.badge')).toHaveText('two-headed');
     const vehicles = trainsTab(page).locator('.vehicle');
-    await expect(vehicles).toHaveText(['L▶', 'F', 'F', 'F', '◀L']);
+    await expect(vehicles).toHaveText(['◀L', 'F', 'F', 'F', 'L▶']);
     const widths = await vehicles.evaluateAll((spans) =>
       spans.map((span) => span.getBoundingClientRect().width),
     );
