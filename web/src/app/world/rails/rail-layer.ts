@@ -11,6 +11,7 @@ import { TrackResponse } from '../../api/models/track-response';
 import { TrainResponse } from '../../api/models/train-response';
 import { Position } from '../../shared/display';
 import { escapeHtml, sampleCurve } from '../map/map-model';
+import { trainName } from './train-name';
 
 export const blockColours = [
   '#42a5f5',
@@ -222,7 +223,7 @@ export class RailLayer {
         alt: title,
       })
         .bindTooltip(
-          `<b>Stop ${stops.join(', ')}</b> of ${escapeHtml(train.name)}<br>${escapeHtml(station.name)}`,
+          `<b>Stop ${stops.join(', ')}</b> of ${escapeHtml(trainName(train.name))}<br>${escapeHtml(station.name)}`,
         )
         .addTo(this.tracks);
     }

@@ -7,30 +7,6 @@
   color: var(--mat-sys-on-surface-variant);
 }
 
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 6px 0;
-}
-
-.chip {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-  padding: 3px 10px;
-  border: 1px solid rgb(128 128 128 / 40%);
-  border-radius: 14px;
-
-  &.quiet {
-    color: var(--mat-sys-on-surface-variant);
-  }
-}
-
-.count {
-  font-weight: 500;
-}
-
 h3 {
   margin: 14px 0 2px;
 }

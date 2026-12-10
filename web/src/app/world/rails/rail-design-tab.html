@@ -8,17 +8,6 @@
 @if (shown().length === 0) {
   <p>No rail design risks stand here.</p>
 }
-<nav class="chips" aria-label="Rail design risks per kind">
-  @for (order of orders(); track order.order) {
-    @for (group of order.kinds; track group.kind.kind) {
-      <span class="chip" [class.quiet]="group.risks.length === 0">
-        <span class="dot" [style.background-color]="colourOf(group.kind.kind)"></span>
-        {{ group.kind.title }}
-        <span class="count">{{ group.kind.checked ? group.risks.length : '–' }}</span>
-      </span>
-    }
-  }
-</nav>
 @for (order of orders(); track order.order) {
   <h3>{{ order.title }}</h3>
   @for (group of order.kinds; track group.kind.kind) {

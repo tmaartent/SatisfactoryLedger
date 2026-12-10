@@ -48,18 +48,19 @@ function render(report: RailDesignRisksResponse) {
 }
 
 describe('the Rail design tab (BR-A26)', () => {
-  it('lists the kinds in their order under the order they belong to, each with a chip and its count', () => {
+  it('lists the kinds in their order under the order they belong to, each with its count, and no chips above them', () => {
     const { element } = render({ risks: [risk({}), gap], kinds: [deadEnd, notJoined] });
 
     expect(
       [...element.querySelectorAll('h3')].map((heading) => heading.textContent?.trim()),
     ).toEqual(['Stops trains']);
     expect(
-      [...element.querySelectorAll('.chip')].map((chip) =>
-        chip.textContent?.replace(/\s+/g, ' ').trim(),
+      [...element.querySelectorAll('summary')].map(
+        (summary) =>
+          `${summary.querySelector('strong')?.textContent} ${summary.querySelector('.muted')?.textContent?.trim()}`,
       ),
-    ).toEqual(['A dead end 1', 'Track ends not joined 1']);
-    expect(element.querySelectorAll('summary strong')[1].textContent).toBe('Track ends not joined');
+    ).toEqual(['A dead end · 1', 'Track ends not joined · 1']);
+    expect(element.querySelector('.chip')).toBeNull();
   });
 
   it('says where each risk sits, in metres, with its numbers', () => {
@@ -111,7 +112,7 @@ describe('the Rail design tab (BR-A26)', () => {
     );
   });
 
-  it('names a ring by its blocks, counts in words and a train with no name as unnamed', () => {
+  it('names a ring by its blocks, counts in words and a train with no name an unnamed train', () => {
     const ring: RailDesignRiskKindResponse = {
       ...deadEnd,
       kind: 'ringOfBlocks',
@@ -140,7 +141,7 @@ describe('the Rail design tab (BR-A26)', () => {
       element.querySelector('li button .numbers')?.textContent?.replace(/\s+/g, ' ').trim(),
     ).toBe('4 blocks · 1 train');
     expect(element.querySelector('li button .trains')?.textContent).toBe(
-      'trains: unnamed train, Coal Express',
+      'trains: Unnamed train, Coal Express',
     );
   });
 
@@ -176,9 +177,10 @@ describe('the Rail design tab (BR-A26)', () => {
     const lonely = risk({ sitsAt: 'lonely', tracks: ['lonely'], unused: true });
     const toggle = (element: HTMLElement) =>
       element.querySelector<HTMLInputElement>('.unused input');
-    const chips = (element: HTMLElement) =>
-      [...element.querySelectorAll('.chip')].map((chip) =>
-        chip.textContent?.replace(/\s+/g, ' ').trim(),
+    const counts = (element: HTMLElement) =>
+      [...element.querySelectorAll('summary')].map(
+        (summary) =>
+          `${summary.querySelector('strong')?.textContent} ${summary.querySelector('.muted')?.textContent?.trim()}`,
       );
 
     it('leaves them out until the toggle, off at first, says how many it hides, counts follow it and shows them marked unused', () => {
@@ -188,13 +190,13 @@ describe('the Rail design tab (BR-A26)', () => {
       expect(element.querySelector('.unused')?.textContent?.trim()).toBe(
         'Show 1 more on unused rail networks (no train stops on them)',
       );
-      expect(chips(element)).toEqual(['A dead end 1']);
+      expect(counts(element)).toEqual(['A dead end · 1']);
       expect(element.querySelectorAll('li').length).toBe(1);
 
       toggle(element)!.click();
       fixture.detectChanges();
 
-      expect(chips(element)).toEqual(['A dead end 2']);
+      expect(counts(element)).toEqual(['A dead end · 2']);
       expect(
         [...element.querySelectorAll('li')].map((li) => li.textContent?.includes('unused')),
       ).toEqual([false, true]);

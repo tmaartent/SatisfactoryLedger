@@ -6,6 +6,7 @@ import { TrackResponse } from '../../api/models/track-response';
 import { TrainResponse } from '../../api/models/train-response';
 import { VehicleResponse } from '../../api/models/vehicle-response';
 import { trainColour } from './rail-layer';
+import { trainName } from './train-name';
 import { RouteFocus, RouteWindow, WindowSize, routeWindow } from './route-window';
 
 const VehicleLengthMetres = 16;
@@ -55,6 +56,8 @@ export class TrainsTab {
   protected readonly vehicleWidth = VehicleLengthMetres * PixelsPerMetre;
 
   protected readonly trainColour = trainColour;
+
+  protected readonly trainName = trainName;
 
   protected choose(train: TrainResponse): void {
     this.chosen.update((chosen) => (chosen === train.id ? null : train.id));
