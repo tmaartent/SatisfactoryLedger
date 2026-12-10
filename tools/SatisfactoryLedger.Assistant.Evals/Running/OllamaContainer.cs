@@ -1,5 +1,3 @@
-using System.Diagnostics;
-
 using Docker.DotNet.Models;
 
 using DotNet.Testcontainers.Builders;
@@ -18,19 +16,14 @@ internal sealed class OllamaContainer : IAsyncDisposable
 
     private const int Port = 11434;
 
-    private const string AppHostVolumePrefix = "satisfactoryledger.apphost-";
-
-    private const string AppHostVolumeSuffix = "-ollama-ollama";
-
     private readonly IContainer _container;
 
     private OllamaContainer(IContainer container) => _container = container;
 
     public Uri Endpoint => new($"http://{_container.Hostname}:{_container.GetMappedPublicPort(Port)}");
 
-    public static async Task<OllamaContainer> StartAsync(string? volume, CancellationToken cancellationToken)
+    public static async Task<OllamaContainer> StartAsync(string volume, CancellationToken cancellationToken)
     {
-        volume ??= await AppHostVolumeAsync(cancellationToken);
         IContainer container = new ContainerBuilder(AppHostImage)
             .WithPortBinding(Port, assignRandomHostPort: true)
             .WithVolumeMount(volume, "/root/.ollama")
@@ -61,20 +54,4 @@ internal sealed class OllamaContainer : IAsyncDisposable
 
     private static void WithAllGpus(CreateContainerParameters parameters) =>
         (parameters.HostConfig ??= new HostConfig()).DeviceRequests = [new DeviceRequest { Driver = "nvidia", Count = -1, Capabilities = [["gpu"]] }];
-
-    private static async Task<string> AppHostVolumeAsync(CancellationToken cancellationToken)
-    {
-        using Process docker = Process.Start(new ProcessStartInfo("docker", "volume ls --format {{.Name}}") { RedirectStandardOutput = true })
-            ?? throw new InvalidOperationException("docker couldn't be started.");
-        string listed = await docker.StandardOutput.ReadToEndAsync(cancellationToken);
-        await docker.WaitForExitAsync(cancellationToken);
-        List<string> volumes = [.. listed.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
-            .Where(name => name.StartsWith(AppHostVolumePrefix, StringComparison.Ordinal) && name.EndsWith(AppHostVolumeSuffix, StringComparison.Ordinal))];
-        return volumes.Count switch
-        {
-            1 => volumes[0],
-            0 => throw new InvalidOperationException("No AppHost Ollama volume: run the AppHost once, or name a volume with --volume."),
-            _ => throw new InvalidOperationException($"Several AppHost Ollama volumes: name one with --volume. They are: {string.Join(", ", volumes)}."),
-        };
-    }
 }

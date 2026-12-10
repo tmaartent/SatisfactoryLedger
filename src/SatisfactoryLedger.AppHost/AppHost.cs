@@ -1,6 +1,7 @@
 const string contextTokensForALargeTrace = "16384";
 const string npmScriptArguments = "--";
 const string allInterfaces = "0.0.0.0";
+const string ollamaModelsSharedByEveryCheckout = "satisfactory-ledger-ollama";
 
 var builder = DistributedApplication.CreateBuilder(args);
 
@@ -28,7 +29,7 @@ var mcp = builder.AddProject<Projects.SatisfactoryLedger_Mcp>("mcp")
     .WaitFor(api);
 
 var chat = builder.AddOllama("ollama")
-    .WithDataVolume()
+    .WithDataVolume(ollamaModelsSharedByEveryCheckout)
     .WithGPUSupport()
     .WithEnvironment("OLLAMA_CONTEXT_LENGTH", contextTokensForALargeTrace)
     .AddModel("chat", "qwen2.5:7b");

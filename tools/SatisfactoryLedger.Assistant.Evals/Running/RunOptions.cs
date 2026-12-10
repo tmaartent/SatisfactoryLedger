@@ -4,7 +4,7 @@ internal sealed record RunOptions(
     string? Case = null,
     int Repeats = 3,
     string Model = "qwen2.5:7b",
-    string? Volume = null,
+    string Volume = "satisfactory-ledger-ollama",
     string? Results = null,
     bool Baseline = false,
     string? Regrade = null,
@@ -12,12 +12,12 @@ internal sealed record RunOptions(
 {
     public const string Usage = """
         Runs the eval set of explain a finding against Qwen on Ollama (ADR-0035) and writes the run.
-        Needs Docker with the GPU, and the AppHost's Ollama volume with the model in it.
+        Needs Docker with the GPU; the model comes from the Ollama volume every checkout's AppHost shares.
 
           --case <name>     only this case: a trial, written to the git-ignored trials/
           --repeats <n>     answers per case (3)
           --model <name>    the Ollama model (qwen2.5:7b, as the AppHost runs)
-          --volume <name>   the AppHost's Ollama volume, when there's more than one
+          --volume <name>   the Ollama volume (satisfactory-ledger-ollama, the AppHost's)
           --results <dir>   where to write the run (evals/explain-a-finding, or its trials/)
           --baseline        also write the run's pass rates as the new baseline
           --regrade <run>   grade a committed run anew by the current checks, without the model;
