@@ -20943,7 +20943,7 @@
           {
             "kind": "noExitSignal",
             "title": "No exit signal",
-            "summary": "\"Block has no exit signal\": trains are let into the block but no signal lets them out, so the game holds its entry signals red. Put a signal at each way out.",
+            "summary": "\"Block has no exit signal\": trains can drive into this block, but no signal leads out of it. The game keeps the signals into it red, so no train goes in. Put a signal at every way out of the block.",
             "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
             "order": "stopsTrains",
@@ -20954,7 +20954,7 @@
           {
             "kind": "signalLoopsIntoItself",
             "title": "Signal loops into itself",
-            "summary": "\"Signal loops into itself\": a train let into the block can come back round to the same signal without passing another, so the block never ends. Put a second signal on the loop.",
+            "summary": "\"Signal loops into itself\": a train passing this signal can drive round and come back to it without passing any other signal, so the block never ends. Put a second signal somewhere on the loop.",
             "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
             "order": "stopsTrains",
@@ -20965,7 +20965,7 @@
           {
             "kind": "mixedEntrySignals",
             "title": "Mixed entry signals",
-            "summary": "\"Block has conflicting entry signal types\": block and path signals both lead into the block, so the game holds them red. Make every signal into it the same kind.",
+            "summary": "\"Block has conflicting entry signal types\": some signals into this block are block signals and some are path signals. The game keeps them all red. Make every signal into the block the same kind.",
             "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
             "order": "stopsTrains",
@@ -20976,7 +20976,7 @@
           {
             "kind": "stationInAPathBlock",
             "title": "Station in a path block",
-            "summary": "\"Path block cannot contain stations\": a path signal leads into a block holding a train station. Put a block signal before the station.",
+            "summary": "\"Path block cannot contain stations\": a path signal leads into a block with a train station in it. The game keeps the signal red. Put a block signal before the station instead.",
             "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
             "order": "stopsTrains",
@@ -20987,7 +20987,7 @@
           {
             "kind": "deadEnd",
             "title": "A dead end",
-            "summary": "A track end joined to nothing and closed by no buffer stop: a train can run onto it and has nowhere to go. Finish the track, or close it with a buffer stop.",
+            "summary": "The track just stops here, with no buffer stop at the end. A train that drives onto it can't go any further. Finish the track, or put a buffer stop at the end.",
             "source": "Satisfactory Wiki, Buffer Stop",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Buffer_Stop",
             "order": "stopsTrains",
@@ -20998,7 +20998,7 @@
           {
             "kind": "trackEndsNotJoined",
             "title": "Track ends not joined",
-            "summary": "Two track ends lie within 1 m of each other but aren't joined: the track looks whole, but no train passes. Rebuild one so it snaps to the other.",
+            "summary": "Two track ends almost touch, less than 1 m apart, but aren't connected. It looks like one track, but trains can't cross the gap. Rebuild one of the pieces so it snaps onto the other.",
             "source": "Satisfactory Wiki, Railway: Construction",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Railway#Construction",
             "order": "stopsTrains",
@@ -21009,7 +21009,7 @@
           {
             "kind": "stationReachedOnlyBackwards",
             "title": "Station reached only backwards",
-            "summary": "No way from the rest of the network reaches the train station in its docking direction without passing a signal from behind, so no train can dock there. Turn the station round, or lay track to its docking end.",
+            "summary": "A train has to arrive at a station heading the way it docks, and no track brings it there that way without passing a signal from behind. So no train can dock here. Turn the station round, or lay track that arrives at the end trains dock from.",
             "source": "Satisfactory Wiki, Train Station: Docking",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Docking",
             "order": "stopsTrains",
@@ -21020,7 +21020,7 @@
           {
             "kind": "twoWayTrackSignalledOneWay",
             "title": "Two-way track signalled one way",
-            "summary": "Signals face both ways elsewhere on this run of track, but here only one way: a train coming the other way passes no signal, so it can run into a train in the block ahead. Pair the signal with one facing the other way.",
+            "summary": "On this two-way track, signals stand in pairs facing both ways, but here a signal faces one way only. A train coming from the other side gets no signal here and can run into a train ahead. Put a signal facing the other way next to it.",
             "source": "Satisfactory Wiki, Train Signals: Tracks",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Tracks",
             "order": "canLockOrCollide",
@@ -21031,7 +21031,7 @@
           {
             "kind": "junctionGuardedByBlockSignals",
             "title": "Junction guarded by block signals",
-            "summary": "Two or more block signals lead into a block holding a switch: the game may let a train in at each at once, and they lock or collide at the switch. Make them path signals.",
+            "summary": "Two or more block signals lead into the same junction. The game can let a train through each of them at once, and the trains get stuck or crash at the switch. Turn them into path signals.",
             "source": "Satisfactory Wiki, Train Signals: Junctions",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Junctions",
             "order": "canLockOrCollide",
@@ -21042,7 +21042,7 @@
           {
             "kind": "deadEndStation",
             "title": "Dead-end station",
-            "summary": "After docking, a train facing the station's way reaches no other train station: only a two-headed train leaves it, and a train with one locomotive facing forward stays stuck. Build a turning loop past it, or give its trains a locomotive at each end.",
+            "summary": "After docking here, a train can't drive on to any other station. Only a train with a locomotive at each end can leave, by driving back out; a train with one locomotive at the front gets stuck. Build a loop past the station so trains can turn round, or give its trains a locomotive at each end.",
             "source": "Satisfactory Wiki, Train Station: Double-headed trains",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Double-headed_trains",
             "order": "canLockOrCollide",
@@ -21053,7 +21053,7 @@
           {
             "kind": "twoWayTrackSplitIntoBlocks",
             "title": "Two-way track split into blocks",
-            "summary": "A run of two-way track holds more than one block a train can stop in: trains entering from both ends each take a block and meet head-on, and neither can go on. Leave one block on the run, or split it only with path signals, or add a passing siding.",
+            "summary": "This two-way track is split into more than one block. Trains coming from both ends can each drive into a block and then meet head-on, and neither can go on. Keep it as one block, split it only with path signals, or add a passing siding.",
             "source": "Satisfactory Wiki, Train Signals: Tracks",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Tracks",
             "order": "canLockOrCollide",
@@ -21086,7 +21086,7 @@
           {
             "kind": "pathSignalWhereABlockSignalWouldDo",
             "title": "Path signal where a block signal would do",
-            "summary": "A path signal leads into a block with no switch and no crossing track, where a block signal works the same and lets a train wait there. Make it a block signal.",
+            "summary": "This path signal leads onto plain track, with no switch and no crossing. A block signal does the same job here, and also lets a train wait in that block. Swap it for a block signal.",
             "source": "Satisfactory Wiki, Train Signals: Path Signal",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Path_Signal",
             "order": "minor",
@@ -89546,7 +89546,7 @@
           {
             "kind": "noExitSignal",
             "title": "No exit signal",
-            "summary": "\"Block has no exit signal\": trains are let into the block but no signal lets them out, so the game holds its entry signals red. Put a signal at each way out.",
+            "summary": "\"Block has no exit signal\": trains can drive into this block, but no signal leads out of it. The game keeps the signals into it red, so no train goes in. Put a signal at every way out of the block.",
             "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
             "order": "stopsTrains",
@@ -89557,7 +89557,7 @@
           {
             "kind": "signalLoopsIntoItself",
             "title": "Signal loops into itself",
-            "summary": "\"Signal loops into itself\": a train let into the block can come back round to the same signal without passing another, so the block never ends. Put a second signal on the loop.",
+            "summary": "\"Signal loops into itself\": a train passing this signal can drive round and come back to it without passing any other signal, so the block never ends. Put a second signal somewhere on the loop.",
             "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
             "order": "stopsTrains",
@@ -89568,7 +89568,7 @@
           {
             "kind": "mixedEntrySignals",
             "title": "Mixed entry signals",
-            "summary": "\"Block has conflicting entry signal types\": block and path signals both lead into the block, so the game holds them red. Make every signal into it the same kind.",
+            "summary": "\"Block has conflicting entry signal types\": some signals into this block are block signals and some are path signals. The game keeps them all red. Make every signal into the block the same kind.",
             "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
             "order": "stopsTrains",
@@ -89579,7 +89579,7 @@
           {
             "kind": "stationInAPathBlock",
             "title": "Station in a path block",
-            "summary": "\"Path block cannot contain stations\": a path signal leads into a block holding a train station. Put a block signal before the station.",
+            "summary": "\"Path block cannot contain stations\": a path signal leads into a block with a train station in it. The game keeps the signal red. Put a block signal before the station instead.",
             "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
             "order": "stopsTrains",
@@ -89590,7 +89590,7 @@
           {
             "kind": "deadEnd",
             "title": "A dead end",
-            "summary": "A track end joined to nothing and closed by no buffer stop: a train can run onto it and has nowhere to go. Finish the track, or close it with a buffer stop.",
+            "summary": "The track just stops here, with no buffer stop at the end. A train that drives onto it can't go any further. Finish the track, or put a buffer stop at the end.",
             "source": "Satisfactory Wiki, Buffer Stop",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Buffer_Stop",
             "order": "stopsTrains",
@@ -89601,7 +89601,7 @@
           {
             "kind": "trackEndsNotJoined",
             "title": "Track ends not joined",
-            "summary": "Two track ends lie within 1 m of each other but aren't joined: the track looks whole, but no train passes. Rebuild one so it snaps to the other.",
+            "summary": "Two track ends almost touch, less than 1 m apart, but aren't connected. It looks like one track, but trains can't cross the gap. Rebuild one of the pieces so it snaps onto the other.",
             "source": "Satisfactory Wiki, Railway: Construction",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Railway#Construction",
             "order": "stopsTrains",
@@ -89612,7 +89612,7 @@
           {
             "kind": "stationReachedOnlyBackwards",
             "title": "Station reached only backwards",
-            "summary": "No way from the rest of the network reaches the train station in its docking direction without passing a signal from behind, so no train can dock there. Turn the station round, or lay track to its docking end.",
+            "summary": "A train has to arrive at a station heading the way it docks, and no track brings it there that way without passing a signal from behind. So no train can dock here. Turn the station round, or lay track that arrives at the end trains dock from.",
             "source": "Satisfactory Wiki, Train Station: Docking",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Docking",
             "order": "stopsTrains",
@@ -89623,7 +89623,7 @@
           {
             "kind": "twoWayTrackSignalledOneWay",
             "title": "Two-way track signalled one way",
-            "summary": "Signals face both ways elsewhere on this run of track, but here only one way: a train coming the other way passes no signal, so it can run into a train in the block ahead. Pair the signal with one facing the other way.",
+            "summary": "On this two-way track, signals stand in pairs facing both ways, but here a signal faces one way only. A train coming from the other side gets no signal here and can run into a train ahead. Put a signal facing the other way next to it.",
             "source": "Satisfactory Wiki, Train Signals: Tracks",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Tracks",
             "order": "canLockOrCollide",
@@ -89634,7 +89634,7 @@
           {
             "kind": "junctionGuardedByBlockSignals",
             "title": "Junction guarded by block signals",
-            "summary": "Two or more block signals lead into a block holding a switch: the game may let a train in at each at once, and they lock or collide at the switch. Make them path signals.",
+            "summary": "Two or more block signals lead into the same junction. The game can let a train through each of them at once, and the trains get stuck or crash at the switch. Turn them into path signals.",
             "source": "Satisfactory Wiki, Train Signals: Junctions",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Junctions",
             "order": "canLockOrCollide",
@@ -89645,7 +89645,7 @@
           {
             "kind": "deadEndStation",
             "title": "Dead-end station",
-            "summary": "After docking, a train facing the station's way reaches no other train station: only a two-headed train leaves it, and a train with one locomotive facing forward stays stuck. Build a turning loop past it, or give its trains a locomotive at each end.",
+            "summary": "After docking here, a train can't drive on to any other station. Only a train with a locomotive at each end can leave, by driving back out; a train with one locomotive at the front gets stuck. Build a loop past the station so trains can turn round, or give its trains a locomotive at each end.",
             "source": "Satisfactory Wiki, Train Station: Double-headed trains",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Double-headed_trains",
             "order": "canLockOrCollide",
@@ -89656,7 +89656,7 @@
           {
             "kind": "twoWayTrackSplitIntoBlocks",
             "title": "Two-way track split into blocks",
-            "summary": "A run of two-way track holds more than one block a train can stop in: trains entering from both ends each take a block and meet head-on, and neither can go on. Leave one block on the run, or split it only with path signals, or add a passing siding.",
+            "summary": "This two-way track is split into more than one block. Trains coming from both ends can each drive into a block and then meet head-on, and neither can go on. Keep it as one block, split it only with path signals, or add a passing siding.",
             "source": "Satisfactory Wiki, Train Signals: Tracks",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Tracks",
             "order": "canLockOrCollide",
@@ -89689,7 +89689,7 @@
           {
             "kind": "pathSignalWhereABlockSignalWouldDo",
             "title": "Path signal where a block signal would do",
-            "summary": "A path signal leads into a block with no switch and no crossing track, where a block signal works the same and lets a train wait there. Make it a block signal.",
+            "summary": "This path signal leads onto plain track, with no switch and no crossing. A block signal does the same job here, and also lets a train wait in that block. Swap it for a block signal.",
             "source": "Satisfactory Wiki, Train Signals: Path Signal",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Path_Signal",
             "order": "minor",

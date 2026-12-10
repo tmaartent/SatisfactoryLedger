@@ -255,7 +255,7 @@ test.describe('the Rail design tab (BR-A26)', () => {
     const deadEndStation = kind(page, 'Dead-end station');
     await deadEndStation.locator('summary strong').click();
     await expect(deadEndStation.locator('.about').first()).toContainText(
-      'only a two-headed train leaves it',
+      'Only a train with a locomotive at each end can leave',
     );
     await expect(deadEndStation.locator('li strong')).toHaveText('Train station at 2,567, -1,908');
     await expect(deadEndStation.locator('li .trains')).toHaveText('trains: Coal Express, Iron Run');
