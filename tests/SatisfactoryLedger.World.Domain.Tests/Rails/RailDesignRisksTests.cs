@@ -52,6 +52,21 @@ public class RailDesignRisksTests
     }
 
     [Fact]
+    public void A_signal_at_the_switch_onto_a_spare_piece_puts_it_in_no_block_and_in_no_risk()
+    {
+        RailLayout layout = SpareFromTheJoint(
+            new PointInMetres(88, 0.5, 0),
+            builder => builder.Signal(
+                "at the switch",
+                SignalKind.Block,
+                [new TrackEnd(BuildableId.Of("west"), 1)],
+                [new TrackEnd(BuildableId.Of("east"), 0), new TrackEnd(BuildableId.Of("spare"), 0)]));
+
+        Assert.DoesNotContain(layout.Blocks.SelectMany(block => block.Tracks), track => track.Id.Id == "spare");
+        Assert.DoesNotContain(RailDesignRisks.Find(layout).Risks, risk => risk.Tracks.Any(track => track.Id == "spare"));
+    }
+
+    [Fact]
     public void A_spare_piece_leaving_the_track_beside_it_is_a_dead_end()
     {
         RailLayout layout = SpareFromTheJoint(new PointInMetres(88, 8, 0));
@@ -132,14 +147,14 @@ public class RailDesignRisksTests
         return [new CurvePoint(new PointInMetres(fromX, 0, 0), along, along), new CurvePoint(new PointInMetres(toX, 0, 0), along, along)];
     }
 
-    private static RailLayout SpareFromTheJoint(PointInMetres farEnd)
+    private static RailLayout SpareFromTheJoint(PointInMetres farEnd, Func<RailLayoutBuilder, RailLayoutBuilder>? more = null)
     {
         PointInMetres joint = new(100, 0, 0);
         PointInMetres along = new(farEnd.X - joint.X, farEnd.Y - joint.Y, 0);
-        return new RailLayoutBuilder().Track("west").Track("east").Line("west", "east")
+        RailLayoutBuilder builder = new RailLayoutBuilder().Track("west").Track("east").Line("west", "east")
             .Track("spare", new CurvePoint(joint, along, along), new CurvePoint(farEnd, along, along))
             .Join("spare", 0, "east", 0)
-            .BufferStop("west stop", "west", 0).BufferStop("east stop", "east", 1)
-            .Build();
+            .BufferStop("west stop", "west", 0).BufferStop("east stop", "east", 1);
+        return (more ?? (same => same))(builder).Build();
     }
 }
