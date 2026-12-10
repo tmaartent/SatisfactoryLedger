@@ -1,4 +1,4 @@
-# Ring of blocks, counted by the trains that drive through it
+# Ring of blocks by the trains that drive it, and spare pieces under the line
 
 On the owner's world (snapshot "Desert Start Cleaned", 30 timetabled trains on one main network) the Rail design tab listed 133 *rings of blocks*. The owner picked "Stretch at -2,471, -1,967": it was five different rings (4, 8, 10, 11 and 18 blocks) that all share the signal with the lowest id, and the 18-block one is the whole main line. The rule counted every train that stops anywhere on the network, so any loop of up to 30 blocks was reported, though most trains never enter it. The owner decided (2026-12-10) on three changes.
 
@@ -10,16 +10,26 @@ On the owner's world (snapshot "Desert Start Cleaned", 30 timetabled trains on o
 - **Counts in words**: "4 blocks · 1 train" instead of "blocks: 4 pieces · trains: 1 piece", for every rail risk's count (a measured number keeps "length: 120 m"). The pipe design tab keeps its own wording.
 - **A train with no name** shows as "unnamed train" in a risk's trains.
 
-Files: `src/Modules/World/SatisfactoryLedger.World.Domain/Rails/StructuralDeadlocks.cs`, `RailDesignRiskKinds.cs`; `web/src/app/world/rails/rail-design-tab.ts`, `rail-design-tab.html`; `web/e2e/rail-design.spec.ts`, `web/e2e/fixtures/api.json` (the kind's summary only: neither recorded world has a ring); `docs/domain/business-rules.md`, `GLOSSARY.md`. Tests: `World.Domain.Tests/Rails/StructuralDeadlockTests.cs`, `rail-design-tab.spec.ts`.
+## Second round: steps, and spare pieces under the line
+
+With the first round, the owner's world went from 133 rings to 11. The owner found it still too strict: the big station hub by the desert factories was a ring, but its trains come and go. And most of the 12 dead ends were wrong: "as you can see on the map, it is supposed to be connected". The owner decided (2026-12-10):
+
+- **A ring is reported only when each step can be given a train of its own.** A step is one block of the ring into the next (path blocks between them left out). A train makes a step when its predicted route drives from the one block into the other. A lock needs a train standing in every block, each waiting for the next block of the ring; a train that crosses part of the ring and leaves waits for a block outside it, and can't close the circle. So `StructuralDeadlocks` gives each train the steps its route makes (`StepsDriven`: the blocks along its legs, path blocks dropped, round from last to first) and asks whether the ring's steps can each get a different train (`EachStepHasATrainOfItsOwn`, a bipartite matching). The ring's trains are those that make at least one of its steps. This replaces the first round's "as many trains through it as it has blocks". Test: `A_ring_whose_steps_no_train_makes_all_of_is_fine_though_trains_cross_it` (three trains cross two blocks of a ring and leave; the loop they do drive round is reported, the ring they cross is not).
+- **A spare piece under the line is no dead end.** All 12 dead ends on the owner's world are tracks placed from a blueprint (each has an `mBlueprintProxy` in the save). Nine are 12 m straight pieces joined at a switch the game built (a `Build_RailroadSwitchControl` at the joint) and lying along the track the line really runs on, within about 1.5 m of it: you can't see them, and the line is joined. The other three are 40 m pieces 8 m beside a station (SAM - Ficsite Trigons, SAM - Spire Coast, Nuclear - Caterium), ending in nothing: they stay dead ends. The rule now leaves out a dead end whose track lies on other track along its whole length, within 2 m (`RailDesignRisks.LiesOnAnotherTrack`, using the new `PointInMetres.DistanceToSegment`). Tests: `A_spare_piece_lying_on_another_track_from_a_switch_is_no_dead_end`, `A_spare_piece_leaving_the_track_beside_it_is_a_dead_end`.
+- **How the save was read**: a throwaway xUnit test (deleted, not committed) opened the owner's autosave with SatisfactorySaveNet and printed every object at those tracks and every switch control, with their object references.
+
+Files: `src/Modules/World/SatisfactoryLedger.World.Domain/Rails/StructuralDeadlocks.cs`, `RailDesignRiskKinds.cs`, `RailDesignRisks.cs`, `PointInMetres.cs`; `web/src/app/world/rails/rail-design-tab.ts`, `rail-design-tab.html`; `web/e2e/rail-design.spec.ts`, `web/e2e/fixtures/api.json` (the kind's summary only: neither recorded world has a ring); `docs/domain/business-rules.md`, `GLOSSARY.md`. Tests: `World.Domain.Tests/Rails/StructuralDeadlockTests.cs`, `RailDesignRisksTests.cs`, `rail-design-tab.spec.ts`.
 
 ## .NET points worth noticing
 
-- **`HashSet<T>.Overlaps(IEnumerable<T>)`**: true when the two share an element, without building an intersection; Java's `!Collections.disjoint(a, b)`.
+- **A local function that calls itself** (`Give` inside `EachStepHasATrainOfItsOwn`): the matching's augmenting path is a recursive function declared in the method body, capturing the method's dictionary. Java has no local functions; it would be a private method taking the map as an argument, or a recursive lambda through a field.
+- **Tuples as set elements** (`HashSet<(Block From, Block Into)>`): value tuples compare by their parts, so a step is found in a set without a record of its own; Java needs a record or `Map.entry`.
 - **A dictionary built from a collection** (`layout.Trains.ToDictionary(train => train, train => …)`): Java's `Collectors.toMap(identity(), …)`. A record as the key works because records compare by value; `Train` holds lists, which compare by reference, so two trains are equal only when they share those very lists: fine for a key looked up by the same instances.
 
 ## Technical choices to overrule
 
-- **A train counts when its route touches one block of the ring**, not when it drives round the whole ring: a train standing in any one block helps fill it.
+- **Steps skip path blocks**: a train in a block waiting at a path signal waits for the block after the path block, so the step runs from block to block over it.
+- **2 m for "lies on other track"**: the nine spare pieces lie within about 1.5 m of their track; a track laid beside another stands further out (the three beside stations are 8 m out).
 - **Only predicted legs count.** A train with an unpredictable leg counts by its predicted legs alone; on the owner's world every leg is predicted.
 - **Rings with the same blocks are one ring**, whatever signals join them; it is reported at the signal of the first one found.
 - **"unnamed train"** is the tab's text, not the API's: the answer keeps the save's empty name.

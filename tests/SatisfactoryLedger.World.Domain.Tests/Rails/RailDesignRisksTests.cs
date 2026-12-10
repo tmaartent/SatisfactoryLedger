@@ -44,6 +44,23 @@ public class RailDesignRisksTests
     }
 
     [Fact]
+    public void A_spare_piece_lying_on_another_track_from_a_switch_is_no_dead_end()
+    {
+        RailLayout layout = SpareFromTheJoint(new PointInMetres(88, 0.5, 0));
+
+        Assert.DoesNotContain(RailDesignRiskKind.DeadEnd, RailDesignRisks.Find(layout).Risks.Select(risk => risk.Kind));
+    }
+
+    [Fact]
+    public void A_spare_piece_leaving_the_track_beside_it_is_a_dead_end()
+    {
+        RailLayout layout = SpareFromTheJoint(new PointInMetres(88, 8, 0));
+
+        RailDesignRisk risk = Assert.Single(RailDesignRisks.Find(layout).Risks, risk => risk.Kind == RailDesignRiskKind.DeadEnd);
+        Assert.Equal("spare", risk.SitsAt.Id);
+    }
+
+    [Fact]
     public void Two_open_track_ends_within_a_metre_are_one_risk_of_track_ends_not_joined_with_the_gap()
     {
         RailLayout layout = new RailLayoutBuilder()
@@ -113,5 +130,16 @@ public class RailDesignRisksTests
     {
         PointInMetres along = new(toX - fromX, 0, 0);
         return [new CurvePoint(new PointInMetres(fromX, 0, 0), along, along), new CurvePoint(new PointInMetres(toX, 0, 0), along, along)];
+    }
+
+    private static RailLayout SpareFromTheJoint(PointInMetres farEnd)
+    {
+        PointInMetres joint = new(100, 0, 0);
+        PointInMetres along = new(farEnd.X - joint.X, farEnd.Y - joint.Y, 0);
+        return new RailLayoutBuilder().Track("west").Track("east").Line("west", "east")
+            .Track("spare", new CurvePoint(joint, along, along), new CurvePoint(farEnd, along, along))
+            .Join("spare", 0, "east", 0)
+            .BufferStop("west stop", "west", 0).BufferStop("east stop", "east", 1)
+            .Build();
     }
 }
