@@ -82,6 +82,8 @@ const ghostRun = train('ghost', 'Ghost Run', [locomotive('l5')], ['Coal Mine', n
   { from: null, to: stop('Coal Mine'), why: 'noTrainStation' },
 ]);
 
+const nameless = train('nameless', '', [locomotive('l6')], []);
+
 @Component({
   imports: [TrainsTab],
   template: `<app-trains-tab
@@ -92,7 +94,7 @@ const ghostRun = train('ghost', 'Ghost Run', [locomotive('l5')], ['Coal Mine', n
   />`,
 })
 class Host {
-  readonly trains = [coalExpress, shunter, shuttle, ghostRun];
+  readonly trains = [coalExpress, shunter, shuttle, ghostRun, nameless];
   readonly tracks = tracks;
   readonly chosen = signal<string | null>(null);
   readonly focus = signal<RouteFocus | null>(null);
@@ -123,12 +125,14 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
       'Shunter',
       'Shuttle',
       'Ghost Run',
+      'Unnamed train',
     ]);
     expect(pills().map((pill) => pill.style.getPropertyValue('--train'))).toEqual([
       trainColour(0),
       trainColour(1),
       trainColour(2),
       trainColour(3),
+      trainColour(4),
     ]);
     expect(pills().every((pill) => pill.getAttribute('aria-checked') === 'false')).toBe(true);
     expect(element.querySelector('.train')).toBeNull();
@@ -152,6 +156,14 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
 
     expect(text('.train h3')).toMatch(/^Coal Express · 64 m/);
     expect(text('.train h3 .badge')).toBe('two-headed');
+  });
+
+  it('names a train the save holds no name for an unnamed train', async () => {
+    const { pick, text } = await render();
+
+    await pick('Unnamed train');
+
+    expect(text('.train h3')).toMatch(/^Unnamed train · 16 m/);
   });
 
   it('says nothing of two-headedness on a train with a locomotive facing one way', async () => {

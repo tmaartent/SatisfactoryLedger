@@ -7,6 +7,7 @@ import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-respon
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
 import { RailRiskSite } from '../../api/models/rail-risk-site';
 import { DesignRiskNumber } from '../../api/models/design-risk-number';
+import { trainName } from './train-name';
 
 export const railDesignColours: Record<RailDesignRiskKind, string> = {
   noExitSignal: '#b71c1c',
@@ -112,6 +113,6 @@ export class RailDesignTab {
   }
 
   protected trainNames(risk: RailDesignRiskResponse): string {
-    return risk.trains.map((name) => name || 'unnamed train').join(', ');
+    return risk.trains.map(trainName).join(', ');
   }
 }

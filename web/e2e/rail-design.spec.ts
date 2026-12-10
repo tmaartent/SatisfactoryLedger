@@ -149,7 +149,7 @@ async function withAPathSignalBeforeADeadEndStationOnARing(
 }
 
 test.describe('the Rail design tab (BR-A26)', () => {
-  test("lists the rail design risks in order, the minor kind last, with a chip and count per kind, folds a kind open, highlights the picked risk's block on the map, draws a signal in error red, names a dead-end station's trains, highlights every track of a two-way stretch and of a ring of blocks, has nothing to highlight for a signal on no known track, and offers the unused toggle only when it hides something, off on each visit", async ({
+  test("lists the rail design risks in order, the minor kind last, with a count per kind and no chips above them, folds a kind open, highlights the picked risk's block on the map, draws a signal in error red, names a dead-end station's trains, highlights every track of a two-way stretch and of a ring of blocks, has nothing to highlight for a signal on no known track, and offers the unused toggle only when it hides something, off on each visit", async ({
     page,
   }) => {
     await withAPathSignalBeforeADeadEndStationOnARing(page);
@@ -160,21 +160,22 @@ test.describe('the Rail design tab (BR-A26)', () => {
     const stationInAPathBlock = kind(page, 'Station in a path block');
 
     await expect(tab(page).getByRole('heading', { name: 'Stops trains' })).toBeVisible();
-    await expect(tab(page).locator('.chip')).toHaveText([
-      /No exit signal\s*0/,
-      /Signal loops into itself\s*0/,
-      /Mixed entry signals\s*0/,
-      /Station in a path block\s*1/,
-      /Signal on no track\s*1/,
-      /A dead end\s*2/,
-      /Track ends not joined\s*0/,
-      /Station reached only backwards\s*0/,
-      /Two-way track signalled one way\s*0/,
-      /Junction guarded by block signals\s*0/,
-      /Dead-end station\s*1/,
-      /Two-way track split into blocks\s*1/,
-      /Ring of blocks\s*1/,
-      /Path signal where a block signal would do\s*0/,
+    await expect(tab(page).locator('.chip')).toHaveCount(0);
+    await expect(tab(page).locator('summary')).toHaveText([
+      /No exit signal\s*· 0/,
+      /Signal loops into itself\s*· 0/,
+      /Mixed entry signals\s*· 0/,
+      /Station in a path block\s*· 1/,
+      /Signal on no track\s*· 1/,
+      /A dead end\s*· 2/,
+      /Track ends not joined\s*· 0/,
+      /Station reached only backwards\s*· 0/,
+      /Two-way track signalled one way\s*· 0/,
+      /Junction guarded by block signals\s*· 0/,
+      /Dead-end station\s*· 1/,
+      /Two-way track split into blocks\s*· 1/,
+      /Ring of blocks\s*· 1/,
+      /Path signal where a block signal would do\s*· 0/,
     ]);
     await expect(tab(page).locator('h3')).toHaveText([
       'Stops trains',
@@ -267,9 +268,7 @@ test.describe('the Rail design tab (BR-A26)', () => {
     await expect(unused.locator('input')).not.toBeChecked();
     await expect(deadEnd.locator('li')).toHaveCount(2);
     await unused.locator('input').check();
-    await expect(tab(page).locator('.chip').filter({ hasText: 'A dead end' })).toHaveText(
-      /A dead end\s*3/,
-    );
+    await expect(deadEnd.locator('summary')).toHaveText(/A dead end\s*· 3/);
     await expect(deadEnd.locator('li')).toHaveCount(3);
     await expect(deadEnd.locator('li').filter({ hasText: 'unused' })).toHaveText([
       /Track end at 2,900, -1,700.*unused/,
