@@ -44,7 +44,7 @@ The journey `e2e/rail-design.spec.ts` (now `withAPathSignalBeforeADeadEndStation
 
 ## Checks
 
-See the PR; run before the commit: `check.sh dotnet`, `check.sh web`, `check.sh e2e`.
+`check.sh dotnet` (integration tests included), `check.sh web` and `check.sh e2e` (344 passed, 48 skipped by device) all green, no flaky test this time. The merge of `origin/feat/rail-design-risks` afterwards brought nothing.
 
 ## Technical choices to overrule
 
