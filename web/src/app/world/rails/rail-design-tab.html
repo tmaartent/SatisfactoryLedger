@@ -53,7 +53,7 @@
                 }
               </span>
               @if (risk.trains.length > 0) {
-                <span class="trains">trains: {{ risk.trains.join(', ') }}</span>
+                <span class="trains">trains: {{ trainNames(risk) }}</span>
               }
             </button>
           </li>

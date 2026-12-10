@@ -227,7 +227,7 @@ What the game shows on every signal into a **block** it judges wrong: "Block has
 An **entry signal** of a block observes a track end in it and guards one on a track; an **exit signal** guards a track end in it and observes one on a track.
 
 **Ring of blocks**:
-**Blocks**, each leading into the next, that come back to the first. Only blocks a train can stop in count, not **path blocks**.
+**Blocks**, each leading into the next, that come back to the first. Only blocks a train can stop in count, not **path blocks**. A train drives through a ring when its predicted route runs through one of the ring's blocks; only those trains can fill it.
 _Avoid_: loop (the flow's), roundabout
 
 **Two-way track**:

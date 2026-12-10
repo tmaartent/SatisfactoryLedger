@@ -21061,7 +21061,7 @@
           {
             "kind": "ringOfBlocks",
             "title": "Ring of blocks",
-            "summary": "Blocks a train can stop in lead one into the next and back to the first, and the network has as many trains as the ring has blocks: once each holds a train, every train waits for the one ahead. Make some of them path blocks, or add blocks to the ring.",
+            "summary": "Blocks a train can stop in lead one into the next and back to the first, and as many trains drive through the ring as it has blocks: once each holds a train, every train waits for the one ahead. Make some of them path blocks, or add blocks to the ring.",
             "source": "Satisfactory Wiki, Train Signals: Deadlocks",
             "order": "canLockOrCollide",
             "count": 0,
@@ -89644,7 +89644,7 @@
           {
             "kind": "ringOfBlocks",
             "title": "Ring of blocks",
-            "summary": "Blocks a train can stop in lead one into the next and back to the first, and the network has as many trains as the ring has blocks: once each holds a train, every train waits for the one ahead. Make some of them path blocks, or add blocks to the ring.",
+            "summary": "Blocks a train can stop in lead one into the next and back to the first, and as many trains drive through the ring as it has blocks: once each holds a train, every train waits for the one ahead. Make some of them path blocks, or add blocks to the ring.",
             "source": "Satisfactory Wiki, Train Signals: Deadlocks",
             "order": "canLockOrCollide",
             "count": 0,

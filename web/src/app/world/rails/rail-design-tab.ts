@@ -6,7 +6,7 @@ import { RailDesignRiskOrder } from '../../api/models/rail-design-risk-order';
 import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
 import { RailRiskSite } from '../../api/models/rail-risk-site';
-import { numberText } from '../design-risks/design-risk-list';
+import { DesignRiskNumber } from '../../api/models/design-risk-number';
 
 export const railDesignColours: Record<RailDesignRiskKind, string> = {
   noExitSignal: '#b71c1c',
@@ -83,8 +83,6 @@ export class RailDesignTab {
     return groups;
   });
 
-  protected readonly numberText = numberText;
-
   protected toggleUnused(): void {
     this.showUnused.update((shown) => !shown);
     const picked = this.picked();
@@ -96,9 +94,24 @@ export class RailDesignTab {
   }
 
   protected place(risk: RailDesignRiskResponse): string {
-    const site = siteTitles[risk.site];
+    const blocks = risk.numbers.find((number) => number.name === 'blocks')?.value;
+    const site =
+      risk.kind === 'ringOfBlocks' && blocks !== undefined
+        ? `Ring of ${blocks} blocks`
+        : siteTitles[risk.site];
     if (!risk.position) return `${site}, place not known (on no track the save still holds)`;
     const at = (metres: number) => Math.round(metres).toLocaleString('en-US');
     return `${site} at ${at(risk.position.x)}, ${at(risk.position.y)}`;
+  }
+
+  protected numberText(number: DesignRiskNumber): string {
+    const value = number.value.toLocaleString('en-US', { maximumFractionDigits: 1 });
+    if (number.unit === 'piece') return `${value} ${number.name.replace(/s$/, '')}`;
+    if (number.unit === 'pieces') return `${value} ${number.name}`;
+    return `${number.name}: ${value} ${number.unit}`;
+  }
+
+  protected trainNames(risk: RailDesignRiskResponse): string {
+    return risk.trains.map((name) => name || 'unnamed train').join(', ');
   }
 }

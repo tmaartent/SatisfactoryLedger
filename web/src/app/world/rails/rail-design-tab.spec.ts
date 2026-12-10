@@ -111,6 +111,39 @@ describe('the Rail design tab (BR-A26)', () => {
     );
   });
 
+  it('names a ring by its blocks, counts in words and a train with no name as unnamed', () => {
+    const ring: RailDesignRiskKindResponse = {
+      ...deadEnd,
+      kind: 'ringOfBlocks',
+      title: 'Ring of blocks',
+      order: 'canLockOrCollide',
+    };
+    const { element } = render({
+      risks: [
+        risk({
+          kind: 'ringOfBlocks',
+          site: 'stretch',
+          numbers: [
+            { name: 'blocks', value: 4, unit: 'pieces' },
+            { name: 'trains', value: 1, unit: 'piece' },
+          ],
+          trains: ['', 'Coal Express'],
+        }),
+      ],
+      kinds: [ring],
+    });
+
+    expect(element.querySelector('li button strong')?.textContent).toBe(
+      'Ring of 4 blocks at 120, -8',
+    );
+    expect(
+      element.querySelector('li button .numbers')?.textContent?.replace(/\s+/g, ' ').trim(),
+    ).toBe('4 blocks · 1 train');
+    expect(element.querySelector('li button .trains')?.textContent).toBe(
+      'trains: unnamed train, Coal Express',
+    );
+  });
+
   it('picks a risk', () => {
     const { fixture, element } = render({ risks: [risk({})], kinds: [deadEnd, notJoined] });
 
