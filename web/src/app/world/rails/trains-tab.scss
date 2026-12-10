@@ -9,24 +9,46 @@
 
 .picker {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  flex-direction: column;
+  max-height: calc(5 * 36px);
   margin: 6px 0;
+  overflow-y: auto;
+  border: 1px solid rgb(128 128 128 / 40%);
+  border-radius: 8px;
 
   button {
-    padding: 4px 10px;
-    border: 2px solid var(--train);
-    border-radius: 14px;
+    display: flex;
+    flex: none;
+    gap: 8px;
+    align-items: center;
+    min-height: 36px;
+    padding: 4px 12px;
+    border: none;
+    border-bottom: 1px solid rgb(128 128 128 / 20%);
     background: none;
     color: inherit;
     font: inherit;
+    text-align: left;
     cursor: pointer;
 
+    &:last-child {
+      border-bottom: none;
+    }
+
     &[aria-checked='true'] {
-      background: var(--train);
-      color: #000;
+      background: var(--mat-sys-surface-container-high);
       font-weight: 500;
     }
+  }
+
+  .swatch {
+    flex: none;
+    box-sizing: border-box;
+    width: 12px;
+    height: 12px;
+    border: 1px solid #000;
+    border-radius: 50%;
+    background: var(--train);
   }
 }
 
