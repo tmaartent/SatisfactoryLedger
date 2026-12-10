@@ -12,7 +12,7 @@ public static class RailDesignRisks
             .Select((kind, place) => (Kind: kind, Place: place))
             .ToDictionary(entry => entry.Kind, entry => entry.Place);
         return new RailDesignRiskReport(
-            [.. SignalErrors.Of(layout).Concat(TrackEndRisks(layout)).OrderBy(risk => rank[risk.Kind]).ThenBy(risk => risk.SitsAt.Id, StringComparer.Ordinal)],
+            [.. SignalErrors.Of(layout).Concat(TrackEndRisks(layout)).Concat(SignalPatterns.Of(layout)).OrderBy(risk => rank[risk.Kind]).ThenBy(risk => risk.SitsAt.Id, StringComparer.Ordinal)],
             new Dictionary<RailDesignRiskKind, string>());
     }
 

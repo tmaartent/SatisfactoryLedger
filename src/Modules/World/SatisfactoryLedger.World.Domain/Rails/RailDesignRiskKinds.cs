@@ -46,6 +46,21 @@ public static class RailDesignRiskKinds
             "Two track ends lie within 1 m of each other but aren't joined: the track looks whole, but no train passes. Rebuild one so it snaps to the other.",
             "Satisfactory Wiki, Railway: Building",
             RailDesignRiskOrder.StopsTrains),
+        RailDesignRiskKind.TwoWayTrackSignalledOneWay => new(
+            "Two-way track signalled one way",
+            "Signals face both ways elsewhere on this run of track, but here only one way: a train coming the other way passes no signal, so it can run into a train in the block ahead. Pair the signal with one facing the other way.",
+            "Satisfactory Wiki, Train Signals: Bi-directional railways",
+            RailDesignRiskOrder.CanLockOrCollide),
+        RailDesignRiskKind.JunctionGuardedByBlockSignals => new(
+            "Junction guarded by block signals",
+            "Two or more block signals lead into a block holding a switch: the game may let a train in at each at once, and they lock or collide at the switch. Make them path signals.",
+            "Satisfactory Wiki, Train Signals: Path signal",
+            RailDesignRiskOrder.CanLockOrCollide),
+        RailDesignRiskKind.PathSignalWhereABlockSignalWouldDo => new(
+            "Path signal where a block signal would do",
+            "A path signal leads into a block with no switch and no crossing track, where a block signal works the same and lets a train wait there. Make it a block signal.",
+            "Satisfactory Wiki, Train Signals: Path signal",
+            RailDesignRiskOrder.Minor),
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A rail design risk kind without its row."),
     };
 }
