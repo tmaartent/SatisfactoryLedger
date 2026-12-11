@@ -91,6 +91,15 @@ public class TooLongAfterPathSignalTests
         Assert.Empty(standing.Tail);
     }
 
+    [Fact]
+    public void A_train_that_cannot_drive_itself_stands_after_no_path_block()
+    {
+        RailLayout layout = Junction(after: 40, build: builder => builder.Train("Backwards", "<L F", "Copper Hill", "Coal Mine"));
+        Train train = layout.Trains.Single(train => train.Name == "Backwards");
+
+        Assert.Empty(PathSignalRoom.Of(layout, train, layout.RouteOf(train)));
+    }
+
     private static RailLayout Junction(double after, SignalKind into = SignalKind.Path, Action<RailLayoutBuilder>? build = null)
     {
         RailLayoutBuilder builder = new RailLayoutBuilder()

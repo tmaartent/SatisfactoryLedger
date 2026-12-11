@@ -4,7 +4,8 @@ namespace SatisfactoryLedger.World.Domain.Rails;
 
 public static class PathSignalRoom
 {
-    public static IReadOnlyList<TrainStanding> Of(RailLayout layout, Train train, Route route) => Of(layout, new RouteSteps(layout), train, route);
+    public static IReadOnlyList<TrainStanding> Of(RailLayout layout, Train train, Route route) =>
+        TrainErrors.CanDriveItself(train) ? Of(layout, new RouteSteps(layout), train, route) : [];
 
     internal static IEnumerable<TrainRisk> Risks(RailLayout layout, IReadOnlyList<RoutedTrain> trains)
     {
