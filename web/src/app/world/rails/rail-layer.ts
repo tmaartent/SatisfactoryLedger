@@ -94,6 +94,8 @@ const OffRoute = { casing: 0.5, track: 0.55 };
 const RouteStopSize = 22;
 const StandsColour = '#ffffff';
 const TailColour = '#e53935';
+export type PickedRisk = Pick<RailDesignRiskResponse, 'tracks' | 'signals' | 'position'>;
+
 const PickedRiskColour = '#ffeb3b';
 const PickedRiskWeight = 17;
 const PickedRiskRadius = 22;
@@ -119,10 +121,7 @@ export class RailLayer {
     this.picked.addTo(map);
   }
 
-  highlight(
-    rails: RailsResponse | undefined,
-    risk: RailDesignRiskResponse | null,
-  ): L.LatLngBounds | null {
+  highlight(rails: RailsResponse | undefined, risk: PickedRisk | null): L.LatLngBounds | null {
     this.picked.clearLayers();
     if (!this.map || !rails || !risk) return null;
 

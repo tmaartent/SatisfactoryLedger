@@ -51,6 +51,7 @@ export class TrainsTab {
   readonly riskKinds = input<TrainRiskKindResponse[]>([]);
   readonly focus = input<RouteFocus | null>(null);
   readonly chosen = model<string | null>(null);
+  readonly picked = model<TrainRiskResponse | null>(null);
 
   protected readonly shown = computed(
     () => this.trains().find((train) => train.id === this.chosen()) ?? null,

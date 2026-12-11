@@ -49,10 +49,11 @@ import {
   pipeDesignLooks,
 } from '../design-risks/design-risk-list';
 import { PipeDesignTab } from '../design-risks/pipe-design-tab';
-import { RailLayer, blockColour, markerColours } from '../rails/rail-layer';
+import { PickedRisk, RailLayer, blockColour, markerColours } from '../rails/rail-layer';
 import { RailDesignTab } from '../rails/rail-design-tab';
 import { RouteFocus } from '../rails/route-window';
 import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
+import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { TrainsTab } from '../rails/trains-tab';
 import { DesignRiskKind } from '../../api/models/design-risk-kind';
 import { nodeKey, nodeKinds, Purities, shownNodes } from './node-filter';
@@ -192,6 +193,10 @@ export class MapPage {
   protected readonly showsRails = signal(true);
   protected readonly chosenTrain = signal<string | null>(null);
   protected readonly routeFocus = linkedSignal<string | null, RouteFocus | null>({
+    source: this.chosenTrain,
+    computation: () => null,
+  });
+  protected readonly pickedTrainRisk = linkedSignal<string | null, TrainRiskResponse | null>({
     source: this.chosenTrain,
     computation: () => null,
   });
@@ -427,7 +432,13 @@ export class MapPage {
   }
 
   private highlightRailRisk(): void {
-    const risk = this.openTab() === 'rail-design' ? this.pickedRailRisk() : null;
+    const tab = this.openTab();
+    const risk =
+      tab === 'rail-design'
+        ? this.pickedRailRisk()
+        : tab === 'trains'
+          ? shownOfTrainRisk(this.pickedTrainRisk())
+          : null;
     const bounds = this.railLayer.highlight(loaded(this.rails), risk);
     if (bounds) this.fitVisible(bounds, 48, 1);
   }
@@ -952,6 +963,15 @@ export class MapPage {
     this.fitted = true;
     this.shapes.get(id)?.openTooltip(point);
   }
+}
+
+function shownOfTrainRisk(risk: TrainRiskResponse | null): PickedRisk | null {
+  if (!risk) return null;
+  return {
+    tracks: risk.tracks,
+    signals: risk.site === 'signal' ? [risk.sitsAt] : [],
+    position: risk.position,
+  };
 }
 
 function touchScreen(): boolean {

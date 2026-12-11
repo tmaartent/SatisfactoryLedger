@@ -674,6 +674,21 @@ test.describe('the rail layer on the world map', () => {
     await expect(trainsTab(page).locator('.risks li').nth(4)).toHaveText(
       'Passing siding too short · Tilburg → Skövde · Signal at -3,080, -1,150 · train length: 32 m · room: 6 m',
     );
+    await expect(page.locator('.picked-risk-place')).toHaveCount(0);
+    await trainsTab(page)
+      .locator('.risks li')
+      .nth(4)
+      .getByRole('button', { name: 'Signal at -3,080, -1,150' })
+      .click();
+    const pickedPlace = page.locator('.picked-risk-place');
+    await expect(pickedPlace).toHaveCount(1);
+    await expect(async () => {
+      const before = await pickedPlace.boundingBox();
+      await page.waitForTimeout(LeafletZoomAnimation);
+      expect(await pickedPlace.boundingBox()).toEqual(before);
+    }).toPass();
+    if (!tabLiesOverPage(page)) await expect(pickedPlace).toBeInViewport();
+    await evidence(page, 'train-risk-picked', trainsTab(page), page.locator('.map'));
     await expect(routeWindow(page).locator('.part.in-cycle .number')).toHaveText(['12', '13']);
     const where = routeWindow(page).locator('.where');
     await expect(where).toHaveText(

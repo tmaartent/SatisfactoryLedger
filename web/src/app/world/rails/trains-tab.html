@@ -72,7 +72,21 @@
               @if (risk.from || risk.to) {
                 <span> · {{ stopName(risk.from) }} → {{ stopName(risk.to) }}</span>
               }
-              <span class="muted"> · {{ place(risk) }}{{ numbersOf(risk) }}</span>
+              <span class="muted"> · </span>
+              @if (risk.position) {
+                <button
+                  type="button"
+                  class="place"
+                  [attr.aria-pressed]="picked() === risk"
+                  [title]="'Show it on the map'"
+                  (click)="picked.set(risk)"
+                >
+                  {{ place(risk) }}
+                </button>
+              } @else {
+                <span class="muted">{{ place(risk) }}</span>
+              }
+              <span class="muted">{{ numbersOf(risk) }}</span>
               @if (risk.heldUp.length > 0) {
                 <span class="muted"> · held up: {{ trainNames(risk.heldUp) }}</span>
               } @else if (risk.trains.length > 1) {

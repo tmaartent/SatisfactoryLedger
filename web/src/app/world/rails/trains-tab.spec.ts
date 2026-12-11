@@ -144,6 +144,7 @@ const oreRun: TrainResponse = {
     [riskKinds]="riskKinds()"
     [focus]="focus()"
     [(chosen)]="chosen"
+    [(picked)]="picked"
   />`,
 })
 class Host {
@@ -152,6 +153,7 @@ class Host {
   readonly tracks = tracks;
   readonly chosen = signal<string | null>(null);
   readonly focus = signal<RouteFocus | null>(null);
+  readonly picked = signal<TrainRiskResponse | null>(null);
 }
 
 async function render() {
@@ -458,6 +460,37 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
         part.textContent?.trim(),
       ),
     ).toEqual(['4', '5']);
+  });
+
+  it('picks a risk when its place is clicked, and offers no place to click for a risk without one', async () => {
+    const { pick, element, fixture, host } = await render();
+    host.trains.update((trains) =>
+      trains.map((train) =>
+        train.id === 'ore'
+          ? {
+              ...train,
+              risks: [
+                ...train.risks,
+                { ...riskAt('noPath', 'Coal Mine', 'Steel Works', 't9'), position: null },
+              ],
+              riskCount: 3,
+            }
+          : train,
+      ),
+    );
+    await fixture.whenStable();
+    await pick('Ore Run');
+
+    const places = [...element.querySelectorAll<HTMLButtonElement>('.risks li button.place')];
+    expect(places.map((place) => place.textContent?.trim())).toEqual([
+      'Train station at 1,200, -350',
+      'Train station at 1,200, -350',
+    ]);
+    places[1].click();
+    await fixture.whenStable();
+
+    expect(host.picked()).toBe(oreRun.risks[1]);
+    expect(places.map((place) => place.getAttribute('aria-pressed'))).toEqual(['false', 'true']);
   });
 
   it('names the signal a risk sits at, with its numbers', async () => {

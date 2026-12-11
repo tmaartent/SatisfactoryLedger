@@ -203,3 +203,19 @@ h4 {
     }
   }
 }
+
+.place {
+  padding: 0 4px;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: var(--mat-sys-primary);
+  font: inherit;
+  text-decoration: underline dotted;
+  cursor: pointer;
+
+  &:hover,
+  &[aria-pressed='true'] {
+    background: var(--mat-sys-surface-container-high);
+  }
+}
