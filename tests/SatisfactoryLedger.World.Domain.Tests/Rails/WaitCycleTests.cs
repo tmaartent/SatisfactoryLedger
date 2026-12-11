@@ -94,6 +94,20 @@ public class WaitCycleTests
         Assert.Equal(["shuttle 3", "train 1", "train 2"], risk.Trains.Select(train => train.Id).Order(StringComparer.Ordinal));
     }
 
+    [Fact]
+    public void A_longer_cycle_with_enough_trains_is_found_where_the_shortest_cycle_through_each_of_its_steps_has_too_few()
+    {
+        RailLayoutBuilder builder = Triangle();
+        builder.Train("both ways", "L> F <L", "A", "B", "Y", "A", "Y other way", "B other way", "A other way");
+        ShuttleInsideY(builder, "1");
+        ShuttleInsideY(builder, "2");
+        string[] ring = ["a", "b", "y"];
+
+        Assert.Equal(
+            ["a b y", "a y", "b y"],
+            WaitCyclesIn(builder.Build()).Select(risk => string.Join(' ', risk.Tracks.Select(track => track.Id).Where(ring.Contains).Order(StringComparer.Ordinal))).Order(StringComparer.Ordinal));
+    }
+
     private static RailLayoutBuilder Triangle() => new RailLayoutBuilder()
         .Track("a").Track("a other way").Track("b").Track("b other way").Track("y").Track("y other way")
         .Join("a", 1, "a other way", 1).Join("a other way", 0, "b", 0)
