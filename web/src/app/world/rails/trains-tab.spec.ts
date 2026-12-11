@@ -90,19 +90,21 @@ const ghostRun = train('ghost', 'Ghost Run', [locomotive('l5')], ['Coal Mine', n
 const nameless = train('nameless', '', [locomotive('l6')], []);
 
 const kindTitles = [
-  ['noPath', 'No path'],
-  ['stationUnreachableWithSignals', 'Station unreachable with signals'],
-  ['invalidLocomotivePlacement', 'Invalid locomotive placement'],
-  ['waitCycle', 'Wait cycle'],
+  ['noPath', 'No path', 'trainErrors'],
+  ['stationUnreachableWithSignals', 'Station unreachable with signals', 'trainErrors'],
+  ['invalidLocomotivePlacement', 'Invalid locomotive placement', 'trainErrors'],
+  ['waitCycle', 'Wait cycle', 'canLock'],
+  ['longerThanItsPlatforms', 'Longer than its platforms', 'worksBadly'],
+  ['trainStationOnAThroughLine', 'Train station on a through line', 'minor'],
 ] as const;
 const riskKinds = (notCheckedBecause: string | null = null): TrainRiskKindResponse[] =>
-  kindTitles.map(([kind, title]) => ({
+  kindTitles.map(([kind, title, order]) => ({
     kind,
     title,
     summary: `${title}, in a line.`,
     source: "The game's train error",
     sourceUrl: 'https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation',
-    order: kind === 'waitCycle' ? 'canLock' : 'trainErrors',
+    order,
     checked: notCheckedBecause === null,
     notCheckedBecause,
   }));
@@ -121,6 +123,7 @@ const riskAt = (
   tracks: [track],
   position: { x: 1200.4, y: -350, z: 0 },
   numbers: [],
+  heldUp: [],
 });
 const oreRun: TrainResponse = {
   ...coalExpress,
@@ -408,6 +411,7 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
         { name: 'blocks', unit: 'pieces', value: 2 },
         { name: 'trains', unit: 'pieces', value: 2 },
       ],
+      heldUp: [],
     };
     host.trains.update((trains) =>
       trains.map((train) =>
@@ -454,6 +458,33 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
     expect(element.querySelector('.risks li')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
       'Too long after a path signal · Copper Hill → Coal Mine · Signal at 1,200, -350 · train length: 64 m · room: 40 m',
     );
+  });
+
+  it('lists the minor kind last, naming the trains a train station on a through line holds up', async () => {
+    const { pick, host, fixture, element } = await render();
+    const throughLine: TrainRiskResponse = {
+      ...riskAt('trainStationOnAThroughLine', 'Coal Mine', 'Copper Hill', 't9'),
+      trains: ['ore', 'coal'],
+      heldUp: ['coal'],
+    };
+    host.trains.update((trains) =>
+      trains.map((train) =>
+        train.id === 'ore'
+          ? { ...train, risks: [throughLine, riskAt('noPath', 'Steel Works', 'Coal Mine', 't9')] }
+          : train,
+      ),
+    );
+    await fixture.whenStable();
+
+    await pick('Ore Run');
+
+    const risks = [...element.querySelectorAll<HTMLElement>('.risks li')].map((risk) =>
+      risk.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(risks).toEqual([
+      'No path · Steel Works → Coal Mine · Train station at 1,200, -350',
+      'Train station on a through line · Coal Mine → Copper Hill · Train station at 1,200, -350 · held up: Coal Express',
+    ]);
   });
 
   it('says a chosen train with no risks has none', async () => {

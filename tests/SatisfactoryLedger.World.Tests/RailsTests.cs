@@ -217,10 +217,10 @@ public class RailsTests
     {
         TrainResponse train = Assert.Single(SnapshotRails.For(WithTrain()).Trains);
 
-        TrainRiskResponse risk = Assert.Single(train.Risks);
+        TrainRiskResponse risk = Assert.Single(train.Risks, risk => risk.Kind == TrainRiskKind.NoPath);
         Assert.Equal(
-            (TrainRiskKind.NoPath, "Coal Mine", "Copper Hill", TrainRiskSite.Station, "north", 1),
-            (risk.Kind, risk.From?.Name, risk.To?.Name, risk.Site, risk.SitsAt, train.RiskCount));
+            ("Coal Mine", "Copper Hill", TrainRiskSite.Station, "north", train.Risks.Count),
+            (risk.From?.Name, risk.To?.Name, risk.Site, risk.SitsAt, train.RiskCount));
         Assert.Equal(["train"], risk.Trains);
         Assert.Equal(["north"], risk.Tracks);
         Assert.Equal((0, 0), (risk.Position?.X, risk.Position?.Y));

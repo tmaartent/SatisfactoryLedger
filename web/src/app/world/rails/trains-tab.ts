@@ -127,8 +127,8 @@ export class TrainsTab {
     return part.tracks.some((track) => this.cycleTracks().has(track));
   }
 
-  protected trainNames(risk: TrainRiskResponse): string {
-    return risk.trains
+  protected trainNames(ids: string[]): string {
+    return ids
       .map((id) => this.trains().find((train) => train.id === id))
       .map((train) => (train ? trainName(train.name) : 'a train no longer built'))
       .join(', ');

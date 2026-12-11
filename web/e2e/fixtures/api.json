@@ -21406,6 +21406,26 @@
             "order": "canLock",
             "checked": true,
             "notCheckedBecause": null
+          },
+          {
+            "kind": "longerThanItsPlatforms",
+            "title": "Longer than its platforms",
+            "summary": "The train is longer than the train station and its platforms together, so it can't stand at them whole: wagons past the platforms aren't loaded or unloaded, and its tail may stand out over the track behind. Add platforms, or shorten the train.",
+            "source": "Satisfactory Wiki, Train Station",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Usage",
+            "order": "worksBadly",
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "trainStationOnAThroughLine",
+            "title": "Train station on a through line",
+            "summary": "Other trains' routes pass through this train station, so they wait behind a train while it loads or unloads here. Move the station onto a siding off the line.",
+            "source": "Satisfactory Wiki, Train Station",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Usage",
+            "order": "minor",
+            "checked": true,
+            "notCheckedBecause": null
           }
         ]
       }
@@ -90189,6 +90209,26 @@
             "source": "Satisfactory Wiki, Train Signals: Tracks",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Tracks",
             "order": "canLock",
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "longerThanItsPlatforms",
+            "title": "Longer than its platforms",
+            "summary": "The train is longer than the train station and its platforms together, so it can't stand at them whole: wagons past the platforms aren't loaded or unloaded, and its tail may stand out over the track behind. Add platforms, or shorten the train.",
+            "source": "Satisfactory Wiki, Train Station",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Usage",
+            "order": "worksBadly",
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "trainStationOnAThroughLine",
+            "title": "Train station on a through line",
+            "summary": "Other trains' routes pass through this train station, so they wait behind a train while it loads or unloads here. Move the station onto a siding off the line.",
+            "source": "Satisfactory Wiki, Train Station",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Usage",
+            "order": "minor",
             "checked": true,
             "notCheckedBecause": null
           }

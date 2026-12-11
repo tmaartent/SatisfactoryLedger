@@ -49,6 +49,18 @@ public static class TrainRiskKinds
             "Satisfactory Wiki, Train Signals: Tracks",
             TrainRiskOrder.CanLock,
             Wiki("Train_Signals", "Tracks")),
+        TrainRiskKind.LongerThanItsPlatforms => new(
+            "Longer than its platforms",
+            "The train is longer than the train station and its platforms together, so it can't stand at them whole: wagons past the platforms aren't loaded or unloaded, and its tail may stand out over the track behind. Add platforms, or shorten the train.",
+            "Satisfactory Wiki, Train Station",
+            TrainRiskOrder.WorksBadly,
+            Wiki("Train_Station", "Usage")),
+        TrainRiskKind.TrainStationOnAThroughLine => new(
+            "Train station on a through line",
+            "Other trains' routes pass through this train station, so they wait behind a train while it loads or unloads here. Move the station onto a siding off the line.",
+            "Satisfactory Wiki, Train Station",
+            TrainRiskOrder.Minor,
+            Wiki("Train_Station", "Usage")),
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A train risk kind without its row."),
     };
 

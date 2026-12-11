@@ -12,4 +12,5 @@ internal sealed record TrainRiskResponse(
     string SitsAt,
     IReadOnlyList<string> Tracks,
     DesignRiskPosition? Position,
-    IReadOnlyList<DesignRiskNumber> Numbers);
+    IReadOnlyList<DesignRiskNumber> Numbers,
+    IReadOnlyList<string> HeldUp);

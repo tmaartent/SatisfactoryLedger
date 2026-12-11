@@ -5313,7 +5313,9 @@
           "invalidLocomotivePlacement",
           "waitCycle",
           "tooLongAfterPathSignal",
-          "passingSidingTooShort"
+          "passingSidingTooShort",
+          "longerThanItsPlatforms",
+          "trainStationOnAThroughLine"
         ]
       },
       "TrainRiskKindResponse": {
@@ -5376,7 +5378,8 @@
           "sitsAt",
           "tracks",
           "position",
-          "numbers"
+          "numbers",
+          "heldUp"
         ],
         "type": "object",
         "properties": {
@@ -5435,6 +5438,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/DesignRiskNumber"
+            }
+          },
+          "heldUp": {
+            "type": "array",
+            "items": {
+              "type": "string"
             }
           }
         }

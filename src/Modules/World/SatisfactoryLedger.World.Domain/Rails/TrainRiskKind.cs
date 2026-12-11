@@ -8,4 +8,6 @@ public enum TrainRiskKind
     WaitCycle,
     TooLongAfterPathSignal,
     PassingSidingTooShort,
+    LongerThanItsPlatforms,
+    TrainStationOnAThroughLine,
 }
