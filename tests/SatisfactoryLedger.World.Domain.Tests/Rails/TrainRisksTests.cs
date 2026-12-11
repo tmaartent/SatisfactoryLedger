@@ -34,6 +34,25 @@ public class TrainRisksTests
     }
 
     [Fact]
+    public void A_train_with_an_invalid_locomotive_placement_gets_only_that_risk_and_waits_in_no_cycle()
+    {
+        RailLayout layout = new RailLayoutBuilder()
+            .Track("west").Track("east").Line("west", "east")
+            .BufferStop("west stop", "west", 0).BufferStop("east stop", "east", 1)
+            .Signal("s1", SignalKind.Block, "west", "east")
+            .Signal("s2", SignalKind.Block, "east", "west")
+            .Station("West", "west").Station("East", "east")
+            .Train("Eastbound", "L> F <L", "West", "East")
+            .Train("Stuck", "F L>", "East", "West")
+            .Build();
+
+        TrainRiskReport report = TrainRisks.Find(layout);
+
+        Assert.Equal([TrainRiskKind.InvalidLocomotivePlacement], report.Of(layout.Trains.Single(train => train.Name == "Stuck")).Select(risk => risk.Kind));
+        Assert.DoesNotContain(report.Risks, risk => risk.Kind == TrainRiskKind.WaitCycle);
+    }
+
+    [Fact]
     public void A_layout_with_its_trains_checks_every_kind()
     {
         Assert.Empty(TrainRisks.Find(new RailLayoutBuilder().Track("a").Build()).NotChecked);
