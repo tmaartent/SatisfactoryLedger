@@ -18,6 +18,16 @@ public class TrainRiskKindsTests
     }
 
     [Theory]
+    [MemberData(nameof(EveryKind))]
+    public void Every_kinds_summary_is_one_sentence(TrainRiskKind kind)
+    {
+        string summary = TrainRiskKinds.Of(kind).Summary;
+
+        Assert.EndsWith(".", summary, StringComparison.Ordinal);
+        Assert.DoesNotContain(". ", summary, StringComparison.Ordinal);
+    }
+
+    [Theory]
     [InlineData(TrainRiskKind.NoPath, "\"No path\"")]
     [InlineData(TrainRiskKind.StationUnreachableWithSignals, "\"Station unreachable with signals\"")]
     [InlineData(TrainRiskKind.InvalidLocomotivePlacement, "\"Invalid locomotive placement\"")]
