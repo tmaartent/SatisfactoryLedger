@@ -290,7 +290,7 @@ Two tracks side by side between two **switches** on otherwise **two-way track**,
 _Avoid_: crossing (the belt floor's), passing loop
 
 **Wait cycle**:
-**Blocks**, each one where some train's **route** may stop waiting to enter the next, that come back to the first, with enough trains on those routes to hold every one at once: they would wait on each other for ever. Two trains meeting head-on are the smallest.
+**Blocks**, each one where some train's **route** may stop waiting to enter the next, that come back to the first, with a different train waiting in each block for the next one: they would wait on each other for ever. A train only passing through a block doesn't hold it. Two trains meeting head-on are the smallest.
 _Avoid_: deadlock (the outcome, not the pattern)
 
 **Two-headed train**:

@@ -6,22 +6,23 @@ internal static class WaitCycles
 {
     public static IEnumerable<TrainRisk> Of(RailLayout layout, IReadOnlyList<RoutedTrain> trains)
     {
-        Dictionary<Block, List<Block>> next = [];
-        foreach ((Block from, Block into) in trains.SelectMany(routed => StepsWaited(routed.Route)))
+        Dictionary<(Block From, Block Into), List<Train>> waitingAt = [];
+        foreach (RoutedTrain routed in trains)
         {
-            List<Block> after = next.TryGetValue(from, out List<Block>? known) ? known : next[from] = [];
-            if (!after.Contains(into))
+            foreach ((Block From, Block Into) step in StepsWaited(routed.Route))
             {
-                after.Add(into);
+                List<Train> waiting = waitingAt.TryGetValue(step, out List<Train>? known) ? known : waitingAt[step] = [];
+                waiting.Add(routed.Train);
             }
         }
 
+        Dictionary<Block, List<Block>> next = waitingAt.Keys.GroupBy(step => step.From).ToDictionary(group => group.Key, group => group.Select(step => step.Into).ToList());
         HashSet<string> reported = [];
-        foreach (List<Block> cycle in CyclesIn(next))
+        foreach (List<Block> cycle in CyclesIn(next, waitingAt))
         {
-            List<Train> waiting = [.. trains.Where(routed => routed.Route.Legs.Any(leg => leg.Blocks.Any(cycle.Contains))).Select(routed => routed.Train)];
+            List<Train> waiting = [.. Enumerable.Range(0, cycle.Count).SelectMany(at => waitingAt[(cycle[at], cycle[(at + 1) % cycle.Count])]).Distinct()];
             List<Track> tracks = [.. cycle.SelectMany(block => block.Tracks)];
-            if (waiting.Count < cycle.Count || !reported.Add(string.Join(' ', tracks.Select(track => track.Id.Id).Order(StringComparer.Ordinal))))
+            if (!reported.Add(string.Join(' ', tracks.Select(track => track.Id.Id).Order(StringComparer.Ordinal))))
             {
                 continue;
             }
@@ -72,27 +73,64 @@ internal static class WaitCycles
         return steps;
     }
 
-    private static IEnumerable<List<Block>> CyclesIn(Dictionary<Block, List<Block>> next)
+    private static IEnumerable<List<Block>> CyclesIn(Dictionary<Block, List<Block>> next, Dictionary<(Block From, Block Into), List<Train>> waitingAt)
     {
-        Dictionary<Block, int> rank = next.Keys.Select((block, place) => (Block: block, Place: place)).ToDictionary(entry => entry.Block, entry => entry.Place);
-        return next.Keys.SelectMany(start => WaysBack(next, rank, [start]));
+        Dictionary<Block, int> rank = next.Keys.Select((block, order) => (Block: block, Order: order)).ToDictionary(entry => entry.Block, entry => entry.Order);
+        return next.Keys.SelectMany(start => WaysBack(next, rank, waitingAt, [start], []));
     }
 
-    private static IEnumerable<List<Block>> WaysBack(Dictionary<Block, List<Block>> next, Dictionary<Block, int> rank, List<Block> way)
+    private static IEnumerable<List<Block>> WaysBack(
+        Dictionary<Block, List<Block>> next,
+        Dictionary<Block, int> rank,
+        Dictionary<(Block From, Block Into), List<Train>> waitingAt,
+        List<Block> way,
+        List<List<Train>> waitingOnTheWay)
     {
         foreach (Block after in next.GetValueOrDefault(way[^1], []))
         {
-            if (after == way[0])
+            bool closes = after == way[0];
+            if (!closes && (!rank.TryGetValue(after, out int order) || order < rank[way[0]] || way.Contains(after)))
+            {
+                continue;
+            }
+
+            List<List<Train>> waiting = [.. waitingOnTheWay, waitingAt[(way[^1], after)]];
+            if (!EachHasATrainOfItsOwn(waiting))
+            {
+                continue;
+            }
+
+            if (closes)
             {
                 yield return [.. way];
             }
-            else if (rank.TryGetValue(after, out int place) && place > rank[way[0]] && !way.Contains(after))
+            else
             {
-                foreach (List<Block> cycle in WaysBack(next, rank, [.. way, after]))
+                foreach (List<Block> cycle in WaysBack(next, rank, waitingAt, [.. way, after], waiting))
                 {
                     yield return cycle;
                 }
             }
         }
+    }
+
+    private static bool EachHasATrainOfItsOwn(List<List<Train>> waiting)
+    {
+        Dictionary<Train, int> holding = [];
+        bool Assign(int step, HashSet<Train> tried)
+        {
+            foreach (Train train in waiting[step].Where(tried.Add))
+            {
+                if (!holding.TryGetValue(train, out int other) || Assign(other, tried))
+                {
+                    holding[train] = step;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        return Enumerable.Range(0, waiting.Count).All(step => Assign(step, []));
     }
 }

@@ -100,29 +100,24 @@ public class WaitCycleTests
     }
 
     [Fact]
-    public void A_train_whose_route_only_crosses_one_block_of_a_ring_counts_towards_its_wait_cycle()
+    public void A_train_that_never_leaves_one_block_of_a_ring_waits_in_none_of_its_steps()
     {
         RailLayoutBuilder builder = Triangle();
         builder.Train("train 1", "L> F", "A", "B").Train("train 2", "L> F", "A", "B");
         ShuttleInsideY(builder, "3");
 
-        TrainRisk risk = Assert.Single(WaitCyclesIn(builder.Build()));
-
-        Assert.Equal(["shuttle 3", "train 1", "train 2"], risk.Trains.Select(train => train.Id).Order(StringComparer.Ordinal));
+        Assert.Empty(WaitCyclesIn(builder.Build()));
     }
 
     [Fact]
-    public void A_longer_cycle_with_enough_trains_is_found_where_the_shortest_cycle_through_each_of_its_steps_has_too_few()
+    public void A_ring_is_a_wait_cycle_once_each_of_its_blocks_has_a_train_of_its_own_waiting_there_for_the_next()
     {
         RailLayoutBuilder builder = Triangle();
-        builder.Train("both ways", "L> F <L", "A", "B", "Y", "A", "Y other way", "B other way", "A other way");
-        ShuttleInsideY(builder, "1");
-        ShuttleInsideY(builder, "2");
-        string[] ring = ["a", "b", "y"];
+        builder.Train("train 1", "L> F", "A", "B").Train("train 2", "L> F", "A", "B").Train("train 3", "L> F", "A", "B");
 
-        Assert.Equal(
-            ["a b y", "a y", "b y"],
-            WaitCyclesIn(builder.Build()).Select(risk => string.Join(' ', risk.Tracks.Select(track => track.Id).Where(ring.Contains).Order(StringComparer.Ordinal))).Order(StringComparer.Ordinal));
+        TrainRisk risk = Assert.Single(WaitCyclesIn(builder.Build()));
+
+        Assert.Equal(["train 1", "train 2", "train 3"], risk.Trains.Select(train => train.Id).Order(StringComparer.Ordinal));
     }
 
     private static RailLayoutBuilder Triangle() => new RailLayoutBuilder()
