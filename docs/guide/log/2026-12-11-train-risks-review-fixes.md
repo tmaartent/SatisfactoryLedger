@@ -1,6 +1,6 @@
 # Review fixes: train risks
 
-The `/code-review` of PR #302 (spec #273, tickets #288–#292) found seven places where the code did not do what the spec and BR-A27 say, and five places to tidy. Each is one commit on `fix/273-review`, merged into `feat/train-risks`.
+The `/code-review` of PR #302 (spec #273, tickets #288–#292) found seven places where the code did not do what the spec and BR-A27 say, and five places to tidy. Each is one commit on `fix/273-review`, merged into `feat/train-risks`. A second review then found two more spec gaps, fixed on `feat/train-risks`.
 
 ## What was built
 
@@ -13,6 +13,11 @@ The `/code-review` of PR #302 (spec #273, tickets #288–#292) found seven place
 - **Each kind's summary is one sentence** (`TrainRiskKinds`), as the spec gives it. The recorded rails answers were written anew from the same documents.
 - **Within a kind, the chosen train's risks follow its route** (`trains-tab.ts`): sorted by where they first lie on the route; a risk on none of its route tracks comes last.
 - **The chosen train's wait cycles are highlighted on the map** (`rail-layer.ts`), in the yellow the Rail design tab uses for a picked risk (#291).
+
+**Fixes from the second review (spec):**
+
+- **A wait cycle never steps across an unpredictable leg** (`WaitCycles.StepsWaited`): the steps join the blocks of legs that follow on, and wrap from the last leg to the first only when the route closes. Before, a gap left by an unpredictable leg was bridged by a step no train makes, which could close a false wait cycle. The head-on test was built on such a gap: its trains docked travelling east with a buffer stop behind them, so the game could never route the way back, and only the step that wrapped round made the wait cycle. It now turns its trains round on a loop at each end.
+- **A train that can't drive itself stands after no path block** (`PathSignalRoom.Of`): the map no longer draws its white and red outline after path blocks, since its risks list only its placement.
 
 **Tidying (standards):**
 
