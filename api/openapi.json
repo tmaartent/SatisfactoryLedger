@@ -5311,6 +5311,7 @@
           "noPath",
           "stationUnreachableWithSignals",
           "invalidLocomotivePlacement",
+          "waitCycle",
           "tooLongAfterPathSignal",
           "passingSidingTooShort"
         ]
@@ -5442,6 +5443,7 @@
         "enum": [
           "train",
           "station",
+          "blocks",
           "signal"
         ]
       },
