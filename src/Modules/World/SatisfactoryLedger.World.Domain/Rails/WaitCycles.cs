@@ -43,16 +43,33 @@ internal static class WaitCycles
     private static HashSet<(Block From, Block Into)> StepsWaited(Route route)
     {
         HashSet<BuildableId> stops = [.. route.Legs.SelectMany(leg => new[] { leg.From.Track, leg.To.Track })];
-        List<Block> places = [];
-        foreach (Block block in route.Legs.SelectMany(leg => leg.Blocks).Where(block => !block.IsPathBlock || block.Tracks.Any(track => stops.Contains(track.Id))))
+        List<List<Block>> runs = [];
+        Leg? previous = null;
+        foreach (Leg leg in route.Legs)
         {
-            if (places.Count == 0 || places[^1] != block)
+            if (previous is null || previous.To != leg.From)
             {
-                places.Add(block);
+                runs.Add([]);
             }
+
+            runs[^1].AddRange(leg.Blocks.Where(block => !block.IsPathBlock || block.Tracks.Any(track => stops.Contains(track.Id))));
+            previous = leg;
         }
 
-        return [.. places.Zip(places.Skip(1).Append(places.FirstOrDefault()!)).Where(step => step.First != step.Second)];
+        bool closes = previous is not null && previous.To == route.Legs[0].From;
+        if (closes && runs.Count > 1)
+        {
+            runs[^1].AddRange(runs[0]);
+            runs.RemoveAt(0);
+        }
+
+        HashSet<(Block From, Block Into)> steps = [.. runs.SelectMany(run => run.Zip(run.Skip(1))).Where(step => step.First != step.Second)];
+        if (closes && runs.Count == 1 && runs[0] is [var first, .., var last] && first != last)
+        {
+            steps.Add((last, first));
+        }
+
+        return steps;
     }
 
     private static IEnumerable<List<Block>> CyclesIn(Dictionary<Block, List<Block>> next)

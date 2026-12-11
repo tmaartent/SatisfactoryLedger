@@ -19,7 +19,7 @@ public class WaitCycleTests
             (TrainRiskSite.Blocks, "east", (string?)null, (string?)null),
             (risk.Site, risk.SitsAt.Id, risk.From?.Name, risk.To?.Name));
         Assert.Equal(["Eastbound", "Westbound"], risk.Trains.Select(train => train.Id).Order(StringComparer.Ordinal));
-        Assert.Equal(["east", "west"], risk.Tracks.Select(track => track.Id).Order(StringComparer.Ordinal));
+        Assert.Equal(["east", "east loop back", "east loop out", "west", "west loop back", "west loop out"], risk.Tracks.Select(track => track.Id).Order(StringComparer.Ordinal));
         Assert.Equal([new DesignRiskNumber("blocks", Count: 2), new DesignRiskNumber("trains", Count: 2)], risk.Numbers);
     }
 
@@ -57,6 +57,23 @@ public class WaitCycleTests
         }
 
         Assert.Equal(waitCycles, WaitCyclesIn(builder.Build()).Count());
+    }
+
+    [Fact]
+    public void A_ring_is_no_wait_cycle_when_the_way_back_round_it_is_an_unpredictable_leg()
+    {
+        string[] tracks = ["a", "b", "c"];
+        RailLayoutBuilder builder = new RailLayoutBuilder().Track("a").Track("b").Track("c").Line(tracks).Join("c", 1, "a", 0)
+            .Signal("s1", SignalKind.Block, "a", "b")
+            .Signal("s2", SignalKind.Block, "b", "c")
+            .Signal("s3", SignalKind.Block, "c", "a")
+            .Station("Depot", "b").Station("Yard", "c");
+        for (int train = 1; train <= 3; train++)
+        {
+            builder.Train($"train {train}", "L> F", "Depot", "Yard", "Dismantled");
+        }
+
+        Assert.Empty(WaitCyclesIn(builder.Build()));
     }
 
     [Fact]
@@ -128,10 +145,13 @@ public class WaitCycleTests
     private static RailLayout HeadOn(Action<RailLayoutBuilder>? build = null)
     {
         RailLayoutBuilder builder = new RailLayoutBuilder().Track("west").Track("east").Line("west", "east")
-            .BufferStop("west stop", "west", 0).BufferStop("east stop", "east", 1)
+            .Track("west loop out").Track("west loop back")
+            .Join("west", 0, "west loop out", 0).Line("west loop out", "west loop back").Join("west loop back", 1, "west", 0)
+            .Track("east loop out").Track("east loop back")
+            .Join("east", 1, "east loop out", 0).Line("east loop out", "east loop back").Join("east loop back", 1, "east", 1)
             .Station("West", "west").Station("East", "east")
-            .Train("Eastbound", "L> F <L", "West", "East")
-            .Train("Westbound", "L> F <L", "East", "West");
+            .Train("Eastbound", "L> F", "West", "East")
+            .Train("Westbound", "L> F", "East", "West");
         build?.Invoke(builder);
         return builder.Build();
     }
