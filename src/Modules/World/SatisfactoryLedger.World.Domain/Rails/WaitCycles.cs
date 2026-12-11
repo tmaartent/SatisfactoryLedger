@@ -27,8 +27,7 @@ internal static class WaitCycles
                     continue;
                 }
 
-                List<(Block From, Block Into)> steps = [.. cycle.Select((block, place) => (block, cycle[(place + 1) % cycle.Count]))];
-                List<Train> waiting = [.. trains.Select(routed => routed.Train).Where(train => steps.Any(stepsOf[train].Contains))];
+                List<Train> waiting = [.. trains.Where(routed => routed.Route.Legs.Any(leg => leg.Blocks.Any(cycle.Contains))).Select(routed => routed.Train)];
                 List<Track> tracks = [.. cycle.SelectMany(block => block.Tracks)];
                 if (waiting.Count < cycle.Count || !reported.Add(string.Join(' ', tracks.Select(track => track.Id.Id).Order(StringComparer.Ordinal))))
                 {
