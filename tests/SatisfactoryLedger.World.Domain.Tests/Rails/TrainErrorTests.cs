@@ -65,6 +65,23 @@ public class TrainErrorTests
         Assert.Empty(TrainRisks.Find(layout).Risks);
     }
 
+    [Fact]
+    public void A_leg_with_two_equal_routes_is_left_unchecked_even_when_signals_turn_both_away()
+    {
+        RailLayout layout = new RailLayoutBuilder()
+            .Track("a").Track("ahead").Track("behind", metres: 100.5).Track("b")
+            .Join("a", 1, "ahead", 0).Join("ahead", 1, "b", 0)
+            .Join("a", 0, "behind", 1).Join("behind", 0, "b", 0)
+            .Signal("turned round ahead", SignalKind.Block, "b", "ahead")
+            .Signal("turned round behind", SignalKind.Block, "b", "behind")
+            .Station("Copper Hill", "a").Station("Coal Mine", "b")
+            .Train("Coal Express", "L> F <L", "Copper Hill", "Coal Mine")
+            .Build();
+
+        Assert.Contains(layout.RouteOf(Assert.Single(layout.Trains)).Unpredictable, leg => leg.To?.Name == "Coal Mine" && leg.Why == LegProblem.EqualRoutes);
+        Assert.Empty(Of(layout, TrainRiskKind.StationUnreachableWithSignals));
+    }
+
     [Theory]
     [InlineData("F L>")]
     [InlineData("<L F")]
