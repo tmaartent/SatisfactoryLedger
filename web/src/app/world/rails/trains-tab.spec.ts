@@ -42,6 +42,7 @@ const train = (
   unpredictableLegs,
   risks: [],
   riskCount: 0,
+  afterPathBlocks: [],
 });
 
 const stop = (name: string) => ({ station: name.toLowerCase(), name });
@@ -134,7 +135,7 @@ const oreRun: TrainResponse = {
 @Component({
   imports: [TrainsTab],
   template: `<app-trains-tab
-    [trains]="trains"
+    [trains]="trains()"
     [tracks]="tracks"
     [riskKinds]="riskKinds()"
     [focus]="focus()"
@@ -142,7 +143,7 @@ const oreRun: TrainResponse = {
   />`,
 })
 class Host {
-  readonly trains = [coalExpress, shunter, shuttle, ghostRun, nameless, oreRun];
+  readonly trains = signal([coalExpress, shunter, shuttle, ghostRun, nameless, oreRun]);
   readonly riskKinds = signal(riskKinds());
   readonly tracks = tracks;
   readonly chosen = signal<string | null>(null);
@@ -389,6 +390,34 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
       'Station unreachable with signals · Coal Mine → Copper Hill · Train station at 1,200, -350',
     ]);
     expect(element.querySelector<HTMLElement>('.risks li')?.title).toBe('No path, in a line.');
+  });
+
+  it('names the signal a risk sits at, with its numbers', async () => {
+    const { pick, element, fixture } = await render();
+    const tooLong: TrainRiskResponse = {
+      ...riskAt('tooLongAfterPathSignal', 'Copper Hill', 'Coal Mine', 't5'),
+      site: 'signal',
+      sitsAt: 'out of junction',
+      numbers: [
+        { name: 'train length', value: 64, unit: 'm' },
+        { name: 'room', value: 40, unit: 'm' },
+      ],
+    };
+    fixture.componentInstance.riskKinds.set([
+      ...riskKinds(),
+      { ...riskKinds()[0], kind: 'tooLongAfterPathSignal', title: 'Too long after a path signal' },
+    ]);
+    fixture.componentInstance.trains.update((trains) => [
+      ...trains.slice(0, 5),
+      { ...oreRun, risks: [tooLong], riskCount: 1 },
+    ]);
+    await fixture.whenStable();
+
+    await pick('Ore Run');
+
+    expect(element.querySelector('.risks li')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Too long after a path signal · Copper Hill → Coal Mine · Signal at 1,200, -350 · train length: 64 m · room: 40 m',
+    );
   });
 
   it('says a chosen train with no risks has none', async () => {
