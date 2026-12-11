@@ -78,7 +78,7 @@ internal static class SnapshotRails
             [.. layout.Switches.Select(junction => new SwitchResponse(Answered(layout.PlaceOf(junction.End).At), junction.Branches.Count))],
             [
                 .. layout.Trains
-                    .Select(train => (Train: train, Route: layout.RouteOf(train)))
+                    .Select(train => (Train: train, Route: layout.RouteOf(train), Risks: risks.Of(train).ToList()))
                     .Select(train => new TrainResponse(
                         train.Train.Id.Id,
                         train.Train.Name,
@@ -99,8 +99,8 @@ internal static class SnapshotRails
                                 leg.To is null ? null : StopAt(leg.To),
                                 leg.Why)),
                         ],
-                        [.. risks.Of(train.Train).Select(RiskOf)],
-                        risks.Of(train.Train).Count(),
+                        [.. train.Risks.Select(RiskOf)],
+                        train.Risks.Count,
                         [.. PathSignalRoom.Of(layout, train.Train, train.Route).Select(StandingOf)])),
             ],
             KindsOf(risks));
@@ -114,7 +114,7 @@ internal static class SnapshotRails
         risk.Site,
         risk.SitsAt.Id,
         [.. risk.Tracks.Select(track => track.Id)],
-        risk.Place is { } place ? new DesignRiskPosition(Math.Round(place.X, DecimalsOfACentimetre), Math.Round(place.Y, DecimalsOfACentimetre), Math.Round(place.Z, DecimalsOfACentimetre)) : null,
+        SnapshotRailDesignRisks.PositionOf(risk.Place),
         [.. risk.Numbers.Select(SnapshotDesignRisks.NumberOf)],
         [.. risk.HeldUp.Select(train => train.Id)]);
 
