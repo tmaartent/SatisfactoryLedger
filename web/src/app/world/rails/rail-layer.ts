@@ -130,16 +130,7 @@ export class RailLayer {
     const lines = rails.tracks
       .filter((track) => highlighted.has(track.id))
       .map((track) => sampleCurve(track.curve, fromMetres));
-    for (const line of lines)
-      L.polyline(line, {
-        pane: Pane,
-        renderer: this.renderer,
-        color: PickedRiskColour,
-        weight: PickedRiskWeight,
-        opacity: 0.8,
-        interactive: false,
-        className: 'picked-risk',
-      }).addTo(this.picked);
+    for (const line of lines) this.drawPicked(line, 'picked-risk', this.picked);
     const picked = new Set(risk.signals);
     const signals = rails.signals.filter((signal) => picked.has(signal.id));
     for (const signal of signals)
@@ -187,6 +178,11 @@ export class RailLayer {
       for (const track of rails.tracks.filter((track) => onRoute.has(track.id)))
         this.drawRouteOutline(track, trainColour(chosen));
       const byId = new Map(rails.tracks.map((track) => [track.id, track]));
+      const inWaitCycles = new Set(
+        train.risks.filter((risk) => risk.kind === 'waitCycle').flatMap((risk) => risk.tracks),
+      );
+      for (const track of rails.tracks.filter((track) => inWaitCycles.has(track.id)))
+        this.drawPicked(sampleCurve(track.curve, fromMetres), 'wait-cycle', this.tracks);
       for (const standing of train.afterPathBlocks) {
         this.drawRouteStretches(byId, standing.stands, StandsColour, 'route-stands');
         this.drawRouteStretches(byId, standing.tail, TailColour, 'route-tail');
@@ -212,6 +208,18 @@ export class RailLayer {
     if (!this.map || !this.map.hasLayer(this.tracks)) return;
     if (this.map.getZoom() >= CloseUpFromZoom) this.closeUp.addTo(this.map);
     else this.closeUp.remove();
+  }
+
+  private drawPicked(line: L.LatLngExpression[], className: string, group: L.LayerGroup): void {
+    L.polyline(line, {
+      pane: Pane,
+      renderer: this.renderer,
+      color: PickedRiskColour,
+      weight: PickedRiskWeight,
+      opacity: 0.8,
+      interactive: false,
+      className,
+    }).addTo(group);
   }
 
   private drawRouteOutline(track: TrackResponse, colour: string): void {

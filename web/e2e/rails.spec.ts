@@ -425,6 +425,8 @@ const routeStands = (page: Page) => page.locator('.leaflet-rails-pane path.route
 
 const routeTail = (page: Page) => page.locator('.leaflet-rails-pane path.route-tail');
 
+const waitCycleOnTheMap = (page: Page) => page.locator('.leaflet-rails-pane path.wait-cycle');
+
 const offRoute = (page: Page) => page.locator('.leaflet-rails-pane path.track.off-route');
 
 const routeWindow = (page: Page) => trainsTab(page).locator('.route-window');
@@ -564,7 +566,7 @@ test.describe('the rail layer on the world map', () => {
     await expect(marker(page, 'switch')).toHaveCount(0);
   });
 
-  test('lists every train in the Trains tab; a chosen one shows its vehicles to scale and facing, its length, whether it is two-headed, its stops or that it has no route, the legs not predicted, its route on the map in its colour with numbered stops, and a window of 11 blocks of its route that clicking the route centres', async ({
+  test('lists every train in the Trains tab; a chosen one shows its vehicles to scale and facing, its length, whether it is two-headed, its stops or that it has no route, the legs not predicted, its risks by kind and along its route, its route on the map in its colour with numbered stops and the blocks of its wait cycles highlighted, and a window of 11 blocks of its route that clicking the route centres', async ({
     page,
   }) => {
     await withTrains(page);
@@ -639,11 +641,20 @@ test.describe('the rail layer on the world map', () => {
     expect(new Set(insideTheOutline)).toEqual(new Set(['#42a5f5']));
     await expect(routeStops(page)).toHaveText(['1', '2', '3']);
     await expect(routeStops(page).first()).toHaveAttribute('title', 'Stop 1: Timmersdala');
+    await expect(waitCycleOnTheMap(page)).toHaveCount(3);
+    expect(
+      new Set(
+        await waitCycleOnTheMap(page).evaluateAll((paths) =>
+          paths.map((path) => path.getAttribute('stroke')),
+        ),
+      ),
+    ).toEqual(new Set(['#ffeb3b']));
 
     const fluidExpress = trainsTab(page).getByRole('radio').filter({ hasText: 'Fluid Express' });
     await fluidExpress.click();
     await expect(routeOutline(page)).toHaveCount(0);
     await expect(routeStops(page)).toHaveCount(0);
+    await expect(waitCycleOnTheMap(page)).toHaveCount(0);
     await expect(offRoute(page)).toHaveCount(0);
 
     const longHaul = trainsTab(page).getByRole('radio').filter({ hasText: 'Long Haul' });
