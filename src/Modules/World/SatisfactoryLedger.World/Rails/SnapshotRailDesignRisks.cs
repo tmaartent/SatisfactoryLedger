@@ -21,12 +21,7 @@ internal static class SnapshotRailDesignRisks
                     risk.SitsAt.Id,
                     [.. risk.Tracks.Select(track => track.Id)],
                     [.. risk.SignalsInError.Select(signal => signal.Id)],
-                    risk.Place is { } place
-                        ? new DesignRiskPosition(
-                            Math.Round(place.X, DecimalsOfACentimetre),
-                            Math.Round(place.Y, DecimalsOfACentimetre),
-                            Math.Round(place.Z, DecimalsOfACentimetre))
-                        : null,
+                    PositionOf(risk.Place),
                     [.. risk.Numbers.Select(SnapshotDesignRisks.NumberOf)],
                     risk.Unused,
                     risk.Trains,
@@ -50,4 +45,8 @@ internal static class SnapshotRailDesignRisks
                 }),
             ]);
     }
+
+    internal static DesignRiskPosition? PositionOf(PointInMetres? place) => place is { } at
+        ? new DesignRiskPosition(Math.Round(at.X, DecimalsOfACentimetre), Math.Round(at.Y, DecimalsOfACentimetre), Math.Round(at.Z, DecimalsOfACentimetre))
+        : null;
 }

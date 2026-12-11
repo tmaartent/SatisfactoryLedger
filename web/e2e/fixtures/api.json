@@ -21350,7 +21350,7 @@
           {
             "kind": "noPath",
             "title": "No path",
-            "summary": "\"No path\" / \"Station unreachable\": no track leads from the stop before to this stop the way the train can drive, so it stops. A train with one locomotive can't turn round at a dead-end station. Join the track, add a turning loop, or put a second locomotive at the other end, facing out.",
+            "summary": "\"No path\" / \"Station unreachable\": no track leads from the stop before to this stop the way the train can drive, as for a train with one locomotive at a dead-end station.",
             "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
             "order": "trainErrors",
@@ -21360,7 +21360,7 @@
           {
             "kind": "stationUnreachableWithSignals",
             "title": "Station unreachable with signals",
-            "summary": "\"Station unreachable with signals\": the only way to this stop passes a signal from behind, which a train may not do. Turn that signal round, or make it two-way.",
+            "summary": "\"Station unreachable with signals\": the only way to this stop passes a signal from behind, which a train may not do.",
             "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
             "order": "trainErrors",
@@ -21370,7 +21370,7 @@
           {
             "kind": "invalidLocomotivePlacement",
             "title": "Invalid locomotive placement",
-            "summary": "\"Invalid locomotive placement\": neither end of the train is a locomotive facing away from the rest of it, so it can't drive itself. Put a locomotive at the front, facing forwards.",
+            "summary": "\"Invalid locomotive placement\": neither end of the train is a locomotive facing away from the rest of it, so it can't drive itself.",
             "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
             "order": "trainErrors",
@@ -21380,7 +21380,7 @@
           {
             "kind": "waitCycle",
             "title": "Wait cycle",
-            "summary": "These blocks lead from each into the next and back to the first, and at least as many trains drive through them as there are blocks: two trains meeting head-on, a ring filled with trains, or trains waiting in a circle across junctions. Once each block holds one, every train waits for the block ahead and none can move. Give the trains other routes, add a passing siding, or split the blocks with path signals.",
+            "summary": "These blocks lead each into the next and back to the first, with at least as many trains' routes on them as there are blocks, so once each block holds a train, every train waits for the block ahead for ever.",
             "source": "Satisfactory Wiki, Train Signals: Advanced description",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Advanced_description",
             "order": "canLock",
@@ -21390,7 +21390,7 @@
           {
             "kind": "tooLongAfterPathSignal",
             "title": "Too long after a path signal",
-            "summary": "The room from the block signal that ends the path blocks to the next place the train may stop is shorter than the train: stopped there, its tail stays in the junction and holds every train that needs it. Lengthen that block, or move the next signal further on.",
+            "summary": "The room after the block signal that ends the path blocks is shorter than the train, so stopped there its tail holds the junction for every train that needs it.",
             "source": "Satisfactory Wiki, Train Signals: Path Signal",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Path_Signal",
             "order": "canLock",
@@ -21400,7 +21400,7 @@
           {
             "kind": "passingSidingTooShort",
             "title": "Passing siding too short",
-            "summary": "The room through the passing siding, from its entry to its exit signal, is shorter than the train: waiting there, its tail holds the single track the oncoming train needs. Lengthen the siding.",
+            "summary": "The room in the passing siding is shorter than the train, so waiting there its tail holds the single track the oncoming train needs.",
             "source": "Satisfactory Wiki, Train Signals: Tracks",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Tracks",
             "order": "canLock",
@@ -21410,7 +21410,7 @@
           {
             "kind": "longerThanItsPlatforms",
             "title": "Longer than its platforms",
-            "summary": "The train is longer than the train station and its platforms together, so it can't stand at them whole: wagons past the platforms aren't loaded or unloaded, and its tail may stand out over the track behind. Add platforms, or shorten the train.",
+            "summary": "The train is longer than the train station and its platforms together, so the wagons past them aren't loaded or unloaded.",
             "source": "Satisfactory Wiki, Train Station",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Usage",
             "order": "worksBadly",
@@ -21420,7 +21420,7 @@
           {
             "kind": "trainStationOnAThroughLine",
             "title": "Train station on a through line",
-            "summary": "Other trains' routes pass through this train station, so they wait behind a train while it loads or unloads here. Move the station onto a siding off the line.",
+            "summary": "Other trains' routes pass through this train station, so they wait behind a train while it loads or unloads here.",
             "source": "Satisfactory Wiki, Train Station",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Usage",
             "order": "minor",
@@ -90155,7 +90155,7 @@
           {
             "kind": "noPath",
             "title": "No path",
-            "summary": "\"No path\" / \"Station unreachable\": no track leads from the stop before to this stop the way the train can drive, so it stops. A train with one locomotive can't turn round at a dead-end station. Join the track, add a turning loop, or put a second locomotive at the other end, facing out.",
+            "summary": "\"No path\" / \"Station unreachable\": no track leads from the stop before to this stop the way the train can drive, as for a train with one locomotive at a dead-end station.",
             "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
             "order": "trainErrors",
@@ -90165,7 +90165,7 @@
           {
             "kind": "stationUnreachableWithSignals",
             "title": "Station unreachable with signals",
-            "summary": "\"Station unreachable with signals\": the only way to this stop passes a signal from behind, which a train may not do. Turn that signal round, or make it two-way.",
+            "summary": "\"Station unreachable with signals\": the only way to this stop passes a signal from behind, which a train may not do.",
             "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
             "order": "trainErrors",
@@ -90175,7 +90175,7 @@
           {
             "kind": "invalidLocomotivePlacement",
             "title": "Invalid locomotive placement",
-            "summary": "\"Invalid locomotive placement\": neither end of the train is a locomotive facing away from the rest of it, so it can't drive itself. Put a locomotive at the front, facing forwards.",
+            "summary": "\"Invalid locomotive placement\": neither end of the train is a locomotive facing away from the rest of it, so it can't drive itself.",
             "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
             "order": "trainErrors",
@@ -90185,7 +90185,7 @@
           {
             "kind": "waitCycle",
             "title": "Wait cycle",
-            "summary": "These blocks lead from each into the next and back to the first, and at least as many trains drive through them as there are blocks: two trains meeting head-on, a ring filled with trains, or trains waiting in a circle across junctions. Once each block holds one, every train waits for the block ahead and none can move. Give the trains other routes, add a passing siding, or split the blocks with path signals.",
+            "summary": "These blocks lead each into the next and back to the first, with at least as many trains' routes on them as there are blocks, so once each block holds a train, every train waits for the block ahead for ever.",
             "source": "Satisfactory Wiki, Train Signals: Advanced description",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Advanced_description",
             "order": "canLock",
@@ -90195,7 +90195,7 @@
           {
             "kind": "tooLongAfterPathSignal",
             "title": "Too long after a path signal",
-            "summary": "The room from the block signal that ends the path blocks to the next place the train may stop is shorter than the train: stopped there, its tail stays in the junction and holds every train that needs it. Lengthen that block, or move the next signal further on.",
+            "summary": "The room after the block signal that ends the path blocks is shorter than the train, so stopped there its tail holds the junction for every train that needs it.",
             "source": "Satisfactory Wiki, Train Signals: Path Signal",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Path_Signal",
             "order": "canLock",
@@ -90205,7 +90205,7 @@
           {
             "kind": "passingSidingTooShort",
             "title": "Passing siding too short",
-            "summary": "The room through the passing siding, from its entry to its exit signal, is shorter than the train: waiting there, its tail holds the single track the oncoming train needs. Lengthen the siding.",
+            "summary": "The room in the passing siding is shorter than the train, so waiting there its tail holds the single track the oncoming train needs.",
             "source": "Satisfactory Wiki, Train Signals: Tracks",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Tracks",
             "order": "canLock",
@@ -90215,7 +90215,7 @@
           {
             "kind": "longerThanItsPlatforms",
             "title": "Longer than its platforms",
-            "summary": "The train is longer than the train station and its platforms together, so it can't stand at them whole: wagons past the platforms aren't loaded or unloaded, and its tail may stand out over the track behind. Add platforms, or shorten the train.",
+            "summary": "The train is longer than the train station and its platforms together, so the wagons past them aren't loaded or unloaded.",
             "source": "Satisfactory Wiki, Train Station",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Usage",
             "order": "worksBadly",
@@ -90225,7 +90225,7 @@
           {
             "kind": "trainStationOnAThroughLine",
             "title": "Train station on a through line",
-            "summary": "Other trains' routes pass through this train station, so they wait behind a train while it loads or unloads here. Move the station onto a siding off the line.",
+            "summary": "Other trains' routes pass through this train station, so they wait behind a train while it loads or unloads here.",
             "source": "Satisfactory Wiki, Train Station",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Usage",
             "order": "minor",

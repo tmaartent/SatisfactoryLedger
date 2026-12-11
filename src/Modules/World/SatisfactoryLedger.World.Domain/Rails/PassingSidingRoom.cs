@@ -41,21 +41,8 @@ internal static class PassingSidingRoom
                         continue;
                     }
 
-                    int first = step;
-                    while (first < beyond && routeSteps.PassedInto(steps, first) is null)
-                    {
-                        first++;
-                    }
-
-                    if (first == beyond)
-                    {
-                        continue;
-                    }
-
-                    Signal signal = routeSteps.PassedInto(steps, first)!;
-                    List<Track> room = [.. steps.Skip(first).Take(routeSteps.LastOfRoom(steps, first) - first + 1).Select(entered => entered.Track)];
-                    double roomMetres = room.Sum(track => track.LengthMetres);
-                    if (roomMetres < train.LengthMetres)
+                    Room? room = Enumerable.Range(step, beyond - step).Select(entered => routeSteps.RoomAfter(steps, entered)).FirstOrDefault(found => found is not null);
+                    if (room is not null && room.Metres < train.LengthMetres)
                     {
                         yield return new TrainRisk(
                             TrainRiskKind.PassingSidingTooShort,
@@ -63,10 +50,10 @@ internal static class PassingSidingRoom
                             leg.From,
                             leg.To,
                             TrainRiskSite.Signal,
-                            signal.Id,
-                            [.. room.Select(track => track.Id)],
-                            [new DesignRiskNumber("train length", Metres: train.LengthMetres), new DesignRiskNumber("room", Metres: roomMetres)],
-                            signal.StandsAt ?? layout.PlaceOf(steps[first].Entered).At);
+                            room.Signal.Id,
+                            [.. room.Tracks.Select(track => track.Id)],
+                            [new DesignRiskNumber("train length", Metres: train.LengthMetres), new DesignRiskNumber("room", Metres: room.Metres)],
+                            room.Place);
                     }
                 }
             }

@@ -2,18 +2,18 @@ namespace SatisfactoryLedger.World.Domain.Rails;
 
 internal sealed class RouteSteps
 {
+    private readonly RailLayout layout;
+
     private readonly Dictionary<(TrackEnd Leaving, TrackEnd Entering), Signal> passedForwards;
 
     public RouteSteps(RailLayout layout)
     {
-        Layout = layout;
+        this.layout = layout;
         passedForwards = Signalling.OnTrack(layout)
             .SelectMany(signal => signal.Guarded.SelectMany(guarded => signal.Observed.Select(observed => (Key: (guarded, observed), Signal: signal))))
             .GroupBy(entry => entry.Key)
             .ToDictionary(group => group.Key, group => group.First().Signal);
     }
-
-    public RailLayout Layout { get; }
 
     public IReadOnlyList<RouteStep> Along(Leg leg)
     {
@@ -27,47 +27,53 @@ internal sealed class RouteSteps
         return steps;
     }
 
-    public Signal? PassedInto(IReadOnlyList<RouteStep> steps, int step) =>
-        step > 0 ? passedForwards.GetValueOrDefault((steps[step - 1].Left, steps[step].Entered)) : null;
-
-    public int LastOfRoom(IReadOnlyList<RouteStep> steps, int step)
+    public Room? RoomAfter(IReadOnlyList<RouteStep> steps, int step)
     {
+        if (PassedInto(steps, step) is not { } signal)
+        {
+            return null;
+        }
+
         int last = step;
         while (last + 1 < steps.Count && PassedInto(steps, last + 1) is null)
         {
             last++;
         }
 
-        return last;
+        List<Track> tracks = [.. steps.Skip(step).Take(last - step + 1).Select(entered => entered.Track)];
+        return new Room(signal, signal.StandsAt ?? layout.PlaceOf(steps[step].Entered).At, tracks, tracks.Sum(track => track.LengthMetres), last);
     }
 
-    public static List<RouteStretch> Back(IReadOnlyList<RouteStep> steps, int step, double at, double metres)
+    public static List<TrackSpan> Back(IReadOnlyList<RouteStep> steps, int step, double metres)
     {
-        List<RouteStretch> stretches = [];
+        List<TrackSpan> spans = [];
         for (int k = step; k >= 0 && metres > 0; k--)
         {
-            double until = k == step ? at : steps[k].Track.LengthMetres;
+            double until = steps[k].Track.LengthMetres;
             double taken = Math.Min(until, metres);
-            stretches.Add(steps[k].Stretch(until - taken, until));
+            spans.Add(steps[k].Span(until - taken, until));
             metres -= taken;
         }
 
-        return stretches;
+        return spans;
     }
+
+    private Signal? PassedInto(IReadOnlyList<RouteStep> steps, int step) =>
+        step > 0 ? passedForwards.GetValueOrDefault((steps[step - 1].Left, steps[step].Entered)) : null;
 
     private TrackEnd FirstEntered(Leg leg)
     {
-        TrackEnd entry = Layout.EntryOf(leg.From);
+        TrackEnd entry = layout.EntryOf(leg.From);
         if (leg.Tracks.Count < 2)
         {
             return entry;
         }
 
         BuildableId next = leg.Tracks[1].Id;
-        return Layout.JoinedTo(entry.Opposite).Any(end => end.Track == next) ? entry : entry.Opposite;
+        return layout.JoinedTo(entry.Opposite).Any(end => end.Track == next) ? entry : entry.Opposite;
     }
 
     private TrackEnd EnteredAfter(RouteStep before, Track track) =>
-        Layout.JoinedTo(before.Left).FirstOrDefault(end => end.Track == track.Id)
-        ?? TrackEnd.BothOf(track.Id).First(end => Layout.JoinedTo(end).Any(joined => joined.Track == before.Track.Id));
+        layout.JoinedTo(before.Left).FirstOrDefault(end => end.Track == track.Id)
+        ?? TrackEnd.BothOf(track.Id).First(end => layout.JoinedTo(end).Any(joined => joined.Track == before.Track.Id));
 }

@@ -4,7 +4,7 @@ import { BufferStopResponse } from '../../api/models/buffer-stop-response';
 import { PlatformResponse } from '../../api/models/platform-response';
 import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
 import { RailsResponse } from '../../api/models/rails-response';
-import { RouteStretchResponse } from '../../api/models/route-stretch-response';
+import { TrackSpanResponse } from '../../api/models/track-span-response';
 import { SignalResponse } from '../../api/models/signal-response';
 import { StationResponse } from '../../api/models/station-response';
 import { SwitchResponse } from '../../api/models/switch-response';
@@ -12,7 +12,7 @@ import { TrackResponse } from '../../api/models/track-response';
 import { TrainResponse } from '../../api/models/train-response';
 import { Position } from '../../shared/display';
 import { escapeHtml, sampleCurve } from '../map/map-model';
-import { stretchLine } from './route-stretch';
+import { spanLine } from './track-span';
 import { trainName } from './train-name';
 
 export const blockColours = [
@@ -130,16 +130,7 @@ export class RailLayer {
     const lines = rails.tracks
       .filter((track) => highlighted.has(track.id))
       .map((track) => sampleCurve(track.curve, fromMetres));
-    for (const line of lines)
-      L.polyline(line, {
-        pane: Pane,
-        renderer: this.renderer,
-        color: PickedRiskColour,
-        weight: PickedRiskWeight,
-        opacity: 0.8,
-        interactive: false,
-        className: 'picked-risk',
-      }).addTo(this.picked);
+    for (const line of lines) this.drawPicked(line, 'picked-risk', this.picked);
     const picked = new Set(risk.signals);
     const signals = rails.signals.filter((signal) => picked.has(signal.id));
     for (const signal of signals)
@@ -187,9 +178,14 @@ export class RailLayer {
       for (const track of rails.tracks.filter((track) => onRoute.has(track.id)))
         this.drawRouteOutline(track, trainColour(chosen));
       const byId = new Map(rails.tracks.map((track) => [track.id, track]));
+      const inWaitCycles = new Set(
+        train.risks.filter((risk) => risk.kind === 'waitCycle').flatMap((risk) => risk.tracks),
+      );
+      for (const track of rails.tracks.filter((track) => inWaitCycles.has(track.id)))
+        this.drawPicked(sampleCurve(track.curve, fromMetres), 'wait-cycle', this.tracks);
       for (const standing of train.afterPathBlocks) {
-        this.drawRouteStretches(byId, standing.stands, StandsColour, 'route-stands');
-        this.drawRouteStretches(byId, standing.tail, TailColour, 'route-tail');
+        this.drawSpans(byId, standing.stands, StandsColour, 'route-stands');
+        this.drawSpans(byId, standing.tail, TailColour, 'route-tail');
       }
     }
     for (const station of rails.stations) this.drawStation(station);
@@ -214,6 +210,18 @@ export class RailLayer {
     else this.closeUp.remove();
   }
 
+  private drawPicked(line: L.LatLngExpression[], className: string, group: L.LayerGroup): void {
+    L.polyline(line, {
+      pane: Pane,
+      renderer: this.renderer,
+      color: PickedRiskColour,
+      weight: PickedRiskWeight,
+      opacity: 0.8,
+      interactive: false,
+      className,
+    }).addTo(group);
+  }
+
   private drawRouteOutline(track: TrackResponse, colour: string): void {
     L.polyline(sampleCurve(track.curve, fromMetres), {
       pane: Pane,
@@ -226,17 +234,17 @@ export class RailLayer {
     }).addTo(this.tracks);
   }
 
-  private drawRouteStretches(
+  private drawSpans(
     tracks: ReadonlyMap<string, TrackResponse>,
-    stretches: RouteStretchResponse[],
+    spans: TrackSpanResponse[],
     colour: string,
     className: string,
   ): void {
-    for (const stretch of stretches) {
-      const track = tracks.get(stretch.track);
+    for (const span of spans) {
+      const track = tracks.get(span.track);
       if (!track) continue;
       const line = sampleCurve(track.curve, fromMetres);
-      L.polyline(stretchLine(line, track.lengthMetres, stretch.from, stretch.to), {
+      L.polyline(spanLine(line, track.lengthMetres, span.from, span.to), {
         pane: Pane,
         renderer: this.renderer,
         color: colour,

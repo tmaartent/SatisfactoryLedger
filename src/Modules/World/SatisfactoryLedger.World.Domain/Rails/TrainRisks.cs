@@ -13,13 +13,14 @@ public static class TrainRisks
                 .Where(train => train.Timetable.Count > 1)
                 .Select(train => new RoutedTrain(train, layout.RouteOf(train))),
         ];
+        List<RoutedTrain> driving = [.. routed.Where(train => TrainErrors.CanDriveItself(train.Train))];
         return new TrainRiskReport(
             [
                 .. TrainErrors.Of(layout, routed)
-                    .Concat(WaitCycles.Of(layout, routed))
-                    .Concat(PathSignalRoom.Risks(layout, routed))
-                    .Concat(PassingSidingRoom.Risks(layout, routed))
-                    .Concat(StopRisks.Of(layout, routed))
+                    .Concat(WaitCycles.Of(layout, driving))
+                    .Concat(PathSignalRoom.Risks(layout, driving))
+                    .Concat(PassingSidingRoom.Risks(layout, driving))
+                    .Concat(StopRisks.Of(layout, driving))
                     .OrderBy(risk => rank[risk.Kind]),
             ],
             new Dictionary<TrainRiskKind, string>());

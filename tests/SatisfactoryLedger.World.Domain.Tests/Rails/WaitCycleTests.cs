@@ -76,11 +76,54 @@ public class WaitCycleTests
                 .Train($"train {train}", "L> F", $"P{train}", $"Q{train}");
         }
 
-        TrainRisk risk = Assert.Single(WaitCyclesIn(builder.Build()));
+        TrainRisk risk = Assert.Single(WaitCyclesIn(builder.Build()), risk => risk.Tracks.Count == 3);
 
         Assert.Equal(["train 1", "train 2", "train 3"], risk.Trains.Select(train => train.Id).Order(StringComparer.Ordinal));
         Assert.Equal(["x", "y", "z"], risk.Tracks.Select(track => track.Id).Order(StringComparer.Ordinal));
     }
+
+    [Fact]
+    public void A_train_whose_route_only_crosses_one_block_of_a_ring_counts_towards_its_wait_cycle()
+    {
+        RailLayoutBuilder builder = Triangle();
+        builder.Train("train 1", "L> F", "A", "B").Train("train 2", "L> F", "A", "B");
+        ShuttleInsideY(builder, "3");
+
+        TrainRisk risk = Assert.Single(WaitCyclesIn(builder.Build()));
+
+        Assert.Equal(["shuttle 3", "train 1", "train 2"], risk.Trains.Select(train => train.Id).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void A_longer_cycle_with_enough_trains_is_found_where_the_shortest_cycle_through_each_of_its_steps_has_too_few()
+    {
+        RailLayoutBuilder builder = Triangle();
+        builder.Train("both ways", "L> F <L", "A", "B", "Y", "A", "Y other way", "B other way", "A other way");
+        ShuttleInsideY(builder, "1");
+        ShuttleInsideY(builder, "2");
+        string[] ring = ["a", "b", "y"];
+
+        Assert.Equal(
+            ["a b y", "a y", "b y"],
+            WaitCyclesIn(builder.Build()).Select(risk => string.Join(' ', risk.Tracks.Select(track => track.Id).Where(ring.Contains).Order(StringComparer.Ordinal))).Order(StringComparer.Ordinal));
+    }
+
+    private static RailLayoutBuilder Triangle() => new RailLayoutBuilder()
+        .Track("a").Track("a other way").Track("b").Track("b other way").Track("y").Track("y other way")
+        .Join("a", 1, "a other way", 1).Join("a other way", 0, "b", 0)
+        .Join("b", 1, "b other way", 1).Join("b other way", 0, "y", 0)
+        .Join("y", 1, "y other way", 1).Join("y other way", 0, "a", 0)
+        .Signal("a-b", SignalKind.Block, "a other way", "b")
+        .Signal("b-y", SignalKind.Block, "b other way", "y")
+        .Signal("y-a", SignalKind.Block, "y other way", "a")
+        .Station("A", "a").Station("B", "b").Station("Y", "y")
+        .Station("A other way", "a other way").Station("B other way", "b other way").Station("Y other way", "y other way");
+
+    private static void ShuttleInsideY(RailLayoutBuilder builder, string name) => builder
+        .Track($"{name} out", 1000).Track($"{name} back", 1000)
+        .Join("y", 1, $"{name} out", 0).Line($"{name} out", $"{name} back").Join($"{name} back", 1, $"{name} out", 0)
+        .Station($"P{name}", $"{name} out").Station($"Q{name}", $"{name} back")
+        .Train($"shuttle {name}", "L> F", $"P{name}", $"Q{name}");
 
     private static RailLayout HeadOn(Action<RailLayoutBuilder>? build = null)
     {

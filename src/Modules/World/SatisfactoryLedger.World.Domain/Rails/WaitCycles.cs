@@ -6,9 +6,8 @@ internal static class WaitCycles
 {
     public static IEnumerable<TrainRisk> Of(RailLayout layout, IReadOnlyList<RoutedTrain> trains)
     {
-        Dictionary<Train, HashSet<(Block From, Block Into)>> stepsOf = trains.ToDictionary(routed => routed.Train, routed => StepsWaited(routed.Route));
         Dictionary<Block, List<Block>> next = [];
-        foreach ((Block from, Block into) in stepsOf.Values.SelectMany(steps => steps))
+        foreach ((Block from, Block into) in trains.SelectMany(routed => StepsWaited(routed.Route)))
         {
             List<Block> after = next.TryGetValue(from, out List<Block>? known) ? known : next[from] = [];
             if (!after.Contains(into))
@@ -18,35 +17,26 @@ internal static class WaitCycles
         }
 
         HashSet<string> reported = [];
-        foreach ((Block from, List<Block> after) in next)
+        foreach (List<Block> cycle in CyclesIn(next))
         {
-            foreach (Block into in after)
+            List<Train> waiting = [.. trains.Where(routed => routed.Route.Legs.Any(leg => leg.Blocks.Any(cycle.Contains))).Select(routed => routed.Train)];
+            List<Track> tracks = [.. cycle.SelectMany(block => block.Tracks)];
+            if (waiting.Count < cycle.Count || !reported.Add(string.Join(' ', tracks.Select(track => track.Id.Id).Order(StringComparer.Ordinal))))
             {
-                if (ShortestWay(next, into, from) is not { } cycle)
-                {
-                    continue;
-                }
-
-                List<(Block From, Block Into)> steps = [.. cycle.Select((block, place) => (block, cycle[(place + 1) % cycle.Count]))];
-                List<Train> waiting = [.. trains.Select(routed => routed.Train).Where(train => steps.Any(stepsOf[train].Contains))];
-                List<Track> tracks = [.. cycle.SelectMany(block => block.Tracks)];
-                if (waiting.Count < cycle.Count || !reported.Add(string.Join(' ', tracks.Select(track => track.Id.Id).Order(StringComparer.Ordinal))))
-                {
-                    continue;
-                }
-
-                Track first = tracks.MinBy(track => track.Id.Id, StringComparer.Ordinal)!;
-                yield return new TrainRisk(
-                    TrainRiskKind.WaitCycle,
-                    [.. waiting.Select(train => train.Id)],
-                    null,
-                    null,
-                    TrainRiskSite.Blocks,
-                    first.Id,
-                    [.. tracks.Select(track => track.Id)],
-                    [new DesignRiskNumber("blocks", Count: cycle.Count), new DesignRiskNumber("trains", Count: waiting.Count)],
-                    layout.PlaceOf(new TrackEnd(first.Id, 0)).At);
+                continue;
             }
+
+            Track first = tracks.MinBy(track => track.Id.Id, StringComparer.Ordinal)!;
+            yield return new TrainRisk(
+                TrainRiskKind.WaitCycle,
+                [.. waiting.Select(train => train.Id)],
+                null,
+                null,
+                TrainRiskSite.Blocks,
+                first.Id,
+                [.. tracks.Select(track => track.Id)],
+                [new DesignRiskNumber("blocks", Count: cycle.Count), new DesignRiskNumber("trains", Count: waiting.Count)],
+                layout.PlaceOf(new TrackEnd(first.Id, 0)).At);
         }
     }
 
@@ -65,30 +55,27 @@ internal static class WaitCycles
         return [.. places.Zip(places.Skip(1).Append(places.FirstOrDefault()!)).Where(step => step.First != step.Second)];
     }
 
-    private static List<Block>? ShortestWay(Dictionary<Block, List<Block>> next, Block from, Block to)
+    private static IEnumerable<List<Block>> CyclesIn(Dictionary<Block, List<Block>> next)
     {
-        Dictionary<Block, Block> cameFrom = new() { [from] = from };
-        Queue<Block> frontier = new([from]);
-        while (frontier.TryDequeue(out Block? block))
+        Dictionary<Block, int> rank = next.Keys.Select((block, place) => (Block: block, Place: place)).ToDictionary(entry => entry.Block, entry => entry.Place);
+        return next.Keys.SelectMany(start => WaysBack(next, rank, [start]));
+    }
+
+    private static IEnumerable<List<Block>> WaysBack(Dictionary<Block, List<Block>> next, Dictionary<Block, int> rank, List<Block> way)
+    {
+        foreach (Block after in next.GetValueOrDefault(way[^1], []))
         {
-            if (block == to)
+            if (after == way[0])
             {
-                List<Block> way = [to];
-                for (Block step = to; step != from; step = cameFrom[step])
-                {
-                    way.Add(cameFrom[step]);
-                }
-
-                way.Reverse();
-                return way;
+                yield return [.. way];
             }
-
-            foreach (Block after in next.GetValueOrDefault(block, []).Where(after => cameFrom.TryAdd(after, block)))
+            else if (rank.TryGetValue(after, out int place) && place > rank[way[0]] && !way.Contains(after))
             {
-                frontier.Enqueue(after);
+                foreach (List<Block> cycle in WaysBack(next, rank, [.. way, after]))
+                {
+                    yield return cycle;
+                }
             }
         }
-
-        return null;
     }
 }

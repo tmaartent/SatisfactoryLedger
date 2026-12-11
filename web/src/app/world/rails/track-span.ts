@@ -2,12 +2,7 @@ type Point = [number, number];
 
 const distance = (a: Point, b: Point) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 
-export function stretchLine(
-  line: Point[],
-  lengthMetres: number,
-  from: number,
-  to: number,
-): Point[] {
+export function spanLine(line: Point[], lengthMetres: number, from: number, to: number): Point[] {
   if (line.length < 2 || lengthMetres <= 0) return line;
   const along = [0];
   for (let i = 1; i < line.length; i++) along.push(along[i - 1] + distance(line[i - 1], line[i]));

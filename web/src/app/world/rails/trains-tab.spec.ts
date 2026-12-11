@@ -396,6 +396,34 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
     expect(element.querySelector<HTMLElement>('.risks li')?.title).toBe('No path, in a line.');
   });
 
+  it('lists the risks of one kind in order along the route', async () => {
+    const { pick, host, fixture, element } = await render();
+    host.trains.update((trains) => [
+      ...trains.filter((train) => train.id !== 'ore'),
+      {
+        ...oreRun,
+        risks: [
+          riskAt('noPath', 'Steel Works', 'Coal Mine', 't9'),
+          riskAt('noPath', 'Copper Hill', 'Steel Works', 't3'),
+          riskAt('noPath', 'Nowhere', 'Copper Hill', 'not on the route'),
+        ],
+        riskCount: 3,
+      },
+    ]);
+    await fixture.whenStable();
+
+    await pick('Ore Run');
+
+    const risks = [...element.querySelectorAll<HTMLElement>('.risks li')].map((risk) =>
+      risk.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(risks).toEqual([
+      'No path · Copper Hill → Steel Works · Train station at 1,200, -350',
+      'No path · Steel Works → Coal Mine · Train station at 1,200, -350',
+      'No path · Nowhere → Copper Hill · Train station at 1,200, -350',
+    ]);
+  });
+
   it("names a wait cycle's blocks and trains, and marks its blocks in the window", async () => {
     const { pick, host, fixture, element } = await render();
     const waitCycle: TrainRiskResponse = {

@@ -7,5 +7,5 @@ public sealed record TrainStanding(
     PointInMetres Place,
     IReadOnlyList<Track> Room,
     double RoomMetres,
-    IReadOnlyList<RouteStretch> Stands,
-    IReadOnlyList<RouteStretch> Tail);
+    IReadOnlyList<TrackSpan> Stands,
+    IReadOnlyList<TrackSpan> Tail);

@@ -19,17 +19,14 @@ internal static class TrainErrors
                 yield return AtStop(layout, onTrack, TrainRiskKind.NoPath, train, leg.From!, leg.To!);
             }
 
-            IEnumerable<(TrainStation From, TrainStation To)> reachedIgnoringSignals = route.Legs
-                .Select(leg => (leg.From, leg.To))
-                .Concat(route.Unpredictable.Where(leg => leg.Why == LegProblem.EqualRoutes).Select(leg => (leg.From!, leg.To!)));
-            foreach ((TrainStation from, TrainStation to) in reachedIgnoringSignals.Where(leg => !Reaches(layout, fromBehind, train, leg.From, leg.To)))
+            foreach (Leg leg in route.Legs.Where(leg => !Reaches(layout, fromBehind, train, leg.From, leg.To)))
             {
-                yield return AtStop(layout, onTrack, TrainRiskKind.StationUnreachableWithSignals, train, from, to);
+                yield return AtStop(layout, onTrack, TrainRiskKind.StationUnreachableWithSignals, train, leg.From, leg.To);
             }
         }
     }
 
-    private static bool CanDriveItself(Train train) =>
+    internal static bool CanDriveItself(Train train) =>
         train.Vehicles is [{ Kind: VehicleKind.Locomotive, FacesBackwards: false }, ..] or [.., { Kind: VehicleKind.Locomotive, FacesBackwards: true }];
 
     private static bool Reaches(RailLayout layout, HashSet<(TrackEnd Leaving, TrackEnd Entering)> fromBehind, Train train, TrainStation from, TrainStation to)
@@ -50,7 +47,7 @@ internal static class TrainErrors
         to,
         TrainRiskSite.Station,
         to.Id,
-        [to.Track, .. to.Platforms.Select(platform => platform.Track)],
+        to.Tracks,
         [],
         onTrack.Contains(to) ? layout.PlaceOf(layout.EntryOf(to)).At : null);
 }

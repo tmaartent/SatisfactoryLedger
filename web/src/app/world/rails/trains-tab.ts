@@ -61,9 +61,17 @@ export class TrainsTab {
   );
 
   protected readonly shownRisks = computed(() => {
+    const train = this.shown();
+    if (!train) return [];
     const order = this.riskKinds().map((kind) => kind.kind);
-    return [...(this.shown()?.risks ?? [])].sort(
-      (a, b) => order.indexOf(a.kind) - order.indexOf(b.kind),
+    const route = train.legs.flatMap((leg) => leg.tracks);
+    const alongTheRoute = (risk: TrainRiskResponse) => {
+      const at = route.findIndex((track) => risk.tracks.includes(track));
+      return at < 0 ? route.length : at;
+    };
+    return [...train.risks].sort(
+      (a, b) =>
+        order.indexOf(a.kind) - order.indexOf(b.kind) || alongTheRoute(a) - alongTheRoute(b),
     );
   });
 
@@ -106,12 +114,16 @@ export class TrainsTab {
 
   protected readonly whyNotPredicted = whyNotPredicted;
 
+  private kindOf(risk: TrainRiskResponse): TrainRiskKindResponse | undefined {
+    return this.riskKinds().find((kind) => kind.kind === risk.kind);
+  }
+
   protected titleOf(risk: TrainRiskResponse): string {
-    return this.riskKinds().find((kind) => kind.kind === risk.kind)?.title ?? risk.kind;
+    return this.kindOf(risk)?.title ?? risk.kind;
   }
 
   protected summaryOf(risk: TrainRiskResponse): string {
-    return this.riskKinds().find((kind) => kind.kind === risk.kind)?.summary ?? '';
+    return this.kindOf(risk)?.summary ?? '';
   }
 
   protected readonly cycleTracks = computed(

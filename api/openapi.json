@@ -4706,27 +4706,6 @@
           }
         }
       },
-      "RouteStretchResponse": {
-        "required": [
-          "track",
-          "from",
-          "to"
-        ],
-        "type": "object",
-        "properties": {
-          "track": {
-            "type": "string"
-          },
-          "from": {
-            "type": "number",
-            "format": "double"
-          },
-          "to": {
-            "type": "number",
-            "format": "double"
-          }
-        }
-      },
       "SecondaryOutputPlacement": {
         "enum": [
           "comesLast",
@@ -5235,6 +5214,27 @@
           }
         }
       },
+      "TrackSpanResponse": {
+        "required": [
+          "track",
+          "from",
+          "to"
+        ],
+        "type": "object",
+        "properties": {
+          "track": {
+            "type": "string"
+          },
+          "from": {
+            "type": "number",
+            "format": "double"
+          },
+          "to": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "TrainResponse": {
         "required": [
           "id",
@@ -5475,13 +5475,13 @@
           "stands": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/RouteStretchResponse"
+              "$ref": "#/components/schemas/TrackSpanResponse"
             }
           },
           "tail": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/RouteStretchResponse"
+              "$ref": "#/components/schemas/TrackSpanResponse"
             }
           }
         }

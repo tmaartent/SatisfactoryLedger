@@ -201,6 +201,23 @@ const timmersdalaOnAThroughLine = () => ({
 const fluidExpressAndLongHaulWaitCycle = () =>
   waitCycle(['1', '3'], [integrated('2147380557'), longHaulTrack(11), longHaulTrack(12)]);
 
+const longHaulPassingSiding = (track: number, signal: string, x: number, room: number) => ({
+  ...trainRisk(
+    '3',
+    'passingSidingTooShort',
+    ['Tilburg', '2147384129'],
+    ['Skövde', '2147406283'],
+    [longHaulTrack(track)],
+  ),
+  site: 'signal',
+  sitsAt: `Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_${signal}`,
+  position: { x, y: -1150, z: -16.11 },
+  numbers: [
+    { name: 'train length', value: 32, unit: 'm' },
+    { name: 'room', value: room, unit: 'm' },
+  ],
+});
+
 const vehicle = (id: string, kind: 'locomotive' | 'freightWagon', facesBackwards = false) => ({
   id: `Persistent_Level:PersistentLevel.BP_${kind === 'locomotive' ? 'Locomotive' : 'FreightWagon'}_C_${id}`,
   kind,
@@ -373,24 +390,10 @@ async function withTrains(page: Page): Promise<void> {
         ),
         timmersdalaOnAThroughLine(),
         fluidExpressAndLongHaulWaitCycle(),
-        {
-          ...trainRisk(
-            '3',
-            'passingSidingTooShort',
-            ['Tilburg', '2147384129'],
-            ['Skövde', '2147406283'],
-            [longHaulTrack(11)],
-          ),
-          site: 'signal',
-          sitsAt: 'Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_3',
-          position: { x: -3100, y: -1150, z: -16.11 },
-          numbers: [
-            { name: 'train length', value: 32, unit: 'm' },
-            { name: 'room', value: 12, unit: 'm' },
-          ],
-        },
+        longHaulPassingSiding(13, '4', -3080, 6),
+        longHaulPassingSiding(11, '3', -3100, 12),
       ],
-      riskCount: 5,
+      riskCount: 6,
       afterPathBlocks: [
         {
           signal: 'Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_1',
@@ -421,6 +424,8 @@ const routeOutline = (page: Page) => page.locator('.leaflet-rails-pane path.rout
 const routeStands = (page: Page) => page.locator('.leaflet-rails-pane path.route-stands');
 
 const routeTail = (page: Page) => page.locator('.leaflet-rails-pane path.route-tail');
+
+const waitCycleOnTheMap = (page: Page) => page.locator('.leaflet-rails-pane path.wait-cycle');
 
 const offRoute = (page: Page) => page.locator('.leaflet-rails-pane path.track.off-route');
 
@@ -561,7 +566,7 @@ test.describe('the rail layer on the world map', () => {
     await expect(marker(page, 'switch')).toHaveCount(0);
   });
 
-  test('lists every train in the Trains tab; a chosen one shows its vehicles to scale and facing, its length, whether it is two-headed, its stops or that it has no route, the legs not predicted, its route on the map in its colour with numbered stops, and a window of 11 blocks of its route that clicking the route centres', async ({
+  test('lists every train in the Trains tab; a chosen one shows its vehicles to scale and facing, its length, whether it is two-headed, its stops or that it has no route, the legs not predicted, its risks by kind and along its route, its route on the map in its colour with numbered stops and the blocks of its wait cycles highlighted, and a window of 11 blocks of its route that clicking the route centres', async ({
     page,
   }) => {
     await withTrains(page);
@@ -575,7 +580,7 @@ test.describe('the rail layer on the world map', () => {
 
     const pills = trainsTab(page).getByRole('radio');
     await expect(pills.locator('.name')).toHaveText(['Fluid Express', 'Shunter', 'Long Haul']);
-    await expect(pills.locator('.risk-count')).toHaveText(['4', '0', '5']);
+    await expect(pills.locator('.risk-count')).toHaveText(['4', '0', '6']);
     await expect(pills.first()).toHaveAttribute('aria-checked', 'false');
     await expect(trainsTab(page).locator('.picker')).toHaveCSS('overflow-y', 'auto');
     await expect(trainsTab(page).locator('.train')).toHaveCount(0);
@@ -636,11 +641,20 @@ test.describe('the rail layer on the world map', () => {
     expect(new Set(insideTheOutline)).toEqual(new Set(['#42a5f5']));
     await expect(routeStops(page)).toHaveText(['1', '2', '3']);
     await expect(routeStops(page).first()).toHaveAttribute('title', 'Stop 1: Timmersdala');
+    await expect(waitCycleOnTheMap(page)).toHaveCount(3);
+    expect(
+      new Set(
+        await waitCycleOnTheMap(page).evaluateAll((paths) =>
+          paths.map((path) => path.getAttribute('stroke')),
+        ),
+      ),
+    ).toEqual(new Set(['#ffeb3b']));
 
     const fluidExpress = trainsTab(page).getByRole('radio').filter({ hasText: 'Fluid Express' });
     await fluidExpress.click();
     await expect(routeOutline(page)).toHaveCount(0);
     await expect(routeStops(page)).toHaveCount(0);
+    await expect(waitCycleOnTheMap(page)).toHaveCount(0);
     await expect(offRoute(page)).toHaveCount(0);
 
     const longHaul = trainsTab(page).getByRole('radio').filter({ hasText: 'Long Haul' });
@@ -651,10 +665,14 @@ test.describe('the rail layer on the world map', () => {
       'Station unreachable with signals',
       'Wait cycle',
       'Passing siding too short',
+      'Passing siding too short',
       'Train station on a through line',
     ]);
     await expect(trainsTab(page).locator('.risks li').nth(3)).toHaveText(
       'Passing siding too short · Tilburg → Skövde · Signal at -3,100, -1,150 · train length: 32 m · room: 12 m',
+    );
+    await expect(trainsTab(page).locator('.risks li').nth(4)).toHaveText(
+      'Passing siding too short · Tilburg → Skövde · Signal at -3,080, -1,150 · train length: 32 m · room: 6 m',
     );
     await expect(routeWindow(page).locator('.part.in-cycle .number')).toHaveText(['12', '13']);
     const where = routeWindow(page).locator('.where');
