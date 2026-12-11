@@ -26,6 +26,12 @@ public class StationLengthTests
     }
 
     [Fact]
+    public void A_train_as_long_as_its_platforms_fits_though_their_curves_measure_a_hair_short()
+    {
+        Assert.Empty(Of(DepotWithPlatforms(3, pieceMetres: 15.999), TrainRiskKind.LongerThanItsPlatforms));
+    }
+
+    [Fact]
     public void A_station_on_a_line_another_train_passes_through_is_a_train_station_on_a_through_line()
     {
         TrainRisk risk = Assert.Single(
@@ -54,13 +60,13 @@ public class StationLengthTests
             (TrainRiskKinds.Of(TrainRiskKind.LongerThanItsPlatforms).Order, TrainRiskKinds.Of(TrainRiskKind.TrainStationOnAThroughLine).Order));
     }
 
-    private static RailLayout DepotWithPlatforms(int platforms)
+    private static RailLayout DepotWithPlatforms(int platforms, double pieceMetres = 16)
     {
         string[] platformTracks = [.. Enumerable.Range(1, platforms).Select(platform => $"p{platform}")];
-        RailLayoutBuilder builder = new RailLayoutBuilder().Track("depot", 16);
+        RailLayoutBuilder builder = new RailLayoutBuilder().Track("depot", pieceMetres);
         foreach (string platform in platformTracks)
         {
-            builder.Track(platform, 16);
+            builder.Track(platform, pieceMetres);
         }
 
         return builder.Track("east").Track("yard").Track("west")

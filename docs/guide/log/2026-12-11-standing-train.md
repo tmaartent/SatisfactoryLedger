@@ -36,3 +36,9 @@ Files: `World.Domain/Rails/RouteStep.cs`, `PassingLaneRoom.cs`; `World/Rails/Tra
 - **Zoom 3** for a picked standing train, the map's deepest; the bounds still include the room, the signal and the risk's place.
 - **The Playwright fixture**: Long Haul gains a *doesn't fit after a path signal* risk at its existing standing after the path block (track 3), `inPassingLanes` for its two passing lane risks, and those risks' places moved from past the line's end (-3,080 and -3,100) to the lanes' signals (-3,107 and -3,125). Its first risk along the route is now the path-signal one, so the route window opens on blocks 1–11; the wait-cycle blocks are asserted after the map click that shows blocks 5–15. The recorded answers (`api.json`) hold no trains, so they needed no change. Before the `train-stands-after-path-block` shot the journey chooses another train and Long Haul again, which clears the pick, so that shot still shows only the outline.
 - **Screenshots**: `train-risk-picked` (the passing lane, existing name) and `train-stands-where-it-does-not-fit` (the path signal).
+
+## Also fixed: longer than its platforms at exactly the same length
+
+The owner saw *Longer than its platforms* on 80 m trains at 80 m stations (seven in "Desert Start Cleaned": "train length: 80 m · station length: 80 m"). A track's length is measured along its saved curve, and each 16 m station or platform piece comes out a hair short, so five of them sum to just under 80 m and `train > station` fired. `StopRisks` now flags a train only when it is more than 1 m longer (`MeasuredWithin`), the same 1 m the routes use for a tie; a real mismatch is a whole 16 m vehicle. Test: `StationLengthTests.A_train_as_long_as_its_platforms_fits_though_their_curves_measure_a_hair_short`. BR-A27 says so.
+
+- **Technical choice to overrule:** the 1 m allowance, rather than counting the station's pieces at 16 m each.
