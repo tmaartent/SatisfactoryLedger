@@ -47,7 +47,7 @@ internal static class TrainErrors
         to,
         TrainRiskSite.Station,
         to.Id,
-        [to.Track, .. to.Platforms.Select(platform => platform.Track)],
+        to.Tracks,
         [],
         onTrack.Contains(to) ? layout.PlaceOf(layout.EntryOf(to)).At : null);
 }

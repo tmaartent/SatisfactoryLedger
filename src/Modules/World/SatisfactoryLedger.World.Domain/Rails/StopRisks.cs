@@ -13,7 +13,7 @@ internal static class StopRisks
             foreach (Leg arriving in route.Legs.Where(leg => checkedStops.Add(leg.To)))
             {
                 TrainStation stop = arriving.To;
-                List<BuildableId> stopTracks = [stop.Track, .. stop.Platforms.Select(platform => platform.Track)];
+                IReadOnlyList<BuildableId> stopTracks = stop.Tracks;
                 double stationMetres = stopTracks.Where(tracks.ContainsKey).Sum(track => tracks[track].LengthMetres);
                 if (train.LengthMetres > stationMetres)
                 {
@@ -37,10 +37,10 @@ internal static class StopRisks
         }
     }
 
-    private static bool PassesThrough(Leg leg, TrainStation stop, List<BuildableId> stopTracks) =>
+    private static bool PassesThrough(Leg leg, TrainStation stop, IReadOnlyList<BuildableId> stopTracks) =>
         leg.From != stop && leg.To != stop && leg.Tracks.Any(track => stopTracks.Contains(track.Id));
 
-    private static TrainRisk AtStop(RailLayout layout, TrainRiskKind kind, IReadOnlyList<BuildableId> trains, Leg arriving, List<BuildableId> stopTracks) => new(
+    private static TrainRisk AtStop(RailLayout layout, TrainRiskKind kind, IReadOnlyList<BuildableId> trains, Leg arriving, IReadOnlyList<BuildableId> stopTracks) => new(
         kind,
         trains,
         arriving.From,

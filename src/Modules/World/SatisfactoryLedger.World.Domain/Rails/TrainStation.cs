@@ -4,5 +4,7 @@ public sealed record TrainStation(BuildableId Id, string Name, BuildableId Track
 {
     public BuildableId? Identifier { get; init; }
 
+    public IReadOnlyList<BuildableId> Tracks => [Track, .. Platforms.Select(platform => platform.Track)];
+
     public bool IsTurnedRound(Platform platform) => Facing.Dot(platform.Facing) < 0;
 }
