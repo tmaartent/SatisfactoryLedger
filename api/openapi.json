@@ -5312,8 +5312,8 @@
           "stationUnreachableWithSignals",
           "invalidLocomotivePlacement",
           "waitCycle",
-          "tooLongAfterPathSignal",
-          "passingSidingTooShort",
+          "doesNotFitAfterPathSignal",
+          "doesNotFitInPassingLane",
           "longerThanItsPlatforms",
           "trainStationOnAThroughLine"
         ]

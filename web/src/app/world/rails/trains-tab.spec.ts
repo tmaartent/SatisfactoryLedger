@@ -496,7 +496,7 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
   it('names the signal a risk sits at, with its numbers', async () => {
     const { pick, element, fixture } = await render();
     const tooLong: TrainRiskResponse = {
-      ...riskAt('tooLongAfterPathSignal', 'Copper Hill', 'Coal Mine', 't5'),
+      ...riskAt('doesNotFitAfterPathSignal', 'Copper Hill', 'Coal Mine', 't5'),
       site: 'signal',
       sitsAt: 'out of junction',
       numbers: [
@@ -506,7 +506,11 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
     };
     fixture.componentInstance.riskKinds.set([
       ...riskKinds(),
-      { ...riskKinds()[0], kind: 'tooLongAfterPathSignal', title: 'Too long after a path signal' },
+      {
+        ...riskKinds()[0],
+        kind: 'doesNotFitAfterPathSignal',
+        title: "Train doesn't fit after a path signal",
+      },
     ]);
     fixture.componentInstance.trains.update((trains) => [
       ...trains.slice(0, 5),
@@ -517,7 +521,7 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
     await pick('Ore Run');
 
     expect(element.querySelector('.risks li')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      'Too long after a path signal · Copper Hill → Coal Mine · Signal at 1,200, -350 · train length: 64 m · room: 40 m',
+      "Train doesn't fit after a path signal · Copper Hill → Coal Mine · Signal at 1,200, -350 · train length: 64 m · room: 40 m",
     );
   });
 

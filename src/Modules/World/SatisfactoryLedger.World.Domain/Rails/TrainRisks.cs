@@ -19,7 +19,7 @@ public static class TrainRisks
                 .. TrainErrors.Of(layout, routed)
                     .Concat(WaitCycles.Of(layout, driving))
                     .Concat(PathSignalRoom.Risks(layout, driving))
-                    .Concat(PassingSidingRoom.Risks(layout, driving))
+                    .Concat(PassingLaneRoom.Risks(layout, driving))
                     .Concat(StopRisks.Of(layout, driving))
                     .OrderBy(risk => rank[risk.Kind]),
             ],

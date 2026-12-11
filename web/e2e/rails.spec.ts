@@ -151,7 +151,7 @@ const trainRisk = (
   kind:
     | 'noPath'
     | 'stationUnreachableWithSignals'
-    | 'passingSidingTooShort'
+    | 'doesNotFitInPassingLane'
     | 'longerThanItsPlatforms'
     | 'trainStationOnAThroughLine',
   [fromName, from]: [string, string],
@@ -201,10 +201,10 @@ const timmersdalaOnAThroughLine = () => ({
 const fluidExpressAndLongHaulWaitCycle = () =>
   waitCycle(['1', '3'], [integrated('2147380557'), longHaulTrack(11), longHaulTrack(12)]);
 
-const longHaulPassingSiding = (track: number, signal: string, x: number, room: number) => ({
+const longHaulPassingLane = (track: number, signal: string, x: number, room: number) => ({
   ...trainRisk(
     '3',
-    'passingSidingTooShort',
+    'doesNotFitInPassingLane',
     ['Tilburg', '2147384129'],
     ['Skövde', '2147406283'],
     [longHaulTrack(track)],
@@ -390,8 +390,8 @@ async function withTrains(page: Page): Promise<void> {
         ),
         timmersdalaOnAThroughLine(),
         fluidExpressAndLongHaulWaitCycle(),
-        longHaulPassingSiding(13, '4', -3080, 6),
-        longHaulPassingSiding(11, '3', -3100, 12),
+        longHaulPassingLane(13, '4', -3080, 6),
+        longHaulPassingLane(11, '3', -3100, 12),
       ],
       riskCount: 6,
       afterPathBlocks: [
@@ -664,15 +664,15 @@ test.describe('the rail layer on the world map', () => {
       'No path',
       'Station unreachable with signals',
       'Wait cycle',
-      'Passing siding too short',
-      'Passing siding too short',
+      "Train doesn't fit in a passing lane",
+      "Train doesn't fit in a passing lane",
       'Train station on a through line',
     ]);
     await expect(trainsTab(page).locator('.risks li').nth(3)).toHaveText(
-      'Passing siding too short · Tilburg → Skövde · Signal at -3,100, -1,150 · train length: 32 m · room: 12 m',
+      "Train doesn't fit in a passing lane · Tilburg → Skövde · Signal at -3,100, -1,150 · train length: 32 m · room: 12 m",
     );
     await expect(trainsTab(page).locator('.risks li').nth(4)).toHaveText(
-      'Passing siding too short · Tilburg → Skövde · Signal at -3,080, -1,150 · train length: 32 m · room: 6 m',
+      "Train doesn't fit in a passing lane · Tilburg → Skövde · Signal at -3,080, -1,150 · train length: 32 m · room: 6 m",
     );
     await expect(page.locator('.picked-risk-place')).toHaveCount(0);
     await trainsTab(page)

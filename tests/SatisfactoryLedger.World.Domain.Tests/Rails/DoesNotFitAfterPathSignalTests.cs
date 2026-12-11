@@ -4,7 +4,7 @@ using SatisfactoryLedger.World.Domain.Rails;
 namespace SatisfactoryLedger.World.Domain.Tests.Rails;
 
 [Trait("Rule", "BR-A27")]
-public class TooLongAfterPathSignalTests
+public class DoesNotFitAfterPathSignalTests
 {
     private const string LongTrain = "L> F F F";
 
@@ -115,7 +115,7 @@ public class TooLongAfterPathSignalTests
     }
 
     private static IEnumerable<TrainRisk> Of(RailLayout layout) =>
-        TrainRisks.Find(layout).Risks.Where(risk => risk.Kind == TrainRiskKind.TooLongAfterPathSignal);
+        TrainRisks.Find(layout).Risks.Where(risk => risk.Kind == TrainRiskKind.DoesNotFitAfterPathSignal);
 
     private static List<(string, double, double)> Rounded(IEnumerable<TrackSpan> spans) =>
         [.. spans.Select(span => (span.Track.Id, Math.Round(span.FromMetres, 1), Math.Round(span.ToMetres, 1)))];

@@ -81,7 +81,7 @@ public static class RailDesignRiskKinds
             Wiki("Train_Station", "Double-headed_trains")),
         RailDesignRiskKind.TwoWayTrackSplitIntoBlocks => new(
             "Two-way track split into blocks",
-            "This two-way track is split into more than one block. Trains coming from both ends can each drive into a block and then meet head-on, and neither can go on. Keep it as one block, split it only with path signals, or add a passing siding.",
+            "This two-way track is split into more than one block. Trains coming from both ends can each drive into a block and then meet head-on, and neither can go on. Keep it as one block, split it only with path signals, or add a passing lane.",
             "Satisfactory Wiki, Train Signals: Tracks",
             RailDesignRiskOrder.CanLockOrCollide,
             Wiki("Train_Signals", "Tracks")),

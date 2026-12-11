@@ -2,7 +2,7 @@ using SatisfactoryLedger.World.Domain.Pipes;
 
 namespace SatisfactoryLedger.World.Domain.Rails;
 
-internal static class PassingSidingRoom
+internal static class PassingLaneRoom
 {
     public static IEnumerable<TrainRisk> Risks(RailLayout layout, IReadOnlyList<RoutedTrain> trains)
     {
@@ -24,9 +24,9 @@ internal static class PassingSidingRoom
                         continue;
                     }
 
-                    int siding = runOf[steps[step].Track.Id];
+                    int lane = runOf[steps[step].Track.Id];
                     int beyond = step;
-                    while (beyond < steps.Count && runOf[steps[beyond].Track.Id] == siding)
+                    while (beyond < steps.Count && runOf[steps[beyond].Track.Id] == lane)
                     {
                         beyond++;
                     }
@@ -45,7 +45,7 @@ internal static class PassingSidingRoom
                     if (room is not null && room.Metres < train.LengthMetres)
                     {
                         yield return new TrainRisk(
-                            TrainRiskKind.PassingSidingTooShort,
+                            TrainRiskKind.DoesNotFitInPassingLane,
                             [train.Id],
                             leg.From,
                             leg.To,

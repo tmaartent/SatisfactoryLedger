@@ -6,8 +6,8 @@ public enum TrainRiskKind
     StationUnreachableWithSignals,
     InvalidLocomotivePlacement,
     WaitCycle,
-    TooLongAfterPathSignal,
-    PassingSidingTooShort,
+    DoesNotFitAfterPathSignal,
+    DoesNotFitInPassingLane,
     LongerThanItsPlatforms,
     TrainStationOnAThroughLine,
 }

@@ -15,7 +15,7 @@ public static class PathSignalRoom
             foreach (TrainStanding standing in Of(layout, steps, train, route).Where(standing => standing.RoomMetres < train.LengthMetres))
             {
                 yield return new TrainRisk(
-                    TrainRiskKind.TooLongAfterPathSignal,
+                    TrainRiskKind.DoesNotFitAfterPathSignal,
                     [train.Id],
                     standing.From,
                     standing.To,

@@ -33,19 +33,19 @@ public static class TrainRiskKinds
             GameErrorLink),
         TrainRiskKind.WaitCycle => new(
             "Wait cycle",
-            "These blocks lead each into the next and back to the first, with at least as many trains' routes on them as there are blocks, so once each block holds a train, every train waits for the block ahead for ever.",
+            "These blocks lead each into the next and back to the first, and each block has a train of its own that may stop there waiting for the next one, so once each of them is there, every train waits for the block ahead for ever.",
             "Satisfactory Wiki, Train Signals: Advanced description",
             TrainRiskOrder.CanLock,
             Wiki("Train_Signals", "Advanced_description")),
-        TrainRiskKind.TooLongAfterPathSignal => new(
-            "Too long after a path signal",
+        TrainRiskKind.DoesNotFitAfterPathSignal => new(
+            "Train doesn't fit after a path signal",
             "The room after the block signal that ends the path blocks is shorter than the train, so stopped there its tail holds the junction for every train that needs it.",
             "Satisfactory Wiki, Train Signals: Path Signal",
             TrainRiskOrder.CanLock,
             Wiki("Train_Signals", "Path_Signal")),
-        TrainRiskKind.PassingSidingTooShort => new(
-            "Passing siding too short",
-            "The room in the passing siding is shorter than the train, so waiting there its tail holds the single track the oncoming train needs.",
+        TrainRiskKind.DoesNotFitInPassingLane => new(
+            "Train doesn't fit in a passing lane",
+            "The train is longer than its side of the passing lane, so waiting there for the oncoming train its tail blocks the single track that train needs.",
             "Satisfactory Wiki, Train Signals: Tracks",
             TrainRiskOrder.CanLock,
             Wiki("Train_Signals", "Tracks")),

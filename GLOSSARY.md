@@ -285,9 +285,9 @@ Track that other trains' **routes** run over without stopping. A **train station
 **Held up** (train):
 A train whose **route** runs through a **train station** on a **through line** without stopping there. The risk shows on it as well as on the train docking there.
 
-**Passing siding**:
+**Passing lane**:
 Two tracks side by side between two **switches** on otherwise **two-way track**, where a train waits for an oncoming one to pass.
-_Avoid_: crossing (the belt floor's), passing loop
+_Avoid_: passing siding, passing loop, crossing (the belt floor's)
 
 **Wait cycle**:
 **Blocks**, each one where some train's **route** may stop waiting to enter the next, that come back to the first, with a different train waiting in each block for the next one: they would wait on each other for ever. A train only passing through a block doesn't hold it. Two trains meeting head-on are the smallest.
