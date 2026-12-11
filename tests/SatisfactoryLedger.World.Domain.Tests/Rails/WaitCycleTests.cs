@@ -1,0 +1,98 @@
+using SatisfactoryLedger.World.Domain.Pipes;
+using SatisfactoryLedger.World.Domain.Rails;
+
+namespace SatisfactoryLedger.World.Domain.Tests.Rails;
+
+[Trait("Rule", "BR-A27")]
+public class WaitCycleTests
+{
+    [Fact]
+    public void Two_trains_with_opposite_timetables_on_two_way_track_split_into_blocks_meet_head_on_in_a_wait_cycle()
+    {
+        RailLayout layout = HeadOn(builder => builder
+            .Signal("s1", SignalKind.Block, "west", "east")
+            .Signal("s2", SignalKind.Block, "east", "west"));
+
+        TrainRisk risk = Assert.Single(WaitCyclesIn(layout));
+
+        Assert.Equal(
+            (TrainRiskSite.Blocks, "east", (string?)null, (string?)null),
+            (risk.Site, risk.SitsAt.Id, risk.From?.Name, risk.To?.Name));
+        Assert.Equal(["Eastbound", "Westbound"], risk.Trains.Select(train => train.Id).Order(StringComparer.Ordinal));
+        Assert.Equal(["east", "west"], risk.Tracks.Select(track => track.Id).Order(StringComparer.Ordinal));
+        Assert.Equal([new DesignRiskNumber("blocks", Count: 2), new DesignRiskNumber("trains", Count: 2)], risk.Numbers);
+    }
+
+    [Fact]
+    public void The_same_two_trains_on_two_way_track_of_one_block_are_no_wait_cycle()
+    {
+        Assert.Empty(WaitCyclesIn(HeadOn()));
+    }
+
+    [Fact]
+    public void A_wait_cycle_shows_on_each_of_its_trains()
+    {
+        RailLayout layout = HeadOn(builder => builder
+            .Signal("s1", SignalKind.Block, "west", "east")
+            .Signal("s2", SignalKind.Block, "east", "west"));
+        TrainRiskReport report = TrainRisks.Find(layout);
+
+        Assert.All(layout.Trains, train => Assert.Contains(report.Of(train), risk => risk.Kind == TrainRiskKind.WaitCycle));
+    }
+
+    [Theory]
+    [InlineData(3, 1)]
+    [InlineData(2, 0)]
+    public void A_ring_of_three_blocks_is_a_wait_cycle_once_three_trains_drive_round_it(int trains, int waitCycles)
+    {
+        string[] tracks = ["a", "b", "c"];
+        RailLayoutBuilder builder = new RailLayoutBuilder().Track("a").Track("b").Track("c").Line(tracks).Join("c", 1, "a", 0)
+            .Signal("s1", SignalKind.Block, "a", "b")
+            .Signal("s2", SignalKind.Block, "b", "c")
+            .Signal("s3", SignalKind.Block, "c", "a")
+            .Station("Depot", "b").Station("Yard", "c");
+        for (int train = 1; train <= trains; train++)
+        {
+            builder.Train($"train {train}", "L> F", "Depot", "Yard");
+        }
+
+        Assert.Equal(waitCycles, WaitCyclesIn(builder.Build()).Count());
+    }
+
+    [Fact]
+    public void Three_trains_each_crossing_one_step_of_a_triangle_of_junctions_wait_in_a_circle()
+    {
+        RailLayoutBuilder builder = new RailLayoutBuilder().Track("x").Track("y").Track("z").Line("x", "y", "z").Join("z", 1, "x", 0)
+            .Signal("x-y", SignalKind.Block, "x", "y")
+            .Signal("y-z", SignalKind.Block, "y", "z")
+            .Signal("z-x", SignalKind.Block, "z", "x");
+        foreach ((string train, string from, string to) in new[] { ("1", "y", "x"), ("2", "z", "y"), ("3", "x", "z") })
+        {
+            builder.Track($"loop {train} a").Track($"loop {train} b")
+                .Join(from, 1, $"loop {train} a", 0).Line($"loop {train} a", $"loop {train} b").Join($"loop {train} b", 1, to, 0)
+                .Signal($"{from}-loop {train}", SignalKind.Block, from, $"loop {train} a")
+                .Signal($"loop {train}-{to}", SignalKind.Block, $"loop {train} b", to)
+                .Station($"P{train}", $"loop {train} a").Station($"Q{train}", $"loop {train} b")
+                .Train($"train {train}", "L> F", $"P{train}", $"Q{train}");
+        }
+
+        TrainRisk risk = Assert.Single(WaitCyclesIn(builder.Build()));
+
+        Assert.Equal(["train 1", "train 2", "train 3"], risk.Trains.Select(train => train.Id).Order(StringComparer.Ordinal));
+        Assert.Equal(["x", "y", "z"], risk.Tracks.Select(track => track.Id).Order(StringComparer.Ordinal));
+    }
+
+    private static RailLayout HeadOn(Action<RailLayoutBuilder>? build = null)
+    {
+        RailLayoutBuilder builder = new RailLayoutBuilder().Track("west").Track("east").Line("west", "east")
+            .BufferStop("west stop", "west", 0).BufferStop("east stop", "east", 1)
+            .Station("West", "west").Station("East", "east")
+            .Train("Eastbound", "L> F <L", "West", "East")
+            .Train("Westbound", "L> F <L", "East", "West");
+        build?.Invoke(builder);
+        return builder.Build();
+    }
+
+    private static IEnumerable<TrainRisk> WaitCyclesIn(RailLayout layout) =>
+        TrainRisks.Find(layout).Risks.Where(risk => risk.Kind == TrainRiskKind.WaitCycle);
+}

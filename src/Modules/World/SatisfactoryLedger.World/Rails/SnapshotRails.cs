@@ -115,7 +115,8 @@ internal static class SnapshotRails
         risk.SitsAt.Id,
         [.. risk.Tracks.Select(track => track.Id)],
         risk.Place is { } place ? new DesignRiskPosition(Math.Round(place.X, DecimalsOfACentimetre), Math.Round(place.Y, DecimalsOfACentimetre), Math.Round(place.Z, DecimalsOfACentimetre)) : null,
-        [.. risk.Numbers.Select(SnapshotDesignRisks.NumberOf)]);
+        [.. risk.Numbers.Select(SnapshotDesignRisks.NumberOf)],
+        [.. risk.HeldUp.Select(train => train.Id)]);
 
     private static TrainStandingResponse StandingOf(TrainStanding standing) => new(
         standing.Signal.Id.Id,

@@ -4,5 +4,6 @@ public enum TrainRiskSite
 {
     Train,
     Station,
+    Blocks,
     Signal,
 }

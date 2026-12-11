@@ -11,7 +11,7 @@ import { TrainRiskSite } from '../../api/models/train-risk-site';
 import { VehicleResponse } from '../../api/models/vehicle-response';
 import { trainColour } from './rail-layer';
 import { trainName } from './train-name';
-import { RouteFocus, RouteWindow, WindowSize, routeWindow } from './route-window';
+import { RouteFocus, RoutePart, RouteWindow, WindowSize, routeWindow } from './route-window';
 
 const VehicleLengthMetres = 16;
 
@@ -25,6 +25,7 @@ const PixelsPerMetre = 3;
 const siteTitles: Record<TrainRiskSite, string> = {
   train: 'The train',
   station: 'Train station',
+  blocks: 'Blocks',
   signal: 'Signal',
 };
 
@@ -113,8 +114,30 @@ export class TrainsTab {
     return this.riskKinds().find((kind) => kind.kind === risk.kind)?.summary ?? '';
   }
 
+  protected readonly cycleTracks = computed(
+    () =>
+      new Set(
+        this.shownRisks()
+          .filter((risk) => risk.kind === 'waitCycle')
+          .flatMap((risk) => risk.tracks),
+      ),
+  );
+
+  protected inCycle(part: RoutePart): boolean {
+    return part.tracks.some((track) => this.cycleTracks().has(track));
+  }
+
+  protected trainNames(ids: string[]): string {
+    return ids
+      .map((id) => this.trains().find((train) => train.id === id))
+      .map((train) => (train ? trainName(train.name) : 'a train no longer built'))
+      .join(', ');
+  }
+
   protected place(risk: TrainRiskResponse): string {
-    const site = siteTitles[risk.site];
+    const blocks = risk.numbers.find((number) => number.name === 'blocks')?.value;
+    const site =
+      risk.site === 'blocks' && blocks !== undefined ? `${blocks} blocks` : siteTitles[risk.site];
     if (!risk.position) return site;
     const at = (metres: number) => Math.round(metres).toLocaleString('en-US');
     return `${site} at ${at(risk.position.x)}, ${at(risk.position.y)}`;
@@ -123,7 +146,10 @@ export class TrainsTab {
   protected numbersOf(risk: TrainRiskResponse): string {
     const text = (number: DesignRiskNumber) =>
       `${number.name}: ${number.value.toLocaleString('en-US', { maximumFractionDigits: 1 })} ${number.unit}`;
-    return risk.numbers.map((number) => ` · ${text(number)}`).join('');
+    return risk.numbers
+      .filter((number) => number.unit !== 'pieces')
+      .map((number) => ` · ${text(number)}`)
+      .join('');
   }
 
   protected stopName(stop: StopResponse | null): string {

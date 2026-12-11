@@ -5311,8 +5311,11 @@
           "noPath",
           "stationUnreachableWithSignals",
           "invalidLocomotivePlacement",
+          "waitCycle",
           "tooLongAfterPathSignal",
-          "passingSidingTooShort"
+          "passingSidingTooShort",
+          "longerThanItsPlatforms",
+          "trainStationOnAThroughLine"
         ]
       },
       "TrainRiskKindResponse": {
@@ -5375,7 +5378,8 @@
           "sitsAt",
           "tracks",
           "position",
-          "numbers"
+          "numbers",
+          "heldUp"
         ],
         "type": "object",
         "properties": {
@@ -5435,6 +5439,12 @@
             "items": {
               "$ref": "#/components/schemas/DesignRiskNumber"
             }
+          },
+          "heldUp": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -5442,6 +5452,7 @@
         "enum": [
           "train",
           "station",
+          "blocks",
           "signal"
         ]
       },

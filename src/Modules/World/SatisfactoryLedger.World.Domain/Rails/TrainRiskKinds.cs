@@ -31,6 +31,12 @@ public static class TrainRiskKinds
             GameError,
             TrainRiskOrder.TrainErrors,
             GameErrorLink),
+        TrainRiskKind.WaitCycle => new(
+            "Wait cycle",
+            "These blocks lead from each into the next and back to the first, and at least as many trains drive through them as there are blocks: two trains meeting head-on, a ring filled with trains, or trains waiting in a circle across junctions. Once each block holds one, every train waits for the block ahead and none can move. Give the trains other routes, add a passing siding, or split the blocks with path signals.",
+            "Satisfactory Wiki, Train Signals: Advanced description",
+            TrainRiskOrder.CanLock,
+            Wiki("Train_Signals", "Advanced_description")),
         TrainRiskKind.TooLongAfterPathSignal => new(
             "Too long after a path signal",
             "The room from the block signal that ends the path blocks to the next place the train may stop is shorter than the train: stopped there, its tail stays in the junction and holds every train that needs it. Lengthen that block, or move the next signal further on.",
@@ -43,6 +49,18 @@ public static class TrainRiskKinds
             "Satisfactory Wiki, Train Signals: Tracks",
             TrainRiskOrder.CanLock,
             Wiki("Train_Signals", "Tracks")),
+        TrainRiskKind.LongerThanItsPlatforms => new(
+            "Longer than its platforms",
+            "The train is longer than the train station and its platforms together, so it can't stand at them whole: wagons past the platforms aren't loaded or unloaded, and its tail may stand out over the track behind. Add platforms, or shorten the train.",
+            "Satisfactory Wiki, Train Station",
+            TrainRiskOrder.WorksBadly,
+            Wiki("Train_Station", "Usage")),
+        TrainRiskKind.TrainStationOnAThroughLine => new(
+            "Train station on a through line",
+            "Other trains' routes pass through this train station, so they wait behind a train while it loads or unloads here. Move the station onto a siding off the line.",
+            "Satisfactory Wiki, Train Station",
+            TrainRiskOrder.Minor,
+            Wiki("Train_Station", "Usage")),
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A train risk kind without its row."),
     };
 

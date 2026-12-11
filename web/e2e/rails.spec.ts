@@ -142,9 +142,18 @@ async function withSignalsAtAStation(page: Page): Promise<void> {
 
 const station = (id: string) => `Persistent_Level:PersistentLevel.Build_TrainStation_C_${id}`;
 
+const noNumbers: { name: string; value: number; unit: string }[] = [];
+
+const nobody: string[] = [];
+
 const trainRisk = (
   train: string,
-  kind: 'noPath' | 'stationUnreachableWithSignals' | 'passingSidingTooShort',
+  kind:
+    | 'noPath'
+    | 'stationUnreachableWithSignals'
+    | 'passingSidingTooShort'
+    | 'longerThanItsPlatforms'
+    | 'trainStationOnAThroughLine',
   [fromName, from]: [string, string],
   [toName, to]: [string, string],
   tracks: string[],
@@ -157,8 +166,40 @@ const trainRisk = (
   sitsAt: station(to),
   tracks,
   position: { x: -3215.4, y: -1150, z: -16.11 },
-  numbers: [],
+  numbers: noNumbers,
+  heldUp: nobody,
 });
+
+const waitCycle = (trains: string[], tracks: string[]) => ({
+  kind: 'waitCycle',
+  trains: trains.map((train) => `Persistent_Level:PersistentLevel.BP_Train_C_${train}`),
+  from: null,
+  to: null,
+  site: 'blocks',
+  sitsAt: tracks[0],
+  tracks,
+  position: { x: -3210.2, y: -1150, z: -16.11 },
+  numbers: [
+    { name: 'blocks', unit: 'pieces', value: tracks.length },
+    { name: 'trains', unit: 'pieces', value: trains.length },
+  ],
+  heldUp: [],
+});
+
+const timmersdalaOnAThroughLine = () => ({
+  ...trainRisk(
+    '1',
+    'trainStationOnAThroughLine',
+    ['Timmersdala', '2147290408'],
+    ['Tilburg', '2147384129'],
+    [integrated('2147384128')],
+  ),
+  trains: ['1', '3'].map((train) => `Persistent_Level:PersistentLevel.BP_Train_C_${train}`),
+  heldUp: ['Persistent_Level:PersistentLevel.BP_Train_C_3'],
+});
+
+const fluidExpressAndLongHaulWaitCycle = () =>
+  waitCycle(['1', '3'], [integrated('2147380557'), longHaulTrack(11), longHaulTrack(12)]);
 
 const vehicle = (id: string, kind: 'locomotive' | 'freightWagon', facesBackwards = false) => ({
   id: `Persistent_Level:PersistentLevel.BP_${kind === 'locomotive' ? 'Locomotive' : 'FreightWagon'}_C_${id}`,
@@ -258,8 +299,23 @@ async function withTrains(page: Page): Promise<void> {
           ['Timmersdala', '2147290408'],
           [integrated('2147290407')],
         ),
+        fluidExpressAndLongHaulWaitCycle(),
+        {
+          ...trainRisk(
+            '1',
+            'longerThanItsPlatforms',
+            ['Timmersdala', '2147290408'],
+            ['Tilburg', '2147384129'],
+            [integrated('2147384128')],
+          ),
+          numbers: [
+            { name: 'train length', value: 80, unit: 'm' },
+            { name: 'station length', value: 48, unit: 'm' },
+          ],
+        },
+        timmersdalaOnAThroughLine(),
       ],
-      riskCount: 1,
+      riskCount: 4,
       afterPathBlocks: [],
     },
     {
@@ -315,6 +371,8 @@ async function withTrains(page: Page): Promise<void> {
           ['Skövde', '2147406283'],
           [longHaulTrack(9)],
         ),
+        timmersdalaOnAThroughLine(),
+        fluidExpressAndLongHaulWaitCycle(),
         {
           ...trainRisk(
             '3',
@@ -332,7 +390,7 @@ async function withTrains(page: Page): Promise<void> {
           ],
         },
       ],
-      riskCount: 3,
+      riskCount: 5,
       afterPathBlocks: [
         {
           signal: 'Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_1',
@@ -517,7 +575,7 @@ test.describe('the rail layer on the world map', () => {
 
     const pills = trainsTab(page).getByRole('radio');
     await expect(pills.locator('.name')).toHaveText(['Fluid Express', 'Shunter', 'Long Haul']);
-    await expect(pills.locator('.risk-count')).toHaveText(['1', '0', '3']);
+    await expect(pills.locator('.risk-count')).toHaveText(['4', '0', '5']);
     await expect(pills.first()).toHaveAttribute('aria-checked', 'false');
     await expect(trainsTab(page).locator('.picker')).toHaveCSS('overflow-y', 'auto');
     await expect(trainsTab(page).locator('.train')).toHaveCount(0);
@@ -553,6 +611,9 @@ test.describe('the rail layer on the world map', () => {
     ]);
     await expect(trainsTab(page).locator('.risks li')).toHaveText([
       'No path · Skövde → Timmersdala · Train station at -3,215, -1,150',
+      'Wait cycle · 3 blocks at -3,210, -1,150 · trains: Fluid Express, Long Haul',
+      'Longer than its platforms · Timmersdala → Tilburg · Train station at -3,215, -1,150 · train length: 80 m · station length: 48 m',
+      'Train station on a through line · Timmersdala → Tilburg · Train station at -3,215, -1,150 · held up: Long Haul',
     ]);
     await expect(routeWindow(page).locator('.where')).toHaveText(
       'Blocks 1–2 of 2, centred on block 1, the first risk: No path.',
@@ -588,11 +649,14 @@ test.describe('the rail layer on the world map', () => {
     await expect(trainsTab(page).locator('.risks li strong')).toHaveText([
       'No path',
       'Station unreachable with signals',
+      'Wait cycle',
       'Passing siding too short',
+      'Train station on a through line',
     ]);
-    await expect(trainsTab(page).locator('.risks li').last()).toHaveText(
+    await expect(trainsTab(page).locator('.risks li').nth(3)).toHaveText(
       'Passing siding too short · Tilburg → Skövde · Signal at -3,100, -1,150 · train length: 32 m · room: 12 m',
     );
+    await expect(routeWindow(page).locator('.part.in-cycle .number')).toHaveText(['12', '13']);
     const where = routeWindow(page).locator('.where');
     await expect(where).toHaveText(
       'Blocks 5–15 of 15, centred on block 10, the first risk: Station unreachable with signals.',
