@@ -114,12 +114,16 @@ export class TrainsTab {
 
   protected readonly whyNotPredicted = whyNotPredicted;
 
+  private kindOf(risk: TrainRiskResponse): TrainRiskKindResponse | undefined {
+    return this.riskKinds().find((kind) => kind.kind === risk.kind);
+  }
+
   protected titleOf(risk: TrainRiskResponse): string {
-    return this.riskKinds().find((kind) => kind.kind === risk.kind)?.title ?? risk.kind;
+    return this.kindOf(risk)?.title ?? risk.kind;
   }
 
   protected summaryOf(risk: TrainRiskResponse): string {
-    return this.riskKinds().find((kind) => kind.kind === risk.kind)?.summary ?? '';
+    return this.kindOf(risk)?.summary ?? '';
   }
 
   protected readonly cycleTracks = computed(
