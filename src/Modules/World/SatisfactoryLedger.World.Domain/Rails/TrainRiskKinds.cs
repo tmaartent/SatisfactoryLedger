@@ -31,6 +31,12 @@ public static class TrainRiskKinds
             GameError,
             TrainRiskOrder.TrainErrors,
             GameErrorLink),
+        TrainRiskKind.TooLongAfterPathSignal => new(
+            "Too long after a path signal",
+            "The room from the block signal that ends the path blocks to the next place the train may stop is shorter than the train: stopped there, its tail stays in the junction and holds every train that needs it. Lengthen that block, or move the next signal further on.",
+            "Satisfactory Wiki, Train Signals: Path Signal",
+            TrainRiskOrder.CanLock,
+            Wiki("Train_Signals", "Path_Signal")),
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A train risk kind without its row."),
     };
 

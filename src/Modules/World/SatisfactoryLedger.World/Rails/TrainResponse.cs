@@ -10,4 +10,5 @@ internal sealed record TrainResponse(
     IReadOnlyList<LegResponse> Legs,
     IReadOnlyList<UnpredictableLegResponse> UnpredictableLegs,
     IReadOnlyList<TrainRiskResponse> Risks,
-    int RiskCount);
+    int RiskCount,
+    IReadOnlyList<TrainStandingResponse> AfterPathBlocks);

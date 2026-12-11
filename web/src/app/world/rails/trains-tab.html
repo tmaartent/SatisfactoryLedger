@@ -72,7 +72,7 @@
               @if (risk.from || risk.to) {
                 · {{ stopName(risk.from) }} → {{ stopName(risk.to) }}
               }
-              <span class="muted">· {{ place(risk) }}</span>
+              <span class="muted">· {{ place(risk) }}{{ numbersOf(risk) }}</span>
             </li>
           }
         </ol>

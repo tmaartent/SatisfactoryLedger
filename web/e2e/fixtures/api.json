@@ -21376,6 +21376,16 @@
             "order": "trainErrors",
             "checked": true,
             "notCheckedBecause": null
+          },
+          {
+            "kind": "tooLongAfterPathSignal",
+            "title": "Too long after a path signal",
+            "summary": "The room from the block signal that ends the path blocks to the next place the train may stop is shorter than the train: stopped there, its tail stays in the junction and holds every train that needs it. Lengthen that block, or move the next signal further on.",
+            "source": "Satisfactory Wiki, Train Signals: Path Signal",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Path_Signal",
+            "order": "canLock",
+            "checked": true,
+            "notCheckedBecause": null
           }
         ]
       }
@@ -90129,6 +90139,16 @@
             "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
             "order": "trainErrors",
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "tooLongAfterPathSignal",
+            "title": "Too long after a path signal",
+            "summary": "The room from the block signal that ends the path blocks to the next place the train may stop is shorter than the train: stopped there, its tail stays in the junction and holds every train that needs it. Lengthen that block, or move the next signal further on.",
+            "source": "Satisfactory Wiki, Train Signals: Path Signal",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Path_Signal",
+            "order": "canLock",
             "checked": true,
             "notCheckedBecause": null
           }

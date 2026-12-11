@@ -26,6 +26,7 @@ const along = (...legs: string[][]): TrainResponse => ({
   unpredictableLegs: [],
   risks: [],
   riskCount: 0,
+  afterPathBlocks: [],
 });
 
 const aLine = (blocks: number): TrackResponse[] =>
