@@ -121,13 +121,13 @@ internal static class SnapshotRails
     private static TrainStandingResponse StandingOf(TrainStanding standing) => new(
         standing.Signal.Id.Id,
         Math.Round(standing.RoomMetres, DecimalsOfACentimetre),
-        [.. standing.Stands.Select(StretchOf)],
-        [.. standing.Tail.Select(StretchOf)]);
+        [.. standing.Stands.Select(SpanOf)],
+        [.. standing.Tail.Select(SpanOf)]);
 
-    private static RouteStretchResponse StretchOf(RouteStretch stretch) => new(
-        stretch.Track.Id,
-        Math.Round(stretch.FromMetres, DecimalsOfACentimetre),
-        Math.Round(stretch.ToMetres, DecimalsOfACentimetre));
+    private static TrackSpanResponse SpanOf(TrackSpan span) => new(
+        span.Track.Id,
+        Math.Round(span.FromMetres, DecimalsOfACentimetre),
+        Math.Round(span.ToMetres, DecimalsOfACentimetre));
 
     private static List<TrainRiskKindResponse> KindsOf(TrainRiskReport report) =>
     [

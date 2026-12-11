@@ -269,6 +269,22 @@ The tracks a train takes from one **stop** of its **timetable** to the next, las
 **Room**:
 The length along a train's **route** from a signal to the next place it may stop: a signal, or its own stop. A train longer than the room leaves its tail behind the signal.
 
+**Stands / Tail** (of a stopped train):
+Where a train stopped at the signal after a **path block** is: it **stands** in the **room**, its length back from the room's end and at most the room; its **tail** is the rest of it, back past the signal into the path block. The map draws them over the train's **route**, white and red, each as **track spans**.
+
+**Track span**:
+Part of one **track**, from one length along it to another, measured from its first **track end**.
+_Avoid_: stretch (a design risk's), segment
+
+**Train error**:
+What the game shows on a train it can't drive: "No path" or "Station unreachable", "Station unreachable with signals", "Invalid locomotive placement". The save doesn't keep it, so we work it out from the **route**: each is a train risk, listed first. A train with an invalid locomotive placement gets only that one.
+
+**Through line**:
+Track that other trains' **routes** run over without stopping. A **train station** on it is a minor train risk: the trains passing through are **held up** behind a train while it loads or unloads there.
+
+**Held up** (train):
+A train whose **route** runs through a **train station** on a **through line** without stopping there. The risk shows on it as well as on the train docking there.
+
 **Passing siding**:
 Two tracks side by side between two **switches** on otherwise **two-way track**, where a train waits for an oncoming one to pass.
 _Avoid_: crossing (the belt floor's), passing loop

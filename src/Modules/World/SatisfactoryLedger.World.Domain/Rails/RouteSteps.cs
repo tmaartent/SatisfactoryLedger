@@ -41,18 +41,18 @@ internal sealed class RouteSteps
         return last;
     }
 
-    public static List<RouteStretch> Back(IReadOnlyList<RouteStep> steps, int step, double at, double metres)
+    public static List<TrackSpan> Back(IReadOnlyList<RouteStep> steps, int step, double at, double metres)
     {
-        List<RouteStretch> stretches = [];
+        List<TrackSpan> spans = [];
         for (int k = step; k >= 0 && metres > 0; k--)
         {
             double until = k == step ? at : steps[k].Track.LengthMetres;
             double taken = Math.Min(until, metres);
-            stretches.Add(steps[k].Stretch(until - taken, until));
+            spans.Add(steps[k].Span(until - taken, until));
             metres -= taken;
         }
 
-        return stretches;
+        return spans;
     }
 
     private TrackEnd FirstEntered(Leg leg)

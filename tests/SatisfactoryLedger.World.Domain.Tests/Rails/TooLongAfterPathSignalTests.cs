@@ -108,6 +108,6 @@ public class TooLongAfterPathSignalTests
     private static IEnumerable<TrainRisk> Of(RailLayout layout) =>
         TrainRisks.Find(layout).Risks.Where(risk => risk.Kind == TrainRiskKind.TooLongAfterPathSignal);
 
-    private static List<(string, double, double)> Rounded(IEnumerable<RouteStretch> stretches) =>
-        [.. stretches.Select(stretch => (stretch.Track.Id, Math.Round(stretch.FromMetres, 1), Math.Round(stretch.ToMetres, 1)))];
+    private static List<(string, double, double)> Rounded(IEnumerable<TrackSpan> spans) =>
+        [.. spans.Select(span => (span.Track.Id, Math.Round(span.FromMetres, 1), Math.Round(span.ToMetres, 1)))];
 }
