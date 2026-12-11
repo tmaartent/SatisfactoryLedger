@@ -4,6 +4,7 @@ const distance = (a: Point, b: Point) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 
 export function spanLine(line: Point[], lengthMetres: number, from: number, to: number): Point[] {
   if (line.length < 2 || lengthMetres <= 0) return line;
+  if (from > to) return spanLine(line, lengthMetres, to, from).reverse();
   const along = [0];
   for (let i = 1; i < line.length; i++) along.push(along[i - 1] + distance(line[i - 1], line[i]));
   const scale = along[along.length - 1] / lengthMetres;

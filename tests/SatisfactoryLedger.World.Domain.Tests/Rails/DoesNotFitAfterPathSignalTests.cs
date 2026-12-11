@@ -80,6 +80,26 @@ public class DoesNotFitAfterPathSignalTests
     }
 
     [Fact]
+    public void Each_span_runs_from_the_rear_to_the_front_the_way_the_train_travels()
+    {
+        RailLayout layout = new RailLayoutBuilder()
+            .Track("a").Track("junction", 20).Track("after", 40).Track("b").Track("west")
+            .Line("a", "junction").Join("junction", 1, "after", 1).Join("after", 0, "b", 0).Line("b", "west").Join("west", 1, "a", 0)
+            .Signal("into junction", SignalKind.Path, "a", "junction")
+            .Signal("out of junction", SignalKind.Block, "junction", "after")
+            .Signal("on", SignalKind.Block, "after", "b")
+            .Station("Copper Hill", "a").Station("Coal Mine", "b")
+            .Train("Coal Express", LongTrain, "Copper Hill", "Coal Mine")
+            .Build();
+        Train train = layout.Trains.Single();
+
+        TrainStanding standing = Assert.Single(PathSignalRoom.Of(layout, train, layout.RouteOf(train)));
+
+        Assert.Equal([("after", 40.0, 0.0)], Rounded(standing.Stands));
+        Assert.Equal([("junction", 0.0, 20.0), ("a", 96.0, 100.0)], Rounded(standing.Tail));
+    }
+
+    [Fact]
     public void A_train_that_fits_stands_at_the_far_end_of_the_room_with_no_tail()
     {
         RailLayout layout = Junction(after: 100);

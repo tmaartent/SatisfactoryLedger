@@ -43,6 +43,7 @@ const train = (
   risks: [],
   riskCount: 0,
   afterPathBlocks: [],
+  inPassingLanes: [],
 });
 
 const stop = (name: string) => ({ station: name.toLowerCase(), name });

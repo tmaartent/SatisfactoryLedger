@@ -51,6 +51,34 @@ public class DoesNotFitInPassingLaneTests
         Assert.Empty(Of(layout));
     }
 
+    [Fact]
+    public void The_stopped_train_stands_in_the_lane_and_its_tail_back_past_the_switch()
+    {
+        RailLayout layout = PassingLane(metres: 40);
+        Train train = layout.Trains.Single();
+
+        TrainStanding standing = Assert.Single(PassingLaneRoom.Of(layout, train, layout.RouteOf(train)));
+
+        Assert.Equal(("into the lane", 40.0), (standing.Signal.Id.Id, Math.Round(standing.RoomMetres, 1)));
+        Assert.Equal([("lane", 0.0, 40.0)], Rounded(standing.Stands));
+        Assert.Equal([("west", 76.0, 100.0)], Rounded(standing.Tail));
+    }
+
+    [Fact]
+    public void A_train_that_fits_stands_at_the_lanes_far_end_with_no_tail()
+    {
+        RailLayout layout = PassingLane(metres: 100);
+        Train train = layout.Trains.Single();
+
+        TrainStanding standing = Assert.Single(PassingLaneRoom.Of(layout, train, layout.RouteOf(train)));
+
+        Assert.Equal([("lane", 36.0, 100.0)], Rounded(standing.Stands));
+        Assert.Empty(standing.Tail);
+    }
+
+    private static List<(string, double, double)> Rounded(IEnumerable<TrackSpan> spans) =>
+        [.. spans.Select(span => (span.Track.Id, Math.Round(span.FromMetres, 1), Math.Round(span.ToMetres, 1)))];
+
     private static RailLayout PassingLane(double metres, Action<RailLayoutBuilder>? build = null)
     {
         RailLayoutBuilder builder = new RailLayoutBuilder()

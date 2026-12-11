@@ -101,7 +101,8 @@ internal static class SnapshotRails
                         ],
                         [.. train.Risks.Select(RiskOf)],
                         train.Risks.Count,
-                        [.. PathSignalRoom.Of(layout, train.Train, train.Route).Select(StandingOf)])),
+                        [.. PathSignalRoom.Of(layout, train.Train, train.Route).Select(StandingOf)],
+                        [.. PassingLaneRoom.Of(layout, train.Train, train.Route).Select(StandingOf)])),
             ],
             KindsOf(risks));
     }

@@ -49,7 +49,14 @@ import {
   pipeDesignLooks,
 } from '../design-risks/design-risk-list';
 import { PipeDesignTab } from '../design-risks/pipe-design-tab';
-import { PickedRisk, RailLayer, blockColour, markerColours } from '../rails/rail-layer';
+import {
+  PickedRisk,
+  RailLayer,
+  blockColour,
+  markerColours,
+  trainColour,
+} from '../rails/rail-layer';
+import { RailsResponse } from '../../api/models/rails-response';
 import { RailDesignTab } from '../rails/rail-design-tab';
 import { RouteFocus } from '../rails/route-window';
 import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
@@ -101,6 +108,7 @@ import { loaded } from '../../shared/loaded';
 const GridStep = 1000;
 const GridExtent = { from: -5000, to: 5000 };
 const MinZoomWithoutMapPicture = -4;
+const CarsApartZoom = 3;
 const SmallestAreaSideCentimetres = 200;
 const DesignRiskDot = 10;
 const AutoPanMargin = 5;
@@ -433,14 +441,14 @@ export class MapPage {
 
   private highlightRailRisk(): void {
     const tab = this.openTab();
-    const risk =
+    const risk: PickedRisk | null =
       tab === 'rail-design'
         ? this.pickedRailRisk()
         : tab === 'trains'
-          ? shownOfTrainRisk(this.pickedTrainRisk())
+          ? shownOfTrainRisk(this.pickedTrainRisk(), loaded(this.rails))
           : null;
     const bounds = this.railLayer.highlight(loaded(this.rails), risk);
-    if (bounds) this.fitVisible(bounds, 48, 1);
+    if (bounds) this.fitVisible(bounds, 48, risk?.standing ? CarsApartZoom : 1);
   }
 
   private drawMapArt(): void {
@@ -965,12 +973,26 @@ export class MapPage {
   }
 }
 
-function shownOfTrainRisk(risk: TrainRiskResponse | null): PickedRisk | null {
+function shownOfTrainRisk(
+  risk: TrainRiskResponse | null,
+  rails: RailsResponse | undefined,
+): PickedRisk | null {
   if (!risk) return null;
+  const index = rails?.trains.findIndex((train) => train.id === risk.trains[0]) ?? -1;
+  const train = rails?.trains[index];
+  const standings =
+    risk.kind === 'doesNotFitAfterPathSignal'
+      ? train?.afterPathBlocks
+      : risk.kind === 'doesNotFitInPassingLane'
+        ? train?.inPassingLanes
+        : undefined;
+  const where = standings?.find((standing) => standing.signal === risk.sitsAt);
   return {
     tracks: risk.tracks,
     signals: risk.site === 'signal' ? [risk.sitsAt] : [],
     position: risk.position,
+    standing:
+      train && where ? { where, vehicles: train.vehicles, colour: trainColour(index) } : undefined,
   };
 }
 

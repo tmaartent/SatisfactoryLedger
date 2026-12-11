@@ -696,6 +696,7 @@ describe('the world map of a snapshot', () => {
             risks: [],
             riskCount: 0,
             afterPathBlocks: [],
+            inPassingLanes: [],
           },
         ]),
       );

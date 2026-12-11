@@ -268,6 +268,20 @@ public class RailsTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A27")]
+    public void A_train_is_answered_with_where_it_stands_in_each_passing_lane_and_where_its_tail_stays()
+    {
+        TrainResponse train = Assert.Single(SnapshotRails.For(WithPassingLane()).Trains);
+
+        TrainStandingResponse standing = Assert.Single(train.InPassingLanes);
+        Assert.Equal(("into the lane", 40), (standing.Signal, standing.Room));
+        Assert.Equal([new TrackSpanResponse("lane", 0, 40)], standing.Stands);
+        Assert.Equal([new TrackSpanResponse("west", 76, 100)], standing.Tail);
+        TrainRiskResponse risk = Assert.Single(train.Risks, risk => risk.Kind == TrainRiskKind.DoesNotFitInPassingLane);
+        Assert.Equal((TrainRiskSite.Signal, "into the lane"), (risk.Site, risk.SitsAt));
+    }
+
+    [Fact]
     public void A_snapshot_of_rails_read_before_trains_were_answers_no_trains()
     {
         Assert.Empty(SnapshotRails.For(Document with { Rails = WithTrain().Rails! with { Trains = null } }).Trains);
@@ -303,6 +317,34 @@ public class RailsTests
                         new Vehicle(BuildableId.Of("back"), VehicleKind.Locomotive, FacesBackwards: true),
                     ],
                     [BuildableId.Of("north identifier"), BuildableId.Of("south identifier")]),
+            ],
+        };
+        return SnapshotDocument.FromJson((Document with { Rails = RailsDocument.From(rails) }).ToJson());
+    }
+
+    private static SnapshotDocument WithPassingLane()
+    {
+        PointInMetres dockedTravellingEast = new(-1, 0, 0);
+        static TrackEnd End(string track, int end) => new(BuildableId.Of(track), end);
+        static TrackJoin Join(string from, string into) => new(End(from, 1), End(into, 0));
+        static Signal SignalBetween(string id, string from, string into) => new(BuildableId.Of(id), SignalKind.Block, [End(from, 1)], [End(into, 0)], IsTwoWay: false);
+        SavedRails rails = new(
+            [Straight("a", 0, 100), Straight("west", 100, 200), Straight("lane", 200, 240), Straight("other side", 200, 260), Straight("east", 260, 360), Straight("b", 360, 460), Straight("back", 460, 560)],
+            [Join("a", "west"), Join("west", "lane"), Join("west", "other side"), Join("lane", "east"), Join("other side", "east"), Join("east", "b"), Join("b", "back"), Join("back", "a")])
+        {
+            Signals = [SignalBetween("into the lane", "west", "lane"), SignalBetween("out of the lane", "lane", "east")],
+            Stations =
+            [
+                new TrainStation(BuildableId.Of("a"), "Copper Hill", BuildableId.Of("a"), dockedTravellingEast, []) { Identifier = BuildableId.Of("a identifier") },
+                new TrainStation(BuildableId.Of("b"), "Coal Mine", BuildableId.Of("b"), dockedTravellingEast, []) { Identifier = BuildableId.Of("b identifier") },
+            ],
+            Trains =
+            [
+                new Train(
+                    BuildableId.Of("train"),
+                    "Coal Express",
+                    [.. Enumerable.Range(0, 4).Select(place => new Vehicle(BuildableId.Of($"vehicle {place}"), place == 0 ? VehicleKind.Locomotive : VehicleKind.FreightWagon, FacesBackwards: false))],
+                    [BuildableId.Of("a identifier"), BuildableId.Of("b identifier")]),
             ],
         };
         return SnapshotDocument.FromJson((Document with { Rails = RailsDocument.From(rails) }).ToJson());

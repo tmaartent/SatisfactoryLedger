@@ -6,5 +6,5 @@ internal sealed record RouteStep(Track Track, TrackEnd Entered)
 
     public TrackSpan Span(double from, double to) => Entered.Index == 0
         ? new TrackSpan(Track.Id, from, to)
-        : new TrackSpan(Track.Id, Track.LengthMetres - to, Track.LengthMetres - from);
+        : new TrackSpan(Track.Id, Track.LengthMetres - from, Track.LengthMetres - to);
 }

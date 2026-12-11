@@ -5247,7 +5247,8 @@
           "unpredictableLegs",
           "risks",
           "riskCount",
-          "afterPathBlocks"
+          "afterPathBlocks",
+          "inPassingLanes"
         ],
         "type": "object",
         "properties": {
@@ -5299,6 +5300,12 @@
             "format": "int32"
           },
           "afterPathBlocks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrainStandingResponse"
+            }
+          },
+          "inPassingLanes": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TrainStandingResponse"

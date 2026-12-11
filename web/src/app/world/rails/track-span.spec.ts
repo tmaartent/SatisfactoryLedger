@@ -26,4 +26,12 @@ describe('spanLine: the piece of a track between two lengths along it', () => {
       [40, 60],
     ]);
   });
+
+  it('runs from the first length to the second, against the line when the first is further along', () => {
+    expect(spanLine(line, 100, 80, 30)).toEqual([
+      [20, 60],
+      [0, 60],
+      [0, 30],
+    ]);
+  });
 });
