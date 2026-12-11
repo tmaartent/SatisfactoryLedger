@@ -231,6 +231,8 @@ const vehicle = (id: string, kind: 'locomotive' | 'freightWagon', facesBackwards
   facesBackwards,
 });
 
+const longHaulVehicles = [vehicle('7', 'locomotive'), vehicle('8', 'freightWagon')];
+
 const integrated = (id: string) =>
   `Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_${id}`;
 
@@ -362,7 +364,7 @@ async function withTrains(page: Page): Promise<void> {
       name: 'Long Haul',
       length: 32,
       twoHeaded: false,
-      vehicles: [vehicle('7', 'locomotive'), vehicle('8', 'freightWagon')],
+      vehicles: longHaulVehicles,
       stops: [
         { trainStation: { station: station('2147384129'), name: 'Tilburg' } },
         { trainStation: { station: station('2147406283'), name: 'Skövde' } },
@@ -414,12 +416,14 @@ async function withTrains(page: Page): Promise<void> {
             { track: longHaulTrack(1), from: 0, to: 6 },
             { track: longHaulTrack(0), from: 4, to: 12 },
           ],
+          vehicles: longHaulVehicles,
         },
         {
           signal: 'Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2',
           room: 40,
           stands: [{ track: longHaulTrack(8), from: 0, to: 6 }],
           tail: [],
+          vehicles: longHaulVehicles,
         },
       ],
       inPassingLanes: [
@@ -433,6 +437,7 @@ async function withTrains(page: Page): Promise<void> {
             { track: longHaulTrack(10), from: 0, to: 6 },
             { track: longHaulTrack(9), from: 10, to: 12 },
           ],
+          vehicles: longHaulVehicles,
         },
         {
           signal: 'Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_3',
@@ -446,6 +451,7 @@ async function withTrains(page: Page): Promise<void> {
             { track: longHaulTrack(8), from: 0, to: 6 },
             { track: longHaulTrack(7), from: 4, to: 6 },
           ],
+          vehicles: longHaulVehicles,
         },
       ],
     },

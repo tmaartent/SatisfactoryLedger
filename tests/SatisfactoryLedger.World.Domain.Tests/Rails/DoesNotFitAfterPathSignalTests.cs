@@ -100,6 +100,17 @@ public class DoesNotFitAfterPathSignalTests
     }
 
     [Fact]
+    public void A_train_driven_from_a_locomotive_at_its_back_stands_with_that_locomotive_first()
+    {
+        RailLayout layout = Junction(after: 40, build: builder => builder.Train("Reversed", "F F <L", "Copper Hill", "Coal Mine"));
+        Train train = layout.Trains.Single(train => train.Name == "Reversed");
+
+        TrainStanding standing = Assert.Single(PathSignalRoom.Of(layout, train, layout.RouteOf(train)));
+
+        Assert.Equal([VehicleKind.Locomotive, VehicleKind.FreightWagon, VehicleKind.FreightWagon], standing.Vehicles.Select(vehicle => vehicle.Kind));
+    }
+
+    [Fact]
     public void A_train_that_fits_stands_at_the_far_end_of_the_room_with_no_tail()
     {
         RailLayout layout = Junction(after: 100);

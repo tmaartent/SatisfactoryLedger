@@ -84,7 +84,7 @@ internal static class SnapshotRails
                         train.Train.Name,
                         train.Train.LengthMetres,
                         train.Train.IsTwoHeaded,
-                        [.. train.Train.Vehicles.Select(vehicle => new VehicleResponse(vehicle.Id.Id, vehicle.Kind, vehicle.FacesBackwards))],
+                        [.. train.Train.Vehicles.Select(VehicleOf)],
                         [.. layout.TimetableOf(train.Train).Select(station => new TimetableStopResponse(station is null ? null : StopAt(station)))],
                         [
                             .. train.Route.Legs.Select(leg => new LegResponse(
@@ -123,7 +123,10 @@ internal static class SnapshotRails
         standing.Signal.Id.Id,
         Math.Round(standing.RoomMetres, DecimalsOfACentimetre),
         [.. standing.Stands.Select(SpanOf)],
-        [.. standing.Tail.Select(SpanOf)]);
+        [.. standing.Tail.Select(SpanOf)],
+        [.. standing.Vehicles.Select(VehicleOf)]);
+
+    private static VehicleResponse VehicleOf(Vehicle vehicle) => new(vehicle.Id.Id, vehicle.Kind, vehicle.FacesBackwards);
 
     private static TrackSpanResponse SpanOf(TrackSpan span) => new(
         span.Track.Id,

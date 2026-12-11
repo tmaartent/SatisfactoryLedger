@@ -991,8 +991,7 @@ function shownOfTrainRisk(
     tracks: risk.tracks,
     signals: risk.site === 'signal' ? [risk.sitsAt] : [],
     position: risk.position,
-    standing:
-      train && where ? { where, vehicles: train.vehicles, colour: trainColour(index) } : undefined,
+    standing: train && where ? { where, colour: trainColour(index) } : undefined,
   };
 }
 

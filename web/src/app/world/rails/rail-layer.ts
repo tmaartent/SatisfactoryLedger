@@ -105,7 +105,6 @@ export type PickedRisk = Pick<RailDesignRiskResponse, 'tracks' | 'signals' | 'po
 
 export interface StandingTrain {
   where: TrainStandingResponse;
-  vehicles: VehicleResponse[];
   colour: string;
 }
 
@@ -185,10 +184,10 @@ export class RailLayer {
         ? spanLine(sampleCurve(track.curve, fromMetres), track.lengthMetres, span.from, span.to)
         : [];
     };
-    const { stands, tail } = standing.where;
-    const pieces = carPieces(stands, tail, standing.vehicles.length).map((piece) => ({
+    const { stands, tail, vehicles } = standing.where;
+    const pieces = carPieces(stands, tail, vehicles.length).map((piece) => ({
       ...piece,
-      kind: carKind(piece.outside, standing.vehicles[piece.car]),
+      kind: carKind(piece.outside, vehicles[piece.car]),
       line: lineOf(piece.span),
     }));
     const colours = { locomotive: standing.colour, wagon: WagonColour, outside: TailColour };

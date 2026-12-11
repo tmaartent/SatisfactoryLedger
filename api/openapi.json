@@ -5468,7 +5468,8 @@
           "signal",
           "room",
           "stands",
-          "tail"
+          "tail",
+          "vehicles"
         ],
         "type": "object",
         "properties": {
@@ -5489,6 +5490,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TrackSpanResponse"
+            }
+          },
+          "vehicles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VehicleResponse"
             }
           }
         }

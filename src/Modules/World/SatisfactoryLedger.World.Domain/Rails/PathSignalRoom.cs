@@ -1,5 +1,3 @@
-using SatisfactoryLedger.World.Domain.Pipes;
-
 namespace SatisfactoryLedger.World.Domain.Rails;
 
 public static class PathSignalRoom
@@ -14,16 +12,7 @@ public static class PathSignalRoom
         {
             foreach (TrainStanding standing in Of(layout, steps, train, route).Where(standing => standing.RoomMetres < train.LengthMetres))
             {
-                yield return new TrainRisk(
-                    TrainRiskKind.DoesNotFitAfterPathSignal,
-                    [train.Id],
-                    standing.From,
-                    standing.To,
-                    TrainRiskSite.Signal,
-                    standing.Signal.Id,
-                    [.. standing.Room.Select(track => track.Id)],
-                    [new DesignRiskNumber("train length", Metres: train.LengthMetres), new DesignRiskNumber("room", Metres: standing.RoomMetres)],
-                    standing.Place);
+                yield return standing.RiskOf(TrainRiskKind.DoesNotFitAfterPathSignal, train);
             }
         }
     }
@@ -41,17 +30,7 @@ public static class PathSignalRoom
                 {
                     continue;
                 }
-
-                double length = train.LengthMetres;
-                standings.Add(new TrainStanding(
-                    leg.From,
-                    leg.To,
-                    room.Signal,
-                    room.Place,
-                    room.Tracks,
-                    room.Metres,
-                    RouteSteps.Back(steps, room.LastStep, Math.Min(length, room.Metres)),
-                    room.Metres < length ? RouteSteps.Back(steps, step - 1, length - room.Metres) : []));
+                standings.Add(RouteSteps.StandingIn(leg, steps, room, train));
             }
         }
 

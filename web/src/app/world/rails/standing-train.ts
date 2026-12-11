@@ -6,7 +6,7 @@ export interface CarPiece {
   outside: boolean;
 }
 
-export const CarMetres = 16;
+const CarMetres = 16;
 const CouplingMetres = 1;
 
 export function carPieces(

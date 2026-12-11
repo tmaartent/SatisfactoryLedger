@@ -277,6 +277,7 @@ public class RailsTests
         Assert.Equal(("into the lane", 40), (standing.Signal, standing.Room));
         Assert.Equal([new TrackSpanResponse("lane", 0, 40)], standing.Stands);
         Assert.Equal([new TrackSpanResponse("west", 76, 100)], standing.Tail);
+        Assert.Equal(["vehicle 0", "vehicle 1", "vehicle 2", "vehicle 3"], standing.Vehicles.Select(vehicle => vehicle.Id));
         TrainRiskResponse risk = Assert.Single(train.Risks, risk => risk.Kind == TrainRiskKind.DoesNotFitInPassingLane);
         Assert.Equal((TrainRiskSite.Signal, "into the lane"), (risk.Site, risk.SitsAt));
     }

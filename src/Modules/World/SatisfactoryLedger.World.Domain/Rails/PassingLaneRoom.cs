@@ -1,5 +1,3 @@
-using SatisfactoryLedger.World.Domain.Pipes;
-
 namespace SatisfactoryLedger.World.Domain.Rails;
 
 public sealed class PassingLaneRoom
@@ -30,16 +28,7 @@ public sealed class PassingLaneRoom
         {
             foreach (TrainStanding standing in lanes.Of(train, route).Where(standing => standing.RoomMetres < train.LengthMetres))
             {
-                yield return new TrainRisk(
-                    TrainRiskKind.DoesNotFitInPassingLane,
-                    [train.Id],
-                    standing.From,
-                    standing.To,
-                    TrainRiskSite.Signal,
-                    standing.Signal.Id,
-                    [.. standing.Room.Select(track => track.Id)],
-                    [new DesignRiskNumber("train length", Metres: train.LengthMetres), new DesignRiskNumber("room", Metres: standing.RoomMetres)],
-                    standing.Place);
+                yield return standing.RiskOf(TrainRiskKind.DoesNotFitInPassingLane, train);
             }
         }
     }
@@ -78,17 +67,7 @@ public sealed class PassingLaneRoom
                 {
                     continue;
                 }
-
-                int first = room.LastStep - room.Tracks.Count + 1;
-                standings.Add(new TrainStanding(
-                    leg.From,
-                    leg.To,
-                    room.Signal,
-                    room.Place,
-                    room.Tracks,
-                    room.Metres,
-                    RouteSteps.Back(steps, room.LastStep, Math.Min(train.LengthMetres, room.Metres)),
-                    room.Metres < train.LengthMetres ? RouteSteps.Back(steps, first - 1, train.LengthMetres - room.Metres) : []));
+                standings.Add(RouteSteps.StandingIn(leg, steps, room, train));
             }
         }
 

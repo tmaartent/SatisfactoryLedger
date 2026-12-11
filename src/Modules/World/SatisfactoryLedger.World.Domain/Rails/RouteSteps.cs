@@ -44,6 +44,22 @@ internal sealed class RouteSteps
         return new Room(signal, signal.StandsAt ?? layout.PlaceOf(steps[step].Entered).At, tracks, tracks.Sum(track => track.LengthMetres), last);
     }
 
+    public static TrainStanding StandingIn(Leg leg, IReadOnlyList<RouteStep> steps, Room room, Train train)
+    {
+        double length = train.LengthMetres;
+        int firstOfRoom = room.LastStep - room.Tracks.Count + 1;
+        return new TrainStanding(
+            leg.From,
+            leg.To,
+            room.Signal,
+            room.Place,
+            room.Tracks,
+            room.Metres,
+            Back(steps, room.LastStep, Math.Min(length, room.Metres)),
+            room.Metres < length ? Back(steps, firstOfRoom - 1, length - room.Metres) : [],
+            train.FrontFirst);
+    }
+
     public static List<TrackSpan> Back(IReadOnlyList<RouteStep> steps, int step, double metres)
     {
         List<TrackSpan> spans = [];
