@@ -279,6 +279,7 @@ async function withTrains(page: Page): Promise<void> {
         fluidExpressAndLongHaulWaitCycle(),
       ],
       riskCount: 2,
+      afterPathBlocks: [],
     },
     {
       id: 'Persistent_Level:PersistentLevel.BP_Train_C_2',
@@ -291,6 +292,7 @@ async function withTrains(page: Page): Promise<void> {
       unpredictableLegs: [],
       risks: [],
       riskCount: 0,
+      afterPathBlocks: [],
     },
     {
       id: 'Persistent_Level:PersistentLevel.BP_Train_C_3',
@@ -335,6 +337,24 @@ async function withTrains(page: Page): Promise<void> {
         fluidExpressAndLongHaulWaitCycle(),
       ],
       riskCount: 3,
+      afterPathBlocks: [
+        {
+          signal: 'Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_1',
+          room: 12,
+          stands: [{ track: longHaulTrack(3), from: 0, to: 12 }],
+          tail: [
+            { track: longHaulTrack(2), from: 0, to: 6 },
+            { track: longHaulTrack(1), from: 0, to: 6 },
+            { track: longHaulTrack(0), from: 4, to: 12 },
+          ],
+        },
+        {
+          signal: 'Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2',
+          room: 40,
+          stands: [{ track: longHaulTrack(8), from: 0, to: 6 }],
+          tail: [],
+        },
+      ],
     },
   ];
   await page.route(`**${rails}`, (route) => route.fulfill({ json: body }));
@@ -343,6 +363,10 @@ async function withTrains(page: Page): Promise<void> {
 const trainsTab = (page: Page) => page.locator('app-trains-tab');
 
 const routeOutline = (page: Page) => page.locator('.leaflet-rails-pane path.route-outline');
+
+const routeStands = (page: Page) => page.locator('.leaflet-rails-pane path.route-stands');
+
+const routeTail = (page: Page) => page.locator('.leaflet-rails-pane path.route-tail');
 
 const offRoute = (page: Page) => page.locator('.leaflet-rails-pane path.track.off-route');
 
@@ -607,6 +631,18 @@ test.describe('the rail layer on the world map', () => {
     await longHaulTrackOnTheMap(page, 7).dispatchEvent('click');
     await expect(where).toHaveText('Blocks 3–13 of 15, centred on block 8, clicked on the map.');
     await evidence(page, 'route-window', routeWindow(page));
+
+    await expect(routeStands(page)).toHaveCount(2);
+    await expect(routeTail(page)).toHaveCount(3);
+    const strokes = async (paths: Locator) =>
+      paths.evaluateAll((all) => [...new Set(all.map((path) => path.getAttribute('stroke')))]);
+    expect(await strokes(routeStands(page))).toEqual(['#ffffff']);
+    expect(await strokes(routeTail(page))).toEqual(['#e53935']);
+    if (tabLiesOverPage(page) && !phone(page))
+      await page.getByRole('button', { name: 'Collapse the sidebar' }).click();
+    if (!phone(page)) await clearOfTheLegendAndTheFocus(page, routeTail(page));
+    await evidence(page, 'train-stands-after-path-block', page.locator('.map'));
+    await openTrains(page);
 
     await fluidExpress.click();
     await expect(where).toHaveText('Blocks 1–2 of 2, centred on block 1, the first risk: No path.');

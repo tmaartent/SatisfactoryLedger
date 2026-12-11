@@ -1,5 +1,6 @@
 import { Component, computed, input, linkedSignal, model } from '@angular/core';
 
+import { DesignRiskNumber } from '../../api/models/design-risk-number';
 import { LegProblem } from '../../api/models/leg-problem';
 import { StopResponse } from '../../api/models/stop-response';
 import { TrackResponse } from '../../api/models/track-response';
@@ -25,6 +26,7 @@ const siteTitles: Record<TrainRiskSite, string> = {
   train: 'The train',
   station: 'Train station',
   blocks: 'Blocks',
+  signal: 'Signal',
 };
 
 function firstRiskAlong(
@@ -139,6 +141,15 @@ export class TrainsTab {
     if (!risk.position) return site;
     const at = (metres: number) => Math.round(metres).toLocaleString('en-US');
     return `${site} at ${at(risk.position.x)}, ${at(risk.position.y)}`;
+  }
+
+  protected numbersOf(risk: TrainRiskResponse): string {
+    const text = (number: DesignRiskNumber) =>
+      `${number.name}: ${number.value.toLocaleString('en-US', { maximumFractionDigits: 1 })} ${number.unit}`;
+    return risk.numbers
+      .filter((number) => number.unit !== 'pieces')
+      .map((number) => ` · ${text(number)}`)
+      .join('');
   }
 
   protected stopName(stop: StopResponse | null): string {

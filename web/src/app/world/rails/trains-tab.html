@@ -72,7 +72,7 @@
               @if (risk.from || risk.to) {
                 <span> · {{ stopName(risk.from) }} → {{ stopName(risk.to) }}</span>
               }
-              <span class="muted"> · {{ place(risk) }}</span>
+              <span class="muted"> · {{ place(risk) }}{{ numbersOf(risk) }}</span>
               @if (risk.trains.length > 1) {
                 <span class="muted"> · trains: {{ trainNames(risk) }}</span>
               }

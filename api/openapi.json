@@ -4706,6 +4706,27 @@
           }
         }
       },
+      "RouteStretchResponse": {
+        "required": [
+          "track",
+          "from",
+          "to"
+        ],
+        "type": "object",
+        "properties": {
+          "track": {
+            "type": "string"
+          },
+          "from": {
+            "type": "number",
+            "format": "double"
+          },
+          "to": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "SecondaryOutputPlacement": {
         "enum": [
           "comesLast",
@@ -5225,7 +5246,8 @@
           "legs",
           "unpredictableLegs",
           "risks",
-          "riskCount"
+          "riskCount",
+          "afterPathBlocks"
         ],
         "type": "object",
         "properties": {
@@ -5275,6 +5297,12 @@
           "riskCount": {
             "type": "integer",
             "format": "int32"
+          },
+          "afterPathBlocks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrainStandingResponse"
+            }
           }
         }
       },
@@ -5283,7 +5311,8 @@
           "noPath",
           "stationUnreachableWithSignals",
           "invalidLocomotivePlacement",
-          "waitCycle"
+          "waitCycle",
+          "tooLongAfterPathSignal"
         ]
       },
       "TrainRiskKindResponse": {
@@ -5413,8 +5442,39 @@
         "enum": [
           "train",
           "station",
-          "blocks"
+          "blocks",
+          "signal"
         ]
+      },
+      "TrainStandingResponse": {
+        "required": [
+          "signal",
+          "room",
+          "stands",
+          "tail"
+        ],
+        "type": "object",
+        "properties": {
+          "signal": {
+            "type": "string"
+          },
+          "room": {
+            "type": "number",
+            "format": "double"
+          },
+          "stands": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RouteStretchResponse"
+            }
+          },
+          "tail": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RouteStretchResponse"
+            }
+          }
+        }
       },
       "TransportForm": {
         "enum": [

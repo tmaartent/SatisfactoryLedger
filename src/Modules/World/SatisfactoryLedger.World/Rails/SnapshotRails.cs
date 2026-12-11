@@ -100,7 +100,8 @@ internal static class SnapshotRails
                                 leg.Why)),
                         ],
                         [.. risks.Of(train.Train).Select(RiskOf)],
-                        risks.Of(train.Train).Count())),
+                        risks.Of(train.Train).Count(),
+                        [.. PathSignalRoom.Of(layout, train.Train, train.Route).Select(StandingOf)])),
             ],
             KindsOf(risks));
     }
@@ -115,6 +116,17 @@ internal static class SnapshotRails
         [.. risk.Tracks.Select(track => track.Id)],
         risk.Place is { } place ? new DesignRiskPosition(Math.Round(place.X, DecimalsOfACentimetre), Math.Round(place.Y, DecimalsOfACentimetre), Math.Round(place.Z, DecimalsOfACentimetre)) : null,
         [.. risk.Numbers.Select(SnapshotDesignRisks.NumberOf)]);
+
+    private static TrainStandingResponse StandingOf(TrainStanding standing) => new(
+        standing.Signal.Id.Id,
+        Math.Round(standing.RoomMetres, DecimalsOfACentimetre),
+        [.. standing.Stands.Select(StretchOf)],
+        [.. standing.Tail.Select(StretchOf)]);
+
+    private static RouteStretchResponse StretchOf(RouteStretch stretch) => new(
+        stretch.Track.Id,
+        Math.Round(stretch.FromMetres, DecimalsOfACentimetre),
+        Math.Round(stretch.ToMetres, DecimalsOfACentimetre));
 
     private static List<TrainRiskKindResponse> KindsOf(TrainRiskReport report) =>
     [
