@@ -7,4 +7,5 @@ public enum TrainRiskKind
     InvalidLocomotivePlacement,
     WaitCycle,
     TooLongAfterPathSignal,
+    PassingSidingTooShort,
 }

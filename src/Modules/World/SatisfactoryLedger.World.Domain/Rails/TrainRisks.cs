@@ -18,6 +18,7 @@ public static class TrainRisks
                 .. TrainErrors.Of(layout, routed)
                     .Concat(WaitCycles.Of(layout, routed))
                     .Concat(PathSignalRoom.Risks(layout, routed))
+                    .Concat(PassingSidingRoom.Risks(layout, routed))
                     .OrderBy(risk => rank[risk.Kind]),
             ],
             new Dictionary<TrainRiskKind, string>());

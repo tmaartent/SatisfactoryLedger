@@ -144,7 +144,7 @@ const station = (id: string) => `Persistent_Level:PersistentLevel.Build_TrainSta
 
 const trainRisk = (
   train: string,
-  kind: 'noPath' | 'stationUnreachableWithSignals',
+  kind: 'noPath' | 'stationUnreachableWithSignals' | 'passingSidingTooShort',
   [fromName, from]: [string, string],
   [toName, to]: [string, string],
   tracks: string[],
@@ -335,8 +335,24 @@ async function withTrains(page: Page): Promise<void> {
           [longHaulTrack(9)],
         ),
         fluidExpressAndLongHaulWaitCycle(),
+        {
+          ...trainRisk(
+            '3',
+            'passingSidingTooShort',
+            ['Tilburg', '2147384129'],
+            ['Skövde', '2147406283'],
+            [longHaulTrack(11)],
+          ),
+          site: 'signal',
+          sitsAt: 'Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_3',
+          position: { x: -3100, y: -1150, z: -16.11 },
+          numbers: [
+            { name: 'train length', value: 32, unit: 'm' },
+            { name: 'room', value: 12, unit: 'm' },
+          ],
+        },
       ],
-      riskCount: 3,
+      riskCount: 4,
       afterPathBlocks: [
         {
           signal: 'Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_1',
@@ -521,7 +537,7 @@ test.describe('the rail layer on the world map', () => {
 
     const pills = trainsTab(page).getByRole('radio');
     await expect(pills.locator('.name')).toHaveText(['Fluid Express', 'Shunter', 'Long Haul']);
-    await expect(pills.locator('.risk-count')).toHaveText(['2', '0', '3']);
+    await expect(pills.locator('.risk-count')).toHaveText(['2', '0', '4']);
     await expect(pills.first()).toHaveAttribute('aria-checked', 'false');
     await expect(trainsTab(page).locator('.picker')).toHaveCSS('overflow-y', 'auto');
     await expect(trainsTab(page).locator('.train')).toHaveCount(0);
@@ -594,7 +610,11 @@ test.describe('the rail layer on the world map', () => {
       'No path',
       'Station unreachable with signals',
       'Wait cycle',
+      'Passing siding too short',
     ]);
+    await expect(trainsTab(page).locator('.risks li').last()).toHaveText(
+      'Passing siding too short · Tilburg → Skövde · Signal at -3,100, -1,150 · train length: 32 m · room: 12 m',
+    );
     await expect(routeWindow(page).locator('.part.in-cycle .number')).toHaveText(['12', '13']);
     const where = routeWindow(page).locator('.where');
     await expect(where).toHaveText(

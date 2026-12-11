@@ -21396,6 +21396,16 @@
             "order": "canLock",
             "checked": true,
             "notCheckedBecause": null
+          },
+          {
+            "kind": "passingSidingTooShort",
+            "title": "Passing siding too short",
+            "summary": "The room through the passing siding, from its entry to its exit signal, is shorter than the train: waiting there, its tail holds the single track the oncoming train needs. Lengthen the siding.",
+            "source": "Satisfactory Wiki, Train Signals: Tracks",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Tracks",
+            "order": "canLock",
+            "checked": true,
+            "notCheckedBecause": null
           }
         ]
       }
@@ -90168,6 +90178,16 @@
             "summary": "The room from the block signal that ends the path blocks to the next place the train may stop is shorter than the train: stopped there, its tail stays in the junction and holds every train that needs it. Lengthen that block, or move the next signal further on.",
             "source": "Satisfactory Wiki, Train Signals: Path Signal",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Path_Signal",
+            "order": "canLock",
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "passingSidingTooShort",
+            "title": "Passing siding too short",
+            "summary": "The room through the passing siding, from its entry to its exit signal, is shorter than the train: waiting there, its tail holds the single track the oncoming train needs. Lengthen the siding.",
+            "source": "Satisfactory Wiki, Train Signals: Tracks",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Tracks",
             "order": "canLock",
             "checked": true,
             "notCheckedBecause": null
