@@ -14,7 +14,7 @@ public static class TrainRisks
                 .Select(train => new RoutedTrain(train, layout.RouteOf(train))),
         ];
         return new TrainRiskReport(
-            [.. TrainErrors.Of(layout, routed).OrderBy(risk => rank[risk.Kind])],
+            [.. TrainErrors.Of(layout, routed).Concat(WaitCycles.Of(layout, routed)).OrderBy(risk => rank[risk.Kind])],
             new Dictionary<TrainRiskKind, string>());
     }
 }

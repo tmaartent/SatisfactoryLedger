@@ -31,6 +31,12 @@ public static class TrainRiskKinds
             GameError,
             TrainRiskOrder.TrainErrors,
             GameErrorLink),
+        TrainRiskKind.WaitCycle => new(
+            "Wait cycle",
+            "These blocks lead from each into the next and back to the first, and at least as many trains drive through them as there are blocks: two trains meeting head-on, a ring filled with trains, or trains waiting in a circle across junctions. Once each block holds one, every train waits for the block ahead and none can move. Give the trains other routes, add a passing siding, or split the blocks with path signals.",
+            "Satisfactory Wiki, Train Signals: Advanced description",
+            TrainRiskOrder.CanLock,
+            Wiki("Train_Signals", "Advanced_description")),
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A train risk kind without its row."),
     };
 

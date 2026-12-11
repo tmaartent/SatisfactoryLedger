@@ -92,6 +92,7 @@ const kindTitles = [
   ['noPath', 'No path'],
   ['stationUnreachableWithSignals', 'Station unreachable with signals'],
   ['invalidLocomotivePlacement', 'Invalid locomotive placement'],
+  ['waitCycle', 'Wait cycle'],
 ] as const;
 const riskKinds = (notCheckedBecause: string | null = null): TrainRiskKindResponse[] =>
   kindTitles.map(([kind, title]) => ({
@@ -100,7 +101,7 @@ const riskKinds = (notCheckedBecause: string | null = null): TrainRiskKindRespon
     summary: `${title}, in a line.`,
     source: "The game's train error",
     sourceUrl: 'https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation',
-    order: 'trainErrors',
+    order: kind === 'waitCycle' ? 'canLock' : 'trainErrors',
     checked: notCheckedBecause === null,
     notCheckedBecause,
   }));
@@ -134,7 +135,7 @@ const oreRun: TrainResponse = {
 @Component({
   imports: [TrainsTab],
   template: `<app-trains-tab
-    [trains]="trains"
+    [trains]="trains()"
     [tracks]="tracks"
     [riskKinds]="riskKinds()"
     [focus]="focus()"
@@ -142,7 +143,7 @@ const oreRun: TrainResponse = {
   />`,
 })
 class Host {
-  readonly trains = [coalExpress, shunter, shuttle, ghostRun, nameless, oreRun];
+  readonly trains = signal([coalExpress, shunter, shuttle, ghostRun, nameless, oreRun]);
   readonly riskKinds = signal(riskKinds());
   readonly tracks = tracks;
   readonly chosen = signal<string | null>(null);
@@ -389,6 +390,41 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
       'Station unreachable with signals · Coal Mine → Copper Hill · Train station at 1,200, -350',
     ]);
     expect(element.querySelector<HTMLElement>('.risks li')?.title).toBe('No path, in a line.');
+  });
+
+  it("names a wait cycle's blocks and trains, and marks its blocks in the window", async () => {
+    const { pick, host, fixture, element } = await render();
+    const waitCycle: TrainRiskResponse = {
+      kind: 'waitCycle',
+      trains: ['coal', 'ore'],
+      from: null,
+      to: null,
+      site: 'blocks',
+      sitsAt: 't3',
+      tracks: ['t3', 't4'],
+      position: { x: 1200.4, y: -350, z: 0 },
+      numbers: [
+        { name: 'blocks', unit: 'pieces', value: 2 },
+        { name: 'trains', unit: 'pieces', value: 2 },
+      ],
+    };
+    host.trains.update((trains) =>
+      trains.map((train) =>
+        train.id === 'ore' ? { ...train, risks: [...train.risks, waitCycle], riskCount: 3 } : train,
+      ),
+    );
+    await fixture.whenStable();
+
+    await pick('Ore Run');
+
+    expect(element.querySelectorAll('.risks li')[2].textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Wait cycle · 2 blocks at 1,200, -350 · trains: Coal Express, Ore Run',
+    );
+    expect(
+      [...element.querySelectorAll('.strip .part.in-cycle .number')].map((part) =>
+        part.textContent?.trim(),
+      ),
+    ).toEqual(['4', '5']);
   });
 
   it('says a chosen train with no risks has none', async () => {

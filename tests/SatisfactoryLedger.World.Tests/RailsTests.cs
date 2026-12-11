@@ -233,9 +233,14 @@ public class RailsTests
         IReadOnlyList<TrainRiskKindResponse> kinds = SnapshotRails.For(WithTrain()).TrainRiskKinds;
 
         Assert.Equal(
-            [TrainRiskKind.NoPath, TrainRiskKind.StationUnreachableWithSignals, TrainRiskKind.InvalidLocomotivePlacement],
-            kinds.Select(kind => kind.Kind));
-        Assert.All(kinds, kind => Assert.Equal((true, null, TrainRiskOrder.TrainErrors), (kind.Checked, kind.NotCheckedBecause, kind.Order)));
+            [
+                (TrainRiskKind.NoPath, TrainRiskOrder.TrainErrors),
+                (TrainRiskKind.StationUnreachableWithSignals, TrainRiskOrder.TrainErrors),
+                (TrainRiskKind.InvalidLocomotivePlacement, TrainRiskOrder.TrainErrors),
+                (TrainRiskKind.WaitCycle, TrainRiskOrder.CanLock),
+            ],
+            kinds.Select(kind => (kind.Kind, kind.Order)));
+        Assert.All(kinds, kind => Assert.Equal((true, null), (kind.Checked, kind.NotCheckedBecause)));
         Assert.Equal(("No path", "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation"), (kinds[0].Title, kinds[0].SourceUrl));
     }
 
@@ -248,7 +253,7 @@ public class RailsTests
         Assert.All(rails.TrainRiskKinds, kind => Assert.Equal(
             (false, "The snapshot was read before trains were read: import the save again to check this."),
             (kind.Checked, kind.NotCheckedBecause)));
-        Assert.Equal(3, rails.TrainRiskKinds.Count);
+        Assert.Equal(Enum.GetValues<TrainRiskKind>().Length, rails.TrainRiskKinds.Count);
     }
 
     [Fact]

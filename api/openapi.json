@@ -5282,7 +5282,8 @@
         "enum": [
           "noPath",
           "stationUnreachableWithSignals",
-          "invalidLocomotivePlacement"
+          "invalidLocomotivePlacement",
+          "waitCycle"
         ]
       },
       "TrainRiskKindResponse": {
@@ -5411,7 +5412,8 @@
       "TrainRiskSite": {
         "enum": [
           "train",
-          "station"
+          "station",
+          "blocks"
         ]
       },
       "TransportForm": {

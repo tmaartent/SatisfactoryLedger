@@ -56,6 +56,7 @@ describe('routeWindow, the window of 11 blocks on a train route', () => {
         pathBlock: true,
         lengthMetres: 35,
         focus: true,
+        tracks: ['a', 'b'],
       },
       {
         number: 2,
@@ -64,6 +65,7 @@ describe('routeWindow, the window of 11 blocks on a train route', () => {
         pathBlock: false,
         lengthMetres: 40,
         focus: false,
+        tracks: ['c'],
       },
     ]);
   });

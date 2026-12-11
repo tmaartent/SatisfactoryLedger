@@ -16,6 +16,7 @@ export interface RoutePart {
   pathBlock: boolean;
   lengthMetres: number;
   focus: boolean;
+  tracks: string[];
 }
 
 export interface RouteWindow {
@@ -81,6 +82,7 @@ export function routeWindow(
       pathBlock: visit.track.pathBlock,
       lengthMetres: visit.lengthMetres,
       focus: first + i === centre,
+      tracks: [...visit.tracks],
     })),
     first: first + 1,
     last: first + shown.length,
