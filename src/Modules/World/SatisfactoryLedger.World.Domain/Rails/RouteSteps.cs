@@ -30,6 +30,17 @@ internal sealed class RouteSteps
     public Signal? PassedInto(IReadOnlyList<RouteStep> steps, int step) =>
         step > 0 ? passedForwards.GetValueOrDefault((steps[step - 1].Left, steps[step].Entered)) : null;
 
+    public int LastOfRoom(IReadOnlyList<RouteStep> steps, int step)
+    {
+        int last = step;
+        while (last + 1 < steps.Count && PassedInto(steps, last + 1) is null)
+        {
+            last++;
+        }
+
+        return last;
+    }
+
     public static List<RouteStretch> Back(IReadOnlyList<RouteStep> steps, int step, double at, double metres)
     {
         List<RouteStretch> stretches = [];

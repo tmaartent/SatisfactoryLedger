@@ -144,7 +144,7 @@ const station = (id: string) => `Persistent_Level:PersistentLevel.Build_TrainSta
 
 const trainRisk = (
   train: string,
-  kind: 'noPath' | 'stationUnreachableWithSignals',
+  kind: 'noPath' | 'stationUnreachableWithSignals' | 'passingSidingTooShort',
   [fromName, from]: [string, string],
   [toName, to]: [string, string],
   tracks: string[],
@@ -315,8 +315,24 @@ async function withTrains(page: Page): Promise<void> {
           ['Skövde', '2147406283'],
           [longHaulTrack(9)],
         ),
+        {
+          ...trainRisk(
+            '3',
+            'passingSidingTooShort',
+            ['Tilburg', '2147384129'],
+            ['Skövde', '2147406283'],
+            [longHaulTrack(11)],
+          ),
+          site: 'signal',
+          sitsAt: 'Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_3',
+          position: { x: -3100, y: -1150, z: -16.11 },
+          numbers: [
+            { name: 'train length', value: 32, unit: 'm' },
+            { name: 'room', value: 12, unit: 'm' },
+          ],
+        },
       ],
-      riskCount: 2,
+      riskCount: 3,
       afterPathBlocks: [
         {
           signal: 'Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_1',
@@ -501,7 +517,7 @@ test.describe('the rail layer on the world map', () => {
 
     const pills = trainsTab(page).getByRole('radio');
     await expect(pills.locator('.name')).toHaveText(['Fluid Express', 'Shunter', 'Long Haul']);
-    await expect(pills.locator('.risk-count')).toHaveText(['1', '0', '2']);
+    await expect(pills.locator('.risk-count')).toHaveText(['1', '0', '3']);
     await expect(pills.first()).toHaveAttribute('aria-checked', 'false');
     await expect(trainsTab(page).locator('.picker')).toHaveCSS('overflow-y', 'auto');
     await expect(trainsTab(page).locator('.train')).toHaveCount(0);
@@ -572,7 +588,11 @@ test.describe('the rail layer on the world map', () => {
     await expect(trainsTab(page).locator('.risks li strong')).toHaveText([
       'No path',
       'Station unreachable with signals',
+      'Passing siding too short',
     ]);
+    await expect(trainsTab(page).locator('.risks li').last()).toHaveText(
+      'Passing siding too short · Tilburg → Skövde · Signal at -3,100, -1,150 · train length: 32 m · room: 12 m',
+    );
     const where = routeWindow(page).locator('.where');
     await expect(where).toHaveText(
       'Blocks 5–15 of 15, centred on block 10, the first risk: Station unreachable with signals.',
