@@ -37,6 +37,12 @@ public static class TrainRiskKinds
             "Satisfactory Wiki, Train Signals: Path Signal",
             TrainRiskOrder.CanLock,
             Wiki("Train_Signals", "Path_Signal")),
+        TrainRiskKind.PassingSidingTooShort => new(
+            "Passing siding too short",
+            "The room through the passing siding, from its entry to its exit signal, is shorter than the train: waiting there, its tail holds the single track the oncoming train needs. Lengthen the siding.",
+            "Satisfactory Wiki, Train Signals: Tracks",
+            TrainRiskOrder.CanLock,
+            Wiki("Train_Signals", "Tracks")),
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A train risk kind without its row."),
     };
 

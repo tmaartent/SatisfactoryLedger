@@ -5311,7 +5311,8 @@
           "noPath",
           "stationUnreachableWithSignals",
           "invalidLocomotivePlacement",
-          "tooLongAfterPathSignal"
+          "tooLongAfterPathSignal",
+          "passingSidingTooShort"
         ]
       },
       "TrainRiskKindResponse": {

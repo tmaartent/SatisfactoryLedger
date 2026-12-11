@@ -41,12 +41,7 @@ public static class PathSignalRoom
                     continue;
                 }
 
-                int last = step;
-                while (last + 1 < steps.Count && routeSteps.PassedInto(steps, last + 1) is null)
-                {
-                    last++;
-                }
-
+                int last = routeSteps.LastOfRoom(steps, step);
                 List<Track> room = [.. steps.Skip(step).Take(last - step + 1).Select(entry => entry.Track)];
                 double roomMetres = room.Sum(track => track.LengthMetres);
                 double length = train.LengthMetres;
