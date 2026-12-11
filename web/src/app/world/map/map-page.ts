@@ -49,7 +49,15 @@ import {
   pipeDesignLooks,
 } from '../design-risks/design-risk-list';
 import { PipeDesignTab } from '../design-risks/pipe-design-tab';
-import { PickedRisk, RailLayer, blockColour, markerColours } from '../rails/rail-layer';
+import {
+  PickedRisk,
+  RailLayer,
+  blockColour,
+  markerColours,
+  trainColour,
+} from '../rails/rail-layer';
+import { RailsResponse } from '../../api/models/rails-response';
+import { TrainResponse } from '../../api/models/train-response';
 import { RailDesignTab } from '../rails/rail-design-tab';
 import { RouteFocus } from '../rails/route-window';
 import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
@@ -437,10 +445,19 @@ export class MapPage {
       tab === 'rail-design'
         ? this.pickedRailRisk()
         : tab === 'trains'
-          ? shownOfTrainRisk(this.pickedTrainRisk())
+          ? shownOfTrainRisk(this.pickedTrainRisk(), this.chosenTrainOf(loaded(this.rails)))
           : null;
     const bounds = this.railLayer.highlight(loaded(this.rails), risk);
     if (bounds) this.fitVisible(bounds, 48, 1);
+  }
+
+  private chosenTrainOf(
+    rails: RailsResponse | undefined,
+  ): { train: TrainResponse; colour: string } | undefined {
+    const index = rails?.trains.findIndex((train) => train.id === this.chosenTrain()) ?? -1;
+    return rails && index >= 0
+      ? { train: rails.trains[index], colour: trainColour(index) }
+      : undefined;
   }
 
   private drawMapArt(): void {
@@ -965,12 +982,28 @@ export class MapPage {
   }
 }
 
-function shownOfTrainRisk(risk: TrainRiskResponse | null): PickedRisk | null {
+function shownOfTrainRisk(
+  risk: TrainRiskResponse | null,
+  chosen: { train: TrainResponse; colour: string } | undefined,
+): PickedRisk | null {
   if (!risk) return null;
+  const standing =
+    risk.kind === 'doesNotFitAfterPathSignal'
+      ? chosen?.train.afterPathBlocks.find((after) => after.signal === risk.sitsAt)
+      : undefined;
   return {
     tracks: risk.tracks,
     signals: risk.site === 'signal' ? [risk.sitsAt] : [],
     position: risk.position,
+    standing:
+      standing && chosen
+        ? {
+            spans: [...standing.stands, ...standing.tail],
+            room: standing.room,
+            vehicles: chosen.train.vehicles,
+            colour: chosen.colour,
+          }
+        : undefined,
   };
 }
 

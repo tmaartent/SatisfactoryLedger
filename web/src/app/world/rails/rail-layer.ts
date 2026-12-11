@@ -10,8 +10,10 @@ import { StationResponse } from '../../api/models/station-response';
 import { SwitchResponse } from '../../api/models/switch-response';
 import { TrackResponse } from '../../api/models/track-response';
 import { TrainResponse } from '../../api/models/train-response';
+import { VehicleResponse } from '../../api/models/vehicle-response';
 import { Position } from '../../shared/display';
 import { escapeHtml, sampleCurve } from '../map/map-model';
+import { carPieces, frontEnds } from './standing-train';
 import { spanLine } from './track-span';
 import { trainName } from './train-name';
 
@@ -73,6 +75,8 @@ const platformNames = {
 
 const Pane = 'rails';
 const AboveBuildingsBelowMarkers = '450';
+const StandingPane = 'rails-standing';
+const AboveTheRails = '451';
 const Casing = '#111111';
 const CasingWeight = 7;
 const TrackWeight = 4;
@@ -94,7 +98,21 @@ const OffRoute = { casing: 0.5, track: 0.55 };
 const RouteStopSize = 22;
 const StandsColour = '#ffffff';
 const TailColour = '#e53935';
-export type PickedRisk = Pick<RailDesignRiskResponse, 'tracks' | 'signals' | 'position'>;
+export type PickedRisk = Pick<RailDesignRiskResponse, 'tracks' | 'signals' | 'position'> & {
+  standing?: StandingTrain;
+};
+
+export interface StandingTrain {
+  spans: TrackSpanResponse[];
+  room: number;
+  vehicles: VehicleResponse[];
+  colour: string;
+}
+
+const CarMetres = 16;
+const CarWeight = 11;
+const CarCasingWeight = 15;
+const WagonColour = '#cfd8dc';
 
 const PickedRiskColour = '#ffeb3b';
 const PickedRiskWeight = 17;
@@ -108,6 +126,7 @@ export class RailLayer {
   private readonly picked = L.layerGroup();
   private map?: L.Map;
   private renderer?: L.Renderer;
+  private standingRenderer?: L.Renderer;
 
   constructor(private readonly routeTrackClicked: (track: string) => void = () => undefined) {}
 
@@ -116,6 +135,10 @@ export class RailLayer {
     pane.style.zIndex = AboveBuildingsBelowMarkers;
     pane.style.pointerEvents = 'none';
     this.renderer = L.svg({ pane: Pane }) ?? undefined;
+    const standing = map.createPane(StandingPane);
+    standing.style.zIndex = AboveTheRails;
+    standing.style.pointerEvents = 'none';
+    this.standingRenderer = L.svg({ pane: StandingPane }) ?? undefined;
     this.map = map;
     map.on('zoomend', () => this.showCloseUpWhenZoomedIn());
     this.picked.addTo(map);
@@ -138,7 +161,8 @@ export class RailLayer {
         interactive: false,
         zIndexOffset: 1000,
       }).addTo(this.picked);
-    const marked = [...lines.flat(), ...signals.map((signal) => fromMetres(signal.at))];
+    const cars = risk.standing ? this.drawStandingTrain(rails, risk.standing) : [];
+    const marked = [...lines.flat(), ...cars, ...signals.map((signal) => fromMetres(signal.at))];
     if (!risk.position) return marked.length > 0 ? L.latLngBounds(marked) : null;
     const at = fromMetres(risk.position);
     L.circleMarker(at, {
@@ -152,6 +176,66 @@ export class RailLayer {
       className: 'picked-risk-place',
     }).addTo(this.picked);
     return L.latLngBounds([at, ...marked]);
+  }
+
+  private drawStandingTrain(rails: RailsResponse, standing: StandingTrain): L.LatLngTuple[] {
+    const byId = new Map(rails.tracks.map((track) => [track.id, track]));
+    const lineOf = (id: string) => {
+      const track = byId.get(id);
+      return track ? { track, line: sampleCurve(track.curve, fromMetres) } : undefined;
+    };
+    const pointAt = (id: string, metres: number): [number, number] => {
+      const found = lineOf(id);
+      if (!found) return [0, 0];
+      return spanLine(found.line, found.track.lengthMetres, metres, metres)[0];
+    };
+    const fronts = frontEnds(standing.spans, pointAt);
+    const pieces = carPieces(
+      standing.spans,
+      fronts,
+      standing.vehicles.length,
+      CarMetres,
+      standing.room,
+    );
+    const drawn: L.LatLngTuple[] = [];
+    for (const casing of [true, false])
+      for (const piece of pieces) {
+        const found = lineOf(piece.span.track);
+        if (!found) continue;
+        const line = spanLine(found.line, found.track.lengthMetres, piece.span.from, piece.span.to);
+        drawn.push(...line);
+        const locomotive = standing.vehicles[piece.car]?.kind === 'locomotive';
+        L.polyline(line, {
+          pane: StandingPane,
+          renderer: this.standingRenderer,
+          color: casing
+            ? Casing
+            : piece.outside
+              ? TailColour
+              : locomotive
+                ? standing.colour
+                : WagonColour,
+          weight: casing ? CarCasingWeight : CarWeight,
+          lineCap: 'butt',
+          opacity: 1,
+          interactive: false,
+          className: casing
+            ? 'standing-car-casing'
+            : piece.outside
+              ? 'standing-car-outside'
+              : 'standing-car',
+        }).addTo(this.picked);
+      }
+    const outside = pieces.filter((piece) => piece.outside);
+    const outsideMetres = outside.reduce((sum, piece) => sum + piece.span.to - piece.span.from, 0);
+    const last = outside[outside.length - 1];
+    const found = last && lineOf(last.span.track);
+    if (found)
+      L.tooltip({ permanent: true, direction: 'top', className: 'standing-train-label' })
+        .setLatLng(spanLine(found.line, found.track.lengthMetres, last.span.from, last.span.to)[0])
+        .setContent(`${Math.round(outsideMetres)} m of the train sticks out`)
+        .addTo(this.picked);
+    return drawn;
   }
 
   draw(
