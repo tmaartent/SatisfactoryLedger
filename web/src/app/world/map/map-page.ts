@@ -49,13 +49,7 @@ import {
   pipeDesignLooks,
 } from '../design-risks/design-risk-list';
 import { PipeDesignTab } from '../design-risks/pipe-design-tab';
-import {
-  PickedRisk,
-  RailLayer,
-  blockColour,
-  markerColours,
-  trainColour,
-} from '../rails/rail-layer';
+import { PickedRisk, RailLayer, blockColour, markerColours } from '../rails/rail-layer';
 import { RailsResponse } from '../../api/models/rails-response';
 import { RailDesignTab } from '../rails/rail-design-tab';
 import { RouteFocus } from '../rails/route-window';
@@ -978,8 +972,7 @@ function shownOfTrainRisk(
   rails: RailsResponse | undefined,
 ): PickedRisk | null {
   if (!risk) return null;
-  const index = rails?.trains.findIndex((train) => train.id === risk.trains[0]) ?? -1;
-  const train = rails?.trains[index];
+  const train = rails?.trains.find((train) => train.id === risk.trains[0]);
   const standings =
     risk.kind === 'doesNotFitAfterPathSignal'
       ? train?.afterPathBlocks
@@ -991,7 +984,7 @@ function shownOfTrainRisk(
     tracks: risk.tracks,
     signals: risk.site === 'signal' ? [risk.sitsAt] : [],
     position: risk.position,
-    standing: train && where ? { where, colour: trainColour(index) } : undefined,
+    standing: where,
   };
 }
 
