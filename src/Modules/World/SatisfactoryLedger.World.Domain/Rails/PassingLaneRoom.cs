@@ -26,7 +26,7 @@ public sealed class PassingLaneRoom
         PassingLaneRoom lanes = new(layout);
         foreach ((Train train, Route route) in trains)
         {
-            foreach (TrainStanding standing in lanes.Of(train, route).Where(standing => standing.RoomMetres < train.LengthMetres))
+            foreach (TrainStanding standing in lanes.Of(train, route).Where(standing => !train.FitsIn(standing.RoomMetres)))
             {
                 yield return standing.RiskOf(TrainRiskKind.DoesNotFitInPassingLane, train);
             }

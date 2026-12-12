@@ -10,7 +10,7 @@ public static class PathSignalRoom
         RouteSteps steps = new(layout);
         foreach ((Train train, Route route) in trains)
         {
-            foreach (TrainStanding standing in Of(layout, steps, train, route).Where(standing => standing.RoomMetres < train.LengthMetres))
+            foreach (TrainStanding standing in Of(layout, steps, train, route).Where(standing => !train.FitsIn(standing.RoomMetres)))
             {
                 yield return standing.RiskOf(TrainRiskKind.DoesNotFitAfterPathSignal, train);
             }

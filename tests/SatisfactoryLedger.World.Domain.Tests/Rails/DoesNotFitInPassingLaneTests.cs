@@ -28,6 +28,12 @@ public class DoesNotFitInPassingLaneTests
     }
 
     [Fact]
+    public void A_train_as_long_as_its_passing_lane_fits_though_the_lane_measures_a_hair_short()
+    {
+        Assert.Empty(Of(PassingLane(metres: 63.5)));
+    }
+
+    [Fact]
     public void Two_tracks_side_by_side_on_one_way_track_are_not_a_passing_lane()
     {
         RailLayout layout = PassingLane(metres: 40, build: builder => builder.Signal("one way", SignalKind.Block, "a", "west"));

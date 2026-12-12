@@ -42,3 +42,10 @@ Files: `World.Domain/Rails/RouteStep.cs`, `PassingLaneRoom.cs`; `World/Rails/Tra
 The owner saw *Longer than its platforms* on 80 m trains at 80 m stations (seven in "Desert Start Cleaned": "train length: 80 m · station length: 80 m"). A track's length is measured along its saved curve, and each 16 m station or platform piece comes out a hair short, so five of them sum to just under 80 m and `train > station` fired. `StopRisks` now flags a train only when it is more than 1 m longer (`MeasuredWithin`), the same 1 m the routes use for a tie; a real mismatch is a whole 16 m vehicle. Test: `StationLengthTests.A_train_as_long_as_its_platforms_fits_though_their_curves_measure_a_hair_short`. BR-A27 says so.
 
 - **Technical choice to overrule:** the 1 m allowance, rather than counting the station's pieces at 16 m each.
+
+## Also fixed: "0 m of the train sticks out"
+
+The same hair-short measure hit the two *doesn't fit* risks: an 80 m train after a path signal with 79.8 m of room was flagged, and the map drew a 0.2 m red tail labelled "0 m of the train sticks out". The allowance moved from `StopRisks` to `Train.FitsIn(metres)` (the train is at most 1 m longer than the stretch), used by the platforms check, both room checks and `RouteSteps.StandingIn` (no tail when the train fits). Tests: `DoesNotFitAfterPathSignalTests.A_train_as_long_as_its_room_fits_though_the_room_measures_a_hair_short` (no risk, no tail) and `DoesNotFitInPassingLaneTests.A_train_as_long_as_its_passing_lane_fits_though_the_lane_measures_a_hair_short`. BR-A27 says so.
+
+- **.NET point:** the architecture tests refuse comments in source (`NoCommentTests`), so why the allowance exists lives here and in BR-A27, not above the constant. In Java the same reasoning would usually sit in a Javadoc on the method.
+- **Technical choice to overrule:** one allowance on `Train` for every "does the train fit" question, rather than a constant per check.

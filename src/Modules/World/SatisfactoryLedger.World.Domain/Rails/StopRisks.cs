@@ -4,8 +4,6 @@ namespace SatisfactoryLedger.World.Domain.Rails;
 
 internal static class StopRisks
 {
-    private const double MeasuredWithin = 1;
-
     public static IEnumerable<TrainRisk> Of(RailLayout layout, IReadOnlyList<RoutedTrain> trains)
     {
         Dictionary<BuildableId, Track> tracks = layout.Tracks.ToDictionary(track => track.Id);
@@ -17,7 +15,7 @@ internal static class StopRisks
                 TrainStation stop = arriving.To;
                 IReadOnlyList<BuildableId> stopTracks = stop.Tracks;
                 double stationMetres = stopTracks.Where(tracks.ContainsKey).Sum(track => tracks[track].LengthMetres);
-                if (train.LengthMetres > stationMetres + MeasuredWithin)
+                if (!train.FitsIn(stationMetres))
                 {
                     yield return AtStop(layout, TrainRiskKind.LongerThanItsPlatforms, [train.Id], arriving, stopTracks) with
                     {

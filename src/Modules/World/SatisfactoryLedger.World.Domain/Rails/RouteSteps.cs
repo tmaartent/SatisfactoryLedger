@@ -56,7 +56,7 @@ internal sealed class RouteSteps
             room.Tracks,
             room.Metres,
             Back(steps, room.LastStep, Math.Min(length, room.Metres)),
-            room.Metres < length ? Back(steps, firstOfRoom - 1, length - room.Metres) : [],
+            !train.FitsIn(room.Metres) ? Back(steps, firstOfRoom - 1, length - room.Metres) : [],
             train.FrontFirst);
     }
 

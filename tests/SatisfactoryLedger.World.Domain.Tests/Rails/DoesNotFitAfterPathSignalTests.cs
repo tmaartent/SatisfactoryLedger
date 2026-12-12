@@ -48,6 +48,16 @@ public class DoesNotFitAfterPathSignalTests
     }
 
     [Fact]
+    public void A_train_as_long_as_its_room_fits_though_the_room_measures_a_hair_short()
+    {
+        RailLayout layout = Junction(after: 63.5);
+        Train train = layout.Trains.Single();
+
+        Assert.Empty(Of(layout));
+        Assert.Empty(Assert.Single(PathSignalRoom.Of(layout, train, layout.RouteOf(train))).Tail);
+    }
+
+    [Fact]
     public void Only_trains_whose_routes_pass_the_signal_are_checked_there()
     {
         RailLayout layout = Junction(after: 40, build: builder => builder
