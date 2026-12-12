@@ -97,7 +97,6 @@ const SwitchRadius = 3.5;
 const RouteOutlineWeight = 21;
 const OffRoute = { casing: 0.5, track: 0.55 };
 const RouteStopSize = 22;
-const StandsColour = '#ffffff';
 const TailColour = '#e53935';
 export type PickedRisk = Pick<RailDesignRiskResponse, 'tracks' | 'signals' | 'position'> & {
   standing?: TrainStandingResponse;
@@ -240,16 +239,11 @@ export class RailLayer {
     if (train) {
       for (const track of rails.tracks.filter((track) => onRoute.has(track.id)))
         this.drawRouteOutline(track, trainColour(chosen));
-      const byId = new Map(rails.tracks.map((track) => [track.id, track]));
       const inWaitCycles = new Set(
         train.risks.filter((risk) => risk.kind === 'waitCycle').flatMap((risk) => risk.tracks),
       );
       for (const track of rails.tracks.filter((track) => inWaitCycles.has(track.id)))
         this.drawPicked(sampleCurve(track.curve, fromMetres), 'wait-cycle', this.tracks);
-      for (const standing of train.afterPathBlocks) {
-        this.drawSpans(byId, standing.stands, StandsColour, 'route-stands');
-        this.drawSpans(byId, standing.tail, TailColour, 'route-tail');
-      }
     }
     for (const station of rails.stations) this.drawStation(station);
     for (const track of rails.tracks)
@@ -290,28 +284,6 @@ export class RailLayer {
       interactive: false,
       className: 'route-outline',
     }).addTo(this.tracks);
-  }
-
-  private drawSpans(
-    tracks: ReadonlyMap<string, TrackResponse>,
-    spans: TrackSpanResponse[],
-    colour: string,
-    className: string,
-  ): void {
-    for (const span of spans) {
-      const track = tracks.get(span.track);
-      if (!track) continue;
-      const line = sampleCurve(track.curve, fromMetres);
-      L.polyline(spanLine(line, track.lengthMetres, span.from, span.to), {
-        pane: Pane,
-        renderer: this.renderer,
-        color: colour,
-        weight: RouteOutlineWeight,
-        opacity: 0.95,
-        interactive: false,
-        className,
-      }).addTo(this.tracks);
-    }
   }
 
   private drawRouteStops(train: TrainResponse, stations: StationResponse[], colour: string): void {

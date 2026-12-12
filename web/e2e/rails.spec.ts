@@ -463,10 +463,6 @@ const trainsTab = (page: Page) => page.locator('app-trains-tab');
 
 const routeOutline = (page: Page) => page.locator('.leaflet-rails-pane path.route-outline');
 
-const routeStands = (page: Page) => page.locator('.leaflet-rails-pane path.route-stands');
-
-const routeTail = (page: Page) => page.locator('.leaflet-rails-pane path.route-tail');
-
 const standingCars = (page: Page) => page.locator('.leaflet-rails-standing-pane path.standing-car');
 
 const standingTrainLabel = (page: Page) => page.locator('.standing-train-label');
@@ -804,17 +800,7 @@ test.describe('the rail layer on the world map', () => {
     await longHaul.click();
     await expect(standingCars(page)).toHaveCount(0);
     await expect(standingTrainLabel(page)).toHaveCount(0);
-    await expect(routeStands(page)).toHaveCount(2);
-    await expect(routeTail(page)).toHaveCount(3);
-    const strokes = async (paths: Locator) =>
-      paths.evaluateAll((all) => [...new Set(all.map((path) => path.getAttribute('stroke')))]);
-    expect(await strokes(routeStands(page))).toEqual(['#ffffff']);
-    expect(await strokes(routeTail(page))).toEqual(['#e53935']);
-    if (tabLiesOverPage(page) && !phone(page))
-      await page.getByRole('button', { name: 'Collapse the sidebar' }).click();
-    if (!phone(page)) await clearOfTheLegendAndTheFocus(page, routeTail(page));
-    await evidence(page, 'train-stands-after-path-block', page.locator('.map'));
-    await openTrains(page);
+    await expect(page.locator('.leaflet-rails-pane path.route-stands')).toHaveCount(0);
 
     await trainsTab(page)
       .locator('.risks li')
