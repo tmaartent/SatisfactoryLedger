@@ -4,7 +4,8 @@ internal sealed class RoutePrediction(
     IReadOnlyDictionary<BuildableId, Track> byId,
     ILookup<TrackEnd, TrackEnd> joinedTo,
     IReadOnlySet<BuildableId> stationTracks,
-    Func<TrainStation, TrackEnd> entryOf)
+    Func<TrainStation, TrackEnd> entryOf,
+    IReadOnlySet<(TrackEnd Leaving, TrackEnd Entering)> fromBehind)
 {
     private const double StationPenaltyMetres = 100;
 
@@ -19,11 +20,17 @@ internal sealed class RoutePrediction(
             return (null, LegProblem.NoWay);
         }
 
+        (IReadOnlyList<Track>? Tracks, LegProblem Why) withSignals = Between(from, to, twoHeaded, fromBehind);
+        return withSignals is (null, LegProblem.NoWay) ? Between(from, to, twoHeaded, new HashSet<(TrackEnd, TrackEnd)>()) : withSignals;
+    }
+
+    private (IReadOnlyList<Track>? Tracks, LegProblem Why) Between(TrainStation from, TrainStation to, bool twoHeaded, IReadOnlySet<(TrackEnd Leaving, TrackEnd Entering)> closed)
+    {
         TrackEnd docked = entryOf(from);
         TrackEnd goal = entryOf(to);
-        Dictionary<TrackEnd, double> remaining = RemainingTo(goal);
-        Way? ahead = BestFrom(Next(docked), goal, remaining);
-        Way? behind = twoHeaded ? BestFrom(joinedTo[docked], goal, remaining) : null;
+        Dictionary<TrackEnd, double> remaining = RemainingTo(goal, closed);
+        Way? ahead = BestFrom(Next(docked, closed), goal, remaining, closed);
+        Way? behind = twoHeaded ? BestFrom(joinedTo[docked].Where(into => !closed.Contains((docked, into))), goal, remaining, closed) : null;
         if (ahead is { Settled: false } || behind is { Settled: false })
         {
             return (null, LegProblem.EqualRoutes);
@@ -44,13 +51,13 @@ internal sealed class RoutePrediction(
             : ([byId[from.Track], .. chosen.Entered.Select(end => byId[end.Track])], default);
     }
 
-    private IEnumerable<TrackEnd> Next(TrackEnd entered) =>
-        joinedTo[entered.Opposite].Where(end => byId.ContainsKey(end.Track));
+    private IEnumerable<TrackEnd> Next(TrackEnd entered, IReadOnlySet<(TrackEnd Leaving, TrackEnd Entering)> closed) =>
+        joinedTo[entered.Opposite].Where(end => byId.ContainsKey(end.Track) && !closed.Contains((entered.Opposite, end)));
 
     private double Cost(TrackEnd entered) =>
         byId[entered.Track].LengthMetres + (stationTracks.Contains(entered.Track) ? StationPenaltyMetres : 0);
 
-    private Dictionary<TrackEnd, double> RemainingTo(TrackEnd goal)
+    private Dictionary<TrackEnd, double> RemainingTo(TrackEnd goal, IReadOnlySet<(TrackEnd Leaving, TrackEnd Entering)> closed)
     {
         Dictionary<TrackEnd, double> remaining = new() { [goal] = 0 };
         PriorityQueue<TrackEnd, double> queue = new();
@@ -62,7 +69,7 @@ internal sealed class RoutePrediction(
                 continue;
             }
 
-            foreach (TrackEnd left in joinedTo[entered].Where(end => byId.ContainsKey(end.Track)))
+            foreach (TrackEnd left in joinedTo[entered].Where(end => byId.ContainsKey(end.Track) && !closed.Contains((end, entered))))
             {
                 TrackEnd before = left.Opposite;
                 double through = metres + Cost(before);
@@ -77,7 +84,7 @@ internal sealed class RoutePrediction(
         return remaining;
     }
 
-    private Way? BestFrom(IEnumerable<TrackEnd> starts, TrackEnd goal, Dictionary<TrackEnd, double> remaining)
+    private Way? BestFrom(IEnumerable<TrackEnd> starts, TrackEnd goal, Dictionary<TrackEnd, double> remaining, IReadOnlySet<(TrackEnd Leaving, TrackEnd Entering)> closed)
     {
         List<TrackEnd> firsts = [.. starts.Where(remaining.ContainsKey)];
         if (firsts.Count == 0)
@@ -114,7 +121,7 @@ internal sealed class RoutePrediction(
             }
             else
             {
-                finished = Next(entered).All(next => Walk(next, metres + Cost(entered)));
+                finished = Next(entered, closed).All(next => Walk(next, metres + Cost(entered)));
             }
 
             path.RemoveAt(path.Count - 1);

@@ -9,6 +9,23 @@ public class RouteTests
     private static string[] Tracks(Leg leg) => [.. leg.Tracks.Select(track => track.Id.Id)];
 
     [Fact]
+    public void A_leg_never_passes_a_one_way_signal_from_behind_when_a_longer_way_is_open()
+    {
+        RailLayout layout = TwoWaysToCoalMine(signalAgainstTheShortWay: true);
+
+        Assert.Equal(["a", "long", "b"], Tracks(RouteOf(layout).Legs[0]));
+    }
+
+    [Fact]
+    public void A_leg_passes_a_signal_from_behind_only_when_no_other_way_is_open()
+    {
+        RailLayout layout = TwoWaysToCoalMine(signalAgainstTheShortWay: true, build: builder => builder
+            .Signal("against the long way", SignalKind.Block, "b", "long"));
+
+        Assert.Equal(["a", "short", "b"], Tracks(RouteOf(layout).Legs[0]));
+    }
+
+    [Fact]
     public void A_leg_runs_the_shortest_way_from_one_stop_to_the_next()
     {
         RailLayout layout = new RailLayoutBuilder()
@@ -192,6 +209,24 @@ public class RouteTests
             .Build();
 
         Assert.Equal((0, 0), (RouteOf(layout).Legs.Count, RouteOf(layout).Unpredictable.Count));
+    }
+
+    private static RailLayout TwoWaysToCoalMine(bool signalAgainstTheShortWay, Action<RailLayoutBuilder>? build = null)
+    {
+        RailLayoutBuilder builder = new RailLayoutBuilder()
+            .Track("a").Track("short", metres: 100).Track("long", metres: 300).Track("b").Track("back")
+            .Join("a", 1, "short", 0).Join("short", 1, "b", 0)
+            .Join("a", 1, "long", 0).Join("long", 1, "b", 0)
+            .Join("b", 1, "back", 0).Join("back", 1, "a", 0)
+            .Station("Copper Hill", "a").Station("Coal Mine", "b")
+            .Train("Coal Express", "L> F", "Copper Hill", "Coal Mine");
+        if (signalAgainstTheShortWay)
+        {
+            builder.Signal("against the short way", SignalKind.Block, "b", "short");
+        }
+
+        build?.Invoke(builder);
+        return builder.Build();
     }
 
     private static RailLayout EitherWay(string vehicles, double behind) => new RailLayoutBuilder()

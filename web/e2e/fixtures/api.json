@@ -21053,7 +21053,7 @@
           {
             "kind": "twoWayTrackSplitIntoBlocks",
             "title": "Two-way track split into blocks",
-            "summary": "This two-way track is split into more than one block. Trains coming from both ends can each drive into a block and then meet head-on, and neither can go on. Keep it as one block, split it only with path signals, or add a passing siding.",
+            "summary": "This two-way track is split into more than one block. Trains coming from both ends can each drive into a block and then meet head-on, and neither can go on. Keep it as one block, split it only with path signals, or add a passing lane.",
             "source": "Satisfactory Wiki, Train Signals: Tracks",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Tracks",
             "order": "canLockOrCollide",
@@ -21345,7 +21345,89 @@
         ],
         "bufferStops": [],
         "switches": [],
-        "trains": []
+        "trains": [],
+        "trainRiskKinds": [
+          {
+            "kind": "noPath",
+            "title": "No path",
+            "summary": "\"No path\" / \"Station unreachable\": no track leads from the stop before to this stop the way the train can drive, as for a train with one locomotive at a dead-end station.",
+            "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
+            "order": "trainErrors",
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "stationUnreachableWithSignals",
+            "title": "Station unreachable with signals",
+            "summary": "\"Station unreachable with signals\": the only way to this stop passes a signal from behind, which a train may not do.",
+            "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
+            "order": "trainErrors",
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "invalidLocomotivePlacement",
+            "title": "Invalid locomotive placement",
+            "summary": "\"Invalid locomotive placement\": neither end of the train is a locomotive facing away from the rest of it, so it can't drive itself.",
+            "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
+            "order": "trainErrors",
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "waitCycle",
+            "title": "Wait cycle",
+            "summary": "These blocks lead each into the next and back to the first, and each block has a train of its own that may stop there waiting for the next one, so once each of them is there, every train waits for the block ahead for ever.",
+            "source": "Satisfactory Wiki, Train Signals: Advanced description",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Advanced_description",
+            "order": "canLock",
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "doesNotFitAfterPathSignal",
+            "title": "Train doesn't fit after a path signal",
+            "summary": "The room after the block signal that ends the path blocks is shorter than the train, so stopped there its tail holds the junction for every train that needs it.",
+            "source": "Satisfactory Wiki, Train Signals: Path Signal",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Path_Signal",
+            "order": "canLock",
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "doesNotFitInPassingLane",
+            "title": "Train doesn't fit in a passing lane",
+            "summary": "The train is longer than its side of the passing lane, so waiting there for the oncoming train its tail blocks the single track that train needs.",
+            "source": "Satisfactory Wiki, Train Signals: Tracks",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Tracks",
+            "order": "canLock",
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "longerThanItsPlatforms",
+            "title": "Longer than its platforms",
+            "summary": "The train is longer than the train station and its platforms together, so the wagons past them aren't loaded or unloaded.",
+            "source": "Satisfactory Wiki, Train Station",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Usage",
+            "order": "worksBadly",
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "trainStationOnAThroughLine",
+            "title": "Train station on a through line",
+            "summary": "Other trains' routes pass through this train station, so they wait behind a train while it loads or unloads here.",
+            "source": "Satisfactory Wiki, Train Station",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Usage",
+            "order": "minor",
+            "checked": true,
+            "notCheckedBecause": null
+          }
+        ]
       }
     },
     "GET /api/v1/world/snapshots/01a25715-09b6-774f-b409-27b09b680643": {
@@ -89656,7 +89738,7 @@
           {
             "kind": "twoWayTrackSplitIntoBlocks",
             "title": "Two-way track split into blocks",
-            "summary": "This two-way track is split into more than one block. Trains coming from both ends can each drive into a block and then meet head-on, and neither can go on. Keep it as one block, split it only with path signals, or add a passing siding.",
+            "summary": "This two-way track is split into more than one block. Trains coming from both ends can each drive into a block and then meet head-on, and neither can go on. Keep it as one block, split it only with path signals, or add a passing lane.",
             "source": "Satisfactory Wiki, Train Signals: Tracks",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Tracks",
             "order": "canLockOrCollide",
@@ -90068,7 +90150,89 @@
         ],
         "bufferStops": [],
         "switches": [],
-        "trains": []
+        "trains": [],
+        "trainRiskKinds": [
+          {
+            "kind": "noPath",
+            "title": "No path",
+            "summary": "\"No path\" / \"Station unreachable\": no track leads from the stop before to this stop the way the train can drive, as for a train with one locomotive at a dead-end station.",
+            "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
+            "order": "trainErrors",
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "stationUnreachableWithSignals",
+            "title": "Station unreachable with signals",
+            "summary": "\"Station unreachable with signals\": the only way to this stop passes a signal from behind, which a train may not do.",
+            "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
+            "order": "trainErrors",
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "invalidLocomotivePlacement",
+            "title": "Invalid locomotive placement",
+            "summary": "\"Invalid locomotive placement\": neither end of the train is a locomotive facing away from the rest of it, so it can't drive itself.",
+            "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
+            "order": "trainErrors",
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "waitCycle",
+            "title": "Wait cycle",
+            "summary": "These blocks lead each into the next and back to the first, and each block has a train of its own that may stop there waiting for the next one, so once each of them is there, every train waits for the block ahead for ever.",
+            "source": "Satisfactory Wiki, Train Signals: Advanced description",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Advanced_description",
+            "order": "canLock",
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "doesNotFitAfterPathSignal",
+            "title": "Train doesn't fit after a path signal",
+            "summary": "The room after the block signal that ends the path blocks is shorter than the train, so stopped there its tail holds the junction for every train that needs it.",
+            "source": "Satisfactory Wiki, Train Signals: Path Signal",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Path_Signal",
+            "order": "canLock",
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "doesNotFitInPassingLane",
+            "title": "Train doesn't fit in a passing lane",
+            "summary": "The train is longer than its side of the passing lane, so waiting there for the oncoming train its tail blocks the single track that train needs.",
+            "source": "Satisfactory Wiki, Train Signals: Tracks",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Tracks",
+            "order": "canLock",
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "longerThanItsPlatforms",
+            "title": "Longer than its platforms",
+            "summary": "The train is longer than the train station and its platforms together, so the wagons past them aren't loaded or unloaded.",
+            "source": "Satisfactory Wiki, Train Station",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Usage",
+            "order": "worksBadly",
+            "checked": true,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "trainStationOnAThroughLine",
+            "title": "Train station on a through line",
+            "summary": "Other trains' routes pass through this train station, so they wait behind a train while it loads or unloads here.",
+            "source": "Satisfactory Wiki, Train Station",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Usage",
+            "order": "minor",
+            "checked": true,
+            "notCheckedBecause": null
+          }
+        ]
       }
     }
   }

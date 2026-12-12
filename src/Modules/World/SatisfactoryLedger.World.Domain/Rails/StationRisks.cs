@@ -10,7 +10,7 @@ internal static class StationRisks
             foreach (TrainStation station in network.Stations)
             {
                 TrackEnd entry = layout.EntryOf(station);
-                HashSet<BuildableId> itsOwn = [station.Track, .. station.Platforms.Select(platform => platform.Track)];
+                HashSet<BuildableId> itsOwn = [.. station.Tracks];
                 if (network.Tracks.Any(track => !itsOwn.Contains(track.Id)) && !EndsLeadingTo(layout, fromBehind, entry).Any(entered => !itsOwn.Contains(entered.Track)))
                 {
                     yield return AtStation(layout, RailDesignRiskKind.StationReachedOnlyBackwards, station, entry);
@@ -28,7 +28,7 @@ internal static class StationRisks
         }
     }
 
-    private static IEnumerable<TrackEnd> EndsReachedFrom(RailLayout layout, HashSet<(TrackEnd Leaving, TrackEnd Entering)> fromBehind, TrackEnd start) =>
+    internal static IEnumerable<TrackEnd> EndsReachedFrom(RailLayout layout, HashSet<(TrackEnd Leaving, TrackEnd Entering)> fromBehind, TrackEnd start) =>
         Flood(start, entered => layout.JoinedTo(entered.Opposite).Where(into => !fromBehind.Contains((entered.Opposite, into))));
 
     private static IEnumerable<TrackEnd> EndsLeadingTo(RailLayout layout, HashSet<(TrackEnd Leaving, TrackEnd Entering)> fromBehind, TrackEnd goal) =>
@@ -52,5 +52,5 @@ internal static class StationRisks
         !train.IsTwoHeaded && train.Vehicles.Any(vehicle => vehicle.Kind == VehicleKind.Locomotive && !vehicle.FacesBackwards);
 
     private static RailDesignRisk AtStation(RailLayout layout, RailDesignRiskKind kind, TrainStation station, TrackEnd entry) =>
-        RailDesignRisk.Found(kind, RailRiskSite.Station, station.Id, [station.Track, .. station.Platforms.Select(platform => platform.Track)], layout.PlaceOf(entry).At);
+        RailDesignRisk.Found(kind, RailRiskSite.Station, station.Id, station.Tracks, layout.PlaceOf(entry).At);
 }

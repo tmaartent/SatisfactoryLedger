@@ -7,4 +7,5 @@ internal sealed record RailsResponse(
     IReadOnlyList<StationResponse> Stations,
     IReadOnlyList<BufferStopResponse> BufferStops,
     IReadOnlyList<SwitchResponse> Switches,
-    IReadOnlyList<TrainResponse> Trains);
+    IReadOnlyList<TrainResponse> Trains,
+    IReadOnlyList<TrainRiskKindResponse> TrainRiskKinds);

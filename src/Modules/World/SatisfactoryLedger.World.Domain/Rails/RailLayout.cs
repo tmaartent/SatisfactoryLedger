@@ -68,7 +68,8 @@ public sealed class RailLayout
             byId,
             joinedTo,
             stations.Select(station => station.Track).ToHashSet(),
-            EntryOf);
+            EntryOf,
+            Signalling.PassedFromBehind(Signalling.OnTrack(this)));
     }
 
     public IReadOnlyCollection<Track> Tracks { get; }

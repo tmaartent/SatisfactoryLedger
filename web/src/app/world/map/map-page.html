@@ -225,9 +225,9 @@
         } @else {
           <app-trains-tab
             [trains]="shown.trains"
-            [tracks]="shown.tracks"
-            [focus]="routeFocus()"
+            [riskKinds]="shown.trainRiskKinds"
             [(chosen)]="chosenTrain"
+            [(picked)]="pickedTrainRisk"
           >
             <p class="muted">Choose a train to see how it's built and where it stops.</p>
           </app-trains-tab>

@@ -49,10 +49,11 @@ import {
   pipeDesignLooks,
 } from '../design-risks/design-risk-list';
 import { PipeDesignTab } from '../design-risks/pipe-design-tab';
-import { RailLayer, blockColour, markerColours } from '../rails/rail-layer';
+import { PickedRisk, RailLayer, blockColour, markerColours } from '../rails/rail-layer';
+import { RailsResponse } from '../../api/models/rails-response';
 import { RailDesignTab } from '../rails/rail-design-tab';
-import { RouteFocus } from '../rails/route-window';
 import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
+import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { TrainsTab } from '../rails/trains-tab';
 import { DesignRiskKind } from '../../api/models/design-risk-kind';
 import { nodeKey, nodeKinds, Purities, shownNodes } from './node-filter';
@@ -100,6 +101,7 @@ import { loaded } from '../../shared/loaded';
 const GridStep = 1000;
 const GridExtent = { from: -5000, to: 5000 };
 const MinZoomWithoutMapPicture = -4;
+const CarsApartZoom = 3;
 const SmallestAreaSideCentimetres = 200;
 const DesignRiskDot = 10;
 const AutoPanMargin = 5;
@@ -191,7 +193,7 @@ export class MapPage {
   );
   protected readonly showsRails = signal(true);
   protected readonly chosenTrain = signal<string | null>(null);
-  protected readonly routeFocus = linkedSignal<string | null, RouteFocus | null>({
+  protected readonly pickedTrainRisk = linkedSignal<string | null, TrainRiskResponse | null>({
     source: this.chosenTrain,
     computation: () => null,
   });
@@ -312,9 +314,7 @@ export class MapPage {
   private readonly nodeLayer = L.layerGroup();
   private readonly artLayer = L.layerGroup();
   private readonly designRiskLayer = L.layerGroup();
-  private readonly railLayer = new RailLayer((track) =>
-    this.routeFocus.set({ track, why: 'clicked on the map' }),
-  );
+  private readonly railLayer = new RailLayer();
   private readonly focusLayer = L.layerGroup();
   private readonly shownLayer = L.layerGroup();
   private readonly shapes = new Map<string, L.Path>();
@@ -344,6 +344,7 @@ export class MapPage {
     effect(() => this.drawDesignRisks());
     effect(() => this.drawRails());
     effect(() => this.highlightRailRisk());
+    effect(() => this.fitToChosenTrain());
     effect(() => this.drawMapArt());
     effect(() => this.holdToMapArt());
     effect(() => this.fitToHighlighted());
@@ -426,10 +427,24 @@ export class MapPage {
     );
   }
 
-  private highlightRailRisk(): void {
-    const risk = this.openTab() === 'rail-design' ? this.pickedRailRisk() : null;
-    const bounds = this.railLayer.highlight(loaded(this.rails), risk);
+  private fitToChosenTrain(): void {
+    const bounds = this.railLayer.routeBounds(
+      untracked(() => loaded(this.rails)),
+      this.chosenTrain(),
+    );
     if (bounds) this.fitVisible(bounds, 48, 1);
+  }
+
+  private highlightRailRisk(): void {
+    const tab = this.openTab();
+    const risk: PickedRisk | null =
+      tab === 'rail-design'
+        ? this.pickedRailRisk()
+        : tab === 'trains'
+          ? shownOfTrainRisk(this.pickedTrainRisk(), loaded(this.rails))
+          : null;
+    const bounds = this.railLayer.highlight(loaded(this.rails), risk);
+    if (bounds) this.fitVisible(bounds, 48, risk?.standing ? CarsApartZoom : 1);
   }
 
   private drawMapArt(): void {
@@ -952,6 +967,27 @@ export class MapPage {
     this.fitted = true;
     this.shapes.get(id)?.openTooltip(point);
   }
+}
+
+function shownOfTrainRisk(
+  risk: TrainRiskResponse | null,
+  rails: RailsResponse | undefined,
+): PickedRisk | null {
+  if (!risk) return null;
+  const train = rails?.trains.find((train) => train.id === risk.trains[0]);
+  const standings =
+    risk.kind === 'doesNotFitAfterPathSignal'
+      ? train?.afterPathBlocks
+      : risk.kind === 'doesNotFitInPassingLane'
+        ? train?.inPassingLanes
+        : undefined;
+  const where = standings?.find((standing) => standing.signal === risk.sitsAt);
+  return {
+    tracks: risk.tracks,
+    signals: risk.site === 'signal' ? [risk.sitsAt] : [],
+    position: risk.position,
+    standing: where,
+  };
 }
 
 function touchScreen(): boolean {

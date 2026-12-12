@@ -233,6 +233,7 @@ async function render(
     bufferStops: [],
     switches: [],
     trains: [],
+    trainRiskKinds: [],
   },
 ) {
   const answers = new Map<unknown, unknown>([
@@ -653,6 +654,7 @@ describe('the world map of a snapshot', () => {
         bufferStops: [],
         switches: [],
         trains: [],
+        trainRiskKinds: [],
       });
 
       expect(toggle(element)).toBeNull();
@@ -671,6 +673,7 @@ describe('the world map of a snapshot', () => {
       bufferStops: [],
       switches: [],
       trains,
+      trainRiskKinds: [],
     });
 
     it('lists the trains of the snapshot to choose from', async () => {
@@ -690,6 +693,10 @@ describe('the world map of a snapshot', () => {
             stops: [],
             legs: [],
             unpredictableLegs: [],
+            risks: [],
+            riskCount: 0,
+            afterPathBlocks: [],
+            inPassingLanes: [],
           },
         ]),
       );
@@ -697,7 +704,7 @@ describe('the world map of a snapshot', () => {
       await open('Trains');
 
       expect(
-        [...tabs.querySelectorAll('.trains [role="radio"]')].map((pill) =>
+        [...tabs.querySelectorAll('.trains .picker > li > button .name')].map((pill) =>
           pill.textContent?.trim(),
         ),
       ).toEqual(['Coal Express']);
@@ -786,6 +793,7 @@ describe('the world map of a snapshot', () => {
       bufferStops: [],
       switches: [],
       trains: [],
+      trainRiskKinds: [],
     };
 
     it("lists the snapshot's rail design risks and highlights the picked one's tracks on the map", async () => {
@@ -1379,6 +1387,7 @@ describe('the world map of a snapshot', () => {
         bufferStops: [],
         switches: [],
         trains: [],
+        trainRiskKinds: [],
       });
 
       expect(tooltip(rendered, 'platform-1') === undefined).toBe(false);

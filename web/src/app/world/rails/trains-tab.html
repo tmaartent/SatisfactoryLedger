@@ -1,94 +1,111 @@
 <ng-content />
-<div class="picker" role="radiogroup" aria-label="Train">
+<ul class="picker" aria-label="Trains">
   @for (train of trains(); track train.id; let index = $index) {
-    <button
-      type="button"
-      role="radio"
-      [attr.aria-checked]="train.id === chosen()"
-      [style.--train]="trainColour(index)"
-      (click)="choose(train)"
-    >
-      <span class="swatch"></span>{{ trainName(train.name) }}
-    </button>
-  }
-</div>
-@if (shown(); as train) {
-  <section class="train">
-    <h3>
-      {{ trainName(train.name) }} <span class="muted">· {{ train.length }} m</span>
-      @if (train.twoHeaded) {
-        <span class="badge">two-headed</span>
-      }
-    </h3>
-    <div class="to-scale" aria-label="Locomotives and freight wagons to scale, front first">
-      @for (vehicle of train.vehicles; track vehicle.id) {
-        <span
-          class="vehicle"
-          [class.locomotive]="vehicle.kind === 'locomotive'"
-          [title]="title(vehicle)"
-          [style.width.px]="vehicleWidth"
-          >{{ label(vehicle) }}</span
-        >
-      }
-      <span class="muted scale">16 m each, front first</span>
-    </div>
-    <h4>Timetable</h4>
-    @if (train.stops.length > 0) {
-      <ol class="stops">
-        @for (stop of train.stops; track $index) {
-          <li [class.gone]="!stop.trainStation">{{ stopName(stop.trainStation) }}</li>
+    <li>
+      <button
+        type="button"
+        [attr.aria-expanded]="train.id === chosen()"
+        [attr.aria-controls]="train.id === chosen() ? detailsId(index) : null"
+        [style.--train]="trainColour(index)"
+        (click)="choose(train)"
+      >
+        <span class="swatch"></span><span class="name">{{ trainName(train.name) }}</span>
+        @if (notChecked() === null) {
+          <span
+            class="risk-count"
+            [class.none]="train.riskCount === 0"
+            [attr.aria-label]="train.riskCount + (train.riskCount === 1 ? ' risk' : ' risks')"
+            >{{ train.riskCount }}</span
+          >
         }
-      </ol>
-    }
-    @if (train.unpredictableLegs.length > 0) {
-      <ul class="unpredictable">
-        @for (leg of train.unpredictableLegs; track $index) {
-          <li>
-            {{ stopName(leg.from) }} → {{ stopName(leg.to) }} not predicted:
-            {{ whyNotPredicted[leg.why] }}
-          </li>
-        }
-      </ul>
-    }
-    @if (window(); as strip) {
-      <h4>Its route, block by block</h4>
-      <div class="route-window">
-        <p class="where muted">
-          Blocks {{ strip.first }}–{{ strip.last }} of {{ strip.total }}, centred on
-          {{ strip.centredOn }}.
-        </p>
-        <div class="strip" [attr.aria-label]="'A window of ' + windowSize + ' blocks of the route'">
-          @for (part of strip.parts; track part.number) {
-            <div
-              class="part"
-              [class.focus]="part.focus"
-              [style.flex-grow]="part.lengthMetres"
-              [title]="
-                (part.pathBlock ? 'Path block ' : 'Block ') +
-                part.number +
-                ' of the route · ' +
-                round(part.lengthMetres) +
-                ' m'
-              "
-            >
+        <span class="fold" aria-hidden="true">{{ train.id === chosen() ? '▾' : '▸' }}</span>
+      </button>
+      @if (train.id === chosen()) {
+        <section class="train" [id]="detailsId(index)">
+          <h3>
+            {{ trainName(train.name) }} <span class="muted">· {{ train.length }} m</span>
+            @if (train.twoHeaded) {
+              <span class="badge">two-headed</span>
+            }
+          </h3>
+          <div class="to-scale" aria-label="Locomotives and freight wagons to scale, front first">
+            @for (vehicle of train.vehicles; track vehicle.id) {
               <span
-                class="block"
-                [class.hatched]="part.pathBlock"
-                [style.background-color]="part.colour"
-              ></span>
-              <span class="number">{{ part.number }}</span>
-            </div>
+                class="vehicle"
+                [class.locomotive]="vehicle.kind === 'locomotive'"
+                [title]="title(vehicle)"
+                [style.width.px]="vehicleWidth"
+                >{{ label(vehicle) }}</span
+              >
+            }
+            <span class="muted scale">16 m each, front first</span>
+          </div>
+          <h4>Timetable</h4>
+          @if (train.stops.length > 0) {
+            <ol class="stops">
+              @for (stop of train.stops; track $index) {
+                <li [class.gone]="!stop.trainStation">{{ stopName(stop.trainStation) }}</li>
+              }
+            </ol>
           }
-        </div>
-        <p class="muted hint">Click the route on the map to centre the window there.</p>
-      </div>
-    }
-    @if (train.stops.length === 0) {
-      <p class="no-route muted">No timetable: it has no route.</p>
-    } @else if (train.stops.length === 1) {
-      <p class="no-route muted">
-        One stop, at {{ stopName(train.stops[0].trainStation) }}: it has no route.
-      </p>
-    }
-  </section>
-}
+          @if (train.unpredictableLegs.length > 0) {
+            <ul class="unpredictable">
+              @for (leg of train.unpredictableLegs; track $index) {
+                <li>
+                  {{ stopName(leg.from) }} → {{ stopName(leg.to) }} not predicted:
+                  {{ whyNotPredicted[leg.why] }}
+                </li>
+              }
+            </ul>
+          }
+          <h4>Risks</h4>
+          <div class="risks">
+            @if (notChecked(); as reason) {
+              <p class="muted">Train risks not checked: {{ reason }}</p>
+            } @else if (shownRisks().length === 0) {
+              <p class="muted">No train risks found.</p>
+            } @else {
+              <ol>
+                @for (risk of shownRisks(); track $index) {
+                  <li [title]="summaryOf(risk)">
+                    <strong>{{ titleOf(risk) }}</strong>
+                    @if (risk.from || risk.to) {
+                      <span> · {{ stopName(risk.from) }} → {{ stopName(risk.to) }}</span>
+                    }
+                    <span class="muted"> · </span>
+                    @if (risk.position) {
+                      <button
+                        type="button"
+                        class="place"
+                        [attr.aria-pressed]="picked() === risk"
+                        [title]="'Show it on the map'"
+                        (click)="picked.set(risk)"
+                      >
+                        {{ place(risk) }}
+                      </button>
+                    } @else {
+                      <span class="muted">{{ place(risk) }}</span>
+                    }
+                    <span class="muted">{{ numbersOf(risk) }}</span>
+                    @if (risk.heldUp.length > 0) {
+                      <span class="muted"> · held up: {{ trainNames(risk.heldUp) }}</span>
+                    } @else if (risk.trains.length > 1) {
+                      <span class="muted"> · trains: {{ trainNames(risk.trains) }}</span>
+                    }
+                  </li>
+                }
+              </ol>
+            }
+          </div>
+          @if (train.stops.length === 0) {
+            <p class="no-route muted">No timetable: it has no route.</p>
+          } @else if (train.stops.length === 1) {
+            <p class="no-route muted">
+              One stop, at {{ stopName(train.stops[0].trainStation) }}: it has no route.
+            </p>
+          }
+        </section>
+      }
+    </li>
+  }
+</ul>

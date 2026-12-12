@@ -212,6 +212,75 @@ public class RailsTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A27")]
+    public void A_train_is_answered_with_its_risks_and_their_count()
+    {
+        TrainResponse train = Assert.Single(SnapshotRails.For(WithTrain()).Trains);
+
+        TrainRiskResponse risk = Assert.Single(train.Risks, risk => risk.Kind == TrainRiskKind.NoPath);
+        Assert.Equal(
+            ("Coal Mine", "Copper Hill", TrainRiskSite.Station, "north", train.Risks.Count),
+            (risk.From?.Name, risk.To?.Name, risk.Site, risk.SitsAt, train.RiskCount));
+        Assert.Equal(["train"], risk.Trains);
+        Assert.Equal(["north"], risk.Tracks);
+        Assert.Equal((0, 0), (risk.Position?.X, risk.Position?.Y));
+    }
+
+    [Fact]
+    [Trait("Rule", "BR-A27")]
+    public void The_rails_answer_every_train_risk_kind_checked_in_order_with_its_title_and_source()
+    {
+        IReadOnlyList<TrainRiskKindResponse> kinds = SnapshotRails.For(WithTrain()).TrainRiskKinds;
+
+        Assert.Equal(
+            [TrainRiskKind.NoPath, TrainRiskKind.StationUnreachableWithSignals, TrainRiskKind.InvalidLocomotivePlacement],
+            kinds.Take(3).Select(kind => kind.Kind));
+        Assert.All(kinds.Take(3), kind => Assert.Equal(TrainRiskOrder.TrainErrors, kind.Order));
+        Assert.Equal(kinds.Select(kind => kind.Order).Order(), kinds.Select(kind => kind.Order));
+        Assert.All(kinds, kind => Assert.Equal((true, null), (kind.Checked, kind.NotCheckedBecause)));
+        Assert.Equal(("No path", "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation"), (kinds[0].Title, kinds[0].SourceUrl));
+    }
+
+    [Fact]
+    [Trait("Rule", "BR-A27")]
+    public void A_snapshot_of_rails_read_before_trains_were_answers_every_train_risk_kind_not_checked()
+    {
+        RailsResponse rails = SnapshotRails.For(Document with { Rails = WithTrain().Rails! with { Trains = null } });
+
+        Assert.All(rails.TrainRiskKinds, kind => Assert.Equal(
+            (false, "The snapshot was read before trains were read: import the save again to check this."),
+            (kind.Checked, kind.NotCheckedBecause)));
+        Assert.Equal(Enum.GetValues<TrainRiskKind>().Length, rails.TrainRiskKinds.Count);
+    }
+
+    [Fact]
+    [Trait("Rule", "BR-A27")]
+    public void A_train_is_answered_with_where_it_stands_after_each_path_block_and_where_its_tail_stays()
+    {
+        TrainResponse train = Assert.Single(SnapshotRails.For(WithJunction()).Trains);
+
+        TrainStandingResponse standing = Assert.Single(train.AfterPathBlocks);
+        Assert.Equal(("out of junction", 40), (standing.Signal, standing.Room));
+        Assert.Equal([new TrackSpanResponse("after", 0, 40)], standing.Stands);
+        Assert.Equal([new TrackSpanResponse("junction", 0, 20), new TrackSpanResponse("a", 96, 100)], standing.Tail);
+    }
+
+    [Fact]
+    [Trait("Rule", "BR-A27")]
+    public void A_train_is_answered_with_where_it_stands_in_each_passing_lane_and_where_its_tail_stays()
+    {
+        TrainResponse train = Assert.Single(SnapshotRails.For(WithPassingLane()).Trains);
+
+        TrainStandingResponse standing = Assert.Single(train.InPassingLanes);
+        Assert.Equal(("into the lane", 40), (standing.Signal, standing.Room));
+        Assert.Equal([new TrackSpanResponse("lane", 0, 40)], standing.Stands);
+        Assert.Equal([new TrackSpanResponse("west", 76, 100)], standing.Tail);
+        Assert.Equal(["vehicle 0", "vehicle 1", "vehicle 2", "vehicle 3"], standing.Vehicles.Select(vehicle => vehicle.Id));
+        TrainRiskResponse risk = Assert.Single(train.Risks, risk => risk.Kind == TrainRiskKind.DoesNotFitInPassingLane);
+        Assert.Equal((TrainRiskSite.Signal, "into the lane"), (risk.Site, risk.SitsAt));
+    }
+
+    [Fact]
     public void A_snapshot_of_rails_read_before_trains_were_answers_no_trains()
     {
         Assert.Empty(SnapshotRails.For(Document with { Rails = WithTrain().Rails! with { Trains = null } }).Trains);
@@ -247,6 +316,66 @@ public class RailsTests
                         new Vehicle(BuildableId.Of("back"), VehicleKind.Locomotive, FacesBackwards: true),
                     ],
                     [BuildableId.Of("north identifier"), BuildableId.Of("south identifier")]),
+            ],
+        };
+        return SnapshotDocument.FromJson((Document with { Rails = RailsDocument.From(rails) }).ToJson());
+    }
+
+    private static SnapshotDocument WithPassingLane()
+    {
+        PointInMetres dockedTravellingEast = new(-1, 0, 0);
+        static TrackEnd End(string track, int end) => new(BuildableId.Of(track), end);
+        static TrackJoin Join(string from, string into) => new(End(from, 1), End(into, 0));
+        static Signal SignalBetween(string id, string from, string into) => new(BuildableId.Of(id), SignalKind.Block, [End(from, 1)], [End(into, 0)], IsTwoWay: false);
+        SavedRails rails = new(
+            [Straight("a", 0, 100), Straight("west", 100, 200), Straight("lane", 200, 240), Straight("other side", 200, 260), Straight("east", 260, 360), Straight("b", 360, 460), Straight("back", 460, 560)],
+            [Join("a", "west"), Join("west", "lane"), Join("west", "other side"), Join("lane", "east"), Join("other side", "east"), Join("east", "b"), Join("b", "back"), Join("back", "a")])
+        {
+            Signals = [SignalBetween("into the lane", "west", "lane"), SignalBetween("out of the lane", "lane", "east")],
+            Stations =
+            [
+                new TrainStation(BuildableId.Of("a"), "Copper Hill", BuildableId.Of("a"), dockedTravellingEast, []) { Identifier = BuildableId.Of("a identifier") },
+                new TrainStation(BuildableId.Of("b"), "Coal Mine", BuildableId.Of("b"), dockedTravellingEast, []) { Identifier = BuildableId.Of("b identifier") },
+            ],
+            Trains =
+            [
+                new Train(
+                    BuildableId.Of("train"),
+                    "Coal Express",
+                    [.. Enumerable.Range(0, 4).Select(place => new Vehicle(BuildableId.Of($"vehicle {place}"), place == 0 ? VehicleKind.Locomotive : VehicleKind.FreightWagon, FacesBackwards: false))],
+                    [BuildableId.Of("a identifier"), BuildableId.Of("b identifier")]),
+            ],
+        };
+        return SnapshotDocument.FromJson((Document with { Rails = RailsDocument.From(rails) }).ToJson());
+    }
+
+    private static SnapshotDocument WithJunction()
+    {
+        PointInMetres dockedTravellingEast = new(-1, 0, 0);
+        static TrackEnd End(string track, int end) => new(BuildableId.Of(track), end);
+        static Signal SignalBetween(string id, SignalKind kind, string from, string into) => new(BuildableId.Of(id), kind, [End(from, 1)], [End(into, 0)], IsTwoWay: false);
+        SavedRails rails = new(
+            [Straight("a", 0, 100), Straight("junction", 100, 120), Straight("after", 120, 160), Straight("b", 160, 260)],
+            [new TrackJoin(End("a", 1), End("junction", 0)), new TrackJoin(End("junction", 1), End("after", 0)), new TrackJoin(End("after", 1), End("b", 0))])
+        {
+            Signals =
+            [
+                SignalBetween("into junction", SignalKind.Path, "a", "junction"),
+                SignalBetween("out of junction", SignalKind.Block, "junction", "after"),
+                SignalBetween("on", SignalKind.Block, "after", "b"),
+            ],
+            Stations =
+            [
+                new TrainStation(BuildableId.Of("a"), "Copper Hill", BuildableId.Of("a"), dockedTravellingEast, []) { Identifier = BuildableId.Of("a identifier") },
+                new TrainStation(BuildableId.Of("b"), "Coal Mine", BuildableId.Of("b"), dockedTravellingEast, []) { Identifier = BuildableId.Of("b identifier") },
+            ],
+            Trains =
+            [
+                new Train(
+                    BuildableId.Of("train"),
+                    "Coal Express",
+                    [.. Enumerable.Range(0, 4).Select(place => new Vehicle(BuildableId.Of($"vehicle {place}"), place == 0 ? VehicleKind.Locomotive : VehicleKind.FreightWagon, FacesBackwards: false))],
+                    [BuildableId.Of("a identifier"), BuildableId.Of("b identifier")]),
             ],
         };
         return SnapshotDocument.FromJson((Document with { Rails = RailsDocument.From(rails) }).ToJson());

@@ -1,3 +1,4 @@
+using SatisfactoryLedger.World.DesignRisks;
 using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.Domain.Rails;
 using SatisfactoryLedger.World.Snapshots;
@@ -18,10 +19,11 @@ internal static class SnapshotRails
     {
         if (snapshot.Rails is not { } rails)
         {
-            return new RailsResponse(HoldsRails: false, [], [], [], [], [], []);
+            return new RailsResponse(HoldsRails: false, [], [], [], [], [], [], KindsOf(TrainRiskReport.WithoutRails));
         }
 
         RailLayout layout = LayoutOf(rails);
+        TrainRiskReport risks = rails.Trains is null ? TrainRiskReport.WithoutTrains : TrainRisks.Find(layout);
         Dictionary<BuildableId, int> networkOf = layout.Networks
             .SelectMany((network, number) => network.Tracks.Select(track => (track.Id, number)))
             .ToDictionary(entry => entry.Id, entry => entry.number);
@@ -76,13 +78,13 @@ internal static class SnapshotRails
             [.. layout.Switches.Select(junction => new SwitchResponse(Answered(layout.PlaceOf(junction.End).At), junction.Branches.Count))],
             [
                 .. layout.Trains
-                    .Select(train => (Train: train, Route: layout.RouteOf(train)))
+                    .Select(train => (Train: train, Route: layout.RouteOf(train), Risks: risks.Of(train).ToList()))
                     .Select(train => new TrainResponse(
                         train.Train.Id.Id,
                         train.Train.Name,
                         train.Train.LengthMetres,
                         train.Train.IsTwoHeaded,
-                        [.. train.Train.Vehicles.Select(vehicle => new VehicleResponse(vehicle.Id.Id, vehicle.Kind, vehicle.FacesBackwards))],
+                        [.. train.Train.Vehicles.Select(VehicleOf)],
                         [.. layout.TimetableOf(train.Train).Select(station => new TimetableStopResponse(station is null ? null : StopAt(station)))],
                         [
                             .. train.Route.Legs.Select(leg => new LegResponse(
@@ -96,9 +98,50 @@ internal static class SnapshotRails
                                 leg.From is null ? null : StopAt(leg.From),
                                 leg.To is null ? null : StopAt(leg.To),
                                 leg.Why)),
-                        ])),
-            ]);
+                        ],
+                        [.. train.Risks.Select(RiskOf)],
+                        train.Risks.Count,
+                        [.. PathSignalRoom.Of(layout, train.Train, train.Route).Select(StandingOf)],
+                        [.. PassingLaneRoom.Of(layout, train.Train, train.Route).Select(StandingOf)])),
+            ],
+            KindsOf(risks));
     }
+
+    private static TrainRiskResponse RiskOf(TrainRisk risk) => new(
+        risk.Kind,
+        [.. risk.Trains.Select(train => train.Id)],
+        risk.From is null ? null : StopAt(risk.From),
+        risk.To is null ? null : StopAt(risk.To),
+        risk.Site,
+        risk.SitsAt.Id,
+        [.. risk.Tracks.Select(track => track.Id)],
+        SnapshotRailDesignRisks.PositionOf(risk.Place),
+        [.. risk.Numbers.Select(SnapshotDesignRisks.NumberOf)],
+        [.. risk.HeldUp.Select(train => train.Id)]);
+
+    private static TrainStandingResponse StandingOf(TrainStanding standing) => new(
+        standing.Signal.Id.Id,
+        Math.Round(standing.RoomMetres, DecimalsOfACentimetre),
+        [.. standing.Stands.Select(SpanOf)],
+        [.. standing.Tail.Select(SpanOf)],
+        [.. standing.Vehicles.Select(VehicleOf)]);
+
+    private static VehicleResponse VehicleOf(Vehicle vehicle) => new(vehicle.Id.Id, vehicle.Kind, vehicle.FacesBackwards);
+
+    private static TrackSpanResponse SpanOf(TrackSpan span) => new(
+        span.Track.Id,
+        Math.Round(span.FromMetres, DecimalsOfACentimetre),
+        Math.Round(span.ToMetres, DecimalsOfACentimetre));
+
+    private static List<TrainRiskKindResponse> KindsOf(TrainRiskReport report) =>
+    [
+        .. TrainRiskKinds.InOrder.Select(kind =>
+        {
+            TrainRiskKindRow row = TrainRiskKinds.Of(kind);
+            string? notCheckedBecause = report.NotChecked.GetValueOrDefault(kind);
+            return new TrainRiskKindResponse(kind, row.Title, row.Summary, row.Source, row.SourceUrl.AbsoluteUri, row.Order, notCheckedBecause is null, notCheckedBecause);
+        }),
+    ];
 
     private static StopResponse StopAt(TrainStation station) => new(station.Id.Id, station.Name);
 
