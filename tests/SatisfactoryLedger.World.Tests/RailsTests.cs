@@ -263,8 +263,6 @@ public class RailsTests
         Assert.Equal(("out of junction", 40), (standing.Signal, standing.Room));
         Assert.Equal([new TrackSpanResponse("after", 0, 40)], standing.Stands);
         Assert.Equal([new TrackSpanResponse("junction", 0, 20), new TrackSpanResponse("a", 96, 100)], standing.Tail);
-        TrainRiskResponse risk = Assert.Single(train.Risks, risk => risk.Kind == TrainRiskKind.DoesNotFitAfterPathSignal);
-        Assert.Equal((TrainRiskSite.Signal, "out of junction"), (risk.Site, risk.SitsAt));
     }
 
     [Fact]

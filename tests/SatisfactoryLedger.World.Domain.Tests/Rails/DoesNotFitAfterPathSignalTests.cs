@@ -30,17 +30,17 @@ public class DoesNotFitAfterPathSignalTests
     }
 
     [Fact]
-    public void The_room_ends_at_the_trains_own_stop_when_it_docks_inside_that_block()
+    public void The_room_ends_at_the_trains_own_stop_when_it_docks_inside_that_block_where_it_stands_with_nothing_ahead()
     {
-        RailLayout layout = new RailLayoutBuilder()
+        RailLayoutBuilder builder = new RailLayoutBuilder()
             .Track("a").Track("junction", 20).Track("b", 40).Track("beyond").Track("west")
             .Line("a", "junction", "b", "beyond", "west").Join("west", 1, "a", 0)
             .Signal("into junction", SignalKind.Path, "a", "junction")
             .Signal("out of junction", SignalKind.Block, "junction", "b")
             .Signal("on", SignalKind.Block, "beyond", "west")
             .Station("Copper Hill", "a").Station("Coal Mine", "b")
-            .Train("Coal Express", LongTrain, "Copper Hill", "Coal Mine")
-            .Build();
+            .Train("Coal Express", LongTrain, "Copper Hill", "Coal Mine");
+        RailLayout layout = WithATrainCrossingTheJunction(builder).Build();
 
         TrainRisk risk = Assert.Single(Of(layout));
 
@@ -51,7 +51,7 @@ public class DoesNotFitAfterPathSignalTests
     public void A_train_as_long_as_its_room_fits_though_the_room_measures_a_hair_short()
     {
         RailLayout layout = Junction(after: 63.5);
-        Train train = layout.Trains.Single();
+        Train train = layout.Trains.Single(train => train.Name == "Coal Express");
 
         Assert.Empty(Of(layout));
         Assert.Empty(Assert.Single(PathSignalRoom.Of(layout, train, layout.RouteOf(train))).Tail);
@@ -74,14 +74,45 @@ public class DoesNotFitAfterPathSignalTests
     [Fact]
     public void Trains_held_at_one_signal_on_different_legs_name_no_leg()
     {
-        RailLayout layout = Junction(after: 40, build: builder => builder
-            .Station("West Yard", "west")
-            .Train("Iron Run", LongTrain, "West Yard", "Coal Mine"));
+        RailLayout layout = Junction(after: 40, build: builder => builder.Train("Iron Run", LongTrain, "West Yard", "Coal Mine"));
 
         TrainRisk risk = Assert.Single(Of(layout));
 
         Assert.Equal(["Coal Express", "Iron Run"], risk.Trains.Select(train => train.Id));
         Assert.Equal((null, null), (risk.From, risk.To));
+    }
+
+    [Fact]
+    public void A_tail_no_other_train_crosses_holds_nobody_up()
+    {
+        Assert.Empty(Of(Junction(after: 40, crossed: false)));
+    }
+
+    [Fact]
+    public void A_train_that_follows_into_the_same_room_is_held_up_by_the_full_room_not_by_the_tail()
+    {
+        RailLayout layout = Junction(after: 40, crossed: false, build: builder => builder.Train("Follower", "L>", "West Yard", "Coal Mine"));
+
+        Assert.Empty(Of(layout));
+    }
+
+    [Fact]
+    public void A_train_nothing_can_hold_up_ahead_of_the_room_never_stops_in_it()
+    {
+        Assert.Empty(Of(Junction(after: 40, heldAhead: false)));
+    }
+
+    [Fact]
+    public void A_train_on_another_way_through_the_junction_that_runs_over_the_tails_track_is_held_up_by_it()
+    {
+        RailLayout layout = Junction(after: 40, crossed: false, build: builder => builder
+            .Track("branch").Track("branch back")
+            .Join("junction", 1, "branch", 0).Line("branch", "branch back").Join("branch back", 1, "west", 0)
+            .Signal("into the branch", SignalKind.Block, "junction", "branch")
+            .Station("Branch Yard", "branch back")
+            .Train("Branch Express", "L>", "Copper Hill", "Branch Yard"));
+
+        Assert.Single(Of(layout));
     }
 
     [Fact]
@@ -107,7 +138,7 @@ public class DoesNotFitAfterPathSignalTests
     public void The_stopped_train_stands_in_the_room_and_its_tail_in_the_path_block()
     {
         RailLayout layout = Junction(after: 40);
-        Train train = layout.Trains.Single();
+        Train train = layout.Trains.Single(train => train.Name == "Coal Express");
 
         TrainStanding standing = Assert.Single(PathSignalRoom.Of(layout, train, layout.RouteOf(train)));
 
@@ -128,7 +159,7 @@ public class DoesNotFitAfterPathSignalTests
             .Station("Copper Hill", "a").Station("Coal Mine", "b")
             .Train("Coal Express", LongTrain, "Copper Hill", "Coal Mine")
             .Build();
-        Train train = layout.Trains.Single();
+        Train train = layout.Trains.Single(train => train.Name == "Coal Express");
 
         TrainStanding standing = Assert.Single(PathSignalRoom.Of(layout, train, layout.RouteOf(train)));
 
@@ -151,7 +182,7 @@ public class DoesNotFitAfterPathSignalTests
     public void A_train_that_fits_stands_at_the_far_end_of_the_room_with_no_tail()
     {
         RailLayout layout = Junction(after: 100);
-        Train train = layout.Trains.Single();
+        Train train = layout.Trains.Single(train => train.Name == "Coal Express");
 
         TrainStanding standing = Assert.Single(PathSignalRoom.Of(layout, train, layout.RouteOf(train)));
 
@@ -168,7 +199,12 @@ public class DoesNotFitAfterPathSignalTests
         Assert.Empty(PathSignalRoom.Of(layout, train, layout.RouteOf(train)));
     }
 
-    private static RailLayout Junction(double after, SignalKind into = SignalKind.Path, Action<RailLayoutBuilder>? build = null)
+    private static RailLayout Junction(
+        double after,
+        SignalKind into = SignalKind.Path,
+        Action<RailLayoutBuilder>? build = null,
+        bool heldAhead = true,
+        bool crossed = true)
     {
         RailLayoutBuilder builder = new RailLayoutBuilder()
             .Track("a").Track("junction", 20).Track("after", after).Track("b").Track("west")
@@ -176,10 +212,30 @@ public class DoesNotFitAfterPathSignalTests
             .Signal("into junction", into, "a", "junction")
             .Signal("out of junction", SignalKind.Block, "junction", "after")
             .Signal("on", SignalKind.Block, "after", "b")
-            .Station("Copper Hill", "a").Station("Coal Mine", "b")
+            .Station("Copper Hill", "a").Station("Coal Mine", "b").Station("West Yard", "west")
             .Train("Coal Express", LongTrain, "Copper Hill", "Coal Mine");
+        if (heldAhead)
+        {
+            builder.Train("Shuttle", "L>", "Copper Hill", "Coal Mine");
+        }
+
+        if (crossed)
+        {
+            WithATrainCrossingTheJunction(builder);
+        }
+
         build?.Invoke(builder);
         return builder.Build();
+    }
+
+    private static RailLayoutBuilder WithATrainCrossingTheJunction(RailLayoutBuilder builder)
+    {
+        PointInMetres across = new(0, 100, 0);
+        return builder
+            .Track("x1").Track("crossing", new CurvePoint(new PointInMetres(110, -50, 0), across, across), new CurvePoint(new PointInMetres(110, 50, 0), across, across)).Track("x2")
+            .Line("x1", "crossing", "x2").Join("x2", 1, "x1", 0)
+            .Station("Quarry", "x1").Station("Smelter", "x2")
+            .Train("Cross Express", "L> F", "Quarry", "Smelter");
     }
 
     private static IEnumerable<TrainRisk> Of(RailLayout layout) =>

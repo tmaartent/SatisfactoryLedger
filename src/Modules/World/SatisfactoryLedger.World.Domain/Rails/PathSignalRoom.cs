@@ -8,10 +8,11 @@ public static class PathSignalRoom
     internal static IEnumerable<TrainRisk> Risks(RailLayout layout, IReadOnlyList<RoutedTrain> trains)
     {
         RouteSteps steps = new(layout);
+        JunctionTraffic traffic = new(layout, trains);
         return TrainStanding.RisksOf(
             TrainRiskKind.DoesNotFitAfterPathSignal,
             trains.SelectMany(routed => Of(layout, steps, routed.Train, routed.Route)
-                .Where(standing => !routed.Train.FitsIn(standing.RoomMetres))
+                .Where(standing => !routed.Train.FitsIn(standing.RoomMetres) && traffic.HeldUpBy(routed.Train, standing))
                 .Select(standing => (routed.Train, standing))));
     }
 
