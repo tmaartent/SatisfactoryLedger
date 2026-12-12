@@ -136,6 +136,15 @@ export class RailLayer {
     this.picked.addTo(map);
   }
 
+  routeBounds(rails: RailsResponse | undefined, trainId: string | null): L.LatLngBounds | null {
+    const train = rails?.trains.find((train) => train.id === trainId);
+    const onRoute = new Set(train?.legs.flatMap((leg) => leg.tracks) ?? []);
+    const points = (rails?.tracks ?? [])
+      .filter((track) => onRoute.has(track.id))
+      .flatMap((track) => sampleCurve(track.curve, fromMetres));
+    return points.length > 0 ? L.latLngBounds(points) : null;
+  }
+
   highlight(rails: RailsResponse | undefined, risk: PickedRisk | null): L.LatLngBounds | null {
     this.picked.clearLayers();
     if (!this.map || !rails || !risk) return null;

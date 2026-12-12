@@ -344,6 +344,7 @@ export class MapPage {
     effect(() => this.drawDesignRisks());
     effect(() => this.drawRails());
     effect(() => this.highlightRailRisk());
+    effect(() => this.fitToChosenTrain());
     effect(() => this.drawMapArt());
     effect(() => this.holdToMapArt());
     effect(() => this.fitToHighlighted());
@@ -424,6 +425,14 @@ export class MapPage {
       this.chosenTrain(),
       this.signalsInError(),
     );
+  }
+
+  private fitToChosenTrain(): void {
+    const bounds = this.railLayer.routeBounds(
+      untracked(() => loaded(this.rails)),
+      this.chosenTrain(),
+    );
+    if (bounds) this.fitVisible(bounds, 48, 1);
   }
 
   private highlightRailRisk(): void {

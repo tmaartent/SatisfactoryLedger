@@ -501,6 +501,44 @@ async function expectStandingTrain(page: Page, cars: string[], sticksOut: string
   expect(await width()).toBeGreaterThan(200);
 }
 
+const RoundingPixel = 1;
+
+async function expectWholeRouteInView(page: Page): Promise<void> {
+  const box = () =>
+    page.locator('.leaflet-rails-pane').evaluate((pane) => {
+      const route = [...pane.querySelectorAll('path.route-outline')].map((path) =>
+        path.getBoundingClientRect(),
+      );
+      return [
+        Math.min(...route.map((rect) => rect.left)),
+        Math.min(...route.map((rect) => rect.top)),
+        Math.max(...route.map((rect) => rect.right)),
+        Math.max(...route.map((rect) => rect.bottom)),
+      ];
+    });
+  await expect(async () => {
+    const before = await box();
+    await page.waitForTimeout(LeafletZoomAnimation);
+    expect(await box()).toEqual(before);
+  }).toPass();
+  const [left, top, right, bottom] = await box();
+  const map = (await page.locator('.map').boundingBox())!;
+  expect(left).toBeGreaterThanOrEqual(map.x - RoundingPixel);
+  expect(top).toBeGreaterThanOrEqual(map.y - RoundingPixel);
+  expect(right).toBeLessThanOrEqual(map.x + map.width + RoundingPixel);
+  expect(bottom).toBeLessThanOrEqual(map.y + map.height + RoundingPixel);
+}
+
+async function panAway(page: Page): Promise<void> {
+  const map = (await page.locator('.map').boundingBox())!;
+  const [x, y] = [map.x + map.width / 2, map.y + map.height / 4];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - map.width / 2, y, { steps: 5 });
+  await page.mouse.up();
+  await expect(routeOutline(page).first()).not.toBeInViewport();
+}
+
 const waitCycleOnTheMap = (page: Page) => page.locator('.leaflet-rails-pane path.wait-cycle');
 
 const offRoute = (page: Page) => page.locator('.leaflet-rails-pane path.track.off-route');
@@ -635,7 +673,7 @@ test.describe('the rail layer on the world map', () => {
     await expect(marker(page, 'switch')).toHaveCount(0);
   });
 
-  test('lists every train in the Trains tab; a chosen one shows its vehicles to scale and facing, its length, whether it is two-headed, its stops or that it has no route, the legs not predicted, its risks by kind and along its route, its route on the map in its colour with numbered stops and the blocks of its wait cycles highlighted, and a window of 11 blocks of its route that clicking the route centres', async ({
+  test('lists every train in the Trains tab; a chosen one shows its vehicles to scale and facing, its length, whether it is two-headed, its stops or that it has no route, the legs not predicted, its risks by kind and along its route, its route on the map in its colour with numbered stops and the blocks of its wait cycles highlighted, the map fitted to its whole route', async ({
     page,
   }) => {
     await withTrains(page);
@@ -791,8 +829,10 @@ test.describe('the rail layer on the world map', () => {
     if (!tabLiesOverPage(page)) await expect(standingTrainLabel(page)).toBeInViewport();
     await evidence(page, 'train-stands-where-it-does-not-fit', page.locator('.map'));
 
+    await panAway(page);
     await fluidExpress.click();
     await expect(routeOutline(page)).toHaveCount(4);
+    await expectWholeRouteInView(page);
     if (tabLiesOverPage(page) && !phone(page))
       await page.getByRole('button', { name: 'Collapse the sidebar' }).click();
     if (!phone(page)) await clearOfTheLegendAndTheFocus(page, routeOutline(page));
