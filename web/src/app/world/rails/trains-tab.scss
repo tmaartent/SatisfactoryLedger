@@ -148,62 +148,6 @@ h4 {
   color: var(--mat-sys-error);
 }
 
-.route-window {
-  .where,
-  .hint {
-    margin: 4px 0;
-  }
-
-  .hint {
-    font: var(--mat-sys-label-small);
-  }
-}
-
-.strip {
-  display: flex;
-  gap: 2px;
-  margin: 6px 0;
-
-  .part {
-    flex-basis: 0;
-    min-width: 6px;
-  }
-
-  .block {
-    display: block;
-    height: 14px;
-    border: 1px solid #000;
-  }
-
-  .hatched {
-    background-image: repeating-linear-gradient(45deg, transparent 0 3px, rgb(0 0 0 / 70%) 3px 5px);
-  }
-
-  .number {
-    display: block;
-    font-size: 10px;
-    text-align: center;
-    opacity: 0.7;
-  }
-
-  .focus .block {
-    outline: 2px solid currentcolor;
-    outline-offset: 1px;
-  }
-
-  .in-cycle {
-    .block {
-      box-shadow: 0 4px 0 var(--mat-sys-error);
-    }
-
-    .number {
-      color: var(--mat-sys-error);
-      font-weight: 700;
-      opacity: 1;
-    }
-  }
-}
-
 .place {
   padding: 0 4px;
   border: none;

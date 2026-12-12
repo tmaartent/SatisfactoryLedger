@@ -7,8 +7,7 @@ import { TrainRiskKindResponse } from '../../api/models/train-risk-kind-response
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { UnpredictableLegResponse } from '../../api/models/unpredictable-leg-response';
 import { VehicleResponse } from '../../api/models/vehicle-response';
-import { blockColour, trainColour } from './rail-layer';
-import { RouteFocus } from './route-window';
+import { trainColour } from './rail-layer';
 import { TrainsTab } from './trains-tab';
 
 const locomotive = (id: string, facesBackwards = false): VehicleResponse => ({
@@ -141,9 +140,7 @@ const oreRun: TrainResponse = {
   imports: [TrainsTab],
   template: `<app-trains-tab
     [trains]="trains()"
-    [tracks]="tracks"
     [riskKinds]="riskKinds()"
-    [focus]="focus()"
     [(chosen)]="chosen"
     [(picked)]="picked"
   />`,
@@ -151,9 +148,7 @@ const oreRun: TrainResponse = {
 class Host {
   readonly trains = signal([coalExpress, shunter, shuttle, ghostRun, nameless, oreRun]);
   readonly riskKinds = signal(riskKinds());
-  readonly tracks = tracks;
   readonly chosen = signal<string | null>(null);
-  readonly focus = signal<RouteFocus | null>(null);
   readonly picked = signal<TrainRiskResponse | null>(null);
 }
 
@@ -316,65 +311,6 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
     expect(text('.no-route')).toBe('One stop, at Coal Mine: it has no route.');
   });
 
-  it("shows a window of 11 blocks of the chosen train's route, from its start, each in its colour and to scale, a path block hatched", async () => {
-    const { pick, element, text } = await render();
-
-    await pick('Coal Express');
-
-    expect(text('.route-window .where')).toBe(
-      'Blocks 1–11 of 14, centred on the start of the route.',
-    );
-    const parts = [...element.querySelectorAll<HTMLElement>('.strip .part')];
-    expect(parts.map((part) => part.querySelector('.number')?.textContent?.trim())).toEqual([
-      '1',
-      '2',
-      '3',
-      '4',
-      '5',
-      '6',
-      '7',
-      '8',
-      '9',
-      '10',
-      '11',
-    ]);
-    expect(parts.map((part) => part.style.flexGrow)).toEqual([
-      '30',
-      '10',
-      '10',
-      '10',
-      '10',
-      '10',
-      '10',
-      '10',
-      '10',
-      '10',
-      '10',
-    ]);
-    const blocks = parts.map((part) => part.querySelector<HTMLElement>('.block')!);
-    expect(blocks[0].style.backgroundColor).toBe(rgb(blockColour(0)));
-    expect(blocks[1].style.backgroundColor).toBe(rgb(blockColour(1)));
-    expect(blocks.map((block) => block.classList.contains('hatched'))).toEqual([
-      false,
-      true,
-      ...Array(9).fill(false),
-    ]);
-    expect(parts.findIndex((part) => part.classList.contains('focus'))).toBe(0);
-  });
-
-  it('centres the window on the block it is focused on, staying full near the end', async () => {
-    const { pick, host, fixture, text, element } = await render();
-    await pick('Coal Express');
-
-    host.focus.set({ track: 't12', why: 'clicked on the map' });
-    await fixture.whenStable();
-
-    expect(text('.route-window .where')).toBe(
-      'Blocks 4–14 of 14, centred on block 13, clicked on the map.',
-    );
-    expect(element.querySelector('.strip .part.focus .number')?.textContent?.trim()).toBe('13');
-  });
-
   it('shows each train its risk count beside it', async () => {
     const { pills } = await render();
 
@@ -427,7 +363,7 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
     ]);
   });
 
-  it("names a wait cycle's blocks and trains, and marks its blocks in the window", async () => {
+  it("names a wait cycle's blocks and trains", async () => {
     const { pick, host, fixture, element } = await render();
     const waitCycle: TrainRiskResponse = {
       kind: 'waitCycle',
@@ -456,11 +392,6 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
     expect(element.querySelectorAll('.risks li')[2].textContent?.replace(/\s+/g, ' ').trim()).toBe(
       'Wait cycle · 2 blocks at 1,200, -350 · trains: Coal Express, Ore Run',
     );
-    expect(
-      [...element.querySelectorAll('.strip .part.in-cycle .number')].map((part) =>
-        part.textContent?.trim(),
-      ),
-    ).toEqual(['4', '5']);
   });
 
   it('picks a risk when its place is clicked, and offers no place to click for a risk without one', async () => {
@@ -561,17 +492,6 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
     expect(text('.risks')).toBe('No train risks found.');
   });
 
-  it('opens the window on the first risk along the route, not the first in order', async () => {
-    const { pick, text, element } = await render();
-
-    await pick('Ore Run');
-
-    expect(text('.route-window .where')).toBe(
-      'Blocks 1–11 of 14, centred on block 6, the first risk: Station unreachable with signals.',
-    );
-    expect(element.querySelector('.strip .part.focus .number')?.textContent?.trim()).toBe('6');
-  });
-
   it('says the train risks were not checked, and why, and counts none', async () => {
     const { pick, host, fixture, text, pills } = await render();
     host.riskKinds.set(riskKinds('Read before trains were read.'));
@@ -582,17 +502,4 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
     expect(pills().some((pill) => pill.querySelector('.risk-count'))).toBe(false);
     expect(text('.risks')).toBe('Train risks not checked: Read before trains were read.');
   });
-
-  it('shows no window for a train without a predicted leg', async () => {
-    const { pick, element } = await render();
-
-    await pick('Shuttle');
-
-    expect(element.querySelector('.route-window')).toBeNull();
-  });
 });
-
-function rgb(hex: string): string {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  return `rgb(${r}, ${g}, ${b})`;
-}

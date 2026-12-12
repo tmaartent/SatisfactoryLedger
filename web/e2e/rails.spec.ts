@@ -505,13 +505,6 @@ const waitCycleOnTheMap = (page: Page) => page.locator('.leaflet-rails-pane path
 
 const offRoute = (page: Page) => page.locator('.leaflet-rails-pane path.track.off-route');
 
-const routeWindow = (page: Page) => trainsTab(page).locator('.route-window');
-
-const windowParts = (page: Page) => routeWindow(page).locator('.strip .part');
-
-const longHaulTrackOnTheMap = (page: Page, i: number) =>
-  page.locator(`.leaflet-rails-pane path.track.block-${3 + i}`);
-
 const routeStops = (page: Page) => page.locator('.leaflet-marker-pane .route-stop');
 
 async function openTrains(page: Page): Promise<void> {
@@ -668,7 +661,6 @@ test.describe('the rail layer on the world map', () => {
     await expect(trainsTab(page).locator('.no-route')).toHaveText(
       'One stop, at Skövde: it has no route.',
     );
-    await expect(routeWindow(page)).toHaveCount(0);
 
     await pills.filter({ hasText: 'Fluid Express' }).click();
     await expect(pills.first()).toHaveAttribute('aria-checked', 'true');
@@ -696,9 +688,6 @@ test.describe('the rail layer on the world map', () => {
       'Longer than its platforms · Timmersdala → Tilburg · Train station at -3,215, -1,150 · train length: 80 m · station length: 48 m',
       'Train station on a through line · Timmersdala → Tilburg · Train station at -3,215, -1,150 · held up: Long Haul',
     ]);
-    await expect(routeWindow(page).locator('.where')).toHaveText(
-      'Blocks 1–2 of 2, centred on block 1, the first risk: No path.',
-    );
     await evidence(page, 'trains-tab', trainsTab(page));
 
     await expect(routeOutline(page)).toHaveCount(4);
@@ -772,42 +761,6 @@ test.describe('the rail layer on the world map', () => {
       '26 m of the train sticks out',
     );
     await evidence(page, 'train-risk-picked', trainsTab(page), page.locator('.map'));
-    const where = routeWindow(page).locator('.where');
-    await expect(where).toHaveText(
-      "Blocks 1–11 of 15, centred on block 4, the first risk: Train doesn't fit after a path signal.",
-    );
-    await expect(routeWindow(page).locator('.part.focus .number')).toHaveText('4');
-
-    await longHaulTrackOnTheMap(page, 0).dispatchEvent('click');
-    await expect(where).toHaveText('Blocks 1–11 of 15, centred on block 1, clicked on the map.');
-    await expect(windowParts(page).locator('.number')).toHaveText(
-      Array.from({ length: 11 }, (_, i) => `${i + 1}`),
-    );
-    await expect(windowParts(page).first()).toHaveClass(/focus/);
-    await expect(routeWindow(page).locator('.block.hatched')).toHaveCount(2);
-    const grown = await windowParts(page).evaluateAll((parts: HTMLElement[]) =>
-      parts.map((part) => part.style.flexGrow),
-    );
-    expect(grown.slice(0, 4)).toEqual(['12', '6', '6', '12']);
-    const partWidths = await windowParts(page).evaluateAll((parts) =>
-      parts.map((part) => part.getBoundingClientRect().width),
-    );
-    expect(partWidths[0]).toBeGreaterThan(partWidths[1] * 1.5);
-
-    await longHaulTrackOnTheMap(page, 12).dispatchEvent('click');
-    await expect(where).toHaveText('Blocks 5–15 of 15, centred on block 13, clicked on the map.');
-    await expect(routeWindow(page).locator('.part.in-cycle .number')).toHaveText(['12', '13']);
-    await expect(windowParts(page).locator('.number')).toHaveText(
-      Array.from({ length: 11 }, (_, i) => `${i + 5}`),
-    );
-    await expect(routeWindow(page).locator('.part.focus .number')).toHaveText('13');
-
-    await offRoute(page).first().dispatchEvent('click');
-    await expect(where).toHaveText('Blocks 5–15 of 15, centred on block 13, clicked on the map.');
-
-    await longHaulTrackOnTheMap(page, 7).dispatchEvent('click');
-    await expect(where).toHaveText('Blocks 3–13 of 15, centred on block 8, clicked on the map.');
-    await evidence(page, 'route-window', routeWindow(page));
 
     await fluidExpress.click();
     await longHaul.click();
@@ -837,13 +790,6 @@ test.describe('the rail layer on the world map', () => {
     );
     if (!tabLiesOverPage(page)) await expect(standingTrainLabel(page)).toBeInViewport();
     await evidence(page, 'train-stands-where-it-does-not-fit', page.locator('.map'));
-
-    await fluidExpress.click();
-    await expect(where).toHaveText('Blocks 1–2 of 2, centred on block 1, the first risk: No path.');
-    await longHaul.click();
-    await expect(where).toHaveText(
-      "Blocks 1–11 of 15, centred on block 4, the first risk: Train doesn't fit after a path signal.",
-    );
 
     await fluidExpress.click();
     await expect(routeOutline(page)).toHaveCount(4);

@@ -1,9 +1,8 @@
-import { Component, computed, input, linkedSignal, model } from '@angular/core';
+import { Component, computed, input, model } from '@angular/core';
 
 import { DesignRiskNumber } from '../../api/models/design-risk-number';
 import { LegProblem } from '../../api/models/leg-problem';
 import { StopResponse } from '../../api/models/stop-response';
-import { TrackResponse } from '../../api/models/track-response';
 import { TrainResponse } from '../../api/models/train-response';
 import { TrainRiskKindResponse } from '../../api/models/train-risk-kind-response';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
@@ -11,7 +10,6 @@ import { TrainRiskSite } from '../../api/models/train-risk-site';
 import { VehicleResponse } from '../../api/models/vehicle-response';
 import { trainColour } from './rail-layer';
 import { trainName } from './train-name';
-import { RouteFocus, RoutePart, RouteWindow, WindowSize, routeWindow } from './route-window';
 
 const VehicleLengthMetres = 16;
 
@@ -29,17 +27,6 @@ const siteTitles: Record<TrainRiskSite, string> = {
   signal: 'Signal',
 };
 
-function firstRiskAlong(
-  train: TrainResponse,
-  titleOf: (risk: TrainRiskResponse) => string,
-): RouteFocus | null {
-  for (const track of train.legs.flatMap((leg) => leg.tracks)) {
-    const risk = train.risks.find((risk) => risk.tracks.includes(track));
-    if (risk) return { track, why: `the first risk: ${titleOf(risk)}` };
-  }
-  return null;
-}
-
 @Component({
   selector: 'app-trains-tab',
   templateUrl: './trains-tab.html',
@@ -47,9 +34,7 @@ function firstRiskAlong(
 })
 export class TrainsTab {
   readonly trains = input.required<TrainResponse[]>();
-  readonly tracks = input.required<TrackResponse[]>();
   readonly riskKinds = input<TrainRiskKindResponse[]>([]);
-  readonly focus = input<RouteFocus | null>(null);
   readonly chosen = model<string | null>(null);
   readonly picked = model<TrainRiskResponse | null>(null);
 
@@ -76,33 +61,6 @@ export class TrainsTab {
     );
   });
 
-  protected readonly window = linkedSignal<
-    { train: TrainResponse | null; tracks: TrackResponse[]; focus: RouteFocus | null },
-    RouteWindow | null
-  >({
-    source: () => {
-      const train = this.shown();
-      return {
-        train,
-        tracks: this.tracks(),
-        focus: this.focus() ?? (train ? firstRiskAlong(train, (risk) => this.titleOf(risk)) : null),
-      };
-    },
-    computation: ({ train, tracks, focus }, previous) =>
-      train
-        ? routeWindow(
-            train,
-            tracks,
-            focus,
-            previous?.source.train?.id === train.id ? previous.value?.centre : undefined,
-          )
-        : null,
-  });
-
-  protected readonly windowSize = WindowSize;
-
-  protected readonly round = Math.round;
-
   protected readonly vehicleWidth = VehicleLengthMetres * PixelsPerMetre;
 
   protected readonly trainColour = trainColour;
@@ -125,19 +83,6 @@ export class TrainsTab {
 
   protected summaryOf(risk: TrainRiskResponse): string {
     return this.kindOf(risk)?.summary ?? '';
-  }
-
-  protected readonly cycleTracks = computed(
-    () =>
-      new Set(
-        this.shownRisks()
-          .filter((risk) => risk.kind === 'waitCycle')
-          .flatMap((risk) => risk.tracks),
-      ),
-  );
-
-  protected inCycle(part: RoutePart): boolean {
-    return part.tracks.some((track) => this.cycleTracks().has(track));
   }
 
   protected trainNames(ids: string[]): string {

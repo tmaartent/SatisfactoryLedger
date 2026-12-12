@@ -52,7 +52,6 @@ import { PipeDesignTab } from '../design-risks/pipe-design-tab';
 import { PickedRisk, RailLayer, blockColour, markerColours } from '../rails/rail-layer';
 import { RailsResponse } from '../../api/models/rails-response';
 import { RailDesignTab } from '../rails/rail-design-tab';
-import { RouteFocus } from '../rails/route-window';
 import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { TrainsTab } from '../rails/trains-tab';
@@ -194,10 +193,6 @@ export class MapPage {
   );
   protected readonly showsRails = signal(true);
   protected readonly chosenTrain = signal<string | null>(null);
-  protected readonly routeFocus = linkedSignal<string | null, RouteFocus | null>({
-    source: this.chosenTrain,
-    computation: () => null,
-  });
   protected readonly pickedTrainRisk = linkedSignal<string | null, TrainRiskResponse | null>({
     source: this.chosenTrain,
     computation: () => null,
@@ -319,9 +314,7 @@ export class MapPage {
   private readonly nodeLayer = L.layerGroup();
   private readonly artLayer = L.layerGroup();
   private readonly designRiskLayer = L.layerGroup();
-  private readonly railLayer = new RailLayer((track) =>
-    this.routeFocus.set({ track, why: 'clicked on the map' }),
-  );
+  private readonly railLayer = new RailLayer();
   private readonly focusLayer = L.layerGroup();
   private readonly shownLayer = L.layerGroup();
   private readonly shapes = new Map<string, L.Path>();
