@@ -52,6 +52,8 @@ import { PipeDesignTab } from '../design-risks/pipe-design-tab';
 import { PickedRisk, RailLayer, blockColour, markerColours } from '../rails/rail-layer';
 import { RailsResponse } from '../../api/models/rails-response';
 import { RailDesignTab } from '../rails/rail-design-tab';
+import { PrototypeSwitcher, prototypeVariant } from '../../shared/prototype-switcher';
+import { held, prototypeVariants, rankedTrainRisks } from '../rails/prototype-train-risk-overview';
 import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { TrainsTab } from '../rails/trains-tab';
@@ -118,6 +120,7 @@ const ClearOfTheAreaButton = 64;
     PipeDesignTab,
     RailDesignTab,
     TrainsTab,
+    PrototypeSwitcher,
     FindingsSummary,
     WhatItHolds,
     SidebarTab,
@@ -314,6 +317,8 @@ export class MapPage {
   private readonly nodeLayer = L.layerGroup();
   private readonly artLayer = L.layerGroup();
   private readonly designRiskLayer = L.layerGroup();
+  private readonly prototypeRankLayer = L.layerGroup();
+  protected readonly prototypeVariants = prototypeVariants;
   private readonly railLayer = new RailLayer();
   private readonly focusLayer = L.layerGroup();
   private readonly shownLayer = L.layerGroup();
@@ -345,6 +350,7 @@ export class MapPage {
     effect(() => this.drawRails());
     effect(() => this.highlightRailRisk());
     effect(() => this.fitToChosenTrain());
+    effect(() => this.prototypeDrawRanks());
     effect(() => this.drawMapArt());
     effect(() => this.holdToMapArt());
     effect(() => this.fitToHighlighted());
@@ -392,6 +398,7 @@ export class MapPage {
     this.machineLayer.addTo(this.map);
     this.shownLayer.addTo(this.map);
     this.designRiskLayer.addTo(this.map);
+    this.prototypeRankLayer.addTo(this.map);
     this.focusLayer.addTo(this.map);
     this.railLayer.attach(this.map);
     this.map.setView([0, 0], -3);
@@ -425,6 +432,33 @@ export class MapPage {
       this.chosenTrain(),
       this.signalsInError(),
     );
+  }
+
+  private prototypeDrawRanks(): void {
+    this.prototypeRankLayer.clearLayers();
+    const rails = loaded(this.rails);
+    if (prototypeVariant() !== 'C' || this.openTab() !== 'trains' || this.chosenTrain() || !rails)
+      return;
+    const ranked = rankedTrainRisks(rails.trains, rails.trainRiskKinds);
+    const most = Math.max(1, ...ranked.map(held));
+    ranked.forEach((risk, i) => {
+      if (!risk.position) return;
+      L.circleMarker([-risk.position.y, risk.position.x], {
+        radius: 8 + 16 * (held(risk) / most),
+        color: '#ffeb3b',
+        weight: 3,
+        fillColor: '#e53935',
+        fillOpacity: 0.35,
+        pane: 'markerPane',
+      })
+        .bindTooltip(`${i + 1}`, {
+          permanent: i < 10,
+          direction: 'center',
+          className: 'prototype-rank',
+        })
+        .on('click', () => this.pickedTrainRisk.set(risk))
+        .addTo(this.prototypeRankLayer);
+    });
   }
 
   private fitToChosenTrain(): void {

@@ -10,6 +10,7 @@ import { TrainRiskSite } from '../../api/models/train-risk-site';
 import { VehicleResponse } from '../../api/models/vehicle-response';
 import { trainColour } from './rail-layer';
 import { trainName } from './train-name';
+import { PrototypeTrainRiskOverview } from './prototype-train-risk-overview';
 
 const VehicleLengthMetres = 16;
 
@@ -28,6 +29,7 @@ const siteTitles: Record<TrainRiskSite, string> = {
 };
 
 @Component({
+  imports: [PrototypeTrainRiskOverview],
   selector: 'app-trains-tab',
   templateUrl: './trains-tab.html',
   styleUrl: './trains-tab.scss',

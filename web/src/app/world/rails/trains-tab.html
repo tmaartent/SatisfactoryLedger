@@ -20,6 +20,13 @@
     </button>
   }
 </div>
+@if (!shown() && notChecked() === null) {
+  <app-prototype-train-risk-overview
+    [trains]="trains()"
+    [riskKinds]="riskKinds()"
+    [(picked)]="picked"
+  />
+}
 @if (shown(); as train) {
   <section class="train">
     <h3>
