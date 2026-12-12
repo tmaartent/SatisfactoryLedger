@@ -681,11 +681,10 @@ test.describe('the rail layer on the world map', () => {
     await expect(routeStops(page)).toHaveCount(0);
     await expect(offRoute(page)).toHaveCount(0);
 
-    const pills = trainsTab(page).getByRole('radio');
+    const pills = trainsTab(page).locator('.picker > li > button');
     await expect(pills.locator('.name')).toHaveText(['Fluid Express', 'Shunter', 'Long Haul']);
     await expect(pills.locator('.risk-count')).toHaveText(['4', '0', '7']);
-    await expect(pills.first()).toHaveAttribute('aria-checked', 'false');
-    await expect(trainsTab(page).locator('.picker')).toHaveCSS('overflow-y', 'auto');
+    await expect(pills.first()).toHaveAttribute('aria-expanded', 'false');
     await expect(trainsTab(page).locator('.train')).toHaveCount(0);
 
     await pills.filter({ hasText: 'Shunter' }).click();
@@ -697,7 +696,9 @@ test.describe('the rail layer on the world map', () => {
     );
 
     await pills.filter({ hasText: 'Fluid Express' }).click();
-    await expect(pills.first()).toHaveAttribute('aria-checked', 'true');
+    await expect(pills.first()).toHaveAttribute('aria-expanded', 'true');
+    await expect(pills.nth(1)).toHaveAttribute('aria-expanded', 'false');
+    await expect(trainsTab(page).locator('.picker > li').first().locator('.train')).toHaveCount(1);
     await expect(trainsTab(page).locator('.train h3')).toContainText('Fluid Express · 80 m');
     await expect(trainsTab(page).locator('.badge')).toHaveText('two-headed');
     const vehicles = trainsTab(page).locator('.vehicle');
@@ -749,14 +750,14 @@ test.describe('the rail layer on the world map', () => {
       ),
     ).toEqual(new Set(['#ffeb3b']));
 
-    const fluidExpress = trainsTab(page).getByRole('radio').filter({ hasText: 'Fluid Express' });
+    const fluidExpress = pills.filter({ hasText: 'Fluid Express' });
     await fluidExpress.click();
     await expect(routeOutline(page)).toHaveCount(0);
     await expect(routeStops(page)).toHaveCount(0);
     await expect(waitCycleOnTheMap(page)).toHaveCount(0);
     await expect(offRoute(page)).toHaveCount(0);
 
-    const longHaul = trainsTab(page).getByRole('radio').filter({ hasText: 'Long Haul' });
+    const longHaul = pills.filter({ hasText: 'Long Haul' });
     await longHaul.click();
     await expect(routeOutline(page)).toHaveCount(longHaulBlocks);
     await expect(trainsTab(page).locator('.risks li strong')).toHaveText([

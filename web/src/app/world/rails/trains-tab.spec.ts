@@ -156,7 +156,7 @@ async function render() {
   const fixture = TestBed.createComponent(Host);
   await fixture.whenStable();
   const element: HTMLElement = fixture.nativeElement;
-  const pills = () => [...element.querySelectorAll<HTMLButtonElement>('[role="radio"]')];
+  const pills = () => [...element.querySelectorAll<HTMLButtonElement>('.picker > li > button')];
   const pick = async (name: string) => {
     pills()
       .find((pill) => pill.querySelector('.name')?.textContent?.trim() === name)!
@@ -189,7 +189,7 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
       trainColour(5),
     ]);
     expect(pills().every((pill) => pill.querySelector('.swatch'))).toBe(true);
-    expect(pills().every((pill) => pill.getAttribute('aria-checked') === 'false')).toBe(true);
+    expect(pills().every((pill) => pill.getAttribute('aria-expanded') === 'false')).toBe(true);
     expect(element.querySelector('.train')).toBeNull();
   });
 
@@ -198,10 +198,27 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
 
     await pick('Shunter');
     expect(host.chosen()).toBe('shunter');
-    expect(pills()[1].getAttribute('aria-checked')).toBe('true');
+    expect(pills()[1].getAttribute('aria-expanded')).toBe('true');
 
     await pick('Shunter');
     expect(host.chosen()).toBeNull();
+  });
+
+  it("folds a chosen train's details open right below its row, and folds them back when another is chosen", async () => {
+    const { pick, pills, element } = await render();
+
+    await pick('Coal Express');
+    const opened = element.querySelector('.train');
+    expect(opened?.previousElementSibling).toBe(pills()[0]);
+    expect(pills()[0].getAttribute('aria-controls')).toBe(opened?.id);
+
+    await pick('Shunter');
+    expect(element.querySelectorAll('.train').length).toBe(1);
+    expect(element.querySelector('.train')?.previousElementSibling).toBe(pills()[1]);
+    expect(pills()[0].getAttribute('aria-expanded')).toBe('false');
+
+    await pick('Shunter');
+    expect(element.querySelector('.train')).toBeNull();
   });
 
   it("shows a chosen train's name, length and two-headedness", async () => {

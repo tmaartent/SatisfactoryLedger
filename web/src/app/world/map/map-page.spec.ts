@@ -704,7 +704,7 @@ describe('the world map of a snapshot', () => {
       await open('Trains');
 
       expect(
-        [...tabs.querySelectorAll('.trains [role="radio"] .name')].map((pill) =>
+        [...tabs.querySelectorAll('.trains .picker > li > button .name')].map((pill) =>
           pill.textContent?.trim(),
         ),
       ).toEqual(['Coal Express']);

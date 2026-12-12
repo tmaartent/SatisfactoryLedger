@@ -1,4 +1,13 @@
-import { Component, computed, input, model } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  model,
+} from '@angular/core';
 
 import { DesignRiskNumber } from '../../api/models/design-risk-number';
 import { LegProblem } from '../../api/models/leg-problem';
@@ -67,8 +76,22 @@ export class TrainsTab {
 
   protected readonly trainName = trainName;
 
+  protected detailsId(index: number): string {
+    return `train-details-${index}`;
+  }
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+
   protected choose(train: TrainResponse): void {
     this.chosen.update((chosen) => (chosen === train.id ? null : train.id));
+    afterNextRender(
+      () =>
+        this.host.nativeElement
+          .querySelector('[aria-expanded="true"]')
+          ?.scrollIntoView?.({ block: 'nearest' }),
+      { injector: this.injector },
+    );
   }
 
   protected readonly whyNotPredicted = whyNotPredicted;
