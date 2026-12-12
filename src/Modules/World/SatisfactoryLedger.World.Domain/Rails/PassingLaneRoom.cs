@@ -24,13 +24,11 @@ public sealed class PassingLaneRoom
     internal static IEnumerable<TrainRisk> Risks(RailLayout layout, IReadOnlyList<RoutedTrain> trains)
     {
         PassingLaneRoom lanes = new(layout);
-        foreach ((Train train, Route route) in trains)
-        {
-            foreach (TrainStanding standing in lanes.Of(train, route).Where(standing => !train.FitsIn(standing.RoomMetres)))
-            {
-                yield return standing.RiskOf(TrainRiskKind.DoesNotFitInPassingLane, train);
-            }
-        }
+        return TrainStanding.RisksOf(
+            TrainRiskKind.DoesNotFitInPassingLane,
+            trains.SelectMany(routed => lanes.Of(routed.Train, routed.Route)
+                .Where(standing => !routed.Train.FitsIn(standing.RoomMetres))
+                .Select(standing => (routed.Train, standing))));
     }
 
     private List<TrainStanding> Of(Train train, Route route)

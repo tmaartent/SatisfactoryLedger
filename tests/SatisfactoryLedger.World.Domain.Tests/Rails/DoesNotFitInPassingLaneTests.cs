@@ -82,6 +82,17 @@ public class DoesNotFitInPassingLaneTests
         Assert.Empty(standing.Tail);
     }
 
+    [Fact]
+    public void Trains_that_do_not_fit_in_one_passing_lane_are_one_risk_with_the_longest_train_first()
+    {
+        RailLayout layout = PassingLane(metres: 40, build: builder => builder.Train("Long Express", "L> F F F F", "Copper Hill", "Coal Mine"));
+
+        TrainRisk risk = Assert.Single(Of(layout));
+
+        Assert.Equal(["Long Express", "Coal Express"], risk.Trains.Select(train => train.Id));
+        Assert.Equal(80, risk.Numbers.Single(number => number.Name == "train length").Metres);
+    }
+
     private static List<(string, double, double)> Rounded(IEnumerable<TrackSpan> spans) =>
         [.. spans.Select(span => (span.Track.Id, Math.Round(span.FromMetres, 1), Math.Round(span.ToMetres, 1)))];
 

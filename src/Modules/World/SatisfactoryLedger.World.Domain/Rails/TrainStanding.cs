@@ -13,14 +13,23 @@ public sealed record TrainStanding(
     IReadOnlyList<TrackSpan> Tail,
     IReadOnlyList<Vehicle> Vehicles)
 {
-    internal TrainRisk RiskOf(TrainRiskKind kind, Train train) => new(
-        kind,
-        [train.Id],
-        From,
-        To,
-        TrainRiskSite.Signal,
-        Signal.Id,
-        [.. Room.Select(track => track.Id)],
-        [new DesignRiskNumber("train length", Metres: train.LengthMetres), new DesignRiskNumber("room", Metres: RoomMetres)],
-        Place);
+    internal static IEnumerable<TrainRisk> RisksOf(TrainRiskKind kind, IEnumerable<(Train Train, TrainStanding Standing)> tooLong) =>
+        tooLong
+            .GroupBy(held => (held.Standing.Signal.Id, held.Standing.RoomMetres))
+            .Select(atOneSignal =>
+            {
+                TrainStanding standing = atOneSignal.First().Standing;
+                List<Train> trains = [.. atOneSignal.Select(held => held.Train).Distinct().OrderByDescending(train => train.LengthMetres)];
+                bool oneLeg = atOneSignal.All(held => held.Standing.From == standing.From && held.Standing.To == standing.To);
+                return new TrainRisk(
+                    kind,
+                    [.. trains.Select(train => train.Id)],
+                    oneLeg ? standing.From : null,
+                    oneLeg ? standing.To : null,
+                    TrainRiskSite.Signal,
+                    standing.Signal.Id,
+                    [.. standing.Room.Select(track => track.Id)],
+                    [new DesignRiskNumber("train length", Metres: trains[0].LengthMetres), new DesignRiskNumber("room", Metres: standing.RoomMetres)],
+                    standing.Place);
+            });
 }

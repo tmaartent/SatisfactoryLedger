@@ -58,6 +58,33 @@ public class DoesNotFitAfterPathSignalTests
     }
 
     [Fact]
+    public void Trains_that_do_not_fit_after_one_signal_are_one_risk_with_the_longest_train_first()
+    {
+        RailLayout layout = Junction(after: 40, build: builder => builder.Train("Long Express", "L> F F F F", "Copper Hill", "Coal Mine"));
+
+        TrainRisk risk = Assert.Single(Of(layout));
+
+        Assert.Equal(["Long Express", "Coal Express"], risk.Trains.Select(train => train.Id));
+        Assert.Equal(("Copper Hill", "Coal Mine"), (risk.From?.Name, risk.To?.Name));
+        Assert.Equal(
+            [new DesignRiskNumber("train length", Metres: 80), new DesignRiskNumber("room", Metres: 40)],
+            risk.Numbers.Select(number => number with { Metres = Math.Round(number.Metres!.Value, 1) }));
+    }
+
+    [Fact]
+    public void Trains_held_at_one_signal_on_different_legs_name_no_leg()
+    {
+        RailLayout layout = Junction(after: 40, build: builder => builder
+            .Station("West Yard", "west")
+            .Train("Iron Run", LongTrain, "West Yard", "Coal Mine"));
+
+        TrainRisk risk = Assert.Single(Of(layout));
+
+        Assert.Equal(["Coal Express", "Iron Run"], risk.Trains.Select(train => train.Id));
+        Assert.Equal((null, null), (risk.From, risk.To));
+    }
+
+    [Fact]
     public void Only_trains_whose_routes_pass_the_signal_are_checked_there()
     {
         RailLayout layout = Junction(after: 40, build: builder => builder
