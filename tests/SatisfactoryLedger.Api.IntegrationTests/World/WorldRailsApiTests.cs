@@ -31,27 +31,7 @@ public sealed class WorldRailsApiTests(LedgerApiFactory api) : IAsyncLifetime
         return await _client.ImportSaveAsync(WorldClient.TestWorld);
     }
 
-    private async Task<Guid> CopyWithRailsAsync(Guid original, Func<Guid, StoredResult> railsFor)
-    {
-        await using AsyncServiceScope scope = api.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<WorldDbContext>();
-        StoredSnapshot source = await db.Snapshots.AsNoTracking().SingleAsync(snapshot => snapshot.Id == original, TestContext.Current.CancellationToken);
-        StoredAnalysis analysis = await db.Analyses.AsNoTracking().SingleAsync(stored => stored.SnapshotId == original, TestContext.Current.CancellationToken);
-        var copy = new StoredSnapshot
-        {
-            Id = Guid.CreateVersion7(), SessionName = source.SessionName, GameBuild = source.GameBuild, SavedAt = source.SavedAt,
-            ImportedAt = source.ImportedAt, Counts = source.Counts, UnknownRecipes = source.UnknownRecipes, Unsupported = source.Unsupported,
-            Content = source.Content,
-        };
-        db.Snapshots.Add(copy);
-        db.Analyses.Add(new StoredAnalysis
-        {
-            SnapshotId = copy.Id, Status = analysis.Status, Version = analysis.Version, Content = analysis.Content, Duration = analysis.Duration,
-        });
-        db.Results.Add(railsFor(copy.Id));
-        await db.SaveChangesAsync(TestContext.Current.CancellationToken);
-        return copy.Id;
-    }
+    private Task<Guid> CopyWithRailsAsync(Guid original, Func<Guid, StoredResult> railsFor) => api.CopyWithResultsAsync(original, railsFor);
 
     private async Task<SnapshotDocument> DocumentOfAsync(Guid id)
     {
@@ -167,7 +147,7 @@ public sealed class WorldRailsApiTests(LedgerApiFactory api) : IAsyncLifetime
     public async Task The_rails_document_is_not_served_again_once_the_rails_are_current()
     {
         Snapshot imported = await ImportTestWorldAsync();
-        await _client.WaitUntilWorkedOutAsync($"/api/v1/world/snapshots/{imported.Id}/rails");
+        await _client.WaitUntilEverythingIsWorkedOutAsync(imported.Id);
         Guid outdated = await CopyWithRailsAsync(imported.Id, OutdatedRails);
 
         HttpResponseMessage current = await _client.GetAsync($"/internal/world/snapshots/{imported.Id}/rails-document", TestContext.Current.CancellationToken);
@@ -189,7 +169,7 @@ public sealed class WorldRailsApiTests(LedgerApiFactory api) : IAsyncLifetime
     public async Task At_startup_every_snapshot_with_rails_missing_failed_or_outdated_is_worked_out_again()
     {
         Snapshot imported = await ImportTestWorldAsync();
-        await _client.WaitUntilWorkedOutAsync($"/api/v1/world/snapshots/{imported.Id}/rails");
+        await _client.WaitUntilEverythingIsWorkedOutAsync(imported.Id);
         Guid outdated = await CopyWithRailsAsync(imported.Id, OutdatedRails);
         Guid failed = await CopyWithRailsAsync(imported.Id, FailedRails);
 
@@ -203,7 +183,7 @@ public sealed class WorldRailsApiTests(LedgerApiFactory api) : IAsyncLifetime
     public async Task An_API_that_starts_with_rails_to_work_out_has_them_worked_out()
     {
         Snapshot imported = await ImportTestWorldAsync();
-        await _client.WaitUntilWorkedOutAsync($"/api/v1/world/snapshots/{imported.Id}/rails");
+        await _client.WaitUntilEverythingIsWorkedOutAsync(imported.Id);
         Guid outdated = await CopyWithRailsAsync(imported.Id, OutdatedRails);
         Guid failed = await CopyWithRailsAsync(imported.Id, FailedRails);
 

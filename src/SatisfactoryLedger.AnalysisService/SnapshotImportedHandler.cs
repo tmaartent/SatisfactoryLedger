@@ -1,6 +1,7 @@
 using System.Diagnostics;
 
 using SatisfactoryLedger.World.Contracts.Analysis;
+using SatisfactoryLedger.World.Contracts.Pipes;
 using SatisfactoryLedger.World.Contracts.Rails;
 using SatisfactoryLedger.World.Results;
 using SatisfactoryLedger.World.Simulation;
@@ -28,6 +29,14 @@ public static partial class SnapshotImportedHandler
                 RailsResult.Compute,
                 rails => world.PutRailsAsync(id, rails, cancellationToken),
                 error => world.PutRailsFailureAsync(id, error, cancellationToken),
+                logger),
+            WorkOutAsync(
+                "pipes",
+                id,
+                () => world.GetPipeLayoutDocumentAsync(id, cancellationToken),
+                PipeResult.Compute,
+                pipes => world.PutPipesAsync(id, pipes, cancellationToken),
+                error => world.PutPipesFailureAsync(id, error, cancellationToken),
                 logger));
     }
 

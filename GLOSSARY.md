@@ -363,7 +363,7 @@ What flows where once everything has run long enough to settle, to within 0.0001
 A connected part of the world, simulated on its own. One that hasn't settled within 2,000 sweeps is **approximate**: its numbers came close but some still moved (BR-A10).
 
 **Analysis Status**:
-Whether a snapshot's analysis is ready: *pending* until it's computed, *ready*, or *failed* with its reason (ADR-0017). A snapshot's rails (and, from #314, its pipes) have a status of their own, the same three, since they're worked out apart from the analysis (ADR-0037).
+Whether a snapshot's analysis is ready: *pending* until it's computed, *ready*, or *failed* with its reason (ADR-0017). A snapshot's rails and its pipes each have a status of their own, the same three, since they're worked out apart from the analysis (ADR-0037).
 
 **Finding**:
 Something the analysis reports about a snapshot, with where it stands in the game: every machine and why one runs below 100%, a bottleneck, unused supply, or a source of unknown rate and how long its stock lasts (BR-A9, BR-A11 to A13).

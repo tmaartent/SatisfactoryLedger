@@ -25,7 +25,7 @@ public sealed class WorldDesignRiskApiTests(LedgerApiFactory api) : IAsyncLifeti
         await _client.ImportAsync(CatalogClient.GameFile);
         Snapshot snapshot = await _client.ImportSaveAsync(WorldClient.PipeTestWorld);
 
-        JsonNode report = (await _client.GetFromJsonAsync<JsonNode>($"/api/v1/world/snapshots/{snapshot.Id}/design-risks", TestContext.Current.CancellationToken))!;
+        JsonNode report = await _client.GetWorkedOutAsync($"/api/v1/world/snapshots/{snapshot.Id}/design-risks");
 
         JsonNode pump = report["risks"]!.AsArray().Single(risk => risk!["kind"]!.GetValue<string>() == "pumpWithoutPower")!;
         Assert.NotNull(pump["position"]!["x"]);
@@ -42,7 +42,7 @@ public sealed class WorldDesignRiskApiTests(LedgerApiFactory api) : IAsyncLifeti
         await _client.ImportAsync(CatalogClient.GameFile);
         Snapshot snapshot = await _client.ImportSaveAsync(WorldClient.PipeTestWorld);
 
-        JsonNode report = (await _client.GetFromJsonAsync<JsonNode>($"/api/v1/world/snapshots/{snapshot.Id}/design-risks", TestContext.Current.CancellationToken))!;
+        JsonNode report = await _client.GetWorkedOutAsync($"/api/v1/world/snapshots/{snapshot.Id}/design-risks");
 
         Assert.Equal(["risks", "kinds"], report.AsObject().Select(member => member.Key));
         JsonNode pump = report["risks"]!.AsArray().Single(risk => risk!["kind"]!.GetValue<string>() == "pumpThatLiftsNothing")!;
@@ -59,7 +59,7 @@ public sealed class WorldDesignRiskApiTests(LedgerApiFactory api) : IAsyncLifeti
         await _client.ImportResourceNodesAsync();
         Snapshot snapshot = await _client.ImportSaveAsync(WorldClient.PipeTestWorld);
 
-        JsonNode report = (await _client.GetFromJsonAsync<JsonNode>($"/api/v1/world/snapshots/{snapshot.Id}/design-risks", TestContext.Current.CancellationToken))!;
+        JsonNode report = await _client.GetWorkedOutAsync($"/api/v1/world/snapshots/{snapshot.Id}/design-risks");
 
         List<JsonNode> kinds = [.. report["kinds"]!.AsArray().Select(kind => kind!).Where(kind => kind["kind"]!.GetValue<string>() != "pumpOnAGasLine")];
         Assert.Equal(15, kinds.Count);
@@ -72,7 +72,7 @@ public sealed class WorldDesignRiskApiTests(LedgerApiFactory api) : IAsyncLifeti
         await _client.ImportAsync(CatalogClient.GameFile);
         Snapshot snapshot = await _client.ImportSaveAsync(WorldClient.PipeTestWorld);
 
-        JsonNode report = (await _client.GetFromJsonAsync<JsonNode>($"/api/v1/world/snapshots/{snapshot.Id}/design-risks", TestContext.Current.CancellationToken))!;
+        JsonNode report = await _client.GetWorkedOutAsync($"/api/v1/world/snapshots/{snapshot.Id}/design-risks");
 
         Assert.All(report["risks"]!.AsArray(), risk => Assert.NotNull(risk!["position"]?["x"]));
     }
@@ -102,7 +102,7 @@ public sealed class WorldDesignRiskApiTests(LedgerApiFactory api) : IAsyncLifeti
         Snapshot snapshot = await _client.ImportSaveAsync(WorldClient.PipeTestWorld);
         Guid withoutGases = await StoredWithoutGasesAsync(snapshot.Id);
 
-        JsonNode report = (await _client.GetFromJsonAsync<JsonNode>($"/api/v1/world/snapshots/{withoutGases}/design-risks", TestContext.Current.CancellationToken))!;
+        JsonNode report = await _client.GetWorkedOutAsync($"/api/v1/world/snapshots/{withoutGases}/design-risks");
 
         List<JsonNode> notChecked = [.. report["kinds"]!.AsArray().Select(kind => kind!).Where(kind => !kind["checked"]!.GetValue<bool>())];
         Assert.Equal(

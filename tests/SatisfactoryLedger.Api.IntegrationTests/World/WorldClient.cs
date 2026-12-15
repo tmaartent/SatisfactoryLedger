@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using System.Text.Json.Nodes;
 
 namespace SatisfactoryLedger.Api.IntegrationTests.World;
 
@@ -68,6 +69,20 @@ internal static class WorldClient
         }
 
         throw new TimeoutException($"{answer} was still being worked out after a minute");
+    }
+
+    public static async Task<JsonNode> GetWorkedOutAsync(this HttpClient client, string answer)
+    {
+        using HttpResponseMessage response = await client.WaitUntilWorkedOutAsync(answer);
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<JsonNode>(TestContext.Current.CancellationToken))!;
+    }
+
+    public static async Task WaitUntilEverythingIsWorkedOutAsync(this HttpClient client, Guid snapshotId)
+    {
+        await client.WaitForAnalysisAsync(snapshotId);
+        (await client.WaitUntilWorkedOutAsync($"/api/v1/world/snapshots/{snapshotId}/rails")).Dispose();
+        (await client.WaitUntilWorkedOutAsync($"/api/v1/world/snapshots/{snapshotId}/design-risks")).Dispose();
     }
 
     public static async Task<Snapshot> ImportSaveAsync(this HttpClient client, string fixture)

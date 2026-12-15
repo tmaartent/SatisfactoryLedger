@@ -8,8 +8,10 @@ import { AnalysisResponse } from '../api/models/analysis-response';
 import { MachineLimit } from '../api/models/machine-limit';
 import { ShownStatus } from './shown-status';
 
+export type DesignRiskCount = number | 'pending' | 'failed';
+
 interface Count {
-  figure: number;
+  figure: number | string;
   label: string;
   tone?: 'good' | 'bad';
   status?: ShownStatus;
@@ -29,7 +31,7 @@ export class FindingsSummary {
   readonly shown = input<ShownStatus | null>(null);
   readonly show = output<ShownStatus | null>();
   readonly bottlenecks = input<number | null>(null);
-  readonly designRisks = input<number | null>(null);
+  readonly designRisks = input<DesignRiskCount | null>(null);
   readonly openDesignRisks = output();
 
   protected readonly machines = computed<Count[]>(() => {
@@ -52,6 +54,8 @@ export class FindingsSummary {
 
   private designRiskCount(): Count[] {
     const risks = this.designRisks();
+    if (risks === 'pending') return [{ figure: '…', label: 'design risks being worked out' }];
+    if (risks === 'failed') return [{ figure: '?', label: "design risks couldn't be worked out" }];
     return risks === null
       ? []
       : [
