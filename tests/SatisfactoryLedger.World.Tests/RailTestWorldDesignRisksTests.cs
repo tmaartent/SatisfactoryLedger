@@ -74,7 +74,6 @@ public class RailTestWorldDesignRisksTests
     [InlineData("A4 Right", "")]
     [InlineData("A5 Wrong", "StationInAPathBlock")]
     [InlineData("A5 Right", "")]
-    [InlineData("A6 Wrong", "")]
     [InlineData("A7 Wrong", "")]
     [InlineData("A7 Right", "")]
     [InlineData(A8Wrong, "")]

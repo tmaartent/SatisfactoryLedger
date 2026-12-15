@@ -24,6 +24,7 @@ The tests could fail: flipping two expected rows once (A1 right, A7 wrong) turne
 - **One table of kind and count per sign** instead of one theory per kind: the same wrong/right rows, and a stray extra kind on a network fails too.
 - **A risk belongs to an item when its tracks, or `SitsAt`, are on the item's network.**
 - **A6 is found within the sign reach** (`RailTestWorld.IsWithinReachOf`, the distance `Network` uses, one copy).
+- **A6 has no row in the game-errors theory:** its sign stands by no network of its own, so `Network("A6 Wrong")` would find a neighbour's 35 m away; its game error, *signal on no track*, has its own test (after the final review).
 - **BR-A26 unchanged:** it already records the terminus; a pointer to the fixture test would only lengthen its row.
 
 ## .NET notes
