@@ -20,8 +20,10 @@ internal static class SolutionAssemblies
     public static readonly Assembly WorldSaveFile = typeof(World.SaveFile.SaveFileReader).Assembly;
 
     public static readonly Assembly WorldSimulation = typeof(World.Simulation.DocumentToNetwork).Assembly;
+    private static readonly Assembly WorldResults = typeof(World.Results.WorldResultsAssembly).Assembly;
+
     private static readonly Assembly[] Adapters = [WorldSaveFile, WorldSimulation];
 
-    public static readonly Assembly[] All = [..Domain, ..Contracts, ..Implementation, ..Adapters];
+    public static readonly Assembly[] All = [..Domain, ..Contracts, ..Implementation, WorldResults, ..Adapters];
     
 }

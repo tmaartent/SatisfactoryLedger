@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The pipe and rail results (ADR-0037): each computation takes a narrow document from the contracts and gives its result, by the rules in the domain. World and the analysis service both use it. -->
+  <ItemGroup>
+    <ProjectReference Include="..\SatisfactoryLedger.World.Domain\SatisfactoryLedger.World.Domain.csproj" />
+    <ProjectReference Include="..\SatisfactoryLedger.World.Contracts\SatisfactoryLedger.World.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

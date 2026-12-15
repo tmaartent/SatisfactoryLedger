@@ -23,6 +23,7 @@
   <Folder Name="/src/Modules/World/">
     <Project Path="src/Modules/World/SatisfactoryLedger.World.Contracts/SatisfactoryLedger.World.Contracts.csproj" />
     <Project Path="src/Modules/World/SatisfactoryLedger.World.Domain/SatisfactoryLedger.World.Domain.csproj" />
+    <Project Path="src/Modules/World/SatisfactoryLedger.World.Results/SatisfactoryLedger.World.Results.csproj" />
     <Project Path="src/Modules/World/SatisfactoryLedger.World.SaveFile/SatisfactoryLedger.World.SaveFile.csproj" />
     <Project Path="src/Modules/World/SatisfactoryLedger.World.Simulation/SatisfactoryLedger.World.Simulation.csproj" />
     <Project Path="src/Modules/World/SatisfactoryLedger.World/SatisfactoryLedger.World.csproj" />
