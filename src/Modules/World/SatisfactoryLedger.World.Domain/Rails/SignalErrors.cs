@@ -34,7 +34,7 @@ internal static class SignalErrors
                 yield return InError(layout, RailDesignRiskKind.NoExitSignal, block, entries);
             }
 
-            if (entries.Any(signal => LoopsIntoItself(layout, signal)))
+            if (entries.Any(signal => signal.Guarded.Any(end => tracks.Contains(end.Track)) || LoopsIntoItself(layout, signal)))
             {
                 yield return InError(layout, RailDesignRiskKind.SignalLoopsIntoItself, block, entries);
             }

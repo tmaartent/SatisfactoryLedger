@@ -87,7 +87,7 @@ public class SignalErrorTests
     }
 
     [Fact]
-    public void A_turning_loop_with_one_signal_doesnt_loop_into_itself_since_a_train_comes_back_the_other_way()
+    public void A_turning_loop_with_one_signal_loops_into_itself_since_the_signal_has_the_same_block_on_both_sides()
     {
         RailLayout layout = new RailLayoutBuilder().Track("stem").Track("left").Track("x").Track("right")
             .Join("stem", 1, "left", 0).Join("stem", 1, "right", 0).Join("left", 1, "x", 0).Join("x", 1, "right", 1)
@@ -95,7 +95,10 @@ public class SignalErrorTests
             .BufferStop("stop", "stem", 0)
             .Build();
 
-        Assert.Empty(RailDesignRisks.Find(layout).Risks);
+        RailDesignRisk risk = Assert.Single(RailDesignRisks.Find(layout).Risks);
+
+        Assert.Equal((RailDesignRiskKind.SignalLoopsIntoItself, "s1"), (risk.Kind, risk.SitsAt.Id));
+        Assert.Equal(["s1"], risk.SignalsInError.Select(signal => signal.Id));
     }
 
     [Fact]
