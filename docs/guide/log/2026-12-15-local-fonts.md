@@ -2,7 +2,7 @@
 
 #295. Roboto and the Material Symbols icons now come with the app instead of from Google Fonts, and every Playwright test fails on any request to a server other than the app's own.
 
-**Design:** no module or interface change; the web app's shell (`app.config.ts`, `styles.scss`, `angular.json`) and the e2e fixtures.
+**Design:** no module or interface change; the web app's shell (`app.config.ts`, `styles.scss`, `angular.json`) and the e2e fixtures. Deletion test: without `ownOriginOnly`, a page could ask Google (or anything else) again unseen; without `iconFontNamedNotGuessedByMatIcon`, an icon drawn before the symbols font registers falls back to the unserved Material Icons font.
 
 ## What was built
 
@@ -24,6 +24,8 @@ The initial bundle grows by the `@font-face` rules only: 16 kB raw, 1.6 kB over 
 
 ## Technical choices to overrule
 
+- **No preload:** the fonts keep Fontsource's `font-display: swap` and load on first use, so the moment a page shows a fallback font is shorter (no Google round trip), not gone. A `<link rel="preload">` for the hashed files would need the build to name them; not done.
+
 - **The budget warning went from 500 kB to 520 kB** (`angular.json`), since the font rules took the initial bundle to 504 kB. The other way is to import Roboto's latin and latin-ext faces only (two character sets of eight), but then a name in Greek or Cyrillic falls back to another font, where Google served those too.
 - **Every Roboto character set is kept** for that reason.
 - **The guard aborts and fails, it doesn't only log:** a request outside the app fails the test that made it.
@@ -36,3 +38,10 @@ None: a web-only step. The Spring analogue for bundling fonts is a WebJar (prime
 ## Checks
 
 `check.sh web` ok; `check.sh e2e` ok on the third run (348 passed). The first two full runs each had one different failure under full load that passed alone and under a stress run (the iPhone axe sweep's wait for the icon font, 6/6 alone and 288/288 in a repeated run of the sweep and 3D specs; and the tablet's orange-at-the-focus check in the Pipe design tab, 8/8 alone). `npm run e2e:stack` against the AppHost passed with the guard in place.
+
+## What changed after review
+
+- The fonts test is named without the ticket number, and fails on a missing logo with an expectation, not a TypeError.
+- `.material-symbols-outlined` turns ligatures on explicitly, as Google's stylesheet did.
+- The log names the deletion test and the swap window that's shorter, not gone.
+- Kept: `ownOriginOnly as test` in the stack journey (its body reads as before), and the named initializer, which is how ADR-0036 marks a library workaround.
