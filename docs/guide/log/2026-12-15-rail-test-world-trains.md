@@ -8,12 +8,12 @@
 
 `RailTestWorldTrainRisksTests` (World tests, `[Trait("Rule", "BR-A27")]`):
 
-- **One `[Theory]` row per sign:** each train of the item as heads, length, risk kinds with counts, unpredictable legs and leg count. Wrong builds hit, right builds don't (T1, T2, T4, T5, A15); A14 (T3) has no right build of the owner's, its right sign is clean.
+- **One `[Theory]` row per sign:** each train of the item as heads, length, risk kinds with counts, unpredictable legs and leg count. Wrong builds hit, right builds don't (T1, T2, T4, T5, A15); A14 right is not a right build (#270 finding 3 is retracted: it locks with two trains); its row is BR-A27's edge *a wait cycle with fewer trains than blocks (no hit)*: one train. T3 has no right build of its own.
 - **T6, A9, A13 wrong:** the game's "unreachable" family (no path, station unreachable with signals, invalid locomotive placement) per item; T6's mis-placed train has no legs at all.
 - **Wait cycles:** A14 names 2 blocks and 2 trains, A15 names 3 and 3.
 - **T6:** the one-headed train runs 48 to 49, and 49 to 48 is unpredictable as *no way*.
 - **T7:** 50 to 51 is predicted, 51 to 50 is unpredictable as *equal routes*; the game took the right leg every time (#270 finding 6), we predict neither.
-- **Two-headed trains** (A13 right, T2 wrong and right): both legs predicted, mirrored. Nothing in the owner's notes contradicts the #263 assumption.
+- **Two-headed trains** (A13 right, T2 wrong and right): both legs predicted, between the same stations, mirrored. **Unverified:** the #263 assumption about which end of a two-headed train drives can't be compared, since the owner's notes on #270 say nothing about it, and on these straight lines either end gives the same route; the test only shows both legs are predicted, mirrored. The leg back doesn't run over the same tracks as the leg out, and needn't: on T2 each direction takes its own side of the passing siding, and on A13 right the train goes round one half of the turning loop leaving and the other half coming back (checked after the review).
 - **G3:** no risk, both legs predicted.
 
 The tests could fail: flipping T7's expected kind and A15's expected cycle size once turned both red, then back to green.
@@ -28,4 +28,11 @@ The tests could fail: flipping T7's expected kind and A15's expected cycle size 
 
 ## .NET notes
 
-- Nothing new beyond `TheoryData<string, string>` (primer row exists).
+- `TheoryData<string, string>` with `[MemberData]` is xUnit's typed version of JUnit's `@MethodSource` (a static method returning a stream of arguments); the primer row exists.
+
+## What changed after review
+
+- The train-error kinds are a class member and repeated signs are constants, as in the design-risks tests.
+- `pieces` is now `cycleSize`; the null-forgiving `!` on unpredictable legs is an `Assert.NotNull`.
+- The two-headed check also compares the legs' tracks as sets.
+- A14 right is described as the no-hit edge, not a right build; the two-headed end is named as unverified.
