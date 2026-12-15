@@ -52,6 +52,24 @@ internal static class WorldClient
         throw new TimeoutException($"The analysis of snapshot {snapshotId} wasn't ready after a minute");
     }
 
+    public static async Task<HttpResponseMessage> WaitUntilWorkedOutAsync(this HttpClient client, string answer)
+    {
+        DateTime giveUp = DateTime.UtcNow.AddMinutes(1);
+        while (DateTime.UtcNow < giveUp)
+        {
+            HttpResponseMessage response = await client.GetAsync(answer, TestContext.Current.CancellationToken);
+            if (response.StatusCode != System.Net.HttpStatusCode.Accepted)
+            {
+                return response;
+            }
+
+            response.Dispose();
+            await Task.Delay(100, TestContext.Current.CancellationToken);
+        }
+
+        throw new TimeoutException($"{answer} was still being worked out after a minute");
+    }
+
     public static async Task<Snapshot> ImportSaveAsync(this HttpClient client, string fixture)
     {
         HttpResponseMessage response = await client.PostSaveAsync(fixture);

@@ -1,0 +1,30 @@
+# ADR-0037: Pipe and rail results worked out in the analysis service, and stored
+
+- **Status:** Accepted
+- **Date:** 2026-12-15
+- **Amends:** [ADR-0018](0018-analysis-as-a-separate-service-over-rabbitmq.md): the service now also gets narrow pipe and rail documents, and does three jobs per snapshot.
+
+## Context
+The pipe results (the pipe design risks of BR-A24 and BR-A25, the head lift per pipe of BR-A22) and the rail results (the rails, the train risks of BR-A27, the rail design risks of BR-A26) were worked out on request: each view loaded the whole snapshot document and ran the rules again. On the owner's world ("Desert Start Cleaned", 39 MB, 3,688 tracks, 31 trains) the Pipe design tab took about 8.8 s and the Rail design tab about 8.2 s, every time. A snapshot never changes (ADR-0016), and its results change only when a rule does. The flow analysis already solved this (ADR-0017, ADR-0018). Decided with the owner in spec #310.
+
+## Decision
+- **Worked out in the analysis service, once per snapshot.** The same `SnapshotImported` event as the flow analysis, on import and at startup, starts **three independent jobs** in the service: the flow analysis, the pipes and the rails. They run side by side for the one snapshot, each fetching its own document, computing, and putting back its own result or the reason it failed. A failure in one doesn't stop the others. The service still takes one snapshot at a time (ADR-0018's step 153 amendment).
+- **Narrow documents, exactly like the flow network** (claim check): World serves a **rails document** (the snapshot's rail part) and a **pipe layout document** under `/internal/world/…`. The service never gets the snapshot document. The rules stay in World.Domain; the service reaches them through `World.Results`, which both World and the service reference, as the service reaches the solver through `World.Simulation`.
+- **Results are documents of our own** in `World.Contracts` (`RailsResult`, `PipeResult`), versioned, not the HTTP answers; World turns a stored result into today's answer.
+- **Stored apart from the flow analysis:** a row per snapshot and kind (`snapshot_results`, key snapshot and kind), with its status (pending, ready, failed with the reason), the kind's version, when it was worked out, how long it took, and the result. The import stores a pending row per kind with the snapshot and the message, in one transaction (the outbox).
+- **One version per kind**, raised by a change that changes that kind's results. At startup World sends the event again for each snapshot with its analysis or any kind missing, failed or of an older version.
+- **A job whose kind is current does nothing:** World's internal GET of a job's document answers *204 No Content* when that kind's stored result is ready and of the current version, and the job stops there. The flow network's GET does the same for the analysis, so a snapshot sent again for its rails isn't simulated again.
+- **The endpoints read only the stored row:** *202 Accepted* with the status while pending, today's answer when ready, a problem with the reason when failed, as the analysis endpoints do. They don't load the snapshot document. An answer that finds no row, or one of an older version, sends the event again.
+
+## Alternatives considered
+- **A queue or message per kind:** each kind its own listener, so a slow kind never waits for another snapshot's other kinds. More wiring in World's routing and in the service, and three messages per import; the one event of the spec is simpler, and one snapshot at a time keeps the memory of a big world bounded.
+- **Wolverine's separated handlers** (`MultipleHandlerBehavior.Separated`): one handler class per kind for the one message. Wolverine then forwards a message from the RabbitMQ listener to a local queue per handler, held in memory, which loses the inline delivery's ack-after-done (ADR-0018, step 153).
+- **The message says which kinds to work out:** the event would no longer be the same for import and startup, and a kind that became current between sending and handling would be worked out again. Asking World when the job starts is always up to date.
+- **Storing the HTTP answers:** an endpoint would only copy it, but every change to an answer's shape would need a new version and a recompute.
+- **Columns per kind in the analysis table:** one row per snapshot, but the kinds couldn't be pending, ready or failed on their own.
+
+## Consequences
+- The three jobs of one snapshot run in parallel, so a snapshot takes about as long as its slowest kind, not their sum. A retry after World couldn't be reached runs the whole message again; the current kinds then do nothing.
+- A rule change that changes a kind's results raises that kind's version, and every snapshot is worked out again for that kind at the next start.
+- The rails and rail-design-risks answers have a 202 and a problem in the API contract, and the pages say while the rails are being worked out.
+- #313 stores the rails; #314 adds the pipes as a second kind of the same row, job and startup re-queue.
