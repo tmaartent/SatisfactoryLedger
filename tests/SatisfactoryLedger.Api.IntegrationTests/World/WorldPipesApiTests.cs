@@ -185,6 +185,23 @@ public sealed class WorldPipesApiTests(LedgerApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Asking_for_the_design_risks_of_a_snapshot_without_a_pipe_result_marks_it_pending_so_the_next_ask_doesnt_send_it_again()
+    {
+        Snapshot imported = await ImportedAndWorkedOutAsync();
+        Guid copy = await api.CopyWithResultsAsync(imported.Id);
+        await using AsyncServiceScope scope = api.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<WorldDbContext>();
+        await db.Results.Where(result => result.SnapshotId == copy && result.Kind == ResultKind.Pipes).ExecuteDeleteAsync(TestContext.Current.CancellationToken);
+
+        HttpResponseMessage response = await _client.GetAsync($"/api/v1/world/snapshots/{copy}/design-risks", TestContext.Current.CancellationToken);
+        StoredResult? pipes = await db.Results.AsNoTracking()
+            .SingleOrDefaultAsync(result => result.SnapshotId == copy && result.Kind == ResultKind.Pipes, TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+        Assert.NotNull(pipes);
+    }
+
+    [Fact]
     public async Task The_pipe_layout_document_is_not_served_again_once_the_pipe_result_is_current()
     {
         Snapshot imported = await ImportedAndWorkedOutAsync();

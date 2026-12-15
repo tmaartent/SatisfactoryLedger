@@ -9,7 +9,7 @@ using SatisfactoryLedger.World.Contracts.Pipes;
 using SatisfactoryLedger.World.Persistence;
 using SatisfactoryLedger.World.StoredResults;
 
-using Wolverine;
+using Wolverine.EntityFrameworkCore;
 
 namespace SatisfactoryLedger.World.DesignRisks;
 
@@ -32,8 +32,8 @@ internal static class DesignRiskEndpoints
     }
 
     private static async Task<Results<Ok<DesignRisksResponse>, Accepted<AnalysisPendingResponse>, NotFound, ProblemHttpResult>> GetAsync(
-        Guid id, WorldDbContext db, [FromServices] IMessageBus bus, CancellationToken cancellationToken) =>
-        await db.StoredOfSnapshotAsync(id, ResultKind.Pipes, bus, cancellationToken) switch
+        Guid id, [FromServices] IDbContextOutbox<WorldDbContext> outbox, CancellationToken cancellationToken) =>
+        await outbox.StoredOfSnapshotAsync(id, ResultKind.Pipes, cancellationToken) switch
         {
             { Found: false } => TypedResults.NotFound(),
             { Content: { } content } => TypedResults.Ok(DesignRisksResponse.From(PipeResult.FromJson(content))),

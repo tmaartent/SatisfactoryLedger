@@ -9,7 +9,7 @@ using SatisfactoryLedger.World.Analysis;
 using SatisfactoryLedger.World.Persistence;
 using SatisfactoryLedger.World.StoredResults;
 
-using Wolverine;
+using Wolverine.EntityFrameworkCore;
 
 using Wire = SatisfactoryLedger.World.Contracts.Rails;
 
@@ -49,8 +49,8 @@ internal static class RailEndpoints
     }
 
     private static async Task<Results<Ok<RailsResponse>, Accepted<AnalysisPendingResponse>, NotFound, ProblemHttpResult>> GetAsync(
-        Guid id, WorldDbContext db, [FromServices] IMessageBus bus, CancellationToken cancellationToken) =>
-        await StoredAsync(id, db, bus, cancellationToken) switch
+        Guid id, [FromServices] IDbContextOutbox<WorldDbContext> outbox, CancellationToken cancellationToken) =>
+        await StoredAsync(id, outbox, cancellationToken) switch
         {
             { Found: false } => TypedResults.NotFound(),
             { Rails: { } rails } => TypedResults.Ok(RailsResponse.From(rails)),
@@ -59,8 +59,8 @@ internal static class RailEndpoints
         };
 
     private static async Task<Results<Ok<RailDesignRisksResponse>, Accepted<AnalysisPendingResponse>, NotFound, ProblemHttpResult>> GetDesignRisksAsync(
-        Guid id, WorldDbContext db, [FromServices] IMessageBus bus, CancellationToken cancellationToken) =>
-        await StoredAsync(id, db, bus, cancellationToken) switch
+        Guid id, [FromServices] IDbContextOutbox<WorldDbContext> outbox, CancellationToken cancellationToken) =>
+        await StoredAsync(id, outbox, cancellationToken) switch
         {
             { Found: false } => TypedResults.NotFound(),
             { Rails: { } rails } => TypedResults.Ok(RailDesignRisksResponse.From(rails)),
@@ -69,9 +69,9 @@ internal static class RailEndpoints
         };
 
     private static async Task<(bool Found, Wire.RailsResult? Rails, string? Error)> StoredAsync(
-        Guid id, WorldDbContext db, IMessageBus bus, CancellationToken cancellationToken)
+        Guid id, IDbContextOutbox<WorldDbContext> outbox, CancellationToken cancellationToken)
     {
-        (bool found, string? content, string? error) = await db.StoredOfSnapshotAsync(id, ResultKind.Rails, bus, cancellationToken);
+        (bool found, string? content, string? error) = await outbox.StoredOfSnapshotAsync(id, ResultKind.Rails, cancellationToken);
         return (found, content is null ? null : Wire.RailsResult.FromJson(content), error);
     }
 
