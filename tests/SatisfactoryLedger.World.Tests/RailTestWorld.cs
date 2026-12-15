@@ -39,6 +39,12 @@ internal static class RailTestWorld
             .First();
     }
 
+    public static bool IsWithinReachOf(string sign, double x, double y)
+    {
+        PointInMetres at = SignAt(sign);
+        return Math.Sqrt(Math.Pow(x - at.X, 2) + Math.Pow(y - at.Y, 2)) <= SignReach;
+    }
+
     public static PointInMetres SignAt(string sign)
     {
         SavedSign named = Assert.Single(Saved.Signs, saved => string.Equals(saved.Text, sign, StringComparison.OrdinalIgnoreCase));
