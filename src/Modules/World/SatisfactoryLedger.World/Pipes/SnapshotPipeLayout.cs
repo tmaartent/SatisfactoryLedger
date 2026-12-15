@@ -4,12 +4,12 @@ using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.SaveFile;
 using SatisfactoryLedger.World.Snapshots;
 
+using static SatisfactoryLedger.World.Domain.Rails.PointInMetres;
+
 namespace SatisfactoryLedger.World.Pipes;
 
 internal static class SnapshotPipeLayout
 {
-    private const double CentimetresPerMetre = 100;
-
     private const int SecondsPerMinute = 60;
 
     private const double BufferMetres = 8;

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Net;
 
 using SatisfactoryLedger.World.Contracts.Analysis;
 using SatisfactoryLedger.World.Contracts.Pipes;
@@ -20,24 +21,27 @@ public static partial class SnapshotImportedHandler
                 () => world.GetFlowNetworkAsync(id, cancellationToken),
                 network => AnalysisDocument.Compute(network.ToNetwork()),
                 analysis => world.PutAnalysisAsync(id, new AnalysisResult(analysis.Duration, analysis.Result), cancellationToken),
-                error => world.PutFailureAsync(id, error, cancellationToken),
-                logger),
+                world,
+                logger,
+                cancellationToken),
             WorkOutAsync(
                 "rails",
                 id,
                 () => world.GetRailsDocumentAsync(id, cancellationToken),
                 RailsResult.Compute,
                 rails => world.PutRailsAsync(id, rails, cancellationToken),
-                error => world.PutRailsFailureAsync(id, error, cancellationToken),
-                logger),
+                world,
+                logger,
+                cancellationToken),
             WorkOutAsync(
                 "pipes",
                 id,
                 () => world.GetPipeLayoutDocumentAsync(id, cancellationToken),
                 PipeResult.Compute,
                 pipes => world.PutPipesAsync(id, pipes, cancellationToken),
-                error => world.PutPipesFailureAsync(id, error, cancellationToken),
-                logger));
+                world,
+                logger,
+                cancellationToken));
     }
 
     private static async Task WorkOutAsync<TDocument, TResult>(
@@ -46,11 +50,23 @@ public static partial class SnapshotImportedHandler
         Func<Task<TDocument?>> fetch,
         Func<TDocument, TResult> compute,
         Func<WorkedOut<TResult>, Task> store,
-        Func<string, Task> storeFailure,
-        ILogger logger)
+        WorldClient world,
+        ILogger logger,
+        CancellationToken cancellationToken)
         where TDocument : class
     {
-        TDocument? document = await fetch();
+        TDocument? document;
+        try
+        {
+            document = await fetch();
+        }
+        catch (Exception e) when (!IsPassing(e))
+        {
+            LogFailed(logger, e, kind, snapshotId);
+            await world.PutFailureAsync(snapshotId, kind, $"Its document couldn't be fetched from World: {e.Message}", cancellationToken);
+            return;
+        }
+
         if (document is null)
         {
             return;
@@ -65,12 +81,15 @@ public static partial class SnapshotImportedHandler
         catch (Exception e) when (e is not (OperationCanceledException or OutOfMemoryException))
         {
             LogFailed(logger, e, kind, snapshotId);
-            await storeFailure(e.Message);
+            await world.PutFailureAsync(snapshotId, kind, e.Message, cancellationToken);
             return;
         }
 
         await store(new WorkedOut<TResult>(watch.Elapsed, result));
     }
+
+    private static bool IsPassing(Exception e) => e is OperationCanceledException or OutOfMemoryException
+        or HttpRequestException { StatusCode: null or HttpStatusCode.RequestTimeout or HttpStatusCode.TooManyRequests or HttpStatusCode.BadGateway or HttpStatusCode.ServiceUnavailable or HttpStatusCode.GatewayTimeout };
 
     [LoggerMessage(Level = LogLevel.Error, Message = "The {Kind} of snapshot {SnapshotId} failed")]
     private static partial void LogFailed(ILogger logger, Exception exception, string kind, Guid snapshotId);

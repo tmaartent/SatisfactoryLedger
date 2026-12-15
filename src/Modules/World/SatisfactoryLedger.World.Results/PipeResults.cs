@@ -24,20 +24,20 @@ public static class PipeResults
                 PipeResult.CurrentVersion,
                 [
                     .. report.Risks.Select(risk => new PipeDesignRiskDocument(
-                        Same<Wire.DesignRiskKind>(risk.Kind),
+                        risk.Kind.As<Wire.DesignRiskKind>(),
                         risk.Piece.Id,
                         parts[risk.Piece.Id].Position ?? throw new InvalidOperationException($"The pipe piece {risk.Piece.Id} has no place in the world."),
                         [.. risk.Machines.Select(machine => buildings[machine.Id]).Select(machine => new DesignRiskMachineDocument(machine.Id, machine.ClassName, machine.Recipe))],
                         risk.Unconnected,
                         [.. risk.Numbers.Select(NumberOf)],
-                        risk.Placement is { } placement ? Same<Wire.SecondaryOutputPlacement>(placement) : null)),
+                        risk.Placement is { } placement ? placement.As<Wire.SecondaryOutputPlacement>() : null)),
                 ],
                 [.. Enum.GetValues<Domain.Pipes.DesignRiskKind>().Select(kind => KindOf(kind, report))],
                 HeadLiftsOf(layout, pipes));
         }
     }
 
-    public static DesignRiskNumberDocument NumberOf(Domain.Pipes.DesignRiskNumber number)
+    internal static DesignRiskNumberDocument NumberOf(Domain.Pipes.DesignRiskNumber number)
     {
         ArgumentNullException.ThrowIfNull(number);
         return number switch
@@ -54,7 +54,7 @@ public static class PipeResults
         DesignRiskKindRow row = DesignRiskKinds.Of(kind);
         string? notCheckedBecause = report.Unchecked.TryGetValue(kind, out Domain.Pipes.KnownPipeFacts missing) ? DesignRiskKinds.NotCheckedBecause(missing) : null;
         return new DesignRiskKindDocument(
-            Same<Wire.DesignRiskKind>(kind),
+            kind.As<Wire.DesignRiskKind>(),
             row.Title,
             row.Summary,
             row.Pages,
@@ -76,7 +76,7 @@ public static class PipeResults
             .. HeadLift.Statuses(pipes.Heights, pipes.Links, pipes.Outputs)
                 .Where(status => segments.Contains(status.Key.Id))
                 .Select(status => new PipeHeadLiftDocument(
-                    status.Key.Id, Same<Wire.HeadLiftStatus>(status.Value.Status), Math.Round(status.Value.Metres, MetreDecimals))),
+                    status.Key.Id, status.Value.Status.As<Wire.HeadLiftStatus>(), Math.Round(status.Value.Metres, MetreDecimals))),
         ];
     }
 
@@ -93,7 +93,7 @@ public static class PipeResults
             [.. layout.Links.Select(link => (BuildableId.Of(link.A), BuildableId.Of(link.B)))],
             [.. layout.Networks.Select(network => ((IReadOnlySet<BuildableId>)network.Pieces.Select(BuildableId.Of).ToHashSet(), network.IsGasLine))],
             [.. layout.Ends.Select(EndOf)],
-            Same<Domain.Pipes.KnownPipeFacts>(layout.Known),
+            layout.Known.As<Domain.Pipes.KnownPipeFacts>(),
             [.. layout.Heights.Select(PieceOf)],
             [.. layout.Outputs.Select(output => new FluidOutput(BuildableId.Of(output.Pipe), output.PipeEndHeightMetres))],
             endHeights);
@@ -101,7 +101,7 @@ public static class PipeResults
 
     private static PipePart PartOf(PipePartDocument part) => new(
         BuildableId.Of(part.Id),
-        Same<Domain.Pipes.PipePartKind>(part.Kind),
+        part.Kind.As<Domain.Pipes.PipePartKind>(),
         part.HasPower,
         part.Outlet is { } outlet ? BuildableId.Of(outlet) : null,
         part.FlowLimit is { } limit ? Rate.FromExactString(limit) : null,
@@ -126,8 +126,4 @@ public static class PipeResults
         piece.TopMetres,
         piece.Lift is { } lift ? new PumpLift(lift.HeadLiftMetres, BuildableId.Of(lift.Outlet)) : null,
         piece.CarriesGas);
-
-    private static TTo Same<TTo>(Enum value)
-        where TTo : struct, Enum =>
-        Enum.Parse<TTo>(value.ToString());
 }

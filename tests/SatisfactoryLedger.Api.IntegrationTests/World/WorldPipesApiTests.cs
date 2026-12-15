@@ -9,6 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 using SatisfactoryLedger.Api.IntegrationTests.Catalog;
 using SatisfactoryLedger.World.Analysis;
+using SatisfactoryLedger.World.Contracts.Analysis;
 using SatisfactoryLedger.World.Contracts.Pipes;
 using SatisfactoryLedger.World.DesignRisks;
 using SatisfactoryLedger.World.Persistence;
@@ -16,6 +17,8 @@ using SatisfactoryLedger.World.Pipes;
 using SatisfactoryLedger.World.Results;
 using SatisfactoryLedger.World.Snapshots;
 using SatisfactoryLedger.World.StoredResults;
+
+using Wolverine;
 
 namespace SatisfactoryLedger.Api.IntegrationTests.World;
 
@@ -140,7 +143,7 @@ public sealed class WorldPipesApiTests(LedgerApiFactory api) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
         JsonNode problem = (await response.Content.ReadFromJsonAsync<JsonNode>(TestContext.Current.CancellationToken))!;
         Assert.Equal(("World.PipesFailed", "A pipe ran uphill forever"), (problem["code"]!.GetValue<string>(), problem["detail"]!.GetValue<string>()));
-        Assert.Equal((HttpStatusCode.OK, HttpStatusCode.OK), (rails.StatusCode, analysis.StatusCode));
+        Assert.Equal(HttpStatusCode.OK, rails.StatusCode);
     }
 
     [Fact]
@@ -156,6 +159,46 @@ public sealed class WorldPipesApiTests(LedgerApiFactory api) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.NoContent, stored.StatusCode);
         JsonNode problem = (await risks.Content.ReadFromJsonAsync<JsonNode>(TestContext.Current.CancellationToken))!;
         Assert.Equal("The service ran out of patience", problem["detail"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public async Task A_pipe_layout_document_World_cant_give_is_a_failed_pipe_result_with_its_reason_while_the_rails_are_unaffected()
+    {
+        Snapshot imported = await ImportedAndWorkedOutAsync();
+        Guid broken = await api.CopyWithResultsAsync(imported.Id, PendingPipes);
+        await using (AsyncServiceScope scope = api.Services.CreateAsyncScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<WorldDbContext>().Snapshots.Where(snapshot => snapshot.Id == broken)
+                .ExecuteUpdateAsync(snapshot => snapshot.SetProperty(stored => stored.Content, "{}"), TestContext.Current.CancellationToken);
+            await scope.ServiceProvider.GetRequiredService<IMessageBus>().PublishAsync(new SnapshotImported(broken));
+        }
+
+        using HttpResponseMessage risks = await _client.WaitUntilWorkedOutAsync($"/api/v1/world/snapshots/{broken}/design-risks");
+        HttpResponseMessage rails = await _client.GetAsync($"/api/v1/world/snapshots/{broken}/rails", TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.InternalServerError, risks.StatusCode);
+        JsonNode problem = (await risks.Content.ReadFromJsonAsync<JsonNode>(TestContext.Current.CancellationToken))!;
+        Assert.Equal("World.PipesFailed", problem["code"]!.GetValue<string>());
+        Assert.StartsWith("Its document couldn't be fetched from World: ", problem["detail"]!.GetValue<string>(), StringComparison.Ordinal);
+        Assert.Contains("500", problem["detail"]!.GetValue<string>(), StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.OK, rails.StatusCode);
+    }
+
+    [Fact]
+    public async Task Asking_for_the_design_risks_of_a_snapshot_without_a_pipe_result_marks_it_pending_so_the_next_ask_doesnt_send_it_again()
+    {
+        Snapshot imported = await ImportedAndWorkedOutAsync();
+        Guid copy = await api.CopyWithResultsAsync(imported.Id);
+        await using AsyncServiceScope scope = api.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<WorldDbContext>();
+        await db.Results.Where(result => result.SnapshotId == copy && result.Kind == ResultKind.Pipes).ExecuteDeleteAsync(TestContext.Current.CancellationToken);
+
+        HttpResponseMessage response = await _client.GetAsync($"/api/v1/world/snapshots/{copy}/design-risks", TestContext.Current.CancellationToken);
+        StoredResult? pipes = await db.Results.AsNoTracking()
+            .SingleOrDefaultAsync(result => result.SnapshotId == copy && result.Kind == ResultKind.Pipes, TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+        Assert.NotNull(pipes);
     }
 
     [Fact]

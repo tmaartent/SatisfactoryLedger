@@ -21,17 +21,11 @@ public sealed class WorldClient(HttpClient http)
     public Task PutRailsAsync(Guid snapshotId, WorkedOut<RailsResult> rails, CancellationToken cancellationToken) =>
         PutWorkedOutAsync($"/internal/world/snapshots/{snapshotId}/rails", rails, cancellationToken);
 
-    public Task PutRailsFailureAsync(Guid snapshotId, string error, CancellationToken cancellationToken) =>
-        PutFailureAsync($"/internal/world/snapshots/{snapshotId}/rails/failure", error, cancellationToken);
-
     public Task<PipeLayoutDocument?> GetPipeLayoutDocumentAsync(Guid snapshotId, CancellationToken cancellationToken) =>
         GetToWorkOutAsync($"/internal/world/snapshots/{snapshotId}/pipe-layout-document", PipeLayoutDocument.FromJson, cancellationToken);
 
     public Task PutPipesAsync(Guid snapshotId, WorkedOut<PipeResult> pipes, CancellationToken cancellationToken) =>
         PutWorkedOutAsync($"/internal/world/snapshots/{snapshotId}/pipes", pipes, cancellationToken);
-
-    public Task PutPipesFailureAsync(Guid snapshotId, string error, CancellationToken cancellationToken) =>
-        PutFailureAsync($"/internal/world/snapshots/{snapshotId}/pipes/failure", error, cancellationToken);
 
     private async Task PutWorkedOutAsync<TResult>(string path, WorkedOut<TResult> result, CancellationToken cancellationToken)
     {
@@ -40,9 +34,10 @@ public sealed class WorldClient(HttpClient http)
         EnsureStoredOrGone(response);
     }
 
-    private async Task PutFailureAsync(string path, string error, CancellationToken cancellationToken)
+    public async Task PutFailureAsync(Guid snapshotId, string kind, string error, CancellationToken cancellationToken)
     {
-        using HttpResponseMessage response = await http.PutAsJsonAsync(new Uri(path, UriKind.Relative), new { error }, cancellationToken);
+        using HttpResponseMessage response = await http.PutAsJsonAsync(
+            new Uri($"/internal/world/snapshots/{snapshotId}/{kind}/failure", UriKind.Relative), new { error }, cancellationToken);
         EnsureStoredOrGone(response);
     }
 
@@ -65,9 +60,6 @@ public sealed class WorldClient(HttpClient http)
         using HttpResponseMessage response = await http.PutAsync(new Uri($"/internal/world/snapshots/{snapshotId}/analysis", UriKind.Relative), content, cancellationToken);
         EnsureStoredOrGone(response);
     }
-
-    public Task PutFailureAsync(Guid snapshotId, string error, CancellationToken cancellationToken) =>
-        PutFailureAsync($"/internal/world/snapshots/{snapshotId}/analysis/failure", error, cancellationToken);
 
     public async Task<ArrangementProblemDocument?> GetArrangementProblemAsync(Guid arrangementId, CancellationToken cancellationToken)
     {
