@@ -304,4 +304,16 @@ public class RateTests
     {
         Assert.Equal(45.0 / 8, Rate.Of(45, 8).ToDouble());
     }
+
+    [Fact]
+    public void A_rate_written_exactly_reads_back_as_the_same_rate()
+    {
+        Assert.Equal(Rate.Of(90, 7), Rate.FromExactString("90/7"));
+    }
+
+    [Fact]
+    public void A_rate_written_without_a_denominator_is_rejected()
+    {
+        Assert.Throws<FormatException>(() => Rate.FromExactString("90"));
+    }
 }

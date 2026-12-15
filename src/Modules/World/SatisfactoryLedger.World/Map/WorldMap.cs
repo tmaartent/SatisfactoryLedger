@@ -1,4 +1,7 @@
+using SatisfactoryLedger.World.Contracts.Pipes;
 using SatisfactoryLedger.World.Domain;
+using SatisfactoryLedger.World.Pipes;
+using SatisfactoryLedger.World.Results;
 using SatisfactoryLedger.World.Snapshots;
 
 namespace SatisfactoryLedger.World.Map;
@@ -10,7 +13,8 @@ internal static class WorldMap
         Dictionary<string, ResourceNodeDocument> nodes = snapshot.ResourceNodes.ToDictionary(node => node.Name, StringComparer.Ordinal);
         List<BuildableDocument> placed = [.. snapshot.Buildables.Where(buildable => buildable.Position is not null)];
         IEnumerable<BuildableDocument> Having(BuildableDocumentRole role) => placed.Where(buildable => buildable.Role == role);
-        IReadOnlyDictionary<string, MapHeadLift> headLifts = PipeHeadLifts.Of(snapshot);
+        Dictionary<string, MapHeadLift> headLifts = PipeResult.Compute(PipeLayoutDocument.From(snapshot)).HeadLifts
+            .ToDictionary(lift => lift.Pipe, lift => new MapHeadLift(lift.Status, lift.Metres), StringComparer.Ordinal);
 
         return new WorldMapResponse(
             [

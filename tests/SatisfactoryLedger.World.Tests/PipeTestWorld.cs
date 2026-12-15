@@ -1,4 +1,7 @@
 using SatisfactoryLedger.Catalog.Contracts;
+using SatisfactoryLedger.World.Contracts.Pipes;
+using SatisfactoryLedger.World.Pipes;
+using SatisfactoryLedger.World.Results;
 using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.SaveFile;
 using SatisfactoryLedger.World.Snapshots;
@@ -46,6 +49,9 @@ internal static class PipeTestWorld
         new(() => SnapshotDocument.FromJson(SnapshotDocument.Create(Saved.Value, Catalog).ToJson()));
 
     public static SnapshotDocument Document => LazyDocument.Value;
+
+    public static PipeResult ResultOf(SnapshotDocument snapshot) =>
+        PipeResult.Compute(PipeLayoutDocument.From(snapshot));
 
     public static IReadOnlySet<string> Network(string sign)
     {
