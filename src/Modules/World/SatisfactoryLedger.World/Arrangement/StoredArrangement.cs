@@ -48,6 +48,8 @@ internal sealed class StoredArrangement
 
     public string? Error { get; set; }
 
+    public bool Requeued { get; set; }
+
     public double? GridOriginX { get; set; }
 
     public double? GridOriginY { get; set; }
