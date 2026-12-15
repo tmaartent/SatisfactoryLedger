@@ -52,6 +52,30 @@ No new concept: pipes are a second kind of #313's `StoredResults` module. Its in
 - **The test helper `CopyWithResultsAsync` copies the original's rows of the other kinds**, so a copy made to test one kind isn't pending in the others.
 - **No new recorded answers:** the pending and failed states are page-test routes, as in #313.
 
+## Review fixes
+
+The code review of spec #310 found three bugs and some duplication.
+
+- **The head lifts could stay off the map.** Angular's `reload()` does nothing while the resource is still loading. If the pipes were stored while the map was loading (seconds on a big world) and the design risks got their 200 first, the map came without head lifts and never got them. `storedDesignRisks` now waits until the map has loaded, then reloads it once. This also covers the area page. The window is wider than the milliseconds the choice above assumed. Page test: "adds the head lifts to a map that was still loading when the pipes became ready".
+- **A document World couldn't give left its kind pending forever.** Only the compute was inside the job's `try`. Now a fetch that fails for a reason that won't pass (World answers 500, or the service can't read the document) is stored as that kind's failure: "Its document couldn't be fetched from World: …". A connection failure, a timeout, 408, 429, 502, 503 and 504 still throw, so the message is retried. This covers the flow job too, since all three jobs share `WorkOutAsync`. API test: a snapshot whose document World can't read answers `World.PipesFailed` with that reason, and its rails still answer 200. A rejection by `FromJson` isn't provoked there, because World only serves the current version. It takes the same path.
+- **An answer with no row sent `SnapshotImported` on every poll.** That was three resources, every 2 s. `StoredOfSnapshotAsync` now marks the row pending (adding it, or setting an outdated one to pending) in the same outbox transaction as the message, so the next poll finds it pending. Two requests that add the row at the same moment: the second one's insert fails on the key and rolls back with its message, and the request answers pending. The endpoints take `IDbContextOutbox<WorldDbContext>` for this. API test: asking for the design risks of a snapshot without a pipe row adds the row.
+- **Refactors, under the existing tests:**
+  - `StoredOfSnapshot` replaces the `(Found, Content, Error)` tuple.
+  - `StoredResult.CurrentOf(kind)` is the one query expression that `IsCurrentAsync` and `WithoutCurrent` share.
+  - `PipeResults` maps its enums with `SameKind.As`. That method now accepts a combination of flags (`KnownPipeFacts`), which `Enum.IsDefined` would have refused.
+  - `CentimetresPerMetre` is defined once, on `PointInMetres`.
+  - `DocumentToLayout.Direction` is renamed `UnitVector`.
+  - `PipeResults.NumberOf` is now internal.
+  - `WorldClient.PutFailureAsync(id, kind, error)` replaces the three methods that only built a path.
+
+### Choices to overrule
+
+- **The analysis keeps sending its event on every poll.** The stored results now send it once, but `AnalysisEndpoints.StoredAsync` doesn't, as before. The fix belongs to the flow analysis's own rows and is out of this spec.
+- **`StoredResult.IsCurrent` stays as an in-memory property** next to the `CurrentOf` expression. Compiling the expression on each read would cost more than the one repeated line.
+- **`SameKind` stays public**, because World's rail answers call `As` from another assembly.
+- **The two rail `NotChecked`, the two `RiskOf` and the per-family kind rows stay.** Each pair maps different domain and contract types. A shared generic would need three type parameters and a delegate, and it would read worse than two one-liners.
+- **The kind's name is its route segment** (`analysis`, `rails`, `pipes`), so `PutFailureAsync` builds the path from the kind the job already logs.
+
 ## The owner's world
 
 The counts per kind before and after (`owner-counts.sh`): to be filled in.
