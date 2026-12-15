@@ -28,6 +28,15 @@ public record Rate: IComparable<Rate> {
         return new Rate(numerator, denominator);
     }
 
+    public static Rate FromExactString(string exact)
+    {
+        ArgumentNullException.ThrowIfNull(exact);
+        string[] parts = exact.Split('/');
+        return parts.Length == 2
+            ? Of(BigInteger.Parse(parts[0], CultureInfo.InvariantCulture), BigInteger.Parse(parts[1], CultureInfo.InvariantCulture))
+            : throw new FormatException($"A rate is written numerator/denominator, not {exact}");
+    }
+
     public static Rate PerMinute(decimal amount)
     {
         var fraction = Fraction.FromDecimal(amount);
