@@ -15,7 +15,7 @@ internal sealed partial class AnalysisRequeue(IServiceScopeFactory scopes, IHost
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        if (!await StartedAsync(stoppingToken))
+        if (!await lifetime.StartedAsync(stoppingToken))
         {
             return;
         }
@@ -38,22 +38,6 @@ internal sealed partial class AnalysisRequeue(IServiceScopeFactory scopes, IHost
         catch (Exception exception) when (!stoppingToken.IsCancellationRequested)
         {
             LogRequeueFailed(logger, exception);
-        }
-    }
-
-    private async Task<bool> StartedAsync(CancellationToken stoppingToken)
-    {
-        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        using CancellationTokenRegistration onStarted = lifetime.ApplicationStarted.Register(() => started.TrySetResult());
-        using CancellationTokenRegistration onStopping = stoppingToken.Register(() => started.TrySetCanceled(stoppingToken));
-        try
-        {
-            await started.Task;
-            return true;
-        }
-        catch (OperationCanceledException)
-        {
-            return false;
         }
     }
 
