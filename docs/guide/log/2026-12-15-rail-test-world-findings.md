@@ -13,7 +13,7 @@ The owner built every item of the Rail Test World (#270) in 1.2 and compared eac
 - **Tests:** `SignalErrorTests`, `SignalPatternTests`, `StationLengthTests`, `RouteTests` and `DoesNotFitAfterPathSignalTests`. Each new test was red first; the turning-loop test was checked red without the same-tracks rule.
 - **On the saves** (this branch's AppHost):
   - Train Test World: the two A2 stubs are *no exit signal*; *longer than its platforms* went from 28 to 12, all of them trains with wagons; T1 wrong is *doesn't fit after a path signal*; T7 is *equal routes*; the T6 train has no legs.
-  - Clean Stop: the same 2 *doesn't fit* and 1 wait cycle as before; one leg, Time Crystals → Time Crystals West, is now *equal routes*.
+  - Clean Stop: the same 2 *doesn't fit* and 1 wait cycle as before; one leg, Time Crystals → Time Crystals West, is now *equal routes*. The owner finds two equal ways there plausible but can't measure them in the game, so it stays.
 
 ## .NET points worth noticing
 
