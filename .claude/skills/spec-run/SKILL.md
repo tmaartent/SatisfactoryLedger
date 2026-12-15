@@ -12,7 +12,7 @@ When the spec already has an integration branch or a PR, start from `scripts/age
 ## Set-up
 
 1. Read the spec and its tickets with `gh issue view <n> --json title,body --jq '.title, .body'`. The tickets list the spec under **Parent**; blockers are in each ticket's **Blocked by** or GitHub's dependencies.
-2. Create the integration branch `feat/<slug>` from `origin/main` (or from a docs branch the spec names) and push it.
+2. Create the integration branch `feat/<spec>-<slug>` from `origin/main` (or from a docs branch the spec names) and push it. The spec's number in its name makes the session-start note list the spec as in progress for every other session.
 3. Explore once: one `Explore` agent, whose notes you save to `<scratchpad>/notes/<spec>-exploration.md` with line numbers. Every implementer reads them instead of exploring again.
 
 ## Implementers

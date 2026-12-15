@@ -8,8 +8,12 @@ try {
     $recent = gh pr list --state merged --limit 10 --json number,title,mergedAt | ConvertFrom-Json
     $merged = $recent | Where-Object { [datetime]$_.mergedAt -ge $since } | Select-Object -First 5
     $open = gh pr list --state open --json number,title,isDraft,closingIssuesReferences | ConvertFrom-Json
-    $specs = gh issue list --state open --label ready-for-agent --limit 50 --json number,title,blockedBy,labels | ConvertFrom-Json
+    $specs = gh issue list --state open --label ready-for-agent --limit 50 --json number,title,blockedBy,labels,subIssuesSummary | ConvertFrom-Json
     $specs = @($specs | ForEach-Object { $_ })
+    # A spec whose tickets are all closed is done, though nothing closed it: it's for closing, not for starting.
+    function AllTicketsClosed($spec) { $spec.subIssuesSummary.total -gt 0 -and $spec.subIssuesSummary.completed -eq $spec.subIssuesSummary.total }
+    $allClosed = @($specs | Where-Object { AllTicketsClosed $_ })
+    $specs = @($specs | Where-Object { -not (AllTicketsClosed $_) })
 
     # Started: the in-progress label (worktree-setup.sh), a branch on GitHub named <kind>/<n>-<slug>, or an open PR that
     # closes it. Branches and PRs are read from GitHub, so sessions on other machines count too. A failed ls-remote only
@@ -50,6 +54,9 @@ try {
     }
     if ($started) {
         $lines += '- In progress elsewhere (leave these alone): ' + (($started | ForEach-Object { "#$($_.spec.number) $($_.spec.title) ($($_.signs))" }) -join '; ')
+    }
+    if ($allClosed) {
+        $lines += '- Specs whose tickets are all closed (propose closing them, not starting them): ' + (($allClosed | ForEach-Object { $signs = StartedBy $_; "#$($_.number) $($_.title) ($($_.subIssuesSummary.completed) of $($_.subIssuesSummary.total) closed$(if ($signs) { '; still ' + $signs }))" }) -join '; ')
     }
     $lines += '- Specs ready to start (ready-for-agent, no open blocker): ' + $(if ($unblocked) { ($unblocked | ForEach-Object { "#$($_.number) $($_.title)" }) -join '; ' } else { 'none' })
     if ($blocked) {
