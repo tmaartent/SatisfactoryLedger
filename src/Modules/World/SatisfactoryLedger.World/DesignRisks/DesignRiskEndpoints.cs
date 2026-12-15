@@ -3,7 +3,10 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing;
 
+using SatisfactoryLedger.World.Contracts.Pipes;
 using SatisfactoryLedger.World.Persistence;
+using SatisfactoryLedger.World.Pipes;
+using SatisfactoryLedger.World.Results;
 using SatisfactoryLedger.World.Snapshots;
 
 namespace SatisfactoryLedger.World.DesignRisks;
@@ -24,6 +27,6 @@ internal static class DesignRiskEndpoints
     private static async Task<Results<Ok<DesignRisksResponse>, NotFound>> GetAsync(Guid id, WorldDbContext db, CancellationToken cancellationToken)
     {
         var snapshot = await db.LoadSnapshotAsync(id, cancellationToken);
-        return snapshot is null ? TypedResults.NotFound() : TypedResults.Ok(SnapshotDesignRisks.For(snapshot.Value.Document));
+        return snapshot is null ? TypedResults.NotFound() : TypedResults.Ok(DesignRisksResponse.From(PipeResult.Compute(PipeLayoutDocument.From(snapshot.Value.Document))));
     }
 }

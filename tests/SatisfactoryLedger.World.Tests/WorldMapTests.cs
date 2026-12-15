@@ -1,4 +1,4 @@
-using SatisfactoryLedger.World.Domain.Pipes;
+using SatisfactoryLedger.World.Contracts.Pipes;
 using SatisfactoryLedger.World.Map;
 using SatisfactoryLedger.World.Snapshots;
 
