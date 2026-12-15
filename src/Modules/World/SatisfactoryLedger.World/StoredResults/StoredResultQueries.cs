@@ -10,25 +10,25 @@ namespace SatisfactoryLedger.World.StoredResults;
 
 internal static class StoredResultQueries
 {
-    public static async Task<(bool Found, string? Content, string? Error)> StoredOfSnapshotAsync(
+    public static async Task<StoredOfSnapshot> StoredOfSnapshotAsync(
         this IDbContextOutbox<WorldDbContext> outbox, Guid snapshotId, ResultKind kind, CancellationToken cancellationToken)
     {
         WorldDbContext db = outbox.DbContext;
         if (!await db.Snapshots.AnyAsync(snapshot => snapshot.Id == snapshotId, cancellationToken))
         {
-            return (false, null, null);
+            return StoredOfSnapshot.NoSnapshot;
         }
 
         StoredResult? stored = await db.Results
             .SingleOrDefaultAsync(result => result.SnapshotId == snapshotId && result.Kind == kind, cancellationToken);
         if (stored is { IsCurrent: true, Content: { } content })
         {
-            return (true, content, null);
+            return StoredOfSnapshot.Ready(content);
         }
 
         if (stored is { Status: AnalysisStatus.Failed, Error: { } error } && (stored.Version == 0 || stored.Version == kind.CurrentVersion()))
         {
-            return (true, null, error);
+            return StoredOfSnapshot.Failed(error);
         }
 
         if (stored is null || (stored.Status != AnalysisStatus.Pending && stored.Version != kind.CurrentVersion()))
@@ -36,7 +36,7 @@ internal static class StoredResultQueries
             await WorkOutAgainAsync(outbox, snapshotId, kind, stored, cancellationToken);
         }
 
-        return (true, null, null);
+        return StoredOfSnapshot.Pending;
     }
 
     private static async Task WorkOutAgainAsync(
@@ -62,18 +62,12 @@ internal static class StoredResultQueries
         }
     }
 
-    public static async Task<bool> IsCurrentAsync(this WorldDbContext db, Guid snapshotId, ResultKind kind, CancellationToken cancellationToken)
-    {
-        int version = kind.CurrentVersion();
-        return await db.Results.AnyAsync(
-            result => result.SnapshotId == snapshotId && result.Kind == kind && result.Status == AnalysisStatus.Ready && result.Version == version,
-            cancellationToken);
-    }
+    public static Task<bool> IsCurrentAsync(this WorldDbContext db, Guid snapshotId, ResultKind kind, CancellationToken cancellationToken) =>
+        db.Results.Where(StoredResult.CurrentOf(kind)).AnyAsync(result => result.SnapshotId == snapshotId, cancellationToken);
 
     public static IQueryable<StoredSnapshot> WithoutCurrent(this WorldDbContext db, ResultKind kind)
     {
-        int version = kind.CurrentVersion();
-        return db.Snapshots.Where(snapshot => !db.Results.Any(result =>
-            result.SnapshotId == snapshot.Id && result.Kind == kind && result.Status == AnalysisStatus.Ready && result.Version == version));
+        IQueryable<StoredResult> current = db.Results.Where(StoredResult.CurrentOf(kind));
+        return db.Snapshots.Where(snapshot => !current.Any(result => result.SnapshotId == snapshot.Id));
     }
 }

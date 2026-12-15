@@ -30,10 +30,10 @@ internal static class WorldMapEndpoints
     private static async Task<Results<Ok<WorldMapResponse>, NotFound>> GetAsync(
         Guid id, [FromServices] IDbContextOutbox<WorldDbContext> outbox, CancellationToken cancellationToken)
     {
-        (bool found, string? pipes, _) = await outbox.StoredOfSnapshotAsync(id, ResultKind.Pipes, cancellationToken);
-        var snapshot = found ? await outbox.DbContext.LoadSnapshotAsync(id, cancellationToken) : null;
+        StoredOfSnapshot pipes = await outbox.StoredOfSnapshotAsync(id, ResultKind.Pipes, cancellationToken);
+        var snapshot = pipes.Found ? await outbox.DbContext.LoadSnapshotAsync(id, cancellationToken) : null;
         return snapshot is null
             ? TypedResults.NotFound()
-            : TypedResults.Ok(WorldMap.For(snapshot.Value.Document, pipes is null ? null : PipeResult.FromJson(pipes)));
+            : TypedResults.Ok(WorldMap.For(snapshot.Value.Document, pipes.Content is null ? null : PipeResult.FromJson(pipes.Content)));
     }
 }

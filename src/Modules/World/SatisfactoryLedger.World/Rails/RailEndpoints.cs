@@ -71,8 +71,8 @@ internal static class RailEndpoints
     private static async Task<(bool Found, Wire.RailsResult? Rails, string? Error)> StoredAsync(
         Guid id, IDbContextOutbox<WorldDbContext> outbox, CancellationToken cancellationToken)
     {
-        (bool found, string? content, string? error) = await outbox.StoredOfSnapshotAsync(id, ResultKind.Rails, cancellationToken);
-        return (found, content is null ? null : Wire.RailsResult.FromJson(content), error);
+        StoredOfSnapshot stored = await outbox.StoredOfSnapshotAsync(id, ResultKind.Rails, cancellationToken);
+        return (stored.Found, stored.Content is null ? null : Wire.RailsResult.FromJson(stored.Content), stored.Error);
     }
 
     private static Accepted<AnalysisPendingResponse> Pending(Guid id, string answer) =>
