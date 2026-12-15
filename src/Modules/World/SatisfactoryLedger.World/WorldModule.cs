@@ -15,6 +15,7 @@ using SatisfactoryLedger.World.Map;
 using SatisfactoryLedger.World.Persistence;
 using SatisfactoryLedger.World.Rails;
 using SatisfactoryLedger.World.Snapshots;
+using SatisfactoryLedger.World.StoredResults;
 using SatisfactoryLedger.World.Tracing;
 
 namespace SatisfactoryLedger.World;
@@ -33,6 +34,7 @@ public static class WorldModule
         builder.Services.AddScoped<DefineFactoryHandler>();
 
         builder.Services.AddScoped<StoreAnalysisHandler>();
+        builder.Services.AddScoped<StoreResultHandler>();
         builder.Services.AddHostedService<AnalysisRequeue>();
 
         return builder;
@@ -57,6 +59,7 @@ public static class WorldModule
         endpoints.MapGroup("/internal/world")
             .ExcludeFromDescription()
             .MapInternalAnalysisEndpoints()
+            .MapInternalResultEndpoints()
             .MapInternalArrangementEndpoints();
 
         return endpoints;

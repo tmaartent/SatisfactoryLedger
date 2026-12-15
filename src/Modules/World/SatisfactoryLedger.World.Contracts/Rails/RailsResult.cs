@@ -1,3 +1,7 @@
+using System.Text.Json;
+
+using SatisfactoryLedger.World.Contracts.Analysis;
+
 namespace SatisfactoryLedger.World.Contracts.Rails;
 
 public sealed record RailsResult(
@@ -14,4 +18,9 @@ public sealed record RailsResult(
     IReadOnlyList<RailDesignRiskNotChecked> RailDesignRisksNotChecked)
 {
     public const int CurrentVersion = 1;
+
+    public string ToJson() => JsonSerializer.Serialize(this, SimulationJson.Options);
+
+    public static RailsResult FromJson(string json) =>
+        JsonSerializer.Deserialize<RailsResult>(json, SimulationJson.Options) ?? throw new JsonException("A rails result can't be empty");
 }

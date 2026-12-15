@@ -5,21 +5,43 @@ using System.Text.Json;
 
 using SatisfactoryLedger.World.Contracts.Analysis;
 using SatisfactoryLedger.World.Contracts.Arrangement;
+using SatisfactoryLedger.World.Contracts.Rails;
 
 namespace SatisfactoryLedger.AnalysisService;
 
 public sealed class WorldClient(HttpClient http)
 {
-    public async Task<FlowNetworkDocument?> GetFlowNetworkAsync(Guid snapshotId, CancellationToken cancellationToken)
+    public Task<FlowNetworkDocument?> GetFlowNetworkAsync(Guid snapshotId, CancellationToken cancellationToken) =>
+        GetToWorkOutAsync($"/internal/world/snapshots/{snapshotId}/flow-network", FlowNetworkDocument.FromJson, cancellationToken);
+
+    public Task<RailsDocument?> GetRailsDocumentAsync(Guid snapshotId, CancellationToken cancellationToken) =>
+        GetToWorkOutAsync($"/internal/world/snapshots/{snapshotId}/rails-document", RailsDocument.FromJson, cancellationToken);
+
+    public async Task PutRailsAsync(Guid snapshotId, WorkedOut<RailsResult> rails, CancellationToken cancellationToken)
     {
-        using HttpResponseMessage response = await http.GetAsync(new Uri($"/internal/world/snapshots/{snapshotId}/flow-network", UriKind.Relative), cancellationToken);
-        if (response.StatusCode == HttpStatusCode.NotFound)
+        using var content = new StringContent(JsonSerializer.Serialize(rails, SimulationJson.Options), Encoding.UTF8, "application/json");
+        using HttpResponseMessage response = await http.PutAsync(new Uri($"/internal/world/snapshots/{snapshotId}/rails", UriKind.Relative), content, cancellationToken);
+        EnsureStoredOrGone(response);
+    }
+
+    public async Task PutRailsFailureAsync(Guid snapshotId, string error, CancellationToken cancellationToken)
+    {
+        using HttpResponseMessage response = await http.PutAsJsonAsync(
+            new Uri($"/internal/world/snapshots/{snapshotId}/rails/failure", UriKind.Relative), new { error }, cancellationToken);
+        EnsureStoredOrGone(response);
+    }
+
+    private async Task<TDocument?> GetToWorkOutAsync<TDocument>(string path, Func<string, TDocument> fromJson, CancellationToken cancellationToken)
+        where TDocument : class
+    {
+        using HttpResponseMessage response = await http.GetAsync(new Uri(path, UriKind.Relative), cancellationToken);
+        if (response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.NoContent)
         {
             return null;
         }
 
         response.EnsureSuccessStatusCode();
-        return FlowNetworkDocument.FromJson(await response.Content.ReadAsStringAsync(cancellationToken));
+        return fromJson(await response.Content.ReadAsStringAsync(cancellationToken));
     }
 
     public async Task PutAnalysisAsync(Guid snapshotId, AnalysisResult result, CancellationToken cancellationToken)

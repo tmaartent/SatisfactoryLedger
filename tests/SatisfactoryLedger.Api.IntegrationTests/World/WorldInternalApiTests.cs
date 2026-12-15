@@ -90,6 +90,18 @@ public sealed class WorldInternalApiTests(LedgerApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task The_flow_network_is_not_served_again_once_the_analysis_is_current()
+    {
+        await _client.ImportAsync(CatalogClient.GameFile);
+        Snapshot imported = await _client.ImportSaveAsync(WorldClient.TestWorld);
+        await _client.WaitForAnalysisAsync(imported.Id);
+
+        HttpResponseMessage response = await _client.GetAsync($"/internal/world/snapshots/{imported.Id}/flow-network", TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
+
+    [Fact]
     public async Task An_unknown_snapshot_has_no_flow_network()
     {
         HttpResponseMessage response = await _client.GetAsync($"/internal/world/snapshots/{Guid.NewGuid()}/flow-network", TestContext.Current.CancellationToken);

@@ -174,18 +174,20 @@ export class MapPage {
   });
   protected readonly rails = resource({
     params: () => this.snapshotParams(),
-    loader: ({ params }) => this.api.invoke(getRails, params),
+    loader: ({ params, abortSignal }) =>
+      whenAnalysed(() => this.api.invoke$Response(getRails, params), abortSignal),
   });
   protected readonly holdsRails = computed(() => loaded(this.rails)?.holdsRails);
   protected readonly railDesignRisks = resource({
     params: () => this.snapshotParams(),
-    loader: ({ params }) => this.api.invoke(getRailDesignRisks, params),
+    loader: ({ params, abortSignal }) =>
+      whenAnalysed(() => this.api.invoke$Response(getRailDesignRisks, params), abortSignal),
   });
   private readonly signalsInError = computed(
     () => new Set(loaded(this.railDesignRisks)?.risks.flatMap((risk) => risk.signalsInError)),
   );
   protected readonly pickedRailRisk = linkedSignal<unknown, RailDesignRiskResponse | null>({
-    source: this.railDesignRisks.value,
+    source: () => loaded(this.railDesignRisks),
     computation: () => null,
   });
   private readonly platformTooltipsOnTheRailLayer = computed(

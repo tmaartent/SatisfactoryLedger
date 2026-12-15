@@ -854,4 +854,77 @@ test.describe('the rail layer on the world map', () => {
       "This snapshot doesn't hold the rails.",
     );
   });
+
+  test('shows the world at once while the rails are being worked out, says so in the Trains and Rail design tabs, and adds the rails when they are ready', async ({
+    page,
+  }) => {
+    let ready = false;
+    await page.route(
+      new RegExp(`/api/v1/world/snapshots/${snapshot}/(rails|rail-design-risks)$`),
+      (route) =>
+        ready ? route.fallback() : route.fulfill({ status: 202, json: { status: 'pending' } }),
+    );
+    await page.goto(pages.map);
+    await whole(page);
+
+    await expect(page.locator('app-map-page > mat-progress-bar')).toHaveCount(0);
+    await expect(
+      page.locator('.leaflet-overlay-pane path, .leaflet-overlay-pane canvas').first(),
+    ).toBeAttached();
+    await expect(tracks(page)).toHaveCount(0);
+    await expect(page.locator('.legend')).not.toContainText("doesn't hold the rails");
+    await openTrains(page);
+    const trains = page.locator('section.trains');
+    await expect(trains).toContainText(
+      "The analysis service is working out the trains' routes and risks.",
+    );
+    await expect(trains.locator('mat-progress-bar')).toBeVisible();
+    await evidence(page, 'rails-being-worked-out', trains);
+    await page.locator('app-sidebar nav.rail button[aria-label="Rail design"]').click();
+    await expect(page.locator('section.rail-design')).toContainText(
+      'The analysis service is working out the rail design risks.',
+    );
+
+    ready = true;
+    await expect(tracks(page).first()).toBeAttached({ timeout: 10_000 });
+    await expect(page.locator('section.rail-design app-rail-design-tab')).toBeVisible();
+    await openTrains(page);
+    await expect(trains).toContainText('No trains run in this snapshot.');
+  });
+
+  test('says why the rails could not be worked out in the Trains and Rail design tabs, and still shows the world', async ({
+    page,
+  }) => {
+    const failed = {
+      status: 500,
+      json: {
+        title: "The rails of this snapshot couldn't be worked out",
+        status: 500,
+        detail: 'A track bent backwards',
+        code: 'World.RailsFailed',
+      },
+    };
+    await page.route(
+      new RegExp(`/api/v1/world/snapshots/${snapshot}/(rails|rail-design-risks)$`),
+      (route) => route.fulfill(failed),
+    );
+    await page.goto(pages.map);
+    await whole(page);
+
+    await expect(page.locator('app-map-page > mat-progress-bar')).toHaveCount(0);
+    await expect(
+      page.locator('.leaflet-overlay-pane path, .leaflet-overlay-pane canvas').first(),
+    ).toBeAttached();
+    await expect(tracks(page)).toHaveCount(0);
+    await openTrains(page);
+    await expect(page.locator('section.trains')).toContainText(
+      "The rails couldn't be worked out: A track bent backwards",
+    );
+    await page.locator('app-sidebar nav.rail button[aria-label="Rail design"]').click();
+    const railDesign = page.locator('section.rail-design');
+    await expect(railDesign).toContainText(
+      "The rail design risks couldn't be worked out: A track bent backwards",
+    );
+    await evidence(page, 'rails-failed', railDesign);
+  });
 });
