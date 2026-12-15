@@ -140,6 +140,10 @@ namespace SatisfactoryLedger.World.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("requested_at");
 
+                    b.Property<bool>("Requeued")
+                        .HasColumnType("boolean")
+                        .HasColumnName("requeued");
+
                     b.Property<double>("RoadXMetres")
                         .HasColumnType("double precision")
                         .HasColumnName("road_x_metres");
