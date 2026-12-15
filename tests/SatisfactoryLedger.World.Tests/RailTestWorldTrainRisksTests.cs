@@ -6,27 +6,40 @@ namespace SatisfactoryLedger.World.Tests;
 [Trait("Rule", "BR-A27")]
 public class RailTestWorldTrainRisksTests
 {
+    private const string T6Wrong = "T6 Wrong";
+    private const string A9Wrong = "A9 Wrong";
+    private const string A13Wrong = "A13 Wrong";
+    private const string A13Right = "A13 Right";
+    private const string A14Wrong = "A14 Wrong";
+    private const string A15Wrong = "A15 Wrong";
+    private const string T2Wrong = "T2 Wrong";
+    private const string T2Right = "T2 Right";
+    private const string T7 = "T7";
+    private const string G3 = "G3";
+
     private static readonly RailsResponse Rails = SnapshotRails.For(RailTestWorld.Document);
+
+    private static readonly TrainRiskKind[] GameErrors = [TrainRiskKind.NoPath, TrainRiskKind.StationUnreachableWithSignals, TrainRiskKind.InvalidLocomotivePlacement];
 
     public static TheoryData<string, string> TrainsPerSign => new()
     {
         { "T1 Wrong", "one-headed 16m risks=[] unpredictable=[] legs=2 + one-headed 64m risks=[DoesNotFitAfterPathSignal:1,LongerThanItsPlatforms:2] unpredictable=[] legs=2" },
         { "T1 Right", "one-headed 16m risks=[] unpredictable=[] legs=2 + one-headed 16m risks=[] unpredictable=[] legs=2 + one-headed 16m risks=[] unpredictable=[] legs=2" },
-        { "T2 Wrong", "two-headed 80m risks=[DoesNotFitInPassingLane:2,LongerThanItsPlatforms:2] unpredictable=[] legs=2 + two-headed 80m risks=[DoesNotFitInPassingLane:2,LongerThanItsPlatforms:2] unpredictable=[] legs=2" },
-        { "T2 Right", "two-headed 80m risks=[LongerThanItsPlatforms:2] unpredictable=[] legs=2 + two-headed 80m risks=[LongerThanItsPlatforms:2] unpredictable=[] legs=2" },
-        { "A14 Wrong", "one-headed 16m risks=[WaitCycle:3] unpredictable=[] legs=2 + one-headed 16m risks=[WaitCycle:3] unpredictable=[] legs=2" },
+        { T2Wrong, "two-headed 80m risks=[DoesNotFitInPassingLane:2,LongerThanItsPlatforms:2] unpredictable=[] legs=2 + two-headed 80m risks=[DoesNotFitInPassingLane:2,LongerThanItsPlatforms:2] unpredictable=[] legs=2" },
+        { T2Right, "two-headed 80m risks=[LongerThanItsPlatforms:2] unpredictable=[] legs=2 + two-headed 80m risks=[LongerThanItsPlatforms:2] unpredictable=[] legs=2" },
+        { A14Wrong, "one-headed 16m risks=[WaitCycle:3] unpredictable=[] legs=2 + one-headed 16m risks=[WaitCycle:3] unpredictable=[] legs=2" },
         { "A14 Right", "one-headed 16m risks=[] unpredictable=[] legs=2" },
         { "T4 Wrong", "one-headed 64m risks=[LongerThanItsPlatforms:2] unpredictable=[] legs=2" },
         { "T4 Right", "one-headed 64m risks=[] unpredictable=[] legs=2" },
         { "T5 Wrong", "two-headed 32m risks=[TrainStationOnAThroughLine:1] unpredictable=[] legs=2 + two-headed 32m risks=[TrainStationOnAThroughLine:1] unpredictable=[] legs=3" },
         { "T5 Right", "two-headed 32m risks=[] unpredictable=[] legs=2 + two-headed 32m risks=[] unpredictable=[] legs=3" },
-        { "T6 Wrong", "one-headed 16m risks=[NoPath:1] unpredictable=[NoWay] legs=1 + one-headed 32m risks=[InvalidLocomotivePlacement:1] unpredictable=[] legs=0" },
-        { "A9 Wrong", "two-headed 32m risks=[StationUnreachableWithSignals:2] unpredictable=[] legs=2" },
-        { "A13 Wrong", "one-headed 16m risks=[NoPath:1] unpredictable=[NoWay] legs=1" },
-        { "A13 Right", "two-headed 32m risks=[] unpredictable=[] legs=2" },
-        { "T7", "one-headed 16m risks=[] unpredictable=[EqualRoutes] legs=1" },
-        { "G3", "one-headed 16m risks=[] unpredictable=[] legs=2" },
-        { "A15 Wrong", "one-headed 16m risks=[WaitCycle:1] unpredictable=[] legs=2 + one-headed 16m risks=[WaitCycle:1] unpredictable=[] legs=2 + one-headed 16m risks=[WaitCycle:1] unpredictable=[] legs=2" },
+        { T6Wrong, "one-headed 16m risks=[NoPath:1] unpredictable=[NoWay] legs=1 + one-headed 32m risks=[InvalidLocomotivePlacement:1] unpredictable=[] legs=0" },
+        { A9Wrong, "two-headed 32m risks=[StationUnreachableWithSignals:2] unpredictable=[] legs=2" },
+        { A13Wrong, "one-headed 16m risks=[NoPath:1] unpredictable=[NoWay] legs=1" },
+        { A13Right, "two-headed 32m risks=[] unpredictable=[] legs=2" },
+        { T7, "one-headed 16m risks=[] unpredictable=[EqualRoutes] legs=1" },
+        { G3, "one-headed 16m risks=[] unpredictable=[] legs=2" },
+        { A15Wrong, "one-headed 16m risks=[WaitCycle:1] unpredictable=[] legs=2 + one-headed 16m risks=[WaitCycle:1] unpredictable=[] legs=2 + one-headed 16m risks=[WaitCycle:1] unpredictable=[] legs=2" },
         { "A15 Right", "one-headed 16m risks=[] unpredictable=[] legs=2 + one-headed 16m risks=[] unpredictable=[] legs=2" },
     };
 
@@ -38,58 +51,60 @@ public class RailTestWorldTrainRisksTests
     }
 
     [Theory]
-    [InlineData("T6 Wrong", "InvalidLocomotivePlacement,NoPath")]
-    [InlineData("A9 Wrong", "StationUnreachableWithSignals")]
-    [InlineData("A13 Wrong", "NoPath")]
-    [InlineData("A13 Right", "")]
-    [InlineData("T7", "")]
-    [InlineData("G3", "")]
+    [InlineData(T6Wrong, "InvalidLocomotivePlacement,NoPath")]
+    [InlineData(A9Wrong, "StationUnreachableWithSignals")]
+    [InlineData(A13Wrong, "NoPath")]
+    [InlineData(A13Right, "")]
+    [InlineData(T7, "")]
+    [InlineData(G3, "")]
     public void The_train_errors_on_an_item_are_the_ones_the_game_showed_the_owner(string sign, string shown)
     {
-        TrainRiskKind[] gameErrors = [TrainRiskKind.NoPath, TrainRiskKind.StationUnreachableWithSignals, TrainRiskKind.InvalidLocomotivePlacement];
-
-        string[] errors = TrainsOn(sign).SelectMany(train => train.Risks).Select(risk => risk.Kind).Where(gameErrors.Contains).Distinct().Select(kind => kind.ToString()).Order(StringComparer.Ordinal).ToArray();
+        string[] errors = TrainsOn(sign).SelectMany(train => train.Risks).Select(risk => risk.Kind).Where(kind => GameErrors.Contains(kind)).Distinct().Select(kind => kind.ToString()).Order(StringComparer.Ordinal).ToArray();
 
         Assert.Equal(shown, string.Join(",", errors));
     }
 
     [Theory]
-    [InlineData("A14 Wrong", 2)]
-    [InlineData("A15 Wrong", 3)]
-    public void A_wait_cycle_names_the_blocks_and_trains_that_wait_on_each_other(string sign, int pieces)
+    [InlineData(A14Wrong, 2)]
+    [InlineData(A15Wrong, 3)]
+    public void A_wait_cycle_names_the_blocks_and_trains_that_wait_on_each_other(string sign, int cycleSize)
     {
         TrainRiskResponse[] cycles = [.. TrainsOn(sign).SelectMany(train => train.Risks).Where(risk => risk.Kind == TrainRiskKind.WaitCycle)];
 
         Assert.NotEmpty(cycles);
-        Assert.All(cycles, cycle => Assert.Equal([("blocks", pieces), ("trains", pieces)], cycle.Numbers.Select(number => (number.Name, (int)number.Value))));
-        Assert.All(cycles, cycle => Assert.Equal(pieces, cycle.Trains.Count));
+        Assert.All(cycles, cycle => Assert.Equal([("blocks", cycleSize), ("trains", cycleSize)], cycle.Numbers.Select(number => (number.Name, (int)number.Value))));
+        Assert.All(cycles, cycle => Assert.Equal(cycleSize, cycle.Trains.Count));
     }
 
     [Fact]
     public void T6_s_one_headed_train_runs_to_the_second_station_but_cannot_come_back()
     {
-        TrainResponse train = Assert.Single(TrainsOn("T6 Wrong"), candidate => candidate.Legs.Count == 1);
+        TrainResponse train = Assert.Single(TrainsOn(T6Wrong), candidate => candidate.Legs.Count == 1);
 
         Assert.Equal(("Train Station 48", "Train Station 49"), (train.Legs[0].From.Name, train.Legs[0].To.Name));
         UnpredictableLegResponse back = Assert.Single(train.UnpredictableLegs);
-        Assert.Equal(("Train Station 49", "Train Station 48", LegProblem.NoWay), (back.From!.Name, back.To!.Name, back.Why));
+        Assert.NotNull(back.From);
+        Assert.NotNull(back.To);
+        Assert.Equal(("Train Station 49", "Train Station 48", LegProblem.NoWay), (back.From.Name, back.To.Name, back.Why));
     }
 
     [Fact]
     public void T7_s_tie_is_unpredictable_on_the_leg_where_the_game_took_the_right_branch()
     {
-        TrainResponse train = Assert.Single(TrainsOn("T7"));
+        TrainResponse train = Assert.Single(TrainsOn(T7));
 
         Assert.Equal(("Train Station 50", "Train Station 51"), (Assert.Single(train.Legs).From.Name, train.Legs[0].To.Name));
         UnpredictableLegResponse tie = Assert.Single(train.UnpredictableLegs);
-        Assert.Equal(("Train Station 51", "Train Station 50", LegProblem.EqualRoutes), (tie.From!.Name, tie.To!.Name, tie.Why));
+        Assert.NotNull(tie.From);
+        Assert.NotNull(tie.To);
+        Assert.Equal(("Train Station 51", "Train Station 50", LegProblem.EqualRoutes), (tie.From.Name, tie.To.Name, tie.Why));
         Assert.Empty(train.Risks);
     }
 
     [Theory]
-    [InlineData("A13 Right", 1)]
-    [InlineData("T2 Wrong", 2)]
-    [InlineData("T2 Right", 2)]
+    [InlineData(A13Right, 1)]
+    [InlineData(T2Wrong, 2)]
+    [InlineData(T2Right, 2)]
     public void A_two_headed_train_is_predicted_in_both_directions(string sign, int trains)
     {
         TrainResponse[] twoHeaded = [.. TrainsOn(sign).Where(train => train.TwoHeaded)];
