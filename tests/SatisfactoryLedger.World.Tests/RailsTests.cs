@@ -4,7 +4,10 @@ using SatisfactoryLedger.World.Rails;
 using SatisfactoryLedger.World.SaveFile;
 using SatisfactoryLedger.World.Snapshots;
 
+using static SatisfactoryLedger.World.Tests.TestRails;
 using static SatisfactoryLedger.World.Tests.TestWorldSnapshot;
+
+using Wire = SatisfactoryLedger.World.Contracts.Rails;
 
 namespace SatisfactoryLedger.World.Tests;
 
@@ -15,7 +18,7 @@ public class RailsTests
     [Fact]
     public void The_rails_answer_every_track_of_the_snapshot()
     {
-        RailsResponse rails = SnapshotRails.For(Document);
+        Wire.RailsResult rails = RailsOf(Document);
 
         Assert.True(rails.HoldsRails);
         Assert.Equal(4, rails.Tracks.Count);
@@ -24,7 +27,7 @@ public class RailsTests
     [Fact]
     public void A_track_s_curve_is_answered_in_metres()
     {
-        TrackResponse track = SnapshotRails.For(Document).Tracks.Single(track => track.Id == StationTrack);
+        Wire.TrackResult track = RailsOf(Document).Tracks.Single(track => track.Id == StationTrack);
 
         Assert.Equal((2535, -1908), (Math.Round(track.Curve[0].Location.X), Math.Round(track.Curve[0].Location.Y)));
     }
@@ -32,7 +35,7 @@ public class RailsTests
     [Fact]
     public void A_track_is_answered_with_its_length()
     {
-        TrackResponse track = SnapshotRails.For(Document).Tracks.Single(track => track.Id == StationTrack);
+        Wire.TrackResult track = RailsOf(Document).Tracks.Single(track => track.Id == StationTrack);
 
         Assert.Equal(16, track.LengthMetres, 1);
     }
@@ -40,13 +43,13 @@ public class RailsTests
     [Fact]
     public void Tracks_joined_to_each_other_are_on_the_same_rail_network()
     {
-        Assert.All(SnapshotRails.For(Document).Tracks, track => Assert.Equal(0, track.RailNetwork));
+        Assert.All(RailsOf(Document).Tracks, track => Assert.Equal(0, track.RailNetwork));
     }
 
     [Fact]
     public void Each_train_station_on_its_own_is_a_rail_network_of_its_own()
     {
-        RailsResponse rails = SnapshotRails.For(PipeTestWorld.Document);
+        Wire.RailsResult rails = RailsOf(PipeTestWorld.Document);
 
         Assert.Equal([0, 0, 1, 1, 2, 2], rails.Tracks.Select(track => track.RailNetwork).Order());
     }
@@ -54,7 +57,7 @@ public class RailsTests
     [Fact]
     public void A_snapshot_from_before_rails_were_read_answers_that_it_does_not_hold_the_rails()
     {
-        RailsResponse rails = SnapshotRails.For(Document with { Rails = null });
+        Wire.RailsResult rails = RailsOf(Document with { Rails = null });
 
         Assert.False(rails.HoldsRails);
         Assert.Empty(rails.Tracks);
@@ -63,7 +66,7 @@ public class RailsTests
     [Fact]
     public void Tracks_joined_without_a_signal_between_them_are_in_the_same_block()
     {
-        RailsResponse rails = SnapshotRails.For(Document);
+        Wire.RailsResult rails = RailsOf(Document);
 
         Assert.All(rails.Tracks, track => Assert.Equal(0, track.Block));
         Assert.All(rails.Tracks, track => Assert.False(track.PathBlock));
@@ -72,7 +75,7 @@ public class RailsTests
     [Fact]
     public void Each_track_is_answered_with_its_block()
     {
-        RailsResponse rails = SnapshotRails.For(WithSignal(SignalKind.Block));
+        Wire.RailsResult rails = RailsOf(WithSignal(SignalKind.Block));
 
         Assert.Equal([("approach", 0), ("beyond", 1)], rails.Tracks.Select(track => (track.Id, track.Block)).Order());
     }
@@ -80,7 +83,7 @@ public class RailsTests
     [Fact]
     public void Tracks_of_blocks_that_meet_are_answered_in_different_colours()
     {
-        RailsResponse rails = SnapshotRails.For(WithSignal(SignalKind.Block));
+        Wire.RailsResult rails = RailsOf(WithSignal(SignalKind.Block));
 
         Assert.Equal([("approach", 0), ("beyond", 1)], rails.Tracks.Select(track => (track.Id, track.BlockColour)).Order());
     }
@@ -88,7 +91,7 @@ public class RailsTests
     [Fact]
     public void A_track_in_a_block_a_path_signal_leads_into_is_answered_as_in_a_path_block()
     {
-        RailsResponse rails = SnapshotRails.For(WithSignal(SignalKind.Path));
+        Wire.RailsResult rails = RailsOf(WithSignal(SignalKind.Path));
 
         Assert.Equal([("approach", false), ("beyond", true)], rails.Tracks.Select(track => (track.Id, track.PathBlock)).Order());
     }
@@ -96,9 +99,9 @@ public class RailsTests
     [Fact]
     public void A_signal_is_answered_with_its_kind_where_it_stands_and_the_way_it_faces()
     {
-        SignalResponse signal = Assert.Single(SnapshotRails.For(WithSignal(SignalKind.Path, twoWay: true)).Signals);
+        Wire.SignalResult signal = Assert.Single(RailsOf(WithSignal(SignalKind.Path, twoWay: true)).Signals);
 
-        Assert.Equal(("signal", SignalKind.Path, true), (signal.Id, signal.Kind, signal.TwoWay));
+        Assert.Equal(("signal", Wire.SignalKind.Path, true), (signal.Id, signal.Kind, signal.TwoWay));
         Assert.Equal((50, 0), (signal.At.X, signal.At.Y));
         Assert.Equal((1, 0), (signal.Towards.X, signal.Towards.Y));
     }
@@ -106,13 +109,13 @@ public class RailsTests
     [Fact]
     public void A_snapshot_from_before_rails_were_read_answers_no_signals()
     {
-        Assert.Empty(SnapshotRails.For(Document with { Rails = null }).Signals);
+        Assert.Empty(RailsOf(Document with { Rails = null }).Signals);
     }
 
     [Fact]
     public void A_train_station_is_answered_with_its_name_and_where_its_track_runs_in_metres()
     {
-        StationResponse station = Assert.Single(SnapshotRails.For(Document).Stations);
+        Wire.StationResult station = Assert.Single(RailsOf(Document).Stations);
 
         Assert.Equal(("Skövde", 2567, -1908), (station.Name, Math.Round(station.From.X), Math.Round(station.From.Y)));
         Assert.Equal(16, Math.Abs(station.To.X - station.From.X), 1);
@@ -121,15 +124,15 @@ public class RailsTests
     [Fact]
     public void A_train_station_is_answered_with_its_platforms_in_their_row_with_their_kind()
     {
-        StationResponse station = Assert.Single(SnapshotRails.For(Document).Stations);
+        Wire.StationResult station = Assert.Single(RailsOf(Document).Stations);
 
-        Assert.Equal([PlatformKind.Fluid, PlatformKind.Freight, PlatformKind.Freight], station.Platforms.Select(platform => platform.Kind));
+        Assert.Equal([Wire.PlatformKind.Fluid, Wire.PlatformKind.Freight, Wire.PlatformKind.Freight], station.Platforms.Select(platform => platform.Kind));
     }
 
     [Fact]
     public void A_platform_built_the_other_way_round_to_its_station_is_answered_as_turned_round()
     {
-        StationResponse station = Assert.Single(SnapshotRails.For(Document).Stations);
+        Wire.StationResult station = Assert.Single(RailsOf(Document).Stations);
 
         Assert.Equal([true, false, false], station.Platforms.Select(platform => platform.TurnedRound));
     }
@@ -139,13 +142,13 @@ public class RailsTests
     {
         SnapshotDocument document = Document with { Rails = Document.Rails! with { Stations = null, BufferStops = null } };
 
-        Assert.Equal((0, 0), (SnapshotRails.For(document).Stations.Count, SnapshotRails.For(document).BufferStops.Count));
+        Assert.Equal((0, 0), (RailsOf(document).Stations.Count, RailsOf(document).BufferStops.Count));
     }
 
     [Fact]
     public void A_switch_is_answered_where_it_stands_with_the_tracks_it_leads_to()
     {
-        SwitchResponse junction = Assert.Single(SnapshotRails.For(WithSwitchAndBufferStop()).Switches);
+        Wire.SwitchResult junction = Assert.Single(RailsOf(WithSwitchAndBufferStop()).Switches);
 
         Assert.Equal((50, 0, 2), (junction.At.X, junction.At.Y, junction.Tracks));
     }
@@ -153,7 +156,7 @@ public class RailsTests
     [Fact]
     public void A_buffer_stop_is_answered_at_the_track_end_it_closes_facing_out_of_the_track()
     {
-        BufferStopResponse stop = Assert.Single(SnapshotRails.For(WithSwitchAndBufferStop()).BufferStops);
+        Wire.BufferStopResult stop = Assert.Single(RailsOf(WithSwitchAndBufferStop()).BufferStops);
 
         Assert.Equal(("stop", 150, 0, 1, 0), (stop.Id, stop.At.X, stop.At.Y, stop.Towards.X, stop.Towards.Y));
     }
@@ -161,20 +164,20 @@ public class RailsTests
     [Fact]
     public void A_train_is_answered_with_its_vehicles_in_order_its_length_and_whether_it_is_two_headed()
     {
-        TrainResponse train = Assert.Single(SnapshotRails.For(WithTrain()).Trains);
+        Wire.TrainResult train = Assert.Single(RailsOf(WithTrain()).Trains);
 
         Assert.Equal(("Coal Express", 48, true), (train.Name, train.Length, train.TwoHeaded));
         Assert.Equal(
-            [(VehicleKind.Locomotive, false), (VehicleKind.FreightWagon, false), (VehicleKind.Locomotive, true)],
+            [(Wire.VehicleKind.Locomotive, false), (Wire.VehicleKind.FreightWagon, false), (Wire.VehicleKind.Locomotive, true)],
             train.Vehicles.Select(vehicle => (vehicle.Kind, vehicle.FacesBackwards)));
     }
 
     [Fact]
     public void A_train_is_answered_with_its_timetable_stops_at_their_train_stations()
     {
-        TrainResponse train = Assert.Single(SnapshotRails.For(WithTrain()).Trains);
+        Wire.TrainResult train = Assert.Single(RailsOf(WithTrain()).Trains);
 
-        Assert.Equal([("north", "Copper Hill"), ("south", "Coal Mine")], train.Stops.Select(stop => (stop.TrainStation!.Station, stop.TrainStation.Name)));
+        Assert.Equal([("north", "Copper Hill"), ("south", "Coal Mine")], train.Stops.Select(stop => (stop!.Station, stop.Name)));
     }
 
     [Fact]
@@ -183,18 +186,18 @@ public class RailsTests
         SnapshotDocument document = WithTrain();
         document = document with { Rails = document.Rails! with { Stations = [.. document.Rails.Stations!.Where(station => station.Name == "Copper Hill")] } };
 
-        TrainResponse train = Assert.Single(SnapshotRails.For(document).Trains);
+        Wire.TrainResult train = Assert.Single(RailsOf(document).Trains);
 
-        Assert.Equal(["Copper Hill", null], train.Stops.Select(stop => stop.TrainStation?.Name));
-        Assert.All(train.UnpredictableLegs, leg => Assert.Equal(LegProblem.NoTrainStation, leg.Why));
+        Assert.Equal(["Copper Hill", null], train.Stops.Select(stop => stop?.Name));
+        Assert.All(train.UnpredictableLegs, leg => Assert.Equal(Wire.LegProblem.NoTrainStation, leg.Why));
         Assert.Equal(2, train.UnpredictableLegs.Count);
     }
 
     [Fact]
     public void A_train_is_answered_with_each_predicted_leg_its_tracks_and_blocks_in_order()
     {
-        RailsResponse rails = SnapshotRails.For(WithTrain());
-        LegResponse leg = Assert.Single(Assert.Single(rails.Trains).Legs);
+        Wire.RailsResult rails = RailsOf(WithTrain());
+        Wire.LegResult leg = Assert.Single(Assert.Single(rails.Trains).Legs);
 
         Assert.Equal(("north", "Coal Mine"), (leg.From.Station, leg.To.Name));
         Assert.Equal(["north", "south"], leg.Tracks);
@@ -206,21 +209,21 @@ public class RailsTests
     [Fact]
     public void A_train_is_answered_with_the_legs_it_has_no_route_for_and_why()
     {
-        UnpredictableLegResponse leg = Assert.Single(Assert.Single(SnapshotRails.For(WithTrain()).Trains).UnpredictableLegs);
+        Wire.UnpredictableLegResult leg = Assert.Single(Assert.Single(RailsOf(WithTrain()).Trains).UnpredictableLegs);
 
-        Assert.Equal(("Coal Mine", "Copper Hill", LegProblem.NoWay), (leg.From?.Name, leg.To?.Name, leg.Why));
+        Assert.Equal(("Coal Mine", "Copper Hill", Wire.LegProblem.NoWay), (leg.From?.Name, leg.To?.Name, leg.Why));
     }
 
     [Fact]
     [Trait("Rule", "BR-A27")]
     public void A_train_is_answered_with_its_risks_and_their_count()
     {
-        TrainResponse train = Assert.Single(SnapshotRails.For(WithTrain()).Trains);
+        Wire.TrainResult train = Assert.Single(RailsOf(WithTrain()).Trains);
 
-        TrainRiskResponse risk = Assert.Single(train.Risks, risk => risk.Kind == TrainRiskKind.NoPath);
+        Wire.TrainRiskResult risk = Assert.Single(train.Risks, risk => risk.Kind == Wire.TrainRiskKind.NoPath);
         Assert.Equal(
-            ("Coal Mine", "Copper Hill", TrainRiskSite.Station, "north", train.Risks.Count),
-            (risk.From?.Name, risk.To?.Name, risk.Site, risk.SitsAt, train.RiskCount));
+            ("Coal Mine", "Copper Hill", Wire.TrainRiskSite.Station, "north", train.Risks.Count),
+            (risk.From?.Name, risk.To?.Name, risk.Site, risk.SitsAt, train.Risks.Count));
         Assert.Equal(["train"], risk.Trains);
         Assert.Equal(["north"], risk.Tracks);
         Assert.Equal((0, 0), (risk.Position?.X, risk.Position?.Y));
@@ -230,7 +233,7 @@ public class RailsTests
     [Trait("Rule", "BR-A27")]
     public void The_rails_answer_every_train_risk_kind_checked_in_order_with_its_title_and_source()
     {
-        IReadOnlyList<TrainRiskKindResponse> kinds = SnapshotRails.For(WithTrain()).TrainRiskKinds;
+        IReadOnlyList<TrainRiskKindResponse> kinds = RailsResponse.From(RailsOf(WithTrain())).TrainRiskKinds;
 
         Assert.Equal(
             [TrainRiskKind.NoPath, TrainRiskKind.StationUnreachableWithSignals, TrainRiskKind.InvalidLocomotivePlacement],
@@ -245,7 +248,7 @@ public class RailsTests
     [Trait("Rule", "BR-A27")]
     public void A_snapshot_of_rails_read_before_trains_were_answers_every_train_risk_kind_not_checked()
     {
-        RailsResponse rails = SnapshotRails.For(Document with { Rails = WithTrain().Rails! with { Trains = null } });
+        RailsResponse rails = RailsResponse.From(RailsOf(Document with { Rails = WithTrain().Rails! with { Trains = null } }));
 
         Assert.All(rails.TrainRiskKinds, kind => Assert.Equal(
             (false, "The snapshot was read before trains were read: import the save again to check this."),
@@ -257,39 +260,39 @@ public class RailsTests
     [Trait("Rule", "BR-A27")]
     public void A_train_is_answered_with_where_it_stands_after_each_path_block_and_where_its_tail_stays()
     {
-        TrainResponse train = Assert.Single(SnapshotRails.For(WithJunction()).Trains);
+        Wire.TrainResult train = Assert.Single(RailsOf(WithJunction()).Trains);
 
-        TrainStandingResponse standing = Assert.Single(train.AfterPathBlocks);
+        Wire.TrainStandingResult standing = Assert.Single(train.AfterPathBlocks);
         Assert.Equal(("out of junction", 40), (standing.Signal, standing.Room));
-        Assert.Equal([new TrackSpanResponse("after", 0, 40)], standing.Stands);
-        Assert.Equal([new TrackSpanResponse("junction", 0, 20), new TrackSpanResponse("a", 96, 100)], standing.Tail);
+        Assert.Equal([new Wire.TrackSpanResult("after", 0, 40)], standing.Stands);
+        Assert.Equal([new Wire.TrackSpanResult("junction", 0, 20), new Wire.TrackSpanResult("a", 96, 100)], standing.Tail);
     }
 
     [Fact]
     [Trait("Rule", "BR-A27")]
     public void A_train_is_answered_with_where_it_stands_in_each_passing_lane_and_where_its_tail_stays()
     {
-        TrainResponse train = Assert.Single(SnapshotRails.For(WithPassingLane()).Trains);
+        Wire.TrainResult train = Assert.Single(RailsOf(WithPassingLane()).Trains);
 
-        TrainStandingResponse standing = Assert.Single(train.InPassingLanes);
+        Wire.TrainStandingResult standing = Assert.Single(train.InPassingLanes);
         Assert.Equal(("into the lane", 40), (standing.Signal, standing.Room));
-        Assert.Equal([new TrackSpanResponse("lane", 0, 40)], standing.Stands);
-        Assert.Equal([new TrackSpanResponse("west", 76, 100)], standing.Tail);
+        Assert.Equal([new Wire.TrackSpanResult("lane", 0, 40)], standing.Stands);
+        Assert.Equal([new Wire.TrackSpanResult("west", 76, 100)], standing.Tail);
         Assert.Equal(["vehicle 0", "vehicle 1", "vehicle 2", "vehicle 3"], standing.Vehicles.Select(vehicle => vehicle.Id));
-        TrainRiskResponse risk = Assert.Single(train.Risks, risk => risk.Kind == TrainRiskKind.DoesNotFitInPassingLane);
-        Assert.Equal((TrainRiskSite.Signal, "into the lane"), (risk.Site, risk.SitsAt));
+        Wire.TrainRiskResult risk = Assert.Single(train.Risks, risk => risk.Kind == Wire.TrainRiskKind.DoesNotFitInPassingLane);
+        Assert.Equal((Wire.TrainRiskSite.Signal, "into the lane"), (risk.Site, risk.SitsAt));
     }
 
     [Fact]
     public void A_snapshot_of_rails_read_before_trains_were_answers_no_trains()
     {
-        Assert.Empty(SnapshotRails.For(Document with { Rails = WithTrain().Rails! with { Trains = null } }).Trains);
+        Assert.Empty(RailsOf(Document with { Rails = WithTrain().Rails! with { Trains = null } }).Trains);
     }
 
     [Fact]
     public void A_snapshot_from_before_rails_were_read_answers_no_trains()
     {
-        Assert.Empty(SnapshotRails.For(Document with { Rails = null }).Trains);
+        Assert.Empty(RailsOf(Document with { Rails = null }).Trains);
     }
 
     private static SnapshotDocument WithTrain()

@@ -4,7 +4,10 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing;
 
 using SatisfactoryLedger.World.Persistence;
+using SatisfactoryLedger.World.Results;
 using SatisfactoryLedger.World.Snapshots;
+
+using Wire = SatisfactoryLedger.World.Contracts.Rails;
 
 namespace SatisfactoryLedger.World.Rails;
 
@@ -38,12 +41,14 @@ internal static class RailEndpoints
     private static async Task<Results<Ok<RailsResponse>, NotFound>> GetAsync(Guid id, WorldDbContext db, CancellationToken cancellationToken)
     {
         var snapshot = await db.LoadSnapshotAsync(id, cancellationToken);
-        return snapshot is null ? TypedResults.NotFound() : TypedResults.Ok(SnapshotRails.For(snapshot.Value.Document));
+        return snapshot is null ? TypedResults.NotFound() : TypedResults.Ok(RailsResponse.From(RailsOf(snapshot.Value.Document)));
     }
 
     private static async Task<Results<Ok<RailDesignRisksResponse>, NotFound>> GetDesignRisksAsync(Guid id, WorldDbContext db, CancellationToken cancellationToken)
     {
         var snapshot = await db.LoadSnapshotAsync(id, cancellationToken);
-        return snapshot is null ? TypedResults.NotFound() : TypedResults.Ok(SnapshotRailDesignRisks.For(snapshot.Value.Document));
+        return snapshot is null ? TypedResults.NotFound() : TypedResults.Ok(RailDesignRisksResponse.From(RailsOf(snapshot.Value.Document)));
     }
+
+    private static Wire.RailsResult RailsOf(SnapshotDocument snapshot) => Wire.RailsResult.Compute(Wire.RailsDocument.From(snapshot));
 }

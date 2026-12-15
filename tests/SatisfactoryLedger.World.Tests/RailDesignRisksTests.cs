@@ -1,11 +1,13 @@
-using SatisfactoryLedger.World.DesignRisks;
 using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.Domain.Rails;
 using SatisfactoryLedger.World.Rails;
 using SatisfactoryLedger.World.SaveFile;
 using SatisfactoryLedger.World.Snapshots;
 
+using static SatisfactoryLedger.World.Tests.TestRails;
 using static SatisfactoryLedger.World.Tests.TestWorldSnapshot;
+
+using Wire = SatisfactoryLedger.World.Contracts.Rails;
 
 namespace SatisfactoryLedger.World.Tests;
 
@@ -15,10 +17,10 @@ public class RailDesignRisksTests
     [Fact]
     public void A_dead_end_is_answered_at_its_track_end_in_metres_with_the_track_to_highlight_and_whether_its_network_is_unused()
     {
-        RailDesignRiskResponse risk = Assert.Single(SnapshotRailDesignRisks.For(WithADeadEnd()).Risks);
+        Wire.RailDesignRiskResult risk = Assert.Single(RailsOf(WithADeadEnd()).RailDesignRisks);
 
         Assert.Equal(
-            (RailDesignRiskKind.DeadEnd, RailRiskSite.TrackEnd, "side", 120.0, 0.0, true),
+            (Wire.RailDesignRiskKind.DeadEnd, Wire.RailRiskSite.TrackEnd, "side", 120.0, 0.0, true),
             (risk.Kind, risk.Site, risk.SitsAt, risk.Position?.X, risk.Position?.Y, risk.Unused));
         Assert.Equal(["side"], risk.Tracks);
     }
@@ -26,16 +28,16 @@ public class RailDesignRisksTests
     [Fact]
     public void Track_ends_not_joined_are_answered_with_the_gap_in_metres()
     {
-        RailDesignRiskResponse risk = Assert.Single(SnapshotRailDesignRisks.For(WithEndsNotJoined()).Risks);
+        Wire.RailDesignRiskResult risk = Assert.Single(RailsOf(WithEndsNotJoined()).RailDesignRisks);
 
-        Assert.Equal(RailDesignRiskKind.TrackEndsNotJoined, risk.Kind);
-        Assert.Equal([new DesignRiskNumber("gap", 0.5, "m")], risk.Numbers);
+        Assert.Equal(Wire.RailDesignRiskKind.TrackEndsNotJoined, risk.Kind);
+        Assert.Equal([new Wire.RiskNumberResult("gap", 0.5, "m")], risk.Numbers);
     }
 
     [Fact]
     public void Every_kind_is_answered_in_order_with_its_title_summary_source_its_link_and_order()
     {
-        IReadOnlyList<RailDesignRiskKindResponse> kinds = SnapshotRailDesignRisks.For(WithADeadEnd()).Kinds;
+        IReadOnlyList<RailDesignRiskKindResponse> kinds = RailDesignRisksResponse.From(RailsOf(WithADeadEnd())).Kinds;
 
         Assert.Equal(RailDesignRiskKinds.InOrder, kinds.Select(kind => kind.Kind));
         RailDesignRiskKindResponse deadEnd = kinds.Single(kind => kind.Kind == RailDesignRiskKind.DeadEnd);
@@ -49,7 +51,7 @@ public class RailDesignRisksTests
     [Fact]
     public void A_snapshot_from_before_rails_were_read_answers_every_kind_not_checked_with_its_reason()
     {
-        RailDesignRisksResponse report = SnapshotRailDesignRisks.For(Document with { Rails = null });
+        RailDesignRisksResponse report = RailDesignRisksResponse.From(RailsOf(Document with { Rails = null }));
 
         Assert.Empty(report.Risks);
         Assert.All(report.Kinds, kind => Assert.Equal(
@@ -60,9 +62,9 @@ public class RailDesignRisksTests
     [Fact]
     public void A_signal_error_is_answered_with_the_signals_into_its_block_to_draw_red()
     {
-        RailDesignRiskResponse risk = Assert.Single(SnapshotRailDesignRisks.For(WithNoExitSignal()).Risks);
+        Wire.RailDesignRiskResult risk = Assert.Single(RailsOf(WithNoExitSignal()).RailDesignRisks);
 
-        Assert.Equal((RailDesignRiskKind.NoExitSignal, RailRiskSite.Block, "signal", 50.0), (risk.Kind, risk.Site, risk.SitsAt, risk.Position?.X));
+        Assert.Equal((Wire.RailDesignRiskKind.NoExitSignal, Wire.RailRiskSite.Block, "signal", 50.0), (risk.Kind, risk.Site, risk.SitsAt, risk.Position?.X));
         Assert.Equal(["beyond"], risk.Tracks);
         Assert.Equal(["signal", "signal 2"], risk.SignalsInError);
     }
@@ -70,7 +72,7 @@ public class RailDesignRisksTests
     [Fact]
     public void Risks_that_are_no_signal_errors_have_no_signals_to_draw_red()
     {
-        RailDesignRiskResponse risk = Assert.Single(SnapshotRailDesignRisks.For(WithADeadEnd()).Risks);
+        Wire.RailDesignRiskResult risk = Assert.Single(RailsOf(WithADeadEnd()).RailDesignRisks);
 
         Assert.Empty(risk.SignalsInError);
     }
@@ -78,10 +80,10 @@ public class RailDesignRisksTests
     [Fact]
     public void A_dead_end_station_is_answered_with_the_one_headed_trains_that_stop_there()
     {
-        RailDesignRiskResponse risk = Assert.Single(SnapshotRailDesignRisks.For(WithADeadEndStation()).Risks);
+        Wire.RailDesignRiskResult risk = Assert.Single(RailsOf(WithADeadEndStation()).RailDesignRisks);
 
         Assert.Equal(
-            (RailDesignRiskKind.DeadEndStation, RailRiskSite.Station, "copper hill", 100.0),
+            (Wire.RailDesignRiskKind.DeadEndStation, Wire.RailRiskSite.Station, "copper hill", 100.0),
             (risk.Kind, risk.Site, risk.SitsAt, risk.Position?.X));
         Assert.Equal(["Coal Express"], risk.Trains);
     }
@@ -90,14 +92,14 @@ public class RailDesignRisksTests
     public void The_test_worlds_train_stations_are_reached_through_their_platforms()
     {
         Assert.DoesNotContain(
-            SnapshotRailDesignRisks.For(Document).Risks.Concat(SnapshotRailDesignRisks.For(PipeTestWorld.Document).Risks),
-            risk => risk.Kind == RailDesignRiskKind.StationReachedOnlyBackwards);
+            RailsOf(Document).RailDesignRisks.Concat(RailsOf(PipeTestWorld.Document).RailDesignRisks),
+            risk => risk.Kind == Wire.RailDesignRiskKind.StationReachedOnlyBackwards);
     }
 
     [Fact]
     public void Risks_that_are_not_about_stations_name_no_trains()
     {
-        Assert.Empty(Assert.Single(SnapshotRailDesignRisks.For(WithADeadEnd()).Risks).Trains);
+        Assert.Empty(Assert.Single(RailsOf(WithADeadEnd()).RailDesignRisks).Trains);
     }
 
     [Fact]
@@ -108,7 +110,7 @@ public class RailDesignRisksTests
             Signals = [new Signal(BuildableId.Of("lost"), SignalKind.Block, [new TrackEnd(BuildableId.Of("removed"), 1)], [new TrackEnd(BuildableId.Of("removed too"), 0)], IsTwoWay: false)],
         });
 
-        RailDesignRiskResponse risk = Assert.Single(SnapshotRailDesignRisks.For(snapshot).Risks, risk => risk.Kind == RailDesignRiskKind.SignalOnNoTrack);
+        Wire.RailDesignRiskResult risk = Assert.Single(RailsOf(snapshot).RailDesignRisks, risk => risk.Kind == Wire.RailDesignRiskKind.SignalOnNoTrack);
 
         Assert.Equal(("lost", null), (risk.SitsAt, risk.Position));
         Assert.Empty(risk.Tracks);
@@ -122,7 +124,7 @@ public class RailDesignRisksTests
             Signals = [new Signal(BuildableId.Of("lost"), SignalKind.Block, [], [], IsTwoWay: false) { StandsAt = new PointInMetres(300, -20.5, 5) }],
         });
 
-        RailDesignRiskResponse risk = Assert.Single(SnapshotRailDesignRisks.For(snapshot).Risks, risk => risk.Kind == RailDesignRiskKind.SignalOnNoTrack);
+        Wire.RailDesignRiskResult risk = Assert.Single(RailsOf(snapshot).RailDesignRisks, risk => risk.Kind == Wire.RailDesignRiskKind.SignalOnNoTrack);
 
         Assert.Equal((300.0, -20.5, 5.0), (risk.Position?.X, risk.Position?.Y, risk.Position?.Z));
     }

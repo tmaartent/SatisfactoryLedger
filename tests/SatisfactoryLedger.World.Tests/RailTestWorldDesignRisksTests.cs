@@ -1,6 +1,6 @@
-using SatisfactoryLedger.World.Domain.Rails;
-using SatisfactoryLedger.World.Rails;
-using SatisfactoryLedger.World.Snapshots;
+using static SatisfactoryLedger.World.Tests.TestRails;
+
+using Wire = SatisfactoryLedger.World.Contracts.Rails;
 
 namespace SatisfactoryLedger.World.Tests;
 
@@ -13,15 +13,15 @@ public class RailTestWorldDesignRisksTests
 
     private const string A8Wrong = "A8 Wrong. This is the closest they get without snapping";
 
-    private static readonly RailDesignRisksResponse Report = SnapshotRailDesignRisks.For(RailTestWorld.Document);
+    private static readonly IReadOnlyList<Wire.RailDesignRiskResult> Risks = RailsOf(RailTestWorld.Document).RailDesignRisks;
 
-    private static readonly RailDesignRiskKind[] GameErrors =
+    private static readonly Wire.RailDesignRiskKind[] GameErrors =
     [
-        RailDesignRiskKind.NoExitSignal,
-        RailDesignRiskKind.SignalLoopsIntoItself,
-        RailDesignRiskKind.MixedEntrySignals,
-        RailDesignRiskKind.StationInAPathBlock,
-        RailDesignRiskKind.SignalOnNoTrack,
+        Wire.RailDesignRiskKind.NoExitSignal,
+        Wire.RailDesignRiskKind.SignalLoopsIntoItself,
+        Wire.RailDesignRiskKind.MixedEntrySignals,
+        Wire.RailDesignRiskKind.StationInAPathBlock,
+        Wire.RailDesignRiskKind.SignalOnNoTrack,
     ];
 
     public static TheoryData<string, string> RisksPerSign => new()
@@ -102,8 +102,8 @@ public class RailTestWorldDesignRisksTests
     [Fact]
     public void A_terminus_has_no_exit_signal_with_or_without_a_station()
     {
-        Assert.Single(RiskGroupsOn(A2Wrong), group => group.Key == RailDesignRiskKind.NoExitSignal);
-        Assert.Single(RiskGroupsOn(A2Right), group => group.Key == RailDesignRiskKind.NoExitSignal);
+        Assert.Single(RiskGroupsOn(A2Wrong), group => group.Key == Wire.RailDesignRiskKind.NoExitSignal);
+        Assert.Single(RiskGroupsOn(A2Right), group => group.Key == Wire.RailDesignRiskKind.NoExitSignal);
     }
 
     [Theory]
@@ -111,22 +111,22 @@ public class RailTestWorldDesignRisksTests
     [InlineData("A8 Right")]
     public void Track_ends_the_game_snaps_together_are_not_reported_as_unjoined(string sign)
     {
-        Assert.DoesNotContain(RiskGroupsOn(sign), group => group.Key == RailDesignRiskKind.TrackEndsNotJoined);
+        Assert.DoesNotContain(RiskGroupsOn(sign), group => group.Key == Wire.RailDesignRiskKind.TrackEndsNotJoined);
     }
 
     [Fact]
     public void A_signal_left_where_its_track_was_removed_is_a_risk_at_the_sign()
     {
-        RailDesignRiskResponse risk = Assert.Single(Report.Risks, risk => risk.Kind == RailDesignRiskKind.SignalOnNoTrack && risk.Position is { } at && RailTestWorld.IsWithinReachOf("A6 Wrong", at.X, at.Y));
+        Wire.RailDesignRiskResult risk = Assert.Single(Risks, risk => risk.Kind == Wire.RailDesignRiskKind.SignalOnNoTrack && risk.Position is { } at && RailTestWorld.IsWithinReachOf("A6 Wrong", at.X, at.Y));
 
         Assert.Single(risk.SignalsInError);
     }
 
-    private static IEnumerable<IGrouping<RailDesignRiskKind, RailDesignRiskResponse>> RiskGroupsOn(string sign)
+    private static IEnumerable<IGrouping<Wire.RailDesignRiskKind, Wire.RailDesignRiskResult>> RiskGroupsOn(string sign)
     {
         HashSet<string> tracks = RailTestWorld.Network(sign).Tracks.Select(track => track.Id.Id).ToHashSet();
 
-        return Report.Risks
+        return Risks
             .Where(risk => risk.Tracks.Any(tracks.Contains) || tracks.Contains(risk.SitsAt))
             .GroupBy(risk => risk.Kind);
     }

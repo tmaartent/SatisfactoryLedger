@@ -6,4 +6,8 @@
     <ProjectReference Include="..\SatisfactoryLedger.World.Contracts\SatisfactoryLedger.World.Contracts.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="SatisfactoryLedger.World.Tests" />
+  </ItemGroup>
+
 </Project>
