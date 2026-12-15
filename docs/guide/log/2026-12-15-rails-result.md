@@ -27,7 +27,7 @@
 - **The result stores only what isn't static:** the reasons a kind wasn't checked, not each kind's title, summary, source and order; those come from the domain's kind tables when answering, so rewording a title needs no new version. A train's risk count and a design-risk kind's count are counted when answering too.
 - **Enums map by name** (`SameKind.As<T>()`, guarded by `RailKindsTests`) rather than one `switch` per enum and direction, which would be about 90 arms.
 - **The rails answer now works out the rail design risks too**, and the rail-design-risks answer the train risks: one computation gives both. Each answer is slower on a big world until #313 stores the result (worked out once per snapshot).
-- **A second copy of `NumberOf`** (a design-risk number as name, value, unit) sits in `RailResults`, next to `SnapshotDesignRisks.NumberOf` in the pipe code, which #312 changes in parallel. It moves home when #312 merges: one copy in `World.Results`, and one `RiskNumberResult` for pipes and rails.
+- **One design-risk number for pipes and rails:** after merging #312, the rail risks' numbers are `Contracts.Pipes.DesignRiskNumberDocument`, made by `PipeResults.NumberOf` and answered through `DesignRiskNumber.From`. The rails' own copy (`RiskNumberResult` and its `NumberOf`) and #312's leftover `SnapshotDesignRisks` were deleted. The rails contracts therefore use a type from the pipes namespace.
 - **No `ToJson`/`FromJson` yet** on the two documents: nothing calls them until #313 sends them over HTTP and stores them.
 
 ## .NET notes

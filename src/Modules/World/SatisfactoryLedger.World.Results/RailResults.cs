@@ -2,7 +2,6 @@ using SatisfactoryLedger.World.Contracts.Rails;
 using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.Domain.Rails;
 
-using Rules = SatisfactoryLedger.World.Domain;
 using Wire = SatisfactoryLedger.World.Contracts.Rails;
 
 namespace SatisfactoryLedger.World.Results;
@@ -134,7 +133,7 @@ public static class RailResults
         risk.SitsAt.Id,
         [.. risk.Tracks.Select(track => track.Id)],
         PositionOf(risk.Place),
-        [.. risk.Numbers.Select(NumberOf)],
+        [.. risk.Numbers.Select(PipeResults.NumberOf)],
         [.. risk.HeldUp.Select(train => train.Id)]);
 
     private static RailDesignRiskResult RiskOf(RailDesignRisk risk) => new(
@@ -144,7 +143,7 @@ public static class RailResults
         [.. risk.Tracks.Select(track => track.Id)],
         [.. risk.SignalsInError.Select(signal => signal.Id)],
         PositionOf(risk.Place),
-        [.. risk.Numbers.Select(NumberOf)],
+        [.. risk.Numbers.Select(PipeResults.NumberOf)],
         risk.Unused,
         risk.Trains,
         [.. risk.Signals.Select(signal => signal.Id)]);
@@ -170,14 +169,6 @@ public static class RailResults
         Math.Round(span.ToMetres, DecimalsOfACentimetre));
 
     private static StopResult StopAt(TrainStation station) => new(station.Id.Id, station.Name);
-
-    private static RiskNumberResult NumberOf(Rules.Pipes.DesignRiskNumber number) => number switch
-    {
-        { PerMinute: { } rate } => new RiskNumberResult(number.Name, rate.ToDouble(), "m³/min"),
-        { Count: { } count } => new RiskNumberResult(number.Name, count, count == 1 ? "piece" : "pieces"),
-        { Metres: { } metres } => new RiskNumberResult(number.Name, Math.Round(metres, 1), "m"),
-        _ => throw new ArgumentOutOfRangeException(nameof(number), number, "A number with neither a rate nor a count."),
-    };
 
     private static PointResult? PositionOf(PointInMetres? place) => place is { } at ? Answered(at) : null;
 

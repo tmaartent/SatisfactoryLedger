@@ -83,7 +83,7 @@ internal static class RailsResultToResponse
         risk.SitsAt,
         risk.Tracks,
         DesignRiskPositionOf(risk.Position),
-        [.. risk.Numbers.Select(NumberOf)],
+        [.. risk.Numbers.Select(DesignRiskNumber.From)],
         risk.HeldUp);
 
     private static TrainStandingResponse StandingOf(Wire.TrainStandingResult standing) => new(
@@ -98,8 +98,6 @@ internal static class RailsResultToResponse
     private static VehicleResponse VehicleOf(Wire.VehicleDocument vehicle) => new(vehicle.Id, vehicle.Kind.As<VehicleKind>(), vehicle.FacesBackwards);
 
     private static StopResponse StopOf(Wire.StopResult stop) => new(stop.Station, stop.Name);
-
-    internal static DesignRiskNumber NumberOf(Wire.RiskNumberResult number) => new(number.Name, number.Value, number.Unit);
 
     internal static DesignRiskPosition? DesignRiskPositionOf(Wire.PointResult? place) => place is { } at ? new DesignRiskPosition(at.X, at.Y, at.Z) : null;
 

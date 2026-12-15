@@ -1,3 +1,4 @@
+using SatisfactoryLedger.World.Contracts.Pipes;
 using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.Domain.Rails;
 using SatisfactoryLedger.World.Rails;
@@ -31,7 +32,7 @@ public class RailDesignRisksTests
         Wire.RailDesignRiskResult risk = Assert.Single(RailsOf(WithEndsNotJoined()).RailDesignRisks);
 
         Assert.Equal(Wire.RailDesignRiskKind.TrackEndsNotJoined, risk.Kind);
-        Assert.Equal([new Wire.RiskNumberResult("gap", 0.5, "m")], risk.Numbers);
+        Assert.Equal([new DesignRiskNumberDocument("gap", 0.5, "m")], risk.Numbers);
     }
 
     [Fact]

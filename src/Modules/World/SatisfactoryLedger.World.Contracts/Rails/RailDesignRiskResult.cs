@@ -1,3 +1,5 @@
+using SatisfactoryLedger.World.Contracts.Pipes;
+
 namespace SatisfactoryLedger.World.Contracts.Rails;
 
 public sealed record RailDesignRiskResult(
@@ -7,7 +9,7 @@ public sealed record RailDesignRiskResult(
     IReadOnlyList<string> Tracks,
     IReadOnlyList<string> SignalsInError,
     PointResult? Position,
-    IReadOnlyList<RiskNumberResult> Numbers,
+    IReadOnlyList<DesignRiskNumberDocument> Numbers,
     bool Unused,
     IReadOnlyList<string> Trains,
     IReadOnlyList<string> Signals);

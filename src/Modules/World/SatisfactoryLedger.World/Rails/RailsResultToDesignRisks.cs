@@ -1,3 +1,4 @@
+using SatisfactoryLedger.World.DesignRisks;
 using SatisfactoryLedger.World.Domain.Rails;
 using SatisfactoryLedger.World.Results;
 
@@ -21,7 +22,7 @@ internal static class RailsResultToDesignRisks
                         risk.Tracks,
                         risk.SignalsInError,
                         RailsResultToResponse.DesignRiskPositionOf(risk.Position),
-                        [.. risk.Numbers.Select(RailsResultToResponse.NumberOf)],
+                        [.. risk.Numbers.Select(DesignRiskNumber.From)],
                         risk.Unused,
                         risk.Trains,
                         risk.Signals)),
