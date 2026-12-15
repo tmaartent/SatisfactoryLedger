@@ -12,7 +12,7 @@ root=$(git rev-parse --show-toplevel)
 shots="$root/web/e2e/evidence"
 
 git fetch -q origin
-names=$( { printf '%s\n' "$@"; git diff origin/main...HEAD -- "$root/web/e2e" | grep -E "^\+.*evidence\(page, '" | sed -E "s/.*evidence\(page, '([^']+)'.*/\1/"; } | grep -v '^$' | sort -u)
+names=$( { printf '%s\n' "$@"; git diff origin/main...HEAD -- "$root/web/e2e" | { grep -E "^\+.*evidence\(page, '" || true; } | sed -E "s/.*evidence\(page, '([^']+)'.*/\1/"; } | grep -v '^$' | sort -u)
 [ -n "$names" ] || { echo "this PR adds no evidence() call under web/e2e; name the screenshots to publish" >&2; exit 1; }
 for name in $names; do
   [ -n "$(find "$shots" -name "$name.png" 2> /dev/null)" ] || { echo "no screenshot $name.png in $shots: run check.sh e2e first" >&2; exit 1; }
