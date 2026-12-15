@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Net;
 
 using SatisfactoryLedger.World.Contracts.Analysis;
 using SatisfactoryLedger.World.Contracts.Pipes;
@@ -50,7 +51,18 @@ public static partial class SnapshotImportedHandler
         ILogger logger)
         where TDocument : class
     {
-        TDocument? document = await fetch();
+        TDocument? document;
+        try
+        {
+            document = await fetch();
+        }
+        catch (Exception e) when (!IsPassing(e))
+        {
+            LogFailed(logger, e, kind, snapshotId);
+            await storeFailure($"Its document couldn't be fetched from World: {e.Message}");
+            return;
+        }
+
         if (document is null)
         {
             return;
@@ -71,6 +83,9 @@ public static partial class SnapshotImportedHandler
 
         await store(new WorkedOut<TResult>(watch.Elapsed, result));
     }
+
+    private static bool IsPassing(Exception e) => e is OperationCanceledException or OutOfMemoryException
+        or HttpRequestException { StatusCode: null or HttpStatusCode.RequestTimeout or HttpStatusCode.TooManyRequests or HttpStatusCode.BadGateway or HttpStatusCode.ServiceUnavailable or HttpStatusCode.GatewayTimeout };
 
     [LoggerMessage(Level = LogLevel.Error, Message = "The {Kind} of snapshot {SnapshotId} failed")]
     private static partial void LogFailed(ILogger logger, Exception exception, string kind, Guid snapshotId);
