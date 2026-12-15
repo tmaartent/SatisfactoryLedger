@@ -24,7 +24,7 @@ The owner wants a proposal for where the world's factories would best stand, so 
 
 ## Consequences
 - Two messages, two queues, one service. Arrangements and analyses don't wait on each other: each queue is handled one message at a time.
-- A run whose message is lost stays pending; there's no requeue at startup as there is for analyses (ADR-0017).
+- A run whose message is lost stays pending; there's no requeue at startup as there is for analyses (ADR-0017). *Replaced by the amendment of 2026-12-16 (issue #89).*
 - The proposal depends on the snapshot's analysis for its weights: a run can only be requested once that's ready.
 
 ## Amendment 2026-11-23: opened from the map with ctrl and drag
@@ -60,3 +60,9 @@ Decided by the owner (step 109): the run's belt floor in 3D was a pop-up over th
 - **A hint for either input**, as the area's: "Drag to look, pinch to zoom, two-finger drag to move" on a touch screen.
 - **Every line's end outside the arranged factories has a mark** (asked 2026-11-25, after step 108's lines from machines ended in nothing in 3D), on the map and in 3D: a miner's or extractor's drum, as before; a station or drone port the map's dark dot, now in 3D too and saying what it is; a machine of a factory outside the area a dot in **that factory's colour**, named "Caterium Ingots · factory outside the area"; machines no factory owns a **grey dot**, named **"Undefined factory"** (`nodeMark`). Whose a machine is comes from the factories the page traces already (`machineOwners`); the API is unchanged.
 - **On a screen higher than wide** the camera stands as much further back as the screen is narrower (`floorDistance`), as the area's 3D view does (`framingDistance`). The scene's background is the site's surface colour, as the area's. The floor is half see-through and hides nothing behind it, so seen from below it doesn't hide the scene (asked 2026-11-25).
+
+## Amendment 2026-12-16: a run ends within its time, and a restart doesn't strand it
+Decided by the owner (issue #89, `/grill-with-docs`). A run of the whole world (72 factories) stayed pending for 40 minutes on a 60-second setting, and still after a restart: the limit bounded each of the 3 placement tries alone, the belt routing after each had none, a handler timeout or a failed problem fetch never reported a failure, and nothing re-queued a pending run.
+- **The solver time is what the whole run may take:** the search and the belt routing, the placement tries sharing it rather than each getting all of it. Making the problem and storing the result come on top, under a fixed cap, so a run is decided within its solver time plus that cap.
+- **Every way a run ends without an arrangement fails it with the reason**, the handler's timeout and a failed problem fetch included, so *pending* means only that it's being computed. When time runs out with an arrangement found, the run is ready with the best found in time, as before.
+- **A pending run is computed again at startup, once**, as snapshot analyses are (ADR-0017). A run a second restart catches too fails as *interrupted twice*, so a run that brings the service down can't do so after every restart.
