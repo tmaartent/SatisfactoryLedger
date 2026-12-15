@@ -2,6 +2,8 @@ namespace SatisfactoryLedger.World.Domain.Rails;
 
 internal sealed class JunctionTraffic
 {
+    private const double CoveredWithin = 1;
+
     private readonly RailLayout layout;
 
     private readonly Dictionary<BuildableId, Track> byId;
@@ -26,10 +28,34 @@ internal sealed class JunctionTraffic
 
     private bool TailIsInTheWay(Train train, TrainStanding standing)
     {
-        List<Track> tail = [.. standing.Tail.Select(span => byId[span.Track]).Where(track => layout.BlockOf(track).IsPathBlock)];
+        List<TrackSpan> inPathBlocks = [.. standing.Tail.Where(span => layout.BlockOf(byId[span.Track]).IsPathBlock)];
+        List<Track> tail = [.. inPathBlocks.Select(span => byId[span.Track])];
+        HashSet<Track> ownRoute = routes.First(route => route.Train.Id == train.Id).Tracks;
+        HashSet<Track> otherBranches = [.. inPathBlocks.SelectMany(BranchesAtSwitchesUnder).Where(branch => !ownRoute.Contains(branch))];
         return OthersThan(train)
             .Where(tracks => !tracks.Overlaps(standing.Room))
-            .Any(tracks => tail.Any(inTail => tracks.Contains(inTail) || tracks.Overlaps(CrossersOf(inTail))));
+            .Any(tracks => tracks.Overlaps(otherBranches) || tail.Any(inTail => tracks.Contains(inTail) || tracks.Overlaps(CrossersOf(inTail))));
+    }
+
+    private IEnumerable<Track> BranchesAtSwitchesUnder(TrackSpan span)
+    {
+        double rear = Math.Min(span.FromMetres, span.ToMetres);
+        double front = Math.Max(span.FromMetres, span.ToMetres);
+        IEnumerable<TrackEnd> covered = TrackEnd.BothOf(span.Track)
+            .Where(end => end.Index == 0 ? rear <= CoveredWithin : front >= byId[span.Track].LengthMetres - CoveredWithin);
+        foreach (TrackEnd end in covered)
+        {
+            List<TrackEnd> across = [.. layout.JoinedTo(end)];
+            HashSet<BuildableId> atPoint = [.. across.Select(joined => joined.Track), .. across.SelectMany(layout.JoinedTo).Select(joined => joined.Track)];
+            atPoint.Remove(span.Track);
+            if (atPoint.Count >= 2)
+            {
+                foreach (BuildableId branch in atPoint.Where(byId.ContainsKey))
+                {
+                    yield return byId[branch];
+                }
+            }
+        }
     }
 
     private HashSet<Track> CrossersOf(Track track)
