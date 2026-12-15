@@ -78,4 +78,23 @@ The code review of spec #310 found three bugs and some duplication.
 
 ## The owner's world
 
-The counts per kind before and after (`owner-counts.sh`): to be filled in.
+On a copy of "Desert Start Cleaned" (`Desert Start Cleaned_autosave_0.sav`, 2026-12-15), imported into the test database: the counts per kind (`owner-counts.sh`) on `origin/main` and on the integration branch after #314 are the same, line for line (`diff` finds no difference).
+
+| Kind | Before (`main`) | After (this branch) |
+|---|---|---|
+| `pumpWithoutPower` | 4 (unconnected 0) | 4 (unconnected 0) |
+| `pumpBuiltBackwards` | 0 (unconnected 0) | 0 (unconnected 0) |
+| `valveBuiltBackwards` | 0 (unconnected 0) | 0 (unconnected 0) |
+| `buffersInARow` | 24 (unconnected 22) | 24 (unconnected 22) |
+| `splitWithAnUnlimitedBranch` | 8 (unconnected 8) | 8 (unconnected 8) |
+| `nearTheLimit` | 3 (unconnected 0) | 3 (unconnected 0) |
+| `shortOfHeadLift` | 1 (unconnected 0) | 1 (unconnected 0) |
+| `bufferTooHighToFill` | 0 (unconnected 0) | 0 (unconnected 0) |
+| `fullLineWithNoLoopBack` | 18 (unconnected 0) | 18 (unconnected 0) |
+| `feedPipeBelowTheInput` | 12 (unconnected 12) | 12 (unconnected 12) |
+| `bufferOnAGasLine` | 7 (unconnected 4) | 7 (unconnected 4) |
+| `secondaryOutputNotAtTheBottom` | 0 (unconnected 0) | 0 (unconnected 0) |
+| `secondaryOutputFedBack` | 0 (unconnected 0) | 0 (unconnected 0) |
+| `machinesPastAHeapServedLast` | 37 (unconnected 0) | 37 (unconnected 0) |
+| `pumpThatLiftsNothing` | 99 (unconnected 0) | 99 (unconnected 0) |
+| `pumpOnAGasLine` | 3 (unconnected 0) | 3 (unconnected 0) |
