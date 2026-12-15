@@ -18,7 +18,7 @@ public class ArrangementDocumentsTests
             Together: 0,
             Seconds: 5);
 
-        ArrangementProposalDocument proposal = ArrangementDocuments.Solve(problem);
+        ArrangementProposalDocument proposal = ArrangementDocuments.Solve(problem, TestContext.Current.CancellationToken);
 
         Assert.Equal(["plates", "smelting"], proposal.Places.Keys.Order(StringComparer.Ordinal));
         Assert.Equal(ArrangementQuality.Optimal, proposal.Quality);
@@ -39,7 +39,7 @@ public class ArrangementDocumentsTests
             Seconds: 5,
             Floor: new BeltFloorDocument(SquaresPerPlotX: 10, SquaresPerPlotY: 10, RoadSquaresX: 4, RoadSquaresY: 4, Levels: 16));
 
-        ArrangementProposalDocument proposal = ArrangementDocuments.Solve(problem);
+        ArrangementProposalDocument proposal = ArrangementDocuments.Solve(problem, TestContext.Current.CancellationToken);
 
         Assert.Equal(2, proposal.Belts?.Count);
         Assert.Empty(proposal.Unrouted ?? [new ArrangementLinkDocument("?", "?", 0)]);
@@ -60,7 +60,7 @@ public class ArrangementDocumentsTests
             Seconds: 5,
             Floor: new BeltFloorDocument(SquaresPerPlotX: 10, SquaresPerPlotY: 10, RoadSquaresX: 4, RoadSquaresY: 4, Levels: 16));
 
-        ArrangementProposalDocument proposal = ArrangementDocuments.Solve(problem);
+        ArrangementProposalDocument proposal = ArrangementDocuments.Solve(problem, TestContext.Current.CancellationToken);
 
         Assert.Equal(1, proposal.Placements);
         Assert.All(proposal.Belts!, belt => Assert.Empty(belt.LastResortCrossings!));
@@ -80,7 +80,7 @@ public class ArrangementDocumentsTests
             Seconds: 5,
             Floor: new BeltFloorDocument(SquaresPerPlotX: 1, SquaresPerPlotY: 1, RoadSquaresX: 0, RoadSquaresY: 0, Levels: 1));
 
-        ArrangementProposalDocument proposal = ArrangementDocuments.Solve(problem);
+        ArrangementProposalDocument proposal = ArrangementDocuments.Solve(problem, TestContext.Current.CancellationToken);
 
         Assert.Equal(3, proposal.Placements);
         Assert.Equal(1, proposal.Unrouted!.Sum(link => link.Belts + link.Pipes));
@@ -111,11 +111,38 @@ public class ArrangementDocumentsTests
             Floor: new BeltFloorDocument(SquaresPerPlotX: 1, SquaresPerPlotY: 1, RoadSquaresX: 0, RoadSquaresY: 0, Levels: 16),
             Spots: spots);
 
-        ArrangementProposalDocument proposal = ArrangementDocuments.Solve(problem);
+        ArrangementProposalDocument proposal = ArrangementDocuments.Solve(problem, TestContext.Current.CancellationToken);
 
         Assert.Equal(3, proposal.Placements);
         Assert.Empty(proposal.Unrouted!);
         Assert.Equal(1, proposal.Belts!.Sum(belt => belt.LastResortCrossings!.Count));
+    }
+
+    [Fact]
+    public void The_whole_solve_ends_within_its_solver_time_and_keeps_the_best_found_in_time()
+    {
+        const int Count = 24;
+        List<ArrangedFactoryDocument> factories = [.. Enumerable.Range(0, Count).Select(number =>
+            new ArrangedFactoryDocument($"f{number}", new GridRectangleDocument(number * 37 % 56, number * 53 % 56, 1 + (number % 3), 1 + (number * 7 % 3))))];
+        List<ArrangementLinkDocument> links = [.. Enumerable.Range(0, Count).SelectMany(number =>
+            Enumerable.Range(1, 2).Select(step => new ArrangementLinkDocument($"f{number}", $"f{(number + (step * 7)) % Count}", 1)))];
+        var problem = new ArrangementProblemDocument(
+            factories,
+            [],
+            links,
+            new GridRectangleDocument(0, 0, 60, 60),
+            GapX: 0,
+            GapY: 0,
+            Together: 0,
+            Seconds: 2,
+            Floor: new BeltFloorDocument(SquaresPerPlotX: 1, SquaresPerPlotY: 1, RoadSquaresX: 0, RoadSquaresY: 0, Levels: 1));
+
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        ArrangementProposalDocument proposal = ArrangementDocuments.Solve(problem, TestContext.Current.CancellationToken);
+        watch.Stop();
+
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(3.5), $"took {watch.Elapsed}");
+        Assert.Equal(Count, proposal.Places.Count);
     }
 
     [Fact]
@@ -132,10 +159,44 @@ public class ArrangementDocumentsTests
             Seconds: 5,
             Floor: new BeltFloorDocument(SquaresPerPlotX: 10, SquaresPerPlotY: 10, RoadSquaresX: 4, RoadSquaresY: 4, Levels: 16));
 
-        ArrangementProposalDocument proposal = ArrangementDocuments.Solve(problem);
+        ArrangementProposalDocument proposal = ArrangementDocuments.Solve(problem, TestContext.Current.CancellationToken);
 
         Assert.Equal((ArrangementQuality.NotFound, 0), (proposal.Quality, proposal.Places.Count));
         Assert.Null(proposal.Belts);
+    }
+
+    [Fact]
+    public void A_problem_whose_factories_cannot_fit_says_no_layout_exists()
+    {
+        var problem = new ArrangementProblemDocument(
+            [new ArrangedFactoryDocument("smelting", new GridRectangleDocument(0, 0, 1, 1)), new ArrangedFactoryDocument("plates", new GridRectangleDocument(0, 0, 1, 1))],
+            [],
+            [],
+            new GridRectangleDocument(0, 0, 1, 1),
+            GapX: 0,
+            GapY: 0,
+            Together: 0,
+            Seconds: 5);
+
+        ArrangementProposalDocument proposal = ArrangementDocuments.Solve(problem, TestContext.Current.CancellationToken);
+
+        Assert.StartsWith("No layout exists", proposal.NotFoundReason, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_solve_its_caller_stops_ends_at_once_without_a_proposal()
+    {
+        var problem = new ArrangementProblemDocument(
+            [new ArrangedFactoryDocument("smelting", new GridRectangleDocument(0, 0, 1, 1)), new ArrangedFactoryDocument("plates", new GridRectangleDocument(5, 5, 1, 1))],
+            [],
+            [new ArrangementLinkDocument("smelting", "plates", 1)],
+            new GridRectangleDocument(0, 0, 6, 6),
+            GapX: 0,
+            GapY: 0,
+            Together: 0,
+            Seconds: 5);
+
+        Assert.Throws<OperationCanceledException>(() => ArrangementDocuments.Solve(problem, new CancellationToken(canceled: true)));
     }
 
     [Fact]
@@ -152,7 +213,7 @@ public class ArrangementDocumentsTests
             Seconds: 5,
             Floor: new BeltFloorDocument(SquaresPerPlotX: 10, SquaresPerPlotY: 10, RoadSquaresX: 4, RoadSquaresY: 4, Levels: 16));
 
-        RoutedBeltDocument belt = Assert.Single(ArrangementDocuments.Solve(problem).Belts!);
+        RoutedBeltDocument belt = Assert.Single(ArrangementDocuments.Solve(problem, TestContext.Current.CancellationToken).Belts!);
 
         Assert.Equal(belt.Corners.Count - 1, belt.Levels?.Count);
         Assert.Empty(belt.Lifts!);
@@ -172,7 +233,7 @@ public class ArrangementDocumentsTests
             Seconds: 5,
             Floor: new BeltFloorDocument(SquaresPerPlotX: 10, SquaresPerPlotY: 10, RoadSquaresX: 4, RoadSquaresY: 4, Levels: 16));
 
-        IReadOnlyList<RoutedBeltDocument> belts = ArrangementDocuments.Solve(problem).Belts!;
+        IReadOnlyList<RoutedBeltDocument> belts = ArrangementDocuments.Solve(problem, TestContext.Current.CancellationToken).Belts!;
 
         Assert.Equal([1200.0, 300.0], belts.OrderBy(belt => belt.Index).Select(belt => belt.Load?.PerMinute));
     }
@@ -205,7 +266,7 @@ public class ArrangementDocumentsTests
                     [new SupplyEndDocument("first", 300), new SupplyEndDocument("second", 300), new SupplyEndDocument("third", 300)]),
             ]);
 
-        IReadOnlyList<RoutedBeltDocument> belts = ArrangementDocuments.Solve(problem).Belts!;
+        IReadOnlyList<RoutedBeltDocument> belts = ArrangementDocuments.Solve(problem, TestContext.Current.CancellationToken).Belts!;
 
         Assert.Equal(
             [("Desc_OreIron_C", 300.0), ("Desc_OreIron_C", 600.0), ("Desc_OreIron_C", 900.0)],
@@ -237,7 +298,7 @@ public class ArrangementDocumentsTests
                     [new SupplyEndDocument("smelters", 900)]),
             ]);
 
-        IReadOnlyList<RoutedBeltDocument> belts = ArrangementDocuments.Solve(problem).Belts!;
+        IReadOnlyList<RoutedBeltDocument> belts = ArrangementDocuments.Solve(problem, TestContext.Current.CancellationToken).Belts!;
 
         RoutedBeltDocument injection = Assert.Single(belts, belt => belt.Load?.Injection == true);
         Assert.Equal(("more", "smelters", 300.0), (injection.From, injection.To, injection.Load!.PerMinute));
@@ -273,7 +334,7 @@ public class ArrangementDocumentsTests
                     [new SupplyEndDocument("smelters", 900)]),
             ]);
 
-        IReadOnlyList<RoutedBeltDocument> belts = ArrangementDocuments.Solve(problem).Belts!;
+        IReadOnlyList<RoutedBeltDocument> belts = ArrangementDocuments.Solve(problem, TestContext.Current.CancellationToken).Belts!;
 
         RoutedBeltDocument topUp = Assert.Single(belts, belt => belt.From == "more");
         RoutedBeltDocument line = Assert.Single(belts, belt => belt.From == "limestone");
@@ -308,7 +369,7 @@ public class ArrangementDocumentsTests
             Together: 0,
             Seconds: 5);
 
-        Assert.Null(ArrangementDocuments.Solve(problem).Belts);
+        Assert.Null(ArrangementDocuments.Solve(problem, TestContext.Current.CancellationToken).Belts);
     }
 
     [Fact]
@@ -326,7 +387,7 @@ public class ArrangementDocumentsTests
             Floor: new BeltFloorDocument(10, 10, 4, 4, 16),
             Spots: [new SpotDocument("miner", new GridRectangleDocument(55, 55, 2, 2))]);
 
-        ArrangementProposalDocument proposal = ArrangementDocuments.Solve(problem);
+        ArrangementProposalDocument proposal = ArrangementDocuments.Solve(problem, TestContext.Current.CancellationToken);
 
         Assert.Contains(proposal.Belts!, belt => belt.From == "miner" && belt.To == "smelting" && !belt.LeavesFloor);
     }

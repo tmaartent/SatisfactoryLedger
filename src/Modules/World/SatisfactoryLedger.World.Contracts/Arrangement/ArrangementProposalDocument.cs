@@ -12,7 +12,8 @@ public sealed record ArrangementProposalDocument(
     TimeSpan Duration,
     IReadOnlyList<RoutedBeltDocument>? Belts = null,
     IReadOnlyList<ArrangementLinkDocument>? Unrouted = null,
-    int Placements = 1)
+    int Placements = 1,
+    string? NotFoundReason = null)
 {
     public string ToJson() => JsonSerializer.Serialize(this, SimulationJson.Options);
 

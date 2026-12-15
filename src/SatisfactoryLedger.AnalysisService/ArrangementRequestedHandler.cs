@@ -17,7 +17,7 @@ public static partial class ArrangementRequestedHandler
         ArrangementProposalDocument proposal;
         try
         {
-            proposal = ArrangementDocuments.Solve(problem);
+            proposal = ArrangementDocuments.Solve(problem, cancellationToken);
         }
         catch (Exception e) when (e is not (OperationCanceledException or OutOfMemoryException))
         {

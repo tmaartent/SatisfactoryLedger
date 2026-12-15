@@ -10,7 +10,8 @@ public static class BeltRouter
         IReadOnlyDictionary<string, GridRectangle> places,
         IReadOnlyList<ArrangementLink> links,
         IReadOnlyDictionary<string, GridRectangle> spots,
-        IReadOnlyDictionary<string, GridRectangle>? entries = null)
+        IReadOnlyDictionary<string, GridRectangle>? entries = null,
+        CancellationToken timeUp = default)
     {
         ArgumentNullException.ThrowIfNull(links);
         List<Job> jobs = [];
@@ -20,7 +21,7 @@ public static class BeltRouter
             jobs.AddRange(Enumerable.Range(0, link.Pipes).Select(index => new Job(link, number, Pipe: true, index)));
         }
 
-        return Lay(floor, area, places, spots, entries, jobs);
+        return Lay(floor, area, places, spots, entries, jobs, timeUp);
     }
 
     public static BeltRouting RouteLines(
@@ -29,11 +30,12 @@ public static class BeltRouter
         IReadOnlyDictionary<string, GridRectangle> places,
         IReadOnlyList<SupplyLeg> legs,
         IReadOnlyDictionary<string, GridRectangle> spots,
-        IReadOnlyDictionary<string, GridRectangle>? entries = null)
+        IReadOnlyDictionary<string, GridRectangle>? entries = null,
+        CancellationToken timeUp = default)
     {
         ArgumentNullException.ThrowIfNull(legs);
         return Lay(floor, area, places, spots, entries, [.. legs.Select((leg, number) => new Job(
-            new ArrangementLink(leg.From, leg.To, leg.Pipe ? 0 : 1, Pipes: leg.Pipe ? 1 : 0), number, leg.Pipe, number, leg.Onto, leg.Off))]);
+            new ArrangementLink(leg.From, leg.To, leg.Pipe ? 0 : 1, Pipes: leg.Pipe ? 1 : 0), number, leg.Pipe, number, leg.Onto, leg.Off))], timeUp);
     }
 
     private static BeltRouting Lay(
@@ -42,7 +44,8 @@ public static class BeltRouter
         IReadOnlyDictionary<string, GridRectangle> places,
         IReadOnlyDictionary<string, GridRectangle> spots,
         IReadOnlyDictionary<string, GridRectangle>? entries,
-        List<Job> jobs)
+        List<Job> jobs,
+        CancellationToken timeUp)
     {
         ArgumentNullException.ThrowIfNull(floor);
         ArgumentNullException.ThrowIfNull(area);
@@ -79,7 +82,7 @@ public static class BeltRouter
         IEnumerable<int> Joined(int job) => Before(job).Where(routableJobs.Contains);
         BeltRouting? best = null;
         int bestFallbacks = 0;
-        for (int attempt = 0; attempt < RoutingAttempts; attempt++)
+        for (int attempt = 0; attempt < RoutingAttempts && !(best is not null && timeUp.IsCancellationRequested); attempt++)
         {
             var board = new Board(squares.Width, squares.Depth, floor.Levels);
             List<RoutedBelt> belts = [];
@@ -136,7 +139,7 @@ public static class BeltRouter
                 foreach (int index in lay)
                 {
                     Job job = jobs[index];
-                    if (stopped.Contains((job.Number, job.Pipe)))
+                    if (stopped.Contains((job.Number, job.Pipe)) || timeUp.IsCancellationRequested)
                     {
                         unrouted.Add(index);
                         continue;

@@ -7,7 +7,7 @@ namespace SatisfactoryLedger.World.Simulation;
 
 public static class ArrangementDocuments
 {
-    public static ArrangementProposalDocument Solve(ArrangementProblemDocument document)
+    public static ArrangementProposalDocument Solve(ArrangementProblemDocument document, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(document);
         var problem = new ArrangementProblem(
@@ -20,6 +20,9 @@ public static class ArrangementDocuments
             document.Together);
 
         var watch = Stopwatch.StartNew();
+        TimeSpan solverTime = TimeSpan.FromSeconds(document.Seconds);
+        using var timeUp = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeUp.CancelAfter(solverTime);
         Dictionary<(string From, string To), IReadOnlyList<BeltLoadDocument>> loads = [];
         foreach (ArrangementLinkDocument link in document.Links.Where(link => link.Loads is not null))
         {
@@ -28,17 +31,19 @@ public static class ArrangementDocuments
 
         List<IReadOnlyDictionary<string, GridRectangle>> tried = [];
         (ArrangementProposal Proposal, BeltRouting? Routing, List<SupplyLeg>? Legs)? best = null;
-        for (int seed = 0; seed < PlacementSeeds; seed++)
+        for (int seed = 0; seed < PlacementSeeds && !(best is not null && timeUp.IsCancellationRequested); seed++)
         {
-            ArrangementProposal placed = ArrangementSolver.Solve(problem, TimeSpan.FromSeconds(document.Seconds), tried, seed);
-            if (placed.Status == ArrangementStatus.NotFound)
+            TimeSpan left = solverTime - watch.Elapsed;
+            TimeSpan search = document.Floor is null ? left : left / 2;
+            ArrangementProposal placed = ArrangementSolver.Solve(problem, search > TimeSpan.Zero ? search : TimeSpan.Zero, tried, seed, timeUp.Token);
+            if (placed.Status is ArrangementStatus.NotFound or ArrangementStatus.NoneExists)
             {
                 best ??= (placed, null, null);
                 break;
             }
 
             tried.Add(placed.Places);
-            (BeltRouting? routed, List<SupplyLeg>? routedLegs) = Route(document, problem, placed);
+            (BeltRouting? routed, List<SupplyLeg>? routedLegs) = Route(document, problem, placed, timeUp.Token);
             if (best is not { } kept
                 || (BeltsAndPipesLeftOver(routed), LastResortCrossingsOf(routed), placed.Cost).CompareTo((BeltsAndPipesLeftOver(kept.Routing), LastResortCrossingsOf(kept.Routing), kept.Proposal.Cost)) < 0)
             {
@@ -51,6 +56,7 @@ public static class ArrangementDocuments
             }
         }
 
+        cancellationToken.ThrowIfCancellationRequested();
         (ArrangementProposal proposal, BeltRouting? routing, List<SupplyLeg>? legs) = best!.Value;
 
         BeltLoadDocument? LoadOf(RoutedBelt belt) => legs is not null
@@ -81,7 +87,13 @@ public static class ArrangementDocuments
                 belt.EndsOnBelt,
                 [.. belt.LastResortCrossings.Select(square => new FloorSquareDocument(square.X, square.Y))])).ToList(),
             routing?.Unrouted.Select(link => new ArrangementLinkDocument(link.From, link.To, link.Belts, link.WeightPercent, link.Pipes)).ToList(),
-            Math.Max(tried.Count, 1));
+            Math.Max(tried.Count, 1),
+            proposal.Status switch
+            {
+                ArrangementStatus.NotFound => FormattableString.Invariant($"No layout was found within the solver time of {document.Seconds} s. Ask again with more time or a smaller area."),
+                ArrangementStatus.NoneExists => "No layout exists: the factories don't fit in the area with these gaps. Ask again with a larger area or smaller gaps.",
+                _ => null,
+            });
     }
 
     private const int PlacementSeeds = 3;
@@ -90,9 +102,10 @@ public static class ArrangementDocuments
 
     private static int LastResortCrossingsOf(BeltRouting? routing) => routing?.LastResortCrossings ?? 0;
 
-    private static (BeltRouting? Routing, List<SupplyLeg>? Legs) Route(ArrangementProblemDocument document, ArrangementProblem problem, ArrangementProposal proposal)
+    private static (BeltRouting? Routing, List<SupplyLeg>? Legs) Route(
+        ArrangementProblemDocument document, ArrangementProblem problem, ArrangementProposal proposal, CancellationToken timeUp)
     {
-        if (document.Floor is not { } floorDocument || proposal.Status == ArrangementStatus.NotFound)
+        if (document.Floor is not { } floorDocument || proposal.Status is ArrangementStatus.NotFound or ArrangementStatus.NoneExists)
         {
             return (null, null);
         }
@@ -111,10 +124,10 @@ public static class ArrangementDocuments
             }
 
             List<SupplyLeg> legs = Lines(supplies, ends);
-            return (BeltRouter.RouteLines(floor, problem.Area, proposal.Places, legs, spots, entries), legs);
+            return (BeltRouter.RouteLines(floor, problem.Area, proposal.Places, legs, spots, entries, timeUp), legs);
         }
 
-        return (BeltRouter.Route(floor, problem.Area, proposal.Places, problem.Links, spots, entries), null);
+        return (BeltRouter.Route(floor, problem.Area, proposal.Places, problem.Links, spots, entries, timeUp), null);
     }
 
     private static List<SupplyLeg> Lines(IReadOnlyList<ItemSupplyDocument> supplies, IReadOnlyDictionary<string, GridRectangle> ends)
