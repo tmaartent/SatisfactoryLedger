@@ -405,8 +405,11 @@ test.describe('the pipes while the analysis service works them out (BR-A22, BR-A
     await page.route(designRisks, (route) =>
       ready ? route.fallback() : route.fulfill({ status: 202, json: { status: 'pending' } }),
     );
-    await page.route(new RegExp(`/api/v1/world/snapshots/${pipes}/map$`), (route) => {
-      if (heldMaps.length > 0) return route.fallback();
+    await page.route(new RegExp(`/api/v1/world/snapshots/${pipes}/map$`), async (route) => {
+      if (heldMaps.length > 0) {
+        await route.fallback();
+        return;
+      }
       heldMaps.push(() =>
         route.fulfill({
           json: { ...map, conveyors: map.conveyors.map((c) => ({ ...c, headLift: null })) },
@@ -423,10 +426,9 @@ test.describe('the pipes while the analysis service works them out (BR-A22, BR-A
     });
     await Promise.all(heldMaps.map((answer) => answer()));
 
-    await expect(page.locator('.leaflet-tooltip').last()).toContainText(
-      'Head lift: 4 m short',
-      { timeout: 10_000 },
-    );
+    await expect(page.locator('.leaflet-tooltip').last()).toContainText('Head lift: 4 m short', {
+      timeout: 10_000,
+    });
   });
 
   test('says in the Pipe design tab why the pipes could not be worked out, and still shows the map', async ({
