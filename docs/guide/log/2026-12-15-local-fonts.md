@@ -37,7 +37,9 @@ None: a web-only step. The Spring analogue for bundling fonts is a WebJar (prime
 
 ## Checks
 
-`check.sh web` ok; `check.sh e2e` ok on the third run (348 passed). The first two full runs each had one different failure under full load that passed alone and under a stress run (the iPhone axe sweep's wait for the icon font, 6/6 alone and 288/288 in a repeated run of the sweep and 3D specs; and the tablet's orange-at-the-focus check in the Pipe design tab, 8/8 alone). `npm run e2e:stack` against the AppHost passed with the guard in place.
+`check.sh web` ok; `check.sh all` ok (dotnet build and tests with the AppHost stopped for the build; e2e 348 passed); `npm run e2e:stack` passed with the guard in place.
+
+On the way, the axe sweep's wait for the icon font timed out on the iPhone in three full runs (the 3D view once, then the catalog and the world map together), though the font file arrived within 48 ms each time. The sweep polled `document.fonts` for a loaded Material Symbols face, and WebKit under load sometimes never reported one. It now asks for the font with `document.fonts.load` and awaits it: 96/96 in a repeated run of the sweeps, and the full suite green after. One other full run failed once on the tablet's orange-at-the-focus check in the Pipe design tab, which passed 8/8 alone.
 
 ## What changed after review
 
