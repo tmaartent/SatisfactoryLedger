@@ -26,5 +26,7 @@ The pipe results (the pipe design risks of BR-A24 and BR-A25, the head lift per 
 ## Consequences
 - The three jobs of one snapshot run in parallel, so a snapshot takes about as long as its slowest kind, not their sum. A retry after World couldn't be reached runs the whole message again; the current kinds then do nothing.
 - A rule change that changes a kind's results raises that kind's version, and every snapshot is worked out again for that kind at the next start.
-- The rails and rail-design-risks answers have a 202 and a problem in the API contract, and the pages say while the rails are being worked out.
-- #313 stores the rails; #314 adds the pipes as a second kind of the same row, job and startup re-queue.
+- The rails, rail-design-risks and design-risks answers have a 202 and a problem in the API contract, and the pages say while the rails or the pipes are being worked out.
+- **The map stays worked out on request** but takes the head lifts from the stored pipe result: without them while the pipes are pending or failed. Its answer has no status, so the map page learns the pipes are ready from the design-risks answer and asks for the map again then.
+- A factory's design risks tile says the pipes are being worked out, or that they failed, instead of a count that could be read as "none".
+- #313 stored the rails; #314 added the pipes as a second kind of the same row, job and startup re-queue (`pipe-layout-document`, `pipes`, `pipes/failure` under `/internal/world/snapshots/{id}/`).

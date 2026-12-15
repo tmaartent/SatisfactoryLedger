@@ -10,6 +10,18 @@ namespace SatisfactoryLedger.World.StoredResults;
 
 internal static class StoredResultQueries
 {
+    public static async Task<(bool Found, string? Content, string? Error)> StoredOfSnapshotAsync(
+        this WorldDbContext db, Guid snapshotId, ResultKind kind, IMessageBus bus, CancellationToken cancellationToken)
+    {
+        if (!await db.Snapshots.AnyAsync(snapshot => snapshot.Id == snapshotId, cancellationToken))
+        {
+            return (false, null, null);
+        }
+
+        (string? content, string? error) = await db.StoredAsync(snapshotId, kind, bus, cancellationToken);
+        return (true, content, error);
+    }
+
     public static async Task<(string? Content, string? Error)> StoredAsync(
         this WorldDbContext db, Guid snapshotId, ResultKind kind, IMessageBus bus, CancellationToken cancellationToken)
     {

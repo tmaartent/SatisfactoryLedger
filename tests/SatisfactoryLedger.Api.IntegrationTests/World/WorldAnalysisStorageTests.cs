@@ -109,7 +109,7 @@ public sealed class WorldAnalysisStorageTests(LedgerApiFactory api) : IAsyncLife
     public async Task At_startup_every_snapshot_without_a_current_analysis_is_analysed_again()
     {
         Snapshot imported = await ImportTestWorldAsync();
-        await _client.WaitForAnalysisAsync(imported.Id);
+        await _client.WaitUntilEverythingIsWorkedOutAsync(imported.Id);
         Guid outdated = await CopyWithAnalysisAsync(imported.Id, id => new StoredAnalysis
         {
             SnapshotId = id, Status = AnalysisStatus.Ready, Version = AnalysisDocument.CurrentVersion - 1, Content = "{}",

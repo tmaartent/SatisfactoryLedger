@@ -883,7 +883,7 @@ describe('the world map of a snapshot', () => {
       fixture.componentRef.setInput('id', 's2');
       await fixture.whenStable();
 
-      expect(api.invoke).toHaveBeenCalledWith(getDesignRisks, { id: 's2' });
+      expect(api.invoke$Response).toHaveBeenCalledWith(getDesignRisks, { id: 's2' });
     });
   });
 

@@ -5,7 +5,9 @@ using Microsoft.AspNetCore.Routing;
 
 using SatisfactoryLedger.World.Analysis;
 using SatisfactoryLedger.World.Contracts.Analysis;
+using SatisfactoryLedger.World.Contracts.Pipes;
 using SatisfactoryLedger.World.Persistence;
+using SatisfactoryLedger.World.Pipes;
 using SatisfactoryLedger.World.Rails;
 using SatisfactoryLedger.World.Snapshots;
 
@@ -17,16 +19,26 @@ internal static class InternalResultEndpoints
 {
     public static RouteGroupBuilder MapInternalResultEndpoints(this RouteGroupBuilder world)
     {
-        world.MapGet("/snapshots/{id:guid}/rails-document", GetRailsDocumentAsync);
-        world.MapPut("/snapshots/{id:guid}/rails", StoreRailsAsync);
+        world.MapGet("/snapshots/{id:guid}/rails-document", (Guid id, WorldDbContext db, CancellationToken cancellationToken) =>
+            GetDocumentAsync(id, ResultKind.Rails, snapshot => Wire.RailsDocument.From(snapshot).ToJson(), db, cancellationToken));
+        world.MapPut("/snapshots/{id:guid}/rails", (Guid id, WorkedOut<Wire.RailsResult> rails, StoreResultHandler handler, CancellationToken cancellationToken) =>
+            StoreAsync(id, ResultKind.Rails, rails.Result.Version, rails.Result.ToJson(), rails.Duration, handler, cancellationToken));
         world.MapPut("/snapshots/{id:guid}/rails/failure", (Guid id, AnalysisFailureRequest failure, StoreResultHandler handler, CancellationToken cancellationToken) =>
             StoreFailureAsync(id, ResultKind.Rails, failure, handler, cancellationToken));
+
+        world.MapGet("/snapshots/{id:guid}/pipe-layout-document", (Guid id, WorldDbContext db, CancellationToken cancellationToken) =>
+            GetDocumentAsync(id, ResultKind.Pipes, snapshot => PipeLayoutDocument.From(snapshot).ToJson(), db, cancellationToken));
+        world.MapPut("/snapshots/{id:guid}/pipes", (Guid id, WorkedOut<PipeResult> pipes, StoreResultHandler handler, CancellationToken cancellationToken) =>
+            StoreAsync(id, ResultKind.Pipes, pipes.Result.Version, pipes.Result.ToJson(), pipes.Duration, handler, cancellationToken));
+        world.MapPut("/snapshots/{id:guid}/pipes/failure", (Guid id, AnalysisFailureRequest failure, StoreResultHandler handler, CancellationToken cancellationToken) =>
+            StoreFailureAsync(id, ResultKind.Pipes, failure, handler, cancellationToken));
         return world;
     }
 
-    private static async Task<Results<ContentHttpResult, NoContent, NotFound>> GetRailsDocumentAsync(Guid id, WorldDbContext db, CancellationToken cancellationToken)
+    private static async Task<Results<ContentHttpResult, NoContent, NotFound>> GetDocumentAsync(
+        Guid id, ResultKind kind, Func<SnapshotDocument, string> documentOf, WorldDbContext db, CancellationToken cancellationToken)
     {
-        if (await db.IsCurrentAsync(id, ResultKind.Rails, cancellationToken))
+        if (await db.IsCurrentAsync(id, kind, cancellationToken))
         {
             return TypedResults.NoContent();
         }
@@ -34,12 +46,12 @@ internal static class InternalResultEndpoints
         var snapshot = await db.LoadSnapshotAsync(id, cancellationToken);
         return snapshot is null
             ? TypedResults.NotFound()
-            : TypedResults.Text(Wire.RailsDocument.From(snapshot.Value.Document).ToJson(), "application/json");
+            : TypedResults.Text(documentOf(snapshot.Value.Document), "application/json");
     }
 
-    private static async Task<Results<NoContent, NotFound>> StoreRailsAsync(
-        Guid id, WorkedOut<Wire.RailsResult> rails, StoreResultHandler handler, CancellationToken cancellationToken) =>
-        await handler.StoreAsync(id, ResultKind.Rails, rails.Result.Version, rails.Result.ToJson(), rails.Duration, cancellationToken)
+    private static async Task<Results<NoContent, NotFound>> StoreAsync(
+        Guid id, ResultKind kind, int version, string content, TimeSpan duration, StoreResultHandler handler, CancellationToken cancellationToken) =>
+        await handler.StoreAsync(id, kind, version, content, duration, cancellationToken)
             ? TypedResults.NoContent()
             : TypedResults.NotFound();
 

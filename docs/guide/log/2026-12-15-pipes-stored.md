@@ -1,0 +1,57 @@
+# 2026-12-15 · Pipes: worked out in the analysis service and stored
+
+#314 of spec #310, the last ticket. The pipe result (#312: the pipe design risks of BR-A24 and BR-A25, and the head lift per pipe of BR-A22) is now worked out **once per snapshot, in the analysis service**, and stored, as #313 did for the rails. A **pipes job** runs beside the flow and rails jobs on the same `SnapshotImported` event. The design-risks endpoint reads only the stored row: *202* `{status: "pending"}` while pending, today's answer when ready, a problem with the reason (`World.PipesFailed`) when failed. The map takes the head lifts from the stored pipe result and answers without them until it's ready; the rest of the map is still worked out on request.
+
+## What was built
+
+- **World.Contracts:** `PipeLayoutDocument` and `PipeResult` got `ToJson`/`FromJson` (the document refuses a version it doesn't know).
+- **World, `StoredResults/`:** `ResultKind.Pipes`, with `PipeResult.CurrentVersion` as its version. No migration: the kind is stored as a string. The import's pending rows and the startup re-queue already go over every kind, so they needed nothing. `InternalResultEndpoints` serves `GET …/pipe-layout-document` (204 when the pipes are current) and takes `PUT …/pipes` and `PUT …/pipes/failure`; one GET, one PUT and one failure handler now serve both kinds. `StoredResultQueries.StoredOfSnapshotAsync` (moved out of `RailEndpoints`) adds the "no such snapshot" answer, which the rails, design-risks and map endpoints share.
+- **World, endpoints:** `DesignRiskEndpoints` reads the stored row (202 / answer / problem) and no longer loads the snapshot document. `WorldMapEndpoints` reads the stored pipe row, then the snapshot; `WorldMap.For(snapshot, pipes)` takes the head lifts from the pipe result, none when it's null.
+- **AnalysisService:** a third `WorkOutAsync` in `SnapshotImportedHandler`; `WorldClient` got the pipe calls, and its PUTs share two private helpers.
+- **Web:**
+  - `world/design-risks/stored-design-risks.ts`: the design-risks resource, polling through `whenAnalysed`. When it saw a 202 and then gets the answer, it `reload()`s the map, which then comes with its head lifts. Used by the map page and the area page, which the factory page embeds.
+  - Both Pipe design tabs say "The analysis service is working out the pipe design risks." while pending, and "The design risks couldn't be worked out: <reason>" on a failure.
+  - A factory's design risks tile (`FindingsSummary`, input now `number | 'pending' | 'failed'`) shows "… design risks being worked out" or "? design risks couldn't be worked out", and isn't clickable.
+- **API contract:** `/design-risks` gained 202 (`AnalysisPendingResponse`) and 500 (problem). The descriptions of `/design-risks` and `/map` say the results are stored. The recorded answers are 200s that don't change, so they weren't recorded again.
+- **Tests:**
+  - `WorldPipesApiTests` (API end to end, with RabbitMQ and the service running):
+    - after an import, 202 and then the answer, equal to the one worked out on request;
+    - the result is stored apart, with its version;
+    - 202 while pending;
+    - the map has no head lifts while the pipes are pending, and has them once they're stored;
+    - a failed row answers its reason, while the rails and the analysis answer 200;
+    - a failure the job puts back is answered;
+    - the pipe layout document isn't served once the pipes are current;
+    - an unknown snapshot has no pipe layout document;
+    - the startup re-queue picks outdated and failed pipes, and a restart works them out.
+  - The tests that read design risks or head lifts right after an import now wait for the 200 (`GetWorkedOutAsync`): `WorldDesignRiskApiTests`, `OwnerWorldCounts`, `CatalogMigrationTests`. The re-queue tests of the analysis and the rails wait for every kind (`WaitUntilEverythingIsWorkedOutAsync`), since a snapshot with pending pipes is now re-queued too.
+  - `StoredCopies.CopyWithResultsAsync` replaces the rails tests' own copy helper, and also copies the original's other kinds.
+  - The World tests that read head lifts off the map (`WorldMapTests`, `SnapshotDocumentTests`) pass the pipe result in.
+  - Page tests:
+    - `pipe-design.spec.ts`, pending: the map shows at once with no head lift and no orange, the tab says the risks are being worked out, and once the pipes are ready the tab lists them and the short pipe turns orange. Shot `pipe-design-being-worked-out`.
+    - `pipe-design.spec.ts`, failed: the tab gives the reason, and the map still shows. Shot `pipe-design-failed`.
+    - `pipe-design-3d.spec.ts`: the factory's tile and tab while pending, then the existing count journey. Shot `design-risks-being-worked-out`.
+    - `pipe-design-3d.spec.ts`: the tile and tab on a failure. Shot `design-risks-failed`.
+- **Docs:** BR-A24 and BR-A25 say the results are worked out once and stored. Also updated: ADR-0037's consequences (pipes, the map, the tile), the glossary's *Analysis Status*, `docs/architecture/overview.md`, `src/Modules/World/README.md`, and two primer rows (Frontend).
+
+## Design
+
+No new concept: pipes are a second kind of #313's `StoredResults` module. Its interface widened by one query, `StoredOfSnapshotAsync`. Three endpoints need "the snapshot is gone, or here is its stored result", and deleting the query would put the `Any` check back into each of them. On the web, `storedDesignRisks` is one function for both pages that show head lifts. The deletion test: without it, each page would carry its own "seen pending, then reload the map" logic.
+
+## .NET notes
+
+- **A switch on a named tuple:** `await db.StoredOfSnapshotAsync(…) switch { { Found: false } => …, { Content: { } content } => …, { Error: { } error } => …, _ => … }` matches the tuple's named elements as properties. Java 21 can switch on a record's components (`case Stored(var found, var content, var error) when !found`), but not on an unnamed tuple, which Java doesn't have.
+- **Two primer rows (Frontend):** `reload()` keeps the value while new `params` drop it; and a function that makes a resource and an effect, called from a field initializer, runs in the component's injection context.
+
+## Technical choices to overrule
+
+- **The map asks for itself again when the pipes become ready.** The map's answer carries no status (the spec allowed contract changes only on the three result endpoints). So the page reloads the map once the design-risks answer turns from 202 to 200. That costs one more map request on a snapshot whose pipes were pending, and none otherwise. If the map is answered while the pipes are pending and the design risks are answered just after they're stored, no 202 is seen and the head lifts stay away until the page is opened again. Both requests start together and the map endpoint reads the pipe row first, so the window is milliseconds.
+- **The map reads the stored pipe row before loading the snapshot**, and with `StoredOfSnapshotAsync`, so an unknown snapshot sends no event. Like the design risks, a missing or outdated row sends the event again.
+- **The tile's pending and failed looks:** "…" and "?" in place of the figure, with the words in the label, not clickable. The tile shows only once the world and the factories have loaded, as before, so an ordinary first load briefly says "being worked out" until the design risks arrive.
+- **The area page reloads its world too.** Its 3D view draws head lifts, so it uses the same `storedDesignRisks`. The ticket names only the map.
+- **The test helper `CopyWithResultsAsync` copies the original's rows of the other kinds**, so a copy made to test one kind isn't pending in the others.
+- **No new recorded answers:** the pending and failed states are page-test routes, as in #313.
+
+## The owner's world
+
+The counts per kind before and after (`owner-counts.sh`): to be filled in.

@@ -29,7 +29,6 @@ import { analyseSnapshot } from '../../api/fn/world/analyse-snapshot';
 import { getSnapshot } from '../../api/fn/world/get-snapshot';
 import { traceFactories } from '../../api/fn/world/trace-factories';
 import { getWorldMap } from '../../api/fn/world/get-world-map';
-import { getDesignRisks } from '../../api/fn/world/get-design-risks';
 import { previewFactory } from '../../api/fn/world/preview-factory';
 import { DesignRiskKind } from '../../api/models/design-risk-kind';
 import { DesignRiskResponse } from '../../api/models/design-risk-response';
@@ -71,6 +70,8 @@ import {
 import { disposeGeometry, ScreenPoint, Stage } from '../stage/stage';
 import { designRiskListing, designRiskNames } from '../design-risks/design-risk-list';
 import { PipeDesignTab } from '../design-risks/pipe-design-tab';
+import { storedDesignRisks } from '../design-risks/stored-design-risks';
+import { DesignRiskCount } from '../findings-summary';
 import { designRiskHighlights, DesignRiskHighlights } from './design-risk-highlights';
 import { SidebarTab } from '../../sidebar/sidebar-tab';
 import { SidebarTabs } from '../../sidebar/sidebar-tabs';
@@ -248,10 +249,7 @@ export class AreaPage {
     factoriesInArea(loaded(this.factories) ?? [], new Set(this.buildings().map((b) => b.id))),
   );
 
-  protected readonly designRisks = resource({
-    params: () => ({ id: this.id() }),
-    loader: ({ params }) => this.api.invoke(getDesignRisks, params),
-  });
+  protected readonly designRisks = storedDesignRisks(() => ({ id: this.id() }), this.world);
   protected readonly showUnconnectedRisks = signal(false);
   protected readonly riskListing = computed(() =>
     designRiskListing(
@@ -259,11 +257,11 @@ export class AreaPage {
       this.showUnconnectedRisks(),
     ),
   );
-  readonly designRiskCount = computed(() =>
-    loaded(this.designRisks) && loaded(this.world) && loaded(this.factories)
-      ? this.riskListing().listed.length
-      : null,
-  );
+  readonly designRiskCount = computed<DesignRiskCount | null>(() => {
+    if (!loaded(this.world) || !loaded(this.factories)) return null;
+    if (this.designRisks.error()) return 'failed';
+    return loaded(this.designRisks) ? this.riskListing().listed.length : 'pending';
+  });
   protected readonly riskNames = computed(() =>
     designRiskNames(loaded(this.world), (className) => this.names.building(className)),
   );

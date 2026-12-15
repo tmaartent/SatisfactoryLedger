@@ -26,7 +26,6 @@ import { Api } from '../../api/api';
 import { getResourceNodes } from '../../api/fn/catalog/get-resource-nodes';
 import { analyseSnapshot } from '../../api/fn/world/analyse-snapshot';
 import { getArrangements } from '../../api/fn/world/get-arrangements';
-import { getDesignRisks } from '../../api/fn/world/get-design-risks';
 import { getRailDesignRisks } from '../../api/fn/world/get-rail-design-risks';
 import { getRails } from '../../api/fn/world/get-rails';
 import { getSnapshot } from '../../api/fn/world/get-snapshot';
@@ -48,6 +47,7 @@ import {
   designRiskPopup,
   pipeDesignLooks,
 } from '../design-risks/design-risk-list';
+import { storedDesignRisks } from '../design-risks/stored-design-risks';
 import { PipeDesignTab } from '../design-risks/pipe-design-tab';
 import { PickedRisk, RailLayer, blockColour, markerColours } from '../rails/rail-layer';
 import { RailsResponse } from '../../api/models/rails-response';
@@ -168,10 +168,7 @@ export class MapPage {
     loader: ({ params }) => this.api.invoke(getArrangements, params),
   });
   protected readonly runSummary = runSummary;
-  protected readonly designRisks = resource({
-    params: () => this.snapshotParams(),
-    loader: ({ params }) => this.api.invoke(getDesignRisks, params),
-  });
+  protected readonly designRisks = storedDesignRisks(() => this.snapshotParams(), this.world);
   protected readonly rails = resource({
     params: () => this.snapshotParams(),
     loader: ({ params, abortSignal }) =>
