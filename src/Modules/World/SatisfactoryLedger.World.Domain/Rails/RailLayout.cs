@@ -97,7 +97,7 @@ public sealed class RailLayout
         List<Leg> legs = [];
         List<UnpredictableLeg> unpredictable = [];
         IReadOnlyList<TrainStation?> stops = TimetableOf(train);
-        for (int stop = 0; stops.Count > 1 && stop < stops.Count; stop++)
+        for (int stop = 0; stops.Count > 1 && TrainErrors.CanDriveItself(train) && stop < stops.Count; stop++)
         {
             TrainStation? from = stops[stop];
             TrainStation? to = stops[(stop + 1) % stops.Count];
@@ -107,9 +107,7 @@ public sealed class RailLayout
                 continue;
             }
 
-            (IReadOnlyList<Track>? tracks, LegProblem why) = train.Vehicles.Any(vehicle => vehicle.Kind == VehicleKind.Locomotive)
-                ? routes.Between(from, to, train.IsTwoHeaded)
-                : (null, LegProblem.NoWay);
+            (IReadOnlyList<Track>? tracks, LegProblem why) = routes.Between(from, to, train.IsTwoHeaded);
             if (tracks is null)
             {
                 unpredictable.Add(new UnpredictableLeg(from, to, why));

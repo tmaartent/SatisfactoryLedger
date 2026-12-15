@@ -96,6 +96,7 @@ internal sealed class RoutePrediction(
         List<TrackEnd> path = [];
         HashSet<TrackEnd> onPath = [];
         Way? best = null;
+        bool tied = false;
         int steps = 0;
 
         bool Walk(TrackEnd entered, double metres)
@@ -117,6 +118,11 @@ internal sealed class RoutePrediction(
                 if (best is null || path.Count < best.Entered.Count)
                 {
                     best = new Way(metres, [.. path], Settled: true);
+                    tied = false;
+                }
+                else if (path.Count == best.Entered.Count && !path.Select(end => end.Track).ToHashSet().SetEquals(best.Entered.Select(end => end.Track)))
+                {
+                    tied = true;
                 }
             }
             else
@@ -129,7 +135,7 @@ internal sealed class RoutePrediction(
             return finished;
         }
 
-        return firsts.All(first => Walk(first, 0)) ? best : new Way(0, [], Settled: false);
+        return firsts.All(first => Walk(first, 0)) && !tied ? best : new Way(0, [], Settled: false);
     }
 
     private sealed record Way(double Metres, IReadOnlyList<TrackEnd> Entered, bool Settled);
