@@ -71,11 +71,13 @@ public class RouteTests
         Assert.Equal(["a", "in one", "b"], Tracks(RouteOf(layout).Legs[0]));
     }
 
-    [Fact]
-    public void Two_ways_of_equal_length_and_tracks_make_the_leg_unpredictable()
+    [Theory]
+    [InlineData(100)]
+    [InlineData(100.8)]
+    public void Two_ways_within_1_m_over_as_many_tracks_make_the_leg_unpredictable(double outerMetres)
     {
         RailLayout layout = new RailLayoutBuilder()
-            .Track("a").Track("outer").Track("inner").Track("b")
+            .Track("a").Track("outer", outerMetres).Track("inner").Track("b")
             .Join("a", 1, "outer", 0).Join("a", 1, "inner", 0)
             .Join("b", 0, "inner", 1).Join("b", 0, "outer", 1)
             .Station("Copper Hill", "a").Station("Coal Mine", "b")

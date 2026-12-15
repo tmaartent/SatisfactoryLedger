@@ -29,12 +29,12 @@ internal static class SignalErrors
                 continue;
             }
 
-            if (!onTrack.Any(signal => signal.Guarded.Any(end => tracks.Contains(end.Track))))
+            if (!onTrack.Any(signal => LeadsOutOf(signal, tracks)))
             {
                 yield return InError(layout, RailDesignRiskKind.NoExitSignal, block, entries);
             }
 
-            if (entries.Any(signal => signal.Guarded.Any(end => tracks.Contains(end.Track)) || LoopsIntoItself(layout, signal)))
+            if (entries.Any(signal => LeadsOutOf(signal, tracks) || LoopsIntoItself(layout, signal)))
             {
                 yield return InError(layout, RailDesignRiskKind.SignalLoopsIntoItself, block, entries);
             }
@@ -56,6 +56,8 @@ internal static class SignalErrors
             }
         }
     }
+
+    private static bool LeadsOutOf(Signal signal, HashSet<BuildableId> tracks) => signal.Guarded.Any(end => tracks.Contains(end.Track));
 
     private static bool LoopsIntoItself(RailLayout layout, Signal signal)
     {

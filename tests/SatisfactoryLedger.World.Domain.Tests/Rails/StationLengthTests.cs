@@ -50,6 +50,12 @@ public class StationLengthTests
     }
 
     [Fact]
+    public void A_two_headed_train_that_may_dock_driven_from_either_end_counts_its_wagons_from_the_end_that_leaves_more_out()
+    {
+        Assert.Single(Of(DepotWithPlatforms(2, train: "L> F F <L <L"), TrainRiskKind.LongerThanItsPlatforms));
+    }
+
+    [Fact]
     public void A_station_on_a_line_another_train_passes_through_is_a_train_station_on_a_through_line()
     {
         TrainRisk risk = Assert.Single(

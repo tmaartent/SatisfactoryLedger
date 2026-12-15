@@ -30,6 +30,8 @@ The owner built every item of the Rail Test World (#270) in 1.2 and compared eac
 ## Technical choices to overrule
 
 - **"The tail covers a switch"** means a tail span reaching within 1 m of its track's end, the same margin as elsewhere for curves that measure a hair short.
-- **A switch** is a point where, besides the tail's own track, at least two tracks meet.
-- **The other branches** at that switch leave out every track on the tail's own train's route, so a train that only docks on the approach isn't counted.
+- **A switch** is one of `RailLayout.Switches` (a track end joined to two or more others), as elsewhere; the first version worked it out again from the joins, and the review moved it home.
+- **The other branches** at that switch leave out the tracks of the leg the tail's train is on, so a train that only docks on the approach isn't counted; a branch the train takes on another leg still counts (review).
+- **A two-headed train** may dock driven from either end, so *longer than its platforms* counts its wagons from the end that leaves more of them out (review: `L> F F <L <L` fits from one end and not from the other).
+- **The numbers** of *longer than its platforms* stay the whole train's length against the station's; with locomotives sticking out they overstate how far the wagons reach.
 - **The test layouts' rings** replace buffer stops only where a one-way signal led into the stub; layouts without such a signal keep their buffer stops.

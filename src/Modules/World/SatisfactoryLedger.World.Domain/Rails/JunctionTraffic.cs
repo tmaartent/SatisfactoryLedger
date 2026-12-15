@@ -10,15 +10,23 @@ internal sealed class JunctionTraffic
 
     private readonly List<(Train Train, HashSet<Track> Tracks)> routes;
 
+    private readonly Dictionary<BuildableId, Route> routeOf;
+
     private readonly Dictionary<Track, IReadOnlyList<PointInMetres>> lines = [];
 
     private readonly Dictionary<Track, HashSet<Track>> crossers = [];
+
+    private readonly ILookup<TrackEnd, Switch> switchesAt;
 
     public JunctionTraffic(RailLayout layout, IReadOnlyList<RoutedTrain> trains)
     {
         this.layout = layout;
         byId = layout.Tracks.ToDictionary(track => track.Id);
         routes = [.. trains.Select(routed => (routed.Train, routed.Route.Legs.SelectMany(leg => leg.Tracks).ToHashSet()))];
+        routeOf = trains.ToDictionary(routed => routed.Train.Id, routed => routed.Route);
+        switchesAt = layout.Switches
+            .SelectMany(atEnd => atEnd.Branches.Append(atEnd.End).Select(end => (End: end, Switch: atEnd)))
+            .ToLookup(entry => entry.End, entry => entry.Switch);
     }
 
     public bool HeldUpBy(Train train, TrainStanding standing) => StopsInTheRoom(train, standing) && TailIsInTheWay(train, standing);
@@ -30,8 +38,8 @@ internal sealed class JunctionTraffic
     {
         List<TrackSpan> inPathBlocks = [.. standing.Tail.Where(span => layout.BlockOf(byId[span.Track]).IsPathBlock)];
         List<Track> tail = [.. inPathBlocks.Select(span => byId[span.Track])];
-        HashSet<Track> ownRoute = routes.First(route => route.Train.Id == train.Id).Tracks;
-        HashSet<Track> otherBranches = [.. inPathBlocks.SelectMany(BranchesAtSwitchesUnder).Where(branch => !ownRoute.Contains(branch))];
+        HashSet<Track> ownLeg = [.. routeOf[train.Id].Legs.Where(leg => leg.From == standing.From && leg.To == standing.To).SelectMany(leg => leg.Tracks)];
+        HashSet<Track> otherBranches = [.. inPathBlocks.SelectMany(BranchesAtSwitchesUnder).Where(branch => !ownLeg.Contains(branch))];
         return OthersThan(train)
             .Where(tracks => !tracks.Overlaps(standing.Room))
             .Any(tracks => tracks.Overlaps(otherBranches) || tail.Any(inTail => tracks.Contains(inTail) || tracks.Overlaps(CrossersOf(inTail))));
@@ -43,19 +51,12 @@ internal sealed class JunctionTraffic
         double front = Math.Max(span.FromMetres, span.ToMetres);
         IEnumerable<TrackEnd> covered = TrackEnd.BothOf(span.Track)
             .Where(end => end.Index == 0 ? rear <= CoveredWithin : front >= byId[span.Track].LengthMetres - CoveredWithin);
-        foreach (TrackEnd end in covered)
-        {
-            List<TrackEnd> across = [.. layout.JoinedTo(end)];
-            HashSet<BuildableId> atPoint = [.. across.Select(joined => joined.Track), .. across.SelectMany(layout.JoinedTo).Select(joined => joined.Track)];
-            atPoint.Remove(span.Track);
-            if (atPoint.Count >= 2)
-            {
-                foreach (BuildableId branch in atPoint.Where(byId.ContainsKey))
-                {
-                    yield return byId[branch];
-                }
-            }
-        }
+        return covered
+            .SelectMany(end => switchesAt[end])
+            .SelectMany(atEnd => atEnd.Branches.Append(atEnd.End))
+            .Select(end => end.Track)
+            .Where(track => track != span.Track && byId.ContainsKey(track))
+            .Select(track => byId[track]);
     }
 
     private HashSet<Track> CrossersOf(Track track)

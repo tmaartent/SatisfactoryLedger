@@ -132,6 +132,16 @@ public class DoesNotFitAfterPathSignalTests
     }
 
     [Fact]
+    public void A_branch_the_long_train_takes_only_on_another_leg_is_still_another_branch_where_its_tail_stands()
+    {
+        RailLayout layout = Junction(after: 40, crossed: false, spur: true, build: builder => builder
+            .Train("Spur Express", "L>", "Copper Hill", "Spur Yard")
+            .Train("Spur Freight", LongTrain, "Copper Hill", "Coal Mine", "Spur Yard"));
+
+        Assert.Contains("Spur Freight", Of(layout).SelectMany(risk => risk.Trains).Select(train => train.Id));
+    }
+
+    [Fact]
     public void Only_trains_whose_routes_pass_the_signal_are_checked_there()
     {
         RailLayout layout = Junction(after: 40, build: builder => builder
