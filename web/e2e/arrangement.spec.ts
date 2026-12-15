@@ -75,6 +75,9 @@ interface CaughtMap {
   getBounds(): Record<'getWest' | 'getEast' | 'getNorth' | 'getSouth', () => number>;
   panBy(by: [number, number]): void;
   eachLayer(each: (layer: { options?: { dashArray?: string; opacity?: number } }) => void): void;
+  getSize(): { x: number; y: number };
+  getZoom(): number;
+  getContainer(): HTMLElement;
 }
 
 declare global {
@@ -132,6 +135,39 @@ const within = (inner: WorldRectangle, outer: WorldRectangle | null) =>
   inner.x1 <= outer.x1 &&
   inner.y0 >= outer.y0 &&
   inner.y1 <= outer.y1;
+
+const centredOn = (area: WorldRectangle, view: WorldRectangle | null) =>
+  !!view &&
+  Math.abs((view.x0 + view.x1) / 2 - (area.x0 + area.x1) / 2) < 5000 &&
+  Math.abs((view.y0 + view.y1) / 2 - (area.y0 + area.y1) / 2) < 5000;
+
+async function expectFittedTo(page: Page, area: WorldRectangle): Promise<void> {
+  try {
+    await expect
+      .poll(async () => {
+        const view = await shown(page);
+        return within(area, view) && centredOn(area, view);
+      })
+      .toBe(true);
+  } catch (failure) {
+    const state = await page.evaluate(() => {
+      const map = window.maps[window.maps.length - 1];
+      const frame = map?.getContainer().getBoundingClientRect();
+      return {
+        maps: window.maps.length,
+        leafletSize: map?.getSize(),
+        frame: frame && { width: frame.width, height: frame.height, top: frame.top },
+        zoom: map?.getZoom(),
+      };
+    });
+    const view = await shown(page);
+    throw new Error(
+      `${failure instanceof Error ? failure.message : String(failure)}
+map state: ${JSON.stringify({ ...state, area, view })}`,
+      { cause: failure },
+    );
+  }
+}
 
 const runs = {
   near: { id: 'run-near', area: { x0: 243000, y0: -199500, x1: 255000, y1: -193000 } },
@@ -240,16 +276,12 @@ test.describe('the optimal arrangement and its runs', () => {
     page,
   }) => {
     await page.goto(`/snapshots/${snapshot}/arrangement?run=${runs.near.id}`);
-    await expect.poll(async () => within(runs.near.area, await shown(page))).toBe(true);
+    await expectFittedTo(page, runs.near.area);
 
     await page.getByRole('button', { name: /^Run: / }).click();
     await page.locator('.run-list .run').nth(1).click();
 
-    await expect.poll(async () => within(runs.west.area, await shown(page))).toBe(true);
-    const view = (await shown(page))!;
-    const { area } = runs.west;
-    expect(Math.abs((view.x0 + view.x1) / 2 - (area.x0 + area.x1) / 2)).toBeLessThan(5000);
-    expect(Math.abs((view.y0 + view.y1) / 2 - (area.y0 + area.y1) / 2)).toBeLessThan(5000);
+    await expectFittedTo(page, runs.west.area);
   });
 
   test('centres a factory picked in the Factories tab, the tab closed where it lies over the map', async ({
@@ -281,7 +313,7 @@ test.describe('the optimal arrangement and its runs', () => {
 
   test('offers no selecting while a run is shown, until Reset', async ({ page }) => {
     await page.goto(`/snapshots/${snapshot}/arrangement?run=${runs.near.id}`);
-    await expect.poll(async () => within(runs.near.area, await shown(page))).toBe(true);
+    await expectFittedTo(page, runs.near.area);
     const select = page.getByRole('button', { name: 'Select an area' });
     const hint = page.locator('.drawing-hint');
 
