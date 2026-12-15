@@ -7,8 +7,6 @@ namespace SatisfactoryLedger.World.Results;
 
 internal static class DocumentToLayout
 {
-    private const double CentimetresPerMetre = 100;
-
     public static RailLayout LayoutOf(Wire.RailLayoutDocument rails) => new(
         [
             .. rails.Tracks.Select(track => new Track(
@@ -32,13 +30,13 @@ internal static class DocumentToLayout
                 BuildableId.Of(station.Id),
                 station.Name,
                 BuildableId.Of(station.Track),
-                Direction(station.Facing),
+                UnitVector(station.Facing),
                 [
                     .. station.Platforms.Select(platform => new Platform(
                         BuildableId.Of(platform.Id),
                         platform.Kind.As<PlatformKind>(),
                         BuildableId.Of(platform.Track),
-                        Direction(platform.Facing))),
+                        UnitVector(platform.Facing))),
                 ])
             {
                 Identifier = station.Identifier is { } identifier ? BuildableId.Of(identifier) : null,
@@ -53,10 +51,10 @@ internal static class DocumentToLayout
                 [.. train.Timetable.Select(BuildableId.Of)])),
         ]);
 
-    private static PointInMetres Direction(Wire.PositionDocument direction) => new(direction.X, direction.Y, direction.Z);
+    private static PointInMetres UnitVector(Wire.PositionDocument direction) => new(direction.X, direction.Y, direction.Z);
 
     private static TrackEnd EndOf(Wire.TrackEndDocument end) => new(BuildableId.Of(end.Track), end.Index);
 
     private static PointInMetres Metres(Wire.PositionDocument position) =>
-        new(position.X / CentimetresPerMetre, position.Y / CentimetresPerMetre, position.Z / CentimetresPerMetre);
+        new(position.X / PointInMetres.CentimetresPerMetre, position.Y / PointInMetres.CentimetresPerMetre, position.Z / PointInMetres.CentimetresPerMetre);
 }
