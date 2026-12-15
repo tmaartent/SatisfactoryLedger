@@ -11,9 +11,18 @@ try {
     $specs = gh issue list --state open --label ready-for-agent --limit 50 --json number,title,blockedBy,labels | ConvertFrom-Json
     $specs = @($specs | ForEach-Object { $_ })
 
-    # Started elsewhere: the in-progress label (worktree-setup.sh), a branch on GitHub named <kind>/<n>-<slug>, or an
-    # open PR that closes it. Branches and PRs are read from GitHub, so sessions on other machines count too.
-    $branches = @(git ls-remote --heads origin 2>$null | ForEach-Object { ($_ -split "`t")[1] -replace '^refs/heads/', '' })
+    # Started: the in-progress label (worktree-setup.sh), a branch on GitHub named <kind>/<n>-<slug>, or an open PR that
+    # closes it. Branches and PRs are read from GitHub, so sessions on other machines count too. A failed ls-remote only
+    # loses the branch sign; it never prompts for credentials. The issue this checkout's branch names is this session's.
+    $branches = @()
+    try {
+        $env:GIT_TERMINAL_PROMPT = '0'
+        $ErrorActionPreference = 'Continue'
+        $branches = @(git ls-remote --heads origin 2>$null | ForEach-Object { ($_ -split "`t")[1] -replace '^refs/heads/', '' })
+    }
+    catch { }
+    finally { $ErrorActionPreference = 'Stop' }
+    $mine = if ((git branch --show-current) -match '^[^/]+/([0-9]+)-') { [int]$Matches[1] } else { 0 }
     $prClosing = @{}
     foreach ($pr in @($open | ForEach-Object { $_ })) {
         foreach ($issue in @($pr.closingIssuesReferences | ForEach-Object { $_ })) { $prClosing[[int]$issue.number] = $pr.number }
@@ -26,16 +35,21 @@ try {
         if ($prClosing.ContainsKey([int]$spec.number)) { $signs += "PR #$($prClosing[[int]$spec.number])" }
         $signs -join '; '
     }
-    $started = @($specs | Where-Object { StartedBy $_ })
-    $specs = @($specs | Where-Object { -not (StartedBy $_) })
+    $claims = @($specs | ForEach-Object { [pscustomobject]@{ spec = $_; signs = (StartedBy $_) } })
+    $here = @($claims | Where-Object { $_.spec.number -eq $mine } | ForEach-Object { $_.spec })
+    $started = @($claims | Where-Object { $_.signs -and $_.spec.number -ne $mine })
+    $specs = @($claims | Where-Object { -not $_.signs -and $_.spec.number -ne $mine } | ForEach-Object { $_.spec })
     $unblocked = $specs | Where-Object { -not ($_.blockedBy.nodes | Where-Object { $_.state -eq 'OPEN' }) }
     $blocked = $specs | Where-Object { $_.blockedBy.nodes | Where-Object { $_.state -eq 'OPEN' } }
 
     $lines = @('Where the work stands (from GitHub, at session start):')
     $lines += '- Merged in the last 3 days: ' + $(if ($merged) { ($merged | ForEach-Object { "#$($_.number) $($_.title)" }) -join '; ' } else { 'none' })
     $lines += '- Open PRs: ' + $(if ($open) { ($open | ForEach-Object { "#$($_.number)$(if ($_.isDraft) { ' (draft)' }) $($_.title)" }) -join '; ' } else { 'none' })
+    if ($here) {
+        $lines += "- This checkout's branch works on: " + (($here | ForEach-Object { "#$($_.number) $($_.title)" }) -join '; ')
+    }
     if ($started) {
-        $lines += '- In progress elsewhere (leave these alone): ' + (($started | ForEach-Object { "#$($_.number) $($_.title) ($(StartedBy $_))" }) -join '; ')
+        $lines += '- In progress elsewhere (leave these alone): ' + (($started | ForEach-Object { "#$($_.spec.number) $($_.spec.title) ($($_.signs))" }) -join '; ')
     }
     $lines += '- Specs ready to start (ready-for-agent, no open blocker): ' + $(if ($unblocked) { ($unblocked | ForEach-Object { "#$($_.number) $($_.title)" }) -join '; ' } else { 'none' })
     if ($blocked) {
