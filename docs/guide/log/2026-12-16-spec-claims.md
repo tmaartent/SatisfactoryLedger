@@ -8,4 +8,9 @@ Tooling only, two follow-ups of the in-progress claim (#317).
 ## Technical choices to overrule
 
 - **Flagged, not closed:** the hook only reads; closing a spec stays a decision a session proposes and the owner confirms.
-- **Tickets are read as GitHub sub-issues** (`subIssuesSummary`), not from the **Parent** line in a ticket's text; every spec from `/to-tickets` has them linked.
+- **Tickets are read as GitHub sub-issues** (`subIssuesSummary`), not from the **Parent** line in a ticket's text; #121 and #310 have them linked, which is what `/to-tickets` does.
+
+## What changed after review
+
+- A spec whose tickets are all closed but still has a claim (label, branch or open PR) shows it on its line: `(2 of 2 closed; still PR #…)`.
+- Left for later: `run-state.sh` could find an integration branch by the spec's number on its own, for a run stopped before its first merge.

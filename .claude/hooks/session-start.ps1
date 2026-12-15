@@ -12,7 +12,7 @@ try {
     $specs = @($specs | ForEach-Object { $_ })
     # A spec whose tickets are all closed is done, though nothing closed it: it's for closing, not for starting.
     function AllTicketsClosed($spec) { $spec.subIssuesSummary.total -gt 0 -and $spec.subIssuesSummary.completed -eq $spec.subIssuesSummary.total }
-    $done = @($specs | Where-Object { AllTicketsClosed $_ })
+    $allClosed = @($specs | Where-Object { AllTicketsClosed $_ })
     $specs = @($specs | Where-Object { -not (AllTicketsClosed $_) })
 
     # Started: the in-progress label (worktree-setup.sh), a branch on GitHub named <kind>/<n>-<slug>, or an open PR that
@@ -55,8 +55,8 @@ try {
     if ($started) {
         $lines += '- In progress elsewhere (leave these alone): ' + (($started | ForEach-Object { "#$($_.spec.number) $($_.spec.title) ($($_.signs))" }) -join '; ')
     }
-    if ($done) {
-        $lines += '- Specs whose tickets are all closed (propose closing them, not starting them): ' + (($done | ForEach-Object { "#$($_.number) $($_.title) ($($_.subIssuesSummary.completed) of $($_.subIssuesSummary.total) closed)" }) -join '; ')
+    if ($allClosed) {
+        $lines += '- Specs whose tickets are all closed (propose closing them, not starting them): ' + (($allClosed | ForEach-Object { $signs = StartedBy $_; "#$($_.number) $($_.title) ($($_.subIssuesSummary.completed) of $($_.subIssuesSummary.total) closed$(if ($signs) { '; still ' + $signs }))" }) -join '; ')
     }
     $lines += '- Specs ready to start (ready-for-agent, no open blocker): ' + $(if ($unblocked) { ($unblocked | ForEach-Object { "#$($_.number) $($_.title)" }) -join '; ' } else { 'none' })
     if ($blocked) {
