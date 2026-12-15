@@ -28,7 +28,7 @@ public class SignalPatternTests
     [Fact]
     public void A_run_where_every_signal_faces_one_way_is_not_two_way_track_signalled_one_way()
     {
-        RailLayout layout = Closed(new RailLayoutBuilder().Track("west").Track("b").Track("c").Track("east").Line("west", "b", "c", "east")
+        RailLayout layout = Looped(new RailLayoutBuilder().Track("west").Track("b").Track("c").Track("east").Line("west", "b", "c", "east")
             .Signal("s1", SignalKind.Block, "west", "b")
             .Signal("s3", SignalKind.Block, "c", "east"));
 
@@ -92,7 +92,7 @@ public class SignalPatternTests
     [Fact]
     public void A_path_block_holding_a_train_station_is_left_to_the_games_error()
     {
-        RailLayout layout = Closed(new RailLayoutBuilder()
+        RailLayout layout = Looped(new RailLayoutBuilder()
             .Track("west").Track("station").Track("east").Line("west", "station", "east")
             .Signal("s1", SignalKind.Path, "west", "station")
             .Signal("s2", SignalKind.Block, "station", "east")
@@ -113,7 +113,7 @@ public class SignalPatternTests
             .Signal("s1", SignalKind.Path, "west", "middle")
             .Signal("s2", SignalKind.Block, "middle", "east");
 
-        IEnumerable<RailDesignRiskKind> kinds = RailDesignRisks.Find(Closed(builder)).Risks.Select(risk => risk.Kind);
+        IEnumerable<RailDesignRiskKind> kinds = RailDesignRisks.Find(Looped(builder)).Risks.Select(risk => risk.Kind);
 
         Assert.Equal(needed, !kinds.Contains(RailDesignRiskKind.PathSignalWhereABlockSignalWouldDo));
     }
@@ -128,7 +128,7 @@ public class SignalPatternTests
             .Signal("a2", SignalKind.Block, "right", "trunk")
             .Signal("a0", SignalKind.Path, "trunk", "middle")
             .Signal("a3", SignalKind.Block, "middle", "beyond")
-            .BufferStop("left stop", "left", 0).BufferStop("right stop", "right", 0).BufferStop("beyond stop", "beyond", 1)
+            .Join("beyond", 1, "left", 0).BufferStop("right stop", "right", 0)
             .Build();
 
         Assert.Equal(
@@ -156,14 +156,14 @@ public class SignalPatternTests
         .Signal("s1", kind, "left", "trunk")
         .Signal("s2", kind, "right", "trunk")
         .Signal("s3", SignalKind.Block, "trunk", "beyond")
-        .BufferStop("left stop", "left", 0).BufferStop("right stop", "right", 0).BufferStop("beyond stop", "beyond", 1)
+        .Join("beyond", 1, "left", 0).BufferStop("right stop", "right", 0)
         .Build();
 
-    private static RailLayout Straight(SignalKind kind) => Closed(new RailLayoutBuilder()
+    private static RailLayout Straight(SignalKind kind) => Looped(new RailLayoutBuilder()
         .Track("west").Track("middle").Track("east").Line("west", "middle", "east")
         .Signal("s1", kind, "west", "middle")
         .Signal("s2", SignalKind.Block, "middle", "east"));
 
-    private static RailLayout Closed(RailLayoutBuilder builder) =>
-        builder.BufferStop("west stop", "west", 0).BufferStop("east stop", "east", 1).Build();
+    private static RailLayout Looped(RailLayoutBuilder builder) =>
+        builder.Join("east", 1, "west", 0).Build();
 }

@@ -10,6 +10,14 @@ public sealed record Train(BuildableId Id, string Name, IReadOnlyList<Vehicle> V
 
     public bool FitsIn(double metres) => LengthMetres <= metres + MeasuredWithin;
 
+    public bool WagonsFitIn(double metres) => ThroughLastWagonMetres <= metres + MeasuredWithin;
+
+    private double ThroughLastWagonMetres =>
+        IsTwoHeaded ? Math.Max(ThroughLastWagon([.. Vehicles]), ThroughLastWagon([.. Vehicles.Reverse()])) : ThroughLastWagon([.. FrontFirst]);
+
+    private static double ThroughLastWagon(List<Vehicle> driven) =>
+        (driven.FindLastIndex(vehicle => vehicle.Kind != VehicleKind.Locomotive) + 1) * VehicleLengthMetres;
+
     public bool IsTwoHeaded =>
         Vehicles.Any(vehicle => vehicle.Kind == VehicleKind.Locomotive && !vehicle.FacesBackwards)
         && Vehicles.Any(vehicle => vehicle.Kind == VehicleKind.Locomotive && vehicle.FacesBackwards);

@@ -71,18 +71,24 @@ public class RouteTests
         Assert.Equal(["a", "in one", "b"], Tracks(RouteOf(layout).Legs[0]));
     }
 
-    [Fact]
-    public void Of_two_ways_of_equal_length_and_tracks_the_leftmost_at_the_switch_is_taken()
+    [Theory]
+    [InlineData(100)]
+    [InlineData(100.8)]
+    public void Two_ways_within_1_m_over_as_many_tracks_make_the_leg_unpredictable(double outerMetres)
     {
         RailLayout layout = new RailLayoutBuilder()
-            .Track("a").Track("outer").Track("inner").Track("b")
+            .Track("a").Track("outer", outerMetres).Track("inner").Track("b")
             .Join("a", 1, "outer", 0).Join("a", 1, "inner", 0)
             .Join("b", 0, "inner", 1).Join("b", 0, "outer", 1)
             .Station("Copper Hill", "a").Station("Coal Mine", "b")
             .Train("Coal Express", "L> F", "Copper Hill", "Coal Mine")
             .Build();
 
-        Assert.Equal(["a", "outer", "b"], Tracks(RouteOf(layout).Legs[0]));
+        Route route = RouteOf(layout);
+
+        UnpredictableLeg leg = route.Unpredictable[0];
+        Assert.Equal(("Copper Hill", "Coal Mine", LegProblem.EqualRoutes), (leg.From?.Name, leg.To?.Name, leg.Why));
+        Assert.Empty(route.Legs);
     }
 
     [Fact]
@@ -206,6 +212,36 @@ public class RouteTests
         RailLayout layout = new RailLayoutBuilder()
             .Track("a").Station("Copper Hill", "a")
             .Train("Coal Express", "L> F", "Copper Hill")
+            .Build();
+
+        Assert.Equal((0, 0), (RouteOf(layout).Legs.Count, RouteOf(layout).Unpredictable.Count));
+    }
+
+    [Fact]
+    public void A_turning_loop_driven_either_way_round_is_no_tie_since_both_ways_hold_the_same_tracks()
+    {
+        RailLayout layout = new RailLayoutBuilder().Track("west").Track("east").Line("west", "east")
+            .Track("west loop out").Track("west loop back")
+            .Join("west", 0, "west loop out", 0).Line("west loop out", "west loop back").Join("west loop back", 1, "west", 0)
+            .Track("east loop out").Track("east loop back")
+            .Join("east", 1, "east loop out", 0).Line("east loop out", "east loop back").Join("east loop back", 1, "east", 1)
+            .Station("Copper Hill", "west").Station("Coal Mine", "east")
+            .Train("Coal Express", "L> F", "Copper Hill", "Coal Mine")
+            .Build();
+
+        Route route = RouteOf(layout);
+
+        Assert.Equal((2, 0), (route.Legs.Count, route.Unpredictable.Count));
+    }
+
+    [Fact]
+    public void A_train_that_cannot_drive_itself_has_no_route()
+    {
+        RailLayout layout = new RailLayoutBuilder()
+            .Track("a").Track("east").Track("b").Track("west")
+            .Line("a", "east", "b", "west").Join("west", 1, "a", 0)
+            .Station("Copper Hill", "a").Station("Coal Mine", "b")
+            .Train("Coal Express", "F L>", "Copper Hill", "Coal Mine")
             .Build();
 
         Assert.Equal((0, 0), (RouteOf(layout).Legs.Count, RouteOf(layout).Unpredictable.Count));

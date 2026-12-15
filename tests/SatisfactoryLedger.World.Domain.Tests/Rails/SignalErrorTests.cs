@@ -8,7 +8,7 @@ public class SignalErrorTests
     [Fact]
     public void A_block_with_entry_signals_and_none_leading_out_has_no_exit_signal()
     {
-        RailLayout layout = Closed(new RailLayoutBuilder().Track("west").Track("middle").Track("east").Line("west", "middle", "east")
+        RailLayout layout = Looped(new RailLayoutBuilder().Track("west").Track("middle").Track("east").Line("west", "middle", "east")
             .Signal("s1", SignalKind.Block, "west", "middle")
             .Signal("s2", SignalKind.Block, "east", "middle"));
 
@@ -24,7 +24,7 @@ public class SignalErrorTests
     [Fact]
     public void A_block_with_a_signal_leading_out_at_each_end_has_an_exit()
     {
-        RailLayout layout = Closed(new RailLayoutBuilder().Track("west").Track("middle").Track("east").Line("west", "middle", "east")
+        RailLayout layout = Looped(new RailLayoutBuilder().Track("west").Track("middle").Track("east").Line("west", "middle", "east")
             .Signal("s1", SignalKind.Block, "west", "middle", twoWay: true)
             .Signal("s2", SignalKind.Block, "east", "middle", twoWay: true)
             .Signal("s3", SignalKind.Block, "middle", "west", twoWay: true)
@@ -34,20 +34,23 @@ public class SignalErrorTests
     }
 
     [Fact]
-    public void A_terminus_ending_at_a_buffer_stop_counts_as_having_an_exit()
+    public void A_terminus_ending_at_a_buffer_stop_has_no_exit_signal()
     {
         RailLayout layout = new RailLayoutBuilder().Track("line").Track("stub").Line("line", "stub")
             .Signal("s1", SignalKind.Block, "line", "stub")
             .BufferStop("west", "line", 0).BufferStop("east", "stub", 1)
             .Build();
 
-        Assert.Empty(RailDesignRisks.Find(layout).Risks);
+        RailDesignRisk risk = Assert.Single(RailDesignRisks.Find(layout).Risks);
+
+        Assert.Equal((RailDesignRiskKind.NoExitSignal, "s1"), (risk.Kind, risk.SitsAt.Id));
+        Assert.Equal(["stub"], risk.Tracks.Select(track => track.Id));
     }
 
     [Fact]
     public void A_block_with_several_entry_signals_is_reported_once_at_its_first_entry_signal_with_the_whole_block()
     {
-        RailLayout layout = Closed(new RailLayoutBuilder().Track("west").Track("m1").Track("m2").Track("east").Line("west", "m1", "m2", "east")
+        RailLayout layout = Looped(new RailLayoutBuilder().Track("west").Track("m1").Track("m2").Track("east").Line("west", "m1", "m2", "east")
             .Signal("s9", SignalKind.Block, "west", "m1")
             .Signal("s2", SignalKind.Block, "east", "m2"));
 
@@ -84,7 +87,7 @@ public class SignalErrorTests
     }
 
     [Fact]
-    public void A_turning_loop_with_one_signal_doesnt_loop_into_itself_since_a_train_comes_back_the_other_way()
+    public void A_turning_loop_with_one_signal_loops_into_itself_since_the_signal_has_the_same_block_on_both_sides()
     {
         RailLayout layout = new RailLayoutBuilder().Track("stem").Track("left").Track("x").Track("right")
             .Join("stem", 1, "left", 0).Join("stem", 1, "right", 0).Join("left", 1, "x", 0).Join("x", 1, "right", 1)
@@ -92,7 +95,10 @@ public class SignalErrorTests
             .BufferStop("stop", "stem", 0)
             .Build();
 
-        Assert.Empty(RailDesignRisks.Find(layout).Risks);
+        RailDesignRisk risk = Assert.Single(RailDesignRisks.Find(layout).Risks);
+
+        Assert.Equal((RailDesignRiskKind.SignalLoopsIntoItself, "s1"), (risk.Kind, risk.SitsAt.Id));
+        Assert.Equal(["s1"], risk.SignalsInError.Select(signal => signal.Id));
     }
 
     [Fact]
@@ -190,15 +196,15 @@ public class SignalErrorTests
         .Signal("s1", left, "left", "trunk")
         .Signal("s2", right, "right", "trunk")
         .Signal("s3", SignalKind.Block, "trunk", "beyond")
-        .BufferStop("left stop", "left", 0).BufferStop("right stop", "right", 0).BufferStop("beyond stop", "beyond", 1)
+        .Join("beyond", 1, "left", 0).BufferStop("right stop", "right", 0)
         .Build();
 
-    private static RailLayout StationBehind(SignalKind kind) => Closed(new RailLayoutBuilder()
+    private static RailLayout StationBehind(SignalKind kind) => Looped(new RailLayoutBuilder()
         .Track("west").Track("station").Track("east").Line("west", "station", "east")
         .Signal("s1", kind, "west", "station")
         .Signal("s2", SignalKind.Block, "station", "east")
         .Station("Copper Hill", "station"));
 
-    private static RailLayout Closed(RailLayoutBuilder builder) =>
-        builder.BufferStop("west stop", "west", 0).BufferStop("east stop", "east", 1).Build();
+    private static RailLayout Looped(RailLayoutBuilder builder) =>
+        builder.Join("east", 1, "west", 0).Build();
 }

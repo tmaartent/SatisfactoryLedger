@@ -115,6 +115,32 @@ public class DoesNotFitAfterPathSignalTests
         Assert.Single(Of(layout));
     }
 
+    [Theory]
+    [InlineData(true, 1)]
+    [InlineData(false, 0)]
+    public void A_train_onto_another_branch_of_the_switch_the_tail_stands_on_is_held_up_by_it(bool spurTrain, int risks)
+    {
+        RailLayout layout = Junction(after: 40, crossed: false, spur: true, build: builder =>
+        {
+            if (spurTrain)
+            {
+                builder.Train("Spur Express", "L>", "Copper Hill", "Spur Yard");
+            }
+        });
+
+        Assert.Equal(risks, Of(layout).Count());
+    }
+
+    [Fact]
+    public void A_branch_the_long_train_takes_only_on_another_leg_is_still_another_branch_where_its_tail_stands()
+    {
+        RailLayout layout = Junction(after: 40, crossed: false, spur: true, build: builder => builder
+            .Train("Spur Express", "L>", "Copper Hill", "Spur Yard")
+            .Train("Spur Freight", LongTrain, "Copper Hill", "Coal Mine", "Spur Yard"));
+
+        Assert.Contains("Spur Freight", Of(layout).SelectMany(risk => risk.Trains).Select(train => train.Id));
+    }
+
     [Fact]
     public void Only_trains_whose_routes_pass_the_signal_are_checked_there()
     {
@@ -204,16 +230,29 @@ public class DoesNotFitAfterPathSignalTests
         SignalKind into = SignalKind.Path,
         Action<RailLayoutBuilder>? build = null,
         bool heldAhead = true,
-        bool crossed = true)
+        bool crossed = true,
+        bool spur = false)
     {
         RailLayoutBuilder builder = new RailLayoutBuilder()
             .Track("a").Track("junction", 20).Track("after", after).Track("b").Track("west")
             .Line("a", "junction", "after", "b", "west").Join("west", 1, "a", 0)
-            .Signal("into junction", into, "a", "junction")
             .Signal("out of junction", SignalKind.Block, "junction", "after")
             .Signal("on", SignalKind.Block, "after", "b")
             .Station("Copper Hill", "a").Station("Coal Mine", "b").Station("West Yard", "west")
             .Train("Coal Express", LongTrain, "Copper Hill", "Coal Mine");
+        if (spur)
+        {
+            builder.Track("spur").Track("spur back")
+                .Join("a", 1, "spur", 0).Line("spur", "spur back").Join("spur back", 1, "west", 0)
+                .Signal("into junction", into, [new TrackEnd(BuildableId.Of("a"), 1)], [new TrackEnd(BuildableId.Of("junction"), 0), new TrackEnd(BuildableId.Of("spur"), 0)])
+                .Signal("off the spur", SignalKind.Block, "spur", "spur back")
+                .Station("Spur Yard", "spur back");
+        }
+        else
+        {
+            builder.Signal("into junction", into, "a", "junction");
+        }
+
         if (heldAhead)
         {
             builder.Train("Shuttle", "L>", "Copper Hill", "Coal Mine");

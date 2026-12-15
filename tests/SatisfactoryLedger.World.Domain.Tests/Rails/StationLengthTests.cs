@@ -32,6 +32,30 @@ public class StationLengthTests
     }
 
     [Fact]
+    public void A_train_of_locomotives_only_fits_at_a_station_with_no_platforms()
+    {
+        Assert.Empty(Of(DepotWithPlatforms(0, train: "L> <L"), TrainRiskKind.LongerThanItsPlatforms));
+    }
+
+    [Fact]
+    public void A_two_headed_train_whose_rear_locomotive_sticks_out_past_the_platforms_fits()
+    {
+        Assert.Empty(Of(DepotWithPlatforms(2, train: "L> F F <L"), TrainRiskKind.LongerThanItsPlatforms));
+    }
+
+    [Fact]
+    public void A_two_headed_train_with_a_wagon_past_the_platforms_is_longer_than_its_platforms()
+    {
+        Assert.Single(Of(DepotWithPlatforms(1, train: "L> F F <L"), TrainRiskKind.LongerThanItsPlatforms));
+    }
+
+    [Fact]
+    public void A_two_headed_train_that_may_dock_driven_from_either_end_counts_its_wagons_from_the_end_that_leaves_more_out()
+    {
+        Assert.Single(Of(DepotWithPlatforms(2, train: "L> F F <L <L"), TrainRiskKind.LongerThanItsPlatforms));
+    }
+
+    [Fact]
     public void A_station_on_a_line_another_train_passes_through_is_a_train_station_on_a_through_line()
     {
         TrainRisk risk = Assert.Single(
@@ -60,7 +84,7 @@ public class StationLengthTests
             (TrainRiskKinds.Of(TrainRiskKind.LongerThanItsPlatforms).Order, TrainRiskKinds.Of(TrainRiskKind.TrainStationOnAThroughLine).Order));
     }
 
-    private static RailLayout DepotWithPlatforms(int platforms, double pieceMetres = 16)
+    private static RailLayout DepotWithPlatforms(int platforms, double pieceMetres = 16, string train = "L> F F F")
     {
         string[] platformTracks = [.. Enumerable.Range(1, platforms).Select(platform => $"p{platform}")];
         RailLayoutBuilder builder = new RailLayoutBuilder().Track("depot", pieceMetres);
@@ -73,7 +97,7 @@ public class StationLengthTests
             .Line(["depot", .. platformTracks, "east", "yard", "west"]).Join("west", 1, "depot", 0)
             .Station("Depot", "depot", [.. platformTracks.Select(track => (track, PlatformKind.Freight, track))])
             .Station("Yard", "yard")
-            .Train("Long Freight", "L> F F F", "Yard", "Depot")
+            .Train("Long Freight", train, "Yard", "Depot")
             .Build();
     }
 

@@ -19,7 +19,6 @@ internal static class SignalErrors
                 signalsInError: [signal.Id]);
         }
 
-        HashSet<TrackEnd> closed = [.. layout.BufferStops.Select(stop => stop.End)];
         List<TrainStation> stations = [.. layout.Networks.SelectMany(network => network.Stations)];
         foreach (Block block in layout.Blocks)
         {
@@ -30,12 +29,12 @@ internal static class SignalErrors
                 continue;
             }
 
-            if (!onTrack.Any(signal => signal.Guarded.Any(end => tracks.Contains(end.Track))) && !IsTerminus(layout, block, closed))
+            if (!onTrack.Any(signal => LeadsOutOf(signal, tracks)))
             {
                 yield return InError(layout, RailDesignRiskKind.NoExitSignal, block, entries);
             }
 
-            if (entries.Any(signal => LoopsIntoItself(layout, signal)))
+            if (entries.Any(signal => LeadsOutOf(signal, tracks) || LoopsIntoItself(layout, signal)))
             {
                 yield return InError(layout, RailDesignRiskKind.SignalLoopsIntoItself, block, entries);
             }
@@ -58,11 +57,7 @@ internal static class SignalErrors
         }
     }
 
-    private static bool IsTerminus(RailLayout layout, Block block, HashSet<TrackEnd> closed)
-    {
-        List<TrackEnd> open = [.. block.Tracks.SelectMany(track => TrackEnd.BothOf(track.Id)).Where(end => !layout.IsJoined(end))];
-        return open.Count > 0 && open.All(closed.Contains);
-    }
+    private static bool LeadsOutOf(Signal signal, HashSet<BuildableId> tracks) => signal.Guarded.Any(end => tracks.Contains(end.Track));
 
     private static bool LoopsIntoItself(RailLayout layout, Signal signal)
     {

@@ -15,7 +15,7 @@ internal static class StopRisks
                 TrainStation stop = arriving.To;
                 IReadOnlyList<BuildableId> stopTracks = stop.Tracks;
                 double stationMetres = stopTracks.Where(tracks.ContainsKey).Sum(track => tracks[track].LengthMetres);
-                if (!train.FitsIn(stationMetres))
+                if (!train.WagonsFitIn(stationMetres))
                 {
                     yield return AtStop(layout, TrainRiskKind.LongerThanItsPlatforms, [train.Id], arriving, stopTracks) with
                     {
