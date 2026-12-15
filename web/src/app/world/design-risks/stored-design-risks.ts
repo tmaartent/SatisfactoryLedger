@@ -10,19 +10,19 @@ export function storedDesignRisks(
   mapWithHeadLifts: ResourceRef<unknown>,
 ): ResourceRef<DesignRisksResponse | undefined> {
   const api = inject(Api);
-  let wasPending = false;
+  let mapLacksHeadLifts = false;
   const risks = resource({
     params,
     loader: ({ params, abortSignal }) =>
       whenAnalysed(async () => {
         const response = await api.invoke$Response(getDesignRisks, params);
-        if (response.status === 202) wasPending = true;
+        if (response.status === 202) mapLacksHeadLifts = true;
         return response;
       }, abortSignal),
   });
   effect(() => {
-    if (!risks.hasValue() || !wasPending) return;
-    wasPending = false;
+    if (!risks.hasValue() || mapWithHeadLifts.isLoading() || !mapLacksHeadLifts) return;
+    mapLacksHeadLifts = false;
     untracked(() => mapWithHeadLifts.reload());
   });
   return risks;

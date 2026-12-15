@@ -393,6 +393,42 @@ test.describe('the pipes while the analysis service works them out (BR-A22, BR-A
     await expect.poll(() => orangeAtTheFocus(page), { timeout: 10_000 }).toBeGreaterThan(0);
   });
 
+  test('adds the head lifts to a map that was still loading when the pipes became ready', async ({
+    page,
+  }) => {
+    let ready = false;
+    const answers: Record<string, { body: unknown }> = recorded.answers;
+    const map: { conveyors: object[] } = JSON.parse(
+      JSON.stringify(answers[`GET /api/v1/world/snapshots/${pipes}/map`].body),
+    );
+    const heldMaps: (() => Promise<void>)[] = [];
+    await page.route(designRisks, (route) =>
+      ready ? route.fallback() : route.fulfill({ status: 202, json: { status: 'pending' } }),
+    );
+    await page.route(new RegExp(`/api/v1/world/snapshots/${pipes}/map$`), (route) => {
+      if (heldMaps.length > 0) return route.fallback();
+      heldMaps.push(() =>
+        route.fulfill({
+          json: { ...map, conveyors: map.conveyors.map((c) => ({ ...c, headLift: null })) },
+        }),
+      );
+    });
+    const pending = page.waitForResponse((r) => designRisks.test(r.url()) && r.status() === 202);
+    await page.goto(`${pages.pipes}?focus=${shortPipe}`);
+    await pending;
+
+    ready = true;
+    await page.waitForResponse((r) => designRisks.test(r.url()) && r.status() === 200, {
+      timeout: 10_000,
+    });
+    await Promise.all(heldMaps.map((answer) => answer()));
+
+    await expect(page.locator('.leaflet-tooltip').last()).toContainText(
+      'Head lift: 4 m short',
+      { timeout: 10_000 },
+    );
+  });
+
   test('says in the Pipe design tab why the pipes could not be worked out, and still shows the map', async ({
     page,
   }) => {
