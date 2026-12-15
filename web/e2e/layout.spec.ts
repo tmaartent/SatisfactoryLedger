@@ -21,6 +21,25 @@ test.describe('the world map', () => {
     await noSidewaysScroll(page);
   });
 
+  test('draws its text and icons in the fonts the app serves (#295)', async ({ page }) => {
+    const fonts = [
+      '300 16px Roboto',
+      '400 16px Roboto',
+      '500 16px Roboto',
+      '24px "Material Symbols Outlined"',
+    ];
+    const faces = await page.evaluate(
+      (fonts) =>
+        Promise.all(fonts.map(async (font) => (await document.fonts.load(font, 'a')).length)),
+      fonts,
+    );
+    expect(faces, `faces loaded for ${fonts.join(', ')}`).toEqual([1, 1, 1, 1]);
+    const logo = page.locator('mat-icon.logo');
+    await expect(logo).toHaveClass(/material-symbols-outlined/);
+    const box = (await logo.boundingBox())!;
+    expect(box.width, 'the icon, not its name in letters').toBeLessThan(box.height * 1.5);
+  });
+
   test('starts with the sidebar collapsed on a touch screen, and open with a mouse', async ({
     page,
   }) => {

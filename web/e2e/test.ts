@@ -6,7 +6,26 @@ import { answerFromRecording, factory, pipes, snapshot } from './api';
 
 export { expect } from '@playwright/test';
 
-export const test = base.extend<{ api: string[]; thrown: string[] }>({
+export const ownOriginOnly = base.extend<{ outside: string[] }>({
+  outside: [
+    async ({ context, baseURL }, use) => {
+      const own = new URL(baseURL!).origin;
+      const outside: string[] = [];
+      await context.route(
+        (url) => url.origin !== own,
+        (route) => {
+          outside.push(route.request().url());
+          return route.abort('blockedbyclient');
+        },
+      );
+      await use(outside);
+      expect(outside, 'Requests outside the app').toEqual([]);
+    },
+    { auto: true },
+  ],
+});
+
+export const test = ownOriginOnly.extend<{ api: string[]; thrown: string[] }>({
   api: [
     async ({ page }, use) => {
       const unanswered = await answerFromRecording(page);

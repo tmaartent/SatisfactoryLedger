@@ -1,8 +1,8 @@
-import { APIRequestContext, expect, test } from '@playwright/test';
+import { APIRequestContext, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { area, dragOver, whole } from '../test';
+import { area, dragOver, ownOriginOnly as test, whole } from '../test';
 
 const fixtures = join(__dirname, '../../../tests');
 const docsFile = join(fixtures, 'SatisfactoryLedger.Catalog.Tests/Fixtures/en-US.json');
