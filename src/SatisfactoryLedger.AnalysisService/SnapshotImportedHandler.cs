@@ -21,24 +21,27 @@ public static partial class SnapshotImportedHandler
                 () => world.GetFlowNetworkAsync(id, cancellationToken),
                 network => AnalysisDocument.Compute(network.ToNetwork()),
                 analysis => world.PutAnalysisAsync(id, new AnalysisResult(analysis.Duration, analysis.Result), cancellationToken),
-                error => world.PutFailureAsync(id, error, cancellationToken),
-                logger),
+                world,
+                logger,
+                cancellationToken),
             WorkOutAsync(
                 "rails",
                 id,
                 () => world.GetRailsDocumentAsync(id, cancellationToken),
                 RailsResult.Compute,
                 rails => world.PutRailsAsync(id, rails, cancellationToken),
-                error => world.PutRailsFailureAsync(id, error, cancellationToken),
-                logger),
+                world,
+                logger,
+                cancellationToken),
             WorkOutAsync(
                 "pipes",
                 id,
                 () => world.GetPipeLayoutDocumentAsync(id, cancellationToken),
                 PipeResult.Compute,
                 pipes => world.PutPipesAsync(id, pipes, cancellationToken),
-                error => world.PutPipesFailureAsync(id, error, cancellationToken),
-                logger));
+                world,
+                logger,
+                cancellationToken));
     }
 
     private static async Task WorkOutAsync<TDocument, TResult>(
@@ -47,8 +50,9 @@ public static partial class SnapshotImportedHandler
         Func<Task<TDocument?>> fetch,
         Func<TDocument, TResult> compute,
         Func<WorkedOut<TResult>, Task> store,
-        Func<string, Task> storeFailure,
-        ILogger logger)
+        WorldClient world,
+        ILogger logger,
+        CancellationToken cancellationToken)
         where TDocument : class
     {
         TDocument? document;
@@ -59,7 +63,7 @@ public static partial class SnapshotImportedHandler
         catch (Exception e) when (!IsPassing(e))
         {
             LogFailed(logger, e, kind, snapshotId);
-            await storeFailure($"Its document couldn't be fetched from World: {e.Message}");
+            await world.PutFailureAsync(snapshotId, kind, $"Its document couldn't be fetched from World: {e.Message}", cancellationToken);
             return;
         }
 
@@ -77,7 +81,7 @@ public static partial class SnapshotImportedHandler
         catch (Exception e) when (e is not (OperationCanceledException or OutOfMemoryException))
         {
             LogFailed(logger, e, kind, snapshotId);
-            await storeFailure(e.Message);
+            await world.PutFailureAsync(snapshotId, kind, e.Message, cancellationToken);
             return;
         }
 
