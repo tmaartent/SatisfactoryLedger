@@ -1,6 +1,7 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import {
   afterNextRender,
+  afterRenderEffect,
   Component,
   computed,
   DestroyRef,
@@ -328,10 +329,9 @@ export class MapPage {
 
   constructor() {
     afterNextRender(() => this.createMap());
-    const resized = new ResizeObserver(() => this.map?.invalidateSize());
-    afterNextRender(() => resized.observe(this.container().nativeElement));
+    const fitsAgainWhenTheShownPartResizes = new ResizeObserver(() => this.fitAgain());
     inject(DestroyRef).onDestroy(() => {
-      resized.disconnect();
+      fitsAgainWhenTheShownPartResizes.disconnect();
       if (this.map) removeMapWorkingAroundLeafletZoomTimer(this.map);
     });
 
@@ -348,11 +348,24 @@ export class MapPage {
     effect(() => this.holdToMapArt());
     effect(() => this.fitToHighlighted());
     effect(() => this.focusOnBuildable());
-    effect(() => {
-      this.sidebar.collapsed();
-      this.sidebar.sheet();
-      setTimeout(() => this.fitAgain());
-    });
+    afterRenderEffect(() => this.observeTheShownPart(fitsAgainWhenTheShownPartResizes));
+  }
+
+  private observeTheShownPart(observer: ResizeObserver): void {
+    this.sidebar.tabs();
+    this.sidebar.current();
+    this.sidebar.collapsed();
+    this.sidebar.sheet();
+    observer.disconnect();
+    const sidebar = document.querySelector('app-sidebar');
+    const frameAndWhatCoversIt = [
+      this.container().nativeElement,
+      sidebar,
+      sidebar?.querySelector('.tab'),
+    ];
+    frameAndWhatCoversIt
+      .filter((element) => element != null)
+      .forEach((element) => observer.observe(element));
   }
 
   private createMap(): void {
@@ -931,6 +944,12 @@ export class MapPage {
     if (!this.map) return;
     const covered = coveredBySidebar(this.container().nativeElement.getBoundingClientRect());
     this.lastZoomedTo = { bounds, margin, maxZoom };
+    this.endAFlingWithItsMoveendBeforeThePageZooms(this.map);
+    const leafletDropsANewViewWhileZooming = this.map._animatingZoom;
+    if (leafletDropsANewViewWhileZooming) {
+      this.map.once('moveend', () => this.fitAgain());
+      return;
+    }
     this.zoomStartedByThePage = true;
     this.map.fitBounds(bounds, {
       paddingTopLeft: [margin + covered.left, margin + covered.top],
@@ -939,8 +958,16 @@ export class MapPage {
     });
   }
 
+  private endAFlingWithItsMoveendBeforeThePageZooms(map: L.Map): void {
+    map._stop();
+  }
+
   private fitAgain(): void {
-    if (!this.map || !this.lastZoomedTo) return;
+    if (!this.map) return;
+    if (!this.lastZoomedTo) {
+      this.map.invalidateSize();
+      return;
+    }
     this.map.invalidateSize({ pan: false });
     const { bounds, margin, maxZoom } = this.lastZoomedTo;
     this.fitVisible(bounds, margin, maxZoom);

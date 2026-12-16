@@ -507,9 +507,17 @@ async function expectStandingTrain(page: Page, cars: string[], sticksOut: string
   expect(await width()).toBeGreaterThan(200);
 }
 
+async function lowerTheSheetAsShrinkingContentDoes(page: Page): Promise<void> {
+  await page
+    .locator('app-sidebar .tab')
+    .evaluate((tab: HTMLElement) => (tab.style.height = '15dvh'));
+}
+
 const RoundingPixel = 1;
 
-async function expectWholeRouteInView(page: Page): Promise<void> {
+const CentredWithin = 4;
+
+async function expectWholeRouteInView(page: Page): Promise<{ top: number; bottom: number }> {
   const box = () =>
     page.locator('.leaflet-rails-pane').evaluate((pane) => {
       const route = [...pane.querySelectorAll('path.route-outline')].map((path) =>
@@ -533,6 +541,7 @@ async function expectWholeRouteInView(page: Page): Promise<void> {
   expect(top).toBeGreaterThanOrEqual(map.y - RoundingPixel);
   expect(right).toBeLessThanOrEqual(map.x + map.width + RoundingPixel);
   expect(bottom).toBeLessThanOrEqual(map.y + map.height + RoundingPixel);
+  return { top, bottom };
 }
 
 async function panAway(page: Page): Promise<void> {
@@ -830,6 +839,18 @@ test.describe('the rail layer on the world map', () => {
     await fluidExpress.click();
     await expect(routeOutline(page)).toHaveCount(4);
     await expectWholeRouteInView(page);
+    if (phone(page)) {
+      await lowerTheSheetAsShrinkingContentDoes(page);
+      const route = await expectWholeRouteInView(page);
+      const map = (await page.locator('.map').boundingBox())!;
+      const sheet = (await page.locator('app-sidebar').boundingBox())!;
+      expect(Math.abs((route.top + route.bottom) / 2 - (map.y + sheet.y) / 2)).toBeLessThan(
+        CentredWithin,
+      );
+      await page
+        .locator('app-sidebar .tab')
+        .evaluate((tab: HTMLElement) => (tab.style.height = ''));
+    }
     if (tabLiesOverPage(page) && !phone(page))
       await page.getByRole('button', { name: 'Collapse the sidebar' }).click();
     if (!phone(page)) await clearOfTheLegendAndTheFocus(page, routeOutline(page));
