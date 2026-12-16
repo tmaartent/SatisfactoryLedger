@@ -253,6 +253,47 @@ describe('a picked rail design risk on the map (BR-A26)', () => {
   });
 });
 
+describe('the rail design risks on unused rail networks on the map (BR-A26)', () => {
+  const onAnUnusedNetwork: RailDesignRisksResponse = {
+    ...aDeadEnd,
+    risks: [{ ...aDeadEnd.risks[0], unused: true }],
+  };
+
+  it("doesn't draw their signals in error while they are hidden, and draws them once shown", async () => {
+    const { onTheMap, element, settled } = await onAMap(withASideTrack, onAnUnusedNetwork);
+
+    expect(onTheMap.showUnusedDesignRisks()).toBe(false);
+    expect(element.querySelector('.signal.in-error')).toBeNull();
+    onTheMap.showUnusedDesignRisks.set(true);
+    await settled();
+    expect(element.querySelectorAll('.signal.in-error')).toHaveLength(1);
+  });
+
+  it('lets go of a picked risk that hiding them again hides', async () => {
+    const { onTheMap, settled } = await onAMap(withASideTrack, onAnUnusedNetwork);
+
+    onTheMap.showUnusedDesignRisks.set(true);
+    onTheMap.pickedDesignRisk.set(onAnUnusedNetwork.risks[0]);
+    await settled();
+    onTheMap.showUnusedDesignRisks.set(false);
+    await settled();
+
+    expect(onTheMap.pickedDesignRisk()).toBeNull();
+  });
+
+  it('keeps a picked risk on a used network when hiding them again', async () => {
+    const { onTheMap, settled } = await onAMap();
+
+    onTheMap.showUnusedDesignRisks.set(true);
+    onTheMap.pickedDesignRisk.set(aDeadEnd.risks[0]);
+    await settled();
+    onTheMap.showUnusedDesignRisks.set(false);
+    await settled();
+
+    expect(onTheMap.pickedDesignRisk()).toBe(aDeadEnd.risks[0]);
+  });
+});
+
 describe('a chosen train on the map', () => {
   it("fits the map to the chosen train's route", async () => {
     const { onTheMap, fits, settled } = await onAMap(withATrain);

@@ -1,15 +1,12 @@
-import { Component, computed, input, model, signal } from '@angular/core';
+import { Component, computed, input, model } from '@angular/core';
 
 import { RailDesignRiskKind } from '../../api/models/rail-design-risk-kind';
-import { RailDesignRiskOrder } from '../../api/models/rail-design-risk-order';
 import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
 import { RailRiskSite } from '../../api/models/rail-risk-site';
 import { DesignRiskNumber } from '../../api/models/design-risk-number';
-import { RailKind, kindOf } from './rail-kind';
+import { railDesignListing } from './rail-design-listing';
 import { trainName } from './train-name';
-
-type RailDesignKind = RailKind<RailDesignRiskKind, RailDesignRiskOrder>;
 
 export const railDesignColours: Record<RailDesignRiskKind, string> = {
   noExitSignal: '#b71c1c',
@@ -28,12 +25,6 @@ export const railDesignColours: Record<RailDesignRiskKind, string> = {
   pathSignalWhereABlockSignalWouldDo: '#757575',
 };
 
-const orderTitles: Record<RailDesignRiskOrder, string> = {
-  stopsTrains: 'Stops trains',
-  canLockOrCollide: 'Can lock or collide',
-  minor: 'Minor',
-};
-
 const siteTitles: Record<RailRiskSite, string> = {
   trackEnd: 'Track end',
   signal: 'Signal',
@@ -41,17 +32,6 @@ const siteTitles: Record<RailRiskSite, string> = {
   stretch: 'Stretch',
   station: 'Train station',
 };
-
-interface KindGroup {
-  kind: RailDesignKind;
-  risks: RailDesignRiskResponse[];
-}
-
-interface OrderGroup {
-  order: RailDesignRiskOrder;
-  title: string;
-  kinds: KindGroup[];
-}
 
 @Component({
   selector: 'app-rail-design-tab',
@@ -62,35 +42,9 @@ export class RailDesignTab {
   readonly report = input.required<RailDesignRisksResponse>();
   readonly picked = model<RailDesignRiskResponse | null>(null);
 
-  protected readonly showUnused = signal(false);
-  protected readonly hidden = computed(
-    () => this.report().risks.filter((risk) => risk.unused).length,
-  );
-  protected readonly shown = computed(() =>
-    this.report().risks.filter((risk) => this.showUnused() || !risk.unused),
-  );
+  readonly showUnused = model(false);
 
-  protected readonly orders = computed<OrderGroup[]>(() => {
-    const groups: OrderGroup[] = [];
-    for (const kind of this.report().kinds) {
-      const risks = this.shown().filter((risk) => kindOf(this.report().kinds, risk) === kind);
-      const last = groups.at(-1);
-      if (last?.order === kind.order) last.kinds.push({ kind, risks });
-      else
-        groups.push({
-          order: kind.order,
-          title: orderTitles[kind.order],
-          kinds: [{ kind, risks }],
-        });
-    }
-    return groups;
-  });
-
-  protected toggleUnused(): void {
-    this.showUnused.update((shown) => !shown);
-    const picked = this.picked();
-    if (picked && !this.shown().includes(picked)) this.picked.set(null);
-  }
+  protected readonly listing = computed(() => railDesignListing(this.report(), this.showUnused()));
 
   protected colourOf(kind: RailDesignRiskKind): string {
     return railDesignColours[kind];

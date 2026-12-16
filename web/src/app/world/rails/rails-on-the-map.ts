@@ -21,6 +21,7 @@ import { RailsResponse } from '../../api/models/rails-response';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { loaded } from '../../shared/loaded';
 import { whenAnalysed } from '../../shared/problem';
+import { railDesignListing } from './rail-design-listing';
 import { PickedRisk, RailLayer } from './rail-layer';
 
 const RailDesignTab = 'rail-design';
@@ -38,6 +39,7 @@ export interface RailsOnTheMap {
   readonly chosenTrain: WritableSignal<string | null>;
   readonly pickedTrainRisk: WritableSignal<TrainRiskResponse | null>;
   readonly pickedDesignRisk: WritableSignal<RailDesignRiskResponse | null>;
+  readonly showUnusedDesignRisks: WritableSignal<boolean>;
   attach(map: L.Map): void;
 }
 
@@ -65,12 +67,35 @@ export function railsOnTheMap(
     source: chosenTrain,
     computation: () => null,
   });
-  const pickedDesignRisk = linkedSignal<unknown, RailDesignRiskResponse | null>({
-    source: () => loaded(designRisks),
-    computation: () => null,
+  const showUnusedDesignRisks = signal(false);
+  const designListing = computed(() => {
+    const report = loaded(designRisks);
+    const showUnused = showUnusedDesignRisks();
+    return {
+      report,
+      showUnused,
+      listed: report ? railDesignListing(report, showUnused).listed : [],
+    };
+  });
+  const pickedDesignRisk = linkedSignal<
+    {
+      report: RailDesignRisksResponse | undefined;
+      showUnused: boolean;
+      listed: RailDesignRiskResponse[];
+    },
+    RailDesignRiskResponse | null
+  >({
+    source: designListing,
+    computation: (listing, previous) =>
+      previous?.value &&
+      previous.source.report === listing.report &&
+      previous.source.showUnused !== listing.showUnused &&
+      listing.listed.includes(previous.value)
+        ? previous.value
+        : null,
   });
   const signalsInError = computed(
-    () => new Set(loaded(designRisks)?.risks.flatMap((risk) => risk.signalsInError)),
+    () => new Set(designListing().listed.flatMap((risk) => risk.signalsInError)),
   );
 
   const draw = () => layer.draw(loaded(answer), shown(), chosenTrain(), signalsInError());
@@ -105,6 +130,7 @@ export function railsOnTheMap(
     chosenTrain,
     pickedTrainRisk,
     pickedDesignRisk,
+    showUnusedDesignRisks,
     attach: (map) => {
       layer.attach(map);
       untracked(() => {
