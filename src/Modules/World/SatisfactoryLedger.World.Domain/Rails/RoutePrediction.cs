@@ -5,7 +5,7 @@ internal sealed class RoutePrediction(
     ILookup<TrackEnd, TrackEnd> joinedTo,
     IReadOnlySet<BuildableId> stationTracks,
     Func<TrainStation, TrackEnd> entryOf,
-    IReadOnlySet<(TrackEnd Leaving, TrackEnd Entering)> fromBehind)
+    Func<TrackEnd, TrackEnd, bool> mayPassWithSignals)
 {
     private const double StationPenaltyMetres = 100;
 
@@ -20,17 +20,17 @@ internal sealed class RoutePrediction(
             return (null, LegProblem.NoWay);
         }
 
-        (IReadOnlyList<Track>? Tracks, LegProblem Why) withSignals = Between(from, to, twoHeaded, fromBehind);
-        return withSignals is (null, LegProblem.NoWay) ? Between(from, to, twoHeaded, new HashSet<(TrackEnd, TrackEnd)>()) : withSignals;
+        (IReadOnlyList<Track>? Tracks, LegProblem Why) withSignals = Between(from, to, twoHeaded, mayPassWithSignals);
+        return withSignals is (null, LegProblem.NoWay) ? Between(from, to, twoHeaded, (_, _) => true) : withSignals;
     }
 
-    private (IReadOnlyList<Track>? Tracks, LegProblem Why) Between(TrainStation from, TrainStation to, bool twoHeaded, IReadOnlySet<(TrackEnd Leaving, TrackEnd Entering)> closed)
+    private (IReadOnlyList<Track>? Tracks, LegProblem Why) Between(TrainStation from, TrainStation to, bool twoHeaded, Func<TrackEnd, TrackEnd, bool> mayPass)
     {
         TrackEnd docked = entryOf(from);
         TrackEnd goal = entryOf(to);
-        Dictionary<TrackEnd, double> remaining = RemainingTo(goal, closed);
-        Way? ahead = BestFrom(Next(docked, closed), goal, remaining, closed);
-        Way? behind = twoHeaded ? BestFrom(joinedTo[docked].Where(into => !closed.Contains((docked, into))), goal, remaining, closed) : null;
+        Dictionary<TrackEnd, double> remaining = RemainingTo(goal, mayPass);
+        Way? ahead = BestFrom(Next(docked, mayPass), goal, remaining, mayPass);
+        Way? behind = twoHeaded ? BestFrom(joinedTo[docked].Where(into => mayPass(docked, into)), goal, remaining, mayPass) : null;
         if (ahead is { Settled: false } || behind is { Settled: false })
         {
             return (null, LegProblem.EqualRoutes);
@@ -51,13 +51,13 @@ internal sealed class RoutePrediction(
             : ([byId[from.Track], .. chosen.Entered.Select(end => byId[end.Track])], default);
     }
 
-    private IEnumerable<TrackEnd> Next(TrackEnd entered, IReadOnlySet<(TrackEnd Leaving, TrackEnd Entering)> closed) =>
-        joinedTo[entered.Opposite].Where(end => byId.ContainsKey(end.Track) && !closed.Contains((entered.Opposite, end)));
+    private IEnumerable<TrackEnd> Next(TrackEnd entered, Func<TrackEnd, TrackEnd, bool> mayPass) =>
+        joinedTo[entered.Opposite].Where(end => byId.ContainsKey(end.Track) && mayPass(entered.Opposite, end));
 
     private double Cost(TrackEnd entered) =>
         byId[entered.Track].LengthMetres + (stationTracks.Contains(entered.Track) ? StationPenaltyMetres : 0);
 
-    private Dictionary<TrackEnd, double> RemainingTo(TrackEnd goal, IReadOnlySet<(TrackEnd Leaving, TrackEnd Entering)> closed)
+    private Dictionary<TrackEnd, double> RemainingTo(TrackEnd goal, Func<TrackEnd, TrackEnd, bool> mayPass)
     {
         Dictionary<TrackEnd, double> remaining = new() { [goal] = 0 };
         PriorityQueue<TrackEnd, double> queue = new();
@@ -69,7 +69,7 @@ internal sealed class RoutePrediction(
                 continue;
             }
 
-            foreach (TrackEnd left in joinedTo[entered].Where(end => byId.ContainsKey(end.Track) && !closed.Contains((end, entered))))
+            foreach (TrackEnd left in joinedTo[entered].Where(end => byId.ContainsKey(end.Track) && mayPass(end, entered)))
             {
                 TrackEnd before = left.Opposite;
                 double through = metres + Cost(before);
@@ -84,7 +84,7 @@ internal sealed class RoutePrediction(
         return remaining;
     }
 
-    private Way? BestFrom(IEnumerable<TrackEnd> starts, TrackEnd goal, Dictionary<TrackEnd, double> remaining, IReadOnlySet<(TrackEnd Leaving, TrackEnd Entering)> closed)
+    private Way? BestFrom(IEnumerable<TrackEnd> starts, TrackEnd goal, Dictionary<TrackEnd, double> remaining, Func<TrackEnd, TrackEnd, bool> mayPass)
     {
         List<TrackEnd> firsts = [.. starts.Where(remaining.ContainsKey)];
         if (firsts.Count == 0)
@@ -127,7 +127,7 @@ internal sealed class RoutePrediction(
             }
             else
             {
-                finished = Next(entered, closed).All(next => Walk(next, metres + Cost(entered)));
+                finished = Next(entered, mayPass).All(next => Walk(next, metres + Cost(entered)));
             }
 
             path.RemoveAt(path.Count - 1);
