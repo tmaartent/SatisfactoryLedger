@@ -27,8 +27,6 @@ import { Api } from '../../api/api';
 import { getResourceNodes } from '../../api/fn/catalog/get-resource-nodes';
 import { analyseSnapshot } from '../../api/fn/world/analyse-snapshot';
 import { getArrangements } from '../../api/fn/world/get-arrangements';
-import { getRailDesignRisks } from '../../api/fn/world/get-rail-design-risks';
-import { getRails } from '../../api/fn/world/get-rails';
 import { getSnapshot } from '../../api/fn/world/get-snapshot';
 import { getWorldMap } from '../../api/fn/world/get-world-map';
 import { traceFactories } from '../../api/fn/world/trace-factories';
@@ -42,21 +40,12 @@ import { holdToExtent } from './hold-to-extent';
 import { MapArt } from './map-art';
 import { removeMapWorkingAroundLeafletZoomTimer } from './leaflet-zoom-timer-workaround';
 import { HiddenNodes } from './hidden-nodes';
-import {
-  designRiskListing,
-  designRiskNames,
-  designRiskPopup,
-  pipeDesignLooks,
-} from '../design-risks/design-risk-list';
-import { storedDesignRisks } from '../design-risks/stored-design-risks';
+import { pipeRisksOnTheMap } from '../design-risks/pipe-risks-on-the-map';
 import { PipeDesignTab } from '../design-risks/pipe-design-tab';
-import { PickedRisk, RailLayer, blockColour, markerColours } from '../rails/rail-layer';
-import { RailsResponse } from '../../api/models/rails-response';
+import { blockColour, markerColours } from '../rails/rail-layer';
+import { railsOnTheMap } from '../rails/rails-on-the-map';
 import { RailDesignTab } from '../rails/rail-design-tab';
-import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
-import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { TrainsTab } from '../rails/trains-tab';
-import { DesignRiskKind } from '../../api/models/design-risk-kind';
 import { nodeKey, nodeKinds, Purities, shownNodes } from './node-filter';
 import { CatalogNames } from '../../shared/catalog-names';
 import { perMinute, percent, positionInMetres } from '../../shared/display';
@@ -102,11 +91,7 @@ import { loaded } from '../../shared/loaded';
 const GridStep = 1000;
 const GridExtent = { from: -5000, to: 5000 };
 const MinZoomWithoutMapPicture = -4;
-const CarsApartZoom = 3;
 const SmallestAreaSideCentimetres = 200;
-const DesignRiskDot = 10;
-const AutoPanMargin = 5;
-const ClearOfTheAreaButton = 64;
 
 @Component({
   selector: 'app-map-page',
@@ -169,49 +154,19 @@ export class MapPage {
     loader: ({ params }) => this.api.invoke(getArrangements, params),
   });
   protected readonly runSummary = runSummary;
-  protected readonly designRisks = storedDesignRisks(() => this.snapshotParams(), this.world);
-  protected readonly rails = resource({
-    params: () => this.snapshotParams(),
-    loader: ({ params, abortSignal }) =>
-      whenAnalysed(() => this.api.invoke$Response(getRails, params), abortSignal),
-  });
-  protected readonly holdsRails = computed(() => loaded(this.rails)?.holdsRails);
-  protected readonly railDesignRisks = resource({
-    params: () => this.snapshotParams(),
-    loader: ({ params, abortSignal }) =>
-      whenAnalysed(() => this.api.invoke$Response(getRailDesignRisks, params), abortSignal),
-  });
-  private readonly signalsInError = computed(
-    () => new Set(loaded(this.railDesignRisks)?.risks.flatMap((risk) => risk.signalsInError)),
+  protected readonly pipeRisks = pipeRisksOnTheMap(
+    () => this.snapshotParams(),
+    () => this.openTab(),
+    this.world,
+    (className) => this.names.building(className),
   );
-  protected readonly pickedRailRisk = linkedSignal<unknown, RailDesignRiskResponse | null>({
-    source: () => loaded(this.railDesignRisks),
-    computation: () => null,
-  });
-  private readonly platformTooltipsOnTheRailLayer = computed(
-    () => this.holdsRails() === true && this.showsRails(),
+  protected readonly rails = railsOnTheMap(
+    () => this.snapshotParams(),
+    () => this.openTab(),
+    (bounds, margin, maxZoom) => this.fitVisible(bounds, margin, maxZoom),
   );
-  protected readonly showsRails = signal(true);
-  protected readonly chosenTrain = signal<string | null>(null);
-  protected readonly pickedTrainRisk = linkedSignal<string | null, TrainRiskResponse | null>({
-    source: this.chosenTrain,
-    computation: () => null,
-  });
   protected readonly firstBlockColour = blockColour(0);
   protected readonly markerColours = markerColours;
-  protected readonly showUnconnectedRisks = signal(false);
-  protected readonly unticked = signal<ReadonlySet<DesignRiskKind>>(new Set());
-  protected readonly riskListing = computed(() =>
-    designRiskListing(loaded(this.designRisks)?.risks ?? [], this.showUnconnectedRisks()),
-  );
-  private readonly onTheMap = computed(() =>
-    this.openTab() === 'pipe-design'
-      ? this.riskListing().listed.filter((risk) => !this.unticked().has(risk.kind))
-      : [],
-  );
-  protected readonly riskNames = computed(() =>
-    designRiskNames(loaded(this.world), (className) => this.names.building(className)),
-  );
 
   readonly factory = input<string>();
   protected readonly factoryId = linkedSignal(() => this.factory() ?? null);
@@ -313,8 +268,6 @@ export class MapPage {
   private readonly otherLayer = L.layerGroup();
   private readonly nodeLayer = L.layerGroup();
   private readonly artLayer = L.layerGroup();
-  private readonly designRiskLayer = L.layerGroup();
-  private readonly railLayer = new RailLayer();
   private readonly focusLayer = L.layerGroup();
   private readonly shownLayer = L.layerGroup();
   private readonly shapes = new Map<string, L.Path>();
@@ -340,10 +293,6 @@ export class MapPage {
     effect(() => this.keepingItsTooltipOpen(() => this.drawProviders()));
     effect(() => this.keepingItsTooltipOpen(() => this.drawLogisticsAndConsumers()));
     effect(() => this.drawNodes());
-    effect(() => this.drawDesignRisks());
-    effect(() => this.drawRails());
-    effect(() => this.highlightRailRisk());
-    effect(() => this.fitToChosenTrain());
     effect(() => this.drawMapArt());
     effect(() => this.holdToMapArt());
     effect(() => this.fitToHighlighted());
@@ -403,9 +352,9 @@ export class MapPage {
     this.providerLayer.addTo(this.map);
     this.machineLayer.addTo(this.map);
     this.shownLayer.addTo(this.map);
-    this.designRiskLayer.addTo(this.map);
+    this.pipeRisks.attach(this.map);
     this.focusLayer.addTo(this.map);
-    this.railLayer.attach(this.map);
+    this.rails.attach(this.map);
     this.map.setView([0, 0], -3);
     sizeNodes();
     this.areaDrag.attach(this.map);
@@ -423,40 +372,8 @@ export class MapPage {
     this.drawProviders();
     this.drawLogisticsAndConsumers();
     this.drawNodes();
-    this.drawDesignRisks();
-    this.drawRails();
-    this.highlightRailRisk();
     this.drawMapArt();
     this.focusOnBuildable();
-  }
-
-  private drawRails(): void {
-    this.railLayer.draw(
-      loaded(this.rails),
-      this.showsRails(),
-      this.chosenTrain(),
-      this.signalsInError(),
-    );
-  }
-
-  private fitToChosenTrain(): void {
-    const bounds = this.railLayer.routeBounds(
-      untracked(() => loaded(this.rails)),
-      this.chosenTrain(),
-    );
-    if (bounds) this.fitVisible(bounds, 48, 1);
-  }
-
-  private highlightRailRisk(): void {
-    const tab = this.openTab();
-    const risk: PickedRisk | null =
-      tab === 'rail-design'
-        ? this.pickedRailRisk()
-        : tab === 'trains'
-          ? shownOfTrainRisk(this.pickedTrainRisk(), loaded(this.rails))
-          : null;
-    const bounds = this.railLayer.highlight(loaded(this.rails), risk);
-    if (bounds) this.fitVisible(bounds, 48, risk?.standing ? CarsApartZoom : 1);
   }
 
   private drawMapArt(): void {
@@ -636,7 +553,7 @@ export class MapPage {
   private drawProviders(): void {
     const providers = loaded(this.world)?.providers ?? [];
     const dronePorts = this.dronePorts();
-    const platformTooltipsOnTheRailLayer = this.platformTooltipsOnTheRailLayer();
+    const platformTooltipsOnTheRailLayer = this.rails.showsPlatforms();
     if (!this.map) return;
 
     this.providerLayer.clearLayers();
@@ -672,7 +589,7 @@ export class MapPage {
     const world = loaded(this.world);
     const generators = this.generatorFindings();
     const dronePorts = this.dronePorts();
-    const platformTooltipsOnTheRailLayer = this.platformTooltipsOnTheRailLayer();
+    const platformTooltipsOnTheRailLayer = this.rails.showsPlatforms();
     if (!this.map) return;
 
     this.otherLayer.clearLayers();
@@ -882,34 +799,6 @@ export class MapPage {
     }
   }
 
-  private drawDesignRisks(): void {
-    const risks = this.onTheMap();
-    const titles = new Map(
-      (loaded(this.designRisks)?.kinds ?? []).map((kind) => [kind.kind, kind.title]),
-    );
-    const names = this.riskNames();
-    if (!this.map) return;
-
-    this.designRiskLayer.clearLayers();
-    for (const risk of risks) {
-      const { colour, offset } = pipeDesignLooks[risk.kind];
-      const title = titles.get(risk.kind) ?? risk.kind;
-      L.marker([-risk.position.y, risk.position.x], {
-        icon: L.divIcon({
-          html: `<span style="background-color: ${colour}"></span>`,
-          className: 'design-risk',
-          iconSize: [DesignRiskDot, DesignRiskDot],
-          iconAnchor: [DesignRiskDot / 2 - offset[0], DesignRiskDot / 2 - offset[1]],
-        }),
-        title,
-      })
-        .bindPopup(designRiskPopup(risk, title, names), {
-          autoPanPaddingTopLeft: [AutoPanMargin, ClearOfTheAreaButton],
-        })
-        .addTo(this.designRiskLayer);
-    }
-  }
-
   private fitToHighlighted(): void {
     const highlighted = this.highlighted();
     const world = loaded(this.world);
@@ -993,27 +882,6 @@ export class MapPage {
     this.fitted = true;
     this.shapes.get(id)?.openTooltip(point);
   }
-}
-
-function shownOfTrainRisk(
-  risk: TrainRiskResponse | null,
-  rails: RailsResponse | undefined,
-): PickedRisk | null {
-  if (!risk) return null;
-  const train = rails?.trains.find((train) => train.id === risk.trains[0]);
-  const standings =
-    risk.kind === 'doesNotFitAfterPathSignal'
-      ? train?.afterPathBlocks
-      : risk.kind === 'doesNotFitInPassingLane'
-        ? train?.inPassingLanes
-        : undefined;
-  const where = standings?.find((standing) => standing.signal === risk.sitsAt);
-  return {
-    tracks: risk.tracks,
-    signals: risk.site === 'signal' ? [risk.sitsAt] : [],
-    position: risk.position,
-    standing: where,
-  };
 }
 
 function touchScreen(): boolean {

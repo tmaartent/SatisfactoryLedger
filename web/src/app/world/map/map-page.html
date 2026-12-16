@@ -39,14 +39,14 @@
       <mat-icon>{{ selection.selecting() ? 'close' : 'highlight_alt' }}</mat-icon>
     </button>
   }
-  @if (holdsRails()) {
+  @if (rails.holdsRails()) {
     <button
       mat-mini-fab
       class="rail-toggle"
-      [attr.aria-pressed]="showsRails()"
+      [attr.aria-pressed]="rails.shown()"
       aria-label="Rail layer"
       title="Rail layer"
-      (click)="showsRails.set(!showsRails())"
+      (click)="rails.shown.set(!rails.shown())"
     >
       <mat-icon>train</mat-icon>
     </button>
@@ -101,7 +101,7 @@
           <span class="dot consumer"></span>Consumer (sink, loading station; a generator in the
           machines' colours)
         </div>
-        @if (holdsRails() === true) {
+        @if (rails.holdsRails() === true) {
           <details class="rails-key">
             <summary>Rails</summary>
             <div>
@@ -151,7 +151,7 @@
             <div><span class="line buffer-stop-key"></span>Buffer stop</div>
             <div><span class="switch-key"></span>Switch</div>
           </details>
-        } @else if (holdsRails() === false) {
+        } @else if (rails.holdsRails() === false) {
           <div class="no-rails">This snapshot doesn't hold the rails</div>
         }
       }
@@ -215,9 +215,9 @@
 
   <ng-template appSidebarTab="trains" label="Trains" icon="train" [order]="-0.9">
     <section class="trains">
-      @if (rails.error(); as error) {
+      @if (rails.answer.error(); as error) {
         <p class="muted">The rails couldn't be worked out: {{ problem(error) }}</p>
-      } @else if (loaded(rails); as shown) {
+      } @else if (loaded(rails.answer); as shown) {
         @if (!shown.holdsRails) {
           <p class="muted">This snapshot doesn't hold the rails.</p>
         } @else if (shown.trains.length === 0) {
@@ -227,8 +227,8 @@
             [trains]="shown.trains"
             [riskKinds]="shown.trainRiskKinds"
             [notChecked]="shown.trainRisksNotCheckedBecause"
-            [(chosen)]="chosenTrain"
-            [(picked)]="pickedTrainRisk"
+            [(chosen)]="rails.chosenTrain"
+            [(picked)]="rails.pickedTrainRisk"
           >
             <p class="muted">Choose a train to see how it's built and where it stops.</p>
           </app-trains-tab>
@@ -242,16 +242,16 @@
 
   <ng-template appSidebarTab="pipe-design" label="Pipe design" icon="plumbing" [order]="-0.5">
     <section class="pipe-design">
-      @if (designRisks.error(); as error) {
+      @if (pipeRisks.answer.error(); as error) {
         <p class="muted">The design risks couldn't be worked out: {{ problem(error) }}</p>
-      } @else if (loaded(designRisks); as report) {
+      } @else if (loaded(pipeRisks.answer); as report) {
         <app-pipe-design-tab
           [kinds]="report.kinds"
-          [listing]="riskListing()"
-          [names]="riskNames()"
+          [listing]="pipeRisks.listing()"
+          [names]="pipeRisks.names()"
           [partsLinkToPlace]="true"
-          [(showUnconnected)]="showUnconnectedRisks"
-          [(unticked)]="unticked"
+          [(showUnconnected)]="pipeRisks.showUnconnected"
+          [(unticked)]="pipeRisks.unticked"
         >
           <p class="muted">
             What the Pipeline Manual advises against. Tick a kind to show it on the map; click a
@@ -267,10 +267,10 @@
 
   <ng-template appSidebarTab="rail-design" label="Rail design" icon="alt_route" [order]="-0.4">
     <section class="rail-design">
-      @if (railDesignRisks.error(); as error) {
+      @if (rails.designRisks.error(); as error) {
         <p class="muted">The rail design risks couldn't be worked out: {{ problem(error) }}</p>
-      } @else if (loaded(railDesignRisks); as report) {
-        <app-rail-design-tab [report]="report" [(picked)]="pickedRailRisk">
+      } @else if (loaded(rails.designRisks); as report) {
+        <app-rail-design-tab [report]="report" [(picked)]="rails.pickedDesignRisk">
           <p class="muted">
             What will stop trains, lock them or let them collide, found from the tracks and signals
             alone. Click a risk to see it on the map.
