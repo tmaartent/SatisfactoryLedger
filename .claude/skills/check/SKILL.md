@@ -13,7 +13,7 @@ Run `scripts/agent/check.sh <target>` from the repo or worktree root (the Bash t
 | `e2e` | before a commit that changes what a page calls or shows; it clears and retakes the `evidence()` screenshots |
 | `dotnet` | before a commit that touches `src/` or `tests/` (starts Docker Desktop for the integration tests, or says it left them out) |
 | `all` | once per spec run, on the integration branch after the review's fixes are merged (`spec-run`); a branch outside a spec run: once, before reporting it done |
-| `stop` | a test run that hangs: stops this worktree's own `dotnet` and test host processes, and leaves the other worktrees' runs going |
+| `stop` | a test run that hangs: stops this worktree's own test hosts, and leaves the other worktrees' runs and the AppHost going |
 
 Each worktree runs e2e on a port of its own, and one e2e run on the machine at a time (`wait e2e` while another holds it), so an e2e failure is real, not a neighbour's. Each check prints one `ok` or `FAIL` line, and after a `FAIL` only the failing lines. When those lines don't explain the failure, read the log it names, starting with a `grep` or a `tail` rather than the whole file. A `note` after `web` means format changed files: commit them.
 
