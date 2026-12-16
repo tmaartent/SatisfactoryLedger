@@ -9,15 +9,18 @@ import {
   model,
 } from '@angular/core';
 
-import { DesignRiskNumber } from '../../api/models/design-risk-number';
 import { LegProblem } from '../../api/models/leg-problem';
 import { StopResponse } from '../../api/models/stop-response';
 import { TrainResponse } from '../../api/models/train-response';
-import { TrainRiskKindResponse } from '../../api/models/train-risk-kind-response';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { TrainRiskSite } from '../../api/models/train-risk-site';
 import { VehicleResponse } from '../../api/models/vehicle-response';
+import { TrainRiskKind } from '../../api/models/train-risk-kind';
+import { TrainRiskOrder } from '../../api/models/train-risk-order';
+import { numberText } from '../risk-number';
+import { place } from './place';
 import { trainColour } from './rail-layer';
+import { RailKind, kindOf } from './rail-kind';
 import { trainName } from './train-name';
 
 const VehicleLengthMetres = 16;
@@ -43,16 +46,13 @@ const siteTitles: Record<TrainRiskSite, string> = {
 })
 export class TrainsTab {
   readonly trains = input.required<TrainResponse[]>();
-  readonly riskKinds = input<TrainRiskKindResponse[]>([]);
+  readonly riskKinds = input<RailKind<TrainRiskKind, TrainRiskOrder>[]>([]);
+  readonly notChecked = input<string | null>(null);
   readonly chosen = model<string | null>(null);
   readonly picked = model<TrainRiskResponse | null>(null);
 
   protected readonly shown = computed(
     () => this.trains().find((train) => train.id === this.chosen()) ?? null,
-  );
-
-  protected readonly notChecked = computed(
-    () => this.riskKinds().find((kind) => !kind.checked)?.notCheckedBecause ?? null,
   );
 
   protected readonly shownRisks = computed(() => {
@@ -96,16 +96,12 @@ export class TrainsTab {
 
   protected readonly whyNotPredicted = whyNotPredicted;
 
-  private kindOf(risk: TrainRiskResponse): TrainRiskKindResponse | undefined {
-    return this.riskKinds().find((kind) => kind.kind === risk.kind);
-  }
-
   protected titleOf(risk: TrainRiskResponse): string {
-    return this.kindOf(risk)?.title ?? risk.kind;
+    return kindOf(this.riskKinds(), risk)?.title ?? risk.kind;
   }
 
   protected summaryOf(risk: TrainRiskResponse): string {
-    return this.kindOf(risk)?.summary ?? '';
+    return kindOf(this.riskKinds(), risk)?.summary ?? '';
   }
 
   protected trainNames(ids: string[]): string {
@@ -116,21 +112,11 @@ export class TrainsTab {
   }
 
   protected place(risk: TrainRiskResponse): string {
-    const blocks = risk.numbers.find((number) => number.name === 'blocks')?.value;
-    const site =
-      risk.site === 'blocks' && blocks !== undefined ? `${blocks} blocks` : siteTitles[risk.site];
-    if (!risk.position) return site;
-    const at = (metres: number) => Math.round(metres).toLocaleString('en-US');
-    return `${site} at ${at(risk.position.x)}, ${at(risk.position.y)}`;
+    return place(siteTitles[risk.site], risk.position);
   }
 
   protected numbersOf(risk: TrainRiskResponse): string {
-    const text = (number: DesignRiskNumber) =>
-      `${number.name}: ${number.value.toLocaleString('en-US', { maximumFractionDigits: 1 })} ${number.unit}`;
-    return risk.numbers
-      .filter((number) => number.unit !== 'pieces')
-      .map((number) => ` · ${text(number)}`)
-      .join('');
+    return risk.numbers.map((number) => ` · ${numberText(number)}`).join('');
   }
 
   protected stopName(stop: StopResponse | null): string {

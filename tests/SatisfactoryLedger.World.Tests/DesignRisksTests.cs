@@ -236,7 +236,7 @@ public class DesignRisksTests
         PipeDesignRiskDocument pump = PumpOf("6 Wrong");
 
         var lifted = Assert.Single(pump.Numbers);
-        Assert.Equal(("pipes only unpowered pumps lift", 1.0, "piece"), (lifted.Name, lifted.Value, lifted.Unit));
+        Assert.Equal(("pipe only unpowered pumps lift", 1.0, (string?)null), (lifted.Name, lifted.Value, lifted.Unit));
     }
 
     [Theory]

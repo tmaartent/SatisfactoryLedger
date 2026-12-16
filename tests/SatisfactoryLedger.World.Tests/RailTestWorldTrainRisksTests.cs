@@ -1,3 +1,5 @@
+using SatisfactoryLedger.World.Rails;
+
 using static SatisfactoryLedger.World.Tests.TestRails;
 
 using Wire = SatisfactoryLedger.World.Contracts.Rails;
@@ -19,6 +21,8 @@ public class RailTestWorldTrainRisksTests
     private const string G3 = "G3";
 
     private static readonly Wire.RailsResult Rails = RailsOf(RailTestWorld.Document);
+
+    private static readonly RailsResponse Answer = RailsResponse.From(Rails);
 
     private static readonly Wire.TrainRiskKind[] GameErrors = [Wire.TrainRiskKind.NoPath, Wire.TrainRiskKind.StationUnreachableWithSignals, Wire.TrainRiskKind.InvalidLocomotivePlacement];
 
@@ -60,7 +64,7 @@ public class RailTestWorldTrainRisksTests
     [InlineData(G3, "")]
     public void The_train_errors_on_an_item_are_the_ones_the_game_showed_the_owner(string sign, string shown)
     {
-        string[] errors = TrainsOn(sign).SelectMany(train => train.Risks).Select(risk => risk.Kind).Where(kind => GameErrors.Contains(kind)).Distinct().Select(kind => kind.ToString()).Order(StringComparer.Ordinal).ToArray();
+        string[] errors = TrainsOn(sign).SelectMany(RisksOf).Select(risk => risk.Kind).Where(kind => GameErrors.Contains(kind)).Distinct().Select(kind => kind.ToString()).Order(StringComparer.Ordinal).ToArray();
 
         Assert.Equal(shown, string.Join(",", errors));
     }
@@ -70,10 +74,10 @@ public class RailTestWorldTrainRisksTests
     [InlineData(A15Wrong, 3)]
     public void A_wait_cycle_names_the_blocks_and_trains_that_wait_on_each_other(string sign, int cycleSize)
     {
-        Wire.TrainRiskResult[] cycles = [.. TrainsOn(sign).SelectMany(train => train.Risks).Where(risk => risk.Kind == Wire.TrainRiskKind.WaitCycle)];
+        TrainRiskResponse[] cycles = [.. TrainsOn(sign).SelectMany(RisksOf).Where(risk => risk.Kind == Wire.TrainRiskKind.WaitCycle)];
 
         Assert.NotEmpty(cycles);
-        Assert.All(cycles, cycle => Assert.Equal([("blocks", cycleSize), ("trains", cycleSize)], cycle.Numbers.Select(number => (number.Name, (int)number.Value))));
+        Assert.All(cycles, cycle => Assert.Equal([("blocks", cycleSize, (string?)null), ("trains", cycleSize, null)], cycle.Numbers.Select(number => (number.Name, (int)number.Value, number.Unit))));
         Assert.All(cycles, cycle => Assert.Equal(cycleSize, cycle.Trains.Count));
     }
 
@@ -99,7 +103,7 @@ public class RailTestWorldTrainRisksTests
         Assert.NotNull(tie.From);
         Assert.NotNull(tie.To);
         Assert.Equal(("Train Station 51", "Train Station 50", Wire.LegProblem.EqualRoutes), (tie.From.Name, tie.To.Name, tie.Why));
-        Assert.Empty(train.Risks);
+        Assert.Empty(RisksOf(train));
     }
 
     [Theory]
@@ -126,9 +130,11 @@ public class RailTestWorldTrainRisksTests
         return Rails.Trains.Where(train => ids.Contains(train.Id));
     }
 
+    private static IReadOnlyList<TrainRiskResponse> RisksOf(Wire.TrainResult train) => Answer.Trains.Single(answered => answered.Id == train.Id).Risks;
+
     private static string Describe(Wire.TrainResult train)
     {
-        string risks = string.Join(",", train.Risks.GroupBy(risk => risk.Kind).Select(group => $"{group.Key}:{group.Count()}").Order(StringComparer.Ordinal));
+        string risks = string.Join(",", RisksOf(train).GroupBy(risk => risk.Kind).Select(group => $"{group.Key}:{group.Count()}").Order(StringComparer.Ordinal));
         string unpredictable = string.Join(",", train.UnpredictableLegs.Select(leg => leg.Why.ToString()).Order(StringComparer.Ordinal));
 
         return $"{(train.TwoHeaded ? "two-headed" : "one-headed")} {train.Length}m risks=[{risks}] unpredictable=[{unpredictable}] legs={train.Legs.Count}";

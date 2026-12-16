@@ -218,12 +218,12 @@ public class RailsTests
     [Trait("Rule", "BR-A27")]
     public void A_train_is_answered_with_its_risks_and_their_count()
     {
-        Wire.TrainResult train = Assert.Single(RailsOf(WithTrain()).Trains);
+        TrainResponse train = Assert.Single(RailsResponse.From(RailsOf(WithTrain())).Trains);
 
-        Wire.TrainRiskResult risk = Assert.Single(train.Risks, risk => risk.Kind == Wire.TrainRiskKind.NoPath);
+        TrainRiskResponse risk = Assert.Single(train.Risks, risk => risk.Kind == Wire.TrainRiskKind.NoPath);
         Assert.Equal(
             ("Coal Mine", "Copper Hill", Wire.TrainRiskSite.Station, "north", train.Risks.Count),
-            (risk.From?.Name, risk.To?.Name, risk.Site, risk.SitsAt, train.Risks.Count));
+            (risk.From?.Name, risk.To?.Name, risk.Site, risk.SitsAt, train.RiskCount));
         Assert.Equal(["train"], risk.Trains);
         Assert.Equal(["north"], risk.Tracks);
         Assert.Equal((0, 0), (risk.Position?.X, risk.Position?.Y));
@@ -231,56 +231,105 @@ public class RailsTests
 
     [Fact]
     [Trait("Rule", "BR-A27")]
-    public void The_rails_answer_every_train_risk_kind_checked_in_order_with_its_title_and_source()
+    public void A_train_is_stored_with_which_of_the_train_risks_are_its_own_and_their_count()
     {
-        IReadOnlyList<TrainRiskKindResponse> kinds = RailsResponse.From(RailsOf(WithTrain())).TrainRiskKinds;
+        Wire.RailsResult rails = RailsOf(WithTrain());
+        Wire.TrainResult train = Assert.Single(rails.Trains);
 
+        Assert.NotEmpty(train.RiskIndexes);
         Assert.Equal(
-            [TrainRiskKind.NoPath, TrainRiskKind.StationUnreachableWithSignals, TrainRiskKind.InvalidLocomotivePlacement],
-            kinds.Take(3).Select(kind => kind.Kind));
-        Assert.All(kinds.Take(3), kind => Assert.Equal(TrainRiskOrder.TrainErrors, kind.Order));
-        Assert.Equal(kinds.Select(kind => kind.Order).Order(), kinds.Select(kind => kind.Order));
-        Assert.All(kinds, kind => Assert.Equal((true, null), (kind.Checked, kind.NotCheckedBecause)));
-        Assert.Equal(("No path", "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation"), (kinds[0].Title, kinds[0].SourceUrl));
+            [.. rails.TrainRisks.Risks.Select((risk, index) => (risk, index)).Where(entry => entry.risk.Trains.Contains("train")).Select(entry => entry.index)],
+            train.RiskIndexes);
+        Assert.Equal(train.RiskIndexes.Count, train.RiskCount);
     }
 
     [Fact]
     [Trait("Rule", "BR-A27")]
-    public void A_snapshot_of_rails_read_before_trains_were_answers_every_train_risk_kind_not_checked()
+    public void Every_train_risk_kind_is_stored_checked_in_order_with_its_title_source_and_count()
     {
-        RailsResponse rails = RailsResponse.From(RailsOf(Document with { Rails = WithTrain().Rails! with { Trains = null } }));
+        Wire.RailRiskReportResult<Wire.TrainRiskKind, Wire.TrainRiskOrder, Wire.TrainRiskResult> report = RailsOf(WithTrain()).TrainRisks;
 
-        Assert.All(rails.TrainRiskKinds, kind => Assert.Equal(
-            (false, "The snapshot was read before trains were read: import the save again to check this."),
-            (kind.Checked, kind.NotCheckedBecause)));
-        Assert.Equal(Enum.GetValues<TrainRiskKind>().Length, rails.TrainRiskKinds.Count);
+        Assert.Null(report.NotCheckedBecause);
+        Assert.Equal(
+            [Wire.TrainRiskKind.NoPath, Wire.TrainRiskKind.StationUnreachableWithSignals, Wire.TrainRiskKind.InvalidLocomotivePlacement],
+            report.Kinds.Take(3).Select(kind => kind.Kind));
+        Assert.All(report.Kinds.Take(3), kind => Assert.Equal(Wire.TrainRiskOrder.TrainErrors, kind.Order));
+        Assert.Equal(report.Kinds.Select(kind => kind.Order).Order(), report.Kinds.Select(kind => kind.Order));
+        Assert.Equal(Enum.GetValues<TrainRiskKind>().Length, report.Kinds.Count);
+        Assert.Equal(
+            ("No path", "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)", "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation", 1),
+            (report.Kinds[0].Title, report.Kinds[0].Source, report.Kinds[0].SourceUrl, report.Kinds[0].Count));
+        Assert.Equal(["train"], Assert.Single(report.Risks, risk => risk.Kind == Wire.TrainRiskKind.NoPath).Trains);
     }
 
     [Fact]
     [Trait("Rule", "BR-A27")]
-    public void A_train_is_answered_with_where_it_stands_after_each_path_block_and_where_its_tail_stays()
+    public void A_snapshot_of_rails_read_before_trains_were_stores_the_train_risks_not_checked_with_why()
     {
-        Wire.TrainResult train = Assert.Single(RailsOf(WithJunction()).Trains);
+        Wire.RailRiskReportResult<Wire.TrainRiskKind, Wire.TrainRiskOrder, Wire.TrainRiskResult> report =
+            RailsOf(Document with { Rails = WithTrain().Rails! with { Trains = null } }).TrainRisks;
 
-        Wire.TrainStandingResult standing = Assert.Single(train.AfterPathBlocks);
-        Assert.Equal(("out of junction", 40), (standing.Signal, standing.Room));
-        Assert.Equal([new Wire.TrackSpanResult("after", 0, 40)], standing.Stands);
-        Assert.Equal([new Wire.TrackSpanResult("junction", 0, 20), new Wire.TrackSpanResult("a", 96, 100)], standing.Tail);
+        Assert.Equal("The snapshot was read before trains were read: import the save again to check this.", report.NotCheckedBecause);
+        Assert.Empty(report.Risks);
+        Assert.Equal(Enum.GetValues<TrainRiskKind>().Length, report.Kinds.Count);
+        Assert.All(report.Kinds, kind => Assert.Equal(0, kind.Count));
     }
 
     [Fact]
     [Trait("Rule", "BR-A27")]
-    public void A_train_is_answered_with_where_it_stands_in_each_passing_lane_and_where_its_tail_stays()
+    public void A_snapshot_from_before_rails_were_read_stores_the_train_risks_not_checked_because_it_holds_no_rails()
     {
-        Wire.TrainResult train = Assert.Single(RailsOf(WithPassingLane()).Trains);
+        Assert.Equal(
+            "The snapshot doesn't hold the rails: import the save again to check this.",
+            RailsOf(Document with { Rails = null }).TrainRisks.NotCheckedBecause);
+    }
 
-        Wire.TrainStandingResult standing = Assert.Single(train.InPassingLanes);
-        Assert.Equal(("into the lane", 40), (standing.Signal, standing.Room));
-        Assert.Equal([new Wire.TrackSpanResult("lane", 0, 40)], standing.Stands);
-        Assert.Equal([new Wire.TrackSpanResult("west", 76, 100)], standing.Tail);
-        Assert.Equal(["vehicle 0", "vehicle 1", "vehicle 2", "vehicle 3"], standing.Vehicles.Select(vehicle => vehicle.Id));
-        Wire.TrainRiskResult risk = Assert.Single(train.Risks, risk => risk.Kind == Wire.TrainRiskKind.DoesNotFitInPassingLane);
+    [Fact]
+    [Trait("Rule", "BR-A27")]
+    public void The_rails_answer_copies_the_stored_train_risk_kinds()
+    {
+        Wire.RailsResult stored = RailsOf(WithTrain());
+        Wire.RailRiskKindDocument<Wire.TrainRiskKind, Wire.TrainRiskOrder> kind = stored.TrainRisks.Kinds[0] with { Title = "A title stored long ago", Count = 7 };
+
+        RailsResponse answer = RailsResponse.From(stored with { TrainRisks = stored.TrainRisks with { Kinds = [kind] } });
+
+        RailRiskKindResponse<Wire.TrainRiskKind, Wire.TrainRiskOrder> answered = Assert.Single(answer.TrainRiskKinds);
+        Assert.Equal(
+            (kind.Kind, kind.Title, kind.Summary, kind.Source, kind.SourceUrl, kind.Order, 7),
+            (answered.Kind, answered.Title, answered.Summary, answered.Source, answered.SourceUrl, answered.Order, answered.Count));
+        Assert.Null(answer.TrainRisksNotCheckedBecause);
+    }
+
+    [Fact]
+    [Trait("Rule", "BR-A27")]
+    public void The_rails_answer_says_why_the_train_risks_were_not_checked()
+    {
+        RailsResponse answer = RailsResponse.From(RailsOf(Document with { Rails = WithTrain().Rails! with { Trains = null } }));
+
+        Assert.Equal("The snapshot was read before trains were read: import the save again to check this.", answer.TrainRisksNotCheckedBecause);
+    }
+
+    [Fact]
+    [Trait("Rule", "BR-A27")]
+    public void A_train_risk_where_a_train_does_not_fit_is_stored_with_where_its_train_stands_and_where_its_tail_stays()
+    {
+        Wire.TrainRiskResult risk = Assert.Single(RailsOf(WithPassingLane()).TrainRisks.Risks, risk => risk.Kind == Wire.TrainRiskKind.DoesNotFitInPassingLane);
+
+        Wire.TrainStandingResult? standing = risk.Standing;
+        Assert.Equal(("into the lane", 40.0), (standing?.Signal, standing?.Room));
+        Assert.Equal([new Wire.TrackSpanResult("lane", 0, 40)], standing?.Stands);
+        Assert.Equal([new Wire.TrackSpanResult("west", 76, 100)], standing?.Tail);
+        Assert.Equal(["vehicle 0", "vehicle 1", "vehicle 2", "vehicle 3"], standing?.Vehicles.Select(vehicle => vehicle.Id));
+    }
+
+    [Fact]
+    [Trait("Rule", "BR-A27")]
+    public void A_train_risk_is_answered_with_where_its_train_stands()
+    {
+        TrainRiskResponse risk = Assert.Single(Assert.Single(RailsResponse.From(RailsOf(WithPassingLane())).Trains).Risks, risk => risk.Kind == Wire.TrainRiskKind.DoesNotFitInPassingLane);
+
         Assert.Equal((Wire.TrainRiskSite.Signal, "into the lane"), (risk.Site, risk.SitsAt));
+        Assert.Equal(("into the lane", 40.0, "lane"), (risk.Standing?.Signal, risk.Standing?.Room, risk.Standing?.Stands.Single().Track));
     }
 
     [Fact]
@@ -321,7 +370,7 @@ public class RailsTests
                     [BuildableId.Of("north identifier"), BuildableId.Of("south identifier")]),
             ],
         };
-        return SnapshotDocument.FromJson((Document with { Rails = RailsDocument.From(rails) }).ToJson());
+        return SnapshotDocument.FromJson((Document with { Rails = SavedRailLayout.From(rails) }).ToJson());
     }
 
     private static SnapshotDocument WithPassingLane()
@@ -349,39 +398,7 @@ public class RailsTests
                     [BuildableId.Of("a identifier"), BuildableId.Of("b identifier")]),
             ],
         };
-        return SnapshotDocument.FromJson((Document with { Rails = RailsDocument.From(rails) }).ToJson());
-    }
-
-    private static SnapshotDocument WithJunction()
-    {
-        PointInMetres dockedTravellingEast = new(-1, 0, 0);
-        static TrackEnd End(string track, int end) => new(BuildableId.Of(track), end);
-        static Signal SignalBetween(string id, SignalKind kind, string from, string into) => new(BuildableId.Of(id), kind, [End(from, 1)], [End(into, 0)], IsTwoWay: false);
-        SavedRails rails = new(
-            [Straight("a", 0, 100), Straight("junction", 100, 120), Straight("after", 120, 160), Straight("b", 160, 260)],
-            [new TrackJoin(End("a", 1), End("junction", 0)), new TrackJoin(End("junction", 1), End("after", 0)), new TrackJoin(End("after", 1), End("b", 0))])
-        {
-            Signals =
-            [
-                SignalBetween("into junction", SignalKind.Path, "a", "junction"),
-                SignalBetween("out of junction", SignalKind.Block, "junction", "after"),
-                SignalBetween("on", SignalKind.Block, "after", "b"),
-            ],
-            Stations =
-            [
-                new TrainStation(BuildableId.Of("a"), "Copper Hill", BuildableId.Of("a"), dockedTravellingEast, []) { Identifier = BuildableId.Of("a identifier") },
-                new TrainStation(BuildableId.Of("b"), "Coal Mine", BuildableId.Of("b"), dockedTravellingEast, []) { Identifier = BuildableId.Of("b identifier") },
-            ],
-            Trains =
-            [
-                new Train(
-                    BuildableId.Of("train"),
-                    "Coal Express",
-                    [.. Enumerable.Range(0, 4).Select(place => new Vehicle(BuildableId.Of($"vehicle {place}"), place == 0 ? VehicleKind.Locomotive : VehicleKind.FreightWagon, FacesBackwards: false))],
-                    [BuildableId.Of("a identifier"), BuildableId.Of("b identifier")]),
-            ],
-        };
-        return SnapshotDocument.FromJson((Document with { Rails = RailsDocument.From(rails) }).ToJson());
+        return SnapshotDocument.FromJson((Document with { Rails = SavedRailLayout.From(rails) }).ToJson());
     }
 
     private static SnapshotDocument WithSwitchAndBufferStop()
@@ -395,7 +412,7 @@ public class RailsTests
         {
             BufferStops = [new BufferStop(BuildableId.Of("stop"), new TrackEnd(BuildableId.Of("left"), 1))],
         };
-        return SnapshotDocument.FromJson((Document with { Rails = RailsDocument.From(rails) }).ToJson());
+        return SnapshotDocument.FromJson((Document with { Rails = SavedRailLayout.From(rails) }).ToJson());
     }
 
     private static SavedTrack Branching(string id, double fromMetres, double toMetres, double asideMetres)
@@ -418,6 +435,6 @@ public class RailsTests
         {
             Signals = [new Signal(BuildableId.Of("signal"), kind, [approach], [beyond], twoWay)],
         };
-        return SnapshotDocument.FromJson((Document with { Rails = RailsDocument.From(rails) }).ToJson());
+        return SnapshotDocument.FromJson((Document with { Rails = SavedRailLayout.From(rails) }).ToJson());
     }
 }

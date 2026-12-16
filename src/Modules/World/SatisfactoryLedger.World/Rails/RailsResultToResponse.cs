@@ -44,47 +44,47 @@ internal static class RailsResultToResponse
                 [.. rails.BufferStops.Select(stop => new BufferStopResponse(stop.Id, PositionOf(stop.At), PositionOf(stop.Towards)))],
                 [.. rails.Switches.Select(junction => new SwitchResponse(PositionOf(junction.At), junction.Tracks))],
                 [
-                    .. rails.Trains.Select(train => new TrainResponse(
-                        train.Id,
-                        train.Name,
-                        train.Length,
-                        train.TwoHeaded,
-                        [.. train.Vehicles.Select(VehicleOf)],
-                        [.. train.Stops.Select(stop => new TimetableStopResponse(stop is null ? null : StopOf(stop)))],
-                        [.. train.Legs.Select(leg => new LegResponse(StopOf(leg.From), StopOf(leg.To), leg.Tracks, leg.Blocks))],
-                        [
-                            .. train.UnpredictableLegs.Select(leg => new UnpredictableLegResponse(
-                                leg.From is null ? null : StopOf(leg.From),
-                                leg.To is null ? null : StopOf(leg.To),
-                                leg.Why.As<LegProblem>())),
-                        ],
-                        [.. train.Risks.Select(RiskOf)],
-                        train.Risks.Count,
-                        [.. train.AfterPathBlocks.Select(StandingOf)],
-                        [.. train.InPassingLanes.Select(StandingOf)])),
+                    .. rails.Trains.Select(train => TrainOf(train, rails.TrainRisks.Risks)),
                 ],
-                [
-                    .. TrainRiskKinds.InOrder.Select(kind =>
-                    {
-                        TrainRiskKindRow row = TrainRiskKinds.Of(kind);
-                        string? notCheckedBecause = rails.TrainRisksNotChecked.FirstOrDefault(entry => entry.Kind.As<TrainRiskKind>() == kind)?.Because;
-                        return new TrainRiskKindResponse(kind, row.Title, row.Summary, row.Source, row.SourceUrl.AbsoluteUri, row.Order, notCheckedBecause is null, notCheckedBecause);
-                    }),
-                ]);
+                [.. rails.TrainRisks.Kinds.Select(KindOf)],
+                rails.TrainRisks.NotCheckedBecause);
         }
     }
 
+    internal static RailRiskKindResponse<TKind, TOrder> KindOf<TKind, TOrder>(Wire.RailRiskKindDocument<TKind, TOrder> kind)
+        where TKind : struct, Enum
+        where TOrder : struct, Enum =>
+        new(kind.Kind, kind.Title, kind.Summary, kind.Source, kind.SourceUrl, kind.Order, kind.Count);
+
+    private static TrainResponse TrainOf(Wire.TrainResult train, IReadOnlyList<Wire.TrainRiskResult> risks) => new(
+        train.Id,
+        train.Name,
+        train.Length,
+        train.TwoHeaded,
+        [.. train.Vehicles.Select(VehicleOf)],
+        [.. train.Stops.Select(stop => new TimetableStopResponse(stop is null ? null : StopOf(stop)))],
+        [.. train.Legs.Select(leg => new LegResponse(StopOf(leg.From), StopOf(leg.To), leg.Tracks, leg.Blocks))],
+        [
+            .. train.UnpredictableLegs.Select(leg => new UnpredictableLegResponse(
+                leg.From is null ? null : StopOf(leg.From),
+                leg.To is null ? null : StopOf(leg.To),
+                leg.Why.As<LegProblem>())),
+        ],
+        [.. train.RiskIndexes.Select(index => RiskOf(risks[index]))],
+        train.RiskCount);
+
     private static TrainRiskResponse RiskOf(Wire.TrainRiskResult risk) => new(
-        risk.Kind.As<TrainRiskKind>(),
+        risk.Kind,
         risk.Trains,
         risk.From is null ? null : StopOf(risk.From),
         risk.To is null ? null : StopOf(risk.To),
-        risk.Site.As<TrainRiskSite>(),
+        risk.Site,
         risk.SitsAt,
         risk.Tracks,
         DesignRiskPositionOf(risk.Position),
         [.. risk.Numbers.Select(DesignRiskNumber.From)],
-        risk.HeldUp);
+        risk.HeldUp,
+        risk.Standing is null ? null : StandingOf(risk.Standing));
 
     private static TrainStandingResponse StandingOf(Wire.TrainStandingResult standing) => new(
         standing.Signal,

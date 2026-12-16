@@ -177,6 +177,7 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
     await pump.locator('summary strong').click();
     await expect(pump.locator('.about').first()).toBeVisible();
     await expect(pump.locator('.about').first()).toContainText('Pipeline Manual, pp. 5, 7.');
+    await expect(pump.locator('li')).toContainText('1 pipe only unpowered pumps lift');
     await evidence(page, 'kind-folds', tab(page));
 
     await pump.locator('li a').click();
@@ -275,7 +276,7 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
     await expect(() => inView(page, '.leaflet-popup-content')).toPass();
     await expect(popup).toContainText('Pipeline Pump Mk.1');
     await expect(popup).toContainText('Water Extractor');
-    await expect(popup).toContainText('pipes only unpowered pumps lift: 1 piece');
+    await expect(popup).toContainText('1 pipe only unpowered pumps lift');
     await evidence(page, 'risk-popup', popup);
 
     await page.locator('.leaflet-popup-close-button').click();

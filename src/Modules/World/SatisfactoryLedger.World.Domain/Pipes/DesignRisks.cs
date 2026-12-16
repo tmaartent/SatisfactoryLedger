@@ -61,7 +61,7 @@ public static class DesignRisks
         bool liquid = !network.IsGasLine;
         if (liquid && part is { Kind: PipePartKind.Pump, HasPower: false })
         {
-            yield return (DesignRiskKind.PumpWithoutPower, [new("pipes only unpowered pumps lift", Count: LiftedOnlyByUnpoweredPumps(network, lifted))]);
+            yield return (DesignRiskKind.PumpWithoutPower, [DesignRiskNumber.Counted(LiftedOnlyByUnpoweredPumps(network, lifted), "pipe only unpowered pumps lift", "pipes only unpowered pumps lift")]);
         }
 
         if (liquid && part.IsSegment && HeadLiftMetres(lifted, part, HeadLiftStatus.NearTheLimit) is { } left)
@@ -86,7 +86,7 @@ public static class DesignRisks
 
         if (liquid && part.Kind == PipePartKind.Buffer && BuffersBefore(network, part) is > 0 and var before)
         {
-            yield return (DesignRiskKind.BuffersInARow, [new("buffers before it", Count: before)]);
+            yield return (DesignRiskKind.BuffersInARow, [DesignRiskNumber.Counted(before, "buffer before it", "buffers before it")]);
         }
 
         if (part.Kind == PipePartKind.Junction && UnlimitedSplit(network, part) is { } numbers)
@@ -154,7 +154,7 @@ public static class DesignRisks
             yield return new RiskFound(
                 entry.Junction,
                 DesignRiskKind.SecondaryOutputNotAtTheBottom,
-                [new("above the lowest other source", Metres: entry.At - lowestOther), new("other sources", Count: entry.Others.SelectMany(other => other.Sources).Distinct().Count())],
+                [new("above the lowest other source", Metres: entry.At - lowestOther), DesignRiskNumber.Counted(entry.Others.SelectMany(other => other.Sources).Distinct().Count(), "other source", "other sources")],
                 placement);
         }
 
@@ -458,7 +458,7 @@ public static class DesignRisks
         ];
         if (valves.Any(valve => valve is not null) && valves.Any(valve => valve is null))
         {
-            return [new("branches with a valve", Count: valves.Count(valve => valve is not null)), new("branches without", Count: valves.Count(valve => valve is null))];
+            return [DesignRiskNumber.Counted(valves.Count(valve => valve is not null), "branch with a valve", "branches with a valve"), DesignRiskNumber.Counted(valves.Count(valve => valve is null), "branch without", "branches without")];
         }
 
         if (valves.Count > 0 && valves.All(valve => valve?.FlowLimit is not null))

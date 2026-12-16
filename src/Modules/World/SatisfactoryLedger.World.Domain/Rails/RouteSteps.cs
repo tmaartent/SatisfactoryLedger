@@ -9,7 +9,7 @@ internal sealed class RouteSteps
     public RouteSteps(RailLayout layout)
     {
         this.layout = layout;
-        passedForwards = Signalling.OnTrack(layout)
+        passedForwards = layout.SignalsOnTrack
             .SelectMany(signal => signal.Guarded.SelectMany(guarded => signal.Observed.Select(observed => (Key: (guarded, observed), Signal: signal))))
             .GroupBy(entry => entry.Key)
             .ToDictionary(group => group.Key, group => group.First().Signal);

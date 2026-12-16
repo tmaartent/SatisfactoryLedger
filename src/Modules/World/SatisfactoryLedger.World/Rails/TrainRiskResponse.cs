@@ -1,5 +1,5 @@
+using SatisfactoryLedger.World.Contracts.Rails;
 using SatisfactoryLedger.World.DesignRisks;
-using SatisfactoryLedger.World.Domain.Rails;
 
 namespace SatisfactoryLedger.World.Rails;
 
@@ -13,4 +13,5 @@ internal sealed record TrainRiskResponse(
     IReadOnlyList<string> Tracks,
     DesignRiskPosition? Position,
     IReadOnlyList<DesignRiskNumber> Numbers,
-    IReadOnlyList<string> HeldUp);
+    IReadOnlyList<string> HeldUp,
+    TrainStandingResponse? Standing);

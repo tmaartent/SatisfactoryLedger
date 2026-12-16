@@ -1,12 +1,12 @@
-import { Component, computed, input, model, signal } from '@angular/core';
+import { Component, computed, input, model } from '@angular/core';
 
 import { RailDesignRiskKind } from '../../api/models/rail-design-risk-kind';
-import { RailDesignRiskKindResponse } from '../../api/models/rail-design-risk-kind-response';
-import { RailDesignRiskOrder } from '../../api/models/rail-design-risk-order';
 import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
 import { RailRiskSite } from '../../api/models/rail-risk-site';
-import { DesignRiskNumber } from '../../api/models/design-risk-number';
+import { numberText } from '../risk-number';
+import { place } from './place';
+import { railDesignListing } from './rail-design-listing';
 import { trainName } from './train-name';
 
 export const railDesignColours: Record<RailDesignRiskKind, string> = {
@@ -26,12 +26,6 @@ export const railDesignColours: Record<RailDesignRiskKind, string> = {
   pathSignalWhereABlockSignalWouldDo: '#757575',
 };
 
-const orderTitles: Record<RailDesignRiskOrder, string> = {
-  stopsTrains: 'Stops trains',
-  canLockOrCollide: 'Can lock or collide',
-  minor: 'Minor',
-};
-
 const siteTitles: Record<RailRiskSite, string> = {
   trackEnd: 'Track end',
   signal: 'Signal',
@@ -39,17 +33,6 @@ const siteTitles: Record<RailRiskSite, string> = {
   stretch: 'Stretch',
   station: 'Train station',
 };
-
-interface KindGroup {
-  kind: RailDesignRiskKindResponse;
-  risks: RailDesignRiskResponse[];
-}
-
-interface OrderGroup {
-  order: RailDesignRiskOrder;
-  title: string;
-  kinds: KindGroup[];
-}
 
 @Component({
   selector: 'app-rail-design-tab',
@@ -60,56 +43,18 @@ export class RailDesignTab {
   readonly report = input.required<RailDesignRisksResponse>();
   readonly picked = model<RailDesignRiskResponse | null>(null);
 
-  protected readonly showUnused = signal(false);
-  protected readonly hidden = computed(
-    () => this.report().risks.filter((risk) => risk.unused).length,
-  );
-  protected readonly shown = computed(() =>
-    this.report().risks.filter((risk) => this.showUnused() || !risk.unused),
-  );
+  readonly showUnused = model(false);
 
-  protected readonly orders = computed<OrderGroup[]>(() => {
-    const groups: OrderGroup[] = [];
-    for (const kind of this.report().kinds) {
-      const risks = this.shown().filter((risk) => risk.kind === kind.kind);
-      const last = groups.at(-1);
-      if (last?.order === kind.order) last.kinds.push({ kind, risks });
-      else
-        groups.push({
-          order: kind.order,
-          title: orderTitles[kind.order],
-          kinds: [{ kind, risks }],
-        });
-    }
-    return groups;
-  });
-
-  protected toggleUnused(): void {
-    this.showUnused.update((shown) => !shown);
-    const picked = this.picked();
-    if (picked && !this.shown().includes(picked)) this.picked.set(null);
-  }
+  protected readonly listing = computed(() => railDesignListing(this.report(), this.showUnused()));
 
   protected colourOf(kind: RailDesignRiskKind): string {
     return railDesignColours[kind];
   }
 
-  protected place(risk: RailDesignRiskResponse): string {
-    const blocks = risk.numbers.find((number) => number.name === 'blocks')?.value;
-    const site =
-      risk.kind === 'ringOfBlocks' && blocks !== undefined
-        ? `Ring of ${blocks} blocks`
-        : siteTitles[risk.site];
-    if (!risk.position) return `${site}, place not known (on no track the save still holds)`;
-    const at = (metres: number) => Math.round(metres).toLocaleString('en-US');
-    return `${site} at ${at(risk.position.x)}, ${at(risk.position.y)}`;
-  }
+  protected readonly numberText = numberText;
 
-  protected numberText(number: DesignRiskNumber): string {
-    const value = number.value.toLocaleString('en-US', { maximumFractionDigits: 1 });
-    if (number.unit === 'piece') return `${value} ${number.name.replace(/s$/, '')}`;
-    if (number.unit === 'pieces') return `${value} ${number.name}`;
-    return `${number.name}: ${value} ${number.unit}`;
+  protected place(risk: RailDesignRiskResponse): string {
+    return place(siteTitles[risk.site], risk.position);
   }
 
   protected trainNames(risk: RailDesignRiskResponse): string {

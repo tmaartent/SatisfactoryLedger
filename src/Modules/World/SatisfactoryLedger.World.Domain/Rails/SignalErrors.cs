@@ -7,8 +7,7 @@ internal static class SignalErrors
     public static IEnumerable<RailDesignRisk> Of(RailLayout layout)
     {
         HashSet<BuildableId> known = [.. layout.Tracks.Select(track => track.Id)];
-        List<Signal> onTrack = Signalling.OnTrack(layout);
-        foreach (Signal signal in layout.Signals.Except(onTrack).OrderBy(signal => signal.Id.Id, StringComparer.Ordinal))
+        foreach (Signal signal in layout.Signals.Except(layout.SignalsOnTrack).OrderBy(signal => signal.Id.Id, StringComparer.Ordinal))
         {
             yield return RailDesignRisk.Found(
                 RailDesignRiskKind.SignalOnNoTrack,
@@ -19,17 +18,16 @@ internal static class SignalErrors
                 signalsInError: [signal.Id]);
         }
 
-        List<TrainStation> stations = [.. layout.Networks.SelectMany(network => network.Stations)];
         foreach (Block block in layout.Blocks)
         {
             HashSet<BuildableId> tracks = [.. block.Tracks.Select(track => track.Id)];
-            List<Signal> entries = Signalling.EntriesOf(onTrack, tracks);
+            IReadOnlyList<Signal> entries = layout.EntriesOf(block);
             if (entries.Count == 0)
             {
                 continue;
             }
 
-            if (!onTrack.Any(signal => LeadsOutOf(signal, tracks)))
+            if (!layout.SignalsOnTrack.Any(signal => LeadsOutOf(signal, tracks)))
             {
                 yield return InError(layout, RailDesignRiskKind.NoExitSignal, block, entries);
             }
@@ -47,10 +45,10 @@ internal static class SignalErrors
                     RailDesignRiskKind.MixedEntrySignals,
                     block,
                     entries,
-                    [new DesignRiskNumber("block signals", Count: entries.Count - pathSignals), new DesignRiskNumber("path signals", Count: pathSignals)]);
+                    [DesignRiskNumber.Counted(entries.Count - pathSignals, "block signal", "block signals"), DesignRiskNumber.Counted(pathSignals, "path signal", "path signals")]);
             }
 
-            if (block.IsPathBlock && Signalling.HoldsAStation(stations, tracks))
+            if (block.IsPathBlock && layout.HoldsAStation(block))
             {
                 yield return InError(layout, RailDesignRiskKind.StationInAPathBlock, block, entries);
             }
@@ -85,7 +83,7 @@ internal static class SignalErrors
         return false;
     }
 
-    private static RailDesignRisk InError(RailLayout layout, RailDesignRiskKind kind, Block block, List<Signal> entries, IReadOnlyList<DesignRiskNumber>? numbers = null) =>
+    private static RailDesignRisk InError(RailLayout layout, RailDesignRiskKind kind, Block block, IReadOnlyList<Signal> entries, IReadOnlyList<DesignRiskNumber>? numbers = null) =>
         RailDesignRisk.Found(
             kind,
             RailRiskSite.Block,

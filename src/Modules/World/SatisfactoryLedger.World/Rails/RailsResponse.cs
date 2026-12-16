@@ -1,3 +1,5 @@
+using SatisfactoryLedger.World.Contracts.Rails;
+
 namespace SatisfactoryLedger.World.Rails;
 
 internal sealed record RailsResponse(
@@ -8,4 +10,5 @@ internal sealed record RailsResponse(
     IReadOnlyList<BufferStopResponse> BufferStops,
     IReadOnlyList<SwitchResponse> Switches,
     IReadOnlyList<TrainResponse> Trains,
-    IReadOnlyList<TrainRiskKindResponse> TrainRiskKinds);
+    IReadOnlyList<RailRiskKindResponse<TrainRiskKind, TrainRiskOrder>> TrainRiskKinds,
+    string? TrainRisksNotCheckedBecause);

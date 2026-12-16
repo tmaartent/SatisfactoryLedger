@@ -36,7 +36,7 @@ internal static class WaitCycles
                 TrainRiskSite.Blocks,
                 first.Id,
                 [.. tracks.Select(track => track.Id)],
-                [new DesignRiskNumber("blocks", Count: cycle.Count), new DesignRiskNumber("trains", Count: waiting.Count)],
+                [DesignRiskNumber.Counted(cycle.Count, "block", "blocks"), DesignRiskNumber.Counted(waiting.Count, "train", "trains")],
                 layout.PlaceOf(new TrackEnd(first.Id, 0)).At);
         }
     }

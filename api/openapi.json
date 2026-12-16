@@ -1381,7 +1381,7 @@
           "World"
         ],
         "summary": "A snapshot's rail layout, as the world map draws it",
-        "description": "Every track with its curve, its length, the rail network and the block it belongs to and whether that is a path block, every signal with its kind, where it stands and the way it faces, every train station with its name and its platforms in their row, every buffer stop with the way the track end it closes runs out, every switch, and every train with its vehicles, its timetable stops, its route predicted leg by leg (the tracks and blocks in order), the legs it has no route for, with why, and its risks with their count, and every train risk kind with its title, summary, source and order, and whether it was checked. Worked out in the background after the import and stored (ADR-0037): 202 with status pending until the rails are ready, a problem with the reason when they failed. A snapshot read before trains were read answers every train risk kind not checked, with why. Positions and tangents are in metres. A snapshot imported before rails were read doesn't hold the rails, and answers so with no tracks and nothing on them.",
+        "description": "Every track with its curve, its length, the rail network and the block it belongs to and whether that is a path block, every signal with its kind, where it stands and the way it faces, every train station with its name and its platforms in their row, every buffer stop with the way the track end it closes runs out, every switch, and every train with its vehicles, its timetable stops, its route predicted leg by leg (the tracks and blocks in order), the legs it has no route for, with why, and its risks with their count, and every train risk kind with its title, summary, source, order and how many there are. Worked out in the background after the import and stored with the kind texts (ADR-0037): 202 with status pending until the rails are ready, a problem with the reason when they failed. A snapshot read before trains were read answers why its train risks were not checked. Positions and tangents are in metres. A snapshot imported before rails were read doesn't hold the rails, and answers so with no tracks and nothing on them.",
         "operationId": "GetRails",
         "parameters": [
           {
@@ -1437,7 +1437,7 @@
           "World"
         ],
         "summary": "What will fail or is needless in a snapshot's rail networks, found from the layout alone",
-        "description": "Rail design risks, not findings: each kind with a title, a one-line summary, its source (the game's error or the wiki page) and its order (stops trains, can lock or collide, minor), listed in that order, with how many there are. Each risk says where it sits (a track end, a signal, a block or a stretch), the tracks to highlight, its numbers, its place in metres and whether its rail network is unused. Worked out in the background after the import with the rails and stored (ADR-0037): 202 with status pending until they're ready, a problem with the reason when they failed. A snapshot imported before rails were read answers every kind not checked, with why.",
+        "description": "Rail design risks, not findings: each kind with a title, a one-line summary, its source (the game's error or the wiki page) and its order (stops trains, can lock or collide, minor), listed in that order, with how many there are. Each risk says where it sits (a track end, a signal, a block or a stretch), the tracks to highlight, its numbers, its place in metres and whether its rail network is unused. Worked out in the background after the import with the rails and stored (ADR-0037): 202 with status pending until they're ready, a problem with the reason when they failed. A snapshot imported before rails were read answers why its rail design risks were not checked.",
         "operationId": "GetRailDesignRisks",
         "parameters": [
           {
@@ -2623,7 +2623,10 @@
             "format": "double"
           },
           "unit": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -4363,53 +4366,6 @@
           "pathSignalWhereABlockSignalWouldDo"
         ]
       },
-      "RailDesignRiskKindResponse": {
-        "required": [
-          "kind",
-          "title",
-          "summary",
-          "source",
-          "sourceUrl",
-          "order",
-          "count",
-          "checked",
-          "notCheckedBecause"
-        ],
-        "type": "object",
-        "properties": {
-          "kind": {
-            "$ref": "#/components/schemas/RailDesignRiskKind"
-          },
-          "title": {
-            "type": "string"
-          },
-          "summary": {
-            "type": "string"
-          },
-          "source": {
-            "type": "string"
-          },
-          "sourceUrl": {
-            "type": "string"
-          },
-          "order": {
-            "$ref": "#/components/schemas/RailDesignRiskOrder"
-          },
-          "count": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "checked": {
-            "type": "boolean"
-          },
-          "notCheckedBecause": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
       "RailDesignRiskOrder": {
         "enum": [
           "stopsTrains",
@@ -4489,7 +4445,8 @@
       "RailDesignRisksResponse": {
         "required": [
           "risks",
-          "kinds"
+          "kinds",
+          "notCheckedBecause"
         ],
         "type": "object",
         "properties": {
@@ -4502,8 +4459,86 @@
           "kinds": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/RailDesignRiskKindResponse"
+              "$ref": "#/components/schemas/RailRiskKindResponseOfRailDesignRiskKindAndRailDesignRiskOrder"
             }
+          },
+          "notCheckedBecause": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "RailRiskKindResponseOfRailDesignRiskKindAndRailDesignRiskOrder": {
+        "required": [
+          "kind",
+          "title",
+          "summary",
+          "source",
+          "sourceUrl",
+          "order",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/RailDesignRiskKind"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "order": {
+            "$ref": "#/components/schemas/RailDesignRiskOrder"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "RailRiskKindResponseOfTrainRiskKindAndTrainRiskOrder": {
+        "required": [
+          "kind",
+          "title",
+          "summary",
+          "source",
+          "sourceUrl",
+          "order",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/TrainRiskKind"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "order": {
+            "$ref": "#/components/schemas/TrainRiskOrder"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -4525,7 +4560,8 @@
           "bufferStops",
           "switches",
           "trains",
-          "trainRiskKinds"
+          "trainRiskKinds",
+          "trainRisksNotCheckedBecause"
         ],
         "type": "object",
         "properties": {
@@ -4571,8 +4607,14 @@
           "trainRiskKinds": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TrainRiskKindResponse"
+              "$ref": "#/components/schemas/RailRiskKindResponseOfTrainRiskKindAndTrainRiskOrder"
             }
+          },
+          "trainRisksNotCheckedBecause": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -5306,9 +5348,7 @@
           "legs",
           "unpredictableLegs",
           "risks",
-          "riskCount",
-          "afterPathBlocks",
-          "inPassingLanes"
+          "riskCount"
         ],
         "type": "object",
         "properties": {
@@ -5358,18 +5398,6 @@
           "riskCount": {
             "type": "integer",
             "format": "int32"
-          },
-          "afterPathBlocks": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TrainStandingResponse"
-            }
-          },
-          "inPassingLanes": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TrainStandingResponse"
-            }
           }
         }
       },
@@ -5384,48 +5412,6 @@
           "longerThanItsPlatforms",
           "trainStationOnAThroughLine"
         ]
-      },
-      "TrainRiskKindResponse": {
-        "required": [
-          "kind",
-          "title",
-          "summary",
-          "source",
-          "sourceUrl",
-          "order",
-          "checked",
-          "notCheckedBecause"
-        ],
-        "type": "object",
-        "properties": {
-          "kind": {
-            "$ref": "#/components/schemas/TrainRiskKind"
-          },
-          "title": {
-            "type": "string"
-          },
-          "summary": {
-            "type": "string"
-          },
-          "source": {
-            "type": "string"
-          },
-          "sourceUrl": {
-            "type": "string"
-          },
-          "order": {
-            "$ref": "#/components/schemas/TrainRiskOrder"
-          },
-          "checked": {
-            "type": "boolean"
-          },
-          "notCheckedBecause": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
       },
       "TrainRiskOrder": {
         "enum": [
@@ -5446,7 +5432,8 @@
           "tracks",
           "position",
           "numbers",
-          "heldUp"
+          "heldUp",
+          "standing"
         ],
         "type": "object",
         "properties": {
@@ -5512,6 +5499,16 @@
             "items": {
               "type": "string"
             }
+          },
+          "standing": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TrainStandingResponse"
+              }
+            ]
           }
         }
       },

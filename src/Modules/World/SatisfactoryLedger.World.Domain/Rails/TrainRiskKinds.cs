@@ -8,10 +8,9 @@ public static class TrainRiskKinds
 
     private static readonly Uri GameErrorLink = Wiki("Electric_Locomotive", "Automation");
 
-    public static IReadOnlyList<TrainRiskKind> InOrder { get; } =
-        [.. Enum.GetValues<TrainRiskKind>().OrderBy(kind => Of(kind).Order).ThenBy(kind => kind)];
+    public static RailRiskKindRanking<TrainRiskKind, TrainRiskOrder> Ranking { get; } = new(Of);
 
-    public static TrainRiskKindRow Of(TrainRiskKind kind) => kind switch
+    public static RailRiskKindRow<TrainRiskOrder> Of(TrainRiskKind kind) => kind switch
     {
         TrainRiskKind.NoPath => new(
             "No path",

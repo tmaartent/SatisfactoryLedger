@@ -5,13 +5,15 @@ namespace SatisfactoryLedger.World.Domain.Tests.Rails;
 [Trait("Rule", "BR-A26")]
 public class RailDesignRiskKindsTests
 {
+    private static IEnumerable<RailDesignRiskKind> KindsInOrder => RailDesignRiskKinds.Ranking.NotChecked<RailDesignRisk>(string.Empty).Kinds.Select(kind => kind.Kind);
+
     public static TheoryData<RailDesignRiskKind> EveryKind => [.. Enum.GetValues<RailDesignRiskKind>()];
 
     [Theory]
     [MemberData(nameof(EveryKind))]
     public void Every_kind_has_a_title_a_summary_and_its_source(RailDesignRiskKind kind)
     {
-        RailDesignRiskKindRow row = RailDesignRiskKinds.Of(kind);
+        RailRiskKindRow<RailDesignRiskOrder> row = RailDesignRiskKinds.Of(kind);
 
         Assert.All([row.Title, row.Summary, row.Source], text => Assert.False(string.IsNullOrWhiteSpace(text)));
     }
@@ -20,7 +22,7 @@ public class RailDesignRiskKindsTests
     [MemberData(nameof(EveryKind))]
     public void Every_kind_links_its_source_on_the_Satisfactory_Wiki(RailDesignRiskKind kind)
     {
-        RailDesignRiskKindRow row = RailDesignRiskKinds.Of(kind);
+        RailRiskKindRow<RailDesignRiskOrder> row = RailDesignRiskKinds.Of(kind);
 
         Assert.Equal(("https", "satisfactory.wiki.gg"), (row.SourceUrl.Scheme, row.SourceUrl.Host));
         Assert.StartsWith("/wiki/", row.SourceUrl.AbsolutePath, StringComparison.Ordinal);
@@ -66,7 +68,7 @@ public class RailDesignRiskKindsTests
     [InlineData(RailDesignRiskKind.StationInAPathBlock, "Path block cannot contain stations")]
     public void A_signal_error_quotes_the_games_wording_and_stops_trains(RailDesignRiskKind kind, string wording)
     {
-        RailDesignRiskKindRow row = RailDesignRiskKinds.Of(kind);
+        RailRiskKindRow<RailDesignRiskOrder> row = RailDesignRiskKinds.Of(kind);
 
         Assert.StartsWith($"\"{wording}\"", row.Summary, StringComparison.Ordinal);
         Assert.Equal(RailDesignRiskOrder.StopsTrains, row.Order);
@@ -76,7 +78,7 @@ public class RailDesignRiskKindsTests
     [Fact]
     public void A_signal_on_no_track_quotes_the_games_wording_and_is_minor_since_no_train_passes_it()
     {
-        RailDesignRiskKindRow row = RailDesignRiskKinds.Of(RailDesignRiskKind.SignalOnNoTrack);
+        RailRiskKindRow<RailDesignRiskOrder> row = RailDesignRiskKinds.Of(RailDesignRiskKind.SignalOnNoTrack);
 
         Assert.StartsWith("\"Signal has missing connections\"", row.Summary, StringComparison.Ordinal);
         Assert.Equal(RailDesignRiskOrder.Minor, row.Order);
@@ -88,7 +90,7 @@ public class RailDesignRiskKindsTests
     {
         Assert.Equal(
             [RailDesignRiskKind.NoExitSignal, RailDesignRiskKind.SignalLoopsIntoItself, RailDesignRiskKind.MixedEntrySignals, RailDesignRiskKind.StationInAPathBlock],
-            RailDesignRiskKinds.InOrder.Take(4));
+            KindsInOrder.Take(4));
     }
 
     [Fact]
@@ -96,9 +98,9 @@ public class RailDesignRiskKindsTests
     {
         Assert.Equal(
             Enum.GetValues<RailDesignRiskKind>().OrderBy(kind => kind),
-            RailDesignRiskKinds.InOrder.Order());
+            KindsInOrder.Order());
         Assert.Equal(
-            RailDesignRiskKinds.InOrder.Select(kind => RailDesignRiskKinds.Of(kind).Order).Order(),
-            RailDesignRiskKinds.InOrder.Select(kind => RailDesignRiskKinds.Of(kind).Order));
+            KindsInOrder.Select(kind => RailDesignRiskKinds.Of(kind).Order).Order(),
+            KindsInOrder.Select(kind => RailDesignRiskKinds.Of(kind).Order));
     }
 }

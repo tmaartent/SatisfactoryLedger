@@ -60,26 +60,11 @@ public class DoesNotFitInPassingLaneTests
     [Fact]
     public void The_stopped_train_stands_in_the_lane_and_its_tail_back_past_the_switch()
     {
-        RailLayout layout = PassingLane(metres: 40);
-        Train train = layout.Trains.Single();
-
-        TrainStanding standing = Assert.Single(PassingLaneRoom.Of(layout, train, layout.RouteOf(train)));
+        TrainStanding standing = Assert.Single(Of(PassingLane(metres: 40))).Standing!;
 
         Assert.Equal(("into the lane", 40.0), (standing.Signal.Id.Id, Math.Round(standing.RoomMetres, 1)));
         Assert.Equal([("lane", 0.0, 40.0)], Rounded(standing.Stands));
         Assert.Equal([("west", 76.0, 100.0)], Rounded(standing.Tail));
-    }
-
-    [Fact]
-    public void A_train_that_fits_stands_at_the_lanes_far_end_with_no_tail()
-    {
-        RailLayout layout = PassingLane(metres: 100);
-        Train train = layout.Trains.Single();
-
-        TrainStanding standing = Assert.Single(PassingLaneRoom.Of(layout, train, layout.RouteOf(train)));
-
-        Assert.Equal([("lane", 36.0, 100.0)], Rounded(standing.Stands));
-        Assert.Empty(standing.Tail);
     }
 
     [Fact]
@@ -91,6 +76,7 @@ public class DoesNotFitInPassingLaneTests
 
         Assert.Equal(["Long Express", "Coal Express"], risk.Trains.Select(train => train.Id));
         Assert.Equal(80, risk.Numbers.Single(number => number.Name == "train length").Metres);
+        Assert.Equal(5, risk.Standing?.Vehicles.Count);
     }
 
     private static List<(string, double, double)> Rounded(IEnumerable<TrackSpan> spans) =>

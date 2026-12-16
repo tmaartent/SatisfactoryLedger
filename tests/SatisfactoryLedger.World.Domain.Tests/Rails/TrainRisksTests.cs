@@ -46,24 +46,15 @@ public class TrainRisksTests
             .Train("Stuck", "F L>", "East", "West")
             .Build();
 
-        TrainRiskReport report = TrainRisks.Find(layout);
+        RailRiskReport<TrainRiskKind, TrainRisk> report = TrainRisks.Find(layout);
 
-        Assert.Equal([TrainRiskKind.InvalidLocomotivePlacement], report.Of(layout.Trains.Single(train => train.Name == "Stuck")).Select(risk => risk.Kind));
+        Assert.Equal([TrainRiskKind.InvalidLocomotivePlacement], report.Risks.Where(risk => risk.Trains.Contains(layout.Trains.Single(train => train.Name == "Stuck").Id)).Select(risk => risk.Kind));
         Assert.DoesNotContain(report.Risks, risk => risk.Kind == TrainRiskKind.WaitCycle);
     }
 
     [Fact]
-    public void A_layout_with_its_trains_checks_every_kind()
+    public void A_layout_with_its_trains_checks_the_whole_family()
     {
-        Assert.Empty(TrainRisks.Find(new RailLayoutBuilder().Track("a").Build()).NotChecked);
-    }
-
-    [Fact]
-    public void Before_trains_were_read_every_kind_is_not_checked_with_why()
-    {
-        IReadOnlyDictionary<TrainRiskKind, string> notChecked = TrainRiskReport.WithoutTrains.NotChecked;
-
-        Assert.Equal(Enum.GetValues<TrainRiskKind>(), notChecked.Keys.Order());
-        Assert.All(notChecked.Values, reason => Assert.Equal("The snapshot was read before trains were read: import the save again to check this.", reason));
+        Assert.Null(TrainRisks.Find(new RailLayoutBuilder().Track("a").Build()).NotCheckedBecause);
     }
 }

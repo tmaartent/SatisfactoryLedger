@@ -2,6 +2,10 @@ using SatisfactoryLedger.World.Contracts.Rails;
 using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.Domain.Rails;
 
+using RailDesignRiskKind = SatisfactoryLedger.World.Domain.Rails.RailDesignRiskKind;
+using RailDesignRiskOrder = SatisfactoryLedger.World.Domain.Rails.RailDesignRiskOrder;
+using TrainRiskKind = SatisfactoryLedger.World.Domain.Rails.TrainRiskKind;
+using TrainRiskOrder = SatisfactoryLedger.World.Domain.Rails.TrainRiskOrder;
 using Wire = SatisfactoryLedger.World.Contracts.Rails;
 
 namespace SatisfactoryLedger.World.Results;
@@ -30,14 +34,18 @@ public static class RailResults
                     [],
                     [],
                     [],
-                    NotChecked(TrainRiskReport.WithoutRails),
-                    [],
-                    NotChecked(RailDesignRiskReport.WithoutRails));
+                    ReportDocumentOf(TrainRiskKinds.Ranking.NotChecked<TrainRisk>(RailDesignRiskKinds.NotCheckedWithoutRails)),
+                    ReportDocumentOf(RailDesignRiskKinds.Ranking.NotChecked<RailDesignRisk>(RailDesignRiskKinds.NotCheckedWithoutRails)));
             }
 
             RailLayout layout = DocumentToLayout.LayoutOf(document);
-            TrainRiskReport risks = document.Trains is null ? TrainRiskReport.WithoutTrains : TrainRisks.Find(layout);
-            RailDesignRiskReport designRisks = RailDesignRisks.Find(layout);
+            RailRiskReport<TrainRiskKind, TrainRisk> risks = document.Trains is null
+                ? TrainRiskKinds.Ranking.NotChecked<TrainRisk>(TrainRiskKinds.NotCheckedWithoutTrains)
+                : TrainRisks.Find(layout);
+            RailRiskReport<RailDesignRiskKind, RailDesignRisk> designRisks = RailDesignRisks.Find(layout);
+            ILookup<BuildableId, int> risksOf = risks.Risks
+                .SelectMany((risk, index) => risk.Trains.Select(train => (Train: train, Index: index)))
+                .ToLookup(entry => entry.Train, entry => entry.Index);
             Dictionary<BuildableId, int> networkOf = layout.Networks
                 .SelectMany((network, number) => network.Tracks.Select(track => (track.Id, number)))
                 .ToDictionary(entry => entry.Id, entry => entry.number);
@@ -114,13 +122,11 @@ public static class RailResults
                                     leg.To is null ? null : StopAt(leg.To),
                                     leg.Why.As<Wire.LegProblem>())),
                             ],
-                            [.. risks.Of(train.Train).Select(RiskOf)],
-                            [.. PathSignalRoom.Of(layout, train.Train, train.Route).Select(StandingOf)],
-                            [.. PassingLaneRoom.Of(layout, train.Train, train.Route).Select(StandingOf)])),
+                            [.. risksOf[train.Train.Id]],
+                            risksOf[train.Train.Id].Count())),
                 ],
-                NotChecked(risks),
-                [.. designRisks.Risks.Select(RiskOf)],
-                NotChecked(designRisks));
+                ReportDocumentOf(risks),
+                ReportDocumentOf(designRisks));
         }
     }
 
@@ -134,7 +140,8 @@ public static class RailResults
         [.. risk.Tracks.Select(track => track.Id)],
         PositionOf(risk.Place),
         [.. risk.Numbers.Select(PipeResults.NumberOf)],
-        [.. risk.HeldUp.Select(train => train.Id)]);
+        [.. risk.HeldUp.Select(train => train.Id)],
+        risk.Standing is null ? null : StandingOf(risk.Standing));
 
     private static RailDesignRiskResult RiskOf(RailDesignRisk risk) => new(
         risk.Kind.As<Wire.RailDesignRiskKind>(),
@@ -148,11 +155,32 @@ public static class RailResults
         risk.Trains,
         [.. risk.Signals.Select(signal => signal.Id)]);
 
-    private static List<TrainRiskNotChecked> NotChecked(TrainRiskReport report) =>
-        [.. report.NotChecked.OrderBy(entry => entry.Key).Select(entry => new TrainRiskNotChecked(entry.Key.As<Wire.TrainRiskKind>(), entry.Value))];
+    private static RailRiskReportResult<Wire.TrainRiskKind, Wire.TrainRiskOrder, TrainRiskResult> ReportDocumentOf(RailRiskReport<TrainRiskKind, TrainRisk> report) =>
+        ReportDocumentOf<TrainRiskKind, TrainRiskOrder, TrainRisk, Wire.TrainRiskKind, Wire.TrainRiskOrder, TrainRiskResult>(report, TrainRiskKinds.Of, RiskOf);
 
-    private static List<RailDesignRiskNotChecked> NotChecked(RailDesignRiskReport report) =>
-        [.. report.NotChecked.OrderBy(entry => entry.Key).Select(entry => new RailDesignRiskNotChecked(entry.Key.As<Wire.RailDesignRiskKind>(), entry.Value))];
+    private static RailRiskReportResult<Wire.RailDesignRiskKind, Wire.RailDesignRiskOrder, RailDesignRiskResult> ReportDocumentOf(RailRiskReport<RailDesignRiskKind, RailDesignRisk> report) =>
+        ReportDocumentOf<RailDesignRiskKind, RailDesignRiskOrder, RailDesignRisk, Wire.RailDesignRiskKind, Wire.RailDesignRiskOrder, RailDesignRiskResult>(report, RailDesignRiskKinds.Of, RiskOf);
+
+    private static RailRiskReportResult<TWireKind, TWireOrder, TStored> ReportDocumentOf<TKind, TOrder, TRisk, TWireKind, TWireOrder, TStored>(
+        RailRiskReport<TKind, TRisk> report, Func<TKind, RailRiskKindRow<TOrder>> rowOf, Func<TRisk, TStored> riskOf)
+        where TKind : struct, Enum
+        where TOrder : struct, Enum
+        where TRisk : IRailRisk<TKind>
+        where TWireKind : struct, Enum
+        where TWireOrder : struct, Enum =>
+        new(
+            report.NotCheckedBecause,
+            [
+                .. report.Kinds.Select(kind => (kind.Kind, kind.Count, Row: rowOf(kind.Kind))).Select(kind => new RailRiskKindDocument<TWireKind, TWireOrder>(
+                    kind.Kind.As<TWireKind>(),
+                    kind.Row.Title,
+                    kind.Row.Summary,
+                    kind.Row.Source,
+                    kind.Row.SourceUrl.AbsoluteUri,
+                    kind.Row.Order.As<TWireOrder>(),
+                    kind.Count)),
+            ],
+            [.. report.Risks.Select(riskOf)]);
 
     private static TrainStandingResult StandingOf(TrainStanding standing) => new(
         standing.Signal.Id.Id,

@@ -1,25 +1,22 @@
 namespace SatisfactoryLedger.World.Domain.Rails;
 
-public sealed class PassingLaneRoom
+internal sealed class PassingLaneRoom
 {
     private readonly RouteSteps routeSteps;
 
-    private readonly Dictionary<BuildableId, int> runOf;
+    private readonly RailLayout layout;
 
-    private readonly ILookup<int, SignalPoint> points;
+    private readonly IReadOnlyDictionary<BuildableId, Track> tracks;
 
     private readonly Dictionary<TrackEnd, Switch> switchAt;
 
     private PassingLaneRoom(RailLayout layout)
     {
         routeSteps = new RouteSteps(layout);
-        runOf = Signalling.RunsBetweenSwitches(layout);
-        points = Signalling.PointsOnRuns(Signalling.OnTrack(layout), runOf);
+        this.layout = layout;
+        tracks = layout.TracksById;
         switchAt = layout.Switches.ToDictionary(junction => junction.End);
     }
-
-    public static IReadOnlyList<TrainStanding> Of(RailLayout layout, Train train, Route route) =>
-        TrainErrors.CanDriveItself(train) ? new PassingLaneRoom(layout).Of(train, route) : [];
 
     internal static IEnumerable<TrainRisk> Risks(RailLayout layout, IReadOnlyList<RoutedTrain> trains)
     {
@@ -44,9 +41,9 @@ public sealed class PassingLaneRoom
                     continue;
                 }
 
-                int lane = runOf[steps[step].Track.Id];
+                RunOfTrack lane = layout.RunOf(steps[step].Track);
                 int beyond = step;
-                while (beyond < steps.Count && runOf[steps[beyond].Track.Id] == lane)
+                while (beyond < steps.Count && layout.RunOf(steps[beyond].Track) == lane)
                 {
                     beyond++;
                 }
@@ -55,8 +52,8 @@ public sealed class PassingLaneRoom
                     || !switchAt.TryGetValue(steps[beyond].Entered, out Switch? leaving)
                     || !leaving.Branches.Contains(steps[beyond - 1].Left)
                     || !HasATrackBeside(entering, leaving, steps[step].Entered, steps[beyond - 1].Left)
-                    || !TwoWay(runOf[steps[step - 1].Track.Id])
-                    || !TwoWay(runOf[steps[beyond].Track.Id]))
+                    || !TwoWay(layout.RunOf(steps[step - 1].Track))
+                    || !TwoWay(layout.RunOf(steps[beyond].Track)))
                 {
                     continue;
                 }
@@ -72,10 +69,12 @@ public sealed class PassingLaneRoom
         return standings;
     }
 
-    private bool TwoWay(int run) => !points[run].Any() || points[run].Any(point => point.BothWays);
+    private static bool TwoWay(RunOfTrack run) => run.Points.Count == 0 || run.Points.Any(point => point.BothWays);
 
     private bool HasATrackBeside(Switch entering, Switch leaving, TrackEnd taken, TrackEnd left) =>
         entering.Branches
-            .Where(branch => branch != taken && runOf[branch.Track] != runOf[taken.Track])
-            .Any(branch => leaving.Branches.Any(other => other != left && runOf[other.Track] == runOf[branch.Track]));
+            .Where(branch => branch != taken && RunOf(branch) != RunOf(taken))
+            .Any(branch => leaving.Branches.Any(other => other != left && RunOf(other) == RunOf(branch)));
+
+    private RunOfTrack RunOf(TrackEnd end) => layout.RunOf(tracks[end.Track]);
 }

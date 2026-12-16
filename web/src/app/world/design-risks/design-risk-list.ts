@@ -1,11 +1,11 @@
 import { DesignRiskKind } from '../../api/models/design-risk-kind';
 import { DesignRiskKindResponse } from '../../api/models/design-risk-kind-response';
 import { DesignRiskMachine } from '../../api/models/design-risk-machine';
-import { DesignRiskNumber } from '../../api/models/design-risk-number';
 import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { SecondaryOutputPlacement } from '../../api/models/secondary-output-placement';
 import { WorldMapResponse } from '../../api/models/world-map-response';
 import { escapeHtml } from '../map/map-model';
+import { numberText } from '../risk-number';
 
 const MostMachinesNamed = 3;
 
@@ -108,11 +108,6 @@ export function machineSummary(
   return named.length > MostMachinesNamed
     ? `${shown} and ${named.length - MostMachinesNamed} more`
     : shown;
-}
-
-export function numberText(number: DesignRiskNumber): string {
-  const value = number.value.toLocaleString('en-US', { maximumFractionDigits: 1 });
-  return `${number.name}: ${value} ${number.unit}`;
 }
 
 export const placementTexts: Record<SecondaryOutputPlacement, string> = {

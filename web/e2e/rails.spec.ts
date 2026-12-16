@@ -455,7 +455,7 @@ test.describe('the rail layer on the world map', () => {
       'Wait cycle',
     ]);
     await expect(trainsTab(page).locator('.risks li').first()).toContainText(
-      'trains: A14 Wrong 1, A14 Wrong 2',
+      'Blocks at 2,773, -2,107 · 2 blocks · 2 trains · trains: A14 Wrong 1, A14 Wrong 2',
     );
     await expect(waitCycleOnTheMap(page)).not.toHaveCount(0);
     expect(
@@ -544,6 +544,8 @@ test.describe('the rail layer on the world map', () => {
           switches: [],
           trains: [],
           trainRiskKinds: [],
+          trainRisksNotCheckedBecause:
+            "The snapshot doesn't hold the rails: import the save again to check this.",
         },
       }),
     );

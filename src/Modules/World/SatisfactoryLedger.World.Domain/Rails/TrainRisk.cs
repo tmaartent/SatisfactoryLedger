@@ -11,7 +11,9 @@ public sealed record TrainRisk(
     BuildableId SitsAt,
     IReadOnlyList<BuildableId> Tracks,
     IReadOnlyList<DesignRiskNumber> Numbers,
-    PointInMetres? Place)
+    PointInMetres? Place) : IRailRisk<TrainRiskKind>
 {
     public IReadOnlyList<BuildableId> HeldUp { get; init; } = [];
+
+    public TrainStanding? Standing { get; init; }
 }

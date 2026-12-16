@@ -6,19 +6,16 @@ internal static class SignalPatterns
 {
     public static IEnumerable<RailDesignRisk> Of(RailLayout layout)
     {
-        List<Signal> onTrack = Signalling.OnTrack(layout);
-
-        foreach (RailDesignRisk risk in SignalledOneWay(layout, onTrack))
+        foreach (RailDesignRisk risk in SignalledOneWay(layout))
         {
             yield return risk;
         }
 
         HashSet<BuildableId> atSwitches = [.. layout.Switches.Select(junction => junction.End.Track)];
-        List<TrainStation> stations = [.. layout.Networks.SelectMany(network => network.Stations)];
         foreach (Block block in layout.Blocks)
         {
             HashSet<BuildableId> tracks = [.. block.Tracks.Select(track => track.Id)];
-            List<Signal> entries = Signalling.EntriesOf(onTrack, tracks);
+            IReadOnlyList<Signal> entries = layout.EntriesOf(block);
             if (entries.Count == 0)
             {
                 continue;
@@ -28,13 +25,13 @@ internal static class SignalPatterns
             int blockSignals = entries.Count(signal => signal.Kind == SignalKind.Block);
             if (holdsASwitch && blockSignals >= 2)
             {
-                yield return AtBlock(layout, RailDesignRiskKind.JunctionGuardedByBlockSignals, block, entries[0], [new DesignRiskNumber("entry block signals", Count: blockSignals)]) with
+                yield return AtBlock(layout, RailDesignRiskKind.JunctionGuardedByBlockSignals, block, entries[0], [DesignRiskNumber.Counted(blockSignals, "entry block signal", "entry block signals")]) with
                 {
                     Signals = [.. entries.Where(signal => signal.Kind == SignalKind.Block).Select(signal => signal.Id)],
                 };
             }
 
-            if (block.IsPathBlock && !holdsASwitch && !Signalling.HoldsAStation(stations, tracks) && !block.Tracks.Any(track => CrossesAnother(layout, track)))
+            if (block.IsPathBlock && !holdsASwitch && !layout.HoldsAStation(block) && !block.Tracks.Any(track => CrossesAnother(layout, track)))
             {
                 yield return AtBlock(layout, RailDesignRiskKind.PathSignalWhereABlockSignalWouldDo, block, entries[0]) with
                 {
@@ -44,11 +41,11 @@ internal static class SignalPatterns
         }
     }
 
-    private static IEnumerable<RailDesignRisk> SignalledOneWay(RailLayout layout, List<Signal> onTrack)
+    private static IEnumerable<RailDesignRisk> SignalledOneWay(RailLayout layout)
     {
-        foreach (IGrouping<int, SignalPoint> run in Signalling.PointsOnRuns(onTrack, Signalling.RunsBetweenSwitches(layout)).Where(run => run.Any(point => point.BothWays)))
+        foreach (RunOfTrack run in layout.Runs.Where(run => run.Points.Any(point => point.BothWays)))
         {
-            foreach (var lone in run.Where(point => !point.BothWays).SelectMany(point => point.Signals))
+            foreach (var lone in run.Points.Where(point => !point.BothWays).SelectMany(point => point.Signals))
             {
                 yield return RailDesignRisk.Found(
                     RailDesignRiskKind.TwoWayTrackSignalledOneWay,

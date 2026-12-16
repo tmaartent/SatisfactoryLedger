@@ -12,4 +12,5 @@ public sealed record TrainRiskResult(
     IReadOnlyList<string> Tracks,
     PointResult? Position,
     IReadOnlyList<DesignRiskNumberDocument> Numbers,
-    IReadOnlyList<string> HeldUp);
+    IReadOnlyList<string> HeldUp,
+    TrainStandingResult? Standing);
