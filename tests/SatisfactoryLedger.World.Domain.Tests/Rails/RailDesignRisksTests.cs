@@ -141,7 +141,7 @@ public class RailDesignRisksTests
 
         RailRiskReport<RailDesignRiskKind, RailDesignRisk> report = RailDesignRisks.Find(layout);
 
-        Assert.Equal(RailDesignRiskKinds.Ranking.InOrder, report.Kinds.Select(kind => kind.Kind));
+        Assert.Equal(RailDesignRiskKinds.Ranking.NotChecked<RailDesignRisk>(string.Empty).Kinds.Select(kind => kind.Kind), report.Kinds.Select(kind => kind.Kind));
         Assert.Equal(
             (2, 1),
             (report.Kinds.Single(kind => kind.Kind == RailDesignRiskKind.DeadEnd).Count, report.Kinds.Single(kind => kind.Kind == RailDesignRiskKind.TrackEndsNotJoined).Count));
