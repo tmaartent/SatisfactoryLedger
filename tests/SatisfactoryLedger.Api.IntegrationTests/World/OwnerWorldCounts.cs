@@ -23,10 +23,16 @@ public sealed class OwnerWorldCounts(LedgerApiFactory api) : IAsyncLifetime
         await _client.ImportResourceNodesAsync();
         Snapshot snapshot = await _client.ImportSaveAsync(save);
 
-        JsonNode report = await _client.GetWorkedOutAsync($"/api/v1/world/snapshots/{snapshot.Id}/design-risks");
+        JsonNode pipes = await _client.GetWorkedOutAsync($"/api/v1/world/snapshots/{snapshot.Id}/design-risks");
+        JsonNode railDesign = await _client.GetWorkedOutAsync($"/api/v1/world/snapshots/{snapshot.Id}/rail-design-risks");
+        JsonNode rails = await _client.GetWorkedOutAsync($"/api/v1/world/snapshots/{snapshot.Id}/rails");
 
-        List<string> lines = [$"save {Path.GetFileName(save)}"];
-        lines.AddRange(Counts(report));
+        List<string> lines = [$"save {Path.GetFileName(save)}", "pipe design risks"];
+        lines.AddRange(Counts(pipes));
+        lines.Add("rail design risks");
+        lines.AddRange(RailDesignCounts(railDesign));
+        lines.Add("train risks");
+        lines.AddRange(TrainCounts(rails));
 
         await File.WriteAllLinesAsync(output, lines, TestContext.Current.CancellationToken);
     }
@@ -37,6 +43,24 @@ public sealed class OwnerWorldCounts(LedgerApiFactory api) : IAsyncLifetime
             string name = kind!["kind"]!.GetValue<string>();
             int unconnected = report["risks"]!.AsArray().Count(part => part!["kind"]!.GetValue<string>() == name && part["unconnected"]!.GetValue<bool>());
             string state = kind["checked"]!.GetValue<bool>() ? "" : "  not checked";
-            return $"{name,-30} {kind["count"]!.GetValue<int>(),5}  unconnected {unconnected}{state}";
+            return $"{name,-34} {kind["count"]!.GetValue<int>(),5}  unconnected {unconnected}{state}";
         });
+
+    private static IEnumerable<string> RailDesignCounts(JsonNode report) =>
+        report["kinds"]!.AsArray().Select(kind =>
+        {
+            string state = kind!["checked"]!.GetValue<bool>() ? "" : "  not checked";
+            return $"{kind["kind"]!.GetValue<string>(),-34} {kind["count"]!.GetValue<int>(),5}{state}";
+        });
+
+    private static IEnumerable<string> TrainCounts(JsonNode rails)
+    {
+        List<string> found = [.. rails["trains"]!.AsArray().SelectMany(train => train!["risks"]!.AsArray()).Select(risk => risk!["kind"]!.GetValue<string>())];
+        return rails["trainRiskKinds"]!.AsArray().Select(kind =>
+        {
+            string name = kind!["kind"]!.GetValue<string>();
+            string state = kind["checked"]!.GetValue<bool>() ? "" : "  not checked";
+            return $"{name,-34} {found.Count(risk => risk == name),5}{state}";
+        });
+    }
 }

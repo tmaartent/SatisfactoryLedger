@@ -41,7 +41,7 @@ When an implementer reports done, merge it yourself, with no merger agent:
 scripts/agent/merge-ticket.sh <ticket branch> <integration branch>
 ```
 
-Exit 0 prints the new tip. Exit 2 lists the conflicting files and changes nothing: send the implementer back (`SendMessage`) to merge the integration branch and resolve them. After the first merge, open the draft PR with skill `mattpocock-skills:pr`, closing the spec and every ticket.
+Exit 0 prints the new tip. Exit 2 lists the conflicting files and changes nothing: send the implementer back (`SendMessage`) to merge the integration branch and resolve them. After the first merge, open the draft PR with skill `mattpocock-skills:pr`, closing the spec, every ticket, and the issue the spec came from (its "From #n" line).
 
 ## Review
 
@@ -51,10 +51,12 @@ Review the whole PR: the fixed point is `origin/main`, so a docs commit the inte
 
 Once the review's fixes are merged, run `scripts/agent/check.sh all` once on the integration branch, with no agent running beside it: the only full run of the spec.
 
-When the spec asks for the owner's-world counts, take them after the last merge with `scripts/agent/owner-counts.sh` (Docker; one line per kind), in a worktree on `origin/main` for before and on the integration branch for after, and record both in the last ticket's step log.
+When the spec asks for the owner's-world counts, take them after the last merge with `scripts/agent/owner-counts.sh <save>` (Docker; one line per kind), in a worktree on `origin/main` for before and on the integration branch for after, and record both in the last ticket's step log. Copy the save to the scratchpad first and pass that copy both times: the game rotates its autosaves, so the newest one can change between the two runs.
 
 For a visible change, after the last merge, follow skill `page-evidence`, **The PR's evidence**, on the integration branch.
 
+Last, `scripts/agent/pr-ready.sh <pr>`: it merges `main` in (exit 2 names the conflicts to resolve), waits for every CI check and marks the PR ready only when they pass (exit 1 names the failing ones: fix them, then run it again). The run is done when it prints the PR ready.
+
 ## Cleanup
 
-Remove each implementer worktree with `git worktree remove --force <path>` once its branch is merged, then delete its local branch with `git branch -d`.
+Remove each implementer worktree with `git worktree remove --force <path>` once its branch is merged, then delete its local branch with `git branch -d`. Once the PR is merged, `scripts/agent/unclaim.sh <spec>` takes the `in-progress` label off the spec and its tickets.

@@ -17,6 +17,8 @@ Run `scripts/agent/check.sh <target>` from the repo or worktree root (the Bash t
 
 Each worktree runs e2e on a port of its own, and one e2e run on the machine at a time (`wait e2e` while another holds it), so an e2e failure is real, not a neighbour's. Each check prints one `ok` or `FAIL` line, and after a `FAIL` only the failing lines. When those lines don't explain the failure, read the log it names, starting with a `grep` or a `tail` rather than the whole file. A `note` after `web` means format changed files: commit them.
 
+An e2e `FAIL` that a second run passes is a **flake** or a starved machine, never nothing. Tell them apart before going on: run only that test, `cd web && E2E_PORT=<free port> npx playwright test <spec>:<line> --project=<project> --retries=0 --repeat-each=12 --workers=6`. Any failure in the twelve is a flake: fix it, or open an issue with the failure and its trace (`test-results/<test>/trace.zip`). Twelve passes, while the full run failed on resources (WebGL context, a font from the network) with memory short: the machine; say so with the twelve passes.
+
 ## Outside check.sh
 
 ```bash
