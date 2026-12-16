@@ -5,6 +5,8 @@ using SatisfactoryLedger.World.Map;
 using SatisfactoryLedger.World.SaveFile;
 using SatisfactoryLedger.World.Snapshots;
 
+using Wire = SatisfactoryLedger.World.Contracts.Rails;
+
 namespace SatisfactoryLedger.World.Tests;
 
 public class SnapshotDocumentTests
@@ -347,10 +349,24 @@ public class SnapshotDocumentTests
     [Fact]
     public void A_snapshot_holds_the_tracks_of_its_save_and_how_they_are_joined()
     {
-        RailsDocument rails = Stored().Rails!;
+        Wire.RailLayoutDocument rails = Stored().Rails!;
 
         Assert.Equal((4, 3), (rails.Tracks.Count, rails.Joins.Count));
         Assert.All(rails.Tracks, track => Assert.True(track.Curve.Count >= 2));
+    }
+
+    [Fact]
+    public void A_stored_version_17_snapshot_reads_its_rails_the_same_and_writes_them_back_as_the_same_json()
+    {
+        string stored = RailTestWorld.Document.ToJson();
+        System.Text.Json.Nodes.JsonNode? before = System.Text.Json.Nodes.JsonNode.Parse(stored)!["rails"];
+
+        SnapshotDocument read = SnapshotDocument.FromJson(stored);
+        System.Text.Json.Nodes.JsonNode? after = System.Text.Json.Nodes.JsonNode.Parse(read.ToJson())!["rails"];
+
+        Assert.Equal(17, read.Version);
+        Assert.NotNull(before);
+        Assert.True(System.Text.Json.Nodes.JsonNode.DeepEquals(before, after));
     }
 
     [Fact]

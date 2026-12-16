@@ -35,9 +35,19 @@ public class WaitCycleTests
         RailLayout layout = HeadOn(builder => builder
             .Signal("s1", SignalKind.Block, "west", "east")
             .Signal("s2", SignalKind.Block, "east", "west"));
-        TrainRiskReport report = TrainRisks.Find(layout);
+        RailRiskReport<TrainRiskKind, TrainRisk> report = TrainRisks.Find(layout);
 
         Assert.All(layout.Trains, train => Assert.Contains(report.Of(train), risk => risk.Kind == TrainRiskKind.WaitCycle));
+    }
+
+    [Fact]
+    public void A_wait_cycle_its_trains_share_counts_once_for_its_kind()
+    {
+        RailLayout layout = HeadOn(builder => builder
+            .Signal("s1", SignalKind.Block, "west", "east")
+            .Signal("s2", SignalKind.Block, "east", "west"));
+
+        Assert.Equal(1, TrainRisks.Find(layout).Kinds.Single(kind => kind.Kind == TrainRiskKind.WaitCycle).Count);
     }
 
     [Theory]

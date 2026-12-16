@@ -8,10 +8,9 @@ public static class RailDesignRiskKinds
 
     private static readonly Uri GameErrorLink = Wiki("Train_Signals", "States");
 
-    public static IReadOnlyList<RailDesignRiskKind> InOrder { get; } =
-        [.. Enum.GetValues<RailDesignRiskKind>().OrderBy(kind => Of(kind).Order).ThenBy(kind => kind)];
+    public static RailRiskKindRanking<RailDesignRiskKind, RailDesignRiskOrder> Ranking { get; } = new(Of);
 
-    public static RailDesignRiskKindRow Of(RailDesignRiskKind kind) => kind switch
+    public static RailRiskKindRow<RailDesignRiskOrder> Of(RailDesignRiskKind kind) => kind switch
     {
         RailDesignRiskKind.NoExitSignal => new(
             "No exit signal",

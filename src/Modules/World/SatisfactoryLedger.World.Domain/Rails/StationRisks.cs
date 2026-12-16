@@ -4,20 +4,19 @@ internal static class StationRisks
 {
     public static IEnumerable<RailDesignRisk> Of(RailLayout layout)
     {
-        HashSet<(TrackEnd Leaving, TrackEnd Entering)> fromBehind = Signalling.PassedFromBehind(Signalling.OnTrack(layout));
         foreach (RailNetwork network in layout.Networks)
         {
             foreach (TrainStation station in network.Stations)
             {
                 TrackEnd entry = layout.EntryOf(station);
                 HashSet<BuildableId> itsOwn = [.. station.Tracks];
-                if (network.Tracks.Any(track => !itsOwn.Contains(track.Id)) && !EndsLeadingTo(layout, fromBehind, entry).Any(entered => !itsOwn.Contains(entered.Track)))
+                if (network.Tracks.Any(track => !itsOwn.Contains(track.Id)) && !EndsLeadingTo(layout, entry).Any(entered => !itsOwn.Contains(entered.Track)))
                 {
                     yield return AtStation(layout, RailDesignRiskKind.StationReachedOnlyBackwards, station, entry);
                 }
 
                 HashSet<TrackEnd> otherEntries = [.. network.Stations.Where(other => other.Track != station.Track).Select(layout.EntryOf)];
-                if (otherEntries.Count > 0 && !EndsReachedFrom(layout, fromBehind, entry).Any(otherEntries.Contains))
+                if (otherEntries.Count > 0 && !EndsReachedFrom(layout, entry).Any(otherEntries.Contains))
                 {
                     yield return AtStation(layout, RailDesignRiskKind.DeadEndStation, station, entry) with
                     {
@@ -28,11 +27,11 @@ internal static class StationRisks
         }
     }
 
-    internal static IEnumerable<TrackEnd> EndsReachedFrom(RailLayout layout, HashSet<(TrackEnd Leaving, TrackEnd Entering)> fromBehind, TrackEnd start) =>
-        Flood(start, entered => layout.JoinedTo(entered.Opposite).Where(into => !fromBehind.Contains((entered.Opposite, into))));
+    internal static IEnumerable<TrackEnd> EndsReachedFrom(RailLayout layout, TrackEnd start) =>
+        Flood(start, entered => layout.JoinedTo(entered.Opposite).Where(into => layout.MayPass(entered.Opposite, into)));
 
-    private static IEnumerable<TrackEnd> EndsLeadingTo(RailLayout layout, HashSet<(TrackEnd Leaving, TrackEnd Entering)> fromBehind, TrackEnd goal) =>
-        Flood(goal, entered => layout.JoinedTo(entered).Where(left => !fromBehind.Contains((left, entered))).Select(left => left.Opposite));
+    private static IEnumerable<TrackEnd> EndsLeadingTo(RailLayout layout, TrackEnd goal) =>
+        Flood(goal, entered => layout.JoinedTo(entered).Where(left => layout.MayPass(left, entered)).Select(left => left.Opposite));
 
     private static IEnumerable<TrackEnd> Flood(TrackEnd start, Func<TrackEnd, IEnumerable<TrackEnd>> stepsFrom)
     {
