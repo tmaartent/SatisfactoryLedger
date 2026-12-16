@@ -187,7 +187,7 @@ A snapshot's tracks, signals, train stations and trains, as read from its save: 
 Every **track** joined to the others, the tracks built into train stations and platforms included. A world can hold several; each is checked on its own.
 
 **Unused rail network**:
-A **rail network** that no train's **timetable** stops on: abandoned or still being built. Its design risks are found, but shown only when asked for, as for an **unconnected** pipe network.
+A **rail network** that no train's **timetable** stops on: abandoned or still being built. Its design risks are found, but listed and drawn on the map only when asked for, as for an **unconnected** pipe network.
 
 **Track**:
 One piece of track as built, between its two **track ends**, with its **curve**.
@@ -295,6 +295,12 @@ _Avoid_: deadlock (the outcome, not the pattern)
 
 **Two-headed train**:
 A train with a locomotive facing each way, so it can drive either way. Only such a train turns round without a **turning loop**.
+
+**Rail design risk**:
+A **design risk** of the **rail layout** itself, whatever trains run on it. Listed on the Rail design tab (BR-A26).
+
+**Train risk**:
+A **design risk** of one train's **route** through the **rail layout**: it can't drive, doesn't fit where it stands, waits for ever, or holds others up. Listed on the Trains tab and counted per train (BR-A27).
 
 ## Factories
 
