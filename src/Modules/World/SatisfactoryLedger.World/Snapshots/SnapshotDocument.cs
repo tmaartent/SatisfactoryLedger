@@ -7,6 +7,8 @@ using SatisfactoryLedger.World.Domain.Flow;
 using SatisfactoryLedger.World.Domain.Flow.Objects;
 using SatisfactoryLedger.World.SaveFile;
 
+using Wire = SatisfactoryLedger.World.Contracts.Rails;
+
 namespace SatisfactoryLedger.World.Snapshots;
 
 internal sealed record SnapshotDocument(
@@ -29,7 +31,7 @@ internal sealed record SnapshotDocument(
     IReadOnlyList<PipeLinkDocument>? PipeLinks = null,
     IReadOnlyList<PumpDocument>? Pumps = null,
     IReadOnlyList<string>? Gases = null,
-    RailsDocument? Rails = null)
+    Wire.RailLayoutDocument? Rails = null)
 {
     public const int CurrentVersion = 17;
 
@@ -86,7 +88,7 @@ internal sealed record SnapshotDocument(
             [.. (catalog.Pumps ?? []).Where(pump => classes.Contains(pump.Id)).OrderBy(pump => pump.Id, StringComparer.Ordinal)
                 .Select(pump => new PumpDocument(pump.Id, pump.DesignHeadLiftMetres))],
             [.. catalog.Items.Where(item => item.IsGas && items.Contains(item.Id)).Select(item => item.Id).Order(StringComparer.Ordinal)],
-            RailsDocument.From(saved.Rails));
+            SavedRailLayout.From(saved.Rails));
     }
 
     public ILookup<string, string> PipeNeighbours() =>

@@ -321,7 +321,7 @@ public class RailsTests
                     [BuildableId.Of("north identifier"), BuildableId.Of("south identifier")]),
             ],
         };
-        return SnapshotDocument.FromJson((Document with { Rails = RailsDocument.From(rails) }).ToJson());
+        return SnapshotDocument.FromJson((Document with { Rails = SavedRailLayout.From(rails) }).ToJson());
     }
 
     private static SnapshotDocument WithPassingLane()
@@ -349,7 +349,7 @@ public class RailsTests
                     [BuildableId.Of("a identifier"), BuildableId.Of("b identifier")]),
             ],
         };
-        return SnapshotDocument.FromJson((Document with { Rails = RailsDocument.From(rails) }).ToJson());
+        return SnapshotDocument.FromJson((Document with { Rails = SavedRailLayout.From(rails) }).ToJson());
     }
 
     private static SnapshotDocument WithJunction()
@@ -381,7 +381,7 @@ public class RailsTests
                     [BuildableId.Of("a identifier"), BuildableId.Of("b identifier")]),
             ],
         };
-        return SnapshotDocument.FromJson((Document with { Rails = RailsDocument.From(rails) }).ToJson());
+        return SnapshotDocument.FromJson((Document with { Rails = SavedRailLayout.From(rails) }).ToJson());
     }
 
     private static SnapshotDocument WithSwitchAndBufferStop()
@@ -395,7 +395,7 @@ public class RailsTests
         {
             BufferStops = [new BufferStop(BuildableId.Of("stop"), new TrackEnd(BuildableId.Of("left"), 1))],
         };
-        return SnapshotDocument.FromJson((Document with { Rails = RailsDocument.From(rails) }).ToJson());
+        return SnapshotDocument.FromJson((Document with { Rails = SavedRailLayout.From(rails) }).ToJson());
     }
 
     private static SavedTrack Branching(string id, double fromMetres, double toMetres, double asideMetres)
@@ -418,6 +418,6 @@ public class RailsTests
         {
             Signals = [new Signal(BuildableId.Of("signal"), kind, [approach], [beyond], twoWay)],
         };
-        return SnapshotDocument.FromJson((Document with { Rails = RailsDocument.From(rails) }).ToJson());
+        return SnapshotDocument.FromJson((Document with { Rails = SavedRailLayout.From(rails) }).ToJson());
     }
 }
