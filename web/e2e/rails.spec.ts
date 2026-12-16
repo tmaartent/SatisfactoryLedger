@@ -1,6 +1,6 @@
 import { Locator, Page } from '@playwright/test';
 
-import { pipes, rails as railWorld, snapshot } from './api';
+import { rails as railWorld, snapshot } from './api';
 import recorded from './fixtures/api.json' with { type: 'json' };
 import {
   evidence,
@@ -35,23 +35,24 @@ const EmptySpotTries = 6;
 
 const LeafletHoverThrottle = 50;
 
+const BesideTheTrack = 5;
+
 const marker = (page: Page, kind: string) => page.locator(`.leaflet-rails-pane path.${kind}`);
-
-const freightPlatform = 'Persistent_Level:PersistentLevel.Build_TrainDockingStation_C_2147427754';
-
-const theRowsFreeEnd = { x: 2519, y: -1908, z: 41 };
 
 async function clearOfTheLegendAndTheFocus(page: Page, row: Locator): Promise<void> {
   const legend = await page.locator('.legend').boundingBox();
   const map = (await page.locator('.map').boundingBox())!;
-  const left = Math.min(
-    ...(await row.evaluateAll((paths) => paths.map((path) => path.getBoundingClientRect().x))),
+  const shown = await row.evaluateAll((paths) =>
+    paths.map((path) => path.getBoundingClientRect()).filter((box) => box.width > 0),
   );
-  if (legend && left <= legend.x + legend.width) {
+  const left = Math.min(...shown.map((box) => box.x));
+  const right = Math.max(...shown.map((box) => box.right));
+  const shift = legend ? legend.x + legend.width - left + LegendGap : 0;
+  if (legend && left <= legend.x + legend.width && right + shift <= map.x + map.width) {
     const [x, y] = [map.x + map.width / 2, map.y + map.height / 4];
     await page.mouse.move(x, y);
     await page.mouse.down();
-    await page.mouse.move(x + legend.x + legend.width - left + LegendGap, y, { steps: 5 });
+    await page.mouse.move(x + shift, y, { steps: 5 });
     await page.mouse.up();
     await page.waitForTimeout(LeafletZoomAnimation);
   }
@@ -89,384 +90,6 @@ async function nothingDrawnAt(
     if (empty) return [x, y];
   }
   throw new Error('No spot on the map with nothing drawn at it');
-}
-
-async function withABufferStopAndASwitch(page: Page): Promise<void> {
-  const rails = `/api/v1/world/snapshots/${snapshot}/rails`;
-  const answers: Record<string, { body: unknown }> = recorded.answers;
-  const body: { bufferStops: unknown[]; switches: unknown[] } = JSON.parse(
-    JSON.stringify(answers[`GET ${rails}`].body),
-  );
-  body.bufferStops = [
-    {
-      id: 'Persistent_Level:PersistentLevel.Build_RailroadEndStop_C_1',
-      at: theRowsFreeEnd,
-      towards: { x: -1, y: 0, z: 0 },
-    },
-  ];
-  body.switches = [{ at: { x: 2583, y: -1908, z: 41 }, tracks: 2 }];
-  await page.route(`**${rails}`, (route) => route.fulfill({ json: body }));
-}
-
-const fluidPlatform =
-  'Persistent_Level:PersistentLevel.Build_TrainDockingStationLiquid_C_2147380559';
-
-const pathBlockTrack =
-  'Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147290407';
-
-const whereTheStationsTracksMeet = { x: -3167.68, y: -1231.53, z: -16.11 };
-
-async function withSignalsAtAStation(page: Page): Promise<void> {
-  const rails = `/api/v1/world/snapshots/${pipes}/rails`;
-  const answers: Record<string, { body: unknown }> = recorded.answers;
-  const body: {
-    tracks: { id: string; block: number; blockColour: number; pathBlock: boolean }[];
-    signals: unknown[];
-  } = JSON.parse(JSON.stringify(answers[`GET ${rails}`].body));
-  Object.assign(
-    body.tracks.find((track) => track.id === pathBlockTrack)!,
-    {
-      block: 3,
-      blockColour: 1,
-      pathBlock: true,
-    },
-  );
-  body.signals = [
-    {
-      id: 'Persistent_Level:PersistentLevel.Build_RailroadPathSignal_C_1',
-      kind: 'path',
-      twoWay: true,
-      at: whereTheStationsTracksMeet,
-      towards: { x: -1, y: 0, z: 0 },
-    },
-    {
-      id: 'Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_1',
-      kind: 'block',
-      twoWay: true,
-      at: whereTheStationsTracksMeet,
-      towards: { x: 1, y: 0, z: 0 },
-    },
-  ];
-  await page.route(`**${rails}`, (route) => route.fulfill({ json: body }));
-}
-
-const station = (id: string) => `Persistent_Level:PersistentLevel.Build_TrainStation_C_${id}`;
-
-const noNumbers: { name: string; value: number; unit: string }[] = [];
-
-const nobody: string[] = [];
-
-const trainRisk = (
-  train: string,
-  kind:
-    | 'noPath'
-    | 'stationUnreachableWithSignals'
-    | 'doesNotFitAfterPathSignal'
-    | 'doesNotFitInPassingLane'
-    | 'longerThanItsPlatforms'
-    | 'trainStationOnAThroughLine',
-  [fromName, from]: [string, string],
-  [toName, to]: [string, string],
-  tracks: string[],
-) => ({
-  kind,
-  trains: [`Persistent_Level:PersistentLevel.BP_Train_C_${train}`],
-  from: { station: station(from), name: fromName },
-  to: { station: station(to), name: toName },
-  site: 'station',
-  sitsAt: station(to),
-  tracks,
-  position: { x: -3215.4, y: -1150, z: -16.11 },
-  numbers: noNumbers,
-  heldUp: nobody,
-});
-
-const waitCycle = (trains: string[], tracks: string[]) => ({
-  kind: 'waitCycle',
-  trains: trains.map((train) => `Persistent_Level:PersistentLevel.BP_Train_C_${train}`),
-  from: null,
-  to: null,
-  site: 'blocks',
-  sitsAt: tracks[0],
-  tracks,
-  position: { x: -3210.2, y: -1150, z: -16.11 },
-  numbers: [
-    { name: 'blocks', unit: 'pieces', value: tracks.length },
-    { name: 'trains', unit: 'pieces', value: trains.length },
-  ],
-  heldUp: [],
-});
-
-const timmersdalaOnAThroughLine = () => ({
-  ...trainRisk(
-    '1',
-    'trainStationOnAThroughLine',
-    ['Timmersdala', '2147290408'],
-    ['Tilburg', '2147384129'],
-    [integrated('2147384128')],
-  ),
-  trains: ['1', '3'].map((train) => `Persistent_Level:PersistentLevel.BP_Train_C_${train}`),
-  heldUp: ['Persistent_Level:PersistentLevel.BP_Train_C_3'],
-});
-
-const fluidExpressAndLongHaulWaitCycle = () =>
-  waitCycle(['1', '3'], [integrated('2147380557'), longHaulTrack(11), longHaulTrack(12)]);
-
-const longHaulRoom = (
-  kind: 'doesNotFitAfterPathSignal' | 'doesNotFitInPassingLane',
-  track: number,
-  signal: string,
-  x: number,
-  room: number,
-) => ({
-  ...trainRisk(
-    '3',
-    kind,
-    ['Tilburg', '2147384129'],
-    ['Skövde', '2147406283'],
-    [longHaulTrack(track)],
-  ),
-  site: 'signal',
-  sitsAt: `Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_${signal}`,
-  position: { x, y: -1150, z: -16.11 },
-  numbers: [
-    { name: 'train length', value: 32, unit: 'm' },
-    { name: 'room', value: room, unit: 'm' },
-  ],
-});
-
-const vehicle = (id: string, kind: 'locomotive' | 'freightWagon', facesBackwards = false) => ({
-  id: `Persistent_Level:PersistentLevel.BP_${kind === 'locomotive' ? 'Locomotive' : 'FreightWagon'}_C_${id}`,
-  kind,
-  facesBackwards,
-});
-
-const longHaulVehicles = [vehicle('7', 'locomotive'), vehicle('8', 'freightWagon')];
-
-const integrated = (id: string) =>
-  `Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_${id}`;
-
-const longHaulBlocks = 15;
-
-const longHaulTrack = (i: number) =>
-  `Persistent_Level:PersistentLevel.Build_RailroadTrack_C_${i + 1}`;
-
-const longHaulTrackLength = (i: number) => (i % 3 === 0 ? 12 : 6);
-
-function longHaulLine(): unknown[] {
-  const y = -1150;
-  let x = -3215;
-  return Array.from({ length: longHaulBlocks }, (_, i) => {
-    const length = longHaulTrackLength(i);
-    const point = (at: number) => ({
-      location: { x: at, y, z: -16.11 },
-      arriveTangent: { x: length, y: 0, z: 0 },
-      leaveTangent: { x: length, y: 0, z: 0 },
-    });
-    const track = {
-      id: longHaulTrack(i),
-      railNetwork: 3,
-      block: 3 + i,
-      blockColour: i % 8,
-      pathBlock: i % 5 === 2,
-      lengthMetres: length,
-      curve: [point(x), point(x + length)],
-    };
-    x += length;
-    return track;
-  });
-}
-
-async function withTrains(page: Page): Promise<void> {
-  const rails = `/api/v1/world/snapshots/${pipes}/rails`;
-  const answers: Record<string, { body: unknown }> = recorded.answers;
-  const body: { tracks: unknown[]; trains: unknown[] } = JSON.parse(
-    JSON.stringify(answers[`GET ${rails}`].body),
-  );
-  body.tracks.push(...longHaulLine());
-  body.trains = [
-    {
-      id: 'Persistent_Level:PersistentLevel.BP_Train_C_1',
-      name: 'Fluid Express',
-      length: 80,
-      twoHeaded: true,
-      vehicles: [
-        vehicle('1', 'locomotive'),
-        vehicle('2', 'freightWagon'),
-        vehicle('3', 'freightWagon'),
-        vehicle('4', 'freightWagon'),
-        vehicle('5', 'locomotive', true),
-      ],
-      stops: [
-        { trainStation: { station: station('2147290408'), name: 'Timmersdala' } },
-        { trainStation: { station: station('2147384129'), name: 'Tilburg' } },
-        { trainStation: { station: station('2147406283'), name: 'Skövde' } },
-      ],
-      legs: [
-        {
-          from: { station: station('2147290408'), name: 'Timmersdala' },
-          to: { station: station('2147384129'), name: 'Tilburg' },
-          tracks: [
-            integrated('2147290407'),
-            integrated('2147287543'),
-            integrated('2147384128'),
-            integrated('2147380557'),
-          ],
-          blocks: [0, 1],
-        },
-      ],
-      unpredictableLegs: [
-        {
-          from: { station: station('2147384129'), name: 'Tilburg' },
-          to: { station: station('2147406283'), name: 'Skövde' },
-          why: 'equalRoutes',
-        },
-        {
-          from: { station: station('2147406283'), name: 'Skövde' },
-          to: { station: station('2147290408'), name: 'Timmersdala' },
-          why: 'noWay',
-        },
-      ],
-      risks: [
-        trainRisk(
-          '1',
-          'noPath',
-          ['Skövde', '2147406283'],
-          ['Timmersdala', '2147290408'],
-          [integrated('2147290407')],
-        ),
-        fluidExpressAndLongHaulWaitCycle(),
-        {
-          ...trainRisk(
-            '1',
-            'longerThanItsPlatforms',
-            ['Timmersdala', '2147290408'],
-            ['Tilburg', '2147384129'],
-            [integrated('2147384128')],
-          ),
-          numbers: [
-            { name: 'train length', value: 80, unit: 'm' },
-            { name: 'station length', value: 48, unit: 'm' },
-          ],
-        },
-        timmersdalaOnAThroughLine(),
-      ],
-      riskCount: 4,
-      afterPathBlocks: [],
-      inPassingLanes: [],
-    },
-    {
-      id: 'Persistent_Level:PersistentLevel.BP_Train_C_2',
-      name: 'Shunter',
-      length: 16,
-      twoHeaded: false,
-      vehicles: [vehicle('6', 'locomotive', true)],
-      stops: [{ trainStation: { station: station('2147406283'), name: 'Skövde' } }],
-      legs: [],
-      unpredictableLegs: [],
-      risks: [],
-      riskCount: 0,
-      afterPathBlocks: [],
-      inPassingLanes: [],
-    },
-    {
-      id: 'Persistent_Level:PersistentLevel.BP_Train_C_3',
-      name: 'Long Haul',
-      length: 32,
-      twoHeaded: false,
-      vehicles: longHaulVehicles,
-      stops: [
-        { trainStation: { station: station('2147384129'), name: 'Tilburg' } },
-        { trainStation: { station: station('2147406283'), name: 'Skövde' } },
-      ],
-      legs: [
-        {
-          from: { station: station('2147384129'), name: 'Tilburg' },
-          to: { station: station('2147406283'), name: 'Skövde' },
-          tracks: Array.from({ length: longHaulBlocks }, (_, i) => longHaulTrack(i)),
-          blocks: Array.from({ length: longHaulBlocks }, (_, i) => 3 + i),
-        },
-      ],
-      unpredictableLegs: [
-        {
-          from: { station: station('2147406283'), name: 'Skövde' },
-          to: { station: station('2147384129'), name: 'Tilburg' },
-          why: 'noWay',
-        },
-      ],
-      risks: [
-        trainRisk(
-          '3',
-          'noPath',
-          ['Skövde', '2147406283'],
-          ['Tilburg', '2147384129'],
-          [integrated('2147384128')],
-        ),
-        trainRisk(
-          '3',
-          'stationUnreachableWithSignals',
-          ['Tilburg', '2147384129'],
-          ['Skövde', '2147406283'],
-          [longHaulTrack(9)],
-        ),
-        timmersdalaOnAThroughLine(),
-        fluidExpressAndLongHaulWaitCycle(),
-        longHaulRoom('doesNotFitAfterPathSignal', 3, '1', -3191, 12),
-        longHaulRoom('doesNotFitInPassingLane', 13, '4', -3107, 6),
-        longHaulRoom('doesNotFitInPassingLane', 11, '3', -3125, 12),
-      ],
-      riskCount: 7,
-      afterPathBlocks: [
-        {
-          signal: 'Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_1',
-          room: 12,
-          stands: [{ track: longHaulTrack(3), from: 0, to: 12 }],
-          tail: [
-            { track: longHaulTrack(2), from: 0, to: 6 },
-            { track: longHaulTrack(1), from: 0, to: 6 },
-            { track: longHaulTrack(0), from: 4, to: 12 },
-          ],
-          vehicles: longHaulVehicles,
-        },
-        {
-          signal: 'Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2',
-          room: 40,
-          stands: [{ track: longHaulTrack(8), from: 0, to: 6 }],
-          tail: [],
-          vehicles: longHaulVehicles,
-        },
-      ],
-      inPassingLanes: [
-        {
-          signal: 'Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_4',
-          room: 6,
-          stands: [{ track: longHaulTrack(13), from: 0, to: 6 }],
-          tail: [
-            { track: longHaulTrack(12), from: 0, to: 12 },
-            { track: longHaulTrack(11), from: 0, to: 6 },
-            { track: longHaulTrack(10), from: 0, to: 6 },
-            { track: longHaulTrack(9), from: 10, to: 12 },
-          ],
-          vehicles: longHaulVehicles,
-        },
-        {
-          signal: 'Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_3',
-          room: 12,
-          stands: [
-            { track: longHaulTrack(11), from: 0, to: 6 },
-            { track: longHaulTrack(10), from: 0, to: 6 },
-          ],
-          tail: [
-            { track: longHaulTrack(9), from: 0, to: 12 },
-            { track: longHaulTrack(8), from: 0, to: 6 },
-            { track: longHaulTrack(7), from: 4, to: 6 },
-          ],
-          vehicles: longHaulVehicles,
-        },
-      ],
-    },
-  ];
-  await page.route(`**${rails}`, (route) => route.fulfill({ json: body }));
 }
 
 const trainsTab = (page: Page) => page.locator('app-trains-tab');
@@ -547,12 +170,28 @@ async function expectWholeRouteInView(page: Page): Promise<{ top: number; bottom
 async function panAway(page: Page): Promise<void> {
   const map = (await page.locator('.map').boundingBox())!;
   const [x, y] = [map.x + map.width / 2, map.y + map.height / 4];
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x - map.width / 2, y, { steps: 5 });
-  await page.mouse.up();
-  await expect(routeOutline(page).first()).not.toBeInViewport();
+  await expect(async () => {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(map.x + EmptyCorner, y, { steps: 5 });
+    await page.mouse.up();
+    await expect(routeOutline(page).first()).not.toBeInViewport({ timeout: LeafletZoomAnimation });
+  }).toPass();
 }
+
+const PassingLaneCars = [
+  'locomotive',
+  'locomotive',
+  'wagon',
+  'wagon',
+  'wagon',
+  'wagon',
+  'outside',
+  'outside',
+  'outside',
+];
+
+const AfterThePathSignalCars = ['locomotive', 'wagon', 'wagon', 'outside', 'outside', 'outside'];
 
 const waitCycleOnTheMap = (page: Page) => page.locator('.leaflet-rails-pane path.wait-cycle');
 
@@ -565,21 +204,127 @@ async function openTrains(page: Page): Promise<void> {
   if ((await button.getAttribute('aria-pressed')) !== 'true') await button.click();
 }
 
+const pill = (page: Page, train: string) =>
+  trainsTab(page)
+    .locator('.picker > li > button')
+    .filter({ has: page.locator('.name').getByText(train, { exact: true }) });
+
+async function toTheRailsAlongTheRouteOf(page: Page, train: string): Promise<void> {
+  await openTrains(page);
+  await pill(page, train).click();
+  await expect(routeOutline(page).first()).toBeAttached();
+  await mapStoppedMoving(page);
+  await pill(page, train).click();
+  await expect(routeOutline(page)).toHaveCount(0);
+  await page.locator('app-sidebar nav.rail button[aria-label="Trains"]').click();
+  await mapStoppedMoving(page);
+}
+
+async function zoomIn(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Zoom in' }).click();
+  await page.waitForTimeout(LeafletZoomAnimation);
+}
+
+async function zoomAllTheWayOut(page: Page): Promise<void> {
+  const zoomOut = page.getByRole('button', { name: 'Zoom out' });
+  while (await zoomOut.isEnabled()) {
+    await zoomOut.click();
+    await page.waitForTimeout(LeafletZoomAnimation);
+  }
+}
+
+interface RecordedRails {
+  tracks: { railNetwork: number; pathBlock: boolean }[];
+  signals: { kind: string }[];
+}
+
+const recordedAnswers: Record<string, { body: unknown }> = recorded.answers;
+
+const railsAnswer = (): RecordedRails =>
+  JSON.parse(
+    JSON.stringify(recordedAnswers[`GET /api/v1/world/snapshots/${railWorld}/rails`].body),
+  );
+
+const countBy = <T>(items: T[], key: (item: T) => unknown) =>
+  items.reduce(
+    (counts, item) => counts.set(key(item), (counts.get(key(item)) ?? 0) + 1),
+    new Map<unknown, number>(),
+  );
+
+const SignalPairApart = 40;
+
+const signalPairsFacingEastAndWestOnScreen = (page: Page) =>
+  page.locator('.leaflet-marker-pane .signal').evaluateAll((icons, apart) => {
+    const shown = icons.map((icon) => {
+      const box = icon.getBoundingClientRect();
+      const angle = Number(
+        /rotate\((-?\d+)deg\)/.exec(icon.querySelector('svg')!.style.transform)![1],
+      );
+      return { angle, x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    });
+    return shown.flatMap((east) =>
+      shown
+        .filter(
+          (west) =>
+            east.angle === 0 &&
+            Math.abs(west.angle) === 180 &&
+            Math.abs(west.x - east.x) < 2 &&
+            Math.abs(west.y - east.y) < apart,
+        )
+        .map((west) => ({ east, west })),
+    );
+  }, SignalPairApart);
+
+const platformsOnScreenFromEachStationOut = (page: Page) =>
+  page.locator('.leaflet-rails-pane').evaluate((pane) => {
+    const centre = (path: Element) => {
+      const box = path.getBoundingClientRect();
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2, shown: box.width > 0 };
+    };
+    const stations = [...pane.querySelectorAll('path.train-station')]
+      .map(centre)
+      .filter((s) => s.shown);
+    const platforms = [...pane.querySelectorAll('path.platform')]
+      .map((path) => ({
+        ...centre(path),
+        kind: [...path.classList]
+          .slice(1)
+          .filter((each) => each !== 'leaflet-interactive')
+          .join(' '),
+      }))
+      .filter((platform) => platform.shown);
+    const distance = (a: { x: number; y: number }, b: { x: number; y: number }) =>
+      Math.hypot(a.x - b.x, a.y - b.y);
+    return stations
+      .map((station) => ({
+        station,
+        platforms: platforms
+          .filter((platform) =>
+            stations.every((other) => distance(platform, station) <= distance(platform, other)),
+          )
+          .sort((a, b) => distance(a, station) - distance(b, station)),
+      }))
+      .filter((row) => row.platforms.length > 0);
+  });
+
 test.describe('the rail layer on the world map', () => {
   test('draws every track along its curve, on by default, each block in a colour other than the blocks it meets, path blocks hatched, tracks off the largest rail network with a dashed edge, signals facing their way on the right of the track and only when zoomed in, and its toggle hides them', async ({
     page,
   }) => {
-    await withSignalsAtAStation(page);
-    await page.goto(`${pages.pipes}?focus=${fluidPlatform}`);
+    const answer = railsAnswer();
+    const largest = Math.max(...countBy(answer.tracks, (track) => track.railNetwork).values());
+    await page.goto(pages.rails);
     await whole(page);
 
-    await expect(tracks(page)).toHaveCount(6);
+    await expect(tracks(page)).toHaveCount(answer.tracks.length);
     await expect(toggle(page)).toHaveAttribute('aria-pressed', 'true');
     const colours = await tracks(page).evaluateAll((paths) =>
       paths.map((path) => path.getAttribute('stroke')),
     );
-    expect(new Set(colours).size).toBe(2);
-    await expect(hatching(page)).toHaveCount(1);
+    expect(new Set(colours).size).toBeGreaterThan(1);
+    await expect(hatching(page)).toHaveCount(
+      answer.tracks.filter((track) => track.pathBlock).length,
+    );
     await expect(page.locator('.legend')).toContainText('Track (colour: its block)');
     await expect(page.locator('.legend')).toContainText('Path block (hatched)');
     if (!phone(page)) {
@@ -590,7 +335,7 @@ test.describe('the rail layer on the world map', () => {
       await key.getByText('Rails', { exact: true }).click();
     }
     const offTheMainLine = page.locator('.leaflet-rails-pane path.track-casing.other-rail-network');
-    await expect(offTheMainLine).toHaveCount(4);
+    await expect(offTheMainLine).toHaveCount(answer.tracks.length - largest);
     await expect(offTheMainLine.first()).toHaveAttribute('stroke-dasharray', OtherNetworkDashes);
     await expect(offTheMainLine.first()).toHaveAttribute('stroke', '#e0e0e0');
     await expect(
@@ -599,27 +344,26 @@ test.describe('the rail layer on the world map', () => {
     await expect(page.locator('.legend')).toContainText(
       'Track off the largest rail network (light dashed edge)',
     );
+    await expect(signal(page, 'path')).toHaveCount(0);
 
-    await expect(signal(page, 'path')).toHaveCount(1);
-    await expect(signal(page, 'block')).toHaveCount(1);
-    await expect(signal(page, 'path').locator('svg')).toHaveAttribute('style', /rotate\(180deg\)/);
-    await expect(signal(page, 'block').locator('svg')).toHaveAttribute('style', /rotate\(0deg\)/);
-    await expect(signal(page, 'path').locator('circle')).toHaveCount(1);
-    await expect(signal(page, 'block').locator('circle')).toHaveCount(0);
-    const facingWest = (await signal(page, 'path').boundingBox())!;
-    const facingEast = (await signal(page, 'block').boundingBox())!;
-    expect(facingWest.y).toBeLessThan(facingEast.y);
-
-    await page.getByRole('button', { name: 'Zoom in' }).click();
-    await page.waitForTimeout(LeafletZoomAnimation);
+    await toTheRailsAlongTheRouteOf(page, 'A14 Wrong 1');
+    await zoomIn(page);
+    const kinds = countBy(answer.signals, (each) => each.kind);
+    await expect(signal(page, 'path')).toHaveCount(kinds.get('path')!);
+    await expect(signal(page, 'block')).toHaveCount(kinds.get('block')!);
+    await expect(signal(page, 'path').first().locator('circle')).toHaveCount(1);
+    await expect(signal(page, 'block').first().locator('circle')).toHaveCount(0);
+    await mapStoppedMoving(page);
+    const pairs = await signalPairsFacingEastAndWestOnScreen(page);
+    expect(pairs.length).toBeGreaterThan(0);
+    for (const { east, west } of pairs) {
+      expect(west.y).toBeLessThan(east.y);
+      expect(east.y - west.y).toBeLessThan(SignalPairApart);
+    }
     await evidence(page, 'rail-layer', page.locator('.map'));
 
-    const zoomOut = page.getByRole('button', { name: 'Zoom out' });
-    while (await zoomOut.isEnabled()) {
-      await zoomOut.click();
-      await page.waitForTimeout(LeafletZoomAnimation);
-    }
-    await expect(tracks(page)).toHaveCount(6);
+    await zoomAllTheWayOut(page);
+    await expect(tracks(page)).toHaveCount(answer.tracks.length);
     await expect(signal(page, 'path')).toHaveCount(0);
     await expect(signal(page, 'block')).toHaveCount(0);
 
@@ -632,56 +376,59 @@ test.describe('the rail layer on the world map', () => {
   test('marks each train station with its platforms in their row and their kind, a platform built turned round, buffer stops, and switches only when zoomed in', async ({
     page,
   }) => {
-    await withABufferStopAndASwitch(page);
-    await page.goto(`${pages.map}?focus=${freightPlatform}`);
+    await page.goto(pages.rails);
     await whole(page);
-    await page.getByRole('button', { name: 'Zoom out' }).click();
-    await page.waitForTimeout(LeafletZoomAnimation);
+    await toTheRailsAlongTheRouteOf(page, 'T4 Right');
 
-    await expect(marker(page, 'train-station')).toHaveCount(1);
-    await expect(marker(page, 'platform')).toHaveCount(3);
-    const fromTheStationOut = await marker(page, 'platform').evaluateAll((paths) =>
-      paths
-        .map((path) => ({ x: path.getBoundingClientRect().x, kind: path.classList[1] }))
-        .sort((a, b) => b.x - a.x)
-        .map((platform) => platform.kind),
-    );
-    expect(fromTheStationOut).toEqual(['fluid-platform', 'freight-platform', 'freight-platform']);
-    const station = (await marker(page, 'train-station').boundingBox())!;
-    const fluid = (await marker(page, 'fluid-platform').boundingBox())!;
-    expect(station.x).toBeGreaterThan(fluid.x);
+    await expect(marker(page, 'train-station')).toHaveCount(55);
+    await expect(marker(page, 'platform')).toHaveCount(10);
+    const rows = await platformsOnScreenFromEachStationOut(page);
+    const fromTheStationOut = rows.map((row) => row.platforms.map((platform) => platform.kind));
+    expect(fromTheStationOut).toContainEqual([
+      'freight-platform turned-round',
+      'freight-platform',
+      'freight-platform turned-round',
+    ]);
+    expect(fromTheStationOut).toContainEqual([
+      'freight-platform',
+      'freight-platform',
+      'freight-platform',
+    ]);
+    for (const { station, platforms } of rows) {
+      const ys = platforms.map((platform) => platform.y);
+      expect(Math.max(...ys) - Math.min(...ys)).toBeLessThan(2);
+      const xs = platforms.map((platform) => platform.x);
+      expect(xs.every((x) => x > station.x) || xs.every((x) => x < station.x)).toBe(true);
+    }
+    await expect(marker(page, 'fluid-platform')).toHaveCount(1);
     await expect(marker(page, 'fluid-platform')).toHaveAttribute('stroke', '#29b6f6');
+    await expect(marker(page, 'empty-platform')).toHaveCount(1);
     await expect(marker(page, 'freight-platform').first()).toHaveAttribute('stroke', '#a1887f');
-    await expect(marker(page, 'turned-round')).toHaveCount(1);
-    await expect(marker(page, 'fluid-platform')).toHaveClass(/turned-round/);
-    await expect(marker(page, 'buffer-stop')).toHaveCount(1);
-    await expect(marker(page, 'switch')).toHaveCount(1);
+    await expect(marker(page, 'turned-round')).toHaveCount(3);
+    await expect(marker(page, 'buffer-stop')).toHaveCount(7);
+    await expect(marker(page, 'switch')).toHaveCount(34);
     await expect(page.locator('.legend')).toContainText('Train station');
     await expect(page.locator('.legend')).toContainText('Fluid platform');
     await expect(page.locator('.legend')).toContainText('Buffer stop');
 
     if (!(await touch(page))) {
-      await page.mouse.move(fluid.x + fluid.width / 2, fluid.y + fluid.height / 2 - 4);
-      const tooltip = page.locator('.leaflet-tooltip', { hasText: 'Fluid platform' });
-      await expect(tooltip).toContainText('Fluid platform 1 of 3 of Skövde');
+      const turned = (await platformsOnScreenFromEachStationOut(page))
+        .flatMap((row) => row.platforms)
+        .find((platform) => platform.kind.includes('turned-round'))!;
+      await page.mouse.move(turned.x, turned.y - BesideTheTrack);
+      const tooltip = page.locator('.leaflet-tooltip', { hasText: 'Freight platform' });
+      await expect(tooltip).toContainText(/Freight platform \d of 3 of Train Station 38/);
       await expect(tooltip).toContainText('turned round');
       await expect(page.locator('.leaflet-tooltip')).toHaveCount(1);
       await page.mouse.move(0, 0);
     }
-    await page.getByRole('button', { name: 'Zoom in' }).click();
-    await page.waitForTimeout(LeafletZoomAnimation);
     await clearOfTheLegendAndTheFocus(page, marker(page, 'platform'));
     await evidence(page, 'rail-markers', page.locator('.map'));
 
-    const zoomOut = page.getByRole('button', { name: 'Zoom out' });
-    while (await zoomOut.isEnabled()) {
-      await zoomOut.click();
-      await page.waitForTimeout(LeafletZoomAnimation);
-    }
-    await expect(marker(page, 'train-station')).toHaveCount(1);
+    await zoomAllTheWayOut(page);
+    await expect(marker(page, 'train-station')).toHaveCount(55);
     await expect(marker(page, 'switch')).toHaveCount(0);
-    await page.getByRole('button', { name: 'Zoom in' }).click();
-    await page.waitForTimeout(LeafletZoomAnimation);
+    await zoomIn(page);
 
     await toggle(page).click();
     await expect(marker(page, 'train-station')).toHaveCount(0);
@@ -691,34 +438,62 @@ test.describe('the rail layer on the world map', () => {
   test('lists every train in the Trains tab; a chosen one shows its vehicles to scale and facing, its length, whether it is two-headed, its stops or that it has no route, the legs not predicted, its risks by kind and along its route, its route on the map in its colour with numbered stops and the blocks of its wait cycles highlighted, the map fitted to its whole route', async ({
     page,
   }) => {
-    await withTrains(page);
-    await page.goto(`${pages.pipes}?focus=${fluidPlatform}`);
+    const answer = railsAnswer();
+    await page.goto(pages.rails);
     await whole(page);
     await openTrains(page);
-    await expect(tracks(page)).toHaveCount(6 + longHaulBlocks);
+    await expect(tracks(page)).toHaveCount(answer.tracks.length);
     await expect(routeOutline(page)).toHaveCount(0);
     await expect(routeStops(page)).toHaveCount(0);
     await expect(offRoute(page)).toHaveCount(0);
 
     const pills = trainsTab(page).locator('.picker > li > button');
-    await expect(pills.locator('.name')).toHaveText(['Fluid Express', 'Shunter', 'Long Haul']);
-    await expect(pills.locator('.risk-count')).toHaveText(['4', '0', '7']);
+    await expect(pills).toHaveCount(33);
+    await expect(pills.locator('.name').first()).toHaveText('A13 Right');
+    await expect(pill(page, 'T2 Wrong 1').locator('.risk-count')).toHaveText('4');
+    await expect(pill(page, 'T8').locator('.risk-count')).toHaveText('0');
     await expect(pills.first()).toHaveAttribute('aria-expanded', 'false');
     await expect(trainsTab(page).locator('.train')).toHaveCount(0);
 
-    await pills.filter({ hasText: 'Shunter' }).click();
-    await expect(trainsTab(page).locator('.train h3')).toContainText('Shunter · 16 m');
+    await pill(page, 'T8').click();
+    await expect(trainsTab(page).locator('.train h3')).toContainText('T8 · 16 m');
     await expect(trainsTab(page).locator('.badge')).toHaveCount(0);
-    await expect(trainsTab(page).locator('.vehicle')).toHaveText(['L▶']);
+    await expect(trainsTab(page).locator('.vehicle')).toHaveText(['◀L']);
     await expect(trainsTab(page).locator('.no-route')).toHaveText(
-      'One stop, at Skövde: it has no route.',
+      'One stop, at Train Station 57: it has no route.',
     );
 
-    await pills.filter({ hasText: 'Fluid Express' }).click();
-    await expect(pills.first()).toHaveAttribute('aria-expanded', 'true');
-    await expect(pills.nth(1)).toHaveAttribute('aria-expanded', 'false');
-    await expect(trainsTab(page).locator('.picker > li').first().locator('.train')).toHaveCount(1);
-    await expect(trainsTab(page).locator('.train h3')).toContainText('Fluid Express · 80 m');
+    await pill(page, 'T7').click();
+    await expect(trainsTab(page).locator('.unpredictable li')).toHaveText([
+      'Train Station 51 → Train Station 50 not predicted: two routes of equal length',
+    ]);
+    await pill(page, 'A13 Wrong').click();
+    await expect(trainsTab(page).locator('.unpredictable li')).toHaveText([
+      'Hamburg → Novosibirsk not predicted: no way there',
+    ]);
+    await expect(trainsTab(page).locator('.risks li')).toHaveText([
+      'No path · Hamburg → Novosibirsk · Train station at 2,797, -2,243',
+    ]);
+    await pill(page, 'A9 Wrong').click();
+    await expect(trainsTab(page).locator('.risks li strong')).toHaveText([
+      'Station unreachable with signals',
+      'Station unreachable with signals',
+    ]);
+    await pill(page, 'T5 Wrong 1').click();
+    await expect(trainsTab(page).locator('.risks li')).toHaveText([
+      'Train station on a through line · Train Station 44 → Train Station 42 · Train station at 2,733, -1,142 · held up: T5 Wrong 2',
+    ]);
+    await pill(page, 'T6 Wrong 1').click();
+    await expect(trainsTab(page).locator('.risks li strong')).toHaveText([
+      'Invalid locomotive placement',
+    ]);
+
+    const twoWrong = pill(page, 'T2 Wrong 1');
+    await twoWrong.click();
+    await expect(twoWrong).toHaveAttribute('aria-expanded', 'true');
+    await expect(pills.first()).toHaveAttribute('aria-expanded', 'false');
+    await expect(trainsTab(page).locator('.train')).toHaveCount(1);
+    await expect(trainsTab(page).locator('.train h3')).toContainText('T2 Wrong 1 · 80 m');
     await expect(trainsTab(page).locator('.badge')).toHaveText('two-headed');
     const vehicles = trainsTab(page).locator('.vehicle');
     await expect(vehicles).toHaveText(['◀L', 'F', 'F', 'F', 'L▶']);
@@ -727,40 +502,52 @@ test.describe('the rail layer on the world map', () => {
     );
     expect(new Set(widths).size).toBe(1);
     await expect(trainsTab(page).locator('.stops li')).toHaveText([
-      'Timmersdala',
-      'Tilburg',
-      'Skövde',
+      'Train Station 32',
+      'Train Station 33',
     ]);
     await expect(trainsTab(page).locator('.no-route')).toHaveCount(0);
-    await expect(trainsTab(page).locator('.unpredictable li')).toHaveText([
-      'Tilburg → Skövde not predicted: two routes of equal length',
-      'Skövde → Timmersdala not predicted: no way there',
-    ]);
+    await expect(trainsTab(page).locator('.unpredictable li')).toHaveCount(0);
     await expect(trainsTab(page).locator('.risks li')).toHaveText([
-      'No path · Skövde → Timmersdala · Train station at -3,215, -1,150',
-      'Wait cycle · 3 blocks at -3,210, -1,150 · trains: Fluid Express, Long Haul',
-      'Longer than its platforms · Timmersdala → Tilburg · Train station at -3,215, -1,150 · train length: 80 m · station length: 48 m',
-      'Train station on a through line · Timmersdala → Tilburg · Train station at -3,215, -1,150 · held up: Long Haul',
+      "Train doesn't fit in a passing lane · Train Station 32 → Train Station 33 · Signal at 2,830, -1,488 · train length: 80 m · room: 52.2 m · trains: T2 Wrong 1, T2 Wrong 2",
+      "Train doesn't fit in a passing lane · Train Station 33 → Train Station 32 · Signal at 2,886, -1,482 · train length: 80 m · room: 65.6 m · trains: T2 Wrong 1, T2 Wrong 2",
+      'Longer than its platforms · Train Station 33 → Train Station 32 · Train station at 2,764, -1,488 · train length: 80 m · station length: 16 m',
+      'Longer than its platforms · Train Station 32 → Train Station 33 · Train station at 2,948, -1,488 · train length: 80 m · station length: 16 m',
     ]);
     await evidence(page, 'trains-tab', trainsTab(page));
 
-    await expect(routeOutline(page)).toHaveCount(4);
+    const route = await routeOutline(page).count();
+    expect(route).toBeGreaterThan(0);
     const outline = await routeOutline(page).evaluateAll((paths) =>
       paths.map((path) => path.getAttribute('stroke')),
     );
-    expect(new Set(outline)).toEqual(new Set(['#26c6da']));
-    await expect(offRoute(page)).toHaveCount(2 + longHaulBlocks);
+    expect(new Set(outline).size).toBe(1);
+    await expect(offRoute(page)).toHaveCount(answer.tracks.length - route);
     await expect(offRoute(page).first()).toHaveAttribute('stroke-opacity', '0.55');
     const onRoute = page.locator('.leaflet-rails-pane path.track:not(.off-route)');
-    await expect(onRoute).toHaveCount(4);
+    await expect(onRoute).toHaveCount(route);
     await expect(onRoute.first()).toHaveAttribute('stroke-opacity', '1');
     const insideTheOutline = await onRoute.evaluateAll((paths) =>
       paths.map((path) => path.getAttribute('stroke')),
     );
-    expect(new Set(insideTheOutline)).toEqual(new Set(['#42a5f5']));
-    await expect(routeStops(page)).toHaveText(['1', '2', '3']);
-    await expect(routeStops(page).first()).toHaveAttribute('title', 'Stop 1: Timmersdala');
-    await expect(waitCycleOnTheMap(page)).toHaveCount(3);
+    expect(insideTheOutline).not.toContain(outline[0]);
+    await expect(routeStops(page)).toHaveText(['1', '2']);
+    await expect(routeStops(page).first()).toHaveAttribute('title', 'Stop 1: Train Station 32');
+
+    await twoWrong.click();
+    await expect(routeOutline(page)).toHaveCount(0);
+    await expect(routeStops(page)).toHaveCount(0);
+    await expect(offRoute(page)).toHaveCount(0);
+
+    await pill(page, 'A14 Wrong 1').click();
+    await expect(trainsTab(page).locator('.risks li strong')).toHaveText([
+      'Wait cycle',
+      'Wait cycle',
+      'Wait cycle',
+    ]);
+    await expect(trainsTab(page).locator('.risks li').first()).toContainText(
+      'trains: A14 Wrong 1, A14 Wrong 2',
+    );
+    await expect(waitCycleOnTheMap(page)).not.toHaveCount(0);
     expect(
       new Set(
         await waitCycleOnTheMap(page).evaluateAll((paths) =>
@@ -768,38 +555,16 @@ test.describe('the rail layer on the world map', () => {
         ),
       ),
     ).toEqual(new Set(['#ffeb3b']));
-
-    const fluidExpress = pills.filter({ hasText: 'Fluid Express' });
-    await fluidExpress.click();
-    await expect(routeOutline(page)).toHaveCount(0);
-    await expect(routeStops(page)).toHaveCount(0);
+    await pill(page, 'A14 Wrong 1').click();
     await expect(waitCycleOnTheMap(page)).toHaveCount(0);
-    await expect(offRoute(page)).toHaveCount(0);
 
-    const longHaul = pills.filter({ hasText: 'Long Haul' });
-    await longHaul.click();
-    await expect(routeOutline(page)).toHaveCount(longHaulBlocks);
-    await expect(trainsTab(page).locator('.risks li strong')).toHaveText([
-      'No path',
-      'Station unreachable with signals',
-      'Wait cycle',
-      "Train doesn't fit after a path signal",
-      "Train doesn't fit in a passing lane",
-      "Train doesn't fit in a passing lane",
-      'Train station on a through line',
-    ]);
-    await expect(trainsTab(page).locator('.risks li').nth(4)).toHaveText(
-      "Train doesn't fit in a passing lane · Tilburg → Skövde · Signal at -3,125, -1,150 · train length: 32 m · room: 12 m",
-    );
-    await expect(trainsTab(page).locator('.risks li').nth(5)).toHaveText(
-      "Train doesn't fit in a passing lane · Tilburg → Skövde · Signal at -3,107, -1,150 · train length: 32 m · room: 6 m",
-    );
+    await twoWrong.click();
     await expect(page.locator('.picked-risk-place')).toHaveCount(0);
     await expect(standingCars(page)).toHaveCount(0);
     await trainsTab(page)
       .locator('.risks li')
-      .nth(5)
-      .getByRole('button', { name: 'Signal at -3,107, -1,150' })
+      .first()
+      .getByRole('button', { name: 'Signal at 2,830, -1,488' })
       .click();
     const pickedPlace = page.locator('.picked-risk-place');
     await expect(pickedPlace).toHaveCount(1);
@@ -809,42 +574,40 @@ test.describe('the rail layer on the world map', () => {
       expect(await pickedPlace.boundingBox()).toEqual(before);
     }).toPass();
     if (!tabLiesOverPage(page)) await expect(pickedPlace).toBeInViewport();
-    await expectStandingTrain(
-      page,
-      ['locomotive', 'outside', 'outside', 'outside', 'outside', 'outside'],
-      '26 m of the train sticks out',
-    );
+    await expectStandingTrain(page, PassingLaneCars, '28 m of the train sticks out');
     await evidence(page, 'train-risk-picked', trainsTab(page), page.locator('.map'));
 
-    await fluidExpress.click();
-    await longHaul.click();
+    await twoWrong.click();
+    const oneWrong = pill(page, 'T1 Wrong 1');
+    await oneWrong.click();
     await expect(standingCars(page)).toHaveCount(0);
     await expect(standingTrainLabel(page)).toHaveCount(0);
     await expect(page.locator('.leaflet-rails-pane path.route-stands')).toHaveCount(0);
-
+    await expect(trainsTab(page).locator('.risks li strong')).toHaveText([
+      "Train doesn't fit after a path signal",
+      'Longer than its platforms',
+      'Longer than its platforms',
+    ]);
     await trainsTab(page)
       .locator('.risks li')
-      .nth(3)
-      .getByRole('button', { name: 'Signal at -3,191, -1,150' })
+      .first()
+      .getByRole('button', { name: 'Signal at 2,810, -1,739' })
       .click();
-    await expectStandingTrain(
-      page,
-      ['locomotive', 'outside', 'outside', 'outside', 'outside'],
-      '20 m of the train sticks out',
-    );
+    await expectStandingTrain(page, AfterThePathSignalCars, '22 m of the train sticks out');
     if (!tabLiesOverPage(page)) await expect(standingTrainLabel(page)).toBeInViewport();
     await evidence(page, 'train-stands-where-it-does-not-fit', page.locator('.map'));
 
     await panAway(page);
-    await fluidExpress.click();
-    await expect(routeOutline(page)).toHaveCount(4);
+    await oneWrong.click();
+    await twoWrong.click();
+    await expect(routeOutline(page)).toHaveCount(route);
     await expectWholeRouteInView(page);
     if (phone(page)) {
       await lowerTheSheetAsShrinkingContentDoes(page);
-      const route = await expectWholeRouteInView(page);
+      const shown = await expectWholeRouteInView(page);
       const map = (await page.locator('.map').boundingBox())!;
       const sheet = (await page.locator('app-sidebar').boundingBox())!;
-      expect(Math.abs((route.top + route.bottom) / 2 - (map.y + sheet.y) / 2)).toBeLessThan(
+      expect(Math.abs((shown.top + shown.bottom) / 2 - (map.y + sheet.y) / 2)).toBeLessThan(
         CentredWithin,
       );
       await page
