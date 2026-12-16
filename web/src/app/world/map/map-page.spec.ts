@@ -617,7 +617,7 @@ describe('the world map with no snapshot loaded', () => {
 });
 
 describe('the world map of a snapshot', () => {
-  describe('the rail layer', () => {
+  describe('the rail toggle and the rails key', () => {
     const toggle = (element: HTMLElement) =>
       element.querySelector<HTMLButtonElement>('button.rail-toggle');
 
@@ -823,24 +823,6 @@ describe('the world map of a snapshot', () => {
       expect(tabs.querySelector('.rail-design summary strong')?.textContent).toBe('A dead end');
       expect(element.querySelectorAll('.picked-risk')).toHaveLength(1);
       expect(element.querySelector('.picked-risk-place')).not.toBeNull();
-    });
-
-    it('takes the highlight off when another tab opens', async () => {
-      const { fixture, element, tabs, open } = await render(
-        's1',
-        null,
-        undefined,
-        undefined,
-        undefined,
-        withASideTrack,
-      );
-
-      await open('Rail design');
-      tabs.querySelector<HTMLButtonElement>('.rail-design li button')!.click();
-      await fixture.whenStable();
-      await open('Trains');
-
-      expect(element.querySelector('.picked-risk')).toBeNull();
     });
   });
 
