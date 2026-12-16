@@ -27,6 +27,10 @@ Structure is described in the vocabulary of the `codebase-design` skill: **modul
 
 - **A transaction you open yourself runs inside the execution strategy, so a retry repeats all of it.** Aspire's Npgsql retries a command that fails for a passing reason, and refuses a `BeginTransactionAsync` it didn't start: the whole transaction goes inside `db.Database.CreateExecutionStrategy().ExecuteAsync(…)`, as `ImportMapArtHandler` does. Where a library opens the transaction (Wolverine's outbox), that `DbContext` has retries off instead (`WorldModule`). A transaction opened around the strategy is a finding.
 
+## Messages
+
+- **A state change starts from the state it expects.** An endpoint or handler that moves a record from one state to another (a run from pending to ready) checks the record is still in that state, and answers any other state as already done: messages arrive late, twice, or after a restart. Example: the late proposal that turned a run failed as *interrupted twice* back into a ready one (spec #319's review).
+
 ## Commits
 
 - **One feature per commit.** Unrelated changes go into separate commits, even when they touch the same files.
