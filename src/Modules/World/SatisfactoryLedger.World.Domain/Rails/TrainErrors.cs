@@ -4,7 +4,6 @@ internal static class TrainErrors
 {
     public static IEnumerable<TrainRisk> Of(RailLayout layout, IReadOnlyList<RoutedTrain> trains)
     {
-        HashSet<(TrackEnd Leaving, TrackEnd Entering)> fromBehind = Signalling.PassedFromBehind(Signalling.OnTrack(layout));
         HashSet<TrainStation> onTrack = [.. layout.Networks.SelectMany(network => network.Stations)];
         foreach ((Train train, Route route) in trains)
         {
@@ -19,7 +18,7 @@ internal static class TrainErrors
                 yield return AtStop(layout, onTrack, TrainRiskKind.NoPath, train, leg.From!, leg.To!);
             }
 
-            foreach (Leg leg in route.Legs.Where(leg => !Reaches(layout, fromBehind, train, leg.From, leg.To)))
+            foreach (Leg leg in route.Legs.Where(leg => !Reaches(layout, train, leg.From, leg.To)))
             {
                 yield return AtStop(layout, onTrack, TrainRiskKind.StationUnreachableWithSignals, train, leg.From, leg.To);
             }
@@ -29,15 +28,15 @@ internal static class TrainErrors
     internal static bool CanDriveItself(Train train) =>
         train.Vehicles is [{ Kind: VehicleKind.Locomotive, FacesBackwards: false }, ..] or [.., { Kind: VehicleKind.Locomotive, FacesBackwards: true }];
 
-    private static bool Reaches(RailLayout layout, HashSet<(TrackEnd Leaving, TrackEnd Entering)> fromBehind, Train train, TrainStation from, TrainStation to)
+    private static bool Reaches(RailLayout layout, Train train, TrainStation from, TrainStation to)
     {
         TrackEnd docked = layout.EntryOf(from);
         TrackEnd goal = layout.EntryOf(to);
         IEnumerable<TrackEnd> behind = train.IsTwoHeaded
-            ? layout.JoinedTo(docked).Where(into => !fromBehind.Contains((docked, into)))
+            ? layout.JoinedTo(docked).Where(into => layout.MayPass(docked, into))
             : [];
-        return StationRisks.EndsReachedFrom(layout, fromBehind, docked).Contains(goal)
-            || behind.Any(into => into == goal || StationRisks.EndsReachedFrom(layout, fromBehind, into).Contains(goal));
+        return StationRisks.EndsReachedFrom(layout, docked).Contains(goal)
+            || behind.Any(into => into == goal || StationRisks.EndsReachedFrom(layout, into).Contains(goal));
     }
 
     private static TrainRisk AtStop(RailLayout layout, HashSet<TrainStation> onTrack, TrainRiskKind kind, Train train, TrainStation from, TrainStation to) => new(

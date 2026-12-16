@@ -9,6 +9,15 @@ public class RouteTests
     private static string[] Tracks(Leg leg) => [.. leg.Tracks.Select(track => track.Id.Id)];
 
     [Fact]
+    public void A_train_s_route_is_found_once_per_layout()
+    {
+        RailLayout layout = TwoWaysToCoalMine(signalAgainstTheShortWay: false);
+        Train train = Assert.Single(layout.Trains);
+
+        Assert.Same(layout.RouteOf(train), layout.RouteOf(train));
+    }
+
+    [Fact]
     public void A_leg_never_passes_a_one_way_signal_from_behind_when_a_longer_way_is_open()
     {
         RailLayout layout = TwoWaysToCoalMine(signalAgainstTheShortWay: true);
