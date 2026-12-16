@@ -47,7 +47,7 @@ async function withItsSignalOnNoTrackReadBeforeSignalsWerePlaced(page: Page): Pr
 }
 
 test.describe('the Rail design tab (BR-A26)', () => {
-  test("lists the rail design risks in order, the minor kind last, with a count per kind and no chips above them, folds a kind open, highlights the picked risk's block on the map, names a dead-end station's trains, highlights every track of a two-way stretch and of a ring of blocks, draws the entry block signals of a junction yellow and links its wiki source, and offers the unused toggle only when it hides something, off on each visit, where a signal in error is drawn red", async ({
+  test("lists the rail design risks in order, the minor kind last, with a count per kind and no chips above them, folds a kind open, highlights the picked risk's block on the map, names a dead-end station's trains, highlights every track of a two-way stretch and of a ring of blocks, draws the entry block signals of a junction yellow and links its wiki source, and offers the unused toggle only when it hides something, off on each visit, where a signal in error is drawn red only while its risk is listed and hiding a picked risk lets go of it", async ({
     page,
   }) => {
     await page.goto(pages.rails);
@@ -177,12 +177,11 @@ test.describe('the Rail design tab (BR-A26)', () => {
 
     await unused.locator('input').uncheck();
     await expect(deadEnd.locator('li')).toHaveCount(13);
-
-    await openTab(page, 'Info');
     await expect(page.locator('.picked-risk')).toHaveCount(0);
-    await expect(inError).not.toHaveCount(0);
+    await expect(page.locator('.signal.in-error')).toHaveCount(0);
+    await expect(page.locator('.signal.path-signal').first()).toBeAttached();
+    await evidence(page, 'rail-design-unused-hidden', page.locator('.map'));
 
-    await openTab(page, 'Rail design');
     await unused.locator('input').check();
     await page.goto(pages.rails);
     await whole(page);

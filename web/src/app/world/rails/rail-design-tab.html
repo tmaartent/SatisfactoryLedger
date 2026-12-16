@@ -1,14 +1,14 @@
 <ng-content />
-@if (hidden() > 0) {
+@if (listing().unused > 0) {
   <label class="unused">
-    <input type="checkbox" [checked]="showUnused()" (change)="toggleUnused()" />
-    Show {{ hidden() }} more on unused rail networks (no train stops on them)
+    <input type="checkbox" [checked]="showUnused()" (change)="showUnused.set(!showUnused())" />
+    Show {{ listing().unused }} more on unused rail networks (no train stops on them)
   </label>
 }
-@if (shown().length === 0) {
+@if (listing().listed.length === 0) {
   <p>No rail design risks stand here.</p>
 }
-@for (order of orders(); track order.order) {
+@for (order of listing().orders; track order.order) {
   <h3>{{ order.title }}</h3>
   @for (group of order.kinds; track group.kind.kind) {
     <details [class.quiet]="group.risks.length === 0">

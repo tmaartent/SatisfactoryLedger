@@ -270,7 +270,11 @@
       @if (rails.designRisks.error(); as error) {
         <p class="muted">The rail design risks couldn't be worked out: {{ problem(error) }}</p>
       } @else if (loaded(rails.designRisks); as report) {
-        <app-rail-design-tab [report]="report" [(picked)]="rails.pickedDesignRisk">
+        <app-rail-design-tab
+          [report]="report"
+          [(picked)]="rails.pickedDesignRisk"
+          [(showUnused)]="rails.showUnusedDesignRisks"
+        >
           <p class="muted">
             What will stop trains, lock them or let them collide, found from the tracks and signals
             alone. Click a risk to see it on the map.

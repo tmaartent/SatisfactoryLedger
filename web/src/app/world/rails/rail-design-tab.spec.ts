@@ -215,17 +215,5 @@ describe('the Rail design tab (BR-A26)', () => {
 
       expect(toggle(element)).toBeNull();
     });
-
-    it('lets go of a picked risk it hides again', () => {
-      const { fixture, element } = render({ risks: [lonely], kinds: [deadEnd] });
-      toggle(element)!.click();
-      fixture.detectChanges();
-      element.querySelector<HTMLButtonElement>('li button')!.click();
-      expect(fixture.componentInstance.picked()).not.toBeNull();
-
-      toggle(element)!.click();
-
-      expect(fixture.componentInstance.picked()).toBeNull();
-    });
   });
 });
