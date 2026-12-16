@@ -64,9 +64,9 @@ internal static class RailsResultToResponse
                         [.. train.InPassingLanes.Select(StandingOf)])),
                 ],
                 [
-                    .. TrainRiskKinds.InOrder.Select(kind =>
+                    .. TrainRiskKinds.Ranking.InOrder.Select(kind =>
                     {
-                        TrainRiskKindRow row = TrainRiskKinds.Of(kind);
+                        RailRiskKindRow<TrainRiskOrder> row = TrainRiskKinds.Of(kind);
                         string? notCheckedBecause = rails.TrainRisksNotChecked.FirstOrDefault(entry => entry.Kind.As<TrainRiskKind>() == kind)?.Because;
                         return new TrainRiskKindResponse(kind, row.Title, row.Summary, row.Source, row.SourceUrl.AbsoluteUri, row.Order, notCheckedBecause is null, notCheckedBecause);
                     }),

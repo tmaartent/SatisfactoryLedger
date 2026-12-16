@@ -2,6 +2,8 @@ using SatisfactoryLedger.World.Contracts.Rails;
 using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.Domain.Rails;
 
+using RailDesignRiskKind = SatisfactoryLedger.World.Domain.Rails.RailDesignRiskKind;
+using TrainRiskKind = SatisfactoryLedger.World.Domain.Rails.TrainRiskKind;
 using Wire = SatisfactoryLedger.World.Contracts.Rails;
 
 namespace SatisfactoryLedger.World.Results;
@@ -30,14 +32,16 @@ public static class RailResults
                     [],
                     [],
                     [],
-                    NotChecked(TrainRiskReport.WithoutRails),
+                    NotChecked(TrainRiskKinds.Ranking.NotChecked<TrainRisk>(RailDesignRiskKinds.NotCheckedWithoutRails)),
                     [],
-                    NotChecked(RailDesignRiskReport.WithoutRails));
+                    NotChecked(RailDesignRiskKinds.Ranking.NotChecked<RailDesignRisk>(RailDesignRiskKinds.NotCheckedWithoutRails)));
             }
 
             RailLayout layout = DocumentToLayout.LayoutOf(document);
-            TrainRiskReport risks = document.Trains is null ? TrainRiskReport.WithoutTrains : TrainRisks.Find(layout);
-            RailDesignRiskReport designRisks = RailDesignRisks.Find(layout);
+            RailRiskReport<TrainRiskKind, TrainRisk> risks = document.Trains is null
+                ? TrainRiskKinds.Ranking.NotChecked<TrainRisk>(TrainRiskKinds.NotCheckedWithoutTrains)
+                : TrainRisks.Find(layout);
+            RailRiskReport<RailDesignRiskKind, RailDesignRisk> designRisks = RailDesignRisks.Find(layout);
             Dictionary<BuildableId, int> networkOf = layout.Networks
                 .SelectMany((network, number) => network.Tracks.Select(track => (track.Id, number)))
                 .ToDictionary(entry => entry.Id, entry => entry.number);
@@ -148,11 +152,15 @@ public static class RailResults
         risk.Trains,
         [.. risk.Signals.Select(signal => signal.Id)]);
 
-    private static List<TrainRiskNotChecked> NotChecked(TrainRiskReport report) =>
-        [.. report.NotChecked.OrderBy(entry => entry.Key).Select(entry => new TrainRiskNotChecked(entry.Key.As<Wire.TrainRiskKind>(), entry.Value))];
+    private static List<TrainRiskNotChecked> NotChecked(RailRiskReport<TrainRiskKind, TrainRisk> report) =>
+        report.NotCheckedBecause is not { } because
+            ? []
+            : [.. report.Kinds.Select(kind => kind.Kind).Order().Select(kind => new TrainRiskNotChecked(kind.As<Wire.TrainRiskKind>(), because))];
 
-    private static List<RailDesignRiskNotChecked> NotChecked(RailDesignRiskReport report) =>
-        [.. report.NotChecked.OrderBy(entry => entry.Key).Select(entry => new RailDesignRiskNotChecked(entry.Key.As<Wire.RailDesignRiskKind>(), entry.Value))];
+    private static List<RailDesignRiskNotChecked> NotChecked(RailRiskReport<RailDesignRiskKind, RailDesignRisk> report) =>
+        report.NotCheckedBecause is not { } because
+            ? []
+            : [.. report.Kinds.Select(kind => kind.Kind).Order().Select(kind => new RailDesignRiskNotChecked(kind.As<Wire.RailDesignRiskKind>(), because))];
 
     private static TrainStandingResult StandingOf(TrainStanding standing) => new(
         standing.Signal.Id.Id,

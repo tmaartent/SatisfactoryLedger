@@ -125,20 +125,26 @@ public class RailDesignRisksTests
     }
 
     [Fact]
-    public void A_layout_checks_every_kind()
+    public void A_layout_checks_the_whole_family()
     {
         RailLayout layout = new RailLayoutBuilder().Track("a").Build();
 
-        Assert.Empty(RailDesignRisks.Find(layout).NotChecked);
+        Assert.Null(RailDesignRisks.Find(layout).NotCheckedBecause);
     }
 
     [Fact]
-    public void Without_the_rails_every_kind_is_not_checked_because_the_snapshot_doesnt_hold_the_rails()
+    public void Each_kind_counts_its_risks()
     {
-        IReadOnlyDictionary<RailDesignRiskKind, string> notChecked = RailDesignRiskReport.WithoutRails.NotChecked;
+        RailLayout layout = new RailLayoutBuilder()
+            .Track("a", Straight(0, 100)).Track("b", Straight(100, 200))
+            .Build();
 
-        Assert.Equal(Enum.GetValues<RailDesignRiskKind>(), notChecked.Keys.Order());
-        Assert.All(notChecked.Values, reason => Assert.Equal("The snapshot doesn't hold the rails: import the save again to check this.", reason));
+        RailRiskReport<RailDesignRiskKind, RailDesignRisk> report = RailDesignRisks.Find(layout);
+
+        Assert.Equal(RailDesignRiskKinds.Ranking.InOrder, report.Kinds.Select(kind => kind.Kind));
+        Assert.Equal(
+            (2, 1),
+            (report.Kinds.Single(kind => kind.Kind == RailDesignRiskKind.DeadEnd).Count, report.Kinds.Single(kind => kind.Kind == RailDesignRiskKind.TrackEndsNotJoined).Count));
     }
 
     private static CurvePoint[] Straight(double fromX, double toX)

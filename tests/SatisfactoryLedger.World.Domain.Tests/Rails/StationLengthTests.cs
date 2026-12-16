@@ -78,7 +78,7 @@ public class StationLengthTests
     [Fact]
     public void A_train_station_on_a_through_line_is_the_minor_kind_listed_last()
     {
-        Assert.Equal(TrainRiskKind.TrainStationOnAThroughLine, TrainRiskKinds.InOrder[^1]);
+        Assert.Equal(TrainRiskKind.TrainStationOnAThroughLine, TrainRiskKinds.Ranking.InOrder[^1]);
         Assert.Equal(
             (TrainRiskOrder.WorksBadly, TrainRiskOrder.Minor),
             (TrainRiskKinds.Of(TrainRiskKind.LongerThanItsPlatforms).Order, TrainRiskKinds.Of(TrainRiskKind.TrainStationOnAThroughLine).Order));

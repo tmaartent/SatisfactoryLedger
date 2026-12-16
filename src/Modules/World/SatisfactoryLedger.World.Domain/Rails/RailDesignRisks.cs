@@ -6,15 +6,15 @@ public static class RailDesignRisks
 {
     private const double NotJoinedWithinMetres = 1;
 
-    public static RailDesignRiskReport Find(RailLayout layout)
+    private static readonly IComparer<RailDesignRisk> ByTheBuildableItSitsAt =
+        Comparer<RailDesignRisk>.Create((first, second) => StringComparer.Ordinal.Compare(first.SitsAt.Id, second.SitsAt.Id));
+
+    public static RailRiskReport<RailDesignRiskKind, RailDesignRisk> Find(RailLayout layout)
     {
-        Dictionary<RailDesignRiskKind, int> rank = RailDesignRiskKinds.InOrder
-            .Select((kind, place) => (Kind: kind, Place: place))
-            .ToDictionary(entry => entry.Kind, entry => entry.Place);
         HashSet<BuildableId> onUnused = [.. layout.Networks.Where(network => !layout.TrainsStoppingOn(network).Any()).SelectMany(network => network.Tracks).Select(track => track.Id)];
-        return new RailDesignRiskReport(
-            [.. SignalErrors.Of(layout).Concat(TrackEndRisks(layout)).Concat(SignalPatterns.Of(layout)).Concat(StationRisks.Of(layout)).Concat(StructuralDeadlocks.Of(layout)).Select(risk => risk with { Unused = risk.Tracks.Any(onUnused.Contains) }).OrderBy(risk => rank[risk.Kind]).ThenBy(risk => risk.SitsAt.Id, StringComparer.Ordinal)],
-            new Dictionary<RailDesignRiskKind, string>());
+        return RailDesignRiskKinds.Ranking.Checked(
+            SignalErrors.Of(layout).Concat(TrackEndRisks(layout)).Concat(SignalPatterns.Of(layout)).Concat(StationRisks.Of(layout)).Concat(StructuralDeadlocks.Of(layout)).Select(risk => risk with { Unused = risk.Tracks.Any(onUnused.Contains) }),
+            ByTheBuildableItSitsAt);
     }
 
     private static IEnumerable<RailDesignRisk> TrackEndRisks(RailLayout layout)
