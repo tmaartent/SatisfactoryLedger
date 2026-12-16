@@ -14,13 +14,14 @@ public static class AnalysisService
 
     private static readonly TimeSpan WorldCallAttemptTimeout = TimeSpan.FromMinutes(2);
 
-    private static readonly TimeSpan ArrangementTimeout = TimeSpan.FromMinutes(15);
-
     private static readonly TimeSpan[] EveryFiveMinutesForAnHour = Enumerable.Repeat(TimeSpan.FromMinutes(5), 12).ToArray();
 
     public static IHostApplicationBuilder AddAnalysisService(this IHostApplicationBuilder builder, Action<IHttpClientBuilder>? configureWorldClientForTests = null)
     {
         builder.AddServiceDefaults();
+        IConfigurationSection arrangement = builder.Configuration.GetSection(ArrangementTimes.Section);
+        builder.Services.Configure<ArrangementTimes>(arrangement);
+        ArrangementTimes times = arrangement.Get<ArrangementTimes>() ?? new ArrangementTimes();
 
         IHttpClientBuilder world = builder.Services.AddHttpClient<WorldClient>(client =>
         {
@@ -41,7 +42,7 @@ public static class AnalysisService
         builder.UseWolverine(options =>
         {
             options.ServiceName = "analysis";
-            options.DefaultExecutionTimeout = ArrangementTimeout;
+            options.DefaultExecutionTimeout = times.BackstopAboveEveryRunsDeadline;
             options.OnException(
                     exception => exception is HttpRequestException or ExecutionRejectedException,
                     "World can't be reached")

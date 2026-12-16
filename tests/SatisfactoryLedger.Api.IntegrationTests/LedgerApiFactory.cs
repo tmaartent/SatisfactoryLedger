@@ -1,6 +1,10 @@
+using System.Globalization;
+using System.Net;
+
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -21,8 +25,21 @@ public sealed class LedgerApiFactory : WebApplicationFactory<Program>, IAsyncLif
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:17-alpine").Build();
     private readonly RabbitMqContainer _rabbitmq = new RabbitMqBuilder("rabbitmq:4-alpine").Build();
     private IHost? _analysisService;
+    private ConfigurationManager? _analysisServiceSettings;
 
     public int UnreachableCalls { get; set; }
+
+    public HttpStatusCode? ProblemAnswer { get; set; }
+
+    public TimeSpan ProposalDelay { get; set; }
+
+    public int DelayedProposals { get; set; }
+
+    public void SetArrangementCap(TimeSpan cap)
+    {
+        _analysisServiceSettings![$"{ArrangementTimes.Section}:{nameof(ArrangementTimes.Cap)}"] = cap.ToString("c", CultureInfo.InvariantCulture);
+        ((IConfigurationRoot)_analysisServiceSettings).Reload();
+    }
 
     public async ValueTask InitializeAsync()
     {
@@ -30,7 +47,9 @@ public sealed class LedgerApiFactory : WebApplicationFactory<Program>, IAsyncLif
 
         Uri api = Server.BaseAddress;
         HostApplicationBuilder service = Host.CreateApplicationBuilder();
+        service.Configuration.AddInMemoryCollection();
         service.Configuration["ConnectionStrings:rabbitmq"] = _rabbitmq.GetConnectionString();
+        _analysisServiceSettings = service.Configuration;
         service.AddAnalysisService(world => world
             .ConfigurePrimaryHttpMessageHandler(() => new Reachability(this) { InnerHandler = Server.CreateHandler() })
             .ConfigureHttpClient(client => client.BaseAddress = api));
@@ -76,7 +95,7 @@ public sealed class LedgerApiFactory : WebApplicationFactory<Program>, IAsyncLif
 
 file sealed class Reachability(LedgerApiFactory api) : DelegatingHandler
 {
-    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         if (api.UnreachableCalls > 0)
         {
@@ -84,6 +103,17 @@ file sealed class Reachability(LedgerApiFactory api) : DelegatingHandler
             throw new HttpRequestException($"{request.RequestUri} can't be reached (a test said so).");
         }
 
-        return base.SendAsync(request, cancellationToken);
+        if (api.ProblemAnswer is { } status && request.RequestUri!.AbsolutePath.EndsWith("/problem", StringComparison.Ordinal))
+        {
+            return new HttpResponseMessage(status);
+        }
+
+        if (api.ProposalDelay > TimeSpan.Zero && request.RequestUri!.AbsolutePath.EndsWith("/proposal", StringComparison.Ordinal))
+        {
+            api.DelayedProposals++;
+            await Task.Delay(api.ProposalDelay, cancellationToken);
+        }
+
+        return await base.SendAsync(request, cancellationToken);
     }
 }
