@@ -218,12 +218,12 @@ public class RailsTests
     [Trait("Rule", "BR-A27")]
     public void A_train_is_answered_with_its_risks_and_their_count()
     {
-        Wire.TrainResult train = Assert.Single(RailsOf(WithTrain()).Trains);
+        TrainResponse train = Assert.Single(RailsResponse.From(RailsOf(WithTrain())).Trains);
 
-        Wire.TrainRiskResult risk = Assert.Single(train.Risks, risk => risk.Kind == Wire.TrainRiskKind.NoPath);
+        TrainRiskResponse risk = Assert.Single(train.Risks, risk => risk.Kind == Wire.TrainRiskKind.NoPath);
         Assert.Equal(
             ("Coal Mine", "Copper Hill", Wire.TrainRiskSite.Station, "north", train.Risks.Count),
-            (risk.From?.Name, risk.To?.Name, risk.Site, risk.SitsAt, train.Risks.Count));
+            (risk.From?.Name, risk.To?.Name, risk.Site, risk.SitsAt, train.RiskCount));
         Assert.Equal(["train"], risk.Trains);
         Assert.Equal(["north"], risk.Tracks);
         Assert.Equal((0, 0), (risk.Position?.X, risk.Position?.Y));
@@ -231,29 +231,68 @@ public class RailsTests
 
     [Fact]
     [Trait("Rule", "BR-A27")]
-    public void The_rails_answer_every_train_risk_kind_checked_in_order_with_its_title_and_source()
+    public void Every_train_risk_kind_is_stored_checked_in_order_with_its_title_source_and_count()
     {
-        IReadOnlyList<TrainRiskKindResponse> kinds = RailsResponse.From(RailsOf(WithTrain())).TrainRiskKinds;
+        Wire.RailRiskReportResult<Wire.TrainRiskKind, Wire.TrainRiskOrder, Wire.TrainRiskResult> report = RailsOf(WithTrain()).TrainRisks;
 
+        Assert.Null(report.NotCheckedBecause);
         Assert.Equal(
-            [TrainRiskKind.NoPath, TrainRiskKind.StationUnreachableWithSignals, TrainRiskKind.InvalidLocomotivePlacement],
-            kinds.Take(3).Select(kind => kind.Kind));
-        Assert.All(kinds.Take(3), kind => Assert.Equal(TrainRiskOrder.TrainErrors, kind.Order));
-        Assert.Equal(kinds.Select(kind => kind.Order).Order(), kinds.Select(kind => kind.Order));
-        Assert.All(kinds, kind => Assert.Equal((true, null), (kind.Checked, kind.NotCheckedBecause)));
-        Assert.Equal(("No path", "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation"), (kinds[0].Title, kinds[0].SourceUrl));
+            [Wire.TrainRiskKind.NoPath, Wire.TrainRiskKind.StationUnreachableWithSignals, Wire.TrainRiskKind.InvalidLocomotivePlacement],
+            report.Kinds.Take(3).Select(kind => kind.Kind));
+        Assert.All(report.Kinds.Take(3), kind => Assert.Equal(Wire.TrainRiskOrder.TrainErrors, kind.Order));
+        Assert.Equal(report.Kinds.Select(kind => kind.Order).Order(), report.Kinds.Select(kind => kind.Order));
+        Assert.Equal(Enum.GetValues<TrainRiskKind>().Length, report.Kinds.Count);
+        Assert.Equal(
+            ("No path", "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)", "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation", 1),
+            (report.Kinds[0].Title, report.Kinds[0].Source, report.Kinds[0].SourceUrl, report.Kinds[0].Count));
+        Assert.Equal(["train"], Assert.Single(report.Risks, risk => risk.Kind == Wire.TrainRiskKind.NoPath).Trains);
     }
 
     [Fact]
     [Trait("Rule", "BR-A27")]
-    public void A_snapshot_of_rails_read_before_trains_were_answers_every_train_risk_kind_not_checked()
+    public void A_snapshot_of_rails_read_before_trains_were_stores_the_train_risks_not_checked_with_why()
     {
-        RailsResponse rails = RailsResponse.From(RailsOf(Document with { Rails = WithTrain().Rails! with { Trains = null } }));
+        Wire.RailRiskReportResult<Wire.TrainRiskKind, Wire.TrainRiskOrder, Wire.TrainRiskResult> report =
+            RailsOf(Document with { Rails = WithTrain().Rails! with { Trains = null } }).TrainRisks;
 
-        Assert.All(rails.TrainRiskKinds, kind => Assert.Equal(
-            (false, "The snapshot was read before trains were read: import the save again to check this."),
-            (kind.Checked, kind.NotCheckedBecause)));
-        Assert.Equal(Enum.GetValues<TrainRiskKind>().Length, rails.TrainRiskKinds.Count);
+        Assert.Equal("The snapshot was read before trains were read: import the save again to check this.", report.NotCheckedBecause);
+        Assert.Empty(report.Risks);
+        Assert.Equal(Enum.GetValues<TrainRiskKind>().Length, report.Kinds.Count);
+        Assert.All(report.Kinds, kind => Assert.Equal(0, kind.Count));
+    }
+
+    [Fact]
+    [Trait("Rule", "BR-A27")]
+    public void A_snapshot_from_before_rails_were_read_stores_the_train_risks_not_checked_because_it_holds_no_rails()
+    {
+        Assert.Equal(
+            "The snapshot doesn't hold the rails: import the save again to check this.",
+            RailsOf(Document with { Rails = null }).TrainRisks.NotCheckedBecause);
+    }
+
+    [Fact]
+    [Trait("Rule", "BR-A27")]
+    public void The_rails_answer_copies_the_stored_train_risk_kinds()
+    {
+        Wire.RailsResult stored = RailsOf(WithTrain());
+        Wire.RailRiskKindDocument<Wire.TrainRiskKind, Wire.TrainRiskOrder> kind = stored.TrainRisks.Kinds[0] with { Title = "A title stored long ago", Count = 7 };
+
+        RailsResponse answer = RailsResponse.From(stored with { TrainRisks = stored.TrainRisks with { Kinds = [kind] } });
+
+        RailRiskKindResponse<Wire.TrainRiskKind, Wire.TrainRiskOrder> answered = Assert.Single(answer.TrainRiskKinds);
+        Assert.Equal(
+            (kind.Kind, kind.Title, kind.Summary, kind.Source, kind.SourceUrl, kind.Order, 7),
+            (answered.Kind, answered.Title, answered.Summary, answered.Source, answered.SourceUrl, answered.Order, answered.Count));
+        Assert.Null(answer.TrainRisksNotCheckedBecause);
+    }
+
+    [Fact]
+    [Trait("Rule", "BR-A27")]
+    public void The_rails_answer_says_why_the_train_risks_were_not_checked()
+    {
+        RailsResponse answer = RailsResponse.From(RailsOf(Document with { Rails = WithTrain().Rails! with { Trains = null } }));
+
+        Assert.Equal("The snapshot was read before trains were read: import the save again to check this.", answer.TrainRisksNotCheckedBecause);
     }
 
     [Fact]
@@ -279,7 +318,7 @@ public class RailsTests
         Assert.Equal([new Wire.TrackSpanResult("lane", 0, 40)], standing.Stands);
         Assert.Equal([new Wire.TrackSpanResult("west", 76, 100)], standing.Tail);
         Assert.Equal(["vehicle 0", "vehicle 1", "vehicle 2", "vehicle 3"], standing.Vehicles.Select(vehicle => vehicle.Id));
-        Wire.TrainRiskResult risk = Assert.Single(train.Risks, risk => risk.Kind == Wire.TrainRiskKind.DoesNotFitInPassingLane);
+        TrainRiskResponse risk = Assert.Single(Assert.Single(RailsResponse.From(RailsOf(WithPassingLane())).Trains).Risks, risk => risk.Kind == Wire.TrainRiskKind.DoesNotFitInPassingLane);
         Assert.Equal((Wire.TrainRiskSite.Signal, "into the lane"), (risk.Site, risk.SitsAt));
     }
 

@@ -2,6 +2,7 @@ using SatisfactoryLedger.World.Contracts.Pipes;
 using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.Domain.Rails;
 using SatisfactoryLedger.World.Rails;
+using SatisfactoryLedger.World.Results;
 using SatisfactoryLedger.World.SaveFile;
 using SatisfactoryLedger.World.Snapshots;
 
@@ -18,7 +19,7 @@ public class RailDesignRisksTests
     [Fact]
     public void A_dead_end_is_answered_at_its_track_end_in_metres_with_the_track_to_highlight_and_whether_its_network_is_unused()
     {
-        Wire.RailDesignRiskResult risk = Assert.Single(RailsOf(WithADeadEnd()).RailDesignRisks);
+        Wire.RailDesignRiskResult risk = Assert.Single(RailsOf(WithADeadEnd()).RailDesignRisks.Risks);
 
         Assert.Equal(
             (Wire.RailDesignRiskKind.DeadEnd, Wire.RailRiskSite.TrackEnd, "side", 120.0, 0.0, true),
@@ -29,41 +30,66 @@ public class RailDesignRisksTests
     [Fact]
     public void Track_ends_not_joined_are_answered_with_the_gap_in_metres()
     {
-        Wire.RailDesignRiskResult risk = Assert.Single(RailsOf(WithEndsNotJoined()).RailDesignRisks);
+        Wire.RailDesignRiskResult risk = Assert.Single(RailsOf(WithEndsNotJoined()).RailDesignRisks.Risks);
 
         Assert.Equal(Wire.RailDesignRiskKind.TrackEndsNotJoined, risk.Kind);
         Assert.Equal([new DesignRiskNumberDocument("gap", 0.5, "m")], risk.Numbers);
     }
 
     [Fact]
-    public void Every_kind_is_answered_in_order_with_its_title_summary_source_its_link_and_order()
+    public void Every_kind_is_stored_checked_in_order_with_its_title_summary_source_its_link_order_and_count()
     {
-        IReadOnlyList<RailDesignRiskKindResponse> kinds = RailDesignRisksResponse.From(RailsOf(WithADeadEnd())).Kinds;
+        Wire.RailRiskReportResult<Wire.RailDesignRiskKind, Wire.RailDesignRiskOrder, Wire.RailDesignRiskResult> report = RailsOf(WithADeadEnd()).RailDesignRisks;
 
-        Assert.Equal(RailDesignRiskKinds.Ranking.InOrder, kinds.Select(kind => kind.Kind));
-        RailDesignRiskKindResponse deadEnd = kinds.Single(kind => kind.Kind == RailDesignRiskKind.DeadEnd);
-        RailRiskKindRow<RailDesignRiskOrder> row = RailDesignRiskKinds.Of(RailDesignRiskKind.DeadEnd);
+        Assert.Null(report.NotCheckedBecause);
+        Assert.Equal(RailDesignRiskKinds.Ranking.InOrder.Select(kind => kind.As<Wire.RailDesignRiskKind>()), report.Kinds.Select(kind => kind.Kind));
+        Wire.RailRiskKindDocument<Wire.RailDesignRiskKind, Wire.RailDesignRiskOrder> deadEnd = report.Kinds.Single(kind => kind.Kind == Wire.RailDesignRiskKind.DeadEnd);
         Assert.Equal(
-            (row.Title, row.Summary, row.Source, RailDesignRiskOrder.StopsTrains, 1, true, (string?)null),
-            (deadEnd.Title, deadEnd.Summary, deadEnd.Source, deadEnd.Order, deadEnd.Count, deadEnd.Checked, deadEnd.NotCheckedBecause));
-        Assert.Equal("https://satisfactory.wiki.gg/wiki/Buffer_Stop", deadEnd.SourceUrl);
+            ("A dead end", "Satisfactory Wiki, Buffer Stop", "https://satisfactory.wiki.gg/wiki/Buffer_Stop", Wire.RailDesignRiskOrder.StopsTrains, 1),
+            (deadEnd.Title, deadEnd.Source, deadEnd.SourceUrl, deadEnd.Order, deadEnd.Count));
+        Assert.Equal(RailDesignRiskKinds.Of(RailDesignRiskKind.DeadEnd).Summary, deadEnd.Summary);
+        Assert.All(report.Kinds.Where(kind => kind.Kind != Wire.RailDesignRiskKind.DeadEnd), kind => Assert.Equal(0, kind.Count));
     }
 
     [Fact]
-    public void A_snapshot_from_before_rails_were_read_answers_every_kind_not_checked_with_its_reason()
+    public void A_snapshot_from_before_rails_were_read_stores_every_kind_not_checked_with_its_reason()
     {
-        RailDesignRisksResponse report = RailDesignRisksResponse.From(RailsOf(Document with { Rails = null }));
+        Wire.RailRiskReportResult<Wire.RailDesignRiskKind, Wire.RailDesignRiskOrder, Wire.RailDesignRiskResult> report = RailsOf(Document with { Rails = null }).RailDesignRisks;
 
+        Assert.Equal("The snapshot doesn't hold the rails: import the save again to check this.", report.NotCheckedBecause);
         Assert.Empty(report.Risks);
-        Assert.All(report.Kinds, kind => Assert.Equal(
-            (false, 0, "The snapshot doesn't hold the rails: import the save again to check this."),
-            (kind.Checked, kind.Count, kind.NotCheckedBecause)));
+        Assert.Equal(Enum.GetValues<RailDesignRiskKind>().Length, report.Kinds.Count);
+        Assert.All(report.Kinds, kind => Assert.Equal(0, kind.Count));
+    }
+
+    [Fact]
+    public void The_rail_design_risks_answer_copies_the_stored_kinds_and_risks()
+    {
+        Wire.RailsResult stored = RailsOf(WithADeadEnd());
+        Wire.RailRiskKindDocument<Wire.RailDesignRiskKind, Wire.RailDesignRiskOrder> kind = stored.RailDesignRisks.Kinds[0] with { Title = "A title stored long ago", Count = 7 };
+
+        RailDesignRisksResponse answer = RailDesignRisksResponse.From(stored with { RailDesignRisks = stored.RailDesignRisks with { Kinds = [kind] } });
+
+        RailRiskKindResponse<Wire.RailDesignRiskKind, Wire.RailDesignRiskOrder> answered = Assert.Single(answer.Kinds);
+        Assert.Equal(
+            (kind.Kind, kind.Title, kind.Summary, kind.Source, kind.SourceUrl, kind.Order, 7),
+            (answered.Kind, answered.Title, answered.Summary, answered.Source, answered.SourceUrl, answered.Order, answered.Count));
+        Assert.Equal((Wire.RailDesignRiskKind.DeadEnd, Wire.RailRiskSite.TrackEnd), (Assert.Single(answer.Risks).Kind, answer.Risks[0].Site));
+        Assert.Null(answer.NotCheckedBecause);
+    }
+
+    [Fact]
+    public void The_rail_design_risks_answer_says_why_they_were_not_checked()
+    {
+        RailDesignRisksResponse answer = RailDesignRisksResponse.From(RailsOf(Document with { Rails = null }));
+
+        Assert.Equal("The snapshot doesn't hold the rails: import the save again to check this.", answer.NotCheckedBecause);
     }
 
     [Fact]
     public void A_signal_error_is_answered_with_the_signals_into_its_block_to_draw_red()
     {
-        Wire.RailDesignRiskResult risk = Assert.Single(RailsOf(WithNoExitSignal()).RailDesignRisks);
+        Wire.RailDesignRiskResult risk = Assert.Single(RailsOf(WithNoExitSignal()).RailDesignRisks.Risks);
 
         Assert.Equal((Wire.RailDesignRiskKind.NoExitSignal, Wire.RailRiskSite.Block, "signal", 50.0), (risk.Kind, risk.Site, risk.SitsAt, risk.Position?.X));
         Assert.Equal(["beyond"], risk.Tracks);
@@ -73,7 +99,7 @@ public class RailDesignRisksTests
     [Fact]
     public void Risks_that_are_no_signal_errors_have_no_signals_to_draw_red()
     {
-        Wire.RailDesignRiskResult risk = Assert.Single(RailsOf(WithADeadEnd()).RailDesignRisks);
+        Wire.RailDesignRiskResult risk = Assert.Single(RailsOf(WithADeadEnd()).RailDesignRisks.Risks);
 
         Assert.Empty(risk.SignalsInError);
     }
@@ -81,7 +107,7 @@ public class RailDesignRisksTests
     [Fact]
     public void A_dead_end_station_is_answered_with_the_one_headed_trains_that_stop_there()
     {
-        Wire.RailDesignRiskResult risk = Assert.Single(RailsOf(WithADeadEndStation()).RailDesignRisks);
+        Wire.RailDesignRiskResult risk = Assert.Single(RailsOf(WithADeadEndStation()).RailDesignRisks.Risks);
 
         Assert.Equal(
             (Wire.RailDesignRiskKind.DeadEndStation, Wire.RailRiskSite.Station, "copper hill", 100.0),
@@ -93,14 +119,14 @@ public class RailDesignRisksTests
     public void The_test_worlds_train_stations_are_reached_through_their_platforms()
     {
         Assert.DoesNotContain(
-            RailsOf(Document).RailDesignRisks.Concat(RailsOf(PipeTestWorld.Document).RailDesignRisks),
+            RailsOf(Document).RailDesignRisks.Risks.Concat(RailsOf(PipeTestWorld.Document).RailDesignRisks.Risks),
             risk => risk.Kind == Wire.RailDesignRiskKind.StationReachedOnlyBackwards);
     }
 
     [Fact]
     public void Risks_that_are_not_about_stations_name_no_trains()
     {
-        Assert.Empty(Assert.Single(RailsOf(WithADeadEnd()).RailDesignRisks).Trains);
+        Assert.Empty(Assert.Single(RailsOf(WithADeadEnd()).RailDesignRisks.Risks).Trains);
     }
 
     [Fact]
@@ -111,7 +137,7 @@ public class RailDesignRisksTests
             Signals = [new Signal(BuildableId.Of("lost"), SignalKind.Block, [new TrackEnd(BuildableId.Of("removed"), 1)], [new TrackEnd(BuildableId.Of("removed too"), 0)], IsTwoWay: false)],
         });
 
-        Wire.RailDesignRiskResult risk = Assert.Single(RailsOf(snapshot).RailDesignRisks, risk => risk.Kind == Wire.RailDesignRiskKind.SignalOnNoTrack);
+        Wire.RailDesignRiskResult risk = Assert.Single(RailsOf(snapshot).RailDesignRisks.Risks, risk => risk.Kind == Wire.RailDesignRiskKind.SignalOnNoTrack);
 
         Assert.Equal(("lost", null), (risk.SitsAt, risk.Position));
         Assert.Empty(risk.Tracks);
@@ -125,7 +151,7 @@ public class RailDesignRisksTests
             Signals = [new Signal(BuildableId.Of("lost"), SignalKind.Block, [], [], IsTwoWay: false) { StandsAt = new PointInMetres(300, -20.5, 5) }],
         });
 
-        Wire.RailDesignRiskResult risk = Assert.Single(RailsOf(snapshot).RailDesignRisks, risk => risk.Kind == Wire.RailDesignRiskKind.SignalOnNoTrack);
+        Wire.RailDesignRiskResult risk = Assert.Single(RailsOf(snapshot).RailDesignRisks.Risks, risk => risk.Kind == Wire.RailDesignRiskKind.SignalOnNoTrack);
 
         Assert.Equal((300.0, -20.5, 5.0), (risk.Position?.X, risk.Position?.Y, risk.Position?.Z));
     }

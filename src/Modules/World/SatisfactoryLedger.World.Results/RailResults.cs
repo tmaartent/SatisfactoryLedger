@@ -3,7 +3,9 @@ using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.Domain.Rails;
 
 using RailDesignRiskKind = SatisfactoryLedger.World.Domain.Rails.RailDesignRiskKind;
+using RailDesignRiskOrder = SatisfactoryLedger.World.Domain.Rails.RailDesignRiskOrder;
 using TrainRiskKind = SatisfactoryLedger.World.Domain.Rails.TrainRiskKind;
+using TrainRiskOrder = SatisfactoryLedger.World.Domain.Rails.TrainRiskOrder;
 using Wire = SatisfactoryLedger.World.Contracts.Rails;
 
 namespace SatisfactoryLedger.World.Results;
@@ -32,9 +34,8 @@ public static class RailResults
                     [],
                     [],
                     [],
-                    NotChecked(TrainRiskKinds.Ranking.NotChecked<TrainRisk>(RailDesignRiskKinds.NotCheckedWithoutRails)),
-                    [],
-                    NotChecked(RailDesignRiskKinds.Ranking.NotChecked<RailDesignRisk>(RailDesignRiskKinds.NotCheckedWithoutRails)));
+                    Stored(TrainRiskKinds.Ranking.NotChecked<TrainRisk>(RailDesignRiskKinds.NotCheckedWithoutRails)),
+                    Stored(RailDesignRiskKinds.Ranking.NotChecked<RailDesignRisk>(RailDesignRiskKinds.NotCheckedWithoutRails)));
             }
 
             RailLayout layout = DocumentToLayout.LayoutOf(document);
@@ -118,13 +119,11 @@ public static class RailResults
                                     leg.To is null ? null : StopAt(leg.To),
                                     leg.Why.As<Wire.LegProblem>())),
                             ],
-                            [.. risks.Of(train.Train).Select(RiskOf)],
                             [.. PathSignalRoom.Of(layout, train.Train, train.Route).Select(StandingOf)],
                             [.. PassingLaneRoom.Of(layout, train.Train, train.Route).Select(StandingOf)])),
                 ],
-                NotChecked(risks),
-                [.. designRisks.Risks.Select(RiskOf)],
-                NotChecked(designRisks));
+                Stored(risks),
+                Stored(designRisks));
         }
     }
 
@@ -152,15 +151,32 @@ public static class RailResults
         risk.Trains,
         [.. risk.Signals.Select(signal => signal.Id)]);
 
-    private static List<TrainRiskNotChecked> NotChecked(RailRiskReport<TrainRiskKind, TrainRisk> report) =>
-        report.NotCheckedBecause is not { } because
-            ? []
-            : [.. report.Kinds.Select(kind => kind.Kind).Order().Select(kind => new TrainRiskNotChecked(kind.As<Wire.TrainRiskKind>(), because))];
+    private static RailRiskReportResult<Wire.TrainRiskKind, Wire.TrainRiskOrder, TrainRiskResult> Stored(RailRiskReport<TrainRiskKind, TrainRisk> report) =>
+        Stored<TrainRiskKind, TrainRiskOrder, TrainRisk, Wire.TrainRiskKind, Wire.TrainRiskOrder, TrainRiskResult>(report, TrainRiskKinds.Of, RiskOf);
 
-    private static List<RailDesignRiskNotChecked> NotChecked(RailRiskReport<RailDesignRiskKind, RailDesignRisk> report) =>
-        report.NotCheckedBecause is not { } because
-            ? []
-            : [.. report.Kinds.Select(kind => kind.Kind).Order().Select(kind => new RailDesignRiskNotChecked(kind.As<Wire.RailDesignRiskKind>(), because))];
+    private static RailRiskReportResult<Wire.RailDesignRiskKind, Wire.RailDesignRiskOrder, RailDesignRiskResult> Stored(RailRiskReport<RailDesignRiskKind, RailDesignRisk> report) =>
+        Stored<RailDesignRiskKind, RailDesignRiskOrder, RailDesignRisk, Wire.RailDesignRiskKind, Wire.RailDesignRiskOrder, RailDesignRiskResult>(report, RailDesignRiskKinds.Of, RiskOf);
+
+    private static RailRiskReportResult<TWireKind, TWireOrder, TStored> Stored<TKind, TOrder, TRisk, TWireKind, TWireOrder, TStored>(
+        RailRiskReport<TKind, TRisk> report, Func<TKind, RailRiskKindRow<TOrder>> rowOf, Func<TRisk, TStored> riskOf)
+        where TKind : struct, Enum
+        where TOrder : struct, Enum
+        where TRisk : IRailRisk<TKind>
+        where TWireKind : struct, Enum
+        where TWireOrder : struct, Enum =>
+        new(
+            report.NotCheckedBecause,
+            [
+                .. report.Kinds.Select(kind => (kind.Kind, kind.Count, Row: rowOf(kind.Kind))).Select(kind => new RailRiskKindDocument<TWireKind, TWireOrder>(
+                    kind.Kind.As<TWireKind>(),
+                    kind.Row.Title,
+                    kind.Row.Summary,
+                    kind.Row.Source,
+                    kind.Row.SourceUrl.AbsoluteUri,
+                    kind.Row.Order.As<TWireOrder>(),
+                    kind.Count)),
+            ],
+            [.. report.Risks.Select(riskOf)]);
 
     private static TrainStandingResult StandingOf(TrainStanding standing) => new(
         standing.Signal.Id.Id,

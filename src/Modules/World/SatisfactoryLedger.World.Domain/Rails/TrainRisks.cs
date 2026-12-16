@@ -2,11 +2,6 @@ namespace SatisfactoryLedger.World.Domain.Rails;
 
 public static class TrainRisks
 {
-    extension(RailRiskReport<TrainRiskKind, TrainRisk> report)
-    {
-        public IEnumerable<TrainRisk> Of(Train train) => report.Risks.Where(risk => risk.Trains.Contains(train.Id));
-    }
-
     public static RailRiskReport<TrainRiskKind, TrainRisk> Find(RailLayout layout)
     {
         List<RoutedTrain> routed =

@@ -13,11 +13,10 @@ public sealed record RailsResult(
     IReadOnlyList<BufferStopResult> BufferStops,
     IReadOnlyList<SwitchResult> Switches,
     IReadOnlyList<TrainResult> Trains,
-    IReadOnlyList<TrainRiskNotChecked> TrainRisksNotChecked,
-    IReadOnlyList<RailDesignRiskResult> RailDesignRisks,
-    IReadOnlyList<RailDesignRiskNotChecked> RailDesignRisksNotChecked)
+    RailRiskReportResult<TrainRiskKind, TrainRiskOrder, TrainRiskResult> TrainRisks,
+    RailRiskReportResult<RailDesignRiskKind, RailDesignRiskOrder, RailDesignRiskResult> RailDesignRisks)
 {
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
 
     public string ToJson() => JsonSerializer.Serialize(this, SimulationJson.Options);
 

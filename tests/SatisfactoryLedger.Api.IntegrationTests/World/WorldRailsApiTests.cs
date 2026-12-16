@@ -157,6 +157,27 @@ public sealed class WorldRailsApiTests(LedgerApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_version_1_rail_result_is_worked_out_again_on_its_first_view_with_every_risk_checked()
+    {
+        Snapshot imported = await ImportTestWorldAsync();
+        await _client.WaitUntilEverythingIsWorkedOutAsync(imported.Id);
+        Guid outdated = await CopyWithRailsAsync(imported.Id, id => new StoredResult
+        {
+            SnapshotId = id, Kind = ResultKind.Rails, Status = AnalysisStatus.Ready, Version = 1, Content = """{"version":1,"holdsRails":true,"trainRisksNotChecked":[]}""",
+        });
+
+        HttpResponseMessage firstView = await _client.GetAsync($"/api/v1/world/snapshots/{outdated}/rails", TestContext.Current.CancellationToken);
+        HttpResponseMessage rails = await _client.WaitUntilWorkedOutAsync($"/api/v1/world/snapshots/{outdated}/rails");
+        HttpResponseMessage designRisks = await _client.WaitUntilWorkedOutAsync($"/api/v1/world/snapshots/{outdated}/rail-design-risks");
+
+        Assert.Equal((HttpStatusCode.Accepted, HttpStatusCode.OK, HttpStatusCode.OK), (firstView.StatusCode, rails.StatusCode, designRisks.StatusCode));
+        JsonNode railsBody = (await rails.Content.ReadFromJsonAsync<JsonNode>(TestContext.Current.CancellationToken))!;
+        JsonNode designRisksBody = (await designRisks.Content.ReadFromJsonAsync<JsonNode>(TestContext.Current.CancellationToken))!;
+        Assert.Equal((null, null), (railsBody["trainRisksNotCheckedBecause"], designRisksBody["notCheckedBecause"]));
+        Assert.NotEmpty(railsBody["trainRiskKinds"]!.AsArray());
+    }
+
+    [Fact]
     public async Task An_unknown_snapshot_has_no_rails()
     {
         HttpResponseMessage rails = await _client.GetAsync($"/api/v1/world/snapshots/{Guid.NewGuid()}/rails", TestContext.Current.CancellationToken);

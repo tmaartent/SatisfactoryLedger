@@ -30,14 +30,15 @@ public class WaitCycleTests
     }
 
     [Fact]
-    public void A_wait_cycle_shows_on_each_of_its_trains()
+    public void A_wait_cycle_names_each_of_its_trains()
     {
         RailLayout layout = HeadOn(builder => builder
             .Signal("s1", SignalKind.Block, "west", "east")
             .Signal("s2", SignalKind.Block, "east", "west"));
         RailRiskReport<TrainRiskKind, TrainRisk> report = TrainRisks.Find(layout);
 
-        Assert.All(layout.Trains, train => Assert.Contains(report.Of(train), risk => risk.Kind == TrainRiskKind.WaitCycle));
+        TrainRisk cycle = Assert.Single(report.Risks, risk => risk.Kind == TrainRiskKind.WaitCycle);
+        Assert.Equal(layout.Trains.Select(train => train.Id.Id).Order(StringComparer.Ordinal), cycle.Trains.Select(train => train.Id).Order(StringComparer.Ordinal));
     }
 
     [Fact]

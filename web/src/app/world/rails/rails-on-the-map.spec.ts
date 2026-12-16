@@ -69,6 +69,7 @@ const withASideTrack: RailsResponse = {
   switches: [],
   trains: [],
   trainRiskKinds: [],
+  trainRisksNotCheckedBecause: null,
 };
 
 const aDeadEnd: RailDesignRisksResponse = {
@@ -87,6 +88,7 @@ const aDeadEnd: RailDesignRisksResponse = {
     },
   ],
   kinds: [],
+  notCheckedBecause: null,
 };
 
 interface Fit {
