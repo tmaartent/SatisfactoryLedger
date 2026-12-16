@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 
+using SatisfactoryLedger.AnalysisService;
 using SatisfactoryLedger.Api.IntegrationTests.Catalog;
 
 namespace SatisfactoryLedger.Api.IntegrationTests.World;
@@ -20,7 +21,14 @@ public sealed class WorldArrangementApiTests(LedgerApiFactory api) : IAsyncLifet
         (await _client.DefineFactoryAsync("Development", "Plates", WorldClient.IronPlateMachines[0])).EnsureSuccessStatusCode();
     }
 
-    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    public ValueTask DisposeAsync()
+    {
+        api.ProblemAnswer = null;
+        api.ProposalDelay = TimeSpan.Zero;
+        api.DelayedProposals = 0;
+        api.SetMakingAndStoringTime(new ArrangementTimes().MakingAndStoringTime);
+        return ValueTask.CompletedTask;
+    }
 
     private Task<HttpResponseMessage> RequestAsync(object settings) =>
         _client.PostAsJsonAsync($"/api/v1/world/snapshots/{_snapshot.Id}/arrangements", settings, TestContext.Current.CancellationToken);
@@ -57,6 +65,31 @@ public sealed class WorldArrangementApiTests(LedgerApiFactory api) : IAsyncLifet
         Assert.All(ready.Factories, factory => Assert.NotNull(factory.Proposed));
         Assert.True(ready.Summary.Cost <= ready.Summary.CostNow, $"{ready.Summary.Cost} > {ready.Summary.CostNow}");
         Assert.Contains(ready.Links, link => link.Belts > 0);
+    }
+
+    [Fact]
+    public async Task A_run_whose_problem_cant_be_fetched_fails_with_the_reason()
+    {
+        api.ProblemAnswer = HttpStatusCode.Conflict;
+
+        ArrangementSummary requested = (await (await RequestAsync(new { footprints = true, seconds = 2 })).Content.ReadFromJsonAsync<ArrangementSummary>(TestContext.Current.CancellationToken))!;
+
+        ArrangementSummary failed = (await ReadyAsync(requested.Id)).Summary;
+        Assert.Equal(("failed", "The problem couldn't be made: the snapshot's analysis isn't ready."), (failed.Status, failed.Error));
+    }
+
+    [Fact]
+    public async Task A_run_that_overruns_its_solver_time_and_its_making_and_storing_time_fails_with_the_reason()
+    {
+        api.SetMakingAndStoringTime(TimeSpan.FromSeconds(3));
+        api.ProposalDelay = TimeSpan.FromSeconds(30);
+
+        ArrangementSummary requested = (await (await RequestAsync(new { footprints = true, seconds = 1 })).Content.ReadFromJsonAsync<ArrangementSummary>(TestContext.Current.CancellationToken))!;
+
+        ArrangementSummary failed = (await ReadyAsync(requested.Id)).Summary;
+        Assert.Equal(
+            ("failed", "The run took longer than its solver time of 1 s plus 3 s for making the problem and storing the result."),
+            (failed.Status, failed.Error));
     }
 
     [Fact]
@@ -180,6 +213,24 @@ public sealed class WorldArrangementApiTests(LedgerApiFactory api) : IAsyncLifet
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Equal([kept.Id], (await _client.GetAsync<ArrangementSummary[]>("/api/v1/world/arrangements?world=Development")).Select(run => run.Id));
         Assert.Equal(HttpStatusCode.NotFound, (await _client.GetAsync(new Uri($"/api/v1/world/arrangements/{deleted.Id}", UriKind.Relative), TestContext.Current.CancellationToken)).StatusCode);
+    }
+
+    [Fact]
+    public async Task A_run_deleted_while_it_is_computed_stays_deleted_when_its_failure_comes_back()
+    {
+        api.SetMakingAndStoringTime(TimeSpan.FromSeconds(2));
+        api.ProposalDelay = TimeSpan.FromSeconds(30);
+        ArrangementSummary deleted = (await (await RequestAsync(new { footprints = true, seconds = 1 })).Content.ReadFromJsonAsync<ArrangementSummary>(TestContext.Current.CancellationToken))!;
+        while (api.DelayedProposals == 0)
+        {
+            await Task.Delay(100, TestContext.Current.CancellationToken);
+        }
+
+        (await _client.DeleteAsync($"/api/v1/world/arrangements/{deleted.Id}", TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
+        await Task.Delay(TimeSpan.FromSeconds(1 + 2 + 3), TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.NotFound, (await _client.GetAsync(new Uri($"/api/v1/world/arrangements/{deleted.Id}", UriKind.Relative), TestContext.Current.CancellationToken)).StatusCode);
+        Assert.Empty(await _client.GetAsync<ArrangementSummary[]>("/api/v1/world/arrangements?world=Development"));
     }
 
     [Fact]

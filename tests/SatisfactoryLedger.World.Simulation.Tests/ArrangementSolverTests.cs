@@ -8,7 +8,7 @@ public class ArrangementSolverTests
 
     private static ArrangementProposal Solve(
         ArrangedFactory[] factories, FixedPlace[] fixedPlaces, ArrangementLink[] links, int gapX = 1, int gapY = 1, int together = 0) =>
-        ArrangementSolver.Solve(new ArrangementProblem(factories, fixedPlaces, links, World, gapX, gapY, together), TimeSpan.FromSeconds(10));
+        ArrangementSolver.Solve(new ArrangementProblem(factories, fixedPlaces, links, World, gapX, gapY, together), TimeSpan.FromSeconds(10), timeUp: TestContext.Current.CancellationToken);
 
     private static bool Apart(GridRectangle a, GridRectangle b, int gapX, int gapY) =>
         a.X + a.Width + gapX <= b.X || b.X + b.Width + gapX <= a.X || a.Y + a.Depth + gapY <= b.Y || b.Y + b.Depth + gapY <= a.Y;
@@ -35,9 +35,9 @@ public class ArrangementSolverTests
             GapX: 1,
             GapY: 1,
             Together: 0);
-        ArrangementProposal first = ArrangementSolver.Solve(problem, TimeSpan.FromSeconds(10));
+        ArrangementProposal first = ArrangementSolver.Solve(problem, TimeSpan.FromSeconds(10), timeUp: TestContext.Current.CancellationToken);
 
-        ArrangementProposal second = ArrangementSolver.Solve(problem, TimeSpan.FromSeconds(10), avoid: [first.Places], seed: 1);
+        ArrangementProposal second = ArrangementSolver.Solve(problem, TimeSpan.FromSeconds(10), avoid: [first.Places], seed: 1, timeUp: TestContext.Current.CancellationToken);
 
         Assert.NotEqual(ArrangementStatus.NotFound, second.Status);
         Assert.Contains(second.Places, place => first.Places[place.Key] != place.Value);
@@ -56,7 +56,7 @@ public class ArrangementSolverTests
     }
 
     [Fact]
-    public void Without_a_layout_nothing_is_placed()
+    public void When_no_layout_exists_nothing_is_placed_and_it_says_none_exists()
     {
         ArrangementProposal proposal = ArrangementSolver.Solve(
             new ArrangementProblem(
@@ -67,9 +67,10 @@ public class ArrangementSolverTests
                 GapX: 0,
                 GapY: 0,
                 Together: 0),
-            TimeSpan.FromSeconds(5));
+            TimeSpan.FromSeconds(5),
+            timeUp: TestContext.Current.CancellationToken);
 
-        Assert.Equal(ArrangementStatus.NotFound, proposal.Status);
+        Assert.Equal(ArrangementStatus.NoneExists, proposal.Status);
         Assert.Empty(proposal.Places);
     }
 
