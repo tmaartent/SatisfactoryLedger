@@ -34,6 +34,10 @@ When your output names a domain concept (in an issue title, a refactor proposal,
 
 If the concept you need isn't in the glossary yet, that's a signal: either you're inventing language the project doesn't use (reconsider) or there's a real gap (note it for `/domain-modeling`).
 
+## Write criteria the standards allow
+
+A spec or ticket asks only for what `CODING_STANDARDS.md` and its checks allow. A note meant for the next reader is a line in the docs (the module's part of `docs/architecture/overview.md`, or the step log), never a comment in the code: comments are banned and the architecture tests fail on one (ADR-0036).
+
 ## Flag ADR conflicts
 
 If your output contradicts an existing ADR, surface it explicitly rather than silently overriding:
