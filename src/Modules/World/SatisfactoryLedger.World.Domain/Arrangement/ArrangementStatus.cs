@@ -7,4 +7,6 @@ public enum ArrangementStatus
     Feasible,
 
     NotFound,
+
+    NoneExists,
 }

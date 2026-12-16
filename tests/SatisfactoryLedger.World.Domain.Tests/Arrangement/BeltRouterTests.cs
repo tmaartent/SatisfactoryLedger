@@ -571,7 +571,8 @@ public class BeltRouterTests
             new Dictionary<string, GridRectangle> { ["smelters"] = new(2, 1, 1, 1) },
             [new ArrangementLink("miner", "smelters", Belts: 1)],
             new Dictionary<string, GridRectangle> { ["miner"] = new(30, 2, 1, 1) },
-            new Dictionary<string, GridRectangle> { ["miner"] = new(1, 4, 3, 2) });
+            new Dictionary<string, GridRectangle> { ["miner"] = new(1, 4, 3, 2) },
+            TestContext.Current.CancellationToken);
 
         RoutedBelt belt = Assert.Single(routing.Belts);
         Assert.True(belt.LeavesFloor);
@@ -588,7 +589,8 @@ public class BeltRouterTests
             new Dictionary<string, GridRectangle> { ["smelters"] = new(2, 0, 1, 1) },
             [new ArrangementLink("miner", "smelters", Belts: 1)],
             new Dictionary<string, GridRectangle> { ["miner"] = new(30, 4, 1, 1) },
-            new Dictionary<string, GridRectangle> { ["miner"] = new(11, 3, 3, 2) });
+            new Dictionary<string, GridRectangle> { ["miner"] = new(11, 3, 3, 2) },
+            TestContext.Current.CancellationToken);
 
         RoutedBelt belt = Assert.Single(routing.Belts);
         Assert.True(belt.LeavesFloor);
