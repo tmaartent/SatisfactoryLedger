@@ -3,7 +3,8 @@
 # Usage: scripts/agent/check.sh <target> [arg]
 #   spec <path>       one web spec, e.g. src/app/world/map/map-page.spec.ts
 #   web               npm test, lint, typecheck, format
-#   e2e               the Playwright page tests on recorded answers
+#   e2e               the Playwright page tests on recorded answers, then the near-duplicate check pr-evidence.sh
+#                     makes on this branch's screenshots
 #   dotnet [filter]   build (a note when it changes the API contract in api/), then dotnet test (with --filter when
 #                     given; the integration tests need Docker)
 #   all               web, dotnet, e2e
@@ -69,6 +70,16 @@ e2e() {
   take_e2e_lock
   run e2e env E2E_PORT=$port bash -c 'cd web && npm run -s e2e -- --reporter=line'
   rm -rf "$e2e_lock"
+  evidence_alike
+}
+
+# A near-duplicate pair pr-evidence.sh would refuse shows now, not after another full run. EVIDENCE_ALIKE_LIMIT
+# overrides the limit there too.
+evidence_alike() {
+  local names
+  names=$("$root/scripts/agent/evidence-names.sh" | tr '\n' ' ')
+  [ -n "${names// /}" ] || return 0
+  run evidence-alike bash -c "cd web && node e2e/evidence-alike.mjs e2e/evidence ${EVIDENCE_ALIKE_LIMIT:-7} $names"
 }
 
 docker_up() { docker info > /dev/null 2>&1; }
@@ -125,6 +136,6 @@ case "${1:-}" in
   dotnet) dotnet_checks "${2:-}" ;;
   all) web; dotnet_checks; e2e ;;
   stop) stop ;;
-  *) sed -n '2,10p' "$0"; exit 2 ;;
+  *) sed -n '2,11p' "$0"; exit 2 ;;
 esac
 exit $status

@@ -1,18 +1,16 @@
-import { Locator, Page } from '@playwright/test';
+import { Page } from '@playwright/test';
 
 import { rails as railWorld, snapshot } from './api';
 import recorded from './fixtures/api.json' with { type: 'json' };
+import { evidence, expect, pages, phone, tabLiesOverPage, test, touch, whole } from './test';
 import {
-  evidence,
-  expect,
-  pages,
-  phone,
+  clearOfTheLegendAndTheFocus,
+  LeafletZoomAnimation,
   mapStoppedMoving,
-  tabLiesOverPage,
-  test,
-  touch,
-  whole,
-} from './test';
+  panUntilOutOfView,
+  zoomAllTheWayOut,
+  zoomIn,
+} from './map';
 
 const tracks = (page: Page) => page.locator('.leaflet-rails-pane path.track');
 
@@ -25,72 +23,9 @@ const toggle = (page: Page) => page.getByRole('button', { name: 'Rail layer' });
 
 const OtherNetworkDashes = '6 4';
 
-const LeafletZoomAnimation = 300;
-
-const LegendGap = 16;
-
-const EmptyCorner = 20;
-
-const EmptySpotTries = 6;
-
-const LeafletHoverThrottle = 50;
-
 const BesideTheTrack = 5;
 
 const marker = (page: Page, kind: string) => page.locator(`.leaflet-rails-pane path.${kind}`);
-
-async function clearOfTheLegendAndTheFocus(page: Page, row: Locator): Promise<void> {
-  const legend = await page.locator('.legend').boundingBox();
-  const map = (await page.locator('.map').boundingBox())!;
-  const shown = await row.evaluateAll((paths) =>
-    paths.map((path) => path.getBoundingClientRect()).filter((box) => box.width > 0),
-  );
-  const left = Math.min(...shown.map((box) => box.x));
-  const right = Math.max(...shown.map((box) => box.right));
-  const shift = legend ? legend.x + legend.width - left + LegendGap : 0;
-  if (legend && left <= legend.x + legend.width && right + shift <= map.x + map.width) {
-    const [x, y] = [map.x + map.width / 2, map.y + map.height / 4];
-    await page.mouse.move(x, y);
-    await page.mouse.down();
-    await page.mouse.move(x + shift, y, { steps: 5 });
-    await page.mouse.up();
-    await page.waitForTimeout(LeafletZoomAnimation);
-  }
-  const [x, y] = await nothingDrawnAt(page, map);
-  await page.mouse.click(x, y);
-  await expect(page.locator('.leaflet-tooltip')).toHaveCount(0);
-}
-
-async function nothingDrawnAt(
-  page: Page,
-  map: { x: number; y: number; width: number; height: number },
-): Promise<[number, number]> {
-  const across = Array.from({ length: EmptySpotTries }, (_, i) => i / (EmptySpotTries - 1));
-  const spots = across.flatMap((down) =>
-    across.map((left): [number, number] => [
-      map.x + map.width - EmptyCorner - left * (map.width - 2 * EmptyCorner),
-      map.y + map.height - EmptyCorner - down * (map.height - 2 * EmptyCorner),
-    ]),
-  );
-  for (const [x, y] of spots) {
-    await page.mouse.move(x, y);
-    await page.waitForTimeout(LeafletHoverThrottle);
-    const empty = await page.evaluate(
-      ([x, y]) => {
-        const under = document.elementFromPoint(x, y);
-        return (
-          !!under?.closest('.leaflet-container') &&
-          !under.closest('.leaflet-control-container, .legend, .leaflet-tooltip') &&
-          !under.classList.contains('leaflet-interactive') &&
-          !under.closest('.leaflet-marker-icon')
-        );
-      },
-      [x, y],
-    );
-    if (empty) return [x, y];
-  }
-  throw new Error('No spot on the map with nothing drawn at it');
-}
 
 const trainsTab = (page: Page) => page.locator('app-trains-tab');
 
@@ -167,18 +102,6 @@ async function expectWholeRouteInView(page: Page): Promise<{ top: number; bottom
   return { top, bottom };
 }
 
-async function panAway(page: Page): Promise<void> {
-  const map = (await page.locator('.map').boundingBox())!;
-  const [x, y] = [map.x + map.width / 2, map.y + map.height / 4];
-  await expect(async () => {
-    await page.mouse.move(x, y);
-    await page.mouse.down();
-    await page.mouse.move(map.x + EmptyCorner, y, { steps: 5 });
-    await page.mouse.up();
-    await expect(routeOutline(page).first()).not.toBeInViewport({ timeout: LeafletZoomAnimation });
-  }).toPass();
-}
-
 const PassingLaneCars = [
   'locomotive',
   'locomotive',
@@ -218,19 +141,6 @@ async function toTheRailsAlongTheRouteOf(page: Page, train: string): Promise<voi
   await expect(routeOutline(page)).toHaveCount(0);
   await page.locator('app-sidebar nav.rail button[aria-label="Trains"]').click();
   await mapStoppedMoving(page);
-}
-
-async function zoomIn(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Zoom in' }).click();
-  await page.waitForTimeout(LeafletZoomAnimation);
-}
-
-async function zoomAllTheWayOut(page: Page): Promise<void> {
-  const zoomOut = page.getByRole('button', { name: 'Zoom out' });
-  while (await zoomOut.isEnabled()) {
-    await zoomOut.click();
-    await page.waitForTimeout(LeafletZoomAnimation);
-  }
 }
 
 interface RecordedRails {
@@ -597,7 +507,7 @@ test.describe('the rail layer on the world map', () => {
     if (!tabLiesOverPage(page)) await expect(standingTrainLabel(page)).toBeInViewport();
     await evidence(page, 'train-stands-where-it-does-not-fit', page.locator('.map'));
 
-    await panAway(page);
+    await panUntilOutOfView(page, routeOutline(page));
     await oneWrong.click();
     await twoWrong.click();
     await expect(routeOutline(page)).toHaveCount(route);

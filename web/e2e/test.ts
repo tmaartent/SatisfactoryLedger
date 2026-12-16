@@ -69,18 +69,6 @@ export async function whole(page: Page): Promise<void> {
     await expect(page.locator('app-snapshot-picker button.current')).toBeAttached();
 }
 
-const LeafletZoomAnimation = 300;
-
-export async function mapStoppedMoving(page: Page): Promise<void> {
-  const pane = page.locator('.leaflet-map-pane');
-  await expect(async () => {
-    const before = await pane.getAttribute('style');
-    await page.waitForTimeout(LeafletZoomAnimation);
-    expect(await pane.getAttribute('style')).toBe(before);
-    await expect(page.locator('.leaflet-zoom-anim')).toHaveCount(0);
-  }).toPass();
-}
-
 export async function evidence(
   page: Page,
   name: string,
