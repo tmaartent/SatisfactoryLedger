@@ -392,84 +392,93 @@ async function render(
           : Promise.reject(new HttpErrorResponse({ status: 404 }))
         : Promise.resolve(answers.get(fn) ?? []),
     ),
-    invoke$Response: vi.fn(() =>
-      Promise.resolve({
-        status: 200,
-        body: {
-          machines: [
-            {
-              id: 'smelter-1',
-              className: 'Build_SmelterMk1_C',
-              recipe: 'Recipe_IngotIron_C',
-              limit: 'starved',
-              utilisation: 0.5,
-              starvedOf: {},
-              blockedOn: {},
+    invoke$Response: vi.fn((fn: unknown) =>
+      Promise.resolve(
+        answers.has(fn)
+          ? { status: 200, body: answers.get(fn) }
+          : {
+              status: 200,
+              body: {
+                machines: [
+                  {
+                    id: 'smelter-1',
+                    className: 'Build_SmelterMk1_C',
+                    recipe: 'Recipe_IngotIron_C',
+                    limit: 'starved',
+                    utilisation: 0.5,
+                    starvedOf: {},
+                    blockedOn: {},
+                  },
+                ],
+                generators: [
+                  {
+                    id: 'generator-1',
+                    className: 'Build_GeneratorCoal_C',
+                    fuel: 'Desc_Coal_C',
+                    limit: 'starved',
+                    utilisation: 0.5,
+                    limitingItem: 'Desc_Coal_C',
+                    starvedOf: { Desc_Coal_C: 0.5 },
+                    blockedOn: {},
+                    position: null,
+                    approximate: false,
+                  },
+                ],
+                pipeFlows: [
+                  {
+                    id: 'pipe-1',
+                    perMinute: { Desc_Water_C: 300 },
+                    ofNetwork: true,
+                    capacity: 600,
+                  },
+                ],
+                bottlenecks: [],
+                unusedSupply: [
+                  {
+                    id: 'miner-1',
+                    className: 'Build_MinerMk3_C',
+                    item: 'Desc_OreIron_C',
+                    delivered: 120,
+                    offered: 480,
+                    position: { x: 1000, y: 2000, z: 0 },
+                    approximate: false,
+                  },
+                ],
+                unknownSupply: [
+                  {
+                    id: 'platform-1',
+                    className: 'Build_TrainDockingStation_C',
+                    confirmed: true,
+                    delivered: { Desc_OreIron_C: 60 },
+                    stockMinutes: 12,
+                    position: null,
+                    approximate: false,
+                  },
+                ],
+                dronePorts: [
+                  {
+                    id: 'port-1',
+                    className: 'Build_DroneStation_C',
+                    fuel: 'Desc_PackagedRocketFuel_C',
+                    burns: null,
+                    supplied: 0,
+                    position: null,
+                    approximate: false,
+                    noDroneRefuels: true,
+                  },
+                ],
+                summary: { machines: 1, running: 0, starved: 1, outputBlocked: 0, noRecipe: 0 },
+                generatorSummary: {
+                  generators: 0,
+                  running: 0,
+                  starved: 0,
+                  outputBlocked: 0,
+                  fuelUnknown: 0,
+                },
+                settled: true,
+              },
             },
-          ],
-          generators: [
-            {
-              id: 'generator-1',
-              className: 'Build_GeneratorCoal_C',
-              fuel: 'Desc_Coal_C',
-              limit: 'starved',
-              utilisation: 0.5,
-              limitingItem: 'Desc_Coal_C',
-              starvedOf: { Desc_Coal_C: 0.5 },
-              blockedOn: {},
-              position: null,
-              approximate: false,
-            },
-          ],
-          pipeFlows: [
-            { id: 'pipe-1', perMinute: { Desc_Water_C: 300 }, ofNetwork: true, capacity: 600 },
-          ],
-          bottlenecks: [],
-          unusedSupply: [
-            {
-              id: 'miner-1',
-              className: 'Build_MinerMk3_C',
-              item: 'Desc_OreIron_C',
-              delivered: 120,
-              offered: 480,
-              position: { x: 1000, y: 2000, z: 0 },
-              approximate: false,
-            },
-          ],
-          unknownSupply: [
-            {
-              id: 'platform-1',
-              className: 'Build_TrainDockingStation_C',
-              confirmed: true,
-              delivered: { Desc_OreIron_C: 60 },
-              stockMinutes: 12,
-              position: null,
-              approximate: false,
-            },
-          ],
-          dronePorts: [
-            {
-              id: 'port-1',
-              className: 'Build_DroneStation_C',
-              fuel: 'Desc_PackagedRocketFuel_C',
-              burns: null,
-              supplied: 0,
-              position: null,
-              approximate: false,
-              noDroneRefuels: true,
-            },
-          ],
-          summary: { machines: 1, running: 0, starved: 1, outputBlocked: 0, noRecipe: 0 },
-          generatorSummary: {
-            generators: 0,
-            running: 0,
-            starved: 0,
-            outputBlocked: 0,
-            fuelUnknown: 0,
-          },
-          settled: true,
-        },
-      }),
+      ),
     ),
   };
   localStorage.clear();
@@ -874,7 +883,7 @@ describe('the world map of a snapshot', () => {
       fixture.componentRef.setInput('id', 's2');
       await fixture.whenStable();
 
-      expect(api.invoke).toHaveBeenCalledWith(getDesignRisks, { id: 's2' });
+      expect(api.invoke$Response).toHaveBeenCalledWith(getDesignRisks, { id: 's2' });
     });
   });
 

@@ -52,6 +52,7 @@ public sealed class CatalogMigrationTests(LedgerApiFactory api) : IAsyncLifetime
         }
 
         Snapshot snapshot = await _client.ImportSaveAsync(WorldClient.PipeTestWorld);
+        await _client.GetWorkedOutAsync($"/api/v1/world/snapshots/{snapshot.Id}/design-risks");
         JsonNode map = (await _client.GetFromJsonAsync<JsonNode>($"/api/v1/world/snapshots/{snapshot.Id}/map", cancellationToken))!;
 
         JsonNode pipe = map["conveyors"]!.AsArray()

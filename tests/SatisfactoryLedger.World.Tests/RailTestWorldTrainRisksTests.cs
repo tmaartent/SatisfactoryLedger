@@ -1,5 +1,6 @@
-using SatisfactoryLedger.World.Domain.Rails;
-using SatisfactoryLedger.World.Rails;
+using static SatisfactoryLedger.World.Tests.TestRails;
+
+using Wire = SatisfactoryLedger.World.Contracts.Rails;
 
 namespace SatisfactoryLedger.World.Tests;
 
@@ -17,9 +18,9 @@ public class RailTestWorldTrainRisksTests
     private const string T7 = "T7";
     private const string G3 = "G3";
 
-    private static readonly RailsResponse Rails = SnapshotRails.For(RailTestWorld.Document);
+    private static readonly Wire.RailsResult Rails = RailsOf(RailTestWorld.Document);
 
-    private static readonly TrainRiskKind[] GameErrors = [TrainRiskKind.NoPath, TrainRiskKind.StationUnreachableWithSignals, TrainRiskKind.InvalidLocomotivePlacement];
+    private static readonly Wire.TrainRiskKind[] GameErrors = [Wire.TrainRiskKind.NoPath, Wire.TrainRiskKind.StationUnreachableWithSignals, Wire.TrainRiskKind.InvalidLocomotivePlacement];
 
     public static TheoryData<string, string> TrainsPerSign => new()
     {
@@ -69,7 +70,7 @@ public class RailTestWorldTrainRisksTests
     [InlineData(A15Wrong, 3)]
     public void A_wait_cycle_names_the_blocks_and_trains_that_wait_on_each_other(string sign, int cycleSize)
     {
-        TrainRiskResponse[] cycles = [.. TrainsOn(sign).SelectMany(train => train.Risks).Where(risk => risk.Kind == TrainRiskKind.WaitCycle)];
+        Wire.TrainRiskResult[] cycles = [.. TrainsOn(sign).SelectMany(train => train.Risks).Where(risk => risk.Kind == Wire.TrainRiskKind.WaitCycle)];
 
         Assert.NotEmpty(cycles);
         Assert.All(cycles, cycle => Assert.Equal([("blocks", cycleSize), ("trains", cycleSize)], cycle.Numbers.Select(number => (number.Name, (int)number.Value))));
@@ -79,25 +80,25 @@ public class RailTestWorldTrainRisksTests
     [Fact]
     public void T6_s_one_headed_train_runs_to_the_second_station_but_cannot_come_back()
     {
-        TrainResponse train = Assert.Single(TrainsOn(T6Wrong), candidate => candidate.Legs.Count == 1);
+        Wire.TrainResult train = Assert.Single(TrainsOn(T6Wrong), candidate => candidate.Legs.Count == 1);
 
         Assert.Equal(("Train Station 48", "Train Station 49"), (train.Legs[0].From.Name, train.Legs[0].To.Name));
-        UnpredictableLegResponse back = Assert.Single(train.UnpredictableLegs);
+        Wire.UnpredictableLegResult back = Assert.Single(train.UnpredictableLegs);
         Assert.NotNull(back.From);
         Assert.NotNull(back.To);
-        Assert.Equal(("Train Station 49", "Train Station 48", LegProblem.NoWay), (back.From.Name, back.To.Name, back.Why));
+        Assert.Equal(("Train Station 49", "Train Station 48", Wire.LegProblem.NoWay), (back.From.Name, back.To.Name, back.Why));
     }
 
     [Fact]
     public void T7_s_tie_is_unpredictable_on_the_leg_where_the_game_took_the_right_branch()
     {
-        TrainResponse train = Assert.Single(TrainsOn(T7));
+        Wire.TrainResult train = Assert.Single(TrainsOn(T7));
 
         Assert.Equal(("Train Station 50", "Train Station 51"), (Assert.Single(train.Legs).From.Name, train.Legs[0].To.Name));
-        UnpredictableLegResponse tie = Assert.Single(train.UnpredictableLegs);
+        Wire.UnpredictableLegResult tie = Assert.Single(train.UnpredictableLegs);
         Assert.NotNull(tie.From);
         Assert.NotNull(tie.To);
-        Assert.Equal(("Train Station 51", "Train Station 50", LegProblem.EqualRoutes), (tie.From.Name, tie.To.Name, tie.Why));
+        Assert.Equal(("Train Station 51", "Train Station 50", Wire.LegProblem.EqualRoutes), (tie.From.Name, tie.To.Name, tie.Why));
         Assert.Empty(train.Risks);
     }
 
@@ -107,7 +108,7 @@ public class RailTestWorldTrainRisksTests
     [InlineData(T2Right, 2)]
     public void A_two_headed_train_is_predicted_in_both_directions(string sign, int trains)
     {
-        TrainResponse[] twoHeaded = [.. TrainsOn(sign).Where(train => train.TwoHeaded)];
+        Wire.TrainResult[] twoHeaded = [.. TrainsOn(sign).Where(train => train.TwoHeaded)];
 
         Assert.Equal(trains, twoHeaded.Length);
         Assert.All(twoHeaded, train =>
@@ -118,14 +119,14 @@ public class RailTestWorldTrainRisksTests
         });
     }
 
-    private static IEnumerable<TrainResponse> TrainsOn(string sign)
+    private static IEnumerable<Wire.TrainResult> TrainsOn(string sign)
     {
         HashSet<string> ids = RailTestWorld.Layout.TrainsStoppingOn(RailTestWorld.Network(sign)).Select(train => train.Id.Id).ToHashSet();
 
         return Rails.Trains.Where(train => ids.Contains(train.Id));
     }
 
-    private static string Describe(TrainResponse train)
+    private static string Describe(Wire.TrainResult train)
     {
         string risks = string.Join(",", train.Risks.GroupBy(risk => risk.Kind).Select(group => $"{group.Key}:{group.Count()}").Order(StringComparer.Ordinal));
         string unpredictable = string.Join(",", train.UnpredictableLegs.Select(leg => leg.Why.ToString()).Order(StringComparer.Ordinal));

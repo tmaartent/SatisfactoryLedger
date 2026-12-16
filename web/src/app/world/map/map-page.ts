@@ -1,6 +1,7 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import {
   afterNextRender,
+  afterRenderEffect,
   Component,
   computed,
   DestroyRef,
@@ -26,7 +27,6 @@ import { Api } from '../../api/api';
 import { getResourceNodes } from '../../api/fn/catalog/get-resource-nodes';
 import { analyseSnapshot } from '../../api/fn/world/analyse-snapshot';
 import { getArrangements } from '../../api/fn/world/get-arrangements';
-import { getDesignRisks } from '../../api/fn/world/get-design-risks';
 import { getRailDesignRisks } from '../../api/fn/world/get-rail-design-risks';
 import { getRails } from '../../api/fn/world/get-rails';
 import { getSnapshot } from '../../api/fn/world/get-snapshot';
@@ -48,6 +48,7 @@ import {
   designRiskPopup,
   pipeDesignLooks,
 } from '../design-risks/design-risk-list';
+import { storedDesignRisks } from '../design-risks/stored-design-risks';
 import { PipeDesignTab } from '../design-risks/pipe-design-tab';
 import { PickedRisk, RailLayer, blockColour, markerColours } from '../rails/rail-layer';
 import { RailsResponse } from '../../api/models/rails-response';
@@ -168,24 +169,23 @@ export class MapPage {
     loader: ({ params }) => this.api.invoke(getArrangements, params),
   });
   protected readonly runSummary = runSummary;
-  protected readonly designRisks = resource({
-    params: () => this.snapshotParams(),
-    loader: ({ params }) => this.api.invoke(getDesignRisks, params),
-  });
+  protected readonly designRisks = storedDesignRisks(() => this.snapshotParams(), this.world);
   protected readonly rails = resource({
     params: () => this.snapshotParams(),
-    loader: ({ params }) => this.api.invoke(getRails, params),
+    loader: ({ params, abortSignal }) =>
+      whenAnalysed(() => this.api.invoke$Response(getRails, params), abortSignal),
   });
   protected readonly holdsRails = computed(() => loaded(this.rails)?.holdsRails);
   protected readonly railDesignRisks = resource({
     params: () => this.snapshotParams(),
-    loader: ({ params }) => this.api.invoke(getRailDesignRisks, params),
+    loader: ({ params, abortSignal }) =>
+      whenAnalysed(() => this.api.invoke$Response(getRailDesignRisks, params), abortSignal),
   });
   private readonly signalsInError = computed(
     () => new Set(loaded(this.railDesignRisks)?.risks.flatMap((risk) => risk.signalsInError)),
   );
   protected readonly pickedRailRisk = linkedSignal<unknown, RailDesignRiskResponse | null>({
-    source: this.railDesignRisks.value,
+    source: () => loaded(this.railDesignRisks),
     computation: () => null,
   });
   private readonly platformTooltipsOnTheRailLayer = computed(
@@ -329,10 +329,9 @@ export class MapPage {
 
   constructor() {
     afterNextRender(() => this.createMap());
-    const resized = new ResizeObserver(() => this.map?.invalidateSize());
-    afterNextRender(() => resized.observe(this.container().nativeElement));
+    const fitsAgainWhenTheShownPartResizes = new ResizeObserver(() => this.fitAgain());
     inject(DestroyRef).onDestroy(() => {
-      resized.disconnect();
+      fitsAgainWhenTheShownPartResizes.disconnect();
       if (this.map) removeMapWorkingAroundLeafletZoomTimer(this.map);
     });
 
@@ -349,11 +348,24 @@ export class MapPage {
     effect(() => this.holdToMapArt());
     effect(() => this.fitToHighlighted());
     effect(() => this.focusOnBuildable());
-    effect(() => {
-      this.sidebar.collapsed();
-      this.sidebar.sheet();
-      setTimeout(() => this.fitAgain());
-    });
+    afterRenderEffect(() => this.observeTheShownPart(fitsAgainWhenTheShownPartResizes));
+  }
+
+  private observeTheShownPart(observer: ResizeObserver): void {
+    this.sidebar.tabs();
+    this.sidebar.current();
+    this.sidebar.collapsed();
+    this.sidebar.sheet();
+    observer.disconnect();
+    const sidebar = document.querySelector('app-sidebar');
+    const frameAndWhatCoversIt = [
+      this.container().nativeElement,
+      sidebar,
+      sidebar?.querySelector('.tab'),
+    ];
+    frameAndWhatCoversIt
+      .filter((element) => element != null)
+      .forEach((element) => observer.observe(element));
   }
 
   private createMap(): void {
@@ -932,6 +944,12 @@ export class MapPage {
     if (!this.map) return;
     const covered = coveredBySidebar(this.container().nativeElement.getBoundingClientRect());
     this.lastZoomedTo = { bounds, margin, maxZoom };
+    this.endAFlingWithItsMoveendBeforeThePageZooms(this.map);
+    const leafletDropsANewViewWhileZooming = this.map._animatingZoom;
+    if (leafletDropsANewViewWhileZooming) {
+      this.map.once('moveend', () => this.fitAgain());
+      return;
+    }
     this.zoomStartedByThePage = true;
     this.map.fitBounds(bounds, {
       paddingTopLeft: [margin + covered.left, margin + covered.top],
@@ -940,8 +958,16 @@ export class MapPage {
     });
   }
 
+  private endAFlingWithItsMoveendBeforeThePageZooms(map: L.Map): void {
+    map._stop();
+  }
+
   private fitAgain(): void {
-    if (!this.map || !this.lastZoomedTo) return;
+    if (!this.map) return;
+    if (!this.lastZoomedTo) {
+      this.map.invalidateSize();
+      return;
+    }
     this.map.invalidateSize({ pan: false });
     const { bounds, margin, maxZoom } = this.lastZoomedTo;
     this.fitVisible(bounds, margin, maxZoom);

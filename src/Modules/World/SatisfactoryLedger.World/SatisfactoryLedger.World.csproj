@@ -12,6 +12,7 @@
   <ItemGroup>
     <ProjectReference Include="..\SatisfactoryLedger.World.Domain\SatisfactoryLedger.World.Domain.csproj" />
     <ProjectReference Include="..\SatisfactoryLedger.World.Contracts\SatisfactoryLedger.World.Contracts.csproj" />
+    <ProjectReference Include="..\SatisfactoryLedger.World.Results\SatisfactoryLedger.World.Results.csproj" />
     <!-- The module's own anti-corruption layer around the save-file library (ADR-0013). -->
     <ProjectReference Include="..\SatisfactoryLedger.World.SaveFile\SatisfactoryLedger.World.SaveFile.csproj" />
     <!-- Recipes come from the Catalog, through its contracts only (ADR-0003). -->

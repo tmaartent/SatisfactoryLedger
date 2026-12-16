@@ -2,6 +2,8 @@ namespace SatisfactoryLedger.World.Domain.Rails;
 
 public sealed record PointInMetres(double X, double Y, double Z)
 {
+    public const double CentimetresPerMetre = 100;
+
     public PointInMetres Negated() => new(-X, -Y, -Z);
 
     public double Dot(PointInMetres other) => (X * other.X) + (Y * other.Y) + (Z * other.Z);

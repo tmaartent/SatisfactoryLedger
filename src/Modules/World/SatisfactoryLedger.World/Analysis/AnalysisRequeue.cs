@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 
 using SatisfactoryLedger.World.Persistence;
 using SatisfactoryLedger.World.Contracts.Analysis;
+using SatisfactoryLedger.World.StoredResults;
 
 using Wolverine;
 
@@ -41,15 +42,23 @@ internal sealed partial class AnalysisRequeue(IServiceScopeFactory scopes, IHost
         }
     }
 
-    public static async Task<List<Guid>> ToAnalyseAsync(WorldDbContext db, CancellationToken cancellationToken) =>
-        await db.Snapshots.AsNoTracking()
+    public static async Task<List<Guid>> ToAnalyseAsync(WorldDbContext db, CancellationToken cancellationToken)
+    {
+        IQueryable<StoredSnapshot> toAnalyse = db.Snapshots
             .Where(snapshot => !db.Analyses.Any(analysis =>
-                analysis.SnapshotId == snapshot.Id && analysis.Status == AnalysisStatus.Ready && analysis.Version == AnalysisDocument.CurrentVersion))
+                analysis.SnapshotId == snapshot.Id && analysis.Status == AnalysisStatus.Ready && analysis.Version == AnalysisDocument.CurrentVersion));
+        foreach (ResultKind kind in ResultKinds.All)
+        {
+            toAnalyse = toAnalyse.Union(db.WithoutCurrent(kind));
+        }
+
+        return await toAnalyse.AsNoTracking()
             .OrderBy(snapshot => snapshot.ImportedAt)
             .Select(snapshot => snapshot.Id)
             .ToListAsync(cancellationToken);
+    }
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Asked for the analysis of {Count} snapshots without a current one")]
+    [LoggerMessage(Level = LogLevel.Information, Message = "Asked for the analysis of {Count} snapshots with an analysis or a result kind missing, failed or outdated")]
     private static partial void LogRequeued(ILogger logger, int count);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Couldn't ask for the analysis of the snapshots without a current one; they'll be asked for at the next start")]

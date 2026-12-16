@@ -42,5 +42,6 @@ An ADR records **one** significant decision: its context, the decision, and its 
 | [0034](0034-head-lift-estimated-to-show.md) | Head lift estimated, to show only | Proposed |
 | [0035](0035-an-eval-set-for-the-assistant.md) | An eval set for the Assistant, judged by code and by Claude Code | Accepted |
 | [0036](0036-no-comments-in-the-code.md) | No comments in the code, enforced by the build | Accepted |
+| [0037](0037-pipe-and-rail-results-worked-out-in-the-analysis-service-and-stored.md) | Pipe and rail results worked out in the analysis service, and stored | Accepted |
 
 *Proposed* ADRs are yours to decide. Read them, challenge them, then accept or change them before you start the step that needs them.

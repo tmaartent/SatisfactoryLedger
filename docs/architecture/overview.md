@@ -46,7 +46,7 @@ flowchart LR
     api -- "EF Core" --> db
     api -- "SnapshotImported<br/>(transactional outbox)" --> mq
     mq -- "SnapshotImported" --> analysis
-    analysis -- "GET flow network,<br/>PUT analysis<br/>(/internal/world)" --> api
+    analysis -- "GET flow network, rails document, pipe layout document,<br/>PUT analysis, rails, pipes<br/>(/internal/world)" --> api
     model -- "MCP over HTTP<br/>/mcp" --> mcp
     mcp -- "GET /api/v1" --> api
     browser -- "POST explanations<br/>/api/v1/assistant" --> assistant
@@ -62,7 +62,7 @@ flowchart LR
     apphost -. starts .-> mq
 ```
 
-- **Two deployable backends.** The API host composes all modules in-process. The **analysis service** runs a snapshot's flow simulation when the API says it was imported (ADR-0018). It owns no data: it fetches the flow network over HTTP and sends the analysis back.
+- **Two deployable backends.** The API host composes all modules in-process. The **analysis service** runs a snapshot's flow simulation when the API says it was imported (ADR-0018). It also works out the rails and the pipes (ADR-0037), each as a job of its own beside the simulation. It owns no data: it fetches the flow network, the rails document and the pipe layout document over HTTP and sends the analysis, the rails result and the pipe result back.
 - **The MCP server** (ADR-0029) gives a model tools to investigate a world. It's a client of the public API, like the web app, and only reads.
 - **The Assistant** (ADR-0030) explains a finding in words. It's an MCP client of that server: code calls the trace that fits, and a chat model (local on Ollama, or Claude with an API key) writes the explanation, whose numbers code checks against the facts.
 - **Messages stay small.** RabbitMQ carries only `SnapshotImported { SnapshotId }`; the documents (megabytes on a big world) go over HTTP (the *claim check* pattern). The API publishes through Wolverine's transactional outbox, so a snapshot and its message are stored together.

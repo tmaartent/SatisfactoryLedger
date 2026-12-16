@@ -1,5 +1,11 @@
-using SatisfactoryLedger.World.Simulation;
+using System.Diagnostics;
+using System.Net;
+
 using SatisfactoryLedger.World.Contracts.Analysis;
+using SatisfactoryLedger.World.Contracts.Pipes;
+using SatisfactoryLedger.World.Contracts.Rails;
+using SatisfactoryLedger.World.Results;
+using SatisfactoryLedger.World.Simulation;
 
 namespace SatisfactoryLedger.AnalysisService;
 
@@ -7,28 +13,84 @@ public static partial class SnapshotImportedHandler
 {
     public static async Task HandleAsync(SnapshotImported message, WorldClient world, ILogger<SnapshotImportedHandlerLog> logger, CancellationToken cancellationToken)
     {
-        FlowNetworkDocument? network = await world.GetFlowNetworkAsync(message.SnapshotId, cancellationToken);
-        if (network is null)
+        Guid id = message.SnapshotId;
+        await Task.WhenAll(
+            WorkOutAsync(
+                "analysis",
+                id,
+                () => world.GetFlowNetworkAsync(id, cancellationToken),
+                network => AnalysisDocument.Compute(network.ToNetwork()),
+                analysis => world.PutAnalysisAsync(id, new AnalysisResult(analysis.Duration, analysis.Result), cancellationToken),
+                world,
+                logger,
+                cancellationToken),
+            WorkOutAsync(
+                "rails",
+                id,
+                () => world.GetRailsDocumentAsync(id, cancellationToken),
+                RailsResult.Compute,
+                rails => world.PutRailsAsync(id, rails, cancellationToken),
+                world,
+                logger,
+                cancellationToken),
+            WorkOutAsync(
+                "pipes",
+                id,
+                () => world.GetPipeLayoutDocumentAsync(id, cancellationToken),
+                PipeResult.Compute,
+                pipes => world.PutPipesAsync(id, pipes, cancellationToken),
+                world,
+                logger,
+                cancellationToken));
+    }
+
+    private static async Task WorkOutAsync<TDocument, TResult>(
+        string kind,
+        Guid snapshotId,
+        Func<Task<TDocument?>> fetch,
+        Func<TDocument, TResult> compute,
+        Func<WorkedOut<TResult>, Task> store,
+        WorldClient world,
+        ILogger logger,
+        CancellationToken cancellationToken)
+        where TDocument : class
+    {
+        TDocument? document;
+        try
+        {
+            document = await fetch();
+        }
+        catch (Exception e) when (!IsPassing(e))
+        {
+            LogFailed(logger, e, kind, snapshotId);
+            await world.PutFailureAsync(snapshotId, kind, $"Its document couldn't be fetched from World: {e.Message}", cancellationToken);
+            return;
+        }
+
+        if (document is null)
         {
             return;
         }
 
-        AnalysisDocument analysis;
-        var watch = System.Diagnostics.Stopwatch.StartNew();
+        TResult result;
+        var watch = Stopwatch.StartNew();
         try
         {
-            analysis = AnalysisDocument.Compute(network.ToNetwork());
+            result = await Task.Run(() => compute(document));
         }
         catch (Exception e) when (e is not (OperationCanceledException or OutOfMemoryException))
         {
-            LogFailed(logger, e, message.SnapshotId);
-            await world.PutFailureAsync(message.SnapshotId, e.Message, cancellationToken);
+            LogFailed(logger, e, kind, snapshotId);
+            await world.PutFailureAsync(snapshotId, kind, e.Message, cancellationToken);
             return;
         }
 
-        await world.PutAnalysisAsync(message.SnapshotId, new AnalysisResult(watch.Elapsed, analysis), cancellationToken);
+        await store(new WorkedOut<TResult>(watch.Elapsed, result));
     }
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "The analysis of snapshot {SnapshotId} failed")]
-    private static partial void LogFailed(ILogger logger, Exception exception, Guid snapshotId);
+    private static bool IsPassing(Exception e) => e is OperationCanceledException or OutOfMemoryException
+        or HttpRequestException { StatusCode: null or HttpStatusCode.RequestTimeout or HttpStatusCode.TooManyRequests or HttpStatusCode.BadGateway or HttpStatusCode.ServiceUnavailable or HttpStatusCode.GatewayTimeout };
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "The {Kind} of snapshot {SnapshotId} failed")]
+    private static partial void LogFailed(ILogger logger, Exception exception, string kind, Guid snapshotId);
 }

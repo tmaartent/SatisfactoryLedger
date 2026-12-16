@@ -2,6 +2,7 @@ using SatisfactoryLedger.Catalog.Contracts;
 using SatisfactoryLedger.World.Analysis;
 using SatisfactoryLedger.World.Persistence;
 using SatisfactoryLedger.World.SaveFile;
+using SatisfactoryLedger.World.StoredResults;
 using SatisfactoryLedger.World.Contracts.Analysis;
 
 using Wolverine.EntityFrameworkCore;
@@ -31,6 +32,7 @@ internal sealed class ImportSaveHandler(IDbContextOutbox<WorldDbContext> outbox,
 
         outbox.DbContext.Snapshots.Add(snapshot);
         outbox.DbContext.Analyses.Add(StoredAnalysis.PendingFor(snapshot.Id));
+        outbox.DbContext.Results.AddRange(ResultKinds.All.Select(kind => StoredResult.PendingFor(snapshot.Id, kind)));
         await outbox.PublishAsync(new SnapshotImported(snapshot.Id));
         await outbox.SaveChangesAndFlushMessagesAsync(cancellationToken);
         return snapshot;

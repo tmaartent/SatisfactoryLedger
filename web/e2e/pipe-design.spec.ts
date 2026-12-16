@@ -1,6 +1,6 @@
 import { Locator, Page } from '@playwright/test';
 
-import { snapshot } from './api';
+import { pipes, snapshot } from './api';
 import recorded from './fixtures/api.json' with { type: 'json' };
 import {
   evidence,
@@ -9,6 +9,7 @@ import {
   noSidewaysScroll,
   pages,
   phone,
+  mapStoppedMoving,
   tabLiesOverPage,
   test,
   whole,
@@ -348,6 +349,132 @@ test.describe("a pipe's head lift status on the map (BR-A22)", () => {
     await page.goto(`${pages.pipes}?focus=${pipeId('Build_PipelineMK2_C_2147135140')}`);
     await expect(tooltip).toContainText('Head lift: 4 m short: fluid may not get across');
     await expect.poll(() => orangeAtTheFocus(page)).toBeGreaterThan(0);
+  });
+});
+
+test.describe('the pipes while the analysis service works them out (BR-A22, BR-A24)', () => {
+  const designRisks = new RegExp(`/api/v1/world/snapshots/${pipes}/design-risks$`);
+  const shortPipe = pipeId('Build_PipelineMK2_C_2147135140');
+
+  test('shows the map at once without head lifts, says so in the Pipe design tab, and adds both when they are ready', async ({
+    page,
+  }) => {
+    let ready = false;
+    const answers: Record<string, { body: unknown }> = recorded.answers;
+    const map: { conveyors: object[] } = JSON.parse(
+      JSON.stringify(answers[`GET /api/v1/world/snapshots/${pipes}/map`].body),
+    );
+    await page.route(designRisks, (route) =>
+      ready ? route.fallback() : route.fulfill({ status: 202, json: { status: 'pending' } }),
+    );
+    await page.route(new RegExp(`/api/v1/world/snapshots/${pipes}/map$`), (route) =>
+      ready
+        ? route.fallback()
+        : route.fulfill({
+            json: { ...map, conveyors: map.conveyors.map((c) => ({ ...c, headLift: null })) },
+          }),
+    );
+    await page.goto(`${pages.pipes}?focus=${shortPipe}`);
+
+    const tooltip = page.locator('.leaflet-tooltip').last();
+    await expect(tooltip).toContainText('Pipeline Mk.2');
+    await expect(tooltip).not.toContainText('Head lift');
+    expect(await orangeAtTheFocus(page)).toBe(0);
+    await open(page, 'Pipe design');
+    await expect(tab(page)).toContainText(
+      'The analysis service is working out the pipe design risks.',
+    );
+    await expect(tab(page).locator('mat-progress-bar')).toBeVisible();
+    await evidence(page, 'pipe-design-being-worked-out', tab(page));
+
+    ready = true;
+    await expect(tab(page).locator('details').first()).toBeVisible({ timeout: 10_000 });
+    await expect(tab(page).locator('mat-progress-bar')).toHaveCount(0);
+    await expect(kind(page, 'Short of head lift').locator('summary')).toContainText('· 10');
+    await expect(markers(page, 'Short of head lift')).toHaveCount(10);
+    await expect(tooltip).toContainText('Head lift: 4 m short', { timeout: 10_000 });
+    await mapStoppedMoving(page);
+    await evidence(page, 'pipe-design-worked-out', tab(page), page.locator('.map'));
+
+    await page.locator('app-sidebar nav.rail button[aria-label="Pipe design"]').click();
+    await expect.poll(() => orangeAtTheFocus(page), { timeout: 10_000 }).toBeGreaterThan(0);
+  });
+
+  test('adds the head lifts to a map that was still loading when the pipes became ready', async ({
+    page,
+  }) => {
+    let ready = false;
+    const answers: Record<string, { body: unknown }> = recorded.answers;
+    const map: { conveyors: object[] } = JSON.parse(
+      JSON.stringify(answers[`GET /api/v1/world/snapshots/${pipes}/map`].body),
+    );
+    const heldMaps: (() => Promise<void>)[] = [];
+    await page.route(designRisks, (route) =>
+      ready ? route.fallback() : route.fulfill({ status: 202, json: { status: 'pending' } }),
+    );
+    await page.route(new RegExp(`/api/v1/world/snapshots/${pipes}/map$`), async (route) => {
+      if (heldMaps.length > 0) {
+        await route.fallback();
+        return;
+      }
+      heldMaps.push(() =>
+        route.fulfill({
+          json: { ...map, conveyors: map.conveyors.map((c) => ({ ...c, headLift: null })) },
+        }),
+      );
+    });
+    const pending = page.waitForResponse((r) => designRisks.test(r.url()) && r.status() === 202);
+    await page.goto(`${pages.pipes}?focus=${shortPipe}`);
+    await pending;
+
+    ready = true;
+    await page.waitForResponse((r) => designRisks.test(r.url()) && r.status() === 200, {
+      timeout: 10_000,
+    });
+    await Promise.all(heldMaps.map((answer) => answer()));
+
+    await expect(page.locator('.leaflet-tooltip').last()).toContainText('Head lift: 4 m short', {
+      timeout: 10_000,
+    });
+  });
+
+  test('says in the Pipe design tab why the pipes could not be worked out, and still shows the map without head lifts', async ({
+    page,
+  }) => {
+    const reason = 'Response status code does not indicate success: 500 (Internal Server Error).';
+    const answers: Record<string, { body: unknown }> = recorded.answers;
+    const map: { conveyors: object[] } = JSON.parse(
+      JSON.stringify(answers[`GET /api/v1/world/snapshots/${pipes}/map`].body),
+    );
+    await page.route(designRisks, (route) =>
+      route.fulfill({
+        status: 500,
+        json: {
+          title: "The pipes of this snapshot couldn't be worked out",
+          status: 500,
+          detail: reason,
+          code: 'World.PipesFailed',
+        },
+      }),
+    );
+    await page.route(new RegExp(`/api/v1/world/snapshots/${pipes}/map$`), (route) =>
+      route.fulfill({
+        json: { ...map, conveyors: map.conveyors.map((c) => ({ ...c, headLift: null })) },
+      }),
+    );
+    await page.goto(pages.pipes);
+    await whole(page);
+
+    await expect(page.locator('app-map-page > mat-progress-bar')).toHaveCount(0);
+    await expect(
+      page.locator('.leaflet-overlay-pane path, .leaflet-overlay-pane canvas').first(),
+    ).toBeAttached();
+    await expect(page.locator('.leaflet-tooltip')).toHaveCount(0);
+    await open(page, 'Pipe design');
+    await expect(tab(page)).toContainText(`The design risks couldn't be worked out: ${reason}`);
+    await expect(markers(page)).toHaveCount(0);
+    await mapStoppedMoving(page);
+    await evidence(page, 'pipe-design-failed', tab(page));
   });
 });
 

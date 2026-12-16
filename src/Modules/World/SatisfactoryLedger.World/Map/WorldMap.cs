@@ -1,3 +1,4 @@
+using SatisfactoryLedger.World.Contracts.Pipes;
 using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.Snapshots;
 
@@ -5,12 +6,13 @@ namespace SatisfactoryLedger.World.Map;
 
 internal static class WorldMap
 {
-    public static WorldMapResponse For(SnapshotDocument snapshot)
+    public static WorldMapResponse For(SnapshotDocument snapshot, PipeResult? pipes)
     {
         Dictionary<string, ResourceNodeDocument> nodes = snapshot.ResourceNodes.ToDictionary(node => node.Name, StringComparer.Ordinal);
         List<BuildableDocument> placed = [.. snapshot.Buildables.Where(buildable => buildable.Position is not null)];
         IEnumerable<BuildableDocument> Having(BuildableDocumentRole role) => placed.Where(buildable => buildable.Role == role);
-        IReadOnlyDictionary<string, MapHeadLift> headLifts = PipeHeadLifts.Of(snapshot);
+        Dictionary<string, MapHeadLift> headLifts = (pipes?.HeadLifts ?? [])
+            .ToDictionary(lift => lift.Pipe, lift => new MapHeadLift(lift.Status, lift.Metres), StringComparer.Ordinal);
 
         return new WorldMapResponse(
             [

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.EntityFrameworkCore;
 
 using SatisfactoryLedger.World.Persistence;
 using SatisfactoryLedger.World.Contracts.Analysis;
@@ -19,8 +20,15 @@ internal static class InternalAnalysisEndpoints
         return world;
     }
 
-    private static async Task<Results<ContentHttpResult, NotFound>> GetFlowNetworkAsync(Guid id, WorldDbContext db, CancellationToken cancellationToken)
+    private static async Task<Results<ContentHttpResult, NoContent, NotFound>> GetFlowNetworkAsync(Guid id, WorldDbContext db, CancellationToken cancellationToken)
     {
+        if (await db.Analyses.AnyAsync(
+            analysis => analysis.SnapshotId == id && analysis.Status == AnalysisStatus.Ready && analysis.Version == AnalysisDocument.CurrentVersion,
+            cancellationToken))
+        {
+            return TypedResults.NoContent();
+        }
+
         var snapshot = await db.LoadSnapshotAsync(id, cancellationToken);
         return snapshot is null
             ? TypedResults.NotFound()

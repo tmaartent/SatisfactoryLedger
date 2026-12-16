@@ -1,4 +1,4 @@
-using SatisfactoryLedger.World.Domain.Pipes;
+using SatisfactoryLedger.World.Contracts.Pipes;
 using SatisfactoryLedger.World.Map;
 using SatisfactoryLedger.World.Snapshots;
 
@@ -8,7 +8,7 @@ namespace SatisfactoryLedger.World.Tests;
 
 public class WorldMapTests
 {
-    private static readonly WorldMapResponse Map = WorldMap.For(Document);
+    private static readonly WorldMapResponse Map = MapOf(Document);
 
     [Fact]
     public void Every_machine_is_on_the_map_where_it_stands()
@@ -24,7 +24,7 @@ public class WorldMapTests
     [Trait("Rule", "BR-W8")]
     public void A_generator_is_a_consumer_that_says_it_is_a_generator()
     {
-        WorldMapResponse map = WorldMap.For(WithGenerators);
+        WorldMapResponse map = MapOf(WithGenerators);
 
         Assert.True(Assert.Single(map.Consumers, consumer => consumer.Id == NuclearPlant).IsGenerator);
         Assert.DoesNotContain(map.Consumers, consumer => consumer.ClassName == "Build_ResourceSink_C" && consumer.IsGenerator);
@@ -101,7 +101,7 @@ public class WorldMapTests
             Items = [.. TestWorldSnapshot.Catalog.Items.Select(item => item.Id == "Desc_Water_C" ? item with { IsGas = true } : item)],
         };
 
-        WorldMapResponse map = WorldMap.For(Stored(waterAsGas));
+        WorldMapResponse map = MapOf(Stored(waterAsGas));
 
         Assert.Null(Assert.Single(map.Conveyors, conveyor => conveyor.Id == Id("Build_Pipeline_C_2147257932")).HeadLift);
     }
@@ -125,10 +125,12 @@ public class WorldMapTests
         Assert.All(PipesFedBy(packagingWater, TurbofuelPackager), pipe => Assert.Null(pipe.HeadLift));
     }
 
+    private static WorldMapResponse MapOf(SnapshotDocument snapshot) => WorldMap.For(snapshot, PipeTestWorld.ResultOf(snapshot));
+
     private static List<MapConveyor> PipesFedBy(SnapshotDocument snapshot, string machine)
     {
         HashSet<string> fed = [.. snapshot.Connections.Where(connection => connection.From == machine).Select(connection => connection.To)];
-        List<MapConveyor> pipes = [.. WorldMap.For(snapshot).Conveyors.Where(conveyor => conveyor.Kind == MapConveyorKind.Pipe && fed.Contains(conveyor.Id))];
+        List<MapConveyor> pipes = [.. MapOf(snapshot).Conveyors.Where(conveyor => conveyor.Kind == MapConveyorKind.Pipe && fed.Contains(conveyor.Id))];
         Assert.NotEmpty(pipes);
         return pipes;
     }

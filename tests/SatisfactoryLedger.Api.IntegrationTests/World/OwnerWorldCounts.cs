@@ -23,7 +23,7 @@ public sealed class OwnerWorldCounts(LedgerApiFactory api) : IAsyncLifetime
         await _client.ImportResourceNodesAsync();
         Snapshot snapshot = await _client.ImportSaveAsync(save);
 
-        JsonNode report = (await _client.GetFromJsonAsync<JsonNode>($"/api/v1/world/snapshots/{snapshot.Id}/design-risks", TestContext.Current.CancellationToken))!;
+        JsonNode report = await _client.GetWorkedOutAsync($"/api/v1/world/snapshots/{snapshot.Id}/design-risks");
 
         List<string> lines = [$"save {Path.GetFileName(save)}"];
         lines.AddRange(Counts(report));

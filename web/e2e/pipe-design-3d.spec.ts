@@ -255,7 +255,7 @@ test.describe('the Pipe design tab in the 3D view (BR-A24, BR-A25)', () => {
     await evidence(page, 'pipe-design-in-a-factory', tab(page));
   });
 
-  test("counts on a factory's tile the design risks its Pipe design tab lists, an unconnected one once the tab shows them, and opens the tab", async ({
+  test("says on a factory's tile and Pipe design tab while the design risks are worked out, then counts on the tile those its tab lists, an unconnected one once the tab shows them, and opens the tab", async ({
     page,
   }) => {
     const body = recordedDesignRisks();
@@ -263,11 +263,28 @@ test.describe('the Pipe design tab in the 3D view (BR-A24, BR-A25)', () => {
     const feedPipe = body.risks.find((risk) => risk.kind === 'feedPipeBelowTheInput')!;
     feedPipe.position = betweenTheSmelters;
     body.risks.push({ ...feedPipe, piece: `${feedPipe.piece}-unconnected`, unconnected: true });
-    await page.route(`**${designRisks}`, (route) => route.fulfill({ json: body }));
+    let ready = false;
+    await page.route(`**${designRisks}`, (route) =>
+      route.fulfill(ready ? { json: body } : { status: 202, json: { status: 'pending' } }),
+    );
     await page.goto(pages.factory);
     await expect(page.locator('h1')).toContainText('Iron Plates');
 
-    await expect(designRisksTile(page)).toContainText('1 design risk');
+    const pendingTile = page
+      .locator('app-findings-summary mat-card')
+      .filter({ hasText: 'design risks being worked out' });
+    await expect(pendingTile).toContainText('…');
+    await expect(pendingTile).not.toHaveAttribute('role', 'button');
+    await evidence(page, 'design-risks-being-worked-out', page.locator('app-findings-summary'));
+    await open(page, 'Pipe design');
+    await expect(page.locator('app-sidebar')).toContainText(
+      'The analysis service is working out the pipe design risks.',
+    );
+    await railButton(page, 'Pipe design').click();
+
+    ready = true;
+    await expect(designRisksTile(page)).toContainText('1 design risk', { timeout: 10_000 });
+    await expect(pendingTile).toHaveCount(0);
     await expect(designRisksTile(page)).toHaveCSS('border-style', 'solid');
     await evidence(page, 'design-risks-tile', page.locator('app-findings-summary'));
 
@@ -286,6 +303,34 @@ test.describe('the Pipe design tab in the 3D view (BR-A24, BR-A25)', () => {
     await row.locator('summary strong').click();
     await expect(row.locator('li', { hasText: '· unconnected' })).toHaveCount(1);
     await expect(designRisksTile(page)).toContainText('2 design risks');
+  });
+
+  test("says on a factory's tile and Pipe design tab that the design risks couldn't be worked out, and why", async ({
+    page,
+  }) => {
+    await page.route(`**${designRisks}`, (route) =>
+      route.fulfill({
+        status: 500,
+        json: {
+          title: "The pipes of this snapshot couldn't be worked out",
+          status: 500,
+          detail: 'A pipe ran uphill forever',
+          code: 'World.PipesFailed',
+        },
+      }),
+    );
+    await page.goto(pages.factory);
+    await expect(page.locator('h1')).toContainText('Iron Plates');
+
+    const failedTile = page
+      .locator('app-findings-summary mat-card')
+      .filter({ hasText: "design risks couldn't be worked out" });
+    await expect(failedTile).toContainText('?');
+    await expect(failedTile).not.toHaveAttribute('role', 'button');
+    await open(page, 'Pipe design');
+    await expect(page.locator('app-sidebar')).toContainText(
+      "The design risks couldn't be worked out: A pipe ran uphill forever",
+    );
   });
 
   test('lists a needless kind in the one list, last among the kinds found, lights it up in its calmer colour, frames its part on a click without leaving the tab (BR-A25)', async ({

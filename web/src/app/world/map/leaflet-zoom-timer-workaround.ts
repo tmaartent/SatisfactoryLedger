@@ -3,6 +3,7 @@ import * as L from 'leaflet';
 declare module 'leaflet' {
   interface Map {
     _animatingZoom: boolean;
+    _stop(): this;
   }
 }
 

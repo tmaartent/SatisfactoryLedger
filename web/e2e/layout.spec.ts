@@ -105,6 +105,7 @@ test.describe('the snapshot picker', () => {
     await expect(page.locator('.snapshot-list a.snapshot .name')).toHaveText([
       'Pipe Test World',
       'Development',
+      'Train Test World',
     ]);
   });
 

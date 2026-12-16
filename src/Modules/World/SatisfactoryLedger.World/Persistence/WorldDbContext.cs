@@ -17,6 +17,8 @@ internal sealed class WorldDbContext(DbContextOptions<WorldDbContext> options) :
 
     public DbSet<StoredAnalysis> Analyses => Set<StoredAnalysis>();
 
+    public DbSet<StoredResults.StoredResult> Results => Set<StoredResults.StoredResult>();
+
     public DbSet<Arrangement.StoredArrangement> Arrangements => Set<Arrangement.StoredArrangement>();
 
     public static DbContextOptionsBuilder Configure(DbContextOptionsBuilder options, string? connectionString)

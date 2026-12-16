@@ -1,7 +1,10 @@
 using SatisfactoryLedger.World.Domain.Rails;
 using SatisfactoryLedger.World.Rails;
+using SatisfactoryLedger.World.Results;
 using SatisfactoryLedger.World.SaveFile;
 using SatisfactoryLedger.World.Snapshots;
+
+using Wire = SatisfactoryLedger.World.Contracts.Rails;
 
 namespace SatisfactoryLedger.World.Tests;
 
@@ -20,7 +23,7 @@ internal static class RailTestWorld
     private static readonly Lazy<SnapshotDocument> LazyDocument =
         new(() => SnapshotDocument.FromJson(SnapshotDocument.Create(LazySaved.Value, TestWorldSnapshot.Catalog).ToJson()));
 
-    private static readonly Lazy<RailLayout> LazyLayout = new(() => SnapshotRails.LayoutOf(Document.Rails!));
+    private static readonly Lazy<RailLayout> LazyLayout = new(() => DocumentToLayout.LayoutOf(Wire.RailsDocument.From(Document).Layout!));
 
     public static SavedWorld Saved => LazySaved.Value;
 

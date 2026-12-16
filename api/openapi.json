@@ -1289,7 +1289,7 @@
           "World"
         ],
         "summary": "What the world map draws of a snapshot: its machines and providers, where they stand",
-        "description": "Positions are in the game's units (centimetres). How each machine runs comes from the snapshot's analysis.",
+        "description": "Positions are in the game's units (centimetres). How each machine runs comes from the snapshot's analysis. A pipe's head lift comes from the pipes worked out in the background after the import (ADR-0037): the map answers without head lifts until they're ready, so ask for the design risks to know when they are.",
         "operationId": "GetWorldMap",
         "parameters": [
           {
@@ -1325,7 +1325,7 @@
           "World"
         ],
         "summary": "What the Pipeline Manual advises against in a snapshot's pipe networks, whether or not it fails now",
-        "description": "Design risks, not findings: each kind with a title, a summary of the manual's advice and its pages. Positions are in metres. A risk on a network with no machine or extractor on it is unconnected.",
+        "description": "Design risks, not findings: each kind with a title, a summary of the manual's advice and its pages. Positions are in metres. A risk on a network with no machine or extractor on it is unconnected. Worked out in the background after the import with the head lifts and stored (ADR-0037): 202 with status pending until they're ready, a problem with the reason when they failed.",
         "operationId": "GetDesignRisks",
         "parameters": [
           {
@@ -1349,8 +1349,28 @@
               }
             }
           },
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisPendingResponse"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not Found"
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -1361,7 +1381,7 @@
           "World"
         ],
         "summary": "A snapshot's rail layout, as the world map draws it",
-        "description": "Every track with its curve, its length, the rail network and the block it belongs to and whether that is a path block, every signal with its kind, where it stands and the way it faces, every train station with its name and its platforms in their row, every buffer stop with the way the track end it closes runs out, every switch, and every train with its vehicles, its timetable stops, its route predicted leg by leg (the tracks and blocks in order), the legs it has no route for, with why, and its risks with their count, and every train risk kind with its title, summary, source and order, and whether it was checked, worked out on request from the stored snapshot. A snapshot read before trains were read answers every train risk kind not checked, with why. Positions and tangents are in metres. A snapshot imported before rails were read doesn't hold the rails, and answers so with no tracks and nothing on them.",
+        "description": "Every track with its curve, its length, the rail network and the block it belongs to and whether that is a path block, every signal with its kind, where it stands and the way it faces, every train station with its name and its platforms in their row, every buffer stop with the way the track end it closes runs out, every switch, and every train with its vehicles, its timetable stops, its route predicted leg by leg (the tracks and blocks in order), the legs it has no route for, with why, and its risks with their count, and every train risk kind with its title, summary, source and order, and whether it was checked. Worked out in the background after the import and stored (ADR-0037): 202 with status pending until the rails are ready, a problem with the reason when they failed. A snapshot read before trains were read answers every train risk kind not checked, with why. Positions and tangents are in metres. A snapshot imported before rails were read doesn't hold the rails, and answers so with no tracks and nothing on them.",
         "operationId": "GetRails",
         "parameters": [
           {
@@ -1385,8 +1405,28 @@
               }
             }
           },
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisPendingResponse"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not Found"
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -1397,7 +1437,7 @@
           "World"
         ],
         "summary": "What will fail or is needless in a snapshot's rail networks, found from the layout alone",
-        "description": "Rail design risks, not findings: each kind with a title, a one-line summary, its source (the game's error or the wiki page) and its order (stops trains, can lock or collide, minor), listed in that order, with how many there are. Each risk says where it sits (a track end, a signal, a block or a stretch), the tracks to highlight, its numbers, its place in metres and whether its rail network is unused. Worked out on request from the stored snapshot. A snapshot imported before rails were read answers every kind not checked, with why.",
+        "description": "Rail design risks, not findings: each kind with a title, a one-line summary, its source (the game's error or the wiki page) and its order (stops trains, can lock or collide, minor), listed in that order, with how many there are. Each risk says where it sits (a track end, a signal, a block or a stretch), the tracks to highlight, its numbers, its place in metres and whether its rail network is unused. Worked out in the background after the import with the rails and stored (ADR-0037): 202 with status pending until they're ready, a problem with the reason when they failed. A snapshot imported before rails were read answers every kind not checked, with why.",
         "operationId": "GetRailDesignRisks",
         "parameters": [
           {
@@ -1421,8 +1461,28 @@
               }
             }
           },
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisPendingResponse"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not Found"
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
