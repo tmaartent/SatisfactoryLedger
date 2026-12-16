@@ -19,8 +19,8 @@ public sealed record TrainStanding(
             .GroupBy(held => (held.Standing.Signal.Id, held.Standing.RoomMetres))
             .Select(atOneSignal =>
             {
-                TrainStanding standing = atOneSignal.First().Standing;
                 List<Train> trains = [.. atOneSignal.Select(held => held.Train).Distinct().OrderByDescending(train => train.LengthMetres)];
+                TrainStanding standing = atOneSignal.First(held => held.Train == trains[0]).Standing;
                 bool oneLeg = atOneSignal.All(held => held.Standing.From == standing.From && held.Standing.To == standing.To);
                 return new TrainRisk(
                     kind,
@@ -31,6 +31,6 @@ public sealed record TrainStanding(
                     standing.Signal.Id,
                     [.. standing.Room.Select(track => track.Id)],
                     [new DesignRiskNumber("train length", Metres: trains[0].LengthMetres), new DesignRiskNumber("room", Metres: standing.RoomMetres)],
-                    standing.Place);
+                    standing.Place) { Standing = standing };
             });
 }

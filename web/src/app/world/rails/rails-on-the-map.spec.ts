@@ -138,6 +138,16 @@ const trainRisk: TrainRiskResponse = {
   heldUp: [],
   from: null,
   to: null,
+  standing: {
+    signal: 'entry',
+    room: 20,
+    stands: [{ track: 'main', from: 10, to: 50 }],
+    tail: [],
+    vehicles: [
+      { id: 'l1', kind: 'locomotive', facesBackwards: false },
+      { id: 'w1', kind: 'freightWagon', facesBackwards: false },
+    ],
+  },
 };
 
 const coalExpress: TrainResponse = {
@@ -161,19 +171,6 @@ const coalExpress: TrainResponse = {
   unpredictableLegs: [],
   risks: [trainRisk],
   riskCount: 1,
-  afterPathBlocks: [
-    {
-      signal: 'entry',
-      room: 20,
-      stands: [{ track: 'main', from: 10, to: 50 }],
-      tail: [],
-      vehicles: [
-        { id: 'l1', kind: 'locomotive', facesBackwards: false },
-        { id: 'w1', kind: 'freightWagon', facesBackwards: false },
-      ],
-    },
-  ],
-  inPassingLanes: [],
 };
 
 const withATrain: RailsResponse = { ...withASideTrack, trains: [coalExpress] };
@@ -267,7 +264,7 @@ describe('a chosen train on the map', () => {
     expect(fits[0].bounds.getEast()).toBe(50);
   });
 
-  it("highlights a picked train risk while the Trains tab is open, the train standing where it doesn't fit", async () => {
+  it('highlights a picked train risk while the Trains tab is open, drawing the standing the risk carries', async () => {
     const { onTheMap, element, openTab, fits, settled } = await onAMap(withATrain);
 
     openTab.set('trains');
