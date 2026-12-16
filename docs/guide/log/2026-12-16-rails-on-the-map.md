@@ -41,3 +41,5 @@ Slice 4 of the spec *Deepening the rail modules* (#343), ticket #348; card 4's r
 ## Checks
 
 `check.sh spec` on the module spec (12) and the map page spec (73); `check.sh web` ok. `check.sh e2e`: every rail, rail design and pipe design page test passed; one failure, `define.spec.ts:74` on the tablet, a 3D page whose WebGL context came back null (`gl.getShaderPrecisionFormat`) in its `beforeEach`. Run alone twelve times (`--repeat-each=12 --workers=6`) it never failed: the machine short of WebGL contexts, not this change, which touches no 3D page.
+
+After merging the integration branch (backend only: cards 1, 2 and 5): `check.sh web` ok, `check.sh e2e` ok (388 passed, 48 skipped).
