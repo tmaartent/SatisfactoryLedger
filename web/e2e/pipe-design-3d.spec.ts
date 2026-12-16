@@ -327,7 +327,6 @@ test.describe('the Pipe design tab in the 3D view (BR-A24, BR-A25)', () => {
       .filter({ hasText: "design risks couldn't be worked out" });
     await expect(failedTile).toContainText('?');
     await expect(failedTile).not.toHaveAttribute('role', 'button');
-    await evidence(page, 'design-risks-failed', page.locator('app-findings-summary'));
     await open(page, 'Pipe design');
     await expect(page.locator('app-sidebar')).toContainText(
       "The design risks couldn't be worked out: A pipe ran uphill forever",

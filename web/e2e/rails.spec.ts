@@ -879,7 +879,6 @@ test.describe('the rail layer on the world map', () => {
       "The analysis service is working out the trains' routes and risks.",
     );
     await expect(trains.locator('mat-progress-bar')).toBeVisible();
-    await evidence(page, 'rails-being-worked-out', trains);
     await page.locator('app-sidebar nav.rail button[aria-label="Rail design"]').click();
     await expect(page.locator('section.rail-design')).toContainText(
       'The analysis service is working out the rail design risks.',
