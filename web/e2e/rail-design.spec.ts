@@ -12,8 +12,7 @@ import {
   test,
   whole,
 } from './test';
-
-const LeafletZoomAnimation = 300;
+import { stoppedMoving } from './map';
 
 const tab = (page: Page) => page.locator('section.rail-design');
 
@@ -45,15 +44,6 @@ async function withItsSignalOnNoTrackReadBeforeSignalsWerePlaced(page: Page): Pr
   const risks = recordedRisks();
   risks.risks.find((risk) => risk.kind === 'signalOnNoTrack')!.position = null;
   await page.route(`**${risksPath}`, (route) => route.fulfill({ json: risks }));
-}
-
-async function stoppedMoving(page: Page): Promise<void> {
-  const place = page.locator('.picked-risk-place');
-  await expect(async () => {
-    const before = await place.boundingBox();
-    await page.waitForTimeout(LeafletZoomAnimation);
-    expect(await place.boundingBox()).toEqual(before);
-  }).toPass();
 }
 
 test.describe('the Rail design tab (BR-A26)', () => {
@@ -140,7 +130,7 @@ test.describe('the Rail design tab (BR-A26)', () => {
     await expect(page.locator('.picked-risk')).toHaveCount(4);
     await expect(page.locator('.picked-signal polygon')).toHaveCount(2);
     await expect(page.locator('.picked-signal polygon').first()).toHaveAttribute('fill', '#ffeb3b');
-    await stoppedMoving(page);
+    await stoppedMoving(page, page.locator('.picked-risk-place'));
     await evidence(page, 'junction-signals', page.locator('.map'));
 
     const ring = kind(page, 'Ring of blocks');
@@ -177,7 +167,7 @@ test.describe('the Rail design tab (BR-A26)', () => {
     await expect(stationInAPathBlock.locator('li')).toHaveText([/Block at 2,664, -1,952 · unused/]);
     await stationInAPathBlock.locator('li button').click();
     await expect(page.locator('.picked-risk')).toHaveCount(5);
-    await stoppedMoving(page);
+    await stoppedMoving(page, page.locator('.picked-risk-place'));
     const inError = page.locator('.signal.path-signal.in-error');
     await expect(inError).not.toHaveCount(0);
     await expect(inError.first().locator('polygon')).toHaveAttribute('fill', '#e53935');

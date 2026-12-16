@@ -9,11 +9,11 @@ import {
   noSidewaysScroll,
   pages,
   phone,
-  mapStoppedMoving,
   tabLiesOverPage,
   test,
   whole,
 } from './test';
+import { mapStoppedMoving } from './map';
 
 const pumpWithoutPower = 'Persistent_Level:PersistentLevel.Build_PipelinePump_C_2147177183';
 

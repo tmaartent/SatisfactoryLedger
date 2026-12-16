@@ -19,12 +19,14 @@ A changed feature gets its test updated, keeping its shot's name.
 - Pass `evidence()` the elements that show the feature: `evidence(page, 'kind-folds', tab(page))`, `evidence(page, 'risk-popup', page.locator('.leaflet-popup'))`. The shot stays the whole screen; only the comparison looks inside their boxes, so a change in a panel isn't drowned by the map. Without them the whole screen is compared.
 - Every project (Android, iPhone, tablet, desktop) runs the test and saves its own shot. Gate a step with `phone(page)`, `touch(page)` or `tabLiesOverPage(page)` when it exists on some devices only; a skipped project shows as "–" in the table. A phone layout needs no shot of its own: the phone columns of the other shots already show it.
 - Show rails and pipes on the **test worlds**' recorded answers in `web/e2e/fixtures/api.json` (`rails` for the Rail Test World and `pipes` for the Pipe Test World, in `web/e2e/api.ts`): the shot then shows what the owner built by sign. A state a fresh import never produces (pending, failed) is a route in the test, its body valid against the contract and a failure's reason a real error message (`Response status code does not indicate success: 500 (Internal Server Error).`), never an invented finding.
+- **Recording anew** (a test world's save changed, or an answer's shape): `scripts/agent/record-e2e.sh` against this worktree's AppHost (skill `apphost`) imports the worlds, records, and names the answers that changed. A test world built by sign is checked against the game with `scripts/agent/save-trains.sh` (its trains beside their nearest signs); a save is only read, so a name or a train is changed by the owner in the game.
+- Map helpers for a test (`mapStoppedMoving`, `panUntilOutOfView`, `clearOfTheLegendAndTheFocus`, `zoomIn`, …) are in `web/e2e/map.ts`.
 - Any other state the recorded answers can't show: edit the answer in `api.json` so it stays valid against the contract, and name that in the step log.
 - Prior art: `web/e2e/layout.spec.ts`.
 
 ## The PR's evidence
 
-1. `scripts/agent/check.sh e2e` takes the screenshots, after clearing old ones.
+1. `scripts/agent/check.sh e2e` takes the screenshots, after clearing old ones, and names any near-duplicate pair among this branch's (`evidence-alike`): merge each into one `evidence()` call before going on.
 2. Open each new or changed shot with `Read`, on desktop and one phone. Done when each shows the view its name says, in a state the app can really be in, as the owner would read it: not zoomed into a corner, no leftover tooltip, the feature in view.
-3. `scripts/agent/pr-evidence.sh <pr>` refuses near-duplicate shots (merge each pair it names into one `evidence()` call, then run the e2e again), then publishes the screenshots whose `evidence()` call the PR adds, and prints a table with a column per device. For a changed view whose test already existed, add its name after the PR number.
+3. `scripts/agent/pr-evidence.sh <pr>` refuses near-duplicate shots as step 1 does (with any names given added), then publishes the screenshots whose `evidence()` call the PR adds, and prints a table with a column per device. For a changed view whose test already existed, add its name after the PR number.
 4. Put the table in the PR's **Evidence** section as the After.
