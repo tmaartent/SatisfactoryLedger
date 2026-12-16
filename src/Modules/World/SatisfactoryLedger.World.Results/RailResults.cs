@@ -43,6 +43,9 @@ public static class RailResults
                 ? TrainRiskKinds.Ranking.NotChecked<TrainRisk>(TrainRiskKinds.NotCheckedWithoutTrains)
                 : TrainRisks.Find(layout);
             RailRiskReport<RailDesignRiskKind, RailDesignRisk> designRisks = RailDesignRisks.Find(layout);
+            ILookup<BuildableId, int> risksOf = risks.Risks
+                .SelectMany((risk, index) => risk.Trains.Select(train => (Train: train, Index: index)))
+                .ToLookup(entry => entry.Train, entry => entry.Index);
             Dictionary<BuildableId, int> networkOf = layout.Networks
                 .SelectMany((network, number) => network.Tracks.Select(track => (track.Id, number)))
                 .ToDictionary(entry => entry.Id, entry => entry.number);
@@ -118,7 +121,9 @@ public static class RailResults
                                     leg.From is null ? null : StopAt(leg.From),
                                     leg.To is null ? null : StopAt(leg.To),
                                     leg.Why.As<Wire.LegProblem>())),
-                            ])),
+                            ],
+                            [.. risksOf[train.Train.Id]],
+                            risksOf[train.Train.Id].Count())),
                 ],
                 Stored(risks),
                 Stored(designRisks));

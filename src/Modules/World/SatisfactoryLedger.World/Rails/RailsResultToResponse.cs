@@ -44,7 +44,7 @@ internal static class RailsResultToResponse
                 [.. rails.BufferStops.Select(stop => new BufferStopResponse(stop.Id, PositionOf(stop.At), PositionOf(stop.Towards)))],
                 [.. rails.Switches.Select(junction => new SwitchResponse(PositionOf(junction.At), junction.Tracks))],
                 [
-                    .. rails.Trains.Select(train => TrainOf(train, RisksOf(rails, train))),
+                    .. rails.Trains.Select(train => TrainOf(train, rails.TrainRisks.Risks)),
                 ],
                 [.. rails.TrainRisks.Kinds.Select(KindOf)],
                 rails.TrainRisks.NotCheckedBecause);
@@ -56,10 +56,7 @@ internal static class RailsResultToResponse
         where TOrder : struct, Enum =>
         new(kind.Kind, kind.Title, kind.Summary, kind.Source, kind.SourceUrl, kind.Order, kind.Count);
 
-    private static List<TrainRiskResponse> RisksOf(Wire.RailsResult rails, Wire.TrainResult train) =>
-        [.. rails.TrainRisks.Risks.Where(risk => risk.Trains.Contains(train.Id)).Select(RiskOf)];
-
-    private static TrainResponse TrainOf(Wire.TrainResult train, List<TrainRiskResponse> risks) => new(
+    private static TrainResponse TrainOf(Wire.TrainResult train, IReadOnlyList<Wire.TrainRiskResult> risks) => new(
         train.Id,
         train.Name,
         train.Length,
@@ -73,8 +70,8 @@ internal static class RailsResultToResponse
                 leg.To is null ? null : StopOf(leg.To),
                 leg.Why.As<LegProblem>())),
         ],
-        risks,
-        risks.Count);
+        [.. train.RiskIndexes.Select(index => RiskOf(risks[index]))],
+        train.RiskCount);
 
     private static TrainRiskResponse RiskOf(Wire.TrainRiskResult risk) => new(
         risk.Kind,
