@@ -185,8 +185,6 @@ test.describe('the Rail design tab (BR-A26)', () => {
     if (phone(page)) await noSidewaysScroll(page);
     await evidence(page, 'rail-design-tab', tab(page), page.locator('.map'));
 
-    await deadEnd.locator('summary strong').click();
-    await evidence(page, 'rail-design-unused', tab(page));
     await unused.locator('input').uncheck();
     await expect(deadEnd.locator('li')).toHaveCount(13);
 
