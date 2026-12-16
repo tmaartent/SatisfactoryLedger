@@ -381,7 +381,7 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
     ]);
   });
 
-  it("names a wait cycle's blocks and trains", async () => {
+  it('places a wait cycle at its blocks, with every number it carries', async () => {
     const { pick, host, fixture, element } = await render();
     const waitCycle: TrainRiskResponse = {
       kind: 'waitCycle',
@@ -393,8 +393,8 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
       tracks: ['t3', 't4'],
       position: { x: 1200.4, y: -350, z: 0 },
       numbers: [
-        { name: 'blocks', unit: 'pieces', value: 2 },
-        { name: 'trains', unit: 'pieces', value: 2 },
+        { name: 'blocks', unit: null, value: 2 },
+        { name: 'trains', unit: null, value: 2 },
       ],
       heldUp: [],
     };
@@ -408,7 +408,7 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
     await pick('Ore Run');
 
     expect(element.querySelectorAll('.risks li')[2].textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      'Wait cycle · 2 blocks at 1,200, -350 · trains: Coal Express, Ore Run',
+      'Wait cycle · Blocks at 1,200, -350 · 2 blocks · 2 trains · trains: Coal Express, Ore Run',
     );
   });
 
@@ -436,6 +436,9 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
       'Train station at 1,200, -350',
       'Train station at 1,200, -350',
     ]);
+    expect(element.querySelector('.risks')?.textContent).toContain(
+      'Train station, place not known (on no track the save still holds)',
+    );
     places[1].click();
     await fixture.whenStable();
 

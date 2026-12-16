@@ -77,7 +77,7 @@ public class RailTestWorldTrainRisksTests
         TrainRiskResponse[] cycles = [.. TrainsOn(sign).SelectMany(RisksOf).Where(risk => risk.Kind == Wire.TrainRiskKind.WaitCycle)];
 
         Assert.NotEmpty(cycles);
-        Assert.All(cycles, cycle => Assert.Equal([("blocks", cycleSize), ("trains", cycleSize)], cycle.Numbers.Select(number => (number.Name, (int)number.Value))));
+        Assert.All(cycles, cycle => Assert.Equal([("blocks", cycleSize, (string?)null), ("trains", cycleSize, null)], cycle.Numbers.Select(number => (number.Name, (int)number.Value, number.Unit))));
         Assert.All(cycles, cycle => Assert.Equal(cycleSize, cycle.Trains.Count));
     }
 

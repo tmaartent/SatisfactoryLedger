@@ -11,10 +11,10 @@ import {
   DesignRiskNames,
   kindGroups,
   machineSummary,
-  numberText,
   pipeDesignLooks,
   placementTexts,
 } from './design-risk-list';
+import { numberText } from '../risk-number';
 
 @Component({
   imports: [NgTemplateOutlet, RouterLink],

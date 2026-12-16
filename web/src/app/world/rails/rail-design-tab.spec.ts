@@ -125,7 +125,7 @@ describe('the Rail design tab (BR-A26)', () => {
     );
   });
 
-  it('names a ring by its blocks, counts in words and a train with no name an unnamed train', () => {
+  it('names a ring by its site, its counts count first, and a train with no name an unnamed train', () => {
     const ring: RailDesignRiskKindResponse = {
       ...deadEnd,
       kind: 'ringOfBlocks',
@@ -138,8 +138,8 @@ describe('the Rail design tab (BR-A26)', () => {
           kind: 'ringOfBlocks',
           site: 'stretch',
           numbers: [
-            { name: 'blocks', value: 4, unit: 'pieces' },
-            { name: 'trains', value: 1, unit: 'piece' },
+            { name: 'blocks', value: 4, unit: null },
+            { name: 'train', value: 1, unit: null },
           ],
           trains: ['', 'Coal Express'],
         }),
@@ -147,9 +147,7 @@ describe('the Rail design tab (BR-A26)', () => {
       kinds: [ring],
     });
 
-    expect(element.querySelector('li button strong')?.textContent).toBe(
-      'Ring of 4 blocks at 120, -8',
-    );
+    expect(element.querySelector('li button strong')?.textContent).toBe('Stretch at 120, -8');
     expect(
       element.querySelector('li button .numbers')?.textContent?.replace(/\s+/g, ' ').trim(),
     ).toBe('4 blocks · 1 train');

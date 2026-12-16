@@ -4,7 +4,8 @@ import { RailDesignRiskKind } from '../../api/models/rail-design-risk-kind';
 import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
 import { RailRiskSite } from '../../api/models/rail-risk-site';
-import { DesignRiskNumber } from '../../api/models/design-risk-number';
+import { numberText } from '../risk-number';
+import { place } from './place';
 import { railDesignListing } from './rail-design-listing';
 import { trainName } from './train-name';
 
@@ -50,22 +51,10 @@ export class RailDesignTab {
     return railDesignColours[kind];
   }
 
-  protected place(risk: RailDesignRiskResponse): string {
-    const blocks = risk.numbers.find((number) => number.name === 'blocks')?.value;
-    const site =
-      risk.kind === 'ringOfBlocks' && blocks !== undefined
-        ? `Ring of ${blocks} blocks`
-        : siteTitles[risk.site];
-    if (!risk.position) return `${site}, place not known (on no track the save still holds)`;
-    const at = (metres: number) => Math.round(metres).toLocaleString('en-US');
-    return `${site} at ${at(risk.position.x)}, ${at(risk.position.y)}`;
-  }
+  protected readonly numberText = numberText;
 
-  protected numberText(number: DesignRiskNumber): string {
-    const value = number.value.toLocaleString('en-US', { maximumFractionDigits: 1 });
-    if (number.unit === 'piece') return `${value} ${number.name.replace(/s$/, '')}`;
-    if (number.unit === 'pieces') return `${value} ${number.name}`;
-    return `${number.name}: ${value} ${number.unit}`;
+  protected place(risk: RailDesignRiskResponse): string {
+    return place(siteTitles[risk.site], risk.position);
   }
 
   protected trainNames(risk: RailDesignRiskResponse): string {

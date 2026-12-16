@@ -30,7 +30,7 @@ internal static class StructuralDeadlocks
                 first.Id,
                 [.. stretch.Select(track => track.Id)],
                 layout.FacingOf(first)!.At,
-                [new DesignRiskNumber("blocks", Count: blocks), new DesignRiskNumber("length", Metres: stretch.Sum(track => track.LengthMetres))]);
+                [DesignRiskNumber.Counted(blocks, "block", "blocks"), new DesignRiskNumber("length", Metres: stretch.Sum(track => track.LengthMetres))]);
         }
     }
 
@@ -66,7 +66,7 @@ internal static class StructuralDeadlocks
                 first.Id,
                 [.. blocks.SelectMany(block => block.Tracks).Select(track => track.Id).Distinct()],
                 layout.FacingOf(first)!.At,
-                [new DesignRiskNumber("blocks", Count: stoppable.Count), new DesignRiskNumber("trains", Count: trains.Count)]) with
+                [DesignRiskNumber.Counted(stoppable.Count, "block", "blocks"), DesignRiskNumber.Counted(trains.Count, "train", "trains")]) with
             {
                 Trains = trains,
             };

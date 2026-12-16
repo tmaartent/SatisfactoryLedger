@@ -43,7 +43,7 @@ public static class PipeResults
         return number switch
         {
             { PerMinute: { } rate } => new DesignRiskNumberDocument(number.Name, rate.ToDouble(), "m³/min"),
-            { Count: { } count } => new DesignRiskNumberDocument(number.Name, count, count == 1 ? "piece" : "pieces"),
+            { Count: { } count } => new DesignRiskNumberDocument(number.Name, count, null),
             { Metres: { } metres } => new DesignRiskNumberDocument(number.Name, Math.Round(metres, MetreDecimals), "m"),
             _ => throw new ArgumentOutOfRangeException(nameof(number), number, "A number with neither a rate nor a count."),
         };

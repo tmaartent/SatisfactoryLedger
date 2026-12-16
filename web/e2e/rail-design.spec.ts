@@ -47,7 +47,7 @@ async function withItsSignalOnNoTrackReadBeforeSignalsWerePlaced(page: Page): Pr
 }
 
 test.describe('the Rail design tab (BR-A26)', () => {
-  test("lists the rail design risks in order, the minor kind last, with a count per kind and no chips above them, folds a kind open, highlights the picked risk's block on the map, names a dead-end station's trains, highlights every track of a two-way stretch and of a ring of blocks, draws the entry block signals of a junction yellow and links its wiki source, and offers the unused toggle only when it hides something, off on each visit, where a signal in error is drawn red only while its risk is listed and hiding a picked risk lets go of it", async ({
+  test("lists the rail design risks in order, the minor kind last, with a count per kind and no chips above them, folds a kind open, highlights the picked risk's block on the map, names a dead-end station's trains, writes counts count first and measures with their unit, highlights every track of a two-way stretch and of a ring of blocks, draws the entry block signals of a junction yellow and links its wiki source, and offers the unused toggle only when it hides something, off on each visit, where a signal in error is drawn red only while its risk is listed and hiding a picked risk lets go of it", async ({
     page,
   }) => {
     await page.goto(pages.rails);
@@ -138,13 +138,15 @@ test.describe('the Rail design tab (BR-A26)', () => {
     await expect(ring.locator('.about').first()).toContainText(
       'each one waits for the block ahead to clear',
     );
-    await expect(ring.locator('li strong')).toHaveText('Ring of 3 blocks at 2,830, -1,896');
+    await expect(ring.locator('li strong')).toHaveText('Stretch at 2,830, -1,896');
     await expect(ring.locator('li .numbers')).toHaveText('3 blocks · 3 trains');
     await expect(ring.locator('li .trains')).toHaveText(
       'trains: A15 Wrong 1, A15 Wrong 2, A15 Wrong 3',
     );
     await ring.locator('li button').click();
     await expect(page.locator('.picked-risk')).toHaveCount(9);
+    await expect(ring.locator('li button')).toBeInViewport();
+    await evidence(page, 'rail-design-numbers', tab(page));
 
     const unused = tab(page).locator('label.unused');
     await expect(unused).toHaveText(/Show 27 more on unused rail networks/);
@@ -180,7 +182,7 @@ test.describe('the Rail design tab (BR-A26)', () => {
     await expect(page.locator('.picked-risk')).toHaveCount(0);
     await expect(page.locator('.signal.in-error')).toHaveCount(0);
     await expect(page.locator('.signal.path-signal').first()).toBeAttached();
-    await evidence(page, 'rail-design-unused-hidden', page.locator('.map'));
+    await evidence(page, 'rail-design-unused-hidden', tab(page), page.locator('.map'));
 
     await unused.locator('input').check();
     await page.goto(pages.rails);

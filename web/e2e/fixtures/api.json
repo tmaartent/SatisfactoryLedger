@@ -1,8 +1,8 @@
 {
-  "snapshot": "01a2807f-f9cd-7850-ac9d-8522e94316e6",
-  "pipes": "01a28080-08d2-7a1e-8084-197e19d75735",
-  "rails": "01a2807f-f1dd-7959-81a4-7bcc596c9ebc",
-  "factory": "01a28080-7f6d-7ece-a757-3755867d7704",
+  "snapshot": "01a280ad-8bfa-74d5-a551-1047b02a489e",
+  "pipes": "01a280ad-8fa0-75cd-b87d-dd6580f3fed4",
+  "rails": "01a280ad-884e-7587-9bb5-535ade3a2d36",
+  "factory": "01a280ad-c7fa-7501-956c-b1d95f721370",
   "answers": {
     "GET /api/v1/catalog/buildables": {
       "status": 200,
@@ -15483,11 +15483,11 @@
       "status": 200,
       "body": [
         {
-          "id": "01a28080-08d2-7a1e-8084-197e19d75735",
+          "id": "01a280ad-8fa0-75cd-b87d-dd6580f3fed4",
           "sessionName": "Pipe Test World",
           "gameBuild": 523335,
           "savedAt": "2026-12-08T15:38:18.423+00:00",
-          "importedAt": "2026-12-16T20:16:44.242658+00:00",
+          "importedAt": "2026-12-16T21:06:27.872991+00:00",
           "counts": {
             "machines": 71,
             "providers": 65,
@@ -15498,11 +15498,11 @@
           "analysis": "ready"
         },
         {
-          "id": "01a2807f-f9cd-7850-ac9d-8522e94316e6",
+          "id": "01a280ad-8bfa-74d5-a551-1047b02a489e",
           "sessionName": "Development",
           "gameBuild": 517554,
           "savedAt": "2026-11-06T08:07:28.721+00:00",
-          "importedAt": "2026-12-16T20:16:40.397959+00:00",
+          "importedAt": "2026-12-16T21:06:26.938237+00:00",
           "counts": {
             "machines": 5,
             "providers": 7,
@@ -15513,11 +15513,11 @@
           "analysis": "ready"
         },
         {
-          "id": "01a2807f-f1dd-7959-81a4-7bcc596c9ebc",
+          "id": "01a280ad-884e-7587-9bb5-535ade3a2d36",
           "sessionName": "Train Test World",
           "gameBuild": 588266,
           "savedAt": "2026-12-16T11:34:27.845+00:00",
-          "importedAt": "2026-12-16T20:16:38.366017+00:00",
+          "importedAt": "2026-12-16T21:06:25.999212+00:00",
           "counts": {
             "machines": 0,
             "providers": 0,
@@ -15529,14 +15529,14 @@
         }
       ]
     },
-    "GET /api/v1/world/snapshots/01a2807f-f1dd-7959-81a4-7bcc596c9ebc": {
+    "GET /api/v1/world/snapshots/01a280ad-884e-7587-9bb5-535ade3a2d36": {
       "status": 200,
       "body": {
-        "id": "01a2807f-f1dd-7959-81a4-7bcc596c9ebc",
+        "id": "01a280ad-884e-7587-9bb5-535ade3a2d36",
         "sessionName": "Train Test World",
         "gameBuild": 588266,
         "savedAt": "2026-12-16T11:34:27.845+00:00",
-        "importedAt": "2026-12-16T20:16:38.366017+00:00",
+        "importedAt": "2026-12-16T21:06:25.999212+00:00",
         "counts": {
           "machines": 0,
           "providers": 0,
@@ -15549,7 +15549,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a2807f-f1dd-7959-81a4-7bcc596c9ebc/analysis": {
+    "GET /api/v1/world/snapshots/01a280ad-884e-7587-9bb5-535ade3a2d36/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -15577,7 +15577,7 @@
         "pipeFlows": []
       }
     },
-    "GET /api/v1/world/snapshots/01a2807f-f1dd-7959-81a4-7bcc596c9ebc/design-risks": {
+    "GET /api/v1/world/snapshots/01a280ad-884e-7587-9bb5-535ade3a2d36/design-risks": {
       "status": 200,
       "body": {
         "risks": [],
@@ -15729,11 +15729,11 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2807f-f1dd-7959-81a4-7bcc596c9ebc/factories": {
+    "GET /api/v1/world/snapshots/01a280ad-884e-7587-9bb5-535ade3a2d36/factories": {
       "status": 200,
       "body": []
     },
-    "GET /api/v1/world/snapshots/01a2807f-f1dd-7959-81a4-7bcc596c9ebc/map": {
+    "GET /api/v1/world/snapshots/01a280ad-884e-7587-9bb5-535ade3a2d36/map": {
       "status": 200,
       "body": {
         "machines": [],
@@ -15744,7 +15744,7 @@
         "footprints": []
       }
     },
-    "GET /api/v1/world/snapshots/01a2807f-f1dd-7959-81a4-7bcc596c9ebc/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a280ad-884e-7587-9bb5-535ade3a2d36/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -15856,14 +15856,14 @@
             },
             "numbers": [
               {
-                "name": "block signals",
+                "name": "block signal",
                 "value": 1,
-                "unit": "piece"
+                "unit": null
               },
               {
-                "name": "path signals",
+                "name": "path signal",
                 "value": 1,
-                "unit": "piece"
+                "unit": null
               }
             ],
             "unused": true,
@@ -16544,7 +16544,7 @@
               {
                 "name": "entry block signals",
                 "value": 2,
-                "unit": "pieces"
+                "unit": null
               }
             ],
             "unused": false,
@@ -16575,7 +16575,7 @@
               {
                 "name": "entry block signals",
                 "value": 2,
-                "unit": "pieces"
+                "unit": null
               }
             ],
             "unused": false,
@@ -16604,7 +16604,7 @@
               {
                 "name": "entry block signals",
                 "value": 2,
-                "unit": "pieces"
+                "unit": null
               }
             ],
             "unused": true,
@@ -16886,7 +16886,7 @@
               {
                 "name": "blocks",
                 "value": 4,
-                "unit": "pieces"
+                "unit": null
               },
               {
                 "name": "length",
@@ -16919,7 +16919,7 @@
               {
                 "name": "blocks",
                 "value": 5,
-                "unit": "pieces"
+                "unit": null
               },
               {
                 "name": "length",
@@ -16955,7 +16955,7 @@
               {
                 "name": "blocks",
                 "value": 3,
-                "unit": "pieces"
+                "unit": null
               },
               {
                 "name": "length",
@@ -16986,7 +16986,7 @@
               {
                 "name": "blocks",
                 "value": 3,
-                "unit": "pieces"
+                "unit": null
               },
               {
                 "name": "length",
@@ -17023,12 +17023,12 @@
               {
                 "name": "blocks",
                 "value": 3,
-                "unit": "pieces"
+                "unit": null
               },
               {
                 "name": "trains",
                 "value": 3,
-                "unit": "pieces"
+                "unit": null
               }
             ],
             "unused": false,
@@ -17205,7 +17205,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2807f-f1dd-7959-81a4-7bcc596c9ebc/rails": {
+    "GET /api/v1/world/snapshots/01a280ad-884e-7587-9bb5-535ade3a2d36/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,
@@ -35818,12 +35818,12 @@
                   {
                     "name": "blocks",
                     "value": 2,
-                    "unit": "pieces"
+                    "unit": null
                   },
                   {
                     "name": "trains",
                     "value": 2,
-                    "unit": "pieces"
+                    "unit": null
                   }
                 ],
                 "heldUp": []
@@ -35851,12 +35851,12 @@
                   {
                     "name": "blocks",
                     "value": 2,
-                    "unit": "pieces"
+                    "unit": null
                   },
                   {
                     "name": "trains",
                     "value": 2,
-                    "unit": "pieces"
+                    "unit": null
                   }
                 ],
                 "heldUp": []
@@ -35889,12 +35889,12 @@
                   {
                     "name": "blocks",
                     "value": 2,
-                    "unit": "pieces"
+                    "unit": null
                   },
                   {
                     "name": "trains",
                     "value": 2,
-                    "unit": "pieces"
+                    "unit": null
                   }
                 ],
                 "heldUp": []
@@ -36006,12 +36006,12 @@
                   {
                     "name": "blocks",
                     "value": 2,
-                    "unit": "pieces"
+                    "unit": null
                   },
                   {
                     "name": "trains",
                     "value": 2,
-                    "unit": "pieces"
+                    "unit": null
                   }
                 ],
                 "heldUp": []
@@ -36039,12 +36039,12 @@
                   {
                     "name": "blocks",
                     "value": 2,
-                    "unit": "pieces"
+                    "unit": null
                   },
                   {
                     "name": "trains",
                     "value": 2,
-                    "unit": "pieces"
+                    "unit": null
                   }
                 ],
                 "heldUp": []
@@ -36077,12 +36077,12 @@
                   {
                     "name": "blocks",
                     "value": 2,
-                    "unit": "pieces"
+                    "unit": null
                   },
                   {
                     "name": "trains",
                     "value": 2,
-                    "unit": "pieces"
+                    "unit": null
                   }
                 ],
                 "heldUp": []
@@ -36330,12 +36330,12 @@
                   {
                     "name": "blocks",
                     "value": 3,
-                    "unit": "pieces"
+                    "unit": null
                   },
                   {
                     "name": "trains",
                     "value": 3,
-                    "unit": "pieces"
+                    "unit": null
                   }
                 ],
                 "heldUp": []
@@ -36443,12 +36443,12 @@
                   {
                     "name": "blocks",
                     "value": 3,
-                    "unit": "pieces"
+                    "unit": null
                   },
                   {
                     "name": "trains",
                     "value": 3,
-                    "unit": "pieces"
+                    "unit": null
                   }
                 ],
                 "heldUp": []
@@ -36556,12 +36556,12 @@
                   {
                     "name": "blocks",
                     "value": 3,
-                    "unit": "pieces"
+                    "unit": null
                   },
                   {
                     "name": "trains",
                     "value": 3,
-                    "unit": "pieces"
+                    "unit": null
                   }
                 ],
                 "heldUp": []
@@ -39919,14 +39919,14 @@
         "trainRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2807f-f9cd-7850-ac9d-8522e94316e6": {
+    "GET /api/v1/world/snapshots/01a280ad-8bfa-74d5-a551-1047b02a489e": {
       "status": 200,
       "body": {
-        "id": "01a2807f-f9cd-7850-ac9d-8522e94316e6",
+        "id": "01a280ad-8bfa-74d5-a551-1047b02a489e",
         "sessionName": "Development",
         "gameBuild": 517554,
         "savedAt": "2026-11-06T08:07:28.721+00:00",
-        "importedAt": "2026-12-16T20:16:40.397959+00:00",
+        "importedAt": "2026-12-16T21:06:26.938237+00:00",
         "counts": {
           "machines": 5,
           "providers": 7,
@@ -39939,7 +39939,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a2807f-f9cd-7850-ac9d-8522e94316e6/analysis": {
+    "GET /api/v1/world/snapshots/01a280ad-8bfa-74d5-a551-1047b02a489e/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -40217,7 +40217,7 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2807f-f9cd-7850-ac9d-8522e94316e6/design-risks": {
+    "GET /api/v1/world/snapshots/01a280ad-8bfa-74d5-a551-1047b02a489e/design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -40281,7 +40281,7 @@
               {
                 "name": "pipes only unpowered pumps lift",
                 "value": 8,
-                "unit": "pieces"
+                "unit": null
               }
             ],
             "placement": null
@@ -40435,11 +40435,11 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2807f-f9cd-7850-ac9d-8522e94316e6/factories": {
+    "GET /api/v1/world/snapshots/01a280ad-8bfa-74d5-a551-1047b02a489e/factories": {
       "status": 200,
       "body": [
         {
-          "factoryId": "01a28080-7f6d-7ece-a757-3755867d7704",
+          "factoryId": "01a280ad-c7fa-7501-956c-b1d95f721370",
           "name": "Iron Plates",
           "traceable": true,
           "machines": [
@@ -40447,19 +40447,19 @@
               "id": "Persistent_Level:PersistentLevel.Build_ConstructorMk1_C_2147291547",
               "className": "Build_ConstructorMk1_C",
               "recipe": "Recipe_IronPlate_C",
-              "owner": "01a28080-7f6d-7ece-a757-3755867d7704"
+              "owner": "01a280ad-c7fa-7501-956c-b1d95f721370"
             },
             {
               "id": "Persistent_Level:PersistentLevel.Build_SmelterMk1_C_2147301226",
               "className": "Build_SmelterMk1_C",
               "recipe": "Recipe_IngotIron_C",
-              "owner": "01a28080-7f6d-7ece-a757-3755867d7704"
+              "owner": "01a280ad-c7fa-7501-956c-b1d95f721370"
             },
             {
               "id": "Persistent_Level:PersistentLevel.Build_SmelterMk1_C_2147301500",
               "className": "Build_SmelterMk1_C",
               "recipe": "Recipe_IngotIron_C",
-              "owner": "01a28080-7f6d-7ece-a757-3755867d7704"
+              "owner": "01a280ad-c7fa-7501-956c-b1d95f721370"
             }
           ],
           "logistics": 15,
@@ -40501,10 +40501,10 @@
         }
       ]
     },
-    "GET /api/v1/world/snapshots/01a2807f-f9cd-7850-ac9d-8522e94316e6/factories/01a28080-7f6d-7ece-a757-3755867d7704/analysis": {
+    "GET /api/v1/world/snapshots/01a280ad-8bfa-74d5-a551-1047b02a489e/factories/01a280ad-c7fa-7501-956c-b1d95f721370/analysis": {
       "status": 200,
       "body": {
-        "factoryId": "01a28080-7f6d-7ece-a757-3755867d7704",
+        "factoryId": "01a280ad-c7fa-7501-956c-b1d95f721370",
         "name": "Iron Plates",
         "settled": true,
         "summary": {
@@ -40637,7 +40637,7 @@
         "unknownSupply": []
       }
     },
-    "GET /api/v1/world/snapshots/01a2807f-f9cd-7850-ac9d-8522e94316e6/map": {
+    "GET /api/v1/world/snapshots/01a280ad-8bfa-74d5-a551-1047b02a489e/map": {
       "status": 200,
       "body": {
         "machines": [
@@ -45308,7 +45308,7 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2807f-f9cd-7850-ac9d-8522e94316e6/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a280ad-8bfa-74d5-a551-1047b02a489e/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -45480,7 +45480,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2807f-f9cd-7850-ac9d-8522e94316e6/rails": {
+    "GET /api/v1/world/snapshots/01a280ad-8bfa-74d5-a551-1047b02a489e/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,
@@ -45806,14 +45806,14 @@
         "trainRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a28080-08d2-7a1e-8084-197e19d75735": {
+    "GET /api/v1/world/snapshots/01a280ad-8fa0-75cd-b87d-dd6580f3fed4": {
       "status": 200,
       "body": {
-        "id": "01a28080-08d2-7a1e-8084-197e19d75735",
+        "id": "01a280ad-8fa0-75cd-b87d-dd6580f3fed4",
         "sessionName": "Pipe Test World",
         "gameBuild": 523335,
         "savedAt": "2026-12-08T15:38:18.423+00:00",
-        "importedAt": "2026-12-16T20:16:44.242658+00:00",
+        "importedAt": "2026-12-16T21:06:27.872991+00:00",
         "counts": {
           "machines": 71,
           "providers": 65,
@@ -45826,7 +45826,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a28080-08d2-7a1e-8084-197e19d75735/analysis": {
+    "GET /api/v1/world/snapshots/01a280ad-8fa0-75cd-b87d-dd6580f3fed4/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -50567,7 +50567,7 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a28080-08d2-7a1e-8084-197e19d75735/design-risks": {
+    "GET /api/v1/world/snapshots/01a280ad-8fa0-75cd-b87d-dd6580f3fed4/design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -50594,9 +50594,9 @@
             "unconnected": false,
             "numbers": [
               {
-                "name": "pipes only unpowered pumps lift",
+                "name": "pipe only unpowered pumps lift",
                 "value": 1,
-                "unit": "piece"
+                "unit": null
               }
             ],
             "placement": null
@@ -51107,9 +51107,9 @@
             "unconnected": false,
             "numbers": [
               {
-                "name": "buffers before it",
+                "name": "buffer before it",
                 "value": 1,
-                "unit": "piece"
+                "unit": null
               }
             ],
             "placement": null
@@ -51291,14 +51291,14 @@
             "unconnected": false,
             "numbers": [
               {
-                "name": "branches with a valve",
+                "name": "branch with a valve",
                 "value": 1,
-                "unit": "piece"
+                "unit": null
               },
               {
-                "name": "branches without",
+                "name": "branch without",
                 "value": 1,
-                "unit": "piece"
+                "unit": null
               }
             ],
             "placement": null
@@ -53366,9 +53366,9 @@
                 "unit": "m"
               },
               {
-                "name": "other sources",
+                "name": "other source",
                 "value": 1,
-                "unit": "piece"
+                "unit": null
               }
             ],
             "placement": "sharesEvenly"
@@ -53446,9 +53446,9 @@
                 "unit": "m"
               },
               {
-                "name": "other sources",
+                "name": "other source",
                 "value": 1,
-                "unit": "piece"
+                "unit": null
               }
             ],
             "placement": "sharesEvenly"
@@ -53486,9 +53486,9 @@
                 "unit": "m"
               },
               {
-                "name": "other sources",
+                "name": "other source",
                 "value": 1,
-                "unit": "piece"
+                "unit": null
               }
             ],
             "placement": "comesLast"
@@ -54032,11 +54032,11 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a28080-08d2-7a1e-8084-197e19d75735/factories": {
+    "GET /api/v1/world/snapshots/01a280ad-8fa0-75cd-b87d-dd6580f3fed4/factories": {
       "status": 200,
       "body": []
     },
-    "GET /api/v1/world/snapshots/01a28080-08d2-7a1e-8084-197e19d75735/map": {
+    "GET /api/v1/world/snapshots/01a280ad-8fa0-75cd-b87d-dd6580f3fed4/map": {
       "status": 200,
       "body": {
         "machines": [
@@ -113887,7 +113887,7 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a28080-08d2-7a1e-8084-197e19d75735/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a280ad-8fa0-75cd-b87d-dd6580f3fed4/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -114131,7 +114131,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a28080-08d2-7a1e-8084-197e19d75735/rails": {
+    "GET /api/v1/world/snapshots/01a280ad-8fa0-75cd-b87d-dd6580f3fed4/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,
