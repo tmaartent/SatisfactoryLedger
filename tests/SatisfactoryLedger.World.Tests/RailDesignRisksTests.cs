@@ -196,7 +196,7 @@ public class RailDesignRisksTests
     });
 
     private static SnapshotDocument WithRails(SavedRails rails) =>
-        SnapshotDocument.FromJson((Document with { Rails = RailsDocument.From(rails) }).ToJson());
+        SnapshotDocument.FromJson((Document with { Rails = SavedRailLayout.From(rails) }).ToJson());
 
     private static SavedTrack Straight(string id, double fromMetres, double toMetres)
     {
