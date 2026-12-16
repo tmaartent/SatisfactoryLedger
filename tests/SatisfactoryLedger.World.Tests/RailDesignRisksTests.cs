@@ -40,9 +40,9 @@ public class RailDesignRisksTests
     {
         IReadOnlyList<RailDesignRiskKindResponse> kinds = RailDesignRisksResponse.From(RailsOf(WithADeadEnd())).Kinds;
 
-        Assert.Equal(RailDesignRiskKinds.InOrder, kinds.Select(kind => kind.Kind));
+        Assert.Equal(RailDesignRiskKinds.Ranking.InOrder, kinds.Select(kind => kind.Kind));
         RailDesignRiskKindResponse deadEnd = kinds.Single(kind => kind.Kind == RailDesignRiskKind.DeadEnd);
-        RailDesignRiskKindRow row = RailDesignRiskKinds.Of(RailDesignRiskKind.DeadEnd);
+        RailRiskKindRow<RailDesignRiskOrder> row = RailDesignRiskKinds.Of(RailDesignRiskKind.DeadEnd);
         Assert.Equal(
             (row.Title, row.Summary, row.Source, RailDesignRiskOrder.StopsTrains, 1, true, (string?)null),
             (deadEnd.Title, deadEnd.Summary, deadEnd.Source, deadEnd.Order, deadEnd.Count, deadEnd.Checked, deadEnd.NotCheckedBecause));

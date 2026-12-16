@@ -10,7 +10,7 @@ public sealed record RailDesignRisk(
     IReadOnlyList<BuildableId> SignalsInError,
     IReadOnlyList<DesignRiskNumber> Numbers,
     PointInMetres? Place,
-    bool Unused)
+    bool Unused) : IRailRisk<RailDesignRiskKind>
 {
     public IReadOnlyList<string> Trains { get; init; } = [];
 

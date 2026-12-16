@@ -28,9 +28,9 @@ internal static class RailsResultToDesignRisks
                         risk.Signals)),
                 ],
                 [
-                    .. RailDesignRiskKinds.InOrder.Select(kind =>
+                    .. RailDesignRiskKinds.Ranking.InOrder.Select(kind =>
                     {
-                        RailDesignRiskKindRow row = RailDesignRiskKinds.Of(kind);
+                        RailRiskKindRow<RailDesignRiskOrder> row = RailDesignRiskKinds.Of(kind);
                         string? notCheckedBecause = rails.RailDesignRisksNotChecked.FirstOrDefault(entry => entry.Kind.As<RailDesignRiskKind>() == kind)?.Because;
                         return new RailDesignRiskKindResponse(
                             kind,
