@@ -26,7 +26,7 @@ public sealed class WorldArrangementApiTests(LedgerApiFactory api) : IAsyncLifet
         api.ProblemAnswer = null;
         api.ProposalDelay = TimeSpan.Zero;
         api.DelayedProposals = 0;
-        api.SetArrangementCap(new ArrangementTimes().Cap);
+        api.SetMakingAndStoringTime(new ArrangementTimes().MakingAndStoringTime);
         return ValueTask.CompletedTask;
     }
 
@@ -79,9 +79,9 @@ public sealed class WorldArrangementApiTests(LedgerApiFactory api) : IAsyncLifet
     }
 
     [Fact]
-    public async Task A_run_that_overruns_its_solver_time_and_the_cap_fails_with_the_reason()
+    public async Task A_run_that_overruns_its_solver_time_and_its_making_and_storing_time_fails_with_the_reason()
     {
-        api.SetArrangementCap(TimeSpan.FromSeconds(3));
+        api.SetMakingAndStoringTime(TimeSpan.FromSeconds(3));
         api.ProposalDelay = TimeSpan.FromSeconds(30);
 
         ArrangementSummary requested = (await (await RequestAsync(new { footprints = true, seconds = 1 })).Content.ReadFromJsonAsync<ArrangementSummary>(TestContext.Current.CancellationToken))!;
@@ -218,7 +218,7 @@ public sealed class WorldArrangementApiTests(LedgerApiFactory api) : IAsyncLifet
     [Fact]
     public async Task A_run_deleted_while_it_is_computed_stays_deleted_when_its_failure_comes_back()
     {
-        api.SetArrangementCap(TimeSpan.FromSeconds(2));
+        api.SetMakingAndStoringTime(TimeSpan.FromSeconds(2));
         api.ProposalDelay = TimeSpan.FromSeconds(30);
         ArrangementSummary deleted = (await (await RequestAsync(new { footprints = true, seconds = 1 })).Content.ReadFromJsonAsync<ArrangementSummary>(TestContext.Current.CancellationToken))!;
         while (api.DelayedProposals == 0)

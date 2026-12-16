@@ -31,12 +31,12 @@ public static class ArrangementDocuments
 
         List<IReadOnlyDictionary<string, GridRectangle>> tried = [];
         (ArrangementProposal Proposal, BeltRouting? Routing, List<SupplyLeg>? Legs)? best = null;
-        for (int seed = 0; seed < PlacementSeeds && !(best is not null && timeUp.IsCancellationRequested); seed++)
+        for (int seed = 0; seed < PlacementSeeds && !SolverTime.OutOfTimeWithAnAnswer(best, timeUp.Token); seed++)
         {
             TimeSpan left = solverTime - watch.Elapsed;
             TimeSpan search = document.Floor is null ? left : left / 2;
             ArrangementProposal placed = ArrangementSolver.Solve(problem, search > TimeSpan.Zero ? search : TimeSpan.Zero, tried, seed, timeUp.Token);
-            if (placed.Status is ArrangementStatus.NotFound or ArrangementStatus.NoneExists)
+            if (placed.NothingPlaced)
             {
                 best ??= (placed, null, null);
                 break;
@@ -105,7 +105,7 @@ public static class ArrangementDocuments
     private static (BeltRouting? Routing, List<SupplyLeg>? Legs) Route(
         ArrangementProblemDocument document, ArrangementProblem problem, ArrangementProposal proposal, CancellationToken timeUp)
     {
-        if (document.Floor is not { } floorDocument || proposal.Status is ArrangementStatus.NotFound or ArrangementStatus.NoneExists)
+        if (document.Floor is not { } floorDocument || proposal.NothingPlaced)
         {
             return (null, null);
         }

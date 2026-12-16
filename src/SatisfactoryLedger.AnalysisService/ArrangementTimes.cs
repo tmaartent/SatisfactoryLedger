@@ -6,7 +6,7 @@ public sealed class ArrangementTimes
 
     private static readonly TimeSpan LongestSolverTimeWorldAllows = TimeSpan.FromSeconds(600);
 
-    public TimeSpan Cap { get; set; } = TimeSpan.FromMinutes(2);
+    public TimeSpan MakingAndStoringTime { get; set; } = TimeSpan.FromMinutes(2);
 
-    public TimeSpan BackstopAboveEveryRunsDeadline => LongestSolverTimeWorldAllows + Cap + TimeSpan.FromMinutes(1);
+    public TimeSpan HandlerTimeout => LongestSolverTimeWorldAllows + MakingAndStoringTime + TimeSpan.FromMinutes(1);
 }

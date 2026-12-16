@@ -14,8 +14,6 @@ internal sealed partial class ArrangementRequeue(
     IServiceScopeFactory scopes, IHostApplicationLifetime lifetime, TimeProvider clock, ILogger<ArrangementRequeue> logger)
     : BackgroundService
 {
-    public const string InterruptedTwice = "Interrupted twice: the run was pending at two restarts in a row.";
-
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         if (!await lifetime.StartedAsync(stoppingToken))
@@ -54,15 +52,12 @@ internal sealed partial class ArrangementRequeue(
         List<Guid> asked = [];
         foreach (StoredArrangement run in pending)
         {
-            if (run.Requeued)
+            if (run.ComputedTwice)
             {
-                run.Status = ArrangementRunStatus.Failed;
-                run.Error = InterruptedTwice;
-                run.ComputedAt = now;
+                run.FailAsInterruptedTwice(now);
             }
             else
             {
-                run.Requeued = true;
                 asked.Add(run.Id);
             }
         }

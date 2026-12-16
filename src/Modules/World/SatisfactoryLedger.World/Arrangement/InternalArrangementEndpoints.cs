@@ -22,9 +22,17 @@ internal static class InternalArrangementEndpoints
         return world;
     }
 
-    private static async Task<Results<ContentHttpResult, NotFound, Conflict>> GetProblemAsync(Guid id, WorldDbContext db, CancellationToken cancellationToken)
+    private static async Task<Results<ContentHttpResult, NotFound, Conflict>> GetProblemAsync(
+        Guid id, WorldDbContext db, TimeProvider clock, CancellationToken cancellationToken)
     {
-        StoredArrangement? run = await db.Arrangements.SingleOrDefaultAsync(arrangement => arrangement.Id == id, cancellationToken);
+        StoredArrangement? run = await PendingAsync(db, id, cancellationToken);
+        if (run is { ComputedTwice: true })
+        {
+            run.FailAsInterruptedTwice(clock.GetUtcNow());
+            await db.SaveChangesAsync(cancellationToken);
+            return TypedResults.NotFound();
+        }
+
         var snapshot = run is null ? null : await db.LoadSnapshotAsync(run.SnapshotId, cancellationToken);
         if (run is null || snapshot is null)
         {
@@ -42,6 +50,7 @@ internal static class InternalArrangementEndpoints
         run.Problem = json;
         run.GridOriginX = made.Grid.OriginX;
         run.GridOriginY = made.Grid.OriginY;
+        run.Computes++;
         await db.SaveChangesAsync(cancellationToken);
         return TypedResults.Text(json, "application/json");
     }
@@ -49,7 +58,7 @@ internal static class InternalArrangementEndpoints
     private static async Task<Results<NoContent, NotFound>> StoreProposalAsync(
         Guid id, ArrangementProposalDocument proposal, WorldDbContext db, TimeProvider clock, CancellationToken cancellationToken)
     {
-        StoredArrangement? run = await db.Arrangements.SingleOrDefaultAsync(arrangement => arrangement.Id == id, cancellationToken);
+        StoredArrangement? run = await PendingAsync(db, id, cancellationToken);
         if (run is null)
         {
             return TypedResults.NotFound();
@@ -66,7 +75,7 @@ internal static class InternalArrangementEndpoints
     private static async Task<Results<NoContent, NotFound>> StoreFailureAsync(
         Guid id, ArrangementFailureRequest failure, WorldDbContext db, TimeProvider clock, CancellationToken cancellationToken)
     {
-        StoredArrangement? run = await db.Arrangements.SingleOrDefaultAsync(arrangement => arrangement.Id == id, cancellationToken);
+        StoredArrangement? run = await PendingAsync(db, id, cancellationToken);
         if (run is null)
         {
             return TypedResults.NotFound();
@@ -78,4 +87,7 @@ internal static class InternalArrangementEndpoints
         await db.SaveChangesAsync(cancellationToken);
         return TypedResults.NoContent();
     }
+
+    private static Task<StoredArrangement?> PendingAsync(WorldDbContext db, Guid id, CancellationToken cancellationToken) =>
+        db.Arrangements.SingleOrDefaultAsync(arrangement => arrangement.Id == id && arrangement.Status == ArrangementRunStatus.Pending, cancellationToken);
 }
