@@ -28,9 +28,9 @@ internal static class RailEndpoints
                 + "every signal with its kind, where it stands and the way it faces, every train station with its name and its platforms in their row, "
                 + "every buffer stop with the way the track end it closes runs out, every switch, and every train with its vehicles, its timetable stops, "
                 + "its route predicted leg by leg (the tracks and blocks in order), the legs it has no route for, with why, and its risks with their count, "
-                + "and every train risk kind with its title, summary, source and order, and whether it was checked. "
-                + "Worked out in the background after the import and stored (ADR-0037): 202 with status pending until the rails are ready, a problem with the reason when they failed. "
-                + "A snapshot read before trains were read answers every train risk kind not checked, with why. "
+                + "and every train risk kind with its title, summary, source, order and how many there are. "
+                + "Worked out in the background after the import and stored with the kind texts (ADR-0037): 202 with status pending until the rails are ready, a problem with the reason when they failed. "
+                + "A snapshot read before trains were read answers why its train risks were not checked. "
                 + "Positions and tangents are in metres. A snapshot imported before rails were read doesn't hold the rails, and answers so with no tracks and nothing on them.")
             .ProducesProblem(StatusCodes.Status500InternalServerError);
 
@@ -42,7 +42,7 @@ internal static class RailEndpoints
                 + "Each risk says where it sits (a track end, a signal, a block or a stretch), the tracks to highlight, its numbers, its place in metres "
                 + "and whether its rail network is unused. Worked out in the background after the import with the rails and stored (ADR-0037): "
                 + "202 with status pending until they're ready, a problem with the reason when they failed. "
-                + "A snapshot imported before rails were read answers every kind not checked, with why.")
+                + "A snapshot imported before rails were read answers why its rail design risks were not checked.")
             .ProducesProblem(StatusCodes.Status500InternalServerError);
 
         return world;

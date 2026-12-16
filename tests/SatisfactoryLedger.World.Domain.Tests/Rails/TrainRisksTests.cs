@@ -48,7 +48,7 @@ public class TrainRisksTests
 
         RailRiskReport<TrainRiskKind, TrainRisk> report = TrainRisks.Find(layout);
 
-        Assert.Equal([TrainRiskKind.InvalidLocomotivePlacement], report.Of(layout.Trains.Single(train => train.Name == "Stuck")).Select(risk => risk.Kind));
+        Assert.Equal([TrainRiskKind.InvalidLocomotivePlacement], report.Risks.Where(risk => risk.Trains.Contains(layout.Trains.Single(train => train.Name == "Stuck").Id)).Select(risk => risk.Kind));
         Assert.DoesNotContain(report.Risks, risk => risk.Kind == TrainRiskKind.WaitCycle);
     }
 

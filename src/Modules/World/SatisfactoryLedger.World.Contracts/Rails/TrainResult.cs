@@ -9,6 +9,5 @@ public sealed record TrainResult(
     IReadOnlyList<StopResult?> Stops,
     IReadOnlyList<LegResult> Legs,
     IReadOnlyList<UnpredictableLegResult> UnpredictableLegs,
-    IReadOnlyList<TrainRiskResult> Risks,
     IReadOnlyList<TrainStandingResult> AfterPathBlocks,
     IReadOnlyList<TrainStandingResult> InPassingLanes);

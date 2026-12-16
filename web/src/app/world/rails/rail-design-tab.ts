@@ -1,13 +1,15 @@
 import { Component, computed, input, model, signal } from '@angular/core';
 
 import { RailDesignRiskKind } from '../../api/models/rail-design-risk-kind';
-import { RailDesignRiskKindResponse } from '../../api/models/rail-design-risk-kind-response';
 import { RailDesignRiskOrder } from '../../api/models/rail-design-risk-order';
 import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
 import { RailRiskSite } from '../../api/models/rail-risk-site';
 import { DesignRiskNumber } from '../../api/models/design-risk-number';
+import { RailKind, kindOf } from './rail-kind';
 import { trainName } from './train-name';
+
+type RailDesignKind = RailKind<RailDesignRiskKind, RailDesignRiskOrder>;
 
 export const railDesignColours: Record<RailDesignRiskKind, string> = {
   noExitSignal: '#b71c1c',
@@ -41,7 +43,7 @@ const siteTitles: Record<RailRiskSite, string> = {
 };
 
 interface KindGroup {
-  kind: RailDesignRiskKindResponse;
+  kind: RailDesignKind;
   risks: RailDesignRiskResponse[];
 }
 
@@ -71,7 +73,7 @@ export class RailDesignTab {
   protected readonly orders = computed<OrderGroup[]>(() => {
     const groups: OrderGroup[] = [];
     for (const kind of this.report().kinds) {
-      const risks = this.shown().filter((risk) => risk.kind === kind.kind);
+      const risks = this.shown().filter((risk) => kindOf(this.report().kinds, risk) === kind);
       const last = groups.at(-1);
       if (last?.order === kind.order) last.kinds.push({ kind, risks });
       else

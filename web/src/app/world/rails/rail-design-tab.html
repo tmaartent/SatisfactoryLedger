@@ -15,7 +15,9 @@
       <summary>
         <span class="dot" [style.background-color]="colourOf(group.kind.kind)"></span>
         <strong>{{ group.kind.title }}</strong>
-        <span class="muted">· {{ group.kind.checked ? group.risks.length : 'not checked' }}</span>
+        <span class="muted"
+          >· {{ report().notCheckedBecause === null ? group.risks.length : 'not checked' }}</span
+        >
       </summary>
       <p class="about">
         {{ group.kind.summary }}
@@ -24,7 +26,7 @@
         }}</a
         >.
       </p>
-      @if (group.kind.notCheckedBecause; as reason) {
+      @if (report().notCheckedBecause; as reason) {
         <p class="about">{{ reason }}</p>
       }
       <ul>

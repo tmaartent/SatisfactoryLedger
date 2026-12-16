@@ -1,4 +1,10 @@
+using System.Security.Cryptography;
+using System.Text;
+
 using SatisfactoryLedger.World.Domain.Rails;
+
+using static SatisfactoryLedger.World.Tests.TestRails;
+using static SatisfactoryLedger.World.Tests.TestWorldSnapshot;
 
 using Wire = SatisfactoryLedger.World.Contracts.Rails;
 
@@ -6,6 +12,8 @@ namespace SatisfactoryLedger.World.Tests;
 
 public class RailKindsTests
 {
+    private const string KindTextsOfVersion2 = "BC19F08F4B8E82C9";
+
     public static TheoryData<Type, Type> Twins => new()
     {
         { typeof(SignalKind), typeof(Wire.SignalKind) },
@@ -16,6 +24,8 @@ public class RailKindsTests
         { typeof(TrainRiskSite), typeof(Wire.TrainRiskSite) },
         { typeof(TrainRiskKind), typeof(Wire.TrainRiskKind) },
         { typeof(RailDesignRiskKind), typeof(Wire.RailDesignRiskKind) },
+        { typeof(TrainRiskOrder), typeof(Wire.TrainRiskOrder) },
+        { typeof(RailDesignRiskOrder), typeof(Wire.RailDesignRiskOrder) },
     };
 
     [Theory]
@@ -23,5 +33,17 @@ public class RailKindsTests
     public void Every_kind_the_rail_rules_know_is_in_the_rails_document_and_result_by_the_same_name(Type rules, Type wire)
     {
         Assert.Equal(Enum.GetNames(rules).Order(StringComparer.Ordinal), Enum.GetNames(wire).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void The_stored_kind_texts_change_only_with_a_raise_of_the_rails_result_version()
+    {
+        Wire.RailsResult stored = RailsOf(Document with { Rails = null });
+        string texts = string.Join(
+            '\n',
+            stored.RailDesignRisks.Kinds.Select(kind => $"{kind.Kind}|{kind.Title}|{kind.Summary}|{kind.Source}|{kind.SourceUrl}")
+                .Concat(stored.TrainRisks.Kinds.Select(kind => $"{kind.Kind}|{kind.Title}|{kind.Summary}|{kind.Source}|{kind.SourceUrl}")));
+
+        Assert.Equal((2, KindTextsOfVersion2), (Wire.RailsResult.CurrentVersion, Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(texts)))[..16]));
     }
 }

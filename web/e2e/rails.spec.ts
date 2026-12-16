@@ -544,6 +544,8 @@ test.describe('the rail layer on the world map', () => {
           switches: [],
           trains: [],
           trainRiskKinds: [],
+          trainRisksNotCheckedBecause:
+            "The snapshot doesn't hold the rails: import the save again to check this.",
         },
       }),
     );

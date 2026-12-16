@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { RailDesignRiskKindResponse } from '../../api/models/rail-design-risk-kind-response';
+import { RailRiskKindResponseOfRailDesignRiskKindAndRailDesignRiskOrder as RailDesignRiskKindResponse } from '../../api/models/rail-risk-kind-response-of-rail-design-risk-kind-and-rail-design-risk-order';
 import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
 import { RailDesignTab } from './rail-design-tab';
@@ -13,8 +13,6 @@ const deadEnd: RailDesignRiskKindResponse = {
   sourceUrl: 'https://satisfactory.wiki.gg/wiki/Buffer_Stop',
   order: 'stopsTrains',
   count: 1,
-  checked: true,
-  notCheckedBecause: null,
 };
 const notJoined: RailDesignRiskKindResponse = {
   ...deadEnd,
@@ -41,9 +39,12 @@ const gap = risk({
   numbers: [{ name: 'gap', value: 0.5, unit: 'm' }],
 });
 
-function render(report: RailDesignRisksResponse) {
+function render(
+  report: Omit<RailDesignRisksResponse, 'notCheckedBecause'>,
+  notCheckedBecause: string | null = null,
+) {
   const fixture = TestBed.createComponent(RailDesignTab);
-  fixture.componentRef.setInput('report', report);
+  fixture.componentRef.setInput('report', { ...report, notCheckedBecause });
   fixture.detectChanges();
   const element: HTMLElement = fixture.nativeElement;
   return { fixture, element };
@@ -169,15 +170,10 @@ describe('the Rail design tab (BR-A26)', () => {
 
   it('shows every kind not checked, with why, when the snapshot holds no rails', () => {
     const why = "The snapshot doesn't hold the rails: import the save again to check this.";
-    const { element } = render({
-      risks: [],
-      kinds: [deadEnd, notJoined].map((kind) => ({
-        ...kind,
-        count: 0,
-        checked: false,
-        notCheckedBecause: why,
-      })),
-    });
+    const { element } = render(
+      { risks: [], kinds: [deadEnd, notJoined].map((kind) => ({ ...kind, count: 0 })) },
+      why,
+    );
 
     expect(
       [...element.querySelectorAll('summary .muted')].map((count) => count.textContent?.trim()),

@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { TrackResponse } from '../../api/models/track-response';
 import { TrainResponse } from '../../api/models/train-response';
-import { TrainRiskKindResponse } from '../../api/models/train-risk-kind-response';
+import { RailRiskKindResponseOfTrainRiskKindAndTrainRiskOrder as TrainRiskKindResponse } from '../../api/models/rail-risk-kind-response-of-train-risk-kind-and-train-risk-order';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { UnpredictableLegResponse } from '../../api/models/unpredictable-leg-response';
 import { VehicleResponse } from '../../api/models/vehicle-response';
@@ -97,7 +97,7 @@ const kindTitles = [
   ['longerThanItsPlatforms', 'Longer than its platforms', 'worksBadly'],
   ['trainStationOnAThroughLine', 'Train station on a through line', 'minor'],
 ] as const;
-const riskKinds = (notCheckedBecause: string | null = null): TrainRiskKindResponse[] =>
+const riskKinds = (): TrainRiskKindResponse[] =>
   kindTitles.map(([kind, title, order]) => ({
     kind,
     title,
@@ -105,8 +105,7 @@ const riskKinds = (notCheckedBecause: string | null = null): TrainRiskKindRespon
     source: "The game's train error",
     sourceUrl: 'https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation',
     order,
-    checked: notCheckedBecause === null,
-    notCheckedBecause,
+    count: 0,
   }));
 const riskAt = (
   kind: TrainRiskResponse['kind'],
@@ -141,6 +140,7 @@ const oreRun: TrainResponse = {
   template: `<app-trains-tab
     [trains]="trains()"
     [riskKinds]="riskKinds()"
+    [notChecked]="notChecked()"
     [(chosen)]="chosen"
     [(picked)]="picked"
   />`,
@@ -148,6 +148,7 @@ const oreRun: TrainResponse = {
 class Host {
   readonly trains = signal([coalExpress, shunter, shuttle, ghostRun, nameless, oreRun]);
   readonly riskKinds = signal(riskKinds());
+  readonly notChecked = signal<string | null>(null);
   readonly chosen = signal<string | null>(null);
   readonly picked = signal<TrainRiskResponse | null>(null);
 }
@@ -511,7 +512,7 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
 
   it('says the train risks were not checked, and why, and counts none', async () => {
     const { pick, host, fixture, text, pills } = await render();
-    host.riskKinds.set(riskKinds('Read before trains were read.'));
+    host.notChecked.set('Read before trains were read.');
     await fixture.whenStable();
 
     await pick('Coal Express');

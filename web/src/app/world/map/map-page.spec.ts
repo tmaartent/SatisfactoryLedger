@@ -132,10 +132,9 @@ const railDesignRisks: RailDesignRisksResponse = {
       sourceUrl: 'https://satisfactory.wiki.gg/wiki/Buffer_Stop',
       order: 'stopsTrains',
       count: 1,
-      checked: true,
-      notCheckedBecause: null,
     },
   ],
+  notCheckedBecause: null,
 };
 
 const designRisks: DesignRisksResponse = {
@@ -234,6 +233,7 @@ async function render(
     switches: [],
     trains: [],
     trainRiskKinds: [],
+    trainRisksNotCheckedBecause: null,
   },
 ) {
   const answers = new Map<unknown, unknown>([
@@ -664,6 +664,7 @@ describe('the world map of a snapshot', () => {
         switches: [],
         trains: [],
         trainRiskKinds: [],
+        trainRisksNotCheckedBecause: null,
       });
 
       expect(toggle(element)).toBeNull();
@@ -683,6 +684,7 @@ describe('the world map of a snapshot', () => {
       switches: [],
       trains,
       trainRiskKinds: [],
+      trainRisksNotCheckedBecause: null,
     });
 
     it('lists the trains of the snapshot to choose from', async () => {
@@ -803,6 +805,7 @@ describe('the world map of a snapshot', () => {
       switches: [],
       trains: [],
       trainRiskKinds: [],
+      trainRisksNotCheckedBecause: null,
     };
 
     it("lists the snapshot's rail design risks and highlights the picked one's tracks on the map", async () => {
@@ -1397,6 +1400,7 @@ describe('the world map of a snapshot', () => {
         switches: [],
         trains: [],
         trainRiskKinds: [],
+        trainRisksNotCheckedBecause: null,
       });
 
       expect(tooltip(rendered, 'platform-1') === undefined).toBe(false);

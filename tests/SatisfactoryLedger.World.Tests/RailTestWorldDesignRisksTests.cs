@@ -13,7 +13,7 @@ public class RailTestWorldDesignRisksTests
 
     private const string A8Wrong = "A8 Wrong. This is the closest they get without snapping";
 
-    private static readonly IReadOnlyList<Wire.RailDesignRiskResult> Risks = RailsOf(RailTestWorld.Document).RailDesignRisks;
+    private static readonly IReadOnlyList<Wire.RailDesignRiskResult> Risks = RailsOf(RailTestWorld.Document).RailDesignRisks.Risks;
 
     private static readonly Wire.RailDesignRiskKind[] GameErrors =
     [
