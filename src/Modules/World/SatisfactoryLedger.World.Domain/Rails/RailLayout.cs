@@ -155,6 +155,8 @@ public sealed class RailLayout
         return new TrackEndPlace(EndAt(end), Inward(end).Negated());
     }
 
+    public IReadOnlyDictionary<BuildableId, Track> TracksById => byId;
+
     public Block BlockOf(Track track) => blockOf[track.Id];
 
     public bool IsJoined(TrackEnd end) => joinedTo.Contains(end);

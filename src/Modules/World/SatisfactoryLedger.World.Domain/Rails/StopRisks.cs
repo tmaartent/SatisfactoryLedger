@@ -6,7 +6,7 @@ internal static class StopRisks
 {
     public static IEnumerable<TrainRisk> Of(RailLayout layout, IReadOnlyList<RoutedTrain> trains)
     {
-        Dictionary<BuildableId, Track> tracks = layout.Tracks.ToDictionary(track => track.Id);
+        IReadOnlyDictionary<BuildableId, Track> tracks = layout.TracksById;
         foreach ((Train train, Route route) in trains)
         {
             HashSet<TrainStation> checkedStops = [];
