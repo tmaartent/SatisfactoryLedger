@@ -149,7 +149,7 @@ const designRisks: DesignRisksResponse = {
         { id: 'extractor-1', className: 'Build_WaterPump_C', recipe: null },
       ],
       unconnected: false,
-      numbers: [{ name: 'pipes only unpowered pumps lift', value: 3, unit: 'pieces' }],
+      numbers: [{ name: 'pipes only unpowered pumps lift', value: 3, unit: null }],
       placement: null,
     },
     {
@@ -158,7 +158,7 @@ const designRisks: DesignRisksResponse = {
       position: { x: 0, y: 80, z: 0 },
       machines: [],
       unconnected: true,
-      numbers: [{ name: 'pipes only unpowered pumps lift', value: 1, unit: 'piece' }],
+      numbers: [{ name: 'pipe only unpowered pumps lift', value: 1, unit: null }],
       placement: null,
     },
     {

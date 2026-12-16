@@ -111,7 +111,7 @@ public class SignalErrorTests
         Assert.Equal((RailDesignRiskKind.MixedEntrySignals, RailRiskSite.Block, "s1"), (risk.Kind, risk.Site, risk.SitsAt.Id));
         Assert.Equal(["trunk"], risk.Tracks.Select(track => track.Id));
         Assert.Equal(["s1", "s2"], risk.SignalsInError.Select(signal => signal.Id));
-        Assert.Equal([("block signals", 1), ("path signals", 1)], risk.Numbers.Select(number => (number.Name, number.Count)));
+        Assert.Equal([("block signal", 1), ("path signal", 1)], risk.Numbers.Select(number => (number.Name, number.Count)));
     }
 
     [Fact]

@@ -45,7 +45,7 @@ internal static class SignalErrors
                     RailDesignRiskKind.MixedEntrySignals,
                     block,
                     entries,
-                    [new DesignRiskNumber("block signals", Count: entries.Count - pathSignals), new DesignRiskNumber("path signals", Count: pathSignals)]);
+                    [DesignRiskNumber.Counted(entries.Count - pathSignals, "block signal", "block signals"), DesignRiskNumber.Counted(pathSignals, "path signal", "path signals")]);
             }
 
             if (block.IsPathBlock && layout.HoldsAStation(block))

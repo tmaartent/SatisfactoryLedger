@@ -2623,7 +2623,10 @@
             "format": "double"
           },
           "unit": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

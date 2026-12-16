@@ -25,7 +25,7 @@ internal static class SignalPatterns
             int blockSignals = entries.Count(signal => signal.Kind == SignalKind.Block);
             if (holdsASwitch && blockSignals >= 2)
             {
-                yield return AtBlock(layout, RailDesignRiskKind.JunctionGuardedByBlockSignals, block, entries[0], [new DesignRiskNumber("entry block signals", Count: blockSignals)]) with
+                yield return AtBlock(layout, RailDesignRiskKind.JunctionGuardedByBlockSignals, block, entries[0], [DesignRiskNumber.Counted(blockSignals, "entry block signal", "entry block signals")]) with
                 {
                     Signals = [.. entries.Where(signal => signal.Kind == SignalKind.Block).Select(signal => signal.Id)],
                 };

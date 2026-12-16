@@ -202,6 +202,25 @@ public sealed class WorldPipesApiTests(LedgerApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_version_1_pipe_result_is_worked_out_again_on_its_first_view_its_counts_with_no_unit()
+    {
+        Snapshot imported = await ImportedAndWorkedOutAsync();
+        Guid outdated = await api.CopyWithResultsAsync(imported.Id, id => new StoredResult
+        {
+            SnapshotId = id, Kind = ResultKind.Pipes, Status = AnalysisStatus.Ready, Version = 1, Content = """{"version":1,"risks":[],"kinds":[],"headLifts":[]}""",
+        });
+
+        HttpResponseMessage firstView = await _client.GetAsync($"/api/v1/world/snapshots/{outdated}/design-risks", TestContext.Current.CancellationToken);
+        HttpResponseMessage designRisks = await _client.WaitUntilWorkedOutAsync($"/api/v1/world/snapshots/{outdated}/design-risks");
+
+        Assert.Equal((HttpStatusCode.Accepted, HttpStatusCode.OK), (firstView.StatusCode, designRisks.StatusCode));
+        JsonNode body = (await designRisks.Content.ReadFromJsonAsync<JsonNode>(TestContext.Current.CancellationToken))!;
+        List<JsonNode?> counts = [.. body["risks"]!.AsArray().SelectMany(risk => risk!["numbers"]!.AsArray()).Where(number => number!["name"]!.GetValue<string>() is "buffers before it" or "buffer before it")];
+        Assert.NotEmpty(counts);
+        Assert.All(counts, number => Assert.Null(number!["unit"]));
+    }
+
+    [Fact]
     public async Task The_pipe_layout_document_is_not_served_again_once_the_pipe_result_is_current()
     {
         Snapshot imported = await ImportedAndWorkedOutAsync();

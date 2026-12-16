@@ -10,7 +10,7 @@ public sealed record PipeResult(
     IReadOnlyList<DesignRiskKindDocument> Kinds,
     IReadOnlyList<PipeHeadLiftDocument> HeadLifts)
 {
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
 
     public string ToJson() => JsonSerializer.Serialize(this, SimulationJson.Options);
 

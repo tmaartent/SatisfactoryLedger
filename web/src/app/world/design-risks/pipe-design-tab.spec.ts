@@ -45,7 +45,7 @@ const pumpOne = risk('pumpWithoutPower', 'pump-1', false, {
     { id: 'blender-1', className: 'Build_Blender_C', recipe: null },
     { id: 'blender-2', className: 'Build_Blender_C', recipe: null },
   ],
-  numbers: [{ name: 'pipes only unpowered pumps lift', value: 3, unit: 'pieces' }],
+  numbers: [{ name: 'pipes only unpowered pumps lift', value: 3, unit: null }],
 });
 const pumpTwo = risk('pumpWithoutPower', 'pump-2', true);
 const output = risk('secondaryOutputNotAtTheBottom', 'pipe-1', false, {
@@ -178,7 +178,7 @@ describe('PipeDesignTab: the design risks by kind, one row per kind (BR-A24, BR-
     const pump = row('A pump without power').querySelector('li')!;
     expect(pump.textContent).toContain('piece pump-1');
     expect(pump.textContent).toContain('Build_Blender_C ×2');
-    expect(pump.textContent).toContain('pipes only unpowered pumps lift: 3 pieces');
+    expect(pump.textContent).toContain('3 pipes only unpowered pumps lift');
     const part = row('A secondary output not at the bottom').querySelector('li')!;
     expect(part.textContent).toContain('above the lowest other source: 1.5 m');
     expect(part.textContent).toContain('comes last');

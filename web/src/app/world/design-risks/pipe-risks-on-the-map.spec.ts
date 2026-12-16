@@ -50,7 +50,7 @@ const designRisks: DesignRisksResponse = {
         { id: 'blender-2', className: 'Build_Blender_C', recipe: null },
         { id: 'extractor-1', className: 'Build_WaterPump_C', recipe: null },
       ],
-      numbers: [{ name: 'pipes only unpowered pumps lift', value: 3, unit: 'pieces' }],
+      numbers: [{ name: 'pipes only unpowered pumps lift', value: 3, unit: null }],
     }),
     risk({
       kind: 'pumpWithoutPower',
@@ -250,6 +250,6 @@ describe('the pipe risks on the map (BR-A24)', () => {
     expect(popup).toContain('A pump without power');
     expect(popup).toContain('named Build_PipelinePump_C');
     expect(popup).toContain('named Build_Blender_C ×2, named Build_WaterPump_C');
-    expect(popup).toContain('pipes only unpowered pumps lift: 3 pieces');
+    expect(popup).toContain('3 pipes only unpowered pumps lift');
   });
 });

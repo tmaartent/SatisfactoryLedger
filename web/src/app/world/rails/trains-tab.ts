@@ -9,7 +9,6 @@ import {
   model,
 } from '@angular/core';
 
-import { DesignRiskNumber } from '../../api/models/design-risk-number';
 import { LegProblem } from '../../api/models/leg-problem';
 import { StopResponse } from '../../api/models/stop-response';
 import { TrainResponse } from '../../api/models/train-response';
@@ -18,6 +17,8 @@ import { TrainRiskSite } from '../../api/models/train-risk-site';
 import { VehicleResponse } from '../../api/models/vehicle-response';
 import { TrainRiskKind } from '../../api/models/train-risk-kind';
 import { TrainRiskOrder } from '../../api/models/train-risk-order';
+import { numberText } from '../risk-number';
+import { place } from './place';
 import { trainColour } from './rail-layer';
 import { RailKind, kindOf } from './rail-kind';
 import { trainName } from './train-name';
@@ -111,21 +112,11 @@ export class TrainsTab {
   }
 
   protected place(risk: TrainRiskResponse): string {
-    const blocks = risk.numbers.find((number) => number.name === 'blocks')?.value;
-    const site =
-      risk.site === 'blocks' && blocks !== undefined ? `${blocks} blocks` : siteTitles[risk.site];
-    if (!risk.position) return site;
-    const at = (metres: number) => Math.round(metres).toLocaleString('en-US');
-    return `${site} at ${at(risk.position.x)}, ${at(risk.position.y)}`;
+    return place(siteTitles[risk.site], risk.position);
   }
 
   protected numbersOf(risk: TrainRiskResponse): string {
-    const text = (number: DesignRiskNumber) =>
-      `${number.name}: ${number.value.toLocaleString('en-US', { maximumFractionDigits: 1 })} ${number.unit}`;
-    return risk.numbers
-      .filter((number) => number.unit !== 'pieces')
-      .map((number) => ` · ${text(number)}`)
-      .join('');
+    return risk.numbers.map((number) => ` · ${numberText(number)}`).join('');
   }
 
   protected stopName(stop: StopResponse | null): string {
