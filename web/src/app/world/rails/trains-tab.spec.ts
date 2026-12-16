@@ -41,8 +41,6 @@ const train = (
   unpredictableLegs,
   risks: [],
   riskCount: 0,
-  afterPathBlocks: [],
-  inPassingLanes: [],
 });
 
 const stop = (name: string) => ({ station: name.toLowerCase(), name });
@@ -123,6 +121,7 @@ const riskAt = (
   position: { x: 1200.4, y: -350, z: 0 },
   numbers: [],
   heldUp: [],
+  standing: null,
 });
 const oreRun: TrainResponse = {
   ...coalExpress,
@@ -397,6 +396,7 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
         { name: 'trains', unit: null, value: 2 },
       ],
       heldUp: [],
+      standing: null,
     };
     host.trains.update((trains) =>
       trains.map((train) =>

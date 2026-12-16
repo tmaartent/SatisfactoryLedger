@@ -5348,9 +5348,7 @@
           "legs",
           "unpredictableLegs",
           "risks",
-          "riskCount",
-          "afterPathBlocks",
-          "inPassingLanes"
+          "riskCount"
         ],
         "type": "object",
         "properties": {
@@ -5400,18 +5398,6 @@
           "riskCount": {
             "type": "integer",
             "format": "int32"
-          },
-          "afterPathBlocks": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TrainStandingResponse"
-            }
-          },
-          "inPassingLanes": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TrainStandingResponse"
-            }
           }
         }
       },
@@ -5446,7 +5432,8 @@
           "tracks",
           "position",
           "numbers",
-          "heldUp"
+          "heldUp",
+          "standing"
         ],
         "type": "object",
         "properties": {
@@ -5512,6 +5499,16 @@
             "items": {
               "type": "string"
             }
+          },
+          "standing": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TrainStandingResponse"
+              }
+            ]
           }
         }
       },

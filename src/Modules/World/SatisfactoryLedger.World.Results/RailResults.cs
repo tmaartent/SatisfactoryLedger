@@ -118,9 +118,7 @@ public static class RailResults
                                     leg.From is null ? null : StopAt(leg.From),
                                     leg.To is null ? null : StopAt(leg.To),
                                     leg.Why.As<Wire.LegProblem>())),
-                            ],
-                            [.. PathSignalRoom.Of(layout, train.Train, train.Route).Select(StandingOf)],
-                            [.. PassingLaneRoom.Of(layout, train.Train, train.Route).Select(StandingOf)])),
+                            ])),
                 ],
                 Stored(risks),
                 Stored(designRisks));
@@ -137,7 +135,8 @@ public static class RailResults
         [.. risk.Tracks.Select(track => track.Id)],
         PositionOf(risk.Place),
         [.. risk.Numbers.Select(PipeResults.NumberOf)],
-        [.. risk.HeldUp.Select(train => train.Id)]);
+        [.. risk.HeldUp.Select(train => train.Id)],
+        risk.Standing is null ? null : StandingOf(risk.Standing));
 
     private static RailDesignRiskResult RiskOf(RailDesignRisk risk) => new(
         risk.Kind.As<Wire.RailDesignRiskKind>(),

@@ -706,8 +706,6 @@ describe('the world map of a snapshot', () => {
             unpredictableLegs: [],
             risks: [],
             riskCount: 0,
-            afterPathBlocks: [],
-            inPassingLanes: [],
           },
         ]),
       );

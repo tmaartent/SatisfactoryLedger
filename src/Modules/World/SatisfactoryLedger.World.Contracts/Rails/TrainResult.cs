@@ -8,6 +8,4 @@ public sealed record TrainResult(
     IReadOnlyList<VehicleDocument> Vehicles,
     IReadOnlyList<StopResult?> Stops,
     IReadOnlyList<LegResult> Legs,
-    IReadOnlyList<UnpredictableLegResult> UnpredictableLegs,
-    IReadOnlyList<TrainStandingResult> AfterPathBlocks,
-    IReadOnlyList<TrainStandingResult> InPassingLanes);
+    IReadOnlyList<UnpredictableLegResult> UnpredictableLegs);

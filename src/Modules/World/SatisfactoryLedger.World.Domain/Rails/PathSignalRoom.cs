@@ -1,10 +1,7 @@
 namespace SatisfactoryLedger.World.Domain.Rails;
 
-public static class PathSignalRoom
+internal static class PathSignalRoom
 {
-    public static IReadOnlyList<TrainStanding> Of(RailLayout layout, Train train, Route route) =>
-        TrainErrors.CanDriveItself(train) ? Of(layout, new RouteSteps(layout), train, route) : [];
-
     internal static IEnumerable<TrainRisk> Risks(RailLayout layout, IReadOnlyList<RoutedTrain> trains)
     {
         RouteSteps steps = new(layout);
