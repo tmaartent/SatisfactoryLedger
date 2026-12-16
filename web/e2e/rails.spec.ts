@@ -1,8 +1,18 @@
 import { Locator, Page } from '@playwright/test';
 
-import { pipes, snapshot } from './api';
+import { pipes, rails as railWorld, snapshot } from './api';
 import recorded from './fixtures/api.json' with { type: 'json' };
-import { evidence, expect, pages, phone, tabLiesOverPage, test, touch, whole } from './test';
+import {
+  evidence,
+  expect,
+  pages,
+  phone,
+  mapStoppedMoving,
+  tabLiesOverPage,
+  test,
+  touch,
+  whole,
+} from './test';
 
 const tracks = (page: Page) => page.locator('.leaflet-rails-pane path.track');
 
@@ -855,22 +865,23 @@ test.describe('the rail layer on the world map', () => {
     );
   });
 
-  test('shows the world at once while the rails are being worked out, says so in the Trains and Rail design tabs, and adds the rails when they are ready', async ({
+  const railWorldsRails = new RegExp(
+    `/api/v1/world/snapshots/${railWorld}/(rails|rail-design-risks)$`,
+  );
+
+  test('shows the world at once while the rails are being worked out, says so in the Trains and Rail design tabs, and adds the rails, the trains and the rail design risks when they are ready', async ({
     page,
   }) => {
     let ready = false;
-    await page.route(
-      new RegExp(`/api/v1/world/snapshots/${snapshot}/(rails|rail-design-risks)$`),
-      (route) =>
-        ready ? route.fallback() : route.fulfill({ status: 202, json: { status: 'pending' } }),
+    await page.route(railWorldsRails, (route) =>
+      ready ? route.fallback() : route.fulfill({ status: 202, json: { status: 'pending' } }),
     );
-    await page.goto(pages.map);
+    await page.goto(pages.rails);
     await whole(page);
 
     await expect(page.locator('app-map-page > mat-progress-bar')).toHaveCount(0);
-    await expect(
-      page.locator('.leaflet-overlay-pane path, .leaflet-overlay-pane canvas').first(),
-    ).toBeAttached();
+    await expect(page.locator('h1')).toHaveText('Train Test World');
+    await expect(page.locator('.leaflet-container')).toBeVisible();
     await expect(tracks(page)).toHaveCount(0);
     await expect(page.locator('.legend')).not.toContainText("doesn't hold the rails");
     await openTrains(page);
@@ -880,49 +891,65 @@ test.describe('the rail layer on the world map', () => {
     );
     await expect(trains.locator('mat-progress-bar')).toBeVisible();
     await page.locator('app-sidebar nav.rail button[aria-label="Rail design"]').click();
-    await expect(page.locator('section.rail-design')).toContainText(
+    const railDesign = page.locator('section.rail-design');
+    await expect(railDesign).toContainText(
       'The analysis service is working out the rail design risks.',
     );
 
     ready = true;
-    await expect(tracks(page).first()).toBeAttached({ timeout: 10_000 });
-    await expect(page.locator('section.rail-design app-rail-design-tab')).toBeVisible();
+    await expect(railDesign.locator('summary').first()).toBeVisible({ timeout: 10_000 });
+    await expect(railDesign.locator('mat-progress-bar')).toHaveCount(0);
+    await expect(railDesign.locator('summary')).toHaveCount(14);
+    await expect(railDesign.locator('summary', { hasText: 'A dead end' })).toContainText('· 13');
+    await expect(railDesign.locator('summary', { hasText: 'Dead-end station' })).toContainText(
+      '· 14',
+    );
+    await expect(
+      railDesign.locator('summary', { hasText: 'Two-way track split into blocks' }),
+    ).toContainText('· 4');
+    await expect(tracks(page).first()).toBeAttached();
+    expect(await tracks(page).count()).toBeGreaterThan(100);
+    const ring = railDesign.locator('details', { hasText: 'Ring of blocks' });
+    await ring.locator('summary strong').click();
+    await ring.locator('li button').click();
+    await expect(page.locator('.picked-risk')).toHaveCount(9);
+    await mapStoppedMoving(page);
+    await evidence(page, 'rails-worked-out', railDesign, page.locator('.map'));
+
     await openTrains(page);
-    await expect(trains).toContainText('No trains run in this snapshot.');
+    await expect(trainsTab(page).locator('.picker > li')).toHaveCount(33);
   });
 
   test('says why the rails could not be worked out in the Trains and Rail design tabs, and still shows the world', async ({
     page,
   }) => {
-    const failed = {
-      status: 500,
-      json: {
-        title: "The rails of this snapshot couldn't be worked out",
+    const reason = 'Response status code does not indicate success: 500 (Internal Server Error).';
+    await page.route(railWorldsRails, (route) =>
+      route.fulfill({
         status: 500,
-        detail: 'A track bent backwards',
-        code: 'World.RailsFailed',
-      },
-    };
-    await page.route(
-      new RegExp(`/api/v1/world/snapshots/${snapshot}/(rails|rail-design-risks)$`),
-      (route) => route.fulfill(failed),
+        json: {
+          title: "The rails of this snapshot couldn't be worked out",
+          status: 500,
+          detail: reason,
+          code: 'World.RailsFailed',
+        },
+      }),
     );
-    await page.goto(pages.map);
+    await page.goto(pages.rails);
     await whole(page);
 
     await expect(page.locator('app-map-page > mat-progress-bar')).toHaveCount(0);
-    await expect(
-      page.locator('.leaflet-overlay-pane path, .leaflet-overlay-pane canvas').first(),
-    ).toBeAttached();
+    await expect(page.locator('h1')).toHaveText('Train Test World');
+    await expect(page.locator('.leaflet-container')).toBeVisible();
     await expect(tracks(page)).toHaveCount(0);
     await openTrains(page);
     await expect(page.locator('section.trains')).toContainText(
-      "The rails couldn't be worked out: A track bent backwards",
+      `The rails couldn't be worked out: ${reason}`,
     );
     await page.locator('app-sidebar nav.rail button[aria-label="Rail design"]').click();
     const railDesign = page.locator('section.rail-design');
     await expect(railDesign).toContainText(
-      "The rail design risks couldn't be worked out: A track bent backwards",
+      `The rail design risks couldn't be worked out: ${reason}`,
     );
     await evidence(page, 'rails-failed', railDesign);
   });

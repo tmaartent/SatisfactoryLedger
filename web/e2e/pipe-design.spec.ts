@@ -9,6 +9,7 @@ import {
   noSidewaysScroll,
   pages,
   phone,
+  mapStoppedMoving,
   tabLiesOverPage,
   test,
   whole,
@@ -388,7 +389,13 @@ test.describe('the pipes while the analysis service works them out (BR-A22, BR-A
 
     ready = true;
     await expect(tab(page).locator('details').first()).toBeVisible({ timeout: 10_000 });
-    await expect(kind(page, 'Short of head lift')).toBeVisible();
+    await expect(tab(page).locator('mat-progress-bar')).toHaveCount(0);
+    await expect(kind(page, 'Short of head lift').locator('summary')).toContainText('· 10');
+    await expect(markers(page, 'Short of head lift')).toHaveCount(10);
+    await expect(tooltip).toContainText('Head lift: 4 m short', { timeout: 10_000 });
+    await mapStoppedMoving(page);
+    await evidence(page, 'pipe-design-worked-out', tab(page), page.locator('.map'));
+
     await page.locator('app-sidebar nav.rail button[aria-label="Pipe design"]').click();
     await expect.poll(() => orangeAtTheFocus(page), { timeout: 10_000 }).toBeGreaterThan(0);
   });
@@ -431,27 +438,42 @@ test.describe('the pipes while the analysis service works them out (BR-A22, BR-A
     });
   });
 
-  test('says in the Pipe design tab why the pipes could not be worked out, and still shows the map', async ({
+  test('says in the Pipe design tab why the pipes could not be worked out, and still shows the map without head lifts', async ({
     page,
   }) => {
+    const reason = 'Response status code does not indicate success: 500 (Internal Server Error).';
+    const answers: Record<string, { body: unknown }> = recorded.answers;
+    const map: { conveyors: object[] } = JSON.parse(
+      JSON.stringify(answers[`GET /api/v1/world/snapshots/${pipes}/map`].body),
+    );
     await page.route(designRisks, (route) =>
       route.fulfill({
         status: 500,
         json: {
           title: "The pipes of this snapshot couldn't be worked out",
           status: 500,
-          detail: 'A pipe ran uphill forever',
+          detail: reason,
           code: 'World.PipesFailed',
         },
       }),
     );
-    await page.goto(`${pages.pipes}?focus=${shortPipe}`);
-
-    await expect(page.locator('.leaflet-tooltip').last()).toContainText('Head lift: 4 m short');
-    await open(page, 'Pipe design');
-    await expect(tab(page)).toContainText(
-      "The design risks couldn't be worked out: A pipe ran uphill forever",
+    await page.route(new RegExp(`/api/v1/world/snapshots/${pipes}/map$`), (route) =>
+      route.fulfill({
+        json: { ...map, conveyors: map.conveyors.map((c) => ({ ...c, headLift: null })) },
+      }),
     );
+    await page.goto(pages.pipes);
+    await whole(page);
+
+    await expect(page.locator('app-map-page > mat-progress-bar')).toHaveCount(0);
+    await expect(
+      page.locator('.leaflet-overlay-pane path, .leaflet-overlay-pane canvas').first(),
+    ).toBeAttached();
+    await expect(page.locator('.leaflet-tooltip')).toHaveCount(0);
+    await open(page, 'Pipe design');
+    await expect(tab(page)).toContainText(`The design risks couldn't be worked out: ${reason}`);
+    await expect(markers(page)).toHaveCount(0);
+    await mapStoppedMoving(page);
     await evidence(page, 'pipe-design-failed', tab(page));
   });
 });

@@ -2,7 +2,7 @@ import { expect, Locator, Page, test as base } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { answerFromRecording, factory, pipes, snapshot } from './api';
+import { answerFromRecording, factory, pipes, rails, snapshot } from './api';
 
 export { expect } from '@playwright/test';
 
@@ -41,12 +41,25 @@ export const pages = {
   factory: `/snapshots/${snapshot}/factories/${factory}`,
   smelter: `/snapshots/${snapshot}/map?focus=Persistent_Level:PersistentLevel.Build_SmelterMk1_C_2147301500`,
   pipes: `/snapshots/${pipes}/map`,
+  rails: `/snapshots/${rails}/map`,
 };
 
 export async function whole(page: Page): Promise<void> {
   const [, world, snapshot, shown] = new URL(page.url()).pathname.split('/');
   if (world === 'snapshots' && !(snapshot && ['arrangement', 'factories'].includes(shown)))
     await expect(page.locator('app-snapshot-picker button.current')).toBeAttached();
+}
+
+const LeafletZoomAnimation = 300;
+
+export async function mapStoppedMoving(page: Page): Promise<void> {
+  const pane = page.locator('.leaflet-map-pane');
+  await expect(async () => {
+    const before = await pane.getAttribute('style');
+    await page.waitForTimeout(LeafletZoomAnimation);
+    expect(await pane.getAttribute('style')).toBe(before);
+    await expect(page.locator('.leaflet-zoom-anim')).toHaveCount(0);
+  }).toPass();
 }
 
 export async function evidence(

@@ -6,6 +6,8 @@ export const snapshot = recorded.snapshot;
 
 export const pipes = recorded.pipes;
 
+export const rails = recorded.rails;
+
 export const factory = recorded.factory;
 
 const answers: Record<string, { status: number; body: unknown }> = recorded.answers;
