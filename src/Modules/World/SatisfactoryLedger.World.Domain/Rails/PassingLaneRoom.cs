@@ -6,7 +6,7 @@ internal sealed class PassingLaneRoom
 
     private readonly RailLayout layout;
 
-    private readonly Dictionary<BuildableId, Track> tracks;
+    private readonly IReadOnlyDictionary<BuildableId, Track> tracks;
 
     private readonly Dictionary<TrackEnd, Switch> switchAt;
 
@@ -14,7 +14,7 @@ internal sealed class PassingLaneRoom
     {
         routeSteps = new RouteSteps(layout);
         this.layout = layout;
-        tracks = layout.Tracks.ToDictionary(track => track.Id);
+        tracks = layout.TracksById;
         switchAt = layout.Switches.ToDictionary(junction => junction.End);
     }
 

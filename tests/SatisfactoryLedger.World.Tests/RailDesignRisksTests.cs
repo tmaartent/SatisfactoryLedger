@@ -42,7 +42,7 @@ public class RailDesignRisksTests
         Wire.RailRiskReportResult<Wire.RailDesignRiskKind, Wire.RailDesignRiskOrder, Wire.RailDesignRiskResult> report = RailsOf(WithADeadEnd()).RailDesignRisks;
 
         Assert.Null(report.NotCheckedBecause);
-        Assert.Equal(RailDesignRiskKinds.Ranking.InOrder.Select(kind => kind.As<Wire.RailDesignRiskKind>()), report.Kinds.Select(kind => kind.Kind));
+        Assert.Equal(RailDesignRiskKinds.Ranking.NotChecked<RailDesignRisk>(string.Empty).Kinds.Select(kind => kind.Kind.As<Wire.RailDesignRiskKind>()), report.Kinds.Select(kind => kind.Kind));
         Wire.RailRiskKindDocument<Wire.RailDesignRiskKind, Wire.RailDesignRiskOrder> deadEnd = report.Kinds.Single(kind => kind.Kind == Wire.RailDesignRiskKind.DeadEnd);
         Assert.Equal(
             ("A dead end", "Satisfactory Wiki, Buffer Stop", "https://satisfactory.wiki.gg/wiki/Buffer_Stop", Wire.RailDesignRiskOrder.StopsTrains, 1),

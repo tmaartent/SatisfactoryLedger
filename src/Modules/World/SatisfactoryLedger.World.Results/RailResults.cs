@@ -34,8 +34,8 @@ public static class RailResults
                     [],
                     [],
                     [],
-                    Stored(TrainRiskKinds.Ranking.NotChecked<TrainRisk>(RailDesignRiskKinds.NotCheckedWithoutRails)),
-                    Stored(RailDesignRiskKinds.Ranking.NotChecked<RailDesignRisk>(RailDesignRiskKinds.NotCheckedWithoutRails)));
+                    ReportDocumentOf(TrainRiskKinds.Ranking.NotChecked<TrainRisk>(RailDesignRiskKinds.NotCheckedWithoutRails)),
+                    ReportDocumentOf(RailDesignRiskKinds.Ranking.NotChecked<RailDesignRisk>(RailDesignRiskKinds.NotCheckedWithoutRails)));
             }
 
             RailLayout layout = DocumentToLayout.LayoutOf(document);
@@ -43,6 +43,9 @@ public static class RailResults
                 ? TrainRiskKinds.Ranking.NotChecked<TrainRisk>(TrainRiskKinds.NotCheckedWithoutTrains)
                 : TrainRisks.Find(layout);
             RailRiskReport<RailDesignRiskKind, RailDesignRisk> designRisks = RailDesignRisks.Find(layout);
+            ILookup<BuildableId, int> risksOf = risks.Risks
+                .SelectMany((risk, index) => risk.Trains.Select(train => (Train: train, Index: index)))
+                .ToLookup(entry => entry.Train, entry => entry.Index);
             Dictionary<BuildableId, int> networkOf = layout.Networks
                 .SelectMany((network, number) => network.Tracks.Select(track => (track.Id, number)))
                 .ToDictionary(entry => entry.Id, entry => entry.number);
@@ -118,10 +121,12 @@ public static class RailResults
                                     leg.From is null ? null : StopAt(leg.From),
                                     leg.To is null ? null : StopAt(leg.To),
                                     leg.Why.As<Wire.LegProblem>())),
-                            ])),
+                            ],
+                            [.. risksOf[train.Train.Id]],
+                            risksOf[train.Train.Id].Count())),
                 ],
-                Stored(risks),
-                Stored(designRisks));
+                ReportDocumentOf(risks),
+                ReportDocumentOf(designRisks));
         }
     }
 
@@ -150,13 +155,13 @@ public static class RailResults
         risk.Trains,
         [.. risk.Signals.Select(signal => signal.Id)]);
 
-    private static RailRiskReportResult<Wire.TrainRiskKind, Wire.TrainRiskOrder, TrainRiskResult> Stored(RailRiskReport<TrainRiskKind, TrainRisk> report) =>
-        Stored<TrainRiskKind, TrainRiskOrder, TrainRisk, Wire.TrainRiskKind, Wire.TrainRiskOrder, TrainRiskResult>(report, TrainRiskKinds.Of, RiskOf);
+    private static RailRiskReportResult<Wire.TrainRiskKind, Wire.TrainRiskOrder, TrainRiskResult> ReportDocumentOf(RailRiskReport<TrainRiskKind, TrainRisk> report) =>
+        ReportDocumentOf<TrainRiskKind, TrainRiskOrder, TrainRisk, Wire.TrainRiskKind, Wire.TrainRiskOrder, TrainRiskResult>(report, TrainRiskKinds.Of, RiskOf);
 
-    private static RailRiskReportResult<Wire.RailDesignRiskKind, Wire.RailDesignRiskOrder, RailDesignRiskResult> Stored(RailRiskReport<RailDesignRiskKind, RailDesignRisk> report) =>
-        Stored<RailDesignRiskKind, RailDesignRiskOrder, RailDesignRisk, Wire.RailDesignRiskKind, Wire.RailDesignRiskOrder, RailDesignRiskResult>(report, RailDesignRiskKinds.Of, RiskOf);
+    private static RailRiskReportResult<Wire.RailDesignRiskKind, Wire.RailDesignRiskOrder, RailDesignRiskResult> ReportDocumentOf(RailRiskReport<RailDesignRiskKind, RailDesignRisk> report) =>
+        ReportDocumentOf<RailDesignRiskKind, RailDesignRiskOrder, RailDesignRisk, Wire.RailDesignRiskKind, Wire.RailDesignRiskOrder, RailDesignRiskResult>(report, RailDesignRiskKinds.Of, RiskOf);
 
-    private static RailRiskReportResult<TWireKind, TWireOrder, TStored> Stored<TKind, TOrder, TRisk, TWireKind, TWireOrder, TStored>(
+    private static RailRiskReportResult<TWireKind, TWireOrder, TStored> ReportDocumentOf<TKind, TOrder, TRisk, TWireKind, TWireOrder, TStored>(
         RailRiskReport<TKind, TRisk> report, Func<TKind, RailRiskKindRow<TOrder>> rowOf, Func<TRisk, TStored> riskOf)
         where TKind : struct, Enum
         where TOrder : struct, Enum

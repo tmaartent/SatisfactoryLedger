@@ -47,7 +47,7 @@ async function withItsSignalOnNoTrackReadBeforeSignalsWerePlaced(page: Page): Pr
 }
 
 test.describe('the Rail design tab (BR-A26)', () => {
-  test("lists the rail design risks in order, the minor kind last, with a count per kind and no chips above them, folds a kind open, highlights the picked risk's block on the map, names a dead-end station's trains, writes counts count first and measures with their unit, highlights every track of a two-way stretch and of a ring of blocks, draws the entry block signals of a junction yellow and links its wiki source, and offers the unused toggle only when it hides something, off on each visit, where a signal in error is drawn red only while its risk is listed and hiding a picked risk lets go of it", async ({
+  test("lists the rail design risks in order, the minor kind last, with a count per kind and no chips above them, folds a kind open, highlights the picked risk's block on the map, names a dead-end station's trains, writes counts count first and measures with their unit, highlights every track of a two-way stretch and of a ring of blocks, draws the entry block signals of a junction yellow and links its wiki source, and offers the unused toggle only when it hides something, off each time the page is opened, where a signal in error is drawn red while its risk is listed", async ({
     page,
   }) => {
     await page.goto(pages.rails);
@@ -177,19 +177,34 @@ test.describe('the Rail design tab (BR-A26)', () => {
     if (phone(page)) await noSidewaysScroll(page);
     await evidence(page, 'rail-design-tab', tab(page), page.locator('.map'));
 
-    await unused.locator('input').uncheck();
-    await expect(deadEnd.locator('li')).toHaveCount(13);
-    await expect(page.locator('.picked-risk')).toHaveCount(0);
-    await expect(page.locator('.signal.in-error')).toHaveCount(0);
-    await expect(page.locator('.signal.path-signal').first()).toBeAttached();
-    await evidence(page, 'rail-design-unused-hidden', tab(page), page.locator('.map'));
-
-    await unused.locator('input').check();
     await page.goto(pages.rails);
     await whole(page);
     await openTab(page, 'Rail design');
     await expect(unused.locator('input')).not.toBeChecked();
     await expect(deadEnd.locator('summary')).toContainText('· 13');
+  });
+
+  test('draws no signal red for an unused risk while it is hidden, and lets go of a picked one when hidden', async ({
+    page,
+  }) => {
+    await page.goto(pages.rails);
+    await whole(page);
+    await openTab(page, 'Rail design');
+    const unused = tab(page).locator('label.unused');
+    await unused.locator('input').check();
+    const stationInAPathBlock = kind(page, 'Station in a path block');
+    await stationInAPathBlock.locator('summary strong').click();
+    await stationInAPathBlock.locator('li button').click();
+    await expect(page.locator('.picked-risk')).toHaveCount(5);
+    await expect(page.locator('.signal.path-signal.in-error')).not.toHaveCount(0);
+
+    await unused.locator('input').uncheck();
+
+    await expect(kind(page, 'A dead end').locator('li')).toHaveCount(13);
+    await expect(page.locator('.picked-risk')).toHaveCount(0);
+    await expect(page.locator('.signal.in-error')).toHaveCount(0);
+    await expect(page.locator('.signal.path-signal').first()).toBeAttached();
+    await evidence(page, 'rail-design-unused-hidden', tab(page), page.locator('.map'));
   });
 
   test('offers no unused toggle when every risk is on a used rail network', async ({ page }) => {

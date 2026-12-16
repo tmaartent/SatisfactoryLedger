@@ -36,7 +36,7 @@ internal static class StructuralDeadlocks
 
     private static IEnumerable<RailDesignRisk> RingsOfBlocks(RailLayout layout)
     {
-        Dictionary<BuildableId, Track> tracks = layout.Tracks.ToDictionary(track => track.Id);
+        IReadOnlyDictionary<BuildableId, Track> tracks = layout.TracksById;
         IReadOnlyList<Signal> onTrack = layout.SignalsOnTrack;
         Block Into(Signal signal) => layout.BlockOf(tracks[signal.Observed.First(end => tracks.ContainsKey(end.Track)).Track]);
         Dictionary<Signal, List<Signal>> next = onTrack.ToDictionary(signal => signal, signal => NextSignals(layout, signal));

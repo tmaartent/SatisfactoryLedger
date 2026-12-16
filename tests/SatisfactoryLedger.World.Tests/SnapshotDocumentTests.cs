@@ -358,15 +358,15 @@ public class SnapshotDocumentTests
     [Fact]
     public void A_stored_version_17_snapshot_reads_its_rails_the_same_and_writes_them_back_as_the_same_json()
     {
-        string stored = RailTestWorld.Document.ToJson();
-        System.Text.Json.Nodes.JsonNode? before = System.Text.Json.Nodes.JsonNode.Parse(stored)!["rails"];
+        string stored = File.ReadAllText("Fixtures/RailTestWorldSnapshotV17.json");
+        string? before = System.Text.Json.Nodes.JsonNode.Parse(stored)!["rails"]?.ToJsonString();
 
         SnapshotDocument read = SnapshotDocument.FromJson(stored);
-        System.Text.Json.Nodes.JsonNode? after = System.Text.Json.Nodes.JsonNode.Parse(read.ToJson())!["rails"];
+        string? after = System.Text.Json.Nodes.JsonNode.Parse(read.ToJson())!["rails"]?.ToJsonString();
 
         Assert.Equal(17, read.Version);
         Assert.NotNull(before);
-        Assert.True(System.Text.Json.Nodes.JsonNode.DeepEquals(before, after));
+        Assert.Equal(before, after);
     }
 
     [Fact]

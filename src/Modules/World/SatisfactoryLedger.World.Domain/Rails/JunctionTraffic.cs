@@ -6,7 +6,7 @@ internal sealed class JunctionTraffic
 
     private readonly RailLayout layout;
 
-    private readonly Dictionary<BuildableId, Track> byId;
+    private readonly IReadOnlyDictionary<BuildableId, Track> byId;
 
     private readonly List<(Train Train, HashSet<Track> Tracks)> routes;
 
@@ -21,7 +21,7 @@ internal sealed class JunctionTraffic
     public JunctionTraffic(RailLayout layout, IReadOnlyList<RoutedTrain> trains)
     {
         this.layout = layout;
-        byId = layout.Tracks.ToDictionary(track => track.Id);
+        byId = layout.TracksById;
         routes = [.. trains.Select(routed => (routed.Train, routed.Route.Legs.SelectMany(leg => leg.Tracks).ToHashSet()))];
         routeOf = trains.ToDictionary(routed => routed.Train.Id, routed => routed.Route);
         switchesAt = layout.Switches

@@ -231,6 +231,20 @@ public class RailsTests
 
     [Fact]
     [Trait("Rule", "BR-A27")]
+    public void A_train_is_stored_with_which_of_the_train_risks_are_its_own_and_their_count()
+    {
+        Wire.RailsResult rails = RailsOf(WithTrain());
+        Wire.TrainResult train = Assert.Single(rails.Trains);
+
+        Assert.NotEmpty(train.RiskIndexes);
+        Assert.Equal(
+            [.. rails.TrainRisks.Risks.Select((risk, index) => (risk, index)).Where(entry => entry.risk.Trains.Contains("train")).Select(entry => entry.index)],
+            train.RiskIndexes);
+        Assert.Equal(train.RiskIndexes.Count, train.RiskCount);
+    }
+
+    [Fact]
+    [Trait("Rule", "BR-A27")]
     public void Every_train_risk_kind_is_stored_checked_in_order_with_its_title_source_and_count()
     {
         Wire.RailRiskReportResult<Wire.TrainRiskKind, Wire.TrainRiskOrder, Wire.TrainRiskResult> report = RailsOf(WithTrain()).TrainRisks;

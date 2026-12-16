@@ -5,6 +5,8 @@ namespace SatisfactoryLedger.World.Domain.Tests.Rails;
 [Trait("Rule", "BR-A26")]
 public class RailDesignRiskKindsTests
 {
+    private static IEnumerable<RailDesignRiskKind> KindsInOrder => RailDesignRiskKinds.Ranking.NotChecked<RailDesignRisk>(string.Empty).Kinds.Select(kind => kind.Kind);
+
     public static TheoryData<RailDesignRiskKind> EveryKind => [.. Enum.GetValues<RailDesignRiskKind>()];
 
     [Theory]
@@ -88,7 +90,7 @@ public class RailDesignRiskKindsTests
     {
         Assert.Equal(
             [RailDesignRiskKind.NoExitSignal, RailDesignRiskKind.SignalLoopsIntoItself, RailDesignRiskKind.MixedEntrySignals, RailDesignRiskKind.StationInAPathBlock],
-            RailDesignRiskKinds.Ranking.InOrder.Take(4));
+            KindsInOrder.Take(4));
     }
 
     [Fact]
@@ -96,9 +98,9 @@ public class RailDesignRiskKindsTests
     {
         Assert.Equal(
             Enum.GetValues<RailDesignRiskKind>().OrderBy(kind => kind),
-            RailDesignRiskKinds.Ranking.InOrder.Order());
+            KindsInOrder.Order());
         Assert.Equal(
-            RailDesignRiskKinds.Ranking.InOrder.Select(kind => RailDesignRiskKinds.Of(kind).Order).Order(),
-            RailDesignRiskKinds.Ranking.InOrder.Select(kind => RailDesignRiskKinds.Of(kind).Order));
+            KindsInOrder.Select(kind => RailDesignRiskKinds.Of(kind).Order).Order(),
+            KindsInOrder.Select(kind => RailDesignRiskKinds.Of(kind).Order));
     }
 }

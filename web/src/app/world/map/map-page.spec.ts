@@ -845,6 +845,20 @@ describe('the world map of a snapshot', () => {
         'A fluid buffer on a gas line',
       ]);
     });
+
+    it('links each risk to its piece on the map', async () => {
+      const { tabs, open } = await render('s1');
+
+      await open('Pipe design');
+
+      expect(
+        [...tabs.querySelectorAll('.pipe-design li a')].map((link) => link.getAttribute('href')),
+      ).toEqual([
+        expect.stringContaining('focus=pump-1'),
+        expect.stringContaining('focus=pipe-1'),
+        expect.stringContaining('focus=pump-3'),
+      ]);
+    });
   });
 
   describe('the resource nodes, on the map only under their own tab and under Arrangements', () => {

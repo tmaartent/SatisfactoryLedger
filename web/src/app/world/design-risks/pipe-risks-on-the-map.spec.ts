@@ -13,6 +13,7 @@ import { pipeRisksOnTheMap } from './pipe-risks-on-the-map';
 const maps: L.Map[] = [];
 
 afterEach(() => {
+  vi.useRealTimers();
   for (const map of maps.splice(0)) {
     const container = map.getContainer();
     removeMapWorkingAroundLeafletZoomTimer(map);
@@ -115,26 +116,36 @@ const world: WorldMapResponse = {
   ],
 };
 
-async function onAMap() {
+type Answer = { status: 200; body: DesignRisksResponse } | { status: 202; body: undefined };
+
+function placedOnAMap(answers: Answer[] = [{ status: 200, body: designRisks }]) {
   const api = {
-    invoke$Response: vi.fn(() => Promise.resolve({ status: 200, body: designRisks })),
+    invoke$Response: vi.fn(() =>
+      Promise.resolve(answers.length > 1 ? answers.shift() : answers[0]),
+    ),
   };
   TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
   const params = signal<{ id: string } | undefined>({ id: 's1' });
   const openTab = signal<string | undefined>(undefined);
+  const worldMapLoader = vi.fn(() => Promise.resolve<WorldMapResponse>(world));
   const onTheMap = TestBed.runInInjectionContext(() => {
-    const worldMap = resource({ loader: () => Promise.resolve<WorldMapResponse>(world) });
+    const worldMap = resource({ loader: worldMapLoader });
     return pipeRisksOnTheMap(params, openTab, worldMap, (className) => `named ${className}`);
   });
   const map = mapOnPage();
   onTheMap.attach(map);
   const settled = () => TestBed.inject(ApplicationRef).whenStable();
-  await settled();
   const element = map.getContainer();
   const markers = () => [
     ...element.querySelectorAll<HTMLElement>('.leaflet-marker-pane .design-risk'),
   ];
-  return { onTheMap, map, element, markers, params, openTab, api, settled };
+  return { onTheMap, map, element, markers, params, openTab, api, settled, worldMapLoader };
+}
+
+async function onAMap() {
+  const placed = placedOnAMap();
+  await placed.settled();
+  return placed;
 }
 
 describe('the pipe risks on the map (BR-A24)', () => {
@@ -146,6 +157,28 @@ describe('the pipe risks on the map (BR-A24)', () => {
     await settled();
 
     expect(api.invoke$Response).toHaveBeenCalledWith(getDesignRisks, { id: 's2' });
+  });
+
+  it('loads the world map again once the risks are worked out, so the map gains the head lifts', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { onTheMap, settled, worldMapLoader } = placedOnAMap([
+      { status: 202, body: undefined },
+      { status: 200, body: designRisks },
+    ]);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(worldMapLoader).toHaveBeenCalledTimes(1);
+
+    await vi.advanceTimersByTimeAsync(2000);
+    await settled();
+
+    expect(onTheMap.listing().listed).toHaveLength(3);
+    expect(worldMapLoader).toHaveBeenCalledTimes(2);
+  });
+
+  it('leaves the world map as loaded when the risks were already worked out', async () => {
+    const { worldMapLoader } = await onAMap();
+
+    expect(worldMapLoader).toHaveBeenCalledTimes(1);
   });
 
   it('lists the risks of connected networks, and counts the unconnected ones', async () => {

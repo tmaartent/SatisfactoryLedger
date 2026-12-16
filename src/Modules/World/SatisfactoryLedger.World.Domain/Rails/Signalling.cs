@@ -17,7 +17,7 @@ internal sealed class Signalling
     public Signalling(RailLayout layout)
     {
         this.layout = layout;
-        Dictionary<BuildableId, Track> tracks = layout.Tracks.ToDictionary(track => track.Id);
+        IReadOnlyDictionary<BuildableId, Track> tracks = layout.TracksById;
         OnTrack =
         [
             .. layout.Signals

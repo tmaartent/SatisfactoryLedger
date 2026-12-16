@@ -8,4 +8,6 @@ public sealed record TrainResult(
     IReadOnlyList<VehicleDocument> Vehicles,
     IReadOnlyList<StopResult?> Stops,
     IReadOnlyList<LegResult> Legs,
-    IReadOnlyList<UnpredictableLegResult> UnpredictableLegs);
+    IReadOnlyList<UnpredictableLegResult> UnpredictableLegs,
+    IReadOnlyList<int> RiskIndexes,
+    int RiskCount);
