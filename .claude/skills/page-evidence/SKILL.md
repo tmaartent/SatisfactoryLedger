@@ -20,7 +20,7 @@ A changed feature gets its test updated, keeping its shot's name.
 - Every project (Android, iPhone, tablet, desktop) runs the test and saves its own shot. Gate a step with `phone(page)`, `touch(page)` or `tabLiesOverPage(page)` when it exists on some devices only; a skipped project shows as "–" in the table. A phone layout needs no shot of its own: the phone columns of the other shots already show it.
 - Show rails and pipes on the **test worlds**' recorded answers in `web/e2e/fixtures/api.json` (`rails` for the Rail Test World and `pipes` for the Pipe Test World, in `web/e2e/api.ts`): the shot then shows what the owner built by sign. A state a fresh import never produces (pending, failed) is a route in the test, its body valid against the contract and a failure's reason a real error message (`Response status code does not indicate success: 500 (Internal Server Error).`), never an invented finding.
 - **Recording anew** (a test world's save changed, or an answer's shape): `scripts/agent/record-e2e.sh` against this worktree's AppHost (skill `apphost`) imports the worlds, records, and names the answers that changed. A test world built by sign is checked against the game with `scripts/agent/save-trains.sh` (its trains beside their nearest signs); a save is only read, so a name or a train is changed by the owner in the game.
-- Map helpers for a test (`mapStoppedMoving`, `panAway`, `zoomIn`, …) are in `web/e2e/test.ts`.
+- Map helpers for a test (`mapStoppedMoving`, `panUntilOutOfView`, `clearOfTheLegendAndTheFocus`, `zoomIn`, …) are in `web/e2e/map.ts`.
 - Any other state the recorded answers can't show: edit the answer in `api.json` so it stays valid against the contract, and name that in the step log.
 - Prior art: `web/e2e/layout.spec.ts`.
 

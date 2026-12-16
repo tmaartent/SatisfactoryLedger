@@ -68,18 +68,27 @@ e2e() {
   local port=$((4400 + $(printf '%s' "$root" | cksum | cut -d' ' -f1) % 500))
   while port_in_use $port; do port=$((port + 1)); done
   take_e2e_lock
+  local before=$status
   run e2e env E2E_PORT=$port bash -c 'cd web && npm run -s e2e -- --reporter=line'
   rm -rf "$e2e_lock"
-  evidence_alike
+  [ $status = "$before" ] && evidence_alike
 }
 
-# A near-duplicate pair pr-evidence.sh would refuse shows now, not after another full run. EVIDENCE_ALIKE_LIMIT
-# overrides the limit there too.
+# A near-duplicate pair pr-evidence.sh would refuse shows now, not after another full run; only after a passing run, whose
+# screenshots are all there. EVIDENCE_ALIKE_LIMIT overrides the limit there too.
 evidence_alike() {
-  local names
+  local names alike
+  (cd "$root" && git fetch -q origin 2> /dev/null) || true
   names=$("$root/scripts/agent/evidence-names.sh" | tr '\n' ' ')
   [ -n "${names// /}" ] || return 0
-  run evidence-alike bash -c "cd web && node e2e/evidence-alike.mjs e2e/evidence ${EVIDENCE_ALIKE_LIMIT:-7} $names"
+  # shellcheck disable=SC2086
+  if alike=$(cd "$root/web" && node e2e/evidence-alike.mjs e2e/evidence "${EVIDENCE_ALIKE_LIMIT:-7}" $names 2>&1); then
+    echo "ok   evidence-alike  $names"
+  else
+    echo "FAIL evidence-alike  merge each pair into one evidence() call, or give it a view that differs:"
+    echo "$alike"
+    status=1
+  fi
 }
 
 docker_up() { docker info > /dev/null 2>&1; }

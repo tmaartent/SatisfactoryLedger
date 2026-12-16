@@ -16,7 +16,7 @@ internal sealed class SaveContents
     private SaveContents(List<ComponentObject> objects)
     {
         this.objects = objects;
-        byPath = objects.ToDictionary(saved => saved.ObjectReference.PathName);
+        byPath = objects.DistinctBy(saved => saved.ObjectReference.PathName).ToDictionary(saved => saved.ObjectReference.PathName);
     }
 
     public static SaveContents Read(string path)

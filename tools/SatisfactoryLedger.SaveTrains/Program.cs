@@ -5,8 +5,8 @@ if (args.Length != 1 || !File.Exists(args[0]))
 {
     Console.Error.WriteLine("""
         Lists a save's trains, each beside the sign nearest any of its vehicles (its first line), and the vehicles in no
-        train: to check a test world built by sign against the game. A train whose name doesn't start with its sign's
-        text is marked "named apart from its sign".
+        train: to check a test world built by sign against the game. A train named other than its sign's text, alone or
+        followed by a number, is marked "named apart from its sign".
 
           SatisfactoryLedger.SaveTrains <save file>
 
@@ -30,7 +30,7 @@ foreach (var train in trains.OrderBy(train => train.Name, StringComparer.Ordinal
 
     var nearest = signs.MinBy(train.MetresTo);
     var sign = nearest is null ? "no sign" : $"\"{nearest.Text}\" {Metres(train.MetresTo(nearest))}";
-    var apart = nearest is not null && !train.Name.StartsWith(nearest.Text, StringComparison.OrdinalIgnoreCase) ? "  named apart from its sign" : "";
+    var apart = nearest is not null && !NamedAfter(train.Name, nearest.Text) ? "  named apart from its sign" : "";
     Console.WriteLine($"  {Named(train.Name),-16} {train.Vehicles.Count,2} vehicles at {train.Vehicles[0],-16} {sign}{apart}");
 }
 
@@ -40,6 +40,10 @@ foreach (var vehicle in save.VehiclesInNoTrain())
 }
 
 return 0;
+
+static bool NamedAfter(string train, string sign) =>
+    train.Equals(sign, StringComparison.OrdinalIgnoreCase)
+    || train.StartsWith(sign + " ", StringComparison.OrdinalIgnoreCase);
 
 static string Named(string name) => name.Length > 0 ? name : "(no name)";
 
