@@ -1,6 +1,6 @@
 namespace SatisfactoryLedger.World.Domain.Rails;
 
-public sealed class PassingLaneRoom
+internal sealed class PassingLaneRoom
 {
     private readonly RouteSteps routeSteps;
 
@@ -17,9 +17,6 @@ public sealed class PassingLaneRoom
         tracks = layout.Tracks.ToDictionary(track => track.Id);
         switchAt = layout.Switches.ToDictionary(junction => junction.End);
     }
-
-    public static IReadOnlyList<TrainStanding> Of(RailLayout layout, Train train, Route route) =>
-        TrainErrors.CanDriveItself(train) ? new PassingLaneRoom(layout).Of(train, route) : [];
 
     internal static IEnumerable<TrainRisk> Risks(RailLayout layout, IReadOnlyList<RoutedTrain> trains)
     {

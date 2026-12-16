@@ -74,9 +74,7 @@ internal static class RailsResultToResponse
                 leg.Why.As<LegProblem>())),
         ],
         risks,
-        risks.Count,
-        [.. train.AfterPathBlocks.Select(StandingOf)],
-        [.. train.InPassingLanes.Select(StandingOf)]);
+        risks.Count);
 
     private static TrainRiskResponse RiskOf(Wire.TrainRiskResult risk) => new(
         risk.Kind,
@@ -88,7 +86,8 @@ internal static class RailsResultToResponse
         risk.Tracks,
         DesignRiskPositionOf(risk.Position),
         [.. risk.Numbers.Select(DesignRiskNumber.From)],
-        risk.HeldUp);
+        risk.HeldUp,
+        risk.Standing is null ? null : StandingOf(risk.Standing));
 
     private static TrainStandingResponse StandingOf(Wire.TrainStandingResult standing) => new(
         standing.Signal,

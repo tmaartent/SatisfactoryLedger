@@ -297,29 +297,25 @@ public class RailsTests
 
     [Fact]
     [Trait("Rule", "BR-A27")]
-    public void A_train_is_answered_with_where_it_stands_after_each_path_block_and_where_its_tail_stays()
+    public void A_train_risk_where_a_train_does_not_fit_is_stored_with_where_its_train_stands_and_where_its_tail_stays()
     {
-        Wire.TrainResult train = Assert.Single(RailsOf(WithJunction()).Trains);
+        Wire.TrainRiskResult risk = Assert.Single(RailsOf(WithPassingLane()).TrainRisks.Risks, risk => risk.Kind == Wire.TrainRiskKind.DoesNotFitInPassingLane);
 
-        Wire.TrainStandingResult standing = Assert.Single(train.AfterPathBlocks);
-        Assert.Equal(("out of junction", 40), (standing.Signal, standing.Room));
-        Assert.Equal([new Wire.TrackSpanResult("after", 0, 40)], standing.Stands);
-        Assert.Equal([new Wire.TrackSpanResult("junction", 0, 20), new Wire.TrackSpanResult("a", 96, 100)], standing.Tail);
+        Wire.TrainStandingResult? standing = risk.Standing;
+        Assert.Equal(("into the lane", 40.0), (standing?.Signal, standing?.Room));
+        Assert.Equal([new Wire.TrackSpanResult("lane", 0, 40)], standing?.Stands);
+        Assert.Equal([new Wire.TrackSpanResult("west", 76, 100)], standing?.Tail);
+        Assert.Equal(["vehicle 0", "vehicle 1", "vehicle 2", "vehicle 3"], standing?.Vehicles.Select(vehicle => vehicle.Id));
     }
 
     [Fact]
     [Trait("Rule", "BR-A27")]
-    public void A_train_is_answered_with_where_it_stands_in_each_passing_lane_and_where_its_tail_stays()
+    public void A_train_risk_is_answered_with_where_its_train_stands()
     {
-        Wire.TrainResult train = Assert.Single(RailsOf(WithPassingLane()).Trains);
-
-        Wire.TrainStandingResult standing = Assert.Single(train.InPassingLanes);
-        Assert.Equal(("into the lane", 40), (standing.Signal, standing.Room));
-        Assert.Equal([new Wire.TrackSpanResult("lane", 0, 40)], standing.Stands);
-        Assert.Equal([new Wire.TrackSpanResult("west", 76, 100)], standing.Tail);
-        Assert.Equal(["vehicle 0", "vehicle 1", "vehicle 2", "vehicle 3"], standing.Vehicles.Select(vehicle => vehicle.Id));
         TrainRiskResponse risk = Assert.Single(Assert.Single(RailsResponse.From(RailsOf(WithPassingLane())).Trains).Risks, risk => risk.Kind == Wire.TrainRiskKind.DoesNotFitInPassingLane);
+
         Assert.Equal((Wire.TrainRiskSite.Signal, "into the lane"), (risk.Site, risk.SitsAt));
+        Assert.Equal(("into the lane", 40.0, "lane"), (risk.Standing?.Signal, risk.Standing?.Room, risk.Standing?.Stands.Single().Track));
     }
 
     [Fact]
@@ -374,38 +370,6 @@ public class RailsTests
             [Join("a", "west"), Join("west", "lane"), Join("west", "other side"), Join("lane", "east"), Join("other side", "east"), Join("east", "b"), Join("b", "back"), Join("back", "a")])
         {
             Signals = [SignalBetween("into the lane", "west", "lane"), SignalBetween("out of the lane", "lane", "east")],
-            Stations =
-            [
-                new TrainStation(BuildableId.Of("a"), "Copper Hill", BuildableId.Of("a"), dockedTravellingEast, []) { Identifier = BuildableId.Of("a identifier") },
-                new TrainStation(BuildableId.Of("b"), "Coal Mine", BuildableId.Of("b"), dockedTravellingEast, []) { Identifier = BuildableId.Of("b identifier") },
-            ],
-            Trains =
-            [
-                new Train(
-                    BuildableId.Of("train"),
-                    "Coal Express",
-                    [.. Enumerable.Range(0, 4).Select(place => new Vehicle(BuildableId.Of($"vehicle {place}"), place == 0 ? VehicleKind.Locomotive : VehicleKind.FreightWagon, FacesBackwards: false))],
-                    [BuildableId.Of("a identifier"), BuildableId.Of("b identifier")]),
-            ],
-        };
-        return SnapshotDocument.FromJson((Document with { Rails = SavedRailLayout.From(rails) }).ToJson());
-    }
-
-    private static SnapshotDocument WithJunction()
-    {
-        PointInMetres dockedTravellingEast = new(-1, 0, 0);
-        static TrackEnd End(string track, int end) => new(BuildableId.Of(track), end);
-        static Signal SignalBetween(string id, SignalKind kind, string from, string into) => new(BuildableId.Of(id), kind, [End(from, 1)], [End(into, 0)], IsTwoWay: false);
-        SavedRails rails = new(
-            [Straight("a", 0, 100), Straight("junction", 100, 120), Straight("after", 120, 160), Straight("b", 160, 260)],
-            [new TrackJoin(End("a", 1), End("junction", 0)), new TrackJoin(End("junction", 1), End("after", 0)), new TrackJoin(End("after", 1), End("b", 0))])
-        {
-            Signals =
-            [
-                SignalBetween("into junction", SignalKind.Path, "a", "junction"),
-                SignalBetween("out of junction", SignalKind.Block, "junction", "after"),
-                SignalBetween("on", SignalKind.Block, "after", "b"),
-            ],
             Stations =
             [
                 new TrainStation(BuildableId.Of("a"), "Copper Hill", BuildableId.Of("a"), dockedTravellingEast, []) { Identifier = BuildableId.Of("a identifier") },

@@ -112,7 +112,7 @@ export function railsOnTheMap(
       tab === RailDesignTab
         ? pickedDesignRisk()
         : tab === TrainsTab
-          ? shownOfTrainRisk(pickedTrainRisk(), loaded(answer))
+          ? shownOfTrainRisk(pickedTrainRisk())
           : null;
     const bounds = layer.highlight(loaded(answer), risk);
     if (bounds) fitVisible(bounds, 48, risk?.standing ? CarsApartZoom : 1);
@@ -141,23 +141,12 @@ export function railsOnTheMap(
   };
 }
 
-function shownOfTrainRisk(
-  risk: TrainRiskResponse | null,
-  rails: RailsResponse | undefined,
-): PickedRisk | null {
+function shownOfTrainRisk(risk: TrainRiskResponse | null): PickedRisk | null {
   if (!risk) return null;
-  const train = rails?.trains.find((train) => train.id === risk.trains[0]);
-  const standings =
-    risk.kind === 'doesNotFitAfterPathSignal'
-      ? train?.afterPathBlocks
-      : risk.kind === 'doesNotFitInPassingLane'
-        ? train?.inPassingLanes
-        : undefined;
-  const where = standings?.find((standing) => standing.signal === risk.sitsAt);
   return {
     tracks: risk.tracks,
     signals: risk.site === 'signal' ? [risk.sitsAt] : [],
     position: risk.position,
-    standing: where,
+    standing: risk.standing ?? undefined,
   };
 }
