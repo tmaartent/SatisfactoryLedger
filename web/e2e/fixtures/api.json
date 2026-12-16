@@ -1,8 +1,8 @@
 {
-  "snapshot": "01a280ad-8bfa-74d5-a551-1047b02a489e",
-  "pipes": "01a280ad-8fa0-75cd-b87d-dd6580f3fed4",
-  "rails": "01a280ad-884e-7587-9bb5-535ade3a2d36",
-  "factory": "01a280ad-c7fa-7501-956c-b1d95f721370",
+  "snapshot": "01a280bd-dc06-79ea-97bc-22c9699d9ca7",
+  "pipes": "01a280bd-df86-738d-91b8-dcf972f82860",
+  "rails": "01a280bd-d88f-70ed-9323-81d9b222402b",
+  "factory": "01a280be-16e1-79d0-80f0-347f267d1940",
   "answers": {
     "GET /api/v1/catalog/buildables": {
       "status": 200,
@@ -15483,11 +15483,11 @@
       "status": 200,
       "body": [
         {
-          "id": "01a280ad-8fa0-75cd-b87d-dd6580f3fed4",
+          "id": "01a280bd-df86-738d-91b8-dcf972f82860",
           "sessionName": "Pipe Test World",
           "gameBuild": 523335,
           "savedAt": "2026-12-08T15:38:18.423+00:00",
-          "importedAt": "2026-12-16T21:06:27.872991+00:00",
+          "importedAt": "2026-12-16T21:24:16.902755+00:00",
           "counts": {
             "machines": 71,
             "providers": 65,
@@ -15498,11 +15498,11 @@
           "analysis": "ready"
         },
         {
-          "id": "01a280ad-8bfa-74d5-a551-1047b02a489e",
+          "id": "01a280bd-dc06-79ea-97bc-22c9699d9ca7",
           "sessionName": "Development",
           "gameBuild": 517554,
           "savedAt": "2026-11-06T08:07:28.721+00:00",
-          "importedAt": "2026-12-16T21:06:26.938237+00:00",
+          "importedAt": "2026-12-16T21:24:16.006572+00:00",
           "counts": {
             "machines": 5,
             "providers": 7,
@@ -15513,11 +15513,11 @@
           "analysis": "ready"
         },
         {
-          "id": "01a280ad-884e-7587-9bb5-535ade3a2d36",
+          "id": "01a280bd-d88f-70ed-9323-81d9b222402b",
           "sessionName": "Train Test World",
           "gameBuild": 588266,
           "savedAt": "2026-12-16T11:34:27.845+00:00",
-          "importedAt": "2026-12-16T21:06:25.999212+00:00",
+          "importedAt": "2026-12-16T21:24:15.120422+00:00",
           "counts": {
             "machines": 0,
             "providers": 0,
@@ -15529,14 +15529,14 @@
         }
       ]
     },
-    "GET /api/v1/world/snapshots/01a280ad-884e-7587-9bb5-535ade3a2d36": {
+    "GET /api/v1/world/snapshots/01a280bd-d88f-70ed-9323-81d9b222402b": {
       "status": 200,
       "body": {
-        "id": "01a280ad-884e-7587-9bb5-535ade3a2d36",
+        "id": "01a280bd-d88f-70ed-9323-81d9b222402b",
         "sessionName": "Train Test World",
         "gameBuild": 588266,
         "savedAt": "2026-12-16T11:34:27.845+00:00",
-        "importedAt": "2026-12-16T21:06:25.999212+00:00",
+        "importedAt": "2026-12-16T21:24:15.120422+00:00",
         "counts": {
           "machines": 0,
           "providers": 0,
@@ -15549,7 +15549,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a280ad-884e-7587-9bb5-535ade3a2d36/analysis": {
+    "GET /api/v1/world/snapshots/01a280bd-d88f-70ed-9323-81d9b222402b/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -15577,7 +15577,7 @@
         "pipeFlows": []
       }
     },
-    "GET /api/v1/world/snapshots/01a280ad-884e-7587-9bb5-535ade3a2d36/design-risks": {
+    "GET /api/v1/world/snapshots/01a280bd-d88f-70ed-9323-81d9b222402b/design-risks": {
       "status": 200,
       "body": {
         "risks": [],
@@ -15729,11 +15729,11 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a280ad-884e-7587-9bb5-535ade3a2d36/factories": {
+    "GET /api/v1/world/snapshots/01a280bd-d88f-70ed-9323-81d9b222402b/factories": {
       "status": 200,
       "body": []
     },
-    "GET /api/v1/world/snapshots/01a280ad-884e-7587-9bb5-535ade3a2d36/map": {
+    "GET /api/v1/world/snapshots/01a280bd-d88f-70ed-9323-81d9b222402b/map": {
       "status": 200,
       "body": {
         "machines": [],
@@ -15744,7 +15744,7 @@
         "footprints": []
       }
     },
-    "GET /api/v1/world/snapshots/01a280ad-884e-7587-9bb5-535ade3a2d36/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a280bd-d88f-70ed-9323-81d9b222402b/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -17205,7 +17205,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a280ad-884e-7587-9bb5-535ade3a2d36/rails": {
+    "GET /api/v1/world/snapshots/01a280bd-d88f-70ed-9323-81d9b222402b/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,
@@ -35546,9 +35546,7 @@
             ],
             "unpredictableLegs": [],
             "risks": [],
-            "riskCount": 0,
-            "afterPathBlocks": [],
-            "inPassingLanes": []
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Train_C_2147101942",
@@ -35630,12 +35628,11 @@
                   "z": 54
                 },
                 "numbers": [],
-                "heldUp": []
+                "heldUp": [],
+                "standing": null
               }
             ],
-            "riskCount": 1,
-            "afterPathBlocks": [],
-            "inPassingLanes": []
+            "riskCount": 1
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Train_C_2147126444",
@@ -35712,9 +35709,7 @@
             ],
             "unpredictableLegs": [],
             "risks": [],
-            "riskCount": 0,
-            "afterPathBlocks": [],
-            "inPassingLanes": []
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Train_C_2147208567",
@@ -35826,7 +35821,8 @@
                     "unit": null
                   }
                 ],
-                "heldUp": []
+                "heldUp": [],
+                "standing": null
               },
               {
                 "kind": "waitCycle",
@@ -35859,7 +35855,8 @@
                     "unit": null
                   }
                 ],
-                "heldUp": []
+                "heldUp": [],
+                "standing": null
               },
               {
                 "kind": "waitCycle",
@@ -35897,12 +35894,11 @@
                     "unit": null
                   }
                 ],
-                "heldUp": []
+                "heldUp": [],
+                "standing": null
               }
             ],
-            "riskCount": 3,
-            "afterPathBlocks": [],
-            "inPassingLanes": []
+            "riskCount": 3
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Train_C_2147224302",
@@ -36014,7 +36010,8 @@
                     "unit": null
                   }
                 ],
-                "heldUp": []
+                "heldUp": [],
+                "standing": null
               },
               {
                 "kind": "waitCycle",
@@ -36047,7 +36044,8 @@
                     "unit": null
                   }
                 ],
-                "heldUp": []
+                "heldUp": [],
+                "standing": null
               },
               {
                 "kind": "waitCycle",
@@ -36085,12 +36083,11 @@
                     "unit": null
                   }
                 ],
-                "heldUp": []
+                "heldUp": [],
+                "standing": null
               }
             ],
-            "riskCount": 3,
-            "afterPathBlocks": [],
-            "inPassingLanes": []
+            "riskCount": 3
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Train_C_2147371043",
@@ -36158,9 +36155,7 @@
             ],
             "unpredictableLegs": [],
             "risks": [],
-            "riskCount": 0,
-            "afterPathBlocks": [],
-            "inPassingLanes": []
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Train_C_2147370784",
@@ -36228,9 +36223,7 @@
             ],
             "unpredictableLegs": [],
             "risks": [],
-            "riskCount": 0,
-            "afterPathBlocks": [],
-            "inPassingLanes": []
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Train_C_2147417512",
@@ -36338,12 +36331,11 @@
                     "unit": null
                   }
                 ],
-                "heldUp": []
+                "heldUp": [],
+                "standing": null
               }
             ],
-            "riskCount": 1,
-            "afterPathBlocks": [],
-            "inPassingLanes": []
+            "riskCount": 1
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Train_C_2147417332",
@@ -36451,12 +36443,11 @@
                     "unit": null
                   }
                 ],
-                "heldUp": []
+                "heldUp": [],
+                "standing": null
               }
             ],
-            "riskCount": 1,
-            "afterPathBlocks": [],
-            "inPassingLanes": []
+            "riskCount": 1
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Train_C_2147417830",
@@ -36564,12 +36555,11 @@
                     "unit": null
                   }
                 ],
-                "heldUp": []
+                "heldUp": [],
+                "standing": null
               }
             ],
-            "riskCount": 1,
-            "afterPathBlocks": [],
-            "inPassingLanes": []
+            "riskCount": 1
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Train_C_2147389282",
@@ -36648,9 +36638,7 @@
             ],
             "unpredictableLegs": [],
             "risks": [],
-            "riskCount": 0,
-            "afterPathBlocks": [],
-            "inPassingLanes": []
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Train_C_2147334396",
@@ -36745,7 +36733,8 @@
                   "z": 54
                 },
                 "numbers": [],
-                "heldUp": []
+                "heldUp": [],
+                "standing": null
               },
               {
                 "kind": "stationUnreachableWithSignals",
@@ -36769,12 +36758,11 @@
                   "z": 54
                 },
                 "numbers": [],
-                "heldUp": []
+                "heldUp": [],
+                "standing": null
               }
             ],
-            "riskCount": 2,
-            "afterPathBlocks": [],
-            "inPassingLanes": []
+            "riskCount": 2
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Train_C_2147006128",
@@ -36792,9 +36780,7 @@
             "legs": [],
             "unpredictableLegs": [],
             "risks": [],
-            "riskCount": 0,
-            "afterPathBlocks": [],
-            "inPassingLanes": []
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Train_C_2147020021",
@@ -36869,29 +36855,7 @@
             ],
             "unpredictableLegs": [],
             "risks": [],
-            "riskCount": 0,
-            "afterPathBlocks": [
-              {
-                "signal": "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2147081247",
-                "room": 71.53,
-                "stands": [
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147028654",
-                    "from": 24.71,
-                    "to": 40.71
-                  }
-                ],
-                "tail": [],
-                "vehicles": [
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2147020024",
-                    "kind": "locomotive",
-                    "facesBackwards": false
-                  }
-                ]
-              }
-            ],
-            "inPassingLanes": []
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Train_C_2147130649",
@@ -36964,29 +36928,7 @@
             ],
             "unpredictableLegs": [],
             "risks": [],
-            "riskCount": 0,
-            "afterPathBlocks": [
-              {
-                "signal": "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2147139639",
-                "room": 77.97,
-                "stands": [
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147241139",
-                    "from": 0,
-                    "to": 16
-                  }
-                ],
-                "tail": [],
-                "vehicles": [
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2147130652",
-                    "kind": "locomotive",
-                    "facesBackwards": false
-                  }
-                ]
-              }
-            ],
-            "inPassingLanes": []
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Train_C_2147157816",
@@ -37059,29 +37001,7 @@
             ],
             "unpredictableLegs": [],
             "risks": [],
-            "riskCount": 0,
-            "afterPathBlocks": [
-              {
-                "signal": "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2147139639",
-                "room": 77.97,
-                "stands": [
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147241139",
-                    "from": 0,
-                    "to": 16
-                  }
-                ],
-                "tail": [],
-                "vehicles": [
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2147157819",
-                    "kind": "locomotive",
-                    "facesBackwards": false
-                  }
-                ]
-              }
-            ],
-            "inPassingLanes": []
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Train_C_2147154610",
@@ -37152,29 +37072,7 @@
             ],
             "unpredictableLegs": [],
             "risks": [],
-            "riskCount": 0,
-            "afterPathBlocks": [
-              {
-                "signal": "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2147134837",
-                "room": 28.89,
-                "stands": [
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147233730",
-                    "from": 0,
-                    "to": 16
-                  }
-                ],
-                "tail": [],
-                "vehicles": [
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2147154613",
-                    "kind": "locomotive",
-                    "facesBackwards": false
-                  }
-                ]
-              }
-            ],
-            "inPassingLanes": []
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Train_C_2147333831",
@@ -37292,7 +37190,57 @@
                     "unit": "m"
                   }
                 ],
-                "heldUp": []
+                "heldUp": [],
+                "standing": {
+                  "signal": "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2147146032",
+                  "room": 41.99,
+                  "stands": [
+                    {
+                      "track": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147365030",
+                      "from": 0,
+                      "to": 16
+                    },
+                    {
+                      "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147146031",
+                      "from": 25.99,
+                      "to": 0
+                    }
+                  ],
+                  "tail": [
+                    {
+                      "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147146030",
+                      "from": 14.01,
+                      "to": 0
+                    },
+                    {
+                      "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147305851",
+                      "from": 8,
+                      "to": 0
+                    }
+                  ],
+                  "vehicles": [
+                    {
+                      "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2147333834",
+                      "kind": "locomotive",
+                      "facesBackwards": false
+                    },
+                    {
+                      "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2147332690",
+                      "kind": "freightWagon",
+                      "facesBackwards": true
+                    },
+                    {
+                      "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2147332462",
+                      "kind": "freightWagon",
+                      "facesBackwards": true
+                    },
+                    {
+                      "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2147332214",
+                      "kind": "freightWagon",
+                      "facesBackwards": true
+                    }
+                  ]
+                }
               },
               {
                 "kind": "longerThanItsPlatforms",
@@ -37327,7 +37275,8 @@
                     "unit": "m"
                   }
                 ],
-                "heldUp": []
+                "heldUp": [],
+                "standing": null
               },
               {
                 "kind": "longerThanItsPlatforms",
@@ -37362,63 +37311,11 @@
                     "unit": "m"
                   }
                 ],
-                "heldUp": []
+                "heldUp": [],
+                "standing": null
               }
             ],
-            "riskCount": 3,
-            "afterPathBlocks": [
-              {
-                "signal": "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2147146032",
-                "room": 41.99,
-                "stands": [
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147365030",
-                    "from": 0,
-                    "to": 16
-                  },
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147146031",
-                    "from": 25.99,
-                    "to": 0
-                  }
-                ],
-                "tail": [
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147146030",
-                    "from": 14.01,
-                    "to": 0
-                  },
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147305851",
-                    "from": 8,
-                    "to": 0
-                  }
-                ],
-                "vehicles": [
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2147333834",
-                    "kind": "locomotive",
-                    "facesBackwards": false
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2147332690",
-                    "kind": "freightWagon",
-                    "facesBackwards": true
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2147332462",
-                    "kind": "freightWagon",
-                    "facesBackwards": true
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2147332214",
-                    "kind": "freightWagon",
-                    "facesBackwards": true
-                  }
-                ]
-              }
-            ],
-            "inPassingLanes": []
+            "riskCount": 3
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Train_C_2147282987",
@@ -37488,29 +37385,7 @@
             ],
             "unpredictableLegs": [],
             "risks": [],
-            "riskCount": 0,
-            "afterPathBlocks": [
-              {
-                "signal": "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2147277316",
-                "room": 68.89,
-                "stands": [
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147287009",
-                    "from": 0,
-                    "to": 16
-                  }
-                ],
-                "tail": [],
-                "vehicles": [
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2147282990",
-                    "kind": "locomotive",
-                    "facesBackwards": false
-                  }
-                ]
-              }
-            ],
-            "inPassingLanes": []
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Train_C_2145345847",
@@ -37643,7 +37518,8 @@
                     "unit": "m"
                   }
                 ],
-                "heldUp": []
+                "heldUp": [],
+                "standing": null
               },
               {
                 "kind": "longerThanItsPlatforms",
@@ -37678,111 +37554,11 @@
                     "unit": "m"
                   }
                 ],
-                "heldUp": []
+                "heldUp": [],
+                "standing": null
               }
             ],
-            "riskCount": 2,
-            "afterPathBlocks": [],
-            "inPassingLanes": [
-              {
-                "signal": "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2145339479",
-                "room": 93.05,
-                "stands": [
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145338664",
-                    "from": 0,
-                    "to": 37.4
-                  },
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145341250",
-                    "from": 0,
-                    "to": 40.78
-                  },
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145339477",
-                    "from": 13.05,
-                    "to": 14.87
-                  }
-                ],
-                "tail": [],
-                "vehicles": [
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2145345850",
-                    "kind": "locomotive",
-                    "facesBackwards": false
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145344664",
-                    "kind": "freightWagon",
-                    "facesBackwards": true
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145344432",
-                    "kind": "freightWagon",
-                    "facesBackwards": true
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145344117",
-                    "kind": "freightWagon",
-                    "facesBackwards": true
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2145342613",
-                    "kind": "locomotive",
-                    "facesBackwards": true
-                  }
-                ]
-              },
-              {
-                "signal": "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2145319336",
-                "room": 102.75,
-                "stands": [
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145318297",
-                    "from": 0,
-                    "to": 22.42
-                  },
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145322270",
-                    "from": 0,
-                    "to": 51.55
-                  },
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145322709",
-                    "from": 22.75,
-                    "to": 28.77
-                  }
-                ],
-                "tail": [],
-                "vehicles": [
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2145345850",
-                    "kind": "locomotive",
-                    "facesBackwards": false
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145344664",
-                    "kind": "freightWagon",
-                    "facesBackwards": true
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145344432",
-                    "kind": "freightWagon",
-                    "facesBackwards": true
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145344117",
-                    "kind": "freightWagon",
-                    "facesBackwards": true
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2145342613",
-                    "kind": "locomotive",
-                    "facesBackwards": true
-                  }
-                ]
-              }
-            ]
+            "riskCount": 2
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Train_C_2145352183",
@@ -37915,7 +37691,8 @@
                     "unit": "m"
                   }
                 ],
-                "heldUp": []
+                "heldUp": [],
+                "standing": null
               },
               {
                 "kind": "longerThanItsPlatforms",
@@ -37950,111 +37727,11 @@
                     "unit": "m"
                   }
                 ],
-                "heldUp": []
+                "heldUp": [],
+                "standing": null
               }
             ],
-            "riskCount": 2,
-            "afterPathBlocks": [],
-            "inPassingLanes": [
-              {
-                "signal": "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2145319336",
-                "room": 102.75,
-                "stands": [
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145318297",
-                    "from": 0,
-                    "to": 22.42
-                  },
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145322270",
-                    "from": 0,
-                    "to": 51.55
-                  },
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145322709",
-                    "from": 22.75,
-                    "to": 28.77
-                  }
-                ],
-                "tail": [],
-                "vehicles": [
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2145352186",
-                    "kind": "locomotive",
-                    "facesBackwards": false
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145350916",
-                    "kind": "freightWagon",
-                    "facesBackwards": false
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145350641",
-                    "kind": "freightWagon",
-                    "facesBackwards": false
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145349863",
-                    "kind": "freightWagon",
-                    "facesBackwards": false
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2145349413",
-                    "kind": "locomotive",
-                    "facesBackwards": true
-                  }
-                ]
-              },
-              {
-                "signal": "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2145339479",
-                "room": 93.05,
-                "stands": [
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145338664",
-                    "from": 0,
-                    "to": 37.4
-                  },
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145341250",
-                    "from": 0,
-                    "to": 40.78
-                  },
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145339477",
-                    "from": 13.05,
-                    "to": 14.87
-                  }
-                ],
-                "tail": [],
-                "vehicles": [
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2145352186",
-                    "kind": "locomotive",
-                    "facesBackwards": false
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145350916",
-                    "kind": "freightWagon",
-                    "facesBackwards": false
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145350641",
-                    "kind": "freightWagon",
-                    "facesBackwards": false
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145349863",
-                    "kind": "freightWagon",
-                    "facesBackwards": false
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2145349413",
-                    "kind": "locomotive",
-                    "facesBackwards": true
-                  }
-                ]
-              }
-            ]
+            "riskCount": 2
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Train_C_2145461535",
@@ -38190,7 +37867,72 @@
                     "unit": "m"
                   }
                 ],
-                "heldUp": []
+                "heldUp": [],
+                "standing": {
+                  "signal": "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2145436144",
+                  "room": 52.17,
+                  "stands": [
+                    {
+                      "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145447177",
+                      "from": 0,
+                      "to": 13.59
+                    },
+                    {
+                      "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145451858",
+                      "from": 0,
+                      "to": 24.39
+                    },
+                    {
+                      "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145436143",
+                      "from": 14.2,
+                      "to": 0
+                    },
+                    {
+                      "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145436142",
+                      "from": 0,
+                      "to": 0
+                    }
+                  ],
+                  "tail": [
+                    {
+                      "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145436142",
+                      "from": 17.8,
+                      "to": 0
+                    },
+                    {
+                      "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145486503",
+                      "from": 10.03,
+                      "to": 0
+                    }
+                  ],
+                  "vehicles": [
+                    {
+                      "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2145457561",
+                      "kind": "locomotive",
+                      "facesBackwards": false
+                    },
+                    {
+                      "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145461091",
+                      "kind": "freightWagon",
+                      "facesBackwards": true
+                    },
+                    {
+                      "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145460807",
+                      "kind": "freightWagon",
+                      "facesBackwards": true
+                    },
+                    {
+                      "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145418783",
+                      "kind": "freightWagon",
+                      "facesBackwards": false
+                    },
+                    {
+                      "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2145417407",
+                      "kind": "locomotive",
+                      "facesBackwards": true
+                    }
+                  ]
+                }
               },
               {
                 "kind": "doesNotFitInPassingLane",
@@ -38230,7 +37972,62 @@
                     "unit": "m"
                   }
                 ],
-                "heldUp": []
+                "heldUp": [],
+                "standing": {
+                  "signal": "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2145441185",
+                  "room": 65.58,
+                  "stands": [
+                    {
+                      "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145445224",
+                      "from": 0,
+                      "to": 20.67
+                    },
+                    {
+                      "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145488563",
+                      "from": 0,
+                      "to": 26
+                    },
+                    {
+                      "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145456318",
+                      "from": 18.91,
+                      "to": 0
+                    }
+                  ],
+                  "tail": [
+                    {
+                      "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145456317",
+                      "from": 14.42,
+                      "to": 0
+                    }
+                  ],
+                  "vehicles": [
+                    {
+                      "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2145457561",
+                      "kind": "locomotive",
+                      "facesBackwards": false
+                    },
+                    {
+                      "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145461091",
+                      "kind": "freightWagon",
+                      "facesBackwards": true
+                    },
+                    {
+                      "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145460807",
+                      "kind": "freightWagon",
+                      "facesBackwards": true
+                    },
+                    {
+                      "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145418783",
+                      "kind": "freightWagon",
+                      "facesBackwards": false
+                    },
+                    {
+                      "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2145417407",
+                      "kind": "locomotive",
+                      "facesBackwards": true
+                    }
+                  ]
+                }
               },
               {
                 "kind": "longerThanItsPlatforms",
@@ -38265,7 +38062,8 @@
                     "unit": "m"
                   }
                 ],
-                "heldUp": []
+                "heldUp": [],
+                "standing": null
               },
               {
                 "kind": "longerThanItsPlatforms",
@@ -38300,133 +38098,11 @@
                     "unit": "m"
                   }
                 ],
-                "heldUp": []
+                "heldUp": [],
+                "standing": null
               }
             ],
-            "riskCount": 4,
-            "afterPathBlocks": [],
-            "inPassingLanes": [
-              {
-                "signal": "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2145436144",
-                "room": 52.17,
-                "stands": [
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145447177",
-                    "from": 0,
-                    "to": 13.59
-                  },
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145451858",
-                    "from": 0,
-                    "to": 24.39
-                  },
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145436143",
-                    "from": 14.2,
-                    "to": 0
-                  },
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145436142",
-                    "from": 0,
-                    "to": 0
-                  }
-                ],
-                "tail": [
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145436142",
-                    "from": 17.8,
-                    "to": 0
-                  },
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145486503",
-                    "from": 10.03,
-                    "to": 0
-                  }
-                ],
-                "vehicles": [
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2145457561",
-                    "kind": "locomotive",
-                    "facesBackwards": false
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145461091",
-                    "kind": "freightWagon",
-                    "facesBackwards": true
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145460807",
-                    "kind": "freightWagon",
-                    "facesBackwards": true
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145418783",
-                    "kind": "freightWagon",
-                    "facesBackwards": false
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2145417407",
-                    "kind": "locomotive",
-                    "facesBackwards": true
-                  }
-                ]
-              },
-              {
-                "signal": "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2145441185",
-                "room": 65.58,
-                "stands": [
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145445224",
-                    "from": 0,
-                    "to": 20.67
-                  },
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145488563",
-                    "from": 0,
-                    "to": 26
-                  },
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145456318",
-                    "from": 18.91,
-                    "to": 0
-                  }
-                ],
-                "tail": [
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145456317",
-                    "from": 14.42,
-                    "to": 0
-                  }
-                ],
-                "vehicles": [
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2145457561",
-                    "kind": "locomotive",
-                    "facesBackwards": false
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145461091",
-                    "kind": "freightWagon",
-                    "facesBackwards": true
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145460807",
-                    "kind": "freightWagon",
-                    "facesBackwards": true
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145418783",
-                    "kind": "freightWagon",
-                    "facesBackwards": false
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2145417407",
-                    "kind": "locomotive",
-                    "facesBackwards": true
-                  }
-                ]
-              }
-            ]
+            "riskCount": 4
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Train_C_2145432775",
@@ -38562,7 +38238,72 @@
                     "unit": "m"
                   }
                 ],
-                "heldUp": []
+                "heldUp": [],
+                "standing": {
+                  "signal": "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2145436144",
+                  "room": 52.17,
+                  "stands": [
+                    {
+                      "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145447177",
+                      "from": 0,
+                      "to": 13.59
+                    },
+                    {
+                      "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145451858",
+                      "from": 0,
+                      "to": 24.39
+                    },
+                    {
+                      "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145436143",
+                      "from": 14.2,
+                      "to": 0
+                    },
+                    {
+                      "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145436142",
+                      "from": 0,
+                      "to": 0
+                    }
+                  ],
+                  "tail": [
+                    {
+                      "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145436142",
+                      "from": 17.8,
+                      "to": 0
+                    },
+                    {
+                      "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145486503",
+                      "from": 10.03,
+                      "to": 0
+                    }
+                  ],
+                  "vehicles": [
+                    {
+                      "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2145457561",
+                      "kind": "locomotive",
+                      "facesBackwards": false
+                    },
+                    {
+                      "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145461091",
+                      "kind": "freightWagon",
+                      "facesBackwards": true
+                    },
+                    {
+                      "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145460807",
+                      "kind": "freightWagon",
+                      "facesBackwards": true
+                    },
+                    {
+                      "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145418783",
+                      "kind": "freightWagon",
+                      "facesBackwards": false
+                    },
+                    {
+                      "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2145417407",
+                      "kind": "locomotive",
+                      "facesBackwards": true
+                    }
+                  ]
+                }
               },
               {
                 "kind": "doesNotFitInPassingLane",
@@ -38602,7 +38343,62 @@
                     "unit": "m"
                   }
                 ],
-                "heldUp": []
+                "heldUp": [],
+                "standing": {
+                  "signal": "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2145441185",
+                  "room": 65.58,
+                  "stands": [
+                    {
+                      "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145445224",
+                      "from": 0,
+                      "to": 20.67
+                    },
+                    {
+                      "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145488563",
+                      "from": 0,
+                      "to": 26
+                    },
+                    {
+                      "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145456318",
+                      "from": 18.91,
+                      "to": 0
+                    }
+                  ],
+                  "tail": [
+                    {
+                      "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145456317",
+                      "from": 14.42,
+                      "to": 0
+                    }
+                  ],
+                  "vehicles": [
+                    {
+                      "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2145457561",
+                      "kind": "locomotive",
+                      "facesBackwards": false
+                    },
+                    {
+                      "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145461091",
+                      "kind": "freightWagon",
+                      "facesBackwards": true
+                    },
+                    {
+                      "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145460807",
+                      "kind": "freightWagon",
+                      "facesBackwards": true
+                    },
+                    {
+                      "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145418783",
+                      "kind": "freightWagon",
+                      "facesBackwards": false
+                    },
+                    {
+                      "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2145417407",
+                      "kind": "locomotive",
+                      "facesBackwards": true
+                    }
+                  ]
+                }
               },
               {
                 "kind": "longerThanItsPlatforms",
@@ -38637,7 +38433,8 @@
                     "unit": "m"
                   }
                 ],
-                "heldUp": []
+                "heldUp": [],
+                "standing": null
               },
               {
                 "kind": "longerThanItsPlatforms",
@@ -38672,133 +38469,11 @@
                     "unit": "m"
                   }
                 ],
-                "heldUp": []
+                "heldUp": [],
+                "standing": null
               }
             ],
-            "riskCount": 4,
-            "afterPathBlocks": [],
-            "inPassingLanes": [
-              {
-                "signal": "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2145441185",
-                "room": 65.58,
-                "stands": [
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145445224",
-                    "from": 0,
-                    "to": 20.67
-                  },
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145488563",
-                    "from": 0,
-                    "to": 26
-                  },
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145456318",
-                    "from": 18.91,
-                    "to": 0
-                  }
-                ],
-                "tail": [
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145456317",
-                    "from": 14.42,
-                    "to": 0
-                  }
-                ],
-                "vehicles": [
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2145432778",
-                    "kind": "locomotive",
-                    "facesBackwards": false
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145432356",
-                    "kind": "freightWagon",
-                    "facesBackwards": false
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145432008",
-                    "kind": "freightWagon",
-                    "facesBackwards": false
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145423345",
-                    "kind": "freightWagon",
-                    "facesBackwards": false
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2145422846",
-                    "kind": "locomotive",
-                    "facesBackwards": true
-                  }
-                ]
-              },
-              {
-                "signal": "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2145436144",
-                "room": 52.17,
-                "stands": [
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145447177",
-                    "from": 0,
-                    "to": 13.59
-                  },
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145451858",
-                    "from": 0,
-                    "to": 24.39
-                  },
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145436143",
-                    "from": 14.2,
-                    "to": 0
-                  },
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145436142",
-                    "from": 0,
-                    "to": 0
-                  }
-                ],
-                "tail": [
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145436142",
-                    "from": 17.8,
-                    "to": 0
-                  },
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145486503",
-                    "from": 10.03,
-                    "to": 0
-                  }
-                ],
-                "vehicles": [
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2145432778",
-                    "kind": "locomotive",
-                    "facesBackwards": false
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145432356",
-                    "kind": "freightWagon",
-                    "facesBackwards": false
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145432008",
-                    "kind": "freightWagon",
-                    "facesBackwards": false
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_FreightWagon_C_2145423345",
-                    "kind": "freightWagon",
-                    "facesBackwards": false
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2145422846",
-                    "kind": "locomotive",
-                    "facesBackwards": true
-                  }
-                ]
-              }
-            ]
+            "riskCount": 4
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Train_C_2147395920",
@@ -38883,9 +38558,7 @@
             ],
             "unpredictableLegs": [],
             "risks": [],
-            "riskCount": 0,
-            "afterPathBlocks": [],
-            "inPassingLanes": []
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Train_C_2147432439",
@@ -39000,7 +38673,8 @@
                     "unit": "m"
                   }
                 ],
-                "heldUp": []
+                "heldUp": [],
+                "standing": null
               },
               {
                 "kind": "longerThanItsPlatforms",
@@ -39036,12 +38710,11 @@
                     "unit": "m"
                   }
                 ],
-                "heldUp": []
+                "heldUp": [],
+                "standing": null
               }
             ],
-            "riskCount": 2,
-            "afterPathBlocks": [],
-            "inPassingLanes": []
+            "riskCount": 2
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Train_C_2147126379",
@@ -39142,34 +38815,7 @@
             ],
             "unpredictableLegs": [],
             "risks": [],
-            "riskCount": 0,
-            "afterPathBlocks": [],
-            "inPassingLanes": [
-              {
-                "signal": "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2147177731",
-                "room": 97.53,
-                "stands": [
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147176862",
-                    "from": 32,
-                    "to": 0
-                  }
-                ],
-                "tail": [],
-                "vehicles": [
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2147126382",
-                    "kind": "locomotive",
-                    "facesBackwards": false
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2147126101",
-                    "kind": "locomotive",
-                    "facesBackwards": true
-                  }
-                ]
-              }
-            ]
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Train_C_2147136519",
@@ -39247,58 +38893,7 @@
             ],
             "unpredictableLegs": [],
             "risks": [],
-            "riskCount": 0,
-            "afterPathBlocks": [],
-            "inPassingLanes": [
-              {
-                "signal": "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2147176155",
-                "room": 97.45,
-                "stands": [
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147189973",
-                    "from": 65.45,
-                    "to": 97.45
-                  }
-                ],
-                "tail": [],
-                "vehicles": [
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2147136522",
-                    "kind": "locomotive",
-                    "facesBackwards": false
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2147136220",
-                    "kind": "locomotive",
-                    "facesBackwards": true
-                  }
-                ]
-              },
-              {
-                "signal": "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2147177731",
-                "room": 97.53,
-                "stands": [
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147176862",
-                    "from": 32,
-                    "to": 0
-                  }
-                ],
-                "tail": [],
-                "vehicles": [
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2147136522",
-                    "kind": "locomotive",
-                    "facesBackwards": false
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2147136220",
-                    "kind": "locomotive",
-                    "facesBackwards": true
-                  }
-                ]
-              }
-            ]
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Train_C_2147254939",
@@ -39422,37 +39017,11 @@
                   "z": 54
                 },
                 "numbers": [],
-                "heldUp": ["Persistent_Level:PersistentLevel.BP_Train_C_2147274391"]
+                "heldUp": ["Persistent_Level:PersistentLevel.BP_Train_C_2147274391"],
+                "standing": null
               }
             ],
-            "riskCount": 1,
-            "afterPathBlocks": [],
-            "inPassingLanes": [
-              {
-                "signal": "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2147279149",
-                "room": 62.61,
-                "stands": [
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147278408",
-                    "from": 32,
-                    "to": 0
-                  }
-                ],
-                "tail": [],
-                "vehicles": [
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2147254942",
-                    "kind": "locomotive",
-                    "facesBackwards": false
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2147254592",
-                    "kind": "locomotive",
-                    "facesBackwards": true
-                  }
-                ]
-              }
-            ]
+            "riskCount": 1
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Train_C_2147274391",
@@ -39556,61 +39125,11 @@
                   "z": 54
                 },
                 "numbers": [],
-                "heldUp": ["Persistent_Level:PersistentLevel.BP_Train_C_2147274391"]
+                "heldUp": ["Persistent_Level:PersistentLevel.BP_Train_C_2147274391"],
+                "standing": null
               }
             ],
-            "riskCount": 1,
-            "afterPathBlocks": [],
-            "inPassingLanes": [
-              {
-                "signal": "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2147279149",
-                "room": 62.61,
-                "stands": [
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147278408",
-                    "from": 32,
-                    "to": 0
-                  }
-                ],
-                "tail": [],
-                "vehicles": [
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2147274394",
-                    "kind": "locomotive",
-                    "facesBackwards": false
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2147251221",
-                    "kind": "locomotive",
-                    "facesBackwards": true
-                  }
-                ]
-              },
-              {
-                "signal": "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2147277492",
-                "room": 106.8,
-                "stands": [
-                  {
-                    "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147276726",
-                    "from": 32,
-                    "to": 0
-                  }
-                ],
-                "tail": [],
-                "vehicles": [
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2147274394",
-                    "kind": "locomotive",
-                    "facesBackwards": false
-                  },
-                  {
-                    "id": "Persistent_Level:PersistentLevel.BP_Locomotive_C_2147251221",
-                    "kind": "locomotive",
-                    "facesBackwards": true
-                  }
-                ]
-              }
-            ]
+            "riskCount": 1
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Train_C_2147402048",
@@ -39656,12 +39175,11 @@
                 "tracks": [],
                 "position": null,
                 "numbers": [],
-                "heldUp": []
+                "heldUp": [],
+                "standing": null
               }
             ],
-            "riskCount": 1,
-            "afterPathBlocks": [],
-            "inPassingLanes": []
+            "riskCount": 1
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Train_C_2147450011",
@@ -39744,12 +39262,11 @@
                   "z": 54
                 },
                 "numbers": [],
-                "heldUp": []
+                "heldUp": [],
+                "standing": null
               }
             ],
-            "riskCount": 1,
-            "afterPathBlocks": [],
-            "inPassingLanes": []
+            "riskCount": 1
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Train_C_2147126221",
@@ -39810,9 +39327,7 @@
               }
             ],
             "risks": [],
-            "riskCount": 0,
-            "afterPathBlocks": [],
-            "inPassingLanes": []
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Train_C_2147448816",
@@ -39837,9 +39352,7 @@
             "legs": [],
             "unpredictableLegs": [],
             "risks": [],
-            "riskCount": 0,
-            "afterPathBlocks": [],
-            "inPassingLanes": []
+            "riskCount": 0
           }
         ],
         "trainRiskKinds": [
@@ -39919,14 +39432,14 @@
         "trainRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a280ad-8bfa-74d5-a551-1047b02a489e": {
+    "GET /api/v1/world/snapshots/01a280bd-dc06-79ea-97bc-22c9699d9ca7": {
       "status": 200,
       "body": {
-        "id": "01a280ad-8bfa-74d5-a551-1047b02a489e",
+        "id": "01a280bd-dc06-79ea-97bc-22c9699d9ca7",
         "sessionName": "Development",
         "gameBuild": 517554,
         "savedAt": "2026-11-06T08:07:28.721+00:00",
-        "importedAt": "2026-12-16T21:06:26.938237+00:00",
+        "importedAt": "2026-12-16T21:24:16.006572+00:00",
         "counts": {
           "machines": 5,
           "providers": 7,
@@ -39939,7 +39452,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a280ad-8bfa-74d5-a551-1047b02a489e/analysis": {
+    "GET /api/v1/world/snapshots/01a280bd-dc06-79ea-97bc-22c9699d9ca7/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -40217,7 +39730,7 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a280ad-8bfa-74d5-a551-1047b02a489e/design-risks": {
+    "GET /api/v1/world/snapshots/01a280bd-dc06-79ea-97bc-22c9699d9ca7/design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -40435,11 +39948,11 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a280ad-8bfa-74d5-a551-1047b02a489e/factories": {
+    "GET /api/v1/world/snapshots/01a280bd-dc06-79ea-97bc-22c9699d9ca7/factories": {
       "status": 200,
       "body": [
         {
-          "factoryId": "01a280ad-c7fa-7501-956c-b1d95f721370",
+          "factoryId": "01a280be-16e1-79d0-80f0-347f267d1940",
           "name": "Iron Plates",
           "traceable": true,
           "machines": [
@@ -40447,19 +39960,19 @@
               "id": "Persistent_Level:PersistentLevel.Build_ConstructorMk1_C_2147291547",
               "className": "Build_ConstructorMk1_C",
               "recipe": "Recipe_IronPlate_C",
-              "owner": "01a280ad-c7fa-7501-956c-b1d95f721370"
+              "owner": "01a280be-16e1-79d0-80f0-347f267d1940"
             },
             {
               "id": "Persistent_Level:PersistentLevel.Build_SmelterMk1_C_2147301226",
               "className": "Build_SmelterMk1_C",
               "recipe": "Recipe_IngotIron_C",
-              "owner": "01a280ad-c7fa-7501-956c-b1d95f721370"
+              "owner": "01a280be-16e1-79d0-80f0-347f267d1940"
             },
             {
               "id": "Persistent_Level:PersistentLevel.Build_SmelterMk1_C_2147301500",
               "className": "Build_SmelterMk1_C",
               "recipe": "Recipe_IngotIron_C",
-              "owner": "01a280ad-c7fa-7501-956c-b1d95f721370"
+              "owner": "01a280be-16e1-79d0-80f0-347f267d1940"
             }
           ],
           "logistics": 15,
@@ -40501,10 +40014,10 @@
         }
       ]
     },
-    "GET /api/v1/world/snapshots/01a280ad-8bfa-74d5-a551-1047b02a489e/factories/01a280ad-c7fa-7501-956c-b1d95f721370/analysis": {
+    "GET /api/v1/world/snapshots/01a280bd-dc06-79ea-97bc-22c9699d9ca7/factories/01a280be-16e1-79d0-80f0-347f267d1940/analysis": {
       "status": 200,
       "body": {
-        "factoryId": "01a280ad-c7fa-7501-956c-b1d95f721370",
+        "factoryId": "01a280be-16e1-79d0-80f0-347f267d1940",
         "name": "Iron Plates",
         "settled": true,
         "summary": {
@@ -40637,7 +40150,7 @@
         "unknownSupply": []
       }
     },
-    "GET /api/v1/world/snapshots/01a280ad-8bfa-74d5-a551-1047b02a489e/map": {
+    "GET /api/v1/world/snapshots/01a280bd-dc06-79ea-97bc-22c9699d9ca7/map": {
       "status": 200,
       "body": {
         "machines": [
@@ -45308,7 +44821,7 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a280ad-8bfa-74d5-a551-1047b02a489e/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a280bd-dc06-79ea-97bc-22c9699d9ca7/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -45480,7 +44993,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a280ad-8bfa-74d5-a551-1047b02a489e/rails": {
+    "GET /api/v1/world/snapshots/01a280bd-dc06-79ea-97bc-22c9699d9ca7/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,
@@ -45806,14 +45319,14 @@
         "trainRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a280ad-8fa0-75cd-b87d-dd6580f3fed4": {
+    "GET /api/v1/world/snapshots/01a280bd-df86-738d-91b8-dcf972f82860": {
       "status": 200,
       "body": {
-        "id": "01a280ad-8fa0-75cd-b87d-dd6580f3fed4",
+        "id": "01a280bd-df86-738d-91b8-dcf972f82860",
         "sessionName": "Pipe Test World",
         "gameBuild": 523335,
         "savedAt": "2026-12-08T15:38:18.423+00:00",
-        "importedAt": "2026-12-16T21:06:27.872991+00:00",
+        "importedAt": "2026-12-16T21:24:16.902755+00:00",
         "counts": {
           "machines": 71,
           "providers": 65,
@@ -45826,7 +45339,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a280ad-8fa0-75cd-b87d-dd6580f3fed4/analysis": {
+    "GET /api/v1/world/snapshots/01a280bd-df86-738d-91b8-dcf972f82860/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -50567,7 +50080,7 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a280ad-8fa0-75cd-b87d-dd6580f3fed4/design-risks": {
+    "GET /api/v1/world/snapshots/01a280bd-df86-738d-91b8-dcf972f82860/design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -54032,11 +53545,11 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a280ad-8fa0-75cd-b87d-dd6580f3fed4/factories": {
+    "GET /api/v1/world/snapshots/01a280bd-df86-738d-91b8-dcf972f82860/factories": {
       "status": 200,
       "body": []
     },
-    "GET /api/v1/world/snapshots/01a280ad-8fa0-75cd-b87d-dd6580f3fed4/map": {
+    "GET /api/v1/world/snapshots/01a280bd-df86-738d-91b8-dcf972f82860/map": {
       "status": 200,
       "body": {
         "machines": [
@@ -113887,7 +113400,7 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a280ad-8fa0-75cd-b87d-dd6580f3fed4/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a280bd-df86-738d-91b8-dcf972f82860/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -114131,7 +113644,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a280ad-8fa0-75cd-b87d-dd6580f3fed4/rails": {
+    "GET /api/v1/world/snapshots/01a280bd-df86-738d-91b8-dcf972f82860/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,

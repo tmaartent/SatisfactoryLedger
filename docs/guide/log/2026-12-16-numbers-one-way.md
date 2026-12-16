@@ -41,3 +41,5 @@ Slice 7 of the spec *Deepening the rail modules* (#343), ticket #351; card 6 (#3
 ## Checks
 
 `check.sh dotnet` on the affected tests ok; `check.sh web` ok; `check.sh e2e` ok (388 passed, 48 skipped); `evidence-alike` clean for `rail-design-numbers`, `rail-design-unused-hidden` and `rail-design-tab`.
+
+After merging the integration branch (#350's train risk standing and #352): the recorded answers conflicted, so they were recorded again from the merged code. Against the integration branch's recording, the diff holds only the number names and units above. `check.sh dotnet` ok (2282 passed, 1 skipped), `check.sh web` ok, `check.sh e2e` ok (388 passed, 48 skipped), `evidence-alike` clean.
