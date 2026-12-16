@@ -187,7 +187,7 @@ A snapshot's tracks, signals, train stations and trains, as read from its save: 
 Every **track** joined to the others, the tracks built into train stations and platforms included. A world can hold several; each is checked on its own.
 
 **Unused rail network**:
-A **rail network** that no train's **timetable** stops on: abandoned or still being built. Its design risks are found, but shown only when asked for, as for an **unconnected** pipe network.
+A **rail network** that no train's **timetable** stops on: abandoned or still being built. Its design risks are found, but listed and drawn on the map only when asked for, as for an **unconnected** pipe network.
 
 **Track**:
 One piece of track as built, between its two **track ends**, with its **curve**.
