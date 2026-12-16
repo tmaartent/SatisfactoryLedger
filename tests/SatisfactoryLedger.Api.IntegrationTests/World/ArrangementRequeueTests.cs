@@ -1,7 +1,11 @@
+using System.Net;
+using System.Text;
+
 using Microsoft.Extensions.DependencyInjection;
 
 using SatisfactoryLedger.Api.IntegrationTests.Catalog;
 using SatisfactoryLedger.World.Arrangement;
+using SatisfactoryLedger.World.Contracts.Arrangement;
 using SatisfactoryLedger.World.Persistence;
 
 namespace SatisfactoryLedger.Api.IntegrationTests.World;
@@ -20,7 +24,7 @@ public sealed class ArrangementRequeueTests(LedgerApiFactory api) : IAsyncLifeti
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
-    private async Task<Guid> SeedRunAsync(ArrangementRunStatus status, bool requeued = false)
+    private async Task<Guid> SeedRunAsync(ArrangementRunStatus status, int computes = 0)
     {
         await using AsyncServiceScope scope = api.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<WorldDbContext>();
@@ -39,7 +43,7 @@ public sealed class ArrangementRequeueTests(LedgerApiFactory api) : IAsyncLifeti
             Seconds = 60,
             RequestedAt = DateTimeOffset.UtcNow,
             Status = status,
-            Requeued = requeued,
+            Computes = computes,
             Error = status == ArrangementRunStatus.Failed ? "Something went wrong" : null,
         };
         db.Arrangements.Add(run);
@@ -54,6 +58,20 @@ public sealed class ArrangementRequeueTests(LedgerApiFactory api) : IAsyncLifeti
         List<Guid> asked = await ArrangementRequeue.ToRequeueAsync(db, DateTimeOffset.UtcNow, TestContext.Current.CancellationToken);
         await db.SaveChangesAsync(TestContext.Current.CancellationToken);
         return asked;
+    }
+
+    private async Task WithFactoriesAsync()
+    {
+        await _client.WaitForAnalysisAsync(_snapshot.Id);
+        (await _client.DefineFactoryAsync("Development", "Smelting", WorldClient.IronPlateMachines[1])).EnsureSuccessStatusCode();
+        (await _client.DefineFactoryAsync("Development", "Plates", WorldClient.IronPlateMachines[0])).EnsureSuccessStatusCode();
+    }
+
+    private async Task<HttpStatusCode> FetchProblemAsync(Guid id)
+    {
+        using HttpResponseMessage response = await _client.GetAsync(
+            new Uri($"/internal/world/arrangements/{id}/problem", UriKind.Relative), TestContext.Current.CancellationToken);
+        return response.StatusCode;
     }
 
     private async Task<ArrangementSummary> RunAsync(Guid id) =>
@@ -74,28 +92,71 @@ public sealed class ArrangementRequeueTests(LedgerApiFactory api) : IAsyncLifeti
     }
 
     [Fact]
-    public async Task A_pending_run_already_asked_for_again_fails_as_interrupted_twice_and_is_not_asked_for()
+    public async Task At_startup_a_pending_run_already_computed_twice_fails_as_interrupted_twice_and_is_not_asked_for()
     {
-        Guid requeued = await SeedRunAsync(ArrangementRunStatus.Pending, requeued: true);
+        Guid computedTwice = await SeedRunAsync(ArrangementRunStatus.Pending, computes: 2);
 
         List<Guid> asked = await StartAsync();
 
         Assert.Empty(asked);
-        ArrangementSummary run = await RunAsync(requeued);
+        ArrangementSummary run = await RunAsync(computedTwice);
         Assert.Equal("failed", run.Status);
         Assert.StartsWith("Interrupted twice", run.Error);
     }
 
     [Fact]
-    public async Task A_run_pending_at_two_startups_in_a_row_is_asked_for_once_then_fails()
+    public async Task A_run_computed_again_after_a_startup_and_pending_at_the_next_fails_as_interrupted_twice()
     {
-        Guid pending = await SeedRunAsync(ArrangementRunStatus.Pending);
+        await WithFactoriesAsync();
+        Guid pending = await SeedRunAsync(ArrangementRunStatus.Pending, computes: 1);
 
         List<Guid> first = await StartAsync();
+        HttpStatusCode fetched = await FetchProblemAsync(pending);
         List<Guid> second = await StartAsync();
 
         Assert.Equal([pending], first);
+        Assert.Equal(HttpStatusCode.OK, fetched);
         Assert.Empty(second);
-        Assert.Equal("failed", (await RunAsync(pending)).Status);
+        Assert.StartsWith("Interrupted twice", (await RunAsync(pending)).Error);
+    }
+
+    [Fact]
+    public async Task Every_problem_fetch_counts_as_a_compute_and_a_third_fails_the_run_as_interrupted_twice()
+    {
+        await WithFactoriesAsync();
+        Guid pending = await SeedRunAsync(ArrangementRunStatus.Pending);
+
+        HttpStatusCode[] fetches = [await FetchProblemAsync(pending), await FetchProblemAsync(pending), await FetchProblemAsync(pending)];
+
+        Assert.Equal([HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.NotFound], fetches);
+        ArrangementSummary run = await RunAsync(pending);
+        Assert.Equal("failed", run.Status);
+        Assert.StartsWith("Interrupted twice", run.Error);
+    }
+
+    [Fact]
+    public async Task A_run_failed_as_interrupted_twice_stays_failed_when_a_late_proposal_arrives()
+    {
+        Guid failed = await SeedRunAsync(ArrangementRunStatus.Pending, computes: 2);
+        await StartAsync();
+        var proposal = new ArrangementProposalDocument(new Dictionary<string, GridRectangleDocument>(), 1, 2, ArrangementQuality.Optimal, TimeSpan.FromSeconds(1));
+        using var content = new StringContent(proposal.ToJson(), Encoding.UTF8, "application/json");
+
+        using HttpResponseMessage response = await _client.PutAsync(
+            new Uri($"/internal/world/arrangements/{failed}/proposal", UriKind.Relative), content, TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        ArrangementSummary run = await RunAsync(failed);
+        Assert.Equal("failed", run.Status);
+        Assert.StartsWith("Interrupted twice", run.Error);
+    }
+
+    [Fact]
+    public async Task A_problem_fetch_for_a_run_that_is_no_longer_pending_is_answered_as_gone()
+    {
+        await WithFactoriesAsync();
+        Guid ready = await SeedRunAsync(ArrangementRunStatus.Ready);
+
+        Assert.Equal(HttpStatusCode.NotFound, await FetchProblemAsync(ready));
     }
 }

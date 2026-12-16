@@ -35,9 +35,9 @@ public sealed class LedgerApiFactory : WebApplicationFactory<Program>, IAsyncLif
 
     public int DelayedProposals { get; set; }
 
-    public void SetArrangementCap(TimeSpan cap)
+    public void SetMakingAndStoringTime(TimeSpan time)
     {
-        _analysisServiceSettings![$"{ArrangementTimes.Section}:{nameof(ArrangementTimes.Cap)}"] = cap.ToString("c", CultureInfo.InvariantCulture);
+        _analysisServiceSettings![$"{ArrangementTimes.Section}:{nameof(ArrangementTimes.MakingAndStoringTime)}"] = time.ToString("c", CultureInfo.InvariantCulture);
         ((IConfigurationRoot)_analysisServiceSettings).Reload();
     }
 

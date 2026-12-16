@@ -95,6 +95,10 @@ namespace SatisfactoryLedger.World.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("computed_at");
 
+                    b.Property<int>("Computes")
+                        .HasColumnType("integer")
+                        .HasColumnName("computes");
+
                     b.Property<TimeSpan?>("Duration")
                         .HasColumnType("interval")
                         .HasColumnName("duration");
@@ -139,10 +143,6 @@ namespace SatisfactoryLedger.World.Persistence.Migrations
                     b.Property<DateTimeOffset>("RequestedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("requested_at");
-
-                    b.Property<bool>("Requeued")
-                        .HasColumnType("boolean")
-                        .HasColumnName("requeued");
 
                     b.Property<double>("RoadXMetres")
                         .HasColumnType("double precision")

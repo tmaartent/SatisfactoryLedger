@@ -31,5 +31,6 @@ internal sealed class StoredArrangementConfiguration : IEntityTypeConfiguration<
         arrangement.Ignore(a => a.Area);
         arrangement.Ignore(a => a.Settings);
         arrangement.Ignore(a => a.Grid);
+        arrangement.Ignore(a => a.ComputedTwice);
     }
 }

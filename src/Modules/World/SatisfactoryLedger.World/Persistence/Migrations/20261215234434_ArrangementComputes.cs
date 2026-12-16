@@ -5,25 +5,25 @@
 namespace SatisfactoryLedger.World.Persistence.Migrations
 {
     /// <inheritdoc />
-    public partial class ArrangementRequeued : Migration
+    public partial class ArrangementComputes : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AddColumn<bool>(
-                name: "requeued",
+            migrationBuilder.AddColumn<int>(
+                name: "computes",
                 schema: "world",
                 table: "arrangements",
-                type: "boolean",
+                type: "integer",
                 nullable: false,
-                defaultValue: false);
+                defaultValue: 0);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropColumn(
-                name: "requeued",
+                name: "computes",
                 schema: "world",
                 table: "arrangements");
         }

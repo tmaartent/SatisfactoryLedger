@@ -42,7 +42,7 @@ public static class AnalysisService
         builder.UseWolverine(options =>
         {
             options.ServiceName = "analysis";
-            options.DefaultExecutionTimeout = times.BackstopAboveEveryRunsDeadline;
+            options.DefaultExecutionTimeout = times.HandlerTimeout;
             options.OnException(
                     exception => exception is HttpRequestException or ExecutionRejectedException,
                     "World can't be reached")

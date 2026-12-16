@@ -20,29 +20,32 @@ public static partial class ArrangementRequestedHandler
         ILogger<ArrangementRequestedHandlerLog> logger,
         CancellationToken cancellationToken)
     {
-        TimeSpan cap = times.CurrentValue.Cap;
+        TimeSpan makingAndStoring = times.CurrentValue.MakingAndStoringTime;
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        deadline.CancelAfter(cap);
+        deadline.CancelAfter(makingAndStoring);
         var watch = Stopwatch.StartNew();
-        int? seconds = null;
+        ArrangementProblemDocument? problem = null;
         string? reason;
         try
         {
-            reason = await ComputeAsync(message.ArrangementId, world, problem =>
+            problem = await world.GetArrangementProblemAsync(message.ArrangementId, deadline.Token);
+            if (problem is null)
             {
-                seconds = problem.Seconds;
-                TimeSpan left = TimeSpan.FromSeconds(problem.Seconds) + cap - watch.Elapsed;
-                deadline.CancelAfter(left > TimeSpan.Zero ? left : TimeSpan.Zero);
-            }, deadline.Token);
+                return;
+            }
+
+            TimeSpan left = TimeSpan.FromSeconds(problem.Seconds) + makingAndStoring - watch.Elapsed;
+            deadline.CancelAfter(left > TimeSpan.Zero ? left : TimeSpan.Zero);
+            reason = await SolveAndStoreAsync(message.ArrangementId, problem, world, deadline.Token);
         }
         catch (OperationCanceledException e) when (deadline.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
         {
-            reason = TookTooLong(seconds, cap);
+            reason = TookTooLong(problem?.Seconds, makingAndStoring);
             LogFailed(logger, e, message.ArrangementId);
         }
         catch (HttpRequestException e) when (e.StatusCode is { } status)
         {
-            reason = seconds is null ? ProblemNotMade(status) : $"World answered {(int)status} {status} when the arrangement was stored.";
+            reason = problem is null ? ProblemNotMade(status) : $"World answered {(int)status} {status} when the arrangement was stored.";
             LogFailed(logger, e, message.ArrangementId);
         }
         catch (Exception e) when (e is not (OperationCanceledException or OutOfMemoryException or HttpRequestException or ExecutionRejectedException))
@@ -57,16 +60,9 @@ public static partial class ArrangementRequestedHandler
         }
     }
 
-    private static async Task<string?> ComputeAsync(
-        Guid arrangementId, WorldClient world, Action<ArrangementProblemDocument> fetched, CancellationToken cancellationToken)
+    private static async Task<string?> SolveAndStoreAsync(
+        Guid arrangementId, ArrangementProblemDocument problem, WorldClient world, CancellationToken cancellationToken)
     {
-        ArrangementProblemDocument? problem = await world.GetArrangementProblemAsync(arrangementId, cancellationToken);
-        if (problem is null)
-        {
-            return null;
-        }
-
-        fetched(problem);
         ArrangementProposalDocument proposal = ArrangementDocuments.Solve(problem, cancellationToken);
         if (proposal.Quality == ArrangementQuality.NotFound)
         {
@@ -81,9 +77,9 @@ public static partial class ArrangementRequestedHandler
         ? "The problem couldn't be made: the snapshot's analysis isn't ready."
         : $"The problem couldn't be made: World answered {(int)status} {status}.";
 
-    private static string TookTooLong(int? seconds, TimeSpan cap)
+    private static string TookTooLong(int? seconds, TimeSpan makingAndStoring)
     {
-        string margin = cap.TotalSeconds.ToString("0.#", CultureInfo.InvariantCulture);
+        string margin = makingAndStoring.TotalSeconds.ToString("0.#", CultureInfo.InvariantCulture);
         return seconds is { } solverTime
             ? $"The run took longer than its solver time of {solverTime} s plus {margin} s for making the problem and storing the result."
             : $"Making the problem took longer than {margin} s.";

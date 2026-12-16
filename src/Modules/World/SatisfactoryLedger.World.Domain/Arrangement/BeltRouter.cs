@@ -82,7 +82,7 @@ public static class BeltRouter
         IEnumerable<int> Joined(int job) => Before(job).Where(routableJobs.Contains);
         BeltRouting? best = null;
         int bestFallbacks = 0;
-        for (int attempt = 0; attempt < RoutingAttempts && !(best is not null && timeUp.IsCancellationRequested); attempt++)
+        for (int attempt = 0; attempt < RoutingAttempts && !SolverTime.OutOfTimeWithAnAnswer(best, timeUp); attempt++)
         {
             var board = new Board(squares.Width, squares.Depth, floor.Levels);
             List<RoutedBelt> belts = [];

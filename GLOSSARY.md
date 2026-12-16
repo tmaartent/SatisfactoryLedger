@@ -477,7 +477,7 @@ The pass rate per check that an eval run must reach, written anew only on purpos
 A proposal for where the world's factories would best stand, so the belt work to their inputs from other factories is least (BR-O1).
 
 **Arrangement Run**:
-One computation of the optimal arrangement with its area and settings (plot size, roads, solver time), kept until the player deletes it (BR-O1). Its **solver time** is what the whole run may take. A run is **pending** only while it's being computed; it ends **ready**, with an arrangement that is optimal or the best found in time, or **failed**, with the reason. A run a restart interrupted is computed again, once.
+One computation of the optimal arrangement with its area and settings (plot size, roads, solver time), kept until the player deletes it (BR-O1). Its **solver time** is what the whole run may take. A run is **pending** only while it's being computed; it ends **ready**, with an arrangement that is optimal or the best found in time, or **failed**, with the reason. Making the problem and storing the result come on top of the solver time, within a fixed time of their own. Every way a run ends without an arrangement fails it with the reason. A run a restart of World or the analysis service interrupted is computed again, once: every fetch of its problem counts as computing it, and a run that would be computed a third time fails as *interrupted twice*.
 
 **Plot**:
 One of the equal rectangles an arrangement's area is divided into, in rows and columns with roads between, sized in foundations of 8 by 8 metres. A factory takes one (BR-O1).

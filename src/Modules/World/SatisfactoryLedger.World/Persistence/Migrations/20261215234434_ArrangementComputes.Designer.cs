@@ -13,8 +13,8 @@ using SatisfactoryLedger.World.Persistence;
 namespace SatisfactoryLedger.World.Persistence.Migrations
 {
     [DbContext(typeof(WorldDbContext))]
-    [Migration("20261215234434_ArrangementRequeued")]
-    partial class ArrangementRequeued
+    [Migration("20261215234434_ArrangementComputes")]
+    partial class ArrangementComputes
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -98,6 +98,10 @@ namespace SatisfactoryLedger.World.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("computed_at");
 
+                    b.Property<int>("Computes")
+                        .HasColumnType("integer")
+                        .HasColumnName("computes");
+
                     b.Property<TimeSpan?>("Duration")
                         .HasColumnType("interval")
                         .HasColumnName("duration");
@@ -142,10 +146,6 @@ namespace SatisfactoryLedger.World.Persistence.Migrations
                     b.Property<DateTimeOffset>("RequestedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("requested_at");
-
-                    b.Property<bool>("Requeued")
-                        .HasColumnType("boolean")
-                        .HasColumnName("requeued");
 
                     b.Property<double>("RoadXMetres")
                         .HasColumnType("double precision")
