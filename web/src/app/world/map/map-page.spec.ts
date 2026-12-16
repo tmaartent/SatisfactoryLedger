@@ -826,7 +826,7 @@ describe('the world map of a snapshot', () => {
     });
   });
 
-  describe('the Pipe design tab: the design risks by kind (BR-A24, BR-A25)', () => {
+  describe('the Pipe design tab (BR-A24, BR-A25)', () => {
     const rows = (tabs: HTMLElement) => [
       ...tabs.querySelectorAll('.pipe-design app-pipe-design-tab details'),
     ];
@@ -843,118 +843,6 @@ describe('the world map of a snapshot', () => {
         'Near the limit',
         'A fluid buffer on a gas line',
       ]);
-    });
-
-    it('links each risk to its piece on the map', async () => {
-      const { tabs, open } = await render('s1');
-
-      await open('Pipe design');
-
-      expect(
-        [...tabs.querySelectorAll('.pipe-design li a')].map((link) => link.getAttribute('href')),
-      ).toEqual([
-        expect.stringContaining('focus=pump-1'),
-        expect.stringContaining('focus=pipe-1'),
-        expect.stringContaining('focus=pump-3'),
-      ]);
-    });
-
-    it('follows the snapshot the map shows', async () => {
-      const { fixture, api } = await render('s1');
-
-      fixture.componentRef.setInput('id', 's2');
-      await fixture.whenStable();
-
-      expect(api.invoke$Response).toHaveBeenCalledWith(getDesignRisks, { id: 's2' });
-    });
-  });
-
-  describe('the design risks on the map, while the Pipe design tab is open (BR-A24)', () => {
-    const markers = (element: HTMLElement) => [
-      ...element.querySelectorAll<HTMLElement>('.leaflet-marker-pane .design-risk'),
-    ];
-    const tick = (tabs: HTMLElement, title: string) =>
-      [...tabs.querySelectorAll('.pipe-design details')]
-        .find((section) => section.querySelector('summary strong')?.textContent?.trim() === title)!
-        .querySelector<HTMLInputElement>('summary input[type="checkbox"]')!;
-
-    it('puts one marker per listed risk on the map only while the tab is open', async () => {
-      const { element, open } = await render('s1');
-      expect(markers(element)).toEqual([]);
-
-      await open('Pipe design');
-      expect(markers(element).length).toBe(3);
-
-      await open('Info');
-      expect(markers(element)).toEqual([]);
-    });
-
-    it("colours each marker in its kind's colour, the colour of the kind's dot in the tab", async () => {
-      const { element, tabs, open } = await render('s1');
-
-      await open('Pipe design');
-
-      const colours = markers(element).map(
-        (marker) => marker.querySelector<HTMLElement>('span')?.style.backgroundColor,
-      );
-      const dots = [
-        ...tabs.querySelectorAll<HTMLElement>('.pipe-design .design-risks summary .dot'),
-      ]
-        .slice(0, 3)
-        .map((dot) => dot.style.backgroundColor);
-      expect(colours).toEqual(dots);
-      expect(colours[0]).not.toBe(colours[1]);
-      expect(colours[2]).toBe('rgb(144, 164, 174)');
-      expect(colours[0]).not.toBe('');
-    });
-
-    it("nudges each marker by its kind's own offset, so two risks on one pipe sit side by side", async () => {
-      const { element, open } = await render('s1');
-
-      await open('Pipe design');
-
-      const [pump, output] = markers(element).map(
-        (marker) => `${marker.style.marginLeft} ${marker.style.marginTop}`,
-      );
-      expect(pump).not.toBe(output);
-    });
-
-    it("puts an unconnected network's risks on the map once the tab shows them", async () => {
-      const { fixture, element, tabs, open } = await render('s1');
-      await open('Pipe design');
-
-      tabs.querySelector<HTMLInputElement>('.pipe-design .unconnected input')!.click();
-      await fixture.whenStable();
-
-      expect(markers(element).length).toBe(4);
-    });
-
-    it('takes a kind off the map when it is unticked, and brings it back when ticked', async () => {
-      const { fixture, element, tabs, open } = await render('s1');
-      await open('Pipe design');
-      expect(tick(tabs, 'A pump that lifts nothing').checked).toBe(true);
-
-      tick(tabs, 'A pump that lifts nothing').click();
-      await fixture.whenStable();
-      expect(markers(element).length).toBe(2);
-
-      tick(tabs, 'A pump that lifts nothing').click();
-      await fixture.whenStable();
-      expect(markers(element).length).toBe(3);
-    });
-
-    it('opens a popup with the kind, the piece, the machines and the numbers with their units', async () => {
-      const { fixture, element, open } = await render('s1');
-      await open('Pipe design');
-
-      markers(element)[0].click();
-      await fixture.whenStable();
-
-      const popup = element.querySelector('.leaflet-popup-content')?.textContent;
-      expect(popup).toContain('A pump without power');
-      expect(popup).toContain('Build_PipelinePump_C');
-      expect(popup).toContain('Build_Blender_C ×2, Build_WaterPump_C');
-      expect(popup).toContain('pipes only unpowered pumps lift: 3 pieces');
     });
   });
 

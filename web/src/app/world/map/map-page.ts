@@ -40,19 +40,12 @@ import { holdToExtent } from './hold-to-extent';
 import { MapArt } from './map-art';
 import { removeMapWorkingAroundLeafletZoomTimer } from './leaflet-zoom-timer-workaround';
 import { HiddenNodes } from './hidden-nodes';
-import {
-  designRiskListing,
-  designRiskNames,
-  designRiskPopup,
-  pipeDesignLooks,
-} from '../design-risks/design-risk-list';
-import { storedDesignRisks } from '../design-risks/stored-design-risks';
+import { pipeRisksOnTheMap } from '../design-risks/pipe-risks-on-the-map';
 import { PipeDesignTab } from '../design-risks/pipe-design-tab';
 import { blockColour, markerColours } from '../rails/rail-layer';
 import { railsOnTheMap } from '../rails/rails-on-the-map';
 import { RailDesignTab } from '../rails/rail-design-tab';
 import { TrainsTab } from '../rails/trains-tab';
-import { DesignRiskKind } from '../../api/models/design-risk-kind';
 import { nodeKey, nodeKinds, Purities, shownNodes } from './node-filter';
 import { CatalogNames } from '../../shared/catalog-names';
 import { perMinute, percent, positionInMetres } from '../../shared/display';
@@ -99,9 +92,6 @@ const GridStep = 1000;
 const GridExtent = { from: -5000, to: 5000 };
 const MinZoomWithoutMapPicture = -4;
 const SmallestAreaSideCentimetres = 200;
-const DesignRiskDot = 10;
-const AutoPanMargin = 5;
-const ClearOfTheAreaButton = 64;
 
 @Component({
   selector: 'app-map-page',
@@ -164,7 +154,12 @@ export class MapPage {
     loader: ({ params }) => this.api.invoke(getArrangements, params),
   });
   protected readonly runSummary = runSummary;
-  protected readonly designRisks = storedDesignRisks(() => this.snapshotParams(), this.world);
+  protected readonly pipeRisks = pipeRisksOnTheMap(
+    () => this.snapshotParams(),
+    () => this.openTab(),
+    this.world,
+    (className) => this.names.building(className),
+  );
   protected readonly rails = railsOnTheMap(
     () => this.snapshotParams(),
     () => this.openTab(),
@@ -172,19 +167,6 @@ export class MapPage {
   );
   protected readonly firstBlockColour = blockColour(0);
   protected readonly markerColours = markerColours;
-  protected readonly showUnconnectedRisks = signal(false);
-  protected readonly unticked = signal<ReadonlySet<DesignRiskKind>>(new Set());
-  protected readonly riskListing = computed(() =>
-    designRiskListing(loaded(this.designRisks)?.risks ?? [], this.showUnconnectedRisks()),
-  );
-  private readonly onTheMap = computed(() =>
-    this.openTab() === 'pipe-design'
-      ? this.riskListing().listed.filter((risk) => !this.unticked().has(risk.kind))
-      : [],
-  );
-  protected readonly riskNames = computed(() =>
-    designRiskNames(loaded(this.world), (className) => this.names.building(className)),
-  );
 
   readonly factory = input<string>();
   protected readonly factoryId = linkedSignal(() => this.factory() ?? null);
@@ -286,7 +268,6 @@ export class MapPage {
   private readonly otherLayer = L.layerGroup();
   private readonly nodeLayer = L.layerGroup();
   private readonly artLayer = L.layerGroup();
-  private readonly designRiskLayer = L.layerGroup();
   private readonly focusLayer = L.layerGroup();
   private readonly shownLayer = L.layerGroup();
   private readonly shapes = new Map<string, L.Path>();
@@ -312,7 +293,6 @@ export class MapPage {
     effect(() => this.keepingItsTooltipOpen(() => this.drawProviders()));
     effect(() => this.keepingItsTooltipOpen(() => this.drawLogisticsAndConsumers()));
     effect(() => this.drawNodes());
-    effect(() => this.drawDesignRisks());
     effect(() => this.drawMapArt());
     effect(() => this.holdToMapArt());
     effect(() => this.fitToHighlighted());
@@ -372,7 +352,7 @@ export class MapPage {
     this.providerLayer.addTo(this.map);
     this.machineLayer.addTo(this.map);
     this.shownLayer.addTo(this.map);
-    this.designRiskLayer.addTo(this.map);
+    this.pipeRisks.attach(this.map);
     this.focusLayer.addTo(this.map);
     this.rails.attach(this.map);
     this.map.setView([0, 0], -3);
@@ -392,7 +372,6 @@ export class MapPage {
     this.drawProviders();
     this.drawLogisticsAndConsumers();
     this.drawNodes();
-    this.drawDesignRisks();
     this.drawMapArt();
     this.focusOnBuildable();
   }
@@ -817,34 +796,6 @@ export class MapPage {
             `<br>${positionInMetres(node.position)}`,
         )
         .addTo(this.nodeLayer);
-    }
-  }
-
-  private drawDesignRisks(): void {
-    const risks = this.onTheMap();
-    const titles = new Map(
-      (loaded(this.designRisks)?.kinds ?? []).map((kind) => [kind.kind, kind.title]),
-    );
-    const names = this.riskNames();
-    if (!this.map) return;
-
-    this.designRiskLayer.clearLayers();
-    for (const risk of risks) {
-      const { colour, offset } = pipeDesignLooks[risk.kind];
-      const title = titles.get(risk.kind) ?? risk.kind;
-      L.marker([-risk.position.y, risk.position.x], {
-        icon: L.divIcon({
-          html: `<span style="background-color: ${colour}"></span>`,
-          className: 'design-risk',
-          iconSize: [DesignRiskDot, DesignRiskDot],
-          iconAnchor: [DesignRiskDot / 2 - offset[0], DesignRiskDot / 2 - offset[1]],
-        }),
-        title,
-      })
-        .bindPopup(designRiskPopup(risk, title, names), {
-          autoPanPaddingTopLeft: [AutoPanMargin, ClearOfTheAreaButton],
-        })
-        .addTo(this.designRiskLayer);
     }
   }
 

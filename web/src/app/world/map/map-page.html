@@ -241,16 +241,16 @@
 
   <ng-template appSidebarTab="pipe-design" label="Pipe design" icon="plumbing" [order]="-0.5">
     <section class="pipe-design">
-      @if (designRisks.error(); as error) {
+      @if (pipeRisks.answer.error(); as error) {
         <p class="muted">The design risks couldn't be worked out: {{ problem(error) }}</p>
-      } @else if (loaded(designRisks); as report) {
+      } @else if (loaded(pipeRisks.answer); as report) {
         <app-pipe-design-tab
           [kinds]="report.kinds"
-          [listing]="riskListing()"
-          [names]="riskNames()"
+          [listing]="pipeRisks.listing()"
+          [names]="pipeRisks.names()"
           [partsLinkToPlace]="true"
-          [(showUnconnected)]="showUnconnectedRisks"
-          [(unticked)]="unticked"
+          [(showUnconnected)]="pipeRisks.showUnconnected"
+          [(unticked)]="pipeRisks.unticked"
         >
           <p class="muted">
             What the Pipeline Manual advises against. Tick a kind to show it on the map; click a
