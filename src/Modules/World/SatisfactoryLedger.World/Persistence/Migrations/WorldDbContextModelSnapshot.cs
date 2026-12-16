@@ -95,6 +95,10 @@ namespace SatisfactoryLedger.World.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("computed_at");
 
+                    b.Property<int>("Computes")
+                        .HasColumnType("integer")
+                        .HasColumnName("computes");
+
                     b.Property<TimeSpan?>("Duration")
                         .HasColumnType("interval")
                         .HasColumnName("duration");

@@ -10,7 +10,8 @@ public static class ArrangementSolver
         ArrangementProblem problem,
         TimeSpan timeLimit,
         IReadOnlyList<IReadOnlyDictionary<string, GridRectangle>>? avoid = null,
-        int seed = 0)
+        int seed = 0,
+        CancellationToken timeUp = default)
     {
         ArgumentNullException.ThrowIfNull(problem);
         var model = new CpModel();
@@ -97,10 +98,19 @@ public static class ArrangementSolver
         {
             StringParameters = FormattableString.Invariant($"max_time_in_seconds:{timeLimit.TotalSeconds:0.###} num_workers:8 random_seed:{seed}"),
         };
-        CpSolverStatus status = solver.Solve(model);
+        CpSolverStatus status;
+        using (timeUp.Register(solver.StopSearch))
+        {
+            status = solver.Solve(model);
+        }
+
         if (status is not (CpSolverStatus.Optimal or CpSolverStatus.Feasible))
         {
-            return new ArrangementProposal(new Dictionary<string, GridRectangle>(), problem.CostNow, problem.CostNow, ArrangementStatus.NotFound);
+            return new ArrangementProposal(
+                new Dictionary<string, GridRectangle>(),
+                problem.CostNow,
+                problem.CostNow,
+                status == CpSolverStatus.Infeasible ? ArrangementStatus.NoneExists : ArrangementStatus.NotFound);
         }
 
         Dictionary<string, GridRectangle> places = problem.Factories.ToDictionary(

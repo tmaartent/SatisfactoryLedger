@@ -7,6 +7,7 @@
 #   dotnet [filter]   build (a note when it changes the API contract in api/), then dotnet test (with --filter when
 #                     given; the integration tests need Docker)
 #   all               web, dotnet, e2e
+#   stop              stop this worktree's own test hosts (a stuck test run), never a neighbour's or the AppHost
 set -uo pipefail
 root=$(git rev-parse --show-toplevel)
 logs="$(git rev-parse --absolute-git-dir)/check-logs"
@@ -108,12 +109,22 @@ dotnet_checks() {
   fi
 }
 
+# A test host is this worktree's when its command line names a file under the worktree's path; the main checkout's path
+# also starts every worktree's under .claude/worktrees, so those are left out. Only test hosts: the AppHost has
+# `apphost.ps1 stop`.
+stop() {
+  local win
+  win=$(cygpath -w "$root")
+  powershell.exe -NoProfile -Command "\$r = '$win\'.ToLower(); \$hosts = @(Get-CimInstance Win32_Process | Where-Object { \$c = \"\$(\$_.CommandLine)\".ToLower(); \$_.Name -match '^(dotnet|testhost)' -and \$c.Contains('testhost') -and \$c.Contains(\$r) -and -not \$c.Contains(\$r + '.claude\worktrees\') }); \$hosts | ForEach-Object { Stop-Process -Id \$_.ProcessId -Force }; 'ok   stop  ' + \$hosts.Count + ' test host(s) stopped'"
+}
+
 case "${1:-}" in
   spec) run spec bash -c "cd web && npx ng test --include '${2:?spec path}' --watch=false" ;;
   web) web ;;
   e2e) e2e ;;
   dotnet) dotnet_checks "${2:-}" ;;
   all) web; dotnet_checks; e2e ;;
-  *) sed -n '2,9p' "$0"; exit 2 ;;
+  stop) stop ;;
+  *) sed -n '2,10p' "$0"; exit 2 ;;
 esac
 exit $status

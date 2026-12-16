@@ -2,6 +2,8 @@ namespace SatisfactoryLedger.World.Arrangement;
 
 internal sealed class StoredArrangement
 {
+    public const string InterruptedTwice = "Interrupted twice: the run was computed twice and ended neither time.";
+
     public required Guid Id { get; init; }
 
     public required string World { get; init; }
@@ -48,6 +50,8 @@ internal sealed class StoredArrangement
 
     public string? Error { get; set; }
 
+    public int Computes { get; set; }
+
     public double? GridOriginX { get; set; }
 
     public double? GridOriginY { get; set; }
@@ -61,4 +65,13 @@ internal sealed class StoredArrangement
     public ArrangementSettings Settings => new(Area, PlotWidthMetres, PlotDepthMetres, RoadXMetres, RoadYMetres, Together, SpotWeight, CeilingMetres, Exclusions, SupplyLines, Footprints);
 
     public ArrangementGrid? Grid => GridOriginX is { } x && GridOriginY is { } y ? ArrangementGrid.Of(x, y, Settings) : null;
+
+    public bool ComputedTwice => Computes >= 2;
+
+    public void FailAsInterruptedTwice(DateTimeOffset now)
+    {
+        Status = ArrangementRunStatus.Failed;
+        Error = InterruptedTwice;
+        ComputedAt = now;
+    }
 }

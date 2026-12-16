@@ -36,6 +36,7 @@ public static class WorldModule
         builder.Services.AddScoped<StoreAnalysisHandler>();
         builder.Services.AddScoped<StoreResultHandler>();
         builder.Services.AddHostedService<AnalysisRequeue>();
+        builder.Services.AddHostedService<ArrangementRequeue>();
 
         return builder;
     }

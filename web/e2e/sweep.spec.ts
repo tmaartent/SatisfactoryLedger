@@ -162,15 +162,10 @@ for (const [name, { path, ready, fills }] of Object.entries(sweep)) {
     });
 
     test('has nothing axe finds against WCAG A and AA', async ({ page }) => {
-      await expect
-        .poll(() =>
-          page.evaluate(() =>
-            [...document.fonts].some(
-              (font) => font.family.includes('Material Symbols') && font.status === 'loaded',
-            ),
-          ),
-        )
-        .toBe(true);
+      const iconFaces = await page.evaluate(
+        async () => (await document.fonts.load('24px "Material Symbols Outlined"', 'a')).length,
+      );
+      expect(iconFaces, 'icon font faces loaded').toBeGreaterThan(0);
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
         .analyze();

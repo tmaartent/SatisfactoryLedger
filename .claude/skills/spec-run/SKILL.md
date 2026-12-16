@@ -12,8 +12,8 @@ When the spec already has an integration branch or a PR, start from `scripts/age
 ## Set-up
 
 1. Read the spec and its tickets with `gh issue view <n> --json title,body --jq '.title, .body'`. The tickets list the spec under **Parent**; blockers are in each ticket's **Blocked by** or GitHub's dependencies.
-2. Create the integration branch `feat/<slug>` from `origin/main` (or from a docs branch the spec names) and push it.
-3. Explore once: one `Explore` agent, whose notes you save to `<scratchpad>/notes/<spec>-exploration.md` with line numbers. Every implementer reads them instead of exploring again.
+2. Create the integration branch `feat/<spec>-<slug>` from `origin/main` (or from a docs branch the spec names) and push it. The spec's number in its name makes the session-start note list the spec as in progress for every other session.
+3. Explore once: one `general-purpose` agent that writes its notes, with line numbers, to `<scratchpad>/notes/<spec>-exploration.md` itself and reports only the path and five lines. Every implementer reads them instead of exploring again.
 
 ## Implementers
 
@@ -25,7 +25,7 @@ Pick the model per ticket. `model: sonnet` when the ticket follows a pattern the
 Implement ticket #<n> of spec #<spec>, repo tmaartent/SatisfactoryLedger (`gh issue view <n>`, `gh issue view <spec>`).
 Read CLAUDE.md, CODING_STANDARDS.md and the notes at <notes path>. Read code by `Grep` and line ranges (`Read` with offset/limit), never a whole large file; keep command output to the failing lines.
 1. `scripts/agent/worktree-setup.sh feat/<n>-<slug> <integration branch>`
-2. Skill `mattpocock-skills:tdd`. In the loop use skill `check` (`check.sh spec <path>` / `check.sh dotnet <filter>`), never the full suites.
+2. Skill `mattpocock-skills:tdd`. In the loop use skill `check` (`check.sh spec <path>` / `check.sh dotnet <filter>`), never the full suites. A stuck test run: `check.sh stop`, which stops this worktree's processes and leaves the other worktrees' runs going.
 3. A visible change: skill `page-evidence` (features asserted in one journey test per page, a screenshot per view that looks different).
 4. Step log docs/guide/log/<today, YYYY-MM-DD>-<slug>.md; quirks into docs/guide/primer.md. Name technical choices under "Technical choices to overrule".
 5. Run only the checks the ticket's changes touch: `check.sh dotnet` for .NET, `check.sh web` for web/src, `check.sh e2e` for anything the pages show; none for docs only. Each worktree gets its own e2e port and e2e runs wait their turn, so a failure is real: fix it, don't rerun it away. Then commit (Conventional Commits, no AI attribution; from PowerShell `git commit -F <file>`).
@@ -43,9 +43,13 @@ scripts/agent/merge-ticket.sh <ticket branch> <integration branch>
 
 Exit 0 prints the new tip. Exit 2 lists the conflicting files and changes nothing: send the implementer back (`SendMessage`) to merge the integration branch and resolve them. After the first merge, open the draft PR with skill `mattpocock-skills:pr`, closing the spec and every ticket.
 
+## Review
+
+Review the whole PR: the fixed point is `origin/main`, so a docs commit the integration branch started from is part of the diff.
+
 ## Evidence
 
-After the last merge, run `scripts/agent/check.sh all` once on the integration branch: the only full run of the spec.
+Once the review's fixes are merged, run `scripts/agent/check.sh all` once on the integration branch, with no agent running beside it: the only full run of the spec.
 
 When the spec asks for the owner's-world counts, take them after the last merge with `scripts/agent/owner-counts.sh` (Docker; one line per kind), in a worktree on `origin/main` for before and on the integration branch for after, and record both in the last ticket's step log.
 
