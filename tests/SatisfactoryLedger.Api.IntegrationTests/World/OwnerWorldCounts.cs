@@ -43,14 +43,14 @@ public sealed class OwnerWorldCounts(LedgerApiFactory api) : IAsyncLifetime
             string name = kind!["kind"]!.GetValue<string>();
             int unconnected = report["risks"]!.AsArray().Count(part => part!["kind"]!.GetValue<string>() == name && part["unconnected"]!.GetValue<bool>());
             string state = kind["checked"]!.GetValue<bool>() ? "" : "  not checked";
-            return $"{name,-30} {kind["count"]!.GetValue<int>(),5}  unconnected {unconnected}{state}";
+            return $"{name,-34} {kind["count"]!.GetValue<int>(),5}  unconnected {unconnected}{state}";
         });
 
     private static IEnumerable<string> RailDesignCounts(JsonNode report) =>
         report["kinds"]!.AsArray().Select(kind =>
         {
             string state = kind!["checked"]!.GetValue<bool>() ? "" : "  not checked";
-            return $"{kind["kind"]!.GetValue<string>(),-30} {kind["count"]!.GetValue<int>(),5}{state}";
+            return $"{kind["kind"]!.GetValue<string>(),-34} {kind["count"]!.GetValue<int>(),5}{state}";
         });
 
     private static IEnumerable<string> TrainCounts(JsonNode rails)
@@ -60,7 +60,7 @@ public sealed class OwnerWorldCounts(LedgerApiFactory api) : IAsyncLifetime
         {
             string name = kind!["kind"]!.GetValue<string>();
             string state = kind["checked"]!.GetValue<bool>() ? "" : "  not checked";
-            return $"{name,-30} {found.Count(risk => risk == name),5}{state}";
+            return $"{name,-34} {found.Count(risk => risk == name),5}{state}";
         });
     }
 }
