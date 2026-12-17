@@ -31,7 +31,6 @@ import {
   trainRiskDetails,
   trainsOf,
 } from '../rails/train-risk-details';
-import { trainColours } from '../rails/train-colours';
 import {
   railDesignChoice,
   RailDesignDetails,
@@ -173,7 +172,7 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
         trains: trainsInArea(rails.trains, view.area()),
         riskKinds: rails.trainRiskKinds,
         notChecked: rails.trainRisksNotCheckedBecause,
-        colours: trainColours(rails.trains),
+        allTrains: rails.trains,
       }
     );
   });
@@ -330,7 +329,7 @@ function litTrainRisk(risk: TrainRiskResponse, report: TrainReport, drawn: MapRa
     position: risk.position,
     standing: risk.standing,
     routes: trainsOf(report, risk).map(({ id, colour }) => {
-      const route = report.trains.find((train) => train.id === id)?.legs ?? [];
+      const route = report.allTrains.find((train) => train.id === id)?.legs ?? [];
       return {
         train: id,
         colour,
@@ -430,7 +429,11 @@ function trackEndingAt(place: TrackPosition, tracks: MapTrack[]): MapTrack | und
   const apart = (end: TrackPosition) =>
     Math.hypot(end.x - place.x, end.y - place.y, end.z - place.z);
   const nearestEnd = (track: MapTrack) =>
-    Math.min(...[track.curve[0], track.curve[track.curve.length - 1]].map((point) => apart(point.location)));
+    Math.min(
+      ...[track.curve[0], track.curve[track.curve.length - 1]].map((point) =>
+        apart(point.location),
+      ),
+    );
   return tracks
     .filter((track) => track.curve.length > 0)
     .reduce<MapTrack | undefined>(

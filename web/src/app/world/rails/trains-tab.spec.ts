@@ -142,7 +142,7 @@ const oreRun: TrainResponse = {
     [trains]="trains()"
     [riskKinds]="riskKinds()"
     [notChecked]="notChecked()"
-    [colours]="colours()"
+    [allTrains]="allTrains()"
     [(chosen)]="chosen"
     [(picked)]="picked"
     [seeIn3d]="seeIn3d()"
@@ -152,7 +152,7 @@ class Host {
   readonly trains = signal([coalExpress, shunter, shuttle, ghostRun, nameless, oreRun]);
   readonly riskKinds = signal(riskKinds());
   readonly notChecked = signal<string | null>(null);
-  readonly colours = signal<ReadonlyMap<string, string> | null>(null);
+  readonly allTrains = signal<TrainResponse[] | null>(null);
   readonly chosen = signal<string | null>(null);
   readonly picked = signal<TrainRiskResponse | null>(null);
   readonly seeIn3d = signal<SeeIn3dLink | null>(null);
@@ -201,14 +201,32 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
 
   it('colours each train as it is coloured among all the trains, when it lists only some', async () => {
     const { pills, fixture, host } = await render();
+    const all = [coalExpress, shunter, shuttle, ghostRun, nameless, oreRun];
     host.trains.set([shuttle, oreRun]);
-    host.colours.set(trainColours([coalExpress, shunter, shuttle, ghostRun, nameless, oreRun]));
+    host.allTrains.set(all);
     await fixture.whenStable();
 
+    const colours = trainColours(all);
     expect(pills().map((pill) => pill.style.getPropertyValue('--train'))).toEqual([
-      '#9ccc65',
-      '#ff8a65',
+      colours.get(shuttle.id),
+      colours.get(oreRun.id),
     ]);
+    expect(colours.get(shuttle.id)).not.toBe(trainColours([shuttle, oreRun]).get(shuttle.id));
+  });
+
+  it('names a held-up train it does not list, from all the trains', async () => {
+    const { pick, host, fixture, element } = await render();
+    const throughLine: TrainRiskResponse = {
+      ...riskAt('trainStationOnAThroughLine', 'Coal Mine', 'Copper Hill', 't9'),
+      heldUp: ['coal'],
+    };
+    host.allTrains.set(host.trains());
+    host.trains.set([{ ...oreRun, risks: [throughLine], riskCount: 1 }]);
+    await fixture.whenStable();
+
+    await pick('Ore Run');
+
+    expect(element.querySelector('.risks li')?.textContent).toContain('held up: Coal Express');
   });
 
   it('chooses a train when its row is clicked, and lets go of it on a second click', async () => {

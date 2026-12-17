@@ -44,7 +44,7 @@ export class TrainsTab {
   readonly trains = input.required<TrainResponse[]>();
   readonly riskKinds = input<RailKind<TrainRiskKind, TrainRiskOrder>[]>([]);
   readonly notChecked = input<string | null>(null);
-  readonly colours = input<ReadonlyMap<string, string> | null>(null);
+  readonly allTrains = input<TrainResponse[] | null>(null);
   readonly chosen = model<string | null>(null);
   readonly picked = model<TrainRiskResponse | null>(null);
   readonly seeIn3d = input<SeeIn3dLink | null>(null);
@@ -70,7 +70,9 @@ export class TrainsTab {
 
   protected readonly vehicleWidth = VehicleLengthMetres * PixelsPerMetre;
 
-  protected readonly colourOf = computed(() => this.colours() ?? trainColours(this.trains()));
+  private readonly everyTrain = computed(() => this.allTrains() ?? this.trains());
+
+  protected readonly colourOf = computed(() => trainColours(this.everyTrain()));
 
   protected readonly trainName = trainName;
 
@@ -104,7 +106,7 @@ export class TrainsTab {
 
   protected trainNames(ids: string[]): string {
     return ids
-      .map((id) => this.trains().find((train) => train.id === id))
+      .map((id) => this.everyTrain().find((train) => train.id === id))
       .map((train) => (train ? trainName(train.name) : 'a train no longer built'))
       .join(', ');
   }

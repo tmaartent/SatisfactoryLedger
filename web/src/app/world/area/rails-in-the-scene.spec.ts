@@ -756,14 +756,13 @@ describe('the train risks of an area', () => {
   const basicColour = (mesh: THREE.Mesh) =>
     mesh.material instanceof THREE.MeshBasicMaterial && `#${mesh.material.color.getHexString()}`;
 
-  it('lists the trains of the risks whose place lies in the area, each with only those risks, a risk of several trains under each', async () => {
+  it('lists the trains with a risk of their own whose place lies in the area, each with only those risks, a risk of several trains under each', async () => {
     const { rails, settled } = inScene({ rails: withTrains });
     await settled();
     const report = rails.trainReport();
     expect(report?.trains.map((train) => [train.id, train.risks, train.riskCount])).toEqual([
       ['coal', [waitCycle, doesNotFit], 2],
       ['ore', [waitCycle, throughLine], 2],
-      ['held', [], 0],
     ]);
     expect(report?.riskKinds).toEqual(kinds);
     expect(report?.notChecked).toBeNull();
