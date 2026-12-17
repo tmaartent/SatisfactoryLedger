@@ -71,7 +71,7 @@ export const pages = {
 
 export async function whole(page: Page): Promise<void> {
   const [, world, snapshot, shown] = new URL(page.url()).pathname.split('/');
-  if (world === 'snapshots' && !(snapshot && ['arrangement', 'factories'].includes(shown)))
+  if (world === 'snapshots' && !(snapshot && ['arrangement', 'area', 'factories'].includes(shown)))
     await expect(page.locator('app-snapshot-picker button.current')).toBeAttached();
 }
 

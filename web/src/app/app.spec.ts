@@ -23,6 +23,7 @@ describe('App', () => {
           { path: 'snapshots', component: EmptyPage },
           { path: 'snapshots/:id', component: EmptyPage },
           { path: 'snapshots/:id/map', component: EmptyPage },
+          { path: 'snapshots/:id/area', component: EmptyPage },
           { path: 'snapshots/:id/arrangement', component: EmptyPage },
           { path: 'snapshots/:id/factories/:factoryId', component: EmptyPage },
           { path: 'catalog', component: EmptyPage },
@@ -130,6 +131,15 @@ describe('App', () => {
 
   it('has no snapshot picker on the optimal arrangement, which is about the snapshot it was opened from', async () => {
     const { fixture, sidebar } = await render('/snapshots/s1/arrangement');
+    for (const deferred of await fixture.getDeferBlocks())
+      await deferred.render(DeferBlockState.Complete);
+    await fixture.whenStable();
+
+    expect(sidebar()?.querySelector('app-snapshot-picker') ?? null).toBeNull();
+  });
+
+  it("has no snapshot picker on an area's 3D view, which is about the snapshot it was opened from", async () => {
+    const { fixture, sidebar } = await render('/snapshots/s1/area?x0=0&y0=0&x1=1&y1=1');
     for (const deferred of await fixture.getDeferBlocks())
       await deferred.render(DeferBlockState.Complete);
     await fixture.whenStable();

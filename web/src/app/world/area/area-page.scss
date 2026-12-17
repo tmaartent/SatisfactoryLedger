@@ -40,14 +40,22 @@
   position: absolute;
   top: 8px;
   left: 12px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
   padding: 4px 8px;
   border-radius: 8px;
   background: color-mix(in srgb, var(--mat-sys-surface-container) 85%, transparent);
   font: var(--mat-sys-body-small);
   pointer-events: none;
+
+  .entries {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  .legend-toggle {
+    display: none;
+    pointer-events: auto;
+  }
 
   .dot {
     display: inline-block;
@@ -296,5 +304,31 @@
   &.above {
     margin-top: -12px;
     transform: translateY(-100%);
+  }
+}
+
+@media (max-width: 599px) {
+  .status-legend {
+    padding: 0;
+
+    &.open {
+      padding: 0 8px 4px 0;
+    }
+
+    &:not(.open) {
+      right: auto;
+
+      .entries {
+        display: none;
+      }
+    }
+
+    .entries {
+      padding-left: 8px;
+    }
+
+    .legend-toggle {
+      display: inline-flex;
+    }
   }
 }
