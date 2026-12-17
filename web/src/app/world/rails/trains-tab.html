@@ -6,7 +6,7 @@
         type="button"
         [attr.aria-expanded]="train.id === chosen()"
         [attr.aria-controls]="train.id === chosen() ? detailsId(index) : null"
-        [style.--train]="trainColour(index)"
+        [style.--train]="colourOf().get(train.id)"
         (click)="choose(train)"
       >
         <span class="swatch"></span><span class="name">{{ trainName(train.name) }}</span>

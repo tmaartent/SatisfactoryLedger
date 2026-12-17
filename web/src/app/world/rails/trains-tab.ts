@@ -17,8 +17,8 @@ import { VehicleResponse } from '../../api/models/vehicle-response';
 import { TrainRiskKind } from '../../api/models/train-risk-kind';
 import { TrainRiskOrder } from '../../api/models/train-risk-order';
 import { numberText } from '../risk-number';
-import { trainColour } from './rail-layer';
 import { RailKind, kindOf } from './rail-kind';
+import { trainColours } from './train-colours';
 import { trainRiskPlace } from './train-risk-details';
 import { trainName } from './train-name';
 
@@ -40,6 +40,7 @@ export class TrainsTab {
   readonly trains = input.required<TrainResponse[]>();
   readonly riskKinds = input<RailKind<TrainRiskKind, TrainRiskOrder>[]>([]);
   readonly notChecked = input<string | null>(null);
+  readonly colours = input<ReadonlyMap<string, string> | null>(null);
   readonly chosen = model<string | null>(null);
   readonly picked = model<TrainRiskResponse | null>(null);
 
@@ -64,7 +65,7 @@ export class TrainsTab {
 
   protected readonly vehicleWidth = VehicleLengthMetres * PixelsPerMetre;
 
-  protected readonly trainColour = trainColour;
+  protected readonly colourOf = computed(() => this.colours() ?? trainColours(this.trains()));
 
   protected readonly trainName = trainName;
 

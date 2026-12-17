@@ -17,11 +17,8 @@ import { escapeHtml, sampleCurve } from '../map/map-model';
 import { carColours, standingCars, sticksOutText } from './standing-train';
 import { spanLine } from './track-span';
 import { TrackLook, TrackLooks } from './track-looks';
+import { trainColours } from './train-colours';
 import { trainName } from './train-name';
-
-export const trainColours = ['#26c6da', '#ffca28', '#9ccc65', '#f06292', '#9575cd', '#ff8a65'];
-
-export const trainColour = (train: number): string => trainColours[train % trainColours.length];
 
 export const signalColours = { block: '#fafafa', path: '#ffb300', inError: '#e53935' };
 
@@ -222,12 +219,12 @@ export class RailLayer {
     }
     const networks = Math.max(0, ...shapes.tracks.map((track) => track.railNetwork + 1));
     const trains = rails?.trains ?? [];
-    const chosen = trains.findIndex((train) => train.id === chosenTrain);
-    const train = chosen >= 0 ? trains[chosen] : undefined;
+    const train = trains.find((train) => train.id === chosenTrain);
+    const colour = train && trainColours(trains).get(train.id);
     const onRoute = new Set(train?.legs.flatMap((leg) => leg.tracks) ?? []);
     if (train) {
       for (const track of shapes.tracks.filter((track) => onRoute.has(track.id)))
-        this.drawRouteOutline(track, trainColour(chosen));
+        this.drawRouteOutline(track, colour!);
       const inWaitCycles = new Set(
         train.risks.filter((risk) => risk.kind === 'waitCycle').flatMap((risk) => risk.tracks),
       );
@@ -246,7 +243,7 @@ export class RailLayer {
     for (const stop of shapes.bufferStops) this.drawBufferStop(stop);
     for (const junction of rails?.switches ?? []) this.drawSwitch(junction);
     for (const signal of shapes.signals) this.drawSignal(signal, signalsInError.has(signal.id));
-    if (train) this.drawRouteStops(train, shapes.stations, trainColour(chosen));
+    if (train) this.drawRouteStops(train, shapes.stations, colour!);
     this.tracks.addTo(this.map);
     this.showCloseUpWhenZoomedIn();
   }

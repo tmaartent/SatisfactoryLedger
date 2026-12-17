@@ -36,6 +36,7 @@ import {
   trainRiskDetails,
   trainsOf,
 } from '../rails/train-risk-details';
+import { trainColours } from '../rails/train-colours';
 import {
   railDesignChoice,
   RailDesignDetails,
@@ -193,6 +194,7 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
         trains: trainsInArea(rails.trains, view.area()),
         riskKinds: rails.trainRiskKinds,
         notChecked: rails.trainRisksNotCheckedBecause,
+        colours: trainColours(rails.trains),
       }
     );
   });
@@ -303,7 +305,7 @@ function litTrainRisk(risk: TrainRiskResponse, report: TrainReport, drawn: MapRa
     signals: risk.site === 'signal' ? [risk.sitsAt] : [],
     position: risk.position,
     standing: risk.standing,
-    routes: trainsOf(report.trains, risk).map(({ id, colour }) => {
+    routes: trainsOf(report, risk).map(({ id, colour }) => {
       const route = report.trains.find((train) => train.id === id)?.legs ?? [];
       return {
         train: id,

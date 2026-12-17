@@ -653,7 +653,7 @@ describe('the train risks of an area', () => {
     expect(rails.pickedTrainRisk()).toBeNull();
   });
 
-  it("lights the chosen train risk's place and draws the routes of its trains and those held up, in their colours, cut at the area's edge", async () => {
+  it("lights the chosen train risk's place and draws the routes of its trains and those held up, each in its train's colour on the map, cut at the area's edge", async () => {
     const { rails, scene, settled } = inScene({ rails: withTrains, openTab: 'trains' });
     await settled();
     rails.pickedTrainRisk.set(throughLine);
@@ -663,7 +663,7 @@ describe('the train risks of an area', () => {
       shown(scene, 'train-route').map((mesh) => [mesh.userData['tracks'], basicColour(mesh)]),
     ).toEqual([
       [['side'], '#ffca28'],
-      [['main'], '#9ccc65'],
+      [['main'], '#f06292'],
     ]);
   });
 
@@ -732,7 +732,7 @@ describe('the train risks of an area', () => {
       sticksOut: null,
       trains: [
         { name: 'Ore Line', colour: '#ffca28', heldUp: false },
-        { name: 'Unnamed train', colour: '#9ccc65', heldUp: true },
+        { name: 'Unnamed train', colour: '#f06292', heldUp: true },
       ],
     });
     rails.pickedTrainRisk.set(doesNotFit);
