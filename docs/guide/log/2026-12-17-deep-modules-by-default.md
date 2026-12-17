@@ -7,6 +7,7 @@ Workflow and standards only, asked for by the owner. A feature kept landing as s
   - the tickets that extend one module form a chain;
   - a spec's last ticket deepens what the spec touched.
 - **`CODING_STANDARDS.md`, *Modules*:** two rules taken from #353, *Callers only copy* and *One shape per concept*.
+- **`step-log`, a *Shortcuts* section:** each place left shallow on purpose, with the deep version and why now. The spec's deepening ticket starts from them, and so does the architecture review for steps outside a spec. Not code comments (ADR-0036), not an issue each.
 - **`spec-run`:** tickets that extend the same module go to one implementer, as tickets that edit the same large files already did.
 
 ## Technical choices to overrule

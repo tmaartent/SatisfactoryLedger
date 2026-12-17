@@ -19,7 +19,7 @@ Work follows the `mattpocock-skills` plugin: `grill-with-docs → to-spec → to
 A feature deepens the module that owns its concept, not a shallow one beside it. This section wins over the plugin's skills.
 
 - **`/to-spec`:** *Implementation Decisions* name, for each concept the feature touches, the module that owns it (one that exists, or a new one), its interface, and what that interface hides from its callers. The seams the owner confirms are those interfaces.
-- **`/to-tickets`:** the tickets that extend one module form a chain, each blocked by the one before, so one implementer at a time grows it. The last ticket, blocked by all the others, deepens what the spec touched: the `codebase-design` vocabulary applied to the spec's diff against `origin/main`. A card that doesn't fit the spec goes into the next architecture review.
+- **`/to-tickets`:** the tickets that extend one module form a chain, each blocked by the one before, so one implementer at a time grows it. The last ticket, blocked by all the others, deepens what the spec touched: it starts from the *Shortcuts* in the spec's step logs, then applies the `codebase-design` vocabulary to the spec's diff against `origin/main`; its step log says per shortcut whether it was done or carded. A card that doesn't fit the spec goes into the next architecture review.
 - **Review:** the depth rules are in `CODING_STANDARDS.md`, *Modules*.
 
 ## Conventions

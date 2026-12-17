@@ -12,6 +12,7 @@ The owner is experienced with DDD, TDD, Java/Spring, Python, databases and unit 
 - **What was built, how, and which files.**
 - **The .NET / ASP.NET Core / C# points worth noticing**, each mapped to Java/Spring.
 - **Design:** the module that owns the concept, whether its interface changes, and what the deletion test says about anything new.
+- **Shortcuts:** each place left shallow on purpose: what, where, the deep version in the `codebase-design` vocabulary, and why now.
 - **Technical choices to overrule:** every technical choice made with a sensible default, so the owner can overrule it. Domain matters aren't made here: the owner decides them, through `/grill-with-docs`.
 
 A docs-only or test-only step gets a short log: what changed and why.
@@ -22,4 +23,4 @@ Anything that surprises someone coming from Java or TypeScript, and every new te
 
 ## The architecture review
 
-`/improve-codebase-architecture` runs every ten step logs, or sooner when one concept spreads over more than three files. Its cards go into `docs/architecture/reviews/<date>.md`; the step that does a card updates its **Status:** line (its step log, branch: GitHub links the branch to its PR).
+`/improve-codebase-architecture` runs every ten step logs, or sooner when one concept spreads over more than three files. It starts from the *Shortcuts* of the step logs written since the last review. Its cards go into `docs/architecture/reviews/<date>.md`; the step that does a card updates its **Status:** line (its step log, branch: GitHub links the branch to its PR).
