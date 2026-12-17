@@ -231,11 +231,7 @@ export class RailLayer {
     }
     for (const station of shapes.stations) this.drawStation(station);
     for (const track of shapes.tracks)
-      this.drawTrack(
-        track,
-        looks,
-        !train || onRoute.has(track.id),
-      );
+      this.drawTrack(track, looks, !train || onRoute.has(track.id));
     for (const stop of shapes.bufferStops) this.drawBufferStop(stop);
     for (const junction of rails?.switches ?? []) this.drawSwitch(junction);
     for (const signal of shapes.signals) this.drawSignal(signal, signalsInError.has(signal.id));
@@ -310,11 +306,7 @@ export class RailLayer {
     }
   }
 
-  private drawTrack(
-    track: MapTrack,
-    looks: TrackLooks,
-    onRoute: boolean,
-  ): void {
+  private drawTrack(track: MapTrack, looks: TrackLooks, onRoute: boolean): void {
     const look = looks.of(track.id);
     const network = looks.network(track.id);
     const line = sampleCurve(track.curve, fromMetres);

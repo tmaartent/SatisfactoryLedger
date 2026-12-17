@@ -1,4 +1,12 @@
-import { computed, effect, ResourceRef, Signal, signal, untracked, WritableSignal } from '@angular/core';
+import {
+  computed,
+  effect,
+  ResourceRef,
+  Signal,
+  signal,
+  untracked,
+  WritableSignal,
+} from '@angular/core';
 import * as L from 'leaflet';
 
 import { MapRails } from '../../api/models/map-rails';
@@ -30,9 +38,7 @@ export interface RailsOnTheMap {
   readonly pickedTrainRisk: WritableSignal<TrainRiskResponse | null>;
   readonly pickedDesignRisk: WritableSignal<RailDesignRiskResponse | null>;
   readonly showUnusedDesignRisks: WritableSignal<boolean>;
-  /** The area in 3D around the picked rail design risk, with it chosen there. */
   readonly designRiskIn3d: Signal<SeeIn3dLink | null>;
-  /** The area in 3D around the picked train risk, with it chosen there under the chosen train. */
   readonly trainRiskIn3d: Signal<SeeIn3dLink | null>;
   attach(map: L.Map): void;
 }

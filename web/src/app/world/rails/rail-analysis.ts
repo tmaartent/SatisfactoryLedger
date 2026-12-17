@@ -20,14 +20,12 @@ import { problemMessage, whenAnalysed } from '../../shared/problem';
 import { railDesignListing } from './rail-design-listing';
 import { Blocks } from './track-looks';
 
-/** What the analysis works out about a snapshot's rails, as the map and the 3D view both read it. */
 export interface RailAnalysis {
   readonly answer: ResourceRef<RailsResponse | undefined>;
   readonly designRisks: ResourceRef<RailDesignRisksResponse | undefined>;
   readonly blocks: Signal<Blocks>;
   readonly trainsFailed: Signal<string | null>;
   readonly designRisksFailed: Signal<string | null>;
-  /** The signals in error of the listed rail design risks: an unused network's only while `showUnused` (BR-A26). */
   signalsInError(showUnused: Signal<boolean>): Signal<ReadonlySet<string>>;
 }
 
@@ -74,7 +72,6 @@ export function railAnalysis(snapshot: () => { id: string } | undefined): RailAn
 
 export interface TrainChoice {
   readonly chosenTrain: WritableSignal<string | null>;
-  /** Let go of whenever another train is chosen. */
   readonly pickedTrainRisk: WritableSignal<TrainRiskResponse | null>;
 }
 

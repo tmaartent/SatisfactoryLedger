@@ -1,4 +1,12 @@
-import { computed, effect, linkedSignal, signal, Signal, untracked, WritableSignal } from '@angular/core';
+import {
+  computed,
+  effect,
+  linkedSignal,
+  signal,
+  Signal,
+  untracked,
+  WritableSignal,
+} from '@angular/core';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 

@@ -2,7 +2,19 @@ import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { trainChoice } from './rail-analysis';
 
 describe('trainChoice: the chosen train and its picked risk', () => {
-  const risk = { kind: 'waitCycle' } as TrainRiskResponse;
+  const risk: TrainRiskResponse = {
+    kind: 'waitCycle',
+    site: 'blocks',
+    sitsAt: 'block-1',
+    trains: ['shuttle'],
+    tracks: [],
+    position: null,
+    numbers: [],
+    heldUp: [],
+    from: null,
+    to: null,
+    standing: null,
+  };
 
   it('keeps a picked risk while the same train stays chosen', () => {
     const choice = trainChoice();
