@@ -76,6 +76,7 @@ function inScene(
     factoryView?: boolean;
     openTab?: string;
     areaFramed?: boolean;
+    defining?: boolean;
   } = {},
 ) {
   const answers = new Map<unknown, unknown>([
@@ -90,6 +91,7 @@ function inScene(
   const openTab = signal<string | undefined>(options.openTab);
   const frame = vi.fn<(box: THREE.Box3) => void>();
   const areaFramed = signal(options.areaFramed ?? true);
+  const defining = signal(options.defining ?? false);
   const rails = TestBed.runInInjectionContext(() =>
     railsInTheScene({
       snapshot: signal({ id: 's1' }),
@@ -99,13 +101,14 @@ function inScene(
       openTab: () => openTab(),
       frame,
       areaFramed,
+      defining,
       clips,
     }),
   );
   const scene = new THREE.Scene();
   rails.attach({ scene });
   const settled = () => TestBed.inject(ApplicationRef).whenStable();
-  return { rails, scene, clips, settled, openTab, frame, areaFramed };
+  return { rails, scene, clips, settled, openTab, frame, areaFramed, defining };
 }
 
 const named = (scene: THREE.Object3D, name: string): THREE.Mesh[] => {
@@ -383,15 +386,26 @@ describe('pressing a rail piece', () => {
     expect(rails.picked()).toEqual({ title: 'Block signal', status: 'In error', lines: [] });
   });
 
-  it('shows what a buffer stop closes, over the track it stands on', async () => {
+  it('shows which track end a buffer stop closes: the end of its track, its block and rail network', async () => {
     const { rails, settled } = inScene();
     await settled();
     rails.hitBy(pressFromAbove(25))!.pick();
     expect(rails.picked()).toEqual({
       title: 'Buffer stop',
       status: null,
-      lines: ['Closes this track end'],
+      lines: ['Closes the end of a 70 m track', 'Path block 2', 'Rail network 1 of 1'],
     });
+  });
+
+  it("says a buffer stop's track block is being worked out until the blocks arrive", () => {
+    const { rails } = inScene({ rails: stillWorkingOut() });
+    TestBed.tick();
+    rails.hitBy(pressFromAbove(25))!.pick();
+    expect(rails.picked()?.lines).toEqual([
+      'Closes the end of a 70 m track',
+      'Blocks: being worked out',
+      'Rail network 1 of 1',
+    ]);
   });
 
   it("shows a train station's name and platforms, also from its empty platform", async () => {
@@ -422,6 +436,14 @@ describe('pressing a rail piece', () => {
     expect(rails.hitBy(pressFromAbove(-70, 30))).toBeNull();
     clips[0].constant = 5;
     expect(rails.hitBy(pressFromAbove(-70))).toBeNull();
+  });
+
+  it('lets a press through to the machines while a factory is being defined', async () => {
+    const { rails, settled, defining } = inScene({ defining: true });
+    await settled();
+    expect(rails.hitBy(pressFromAbove(-70))).toBeNull();
+    defining.set(false);
+    expect(rails.hitBy(pressFromAbove(-70))).not.toBeNull();
   });
 });
 
@@ -594,6 +616,20 @@ describe('the rail design risks of an area', () => {
     expect(rails.card()).toBeNull();
   });
 
+  it('shows no card while a factory is being defined, so a tap on the risk reaches the machines', async () => {
+    const { rails, settled } = inScene({
+      designRisks: report,
+      openTab: 'rail-design',
+      defining: true,
+    });
+    await settled();
+    rails.pickedDesignRisk.set(junction);
+    TestBed.tick();
+
+    expect(rails.pointAt(pointerAbove(-70, 0, { x: 120, y: 80 }))).toBe(false);
+    expect(rails.card()).toBeNull();
+  });
+
   it('shows no card while nothing is lit, and closes it when the risk is let go', async () => {
     const { rails, settled, openTab } = inScene({ designRisks: report, openTab: 'info' });
     await settled();
@@ -720,14 +756,13 @@ describe('the train risks of an area', () => {
   const basicColour = (mesh: THREE.Mesh) =>
     mesh.material instanceof THREE.MeshBasicMaterial && `#${mesh.material.color.getHexString()}`;
 
-  it('lists the trains of the risks whose place lies in the area, each with only those risks, a risk of several trains under each', async () => {
+  it('lists the trains with a risk of their own whose place lies in the area, each with only those risks, a risk of several trains under each', async () => {
     const { rails, settled } = inScene({ rails: withTrains });
     await settled();
     const report = rails.trainReport();
     expect(report?.trains.map((train) => [train.id, train.risks, train.riskCount])).toEqual([
       ['coal', [waitCycle, doesNotFit], 2],
       ['ore', [waitCycle, throughLine], 2],
-      ['held', [], 0],
     ]);
     expect(report?.riskKinds).toEqual(kinds);
     expect(report?.notChecked).toBeNull();

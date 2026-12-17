@@ -77,5 +77,5 @@ internal static class RailsResultToResponse
 
     internal static DesignRiskPosition? DesignRiskPositionOf(Wire.PointResult? place) => place is { } at ? new DesignRiskPosition(at.X, at.Y, at.Z) : null;
 
-    private static TrackPosition PositionOf(Wire.PointResult point) => new(point.X, point.Y, point.Z);
+    internal static TrackPosition PositionOf(Wire.PointResult point) => new(point.X, point.Y, point.Z);
 }

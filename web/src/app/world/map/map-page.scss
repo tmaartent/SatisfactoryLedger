@@ -325,8 +325,6 @@ button.active {
   margin: 4px 16px;
 }
 
-// Choosing a part puts its details above the list; without this the browser scrolls them away
-// to keep the clicked part in place.
 .pipe-design {
   overflow-anchor: none;
 }

@@ -28,7 +28,7 @@ export interface SeeIn3dLink {
   query: Record<string, string>;
 }
 
-export function areaAroundPlace(metres: Position): Area {
+function areaAroundPlace(metres: Position): Area {
   return everyHeight(areaAround([inCentimetres(metres)], MarginCentimetres));
 }
 

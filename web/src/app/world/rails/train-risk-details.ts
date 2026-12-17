@@ -6,6 +6,7 @@ import { TrainRiskSite } from '../../api/models/train-risk-site';
 import { place } from './place';
 import { RailKind, kindOf } from './rail-kind';
 import { sticksOutText } from './standing-train';
+import { trainColours } from './train-colours';
 import { trainName } from './train-name';
 
 const siteTitles: Record<TrainRiskSite, string> = {
@@ -45,18 +46,19 @@ export interface TrainReport {
   trains: TrainResponse[];
   riskKinds: RailKind<TrainRiskKind, TrainRiskOrder>[];
   notChecked: string | null;
-  colours: ReadonlyMap<string, string>;
+  allTrains: TrainResponse[];
 }
 
 export function trainsOf(
-  { trains, colours }: Pick<TrainReport, 'trains' | 'colours'>,
+  { allTrains }: Pick<TrainReport, 'allTrains'>,
   risk: TrainRiskResponse,
 ): (TrainRiskTrain & { id: string })[] {
+  const colours = trainColours(allTrains);
   return [
     ...risk.trains.map((id) => ({ id, heldUp: false })),
     ...risk.heldUp.map((id) => ({ id, heldUp: true })),
   ].flatMap(({ id, heldUp }) => {
-    const train = trains.find((train) => train.id === id);
+    const train = allTrains.find((train) => train.id === id);
     return train
       ? [{ id, name: trainName(train.name), colour: colours.get(id) ?? '', heldUp }]
       : [];

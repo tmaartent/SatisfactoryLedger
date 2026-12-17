@@ -17,17 +17,12 @@ export function curveInCentimetres(curve: readonly TrackCurvePoint[]): CurvePoin
 export function trainsInArea(trains: readonly TrainResponse[], area: Area): TrainResponse[] {
   const inside = (risk: TrainRiskResponse) =>
     risk.position !== null && inArea(inCentimetres(risk.position), area);
-  const concerned = new Set(
-    trains
-      .flatMap((train) => train.risks.filter(inside))
-      .flatMap((risk) => [...risk.trains, ...risk.heldUp]),
-  );
   return trains
-    .filter((train) => concerned.has(train.id))
     .map((train) => {
       const risks = train.risks.filter(inside);
       return { ...train, risks, riskCount: risks.length };
-    });
+    })
+    .filter((train) => train.riskCount > 0);
 }
 
 export function railsInArea(rails: MapRails, area: Area): MapRails {
@@ -36,6 +31,8 @@ export function railsInArea(rails: MapRails, area: Area): MapRails {
     tracks: rails.tracks.filter((track) => curveInArea(curveInCentimetres(track.curve), area)),
     signals: rails.signals.filter((signal) => inside(signal.at)),
     bufferStops: rails.bufferStops.filter((stop) => inside(stop.at)),
-    stations: rails.stations.filter((station) => inside(station.from) || inside(station.to)),
+    stations: rails.stations.filter((station) =>
+      [station, ...station.platforms].some((piece) => inside(piece.from) || inside(piece.to)),
+    ),
   };
 }

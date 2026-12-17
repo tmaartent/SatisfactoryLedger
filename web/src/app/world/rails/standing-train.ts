@@ -2,7 +2,7 @@ import { TrackSpanResponse } from '../../api/models/track-span-response';
 import { TrainStandingResponse } from '../../api/models/train-standing-response';
 import { VehicleResponse } from '../../api/models/vehicle-response';
 
-export interface CarPiece {
+interface CarPiece {
   car: number;
   span: TrackSpanResponse;
   outside: boolean;
@@ -23,7 +23,7 @@ export const carColours: Record<CarKind, string> = {
 const CarMetres = 16;
 const CouplingMetres = 1;
 
-export function carPieces(
+function carPieces(
   stands: TrackSpanResponse[],
   tail: TrackSpanResponse[],
   cars: number,
