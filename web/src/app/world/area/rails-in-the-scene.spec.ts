@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { Api } from '../../api/api';
 import { getRailDesignRisks } from '../../api/fn/world/get-rail-design-risks';
 import { getRails } from '../../api/fn/world/get-rails';
+import { FootprintDocument } from '../../api/models/footprint-document';
 import { MapRails } from '../../api/models/map-rails';
 import { MapTrack } from '../../api/models/map-track';
 import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
@@ -42,10 +43,62 @@ const aLine: MapRails = {
       name: 'Goes',
       from: at(0),
       to: at(16),
+      building: {
+        className: 'Build_TrainStation_C',
+        position: { x: 800, y: 0, z: 1000 },
+        yaw: 180,
+      },
       platforms: [
-        { id: 'freight', kind: 'freight', from: at(16), to: at(32), turnedRound: false },
-        { id: 'empty', kind: 'empty', from: at(32), to: at(48), turnedRound: false },
+        {
+          id: 'freight',
+          kind: 'freight',
+          from: at(16),
+          to: at(32),
+          turnedRound: false,
+          building: {
+            className: 'Build_TrainDockingStation_C',
+            position: { x: 2400, y: 0, z: 1000 },
+            yaw: 180,
+          },
+        },
+        {
+          id: 'empty',
+          kind: 'empty',
+          from: at(32),
+          to: at(48),
+          turnedRound: false,
+          building: {
+            className: 'Build_TrainPlatformEmpty_C',
+            position: { x: 4000, y: 0, z: 1000 },
+            yaw: 180,
+          },
+        },
       ],
+    },
+  ],
+};
+
+const trainStationFootprint: FootprintDocument = {
+  id: 'Build_TrainStation_C',
+  minX: -800,
+  minY: -1700,
+  maxX: 800,
+  maxY: 1700,
+  volumes: [
+    {
+      minX: -800,
+      minY: -1700,
+      minZ: -1050,
+      maxX: 800,
+      maxY: 1700,
+      maxZ: 1050,
+      rotationX: 0,
+      rotationY: 0,
+      rotationZ: 0,
+      rotationW: 1,
+      offsetX: 0,
+      offsetY: 0,
+      offsetZ: 1050,
     },
   ],
 };
@@ -73,6 +126,7 @@ function inScene(
     rails?: RailsResponse | Promise<RailsResponse>;
     designRisks?: RailDesignRisksResponse;
     shapes?: MapRails;
+    footprints?: FootprintDocument[];
     factoryView?: boolean;
     openTab?: string;
     areaFramed?: boolean;
@@ -96,6 +150,7 @@ function inScene(
     railsInTheScene({
       snapshot: signal({ id: 's1' }),
       shapes: signal(options.shapes ?? aLine),
+      footprints: signal(options.footprints ?? [trainStationFootprint]),
       area: signal(anArea),
       factoryView: signal(options.factoryView ?? false),
       openTab: () => openTab(),
@@ -264,6 +319,24 @@ describe('the buffer stops and train stations in the scene', () => {
     await settled();
     expect(named(scene, 'station').map((mesh) => mesh.userData['station'].name)).toEqual(['Goes']);
     expect(named(scene, 'platform').map((mesh) => mesh.userData['platform'].id)).toEqual(['empty']);
+  });
+
+  it('draws a train station as the box of its class, standing and turned where the save has it', async () => {
+    const { scene, settled } = inScene();
+    await settled();
+    const [station] = named(scene, 'station');
+    const box = new THREE.Box3().setFromObject(station);
+    expect([box.min.x, box.max.x, box.min.z, box.max.z]).toEqual([-95, -79, -17, 17]);
+    expect([box.min.y, box.max.y]).toEqual([10, 31]);
+  });
+
+  it('draws an empty platform whose class has no footprint as a slab along its track', async () => {
+    const { scene, settled } = inScene();
+    await settled();
+    const [platform] = named(scene, 'platform');
+    const box = new THREE.Box3().setFromObject(platform);
+    expect([box.min.x, box.max.x]).toEqual([-63, -47]);
+    expect(box.max.y).toBeCloseTo(10 + 0.3 + 2);
   });
 });
 

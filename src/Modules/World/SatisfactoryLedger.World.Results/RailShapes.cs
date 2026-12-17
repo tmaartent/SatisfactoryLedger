@@ -16,6 +16,8 @@ public sealed record RailShapes(
 
     private const int DecimalsOfAHeading = 3;
 
+    private const int DecimalsOfAYaw = 2;
+
     public static RailShapes Of(Wire.RailLayoutDocument? rails) =>
         rails is null ? new RailShapes([], [], [], []) : Of(DocumentToLayout.LayoutOf(rails));
 
@@ -60,8 +62,10 @@ public sealed record RailShapes(
                                     platform.Platform.Kind.As<Wire.PlatformKind>(),
                                     platform.Ends.From,
                                     platform.Ends.To,
-                                    station.Station.IsTurnedRound(platform.Platform))),
-                        ])),
+                                    station.Station.IsTurnedRound(platform.Platform),
+                                    BuildingOf(platform.Platform.ClassName, platform.Ends, platform.Platform.Facing))),
+                        ],
+                        BuildingOf(station.Station.ClassName, station.Ends, station.Station.Facing))),
             ],
             [
                 .. layout.BufferStops
@@ -69,6 +73,17 @@ public sealed record RailShapes(
                     .Select(stop => new BufferStopResult(stop.Id.Id, Answered(stop.Place.At), Answered(stop.Place.Outward, DecimalsOfAHeading))),
             ]);
     }
+
+    private static RailBuildingResult? BuildingOf(string? className, (PointResult From, PointResult To) ends, PointInMetres facing) =>
+        className is null
+            ? null
+            : new RailBuildingResult(
+                className,
+                new PointResult(
+                    Math.Round((ends.From.X + ends.To.X) / 2, DecimalsOfACentimetre),
+                    Math.Round((ends.From.Y + ends.To.Y) / 2, DecimalsOfACentimetre),
+                    Math.Round((ends.From.Z + ends.To.Z) / 2, DecimalsOfACentimetre)),
+                Math.Round(Math.Atan2(facing.Y, facing.X) * 180 / Math.PI, DecimalsOfAYaw));
 
     private static (PointResult From, PointResult To) EndsOf(RailLayout layout, BuildableId track) =>
         (Answered(layout.PlaceOf(new TrackEnd(track, 0)).At), Answered(layout.PlaceOf(new TrackEnd(track, 1)).At));

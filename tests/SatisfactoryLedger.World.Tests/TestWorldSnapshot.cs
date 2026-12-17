@@ -43,7 +43,7 @@ internal static class TestWorldSnapshot
         ],
         [
             new("Build_SmelterMk1_C", -250, -500, 250, 500, []), new("Build_ConstructorMk1_C", -400, -500, 400, 500, [ConstructorVolume]),
-            new("Build_AssemblerMk1_C", -500, -750, 500, 750, []),
+            new("Build_AssemblerMk1_C", -500, -750, 500, 750, []), new("Build_TrainStation_C", -800, -1700, 800, 1700, []),
         ],
         [
             new("Build_GeneratorNuclear_C", 2500, 1.6m,
