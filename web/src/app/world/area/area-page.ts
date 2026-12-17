@@ -377,6 +377,7 @@ export class AreaPage {
     openTab: () => this.sidebar.current()?.key,
     frame: (box) => this.stage && this.frameBox(this.stage, box, FocusedPartMinimumAcrossMetres),
     areaFramed: this.framed,
+    defining: this.draft.defining,
     clips: this.clips,
   });
 

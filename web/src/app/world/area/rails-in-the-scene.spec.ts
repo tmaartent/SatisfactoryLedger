@@ -76,6 +76,7 @@ function inScene(
     factoryView?: boolean;
     openTab?: string;
     areaFramed?: boolean;
+    defining?: boolean;
   } = {},
 ) {
   const answers = new Map<unknown, unknown>([
@@ -90,6 +91,7 @@ function inScene(
   const openTab = signal<string | undefined>(options.openTab);
   const frame = vi.fn<(box: THREE.Box3) => void>();
   const areaFramed = signal(options.areaFramed ?? true);
+  const defining = signal(options.defining ?? false);
   const rails = TestBed.runInInjectionContext(() =>
     railsInTheScene({
       snapshot: signal({ id: 's1' }),
@@ -99,13 +101,14 @@ function inScene(
       openTab: () => openTab(),
       frame,
       areaFramed,
+      defining,
       clips,
     }),
   );
   const scene = new THREE.Scene();
   rails.attach({ scene });
   const settled = () => TestBed.inject(ApplicationRef).whenStable();
-  return { rails, scene, clips, settled, openTab, frame, areaFramed };
+  return { rails, scene, clips, settled, openTab, frame, areaFramed, defining };
 }
 
 const named = (scene: THREE.Object3D, name: string): THREE.Mesh[] => {
@@ -423,6 +426,14 @@ describe('pressing a rail piece', () => {
     clips[0].constant = 5;
     expect(rails.hitBy(pressFromAbove(-70))).toBeNull();
   });
+
+  it('lets a press through to the machines while a factory is being defined', async () => {
+    const { rails, settled, defining } = inScene({ defining: true });
+    await settled();
+    expect(rails.hitBy(pressFromAbove(-70))).toBeNull();
+    defining.set(false);
+    expect(rails.hitBy(pressFromAbove(-70))).not.toBeNull();
+  });
 });
 
 describe('the rail design risks of an area', () => {
@@ -591,6 +602,20 @@ describe('the rail design risks of an area', () => {
       y: 80,
     });
     expect(rails.pointAt(pointerAbove(0))).toBe(false);
+    expect(rails.card()).toBeNull();
+  });
+
+  it('shows no card while a factory is being defined, so a tap on the risk reaches the machines', async () => {
+    const { rails, settled } = inScene({
+      designRisks: report,
+      openTab: 'rail-design',
+      defining: true,
+    });
+    await settled();
+    rails.pickedDesignRisk.set(junction);
+    TestBed.tick();
+
+    expect(rails.pointAt(pointerAbove(-70, 0, { x: 120, y: 80 }))).toBe(false);
     expect(rails.card()).toBeNull();
   });
 

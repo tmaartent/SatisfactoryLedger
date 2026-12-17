@@ -100,6 +100,7 @@ export interface RailsView {
   openTab: () => string | undefined;
   frame: (box: THREE.Box3) => void;
   areaFramed: () => boolean;
+  defining: () => boolean;
   clips: THREE.Plane[];
 }
 
@@ -264,7 +265,7 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
     chosenTrainRisk,
     card,
     pointAt: (pointer) => {
-      if (!pointer || !lit()) {
+      if (!pointer || !lit() || view.defining()) {
         cardAt.set(null);
         return false;
       }
@@ -289,6 +290,7 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
       return piece && described(piece, inView(), looks(), signalsInError());
     }),
     hitBy: (press) => {
+      if (view.defining()) return null;
       drawing.group.updateMatrixWorld(true);
       const hit = press
         .hits(drawing.pressable())
