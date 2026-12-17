@@ -54,7 +54,7 @@ import {
 } from './area-model';
 import { pieceAt, pieceStarts } from './merged-pieces';
 import { curveInCentimetres, railsInArea, trainsInArea } from './rails-in-area';
-import { SeeIn3dChoice } from './see-in-3d';
+import { RailChoice } from './see-in-3d';
 
 export interface RailKey {
   tracks: { colour: string; text: string };
@@ -92,7 +92,7 @@ export interface RailsInTheScene {
   pointAt(pointer: (Pick<Press, 'hits'> & ScreenPoint) | null): boolean;
   hitBy(press: Pick<Press, 'hits'>): RailHit | null;
   letGo(): void;
-  choose(choice: SeeIn3dChoice): void;
+  choose(choice: RailChoice): void;
   bounds(): THREE.Box3;
   attach(stage: Pick<Stage, 'scene'>): void;
   dispose(): void;
@@ -257,7 +257,7 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
     if (chosen && bounds && chosen.source !== framed) untracked(() => view.frame(bounds));
     framed = bounds ? (chosen?.source ?? null) : null;
   });
-  const named = signal<SeeIn3dChoice | null>(null);
+  const named = signal<RailChoice | null>(null);
   effect(() => {
     const choice = named();
     if (!choice) return;

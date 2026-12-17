@@ -14,7 +14,7 @@
 }
 <div class="design-risks">
   @for (group of groups(); track group.kind.kind) {
-    <details [class.quiet]="group.parts.length === 0">
+    <details [class.quiet]="group.parts.length === 0" [open]="holdsFocused(group.parts)">
       <summary>
         @if (group.parts.length > 0) {
           <input
@@ -44,6 +44,8 @@
                 [routerLink]="[]"
                 [queryParams]="{ focus: part.piece }"
                 queryParamsHandling="merge"
+                [attr.aria-current]="focused() === part ? 'true' : null"
+                (click)="focused.set(part)"
               >
                 <ng-container *ngTemplateOutlet="partText; context: { $implicit: part }" />
               </a>

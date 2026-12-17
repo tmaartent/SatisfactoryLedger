@@ -1,3 +1,5 @@
+import { DesignRiskResponse } from '../../api/models/design-risk-response';
+import { MapConveyor } from '../../api/models/map-conveyor';
 import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { areaAroundPlace, choiceFrom, linkTo } from './see-in-3d';
@@ -27,6 +29,36 @@ const doesNotFit: TrainRiskResponse = {
   from: null,
   to: null,
   standing: null,
+};
+
+const pumpWithoutPower: DesignRiskResponse = {
+  kind: 'pumpWithoutPower',
+  machines: [],
+  numbers: [],
+  piece: 'Build_PipelinePump_C_1',
+  placement: null,
+  position: { x: -2974.5, y: -675.2, z: -14.3 },
+  unconnected: false,
+};
+
+const looseBelt: MapConveyor = {
+  id: 'Build_ConveyorBeltMk6_C_1',
+  className: 'Build_ConveyorBeltMk6_C',
+  kind: 'belt',
+  contents: null,
+  looseEnds: 1,
+  curve: [
+    {
+      location: { x: 250800, y: -196900, z: 4200 },
+      arriveTangent: { x: -1, y: 0, z: 0 },
+      leaveTangent: { x: -250, y: 0, z: 0 },
+    },
+    {
+      location: { x: 250550, y: -196900, z: 4800 },
+      arriveTangent: { x: -250, y: 0, z: 0 },
+      leaveTangent: { x: -1, y: 0, z: 0 },
+    },
+  ],
 };
 
 const query = (link: { query: Record<string, string> }) =>
@@ -98,6 +130,51 @@ describe('See in 3D for a train risk', () => {
   });
 });
 
+describe('See in 3D for a pipe design risk', () => {
+  it("opens the snapshot's area around the risk's place", () => {
+    const link = linkTo({ snapshot: 's2', pipeDesignRisk: pumpWithoutPower });
+    expect(link?.route).toEqual(['/snapshots', 's2', 'area']);
+    expect(link?.query).toMatchObject({
+      x0: '-300450',
+      y0: '-70520',
+      x1: '-294450',
+      y1: '-64520',
+    });
+  });
+
+  it('chooses the risk by its kind and its piece, also once the link is reloaded', () => {
+    const link = linkTo({ snapshot: 's2', pipeDesignRisk: pumpWithoutPower });
+    expect(choiceFrom(query(link!))).toEqual({
+      tab: 'pipe-design',
+      kind: 'pumpWithoutPower',
+      piece: 'Build_PipelinePump_C_1',
+    });
+  });
+});
+
+describe('See in 3D for a belt, lift or pipe', () => {
+  it("opens the snapshot's area 30 m around the whole of it, at every height", () => {
+    const link = linkTo({ snapshot: 's1', conveyor: looseBelt });
+    expect(link?.route).toEqual(['/snapshots', 's1', 'area']);
+    expect(link?.query).toMatchObject({
+      x0: '247550',
+      y0: '-199900',
+      x1: '253800',
+      y1: '-193900',
+    });
+    expect(link?.query).not.toHaveProperty('z0');
+  });
+
+  it('selects it, also once the link is reloaded', () => {
+    const link = linkTo({ snapshot: 's1', conveyor: looseBelt });
+    expect(choiceFrom(query(link!))).toEqual({ tab: 'info', piece: 'Build_ConveyorBeltMk6_C_1' });
+  });
+
+  it('offers no link for one with no curve', () => {
+    expect(linkTo({ snapshot: 's1', conveyor: { ...looseBelt, curve: [] } })).toBeNull();
+  });
+});
+
 describe('an area link without See in 3D', () => {
   it('chooses nothing', () => {
     expect(choiceFrom({ x0: '0', y0: '0', x1: '100', y1: '100' })).toBeNull();
@@ -105,5 +182,9 @@ describe('an area link without See in 3D', () => {
 
   it('chooses no train risk without its train', () => {
     expect(choiceFrom({ trainRisk: 'waitCycle', at: 'block 1' })).toBeNull();
+  });
+
+  it('chooses no pipe design risk without its piece', () => {
+    expect(choiceFrom({ pipeDesign: 'pumpWithoutPower' })).toBeNull();
   });
 });

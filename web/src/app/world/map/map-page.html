@@ -266,11 +266,31 @@
           [partsLinkToPlace]="true"
           [(showUnconnected)]="pipeRisks.showUnconnected"
           [(unticked)]="pipeRisks.unticked"
+          [(focused)]="pipeRisks.chosen"
         >
-          <p class="muted">
-            What the Pipeline Manual advises against. Tick a kind to show it on the map; click a
-            part to go to its place.
-          </p>
+          @if (pipeRisks.chosenRisk(); as chosen) {
+            <section class="chosen-pipe-risk" aria-label="Chosen pipe design risk">
+              <h3>{{ chosen.title }}</h3>
+              <p>
+                <strong>{{ chosen.piece }}</strong>
+                <span class="muted"> · {{ chosen.machines }}</span>
+              </p>
+              @for (number of chosen.numbers; track $index) {
+                <p>{{ number }}</p>
+              }
+              @if (chosen.seeIn3d; as link) {
+                <a mat-stroked-button [routerLink]="link.route" [queryParams]="link.query"
+                  >See in 3D</a
+                >
+              }
+              <button mat-button type="button" (click)="pipeRisks.chosen.set(null)">Clear</button>
+            </section>
+          } @else {
+            <p class="muted">
+              What the Pipeline Manual advises against. Tick a kind to show it on the map; click a
+              part to go to its place.
+            </p>
+          }
         </app-pipe-design-tab>
       } @else {
         <mat-progress-bar mode="indeterminate" />

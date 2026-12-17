@@ -80,6 +80,7 @@ li > a strong {
 
 li > a:hover,
 li > button:hover,
+li > a[aria-current='true'],
 li > button[aria-pressed='true'] {
   background: var(--mat-sys-surface-container-high);
 }

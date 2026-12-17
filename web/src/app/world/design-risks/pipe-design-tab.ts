@@ -51,6 +51,11 @@ export class PipeDesignTab {
     });
   }
 
+  protected holdsFocused(parts: DesignRiskResponse[]): boolean {
+    const focused = this.focused();
+    return focused !== null && parts.includes(focused);
+  }
+
   protected machines(part: DesignRiskResponse): string {
     return machineSummary(part.machines, this.names().building);
   }
