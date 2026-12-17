@@ -357,6 +357,7 @@ export class AreaPage {
 
   private readonly element = viewChild.required<ElementRef<HTMLElement>>('stage');
   private stage?: Stage;
+  private sidebarResizing?: ResizeObserver;
   private readonly content = new THREE.Group();
   private readonly materials = new Map<string, THREE.MeshLambertMaterial>();
   private readonly clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), Infinity);
@@ -528,11 +529,20 @@ export class AreaPage {
     this.listenForClicks(this.stage);
     this.listenForHover(this.stage);
     this.listenForBoxes(this.stage, element);
+    this.followTheSidebar(this.stage, element);
     this.draw();
     this.drawAttachmentArrows();
   }
 
+  private followTheSidebar(stage: Stage, element: HTMLElement): void {
+    const sidebar = document.querySelector('app-sidebar');
+    if (!sidebar) return;
+    this.sidebarResizing = new ResizeObserver(() => stage.lookInto(this.seenBox(element)));
+    this.sidebarResizing.observe(sidebar);
+  }
+
   private stop(): void {
+    this.sidebarResizing?.disconnect();
     this.stage?.dispose();
     this.content.traverse(disposeGeometry);
     this.materials.forEach((material) => material.dispose());
@@ -803,11 +813,15 @@ export class AreaPage {
   }
 
   private frameBox(stage: Stage, box: THREE.Box3, minimumAcross: number): void {
-    stage.frame(box, new THREE.Vector3(1, 0.75, 1.15), (size, aspect) =>
-      framingDistance(
-        { across: Math.max(Math.hypot(size.x, size.z), minimumAcross), high: size.y },
-        aspect,
-      ),
+    stage.frame(
+      box,
+      new THREE.Vector3(1, 0.75, 1.15),
+      (size, aspect) =>
+        framingDistance(
+          { across: Math.max(Math.hypot(size.x, size.z), minimumAcross), high: size.y },
+          aspect,
+        ),
+      this.seenBox(this.element().nativeElement),
     );
   }
 

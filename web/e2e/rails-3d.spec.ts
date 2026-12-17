@@ -30,6 +30,7 @@ const litWagon = [207, 216, 220];
 interface Lit {
   count: number;
   inside: { x: number; y: number } | null;
+  middle: { x: number; y: number } | null;
 }
 
 async function litPixels(page: Page, colour: number[]): Promise<number> {
@@ -53,6 +54,32 @@ async function pointAt(page: Page, colour: number[]): Promise<{ x: number; y: nu
   const { inside } = await lit(page, colour, masks, 4);
   const box = await page.locator('.stage canvas').boundingBox();
   return inside && box && { x: box.x + inside.x, y: box.y + inside.y };
+}
+
+async function expectInTheMiddleOfTheSeenPart(page: Page, colour: number[]): Promise<void> {
+  const seen = await page.locator('.stage canvas').evaluate((canvas) => {
+    const rect = canvas.getBoundingClientRect();
+    const toolbar = document.querySelector('.toolbar')?.getBoundingClientRect().bottom ?? 0;
+    const top = Math.max(rect.top, toolbar, 0);
+    const sidebar = document.querySelector('app-sidebar');
+    const coveringTops = [sidebar, sidebar?.querySelector('.tab')]
+      .filter((element) => element != null)
+      .map((element) => element.getBoundingClientRect().top)
+      .filter((coverTop) => coverTop > top);
+    const bottom = Math.min(rect.bottom, innerHeight, ...coveringTops);
+    return { top: top - rect.top, bottom: bottom - rect.top, width: rect.width };
+  });
+  const high = seen.bottom - seen.top;
+  const offMiddle = async () => {
+    const { middle } = await lit(page, colour);
+    return middle
+      ? Math.max(
+          Math.abs(middle.y - (seen.top + high / 2)) / high,
+          Math.abs(middle.x - seen.width / 2) / seen.width,
+        )
+      : Infinity;
+  };
+  await expect.poll(offMiddle).toBeLessThan(0.2);
 }
 
 async function lit(page: Page, colour: number[], mask: Locator[] = [], reach = 2): Promise<Lit> {
@@ -80,11 +107,14 @@ async function lit(page: Page, colour: number[], mask: Locator[] = [], reach = 2
         );
       };
       let count = 0;
+      const sum = { x: 0, y: 0 };
       let inside: { x: number; y: number } | null = null;
       for (let y = 0; y < image.height; y++)
         for (let x = 0; x < image.width; x++) {
           if (!litAt(x, y)) continue;
           count++;
+          sum.x += x;
+          sum.y += y;
           const steps = [-reach, 0, reach];
           const around = steps.flatMap((dy) => steps.map((dx) => [x + dx, y + dy]));
           if (
@@ -96,7 +126,11 @@ async function lit(page: Page, colour: number[], mask: Locator[] = [], reach = 2
           )
             inside = { x: x / devicePixelRatio, y: y / devicePixelRatio };
         }
-      return { count, inside };
+      const middle =
+        count > 0
+          ? { x: sum.x / count / devicePixelRatio, y: sum.y / count / devicePixelRatio }
+          : null;
+      return { count, inside, middle };
     },
     { shot, colour, tolerance: ColourTolerance, reach },
   );
@@ -223,6 +257,7 @@ test.describe('the rails in the 3D view of an area (ADR-0024)', () => {
       expect(await litPixels(page, litWagon)).toBeGreaterThan(20);
     }
     await chosenTrainRisk.scrollIntoViewIfNeeded();
+    if (phone(page)) await expectInTheMiddleOfTheSeenPart(page, litPickedRisk);
     await evidence(page, 'train-risk-in-3d', page.locator('.stage'), chosenTrainRisk);
 
     const trainsButton = page.locator('app-sidebar nav.rail button[aria-label="Trains"]');
@@ -291,6 +326,7 @@ test.describe('the rails in the 3D view of an area (ADR-0024)', () => {
       'Junction guarded by block signals',
       'Block at 3,047, -1,576',
     );
+    if (phone(page)) await expectInTheMiddleOfTheSeenPart(page, litPickedRisk);
     await evidence(page, 'see-in-3d', page.locator('.stage'), chosenDesignRisk);
 
     await page.reload();

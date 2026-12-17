@@ -161,6 +161,66 @@ describe('framing on a 3D stage', () => {
     expect(stage.onScreen(new THREE.Vector3(11, 0, 0))!.x).toBeGreaterThan(400);
   });
 
+  it('puts what it frames in the middle of the part of the screen that is seen', () => {
+    const { stage } = stageOn();
+
+    stage.frame(box, new THREE.Vector3(0, 0, 2), () => 5, {
+      left: 0,
+      top: 100,
+      right: 800,
+      bottom: 300,
+    });
+
+    const middle = stage.onScreen(new THREE.Vector3(10, 0, 0))!;
+    expect(middle.x).toBeCloseTo(400);
+    expect(middle.y).toBeCloseTo(200);
+  });
+
+  it('sizes what it frames to the seen part as it would to a whole screen of that size', () => {
+    const { stage } = stageOn();
+    const distance = vi.fn(() => 5);
+    const seen = { left: 200, top: 100, right: 600, bottom: 400 };
+
+    stage.frame(box, new THREE.Vector3(0, 0, 2), distance, seen);
+
+    expect(distance).toHaveBeenCalledWith(new THREE.Vector3(2, 2, 2), 400 / 300);
+    const { stage: small } = stageOn({}, { width: 400, height: 300 });
+    small.frame(box, new THREE.Vector3(0, 0, 2), () => 5);
+    const corner = new THREE.Vector3(11, 1, 0);
+    const inSeen = stage.onScreen(corner)!;
+    const inSmall = small.onScreen(corner)!;
+    expect(inSeen.x - seen.left).toBeCloseTo(inSmall.x);
+    expect(inSeen.y - seen.top).toBeCloseTo(inSmall.y);
+  });
+
+  it('keeps the middle of the seen part where it was when the screen is resized', () => {
+    const { element, stage } = stageOn();
+    stage.frame(box, new THREE.Vector3(0, 0, 2), () => 5, {
+      left: 0,
+      top: 0,
+      right: 800,
+      bottom: 300,
+    });
+
+    Object.defineProperty(element, 'clientHeight', { configurable: true, value: 700 });
+    observers[0].callback();
+
+    expect(stage.onScreen(new THREE.Vector3(10, 0, 0))!.y).toBeCloseTo(350 - 150);
+  });
+
+  it('moves the middle of what it framed into a part of the screen seen later, as big as before', () => {
+    const { stage } = stageOn();
+    stage.frame(box, new THREE.Vector3(0, 0, 2), () => 5);
+    const across = stage.onScreen(new THREE.Vector3(11, 0, 0))!.x - 400;
+
+    stage.lookInto({ left: 0, top: 0, right: 800, bottom: 200 });
+
+    const middle = stage.onScreen(new THREE.Vector3(10, 0, 0))!;
+    expect(middle.x).toBeCloseTo(400);
+    expect(middle.y).toBeCloseTo(100);
+    expect(stage.onScreen(new THREE.Vector3(11, 0, 0))!.x - 400).toBeCloseTo(across);
+  });
+
   it('puts nothing on screen that lies behind the camera', () => {
     const { stage } = stageOn();
     stage.frame(box, new THREE.Vector3(0, 0, 1), () => 5);
@@ -180,6 +240,27 @@ describe('framing on a 3D stage', () => {
 
     stage.canvas.dispatchEvent(pointer('pointerdown', 400, 300));
     stage.canvas.dispatchEvent(pointer('pointerup', 400, 300));
+
+    expect(presses[0].hits([middle]).map((hit) => hit.object)).toEqual([middle]);
+  });
+
+  it('finds what it frames under a press in the middle of the seen part', () => {
+    const { stage } = stageOn();
+    vi.spyOn(stage.canvas, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 800, 600));
+    const middle = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2));
+    middle.position.set(10, 0, 0);
+    middle.updateMatrixWorld();
+    const presses: Press[] = [];
+    stage.onPress((press) => presses.push(press));
+    stage.frame(box, new THREE.Vector3(0, 0, 1), () => 30, {
+      left: 0,
+      top: 0,
+      right: 800,
+      bottom: 200,
+    });
+
+    stage.canvas.dispatchEvent(pointer('pointerdown', 400, 100));
+    stage.canvas.dispatchEvent(pointer('pointerup', 400, 100));
 
     expect(presses[0].hits([middle]).map((hit) => hit.object)).toEqual([middle]);
   });
