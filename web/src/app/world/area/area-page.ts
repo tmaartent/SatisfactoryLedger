@@ -20,7 +20,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSliderModule } from '@angular/material/slider';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -87,6 +87,7 @@ import { factoriesInArea, factoriesOf, machineOwners, OutlinedFactory } from './
 import { handoverPoint } from './factory-preview';
 import { pieceAt, pieceStarts } from './merged-pieces';
 import { railsInTheScene } from './rails-in-the-scene';
+import { choiceFrom } from './see-in-3d';
 import {
   choicesTop,
   choosableAsFactoryMachine,
@@ -365,7 +366,7 @@ export class AreaPage {
     new THREE.Vector3(0, 0, -1),
   ].map((normal) => new THREE.Plane(normal, Infinity));
   private readonly clips = [this.clip, ...this.bounds];
-  private framed = false;
+  private readonly framed = signal(false);
   protected readonly rails = railsInTheScene({
     snapshot: () => ({ id: this.id() }),
     shapes: () => loaded(this.world)?.rails,
@@ -373,6 +374,7 @@ export class AreaPage {
     factoryView: () => this.factory() !== undefined,
     openTab: () => this.sidebar.current()?.key,
     frame: (box) => this.stage && this.frameBox(this.stage, box, FocusedPartMinimumAcrossMetres),
+    areaFramed: this.framed,
     clips: this.clips,
   });
 
@@ -392,6 +394,11 @@ export class AreaPage {
     });
 
     afterNextRender(() => this.start());
+    const choice = choiceFrom(inject(ActivatedRoute).snapshot.queryParams);
+    if (choice) {
+      this.sidebar.show(choice.tab);
+      this.rails.choose(choice);
+    }
     this.sidebar.closeWhereItCovers();
     inject(DestroyRef).onDestroy(() => this.stop());
 
@@ -601,7 +608,7 @@ export class AreaPage {
       this.content.add(mesh);
     }
 
-    if (!this.framed) this.framed = this.frame(stage, world.conveyors, area, at);
+    if (!untracked(this.framed)) this.framed.set(this.frame(stage, world.conveyors, area, at));
 
     untracked(() => {
       this.applyCutOff(this.cutOff());

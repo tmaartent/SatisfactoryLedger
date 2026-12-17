@@ -242,6 +242,7 @@
             [notChecked]="shown.trainRisksNotCheckedBecause"
             [(chosen)]="rails.chosenTrain"
             [(picked)]="rails.pickedTrainRisk"
+            [seeIn3d]="trainRiskIn3d()"
           >
             <p class="muted">Choose a train to see how it's built and where it stops.</p>
           </app-trains-tab>
@@ -287,6 +288,7 @@
           [report]="report"
           [(picked)]="rails.pickedDesignRisk"
           [(showUnused)]="rails.showUnusedDesignRisks"
+          [seeIn3d]="designRiskIn3d()"
         >
           <p class="muted">
             What will stop trains, lock them or let them collide, found from the tracks and signals

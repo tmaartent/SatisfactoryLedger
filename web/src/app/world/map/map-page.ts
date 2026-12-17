@@ -55,6 +55,7 @@ import { runSummary } from '../arrangement/run-settings';
 import { AreaDrag, AreaSelection, ctrlOrCommand } from './area-selection';
 import { Area } from '../area/area-model';
 import { OutlinedFactory, factoryColour, machineOwners } from '../area/factory-outlines';
+import { linkTo } from '../area/see-in-3d';
 import {
   MachineStatus,
   buildingStyle,
@@ -167,6 +168,18 @@ export class MapPage {
     () => this.openTab(),
     (bounds, margin, maxZoom) => this.fitVisible(bounds, margin, maxZoom),
   );
+  protected readonly designRiskIn3d = computed(() => {
+    const [risk, snapshot] = [this.rails.pickedDesignRisk(), this.id()];
+    return risk && snapshot ? linkTo({ snapshot, railDesignRisk: risk }) : null;
+  });
+  protected readonly trainRiskIn3d = computed(() => {
+    const [risk, train, snapshot] = [
+      this.rails.pickedTrainRisk(),
+      this.rails.chosenTrain(),
+      this.id(),
+    ];
+    return risk && train && snapshot ? linkTo({ snapshot, trainRisk: risk, train }) : null;
+  });
   protected readonly trackKeyColours = trackKeyColours;
   protected readonly markerColours = markerColours;
 
