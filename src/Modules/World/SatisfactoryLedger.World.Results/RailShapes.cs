@@ -45,19 +45,23 @@ public sealed record RailShapes(
                         Answered(signal.Facing.Towards, DecimalsOfAHeading))),
             ],
             [
-                .. layout.Networks.SelectMany(network => network.Stations).Select(station => new StationResult(
-                    station.Id.Id,
-                    station.Name,
-                    Answered(layout.PlaceOf(new TrackEnd(station.Track, 0)).At),
-                    Answered(layout.PlaceOf(new TrackEnd(station.Track, 1)).At),
-                    [
-                        .. station.Platforms.Select(platform => new PlatformResult(
-                            platform.Id.Id,
-                            platform.Kind.As<Wire.PlatformKind>(),
-                            Answered(layout.PlaceOf(new TrackEnd(platform.Track, 0)).At),
-                            Answered(layout.PlaceOf(new TrackEnd(platform.Track, 1)).At),
-                            station.IsTurnedRound(platform))),
-                    ])),
+                .. layout.Networks.SelectMany(network => network.Stations)
+                    .Select(station => (Station: station, Ends: EndsOf(layout, station.Track)))
+                    .Select(station => new StationResult(
+                        station.Station.Id.Id,
+                        station.Station.Name,
+                        station.Ends.From,
+                        station.Ends.To,
+                        [
+                            .. station.Station.Platforms
+                                .Select(platform => (Platform: platform, Ends: EndsOf(layout, platform.Track)))
+                                .Select(platform => new PlatformResult(
+                                    platform.Platform.Id.Id,
+                                    platform.Platform.Kind.As<Wire.PlatformKind>(),
+                                    platform.Ends.From,
+                                    platform.Ends.To,
+                                    station.Station.IsTurnedRound(platform.Platform))),
+                        ])),
             ],
             [
                 .. layout.BufferStops
@@ -65,6 +69,9 @@ public sealed record RailShapes(
                     .Select(stop => new BufferStopResult(stop.Id.Id, Answered(stop.Place.At), Answered(stop.Place.Outward, DecimalsOfAHeading))),
             ]);
     }
+
+    private static (PointResult From, PointResult To) EndsOf(RailLayout layout, BuildableId track) =>
+        (Answered(layout.PlaceOf(new TrackEnd(track, 0)).At), Answered(layout.PlaceOf(new TrackEnd(track, 1)).At));
 
     internal static PointResult Answered(PointInMetres point, int decimals = DecimalsOfACentimetre) => new(
         Math.Round(point.X, decimals),
