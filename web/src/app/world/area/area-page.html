@@ -389,12 +389,27 @@
         <p>{{ text }}</p>
       }
     } @else if (rails.picked(); as piece) {
-      <h2 class="rail-piece">{{ piece.title }}</h2>
+      <h2 class="rail-piece">
+        @if (piece.buildable?.className; as className) {
+          <app-game-icon [of]="className" [size]="48" />
+        }
+        {{ piece.title }}
+      </h2>
       @if (piece.status; as status) {
         <p class="status bottleneck">{{ status }}</p>
       }
       @for (line of piece.lines; track $index) {
         <p>{{ line }}</p>
+      }
+      @if (piece.buildable; as buildable) {
+        @if (!embedded()) {
+          <a
+            mat-stroked-button
+            [routerLink]="['/snapshots', id(), 'map']"
+            [queryParams]="{ focus: buildable.id }"
+            >Show on the map</a
+          >
+        }
       }
     } @else {
       <p class="muted">

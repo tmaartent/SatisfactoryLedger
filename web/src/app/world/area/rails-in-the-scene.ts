@@ -15,6 +15,7 @@ import { FootprintDocument } from '../../api/models/footprint-document';
 import { MapRails } from '../../api/models/map-rails';
 import { MapTrack } from '../../api/models/map-track';
 import { RailBuildingResponse } from '../../api/models/rail-building-response';
+import { StationResponse } from '../../api/models/station-response';
 import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
 import { SignalResponse } from '../../api/models/signal-response';
@@ -64,6 +65,7 @@ export interface RailPiece {
   title: string;
   status: string | null;
   lines: string[];
+  buildable: { id: string; className: string | null } | null;
 }
 
 export interface RiskCard extends TrainRiskDetails, ScreenPoint {}
@@ -348,7 +350,7 @@ function litTrainRisk(risk: TrainRiskResponse, report: TrainReport, drawn: MapRa
 }
 
 interface PieceRef {
-  kind: 'track' | 'signal' | 'bufferStop' | 'station';
+  kind: 'track' | 'signal' | 'bufferStop' | 'station' | 'platform';
   id: string;
 }
 
@@ -357,7 +359,7 @@ function pieceHit(hit: THREE.Intersection): PieceRef | null {
   if (tracks && hit.faceIndex != null)
     return { kind: 'track', id: tracks[pieceAt(hit.object.userData['starts'], hit.faceIndex)] };
   for (let object: THREE.Object3D | null = hit.object; object; object = object.parent)
-    for (const kind of ['signal', 'bufferStop', 'station'] as const) {
+    for (const kind of ['signal', 'bufferStop', 'platform', 'station'] as const) {
       const piece: { id: string } | undefined = object.userData[kind];
       if (piece) return { kind, id: piece.id };
     }
@@ -380,6 +382,7 @@ function described(
         title: 'Track',
         status: null,
         lines: [`${Math.round(track.lengthMetres)} m long`, ...blockAndNetwork(track, looks)],
+        buildable: null,
       };
     }
     case 'signal': {
@@ -393,6 +396,7 @@ function described(
           ...(found.twoWay ? ['One of a two-way pair'] : []),
           ...(inError ? [] : ['Not in error']),
         ],
+        buildable: null,
       };
     }
     case 'bufferStop': {
@@ -406,19 +410,35 @@ function described(
           `Closes the end of a ${Math.round(track.lengthMetres)} m track`,
           ...blockAndNetwork(track, looks),
         ],
+        buildable: null,
       };
     }
     case 'station': {
       const station = rails.stations.find((station) => station.id === piece.id);
       if (!station) return null;
-      const kinds = station.platforms.map((platform) => platform.kind).join(', ');
-      return {
-        title: 'Train station',
-        status: null,
-        lines: [station.name, kinds ? `Platforms in their row: ${kinds}` : 'No platforms'],
-      };
+      return { title: 'Train station', ...stationAndPlatforms(station, station) };
+    }
+    case 'platform': {
+      const station = rails.stations.find((station) =>
+        station.platforms.some((platform) => platform.id === piece.id),
+      );
+      const platform = station?.platforms.find((platform) => platform.id === piece.id);
+      if (!station || !platform) return null;
+      return { title: 'Empty platform', ...stationAndPlatforms(station, platform) };
     }
   }
+}
+
+function stationAndPlatforms(
+  station: StationResponse,
+  pressed: { id: string; building: RailBuildingResponse | null },
+): Omit<RailPiece, 'title'> {
+  const kinds = station.platforms.map((platform) => platform.kind).join(', ');
+  return {
+    status: null,
+    lines: [station.name, kinds ? `Platforms in their row: ${kinds}` : 'No platforms'],
+    buildable: { id: pressed.id, className: pressed.building?.className ?? null },
+  };
 }
 
 function blockAndNetwork(track: MapTrack, looks: TrackLooks): string[] {
