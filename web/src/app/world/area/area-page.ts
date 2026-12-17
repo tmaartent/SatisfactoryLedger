@@ -759,6 +759,15 @@ export class AreaPage {
             !h.object.userData['conveyors'] ||
             this.clips.every((plane) => plane.distanceToPoint(h.point) >= 0),
         );
+      const rail = this.rails.hitBy(press);
+      if (rail && (!hit || rail.metresFromCamera < hit.distance)) {
+        this.selected.set(null);
+        this.selectedConveyor.set(null);
+        rail.pick();
+        if (!this.pipeDesignOpen()) this.sidebar.show('info');
+        return;
+      }
+      this.rails.letGo();
       const building: AreaBuilding | null = hit?.object.userData['building'] ?? null;
       const conveyors: MapConveyor[] | undefined = hit?.object.userData['conveyors'];
       this.selected.set(building);

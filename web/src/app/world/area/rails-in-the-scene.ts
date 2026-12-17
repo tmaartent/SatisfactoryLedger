@@ -1,4 +1,4 @@
-import { computed, effect, inject, resource, Signal, untracked } from '@angular/core';
+import { computed, effect, inject, resource, signal, Signal, untracked } from '@angular/core';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -15,7 +15,7 @@ import { problemMessage, whenAnalysed } from '../../shared/problem';
 import { Blocks, TrackLooks, trackKeyColours, trackLooks } from '../rails/track-looks';
 import { markerColours, signalColours } from '../rails/rail-layer';
 import { railDesignListing } from '../rails/rail-design-listing';
-import { disposeGeometry, Stage } from '../stage/stage';
+import { disposeGeometry, Press, Stage } from '../stage/stage';
 import {
   Area,
   inCentimetres,
@@ -23,6 +23,7 @@ import {
   toScene,
   UnconnectedToFactoryOpacity,
 } from './area-model';
+import { pieceAt, pieceStarts } from './merged-pieces';
 import { curveInCentimetres, railsInArea } from './rails-in-area';
 
 export interface RailKey {
@@ -31,8 +32,22 @@ export interface RailKey {
   signalInError: string;
 }
 
+export interface RailPiece {
+  title: string;
+  status: string | null;
+  lines: string[];
+}
+
+export interface RailHit {
+  metresFromCamera: number;
+  pick(): void;
+}
+
 export interface RailsInTheScene {
   readonly key: Signal<RailKey | null>;
+  readonly picked: Signal<RailPiece | null>;
+  hitBy(press: Pick<Press, 'hits'>): RailHit | null;
+  letGo(): void;
   bounds(): THREE.Box3;
   attach(stage: Pick<Stage, 'scene'>): void;
   dispose(): void;
@@ -89,6 +104,7 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
     );
   });
   const drawing = new RailDrawing(view.clips);
+  const pickedPiece = signal<PieceRef | null>(null);
 
   const place = () => {
     drawing.place(inView(), middleOf(view.area()), view.factoryView());
@@ -109,6 +125,20 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
         signalInError: signalColours.inError,
       };
     }),
+    picked: computed(() => {
+      const piece = pickedPiece();
+      const networks = Math.max(0, ...(view.shapes()?.tracks ?? []).map((t) => t.railNetwork + 1));
+      return piece && described(piece, inView(), networks, looks(), signalsInError());
+    }),
+    hitBy: (press) => {
+      drawing.group.updateMatrixWorld(true);
+      const hit = press
+        .hits(drawing.pressable())
+        .find((hit) => view.clips.every((plane) => plane.distanceToPoint(hit.point) >= 0));
+      const piece = hit && pieceHit(hit);
+      return piece ? { metresFromCamera: hit.distance, pick: () => pickedPiece.set(piece) } : null;
+    },
+    letGo: () => pickedPiece.set(null),
     bounds: () => {
       const middle = middleOf(view.area());
       return new THREE.Box3().setFromPoints(
@@ -121,6 +151,80 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
     },
     dispose: () => drawing.dispose(),
   };
+}
+
+interface PieceRef {
+  kind: 'track' | 'signal' | 'bufferStop' | 'station';
+  id: string;
+}
+
+function pieceHit(hit: THREE.Intersection): PieceRef | null {
+  const tracks: string[] | undefined = hit.object.userData['tracks'];
+  if (tracks && hit.faceIndex != null)
+    return { kind: 'track', id: tracks[pieceAt(hit.object.userData['starts'], hit.faceIndex)] };
+  for (let object: THREE.Object3D | null = hit.object; object; object = object.parent)
+    for (const kind of ['signal', 'bufferStop', 'station'] as const) {
+      const piece: { id: string } | undefined = object.userData[kind];
+      if (piece) return { kind, id: piece.id };
+    }
+  return null;
+}
+
+const signalNames = { block: 'Block signal', path: 'Path signal' };
+
+function described(
+  piece: PieceRef,
+  rails: MapRails,
+  networks: number,
+  looks: TrackLooks,
+  signalsInError: ReadonlySet<string>,
+): RailPiece | null {
+  switch (piece.kind) {
+    case 'track': {
+      const track = rails.tracks.find((track) => track.id === piece.id);
+      if (!track) return null;
+      const look = looks.of(track.id);
+      return {
+        title: 'Track',
+        status: null,
+        lines: [
+          `${Math.round(track.lengthMetres)} m long`,
+          look.block === null
+            ? (looks.legend ?? 'In no block')
+            : `${look.pathBlock ? 'Path block' : 'Block'} ${look.block + 1}`,
+          `Rail network ${track.railNetwork + 1} of ${networks}` +
+            (track.unused ? ', unused: no train stops on it' : ''),
+        ],
+      };
+    }
+    case 'signal': {
+      const found = rails.signals.find((signal) => signal.id === piece.id);
+      if (!found) return null;
+      const inError = signalsInError.has(found.id);
+      return {
+        title: signalNames[found.kind],
+        status: inError ? 'In error' : null,
+        lines: [
+          ...(found.twoWay ? ['One of a two-way pair'] : []),
+          ...(inError ? [] : ['Not in error']),
+        ],
+      };
+    }
+    case 'bufferStop':
+      return rails.bufferStops.some((stop) => stop.id === piece.id)
+        ? { title: 'Buffer stop', status: null, lines: ['Closes this track end'] }
+        : null;
+    case 'station': {
+      const station = rails.stations.find((station) => station.id === piece.id);
+      if (!station) return null;
+      const kinds = station.platforms.map((platform) => platform.kind).join(', ');
+      return {
+        title: 'Train station',
+        status: null,
+        lines: [station.name, kinds ? `Platforms in their row: ${kinds}` : 'No platforms'],
+      };
+    }
+  }
 }
 
 function middleOf(area: Area): { x: number; y: number } {
@@ -167,7 +271,14 @@ class RailDrawing {
         ...station.platforms
           .filter((platform) => platform.kind === 'empty')
           .map((platform) =>
-            this.slab('platform', { platform }, platform, PlatformHeight, markerColours.empty, at),
+            this.slab(
+              'platform',
+              { platform, station },
+              platform,
+              PlatformHeight,
+              markerColours.empty,
+              at,
+            ),
           ),
       ]),
     ];
@@ -207,8 +318,19 @@ class RailDrawing {
   ): void {
     const mesh = new THREE.Mesh(mergeGeometries(ids.map(geometryOf)), this.material(colour));
     mesh.name = name;
-    mesh.userData = { tracks: ids };
+    mesh.userData = {
+      tracks: ids,
+      starts: pieceStarts(ids.map((id) => geometryOf(id).getAttribute('position').count / 3)),
+    };
     this.tracks.add(mesh);
+  }
+
+  pressable(): THREE.Object3D[] {
+    const meshes: THREE.Object3D[] = [];
+    this.group.traverseVisible((object) => {
+      if (object instanceof THREE.Mesh) meshes.push(object);
+    });
+    return meshes;
   }
 
   dispose(): void {
