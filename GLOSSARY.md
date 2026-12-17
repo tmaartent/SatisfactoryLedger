@@ -270,7 +270,7 @@ The tracks a train takes from one **stop** of its **timetable** to the next, las
 The length along a train's **route** from a signal to the next place it may stop: a signal, or its own stop. A train longer than the room leaves its tail behind the signal.
 
 **Stands / Tail** (of a stopped train):
-Where a train stopped at the signal after a **path block** is: it **stands** in the **room**, its length back from the room's end and at most the room; its **tail** is the rest of it, back past the signal into the path block. The map draws them over the train's **route**, white and red, each as **track spans**.
+Where a train stopped at the signal after a **path block** is: it **stands** in the **room**, its length back from the room's end and at most the room; its **tail** is the rest of it, back past the signal into the path block. The map and the 3D view draw the train where it stops car by car, the part of its tail past the room red (BR-A27).
 
 **Track span**:
 Part of one **track**, from one length along it to another, measured from its first **track end**.
