@@ -1,7 +1,12 @@
 using SatisfactoryLedger.World.Contracts.Pipes;
+using SatisfactoryLedger.World.Domain;
+using SatisfactoryLedger.World.Domain.Rails;
 using SatisfactoryLedger.World.Map;
+using SatisfactoryLedger.World.Rails;
+using SatisfactoryLedger.World.SaveFile;
 using SatisfactoryLedger.World.Snapshots;
 
+using static SatisfactoryLedger.World.Tests.TestRails;
 using static SatisfactoryLedger.World.Tests.TestWorldSnapshot;
 
 namespace SatisfactoryLedger.World.Tests;
@@ -9,6 +14,8 @@ namespace SatisfactoryLedger.World.Tests;
 public class WorldMapTests
 {
     private static readonly WorldMapResponse Map = MapOf(Document);
+
+    private static readonly string StationTrack = Id("Build_RailroadTrackIntegrated_C_2147427751");
 
     [Fact]
     public void Every_machine_is_on_the_map_where_it_stands()
@@ -123,6 +130,118 @@ public class WorldMapTests
         };
 
         Assert.All(PipesFedBy(packagingWater, TurbofuelPackager), pipe => Assert.Null(pipe.HeadLift));
+    }
+
+    [Fact]
+    public void Every_track_is_on_the_map_with_its_curve_in_metres()
+    {
+        MapTrack track = Assert.Single(Map.Rails.Tracks, track => track.Id == StationTrack);
+
+        Assert.Equal(4, Map.Rails.Tracks.Count);
+        Assert.Equal((2535, -1908), (Math.Round(track.Curve[0].Location.X), Math.Round(track.Curve[0].Location.Y)));
+    }
+
+    [Fact]
+    public void A_track_is_on_the_map_with_its_length()
+    {
+        MapTrack track = Assert.Single(Map.Rails.Tracks, track => track.Id == StationTrack);
+
+        Assert.Equal(16, track.LengthMetres, 1);
+    }
+
+    [Fact]
+    public void Tracks_joined_to_each_other_are_on_the_same_rail_network()
+    {
+        Assert.All(Map.Rails.Tracks, track => Assert.Equal(0, track.RailNetwork));
+    }
+
+    [Fact]
+    public void Each_train_station_on_its_own_is_a_rail_network_of_its_own()
+    {
+        WorldMapResponse map = MapOf(PipeTestWorld.Document);
+
+        Assert.Equal([0, 0, 1, 1, 2, 2], map.Rails.Tracks.Select(track => track.RailNetwork).Order());
+    }
+
+    [Fact]
+    public void A_rail_network_no_train_stops_on_is_unused()
+    {
+        Assert.All(MapOf(WithSignal(SignalKind.Block)).Rails.Tracks, track => Assert.True(track.Unused));
+    }
+
+    [Fact]
+    public void A_rail_network_a_train_stops_on_is_in_use()
+    {
+        Assert.All(MapOf(WithTrain()).Rails.Tracks, track => Assert.False(track.Unused));
+    }
+
+    [Fact]
+    public void A_spare_piece_of_track_is_not_on_the_map()
+    {
+        SavedRails rails = new([Straight("main", 0, 100), Straight("spare", 20, 40)], []);
+
+        WorldMapResponse map = MapOf(SnapshotDocument.FromJson((Document with { Rails = SavedRailLayout.From(rails) }).ToJson()));
+
+        Assert.Equal(["main"], map.Rails.Tracks.Select(track => track.Id));
+    }
+
+    [Fact]
+    public void A_snapshot_from_before_rails_were_read_has_no_rails_on_the_map()
+    {
+        WorldMapResponse map = MapOf(Document with { Rails = null });
+
+        Assert.Equal((0, 0, 0, 0), (map.Rails.Tracks.Count, map.Rails.Signals.Count, map.Rails.Stations.Count, map.Rails.BufferStops.Count));
+    }
+
+    [Fact]
+    public void A_signal_is_on_the_map_with_its_kind_where_it_stands_and_the_way_it_faces()
+    {
+        SignalResponse signal = Assert.Single(MapOf(WithSignal(SignalKind.Path, twoWay: true)).Rails.Signals);
+
+        Assert.Equal(("signal", SignalKind.Path, true), (signal.Id, signal.Kind, signal.TwoWay));
+        Assert.Equal((50, 0), (signal.At.X, signal.At.Y));
+        Assert.Equal((1, 0), (signal.Towards.X, signal.Towards.Y));
+    }
+
+    [Fact]
+    public void A_train_station_is_on_the_map_with_its_name_and_where_its_track_runs_in_metres()
+    {
+        StationResponse station = Assert.Single(Map.Rails.Stations);
+
+        Assert.Equal(("Skövde", 2567, -1908), (station.Name, Math.Round(station.From.X), Math.Round(station.From.Y)));
+        Assert.Equal(16, Math.Abs(station.To.X - station.From.X), 1);
+    }
+
+    [Fact]
+    public void A_train_station_is_on_the_map_with_its_platforms_in_their_row_with_their_kind()
+    {
+        StationResponse station = Assert.Single(Map.Rails.Stations);
+
+        Assert.Equal([PlatformKind.Fluid, PlatformKind.Freight, PlatformKind.Freight], station.Platforms.Select(platform => platform.Kind));
+    }
+
+    [Fact]
+    public void A_platform_built_the_other_way_round_to_its_station_is_on_the_map_as_turned_round()
+    {
+        StationResponse station = Assert.Single(Map.Rails.Stations);
+
+        Assert.Equal([true, false, false], station.Platforms.Select(platform => platform.TurnedRound));
+    }
+
+    [Fact]
+    public void A_snapshot_of_rails_read_before_stations_were_has_no_stations_on_the_map()
+    {
+        WorldMapResponse map = MapOf(Document with { Rails = Document.Rails! with { Stations = null, BufferStops = null } });
+
+        Assert.Equal((0, 0), (map.Rails.Stations.Count, map.Rails.BufferStops.Count));
+    }
+
+    [Fact]
+    public void A_buffer_stop_is_on_the_map_at_the_track_end_it_closes_facing_out_of_the_track()
+    {
+        BufferStopResponse stop = Assert.Single(MapOf(WithSwitchAndBufferStop()).Rails.BufferStops);
+
+        Assert.Equal(("stop", 150, 0, 1, 0), (stop.Id, stop.At.X, stop.At.Y, stop.Towards.X, stop.Towards.Y));
     }
 
     private static WorldMapResponse MapOf(SnapshotDocument snapshot) => WorldMap.For(snapshot, PipeTestWorld.ResultOf(snapshot));

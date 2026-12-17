@@ -17,6 +17,7 @@ import { DesignRiskKindResponse } from '../../api/models/design-risk-kind-respon
 import { DesignRisksResponse } from '../../api/models/design-risks-response';
 import { FactoryTrace } from '../../api/models/factory-trace';
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
+import { MapRails } from '../../api/models/map-rails';
 import { RailsResponse } from '../../api/models/rails-response';
 import { CatalogNames } from '../../shared/catalog-names';
 import { Sidebar } from '../../sidebar/sidebar';
@@ -227,14 +228,12 @@ async function render(
   rails: RailsResponse = {
     holdsRails: true,
     tracks: [],
-    signals: [],
-    stations: [],
-    bufferStops: [],
     switches: [],
     trains: [],
     trainRiskKinds: [],
     trainRisksNotCheckedBecause: null,
   },
+  mapRails: MapRails = { tracks: [], signals: [], stations: [], bufferStops: [] },
 ) {
   const answers = new Map<unknown, unknown>([
     [
@@ -376,6 +375,7 @@ async function render(
           },
         ],
         footprints: [],
+        rails: mapRails,
       },
     ],
     [traceFactories, traces],
@@ -658,9 +658,6 @@ describe('the world map of a snapshot', () => {
       const { element } = await render('s1', null, undefined, undefined, undefined, {
         holdsRails: false,
         tracks: [],
-        signals: [],
-        stations: [],
-        bufferStops: [],
         switches: [],
         trains: [],
         trainRiskKinds: [],
@@ -678,9 +675,6 @@ describe('the world map of a snapshot', () => {
     const rails = (trains: RailsResponse['trains'], holdsRails = true): RailsResponse => ({
       holdsRails,
       tracks: [],
-      signals: [],
-      stations: [],
-      bufferStops: [],
       switches: [],
       trains,
       trainRiskKinds: [],
@@ -775,13 +769,19 @@ describe('the world map of a snapshot', () => {
   describe('the Rail design tab (BR-A26)', () => {
     const withASideTrack: RailsResponse = {
       holdsRails: true,
+      tracks: [{ id: 'side', block: 0, blockColour: 0, pathBlock: false }],
+      switches: [],
+      trains: [],
+      trainRiskKinds: [],
+      trainRisksNotCheckedBecause: null,
+    };
+
+    const sideTrackShapes: MapRails = {
       tracks: [
         {
           id: 'side',
           railNetwork: 0,
-          block: 0,
-          blockColour: 0,
-          pathBlock: false,
+          unused: false,
           lengthMetres: 70,
           curve: [
             {
@@ -800,10 +800,6 @@ describe('the world map of a snapshot', () => {
       signals: [],
       stations: [],
       bufferStops: [],
-      switches: [],
-      trains: [],
-      trainRiskKinds: [],
-      trainRisksNotCheckedBecause: null,
     };
 
     it("lists the snapshot's rail design risks and highlights the picked one's tracks on the map", async () => {
@@ -814,6 +810,7 @@ describe('the world map of a snapshot', () => {
         undefined,
         undefined,
         withASideTrack,
+        sideTrackShapes,
       );
 
       await open('Rail design');
@@ -1276,9 +1273,6 @@ describe('the world map of a snapshot', () => {
       const rendered = await render('snapshot-1', null, undefined, undefined, undefined, {
         holdsRails: false,
         tracks: [],
-        signals: [],
-        stations: [],
-        bufferStops: [],
         switches: [],
         trains: [],
         trainRiskKinds: [],

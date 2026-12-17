@@ -105,19 +105,26 @@
           <details class="rails-key">
             <summary>Rails</summary>
             <div>
-              <span class="line track" [style.background]="firstBlockColour"></span>Track (colour:
-              its block)
+              <span class="line track" [style.background]="trackKeyColours.block"></span>Track
+              (colour: its block)
             </div>
             <div>
-              <span class="line track path-block" [style.background-color]="firstBlockColour"></span
+              <span
+                class="line track path-block"
+                [style.background-color]="trackKeyColours.block"
+              ></span
               >Path block (hatched)
             </div>
             <div>
               <span
                 class="line track other-rail-network"
-                [style.background]="firstBlockColour"
+                [style.background]="trackKeyColours.block"
               ></span
               >Track off the largest rail network (light dashed edge)
+            </div>
+            <div>
+              <span class="line track" [style.background]="trackKeyColours.unused"></span>Track on
+              an unused rail network (no train stops on it)
             </div>
             <div>
               <svg class="signal-key" width="12" height="12" viewBox="0 0 16 16" aria-hidden="true">
@@ -151,6 +158,12 @@
             <div><span class="line buffer-stop-key"></span>Buffer stop</div>
             <div><span class="switch-key"></span>Switch</div>
           </details>
+          @if (rails.blocksLegend(); as blocks) {
+            <div class="blocks-legend">
+              <span class="line track" [style.background]="trackKeyColours.neutral"></span
+              >{{ blocks }}
+            </div>
+          }
         } @else if (rails.holdsRails() === false) {
           <div class="no-rails">This snapshot doesn't hold the rails</div>
         }

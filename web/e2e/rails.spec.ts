@@ -143,17 +143,80 @@ async function toTheRailsAlongTheRouteOf(page: Page, train: string): Promise<voi
   await mapStoppedMoving(page);
 }
 
+async function toTheTracks(page: Page): Promise<void> {
+  const map = (await page.locator('.map').boundingBox())!;
+  const tracksBox = () =>
+    tracks(page).evaluateAll((paths) => {
+      const boxes = paths
+        .map((path) => path.getBoundingClientRect())
+        .filter((box) => box.width > 0 || box.height > 0);
+      const [left, top] = [
+        Math.min(...boxes.map((b) => b.left)),
+        Math.min(...boxes.map((b) => b.top)),
+      ];
+      const [right, bottom] = [
+        Math.max(...boxes.map((b) => b.right)),
+        Math.max(...boxes.map((b) => b.bottom)),
+      ];
+      return {
+        x: (left + right) / 2,
+        y: (top + bottom) / 2,
+        height: bottom - top,
+        width: right - left,
+      };
+    });
+  await zoomAllTheWayOut(page);
+  await mapStoppedMoving(page);
+  for (let zoom = 0; zoom < TracksZoomSteps; zoom++) {
+    const box = await tracksBox();
+    if (box.height * 2 > map.height || box.width * 2 > map.width) break;
+    const [x, y] = [map.x + map.width / 2, map.y + map.height / 2];
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(2 * x - box.x, 2 * y - box.y, { steps: 5 });
+    await page.waitForTimeout(LeafletZoomAnimation);
+    await page.mouse.up();
+    await mapStoppedMoving(page);
+    await zoomIn(page);
+    await mapStoppedMoving(page);
+  }
+}
+
+const TracksZoomSteps = 4;
+
 interface RecordedRails {
-  tracks: { railNetwork: number; pathBlock: boolean }[];
+  tracks: { id: string; railNetwork: number; pathBlock: boolean }[];
   signals: { kind: string }[];
+}
+
+interface RecordedBlocks {
+  tracks: { id: string; pathBlock: boolean }[];
+}
+
+interface RecordedShapes {
+  rails: { tracks: { id: string; railNetwork: number }[]; signals: { kind: string }[] };
 }
 
 const recordedAnswers: Record<string, { body: unknown }> = recorded.answers;
 
-const railsAnswer = (): RecordedRails =>
+const answerOf = <T>(path: string): T =>
   JSON.parse(
-    JSON.stringify(recordedAnswers[`GET /api/v1/world/snapshots/${railWorld}/rails`].body),
+    JSON.stringify(recordedAnswers[`GET /api/v1/world/snapshots/${railWorld}/${path}`].body),
   );
+
+const railsAnswer = (): RecordedRails => {
+  const { rails } = answerOf<RecordedShapes>('map');
+  const blocks = new Map(
+    answerOf<RecordedBlocks>('rails').tracks.map((track) => [track.id, track]),
+  );
+  return {
+    tracks: rails.tracks.map((track) => ({
+      ...track,
+      pathBlock: blocks.get(track.id)?.pathBlock ?? false,
+    })),
+    signals: rails.signals,
+  };
+};
 
 const countBy = <T>(items: T[], key: (item: T) => unknown) =>
   items.reduce(
@@ -533,14 +596,22 @@ test.describe('the rail layer on the world map', () => {
   test("says a snapshot imported before rails were read doesn't hold the rails, and draws none", async ({
     page,
   }) => {
+    const map: Record<string, unknown> = JSON.parse(
+      JSON.stringify(recordedAnswers[`GET /api/v1/world/snapshots/${snapshot}/map`].body),
+    );
+    await page.route(`**/api/v1/world/snapshots/${snapshot}/map`, (route) =>
+      route.fulfill({
+        json: {
+          ...map,
+          rails: { tracks: [], signals: [], stations: [], bufferStops: [] },
+        },
+      }),
+    );
     await page.route(`**/api/v1/world/snapshots/${snapshot}/rails`, (route) =>
       route.fulfill({
         json: {
           holdsRails: false,
           tracks: [],
-          signals: [],
-          stations: [],
-          bufferStops: [],
           switches: [],
           trains: [],
           trainRiskKinds: [],
@@ -565,7 +636,7 @@ test.describe('the rail layer on the world map', () => {
     `/api/v1/world/snapshots/${railWorld}/(rails|rail-design-risks)$`,
   );
 
-  test('shows the world at once while the rails are being worked out, says so in the Trains and Rail design tabs, and adds the rails, the trains and the rail design risks when they are ready', async ({
+  test('shows the world and its tracks at once while the rails are being worked out, says so in the legend and the Trains and Rail design tabs, and colours the tracks and adds the trains and the rail design risks when they are ready', async ({
     page,
   }) => {
     let ready = false;
@@ -578,8 +649,12 @@ test.describe('the rail layer on the world map', () => {
     await expect(page.locator('app-map-page > mat-progress-bar')).toHaveCount(0);
     await expect(page.locator('h1')).toHaveText('Train Test World');
     await expect(page.locator('.leaflet-container')).toBeVisible();
-    await expect(tracks(page)).toHaveCount(0);
+    expect(await tracks(page).count()).toBeGreaterThan(100);
+    await expect(tracks(page).and(page.locator(':not(.neutral):not(.unused)'))).toHaveCount(0);
     await expect(page.locator('.legend')).not.toContainText("doesn't hold the rails");
+    await expect(page.locator('.legend .blocks-legend')).toContainText('Blocks: being worked out');
+    await toTheTracks(page);
+    await evidence(page, 'tracks-before-blocks', page.locator('.map'));
     await openTrains(page);
     const trains = page.locator('section.trains');
     await expect(trains).toContainText(
@@ -603,7 +678,8 @@ test.describe('the rail layer on the world map', () => {
     await expect(
       railDesign.locator('summary', { hasText: 'Two-way track split into blocks' }),
     ).toContainText('· 4');
-    await expect(tracks(page).first()).toBeAttached();
+    await expect(page.locator('.legend .blocks-legend')).toHaveCount(0);
+    await expect(tracks(page).and(page.locator('.neutral'))).toHaveCount(0);
     expect(await tracks(page).count()).toBeGreaterThan(100);
     const ring = railDesign.locator('details', { hasText: 'Ring of blocks' });
     await ring.locator('summary strong').click();
@@ -616,7 +692,7 @@ test.describe('the rail layer on the world map', () => {
     await expect(trainsTab(page).locator('.picker > li')).toHaveCount(33);
   });
 
-  test('says why the rails could not be worked out in the Trains and Rail design tabs, and still shows the world', async ({
+  test('says why the rails could not be worked out in the legend and the Trains and Rail design tabs, and still shows the world and its tracks', async ({
     page,
   }) => {
     const reason = 'Response status code does not indicate success: 500 (Internal Server Error).';
@@ -637,7 +713,10 @@ test.describe('the rail layer on the world map', () => {
     await expect(page.locator('app-map-page > mat-progress-bar')).toHaveCount(0);
     await expect(page.locator('h1')).toHaveText('Train Test World');
     await expect(page.locator('.leaflet-container')).toBeVisible();
-    await expect(tracks(page)).toHaveCount(0);
+    expect(await tracks(page).count()).toBeGreaterThan(100);
+    await expect(page.locator('.legend .blocks-legend')).toContainText(
+      `Blocks: not worked out, ${reason}`,
+    );
     await openTrains(page);
     await expect(page.locator('section.trains')).toContainText(
       `The rails couldn't be worked out: ${reason}`,

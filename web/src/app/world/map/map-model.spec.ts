@@ -389,6 +389,7 @@ describe('map model', () => {
         },
       ],
       footprints: [],
+      rails: { tracks: [], signals: [], stations: [], bufferStops: [] },
     };
 
     it('finds a machine where it stands', () => {
@@ -490,6 +491,7 @@ describe('map model', () => {
           curve,
         })),
         footprints: [],
+        rails: { tracks: [], signals: [], stations: [], bufferStops: [] },
       });
 
       it('reaches as far as the buildings, and a margin past them', () => {
