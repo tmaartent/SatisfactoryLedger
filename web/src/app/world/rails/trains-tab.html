@@ -79,7 +79,7 @@
                         class="place"
                         [attr.aria-pressed]="picked() === risk"
                         [title]="'Show it on the map'"
-                        (click)="picked.set(risk)"
+                        (click)="picked.set(picked() === risk ? null : risk)"
                       >
                         {{ place(risk) }}
                       </button>

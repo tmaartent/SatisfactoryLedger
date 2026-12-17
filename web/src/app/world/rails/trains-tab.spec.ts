@@ -446,6 +446,20 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
     expect(places.map((place) => place.getAttribute('aria-pressed'))).toEqual(['false', 'true']);
   });
 
+  it('lets go of a risk picked again', async () => {
+    const { pick, element, fixture, host } = await render();
+    await pick('Ore Run');
+    const place = () => element.querySelector<HTMLButtonElement>('.risks li button.place')!;
+
+    place().click();
+    await fixture.whenStable();
+    place().click();
+    await fixture.whenStable();
+
+    expect(host.picked()).toBeNull();
+    expect(place().getAttribute('aria-pressed')).toBe('false');
+  });
+
   it('names the signal a risk sits at, with its numbers', async () => {
     const { pick, element, fixture } = await render();
     const tooLong: TrainRiskResponse = {
