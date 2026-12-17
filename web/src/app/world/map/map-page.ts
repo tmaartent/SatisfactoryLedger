@@ -42,8 +42,9 @@ import { removeMapWorkingAroundLeafletZoomTimer } from './leaflet-zoom-timer-wor
 import { HiddenNodes } from './hidden-nodes';
 import { pipeRisksOnTheMap } from '../design-risks/pipe-risks-on-the-map';
 import { PipeDesignTab } from '../design-risks/pipe-design-tab';
-import { blockColour, markerColours } from '../rails/rail-layer';
+import { markerColours } from '../rails/rail-layer';
 import { railsOnTheMap } from '../rails/rails-on-the-map';
+import { trackKeyColours } from '../rails/track-looks';
 import { RailDesignTab } from '../rails/rail-design-tab';
 import { TrainsTab } from '../rails/trains-tab';
 import { nodeKey, nodeKinds, Purities, shownNodes } from './node-filter';
@@ -162,10 +163,11 @@ export class MapPage {
   );
   protected readonly rails = railsOnTheMap(
     () => this.snapshotParams(),
+    () => loaded(this.world)?.rails,
     () => this.openTab(),
     (bounds, margin, maxZoom) => this.fitVisible(bounds, margin, maxZoom),
   );
-  protected readonly firstBlockColour = blockColour(0);
+  protected readonly trackKeyColours = trackKeyColours;
   protected readonly markerColours = markerColours;
 
   readonly factory = input<string>();

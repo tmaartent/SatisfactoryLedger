@@ -103,6 +103,7 @@ const world: WorldMapResponse = {
   providers: [],
   consumers: [],
   footprints: [],
+  rails: { tracks: [], signals: [], stations: [], bufferStops: [] },
   conveyors: [],
   logistics: [
     {

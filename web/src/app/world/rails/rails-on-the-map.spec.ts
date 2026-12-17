@@ -6,6 +6,8 @@ import { Api } from '../../api/api';
 import { getRailDesignRisks } from '../../api/fn/world/get-rail-design-risks';
 import { getRails } from '../../api/fn/world/get-rails';
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
+import { MapRails } from '../../api/models/map-rails';
+import { MapTrack } from '../../api/models/map-track';
 import { RailsResponse } from '../../api/models/rails-response';
 import { TrackResponse } from '../../api/models/track-response';
 import { TrainResponse } from '../../api/models/train-response';
@@ -31,12 +33,12 @@ function mapOnPage(): L.Map {
   return map;
 }
 
-const track = (id: string, from: number, to: number): TrackResponse => ({
+const block = (id: string): TrackResponse => ({ id, block: 0, blockColour: 0, pathBlock: false });
+
+const track = (id: string, from: number, to: number): MapTrack => ({
   id,
   railNetwork: 0,
-  block: 0,
-  blockColour: 0,
-  pathBlock: false,
+  unused: false,
   lengthMetres: Math.abs(to - from),
   curve: [
     {
@@ -52,8 +54,7 @@ const track = (id: string, from: number, to: number): TrackResponse => ({
   ],
 });
 
-const withASideTrack: RailsResponse = {
-  holdsRails: true,
+const aSideTrack: MapRails = {
   tracks: [track('main', 0, 50), track('side', 50, 120)],
   signals: [
     {
@@ -66,6 +67,11 @@ const withASideTrack: RailsResponse = {
   ],
   stations: [],
   bufferStops: [],
+};
+
+const withASideTrack: RailsResponse = {
+  holdsRails: true,
+  tracks: [block('main'), block('side')],
   switches: [],
   trains: [],
   trainRiskKinds: [],
@@ -98,31 +104,34 @@ interface Fit {
 }
 
 async function onAMap(
-  rails: RailsResponse = withASideTrack,
+  rails: RailsResponse | Promise<RailsResponse> = withASideTrack,
   designRisks: RailDesignRisksResponse = aDeadEnd,
+  shapes: MapRails = aSideTrack,
 ) {
   const answers = new Map<unknown, unknown>([
     [getRails, rails],
     [getRailDesignRisks, designRisks],
   ]);
   const api = {
-    invoke$Response: vi.fn((fn: unknown) =>
-      Promise.resolve({ status: 200, body: answers.get(fn) }),
-    ),
+    invoke$Response: vi.fn(async (fn: unknown) => ({ status: 200, body: await answers.get(fn) })),
   };
   TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
   const params = signal<{ id: string } | undefined>({ id: 's1' });
   const openTab = signal<string | undefined>(undefined);
   const fits: Fit[] = [];
   const onTheMap = TestBed.runInInjectionContext(() =>
-    railsOnTheMap(params, openTab, (bounds, margin, maxZoom) =>
-      fits.push({ bounds, margin, maxZoom }),
+    railsOnTheMap(
+      params,
+      () => shapes,
+      openTab,
+      (bounds, margin, maxZoom) => fits.push({ bounds, margin, maxZoom }),
     ),
   );
   const map = mapOnPage();
   onTheMap.attach(map);
   const settled = () => TestBed.inject(ApplicationRef).whenStable();
-  await settled();
+  if (rails instanceof Promise) TestBed.tick();
+  else await settled();
   const element = map.getContainer();
   return { onTheMap, map, element, params, openTab, fits, answers, settled };
 }
@@ -208,10 +217,51 @@ describe('the rails on the map', () => {
   });
 
   it("says a snapshot imported before rails were read doesn't hold them, and shows no platforms", async () => {
-    const { onTheMap } = await onAMap({ ...withASideTrack, holdsRails: false, tracks: [] });
+    const { onTheMap } = await onAMap(
+      { ...withASideTrack, holdsRails: false, tracks: [] },
+      aDeadEnd,
+      { tracks: [], signals: [], stations: [], bufferStops: [] },
+    );
 
     expect(onTheMap.holdsRails()).toBe(false);
     expect(onTheMap.showsPlatforms()).toBe(false);
+  });
+});
+
+describe('the tracks on the map before their blocks are worked out', () => {
+  it('draws the tracks in the neutral rail colour and says the blocks are being worked out', async () => {
+    const { onTheMap, element } = await onAMap(new Promise<RailsResponse>(() => undefined));
+
+    expect(onTheMap.holdsRails()).toBe(true);
+    expect(onTheMap.blocksLegend()).toBe('Blocks: being worked out');
+    expect(
+      [...element.querySelectorAll('path.track')].map((path) => path.getAttribute('stroke')),
+    ).toEqual(['#9e9e9e', '#9e9e9e']);
+  });
+
+  it('colours the tracks by block once the blocks are in', async () => {
+    let answer: (rails: RailsResponse) => void = () => undefined;
+    const { onTheMap, element, settled } = await onAMap(
+      new Promise<RailsResponse>((resolve) => (answer = resolve)),
+    );
+
+    answer({ ...withASideTrack, tracks: [block('main'), { ...block('side'), blockColour: 1 }] });
+    await settled();
+
+    expect(onTheMap.blocksLegend()).toBeNull();
+    expect(
+      [...element.querySelectorAll('path.track')].map((path) => path.getAttribute('stroke')),
+    ).toEqual(['#42a5f5', '#66bb6a']);
+  });
+
+  it('keeps the tracks neutral with the reason when working out the rails failed', async () => {
+    const failed = Promise.reject(new Error('A track bent backwards'));
+    failed.catch(() => undefined);
+    const { onTheMap, element, settled } = await onAMap(failed);
+    await settled();
+
+    expect(onTheMap.blocksLegend()).toBe('Blocks: not worked out, A track bent backwards');
+    expect(element.querySelectorAll('path.track.neutral')).toHaveLength(2);
   });
 });
 

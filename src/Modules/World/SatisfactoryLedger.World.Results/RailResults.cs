@@ -14,8 +14,6 @@ public static class RailResults
 {
     private const int DecimalsOfACentimetre = 2;
 
-    private const int DecimalsOfAHeading = 3;
-
     private const int BlockPalette = 8;
 
     extension(RailsResult)
@@ -46,9 +44,8 @@ public static class RailResults
             ILookup<BuildableId, int> risksOf = risks.Risks
                 .SelectMany((risk, index) => risk.Trains.Select(train => (Train: train, Index: index)))
                 .ToLookup(entry => entry.Train, entry => entry.Index);
-            Dictionary<BuildableId, int> networkOf = layout.Networks
-                .SelectMany((network, number) => network.Tracks.Select(track => (track.Id, number)))
-                .ToDictionary(entry => entry.Id, entry => entry.number);
+            RailShapes shapes = RailShapes.Of(layout);
+            Dictionary<string, Block> blockOf = layout.Tracks.ToDictionary(track => track.Id.Id, layout.BlockOf, StringComparer.Ordinal);
             IReadOnlyDictionary<Block, int> colourOf = layout.BlockColours(BlockPalette);
             Dictionary<Block, int> numberOf = layout.Blocks
                 .Select((block, number) => (block, number))
@@ -58,47 +55,19 @@ public static class RailResults
                 RailsResult.CurrentVersion,
                 HoldsRails: true,
                 [
-                    .. layout.Tracks.Select(track => new TrackResult(
-                        track.Id.Id,
-                        networkOf[track.Id],
-                        numberOf[layout.BlockOf(track)],
-                        colourOf[layout.BlockOf(track)],
-                        layout.BlockOf(track).IsPathBlock,
-                        Math.Round(track.LengthMetres, DecimalsOfACentimetre),
-                        [.. track.Curve.Select(point => new CurvePointResult(Answered(point.Location), Answered(point.ArriveTangent), Answered(point.LeaveTangent)))])),
+                    .. shapes.Tracks.Select(track => new TrackResult(
+                        track.Id,
+                        track.RailNetwork,
+                        numberOf[blockOf[track.Id]],
+                        colourOf[blockOf[track.Id]],
+                        blockOf[track.Id].IsPathBlock,
+                        track.LengthMetres,
+                        track.Curve)),
                 ],
-                [
-                    .. layout.Signals
-                        .Select(signal => (Signal: signal, Facing: layout.FacingOf(signal)))
-                        .Where(signal => signal.Facing is not null)
-                        .Select(signal => new SignalResult(
-                            signal.Signal.Id.Id,
-                            signal.Signal.Kind.As<Wire.SignalKind>(),
-                            signal.Signal.IsTwoWay,
-                            Answered(signal.Facing!.At),
-                            Answered(signal.Facing.Towards, DecimalsOfAHeading))),
-                ],
-                [
-                    .. layout.Networks.SelectMany(network => network.Stations).Select(station => new StationResult(
-                        station.Id.Id,
-                        station.Name,
-                        Answered(layout.PlaceOf(new TrackEnd(station.Track, 0)).At),
-                        Answered(layout.PlaceOf(new TrackEnd(station.Track, 1)).At),
-                        [
-                            .. station.Platforms.Select(platform => new PlatformResult(
-                                platform.Id.Id,
-                                platform.Kind.As<Wire.PlatformKind>(),
-                                Answered(layout.PlaceOf(new TrackEnd(platform.Track, 0)).At),
-                                Answered(layout.PlaceOf(new TrackEnd(platform.Track, 1)).At),
-                                station.IsTurnedRound(platform))),
-                        ])),
-                ],
-                [
-                    .. layout.BufferStops
-                        .Select(stop => (stop.Id, Place: layout.PlaceOf(stop.End)))
-                        .Select(stop => new BufferStopResult(stop.Id.Id, Answered(stop.Place.At), Answered(stop.Place.Outward, DecimalsOfAHeading))),
-                ],
-                [.. layout.Switches.Select(junction => new SwitchResult(Answered(layout.PlaceOf(junction.End).At), junction.Branches.Count))],
+                shapes.Signals,
+                shapes.Stations,
+                shapes.BufferStops,
+                [.. layout.Switches.Select(junction => new SwitchResult(RailShapes.Answered(layout.PlaceOf(junction.End).At), junction.Branches.Count))],
                 [
                     .. layout.Trains
                         .Select(train => (Train: train, Route: layout.RouteOf(train)))
@@ -198,10 +167,5 @@ public static class RailResults
 
     private static StopResult StopAt(TrainStation station) => new(station.Id.Id, station.Name);
 
-    private static PointResult? PositionOf(PointInMetres? place) => place is { } at ? Answered(at) : null;
-
-    private static PointResult Answered(PointInMetres point, int decimals = DecimalsOfACentimetre) => new(
-        Math.Round(point.X, decimals),
-        Math.Round(point.Y, decimals),
-        Math.Round(point.Z, decimals));
+    private static PointResult? PositionOf(PointInMetres? place) => place is { } at ? RailShapes.Answered(at) : null;
 }

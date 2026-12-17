@@ -1,5 +1,6 @@
 using SatisfactoryLedger.World.Contracts.Pipes;
 using SatisfactoryLedger.World.Domain;
+using SatisfactoryLedger.World.Results;
 using SatisfactoryLedger.World.Snapshots;
 
 namespace SatisfactoryLedger.World.Map;
@@ -42,7 +43,8 @@ internal static class WorldMap
             ],
             [.. Having(BuildableDocumentRole.Logistics).Where(logistics => logistics.Curve is not { Count: > 0 }).Select(buildable => Building(buildable))],
             [.. Having(BuildableDocumentRole.Consumer).Select(buildable => Building(buildable))],
-            snapshot.Footprints ?? []);
+            snapshot.Footprints ?? [],
+            MapRails.From(RailShapes.Of(snapshot.Rails)));
     }
 
     private static MapBuilding Building(BuildableDocument buildable) =>

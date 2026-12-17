@@ -15,14 +15,16 @@ import * as L from 'leaflet';
 import { Api } from '../../api/api';
 import { getRailDesignRisks } from '../../api/fn/world/get-rail-design-risks';
 import { getRails } from '../../api/fn/world/get-rails';
+import { MapRails } from '../../api/models/map-rails';
 import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
 import { RailsResponse } from '../../api/models/rails-response';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { loaded } from '../../shared/loaded';
-import { whenAnalysed } from '../../shared/problem';
+import { problemMessage, whenAnalysed } from '../../shared/problem';
 import { railDesignListing } from './rail-design-listing';
 import { PickedRisk, RailLayer } from './rail-layer';
+import { Blocks, trackLooks } from './track-looks';
 
 const RailDesignTab = 'rail-design';
 const TrainsTab = 'trains';
@@ -34,6 +36,7 @@ export interface RailsOnTheMap {
   readonly answer: ResourceRef<RailsResponse | undefined>;
   readonly designRisks: ResourceRef<RailDesignRisksResponse | undefined>;
   readonly holdsRails: Signal<boolean | undefined>;
+  readonly blocksLegend: Signal<string | null>;
   readonly shown: WritableSignal<boolean>;
   readonly showsPlatforms: Signal<boolean>;
   readonly chosenTrain: WritableSignal<string | null>;
@@ -45,6 +48,7 @@ export interface RailsOnTheMap {
 
 export function railsOnTheMap(
   params: () => { id: string } | undefined,
+  shapes: () => MapRails | undefined,
   openTab: () => string | undefined,
   fitVisible: FitVisible,
 ): RailsOnTheMap {
@@ -60,7 +64,16 @@ export function railsOnTheMap(
     loader: ({ params, abortSignal }) =>
       whenAnalysed(() => api.invoke$Response(getRailDesignRisks, params), abortSignal),
   });
-  const holdsRails = computed(() => loaded(answer)?.holdsRails);
+  const holdsRails = computed(
+    () => loaded(answer)?.holdsRails ?? ((shapes()?.tracks.length ?? 0) > 0 ? true : undefined),
+  );
+  const blocks = computed((): Blocks => {
+    const error = answer.error();
+    if (error) return { state: 'failed', reason: problemMessage(error) };
+    const rails = loaded(answer);
+    return rails ? { state: 'ready', tracks: rails.tracks } : { state: 'pending' };
+  });
+  const looks = computed(() => trackLooks(shapes()?.tracks ?? [], blocks()));
   const shown = signal(true);
   const chosenTrain = signal<string | null>(null);
   const pickedTrainRisk = linkedSignal<string | null, TrainRiskResponse | null>({
@@ -98,9 +111,11 @@ export function railsOnTheMap(
     () => new Set(designListing().listed.flatMap((risk) => risk.signalsInError)),
   );
 
-  const draw = () => layer.draw(loaded(answer), shown(), chosenTrain(), signalsInError());
+  const draw = () =>
+    layer.draw(shapes(), loaded(answer), looks(), shown(), chosenTrain(), signalsInError());
   const fitToChosenTrain = () => {
     const bounds = layer.routeBounds(
+      untracked(() => shapes()),
       untracked(() => loaded(answer)),
       chosenTrain(),
     );
@@ -114,7 +129,7 @@ export function railsOnTheMap(
         : tab === TrainsTab
           ? shownOfTrainRisk(pickedTrainRisk())
           : null;
-    const bounds = layer.highlight(loaded(answer), risk);
+    const bounds = layer.highlight(shapes(), risk);
     if (bounds) fitVisible(bounds, 48, risk?.standing ? CarsApartZoom : 1);
   };
   effect(draw);
@@ -125,6 +140,7 @@ export function railsOnTheMap(
     answer,
     designRisks,
     holdsRails,
+    blocksLegend: computed(() => (holdsRails() ? looks().legend : null)),
     shown,
     showsPlatforms: computed(() => holdsRails() === true && shown()),
     chosenTrain,

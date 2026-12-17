@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json.Nodes;
 
 using SatisfactoryLedger.Api.IntegrationTests.Catalog;
+using SatisfactoryLedger.World.StoredResults;
 
 namespace SatisfactoryLedger.Api.IntegrationTests.World;
 
@@ -44,6 +45,21 @@ public sealed class WorldMapApiTests(LedgerApiFactory api) : IAsyncLifetime
         Assert.Equal(8, belt["curve"]!.AsArray().Count);
         Assert.NotNull(belt["curve"]![0]!["leaveTangent"]!["x"]);
         Assert.Equal(7, belt["contents"]!["Desc_OreIron_C"]!.GetValue<decimal>());
+    }
+
+    [Fact]
+    public async Task The_map_has_the_tracks_while_the_rails_are_still_being_worked_out()
+    {
+        await _client.ImportAsync(CatalogClient.GameFile);
+        Snapshot imported = await _client.ImportSaveAsync(WorldClient.TestWorld);
+        await _client.WaitForAnalysisAsync(imported.Id);
+        Guid pending = await api.CopyWithResultsAsync(imported.Id, id => StoredResult.PendingFor(id, ResultKind.Rails));
+
+        JsonNode map = (await _client.GetFromJsonAsync<JsonNode>($"/api/v1/world/snapshots/{pending}/map", TestContext.Current.CancellationToken))!;
+
+        Assert.Equal(4, map["rails"]!["tracks"]!.AsArray().Count);
+        Assert.NotNull(map["rails"]!["tracks"]![0]!["curve"]![0]!["location"]!["x"]);
+        Assert.Single(map["rails"]!["stations"]!.AsArray());
     }
 
     [Fact]

@@ -13,8 +13,6 @@ namespace SatisfactoryLedger.World.Tests;
 
 public class RailsTests
 {
-    private static readonly string StationTrack = Id("Build_RailroadTrackIntegrated_C_2147427751");
-
     [Fact]
     public void The_rails_answer_every_track_of_the_snapshot()
     {
@@ -22,36 +20,6 @@ public class RailsTests
 
         Assert.True(rails.HoldsRails);
         Assert.Equal(4, rails.Tracks.Count);
-    }
-
-    [Fact]
-    public void A_track_s_curve_is_answered_in_metres()
-    {
-        Wire.TrackResult track = RailsOf(Document).Tracks.Single(track => track.Id == StationTrack);
-
-        Assert.Equal((2535, -1908), (Math.Round(track.Curve[0].Location.X), Math.Round(track.Curve[0].Location.Y)));
-    }
-
-    [Fact]
-    public void A_track_is_answered_with_its_length()
-    {
-        Wire.TrackResult track = RailsOf(Document).Tracks.Single(track => track.Id == StationTrack);
-
-        Assert.Equal(16, track.LengthMetres, 1);
-    }
-
-    [Fact]
-    public void Tracks_joined_to_each_other_are_on_the_same_rail_network()
-    {
-        Assert.All(RailsOf(Document).Tracks, track => Assert.Equal(0, track.RailNetwork));
-    }
-
-    [Fact]
-    public void Each_train_station_on_its_own_is_a_rail_network_of_its_own()
-    {
-        Wire.RailsResult rails = RailsOf(PipeTestWorld.Document);
-
-        Assert.Equal([0, 0, 1, 1, 2, 2], rails.Tracks.Select(track => track.RailNetwork).Order());
     }
 
     [Fact]
@@ -97,68 +65,11 @@ public class RailsTests
     }
 
     [Fact]
-    public void A_signal_is_answered_with_its_kind_where_it_stands_and_the_way_it_faces()
-    {
-        Wire.SignalResult signal = Assert.Single(RailsOf(WithSignal(SignalKind.Path, twoWay: true)).Signals);
-
-        Assert.Equal(("signal", Wire.SignalKind.Path, true), (signal.Id, signal.Kind, signal.TwoWay));
-        Assert.Equal((50, 0), (signal.At.X, signal.At.Y));
-        Assert.Equal((1, 0), (signal.Towards.X, signal.Towards.Y));
-    }
-
-    [Fact]
-    public void A_snapshot_from_before_rails_were_read_answers_no_signals()
-    {
-        Assert.Empty(RailsOf(Document with { Rails = null }).Signals);
-    }
-
-    [Fact]
-    public void A_train_station_is_answered_with_its_name_and_where_its_track_runs_in_metres()
-    {
-        Wire.StationResult station = Assert.Single(RailsOf(Document).Stations);
-
-        Assert.Equal(("Skövde", 2567, -1908), (station.Name, Math.Round(station.From.X), Math.Round(station.From.Y)));
-        Assert.Equal(16, Math.Abs(station.To.X - station.From.X), 1);
-    }
-
-    [Fact]
-    public void A_train_station_is_answered_with_its_platforms_in_their_row_with_their_kind()
-    {
-        Wire.StationResult station = Assert.Single(RailsOf(Document).Stations);
-
-        Assert.Equal([Wire.PlatformKind.Fluid, Wire.PlatformKind.Freight, Wire.PlatformKind.Freight], station.Platforms.Select(platform => platform.Kind));
-    }
-
-    [Fact]
-    public void A_platform_built_the_other_way_round_to_its_station_is_answered_as_turned_round()
-    {
-        Wire.StationResult station = Assert.Single(RailsOf(Document).Stations);
-
-        Assert.Equal([true, false, false], station.Platforms.Select(platform => platform.TurnedRound));
-    }
-
-    [Fact]
-    public void A_snapshot_of_rails_read_before_stations_were_answers_no_stations()
-    {
-        SnapshotDocument document = Document with { Rails = Document.Rails! with { Stations = null, BufferStops = null } };
-
-        Assert.Equal((0, 0), (RailsOf(document).Stations.Count, RailsOf(document).BufferStops.Count));
-    }
-
-    [Fact]
     public void A_switch_is_answered_where_it_stands_with_the_tracks_it_leads_to()
     {
         Wire.SwitchResult junction = Assert.Single(RailsOf(WithSwitchAndBufferStop()).Switches);
 
         Assert.Equal((50, 0, 2), (junction.At.X, junction.At.Y, junction.Tracks));
-    }
-
-    [Fact]
-    public void A_buffer_stop_is_answered_at_the_track_end_it_closes_facing_out_of_the_track()
-    {
-        Wire.BufferStopResult stop = Assert.Single(RailsOf(WithSwitchAndBufferStop()).BufferStops);
-
-        Assert.Equal(("stop", 150, 0, 1, 0), (stop.Id, stop.At.X, stop.At.Y, stop.Towards.X, stop.Towards.Y));
     }
 
     [Fact]
@@ -344,35 +255,6 @@ public class RailsTests
         Assert.Empty(RailsOf(Document with { Rails = null }).Trains);
     }
 
-    private static SnapshotDocument WithTrain()
-    {
-        PointInMetres dockedTravellingEast = new(-1, 0, 0);
-        SavedRails rails = new(
-            [Straight("north", 0, 16), Straight("south", 16, 32)],
-            [new TrackJoin(new TrackEnd(BuildableId.Of("north"), 1), new TrackEnd(BuildableId.Of("south"), 0))])
-        {
-            Signals = [new Signal(BuildableId.Of("signal"), SignalKind.Block, [new TrackEnd(BuildableId.Of("north"), 1)], [new TrackEnd(BuildableId.Of("south"), 0)], IsTwoWay: false)],
-            Stations =
-            [
-                new TrainStation(BuildableId.Of("north"), "Copper Hill", BuildableId.Of("north"), dockedTravellingEast, []) { Identifier = BuildableId.Of("north identifier") },
-                new TrainStation(BuildableId.Of("south"), "Coal Mine", BuildableId.Of("south"), dockedTravellingEast, []) { Identifier = BuildableId.Of("south identifier") },
-            ],
-            Trains =
-            [
-                new Train(
-                    BuildableId.Of("train"),
-                    "Coal Express",
-                    [
-                        new Vehicle(BuildableId.Of("front"), VehicleKind.Locomotive, FacesBackwards: false),
-                        new Vehicle(BuildableId.Of("wagon"), VehicleKind.FreightWagon, FacesBackwards: false),
-                        new Vehicle(BuildableId.Of("back"), VehicleKind.Locomotive, FacesBackwards: true),
-                    ],
-                    [BuildableId.Of("north identifier"), BuildableId.Of("south identifier")]),
-            ],
-        };
-        return SnapshotDocument.FromJson((Document with { Rails = SavedRailLayout.From(rails) }).ToJson());
-    }
-
     private static SnapshotDocument WithPassingLane()
     {
         PointInMetres dockedTravellingEast = new(-1, 0, 0);
@@ -397,43 +279,6 @@ public class RailsTests
                     [.. Enumerable.Range(0, 4).Select(place => new Vehicle(BuildableId.Of($"vehicle {place}"), place == 0 ? VehicleKind.Locomotive : VehicleKind.FreightWagon, FacesBackwards: false))],
                     [BuildableId.Of("a identifier"), BuildableId.Of("b identifier")]),
             ],
-        };
-        return SnapshotDocument.FromJson((Document with { Rails = SavedRailLayout.From(rails) }).ToJson());
-    }
-
-    private static SnapshotDocument WithSwitchAndBufferStop()
-    {
-        SavedRails rails = new(
-            [Straight("main", 0, 50), Straight("left", 50, 150), Branching("right", 50, 120, 30)],
-            [
-                new TrackJoin(new TrackEnd(BuildableId.Of("main"), 1), new TrackEnd(BuildableId.Of("left"), 0)),
-                new TrackJoin(new TrackEnd(BuildableId.Of("main"), 1), new TrackEnd(BuildableId.Of("right"), 0)),
-            ])
-        {
-            BufferStops = [new BufferStop(BuildableId.Of("stop"), new TrackEnd(BuildableId.Of("left"), 1))],
-        };
-        return SnapshotDocument.FromJson((Document with { Rails = SavedRailLayout.From(rails) }).ToJson());
-    }
-
-    private static SavedTrack Branching(string id, double fromMetres, double toMetres, double asideMetres)
-    {
-        SavedPosition along = new((toMetres - fromMetres) * 100, asideMetres * 100, 0);
-        return new SavedTrack(BuildableId.Of(id), [new(new(fromMetres * 100, 0, 0), along, along), new(new(toMetres * 100, asideMetres * 100, 0), along, along)]);
-    }
-
-    private static SavedTrack Straight(string id, double fromMetres, double toMetres)
-    {
-        SavedPosition along = new((toMetres - fromMetres) * 100, 0, 0);
-        return new SavedTrack(BuildableId.Of(id), [new(new(fromMetres * 100, 0, 0), along, along), new(new(toMetres * 100, 0, 0), along, along)]);
-    }
-
-    private static SnapshotDocument WithSignal(SignalKind kind, bool twoWay = false)
-    {
-        TrackEnd approach = new(BuildableId.Of("approach"), 1);
-        TrackEnd beyond = new(BuildableId.Of("beyond"), 0);
-        SavedRails rails = new([Straight("approach", 0, 50), Straight("beyond", 50, 150)], [new TrackJoin(approach, beyond)])
-        {
-            Signals = [new Signal(BuildableId.Of("signal"), kind, [approach], [beyond], twoWay)],
         };
         return SnapshotDocument.FromJson((Document with { Rails = SavedRailLayout.From(rails) }).ToJson());
     }

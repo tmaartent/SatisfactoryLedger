@@ -8,4 +8,5 @@ internal sealed record WorldMapResponse(
     IReadOnlyList<MapConveyor> Conveyors,
     IReadOnlyList<MapBuilding> Logistics,
     IReadOnlyList<MapBuilding> Consumers,
-    IReadOnlyList<FootprintDocument> Footprints);
+    IReadOnlyList<FootprintDocument> Footprints,
+    MapRails Rails);
