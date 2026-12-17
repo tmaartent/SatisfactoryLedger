@@ -157,7 +157,7 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
     return rails ? { state: 'ready', tracks: rails.tracks } : { state: 'pending' };
   });
   const inView = computed(() => railsInArea(view.shapes() ?? noRails, view.area()));
-  const looks = computed(() => trackLooks(inView().tracks, blocks()));
+  const looks = computed(() => trackLooks(view.shapes()?.tracks ?? [], blocks()));
   const designRisks = resource({
     params: view.snapshot,
     loader: ({ params, abortSignal }) =>
@@ -325,8 +325,7 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
     }),
     picked: computed(() => {
       const piece = pickedPiece();
-      const networks = Math.max(0, ...(view.shapes()?.tracks ?? []).map((t) => t.railNetwork + 1));
-      return piece && described(piece, inView(), networks, looks(), signalsInError());
+      return piece && described(piece, inView(), looks(), signalsInError());
     }),
     hitBy: (press) => {
       drawing.group.updateMatrixWorld(true);
@@ -402,7 +401,6 @@ const signalNames = { block: 'Block signal', path: 'Path signal' };
 function described(
   piece: PieceRef,
   rails: MapRails,
-  networks: number,
   looks: TrackLooks,
   signalsInError: ReadonlySet<string>,
 ): RailPiece | null {
@@ -419,8 +417,7 @@ function described(
           look.block === null
             ? (looks.legend ?? 'In no block')
             : `${look.pathBlock ? 'Path block' : 'Block'} ${look.block + 1}`,
-          `Rail network ${track.railNetwork + 1} of ${networks}` +
-            (track.unused ? ', unused: no train stops on it' : ''),
+          looks.network(track.id).text,
         ],
       };
     }
