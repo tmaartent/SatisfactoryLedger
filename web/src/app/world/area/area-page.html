@@ -362,10 +362,18 @@
       @if (headLift(conveyor.headLift); as text) {
         <p>{{ text }}</p>
       }
+    } @else if (rails.picked(); as piece) {
+      <h2 class="rail-piece">{{ piece.title }}</h2>
+      @if (piece.status; as status) {
+        <p class="status bottleneck">{{ status }}</p>
+      }
+      @for (line of piece.lines; track $index) {
+        <p>{{ line }}</p>
+      }
     } @else {
       <p class="muted">
         Click a machine to see its recipe, what it holds, and why it runs as it does; a belt, pipe
-        or lift to see what's on it.
+        or lift to see what's on it; a rail piece to see what it is.
       </p>
     }
   </div>

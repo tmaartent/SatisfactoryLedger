@@ -1,7 +1,7 @@
-import { Page } from '@playwright/test';
+import { Locator, Page } from '@playwright/test';
 
 import { rails } from './api';
-import { evidence, expect, pages, test, whole } from './test';
+import { evidence, expect, pages, tabLiesOverPage, test, whole } from './test';
 
 const ColourTolerance = 12;
 
@@ -13,8 +13,23 @@ const litGreenBlock = [107, 195, 111];
 
 const litStation = [255, 117, 70];
 
+interface Lit {
+  count: number;
+  inside: { x: number; y: number } | null;
+}
+
 async function litPixels(page: Page, colour: number[]): Promise<number> {
-  const shot = (await page.locator('.stage canvas').screenshot()).toString('base64');
+  return (await lit(page, colour)).count;
+}
+
+async function press(page: Page, colour: number[]): Promise<void> {
+  const { inside } = await lit(page, colour, [page.locator('.stage > :not(canvas)')]);
+  expect(inside).not.toBeNull();
+  await page.locator('.stage canvas').click({ position: inside! });
+}
+
+async function lit(page: Page, colour: number[], mask: Locator[] = []): Promise<Lit> {
+  const shot = (await page.locator('.stage canvas').screenshot({ mask })).toString('base64');
   return page.evaluate(
     async ({ shot, colour: [red, green, blue], tolerance }) => {
       const image = new Image();
@@ -27,16 +42,33 @@ async function litPixels(page: Page, colour: number[]): Promise<number> {
       const context = canvas.getContext('2d')!;
       context.drawImage(image, 0, 0);
       const { data } = context.getImageData(0, 0, image.width, image.height);
-      let lit = 0;
-      for (let at = 0; at < data.length; at += 4) {
-        const apart = Math.max(
-          Math.abs(data[at] - red),
-          Math.abs(data[at + 1] - green),
-          Math.abs(data[at + 2] - blue),
+      const litAt = (x: number, y: number) => {
+        const at = (y * image.width + x) * 4;
+        return (
+          Math.max(
+            Math.abs(data[at] - red),
+            Math.abs(data[at + 1] - green),
+            Math.abs(data[at + 2] - blue),
+          ) <= tolerance
         );
-        if (apart <= tolerance) lit++;
-      }
-      return lit;
+      };
+      let count = 0;
+      let inside: { x: number; y: number } | null = null;
+      for (let y = 0; y < image.height; y++)
+        for (let x = 0; x < image.width; x++) {
+          if (!litAt(x, y)) continue;
+          count++;
+          const around = [-2, 0, 2].flatMap((dy) => [-2, 0, 2].map((dx) => [x + dx, y + dy]));
+          if (
+            !inside &&
+            around.every(
+              ([ax, ay]) => ax >= 0 && ay >= 0 && ax < image.width && ay < image.height,
+            ) &&
+            around.every(([ax, ay]) => litAt(ax, ay))
+          )
+            inside = { x: x / devicePixelRatio, y: y / devicePixelRatio };
+        }
+      return { count, inside };
     },
     { shot, colour, tolerance: ColourTolerance },
   );
@@ -45,7 +77,7 @@ async function litPixels(page: Page, colour: number[]): Promise<number> {
 test.describe('the rails in the 3D view of an area (ADR-0024)', () => {
   const railWorldsRails = new RegExp(`/api/v1/world/snapshots/${rails}/(rails|rail-design-risks)$`);
 
-  test('draws the tracks, signals and stations in the area at once in the neutral rail colour while the blocks are worked out, then colours the tracks by block without turning the view', async ({
+  test('draws the tracks, signals and stations in the area at once in the neutral rail colour while the blocks are worked out, then colours the tracks by block without turning the view; a pressed rail piece shows in the Info panel and is never chosen for a factory', async ({
     page,
   }) => {
     let ready = false;
@@ -63,7 +95,12 @@ test.describe('the rails in the 3D view of an area (ADR-0024)', () => {
     expect(await litPixels(page, litBlueBlock)).toBe(0);
     const stations = await litPixels(page, litStation);
     expect(stations).toBeGreaterThan(100);
-    await evidence(page, 'rails-in-3d-neutral', page.locator('.stage'));
+    await evidence(
+      page,
+      'rails-in-3d-neutral',
+      page.locator('.stage'),
+      legend.locator('.rail-key').first(),
+    );
 
     ready = true;
     await expect(legend).toContainText('Tracks by block', { timeout: 10_000 });
@@ -71,6 +108,31 @@ test.describe('the rails in the 3D view of an area (ADR-0024)', () => {
     await expect.poll(() => litPixels(page, litBlueBlock)).toBeGreaterThan(100);
     expect(await litPixels(page, litGreenBlock)).toBeGreaterThan(100);
     expect(Math.abs((await litPixels(page, litStation)) - stations)).toBeLessThan(stations / 50);
-    await evidence(page, 'rails-in-3d-by-block', page.locator('.stage'));
+    await evidence(
+      page,
+      'rails-in-3d-by-block',
+      page.locator('.stage'),
+      legend.locator('.rail-key').first(),
+    );
+
+    const info = page.locator('app-sidebar section.tab');
+    const infoButton = page.locator('app-sidebar nav.rail button[aria-label="Info"]');
+    await press(page, litBlueBlock);
+    await expect(info.locator('h2.rail-piece')).toHaveText('Track');
+    await expect(info).toContainText(/\d+ m long/);
+    await expect(info).toContainText(/Block \d+/);
+    await expect(info).toContainText(/Rail network \d+ of \d+/);
+    await evidence(page, 'rail-piece-info', info.locator('h2.rail-piece'));
+    if (tabLiesOverPage(page)) await infoButton.click();
+
+    await press(page, litStation);
+    await expect(info.locator('h2.rail-piece')).toHaveText('Train station');
+    await expect(info).toContainText('Platforms in their row');
+    if (tabLiesOverPage(page)) await infoButton.click();
+
+    await page.getByRole('button', { name: 'Define a factory' }).click();
+    await press(page, litStation);
+    await expect(infoButton).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('section.factory')).toContainText('0 machines chosen');
   });
 });

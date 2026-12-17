@@ -308,3 +308,103 @@ describe('framing the rails', () => {
     expect(box.min.y).toBeCloseTo(10);
   });
 });
+
+const pressFromAbove = (x: number, z = 0) => ({
+  hits: (among: readonly THREE.Object3D[]) =>
+    new THREE.Raycaster(new THREE.Vector3(x, 100, z), new THREE.Vector3(0, -1, 0)).intersectObjects(
+      [...among],
+      false,
+    ),
+});
+
+describe('pressing a rail piece', () => {
+  it("shows a track's rail network, that its block is being worked out, and its length", () => {
+    const { rails } = inScene({ rails: stillWorkingOut() });
+    TestBed.tick();
+    rails.hitBy(pressFromAbove(-70))!.pick();
+    expect(rails.picked()).toEqual({
+      title: 'Track',
+      status: null,
+      lines: ['50 m long', 'Blocks: being worked out', 'Rail network 1 of 1'],
+    });
+  });
+
+  it("shows a picked track's block once the blocks arrive", async () => {
+    let answer: (rails: RailsResponse) => void = () => undefined;
+    const { rails, settled } = inScene({
+      rails: new Promise<RailsResponse>((resolve) => (answer = resolve)),
+    });
+    TestBed.tick();
+    rails.hitBy(pressFromAbove(0))!.pick();
+    answer(blocksOf);
+    await settled();
+    expect(rails.picked()?.lines).toEqual(['70 m long', 'Path block 2', 'Rail network 1 of 1']);
+  });
+
+  it('says a track lies on an unused rail network', async () => {
+    const shapes = { ...aLine, tracks: [track('main', 0, 50), track('abandoned', 50, 120, true)] };
+    const { rails, settled } = inScene({ shapes });
+    await settled();
+    rails.hitBy(pressFromAbove(0))!.pick();
+    expect(rails.picked()?.lines[2]).toBe('Rail network 2 of 2, unused: no train stops on it');
+  });
+
+  it("shows a signal's kind and that it's not in error", async () => {
+    const { rails, settled } = inScene();
+    await settled();
+    rails.hitBy(pressFromAbove(-45, 2.5))!.pick();
+    expect(rails.picked()).toEqual({
+      title: 'Block signal',
+      status: null,
+      lines: ['Not in error'],
+    });
+  });
+
+  it('shows a signal in error', async () => {
+    const { rails, settled } = inScene({ designRisks: inError(['entry'], false) });
+    await settled();
+    rails.hitBy(pressFromAbove(-45, 2.5))!.pick();
+    expect(rails.picked()).toEqual({ title: 'Block signal', status: 'In error', lines: [] });
+  });
+
+  it('shows what a buffer stop closes, over the track it stands on', async () => {
+    const { rails, settled } = inScene();
+    await settled();
+    rails.hitBy(pressFromAbove(25))!.pick();
+    expect(rails.picked()).toEqual({
+      title: 'Buffer stop',
+      status: null,
+      lines: ['Closes this track end'],
+    });
+  });
+
+  it("shows a train station's name and platforms, also from its empty platform", async () => {
+    const { rails, settled } = inScene();
+    await settled();
+    const station = {
+      title: 'Train station',
+      status: null,
+      lines: ['Goes', 'Platforms in their row: freight, empty'],
+    };
+    rails.hitBy(pressFromAbove(-90))!.pick();
+    expect(rails.picked()).toEqual(station);
+    rails.letGo();
+    expect(rails.picked()).toBeNull();
+    rails.hitBy(pressFromAbove(-55))!.pick();
+    expect(rails.picked()).toEqual(station);
+  });
+
+  it('says how far the piece lies, so the page can tell it from a building in front', async () => {
+    const { rails, settled } = inScene();
+    await settled();
+    expect(rails.hitBy(pressFromAbove(-70))!.metresFromCamera).toBeCloseTo(100 - 10.05);
+  });
+
+  it('hits nothing beside the rails, or where the clip planes cut them away', async () => {
+    const { rails, clips, settled } = inScene();
+    await settled();
+    expect(rails.hitBy(pressFromAbove(-70, 30))).toBeNull();
+    clips[0].constant = 5;
+    expect(rails.hitBy(pressFromAbove(-70))).toBeNull();
+  });
+});
