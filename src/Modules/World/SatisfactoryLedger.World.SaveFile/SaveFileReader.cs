@@ -271,7 +271,7 @@ public static class SaveFileReader
                         break;
                     }
 
-                    row.Add(new Platform(BuildableId.Of(owner), kind, BuildableId.Of(track), FacingOf(platform)));
+                    row.Add(new Platform(BuildableId.Of(owner), kind, BuildableId.Of(track), FacingOf(platform)) { ClassName = ShortName(platform.TypePath) });
                     string arrivedAt = next;
                     next = PlatformConnectionsOf(platform).Where(connection => connection != arrivedAt).Select(ConnectedTo).FirstOrDefault();
                 }
@@ -293,6 +293,7 @@ public static class SaveFileReader
                     return new TrainStation(BuildableId.Of(path), named?.Name ?? "", BuildableId.Of(station.Track!), FacingOf(station.Actor), RowOf(station.Actor))
                     {
                         Identifier = named is { } identifier ? BuildableId.Of(identifier.Identifier) : null,
+                        ClassName = ShortName(station.Actor.TypePath),
                     };
                 }),
         ];

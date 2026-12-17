@@ -11,14 +11,17 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 import { BufferStopResponse } from '../../api/models/buffer-stop-response';
+import { FootprintDocument } from '../../api/models/footprint-document';
 import { MapRails } from '../../api/models/map-rails';
 import { MapTrack } from '../../api/models/map-track';
+import { RailBuildingResponse } from '../../api/models/rail-building-response';
 import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
 import { SignalResponse } from '../../api/models/signal-response';
 import { TrackPosition } from '../../api/models/track-position';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { TrainStandingResponse } from '../../api/models/train-standing-response';
+import { Position } from '../../shared/display';
 import { loaded } from '../../shared/loaded';
 import { railAnalysis, trainChoice } from '../rails/rail-analysis';
 import { TrackLooks, trackKeyColours, trackLooks } from '../rails/track-looks';
@@ -39,12 +42,14 @@ import {
 import { disposeGeometry, Press, ScreenPoint, Stage } from '../stage/stage';
 import {
   Area,
+  buildingBoxes,
   inArea,
   inCentimetres,
   sampleCurve3d,
   toScene,
   UnconnectedToFactoryOpacity,
 } from './area-model';
+import { boxGeometry } from './box-geometry';
 import { pieceAt, pieceStarts } from './merged-pieces';
 import { curveInCentimetres, railsInArea, trainsInArea } from './rails-in-area';
 import { RailChoice } from './see-in-3d';
@@ -94,6 +99,7 @@ export interface RailsInTheScene {
 export interface RailsView {
   snapshot: () => { id: string } | undefined;
   shapes: () => MapRails | undefined;
+  footprints: () => FootprintDocument[] | undefined;
   area: () => Area;
   factoryView: () => boolean;
   openTab: () => string | undefined;
@@ -160,7 +166,7 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
   const pickedPiece = signal<PieceRef | null>(null);
 
   const place = () => {
-    drawing.place(inView(), middleOf(view.area()), view.factoryView());
+    drawing.place(inView(), view.footprints() ?? [], middleOf(view.area()), view.factoryView());
     untracked(() => drawing.colour(looks(), signalsInError()));
   };
   effect(place);
@@ -584,11 +590,27 @@ class RailDrawing {
     return material;
   }
 
-  place(rails: MapRails, middle: { x: number; y: number }, faded: boolean): void {
+  place(
+    rails: MapRails,
+    footprints: FootprintDocument[],
+    middle: { x: number; y: number },
+    faded: boolean,
+  ): void {
     this.clear();
     this.faded = faded;
     const at = (position: TrackPosition) =>
       new THREE.Vector3(...toScene(inCentimetres(position), middle));
+    const footprintOf = new Map(footprints.map((footprint) => [footprint.id, footprint]));
+    const stationPiece = (
+      name: string,
+      userData: Record<string, unknown>,
+      piece: { from: TrackPosition; to: TrackPosition; building: RailBuildingResponse | null },
+      slabHeight: number,
+      colour: string,
+    ) =>
+      piece.building && footprintOf.has(piece.building.className)
+        ? this.building(name, userData, piece.building, footprintOf, colour, middle)
+        : this.slab(name, userData, piece, slabHeight, colour, at);
     this.ribbons = new Map(
       rails.tracks.map((track) => {
         const points = pointsOf(track, middle);
@@ -607,17 +629,16 @@ class RailDrawing {
       ...signals.map((signal) => signal.group),
       ...rails.bufferStops.map((stop) => this.bufferStop(stop, at)),
       ...rails.stations.flatMap((station) => [
-        this.slab('station', { station }, station, StationHeight, markerColours.station, at),
+        stationPiece('station', { station }, station, StationHeight, markerColours.station),
         ...station.platforms
           .filter((platform) => platform.kind === 'empty')
           .map((platform) =>
-            this.slab(
+            stationPiece(
               'platform',
               { platform, station },
               platform,
               PlatformHeight,
               markerColours.empty,
-              at,
             ),
           ),
       ]),
@@ -715,6 +736,24 @@ class RailDrawing {
     mesh.name = 'buffer-stop';
     mesh.userData = { bufferStop: stop };
     mesh.position.copy(at(stop.at));
+    return mesh;
+  }
+
+  private building(
+    name: string,
+    userData: Record<string, unknown>,
+    building: RailBuildingResponse,
+    footprints: ReadonlyMap<string, FootprintDocument>,
+    colour: string,
+    middle: { x: number; y: number },
+  ): THREE.Mesh {
+    const at = (position: Position) => new THREE.Vector3(...toScene(position, middle));
+    const mesh = new THREE.Mesh(
+      mergeGeometries(buildingBoxes(building, footprints).map((box) => boxGeometry(box, at))),
+      this.material(colour),
+    );
+    mesh.name = name;
+    mesh.userData = userData;
     return mesh;
   }
 

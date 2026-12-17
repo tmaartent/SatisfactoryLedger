@@ -43,6 +43,16 @@ async function openLegend(page: Page): Promise<void> {
   await expect(page.locator('.status-legend .entries')).toBeVisible();
 }
 
+async function litWithLegendFolded(page: Page, colour: number[]): Promise<number> {
+  if (!phone(page)) return litPixels(page, colour);
+  const toggle = page.locator('.status-legend .legend-toggle');
+  await toggle.click();
+  await expect(page.locator('.status-legend .entries')).toBeHidden();
+  const count = await litPixels(page, colour);
+  await openLegend(page);
+  return count;
+}
+
 async function press(page: Page, colour: number[]): Promise<void> {
   const { inside } = await lit(page, colour, [page.locator('.stage > :not(canvas)')]);
   expect(inside).not.toBeNull();
@@ -156,7 +166,7 @@ test.describe('the rails in the 3D view of an area (ADR-0024)', () => {
     await expect(legend).toContainText('Signal in error');
     await expect.poll(() => litPixels(page, litNeutralTrack)).toBeGreaterThan(300);
     expect(await litPixels(page, litBlueBlock)).toBe(0);
-    const stations = await litPixels(page, litStation);
+    const stations = await litWithLegendFolded(page, litStation);
     expect(stations).toBeGreaterThan(100);
     await evidence(
       page,
@@ -170,7 +180,9 @@ test.describe('the rails in the 3D view of an area (ADR-0024)', () => {
     await expect(legend).not.toContainText('Blocks: being worked out');
     await expect.poll(() => litPixels(page, litBlueBlock)).toBeGreaterThan(100);
     expect(await litPixels(page, litGreenBlock)).toBeGreaterThan(100);
-    expect(Math.abs((await litPixels(page, litStation)) - stations)).toBeLessThan(stations / 50);
+    expect(Math.abs((await litWithLegendFolded(page, litStation)) - stations)).toBeLessThan(
+      stations / 50,
+    );
     await evidence(
       page,
       'rails-in-3d-by-block',

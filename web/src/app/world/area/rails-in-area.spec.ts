@@ -31,15 +31,25 @@ const rails: MapRails = {
     { id: 'out', at: at(300), towards: at(1) },
   ],
   stations: [
-    { id: 'starts-inside', name: 'A', from: at(80), to: at(120), platforms: [] },
-    { id: 'ends-inside', name: 'B', from: at(-20), to: at(20), platforms: [] },
-    { id: 'outside', name: 'C', from: at(200), to: at(240), platforms: [] },
+    { id: 'starts-inside', name: 'A', from: at(80), to: at(120), platforms: [], building: null },
+    { id: 'ends-inside', name: 'B', from: at(-20), to: at(20), platforms: [], building: null },
+    { id: 'outside', name: 'C', from: at(200), to: at(240), platforms: [], building: null },
     {
       id: 'platforms-reach-in',
       name: 'D',
       from: at(-60),
       to: at(-40),
-      platforms: [{ id: 'empty', kind: 'empty', from: at(-40), to: at(20), turnedRound: false }],
+      building: null,
+      platforms: [
+        {
+          id: 'empty',
+          kind: 'empty',
+          from: at(-40),
+          to: at(20),
+          turnedRound: false,
+          building: null,
+        },
+      ],
     },
   ],
 };

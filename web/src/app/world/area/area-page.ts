@@ -374,6 +374,7 @@ export class AreaPage {
   protected readonly rails = railsInTheScene({
     snapshot: () => ({ id: this.id() }),
     shapes: () => loaded(this.world)?.rails,
+    footprints: () => loaded(this.world)?.footprints,
     area: this.area,
     factoryView: () => this.factory() !== undefined,
     openTab: () => this.sidebar.current()?.key,

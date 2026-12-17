@@ -4288,7 +4288,8 @@
           "kind",
           "from",
           "to",
-          "turnedRound"
+          "turnedRound",
+          "building"
         ],
         "type": "object",
         "properties": {
@@ -4306,6 +4307,16 @@
           },
           "turnedRound": {
             "type": "boolean"
+          },
+          "building": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RailBuildingResponse"
+              }
+            ]
           }
         }
       },
@@ -4414,6 +4425,26 @@
           "normal",
           "pure"
         ]
+      },
+      "RailBuildingResponse": {
+        "required": [
+          "className",
+          "position",
+          "yaw"
+        ],
+        "type": "object",
+        "properties": {
+          "className": {
+            "type": "string"
+          },
+          "position": {
+            "$ref": "#/components/schemas/PositionDocument"
+          },
+          "yaw": {
+            "type": "number",
+            "format": "double"
+          }
+        }
       },
       "RailDesignRiskKind": {
         "enum": [
@@ -5023,7 +5054,8 @@
           "name",
           "from",
           "to",
-          "platforms"
+          "platforms",
+          "building"
         ],
         "type": "object",
         "properties": {
@@ -5044,6 +5076,16 @@
             "items": {
               "$ref": "#/components/schemas/PlatformResponse"
             }
+          },
+          "building": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RailBuildingResponse"
+              }
+            ]
           }
         }
       },

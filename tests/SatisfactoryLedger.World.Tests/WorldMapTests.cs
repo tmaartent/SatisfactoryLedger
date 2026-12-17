@@ -229,6 +229,54 @@ public class WorldMapTests
     }
 
     [Fact]
+    public void A_train_station_is_on_the_map_as_a_building_of_its_class_standing_on_the_middle_of_its_track()
+    {
+        StationResponse station = Assert.Single(Map.Rails.Stations);
+
+        Assert.Equal(("Build_TrainStation_C", 257500, -190800, 4100, 180), (
+            station.Building!.ClassName,
+            Math.Round(station.Building.Position.X),
+            Math.Round(station.Building.Position.Y),
+            Math.Round(station.Building.Position.Z),
+            station.Building.Yaw));
+    }
+
+    [Fact]
+    public void A_platform_is_on_the_map_as_a_building_placed_and_turned_as_the_save_has_it()
+    {
+        List<MapBuilding> buildings = [
+            .. Map.Providers.Select(provider => new MapBuilding(provider.Id, provider.ClassName, provider.Position, provider.Yaw, null, false)),
+            .. Map.Consumers,
+        ];
+
+        Assert.All(Assert.Single(Map.Rails.Stations).Platforms, platform =>
+        {
+            MapBuilding saved = Assert.Single(buildings, building => building.Id == platform.Id);
+            Assert.Equal((saved.ClassName, saved.Yaw), (platform.Building!.ClassName, platform.Building.Yaw));
+            Assert.Equal(saved.Position.X, platform.Building.Position.X, 1);
+            Assert.Equal(saved.Position.Y, platform.Building.Position.Y, 1);
+            Assert.Equal(saved.Position.Z, platform.Building.Position.Z, 1);
+        });
+    }
+
+    [Fact]
+    public void The_map_has_the_footprint_of_a_train_stations_class()
+    {
+        Assert.Contains(Map.Footprints, footprint => footprint.Id == "Build_TrainStation_C");
+    }
+
+    [Fact]
+    public void A_train_station_read_before_its_class_was_is_on_the_map_without_a_building()
+    {
+        WorldMapResponse map = MapOf(Document with
+        {
+            Rails = Document.Rails! with { Stations = [.. Document.Rails.Stations!.Select(station => station with { ClassName = null })] },
+        });
+
+        Assert.Null(Assert.Single(map.Rails.Stations).Building);
+    }
+
+    [Fact]
     public void A_snapshot_of_rails_read_before_stations_were_has_no_stations_on_the_map()
     {
         WorldMapResponse map = MapOf(Document with { Rails = Document.Rails! with { Stations = null, BufferStops = null } });
