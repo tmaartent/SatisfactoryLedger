@@ -23,4 +23,4 @@ Anything that surprises someone coming from Java or TypeScript, and every new te
 
 ## The architecture review
 
-`/improve-codebase-architecture` runs every ten step logs, or sooner when one concept spreads over more than three files. It starts from the *Shortcuts* of the step logs written since the last review. Its cards go into `docs/architecture/reviews/<date>.md`; the step that does a card updates its **Status:** line (its step log, branch: GitHub links the branch to its PR).
+`/improve-codebase-architecture` runs every ten step logs, or sooner when one concept spreads over more than three files. It starts from the *Shortcuts* of the step logs written since the last review (`git log --diff-filter=A --name-only --format= <the newest review's commit>..HEAD -- docs/guide/log`). Its cards go into `docs/architecture/reviews/<date>.md`; the step that does a card updates its **Status:** line (its step log, branch: GitHub links the branch to its PR).

@@ -19,11 +19,12 @@ Work follows the `mattpocock-skills` plugin: `grill-with-docs → to-spec → to
 A feature deepens the module that owns its concept, not a shallow one beside it. This section wins over the plugin's skills.
 
 - **`/to-spec`:** *Implementation Decisions* name, for each concept the feature touches, the module that owns it (one that exists, or a new one), its interface, and what that interface hides from its callers. The seams the owner confirms are those interfaces.
-- **`/to-tickets`:** the tickets that extend one module form a chain, each blocked by the one before, so one implementer at a time grows it. The last ticket, blocked by all the others, deepens what the spec touched: it starts from the *Shortcuts* in the spec's step logs, then applies the `codebase-design` vocabulary to the spec's diff against `origin/main`; its step log says per shortcut whether it was done or carded. A card that doesn't fit the spec goes into the next architecture review.
+- **`/to-tickets`:** the tickets that extend one module form a chain, each blocked by the one before, so one implementer at a time grows it. The last ticket, blocked by all the others, deepens what the spec touched: it starts from the *Shortcuts* in the spec's step logs (`git diff --name-only origin/main -- docs/guide/log`), then applies the `codebase-design` vocabulary to the spec's diff against `origin/main`; its step log says per shortcut whether it was done or carded. A card that doesn't fit the spec goes into the next architecture review.
 - **Review:** the depth rules are in `CODING_STANDARDS.md`, *Modules*.
 
 ## Conventions
 
+- **The code is the source of truth.** Step logs, architecture reviews and closed issues are history: they say what was true when written. A fact about the code is checked in the code before it's used. Searches skip the step logs (`.ignore`); a step reads one by its path.
 - Architecture: modular monolith, see `docs/architecture/overview.md` and the ADRs in `docs/adr/`.
 - Commits: Conventional Commits, no AI co-author lines. Pull requests: no AI attribution in the description (no "Generated with Claude Code" line, no Claude session link).
 
