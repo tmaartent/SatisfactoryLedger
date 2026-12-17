@@ -2,7 +2,7 @@ import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { MapConveyor } from '../../api/models/map-conveyor';
 import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
-import { areaAroundPlace, choiceFrom, linkTo } from './see-in-3d';
+import { choiceFrom, linkTo } from './see-in-3d';
 
 const junction: RailDesignRiskResponse = {
   kind: 'junctionGuardedByBlockSignals',
@@ -66,11 +66,15 @@ const query = (link: { query: Record<string, string> }) =>
 
 describe('the area See in 3D opens around a place', () => {
   it('reaches 30 m past the place on every side, in centimetres, at every height', () => {
-    expect(areaAroundPlace({ x: 3047.2, y: -1576.4, z: 54.5 })).toEqual({
-      x0: 301720,
-      y0: -160640,
-      x1: 307720,
-      y1: -154640,
+    const link = linkTo({ snapshot: 's1', railDesignRisk: junction });
+
+    expect(link?.query).toEqual({
+      x0: '301720',
+      y0: '-160640',
+      x1: '307720',
+      y1: '-154640',
+      railDesign: junction.kind,
+      at: junction.sitsAt,
     });
   });
 });
