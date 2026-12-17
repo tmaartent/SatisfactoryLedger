@@ -35,7 +35,7 @@
             <button
               type="button"
               [attr.aria-pressed]="picked() === risk"
-              (click)="picked.set(risk)"
+              (click)="picked.set(picked() === risk ? null : risk)"
             >
               <strong>{{ place(risk) }}</strong>
               @if (risk.unused) {

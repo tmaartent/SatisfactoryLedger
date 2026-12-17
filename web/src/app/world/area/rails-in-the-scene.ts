@@ -1,4 +1,13 @@
-import { computed, effect, inject, resource, signal, Signal, untracked } from '@angular/core';
+import {
+  computed,
+  effect,
+  inject,
+  resource,
+  signal,
+  Signal,
+  untracked,
+  WritableSignal,
+} from '@angular/core';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -8,16 +17,24 @@ import { getRails } from '../../api/fn/world/get-rails';
 import { BufferStopResponse } from '../../api/models/buffer-stop-response';
 import { MapRails } from '../../api/models/map-rails';
 import { MapTrack } from '../../api/models/map-track';
+import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
+import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
 import { SignalResponse } from '../../api/models/signal-response';
 import { TrackPosition } from '../../api/models/track-position';
 import { loaded } from '../../shared/loaded';
 import { problemMessage, whenAnalysed } from '../../shared/problem';
 import { Blocks, TrackLooks, trackKeyColours, trackLooks } from '../rails/track-looks';
 import { markerColours, signalColours } from '../rails/rail-layer';
-import { railDesignListing } from '../rails/rail-design-listing';
+import {
+  railDesignChoice,
+  RailDesignDetails,
+  railDesignDetails,
+  railDesignListing,
+} from '../rails/rail-design-listing';
 import { disposeGeometry, Press, Stage } from '../stage/stage';
 import {
   Area,
+  inArea,
   inCentimetres,
   sampleCurve3d,
   toScene,
@@ -45,6 +62,11 @@ export interface RailHit {
 
 export interface RailsInTheScene {
   readonly key: Signal<RailKey | null>;
+  readonly designReport: Signal<RailDesignRisksResponse | undefined>;
+  readonly designRisksFailed: Signal<string | null>;
+  readonly showUnusedDesignRisks: WritableSignal<boolean>;
+  readonly pickedDesignRisk: WritableSignal<RailDesignRiskResponse | null>;
+  readonly chosenDesignRisk: Signal<RailDesignDetails | null>;
   readonly picked: Signal<RailPiece | null>;
   hitBy(press: Pick<Press, 'hits'>): RailHit | null;
   letGo(): void;
@@ -58,8 +80,12 @@ export interface RailsView {
   shapes: () => MapRails | undefined;
   area: () => Area;
   factoryView: () => boolean;
+  openTab: () => string | undefined;
+  frame: (box: THREE.Box3) => void;
   clips: THREE.Plane[];
 }
+
+const RailDesignTab = 'rail-design';
 
 const TrackWidth = 3;
 const TrackLift = 0.05;
@@ -74,6 +100,13 @@ const StationHeight = 3;
 const PlatformHeight = 2;
 const SlabDepth = 7;
 const SlabLift = 0.3;
+const PickedRiskColour = '#ffeb3b';
+const PickedRiskRenderOrder = 10;
+const PickedTrackWidth = 4.5;
+const PickedTrackLift = 0.3;
+const PickedSignalRadius = 1.2;
+const PickedRingRadius = 6;
+const PickedRingLift = 0.5;
 
 const noRails: MapRails = { tracks: [], signals: [], bufferStops: [], stations: [] };
 
@@ -97,10 +130,26 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
     loader: ({ params, abortSignal }) =>
       whenAnalysed(() => api.invoke$Response(getRailDesignRisks, params), abortSignal),
   });
+  const designReport = computed(() => {
+    const report = loaded(designRisks);
+    const area = view.area();
+    return (
+      report && {
+        ...report,
+        risks: report.risks.filter(
+          (risk) => risk.position !== null && inArea(inCentimetres(risk.position), area),
+        ),
+      }
+    );
+  });
+  const designChoice = railDesignChoice(designReport);
   const signalsInError = computed(() => {
     const report = loaded(designRisks);
+    const showUnused = designChoice.showUnused();
     return new Set(
-      report ? railDesignListing(report, false).listed.flatMap((risk) => risk.signalsInError) : [],
+      report
+        ? railDesignListing(report, showUnused).listed.flatMap((risk) => risk.signalsInError)
+        : [],
     );
   });
   const drawing = new RailDrawing(view.clips);
@@ -112,8 +161,27 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
   };
   effect(place);
   effect(() => drawing.colour(looks(), signalsInError()));
+  let framed: RailDesignRiskResponse | null = null;
+  effect(() => {
+    const risk = view.openTab() === RailDesignTab ? designChoice.picked() : null;
+    const bounds = drawing.highlight(view.shapes() ?? noRails, risk, middleOf(view.area()));
+    if (risk && bounds && risk !== framed) untracked(() => view.frame(bounds));
+    framed = bounds ? risk : null;
+  });
 
   return {
+    designReport,
+    designRisksFailed: computed(() => {
+      const error = designRisks.error();
+      return error ? problemMessage(error) : null;
+    }),
+    showUnusedDesignRisks: designChoice.showUnused,
+    pickedDesignRisk: designChoice.picked,
+    chosenDesignRisk: computed(() => {
+      const report = designReport();
+      const risk = designChoice.picked();
+      return report && risk ? railDesignDetails(report, risk) : null;
+    }),
     key: computed(() => {
       if (inView().tracks.length === 0) return null;
       const legend = looks().legend;
@@ -235,13 +303,62 @@ class RailDrawing {
   readonly group = Object.assign(new THREE.Group(), { name: 'rails' });
   private readonly tracks = Object.assign(new THREE.Group(), { name: 'tracks' });
   private readonly pieces = Object.assign(new THREE.Group(), { name: 'rail-pieces' });
+  private readonly lit = Object.assign(new THREE.Group(), { name: 'picked-rail-risk' });
+  private readonly litMaterial = new THREE.MeshBasicMaterial({
+    color: PickedRiskColour,
+    side: THREE.DoubleSide,
+    depthTest: false,
+  });
   private readonly materials = new Map<string, THREE.MeshLambertMaterial>();
   private ribbons = new Map<string, { track: THREE.BufferGeometry; mark: THREE.BufferGeometry }>();
   private markers: THREE.Mesh[] = [];
   private faded = false;
 
   constructor(private readonly clips: THREE.Plane[]) {
-    this.group.add(this.tracks, this.pieces);
+    this.group.add(this.tracks, this.pieces, this.lit);
+  }
+
+  highlight(
+    rails: MapRails,
+    risk: Pick<RailDesignRiskResponse, 'tracks' | 'signals' | 'position'> | null,
+    middle: { x: number; y: number },
+  ): THREE.Box3 | null {
+    this.lit.traverse(disposeGeometry);
+    this.lit.clear();
+    if (!risk) return null;
+    const at = (position: TrackPosition) =>
+      new THREE.Vector3(...toScene(inCentimetres(position), middle));
+    const lit = (name: string, geometry: THREE.BufferGeometry, userData = {}) => {
+      const mesh = new THREE.Mesh(geometry, this.litMaterial);
+      Object.assign(mesh, { name, userData, renderOrder: PickedRiskRenderOrder });
+      this.lit.add(mesh);
+      return mesh;
+    };
+    const picked = new Set(risk.tracks);
+    const tracks = rails.tracks.filter((track) => picked.has(track.id));
+    if (tracks.length > 0)
+      lit(
+        'picked-risk',
+        mergeGeometries(
+          tracks.map((track) => ribbon(pointsOf(track, middle), PickedTrackWidth, PickedTrackLift)),
+        ),
+        { tracks: tracks.map((track) => track.id) },
+      );
+    const signals = new Set(risk.signals);
+    for (const signal of rails.signals.filter((signal) => signals.has(signal.id)))
+      lit(
+        'picked-signal',
+        new THREE.SphereGeometry(PickedSignalRadius, 12, 8).translate(0, SignalPostHeight + 0.5, 0),
+        { signal },
+      ).position.copy(footOf(signal, at));
+    if (risk.position)
+      lit(
+        'picked-risk-place',
+        new THREE.TorusGeometry(PickedRingRadius, 0.4, 8, 32).rotateX(Math.PI / 2),
+      ).position.copy(at(risk.position).add(new THREE.Vector3(0, PickedRingLift, 0)));
+    if (this.lit.children.length === 0) return null;
+    this.lit.updateMatrixWorld(true);
+    return new THREE.Box3().setFromObject(this.lit);
   }
 
   place(rails: MapRails, middle: { x: number; y: number }, faded: boolean): void {
@@ -335,6 +452,8 @@ class RailDrawing {
 
   dispose(): void {
     this.clear();
+    this.lit.traverse(disposeGeometry);
+    this.litMaterial.dispose();
     this.materials.forEach((material) => material.dispose());
   }
 
@@ -396,9 +515,7 @@ class RailDrawing {
     at: (position: TrackPosition) => THREE.Vector3,
   ): { group: THREE.Group; marker: THREE.Mesh } {
     const towards = sceneDirection(signal.towards);
-    const foot = at(signal.at).add(
-      new THREE.Vector3(-towards.z, 0, towards.x).normalize().multiplyScalar(SignalBesideTrack),
-    );
+    const foot = footOf(signal, at);
     const post = new THREE.Mesh(
       new THREE.CylinderGeometry(0.15, 0.15, SignalPostHeight).translate(
         0,
@@ -444,6 +561,16 @@ class RailDrawing {
     }
     return material;
   }
+}
+
+function footOf(
+  signal: SignalResponse,
+  at: (position: TrackPosition) => THREE.Vector3,
+): THREE.Vector3 {
+  const towards = sceneDirection(signal.towards);
+  return at(signal.at).add(
+    new THREE.Vector3(-towards.z, 0, towards.x).normalize().multiplyScalar(SignalBesideTrack),
+  );
 }
 
 function sceneDirection({ x, y, z }: TrackPosition): THREE.Vector3 {

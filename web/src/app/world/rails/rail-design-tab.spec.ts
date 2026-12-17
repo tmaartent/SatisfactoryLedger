@@ -166,6 +166,18 @@ describe('the Rail design tab (BR-A26)', () => {
     expect(element.querySelector('li button')?.getAttribute('aria-pressed')).toBe('true');
   });
 
+  it('lets go of a risk picked again', () => {
+    const { fixture, element } = render({ risks: [risk({})], kinds: [deadEnd, notJoined] });
+
+    element.querySelector<HTMLButtonElement>('li button')?.click();
+    fixture.detectChanges();
+    element.querySelector<HTMLButtonElement>('li button')?.click();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.picked()).toBeNull();
+    expect(element.querySelector('li button')?.getAttribute('aria-pressed')).toBe('false');
+  });
+
   it('shows every kind not checked, with why, when the snapshot holds no rails', () => {
     const why = "The snapshot doesn't hold the rails: import the save again to check this.";
     const { element } = render(

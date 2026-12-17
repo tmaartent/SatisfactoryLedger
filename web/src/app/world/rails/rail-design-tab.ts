@@ -3,10 +3,8 @@ import { Component, computed, input, model } from '@angular/core';
 import { RailDesignRiskKind } from '../../api/models/rail-design-risk-kind';
 import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
-import { RailRiskSite } from '../../api/models/rail-risk-site';
 import { numberText } from '../risk-number';
-import { place } from './place';
-import { railDesignListing } from './rail-design-listing';
+import { railDesignListing, railDesignPlace } from './rail-design-listing';
 import { trainName } from './train-name';
 
 export const railDesignColours: Record<RailDesignRiskKind, string> = {
@@ -24,14 +22,6 @@ export const railDesignColours: Record<RailDesignRiskKind, string> = {
   twoWayTrackSplitIntoBlocks: '#f4511e',
   ringOfBlocks: '#00acc1',
   pathSignalWhereABlockSignalWouldDo: '#757575',
-};
-
-const siteTitles: Record<RailRiskSite, string> = {
-  trackEnd: 'Track end',
-  signal: 'Signal',
-  block: 'Block',
-  stretch: 'Stretch',
-  station: 'Train station',
 };
 
 @Component({
@@ -54,7 +44,7 @@ export class RailDesignTab {
   protected readonly numberText = numberText;
 
   protected place(risk: RailDesignRiskResponse): string {
-    return place(siteTitles[risk.site], risk.position);
+    return railDesignPlace(risk);
   }
 
   protected trainNames(risk: RailDesignRiskResponse): string {

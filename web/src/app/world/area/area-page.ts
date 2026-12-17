@@ -71,6 +71,7 @@ import {
 import { disposeGeometry, ScreenPoint, Stage } from '../stage/stage';
 import { designRiskListing, designRiskNames } from '../design-risks/design-risk-list';
 import { PipeDesignTab } from '../design-risks/pipe-design-tab';
+import { RailDesignTab } from '../rails/rail-design-tab';
 import { storedDesignRisks } from '../design-risks/stored-design-risks';
 import { DesignRiskCount } from '../findings-summary';
 import { designRiskHighlights, DesignRiskHighlights } from './design-risk-highlights';
@@ -128,6 +129,7 @@ const FocusedPartMinimumAcrossMetres = 45;
     MatProgressBarModule,
     MatSliderModule,
     PipeDesignTab,
+    RailDesignTab,
     SidebarTab,
   ],
   providers: [ownDraftOrThePages],
@@ -267,6 +269,9 @@ export class AreaPage {
   );
   protected readonly untickedKinds = signal<ReadonlySet<DesignRiskKind>>(new Set());
   private readonly pipeDesignOpen = computed(() => this.sidebar.current()?.key === 'pipe-design');
+  private readonly riskTabOpen = computed(() =>
+    ['pipe-design', 'rail-design'].includes(this.sidebar.current()?.key ?? ''),
+  );
   private readonly partsLit = computed(() =>
     this.pipeDesignOpen() && !this.draft.defining()
       ? this.riskListing().listed.filter((part) => !this.untickedKinds().has(part.kind))
@@ -360,6 +365,8 @@ export class AreaPage {
     shapes: () => loaded(this.world)?.rails,
     area: this.area,
     factoryView: () => this.factory() !== undefined,
+    openTab: () => this.sidebar.current()?.key,
+    frame: (box) => this.stage && this.frameBox(this.stage, box, FocusedPartMinimumAcrossMetres),
     clips: this.clips,
   });
 
@@ -764,7 +771,7 @@ export class AreaPage {
         this.selected.set(null);
         this.selectedConveyor.set(null);
         rail.pick();
-        if (!this.pipeDesignOpen()) this.sidebar.show('info');
+        if (!this.riskTabOpen()) this.sidebar.show('info');
         return;
       }
       this.rails.letGo();
@@ -776,8 +783,7 @@ export class AreaPage {
           ? conveyors[pieceAt(hit.object.userData['starts'], hit.faceIndex)]
           : null,
       );
-      if ((building || this.selectedConveyor()) && !this.pipeDesignOpen())
-        this.sidebar.show('info');
+      if ((building || this.selectedConveyor()) && !this.riskTabOpen()) this.sidebar.show('info');
       if (choosableAsFactoryMachine(building)) this.draft.choose(building.id);
     });
   }
