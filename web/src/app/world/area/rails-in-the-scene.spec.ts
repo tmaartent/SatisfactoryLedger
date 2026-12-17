@@ -418,6 +418,7 @@ describe('pressing a rail piece', () => {
       title: 'Track',
       status: null,
       lines: ['50 m long', 'Blocks: being worked out', 'Rail network 1 of 1'],
+      buildable: null,
     });
   });
 
@@ -449,6 +450,7 @@ describe('pressing a rail piece', () => {
       title: 'Block signal',
       status: null,
       lines: ['Not in error'],
+      buildable: null,
     });
   });
 
@@ -456,7 +458,12 @@ describe('pressing a rail piece', () => {
     const { rails, settled } = inScene({ designRisks: inError(['entry'], false) });
     await settled();
     rails.hitBy(pressFromAbove(-45, 2.5))!.pick();
-    expect(rails.picked()).toEqual({ title: 'Block signal', status: 'In error', lines: [] });
+    expect(rails.picked()).toEqual({
+      title: 'Block signal',
+      status: 'In error',
+      lines: [],
+      buildable: null,
+    });
   });
 
   it('shows which track end a buffer stop closes: the end of its track, its block and rail network', async () => {
@@ -467,6 +474,7 @@ describe('pressing a rail piece', () => {
       title: 'Buffer stop',
       status: null,
       lines: ['Closes the end of a 70 m track', 'Path block 2', 'Rail network 1 of 1'],
+      buildable: null,
     });
   });
 
@@ -481,20 +489,34 @@ describe('pressing a rail piece', () => {
     ]);
   });
 
-  it("shows a train station's name and platforms, also from its empty platform", async () => {
+  it("shows a train station's name and platforms, also from its empty platform, each with its own class and id for the icon and the map", async () => {
     const { rails, settled } = inScene();
     await settled();
-    const station = {
+    const lines = ['Goes', 'Platforms in their row: freight, empty'];
+    rails.hitBy(pressFromAbove(-90))!.pick();
+    expect(rails.picked()).toEqual({
       title: 'Train station',
       status: null,
-      lines: ['Goes', 'Platforms in their row: freight, empty'],
-    };
-    rails.hitBy(pressFromAbove(-90))!.pick();
-    expect(rails.picked()).toEqual(station);
+      lines,
+      buildable: { id: 'station', className: 'Build_TrainStation_C' },
+    });
     rails.letGo();
     expect(rails.picked()).toBeNull();
     rails.hitBy(pressFromAbove(-55))!.pick();
-    expect(rails.picked()).toEqual(station);
+    expect(rails.picked()).toEqual({
+      title: 'Empty platform',
+      status: null,
+      lines,
+      buildable: { id: 'empty', className: 'Build_TrainPlatformEmpty_C' },
+    });
+  });
+
+  it('gives a station from an older snapshot no class name, but still its id for the map', async () => {
+    const station = { ...aLine.stations[0], building: null, platforms: [] };
+    const { rails, settled } = inScene({ shapes: { ...aLine, stations: [station] } });
+    await settled();
+    rails.hitBy(pressFromAbove(-90))!.pick();
+    expect(rails.picked()?.buildable).toEqual({ id: 'station', className: null });
   });
 
   it('says how far the piece lies, so the page can tell it from a building in front', async () => {

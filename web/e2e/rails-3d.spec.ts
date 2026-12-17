@@ -3,6 +3,7 @@ import { Locator, Page } from '@playwright/test';
 import { rails } from './api';
 import recorded from './fixtures/api.json' with { type: 'json' };
 import { evidence, expect, pages, phone, tabLiesOverPage, test, touch, whole } from './test';
+import { mapStoppedMoving } from './map';
 
 const ColourTolerance = 12;
 
@@ -92,8 +93,14 @@ async function expectInTheMiddleOfTheSeenPart(page: Page, colour: number[]): Pro
   await expect.poll(offMiddle).toBeLessThan(0.2);
 }
 
-async function lit(page: Page, colour: number[], mask: Locator[] = [], reach = 2): Promise<Lit> {
-  const shot = (await page.locator('.stage canvas').screenshot({ mask })).toString('base64');
+async function lit(
+  page: Page,
+  colour: number[],
+  mask: Locator[] = [],
+  reach = 2,
+  of = page.locator('.stage canvas'),
+): Promise<Lit> {
+  const shot = (await of.screenshot({ mask })).toString('base64');
   return page.evaluate(
     async ({ shot, colour: [red, green, blue], tolerance, reach }) => {
       const image = new Image();
@@ -153,6 +160,9 @@ test.describe('the rails in the 3D view of an area (ADR-0024)', () => {
     page,
   }) => {
     let ready = false;
+    await page.route('**/api/v1/catalog/icons', (route) =>
+      route.fulfill({ json: { gameVersion: '1.1', descriptors: ['Desc_TrainStation_C'] } }),
+    );
     await page.route(railWorldsRails, (route) =>
       ready ? route.fallback() : route.fulfill({ status: 202, json: { status: 'pending' } }),
     );
@@ -202,7 +212,15 @@ test.describe('the rails in the 3D view of an area (ADR-0024)', () => {
 
     await press(page, litStation);
     await expect(info.locator('h2.rail-piece')).toHaveText('Train station');
+    await expect(info.locator('h2.rail-piece app-game-icon img')).toHaveAttribute(
+      'src',
+      /icons\/Build_TrainStation_C$/,
+    );
     await expect(info).toContainText('Platforms in their row');
+    await expect(info.getByRole('link', { name: 'Show on the map' })).toHaveAttribute(
+      'href',
+      /\/map\?focus=.*Build_TrainStation_C/,
+    );
     if (tabLiesOverPage(page)) await infoButton.click();
 
     const railDesignButton = page.locator('app-sidebar nav.rail button[aria-label="Rail design"]');
@@ -305,6 +323,29 @@ test.describe('the rails in the 3D view of an area (ADR-0024)', () => {
     await chosenTrainRisk.getByRole('button', { name: 'Clear' }).click();
     await expect(chosenTrainRisk).toHaveCount(0);
     if (viewUncovered) await expect.poll(() => litPixels(page, litPickedRisk)).toBe(0);
+  });
+
+  test("a pressed train station's Show on the map opens the map with the station ringed in view", async ({
+    page,
+  }) => {
+    await page.goto(pages.railArea);
+    await whole(page);
+    await expect.poll(() => litPixels(page, litStation)).toBeGreaterThan(100);
+    await press(page, litStation);
+    const info = page.locator('app-sidebar section.tab');
+    await expect(info.locator('h2.rail-piece')).toHaveText('Train station');
+    await info.getByRole('link', { name: 'Show on the map' }).click();
+
+    await expect(page).toHaveURL(/\/map\?focus=.*Build_TrainStation_C/);
+    await whole(page);
+    await mapStoppedMoving(page);
+    const covering = [
+      page.locator('.legend'),
+      page.locator('app-sidebar'),
+      page.locator('.toolbar'),
+    ];
+    const ring = () => lit(page, litPickedRisk, covering, 2, page.locator('.map'));
+    await expect.poll(async () => (await ring()).count).toBeGreaterThan(30);
   });
 
   test('See in 3D on the map opens the area around the chosen rail design risk or train risk, with it chosen in its tab and framed, also once the link is reloaded', async ({

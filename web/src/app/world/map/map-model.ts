@@ -148,6 +148,14 @@ export function locate(world: WorldMapResponse, id: string): [number, number] | 
   ].find((b) => b.id === id);
   if (building) return toMapPoint(building.position);
 
+  const railPiece = world.rails.stations
+    .flatMap((station) => [station, ...station.platforms])
+    .find((piece) => piece.id === id);
+  if (railPiece) {
+    const [fromMetres, toMetres] = [railPiece.from, railPiece.to];
+    return [-(fromMetres.y + toMetres.y) / 2, (fromMetres.x + toMetres.x) / 2];
+  }
+
   const conveyor = world.conveyors.find((c) => c.id === id);
   if (!conveyor || conveyor.curve.length === 0) return null;
   const [first, last] = [
