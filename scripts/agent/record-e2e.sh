@@ -20,9 +20,10 @@ known=$(curl -s -f "$api/world/snapshots") || { echo "no app at $base: start thi
 [ "${known:0:1}" = "[" ] || { echo "$api/world/snapshots answered with no list of snapshots: is $base the app?" >&2; exit 1; }
 # Another worktree's AppHost can hold the port with only test worlds in its database; recording there changes its data
 # and records its code, not this checkout's.
-if [ "$base" = http://localhost:4200 ]; then
-  holder=$(cd "$root" && powershell.exe -NoProfile -File "$(cygpath -w "$root/scripts/agent/checkout-processes.ps1")" holder 4200 | tr -d '\r')
-  [ "$holder" = "$(cygpath -w "$root")" ] || { echo "the app at $base is ${holder:-not a checkout}'s, not this checkout's: stop it there and start this one's (skill apphost)" >&2; exit 1; }
+if [[ $base =~ ^https?://(localhost|127\.0\.0\.1):4200$ ]]; then
+  holder=$(cd "$root" && powershell.exe -NoProfile -File "$(cygpath -w "$root/scripts/agent/checkout-processes.ps1")" holder 4200 | tr -d '\r') || true
+  own=$(cygpath -w "$root")
+  [ "${holder,,}" = "${own,,}" ] || { echo "the app at $base is ${holder:-not a checkout}'s, not this checkout's: stop it there and start this one's (skill apphost)" >&2; exit 1; }
 fi
 # Only the test worlds may be there, from an earlier recording: they're deleted after the catalog imports and imported again, from the saves as
 # they are now. Any other world is the owner's.

@@ -13,7 +13,7 @@ git fetch -q origin
 # by hand in any checkout gets it too.
 git config branch.autoSetupMerge simple
 git config push.autoSetupRemote true
-git switch -q -C "$branch" --no-track "origin/$base"
+git switch -q -C "$branch" "origin/$base"
 git submodule update --init -q
 git config core.hooksPath .githooks
 cd web

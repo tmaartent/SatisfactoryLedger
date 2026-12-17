@@ -58,8 +58,14 @@ switch ($Action) {
         if ($id) { 'running already'; Write-Status $id; break }
         # Another checkout's AppHost holds the ports: this one's would fail, and 4200 would keep answering for the other.
         foreach ($port in 4200, 22221) {
+            $listener = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
+            if (-not $listener) { continue }
             $holder = & (Join-Path $PSScriptRoot 'checkout-processes.ps1') holder $port
-            if ($holder) { "FAIL  port $port is held by the AppHost of $holder; stop it there first (apphost.ps1 stop)"; exit 1 }
+            $by = "pid $($listener.OwningProcess)"
+            if ($holder -eq ($root -replace '/', '\')) { "FAIL  port $port is held by this checkout's AppHost ($by), started without this script: apphost.ps1 stop, then start" }
+            elseif ($holder) { "FAIL  port $port is held by the AppHost of $holder ($by): apphost.ps1 stop there first" }
+            else { "FAIL  port $port is held by $by, $((Get-Process -Id $listener.OwningProcess -ErrorAction SilentlyContinue).ProcessName), no checkout's" }
+            exit 1
         }
         $command = "cmd.exe /c cd /d `"$root`" && dotnet run --project src\SatisfactoryLedger.AppHost > `"$log`" 2>&1"
         $hidden = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{ ShowWindow = [uint16]0 }

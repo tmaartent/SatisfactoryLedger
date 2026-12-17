@@ -11,5 +11,5 @@ base=$(git merge-base origin/main HEAD)
 before=$(git ls-tree -r --name-only "$base" -- web/e2e | grep '\.ts$' | while read -r f; do git show "$base:$f"; done | names | sort -u)
 {
   printf '%s\n' "$@"
-  git ls-files -- 'web/e2e/*.ts' | while read -r f; do cat "$f"; done | names | sort -u | comm -23 - <(printf '%s\n' "$before")
+  git ls-files --cached --others --exclude-standard -- 'web/e2e/*.ts' | while read -r f; do cat "$f"; done | names | sort -u | comm -23 - <(printf '%s\n' "$before")
 } | { grep -v '^$' || true; } | sort -u
