@@ -236,4 +236,67 @@ test.describe('the rails in the 3D view of an area (ADR-0024)', () => {
     await expect(chosenTrainRisk).toHaveCount(0);
     if (viewUncovered) await expect.poll(() => litPixels(page, litPickedRisk)).toBe(0);
   });
+
+  test('See in 3D on the map opens the area around the chosen rail design risk or train risk, with it chosen in its tab and framed, also once the link is reloaded', async ({
+    page,
+  }) => {
+    const tabButton = (label: string) =>
+      page.locator(`app-sidebar nav.rail button[aria-label="${label}"]`);
+    const seeIn3d = (tab: Locator) => tab.getByRole('link', { name: 'See in 3D' });
+    const expectChosen = async (label: string, region: Locator, ...texts: string[]) => {
+      await expect.poll(() => litPixels(page, litPickedRisk)).toBeGreaterThan(300);
+      if (tabLiesOverPage(page)) await tabButton(label).click();
+      for (const text of texts) await expect(region).toContainText(text);
+    };
+
+    await page.goto(pages.rails);
+    await whole(page);
+    await tabButton('Rail design').click();
+    const railDesign = page.locator('app-sidebar section.rail-design');
+    await expect(seeIn3d(railDesign)).toHaveCount(0);
+    await railDesign.locator('summary', { hasText: 'Junction guarded by block signals' }).click();
+    await railDesign.getByRole('button', { name: /Block at 3,047, -1,576/ }).click();
+    await seeIn3d(railDesign).click();
+    await expect(page).toHaveURL(
+      /\/area\?x0=\d+&y0=-\d+&x1=\d+&y1=-\d+&railDesign=junctionGuardedByBlockSignals&at=/,
+    );
+    await whole(page);
+    const chosenDesignRisk = railDesign.getByRole('region', { name: 'Chosen rail design risk' });
+    await expectChosen(
+      'Rail design',
+      chosenDesignRisk,
+      'Junction guarded by block signals',
+      'Block at 3,047, -1,576',
+    );
+    await evidence(page, 'see-in-3d', page.locator('.stage'), chosenDesignRisk);
+
+    await page.reload();
+    await whole(page);
+    await expectChosen(
+      'Rail design',
+      chosenDesignRisk,
+      'Junction guarded by block signals',
+      'Block at 3,047, -1,576',
+    );
+
+    await page.goto(pages.rails);
+    await whole(page);
+    await tabButton('Trains').click();
+    const trains = page.locator('app-sidebar section.trains');
+    await trains.locator('.picker > li > button', { hasText: 'T1 Wrong 1' }).click();
+    await trains.getByRole('button', { name: 'Signal at 2,810, -1,739' }).click();
+    await seeIn3d(trains).click();
+    await expect(page).toHaveURL(/trainRisk=doesNotFitAfterPathSignal&at=.+&train=/);
+    await whole(page);
+    await expectChosen(
+      'Trains',
+      trains.getByRole('region', { name: 'Chosen train risk' }),
+      "Train doesn't fit after a path signal",
+      'Signal at 2,810, -1,739',
+      '22 m of the train sticks out',
+    );
+    await expect(trains.locator('.picker > li > button[aria-expanded="true"]')).toContainText(
+      'T1 Wrong 1',
+    );
+  });
 });

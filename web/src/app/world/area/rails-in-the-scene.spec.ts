@@ -75,6 +75,7 @@ function inScene(
     shapes?: MapRails;
     factoryView?: boolean;
     openTab?: string;
+    areaFramed?: boolean;
   } = {},
 ) {
   const answers = new Map<unknown, unknown>([
@@ -88,6 +89,7 @@ function inScene(
   const clips = [new THREE.Plane(new THREE.Vector3(0, -1, 0), Infinity)];
   const openTab = signal<string | undefined>(options.openTab);
   const frame = vi.fn<(box: THREE.Box3) => void>();
+  const areaFramed = signal(options.areaFramed ?? true);
   const rails = TestBed.runInInjectionContext(() =>
     railsInTheScene({
       snapshot: signal({ id: 's1' }),
@@ -96,13 +98,14 @@ function inScene(
       factoryView: signal(options.factoryView ?? false),
       openTab: () => openTab(),
       frame,
+      areaFramed,
       clips,
     }),
   );
   const scene = new THREE.Scene();
   rails.attach({ scene });
   const settled = () => TestBed.inject(ApplicationRef).whenStable();
-  return { rails, scene, clips, settled, openTab, frame };
+  return { rails, scene, clips, settled, openTab, frame, areaFramed };
 }
 
 const named = (scene: THREE.Object3D, name: string): THREE.Mesh[] => {
@@ -522,6 +525,39 @@ describe('the rail design risks of an area', () => {
     expect(frame).toHaveBeenCalledTimes(1);
   });
 
+  it('chooses the risk a See in 3D link names once the risks are in, and frames it', async () => {
+    const { rails, settled, frame } = inScene({ designRisks: report, openTab: 'rail-design' });
+    rails.choose({ tab: 'rail-design', kind: junction.kind, sitsAt: junction.sitsAt });
+    await settled();
+    TestBed.tick();
+    expect(rails.pickedDesignRisk()).toBe(junction);
+    expect(frame).toHaveBeenCalledTimes(1);
+  });
+
+  it("chooses a named risk on an unused network with its network's risks shown", async () => {
+    const { rails, settled } = inScene({ designRisks: report, openTab: 'rail-design' });
+    rails.choose({ tab: 'rail-design', kind: 'deadEnd', sitsAt: unusedDeadEnd.sitsAt });
+    await settled();
+    TestBed.tick();
+    expect(rails.showUnusedDesignRisks()).toBe(true);
+    expect(rails.pickedDesignRisk()).toBe(unusedDeadEnd);
+  });
+
+  it('frames a named risk only once the page has framed the area', async () => {
+    const { rails, settled, frame, areaFramed } = inScene({
+      designRisks: report,
+      openTab: 'rail-design',
+      areaFramed: false,
+    });
+    rails.choose({ tab: 'rail-design', kind: junction.kind, sitsAt: junction.sitsAt });
+    await settled();
+    TestBed.tick();
+    expect(frame).not.toHaveBeenCalled();
+    areaFramed.set(true);
+    TestBed.tick();
+    expect(frame).toHaveBeenCalledTimes(1);
+  });
+
   it("says the chosen risk's order, title, summary and place, and nothing once let go", async () => {
     const { rails, settled } = inScene({ designRisks: report });
     await settled();
@@ -761,6 +797,29 @@ describe('the train risks of an area', () => {
     TestBed.tick();
     expect(shown(scene, 'standing-car')).toEqual([]);
     expect(shown(scene, 'train-route')).toEqual([]);
+  });
+
+  it('chooses the train risk a See in 3D link names under the train it names', async () => {
+    const { rails, settled } = inScene({ rails: withTrains, openTab: 'trains' });
+    rails.choose({ tab: 'trains', kind: 'waitCycle', sitsAt: waitCycle.sitsAt, train: 'ore' });
+    await settled();
+    TestBed.tick();
+    expect(rails.chosenTrain()).toBe('ore');
+    expect(rails.pickedTrainRisk()).toBe(waitCycle);
+  });
+
+  it('chooses a named train risk under one of its trains when the train it names is only held up', async () => {
+    const { rails, settled } = inScene({ rails: withTrains, openTab: 'trains' });
+    rails.choose({
+      tab: 'trains',
+      kind: 'trainStationOnAThroughLine',
+      sitsAt: throughLine.sitsAt,
+      train: 'held',
+    });
+    await settled();
+    TestBed.tick();
+    expect(rails.chosenTrain()).toBe('ore');
+    expect(rails.pickedTrainRisk()).toBe(throughLine);
   });
 
   it('frames the chosen train risk once', async () => {

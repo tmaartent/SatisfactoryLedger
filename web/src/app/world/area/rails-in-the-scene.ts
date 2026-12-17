@@ -54,6 +54,7 @@ import {
 } from './area-model';
 import { pieceAt, pieceStarts } from './merged-pieces';
 import { curveInCentimetres, railsInArea, trainsInArea } from './rails-in-area';
+import { SeeIn3dChoice } from './see-in-3d';
 
 export interface RailKey {
   tracks: { colour: string; text: string };
@@ -91,6 +92,7 @@ export interface RailsInTheScene {
   pointAt(pointer: (Pick<Press, 'hits'> & ScreenPoint) | null): boolean;
   hitBy(press: Pick<Press, 'hits'>): RailHit | null;
   letGo(): void;
+  choose(choice: SeeIn3dChoice): void;
   bounds(): THREE.Box3;
   attach(stage: Pick<Stage, 'scene'>): void;
   dispose(): void;
@@ -103,6 +105,7 @@ export interface RailsView {
   factoryView: () => boolean;
   openTab: () => string | undefined;
   frame: (box: THREE.Box3) => void;
+  areaFramed: () => boolean;
   clips: THREE.Plane[];
 }
 
@@ -250,8 +253,35 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
       chosen?.risk ?? null,
       middleOf(view.area()),
     );
+    if (!view.areaFramed()) return;
     if (chosen && bounds && chosen.source !== framed) untracked(() => view.frame(bounds));
     framed = bounds ? (chosen?.source ?? null) : null;
+  });
+  const named = signal<SeeIn3dChoice | null>(null);
+  effect(() => {
+    const choice = named();
+    if (!choice) return;
+    const names = (risk: RailDesignRiskResponse | TrainRiskResponse) =>
+      risk.kind === choice.kind && risk.sitsAt === choice.sitsAt;
+    if (choice.tab === RailDesignTab) {
+      const report = designReport();
+      if (!report) return;
+      const risk = report.risks.find(names) ?? null;
+      untracked(() => {
+        if (risk?.unused) designChoice.showUnused.set(true);
+        designChoice.picked.set(risk);
+      });
+    } else {
+      const report = trainReport();
+      if (!report) return;
+      const holding = report.trains.filter((train) => train.risks.some(names));
+      const train = holding.find((train) => train.id === choice.train) ?? holding.at(0);
+      untracked(() => {
+        chosenTrain.set(train?.id ?? null);
+        pickedTrainRisk.set(train?.risks.find(names) ?? null);
+      });
+    }
+    named.set(null);
   });
 
   return {
@@ -307,6 +337,7 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
       return piece ? { metresFromCamera: hit.distance, pick: () => pickedPiece.set(piece) } : null;
     },
     letGo: () => pickedPiece.set(null),
+    choose: (choice) => named.set(choice),
     bounds: () => {
       const middle = middleOf(view.area());
       return new THREE.Box3().setFromPoints(

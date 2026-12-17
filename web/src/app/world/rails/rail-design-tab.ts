@@ -1,9 +1,12 @@
 import { Component, computed, input, model } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { RouterLink } from '@angular/router';
 
 import { RailDesignRiskKind } from '../../api/models/rail-design-risk-kind';
 import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
 import { numberText } from '../risk-number';
+import { SeeIn3dLink } from '../area/see-in-3d';
 import { railDesignListing, railDesignPlace } from './rail-design-listing';
 import { trainName } from './train-name';
 
@@ -26,12 +29,14 @@ export const railDesignColours: Record<RailDesignRiskKind, string> = {
 
 @Component({
   selector: 'app-rail-design-tab',
+  imports: [MatButtonModule, RouterLink],
   templateUrl: './rail-design-tab.html',
   styleUrl: './rail-design-tab.scss',
 })
 export class RailDesignTab {
   readonly report = input.required<RailDesignRisksResponse>();
   readonly picked = model<RailDesignRiskResponse | null>(null);
+  readonly seeIn3d = input<SeeIn3dLink | null>(null);
 
   readonly showUnused = model(false);
 

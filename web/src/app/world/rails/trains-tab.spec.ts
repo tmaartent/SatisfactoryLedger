@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { TrackResponse } from '../../api/models/track-response';
 import { TrainResponse } from '../../api/models/train-response';
@@ -7,6 +8,7 @@ import { RailRiskKindResponseOfTrainRiskKindAndTrainRiskOrder as TrainRiskKindRe
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { UnpredictableLegResponse } from '../../api/models/unpredictable-leg-response';
 import { VehicleResponse } from '../../api/models/vehicle-response';
+import { SeeIn3dLink } from '../area/see-in-3d';
 import { trainColours } from './train-colours';
 import { TrainsTab } from './trains-tab';
 
@@ -143,6 +145,7 @@ const oreRun: TrainResponse = {
     [colours]="colours()"
     [(chosen)]="chosen"
     [(picked)]="picked"
+    [seeIn3d]="seeIn3d()"
   />`,
 })
 class Host {
@@ -152,6 +155,7 @@ class Host {
   readonly colours = signal<ReadonlyMap<string, string> | null>(null);
   readonly chosen = signal<string | null>(null);
   readonly picked = signal<TrainRiskResponse | null>(null);
+  readonly seeIn3d = signal<SeeIn3dLink | null>(null);
 }
 
 async function render() {
@@ -458,6 +462,29 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
 
     expect(host.picked()).toBe(oreRun.risks[1]);
     expect(places.map((place) => place.getAttribute('aria-pressed'))).toEqual(['false', 'true']);
+  });
+
+  it('offers a See in 3D link under the picked risk when the page gives one', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const { pick, element, fixture, host } = await render();
+    await pick('Ore Run');
+    const places = () => [...element.querySelectorAll<HTMLButtonElement>('.risks li button.place')];
+    places()[1].click();
+    await fixture.whenStable();
+    expect(element.querySelector('a.see-in-3d')).toBeNull();
+
+    host.seeIn3d.set({
+      route: ['/snapshots', 's1', 'area'],
+      query: { x0: '1', y0: '2', x1: '3', y1: '4', trainRisk: 'noPath', at: 't5', train: 'ore' },
+    });
+    await fixture.whenStable();
+
+    const links = element.querySelectorAll<HTMLAnchorElement>('a.see-in-3d');
+    expect(links).toHaveLength(1);
+    expect(links[0].closest('li')).toBe(places()[1].closest('li'));
+    expect(links[0].getAttribute('href')).toBe(
+      '/snapshots/s1/area?x0=1&y0=2&x1=3&y1=4&trainRisk=noPath&at=t5&train=ore',
+    );
   });
 
   it('lets go of a risk picked again', async () => {
