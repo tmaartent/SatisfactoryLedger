@@ -371,17 +371,10 @@ function described(
     case 'track': {
       const track = rails.tracks.find((track) => track.id === piece.id);
       if (!track) return null;
-      const look = looks.of(track.id);
       return {
         title: 'Track',
         status: null,
-        lines: [
-          `${Math.round(track.lengthMetres)} m long`,
-          look.block === null
-            ? (looks.legend ?? 'In no block')
-            : `${look.pathBlock ? 'Path block' : 'Block'} ${look.block + 1}`,
-          looks.network(track.id).text,
-        ],
+        lines: [`${Math.round(track.lengthMetres)} m long`, ...blockAndNetwork(track, looks)],
       };
     }
     case 'signal': {
@@ -397,10 +390,19 @@ function described(
         ],
       };
     }
-    case 'bufferStop':
-      return rails.bufferStops.some((stop) => stop.id === piece.id)
-        ? { title: 'Buffer stop', status: null, lines: ['Closes this track end'] }
-        : null;
+    case 'bufferStop': {
+      const stop = rails.bufferStops.find((stop) => stop.id === piece.id);
+      const track = stop && trackEndingAt(stop.at, rails.tracks);
+      if (!track) return null;
+      return {
+        title: 'Buffer stop',
+        status: null,
+        lines: [
+          `Closes the end of a ${Math.round(track.lengthMetres)} m track`,
+          ...blockAndNetwork(track, looks),
+        ],
+      };
+    }
     case 'station': {
       const station = rails.stations.find((station) => station.id === piece.id);
       if (!station) return null;
@@ -412,6 +414,29 @@ function described(
       };
     }
   }
+}
+
+function blockAndNetwork(track: MapTrack, looks: TrackLooks): string[] {
+  const look = looks.of(track.id);
+  return [
+    look.block === null
+      ? (looks.legend ?? 'In no block')
+      : `${look.pathBlock ? 'Path block' : 'Block'} ${look.block + 1}`,
+    looks.network(track.id).text,
+  ];
+}
+
+function trackEndingAt(place: TrackPosition, tracks: MapTrack[]): MapTrack | undefined {
+  const apart = (end: TrackPosition) =>
+    Math.hypot(end.x - place.x, end.y - place.y, end.z - place.z);
+  const nearestEnd = (track: MapTrack) =>
+    Math.min(...[track.curve[0], track.curve[track.curve.length - 1]].map((point) => apart(point.location)));
+  return tracks
+    .filter((track) => track.curve.length > 0)
+    .reduce<MapTrack | undefined>(
+      (nearest, track) => (!nearest || nearestEnd(track) < nearestEnd(nearest) ? track : nearest),
+      undefined,
+    );
 }
 
 function middleOf(area: Area): { x: number; y: number } {

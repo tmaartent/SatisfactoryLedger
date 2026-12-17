@@ -386,15 +386,26 @@ describe('pressing a rail piece', () => {
     expect(rails.picked()).toEqual({ title: 'Block signal', status: 'In error', lines: [] });
   });
 
-  it('shows what a buffer stop closes, over the track it stands on', async () => {
+  it('shows which track end a buffer stop closes: the end of its track, its block and rail network', async () => {
     const { rails, settled } = inScene();
     await settled();
     rails.hitBy(pressFromAbove(25))!.pick();
     expect(rails.picked()).toEqual({
       title: 'Buffer stop',
       status: null,
-      lines: ['Closes this track end'],
+      lines: ['Closes the end of a 70 m track', 'Path block 2', 'Rail network 1 of 1'],
     });
+  });
+
+  it("says a buffer stop's track block is being worked out until the blocks arrive", () => {
+    const { rails } = inScene({ rails: stillWorkingOut() });
+    TestBed.tick();
+    rails.hitBy(pressFromAbove(25))!.pick();
+    expect(rails.picked()?.lines).toEqual([
+      'Closes the end of a 70 m track',
+      'Blocks: being worked out',
+      'Rail network 1 of 1',
+    ]);
   });
 
   it("shows a train station's name and platforms, also from its empty platform", async () => {
