@@ -280,22 +280,6 @@
   }
 }
 
-.risk-trains {
-  margin: 0 0 8px;
-  padding: 0;
-  list-style: none;
-
-  li {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-  }
-
-  .swatch {
-    border: none;
-  }
-}
-
 .risk-card {
   position: absolute;
   z-index: 2;
@@ -312,14 +296,5 @@
   &.above {
     margin-top: -12px;
     transform: translateY(-100%);
-  }
-
-  h3 {
-    margin: 0 0 4px;
-    font: var(--mat-sys-title-small);
-  }
-
-  p {
-    margin: 0 0 4px;
   }
 }
