@@ -24,9 +24,7 @@ export const trainColours = ['#26c6da', '#ffca28', '#9ccc65', '#f06292', '#9575c
 
 export const trainColour = (train: number): string => trainColours[train % trainColours.length];
 
-const signalFills = { block: '#fafafa', path: '#ffb300' };
-
-const SignalInErrorFill = '#e53935';
+export const signalColours = { block: '#fafafa', path: '#ffb300', inError: '#e53935' };
 
 const signalShape = (kind: SignalResponse['kind'], fill: string): string =>
   `<polygon points="1,1 15,8 1,15" fill="${fill}" stroke="#000" stroke-width="1.5"/>` +
@@ -455,7 +453,7 @@ export class RailLayer {
     L.marker(fromMetres(signal.at), {
       icon: signalIcon(
         signal,
-        inError ? SignalInErrorFill : signalFills[signal.kind],
+        inError ? signalColours.inError : signalColours[signal.kind],
         `signal ${signal.kind}-signal${inError ? ' in-error' : ''}`,
       ),
       title: name,

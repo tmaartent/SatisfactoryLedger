@@ -66,6 +66,7 @@ import {
   sampleCurve3d,
   toScene,
   tubeColour,
+  UnconnectedToFactoryOpacity,
 } from './area-model';
 import { disposeGeometry, ScreenPoint, Stage } from '../stage/stage';
 import { designRiskListing, designRiskNames } from '../design-risks/design-risk-list';
@@ -83,6 +84,7 @@ import { FactoryDraft, ownDraftOrThePages } from '../factory-draft';
 import { factoriesInArea, factoriesOf, machineOwners, OutlinedFactory } from './factory-outlines';
 import { handoverPoint } from './factory-preview';
 import { pieceAt, pieceStarts } from './merged-pieces';
+import { railsInTheScene } from './rails-in-the-scene';
 import {
   choicesTop,
   choosableAsFactoryMachine,
@@ -109,8 +111,6 @@ interface AreaBuilding {
 }
 
 const factoryViewMarginCentimetres = 1500;
-
-const UnconnectedToFactoryOpacity = 0.18;
 
 const AreaMinimumAcrossMetres = 20;
 
@@ -355,6 +355,13 @@ export class AreaPage {
   ].map((normal) => new THREE.Plane(normal, Infinity));
   private readonly clips = [this.clip, ...this.bounds];
   private framed = false;
+  protected readonly rails = railsInTheScene({
+    snapshot: () => ({ id: this.id() }),
+    shapes: () => loaded(this.world)?.rails,
+    area: this.area,
+    factoryView: () => this.factory() !== undefined,
+    clips: this.clips,
+  });
 
   constructor() {
     this.draft.within({
@@ -458,6 +465,7 @@ export class AreaPage {
       new THREE.HemisphereLight(0xffffff, 0x445566, 2.2),
       sun,
     );
+    this.rails.attach(this.stage);
     this.listenForClicks(this.stage);
     this.listenForBoxes(this.stage, element);
     this.draw();
@@ -470,6 +478,7 @@ export class AreaPage {
     this.materials.forEach((material) => material.dispose());
     this.outlineMaterials.forEach((material) => material.dispose());
     this.riskHighlights.dispose();
+    this.rails.dispose();
   }
 
   private readonly outlineMaterials = new Map<string, THREE.LineBasicMaterial>();
@@ -578,10 +587,7 @@ export class AreaPage {
       this.content.add(mesh);
     }
 
-    if (!this.framed && this.content.children.length) {
-      this.frame(stage, world.conveyors, area, at);
-      this.framed = true;
-    }
+    if (!this.framed) this.framed = this.frame(stage, world.conveyors, area, at);
 
     untracked(() => {
       this.applyCutOff(this.cutOff());
@@ -716,7 +722,7 @@ export class AreaPage {
     conveyors: MapConveyor[],
     area: Area,
     at: (p: Position) => THREE.Vector3,
-  ): void {
+  ): boolean {
     const bounds = new THREE.Box3();
     for (const object of this.content.children)
       if (object.userData['building']) bounds.expandByObject(object);
@@ -726,7 +732,10 @@ export class AreaPage {
         area,
       ))
         bounds.expandByPoint(at(point));
+    if (bounds.isEmpty()) bounds.copy(this.rails.bounds());
+    if (bounds.isEmpty()) return false;
     this.frameBox(stage, bounds, AreaMinimumAcrossMetres);
+    return true;
   }
 
   private frameBox(stage: Stage, box: THREE.Box3, minimumAcross: number): void {
