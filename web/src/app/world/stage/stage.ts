@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
+import { ScreenBox } from '../map/visible-part';
 import { FlowArrow, flowArrow } from './flow-arrow';
 import { sceneBackground } from './scene-background';
 
@@ -46,6 +47,7 @@ export class Stage {
   private readonly resizing: ResizeObserver;
   private readonly ray = new THREE.Raycaster();
   private readonly arrows = Object.assign(new THREE.Group(), { name: 'arrows' });
+  private seenMiddleShift = { x: 0, y: 0 };
 
   constructor(
     element: HTMLElement,
@@ -73,7 +75,7 @@ export class Stage {
       const { clientWidth: width, clientHeight: height } = element;
       this.renderer.setSize(width, height, false);
       this.camera.aspect = width / height;
-      this.camera.updateProjectionMatrix();
+      this.lookAtTheSeenMiddle();
     };
     this.resizing = new ResizeObserver(resize);
     this.resizing.observe(element);
@@ -128,14 +130,46 @@ export class Stage {
     box: THREE.Box3,
     from: THREE.Vector3,
     distance: (size: THREE.Vector3, aspect: number) => number,
+    seen: ScreenBox = this.whole(),
   ): void {
+    const into = this.seenOrWhole(seen);
+    this.lookInto(into);
+    const intoHeight = into.bottom - into.top;
     const middle = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3());
-    this.camera.position
-      .copy(middle)
-      .add(from.clone().normalize().multiplyScalar(distance(size, this.camera.aspect)));
+    const back =
+      distance(size, (into.right - into.left) / intoHeight) *
+      (this.element.clientHeight / intoHeight);
+    this.camera.position.copy(middle).add(from.clone().normalize().multiplyScalar(back));
     this.controls.target.copy(middle);
     this.controls.update();
+  }
+
+  lookInto(seen: ScreenBox): void {
+    const { clientWidth: width, clientHeight: height } = this.element;
+    const into = this.seenOrWhole(seen);
+    this.seenMiddleShift = {
+      x: width / 2 - (into.left + into.right) / 2,
+      y: height / 2 - (into.top + into.bottom) / 2,
+    };
+    this.lookAtTheSeenMiddle();
+  }
+
+  private seenOrWhole(seen: ScreenBox): ScreenBox {
+    return seen.right > seen.left && seen.bottom > seen.top ? seen : this.whole();
+  }
+
+  private whole(): ScreenBox {
+    const { clientWidth: width, clientHeight: height } = this.element;
+    return { left: 0, top: 0, right: width, bottom: height };
+  }
+
+  private lookAtTheSeenMiddle(): void {
+    const { clientWidth: width, clientHeight: height } = this.element;
+    const { x, y } = this.seenMiddleShift;
+    if (x === 0 && y === 0) this.camera.clearViewOffset();
+    else this.camera.setViewOffset(width, height, x, y, width, height);
+    this.camera.updateProjectionMatrix();
   }
 
   onScreen(point: THREE.Vector3): ScreenPoint | null {
