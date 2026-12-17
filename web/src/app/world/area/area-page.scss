@@ -295,3 +295,31 @@
     border: none;
   }
 }
+
+.risk-card {
+  position: absolute;
+  z-index: 2;
+  box-sizing: border-box;
+  max-width: calc(100% - 16px);
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container-high);
+  box-shadow: var(--mat-sys-level2);
+  font: var(--mat-sys-body-small);
+  pointer-events: none;
+
+  &.above {
+    margin-top: -12px;
+    transform: translateY(-100%);
+  }
+
+  h3 {
+    margin: 0 0 4px;
+    font: var(--mat-sys-title-small);
+  }
+
+  p {
+    margin: 0 0 4px;
+  }
+}

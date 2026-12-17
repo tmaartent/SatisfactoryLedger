@@ -1,7 +1,7 @@
 import { Locator, Page } from '@playwright/test';
 
 import { rails } from './api';
-import { evidence, expect, pages, tabLiesOverPage, test, whole } from './test';
+import { evidence, expect, pages, phone, tabLiesOverPage, test, touch, whole } from './test';
 
 const ColourTolerance = 12;
 
@@ -15,7 +15,7 @@ const litStation = [255, 117, 70];
 
 const litPickedRisk = [255, 235, 59];
 
-const litFirstTrain = [38, 198, 218];
+const litT1Wrong1 = [255, 138, 101];
 
 const litLocomotive = [69, 90, 100];
 
@@ -36,10 +36,17 @@ async function press(page: Page, colour: number[]): Promise<void> {
   await page.locator('.stage canvas').click({ position: inside! });
 }
 
-async function lit(page: Page, colour: number[], mask: Locator[] = []): Promise<Lit> {
+async function pointAt(page: Page, colour: number[]): Promise<{ x: number; y: number } | null> {
+  const masks = [page.locator('.stage > :not(canvas)'), page.locator('app-sidebar')];
+  const { inside } = await lit(page, colour, masks, 4);
+  const box = await page.locator('.stage canvas').boundingBox();
+  return inside && box && { x: box.x + inside.x, y: box.y + inside.y };
+}
+
+async function lit(page: Page, colour: number[], mask: Locator[] = [], reach = 2): Promise<Lit> {
   const shot = (await page.locator('.stage canvas').screenshot({ mask })).toString('base64');
   return page.evaluate(
-    async ({ shot, colour: [red, green, blue], tolerance }) => {
+    async ({ shot, colour: [red, green, blue], tolerance, reach }) => {
       const image = new Image();
       image.src = `data:image/png;base64,${shot}`;
       await image.decode();
@@ -66,7 +73,8 @@ async function lit(page: Page, colour: number[], mask: Locator[] = []): Promise<
         for (let x = 0; x < image.width; x++) {
           if (!litAt(x, y)) continue;
           count++;
-          const around = [-2, 0, 2].flatMap((dy) => [-2, 0, 2].map((dx) => [x + dx, y + dy]));
+          const steps = [-reach, 0, reach];
+          const around = steps.flatMap((dy) => steps.map((dx) => [x + dx, y + dy]));
           if (
             !inside &&
             around.every(
@@ -78,7 +86,7 @@ async function lit(page: Page, colour: number[], mask: Locator[] = []): Promise<
         }
       return { count, inside };
     },
-    { shot, colour, tolerance: ColourTolerance },
+    { shot, colour, tolerance: ColourTolerance, reach },
   );
 }
 
@@ -172,13 +180,16 @@ test.describe('the rails in the 3D view of an area (ADR-0024)', () => {
 
     await page.goto(pages.trainArea);
     await whole(page);
-    if (viewUncovered) expect(await litPixels(page, litFirstTrain)).toBe(0);
+    if (viewUncovered) expect(await litPixels(page, litT1Wrong1)).toBe(0);
     await page.locator('app-sidebar nav.rail button[aria-label="Trains"]').click();
     const trains = page.locator('app-sidebar section.trains');
     const train = trains.locator('ul.picker > li > button');
     await expect(train).toHaveCount(1);
     await expect(train).toContainText('T1 Wrong 1');
     await expect(train.locator('.risk-count')).toHaveText('3');
+    expect(await train.evaluate((button) => button.style.getPropertyValue('--train'))).toBe(
+      '#ff8a65',
+    );
     await train.click();
     await trains.getByRole('button', { name: 'Signal at 2,810, -1,739' }).click();
     const chosenTrainRisk = trains.getByRole('region', { name: 'Chosen train risk' });
@@ -190,14 +201,39 @@ test.describe('the rails in the 3D view of an area (ADR-0024)', () => {
       'T1 Wrong 1',
     );
     if (viewUncovered) {
-      await expect.poll(() => litPixels(page, litFirstTrain)).toBeGreaterThan(100);
+      await expect.poll(() => litPixels(page, litT1Wrong1)).toBeGreaterThan(100);
       expect(await litPixels(page, litLocomotive)).toBeGreaterThan(20);
       expect(await litPixels(page, litWagon)).toBeGreaterThan(20);
     }
     await chosenTrainRisk.scrollIntoViewIfNeeded();
     await evidence(page, 'train-risk-in-3d', page.locator('.stage'), chosenTrainRisk);
+
+    const card = page.locator('.stage .risk-card');
+    const onTheRisk = await pointAt(page, litPickedRisk);
+    if (!phone(page)) expect(onTheRisk).not.toBeNull();
+    const canvas = (await page.locator('.stage canvas').boundingBox())!;
+    const offTheRisk = { x: canvas.x + 4, y: canvas.y + canvas.height - 4 };
+    if (onTheRisk) {
+      if (await touch(page)) await page.touchscreen.tap(onTheRisk.x, onTheRisk.y);
+      else await page.mouse.move(onTheRisk.x, onTheRisk.y);
+      await expect(card).toBeVisible();
+      await expect(card).toContainText('Can lock');
+      await expect(card).toContainText("Train doesn't fit after a path signal");
+      await expect(card).toContainText('Signal at 2,810, -1,739');
+      await expect(card).toContainText('22 m of the train sticks out');
+      await expect(card.getByRole('list', { name: 'Its trains' })).toHaveText('T1 Wrong 1');
+      expect(
+        await card
+          .locator('.swatch')
+          .evaluate((swatch) => getComputedStyle(swatch).backgroundColor),
+      ).toBe('rgb(255, 138, 101)');
+      await evidence(page, 'risk-card-in-3d', card);
+      if (await touch(page)) await page.touchscreen.tap(offTheRisk.x, offTheRisk.y);
+      else await page.mouse.move(offTheRisk.x, offTheRisk.y);
+      await expect(card).toHaveCount(0);
+    }
     await chosenTrainRisk.getByRole('button', { name: 'Clear' }).click();
     await expect(chosenTrainRisk).toHaveCount(0);
-    if (viewUncovered) await expect.poll(() => litPixels(page, litFirstTrain)).toBe(0);
+    if (viewUncovered) await expect.poll(() => litPixels(page, litPickedRisk)).toBe(0);
   });
 });

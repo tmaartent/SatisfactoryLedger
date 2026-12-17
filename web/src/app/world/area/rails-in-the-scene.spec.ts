@@ -325,6 +325,11 @@ const pressFromAbove = (x: number, z = 0) => ({
     ),
 });
 
+const pointerAbove = (x: number, z = 0, on = { x: 0, y: 0 }) => ({
+  ...pressFromAbove(x, z),
+  ...on,
+});
+
 describe('pressing a rail piece', () => {
   it("shows a track's rail network, that its block is being worked out, and its length", () => {
     const { rails } = inScene({ rails: stillWorkingOut() });
@@ -530,6 +535,54 @@ describe('the rail design risks of an area', () => {
     });
     rails.pickedDesignRisk.set(null);
     expect(rails.chosenDesignRisk()).toBeNull();
+  });
+
+  it("shows the lit-up risk's card at a pointer over it, and closes it at a pointer elsewhere", async () => {
+    const { rails, settled } = inScene({ designRisks: report, openTab: 'rail-design' });
+    await settled();
+    rails.pickedDesignRisk.set(junction);
+    TestBed.tick();
+
+    expect(rails.pointAt(pointerAbove(-70, 0, { x: 120, y: 80 }))).toBe(true);
+    expect(rails.card()).toEqual({
+      order: 'Can lock or collide',
+      title: 'Junction guarded by block signals',
+      summary: 'Trains can lock up in the junction.',
+      place: 'Block at 40, 0',
+      sticksOut: null,
+      trains: [],
+      x: 120,
+      y: 80,
+    });
+    expect(rails.pointAt(pointerAbove(0))).toBe(false);
+    expect(rails.card()).toBeNull();
+  });
+
+  it('shows no card while nothing is lit, and closes it when the risk is let go', async () => {
+    const { rails, settled, openTab } = inScene({ designRisks: report, openTab: 'info' });
+    await settled();
+    rails.pickedDesignRisk.set(junction);
+    TestBed.tick();
+    expect(rails.pointAt(pointerAbove(-70))).toBe(false);
+    expect(rails.card()).toBeNull();
+
+    openTab.set('rail-design');
+    TestBed.tick();
+    rails.pointAt(pointerAbove(-70));
+    expect(rails.card()).not.toBeNull();
+    rails.pickedDesignRisk.set(null);
+    TestBed.tick();
+    expect(rails.card()).toBeNull();
+  });
+
+  it('closes the card when the pointer leaves the view', async () => {
+    const { rails, settled } = inScene({ designRisks: report, openTab: 'rail-design' });
+    await settled();
+    rails.pickedDesignRisk.set(junction);
+    TestBed.tick();
+    rails.pointAt(pointerAbove(-70));
+    rails.pointAt(null);
+    expect(rails.card()).toBeNull();
   });
 });
 
@@ -737,5 +790,34 @@ describe('the train risks of an area', () => {
     });
     rails.pickedTrainRisk.set(doesNotFit);
     expect(rails.chosenTrainRisk()?.sticksOut).toBe('16 m of the train sticks out');
+  });
+
+  it("shows the lit-up train risk's card with its trains, over its place but not over a train's route", async () => {
+    const { rails, settled } = inScene({ rails: withTrains, openTab: 'trains' });
+    await settled();
+    rails.pickedTrainRisk.set(throughLine);
+    TestBed.tick();
+
+    expect(rails.pointAt(pointerAbove(0))).toBe(false);
+    expect(rails.pointAt(pointerAbove(-70, 0, { x: 5, y: 6 }))).toBe(true);
+    expect(rails.card()).toMatchObject({
+      title: 'Train station on a through line',
+      trains: [
+        { name: 'Ore Line', colour: '#ffca28', heldUp: false },
+        { name: 'Unnamed train', colour: '#f06292', heldUp: true },
+      ],
+      x: 5,
+      y: 6,
+    });
+  });
+
+  it("says in a doesn't-fit risk's card how much of the train sticks out", async () => {
+    const { rails, settled } = inScene({ rails: withTrains, openTab: 'trains' });
+    await settled();
+    rails.pickedTrainRisk.set(doesNotFit);
+    TestBed.tick();
+
+    expect(rails.pointAt(pointerAbove(50 - 8 - 95))).toBe(true);
+    expect(rails.card()?.sticksOut).toBe('16 m of the train sticks out');
   });
 });
