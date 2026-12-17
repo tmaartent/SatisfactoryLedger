@@ -7,6 +7,7 @@ import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-resp
 import { RailsResponse } from '../../api/models/rails-response';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { loaded } from '../../shared/loaded';
+import { linkTo, SeeIn3dLink } from '../area/see-in-3d';
 import { railAnalysis, trainChoice } from './rail-analysis';
 import { railDesignChoice } from './rail-design-listing';
 import { PickedRisk, RailLayer } from './rail-layer';
@@ -29,6 +30,10 @@ export interface RailsOnTheMap {
   readonly pickedTrainRisk: WritableSignal<TrainRiskResponse | null>;
   readonly pickedDesignRisk: WritableSignal<RailDesignRiskResponse | null>;
   readonly showUnusedDesignRisks: WritableSignal<boolean>;
+  /** The area in 3D around the picked rail design risk, with it chosen there. */
+  readonly designRiskIn3d: Signal<SeeIn3dLink | null>;
+  /** The area in 3D around the picked train risk, with it chosen there under the chosen train. */
+  readonly trainRiskIn3d: Signal<SeeIn3dLink | null>;
   attach(map: L.Map): void;
 }
 
@@ -86,6 +91,14 @@ export function railsOnTheMap(
     pickedTrainRisk,
     pickedDesignRisk: designChoice.picked,
     showUnusedDesignRisks: designChoice.showUnused,
+    designRiskIn3d: computed(() => {
+      const [risk, snapshot] = [designChoice.picked(), params()?.id];
+      return risk && snapshot ? linkTo({ snapshot, railDesignRisk: risk }) : null;
+    }),
+    trainRiskIn3d: computed(() => {
+      const [risk, train, snapshot] = [pickedTrainRisk(), chosenTrain(), params()?.id];
+      return risk && train && snapshot ? linkTo({ snapshot, trainRisk: risk, train }) : null;
+    }),
     attach: (map) => {
       layer.attach(map);
       untracked(() => {
