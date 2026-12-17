@@ -15,6 +15,12 @@ const litStation = [255, 117, 70];
 
 const litPickedRisk = [255, 235, 59];
 
+const litFirstTrain = [38, 198, 218];
+
+const litLocomotive = [69, 90, 100];
+
+const litWagon = [207, 216, 220];
+
 interface Lit {
   count: number;
   inside: { x: number; y: number } | null;
@@ -79,7 +85,7 @@ async function lit(page: Page, colour: number[], mask: Locator[] = []): Promise<
 test.describe('the rails in the 3D view of an area (ADR-0024)', () => {
   const railWorldsRails = new RegExp(`/api/v1/world/snapshots/${rails}/(rails|rail-design-risks)$`);
 
-  test('draws the tracks, signals and stations in the area at once in the neutral rail colour while the blocks are worked out, then colours the tracks by block without turning the view; a pressed rail piece shows in the Info panel and is never chosen for a factory', async ({
+  test("draws the tracks, signals and stations in the area at once in the neutral rail colour while the blocks are worked out, then colours the tracks by block without turning the view; a pressed rail piece shows in the Info panel and is never chosen for a factory; the Trains tab lists the area's train risks by train and draws a chosen one's routes and standing train", async ({
     page,
   }) => {
     let ready = false;
@@ -163,5 +169,35 @@ test.describe('the rails in the 3D view of an area (ADR-0024)', () => {
     await press(page, litStation);
     await expect(infoButton).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('section.factory')).toContainText('0 machines chosen');
+
+    await page.goto(pages.trainArea);
+    await whole(page);
+    if (viewUncovered) expect(await litPixels(page, litFirstTrain)).toBe(0);
+    await page.locator('app-sidebar nav.rail button[aria-label="Trains"]').click();
+    const trains = page.locator('app-sidebar section.trains');
+    const train = trains.locator('ul.picker > li > button');
+    await expect(train).toHaveCount(1);
+    await expect(train).toContainText('T1 Wrong 1');
+    await expect(train.locator('.risk-count')).toHaveText('3');
+    await train.click();
+    await trains.getByRole('button', { name: 'Signal at 2,810, -1,739' }).click();
+    const chosenTrainRisk = trains.getByRole('region', { name: 'Chosen train risk' });
+    await expect(chosenTrainRisk).toContainText('Can lock');
+    await expect(chosenTrainRisk).toContainText("Train doesn't fit after a path signal");
+    await expect(chosenTrainRisk).toContainText('Signal at 2,810, -1,739');
+    await expect(chosenTrainRisk).toContainText('22 m of the train sticks out');
+    await expect(chosenTrainRisk.getByRole('list', { name: 'Its trains' })).toHaveText(
+      'T1 Wrong 1',
+    );
+    if (viewUncovered) {
+      await expect.poll(() => litPixels(page, litFirstTrain)).toBeGreaterThan(100);
+      expect(await litPixels(page, litLocomotive)).toBeGreaterThan(20);
+      expect(await litPixels(page, litWagon)).toBeGreaterThan(20);
+    }
+    await chosenTrainRisk.scrollIntoViewIfNeeded();
+    await evidence(page, 'train-risk-in-3d', page.locator('.stage'), chosenTrainRisk);
+    await chosenTrainRisk.getByRole('button', { name: 'Clear' }).click();
+    await expect(chosenTrainRisk).toHaveCount(0);
+    if (viewUncovered) await expect.poll(() => litPixels(page, litFirstTrain)).toBe(0);
   });
 });
