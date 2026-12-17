@@ -15,6 +15,8 @@ if ! git merge-base --is-ancestor "refs/heads/$branch" "origin/$target"; then
 fi
 path=$(git worktree list --porcelain | awk -v ref="branch refs/heads/$branch" '/^worktree /{p=substr($0,10)} $0==ref{print p}')
 if [ -n "$path" ]; then
+  # An agent's isolation locks its worktree, and remove refuses a locked one.
+  git worktree unlock "$path" 2> /dev/null || true
   git worktree remove --force "$path"
   echo "removed worktree $path"
   isolation="worktree-$(basename "$path")"

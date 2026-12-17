@@ -8,6 +8,11 @@ base=${2:?usage: worktree-setup.sh <branch> <base>}
 
 cd "$(git rev-parse --show-toplevel)"
 git fetch -q origin
+# A branch tracks only its own name on origin, set by its first push: one made from origin/main and tracking it pulls
+# main on `git pull`, so its owner runs main's code believing it's the branch's. In the shared config, so a branch made
+# by hand in any checkout gets it too.
+git config branch.autoSetupMerge simple
+git config push.autoSetupRemote true
 git switch -q -C "$branch" "origin/$base"
 git submodule update --init -q
 git config core.hooksPath .githooks

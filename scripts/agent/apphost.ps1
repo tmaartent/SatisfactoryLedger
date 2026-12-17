@@ -44,15 +44,29 @@ switch ($Action) {
     }
     'stop' {
         $id = Get-Running
-        if (-not $id) { 'stopped already'; break }
         # The whole tree: dotnet run, the AppHost, Aspire's orchestrator and the services it started.
-        taskkill /T /F /PID $id | Out-Null
+        if ($id) { taskkill /T /F /PID $id | Out-Null }
         Remove-Item $pidFile -ErrorAction SilentlyContinue
-        "stopped  pid $id (its containers keep running, and the next start uses them)"
+        # Then this checkout's AppHost processes outside that tree: one this script didn't start, or a service left
+        # running when its AppHost was killed, which locks the build of the next start.
+        $left = & (Join-Path $PSScriptRoot 'checkout-processes.ps1') stop-apphost
+        if (-not $id -and -not $left) { 'stopped already'; break }
+        "stopped  $(if ($id) { "pid $id" })$(if ($left) { " $left process(es) outside the script's" }) (its containers keep running, and the next start uses them)"
     }
     'start' {
         $id = Get-Running
         if ($id) { 'running already'; Write-Status $id; break }
+        # Another checkout's AppHost holds the ports: this one's would fail, and 4200 would keep answering for the other.
+        foreach ($port in 4200, 22221) {
+            $listener = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
+            if (-not $listener) { continue }
+            $holder = & (Join-Path $PSScriptRoot 'checkout-processes.ps1') holder $port
+            $by = "pid $($listener.OwningProcess)"
+            if ($holder -eq ($root -replace '/', '\')) { "FAIL  port $port is held by this checkout's AppHost ($by), started without this script: apphost.ps1 stop, then start" }
+            elseif ($holder) { "FAIL  port $port is held by the AppHost of $holder ($by): apphost.ps1 stop there first" }
+            else { "FAIL  port $port is held by $by, $((Get-Process -Id $listener.OwningProcess -ErrorAction SilentlyContinue).ProcessName), no checkout's" }
+            exit 1
+        }
         $command = "cmd.exe /c cd /d `"$root`" && dotnet run --project src\SatisfactoryLedger.AppHost > `"$log`" 2>&1"
         $hidden = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{ ShowWindow = [uint16]0 }
         $started = Invoke-CimMethod -ClassName Win32_Process -MethodName Create `

@@ -2,12 +2,13 @@
 # Records the e2e tests' answers anew (web/e2e/fixtures/api.json): imports the catalog, the node table and the three test
 # worlds into the running AppHost, waits until each world's stored results answer (stopping at one that failed), runs web/e2e/record.mjs, and names
 # the answers that changed, ids and dates aside (web/e2e/recording-diff.mjs). Test worlds an earlier recording left in
-# the database are deleted first; any other world stops it, so run it against a worktree's own AppHost (skill apphost),
-# never the owner's checkout.
+# the database are deleted first; any other world stops it, and so does an app on 4200 that isn't this checkout's: run
+# it against a worktree's own AppHost (skill apphost), never the owner's checkout.
 # Usage: scripts/agent/record-e2e.sh [base url]   (default http://localhost:4200)
 set -euo pipefail
 root=$(git rev-parse --show-toplevel)
 base=${1:-http://localhost:4200}
+base=${base%/}
 api=$base/api/v1
 saves=$root/tests/SatisfactoryLedger.World.SaveFile.Tests/Fixtures
 catalog=$root/tests/SatisfactoryLedger.Catalog.Tests/Fixtures
@@ -15,6 +16,15 @@ catalog=$root/tests/SatisfactoryLedger.Catalog.Tests/Fixtures
 catalog_version=1.1
 
 known=$(curl -s -f "$api/world/snapshots") || { echo "no app at $base: start this checkout's AppHost first (skill apphost)" >&2; exit 1; }
+# The dev server answers a path it doesn't proxy with its page, which names no world either.
+[ "${known:0:1}" = "[" ] || { echo "$api/world/snapshots answered with no list of snapshots: is $base the app?" >&2; exit 1; }
+# Another worktree's AppHost can hold the port with only test worlds in its database; recording there changes its data
+# and records its code, not this checkout's.
+if [[ $base =~ ^https?://(localhost|127\.0\.0\.1):4200$ ]]; then
+  holder=$(cd "$root" && powershell.exe -NoProfile -File "$(cygpath -w "$root/scripts/agent/checkout-processes.ps1")" holder 4200 | tr -d '\r') || true
+  own=$(cygpath -w "$root")
+  [ "${holder,,}" = "${own,,}" ] || { echo "the app at $base is ${holder:-not a checkout}'s, not this checkout's: stop it there and start this one's (skill apphost)" >&2; exit 1; }
+fi
 # Only the test worlds may be there, from an earlier recording: they're deleted after the catalog imports and imported again, from the saves as
 # they are now. Any other world is the owner's.
 others=$(grep -o '"sessionName":"[^"]*"' <<< "$known" | grep -v -E '"(Development|Pipe Test World|Train Test World)"' || true)

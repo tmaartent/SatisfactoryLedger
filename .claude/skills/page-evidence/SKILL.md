@@ -28,4 +28,6 @@ A changed feature gets its test updated, keeping its shot's name.
 
 1. `scripts/agent/check.sh e2e` takes the screenshots, after clearing old ones, and names any near-duplicate pair among this branch's (`evidence-alike`): merge each into one `evidence()` call before going on.
 2. Open each new or changed shot with `Read`, on desktop and one phone. Done when each shows the view its name says, in a state the app can really be in, as the owner would read it: not zoomed into a corner, no leftover tooltip, the feature in view.
+
+   On the phone, the feature also sits in the part of the screen an open tab, sheet or legend leaves free, large enough to use. Where they cover it, fix the layout and take the shot again.
 3. `scripts/agent/pr-evidence.sh --into-body <pr>` refuses near-duplicate shots as step 1 does (with any names given added), then publishes the screenshots whose `evidence()` call the PR adds, and puts their table, a column per device, into the PR's **Evidence** section as the After: in place of the body's table or a line `<!-- evidence -->`, else under the heading. For a changed view whose test already existed, add its name after the PR number. Without `--into-body` it prints the table instead.

@@ -73,6 +73,12 @@ try {
             $lines += "- Architecture review due: $logsSinceReview step logs since the last one (/improve-codebase-architecture; propose it before new work)"
         }
     }
+    # A neighbour's AppHost holds the ports this session's would need, and a killed run's dev server holds memory.
+    try {
+        $running = @(& "$PSScriptRoot/../../scripts/agent/checkout-processes.ps1" running)
+        if ($running) { $lines += '- Running on this machine: ' + ($running -join '; ') }
+    }
+    catch { }
     $lines += 'Propose the next step from this. Start nothing that needs the owner (a domain decision, the GPU, their data) without asking.'
     [Console]::Out.Write(($lines -join "`n"))
 }
