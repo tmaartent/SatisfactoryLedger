@@ -8,19 +8,21 @@ import {
   input,
   model,
 } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { RouterLink } from '@angular/router';
 
 import { LegProblem } from '../../api/models/leg-problem';
 import { StopResponse } from '../../api/models/stop-response';
 import { TrainResponse } from '../../api/models/train-response';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
-import { TrainRiskSite } from '../../api/models/train-risk-site';
 import { VehicleResponse } from '../../api/models/vehicle-response';
 import { TrainRiskKind } from '../../api/models/train-risk-kind';
 import { TrainRiskOrder } from '../../api/models/train-risk-order';
 import { numberText } from '../risk-number';
-import { place } from './place';
-import { trainColour } from './rail-layer';
+import { SeeIn3dLink } from '../area/see-in-3d';
 import { RailKind, kindOf } from './rail-kind';
+import { trainColours } from './train-colours';
+import { trainRiskPlace } from './train-risk-details';
 import { trainName } from './train-name';
 
 const VehicleLengthMetres = 16;
@@ -32,15 +34,9 @@ const whyNotPredicted: Record<LegProblem, string> = {
 };
 const PixelsPerMetre = 3;
 
-const siteTitles: Record<TrainRiskSite, string> = {
-  train: 'The train',
-  station: 'Train station',
-  blocks: 'Blocks',
-  signal: 'Signal',
-};
-
 @Component({
   selector: 'app-trains-tab',
+  imports: [MatButtonModule, RouterLink],
   templateUrl: './trains-tab.html',
   styleUrl: './trains-tab.scss',
 })
@@ -48,8 +44,10 @@ export class TrainsTab {
   readonly trains = input.required<TrainResponse[]>();
   readonly riskKinds = input<RailKind<TrainRiskKind, TrainRiskOrder>[]>([]);
   readonly notChecked = input<string | null>(null);
+  readonly allTrains = input<TrainResponse[] | null>(null);
   readonly chosen = model<string | null>(null);
   readonly picked = model<TrainRiskResponse | null>(null);
+  readonly seeIn3d = input<SeeIn3dLink | null>(null);
 
   protected readonly shown = computed(
     () => this.trains().find((train) => train.id === this.chosen()) ?? null,
@@ -72,7 +70,9 @@ export class TrainsTab {
 
   protected readonly vehicleWidth = VehicleLengthMetres * PixelsPerMetre;
 
-  protected readonly trainColour = trainColour;
+  private readonly everyTrain = computed(() => this.allTrains() ?? this.trains());
+
+  protected readonly colourOf = computed(() => trainColours(this.everyTrain()));
 
   protected readonly trainName = trainName;
 
@@ -106,13 +106,13 @@ export class TrainsTab {
 
   protected trainNames(ids: string[]): string {
     return ids
-      .map((id) => this.trains().find((train) => train.id === id))
+      .map((id) => this.everyTrain().find((train) => train.id === id))
       .map((train) => (train ? trainName(train.name) : 'a train no longer built'))
       .join(', ');
   }
 
   protected place(risk: TrainRiskResponse): string {
-    return place(siteTitles[risk.site], risk.position);
+    return trainRiskPlace(risk);
   }
 
   protected numbersOf(risk: TrainRiskResponse): string {

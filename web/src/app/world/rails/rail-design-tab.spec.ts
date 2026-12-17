@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { RailRiskKindResponseOfRailDesignRiskKindAndRailDesignRiskOrder as RailDesignRiskKindResponse } from '../../api/models/rail-risk-kind-response-of-rail-design-risk-kind-and-rail-design-risk-order';
 import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
@@ -164,6 +165,41 @@ describe('the Rail design tab (BR-A26)', () => {
 
     expect(fixture.componentInstance.picked()?.sitsAt).toBe('side');
     expect(element.querySelector('li button')?.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('offers a See in 3D link under the picked risk when the page gives one', () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const { fixture, element } = render({ risks: [risk({}), gap], kinds: [deadEnd, notJoined] });
+    expect(element.querySelector('a.see-in-3d')).toBeNull();
+
+    fixture.componentRef.setInput('seeIn3d', {
+      route: ['/snapshots', 's1', 'area'],
+      query: { x0: '1', y0: '2', x1: '3', y1: '4', railDesign: 'deadEnd', at: 'side' },
+    });
+    element.querySelector<HTMLButtonElement>('li button')?.click();
+    fixture.detectChanges();
+
+    const links = element.querySelectorAll<HTMLAnchorElement>('a.see-in-3d');
+    expect(links).toHaveLength(1);
+    expect(links[0].closest('li')?.querySelector('button')?.getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    expect(links[0].textContent?.trim()).toBe('See in 3D');
+    expect(links[0].getAttribute('href')).toBe(
+      '/snapshots/s1/area?x0=1&y0=2&x1=3&y1=4&railDesign=deadEnd&at=side',
+    );
+  });
+
+  it('lets go of a risk picked again', () => {
+    const { fixture, element } = render({ risks: [risk({})], kinds: [deadEnd, notJoined] });
+
+    element.querySelector<HTMLButtonElement>('li button')?.click();
+    fixture.detectChanges();
+    element.querySelector<HTMLButtonElement>('li button')?.click();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.picked()).toBeNull();
+    expect(element.querySelector('li button')?.getAttribute('aria-pressed')).toBe('false');
   });
 
   it('shows every kind not checked, with why, when the snapshot holds no rails', () => {

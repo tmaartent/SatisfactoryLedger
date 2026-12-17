@@ -48,6 +48,7 @@ internal sealed record SnapshotDocument(
         HashSet<string> knownIds = [.. known.Select(recipe => recipe.Id)];
 
         HashSet<string> classes = [.. saved.Buildables.Select(buildable => buildable.ClassName)];
+        IReadOnlySet<string> drawn = saved.DrawnClasses;
         HashSet<string> nodes = [.. saved.Buildables.OfType<SavedProvider>().Select(provider => provider.Node).OfType<string>()];
         List<ResourceNodeDocument> nodesUsed = [.. catalog.ResourceNodes.Where(node => nodes.Contains(node.Name))
             .Select(node => new ResourceNodeDocument(node.Name, node.Resource, node.Purity))];
@@ -73,7 +74,7 @@ internal sealed record SnapshotDocument(
                 .Select(tier => new TransportTierDocument(tier.Id, tier.CapacityPerMinute))],
             nodesUsed,
             [.. catalog.Items.Where(item => item.IsFluid && items.Contains(item.Id)).Select(item => item.Id).Order(StringComparer.Ordinal)],
-            [.. catalog.Footprints.Where(footprint => classes.Contains(footprint.Id)).OrderBy(footprint => footprint.Id, StringComparer.Ordinal)
+            [.. catalog.Footprints.Where(footprint => drawn.Contains(footprint.Id)).OrderBy(footprint => footprint.Id, StringComparer.Ordinal)
                 .Select(footprint => new FootprintDocument(footprint.Id, footprint.MinX, footprint.MinY, footprint.MaxX, footprint.MaxY,
                     [.. footprint.Volumes.Select(v => new VolumeDocument(
                         v.MinX, v.MinY, v.MinZ, v.MaxX, v.MaxY, v.MaxZ, v.RotationX, v.RotationY, v.RotationZ, v.RotationW, v.OffsetX, v.OffsetY, v.OffsetZ))]))],

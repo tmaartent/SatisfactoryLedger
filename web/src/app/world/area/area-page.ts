@@ -20,7 +20,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSliderModule } from '@angular/material/slider';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -66,10 +66,14 @@ import {
   sampleCurve3d,
   toScene,
   tubeColour,
+  UnconnectedToFactoryOpacity,
 } from './area-model';
 import { disposeGeometry, ScreenPoint, Stage } from '../stage/stage';
 import { designRiskListing, designRiskNames } from '../design-risks/design-risk-list';
 import { PipeDesignTab } from '../design-risks/pipe-design-tab';
+import { RailDesignTab } from '../rails/rail-design-tab';
+import { RailRiskDetails } from '../rails/rail-risk-details';
+import { TrainsTab } from '../rails/trains-tab';
 import { storedDesignRisks } from '../design-risks/stored-design-risks';
 import { DesignRiskCount } from '../findings-summary';
 import { designRiskHighlights, DesignRiskHighlights } from './design-risk-highlights';
@@ -83,13 +87,17 @@ import { FactoryDraft, ownDraftOrThePages } from '../factory-draft';
 import { factoriesInArea, factoriesOf, machineOwners, OutlinedFactory } from './factory-outlines';
 import { handoverPoint } from './factory-preview';
 import { pieceAt, pieceStarts } from './merged-pieces';
+import { railsInTheScene } from './rails-in-the-scene';
+import { choiceFrom, SeeIn3dChoice } from './see-in-3d';
 import {
   choicesTop,
   choosableAsFactoryMachine,
   isTap,
   rectBetween,
   ScreenRect,
+  SeenBox,
   SeenRange,
+  cardPlace,
   inBox,
 } from './selection';
 import { GameIcon } from '../../shared/game-icon';
@@ -110,11 +118,11 @@ interface AreaBuilding {
 
 const factoryViewMarginCentimetres = 1500;
 
-const UnconnectedToFactoryOpacity = 0.18;
-
 const AreaMinimumAcrossMetres = 20;
 
 const FocusedPartMinimumAcrossMetres = 45;
+
+const RiskCardWidthPixels = 280;
 
 @Component({
   selector: 'app-area-page',
@@ -128,6 +136,9 @@ const FocusedPartMinimumAcrossMetres = 45;
     MatProgressBarModule,
     MatSliderModule,
     PipeDesignTab,
+    RailDesignTab,
+    RailRiskDetails,
+    TrainsTab,
     SidebarTab,
   ],
   providers: [ownDraftOrThePages],
@@ -151,6 +162,7 @@ export class AreaPage {
   readonly embedded = input(false);
   readonly infoTop = input<TemplateRef<unknown> | null>(null);
 
+  protected readonly legendOpen = signal(false);
   protected readonly troubleColour = conveyorColours.bottleneck;
   protected readonly statusLegend = (
     ['none', 'starved', 'outputBlocked', 'noRecipe'] satisfies MachineStatus[]
@@ -267,6 +279,9 @@ export class AreaPage {
   );
   protected readonly untickedKinds = signal<ReadonlySet<DesignRiskKind>>(new Set());
   private readonly pipeDesignOpen = computed(() => this.sidebar.current()?.key === 'pipe-design');
+  private readonly riskTabOpen = computed(() =>
+    ['pipe-design', 'rail-design', 'trains'].includes(this.sidebar.current()?.key ?? ''),
+  );
   private readonly partsLit = computed(() =>
     this.pipeDesignOpen() && !this.draft.defining()
       ? this.riskListing().listed.filter((part) => !this.untickedKinds().has(part.kind))
@@ -342,6 +357,7 @@ export class AreaPage {
 
   private readonly element = viewChild.required<ElementRef<HTMLElement>>('stage');
   private stage?: Stage;
+  private sidebarResizing?: ResizeObserver;
   private readonly content = new THREE.Group();
   private readonly materials = new Map<string, THREE.MeshLambertMaterial>();
   private readonly clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), Infinity);
@@ -354,7 +370,19 @@ export class AreaPage {
     new THREE.Vector3(0, 0, -1),
   ].map((normal) => new THREE.Plane(normal, Infinity));
   private readonly clips = [this.clip, ...this.bounds];
-  private framed = false;
+  private readonly framed = signal(false);
+  protected readonly rails = railsInTheScene({
+    snapshot: () => ({ id: this.id() }),
+    shapes: () => loaded(this.world)?.rails,
+    footprints: () => loaded(this.world)?.footprints,
+    area: this.area,
+    factoryView: () => this.factory() !== undefined,
+    openTab: () => this.sidebar.current()?.key,
+    frame: (box) => this.stage && this.frameBox(this.stage, box, FocusedPartMinimumAcrossMetres),
+    areaFramed: this.framed,
+    defining: this.draft.defining,
+    clips: this.clips,
+  });
 
   constructor() {
     this.draft.within({
@@ -372,6 +400,13 @@ export class AreaPage {
     });
 
     afterNextRender(() => this.start());
+    const choice = choiceFrom(inject(ActivatedRoute).snapshot.queryParams);
+    if (choice) {
+      this.sidebar.show(choice.tab);
+      if (choice.tab === 'pipe-design') this.choosePipeRisk(choice);
+      else if (choice.tab === 'info') this.selectConveyor(choice.piece);
+      else this.rails.choose(choice);
+    }
     this.sidebar.closeWhereItCovers();
     inject(DestroyRef).onDestroy(() => this.stop());
 
@@ -383,6 +418,39 @@ export class AreaPage {
     effect(() => this.drawSelectedConveyor());
     effect(() => this.drawAttachmentArrows());
     effect(() => this.drawRiskHighlights());
+  }
+
+  private choosePipeRisk({ kind, piece }: Extract<SeeIn3dChoice, { tab: 'pipe-design' }>): void {
+    let chosen = false;
+    effect(() => {
+      const report = loaded(this.designRisks);
+      if (chosen || !report) return;
+      chosen = true;
+      const risk = risksStandingIn(report.risks, untracked(this.area)).find(
+        (standing) => standing.kind === kind && standing.piece === piece,
+      );
+      if (!risk) return;
+      if (risk.unconnected) this.showUnconnectedRisks.set(true);
+      this.focusedPart.set(risk);
+    });
+  }
+
+  private selectConveyor(id: string): void {
+    let framed = false;
+    effect(() => {
+      const world = loaded(this.world);
+      if (framed || !world) return;
+      const conveyor = world.conveyors.find((found) => found.id === id) ?? null;
+      untracked(() => this.selectedConveyor.set(conveyor));
+      if (!conveyor || !this.framed() || !this.stage) return;
+      framed = true;
+      const area = this.area();
+      const middle = { x: (area.x0 + area.x1) / 2, y: (area.y0 + area.y1) / 2 };
+      const bounds = new THREE.Box3().setFromPoints(
+        sampleCurve3d(conveyor.curve).map((p) => new THREE.Vector3(...toScene(p, middle))),
+      );
+      this.frameBox(this.stage, bounds, FocusedPartMinimumAcrossMetres);
+    });
   }
 
   showPipeDesign(): void {
@@ -458,18 +526,30 @@ export class AreaPage {
       new THREE.HemisphereLight(0xffffff, 0x445566, 2.2),
       sun,
     );
+    this.rails.attach(this.stage);
     this.listenForClicks(this.stage);
+    this.listenForHover(this.stage);
     this.listenForBoxes(this.stage, element);
+    this.followTheSidebar(this.stage, element);
     this.draw();
     this.drawAttachmentArrows();
   }
 
+  private followTheSidebar(stage: Stage, element: HTMLElement): void {
+    const sidebar = document.querySelector('app-sidebar');
+    if (!sidebar) return;
+    this.sidebarResizing = new ResizeObserver(() => stage.lookInto(this.seenBox(element)));
+    this.sidebarResizing.observe(sidebar);
+  }
+
   private stop(): void {
+    this.sidebarResizing?.disconnect();
     this.stage?.dispose();
     this.content.traverse(disposeGeometry);
     this.materials.forEach((material) => material.dispose());
     this.outlineMaterials.forEach((material) => material.dispose());
     this.riskHighlights.dispose();
+    this.rails.dispose();
   }
 
   private readonly outlineMaterials = new Map<string, THREE.LineBasicMaterial>();
@@ -578,10 +658,7 @@ export class AreaPage {
       this.content.add(mesh);
     }
 
-    if (!this.framed && this.content.children.length) {
-      this.frame(stage, world.conveyors, area, at);
-      this.framed = true;
-    }
+    if (!untracked(this.framed)) this.framed.set(this.frame(stage, world.conveyors, area, at));
 
     untracked(() => {
       this.applyCutOff(this.cutOff());
@@ -684,9 +761,13 @@ export class AreaPage {
       }),
     );
     const bounds = this.riskHighlights.focusedBounds();
-    if (bounds && this.stage && focused !== this.framedPart)
-      this.frameBox(this.stage, bounds, FocusedPartMinimumAcrossMetres);
-    this.framedPart = bounds ? focused : null;
+    if (!bounds) {
+      this.framedPart = null;
+      return;
+    }
+    if (!this.stage || !this.framed() || focused === this.framedPart) return;
+    this.frameBox(this.stage, bounds, FocusedPartMinimumAcrossMetres);
+    this.framedPart = focused;
   }
 
   private applyCutOff(limit: number | null): void {
@@ -716,7 +797,7 @@ export class AreaPage {
     conveyors: MapConveyor[],
     area: Area,
     at: (p: Position) => THREE.Vector3,
-  ): void {
+  ): boolean {
     const bounds = new THREE.Box3();
     for (const object of this.content.children)
       if (object.userData['building']) bounds.expandByObject(object);
@@ -726,20 +807,53 @@ export class AreaPage {
         area,
       ))
         bounds.expandByPoint(at(point));
+    if (bounds.isEmpty()) bounds.copy(this.rails.bounds());
+    if (bounds.isEmpty()) return false;
     this.frameBox(stage, bounds, AreaMinimumAcrossMetres);
+    return true;
   }
 
   private frameBox(stage: Stage, box: THREE.Box3, minimumAcross: number): void {
-    stage.frame(box, new THREE.Vector3(1, 0.75, 1.15), (size, aspect) =>
-      framingDistance(
-        { across: Math.max(Math.hypot(size.x, size.z), minimumAcross), high: size.y },
-        aspect,
-      ),
+    stage.frame(
+      box,
+      new THREE.Vector3(1, 0.75, 1.15),
+      (size, aspect) =>
+        framingDistance(
+          { across: Math.max(Math.hypot(size.x, size.z), minimumAcross), high: size.y },
+          aspect,
+        ),
+      this.seenBox(this.element().nativeElement),
     );
+  }
+
+  protected readonly riskCardWidth = RiskCardWidthPixels;
+
+  protected readonly cardAt = computed(() => {
+    const card = this.rails.card();
+    return card && cardPlace(card, this.seenBox(this.element().nativeElement), RiskCardWidthPixels);
+  });
+
+  private listenForHover(stage: Stage): void {
+    stage.canvas.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse' || event.buttons !== 0) return;
+      const rect = stage.canvas.getBoundingClientRect();
+      this.rails.pointAt({
+        x: event.clientX - rect.left,
+        y: event.clientY - rect.top,
+        hits: (among) => stage.hitsAt(event, among),
+      });
+    });
+    const close = () => this.rails.pointAt(null);
+    stage.canvas.addEventListener('pointerleave', (event) => {
+      if (event.pointerType === 'mouse') close();
+    });
+    stage.canvas.addEventListener('pointerdown', close);
+    stage.canvas.addEventListener('wheel', close, { passive: true });
   }
 
   private listenForClicks(stage: Stage): void {
     stage.onPress((press) => {
+      if (press.pointerType !== 'mouse' && this.rails.pointAt(press)) return;
       const shown = this.content.children.filter(
         (o) => o.visible && (o.userData['building'] || o.userData['conveyors']),
       );
@@ -750,6 +864,15 @@ export class AreaPage {
             !h.object.userData['conveyors'] ||
             this.clips.every((plane) => plane.distanceToPoint(h.point) >= 0),
         );
+      const rail = this.rails.hitBy(press);
+      if (rail && (!hit || rail.metresFromCamera < hit.distance)) {
+        this.selected.set(null);
+        this.selectedConveyor.set(null);
+        rail.pick();
+        if (!this.riskTabOpen()) this.sidebar.show('info');
+        return;
+      }
+      this.rails.letGo();
       const building: AreaBuilding | null = hit?.object.userData['building'] ?? null;
       const conveyors: MapConveyor[] | undefined = hit?.object.userData['conveyors'];
       this.selected.set(building);
@@ -758,8 +881,7 @@ export class AreaPage {
           ? conveyors[pieceAt(hit.object.userData['starts'], hit.faceIndex)]
           : null,
       );
-      if ((building || this.selectedConveyor()) && !this.pipeDesignOpen())
-        this.sidebar.show('info');
+      if ((building || this.selectedConveyor()) && !this.riskTabOpen()) this.sidebar.show('info');
       if (choosableAsFactoryMachine(building)) this.draft.choose(building.id);
     });
   }
@@ -813,6 +935,11 @@ export class AreaPage {
   }
 
   private seenRange(stage: HTMLElement): SeenRange {
+    const { top, bottom } = this.seenBox(stage);
+    return { top, bottom };
+  }
+
+  private seenBox(stage: HTMLElement): SeenBox {
     const rect = stage.getBoundingClientRect();
     const toolbar = document.querySelector('.toolbar')?.getBoundingClientRect().bottom ?? 0;
     const shown = {
@@ -825,6 +952,8 @@ export class AreaPage {
     return {
       top: shown.top + covered.top - rect.top,
       bottom: shown.bottom - covered.bottom - rect.top,
+      left: shown.left + covered.left - rect.left,
+      right: shown.right - covered.right - rect.left,
     };
   }
 

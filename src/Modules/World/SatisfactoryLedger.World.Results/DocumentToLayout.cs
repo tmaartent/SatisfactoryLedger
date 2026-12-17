@@ -36,10 +36,14 @@ internal static class DocumentToLayout
                         BuildableId.Of(platform.Id),
                         platform.Kind.As<PlatformKind>(),
                         BuildableId.Of(platform.Track),
-                        UnitVector(platform.Facing))),
+                        UnitVector(platform.Facing))
+                    {
+                        ClassName = platform.ClassName,
+                    }),
                 ])
             {
                 Identifier = station.Identifier is { } identifier ? BuildableId.Of(identifier) : null,
+                ClassName = station.ClassName,
             }),
         ],
         [.. (rails.BufferStops ?? []).Select(stop => new BufferStop(BuildableId.Of(stop.Id), EndOf(stop.End)))],

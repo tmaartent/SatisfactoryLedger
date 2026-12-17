@@ -257,9 +257,9 @@ public class SnapshotDocumentTests
     }
 
     [Fact]
-    public void A_snapshot_copies_the_footprints_of_the_buildings_it_has()
+    public void A_snapshot_copies_the_footprints_of_the_buildings_and_train_stations_it_has()
     {
-        Assert.Equal(["Build_ConstructorMk1_C", "Build_SmelterMk1_C"], Stored().Footprints!.Select(footprint => footprint.Id));
+        Assert.Equal(["Build_ConstructorMk1_C", "Build_SmelterMk1_C", "Build_TrainStation_C"], Stored().Footprints!.Select(footprint => footprint.Id));
     }
 
     [Fact]

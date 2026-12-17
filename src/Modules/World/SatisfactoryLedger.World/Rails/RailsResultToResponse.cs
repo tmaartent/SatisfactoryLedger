@@ -16,32 +16,8 @@ internal static class RailsResultToResponse
             return new RailsResponse(
                 rails.HoldsRails,
                 [
-                    .. rails.Tracks.Select(track => new TrackResponse(
-                        track.Id,
-                        track.RailNetwork,
-                        track.Block,
-                        track.BlockColour,
-                        track.PathBlock,
-                        track.LengthMetres,
-                        [.. track.Curve.Select(point => new TrackCurvePoint(PositionOf(point.Location), PositionOf(point.ArriveTangent), PositionOf(point.LeaveTangent)))])),
+                    .. rails.Tracks.Select(track => new TrackResponse(track.Id, track.Block, track.BlockColour, track.PathBlock)),
                 ],
-                [.. rails.Signals.Select(signal => new SignalResponse(signal.Id, signal.Kind.As<SignalKind>(), signal.TwoWay, PositionOf(signal.At), PositionOf(signal.Towards)))],
-                [
-                    .. rails.Stations.Select(station => new StationResponse(
-                        station.Id,
-                        station.Name,
-                        PositionOf(station.From),
-                        PositionOf(station.To),
-                        [
-                            .. station.Platforms.Select(platform => new PlatformResponse(
-                                platform.Id,
-                                platform.Kind.As<PlatformKind>(),
-                                PositionOf(platform.From),
-                                PositionOf(platform.To),
-                                platform.TurnedRound)),
-                        ])),
-                ],
-                [.. rails.BufferStops.Select(stop => new BufferStopResponse(stop.Id, PositionOf(stop.At), PositionOf(stop.Towards)))],
                 [.. rails.Switches.Select(junction => new SwitchResponse(PositionOf(junction.At), junction.Tracks))],
                 [
                     .. rails.Trains.Select(train => TrainOf(train, rails.TrainRisks.Risks)),
@@ -101,5 +77,5 @@ internal static class RailsResultToResponse
 
     internal static DesignRiskPosition? DesignRiskPositionOf(Wire.PointResult? place) => place is { } at ? new DesignRiskPosition(at.X, at.Y, at.Z) : null;
 
-    private static TrackPosition PositionOf(Wire.PointResult point) => new(point.X, point.Y, point.Z);
+    internal static TrackPosition PositionOf(Wire.PointResult point) => new(point.X, point.Y, point.Z);
 }

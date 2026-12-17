@@ -389,6 +389,30 @@ describe('map model', () => {
         },
       ],
       footprints: [],
+      rails: {
+        tracks: [],
+        signals: [],
+        bufferStops: [],
+        stations: [
+          {
+            id: 'station',
+            name: 'Ore Docks',
+            building: null,
+            from: { x: 100, y: 0, z: 0 },
+            to: { x: 100, y: 16, z: 0 },
+            platforms: [
+              {
+                id: 'empty platform',
+                kind: 'empty',
+                turnedRound: false,
+                building: null,
+                from: { x: 100, y: 16, z: 0 },
+                to: { x: 100, y: 32, z: 0 },
+              },
+            ],
+          },
+        ],
+      },
     };
 
     it('finds a machine where it stands', () => {
@@ -409,6 +433,13 @@ describe('map model', () => {
 
     it('finds a belt halfway along it', () => {
       expect(locate(world, 'belt')).toEqual([-0, 5]);
+    });
+
+    it('finds a train station and an empty platform halfway along their track, class name or not', () => {
+      expect([locate(world, 'station'), locate(world, 'empty platform')]).toEqual([
+        [-8, 100],
+        [-24, 100],
+      ]);
     });
 
     it('finds nothing for a buildable the map does not have', () => {
@@ -490,6 +521,7 @@ describe('map model', () => {
           curve,
         })),
         footprints: [],
+        rails: { tracks: [], signals: [], stations: [], bufferStops: [] },
       });
 
       it('reaches as far as the buildings, and a margin past them', () => {

@@ -51,6 +51,10 @@ export const test = ownOriginOnly.extend<{ api: string[]; thrown: string[] }>({
 
 export const area = 'x0=243000&y0=-199500&x1=255000&y1=-193000';
 
+export const railArea = 'x0=295000&y0=-176000&x1=313000&y1=-156000';
+
+export const trainArea = 'x0=273000&y0=-180000&x1=289000&y1=-168000';
+
 export const pages = {
   start: '/snapshots',
   catalog: '/catalog',
@@ -61,11 +65,13 @@ export const pages = {
   smelter: `/snapshots/${snapshot}/map?focus=Persistent_Level:PersistentLevel.Build_SmelterMk1_C_2147301500`,
   pipes: `/snapshots/${pipes}/map`,
   rails: `/snapshots/${rails}/map`,
+  railArea: `/snapshots/${rails}/area?${railArea}`,
+  trainArea: `/snapshots/${rails}/area?${trainArea}`,
 };
 
 export async function whole(page: Page): Promise<void> {
   const [, world, snapshot, shown] = new URL(page.url()).pathname.split('/');
-  if (world === 'snapshots' && !(snapshot && ['arrangement', 'factories'].includes(shown)))
+  if (world === 'snapshots' && !(snapshot && ['arrangement', 'area', 'factories'].includes(shown)))
     await expect(page.locator('app-snapshot-picker button.current')).toBeAttached();
 }
 

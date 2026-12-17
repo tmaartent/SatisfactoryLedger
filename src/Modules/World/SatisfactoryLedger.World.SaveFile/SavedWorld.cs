@@ -15,4 +15,14 @@ public sealed record SavedWorld(
     public IReadOnlyList<SavedSign> Signs { get; init; } = [];
 
     public SavedRails Rails { get; init; } = SavedRails.None;
+
+    public IReadOnlySet<string> DrawnClasses =>
+        new HashSet<string>(
+            [
+                .. Buildables.Select(buildable => buildable.ClassName),
+                .. Rails.Stations
+                    .SelectMany(station => station.Platforms.Select(platform => platform.ClassName).Prepend(station.ClassName))
+                    .OfType<string>(),
+            ],
+            StringComparer.Ordinal);
 }

@@ -6,7 +6,7 @@
         type="button"
         [attr.aria-expanded]="train.id === chosen()"
         [attr.aria-controls]="train.id === chosen() ? detailsId(index) : null"
-        [style.--train]="trainColour(index)"
+        [style.--train]="colourOf().get(train.id)"
         (click)="choose(train)"
       >
         <span class="swatch"></span><span class="name">{{ trainName(train.name) }}</span>
@@ -79,7 +79,7 @@
                         class="place"
                         [attr.aria-pressed]="picked() === risk"
                         [title]="'Show it on the map'"
-                        (click)="picked.set(risk)"
+                        (click)="picked.set(picked() === risk ? null : risk)"
                       >
                         {{ place(risk) }}
                       </button>
@@ -91,6 +91,15 @@
                       <span class="muted"> · held up: {{ trainNames(risk.heldUp) }}</span>
                     } @else if (risk.trains.length > 1) {
                       <span class="muted"> · trains: {{ trainNames(risk.trains) }}</span>
+                    }
+                    @if (picked() === risk && seeIn3d(); as link) {
+                      <a
+                        mat-stroked-button
+                        class="see-in-3d"
+                        [routerLink]="link.route"
+                        [queryParams]="link.query"
+                        >See in 3D</a
+                      >
                     }
                   </li>
                 }

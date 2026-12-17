@@ -42,18 +42,56 @@
 
 <div class="viewer">
   <div #stage class="stage" [class.embedded]="embedded()">
-    <div class="status-legend">
-      @for (entry of statusLegend; track entry.status) {
-        <span><span class="dot" [style.background]="entry.colour"></span>{{ entry.label }}</span>
-      }
-      <span
-        ><span class="line" [style.background]="troubleColour"></span>Bottleneck or loose end</span
+    <div class="status-legend" [class.open]="legendOpen()">
+      <button
+        mat-icon-button
+        type="button"
+        class="legend-toggle"
+        [attr.aria-expanded]="legendOpen()"
+        aria-label="Legend"
+        title="Legend"
+        (click)="legendOpen.set(!legendOpen())"
       >
-      <span
-        ><span class="line" [style.background]="headLiftColour"></span>Pipe above its head
-        lift</span
-      >
+        <mat-icon>{{ legendOpen() ? 'close' : 'legend_toggle' }}</mat-icon>
+      </button>
+      <div class="entries">
+        @for (entry of statusLegend; track entry.status) {
+          <span><span class="dot" [style.background]="entry.colour"></span>{{ entry.label }}</span>
+        }
+        <span
+          ><span class="line" [style.background]="troubleColour"></span>Bottleneck or loose
+          end</span
+        >
+        <span
+          ><span class="line" [style.background]="headLiftColour"></span>Pipe above its head
+          lift</span
+        >
+        @if (rails.key(); as key) {
+          <span class="rail-key"
+            ><span class="line" [style.background]="key.tracks.colour"></span
+            >{{ key.tracks.text }}</span
+          >
+          <span class="rail-key"
+            ><span class="line" [style.background]="key.unused"></span>Unused rail network</span
+          >
+          <span class="rail-key"
+            ><span class="dot" [style.background]="key.signalInError"></span>Signal in error</span
+          >
+        }
+      </div>
     </div>
+    @if (rails.card(); as card) {
+      <section
+        class="risk-card"
+        aria-label="Lit-up risk"
+        [class.above]="cardAt()?.above"
+        [style.left.px]="cardAt()?.left"
+        [style.width.px]="riskCardWidth"
+        [style.top.px]="card.y"
+      >
+        <app-rail-risk-details [details]="card" />
+      </section>
+    }
     @if (dragBox(); as box) {
       <div
         class="drag-box"
@@ -350,10 +388,33 @@
       @if (headLift(conveyor.headLift); as text) {
         <p>{{ text }}</p>
       }
+    } @else if (rails.picked(); as piece) {
+      <h2 class="rail-piece">
+        @if (piece.buildable?.className; as className) {
+          <app-game-icon [of]="className" [size]="48" />
+        }
+        {{ piece.title }}
+      </h2>
+      @if (piece.status; as status) {
+        <p class="status bottleneck">{{ status }}</p>
+      }
+      @for (line of piece.lines; track $index) {
+        <p>{{ line }}</p>
+      }
+      @if (piece.buildable; as buildable) {
+        @if (!embedded()) {
+          <a
+            mat-stroked-button
+            [routerLink]="['/snapshots', id(), 'map']"
+            [queryParams]="{ focus: buildable.id }"
+            >Show on the map</a
+          >
+        }
+      }
     } @else {
       <p class="muted">
         Click a machine to see its recipe, what it holds, and why it runs as it does; a belt, pipe
-        or lift to see what's on it.
+        or lift to see what's on it; a rail piece to see what it is.
       </p>
     }
   </div>
@@ -380,6 +441,77 @@
     <p class="panel muted">The analysis service is working out the pipe design risks.</p>
   }
 </ng-template>
+@if (factory() === undefined) {
+  <ng-template appSidebarTab="trains" label="Trains" icon="train" [order]="0.55">
+    <section class="panel trains">
+      @if (rails.trainsFailed(); as reason) {
+        <p class="muted">The trains' routes and risks couldn't be worked out: {{ reason }}</p>
+      } @else if (rails.trainReport(); as report) {
+        <app-trains-tab
+          [trains]="report.trains"
+          [riskKinds]="report.riskKinds"
+          [notChecked]="report.notChecked"
+          [allTrains]="report.allTrains"
+          [(chosen)]="rails.chosenTrain"
+          [(picked)]="rails.pickedTrainRisk"
+        >
+          @if (rails.chosenTrainRisk(); as chosen) {
+            <section class="chosen-rail-risk" aria-label="Chosen train risk">
+              <app-rail-risk-details [details]="chosen" />
+              <button mat-button type="button" (click)="rails.pickedTrainRisk.set(null)">
+                Clear
+              </button>
+            </section>
+          } @else if (report.notChecked; as reason) {
+            <p class="muted">The train risks weren't checked: {{ reason }}</p>
+          } @else if (report.trains.length === 0) {
+            <p class="muted">No train risk lies in this area.</p>
+          } @else {
+            <p class="muted">
+              The trains with a risk here. Choose a train, then a risk's place to light it up with
+              the routes of the trains it concerns.
+            </p>
+          }
+        </app-trains-tab>
+      } @else {
+        <mat-progress-bar mode="indeterminate" />
+        <p class="muted">The analysis service is working out the trains' routes and risks.</p>
+      }
+    </section>
+  </ng-template>
+  <ng-template appSidebarTab="rail-design" label="Rail design" icon="alt_route" [order]="0.6">
+    <section class="panel rail-design">
+      @if (rails.designRisksFailed(); as reason) {
+        <p class="muted">The rail design risks couldn't be worked out: {{ reason }}</p>
+      } @else if (rails.designReport(); as report) {
+        <app-rail-design-tab
+          [report]="report"
+          [(picked)]="rails.pickedDesignRisk"
+          [(showUnused)]="rails.showUnusedDesignRisks"
+        >
+          @if (rails.chosenDesignRisk(); as chosen) {
+            <section class="chosen-rail-risk" aria-label="Chosen rail design risk">
+              <app-rail-risk-details [details]="chosen" />
+              <button mat-button type="button" (click)="rails.pickedDesignRisk.set(null)">
+                Clear
+              </button>
+            </section>
+          } @else if (report.notCheckedBecause; as reason) {
+            <p class="muted">The rail design risks weren't checked: {{ reason }}</p>
+          } @else {
+            <p class="muted">
+              What will stop trains, lock them or let them collide here, found from the tracks and
+              signals alone. Click a risk to light it up in the view.
+            </p>
+          }
+        </app-rail-design-tab>
+      } @else {
+        <mat-progress-bar mode="indeterminate" />
+        <p class="muted">The analysis service is working out the rail design risks.</p>
+      }
+    </section>
+  </ng-template>
+}
 @if (!embedded()) {
   <ng-template appSidebarTab="factories" label="Factories" icon="factory" [order]="1">
     <section class="panel legend">

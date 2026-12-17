@@ -1,12 +1,13 @@
 import { Component, computed, input, model } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { RouterLink } from '@angular/router';
 
 import { RailDesignRiskKind } from '../../api/models/rail-design-risk-kind';
 import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
-import { RailRiskSite } from '../../api/models/rail-risk-site';
 import { numberText } from '../risk-number';
-import { place } from './place';
-import { railDesignListing } from './rail-design-listing';
+import { SeeIn3dLink } from '../area/see-in-3d';
+import { railDesignListing, railDesignPlace } from './rail-design-listing';
 import { trainName } from './train-name';
 
 export const railDesignColours: Record<RailDesignRiskKind, string> = {
@@ -26,22 +27,16 @@ export const railDesignColours: Record<RailDesignRiskKind, string> = {
   pathSignalWhereABlockSignalWouldDo: '#757575',
 };
 
-const siteTitles: Record<RailRiskSite, string> = {
-  trackEnd: 'Track end',
-  signal: 'Signal',
-  block: 'Block',
-  stretch: 'Stretch',
-  station: 'Train station',
-};
-
 @Component({
   selector: 'app-rail-design-tab',
+  imports: [MatButtonModule, RouterLink],
   templateUrl: './rail-design-tab.html',
   styleUrl: './rail-design-tab.scss',
 })
 export class RailDesignTab {
   readonly report = input.required<RailDesignRisksResponse>();
   readonly picked = model<RailDesignRiskResponse | null>(null);
+  readonly seeIn3d = input<SeeIn3dLink | null>(null);
 
   readonly showUnused = model(false);
 
@@ -54,7 +49,7 @@ export class RailDesignTab {
   protected readonly numberText = numberText;
 
   protected place(risk: RailDesignRiskResponse): string {
-    return place(siteTitles[risk.site], risk.position);
+    return railDesignPlace(risk);
   }
 
   protected trainNames(risk: RailDesignRiskResponse): string {

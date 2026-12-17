@@ -11,7 +11,7 @@ public static class RailDesignRisks
 
     public static RailRiskReport<RailDesignRiskKind, RailDesignRisk> Find(RailLayout layout)
     {
-        HashSet<BuildableId> onUnused = [.. layout.Networks.Where(network => !layout.TrainsStoppingOn(network).Any()).SelectMany(network => network.Tracks).Select(track => track.Id)];
+        HashSet<BuildableId> onUnused = [.. layout.Networks.Where(layout.IsUnused).SelectMany(network => network.Tracks).Select(track => track.Id)];
         return RailDesignRiskKinds.Ranking.Checked(
             SignalErrors.Of(layout).Concat(TrackEndRisks(layout)).Concat(SignalPatterns.Of(layout)).Concat(StationRisks.Of(layout)).Concat(StructuralDeadlocks.Of(layout)).Select(risk => risk with { Unused = risk.Tracks.Any(onUnused.Contains) }),
             ByTheBuildableItSitsAt);

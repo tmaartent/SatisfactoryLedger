@@ -231,6 +231,32 @@ describe('PipeDesignTab: the design risks by kind, one row per kind (BR-A24, BR-
     expect(row('A pump that lifts nothing').querySelector('li button')).toBeNull();
   });
 
+  it('opens the kind of a part focused from outside, such as a See in 3D link', async () => {
+    const { host, row, settle } = await render();
+
+    host.focused.set(needless);
+    await settle();
+
+    expect(row('A pump that lifts nothing').open).toBe(true);
+    expect(row('A pump without power').open).toBe(false);
+  });
+
+  it('chooses a linked part when it is clicked, marked as the current one', async () => {
+    const { host, row, settle } = await render();
+    host.partsLinkToPlace.set(true);
+    await settle();
+    const link = () => row('A pump that lifts nothing').querySelector<HTMLAnchorElement>('li a')!;
+
+    link().click();
+    await settle();
+
+    expect(host.focused()).toBe(needless);
+    expect(link().getAttribute('aria-current')).toBe('true');
+    expect(row('A pump without power').querySelector('li a')?.hasAttribute('aria-current')).toBe(
+      false,
+    );
+  });
+
   describe('the parts on unconnected networks', () => {
     const toggle = (element: HTMLElement) =>
       element.querySelector<HTMLInputElement>('.unconnected input');

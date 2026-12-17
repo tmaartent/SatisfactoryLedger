@@ -1,15 +1,29 @@
 import { TrackSpanResponse } from '../../api/models/track-span-response';
+import { TrainStandingResponse } from '../../api/models/train-standing-response';
+import { VehicleResponse } from '../../api/models/vehicle-response';
 
-export interface CarPiece {
+interface CarPiece {
   car: number;
   span: TrackSpanResponse;
   outside: boolean;
 }
 
+export type CarKind = 'locomotive' | 'wagon' | 'outside';
+
+export interface StandingCar extends CarPiece {
+  kind: CarKind;
+}
+
+export const carColours: Record<CarKind, string> = {
+  locomotive: '#455a64',
+  wagon: '#cfd8dc',
+  outside: '#e53935',
+};
+
 const CarMetres = 16;
 const CouplingMetres = 1;
 
-export function carPieces(
+function carPieces(
   stands: TrackSpanResponse[],
   tail: TrackSpanResponse[],
   cars: number,
@@ -44,4 +58,21 @@ export function carPieces(
     }
   }
   return pieces;
+}
+
+export function standingCars({ stands, tail, vehicles }: TrainStandingResponse): StandingCar[] {
+  return carPieces(stands, tail, vehicles.length).map((piece) => ({
+    ...piece,
+    kind: carKind(piece.outside, vehicles[piece.car]),
+  }));
+}
+
+export function sticksOutText({ tail }: Pick<TrainStandingResponse, 'tail'>): string {
+  const metres = tail.reduce((sum, span) => sum + Math.abs(span.to - span.from), 0);
+  return `${Math.round(metres)} m of the train sticks out`;
+}
+
+function carKind(outside: boolean, vehicle: VehicleResponse): CarKind {
+  if (outside) return 'outside';
+  return vehicle.kind === 'locomotive' ? 'locomotive' : 'wagon';
 }

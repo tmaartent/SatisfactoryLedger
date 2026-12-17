@@ -35,7 +35,7 @@
             <button
               type="button"
               [attr.aria-pressed]="picked() === risk"
-              (click)="picked.set(risk)"
+              (click)="picked.set(picked() === risk ? null : risk)"
             >
               <strong>{{ place(risk) }}</strong>
               @if (risk.unused) {
@@ -50,6 +50,15 @@
                 <span class="trains">trains: {{ trainNames(risk) }}</span>
               }
             </button>
+            @if (picked() === risk && seeIn3d(); as link) {
+              <a
+                mat-stroked-button
+                class="see-in-3d"
+                [routerLink]="link.route"
+                [queryParams]="link.query"
+                >See in 3D</a
+              >
+            }
           </li>
         }
       </ul>

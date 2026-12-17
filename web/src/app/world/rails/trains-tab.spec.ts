@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { TrackResponse } from '../../api/models/track-response';
 import { TrainResponse } from '../../api/models/train-response';
@@ -7,7 +8,8 @@ import { RailRiskKindResponseOfTrainRiskKindAndTrainRiskOrder as TrainRiskKindRe
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { UnpredictableLegResponse } from '../../api/models/unpredictable-leg-response';
 import { VehicleResponse } from '../../api/models/vehicle-response';
-import { trainColour } from './rail-layer';
+import { SeeIn3dLink } from '../area/see-in-3d';
+import { trainColours } from './train-colours';
 import { TrainsTab } from './trains-tab';
 
 const locomotive = (id: string, facesBackwards = false): VehicleResponse => ({
@@ -140,16 +142,20 @@ const oreRun: TrainResponse = {
     [trains]="trains()"
     [riskKinds]="riskKinds()"
     [notChecked]="notChecked()"
+    [allTrains]="allTrains()"
     [(chosen)]="chosen"
     [(picked)]="picked"
+    [seeIn3d]="seeIn3d()"
   />`,
 })
 class Host {
   readonly trains = signal([coalExpress, shunter, shuttle, ghostRun, nameless, oreRun]);
   readonly riskKinds = signal(riskKinds());
   readonly notChecked = signal<string | null>(null);
+  readonly allTrains = signal<TrainResponse[] | null>(null);
   readonly chosen = signal<string | null>(null);
   readonly picked = signal<TrainRiskResponse | null>(null);
+  readonly seeIn3d = signal<SeeIn3dLink | null>(null);
 }
 
 async function render() {
@@ -181,16 +187,46 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
       'Ore Run',
     ]);
     expect(pills().map((pill) => pill.style.getPropertyValue('--train'))).toEqual([
-      trainColour(0),
-      trainColour(1),
-      trainColour(2),
-      trainColour(3),
-      trainColour(4),
-      trainColour(5),
+      '#26c6da',
+      '#ffca28',
+      '#9ccc65',
+      '#f06292',
+      '#9575cd',
+      '#26c6da',
     ]);
     expect(pills().every((pill) => pill.querySelector('.swatch'))).toBe(true);
     expect(pills().every((pill) => pill.getAttribute('aria-expanded') === 'false')).toBe(true);
     expect(element.querySelector('.train')).toBeNull();
+  });
+
+  it('colours each train as it is coloured among all the trains, when it lists only some', async () => {
+    const { pills, fixture, host } = await render();
+    const all = [coalExpress, shunter, shuttle, ghostRun, nameless, oreRun];
+    host.trains.set([shuttle, oreRun]);
+    host.allTrains.set(all);
+    await fixture.whenStable();
+
+    const colours = trainColours(all);
+    expect(pills().map((pill) => pill.style.getPropertyValue('--train'))).toEqual([
+      colours.get(shuttle.id),
+      colours.get(oreRun.id),
+    ]);
+    expect(colours.get(shuttle.id)).not.toBe(trainColours([shuttle, oreRun]).get(shuttle.id));
+  });
+
+  it('names a held-up train it does not list, from all the trains', async () => {
+    const { pick, host, fixture, element } = await render();
+    const throughLine: TrainRiskResponse = {
+      ...riskAt('trainStationOnAThroughLine', 'Coal Mine', 'Copper Hill', 't9'),
+      heldUp: ['coal'],
+    };
+    host.allTrains.set(host.trains());
+    host.trains.set([{ ...oreRun, risks: [throughLine], riskCount: 1 }]);
+    await fixture.whenStable();
+
+    await pick('Ore Run');
+
+    expect(element.querySelector('.risks li')?.textContent).toContain('held up: Coal Express');
   });
 
   it('chooses a train when its row is clicked, and lets go of it on a second click', async () => {
@@ -444,6 +480,43 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
 
     expect(host.picked()).toBe(oreRun.risks[1]);
     expect(places.map((place) => place.getAttribute('aria-pressed'))).toEqual(['false', 'true']);
+  });
+
+  it('offers a See in 3D link under the picked risk when the page gives one', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const { pick, element, fixture, host } = await render();
+    await pick('Ore Run');
+    const places = () => [...element.querySelectorAll<HTMLButtonElement>('.risks li button.place')];
+    places()[1].click();
+    await fixture.whenStable();
+    expect(element.querySelector('a.see-in-3d')).toBeNull();
+
+    host.seeIn3d.set({
+      route: ['/snapshots', 's1', 'area'],
+      query: { x0: '1', y0: '2', x1: '3', y1: '4', trainRisk: 'noPath', at: 't5', train: 'ore' },
+    });
+    await fixture.whenStable();
+
+    const links = element.querySelectorAll<HTMLAnchorElement>('a.see-in-3d');
+    expect(links).toHaveLength(1);
+    expect(links[0].closest('li')).toBe(places()[1].closest('li'));
+    expect(links[0].getAttribute('href')).toBe(
+      '/snapshots/s1/area?x0=1&y0=2&x1=3&y1=4&trainRisk=noPath&at=t5&train=ore',
+    );
+  });
+
+  it('lets go of a risk picked again', async () => {
+    const { pick, element, fixture, host } = await render();
+    await pick('Ore Run');
+    const place = () => element.querySelector<HTMLButtonElement>('.risks li button.place')!;
+
+    place().click();
+    await fixture.whenStable();
+    place().click();
+    await fixture.whenStable();
+
+    expect(host.picked()).toBeNull();
+    expect(place().getAttribute('aria-pressed')).toBe('false');
   });
 
   it('names the signal a risk sits at, with its numbers', async () => {

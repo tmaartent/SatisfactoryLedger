@@ -22,7 +22,8 @@ internal static class SavedRailLayout
                     station.Identifier?.Id,
                     station.Track.Id,
                     Direction(station.Facing),
-                    [.. station.Platforms.Select(platform => new Wire.PlatformDocument(platform.Id.Id, platform.Kind.As<Wire.PlatformKind>(), platform.Track.Id, Direction(platform.Facing)))])),
+                    [.. station.Platforms.Select(platform => new Wire.PlatformDocument(platform.Id.Id, platform.Kind.As<Wire.PlatformKind>(), platform.Track.Id, Direction(platform.Facing), platform.ClassName))],
+                    station.ClassName)),
             ],
             [.. rails.BufferStops.Select(stop => new Wire.BufferStopDocument(stop.Id.Id, EndOf(stop.End)))],
             [

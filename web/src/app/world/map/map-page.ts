@@ -30,8 +30,10 @@ import { getArrangements } from '../../api/fn/world/get-arrangements';
 import { getSnapshot } from '../../api/fn/world/get-snapshot';
 import { getWorldMap } from '../../api/fn/world/get-world-map';
 import { traceFactories } from '../../api/fn/world/trace-factories';
+import { BottleneckFinding } from '../../api/models/bottleneck-finding';
 import { DronePortFinding } from '../../api/models/drone-port-finding';
 import { FootprintDocument } from '../../api/models/footprint-document';
+import { MapConveyor } from '../../api/models/map-conveyor';
 import { PositionDocument } from '../../api/models/position-document';
 import { GameIcon } from '../../shared/game-icon';
 import { buildingShape } from './building-shape';
@@ -42,8 +44,9 @@ import { removeMapWorkingAroundLeafletZoomTimer } from './leaflet-zoom-timer-wor
 import { HiddenNodes } from './hidden-nodes';
 import { pipeRisksOnTheMap } from '../design-risks/pipe-risks-on-the-map';
 import { PipeDesignTab } from '../design-risks/pipe-design-tab';
-import { blockColour, markerColours } from '../rails/rail-layer';
+import { markerColours } from '../rails/rail-layer';
 import { railsOnTheMap } from '../rails/rails-on-the-map';
+import { trackKeyColours } from '../rails/track-looks';
 import { RailDesignTab } from '../rails/rail-design-tab';
 import { TrainsTab } from '../rails/trains-tab';
 import { nodeKey, nodeKinds, Purities, shownNodes } from './node-filter';
@@ -54,6 +57,7 @@ import { runSummary } from '../arrangement/run-settings';
 import { AreaDrag, AreaSelection, ctrlOrCommand } from './area-selection';
 import { Area } from '../area/area-model';
 import { OutlinedFactory, factoryColour, machineOwners } from '../area/factory-outlines';
+import { linkTo } from '../area/see-in-3d';
 import {
   MachineStatus,
   buildingStyle,
@@ -162,10 +166,11 @@ export class MapPage {
   );
   protected readonly rails = railsOnTheMap(
     () => this.snapshotParams(),
+    () => loaded(this.world)?.rails,
     () => this.openTab(),
     (bounds, margin, maxZoom) => this.fitVisible(bounds, margin, maxZoom),
   );
-  protected readonly firstBlockColour = blockColour(0);
+  protected readonly trackKeyColours = trackKeyColours;
   protected readonly markerColours = markerColours;
 
   readonly factory = input<string>();
@@ -545,9 +550,44 @@ export class MapPage {
             : '') +
           (headLift ? `<br>${headLift.sentence}` : ''),
       );
+      const trouble = this.troublePopup(conveyor, bottleneck);
+      if (trouble) line.bindPopup(trouble).on('popupopen', () => line.closeTooltip());
       line.addTo(this.conveyorLayer);
       this.shapes.set(conveyor.id, line);
     }
+  }
+
+  private troublePopup(conveyor: MapConveyor, bottleneck?: BottleneckFinding): HTMLElement | null {
+    if (!bottleneck && conveyor.looseEnds === 0) return null;
+    const popup = document.createElement('div');
+    popup.innerHTML = [
+      `${this.icon(conveyor.className)}<b>${this.names.building(conveyor.className)}</b>`,
+      ...(bottleneck
+        ? [
+            `<b>Bottleneck</b>: carries ${perMinute(bottleneck.flow)} of ${perMinute(bottleneck.capacity)}, ` +
+              `${perMinute(bottleneck.offeredMore)} more offered`,
+          ]
+        : []),
+      ...(conveyor.looseEnds > 0
+        ? [`<b>${conveyor.looseEnds === 1 ? 'One end' : 'Both ends'} connected to nothing</b>`]
+        : []),
+    ].join('<br>');
+    const snapshot = this.id();
+    const link = snapshot && linkTo({ snapshot, conveyor });
+    if (link) {
+      const target = this.router.createUrlTree(link.route, { queryParams: link.query });
+      const anchor = document.createElement('a');
+      anchor.className = 'see-in-3d';
+      anchor.textContent = 'See in 3D';
+      anchor.href = this.router.serializeUrl(target);
+      anchor.addEventListener('click', (event) => {
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        void this.router.navigateByUrl(target);
+      });
+      popup.append(anchor);
+    }
+    return popup;
   }
 
   private drawProviders(): void {

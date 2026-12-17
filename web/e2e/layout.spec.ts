@@ -148,6 +148,33 @@ test.describe('the 3D view', () => {
     expect(Math.abs(canvas.height - stage.height)).toBeLessThanOrEqual(1);
   });
 
+  test('folds the legend behind a button on a phone, where it would cover the view, and opens it with that button', async ({
+    page,
+  }) => {
+    const entries = page.locator('.status-legend .entries');
+    const toggle = page.locator('.status-legend .legend-toggle');
+    if (!phone(page)) {
+      await expect(entries).toBeVisible();
+      await expect(toggle).toBeHidden();
+      return;
+    }
+    await expect(entries).toBeHidden();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+    await toggle.click();
+    await expect(entries).toBeVisible();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+
+    await toggle.click();
+    await expect(entries).toBeHidden();
+  });
+
+  test('has no snapshot picker, since an area belongs to one snapshot', async ({ page }) => {
+    await page.waitForTimeout(2500);
+
+    await expect(page.locator('app-snapshot-picker')).toHaveCount(0);
+  });
+
   test('says how to move around with the fingers or the mouse it has', async ({ page }) => {
     const [shown, hidden] = (await touch(page)) ? ['touch', 'mouse'] : ['mouse', 'touch'];
 

@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import * as L from 'leaflet';
 
 import { Api } from '../../api/api';
 import { getMapArt } from '../../api/fn/catalog/get-map-art';
@@ -17,6 +18,7 @@ import { DesignRiskKindResponse } from '../../api/models/design-risk-kind-respon
 import { DesignRisksResponse } from '../../api/models/design-risks-response';
 import { FactoryTrace } from '../../api/models/factory-trace';
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
+import { MapRails } from '../../api/models/map-rails';
 import { RailsResponse } from '../../api/models/rails-response';
 import { CatalogNames } from '../../shared/catalog-names';
 import { Sidebar } from '../../sidebar/sidebar';
@@ -227,14 +229,12 @@ async function render(
   rails: RailsResponse = {
     holdsRails: true,
     tracks: [],
-    signals: [],
-    stations: [],
-    bufferStops: [],
     switches: [],
     trains: [],
     trainRiskKinds: [],
     trainRisksNotCheckedBecause: null,
   },
+  mapRails: MapRails = { tracks: [], signals: [], stations: [], bufferStops: [] },
 ) {
   const answers = new Map<unknown, unknown>([
     [
@@ -277,6 +277,44 @@ async function render(
           },
         ],
         conveyors: [
+          {
+            id: 'belt-loose',
+            className: 'Build_ConveyorBeltMk1_C',
+            kind: 'belt',
+            contents: null,
+            looseEnds: 1,
+            curve: [
+              {
+                location: { x: 10000, y: 20000, z: 500 },
+                arriveTangent: { x: 0, y: 0, z: 0 },
+                leaveTangent: { x: 0, y: 0, z: 0 },
+              },
+              {
+                location: { x: 12000, y: 20000, z: 500 },
+                arriveTangent: { x: 0, y: 0, z: 0 },
+                leaveTangent: { x: 0, y: 0, z: 0 },
+              },
+            ],
+          },
+          {
+            id: 'lift-full',
+            className: 'Build_ConveyorLiftMk1_C',
+            kind: 'belt',
+            contents: null,
+            looseEnds: 0,
+            curve: [
+              {
+                location: { x: 30000, y: 20000, z: 0 },
+                arriveTangent: { x: 0, y: 0, z: 0 },
+                leaveTangent: { x: 0, y: 0, z: 0 },
+              },
+              {
+                location: { x: 30000, y: 20000, z: 1200 },
+                arriveTangent: { x: 0, y: 0, z: 0 },
+                leaveTangent: { x: 0, y: 0, z: 0 },
+              },
+            ],
+          },
           {
             id: 'pipe-1',
             className: 'Build_Pipeline_C',
@@ -376,6 +414,7 @@ async function render(
           },
         ],
         footprints: [],
+        rails: mapRails,
       },
     ],
     [traceFactories, traces],
@@ -432,7 +471,17 @@ async function render(
                     capacity: 600,
                   },
                 ],
-                bottlenecks: [],
+                bottlenecks: [
+                  {
+                    id: 'lift-full',
+                    className: 'Build_ConveyorLiftMk1_C',
+                    flow: 60,
+                    capacity: 60,
+                    offeredMore: 15,
+                    position: null,
+                    approximate: false,
+                  },
+                ],
                 unusedSupply: [
                   {
                     id: 'miner-1',
@@ -658,9 +707,6 @@ describe('the world map of a snapshot', () => {
       const { element } = await render('s1', null, undefined, undefined, undefined, {
         holdsRails: false,
         tracks: [],
-        signals: [],
-        stations: [],
-        bufferStops: [],
         switches: [],
         trains: [],
         trainRiskKinds: [],
@@ -678,9 +724,6 @@ describe('the world map of a snapshot', () => {
     const rails = (trains: RailsResponse['trains'], holdsRails = true): RailsResponse => ({
       holdsRails,
       tracks: [],
-      signals: [],
-      stations: [],
-      bufferStops: [],
       switches: [],
       trains,
       trainRiskKinds: [],
@@ -775,13 +818,19 @@ describe('the world map of a snapshot', () => {
   describe('the Rail design tab (BR-A26)', () => {
     const withASideTrack: RailsResponse = {
       holdsRails: true,
+      tracks: [{ id: 'side', block: 0, blockColour: 0, pathBlock: false }],
+      switches: [],
+      trains: [],
+      trainRiskKinds: [],
+      trainRisksNotCheckedBecause: null,
+    };
+
+    const sideTrackShapes: MapRails = {
       tracks: [
         {
           id: 'side',
           railNetwork: 0,
-          block: 0,
-          blockColour: 0,
-          pathBlock: false,
+          unused: false,
           lengthMetres: 70,
           curve: [
             {
@@ -800,10 +849,6 @@ describe('the world map of a snapshot', () => {
       signals: [],
       stations: [],
       bufferStops: [],
-      switches: [],
-      trains: [],
-      trainRiskKinds: [],
-      trainRisksNotCheckedBecause: null,
     };
 
     it("lists the snapshot's rail design risks and highlights the picked one's tracks on the map", async () => {
@@ -814,6 +859,7 @@ describe('the world map of a snapshot', () => {
         undefined,
         undefined,
         withASideTrack,
+        sideTrackShapes,
       );
 
       await open('Rail design');
@@ -1238,6 +1284,60 @@ describe('the world map of a snapshot', () => {
     expect(starved().getAttribute('aria-pressed')).toBe('false');
   });
 
+  describe("a bottleneck's or loose end's popup, with See in 3D (#366)", () => {
+    async function click(rendered: Awaited<ReturnType<typeof render>>, id: string) {
+      const shape = rendered.fixture.componentInstance['shapes'].get(id)!;
+      shape.fire('click', { latlng: L.latLng(-200, 110), originalEvent: new MouseEvent('click') });
+      await rendered.fixture.whenStable();
+      return rendered.element.querySelector('.leaflet-popup-content');
+    }
+
+    it('says on a click that a belt has an end connected to nothing, and links to the area around it in 3D with it selected', async () => {
+      const rendered = await render('snapshot-1');
+
+      const popup = await click(rendered, 'belt-loose');
+
+      expect(popup?.textContent).toContain('Build_ConveyorBeltMk1_C');
+      expect(popup?.textContent).toContain('One end connected to nothing');
+      const link = popup?.querySelector<HTMLAnchorElement>('a.see-in-3d');
+      expect(link?.textContent).toBe('See in 3D');
+      expect(link?.getAttribute('href')).toBe(
+        '/snapshots/snapshot-1/area?x0=7000&y0=17000&x1=15000&y1=23000&select=belt-loose',
+      );
+    });
+
+    it('says on a click how much a bottleneck carries, and opens the area in 3D from its link', async () => {
+      const rendered = await render('snapshot-1');
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+
+      const popup = await click(rendered, 'lift-full');
+      popup?.querySelector<HTMLAnchorElement>('a.see-in-3d')!.click();
+
+      expect(popup?.textContent).toContain('Bottleneck');
+      expect(popup?.textContent).toContain('carries 60/min of 60/min, 15/min more offered');
+      expect(String(navigate.mock.calls[0][0])).toBe(
+        '/snapshots/snapshot-1/area?x0=27000&y0=17000&x1=33000&y1=23000&select=lift-full',
+      );
+    });
+
+    it('closes its tooltip when the popup opens, so on a touch screen the two never overlap', async () => {
+      const rendered = await render('snapshot-1');
+      const belt = rendered.fixture.componentInstance['shapes'].get('belt-loose')!;
+      belt.openTooltip(L.latLng(-200, 110));
+
+      await click(rendered, 'belt-loose');
+
+      expect(belt.isTooltipOpen()).toBe(false);
+      expect(belt.isPopupOpen()).toBe(true);
+    });
+
+    it('opens no popup on a belt, lift or pipe that is neither', async () => {
+      const rendered = await render('snapshot-1');
+
+      expect(await click(rendered, 'pipe-1')).toBeNull();
+    });
+  });
+
   describe("a held-back machine's tooltip (BR-A11)", () => {
     it('offers to explain a held-back machine of no factory, in its tooltip', async () => {
       const { element } = await render('snapshot-1', null, 'smelter-1');
@@ -1276,9 +1376,6 @@ describe('the world map of a snapshot', () => {
       const rendered = await render('snapshot-1', null, undefined, undefined, undefined, {
         holdsRails: false,
         tracks: [],
-        signals: [],
-        stations: [],
-        bufferStops: [],
         switches: [],
         trains: [],
         trainRiskKinds: [],

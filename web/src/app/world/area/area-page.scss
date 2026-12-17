@@ -40,14 +40,22 @@
   position: absolute;
   top: 8px;
   left: 12px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
   padding: 4px 8px;
   border-radius: 8px;
   background: color-mix(in srgb, var(--mat-sys-surface-container) 85%, transparent);
   font: var(--mat-sys-body-small);
   pointer-events: none;
+
+  .entries {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  .legend-toggle {
+    display: none;
+    pointer-events: auto;
+  }
 
   .dot {
     display: inline-block;
@@ -276,6 +284,51 @@
 
     &.input {
       background: #ffa726;
+    }
+  }
+}
+
+.risk-card {
+  position: absolute;
+  z-index: 2;
+  box-sizing: border-box;
+  max-width: calc(100% - 16px);
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container-high);
+  box-shadow: var(--mat-sys-level2);
+  font: var(--mat-sys-body-small);
+  pointer-events: none;
+
+  &.above {
+    margin-top: -12px;
+    transform: translateY(-100%);
+  }
+}
+
+@media (max-width: 599px) {
+  .status-legend {
+    padding: 0;
+
+    &.open {
+      padding: 0 8px 4px 0;
+    }
+
+    &:not(.open) {
+      right: auto;
+
+      .entries {
+        display: none;
+      }
+    }
+
+    .entries {
+      padding-left: 8px;
+    }
+
+    .legend-toggle {
+      display: inline-flex;
     }
   }
 }

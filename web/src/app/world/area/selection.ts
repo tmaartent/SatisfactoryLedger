@@ -34,6 +34,33 @@ export interface SeenRange {
   bottom: number;
 }
 
+export interface SeenBox extends SeenRange {
+  left: number;
+  right: number;
+}
+
+const CardGap = 12;
+const CardMargin = 8;
+
+export function cardPlace(
+  pointer: ScreenPoint,
+  seen: SeenBox,
+  width: number,
+): { left: number; above: boolean } {
+  const right = pointer.x + CardGap;
+  const left = pointer.x - CardGap - width;
+  const fits = (at: number) =>
+    at >= seen.left + CardMargin && at + width <= seen.right - CardMargin;
+  return {
+    left: fits(right)
+      ? right
+      : fits(left)
+        ? left
+        : Math.max(seen.left + CardMargin, Math.min(right, seen.right - CardMargin - width)),
+    above: pointer.y > (seen.top + seen.bottom) / 2,
+  };
+}
+
 export function choicesTop(box: ScreenRect, seen: SeenRange): number {
   const below = box.bottom + ChoicesGap;
   const lowest = seen.bottom - ChoicesGap - ChoicesHeight;
