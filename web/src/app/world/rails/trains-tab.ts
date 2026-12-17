@@ -13,14 +13,13 @@ import { LegProblem } from '../../api/models/leg-problem';
 import { StopResponse } from '../../api/models/stop-response';
 import { TrainResponse } from '../../api/models/train-response';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
-import { TrainRiskSite } from '../../api/models/train-risk-site';
 import { VehicleResponse } from '../../api/models/vehicle-response';
 import { TrainRiskKind } from '../../api/models/train-risk-kind';
 import { TrainRiskOrder } from '../../api/models/train-risk-order';
 import { numberText } from '../risk-number';
-import { place } from './place';
 import { trainColour } from './rail-layer';
 import { RailKind, kindOf } from './rail-kind';
+import { trainRiskPlace } from './train-risk-details';
 import { trainName } from './train-name';
 
 const VehicleLengthMetres = 16;
@@ -31,13 +30,6 @@ const whyNotPredicted: Record<LegProblem, string> = {
   noTrainStation: 'its train station is gone',
 };
 const PixelsPerMetre = 3;
-
-const siteTitles: Record<TrainRiskSite, string> = {
-  train: 'The train',
-  station: 'Train station',
-  blocks: 'Blocks',
-  signal: 'Signal',
-};
 
 @Component({
   selector: 'app-trains-tab',
@@ -112,7 +104,7 @@ export class TrainsTab {
   }
 
   protected place(risk: TrainRiskResponse): string {
-    return place(siteTitles[risk.site], risk.position);
+    return trainRiskPlace(risk);
   }
 
   protected numbersOf(risk: TrainRiskResponse): string {

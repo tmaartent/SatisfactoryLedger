@@ -53,6 +53,8 @@ export const area = 'x0=243000&y0=-199500&x1=255000&y1=-193000';
 
 export const railArea = 'x0=295000&y0=-176000&x1=313000&y1=-156000';
 
+export const trainArea = 'x0=273000&y0=-180000&x1=289000&y1=-168000';
+
 export const pages = {
   start: '/snapshots',
   catalog: '/catalog',
@@ -64,6 +66,7 @@ export const pages = {
   pipes: `/snapshots/${pipes}/map`,
   rails: `/snapshots/${rails}/map`,
   railArea: `/snapshots/${rails}/area?${railArea}`,
+  trainArea: `/snapshots/${rails}/area?${trainArea}`,
 };
 
 export async function whole(page: Page): Promise<void> {

@@ -401,6 +401,59 @@
   }
 </ng-template>
 @if (factory() === undefined) {
+  <ng-template appSidebarTab="trains" label="Trains" icon="train" [order]="0.55">
+    <section class="panel trains">
+      @if (rails.trainsFailed(); as reason) {
+        <p class="muted">The trains' routes and risks couldn't be worked out: {{ reason }}</p>
+      } @else if (rails.trainReport(); as report) {
+        <app-trains-tab
+          [trains]="report.trains"
+          [riskKinds]="report.riskKinds"
+          [notChecked]="report.notChecked"
+          [(chosen)]="rails.chosenTrain"
+          [(picked)]="rails.pickedTrainRisk"
+        >
+          @if (rails.chosenTrainRisk(); as chosen) {
+            <section class="chosen-rail-risk" aria-label="Chosen train risk">
+              <p class="muted">{{ chosen.order }}</p>
+              <h3>{{ chosen.title }}</h3>
+              <p>{{ chosen.summary }}</p>
+              <p>
+                <strong>{{ chosen.place }}</strong>
+              </p>
+              @if (chosen.sticksOut; as sticksOut) {
+                <p>{{ sticksOut }}</p>
+              }
+              <ul class="risk-trains" aria-label="Its trains">
+                @for (train of chosen.trains; track $index) {
+                  <li>
+                    <span class="swatch" [style.background]="train.colour"></span>
+                    {{ train.name }}
+                    @if (train.heldUp) {
+                      <span class="muted">held up</span>
+                    }
+                  </li>
+                }
+              </ul>
+              <button mat-button type="button" (click)="rails.pickedTrainRisk.set(null)">
+                Clear
+              </button>
+            </section>
+          } @else if (report.trains.length === 0) {
+            <p class="muted">No train risk lies in this area.</p>
+          } @else {
+            <p class="muted">
+              The trains with a risk here. Choose a train, then a risk's place to light it up with
+              the routes of the trains it concerns.
+            </p>
+          }
+        </app-trains-tab>
+      } @else {
+        <mat-progress-bar mode="indeterminate" />
+        <p class="muted">The analysis service is working out the trains' routes and risks.</p>
+      }
+    </section>
+  </ng-template>
   <ng-template appSidebarTab="rail-design" label="Rail design" icon="alt_route" [order]="0.6">
     <section class="panel rail-design">
       @if (rails.designRisksFailed(); as reason) {

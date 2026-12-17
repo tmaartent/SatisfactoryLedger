@@ -72,6 +72,7 @@ import { disposeGeometry, ScreenPoint, Stage } from '../stage/stage';
 import { designRiskListing, designRiskNames } from '../design-risks/design-risk-list';
 import { PipeDesignTab } from '../design-risks/pipe-design-tab';
 import { RailDesignTab } from '../rails/rail-design-tab';
+import { TrainsTab } from '../rails/trains-tab';
 import { storedDesignRisks } from '../design-risks/stored-design-risks';
 import { DesignRiskCount } from '../findings-summary';
 import { designRiskHighlights, DesignRiskHighlights } from './design-risk-highlights';
@@ -130,6 +131,7 @@ const FocusedPartMinimumAcrossMetres = 45;
     MatSliderModule,
     PipeDesignTab,
     RailDesignTab,
+    TrainsTab,
     SidebarTab,
   ],
   providers: [ownDraftOrThePages],
@@ -270,7 +272,7 @@ export class AreaPage {
   protected readonly untickedKinds = signal<ReadonlySet<DesignRiskKind>>(new Set());
   private readonly pipeDesignOpen = computed(() => this.sidebar.current()?.key === 'pipe-design');
   private readonly riskTabOpen = computed(() =>
-    ['pipe-design', 'rail-design'].includes(this.sidebar.current()?.key ?? ''),
+    ['pipe-design', 'rail-design', 'trains'].includes(this.sidebar.current()?.key ?? ''),
   );
   private readonly partsLit = computed(() =>
     this.pipeDesignOpen() && !this.draft.defining()

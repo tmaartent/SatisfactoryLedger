@@ -11,6 +11,8 @@ import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-respon
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
 import { RailsResponse } from '../../api/models/rails-response';
 import { TrackPosition } from '../../api/models/track-position';
+import { TrainResponse } from '../../api/models/train-response';
+import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { Area } from './area-model';
 import { railsInTheScene } from './rails-in-the-scene';
 
@@ -528,5 +530,212 @@ describe('the rail design risks of an area', () => {
     });
     rails.pickedDesignRisk.set(null);
     expect(rails.chosenDesignRisk()).toBeNull();
+  });
+});
+
+describe('the train risks of an area', () => {
+  const vehicle = (id: string, kind: 'locomotive' | 'freightWagon') => ({
+    id,
+    kind,
+    facesBackwards: false,
+  });
+  const trainRisk = (
+    kind: TrainRiskResponse['kind'],
+    x: number | null,
+    trains: string[],
+    more: Partial<TrainRiskResponse> = {},
+  ): TrainRiskResponse => ({
+    kind,
+    site: 'blocks',
+    sitsAt: `${kind} at ${x}`,
+    trains,
+    tracks: ['main'],
+    position: x === null ? null : at(x),
+    numbers: [],
+    heldUp: [],
+    from: null,
+    to: null,
+    standing: null,
+    ...more,
+  });
+  const waitCycle = trainRisk('waitCycle', 60, ['coal', 'ore'], { tracks: ['main', 'side'] });
+  const doesNotFit = trainRisk('doesNotFitAfterPathSignal', 50, ['coal'], {
+    site: 'signal',
+    sitsAt: 'entry',
+    standing: {
+      signal: 'entry',
+      room: 32,
+      stands: [{ track: 'main', from: 18, to: 50 }],
+      tail: [{ track: 'main', from: 2, to: 18 }],
+      vehicles: [
+        vehicle('l1', 'locomotive'),
+        vehicle('w1', 'freightWagon'),
+        vehicle('w2', 'freightWagon'),
+      ],
+    },
+  });
+  const throughLine = trainRisk('trainStationOnAThroughLine', 40, ['ore'], { heldUp: ['held'] });
+  const noPath = trainRisk('noPath', null, ['sand']);
+  const farAway = trainRisk('waitCycle', 5050, ['sand', 'ore']);
+  const train = (
+    id: string,
+    name: string,
+    route: string[],
+    risks: TrainRiskResponse[],
+  ): TrainResponse => ({
+    id,
+    name,
+    length: 48,
+    twoHeaded: false,
+    vehicles: [],
+    stops: [],
+    legs: [
+      {
+        from: { station: 'a', name: 'A' },
+        to: { station: 'b', name: 'B' },
+        tracks: route,
+        blocks: [],
+      },
+    ],
+    unpredictableLegs: [],
+    risks,
+    riskCount: risks.length,
+  });
+  const kinds = (
+    [
+      ['waitCycle', 'Wait cycle', 'canLock'],
+      ['doesNotFitAfterPathSignal', "Train doesn't fit after a path signal", 'canLock'],
+      ['trainStationOnAThroughLine', 'Train station on a through line', 'minor'],
+    ] as const
+  ).map(([kind, title, order]) => ({
+    kind,
+    title,
+    summary: `${title}, in short.`,
+    source: 'Wiki',
+    sourceUrl: 'https://example.org',
+    order,
+    count: 1,
+  }));
+  const withTrains: RailsResponse = {
+    ...blocksOf,
+    trains: [
+      train('coal', 'Coal Express', ['main', 'side', 'far away'], [waitCycle, doesNotFit]),
+      train('ore', 'Ore Line', ['side', 'far away'], [waitCycle, throughLine, farAway]),
+      train('sand', 'Sand Run', ['far away'], [noPath, farAway]),
+      train('held', '', ['main'], []),
+    ],
+    trainRiskKinds: kinds,
+  };
+  const shown = (scene: THREE.Object3D, name: string) =>
+    named(scene, name).filter((mesh) => mesh.visible && mesh.parent?.visible);
+  const basicColour = (mesh: THREE.Mesh) =>
+    mesh.material instanceof THREE.MeshBasicMaterial && `#${mesh.material.color.getHexString()}`;
+
+  it('lists the trains of the risks whose place lies in the area, each with only those risks, a risk of several trains under each', async () => {
+    const { rails, settled } = inScene({ rails: withTrains });
+    await settled();
+    const report = rails.trainReport();
+    expect(report?.trains.map((train) => [train.id, train.risks, train.riskCount])).toEqual([
+      ['coal', [waitCycle, doesNotFit], 2],
+      ['ore', [waitCycle, throughLine], 2],
+      ['held', [], 0],
+    ]);
+    expect(report?.riskKinds).toEqual(kinds);
+    expect(report?.notChecked).toBeNull();
+  });
+
+  it('lets go of the picked train risk when another train is chosen', async () => {
+    const { rails, settled } = inScene({ rails: withTrains });
+    await settled();
+    rails.chosenTrain.set('coal');
+    rails.pickedTrainRisk.set(waitCycle);
+    rails.chosenTrain.set('ore');
+    expect(rails.pickedTrainRisk()).toBeNull();
+  });
+
+  it("lights the chosen train risk's place and draws the routes of its trains and those held up, in their colours, cut at the area's edge", async () => {
+    const { rails, scene, settled } = inScene({ rails: withTrains, openTab: 'trains' });
+    await settled();
+    rails.pickedTrainRisk.set(throughLine);
+    TestBed.tick();
+    expect(shown(scene, 'picked-risk-place')).toHaveLength(1);
+    expect(
+      shown(scene, 'train-route').map((mesh) => [mesh.userData['tracks'], basicColour(mesh)]),
+    ).toEqual([
+      [['side'], '#ffca28'],
+      [['main'], '#9ccc65'],
+    ]);
+  });
+
+  it('draws the routes of every train in a wait cycle', async () => {
+    const { rails, scene, settled } = inScene({ rails: withTrains, openTab: 'trains' });
+    await settled();
+    rails.pickedTrainRisk.set(waitCycle);
+    TestBed.tick();
+    expect(shown(scene, 'train-route').map((mesh) => mesh.userData['train'])).toEqual([
+      'coal',
+      'ore',
+    ]);
+  });
+
+  it("draws a doesn't-fit risk's train where it stops, car by car, the part past the room red and labelled", async () => {
+    const { rails, scene, settled } = inScene({ rails: withTrains, openTab: 'trains' });
+    await settled();
+    rails.pickedTrainRisk.set(doesNotFit);
+    TestBed.tick();
+    expect(
+      shown(scene, 'standing-car').map((mesh) => [mesh.userData['car'], basicColour(mesh)]),
+    ).toEqual([
+      [0, '#455a64'],
+      [1, '#cfd8dc'],
+      [2, '#e53935'],
+    ]);
+    const [front] = shown(scene, 'standing-car');
+    front.geometry.computeBoundingBox();
+    expect(front.geometry.boundingBox!.max.x).toBeCloseTo(50 - 0.5 - 95, 0);
+    expect(front.geometry.boundingBox!.min.x).toBeCloseTo(50 - 15.5 - 95, 0);
+    const labels: THREE.Object3D[] = [];
+    scene.traverse((object) => {
+      if (object.name === 'standing-train-label') labels.push(object);
+    });
+    expect(labels.map((label) => label.userData['text'])).toEqual(['16 m of the train sticks out']);
+  });
+
+  it('lights nothing of a train risk while another tab is open', async () => {
+    const { rails, scene, settled } = inScene({ rails: withTrains, openTab: 'rail-design' });
+    await settled();
+    rails.pickedTrainRisk.set(doesNotFit);
+    TestBed.tick();
+    expect(shown(scene, 'standing-car')).toEqual([]);
+    expect(shown(scene, 'train-route')).toEqual([]);
+  });
+
+  it('frames the chosen train risk once', async () => {
+    const { rails, settled, frame } = inScene({ rails: withTrains, openTab: 'trains' });
+    await settled();
+    rails.pickedTrainRisk.set(throughLine);
+    TestBed.tick();
+    TestBed.tick();
+    expect(frame).toHaveBeenCalledTimes(1);
+  });
+
+  it("says the chosen train risk's order, title, summary, place and its trains with their colours", async () => {
+    const { rails, settled } = inScene({ rails: withTrains });
+    await settled();
+    expect(rails.chosenTrainRisk()).toBeNull();
+    rails.pickedTrainRisk.set(throughLine);
+    expect(rails.chosenTrainRisk()).toEqual({
+      order: 'Minor',
+      title: 'Train station on a through line',
+      summary: 'Train station on a through line, in short.',
+      place: 'Blocks at 40, 0',
+      sticksOut: null,
+      trains: [
+        { name: 'Ore Line', colour: '#ffca28', heldUp: false },
+        { name: 'Unnamed train', colour: '#9ccc65', heldUp: true },
+      ],
+    });
+    rails.pickedTrainRisk.set(doesNotFit);
+    expect(rails.chosenTrainRisk()?.sticksOut).toBe('16 m of the train sticks out');
   });
 });
