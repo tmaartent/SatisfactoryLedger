@@ -4,7 +4,7 @@ This is a **learning project**. The owner's goal is to learn how .NET, ASP.NET C
 
 ## Workflow
 
-Work follows the `mattpocock-skills` plugin: `grill-with-docs → to-spec → to-tickets → implement` (or `implement-spec`) `→ code-review → retro`. Where this file and a skill differ, the skill wins.
+Work follows the `mattpocock-skills` plugin: `grill-with-docs → to-spec → to-tickets → implement` (or `implement-spec`) `→ code-review → retro`. Where this file and a skill differ, the skill wins, except for **Deep modules** below.
 
 - **The owner decides the domain:** business rules, modelling choices and ADR decisions, through `/grill-with-docs`. Technical choices with a sensible default may be made, and are named in the step log.
 - **Every step** ends with skill `step-log`; explain .NET by mapping it to Java/Spring. Every check goes through skill `check`; the AppHost, which Claude may stop and restart when a step needs it, through skill `apphost`; worktrees and branches through skill `worktrees`.
@@ -13,6 +13,14 @@ Work follows the `mattpocock-skills` plugin: `grill-with-docs → to-spec → to
 - **Reviews:** `/code-review` on any PR that changes code (spec reviewer on the main model, standards reviewer on `model: sonnet`); not on a docs-only or test-only PR.
 - **Pull requests:** call the Skill tool with `/pr` for every PR, even when the user doesn't type it; a visible change follows skill `page-evidence`.
 - **A run that stops partway** ends with `/handoff`.
+
+## Deep modules
+
+A feature deepens the module that owns its concept, not a shallow one beside it. This section wins over the plugin's skills.
+
+- **`/to-spec`:** *Implementation Decisions* name, for each concept the feature touches, the module that owns it (one that exists, or a new one), its interface, and what that interface hides from its callers. The seams the owner confirms are those interfaces.
+- **`/to-tickets`:** the tickets that extend one module form a chain, each blocked by the one before, so one implementer at a time grows it. The last ticket, blocked by all the others, deepens what the spec touched: the `codebase-design` vocabulary applied to the spec's diff against `origin/main`. A card that doesn't fit the spec goes into the next architecture review.
+- **Review:** the depth rules are in `CODING_STANDARDS.md`, *Modules*.
 
 ## Conventions
 
