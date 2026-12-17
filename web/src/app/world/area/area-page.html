@@ -75,28 +75,7 @@
         [style.width.px]="riskCardWidth"
         [style.top.px]="card.y"
       >
-        <p class="muted">{{ card.order }}</p>
-        <h3>{{ card.title }}</h3>
-        <p>{{ card.summary }}</p>
-        <p>
-          <strong>{{ card.place }}</strong>
-        </p>
-        @if (card.sticksOut; as sticksOut) {
-          <p>{{ sticksOut }}</p>
-        }
-        @if (card.trains.length > 0) {
-          <ul class="risk-trains" aria-label="Its trains">
-            @for (train of card.trains; track $index) {
-              <li>
-                <span class="swatch" [style.background]="train.colour"></span>
-                {{ train.name }}
-                @if (train.heldUp) {
-                  <span class="muted">held up</span>
-                }
-              </li>
-            }
-          </ul>
-        }
+        <app-rail-risk-details [details]="card" />
       </section>
     }
     @if (dragBox(); as box) {
@@ -449,26 +428,7 @@
         >
           @if (rails.chosenTrainRisk(); as chosen) {
             <section class="chosen-rail-risk" aria-label="Chosen train risk">
-              <p class="muted">{{ chosen.order }}</p>
-              <h3>{{ chosen.title }}</h3>
-              <p>{{ chosen.summary }}</p>
-              <p>
-                <strong>{{ chosen.place }}</strong>
-              </p>
-              @if (chosen.sticksOut; as sticksOut) {
-                <p>{{ sticksOut }}</p>
-              }
-              <ul class="risk-trains" aria-label="Its trains">
-                @for (train of chosen.trains; track $index) {
-                  <li>
-                    <span class="swatch" [style.background]="train.colour"></span>
-                    {{ train.name }}
-                    @if (train.heldUp) {
-                      <span class="muted">held up</span>
-                    }
-                  </li>
-                }
-              </ul>
+              <app-rail-risk-details [details]="chosen" />
               <button mat-button type="button" (click)="rails.pickedTrainRisk.set(null)">
                 Clear
               </button>
@@ -500,12 +460,7 @@
         >
           @if (rails.chosenDesignRisk(); as chosen) {
             <section class="chosen-rail-risk" aria-label="Chosen rail design risk">
-              <p class="muted">{{ chosen.order }}</p>
-              <h3>{{ chosen.title }}</h3>
-              <p>{{ chosen.summary }}</p>
-              <p>
-                <strong>{{ chosen.place }}</strong>
-              </p>
+              <app-rail-risk-details [details]="chosen" />
               <button mat-button type="button" (click)="rails.pickedDesignRisk.set(null)">
                 Clear
               </button>

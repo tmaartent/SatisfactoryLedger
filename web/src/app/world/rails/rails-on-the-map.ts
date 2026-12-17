@@ -1,9 +1,6 @@
 import {
   computed,
   effect,
-  inject,
-  linkedSignal,
-  resource,
   ResourceRef,
   Signal,
   signal,
@@ -12,19 +9,17 @@ import {
 } from '@angular/core';
 import * as L from 'leaflet';
 
-import { Api } from '../../api/api';
-import { getRailDesignRisks } from '../../api/fn/world/get-rail-design-risks';
-import { getRails } from '../../api/fn/world/get-rails';
 import { MapRails } from '../../api/models/map-rails';
 import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
 import { RailsResponse } from '../../api/models/rails-response';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { loaded } from '../../shared/loaded';
-import { problemMessage, whenAnalysed } from '../../shared/problem';
+import { linkTo, SeeIn3dLink } from '../area/see-in-3d';
+import { railAnalysis, trainChoice } from './rail-analysis';
 import { railDesignChoice } from './rail-design-listing';
 import { PickedRisk, RailLayer } from './rail-layer';
-import { Blocks, trackLooks } from './track-looks';
+import { trackLooks } from './track-looks';
 
 const RailDesignTab = 'rail-design';
 const TrainsTab = 'trains';
@@ -43,6 +38,8 @@ export interface RailsOnTheMap {
   readonly pickedTrainRisk: WritableSignal<TrainRiskResponse | null>;
   readonly pickedDesignRisk: WritableSignal<RailDesignRiskResponse | null>;
   readonly showUnusedDesignRisks: WritableSignal<boolean>;
+  readonly designRiskIn3d: Signal<SeeIn3dLink | null>;
+  readonly trainRiskIn3d: Signal<SeeIn3dLink | null>;
   attach(map: L.Map): void;
 }
 
@@ -52,38 +49,17 @@ export function railsOnTheMap(
   openTab: () => string | undefined,
   fitVisible: FitVisible,
 ): RailsOnTheMap {
-  const api = inject(Api);
   const layer = new RailLayer();
-  const answer = resource({
-    params,
-    loader: ({ params, abortSignal }) =>
-      whenAnalysed(() => api.invoke$Response(getRails, params), abortSignal),
-  });
-  const designRisks = resource({
-    params,
-    loader: ({ params, abortSignal }) =>
-      whenAnalysed(() => api.invoke$Response(getRailDesignRisks, params), abortSignal),
-  });
+  const analysis = railAnalysis(params);
+  const { answer, designRisks } = analysis;
   const holdsRails = computed(
     () => loaded(answer)?.holdsRails ?? ((shapes()?.tracks.length ?? 0) > 0 ? true : undefined),
   );
-  const blocks = computed((): Blocks => {
-    const error = answer.error();
-    if (error) return { state: 'failed', reason: problemMessage(error) };
-    const rails = loaded(answer);
-    return rails ? { state: 'ready', tracks: rails.tracks } : { state: 'pending' };
-  });
-  const looks = computed(() => trackLooks(shapes()?.tracks ?? [], blocks()));
+  const looks = computed(() => trackLooks(shapes()?.tracks ?? [], analysis.blocks()));
   const shown = signal(true);
-  const chosenTrain = signal<string | null>(null);
-  const pickedTrainRisk = linkedSignal<string | null, TrainRiskResponse | null>({
-    source: chosenTrain,
-    computation: () => null,
-  });
+  const { chosenTrain, pickedTrainRisk } = trainChoice();
   const designChoice = railDesignChoice(() => loaded(designRisks));
-  const signalsInError = computed(
-    () => new Set(designChoice.listed().flatMap((risk) => risk.signalsInError)),
-  );
+  const signalsInError = analysis.signalsInError(designChoice.showUnused);
 
   const draw = () =>
     layer.draw(shapes(), loaded(answer), looks(), shown(), chosenTrain(), signalsInError());
@@ -121,6 +97,14 @@ export function railsOnTheMap(
     pickedTrainRisk,
     pickedDesignRisk: designChoice.picked,
     showUnusedDesignRisks: designChoice.showUnused,
+    designRiskIn3d: computed(() => {
+      const [risk, snapshot] = [designChoice.picked(), params()?.id];
+      return risk && snapshot ? linkTo({ snapshot, railDesignRisk: risk }) : null;
+    }),
+    trainRiskIn3d: computed(() => {
+      const [risk, train, snapshot] = [pickedTrainRisk(), chosenTrain(), params()?.id];
+      return risk && train && snapshot ? linkTo({ snapshot, trainRisk: risk, train }) : null;
+    }),
     attach: (map) => {
       layer.attach(map);
       untracked(() => {

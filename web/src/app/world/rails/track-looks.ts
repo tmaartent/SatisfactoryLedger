@@ -29,10 +29,18 @@ export interface TrackLook {
   pathBlock: boolean;
 }
 
+export interface TrackNetwork {
+  offLargest: boolean;
+  text: string;
+}
+
 export interface TrackLooks {
   readonly legend: string | null;
   of(track: string): TrackLook;
+  network(track: string): TrackNetwork;
 }
+
+const LargestRailNetwork = 0;
 
 const neutral: TrackLook = { colour: trackKeyColours.neutral, block: null, pathBlock: false };
 
@@ -57,6 +65,8 @@ export function trackLooks(tracks: readonly MapTrack[], blocks: Blocks): TrackLo
       ];
     }),
   );
+  const networks = Math.max(0, ...tracks.map((track) => track.railNetwork + 1));
+  const byId = new Map(tracks.map((track) => [track.id, track]));
   return {
     legend:
       blocks.state === 'pending'
@@ -65,5 +75,15 @@ export function trackLooks(tracks: readonly MapTrack[], blocks: Blocks): TrackLo
           ? `Blocks: not worked out, ${blocks.reason}`
           : null,
     of: (track) => looks.get(track) ?? neutral,
+    network: (id) => {
+      const track = byId.get(id);
+      return {
+        offLargest: track !== undefined && track.railNetwork !== LargestRailNetwork,
+        text: track
+          ? `Rail network ${track.railNetwork + 1} of ${networks}` +
+            (track.unused ? ', unused: no train stops on it' : '')
+          : '',
+      };
+    },
   };
 }

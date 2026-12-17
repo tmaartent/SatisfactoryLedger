@@ -72,6 +72,7 @@ import { disposeGeometry, ScreenPoint, Stage } from '../stage/stage';
 import { designRiskListing, designRiskNames } from '../design-risks/design-risk-list';
 import { PipeDesignTab } from '../design-risks/pipe-design-tab';
 import { RailDesignTab } from '../rails/rail-design-tab';
+import { RailRiskDetails } from '../rails/rail-risk-details';
 import { TrainsTab } from '../rails/trains-tab';
 import { storedDesignRisks } from '../design-risks/stored-design-risks';
 import { DesignRiskCount } from '../findings-summary';
@@ -136,6 +137,7 @@ const RiskCardWidthPixels = 280;
     MatSliderModule,
     PipeDesignTab,
     RailDesignTab,
+    RailRiskDetails,
     TrainsTab,
     SidebarTab,
   ],

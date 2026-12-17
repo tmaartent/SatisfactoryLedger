@@ -59,3 +59,25 @@ describe('trackLooks: how each track of the map looks while its blocks are worke
     expect(looks.legend).toBe('Blocks: not worked out, A track bent backwards');
   });
 });
+
+describe("trackLooks: a track's rail network", () => {
+  const on = (id: string, railNetwork: number, unused = false): MapTrack => ({
+    ...shape(id, unused),
+    railNetwork,
+  });
+  const looks = trackLooks([on('main', 0), on('branch', 1), on('abandoned', 2, true)], {
+    state: 'pending',
+  });
+
+  it('names its network among all the networks, and says when no train stops on it', () => {
+    expect(looks.network('main').text).toBe('Rail network 1 of 3');
+    expect(looks.network('abandoned').text).toBe(
+      'Rail network 3 of 3, unused: no train stops on it',
+    );
+  });
+
+  it('tells a track off the largest rail network', () => {
+    expect(looks.network('main').offLargest).toBe(false);
+    expect(looks.network('branch').offLargest).toBe(true);
+  });
+});

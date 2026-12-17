@@ -16,7 +16,7 @@ import { Position } from '../../shared/display';
 import { escapeHtml, sampleCurve } from '../map/map-model';
 import { carColours, standingCars, sticksOutText } from './standing-train';
 import { spanLine } from './track-span';
-import { TrackLook, TrackLooks } from './track-looks';
+import { TrackLooks } from './track-looks';
 import { trainColours } from './train-colours';
 import { trainName } from './train-name';
 
@@ -64,7 +64,6 @@ const AboveTheRails = '451';
 const Casing = '#111111';
 const CasingWeight = 7;
 const TrackWeight = 4;
-const LargestRailNetwork = 0;
 const OtherNetworkDashes = '6 4';
 const OtherNetworkCasing = '#e0e0e0';
 const Hatching = '2 5';
@@ -217,7 +216,6 @@ export class RailLayer {
       this.closeUp.remove();
       return;
     }
-    const networks = Math.max(0, ...shapes.tracks.map((track) => track.railNetwork + 1));
     const trains = rails?.trains ?? [];
     const train = trains.find((train) => train.id === chosenTrain);
     const colour = train && trainColours(trains).get(train.id);
@@ -233,13 +231,7 @@ export class RailLayer {
     }
     for (const station of shapes.stations) this.drawStation(station);
     for (const track of shapes.tracks)
-      this.drawTrack(
-        track,
-        looks.of(track.id),
-        looks.legend,
-        networks,
-        !train || onRoute.has(track.id),
-      );
+      this.drawTrack(track, looks, !train || onRoute.has(track.id));
     for (const stop of shapes.bufferStops) this.drawBufferStop(stop);
     for (const junction of rails?.switches ?? []) this.drawSwitch(junction);
     for (const signal of shapes.signals) this.drawSignal(signal, signalsInError.has(signal.id));
@@ -314,13 +306,9 @@ export class RailLayer {
     }
   }
 
-  private drawTrack(
-    track: MapTrack,
-    look: TrackLook,
-    blocksLegend: string | null,
-    networks: number,
-    onRoute: boolean,
-  ): void {
+  private drawTrack(track: MapTrack, looks: TrackLooks, onRoute: boolean): void {
+    const look = looks.of(track.id);
+    const network = looks.network(track.id);
     const line = sampleCurve(track.curve, fromMetres);
     const lineStyle: L.PolylineOptions = { pane: Pane, renderer: this.renderer, lineCap: 'butt' };
     L.polyline(line, {
@@ -329,7 +317,7 @@ export class RailLayer {
       weight: CasingWeight,
       opacity: onRoute ? 0.9 : OffRoute.casing,
       interactive: false,
-      ...(track.railNetwork === LargestRailNetwork
+      ...(!network.offLargest
         ? { className: 'track-casing' }
         : {
             className: 'track-casing other-rail-network',
@@ -350,10 +338,9 @@ export class RailLayer {
       .bindTooltip(
         `<b>Track</b> · ${Math.round(track.lengthMetres)} m<br>` +
           (look.block === null
-            ? `${blocksLegend ?? ''}<br>`
+            ? `${looks.legend ?? ''}<br>`
             : `${look.pathBlock ? 'Path block' : 'Block'} ${look.block + 1}<br>`) +
-          `Rail network ${track.railNetwork + 1} of ${networks}` +
-          (track.unused ? ', unused: no train stops on it' : ''),
+          network.text,
         { sticky: true },
       )
       .addTo(this.tracks);

@@ -1,9 +1,7 @@
 import {
   computed,
   effect,
-  inject,
   linkedSignal,
-  resource,
   signal,
   Signal,
   untracked,
@@ -12,9 +10,6 @@ import {
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-import { Api } from '../../api/api';
-import { getRailDesignRisks } from '../../api/fn/world/get-rail-design-risks';
-import { getRails } from '../../api/fn/world/get-rails';
 import { BufferStopResponse } from '../../api/models/buffer-stop-response';
 import { MapRails } from '../../api/models/map-rails';
 import { MapTrack } from '../../api/models/map-track';
@@ -25,8 +20,8 @@ import { TrackPosition } from '../../api/models/track-position';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { TrainStandingResponse } from '../../api/models/train-standing-response';
 import { loaded } from '../../shared/loaded';
-import { problemMessage, whenAnalysed } from '../../shared/problem';
-import { Blocks, TrackLooks, trackKeyColours, trackLooks } from '../rails/track-looks';
+import { railAnalysis, trainChoice } from '../rails/rail-analysis';
+import { TrackLooks, trackKeyColours, trackLooks } from '../rails/track-looks';
 import { markerColours, signalColours } from '../rails/rail-layer';
 import { carColours, standingCars, sticksOutText } from '../rails/standing-train';
 import { spanLine } from '../rails/track-span';
@@ -41,7 +36,6 @@ import {
   railDesignChoice,
   RailDesignDetails,
   railDesignDetails,
-  railDesignListing,
 } from '../rails/rail-design-listing';
 import { disposeGeometry, Press, ScreenPoint, Stage } from '../stage/stage';
 import {
@@ -144,25 +138,10 @@ const LabelSize = { width: 24, height: 4 };
 const noRails: MapRails = { tracks: [], signals: [], bufferStops: [], stations: [] };
 
 export function railsInTheScene(view: RailsView): RailsInTheScene {
-  const api = inject(Api);
-  const answer = resource({
-    params: view.snapshot,
-    loader: ({ params, abortSignal }) =>
-      whenAnalysed(() => api.invoke$Response(getRails, params), abortSignal),
-  });
-  const blocks = computed((): Blocks => {
-    const error = answer.error();
-    if (error) return { state: 'failed', reason: problemMessage(error) };
-    const rails = loaded(answer);
-    return rails ? { state: 'ready', tracks: rails.tracks } : { state: 'pending' };
-  });
+  const analysis = railAnalysis(view.snapshot);
+  const { answer, designRisks } = analysis;
   const inView = computed(() => railsInArea(view.shapes() ?? noRails, view.area()));
-  const looks = computed(() => trackLooks(inView().tracks, blocks()));
-  const designRisks = resource({
-    params: view.snapshot,
-    loader: ({ params, abortSignal }) =>
-      whenAnalysed(() => api.invoke$Response(getRailDesignRisks, params), abortSignal),
-  });
+  const looks = computed(() => trackLooks(view.shapes()?.tracks ?? [], analysis.blocks()));
   const designReport = computed(() => {
     const report = loaded(designRisks);
     const area = view.area();
@@ -176,15 +155,7 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
     );
   });
   const designChoice = railDesignChoice(designReport);
-  const signalsInError = computed(() => {
-    const report = loaded(designRisks);
-    const showUnused = designChoice.showUnused();
-    return new Set(
-      report
-        ? railDesignListing(report, showUnused).listed.flatMap((risk) => risk.signalsInError)
-        : [],
-    );
-  });
+  const signalsInError = analysis.signalsInError(designChoice.showUnused);
   const drawing = new RailDrawing(view.clips);
   const pickedPiece = signal<PieceRef | null>(null);
 
@@ -205,11 +176,7 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
       }
     );
   });
-  const chosenTrain = signal<string | null>(null);
-  const pickedTrainRisk = linkedSignal<string | null, TrainRiskResponse | null>({
-    source: chosenTrain,
-    computation: () => null,
-  });
+  const { chosenTrain, pickedTrainRisk } = trainChoice();
   const lit = computed((): { source: object; risk: LitRisk } | null => {
     const tab = view.openTab();
     if (tab === RailDesignTab) {
@@ -286,18 +253,12 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
 
   return {
     designReport,
-    designRisksFailed: computed(() => {
-      const error = designRisks.error();
-      return error ? problemMessage(error) : null;
-    }),
+    designRisksFailed: analysis.designRisksFailed,
     showUnusedDesignRisks: designChoice.showUnused,
     pickedDesignRisk: designChoice.picked,
     chosenDesignRisk,
     trainReport,
-    trainsFailed: computed(() => {
-      const error = answer.error();
-      return error ? problemMessage(error) : null;
-    }),
+    trainsFailed: analysis.trainsFailed,
     chosenTrain,
     pickedTrainRisk,
     chosenTrainRisk,
@@ -325,8 +286,7 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
     }),
     picked: computed(() => {
       const piece = pickedPiece();
-      const networks = Math.max(0, ...(view.shapes()?.tracks ?? []).map((t) => t.railNetwork + 1));
-      return piece && described(piece, inView(), networks, looks(), signalsInError());
+      return piece && described(piece, inView(), looks(), signalsInError());
     }),
     hitBy: (press) => {
       drawing.group.updateMatrixWorld(true);
@@ -402,7 +362,6 @@ const signalNames = { block: 'Block signal', path: 'Path signal' };
 function described(
   piece: PieceRef,
   rails: MapRails,
-  networks: number,
   looks: TrackLooks,
   signalsInError: ReadonlySet<string>,
 ): RailPiece | null {
@@ -419,8 +378,7 @@ function described(
           look.block === null
             ? (looks.legend ?? 'In no block')
             : `${look.pathBlock ? 'Path block' : 'Block'} ${look.block + 1}`,
-          `Rail network ${track.railNetwork + 1} of ${networks}` +
-            (track.unused ? ', unused: no train stops on it' : ''),
+          looks.network(track.id).text,
         ],
       };
     }

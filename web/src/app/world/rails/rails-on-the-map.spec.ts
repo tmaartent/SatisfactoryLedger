@@ -12,6 +12,7 @@ import { RailsResponse } from '../../api/models/rails-response';
 import { TrackResponse } from '../../api/models/track-response';
 import { TrainResponse } from '../../api/models/train-response';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
+import { linkTo } from '../area/see-in-3d';
 import { removeMapWorkingAroundLeafletZoomTimer } from '../map/leaflet-zoom-timer-workaround';
 import { railsOnTheMap } from './rails-on-the-map';
 
@@ -393,5 +394,31 @@ describe('a chosen train on the map', () => {
     await settled();
 
     expect(onTheMap.pickedTrainRisk()).toBeNull();
+  });
+});
+
+describe('See in 3D from a picked rail risk on the map', () => {
+  it('links the picked rail design risk to the area around it, and nothing while none is picked', async () => {
+    const { onTheMap, settled } = await onAMap();
+
+    expect(onTheMap.designRiskIn3d()).toBeNull();
+    onTheMap.pickedDesignRisk.set(aDeadEnd.risks[0]);
+    await settled();
+
+    expect(onTheMap.designRiskIn3d()).toEqual(
+      linkTo({ snapshot: 's1', railDesignRisk: aDeadEnd.risks[0] }),
+    );
+  });
+
+  it("links the picked train risk with its train, and nothing once it's let go of", async () => {
+    const { onTheMap, settled } = await onAMap(withATrain);
+
+    onTheMap.chosenTrain.set('coal');
+    await settled();
+    onTheMap.pickedTrainRisk.set(trainRisk);
+    expect(onTheMap.trainRiskIn3d()).toEqual(linkTo({ snapshot: 's1', trainRisk, train: 'coal' }));
+
+    onTheMap.chosenTrain.set(null);
+    expect(onTheMap.trainRiskIn3d()).toBeNull();
   });
 });
