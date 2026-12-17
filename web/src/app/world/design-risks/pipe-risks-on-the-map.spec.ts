@@ -286,4 +286,50 @@ describe('the pipe risks on the map (BR-A24)', () => {
     expect(popup).toContain('named Build_Blender_C ×2, named Build_WaterPump_C');
     expect(popup).toContain('3 pipes only unpowered pumps lift');
   });
+  describe('the chosen risk', () => {
+    it('says what it is, where and with which machines, and opens the area around it in 3D with it chosen', async () => {
+      const { onTheMap, settled } = await onAMap();
+
+      onTheMap.chosen.set(onTheMap.listing().listed[0]);
+      await settled();
+
+      expect(onTheMap.chosenRisk()).toEqual({
+        title: 'A pump without power',
+        piece: 'named Build_PipelinePump_C',
+        machines: 'named Build_Blender_C ×2, named Build_WaterPump_C',
+        numbers: ['3 pipes only unpowered pumps lift'],
+        seeIn3d: {
+          route: ['/snapshots', 's1', 'area'],
+          query: {
+            x0: '-3000',
+            y0: '4000',
+            x1: '3000',
+            y1: '10000',
+            pipeDesign: 'pumpWithoutPower',
+            piece: 'pump-1',
+          },
+        },
+      });
+    });
+
+    it('is nothing until a risk is chosen', async () => {
+      const { onTheMap } = await onAMap();
+
+      expect(onTheMap.chosenRisk()).toBeNull();
+    });
+
+    it('is let go of once the list no longer holds it', async () => {
+      const { onTheMap, settled } = await onAMap();
+      onTheMap.showUnconnected.set(true);
+      await settled();
+      onTheMap.chosen.set(onTheMap.listing().listed.find((listed) => listed.unconnected)!);
+      await settled();
+
+      onTheMap.showUnconnected.set(false);
+      await settled();
+
+      expect(onTheMap.chosen()).toBeNull();
+      expect(onTheMap.chosenRisk()).toBeNull();
+    });
+  });
 });

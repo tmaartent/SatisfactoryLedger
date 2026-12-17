@@ -1,14 +1,31 @@
-import { Page } from '@playwright/test';
+import { Locator, Page } from '@playwright/test';
 
 import { snapshot } from './api';
 import recorded from './fixtures/api.json' with { type: 'json' };
-import { evidence, expect, noSidewaysScroll, pages, phone, tabLiesOverPage, test } from './test';
+import { mapStoppedMoving } from './map';
+import {
+  evidence,
+  expect,
+  noSidewaysScroll,
+  pages,
+  phone,
+  tabLiesOverPage,
+  test,
+  touch,
+  whole,
+} from './test';
 
 const feedPipeGreen = [0x7c, 0xb3, 0x42];
 
 const feedPipeGreenFocused = [190, 217, 161];
 
 const ColourTolerance = 12;
+
+const LegendClear = 20;
+
+const BeltHitTries = [0, -0.5, 0.5, -1, 1];
+
+const looseBelt = 'Persistent_Level:PersistentLevel.Build_ConveyorBeltMk6_C_2147274025';
 
 const tab = (page: Page) => page.locator('app-pipe-design-tab');
 
@@ -448,5 +465,66 @@ test.describe('the Pipe design tab in the 3D view (BR-A24, BR-A25)', () => {
         'Head lift: 4 m short: fluid may not get across',
       );
     }
+  });
+
+  test('See in 3D on the map opens the area around a chosen pipe design risk with it framed in its tab, and around a belt with a loose end with it selected in the Info panel', async ({
+    page,
+  }) => {
+    const seeIn3d = (around: Locator) => around.getByRole('link', { name: 'See in 3D' });
+
+    await page.goto(pages.map);
+    await whole(page);
+    await open(page, 'Pipe design');
+    const mapTab = page.locator('section.pipe-design');
+    const feedPipe = mapTab
+      .locator('details')
+      .filter({ has: page.locator('summary strong', { hasText: 'A feed pipe below the input' }) });
+    await feedPipe.locator('summary strong').click();
+    const part = feedPipe.locator('li a', { hasText: 'Clean Pipeline Mk.2' });
+    await part.click();
+    await expect(part).toHaveAttribute('aria-current', 'true');
+    const chosen = mapTab.getByRole('region', { name: 'Chosen pipe design risk' });
+    await expect(chosen).toContainText('A feed pipe below the input');
+    await expect(chosen).toContainText('Clean Pipeline Mk.2');
+    await expect(chosen).toContainText('dips below the input: 2 m');
+    await seeIn3d(chosen).click();
+
+    await expect(page).toHaveURL(
+      /\/area\?x0=\d+&y0=-\d+&x1=\d+&y1=-\d+&pipeDesign=feedPipeBelowTheInput&piece=.+2147257019/,
+    );
+    await expect(page.locator('.stage canvas')).toBeVisible();
+    if (viewUncovered(page)) await expect.poll(() => litFocused(page)).toBeGreaterThan(300);
+    if (tabLiesOverPage(page)) await open(page, 'Pipe design');
+    await expect(
+      kind(page, 'A feed pipe below the input').getByRole('button', {
+        name: /Clean Pipeline Mk\.2/,
+      }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    await evidence(page, 'see-in-3d-pipe-design', page.locator('.stage'), tab(page));
+
+    await page.goto(`${pages.map}?focus=${looseBelt}`);
+    await whole(page);
+    await mapStoppedMoving(page);
+    const popup = page.locator('.leaflet-popup');
+    const map = (await page.locator('.leaflet-container').boundingBox())!;
+    const [x, y] = [map.x + map.width / 2, map.y + map.height / 2];
+    for (const across of BeltHitTries) {
+      await page.mouse.click(x, y + across);
+      if (await popup.isVisible()) break;
+    }
+    if (!(await touch(page))) await page.mouse.move(x, map.y + map.height - LegendClear);
+    await expect(popup).toHaveCSS('opacity', '1');
+    await expect(page.locator('.leaflet-tooltip')).toHaveCount(0);
+    await expect(popup).toContainText('Conveyor Belt Mk.6');
+    await expect(popup).toContainText('One end connected to nothing');
+    await evidence(page, 'loose-end-popup', popup);
+    await seeIn3d(popup).click();
+
+    await expect(page).toHaveURL(/\/area\?x0=\d+&y0=-\d+&x1=\d+&y1=-\d+&select=.+2147274025/);
+    await expect(page.locator('.stage canvas')).toBeVisible();
+    if (tabLiesOverPage(page)) await open(page, 'Info');
+    const info = page.locator('app-sidebar').getByText('One end connected to nothing');
+    await expect(info).toBeVisible();
+    await evidence(page, 'see-in-3d-loose-end', page.locator('.stage'), info);
   });
 });

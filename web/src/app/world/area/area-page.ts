@@ -87,7 +87,7 @@ import { factoriesInArea, factoriesOf, machineOwners, OutlinedFactory } from './
 import { handoverPoint } from './factory-preview';
 import { pieceAt, pieceStarts } from './merged-pieces';
 import { railsInTheScene } from './rails-in-the-scene';
-import { choiceFrom } from './see-in-3d';
+import { choiceFrom, SeeIn3dChoice } from './see-in-3d';
 import {
   choicesTop,
   choosableAsFactoryMachine,
@@ -397,7 +397,9 @@ export class AreaPage {
     const choice = choiceFrom(inject(ActivatedRoute).snapshot.queryParams);
     if (choice) {
       this.sidebar.show(choice.tab);
-      this.rails.choose(choice);
+      if (choice.tab === 'pipe-design') this.choosePipeRisk(choice);
+      else if (choice.tab === 'info') this.selectConveyor(choice.piece);
+      else this.rails.choose(choice);
     }
     this.sidebar.closeWhereItCovers();
     inject(DestroyRef).onDestroy(() => this.stop());
@@ -410,6 +412,39 @@ export class AreaPage {
     effect(() => this.drawSelectedConveyor());
     effect(() => this.drawAttachmentArrows());
     effect(() => this.drawRiskHighlights());
+  }
+
+  private choosePipeRisk({ kind, piece }: Extract<SeeIn3dChoice, { tab: 'pipe-design' }>): void {
+    let chosen = false;
+    effect(() => {
+      const report = loaded(this.designRisks);
+      if (chosen || !report) return;
+      chosen = true;
+      const risk = risksStandingIn(report.risks, untracked(this.area)).find(
+        (standing) => standing.kind === kind && standing.piece === piece,
+      );
+      if (!risk) return;
+      if (risk.unconnected) this.showUnconnectedRisks.set(true);
+      this.focusedPart.set(risk);
+    });
+  }
+
+  private selectConveyor(id: string): void {
+    let framed = false;
+    effect(() => {
+      const world = loaded(this.world);
+      if (framed || !world) return;
+      const conveyor = world.conveyors.find((found) => found.id === id) ?? null;
+      untracked(() => this.selectedConveyor.set(conveyor));
+      if (!conveyor || !this.framed() || !this.stage) return;
+      framed = true;
+      const area = this.area();
+      const middle = { x: (area.x0 + area.x1) / 2, y: (area.y0 + area.y1) / 2 };
+      const bounds = new THREE.Box3().setFromPoints(
+        sampleCurve3d(conveyor.curve).map((p) => new THREE.Vector3(...toScene(p, middle))),
+      );
+      this.frameBox(this.stage, bounds, FocusedPartMinimumAcrossMetres);
+    });
   }
 
   showPipeDesign(): void {
@@ -711,9 +746,13 @@ export class AreaPage {
       }),
     );
     const bounds = this.riskHighlights.focusedBounds();
-    if (bounds && this.stage && focused !== this.framedPart)
-      this.frameBox(this.stage, bounds, FocusedPartMinimumAcrossMetres);
-    this.framedPart = bounds ? focused : null;
+    if (!bounds) {
+      this.framedPart = null;
+      return;
+    }
+    if (!this.stage || !this.framed() || focused === this.framedPart) return;
+    this.frameBox(this.stage, bounds, FocusedPartMinimumAcrossMetres);
+    this.framedPart = focused;
   }
 
   private applyCutOff(limit: number | null): void {

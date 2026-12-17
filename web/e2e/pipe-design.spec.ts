@@ -182,7 +182,10 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
 
     await pump.locator('li a').click();
     await expect.poll(() => new URL(page.url()).searchParams.get('focus')).toBe(pumpWithoutPower);
-    await evidence(page, 'risk-focus', page.locator('.map'));
+    const chosen = tab(page).getByRole('region', { name: 'Chosen pipe design risk' });
+    await expect(chosen).toContainText('A pump without power');
+    await expect(chosen).toBeInViewport();
+    await evidence(page, 'risk-focus', page.locator('.map'), chosen);
   });
 
   test('greys out the kinds with no risks, and below them those not checked, with the reason', async ({
