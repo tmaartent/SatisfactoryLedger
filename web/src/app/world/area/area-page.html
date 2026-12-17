@@ -42,29 +42,43 @@
 
 <div class="viewer">
   <div #stage class="stage" [class.embedded]="embedded()">
-    <div class="status-legend">
-      @for (entry of statusLegend; track entry.status) {
-        <span><span class="dot" [style.background]="entry.colour"></span>{{ entry.label }}</span>
-      }
-      <span
-        ><span class="line" [style.background]="troubleColour"></span>Bottleneck or loose end</span
+    <div class="status-legend" [class.open]="legendOpen()">
+      <button
+        mat-icon-button
+        type="button"
+        class="legend-toggle"
+        [attr.aria-expanded]="legendOpen()"
+        aria-label="Legend"
+        title="Legend"
+        (click)="legendOpen.set(!legendOpen())"
       >
-      <span
-        ><span class="line" [style.background]="headLiftColour"></span>Pipe above its head
-        lift</span
-      >
-      @if (rails.key(); as key) {
-        <span class="rail-key"
-          ><span class="line" [style.background]="key.tracks.colour"></span
-          >{{ key.tracks.text }}</span
+        <mat-icon>{{ legendOpen() ? 'close' : 'legend_toggle' }}</mat-icon>
+      </button>
+      <div class="entries">
+        @for (entry of statusLegend; track entry.status) {
+          <span><span class="dot" [style.background]="entry.colour"></span>{{ entry.label }}</span>
+        }
+        <span
+          ><span class="line" [style.background]="troubleColour"></span>Bottleneck or loose
+          end</span
         >
-        <span class="rail-key"
-          ><span class="line" [style.background]="key.unused"></span>Unused rail network</span
+        <span
+          ><span class="line" [style.background]="headLiftColour"></span>Pipe above its head
+          lift</span
         >
-        <span class="rail-key"
-          ><span class="dot" [style.background]="key.signalInError"></span>Signal in error</span
-        >
-      }
+        @if (rails.key(); as key) {
+          <span class="rail-key"
+            ><span class="line" [style.background]="key.tracks.colour"></span
+            >{{ key.tracks.text }}</span
+          >
+          <span class="rail-key"
+            ><span class="line" [style.background]="key.unused"></span>Unused rail network</span
+          >
+          <span class="rail-key"
+            ><span class="dot" [style.background]="key.signalInError"></span>Signal in error</span
+          >
+        }
+      </div>
     </div>
     @if (rails.card(); as card) {
       <section

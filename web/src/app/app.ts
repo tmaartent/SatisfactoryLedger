@@ -48,7 +48,8 @@ export class App {
   });
 
   protected readonly picksSnapshot = computed(
-    () => this.inWorld() && !/^\/snapshots\/[^/?#]+\/(arrangement|factories)\b/.test(this.url()),
+    () =>
+      this.inWorld() && !/^\/snapshots\/[^/?#]+\/(arrangement|area|factories)\b/.test(this.url()),
   );
 
   protected readonly explains = computed(

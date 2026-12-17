@@ -2,7 +2,7 @@ import { Locator, Page } from '@playwright/test';
 
 import { rails } from './api';
 import recorded from './fixtures/api.json' with { type: 'json' };
-import { evidence, expect, pages, tabLiesOverPage, test, touch, whole } from './test';
+import { evidence, expect, pages, phone, tabLiesOverPage, test, touch, whole } from './test';
 
 const ColourTolerance = 12;
 
@@ -34,6 +34,12 @@ interface Lit {
 
 async function litPixels(page: Page, colour: number[]): Promise<number> {
   return (await lit(page, colour)).count;
+}
+
+async function openLegend(page: Page): Promise<void> {
+  const toggle = page.locator('.status-legend .legend-toggle');
+  if (phone(page)) await toggle.click();
+  await expect(page.locator('.status-legend .entries')).toBeVisible();
 }
 
 async function press(page: Page, colour: number[]): Promise<void> {
@@ -110,6 +116,7 @@ test.describe('the rails in the 3D view of an area (ADR-0024)', () => {
     await whole(page);
 
     const legend = page.locator('.status-legend');
+    await openLegend(page);
     await expect(legend).toContainText('Blocks: being worked out');
     await expect(legend).toContainText('Unused rail network');
     await expect(legend).toContainText('Signal in error');

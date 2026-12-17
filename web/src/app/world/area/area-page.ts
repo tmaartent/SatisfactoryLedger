@@ -162,6 +162,7 @@ export class AreaPage {
   readonly embedded = input(false);
   readonly infoTop = input<TemplateRef<unknown> | null>(null);
 
+  protected readonly legendOpen = signal(false);
   protected readonly troubleColour = conveyorColours.bottleneck;
   protected readonly statusLegend = (
     ['none', 'starved', 'outputBlocked', 'noRecipe'] satisfies MachineStatus[]
