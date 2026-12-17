@@ -433,6 +433,8 @@
                 Clear
               </button>
             </section>
+          } @else if (report.notChecked; as reason) {
+            <p class="muted">The train risks weren't checked: {{ reason }}</p>
           } @else if (report.trains.length === 0) {
             <p class="muted">No train risk lies in this area.</p>
           } @else {
@@ -465,6 +467,8 @@
                 Clear
               </button>
             </section>
+          } @else if (report.notCheckedBecause; as reason) {
+            <p class="muted">The rail design risks weren't checked: {{ reason }}</p>
           } @else {
             <p class="muted">
               What will stop trains, lock them or let them collide here, found from the tracks and

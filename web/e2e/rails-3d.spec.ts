@@ -1,9 +1,15 @@
 import { Locator, Page } from '@playwright/test';
 
 import { rails } from './api';
-import { evidence, expect, pages, phone, tabLiesOverPage, test, touch, whole } from './test';
+import recorded from './fixtures/api.json' with { type: 'json' };
+import { evidence, expect, pages, tabLiesOverPage, test, touch, whole } from './test';
 
 const ColourTolerance = 12;
+
+const recordedAnswers: Record<string, { body: unknown }> = recorded.answers;
+
+const NotCheckedWithoutRails =
+  "The snapshot doesn't hold the rails: import the save again to check this.";
 
 const litNeutralTrack = [165, 165, 165];
 
@@ -93,7 +99,7 @@ async function lit(page: Page, colour: number[], mask: Locator[] = [], reach = 2
 test.describe('the rails in the 3D view of an area (ADR-0024)', () => {
   const railWorldsRails = new RegExp(`/api/v1/world/snapshots/${rails}/(rails|rail-design-risks)$`);
 
-  test("draws the tracks, signals and stations in the area at once in the neutral rail colour while the blocks are worked out, then colours the tracks by block without turning the view; a pressed rail piece shows in the Info panel and is never chosen for a factory; the Trains tab lists the area's train risks by train and draws a chosen one's routes and standing train", async ({
+  test("draws the tracks, signals and stations in the area at once in the neutral rail colour while the blocks are worked out, then colours the tracks by block without turning the view; a pressed rail piece shows in the Info panel, and while a factory is defined a press passes through it; the Trains tab lists the area's train risks by train and draws a chosen one's routes and standing train", async ({
     page,
   }) => {
     let ready = false;
@@ -175,8 +181,12 @@ test.describe('the rails in the 3D view of an area (ADR-0024)', () => {
 
     await page.getByRole('button', { name: 'Define a factory' }).click();
     await press(page, litStation);
-    await expect(infoButton).toHaveAttribute('aria-pressed', 'true');
+    if (!viewUncovered) {
+      await expect(infoButton).toHaveAttribute('aria-pressed', 'false');
+      await infoButton.click();
+    }
     await expect(page.locator('section.factory')).toContainText('0 machines chosen');
+    await expect(info.locator('h2.rail-piece')).toHaveCount(0);
 
     await page.goto(pages.trainArea);
     await whole(page);
@@ -208,9 +218,14 @@ test.describe('the rails in the 3D view of an area (ADR-0024)', () => {
     await chosenTrainRisk.scrollIntoViewIfNeeded();
     await evidence(page, 'train-risk-in-3d', page.locator('.stage'), chosenTrainRisk);
 
+    const trainsButton = page.locator('app-sidebar nav.rail button[aria-label="Trains"]');
+    if (!viewUncovered) {
+      await trainsButton.click();
+      await expect(trains).toBeHidden();
+    }
     const card = page.locator('.stage .risk-card');
     const onTheRisk = await pointAt(page, litPickedRisk);
-    if (!phone(page)) expect(onTheRisk).not.toBeNull();
+    expect(onTheRisk).not.toBeNull();
     const canvas = (await page.locator('.stage canvas').boundingBox())!;
     const offTheRisk = { x: canvas.x + 4, y: canvas.y + canvas.height - 4 };
     if (onTheRisk) {
@@ -232,6 +247,7 @@ test.describe('the rails in the 3D view of an area (ADR-0024)', () => {
       else await page.mouse.move(offTheRisk.x, offTheRisk.y);
       await expect(card).toHaveCount(0);
     }
+    if (!viewUncovered) await trainsButton.click();
     await chosenTrainRisk.getByRole('button', { name: 'Clear' }).click();
     await expect(chosenTrainRisk).toHaveCount(0);
     if (viewUncovered) await expect.poll(() => litPixels(page, litPickedRisk)).toBe(0);
@@ -298,5 +314,50 @@ test.describe('the rails in the 3D view of an area (ADR-0024)', () => {
     await expect(trains.locator('.picker > li > button[aria-expanded="true"]')).toContainText(
       'T1 Wrong 1',
     );
+  });
+
+  test("draws no rails for a snapshot imported before rails were read, and its rail tabs say they weren't checked", async ({
+    page,
+  }) => {
+    const recordedOf = (path: string) =>
+      JSON.stringify(recordedAnswers[`GET /api/v1/world/snapshots/${rails}/${path}`].body);
+    const map: Record<string, unknown> = JSON.parse(recordedOf('map'));
+    const designRisks: { kinds: { count: number }[] } = JSON.parse(recordedOf('rail-design-risks'));
+    const kinds = designRisks.kinds.map((kind) => ({ ...kind, count: 0 }));
+    await page.route(`**/api/v1/world/snapshots/${rails}/map`, (route) =>
+      route.fulfill({
+        json: { ...map, rails: { tracks: [], signals: [], stations: [], bufferStops: [] } },
+      }),
+    );
+    await page.route(`**/api/v1/world/snapshots/${rails}/rails`, (route) =>
+      route.fulfill({
+        json: {
+          holdsRails: false,
+          tracks: [],
+          switches: [],
+          trains: [],
+          trainRiskKinds: [],
+          trainRisksNotCheckedBecause: NotCheckedWithoutRails,
+        },
+      }),
+    );
+    await page.route(`**/api/v1/world/snapshots/${rails}/rail-design-risks`, (route) =>
+      route.fulfill({ json: { risks: [], kinds, notCheckedBecause: NotCheckedWithoutRails } }),
+    );
+    await page.goto(pages.railArea);
+    await whole(page);
+
+    await expect(page.locator('.status-legend .rail-key')).toHaveCount(0);
+    expect(await litPixels(page, litStation)).toBe(0);
+    await page.locator('app-sidebar nav.rail button[aria-label="Trains"]').click();
+    await expect(page.locator('app-sidebar section.trains')).toContainText(
+      `The train risks weren't checked: ${NotCheckedWithoutRails}`,
+    );
+    await page.locator('app-sidebar nav.rail button[aria-label="Rail design"]').click();
+    const railDesign = page.locator('app-sidebar section.rail-design');
+    await expect(railDesign).toContainText(
+      `The rail design risks weren't checked: ${NotCheckedWithoutRails}`,
+    );
+    await expect(railDesign.locator('summary').first()).toContainText('not checked');
   });
 });
