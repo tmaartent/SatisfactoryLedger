@@ -192,7 +192,7 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
       '#9ccc65',
       '#f06292',
       '#9575cd',
-      '#ff8a65',
+      '#26c6da',
     ]);
     expect(pills().every((pill) => pill.querySelector('.swatch'))).toBe(true);
     expect(pills().every((pill) => pill.getAttribute('aria-expanded') === 'false')).toBe(true);

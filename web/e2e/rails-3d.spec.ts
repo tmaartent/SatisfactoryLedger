@@ -15,7 +15,7 @@ const litStation = [255, 117, 70];
 
 const litPickedRisk = [255, 235, 59];
 
-const litT1Wrong1 = [255, 138, 101];
+const litT1Wrong1 = [156, 204, 101];
 
 const litLocomotive = [69, 90, 100];
 
@@ -188,7 +188,7 @@ test.describe('the rails in the 3D view of an area (ADR-0024)', () => {
     await expect(train).toContainText('T1 Wrong 1');
     await expect(train.locator('.risk-count')).toHaveText('3');
     expect(await train.evaluate((button) => button.style.getPropertyValue('--train'))).toBe(
-      '#ff8a65',
+      '#9ccc65',
     );
     await train.click();
     await trains.getByRole('button', { name: 'Signal at 2,810, -1,739' }).click();
@@ -226,7 +226,7 @@ test.describe('the rails in the 3D view of an area (ADR-0024)', () => {
         await card
           .locator('.swatch')
           .evaluate((swatch) => getComputedStyle(swatch).backgroundColor),
-      ).toBe('rgb(255, 138, 101)');
+      ).toBe('rgb(156, 204, 101)');
       await evidence(page, 'risk-card-in-3d', card);
       if (await touch(page)) await page.touchscreen.tap(offTheRisk.x, offTheRisk.y);
       else await page.mouse.move(offTheRisk.x, offTheRisk.y);
