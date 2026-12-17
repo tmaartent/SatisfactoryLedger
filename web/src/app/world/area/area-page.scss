@@ -279,3 +279,68 @@
     }
   }
 }
+
+// PROTOTYPE #356
+.proto-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  width: 100%;
+  padding: 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  &.chosen {
+    background: rgb(255 235 59 / 25%);
+  }
+  &:hover {
+    background: rgb(127 127 127 / 15%);
+  }
+  .dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    margin-top: 4px;
+    border-radius: 50%;
+  }
+}
+.proto-detail {
+  margin: 8px 0 12px;
+  padding: 8px;
+  border-left: 4px solid #ffeb3b;
+  background: rgb(127 127 127 / 10%);
+}
+.proto-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  .chip {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    padding: 2px 8px;
+    border: 1px solid currentcolor;
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    &.off {
+      opacity: 0.4;
+    }
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+}
+h3 .dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 50%;
+}

@@ -53,6 +53,27 @@
         ><span class="line" [style.background]="headLiftColour"></span>Pipe above its head
         lift</span
       >
+      @if (railVariant()) {
+        <span>
+          @if (blocksIn()) {
+            <span class="line" style="background: linear-gradient(90deg,#42a5f5,#66bb6a,#ffa726)"></span>Tracks by block
+          } @else {
+            <span class="line" style="background: #9e9e9e"></span>Tracks · blocks being worked out
+          }
+        </span>
+        <span><span class="line" style="background: #555b60"></span>Unused rail network</span>
+        <span><span class="dot" style="background: #e53935"></span>Signal in error</span>
+        @if (railVariant() === 'C') {
+          <span><span class="dot" style="background: #e53935"></span>Stops trains</span>
+          <span><span class="dot" style="background: #fb8c00"></span>Can lock</span>
+          <span><span class="dot" style="background: #fdd835"></span>Works badly</span>
+          <span><span class="dot" style="background: #90a4ae"></span>Minor</span>
+        }
+        <label style="pointer-events: auto; cursor: pointer"
+          ><input type="checkbox" [checked]="blocksIn()" (change)="blocksIn.set(!blocksIn())" />
+          Prototype: blocks have arrived</label
+        >
+      }
     </div>
     @if (dragBox(); as box) {
       <div
@@ -416,5 +437,132 @@
         }
       </ul>
     </section>
+  </ng-template>
+}
+
+<!-- PROTOTYPE #356 -->
+@if (railVariant(); as v) {
+  <app-prototype-switcher [variants]="railVariants" [current]="v" />
+}
+<ng-template #pickRow let-pick>
+  <button
+    type="button"
+    class="proto-row"
+    [class.chosen]="railPick()?.key === pick.key"
+    (click)="choose(pick)"
+  >
+    <span class="dot" [style.background]="orderColours[pick.order]"></span>
+    <span
+      ><b>{{ pick.title }}</b><br /><span class="muted">{{ pick.place }}</span></span
+    >
+  </button>
+</ng-template>
+<ng-template #pickDetail>
+  @if (railPick(); as pick) {
+    <section class="proto-detail">
+      <p class="muted">
+        {{ pick.orderTitle }} · {{ pick.source === 'design' ? 'Rail design risk' : 'Train risk' }}
+      </p>
+      <h3>{{ pick.title }}</h3>
+      <p>{{ pick.summary }}</p>
+      @if (pick.trains.length) {
+        <p>
+          <b>Its trains</b>{{ railVariant() === 'B' ? ' (click to show or hide the route)' : '' }}
+        </p>
+        <div class="proto-chips">
+          @for (train of pick.trains; track train) {
+            <button
+              type="button"
+              class="chip"
+              [class.off]="routesHidden().has(train)"
+              (click)="toggleRoute(train)"
+            >
+              <span class="dot" [style.background]="trainSwatch(train)"></span
+              >{{ trainName(train) }}
+            </button>
+          }
+        </div>
+      } @else {
+        <p class="muted">No train belongs to it.</p>
+      }
+      <button mat-button type="button" (click)="choose(null)">
+        {{ railVariant() === 'B' ? 'Leave focus' : 'Clear' }}
+      </button>
+    </section>
+  }
+</ng-template>
+@if (railVariant() === 'A') {
+  <ng-template appSidebarTab="rail-design-a" label="Rail design" icon="railway_alert" [order]="0.6">
+    <div class="panel">
+      <label
+        ><input
+          type="checkbox"
+          [checked]="showUnusedRail()"
+          (change)="showUnusedRail.set(!showUnusedRail())"
+        />
+        Unused rail networks too</label
+      >
+      <ng-container *ngTemplateOutlet="pickDetail" />
+      @for (pick of designPicks(); track pick.key) {
+        <ng-container *ngTemplateOutlet="pickRow; context: { $implicit: pick }" />
+      } @empty {
+        <p class="muted">No rail design risk in this area.</p>
+      }
+    </div>
+  </ng-template>
+  <ng-template appSidebarTab="trains-a" label="Trains" icon="train" [order]="0.7">
+    <div class="panel">
+      <ng-container *ngTemplateOutlet="pickDetail" />
+      @for (group of trainGroups(); track group.id) {
+        <h3>
+          <span class="dot" [style.background]="trainSwatch(group.id)"></span>{{ group.name }} ·
+          {{ group.picks.length }}
+        </h3>
+        @for (pick of group.picks; track pick.key) {
+          <ng-container *ngTemplateOutlet="pickRow; context: { $implicit: pick }" />
+        }
+      } @empty {
+        <p class="muted">No train risk in this area.</p>
+      }
+    </div>
+  </ng-template>
+}
+@if (railVariant() === 'B') {
+  <ng-template appSidebarTab="rails-b" label="Rails" icon="railway_alert" [order]="0.6">
+    <div class="panel">
+      <label
+        ><input
+          type="checkbox"
+          [checked]="showUnusedRail()"
+          (change)="showUnusedRail.set(!showUnusedRail())"
+        />
+        Unused rail networks too</label
+      >
+      <ng-container *ngTemplateOutlet="pickDetail" />
+      @for (group of placeGroups(); track group.place) {
+        <h3>{{ group.place }}</h3>
+        @for (pick of group.picks; track pick.key) {
+          <ng-container *ngTemplateOutlet="pickRow; context: { $implicit: pick }" />
+        }
+      } @empty {
+        <p class="muted">No rail risk in this area.</p>
+      }
+    </div>
+  </ng-template>
+}
+@if (railVariant() === 'C') {
+  <ng-template appSidebarTab="rails-c" label="Rails" icon="push_pin" [order]="0.6">
+    <div class="panel">
+      <label
+        ><input
+          type="checkbox"
+          [checked]="showUnusedRail()"
+          (change)="showUnusedRail.set(!showUnusedRail())"
+        />
+        Pins on unused rail networks too</label
+      >
+      <p class="muted">{{ railPicks().length }} risks pinned in the view. Click a pin.</p>
+      <ng-container *ngTemplateOutlet="pickDetail" />
+    </div>
   </ng-template>
 }

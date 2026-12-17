@@ -94,6 +94,10 @@ import {
 } from './selection';
 import { GameIcon } from '../../shared/game-icon';
 import { loaded } from '../../shared/loaded';
+import { getRails } from '../../api/fn/world/get-rails';
+import { getRailDesignRisks } from '../../api/fn/world/get-rail-design-risks';
+import { PrototypeSwitcher } from '../../shared/prototype-switcher';
+import { orderColours, RailPick, railPicks, RailScene, RailVariant, railVariants } from './rails-prototype';
 
 interface AreaBuilding {
   id: string;
@@ -129,6 +133,7 @@ const FocusedPartMinimumAcrossMetres = 45;
     MatSliderModule,
     PipeDesignTab,
     SidebarTab,
+    PrototypeSwitcher,
   ],
   providers: [ownDraftOrThePages],
   templateUrl: './area-page.html',
@@ -150,6 +155,98 @@ export class AreaPage {
   readonly factory = input<string>();
   readonly embedded = input(false);
   readonly infoTop = input<TemplateRef<unknown> | null>(null);
+
+  // PROTOTYPE #356: rails in 3D, three variants
+  readonly variant = input<string>();
+  protected readonly railVariant = computed<RailVariant | null>(() => {
+    const v = this.variant();
+    return v === 'A' || v === 'B' || v === 'C' ? v : null;
+  });
+  protected readonly railVariants = railVariants;
+  protected readonly orderColours = orderColours;
+  protected readonly rails = resource({
+    params: () => (this.railVariant() ? { id: this.id() } : undefined),
+    loader: ({ params, abortSignal }) =>
+      whenAnalysed(() => this.api.invoke$Response(getRails, params), abortSignal),
+  });
+  protected readonly railDesign = resource({
+    params: () => (this.railVariant() ? { id: this.id() } : undefined),
+    loader: ({ params, abortSignal }) =>
+      whenAnalysed(() => this.api.invoke$Response(getRailDesignRisks, params), abortSignal),
+  });
+  protected readonly blocksIn = signal(false);
+  protected readonly showUnusedRail = signal(false);
+  protected readonly railPick = signal<RailPick | null>(null);
+  protected readonly routesHidden = signal<ReadonlySet<string>>(new Set());
+  protected readonly railPicks = computed(() => {
+    const rails = loaded(this.rails);
+    return rails ? railPicks(rails, loaded(this.railDesign), this.area(), this.showUnusedRail()) : [];
+  });
+  protected readonly designPicks = computed(() =>
+    this.railPicks().filter((pick) => pick.source === 'design'),
+  );
+  protected readonly trainGroups = computed(() => {
+    const rails = loaded(this.rails);
+    const groups: { id: string; name: string; picks: RailPick[] }[] = [];
+    for (const train of rails?.trains ?? []) {
+      const picks = this.railPicks().filter(
+        (pick) => pick.source === 'train' && pick.trains.includes(train.id),
+      );
+      if (picks.length) groups.push({ id: train.id, name: train.name, picks });
+    }
+    return groups;
+  });
+  protected readonly placeGroups = computed(() => {
+    const groups = new Map<string, RailPick[]>();
+    for (const pick of this.railPicks()) groups.set(pick.place, [...(groups.get(pick.place) ?? []), pick]);
+    return [...groups].map(([place, picks]) => ({ place, picks }));
+  });
+  protected trainName(id: string): string {
+    return loaded(this.rails)?.trains.find((train) => train.id === id)?.name ?? id.slice(-6);
+  }
+  protected trainSwatch(id: string): string {
+    const trains = loaded(this.rails)?.trains ?? [];
+    const colours = ['#26c6da', '#ffca28', '#9ccc65', '#f06292', '#9575cd', '#ff8a65'];
+    return colours[trains.findIndex((train) => train.id === id) % colours.length];
+  }
+  protected choose(pick: RailPick | null): void {
+    this.railPick.set(this.railPick()?.key === pick?.key ? null : pick);
+    this.routesHidden.set(new Set());
+  }
+  protected toggleRoute(id: string): void {
+    const hidden = new Set(this.routesHidden());
+    if (hidden.has(id)) hidden.delete(id);
+    else hidden.add(id);
+    this.routesHidden.set(hidden);
+  }
+  private readonly railScene = new RailScene();
+  private railsFramed = false;
+  private railPickFramed: RailPick | null = null;
+  private drawRails(): void {
+    const rails = loaded(this.rails);
+    const variant = this.railVariant();
+    const pick = this.railPick();
+    const area = this.area();
+    if (!rails || !variant) return;
+    this.railScene.draw({
+      rails,
+      design: loaded(this.railDesign),
+      area,
+      variant,
+      blocks: this.blocksIn(),
+      picks: this.railPicks(),
+      pick,
+      routes: pick ? pick.trains.filter((id) => !this.routesHidden().has(id)) : [],
+    });
+    if (!this.stage) return;
+    if (!this.railsFramed) {
+      const box = this.railScene.bounds();
+      if (box) this.frameBox(this.stage, box, AreaMinimumAcrossMetres);
+      this.railsFramed = !!box;
+    }
+    if (pick && pick !== this.railPickFramed) this.frameBox(this.stage, this.railScene.boundsOfPick(pick, area), 60);
+    this.railPickFramed = pick;
+  }
 
   protected readonly troubleColour = conveyorColours.bottleneck;
   protected readonly statusLegend = (
@@ -383,6 +480,7 @@ export class AreaPage {
     effect(() => this.drawSelectedConveyor());
     effect(() => this.drawAttachmentArrows());
     effect(() => this.drawRiskHighlights());
+    effect(() => this.drawRails());
   }
 
   showPipeDesign(): void {
@@ -455,12 +553,22 @@ export class AreaPage {
       this.previewLayer,
       this.selectionLayer,
       this.riskHighlights.layer,
+      this.railScene.group,
       new THREE.HemisphereLight(0xffffff, 0x445566, 2.2),
       sun,
     );
     this.listenForClicks(this.stage);
     this.listenForBoxes(this.stage, element);
+    this.stage.onPress((press) => {
+      if (this.railVariant() !== 'C') return;
+      const hit = press.hits(this.railScene.pins)[0];
+      if (hit) {
+        this.choose(hit.object.userData['pick']);
+        this.sidebar.show('rails-c');
+      }
+    });
     this.draw();
+    this.drawRails();
     this.drawAttachmentArrows();
   }
 
@@ -470,6 +578,7 @@ export class AreaPage {
     this.materials.forEach((material) => material.dispose());
     this.outlineMaterials.forEach((material) => material.dispose());
     this.riskHighlights.dispose();
+    this.railScene.dispose();
   }
 
   private readonly outlineMaterials = new Map<string, THREE.LineBasicMaterial>();
