@@ -7,6 +7,7 @@ import { getRailDesignRisks } from '../../api/fn/world/get-rail-design-risks';
 import { getRails } from '../../api/fn/world/get-rails';
 import { MapRails } from '../../api/models/map-rails';
 import { MapTrack } from '../../api/models/map-track';
+import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
 import { RailsResponse } from '../../api/models/rails-response';
 import { TrackPosition } from '../../api/models/track-position';
@@ -71,6 +72,7 @@ function inScene(
     designRisks?: RailDesignRisksResponse;
     shapes?: MapRails;
     factoryView?: boolean;
+    openTab?: string;
   } = {},
 ) {
   const answers = new Map<unknown, unknown>([
@@ -82,19 +84,23 @@ function inScene(
   };
   TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
   const clips = [new THREE.Plane(new THREE.Vector3(0, -1, 0), Infinity)];
+  const openTab = signal<string | undefined>(options.openTab);
+  const frame = vi.fn<(box: THREE.Box3) => void>();
   const rails = TestBed.runInInjectionContext(() =>
     railsInTheScene({
       snapshot: signal({ id: 's1' }),
       shapes: signal(options.shapes ?? aLine),
       area: signal(anArea),
       factoryView: signal(options.factoryView ?? false),
+      openTab: () => openTab(),
+      frame,
       clips,
     }),
   );
   const scene = new THREE.Scene();
   rails.attach({ scene });
   const settled = () => TestBed.inject(ApplicationRef).whenStable();
-  return { rails, scene, clips, settled };
+  return { rails, scene, clips, settled, openTab, frame };
 }
 
 const named = (scene: THREE.Object3D, name: string): THREE.Mesh[] => {
@@ -406,5 +412,121 @@ describe('pressing a rail piece', () => {
     expect(rails.hitBy(pressFromAbove(-70, 30))).toBeNull();
     clips[0].constant = 5;
     expect(rails.hitBy(pressFromAbove(-70))).toBeNull();
+  });
+});
+
+describe('the rail design risks of an area', () => {
+  const risk = (
+    kind: RailDesignRiskResponse['kind'],
+    x: number | null,
+    unused = false,
+  ): RailDesignRiskResponse => ({
+    kind,
+    site: 'block',
+    sitsAt: `${kind} at ${x}`,
+    tracks: ['main'],
+    signalsInError: [],
+    position: x === null ? null : at(x),
+    numbers: [],
+    unused,
+    trains: [],
+    signals: ['entry'],
+  });
+  const junction = risk('junctionGuardedByBlockSignals', 40);
+  const unusedDeadEnd = risk('deadEnd', 60, true);
+  const farAway = risk('deadEnd', 5050);
+  const nowhere = risk('signalOnNoTrack', null);
+  const report: RailDesignRisksResponse = {
+    risks: [junction, unusedDeadEnd, farAway, nowhere],
+    kinds: [
+      {
+        kind: 'junctionGuardedByBlockSignals',
+        title: 'Junction guarded by block signals',
+        summary: 'Trains can lock up in the junction.',
+        source: 'Wiki',
+        sourceUrl: 'https://example.org',
+        order: 'canLockOrCollide',
+        count: 1,
+      },
+    ],
+    notCheckedBecause: null,
+  };
+  const chosen = (scene: THREE.Object3D, name: string) =>
+    named(scene, name).filter((mesh) => mesh.visible && mesh.parent?.visible);
+
+  it('lists the risks whose place lies in the area, with the kinds of the whole report', async () => {
+    const { rails, settled } = inScene({ designRisks: report });
+    await settled();
+    expect(rails.designReport()?.risks).toEqual([junction, unusedDeadEnd]);
+    expect(rails.designReport()?.kinds).toEqual(report.kinds);
+  });
+
+  it("lets go of a chosen risk on an unused network when its network's risks are hidden again (BR-A26)", async () => {
+    const { rails, settled } = inScene({ designRisks: report });
+    await settled();
+    rails.showUnusedDesignRisks.set(true);
+    rails.pickedDesignRisk.set(unusedDeadEnd);
+    TestBed.tick();
+    expect(rails.pickedDesignRisk()).toBe(unusedDeadEnd);
+    rails.showUnusedDesignRisks.set(false);
+    expect(rails.pickedDesignRisk()).toBeNull();
+  });
+
+  it('lights the chosen risk in yellow, its tracks, its signals and a ring at its place, while the Rail design tab is open', async () => {
+    const { rails, scene, settled } = inScene({ designRisks: report, openTab: 'rail-design' });
+    await settled();
+    expect(chosen(scene, 'picked-risk')).toEqual([]);
+    rails.pickedDesignRisk.set(junction);
+    TestBed.tick();
+    const [tracks] = chosen(scene, 'picked-risk');
+    expect(tracks.userData['tracks']).toEqual(['main']);
+    expect(chosen(scene, 'picked-signal')).toHaveLength(1);
+    const [ring] = chosen(scene, 'picked-risk-place');
+    expect(ring.position.x).toBeCloseTo(40 - 95);
+    expect(ring.position.y).toBeGreaterThan(10);
+    for (const mesh of [tracks, ring])
+      expect(
+        mesh.material instanceof THREE.MeshBasicMaterial && mesh.material.color.getHexString(),
+      ).toBe('ffeb3b');
+  });
+
+  it('lights nothing while another tab is open', async () => {
+    const { rails, scene, settled, openTab } = inScene({ designRisks: report, openTab: 'info' });
+    await settled();
+    rails.pickedDesignRisk.set(junction);
+    TestBed.tick();
+    expect(chosen(scene, 'picked-risk-place')).toEqual([]);
+    openTab.set('rail-design');
+    TestBed.tick();
+    expect(chosen(scene, 'picked-risk-place')).toHaveLength(1);
+  });
+
+  it('frames the chosen risk once, around its place', async () => {
+    const { rails, settled, frame } = inScene({ designRisks: report, openTab: 'rail-design' });
+    await settled();
+    rails.pickedDesignRisk.set(junction);
+    TestBed.tick();
+    TestBed.tick();
+    expect(frame).toHaveBeenCalledTimes(1);
+    const box: THREE.Box3 = frame.mock.calls[0][0];
+    expect(box.containsPoint(new THREE.Vector3(40 - 95, 10.5, 0))).toBe(true);
+    rails.pickedDesignRisk.set(null);
+    TestBed.tick();
+    expect(frame).toHaveBeenCalledTimes(1);
+  });
+
+  it("says the chosen risk's order, title, summary and place, and nothing once let go", async () => {
+    const { rails, settled } = inScene({ designRisks: report });
+    await settled();
+    expect(rails.chosenDesignRisk()).toBeNull();
+    rails.pickedDesignRisk.set(junction);
+    expect(rails.chosenDesignRisk()).toEqual({
+      order: 'Can lock or collide',
+      title: 'Junction guarded by block signals',
+      summary: 'Trains can lock up in the junction.',
+      place: 'Block at 40, 0',
+    });
+    rails.pickedDesignRisk.set(null);
+    expect(rails.chosenDesignRisk()).toBeNull();
   });
 });

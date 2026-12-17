@@ -400,6 +400,43 @@
     <p class="panel muted">The analysis service is working out the pipe design risks.</p>
   }
 </ng-template>
+@if (factory() === undefined) {
+  <ng-template appSidebarTab="rail-design" label="Rail design" icon="alt_route" [order]="0.6">
+    <section class="panel rail-design">
+      @if (rails.designRisksFailed(); as reason) {
+        <p class="muted">The rail design risks couldn't be worked out: {{ reason }}</p>
+      } @else if (rails.designReport(); as report) {
+        <app-rail-design-tab
+          [report]="report"
+          [(picked)]="rails.pickedDesignRisk"
+          [(showUnused)]="rails.showUnusedDesignRisks"
+        >
+          @if (rails.chosenDesignRisk(); as chosen) {
+            <section class="chosen-rail-risk" aria-label="Chosen rail design risk">
+              <p class="muted">{{ chosen.order }}</p>
+              <h3>{{ chosen.title }}</h3>
+              <p>{{ chosen.summary }}</p>
+              <p>
+                <strong>{{ chosen.place }}</strong>
+              </p>
+              <button mat-button type="button" (click)="rails.pickedDesignRisk.set(null)">
+                Clear
+              </button>
+            </section>
+          } @else {
+            <p class="muted">
+              What will stop trains, lock them or let them collide here, found from the tracks and
+              signals alone. Click a risk to light it up in the view.
+            </p>
+          }
+        </app-rail-design-tab>
+      } @else {
+        <mat-progress-bar mode="indeterminate" />
+        <p class="muted">The analysis service is working out the rail design risks.</p>
+      }
+    </section>
+  </ng-template>
+}
 @if (!embedded()) {
   <ng-template appSidebarTab="factories" label="Factories" icon="factory" [order]="1">
     <section class="panel legend">

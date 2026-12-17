@@ -13,6 +13,8 @@ const litGreenBlock = [107, 195, 111];
 
 const litStation = [255, 117, 70];
 
+const litPickedRisk = [255, 235, 59];
+
 interface Lit {
   count: number;
   inside: { x: number; y: number } | null;
@@ -129,6 +131,33 @@ test.describe('the rails in the 3D view of an area (ADR-0024)', () => {
     await expect(info.locator('h2.rail-piece')).toHaveText('Train station');
     await expect(info).toContainText('Platforms in their row');
     if (tabLiesOverPage(page)) await infoButton.click();
+
+    const railDesignButton = page.locator('app-sidebar nav.rail button[aria-label="Rail design"]');
+    const viewUncovered = !tabLiesOverPage(page);
+    await railDesignButton.click();
+    const railDesign = page.locator('app-sidebar section.rail-design');
+    await expect(railDesign.locator('li button')).toHaveCount(1);
+    await expect(railDesign).toContainText('Show 6 more on unused rail networks');
+    if (viewUncovered) expect(await litPixels(page, litPickedRisk)).toBe(0);
+    const junction = railDesign.getByRole('button', { name: /Block at 3,047, -1,576/ });
+    await railDesign.locator('summary', { hasText: 'Junction guarded by block signals' }).click();
+    await junction.click();
+    const chosen = railDesign.getByRole('region', { name: 'Chosen rail design risk' });
+    await expect(chosen).toContainText('Can lock or collide');
+    await expect(chosen).toContainText('Junction guarded by block signals');
+    await expect(chosen).toContainText('Block at 3,047, -1,576');
+    if (viewUncovered) await expect.poll(() => litPixels(page, litPickedRisk)).toBeGreaterThan(300);
+    await chosen.scrollIntoViewIfNeeded();
+    await evidence(page, 'rail-design-risk-in-3d', page.locator('.stage'), chosen);
+    await junction.click();
+    await expect(chosen).toHaveCount(0);
+    if (viewUncovered) await expect.poll(() => litPixels(page, litPickedRisk)).toBe(0);
+    await junction.click();
+    await chosen.getByRole('button', { name: 'Clear' }).click();
+    await expect(chosen).toHaveCount(0);
+    await railDesign.getByText('Show 6 more on unused rail networks').click();
+    await expect(railDesign.locator('li button')).toHaveCount(7);
+    await (viewUncovered ? infoButton : railDesignButton).click();
 
     await page.getByRole('button', { name: 'Define a factory' }).click();
     await press(page, litStation);

@@ -22,7 +22,7 @@ import { RailsResponse } from '../../api/models/rails-response';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { loaded } from '../../shared/loaded';
 import { problemMessage, whenAnalysed } from '../../shared/problem';
-import { railDesignListing } from './rail-design-listing';
+import { railDesignChoice } from './rail-design-listing';
 import { PickedRisk, RailLayer } from './rail-layer';
 import { Blocks, trackLooks } from './track-looks';
 
@@ -80,35 +80,9 @@ export function railsOnTheMap(
     source: chosenTrain,
     computation: () => null,
   });
-  const showUnusedDesignRisks = signal(false);
-  const designListing = computed(() => {
-    const report = loaded(designRisks);
-    const showUnused = showUnusedDesignRisks();
-    return {
-      report,
-      showUnused,
-      listed: report ? railDesignListing(report, showUnused).listed : [],
-    };
-  });
-  const pickedDesignRisk = linkedSignal<
-    {
-      report: RailDesignRisksResponse | undefined;
-      showUnused: boolean;
-      listed: RailDesignRiskResponse[];
-    },
-    RailDesignRiskResponse | null
-  >({
-    source: designListing,
-    computation: (listing, previous) =>
-      previous?.value &&
-      previous.source.report === listing.report &&
-      previous.source.showUnused !== listing.showUnused &&
-      listing.listed.includes(previous.value)
-        ? previous.value
-        : null,
-  });
+  const designChoice = railDesignChoice(() => loaded(designRisks));
   const signalsInError = computed(
-    () => new Set(designListing().listed.flatMap((risk) => risk.signalsInError)),
+    () => new Set(designChoice.listed().flatMap((risk) => risk.signalsInError)),
   );
 
   const draw = () =>
@@ -125,7 +99,7 @@ export function railsOnTheMap(
     const tab = openTab();
     const risk: PickedRisk | null =
       tab === RailDesignTab
-        ? pickedDesignRisk()
+        ? designChoice.picked()
         : tab === TrainsTab
           ? shownOfTrainRisk(pickedTrainRisk())
           : null;
@@ -145,8 +119,8 @@ export function railsOnTheMap(
     showsPlatforms: computed(() => holdsRails() === true && shown()),
     chosenTrain,
     pickedTrainRisk,
-    pickedDesignRisk,
-    showUnusedDesignRisks,
+    pickedDesignRisk: designChoice.picked,
+    showUnusedDesignRisks: designChoice.showUnused,
     attach: (map) => {
       layer.attach(map);
       untracked(() => {
