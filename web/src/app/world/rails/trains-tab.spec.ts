@@ -7,7 +7,7 @@ import { RailRiskKindResponseOfTrainRiskKindAndTrainRiskOrder as TrainRiskKindRe
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { UnpredictableLegResponse } from '../../api/models/unpredictable-leg-response';
 import { VehicleResponse } from '../../api/models/vehicle-response';
-import { trainColour } from './rail-layer';
+import { trainColours } from './train-colours';
 import { TrainsTab } from './trains-tab';
 
 const locomotive = (id: string, facesBackwards = false): VehicleResponse => ({
@@ -140,6 +140,7 @@ const oreRun: TrainResponse = {
     [trains]="trains()"
     [riskKinds]="riskKinds()"
     [notChecked]="notChecked()"
+    [colours]="colours()"
     [(chosen)]="chosen"
     [(picked)]="picked"
   />`,
@@ -148,6 +149,7 @@ class Host {
   readonly trains = signal([coalExpress, shunter, shuttle, ghostRun, nameless, oreRun]);
   readonly riskKinds = signal(riskKinds());
   readonly notChecked = signal<string | null>(null);
+  readonly colours = signal<ReadonlyMap<string, string> | null>(null);
   readonly chosen = signal<string | null>(null);
   readonly picked = signal<TrainRiskResponse | null>(null);
 }
@@ -181,16 +183,28 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
       'Ore Run',
     ]);
     expect(pills().map((pill) => pill.style.getPropertyValue('--train'))).toEqual([
-      trainColour(0),
-      trainColour(1),
-      trainColour(2),
-      trainColour(3),
-      trainColour(4),
-      trainColour(5),
+      '#26c6da',
+      '#ffca28',
+      '#9ccc65',
+      '#f06292',
+      '#9575cd',
+      '#ff8a65',
     ]);
     expect(pills().every((pill) => pill.querySelector('.swatch'))).toBe(true);
     expect(pills().every((pill) => pill.getAttribute('aria-expanded') === 'false')).toBe(true);
     expect(element.querySelector('.train')).toBeNull();
+  });
+
+  it('colours each train as it is coloured among all the trains, when it lists only some', async () => {
+    const { pills, fixture, host } = await render();
+    host.trains.set([shuttle, oreRun]);
+    host.colours.set(trainColours([coalExpress, shunter, shuttle, ghostRun, nameless, oreRun]));
+    await fixture.whenStable();
+
+    expect(pills().map((pill) => pill.style.getPropertyValue('--train'))).toEqual([
+      '#9ccc65',
+      '#ff8a65',
+    ]);
   });
 
   it('chooses a train when its row is clicked, and lets go of it on a second click', async () => {
@@ -444,6 +458,20 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
 
     expect(host.picked()).toBe(oreRun.risks[1]);
     expect(places.map((place) => place.getAttribute('aria-pressed'))).toEqual(['false', 'true']);
+  });
+
+  it('lets go of a risk picked again', async () => {
+    const { pick, element, fixture, host } = await render();
+    await pick('Ore Run');
+    const place = () => element.querySelector<HTMLButtonElement>('.risks li button.place')!;
+
+    place().click();
+    await fixture.whenStable();
+    place().click();
+    await fixture.whenStable();
+
+    expect(host.picked()).toBeNull();
+    expect(place().getAttribute('aria-pressed')).toBe('false');
   });
 
   it('names the signal a risk sits at, with its numbers', async () => {

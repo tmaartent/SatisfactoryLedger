@@ -93,7 +93,9 @@ import {
   isTap,
   rectBetween,
   ScreenRect,
+  SeenBox,
   SeenRange,
+  cardPlace,
   inBox,
 } from './selection';
 import { GameIcon } from '../../shared/game-icon';
@@ -117,6 +119,8 @@ const factoryViewMarginCentimetres = 1500;
 const AreaMinimumAcrossMetres = 20;
 
 const FocusedPartMinimumAcrossMetres = 45;
+
+const RiskCardWidthPixels = 280;
 
 @Component({
   selector: 'app-area-page',
@@ -476,6 +480,7 @@ export class AreaPage {
     );
     this.rails.attach(this.stage);
     this.listenForClicks(this.stage);
+    this.listenForHover(this.stage);
     this.listenForBoxes(this.stage, element);
     this.draw();
     this.drawAttachmentArrows();
@@ -756,8 +761,34 @@ export class AreaPage {
     );
   }
 
+  protected readonly riskCardWidth = RiskCardWidthPixels;
+
+  protected readonly cardAt = computed(() => {
+    const card = this.rails.card();
+    return card && cardPlace(card, this.seenBox(this.element().nativeElement), RiskCardWidthPixels);
+  });
+
+  private listenForHover(stage: Stage): void {
+    stage.canvas.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse' || event.buttons !== 0) return;
+      const rect = stage.canvas.getBoundingClientRect();
+      this.rails.pointAt({
+        x: event.clientX - rect.left,
+        y: event.clientY - rect.top,
+        hits: (among) => stage.hitsAt(event, among),
+      });
+    });
+    const close = () => this.rails.pointAt(null);
+    stage.canvas.addEventListener('pointerleave', (event) => {
+      if (event.pointerType === 'mouse') close();
+    });
+    stage.canvas.addEventListener('pointerdown', close);
+    stage.canvas.addEventListener('wheel', close, { passive: true });
+  }
+
   private listenForClicks(stage: Stage): void {
     stage.onPress((press) => {
+      if (press.pointerType !== 'mouse' && this.rails.pointAt(press)) return;
       const shown = this.content.children.filter(
         (o) => o.visible && (o.userData['building'] || o.userData['conveyors']),
       );
@@ -839,6 +870,11 @@ export class AreaPage {
   }
 
   private seenRange(stage: HTMLElement): SeenRange {
+    const { top, bottom } = this.seenBox(stage);
+    return { top, bottom };
+  }
+
+  private seenBox(stage: HTMLElement): SeenBox {
     const rect = stage.getBoundingClientRect();
     const toolbar = document.querySelector('.toolbar')?.getBoundingClientRect().bottom ?? 0;
     const shown = {
@@ -851,6 +887,8 @@ export class AreaPage {
     return {
       top: shown.top + covered.top - rect.top,
       bottom: shown.bottom - covered.bottom - rect.top,
+      left: shown.left + covered.left - rect.left,
+      right: shown.right - covered.right - rect.left,
     };
   }
 

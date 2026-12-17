@@ -36,13 +36,14 @@ import {
   trainRiskDetails,
   trainsOf,
 } from '../rails/train-risk-details';
+import { trainColours } from '../rails/train-colours';
 import {
   railDesignChoice,
   RailDesignDetails,
   railDesignDetails,
   railDesignListing,
 } from '../rails/rail-design-listing';
-import { disposeGeometry, Press, Stage } from '../stage/stage';
+import { disposeGeometry, Press, ScreenPoint, Stage } from '../stage/stage';
 import {
   Area,
   inArea,
@@ -66,6 +67,8 @@ export interface RailPiece {
   lines: string[];
 }
 
+export interface RiskCard extends TrainRiskDetails, ScreenPoint {}
+
 export interface RailHit {
   metresFromCamera: number;
   pick(): void;
@@ -84,6 +87,8 @@ export interface RailsInTheScene {
   readonly pickedTrainRisk: WritableSignal<TrainRiskResponse | null>;
   readonly chosenTrainRisk: Signal<TrainRiskDetails | null>;
   readonly picked: Signal<RailPiece | null>;
+  readonly card: Signal<RiskCard | null>;
+  pointAt(pointer: (Pick<Press, 'hits'> & ScreenPoint) | null): boolean;
   hitBy(press: Pick<Press, 'hits'>): RailHit | null;
   letGo(): void;
   bounds(): THREE.Box3;
@@ -193,6 +198,7 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
         trains: trainsInArea(rails.trains, view.area()),
         riskKinds: rails.trainRiskKinds,
         notChecked: rails.trainRisksNotCheckedBecause,
+        colours: trainColours(rails.trains),
       }
     );
   });
@@ -211,6 +217,30 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
     const report = trainReport();
     if (!risk || !report) return null;
     return { source: risk, risk: litTrainRisk(risk, report, inView()) };
+  });
+  const chosenDesignRisk = computed(() => {
+    const report = designReport();
+    const risk = designChoice.picked();
+    return report && risk ? railDesignDetails(report, risk) : null;
+  });
+  const chosenTrainRisk = computed(() => {
+    const report = trainReport();
+    const risk = pickedTrainRisk();
+    return report && risk ? trainRiskDetails(report, risk) : null;
+  });
+  const cardAt = linkedSignal<object | null, ScreenPoint | null>({
+    source: () => lit()?.source ?? null,
+    computation: () => null,
+  });
+  const card = computed((): RiskCard | null => {
+    const at = cardAt();
+    if (!at || !lit()) return null;
+    const design = chosenDesignRisk();
+    const details =
+      view.openTab() === RailDesignTab
+        ? design && { ...design, sticksOut: null, trains: [] }
+        : chosenTrainRisk();
+    return details && { ...details, x: at.x, y: at.y };
   });
   let framed: object | null = null;
   effect(() => {
@@ -232,11 +262,7 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
     }),
     showUnusedDesignRisks: designChoice.showUnused,
     pickedDesignRisk: designChoice.picked,
-    chosenDesignRisk: computed(() => {
-      const report = designReport();
-      const risk = designChoice.picked();
-      return report && risk ? railDesignDetails(report, risk) : null;
-    }),
+    chosenDesignRisk,
     trainReport,
     trainsFailed: computed(() => {
       const error = answer.error();
@@ -244,11 +270,18 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
     }),
     chosenTrain,
     pickedTrainRisk,
-    chosenTrainRisk: computed(() => {
-      const report = trainReport();
-      const risk = pickedTrainRisk();
-      return report && risk ? trainRiskDetails(report, risk) : null;
-    }),
+    chosenTrainRisk,
+    card,
+    pointAt: (pointer) => {
+      if (!pointer || !lit()) {
+        cardAt.set(null);
+        return false;
+      }
+      drawing.group.updateMatrixWorld(true);
+      const over = pointer.hits(drawing.litPlace()).length > 0;
+      cardAt.set(over ? { x: pointer.x, y: pointer.y } : null);
+      return over;
+    },
     key: computed(() => {
       if (inView().tracks.length === 0) return null;
       const legend = looks().legend;
@@ -303,7 +336,7 @@ function litTrainRisk(risk: TrainRiskResponse, report: TrainReport, drawn: MapRa
     signals: risk.site === 'signal' ? [risk.sitsAt] : [],
     position: risk.position,
     standing: risk.standing,
-    routes: trainsOf(report.trains, risk).map(({ id, colour }) => {
+    routes: trainsOf(report, risk).map(({ id, colour }) => {
       const route = report.trains.find((train) => train.id === id)?.legs ?? [];
       return {
         train: id,
@@ -611,6 +644,12 @@ class RailDrawing {
       starts: pieceStarts(ids.map((id) => geometryOf(id).getAttribute('position').count / 3)),
     };
     this.tracks.add(mesh);
+  }
+
+  litPlace(): THREE.Object3D[] {
+    return this.lit.children.filter(
+      (object) => object instanceof THREE.Mesh && object.name !== 'train-route',
+    );
   }
 
   pressable(): THREE.Object3D[] {

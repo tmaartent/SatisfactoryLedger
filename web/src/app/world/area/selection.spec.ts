@@ -1,4 +1,5 @@
 import {
+  cardPlace,
   choicesTop,
   choosableAsFactoryMachine,
   inBox,
@@ -105,5 +106,29 @@ describe('selecting machines for a factory (BR-W2)', () => {
     it('takes in every machine whose middle lies inside it, edges included', () => {
       expect(inBox(onScreen, box)).toEqual(['inside', 'on-the-edge']);
     });
+  });
+});
+
+describe('the card of a lit-up risk, beside the pointer where the view is seen', () => {
+  const seen = { left: 0, top: 0, right: 800, bottom: 600 };
+  const width = 280;
+
+  it('opens right of and below a pointer with room there', () => {
+    expect(cardPlace({ x: 100, y: 100 }, seen, width)).toEqual({ left: 112, above: false });
+  });
+
+  it('opens left of a pointer with no room right of it, as under a tab lying over the view', () => {
+    const underTab = { ...seen, right: 400 };
+    expect(cardPlace({ x: 300, y: 100 }, underTab, width)).toEqual({ left: 8, above: false });
+  });
+
+  it('opens above a pointer in the lower half of the seen view', () => {
+    expect(cardPlace({ x: 100, y: 400 }, seen, width).above).toBe(true);
+  });
+
+  it('keeps inside the seen view when there is room on neither side', () => {
+    expect(cardPlace({ x: 150, y: 100 }, { ...seen, right: 300 }, width).left).toBe(
+      300 - 8 - width,
+    );
   });
 });
