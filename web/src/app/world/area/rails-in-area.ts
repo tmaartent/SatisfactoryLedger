@@ -36,6 +36,8 @@ export function railsInArea(rails: MapRails, area: Area): MapRails {
     tracks: rails.tracks.filter((track) => curveInArea(curveInCentimetres(track.curve), area)),
     signals: rails.signals.filter((signal) => inside(signal.at)),
     bufferStops: rails.bufferStops.filter((stop) => inside(stop.at)),
-    stations: rails.stations.filter((station) => inside(station.from) || inside(station.to)),
+    stations: rails.stations.filter((station) =>
+      [station, ...station.platforms].some((piece) => inside(piece.from) || inside(piece.to)),
+    ),
   };
 }

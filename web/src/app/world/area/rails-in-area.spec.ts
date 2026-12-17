@@ -34,6 +34,13 @@ const rails: MapRails = {
     { id: 'starts-inside', name: 'A', from: at(80), to: at(120), platforms: [] },
     { id: 'ends-inside', name: 'B', from: at(-20), to: at(20), platforms: [] },
     { id: 'outside', name: 'C', from: at(200), to: at(240), platforms: [] },
+    {
+      id: 'platforms-reach-in',
+      name: 'D',
+      from: at(-60),
+      to: at(-40),
+      platforms: [{ id: 'empty', kind: 'empty', from: at(-40), to: at(20), turnedRound: false }],
+    },
   ],
 };
 
@@ -50,10 +57,11 @@ describe('the rails lying in an area, by the belts’ edge rule', () => {
     expect(inArea.bufferStops.map((s) => s.id)).toEqual(['in']);
   });
 
-  it('holds the train stations with either end inside the area', () => {
+  it('holds the train stations with any point of them or their platforms inside the area, whole', () => {
     expect(railsInArea(rails, anArea).stations.map((s) => s.id)).toEqual([
       'starts-inside',
       'ends-inside',
+      'platforms-reach-in',
     ]);
   });
 
