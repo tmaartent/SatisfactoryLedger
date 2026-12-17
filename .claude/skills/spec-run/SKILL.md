@@ -17,7 +17,7 @@ When the spec already has an integration branch or a PR, start from `scripts/age
 
 ## Implementers
 
-Give tickets that edit the same large files (for example a page's component, template and spec) to **one** implementer, one ticket after the other; run tickets in parallel only when their files differ. Each implementer runs with `isolation: worktree` in the background, with a prompt of pointers.
+Give tickets that extend the same module (CLAUDE.md, *Deep modules*), or edit the same large files (for example a page's component, template and spec), to **one** implementer, one ticket after the other; run tickets in parallel only when their files differ. Each implementer runs with `isolation: worktree` in the background, with a prompt of pointers.
 
 Pick the model per ticket. `model: sonnet` when the ticket follows a pattern the code already has, named in the notes: docs-only, a fixture or test-only change, a tile, chip or text beside existing ones, a mechanical refactor. The main model when it needs judgement the code doesn't show yet: a new domain rule or graph walk, 3D rendering, a contract that crosses layers, a ticket whose acceptance criteria leave room to read the spec wrongly, a ticket whose tests **move** to a new home. Unsure: the main model.
 
