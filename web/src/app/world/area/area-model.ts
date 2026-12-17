@@ -6,6 +6,8 @@ import { MapHeadLift } from '../../api/models/map-head-lift';
 import { conveyorColours, headLiftLook } from '../map/map-model';
 import { Position } from '../../shared/display';
 
+export const UnconnectedToFactoryOpacity = 0.18;
+
 export interface Area {
   x0: number;
   y0: number;
@@ -52,8 +54,12 @@ export function inArea(position: Position, area: Area): boolean {
   );
 }
 
-export function riskInCentimetres({ position: { x, y, z } }: DesignRiskResponse): Position {
+export function inCentimetres({ x, y, z }: Position): Position {
   return { x: x * 100, y: y * 100, z: z * 100 };
+}
+
+export function riskInCentimetres({ position }: DesignRiskResponse): Position {
+  return inCentimetres(position);
 }
 
 export function risksStandingIn(risks: DesignRiskResponse[], area: Area): DesignRiskResponse[] {

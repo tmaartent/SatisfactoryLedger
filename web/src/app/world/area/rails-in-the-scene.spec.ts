@@ -1,0 +1,310 @@
+import { ApplicationRef, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import * as THREE from 'three';
+
+import { Api } from '../../api/api';
+import { getRailDesignRisks } from '../../api/fn/world/get-rail-design-risks';
+import { getRails } from '../../api/fn/world/get-rails';
+import { MapRails } from '../../api/models/map-rails';
+import { MapTrack } from '../../api/models/map-track';
+import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
+import { RailsResponse } from '../../api/models/rails-response';
+import { TrackPosition } from '../../api/models/track-position';
+import { Area } from './area-model';
+import { railsInTheScene } from './rails-in-the-scene';
+
+const track = (id: string, from: number, to: number, unused = false): MapTrack => ({
+  id,
+  railNetwork: unused ? 1 : 0,
+  unused,
+  lengthMetres: Math.abs(to - from),
+  curve: [from, to].map((x) => ({
+    location: { x, y: 0, z: 10 },
+    arriveTangent: { x: to - from, y: 0, z: 0 },
+    leaveTangent: { x: to - from, y: 0, z: 0 },
+  })),
+});
+
+const at = (x: number): TrackPosition => ({ x, y: 0, z: 10 });
+
+const aLine: MapRails = {
+  tracks: [track('main', 0, 50), track('side', 50, 120), track('far away', 5000, 5100)],
+  signals: [
+    { id: 'entry', kind: 'block', at: at(50), towards: { x: 1, y: 0, z: 0 }, twoWay: false },
+  ],
+  bufferStops: [{ id: 'end', at: at(120), towards: { x: 1, y: 0, z: 0 } }],
+  stations: [
+    {
+      id: 'station',
+      name: 'Goes',
+      from: at(0),
+      to: at(16),
+      platforms: [
+        { id: 'freight', kind: 'freight', from: at(16), to: at(32), turnedRound: false },
+        { id: 'empty', kind: 'empty', from: at(32), to: at(48), turnedRound: false },
+      ],
+    },
+  ],
+};
+
+const blocksOf: RailsResponse = {
+  holdsRails: true,
+  tracks: [
+    { id: 'main', block: 0, blockColour: 0, pathBlock: false },
+    { id: 'side', block: 1, blockColour: 1, pathBlock: true },
+  ],
+  switches: [],
+  trains: [],
+  trainRiskKinds: [],
+  trainRisksNotCheckedBecause: null,
+};
+
+const noRisks: RailDesignRisksResponse = { risks: [], kinds: [], notCheckedBecause: null };
+
+const stillWorkingOut = () => new Promise<RailsResponse>(() => undefined);
+
+const anArea: Area = { x0: -1000, y0: -1000, x1: 20000, y1: 1000 };
+
+function inScene(
+  options: {
+    rails?: RailsResponse | Promise<RailsResponse>;
+    designRisks?: RailDesignRisksResponse;
+    shapes?: MapRails;
+    factoryView?: boolean;
+  } = {},
+) {
+  const answers = new Map<unknown, unknown>([
+    [getRails, options.rails ?? blocksOf],
+    [getRailDesignRisks, options.designRisks ?? noRisks],
+  ]);
+  const api = {
+    invoke$Response: vi.fn(async (fn: unknown) => ({ status: 200, body: await answers.get(fn) })),
+  };
+  TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
+  const clips = [new THREE.Plane(new THREE.Vector3(0, -1, 0), Infinity)];
+  const rails = TestBed.runInInjectionContext(() =>
+    railsInTheScene({
+      snapshot: signal({ id: 's1' }),
+      shapes: signal(options.shapes ?? aLine),
+      area: signal(anArea),
+      factoryView: signal(options.factoryView ?? false),
+      clips,
+    }),
+  );
+  const scene = new THREE.Scene();
+  rails.attach({ scene });
+  const settled = () => TestBed.inject(ApplicationRef).whenStable();
+  return { rails, scene, clips, settled };
+}
+
+const named = (scene: THREE.Object3D, name: string): THREE.Mesh[] => {
+  const found: THREE.Mesh[] = [];
+  scene.traverse((object) => {
+    if (object.name === name && object instanceof THREE.Mesh) found.push(object);
+  });
+  return found;
+};
+
+const colourOf = (mesh: THREE.Mesh): string =>
+  `#${(mesh.material instanceof THREE.MeshLambertMaterial ? mesh.material.color : new THREE.Color()).getHexString()}`;
+
+const tracksBy = (scene: THREE.Object3D) =>
+  Object.fromEntries(
+    named(scene, 'tracks').map((mesh) => [colourOf(mesh), mesh.userData['tracks']]),
+  );
+
+describe('the tracks in the scene before their blocks are worked out', () => {
+  it('draws the tracks lying in the area in the neutral rail colour, and says the blocks are being worked out', async () => {
+    const { rails, scene } = inScene({ rails: stillWorkingOut() });
+    TestBed.tick();
+    expect(tracksBy(scene)).toEqual({ '#9e9e9e': ['main', 'side'] });
+    expect(rails.key()?.tracks).toEqual({ colour: '#9e9e9e', text: 'Blocks: being worked out' });
+  });
+
+  it('colours the tracks by block once the blocks are in, keeping the rest of the rails as drawn', async () => {
+    let answer: (rails: RailsResponse) => void = () => undefined;
+    const { rails, scene, settled } = inScene({
+      rails: new Promise<RailsResponse>((resolve) => (answer = resolve)),
+    });
+    TestBed.tick();
+    const signalBefore = named(scene, 'signal-post')[0];
+    answer(blocksOf);
+    await settled();
+    expect(tracksBy(scene)).toEqual({ '#42a5f5': ['main'], '#66bb6a': ['side'] });
+    expect(named(scene, 'signal-post')[0]).toBe(signalBefore);
+    expect(rails.key()?.tracks).toEqual({ colour: '#42a5f5', text: 'Tracks by block' });
+  });
+
+  it('marks the tracks of a path block', async () => {
+    const { scene, settled } = inScene();
+    await settled();
+    expect(named(scene, 'path-blocks').map((mesh) => mesh.userData['tracks'])).toEqual([['side']]);
+  });
+
+  it('draws an unused rail network muted, before and after the blocks are in', async () => {
+    const shapes = { ...aLine, tracks: [track('main', 0, 50), track('abandoned', 50, 120, true)] };
+    const pending = inScene({ shapes, rails: stillWorkingOut() });
+    TestBed.tick();
+    expect(tracksBy(pending.scene)['#555b60']).toEqual(['abandoned']);
+    TestBed.resetTestingModule();
+    const ready = inScene({ shapes });
+    await ready.settled();
+    expect(tracksBy(ready.scene)['#555b60']).toEqual(['abandoned']);
+  });
+
+  it('keeps the tracks neutral with the reason when working out the rails failed', async () => {
+    const failed = Promise.reject(new Error('the rails could not be read'));
+    failed.catch(() => undefined);
+    const { rails, scene, settled } = inScene({ rails: failed });
+    await settled();
+    expect(tracksBy(scene)).toEqual({ '#9e9e9e': ['main', 'side'] });
+    expect(rails.key()?.tracks.text).toBe('Blocks: not worked out, the rails could not be read');
+  });
+});
+
+const signalIn = (scene: THREE.Object3D, id: string) => {
+  let found: THREE.Object3D | undefined;
+  scene.traverse((object) => {
+    if (object.name === 'signal' && object.userData['signal'].id === id) found = object;
+  });
+  const marker = found?.children.find((child) => child.name === 'signal-marker');
+  return marker instanceof THREE.Mesh ? marker : undefined;
+};
+
+const inError = (signals: string[], unused: boolean): RailDesignRisksResponse => ({
+  risks: [
+    {
+      kind: 'noExitSignal',
+      site: 'signal',
+      sitsAt: signals[0],
+      tracks: [],
+      signalsInError: signals,
+      position: at(50),
+      numbers: [],
+      unused,
+      trains: [],
+      signals,
+    },
+  ],
+  kinds: [],
+  notCheckedBecause: null,
+});
+
+describe('the signals in the scene', () => {
+  const twoSignals: MapRails = {
+    ...aLine,
+    signals: [
+      { id: 'block', kind: 'block', at: at(50), towards: { x: 0, y: 1, z: 0 }, twoWay: false },
+      { id: 'path', kind: 'path', at: at(60), towards: { x: 1, y: 0, z: 0 }, twoWay: false },
+    ],
+  };
+
+  it('draws a signal as a post beside its track with a marker pointing the way it faces', async () => {
+    const { scene, settled } = inScene({ shapes: twoSignals });
+    await settled();
+    const marker = signalIn(scene, 'block')!;
+    marker.geometry.computeBoundingBox();
+    expect(marker.geometry.boundingBox!.max.z).toBeCloseTo(0.8);
+    expect(marker.parent!.position.y).toBeCloseTo(10);
+    expect(Math.abs(marker.parent!.position.x - -45)).toBeCloseTo(2.5);
+  });
+
+  it('tells block and path signals apart', async () => {
+    const { scene, settled } = inScene({ shapes: twoSignals });
+    await settled();
+    expect(colourOf(signalIn(scene, 'block')!)).toBe('#fafafa');
+    expect(colourOf(signalIn(scene, 'path')!)).toBe('#ffb300');
+  });
+
+  it('draws a signal in error red', async () => {
+    const { scene, settled } = inScene({
+      shapes: twoSignals,
+      designRisks: inError(['path'], false),
+    });
+    await settled();
+    expect(colourOf(signalIn(scene, 'path')!)).toBe('#e53935');
+    expect(colourOf(signalIn(scene, 'block')!)).toBe('#fafafa');
+  });
+
+  it("doesn't draw a signal red while its unused network's risks are hidden (BR-A26)", async () => {
+    const { scene, settled } = inScene({
+      shapes: twoSignals,
+      designRisks: inError(['path'], true),
+    });
+    await settled();
+    expect(colourOf(signalIn(scene, 'path')!)).toBe('#ffb300');
+  });
+});
+
+describe('the buffer stops and train stations in the scene', () => {
+  it('draws the buffer stops', async () => {
+    const { scene, settled } = inScene();
+    await settled();
+    expect(named(scene, 'buffer-stop').map((mesh) => mesh.userData['bufferStop'].id)).toEqual([
+      'end',
+    ]);
+  });
+
+  it('draws a train station and its empty platforms, and leaves its freight and fluid platforms to the buildings', async () => {
+    const { scene, settled } = inScene();
+    await settled();
+    expect(named(scene, 'station').map((mesh) => mesh.userData['station'].name)).toEqual(['Goes']);
+    expect(named(scene, 'platform').map((mesh) => mesh.userData['platform'].id)).toEqual(['empty']);
+  });
+});
+
+describe("the rails in a factory's 3D view", () => {
+  const materialsIn = (scene: THREE.Object3D) => {
+    const materials: THREE.Material[] = [];
+    scene.traverse((object) => {
+      if (object instanceof THREE.Mesh && object.material instanceof THREE.Material)
+        materials.push(object.material);
+    });
+    return materials;
+  };
+
+  it('are faded as not connected and clipped at the box', async () => {
+    const { scene, clips, settled } = inScene({ factoryView: true });
+    await settled();
+    const materials = materialsIn(scene);
+    expect(materials.length).toBeGreaterThan(0);
+    for (const material of materials) {
+      expect(material.opacity).toBeCloseTo(0.18);
+      expect(material.clippingPlanes).toBe(clips);
+    }
+  });
+
+  it("aren't faded in an area's view", async () => {
+    const { scene, settled } = inScene();
+    await settled();
+    for (const material of materialsIn(scene)) expect(material.opacity).toBe(1);
+  });
+});
+
+describe('the rail key of the legend', () => {
+  it('explains the unused rail network and the signal in error', async () => {
+    const { rails, settled } = inScene();
+    await settled();
+    expect(rails.key()).toEqual({
+      tracks: { colour: '#42a5f5', text: 'Tracks by block' },
+      unused: '#555b60',
+      signalInError: '#e53935',
+    });
+  });
+
+  it('is left out where no track lies in the area', async () => {
+    const { rails, settled } = inScene({ shapes: { ...aLine, tracks: [track('far', 500, 600)] } });
+    await settled();
+    expect(rails.key()).toBeNull();
+  });
+});
+
+describe('framing the rails', () => {
+  it('gives the box around the tracks lying in the area, in the scene', () => {
+    const { rails } = inScene({ rails: stillWorkingOut() });
+    const box = rails.bounds();
+    expect(box.min.x).toBeCloseTo(-95);
+    expect(box.max.x).toBeCloseTo(25);
+    expect(box.min.y).toBeCloseTo(10);
+  });
+});

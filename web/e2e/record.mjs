@@ -55,6 +55,7 @@ const pages = [
   `/snapshots/${snapshot}/factories/${factory}`,
   `/snapshots/${pipes}/map`,
   `/snapshots/${rails}/map`,
+  `/snapshots/${rails}/area?x0=295000&y0=-176000&x1=313000&y1=-156000`,
 ];
 const art = /\/api\/v1\/catalog\/(icons|map-art)/;
 

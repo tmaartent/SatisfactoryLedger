@@ -53,6 +53,18 @@
         ><span class="line" [style.background]="headLiftColour"></span>Pipe above its head
         lift</span
       >
+      @if (rails.key(); as key) {
+        <span class="rail-key"
+          ><span class="line" [style.background]="key.tracks.colour"></span
+          >{{ key.tracks.text }}</span
+        >
+        <span class="rail-key"
+          ><span class="line" [style.background]="key.unused"></span>Unused rail network</span
+        >
+        <span class="rail-key"
+          ><span class="dot" [style.background]="key.signalInError"></span>Signal in error</span
+        >
+      }
     </div>
     @if (dragBox(); as box) {
       <div
