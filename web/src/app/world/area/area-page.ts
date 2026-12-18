@@ -341,7 +341,7 @@ export class AreaPage {
       this.sidebar.show(choice.tab);
       if (choice.tab === 'pipe-design') this.pipeRisks.choose(choice);
       else if (choice.tab === 'info') this.inTheScene.select(choice.piece);
-      else this.rails.choose(choice);
+      else this.rails.choice.choose(choice);
     }
     this.sidebar.closeWhereItCovers();
     inject(DestroyRef).onDestroy(() => this.stop());

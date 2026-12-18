@@ -1,12 +1,4 @@
-import {
-  computed,
-  effect,
-  linkedSignal,
-  signal,
-  Signal,
-  untracked,
-  WritableSignal,
-} from '@angular/core';
+import { computed, effect, linkedSignal, signal, Signal, untracked } from '@angular/core';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -16,7 +8,6 @@ import { MapRails } from '../../api/models/map-rails';
 import { MapTrack } from '../../api/models/map-track';
 import { RailBuildingResponse } from '../../api/models/rail-building-response';
 import { StationResponse } from '../../api/models/station-response';
-import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
 import { SignalResponse } from '../../api/models/signal-response';
 import { TrackPosition } from '../../api/models/track-position';
@@ -24,7 +15,7 @@ import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { TrainStandingResponse } from '../../api/models/train-standing-response';
 import { Position } from '../../shared/display';
 import { loaded } from '../../shared/loaded';
-import { railAnalysis, trainChoice } from '../rails/rail-analysis';
+import { railAnalysis } from '../rails/rail-analysis';
 import { TrackLooks, trackKeyColours, trackLooks } from '../rails/track-looks';
 import { markerColours, signalColours } from '../rails/rail-layer';
 import { carColours, standingCars, sticksOutText } from '../rails/standing-train';
@@ -35,11 +26,13 @@ import {
   trainRiskDetails,
   trainsOf,
 } from '../rails/train-risk-details';
+import { RailDesignDetails, railDesignDetails } from '../rails/rail-design-listing';
 import {
-  railDesignChoice,
-  RailDesignDetails,
-  railDesignDetails,
-} from '../rails/rail-design-listing';
+  LitPlace,
+  RailDesignTabKey,
+  RailRiskChoice,
+  railRiskChoice,
+} from '../rails/rail-risk-choice';
 import { disposeGeometry, Press, ScreenPoint, Stage } from '../stage/stage';
 import {
   Area,
@@ -54,7 +47,6 @@ import {
 import { boxGeometry } from './box-geometry';
 import { pieceAt, pieceStarts } from './merged-pieces';
 import { curveInCentimetres, railsInArea, trainsInArea } from './rails-in-area';
-import { RailChoice } from './see-in-3d';
 
 export interface RailKey {
   tracks: { colour: string; text: string };
@@ -80,20 +72,16 @@ export interface RailsInTheScene {
   readonly key: Signal<RailKey | null>;
   readonly designReport: Signal<RailDesignRisksResponse | undefined>;
   readonly designRisksFailed: Signal<string | null>;
-  readonly showUnusedDesignRisks: WritableSignal<boolean>;
-  readonly pickedDesignRisk: WritableSignal<RailDesignRiskResponse | null>;
+  readonly choice: RailRiskChoice;
   readonly chosenDesignRisk: Signal<RailDesignDetails | null>;
   readonly trainReport: Signal<TrainReport | undefined>;
   readonly trainsFailed: Signal<string | null>;
-  readonly chosenTrain: WritableSignal<string | null>;
-  readonly pickedTrainRisk: WritableSignal<TrainRiskResponse | null>;
   readonly chosenTrainRisk: Signal<TrainRiskDetails | null>;
   readonly picked: Signal<RailPiece | null>;
   readonly card: Signal<RiskCard | null>;
   pointAt(pointer: (Pick<Press, 'hits'> & ScreenPoint) | null): boolean;
   hitBy(press: Pick<Press, 'hits'>): RailHit | null;
   letGo(): void;
-  choose(choice: RailChoice): void;
   bounds(): THREE.Box3;
   attach(stage: Pick<Stage, 'scene'>): void;
   dispose(): void;
@@ -111,9 +99,6 @@ export interface RailsView {
   defining: () => boolean;
   clips: THREE.Plane[];
 }
-
-const RailDesignTab = 'rail-design';
-const TrainsTab = 'trains';
 
 const TrackWidth = 3;
 const TrackLift = 0.05;
@@ -163,8 +148,6 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
       }
     );
   });
-  const designChoice = railDesignChoice(designReport);
-  const signalsInError = analysis.signalsInError(designChoice.showUnused);
   const drawing = new RailDrawing(view.clips);
   const pickedPiece = signal<PieceRef | null>(null);
 
@@ -185,26 +168,32 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
       }
     );
   });
-  const { chosenTrain, pickedTrainRisk } = trainChoice();
+  const choice = railRiskChoice({
+    snapshot: view.snapshot,
+    designRisks: designReport,
+    trains: () => trainReport()?.trains,
+    openTab: view.openTab,
+  });
+  const signalsInError = analysis.signalsInError(choice.showUnusedDesignRisks);
   const lit = computed((): { source: object; risk: LitRisk } | null => {
-    const tab = view.openTab();
-    if (tab === RailDesignTab) {
-      const risk = designChoice.picked();
-      return risk && { source: risk, risk: { ...risk, routes: [] } };
-    }
-    const risk = tab === TrainsTab ? pickedTrainRisk() : null;
+    const chosen = choice.lit();
+    if (chosen?.tab === RailDesignTabKey)
+      return { source: chosen.risk, risk: { ...chosen.place, routes: [] } };
     const report = trainReport();
-    if (!risk || !report) return null;
-    return { source: risk, risk: litTrainRisk(risk, report, inView()) };
+    if (!chosen || !report) return null;
+    return {
+      source: chosen.risk,
+      risk: { ...chosen.place, routes: routesOf(chosen.risk, report, inView()) },
+    };
   });
   const chosenDesignRisk = computed(() => {
     const report = designReport();
-    const risk = designChoice.picked();
+    const risk = choice.pickedDesignRisk();
     return report && risk ? railDesignDetails(report, risk) : null;
   });
   const chosenTrainRisk = computed(() => {
     const report = trainReport();
-    const risk = pickedTrainRisk();
+    const risk = choice.pickedTrainRisk();
     return report && risk ? trainRiskDetails(report, risk) : null;
   });
   const cardAt = linkedSignal<object | null, ScreenPoint | null>({
@@ -213,10 +202,11 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
   });
   const card = computed((): RiskCard | null => {
     const at = cardAt();
+    const chosen = choice.lit();
     if (!at || !lit()) return null;
     const design = chosenDesignRisk();
     const details =
-      view.openTab() === RailDesignTab
+      chosen?.tab === RailDesignTabKey
         ? design && { ...design, sticksOut: null, trains: [] }
         : chosenTrainRisk();
     return details && { ...details, x: at.x, y: at.y };
@@ -233,43 +223,13 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
     if (chosen && bounds && chosen.source !== framed) untracked(() => view.frame(bounds));
     framed = bounds ? (chosen?.source ?? null) : null;
   });
-  const named = signal<RailChoice | null>(null);
-  effect(() => {
-    const choice = named();
-    if (!choice) return;
-    const names = (risk: RailDesignRiskResponse | TrainRiskResponse) =>
-      risk.kind === choice.kind && risk.sitsAt === choice.sitsAt;
-    if (choice.tab === RailDesignTab) {
-      const report = designReport();
-      if (!report) return;
-      const risk = report.risks.find(names) ?? null;
-      untracked(() => {
-        if (risk?.unused) designChoice.showUnused.set(true);
-        designChoice.picked.set(risk);
-      });
-    } else {
-      const report = trainReport();
-      if (!report) return;
-      const holding = report.trains.filter((train) => train.risks.some(names));
-      const train = holding.find((train) => train.id === choice.train) ?? holding.at(0);
-      untracked(() => {
-        chosenTrain.set(train?.id ?? null);
-        pickedTrainRisk.set(train?.risks.find(names) ?? null);
-      });
-    }
-    named.set(null);
-  });
-
   return {
     designReport,
     designRisksFailed: analysis.designRisksFailed,
-    showUnusedDesignRisks: designChoice.showUnused,
-    pickedDesignRisk: designChoice.picked,
+    choice,
     chosenDesignRisk,
     trainReport,
     trainsFailed: analysis.trainsFailed,
-    chosenTrain,
-    pickedTrainRisk,
     chosenTrainRisk,
     card,
     pointAt: (pointer) => {
@@ -307,7 +267,6 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
       return piece ? { metresFromCamera: hit.distance, pick: () => pickedPiece.set(piece) } : null;
     },
     letGo: () => pickedPiece.set(null),
-    choose: (choice) => named.set(choice),
     bounds: () => {
       const middle = middleOf(view.area());
       return new THREE.Box3().setFromPoints(
@@ -322,32 +281,26 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
   };
 }
 
-interface LitRisk {
-  tracks: string[];
-  signals: string[];
-  position: TrackPosition | null;
-  standing?: TrainStandingResponse | null;
-  routes: { train: string; colour: string; tracks: string[] }[];
+interface LitRisk extends LitPlace {
+  routes: Route[];
 }
 
-function litTrainRisk(risk: TrainRiskResponse, report: TrainReport, drawn: MapRails): LitRisk {
+interface Route {
+  train: string;
+  colour: string;
+  tracks: string[];
+}
+
+function routesOf(risk: TrainRiskResponse, report: TrainReport, drawn: MapRails): Route[] {
   const inView = new Set(drawn.tracks.map((track) => track.id));
-  return {
-    tracks: risk.tracks,
-    signals: risk.site === 'signal' ? [risk.sitsAt] : [],
-    position: risk.position,
-    standing: risk.standing,
-    routes: trainsOf(report, risk).map(({ id, colour }) => {
-      const route = report.allTrains.find((train) => train.id === id)?.legs ?? [];
-      return {
-        train: id,
-        colour,
-        tracks: [
-          ...new Set(route.flatMap((leg) => leg.tracks).filter((track) => inView.has(track))),
-        ],
-      };
-    }),
-  };
+  return trainsOf(report, risk).map(({ id, colour }) => {
+    const route = report.allTrains.find((train) => train.id === id)?.legs ?? [];
+    return {
+      train: id,
+      colour,
+      tracks: [...new Set(route.flatMap((leg) => leg.tracks).filter((track) => inView.has(track)))],
+    };
+  });
 }
 
 interface PieceRef {
