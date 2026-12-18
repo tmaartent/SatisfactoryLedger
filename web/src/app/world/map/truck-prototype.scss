@@ -1,0 +1,391 @@
+// PROTOTYPE (#385), throwaway: see truck-prototype.ts
+.truck-toggle {
+  position: absolute;
+  top: 64px;
+  right: 12px;
+  z-index: 1000;
+
+  &[aria-pressed='false'] {
+    opacity: 0.7;
+  }
+}
+
+.truck-legend {
+  position: absolute;
+  top: 116px;
+  right: 12px;
+  z-index: 1000;
+  max-width: 230px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--mat-sys-surface-container) 90%, transparent);
+  font: var(--mat-sys-body-small);
+
+  > div {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 2px 0;
+  }
+}
+
+.example {
+  color: #ff00aa;
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.bar {
+  display: inline-block;
+  flex: none;
+  width: 22px;
+  height: 4px;
+  border-radius: 2px;
+
+  &.hatched {
+    background: repeating-linear-gradient(90deg, #d7ccc8 0 3px, #212121 3px 6px);
+    height: 7px;
+  }
+
+  &.legacy {
+    background: repeating-linear-gradient(90deg, #9575cd 0 6px, transparent 6px 10px);
+  }
+
+  &.unused {
+    background: repeating-linear-gradient(90deg, #d7ccc888 0 4px, transparent 4px 8px);
+  }
+
+  &.can-not {
+    background: repeating-linear-gradient(90deg, #e53935 0 2px, transparent 2px 7px);
+    height: 7px;
+  }
+}
+
+.diamond {
+  display: inline-block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-right: 4px;
+  transform: rotate(45deg);
+  background: #ffca28;
+  border: 1px solid #000;
+}
+
+.station {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1.5px solid #000;
+  color: #000;
+  font-weight: 700;
+  font-size: 11px;
+
+  &.solid {
+    background: #bcaaa4;
+  }
+
+  &.fluid {
+    background: #4fc3f7;
+  }
+}
+
+.truck-tab {
+  padding: 0 4px 16px;
+
+  h3.group {
+    margin: 16px 0 4px;
+    font: var(--mat-sys-title-small);
+  }
+
+  .group-fold {
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  ul {
+    margin: 4px 0;
+    padding-left: 18px;
+  }
+
+  .picker {
+    list-style: none;
+    padding: 0;
+
+    > li > button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 6px 4px;
+      border: 0;
+      border-bottom: 1px solid var(--mat-sys-outline-variant);
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+
+      &[aria-expanded='true'] {
+        background: color-mix(in srgb, var(--vehicle) 18%, transparent);
+      }
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--vehicle);
+    }
+
+    .name {
+      font-weight: 600;
+    }
+
+    .kind {
+      flex: 1;
+    }
+
+    .risk-count {
+      min-width: 20px;
+      padding: 0 6px;
+      border-radius: 10px;
+      background: #e53935;
+      color: #fff;
+      text-align: center;
+      font-size: 12px;
+
+      &.none {
+        background: var(--mat-sys-surface-container-high);
+        color: var(--mat-sys-on-surface-variant);
+      }
+    }
+  }
+
+  .game-error {
+    color: #e53935;
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+
+  .vehicle {
+    padding: 4px 8px 12px;
+
+    h3 {
+      margin: 8px 0 4px;
+    }
+
+    h4 {
+      margin: 10px 0 2px;
+    }
+
+    .stops {
+      margin: 0;
+    }
+  }
+
+  .game-says {
+    color: #e53935;
+  }
+
+  .kind {
+    margin: 10px 0;
+
+    .summary {
+      margin: 2px 0 2px 24px;
+      font: var(--mat-sys-body-small);
+    }
+  }
+
+  .place {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--mat-sys-primary);
+    font: inherit;
+    text-align: left;
+    text-decoration: underline dotted;
+    cursor: pointer;
+
+    &[aria-pressed='true'] {
+      font-weight: 700;
+    }
+  }
+
+  .risk-line {
+    margin: 6px 0;
+  }
+
+  .see-in-3d {
+    display: block;
+    margin-top: 4px;
+  }
+
+  .unused-toggle {
+    display: block;
+    margin-top: 16px;
+  }
+
+  .station-card {
+    margin: 8px 0;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid var(--mat-sys-outline-variant);
+
+    &.chosen {
+      border-color: var(--mat-sys-primary);
+      background: color-mix(in srgb, var(--mat-sys-primary) 8%, transparent);
+    }
+
+    .station-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .fuel {
+      margin: 4px 0;
+    }
+  }
+
+  .strands {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 4px 0;
+  }
+
+  .strand {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 8px;
+    border-radius: 10px;
+    border-left: 6px solid var(--vehicle);
+    background: var(--mat-sys-surface-container-high);
+    font-size: 12px;
+
+    &.passing {
+      opacity: 0.7;
+      font-style: italic;
+    }
+  }
+
+  .pin-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    margin-right: 4px;
+    border-radius: 50%;
+    background: var(--risk);
+    color: #000;
+    font-size: 11px;
+    font-weight: 700;
+  }
+}
+
+// The map's markers live outside this component's view, so their styles are global.
+::ng-deep {
+  .tp-station {
+    display: flex;
+    position: relative;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    border: 2px solid #000;
+    color: #000;
+    font: 700 11px/1 sans-serif;
+
+    &.solid {
+      background: #bcaaa4;
+    }
+
+    &.fluid {
+      background: #4fc3f7;
+    }
+
+    &.stop {
+      border-color: #fff;
+      box-shadow: 0 0 0 2px #000;
+    }
+
+    &.faded {
+      opacity: 0.4;
+    }
+
+    .tp-fuel {
+      position: absolute;
+      right: -12px;
+      top: -12px;
+      font-size: 12px;
+    }
+  }
+
+  .tp-diamond {
+    width: 12px;
+    height: 12px;
+    transform: rotate(45deg);
+    border: 1.5px solid #000;
+  }
+
+  .tp-pin {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    background: var(--risk);
+    border: 1.5px solid #000;
+    color: #000;
+    font: 700 11px/1 sans-serif;
+
+    // the number stays upright
+    > * {
+      transform: rotate(45deg);
+    }
+  }
+
+  .tp-ring {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 3px solid var(--risk);
+    animation: tp-pulse 1.2s ease-out infinite;
+  }
+
+  @keyframes tp-pulse {
+    from {
+      transform: scale(0.6);
+      opacity: 1;
+    }
+    to {
+      transform: scale(1.6);
+      opacity: 0;
+    }
+  }
+}

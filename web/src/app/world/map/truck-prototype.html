@@ -1,0 +1,377 @@
+<!-- PROTOTYPE (#385), throwaway: see truck-prototype.ts -->
+<button
+  mat-mini-fab
+  class="truck-toggle"
+  [attr.aria-pressed]="layerOn()"
+  [attr.aria-label]="variant() === 'B' ? 'Transport layer' : 'Vehicle path layer'"
+  [title]="variant() === 'B' ? 'Transport layer: rails and vehicle paths' : 'Vehicle path layer'"
+  (click)="layerOn.set(!layerOn())"
+>
+  <mat-icon>local_shipping</mat-icon>
+</button>
+
+@if (layerOn()) {
+  <div class="truck-legend">
+    <div class="example">Vehicle paths: example data</div>
+    @if (variant() === 'B') {
+      @for (type of typeNames; track type[0]) {
+        <div><span class="bar" [style.background]="typeColours[type[0]]"></span>{{ type[1] }}</div>
+      }
+      <div><span class="bar can-not"></span>Not for every vehicle (game’s verdict)</div>
+      <div><span class="diamond"></span>A risk (click it)</div>
+    } @else {
+      <div><span class="bar" style="background: #d7ccc8"></span>Vehicle path, ›: its way</div>
+    }
+    <div><span class="bar hatched"></span>Intersection (reserved as a whole)</div>
+    <div><span class="bar legacy"></span>Legacy path</div>
+    <div><span class="bar unused"></span>No vehicle drives it</div>
+    <div><span class="station solid">L</span>Truck station: L loads, U unloads</div>
+    <div><span class="station fluid">U</span>Fluid truck station</div>
+    <div>⛽ hands out fuel</div>
+    @if (variant() === 'A') {
+      <div class="muted">Choose a vehicle: its route is outlined, its stops numbered</div>
+    }
+    @if (variant() === 'C') {
+      <div class="muted">One strand per vehicle. Click a station.</div>
+    }
+  </div>
+}
+
+<!-- ===== A: Sibling of the rails: a Vehicles tab like Trains, a Path design tab like Rail design ===== -->
+@if (variant() === 'A') {
+  <ng-template appSidebarTab="vehicles" label="Vehicles" icon="local_shipping" [order]="-0.85">
+    <section class="truck-tab">
+      <p class="example">Example data: our save reader doesn't read trucks yet.</p>
+      <p class="muted">Choose a vehicle to see its route and where it stops.</p>
+      <ul class="picker">
+        @for (v of vehicles; track v.id) {
+          <li>
+            <button
+              type="button"
+              [attr.aria-expanded]="chosenVehicle() === v.id"
+              [style.--vehicle]="v.colour"
+              (click)="chooseVehicle(v.id)"
+            >
+              <span class="swatch"></span><span class="name">{{ v.name }}</span>
+              <span class="muted kind">{{ v.kind }}</span>
+              @if (v.gameSays) {
+                <mat-icon class="game-error" [title]="'The game says: ' + v.gameSays"
+                  >error</mat-icon
+                >
+              }
+              <span class="risk-count" [class.none]="risksOfVehicle(v).length === 0">{{
+                risksOfVehicle(v).length
+              }}</span>
+              <span class="fold">{{ chosenVehicle() === v.id ? '▾' : '▸' }}</span>
+            </button>
+            @if (chosenVehicle() === v.id) {
+              <ng-container *ngTemplateOutlet="vehicleDetails; context: { $implicit: v }" />
+            }
+          </li>
+        }
+      </ul>
+    </section>
+  </ng-template>
+
+  <ng-template appSidebarTab="path-design" label="Path design" icon="fork_right" [order]="-0.35">
+    <section class="truck-tab">
+      <p class="example">Example data.</p>
+      <p class="muted">
+        What will stop vehicles or lock them, found from the paths alone. Tick a kind to show it on
+        the map; click a risk to go to it.
+      </p>
+      @for (kind of kindsOf('path'); track kind) {
+        <div class="kind">
+          <label>
+            <input type="checkbox" [checked]="!unticked().has(kind)" (change)="toggleKind(kind)" />
+            <span class="diamond" [style.background]="kinds[kind].colour"></span>
+            <strong>{{ kinds[kind].title }}</strong>
+            <span class="muted">· {{ risksOfKind(kind).length }}</span>
+          </label>
+          <p class="muted summary">{{ kinds[kind].summary }}</p>
+          <ul>
+            @for (risk of risksOfKind(kind); track risk.id) {
+              <li>
+                <button
+                  type="button"
+                  class="place"
+                  [attr.aria-pressed]="picked() === risk.id"
+                  (click)="pick(risk)"
+                >
+                  {{ risk.numbers }}
+                </button>
+                @if (risk.unused) {
+                  <span class="muted"> · on an unused path</span>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+      }
+      <label class="unused-toggle">
+        <input type="checkbox" [checked]="showUnused()" (change)="showUnused.set(!showUnused())" />
+        Show the risks of paths no vehicle drives
+      </label>
+    </section>
+  </ng-template>
+}
+
+<!-- ===== B: One transport set: trains and road vehicles in one Vehicles tab, one Transport design tab ===== -->
+@if (variant() === 'B') {
+  <ng-template appSidebarTab="vehicles" label="Vehicles" icon="commute" [order]="-0.9">
+    <section class="truck-tab">
+      <p class="example">Example data for the road vehicles; the trains are this snapshot's.</p>
+      <h3 class="group">
+        <button type="button" class="group-fold" (click)="trainsOpen.set(!trainsOpen())">
+          {{ trainsOpen() ? '▾' : '▸' }} Trains
+          <span class="muted">· {{ trainNames().length }}</span>
+        </button>
+      </h3>
+      @if (trainsOpen()) {
+        <ul class="train-names">
+          @for (name of trainNames(); track $index) {
+            <li>{{ name || 'Unnamed train' }}</li>
+          } @empty {
+            <li class="muted">No trains in this snapshot.</li>
+          }
+        </ul>
+        <p class="muted">(The Trains tab as it is today would sit here.)</p>
+      }
+      <h3 class="group">
+        Road vehicles <span class="muted">· {{ vehicles.length }}</span>
+      </h3>
+      <ul class="picker">
+        @for (v of vehicles; track v.id) {
+          <li>
+            <button
+              type="button"
+              [attr.aria-expanded]="chosenVehicle() === v.id"
+              [style.--vehicle]="v.colour"
+              (click)="chooseVehicle(v.id)"
+            >
+              <span class="swatch"></span><span class="name">{{ v.name }}</span>
+              <span class="muted kind">{{ v.kind }}</span>
+              @if (v.gameSays) {
+                <mat-icon class="game-error" [title]="'The game says: ' + v.gameSays"
+                  >error</mat-icon
+                >
+              }
+              <span class="fold">{{ chosenVehicle() === v.id ? '▾' : '▸' }}</span>
+            </button>
+            @if (chosenVehicle() === v.id) {
+              <ng-container *ngTemplateOutlet="vehicleDetails; context: { $implicit: v }" />
+            }
+          </li>
+        }
+      </ul>
+    </section>
+  </ng-template>
+
+  <ng-template
+    appSidebarTab="transport-design"
+    label="Transport design"
+    icon="alt_route"
+    [order]="-0.4"
+  >
+    <section class="truck-tab">
+      <p class="example">Example data for the vehicle paths.</p>
+      <p class="muted">
+        Every risk of rails, roads and the vehicles on them, by kind. Click one to go to it.
+      </p>
+      <h3 class="group">
+        Rails <span class="muted">· {{ railRiskCount() ?? '…' }}</span>
+      </h3>
+      <p class="muted">(The Rail design tab as it is today would sit here.)</p>
+      <h3 class="group">Vehicle paths</h3>
+      <ng-container *ngTemplateOutlet="riskList; context: { $implicit: 'path' }" />
+      <h3 class="group">Road vehicles’ routes</h3>
+      <ng-container *ngTemplateOutlet="riskList; context: { $implicit: 'vehicle' }" />
+      <label class="unused-toggle">
+        <input type="checkbox" [checked]="showUnused()" (change)="showUnused.set(!showUnused())" />
+        Show the risks of unused networks and paths
+      </label>
+    </section>
+  </ng-template>
+}
+
+<!-- ===== C: Station view: one Truck stations tab, routes as strands, every risk pinned ===== -->
+@if (variant() === 'C') {
+  <ng-template
+    appSidebarTab="truck-stations"
+    label="Truck stations"
+    icon="local_gas_station"
+    [order]="-0.85"
+  >
+    <section class="truck-tab">
+      <p class="example">Example data: our save reader doesn't read trucks yet.</p>
+      <p class="muted">
+        What each station loads or unloads, the fuel it hands out, and the vehicles that stop. Every
+        risk is pinned on the map by its number.
+      </p>
+      @for (s of stations; track s.id) {
+        <article class="station-card" [class.chosen]="chosenStation() === s.id">
+          <button type="button" class="station-head" (click)="chooseStation(s.id)">
+            <span class="station" [class]="'station ' + s.form">{{
+              s.mode === 'load' ? 'L' : 'U'
+            }}</span>
+            <strong>{{ s.name }}</strong>
+            <span class="muted">· {{ s.form }}, {{ s.mode }}s {{ s.holds.join(', ') }}</span>
+          </button>
+          @if (s.fuel) {
+            <div class="fuel">
+              ⛽ {{ fuelTotal(s) }} {{ s.fuel.item }}/min
+              <span class="muted">({{ fuelBreakdown(s) }})</span>
+            </div>
+          } @else {
+            <div class="muted fuel">No fuel handed out</div>
+          }
+          <div class="strands">
+            @for (v of vehiclesAt(s); track v.id) {
+              <span class="strand" [style.--vehicle]="v.colour" [title]="v.kind"
+                >{{ v.name }}
+                @if (v.gameSays) {
+                  <mat-icon class="game-error" [title]="'The game says: ' + v.gameSays"
+                    >error</mat-icon
+                  >
+                }
+              </span>
+            }
+            @for (v of passingWithoutStopping(s); track v.id) {
+              <span
+                class="strand passing"
+                [style.--vehicle]="v.colour"
+                title="drives through without stopping"
+                >{{ v.name }} passes</span
+              >
+            }
+          </div>
+          @for (risk of risksAtStation(s); track risk.id) {
+            <ng-container *ngTemplateOutlet="riskLine; context: { $implicit: risk }" />
+          }
+        </article>
+      }
+      <h3 class="group">Not at a station</h3>
+      @for (risk of risksOfFamily('vehicle'); track risk.id) {
+        @if (!risk.station) {
+          <ng-container *ngTemplateOutlet="riskLine; context: { $implicit: risk }" />
+        }
+      }
+      @for (risk of risksOfFamily('path'); track risk.id) {
+        <ng-container *ngTemplateOutlet="riskLine; context: { $implicit: risk }" />
+      }
+      <label class="unused-toggle">
+        <input type="checkbox" [checked]="showUnused()" (change)="showUnused.set(!showUnused())" />
+        Show paths and stations no vehicle uses
+      </label>
+      @if (showUnused()) {
+        @for (s of unusedStations; track s.id) {
+          <p class="muted">{{ s.name }}: no vehicle stops here</p>
+        }
+      }
+    </section>
+  </ng-template>
+}
+
+<!-- ===== shared bits ===== -->
+<ng-template #vehicleDetails let-v>
+  <section class="vehicle">
+    <h3>
+      {{ v.name }} <span class="muted">· {{ kindName(v) }}, {{ lengthOf(v) }} m</span>
+    </h3>
+    @if (v.gameSays) {
+      <p class="game-says">
+        <mat-icon inline>error</mat-icon> The game says: <strong>{{ v.gameSays }}</strong>
+      </p>
+    }
+    <h4>Stops</h4>
+    <ol class="stops">
+      @for (stop of v.stops; track $index) {
+        <li>{{ stationName(stop) }}</li>
+      }
+    </ol>
+    @if (v.route.length > 0) {
+      <p class="muted">
+        Route {{ routeLength(v) }} m{{ v.roundTrip ? ', round trip ' + v.roundTrip : '' }}
+      </p>
+    } @else {
+      <p class="muted">No route.</p>
+    }
+    <p>
+      Tank: {{ v.tank }} <span class="muted">· {{ fuelOf(v) }}</span>
+    </p>
+    <h4>Risks</h4>
+    @for (risk of risksOfVehicle(v); track risk.id) {
+      <ng-container *ngTemplateOutlet="riskLine; context: { $implicit: risk }" />
+    } @empty {
+      <p class="muted">No risks found.</p>
+    }
+  </section>
+</ng-template>
+
+<ng-template #riskList let-family>
+  @for (kind of kindsOf(family); track kind) {
+    <div class="kind">
+      <strong
+        ><span class="diamond" [style.background]="kinds[kind].colour"></span
+        >{{ kinds[kind].title }}</strong
+      >
+      <span class="muted"> · {{ risksOfKind(kind).length }}</span>
+      <ul>
+        @for (risk of risksOfKind(kind); track risk.id) {
+          <li>
+            @if (risk.vehicles.length > 0 && family === 'vehicle') {
+              <span>{{ vehicleNames(risk.vehicles) }}: </span>
+            }
+            @if (risk.at) {
+              <button
+                type="button"
+                class="place"
+                [attr.aria-pressed]="picked() === risk.id"
+                (click)="pick(risk)"
+              >
+                {{ risk.numbers }}
+              </button>
+            } @else {
+              <span class="muted">{{ risk.numbers }}</span>
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</ng-template>
+
+<ng-template #riskLine let-risk>
+  <div class="risk-line" [title]="kindOf(risk).summary">
+    @if (variant() === 'C' && risk.at) {
+      <span class="pin-number" [style.--risk]="kindOf(risk).colour">{{
+        riskNumber(risk)
+      }}</span>
+    } @else {
+      <span class="diamond" [style.background]="kindOf(risk).colour"></span>
+    }
+    <strong>{{ kindOf(risk).title }}</strong>
+    @if (variant() === 'C' && risk.vehicles.length > 0) {
+      <span> · {{ vehicleNames(risk.vehicles) }}</span>
+    }
+    <span class="muted"> · </span>
+    @if (risk.at) {
+      <button
+        type="button"
+        class="place"
+        [attr.aria-pressed]="picked() === risk.id"
+        (click)="pick(risk)"
+      >
+        {{ risk.numbers }}
+      </button>
+    } @else {
+      <span class="muted">{{ risk.numbers }}</span>
+    }
+    @if (risk.heldUp?.length) {
+      <span class="muted"> · held up: {{ vehicleNames(risk.heldUp) }}</span>
+    }
+    @if (picked() === risk.id) {
+      <button mat-stroked-button type="button" class="see-in-3d" disabled>See in 3D</button>
+    }
+  </div>
+</ng-template>

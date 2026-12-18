@@ -90,6 +90,9 @@ import { FindingsSummary } from '../findings-summary';
 import { ShownStatus } from '../shown-status';
 import { WhatItHolds } from '../what-it-holds';
 import { loaded } from '../../shared/loaded';
+// PROTOTYPE (#385): the truck variants, branch prototype/truck-map only.
+import { TruckPrototype, TruckVariant, TruckVariantNames } from './truck-prototype';
+import { PrototypeSwitcher } from '../../shared/prototype-switcher';
 
 const GridStep = 1000;
 const GridExtent = { from: -5000, to: 5000 };
@@ -113,6 +116,8 @@ const SmallestAreaSideCentimetres = 200;
     MatButtonModule,
     MatIconModule,
     MatProgressBarModule,
+    TruckPrototype,
+    PrototypeSwitcher,
   ],
   templateUrl: './map-page.html',
   styleUrl: './map-page.scss',
@@ -129,6 +134,23 @@ export class MapPage {
     return id ? { id } : undefined;
   });
   readonly focus = input<string>();
+  // PROTOTYPE (#385): ?variant=A|B|C
+  readonly variant = input<string>();
+  protected readonly truckVariant = computed<TruckVariant>(
+    () => (['A', 'B', 'C'] as const).find((v) => v === this.variant()) ?? 'A',
+  );
+  protected readonly truckVariants = (['A', 'B', 'C'] as const).map((key) => ({
+    key,
+    name: TruckVariantNames[key],
+  }));
+  protected readonly leafletMap = signal<L.Map | undefined>(undefined);
+  protected readonly fitTrucks = (bounds: L.LatLngBounds) => this.fitVisible(bounds, 48, 1);
+  protected readonly trainNames = computed(
+    () => loaded(this.rails.answer)?.trains.map((train) => train.name) ?? [],
+  );
+  protected readonly railRiskCount = computed(
+    () => loaded(this.rails.designRisks)?.risks.length ?? null,
+  );
 
   protected readonly snapshot = resource({
     params: () => this.snapshotParams(),
@@ -363,6 +385,9 @@ export class MapPage {
     this.drawNodes();
     this.drawMapArt();
     this.focusOnBuildable();
+    // PROTOTYPE (#385): the truck prototype fits the map to its paths instead.
+    this.fitted = true;
+    this.leafletMap.set(this.map);
   }
 
   private drawMapArt(): void {

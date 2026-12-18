@@ -27,6 +27,16 @@
     [class.drawing]="drawing() || selection.selecting()"
     [class.with-intro]="!id()"
   ></div>
+  <!-- PROTOTYPE (#385): the truck variants, branch prototype/truck-map only -->
+  @if (id()) {
+    <app-truck-prototype
+      [map]="leafletMap()"
+      [variant]="truckVariant()"
+      [fit]="fitTrucks"
+      [trainNames]="trainNames()"
+      [railRiskCount]="railRiskCount()"
+    />
+  }
   @if (id()) {
     <button
       mat-mini-fab
@@ -226,33 +236,35 @@
     </section>
   </ng-template>
 
-  <ng-template appSidebarTab="trains" label="Trains" icon="train" [order]="-0.9">
-    <section class="trains">
-      @if (rails.answer.error(); as error) {
-        <p class="muted">The rails couldn't be worked out: {{ problem(error) }}</p>
-      } @else if (loaded(rails.answer); as shown) {
-        @if (!shown.holdsRails) {
-          <p class="muted">This snapshot doesn't hold the rails.</p>
-        } @else if (shown.trains.length === 0) {
-          <p class="muted">No trains run in this snapshot.</p>
+  @if (truckVariant() !== 'B') {
+    <ng-template appSidebarTab="trains" label="Trains" icon="train" [order]="-0.9">
+      <section class="trains">
+        @if (rails.answer.error(); as error) {
+          <p class="muted">The rails couldn't be worked out: {{ problem(error) }}</p>
+        } @else if (loaded(rails.answer); as shown) {
+          @if (!shown.holdsRails) {
+            <p class="muted">This snapshot doesn't hold the rails.</p>
+          } @else if (shown.trains.length === 0) {
+            <p class="muted">No trains run in this snapshot.</p>
+          } @else {
+            <app-trains-tab
+              [trains]="shown.trains"
+              [riskKinds]="shown.trainRiskKinds"
+              [notChecked]="shown.trainRisksNotCheckedBecause"
+              [(chosen)]="rails.choice.chosenTrain"
+              [(picked)]="rails.choice.pickedTrainRisk"
+              [seeIn3d]="rails.choice.trainRiskIn3d()"
+            >
+              <p class="muted">Choose a train to see how it's built and where it stops.</p>
+            </app-trains-tab>
+          }
         } @else {
-          <app-trains-tab
-            [trains]="shown.trains"
-            [riskKinds]="shown.trainRiskKinds"
-            [notChecked]="shown.trainRisksNotCheckedBecause"
-            [(chosen)]="rails.choice.chosenTrain"
-            [(picked)]="rails.choice.pickedTrainRisk"
-            [seeIn3d]="rails.choice.trainRiskIn3d()"
-          >
-            <p class="muted">Choose a train to see how it's built and where it stops.</p>
-          </app-trains-tab>
+          <mat-progress-bar mode="indeterminate" />
+          <p class="muted">The analysis service is working out the trains' routes and risks.</p>
         }
-      } @else {
-        <mat-progress-bar mode="indeterminate" />
-        <p class="muted">The analysis service is working out the trains' routes and risks.</p>
-      }
-    </section>
-  </ng-template>
+      </section>
+    </ng-template>
+  }
 
   <ng-template appSidebarTab="pipe-design" label="Pipe design" icon="plumbing" [order]="-0.5">
     <section class="pipe-design">
@@ -299,28 +311,30 @@
     </section>
   </ng-template>
 
-  <ng-template appSidebarTab="rail-design" label="Rail design" icon="alt_route" [order]="-0.4">
-    <section class="rail-design">
-      @if (rails.designRisks.error(); as error) {
-        <p class="muted">The rail design risks couldn't be worked out: {{ problem(error) }}</p>
-      } @else if (loaded(rails.designRisks); as report) {
-        <app-rail-design-tab
-          [report]="report"
-          [(picked)]="rails.choice.pickedDesignRisk"
-          [(showUnused)]="rails.choice.showUnusedDesignRisks"
-          [seeIn3d]="rails.choice.designRiskIn3d()"
-        >
-          <p class="muted">
-            What will stop trains, lock them or let them collide, found from the tracks and signals
-            alone. Click a risk to see it on the map.
-          </p>
-        </app-rail-design-tab>
-      } @else {
-        <mat-progress-bar mode="indeterminate" />
-        <p class="muted">The analysis service is working out the rail design risks.</p>
-      }
-    </section>
-  </ng-template>
+  @if (truckVariant() !== 'B') {
+    <ng-template appSidebarTab="rail-design" label="Rail design" icon="alt_route" [order]="-0.4">
+      <section class="rail-design">
+        @if (rails.designRisks.error(); as error) {
+          <p class="muted">The rail design risks couldn't be worked out: {{ problem(error) }}</p>
+        } @else if (loaded(rails.designRisks); as report) {
+          <app-rail-design-tab
+            [report]="report"
+            [(picked)]="rails.choice.pickedDesignRisk"
+            [(showUnused)]="rails.choice.showUnusedDesignRisks"
+            [seeIn3d]="rails.choice.designRiskIn3d()"
+          >
+            <p class="muted">
+              What will stop trains, lock them or let them collide, found from the tracks and
+              signals alone. Click a risk to see it on the map.
+            </p>
+          </app-rail-design-tab>
+        } @else {
+          <mat-progress-bar mode="indeterminate" />
+          <p class="muted">The analysis service is working out the rail design risks.</p>
+        }
+      </section>
+    </ng-template>
+  }
 
   <ng-template appSidebarTab="factories" label="Factories" icon="factory">
     <nav class="factories" aria-label="Factories">
@@ -481,3 +495,5 @@
     </section>
   </ng-template>
 }
+<!-- PROTOTYPE (#385) -->
+<app-prototype-switcher [variants]="truckVariants" [current]="truckVariant()" />
