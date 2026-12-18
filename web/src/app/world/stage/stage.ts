@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-import { ScreenBox } from '../map/visible-part';
+import { ScreenBox } from '../seen-part';
 import { FlowArrow, flowArrow } from './flow-arrow';
 import { sceneBackground } from './scene-background';
 
