@@ -211,7 +211,7 @@ A track end joined to nothing and closed by no **buffer stop**. A design risk, n
 
 **Junction**:
 Where tracks split, join or cross.
-_Avoid_: crossing (the belt floor's)
+_Avoid_: crossing (the belt floor's), intersection (the **vehicle paths**')
 
 **Turning loop**:
 A loop of track a train turns round in.
@@ -258,11 +258,15 @@ The way a train travels as it docks at a **train station**: through its **platfo
 A freight, fluid or empty platform built onto a **train station**, in a row.
 
 **Train**:
-Its **locomotives** and **freight wagons** in order, each facing one way, and its **timetable**. Part of the **rail layout**: we don't read where it is.
+Its **cars** in order, each facing one way, and its **timetable**. Part of the **rail layout**: we don't read where it is.
 _Avoid_: consist
 
+**Car**:
+One locomotive or freight wagon of a **train**.
+_Avoid_: vehicle (a **vehicle** drives on **vehicle paths**), wagon (for a locomotive)
+
 **Train length**:
-16 m per locomotive or wagon (the wiki's; the save doesn't keep it).
+16 m per **car** (the wiki's; the save doesn't keep it).
 
 **Timetable**:
 A train's **stops** in order, each at a **train station**.
@@ -305,6 +309,46 @@ A **design risk** of the **rail layout** itself, whatever trains run on it. List
 
 **Train risk**:
 A **design risk** of one train's **route** through the **rail layout**: it can't drive, doesn't fit where it stands, waits for ever, or holds others up. Listed on the Trains tab and counted per train (BR-A27).
+
+## Vehicle paths
+
+**Vehicle path layout**:
+A snapshot's **vehicle paths**, their nodes, truck stations and **vehicles**, as read from its save: kept next to the **world graph**, not in it, as the **rail layout** is (decided 2026-12-18). A truck station stays a **Station** in the flow as well. Never changed after import.
+_Avoid_: road layout, path layout (the pipes' layouts)
+
+**Vehicle**:
+A wheeled vehicle that carries cargo and drives a **route** by itself: a truck, fluid truck, tractor, explorer or factory cart (the owner 2026-12-18: the factory cart is equipment in the game, but it has a slot and can drive by itself). Read only while it drives by itself, whatever its **stops**; one driven by hand or parked isn't. We don't read where it is, its cargo or its fuel. The Cyber Wagon carries cargo but no vehicle path takes it, so it isn't one.
+_Avoid_: truck (for vehicles of every type), car (a **train**'s)
+
+**Vehicle path**:
+One piece of road as built, from its start node to its end node: one way only. Each says which **vehicle** types may drive it, and the game's verdict per type on whether one can (a turn too sharp, no floor, too steep, an obstacle, under water).
+_Avoid_: road, segment, path (alone, beside pipes and belts)
+
+**Vehicle path network**:
+Every **vehicle path** joined to the others at their nodes. A world can hold several; each is checked on its own.
+
+**Unused vehicle path network**:
+A **vehicle path network** that no **vehicle** has a **stop** on: abandoned or still being built. Its risks are found, but listed and drawn only when asked for, as for an **unused rail network**. A single path no route drives, in a network that is used, isn't unused in this sense.
+
+**Legacy path**:
+A **vehicle path** the game made from a route recorded before 1.2. Read and drawn like any other, but marked: it can't be edited, and the game neither judges it nor works out its **intersections**.
+
+**Intersection**:
+Where **vehicle paths** come close enough for vehicles to touch: a crossing, a merge, a split, or two paths side by side. One vehicle at a time holds it, and enters only when the stretch after it is free too.
+_Avoid_: junction (the rails'), path block (the rails')
+
+**Stops** (of a vehicle):
+A **vehicle**'s truck stations in order, last back to first: what the game calls its route.
+_Avoid_: route (the way it drives), timetable (a **train**'s)
+
+**Route** (of a vehicle):
+The **vehicle paths** a vehicle drives from one **stop** to the next, last to first included: the shortest, as the game chooses. Not where the vehicle is now.
+
+**Virtual length**:
+A **vehicle path**'s length with each climb counted extra, as the game measures it for the fuel a vehicle burns on it.
+
+**Vehicle error**:
+What the game shows on a vehicle it can't drive: station unreachable, not on path, too few stations, no fuel, deadlocked. Unlike a **train error**, the save keeps it, so we read it.
 
 ## Factories
 
