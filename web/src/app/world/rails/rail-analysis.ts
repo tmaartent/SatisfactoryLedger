@@ -1,20 +1,10 @@
-import {
-  computed,
-  inject,
-  linkedSignal,
-  resource,
-  ResourceRef,
-  Signal,
-  signal,
-  WritableSignal,
-} from '@angular/core';
+import { computed, inject, resource, ResourceRef, Signal } from '@angular/core';
 
 import { Api } from '../../api/api';
 import { getRailDesignRisks } from '../../api/fn/world/get-rail-design-risks';
 import { getRails } from '../../api/fn/world/get-rails';
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
 import { RailsResponse } from '../../api/models/rails-response';
-import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { loaded } from '../../shared/loaded';
 import { problemMessage, whenAnalysed } from '../../shared/problem';
 import { railDesignListing } from './rail-design-listing';
@@ -68,18 +58,4 @@ export function railAnalysis(snapshot: () => { id: string } | undefined): RailAn
         );
       }),
   };
-}
-
-export interface TrainChoice {
-  readonly chosenTrain: WritableSignal<string | null>;
-  readonly pickedTrainRisk: WritableSignal<TrainRiskResponse | null>;
-}
-
-export function trainChoice(): TrainChoice {
-  const chosenTrain = signal<string | null>(null);
-  const pickedTrainRisk = linkedSignal<string | null, TrainRiskResponse | null>({
-    source: chosenTrain,
-    computation: () => null,
-  });
-  return { chosenTrain, pickedTrainRisk };
 }

@@ -271,7 +271,7 @@ describe('a picked rail design risk on the map (BR-A26)', () => {
     const { onTheMap, element, openTab, fits, settled } = await onAMap();
 
     openTab.set('rail-design');
-    onTheMap.pickedDesignRisk.set(aDeadEnd.risks[0]);
+    onTheMap.choice.pickedDesignRisk.set(aDeadEnd.risks[0]);
     await settled();
 
     expect(element.querySelectorAll('.picked-risk')).toHaveLength(1);
@@ -283,7 +283,7 @@ describe('a picked rail design risk on the map (BR-A26)', () => {
     const { onTheMap, element, openTab, settled } = await onAMap();
 
     openTab.set('rail-design');
-    onTheMap.pickedDesignRisk.set(aDeadEnd.risks[0]);
+    onTheMap.choice.pickedDesignRisk.set(aDeadEnd.risks[0]);
     await settled();
     openTab.set('trains');
     await settled();
@@ -296,11 +296,11 @@ describe('a picked rail design risk on the map (BR-A26)', () => {
   it("is let go of when a new snapshot's rail design risks load", async () => {
     const { onTheMap, params, settled } = await onAMap();
 
-    onTheMap.pickedDesignRisk.set(aDeadEnd.risks[0]);
+    onTheMap.choice.pickedDesignRisk.set(aDeadEnd.risks[0]);
     params.set({ id: 's2' });
     await settled();
 
-    expect(onTheMap.pickedDesignRisk()).toBeNull();
+    expect(onTheMap.choice.pickedDesignRisk()).toBeNull();
   });
 });
 
@@ -313,9 +313,9 @@ describe('the rail design risks on unused rail networks on the map (BR-A26)', ()
   it("doesn't draw their signals in error while they are hidden, and draws them once shown", async () => {
     const { onTheMap, element, settled } = await onAMap(withASideTrack, onAnUnusedNetwork);
 
-    expect(onTheMap.showUnusedDesignRisks()).toBe(false);
+    expect(onTheMap.choice.showUnusedDesignRisks()).toBe(false);
     expect(element.querySelector('.signal.in-error')).toBeNull();
-    onTheMap.showUnusedDesignRisks.set(true);
+    onTheMap.choice.showUnusedDesignRisks.set(true);
     await settled();
     expect(element.querySelectorAll('.signal.in-error')).toHaveLength(1);
   });
@@ -323,25 +323,25 @@ describe('the rail design risks on unused rail networks on the map (BR-A26)', ()
   it('lets go of a picked risk that hiding them again hides', async () => {
     const { onTheMap, settled } = await onAMap(withASideTrack, onAnUnusedNetwork);
 
-    onTheMap.showUnusedDesignRisks.set(true);
-    onTheMap.pickedDesignRisk.set(onAnUnusedNetwork.risks[0]);
+    onTheMap.choice.showUnusedDesignRisks.set(true);
+    onTheMap.choice.pickedDesignRisk.set(onAnUnusedNetwork.risks[0]);
     await settled();
-    onTheMap.showUnusedDesignRisks.set(false);
+    onTheMap.choice.showUnusedDesignRisks.set(false);
     await settled();
 
-    expect(onTheMap.pickedDesignRisk()).toBeNull();
+    expect(onTheMap.choice.pickedDesignRisk()).toBeNull();
   });
 
   it('keeps a picked risk on a used network when hiding them again', async () => {
     const { onTheMap, settled } = await onAMap();
 
-    onTheMap.showUnusedDesignRisks.set(true);
-    onTheMap.pickedDesignRisk.set(aDeadEnd.risks[0]);
+    onTheMap.choice.showUnusedDesignRisks.set(true);
+    onTheMap.choice.pickedDesignRisk.set(aDeadEnd.risks[0]);
     await settled();
-    onTheMap.showUnusedDesignRisks.set(false);
+    onTheMap.choice.showUnusedDesignRisks.set(false);
     await settled();
 
-    expect(onTheMap.pickedDesignRisk()).toBe(aDeadEnd.risks[0]);
+    expect(onTheMap.choice.pickedDesignRisk()).toBe(aDeadEnd.risks[0]);
   });
 });
 
@@ -349,7 +349,7 @@ describe('a chosen train on the map', () => {
   it("fits the map to the chosen train's route", async () => {
     const { onTheMap, fits, settled } = await onAMap(withATrain);
 
-    onTheMap.chosenTrain.set('coal');
+    onTheMap.choice.chosenTrain.set('coal');
     await settled();
 
     expect(fits).toHaveLength(1);
@@ -360,9 +360,9 @@ describe('a chosen train on the map', () => {
     const { onTheMap, element, openTab, fits, settled } = await onAMap(withATrain);
 
     openTab.set('trains');
-    onTheMap.chosenTrain.set('coal');
+    onTheMap.choice.chosenTrain.set('coal');
     await settled();
-    onTheMap.pickedTrainRisk.set(trainRisk);
+    onTheMap.choice.pickedTrainRisk.set(trainRisk);
     await settled();
 
     expect(element.querySelectorAll('.picked-risk')).toHaveLength(1);
@@ -373,10 +373,10 @@ describe('a chosen train on the map', () => {
   it("highlights only the open tab's pick", async () => {
     const { onTheMap, element, openTab, settled } = await onAMap(withATrain);
 
-    onTheMap.chosenTrain.set('coal');
+    onTheMap.choice.chosenTrain.set('coal');
     await settled();
-    onTheMap.pickedTrainRisk.set(trainRisk);
-    onTheMap.pickedDesignRisk.set(aDeadEnd.risks[0]);
+    onTheMap.choice.pickedTrainRisk.set(trainRisk);
+    onTheMap.choice.pickedDesignRisk.set(aDeadEnd.risks[0]);
     openTab.set('rail-design');
     await settled();
 
@@ -387,13 +387,13 @@ describe('a chosen train on the map', () => {
   it('lets go of the picked train risk when another train is chosen', async () => {
     const { onTheMap, settled } = await onAMap(withATrain);
 
-    onTheMap.chosenTrain.set('coal');
+    onTheMap.choice.chosenTrain.set('coal');
     await settled();
-    onTheMap.pickedTrainRisk.set(trainRisk);
-    onTheMap.chosenTrain.set(null);
+    onTheMap.choice.pickedTrainRisk.set(trainRisk);
+    onTheMap.choice.chosenTrain.set(null);
     await settled();
 
-    expect(onTheMap.pickedTrainRisk()).toBeNull();
+    expect(onTheMap.choice.pickedTrainRisk()).toBeNull();
   });
 });
 
@@ -401,11 +401,11 @@ describe('See in 3D from a picked rail risk on the map', () => {
   it('links the picked rail design risk to the area around it, and nothing while none is picked', async () => {
     const { onTheMap, settled } = await onAMap();
 
-    expect(onTheMap.designRiskIn3d()).toBeNull();
-    onTheMap.pickedDesignRisk.set(aDeadEnd.risks[0]);
+    expect(onTheMap.choice.designRiskIn3d()).toBeNull();
+    onTheMap.choice.pickedDesignRisk.set(aDeadEnd.risks[0]);
     await settled();
 
-    expect(onTheMap.designRiskIn3d()).toEqual(
+    expect(onTheMap.choice.designRiskIn3d()).toEqual(
       linkTo({ snapshot: 's1', railDesignRisk: aDeadEnd.risks[0] }),
     );
   });
@@ -413,12 +413,14 @@ describe('See in 3D from a picked rail risk on the map', () => {
   it("links the picked train risk with its train, and nothing once it's let go of", async () => {
     const { onTheMap, settled } = await onAMap(withATrain);
 
-    onTheMap.chosenTrain.set('coal');
+    onTheMap.choice.chosenTrain.set('coal');
     await settled();
-    onTheMap.pickedTrainRisk.set(trainRisk);
-    expect(onTheMap.trainRiskIn3d()).toEqual(linkTo({ snapshot: 's1', trainRisk, train: 'coal' }));
+    onTheMap.choice.pickedTrainRisk.set(trainRisk);
+    expect(onTheMap.choice.trainRiskIn3d()).toEqual(
+      linkTo({ snapshot: 's1', trainRisk, train: 'coal' }),
+    );
 
-    onTheMap.chosenTrain.set(null);
-    expect(onTheMap.trainRiskIn3d()).toBeNull();
+    onTheMap.choice.chosenTrain.set(null);
+    expect(onTheMap.choice.trainRiskIn3d()).toBeNull();
   });
 });

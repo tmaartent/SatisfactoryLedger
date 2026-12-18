@@ -4,7 +4,6 @@ import { BufferStopResponse } from '../../api/models/buffer-stop-response';
 import { MapRails } from '../../api/models/map-rails';
 import { MapTrack } from '../../api/models/map-track';
 import { PlatformResponse } from '../../api/models/platform-response';
-import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
 import { RailsResponse } from '../../api/models/rails-response';
 import { TrackSpanResponse } from '../../api/models/track-span-response';
 import { SignalResponse } from '../../api/models/signal-response';
@@ -14,6 +13,7 @@ import { TrainResponse } from '../../api/models/train-response';
 import { TrainStandingResponse } from '../../api/models/train-standing-response';
 import { Position } from '../../shared/display';
 import { escapeHtml, sampleCurve } from '../map/map-model';
+import { LitPlace } from './rail-risk-choice';
 import { carColours, standingCars, sticksOutText } from './standing-train';
 import { spanLine } from './track-span';
 import { TrackLooks } from './track-looks';
@@ -79,9 +79,6 @@ const SwitchRadius = 3.5;
 const RouteOutlineWeight = 21;
 const OffRoute = { casing: 0.5, track: 0.55 };
 const RouteStopSize = 22;
-export type PickedRisk = Pick<RailDesignRiskResponse, 'tracks' | 'signals' | 'position'> & {
-  standing?: TrainStandingResponse;
-};
 
 const CarWeight = 11;
 const CarCasingWeight = 15;
@@ -127,7 +124,7 @@ export class RailLayer {
     return points.length > 0 ? L.latLngBounds(points) : null;
   }
 
-  highlight(rails: MapRails | undefined, risk: PickedRisk | null): L.LatLngBounds | null {
+  highlight(rails: MapRails | undefined, risk: LitPlace | null): L.LatLngBounds | null {
     this.picked.clearLayers();
     if (!this.map || !rails || !risk) return null;
 

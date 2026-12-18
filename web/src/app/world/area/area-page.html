@@ -459,13 +459,13 @@
           [riskKinds]="report.riskKinds"
           [notChecked]="report.notChecked"
           [allTrains]="report.allTrains"
-          [(chosen)]="rails.chosenTrain"
-          [(picked)]="rails.pickedTrainRisk"
+          [(chosen)]="rails.choice.chosenTrain"
+          [(picked)]="rails.choice.pickedTrainRisk"
         >
           @if (rails.chosenTrainRisk(); as chosen) {
             <section class="chosen-rail-risk" aria-label="Chosen train risk">
               <app-rail-risk-details [details]="chosen" />
-              <button mat-button type="button" (click)="rails.pickedTrainRisk.set(null)">
+              <button mat-button type="button" (click)="rails.choice.pickedTrainRisk.set(null)">
                 Clear
               </button>
             </section>
@@ -493,13 +493,13 @@
       } @else if (rails.designReport(); as report) {
         <app-rail-design-tab
           [report]="report"
-          [(picked)]="rails.pickedDesignRisk"
-          [(showUnused)]="rails.showUnusedDesignRisks"
+          [(picked)]="rails.choice.pickedDesignRisk"
+          [(showUnused)]="rails.choice.showUnusedDesignRisks"
         >
           @if (rails.chosenDesignRisk(); as chosen) {
             <section class="chosen-rail-risk" aria-label="Chosen rail design risk">
               <app-rail-risk-details [details]="chosen" />
-              <button mat-button type="button" (click)="rails.pickedDesignRisk.set(null)">
+              <button mat-button type="button" (click)="rails.choice.pickedDesignRisk.set(null)">
                 Clear
               </button>
             </section>

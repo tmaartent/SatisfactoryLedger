@@ -240,9 +240,9 @@
             [trains]="shown.trains"
             [riskKinds]="shown.trainRiskKinds"
             [notChecked]="shown.trainRisksNotCheckedBecause"
-            [(chosen)]="rails.chosenTrain"
-            [(picked)]="rails.pickedTrainRisk"
-            [seeIn3d]="rails.trainRiskIn3d()"
+            [(chosen)]="rails.choice.chosenTrain"
+            [(picked)]="rails.choice.pickedTrainRisk"
+            [seeIn3d]="rails.choice.trainRiskIn3d()"
           >
             <p class="muted">Choose a train to see how it's built and where it stops.</p>
           </app-trains-tab>
@@ -306,9 +306,9 @@
       } @else if (loaded(rails.designRisks); as report) {
         <app-rail-design-tab
           [report]="report"
-          [(picked)]="rails.pickedDesignRisk"
-          [(showUnused)]="rails.showUnusedDesignRisks"
-          [seeIn3d]="rails.designRiskIn3d()"
+          [(picked)]="rails.choice.pickedDesignRisk"
+          [(showUnused)]="rails.choice.showUnusedDesignRisks"
+          [seeIn3d]="rails.choice.designRiskIn3d()"
         >
           <p class="muted">
             What will stop trains, lock them or let them collide, found from the tracks and signals
