@@ -71,7 +71,7 @@ describe('the description of a rail piece', () => {
       ).toEqual<RailPieceText>({
         title: 'Path signal',
         status: 'No exit signal: see Rail design',
-        lines: ['Signal loops into itself: see Rail design', 'One of a two-way pair'],
+        lines: ['One of a two-way pair', 'Signal loops into itself: see Rail design'],
       });
     });
   });

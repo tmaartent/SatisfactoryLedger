@@ -230,7 +230,7 @@ export class RailLayer {
       this.drawTrack(track, looks, !train || onRoute.has(track.id));
     for (const stop of shapes.bufferStops) this.drawBufferStop(stop);
     for (const junction of rails?.switches ?? []) this.drawSwitch(junction);
-    for (const signal of shapes.signals) this.drawSignal(signal, signalErrors.has(signal.id));
+    for (const signal of shapes.signals) this.drawSignal(signal);
     if (train) this.drawRouteStops(train, shapes.stations, colour!);
     this.tracks.addTo(this.map);
     this.showCloseUpWhenZoomedIn();
@@ -409,7 +409,8 @@ export class RailLayer {
     return tooltipOf(railPieceText(piece, this.facts));
   }
 
-  private drawSignal(signal: SignalResponse, inError: boolean): void {
+  private drawSignal(signal: SignalResponse): void {
+    const inError = this.facts.signalErrors.has(signal.id);
     const text = railPieceText({ kind: 'signal', signal }, this.facts);
     L.marker(fromMetres(signal.at), {
       icon: signalIcon(

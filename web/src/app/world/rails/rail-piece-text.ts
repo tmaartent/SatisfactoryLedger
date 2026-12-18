@@ -37,13 +37,13 @@ const platformNames = {
 export function railPieceText(piece: RailPiece, facts: RailPieceFacts): RailPieceText {
   switch (piece.kind) {
     case 'track':
-      return described('Track', [
+      return text('Track', [
         `${metres(piece.track)} m long`,
         ...blockAndNetwork(piece.track, facts.looks),
       ]);
     case 'bufferStop': {
       const track = facts.tracks.find((track) => track.id === piece.stop.track);
-      return described(
+      return text(
         'Buffer stop',
         track
           ? [`Closes the end of a ${metres(track)} m track`, ...blockAndNetwork(track, facts.looks)]
@@ -54,18 +54,18 @@ export function railPieceText(piece: RailPiece, facts: RailPieceFacts): RailPiec
       const [status = null, ...errors] = (facts.signalErrors.get(piece.signal.id) ?? []).map(
         (error) => `${error}: see Rail design`,
       );
-      return described(
+      return text(
         signalNames[piece.signal.kind],
-        [...errors, ...(piece.signal.twoWay ? ['One of a two-way pair'] : [])],
+        [...(piece.signal.twoWay ? ['One of a two-way pair'] : []), ...errors],
         status,
       );
     }
     case 'station':
-      return described('Train station', [piece.station.name, platformRow(piece.station)]);
+      return text('Train station', [piece.station.name, platformRow(piece.station)]);
     case 'platform': {
       const { station, platform } = piece;
       const at = station.platforms.indexOf(platform) + 1;
-      return described(
+      return text(
         `${platformNames[platform.kind]} ${at} of ${station.platforms.length} of ${station.name}`,
         [
           ...(platform.turnedRound
@@ -76,7 +76,7 @@ export function railPieceText(piece: RailPiece, facts: RailPieceFacts): RailPiec
       );
     }
     case 'switch':
-      return described('Switch', [`Leads to ${piece.junction.tracks} tracks`]);
+      return text('Switch', [`Leads to ${piece.junction.tracks} tracks`]);
   }
 }
 
@@ -85,7 +85,7 @@ function platformRow(station: StationResponse): string {
   return kinds ? `Platforms in their row: ${kinds}` : 'No platforms';
 }
 
-function described(title: string, lines: string[], status: string | null = null): RailPieceText {
+function text(title: string, lines: string[], status: string | null = null): RailPieceText {
   return { title, status, lines };
 }
 

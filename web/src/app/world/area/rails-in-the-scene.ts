@@ -15,7 +15,7 @@ import { TrainStandingResponse } from '../../api/models/train-standing-response'
 import { Position } from '../../shared/display';
 import { loaded } from '../../shared/loaded';
 import { railAnalysis } from '../rails/rail-analysis';
-import { RailPieceFacts, railPieceText } from '../rails/rail-piece-text';
+import { RailPiece, RailPieceFacts, railPieceText } from '../rails/rail-piece-text';
 import { TrackLooks, trackKeyColours, trackLooks } from '../rails/track-looks';
 import { markerColours, signalColours } from '../rails/rail-layer';
 import { carColours, standingCars, sticksOutText } from '../rails/standing-train';
@@ -54,7 +54,7 @@ export interface RailKey {
   signalInError: string;
 }
 
-export interface RailPiece {
+export interface PickedRailPiece {
   title: string;
   status: string | null;
   lines: string[];
@@ -77,7 +77,7 @@ export interface RailsInTheScene {
   readonly trainReport: Signal<TrainReport | undefined>;
   readonly trainsFailed: Signal<string | null>;
   readonly chosenTrainRisk: Signal<TrainRiskDetails | null>;
-  readonly picked: Signal<RailPiece | null>;
+  readonly picked: Signal<PickedRailPiece | null>;
   readonly card: Signal<RiskCard | null>;
   pointAt(pointer: (Pick<Press, 'hits'> & ScreenPoint) | null): boolean;
   hitBy(press: Pick<Press, 'hits'>): RailHit | null;
@@ -256,7 +256,12 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
     picked: computed(() => {
       const piece = pickedPiece();
       return (
-        piece && described(piece, { ...inView(), looks: looks(), signalErrors: signalErrors() })
+        piece &&
+        described(piece, inView(), {
+          tracks: view.shapes()?.tracks ?? [],
+          looks: looks(),
+          signalErrors: signalErrors(),
+        })
       );
     }),
     hitBy: (press) => {
@@ -322,29 +327,33 @@ function pieceHit(hit: THREE.Intersection): PieceRef | null {
   return null;
 }
 
-function described(piece: PieceRef, facts: MapRails & RailPieceFacts): RailPiece | null {
-  const text = (found: Parameters<typeof railPieceText>[0]) => railPieceText(found, facts);
+function described(
+  piece: PieceRef,
+  rails: MapRails,
+  facts: RailPieceFacts,
+): PickedRailPiece | null {
+  const text = (found: RailPiece) => railPieceText(found, facts);
   switch (piece.kind) {
     case 'track': {
-      const track = facts.tracks.find((track) => track.id === piece.id);
+      const track = rails.tracks.find((track) => track.id === piece.id);
       return track ? { ...text({ kind: 'track', track }), buildable: null } : null;
     }
     case 'signal': {
-      const signal = facts.signals.find((signal) => signal.id === piece.id);
+      const signal = rails.signals.find((signal) => signal.id === piece.id);
       return signal ? { ...text({ kind: 'signal', signal }), buildable: null } : null;
     }
     case 'bufferStop': {
-      const stop = facts.bufferStops.find((stop) => stop.id === piece.id);
+      const stop = rails.bufferStops.find((stop) => stop.id === piece.id);
       return stop ? { ...text({ kind: 'bufferStop', stop }), buildable: null } : null;
     }
     case 'station': {
-      const station = facts.stations.find((station) => station.id === piece.id);
+      const station = rails.stations.find((station) => station.id === piece.id);
       return station
         ? { ...text({ kind: 'station', station }), buildable: buildableOf(station) }
         : null;
     }
     case 'platform': {
-      const station = facts.stations.find((station) =>
+      const station = rails.stations.find((station) =>
         station.platforms.some((platform) => platform.id === piece.id),
       );
       const platform = station?.platforms.find((platform) => platform.id === piece.id);
@@ -358,7 +367,7 @@ function described(piece: PieceRef, facts: MapRails & RailPieceFacts): RailPiece
 function buildableOf(pressed: {
   id: string;
   building: RailBuildingResponse | null;
-}): RailPiece['buildable'] {
+}): PickedRailPiece['buildable'] {
   return { id: pressed.id, className: pressed.building?.className ?? null };
 }
 
