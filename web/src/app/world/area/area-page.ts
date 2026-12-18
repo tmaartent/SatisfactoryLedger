@@ -22,7 +22,6 @@ import { MatSliderModule } from '@angular/material/slider';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 import { Api } from '../../api/api';
 import { analyseSnapshot } from '../../api/fn/world/analyse-snapshot';
@@ -38,7 +37,7 @@ import { MachineFinding } from '../../api/models/machine-finding';
 import { MapConveyor } from '../../api/models/map-conveyor';
 import { PipeFlowFinding } from '../../api/models/pipe-flow-finding';
 import { CatalogNames } from '../../shared/catalog-names';
-import { megawatts, percent, perMinute, Position, positionInMetres } from '../../shared/display';
+import { megawatts, percent, perMinute, positionInMetres } from '../../shared/display';
 import { problemMessage, whenAnalysed } from '../../shared/problem';
 import { LimitFacts, LimitParts, limitParts } from '../limit-text';
 import {
@@ -52,19 +51,14 @@ import {
   statusLabels,
   MachineStatus,
 } from '../map/map-model';
-import { boxGeometry, tubeGeometry } from './box-geometry';
+import { tubeGeometry } from './box-geometry';
 import {
   Area,
   areaAround,
   buildingBoxes,
-  curveInArea,
   inArea,
-  middleOf,
   attachmentArrows,
   sampleCurve3d,
-  toScene,
-  tubeColour,
-  UnconnectedToFactoryOpacity,
 } from './area-model';
 import { disposeGeometry, ScreenPoint, Stage } from '../stage/stage';
 import { PipeDesignTab } from '../design-risks/pipe-design-tab';
@@ -74,14 +68,13 @@ import { TrainsTab } from '../rails/trains-tab';
 import { DesignRiskCount } from '../findings-summary';
 import { SidebarTab } from '../../sidebar/sidebar-tab';
 import { SidebarTabs } from '../../sidebar/sidebar-tabs';
-import { framingDistance, pointsToFrame } from './framing';
+import { framingDistance } from './framing';
 import { coveredBySidebar } from '../map/visible-part';
 import { Explainer } from '../explain/explainer';
 import { FactoryDeletion } from '../factory-deletion';
 import { FactoryDraft, ownDraftOrThePages } from '../factory-draft';
 import { factoriesInArea, factoriesOf, machineOwners, OutlinedFactory } from './factory-outlines';
-import { handoverPoint } from './factory-preview';
-import { pieceAt, pieceStarts } from './merged-pieces';
+import { AreaBuilding, areaInTheScene } from './area-in-the-scene';
 import { pipeRisksInTheScene } from './pipe-risks-in-the-scene';
 import { railsInTheScene } from './rails-in-the-scene';
 import { choiceFrom } from './see-in-3d';
@@ -99,22 +92,7 @@ import {
 import { GameIcon } from '../../shared/game-icon';
 import { loaded } from '../../shared/loaded';
 
-interface AreaBuilding {
-  id: string;
-  className: string;
-  kind: 'machine' | 'provider' | 'logistics' | 'consumer';
-  position: Position;
-  yaw: number;
-  recipe?: string | null;
-  inputContents?: Record<string, number> | null;
-  outputContents?: Record<string, number> | null;
-  contents?: Record<string, number> | null;
-  isGenerator?: boolean;
-}
-
 const factoryViewMarginCentimetres = 1500;
-
-const AreaMinimumAcrossMetres = 20;
 
 const FocusedPartMinimumAcrossMetres = 45;
 
@@ -304,16 +282,6 @@ export class AreaPage {
     return owner ? factoriesOf(owner) : [];
   });
 
-  protected readonly heights = computed(() => {
-    const zs = this.buildings().map((b) => b.position.z / 100);
-    return zs.length
-      ? { low: Math.floor(Math.min(...zs)), high: Math.ceil(Math.max(...zs)) }
-      : { low: 0, high: 0 };
-  });
-  protected readonly cutOff = signal<number | null>(null);
-
-  private readonly owned = computed(() => new Set(loaded(this.draft.preview)?.logistics ?? []));
-  private readonly previewLayer = new THREE.Group();
   private readonly selectionLayer = new THREE.Group();
   protected readonly dragBox = signal<ScreenRect | null>(null);
   protected readonly boxing = signal(false);
@@ -328,19 +296,20 @@ export class AreaPage {
   private readonly element = viewChild.required<ElementRef<HTMLElement>>('stage');
   private stage?: Stage;
   private sidebarResizing?: ResizeObserver;
-  private readonly content = new THREE.Group();
-  private readonly materials = new Map<string, THREE.MeshLambertMaterial>();
-  private readonly clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), Infinity);
-  private readonly bounds = [
-    new THREE.Vector3(1, 0, 0),
-    new THREE.Vector3(-1, 0, 0),
-    new THREE.Vector3(0, 1, 0),
-    new THREE.Vector3(0, -1, 0),
-    new THREE.Vector3(0, 0, 1),
-    new THREE.Vector3(0, 0, -1),
-  ].map((normal) => new THREE.Plane(normal, Infinity));
-  private readonly clips = [this.clip, ...this.bounds];
-  private readonly framed = signal(false);
+  protected readonly inTheScene = areaInTheScene({
+    world: () => loaded(this.world),
+    area: this.area,
+    buildings: this.buildings,
+    findings: this.findings,
+    owners: this.owners,
+    connected: this.connected,
+    bottlenecks: () => new Set(this.bottlenecks().keys()),
+    glowing: this.glowing,
+    chosen: this.draft.chosen,
+    preview: () => loaded(this.draft.preview),
+    frame: (box, minimumAcross) => this.stage && this.frameBox(this.stage, box, minimumAcross),
+    railBounds: () => this.rails.bounds(),
+  });
   protected readonly pipeRisks = pipeRisksInTheScene({
     snapshot: () => ({ id: this.id() }),
     world: this.world,
@@ -349,7 +318,7 @@ export class AreaPage {
     buildings: this.buildings,
     openTab: () => this.sidebar.current()?.key,
     defining: this.draft.defining,
-    areaFramed: this.framed,
+    areaFramed: this.inTheScene.framed,
     frame: (box) => this.stage && this.frameBox(this.stage, box, FocusedPartMinimumAcrossMetres),
   });
   readonly designRiskCount = computed<DesignRiskCount | null>(() =>
@@ -363,9 +332,9 @@ export class AreaPage {
     factoryView: () => this.factory() !== undefined,
     openTab: () => this.sidebar.current()?.key,
     frame: (box) => this.stage && this.frameBox(this.stage, box, FocusedPartMinimumAcrossMetres),
-    areaFramed: this.framed,
+    areaFramed: this.inTheScene.framed,
     defining: this.draft.defining,
-    clips: this.clips,
+    clips: this.inTheScene.clips,
   });
 
   constructor() {
@@ -394,11 +363,6 @@ export class AreaPage {
     this.sidebar.closeWhereItCovers();
     inject(DestroyRef).onDestroy(() => this.stop());
 
-    effect(() => this.draw());
-    effect(() => this.applyCutOff(this.cutOff()));
-    effect(() => this.paint(this.glowing(), this.draft.chosen(), this.owned()));
-
-    effect(() => this.drawPreview());
     effect(() => this.drawSelectedConveyor());
     effect(() => this.drawAttachmentArrows());
   }
@@ -410,12 +374,10 @@ export class AreaPage {
       if (framed || !world) return;
       const conveyor = world.conveyors.find((found) => found.id === id) ?? null;
       untracked(() => this.selectedConveyor.set(conveyor));
-      if (!conveyor || !this.framed() || !this.stage) return;
+      if (!conveyor || !this.inTheScene.framed() || !this.stage) return;
       framed = true;
-      const area = this.area();
-      const middle = middleOf(area);
       const bounds = new THREE.Box3().setFromPoints(
-        sampleCurve3d(conveyor.curve).map((p) => new THREE.Vector3(...toScene(p, middle))),
+        sampleCurve3d(conveyor.curve).map((p) => this.inTheScene.at(p)),
       );
       this.frameBox(this.stage, bounds, FocusedPartMinimumAcrossMetres);
     });
@@ -446,7 +408,7 @@ export class AreaPage {
   protected useBox(mode: 'add' | 'remove'): void {
     const box = this.drawnBox();
     if (!box || !this.stage) return;
-    this.draft.box(inBox(this.machinesOnScreen(this.stage), box), mode);
+    this.draft.box(inBox(this.inTheScene.machinesOnScreen(), box), mode);
     this.letGoOfBox();
     this.sidebar.show('info');
   }
@@ -486,9 +448,8 @@ export class AreaPage {
     this.stage = new Stage(element, { far: 20000, canvasFirst: true, clipping: true });
     const sun = new THREE.DirectionalLight(0xffffff, 1.6);
     sun.position.set(60, 140, 90);
+    this.inTheScene.attach(this.stage);
     this.stage.scene.add(
-      this.content,
-      this.previewLayer,
       this.selectionLayer,
       new THREE.HemisphereLight(0xffffff, 0x445566, 2.2),
       sun,
@@ -499,7 +460,6 @@ export class AreaPage {
     this.listenForHover(this.stage);
     this.listenForBoxes(this.stage, element);
     this.followTheSidebar(this.stage, element);
-    this.draw();
     this.drawAttachmentArrows();
   }
 
@@ -513,187 +473,24 @@ export class AreaPage {
   private stop(): void {
     this.sidebarResizing?.disconnect();
     this.stage?.dispose();
-    this.content.traverse(disposeGeometry);
-    this.materials.forEach((material) => material.dispose());
-    this.outlineMaterials.forEach((material) => material.dispose());
+    this.inTheScene.dispose();
     this.pipeRisks.dispose();
     this.rails.dispose();
-  }
-
-  private readonly outlineMaterials = new Map<string, THREE.LineBasicMaterial>();
-
-  private outlineMaterial(colour: string, faded: boolean): THREE.LineBasicMaterial {
-    const key = `${colour}${faded ? ':faded' : ''}`;
-    let material = this.outlineMaterials.get(key);
-    if (!material) {
-      material = new THREE.LineBasicMaterial({
-        color: colour,
-        transparent: faded,
-        opacity: faded ? UnconnectedToFactoryOpacity : 1,
-      });
-      this.outlineMaterials.set(key, material);
-    }
-    return material;
-  }
-
-  private material(colour: string, clipped = false, faded = false): THREE.MeshLambertMaterial {
-    const key = `${colour}${clipped ? ':clipped' : ''}${faded ? ':faded' : ''}`;
-    let material = this.materials.get(key);
-    if (!material) {
-      material = new THREE.MeshLambertMaterial({
-        color: colour,
-        side: THREE.DoubleSide,
-        clippingPlanes: clipped ? this.clips : [],
-      });
-      if (faded)
-        Object.assign(material, {
-          transparent: true,
-          opacity: UnconnectedToFactoryOpacity,
-          depthWrite: false,
-        });
-      this.materials.set(key, material);
-    }
-    return material;
-  }
-
-  private draw(): void {
-    const world = loaded(this.world);
-    const buildings = this.buildings();
-    const findings = this.findings();
-    const owners = this.owners();
-    const connected = this.connected();
-    const faded = (id: string) => connected !== null && !connected.has(id);
-    const stage = this.stage;
-    if (!stage || !world) return;
-
-    this.content.clear();
-    const area = this.area();
-    const middle = middleOf(area);
-    this.clipToArea(area, middle);
-    const footprints = new Map(
-      world.footprints.map((footprint): [string, FootprintDocument] => [footprint.id, footprint]),
-    );
-    const at = (p: Position) => new THREE.Vector3(...toScene(p, middle));
-
-    for (const building of buildings) {
-      const finding = findings.get(building.id);
-      const colour = finding
-        ? statusColours[finding.limit]
-        : building.kind === 'machine'
-          ? statusColours.unknown
-          : building.kind === 'consumer'
-            ? '#ab47bc'
-            : '#78909c';
-      const boxes = buildingBoxes(building, footprints);
-      const geometry = mergeGeometries(boxes.map((box) => boxGeometry(box, at)));
-      const material = this.material(colour, false, faded(building.id));
-      const mesh = new THREE.Mesh(geometry, material);
-      const top = Math.max(...boxes.flat().map((corner) => corner.z)) / 100;
-      mesh.userData = { building, material, z: building.position.z / 100, top };
-      const owner = owners.get(building.id)?.owner;
-      if (owner)
-        mesh.add(
-          new THREE.LineSegments(
-            new THREE.EdgesGeometry(geometry),
-            this.outlineMaterial(owner.colour, faded(building.id)),
-          ),
-        );
-      this.content.add(mesh);
-    }
-
-    const bottleneckIds = new Set(this.bottlenecks().keys());
-    const tubes = new Map<
-      string,
-      { conveyors: MapConveyor[]; geometries: THREE.BufferGeometry[] }
-    >();
-    for (const conveyor of world.conveyors) {
-      if (conveyor.curve.length < 2 || !curveInArea(conveyor.curve, area)) continue;
-      const base = Math.floor(Math.min(...sampleCurve3d(conveyor.curve).map((p) => p.z)) / 100);
-      const key = `${tubeColour(conveyor, bottleneckIds)}:${base}:${faded(conveyor.id)}`;
-      const group = tubes.get(key) ?? { conveyors: [], geometries: [] };
-      group.conveyors.push(conveyor);
-      group.geometries.push(tubeGeometry(conveyor, at, 0));
-      tubes.set(key, group);
-    }
-    for (const [key, { conveyors, geometries }] of tubes) {
-      const [colour, base, fade] = key.split(':');
-      const mesh = new THREE.Mesh(
-        mergeGeometries(geometries),
-        this.material(colour, true, fade === 'true'),
-      );
-      const starts = pieceStarts(geometries.map((geometry) => geometry.index!.count / 3));
-      mesh.userData = { z: Number(base), conveyors, starts };
-      this.content.add(mesh);
-    }
-
-    if (!untracked(this.framed)) this.framed.set(this.frame(stage, world.conveyors, area, at));
-
-    untracked(() => {
-      this.applyCutOff(this.cutOff());
-      this.paint(this.glowing(), this.draft.chosen(), this.owned());
-    });
-  }
-
-  private drawPreview(): void {
-    const preview = loaded(this.draft.preview);
-    const world = loaded(this.world);
-    this.previewLayer.clear();
-    if (!preview || !world) return;
-
-    const area = this.area();
-    const middle = middleOf(area);
-    const at = (p: Position) => new THREE.Vector3(...toScene(p, middle));
-    const owned = new Set(preview.logistics);
-    const tubes: THREE.BufferGeometry[] = [];
-    for (const conveyor of world.conveyors) {
-      if (
-        !owned.has(conveyor.id) ||
-        conveyor.curve.length < 2 ||
-        !curveInArea(conveyor.curve, area)
-      )
-        continue;
-      tubes.push(tubeGeometry(conveyor, at, 0.1));
-    }
-    if (tubes.length > 0)
-      this.previewLayer.add(new THREE.Mesh(mergeGeometries(tubes), this.ownedMaterial));
-
-    const conveyors = new Map(world.conveyors.map((conveyor) => [conveyor.id, conveyor]));
-    const positions = new Map(this.buildings().map((building) => [building.id, building.position]));
-    const lines = [
-      [preview.outputs, 'output', this.outputMarker],
-      [preview.inputs, 'input', this.inputMarker],
-    ] as const;
-    for (const [connections, direction, material] of lines) {
-      for (const connection of connections) {
-        const point = handoverPoint(
-          connection,
-          direction,
-          (id) => conveyors.get(id),
-          (id) => positions.get(id),
-        );
-        if (!point || !inArea(point, area)) continue;
-        const marker = new THREE.Mesh(this.markerGeometry, material);
-        marker.position.copy(at(point));
-        this.previewLayer.add(marker);
-      }
-    }
   }
 
   private drawAttachmentArrows(): void {
     const building = this.selected();
     const world = loaded(this.world);
-    const area = this.area();
     const defining = this.draft.defining();
     if (!this.stage) return;
     if (defining || !world || !building?.className.startsWith('Build_ConveyorAttachment')) {
       this.stage.showArrows([]);
       return;
     }
-    const middle = middleOf(area);
     this.stage.showArrows(
       attachmentArrows(building.position, world.conveyors).map((arrow) => ({
         ...arrow,
-        at: new THREE.Vector3(...toScene(arrow.at, middle)),
+        at: this.inTheScene.at(arrow.at),
       })),
     );
   }
@@ -704,55 +501,12 @@ export class AreaPage {
     this.selectionLayer.traverse(disposeGeometry);
     this.selectionLayer.clear();
     if (!conveyor || defining || conveyor.curve.length < 2) return;
-    const area = this.area();
-    const middle = middleOf(area);
-    const at = (p: Position) => new THREE.Vector3(...toScene(p, middle));
     this.selectionLayer.add(
-      new THREE.Mesh(tubeGeometry(conveyor, at, 0.15), this.highlightTubeMaterial),
+      new THREE.Mesh(
+        tubeGeometry(conveyor, (p) => this.inTheScene.at(p), 0.15),
+        this.highlightTubeMaterial,
+      ),
     );
-  }
-
-  private applyCutOff(limit: number | null): void {
-    let roof = -Infinity;
-    for (const object of this.content.children) {
-      object.visible = limit === null || object.userData['z'] <= limit;
-      if (object.visible && object.userData['building'])
-        roof = Math.max(roof, object.userData['top']);
-    }
-    this.clip.constant = limit === null ? Infinity : roof;
-  }
-
-  private clipToArea(area: Area, middle: { x: number; y: number }): void {
-    if (area.z0 === undefined || area.z1 === undefined) {
-      this.bounds.forEach((plane) => (plane.constant = Infinity));
-      return;
-    }
-    const [west, floor, north] = toScene({ x: area.x0, y: area.y0, z: area.z0 }, middle);
-    const [east, roof, south] = toScene({ x: area.x1, y: area.y1, z: area.z1 }, middle);
-    [-west, east, -floor, roof, -north, south].forEach(
-      (constant, i) => (this.bounds[i].constant = constant),
-    );
-  }
-
-  private frame(
-    stage: Stage,
-    conveyors: MapConveyor[],
-    area: Area,
-    at: (p: Position) => THREE.Vector3,
-  ): boolean {
-    const bounds = new THREE.Box3();
-    for (const object of this.content.children)
-      if (object.userData['building']) bounds.expandByObject(object);
-    if (bounds.isEmpty())
-      for (const point of pointsToFrame(
-        conveyors.map((conveyor) => conveyor.curve),
-        area,
-      ))
-        bounds.expandByPoint(at(point));
-    if (bounds.isEmpty()) bounds.copy(this.rails.bounds());
-    if (bounds.isEmpty()) return false;
-    this.frameBox(stage, bounds, AreaMinimumAcrossMetres);
-    return true;
   }
 
   private frameBox(stage: Stage, box: THREE.Box3, minimumAcross: number): void {
@@ -796,18 +550,9 @@ export class AreaPage {
   private listenForClicks(stage: Stage): void {
     stage.onPress((press) => {
       if (press.pointerType !== 'mouse' && this.rails.pointAt(press)) return;
-      const shown = this.content.children.filter(
-        (o) => o.visible && (o.userData['building'] || o.userData['conveyors']),
-      );
-      const hit = press
-        .hits(shown)
-        .find(
-          (h) =>
-            !h.object.userData['conveyors'] ||
-            this.clips.every((plane) => plane.distanceToPoint(h.point) >= 0),
-        );
+      const hit = this.inTheScene.hitBy(press);
       const rail = this.rails.hitBy(press);
-      if (rail && (!hit || rail.metresFromCamera < hit.distance)) {
+      if (rail && (!hit || rail.metresFromCamera < hit.metresFromCamera)) {
         this.selected.set(null);
         this.selectedConveyor.set(null);
         rail.pick();
@@ -815,14 +560,9 @@ export class AreaPage {
         return;
       }
       this.rails.letGo();
-      const building: AreaBuilding | null = hit?.object.userData['building'] ?? null;
-      const conveyors: MapConveyor[] | undefined = hit?.object.userData['conveyors'];
+      const building = hit?.building ?? null;
       this.selected.set(building);
-      this.selectedConveyor.set(
-        conveyors && hit?.faceIndex != null
-          ? conveyors[pieceAt(hit.object.userData['starts'], hit.faceIndex)]
-          : null,
-      );
+      this.selectedConveyor.set(hit?.conveyor ?? null);
       if ((building || this.selectedConveyor()) && !this.riskTabOpen()) this.sidebar.show('info');
       if (choosableAsFactoryMachine(building)) this.draft.choose(building.id);
     });
@@ -870,7 +610,7 @@ export class AreaPage {
       this.dragBox.set(null);
       stage.orbiting = true;
       element.releasePointerCapture(event.pointerId);
-      this.draft.box(inBox(this.machinesOnScreen(stage), box), mode);
+      this.draft.box(inBox(this.inTheScene.machinesOnScreen(), box), mode);
     };
     element.addEventListener('pointerup', letGo);
     element.addEventListener('pointercancel', letGo);
@@ -899,78 +639,11 @@ export class AreaPage {
     };
   }
 
-  private machinesOnScreen(stage: Stage): (ScreenPoint & { id: string })[] {
-    return this.content.children
-      .filter((o) => {
-        const building: AreaBuilding | undefined = o.userData['building'];
-        return o.visible && choosableAsFactoryMachine(building);
-      })
-      .flatMap((o) => {
-        if (!(o instanceof THREE.Mesh)) return [];
-        const geometry = o.geometry;
-        if (!geometry.boundingBox) geometry.computeBoundingBox();
-        const at = stage.onScreen(geometry.boundingBox!.getCenter(new THREE.Vector3()));
-        const building: AreaBuilding = o.userData['building'];
-        return at ? [{ id: building.id, ...at }] : [];
-      });
-  }
-
-  private readonly highlightMaterial = new THREE.MeshLambertMaterial({
-    color: '#ffffff',
-    emissive: '#ffd54f',
-    emissiveIntensity: 0.6,
-    side: THREE.DoubleSide,
-  });
   private readonly highlightTubeMaterial = new THREE.MeshLambertMaterial({
     color: '#ffffff',
     emissive: '#ffd54f',
     emissiveIntensity: 0.6,
     side: THREE.DoubleSide,
-    clippingPlanes: this.clips,
+    clippingPlanes: this.inTheScene.clips,
   });
-  private readonly chosenMaterial = new THREE.MeshLambertMaterial({
-    color: '#42a5f5',
-    emissive: '#1565c0',
-    emissiveIntensity: 0.5,
-    side: THREE.DoubleSide,
-  });
-  private readonly ownedMaterial = new THREE.MeshLambertMaterial({
-    color: '#26a69a',
-    emissive: '#00695c',
-    emissiveIntensity: 0.5,
-    side: THREE.DoubleSide,
-    clippingPlanes: this.clips,
-  });
-  private readonly outputMarker = new THREE.MeshLambertMaterial({
-    color: '#66bb6a',
-    emissive: '#2e7d32',
-    emissiveIntensity: 0.6,
-    clippingPlanes: this.clips,
-  });
-  private readonly inputMarker = new THREE.MeshLambertMaterial({
-    color: '#ffa726',
-    emissive: '#e65100',
-    emissiveIntensity: 0.6,
-    clippingPlanes: this.clips,
-  });
-  private readonly markerGeometry = new THREE.SphereGeometry(1.2, 12, 8);
-
-  private paint(
-    selectedId: string | null,
-    chosen: ReadonlySet<string>,
-    owned: ReadonlySet<string>,
-  ): void {
-    for (const object of this.content.children) {
-      const building: AreaBuilding | undefined = object.userData['building'];
-      if (!building || !(object instanceof THREE.Mesh)) continue;
-      object.material =
-        building.id === selectedId
-          ? this.highlightMaterial
-          : chosen.has(building.id)
-            ? this.chosenMaterial
-            : owned.has(building.id)
-              ? this.ownedMaterial
-              : object.userData['material'];
-    }
-  }
 }

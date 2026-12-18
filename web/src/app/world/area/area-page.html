@@ -150,14 +150,21 @@
       }
     </span>
   </div>
-  @if (heights().high > heights().low) {
+  @if (inTheScene.heights().high > inTheScene.heights().low) {
     <label class="cut">
-      <span>Show up to {{ cutOff() ?? heights().high }} m</span>
-      <mat-slider [min]="heights().low" [max]="heights().high" step="1" discrete>
+      <span>Show up to {{ inTheScene.cutOff() ?? inTheScene.heights().high }} m</span>
+      <mat-slider
+        [min]="inTheScene.heights().low"
+        [max]="inTheScene.heights().high"
+        step="1"
+        discrete
+      >
         <input
           matSliderThumb
-          [value]="cutOff() ?? heights().high"
-          (valueChange)="cutOff.set($event === heights().high ? null : $event)"
+          [value]="inTheScene.cutOff() ?? inTheScene.heights().high"
+          (valueChange)="
+            inTheScene.cutOff.set($event === inTheScene.heights().high ? null : $event)
+          "
           aria-label="Height cut-off in metres"
         />
       </mat-slider>
