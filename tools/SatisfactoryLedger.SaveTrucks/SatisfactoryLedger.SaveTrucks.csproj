@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Prints what a save holds of truck stations and vehicles, so a test world can be checked against the
+       game: a tool, not part of the app. Run it through scripts/agent/save-trucks.sh, or without arguments for help. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Read-only, as the app's adapter reads it: the library can't write a save (ADR-0013). -->
+    <ProjectReference Include="..\..\external\SatisfactorySaveNet\SatisfactorySaveNet\SatisfactorySaveNet.csproj" />
+  </ItemGroup>
+
+</Project>
