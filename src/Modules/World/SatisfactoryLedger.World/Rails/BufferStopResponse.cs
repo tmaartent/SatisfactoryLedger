@@ -1,3 +1,3 @@
 namespace SatisfactoryLedger.World.Rails;
 
-internal sealed record BufferStopResponse(string Id, TrackPosition At, TrackPosition Towards);
+internal sealed record BufferStopResponse(string Id, string Track, TrackPosition At, TrackPosition Towards);

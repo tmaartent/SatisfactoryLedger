@@ -21,7 +21,7 @@ internal static class RailShapesToMap
                     [.. track.Curve.Select(point => new TrackCurvePoint(RailsResultToResponse.PositionOf(point.Location), RailsResultToResponse.PositionOf(point.ArriveTangent), RailsResultToResponse.PositionOf(point.LeaveTangent)))])),
             ],
             [.. shapes.Signals.Select(signal => new SignalResponse(signal.Id, signal.Kind.As<SignalKind>(), signal.TwoWay, RailsResultToResponse.PositionOf(signal.At), RailsResultToResponse.PositionOf(signal.Towards)))],
-            [.. shapes.BufferStops.Select(stop => new BufferStopResponse(stop.Id, RailsResultToResponse.PositionOf(stop.At), RailsResultToResponse.PositionOf(stop.Towards)))],
+            [.. shapes.BufferStops.Select(stop => new BufferStopResponse(stop.Id, stop.Track, RailsResultToResponse.PositionOf(stop.At), RailsResultToResponse.PositionOf(stop.Towards)))],
             [
                 .. shapes.Stations.Select(station => new StationResponse(
                     station.Id,

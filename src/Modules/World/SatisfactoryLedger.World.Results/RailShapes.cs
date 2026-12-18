@@ -69,8 +69,8 @@ public sealed record RailShapes(
             ],
             [
                 .. layout.BufferStops
-                    .Select(stop => (stop.Id, Place: layout.PlaceOf(stop.End)))
-                    .Select(stop => new BufferStopResult(stop.Id.Id, Answered(stop.Place.At), Answered(stop.Place.Outward, DecimalsOfAHeading))),
+                    .Select(stop => (stop.Id, stop.End.Track, Place: layout.PlaceOf(stop.End)))
+                    .Select(stop => new BufferStopResult(stop.Id.Id, stop.Track.Id, Answered(stop.Place.At), Answered(stop.Place.Outward, DecimalsOfAHeading))),
             ]);
     }
 
