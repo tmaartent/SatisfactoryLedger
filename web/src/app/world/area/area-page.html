@@ -262,7 +262,7 @@
       </section>
     }
     @if (draft.defining()) {
-    } @else if (selected(); as building) {
+    } @else if (inTheScene.selected(); as building) {
       <h2>
         <app-game-icon [of]="building.className" [size]="48" />{{
           names.building(building.className)
@@ -360,7 +360,7 @@
           >Show on the map</a
         >
       }
-    } @else if (selectedConveyor(); as conveyor) {
+    } @else if (inTheScene.selectedConveyor(); as conveyor) {
       <h2>
         <app-game-icon [of]="conveyor.className" [size]="48" />{{
           names.building(conveyor.className)

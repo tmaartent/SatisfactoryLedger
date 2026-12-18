@@ -25,6 +25,7 @@ import { MachineOwner } from './factory-outlines';
 import { handoverPoint } from './factory-preview';
 import { pointsToFrame } from './framing';
 import { pieceAt, pieceStarts } from './merged-pieces';
+import { RailsInTheScene } from './rails-in-the-scene';
 import { choosableAsFactoryMachine } from './selection';
 
 export interface AreaBuilding {
@@ -40,7 +41,7 @@ export interface AreaBuilding {
   isGenerator?: boolean;
 }
 
-export interface AreaHit {
+interface AreaHit {
   building: AreaBuilding | null;
   conveyor: MapConveyor | null;
   metresFromCamera: number;
@@ -51,9 +52,12 @@ export interface AreaInTheScene {
   readonly framed: Signal<boolean>;
   readonly heights: Signal<{ low: number; high: number }>;
   readonly cutOff: WritableSignal<number | null>;
+  readonly selected: Signal<AreaBuilding | null>;
+  readonly selectedConveyor: Signal<MapConveyor | null>;
   at(position: Position): THREE.Vector3;
   machinesOnScreen(): (ScreenPoint & { id: string })[];
-  hitBy(press: Pick<Press, 'hits'>): AreaHit | null;
+  press(press: Pick<Press, 'hits' | 'pointerType' | 'x' | 'y'>): boolean;
+  select(conveyorId: string): void;
   attach(stage: Pick<Stage, 'scene' | 'onScreen'>): void;
   dispose(): void;
 }
@@ -66,20 +70,25 @@ export interface AreaView {
   owners: () => ReadonlyMap<string, MachineOwner>;
   connected: () => ReadonlySet<string> | null;
   bottlenecks: () => ReadonlySet<string>;
-  glowing: () => string | null;
+  defining: () => boolean;
   chosen: () => ReadonlySet<string>;
   preview: () => FactoryPreview | undefined;
   frame: (box: THREE.Box3, minimumAcross: number) => void;
-  railBounds: () => THREE.Box3;
+  rails: () => Pick<RailsInTheScene, 'bounds' | 'hitBy' | 'letGo' | 'pointAt'>;
 }
 
 const AreaMinimumAcrossMetres = 20;
+
+export const FocusedPartMinimumAcrossMetres = 45;
 
 export function areaInTheScene(view: AreaView): AreaInTheScene {
   const drawing = new AreaDrawing();
   const framed = signal(false);
   const cutOff = signal<number | null>(null);
   const owned = computed(() => new Set(view.preview()?.logistics ?? []));
+  const selected = signal<AreaBuilding | null>(null);
+  const selectedConveyor = signal<MapConveyor | null>(null);
+  const glowing = computed(() => (view.defining() ? null : (selected()?.id ?? null)));
   let stage: Pick<Stage, 'scene' | 'onScreen'> | undefined;
 
   const draw = () => {
@@ -100,7 +109,7 @@ export function areaInTheScene(view: AreaView): AreaInTheScene {
     if (!untracked(framed)) framed.set(frameTheArea(world.conveyors, area));
     untracked(() => {
       drawing.cutOff(cutOff());
-      drawing.paint(view.glowing(), view.chosen(), owned());
+      drawing.paint(glowing(), view.chosen(), owned());
     });
   };
 
@@ -112,7 +121,7 @@ export function areaInTheScene(view: AreaView): AreaInTheScene {
         area,
       ))
         bounds.expandByPoint(at(area, point));
-    if (bounds.isEmpty()) bounds.copy(view.railBounds());
+    if (bounds.isEmpty()) bounds.copy(view.rails().bounds());
     if (bounds.isEmpty()) return false;
     view.frame(bounds, AreaMinimumAcrossMetres);
     return true;
@@ -120,7 +129,29 @@ export function areaInTheScene(view: AreaView): AreaInTheScene {
 
   effect(draw);
   effect(() => drawing.cutOff(cutOff()));
-  effect(() => drawing.paint(view.glowing(), view.chosen(), owned()));
+  effect(() => drawing.paint(glowing(), view.chosen(), owned()));
+  effect(() => {
+    const conveyor = selectedConveyor();
+    const area = view.area();
+    drawing.drawSelected(view.defining() ? null : conveyor, area);
+  });
+  const named = signal<string | null>(null);
+  effect(() => {
+    const id = named();
+    const world = view.world();
+    if (!id || !world) return;
+    const conveyor = world.conveyors.find((found) => found.id === id) ?? null;
+    untracked(() => selectedConveyor.set(conveyor));
+    if (!conveyor || !framed()) return;
+    const area = view.area();
+    const bounds = new THREE.Box3().setFromPoints(
+      sampleCurve3d(conveyor.curve).map((p) => at(area, p)),
+    );
+    untracked(() => {
+      view.frame(bounds, FocusedPartMinimumAcrossMetres);
+      named.set(null);
+    });
+  });
   effect(() => {
     const preview = view.preview();
     const world = view.world();
@@ -137,12 +168,30 @@ export function areaInTheScene(view: AreaView): AreaInTheScene {
         : { low: 0, high: 0 };
     }),
     cutOff,
+    selected,
+    selectedConveyor,
     at: (position) => at(view.area(), position),
     machinesOnScreen: () => (stage ? drawing.machinesOnScreen(stage) : []),
-    hitBy: (press) => drawing.hitBy(press),
+    press: (press) => {
+      const rails = view.rails();
+      if (press.pointerType !== 'mouse' && rails.pointAt(press)) return false;
+      const hit = drawing.hitBy(press);
+      const rail = rails.hitBy(press);
+      if (rail && (!hit || rail.metresFromCamera < hit.metresFromCamera)) {
+        selected.set(null);
+        selectedConveyor.set(null);
+        rail.pick();
+        return true;
+      }
+      rails.letGo();
+      selected.set(hit?.building ?? null);
+      selectedConveyor.set(hit?.conveyor ?? null);
+      return hit !== null && (hit.building !== null || hit.conveyor !== null);
+    },
+    select: (conveyorId) => named.set(conveyorId),
     attach: (target) => {
       stage = target;
-      target.scene.add(drawing.content, drawing.previewLayer);
+      target.scene.add(drawing.content, drawing.previewLayer, drawing.selectionLayer);
       untracked(draw);
     },
     dispose: () => drawing.dispose(),
@@ -163,6 +212,7 @@ interface Looks {
 class AreaDrawing {
   readonly content = Object.assign(new THREE.Group(), { name: 'area' });
   readonly previewLayer = Object.assign(new THREE.Group(), { name: 'factory-preview' });
+  readonly selectionLayer = Object.assign(new THREE.Group(), { name: 'selected-conveyor' });
   private readonly clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), Infinity);
   private readonly bounds = [
     new THREE.Vector3(1, 0, 0),
@@ -180,6 +230,13 @@ class AreaDrawing {
     emissive: '#ffd54f',
     emissiveIntensity: 0.6,
     side: THREE.DoubleSide,
+  });
+  private readonly highlightTubeMaterial = new THREE.MeshLambertMaterial({
+    color: '#ffffff',
+    emissive: '#ffd54f',
+    emissiveIntensity: 0.6,
+    side: THREE.DoubleSide,
+    clippingPlanes: this.clips,
   });
   private readonly chosenMaterial = new THREE.MeshLambertMaterial({
     color: '#42a5f5',
@@ -313,6 +370,17 @@ class AreaDrawing {
         this.previewLayer.add(marker);
       }
     }
+  }
+
+  drawSelected(conveyor: MapConveyor | null, area: Area): void {
+    this.selectionLayer.traverse(disposeGeometry);
+    this.selectionLayer.clear();
+    if (!conveyor || conveyor.curve.length < 2) return;
+    const middle = middleOf(area);
+    const at = (p: Position) => new THREE.Vector3(...toScene(p, middle));
+    this.selectionLayer.add(
+      new THREE.Mesh(tubeGeometry(conveyor, at, 0.15), this.highlightTubeMaterial),
+    );
   }
 
   cutOff(limit: number | null): void {

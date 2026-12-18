@@ -34,7 +34,6 @@ import { DronePortFinding } from '../../api/models/drone-port-finding';
 import { GeneratorFinding } from '../../api/models/generator-finding';
 import { MapHeadLift } from '../../api/models/map-head-lift';
 import { MachineFinding } from '../../api/models/machine-finding';
-import { MapConveyor } from '../../api/models/map-conveyor';
 import { PipeFlowFinding } from '../../api/models/pipe-flow-finding';
 import { CatalogNames } from '../../shared/catalog-names';
 import { megawatts, percent, perMinute, positionInMetres } from '../../shared/display';
@@ -51,16 +50,8 @@ import {
   statusLabels,
   MachineStatus,
 } from '../map/map-model';
-import { tubeGeometry } from './box-geometry';
-import {
-  Area,
-  areaAround,
-  buildingBoxes,
-  inArea,
-  attachmentArrows,
-  sampleCurve3d,
-} from './area-model';
-import { disposeGeometry, ScreenPoint, Stage } from '../stage/stage';
+import { Area, areaAround, buildingBoxes, inArea, attachmentArrows } from './area-model';
+import { ScreenPoint, Stage } from '../stage/stage';
 import { PipeDesignTab } from '../design-risks/pipe-design-tab';
 import { RailDesignTab } from '../rails/rail-design-tab';
 import { RailRiskDetails } from '../rails/rail-risk-details';
@@ -74,7 +65,7 @@ import { Explainer } from '../explain/explainer';
 import { FactoryDeletion } from '../factory-deletion';
 import { FactoryDraft, ownDraftOrThePages } from '../factory-draft';
 import { factoriesInArea, factoriesOf, machineOwners, OutlinedFactory } from './factory-outlines';
-import { AreaBuilding, areaInTheScene } from './area-in-the-scene';
+import { AreaBuilding, areaInTheScene, FocusedPartMinimumAcrossMetres } from './area-in-the-scene';
 import { pipeRisksInTheScene } from './pipe-risks-in-the-scene';
 import { railsInTheScene } from './rails-in-the-scene';
 import { choiceFrom } from './see-in-3d';
@@ -93,8 +84,6 @@ import { GameIcon } from '../../shared/game-icon';
 import { loaded } from '../../shared/loaded';
 
 const factoryViewMarginCentimetres = 1500;
-
-const FocusedPartMinimumAcrossMetres = 45;
 
 const RiskCardWidthPixels = 280;
 
@@ -239,17 +228,15 @@ export class AreaPage {
     ['pipe-design', 'rail-design', 'trains'].includes(this.sidebar.current()?.key ?? ''),
   );
 
-  protected readonly selected = signal<AreaBuilding | null>(null);
   protected readonly selectedFinding = computed(() => {
-    const building = this.selected();
+    const building = this.inTheScene.selected();
     return building ? this.findings().get(building.id) : undefined;
   });
   protected readonly selectedDronePort = computed(() => {
-    const building = this.selected();
+    const building = this.inTheScene.selected();
     const ports = loaded(this.analysis)?.dronePorts ?? [];
     return building ? ports.find((port) => port.id === building.id) : undefined;
   });
-  protected readonly selectedConveyor = signal<MapConveyor | null>(null);
   private readonly bottlenecks = computed(
     () =>
       new Map(
@@ -257,24 +244,21 @@ export class AreaPage {
       ),
   );
   protected readonly selectedBottleneck = computed(() => {
-    const conveyor = this.selectedConveyor();
+    const conveyor = this.inTheScene.selectedConveyor();
     return conveyor ? this.bottlenecks().get(conveyor.id) : undefined;
   });
   protected readonly selectedPipeFlow = computed(() => {
-    const conveyor = this.selectedConveyor();
+    const conveyor = this.inTheScene.selectedConveyor();
     const flows = loaded(this.analysis)?.pipeFlows ?? [];
     return conveyor ? flows.find((flow) => flow.id === conveyor.id) : undefined;
   });
   protected readonly headLiftColour = conveyorColours.headLift;
-  private readonly glowing = computed(() =>
-    this.draft.defining() ? null : (this.selected()?.id ?? null),
-  );
   protected readonly clickedMachine = computed(() => {
-    const building = this.selected();
+    const building = this.inTheScene.selected();
     return choosableAsFactoryMachine(building) ? building : null;
   });
   protected readonly selectedOwner = computed(() => {
-    const building = this.selected();
+    const building = this.inTheScene.selected();
     return building ? this.owners().get(building.id) : undefined;
   });
   protected readonly selectedOwners = computed(() => {
@@ -282,7 +266,6 @@ export class AreaPage {
     return owner ? factoriesOf(owner) : [];
   });
 
-  private readonly selectionLayer = new THREE.Group();
   protected readonly dragBox = signal<ScreenRect | null>(null);
   protected readonly boxing = signal(false);
   protected readonly drawnBox = signal<ScreenRect | null>(null);
@@ -304,11 +287,11 @@ export class AreaPage {
     owners: this.owners,
     connected: this.connected,
     bottlenecks: () => new Set(this.bottlenecks().keys()),
-    glowing: this.glowing,
+    defining: this.draft.defining,
     chosen: this.draft.chosen,
     preview: () => loaded(this.draft.preview),
     frame: (box, minimumAcross) => this.stage && this.frameBox(this.stage, box, minimumAcross),
-    railBounds: () => this.rails.bounds(),
+    rails: () => this.rails,
   });
   protected readonly pipeRisks = pipeRisksInTheScene({
     snapshot: () => ({ id: this.id() }),
@@ -357,30 +340,13 @@ export class AreaPage {
     if (choice) {
       this.sidebar.show(choice.tab);
       if (choice.tab === 'pipe-design') this.pipeRisks.choose(choice);
-      else if (choice.tab === 'info') this.selectConveyor(choice.piece);
+      else if (choice.tab === 'info') this.inTheScene.select(choice.piece);
       else this.rails.choose(choice);
     }
     this.sidebar.closeWhereItCovers();
     inject(DestroyRef).onDestroy(() => this.stop());
 
-    effect(() => this.drawSelectedConveyor());
     effect(() => this.drawAttachmentArrows());
-  }
-
-  private selectConveyor(id: string): void {
-    let framed = false;
-    effect(() => {
-      const world = loaded(this.world);
-      if (framed || !world) return;
-      const conveyor = world.conveyors.find((found) => found.id === id) ?? null;
-      untracked(() => this.selectedConveyor.set(conveyor));
-      if (!conveyor || !this.inTheScene.framed() || !this.stage) return;
-      framed = true;
-      const bounds = new THREE.Box3().setFromPoints(
-        sampleCurve3d(conveyor.curve).map((p) => this.inTheScene.at(p)),
-      );
-      this.frameBox(this.stage, bounds, FocusedPartMinimumAcrossMetres);
-    });
   }
 
   showPipeDesign(): void {
@@ -449,11 +415,7 @@ export class AreaPage {
     const sun = new THREE.DirectionalLight(0xffffff, 1.6);
     sun.position.set(60, 140, 90);
     this.inTheScene.attach(this.stage);
-    this.stage.scene.add(
-      this.selectionLayer,
-      new THREE.HemisphereLight(0xffffff, 0x445566, 2.2),
-      sun,
-    );
+    this.stage.scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 2.2), sun);
     this.pipeRisks.attach(this.stage);
     this.rails.attach(this.stage);
     this.listenForClicks(this.stage);
@@ -479,7 +441,7 @@ export class AreaPage {
   }
 
   private drawAttachmentArrows(): void {
-    const building = this.selected();
+    const building = this.inTheScene.selected();
     const world = loaded(this.world);
     const defining = this.draft.defining();
     if (!this.stage) return;
@@ -492,20 +454,6 @@ export class AreaPage {
         ...arrow,
         at: this.inTheScene.at(arrow.at),
       })),
-    );
-  }
-
-  private drawSelectedConveyor(): void {
-    const conveyor = this.selectedConveyor();
-    const defining = this.draft.defining();
-    this.selectionLayer.traverse(disposeGeometry);
-    this.selectionLayer.clear();
-    if (!conveyor || defining || conveyor.curve.length < 2) return;
-    this.selectionLayer.add(
-      new THREE.Mesh(
-        tubeGeometry(conveyor, (p) => this.inTheScene.at(p), 0.15),
-        this.highlightTubeMaterial,
-      ),
     );
   }
 
@@ -549,22 +497,10 @@ export class AreaPage {
 
   private listenForClicks(stage: Stage): void {
     stage.onPress((press) => {
-      if (press.pointerType !== 'mouse' && this.rails.pointAt(press)) return;
-      const hit = this.inTheScene.hitBy(press);
-      const rail = this.rails.hitBy(press);
-      if (rail && (!hit || rail.metresFromCamera < hit.metresFromCamera)) {
-        this.selected.set(null);
-        this.selectedConveyor.set(null);
-        rail.pick();
-        if (!this.riskTabOpen()) this.sidebar.show('info');
-        return;
-      }
-      this.rails.letGo();
-      const building = hit?.building ?? null;
-      this.selected.set(building);
-      this.selectedConveyor.set(hit?.conveyor ?? null);
-      if ((building || this.selectedConveyor()) && !this.riskTabOpen()) this.sidebar.show('info');
-      if (choosableAsFactoryMachine(building)) this.draft.choose(building.id);
+      if (!this.inTheScene.press(press)) return;
+      if (!this.riskTabOpen()) this.sidebar.show('info');
+      const machine = this.clickedMachine();
+      if (machine) this.draft.choose(machine.id);
     });
   }
 
@@ -638,12 +574,4 @@ export class AreaPage {
       right: shown.right - covered.right - rect.left,
     };
   }
-
-  private readonly highlightTubeMaterial = new THREE.MeshLambertMaterial({
-    color: '#ffffff',
-    emissive: '#ffd54f',
-    emissiveIntensity: 0.6,
-    side: THREE.DoubleSide,
-    clippingPlanes: this.inTheScene.clips,
-  });
 }

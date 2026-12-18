@@ -7,6 +7,7 @@ import { MapConveyor } from '../../api/models/map-conveyor';
 import { WorldMapResponse } from '../../api/models/world-map-response';
 import { MachineStatus, statusColours } from '../map/map-model';
 import { AreaBuilding, areaInTheScene } from './area-in-the-scene';
+import { RailsInTheScene } from './rails-in-the-scene';
 import { Area, UnconnectedToFactoryOpacity } from './area-model';
 
 const smelter: AreaBuilding = {
@@ -59,7 +60,13 @@ const anArea: Area = { x0: -5000, y0: -5000, x1: 5000, y1: 5000 };
 function inTheScene() {
   const loadedWorld = signal<WorldMapResponse | undefined>(undefined);
   const connected = signal<ReadonlySet<string> | null>(null);
-  const glowing = signal<string | null>(null);
+  const defining = signal(false);
+  const rails = {
+    bounds: () => new THREE.Box3(),
+    hitBy: vi.fn<RailsInTheScene['hitBy']>(() => null),
+    letGo: vi.fn(),
+    pointAt: vi.fn<RailsInTheScene['pointAt']>(() => false),
+  };
   const chosen = signal<ReadonlySet<string>>(new Set());
   const preview = signal<FactoryPreview | undefined>(undefined);
   const frame = vi.fn<(box: THREE.Box3, minimumAcross: number) => void>();
@@ -73,11 +80,11 @@ function inTheScene() {
       owners: () => new Map(),
       connected,
       bottlenecks: () => new Set(),
-      glowing,
+      defining,
       chosen,
       preview,
       frame,
-      railBounds: () => new THREE.Box3(),
+      rails: () => rails,
     }),
   );
   const scene = new THREE.Scene();
@@ -101,7 +108,8 @@ function inTheScene() {
     scene,
     loadedWorld,
     connected,
-    glowing,
+    defining,
+    rails,
     chosen,
     preview,
     frame,
@@ -111,7 +119,10 @@ function inTheScene() {
   };
 }
 
-const pressFromAbove = (x: number, z: number) => ({
+const pressFromAbove = (x: number, z: number, pointerType = 'mouse') => ({
+  x: 0,
+  y: 0,
+  pointerType,
   hits: (among: readonly THREE.Object3D[]) =>
     new THREE.Raycaster(new THREE.Vector3(x, 100, z), new THREE.Vector3(0, -1, 0)).intersectObjects(
       [...among],
@@ -176,10 +187,10 @@ describe('the area in the 3D view', () => {
   });
 
   it('lights up the glowing building, the chosen machines and what the factory preview owns', () => {
-    const { glowing, chosen, preview, settled, drawn } = drawnInTheScene();
+    const { area, chosen, preview, settled, drawn } = drawnInTheScene();
     const plain = drawn('constructor').material;
 
-    glowing.set('smelter');
+    area.press(pressFromAbove(0, 0));
     chosen.set(new Set(['constructor']));
     preview.set(previewOwning(['container']));
     settled();
@@ -217,42 +228,107 @@ describe('the area in the 3D view', () => {
     expect(area.machinesOnScreen()).toEqual([]);
   });
 
-  it('answers which building or belt a press hits, and how far from the camera', () => {
-    const { area } = drawnInTheScene();
-
-    const onTheSmelter = area.hitBy(pressFromAbove(0, 0))!;
-    expect(onTheSmelter.building?.id).toBe('smelter');
-    expect(onTheSmelter.conveyor).toBeNull();
-    expect(onTheSmelter.metresFromCamera).toBeCloseTo(98);
-
-    expect(area.hitBy(pressFromAbove(5, 5))!.conveyor?.id).toBe('belt');
-    expect(area.hitBy(pressFromAbove(30, 30))).toBeNull();
-  });
-
   it('hits neither what stands above the cut-off nor a belt the roof cuts away', () => {
     const { area, settled } = drawnInTheScene();
 
     area.cutOff.set(0);
     settled();
 
-    expect(area.hitBy(pressFromAbove(-10, 0))).toBeNull();
-    expect(area.hitBy(pressFromAbove(5, 5))).toBeNull();
+    expect(area.press(pressFromAbove(-10, 0))).toBe(false);
+    expect(area.press(pressFromAbove(5, 5))).toBe(false);
   });
 
   it('frames the area once the world is drawn, and only once', () => {
-    const { area, frame, loadedWorld, glowing, settled } = inTheScene();
+    const { area, frame, loadedWorld, chosen, settled } = inTheScene();
     settled();
     expect(frame).not.toHaveBeenCalled();
     expect(area.framed()).toBe(false);
 
     loadedWorld.set(world);
     settled();
-    glowing.set('smelter');
+    chosen.set(new Set(['smelter']));
     loadedWorld.set({ ...world });
     settled();
 
     expect(frame).toHaveBeenCalledTimes(1);
     expect(frame.mock.calls[0][1]).toBe(20);
     expect(area.framed()).toBe(true);
+  });
+
+  it('selects the building a press hits, and lets go of a picked rail piece', () => {
+    const { area, rails } = drawnInTheScene();
+
+    expect(area.press(pressFromAbove(0, 0))).toBe(true);
+
+    expect(area.selected()?.id).toBe('smelter');
+    expect(area.selectedConveyor()).toBeNull();
+    expect(rails.letGo).toHaveBeenCalled();
+  });
+
+  it('selects the belt a press hits, and lights it up', () => {
+    const { area, scene, settled } = drawnInTheScene();
+
+    area.press(pressFromAbove(5, 5));
+    settled();
+
+    expect(area.selected()).toBeNull();
+    expect(area.selectedConveyor()?.id).toBe('belt');
+    expect(scene.getObjectByName('selected-conveyor')!.children).toHaveLength(1);
+  });
+
+  it('picks a rail piece instead when it lies nearer the camera than the building', () => {
+    const { area, rails } = drawnInTheScene();
+    const pick = vi.fn();
+    rails.hitBy.mockReturnValue({ metresFromCamera: 10, pick });
+
+    expect(area.press(pressFromAbove(0, 0))).toBe(true);
+    expect(pick).toHaveBeenCalled();
+    expect(area.selected()).toBeNull();
+
+    rails.hitBy.mockReturnValue({ metresFromCamera: 200, pick });
+    area.press(pressFromAbove(0, 0));
+    expect(area.selected()?.id).toBe('smelter');
+  });
+
+  it('lets go of the selection when a press hits nothing', () => {
+    const { area } = drawnInTheScene();
+    area.press(pressFromAbove(0, 0));
+
+    expect(area.press(pressFromAbove(30, 30))).toBe(false);
+
+    expect(area.selected()).toBeNull();
+  });
+
+  it('takes a tap on a lit rail risk as asking for its card, and selects nothing', () => {
+    const { area, rails } = drawnInTheScene();
+    rails.pointAt.mockReturnValue(true);
+
+    expect(area.press(pressFromAbove(0, 0, 'touch'))).toBe(false);
+    expect(area.selected()).toBeNull();
+    expect(rails.hitBy).not.toHaveBeenCalled();
+  });
+
+  it('neither glows the selected building nor lights up the selected belt while a factory is defined', () => {
+    const { area, defining, scene, settled, drawn } = drawnInTheScene();
+    area.press(pressFromAbove(0, 0));
+    defining.set(true);
+    settled();
+    expect(drawn('smelter').material.emissive.getHexString()).not.toBe('ffd54f');
+
+    area.press(pressFromAbove(5, 5));
+    settled();
+    expect(scene.getObjectByName('selected-conveyor')!.children).toHaveLength(0);
+  });
+
+  it('selects the belt a link names, and frames it once the area is framed', () => {
+    const { area, frame, loadedWorld, settled } = inTheScene();
+
+    area.select('belt');
+    loadedWorld.set(world);
+    settled();
+
+    expect(area.selectedConveyor()?.id).toBe('belt');
+    expect(frame).toHaveBeenCalledTimes(2);
+    expect(frame.mock.calls[1][1]).toBe(45);
   });
 });
