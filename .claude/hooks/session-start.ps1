@@ -64,9 +64,14 @@ try {
             "#$($_.number) by " + (($_.blockedBy.nodes | Where-Object { $_.state -eq 'OPEN' } | ForEach-Object { "#$($_.number)" }) -join ', ')
         }) -join '; ')
     }
-    # The review runs every ten step logs (skill step-log): counted from the commit that added the newest review, so a
-    # card's Status line changing later doesn't reset the count.
+    # The review runs every ten step logs (skill step-log): counted from the commit that added the newest review, or the
+    # later one that added its "## Closed" section, so a card's Status line changing doesn't reset the count.
     $review = git log -1 --diff-filter=A --format=%H -- docs/architecture/reviews
+    $closed = git log -1 --format=%H -G '^## Closed$' -- docs/architecture/reviews
+    if ($review -and $closed -and $closed -ne $review) {
+        git merge-base --is-ancestor $review $closed
+        if ($LASTEXITCODE -eq 0) { $review = $closed }
+    }
     if ($review) {
         $logsSinceReview = @(git log --diff-filter=A --format= --name-only "$review..HEAD" -- docs/guide/log | Where-Object { $_ }).Count
         if ($logsSinceReview -ge 10) {
