@@ -27,5 +27,15 @@ No save read so far holds a truck, so neither is checked against a save yet.
 
 ## Consequences
 - A new snapshot version carries each station's records and each vehicle's stops. The analysis version stays: older snapshots have no records and keep BR-A8's spare by themselves, as with ADR-0022.
-- Averages over many docks are steadier than a drone's single latest trip, but a truck that waited long at a busy station still lowers its rate. The game shows the same.
+- ~~Averages over many docks are steadier than a drone's single latest trip~~ (see the amendment below). A truck that waited long at a busy station still lowers its rate. The game shows the same.
 - Truck stations get findings of their own, mirroring the drone ports' (BR-A28).
+
+## Amendment (2026-12-18): what the Truck Test World showed
+
+The Truck Test World ([#383](https://github.com/tmaartent/SatisfactoryLedger/issues/383)) was read with `scripts/agent/save-trucks.sh`, comparing four saves with the station screen at the same moment:
+
+- **The screen is the record.** Fuel per dock ÷ time between docks gave 121.4, 7.6 and 0.95 per minute where the screen showed 121, 8 and 1.
+- **Fuel per dock counts items** of the fuel, not energy, so the decision's "where the records count energy" never applies.
+- **The averages halve on every dock.** Each dock's amount counts for half and everything before it for the other half (100 → 6.25 → 0.78 over seven docks without a refuel). A vehicle takes fuel in whole items and only when its tank has room, so the record jumps at a refuel and then fades lap by lap. A refill from an empty tank reads very high for a few laps (121 per minute, against a truck that burns about 1).
+
+**Kept as decided** (the owner, 2026-12-18): it's the figure the game gives the player, so the ledger relies on it too. A station's rate is a reading at the moment of the save, not a steady rate.
