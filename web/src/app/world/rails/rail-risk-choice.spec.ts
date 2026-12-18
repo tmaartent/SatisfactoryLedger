@@ -119,10 +119,12 @@ describe('the rail risk choice', () => {
       expect(choice.lit()).toEqual({
         tab: 'rail-design',
         risk: junction,
-        tracks: ['main', 'side'],
-        signals: ['entry', 'exit'],
-        position: junction.position,
-        standing: null,
+        place: {
+          tracks: ['main', 'side'],
+          signals: ['entry', 'exit'],
+          position: junction.position,
+          standing: null,
+        },
       });
 
       openTab.set('info');
@@ -137,10 +139,12 @@ describe('the rail risk choice', () => {
       expect(choice.lit()).toEqual({
         tab: 'trains',
         risk: doesNotFit,
-        tracks: ['main'],
-        signals: ['entry'],
-        position: doesNotFit.position,
-        standing,
+        place: {
+          tracks: ['main'],
+          signals: ['entry'],
+          position: doesNotFit.position,
+          standing,
+        },
       });
     });
 
@@ -148,7 +152,7 @@ describe('the rail risk choice', () => {
       const { choice } = chosen({ openTab: 'trains', trains });
       choice.pickedTrainRisk.set(waitCycle);
 
-      expect(choice.lit()?.signals).toEqual([]);
+      expect(choice.lit()?.place.signals).toEqual([]);
     });
 
     it('lights nothing with no risk picked, or the other tab open', () => {

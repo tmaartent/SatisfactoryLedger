@@ -27,7 +27,12 @@ import {
   trainsOf,
 } from '../rails/train-risk-details';
 import { RailDesignDetails, railDesignDetails } from '../rails/rail-design-listing';
-import { LitPlace, RailDesignTab, RailRiskChoice, railRiskChoice } from '../rails/rail-risk-choice';
+import {
+  LitPlace,
+  RailDesignTabKey,
+  RailRiskChoice,
+  railRiskChoice,
+} from '../rails/rail-risk-choice';
 import { disposeGeometry, Press, ScreenPoint, Stage } from '../stage/stage';
 import {
   Area,
@@ -172,13 +177,13 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
   const signalsInError = analysis.signalsInError(choice.showUnusedDesignRisks);
   const lit = computed((): { source: object; risk: LitRisk } | null => {
     const chosen = choice.lit();
-    if (chosen?.tab === RailDesignTab)
-      return { source: chosen.risk, risk: { ...chosen, routes: [] } };
+    if (chosen?.tab === RailDesignTabKey)
+      return { source: chosen.risk, risk: { ...chosen.place, routes: [] } };
     const report = trainReport();
     if (!chosen || !report) return null;
     return {
       source: chosen.risk,
-      risk: { ...chosen, routes: routesOf(chosen.risk, report, inView()) },
+      risk: { ...chosen.place, routes: routesOf(chosen.risk, report, inView()) },
     };
   });
   const chosenDesignRisk = computed(() => {
@@ -201,7 +206,7 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
     if (!at || !lit()) return null;
     const design = chosenDesignRisk();
     const details =
-      chosen?.tab === RailDesignTab
+      chosen?.tab === RailDesignTabKey
         ? design && { ...design, sticksOut: null, trains: [] }
         : chosenTrainRisk();
     return details && { ...details, x: at.x, y: at.y };

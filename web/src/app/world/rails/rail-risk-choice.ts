@@ -17,8 +17,8 @@ import { TrainStandingResponse } from '../../api/models/train-standing-response'
 import { linkTo, RailChoice, SeeIn3dLink } from '../area/see-in-3d';
 import { railDesignChoice } from './rail-design-listing';
 
-export const RailDesignTab = 'rail-design';
-export const TrainsTab = 'trains';
+export const RailDesignTabKey = 'rail-design';
+export const TrainsTabKey = 'trains';
 
 export interface LitPlace {
   readonly tracks: string[];
@@ -27,11 +27,10 @@ export interface LitPlace {
   readonly standing: TrainStandingResponse | null;
 }
 
-export type LitRailRisk = LitPlace &
-  (
-    | { readonly tab: typeof RailDesignTab; readonly risk: RailDesignRiskResponse }
-    | { readonly tab: typeof TrainsTab; readonly risk: TrainRiskResponse }
-  );
+export type LitRailRisk = { readonly place: LitPlace } & (
+  | { readonly tab: typeof RailDesignTabKey; readonly risk: RailDesignRiskResponse }
+  | { readonly tab: typeof TrainsTabKey; readonly risk: TrainRiskResponse }
+);
 
 export interface RailRiskChoice {
   readonly showUnusedDesignRisks: WritableSignal<boolean>;
@@ -41,7 +40,7 @@ export interface RailRiskChoice {
   readonly lit: Signal<LitRailRisk | null>;
   readonly designRiskIn3d: Signal<SeeIn3dLink | null>;
   readonly trainRiskIn3d: Signal<SeeIn3dLink | null>;
-  choose(named: RailChoice): void;
+  choose(requested: RailChoice): void;
 }
 
 export interface RailRiskChoiceView {
@@ -59,13 +58,13 @@ export function railRiskChoice(view: RailRiskChoiceView): RailRiskChoice {
     computation: () => null,
   });
 
-  const named = signal<RailChoice | null>(null);
+  const requested = signal<RailChoice | null>(null);
   effect(() => {
-    const choice = named();
+    const choice = requested();
     if (!choice) return;
     const names = (risk: RailDesignRiskResponse | TrainRiskResponse) =>
       risk.kind === choice.kind && risk.sitsAt === choice.sitsAt;
-    if (choice.tab === RailDesignTab) {
+    if (choice.tab === RailDesignTabKey) {
       const report = view.designRisks();
       if (!report) return;
       const risk = report.risks.find(names) ?? null;
@@ -83,7 +82,7 @@ export function railRiskChoice(view: RailRiskChoiceView): RailRiskChoice {
         pickedTrainRisk.set(train?.risks.find(names) ?? null);
       });
     }
-    named.set(null);
+    requested.set(null);
   });
 
   return {
@@ -93,28 +92,32 @@ export function railRiskChoice(view: RailRiskChoiceView): RailRiskChoice {
     pickedTrainRisk,
     lit: computed((): LitRailRisk | null => {
       const tab = view.openTab();
-      if (tab === RailDesignTab) {
+      if (tab === RailDesignTabKey) {
         const risk = designChoice.picked();
         return (
           risk && {
             tab,
             risk,
-            tracks: risk.tracks,
-            signals: risk.signals,
-            position: risk.position,
-            standing: null,
+            place: {
+              tracks: risk.tracks,
+              signals: risk.signals,
+              position: risk.position,
+              standing: null,
+            },
           }
         );
       }
-      const risk = tab === TrainsTab ? pickedTrainRisk() : null;
+      const risk = tab === TrainsTabKey ? pickedTrainRisk() : null;
       return (
         risk && {
-          tab: TrainsTab,
+          tab: TrainsTabKey,
           risk,
-          tracks: risk.tracks,
-          signals: risk.site === 'signal' ? [risk.sitsAt] : [],
-          position: risk.position,
-          standing: risk.standing,
+          place: {
+            tracks: risk.tracks,
+            signals: risk.site === 'signal' ? [risk.sitsAt] : [],
+            position: risk.position,
+            standing: risk.standing,
+          },
         }
       );
     }),
@@ -126,6 +129,6 @@ export function railRiskChoice(view: RailRiskChoiceView): RailRiskChoice {
       const [risk, train, snapshot] = [pickedTrainRisk(), chosenTrain(), view.snapshot()?.id];
       return risk && train && snapshot ? linkTo({ snapshot, trainRisk: risk, train }) : null;
     }),
-    choose: (choice) => named.set(choice),
+    choose: (choice) => requested.set(choice),
   };
 }

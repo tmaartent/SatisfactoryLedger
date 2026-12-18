@@ -66,7 +66,7 @@ export function railsOnTheMap(
     if (bounds) fitVisible(bounds, 48, 1);
   };
   const highlight = () => {
-    const risk = choice.lit();
+    const risk = choice.lit()?.place ?? null;
     const bounds = layer.highlight(shapes(), risk);
     if (bounds) fitVisible(bounds, 48, risk?.standing ? CarsApartZoom : 1);
   };
