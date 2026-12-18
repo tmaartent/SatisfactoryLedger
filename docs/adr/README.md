@@ -43,5 +43,6 @@ An ADR records **one** significant decision: its context, the decision, and its 
 | [0035](0035-an-eval-set-for-the-assistant.md) | An eval set for the Assistant, judged by code and by Claude Code | Accepted |
 | [0036](0036-no-comments-in-the-code.md) | No comments in the code, enforced by the build | Accepted |
 | [0037](0037-pipe-and-rail-results-worked-out-in-the-analysis-service-and-stored.md) | Pipe and rail results worked out in the analysis service, and stored | Accepted |
+| [0038](0038-truck-fuel-from-the-stations-records.md) | A truck station burns its vehicles' fuel at the rate it saved | Accepted |
 
 *Proposed* ADRs are yours to decide. Read them, challenge them, then accept or change them before you start the step that needs them.

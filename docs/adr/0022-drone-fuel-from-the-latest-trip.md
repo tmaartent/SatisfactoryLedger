@@ -18,7 +18,7 @@ The big world also showed that **10 of the 16 home ports have an empty fuel slot
 - **A drone refuels at its home port when fuel is in that port's slot, otherwise at its paired port** when fuel is in that one's (decided 2026-11-07). A port where several drones refuel burns for all of them.
 - **A port with a known rate takes its fuel like a generator** (decided 2026-11-07): an ordinary consumer, up to that rate, and it asks for it like a machine, so a source whose rate isn't known sends it. Without a known rate it takes from what's left, as before.
 - **Unknown stays unknown:** a port with a drone that has made no trip yet, or a fuel the Catalog has no energy for, keeps the old rule.
-- **Drones only** (decided 2026-11-07). Truck stations keep the old rule.
+- **Drones only** (decided 2026-11-07). Truck stations keep the old rule. *(Truck stations got their own rate in ADR-0038, 2026-12-18.)*
 - **The Catalog** keeps a *drone port* entry: the trip cost, and per fuel a drone can burn (every solid item with energy: a drone "can use any fuel type") its energy per item.
 - **The save reader** gives each home port its route: the paired port, the flat distance to it, and the latest trip's duration.
 

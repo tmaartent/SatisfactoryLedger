@@ -114,7 +114,7 @@ A consumer that takes only what the line's other consumers leave (BR-A8), and st
 A consumer that makes power by burning a fuel, and whose burn rate the Catalog knows (ADR-0021, BR-A8); one that burns nothing, as geothermal, isn't one. Defined once: it's what can be one of a factory's machines (BR-W2) and what has known rates in the flow. With a known fuel it takes its **burn rate**, water if it needs any, and leaves its **byproduct** (BR-A8); as one of a factory's machines, its **power** counts as the factory's (BR-A15).
 
 **Burn rate**:
-How much fuel a generator burns a minute at full power: its power ÷ the fuel's energy, × 60. For a drone port, what the drones refuelling there burn a minute, from their latest trips (BR-A16).
+How much fuel a generator burns a minute at full power: its power ÷ the fuel's energy, × 60. For a drone port, what the drones refuelling there burn a minute, from their latest trips (BR-A16). For a truck station, what the vehicles refuelling there burn a minute, from the station's records of them (BR-A28).
 
 **Station**:
 A building vehicles load and unload at. Belts or pipes leaving its outputs make it unload, as a provider of unknown rate; belts or pipes into its inputs make it load, as a consumer (BR-W1, BR-W8). In an arrangement it stays where it is, keeping its plots, and it's a spot its belts or pipes go down to (BR-O1, BR-O2).
@@ -177,6 +177,9 @@ The port a drone takes its fuel from: its home port when fuel is in that port's 
 
 **No drone refuels here**:
 A drone port with fuel in its slot where no drone refuels: it burns none of that fuel, and a line that brings it backs up. A state of its own, not a burn rate of 0 (decided 2026-11-26).
+
+**No vehicle refuels here**:
+A truck station with fuel in its slot where no vehicle refuels: the same state as *no drone refuels here*, for vehicles (BR-A28).
 
 ## Rail network
 
@@ -467,7 +470,7 @@ What carries all that's offered to a bottleneck: the lowest tier of its kind tha
 What a provider could deliver on top of what it does (BR-A13).
 
 **Spare**:
-What a connection takes only once the line's other consumers have what they want: the fuel of a truck station, or of a drone port whose rate isn't known (BR-A8).
+What a connection takes only once the line's other consumers have what they want: the fuel of a truck station or a drone port whose rate isn't known (BR-A8).
 
 **Batch**:
 What one cycle of a recipe makes of a product, somersloops included. A machine whose next batch doesn't fit in its output slot waits (BR-A7).
