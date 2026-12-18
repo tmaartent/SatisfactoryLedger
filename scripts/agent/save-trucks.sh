@@ -8,7 +8,7 @@ root=$(git rev-parse --show-toplevel)
 if [ "${1:-}" = "--game" ]; then
   session=${2:?usage: save-trucks.sh --game <session name>}
   shift 2
-  save=$( { ls -t "${LOCALAPPDATA:?}"/FactoryGame/Saved/SaveGames/*/"$session"*.sav 2> /dev/null || true; } | head -1)
+  save=$( { ls -t "${LOCALAPPDATA:?}"/FactoryGame/Saved/SaveGames/*/"$session".sav "$LOCALAPPDATA"/FactoryGame/Saved/SaveGames/*/"$session".sav.sav "$LOCALAPPDATA"/FactoryGame/Saved/SaveGames/*/"$session"_autosave_*.sav 2> /dev/null || true; } | head -1)
   [ -n "$save" ] || { echo "no save of session $session under $LOCALAPPDATA/FactoryGame/Saved/SaveGames" >&2; exit 1; }
   echo "$save ($(date -r "$save" '+%H:%M'))"
 else

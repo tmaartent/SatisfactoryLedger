@@ -31,18 +31,15 @@ internal sealed class SaveContents
 
     public IEnumerable<ComponentObject> Stations() => objects.Where(saved => StationTypes.Contains(TypeOf(saved)));
 
-    /// <summary>A vehicle's identifier holds its name, stops, autopilot and error; its vehicle is mOwnerVehicle.</summary>
     public IEnumerable<ComponentObject> VehicleIdentifiers() => objects.Where(saved => TypeOf(saved) == "FGWheeledVehicleIdentifier");
 
-    /// <summary>A station's name lives on a separate identifier that points back at it.</summary>
     public ComponentObject? IdentifierOf(ComponentObject station) =>
         objects.FirstOrDefault(saved => TypeOf(saved) == "FGDockingStationIdentifier"
             && ObjectPath(saved, "mStation") == station.ObjectReference.PathName);
 
     public ComponentObject? Find(string? path) => path is null ? null : byPath.GetValueOrDefault(path);
 
-    /// <summary>The station whose docking node has this GUID: how a vehicle's stop names a station.</summary>
-    public string StationAt(string nodeGuid)
+    public string StationNameAtNode(string nodeGuid)
     {
         var node = objects.FirstOrDefault(saved => saved.Properties.OfType<StructProperty>()
             .Any(property => property.Name == "mPathNodeGUID" && SavedValue.Of(property) == nodeGuid)
@@ -55,10 +52,9 @@ internal sealed class SaveContents
         ? SavedValue.Of(name)
         : station.ObjectReference.PathName;
 
-    /// <summary>What lies in an inventory component (the actor's path plus ".FuelInventory", as stations name theirs).</summary>
-    public string ItemsIn(string componentPath)
+    public string FuelIn(ComponentObject owner)
     {
-        var stacks = Find(componentPath)?.Properties.OfType<ArrayProperty>().FirstOrDefault(property => property.Name == "mInventoryStacks")?.Property
+        var stacks = Find($"{owner.ObjectReference.PathName}.FuelInventory")?.Properties.OfType<ArrayProperty>().FirstOrDefault(property => property.Name == "mInventoryStacks")?.Property
             as ArrayStructProperty;
         var items = (stacks?.Values.OfType<ArrayProperties>() ?? [])
             .Select(stack => stack.Values.OfType<StructProperty>().FirstOrDefault(property => property.Name == "Item")?.Value)
