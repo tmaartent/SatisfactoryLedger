@@ -65,4 +65,4 @@ You decided the wording in `/grill-with-docs`, and it's in the card's status. *R
 - **The map's tooltips are laid out on lines.** The station's name now sits under *Train station*, not beside it. The track's length is *120 m long* under *Track*, not *Track · 120 m*.
 - **A buffer stop whose track isn't found** says *Closes a track end*. Neither view should meet one.
 - **The tooltip text is escaped**, the legend and network included; they weren't before.
-- **The e2e answers were recorded in a throwaway worktree** (`satisfactory-ledger-record`) with its own AppHost, as `record-e2e.sh` requires. Your AppHost in the main checkout was stopped for the build; it isn't running now.
+- **The e2e answers were recorded in a throwaway worktree** (`satisfactory-ledger-record`) with its own AppHost, as `record-e2e.sh` requires. Your AppHost in the main checkout was stopped for the build and started again afterwards, on this branch.
