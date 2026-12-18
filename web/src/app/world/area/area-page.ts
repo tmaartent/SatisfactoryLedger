@@ -459,7 +459,7 @@ export class AreaPage {
           { across: Math.max(Math.hypot(size.x, size.z), minimumAcross), high: size.y },
           aspect,
         ),
-      this.seen(),
+      untracked(this.seen),
     );
   }
 

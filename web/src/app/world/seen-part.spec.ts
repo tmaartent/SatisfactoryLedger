@@ -60,6 +60,17 @@ describe('the seen part of a view', () => {
     expect(seenPartOf(view)()).toEqual<ScreenBox>({ left: 0, top: 104, right: 740, bottom: 740 });
   });
 
+  it('follows the page as it scrolls under the toolbar', () => {
+    placed('mat-toolbar', new DOMRect(0, 0, 1280, 64)).className = 'toolbar';
+    const view = placed('div', new DOMRect(16, 88, 740, 640));
+    const seen = seenPartOf(view);
+
+    vi.spyOn(view, 'getBoundingClientRect').mockReturnValue(new DOMRect(16, -40, 740, 640));
+    window.dispatchEvent(new Event('scroll'));
+
+    expect(seen()).toEqual<ScreenBox>({ left: 0, top: 104, right: 740, bottom: 640 });
+  });
+
   describe('beside the sidebar', () => {
     const sidebar = (bar: DOMRect, tab: DOMRect | null) => {
       const element = placed('app-sidebar', bar);

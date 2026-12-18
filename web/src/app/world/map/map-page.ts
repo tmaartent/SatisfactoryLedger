@@ -872,7 +872,7 @@ export class MapPage {
   }
 
   private coveredSides(): { top: number; right: number; bottom: number; left: number } {
-    const seen = this.seen();
+    const seen = untracked(this.seen);
     const { clientWidth: width, clientHeight: height } = this.container().nativeElement;
     if (seen.right <= seen.left || seen.bottom <= seen.top)
       return { top: 0, right: 0, bottom: 0, left: 0 };

@@ -9,7 +9,12 @@ export interface ScreenBox {
   bottom: number;
 }
 
-type Sides = ScreenBox;
+interface Sides {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
 
 const none: Sides = { top: 0, right: 0, bottom: 0, left: 0 };
 const leastPixelsToCentreIn = 120;
@@ -22,6 +27,10 @@ export function seenPart(view: () => HTMLElement | undefined): Signal<ScreenBox>
     if (element) seen.set(seenOf(element));
   };
   const resizing = new ResizeObserver(measure);
+  const followed = ['scroll', 'resize'] as const;
+  followed.forEach((event) =>
+    window.addEventListener(event, measure, { capture: true, passive: true }),
+  );
   afterRenderEffect(() => {
     sidebar.tabs();
     sidebar.current();
@@ -30,14 +39,19 @@ export function seenPart(view: () => HTMLElement | undefined): Signal<ScreenBox>
     resizing.disconnect();
     const element = view();
     if (!element) return;
-    const bar = document.querySelector('app-sidebar');
-    [element, bar, bar?.querySelector('.tab')]
-      .filter((watched) => watched != null)
-      .forEach((watched) => resizing.observe(watched));
+    [element, ...sidebarParts()].forEach((watched) => resizing.observe(watched));
     measure();
   });
-  inject(DestroyRef).onDestroy(() => resizing.disconnect());
+  inject(DestroyRef).onDestroy(() => {
+    resizing.disconnect();
+    followed.forEach((event) => window.removeEventListener(event, measure, { capture: true }));
+  });
   return seen.asReadonly();
+}
+
+function sidebarParts(): Element[] {
+  const sidebar = document.querySelector('app-sidebar');
+  return [sidebar, sidebar?.querySelector('.tab')].filter((part) => part != null);
 }
 
 function sameBox(a: ScreenBox, b: ScreenBox): boolean {
@@ -63,10 +77,7 @@ function seenOf(view: HTMLElement): ScreenBox {
 }
 
 function coveredBySidebar(shown: ScreenBox): Sides {
-  const sidebar = document.querySelector('app-sidebar');
-  const covered = [sidebar, sidebar?.querySelector('.tab')]
-    .filter((element) => element != null)
-    .map((element) => coveredBy(shown, element.getBoundingClientRect()));
+  const covered = sidebarParts().map((part) => coveredBy(shown, part.getBoundingClientRect()));
   const most = (side: keyof Sides) => Math.max(0, ...covered.map((sides) => sides[side]));
   const cut = {
     top: most('top'),
@@ -92,9 +103,9 @@ function coveredBy(shown: ScreenBox, cover: ScreenBox): Sides {
     { ...none, bottom: shown.bottom - cover.top },
     { ...none, left: cover.right - shown.left },
   ];
-  const left = (cut: Sides) => [width - cut.left - cut.right, height - cut.top - cut.bottom];
+  const leftOver = (cut: Sides) => [width - cut.left - cut.right, height - cut.top - cut.bottom];
   const best = cuts.reduce((a, b) => {
-    const [[aw, ah], [bw, bh]] = [left(a), left(b)];
+    const [[aw, ah], [bw, bh]] = [leftOver(a), leftOver(b)];
     return bw * bh > aw * ah ? b : a;
   });
   return tooLittleLeft(shown, best) ? none : best;
