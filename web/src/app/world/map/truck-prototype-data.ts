@@ -499,7 +499,7 @@ export const RiskKinds: Record<
   },
   'wrong-form': {
     family: 'vehicle',
-    title: 'Station of the wrong form',
+    title: 'Incompatible station',
     summary: 'A fluid vehicle routed to a solid station, or the other way round: it can’t dock.',
     colour: '#29b6f6',
   },
