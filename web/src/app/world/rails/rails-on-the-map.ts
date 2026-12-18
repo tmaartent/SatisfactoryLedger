@@ -53,10 +53,10 @@ export function railsOnTheMap(
     trains: () => loaded(answer)?.trains,
     openTab,
   });
-  const signalsInError = analysis.signalsInError(choice.showUnusedDesignRisks);
+  const signalErrors = analysis.signalErrors(choice.showUnusedDesignRisks);
 
   const draw = () =>
-    layer.draw(shapes(), loaded(answer), looks(), shown(), choice.chosenTrain(), signalsInError());
+    layer.draw(shapes(), loaded(answer), looks(), shown(), choice.chosenTrain(), signalErrors());
   const fitToChosenTrain = () => {
     const bounds = layer.routeBounds(
       untracked(() => shapes()),

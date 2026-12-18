@@ -1,8 +1,8 @@
 {
-  "snapshot": "01a28601-1a41-7608-b753-63c3b587a11f",
-  "pipes": "01a28601-1d75-7e40-9783-be753bf4658e",
-  "rails": "01a28601-16f3-7f63-b503-414d938d77ac",
-  "factory": "01a28601-5440-7828-a41e-63b3bece042a",
+  "snapshot": "01a288bf-6d57-70fa-9746-07a523a1acc3",
+  "pipes": "01a288bf-70b2-7e4b-932c-e47d27298b45",
+  "rails": "01a288bf-69fe-7e3b-b0a1-548ff79b61b1",
+  "factory": "01a288bf-a75b-7ee8-a848-5aedb9d5fa45",
   "answers": {
     "GET /api/v1/catalog/buildables": {
       "status": 200,
@@ -15483,11 +15483,11 @@
       "status": 200,
       "body": [
         {
-          "id": "01a28601-1d75-7e40-9783-be753bf4658e",
+          "id": "01a288bf-70b2-7e4b-932c-e47d27298b45",
           "sessionName": "Pipe Test World",
           "gameBuild": 523335,
           "savedAt": "2026-12-08T15:38:18.423+00:00",
-          "importedAt": "2026-12-17T21:55:49.74969+00:00",
+          "importedAt": "2026-12-18T10:42:57.330122+00:00",
           "counts": {
             "machines": 71,
             "providers": 65,
@@ -15498,11 +15498,11 @@
           "analysis": "ready"
         },
         {
-          "id": "01a28601-1a41-7608-b753-63c3b587a11f",
+          "id": "01a288bf-6d57-70fa-9746-07a523a1acc3",
           "sessionName": "Development",
           "gameBuild": 517554,
           "savedAt": "2026-11-06T08:07:28.721+00:00",
-          "importedAt": "2026-12-17T21:55:48.929546+00:00",
+          "importedAt": "2026-12-18T10:42:56.471278+00:00",
           "counts": {
             "machines": 5,
             "providers": 7,
@@ -15513,11 +15513,11 @@
           "analysis": "ready"
         },
         {
-          "id": "01a28601-16f3-7f63-b503-414d938d77ac",
+          "id": "01a288bf-69fe-7e3b-b0a1-548ff79b61b1",
           "sessionName": "Train Test World",
           "gameBuild": 588266,
           "savedAt": "2026-12-16T11:34:27.845+00:00",
-          "importedAt": "2026-12-17T21:55:48.084208+00:00",
+          "importedAt": "2026-12-18T10:42:55.615248+00:00",
           "counts": {
             "machines": 0,
             "providers": 0,
@@ -15529,14 +15529,14 @@
         }
       ]
     },
-    "GET /api/v1/world/snapshots/01a28601-16f3-7f63-b503-414d938d77ac": {
+    "GET /api/v1/world/snapshots/01a288bf-69fe-7e3b-b0a1-548ff79b61b1": {
       "status": 200,
       "body": {
-        "id": "01a28601-16f3-7f63-b503-414d938d77ac",
+        "id": "01a288bf-69fe-7e3b-b0a1-548ff79b61b1",
         "sessionName": "Train Test World",
         "gameBuild": 588266,
         "savedAt": "2026-12-16T11:34:27.845+00:00",
-        "importedAt": "2026-12-17T21:55:48.084208+00:00",
+        "importedAt": "2026-12-18T10:42:55.615248+00:00",
         "counts": {
           "machines": 0,
           "providers": 0,
@@ -15549,7 +15549,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a28601-16f3-7f63-b503-414d938d77ac/analysis": {
+    "GET /api/v1/world/snapshots/01a288bf-69fe-7e3b-b0a1-548ff79b61b1/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -15577,7 +15577,7 @@
         "pipeFlows": []
       }
     },
-    "GET /api/v1/world/snapshots/01a28601-16f3-7f63-b503-414d938d77ac/design-risks": {
+    "GET /api/v1/world/snapshots/01a288bf-69fe-7e3b-b0a1-548ff79b61b1/design-risks": {
       "status": 200,
       "body": {
         "risks": [],
@@ -15729,11 +15729,11 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a28601-16f3-7f63-b503-414d938d77ac/factories": {
+    "GET /api/v1/world/snapshots/01a288bf-69fe-7e3b-b0a1-548ff79b61b1/factories": {
       "status": 200,
       "body": []
     },
-    "GET /api/v1/world/snapshots/01a28601-16f3-7f63-b503-414d938d77ac/map": {
+    "GET /api/v1/world/snapshots/01a288bf-69fe-7e3b-b0a1-548ff79b61b1/map": {
       "status": 200,
       "body": {
         "machines": [],
@@ -32056,6 +32056,7 @@
           "bufferStops": [
             {
               "id": "Persistent_Level:PersistentLevel.Build_RailroadEndStop_C_2147386602",
+              "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147387118",
               "at": {
                 "x": 2696,
                 "y": -1472,
@@ -32069,6 +32070,7 @@
             },
             {
               "id": "Persistent_Level:PersistentLevel.Build_RailroadEndStop_C_2147376467",
+              "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147378136",
               "at": {
                 "x": 2668,
                 "y": -1520,
@@ -32082,6 +32084,7 @@
             },
             {
               "id": "Persistent_Level:PersistentLevel.Build_RailroadEndStop_C_2147369465",
+              "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147378515",
               "at": {
                 "x": 2644,
                 "y": -1520,
@@ -32095,6 +32098,7 @@
             },
             {
               "id": "Persistent_Level:PersistentLevel.Build_RailroadEndStop_C_2147369133",
+              "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147426917",
               "at": {
                 "x": 2644,
                 "y": -1472,
@@ -32108,6 +32112,7 @@
             },
             {
               "id": "Persistent_Level:PersistentLevel.Build_RailroadEndStop_C_2147174821",
+              "track": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147177227",
               "at": {
                 "x": 2684,
                 "y": -2064,
@@ -32121,6 +32126,7 @@
             },
             {
               "id": "Persistent_Level:PersistentLevel.Build_RailroadEndStop_C_2147174500",
+              "track": "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147180955",
               "at": {
                 "x": 2644,
                 "y": -2064,
@@ -32134,6 +32140,7 @@
             },
             {
               "id": "Persistent_Level:PersistentLevel.Build_RailroadEndStop_C_2147177949",
+              "track": "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147181032",
               "at": {
                 "x": 2852,
                 "y": -2243,
@@ -33717,7 +33724,7 @@
         }
       }
     },
-    "GET /api/v1/world/snapshots/01a28601-16f3-7f63-b503-414d938d77ac/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a288bf-69fe-7e3b-b0a1-548ff79b61b1/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -35178,7 +35185,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a28601-16f3-7f63-b503-414d938d77ac/rails": {
+    "GET /api/v1/world/snapshots/01a288bf-69fe-7e3b-b0a1-548ff79b61b1/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,
@@ -41526,14 +41533,14 @@
         "trainRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a28601-1a41-7608-b753-63c3b587a11f": {
+    "GET /api/v1/world/snapshots/01a288bf-6d57-70fa-9746-07a523a1acc3": {
       "status": 200,
       "body": {
-        "id": "01a28601-1a41-7608-b753-63c3b587a11f",
+        "id": "01a288bf-6d57-70fa-9746-07a523a1acc3",
         "sessionName": "Development",
         "gameBuild": 517554,
         "savedAt": "2026-11-06T08:07:28.721+00:00",
-        "importedAt": "2026-12-17T21:55:48.929546+00:00",
+        "importedAt": "2026-12-18T10:42:56.471278+00:00",
         "counts": {
           "machines": 5,
           "providers": 7,
@@ -41546,7 +41553,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a28601-1a41-7608-b753-63c3b587a11f/analysis": {
+    "GET /api/v1/world/snapshots/01a288bf-6d57-70fa-9746-07a523a1acc3/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -41824,7 +41831,7 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a28601-1a41-7608-b753-63c3b587a11f/design-risks": {
+    "GET /api/v1/world/snapshots/01a288bf-6d57-70fa-9746-07a523a1acc3/design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -42042,11 +42049,11 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a28601-1a41-7608-b753-63c3b587a11f/factories": {
+    "GET /api/v1/world/snapshots/01a288bf-6d57-70fa-9746-07a523a1acc3/factories": {
       "status": 200,
       "body": [
         {
-          "factoryId": "01a28601-5440-7828-a41e-63b3bece042a",
+          "factoryId": "01a288bf-a75b-7ee8-a848-5aedb9d5fa45",
           "name": "Iron Plates",
           "traceable": true,
           "machines": [
@@ -42054,19 +42061,19 @@
               "id": "Persistent_Level:PersistentLevel.Build_ConstructorMk1_C_2147291547",
               "className": "Build_ConstructorMk1_C",
               "recipe": "Recipe_IronPlate_C",
-              "owner": "01a28601-5440-7828-a41e-63b3bece042a"
+              "owner": "01a288bf-a75b-7ee8-a848-5aedb9d5fa45"
             },
             {
               "id": "Persistent_Level:PersistentLevel.Build_SmelterMk1_C_2147301226",
               "className": "Build_SmelterMk1_C",
               "recipe": "Recipe_IngotIron_C",
-              "owner": "01a28601-5440-7828-a41e-63b3bece042a"
+              "owner": "01a288bf-a75b-7ee8-a848-5aedb9d5fa45"
             },
             {
               "id": "Persistent_Level:PersistentLevel.Build_SmelterMk1_C_2147301500",
               "className": "Build_SmelterMk1_C",
               "recipe": "Recipe_IngotIron_C",
-              "owner": "01a28601-5440-7828-a41e-63b3bece042a"
+              "owner": "01a288bf-a75b-7ee8-a848-5aedb9d5fa45"
             }
           ],
           "logistics": 15,
@@ -42108,10 +42115,10 @@
         }
       ]
     },
-    "GET /api/v1/world/snapshots/01a28601-1a41-7608-b753-63c3b587a11f/factories/01a28601-5440-7828-a41e-63b3bece042a/analysis": {
+    "GET /api/v1/world/snapshots/01a288bf-6d57-70fa-9746-07a523a1acc3/factories/01a288bf-a75b-7ee8-a848-5aedb9d5fa45/analysis": {
       "status": 200,
       "body": {
-        "factoryId": "01a28601-5440-7828-a41e-63b3bece042a",
+        "factoryId": "01a288bf-a75b-7ee8-a848-5aedb9d5fa45",
         "name": "Iron Plates",
         "settled": true,
         "summary": {
@@ -42244,7 +42251,7 @@
         "unknownSupply": []
       }
     },
-    "GET /api/v1/world/snapshots/01a28601-1a41-7608-b753-63c3b587a11f/map": {
+    "GET /api/v1/world/snapshots/01a288bf-6d57-70fa-9746-07a523a1acc3/map": {
       "status": 200,
       "body": {
         "machines": [
@@ -47212,7 +47219,7 @@
         }
       }
     },
-    "GET /api/v1/world/snapshots/01a28601-1a41-7608-b753-63c3b587a11f/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a288bf-6d57-70fa-9746-07a523a1acc3/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -47384,7 +47391,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a28601-1a41-7608-b753-63c3b587a11f/rails": {
+    "GET /api/v1/world/snapshots/01a288bf-6d57-70fa-9746-07a523a1acc3/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,
@@ -47493,14 +47500,14 @@
         "trainRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a28601-1d75-7e40-9783-be753bf4658e": {
+    "GET /api/v1/world/snapshots/01a288bf-70b2-7e4b-932c-e47d27298b45": {
       "status": 200,
       "body": {
-        "id": "01a28601-1d75-7e40-9783-be753bf4658e",
+        "id": "01a288bf-70b2-7e4b-932c-e47d27298b45",
         "sessionName": "Pipe Test World",
         "gameBuild": 523335,
         "savedAt": "2026-12-08T15:38:18.423+00:00",
-        "importedAt": "2026-12-17T21:55:49.74969+00:00",
+        "importedAt": "2026-12-18T10:42:57.330122+00:00",
         "counts": {
           "machines": 71,
           "providers": 65,
@@ -47513,7 +47520,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a28601-1d75-7e40-9783-be753bf4658e/analysis": {
+    "GET /api/v1/world/snapshots/01a288bf-70b2-7e4b-932c-e47d27298b45/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -52254,7 +52261,7 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a28601-1d75-7e40-9783-be753bf4658e/design-risks": {
+    "GET /api/v1/world/snapshots/01a288bf-70b2-7e4b-932c-e47d27298b45/design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -55719,11 +55726,11 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a28601-1d75-7e40-9783-be753bf4658e/factories": {
+    "GET /api/v1/world/snapshots/01a288bf-70b2-7e4b-932c-e47d27298b45/factories": {
       "status": 200,
       "body": []
     },
-    "GET /api/v1/world/snapshots/01a28601-1d75-7e40-9783-be753bf4658e/map": {
+    "GET /api/v1/world/snapshots/01a288bf-70b2-7e4b-932c-e47d27298b45/map": {
       "status": 200,
       "body": {
         "machines": [
@@ -116005,7 +116012,7 @@
         }
       }
     },
-    "GET /api/v1/world/snapshots/01a28601-1d75-7e40-9783-be753bf4658e/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a288bf-70b2-7e4b-932c-e47d27298b45/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -116249,7 +116256,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a28601-1d75-7e40-9783-be753bf4658e/rails": {
+    "GET /api/v1/world/snapshots/01a288bf-70b2-7e4b-932c-e47d27298b45/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,

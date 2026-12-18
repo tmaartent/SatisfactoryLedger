@@ -2389,12 +2389,16 @@
       "BufferStopResponse": {
         "required": [
           "id",
+          "track",
           "at",
           "towards"
         ],
         "type": "object",
         "properties": {
           "id": {
+            "type": "string"
+          },
+          "track": {
             "type": "string"
           },
           "at": {

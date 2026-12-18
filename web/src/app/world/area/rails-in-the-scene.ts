@@ -7,7 +7,6 @@ import { FootprintDocument } from '../../api/models/footprint-document';
 import { MapRails } from '../../api/models/map-rails';
 import { MapTrack } from '../../api/models/map-track';
 import { RailBuildingResponse } from '../../api/models/rail-building-response';
-import { StationResponse } from '../../api/models/station-response';
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
 import { SignalResponse } from '../../api/models/signal-response';
 import { TrackPosition } from '../../api/models/track-position';
@@ -16,6 +15,7 @@ import { TrainStandingResponse } from '../../api/models/train-standing-response'
 import { Position } from '../../shared/display';
 import { loaded } from '../../shared/loaded';
 import { railAnalysis } from '../rails/rail-analysis';
+import { RailPiece, RailPieceFacts, railPieceText } from '../rails/rail-piece-text';
 import { TrackLooks, trackKeyColours, trackLooks } from '../rails/track-looks';
 import { markerColours, signalColours } from '../rails/rail-layer';
 import { carColours, standingCars, sticksOutText } from '../rails/standing-train';
@@ -54,7 +54,7 @@ export interface RailKey {
   signalInError: string;
 }
 
-export interface RailPiece {
+export interface PickedRailPiece {
   title: string;
   status: string | null;
   lines: string[];
@@ -77,7 +77,7 @@ export interface RailsInTheScene {
   readonly trainReport: Signal<TrainReport | undefined>;
   readonly trainsFailed: Signal<string | null>;
   readonly chosenTrainRisk: Signal<TrainRiskDetails | null>;
-  readonly picked: Signal<RailPiece | null>;
+  readonly picked: Signal<PickedRailPiece | null>;
   readonly card: Signal<RiskCard | null>;
   pointAt(pointer: (Pick<Press, 'hits'> & ScreenPoint) | null): boolean;
   hitBy(press: Pick<Press, 'hits'>): RailHit | null;
@@ -153,10 +153,10 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
 
   const place = () => {
     drawing.place(inView(), view.footprints() ?? [], middleOf(view.area()), view.factoryView());
-    untracked(() => drawing.colour(looks(), signalsInError()));
+    untracked(() => drawing.colour(looks(), signalErrors()));
   };
   effect(place);
-  effect(() => drawing.colour(looks(), signalsInError()));
+  effect(() => drawing.colour(looks(), signalErrors()));
   const trainReport = computed((): TrainReport | undefined => {
     const rails = loaded(answer);
     return (
@@ -174,7 +174,7 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
     trains: () => trainReport()?.trains,
     openTab: view.openTab,
   });
-  const signalsInError = analysis.signalsInError(choice.showUnusedDesignRisks);
+  const signalErrors = analysis.signalErrors(choice.showUnusedDesignRisks);
   const lit = computed((): { source: object; risk: LitRisk } | null => {
     const chosen = choice.lit();
     if (chosen?.tab === RailDesignTabKey)
@@ -255,7 +255,14 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
     }),
     picked: computed(() => {
       const piece = pickedPiece();
-      return piece && described(piece, inView(), looks(), signalsInError());
+      return (
+        piece &&
+        described(piece, inView(), {
+          tracks: view.shapes()?.tracks ?? [],
+          looks: looks(),
+          signalErrors: signalErrors(),
+        })
+      );
     }),
     hitBy: (press) => {
       if (view.defining()) return null;
@@ -320,106 +327,48 @@ function pieceHit(hit: THREE.Intersection): PieceRef | null {
   return null;
 }
 
-const signalNames = { block: 'Block signal', path: 'Path signal' };
-
 function described(
   piece: PieceRef,
   rails: MapRails,
-  looks: TrackLooks,
-  signalsInError: ReadonlySet<string>,
-): RailPiece | null {
+  facts: RailPieceFacts,
+): PickedRailPiece | null {
+  const text = (found: RailPiece) => railPieceText(found, facts);
   switch (piece.kind) {
     case 'track': {
       const track = rails.tracks.find((track) => track.id === piece.id);
-      if (!track) return null;
-      return {
-        title: 'Track',
-        status: null,
-        lines: [`${Math.round(track.lengthMetres)} m long`, ...blockAndNetwork(track, looks)],
-        buildable: null,
-      };
+      return track ? { ...text({ kind: 'track', track }), buildable: null } : null;
     }
     case 'signal': {
-      const found = rails.signals.find((signal) => signal.id === piece.id);
-      if (!found) return null;
-      const inError = signalsInError.has(found.id);
-      return {
-        title: signalNames[found.kind],
-        status: inError ? 'In error' : null,
-        lines: [
-          ...(found.twoWay ? ['One of a two-way pair'] : []),
-          ...(inError ? [] : ['Not in error']),
-        ],
-        buildable: null,
-      };
+      const signal = rails.signals.find((signal) => signal.id === piece.id);
+      return signal ? { ...text({ kind: 'signal', signal }), buildable: null } : null;
     }
     case 'bufferStop': {
       const stop = rails.bufferStops.find((stop) => stop.id === piece.id);
-      const track = stop && trackEndingAt(stop.at, rails.tracks);
-      if (!track) return null;
-      return {
-        title: 'Buffer stop',
-        status: null,
-        lines: [
-          `Closes the end of a ${Math.round(track.lengthMetres)} m track`,
-          ...blockAndNetwork(track, looks),
-        ],
-        buildable: null,
-      };
+      return stop ? { ...text({ kind: 'bufferStop', stop }), buildable: null } : null;
     }
     case 'station': {
       const station = rails.stations.find((station) => station.id === piece.id);
-      if (!station) return null;
-      return { title: 'Train station', ...stationAndPlatforms(station, station) };
+      return station
+        ? { ...text({ kind: 'station', station }), buildable: buildableOf(station) }
+        : null;
     }
     case 'platform': {
       const station = rails.stations.find((station) =>
         station.platforms.some((platform) => platform.id === piece.id),
       );
       const platform = station?.platforms.find((platform) => platform.id === piece.id);
-      if (!station || !platform) return null;
-      return { title: 'Empty platform', ...stationAndPlatforms(station, platform) };
+      return station && platform
+        ? { ...text({ kind: 'platform', station, platform }), buildable: buildableOf(platform) }
+        : null;
     }
   }
 }
 
-function stationAndPlatforms(
-  station: StationResponse,
-  pressed: { id: string; building: RailBuildingResponse | null },
-): Omit<RailPiece, 'title'> {
-  const kinds = station.platforms.map((platform) => platform.kind).join(', ');
-  return {
-    status: null,
-    lines: [station.name, kinds ? `Platforms in their row: ${kinds}` : 'No platforms'],
-    buildable: { id: pressed.id, className: pressed.building?.className ?? null },
-  };
-}
-
-function blockAndNetwork(track: MapTrack, looks: TrackLooks): string[] {
-  const look = looks.of(track.id);
-  return [
-    look.block === null
-      ? (looks.legend ?? 'In no block')
-      : `${look.pathBlock ? 'Path block' : 'Block'} ${look.block + 1}`,
-    looks.network(track.id).text,
-  ];
-}
-
-function trackEndingAt(place: TrackPosition, tracks: MapTrack[]): MapTrack | undefined {
-  const apart = (end: TrackPosition) =>
-    Math.hypot(end.x - place.x, end.y - place.y, end.z - place.z);
-  const nearestEnd = (track: MapTrack) =>
-    Math.min(
-      ...[track.curve[0], track.curve[track.curve.length - 1]].map((point) =>
-        apart(point.location),
-      ),
-    );
-  return tracks
-    .filter((track) => track.curve.length > 0)
-    .reduce<MapTrack | undefined>(
-      (nearest, track) => (!nearest || nearestEnd(track) < nearestEnd(nearest) ? track : nearest),
-      undefined,
-    );
+function buildableOf(pressed: {
+  id: string;
+  building: RailBuildingResponse | null;
+}): PickedRailPiece['buildable'] {
+  return { id: pressed.id, className: pressed.building?.className ?? null };
 }
 
 class RailDrawing {
@@ -616,11 +565,11 @@ class RailDrawing {
     if (pieces.length > 0) this.pieces.add(...pieces);
   }
 
-  colour(looks: TrackLooks, signalsInError: ReadonlySet<string>): void {
+  colour(looks: TrackLooks, signalErrors: ReadonlyMap<string, readonly string[]>): void {
     for (const marker of this.markers) {
       const signal: SignalResponse = marker.userData['signal'];
       marker.material = this.material(
-        signalsInError.has(signal.id) ? signalColours.inError : signalColours[signal.kind],
+        signalErrors.has(signal.id) ? signalColours.inError : signalColours[signal.kind],
       );
     }
     this.clearTracks();

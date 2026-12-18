@@ -10,6 +10,7 @@ import {
   phone,
   tabLiesOverPage,
   test,
+  touch,
   whole,
 } from './test';
 import { stoppedMoving } from './map';
@@ -173,6 +174,13 @@ test.describe('the Rail design tab (BR-A26)', () => {
     const inError = page.locator('.signal.path-signal.in-error');
     await expect(inError).not.toHaveCount(0);
     await expect(inError.first().locator('polygon')).toHaveAttribute('fill', '#e53935');
+    if (!(await touch(page))) {
+      await inError.first().hover();
+      await expect(page.locator('.leaflet-tooltip', { hasText: 'Path signal' })).toContainText(
+        /(Mixed entry signals|Station in a path block): see Rail design/,
+      );
+      await page.mouse.move(0, 0);
+    }
     if (!tabLiesOverPage(page)) await expect(page.locator('.picked-risk-place')).toBeInViewport();
     if (phone(page)) await noSidewaysScroll(page);
     await evidence(page, 'rail-design-tab', tab(page), page.locator('.map'));

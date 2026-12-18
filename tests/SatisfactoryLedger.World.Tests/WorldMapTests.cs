@@ -292,6 +292,14 @@ public class WorldMapTests
         Assert.Equal(("stop", 150, 0, 1, 0), (stop.Id, stop.At.X, stop.At.Y, stop.Towards.X, stop.Towards.Y));
     }
 
+    [Fact]
+    public void A_buffer_stop_is_on_the_map_with_the_track_it_closes()
+    {
+        BufferStopResponse stop = Assert.Single(MapOf(WithSwitchAndBufferStop()).Rails.BufferStops);
+
+        Assert.Equal("left", stop.Track);
+    }
+
     private static WorldMapResponse MapOf(SnapshotDocument snapshot) => WorldMap.For(snapshot, PipeTestWorld.ResultOf(snapshot));
 
     private static List<MapConveyor> PipesFedBy(SnapshotDocument snapshot, string machine)

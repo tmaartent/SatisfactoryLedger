@@ -207,6 +207,28 @@ describe('the rails on the map', () => {
     expect(element.querySelectorAll('.signal.in-error')).toHaveLength(1);
   });
 
+  it('names the signal error in the tooltip of a signal in error, by its rail design risk', async () => {
+    const deadEnd = {
+      kind: 'deadEnd' as const,
+      title: 'Dead end',
+      summary: '',
+      source: '',
+      sourceUrl: '',
+      order: 'stopsTrains' as const,
+      count: 1,
+    };
+    const { map } = await onAMap(withASideTrack, { ...aDeadEnd, kinds: [deadEnd] });
+    const tooltips: string[] = [];
+    map.eachLayer((layer) => {
+      const content = layer.getTooltip()?.getContent();
+      if (typeof content === 'string') tooltips.push(content);
+    });
+
+    expect(tooltips.find((tooltip) => tooltip.includes('Block signal'))).toContain(
+      'Dead end: see Rail design',
+    );
+  });
+
   it('shows the platforms on the rail layer only while it is on and the snapshot holds the rails', async () => {
     const { onTheMap, settled } = await onAMap();
 

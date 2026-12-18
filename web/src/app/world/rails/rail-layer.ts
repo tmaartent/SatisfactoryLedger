@@ -13,10 +13,11 @@ import { TrainResponse } from '../../api/models/train-response';
 import { TrainStandingResponse } from '../../api/models/train-standing-response';
 import { Position } from '../../shared/display';
 import { escapeHtml, sampleCurve } from '../map/map-model';
+import { RailPiece, RailPieceFacts, RailPieceText, railPieceText } from './rail-piece-text';
 import { LitPlace } from './rail-risk-choice';
 import { carColours, standingCars, sticksOutText } from './standing-train';
 import { spanLine } from './track-span';
-import { TrackLooks } from './track-looks';
+import { TrackLooks, trackLooks } from './track-looks';
 import { trainColours } from './train-colours';
 import { trainName } from './train-name';
 
@@ -41,20 +42,12 @@ function signalIcon(signal: SignalResponse, fill: string, className: string): L.
   });
 }
 
-const signalNames = { block: 'Block signal', path: 'Path signal' };
-
 export const markerColours = {
   station: '#ff7043',
   freight: '#a1887f',
   fluid: '#29b6f6',
   empty: '#9e9e9e',
   bufferStop: '#fafafa',
-};
-
-const platformNames = {
-  freight: 'Freight platform',
-  fluid: 'Fluid platform',
-  empty: 'Empty platform',
 };
 
 const Pane = 'rails';
@@ -94,6 +87,11 @@ export class RailLayer {
   private readonly closeUp = L.layerGroup();
   private readonly picked = L.layerGroup();
   private map?: L.Map;
+  private facts: RailPieceFacts = {
+    tracks: [],
+    looks: trackLooks([], { state: 'pending' }),
+    signalErrors: new Map(),
+  };
   private renderer?: L.Renderer;
   private standingRenderer?: L.Renderer;
 
@@ -202,9 +200,10 @@ export class RailLayer {
     looks: TrackLooks,
     shown: boolean,
     chosenTrain: string | null = null,
-    signalsInError: ReadonlySet<string> = new Set(),
+    signalErrors: ReadonlyMap<string, readonly string[]> = new Map(),
   ): void {
     if (!this.map) return;
+    this.facts = { tracks: shapes?.tracks ?? [], looks, signalErrors };
 
     this.tracks.clearLayers();
     this.closeUp.clearLayers();
@@ -231,7 +230,7 @@ export class RailLayer {
       this.drawTrack(track, looks, !train || onRoute.has(track.id));
     for (const stop of shapes.bufferStops) this.drawBufferStop(stop);
     for (const junction of rails?.switches ?? []) this.drawSwitch(junction);
-    for (const signal of shapes.signals) this.drawSignal(signal, signalsInError.has(signal.id));
+    for (const signal of shapes.signals) this.drawSignal(signal);
     if (train) this.drawRouteStops(train, shapes.stations, colour!);
     this.tracks.addTo(this.map);
     this.showCloseUpWhenZoomedIn();
@@ -331,16 +330,7 @@ export class RailLayer {
         `track${look.block === null ? ' neutral' : ` block-${look.block}`}` +
         `${track.unused ? ' unused' : ''}${onRoute ? '' : ' off-route'}`,
     });
-    drawn
-      .bindTooltip(
-        `<b>Track</b> · ${Math.round(track.lengthMetres)} m<br>` +
-          (look.block === null
-            ? `${looks.legend ?? ''}<br>`
-            : `${look.pathBlock ? 'Path block' : 'Block'} ${look.block + 1}<br>`) +
-          network.text,
-        { sticky: true },
-      )
-      .addTo(this.tracks);
+    drawn.bindTooltip(this.tooltip({ kind: 'track', track }), { sticky: true }).addTo(this.tracks);
     if (look.pathBlock) {
       L.polyline(line, {
         ...lineStyle,
@@ -354,7 +344,6 @@ export class RailLayer {
   }
 
   private drawStation(station: StationResponse): void {
-    const kinds = station.platforms.map((platform) => platform.kind).join(', ');
     L.polyline([fromMetres(station.from), fromMetres(station.to)], {
       pane: Pane,
       renderer: this.renderer,
@@ -363,16 +352,12 @@ export class RailLayer {
       lineCap: 'butt',
       className: 'train-station',
     })
-      .bindTooltip(
-        `<b>Train station</b> ${escapeHtml(station.name)}<br>` +
-          (kinds ? `Platforms in their row: ${kinds}` : 'No platforms'),
-        { sticky: true },
-      )
+      .bindTooltip(this.tooltip({ kind: 'station', station }), { sticky: true })
       .addTo(this.tracks);
-    station.platforms.forEach((platform, i) => this.drawPlatform(station, platform, i));
+    station.platforms.forEach((platform) => this.drawPlatform(station, platform));
   }
 
-  private drawPlatform(station: StationResponse, platform: PlatformResponse, i: number): void {
+  private drawPlatform(station: StationResponse, platform: PlatformResponse): void {
     L.polyline([fromMetres(platform.from), fromMetres(platform.to)], {
       pane: Pane,
       renderer: this.renderer,
@@ -382,14 +367,7 @@ export class RailLayer {
       dashArray: platform.kind === 'empty' ? EmptyPlatformDashes : undefined,
       className: `platform ${platform.kind}-platform${platform.turnedRound ? ' turned-round' : ''}`,
     })
-      .bindTooltip(
-        `<b>${platformNames[platform.kind]}</b> ${i + 1} of ${station.platforms.length} ` +
-          `of ${escapeHtml(station.name)}` +
-          (platform.turnedRound
-            ? '<br>Built turned round, facing the other way to its station'
-            : ''),
-        { sticky: true },
-      )
+      .bindTooltip(this.tooltip({ kind: 'platform', station, platform }), { sticky: true })
       .addTo(this.tracks);
   }
 
@@ -408,7 +386,7 @@ export class RailLayer {
       lineCap: 'butt',
       className: 'buffer-stop',
     })
-      .bindTooltip('<b>Buffer stop</b><br>Closes this track end')
+      .bindTooltip(this.tooltip({ kind: 'bufferStop', stop }))
       .addTo(this.tracks);
   }
 
@@ -423,25 +401,33 @@ export class RailLayer {
       fillOpacity: 1,
       className: 'switch',
     })
-      .bindTooltip(`<b>Switch</b><br>Leads to ${junction.tracks} tracks`)
+      .bindTooltip(this.tooltip({ kind: 'switch', junction }))
       .addTo(this.closeUp);
   }
 
-  private drawSignal(signal: SignalResponse, inError: boolean): void {
-    const name = signalNames[signal.kind];
+  private tooltip(piece: RailPiece): string {
+    return tooltipOf(railPieceText(piece, this.facts));
+  }
+
+  private drawSignal(signal: SignalResponse): void {
+    const inError = this.facts.signalErrors.has(signal.id);
+    const text = railPieceText({ kind: 'signal', signal }, this.facts);
     L.marker(fromMetres(signal.at), {
       icon: signalIcon(
         signal,
         inError ? signalColours.inError : signalColours[signal.kind],
         `signal ${signal.kind}-signal${inError ? ' in-error' : ''}`,
       ),
-      title: name,
-      alt: name,
+      title: text.title,
+      alt: text.title,
     })
-      .bindTooltip(
-        `<b>${name}</b>${signal.twoWay ? '<br>One of a two-way pair' : ''}` +
-          (inError ? '<br>A signal error: see Rail design' : ''),
-      )
+      .bindTooltip(tooltipOf(text))
       .addTo(this.closeUp);
   }
+}
+
+function tooltipOf({ title, status, lines }: RailPieceText): string {
+  return [`<b>${escapeHtml(title)}</b>`, ...[status ?? [], lines].flat().map(escapeHtml)].join(
+    '<br>',
+  );
 }
