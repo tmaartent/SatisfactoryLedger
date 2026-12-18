@@ -1,3 +1,4 @@
+using System.Globalization;
 using SatisfactorySaveNet;
 using SatisfactorySaveNet.Abstracts.Model;
 using SatisfactorySaveNet.Abstracts.Model.Properties;
@@ -63,6 +64,23 @@ internal sealed class SaveContents
             .Select(item => $"{item.ItemType[(item.ItemType.LastIndexOf('.') + 1)..]} ×{((IntProperty)item.ExtraProperty!).Value}")
             .ToList();
         return items.Count > 0 ? string.Join(", ", items) : "empty";
+    }
+
+    public string NearestOtherNode(ComponentObject node)
+    {
+        if (node is not ActorObject here)
+        {
+            return "(no position)";
+        }
+
+        var nearest = objects.OfType<ActorObject>()
+            .Where(other => TypeOf(other).StartsWith("Build_VehiclePathNode_", StringComparison.Ordinal) && other != here)
+            .Select(other => (Node: other, Metres: Math.Sqrt(
+                Math.Pow(other.Position.X - here.Position.X, 2) + Math.Pow(other.Position.Y - here.Position.Y, 2) + Math.Pow(other.Position.Z - here.Position.Z, 2)) / 100))
+            .MinBy(found => found.Metres);
+        return nearest.Node is null
+            ? "(none)"
+            : string.Create(CultureInfo.InvariantCulture, $"{nearest.Node.ObjectReference.PathName}, {nearest.Metres:F1} m away");
     }
 
     public static string TypeOf(ComponentObject saved) => saved.TypePath[(saved.TypePath.LastIndexOf('.') + 1)..];

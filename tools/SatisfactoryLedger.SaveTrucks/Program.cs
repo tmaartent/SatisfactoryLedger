@@ -31,6 +31,13 @@ foreach (var station in save.Stations())
     Console.WriteLine($"  fuel slot: {save.FuelIn(station)}");
     Print(save.IdentifierOf(station), all ? null : ["mDockingStationStatus"]);
     Print(station, all ? null : stationProperties);
+    var dockingNode = save.Find(SaveContents.ObjectPath(station, "mDockingPathNode"));
+    Console.WriteLine($"  docking node: {dockingNode?.ObjectReference.PathName ?? "(none)"}");
+    Print(dockingNode, null);
+    if (dockingNode is not null && !dockingNode.Properties.Any(property => property.Name is "mArrivingConnections" or "mLeavingConnections"))
+    {
+        Console.WriteLine($"  no path joins its docking node; nearest other path node: {save.NearestOtherNode(dockingNode)}");
+    }
 }
 
 foreach (var identifier in save.VehicleIdentifiers())
