@@ -8,7 +8,6 @@ import {
   effect,
   inject,
   input,
-  linkedSignal,
   resource,
   signal,
   untracked,
@@ -31,8 +30,6 @@ import { getSnapshot } from '../../api/fn/world/get-snapshot';
 import { traceFactories } from '../../api/fn/world/trace-factories';
 import { getWorldMap } from '../../api/fn/world/get-world-map';
 import { previewFactory } from '../../api/fn/world/preview-factory';
-import { DesignRiskKind } from '../../api/models/design-risk-kind';
-import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { FootprintDocument } from '../../api/models/footprint-document';
 import { DronePortFinding } from '../../api/models/drone-port-finding';
 import { GeneratorFinding } from '../../api/models/generator-finding';
@@ -62,7 +59,6 @@ import {
   buildingBoxes,
   curveInArea,
   inArea,
-  risksStandingIn,
   attachmentArrows,
   sampleCurve3d,
   toScene,
@@ -70,18 +66,11 @@ import {
   UnconnectedToFactoryOpacity,
 } from './area-model';
 import { disposeGeometry, ScreenPoint, Stage } from '../stage/stage';
-import {
-  DesignRiskListing,
-  designRiskListing,
-  designRiskNames,
-} from '../design-risks/design-risk-list';
 import { PipeDesignTab } from '../design-risks/pipe-design-tab';
 import { RailDesignTab } from '../rails/rail-design-tab';
 import { RailRiskDetails } from '../rails/rail-risk-details';
 import { TrainsTab } from '../rails/trains-tab';
-import { storedDesignRisks } from '../design-risks/stored-design-risks';
 import { DesignRiskCount } from '../findings-summary';
-import { designRiskHighlights, DesignRiskHighlights } from './design-risk-highlights';
 import { SidebarTab } from '../../sidebar/sidebar-tab';
 import { SidebarTabs } from '../../sidebar/sidebar-tabs';
 import { framingDistance, pointsToFrame } from './framing';
@@ -92,8 +81,9 @@ import { FactoryDraft, ownDraftOrThePages } from '../factory-draft';
 import { factoriesInArea, factoriesOf, machineOwners, OutlinedFactory } from './factory-outlines';
 import { handoverPoint } from './factory-preview';
 import { pieceAt, pieceStarts } from './merged-pieces';
+import { pipeRisksInTheScene } from './pipe-risks-in-the-scene';
 import { railsInTheScene } from './rails-in-the-scene';
-import { choiceFrom, SeeIn3dChoice } from './see-in-3d';
+import { choiceFrom } from './see-in-3d';
 import {
   choicesTop,
   choosableAsFactoryMachine,
@@ -266,39 +256,9 @@ export class AreaPage {
     factoriesInArea(loaded(this.factories) ?? [], new Set(this.buildings().map((b) => b.id))),
   );
 
-  protected readonly designRisks = storedDesignRisks(() => ({ id: this.id() }), this.world);
-  protected readonly showUnconnectedRisks = signal(false);
-  protected readonly riskListing = computed(() =>
-    designRiskListing(
-      risksStandingIn(loaded(this.designRisks)?.risks ?? [], this.area()),
-      this.showUnconnectedRisks(),
-    ),
-  );
-  readonly designRiskCount = computed<DesignRiskCount | null>(() => {
-    if (!loaded(this.world) || !loaded(this.factories)) return null;
-    if (this.designRisks.error()) return 'failed';
-    return loaded(this.designRisks) ? this.riskListing().listed.length : 'pending';
-  });
-  protected readonly riskNames = computed(() =>
-    designRiskNames(loaded(this.world), (className) => this.names.building(className)),
-  );
-  protected readonly untickedKinds = signal<ReadonlySet<DesignRiskKind>>(new Set());
-  private readonly pipeDesignOpen = computed(() => this.sidebar.current()?.key === 'pipe-design');
   private readonly riskTabOpen = computed(() =>
     ['pipe-design', 'rail-design', 'trains'].includes(this.sidebar.current()?.key ?? ''),
   );
-  private readonly partsLit = computed(() =>
-    this.pipeDesignOpen() && !this.draft.defining()
-      ? this.riskListing().listed.filter((part) => !this.untickedKinds().has(part.kind))
-      : [],
-  );
-  protected readonly focusedPart = linkedSignal<DesignRiskListing, DesignRiskResponse | null>({
-    source: this.riskListing,
-    computation: (now, before) =>
-      before?.value && now.listed.includes(before.value) ? before.value : null,
-  });
-  private readonly riskHighlights = new DesignRiskHighlights();
-  private framedPart: DesignRiskResponse | null = null;
 
   protected readonly selected = signal<AreaBuilding | null>(null);
   protected readonly selectedFinding = computed(() => {
@@ -380,6 +340,20 @@ export class AreaPage {
   ].map((normal) => new THREE.Plane(normal, Infinity));
   private readonly clips = [this.clip, ...this.bounds];
   private readonly framed = signal(false);
+  protected readonly pipeRisks = pipeRisksInTheScene({
+    snapshot: () => ({ id: this.id() }),
+    world: this.world,
+    buildingName: (className) => this.names.building(className),
+    area: this.area,
+    buildings: this.buildings,
+    openTab: () => this.sidebar.current()?.key,
+    defining: this.draft.defining,
+    areaFramed: this.framed,
+    frame: (box) => this.stage && this.frameBox(this.stage, box, FocusedPartMinimumAcrossMetres),
+  });
+  readonly designRiskCount = computed<DesignRiskCount | null>(() =>
+    loaded(this.world) && loaded(this.factories) ? this.pipeRisks.count() : null,
+  );
   protected readonly rails = railsInTheScene({
     snapshot: () => ({ id: this.id() }),
     shapes: () => loaded(this.world)?.rails,
@@ -412,7 +386,7 @@ export class AreaPage {
     const choice = choiceFrom(inject(ActivatedRoute).snapshot.queryParams);
     if (choice) {
       this.sidebar.show(choice.tab);
-      if (choice.tab === 'pipe-design') this.choosePipeRisk(choice);
+      if (choice.tab === 'pipe-design') this.pipeRisks.choose(choice);
       else if (choice.tab === 'info') this.selectConveyor(choice.piece);
       else this.rails.choose(choice);
     }
@@ -426,22 +400,6 @@ export class AreaPage {
     effect(() => this.drawPreview());
     effect(() => this.drawSelectedConveyor());
     effect(() => this.drawAttachmentArrows());
-    effect(() => this.drawRiskHighlights());
-  }
-
-  private choosePipeRisk({ kind, piece }: Extract<SeeIn3dChoice, { tab: 'pipe-design' }>): void {
-    let chosen = false;
-    effect(() => {
-      const report = loaded(this.designRisks);
-      if (chosen || !report) return;
-      chosen = true;
-      const risk = risksStandingIn(report.risks, untracked(this.area)).find(
-        (standing) => standing.kind === kind && standing.piece === piece,
-      );
-      if (!risk) return;
-      if (risk.unconnected) this.showUnconnectedRisks.set(true);
-      this.focusedPart.set(risk);
-    });
   }
 
   private selectConveyor(id: string): void {
@@ -531,10 +489,10 @@ export class AreaPage {
       this.content,
       this.previewLayer,
       this.selectionLayer,
-      this.riskHighlights.layer,
       new THREE.HemisphereLight(0xffffff, 0x445566, 2.2),
       sun,
     );
+    this.pipeRisks.attach(this.stage);
     this.rails.attach(this.stage);
     this.listenForClicks(this.stage);
     this.listenForHover(this.stage);
@@ -557,7 +515,7 @@ export class AreaPage {
     this.content.traverse(disposeGeometry);
     this.materials.forEach((material) => material.dispose());
     this.outlineMaterials.forEach((material) => material.dispose());
-    this.riskHighlights.dispose();
+    this.pipeRisks.dispose();
     this.rails.dispose();
   }
 
@@ -751,32 +709,6 @@ export class AreaPage {
     this.selectionLayer.add(
       new THREE.Mesh(tubeGeometry(conveyor, at, 0.15), this.highlightTubeMaterial),
     );
-  }
-
-  private drawRiskHighlights(): void {
-    const parts = this.partsLit();
-    const focused = this.focusedPart();
-    const world = loaded(this.world);
-    if (!world) return;
-    const area = this.area();
-    const middle = { x: (area.x0 + area.x1) / 2, y: (area.y0 + area.y1) / 2 };
-    const at = (p: Position) => new THREE.Vector3(...toScene(p, middle));
-    this.riskHighlights.show(
-      designRiskHighlights(parts, focused, {
-        conveyors: world.conveyors,
-        buildings: this.buildings(),
-        footprints: world.footprints,
-        at,
-      }),
-    );
-    const bounds = this.riskHighlights.focusedBounds();
-    if (!bounds) {
-      this.framedPart = null;
-      return;
-    }
-    if (!this.stage || !this.framed() || focused === this.framedPart) return;
-    this.frameBox(this.stage, bounds, FocusedPartMinimumAcrossMetres);
-    this.framedPart = focused;
   }
 
   private applyCutOff(limit: number | null): void {
