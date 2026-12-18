@@ -324,8 +324,11 @@ A wheeled vehicle that carries cargo and drives a **route** by itself: a truck, 
 _Avoid_: truck (for vehicles of every type), car (a **train**'s)
 
 **Vehicle path**:
-One piece of road as built, from its start node to its end node: one way only. Each says which **vehicle** types may drive it, and the game's verdict per type on whether one can (a turn too sharp, no floor, too steep, an obstacle, under water).
+One piece of road as built, from its start node to its end node: one way only. Its **vehicle path type** says which **vehicle** types may drive it, and it carries the game's verdict per type on whether one can (a turn too sharp, no floor, too steep, an obstacle, under water).
 _Avoid_: road, segment, path (alone, beside pipes and belts)
+
+**Vehicle path type**:
+Which of the game's five kinds of **vehicle path** a path is, and so which **vehicles** may drive it (the owner 2026-12-18): a **universal vehicle path** takes tractors, trucks, fluid trucks and explorers; a **tractor path** only tractors; a **truck path** trucks and fluid trucks; an **explorer vehicle path** only explorers; a **factory cart vehicle path** only the factory cart. So a factory cart drives only its own type, and no type takes the Cyber Wagon.
 
 **Vehicle path network**:
 Every **vehicle path** joined to the others at their nodes. A world can hold several; each is checked on its own.
