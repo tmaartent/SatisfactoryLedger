@@ -8,6 +8,7 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   resource,
   signal,
   untracked,
@@ -69,7 +70,11 @@ import {
   UnconnectedToFactoryOpacity,
 } from './area-model';
 import { disposeGeometry, ScreenPoint, Stage } from '../stage/stage';
-import { designRiskListing, designRiskNames } from '../design-risks/design-risk-list';
+import {
+  DesignRiskListing,
+  designRiskListing,
+  designRiskNames,
+} from '../design-risks/design-risk-list';
 import { PipeDesignTab } from '../design-risks/pipe-design-tab';
 import { RailDesignTab } from '../rails/rail-design-tab';
 import { RailRiskDetails } from '../rails/rail-risk-details';
@@ -287,7 +292,11 @@ export class AreaPage {
       ? this.riskListing().listed.filter((part) => !this.untickedKinds().has(part.kind))
       : [],
   );
-  protected readonly focusedPart = signal<DesignRiskResponse | null>(null);
+  protected readonly focusedPart = linkedSignal<DesignRiskListing, DesignRiskResponse | null>({
+    source: this.riskListing,
+    computation: (now, before) =>
+      before?.value && now.listed.includes(before.value) ? before.value : null,
+  });
   private readonly riskHighlights = new DesignRiskHighlights();
   private framedPart: DesignRiskResponse | null = null;
 
