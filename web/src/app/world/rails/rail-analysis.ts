@@ -8,6 +8,7 @@ import { RailsResponse } from '../../api/models/rails-response';
 import { loaded } from '../../shared/loaded';
 import { problemMessage, whenAnalysed } from '../../shared/problem';
 import { railDesignListing } from './rail-design-listing';
+import { kindOf } from './rail-kind';
 import { Blocks } from './track-looks';
 
 export interface RailAnalysis {
@@ -16,7 +17,7 @@ export interface RailAnalysis {
   readonly blocks: Signal<Blocks>;
   readonly trainsFailed: Signal<string | null>;
   readonly designRisksFailed: Signal<string | null>;
-  signalsInError(showUnused: Signal<boolean>): Signal<ReadonlySet<string>>;
+  signalErrors(showUnused: Signal<boolean>): Signal<ReadonlyMap<string, readonly string[]>>;
 }
 
 export function railAnalysis(snapshot: () => { id: string } | undefined): RailAnalysis {
@@ -47,15 +48,17 @@ export function railAnalysis(snapshot: () => { id: string } | undefined): RailAn
     }),
     trainsFailed: failed(answer),
     designRisksFailed: failed(designRisks),
-    signalsInError: (showUnused) =>
+    signalErrors: (showUnused) =>
       computed(() => {
         const report = loaded(designRisks);
-        const unused = showUnused();
-        return new Set(
-          report
-            ? railDesignListing(report, unused).listed.flatMap((risk) => risk.signalsInError)
-            : [],
-        );
+        const errors = new Map<string, string[]>();
+        if (!report) return errors;
+        for (const risk of railDesignListing(report, showUnused()).listed) {
+          const title = kindOf(report.kinds, risk)?.title ?? risk.kind;
+          for (const signal of risk.signalsInError)
+            errors.set(signal, [...(errors.get(signal) ?? []), title]);
+        }
+        return errors;
       }),
   };
 }

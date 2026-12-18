@@ -36,7 +36,7 @@ const aLine: MapRails = {
   signals: [
     { id: 'entry', kind: 'block', at: at(50), towards: { x: 1, y: 0, z: 0 }, twoWay: false },
   ],
-  bufferStops: [{ id: 'end', at: at(120), towards: { x: 1, y: 0, z: 0 } }],
+  bufferStops: [{ id: 'end', track: 'side', at: at(120), towards: { x: 1, y: 0, z: 0 } }],
   stations: [
     {
       id: 'station',
@@ -255,7 +255,17 @@ const inError = (signals: string[], unused: boolean): RailDesignRisksResponse =>
       signals,
     },
   ],
-  kinds: [],
+  kinds: [
+    {
+      kind: 'noExitSignal',
+      title: 'No exit signal',
+      summary: '',
+      source: '',
+      sourceUrl: '',
+      order: 'stopsTrains',
+      count: 1,
+    },
+  ],
   notCheckedBecause: null,
 });
 
@@ -442,25 +452,25 @@ describe('pressing a rail piece', () => {
     expect(rails.picked()?.lines[2]).toBe('Rail network 2 of 2, unused: no train stops on it');
   });
 
-  it("shows a signal's kind and that it's not in error", async () => {
+  it("shows a signal's kind, and nothing more when it has no signal error", async () => {
     const { rails, settled } = inScene();
     await settled();
     rails.hitBy(pressFromAbove(-45, 2.5))!.pick();
     expect(rails.picked()).toEqual({
       title: 'Block signal',
       status: null,
-      lines: ['Not in error'],
+      lines: [],
       buildable: null,
     });
   });
 
-  it('shows a signal in error', async () => {
+  it('names the signal error of a signal in error as its status', async () => {
     const { rails, settled } = inScene({ designRisks: inError(['entry'], false) });
     await settled();
     rails.hitBy(pressFromAbove(-45, 2.5))!.pick();
     expect(rails.picked()).toEqual({
       title: 'Block signal',
-      status: 'In error',
+      status: 'No exit signal: see Rail design',
       lines: [],
       buildable: null,
     });
@@ -489,24 +499,23 @@ describe('pressing a rail piece', () => {
     ]);
   });
 
-  it("shows a train station's name and platforms, also from its empty platform, each with its own class and id for the icon and the map", async () => {
+  it("shows a train station's name and platforms, and an empty platform's place in their row, each with its own class and id for the icon and the map", async () => {
     const { rails, settled } = inScene();
     await settled();
-    const lines = ['Goes', 'Platforms in their row: freight, empty'];
     rails.hitBy(pressFromAbove(-90))!.pick();
     expect(rails.picked()).toEqual({
       title: 'Train station',
       status: null,
-      lines,
+      lines: ['Goes', 'Platforms in their row: freight, empty'],
       buildable: { id: 'station', className: 'Build_TrainStation_C' },
     });
     rails.letGo();
     expect(rails.picked()).toBeNull();
     rails.hitBy(pressFromAbove(-55))!.pick();
     expect(rails.picked()).toEqual({
-      title: 'Empty platform',
+      title: 'Empty platform 2 of 2 of Goes',
       status: null,
-      lines,
+      lines: ['Platforms in their row: freight, empty'],
       buildable: { id: 'empty', className: 'Build_TrainPlatformEmpty_C' },
     });
   });

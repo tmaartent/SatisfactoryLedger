@@ -27,8 +27,8 @@ const rails: MapRails = {
     { id: 'out', kind: 'path', at: at(150), towards: at(1), twoWay: false },
   ],
   bufferStops: [
-    { id: 'in', at: at(10), towards: at(-1) },
-    { id: 'out', at: at(300), towards: at(1) },
+    { id: 'in', track: 'inside', at: at(10), towards: at(-1) },
+    { id: 'out', track: 'outside', at: at(300), towards: at(1) },
   ],
   stations: [
     { id: 'starts-inside', name: 'A', from: at(80), to: at(120), platforms: [], building: null },
