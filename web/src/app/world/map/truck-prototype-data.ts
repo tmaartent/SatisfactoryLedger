@@ -481,7 +481,7 @@ export const RiskKinds: Record<
   },
   'too-few-stations': {
     family: 'vehicle',
-    title: 'Too few stations',
+    title: 'Not enough stations',
     summary: 'Its route holds fewer than two stations: autopilot won’t run.',
     colour: '#e53935',
   },
