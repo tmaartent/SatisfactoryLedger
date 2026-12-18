@@ -1,11 +1,5 @@
+import { ScreenBox } from '../seen-part';
 import { PressReach, ScreenPoint } from '../stage/stage';
-
-export interface ScreenRect {
-  left: number;
-  top: number;
-  right: number;
-  bottom: number;
-}
 
 export function toggle(selection: ReadonlySet<string>, id: string): Set<string> {
   const next = new Set(selection);
@@ -13,7 +7,7 @@ export function toggle(selection: ReadonlySet<string>, id: string): Set<string> 
   return next;
 }
 
-export function rectBetween(a: ScreenPoint, b: ScreenPoint): ScreenRect {
+export function rectBetween(a: ScreenPoint, b: ScreenPoint): ScreenBox {
   return {
     left: Math.min(a.x, b.x),
     top: Math.min(a.y, b.y),
@@ -22,29 +16,19 @@ export function rectBetween(a: ScreenPoint, b: ScreenPoint): ScreenRect {
   };
 }
 
-export function isTap(box: ScreenRect): boolean {
+export function isTap(box: ScreenBox): boolean {
   return Math.hypot(box.right - box.left, box.bottom - box.top) <= PressReach;
 }
 
 const ChoicesHeight = 56;
 const ChoicesGap = 8;
 
-export interface SeenRange {
-  top: number;
-  bottom: number;
-}
-
-export interface SeenBox extends SeenRange {
-  left: number;
-  right: number;
-}
-
 const CardGap = 12;
 const CardMargin = 8;
 
 export function cardPlace(
   pointer: ScreenPoint,
-  seen: SeenBox,
+  seen: ScreenBox,
   width: number,
 ): { left: number; above: boolean } {
   const right = pointer.x + CardGap;
@@ -61,7 +45,7 @@ export function cardPlace(
   };
 }
 
-export function choicesTop(box: ScreenRect, seen: SeenRange): number {
+export function choicesTop(box: ScreenBox, seen: ScreenBox): number {
   const below = box.bottom + ChoicesGap;
   const lowest = seen.bottom - ChoicesGap - ChoicesHeight;
   if (below <= lowest) return below;
@@ -73,7 +57,7 @@ export function choicesTop(box: ScreenRect, seen: SeenRange): number {
 
 export function inBox(
   onScreen: readonly (ScreenPoint & { id: string })[],
-  box: ScreenRect,
+  box: ScreenBox,
 ): string[] {
   return onScreen
     .filter(

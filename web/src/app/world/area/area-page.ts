@@ -60,7 +60,7 @@ import { DesignRiskCount } from '../findings-summary';
 import { SidebarTab } from '../../sidebar/sidebar-tab';
 import { SidebarTabs } from '../../sidebar/sidebar-tabs';
 import { framingDistance } from './framing';
-import { coveredBySidebar } from '../map/visible-part';
+import { ScreenBox, seenPart } from '../seen-part';
 import { Explainer } from '../explain/explainer';
 import { FactoryDeletion } from '../factory-deletion';
 import { FactoryDraft, ownDraftOrThePages } from '../factory-draft';
@@ -74,9 +74,6 @@ import {
   choosableAsFactoryMachine,
   isTap,
   rectBetween,
-  ScreenRect,
-  SeenBox,
-  SeenRange,
   cardPlace,
   inBox,
 } from './selection';
@@ -266,9 +263,9 @@ export class AreaPage {
     return owner ? factoriesOf(owner) : [];
   });
 
-  protected readonly dragBox = signal<ScreenRect | null>(null);
+  protected readonly dragBox = signal<ScreenBox | null>(null);
   protected readonly boxing = signal(false);
-  protected readonly drawnBox = signal<ScreenRect | null>(null);
+  protected readonly drawnBox = signal<ScreenBox | null>(null);
   protected readonly choicesAt = signal(0);
 
   protected readonly percent = percent;
@@ -277,8 +274,8 @@ export class AreaPage {
   protected readonly position = positionInMetres;
 
   private readonly element = viewChild.required<ElementRef<HTMLElement>>('stage');
+  private readonly seen = seenPart(() => this.element().nativeElement);
   private stage?: Stage;
-  private sidebarResizing?: ResizeObserver;
   protected readonly inTheScene = areaInTheScene({
     world: () => loaded(this.world),
     area: this.area,
@@ -336,6 +333,10 @@ export class AreaPage {
     });
 
     afterNextRender(() => this.start());
+    effect(() => {
+      const seen = this.seen();
+      untracked(() => this.stage?.lookInto(seen));
+    });
     const choice = choiceFrom(inject(ActivatedRoute).snapshot.queryParams);
     if (choice) {
       this.sidebar.show(choice.tab);
@@ -421,19 +422,11 @@ export class AreaPage {
     this.listenForClicks(this.stage);
     this.listenForHover(this.stage);
     this.listenForBoxes(this.stage, element);
-    this.followTheSidebar(this.stage, element);
+    this.stage.lookInto(this.seen());
     this.drawAttachmentArrows();
   }
 
-  private followTheSidebar(stage: Stage, element: HTMLElement): void {
-    const sidebar = document.querySelector('app-sidebar');
-    if (!sidebar) return;
-    this.sidebarResizing = new ResizeObserver(() => stage.lookInto(this.seenBox(element)));
-    this.sidebarResizing.observe(sidebar);
-  }
-
   private stop(): void {
-    this.sidebarResizing?.disconnect();
     this.stage?.dispose();
     this.inTheScene.dispose();
     this.pipeRisks.dispose();
@@ -466,7 +459,7 @@ export class AreaPage {
           { across: Math.max(Math.hypot(size.x, size.z), minimumAcross), high: size.y },
           aspect,
         ),
-      this.seenBox(this.element().nativeElement),
+      this.seen(),
     );
   }
 
@@ -474,7 +467,7 @@ export class AreaPage {
 
   protected readonly cardAt = computed(() => {
     const card = this.rails.card();
-    return card && cardPlace(card, this.seenBox(this.element().nativeElement), RiskCardWidthPixels);
+    return card && cardPlace(card, this.seen(), RiskCardWidthPixels);
   });
 
   private listenForHover(stage: Stage): void {
@@ -538,7 +531,7 @@ export class AreaPage {
       if (mode === 'offer') {
         if (isTap(box)) this.letGoOfBox();
         else {
-          this.choicesAt.set(choicesTop(box, this.seenRange(element)));
+          this.choicesAt.set(choicesTop(box, this.seen()));
           this.drawnBox.set(box);
         }
         return;
@@ -550,28 +543,5 @@ export class AreaPage {
     };
     element.addEventListener('pointerup', letGo);
     element.addEventListener('pointercancel', letGo);
-  }
-
-  private seenRange(stage: HTMLElement): SeenRange {
-    const { top, bottom } = this.seenBox(stage);
-    return { top, bottom };
-  }
-
-  private seenBox(stage: HTMLElement): SeenBox {
-    const rect = stage.getBoundingClientRect();
-    const toolbar = document.querySelector('.toolbar')?.getBoundingClientRect().bottom ?? 0;
-    const shown = {
-      left: rect.left,
-      right: rect.right,
-      top: Math.max(rect.top, toolbar),
-      bottom: Math.min(rect.bottom, window.innerHeight),
-    };
-    const covered = coveredBySidebar(shown);
-    return {
-      top: shown.top + covered.top - rect.top,
-      bottom: shown.bottom - covered.bottom - rect.top,
-      left: shown.left + covered.left - rect.left,
-      right: shown.right - covered.right - rect.left,
-    };
   }
 }

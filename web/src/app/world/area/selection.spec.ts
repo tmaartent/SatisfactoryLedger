@@ -58,7 +58,7 @@ describe('selecting machines for a factory (BR-W2)', () => {
   });
 
   describe('what to do with a box drawn by touch, offered beside it', () => {
-    const seen = { top: 0, bottom: 500 };
+    const seen = { left: 0, top: 0, right: 800, bottom: 500 };
 
     it('stands just below the box, where the finger let go', () => {
       expect(choicesTop({ left: 50, top: 100, right: 200, bottom: 300 }, seen)).toBe(308);
@@ -69,13 +69,13 @@ describe('selecting machines for a factory (BR-W2)', () => {
     });
 
     it('counts only the part of the view in sight: below that, the choices would lie off the screen', () => {
-      const scrolled = { top: 0, bottom: 400 };
+      const scrolled = { ...seen, bottom: 400 };
 
       expect(choicesTop({ left: 50, top: 150, right: 200, bottom: 380 }, scrolled)).toBe(86);
     });
 
     it('counts only the part in sight at the top too, as when the view lies partly under the toolbar', () => {
-      const under = { top: 120, bottom: 500 };
+      const under = { ...seen, top: 120 };
 
       expect(choicesTop({ left: 50, top: 150, right: 200, bottom: 470 }, under)).toBe(128);
     });
