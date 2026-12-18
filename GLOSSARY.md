@@ -202,6 +202,10 @@ A track end joined to more than one track.
 **Buffer stop**:
 The building that closes a track end.
 
+**Rail piece**:
+One of the things the rails are built of, as the map and the 3D view show and describe them: a **track**, a signal, a **buffer stop**, a **switch**, a **train station** or a **platform**.
+_Avoid_: rail part (a **needless part** is a design risk's word)
+
 **Dead end** (of track):
 A track end joined to nothing and closed by no **buffer stop**. A design risk, not a part. Two such ends within 1 m of each other are one risk, **not joined**, instead of two dead ends.
 
