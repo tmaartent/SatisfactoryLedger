@@ -45,7 +45,7 @@ const aLine: MapRails = {
       to: at(16),
       building: {
         className: 'Build_TrainStation_C',
-        position: { x: 800, y: 0, z: 1000 },
+        position: { x: 8, y: 0, z: 10 },
         yaw: 180,
       },
       platforms: [
@@ -57,7 +57,7 @@ const aLine: MapRails = {
           turnedRound: false,
           building: {
             className: 'Build_TrainDockingStation_C',
-            position: { x: 2400, y: 0, z: 1000 },
+            position: { x: 24, y: 0, z: 10 },
             yaw: 180,
           },
         },
@@ -69,7 +69,7 @@ const aLine: MapRails = {
           turnedRound: false,
           building: {
             className: 'Build_TrainPlatformEmpty_C',
-            position: { x: 4000, y: 0, z: 1000 },
+            position: { x: 40, y: 0, z: 10 },
             yaw: 180,
           },
         },

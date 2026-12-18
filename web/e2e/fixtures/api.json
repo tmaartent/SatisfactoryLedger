@@ -1,8 +1,8 @@
 {
-  "snapshot": "01a288bf-6d57-70fa-9746-07a523a1acc3",
-  "pipes": "01a288bf-70b2-7e4b-932c-e47d27298b45",
-  "rails": "01a288bf-69fe-7e3b-b0a1-548ff79b61b1",
-  "factory": "01a288bf-a75b-7ee8-a848-5aedb9d5fa45",
+  "snapshot": "01a28921-107c-7908-b299-04842fcc3394",
+  "pipes": "01a28921-1446-7fb0-bcb5-2a0b501442b8",
+  "rails": "01a28921-0d72-7847-accb-d844b36a8611",
+  "factory": "01a28921-2876-729f-8838-b9860d207b0d",
   "answers": {
     "GET /api/v1/catalog/buildables": {
       "status": 200,
@@ -15483,11 +15483,11 @@
       "status": 200,
       "body": [
         {
-          "id": "01a288bf-70b2-7e4b-932c-e47d27298b45",
+          "id": "01a28921-1446-7fb0-bcb5-2a0b501442b8",
           "sessionName": "Pipe Test World",
           "gameBuild": 523335,
           "savedAt": "2026-12-08T15:38:18.423+00:00",
-          "importedAt": "2026-12-18T10:42:57.330122+00:00",
+          "importedAt": "2026-12-18T12:29:36.198438+00:00",
           "counts": {
             "machines": 71,
             "providers": 65,
@@ -15498,11 +15498,11 @@
           "analysis": "ready"
         },
         {
-          "id": "01a288bf-6d57-70fa-9746-07a523a1acc3",
+          "id": "01a28921-107c-7908-b299-04842fcc3394",
           "sessionName": "Development",
           "gameBuild": 517554,
           "savedAt": "2026-11-06T08:07:28.721+00:00",
-          "importedAt": "2026-12-18T10:42:56.471278+00:00",
+          "importedAt": "2026-12-18T12:29:35.228239+00:00",
           "counts": {
             "machines": 5,
             "providers": 7,
@@ -15513,11 +15513,11 @@
           "analysis": "ready"
         },
         {
-          "id": "01a288bf-69fe-7e3b-b0a1-548ff79b61b1",
+          "id": "01a28921-0d72-7847-accb-d844b36a8611",
           "sessionName": "Train Test World",
           "gameBuild": 588266,
           "savedAt": "2026-12-16T11:34:27.845+00:00",
-          "importedAt": "2026-12-18T10:42:55.615248+00:00",
+          "importedAt": "2026-12-18T12:29:34.451307+00:00",
           "counts": {
             "machines": 0,
             "providers": 0,
@@ -15529,14 +15529,14 @@
         }
       ]
     },
-    "GET /api/v1/world/snapshots/01a288bf-69fe-7e3b-b0a1-548ff79b61b1": {
+    "GET /api/v1/world/snapshots/01a28921-0d72-7847-accb-d844b36a8611": {
       "status": 200,
       "body": {
-        "id": "01a288bf-69fe-7e3b-b0a1-548ff79b61b1",
+        "id": "01a28921-0d72-7847-accb-d844b36a8611",
         "sessionName": "Train Test World",
         "gameBuild": 588266,
         "savedAt": "2026-12-16T11:34:27.845+00:00",
-        "importedAt": "2026-12-18T10:42:55.615248+00:00",
+        "importedAt": "2026-12-18T12:29:34.451307+00:00",
         "counts": {
           "machines": 0,
           "providers": 0,
@@ -15549,7 +15549,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a288bf-69fe-7e3b-b0a1-548ff79b61b1/analysis": {
+    "GET /api/v1/world/snapshots/01a28921-0d72-7847-accb-d844b36a8611/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -15577,7 +15577,7 @@
         "pipeFlows": []
       }
     },
-    "GET /api/v1/world/snapshots/01a288bf-69fe-7e3b-b0a1-548ff79b61b1/design-risks": {
+    "GET /api/v1/world/snapshots/01a28921-0d72-7847-accb-d844b36a8611/design-risks": {
       "status": 200,
       "body": {
         "risks": [],
@@ -15729,11 +15729,11 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a288bf-69fe-7e3b-b0a1-548ff79b61b1/factories": {
+    "GET /api/v1/world/snapshots/01a28921-0d72-7847-accb-d844b36a8611/factories": {
       "status": 200,
       "body": []
     },
-    "GET /api/v1/world/snapshots/01a288bf-69fe-7e3b-b0a1-548ff79b61b1/map": {
+    "GET /api/v1/world/snapshots/01a28921-0d72-7847-accb-d844b36a8611/map": {
       "status": 200,
       "body": {
         "machines": [],
@@ -32171,9 +32171,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 285900,
-                  "y": -163600,
-                  "z": 5400
+                  "x": 2859,
+                  "y": -1636,
+                  "z": 54
                 },
                 "yaw": 180
               }
@@ -32195,9 +32195,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 281900,
-                  "y": -161600,
-                  "z": 5400
+                  "x": 2819,
+                  "y": -1616,
+                  "z": 54
                 },
                 "yaw": 180
               }
@@ -32219,9 +32219,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 281900,
-                  "y": -156800,
-                  "z": 5400
+                  "x": 2819,
+                  "y": -1568,
+                  "z": 54
                 },
                 "yaw": 0
               }
@@ -32243,9 +32243,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 278900,
-                  "y": -154300,
-                  "z": 5400
+                  "x": 2789,
+                  "y": -1543,
+                  "z": 54
                 },
                 "yaw": 0
               }
@@ -32267,9 +32267,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 307100,
-                  "y": -156800,
-                  "z": 5400
+                  "x": 3071,
+                  "y": -1568,
+                  "z": 54
                 },
                 "yaw": 180
               }
@@ -32291,9 +32291,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 297000,
-                  "y": -160900,
-                  "z": 5400
+                  "x": 2970,
+                  "y": -1609,
+                  "z": 54
                 },
                 "yaw": 0
               }
@@ -32315,9 +32315,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 284400,
-                  "y": -173900,
-                  "z": 5400
+                  "x": 2844,
+                  "y": -1739,
+                  "z": 54
                 },
                 "yaw": 180
               }
@@ -32339,9 +32339,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 282400,
-                  "y": -168400,
-                  "z": 5400
+                  "x": 2824,
+                  "y": -1684,
+                  "z": 54
                 },
                 "yaw": 0
               }
@@ -32363,9 +32363,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 280400,
-                  "y": -170700,
-                  "z": 5400
+                  "x": 2804,
+                  "y": -1707,
+                  "z": 54
                 },
                 "yaw": 0
               }
@@ -32387,9 +32387,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 287155,
-                  "y": -176010,
-                  "z": 5536
+                  "x": 2871.55,
+                  "y": -1760.1,
+                  "z": 55.36
                 },
                 "yaw": 180
               }
@@ -32411,9 +32411,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 293200,
-                  "y": -127800,
-                  "z": 5400
+                  "x": 2932,
+                  "y": -1278,
+                  "z": 54
                 },
                 "yaw": 0
               }
@@ -32435,9 +32435,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 293200,
-                  "y": -132600,
-                  "z": 5400
+                  "x": 2932,
+                  "y": -1326,
+                  "z": 54
                 },
                 "yaw": 180
               }
@@ -32459,9 +32459,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 275900,
-                  "y": -111400,
-                  "z": 5400
+                  "x": 2759,
+                  "y": -1114,
+                  "z": 54
                 },
                 "yaw": 0
               }
@@ -32483,9 +32483,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 285600,
-                  "y": -109500,
-                  "z": 5400
+                  "x": 2856,
+                  "y": -1095,
+                  "z": 54
                 },
                 "yaw": 180
               }
@@ -32507,9 +32507,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 262900,
-                  "y": -108800,
-                  "z": 5400
+                  "x": 2629,
+                  "y": -1088,
+                  "z": 54
                 },
                 "yaw": 0
               }
@@ -32531,9 +32531,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 275600,
-                  "y": -142700,
-                  "z": 5400
+                  "x": 2756,
+                  "y": -1427,
+                  "z": 54
                 },
                 "yaw": 0
               }
@@ -32555,9 +32555,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 301500,
-                  "y": -142700,
-                  "z": 5400
+                  "x": 3015,
+                  "y": -1427,
+                  "z": 54
                 },
                 "yaw": 180
               }
@@ -32579,9 +32579,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 275600,
-                  "y": -148800,
-                  "z": 5400
+                  "x": 2756,
+                  "y": -1488,
+                  "z": 54
                 },
                 "yaw": 0
               }
@@ -32603,9 +32603,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 295600,
-                  "y": -148800,
-                  "z": 5400
+                  "x": 2956,
+                  "y": -1488,
+                  "z": 54
                 },
                 "yaw": 180
               }
@@ -32627,9 +32627,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 276400,
-                  "y": -202700,
-                  "z": 5400
+                  "x": 2764,
+                  "y": -2027,
+                  "z": 54
                 },
                 "yaw": 0
               }
@@ -32651,9 +32651,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 289700,
-                  "y": -202600,
-                  "z": 5400
+                  "x": 2897,
+                  "y": -2026,
+                  "z": 54
                 },
                 "yaw": 180
               }
@@ -32675,9 +32675,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 276501,
-                  "y": -210700,
-                  "z": 5400
+                  "x": 2765.01,
+                  "y": -2107,
+                  "z": 54
                 },
                 "yaw": 0
               }
@@ -32699,9 +32699,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 289700,
-                  "y": -210800,
-                  "z": 5400
+                  "x": 2897,
+                  "y": -2108,
+                  "z": 54
                 },
                 "yaw": 180
               }
@@ -32723,9 +32723,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 272500,
-                  "y": -114200,
-                  "z": 5400
+                  "x": 2725,
+                  "y": -1142,
+                  "z": 54
                 },
                 "yaw": 0
               }
@@ -32747,9 +32747,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 264300,
-                  "y": -118000,
-                  "z": 5423
+                  "x": 2643,
+                  "y": -1180,
+                  "z": 54.23
                 },
                 "yaw": 0
               }
@@ -32771,9 +32771,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 281400,
-                  "y": -118000,
-                  "z": 5400
+                  "x": 2814,
+                  "y": -1180,
+                  "z": 54
                 },
                 "yaw": 180
               }
@@ -32809,9 +32809,9 @@
                   "building": {
                     "className": "Build_TrainDockingStation_C",
                     "position": {
-                      "x": 279300,
-                      "y": -129600,
-                      "z": 5400
+                      "x": 2793,
+                      "y": -1296,
+                      "z": 54
                     },
                     "yaw": 0
                   }
@@ -32833,9 +32833,9 @@
                   "building": {
                     "className": "Build_TrainDockingStation_C",
                     "position": {
-                      "x": 277700,
-                      "y": -129600,
-                      "z": 5400
+                      "x": 2777,
+                      "y": -1296,
+                      "z": 54
                     },
                     "yaw": 180
                   }
@@ -32857,9 +32857,9 @@
                   "building": {
                     "className": "Build_TrainDockingStation_C",
                     "position": {
-                      "x": 276100,
-                      "y": -129600,
-                      "z": 5400
+                      "x": 2761,
+                      "y": -1296,
+                      "z": 54
                     },
                     "yaw": 0
                   }
@@ -32868,9 +32868,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 280900,
-                  "y": -129600,
-                  "z": 5400
+                  "x": 2809,
+                  "y": -1296,
+                  "z": 54
                 },
                 "yaw": 180
               }
@@ -32906,9 +32906,9 @@
                   "building": {
                     "className": "Build_TrainDockingStation_C",
                     "position": {
-                      "x": 278000,
-                      "y": -124000,
-                      "z": 5400
+                      "x": 2780,
+                      "y": -1240,
+                      "z": 54
                     },
                     "yaw": 0
                   }
@@ -32930,9 +32930,9 @@
                   "building": {
                     "className": "Build_TrainDockingStation_C",
                     "position": {
-                      "x": 279600,
-                      "y": -124000,
-                      "z": 5400
+                      "x": 2796,
+                      "y": -1240,
+                      "z": 54
                     },
                     "yaw": 0
                   }
@@ -32954,9 +32954,9 @@
                   "building": {
                     "className": "Build_TrainDockingStation_C",
                     "position": {
-                      "x": 281200,
-                      "y": -124000,
-                      "z": 5400
+                      "x": 2812,
+                      "y": -1240,
+                      "z": 54
                     },
                     "yaw": 0
                   }
@@ -32965,9 +32965,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 276400,
-                  "y": -124000,
-                  "z": 5400
+                  "x": 2764,
+                  "y": -1240,
+                  "z": 54
                 },
                 "yaw": 0
               }
@@ -32989,9 +32989,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 293800,
-                  "y": -124000,
-                  "z": 5400
+                  "x": 2938,
+                  "y": -1240,
+                  "z": 54
                 },
                 "yaw": 180
               }
@@ -33013,9 +33013,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 290500,
-                  "y": -120600,
-                  "z": 5400
+                  "x": 2905,
+                  "y": -1206,
+                  "z": 54
                 },
                 "yaw": 0
               }
@@ -33037,9 +33037,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 280400,
-                  "y": -194600,
-                  "z": 5400
+                  "x": 2804,
+                  "y": -1946,
+                  "z": 54
                 },
                 "yaw": 0
               }
@@ -33061,9 +33061,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 286000,
-                  "y": -189600,
-                  "z": 5400
+                  "x": 2860,
+                  "y": -1896,
+                  "z": 54
                 },
                 "yaw": 180
               }
@@ -33085,9 +33085,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 280400,
-                  "y": -183500,
-                  "z": 5400
+                  "x": 2804,
+                  "y": -1835,
+                  "z": 54
                 },
                 "yaw": 0
               }
@@ -33109,9 +33109,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 284300,
-                  "y": -179100,
-                  "z": 5400
+                  "x": 2843,
+                  "y": -1791,
+                  "z": 54
                 },
                 "yaw": 180
               }
@@ -33133,9 +33133,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 262000,
-                  "y": -223700,
-                  "z": 5400
+                  "x": 2620,
+                  "y": -2237,
+                  "z": 54
                 },
                 "yaw": 0
               }
@@ -33157,9 +33157,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 274000,
-                  "y": -223700,
-                  "z": 5400
+                  "x": 2740,
+                  "y": -2237,
+                  "z": 54
                 },
                 "yaw": 180
               }
@@ -33181,9 +33181,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 267600,
-                  "y": -198400,
-                  "z": 5400
+                  "x": 2676,
+                  "y": -1984,
+                  "z": 54
                 },
                 "yaw": 0
               }
@@ -33219,9 +33219,9 @@
                   "building": {
                     "className": "Build_TrainDockingStation_C",
                     "position": {
-                      "x": 267500,
-                      "y": -131200,
-                      "z": 5400
+                      "x": 2675,
+                      "y": -1312,
+                      "z": 54
                     },
                     "yaw": 0
                   }
@@ -33230,9 +33230,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 269100,
-                  "y": -131200,
-                  "z": 5400
+                  "x": 2691,
+                  "y": -1312,
+                  "z": 54
                 },
                 "yaw": 180
               }
@@ -33254,9 +33254,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 268400,
-                  "y": -125500,
-                  "z": 5400
+                  "x": 2684,
+                  "y": -1255,
+                  "z": 54
                 },
                 "yaw": 0
               }
@@ -33278,9 +33278,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 279900,
-                  "y": -216800,
-                  "z": 5400
+                  "x": 2799,
+                  "y": -2168,
+                  "z": 54
                 },
                 "yaw": 0
               }
@@ -33302,9 +33302,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 279900,
-                  "y": -220200,
-                  "z": 5400
+                  "x": 2799,
+                  "y": -2202,
+                  "z": 54
                 },
                 "yaw": 180
               }
@@ -33326,9 +33326,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 267600,
-                  "y": -190400,
-                  "z": 5400
+                  "x": 2676,
+                  "y": -1904,
+                  "z": 54
                 },
                 "yaw": 0
               }
@@ -33350,9 +33350,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 262000,
-                  "y": -230100,
-                  "z": 5400
+                  "x": 2620,
+                  "y": -2301,
+                  "z": 54
                 },
                 "yaw": 0
               }
@@ -33374,9 +33374,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 274000,
-                  "y": -230100,
-                  "z": 5400
+                  "x": 2740,
+                  "y": -2301,
+                  "z": 54
                 },
                 "yaw": 180
               }
@@ -33398,9 +33398,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 288800,
-                  "y": -220900,
-                  "z": 5400
+                  "x": 2888,
+                  "y": -2209,
+                  "z": 54
                 },
                 "yaw": 180
               }
@@ -33422,9 +33422,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 284400,
-                  "y": -224300,
-                  "z": 5400
+                  "x": 2844,
+                  "y": -2243,
+                  "z": 54
                 },
                 "yaw": 180
               }
@@ -33446,9 +33446,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 280500,
-                  "y": -224300,
-                  "z": 5400
+                  "x": 2805,
+                  "y": -2243,
+                  "z": 54
                 },
                 "yaw": 180
               }
@@ -33470,9 +33470,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 267600,
-                  "y": -147200,
-                  "z": 5400
+                  "x": 2676,
+                  "y": -1472,
+                  "z": 54
                 },
                 "yaw": 180
               }
@@ -33508,9 +33508,9 @@
                   "building": {
                     "className": "Build_TrainPlatformEmpty_C",
                     "position": {
-                      "x": 310300,
-                      "y": -168500,
-                      "z": 5400
+                      "x": 3103,
+                      "y": -1685,
+                      "z": 54
                     },
                     "yaw": 90
                   }
@@ -33519,9 +33519,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 310300,
-                  "y": -170100,
-                  "z": 5400
+                  "x": 3103,
+                  "y": -1701,
+                  "z": 54
                 },
                 "yaw": 90
               }
@@ -33557,9 +33557,9 @@
                   "building": {
                     "className": "Build_TrainDockingStationLiquid_C",
                     "position": {
-                      "x": 306200,
-                      "y": -168500,
-                      "z": 5400
+                      "x": 3062,
+                      "y": -1685,
+                      "z": 54
                     },
                     "yaw": 90
                   }
@@ -33568,9 +33568,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 306200,
-                  "y": -170100,
-                  "z": 5400
+                  "x": 3062,
+                  "y": -1701,
+                  "z": 54
                 },
                 "yaw": 90
               }
@@ -33606,9 +33606,9 @@
                   "building": {
                     "className": "Build_TrainDockingStation_C",
                     "position": {
-                      "x": 302000,
-                      "y": -168500,
-                      "z": 5400
+                      "x": 3020,
+                      "y": -1685,
+                      "z": 54
                     },
                     "yaw": 90
                   }
@@ -33617,9 +33617,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 302000,
-                  "y": -170100,
-                  "z": 5400
+                  "x": 3020,
+                  "y": -1701,
+                  "z": 54
                 },
                 "yaw": 90
               }
@@ -33641,9 +33641,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 267600,
-                  "y": -211200,
-                  "z": 5400
+                  "x": 2676,
+                  "y": -2112,
+                  "z": 54
                 },
                 "yaw": 180
               }
@@ -33665,9 +33665,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 267600,
-                  "y": -206400,
-                  "z": 5400
+                  "x": 2676,
+                  "y": -2064,
+                  "z": 54
                 },
                 "yaw": 180
               }
@@ -33689,9 +33689,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 280400,
-                  "y": -230700,
-                  "z": 5400
+                  "x": 2804,
+                  "y": -2307,
+                  "z": 54
                 },
                 "yaw": 180
               }
@@ -33713,9 +33713,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 280500,
-                  "y": -236800,
-                  "z": 5400
+                  "x": 2805,
+                  "y": -2368,
+                  "z": 54
                 },
                 "yaw": 0
               }
@@ -33724,7 +33724,7 @@
         }
       }
     },
-    "GET /api/v1/world/snapshots/01a288bf-69fe-7e3b-b0a1-548ff79b61b1/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a28921-0d72-7847-accb-d844b36a8611/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -35185,7 +35185,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a288bf-69fe-7e3b-b0a1-548ff79b61b1/rails": {
+    "GET /api/v1/world/snapshots/01a28921-0d72-7847-accb-d844b36a8611/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,
@@ -41533,14 +41533,14 @@
         "trainRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a288bf-6d57-70fa-9746-07a523a1acc3": {
+    "GET /api/v1/world/snapshots/01a28921-107c-7908-b299-04842fcc3394": {
       "status": 200,
       "body": {
-        "id": "01a288bf-6d57-70fa-9746-07a523a1acc3",
+        "id": "01a28921-107c-7908-b299-04842fcc3394",
         "sessionName": "Development",
         "gameBuild": 517554,
         "savedAt": "2026-11-06T08:07:28.721+00:00",
-        "importedAt": "2026-12-18T10:42:56.471278+00:00",
+        "importedAt": "2026-12-18T12:29:35.228239+00:00",
         "counts": {
           "machines": 5,
           "providers": 7,
@@ -41553,7 +41553,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a288bf-6d57-70fa-9746-07a523a1acc3/analysis": {
+    "GET /api/v1/world/snapshots/01a28921-107c-7908-b299-04842fcc3394/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -41831,7 +41831,7 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a288bf-6d57-70fa-9746-07a523a1acc3/design-risks": {
+    "GET /api/v1/world/snapshots/01a28921-107c-7908-b299-04842fcc3394/design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -42049,11 +42049,11 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a288bf-6d57-70fa-9746-07a523a1acc3/factories": {
+    "GET /api/v1/world/snapshots/01a28921-107c-7908-b299-04842fcc3394/factories": {
       "status": 200,
       "body": [
         {
-          "factoryId": "01a288bf-a75b-7ee8-a848-5aedb9d5fa45",
+          "factoryId": "01a28921-2876-729f-8838-b9860d207b0d",
           "name": "Iron Plates",
           "traceable": true,
           "machines": [
@@ -42061,19 +42061,19 @@
               "id": "Persistent_Level:PersistentLevel.Build_ConstructorMk1_C_2147291547",
               "className": "Build_ConstructorMk1_C",
               "recipe": "Recipe_IronPlate_C",
-              "owner": "01a288bf-a75b-7ee8-a848-5aedb9d5fa45"
+              "owner": "01a28921-2876-729f-8838-b9860d207b0d"
             },
             {
               "id": "Persistent_Level:PersistentLevel.Build_SmelterMk1_C_2147301226",
               "className": "Build_SmelterMk1_C",
               "recipe": "Recipe_IngotIron_C",
-              "owner": "01a288bf-a75b-7ee8-a848-5aedb9d5fa45"
+              "owner": "01a28921-2876-729f-8838-b9860d207b0d"
             },
             {
               "id": "Persistent_Level:PersistentLevel.Build_SmelterMk1_C_2147301500",
               "className": "Build_SmelterMk1_C",
               "recipe": "Recipe_IngotIron_C",
-              "owner": "01a288bf-a75b-7ee8-a848-5aedb9d5fa45"
+              "owner": "01a28921-2876-729f-8838-b9860d207b0d"
             }
           ],
           "logistics": 15,
@@ -42115,10 +42115,10 @@
         }
       ]
     },
-    "GET /api/v1/world/snapshots/01a288bf-6d57-70fa-9746-07a523a1acc3/factories/01a288bf-a75b-7ee8-a848-5aedb9d5fa45/analysis": {
+    "GET /api/v1/world/snapshots/01a28921-107c-7908-b299-04842fcc3394/factories/01a28921-2876-729f-8838-b9860d207b0d/analysis": {
       "status": 200,
       "body": {
-        "factoryId": "01a288bf-a75b-7ee8-a848-5aedb9d5fa45",
+        "factoryId": "01a28921-2876-729f-8838-b9860d207b0d",
         "name": "Iron Plates",
         "settled": true,
         "summary": {
@@ -42251,7 +42251,7 @@
         "unknownSupply": []
       }
     },
-    "GET /api/v1/world/snapshots/01a288bf-6d57-70fa-9746-07a523a1acc3/map": {
+    "GET /api/v1/world/snapshots/01a28921-107c-7908-b299-04842fcc3394/map": {
       "status": 200,
       "body": {
         "machines": [
@@ -47149,9 +47149,9 @@
                   "building": {
                     "className": "Build_TrainDockingStationLiquid_C",
                     "position": {
-                      "x": 255900,
-                      "y": -190800,
-                      "z": 4100
+                      "x": 2559,
+                      "y": -1908,
+                      "z": 41
                     },
                     "yaw": 0
                   }
@@ -47173,9 +47173,9 @@
                   "building": {
                     "className": "Build_TrainDockingStation_C",
                     "position": {
-                      "x": 254300,
-                      "y": -190800,
-                      "z": 4100
+                      "x": 2543,
+                      "y": -1908,
+                      "z": 41
                     },
                     "yaw": 180
                   }
@@ -47197,9 +47197,9 @@
                   "building": {
                     "className": "Build_TrainDockingStation_C",
                     "position": {
-                      "x": 252700,
-                      "y": -190800,
-                      "z": 4100
+                      "x": 2527,
+                      "y": -1908,
+                      "z": 41
                     },
                     "yaw": 180
                   }
@@ -47208,9 +47208,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": 257500,
-                  "y": -190800,
-                  "z": 4100
+                  "x": 2575,
+                  "y": -1908,
+                  "z": 41
                 },
                 "yaw": 180
               }
@@ -47219,7 +47219,7 @@
         }
       }
     },
-    "GET /api/v1/world/snapshots/01a288bf-6d57-70fa-9746-07a523a1acc3/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a28921-107c-7908-b299-04842fcc3394/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -47391,7 +47391,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a288bf-6d57-70fa-9746-07a523a1acc3/rails": {
+    "GET /api/v1/world/snapshots/01a28921-107c-7908-b299-04842fcc3394/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,
@@ -47500,14 +47500,14 @@
         "trainRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a288bf-70b2-7e4b-932c-e47d27298b45": {
+    "GET /api/v1/world/snapshots/01a28921-1446-7fb0-bcb5-2a0b501442b8": {
       "status": 200,
       "body": {
-        "id": "01a288bf-70b2-7e4b-932c-e47d27298b45",
+        "id": "01a28921-1446-7fb0-bcb5-2a0b501442b8",
         "sessionName": "Pipe Test World",
         "gameBuild": 523335,
         "savedAt": "2026-12-08T15:38:18.423+00:00",
-        "importedAt": "2026-12-18T10:42:57.330122+00:00",
+        "importedAt": "2026-12-18T12:29:36.198438+00:00",
         "counts": {
           "machines": 71,
           "providers": 65,
@@ -47520,7 +47520,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a288bf-70b2-7e4b-932c-e47d27298b45/analysis": {
+    "GET /api/v1/world/snapshots/01a28921-1446-7fb0-bcb5-2a0b501442b8/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -52261,7 +52261,7 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a288bf-70b2-7e4b-932c-e47d27298b45/design-risks": {
+    "GET /api/v1/world/snapshots/01a28921-1446-7fb0-bcb5-2a0b501442b8/design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -55726,11 +55726,11 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a288bf-70b2-7e4b-932c-e47d27298b45/factories": {
+    "GET /api/v1/world/snapshots/01a28921-1446-7fb0-bcb5-2a0b501442b8/factories": {
       "status": 200,
       "body": []
     },
-    "GET /api/v1/world/snapshots/01a288bf-70b2-7e4b-932c-e47d27298b45/map": {
+    "GET /api/v1/world/snapshots/01a28921-1446-7fb0-bcb5-2a0b501442b8/map": {
       "status": 200,
       "body": {
         "machines": [
@@ -115892,9 +115892,9 @@
                   "building": {
                     "className": "Build_TrainDockingStationLiquid_C",
                     "position": {
-                      "x": -315968,
-                      "y": -123153,
-                      "z": -1611
+                      "x": -3159.68,
+                      "y": -1231.53,
+                      "z": -16.11
                     },
                     "yaw": 180
                   }
@@ -115903,9 +115903,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": -317568,
-                  "y": -123153,
-                  "z": -1611
+                  "x": -3175.68,
+                  "y": -1231.53,
+                  "z": -16.11
                 },
                 "yaw": 0
               }
@@ -115941,9 +115941,9 @@
                   "building": {
                     "className": "Build_TrainDockingStationLiquid_C",
                     "position": {
-                      "x": -315268,
-                      "y": -118153,
-                      "z": -1611
+                      "x": -3152.68,
+                      "y": -1181.53,
+                      "z": -16.11
                     },
                     "yaw": 0
                   }
@@ -115952,9 +115952,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": -316868,
-                  "y": -118153,
-                  "z": -1611
+                  "x": -3168.68,
+                  "y": -1181.53,
+                  "z": -16.11
                 },
                 "yaw": 0
               }
@@ -115990,9 +115990,9 @@
                   "building": {
                     "className": "Build_TrainDockingStationLiquid_C",
                     "position": {
-                      "x": -315568,
-                      "y": -111853,
-                      "z": -1611
+                      "x": -3155.68,
+                      "y": -1118.53,
+                      "z": -16.11
                     },
                     "yaw": 0
                   }
@@ -116001,9 +116001,9 @@
               "building": {
                 "className": "Build_TrainStation_C",
                 "position": {
-                  "x": -317168,
-                  "y": -111853,
-                  "z": -1611
+                  "x": -3171.68,
+                  "y": -1118.53,
+                  "z": -16.11
                 },
                 "yaw": 0
               }
@@ -116012,7 +116012,7 @@
         }
       }
     },
-    "GET /api/v1/world/snapshots/01a288bf-70b2-7e4b-932c-e47d27298b45/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a28921-1446-7fb0-bcb5-2a0b501442b8/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -116256,7 +116256,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a288bf-70b2-7e4b-932c-e47d27298b45/rails": {
+    "GET /api/v1/world/snapshots/01a28921-1446-7fb0-bcb5-2a0b501442b8/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,

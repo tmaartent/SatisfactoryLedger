@@ -229,11 +229,11 @@ public class WorldMapTests
     }
 
     [Fact]
-    public void A_train_station_is_on_the_map_as_a_building_of_its_class_standing_on_the_middle_of_its_track()
+    public void A_train_station_is_on_the_map_as_a_building_of_its_class_standing_on_the_middle_of_its_track_in_metres()
     {
         StationResponse station = Assert.Single(Map.Rails.Stations);
 
-        Assert.Equal(("Build_TrainStation_C", 257500, -190800, 4100, 180), (
+        Assert.Equal(("Build_TrainStation_C", 2575, -1908, 41, 180), (
             station.Building!.ClassName,
             Math.Round(station.Building.Position.X),
             Math.Round(station.Building.Position.Y),
@@ -242,7 +242,7 @@ public class WorldMapTests
     }
 
     [Fact]
-    public void A_platform_is_on_the_map_as_a_building_placed_and_turned_as_the_save_has_it()
+    public void A_platform_is_on_the_map_as_a_building_placed_and_turned_as_the_save_has_it_in_metres()
     {
         List<MapBuilding> buildings = [
             .. Map.Providers.Select(provider => new MapBuilding(provider.Id, provider.ClassName, provider.Position, provider.Yaw, null, false)),
@@ -253,9 +253,9 @@ public class WorldMapTests
         {
             MapBuilding saved = Assert.Single(buildings, building => building.Id == platform.Id);
             Assert.Equal((saved.ClassName, saved.Yaw), (platform.Building!.ClassName, platform.Building.Yaw));
-            Assert.Equal(saved.Position.X, platform.Building.Position.X, 1);
-            Assert.Equal(saved.Position.Y, platform.Building.Position.Y, 1);
-            Assert.Equal(saved.Position.Z, platform.Building.Position.Z, 1);
+            Assert.Equal(saved.Position.X / 100, platform.Building.Position.X, 2);
+            Assert.Equal(saved.Position.Y / 100, platform.Building.Position.Y, 2);
+            Assert.Equal(saved.Position.Z / 100, platform.Building.Position.Z, 2);
         });
     }
 

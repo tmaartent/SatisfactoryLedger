@@ -1,7 +1,6 @@
 using SatisfactoryLedger.World.Domain.Rails;
 using SatisfactoryLedger.World.Rails;
 using SatisfactoryLedger.World.Results;
-using SatisfactoryLedger.World.Snapshots;
 
 using Wire = SatisfactoryLedger.World.Contracts.Rails;
 
@@ -41,12 +40,7 @@ internal static class RailShapesToMap
             ]);
     }
 
-    private const double CentimetresPerMetre = 100;
-
-    private static RailBuildingResponse? BuildingOf(Wire.RailBuildingResult? building) => building is null
+    private static RailBuildingResponse? BuildingOf(RailBuildingShape? building) => building is null
         ? null
-        : new RailBuildingResponse(
-            building.ClassName,
-            new PositionDocument(building.At.X * CentimetresPerMetre, building.At.Y * CentimetresPerMetre, building.At.Z * CentimetresPerMetre),
-            building.Yaw);
+        : new RailBuildingResponse(building.ClassName, RailsResultToResponse.PositionOf(building.At), building.Yaw);
 }

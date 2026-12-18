@@ -668,7 +668,11 @@ class RailDrawing {
   ): THREE.Mesh {
     const at = (position: Position) => new THREE.Vector3(...toScene(position, middle));
     const mesh = new THREE.Mesh(
-      mergeGeometries(buildingBoxes(building, footprints).map((box) => boxGeometry(box, at))),
+      mergeGeometries(
+        buildingBoxes({ ...building, position: inCentimetres(building.position) }, footprints).map(
+          (box) => boxGeometry(box, at),
+        ),
+      ),
       this.material(colour),
     );
     mesh.name = name;
