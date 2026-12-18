@@ -25,7 +25,7 @@ import { storedDesignRisks } from '../design-risks/stored-design-risks';
 import { DesignRiskCount } from '../findings-summary';
 import { Stage } from '../stage/stage';
 import { Position } from '../../shared/display';
-import { Area, risksStandingIn, toScene } from './area-model';
+import { Area, middleOf, risksStandingIn, toScene } from './area-model';
 import { SeeIn3dChoice } from './see-in-3d';
 import { designRiskHighlights, DesignRiskHighlights, RiskPieces } from './design-risk-highlights';
 
@@ -87,8 +87,7 @@ export function pipeRisksInTheScene(view: PipeRisksView): PipeRisksInTheScene {
     const world = loaded(view.world);
     if (!world) return;
     const area = view.area();
-    const middle = { x: (area.x0 + area.x1) / 2, y: (area.y0 + area.y1) / 2 };
-    const at = (p: Position) => new THREE.Vector3(...toScene(p, middle));
+    const at = (p: Position) => new THREE.Vector3(...toScene(p, middleOf(area)));
     highlights.show(
       designRiskHighlights(risks, part, {
         conveyors: world.conveyors,

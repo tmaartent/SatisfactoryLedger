@@ -12,6 +12,7 @@ import {
   inArea,
   risksStandingIn,
   sampleCurve3d,
+  middleOf,
   toScene,
   tubeColour,
   volumeCorners,
@@ -188,6 +189,10 @@ describe('area model', () => {
         [100, 100, 200],
       ]);
     });
+  });
+
+  it('puts the middle of the scene in the middle of the area', () => {
+    expect(middleOf({ x0: 1000, y0: -2000, x1: 3000, y1: 2000 })).toEqual({ x: 2000, y: 0 });
   });
 
   it('puts game positions in a scene in metres, height up, around the middle of the area', () => {

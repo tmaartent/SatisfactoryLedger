@@ -59,6 +59,7 @@ import {
   buildingBoxes,
   curveInArea,
   inArea,
+  middleOf,
   attachmentArrows,
   sampleCurve3d,
   toScene,
@@ -412,7 +413,7 @@ export class AreaPage {
       if (!conveyor || !this.framed() || !this.stage) return;
       framed = true;
       const area = this.area();
-      const middle = { x: (area.x0 + area.x1) / 2, y: (area.y0 + area.y1) / 2 };
+      const middle = middleOf(area);
       const bounds = new THREE.Box3().setFromPoints(
         sampleCurve3d(conveyor.curve).map((p) => new THREE.Vector3(...toScene(p, middle))),
       );
@@ -567,7 +568,7 @@ export class AreaPage {
 
     this.content.clear();
     const area = this.area();
-    const middle = { x: (area.x0 + area.x1) / 2, y: (area.y0 + area.y1) / 2 };
+    const middle = middleOf(area);
     this.clipToArea(area, middle);
     const footprints = new Map(
       world.footprints.map((footprint): [string, FootprintDocument] => [footprint.id, footprint]),
@@ -640,7 +641,7 @@ export class AreaPage {
     if (!preview || !world) return;
 
     const area = this.area();
-    const middle = { x: (area.x0 + area.x1) / 2, y: (area.y0 + area.y1) / 2 };
+    const middle = middleOf(area);
     const at = (p: Position) => new THREE.Vector3(...toScene(p, middle));
     const owned = new Set(preview.logistics);
     const tubes: THREE.BufferGeometry[] = [];
@@ -688,7 +689,7 @@ export class AreaPage {
       this.stage.showArrows([]);
       return;
     }
-    const middle = { x: (area.x0 + area.x1) / 2, y: (area.y0 + area.y1) / 2 };
+    const middle = middleOf(area);
     this.stage.showArrows(
       attachmentArrows(building.position, world.conveyors).map((arrow) => ({
         ...arrow,
@@ -704,7 +705,7 @@ export class AreaPage {
     this.selectionLayer.clear();
     if (!conveyor || defining || conveyor.curve.length < 2) return;
     const area = this.area();
-    const middle = { x: (area.x0 + area.x1) / 2, y: (area.y0 + area.y1) / 2 };
+    const middle = middleOf(area);
     const at = (p: Position) => new THREE.Vector3(...toScene(p, middle));
     this.selectionLayer.add(
       new THREE.Mesh(tubeGeometry(conveyor, at, 0.15), this.highlightTubeMaterial),
