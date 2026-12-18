@@ -23,4 +23,8 @@ Anything that surprises someone coming from Java or TypeScript, and every new te
 
 ## The architecture review
 
-`/improve-codebase-architecture` runs every ten step logs, or sooner when one concept spreads over more than three files. It starts from the *Shortcuts* of the step logs written since the last review (`git log --diff-filter=A --name-only --format= <the newest review's commit>..HEAD -- docs/guide/log`). Its cards go into `docs/architecture/reviews/<date>.md`; the step that does a card updates its **Status:** line (its step log, branch: GitHub links the branch to its PR).
+`/improve-codebase-architecture` runs every ten step logs, or sooner when one concept spreads over more than three files. Its cards go into `docs/architecture/reviews/<date>.md`; the step that does a card updates its **Status:** line (its step log, branch: GitHub links the branch to its PR).
+
+- **Closing a review:** once every card is done or dropped, a `## Closed` section ends the review: the date, what the cards achieved, and *Carried to the next review*, every shortcut in the step logs since the review that is still open, each with its log.
+- **The count:** step logs added since the newest review's commit, or since its `## Closed` commit once it has one (the SessionStart hook counts the same way).
+- **The next review** starts from the *Shortcuts* of the step logs counted (`git log --diff-filter=A --name-only --format= <that commit>..HEAD -- docs/guide/log`), and from the carried list of the review before it.
