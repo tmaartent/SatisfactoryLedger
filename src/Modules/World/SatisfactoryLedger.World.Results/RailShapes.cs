@@ -8,9 +8,9 @@ namespace SatisfactoryLedger.World.Results;
 
 public sealed record RailShapes(
     IReadOnlyList<TrackShape> Tracks,
-    IReadOnlyList<SignalResult> Signals,
-    IReadOnlyList<StationResult> Stations,
-    IReadOnlyList<BufferStopResult> BufferStops)
+    IReadOnlyList<SignalShape> Signals,
+    IReadOnlyList<StationShape> Stations,
+    IReadOnlyList<BufferStopShape> BufferStops)
 {
     private const int DecimalsOfACentimetre = 2;
 
@@ -33,13 +33,13 @@ public sealed record RailShapes(
                     networkOf[track.Id].Number,
                     networkOf[track.Id].Unused,
                     Math.Round(track.LengthMetres, DecimalsOfACentimetre),
-                    [.. track.Curve.Select(point => new CurvePointResult(Answered(point.Location), Answered(point.ArriveTangent), Answered(point.LeaveTangent)))])),
+                    [.. track.Curve.Select(point => new CurvePointShape(Answered(point.Location), Answered(point.ArriveTangent), Answered(point.LeaveTangent)))])),
             ],
             [
                 .. layout.Signals
                     .Select(signal => (Signal: signal, Facing: layout.FacingOf(signal)))
                     .Where(signal => signal.Facing is not null)
-                    .Select(signal => new SignalResult(
+                    .Select(signal => new SignalShape(
                         signal.Signal.Id.Id,
                         signal.Signal.Kind.As<Wire.SignalKind>(),
                         signal.Signal.IsTwoWay,
@@ -49,7 +49,7 @@ public sealed record RailShapes(
             [
                 .. layout.Networks.SelectMany(network => network.Stations)
                     .Select(station => (Station: station, Ends: EndsOf(layout, station.Track)))
-                    .Select(station => new StationResult(
+                    .Select(station => new StationShape(
                         station.Station.Id.Id,
                         station.Station.Name,
                         station.Ends.From,
@@ -57,7 +57,7 @@ public sealed record RailShapes(
                         [
                             .. station.Station.Platforms
                                 .Select(platform => (Platform: platform, Ends: EndsOf(layout, platform.Track)))
-                                .Select(platform => new PlatformResult(
+                                .Select(platform => new PlatformShape(
                                     platform.Platform.Id.Id,
                                     platform.Platform.Kind.As<Wire.PlatformKind>(),
                                     platform.Ends.From,
@@ -70,14 +70,14 @@ public sealed record RailShapes(
             [
                 .. layout.BufferStops
                     .Select(stop => (stop.Id, stop.End.Track, Place: layout.PlaceOf(stop.End)))
-                    .Select(stop => new BufferStopResult(stop.Id.Id, stop.Track.Id, Answered(stop.Place.At), Answered(stop.Place.Outward, DecimalsOfAHeading))),
+                    .Select(stop => new BufferStopShape(stop.Id.Id, stop.Track.Id, Answered(stop.Place.At), Answered(stop.Place.Outward, DecimalsOfAHeading))),
             ]);
     }
 
-    private static RailBuildingResult? BuildingOf(string? className, (PointResult From, PointResult To) ends, PointInMetres facing) =>
+    private static RailBuildingShape? BuildingOf(string? className, (PointResult From, PointResult To) ends, PointInMetres facing) =>
         className is null
             ? null
-            : new RailBuildingResult(
+            : new RailBuildingShape(
                 className,
                 new PointResult(
                     Math.Round((ends.From.X + ends.To.X) / 2, DecimalsOfACentimetre),

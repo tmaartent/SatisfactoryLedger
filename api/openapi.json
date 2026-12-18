@@ -4442,7 +4442,7 @@
             "type": "string"
           },
           "position": {
-            "$ref": "#/components/schemas/PositionDocument"
+            "$ref": "#/components/schemas/TrackPosition"
           },
           "yaw": {
             "type": "number",

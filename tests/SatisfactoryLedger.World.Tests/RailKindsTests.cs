@@ -12,7 +12,7 @@ namespace SatisfactoryLedger.World.Tests;
 
 public class RailKindsTests
 {
-    private const string KindTextsOfVersion3 = "BC19F08F4B8E82C9";
+    private const string KindTextsOfVersion4 = "BC19F08F4B8E82C9";
 
     public static TheoryData<Type, Type> Twins => new()
     {
@@ -44,6 +44,6 @@ public class RailKindsTests
             stored.RailDesignRisks.Kinds.Select(kind => $"{kind.Kind}|{kind.Title}|{kind.Summary}|{kind.Source}|{kind.SourceUrl}")
                 .Concat(stored.TrainRisks.Kinds.Select(kind => $"{kind.Kind}|{kind.Title}|{kind.Summary}|{kind.Source}|{kind.SourceUrl}")));
 
-        Assert.Equal((3, KindTextsOfVersion3), (Wire.RailsResult.CurrentVersion, Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(texts)))[..16]));
+        Assert.Equal((4, KindTextsOfVersion4), (Wire.RailsResult.CurrentVersion, Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(texts)))[..16]));
     }
 }

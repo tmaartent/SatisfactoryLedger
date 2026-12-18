@@ -29,9 +29,6 @@ public static class RailResults
                     [],
                     [],
                     [],
-                    [],
-                    [],
-                    [],
                     ReportDocumentOf(TrainRiskKinds.Ranking.NotChecked<TrainRisk>(RailDesignRiskKinds.NotCheckedWithoutRails)),
                     ReportDocumentOf(RailDesignRiskKinds.Ranking.NotChecked<RailDesignRisk>(RailDesignRiskKinds.NotCheckedWithoutRails)));
             }
@@ -44,8 +41,6 @@ public static class RailResults
             ILookup<BuildableId, int> risksOf = risks.Risks
                 .SelectMany((risk, index) => risk.Trains.Select(train => (Train: train, Index: index)))
                 .ToLookup(entry => entry.Train, entry => entry.Index);
-            RailShapes shapes = RailShapes.Of(layout);
-            Dictionary<string, Block> blockOf = layout.Tracks.ToDictionary(track => track.Id.Id, layout.BlockOf, StringComparer.Ordinal);
             IReadOnlyDictionary<Block, int> colourOf = layout.BlockColours(BlockPalette);
             Dictionary<Block, int> numberOf = layout.Blocks
                 .Select((block, number) => (block, number))
@@ -55,18 +50,10 @@ public static class RailResults
                 RailsResult.CurrentVersion,
                 HoldsRails: true,
                 [
-                    .. shapes.Tracks.Select(track => new TrackResult(
-                        track.Id,
-                        track.RailNetwork,
-                        numberOf[blockOf[track.Id]],
-                        colourOf[blockOf[track.Id]],
-                        blockOf[track.Id].IsPathBlock,
-                        track.LengthMetres,
-                        track.Curve)),
+                    .. layout.Tracks
+                        .Select(track => (track.Id.Id, Block: layout.BlockOf(track)))
+                        .Select(track => new TrackResult(track.Id, numberOf[track.Block], colourOf[track.Block], track.Block.IsPathBlock)),
                 ],
-                shapes.Signals,
-                shapes.Stations,
-                shapes.BufferStops,
                 [.. layout.Switches.Select(junction => new SwitchResult(RailShapes.Answered(layout.PlaceOf(junction.End).At), junction.Branches.Count))],
                 [
                     .. layout.Trains

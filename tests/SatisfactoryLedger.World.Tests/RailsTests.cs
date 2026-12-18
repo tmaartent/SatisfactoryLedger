@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.Domain.Rails;
 using SatisfactoryLedger.World.Rails;
@@ -20,6 +22,20 @@ public class RailsTests
 
         Assert.True(rails.HoldsRails);
         Assert.Equal(4, rails.Tracks.Count);
+    }
+
+    [Fact]
+    public void The_stored_rails_result_holds_no_shapes_the_map_works_out_from_the_snapshot()
+    {
+        using JsonDocument stored = JsonDocument.Parse(RailsOf(WithSwitchAndBufferStop()).ToJson());
+        static IEnumerable<string> NamesOf(JsonElement element) => element.EnumerateObject().Select(property => property.Name);
+
+        Assert.Equal(
+            ["holdsRails", "railDesignRisks", "switches", "tracks", "trainRisks", "trains", "version"],
+            NamesOf(stored.RootElement).Order(StringComparer.Ordinal));
+        Assert.Equal(
+            ["block", "blockColour", "id", "pathBlock"],
+            NamesOf(stored.RootElement.GetProperty("tracks")[0]).Order(StringComparer.Ordinal));
     }
 
     [Fact]
