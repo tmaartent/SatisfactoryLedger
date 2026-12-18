@@ -53,11 +53,13 @@ The page went from 975 lines to 588. It keeps loading, the Info panel's answers,
 - **The tubes' and buildings' geometry isn't disposed when the area is drawn again** (`AreaDrawing.draw` clears `content` without `disposeGeometry`), as before. The deep version disposes on every redraw; it's left out because a refactor changes no behaviour. Carded for the next review.
 - **The rails' cut-off** stays as the owner decided: rails are cut only through the roof plane.
 - **The seen part** (`seenBox`) is still read from the DOM in the page, for framing and the risk card. That is card 5.
+- **Rails and pipe risks don't draw into the module**, against the card's *rails and pipe risks draw into it*. Each still attaches its own group to the 3D Stage. The area in the scene hands them its clip planes and whether it has framed the area, and asks the rails for their bounds and hits. So Rails in the scene keeps its own clip-plane filter (`rails-in-the-scene.ts`, `hitBy`) and its own faded-material cache, the second copies the card named. The deep version puts every group the area view draws under the area in the scene. That would also put the rails under the cut-off, which the owner decided against for now. Carded for the next review.
 - **The tab keys** (`'pipe-design'`, `'rail-design'`, `'trains'`) are still strings in the page's `riskTabOpen` and in each module's `openTab` check.
 
 ## Technical choices to overrule
 
 - **The factory preview's drawing moved into the module too**, though the card didn't name it. It shares the owned material and the clip planes with the paint.
 - **`FocusedPartMinimumAcrossMetres` (45 m) is exported from the module** and used by the page for the rails' and pipe risks' framing, so the number lives in one place.
+- **The Info panel's answers stay in the page** (`selectedFinding`, `selectedDronePort`, `selectedBottleneck`, `selectedPipeFlow`, `selectedOwner(s)`, `clickedMachine`), though the card named *the selected\* computeds*. They read the analysis and the factories, which only the page loads; the module holds what is selected, and the page words it.
 - **`press` answers only whether something was picked.** The page decides on the Info tab and the draft's choice, which are page and draft concerns.
 - **The selected belt and the preview are drawn again when the area changes**, even with nothing selected or previewed. Before, they were drawn again only when there was something to draw. Nothing visible changes.

@@ -120,7 +120,7 @@ export function areaInTheScene(view: AreaView): AreaInTheScene {
         conveyors.map((conveyor) => conveyor.curve),
         area,
       ))
-        bounds.expandByPoint(at(area, point));
+        bounds.expandByPoint(sceneAt(area, point));
     if (bounds.isEmpty()) bounds.copy(view.rails().bounds());
     if (bounds.isEmpty()) return false;
     view.frame(bounds, AreaMinimumAcrossMetres);
@@ -145,7 +145,7 @@ export function areaInTheScene(view: AreaView): AreaInTheScene {
     if (!conveyor || !framed()) return;
     const area = view.area();
     const bounds = new THREE.Box3().setFromPoints(
-      sampleCurve3d(conveyor.curve).map((p) => at(area, p)),
+      sampleCurve3d(conveyor.curve).map((p) => sceneAt(area, p)),
     );
     untracked(() => {
       view.frame(bounds, FocusedPartMinimumAcrossMetres);
@@ -170,7 +170,7 @@ export function areaInTheScene(view: AreaView): AreaInTheScene {
     cutOff,
     selected,
     selectedConveyor,
-    at: (position) => at(view.area(), position),
+    at: (position) => sceneAt(view.area(), position),
     machinesOnScreen: () => (stage ? drawing.machinesOnScreen(stage) : []),
     press: (press) => {
       const rails = view.rails();
@@ -198,7 +198,7 @@ export function areaInTheScene(view: AreaView): AreaInTheScene {
   };
 }
 
-function at(area: Area, position: Position): THREE.Vector3 {
+function sceneAt(area: Area, position: Position): THREE.Vector3 {
   return new THREE.Vector3(...toScene(position, middleOf(area)));
 }
 
@@ -267,12 +267,11 @@ class AreaDrawing {
 
   draw(world: WorldMapResponse, area: Area, buildings: AreaBuilding[], looks: Looks): void {
     this.content.clear();
-    const middle = middleOf(area);
-    this.clipToArea(area, middle);
+    this.clipToArea(area, middleOf(area));
     const footprints = new Map(
       world.footprints.map((footprint): [string, FootprintDocument] => [footprint.id, footprint]),
     );
-    const at = (p: Position) => new THREE.Vector3(...toScene(p, middle));
+    const at = (p: Position) => sceneAt(area, p);
 
     for (const building of buildings) {
       const finding = looks.findings.get(building.id);
@@ -334,8 +333,7 @@ class AreaDrawing {
     this.previewLayer.clear();
     if (!preview || !world) return;
 
-    const middle = middleOf(area);
-    const at = (p: Position) => new THREE.Vector3(...toScene(p, middle));
+    const at = (p: Position) => sceneAt(area, p);
     const owned = new Set(preview.logistics);
     const tubes: THREE.BufferGeometry[] = [];
     for (const conveyor of world.conveyors) {
@@ -376,8 +374,7 @@ class AreaDrawing {
     this.selectionLayer.traverse(disposeGeometry);
     this.selectionLayer.clear();
     if (!conveyor || conveyor.curve.length < 2) return;
-    const middle = middleOf(area);
-    const at = (p: Position) => new THREE.Vector3(...toScene(p, middle));
+    const at = (p: Position) => sceneAt(area, p);
     this.selectionLayer.add(
       new THREE.Mesh(tubeGeometry(conveyor, at, 0.15), this.highlightTubeMaterial),
     );
