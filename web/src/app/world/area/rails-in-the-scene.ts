@@ -46,6 +46,7 @@ import {
   buildingBoxes,
   inArea,
   inCentimetres,
+  middleOf,
   sampleCurve3d,
   toScene,
   UnconnectedToFactoryOpacity,
@@ -466,10 +467,6 @@ function trackEndingAt(place: TrackPosition, tracks: MapTrack[]): MapTrack | und
       (nearest, track) => (!nearest || nearestEnd(track) < nearestEnd(nearest) ? track : nearest),
       undefined,
     );
-}
-
-function middleOf(area: Area): { x: number; y: number } {
-  return { x: (area.x0 + area.x1) / 2, y: (area.y0 + area.y1) / 2 };
 }
 
 class RailDrawing {

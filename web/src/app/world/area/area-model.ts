@@ -165,6 +165,10 @@ export function fromAbove(box: Box): Position[] {
   );
 }
 
+export function middleOf(area: Area): { x: number; y: number } {
+  return { x: (area.x0 + area.x1) / 2, y: (area.y0 + area.y1) / 2 };
+}
+
 export function toScene(
   position: Position,
   middle: { x: number; y: number },
