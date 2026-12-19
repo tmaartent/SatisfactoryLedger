@@ -32,6 +32,8 @@ internal sealed class SaveContents
 
     public IEnumerable<ComponentObject> Stations() => objects.Where(saved => StationTypes.Contains(TypeOf(saved)));
 
+    public IEnumerable<ComponentObject> Paths() => objects.Where(saved => TypeOf(saved).StartsWith("Build_VehiclePath_", StringComparison.Ordinal));
+
     public IEnumerable<ComponentObject> VehicleIdentifiers() => objects.Where(saved => TypeOf(saved) == "FGWheeledVehicleIdentifier");
 
     public ComponentObject? IdentifierOf(ComponentObject station) =>
