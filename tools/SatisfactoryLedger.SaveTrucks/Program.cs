@@ -3,7 +3,8 @@ using SatisfactorySaveNet.Abstracts.Model;
 using SatisfactorySaveNet.Abstracts.Model.Properties;
 
 var all = args.Contains("--all");
-var files = args.Where(arg => arg != "--all").ToList();
+var paths = args.Contains("--paths");
+var files = args.Where(arg => arg is not "--all" and not "--paths").ToList();
 if (files.Count != 1 || !File.Exists(files[0]))
 {
     Console.Error.WriteLine("""
@@ -11,9 +12,11 @@ if (files.Count != 1 || !File.Exists(files[0]))
         name, fuel slot and per-vehicle records (mVehicleTracking: average fuel per dock, average time between docks), and
         each vehicle's identifier (name, stops, autopilot, error) with its fuel.
 
-          SatisfactoryLedger.SaveTrucks <save file> [--all]
+          SatisfactoryLedger.SaveTrucks <save file> [--all] [--paths]
 
         --all prints every saved property of the stations and vehicles, not only the ones named above.
+        --paths also prints every vehicle path piece with all it saves: its spline, its nodes, and the game's verdict per
+        vehicle type (mValidationData).
         The game leaves a property at its default value out of the save, so a property that isn't printed has its
         default (no error, not docked, load mode on), not an unknown value.
         It only reads the save: SatisfactorySaveNet can't write one.
@@ -54,6 +57,15 @@ foreach (var identifier in save.VehicleIdentifiers())
     {
         Console.WriteLine($"  fuel tank: {save.FuelIn(vehicle)}");
         Print(vehicle, all ? null : vehicleProperties);
+    }
+}
+
+if (paths)
+{
+    foreach (var path in save.Paths())
+    {
+        Console.WriteLine($"Path {path.ObjectReference.PathName}");
+        Print(path, null);
     }
 }
 
