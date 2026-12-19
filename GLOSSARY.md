@@ -340,7 +340,7 @@ A **vehicle path network** that no **vehicle** has a **stop** on: abandoned or s
 A **vehicle path** the game made from a route recorded before 1.2. Read and drawn like any other, but marked: it can't be edited, and the game neither judges it nor works out its **intersections**.
 
 **Intersection**:
-Where **vehicle paths** come close enough for vehicles to touch: a crossing, a merge, a split, or two paths side by side. One vehicle at a time holds it, and enters only when the stretch after it is free too.
+Where **vehicle paths** come close enough for vehicles to touch: a crossing, a merge, a split, or two paths side by side. One vehicle at a time holds it, and enters only when the stretch after it is free too. The game calls it a junction ("Vehicle has spent too long waiting for a junction"); we keep intersection so it isn't confused with the rails' (the owner 2026-12-19).
 _Avoid_: junction (the rails'), path block (the rails')
 
 **Stops** (of a vehicle):
