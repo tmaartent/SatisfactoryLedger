@@ -301,7 +301,7 @@ Two tracks side by side between two **switches** on otherwise **two-way track**,
 _Avoid_: passing siding, passing loop, crossing (the belt floor's)
 
 **Wait cycle**:
-**Blocks**, each one where some train's **route** may stop waiting to enter the next, that come back to the first, with a different train waiting in each block for the next one: they would wait on each other for ever. A train only passing through a block doesn't hold it. Two trains meeting head-on are the smallest.
+**Blocks**, each one where some train's **route** may stop waiting to enter the next, that come back to the first, with a different train waiting in each block for the next one: they would wait on each other for ever. A train only passing through a block doesn't hold it. Two trains meeting head-on are the smallest. For **vehicles**, the same with **intersection groups** in place of blocks: each step from one group into the next made by a vehicle of its own (BR-A30).
 _Avoid_: deadlock (the outcome, not the pattern)
 
 **Two-headed train**:
@@ -343,18 +343,30 @@ A **vehicle path** the game made from a route recorded before 1.2. Read and draw
 Where **vehicle paths** come close enough for vehicles to touch: a crossing, a merge, a split, or two paths side by side. One vehicle at a time holds it, and enters only when the stretch after it is free too.
 _Avoid_: junction (the rails'), path block (the rails')
 
+**Intersection group**:
+**Intersections** whose stretches overlap, chained together: a vehicle takes the whole group at once, so the group holds one vehicle at a time. Crossings close together make one group, and can't lock each other.
+
+**Through path**:
+**Vehicle paths** that other vehicles' **routes** run over without stopping. A truck station on one is a vehicle risk: the vehicles passing through stop behind a vehicle while it docks there.
+
+**Vehicle path design risk**:
+A **design risk** of the **vehicle path layout** itself, whatever vehicles drive on it: a station off the paths, a dead end (BR-A29).
+
+**Vehicle risk**:
+A **design risk** of one **vehicle**'s **route** through the **vehicle path layout**: it can't drive, runs out of fuel, waits for ever, or holds others up (BR-A30).
+
 **Stops** (of a vehicle):
 A **vehicle**'s truck stations in order, last back to first: what the game calls its route.
 _Avoid_: route (the way it drives), timetable (a **train**'s)
 
 **Route** (of a vehicle):
-The **vehicle paths** a vehicle drives from one **stop** to the next, last to first included: the shortest, as the game chooses. Not where the vehicle is now.
+The **vehicle paths** a vehicle drives from one **stop** to the next, last to first included: the shortest by **virtual length** over the paths whose **vehicle path type** takes it, as the game chooses. Only an exact tie leaves a leg unpredictable. Not where the vehicle is now.
 
 **Virtual length**:
-A **vehicle path**'s length with each climb counted extra, as the game measures it for the fuel a vehicle burns on it.
+A **vehicle path**'s length with each climb counted extra, as the game measures it. A vehicle driving by itself burns 5 MJ per metre of it, and takes the way that is shortest by it.
 
 **Vehicle error**:
-What the game shows on a vehicle it can't drive: station unreachable, not on path, too few stations, no fuel, deadlocked. Unlike a **train error**, the save keeps it, so we read it.
+What the game shows on a vehicle it can't drive: station unreachable, not on path, too few stations, no fuel, deadlocked. Unlike a **train error**, the save keeps it, so we read it, as the vehicle's status. It is one error at a time, and only once the vehicle runs into it, so the **vehicle risks** are worked out all the same.
 
 ## Factories
 
