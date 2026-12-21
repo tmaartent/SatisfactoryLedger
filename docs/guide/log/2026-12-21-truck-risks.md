@@ -17,10 +17,8 @@ The owner decided the kinds and their rules in four rounds, from what the Truck 
 ## Settled after the rounds
 
 - **The fuel split** in *fuel stop can't keep up* was first split by the cost of the leg arriving at each fuel stop. The F3 check showed a vehicle refuels only when its tank runs low, at whichever stop it's at, so the owner made it an even split over the stops that can refuel it.
+- **No fuel on the route** gets no item in the test world (the owner): it's checked on a layout built in the test.
 
-## Still open
-
-- **No fuel on the route** has no item in the test world yet: a truck with an empty tank on two stations without fuel.
 
 ## Shortcuts
 
