@@ -14,9 +14,12 @@ Grilling on #387, branch `docs/387-truck-risks`. Docs only.
 
 The owner decided the kinds and their rules in four rounds, from what the Truck Test World (#383) showed for each checklist item. Each kind's source is that item, or the game's error.
 
+## Settled after the rounds
+
+- **The fuel split** in *fuel stop can't keep up* was first split by the cost of the leg arriving at each fuel stop. The F3 check showed a vehicle refuels only when its tank runs low, at whichever stop it's at, so the owner made it an even split over the stops that can refuel it.
+
 ## Still open
 
-- **The fuel split** in *fuel stop can't keep up* (by the cost of the leg arriving at each fuel stop) waits for the F3 check: a save after some laps.
 - **No fuel on the route** has no item in the test world yet: a truck with an empty tank on two stations without fuel.
 
 ## Shortcuts
