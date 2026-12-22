@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Records the e2e tests' answers anew (web/e2e/fixtures/api.json): imports the catalog, the node table and the three test
+# Records the e2e tests' answers anew (web/e2e/fixtures/api.json): imports the catalog, the node table and the four test
 # worlds into the running AppHost, waits until each world's stored results answer (stopping at one that failed), runs web/e2e/record.mjs, and names
 # the answers that changed, ids and dates aside (web/e2e/recording-diff.mjs). Test worlds an earlier recording left in
 # the database are deleted first; any other world stops it, and so does an app on 4200 that isn't this checkout's: run
@@ -27,7 +27,7 @@ if [[ $base =~ ^https?://(localhost|127\.0\.0\.1):4200$ ]]; then
 fi
 # Only the test worlds may be there, from an earlier recording: they're deleted after the catalog imports and imported again, from the saves as
 # they are now. Any other world is the owner's.
-others=$(grep -o '"sessionName":"[^"]*"' <<< "$known" | grep -v -E '"(Development|Pipe Test World|Train Test World)"' || true)
+others=$(grep -o '"sessionName":"[^"]*"' <<< "$known" | grep -v -E '"(Development|Pipe Test World|Train Test World|Truck Test World)"' || true)
 [ -z "$others" ] || { echo "the database at $base holds other worlds than the test worlds ($others): record in a worktree's own database" >&2; exit 1; }
 upload() {
   local what=$1 url=$2
@@ -47,13 +47,14 @@ id_of() { grep -o '"id":"[^"]*"' | head -1 | cut -d'"' -f4; }
 rails=$(upload "Rail Test World" "$api/world/snapshots" -F "file=@$saves/RailTestWorld.sav" | id_of)
 development=$(upload Development "$api/world/snapshots" -F "file=@$saves/Development.sav" | id_of)
 pipes=$(upload "Pipe Test World" "$api/world/snapshots" -F "file=@$saves/PipeTestWorld.sav" | id_of)
-echo "imported  Development $development, Pipe Test World $pipes, Rail Test World $rails"
+trucks=$(upload "Truck Test World" "$api/world/snapshots" -F "file=@$saves/TruckTestWorld.sav" | id_of)
+echo "imported  Development $development, Pipe Test World $pipes, Rail Test World $rails, Truck Test World $trucks"
 
 waiting=""
 for _ in $(seq 1 60); do
   waiting=""
-  for id in "$development" "$pipes" "$rails"; do
-    for result in analysis design-risks rails rail-design-risks; do
+  for id in "$development" "$pipes" "$rails" "$trucks"; do
+    for result in analysis design-risks rails rail-design-risks vehicles; do
       answer=$(curl -s -w '\n%{http_code}' "$api/world/snapshots/$id/$result")
       case $(tail -1 <<< "$answer") in
         200) ;;
@@ -70,5 +71,5 @@ done
 before=$(mktemp)
 trap 'rm -f "$before"' EXIT
 cp "$root/web/e2e/fixtures/api.json" "$before"
-(cd "$root/web" && node e2e/record.mjs "$development" "$pipes" "$rails" "$base")
+(cd "$root/web" && node e2e/record.mjs "$development" "$pipes" "$rails" "$trucks" "$base")
 (cd "$root/web" && node e2e/recording-diff.mjs "$before" e2e/fixtures/api.json)

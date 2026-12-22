@@ -37,7 +37,7 @@ internal static class RailsResultToResponse
         train.Name,
         train.Length,
         train.TwoHeaded,
-        [.. train.Vehicles.Select(VehicleOf)],
+        [.. train.Cars.Select(CarOf)],
         [.. train.Stops.Select(stop => new TimetableStopResponse(stop is null ? null : StopOf(stop)))],
         [.. train.Legs.Select(leg => new LegResponse(StopOf(leg.From), StopOf(leg.To), leg.Tracks, leg.Blocks))],
         [
@@ -67,11 +67,11 @@ internal static class RailsResultToResponse
         standing.Room,
         [.. standing.Stands.Select(SpanOf)],
         [.. standing.Tail.Select(SpanOf)],
-        [.. standing.Vehicles.Select(VehicleOf)]);
+        [.. standing.Cars.Select(CarOf)]);
 
     private static TrackSpanResponse SpanOf(Wire.TrackSpanResult span) => new(span.Track, span.From, span.To);
 
-    private static VehicleResponse VehicleOf(Wire.VehicleDocument vehicle) => new(vehicle.Id, vehicle.Kind.As<VehicleKind>(), vehicle.FacesBackwards);
+    private static CarResponse CarOf(Wire.CarDocument car) => new(car.Id, car.Kind.As<CarKind>(), car.FacesBackwards);
 
     private static StopResponse StopOf(Wire.StopResult stop) => new(stop.Station, stop.Name);
 

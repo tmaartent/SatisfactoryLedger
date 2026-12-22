@@ -30,7 +30,6 @@ import { getSnapshot } from '../../api/fn/world/get-snapshot';
 import { getWorldMap } from '../../api/fn/world/get-world-map';
 import { traceFactories } from '../../api/fn/world/trace-factories';
 import { BottleneckFinding } from '../../api/models/bottleneck-finding';
-import { DronePortFinding } from '../../api/models/drone-port-finding';
 import { FootprintDocument } from '../../api/models/footprint-document';
 import { MapConveyor } from '../../api/models/map-conveyor';
 import { PositionDocument } from '../../api/models/position-document';
@@ -46,6 +45,9 @@ import { PipeDesignTab } from '../design-risks/pipe-design-tab';
 import { markerColours } from '../rails/rail-layer';
 import { railsOnTheMap } from '../rails/rails-on-the-map';
 import { trackKeyColours } from '../rails/track-looks';
+import { truckStationLines } from '../vehicles/vehicle-path-facts';
+import { vehiclesOnTheMap } from '../vehicles/vehicles-on-the-map';
+import { VehiclesTab } from '../vehicles/vehicles-tab';
 import { RailDesignTab } from '../rails/rail-design-tab';
 import { TrainsTab } from '../rails/trains-tab';
 import { nodeKey, nodeKinds, Purities, shownNodes } from './node-filter';
@@ -63,7 +65,9 @@ import {
   conveyorColours,
   describeContents,
   dragColours,
-  describeDronePort,
+  describeRefuelling,
+  refuellingFindings,
+  RefuellingFinding,
   describePipeFlow,
   headLiftLook,
   escapeHtml,
@@ -107,6 +111,7 @@ const SmallestAreaSideCentimetres = 200;
     PipeDesignTab,
     RailDesignTab,
     TrainsTab,
+    VehiclesTab,
     FindingsSummary,
     WhatItHolds,
     SidebarTab,
@@ -169,6 +174,12 @@ export class MapPage {
     () => this.openTab(),
     (bounds, margin, maxZoom) => this.fitVisible(bounds, margin, maxZoom),
   );
+  protected readonly vehicles = vehiclesOnTheMap(
+    () => this.snapshotParams(),
+    () => loaded(this.world),
+    (item) => this.names.item(item),
+    (bounds, margin, maxZoom) => this.fitVisible(bounds, margin, maxZoom),
+  );
   protected readonly trackKeyColours = trackKeyColours;
   protected readonly markerColours = markerColours;
 
@@ -215,9 +226,11 @@ export class MapPage {
   private readonly machineFindings = computed(
     () => new Map((loaded(this.analysis)?.machines ?? []).map((machine) => [machine.id, machine])),
   );
-  private readonly dronePorts = computed(
-    () => new Map((loaded(this.analysis)?.dronePorts ?? []).map((port) => [port.id, port])),
+  private readonly truckStations = computed(
+    () =>
+      new Map((loaded(this.world)?.truckStations ?? []).map((station) => [station.id, station])),
   );
+  private readonly refuelled = computed(() => refuellingFindings(loaded(this.analysis)));
   private readonly pipeFlows = computed(
     () => new Map((loaded(this.analysis)?.pipeFlows ?? []).map((flow) => [flow.id, flow])),
   );
@@ -343,6 +356,7 @@ export class MapPage {
     this.shownLayer.addTo(this.map);
     this.pipeRisks.attach(this.map);
     this.focusLayer.addTo(this.map);
+    this.vehicles.attach(this.map);
     this.rails.attach(this.map);
     this.map.setView([0, 0], -3);
     sizeNodes();
@@ -576,7 +590,7 @@ export class MapPage {
 
   private drawProviders(): void {
     const providers = loaded(this.world)?.providers ?? [];
-    const dronePorts = this.dronePorts();
+    const refuelled = this.refuelled();
     const platformTooltipsOnTheRailLayer = this.rails.showsPlatforms();
     if (!this.map) return;
 
@@ -602,7 +616,7 @@ export class MapPage {
               : '') +
             (provider.purity ? ` · ${provider.purity}` : '') +
             '<br>' +
-            this.dronePortLine(dronePorts.get(provider.id)) +
+            this.stationLines(provider.id, refuelled.get(provider.id)) +
             positionInMetres(provider.position),
         );
       this.shapes.set(provider.id, shape);
@@ -612,7 +626,7 @@ export class MapPage {
   private drawLogisticsAndConsumers(): void {
     const world = loaded(this.world);
     const generators = this.generatorFindings();
-    const dronePorts = this.dronePorts();
+    const refuelled = this.refuelled();
     const platformTooltipsOnTheRailLayer = this.rails.showsPlatforms();
     if (!this.map) return;
 
@@ -654,7 +668,7 @@ export class MapPage {
                 ? `Burns ${this.icon(generator.fuel)}${this.names.item(generator.fuel)} · ${statusLabels[generator.limit]} · ${percent(generator.utilisation)}<br>` +
                   this.limitLine(generator)
                 : '') +
-              this.dronePortLine(dronePorts.get(building.id)) +
+              this.stationLines(building.id, refuelled.get(building.id)) +
               (building.contents ? `Holds: ${this.contents(building.contents)}<br>` : '') +
               this.factoryLine(owner) +
               positionInMetres(building.position),
@@ -666,9 +680,21 @@ export class MapPage {
     }
   }
 
-  private dronePortLine(port: DronePortFinding | undefined): string {
+  private stationLines(id: string, port: RefuellingFinding | undefined): string {
+    const station = this.truckStations().get(id);
+    if (!station) return this.refuellingLine(port);
+    const itemName = (item: string) => this.names.item(item);
+    return [
+      ...(station.name ? [station.name] : []),
+      ...truckStationLines(station, itemName, port && describeRefuelling(port, itemName)),
+    ]
+      .map((line) => `${escapeHtml(line)}<br>`)
+      .join('');
+  }
+
+  private refuellingLine(port: RefuellingFinding | undefined): string {
     return port
-      ? `${escapeHtml(describeDronePort(port, (item) => this.names.item(item)))}<br>`
+      ? `${escapeHtml(describeRefuelling(port, (item) => this.names.item(item)))}<br>`
       : '';
   }
 

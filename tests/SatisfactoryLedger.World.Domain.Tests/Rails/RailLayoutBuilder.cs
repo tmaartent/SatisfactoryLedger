@@ -84,12 +84,12 @@ internal sealed class RailLayoutBuilder
         return this;
     }
 
-    public RailLayoutBuilder Train(string name, string vehicles, params string[] stops)
+    public RailLayoutBuilder Train(string name, string cars, params string[] stops)
     {
         trains.Add(new Train(
             BuildableId.Of(name),
             name,
-            [.. vehicles.Split(' ').Select((vehicle, place) => new Vehicle(BuildableId.Of($"{name} {place}"), vehicle.Contains('L') ? VehicleKind.Locomotive : VehicleKind.FreightWagon, vehicle.StartsWith('<')))],
+            [.. cars.Split(' ').Select((car, place) => new Car(BuildableId.Of($"{name} {place}"), car.Contains('L') ? CarKind.Locomotive : CarKind.FreightWagon, car.StartsWith('<')))],
             [.. stops.Select(IdentifierOf)]));
         return this;
     }

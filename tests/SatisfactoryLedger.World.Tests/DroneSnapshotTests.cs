@@ -82,7 +82,7 @@ public class DroneSnapshotTests
     [Fact]
     public void A_fuelled_hub_whose_drone_refuels_at_home_is_a_port_where_no_drone_refuels()
     {
-        Assert.Equal(new FuelBurn.NoDroneRefuels(), FuelBurnOf(World(fuelAtHome: true, fuelAtHub: true), Hub));
+        Assert.Equal(new FuelBurn.NoOneRefuels.NoDroneRefuels(), FuelBurnOf(World(fuelAtHome: true, fuelAtHub: true), Hub));
     }
 
     [Fact]
@@ -91,7 +91,7 @@ public class DroneSnapshotTests
         SnapshotDocument snapshot = World(fuelAtHome: true, fuelAtHub: true);
         SnapshotDocument withoutDrones = snapshot with { Buildables = [.. snapshot.Buildables.Select(buildable => buildable with { Drone = null })] };
 
-        Assert.Equal(new FuelBurn.NoDroneRefuels(), FuelBurnOf(withoutDrones, Home));
+        Assert.Equal(new FuelBurn.NoOneRefuels.NoDroneRefuels(), FuelBurnOf(withoutDrones, Home));
     }
 
     [Fact]

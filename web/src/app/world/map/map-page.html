@@ -39,17 +39,33 @@
       <mat-icon>{{ selection.selecting() ? 'close' : 'highlight_alt' }}</mat-icon>
     </button>
   }
-  @if (rails.holdsRails()) {
-    <button
-      mat-mini-fab
-      class="rail-toggle"
-      [attr.aria-pressed]="rails.shown()"
-      aria-label="Rail layer"
-      title="Rail layer"
-      (click)="rails.shown.set(!rails.shown())"
-    >
-      <mat-icon>train</mat-icon>
-    </button>
+  @if (rails.holdsRails() || vehicles.holdsPaths()) {
+    <div class="layer-toggles">
+      @if (vehicles.holdsPaths()) {
+        <button
+          mat-mini-fab
+          class="vehicle-path-toggle"
+          [attr.aria-pressed]="vehicles.shown()"
+          aria-label="Vehicle path layer"
+          title="Vehicle path layer"
+          (click)="vehicles.shown.set(!vehicles.shown())"
+        >
+          <mat-icon>local_shipping</mat-icon>
+        </button>
+      }
+      @if (rails.holdsRails()) {
+        <button
+          mat-mini-fab
+          class="rail-toggle"
+          [attr.aria-pressed]="rails.shown()"
+          aria-label="Rail layer"
+          title="Rail layer"
+          (click)="rails.shown.set(!rails.shown())"
+        >
+          <mat-icon>train</mat-icon>
+        </button>
+      }
+    </div>
   }
   @if (selection.drawn()) {
     <div class="area-choices">
@@ -167,6 +183,32 @@
         } @else if (rails.holdsRails() === false) {
           <div class="no-rails">This snapshot doesn't hold the rails</div>
         }
+        @if (vehicles.holdsPaths()) {
+          <details class="vehicle-paths-key">
+            <summary>Vehicle paths</summary>
+            @for (key of vehicles.looks().keys; track key.key) {
+              <div>
+                <span
+                  class="line vehicle-path"
+                  [class.dashed]="key.look.dashes !== null"
+                  [style.--path-colour]="key.look.colour"
+                ></span
+                >{{ key.text }}
+              </div>
+            }
+            @for (key of vehicles.looks().stationKeys; track key.text) {
+              <div>
+                @if (key.fuelMark) {
+                  <span class="fuel-mark-key" [style.background]="key.colour"></span>
+                } @else {
+                  <span class="truck-station-key" [style.background]="key.colour">L</span>
+                }
+                {{ key.text }}
+              </div>
+            }
+          </details>
+          <div class="vehicle-paths-legend">{{ vehicles.looks().legend }}</div>
+        }
       }
     </div>
     @if (pointer()) {
@@ -253,6 +295,18 @@
       }
     </section>
   </ng-template>
+
+  @if (vehicles.offersTab()) {
+    <ng-template appSidebarTab="vehicles" label="Vehicles" icon="local_shipping" [order]="-0.85">
+      <section class="vehicles">
+        <app-vehicles-tab
+          [listing]="vehicles.listing()"
+          [details]="vehicles.details()"
+          [(chosen)]="vehicles.chosen"
+        />
+      </section>
+    </ng-template>
+  }
 
   <ng-template appSidebarTab="pipe-design" label="Pipe design" icon="plumbing" [order]="-0.5">
     <section class="pipe-design">

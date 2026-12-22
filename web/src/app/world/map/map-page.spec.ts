@@ -9,6 +9,7 @@ import { getArrangements } from '../../api/fn/world/get-arrangements';
 import { getDesignRisks } from '../../api/fn/world/get-design-risks';
 import { getRailDesignRisks } from '../../api/fn/world/get-rail-design-risks';
 import { getRails } from '../../api/fn/world/get-rails';
+import { getVehicles } from '../../api/fn/world/get-vehicles';
 import { getResourceNodes } from '../../api/fn/catalog/get-resource-nodes';
 import { getSnapshot } from '../../api/fn/world/get-snapshot';
 import { getWorldMap } from '../../api/fn/world/get-world-map';
@@ -422,6 +423,7 @@ async function render(
     [getDesignRisks, designRisks],
     [getRails, rails],
     [getRailDesignRisks, railDesignRisks],
+    [getVehicles, { holdsVehiclePaths: true, vehicles: [] }],
   ]);
   const api = {
     invoke: vi.fn((fn: unknown) =>
@@ -743,7 +745,7 @@ describe('the world map of a snapshot', () => {
             name: 'Coal Express',
             length: 16,
             twoHeaded: false,
-            vehicles: [{ id: 'l1', kind: 'locomotive', facesBackwards: false }],
+            cars: [{ id: 'l1', kind: 'locomotive', facesBackwards: false }],
             stops: [],
             legs: [],
             unpredictableLegs: [],

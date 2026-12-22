@@ -38,7 +38,8 @@ internal sealed class TraceTools(LedgerClient ledger, SnapshotChoice snapshots, 
         $"pipe at capacity; {MoreCapacityText}), {TraceCauses.SuppliedByOthers} (the consumers run at full speed, partly on what other producers send them), " +
         $"{TraceCauses.ConsumerStarved} (they lack another input; 'shortOf' says which), {TraceCauses.StorageFull} (a full " +
         $"container or station), {TraceCauses.NowhereToGo} (a belt to nothing, or no line out at all), " +
-        $"{TraceCauses.NoDroneRefuelsHere} (a drone port has the item in its fuel slot, but no drone refuels there, so it burns none), {TraceCauses.WithoutARecipe}, " +
+        $"{TraceCauses.NoDroneRefuelsHere} (a drone port has the item in its fuel slot, but no drone refuels there, so it burns none), {TraceCauses.NoVehicleRefuelsHere} (a truck station has the item in its fuel slot, " +
+        $"but no vehicle refuels there, so it burns none), {TraceCauses.WithoutARecipe}, " +
         $"{TraceCauses.Unclear}. Each start comes with the path.")]
     public Task<TraceAnswer> TraceDownstreamAsync(
         [Description("The building, by its in-game name, e.g. \"Smelter\".")] string building,

@@ -5,6 +5,8 @@ using SatisfactoryLedger.SharedKernel;
 using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.Domain.Flow;
 using SatisfactoryLedger.World.Domain.Flow.Objects;
+using SatisfactoryLedger.World.Domain.VehiclePaths;
+using SatisfactoryLedger.World.Results;
 using SatisfactoryLedger.World.SaveFile;
 
 using Wire = SatisfactoryLedger.World.Contracts.Rails;
@@ -31,9 +33,10 @@ internal sealed record SnapshotDocument(
     IReadOnlyList<PipeLinkDocument>? PipeLinks = null,
     IReadOnlyList<PumpDocument>? Pumps = null,
     IReadOnlyList<string>? Gases = null,
-    Wire.RailLayoutDocument? Rails = null)
+    Wire.RailLayoutDocument? Rails = null,
+    Contracts.VehiclePaths.VehiclePathLayoutDocument? VehiclePaths = null)
 {
-    public const int CurrentVersion = 17;
+    public const int CurrentVersion = 18;
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
@@ -89,7 +92,8 @@ internal sealed record SnapshotDocument(
             [.. (catalog.Pumps ?? []).Where(pump => classes.Contains(pump.Id)).OrderBy(pump => pump.Id, StringComparer.Ordinal)
                 .Select(pump => new PumpDocument(pump.Id, pump.DesignHeadLiftMetres))],
             [.. catalog.Items.Where(item => item.IsGas && items.Contains(item.Id)).Select(item => item.Id).Order(StringComparer.Ordinal)],
-            SavedRailLayout.From(saved.Rails));
+            SavedRailLayout.From(saved.Rails),
+            SavedVehiclePathLayout.From(saved.VehiclePaths));
     }
 
     public ILookup<string, string> PipeNeighbours() =>
@@ -148,7 +152,7 @@ internal sealed record SnapshotDocument(
         return document.Version switch
         {
             CurrentVersion => document,
-            2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13 or 14 or 15 or 16 => document with { Version = CurrentVersion },
+            2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13 or 14 or 15 or 16 or 17 => document with { Version = CurrentVersion },
             1 => document with { Version = CurrentVersion, Extractors = [], TransportTiers = [], ResourceNodes = [], Fluids = [] },
             _ => throw new NotSupportedException($"Snapshot document version {document.Version} is not supported"),
         };
@@ -177,10 +181,25 @@ internal sealed record SnapshotDocument(
             Depot = DepotStock is { Count: > 0 } depot ? DepotOf(depot) : null,
         };
 
-        IReadOnlyDictionary<BuildableId, FuelBurn> fuelBurns = DroneFuelBurns();
+        IReadOnlyDictionary<BuildableId, FuelBurn> droneFuelBurns = DroneFuelBurns();
+        IReadOnlyDictionary<BuildableId, TruckStationRefuelling> refuelling = RefuellingAtTruckStations();
         return new WorldGraph(
-            Buildables.Select(buildable => buildable.ToBuildable(copied, fuelBurns.GetValueOrDefault(BuildableId.Of(buildable.Id)))),
+            Buildables.Select(buildable => refuelling.TryGetValue(BuildableId.Of(buildable.Id), out TruckStationRefuelling? station)
+                ? TruckStationOf(buildable, station, copied)
+                : buildable.ToBuildable(copied, droneFuelBurns.GetValueOrDefault(BuildableId.Of(buildable.Id)))),
             Connections.Select(connection => new Connection(BuildableId.Of(connection.From), BuildableId.Of(connection.To), connection.FromPort, connection.ToPort)));
+    }
+
+    private static Buildable TruckStationOf(BuildableDocument buildable, TruckStationRefuelling refuelling, CopiedCatalog copied)
+    {
+        if (buildable.Burns is { Count: > 0 })
+        {
+            return buildable.ToBuildable(copied, refuelling.Burn);
+        }
+
+        return refuelling.FuelWithAnEmptySlot is { } fuel
+            ? (buildable with { Burns = [fuel.Id] }).ToBuildable(copied, refuelling.Burn)
+            : buildable.ToBuildable(copied);
     }
 
     private Dictionary<ItemId, int> StackSizesOf() =>
@@ -191,6 +210,17 @@ internal sealed record SnapshotDocument(
         Dictionary<ItemId, decimal> holds = depot.ToDictionary(entry => ItemId.Of(entry.Key), entry => entry.Value);
         Dictionary<ItemId, int> stackSizes = StackSizesOf();
         return Inventory.OfDepot(holds, stackSizes, Inventory.DepotStacks(holds, stackSizes));
+    }
+
+    private IReadOnlyDictionary<BuildableId, TruckStationRefuelling> RefuellingAtTruckStations()
+    {
+        if (VehiclePaths is not { } paths || paths.Stations.Any(station => station.Records is null))
+        {
+            return new Dictionary<BuildableId, TruckStationRefuelling>();
+        }
+
+        VehiclePathLayout layout = DocumentToVehiclePathLayout.LayoutOf(paths);
+        return Refuelling.OfTruckStations(layout.Stations, [.. layout.Vehicles]);
     }
 
     private IReadOnlyDictionary<BuildableId, FuelBurn> DroneFuelBurns()
@@ -207,7 +237,7 @@ internal sealed record SnapshotDocument(
             .Where(buildable => ports.ContainsKey(buildable.ClassName) && buildable.Burns is { Count: > 0 })
             .ToDictionary(buildable => BuildableId.Of(buildable.Id), buildable => ItemId.Of(buildable.Burns![0]));
 
-        return DroneRefuelling.FuelBurns(
+        return Refuelling.OfDronePorts(
             homes.Select(home => new Drone(
                 BuildableId.Of(home.Id),
                 BuildableId.Of(home.Drone!.Paired),

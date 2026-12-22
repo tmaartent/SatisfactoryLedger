@@ -26,7 +26,7 @@ internal static class TrainErrors
     }
 
     internal static bool CanDriveItself(Train train) =>
-        train.Vehicles is [{ Kind: VehicleKind.Locomotive, FacesBackwards: false }, ..] or [.., { Kind: VehicleKind.Locomotive, FacesBackwards: true }];
+        train.Cars is [{ Kind: CarKind.Locomotive, FacesBackwards: false }, ..] or [.., { Kind: CarKind.Locomotive, FacesBackwards: true }];
 
     private static bool Reaches(RailLayout layout, Train train, TrainStation from, TrainStation to)
     {

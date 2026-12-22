@@ -1288,8 +1288,8 @@
         "tags": [
           "World"
         ],
-        "summary": "What the world map draws of a snapshot: its machines and providers, where they stand, and its rail layout",
-        "description": "Positions are in the game's units (centimetres), except the rail layout's, which are in metres. How each machine runs comes from the snapshot's analysis. The rail layout is every track with its curve, length, rail network and whether that network is unused (no train stops on it), every signal with its kind, place and the way it faces, every buffer stop with the way its track end runs out, and every train station with its ends and its platforms; spare pieces are left out, and a snapshot imported before rails were read has none. The tracks' blocks come from the rails, worked out in the background. A pipe's head lift comes from the pipes worked out in the background after the import (ADR-0037): the map answers without head lifts until they're ready, so ask for the design risks to know when they are.",
+        "summary": "What the world map draws of a snapshot: its machines and providers, where they stand, its rail layout, its vehicle paths and its truck stations",
+        "description": "Positions are in the game's units (centimetres), except the rail layout's and the vehicle paths', which are in metres. How each machine runs comes from the snapshot's analysis. The rail layout is every track with its curve, length, rail network and whether that network is unused (no train stops on it), every signal with its kind, place and the way it faces, every buffer stop with the way its track end runs out, and every train station with its ends and its platforms; spare pieces are left out, and a snapshot imported before rails were read has none. The tracks' blocks come from the rails, worked out in the background. The vehicle paths are every path piece with its curve, vehicle path type, vehicle path network, whether that network is unused (no vehicle has a stop on it), whether it is legacy, whether it is part of an intersection, and the game's verdict and virtual length per vehicle type. The truck stations are every truck station with its name, place, whether it loads or unloads, whether it is a fluid truck station, its vehicle path network (a station whose docking node joins no path is a network of its own), whether vehicles refuel there with the fuel handed out per minute and which fuel when it is the only one, and the vehicles that stop there. The vehicle paths and truck stations are worked out from the snapshot on request, and a snapshot imported before vehicle paths were read has neither. A pipe's head lift comes from the pipes worked out in the background after the import (ADR-0037): the map answers without head lifts until they're ready, so ask for the design risks to know when they are.",
         "operationId": "GetWorldMap",
         "parameters": [
           {
@@ -1381,7 +1381,7 @@
           "World"
         ],
         "summary": "What the analysis works out of a snapshot's rails: the blocks, the trains and their risks",
-        "description": "Every track's block by its id, the block's colour and whether it is a path block (the tracks' curves, signals, buffer stops and stations are on the map), every switch, and every train with its vehicles, its timetable stops, its route predicted leg by leg (the tracks and blocks in order), the legs it has no route for, with why, and its risks with their count, and every train risk kind with its title, summary, source, order and how many there are. Worked out in the background after the import and stored with the kind texts (ADR-0037): 202 with status pending until the rails are ready, a problem with the reason when they failed. A snapshot read before trains were read answers why its train risks were not checked. Positions are in metres. A snapshot imported before rails were read doesn't hold the rails, and answers so with no tracks and nothing on them.",
+        "description": "Every track's block by its id, the block's colour and whether it is a path block (the tracks' curves, signals, buffer stops and stations are on the map), every switch, and every train with its cars, its timetable stops, its route predicted leg by leg (the tracks and blocks in order), the legs it has no route for, with why, and its risks with their count, and every train risk kind with its title, summary, source, order and how many there are. Worked out in the background after the import and stored with the kind texts (ADR-0037): 202 with status pending until the rails are ready, a problem with the reason when they failed. A snapshot read before trains were read answers why its train risks were not checked. Positions are in metres. A snapshot imported before rails were read doesn't hold the rails, and answers so with no tracks and nothing on them.",
         "operationId": "GetRails",
         "parameters": [
           {
@@ -1457,6 +1457,62 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RailDesignRisksResponse"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisPendingResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/world/snapshots/{id}/vehicles": {
+      "get": {
+        "tags": [
+          "World"
+        ],
+        "summary": "What the analysis works out of a snapshot's vehicles: their routes, round trips and where they refuel",
+        "description": "Every vehicle that drives by itself with its type, name, the game's saved error in its wording, its fuel, its stops (the path node and the truck station docking there), its route leg by leg (the vehicle paths in order and the virtual length, or why the leg has none: no way, or an exact tie), its route's virtual length, its round trip in seconds and the truck stations where it refuels. Worked out in the background after the import and stored (ADR-0037): 202 with status pending until the vehicles are ready, a problem with the reason when they failed. A snapshot imported before vehicle paths were read doesn't hold them, and answers so with no vehicles. Lengths are in metres.",
+        "operationId": "GetVehicles",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehiclesResponse"
                 }
               }
             }
@@ -1709,7 +1765,8 @@
           "unknownSupply",
           "generators",
           "dronePorts",
-          "pipeFlows"
+          "pipeFlows",
+          "truckStations"
         ],
         "type": "object",
         "properties": {
@@ -1768,6 +1825,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PipeFlowFinding"
+            }
+          },
+          "truckStations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TruckStationFinding"
             }
           }
         }
@@ -2439,6 +2502,31 @@
             "type": "string"
           },
           "inGame": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CarKind": {
+        "enum": [
+          "locomotive",
+          "freightWagon"
+        ]
+      },
+      "CarResponse": {
+        "required": [
+          "id",
+          "kind",
+          "facesBackwards"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CarKind"
+          },
+          "facesBackwards": {
             "type": "boolean"
           }
         }
@@ -4179,6 +4267,142 @@
           }
         }
       },
+      "MapTruckStation": {
+        "required": [
+          "id",
+          "name",
+          "place",
+          "unloads",
+          "fluid",
+          "vehiclePathNetwork",
+          "unused",
+          "refuelling",
+          "fuelPerMinute",
+          "fuel",
+          "cargo",
+          "fuelInSlot",
+          "holds",
+          "vehicles"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "place": {
+            "$ref": "#/components/schemas/TrackPosition"
+          },
+          "unloads": {
+            "type": "boolean"
+          },
+          "fluid": {
+            "type": "boolean"
+          },
+          "vehiclePathNetwork": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unused": {
+            "type": "boolean"
+          },
+          "refuelling": {
+            "$ref": "#/components/schemas/StationRefuelling"
+          },
+          "fuelPerMinute": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "fuel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "cargo": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "fuelInSlot": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "holds": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "vehicles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StoppingVehicle"
+            }
+          }
+        }
+      },
+      "MapVehiclePath": {
+        "required": [
+          "id",
+          "type",
+          "vehiclePathNetwork",
+          "unused",
+          "legacy",
+          "condition",
+          "verdicts",
+          "curve"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/VehiclePathType"
+          },
+          "vehiclePathNetwork": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unused": {
+            "type": "boolean"
+          },
+          "legacy": {
+            "type": "boolean"
+          },
+          "condition": {
+            "$ref": "#/components/schemas/VehiclePathCondition"
+          },
+          "verdicts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PathVerdictResponse"
+            }
+          },
+          "curve": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrackCurvePoint"
+            }
+          }
+        }
+      },
       "MoreCapacity": {
         "required": [
           "tier",
@@ -4247,6 +4471,26 @@
           "storage",
           "nowhere"
         ]
+      },
+      "PathVerdictResponse": {
+        "required": [
+          "vehicle",
+          "verdict",
+          "virtualLengthMetres"
+        ],
+        "type": "object",
+        "properties": {
+          "vehicle": {
+            "$ref": "#/components/schemas/VehicleType"
+          },
+          "verdict": {
+            "type": "string"
+          },
+          "virtualLengthMetres": {
+            "type": "number",
+            "format": "double"
+          }
+        }
       },
       "PipeFlowFinding": {
         "required": [
@@ -5052,6 +5296,13 @@
           }
         }
       },
+      "StationRefuelling": {
+        "enum": [
+          "known",
+          "notKnown",
+          "noVehicleRefuels"
+        ]
+      },
       "StationResponse": {
         "required": [
           "id",
@@ -5090,6 +5341,21 @@
                 "$ref": "#/components/schemas/RailBuildingResponse"
               }
             ]
+          }
+        }
+      },
+      "StoppingVehicle": {
+        "required": [
+          "name",
+          "type"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/VehicleType"
           }
         }
       },
@@ -5158,6 +5424,7 @@
           "storageFull",
           "nowhereToGo",
           "noDroneRefuels",
+          "noVehicleRefuels",
           "unclear"
         ]
       },
@@ -5418,7 +5685,7 @@
           "name",
           "length",
           "twoHeaded",
-          "vehicles",
+          "cars",
           "stops",
           "legs",
           "unpredictableLegs",
@@ -5440,10 +5707,10 @@
           "twoHeaded": {
             "type": "boolean"
           },
-          "vehicles": {
+          "cars": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/VehicleResponse"
+              "$ref": "#/components/schemas/CarResponse"
             }
           },
           "stops": {
@@ -5601,7 +5868,7 @@
           "room",
           "stands",
           "tail",
-          "vehicles"
+          "cars"
         ],
         "type": "object",
         "properties": {
@@ -5624,10 +5891,10 @@
               "$ref": "#/components/schemas/TrackSpanResponse"
             }
           },
-          "vehicles": {
+          "cars": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/VehicleResponse"
+              "$ref": "#/components/schemas/CarResponse"
             }
           }
         }
@@ -5662,6 +5929,57 @@
             "format": "int32"
           },
           "inGame": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TruckStationFinding": {
+        "required": [
+          "id",
+          "className",
+          "fuel",
+          "burns",
+          "supplied",
+          "position",
+          "approximate",
+          "noVehicleRefuels"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "className": {
+            "type": "string"
+          },
+          "fuel": {
+            "type": "string"
+          },
+          "burns": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "supplied": {
+            "type": "number",
+            "format": "double"
+          },
+          "position": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PositionDocument"
+              }
+            ]
+          },
+          "approximate": {
+            "type": "boolean"
+          },
+          "noVehicleRefuels": {
             "type": "boolean"
           }
         }
@@ -5809,30 +6127,176 @@
           }
         }
       },
-      "VehicleKind": {
+      "VehicleLegProblem": {
         "enum": [
-          "locomotive",
-          "freightWagon"
+          "noWay",
+          "tie"
+        ]
+      },
+      "VehicleLegResponse": {
+        "required": [
+          "paths",
+          "lengthMetres",
+          "problem"
+        ],
+        "type": "object",
+        "properties": {
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lengthMetres": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "problem": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/VehicleLegProblem"
+              }
+            ]
+          }
+        }
+      },
+      "VehiclePathCondition": {
+        "enum": [
+          "connected",
+          "intersecting",
+          "looseEnd",
+          "invalid"
+        ]
+      },
+      "VehiclePathType": {
+        "enum": [
+          "universal",
+          "truck",
+          "tractor",
+          "explorer",
+          "factoryCart"
         ]
       },
       "VehicleResponse": {
         "required": [
           "id",
-          "kind",
-          "facesBackwards"
+          "type",
+          "name",
+          "error",
+          "fuel",
+          "stops",
+          "legs",
+          "routeLengthMetres",
+          "roundTripSeconds",
+          "refuelsAt"
         ],
         "type": "object",
         "properties": {
           "id": {
             "type": "string"
           },
-          "kind": {
-            "$ref": "#/components/schemas/VehicleKind"
+          "type": {
+            "$ref": "#/components/schemas/VehicleType"
           },
-          "facesBackwards": {
-            "type": "boolean"
+          "name": {
+            "type": "string"
+          },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "fuel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "stops": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VehicleStopResponse"
+            }
+          },
+          "legs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VehicleLegResponse"
+            }
+          },
+          "routeLengthMetres": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "roundTripSeconds": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "refuelsAt": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
+      },
+      "VehiclesResponse": {
+        "required": [
+          "holdsVehiclePaths",
+          "vehicles"
+        ],
+        "type": "object",
+        "properties": {
+          "holdsVehiclePaths": {
+            "type": "boolean"
+          },
+          "vehicles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VehicleResponse"
+            }
+          }
+        }
+      },
+      "VehicleStopResponse": {
+        "required": [
+          "node",
+          "station"
+        ],
+        "type": "object",
+        "properties": {
+          "node": {
+            "type": "string"
+          },
+          "station": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "VehicleType": {
+        "enum": [
+          "truck",
+          "fluidTruck",
+          "tractor",
+          "explorer",
+          "factoryCart"
+        ]
       },
       "VolumeDocument": {
         "required": [
@@ -5914,7 +6378,9 @@
           "logistics",
           "consumers",
           "footprints",
-          "rails"
+          "rails",
+          "vehiclePaths",
+          "truckStations"
         ],
         "type": "object",
         "properties": {
@@ -5956,6 +6422,18 @@
           },
           "rails": {
             "$ref": "#/components/schemas/MapRails"
+          },
+          "vehiclePaths": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MapVehiclePath"
+            }
+          },
+          "truckStations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MapTruckStation"
+            }
           }
         }
       },

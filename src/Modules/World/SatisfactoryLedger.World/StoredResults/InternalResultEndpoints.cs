@@ -6,10 +6,12 @@ using Microsoft.AspNetCore.Routing;
 using SatisfactoryLedger.World.Analysis;
 using SatisfactoryLedger.World.Contracts.Analysis;
 using SatisfactoryLedger.World.Contracts.Pipes;
+using SatisfactoryLedger.World.Contracts.VehiclePaths;
 using SatisfactoryLedger.World.Persistence;
 using SatisfactoryLedger.World.Pipes;
 using SatisfactoryLedger.World.Rails;
 using SatisfactoryLedger.World.Snapshots;
+using SatisfactoryLedger.World.Vehicles;
 
 using Wire = SatisfactoryLedger.World.Contracts.Rails;
 
@@ -32,6 +34,13 @@ internal static class InternalResultEndpoints
             StoreAsync(id, ResultKind.Pipes, pipes.Result.Version, pipes.Result.ToJson(), pipes.Duration, handler, cancellationToken));
         world.MapPut("/snapshots/{id:guid}/pipes/failure", (Guid id, AnalysisFailureRequest failure, StoreResultHandler handler, CancellationToken cancellationToken) =>
             StoreFailureAsync(id, ResultKind.Pipes, failure, handler, cancellationToken));
+
+        world.MapGet("/snapshots/{id:guid}/vehicle-paths-document", (Guid id, WorldDbContext db, CancellationToken cancellationToken) =>
+            GetDocumentAsync(id, ResultKind.Vehicles, snapshot => VehiclePathsDocument.From(snapshot).ToJson(), db, cancellationToken));
+        world.MapPut("/snapshots/{id:guid}/vehicles", (Guid id, WorkedOut<VehiclePathsResult> vehicles, StoreResultHandler handler, CancellationToken cancellationToken) =>
+            StoreAsync(id, ResultKind.Vehicles, vehicles.Result.Version, vehicles.Result.ToJson(), vehicles.Duration, handler, cancellationToken));
+        world.MapPut("/snapshots/{id:guid}/vehicles/failure", (Guid id, AnalysisFailureRequest failure, StoreResultHandler handler, CancellationToken cancellationToken) =>
+            StoreFailureAsync(id, ResultKind.Vehicles, failure, handler, cancellationToken));
         return world;
     }
 

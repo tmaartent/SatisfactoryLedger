@@ -4,4 +4,5 @@ internal enum ResultKind
 {
     Rails,
     Pipes,
+    Vehicles,
 }

@@ -30,7 +30,6 @@ import { traceFactories } from '../../api/fn/world/trace-factories';
 import { getWorldMap } from '../../api/fn/world/get-world-map';
 import { previewFactory } from '../../api/fn/world/preview-factory';
 import { FootprintDocument } from '../../api/models/footprint-document';
-import { DronePortFinding } from '../../api/models/drone-port-finding';
 import { GeneratorFinding } from '../../api/models/generator-finding';
 import { MapHeadLift } from '../../api/models/map-head-lift';
 import { MachineFinding } from '../../api/models/machine-finding';
@@ -44,7 +43,9 @@ import {
   Contents,
   conveyorColours,
   headLiftLook,
-  describeDronePort,
+  describeRefuelling,
+  refuellingFindings,
+  RefuellingFinding,
   describePipeFlow,
   statusColours,
   statusLabels,
@@ -68,6 +69,10 @@ import { factoriesInArea, factoriesOf, machineOwners, OutlinedFactory } from './
 import { AreaBuilding, areaInTheScene, FocusedPartMinimumAcrossMetres } from './area-in-the-scene';
 import { pipeRisksInTheScene } from './pipe-risks-in-the-scene';
 import { railsInTheScene } from './rails-in-the-scene';
+import { vehiclesInTheScene } from './vehicles-in-the-scene';
+import { truckStationLines } from '../vehicles/vehicle-path-facts';
+import { VehiclePathInfo } from '../vehicles/vehicle-path-info';
+import { VehiclesTab } from '../vehicles/vehicles-tab';
 import { choiceFrom } from './see-in-3d';
 import {
   choicesTop,
@@ -100,6 +105,8 @@ const RiskCardWidthPixels = 280;
     RailRiskDetails,
     TrainsTab,
     SidebarTab,
+    VehiclePathInfo,
+    VehiclesTab,
   ],
   providers: [ownDraftOrThePages],
   templateUrl: './area-page.html',
@@ -229,10 +236,24 @@ export class AreaPage {
     const building = this.inTheScene.selected();
     return building ? this.findings().get(building.id) : undefined;
   });
-  protected readonly selectedDronePort = computed(() => {
+  protected readonly selectedRefuelling = computed(() => {
     const building = this.inTheScene.selected();
-    const ports = loaded(this.analysis)?.dronePorts ?? [];
-    return building ? ports.find((port) => port.id === building.id) : undefined;
+    const refuelled = refuellingFindings(loaded(this.analysis));
+    return building ? refuelled.get(building.id) : undefined;
+  });
+  protected readonly selectedTruckStation = computed(() => {
+    const id = this.inTheScene.selected()?.id;
+    const station = loaded(this.world)?.truckStations.find((station) => station.id === id);
+    if (!station) return null;
+    const port = this.selectedRefuelling();
+    return {
+      name: station.name,
+      lines: truckStationLines(
+        station,
+        (item) => this.names.item(item),
+        port && this.refuelling(port),
+      ),
+    };
   });
   private readonly bottlenecks = computed(
     () =>
@@ -289,6 +310,7 @@ export class AreaPage {
     preview: () => loaded(this.draft.preview),
     frame: (box, minimumAcross) => this.stage && this.frameBox(this.stage, box, minimumAcross),
     rails: () => this.rails,
+    vehicles: () => this.vehicles,
   });
   protected readonly pipeRisks = pipeRisksInTheScene({
     snapshot: () => ({ id: this.id() }),
@@ -315,6 +337,17 @@ export class AreaPage {
     areaFramed: this.inTheScene.framed,
     defining: this.draft.defining,
     clips: this.inTheScene.clips,
+  });
+  protected readonly vehicles = vehiclesInTheScene({
+    snapshot: () => ({ id: this.id() }),
+    shapes: () => loaded(this.world),
+    area: this.area,
+    factoryView: () => this.factory() !== undefined,
+    defining: this.draft.defining,
+    clips: this.inTheScene.clips,
+    itemName: (item) => this.names.item(item),
+    frame: (box) => this.stage && this.frameBox(this.stage, box, FocusedPartMinimumAcrossMetres),
+    areaFramed: this.inTheScene.framed,
   });
 
   constructor() {
@@ -394,8 +427,8 @@ export class AreaPage {
     return statusLabels[finding.limit];
   }
 
-  protected dronePort(port: DronePortFinding): string {
-    return describeDronePort(port, (item) => this.names.item(item));
+  protected refuelling(port: RefuellingFinding): string {
+    return describeRefuelling(port, (item) => this.names.item(item));
   }
 
   protected pipeFlow(flow: PipeFlowFinding): string {
@@ -419,6 +452,7 @@ export class AreaPage {
     this.stage.scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 2.2), sun);
     this.pipeRisks.attach(this.stage);
     this.rails.attach(this.stage);
+    this.vehicles.attach(this.stage);
     this.listenForClicks(this.stage);
     this.listenForHover(this.stage);
     this.listenForBoxes(this.stage, element);
@@ -431,6 +465,7 @@ export class AreaPage {
     this.inTheScene.dispose();
     this.pipeRisks.dispose();
     this.rails.dispose();
+    this.vehicles.dispose();
   }
 
   private drawAttachmentArrows(): void {

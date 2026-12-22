@@ -14,6 +14,21 @@ import {
 
 const tracks = (page: Page) => page.locator('.leaflet-rails-pane path.track');
 
+const trackNearestTheMiddle = (page: Page) =>
+  tracks(page).evaluateAll((paths) => {
+    const map = document.querySelector('.map')!.getBoundingClientRect();
+    const [middleX, middleY] = [map.x + map.width / 2, map.y + map.height / 2];
+    const spots = paths.flatMap((path, index) => {
+      if (!(path instanceof SVGPathElement)) return [];
+      const halfway = path.getPointAtLength(path.getTotalLength() / 2);
+      const { x, y } = new DOMPoint(halfway.x, halfway.y).matrixTransform(path.getScreenCTM()!);
+      if (document.elementFromPoint(x, y) !== path) return [];
+      return { index, x, y, away: Math.hypot(x - middleX, y - middleY) };
+    });
+    if (spots.length === 0) throw new Error('No track in view');
+    return spots.reduce((nearest, spot) => (spot.away < nearest.away ? spot : nearest));
+  });
+
 const hatching = (page: Page) => page.locator('.leaflet-rails-pane path.path-block-hatching');
 
 const signal = (page: Page, kind: 'block' | 'path') =>
@@ -346,7 +361,7 @@ test.describe('the rail layer on the world map', () => {
     await expect(signal(page, 'path')).toHaveCount(0);
   });
 
-  test('marks each train station with its platforms in their row and their kind, a platform built turned round, buffer stops, and switches only when zoomed in', async ({
+  test('marks each train station with its platforms in their row and their kind, a platform built turned round, buffer stops, switches only when zoomed in, and a clicked track highlighted instead of boxed in', async ({
     page,
   }) => {
     await page.goto(pages.rails);
@@ -398,6 +413,13 @@ test.describe('the rail layer on the world map', () => {
     await clearOfTheLegendAndTheFocus(page, marker(page, 'platform'));
     await evidence(page, 'rail-markers', page.locator('.map'));
 
+    const { index, x, y } = await trackNearestTheMiddle(page);
+    const clicked = tracks(page).nth(index);
+    await page.mouse.click(x, y);
+    await expect(page.locator('.leaflet-rails-pane path.picked-track')).toHaveCount(1);
+    await expect(clicked).toHaveCSS('outline-style', 'none');
+    await evidence(page, 'rail-track-picked', page.locator('.map'));
+
     await zoomAllTheWayOut(page);
     await expect(marker(page, 'train-station')).toHaveCount(55);
     await expect(marker(page, 'switch')).toHaveCount(0);
@@ -408,7 +430,7 @@ test.describe('the rail layer on the world map', () => {
     await expect(marker(page, 'switch')).toHaveCount(0);
   });
 
-  test('lists every train in the Trains tab; a chosen one shows its vehicles to scale and facing, its length, whether it is two-headed, its stops or that it has no route, the legs not predicted, its risks by kind and along its route, its route on the map in its colour with numbered stops and the blocks of its wait cycles highlighted, the map fitted to its whole route', async ({
+  test('lists every train in the Trains tab; a chosen one shows its cars to scale and facing, its length, whether it is two-headed, its stops or that it has no route, the legs not predicted, its risks by kind and along its route, its route on the map in its colour with numbered stops and the blocks of its wait cycles highlighted, the map fitted to its whole route', async ({
     page,
   }) => {
     const answer = railsAnswer();
@@ -431,7 +453,7 @@ test.describe('the rail layer on the world map', () => {
     await pill(page, 'T8').click();
     await expect(trainsTab(page).locator('.train h3')).toContainText('T8 · 16 m');
     await expect(trainsTab(page).locator('.badge')).toHaveCount(0);
-    await expect(trainsTab(page).locator('.vehicle')).toHaveText(['◀L']);
+    await expect(trainsTab(page).locator('.car')).toHaveText(['◀L']);
     await expect(trainsTab(page).locator('.no-route')).toHaveText(
       'One stop, at Train Station 57: it has no route.',
     );
@@ -468,9 +490,9 @@ test.describe('the rail layer on the world map', () => {
     await expect(trainsTab(page).locator('.train')).toHaveCount(1);
     await expect(trainsTab(page).locator('.train h3')).toContainText('T2 Wrong 1 · 80 m');
     await expect(trainsTab(page).locator('.badge')).toHaveText('two-headed');
-    const vehicles = trainsTab(page).locator('.vehicle');
-    await expect(vehicles).toHaveText(['◀L', 'F', 'F', 'F', 'L▶']);
-    const widths = await vehicles.evaluateAll((spans) =>
+    const cars = trainsTab(page).locator('.car');
+    await expect(cars).toHaveText(['◀L', 'F', 'F', 'F', 'L▶']);
+    const widths = await cars.evaluateAll((spans) =>
       spans.map((span) => span.getBoundingClientRect().width),
     );
     expect(new Set(widths).size).toBe(1);

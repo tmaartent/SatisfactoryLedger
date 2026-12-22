@@ -30,5 +30,7 @@ public enum TraceCause
 
     NoDroneRefuels,
 
+    NoVehicleRefuels,
+
     Unclear,
 }

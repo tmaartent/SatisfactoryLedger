@@ -9,4 +9,6 @@ internal sealed record WorldMapResponse(
     IReadOnlyList<MapBuilding> Logistics,
     IReadOnlyList<MapBuilding> Consumers,
     IReadOnlyList<FootprintDocument> Footprints,
-    MapRails Rails);
+    MapRails Rails,
+    IReadOnlyList<MapVehiclePath> VehiclePaths,
+    IReadOnlyList<MapTruckStation> TruckStations);

@@ -2,9 +2,9 @@
 // Run it against the running app (the AppHost) after importing the test world, the save in
 // tests/SatisfactoryLedger.World.SaveFile.Tests/Fixtures/Development.sav, and the pipe test world beside it,
 // PipeTestWorld.sav, for its design risks (step 173), and the rail test world, RailTestWorld.sav, for its rails and rail
-// design risks:
+// design risks, and the truck test world, TruckTestWorld.sav, for its vehicle paths:
 //
-//   node e2e/record.mjs <snapshot id> <pipe test world snapshot id> <rail test world snapshot id> [http://localhost:4200]
+//   node e2e/record.mjs <snapshot id> <pipe test world snapshot id> <rail test world snapshot id> <truck test world snapshot id> [http://localhost:4200]
 //
 // Map art and icons are the game's art (Coffee Stain's): never recorded, and the tests answer them with a 404.
 import { chromium } from '@playwright/test';
@@ -12,10 +12,10 @@ import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as prettier from 'prettier';
 
-const [snapshot, pipes, rails, base = 'http://localhost:4200'] = process.argv.slice(2);
-if (!snapshot || !pipes || !rails) {
+const [snapshot, pipes, rails, trucks, base = 'http://localhost:4200'] = process.argv.slice(2);
+if (!snapshot || !pipes || !rails || !trucks) {
   console.error(
-    'Usage: node e2e/record.mjs <snapshot id> <pipe test world snapshot id> <rail test world snapshot id> [base url]',
+    'Usage: node e2e/record.mjs <snapshot id> <pipe test world snapshot id> <rail test world snapshot id> <truck test world snapshot id> [base url]',
   );
   process.exit(1);
 }
@@ -56,6 +56,7 @@ const pages = [
   `/snapshots/${pipes}/map`,
   `/snapshots/${rails}/map`,
   `/snapshots/${rails}/area?x0=295000&y0=-176000&x1=313000&y1=-156000`,
+  `/snapshots/${trucks}/map`,
 ];
 const art = /\/api\/v1\/catalog\/(icons|map-art)/;
 
@@ -85,8 +86,9 @@ if (made) await fetch(`${base}/api/v1/world/factories/${factory}`, { method: 'DE
 // Only what's the test world's: the snapshot list names the player's other worlds too, and the node table comes from
 // the player's own resource-nodes.json, which stays out of the repo. Of it, the nodes the test world's providers use.
 const list = answers['GET /api/v1/world/snapshots'];
-if (list) list.body = list.body.filter((entry) => [snapshot, pipes, rails].includes(entry.id));
-const providers = [snapshot, pipes, rails].flatMap(
+if (list)
+  list.body = list.body.filter((entry) => [snapshot, pipes, rails, trucks].includes(entry.id));
+const providers = [snapshot, pipes, rails, trucks].flatMap(
   (id) => answers[`GET /api/v1/world/snapshots/${id}/map`]?.body?.providers ?? [],
 );
 const nodes = answers['GET /api/v1/catalog/resource-nodes'];
@@ -102,7 +104,7 @@ const options = { ...(await prettier.resolveConfig(fixture)), filepath: fixture 
 writeFileSync(
   fixture,
   await prettier.format(
-    JSON.stringify({ snapshot, pipes, rails, factory, answers: sorted }, null, 2),
+    JSON.stringify({ snapshot, pipes, rails, trucks, factory, answers: sorted }, null, 2),
     options,
   ),
 );

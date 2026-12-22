@@ -4,6 +4,9 @@ public sealed record PointInMetres(double X, double Y, double Z)
 {
     public const double CentimetresPerMetre = 100;
 
+    public static PointInMetres OfCentimetres(double x, double y, double z) =>
+        new(x / CentimetresPerMetre, y / CentimetresPerMetre, z / CentimetresPerMetre);
+
     public PointInMetres Negated() => new(-X, -Y, -Z);
 
     public double Dot(PointInMetres other) => (X * other.X) + (Y * other.Y) + (Z * other.Z);

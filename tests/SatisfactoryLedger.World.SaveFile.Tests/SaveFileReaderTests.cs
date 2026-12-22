@@ -486,7 +486,7 @@ public class SaveFileReaderTests
     {
         var quarterTurn = new SatisfactorySaveNet.Abstracts.Maths.Vector.Vector4(0, 0, MathF.Sqrt(0.5f), MathF.Sqrt(0.5f));
 
-        SavedPosition turned = SaveFileReader.Rotate(quarterTurn, new SavedPosition(100, 0, 0));
+        SavedPosition turned = SavedProperties.Rotate(quarterTurn, new SavedPosition(100, 0, 0));
 
         Assert.Equal((0, 100, 0), (Math.Round(turned.X, 3), Math.Round(turned.Y, 3), Math.Round(turned.Z, 3)));
     }

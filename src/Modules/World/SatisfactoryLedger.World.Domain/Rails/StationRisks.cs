@@ -48,7 +48,7 @@ internal static class StationRisks
     }
 
     private static bool IsOneHeaded(Train train) =>
-        !train.IsTwoHeaded && train.Vehicles.Any(vehicle => vehicle.Kind == VehicleKind.Locomotive && !vehicle.FacesBackwards);
+        !train.IsTwoHeaded && train.Cars.Any(car => car.Kind == CarKind.Locomotive && !car.FacesBackwards);
 
     private static RailDesignRisk AtStation(RailLayout layout, RailDesignRiskKind kind, TrainStation station, TrackEnd entry) =>
         RailDesignRisk.Found(kind, RailRiskSite.Station, station.Id, station.Tracks, layout.PlaceOf(entry).At);

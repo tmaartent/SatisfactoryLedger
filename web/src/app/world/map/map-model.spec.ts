@@ -15,7 +15,8 @@ import {
   describeContents,
   dragColours,
   headLiftLook,
-  describeDronePort,
+  describeRefuelling,
+  refuellingFindings,
   describePipeFlow,
   mapArtExtent,
   mapExtent,
@@ -320,14 +321,45 @@ describe('map model', () => {
 
     it('says what its drones burn and what its belts bring', () => {
       expect(
-        describeDronePort({ ...port, burns: 1.944, supplied: 1.5, noDroneRefuels: false }, name),
+        describeRefuelling({ ...port, burns: 1.944, supplied: 1.5, noDroneRefuels: false }, name),
       ).toBe('Drones burn PackagedRocketFuel 1.944/min · gets 1.5');
     });
 
     it('says so when no drone refuels there, whatever is in its slot', () => {
       expect(
-        describeDronePort({ ...port, burns: null, supplied: 0, noDroneRefuels: true }, name),
+        describeRefuelling({ ...port, burns: null, supplied: 0, noDroneRefuels: true }, name),
       ).toBe('No drone refuels here: its PackagedRocketFuel burns nothing');
+    });
+  });
+
+  describe('a truck station in the model (BR-A28)', () => {
+    const station = {
+      id: 'station',
+      className: 'Build_TruckStation_C',
+      fuel: 'Desc_Coal_C',
+      position: null,
+      approximate: false,
+    };
+
+    it('says what its vehicles burn and what its belts bring', () => {
+      expect(
+        describeRefuelling({ ...station, burns: 2.5, supplied: 1, noVehicleRefuels: false }, name),
+      ).toBe('Vehicles burn Coal 2.5/min · gets 1');
+    });
+
+    it('says so when no vehicle refuels there, whatever is in its slot', () => {
+      expect(
+        describeRefuelling({ ...station, burns: null, supplied: 0, noVehicleRefuels: true }, name),
+      ).toBe('No vehicle refuels here: its Coal burns nothing');
+    });
+
+    it('is found by its id beside the drone ports', () => {
+      const truckStation = { ...station, burns: 2.5, supplied: 1, noVehicleRefuels: false };
+      const dronePort = { ...station, id: 'port', burns: 1, supplied: 1, noDroneRefuels: false };
+
+      const found = refuellingFindings({ dronePorts: [dronePort], truckStations: [truckStation] });
+
+      expect([found.get('station'), found.get('port')]).toEqual([truckStation, dronePort]);
     });
   });
 
@@ -413,6 +445,8 @@ describe('map model', () => {
           },
         ],
       },
+      vehiclePaths: [],
+      truckStations: [],
     };
 
     it('finds a machine where it stands', () => {
@@ -522,6 +556,8 @@ describe('map model', () => {
         })),
         footprints: [],
         rails: { tracks: [], signals: [], stations: [], bufferStops: [] },
+        vehiclePaths: [],
+        truckStations: [],
       });
 
       it('reaches as far as the buildings, and a margin past them', () => {

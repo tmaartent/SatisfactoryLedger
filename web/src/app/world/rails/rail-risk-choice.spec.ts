@@ -55,7 +55,7 @@ const standing = {
   room: 32,
   stands: [{ track: 'main', from: 18, to: 50 }],
   tail: [{ track: 'main', from: 2, to: 18 }],
-  vehicles: [],
+  cars: [],
 };
 const doesNotFit = trainRisk({
   kind: 'doesNotFitAfterPathSignal',
@@ -76,7 +76,7 @@ const train = (id: string, risks: TrainRiskResponse[]): TrainResponse => ({
   name: id,
   length: 48,
   twoHeaded: false,
-  vehicles: [],
+  cars: [],
   stops: [],
   legs: [],
   unpredictableLegs: [],

@@ -1,6 +1,8 @@
 using SatisfactoryLedger.SharedKernel;
 using SatisfactoryLedger.World.Contracts.Analysis;
 using SatisfactoryLedger.World.Domain;
+using SatisfactoryLedger.World.Domain.Rails;
+using SatisfactoryLedger.World.Domain.VehiclePaths;
 using SatisfactoryLedger.World.SaveFile;
 using SatisfactoryLedger.World.Snapshots;
 
@@ -13,6 +15,7 @@ internal sealed class SmallWorld(string session)
     private readonly List<MachineStateDocument> _machines = [];
     private readonly List<BottleneckDocument> _bottlenecks = [];
     private readonly List<UnusedSupplyDocument> _unused = [];
+    private readonly List<TruckStation> _stations = [];
     private readonly Dictionary<string, Dictionary<string, double>> _into = new(StringComparer.Ordinal);
 
     public SmallWorld Machine(string name, string className, string? recipe, decimal clockPercent = 100) =>
@@ -38,6 +41,12 @@ internal sealed class SmallWorld(string session)
 
     public SmallWorld DronePortWithoutDrones(string name, string fuel) =>
         Add(new SavedConsumer(BuildableId.Of(name), "Build_DroneStation_C") { Burns = new HashSet<string>(StringComparer.Ordinal) { fuel } });
+
+    public SmallWorld TruckStationWithoutVehicles(string name, string fuel)
+    {
+        _stations.Add(new TruckStation(BuildableId.Of(name), name, BuildableId.Of($"{name} dock"), Unloads: false, Fluid: false, new PointInMetres(0, 0, 0)));
+        return Add(new SavedConsumer(BuildableId.Of(name), "Build_TruckStation_C") { Burns = new HashSet<string>(StringComparer.Ordinal) { fuel } });
+    }
 
     public SmallWorld Line(params string[] names)
     {
@@ -84,7 +93,10 @@ internal sealed class SmallWorld(string session)
 
     public CaseWorld Build()
     {
-        var saved = new SavedWorld(new SaveInfo(session, 517554, new DateTime(2026, 11, 28, 0, 0, 0, DateTimeKind.Utc)), _buildables, _connections, []);
+        var saved = new SavedWorld(new SaveInfo(session, 517554, new DateTime(2026, 11, 28, 0, 0, 0, DateTimeKind.Utc)), _buildables, _connections, [])
+        {
+            VehiclePaths = new SavedVehiclePaths([], _stations, []),
+        };
         SnapshotDocument snapshot = SnapshotDocument.FromJson(SnapshotDocument.Create(saved, EvalCatalog.Catalog).ToJson());
         var analysis = new AnalysisDocument(
             AnalysisDocument.CurrentVersion,

@@ -1,5 +1,6 @@
 import { MapTrack } from '../../api/models/map-track';
-import { RailPieceText, railPieceText } from './rail-piece-text';
+import { TooltipText } from '../marks-on-the-map';
+import { railPieceText } from './rail-piece-text';
 import { trackLooks } from './track-looks';
 
 const track = (id: string, lengthMetres: number): MapTrack => ({
@@ -20,7 +21,7 @@ const facts = { tracks: [main], looks: looksInBlocks, signalErrors: new Map() };
 
 describe('the description of a rail piece', () => {
   it('is, for a track, its length, its block and its network', () => {
-    expect(railPieceText({ kind: 'track', track: main }, facts)).toEqual<RailPieceText>({
+    expect(railPieceText({ kind: 'track', track: main }, facts)).toEqual<TooltipText>({
       title: 'Track',
       status: null,
       lines: ['120 m long', 'Block 3', looksInBlocks.network('main').text],
@@ -38,7 +39,7 @@ describe('the description of a rail piece', () => {
   it('is, for a buffer stop, the length, block and network of the track it closes', () => {
     const stop = { id: 'stop', track: 'main', at: origin, towards: origin };
 
-    expect(railPieceText({ kind: 'bufferStop', stop }, facts)).toEqual<RailPieceText>({
+    expect(railPieceText({ kind: 'bufferStop', stop }, facts)).toEqual<TooltipText>({
       title: 'Buffer stop',
       status: null,
       lines: ['Closes the end of a 120 m track', 'Block 3', looksInBlocks.network('main').text],
@@ -55,7 +56,7 @@ describe('the description of a rail piece', () => {
     };
 
     it('is its name alone when it has no signal error', () => {
-      expect(railPieceText({ kind: 'signal', signal }, facts)).toEqual<RailPieceText>({
+      expect(railPieceText({ kind: 'signal', signal }, facts)).toEqual<TooltipText>({
         title: 'Block signal',
         status: null,
         lines: [],
@@ -68,7 +69,7 @@ describe('the description of a rail piece', () => {
 
       expect(
         railPieceText({ kind: 'signal', signal: pair }, { ...facts, signalErrors }),
-      ).toEqual<RailPieceText>({
+      ).toEqual<TooltipText>({
         title: 'Path signal',
         status: 'No exit signal: see Rail design',
         lines: ['One of a two-way pair', 'Signal loops into itself: see Rail design'],
@@ -95,7 +96,7 @@ describe('the description of a rail piece', () => {
     };
 
     it('is, for the station, its name and the platforms in their row', () => {
-      expect(railPieceText({ kind: 'station', station }, facts)).toEqual<RailPieceText>({
+      expect(railPieceText({ kind: 'station', station }, facts)).toEqual<TooltipText>({
         title: 'Train station',
         status: null,
         lines: ['Coal Mine', 'Platforms in their row: freight, empty'],
@@ -116,7 +117,7 @@ describe('the description of a rail piece', () => {
 
       expect(
         railPieceText({ kind: 'platform', station, platform: first }, facts),
-      ).toEqual<RailPieceText>({
+      ).toEqual<TooltipText>({
         title: 'Freight platform 1 of 2 of Coal Mine',
         status: null,
         lines: ['Platforms in their row: freight, empty'],
@@ -128,7 +129,7 @@ describe('the description of a rail piece', () => {
 
       expect(
         railPieceText({ kind: 'platform', station, platform: second }, facts),
-      ).toEqual<RailPieceText>({
+      ).toEqual<TooltipText>({
         title: 'Empty platform 2 of 2 of Coal Mine',
         status: null,
         lines: [
@@ -142,7 +143,7 @@ describe('the description of a rail piece', () => {
   it('is, for a switch, how many tracks it leads to', () => {
     const junction = { at: origin, tracks: 3 };
 
-    expect(railPieceText({ kind: 'switch', junction }, facts)).toEqual<RailPieceText>({
+    expect(railPieceText({ kind: 'switch', junction }, facts)).toEqual<TooltipText>({
       title: 'Switch',
       status: null,
       lines: ['Leads to 3 tracks'],

@@ -78,6 +78,16 @@
             ><span class="dot" [style.background]="key.signalInError"></span>Signal in error</span
           >
         }
+        @for (key of vehicles.key(); track key.key) {
+          <span class="vehicle-path-key"
+            ><span
+              class="line vehicle-path"
+              [class.dashed]="key.look.dashes !== null"
+              [style.--path-colour]="key.look.colour"
+            ></span
+            >{{ key.text }}</span
+          >
+        }
       </div>
     </div>
     @if (rails.card(); as card) {
@@ -304,10 +314,17 @@
       } @else if (building.kind === 'machine') {
         <p class="muted">Not analysed yet</p>
       }
-      @if (selectedDronePort(); as port) {
+      @if (selectedTruckStation(); as station) {
+        @if (station.name) {
+          <p>{{ station.name }}</p>
+        }
+        @for (line of station.lines; track line) {
+          <p>{{ line }}</p>
+        }
+      } @else if (selectedRefuelling(); as port) {
         <dl>
           <dt>In the model</dt>
-          <dd>{{ dronePort(port) }}</dd>
+          <dd>{{ refuelling(port) }}</dd>
         </dl>
       }
       <dl>
@@ -395,6 +412,8 @@
       @if (headLift(conveyor.headLift); as text) {
         <p>{{ text }}</p>
       }
+    } @else if (vehicles.picked(); as path) {
+      <app-vehicle-path-info [path]="path" />
     } @else if (rails.picked(); as piece) {
       <h2 class="rail-piece">
         @if (piece.buildable?.className; as className) {
@@ -421,7 +440,7 @@
     } @else {
       <p class="muted">
         Click a machine to see its recipe, what it holds, and why it runs as it does; a belt, pipe
-        or lift to see what's on it; a rail piece to see what it is.
+        or lift to see what's on it; a rail piece or a vehicle path to see what it is.
       </p>
     }
   </div>
@@ -486,6 +505,18 @@
       }
     </section>
   </ng-template>
+  @if (vehicles.offersTab()) {
+    <ng-template appSidebarTab="vehicles" label="Vehicles" icon="local_shipping" [order]="0.57">
+      <section class="panel vehicles">
+        <app-vehicles-tab
+          [listing]="vehicles.listing()"
+          [details]="vehicles.details()"
+          [(chosen)]="vehicles.chosen"
+          none="No vehicle's route passes through this area."
+        />
+      </section>
+    </ng-template>
+  }
   <ng-template appSidebarTab="rail-design" label="Rail design" icon="alt_route" [order]="0.6">
     <section class="panel rail-design">
       @if (rails.designRisksFailed(); as reason) {

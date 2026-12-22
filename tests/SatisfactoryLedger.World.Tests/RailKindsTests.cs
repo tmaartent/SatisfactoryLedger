@@ -1,5 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
+
+using SatisfactoryLedger.World.Contracts.Analysis;
 
 using SatisfactoryLedger.World.Domain.Rails;
 
@@ -18,7 +21,7 @@ public class RailKindsTests
     {
         { typeof(SignalKind), typeof(Wire.SignalKind) },
         { typeof(PlatformKind), typeof(Wire.PlatformKind) },
-        { typeof(VehicleKind), typeof(Wire.VehicleKind) },
+        { typeof(CarKind), typeof(Wire.CarKind) },
         { typeof(LegProblem), typeof(Wire.LegProblem) },
         { typeof(RailRiskSite), typeof(Wire.RailRiskSite) },
         { typeof(TrainRiskSite), typeof(Wire.TrainRiskSite) },
@@ -33,6 +36,16 @@ public class RailKindsTests
     public void Every_kind_the_rail_rules_know_is_in_the_rails_document_and_result_by_the_same_name(Type rules, Type wire)
     {
         Assert.Equal(Enum.GetNames(rules).Order(StringComparer.Ordinal), Enum.GetNames(wire).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void A_trains_cars_are_stored_under_the_name_they_had_as_vehicles_so_no_stored_version_moves()
+    {
+        var standing = new Wire.TrainStandingResult("signal", 0, [], [], [new Wire.CarDocument("car", Wire.CarKind.Locomotive, false)]);
+
+        string json = JsonSerializer.Serialize(standing, SimulationJson.Options);
+
+        Assert.Contains("\"vehicles\":[", json, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -16,6 +16,8 @@ public sealed record SavedWorld(
 
     public SavedRails Rails { get; init; } = SavedRails.None;
 
+    public SavedVehiclePaths VehiclePaths { get; init; } = SavedVehiclePaths.None;
+
     public IReadOnlySet<string> DrawnClasses =>
         new HashSet<string>(
             [
@@ -23,6 +25,7 @@ public sealed record SavedWorld(
                 .. Rails.Stations
                     .SelectMany(station => station.Platforms.Select(platform => platform.ClassName).Prepend(station.ClassName))
                     .OfType<string>(),
+                .. VehiclePaths.Stations.Select(station => station.ClassName).OfType<string>(),
             ],
             StringComparer.Ordinal);
 }

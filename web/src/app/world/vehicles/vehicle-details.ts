@@ -1,0 +1,71 @@
+import { MapTruckStation } from '../../api/models/map-truck-station';
+import { VehicleLegProblem } from '../../api/models/vehicle-leg-problem';
+import { VehicleResponse } from '../../api/models/vehicle-response';
+import { ListedVehicle } from './vehicle-listing';
+import { fuelHandedOut, truckStationName } from './vehicle-path-facts';
+
+export interface VehicleDetails {
+  readonly id: string;
+  readonly name: string;
+  readonly kind: string;
+  readonly error: string | null;
+  readonly stops: readonly string[];
+  readonly unpredictable: readonly string[];
+  readonly routeLength: string;
+  readonly roundTrip: string;
+  readonly fuel: string;
+  readonly refuelsAt: readonly string[];
+}
+
+const whyNotPredicted: Record<VehicleLegProblem, string> = {
+  tie: 'two ways of equal length, so not predicted',
+  noWay: 'no way there',
+};
+
+const NoStation = 'a path node without a truck station';
+
+function routeLengthText(vehicle: VehicleResponse): string {
+  if (vehicle.routeLengthMetres !== null) return `${vehicle.routeLengthMetres.toFixed(1)} m`;
+  if (vehicle.stops.length < 2) return 'none: it has fewer than two stops';
+  return 'not known: a leg has no predicted way';
+}
+
+export function vehicleDetails(
+  vehicle: VehicleResponse,
+  listed: ListedVehicle,
+  stations: readonly MapTruckStation[],
+  itemName: (item: string) => string,
+): VehicleDetails {
+  const byId = new Map(stations.map((station) => [station.id, station]));
+  const stationName = (id: string | null): string => {
+    const station = id === null ? undefined : byId.get(id);
+    return station ? truckStationName(station) : NoStation;
+  };
+  const stops = vehicle.stops.map((stop) => stationName(stop.station));
+  return {
+    id: vehicle.id,
+    name: listed.name,
+    kind: listed.kind,
+    error: listed.error,
+    stops,
+    unpredictable: vehicle.legs.flatMap((leg, index) =>
+      leg.problem
+        ? [
+            `${stops[index]} → ${stops[(index + 1) % stops.length]}: ${whyNotPredicted[leg.problem]}`,
+          ]
+        : [],
+    ),
+    routeLength: routeLengthText(vehicle),
+    roundTrip:
+      vehicle.roundTripSeconds === null
+        ? 'not known: no truck station on its route has timed two of its docks'
+        : `${vehicle.roundTripSeconds.toFixed(1)} s`,
+    fuel: vehicle.fuel ? itemName(vehicle.fuel) : 'none',
+    refuelsAt: vehicle.refuelsAt.map((id) => {
+      const station = byId.get(id);
+      return station?.refuelling === 'known'
+        ? `${stationName(id)}, which hands out ${fuelHandedOut(station, itemName)}`
+        : stationName(id);
+    }),
+  };
+}

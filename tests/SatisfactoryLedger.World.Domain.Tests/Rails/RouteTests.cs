@@ -274,11 +274,11 @@ public class RouteTests
         return builder.Build();
     }
 
-    private static RailLayout EitherWay(string vehicles, double behind) => new RailLayoutBuilder()
+    private static RailLayout EitherWay(string cars, double behind) => new RailLayoutBuilder()
         .Track("a").Track("ahead", metres: 100).Track("behind", metres: behind).Track("b")
         .Join("a", 1, "ahead", 0).Join("ahead", 1, "b", 0)
         .Join("a", 0, "behind", 1).Join("behind", 0, "b", 0)
         .Station("Copper Hill", "a").Station("Coal Mine", "b")
-        .Train("Coal Express", vehicles, "Copper Hill", "Coal Mine")
+        .Train("Coal Express", cars, "Copper Hill", "Coal Mine")
         .Build();
 }

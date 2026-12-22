@@ -59,9 +59,9 @@ public static class BlockageTrace
                 starts.Add(new TraceStart(TraceCause.NowhereToGo, item, line.Nowhere, here, 0));
             }
 
-            if (line.NoDroneRefuels.Count > 0)
+            foreach (IGrouping<TraceCause, (BuildableId Id, TraceCause Cause)> unrefuelled in line.NoOneRefuels.GroupBy(station => station.Cause))
             {
-                starts.Add(new TraceStart(TraceCause.NoDroneRefuels, item, line.NoDroneRefuels, here, 0));
+                starts.Add(new TraceStart(unrefuelled.Key, item, [.. unrefuelled.Select(station => station.Id)], here, 0));
             }
 
             List<BuildableId> fullSpeed = [];
@@ -152,7 +152,7 @@ public static class BlockageTrace
 
         public List<BuildableId> Nowhere { get; } = [];
 
-        public List<BuildableId> NoDroneRefuels { get; } = [];
+        public List<(BuildableId Id, TraceCause Cause)> NoOneRefuels { get; } = [];
 
         public static DownstreamLine Of(WorldGraph world, FlowReadings readings, IReadOnlyList<BuildableId> machines, ItemId item)
         {
@@ -174,6 +174,9 @@ public static class BlockageTrace
 
             return line;
         }
+
+        private static TraceCause CauseOf(FuelBurn.NoOneRefuels nobody) =>
+            nobody is FuelBurn.NoOneRefuels.NoVehicleRefuels ? TraceCause.NoVehicleRefuels : TraceCause.NoDroneRefuels;
 
         private bool Carries(Buildable buildable) =>
             _readings.Into(buildable.Id, _item) > 0 || (buildable is Logistics logistics && logistics.Carrying.ContainsKey(_item));
@@ -200,7 +203,7 @@ public static class BlockageTrace
                         return true;
                     }
 
-                    (int consumers, int belts, int stores, int nowhere, int idle) = (Consumers.Count, FullBelts.Count, FullStores.Count, Nowhere.Count, NoDroneRefuels.Count);
+                    (int consumers, int belts, int stores, int nowhere, int idle) = (Consumers.Count, FullBelts.Count, FullStores.Count, Nowhere.Count, NoOneRefuels.Count);
                     bool goes = false;
                     foreach (Buildable next in downstream)
                     {
@@ -213,16 +216,16 @@ public static class BlockageTrace
                         FullBelts.RemoveRange(belts, FullBelts.Count - belts);
                         FullStores.RemoveRange(stores, FullStores.Count - stores);
                         Nowhere.RemoveRange(nowhere, Nowhere.Count - nowhere);
-                        NoDroneRefuels.RemoveRange(idle, NoDroneRefuels.Count - idle);
+                        NoOneRefuels.RemoveRange(idle, NoOneRefuels.Count - idle);
                         FullBelts.Add(id);
                     }
 
                     return goes;
-                case Consumer { FuelBurn: FuelBurn.NoDroneRefuels } port when port.Burns.Contains(_item):
-                    NoDroneRefuels.Add(id);
+                case Consumer { FuelBurn: FuelBurn.NoOneRefuels nobody } port when port.Burns.Contains(_item):
+                    NoOneRefuels.Add((id, CauseOf(nobody)));
                     return true;
-                case Provider { FuelBurn: FuelBurn.NoDroneRefuels } port when port.Burns.Contains(_item):
-                    NoDroneRefuels.Add(id);
+                case Provider { FuelBurn: FuelBurn.NoOneRefuels nobody } port when port.Burns.Contains(_item):
+                    NoOneRefuels.Add((id, CauseOf(nobody)));
                     return true;
                 case Machine { Consumes.Count: 0 }:
                     Consumers.Add(id);

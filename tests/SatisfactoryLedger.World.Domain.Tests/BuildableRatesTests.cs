@@ -191,7 +191,7 @@ public class BuildableRatesTests
     [Trait("Rule", "BR-A16")]
     public void A_drone_port_that_loads_where_no_drone_refuels_asks_and_consumes_none_of_its_fuel()
     {
-        Buildable port = new Consumer(Id, new HashSet<ItemId> { Items.Battery }, fuelBurn: new FuelBurn.NoDroneRefuels());
+        Buildable port = new Consumer(Id, new HashSet<ItemId> { Items.Battery }, fuelBurn: new FuelBurn.NoOneRefuels.NoDroneRefuels());
 
         Assert.Empty(port.Demand);
         Assert.Empty(port.Consumes);
@@ -201,7 +201,7 @@ public class BuildableRatesTests
     [Trait("Rule", "BR-A16")]
     public void A_drone_port_that_unloads_where_no_drone_refuels_asks_and_consumes_none_of_its_fuel()
     {
-        Buildable port = new Provider(Id, burns: new HashSet<ItemId> { Items.Battery }, fuelBurn: new FuelBurn.NoDroneRefuels());
+        Buildable port = new Provider(Id, burns: new HashSet<ItemId> { Items.Battery }, fuelBurn: new FuelBurn.NoOneRefuels.NoDroneRefuels());
 
         Assert.Empty(port.Demand);
         Assert.Empty(port.Consumes);

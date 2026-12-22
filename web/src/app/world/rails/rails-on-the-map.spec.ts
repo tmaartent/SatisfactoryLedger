@@ -153,7 +153,7 @@ const trainRisk: TrainRiskResponse = {
     room: 20,
     stands: [{ track: 'main', from: 10, to: 50 }],
     tail: [],
-    vehicles: [
+    cars: [
       { id: 'l1', kind: 'locomotive', facesBackwards: false },
       { id: 'w1', kind: 'freightWagon', facesBackwards: false },
     ],
@@ -165,7 +165,7 @@ const coalExpress: TrainResponse = {
   name: 'Coal Express',
   length: 32,
   twoHeaded: false,
-  vehicles: [
+  cars: [
     { id: 'l1', kind: 'locomotive', facesBackwards: false },
     { id: 'w1', kind: 'freightWagon', facesBackwards: false },
   ],
@@ -248,6 +248,28 @@ describe('the rails on the map', () => {
 
     expect(onTheMap.holdsRails()).toBe(false);
     expect(onTheMap.showsPlatforms()).toBe(false);
+  });
+});
+
+describe('a clicked track on the map', () => {
+  const click = (element: Element) =>
+    element.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+  it('is highlighted alone beneath the tracks, until another track or the map is clicked', async () => {
+    const { element, map } = await onAMap();
+    const [main, side] = element.querySelectorAll('path.track');
+    const highlighted = () => [...element.querySelectorAll('path.picked-track')];
+
+    click(main);
+    expect(highlighted().map((line) => line.getAttribute('d'))).toEqual([main.getAttribute('d')]);
+    expect(highlighted()[0].getAttribute('stroke')).toBe('#ffeb3b');
+    expect(highlighted()[0].previousElementSibling).toBeNull();
+
+    click(side);
+    expect(highlighted().map((line) => line.getAttribute('d'))).toEqual([side.getAttribute('d')]);
+
+    click(map.getContainer());
+    expect(highlighted()).toHaveLength(0);
   });
 });
 

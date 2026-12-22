@@ -25,7 +25,7 @@ internal static class RailEndpoints
             .WithName("GetRails")
             .WithSummary("What the analysis works out of a snapshot's rails: the blocks, the trains and their risks")
             .WithDescription("Every track's block by its id, the block's colour and whether it is a path block (the tracks' curves, signals, buffer stops and stations are on the map), "
-                + "every switch, and every train with its vehicles, its timetable stops, "
+                + "every switch, and every train with its cars, its timetable stops, "
                 + "its route predicted leg by leg (the tracks and blocks in order), the legs it has no route for, with why, and its risks with their count, "
                 + "and every train risk kind with its title, summary, source, order and how many there are. "
                 + "Worked out in the background after the import and stored with the kind texts (ADR-0037): 202 with status pending until the rails are ready, a problem with the reason when they failed. "
@@ -47,39 +47,14 @@ internal static class RailEndpoints
         return world;
     }
 
-    private static async Task<Results<Ok<RailsResponse>, Accepted<AnalysisPendingResponse>, NotFound, ProblemHttpResult>> GetAsync(
+    private static Task<Results<Ok<RailsResponse>, Accepted<AnalysisPendingResponse>, NotFound, ProblemHttpResult>> GetAsync(
         Guid id, [FromServices] IDbContextOutbox<WorldDbContext> outbox, CancellationToken cancellationToken) =>
-        await StoredAsync(id, outbox, cancellationToken) switch
-        {
-            { Found: false } => TypedResults.NotFound(),
-            { Rails: { } rails } => TypedResults.Ok(RailsResponse.From(rails)),
-            { Error: { } error } => Failed(error),
-            _ => Pending(id, "rails"),
-        };
+        outbox.AnswerAsync(id, OfTheRails("rails", RailsResponse.From), cancellationToken);
 
-    private static async Task<Results<Ok<RailDesignRisksResponse>, Accepted<AnalysisPendingResponse>, NotFound, ProblemHttpResult>> GetDesignRisksAsync(
+    private static Task<Results<Ok<RailDesignRisksResponse>, Accepted<AnalysisPendingResponse>, NotFound, ProblemHttpResult>> GetDesignRisksAsync(
         Guid id, [FromServices] IDbContextOutbox<WorldDbContext> outbox, CancellationToken cancellationToken) =>
-        await StoredAsync(id, outbox, cancellationToken) switch
-        {
-            { Found: false } => TypedResults.NotFound(),
-            { Rails: { } rails } => TypedResults.Ok(RailDesignRisksResponse.From(rails)),
-            { Error: { } error } => Failed(error),
-            _ => Pending(id, "rail-design-risks"),
-        };
+        outbox.AnswerAsync(id, OfTheRails("rail-design-risks", RailDesignRisksResponse.From), cancellationToken);
 
-    private static async Task<(bool Found, Wire.RailsResult? Rails, string? Error)> StoredAsync(
-        Guid id, IDbContextOutbox<WorldDbContext> outbox, CancellationToken cancellationToken)
-    {
-        StoredOfSnapshot stored = await outbox.StoredOfSnapshotAsync(id, ResultKind.Rails, cancellationToken);
-        return (stored.Found, stored.Content is null ? null : Wire.RailsResult.FromJson(stored.Content), stored.Error);
-    }
-
-    private static Accepted<AnalysisPendingResponse> Pending(Guid id, string answer) =>
-        TypedResults.Accepted($"/api/v1/world/snapshots/{id}/{answer}", new AnalysisPendingResponse(AnalysisStatus.Pending));
-
-    private static ProblemHttpResult Failed(string error) => TypedResults.Problem(
-        title: "The rails of this snapshot couldn't be worked out",
-        detail: error,
-        statusCode: StatusCodes.Status500InternalServerError,
-        extensions: new Dictionary<string, object?> { ["code"] = RailsFailedCode });
+    private static StoredAnswer<T> OfTheRails<T>(string path, Func<Wire.RailsResult, T> from) =>
+        new(ResultKind.Rails, path, "The rails of this snapshot couldn't be worked out", RailsFailedCode, content => from(Wire.RailsResult.FromJson(content)));
 }
