@@ -7,7 +7,6 @@ import {
   input,
   model,
 } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 
@@ -16,7 +15,7 @@ import { ListedVehicle, VehicleListing } from './vehicle-listing';
 
 @Component({
   selector: 'app-vehicles-tab',
-  imports: [MatButtonModule, MatIconModule, MatProgressBarModule],
+  imports: [MatIconModule, MatProgressBarModule],
   templateUrl: './vehicles-tab.html',
   styleUrl: './vehicles-tab.scss',
 })

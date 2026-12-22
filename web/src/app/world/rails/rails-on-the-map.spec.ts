@@ -251,6 +251,28 @@ describe('the rails on the map', () => {
   });
 });
 
+describe('a clicked track on the map', () => {
+  const click = (element: Element) =>
+    element.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+  it('is highlighted alone beneath the tracks, until another track or the map is clicked', async () => {
+    const { element, map } = await onAMap();
+    const [main, side] = element.querySelectorAll('path.track');
+    const highlighted = () => [...element.querySelectorAll('path.picked-track')];
+
+    click(main);
+    expect(highlighted().map((line) => line.getAttribute('d'))).toEqual([main.getAttribute('d')]);
+    expect(highlighted()[0].getAttribute('stroke')).toBe('#ffeb3b');
+    expect(highlighted()[0].previousElementSibling).toBeNull();
+
+    click(side);
+    expect(highlighted().map((line) => line.getAttribute('d'))).toEqual([side.getAttribute('d')]);
+
+    click(map.getContainer());
+    expect(highlighted()).toHaveLength(0);
+  });
+});
+
 describe('the tracks on the map before their blocks are worked out', () => {
   it('draws the tracks in the neutral rail colour and says the blocks are being worked out', async () => {
     const { onTheMap, element } = await onAMap(new Promise<RailsResponse>(() => undefined));

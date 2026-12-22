@@ -14,6 +14,21 @@ import {
 
 const tracks = (page: Page) => page.locator('.leaflet-rails-pane path.track');
 
+const trackNearestTheMiddle = (page: Page) =>
+  tracks(page).evaluateAll((paths) => {
+    const map = document.querySelector('.map')!.getBoundingClientRect();
+    const [middleX, middleY] = [map.x + map.width / 2, map.y + map.height / 2];
+    const spots = paths.flatMap((path, index) => {
+      if (!(path instanceof SVGPathElement)) return [];
+      const halfway = path.getPointAtLength(path.getTotalLength() / 2);
+      const { x, y } = new DOMPoint(halfway.x, halfway.y).matrixTransform(path.getScreenCTM()!);
+      if (document.elementFromPoint(x, y) !== path) return [];
+      return { index, x, y, away: Math.hypot(x - middleX, y - middleY) };
+    });
+    if (spots.length === 0) throw new Error('No track in view');
+    return spots.reduce((nearest, spot) => (spot.away < nearest.away ? spot : nearest));
+  });
+
 const hatching = (page: Page) => page.locator('.leaflet-rails-pane path.path-block-hatching');
 
 const signal = (page: Page, kind: 'block' | 'path') =>
@@ -346,7 +361,7 @@ test.describe('the rail layer on the world map', () => {
     await expect(signal(page, 'path')).toHaveCount(0);
   });
 
-  test('marks each train station with its platforms in their row and their kind, a platform built turned round, buffer stops, and switches only when zoomed in', async ({
+  test('marks each train station with its platforms in their row and their kind, a platform built turned round, buffer stops, switches only when zoomed in, and a clicked track highlighted instead of boxed in', async ({
     page,
   }) => {
     await page.goto(pages.rails);
@@ -397,6 +412,13 @@ test.describe('the rail layer on the world map', () => {
     }
     await clearOfTheLegendAndTheFocus(page, marker(page, 'platform'));
     await evidence(page, 'rail-markers', page.locator('.map'));
+
+    const { index, x, y } = await trackNearestTheMiddle(page);
+    const clicked = tracks(page).nth(index);
+    await page.mouse.click(x, y);
+    await expect(page.locator('.leaflet-rails-pane path.picked-track')).toHaveCount(1);
+    await expect(clicked).toHaveCSS('outline-style', 'none');
+    await evidence(page, 'rail-track-picked', page.locator('.map'));
 
     await zoomAllTheWayOut(page);
     await expect(marker(page, 'train-station')).toHaveCount(55);

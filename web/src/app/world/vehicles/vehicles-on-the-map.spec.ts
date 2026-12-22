@@ -26,7 +26,7 @@ afterEach(() => {
 function mapOnPage(): L.Map {
   const container = document.createElement('div');
   document.body.append(container);
-  const map = L.map(container, { crs: L.CRS.Simple }).setView([0, 0], 0);
+  const map = L.map(container, { crs: L.CRS.Simple, minZoom: -3 }).setView([0, 0], 0);
   maps.push(map);
   return map;
 }
@@ -137,12 +137,10 @@ function onAMap(
   };
   TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
   const shapes = signal({ vehiclePaths: paths, truckStations: stations });
-  let infoShown = 0;
   const onTheMap = TestBed.runInInjectionContext(() =>
     vehiclesOnTheMap(
       () => ({ id: 's1' }),
       shapes,
-      () => infoShown++,
       (item) => (item === 'Desc_Coal_C' ? 'Coal' : item),
       fitVisible,
     ),
@@ -154,11 +152,17 @@ function onAMap(
   const drawn = (selector: string) =>
     element.querySelectorAll(`.leaflet-vehicle-paths-pane ${selector}`);
   const settled = () => TestBed.inject(ApplicationRef).whenStable();
-  return { onTheMap, map, element, drawn, shapes, settled, infoShown: () => infoShown };
+  return { onTheMap, map, element, drawn, shapes, settled };
 }
 
 const click = (element: Element) =>
   element.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+const tooltipOver = (map: L.Map, drawn: Element): string[] => {
+  drawn.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+  const tooltips = [...map.getContainer().querySelectorAll('.leaflet-tooltip')];
+  return tooltips.at(-1)?.innerHTML.split('<br>') ?? [];
+};
 
 describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
   it('draws every vehicle path of the snapshot in its own pane', () => {
@@ -210,46 +214,61 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
     expect(drawn('path.vehicle-path')).toHaveLength(4);
   });
 
-  it('shows a clicked path in the Info panel with its type, network, legacy mark and the games verdicts', () => {
-    const { onTheMap, drawn, infoShown } = onAMap();
+  it('tells a paths type, network, legacy mark and the games verdicts in its tooltip', () => {
+    const { map, drawn } = onAMap();
 
+    expect(tooltipOver(map, drawn('path.vehicle-path.legacy')[0])).toEqual([
+      '<b>Universal vehicle path</b>',
+      'Vehicle path network 1 of 3',
+      "Legacy path: made from a route recorded before 1.2, so it can't be edited",
+      'Truck: can drive it, 40.00 m virtual length',
+      'Tractor: too steep, 40.25 m virtual length',
+    ]);
+  });
+
+  it('says in the tooltip of a path without verdicts that the game has not judged it', () => {
+    const { map, drawn } = onAMap([path('new', 0, 50, { verdicts: [] })]);
+
+    expect(tooltipOver(map, drawn('path.vehicle-path')[0])).toContain(
+      'The game has neither judged nor measured this path',
+    );
+  });
+
+  it('highlights a clicked path beneath the paths, and keeps its tooltip open', () => {
+    const { map, drawn } = onAMap();
+    const legacy = drawn('path.vehicle-path.legacy')[0];
+    tooltipOver(map, legacy);
+
+    click(legacy);
+
+    const highlight = drawn('path.picked-vehicle-path');
+    expect(highlight).toHaveLength(1);
+    expect(highlight[0].getAttribute('stroke')).toBe('#ffeb3b');
+    expect(highlight[0].getAttribute('d')).toBe(legacy.getAttribute('d'));
+    expect(highlight[0].previousElementSibling).toBeNull();
+    expect(map.getContainer().querySelectorAll('.leaflet-tooltip')).toHaveLength(1);
+  });
+
+  it('keeps a clicked path highlighted when the layer is drawn again', () => {
+    const { onTheMap, drawn } = onAMap();
     click(drawn('path.vehicle-path.legacy')[0]);
-    TestBed.tick();
 
-    expect(infoShown()).toBe(1);
-    expect(onTheMap.picked()).toEqual({
-      id: 'old',
-      type: 'Universal vehicle path',
-      network: 'Vehicle path network 1 of 3',
-      legacy: true,
-      verdicts: [
-        { vehicle: 'Truck', verdict: 'can drive it', virtualLength: '40.00 m' },
-        { vehicle: 'Tractor', verdict: 'too steep', virtualLength: '40.25 m' },
-      ],
-    });
+    onTheMap.shown.set(false);
+    TestBed.tick();
+    expect(drawn('path.picked-vehicle-path')).toHaveLength(0);
+
+    onTheMap.shown.set(true);
+    TestBed.tick();
     expect(drawn('path.picked-vehicle-path')).toHaveLength(1);
   });
 
   it('lets go of the clicked path on a click elsewhere on the map', () => {
-    const { onTheMap, map, drawn } = onAMap();
+    const { map, drawn } = onAMap();
     click(drawn('path.vehicle-path.path')[0]);
-    TestBed.tick();
 
-    map.fire('click', { latlng: L.latLng(500, 500) });
-    TestBed.tick();
+    click(map.getContainer());
 
-    expect(onTheMap.picked()).toBeNull();
     expect(drawn('path.picked-vehicle-path')).toHaveLength(0);
-  });
-
-  it('lets go of the clicked path when asked', () => {
-    const { onTheMap, drawn } = onAMap();
-    click(drawn('path.vehicle-path.path')[0]);
-    TestBed.tick();
-
-    onTheMap.letGo();
-
-    expect(onTheMap.picked()).toBeNull();
   });
 
   it('marks each truck station L when it loads and U when it unloads, solid and fluid by colour', () => {
@@ -272,30 +291,43 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
     );
   });
 
-  it('shows a clicked truck station with the fuel it hands out a minute and the vehicles that stop there', () => {
-    const { onTheMap, drawn } = onAMap();
+  it('tells a truck stations load or unload, form, fuel a minute, vehicles and network in its tooltip', () => {
+    const { map, drawn } = onAMap();
 
-    click(drawn('.truck-station.refuels')[0]);
-    TestBed.tick();
-
-    expect(onTheMap.pickedStation()).toEqual(
-      expect.objectContaining({
-        fuel: 'Hands out 0.0451 Coal a minute',
-        vehicles: ['f1', 'Fluid truck'],
-      }),
-    );
+    expect(tooltipOver(map, drawn('.truck-station.refuels')[0])).toEqual([
+      '<b>Ore in</b>',
+      'Loads · Solid',
+      'Hands out 0.0451 Coal a minute',
+      'Vehicles that stop here: f1, Fluid truck',
+      'Vehicle path network 1 of 3',
+    ]);
+    expect(tooltipOver(map, drawn('.truck-station.fluid')[0])).toEqual([
+      '<b>Water out</b>',
+      'Unloads · Fluid',
+      'No vehicle refuels here',
+      'No vehicle that drives by itself stops here',
+      'Vehicle path network 1 of 3',
+    ]);
   });
 
   it('says so when what a truck station hands out is not known', () => {
-    const { onTheMap, drawn } = onAMap(aRoad, [station('Busy', 0, { refuelling: 'notKnown' })]);
-
-    click(drawn('.truck-station')[0]);
-    TestBed.tick();
+    const { map, drawn } = onAMap(aRoad, [station('Busy', 0, { refuelling: 'notKnown' })]);
 
     expect(drawn('.truck-station.refuels')).toHaveLength(0);
-    expect(onTheMap.pickedStation()?.fuel).toBe(
+    expect(tooltipOver(map, drawn('.truck-station')[0])).toContain(
       "What it hands out isn't known: a vehicle that stops here hasn't docked there often enough yet",
     );
+  });
+
+  it('draws the truck stations only once zoomed in far enough to tell them apart', () => {
+    const { map, drawn } = onAMap();
+
+    map.setZoom(-1, { animate: false });
+    expect(drawn('.truck-station')).toHaveLength(0);
+    expect(drawn('path.vehicle-path')).toHaveLength(4);
+
+    map.setZoom(0, { animate: false });
+    expect(drawn('.truck-station')).toHaveLength(3);
   });
 
   it('hides the truck stations with the vehicle path layer', () => {
@@ -314,54 +346,28 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
     expect(drawn('.truck-station')).toHaveLength(3);
   });
 
-  it('shows a clicked truck station in the Info panel with its name, load or unload, form and network', () => {
-    const { onTheMap, drawn, infoShown } = onAMap();
-
-    click(drawn('.truck-station.fluid')[0]);
-    TestBed.tick();
-
-    expect(infoShown()).toBe(1);
-    expect(onTheMap.picked()).toBeNull();
-    expect(onTheMap.pickedStation()).toEqual({
-      id: 'Water out',
-      name: 'Water out',
-      does: 'Unloads',
-      form: 'Fluid',
-      network: 'Vehicle path network 1 of 3',
-      fuel: 'No vehicle refuels here',
-      vehicles: [],
-    });
-    expect(drawn('.truck-station.picked')).toHaveLength(1);
-  });
-
   it('names a truck station never renamed in the game after its kind', () => {
-    const { onTheMap, drawn } = onAMap();
+    const { map, drawn } = onAMap();
 
-    click(drawn('.truck-station')[2]);
-    TestBed.tick();
+    const tooltip = tooltipOver(map, drawn('.truck-station')[2]);
 
-    expect(onTheMap.pickedStation()).toEqual(
-      expect.objectContaining({
-        name: 'Truck station',
-        network: 'Vehicle path network 3 of 3, unused: no vehicle stops on it',
-      }),
-    );
+    expect(tooltip[0]).toBe('<b>Truck station</b>');
+    expect(tooltip).toContain('Vehicle path network 3 of 3, unused: no vehicle stops on it');
+    expect(drawn('.truck-station')[2].getAttribute('aria-label')).toBe('Truck station');
   });
 
-  it('lets go of the clicked truck station when a path is clicked, and when asked', () => {
-    const { onTheMap, drawn } = onAMap();
-    click(drawn('.truck-station')[0]);
-    TestBed.tick();
+  it('highlights a clicked truck station until a path is clicked, also after zooming out and in', () => {
+    const { map, drawn } = onAMap();
+    click(drawn('.truck-station.fluid')[0]);
+    expect(drawn('.truck-station.fluid.picked')).toHaveLength(1);
+
+    map.setZoom(-2, { animate: false });
+    map.setZoom(0, { animate: false });
+    expect(drawn('.truck-station.fluid.picked')).toHaveLength(1);
 
     click(drawn('path.vehicle-path.path')[0]);
-    TestBed.tick();
-    expect(onTheMap.pickedStation()).toBeNull();
-    expect(onTheMap.picked()?.id).toBe('there');
-
-    click(drawn('.truck-station')[0]);
-    TestBed.tick();
-    onTheMap.letGo();
-    expect(onTheMap.pickedStation()).toBeNull();
+    expect(drawn('.truck-station.picked')).toHaveLength(0);
+    expect(drawn('path.picked-vehicle-path')).toHaveLength(1);
   });
 });
 
@@ -491,6 +497,30 @@ describe('vehiclesOnTheMap: choosing a vehicle', () => {
       'Stop 1: Ore in',
       'Stop 2: Water out',
     ]);
+  });
+
+  it('keeps the numbered stops when zoomed out past the truck stations', async () => {
+    const { onTheMap, map, drawn, settled } = onAMap(aRoad, itsStations, runs);
+    await settled();
+    onTheMap.chosen.set('id of f1');
+    TestBed.tick();
+
+    map.setZoom(-2, { animate: false });
+
+    expect(drawn('.truck-station')).toHaveLength(0);
+    expect(drawn('.route-stop')).toHaveLength(2);
+  });
+
+  it('highlights a clicked path on the route over the route outline', async () => {
+    const { onTheMap, drawn, settled } = onAMap(aRoad, itsStations, runs);
+    await settled();
+    onTheMap.chosen.set('id of f1');
+    TestBed.tick();
+
+    click(drawn('path.vehicle-path:not(.off-route)')[0]);
+
+    const order = [...drawn('path')].map((line) => line.getAttribute('class')?.split(' ')[0]);
+    expect(order.slice(0, 3)).toEqual(['route-outline', 'route-outline', 'picked-vehicle-path']);
   });
 
   it('frames the chosen vehicles route', async () => {

@@ -1,12 +1,13 @@
 import * as L from 'leaflet';
 
 import { escapeHtml } from './map/map-model';
+import { pickedColour } from './route-colours';
 
 const RouteStopSize = 22;
 
 export type FitVisible = (bounds: L.LatLngBounds, margin: number, maxZoom?: number) => void;
 
-export interface RouteOutlineLook {
+export interface OutlineLook {
   pane: string;
   renderer: L.Renderer | undefined;
   weight: number;
@@ -15,7 +16,7 @@ export interface RouteOutlineLook {
 export function routeOutline(
   line: L.LatLngExpression[],
   colour: string,
-  look: RouteOutlineLook,
+  look: OutlineLook,
 ): L.Polyline {
   return L.polyline(line, {
     pane: look.pane,
@@ -25,6 +26,22 @@ export function routeOutline(
     opacity: 0.95,
     interactive: false,
     className: 'route-outline',
+  });
+}
+
+export function pickedOutline(
+  line: L.LatLngExpression[],
+  className: string,
+  look: OutlineLook,
+): L.Polyline {
+  return L.polyline(line, {
+    pane: look.pane,
+    renderer: look.renderer,
+    color: pickedColour,
+    weight: look.weight,
+    opacity: 0.8,
+    interactive: false,
+    className,
   });
 }
 

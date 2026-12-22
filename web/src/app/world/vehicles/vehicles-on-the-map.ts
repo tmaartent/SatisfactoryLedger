@@ -4,12 +4,6 @@ import * as L from 'leaflet';
 import { WorldMapResponse } from '../../api/models/world-map-response';
 import { PathLooks, pathLooks } from './path-looks';
 import { VehicleListing } from './vehicle-listing';
-import {
-  TruckStationFacts,
-  truckStationFacts,
-  VehiclePathFacts,
-  vehiclePathFacts,
-} from './vehicle-path-facts';
 import { FitVisible } from '../route-on-the-map';
 import { VehicleDetails } from './vehicle-details';
 import { vehicleChoice } from './vehicle-choice';
@@ -21,20 +15,16 @@ export interface VehiclesOnTheMap {
   readonly holdsPaths: Signal<boolean>;
   readonly shown: WritableSignal<boolean>;
   readonly looks: Signal<PathLooks>;
-  readonly picked: Signal<VehiclePathFacts | null>;
-  readonly pickedStation: Signal<TruckStationFacts | null>;
   readonly listing: Signal<VehicleListing>;
   readonly offersTab: Signal<boolean>;
   readonly chosen: WritableSignal<string | null>;
   readonly details: Signal<VehicleDetails | null>;
-  letGo(): void;
   attach(map: L.Map): void;
 }
 
 export function vehiclesOnTheMap(
   snapshot: () => { id: string } | undefined,
   shapes: () => VehicleShapes | undefined,
-  showInfo: () => void,
   itemName: (item: string) => string,
   fitVisible: FitVisible,
 ): VehiclesOnTheMap {
@@ -42,31 +32,9 @@ export function vehiclesOnTheMap(
   const stations = computed(() => shapes()?.truckStations ?? []);
   const looks = computed(() => pathLooks(paths(), stations()));
   const shown = signal(true);
-  const pickedId = signal<string | null>(null);
-  const layer = new VehiclePathLayer((id) => {
-    pickedId.set(id);
-    if (id) showInfo();
-  });
-  const picked = computed(() => {
-    const id = pickedId();
-    const path = shown() ? paths().find((candidate) => candidate.id === id) : undefined;
-    return path ? vehiclePathFacts(path, looks()) : null;
-  });
-  const pickedStation = computed(() => {
-    const id = pickedId();
-    const station = shown() ? stations().find((candidate) => candidate.id === id) : undefined;
-    return station ? truckStationFacts(station, looks(), itemName) : null;
-  });
+  const layer = new VehiclePathLayer(itemName);
   const { listing, chosen, route, details } = vehicleChoice({ snapshot, stations, itemName });
-  const draw = () =>
-    layer.draw(
-      paths(),
-      stations(),
-      looks(),
-      shown(),
-      picked()?.id ?? pickedStation()?.id ?? null,
-      route(),
-    );
+  const draw = () => layer.draw(paths(), stations(), looks(), shown(), route());
   effect(draw);
   effect(() => {
     const bounds = layer.routeBounds(untracked(paths), route());
@@ -78,13 +46,10 @@ export function vehiclesOnTheMap(
     holdsPaths,
     shown,
     looks,
-    picked,
-    pickedStation,
     listing,
     offersTab: computed(() => holdsPaths() || ['notRead', 'failed'].includes(listing().state)),
     chosen,
     details,
-    letGo: () => pickedId.set(null),
     attach: (map) => {
       layer.attach(map);
       untracked(draw);

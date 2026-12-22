@@ -407,7 +407,7 @@
         <p>{{ text }}</p>
       }
     } @else if (vehicles.picked(); as path) {
-      <app-vehicle-path-info [path]="path" (cleared)="vehicles.letGo()" />
+      <app-vehicle-path-info [path]="path" />
     } @else if (rails.picked(); as piece) {
       <h2 class="rail-piece">
         @if (piece.buildable?.className; as className) {

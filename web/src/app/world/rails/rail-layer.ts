@@ -12,15 +12,15 @@ import { SwitchResponse } from '../../api/models/switch-response';
 import { TrainResponse } from '../../api/models/train-response';
 import { TrainStandingResponse } from '../../api/models/train-standing-response';
 import { Position } from '../../shared/display';
-import { escapeHtml, fromMetres, sampleCurve } from '../map/map-model';
-import { RailPiece, RailPieceFacts, RailPieceText, railPieceText } from './rail-piece-text';
+import { fromMetres, sampleCurve } from '../map/map-model';
+import { RailPiece, RailPieceFacts, railPieceText } from './rail-piece-text';
 import { LitPlace } from './rail-risk-choice';
 import { carColours, standingCars, sticksOutText } from './standing-train';
 import { spanLine } from './track-span';
 import { TrackLooks, trackLooks } from './track-looks';
-import { showFromZoom, turnedMark } from '../marks-on-the-map';
-import { routeColours } from '../route-colours';
-import { routeOutline, routeStopMarker } from '../route-on-the-map';
+import { showFromZoom, tooltipOf, turnedMark } from '../marks-on-the-map';
+import { pickedColour, routeColours } from '../route-colours';
+import { pickedOutline, routeOutline, routeStopMarker } from '../route-on-the-map';
 import { trainName } from './train-name';
 
 export const signalColours = { block: '#fafafa', path: '#ffb300', inError: '#e53935' };
@@ -58,7 +58,7 @@ const OtherNetworkCasing = '#e0e0e0';
 const Hatching = '2 5';
 const SignalSize = 18;
 const SignalBesideTrack = 8;
-export const CloseUpFromZoom = -1;
+const CloseUpFromZoom = -1;
 const StationWeight = 17;
 const PlatformWeight = 15;
 const EmptyPlatformDashes = '3 2';
@@ -71,14 +71,16 @@ const OffRoute = { casing: 0.5, track: 0.55 };
 const CarWeight = 11;
 const CarCasingWeight = 15;
 
-const PickedRiskColour = '#ffeb3b';
-const PickedRiskWeight = 17;
+const PickedWeight = 17;
 const PickedRiskRadius = 22;
 
 export class RailLayer {
   private readonly tracks = L.layerGroup();
   private readonly closeUp = L.layerGroup();
   private readonly picked = L.layerGroup();
+  private readonly routeOutlines = L.layerGroup();
+  private readonly pickedTrack = L.layerGroup();
+  private pickedTrackId: string | null = null;
   private map?: L.Map;
   private facts: RailPieceFacts = {
     tracks: [],
@@ -99,7 +101,10 @@ export class RailLayer {
     this.standingRenderer = L.svg({ pane: StandingPane }) ?? undefined;
     this.map = map;
     map.on('zoomend', () => this.showCloseUpWhenZoomedIn());
+    map.on('preclick', () => this.pickTrack(null));
     this.picked.addTo(map);
+    this.routeOutlines.addTo(map);
+    this.pickedTrack.addTo(map);
   }
 
   routeBounds(
@@ -128,7 +133,7 @@ export class RailLayer {
     const signals = rails.signals.filter((signal) => picked.has(signal.id));
     for (const signal of signals)
       L.marker(fromMetres(signal.at), {
-        icon: signalIcon(signal, PickedRiskColour, 'picked-signal'),
+        icon: signalIcon(signal, pickedColour, 'picked-signal'),
         interactive: false,
         zIndexOffset: 1000,
       }).addTo(this.picked);
@@ -140,7 +145,7 @@ export class RailLayer {
       pane: Pane,
       renderer: this.renderer,
       radius: PickedRiskRadius,
-      color: PickedRiskColour,
+      color: pickedColour,
       weight: 3,
       fill: false,
       interactive: false,
@@ -200,6 +205,8 @@ export class RailLayer {
 
     this.tracks.clearLayers();
     this.closeUp.clearLayers();
+    this.routeOutlines.clearLayers();
+    this.pickedTrack.clearLayers();
     if (!shown || !shapes?.tracks.length) {
       this.tracks.remove();
       this.closeUp.remove();
@@ -226,6 +233,7 @@ export class RailLayer {
     for (const signal of shapes.signals) this.drawSignal(signal);
     if (train) this.drawRouteStops(train, shapes.stations, colour!);
     this.tracks.addTo(this.map);
+    this.outlinePickedTrack();
     this.showCloseUpWhenZoomedIn();
   }
 
@@ -234,15 +242,25 @@ export class RailLayer {
   }
 
   private drawPicked(line: L.LatLngExpression[], className: string, group: L.LayerGroup): void {
-    L.polyline(line, {
+    pickedOutline(line, className, {
       pane: Pane,
       renderer: this.renderer,
-      color: PickedRiskColour,
-      weight: PickedRiskWeight,
-      opacity: 0.8,
-      interactive: false,
-      className,
+      weight: PickedWeight,
     }).addTo(group);
+  }
+
+  private pickTrack(id: string | null): void {
+    this.pickedTrackId = id;
+    this.outlinePickedTrack();
+  }
+
+  private outlinePickedTrack(): void {
+    this.pickedTrack.clearLayers();
+    const track = this.facts.tracks.find((track) => track.id === this.pickedTrackId);
+    if (!track || !this.map?.hasLayer(this.tracks)) return;
+    this.drawPicked(sampleCurve(track.curve, fromMetres), 'picked-track', this.pickedTrack);
+    this.pickedTrack.invoke('bringToBack');
+    this.routeOutlines.invoke('bringToBack');
   }
 
   private drawRouteOutline(track: MapTrack, colour: string): void {
@@ -250,7 +268,7 @@ export class RailLayer {
       pane: Pane,
       renderer: this.renderer,
       weight: RouteOutlineWeight,
-    }).addTo(this.tracks);
+    }).addTo(this.routeOutlines);
   }
 
   private drawRouteStops(train: TrainResponse, stations: StationResponse[], colour: string): void {
@@ -305,7 +323,10 @@ export class RailLayer {
         `track${look.block === null ? ' neutral' : ` block-${look.block}`}` +
         `${track.unused ? ' unused' : ''}${onRoute ? '' : ' off-route'}`,
     });
-    drawn.bindTooltip(this.tooltip({ kind: 'track', track }), { sticky: true }).addTo(this.tracks);
+    drawn
+      .bindTooltip(this.tooltip({ kind: 'track', track }), { sticky: true })
+      .on('click', () => this.pickTrack(track.id))
+      .addTo(this.tracks);
     if (look.pathBlock) {
       L.polyline(line, {
         ...lineStyle,
@@ -399,10 +420,4 @@ export class RailLayer {
       .bindTooltip(tooltipOf(text))
       .addTo(this.closeUp);
   }
-}
-
-function tooltipOf({ title, status, lines }: RailPieceText): string {
-  return [`<b>${escapeHtml(title)}</b>`, ...[status ?? [], lines].flat().map(escapeHtml)].join(
-    '<br>',
-  );
 }

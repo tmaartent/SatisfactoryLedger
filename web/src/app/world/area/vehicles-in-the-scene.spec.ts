@@ -161,7 +161,7 @@ describe('the marks on the vehicle paths in an area', () => {
       }),
     );
     const { scene } = inScene({ paths: many });
-    expect(scene.getObjectByName('vehicle-paths')!.children).toHaveLength(3);
+    expect([...meshes(scene, 'vehicle-paths'), ...meshes(scene, 'intersections')]).toHaveLength(3);
   });
 });
 
@@ -200,6 +200,24 @@ describe('pressing a vehicle path', () => {
     });
     vehicles.letGo();
     expect(vehicles.picked()).toBeNull();
+  });
+
+  it('lights the pressed path in yellow on top of the others, as on the map, until let go', () => {
+    const { vehicles, scene } = inScene();
+    vehicles.hitBy(pressFromAbove(sceneX(25)))?.pick();
+    TestBed.tick();
+
+    const [lit] = meshes(scene, 'picked-vehicle-path');
+    expect(lit.userData['path']).toBe('here');
+    expect(lit.renderOrder).toBeGreaterThan(0);
+    expect(lit.material).toBeInstanceOf(THREE.MeshBasicMaterial);
+    expect(
+      lit.material instanceof THREE.MeshBasicMaterial && lit.material.color.getHexString(),
+    ).toBe('ffeb3b');
+
+    vehicles.letGo();
+    TestBed.tick();
+    expect(meshes(scene, 'picked-vehicle-path')).toHaveLength(0);
   });
 
   it('says how far the path lies, so the page can tell it from a building in front', () => {

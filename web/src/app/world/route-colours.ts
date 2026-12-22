@@ -1,3 +1,5 @@
+export const pickedColour = '#ffeb3b';
+
 const palette = ['#26c6da', '#ffca28', '#9ccc65', '#f06292', '#9575cd'];
 
 export function routeColours(runs: readonly { id: string }[]): ReadonlyMap<string, string> {

@@ -1,5 +1,19 @@
 import * as L from 'leaflet';
 
+import { escapeHtml } from './map/map-model';
+
+export interface TooltipText {
+  title: string;
+  status: string | null;
+  lines: string[];
+}
+
+export function tooltipOf({ title, status, lines }: TooltipText): string {
+  return [`<b>${escapeHtml(title)}</b>`, ...[status ?? [], lines].flat().map(escapeHtml)].join(
+    '<br>',
+  );
+}
+
 export interface TurnedMark {
   shape: string;
   size: number;

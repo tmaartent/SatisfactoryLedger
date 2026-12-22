@@ -119,19 +119,6 @@ describe('VehiclesTab', () => {
     expect(tab.querySelector('button.vehicle')?.getAttribute('aria-expanded')).toBe('true');
   });
 
-  it('lets go of the chosen vehicle on Clear', () => {
-    const { tab, fixture } = tabChoosing();
-    fixture.componentInstance.chosen.set('f1');
-    fixture.componentRef.setInput('details', f1Details);
-    fixture.detectChanges();
-
-    [...tab.querySelectorAll<HTMLButtonElement>('button')]
-      .find((button) => button.textContent?.trim() === 'Clear')!
-      .click();
-
-    expect(fixture.componentInstance.chosen()).toBeNull();
-  });
-
   it('says so when no vehicle drives by itself', () => {
     expect(tabShowing({ state: 'ready', vehicles: [] }).textContent).toContain(
       'No vehicle drives by itself',

@@ -1,18 +1,16 @@
-import { Component, input, output } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
+import { Component, input } from '@angular/core';
 
-import { VehiclePathFacts } from './vehicle-path-facts';
+import { legacyText, notJudgedText, VehiclePathFacts } from './vehicle-path-facts';
 
 @Component({
   selector: 'app-vehicle-path-info',
-  imports: [MatButtonModule],
   template: `
     @let shown = path();
     <section class="picked-vehicle-path" aria-label="Vehicle path">
       <h3>{{ shown.type }}</h3>
       <p>{{ shown.network }}</p>
       @if (shown.legacy) {
-        <p>Legacy path: made from a route recorded before 1.2, so it can't be edited</p>
+        <p>{{ legacyText }}</p>
       }
       @if (shown.verdicts.length > 0) {
         <table>
@@ -37,9 +35,8 @@ import { VehiclePathFacts } from './vehicle-path-facts';
           </tbody>
         </table>
       } @else {
-        <p>The game has neither judged nor measured this path</p>
+        <p>{{ notJudgedText }}</p>
       }
-      <button mat-button type="button" (click)="cleared.emit()">Clear</button>
     </section>
   `,
   styles: `
@@ -76,5 +73,6 @@ import { VehiclePathFacts } from './vehicle-path-facts';
 })
 export class VehiclePathInfo {
   readonly path = input.required<VehiclePathFacts>();
-  readonly cleared = output();
+  protected readonly legacyText = legacyText;
+  protected readonly notJudgedText = notJudgedText;
 }

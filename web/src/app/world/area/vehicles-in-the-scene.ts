@@ -9,6 +9,7 @@ import { vehicleChoice } from '../vehicles/vehicle-choice';
 import { VehicleDetails } from '../vehicles/vehicle-details';
 import { VehicleListing } from '../vehicles/vehicle-listing';
 import { VehicleRoute } from '../vehicles/vehicle-route';
+import { pickedColour } from '../route-colours';
 import { disposeGeometry, Press, Stage } from '../stage/stage';
 import { Area, curveInArea, middleOf } from './area-model';
 import { LayerMaterials } from './layer-materials';
@@ -48,6 +49,9 @@ export interface VehiclesView {
 
 const PathWidth = 3.5;
 const PathLift = 0.08;
+const PickedPathWidth = 4.5;
+const PickedPathLift = 0.3;
+const PickedPathRenderOrder = 10;
 const IntersectionMarkLift = 0.12;
 const IntersectionHatch = { dash: 0.6, gap: 0.9, colour: '#111111' };
 const Dashes = { dash: 4, gap: 3 };
@@ -63,6 +67,8 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
   const drawing = new PathDrawing(view.clips);
   const pickedId = signal<string | null>(null);
   effect(() => drawing.place(inView(), looks(), middleOf(view.area()), view.factoryView()));
+  const pickedPath = computed(() => inView().find((path) => path.id === pickedId()));
+  effect(() => drawing.highlight(pickedPath(), middleOf(view.area())));
   const drawnIds = computed(() => new Set(inView().map((path) => path.id)));
   const choice = vehicleChoice({
     snapshot: view.snapshot,
@@ -88,8 +94,7 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
       ),
     ),
     picked: computed(() => {
-      const id = pickedId();
-      const path = id === null ? undefined : inView().find((candidate) => candidate.id === id);
+      const path = pickedPath();
       return path ? vehiclePathFacts(path, looks()) : null;
     }),
     hitBy: (press) => {
@@ -116,11 +121,29 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
 
 class PathDrawing {
   readonly group = Object.assign(new THREE.Group(), { name: 'vehicle-paths' });
+  private readonly drawn = new THREE.Group();
+  private readonly picked = new THREE.Group();
   private readonly materials: LayerMaterials;
   private faded = false;
 
   constructor(clips: THREE.Plane[]) {
     this.materials = new LayerMaterials(clips);
+    this.group.add(this.drawn, this.picked);
+  }
+
+  highlight(path: MapVehiclePath | undefined, middle: { x: number; y: number }): void {
+    empty(this.picked);
+    if (!path) return;
+    const mesh = new THREE.Mesh(
+      ribbon(curvePoints(path.curve, middle), PickedPathWidth, PickedPathLift),
+      this.materials.onTopIn(pickedColour),
+    );
+    Object.assign(mesh, {
+      name: 'picked-vehicle-path',
+      renderOrder: PickedPathRenderOrder,
+      userData: { path: path.id },
+    });
+    this.picked.add(mesh);
   }
 
   place(
@@ -129,7 +152,7 @@ class PathDrawing {
     middle: { x: number; y: number },
     faded: boolean,
   ): void {
-    this.clear();
+    empty(this.drawn);
     this.faded = faded;
     const points = new Map(paths.map((path) => [path.id, curvePoints(path.curve, middle)]));
     const byLook = new Map<string, { look: PathLook; ids: string[] }>();
@@ -154,11 +177,12 @@ class PathDrawing {
   }
 
   pressable(): THREE.Object3D[] {
-    return this.group.children;
+    return this.drawn.children;
   }
 
   dispose(): void {
-    this.clear();
+    empty(this.drawn);
+    empty(this.picked);
     this.materials.dispose();
   }
 
@@ -172,13 +196,13 @@ class PathDrawing {
     const mesh = mergedPieces(pieces, this.materials.shadedIn(colour, this.faded), { paths: ids });
     mesh.name = name;
     pieces.forEach((piece) => piece.dispose());
-    this.group.add(mesh);
+    this.drawn.add(mesh);
   }
+}
 
-  private clear(): void {
-    this.group.traverse(disposeGeometry);
-    this.group.clear();
-  }
+function empty(group: THREE.Group): void {
+  group.traverse(disposeGeometry);
+  group.clear();
 }
 
 class RouteDrawing {
@@ -190,8 +214,7 @@ class RouteDrawing {
     route: VehicleRoute | null,
     middle: { x: number; y: number },
   ): THREE.Box3 | null {
-    this.group.traverse(disposeGeometry);
-    this.group.clear();
+    empty(this.group);
     const onRoute = route ? paths.filter((path) => route.paths.has(path.id)) : [];
     if (!route || onRoute.length === 0) return null;
     const mesh = routeRibbon(
@@ -208,8 +231,7 @@ class RouteDrawing {
   }
 
   dispose(): void {
-    this.group.traverse(disposeGeometry);
-    this.group.clear();
+    empty(this.group);
     this.materials.dispose();
   }
 }

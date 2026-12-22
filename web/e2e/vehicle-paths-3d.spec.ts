@@ -28,6 +28,8 @@ const litLegacyPath = [155, 122, 214];
 
 const litUnusedPath = [114, 105, 100];
 
+const litPickedPath = [255, 235, 59];
+
 const litTruckStation = [180, 74, 197];
 
 function mapWithTheLongestPlainPathMadeLegacy(): { vehiclePaths: RecordedPath[] } {
@@ -49,7 +51,7 @@ async function openLegend(page: Page): Promise<void> {
 const masks = (page: Page) => [page.locator('.stage > :not(canvas)'), page.locator('app-sidebar')];
 
 test.describe('the vehicle paths in the 3D view of an area', () => {
-  test('draws the paths lying in the area as flat ribbons, marking intersections, legacy paths and an unused network as on the map, with their key in the legend; a pressed path shows in the Info panel, and a pressed truck station with whether vehicles refuel there', async ({
+  test('draws the paths lying in the area as flat ribbons, marking intersections, legacy paths and an unused network as on the map, with their key in the legend; a pressed path lights up yellow and shows in the Info panel, and a pressed truck station with whether vehicles refuel there', async ({
     page,
   }) => {
     await page.route(`**/api/v1/world/snapshots/${trucks}/map`, (route) =>
@@ -84,10 +86,13 @@ test.describe('the vehicle paths in the 3D view of an area', () => {
     await expect(info).toBeVisible();
     await expect(info).toContainText(/Vehicle path network \d+ of \d+/);
     await expect(info.getByRole('table')).toContainText('Virtual length');
-    await evidence(page, 'vehicle-path-in-3d-info', info);
-
-    await info.getByRole('button', { name: 'Clear' }).click();
-    await expect(info).toBeHidden();
+    const viewUncovered = !tabLiesOverPage(page);
+    if (viewUncovered) {
+      await expect
+        .poll(async () => (await lit(page, litPickedPath, masks(page))).count)
+        .toBeGreaterThan(100);
+      await evidence(page, 'vehicle-path-in-3d-info', page.locator('.stage'), info);
+    } else await evidence(page, 'vehicle-path-in-3d-info', info);
 
     await page.locator('app-sidebar nav.rail button[aria-label="Vehicles"]').click();
     const tab = page.locator('app-sidebar section.vehicles');
@@ -99,7 +104,6 @@ test.describe('the vehicle paths in the 3D view of an area', () => {
     const named = passingThrough.findIndex((vehicle) => vehicle.name !== '');
     const row = listed.nth(named);
     const colour = rgbOf(await row.evaluate((li) => li.style.getPropertyValue('--vehicle')));
-    const viewUncovered = !tabLiesOverPage(page);
     const litInColour = async () => (await lit(page, colour, masks(page))).count;
     await row.locator('button.vehicle').click();
     const chosen = tab.getByRole('region', { name: 'Chosen vehicle' });
@@ -114,7 +118,7 @@ test.describe('the vehicle paths in the 3D view of an area', () => {
       await evidence(page, 'vehicle-route-in-3d', page.locator('.stage'), chosen);
     }
 
-    await chosen.getByRole('button', { name: 'Clear' }).click();
+    await row.locator('button.vehicle').click();
     await expect(chosen).toHaveCount(0);
     if (viewUncovered) await expect.poll(litInColour).toBeLessThan(withRoute - 300);
 

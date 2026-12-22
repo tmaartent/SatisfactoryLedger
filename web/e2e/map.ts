@@ -28,6 +28,15 @@ export async function stoppedMoving(page: Page, shown: Locator): Promise<void> {
   }).toPass();
 }
 
+export async function clickHalfwayAlong(page: Page, line: Locator): Promise<void> {
+  const { x, y } = await line.evaluate((path: SVGPathElement) => {
+    const middle = path.getPointAtLength(path.getTotalLength() / 2);
+    const screen = new DOMPoint(middle.x, middle.y).matrixTransform(path.getScreenCTM()!);
+    return { x: screen.x, y: screen.y };
+  });
+  await page.mouse.click(x, y);
+}
+
 export async function zoomIn(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Zoom in' }).click();
   await page.waitForTimeout(LeafletZoomAnimation);
@@ -67,6 +76,7 @@ export async function clearOfTheLegendAndTheFocus(page: Page, shown: Locator): P
     await page.mouse.move(x, y);
     await page.mouse.down();
     await page.mouse.move(x + shift, y, { steps: 5 });
+    await page.waitForTimeout(LeafletZoomAnimation);
     await page.mouse.up();
     await page.waitForTimeout(LeafletZoomAnimation);
   }

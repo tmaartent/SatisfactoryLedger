@@ -4,13 +4,8 @@ import { PlatformResponse } from '../../api/models/platform-response';
 import { SignalResponse } from '../../api/models/signal-response';
 import { StationResponse } from '../../api/models/station-response';
 import { SwitchResponse } from '../../api/models/switch-response';
+import { TooltipText } from '../marks-on-the-map';
 import { TrackLooks } from './track-looks';
-
-export interface RailPieceText {
-  title: string;
-  status: string | null;
-  lines: string[];
-}
 
 export type RailPiece =
   | { kind: 'track'; track: MapTrack }
@@ -34,7 +29,7 @@ const platformNames = {
   empty: 'Empty platform',
 };
 
-export function railPieceText(piece: RailPiece, facts: RailPieceFacts): RailPieceText {
+export function railPieceText(piece: RailPiece, facts: RailPieceFacts): TooltipText {
   switch (piece.kind) {
     case 'track':
       return text('Track', [
@@ -85,7 +80,7 @@ function platformRow(station: StationResponse): string {
   return kinds ? `Platforms in their row: ${kinds}` : 'No platforms';
 }
 
-function text(title: string, lines: string[], status: string | null = null): RailPieceText {
+function text(title: string, lines: string[], status: string | null = null): TooltipText {
   return { title, status, lines };
 }
 

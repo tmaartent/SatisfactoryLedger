@@ -5,6 +5,7 @@ import recorded from './fixtures/api.json' with { type: 'json' };
 import { evidence, expect, pages, tabLiesOverPage, test, touch, whole } from './test';
 import {
   clearOfTheLegendAndTheFocus,
+  clickHalfwayAlong,
   LeafletZoomAnimation,
   mapStoppedMoving,
   zoomAllTheWayOut,
@@ -20,12 +21,10 @@ const wayMarks = (page: Page) => page.locator('.leaflet-vehicle-paths-pane .vehi
 
 const toggle = (page: Page) => page.getByRole('button', { name: 'Vehicle path layer' });
 
-const info = (page: Page) => page.getByRole('region', { name: 'Vehicle path' });
-
 const stations = (page: Page, marks = '') =>
   page.locator(`.leaflet-vehicle-paths-pane .truck-station${marks}`);
 
-const stationInfo = (page: Page) => page.getByRole('region', { name: 'Truck station' });
+const tooltip = (page: Page) => page.locator('.leaflet-tooltip.vehicle-tooltip');
 
 interface RecordedPath {
   id: string;
@@ -138,7 +137,7 @@ async function toThe(page: Page, shown: Locator, fill: number, fromAfar = true):
 const B2Crossing = 'Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147103200';
 
 test.describe('the vehicle path layer on the world map', () => {
-  test('draws every vehicle path in one neutral colour with the way it runs, intersections hatched, an unused network dashed and muted, truck stations as L and U markers, its toggle beside the rails, a fuel mark where a vehicle refuels, a clicked path and a clicked station in the Info panel with the fuel it hands out and the vehicles that stop there, and the toggle hides them', async ({
+  test('draws every vehicle path in one neutral colour with the way it runs, intersections hatched, an unused network dashed and muted, truck stations as L and U markers only when zoomed in, its toggle beside the rails, a fuel mark where a vehicle refuels, a clicked path highlighted and a clicked station outlined, each with its facts in a tooltip, and the toggle hides them', async ({
     page,
   }) => {
     const shapes = vehiclePaths();
@@ -163,6 +162,21 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(page.locator('.legend')).toContainText(
       'Path on an unused vehicle path network (no vehicle stops on it)',
     );
+    await expect(page.locator('.legend .vehicle-paths-legend')).toHaveText(
+      /^189 vehicle paths and 51 truck stations in \d+ vehicle path networks, 3 unused$/,
+    );
+    await zoomAllTheWayOut(page);
+    await expect(stations(page)).toHaveCount(0);
+    await toThe(page, paths(page), 2);
+    await page.getByRole('heading', { name: 'Truck Test World' }).hover();
+    await expect(page.locator('.leaflet-tooltip')).toHaveCount(0);
+    await evidence(page, 'vehicle-path-layer', page.locator('.map'));
+
+    const crossing = paths(page, '.intersection').nth(
+      inIntersections.findIndex((path) => path.id === B2Crossing),
+    );
+    await toThe(page, crossing, 8, false);
+    await expect(wayMarks(page)).toHaveCount(shapes.length);
     const recordedStations = truckStations();
     await expect(stations(page)).toHaveCount(recordedStations.length);
     await expect(stations(page, '.fluid')).toHaveCount(
@@ -177,62 +191,38 @@ test.describe('the vehicle path layer on the world map', () => {
       recordedStations.filter((station) => station.refuelling === 'known').length,
     );
     await expect(page.locator('.legend')).toContainText('Fuel mark: a vehicle refuels here');
-    await expect(page.locator('.legend .vehicle-paths-legend')).toHaveText(
-      /^189 vehicle paths and 51 truck stations in \d+ vehicle path networks, 3 unused$/,
-    );
-    await toThe(page, paths(page), 2);
-    await page.getByRole('heading', { name: 'Truck Test World' }).hover();
-    await expect(page.locator('.leaflet-tooltip')).toHaveCount(0);
-    await evidence(page, 'vehicle-path-layer', page.locator('.map'));
-
-    const crossing = paths(page, '.intersection').nth(
-      inIntersections.findIndex((path) => path.id === B2Crossing),
-    );
-    await toThe(page, crossing, 8, false);
-    await expect(wayMarks(page)).toHaveCount(shapes.length);
-    const onIt = await crossing.evaluate((path: SVGPathElement) => {
-      const middle = path.getPointAtLength(path.getTotalLength() / 2);
-      const screen = new DOMPoint(middle.x, middle.y).matrixTransform(path.getScreenCTM()!);
-      return { x: screen.x, y: screen.y };
-    });
-    await page.mouse.click(onIt.x, onIt.y);
-    await expect(info(page)).toBeVisible();
-    await expect(info(page).getByRole('heading')).toHaveText('Universal vehicle path');
-    await expect(info(page)).toContainText(/Vehicle path network \d+ of \d+/);
-    await expect(info(page).getByRole('table')).toContainText('Truck');
-    await expect(info(page).getByRole('table')).toContainText('can drive it');
-    await expect(info(page).getByRole('table')).toContainText(/\d+\.\d\d m/);
+    await clickHalfwayAlong(page, crossing);
+    await expect(tooltip(page)).toContainText('Universal vehicle path');
+    await expect(tooltip(page)).toContainText(/Vehicle path network \d+ of \d+/);
+    await expect(tooltip(page)).toContainText(/Truck: can drive it, \d+\.\d\d m virtual length/);
     await expect(page.locator('.leaflet-vehicle-paths-pane path.picked-vehicle-path')).toHaveCount(
       1,
     );
-    await evidence(page, 'vehicle-path-info', info(page));
+    await expect(crossing).toHaveCSS('outline-style', 'none');
+    await evidence(page, 'vehicle-path-info', page.locator('.map'), tooltip(page));
 
-    await info(page).getByRole('button', { name: 'Clear' }).click();
-    await expect(info(page)).toHaveCount(0);
-    if (tabLiesOverPage(page))
-      await page.locator('app-sidebar nav.rail button[aria-label="Info"]').click();
-
-    const io = page.locator('.leaflet-vehicle-paths-pane [title^="IO "] .truck-station');
-    const ioOut = page.locator('.leaflet-vehicle-paths-pane [title="IO OUT"] .truck-station');
-    await toThe(page, io, 3);
+    const io = stations(page, '[aria-label^="IO "]');
+    const ioOut = stations(page, '[aria-label="IO OUT"]');
+    const iosFirstPath = recordedFleet().find((vehicle) => vehicle.name === 'IO')!.legs[0].paths[0];
+    await toThe(page, paths(page).nth(shapes.findIndex((path) => path.id === iosFirstPath)), 8);
+    await toThe(page, io, 3, false);
     await ioOut.click();
-    await expect(stationInfo(page).getByRole('heading')).toHaveText('IO OUT');
-    await expect(stationInfo(page)).toContainText('Unloads · Solid');
+    await expect(tooltip(page)).toHaveCount(1);
+    await expect(tooltip(page)).toContainText('IO OUT');
+    await expect(tooltip(page)).toContainText('Unloads · Solid');
     await expect(ioOut).toHaveClass(/refuels/);
-    await expect(stationInfo(page).locator('.station-fuel')).toHaveText(
-      /^Hands out \d+(\.\d+)? Packaged Ionized Fuel a minute$/,
+    await expect(tooltip(page)).toContainText(
+      /Hands out \d+(\.\d+)? Packaged Ionized Fuel a minute/,
     );
-    await expect(stationInfo(page).getByRole('listitem')).toHaveText(['IO']);
-    await expect(stationInfo(page)).toContainText(/Vehicle path network \d+ of \d+/);
+    await expect(tooltip(page)).toContainText('Vehicles that stop here: IO');
+    await expect(tooltip(page)).toContainText(/Vehicle path network \d+ of \d+/);
     await expect(stations(page, '.picked')).toHaveCount(1);
-    await evidence(page, 'truck-station-info', stationInfo(page));
+    await expect(page.locator('.leaflet-vehicle-paths-pane path.picked-vehicle-path')).toHaveCount(
+      0,
+    );
+    await evidence(page, 'truck-station-info', page.locator('.map'), tooltip(page));
 
-    await stationInfo(page).getByRole('button', { name: 'Clear' }).click();
-    await expect(stationInfo(page)).toHaveCount(0);
-    if (tabLiesOverPage(page))
-      await page.locator('app-sidebar nav.rail button[aria-label="Info"]').click();
-
-    const ioInMarker = page.locator('.leaflet-vehicle-paths-pane [title="IO IN"]');
+    const ioInMarker = stations(page, '[aria-label="IO IN"]');
     await aboveTheLegend(page, ioInMarker);
     const ioInBox = (await ioInMarker.boundingBox())!;
     await toggle(page).click();
@@ -242,9 +232,9 @@ test.describe('the vehicle path layer on the world map', () => {
 
     if (!(await touch(page))) {
       await page.mouse.move(ioInBox.x + ioInBox.width / 2, ioInBox.y + ioInBox.height / 2);
-      const tooltip = page.locator('.leaflet-tooltip').last();
-      await expect(tooltip).toContainText('Vehicles burn Packaged Ionized Fuel 0/min · gets 0');
-      await evidence(page, 'truck-station-tooltip', tooltip);
+      const building = page.locator('.leaflet-tooltip').last();
+      await expect(building).toContainText('Vehicles burn Packaged Ionized Fuel 0/min · gets 0');
+      await evidence(page, 'truck-station-tooltip', building);
     }
   });
 
@@ -322,12 +312,6 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(details).toHaveCount(0);
     await expect(routeOutline(page)).toHaveCount(0);
     await expect(paths(page, '.off-route')).toHaveCount(0);
-
-    await vehicleButton(page, io).click();
-    await expect(routeOutline(page)).toHaveCount(ioRoute);
-    await details.getByRole('button', { name: 'Clear' }).click();
-    await expect(details).toHaveCount(0);
-    await expect(routeOutline(page)).toHaveCount(0);
     await expect(routeStops(page)).toHaveCount(0);
   });
 

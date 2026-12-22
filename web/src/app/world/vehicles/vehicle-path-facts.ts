@@ -2,6 +2,7 @@ import { MapTruckStation } from '../../api/models/map-truck-station';
 import { MapVehiclePath } from '../../api/models/map-vehicle-path';
 import { VehiclePathType } from '../../api/models/vehicle-path-type';
 import { VehicleType } from '../../api/models/vehicle-type';
+import { TooltipText } from '../marks-on-the-map';
 import { PathLooks } from './path-looks';
 
 export interface PathVerdictFacts {
@@ -17,6 +18,10 @@ export interface VehiclePathFacts {
   legacy: boolean;
   verdicts: PathVerdictFacts[];
 }
+
+export const legacyText =
+  "Legacy path: made from a route recorded before 1.2, so it can't be edited";
+export const notJudgedText = 'The game has neither judged nor measured this path';
 
 const typeNames: Record<VehiclePathType, string> = {
   universal: 'Universal vehicle path',
@@ -51,14 +56,21 @@ export function vehiclePathFacts(path: MapVehiclePath, looks: PathLooks): Vehicl
   };
 }
 
-export interface TruckStationFacts {
-  id: string;
-  name: string;
-  does: 'Loads' | 'Unloads';
-  form: 'Solid' | 'Fluid';
-  network: string;
-  fuel: string;
-  vehicles: string[];
+export function vehiclePathText(path: MapVehiclePath, looks: PathLooks): TooltipText {
+  const { type, network, legacy, verdicts } = vehiclePathFacts(path, looks);
+  const judged = verdicts.map(
+    ({ vehicle, verdict, virtualLength }) =>
+      `${vehicle}: ${verdict}, ${virtualLength} virtual length`,
+  );
+  return {
+    title: type,
+    status: null,
+    lines: [
+      network,
+      ...(legacy ? [legacyText] : []),
+      ...(judged.length > 0 ? judged : [notJudgedText]),
+    ],
+  };
 }
 
 export const fuelHandedOut = (
@@ -80,18 +92,24 @@ function fuelText(station: MapTruckStation, itemName: (item: string) => string):
 export const truckStationName = (station: MapTruckStation): string =>
   station.name || (station.fluid ? 'Fluid truck station' : 'Truck station');
 
-export function truckStationFacts(
+export function truckStationText(
   station: MapTruckStation,
   looks: PathLooks,
   itemName: (item: string) => string,
-): TruckStationFacts {
+): TooltipText {
+  const vehicles = station.vehicles.map(
+    (vehicle) => vehicle.name || vehicleTypeNames[vehicle.type],
+  );
   return {
-    id: station.id,
-    name: truckStationName(station),
-    does: station.unloads ? 'Unloads' : 'Loads',
-    form: station.fluid ? 'Fluid' : 'Solid',
-    network: looks.network(station.id),
-    fuel: fuelText(station, itemName),
-    vehicles: station.vehicles.map((vehicle) => vehicle.name || vehicleTypeNames[vehicle.type]),
+    title: truckStationName(station),
+    status: null,
+    lines: [
+      `${station.unloads ? 'Unloads' : 'Loads'} · ${station.fluid ? 'Fluid' : 'Solid'}`,
+      fuelText(station, itemName),
+      vehicles.length > 0
+        ? `Vehicles that stop here: ${vehicles.join(', ')}`
+        : 'No vehicle that drives by itself stops here',
+      looks.network(station.id),
+    ],
   };
 }

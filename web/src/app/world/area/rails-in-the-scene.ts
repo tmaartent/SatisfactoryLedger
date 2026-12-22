@@ -33,6 +33,7 @@ import {
   RailRiskChoice,
   railRiskChoice,
 } from '../rails/rail-risk-choice';
+import { pickedColour } from '../route-colours';
 import { disposeGeometry, Press, ScreenPoint, Stage } from '../stage/stage';
 import { Area, buildingBoxes, inArea, inCentimetres, middleOf, toScene } from './area-model';
 import { boxGeometry } from './box-geometry';
@@ -106,7 +107,6 @@ const StationHeight = 3;
 const PlatformHeight = 2;
 const SlabDepth = 7;
 const SlabLift = 0.3;
-const PickedRiskColour = '#ffeb3b';
 const PickedRiskRenderOrder = 10;
 const PickedTrackWidth = 4.5;
 const PickedTrackLift = 0.3;
@@ -366,7 +366,7 @@ class RailDrawing {
   private readonly pieces = Object.assign(new THREE.Group(), { name: 'rail-pieces' });
   private readonly lit = Object.assign(new THREE.Group(), { name: 'picked-rail-risk' });
   private readonly litMaterial = new THREE.MeshBasicMaterial({
-    color: PickedRiskColour,
+    color: pickedColour,
     side: THREE.DoubleSide,
     depthTest: false,
   });
