@@ -12,6 +12,8 @@ public class VehiclePathsOnTheMapTests
 
     private static MapVehiclePath OnTheMap(string number) => Assert.Single(Map.VehiclePaths, path => path.Id == Path(number).Id);
 
+    private static MapTruckStation StationOnTheMap(string name) => Assert.Single(Map.TruckStations, station => station.Name == name);
+
     [Fact]
     public void Every_vehicle_path_is_on_the_map_with_its_curve_in_metres()
     {
@@ -61,9 +63,53 @@ public class VehiclePathsOnTheMapTests
     }
 
     [Fact]
+    public void Every_truck_station_is_on_the_map_at_its_place_with_its_name()
+    {
+        MapTruckStation station = StationOnTheMap("Not connected station");
+
+        Assert.Equal(51, Map.TruckStations.Count);
+        Assert.Equal("Persistent_Level:PersistentLevel.Build_TruckStation_C_2147131629", station.Id);
+        Assert.NotEqual(0, station.Place.X);
+    }
+
+    [Theory]
+    [InlineData("IO IN", false, false)]
+    [InlineData("IO OUT", true, false)]
+    public void A_truck_station_is_on_the_map_loading_or_unloading_solid_or_fluid(string name, bool unloads, bool fluid)
+    {
+        MapTruckStation station = StationOnTheMap(name);
+
+        Assert.Equal((unloads, fluid), (station.Unloads, station.Fluid));
+    }
+
+    [Fact]
+    public void A_fluid_truck_station_is_fluid_on_the_map()
+    {
+        Assert.Equal(2, Map.TruckStations.Count(station => station.Fluid));
+    }
+
+    [Fact]
+    public void A_truck_station_shares_the_vehicle_path_network_of_the_paths_at_its_docking_node()
+    {
+        Assert.Equal((OnTheMap("2147372890").VehiclePathNetwork, false), (StationOnTheMap("IO IN").VehiclePathNetwork, StationOnTheMap("IO IN").Unused));
+    }
+
+    [Fact]
+    public void A_truck_station_off_the_paths_is_on_an_unused_vehicle_path_network_of_its_own()
+    {
+        MapTruckStation station = StationOnTheMap("E1 BUILT BEFORE");
+
+        Assert.True(station.Unused);
+        Assert.DoesNotContain(Map.VehiclePaths, path => path.VehiclePathNetwork == station.VehiclePathNetwork);
+        Assert.Single(Map.TruckStations, other => other.VehiclePathNetwork == station.VehiclePathNetwork);
+    }
+
+    [Fact]
     public void A_snapshot_from_before_vehicle_paths_were_read_has_none_on_the_map()
     {
-        Assert.Empty(WorldMap.For(Document with { VehiclePaths = null }, null).VehiclePaths);
+        WorldMapResponse map = WorldMap.For(Document with { VehiclePaths = null }, null);
+
+        Assert.Equal((0, 0), (map.VehiclePaths.Count, map.TruckStations.Count));
     }
 
     [Fact]

@@ -16,6 +16,15 @@ internal static class VehiclePathClasses
 
     public static bool IsPathNode(string className) => className.StartsWith("Build_VehiclePathNode_", StringComparison.Ordinal);
 
+    public static bool? IsFluidStation(string className) => className switch
+    {
+        "Build_TruckStation_C" => false,
+        "Build_FluidTruckStation_C" => true,
+        _ => null,
+    };
+
+    public static bool IsStationIdentifier(string className) => className == "FGDockingStationIdentifier";
+
     public static bool IsVehicleIdentifier(string className) => className == "FGWheeledVehicleIdentifier";
 
     public static VehicleType? VehicleTypeOf(string className) => className switch

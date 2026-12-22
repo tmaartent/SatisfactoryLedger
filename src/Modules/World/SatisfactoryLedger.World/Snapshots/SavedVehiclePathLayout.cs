@@ -31,6 +31,10 @@ internal static class SavedVehiclePathLayout
                             Centimetres(point.Location), Centimetres(point.ArriveTangent), Centimetres(point.LeaveTangent))),
                     ])),
             ],
+            [
+                .. saved.Stations.Select(station => new Wire.TruckStationDocument(
+                    station.Id.Id, station.Name, station.DockingNode.Id, station.Unloads, station.Fluid, Centimetres(station.Place))),
+            ],
             [.. saved.Vehicles.Select(vehicle => new Wire.VehicleDocument(vehicle.Id.Id, vehicle.Type.As<Wire.VehicleType>(), vehicle.Name, [.. vehicle.Stops.Select(stop => stop.Id)]))]);
     }
 

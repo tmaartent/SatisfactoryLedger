@@ -38,4 +38,29 @@ public class VehiclePathNetworkTests
 
         Assert.False(layout.IsUnused(Assert.Single(layout.Networks)));
     }
+
+    [Fact]
+    public void A_truck_station_belongs_to_the_network_its_docking_node_joins()
+    {
+        VehiclePathLayout layout = new VehiclePathLayoutBuilder().Line("a", "b").Line("x", "y").Station("depot", "y").Build();
+
+        Assert.Equal([[], ["depot"]], layout.Networks.Select(network => network.Stations.Select(station => station.Id.Id)));
+    }
+
+    [Fact]
+    public void A_truck_station_whose_docking_node_joins_no_path_is_a_network_of_its_own_after_those_with_paths()
+    {
+        VehiclePathLayout layout = new VehiclePathLayoutBuilder().Line("a", "b").Station("off the road", "lone").Build();
+
+        Assert.Equal([["a→b"], []], PathsPerNetwork(layout));
+        Assert.Equal("off the road", Assert.Single(layout.Networks[1].Stations).Id.Id);
+    }
+
+    [Fact]
+    public void A_network_of_a_truck_station_alone_is_unused_when_no_vehicle_stops_there()
+    {
+        VehiclePathLayout layout = new VehiclePathLayoutBuilder().Station("built before", "lone").Station("visited", "other").Vehicle("explorer", "other").Build();
+
+        Assert.Equal([true, false], layout.Networks.Select(layout.IsUnused));
+    }
 }

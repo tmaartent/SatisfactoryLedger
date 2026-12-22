@@ -12,6 +12,7 @@ internal static class WorldMap
         Dictionary<string, ResourceNodeDocument> nodes = snapshot.ResourceNodes.ToDictionary(node => node.Name, StringComparer.Ordinal);
         List<BuildableDocument> placed = [.. snapshot.Buildables.Where(buildable => buildable.Position is not null)];
         IEnumerable<BuildableDocument> Having(BuildableDocumentRole role) => placed.Where(buildable => buildable.Role == role);
+        VehiclePathShapes vehiclePaths = VehiclePathShapes.Of(snapshot.VehiclePaths);
         Dictionary<string, MapHeadLift> headLifts = (pipes?.HeadLifts ?? [])
             .ToDictionary(lift => lift.Pipe, lift => new MapHeadLift(lift.Status, lift.Metres), StringComparer.Ordinal);
 
@@ -45,7 +46,8 @@ internal static class WorldMap
             [.. Having(BuildableDocumentRole.Consumer).Select(buildable => Building(buildable))],
             snapshot.Footprints ?? [],
             MapRails.From(RailShapes.Of(snapshot.Rails)),
-            VehiclePathShapesToMap.From(VehiclePathShapes.Of(snapshot.VehiclePaths)));
+            VehiclePathShapesToMap.PathsOf(vehiclePaths),
+            VehiclePathShapesToMap.TruckStationsOf(vehiclePaths));
     }
 
     private static MapBuilding Building(BuildableDocument buildable) =>
