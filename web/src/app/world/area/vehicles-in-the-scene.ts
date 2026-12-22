@@ -88,7 +88,7 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
     key: computed(() => pathLooks(inView()).keys),
     picked: computed(() => {
       const path = pickedPath();
-      return path ? vehiclePathFacts(path, looks()) : null;
+      return path ? vehiclePathFacts(path) : null;
     }),
     hitBy: (press) => {
       if (view.defining()) return null;

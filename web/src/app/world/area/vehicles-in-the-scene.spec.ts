@@ -189,7 +189,6 @@ describe('pressing a vehicle path', () => {
       id: 'legacy',
       type: 'Universal vehicle path',
       lines: [
-        'Vehicle path network 1 of 2',
         "Legacy path: made from a route recorded before 1.2, so it can't be edited",
         'Vehicles that can drive it: Truck',
         'Average length: 40.0 m',

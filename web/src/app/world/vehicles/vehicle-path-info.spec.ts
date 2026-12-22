@@ -8,14 +8,14 @@ describe('VehiclePathInfo', () => {
     fixture.componentRef.setInput('path', {
       id: 'main',
       type: 'Universal vehicle path',
-      lines: ['Vehicle path network 1', 'Average length: 40.0 m'],
+      lines: ['Vehicles that can drive it: Truck', 'Average length: 40.0 m'],
     });
     fixture.detectChanges();
     const panel: HTMLElement = fixture.nativeElement;
 
     expect(panel.querySelector('h3')?.textContent).toBe('Universal vehicle path');
     expect([...panel.querySelectorAll('p')].map((line) => line.textContent)).toEqual([
-      'Vehicle path network 1',
+      'Vehicles that can drive it: Truck',
       'Average length: 40.0 m',
     ]);
   });

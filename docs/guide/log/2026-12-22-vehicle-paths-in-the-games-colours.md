@@ -8,6 +8,7 @@ The owner on the running app (PR #413, spec #402): draw the vehicle paths in the
 - **The API answers `condition`** on a path of the map, in place of `intersection` (`MapVehiclePath`). It's worked out on request, so no snapshot needs a new import.
 - **Red, yellow, green and blue** on the map and in 3D (`path-looks.ts`), with their texts in both legends. The hatching is gone. A path on an unused network is dashed, in a faded shade of its colour. A legacy path stays dashed purple.
 - **A clicked path is white** on the map and in 3D, since yellow now means a loose end. A clicked track stays yellow.
+- **"Vehicle path network x of y" is gone** from a path's and a truck station's facts (the owner: the number means nothing to a user). A path on an unused network says that no vehicle stops on it or the paths connected to it (`vehicle-path-facts.ts`).
 
 In the Truck Test World: 149 connected, 37 intersecting, 3 with a loose end, none invalid. Red is covered by unit tests only: no test save has an invalid path.
 
@@ -31,4 +32,5 @@ In the Truck Test World: 149 connected, 37 intersecting, 3 with a loose end, non
 - **Any other path at the node joins an end**, whichever way it runs. A path that only leads into a node where another also arrives counts as connected.
 - **The exact shades** are ours, picked to stand out on the dark map.
 - **The legend no longer says "with the way it runs"**: the arrows say it.
+- **The network count in the legend stays** ("189 vehicle paths … in 26 vehicle path networks, 3 unused"), and so does "Rail network x of y" on a track.
 - **A clicked truck station keeps its yellow outline.**

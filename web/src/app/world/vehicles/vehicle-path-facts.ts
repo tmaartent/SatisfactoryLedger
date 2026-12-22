@@ -4,7 +4,6 @@ import { PathVerdictResponse } from '../../api/models/path-verdict-response';
 import { VehiclePathType } from '../../api/models/vehicle-path-type';
 import { VehicleType } from '../../api/models/vehicle-type';
 import { TooltipText } from '../marks-on-the-map';
-import { PathLooks } from './path-looks';
 
 export interface VehiclePathFacts {
   id: string;
@@ -13,6 +12,7 @@ export interface VehiclePathFacts {
 }
 
 const legacyText = "Legacy path: made from a route recorded before 1.2, so it can't be edited";
+const unusedText = 'No vehicle stops anywhere on this path or the paths connected to it';
 const notJudgedText = 'The game has neither judged nor measured this path';
 
 const typeNames: Record<VehiclePathType, string> = {
@@ -44,20 +44,20 @@ function drivableText(verdicts: PathVerdictResponse[]): string[] {
   return [`Vehicles that can drive it: ${vehicles.join(', ')}`, averageLength(drivable)];
 }
 
-export function vehiclePathFacts(path: MapVehiclePath, looks: PathLooks): VehiclePathFacts {
+export function vehiclePathFacts(path: MapVehiclePath): VehiclePathFacts {
   return {
     id: path.id,
     type: typeNames[path.type],
     lines: [
-      looks.network(path.id),
       ...(path.legacy ? [legacyText] : []),
+      ...(path.unused ? [unusedText] : []),
       ...drivableText(path.verdicts),
     ],
   };
 }
 
-export function vehiclePathText(path: MapVehiclePath, looks: PathLooks): TooltipText {
-  const { type, lines } = vehiclePathFacts(path, looks);
+export function vehiclePathText(path: MapVehiclePath): TooltipText {
+  const { type, lines } = vehiclePathFacts(path);
   return { title: type, status: null, lines };
 }
 
@@ -82,7 +82,6 @@ export const truckStationName = (station: MapTruckStation): string =>
 
 export function truckStationText(
   station: MapTruckStation,
-  looks: PathLooks,
   itemName: (item: string) => string,
 ): TooltipText {
   const vehicles = station.vehicles.map(
@@ -97,7 +96,6 @@ export function truckStationText(
       vehicles.length > 0
         ? `Vehicles that stop here: ${vehicles.join(', ')}`
         : 'No vehicle that drives by itself stops here',
-      looks.network(station.id),
     ],
   };
 }

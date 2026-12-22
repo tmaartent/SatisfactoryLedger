@@ -198,7 +198,6 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(page.locator('.legend')).toContainText('Fuel mark: a vehicle refuels here');
     await clickHalfwayAlong(page, crossing);
     await expect(tooltip(page)).toContainText('Universal vehicle path');
-    await expect(tooltip(page)).toContainText(/Vehicle path network \d+ of \d+/);
     await expect(tooltip(page)).toContainText(/Vehicles that can drive it: .*Truck/);
     await expect(tooltip(page)).toContainText(/Average length: \d+\.\d m/);
     await expect(page.locator('.leaflet-vehicle-paths-pane path.picked-vehicle-path')).toHaveCount(
@@ -221,7 +220,6 @@ test.describe('the vehicle path layer on the world map', () => {
       /Hands out \d+(\.\d+)? Packaged Ionized Fuel a minute/,
     );
     await expect(tooltip(page)).toContainText('Vehicles that stop here: IO');
-    await expect(tooltip(page)).toContainText(/Vehicle path network \d+ of \d+/);
     await expect(stations(page, '.picked')).toHaveCount(1);
     await expect(page.locator('.leaflet-vehicle-paths-pane path.picked-vehicle-path')).toHaveCount(
       0,

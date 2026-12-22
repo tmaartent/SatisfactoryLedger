@@ -208,16 +208,23 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
     expect(drawn('path.vehicle-path')).toHaveLength(4);
   });
 
-  it('tells a paths type, network, legacy mark, the vehicles that can drive it and its length in its tooltip', () => {
+  it('tells a paths type, legacy mark, the vehicles that can drive it and its length in its tooltip', () => {
     const { map, drawn } = onAMap();
 
     expect(tooltipOver(map, drawn('path.vehicle-path.legacy')[0])).toEqual([
       '<b>Universal vehicle path</b>',
-      'Vehicle path network 1 of 3',
       "Legacy path: made from a route recorded before 1.2, so it can't be edited",
       'Vehicles that can drive it: Truck',
       'Average length: 40.0 m',
     ]);
+  });
+
+  it('says so in its tooltip when no vehicle stops on a paths network', () => {
+    const { map, drawn } = onAMap();
+
+    expect(tooltipOver(map, drawn('path.vehicle-path.unused')[0])).toContain(
+      'No vehicle stops anywhere on this path or the paths connected to it',
+    );
   });
 
   it('averages a paths length over the vehicles that can drive it', () => {
@@ -318,7 +325,7 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
     );
   });
 
-  it('tells a truck stations load or unload, form, fuel a minute, vehicles and network in its tooltip', () => {
+  it('tells a truck stations load or unload, form, fuel a minute and vehicles in its tooltip', () => {
     const { map, drawn } = onAMap();
 
     expect(tooltipOver(map, drawn('.truck-station.refuels')[0])).toEqual([
@@ -326,14 +333,12 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
       'Loads · Solid',
       'Hands out 0.0451 Coal a minute',
       'Vehicles that stop here: f1, Fluid truck',
-      'Vehicle path network 1 of 3',
     ]);
     expect(tooltipOver(map, drawn('.truck-station.fluid')[0])).toEqual([
       '<b>Water out</b>',
       'Unloads · Fluid',
       'No vehicle refuels here',
       'No vehicle that drives by itself stops here',
-      'Vehicle path network 1 of 3',
     ]);
   });
 
@@ -379,7 +384,6 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
     const tooltip = tooltipOver(map, drawn('.truck-station')[2]);
 
     expect(tooltip[0]).toBe('<b>Truck station</b>');
-    expect(tooltip).toContain('Vehicle path network 3 of 3, unused: no vehicle stops on it');
     expect(drawn('.truck-station')[2].getAttribute('aria-label')).toBe('Truck station');
   });
 

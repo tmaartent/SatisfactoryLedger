@@ -36,7 +36,6 @@ export interface PathLooks {
   readonly legend: string;
   of(path: string): PathLook;
   station(station: string): StationLook;
-  network(pathOrStation: string): string;
 }
 
 const gameColours: Record<VehiclePathCondition, { used: string; faded: string }> = {
@@ -97,7 +96,6 @@ export function pathLooks(
   stations: readonly MapTruckStation[] = [],
 ): PathLooks {
   const onNetworks = [...paths, ...stations];
-  const byId = new Map(onNetworks.map((piece) => [piece.id, piece]));
   const pathById = new Map(paths.map((path) => [path.id, path]));
   const stationById = new Map(stations.map((station) => [station.id, station]));
   const networks = Math.max(0, ...onNetworks.map((piece) => piece.vehiclePathNetwork + 1));
@@ -153,13 +151,6 @@ export function pathLooks(
         form,
         refuels: station ? refuels(station) : false,
       };
-    },
-    network: (id) => {
-      const piece = byId.get(id);
-      return piece
-        ? `Vehicle path network ${piece.vehiclePathNetwork + 1} of ${networks}` +
-            (piece.unused ? ', unused: no vehicle stops on it' : '')
-        : '';
     },
   };
 }

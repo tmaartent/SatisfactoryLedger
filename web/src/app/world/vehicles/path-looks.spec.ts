@@ -94,13 +94,6 @@ describe('pathLooks: how each vehicle path of the map looks', () => {
     expect(looks.legend).toBe('3 vehicle paths in 2 vehicle path networks, 1 unused');
   });
 
-  it('says which vehicle path network a path is on, and whether it is unused', () => {
-    const looks = pathLooks([path('a'), path('c', { unused: true, vehiclePathNetwork: 1 })]);
-
-    expect(looks.network('a')).toBe('Vehicle path network 1 of 2');
-    expect(looks.network('c')).toBe('Vehicle path network 2 of 2, unused: no vehicle stops on it');
-  });
-
   it('marks a truck station L when it loads and U when it unloads, solid in brown and fluid in blue', () => {
     const looks = pathLooks(
       [path('road')],
@@ -156,17 +149,6 @@ describe('pathLooks: how each vehicle path of the map looks', () => {
 
     expect(looks.legend).toBe(
       '2 vehicle paths and 2 truck stations in 2 vehicle path networks, 1 unused',
-    );
-  });
-
-  it('says which vehicle path network a truck station is on', () => {
-    const looks = pathLooks(
-      [path('a')],
-      [station('built before', { vehiclePathNetwork: 1, unused: true })],
-    );
-
-    expect(looks.network('built before')).toBe(
-      'Vehicle path network 2 of 2, unused: no vehicle stops on it',
     );
   });
 });

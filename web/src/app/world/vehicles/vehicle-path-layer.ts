@@ -123,7 +123,7 @@ export class VehiclePathLayer {
         iconAnchor: [StationSize / 2, StationSize / 2],
       }),
     })
-      .bindTooltip(tooltipOf(truckStationText(station, looks, this.itemName)), {
+      .bindTooltip(tooltipOf(truckStationText(station, this.itemName)), {
         className: TooltipClass,
       })
       .on('click', () => this.pick(station.id))
@@ -193,7 +193,7 @@ export class VehiclePathLayer {
         `vehicle-path ${look.kind}${look.unused ? ' unused' : ''}` +
         `${onRoute ? '' : ' off-route'}`,
     })
-      .bindTooltip(tooltipOf(vehiclePathText(path, looks)), {
+      .bindTooltip(tooltipOf(vehiclePathText(path)), {
         sticky: true,
         className: TooltipClass,
       })

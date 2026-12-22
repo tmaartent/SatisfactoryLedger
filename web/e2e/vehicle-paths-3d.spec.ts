@@ -84,7 +84,6 @@ test.describe('the vehicle paths in the 3D view of an area', () => {
     await page.locator('.stage canvas').click({ position: inside! });
     const info = page.getByRole('region', { name: 'Vehicle path' });
     await expect(info).toBeVisible();
-    await expect(info).toContainText(/Vehicle path network \d+ of \d+/);
     await expect(info).toContainText('Vehicles that can drive it: ');
     await expect(info).toContainText(/Average length: \d+\.\d m/);
     const viewUncovered = !tabLiesOverPage(page);
