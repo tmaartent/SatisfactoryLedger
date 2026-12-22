@@ -29,6 +29,7 @@ public class TraceToolsTests
     [InlineData("trace_upstream", "taken by others", "takenByOthers")]
     [InlineData("trace_downstream", "supplied by others", "suppliedByOthers")]
     [InlineData("trace_downstream", "no drone refuels here", "noDroneRefuels")]
+    [InlineData("trace_downstream", "no vehicle refuels here", "noVehicleRefuels")]
     public async Task Describes_each_cause_by_the_term_its_answer_gives_it_not_by_its_code(string tool, string term, string code)
     {
         await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.Api());
@@ -109,6 +110,16 @@ public class TraceToolsTests
         Assert.Equal("bottleneck", start.GetProperty("causeTerm").GetString());
         JsonElement more = start.GetProperty("moreCapacity");
         Assert.Equal(("Conveyor Belt Mk.4", 1, 300.0), (more.GetProperty("tier").GetString(), more.GetProperty("lines").GetInt32(), more.GetProperty("carriesPerMinute").GetDouble()));
+    }
+
+    [Fact]
+    public async Task Words_a_truck_station_where_no_vehicle_refuels_by_the_vehicles_not_the_drones()
+    {
+        await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.Api());
+
+        JsonElement start = (await server.CallAsync("trace_downstream", new() { ["building"] = "Constructor", ["recipe"] = "Iron Rod" })).GetProperty("starts")[0];
+
+        Assert.Equal("no vehicle refuels here", start.GetProperty("causeTerm").GetString());
     }
 
     [Fact]

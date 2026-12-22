@@ -170,6 +170,16 @@ internal static class PredictableCases
             Packager,
             "Recipe_Fuel_C",
             PackagedFuel),
+        Downstream(
+            "no vehicle refuels here",
+            "A Packager's Packaged Fuel goes to a Truck Station with it in its fuel slot, where no vehicle refuels.",
+            () => new SmallWorld("No vehicle refuels here")
+                .Machine("pack", Packager, "Recipe_Fuel_C").Belt("fuel").TruckStationWithoutVehicles("station", PackagedFuel)
+                .Line("pack", "fuel", "station")
+                .Blocked("pack", PackagedFuel, 0),
+            Packager,
+            "Recipe_Fuel_C",
+            PackagedFuel),
     ];
 
     public static IReadOnlyList<EvalCase> SeveralStarts { get; } =

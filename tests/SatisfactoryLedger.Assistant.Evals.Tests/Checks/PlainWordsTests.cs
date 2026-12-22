@@ -106,7 +106,7 @@ public class PlainWordsTests
         PlainWords words = PlainWords.FromGlossary();
 
         Assert.All(words.Listed, term => Assert.Contains(term, words.Terms));
-        Assert.Equal(15, words.Terms.Count);
+        Assert.Equal(16, words.Terms.Count);
         Assert.All(words.Terms, term => Assert.True(words.For(term).Count > 1, $"\"{term}\" has no In plain words."));
     }
 }

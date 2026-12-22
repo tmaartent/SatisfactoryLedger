@@ -356,5 +356,24 @@ describe('where a shortage starts, as the dialog lists it', () => {
         null,
       ]);
     });
+
+    it('names a truck station where no vehicle refuels as where it starts, without a rate', () => {
+      const idle: TraceStart = {
+        cause: 'noVehicleRefuels',
+        causeTerm: 'no vehicle refuels here',
+        item: 'Battery',
+        perMinute: 0,
+        at: [buildings('Truck Station', ['s1'])],
+        path: [constructors],
+      };
+
+      const row = whereItStarts([idle])[0];
+
+      expect([row.cause, row.atLabel, row.perMinute]).toEqual([
+        'No vehicle refuels here',
+        'At',
+        null,
+      ]);
+    });
   });
 });

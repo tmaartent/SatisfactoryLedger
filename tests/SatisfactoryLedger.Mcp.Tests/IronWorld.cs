@@ -95,6 +95,27 @@ internal static class IronWorld
                 },
             },
         });
+        api.Answer($"/api/v1/world/snapshots/{Newest}/traces/blockage?building=Build_ConstructorMk1_C&recipe=Recipe_IronRod_C", new
+        {
+            building = "Build_ConstructorMk1_C",
+            recipe = "Recipe_IronRod_C",
+            machines = 1,
+            traced = 1,
+            starts = new[]
+            {
+                new
+                {
+                    cause = "noVehicleRefuels",
+                    item = "Desc_IronRod_C",
+                    at = new[] { Group("Build_TruckStation_C", null, 1, 0, "truck-station-1") },
+                    path = new[] { new { machines = new[] { Group("Build_ConstructorMk1_C", "Recipe_IronRod_C", 1, 0, "m-9") }, item = "Desc_IronRod_C", perMinute = 15.0 } },
+                    perMinute = 0.0,
+                    others = Array.Empty<object>(),
+                    shortOf = new Dictionary<string, double>(),
+                    moreCapacity = (object?)null,
+                },
+            },
+        });
         api.Answer($"/api/v1/world/snapshots/{Newest}/traces/blockage?building=Build_ConstructorMk1_C&recipe=Recipe_IronPlate_C", new
         {
             building = "Build_ConstructorMk1_C",

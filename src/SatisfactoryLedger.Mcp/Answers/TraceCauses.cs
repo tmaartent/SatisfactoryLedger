@@ -16,6 +16,7 @@ internal static class TraceCauses
     public const string StorageFull = "storage full";
     public const string NowhereToGo = "nowhere to go";
     public const string NoDroneRefuelsHere = "no drone refuels here";
+    public const string NoVehicleRefuelsHere = "no vehicle refuels here";
     public const string Unclear = "unclear";
 
     private static readonly Dictionary<string, string> Terms = new(StringComparer.Ordinal)
@@ -34,6 +35,7 @@ internal static class TraceCauses
         ["storageFull"] = StorageFull,
         ["nowhereToGo"] = NowhereToGo,
         ["noDroneRefuels"] = NoDroneRefuelsHere,
+        ["noVehicleRefuels"] = NoVehicleRefuelsHere,
         ["unclear"] = Unclear,
     };
 

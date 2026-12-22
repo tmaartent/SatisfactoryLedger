@@ -5396,6 +5396,7 @@
           "storageFull",
           "nowhereToGo",
           "noDroneRefuels",
+          "noVehicleRefuels",
           "unclear"
         ]
       },

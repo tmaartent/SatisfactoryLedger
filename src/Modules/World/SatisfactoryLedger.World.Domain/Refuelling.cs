@@ -14,7 +14,7 @@ public static class Refuelling
         ArgumentNullException.ThrowIfNull(drones);
         ArgumentNullException.ThrowIfNull(fuelInSlot);
 
-        Dictionary<BuildableId, FuelBurn> burns = fuelInSlot.Keys.ToDictionary(port => port, FuelBurn (_) => new FuelBurn.NoOneRefuels());
+        Dictionary<BuildableId, FuelBurn> burns = fuelInSlot.Keys.ToDictionary(port => port, FuelBurn (_) => new FuelBurn.NoOneRefuels.NoDroneRefuels());
         foreach (Drone drone in drones)
         {
             BuildableId? port = fuelInSlot.ContainsKey(drone.Home) ? drone.Home
@@ -69,7 +69,7 @@ public static class Refuelling
 
         List<StationRecord> refuelling = [.. counted.OfType<StationRecord>().Where(record => record.EverRefuelled)];
         return refuelling.Count == 0
-            ? new FuelBurn.NoOneRefuels()
+            ? new FuelBurn.NoOneRefuels.NoVehicleRefuels()
             : new FuelBurn.Known(refuelling.Select(record => record.FuelPerDock > 0 ? Rate.FromRecipe(record.FuelPerDock, record.SecondsBetweenDocks) : Rate.Zero).Aggregate((sum, rate) => sum + rate));
     }
 }
