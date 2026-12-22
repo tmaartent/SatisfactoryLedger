@@ -52,6 +52,7 @@ const world: WorldMapResponse = {
   logistics: [],
   footprints: [],
   rails: { tracks: [], signals: [], stations: [], bufferStops: [] },
+  vehiclePaths: [],
   conveyors: [belt],
 };
 

@@ -1,0 +1,141 @@
+using SatisfactoryLedger.World.Domain.VehiclePaths;
+
+using SatisfactorySaveNet;
+using SatisfactorySaveNet.Abstracts.Model;
+using SatisfactorySaveNet.Abstracts.Model.Properties;
+
+using static SatisfactoryLedger.World.SaveFile.Tests.HandBuiltSave;
+using static SatisfactoryLedger.World.SaveFile.Tests.TestWorldSave;
+
+namespace SatisfactoryLedger.World.SaveFile.Tests;
+
+public class SavedVehiclePathsTests
+{
+    private static SavedVehiclePaths Saved => TruckTestWorldSave.VehiclePaths;
+
+    private static VehiclePath PathNamed(string name) => Assert.Single(Saved.Paths, path => path.Id == Id(name));
+
+    [Fact]
+    public void The_Truck_Test_World_holds_its_vehicle_paths_over_the_five_types()
+    {
+        Dictionary<VehiclePathType, int> perType = Saved.Paths.GroupBy(path => path.Type).ToDictionary(group => group.Key, group => group.Count());
+
+        Assert.Equal(
+            new Dictionary<VehiclePathType, int>
+            {
+                [VehiclePathType.Universal] = 167,
+                [VehiclePathType.Truck] = 6,
+                [VehiclePathType.Tractor] = 6,
+                [VehiclePathType.Explorer] = 6,
+                [VehiclePathType.FactoryCart] = 4,
+            },
+            perType);
+    }
+
+    [Fact]
+    public void A_vehicle_path_runs_from_its_start_node_to_its_end_node()
+    {
+        VehiclePath path = PathNamed("Build_VehiclePath_Universal_C_2147379832");
+
+        Assert.Equal((Id("Build_VehiclePathNode_Default_C_2147380152"), Id("Build_VehiclePathNode_Default_C_2147379831")), (path.Start, path.End));
+    }
+
+    [Fact]
+    public void A_vehicle_path_carries_the_games_verdict_and_virtual_length_per_vehicle_type()
+    {
+        VehiclePath path = PathNamed("Build_VehiclePath_Universal_C_2147379832");
+
+        Assert.Equal(
+            [("Tractor", "Valid", 64.08), ("Truck", "Valid", 64.00), ("Explorer", "Valid", 64.03)],
+            path.Verdicts.Select(verdict => (verdict.For.ToString(), verdict.Verdict, Math.Round(verdict.VirtualLengthMetres, 2))));
+    }
+
+    [Fact]
+    public void A_factory_cart_path_is_judged_for_the_factory_cart_only()
+    {
+        Assert.All(
+            Saved.Paths.Where(path => path.Type == VehiclePathType.FactoryCart),
+            path => Assert.Equal([VehicleType.FactoryCart], path.Verdicts.Select(verdict => verdict.For)));
+    }
+
+    [Fact]
+    public void A_vehicle_paths_curve_is_in_metres_in_the_world()
+    {
+        VehiclePath path = PathNamed("Build_VehiclePath_Universal_C_2147379832");
+
+        Assert.Equal(64.0, Math.Round(path.Curve[0].Location.DistanceTo(path.Curve[^1].Location), 2));
+    }
+
+    [Fact]
+    public void A_vehicle_path_knows_which_of_its_blocks_overlap_another_paths()
+    {
+        VehiclePath path = PathNamed("Build_VehiclePath_Universal_C_2147103200");
+
+        Assert.Equal([new BlockOverlap(0, new PathBlock(Id("Build_VehiclePath_Universal_C_2147098217"), 0))], path.Overlaps);
+    }
+
+    [Fact]
+    public void No_path_of_the_Truck_Test_World_is_legacy()
+    {
+        Assert.DoesNotContain(Saved.Paths, path => path.Legacy);
+    }
+
+    [Fact]
+    public void A_path_the_game_made_from_a_route_recorded_before_1_2_is_legacy()
+    {
+        VehiclePath path = Assert.Single(VehiclePathsFromSave.Of(SavedObjects([VehiclePathActor("Build_VehiclePath_Universal_C_1", legacy: true)])).Paths);
+
+        Assert.True(path.Legacy);
+    }
+
+    [Fact]
+    public void The_vehicles_that_drive_by_themselves_are_read_and_those_driven_by_hand_left_out()
+    {
+        Dictionary<VehicleType, int> perType = Saved.Vehicles.GroupBy(vehicle => vehicle.Type).ToDictionary(group => group.Key, group => group.Count());
+
+        Assert.Equal(
+            new Dictionary<VehicleType, int>
+            {
+                [VehicleType.Truck] = 22,
+                [VehicleType.FluidTruck] = 2,
+                [VehicleType.Tractor] = 1,
+                [VehicleType.Explorer] = 2,
+                [VehicleType.FactoryCart] = 1,
+            },
+            perType);
+        Assert.DoesNotContain(Saved.Vehicles, vehicle => vehicle.Name is "E2 WRONG TRUCK" or "E4 WRONG");
+    }
+
+    [Fact]
+    public void A_vehicles_stops_are_the_path_nodes_it_docks_at()
+    {
+        Vehicle r1 = Assert.Single(Saved.Vehicles, vehicle => vehicle.Name == "R1");
+
+        Assert.Equal(2, r1.Stops.Count);
+        Assert.All(r1.Stops, stop => Assert.Contains(Saved.Paths, path => path.End == stop));
+    }
+
+    [Fact]
+    public void The_fork_knows_the_fluid_truck_as_a_vehicle()
+    {
+        Assert.True(KnownConstants.IsVehicle("/Game/FactoryGame/Buildable/Vehicle/Truck/BP_FluidTruck.BP_FluidTruck_C"));
+    }
+
+    [Fact]
+    public void The_older_test_worlds_hold_no_vehicle_paths()
+    {
+        Assert.Equal((0, 0), (Save.VehiclePaths.Paths.Count, PipeTestWorldSave.VehiclePaths.Paths.Count));
+    }
+
+    private static ActorObject VehiclePathActor(string name, bool legacy) => new()
+    {
+        TypePath = "/Game/FactoryGame/Buildable/Vehicle/VehiclePath/Build_VehiclePath_Universal.Build_VehiclePath_Universal_C",
+        ObjectReference = Reference(LevelPath + name),
+        Properties =
+        [
+            new ObjectProperty { Name = "mStartNode", Value = Reference(LevelPath + "Build_VehiclePathNode_Default_C_1") },
+            new ObjectProperty { Name = "mEndNode", Value = Reference(LevelPath + "Build_VehiclePathNode_Default_C_2") },
+            new BoolProperty { Name = "mIsLegacyPath", Value = (sbyte)(legacy ? 1 : 0) },
+        ],
+    };
+}

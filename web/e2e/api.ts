@@ -8,6 +8,8 @@ export const pipes = recorded.pipes;
 
 export const rails = recorded.rails;
 
+export const trucks = recorded.trucks;
+
 export const factory = recorded.factory;
 
 const answers: Record<string, { status: number; body: unknown }> = recorded.answers;

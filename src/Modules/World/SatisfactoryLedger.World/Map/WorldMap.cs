@@ -44,7 +44,8 @@ internal static class WorldMap
             [.. Having(BuildableDocumentRole.Logistics).Where(logistics => logistics.Curve is not { Count: > 0 }).Select(buildable => Building(buildable))],
             [.. Having(BuildableDocumentRole.Consumer).Select(buildable => Building(buildable))],
             snapshot.Footprints ?? [],
-            MapRails.From(RailShapes.Of(snapshot.Rails)));
+            MapRails.From(RailShapes.Of(snapshot.Rails)),
+            VehiclePathShapesToMap.From(VehiclePathShapes.Of(snapshot.VehiclePaths)));
     }
 
     private static MapBuilding Building(BuildableDocument buildable) =>

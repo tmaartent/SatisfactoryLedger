@@ -157,7 +157,7 @@ public class SnapshotDocumentTests
 
         SnapshotDocument read = SnapshotDocument.FromJson(version14.ToJson());
 
-        Assert.Equal(17, read.Version);
+        Assert.Equal(18, read.Version);
         Assert.All(WorldMap.For(read, PipeTestWorld.ResultOf(read)).Conveyors, conveyor => Assert.Null(conveyor.HeadLift));
     }
 
@@ -180,7 +180,7 @@ public class SnapshotDocumentTests
 
         SnapshotDocument read = SnapshotDocument.FromJson(version15.ToJson());
 
-        Assert.Equal(17, read.Version);
+        Assert.Equal(18, read.Version);
         Assert.All(read.Buildables, buildable => Assert.Null(buildable.HasPowerConnection));
     }
 
@@ -195,7 +195,7 @@ public class SnapshotDocumentTests
 
         SnapshotDocument read = SnapshotDocument.FromJson(version13.ToJson());
 
-        Assert.Equal(17, read.Version);
+        Assert.Equal(18, read.Version);
         Assert.All(read.Buildables, buildable => Assert.Null(buildable.LooseEnds));
     }
 
@@ -244,7 +244,7 @@ public class SnapshotDocumentTests
 
         SnapshotDocument read = SnapshotDocument.FromJson(withoutContents.ToJson());
 
-        Assert.Equal(17, read.Version);
+        Assert.Equal(18, read.Version);
         Assert.All(read.Buildables, buildable => Assert.Null(buildable.Contents));
     }
 
@@ -296,7 +296,7 @@ public class SnapshotDocumentTests
 
         SnapshotDocument read = SnapshotDocument.FromJson(version12);
 
-        Assert.Equal(17, read.Version);
+        Assert.Equal(18, read.Version);
         Assert.Empty((read with { PipeLinks = null }).PipeNeighbours());
     }
 
@@ -306,7 +306,7 @@ public class SnapshotDocumentTests
     {
         string version11 = TestWorldSnapshot.Document.ToJson().Replace($"\"version\":{SnapshotDocument.CurrentVersion}", "\"version\":11", StringComparison.Ordinal);
 
-        Assert.Equal(17, SnapshotDocument.FromJson(version11).Version);
+        Assert.Equal(18, SnapshotDocument.FromJson(version11).Version);
     }
 
     [Fact]
@@ -314,7 +314,7 @@ public class SnapshotDocumentTests
     {
         string version10 = TestWorldSnapshot.Document.ToJson().Replace($"\"version\":{SnapshotDocument.CurrentVersion}", "\"version\":10", StringComparison.Ordinal);
 
-        Assert.Equal(17, SnapshotDocument.FromJson(version10).Version);
+        Assert.Equal(18, SnapshotDocument.FromJson(version10).Version);
     }
 
     [Fact]
@@ -322,7 +322,7 @@ public class SnapshotDocumentTests
     {
         string version9 = TestWorldSnapshot.Document.ToJson().Replace($"\"version\":{SnapshotDocument.CurrentVersion}", "\"version\":9", StringComparison.Ordinal);
 
-        Assert.Equal(17, SnapshotDocument.FromJson(version9).Version);
+        Assert.Equal(18, SnapshotDocument.FromJson(version9).Version);
     }
 
     [Fact]
@@ -336,14 +336,14 @@ public class SnapshotDocumentTests
 
         SnapshotDocument read = SnapshotDocument.FromJson(withoutCurves.ToJson());
 
-        Assert.Equal(17, read.Version);
+        Assert.Equal(18, read.Version);
         Assert.All(read.Buildables, buildable => Assert.Null(buildable.Curve));
     }
 
     [Fact]
     public void A_snapshot_document_says_which_version_of_the_format_it_is()
     {
-        Assert.Equal(17, Stored().Version);
+        Assert.Equal(18, Stored().Version);
     }
 
     [Fact]
@@ -364,7 +364,7 @@ public class SnapshotDocumentTests
         SnapshotDocument read = SnapshotDocument.FromJson(stored);
         string? after = System.Text.Json.Nodes.JsonNode.Parse(read.ToJson())!["rails"]?.ToJsonString();
 
-        Assert.Equal(17, read.Version);
+        Assert.Equal(18, read.Version);
         Assert.NotNull(before);
         Assert.Equal(before, after);
     }
@@ -376,7 +376,7 @@ public class SnapshotDocumentTests
 
         SnapshotDocument read = SnapshotDocument.FromJson(version16.ToJson());
 
-        Assert.Equal(17, read.Version);
+        Assert.Equal(18, read.Version);
         Assert.Null(read.Rails);
     }
 
@@ -477,7 +477,7 @@ public class SnapshotDocumentTests
     {
         string version2 = TestWorldSnapshot.Document.ToJson().Replace($"\"version\":{SnapshotDocument.CurrentVersion}", "\"version\":2", StringComparison.Ordinal);
 
-        Assert.Equal(17, SnapshotDocument.FromJson(version2).Version);
+        Assert.Equal(18, SnapshotDocument.FromJson(version2).Version);
     }
 
     [Fact]
@@ -485,7 +485,7 @@ public class SnapshotDocumentTests
     {
         string version7 = TestWorldSnapshot.Document.ToJson().Replace($"\"version\":{SnapshotDocument.CurrentVersion}", "\"version\":7", StringComparison.Ordinal);
 
-        Assert.Equal(17, SnapshotDocument.FromJson(version7).Version);
+        Assert.Equal(18, SnapshotDocument.FromJson(version7).Version);
     }
 
     [Fact]
@@ -493,7 +493,7 @@ public class SnapshotDocumentTests
     {
         string version8 = TestWorldSnapshot.Document.ToJson().Replace($"\"version\":{SnapshotDocument.CurrentVersion}", "\"version\":8", StringComparison.Ordinal);
 
-        Assert.Equal(17, SnapshotDocument.FromJson(version8).Version);
+        Assert.Equal(18, SnapshotDocument.FromJson(version8).Version);
     }
 
     [Fact]
