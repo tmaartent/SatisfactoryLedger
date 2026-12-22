@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 import { TrackCurvePoint } from '../../api/models/track-curve-point';
 import { sampleCurve3d, toScene } from './area-model';
@@ -50,6 +51,22 @@ export function ribbon(
   const positions: number[] = [];
   stripPositions(points, width, lift, positions);
   return geometryOf(positions);
+}
+
+const RouteWidth = 1.5;
+const RouteLift = 1.2;
+const RouteRenderOrder = 11;
+
+export function routeRibbon(
+  lines: readonly (readonly THREE.Vector3[])[],
+  material: THREE.Material,
+): THREE.Mesh {
+  const mesh = new THREE.Mesh(
+    mergeGeometries(lines.map((points) => ribbon(points, RouteWidth, RouteLift))),
+    material,
+  );
+  mesh.renderOrder = RouteRenderOrder;
+  return mesh;
 }
 
 export function dashesAlong(

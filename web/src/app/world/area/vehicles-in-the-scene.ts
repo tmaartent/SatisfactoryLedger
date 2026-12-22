@@ -14,7 +14,7 @@ import { disposeGeometry, Press, Stage } from '../stage/stage';
 import { Area, curveInArea, middleOf, UnconnectedToFactoryOpacity } from './area-model';
 import { pieceAt, pieceStarts } from './merged-pieces';
 import { curveInCentimetres } from './rails-in-area';
-import { curvePoints, dashedRibbon, ribbon } from './ribbon';
+import { curvePoints, dashedRibbon, ribbon, routeRibbon } from './ribbon';
 
 export interface VehiclePathHit {
   metresFromCamera: number;
@@ -52,9 +52,6 @@ const IntersectionMarkLift = 0.12;
 const IntersectionHatch = { dash: 0.6, gap: 0.9, colour: '#111111' };
 const Dashes = { dash: 4, gap: 3 };
 const PlainPathKeyText = 'Vehicle path';
-const RouteWidth = 1.5;
-const RouteLift = 1.2;
-const RouteRenderOrder = 11;
 
 export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
   const paths = computed(() => view.shapes()?.vehiclePaths ?? []);
@@ -226,16 +223,13 @@ class RouteDrawing {
     this.group.clear();
     const onRoute = route ? paths.filter((path) => route.paths.has(path.id)) : [];
     if (!route || onRoute.length === 0) return null;
-    const mesh = new THREE.Mesh(
-      mergeGeometries(
-        onRoute.map((path) => ribbon(curvePoints(path.curve, middle), RouteWidth, RouteLift)),
-      ),
+    const mesh = routeRibbon(
+      onRoute.map((path) => curvePoints(path.curve, middle)),
       this.material(route.colour),
     );
     Object.assign(mesh, {
       name: 'vehicle-route',
       userData: { vehicle: route.name, paths: onRoute.map((path) => path.id) },
-      renderOrder: RouteRenderOrder,
     });
     this.group.add(mesh);
     this.group.updateMatrixWorld(true);

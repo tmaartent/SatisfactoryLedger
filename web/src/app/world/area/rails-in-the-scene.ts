@@ -46,7 +46,7 @@ import {
 import { boxGeometry } from './box-geometry';
 import { pieceAt, pieceStarts } from './merged-pieces';
 import { railsInArea, trainsInArea } from './rails-in-area';
-import { curvePoints, ribbon } from './ribbon';
+import { curvePoints, ribbon, routeRibbon } from './ribbon';
 
 export interface RailKey {
   tracks: { colour: string; text: string };
@@ -120,9 +120,6 @@ const PickedTrackLift = 0.3;
 const PickedSignalRadius = 1.2;
 const PickedRingRadius = 6;
 const PickedRingLift = 0.5;
-const RouteWidth = 1.5;
-const RouteLift = 1.2;
-const RouteRenderOrder = 11;
 const CarWidth = 2.8;
 const CarLift = 1.6;
 const CarRenderOrder = 12;
@@ -443,16 +440,13 @@ class RailDrawing {
     for (const route of risk.routes) {
       const onRoute = route.tracks.flatMap((id) => byId.get(id) ?? []);
       if (onRoute.length === 0) continue;
-      const mesh = new THREE.Mesh(
-        mergeGeometries(
-          onRoute.map((track) => ribbon(pointsOf(track, middle), RouteWidth, RouteLift)),
-        ),
+      const mesh = routeRibbon(
+        onRoute.map((track) => pointsOf(track, middle)),
         this.basic(route.colour),
       );
       Object.assign(mesh, {
         name: 'train-route',
         userData: { train: route.train, tracks: route.tracks },
-        renderOrder: RouteRenderOrder,
       });
       this.lit.add(mesh);
     }
