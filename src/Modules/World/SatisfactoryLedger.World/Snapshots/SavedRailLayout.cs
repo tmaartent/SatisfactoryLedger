@@ -8,13 +8,15 @@ namespace SatisfactoryLedger.World.Snapshots;
 
 internal static class SavedRailLayout
 {
+    private const int DecimalsOfACentimetreFraction = 2;
+
     public static Wire.RailLayoutDocument From(SavedRails rails)
     {
         ArgumentNullException.ThrowIfNull(rails);
         return new(
             [.. rails.Tracks.Select(track => new Wire.TrackDocument(track.Id.Id, [.. track.Curve.Select(CurvePointOf)]))],
             [.. rails.Joins.Select(join => new Wire.TrackJoinDocument(EndOf(join.A), EndOf(join.B)))],
-            [.. rails.Signals.Select(signal => new Wire.SignalDocument(signal.Id.Id, signal.Kind.As<Wire.SignalKind>(), [.. signal.Guarded.Select(EndOf)], [.. signal.Observed.Select(EndOf)], signal.IsTwoWay, Centimetres(signal.StandsAt)))],
+            [.. rails.Signals.Select(signal => new Wire.SignalDocument(signal.Id.Id, signal.Kind.As<Wire.SignalKind>(), [.. signal.Guarded.Select(EndOf)], [.. signal.Observed.Select(EndOf)], signal.IsTwoWay, signal.StandsAt is { } at ? Centimetres(at) : null))],
             [
                 .. rails.Stations.Select(station => new Wire.TrainStationDocument(
                     station.Id.Id,
@@ -43,8 +45,10 @@ internal static class SavedRailLayout
     private static Wire.PositionDocument Direction(PointInMetres direction) => new(direction.X, direction.Y, direction.Z);
 
     private static Wire.PositionDocument Rounded(SavedPosition position) =>
-        new(Math.Round(position.X, 2), Math.Round(position.Y, 2), Math.Round(position.Z, 2));
+        new(Math.Round(position.X, DecimalsOfACentimetreFraction), Math.Round(position.Y, DecimalsOfACentimetreFraction), Math.Round(position.Z, DecimalsOfACentimetreFraction));
 
-    private static Wire.PositionDocument? Centimetres(PointInMetres? at) =>
-        at is null ? null : new Wire.PositionDocument(Math.Round(at.X * 100, 2), Math.Round(at.Y * 100, 2), Math.Round(at.Z * 100, 2));
+    internal static Wire.PositionDocument Centimetres(PointInMetres point) => new(
+        Math.Round(point.X * PointInMetres.CentimetresPerMetre, DecimalsOfACentimetreFraction),
+        Math.Round(point.Y * PointInMetres.CentimetresPerMetre, DecimalsOfACentimetreFraction),
+        Math.Round(point.Z * PointInMetres.CentimetresPerMetre, DecimalsOfACentimetreFraction));
 }

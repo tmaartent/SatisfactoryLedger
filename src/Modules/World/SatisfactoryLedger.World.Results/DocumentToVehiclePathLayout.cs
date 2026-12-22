@@ -1,7 +1,6 @@
 using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.Domain.VehiclePaths;
 
-using Rails = SatisfactoryLedger.World.Domain.Rails;
 using Wire = SatisfactoryLedger.World.Contracts.VehiclePaths;
 
 namespace SatisfactoryLedger.World.Results;
@@ -21,7 +20,7 @@ public static class DocumentToVehiclePathLayout
                 [.. path.Verdicts.Select(verdict => new PathVerdict(verdict.For.As<VehicleType>(), verdict.Verdict, verdict.VirtualLengthMetres))],
                 [.. path.Overlaps.Select(overlap => new BlockOverlap(overlap.Block, new PathBlock(BuildableId.Of(overlap.With), overlap.WithBlock)))],
                 path.Legacy,
-                [.. path.Curve.Select(point => new Rails.CurvePoint(Metres(point.Location), Metres(point.ArriveTangent), Metres(point.LeaveTangent)))])),
+                [.. path.Curve.Select(DocumentToLayout.CurvePointOf)])),
         ],
         [
             .. document.Stations.Select(station => new TruckStation(
@@ -30,7 +29,7 @@ public static class DocumentToVehiclePathLayout
                 BuildableId.Of(station.DockingNode),
                 station.Unloads,
                 station.Fluid,
-                Metres(station.Place))
+                DocumentToLayout.Metres(station.Place))
             {
                 Records = [.. (station.Records ?? []).Select(record => new StationRecord(BuildableId.Of(record.Vehicle), record.FuelPerDock, record.SecondsBetweenDocks, record.EverRefuelled))],
             }),
@@ -47,9 +46,4 @@ public static class DocumentToVehiclePathLayout
             }),
         ]);
     }
-
-    private static Rails.PointInMetres Metres(Contracts.Rails.PositionDocument position) => new(
-        position.X / Rails.PointInMetres.CentimetresPerMetre,
-        position.Y / Rails.PointInMetres.CentimetresPerMetre,
-        position.Z / Rails.PointInMetres.CentimetresPerMetre);
 }

@@ -11,8 +11,6 @@ internal static class SavedVehiclePathLayout
 {
     private const int DecimalsOfAFloatInMetres = 5;
 
-    private const int DecimalsOfACentimetreFraction = 2;
-
     private const int DecimalsOfARecord = 12;
 
     public static Wire.VehiclePathLayoutDocument From(SavedVehiclePaths saved)
@@ -30,7 +28,7 @@ internal static class SavedVehiclePathLayout
                     path.Legacy,
                     [
                         .. path.Curve.Select(point => new RailWire.CurvePointDocument(
-                            Centimetres(point.Location), Centimetres(point.ArriveTangent), Centimetres(point.LeaveTangent))),
+                            SavedRailLayout.Centimetres(point.Location), SavedRailLayout.Centimetres(point.ArriveTangent), SavedRailLayout.Centimetres(point.LeaveTangent))),
                     ])),
             ],
             [
@@ -40,7 +38,7 @@ internal static class SavedVehiclePathLayout
                     station.DockingNode.Id,
                     station.Unloads,
                     station.Fluid,
-                    Centimetres(station.Place),
+                    SavedRailLayout.Centimetres(station.Place),
                     [
                         .. station.Records.Select(record => new Wire.StationRecordDocument(
                             record.Vehicle.Id,
@@ -54,9 +52,4 @@ internal static class SavedVehiclePathLayout
                     vehicle.Id.Id, vehicle.Type.As<Wire.VehicleType>(), vehicle.Name, [.. vehicle.Stops.Select(stop => stop.Id)], vehicle.Error, vehicle.Fuel?.Id)),
             ]);
     }
-
-    private static RailWire.PositionDocument Centimetres(Domain.Rails.PointInMetres point) => new(
-        Math.Round(point.X * Domain.Rails.PointInMetres.CentimetresPerMetre, DecimalsOfACentimetreFraction),
-        Math.Round(point.Y * Domain.Rails.PointInMetres.CentimetresPerMetre, DecimalsOfACentimetreFraction),
-        Math.Round(point.Z * Domain.Rails.PointInMetres.CentimetresPerMetre, DecimalsOfACentimetreFraction));
 }
