@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import * as L from 'leaflet';
 
+import { MapTruckStation } from '../../api/models/map-truck-station';
 import { MapVehiclePath } from '../../api/models/map-vehicle-path';
 import { removeMapWorkingAroundLeafletZoomTimer } from '../map/leaflet-zoom-timer-workaround';
 import { vehiclesOnTheMap } from './vehicles-on-the-map';
@@ -62,8 +63,25 @@ const aRoad = [
   path('half-built', 100, 140, { unused: true, vehiclePathNetwork: 1 }),
 ];
 
-function onAMap(paths: MapVehiclePath[] = aRoad) {
-  const shapes = signal(paths);
+const station = (id: string, x: number, marks: Partial<MapTruckStation> = {}): MapTruckStation => ({
+  id,
+  name: id,
+  place: { x, y: 0, z: 0 },
+  unloads: false,
+  fluid: false,
+  vehiclePathNetwork: 0,
+  unused: false,
+  ...marks,
+});
+
+const itsStations = [
+  station('Ore in', 0),
+  station('Water out', 50, { unloads: true, fluid: true }),
+  station('', 200, { vehiclePathNetwork: 2, unused: true }),
+];
+
+function onAMap(paths: MapVehiclePath[] = aRoad, stations: MapTruckStation[] = itsStations) {
+  const shapes = signal({ vehiclePaths: paths, truckStations: stations });
   let infoShown = 0;
   const onTheMap = TestBed.runInInjectionContext(() => vehiclesOnTheMap(shapes, () => infoShown++));
   const map = mapOnPage();
@@ -110,7 +128,7 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
   });
 
   it('holds paths only when the snapshot has some, and draws none for a snapshot without them', () => {
-    const { onTheMap, drawn } = onAMap([]);
+    const { onTheMap, drawn } = onAMap([], []);
 
     expect(onTheMap.holdsPaths()).toBe(false);
     expect(drawn('path')).toHaveLength(0);
@@ -138,7 +156,7 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
     expect(onTheMap.picked()).toEqual({
       id: 'old',
       type: 'Universal vehicle path',
-      network: 'Vehicle path network 1 of 2',
+      network: 'Vehicle path network 1 of 3',
       legacy: true,
       verdicts: [
         { vehicle: 'Truck', verdict: 'can drive it', virtualLength: '40.00 m' },
@@ -168,5 +186,80 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
     onTheMap.letGo();
 
     expect(onTheMap.picked()).toBeNull();
+  });
+
+  it('marks each truck station L when it loads and U when it unloads, solid and fluid by colour', () => {
+    const { drawn } = onAMap();
+
+    const markers = [...drawn('.truck-station')];
+    expect(markers.map((marker) => marker.textContent)).toEqual(['L', 'U', 'L']);
+    expect(drawn('.truck-station.solid')).toHaveLength(2);
+    expect(drawn('.truck-station.fluid')).toHaveLength(1);
+    expect(drawn('.truck-station.fluid')[0].getAttribute('style')).toContain('#4fc3f7');
+    expect(drawn('.truck-station.solid')[0].getAttribute('style')).toContain('#8d6e63');
+  });
+
+  it('hides the truck stations with the vehicle path layer', () => {
+    const { onTheMap, drawn } = onAMap();
+
+    onTheMap.shown.set(false);
+    TestBed.tick();
+
+    expect(drawn('.truck-station')).toHaveLength(0);
+  });
+
+  it('holds the layer for a snapshot whose truck stations join no path', () => {
+    const { onTheMap, drawn } = onAMap([], itsStations);
+
+    expect(onTheMap.holdsPaths()).toBe(true);
+    expect(drawn('.truck-station')).toHaveLength(3);
+  });
+
+  it('shows a clicked truck station in the Info panel with its name, load or unload, form and network', () => {
+    const { onTheMap, drawn, infoShown } = onAMap();
+
+    click(drawn('.truck-station.fluid')[0]);
+    TestBed.tick();
+
+    expect(infoShown()).toBe(1);
+    expect(onTheMap.picked()).toBeNull();
+    expect(onTheMap.pickedStation()).toEqual({
+      id: 'Water out',
+      name: 'Water out',
+      does: 'Unloads',
+      form: 'Fluid',
+      network: 'Vehicle path network 1 of 3',
+    });
+    expect(drawn('.truck-station.picked')).toHaveLength(1);
+  });
+
+  it('names a truck station never renamed in the game after its kind', () => {
+    const { onTheMap, drawn } = onAMap();
+
+    click(drawn('.truck-station')[2]);
+    TestBed.tick();
+
+    expect(onTheMap.pickedStation()).toEqual(
+      expect.objectContaining({
+        name: 'Truck station',
+        network: 'Vehicle path network 3 of 3, unused: no vehicle stops on it',
+      }),
+    );
+  });
+
+  it('lets go of the clicked truck station when a path is clicked, and when asked', () => {
+    const { onTheMap, drawn } = onAMap();
+    click(drawn('.truck-station')[0]);
+    TestBed.tick();
+
+    click(drawn('path.vehicle-path.path')[0]);
+    TestBed.tick();
+    expect(onTheMap.pickedStation()).toBeNull();
+    expect(onTheMap.picked()?.id).toBe('there');
+
+    click(drawn('.truck-station')[0]);
+    TestBed.tick();
+    onTheMap.letGo();
+    expect(onTheMap.pickedStation()).toBeNull();
   });
 });

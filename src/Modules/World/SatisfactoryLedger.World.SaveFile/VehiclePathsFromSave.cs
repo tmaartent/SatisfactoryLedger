@@ -30,7 +30,31 @@ internal static class VehiclePathsFromSave
             .Where(node => node.Guid is not null)
             .GroupBy(node => node.Guid!, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.First().Node, StringComparer.Ordinal);
-        return new SavedVehiclePaths(paths, VehiclesOf(byPath, nodeByGuid));
+        return new SavedVehiclePaths(paths, StationsOf(byPath), VehiclesOf(byPath, nodeByGuid));
+    }
+
+    private static List<TruckStation> StationsOf(Dictionary<string, ComponentObject> byPath)
+    {
+        Dictionary<string, string> nameOf = byPath.Values
+            .Where(saved => VehiclePathClasses.IsStationIdentifier(ShortName(saved.TypePath)))
+            .Select(identifier => (Station: ObjectPath(identifier, "mStation"), Name: NameOf(identifier, "mStationName")))
+            .Where(identifier => identifier.Station is not null)
+            .GroupBy(identifier => identifier.Station!, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.First().Name, StringComparer.Ordinal);
+        return
+        [
+            .. byPath.Values.OfType<ActorObject>()
+                .Select(actor => (Actor: actor, Fluid: VehiclePathClasses.IsFluidStation(ShortName(actor.TypePath))))
+                .Where(station => station.Fluid is not null && ObjectPath(station.Actor, "mDockingPathNode") is not null)
+                .Select(station => new TruckStation(
+                    BuildableId.Of(station.Actor.ObjectReference.PathName),
+                    nameOf.GetValueOrDefault(station.Actor.ObjectReference.PathName, ""),
+                    BuildableId.Of(ObjectPath(station.Actor, "mDockingPathNode")!),
+                    station.Actor.Properties.OfType<BoolProperty>().Any(property => property.Name == "mIsInLoadMode" && property.Value == 0),
+                    station.Fluid!.Value,
+                    Metres(new SavedPosition(station.Actor.Position.X, station.Actor.Position.Y, station.Actor.Position.Z))))
+                .OrderBy(station => station.Id.Id, StringComparer.Ordinal),
+        ];
     }
 
     private static VehiclePath PathOf(ActorObject actor, VehiclePathType type) => new(
@@ -91,7 +115,7 @@ internal static class VehiclePathsFromSave
             .Select(vehicle => new Vehicle(
                 BuildableId.Of(vehicle.Owner!.ObjectReference.PathName),
                 vehicle.Type!.Value,
-                NameOf(vehicle.Identifier),
+                NameOf(vehicle.Identifier, "mVehicleName"),
                 [
                     .. (vehicle.Identifier.Properties.OfType<ArrayProperty>().FirstOrDefault(property => property.Name == "mVehicleRoute")?.Property is ArrayStructProperty route
                             ? route.Values.OfType<SatisfactorySaveNet.Abstracts.Model.Typed.Guid>().Select(guid => guid.Value)
@@ -103,10 +127,11 @@ internal static class VehiclePathsFromSave
             .ThenBy(vehicle => vehicle.Id.Id, StringComparer.Ordinal),
     ];
 
-    private static string NameOf(ComponentObject identifier) =>
-        identifier.Properties.FirstOrDefault(property => property.Name == "mVehicleName") switch
+    private static string NameOf(ComponentObject identifier, string property) =>
+        identifier.Properties.FirstOrDefault(saved => saved.Name == property) switch
         {
             StrProperty name => name.Value,
+            TextProperty { TableId: not null } => "",
             TextProperty name => name.Value ?? name.SourceText?.Value ?? name.TextKey ?? "",
             _ => "",
         };

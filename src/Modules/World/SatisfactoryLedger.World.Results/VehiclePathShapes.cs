@@ -5,17 +5,20 @@ using Wire = SatisfactoryLedger.World.Contracts.VehiclePaths;
 
 namespace SatisfactoryLedger.World.Results;
 
-public sealed record VehiclePathShapes(IReadOnlyList<VehiclePathShape> Paths)
+public sealed record VehiclePathShapes(IReadOnlyList<VehiclePathShape> Paths, IReadOnlyList<TruckStationShape> TruckStations)
 {
     private const int DecimalsOfACentimetre = 2;
 
     public static VehiclePathShapes Of(Wire.VehiclePathLayoutDocument? document) =>
-        document is null ? new VehiclePathShapes([]) : Of(DocumentToVehiclePathLayout.LayoutOf(document));
+        document is null ? new VehiclePathShapes([], []) : Of(DocumentToVehiclePathLayout.LayoutOf(document));
 
     internal static VehiclePathShapes Of(VehiclePathLayout layout)
     {
-        Dictionary<BuildableId, (int Number, bool Unused)> networkOf = layout.Networks
-            .SelectMany((network, number) => network.Paths.Select(path => (path.Id, Network: (number, layout.IsUnused(network)))))
+        List<(VehiclePathNetwork Network, int Number, bool Unused)> networks =
+            [.. layout.Networks.Select((network, number) => (network, number, layout.IsUnused(network)))];
+        Dictionary<BuildableId, (int Number, bool Unused)> networkOf = networks
+            .SelectMany(entry => entry.Network.Paths.Select(path => path.Id).Concat(entry.Network.Stations.Select(station => station.Id))
+                .Select(id => (Id: id, Network: (entry.Number, entry.Unused))))
             .ToDictionary(entry => entry.Id, entry => entry.Network);
         HashSet<BuildableId> inIntersections = [.. layout.IntersectionGroups.SelectMany(group => group.Paths)];
         return new VehiclePathShapes(
@@ -29,6 +32,16 @@ public sealed record VehiclePathShapes(IReadOnlyList<VehiclePathShape> Paths)
                 inIntersections.Contains(path.Id),
                 [.. path.Verdicts.Select(verdict => new Wire.PathVerdictDocument(verdict.For.As<Wire.VehicleType>(), verdict.Verdict, Math.Round(verdict.VirtualLengthMetres, DecimalsOfACentimetre)))],
                 [.. path.Curve.Select(point => new CurvePointShape(RailShapes.Answered(point.Location), RailShapes.Answered(point.ArriveTangent), RailShapes.Answered(point.LeaveTangent)))])),
+        ],
+        [
+            .. layout.Stations.Select(station => new TruckStationShape(
+                station.Id.Id,
+                station.Name,
+                RailShapes.Answered(station.Place),
+                station.Unloads,
+                station.Fluid,
+                networkOf[station.Id].Number,
+                networkOf[station.Id].Unused)),
         ]);
     }
 }

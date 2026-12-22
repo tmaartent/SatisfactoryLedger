@@ -5,7 +5,7 @@ namespace SatisfactoryLedger.World.Map;
 
 internal static class VehiclePathShapesToMap
 {
-    public static IReadOnlyList<MapVehiclePath> From(VehiclePathShapes shapes) =>
+    public static IReadOnlyList<MapVehiclePath> PathsOf(VehiclePathShapes shapes) =>
     [
         .. shapes.Paths.Select(path => new MapVehiclePath(
             path.Id,
@@ -21,5 +21,17 @@ internal static class VehiclePathShapesToMap
                     RailsResultToResponse.PositionOf(point.ArriveTangent),
                     RailsResultToResponse.PositionOf(point.LeaveTangent))),
             ])),
+    ];
+
+    public static IReadOnlyList<MapTruckStation> TruckStationsOf(VehiclePathShapes shapes) =>
+    [
+        .. shapes.TruckStations.Select(station => new MapTruckStation(
+            station.Id,
+            station.Name,
+            RailsResultToResponse.PositionOf(station.Place),
+            station.Unloads,
+            station.Fluid,
+            station.VehiclePathNetwork,
+            station.Unused)),
     ];
 }

@@ -35,10 +35,28 @@ public class TruckTestWorldVehiclePathsTests
     }
 
     [Fact]
-    public void E4s_network_is_the_only_unused_one_since_its_truck_doesnt_drive_by_itself()
+    public void E4s_network_is_the_only_unused_one_with_paths_since_its_truck_doesnt_drive_by_itself()
     {
-        VehiclePathNetwork unused = Assert.Single(Layout.Networks, Layout.IsUnused);
+        VehiclePathNetwork unused = Assert.Single(Layout.Networks, network => network.Paths.Count > 0 && Layout.IsUnused(network));
 
         Assert.Contains(unused.Paths, path => path.Id == Path("2147095268"));
+    }
+
+    [Theory]
+    [InlineData("E1 BUILT BEFORE")]
+    [InlineData("Not connected station")]
+    public void A_truck_station_whose_docking_node_joins_no_path_is_an_unused_network_of_its_own(string name)
+    {
+        VehiclePathNetwork network = Assert.Single(Layout.Networks, network => network.Stations.Any(station => station.Name == name));
+
+        Assert.Equal((0, 1, true), (network.Paths.Count, network.Stations.Count, Layout.IsUnused(network)));
+    }
+
+    [Fact]
+    public void Every_other_truck_station_sits_on_a_network_with_paths()
+    {
+        Assert.Equal(
+            ["E1 BUILT BEFORE", "Not connected station"],
+            Layout.Networks.Where(network => network.Paths.Count == 0).SelectMany(network => network.Stations).Select(station => station.Name).Order(StringComparer.Ordinal));
     }
 }

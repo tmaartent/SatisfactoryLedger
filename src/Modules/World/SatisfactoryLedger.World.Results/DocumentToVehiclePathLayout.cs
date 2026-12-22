@@ -21,6 +21,15 @@ internal static class DocumentToVehiclePathLayout
                 [.. path.Curve.Select(point => new Rails.CurvePoint(Metres(point.Location), Metres(point.ArriveTangent), Metres(point.LeaveTangent)))])),
         ],
         [
+            .. document.Stations.Select(station => new TruckStation(
+                BuildableId.Of(station.Id),
+                station.Name,
+                BuildableId.Of(station.DockingNode),
+                station.Unloads,
+                station.Fluid,
+                Metres(station.Place))),
+        ],
+        [
             .. document.Vehicles.Select(vehicle => new Vehicle(
                 BuildableId.Of(vehicle.Id),
                 vehicle.Type.As<VehicleType>(),

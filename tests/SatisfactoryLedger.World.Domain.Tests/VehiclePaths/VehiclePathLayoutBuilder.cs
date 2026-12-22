@@ -6,6 +6,8 @@ internal sealed class VehiclePathLayoutBuilder
 {
     private readonly List<VehiclePath> paths = [];
 
+    private readonly List<TruckStation> stations = [];
+
     private readonly List<Vehicle> vehicles = [];
 
     public static BuildableId Id(string name) => BuildableId.Of(name);
@@ -33,6 +35,12 @@ internal sealed class VehiclePathLayoutBuilder
         return this;
     }
 
+    public VehiclePathLayoutBuilder Station(string id, string dockingNode)
+    {
+        stations.Add(new TruckStation(Id(id), id, Id(dockingNode), Unloads: false, Fluid: false, new SatisfactoryLedger.World.Domain.Rails.PointInMetres(0, 0, 0)));
+        return this;
+    }
+
     public VehiclePathLayoutBuilder Vehicle(string name, params string[] stops) =>
         Vehicle(name, VehicleType.Truck, stops);
 
@@ -42,5 +50,5 @@ internal sealed class VehiclePathLayoutBuilder
         return this;
     }
 
-    public VehiclePathLayout Build() => new(paths, vehicles);
+    public VehiclePathLayout Build() => new(paths, stations, vehicles);
 }

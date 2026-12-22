@@ -16,6 +16,11 @@ const toggle = (page: Page) => page.getByRole('button', { name: 'Vehicle path la
 
 const info = (page: Page) => page.getByRole('region', { name: 'Vehicle path' });
 
+const stations = (page: Page, marks = '') =>
+  page.locator(`.leaflet-vehicle-paths-pane .truck-station${marks}`);
+
+const stationInfo = (page: Page) => page.getByRole('region', { name: 'Truck station' });
+
 interface RecordedPath {
   id: string;
   unused: boolean;
@@ -25,12 +30,20 @@ interface RecordedPath {
 
 const answers: Record<string, { body: unknown }> = recorded.answers;
 
-function vehiclePaths(): RecordedPath[] {
-  const map: { vehiclePaths: RecordedPath[] } = JSON.parse(
-    JSON.stringify(answers[`GET /api/v1/world/snapshots/${trucks}/map`].body),
-  );
-  return map.vehiclePaths;
+interface RecordedStation {
+  id: string;
+  name: string;
+  unloads: boolean;
+  fluid: boolean;
 }
+
+function recordedMap(): { vehiclePaths: RecordedPath[]; truckStations: RecordedStation[] } {
+  return JSON.parse(JSON.stringify(answers[`GET /api/v1/world/snapshots/${trucks}/map`].body));
+}
+
+const vehiclePaths = (): RecordedPath[] => recordedMap().vehiclePaths;
+
+const truckStations = (): RecordedStation[] => recordedMap().truckStations;
 
 const MostZoomSteps = 8;
 
@@ -76,7 +89,7 @@ async function toThe(page: Page, shown: Locator, fill: number, fromAfar = true):
 const B2Crossing = 'Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147103200';
 
 test.describe('the vehicle path layer on the world map', () => {
-  test('draws every vehicle path in one neutral colour with the way it runs, intersections hatched, an unused network dashed and muted, its toggle beside the rails, a clicked path in the Info panel, and the toggle hides them', async ({
+  test('draws every vehicle path in one neutral colour with the way it runs, intersections hatched, an unused network dashed and muted, truck stations as L and U markers, its toggle beside the rails, a clicked path and a clicked station in the Info panel, and the toggle hides them', async ({
     page,
   }) => {
     const shapes = vehiclePaths();
@@ -101,8 +114,18 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(page.locator('.legend')).toContainText(
       'Path on an unused vehicle path network (no vehicle stops on it)',
     );
+    const recordedStations = truckStations();
+    await expect(stations(page)).toHaveCount(recordedStations.length);
+    await expect(stations(page, '.fluid')).toHaveCount(
+      recordedStations.filter((station) => station.fluid).length,
+    );
+    await expect(stations(page).filter({ hasText: 'U' })).toHaveCount(
+      recordedStations.filter((station) => station.unloads).length,
+    );
+    await expect(page.locator('.legend')).toContainText('Truck station: L loads, U unloads');
+    await expect(page.locator('.legend')).toContainText('Fluid truck station: L loads, U unloads');
     await expect(page.locator('.legend .vehicle-paths-legend')).toHaveText(
-      /^189 vehicle paths in \d+ vehicle path networks, 1 unused$/,
+      /^189 vehicle paths and 51 truck stations in \d+ vehicle path networks, 3 unused$/,
     );
     await toThe(page, paths(page), 2);
     await page.getByRole('heading', { name: 'Truck Test World' }).hover();
@@ -136,9 +159,25 @@ test.describe('the vehicle path layer on the world map', () => {
     if (tabLiesOverPage(page))
       await page.locator('app-sidebar nav.rail button[aria-label="Info"]').click();
 
+    const io = page.locator('.leaflet-vehicle-paths-pane [title^="IO "] .truck-station');
+    const ioOut = page.locator('.leaflet-vehicle-paths-pane [title="IO OUT"] .truck-station');
+    await toThe(page, io, 3);
+    await ioOut.click();
+    await expect(stationInfo(page).getByRole('heading')).toHaveText('IO OUT');
+    await expect(stationInfo(page)).toContainText('Unloads · Solid');
+    await expect(stationInfo(page)).toContainText(/Vehicle path network \d+ of \d+/);
+    await expect(stations(page, '.picked')).toHaveCount(1);
+    await evidence(page, 'truck-station-info', stationInfo(page));
+
+    await stationInfo(page).getByRole('button', { name: 'Clear' }).click();
+    await expect(stationInfo(page)).toHaveCount(0);
+    if (tabLiesOverPage(page))
+      await page.locator('app-sidebar nav.rail button[aria-label="Info"]').click();
+
     await toggle(page).click();
     await expect(toggle(page)).toHaveAttribute('aria-pressed', 'false');
     await expect(paths(page)).toHaveCount(0);
+    await expect(stations(page)).toHaveCount(0);
   });
 
   test('shows no vehicle path layer or toggle for a snapshot without vehicle paths', async ({

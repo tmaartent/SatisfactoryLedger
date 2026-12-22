@@ -15,6 +15,8 @@ public class SavedVehiclePathsTests
 
     private static VehiclePath PathNamed(string name) => Assert.Single(Saved.Paths, path => path.Id == Id(name));
 
+    private static TruckStation StationNamed(string name) => Assert.Single(Saved.Stations, station => station.Name == name);
+
     [Fact]
     public void The_Truck_Test_World_holds_its_vehicle_paths_over_the_five_types()
     {
@@ -113,6 +115,69 @@ public class SavedVehiclePathsTests
 
         Assert.Equal(2, r1.Stops.Count);
         Assert.All(r1.Stops, stop => Assert.Contains(Saved.Paths, path => path.End == stop));
+    }
+
+    [Fact]
+    public void Every_truck_station_of_the_Truck_Test_World_is_read_with_its_docking_node()
+    {
+        Assert.Equal(51, Saved.Stations.Count);
+        Assert.All(Saved.Stations, station => Assert.Contains("Build_VehiclePathNode_DockingStation_C_", station.DockingNode.Id, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_truck_station_is_read_with_its_name_docking_node_and_place()
+    {
+        TruckStation station = StationNamed("Not connected station");
+
+        Assert.Equal(Id("Build_TruckStation_C_2147131629"), station.Id);
+        Assert.Equal(Id("Build_VehiclePathNode_DockingStation_C_2147131628"), station.DockingNode);
+        Assert.NotEqual(0, station.Place.X);
+    }
+
+    [Theory]
+    [InlineData("IO IN", false)]
+    [InlineData("IO OUT", true)]
+    public void A_truck_station_loads_unless_the_save_sets_it_to_unload(string name, bool unloads)
+    {
+        Assert.Equal(unloads, StationNamed(name).Unloads);
+    }
+
+    [Fact]
+    public void A_fluid_truck_station_is_fluid_and_a_truck_station_solid()
+    {
+        Assert.Equal(2, Saved.Stations.Count(station => station.Fluid));
+        Assert.False(StationNamed("IO IN").Fluid);
+    }
+
+    [Fact]
+    public void A_truck_station_never_renamed_has_no_name_rather_than_the_games_string_table_key()
+    {
+        ComponentObject identifier = new()
+        {
+            TypePath = "/Script/FactoryGame.FGDockingStationIdentifier",
+            ObjectReference = Reference(LevelPath + "FGDockingStationIdentifier_1"),
+            Properties =
+            [
+                new ObjectProperty { Name = "mStation", Value = Reference(LevelPath + "Build_TruckStation_C_1") },
+                new TextProperty { Name = "mStationName", HistoryType = 11, TableId = "/Game/FactoryGame/Interface/UI/StringTables/Buildables", TextKey = "Transport/RoadVehicles/Infrastructure/TruckStation" },
+            ],
+        };
+        ActorObject station = new()
+        {
+            TypePath = "/Game/FactoryGame/Buildable/Factory/TruckStation/Build_TruckStation.Build_TruckStation_C",
+            ObjectReference = Reference(LevelPath + "Build_TruckStation_C_1"),
+            Properties = [new ObjectProperty { Name = "mDockingPathNode", Value = Reference(LevelPath + "Build_VehiclePathNode_DockingStation_C_1") }],
+        };
+
+        TruckStation read = Assert.Single(VehiclePathsFromSave.Of(SavedObjects([identifier, station])).Stations);
+
+        Assert.Equal("", read.Name);
+    }
+
+    [Fact]
+    public void The_Truck_Test_World_holds_fourteen_truck_stations_never_renamed()
+    {
+        Assert.Equal(14, Saved.Stations.Count(station => station.Name == ""));
     }
 
     [Fact]

@@ -1,3 +1,4 @@
+import { MapTruckStation } from '../../api/models/map-truck-station';
 import { MapVehiclePath } from '../../api/models/map-vehicle-path';
 
 export type PathKind = 'path' | 'legacy' | 'unused';
@@ -16,11 +17,24 @@ export interface PathKey {
   look: PathLook;
 }
 
+export interface StationLook {
+  letter: 'L' | 'U';
+  colour: string;
+  form: 'solid' | 'fluid';
+}
+
+export interface StationKey {
+  text: string;
+  colour: string;
+}
+
 export interface PathLooks {
   readonly keys: readonly PathKey[];
+  readonly stationKeys: readonly StationKey[];
   readonly legend: string;
   of(path: string): PathLook;
-  network(path: string): string;
+  station(station: string): StationLook;
+  network(pathOrStation: string): string;
 }
 
 export const pathKeyColours = { path: '#d7ccc8', legacy: '#9575cd', unused: '#6d6560' };
@@ -43,6 +57,16 @@ const kindLooks: Record<PathKind, PathLook> = {
   },
 };
 
+export const stationColours = { solid: '#8d6e63', fluid: '#4fc3f7' };
+
+const stationKeyTexts = {
+  solid: 'Truck station: L loads, U unloads',
+  fluid: 'Fluid truck station: L loads, U unloads',
+};
+
+const formOf = (station: MapTruckStation): StationLook['form'] =>
+  station.fluid ? 'fluid' : 'solid';
+
 const keyTexts: Record<PathKey['key'], string> = {
   path: 'Vehicle path, with the way it runs',
   intersection: 'Intersection (hatched)',
@@ -56,12 +80,19 @@ const kindOf = (path: MapVehiclePath): PathKind =>
 const plural = (count: number, one: string, many = `${one}s`): string =>
   `${count} ${count === 1 ? one : many}`;
 
-export function pathLooks(paths: readonly MapVehiclePath[]): PathLooks {
-  const byId = new Map(paths.map((path) => [path.id, path]));
-  const networks = Math.max(0, ...paths.map((path) => path.vehiclePathNetwork + 1));
+export function pathLooks(
+  paths: readonly MapVehiclePath[],
+  stations: readonly MapTruckStation[] = [],
+): PathLooks {
+  const onNetworks = [...paths, ...stations];
+  const byId = new Map(onNetworks.map((piece) => [piece.id, piece]));
+  const pathById = new Map(paths.map((path) => [path.id, path]));
+  const stationById = new Map(stations.map((station) => [station.id, station]));
+  const networks = Math.max(0, ...onNetworks.map((piece) => piece.vehiclePathNetwork + 1));
   const unusedNetworks = new Set(
-    paths.filter((path) => path.unused).map((path) => path.vehiclePathNetwork),
+    onNetworks.filter((piece) => piece.unused).map((piece) => piece.vehiclePathNetwork),
   ).size;
+  const forms = new Set(stations.map(formOf));
   const present = new Set<PathKey['key']>([
     ...paths.map(kindOf),
     ...(paths.some((path) => path.intersection) ? ['intersection' as const] : []),
@@ -75,18 +106,28 @@ export function pathLooks(paths: readonly MapVehiclePath[]): PathLooks {
         text: keyTexts[key],
         look: key === 'intersection' ? { ...kindLooks.path, hatched: true } : kindLooks[key],
       })),
+    stationKeys: (['solid', 'fluid'] as const)
+      .filter((form) => forms.has(form))
+      .map((form) => ({ text: stationKeyTexts[form], colour: stationColours[form] })),
     legend:
-      `${plural(paths.length, 'vehicle path')} in ${plural(networks, 'vehicle path network')}` +
+      plural(paths.length, 'vehicle path') +
+      (stations.length > 0 ? ` and ${plural(stations.length, 'truck station')}` : '') +
+      ` in ${plural(networks, 'vehicle path network')}` +
       (unusedNetworks > 0 ? `, ${unusedNetworks} unused` : ''),
     of: (id) => {
-      const path = byId.get(id);
+      const path = pathById.get(id);
       return path ? { ...kindLooks[kindOf(path)], hatched: path.intersection } : kindLooks.path;
     },
+    station: (id) => {
+      const station = stationById.get(id);
+      const form = station ? formOf(station) : 'solid';
+      return { letter: station?.unloads ? 'U' : 'L', colour: stationColours[form], form };
+    },
     network: (id) => {
-      const path = byId.get(id);
-      return path
-        ? `Vehicle path network ${path.vehiclePathNetwork + 1} of ${networks}` +
-            (path.unused ? ', unused: no vehicle stops on it' : '')
+      const piece = byId.get(id);
+      return piece
+        ? `Vehicle path network ${piece.vehiclePathNetwork + 1} of ${networks}` +
+            (piece.unused ? ', unused: no vehicle stops on it' : '')
         : '';
     },
   };

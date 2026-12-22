@@ -171,7 +171,7 @@ export class MapPage {
     (bounds, margin, maxZoom) => this.fitVisible(bounds, margin, maxZoom),
   );
   protected readonly vehicles = vehiclesOnTheMap(
-    () => loaded(this.world)?.vehiclePaths,
+    () => loaded(this.world),
     () => this.sidebar.show('info'),
   );
   protected readonly trackKeyColours = trackKeyColours;
