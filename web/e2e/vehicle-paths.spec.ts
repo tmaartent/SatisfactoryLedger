@@ -34,7 +34,7 @@ function vehiclePaths(): RecordedPath[] {
 
 const MostZoomSteps = 8;
 
-async function toThe(page: Page, shown: Locator, fill: number): Promise<void> {
+async function toThe(page: Page, shown: Locator, fill: number, fromAfar = true): Promise<void> {
   const map = (await page.locator('.map').boundingBox())!;
   const box = () =>
     shown.evaluateAll((drawn) => {
@@ -56,7 +56,7 @@ async function toThe(page: Page, shown: Locator, fill: number): Promise<void> {
         width: right - left,
       };
     });
-  await zoomAllTheWayOut(page);
+  if (fromAfar) await zoomAllTheWayOut(page);
   await mapStoppedMoving(page);
   for (let zoom = 0; zoom < MostZoomSteps; zoom++) {
     const at = await box();
@@ -112,7 +112,7 @@ test.describe('the vehicle path layer on the world map', () => {
     const crossing = paths(page, '.intersection').nth(
       inIntersections.findIndex((path) => path.id === B2Crossing),
     );
-    await toThe(page, crossing, 8);
+    await toThe(page, crossing, 8, false);
     await expect(wayMarks(page)).toHaveCount(shapes.length);
     const onIt = await crossing.evaluate((path: SVGPathElement) => {
       const middle = path.getPointAtLength(path.getTotalLength() / 2);
