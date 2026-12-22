@@ -70,6 +70,7 @@ import { pipeRisksInTheScene } from './pipe-risks-in-the-scene';
 import { railsInTheScene } from './rails-in-the-scene';
 import { vehiclesInTheScene } from './vehicles-in-the-scene';
 import { VehiclePathInfo } from '../vehicles/vehicle-path-info';
+import { VehiclesTab } from '../vehicles/vehicles-tab';
 import { choiceFrom } from './see-in-3d';
 import {
   choicesTop,
@@ -103,6 +104,7 @@ const RiskCardWidthPixels = 280;
     TrainsTab,
     SidebarTab,
     VehiclePathInfo,
+    VehiclesTab,
   ],
   providers: [ownDraftOrThePages],
   templateUrl: './area-page.html',
@@ -321,11 +323,15 @@ export class AreaPage {
     clips: this.inTheScene.clips,
   });
   protected readonly vehicles = vehiclesInTheScene({
+    snapshot: () => ({ id: this.id() }),
     shapes: () => loaded(this.world),
     area: this.area,
     factoryView: () => this.factory() !== undefined,
     defining: this.draft.defining,
     clips: this.inTheScene.clips,
+    itemName: (item) => this.names.item(item),
+    frame: (box) => this.stage && this.frameBox(this.stage, box, FocusedPartMinimumAcrossMetres),
+    areaFramed: this.inTheScene.framed,
   });
 
   constructor() {

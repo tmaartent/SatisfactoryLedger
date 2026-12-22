@@ -1,3 +1,4 @@
+import { VehicleResponse } from '../../api/models/vehicle-response';
 import { VehiclesResponse } from '../../api/models/vehicles-response';
 import { routeColours } from '../route-colours';
 import { vehicleTypeNames } from './vehicle-path-facts';
@@ -19,6 +20,7 @@ export type VehicleListing =
 export function vehicleListing(
   answer: VehiclesResponse | undefined,
   failed: string | null,
+  listed: (vehicle: VehicleResponse) => boolean = () => true,
 ): VehicleListing {
   if (failed !== null) return { state: 'failed', reason: failed };
   if (!answer) return { state: 'pending' };
@@ -26,7 +28,7 @@ export function vehicleListing(
   const colours = routeColours(answer.vehicles);
   return {
     state: 'ready',
-    vehicles: answer.vehicles.map((vehicle) => ({
+    vehicles: answer.vehicles.filter(listed).map((vehicle) => ({
       id: vehicle.id,
       colour: colours.get(vehicle.id) ?? '',
       kind: vehicleTypeNames[vehicle.type],
