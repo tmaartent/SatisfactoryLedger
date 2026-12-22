@@ -55,6 +55,8 @@ internal static class VehiclePathsFromSave
                     Metres(new SavedPosition(station.Actor.Position.X, station.Actor.Position.Y, station.Actor.Position.Z)))
                 {
                     Records = RecordsOf(station.Actor),
+                    ClassName = ShortName(station.Actor.TypePath),
+                    Yaw = SaveFileReader.YawOf(station.Actor.Rotation),
                 })
                 .OrderBy(station => station.Id.Id, StringComparer.Ordinal),
         ];

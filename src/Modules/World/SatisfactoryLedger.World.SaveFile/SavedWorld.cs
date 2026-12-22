@@ -25,6 +25,7 @@ public sealed record SavedWorld(
                 .. Rails.Stations
                     .SelectMany(station => station.Platforms.Select(platform => platform.ClassName).Prepend(station.ClassName))
                     .OfType<string>(),
+                .. VehiclePaths.Stations.Select(station => station.ClassName).OfType<string>(),
             ],
             StringComparer.Ordinal);
 }

@@ -179,6 +179,40 @@ public class VehiclePathsOnTheMapTests
     }
 
     [Fact]
+    public void Every_truck_station_is_on_the_map_as_a_building_also_without_a_belt_or_pipe()
+    {
+        WorldMapResponse map = WorldMap.For(Document, null);
+        List<string> buildings = [.. map.Providers.Select(provider => provider.Id), .. map.Consumers.Select(consumer => consumer.Id)];
+
+        Assert.All(map.TruckStations, station => Assert.Single(buildings, id => id == station.Id));
+    }
+
+    [Fact]
+    public void A_truck_station_without_a_belt_or_pipe_stands_on_the_map_as_the_save_has_it()
+    {
+        WorldMapResponse map = WorldMap.For(Document, null);
+        TruckStationDocument loads = Document.VehiclePaths!.Stations.Single(station => station.Name == "E1 Wrong IN");
+        TruckStationDocument unloads = Document.VehiclePaths.Stations.Single(station => station.Name == "E2 Wrong Out");
+
+        MapBuilding loading = Assert.Single(map.Consumers, building => building.Id == loads.Id);
+        MapProvider unloading = Assert.Single(map.Providers, building => building.Id == unloads.Id);
+        Assert.Equal(("Build_TruckStation_C", loads.Place.X, loads.Place.Y, loads.Place.Z, loads.Yaw), (loading.ClassName, loading.Position.X, loading.Position.Y, loading.Position.Z, loading.Yaw));
+        Assert.Equal(("Build_TruckStation_C", unloads.Place.X, unloads.Place.Y, unloads.Place.Z, unloads.Yaw), (unloading.ClassName, unloading.Position.X, unloading.Position.Y, unloading.Position.Z, unloading.Yaw));
+    }
+
+    [Fact]
+    public void A_truck_station_read_before_its_class_was_is_on_the_map_without_a_building_when_nothing_is_connected()
+    {
+        VehiclePathLayoutDocument layout = Document.VehiclePaths!;
+        string id = layout.Stations.Single(station => station.Name == "E1 Wrong IN").Id;
+        WorldMapResponse map = WorldMap.For(
+            Document with { VehiclePaths = layout with { Stations = [.. layout.Stations.Select(station => station with { ClassName = null, Yaw = null })] } }, null);
+
+        Assert.DoesNotContain(map.Consumers, building => building.Id == id);
+        Assert.Contains(map.TruckStations, station => station.Id == id);
+    }
+
+    [Fact]
     public void A_truck_station_is_on_the_map_with_the_vehicles_that_stop_there()
     {
         Assert.Equal([new StoppingVehicle("B3 Through", VehicleType.Truck), new StoppingVehicle("b3 sll", VehicleType.Truck)], StationOnTheMap("B3 1").Vehicles);

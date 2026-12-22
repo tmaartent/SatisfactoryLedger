@@ -32,6 +32,8 @@ public static class DocumentToVehiclePathLayout
                 DocumentToLayout.Metres(station.Place))
             {
                 Records = [.. (station.Records ?? []).Select(record => new StationRecord(BuildableId.Of(record.Vehicle), record.FuelPerDock, record.SecondsBetweenDocks, record.EverRefuelled))],
+                ClassName = station.ClassName,
+                Yaw = station.Yaw,
             }),
         ],
         [

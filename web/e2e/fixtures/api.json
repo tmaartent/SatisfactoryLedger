@@ -116926,6 +116926,136 @@
               "z": 3620.545166015625
             },
             "yaw": 80
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146921864",
+            "className": "Build_TruckStation_C",
+            "resource": null,
+            "node": null,
+            "purity": null,
+            "position": {
+              "x": 237561.92,
+              "y": -174129.97,
+              "z": 7637.9
+            },
+            "yaw": -66.03
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147082482",
+            "className": "Build_TruckStation_C",
+            "resource": null,
+            "node": null,
+            "purity": null,
+            "position": {
+              "x": 249313.61,
+              "y": -184511.59,
+              "z": 7637.92
+            },
+            "yaw": -169.27
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147095271",
+            "className": "Build_TruckStation_C",
+            "resource": null,
+            "node": null,
+            "purity": null,
+            "position": {
+              "x": 238900.55,
+              "y": -162047.69,
+              "z": 7637.91
+            },
+            "yaw": 0
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147216251",
+            "className": "Build_TruckStation_C",
+            "resource": null,
+            "node": null,
+            "purity": null,
+            "position": {
+              "x": 246396.75,
+              "y": -199399.31,
+              "z": 7637.9
+            },
+            "yaw": 39.22
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147331591",
+            "className": "Build_TruckStation_C",
+            "resource": null,
+            "node": null,
+            "purity": null,
+            "position": {
+              "x": 232091.94,
+              "y": -155647.69,
+              "z": 7637.9
+            },
+            "yaw": 0
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147354804",
+            "className": "Build_TruckStation_C",
+            "resource": null,
+            "node": null,
+            "purity": null,
+            "position": {
+              "x": 222352.17,
+              "y": -152300.8,
+              "z": 12085.71
+            },
+            "yaw": 21.31
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147358683",
+            "className": "Build_TruckStation_C",
+            "resource": null,
+            "node": null,
+            "purity": null,
+            "position": {
+              "x": 233168.59,
+              "y": -189747.69,
+              "z": 7637.9
+            },
+            "yaw": 0
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147414151",
+            "className": "Build_TruckStation_C",
+            "resource": null,
+            "node": null,
+            "purity": null,
+            "position": {
+              "x": 230804.2,
+              "y": -167147.69,
+              "z": 7637.9
+            },
+            "yaw": 0
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147455086",
+            "className": "Build_TruckStation_C",
+            "resource": null,
+            "node": null,
+            "purity": null,
+            "position": {
+              "x": 233971.39,
+              "y": -153347.69,
+              "z": 7637.91
+            },
+            "yaw": 0
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147464773",
+            "className": "Build_TruckStation_C",
+            "resource": null,
+            "node": null,
+            "purity": null,
+            "position": {
+              "x": 231927.5,
+              "y": -162254,
+              "z": 7637.89
+            },
+            "yaw": -0.6
           }
         ],
         "conveyors": [
@@ -125827,6 +125957,174 @@
               "z": 7637.8994140625
             },
             "yaw": -63.74,
+            "contents": null,
+            "isGenerator": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_FluidTruckStation_C_2147182397",
+            "className": "Build_FluidTruckStation_C",
+            "position": {
+              "x": 224862.02,
+              "y": -160859.69,
+              "z": 7637.9
+            },
+            "yaw": -90,
+            "contents": null,
+            "isGenerator": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146923640",
+            "className": "Build_TruckStation_C",
+            "position": {
+              "x": 241535.5,
+              "y": -175747.69,
+              "z": 7637.9
+            },
+            "yaw": 0,
+            "contents": null,
+            "isGenerator": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146986946",
+            "className": "Build_TruckStation_C",
+            "position": {
+              "x": 225762.02,
+              "y": -182047.69,
+              "z": 7637.92
+            },
+            "yaw": 0,
+            "contents": null,
+            "isGenerator": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147105817",
+            "className": "Build_TruckStation_C",
+            "position": {
+              "x": 224962.02,
+              "y": -173947.69,
+              "z": 7637.89
+            },
+            "yaw": 180,
+            "contents": null,
+            "isGenerator": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110104",
+            "className": "Build_TruckStation_C",
+            "position": {
+              "x": 224579.28,
+              "y": -176747.69,
+              "z": 7637.89
+            },
+            "yaw": 0,
+            "contents": null,
+            "isGenerator": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147131629",
+            "className": "Build_TruckStation_C",
+            "position": {
+              "x": 224162.02,
+              "y": -165947.69,
+              "z": 7636.91
+            },
+            "yaw": 90,
+            "contents": null,
+            "isGenerator": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147182759",
+            "className": "Build_TruckStation_C",
+            "position": {
+              "x": 232862.02,
+              "y": -149347.69,
+              "z": 7636.91
+            },
+            "yaw": 0,
+            "contents": null,
+            "isGenerator": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147237434",
+            "className": "Build_TruckStation_C",
+            "position": {
+              "x": 225762.02,
+              "y": -192047.69,
+              "z": 7637.92
+            },
+            "yaw": 0.01,
+            "contents": null,
+            "isGenerator": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147260705",
+            "className": "Build_TruckStation_C",
+            "position": {
+              "x": 235458.28,
+              "y": -142947.69,
+              "z": 7637.91
+            },
+            "yaw": 180,
+            "contents": null,
+            "isGenerator": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147285621",
+            "className": "Build_TruckStation_C",
+            "position": {
+              "x": 226883.25,
+              "y": -163648.09,
+              "z": 7637.92
+            },
+            "yaw": -124.13,
+            "contents": null,
+            "isGenerator": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147292361",
+            "className": "Build_TruckStation_C",
+            "position": {
+              "x": 225662.02,
+              "y": -171247.69,
+              "z": 7637.92
+            },
+            "yaw": -93.83,
+            "contents": null,
+            "isGenerator": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147363590",
+            "className": "Build_TruckStation_C",
+            "position": {
+              "x": 231362.02,
+              "y": -175747.69,
+              "z": 7637.91
+            },
+            "yaw": 0,
+            "contents": null,
+            "isGenerator": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147388177",
+            "className": "Build_TruckStation_C",
+            "position": {
+              "x": 231372.23,
+              "y": -171547.69,
+              "z": 7637.9
+            },
+            "yaw": 0,
+            "contents": null,
+            "isGenerator": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147455155",
+            "className": "Build_TruckStation_C",
+            "position": {
+              "x": 243762.02,
+              "y": -184547.69,
+              "z": 7637.9
+            },
+            "yaw": -180,
             "contents": null,
             "isGenerator": false
           }
@@ -177181,9 +177479,7 @@
             "fuelPerMinute": 0,
             "fuel": "Desc_PackagedIonizedFuel_C",
             "cargo": [],
-            "fuelInSlot": [
-              "Desc_PackagedIonizedFuel_C"
-            ],
+            "fuelInSlot": ["Desc_PackagedIonizedFuel_C"],
             "holds": {},
             "vehicles": [
               {
@@ -177258,9 +177554,7 @@
             "fuelPerMinute": 0,
             "fuel": "Desc_PackagedIonizedFuel_C",
             "cargo": [],
-            "fuelInSlot": [
-              "Desc_PackagedIonizedFuel_C"
-            ],
+            "fuelInSlot": ["Desc_PackagedIonizedFuel_C"],
             "holds": {},
             "vehicles": [
               {
@@ -177310,9 +177604,7 @@
             "fuelPerMinute": 0.0001,
             "fuel": "Desc_PackagedIonizedFuel_C",
             "cargo": [],
-            "fuelInSlot": [
-              "Desc_PackagedIonizedFuel_C"
-            ],
+            "fuelInSlot": ["Desc_PackagedIonizedFuel_C"],
             "holds": {},
             "vehicles": [
               {
@@ -177337,9 +177629,7 @@
             "fuelPerMinute": 0.0002,
             "fuel": "Desc_PackagedIonizedFuel_C",
             "cargo": [],
-            "fuelInSlot": [
-              "Desc_PackagedIonizedFuel_C"
-            ],
+            "fuelInSlot": ["Desc_PackagedIonizedFuel_C"],
             "holds": {},
             "vehicles": [
               {
@@ -177388,9 +177678,7 @@
             "refuelling": "noVehicleRefuels",
             "fuelPerMinute": null,
             "fuel": null,
-            "cargo": [
-              "Desc_PackagedIonizedFuel_C"
-            ],
+            "cargo": ["Desc_PackagedIonizedFuel_C"],
             "fuelInSlot": [],
             "holds": {
               "Desc_PackagedIonizedFuel_C": 4800
@@ -177418,9 +177706,7 @@
             "fuelPerMinute": null,
             "fuel": null,
             "cargo": [],
-            "fuelInSlot": [
-              "Desc_PackagedIonizedFuel_C"
-            ],
+            "fuelInSlot": ["Desc_PackagedIonizedFuel_C"],
             "holds": {},
             "vehicles": [
               {
@@ -177445,9 +177731,7 @@
             "fuelPerMinute": null,
             "fuel": null,
             "cargo": [],
-            "fuelInSlot": [
-              "Desc_PackagedIonizedFuel_C"
-            ],
+            "fuelInSlot": ["Desc_PackagedIonizedFuel_C"],
             "holds": {},
             "vehicles": [
               {
@@ -177472,9 +177756,7 @@
             "fuelPerMinute": null,
             "fuel": null,
             "cargo": [],
-            "fuelInSlot": [
-              "Desc_PackagedIonizedFuel_C"
-            ],
+            "fuelInSlot": ["Desc_PackagedIonizedFuel_C"],
             "holds": {},
             "vehicles": [
               {
@@ -177499,9 +177781,7 @@
             "fuelPerMinute": null,
             "fuel": null,
             "cargo": [],
-            "fuelInSlot": [
-              "Desc_PackagedIonizedFuel_C"
-            ],
+            "fuelInSlot": ["Desc_PackagedIonizedFuel_C"],
             "holds": {},
             "vehicles": [
               {
@@ -177563,9 +177843,7 @@
             "fuelPerMinute": null,
             "fuel": null,
             "cargo": [],
-            "fuelInSlot": [
-              "Desc_PackagedIonizedFuel_C"
-            ],
+            "fuelInSlot": ["Desc_PackagedIonizedFuel_C"],
             "holds": {},
             "vehicles": [
               {
@@ -177622,9 +177900,7 @@
             "fuelPerMinute": null,
             "fuel": null,
             "cargo": [],
-            "fuelInSlot": [
-              "Desc_PackagedIonizedFuel_C"
-            ],
+            "fuelInSlot": ["Desc_PackagedIonizedFuel_C"],
             "holds": {},
             "vehicles": []
           },
@@ -177702,9 +177978,7 @@
             "fuelPerMinute": 0,
             "fuel": "Desc_PackagedIonizedFuel_C",
             "cargo": [],
-            "fuelInSlot": [
-              "Desc_PackagedIonizedFuel_C"
-            ],
+            "fuelInSlot": ["Desc_PackagedIonizedFuel_C"],
             "holds": {},
             "vehicles": [
               {
@@ -177749,9 +178023,7 @@
             "fuelPerMinute": 0.4319,
             "fuel": "Desc_PackagedIonizedFuel_C",
             "cargo": [],
-            "fuelInSlot": [
-              "Desc_PackagedIonizedFuel_C"
-            ],
+            "fuelInSlot": ["Desc_PackagedIonizedFuel_C"],
             "holds": {},
             "vehicles": [
               {
@@ -177776,9 +178048,7 @@
             "fuelPerMinute": 1.0361,
             "fuel": "Desc_PackagedIonizedFuel_C",
             "cargo": [],
-            "fuelInSlot": [
-              "Desc_PackagedIonizedFuel_C"
-            ],
+            "fuelInSlot": ["Desc_PackagedIonizedFuel_C"],
             "holds": {},
             "vehicles": [
               {
@@ -177872,12 +178142,8 @@
             "refuelling": "known",
             "fuelPerMinute": 0,
             "fuel": "Desc_PackagedIonizedFuel_C",
-            "cargo": [
-              "Desc_OreIron_C"
-            ],
-            "fuelInSlot": [
-              "Desc_PackagedIonizedFuel_C"
-            ],
+            "cargo": ["Desc_OreIron_C"],
+            "fuelInSlot": ["Desc_PackagedIonizedFuel_C"],
             "holds": {
               "Desc_OreIron_C": 82
             },
@@ -177903,9 +178169,7 @@
             "refuelling": "noVehicleRefuels",
             "fuelPerMinute": null,
             "fuel": null,
-            "cargo": [
-              "Desc_OreIron_C"
-            ],
+            "cargo": ["Desc_OreIron_C"],
             "fuelInSlot": [],
             "holds": {},
             "vehicles": [
@@ -178014,9 +178278,7 @@
             "fuelPerMinute": null,
             "fuel": null,
             "cargo": [],
-            "fuelInSlot": [
-              "Desc_PackagedIonizedFuel_C"
-            ],
+            "fuelInSlot": ["Desc_PackagedIonizedFuel_C"],
             "holds": {},
             "vehicles": [
               {
@@ -178045,9 +178307,7 @@
             "fuelPerMinute": null,
             "fuel": null,
             "cargo": [],
-            "fuelInSlot": [
-              "Desc_PackagedIonizedFuel_C"
-            ],
+            "fuelInSlot": ["Desc_PackagedIonizedFuel_C"],
             "holds": {},
             "vehicles": [
               {
@@ -178121,12 +178381,8 @@
             "refuelling": "known",
             "fuelPerMinute": 0,
             "fuel": "Desc_PackagedIonizedFuel_C",
-            "cargo": [
-              "Desc_OreIron_C"
-            ],
-            "fuelInSlot": [
-              "Desc_PackagedIonizedFuel_C"
-            ],
+            "cargo": ["Desc_OreIron_C"],
+            "fuelInSlot": ["Desc_PackagedIonizedFuel_C"],
             "holds": {},
             "vehicles": [
               {
@@ -178151,9 +178407,7 @@
             "fuelPerMinute": 0,
             "fuel": "Desc_PackagedIonizedFuel_C",
             "cargo": [],
-            "fuelInSlot": [
-              "Desc_PackagedIonizedFuel_C"
-            ],
+            "fuelInSlot": ["Desc_PackagedIonizedFuel_C"],
             "holds": {},
             "vehicles": [
               {
@@ -178203,9 +178457,7 @@
             "fuelPerMinute": 0,
             "fuel": "Desc_PackagedIonizedFuel_C",
             "cargo": [],
-            "fuelInSlot": [
-              "Desc_PackagedIonizedFuel_C"
-            ],
+            "fuelInSlot": ["Desc_PackagedIonizedFuel_C"],
             "holds": {},
             "vehicles": [
               {
@@ -178255,9 +178507,7 @@
             "fuelPerMinute": 0,
             "fuel": "Desc_PackagedIonizedFuel_C",
             "cargo": [],
-            "fuelInSlot": [
-              "Desc_PackagedIonizedFuel_C"
-            ],
+            "fuelInSlot": ["Desc_PackagedIonizedFuel_C"],
             "holds": {},
             "vehicles": [
               {
@@ -178281,12 +178531,8 @@
             "refuelling": "known",
             "fuelPerMinute": 0,
             "fuel": "Desc_PackagedIonizedFuel_C",
-            "cargo": [
-              "Desc_OreIron_C"
-            ],
-            "fuelInSlot": [
-              "Desc_PackagedIonizedFuel_C"
-            ],
+            "cargo": ["Desc_OreIron_C"],
+            "fuelInSlot": ["Desc_PackagedIonizedFuel_C"],
             "holds": {
               "Desc_OreIron_C": 28
             },
@@ -178338,9 +178584,7 @@
             "fuelPerMinute": 0,
             "fuel": "Desc_PackagedIonizedFuel_C",
             "cargo": [],
-            "fuelInSlot": [
-              "Desc_PackagedIonizedFuel_C"
-            ],
+            "fuelInSlot": ["Desc_PackagedIonizedFuel_C"],
             "holds": {},
             "vehicles": [
               {
@@ -178365,9 +178609,7 @@
             "fuelPerMinute": 0,
             "fuel": "Desc_PackagedIonizedFuel_C",
             "cargo": [],
-            "fuelInSlot": [
-              "Desc_PackagedIonizedFuel_C"
-            ],
+            "fuelInSlot": ["Desc_PackagedIonizedFuel_C"],
             "holds": {},
             "vehicles": [
               {
@@ -178467,9 +178709,7 @@
             "fuelPerMinute": 0,
             "fuel": "Desc_PackagedIonizedFuel_C",
             "cargo": [],
-            "fuelInSlot": [
-              "Desc_PackagedIonizedFuel_C"
-            ],
+            "fuelInSlot": ["Desc_PackagedIonizedFuel_C"],
             "holds": {},
             "vehicles": [
               {
@@ -178494,9 +178734,7 @@
             "fuelPerMinute": 0,
             "fuel": "Desc_PackagedIonizedFuel_C",
             "cargo": [],
-            "fuelInSlot": [
-              "Desc_PackagedIonizedFuel_C"
-            ],
+            "fuelInSlot": ["Desc_PackagedIonizedFuel_C"],
             "holds": {},
             "vehicles": [
               {

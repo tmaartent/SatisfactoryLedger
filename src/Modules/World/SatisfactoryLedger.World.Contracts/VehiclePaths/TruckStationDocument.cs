@@ -9,4 +9,6 @@ public sealed record TruckStationDocument(
     bool Unloads,
     bool Fluid,
     PositionDocument Place,
-    IReadOnlyList<StationRecordDocument>? Records = null);
+    IReadOnlyList<StationRecordDocument>? Records = null,
+    string? ClassName = null,
+    double? Yaw = null);

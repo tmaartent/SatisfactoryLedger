@@ -12,6 +12,8 @@ internal static class SavedVehiclePathLayout
 
     private const int DecimalsOfARecord = 12;
 
+    private const int DecimalsOfAYaw = 2;
+
     public static Wire.VehiclePathLayoutDocument From(SavedVehiclePaths saved)
     {
         ArgumentNullException.ThrowIfNull(saved);
@@ -41,7 +43,9 @@ internal static class SavedVehiclePathLayout
                             Math.Round(record.FuelPerDock, DecimalsOfARecord),
                             Math.Round(record.SecondsBetweenDocks, DecimalsOfARecord),
                             record.EverRefuelled)),
-                    ])),
+                    ],
+                    station.ClassName,
+                    station.Yaw is double yaw ? Math.Round(yaw, DecimalsOfAYaw) : null)),
             ],
             [
                 .. saved.Vehicles.Select(vehicle => new Wire.VehicleDocument(

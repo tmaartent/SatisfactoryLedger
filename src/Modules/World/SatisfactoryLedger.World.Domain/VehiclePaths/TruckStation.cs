@@ -6,6 +6,10 @@ public sealed record TruckStation(BuildableId Id, string Name, BuildableId Docki
 {
     public IReadOnlyList<StationRecord> Records { get; init; } = [];
 
+    public string? ClassName { get; init; }
+
+    public double? Yaw { get; init; }
+
     public StationRecord? RecordOf(Vehicle vehicle)
     {
         ArgumentNullException.ThrowIfNull(vehicle);

@@ -214,7 +214,7 @@ test.describe('the vehicle path layer on the world map', () => {
     await ioOut.click();
     await expect(tooltip(page)).toHaveCount(1);
     await expect(tooltip(page)).toContainText('IO OUT');
-    await expect(tooltip(page)).toContainText('Unloads · Solid');
+    await expect(tooltip(page)).toContainText('Unloads Iron Ore · Solid');
     await expect(ioOut).toHaveClass(/refuels/);
     await expect(tooltip(page)).toContainText(
       /Hands out \d+(\.\d+)? Packaged Ionized Fuel a minute/,
