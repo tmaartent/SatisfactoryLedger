@@ -4,8 +4,8 @@
 
 ## What was built
 
-- **No vehicle refuels here** (`fix(world)`): `FuelBurn.NoOneRefuels` is now a closed pair, `NoDroneRefuels` and `NoVehicleRefuels`. Refuelling says which (`OfDronePorts`, `OfTruckStations`), the blockage trace starts each with its own cause (`TraceCause.NoVehicleRefuels`, wire `noVehicleRefuels`), and the MCP answers word it *no vehicle refuels here*; `trace_downstream`'s description leaves this cause out, as the owner decided after two eval runs. BR-A21 and the glossary's *Cause* entry name it, with its plain words. The web's trace starts and the eval set (a case *no vehicle refuels here*, a truck station built in `SmallWorld`) know it.
-- **Three eval runs** (`test(evals)`): the whole set, for two wordings of the description and for none. See *Eval*.
+- **No vehicle refuels here** (`fix(world)`): `FuelBurn.NoOneRefuels` is now a closed pair, `NoDroneRefuels` and `NoVehicleRefuels`. Refuelling says which (`OfDronePorts`, `OfTruckStations`), the blockage trace starts each with its own cause (`TraceCause.NoVehicleRefuels`, wire `noVehicleRefuels`), and the MCP answers word it *no vehicle refuels here*, which `trace_downstream`'s description explains beside the drone cause. BR-A21 and the glossary's *Cause* entry name it, with its plain words. The web's trace starts and the eval set (a case *no vehicle refuels here*, a truck station built in `SmallWorld`) know it.
+- **Four eval runs** (`test(evals)`): the whole set, for two wordings of the description, for none, and for the first wording again, which is the new baseline. See *Eval*.
 - **A stop whose path node is gone** (`fix(world)`): the reader kept only the stops whose GUID named a path node. It now keeps every stop, under its GUID when no node has it, so the route has no way to or from it and no length, instead of skipping it.
 - **One path Info panel** (`refactor(web)`): the map uses `VehiclePathInfo`, as the 3D view does.
 - **Truck station findings on the web** (`feat(web)`): `refuellingFindings` and `describeRefuelling` in `map-model.ts` take a drone port's or a truck station's finding. A truck station's tooltip on the map and its 3D Info panel say *Vehicles burn … /min · gets …* or *No vehicle refuels here: its … burns nothing*.
@@ -24,30 +24,32 @@
 
 ## Eval
 
-The whole set ran three times: for two wordings of `trace_downstream`'s description, and with the vehicle cause left out of it. **The owner decided to leave it out**, after both wordings scored a drop.
+The whole set ran four times: for two wordings of `trace_downstream`'s description, with the vehicle cause left out of it, and for the first wording again on the final code. **The owner's final decision: the first wording stays, and its scores are the baseline.** Without the wording the scores are as low, and the new case is 0 of 3 faithful.
 
 - **First wording** (`runs/2026-12-22T11-57-07Z.json`): each cause with its own explanation, *(a drone port has the item in its fuel slot, but no drone refuels there, so it burns none)* and the same for a truck station.
 - **Second wording** (`runs/2026-12-22T13-24-49Z.json`): *no drone refuels here or no vehicle refuels here (a drone port or truck station has the item in its fuel slot, but burns none)*.
 - **Left out** (`runs/2026-12-22T13-52-05Z.json`): the description as it was before #412.
+- **First wording again, the baseline** (`runs/2026-12-22T13-57-22Z.json`): the same prompts as the first run, by fingerprint. The first run itself couldn't serve: the guardrail holds the newest run to the baseline and to the current prompt, and the newest was the run without the wording.
 
-| | Before #412 (2026-12-09, the baseline) | First wording | Second wording | Left out |
-|---|---|---|---|---|
-| *names*, whole run | 96 % (55 of 57) | 95 % (57 of 60) | 93 % (56 of 60) | 95 % (57 of 60) |
-| *sentences*, whole run | 96 % (55 of 57) | 87 % (52 of 60) | 90 % (54 of 60) | 88 % (53 of 60) |
-| *cause*, whole run | 89 % (51 of 57) | 90 % (54 of 60) | 90 % (54 of 60) | 88 % (53 of 60) |
-| *names*, same seven cases (confirm run) | 90 % | 86 % (86 %) | 81 % (86 %) | 86 % (none made) |
-| *sentences*, same seven cases (confirm run) | 95 % | 95 % (90 %) | 95 % (95 %) | 95 % (none made) |
-| *faithful*, same seven cases | 57 % (12 of 21) | 57 % (12 of 21) | 52 % (11 of 21) | 52 % (11 of 21) |
-| *next step follows*, same seven cases | 67 % (14 of 21) | 52 % (11 of 21) | 52 % (11 of 21) | 57 % (12 of 21) |
-| The new case: *cause* / *faithful* / *next step follows* | not in it | 3 / 3 / 0 of 3 | 2 / 2 / 2 of 3 | 3 / 0 / 0 of 3 |
+| | Before #412 (2026-12-09) | First wording | Second wording | Left out | First again, the baseline |
+|---|---|---|---|---|---|
+| *names*, whole run | 96 % (55 of 57) | 95 % (57 of 60) | 93 % (56 of 60) | 95 % (57 of 60) | 95 % (57 of 60) |
+| *sentences*, whole run | 96 % (55 of 57) | 87 % (52 of 60) | 90 % (54 of 60) | 88 % (53 of 60) | 97 % (58 of 60) |
+| *cause*, whole run | 89 % (51 of 57) | 90 % (54 of 60) | 90 % (54 of 60) | 88 % (53 of 60) | 83 % (50 of 60) |
+| *names*, same seven cases (confirm run) | 90 % | 86 % (86 %) | 81 % (86 %) | 86 % (none made) | 86 % |
+| *sentences*, same seven cases (confirm run) | 95 % | 95 % (90 %) | 95 % (95 %) | 95 % (none made) | 90 % |
+| *faithful*, same seven cases | 57 % (12 of 21) | 57 % (12 of 21) | 52 % (11 of 21) | 52 % (11 of 21) | 52 % (11 of 21) |
+| *next step follows*, same seven cases | 67 % (14 of 21) | 52 % (11 of 21) | 52 % (11 of 21) | 57 % (12 of 21) | 67 % (14 of 21) |
+| The new case: *cause* / *faithful* / *next step follows* | not in it | 3 / 3 / 0 of 3 | 2 / 2 / 2 of 3 | 3 / 0 / 0 of 3 | 3 / 2 / 1 of 3 |
 
-The seven cases are the downstream ones, whose prompt both wordings changed. With the cause left out their prompt is that of the run before #412 again, so in the last column they show how far the numbers move with no change; they are judged there only to stand beside the others.
+The seven cases are the downstream ones, whose prompt both wordings changed. With the cause left out their prompt is that of the run before #412 again, so in that column they show how far the numbers move with no change; they are judged there only to stand beside the others. The last run's confirm run was over eight cases, the new one with them, against the run without the wording: *names* 88 %, *sentences* 100 %.
 
 - **Verdict on the wordings: drop, for both**, against the run before #412: *names* fell and fell again in the confirm run, and *next step follows* fell. The second is dropped against the first run too.
 - **Verdict with the cause left out: keep**, but an empty one: only the new case's prompt differs from the run before #412, and that run doesn't have the case, so there is nothing to compare.
-- **The new case got worse, and the code checks don't see it.** All three answers pass every check, and all three are unfaithful: they put drones at the Truck Station (*lacks a drone to refuel there*). The first wording had three faithful answers, the second two. The description still explains the drone cause, which is likely where the drones come from; that wasn't tested.
-- **The guardrail is red** (`EvalGuardrailsTests.The_committed_results_hold_for_what_the_model_reads_now_and_the_cases`): *names*, *cause* and *sentences* are below the baseline. All 16 answers that fail a check are of cases whose prompt is identical to the run before #412, where 10 failed. So this change's prompt isn't the reason; whether it's the model's noise alone wasn't measured. The baseline is untouched. **The owner decides.**
-- **How the verdicts were taken:** the tool compares with the newest committed run before it, which would be a dropped one, a lower bar. So the earlier #412 runs were set aside while the second and third ran and while their verdicts were taken, then put back unchanged.
+- **Without the wording the new case got worse, and the code checks don't see it.** All three answers pass every check, and all three are unfaithful: they put drones at the Truck Station (*lacks a drone to refuel there*). The first wording had three faithful answers, the second two. The description still explains the drone cause, which is likely where the drones come from; that wasn't tested.
+- **Verdict on the first wording again: keep, on the judgements**, against the run without it: over the eight cases *faithful* rose (46 % to 54 %), *next step follows* rose (50 % to 63 %), and *sentences* fell but not again in the confirm run. The two runs of the same prompt differ: *cause* is 83 % after 90 %, on *two starts* and *generators: fuel generator* (three of three each), and the new case is 2 of 3 faithful after 3 of 3 (its third answer has the vehicles transport the fuel). One run is a rough measure.
+- **The guardrail is green**, on the new baseline: *names* 95 % and *cause* 83 % are lower than the baseline of 2026-12-09 (96 % and 89 %), *sentences* is 97 % after 96 %.
+- **How the verdicts were taken:** the tool compares with the newest committed run before it, which would be a dropped one, a lower bar. So the earlier #412 runs were set aside while the second and third ran and while their verdicts were taken, then put back unchanged. The fourth was compared with the third, with every run in place.
 
 ## .NET points
 
@@ -91,7 +93,6 @@ The spec's diff against `origin/main` in `src/` and `web/src` was read, the gene
 | No fuel mark on a station; Info without its vehicles and fuel | #406 | Already done by #407 and #408 |
 | A vehicle's error read but not shown | #407 | Already done by #408 |
 | The vehicles' swatches through `trainColours` | #408 | Already done by #409 (`routeColours`) |
-| The Assistant gets no explanation of the cause *no vehicle refuels here*: the answer says the words, the tool's description doesn't | this step | Kept: the owner's decision, after both wordings scored a drop. Its price shows in *Eval*: the answers speak of drones at a truck station |
 | `offersTab` decided apart on the map and in 3D | #411 | Kept: their rules differ |
 
 ## Cards for the next review
@@ -102,6 +103,7 @@ The newest review (2026-12-18) is closed, so the cards are here:
 - **The area view's pressable layers** are named one by one in `AreaView` (`rails`, `vehicles`); a list of layers with `hitBy`/`letGo` pays at a third.
 - **The 3D material caches** in `area-in-the-scene.ts` and `design-risk-highlights.ts` work as `LayerMaterials` does, with other options; one home would need those options in its interface.
 - **The `/map` answer's curves**: 426 kB for 189 paths with three tangents per point; send them sampled or without tangents if a big world loads slowly.
+- **The Assistant's scores have dropped since the run of 2026-12-09, in cases with an identical prompt.** In the run without the wording, 16 of the 57 answers with the same prompt fail a check, where 10 did. In the baseline run, *cause* passes 29 of 36 answers of the cases #412 never touched, where 33 did. The cause isn't measured: a few runs of one unchanged prompt would tell the model's noise from a real change.
 - **The path key swatches** are written out twice, in the map page's and the area page's template and stylesheet, with heights and margins of their own: one small component would take both.
 - **Record the e2e answers anew** with `record-e2e.sh`: the Truck Test World's answers were made by throwaway tests and hand edits through the spec.
 
