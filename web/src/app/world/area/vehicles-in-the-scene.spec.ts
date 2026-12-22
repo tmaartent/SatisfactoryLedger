@@ -194,9 +194,12 @@ describe('pressing a vehicle path', () => {
     expect(vehicles.picked()).toEqual({
       id: 'legacy',
       type: 'Universal vehicle path',
-      network: 'Vehicle path network 1 of 2',
-      legacy: true,
-      verdicts: [{ vehicle: 'Truck', verdict: 'can drive it', virtualLength: '40.00 m' }],
+      lines: [
+        'Vehicle path network 1 of 2',
+        "Legacy path: made from a route recorded before 1.2, so it can't be edited",
+        'Vehicles that can drive it: Truck',
+        'Average length: 40.0 m',
+      ],
     });
     vehicles.letGo();
     expect(vehicles.picked()).toBeNull();

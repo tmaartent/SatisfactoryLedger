@@ -85,7 +85,8 @@ test.describe('the vehicle paths in the 3D view of an area', () => {
     const info = page.getByRole('region', { name: 'Vehicle path' });
     await expect(info).toBeVisible();
     await expect(info).toContainText(/Vehicle path network \d+ of \d+/);
-    await expect(info.getByRole('table')).toContainText('Length');
+    await expect(info).toContainText('Vehicles that can drive it: ');
+    await expect(info).toContainText(/Average length: \d+\.\d m/);
     const viewUncovered = !tabLiesOverPage(page);
     if (viewUncovered) {
       await expect

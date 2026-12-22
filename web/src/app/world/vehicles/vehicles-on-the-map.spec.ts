@@ -214,16 +214,49 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
     expect(drawn('path.vehicle-path')).toHaveLength(4);
   });
 
-  it('tells a paths type, network, legacy mark and the games verdicts in its tooltip', () => {
+  it('tells a paths type, network, legacy mark, the vehicles that can drive it and its length in its tooltip', () => {
     const { map, drawn } = onAMap();
 
     expect(tooltipOver(map, drawn('path.vehicle-path.legacy')[0])).toEqual([
       '<b>Universal vehicle path</b>',
       'Vehicle path network 1 of 3',
       "Legacy path: made from a route recorded before 1.2, so it can't be edited",
-      'Truck: can drive it, 40.00 m',
-      'Tractor: too steep, 40.25 m',
+      'Vehicles that can drive it: Truck',
+      'Average length: 40.0 m',
     ]);
+  });
+
+  it('averages a paths length over the vehicles that can drive it', () => {
+    const { map, drawn } = onAMap([
+      path('main', 0, 50, {
+        verdicts: [
+          { vehicle: 'truck', verdict: 'Valid', virtualLengthMetres: 40 },
+          { vehicle: 'explorer', verdict: 'Valid', virtualLengthMetres: 43 },
+          { vehicle: 'tractor', verdict: 'TooSteep', virtualLengthMetres: 90 },
+        ],
+      }),
+    ]);
+
+    const tooltip = tooltipOver(map, drawn('path.vehicle-path')[0]);
+
+    expect(tooltip).toContain('Vehicles that can drive it: Truck, Explorer');
+    expect(tooltip).toContain('Average length: 41.5 m');
+  });
+
+  it('says so when no vehicle can drive a path, with its length averaged over all of them', () => {
+    const { map, drawn } = onAMap([
+      path('steep', 0, 50, {
+        verdicts: [
+          { vehicle: 'truck', verdict: 'TooSteep', virtualLengthMetres: 40 },
+          { vehicle: 'tractor', verdict: 'TooSteep', virtualLengthMetres: 42 },
+        ],
+      }),
+    ]);
+
+    const tooltip = tooltipOver(map, drawn('path.vehicle-path')[0]);
+
+    expect(tooltip).toContain('No vehicle can drive it');
+    expect(tooltip).toContain('Average length: 41.0 m');
   });
 
   it('says in the tooltip of a path without verdicts that the game has not judged it', () => {

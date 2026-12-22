@@ -1,27 +1,19 @@
 import { MapTruckStation } from '../../api/models/map-truck-station';
 import { MapVehiclePath } from '../../api/models/map-vehicle-path';
+import { PathVerdictResponse } from '../../api/models/path-verdict-response';
 import { VehiclePathType } from '../../api/models/vehicle-path-type';
 import { VehicleType } from '../../api/models/vehicle-type';
 import { TooltipText } from '../marks-on-the-map';
 import { PathLooks } from './path-looks';
 
-export interface PathVerdictFacts {
-  vehicle: string;
-  verdict: string;
-  virtualLength: string;
-}
-
 export interface VehiclePathFacts {
   id: string;
   type: string;
-  network: string;
-  legacy: boolean;
-  verdicts: PathVerdictFacts[];
+  lines: string[];
 }
 
-export const legacyText =
-  "Legacy path: made from a route recorded before 1.2, so it can't be edited";
-export const notJudgedText = 'The game has neither judged nor measured this path';
+const legacyText = "Legacy path: made from a route recorded before 1.2, so it can't be edited";
+const notJudgedText = 'The game has neither judged nor measured this path';
 
 const typeNames: Record<VehiclePathType, string> = {
   universal: 'Universal vehicle path',
@@ -39,37 +31,34 @@ export const vehicleTypeNames: Record<VehicleType, string> = {
   factoryCart: 'Factory cart',
 };
 
-const verdictText = (verdict: string): string =>
-  verdict === 'Valid' ? 'can drive it' : verdict.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
+function averageLength(verdicts: PathVerdictResponse[]): string {
+  const total = verdicts.reduce((sum, { virtualLengthMetres }) => sum + virtualLengthMetres, 0);
+  return `Average length: ${(total / verdicts.length).toFixed(1)} m`;
+}
+
+function drivableText(verdicts: PathVerdictResponse[]): string[] {
+  if (verdicts.length === 0) return [notJudgedText];
+  const drivable = verdicts.filter(({ verdict }) => verdict === 'Valid');
+  if (drivable.length === 0) return ['No vehicle can drive it', averageLength(verdicts)];
+  const vehicles = drivable.map(({ vehicle }) => vehicleTypeNames[vehicle]);
+  return [`Vehicles that can drive it: ${vehicles.join(', ')}`, averageLength(drivable)];
+}
 
 export function vehiclePathFacts(path: MapVehiclePath, looks: PathLooks): VehiclePathFacts {
   return {
     id: path.id,
     type: typeNames[path.type],
-    network: looks.network(path.id),
-    legacy: path.legacy,
-    verdicts: path.verdicts.map((verdict) => ({
-      vehicle: vehicleTypeNames[verdict.vehicle],
-      verdict: verdictText(verdict.verdict),
-      virtualLength: `${verdict.virtualLengthMetres.toFixed(2)} m`,
-    })),
+    lines: [
+      looks.network(path.id),
+      ...(path.legacy ? [legacyText] : []),
+      ...drivableText(path.verdicts),
+    ],
   };
 }
 
 export function vehiclePathText(path: MapVehiclePath, looks: PathLooks): TooltipText {
-  const { type, network, legacy, verdicts } = vehiclePathFacts(path, looks);
-  const judged = verdicts.map(
-    ({ vehicle, verdict, virtualLength }) => `${vehicle}: ${verdict}, ${virtualLength}`,
-  );
-  return {
-    title: type,
-    status: null,
-    lines: [
-      network,
-      ...(legacy ? [legacyText] : []),
-      ...(judged.length > 0 ? judged : [notJudgedText]),
-    ],
-  };
+  const { type, lines } = vehiclePathFacts(path, looks);
+  return { title: type, status: null, lines };
 }
 
 export const fuelHandedOut = (
