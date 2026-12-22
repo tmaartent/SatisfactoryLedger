@@ -45,12 +45,12 @@ internal sealed class ShortestWay
 
         if (!distance.TryGetValue(to, out long length))
         {
-            return new VehicleLeg(from, to, [], 0, VehicleLegProblem.NoWay);
+            return new VehicleLeg([], 0, VehicleLegProblem.NoWay);
         }
 
         if (ways[to] > 1)
         {
-            return new VehicleLeg(from, to, [], 0, VehicleLegProblem.Tie);
+            return new VehicleLeg([], 0, VehicleLegProblem.Tie);
         }
 
         List<VehiclePath> way = [];
@@ -60,7 +60,7 @@ internal sealed class ShortestWay
         }
 
         way.Reverse();
-        return new VehicleLeg(from, to, way, length / StepsPerMetre, null);
+        return new VehicleLeg(way, length / StepsPerMetre, null);
     }
 
     private static bool Takes(VehiclePathType path, VehicleType vehicle) => path switch

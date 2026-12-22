@@ -80,7 +80,7 @@ public sealed class VehiclePathLayout
 
         foreach (TruckStation station in stations)
         {
-            nodes.Join(station.DockingNode, station.DockingNode);
+            nodes.Add(station.DockingNode);
         }
 
         return

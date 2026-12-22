@@ -2,8 +2,8 @@ import * as L from 'leaflet';
 
 import { MapTruckStation } from '../../api/models/map-truck-station';
 import { MapVehiclePath } from '../../api/models/map-vehicle-path';
-import { Position } from '../../shared/display';
-import { sampleCurve } from '../map/map-model';
+import { fromMetres, sampleCurve } from '../map/map-model';
+import { showFromZoom, turnedMark } from '../marks-on-the-map';
 import { PathLooks } from './path-looks';
 import { truckStationName } from './vehicle-path-facts';
 import { VehicleRoute } from './vehicle-route';
@@ -24,8 +24,6 @@ const WayMarksFromZoom = 1;
 const StationSize = 16;
 const RouteOutlineWeight = 15;
 const OffRoute = { casing: 0.35, path: 0.4 };
-
-const fromMetres = (position: Position): [number, number] => [-position.y, position.x];
 
 export class VehiclePathLayer {
   private readonly paths = L.layerGroup();
@@ -98,9 +96,7 @@ export class VehiclePathLayer {
   }
 
   private showWayMarksWhenZoomedIn(): void {
-    if (!this.map || !this.map.hasLayer(this.paths)) return;
-    if (this.map.getZoom() >= WayMarksFromZoom) this.wayMarks.addTo(this.map);
-    else this.wayMarks.remove();
+    showFromZoom(this.map, this.wayMarks, this.paths, WayMarksFromZoom);
   }
 
   routeBounds(paths: readonly MapVehiclePath[], route: VehicleRoute | null): L.LatLngBounds | null {
@@ -192,19 +188,16 @@ export class VehiclePathLayer {
   private drawWayMark(line: [number, number][], colour: string): void {
     const middle = Math.floor((line.length - 1) / 2);
     const [from, to] = [line[middle], line[middle + 1]];
-    const angle = Math.round((Math.atan2(-(to[0] - from[0]), to[1] - from[1]) * 180) / Math.PI);
     L.marker([(from[0] + to[0]) / 2, (from[1] + to[1]) / 2], {
       pane: Pane,
       interactive: false,
-      icon: L.divIcon({
-        className: 'vehicle-path-way',
-        html:
-          `<svg width="${WayMarkSize}" height="${WayMarkSize}" viewBox="0 0 16 16" ` +
-          `style="transform: rotate(${angle}deg); display: block">` +
+      icon: turnedMark({
+        shape:
           `<polyline points="4,2 11,8 4,14" fill="none" stroke="${Casing}" stroke-width="5"/>` +
-          `<polyline points="4,2 11,8 4,14" fill="none" stroke="${colour}" stroke-width="2.5"/></svg>`,
-        iconSize: [WayMarkSize, WayMarkSize],
-        iconAnchor: [WayMarkSize / 2, WayMarkSize / 2],
+          `<polyline points="4,2 11,8 4,14" fill="none" stroke="${colour}" stroke-width="2.5"/>`,
+        size: WayMarkSize,
+        towards: { x: to[1] - from[1], y: from[0] - to[0] },
+        className: 'vehicle-path-way',
       }),
     }).addTo(this.wayMarks);
   }

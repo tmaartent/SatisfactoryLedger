@@ -47,6 +47,9 @@ internal static class SavedRailLayout
     private static Wire.PositionDocument Rounded(SavedPosition position) =>
         new(Math.Round(position.X, DecimalsOfACentimetreFraction), Math.Round(position.Y, DecimalsOfACentimetreFraction), Math.Round(position.Z, DecimalsOfACentimetreFraction));
 
+    internal static Wire.CurvePointDocument CurvePointOf(CurvePoint point) =>
+        new(Centimetres(point.Location), Centimetres(point.ArriveTangent), Centimetres(point.LeaveTangent));
+
     internal static Wire.PositionDocument Centimetres(PointInMetres point) => new(
         Math.Round(point.X * PointInMetres.CentimetresPerMetre, DecimalsOfACentimetreFraction),
         Math.Round(point.Y * PointInMetres.CentimetresPerMetre, DecimalsOfACentimetreFraction),

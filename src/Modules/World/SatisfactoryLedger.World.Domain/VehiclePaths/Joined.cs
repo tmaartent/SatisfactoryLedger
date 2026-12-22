@@ -5,6 +5,8 @@ internal sealed class Joined<T>
 {
     private readonly Dictionary<T, T> leaderOf = [];
 
+    public void Add(T member) => leaderOf.TryAdd(member, member);
+
     public void Join(T a, T b)
     {
         T leaderA = LeaderOf(a);

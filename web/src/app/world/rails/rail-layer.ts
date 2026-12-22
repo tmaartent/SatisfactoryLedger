@@ -12,12 +12,13 @@ import { SwitchResponse } from '../../api/models/switch-response';
 import { TrainResponse } from '../../api/models/train-response';
 import { TrainStandingResponse } from '../../api/models/train-standing-response';
 import { Position } from '../../shared/display';
-import { escapeHtml, sampleCurve } from '../map/map-model';
+import { escapeHtml, fromMetres, sampleCurve } from '../map/map-model';
 import { RailPiece, RailPieceFacts, RailPieceText, railPieceText } from './rail-piece-text';
 import { LitPlace } from './rail-risk-choice';
 import { carColours, standingCars, sticksOutText } from './standing-train';
 import { spanLine } from './track-span';
 import { TrackLooks, trackLooks } from './track-looks';
+import { showFromZoom, turnedMark } from '../marks-on-the-map';
 import { routeColours } from '../route-colours';
 import { routeOutline, routeStopMarker } from '../route-on-the-map';
 import { trainName } from './train-name';
@@ -28,20 +29,14 @@ const signalShape = (kind: SignalResponse['kind'], fill: string): string =>
   `<polygon points="1,1 15,8 1,15" fill="${fill}" stroke="#000" stroke-width="1.5"/>` +
   (kind === 'path' ? '<circle cx="6" cy="8" r="2.4" fill="#000"/>' : '');
 
-function signalIcon(signal: SignalResponse, fill: string, className: string): L.DivIcon {
-  const length = Math.hypot(signal.towards.x, signal.towards.y) || 1;
-  const [dx, dy] = [signal.towards.x / length, signal.towards.y / length];
-  const angle = Math.round((Math.atan2(dy, dx) * 180) / Math.PI);
-  const [right, down] = [-dy * SignalBesideTrack, dx * SignalBesideTrack];
-  return L.divIcon({
+const signalIcon = (signal: SignalResponse, fill: string, className: string): L.DivIcon =>
+  turnedMark({
+    shape: signalShape(signal.kind, fill),
+    size: SignalSize,
+    towards: signal.towards,
+    rightOfLine: SignalBesideTrack,
     className,
-    html:
-      `<svg width="${SignalSize}" height="${SignalSize}" viewBox="0 0 16 16" ` +
-      `style="transform: rotate(${angle}deg); display: block">${signalShape(signal.kind, fill)}</svg>`,
-    iconSize: [SignalSize, SignalSize],
-    iconAnchor: [SignalSize / 2 - right, SignalSize / 2 - down],
   });
-}
 
 export const markerColours = {
   station: '#ff7043',
@@ -79,8 +74,6 @@ const CarCasingWeight = 15;
 const PickedRiskColour = '#ffeb3b';
 const PickedRiskWeight = 17;
 const PickedRiskRadius = 22;
-
-const fromMetres = (position: Position): [number, number] => [-position.y, position.x];
 
 export class RailLayer {
   private readonly tracks = L.layerGroup();
@@ -237,9 +230,7 @@ export class RailLayer {
   }
 
   private showCloseUpWhenZoomedIn(): void {
-    if (!this.map || !this.map.hasLayer(this.tracks)) return;
-    if (this.map.getZoom() >= CloseUpFromZoom) this.closeUp.addTo(this.map);
-    else this.closeUp.remove();
+    showFromZoom(this.map, this.closeUp, this.tracks, CloseUpFromZoom);
   }
 
   private drawPicked(line: L.LatLngExpression[], className: string, group: L.LayerGroup): void {

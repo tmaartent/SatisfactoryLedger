@@ -2,7 +2,6 @@ using SatisfactoryLedger.World.Domain.VehiclePaths;
 using SatisfactoryLedger.World.Results;
 using SatisfactoryLedger.World.SaveFile;
 
-using RailWire = SatisfactoryLedger.World.Contracts.Rails;
 using Wire = SatisfactoryLedger.World.Contracts.VehiclePaths;
 
 namespace SatisfactoryLedger.World.Snapshots;
@@ -26,10 +25,7 @@ internal static class SavedVehiclePathLayout
                     [.. path.Verdicts.Select(verdict => new Wire.PathVerdictDocument(verdict.For.As<Wire.VehicleType>(), verdict.Verdict, Math.Round(verdict.VirtualLengthMetres, DecimalsOfAFloatInMetres)))],
                     [.. path.Overlaps.Select(overlap => new Wire.BlockOverlapDocument(overlap.Block, overlap.With.Path.Id, overlap.With.Index))],
                     path.Legacy,
-                    [
-                        .. path.Curve.Select(point => new RailWire.CurvePointDocument(
-                            SavedRailLayout.Centimetres(point.Location), SavedRailLayout.Centimetres(point.ArriveTangent), SavedRailLayout.Centimetres(point.LeaveTangent))),
-                    ])),
+                    [.. path.Curve.Select(SavedRailLayout.CurvePointOf)])),
             ],
             [
                 .. saved.Stations.Select(station => new Wire.TruckStationDocument(

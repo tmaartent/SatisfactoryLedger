@@ -20,6 +20,10 @@ export function toMapPoint(position: Position): [number, number] {
   return [-position.y / 100, position.x / 100];
 }
 
+export function fromMetres(position: Position): [number, number] {
+  return [-position.y, position.x];
+}
+
 export function mapArtTiles(
   art:
     { tiles: { x0: number; y0: number; x1: number; y1: number; url: string }[] } | null | undefined,
