@@ -46,6 +46,21 @@ const vehiclePaths = (): RecordedPath[] => recordedMap().vehiclePaths;
 
 const truckStations = (): RecordedStation[] => recordedMap().truckStations;
 
+const truckWorldsVehicles = `**/api/v1/world/snapshots/${trucks}/vehicles`;
+
+const vehiclesTab = (page: Page) => page.locator('section.vehicles');
+
+const listed = (page: Page) => vehiclesTab(page).locator('ul[aria-label="Vehicles"] > li');
+
+async function openVehicles(page: Page): Promise<void> {
+  const button = page.locator('app-sidebar nav.rail button[aria-label="Vehicles"]');
+  if ((await button.getAttribute('aria-pressed')) !== 'true') await button.click();
+}
+
+const recordedFleet = (): { name: string; error: string | null }[] =>
+  JSON.parse(JSON.stringify(answers[`GET /api/v1/world/snapshots/${trucks}/vehicles`].body))
+    .vehicles;
+
 const MostZoomSteps = 8;
 
 async function toThe(page: Page, shown: Locator, fill: number, fromAfar = true): Promise<void> {
@@ -188,6 +203,79 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(toggle(page)).toHaveAttribute('aria-pressed', 'false');
     await expect(paths(page)).toHaveCount(0);
     await expect(stations(page)).toHaveCount(0);
+  });
+
+  test('says the vehicles are being worked out in the Vehicles tab, then lists the fleet with each vehicles swatch, kind, name and the games error as a red icon in its wording', async ({
+    page,
+  }) => {
+    let ready = false;
+    await page.route(truckWorldsVehicles, (route) =>
+      ready ? route.fallback() : route.fulfill({ status: 202, json: { status: 'pending' } }),
+    );
+    await page.goto(truckWorld);
+    await whole(page);
+    await openVehicles(page);
+
+    await expect(vehiclesTab(page)).toContainText('being worked out by the analysis service');
+    await expect(vehiclesTab(page).locator('mat-progress-bar')).toBeVisible();
+
+    ready = true;
+    const fleet = recordedFleet();
+    await expect(listed(page)).toHaveCount(fleet.length, { timeout: 10_000 });
+    expect(fleet).toHaveLength(28);
+    await expect(vehiclesTab(page).locator('mat-progress-bar')).toHaveCount(0);
+    const f1 = listed(page).filter({ has: page.locator('.name').getByText('f1', { exact: true }) });
+    await expect(f1.locator('.kind')).toHaveText('Truck');
+    await expect(f1.locator('.swatch')).toBeVisible();
+    await expect(f1.locator('.error')).toHaveCount(0);
+    await expect(listed(page).locator('.kind', { hasText: 'Fluid truck' })).toHaveCount(2);
+    await expect(listed(page).locator('.kind', { hasText: 'Factory cart' })).toHaveCount(1);
+    await expect(listed(page).locator('.error')).toHaveCount(
+      fleet.filter((vehicle) => vehicle.error).length,
+    );
+    await expect(
+      listed(page).locator('.error', { hasText: 'Unable to reach station' }),
+    ).toHaveCount(2);
+    await expect(listed(page).locator('.error mat-icon').first()).toHaveText('error');
+    await expect(listed(page).locator('.error').first()).toHaveCSS('color', 'rgb(229, 57, 53)');
+    const e1Wrong = listed(page).filter({ has: page.getByText('E1 Wrong', { exact: true }) });
+    await expect(e1Wrong.locator('.error')).toContainText('Too few stations');
+    await expect(listed(page).locator('.name', { hasText: 'Unnamed' }).first()).toBeVisible();
+    await evidence(page, 'vehicles-tab', vehiclesTab(page));
+  });
+
+  test('says why the vehicles could not be worked out, and that a snapshot imported before vehicle paths had its vehicles not read', async ({
+    page,
+  }) => {
+    const reason = 'Response status code does not indicate success: 500 (Internal Server Error).';
+    let answer: 'failed' | 'notRead' = 'failed';
+    await page.route(truckWorldsVehicles, (route) =>
+      answer === 'failed'
+        ? route.fulfill({
+            status: 500,
+            json: {
+              title: "The vehicles of this snapshot couldn't be worked out",
+              detail: reason,
+              status: 500,
+              code: 'World.VehiclesFailed',
+            },
+          })
+        : route.fulfill({ json: { holdsVehiclePaths: false, vehicles: [] } }),
+    );
+    await page.goto(truckWorld);
+    await whole(page);
+    await openVehicles(page);
+
+    await expect(vehiclesTab(page)).toContainText(`The vehicles couldn't be worked out: ${reason}`);
+    await expect(listed(page)).toHaveCount(0);
+
+    answer = 'notRead';
+    await page.reload();
+    await whole(page);
+    await openVehicles(page);
+
+    await expect(vehiclesTab(page)).toContainText("This snapshot's vehicles weren't read");
+    await expect(listed(page)).toHaveCount(0);
   });
 
   test('shows no vehicle path layer or toggle for a snapshot without vehicle paths', async ({
