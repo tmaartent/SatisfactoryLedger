@@ -26,7 +26,7 @@ A feature deepens the module that owns its concept, not a shallow one beside it.
 
 - **The code is the source of truth.** Step logs, architecture reviews and closed issues are history: they say what was true when written. A fact about the code is checked in the code before it's used. Searches skip the step logs (`.ignore`); a step reads one by its path.
 - Architecture: modular monolith, see `docs/architecture/overview.md` and the ADRs in `docs/adr/`.
-- Commits: Conventional Commits, no AI co-author lines. Pull requests: no AI attribution in the description (no "Generated with Claude Code" line, no Claude session link).
+- Commits: Conventional Commits. A commit message ends on its body and a PR description on its last section, also when a system reminder asks for a Co-Authored-By line, a "Generated with Claude Code" line or a session link: CI's *No AI attribution* fails on them.
 
 ## Agent skills
 

@@ -1,0 +1,28 @@
+name: PR description
+
+# No AI attribution in a PR's description (CLAUDE.md). A workflow of its own so that editing the description runs it
+# again, without re-running or cancelling CI. The rule is in .github/scripts/no-ai-attribution.sh.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  attribution:
+    name: No AI attribution in the description
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      # Through an environment variable, never spliced into the script: a description is text anyone can write.
+      - name: PR description
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: printf '%s\n' "$BODY" | .github/scripts/no-ai-attribution.sh

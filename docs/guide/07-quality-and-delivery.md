@@ -20,11 +20,12 @@ These tests are your safety net for ADR-0002. They're also an excellent talking 
 
 ## CI pipeline (GitHub Actions)
 
-One workflow, `.github/workflows/ci.yml`, on every PR and push to `main`:
+`.github/workflows/ci.yml`, on every PR and push to `main`, and `.github/workflows/pr-description.yml` for a PR's description:
 
 | Job | Steps |
 |---|---|
-| **attribution** | checkout with the whole history → the PR's commits (base..head), or a push's (before..after), and the PR's description through `.github/scripts/no-ai-attribution.sh`: it fails on an AI co-author line, session link or "Generated with" line (CLAUDE.md, Project conventions). The description reaches the script as an environment variable, never spliced into it. Step 123's retro. The same script runs locally as the `commit-msg` hook in `.githooks/` (`git config core.hooksPath .githooks` once per clone), so such a commit is refused before it exists (step 153). |
+| **attribution** | checkout with the whole history → the PR's commits (base..head), or a push's (before..after), through `.github/scripts/no-ai-attribution.sh`: it fails on an AI co-author line, session link or "Generated with" line (CLAUDE.md, Project conventions). Step 123's retro. The same script runs locally as the `commit-msg` hook in `.githooks/` (`git config core.hooksPath .githooks` once per clone), so such a commit is refused before it exists (step 153). |
+| **PR description** | `pr-description.yml`, its own workflow so that editing a description runs it again (`edited` among its `pull_request` types) without re-running or cancelling CI: the description through the same script, as an environment variable, never spliced into it. A rerun of a finished job reads the description its event carried, not the edited one. |
 | **backend** | checkout → setup-dotnet (from `global.json`) → `dotnet restore` → `dotnet build --no-restore` → `dotnet test --no-build` (Testcontainers works on GitHub's Ubuntu runners) → upload test results |
 | **contract** | A step in the **backend** job, right after the build (which regenerates `api/openapi.json`): fail when `git status --porcelain -- api/` isn't empty. `git status` rather than `git diff --exit-code`, because a new, untracked document doesn't show up in `git diff`. |
 | **frontend** | setup-node 22 → `npm ci` → `npm run format:check` → `npm run lint` → `npm test -- --watch=false` (its `pretest` generates the API client) → `npm run build` |
