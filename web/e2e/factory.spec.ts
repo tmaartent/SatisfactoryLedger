@@ -1,3 +1,4 @@
+import { mapStoppedMoving } from './map';
 import { expect, pages, test, touch, whole } from './test';
 
 test.describe("a factory's building on the map", () => {
@@ -8,7 +9,7 @@ test.describe("a factory's building on the map", () => {
     const zoomIn = page.getByRole('button', { name: 'Zoom in' });
     for (let times = 0; times < 3; times++)
       await zoomIn.click({ timeout: 3000 }).catch(() => undefined);
-    await expect(page.locator('.leaflet-container')).not.toHaveClass(/leaflet-zoom-anim/);
+    await mapStoppedMoving(page);
   });
 
   const label = (page: import('@playwright/test').Page) => page.locator('.leaflet-tooltip').last();
