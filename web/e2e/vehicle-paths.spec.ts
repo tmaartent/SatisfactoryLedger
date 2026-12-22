@@ -35,6 +35,7 @@ interface RecordedStation {
   name: string;
   unloads: boolean;
   fluid: boolean;
+  refuelling: string;
 }
 
 function recordedMap(): { vehiclePaths: RecordedPath[]; truckStations: RecordedStation[] } {
@@ -89,7 +90,7 @@ async function toThe(page: Page, shown: Locator, fill: number, fromAfar = true):
 const B2Crossing = 'Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147103200';
 
 test.describe('the vehicle path layer on the world map', () => {
-  test('draws every vehicle path in one neutral colour with the way it runs, intersections hatched, an unused network dashed and muted, truck stations as L and U markers, its toggle beside the rails, a clicked path and a clicked station in the Info panel, and the toggle hides them', async ({
+  test('draws every vehicle path in one neutral colour with the way it runs, intersections hatched, an unused network dashed and muted, truck stations as L and U markers, its toggle beside the rails, a fuel mark where a vehicle refuels, a clicked path and a clicked station in the Info panel with the fuel it hands out and the vehicles that stop there, and the toggle hides them', async ({
     page,
   }) => {
     const shapes = vehiclePaths();
@@ -124,6 +125,10 @@ test.describe('the vehicle path layer on the world map', () => {
     );
     await expect(page.locator('.legend')).toContainText('Truck station: L loads, U unloads');
     await expect(page.locator('.legend')).toContainText('Fluid truck station: L loads, U unloads');
+    await expect(stations(page, '.refuels')).toHaveCount(
+      recordedStations.filter((station) => station.refuelling === 'known').length,
+    );
+    await expect(page.locator('.legend')).toContainText('Fuel mark: a vehicle refuels here');
     await expect(page.locator('.legend .vehicle-paths-legend')).toHaveText(
       /^189 vehicle paths and 51 truck stations in \d+ vehicle path networks, 3 unused$/,
     );
@@ -165,6 +170,11 @@ test.describe('the vehicle path layer on the world map', () => {
     await ioOut.click();
     await expect(stationInfo(page).getByRole('heading')).toHaveText('IO OUT');
     await expect(stationInfo(page)).toContainText('Unloads · Solid');
+    await expect(ioOut).toHaveClass(/refuels/);
+    await expect(stationInfo(page).locator('.station-fuel')).toHaveText(
+      /^Hands out \d+(\.\d+)? Packaged Ionized Fuel a minute$/,
+    );
+    await expect(stationInfo(page).getByRole('listitem')).toHaveText(['IO']);
     await expect(stationInfo(page)).toContainText(/Vehicle path network \d+ of \d+/);
     await expect(stations(page, '.picked')).toHaveCount(1);
     await evidence(page, 'truck-station-info', stationInfo(page));

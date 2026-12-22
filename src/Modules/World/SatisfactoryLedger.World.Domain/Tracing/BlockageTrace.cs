@@ -218,10 +218,10 @@ public static class BlockageTrace
                     }
 
                     return goes;
-                case Consumer { FuelBurn: FuelBurn.NoDroneRefuels } port when port.Burns.Contains(_item):
+                case Consumer { FuelBurn: FuelBurn.NoOneRefuels } port when port.Burns.Contains(_item):
                     NoDroneRefuels.Add(id);
                     return true;
-                case Provider { FuelBurn: FuelBurn.NoDroneRefuels } port when port.Burns.Contains(_item):
+                case Provider { FuelBurn: FuelBurn.NoOneRefuels } port when port.Burns.Contains(_item):
                     NoDroneRefuels.Add(id);
                     return true;
                 case Machine { Consumes.Count: 0 }:

@@ -178,6 +178,9 @@ The port a drone takes its fuel from: its home port when fuel is in that port's 
 **No drone refuels here**:
 A drone port with fuel in its slot where no drone refuels: it burns none of that fuel, and a line that brings it backs up. A state of its own, not a burn rate of 0 (decided 2026-11-26).
 
+**Station record**:
+What a truck station saves about one vehicle that docks there: its average fuel per dock, its average time between docks, and whether it ever refuelled there (BR-A28). Kept by the station, so it outlives a vehicle that's gone or no longer stops there.
+
 **No vehicle refuels here**:
 A truck station with fuel in its slot where no vehicle refuels: the same state as *no drone refuels here*, for vehicles (BR-A28).
 

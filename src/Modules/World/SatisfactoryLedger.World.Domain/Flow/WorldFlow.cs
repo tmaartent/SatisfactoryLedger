@@ -58,7 +58,7 @@ public static class WorldFlow
     private static double? MostFuel(FuelBurn burn) => burn switch
     {
         FuelBurn.Known known => known.PerMinute.ToDouble(),
-        FuelBurn.NoDroneRefuels => 0,
+        FuelBurn.NoOneRefuels => 0,
         _ => null,
     };
 

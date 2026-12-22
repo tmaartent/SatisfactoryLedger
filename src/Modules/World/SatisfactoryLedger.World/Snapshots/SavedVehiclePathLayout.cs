@@ -13,6 +13,8 @@ internal static class SavedVehiclePathLayout
 
     private const int DecimalsOfACentimetreFraction = 2;
 
+    private const int DecimalsOfARecord = 12;
+
     public static Wire.VehiclePathLayoutDocument From(SavedVehiclePaths saved)
     {
         ArgumentNullException.ThrowIfNull(saved);
@@ -33,9 +35,24 @@ internal static class SavedVehiclePathLayout
             ],
             [
                 .. saved.Stations.Select(station => new Wire.TruckStationDocument(
-                    station.Id.Id, station.Name, station.DockingNode.Id, station.Unloads, station.Fluid, Centimetres(station.Place))),
+                    station.Id.Id,
+                    station.Name,
+                    station.DockingNode.Id,
+                    station.Unloads,
+                    station.Fluid,
+                    Centimetres(station.Place),
+                    [
+                        .. station.Records.Select(record => new Wire.StationRecordDocument(
+                            record.Vehicle.Id,
+                            Math.Round(record.FuelPerDock, DecimalsOfARecord),
+                            Math.Round(record.SecondsBetweenDocks, DecimalsOfARecord),
+                            record.EverRefuelled)),
+                    ])),
             ],
-            [.. saved.Vehicles.Select(vehicle => new Wire.VehicleDocument(vehicle.Id.Id, vehicle.Type.As<Wire.VehicleType>(), vehicle.Name, [.. vehicle.Stops.Select(stop => stop.Id)]))]);
+            [
+                .. saved.Vehicles.Select(vehicle => new Wire.VehicleDocument(
+                    vehicle.Id.Id, vehicle.Type.As<Wire.VehicleType>(), vehicle.Name, [.. vehicle.Stops.Select(stop => stop.Id)], vehicle.Error, vehicle.Fuel?.Id)),
+            ]);
     }
 
     private static RailWire.PositionDocument Centimetres(Domain.Rails.PointInMetres point) => new(

@@ -11,4 +11,5 @@ internal sealed record AnalysisResponse(
     IReadOnlyList<UnknownSupplyFinding> UnknownSupply,
     IReadOnlyList<GeneratorFinding> Generators,
     IReadOnlyList<DronePortFinding> DronePorts,
-    IReadOnlyList<PipeFlowFinding> PipeFlows);
+    IReadOnlyList<PipeFlowFinding> PipeFlows,
+    IReadOnlyList<TruckStationFinding> TruckStations);

@@ -173,6 +173,7 @@ export class MapPage {
   protected readonly vehicles = vehiclesOnTheMap(
     () => loaded(this.world),
     () => this.sidebar.show('info'),
+    (item) => this.names.item(item),
   );
   protected readonly trackKeyColours = trackKeyColours;
   protected readonly markerColours = markerColours;

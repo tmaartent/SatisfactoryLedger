@@ -206,6 +206,16 @@
     vertical-align: middle;
   }
 
+  .fuel-mark-key {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin: 0 9px 0 3px;
+    border: 1px solid #111;
+    border-radius: 50%;
+    vertical-align: middle;
+  }
+
   .truck-station-key {
     display: inline-block;
     width: 14px;
@@ -257,6 +267,19 @@
     font: 700 10px/13px sans-serif;
     text-align: center;
     cursor: pointer;
+    position: relative;
+
+    &.refuels::after {
+      content: '';
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      width: 7px;
+      height: 7px;
+      border: 1px solid #111;
+      border-radius: 50%;
+      background: #ffb300;
+    }
 
     &.picked {
       outline: 3px solid #ffeb3b;

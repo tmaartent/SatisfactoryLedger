@@ -9,6 +9,8 @@ public sealed record VehiclePathShapes(IReadOnlyList<VehiclePathShape> Paths, IR
 {
     private const int DecimalsOfACentimetre = 2;
 
+    private const int DecimalsOfARate = 4;
+
     public static VehiclePathShapes Of(Wire.VehiclePathLayoutDocument? document) =>
         document is null ? new VehiclePathShapes([], []) : Of(DocumentToVehiclePathLayout.LayoutOf(document));
 
@@ -20,6 +22,7 @@ public sealed record VehiclePathShapes(IReadOnlyList<VehiclePathShape> Paths, IR
             .SelectMany(entry => entry.Network.Paths.Select(path => path.Id).Concat(entry.Network.Stations.Select(station => station.Id))
                 .Select(id => (Id: id, Network: (entry.Number, entry.Unused))))
             .ToDictionary(entry => entry.Id, entry => entry.Network);
+        IReadOnlyDictionary<BuildableId, FuelBurn> burns = Refuelling.OfTruckStations(layout.Stations, layout.Vehicles);
         HashSet<BuildableId> inIntersections = [.. layout.IntersectionGroups.SelectMany(group => group.Paths)];
         return new VehiclePathShapes(
         [
@@ -41,7 +44,22 @@ public sealed record VehiclePathShapes(IReadOnlyList<VehiclePathShape> Paths, IR
                 station.Unloads,
                 station.Fluid,
                 networkOf[station.Id].Number,
-                networkOf[station.Id].Unused)),
+                networkOf[station.Id].Unused,
+                burns[station.Id] switch
+                {
+                    FuelBurn.Known => Wire.StationRefuelling.Known,
+                    FuelBurn.NoOneRefuels => Wire.StationRefuelling.NoVehicleRefuels,
+                    _ => Wire.StationRefuelling.NotKnown,
+                },
+                burns[station.Id] is FuelBurn.Known known ? Math.Round(known.PerMinute.ToDouble(), DecimalsOfARate) : null,
+                burns[station.Id] is FuelBurn.Known ? FuelAt(station, layout.Vehicles)?.Id : null,
+                [.. layout.Vehicles.Where(vehicle => vehicle.Stops.Contains(station.DockingNode)).Select(vehicle => new Wire.StoppingVehicle(vehicle.Name, vehicle.Type.As<Wire.VehicleType>()))])),
         ]);
+    }
+
+    private static ItemId? FuelAt(TruckStation station, IReadOnlyCollection<Vehicle> vehicles)
+    {
+        List<ItemId> fuels = [.. Refuelling.VehiclesRefuellingAt(station, vehicles).Select(vehicle => vehicle.Fuel).OfType<ItemId>().Distinct()];
+        return fuels.Count == 1 ? fuels[0] : null;
     }
 }

@@ -71,11 +71,23 @@ const station = (id: string, x: number, marks: Partial<MapTruckStation> = {}): M
   fluid: false,
   vehiclePathNetwork: 0,
   unused: false,
+  refuelling: 'noVehicleRefuels',
+  fuelPerMinute: null,
+  fuel: null,
+  vehicles: [],
   ...marks,
 });
 
 const itsStations = [
-  station('Ore in', 0),
+  station('Ore in', 0, {
+    refuelling: 'known',
+    fuelPerMinute: 0.0451,
+    fuel: 'Desc_Coal_C',
+    vehicles: [
+      { name: 'f1', type: 'truck' },
+      { name: '', type: 'fluidTruck' },
+    ],
+  }),
   station('Water out', 50, { unloads: true, fluid: true }),
   station('', 200, { vehiclePathNetwork: 2, unused: true }),
 ];
@@ -83,7 +95,13 @@ const itsStations = [
 function onAMap(paths: MapVehiclePath[] = aRoad, stations: MapTruckStation[] = itsStations) {
   const shapes = signal({ vehiclePaths: paths, truckStations: stations });
   let infoShown = 0;
-  const onTheMap = TestBed.runInInjectionContext(() => vehiclesOnTheMap(shapes, () => infoShown++));
+  const onTheMap = TestBed.runInInjectionContext(() =>
+    vehiclesOnTheMap(
+      shapes,
+      () => infoShown++,
+      (item) => (item === 'Desc_Coal_C' ? 'Coal' : item),
+    ),
+  );
   const map = mapOnPage();
   onTheMap.attach(map);
   TestBed.tick();
@@ -199,6 +217,41 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
     expect(drawn('.truck-station.solid')[0].getAttribute('style')).toContain('#8d6e63');
   });
 
+  it('marks a truck station where a vehicle refuels with the fuel mark', () => {
+    const { drawn, onTheMap } = onAMap();
+
+    expect([...drawn('.truck-station.refuels')].map((marker) => marker.textContent)).toEqual(['L']);
+    expect(onTheMap.looks().stationKeys.map((key) => key.text)).toContain(
+      'Fuel mark: a vehicle refuels here',
+    );
+  });
+
+  it('shows a clicked truck station with the fuel it hands out a minute and the vehicles that stop there', () => {
+    const { onTheMap, drawn } = onAMap();
+
+    click(drawn('.truck-station.refuels')[0]);
+    TestBed.tick();
+
+    expect(onTheMap.pickedStation()).toEqual(
+      expect.objectContaining({
+        fuel: 'Hands out 0.0451 Coal a minute',
+        vehicles: ['f1', 'Fluid truck'],
+      }),
+    );
+  });
+
+  it('says so when what a truck station hands out is not known', () => {
+    const { onTheMap, drawn } = onAMap(aRoad, [station('Busy', 0, { refuelling: 'notKnown' })]);
+
+    click(drawn('.truck-station')[0]);
+    TestBed.tick();
+
+    expect(drawn('.truck-station.refuels')).toHaveLength(0);
+    expect(onTheMap.pickedStation()?.fuel).toBe(
+      "What it hands out isn't known: a vehicle that stops here hasn't docked there often enough yet",
+    );
+  });
+
   it('hides the truck stations with the vehicle path layer', () => {
     const { onTheMap, drawn } = onAMap();
 
@@ -229,6 +282,8 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
       does: 'Unloads',
       form: 'Fluid',
       network: 'Vehicle path network 1 of 3',
+      fuel: 'No vehicle refuels here',
+      vehicles: [],
     });
     expect(drawn('.truck-station.picked')).toHaveLength(1);
   });

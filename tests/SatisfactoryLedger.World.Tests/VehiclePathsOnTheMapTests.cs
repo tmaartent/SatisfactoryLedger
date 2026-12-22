@@ -105,6 +105,32 @@ public class VehiclePathsOnTheMapTests
     }
 
     [Fact]
+    [Trait("Rule", "BR-A28")]
+    public void A_truck_station_where_a_vehicle_refuels_is_on_the_map_with_the_fuel_it_hands_out_a_minute()
+    {
+        MapTruckStation f1 = StationOnTheMap("f1 coal fuel limited");
+
+        Assert.Equal((StationRefuelling.Known, 0.0451, "Desc_Coal_C"), (f1.Refuelling, f1.FuelPerMinute, f1.Fuel));
+    }
+
+    [Theory]
+    [Trait("Rule", "BR-A28")]
+    [InlineData("b2 in", StationRefuelling.NotKnown)]
+    [InlineData("B3 1", StationRefuelling.NoVehicleRefuels)]
+    public void A_truck_station_whose_burn_is_not_a_rate_is_on_the_map_without_one(string name, StationRefuelling refuelling)
+    {
+        MapTruckStation station = StationOnTheMap(name);
+
+        Assert.Equal((refuelling, (double?)null, (string?)null), (station.Refuelling, station.FuelPerMinute, station.Fuel));
+    }
+
+    [Fact]
+    public void A_truck_station_is_on_the_map_with_the_vehicles_that_stop_there()
+    {
+        Assert.Equal([new StoppingVehicle("B3 Through", VehicleType.Truck), new StoppingVehicle("b3 sll", VehicleType.Truck)], StationOnTheMap("B3 1").Vehicles);
+    }
+
+    [Fact]
     public void A_snapshot_from_before_vehicle_paths_were_read_has_none_on_the_map()
     {
         WorldMapResponse map = WorldMap.For(Document with { VehiclePaths = null }, null);

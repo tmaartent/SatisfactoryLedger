@@ -6,9 +6,12 @@ using Wire = SatisfactoryLedger.World.Contracts.VehiclePaths;
 
 namespace SatisfactoryLedger.World.Results;
 
-internal static class DocumentToVehiclePathLayout
+public static class DocumentToVehiclePathLayout
 {
-    public static VehiclePathLayout LayoutOf(Wire.VehiclePathLayoutDocument document) => new(
+    public static VehiclePathLayout LayoutOf(Wire.VehiclePathLayoutDocument document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        return new(
         [
             .. document.Paths.Select(path => new VehiclePath(
                 BuildableId.Of(path.Id),
@@ -27,15 +30,23 @@ internal static class DocumentToVehiclePathLayout
                 BuildableId.Of(station.DockingNode),
                 station.Unloads,
                 station.Fluid,
-                Metres(station.Place))),
+                Metres(station.Place))
+            {
+                Records = [.. (station.Records ?? []).Select(record => new StationRecord(BuildableId.Of(record.Vehicle), record.FuelPerDock, record.SecondsBetweenDocks, record.EverRefuelled))],
+            }),
         ],
         [
             .. document.Vehicles.Select(vehicle => new Vehicle(
                 BuildableId.Of(vehicle.Id),
                 vehicle.Type.As<VehicleType>(),
                 vehicle.Name,
-                [.. vehicle.Stops.Select(BuildableId.Of)])),
+                [.. vehicle.Stops.Select(BuildableId.Of)])
+            {
+                Error = vehicle.Error,
+                Fuel = vehicle.Fuel is { } fuel ? ItemId.Of(fuel) : null,
+            }),
         ]);
+    }
 
     private static Rails.PointInMetres Metres(Contracts.Rails.PositionDocument position) => new(
         position.X / Rails.PointInMetres.CentimetresPerMetre,

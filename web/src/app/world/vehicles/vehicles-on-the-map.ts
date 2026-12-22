@@ -26,6 +26,7 @@ export interface VehiclesOnTheMap {
 export function vehiclesOnTheMap(
   shapes: () => VehicleShapes | undefined,
   showInfo: () => void,
+  itemName: (item: string) => string,
 ): VehiclesOnTheMap {
   const paths = computed(() => shapes()?.vehiclePaths ?? []);
   const stations = computed(() => shapes()?.truckStations ?? []);
@@ -44,7 +45,7 @@ export function vehiclesOnTheMap(
   const pickedStation = computed(() => {
     const id = pickedId();
     const station = shown() ? stations().find((candidate) => candidate.id === id) : undefined;
-    return station ? truckStationFacts(station, looks()) : null;
+    return station ? truckStationFacts(station, looks(), itemName) : null;
   });
   const draw = () =>
     layer.draw(paths(), stations(), looks(), shown(), picked()?.id ?? pickedStation()?.id ?? null);

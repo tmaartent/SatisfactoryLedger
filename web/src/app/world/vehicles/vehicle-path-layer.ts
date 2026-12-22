@@ -73,7 +73,7 @@ export class VehiclePathLayer {
       icon: L.divIcon({
         className: '',
         html:
-          `<div class="truck-station ${look.form}${picked ? ' picked' : ''}" ` +
+          `<div class="truck-station ${look.form}${look.refuels ? ' refuels' : ''}${picked ? ' picked' : ''}" ` +
           `style="background: ${look.colour}">${look.letter}</div>`,
         iconSize: [StationSize, StationSize],
         iconAnchor: [StationSize / 2, StationSize / 2],

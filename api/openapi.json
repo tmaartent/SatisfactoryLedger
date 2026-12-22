@@ -1709,7 +1709,8 @@
           "unknownSupply",
           "generators",
           "dronePorts",
-          "pipeFlows"
+          "pipeFlows",
+          "truckStations"
         ],
         "type": "object",
         "properties": {
@@ -1768,6 +1769,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PipeFlowFinding"
+            }
+          },
+          "truckStations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TruckStationFinding"
             }
           }
         }
@@ -4212,7 +4219,11 @@
           "unloads",
           "fluid",
           "vehiclePathNetwork",
-          "unused"
+          "unused",
+          "refuelling",
+          "fuelPerMinute",
+          "fuel",
+          "vehicles"
         ],
         "type": "object",
         "properties": {
@@ -4237,6 +4248,28 @@
           },
           "unused": {
             "type": "boolean"
+          },
+          "refuelling": {
+            "$ref": "#/components/schemas/StationRefuelling"
+          },
+          "fuelPerMinute": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "fuel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "vehicles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StoppingVehicle"
+            }
           }
         }
       },
@@ -5179,6 +5212,13 @@
           }
         }
       },
+      "StationRefuelling": {
+        "enum": [
+          "known",
+          "notKnown",
+          "noVehicleRefuels"
+        ]
+      },
       "StationResponse": {
         "required": [
           "id",
@@ -5217,6 +5257,21 @@
                 "$ref": "#/components/schemas/RailBuildingResponse"
               }
             ]
+          }
+        }
+      },
+      "StoppingVehicle": {
+        "required": [
+          "name",
+          "type"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/VehicleType"
           }
         }
       },
@@ -5789,6 +5844,57 @@
             "format": "int32"
           },
           "inGame": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TruckStationFinding": {
+        "required": [
+          "id",
+          "className",
+          "fuel",
+          "burns",
+          "supplied",
+          "position",
+          "approximate",
+          "noVehicleRefuels"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "className": {
+            "type": "string"
+          },
+          "fuel": {
+            "type": "string"
+          },
+          "burns": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "supplied": {
+            "type": "number",
+            "format": "double"
+          },
+          "position": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PositionDocument"
+              }
+            ]
+          },
+          "approximate": {
+            "type": "boolean"
+          },
+          "noVehicleRefuels": {
             "type": "boolean"
           }
         }
