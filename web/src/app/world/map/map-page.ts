@@ -47,6 +47,7 @@ import { markerColours } from '../rails/rail-layer';
 import { railsOnTheMap } from '../rails/rails-on-the-map';
 import { trackKeyColours } from '../rails/track-looks';
 import { vehiclesOnTheMap } from '../vehicles/vehicles-on-the-map';
+import { VehiclePathInfo } from '../vehicles/vehicle-path-info';
 import { VehiclesTab } from '../vehicles/vehicles-tab';
 import { RailDesignTab } from '../rails/rail-design-tab';
 import { TrainsTab } from '../rails/trains-tab';
@@ -110,6 +111,7 @@ const SmallestAreaSideCentimetres = 200;
     RailDesignTab,
     TrainsTab,
     VehiclesTab,
+    VehiclePathInfo,
     FindingsSummary,
     WhatItHolds,
     SidebarTab,

@@ -414,23 +414,12 @@ button.active {
   p {
     margin: 2px 0;
   }
+}
 
-  table {
-    margin-top: 6px;
-    border-collapse: collapse;
-  }
-
-  caption {
-    text-align: left;
-    font-size: 0.85em;
-    opacity: 0.75;
-  }
-
-  th,
-  td {
-    padding: 2px 12px 2px 0;
-    text-align: left;
-  }
+app-vehicle-path-info {
+  display: block;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgb(128 128 128 / 25%);
 }
 
 .chosen-pipe-risk {

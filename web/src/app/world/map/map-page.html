@@ -222,35 +222,7 @@
   <ng-template appSidebarTab="info" label="Info" icon="info" [order]="-1">
     <section class="info">
       @if (vehicles.picked(); as path) {
-        <section class="picked-vehicle-path" aria-label="Vehicle path">
-          <h3>{{ path.type }}</h3>
-          <p>{{ path.network }}</p>
-          @if (path.legacy) {
-            <p>Legacy path: made from a route recorded before 1.2, so it can't be edited</p>
-          }
-          <table>
-            <caption>
-              The game's verdict per vehicle type
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Vehicle</th>
-                <th scope="col">Verdict</th>
-                <th scope="col">Virtual length</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (verdict of path.verdicts; track verdict.vehicle) {
-                <tr>
-                  <td>{{ verdict.vehicle }}</td>
-                  <td>{{ verdict.verdict }}</td>
-                  <td>{{ verdict.virtualLength }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-          <button mat-button type="button" (click)="vehicles.letGo()">Clear</button>
-        </section>
+        <app-vehicle-path-info [path]="path" (cleared)="vehicles.letGo()" />
       }
       @if (vehicles.pickedStation(); as station) {
         <section class="picked-vehicle-path" aria-label="Truck station">
