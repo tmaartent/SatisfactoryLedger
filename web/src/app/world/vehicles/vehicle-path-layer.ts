@@ -3,10 +3,11 @@ import * as L from 'leaflet';
 import { MapTruckStation } from '../../api/models/map-truck-station';
 import { MapVehiclePath } from '../../api/models/map-vehicle-path';
 import { Position } from '../../shared/display';
-import { escapeHtml, sampleCurve } from '../map/map-model';
+import { sampleCurve } from '../map/map-model';
 import { PathLooks } from './path-looks';
 import { truckStationName } from './vehicle-path-facts';
 import { VehicleRoute } from './vehicle-route';
+import { routeOutline, routeStopMarker } from '../route-on-the-map';
 
 const Pane = 'vehicle-paths';
 const BelowTheRails = '449';
@@ -23,7 +24,6 @@ const WayMarksFromZoom = 1;
 const StationSize = 16;
 const RouteOutlineWeight = 15;
 const OffRoute = { casing: 0.35, path: 0.4 };
-const RouteStopSize = 22;
 
 const fromMetres = (position: Position): [number, number] => [-position.y, position.x];
 
@@ -111,43 +111,27 @@ export class VehiclePathLayer {
   }
 
   private drawRouteOutline(path: MapVehiclePath, colour: string): void {
-    L.polyline(sampleCurve(path.curve, fromMetres), {
+    routeOutline(sampleCurve(path.curve, fromMetres), colour, {
       pane: Pane,
       renderer: this.renderer,
-      color: colour,
       weight: RouteOutlineWeight,
-      opacity: 0.95,
-      interactive: false,
-      className: 'route-outline',
     }).addTo(this.picked);
   }
 
   private drawRouteStops(route: VehicleRoute, stations: readonly MapTruckStation[]): void {
     for (const station of stations) {
-      const stops = route.stops.get(station.id);
-      if (!stops) continue;
-      const name = truckStationName(station);
-      const title = `Stop ${stops.join(', ')}: ${name}`;
-      L.marker(fromMetres(station.place), {
-        pane: StationPane,
-        keyboard: false,
-        icon: L.divIcon({
-          className: 'route-stop',
-          html:
-            `<span style="display: flex; align-items: center; justify-content: center; ` +
-            `width: ${RouteStopSize}px; height: ${RouteStopSize}px; border-radius: 50%; ` +
-            `background: ${route.colour}; border: 2px solid #000; box-sizing: border-box; ` +
-            `color: #000; font: bold 12px/1 sans-serif">${stops.join(' · ')}</span>`,
-          iconSize: [RouteStopSize, RouteStopSize],
-          iconAnchor: [RouteStopSize / 2, -StationSize / 2],
-        }),
-        title,
-        alt: title,
-      })
-        .bindTooltip(
-          `<b>Stop ${stops.join(', ')}</b> of ${escapeHtml(route.name)}<br>${escapeHtml(name)}`,
-        )
-        .addTo(this.stations);
+      const numbers = route.stops.get(station.id);
+      if (!numbers) continue;
+      routeStopMarker(
+        {
+          at: fromMetres(station.place),
+          numbers,
+          station: truckStationName(station),
+          route: route.name,
+          colour: route.colour,
+        },
+        { pane: StationPane, belowBy: StationSize / 2 },
+      ).addTo(this.stations);
     }
   }
 

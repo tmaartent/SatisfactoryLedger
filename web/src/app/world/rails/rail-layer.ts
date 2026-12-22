@@ -19,6 +19,7 @@ import { carColours, standingCars, sticksOutText } from './standing-train';
 import { spanLine } from './track-span';
 import { TrackLooks, trackLooks } from './track-looks';
 import { routeColours } from '../route-colours';
+import { routeOutline, routeStopMarker } from '../route-on-the-map';
 import { trainName } from './train-name';
 
 export const signalColours = { block: '#fafafa', path: '#ffb300', inError: '#e53935' };
@@ -71,7 +72,6 @@ const BufferStopHalfWidthMetres = 6;
 const SwitchRadius = 3.5;
 const RouteOutlineWeight = 21;
 const OffRoute = { casing: 0.5, track: 0.55 };
-const RouteStopSize = 22;
 
 const CarWeight = 11;
 const CarCasingWeight = 15;
@@ -255,14 +255,10 @@ export class RailLayer {
   }
 
   private drawRouteOutline(track: MapTrack, colour: string): void {
-    L.polyline(sampleCurve(track.curve, fromMetres), {
+    routeOutline(sampleCurve(track.curve, fromMetres), colour, {
       pane: Pane,
       renderer: this.renderer,
-      color: colour,
       weight: RouteOutlineWeight,
-      opacity: 0.95,
-      interactive: false,
-      className: 'route-outline',
     }).addTo(this.tracks);
   }
 
@@ -280,25 +276,13 @@ export class RailLayer {
         y: (station.from.y + station.to.y) / 2,
         z: station.from.z,
       };
-      const title = `Stop ${stops.join(', ')}: ${station.name}`;
-      L.marker(fromMetres(middle), {
-        icon: L.divIcon({
-          className: 'route-stop',
-          html:
-            `<span style="display: flex; align-items: center; justify-content: center; ` +
-            `width: ${RouteStopSize}px; height: ${RouteStopSize}px; border-radius: 50%; ` +
-            `background: ${colour}; border: 2px solid #000; box-sizing: border-box; ` +
-            `color: #000; font: bold 12px/1 sans-serif">${stops.join(' · ')}</span>`,
-          iconSize: [RouteStopSize, RouteStopSize],
-          iconAnchor: [RouteStopSize / 2, RouteStopSize / 2],
-        }),
-        title,
-        alt: title,
-      })
-        .bindTooltip(
-          `<b>Stop ${stops.join(', ')}</b> of ${escapeHtml(trainName(train.name))}<br>${escapeHtml(station.name)}`,
-        )
-        .addTo(this.tracks);
+      routeStopMarker({
+        at: fromMetres(middle),
+        numbers: stops,
+        station: station.name,
+        route: trainName(train.name),
+        colour,
+      }).addTo(this.tracks);
     }
   }
 
