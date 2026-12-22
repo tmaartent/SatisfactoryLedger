@@ -4,6 +4,8 @@ import { escapeHtml } from './map/map-model';
 
 const RouteStopSize = 22;
 
+export type FitVisible = (bounds: L.LatLngBounds, margin: number, maxZoom?: number) => void;
+
 export interface RouteOutlineLook {
   pane: string;
   renderer: L.Renderer | undefined;

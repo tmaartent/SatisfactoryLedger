@@ -13,14 +13,13 @@ import { MapRails } from '../../api/models/map-rails';
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
 import { RailsResponse } from '../../api/models/rails-response';
 import { loaded } from '../../shared/loaded';
+import { FitVisible } from '../route-on-the-map';
 import { railAnalysis } from './rail-analysis';
 import { RailLayer } from './rail-layer';
 import { RailRiskChoice, railRiskChoice } from './rail-risk-choice';
 import { trackLooks } from './track-looks';
 
 const CarsApartZoom = 3;
-
-export type FitVisible = (bounds: L.LatLngBounds, margin: number, maxZoom?: number) => void;
 
 export interface RailsOnTheMap {
   readonly answer: ResourceRef<RailsResponse | undefined>;
