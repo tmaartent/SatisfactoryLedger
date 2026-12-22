@@ -46,6 +46,7 @@ import { PipeDesignTab } from '../design-risks/pipe-design-tab';
 import { markerColours } from '../rails/rail-layer';
 import { railsOnTheMap } from '../rails/rails-on-the-map';
 import { trackKeyColours } from '../rails/track-looks';
+import { vehiclesOnTheMap } from '../vehicles/vehicles-on-the-map';
 import { RailDesignTab } from '../rails/rail-design-tab';
 import { TrainsTab } from '../rails/trains-tab';
 import { nodeKey, nodeKinds, Purities, shownNodes } from './node-filter';
@@ -168,6 +169,10 @@ export class MapPage {
     () => loaded(this.world)?.rails,
     () => this.openTab(),
     (bounds, margin, maxZoom) => this.fitVisible(bounds, margin, maxZoom),
+  );
+  protected readonly vehicles = vehiclesOnTheMap(
+    () => loaded(this.world)?.vehiclePaths,
+    () => this.sidebar.show('info'),
   );
   protected readonly trackKeyColours = trackKeyColours;
   protected readonly markerColours = markerColours;
@@ -343,6 +348,7 @@ export class MapPage {
     this.shownLayer.addTo(this.map);
     this.pipeRisks.attach(this.map);
     this.focusLayer.addTo(this.map);
+    this.vehicles.attach(this.map);
     this.rails.attach(this.map);
     this.map.setView([0, 0], -3);
     sizeNodes();
