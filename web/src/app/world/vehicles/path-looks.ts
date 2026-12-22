@@ -7,7 +7,6 @@ export interface PathLook {
   colour: string;
   dashes: string | null;
   hatched: boolean;
-  showsWay: boolean;
   kind: PathKind;
 }
 
@@ -39,27 +38,25 @@ export interface PathLooks {
   network(pathOrStation: string): string;
 }
 
-export const pathKeyColours = { path: '#d7ccc8', legacy: '#9575cd', unused: '#6d6560' };
+const pathKeyColours = { path: '#d7ccc8', legacy: '#9575cd', unused: '#6d6560' };
 
 const kindLooks: Record<PathKind, PathLook> = {
-  path: { colour: pathKeyColours.path, dashes: null, hatched: false, showsWay: true, kind: 'path' },
+  path: { colour: pathKeyColours.path, dashes: null, hatched: false, kind: 'path' },
   legacy: {
     colour: pathKeyColours.legacy,
     dashes: '6 4',
     hatched: false,
-    showsWay: true,
     kind: 'legacy',
   },
   unused: {
     colour: pathKeyColours.unused,
     dashes: '4 4',
     hatched: false,
-    showsWay: true,
     kind: 'unused',
   },
 };
 
-export const stationColours = { solid: '#8d6e63', fluid: '#4fc3f7', fuelMark: '#ffb300' };
+const stationColours = { solid: '#8d6e63', fluid: '#4fc3f7', fuelMark: '#ffb300' };
 
 const fuelMarkKey: StationKey = {
   text: 'Fuel mark: a vehicle refuels here',

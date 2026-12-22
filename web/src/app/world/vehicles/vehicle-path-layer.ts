@@ -186,7 +186,7 @@ export class VehiclePathLayer {
         interactive: false,
         className: 'intersection-hatching',
       }).addTo(this.paths);
-    if (look.showsWay) this.drawWayMark(line, look.colour);
+    this.drawWayMark(line, look.colour);
   }
 
   private drawWayMark(line: [number, number][], colour: string): void {
