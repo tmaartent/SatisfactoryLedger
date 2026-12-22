@@ -17,6 +17,9 @@ internal static class VehicleEndpoints
 {
     public const string VehiclesFailedCode = "World.VehiclesFailed";
 
+    private static readonly StoredAnswer<VehiclesResponse> Vehicles = new(
+        ResultKind.Vehicles, "vehicles", "The vehicles of this snapshot couldn't be worked out", VehiclesFailedCode, content => VehiclesResponse.From(VehiclePathsResult.FromJson(content)));
+
     public static RouteGroupBuilder MapVehicleEndpoints(this RouteGroupBuilder world)
     {
         world.MapGet("/snapshots/{id:guid}/vehicles", GetAsync)
@@ -31,20 +34,7 @@ internal static class VehicleEndpoints
         return world;
     }
 
-    private static async Task<Results<Ok<VehiclesResponse>, Accepted<AnalysisPendingResponse>, NotFound, ProblemHttpResult>> GetAsync(
-        Guid id, [FromServices] IDbContextOutbox<WorldDbContext> outbox, CancellationToken cancellationToken)
-    {
-        StoredOfSnapshot stored = await outbox.StoredOfSnapshotAsync(id, ResultKind.Vehicles, cancellationToken);
-        return stored switch
-        {
-            { Found: false } => TypedResults.NotFound(),
-            { Content: { } content } => TypedResults.Ok(VehiclesResponse.From(VehiclePathsResult.FromJson(content))),
-            { Error: { } error } => TypedResults.Problem(
-                title: "The vehicles of this snapshot couldn't be worked out",
-                detail: error,
-                statusCode: StatusCodes.Status500InternalServerError,
-                extensions: new Dictionary<string, object?> { ["code"] = VehiclesFailedCode }),
-            _ => TypedResults.Accepted($"/api/v1/world/snapshots/{id}/vehicles", new AnalysisPendingResponse(AnalysisStatus.Pending)),
-        };
-    }
+    private static Task<Results<Ok<VehiclesResponse>, Accepted<AnalysisPendingResponse>, NotFound, ProblemHttpResult>> GetAsync(
+        Guid id, [FromServices] IDbContextOutbox<WorldDbContext> outbox, CancellationToken cancellationToken) =>
+        outbox.AnswerAsync(id, Vehicles, cancellationToken);
 }
