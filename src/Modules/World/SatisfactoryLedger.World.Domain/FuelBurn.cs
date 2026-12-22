@@ -12,5 +12,5 @@ public abstract record FuelBurn
 
     public sealed record NotKnown : FuelBurn;
 
-    public sealed record NoDroneRefuels : FuelBurn;
+    public sealed record NoOneRefuels : FuelBurn;
 }

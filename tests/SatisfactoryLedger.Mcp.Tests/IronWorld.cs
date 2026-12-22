@@ -190,6 +190,7 @@ internal static class IronWorld
         generators = Array.Empty<object>(),
         dronePorts = Array.Empty<object>(),
         pipeFlows = Array.Empty<object>(),
+        truckStations = Array.Empty<object>(),
         bottlenecks = new[]
         {
             new { id = "belt-7", className = "Build_ConveyorBeltMk3_C", capacity = 270.0, flow = 270.0, offeredMore = 30.0, position = new { x = 100.0, y = 200.0, z = 0.0 }, approximate = false },

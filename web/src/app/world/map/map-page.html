@@ -199,8 +199,12 @@
             }
             @for (key of vehicles.looks().stationKeys; track key.text) {
               <div>
-                <span class="truck-station-key" [style.background]="key.colour">L</span
-                >{{ key.text }}
+                @if (key.fuelMark) {
+                  <span class="fuel-mark-key" [style.background]="key.colour"></span>
+                } @else {
+                  <span class="truck-station-key" [style.background]="key.colour">L</span>
+                }
+                {{ key.text }}
               </div>
             }
           </details>
@@ -252,6 +256,17 @@
         <section class="picked-vehicle-path" aria-label="Truck station">
           <h3>{{ station.name }}</h3>
           <p>{{ station.does }} · {{ station.form }}</p>
+          <p class="station-fuel">{{ station.fuel }}</p>
+          @if (station.vehicles.length > 0) {
+            <p>Vehicles that stop here:</p>
+            <ul class="station-vehicles">
+              @for (vehicle of station.vehicles; track $index) {
+                <li>{{ vehicle }}</li>
+              }
+            </ul>
+          } @else {
+            <p>No vehicle that drives by itself stops here</p>
+          }
           <p>{{ station.network }}</p>
           <button mat-button type="button" (click)="vehicles.letGo()">Clear</button>
         </section>

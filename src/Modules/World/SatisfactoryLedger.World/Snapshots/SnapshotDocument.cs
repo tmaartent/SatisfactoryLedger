@@ -5,6 +5,8 @@ using SatisfactoryLedger.SharedKernel;
 using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.Domain.Flow;
 using SatisfactoryLedger.World.Domain.Flow.Objects;
+using SatisfactoryLedger.World.Domain.VehiclePaths;
+using SatisfactoryLedger.World.Results;
 using SatisfactoryLedger.World.SaveFile;
 
 using Wire = SatisfactoryLedger.World.Contracts.Rails;
@@ -179,7 +181,12 @@ internal sealed record SnapshotDocument(
             Depot = DepotStock is { Count: > 0 } depot ? DepotOf(depot) : null,
         };
 
-        IReadOnlyDictionary<BuildableId, FuelBurn> fuelBurns = DroneFuelBurns();
+        Dictionary<BuildableId, FuelBurn> fuelBurns = new(DroneFuelBurns());
+        foreach ((BuildableId station, FuelBurn burn) in TruckStationFuelBurns())
+        {
+            fuelBurns[station] = burn;
+        }
+
         return new WorldGraph(
             Buildables.Select(buildable => buildable.ToBuildable(copied, fuelBurns.GetValueOrDefault(BuildableId.Of(buildable.Id)))),
             Connections.Select(connection => new Connection(BuildableId.Of(connection.From), BuildableId.Of(connection.To), connection.FromPort, connection.ToPort)));
@@ -193,6 +200,18 @@ internal sealed record SnapshotDocument(
         Dictionary<ItemId, decimal> holds = depot.ToDictionary(entry => ItemId.Of(entry.Key), entry => entry.Value);
         Dictionary<ItemId, int> stackSizes = StackSizesOf();
         return Inventory.OfDepot(holds, stackSizes, Inventory.DepotStacks(holds, stackSizes));
+    }
+
+    private IEnumerable<KeyValuePair<BuildableId, FuelBurn>> TruckStationFuelBurns()
+    {
+        if (VehiclePaths is not { } paths || paths.Stations.Any(station => station.Records is null))
+        {
+            return [];
+        }
+
+        HashSet<BuildableId> fuelled = [.. Buildables.Where(buildable => buildable.Burns is { Count: > 0 }).Select(buildable => BuildableId.Of(buildable.Id))];
+        VehiclePathLayout layout = DocumentToVehiclePathLayout.LayoutOf(paths);
+        return Refuelling.OfTruckStations(layout.Stations.Where(station => fuelled.Contains(station.Id)), [.. layout.Vehicles]);
     }
 
     private IReadOnlyDictionary<BuildableId, FuelBurn> DroneFuelBurns()
@@ -209,7 +228,7 @@ internal sealed record SnapshotDocument(
             .Where(buildable => ports.ContainsKey(buildable.ClassName) && buildable.Burns is { Count: > 0 })
             .ToDictionary(buildable => BuildableId.Of(buildable.Id), buildable => ItemId.Of(buildable.Burns![0]));
 
-        return DroneRefuelling.FuelBurns(
+        return Refuelling.OfDronePorts(
             homes.Select(home => new Drone(
                 BuildableId.Of(home.Id),
                 BuildableId.Of(home.Drone!.Paired),

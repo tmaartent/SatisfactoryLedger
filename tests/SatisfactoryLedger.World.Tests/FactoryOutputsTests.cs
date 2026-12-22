@@ -3,6 +3,8 @@ using SatisfactoryLedger.SharedKernel;
 using SatisfactoryLedger.World.Analysis;
 using SatisfactoryLedger.World.Contracts.Analysis;
 using SatisfactoryLedger.World.Domain;
+using SatisfactoryLedger.World.Domain.Rails;
+using SatisfactoryLedger.World.Domain.VehiclePaths;
 using SatisfactoryLedger.World.Factories;
 using SatisfactoryLedger.World.SaveFile;
 using SatisfactoryLedger.World.Snapshots;
@@ -235,5 +237,58 @@ public class FactoryOutputsTests
         FactoryOutput output = Assert.Single(SnapshotAnalysis.ForFactory(snapshot, fuel, analysis, [fuel])!.Output);
 
         Assert.Equal((1.6667, 0.0, 0.0), (output.ReceiversNeed, output.OthersBring, output.Short));
+    }
+
+    [Fact]
+    [Trait("Rule", "BR-A28")]
+    public void A_truck_station_its_belt_brings_all_the_fuel_its_vehicles_burn_is_short_of_nothing()
+    {
+        const string PackagedTurbofuel = "Desc_TurboFuel_C";
+        string tank = Id("Build_PipeStorageTank_C_1"), pipe = Id("Build_Pipeline_C_1"), canisters = Id("Build_StorageContainerMk2_C_1");
+        string canisterBelt = Id("Build_ConveyorBeltMk1_C_1"), packager = Id("Build_Packager_C_1"), fuelBelt = Id("Build_ConveyorBeltMk1_C_2");
+        BuildableId station = BuildableId.Of(Id("Build_TruckStation_C_1")), dock = BuildableId.Of(Id("Build_VehiclePathNode_DockingStation_C_1"));
+        BuildableId truck = BuildableId.Of(Id("BP_Truck_C_1"));
+        var saved = new SavedWorld(
+            new SaveInfo("Trucks", 517554, new DateTime(2026, 12, 22, 0, 0, 0, DateTimeKind.Utc)),
+            [
+                new SavedLogistics(BuildableId.Of(tank), "Build_PipeStorageTank_C", LogisticsKind.FluidBuffer)
+                {
+                    Stock = new Dictionary<string, decimal> { ["Desc_LiquidTurboFuel_C"] = 400 },
+                },
+                new SavedLogistics(BuildableId.Of(pipe), "Build_Pipeline_C", LogisticsKind.Pipe),
+                new SavedLogistics(BuildableId.Of(canisters), "Build_StorageContainerMk2_C", LogisticsKind.StorageContainer)
+                {
+                    Stock = new Dictionary<string, decimal> { ["Desc_FluidCanister_C"] = 500 },
+                },
+                new SavedLogistics(BuildableId.Of(canisterBelt), "Build_ConveyorBeltMk1_C", LogisticsKind.Belt),
+                new SavedMachine(BuildableId.Of(packager), "Build_Packager_C", "Recipe_PackagedTurboFuel_C", ClockSpeed.Percent(100), 1),
+                new SavedLogistics(BuildableId.Of(fuelBelt), "Build_ConveyorBeltMk1_C", LogisticsKind.Belt),
+                new SavedConsumer(station, "Build_TruckStation_C") { Burns = new HashSet<string> { PackagedTurbofuel } },
+            ],
+            [
+                new Connection(BuildableId.Of(tank), BuildableId.Of(pipe)), new Connection(BuildableId.Of(pipe), BuildableId.Of(packager)),
+                new Connection(BuildableId.Of(canisters), BuildableId.Of(canisterBelt)), new Connection(BuildableId.Of(canisterBelt), BuildableId.Of(packager)),
+                new Connection(BuildableId.Of(packager), BuildableId.Of(fuelBelt)), new Connection(BuildableId.Of(fuelBelt), station),
+            ],
+            [])
+        {
+            VehiclePaths = new SavedVehiclePaths(
+                [],
+                [new TruckStation(station, "Fuel stop", dock, Unloads: false, Fluid: false, new PointInMetres(0, 0, 0)) { Records = [new StationRecord(truck, 2, 60, EverRefuelled: true)] }],
+                [new Vehicle(truck, VehicleType.Truck, "Hauler", [dock])]),
+        };
+        CatalogCopy catalog = TestWorldSnapshot.Catalog with
+        {
+            Recipes = [.. TestWorldSnapshot.Catalog.Recipes, new CatalogRecipe(
+                "Recipe_PackagedTurboFuel_C", "Build_Packager_C", 6, [new("Desc_LiquidTurboFuel_C", 2), new("Desc_FluidCanister_C", 2)], [new(PackagedTurbofuel, 2)])],
+            Items = [.. TestWorldSnapshot.Catalog.Items, new CatalogItem(PackagedTurbofuel, "Packaged Turbofuel", false)],
+        };
+        SnapshotDocument snapshot = SnapshotDocument.FromJson(SnapshotDocument.Create(saved, catalog).ToJson());
+        AnalysisDocument analysis = new TestAnalysis().Into(fuelBelt, PackagedTurbofuel, 2).Build();
+        StoredFactory fuel = Factory(snapshot, "Truck fuel", packager);
+
+        FactoryOutput output = Assert.Single(SnapshotAnalysis.ForFactory(snapshot, fuel, analysis, [fuel])!.Output);
+
+        Assert.Equal((2.0, 0.0, 0.0), (output.ReceiversNeed, output.OthersBring, output.Short));
     }
 }

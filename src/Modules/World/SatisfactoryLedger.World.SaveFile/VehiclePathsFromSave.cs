@@ -52,10 +52,30 @@ internal static class VehiclePathsFromSave
                     BuildableId.Of(ObjectPath(station.Actor, "mDockingPathNode")!),
                     station.Actor.Properties.OfType<BoolProperty>().Any(property => property.Name == "mIsInLoadMode" && property.Value == 0),
                     station.Fluid!.Value,
-                    Metres(new SavedPosition(station.Actor.Position.X, station.Actor.Position.Y, station.Actor.Position.Z))))
+                    Metres(new SavedPosition(station.Actor.Position.X, station.Actor.Position.Y, station.Actor.Position.Z)))
+                {
+                    Records = RecordsOf(station.Actor),
+                })
                 .OrderBy(station => station.Id.Id, StringComparer.Ordinal),
         ];
     }
+
+    private static List<StationRecord> RecordsOf(ActorObject station) =>
+    [
+        .. StructsIn(station.Properties, "mVehicleTracking")
+            .Select(record => (
+                Vehicle: record.Values.OfType<ObjectProperty>().FirstOrDefault(property => property.Name == "OwnerVehicle")?.Value.PathName,
+                Record: record))
+            .Where(record => !string.IsNullOrEmpty(record.Vehicle))
+            .Select(record => new StationRecord(
+                BuildableId.Of(record.Vehicle!),
+                FloatIn(record.Record, "AverageFuelConsumptionPerDock"),
+                FloatIn(record.Record, "AverageTimeBetweenDocks"),
+                record.Record.Values.OfType<BoolProperty>().Any(property => property.Name == "bHasEverBeenRefueled" && property.Value != 0))),
+    ];
+
+    private static decimal FloatIn(ArrayProperties values, string name) =>
+        (decimal)(values.Values.OfType<FloatProperty>().FirstOrDefault(property => property.Name == name)?.Value ?? 0);
 
     private static VehiclePath PathOf(ActorObject actor, VehiclePathType type) => new(
         BuildableId.Of(actor.ObjectReference.PathName),
@@ -79,19 +99,19 @@ internal static class VehiclePathsFromSave
             .Where(verdict => verdict.For is not null && verdict.Info is not null)
             .Select(verdict => new PathVerdict(
                 verdict.For!.Value,
-                ResultOf(verdict.Info!),
+                EnumIn(verdict.Info!.Values, "Result") ?? "Valid",
                 (verdict.Info!.Values.OfType<FloatProperty>().FirstOrDefault(property => property.Name == "VirtualPathLength")?.Value ?? 0) / CentimetresPerMetre)),
     ];
 
-    private static string ResultOf(ArrayProperties info)
+    private static string? EnumIn(IEnumerable<Property> properties, string name)
     {
-        string? saved = info.Values.FirstOrDefault(property => property.Name == "Result") switch
+        string? saved = properties.FirstOrDefault(property => property.Name == name) switch
         {
-            EnumProperty result => result.Value,
-            ByteProperty result => result.StringData,
+            EnumProperty value => value.Value,
+            ByteProperty value => value.StringData,
             _ => null,
         };
-        return saved is null ? "Valid" : saved[(saved.LastIndexOf(':') + 1)..];
+        return string.IsNullOrEmpty(saved) ? null : saved[(saved.LastIndexOf(':') + 1)..];
     }
 
     private static List<BlockOverlap> OverlapsOf(ActorObject path) =>
@@ -103,6 +123,11 @@ internal static class VehiclePathsFromSave
             .Where(overlap => !string.IsNullOrEmpty(overlap.Segment))
             .Select(overlap => new BlockOverlap(index, new PathBlock(BuildableId.Of(overlap.Segment!), overlap.Index)))),
     ];
+
+    private static ItemId? FuelOf(ComponentObject vehicle, ComponentObject identifier, Dictionary<string, ComponentObject> byPath) =>
+        SaveFileReader.ItemsIn(byPath.GetValueOrDefault($"{vehicle.ObjectReference.PathName}.FuelInventory")).Keys.FirstOrDefault() is { } inTank
+            ? ItemId.Of(inTank)
+            : ObjectPath(identifier, "mFuelTypeDescriptor") is { } chosen ? ItemId.Of(ShortName(chosen)) : null;
 
     private static List<Vehicle> VehiclesOf(Dictionary<string, ComponentObject> byPath, Dictionary<string, BuildableId> nodeByGuid) =>
     [
@@ -122,7 +147,11 @@ internal static class VehiclePathsFromSave
                             : [])
                         .Where(nodeByGuid.ContainsKey)
                         .Select(guid => nodeByGuid[guid]),
-                ]))
+                ])
+            {
+                Error = EnumIn(vehicle.Identifier.Properties, "mCurrentAutopilotErrorStatus"),
+                Fuel = FuelOf(vehicle.Owner!, vehicle.Identifier, byPath),
+            })
             .OrderBy(vehicle => vehicle.Name, StringComparer.Ordinal)
             .ThenBy(vehicle => vehicle.Id.Id, StringComparer.Ordinal),
     ];

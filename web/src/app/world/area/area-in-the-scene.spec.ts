@@ -176,6 +176,10 @@ describe('the area in the 3D view', () => {
           fluid: false,
           vehiclePathNetwork: 0,
           unused: false,
+          refuelling: 'noVehicleRefuels',
+          fuelPerMinute: null,
+          fuel: null,
+          vehicles: [],
         },
       ],
     });

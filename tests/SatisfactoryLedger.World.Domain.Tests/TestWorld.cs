@@ -89,10 +89,10 @@ internal sealed class TestWorld
         Add(new Consumer(BuildableId.Of(id), new HashSet<ItemId> { fuel }, fuelBurn: new FuelBurn.Known(perMinute)));
 
     public TestWorld StationWhereNoDroneRefuels(string id, ItemId fuel) =>
-        Add(new Provider(BuildableId.Of(id), burns: new HashSet<ItemId> { fuel }, fuelBurn: new FuelBurn.NoDroneRefuels()));
+        Add(new Provider(BuildableId.Of(id), burns: new HashSet<ItemId> { fuel }, fuelBurn: new FuelBurn.NoOneRefuels()));
 
     public TestWorld LoadingStationWhereNoDroneRefuels(string id, ItemId fuel) =>
-        Add(new Consumer(BuildableId.Of(id), new HashSet<ItemId> { fuel }, fuelBurn: new FuelBurn.NoDroneRefuels()));
+        Add(new Consumer(BuildableId.Of(id), new HashSet<ItemId> { fuel }, fuelBurn: new FuelBurn.NoOneRefuels()));
 
     public TestWorld LoadingStationBurning(string id, ItemId fuel) => Add(new Consumer(BuildableId.Of(id), new HashSet<ItemId> { fuel }));
 

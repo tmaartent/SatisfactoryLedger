@@ -22,6 +22,10 @@ const station = (id: string, marks: Partial<MapTruckStation> = {}): MapTruckStat
   fluid: false,
   vehiclePathNetwork: 0,
   unused: false,
+  refuelling: 'noVehicleRefuels',
+  fuelPerMinute: null,
+  fuel: null,
+  vehicles: [],
   ...marks,
 });
 
@@ -112,15 +116,44 @@ describe('pathLooks: how each vehicle path of the map looks', () => {
       [station('ore in'), station('water out', { unloads: true, fluid: true })],
     );
 
-    expect(looks.station('ore in')).toEqual({ letter: 'L', colour: '#8d6e63', form: 'solid' });
-    expect(looks.station('water out')).toEqual({ letter: 'U', colour: '#4fc3f7', form: 'fluid' });
+    expect(looks.station('ore in')).toEqual({
+      letter: 'L',
+      colour: '#8d6e63',
+      form: 'solid',
+      refuels: false,
+    });
+    expect(looks.station('water out')).toEqual({
+      letter: 'U',
+      colour: '#4fc3f7',
+      form: 'fluid',
+      refuels: false,
+    });
+  });
+
+  it('gives a truck station where a vehicle refuels the fuel mark, and the legend its key', () => {
+    const looks = pathLooks(
+      [path('road')],
+      [
+        station('fuel stop', { refuelling: 'known', fuelPerMinute: 1 }),
+        station('not known', { refuelling: 'notKnown' }),
+      ],
+    );
+
+    expect([looks.station('fuel stop').refuels, looks.station('not known').refuels]).toEqual([
+      true,
+      false,
+    ]);
+    expect(looks.stationKeys.map((key) => key.text)).toEqual([
+      'Truck station: L loads, U unloads',
+      'Fuel mark: a vehicle refuels here',
+    ]);
   });
 
   it('names the truck station forms the snapshot holds in the legend', () => {
     const looks = pathLooks([path('road')], [station('ore in')]);
 
     expect(looks.stationKeys).toEqual([
-      { text: 'Truck station: L loads, U unloads', colour: '#8d6e63' },
+      { text: 'Truck station: L loads, U unloads', colour: '#8d6e63', fuelMark: false },
     ]);
   });
 

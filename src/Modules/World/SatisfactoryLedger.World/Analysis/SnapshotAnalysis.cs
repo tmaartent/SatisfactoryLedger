@@ -89,6 +89,7 @@ internal static class SnapshotAnalysis
     {
         Dictionary<string, BuildableDocument> buildables = snapshot.Buildables.ToDictionary(buildable => buildable.Id, StringComparer.Ordinal);
         HashSet<string> approximate = analysis.Approximate();
+        HashSet<string> truckStations = [.. (snapshot.VehiclePaths?.Stations ?? []).Select(station => station.Id)];
         (string? Item, double? Minutes) Stock(MachineStateDocument state) => OnStock(world, readings, state);
 
         List<MachineStateDocument> machines = [.. analysis.Machines
@@ -185,8 +186,11 @@ internal static class SnapshotAnalysis
                         Stock(generator).Item,
                         Stock(generator).Minutes))
             ],
-            wholeWorld ? DronePorts(world, readings, buildables, approximate) : [],
-            wholeWorld ? PipeFlows.Of(snapshot, readings) : []);
+            wholeWorld ? [.. Refuelled(world, readings, truckStations, false).Select(port => new DronePortFinding(
+                port.Id, buildables[port.Id].ClassName, port.Fuel, port.Burns, port.Supplied, buildables[port.Id].Position, approximate.Contains(port.Id), NoDroneRefuels: port.Burns is null))] : [],
+            wholeWorld ? PipeFlows.Of(snapshot, readings) : [],
+            wholeWorld ? [.. Refuelled(world, readings, truckStations, true).Select(station => new TruckStationFinding(
+                station.Id, buildables[station.Id].ClassName, station.Fuel, station.Burns, station.Supplied, buildables[station.Id].Position, approximate.Contains(station.Id), NoVehicleRefuels: station.Burns is null))] : []);
     }
 
     private static (string? Item, double? Minutes) OnStock(WorldGraph world, FlowReadings readings, MachineStateDocument state)
@@ -216,11 +220,10 @@ internal static class SnapshotAnalysis
         return first;
     }
 
-    private static List<DronePortFinding> DronePorts(
-        WorldGraph world, FlowReadings readings, Dictionary<string, BuildableDocument> buildables, HashSet<string> approximate)
+    private static IEnumerable<(string Id, string Fuel, double? Burns, double Supplied)> Refuelled(WorldGraph world, FlowReadings readings, HashSet<string> truckStations, bool atTruckStations)
     {
-        List<(string Id, string Fuel, double? Burns)> ports = [];
-        foreach (Buildable buildable in world.Buildables)
+        List<(string Id, string Fuel, double? Burns)> stations = [];
+        foreach (Buildable buildable in world.Buildables.Where(buildable => truckStations.Contains(buildable.Id.Id) == atTruckStations))
         {
             (IReadOnlySet<ItemId> burns, FuelBurn? burn) = buildable switch
             {
@@ -231,30 +234,19 @@ internal static class SnapshotAnalysis
             switch (burn)
             {
                 case FuelBurn.Known known:
-                    ports.Add((buildable.Id.Id, burns.First().Id, known.PerMinute.ToDouble()));
+                    stations.Add((buildable.Id.Id, burns.First().Id, known.PerMinute.ToDouble()));
                     break;
-                case FuelBurn.NoDroneRefuels:
-                    ports.Add((buildable.Id.Id, burns.First().Id, null));
+                case FuelBurn.NoOneRefuels:
+                    stations.Add((buildable.Id.Id, burns.First().Id, null));
                     break;
             }
         }
 
-        return
-        [
-            .. ports
-                .Select(port => (port.Id, port.Fuel, port.Burns, Supplied: readings.Reaching(BuildableId.Of(port.Id), ItemId.Of(port.Fuel))))
-                .OrderBy(port => port.Burns is null).ThenBy(port => port.Burns is { } burns ? port.Supplied / burns : 0)
-                .ThenBy(port => port.Id, StringComparer.Ordinal)
-                .Select(port => new DronePortFinding(
-                    port.Id,
-                    buildables[port.Id].ClassName,
-                    port.Fuel,
-                    port.Burns is { } burns ? Round(burns) : null,
-                    Round(port.Supplied),
-                    buildables[port.Id].Position,
-                    approximate.Contains(port.Id),
-                    NoDroneRefuels: port.Burns is null))
-        ];
+        return stations
+            .Select(station => (station.Id, station.Fuel, station.Burns, Supplied: readings.Reaching(BuildableId.Of(station.Id), ItemId.Of(station.Fuel))))
+            .OrderBy(station => station.Burns is null).ThenBy(station => station.Burns is { } burns ? station.Supplied / burns : 0)
+            .ThenBy(station => station.Id, StringComparer.Ordinal)
+            .Select(station => (station.Id, station.Fuel, station.Burns is { } burns ? Round(burns) : (double?)null, Round(station.Supplied)));
     }
 
     private static Dictionary<string, double> Shares(IReadOnlyDictionary<string, double>? shares)

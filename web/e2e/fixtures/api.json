@@ -15579,7 +15579,8 @@
         "unknownSupply": [],
         "generators": [],
         "dronePorts": [],
-        "pipeFlows": []
+        "pipeFlows": [],
+        "truckStations": []
       }
     },
     "GET /api/v1/world/snapshots/01a28921-0d72-7847-accb-d844b36a8611/design-risks": {
@@ -41835,7 +41836,8 @@
             "ofNetwork": false,
             "capacity": 600
           }
-        ]
+        ],
+        "truckStations": []
       }
     },
     "GET /api/v1/world/snapshots/01a28921-107c-7908-b299-04842fcc3394/design-risks": {
@@ -52267,7 +52269,8 @@
             "ofNetwork": true,
             "capacity": 600
           }
-        ]
+        ],
+        "truckStations": []
       }
     },
     "GET /api/v1/world/snapshots/01a28921-1446-7fb0-bcb5-2a0b501442b8/design-risks": {
@@ -116433,7 +116436,261 @@
         "unknownSupply": [],
         "generators": [],
         "dronePorts": [],
-        "pipeFlows": []
+        "pipeFlows": [],
+        "truckStations": [
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147364429",
+            "className": "Build_TruckStation_C",
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "burns": 0,
+            "supplied": 0,
+            "position": {
+              "x": 232462.015625,
+              "y": -174447.6875,
+              "z": 7637.89111328125
+            },
+            "approximate": false,
+            "noVehicleRefuels": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_FluidTruckStation_C_2147179821",
+            "className": "Build_FluidTruckStation_C",
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "burns": 0,
+            "supplied": 0,
+            "position": {
+              "x": 227162.015625,
+              "y": -159335.6875,
+              "z": 7637.90966796875
+            },
+            "approximate": false,
+            "noVehicleRefuels": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146922926",
+            "className": "Build_TruckStation_C",
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "burns": 0,
+            "supplied": 0,
+            "position": {
+              "x": 244387.359375,
+              "y": -174243.703125,
+              "z": 7637.90966796875
+            },
+            "approximate": false,
+            "noVehicleRefuels": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146928912",
+            "className": "Build_TruckStation_C",
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "burns": 0.0001,
+            "supplied": 0,
+            "position": {
+              "x": 240962.015625,
+              "y": -172548.1875,
+              "z": 7637.91796875
+            },
+            "approximate": false,
+            "noVehicleRefuels": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110915",
+            "className": "Build_TruckStation_C",
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "burns": 0,
+            "supplied": 0,
+            "position": {
+              "x": 227662.015625,
+              "y": -176747.6875,
+              "z": 7637.91015625
+            },
+            "approximate": false,
+            "noVehicleRefuels": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147245028",
+            "className": "Build_TruckStation_C",
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "burns": 0,
+            "supplied": 0,
+            "position": {
+              "x": 238962,
+              "y": -148155.28125,
+              "z": 7637.89404296875
+            },
+            "approximate": false,
+            "noVehicleRefuels": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147356365",
+            "className": "Build_TruckStation_C",
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "burns": 0,
+            "supplied": 0,
+            "position": {
+              "x": 231362.015625,
+              "y": -138947.6875,
+              "z": 7637.90771484375
+            },
+            "approximate": false,
+            "noVehicleRefuels": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147357031",
+            "className": "Build_TruckStation_C",
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "burns": 0,
+            "supplied": 0,
+            "position": {
+              "x": 223008.75,
+              "y": -151103.203125,
+              "z": 12082.443359375
+            },
+            "approximate": false,
+            "noVehicleRefuels": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147359440",
+            "className": "Build_TruckStation_C",
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "burns": 0,
+            "supplied": 0,
+            "position": {
+              "x": 226473.828125,
+              "y": -187806.765625,
+              "z": 7637.892578125
+            },
+            "approximate": false,
+            "noVehicleRefuels": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147372892",
+            "className": "Build_TruckStation_C",
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "burns": 0,
+            "supplied": 0,
+            "position": {
+              "x": 237762.015625,
+              "y": -138947.6875,
+              "z": 7637.9150390625
+            },
+            "approximate": false,
+            "noVehicleRefuels": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147388882",
+            "className": "Build_TruckStation_C",
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "burns": 0,
+            "supplied": 0,
+            "position": {
+              "x": 232962.015625,
+              "y": -169647.6875,
+              "z": 7637.91015625
+            },
+            "approximate": false,
+            "noVehicleRefuels": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147413327",
+            "className": "Build_TruckStation_C",
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "burns": 0,
+            "supplied": 0,
+            "position": {
+              "x": 230684.6875,
+              "y": -165347.6875,
+              "z": 7637.89501953125
+            },
+            "approximate": false,
+            "noVehicleRefuels": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147455819",
+            "className": "Build_TruckStation_C",
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "burns": 0,
+            "supplied": 0,
+            "position": {
+              "x": 235698.640625,
+              "y": -151747.6875,
+              "z": 7637.89111328125
+            },
+            "approximate": false,
+            "noVehicleRefuels": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147464225",
+            "className": "Build_TruckStation_C",
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "burns": 0,
+            "supplied": 0,
+            "position": {
+              "x": 231689.796875,
+              "y": -159747.6875,
+              "z": 7637.91162109375
+            },
+            "approximate": false,
+            "noVehicleRefuels": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147135846",
+            "className": "Build_TruckStation_C",
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "burns": 1.0361,
+            "supplied": 1.0361,
+            "position": {
+              "x": 250262.015625,
+              "y": -202964.53125,
+              "z": 7637.89794921875
+            },
+            "approximate": false,
+            "noVehicleRefuels": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147135247",
+            "className": "Build_TruckStation_C",
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "burns": 0.4319,
+            "supplied": 0.4319,
+            "position": {
+              "x": 251757.296875,
+              "y": -196596.65625,
+              "z": 7637.90283203125
+            },
+            "approximate": false,
+            "noVehicleRefuels": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146944131",
+            "className": "Build_TruckStation_C",
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "burns": 0.0002,
+            "supplied": 0.0002,
+            "position": {
+              "x": 229949,
+              "y": -182147.6875,
+              "z": 7637.90869140625
+            },
+            "approximate": false,
+            "noVehicleRefuels": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147096094",
+            "className": "Build_TruckStation_C",
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "burns": null,
+            "supplied": 0,
+            "position": {
+              "x": 238852.65625,
+              "y": -159747.6875,
+              "z": 7637.8935546875
+            },
+            "approximate": false,
+            "noVehicleRefuels": true
+          }
+        ]
       }
     },
     "GET /api/v1/world/snapshots/01a29b29-b42a-7add-a9f6-1caabdc682e4/design-risks": {
@@ -176898,7 +177155,16 @@
             "unloads": false,
             "fluid": true,
             "vehiclePathNetwork": 21,
-            "unused": false
+            "unused": false,
+            "refuelling": "known",
+            "fuelPerMinute": 0,
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "vehicles": [
+              {
+                "name": "v1",
+                "type": "fluidTruck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_FluidTruckStation_C_2147182397",
@@ -176911,7 +177177,16 @@
             "unloads": false,
             "fluid": true,
             "vehiclePathNetwork": 21,
-            "unused": false
+            "unused": false,
+            "refuelling": "noVehicleRefuels",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "vehicles": [
+              {
+                "name": "v1",
+                "type": "fluidTruck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146921864",
@@ -176924,7 +177199,16 @@
             "unloads": true,
             "fluid": false,
             "vehiclePathNetwork": 8,
-            "unused": false
+            "unused": false,
+            "refuelling": "noVehicleRefuels",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "vehicles": [
+              {
+                "name": "B1 RIGHT LOOP 1",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146922926",
@@ -176937,7 +177221,16 @@
             "unloads": true,
             "fluid": false,
             "vehiclePathNetwork": 4,
-            "unused": false
+            "unused": false,
+            "refuelling": "known",
+            "fuelPerMinute": 0,
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "vehicles": [
+              {
+                "name": "B1 RIGHT LOOP 2",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146923640",
@@ -176950,7 +177243,16 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 4,
-            "unused": false
+            "unused": false,
+            "refuelling": "noVehicleRefuels",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "vehicles": [
+              {
+                "name": "B1 RIGHT LOOP 2",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146928912",
@@ -176963,7 +177265,16 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 8,
-            "unused": false
+            "unused": false,
+            "refuelling": "known",
+            "fuelPerMinute": 0.0001,
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "vehicles": [
+              {
+                "name": "B1 RIGHT LOOP 1",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146944131",
@@ -176976,7 +177287,16 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 1,
-            "unused": false
+            "unused": false,
+            "refuelling": "known",
+            "fuelPerMinute": 0.0002,
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "vehicles": [
+              {
+                "name": "R1",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146986946",
@@ -176989,7 +177309,16 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 20,
-            "unused": false
+            "unused": false,
+            "refuelling": "noVehicleRefuels",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "vehicles": [
+              {
+                "name": "",
+                "type": "fluidTruck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146988390",
@@ -177002,7 +177331,16 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 20,
-            "unused": false
+            "unused": false,
+            "refuelling": "noVehicleRefuels",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "vehicles": [
+              {
+                "name": "",
+                "type": "fluidTruck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147027718",
@@ -177015,7 +177353,16 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 12,
-            "unused": false
+            "unused": false,
+            "refuelling": "notKnown",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "vehicles": [
+              {
+                "name": "B1 WRONG LOOP 2",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147028454",
@@ -177028,7 +177375,16 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 12,
-            "unused": false
+            "unused": false,
+            "refuelling": "notKnown",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "vehicles": [
+              {
+                "name": "B1 WRONG LOOP 2",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029084",
@@ -177041,7 +177397,16 @@
             "unloads": true,
             "fluid": false,
             "vehiclePathNetwork": 13,
-            "unused": false
+            "unused": false,
+            "refuelling": "notKnown",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "vehicles": [
+              {
+                "name": "",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029800",
@@ -177054,7 +177419,16 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 13,
-            "unused": false
+            "unused": false,
+            "refuelling": "notKnown",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "vehicles": [
+              {
+                "name": "",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147082482",
@@ -177067,7 +177441,28 @@
             "unloads": true,
             "fluid": false,
             "vehiclePathNetwork": 3,
-            "unused": false
+            "unused": false,
+            "refuelling": "notKnown",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "vehicles": [
+              {
+                "name": "",
+                "type": "truck"
+              },
+              {
+                "name": "",
+                "type": "truck"
+              },
+              {
+                "name": "",
+                "type": "truck"
+              },
+              {
+                "name": "",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938",
@@ -177080,7 +177475,28 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 3,
-            "unused": false
+            "unused": false,
+            "refuelling": "notKnown",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "vehicles": [
+              {
+                "name": "",
+                "type": "truck"
+              },
+              {
+                "name": "",
+                "type": "truck"
+              },
+              {
+                "name": "",
+                "type": "truck"
+              },
+              {
+                "name": "",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147095271",
@@ -177093,7 +177509,11 @@
             "unloads": true,
             "fluid": false,
             "vehiclePathNetwork": 14,
-            "unused": true
+            "unused": true,
+            "refuelling": "noVehicleRefuels",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "vehicles": []
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147096094",
@@ -177106,7 +177526,11 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 14,
-            "unused": true
+            "unused": true,
+            "refuelling": "noVehicleRefuels",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "vehicles": []
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147105817",
@@ -177119,7 +177543,20 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 7,
-            "unused": false
+            "unused": false,
+            "refuelling": "noVehicleRefuels",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "vehicles": [
+              {
+                "name": "B3 Through",
+                "type": "truck"
+              },
+              {
+                "name": "b3 sll",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110104",
@@ -177132,7 +177569,20 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 7,
-            "unused": false
+            "unused": false,
+            "refuelling": "noVehicleRefuels",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "vehicles": [
+              {
+                "name": "B3 Through",
+                "type": "truck"
+              },
+              {
+                "name": "b3 sll",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110915",
@@ -177145,7 +177595,16 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 7,
-            "unused": false
+            "unused": false,
+            "refuelling": "known",
+            "fuelPerMinute": 0,
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "vehicles": [
+              {
+                "name": "b3 sll",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147131629",
@@ -177158,7 +177617,11 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 24,
-            "unused": true
+            "unused": true,
+            "refuelling": "noVehicleRefuels",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "vehicles": []
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147135247",
@@ -177171,7 +177634,16 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 15,
-            "unused": false
+            "unused": false,
+            "refuelling": "known",
+            "fuelPerMinute": 0.4319,
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "vehicles": [
+              {
+                "name": "",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147135846",
@@ -177184,7 +177656,16 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 15,
-            "unused": false
+            "unused": false,
+            "refuelling": "known",
+            "fuelPerMinute": 1.0361,
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "vehicles": [
+              {
+                "name": "",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147182759",
@@ -177197,7 +177678,11 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 25,
-            "unused": true
+            "unused": true,
+            "refuelling": "noVehicleRefuels",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "vehicles": []
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147216251",
@@ -177210,7 +177695,16 @@
             "unloads": true,
             "fluid": false,
             "vehiclePathNetwork": 0,
-            "unused": false
+            "unused": false,
+            "refuelling": "noVehicleRefuels",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "vehicles": [
+              {
+                "name": "f1",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147237434",
@@ -177223,7 +177717,16 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 0,
-            "unused": false
+            "unused": false,
+            "refuelling": "known",
+            "fuelPerMinute": 0.0451,
+            "fuel": "Desc_Coal_C",
+            "vehicles": [
+              {
+                "name": "f1",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147245028",
@@ -177236,7 +177739,16 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 9,
-            "unused": false
+            "unused": false,
+            "refuelling": "known",
+            "fuelPerMinute": 0,
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "vehicles": [
+              {
+                "name": "E1",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147245669",
@@ -177249,7 +177761,16 @@
             "unloads": true,
             "fluid": false,
             "vehiclePathNetwork": 9,
-            "unused": false
+            "unused": false,
+            "refuelling": "noVehicleRefuels",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "vehicles": [
+              {
+                "name": "E1",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147260705",
@@ -177262,7 +177783,16 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 18,
-            "unused": false
+            "unused": false,
+            "refuelling": "notKnown",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "vehicles": [
+              {
+                "name": "E1 Wrong",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147285621",
@@ -177275,7 +177805,20 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 6,
-            "unused": false
+            "unused": false,
+            "refuelling": "notKnown",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "vehicles": [
+              {
+                "name": "",
+                "type": "explorer"
+              },
+              {
+                "name": "",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147292361",
@@ -177288,7 +177831,20 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 6,
-            "unused": false
+            "unused": false,
+            "refuelling": "notKnown",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "vehicles": [
+              {
+                "name": "",
+                "type": "explorer"
+              },
+              {
+                "name": "",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147293001",
@@ -177301,7 +177857,20 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 6,
-            "unused": false
+            "unused": false,
+            "refuelling": "notKnown",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "vehicles": [
+              {
+                "name": "",
+                "type": "explorer"
+              },
+              {
+                "name": "",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147321297",
@@ -177314,7 +177883,16 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 23,
-            "unused": false
+            "unused": false,
+            "refuelling": "notKnown",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "vehicles": [
+              {
+                "name": "",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147331591",
@@ -177327,7 +177905,16 @@
             "unloads": true,
             "fluid": false,
             "vehiclePathNetwork": 23,
-            "unused": false
+            "unused": false,
+            "refuelling": "notKnown",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "vehicles": [
+              {
+                "name": "",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147354804",
@@ -177340,7 +177927,16 @@
             "unloads": true,
             "fluid": false,
             "vehiclePathNetwork": 5,
-            "unused": false
+            "unused": false,
+            "refuelling": "noVehicleRefuels",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "vehicles": [
+              {
+                "name": "",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147356365",
@@ -177353,7 +177949,16 @@
             "unloads": true,
             "fluid": false,
             "vehiclePathNetwork": 22,
-            "unused": false
+            "unused": false,
+            "refuelling": "known",
+            "fuelPerMinute": 0,
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "vehicles": [
+              {
+                "name": "IO",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147357031",
@@ -177366,7 +177971,16 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 5,
-            "unused": false
+            "unused": false,
+            "refuelling": "known",
+            "fuelPerMinute": 0,
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "vehicles": [
+              {
+                "name": "",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147358683",
@@ -177379,7 +177993,16 @@
             "unloads": true,
             "fluid": false,
             "vehiclePathNetwork": 2,
-            "unused": false
+            "unused": false,
+            "refuelling": "noVehicleRefuels",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "vehicles": [
+              {
+                "name": "r2",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147359440",
@@ -177392,7 +178015,16 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 2,
-            "unused": false
+            "unused": false,
+            "refuelling": "known",
+            "fuelPerMinute": 0,
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "vehicles": [
+              {
+                "name": "r2",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147363590",
@@ -177405,7 +178037,16 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 19,
-            "unused": false
+            "unused": false,
+            "refuelling": "noVehicleRefuels",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "vehicles": [
+              {
+                "name": "",
+                "type": "factoryCart"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147364429",
@@ -177418,7 +178059,16 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 19,
-            "unused": false
+            "unused": false,
+            "refuelling": "known",
+            "fuelPerMinute": 0,
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "vehicles": [
+              {
+                "name": "",
+                "type": "factoryCart"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147372892",
@@ -177431,7 +178081,16 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 22,
-            "unused": false
+            "unused": false,
+            "refuelling": "known",
+            "fuelPerMinute": 0,
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "vehicles": [
+              {
+                "name": "IO",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147388177",
@@ -177444,7 +178103,16 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 17,
-            "unused": false
+            "unused": false,
+            "refuelling": "noVehicleRefuels",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "vehicles": [
+              {
+                "name": "",
+                "type": "explorer"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147388882",
@@ -177457,7 +178125,16 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 17,
-            "unused": false
+            "unused": false,
+            "refuelling": "known",
+            "fuelPerMinute": 0,
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "vehicles": [
+              {
+                "name": "",
+                "type": "explorer"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147413327",
@@ -177470,7 +178147,16 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 11,
-            "unused": false
+            "unused": false,
+            "refuelling": "known",
+            "fuelPerMinute": 0,
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "vehicles": [
+              {
+                "name": "T1 Truck path",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147414151",
@@ -177483,7 +178169,16 @@
             "unloads": true,
             "fluid": false,
             "vehiclePathNetwork": 11,
-            "unused": false
+            "unused": false,
+            "refuelling": "noVehicleRefuels",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "vehicles": [
+              {
+                "name": "T1 Truck path",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147455086",
@@ -177496,7 +178191,16 @@
             "unloads": true,
             "fluid": false,
             "vehiclePathNetwork": 10,
-            "unused": false
+            "unused": false,
+            "refuelling": "noVehicleRefuels",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "vehicles": [
+              {
+                "name": "E2 WRONG TRACTOR",
+                "type": "tractor"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147455155",
@@ -177509,7 +178213,16 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 1,
-            "unused": false
+            "unused": false,
+            "refuelling": "noVehicleRefuels",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "vehicles": [
+              {
+                "name": "R1",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147455819",
@@ -177522,7 +178235,16 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 10,
-            "unused": false
+            "unused": false,
+            "refuelling": "known",
+            "fuelPerMinute": 0,
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "vehicles": [
+              {
+                "name": "E2 WRONG TRACTOR",
+                "type": "tractor"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147464225",
@@ -177535,7 +178257,16 @@
             "unloads": false,
             "fluid": false,
             "vehiclePathNetwork": 16,
-            "unused": false
+            "unused": false,
+            "refuelling": "known",
+            "fuelPerMinute": 0,
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "vehicles": [
+              {
+                "name": "",
+                "type": "truck"
+              }
+            ]
           },
           {
             "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147464773",
@@ -177548,7 +178279,16 @@
             "unloads": true,
             "fluid": false,
             "vehiclePathNetwork": 16,
-            "unused": false
+            "unused": false,
+            "refuelling": "noVehicleRefuels",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "vehicles": [
+              {
+                "name": "",
+                "type": "truck"
+              }
+            ]
           }
         ]
       }

@@ -32,6 +32,10 @@ internal static class VehiclePathShapesToMap
             station.Unloads,
             station.Fluid,
             station.VehiclePathNetwork,
-            station.Unused)),
+            station.Unused,
+            station.Refuelling,
+            station.FuelPerMinute,
+            station.Fuel,
+            station.Vehicles)),
     ];
 }

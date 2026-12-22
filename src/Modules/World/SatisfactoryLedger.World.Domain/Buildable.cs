@@ -42,5 +42,5 @@ public abstract class Buildable
         burn is FuelBurn.Known known && burns.Count == 1 ? new Dictionary<ItemId, Rate> { [burns.Single()] = known.PerMinute } : NoRates;
 
     private protected static IReadOnlySet<ItemId> Fuelled(IReadOnlySet<ItemId> burns, FuelBurn? burn) =>
-        burn is FuelBurn.NoDroneRefuels ? NoItems : burns;
+        burn is FuelBurn.NoOneRefuels ? NoItems : burns;
 }

@@ -584,7 +584,7 @@ public static class SaveFileReader
     private static Dictionary<string, decimal>? InventoryOf(ActorObject actor, string property, Dictionary<string, ComponentObject> byPath) =>
         ObjectPath(actor, property) is { } path ? ItemsIn(byPath.GetValueOrDefault(path)) : null;
 
-    private static Dictionary<string, decimal> ItemsIn(ComponentObject? component, bool litres = false)
+    internal static Dictionary<string, decimal> ItemsIn(ComponentObject? component, bool litres = false)
     {
         Dictionary<string, decimal> stock = new(StringComparer.Ordinal);
         var stacks = component?.Properties.OfType<ArrayProperty>().FirstOrDefault(property => property.Name == "mInventoryStacks")?.Property

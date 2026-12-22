@@ -118,6 +118,42 @@ public class SavedVehiclePathsTests
     }
 
     [Fact]
+    public void A_vehicle_is_read_with_its_saved_vehicle_error()
+    {
+        Assert.Equal(
+            ["Deadlocked", "Deadlocked", "StationUnreachable", "StationUnreachable", "TooFewStations"],
+            Saved.Vehicles.Select(vehicle => vehicle.Error).OfType<string>().Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void A_vehicle_is_read_with_the_fuel_in_its_tank()
+    {
+        Assert.Equal(
+            ("Desc_Coal_C", "Desc_PackagedIonizedFuel_C"),
+            (Assert.Single(Saved.Vehicles, vehicle => vehicle.Name == "f1").Fuel?.Id, Assert.Single(Saved.Vehicles, vehicle => vehicle.Name == "R1").Fuel?.Id));
+    }
+
+    [Fact]
+    [Trait("Rule", "BR-A28")]
+    public void A_truck_station_is_read_with_its_record_of_each_vehicle_that_docks_there()
+    {
+        Vehicle f1 = Assert.Single(Saved.Vehicles, vehicle => vehicle.Name == "f1");
+
+        StationRecord record = Assert.Single(StationNamed("f1 coal fuel limited").Records);
+
+        Assert.Equal((f1.Id, 0.125m, 166.2857m, true), (record.Vehicle, record.FuelPerDock, Math.Round(record.SecondsBetweenDocks, 4), record.EverRefuelled));
+    }
+
+    [Fact]
+    [Trait("Rule", "BR-A28")]
+    public void A_truck_station_keeps_the_records_of_vehicles_driven_by_hand()
+    {
+        Assert.Equal(3, StationNamed("b2 in").Records.Count);
+        Assert.Equal(2, StationNamed("B3 1").Records.Count);
+        Assert.Empty(StationNamed("E4 WRONG IN").Records);
+    }
+
+    [Fact]
     public void Every_truck_station_of_the_Truck_Test_World_is_read_with_its_docking_node()
     {
         Assert.Equal(51, Saved.Stations.Count);

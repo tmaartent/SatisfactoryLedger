@@ -21,11 +21,13 @@ export interface StationLook {
   letter: 'L' | 'U';
   colour: string;
   form: 'solid' | 'fluid';
+  refuels: boolean;
 }
 
 export interface StationKey {
   text: string;
   colour: string;
+  fuelMark: boolean;
 }
 
 export interface PathLooks {
@@ -57,7 +59,13 @@ const kindLooks: Record<PathKind, PathLook> = {
   },
 };
 
-export const stationColours = { solid: '#8d6e63', fluid: '#4fc3f7' };
+export const stationColours = { solid: '#8d6e63', fluid: '#4fc3f7', fuelMark: '#ffb300' };
+
+const fuelMarkKey: StationKey = {
+  text: 'Fuel mark: a vehicle refuels here',
+  colour: stationColours.fuelMark,
+  fuelMark: true,
+};
 
 const stationKeyTexts = {
   solid: 'Truck station: L loads, U unloads',
@@ -66,6 +74,8 @@ const stationKeyTexts = {
 
 const formOf = (station: MapTruckStation): StationLook['form'] =>
   station.fluid ? 'fluid' : 'solid';
+
+const refuels = (station: MapTruckStation): boolean => station.refuelling === 'known';
 
 const keyTexts: Record<PathKey['key'], string> = {
   path: 'Vehicle path, with the way it runs',
@@ -106,9 +116,16 @@ export function pathLooks(
         text: keyTexts[key],
         look: key === 'intersection' ? { ...kindLooks.path, hatched: true } : kindLooks[key],
       })),
-    stationKeys: (['solid', 'fluid'] as const)
-      .filter((form) => forms.has(form))
-      .map((form) => ({ text: stationKeyTexts[form], colour: stationColours[form] })),
+    stationKeys: [
+      ...(['solid', 'fluid'] as const)
+        .filter((form) => forms.has(form))
+        .map((form) => ({
+          text: stationKeyTexts[form],
+          colour: stationColours[form],
+          fuelMark: false,
+        })),
+      ...(stations.some(refuels) ? [fuelMarkKey] : []),
+    ],
     legend:
       plural(paths.length, 'vehicle path') +
       (stations.length > 0 ? ` and ${plural(stations.length, 'truck station')}` : '') +
@@ -121,7 +138,12 @@ export function pathLooks(
     station: (id) => {
       const station = stationById.get(id);
       const form = station ? formOf(station) : 'solid';
-      return { letter: station?.unloads ? 'U' : 'L', colour: stationColours[form], form };
+      return {
+        letter: station?.unloads ? 'U' : 'L',
+        colour: stationColours[form],
+        form,
+        refuels: station ? refuels(station) : false,
+      };
     },
     network: (id) => {
       const piece = byId.get(id);
