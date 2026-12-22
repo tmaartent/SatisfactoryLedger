@@ -150,6 +150,37 @@ public class SavedVehiclePathsTests
     }
 
     [Fact]
+    public void A_truck_station_never_renamed_has_no_name_rather_than_the_games_string_table_key()
+    {
+        ComponentObject identifier = new()
+        {
+            TypePath = "/Script/FactoryGame.FGDockingStationIdentifier",
+            ObjectReference = Reference(LevelPath + "FGDockingStationIdentifier_1"),
+            Properties =
+            [
+                new ObjectProperty { Name = "mStation", Value = Reference(LevelPath + "Build_TruckStation_C_1") },
+                new TextProperty { Name = "mStationName", HistoryType = 11, TableId = "/Game/FactoryGame/Interface/UI/StringTables/Buildables", TextKey = "Transport/RoadVehicles/Infrastructure/TruckStation" },
+            ],
+        };
+        ActorObject station = new()
+        {
+            TypePath = "/Game/FactoryGame/Buildable/Factory/TruckStation/Build_TruckStation.Build_TruckStation_C",
+            ObjectReference = Reference(LevelPath + "Build_TruckStation_C_1"),
+            Properties = [new ObjectProperty { Name = "mDockingPathNode", Value = Reference(LevelPath + "Build_VehiclePathNode_DockingStation_C_1") }],
+        };
+
+        TruckStation read = Assert.Single(VehiclePathsFromSave.Of(SavedObjects([identifier, station])).Stations);
+
+        Assert.Equal("", read.Name);
+    }
+
+    [Fact]
+    public void The_Truck_Test_World_holds_fourteen_truck_stations_never_renamed()
+    {
+        Assert.Equal(14, Saved.Stations.Count(station => station.Name == ""));
+    }
+
+    [Fact]
     public void The_fork_knows_the_fluid_truck_as_a_vehicle()
     {
         Assert.True(KnownConstants.IsVehicle("/Game/FactoryGame/Buildable/Vehicle/Truck/BP_FluidTruck.BP_FluidTruck_C"));

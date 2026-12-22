@@ -1,3 +1,4 @@
+import { MapTruckStation } from '../../api/models/map-truck-station';
 import { MapVehiclePath } from '../../api/models/map-vehicle-path';
 import { VehiclePathType } from '../../api/models/vehicle-path-type';
 import { VehicleType } from '../../api/models/vehicle-type';
@@ -47,5 +48,23 @@ export function vehiclePathFacts(path: MapVehiclePath, looks: PathLooks): Vehicl
       verdict: verdictText(verdict.verdict),
       virtualLength: `${verdict.virtualLengthMetres.toFixed(2)} m`,
     })),
+  };
+}
+
+export interface TruckStationFacts {
+  id: string;
+  name: string;
+  does: 'Loads' | 'Unloads';
+  form: 'Solid' | 'Fluid';
+  network: string;
+}
+
+export function truckStationFacts(station: MapTruckStation, looks: PathLooks): TruckStationFacts {
+  return {
+    id: station.id,
+    name: station.name || (station.fluid ? 'Fluid truck station' : 'Truck station'),
+    does: station.unloads ? 'Unloads' : 'Loads',
+    form: station.fluid ? 'Fluid' : 'Solid',
+    network: looks.network(station.id),
   };
 }

@@ -53,6 +53,7 @@ const world: WorldMapResponse = {
   footprints: [],
   rails: { tracks: [], signals: [], stations: [], bufferStops: [] },
   vehiclePaths: [],
+  truckStations: [],
   conveyors: [belt],
 };
 
@@ -157,6 +158,35 @@ describe('the area in the 3D view', () => {
     expect(drawn('smelter').material.color.getHexString()).toBe(statusColours.starved.slice(1));
     expect(drawn('constructor').material.color.getHexString()).toBe(statusColours.unknown.slice(1));
     expect(tubes()).toHaveLength(1);
+  });
+
+  it('draws a truck station once, from its footprint, and nothing for the marker /map carries for it', () => {
+    const { scene, loadedWorld, settled } = drawnInTheScene();
+    const drawnCount = () => scene.getObjectByName('area')!.children.length;
+    const withoutMarkers = drawnCount();
+
+    loadedWorld.set({
+      ...world,
+      truckStations: [
+        {
+          id: 'container',
+          name: 'Ore in',
+          place: { x: -10, y: 0, z: 20 },
+          unloads: false,
+          fluid: false,
+          vehiclePathNetwork: 0,
+          unused: false,
+        },
+      ],
+    });
+    settled();
+
+    expect(drawnCount()).toBe(withoutMarkers);
+    expect(
+      scene
+        .getObjectByName('area')!
+        .children.filter((object) => object.userData['building']?.id === 'container'),
+    ).toHaveLength(1);
   });
 
   it('fades what is not connected to the factory being viewed', () => {

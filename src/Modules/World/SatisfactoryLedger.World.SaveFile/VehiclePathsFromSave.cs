@@ -131,6 +131,7 @@ internal static class VehiclePathsFromSave
         identifier.Properties.FirstOrDefault(saved => saved.Name == property) switch
         {
             StrProperty name => name.Value,
+            TextProperty { TableId: not null } => "",
             TextProperty name => name.Value ?? name.SourceText?.Value ?? name.TextKey ?? "",
             _ => "",
         };

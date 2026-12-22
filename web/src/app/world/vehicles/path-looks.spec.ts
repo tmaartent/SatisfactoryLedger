@@ -1,3 +1,4 @@
+import { MapTruckStation } from '../../api/models/map-truck-station';
 import { MapVehiclePath } from '../../api/models/map-vehicle-path';
 import { pathLooks } from './path-looks';
 
@@ -10,6 +11,17 @@ const path = (id: string, marks: Partial<MapVehiclePath> = {}): MapVehiclePath =
   intersection: false,
   verdicts: [],
   curve: [],
+  ...marks,
+});
+
+const station = (id: string, marks: Partial<MapTruckStation> = {}): MapTruckStation => ({
+  id,
+  name: id,
+  place: { x: 0, y: 0, z: 0 },
+  unloads: false,
+  fluid: false,
+  vehiclePathNetwork: 0,
+  unused: false,
   ...marks,
 });
 
@@ -92,5 +104,45 @@ describe('pathLooks: how each vehicle path of the map looks', () => {
 
     expect(looks.network('a')).toBe('Vehicle path network 1 of 2');
     expect(looks.network('c')).toBe('Vehicle path network 2 of 2, unused: no vehicle stops on it');
+  });
+
+  it('marks a truck station L when it loads and U when it unloads, solid in brown and fluid in blue', () => {
+    const looks = pathLooks(
+      [path('road')],
+      [station('ore in'), station('water out', { unloads: true, fluid: true })],
+    );
+
+    expect(looks.station('ore in')).toEqual({ letter: 'L', colour: '#8d6e63', form: 'solid' });
+    expect(looks.station('water out')).toEqual({ letter: 'U', colour: '#4fc3f7', form: 'fluid' });
+  });
+
+  it('names the truck station forms the snapshot holds in the legend', () => {
+    const looks = pathLooks([path('road')], [station('ore in')]);
+
+    expect(looks.stationKeys).toEqual([
+      { text: 'Truck station: L loads, U unloads', colour: '#8d6e63' },
+    ]);
+  });
+
+  it('counts the truck stations, and a network of a station alone, in the legend line', () => {
+    const looks = pathLooks(
+      [path('a'), path('b')],
+      [station('on the road'), station('built before', { vehiclePathNetwork: 1, unused: true })],
+    );
+
+    expect(looks.legend).toBe(
+      '2 vehicle paths and 2 truck stations in 2 vehicle path networks, 1 unused',
+    );
+  });
+
+  it('says which vehicle path network a truck station is on', () => {
+    const looks = pathLooks(
+      [path('a')],
+      [station('built before', { vehiclePathNetwork: 1, unused: true })],
+    );
+
+    expect(looks.network('built before')).toBe(
+      'Vehicle path network 2 of 2, unused: no vehicle stops on it',
+    );
   });
 });

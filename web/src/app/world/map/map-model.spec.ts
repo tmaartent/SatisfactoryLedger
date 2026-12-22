@@ -414,6 +414,7 @@ describe('map model', () => {
         ],
       },
       vehiclePaths: [],
+      truckStations: [],
     };
 
     it('finds a machine where it stands', () => {
@@ -524,6 +525,7 @@ describe('map model', () => {
         footprints: [],
         rails: { tracks: [], signals: [], stations: [], bufferStops: [] },
         vehiclePaths: [],
+        truckStations: [],
       });
 
       it('reaches as far as the buildings, and a margin past them', () => {

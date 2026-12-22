@@ -206,6 +206,21 @@
     vertical-align: middle;
   }
 
+  .truck-station-key {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-right: 6px;
+    border: 1.5px solid #111;
+    border-radius: 2px;
+    color: #111;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 14px;
+    text-align: center;
+    vertical-align: middle;
+  }
+
   .signal-key {
     margin-right: 6px;
     vertical-align: middle;
@@ -230,6 +245,22 @@
     background: var(--mat-sys-surface-container-high);
     color: var(--mat-sys-on-surface);
     border-color: var(--mat-sys-outline-variant);
+  }
+
+  .truck-station {
+    box-sizing: border-box;
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid #111;
+    border-radius: 2px;
+    color: #111;
+    font: 700 10px/13px sans-serif;
+    text-align: center;
+    cursor: pointer;
+
+    &.picked {
+      outline: 3px solid #ffeb3b;
+    }
   }
 
   .leaflet-popup-content a.see-in-3d {
