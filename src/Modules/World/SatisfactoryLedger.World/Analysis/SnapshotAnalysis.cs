@@ -244,7 +244,7 @@ internal static class SnapshotAnalysis
 
         return stations
             .Select(station => (station.Id, station.Fuel, station.Burns, Supplied: readings.Reaching(BuildableId.Of(station.Id), ItemId.Of(station.Fuel))))
-            .OrderBy(station => station.Burns is null).ThenBy(station => station.Burns is { } burns ? station.Supplied / burns : 0)
+            .OrderBy(station => station.Burns is null).ThenBy(station => station.Burns is 0).ThenBy(station => station.Burns is > 0 and var burns ? station.Supplied / burns : 0)
             .ThenBy(station => station.Id, StringComparer.Ordinal)
             .Select(station => (station.Id, station.Fuel, station.Burns is { } burns ? Round(burns) : (double?)null, Round(station.Supplied)));
     }

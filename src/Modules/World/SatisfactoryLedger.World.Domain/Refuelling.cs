@@ -39,11 +39,11 @@ public static class Refuelling
         return burns;
     }
 
-    public static IReadOnlyDictionary<BuildableId, FuelBurn> OfTruckStations(IEnumerable<TruckStation> stations, IReadOnlyCollection<Vehicle> vehicles)
+    public static IReadOnlyDictionary<BuildableId, TruckStationRefuelling> OfTruckStations(IEnumerable<TruckStation> stations, IReadOnlyCollection<Vehicle> vehicles)
     {
         ArgumentNullException.ThrowIfNull(stations);
         ArgumentNullException.ThrowIfNull(vehicles);
-        return stations.ToDictionary(station => station.Id, station => BurnAt(station, vehicles));
+        return stations.ToDictionary(station => station.Id, station => RefuellingAt(station, vehicles));
     }
 
     public static bool RefuelsAt(Vehicle vehicle, TruckStation station)
@@ -53,11 +53,17 @@ public static class Refuelling
         return vehicle.StopsAt(station) && station.RecordOf(vehicle) is { EverRefuelled: true };
     }
 
-    public static ItemId? OnlyFuelAt(TruckStation station, IEnumerable<Vehicle> vehicles)
+    private static TruckStationRefuelling RefuellingAt(TruckStation station, IReadOnlyCollection<Vehicle> vehicles)
     {
-        ArgumentNullException.ThrowIfNull(vehicles);
-        List<ItemId> fuels = [.. vehicles.Where(vehicle => RefuelsAt(vehicle, station)).Select(vehicle => vehicle.Fuel).OfType<ItemId>().Distinct()];
-        return fuels.Count == 1 ? fuels[0] : null;
+        FuelBurn burn = BurnAt(station, vehicles);
+        if (burn is not FuelBurn.Known)
+        {
+            return new TruckStationRefuelling(burn, OnlyKnownFuel: null, EveryFuelKnown: false);
+        }
+
+        List<ItemId?> fuels = [.. vehicles.Where(vehicle => RefuelsAt(vehicle, station)).Select(vehicle => vehicle.Fuel)];
+        List<ItemId> known = [.. fuels.OfType<ItemId>().Distinct()];
+        return new TruckStationRefuelling(burn, known.Count == 1 ? known[0] : null, fuels.All(fuel => fuel is not null));
     }
 
     private static FuelBurn BurnAt(TruckStation station, IReadOnlyCollection<Vehicle> vehicles)
