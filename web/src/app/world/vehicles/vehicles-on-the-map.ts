@@ -1,22 +1,9 @@
-import {
-  computed,
-  effect,
-  inject,
-  resource,
-  Signal,
-  signal,
-  untracked,
-  WritableSignal,
-} from '@angular/core';
+import { computed, effect, Signal, signal, untracked, WritableSignal } from '@angular/core';
 import * as L from 'leaflet';
 
-import { Api } from '../../api/api';
-import { getVehicles } from '../../api/fn/world/get-vehicles';
 import { WorldMapResponse } from '../../api/models/world-map-response';
-import { loaded } from '../../shared/loaded';
-import { problemMessage, whenAnalysed } from '../../shared/problem';
 import { PathLooks, pathLooks } from './path-looks';
-import { VehicleListing, vehicleListing } from './vehicle-listing';
+import { VehicleListing } from './vehicle-listing';
 import {
   TruckStationFacts,
   truckStationFacts,
@@ -24,8 +11,8 @@ import {
   vehiclePathFacts,
 } from './vehicle-path-facts';
 import { FitVisible } from '../rails/rails-on-the-map';
-import { VehicleDetails, vehicleDetails } from './vehicle-details';
-import { routeOf } from './vehicle-route';
+import { VehicleDetails } from './vehicle-details';
+import { vehicleChoice } from './vehicle-choice';
 import { VehiclePathLayer } from './vehicle-path-layer';
 
 export type VehicleShapes = Pick<WorldMapResponse, 'vehiclePaths' | 'truckStations'>;
@@ -51,16 +38,6 @@ export function vehiclesOnTheMap(
   itemName: (item: string) => string,
   fitVisible: FitVisible,
 ): VehiclesOnTheMap {
-  const api = inject(Api);
-  const answer = resource({
-    params: snapshot,
-    loader: ({ params, abortSignal }) =>
-      whenAnalysed(() => api.invoke$Response(getVehicles, params), abortSignal),
-  });
-  const listing = computed(() => {
-    const error = answer.error();
-    return vehicleListing(loaded(answer), error ? problemMessage(error) : null);
-  });
   const paths = computed(() => shapes()?.vehiclePaths ?? []);
   const stations = computed(() => shapes()?.truckStations ?? []);
   const looks = computed(() => pathLooks(paths(), stations()));
@@ -80,22 +57,7 @@ export function vehiclesOnTheMap(
     const station = shown() ? stations().find((candidate) => candidate.id === id) : undefined;
     return station ? truckStationFacts(station, looks(), itemName) : null;
   });
-  const chosen = signal<string | null>(null);
-  const chosenOne = computed(() => {
-    const id = chosen();
-    const shown = listing();
-    const listed = shown.state === 'ready' ? shown.vehicles.find((one) => one.id === id) : null;
-    const vehicle = loaded(answer)?.vehicles.find((one) => one.id === id);
-    return listed && vehicle ? { listed, vehicle } : null;
-  });
-  const route = computed(() => {
-    const one = chosenOne();
-    return one ? routeOf(one.vehicle, one.listed.colour, one.listed.name) : null;
-  });
-  const details = computed(() => {
-    const one = chosenOne();
-    return one ? vehicleDetails(one.vehicle, one.listed, stations(), itemName) : null;
-  });
+  const { listing, chosen, route, details } = vehicleChoice({ snapshot, stations, itemName });
   const draw = () =>
     layer.draw(
       paths(),
