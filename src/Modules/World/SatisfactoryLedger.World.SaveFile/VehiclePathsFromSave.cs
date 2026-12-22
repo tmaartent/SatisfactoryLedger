@@ -1,0 +1,131 @@
+using SatisfactoryLedger.World.Domain;
+using SatisfactoryLedger.World.Domain.VehiclePaths;
+
+using SatisfactorySaveNet.Abstracts.Model;
+using SatisfactorySaveNet.Abstracts.Model.Properties;
+using SatisfactorySaveNet.Abstracts.Model.Typed;
+
+using CurvePoint = SatisfactoryLedger.World.Domain.Rails.CurvePoint;
+using PointInMetres = SatisfactoryLedger.World.Domain.Rails.PointInMetres;
+
+namespace SatisfactoryLedger.World.SaveFile;
+
+internal static class VehiclePathsFromSave
+{
+    private const double CentimetresPerMetre = 100;
+
+    public static SavedVehiclePaths Of(Dictionary<string, ComponentObject> byPath)
+    {
+        List<VehiclePath> paths =
+        [
+            .. byPath.Values.OfType<ActorObject>()
+                .Select(actor => (Actor: actor, Type: VehiclePathClasses.PathTypeOf(ShortName(actor.TypePath))))
+                .Where(path => path.Type is not null && ObjectPath(path.Actor, "mStartNode") is not null && ObjectPath(path.Actor, "mEndNode") is not null)
+                .Select(path => PathOf(path.Actor, path.Type!.Value))
+                .OrderBy(path => path.Id.Id, StringComparer.Ordinal),
+        ];
+        Dictionary<string, BuildableId> nodeByGuid = byPath.Values
+            .Where(saved => VehiclePathClasses.IsPathNode(ShortName(saved.TypePath)))
+            .Select(node => (Guid: GuidOf(node, "mPathNodeGUID"), Node: BuildableId.Of(node.ObjectReference.PathName)))
+            .Where(node => node.Guid is not null)
+            .GroupBy(node => node.Guid!, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.First().Node, StringComparer.Ordinal);
+        return new SavedVehiclePaths(paths, VehiclesOf(byPath, nodeByGuid));
+    }
+
+    private static VehiclePath PathOf(ActorObject actor, VehiclePathType type) => new(
+        BuildableId.Of(actor.ObjectReference.PathName),
+        type,
+        BuildableId.Of(ObjectPath(actor, "mStartNode")!),
+        BuildableId.Of(ObjectPath(actor, "mEndNode")!),
+        VerdictsOf(actor),
+        OverlapsOf(actor),
+        actor.Properties.OfType<BoolProperty>().Any(property => property.Name == "mIsLegacyPath" && property.Value != 0),
+        [
+            .. (SaveFileReader.CurveOf(actor, "mSplinePoints") ?? []).Select(point => new CurvePoint(
+                Metres(point.Location), Metres(point.ArriveTangent), Metres(point.LeaveTangent))),
+        ]);
+
+    private static List<PathVerdict> VerdictsOf(ActorObject path) =>
+    [
+        .. StructsIn(path.Properties, "mValidationData")
+            .Select(verdict => (
+                For: VehiclePathClasses.JudgedTypeOf(ShortName(verdict.Values.OfType<ObjectProperty>().FirstOrDefault(property => property.Name == "PathPreset")?.Value.PathName ?? "")),
+                Info: verdict.Values.OfType<StructProperty>().FirstOrDefault(property => property.Name == "ValidationInfo")?.Value as ArrayProperties))
+            .Where(verdict => verdict.For is not null && verdict.Info is not null)
+            .Select(verdict => new PathVerdict(
+                verdict.For!.Value,
+                ResultOf(verdict.Info!),
+                (verdict.Info!.Values.OfType<FloatProperty>().FirstOrDefault(property => property.Name == "VirtualPathLength")?.Value ?? 0) / CentimetresPerMetre)),
+    ];
+
+    private static string ResultOf(ArrayProperties info)
+    {
+        string? saved = info.Values.FirstOrDefault(property => property.Name == "Result") switch
+        {
+            EnumProperty result => result.Value,
+            ByteProperty result => result.StringData,
+            _ => null,
+        };
+        return saved is null ? "Valid" : saved[(saved.LastIndexOf(':') + 1)..];
+    }
+
+    private static List<BlockOverlap> OverlapsOf(ActorObject path) =>
+    [
+        .. StructsIn(path.Properties, "mPathBlocks").SelectMany((block, index) => StructsIn(block.Values, "OverlappingBlocks")
+            .Select(overlap => (
+                Segment: overlap.Values.OfType<ObjectProperty>().FirstOrDefault(property => property.Name == "Segment")?.Value.PathName,
+                Index: overlap.Values.OfType<IntProperty>().FirstOrDefault(property => property.Name == "PathBlockIndex")?.Value ?? 0))
+            .Where(overlap => !string.IsNullOrEmpty(overlap.Segment))
+            .Select(overlap => new BlockOverlap(index, new PathBlock(BuildableId.Of(overlap.Segment!), overlap.Index)))),
+    ];
+
+    private static List<Vehicle> VehiclesOf(Dictionary<string, ComponentObject> byPath, Dictionary<string, BuildableId> nodeByGuid) =>
+    [
+        .. byPath.Values
+            .Where(saved => VehiclePathClasses.IsVehicleIdentifier(ShortName(saved.TypePath)))
+            .Where(identifier => identifier.Properties.OfType<BoolProperty>().Any(property => property.Name == "mIsAutopilotEnabled" && property.Value != 0))
+            .Select(identifier => (Identifier: identifier, Owner: byPath.GetValueOrDefault(ObjectPath(identifier, "mOwnerVehicle") ?? "")))
+            .Select(vehicle => (vehicle.Identifier, vehicle.Owner, Type: vehicle.Owner is null ? null : VehiclePathClasses.VehicleTypeOf(ShortName(vehicle.Owner.TypePath))))
+            .Where(vehicle => vehicle.Type is not null)
+            .Select(vehicle => new Vehicle(
+                BuildableId.Of(vehicle.Owner!.ObjectReference.PathName),
+                vehicle.Type!.Value,
+                NameOf(vehicle.Identifier),
+                [
+                    .. (vehicle.Identifier.Properties.OfType<ArrayProperty>().FirstOrDefault(property => property.Name == "mVehicleRoute")?.Property is ArrayStructProperty route
+                            ? route.Values.OfType<SatisfactorySaveNet.Abstracts.Model.Typed.Guid>().Select(guid => guid.Value)
+                            : [])
+                        .Where(nodeByGuid.ContainsKey)
+                        .Select(guid => nodeByGuid[guid]),
+                ]))
+            .OrderBy(vehicle => vehicle.Name, StringComparer.Ordinal)
+            .ThenBy(vehicle => vehicle.Id.Id, StringComparer.Ordinal),
+    ];
+
+    private static string NameOf(ComponentObject identifier) =>
+        identifier.Properties.FirstOrDefault(property => property.Name == "mVehicleName") switch
+        {
+            StrProperty name => name.Value,
+            TextProperty name => name.Value ?? name.SourceText?.Value ?? name.TextKey ?? "",
+            _ => "",
+        };
+
+    private static IEnumerable<ArrayProperties> StructsIn(IEnumerable<Property> properties, string name) =>
+        properties.OfType<ArrayProperty>().FirstOrDefault(property => property.Name == name)?.Property is ArrayStructProperty array
+            ? array.Values.OfType<ArrayProperties>()
+            : [];
+
+    private static string? GuidOf(ComponentObject saved, string name) =>
+        saved.Properties.OfType<StructProperty>().FirstOrDefault(property => property.Name == name)?.Value is SatisfactorySaveNet.Abstracts.Model.Typed.Guid guid
+            ? guid.Value
+            : null;
+
+    private static PointInMetres Metres(SavedPosition position) =>
+        new(position.X / CentimetresPerMetre, position.Y / CentimetresPerMetre, position.Z / CentimetresPerMetre);
+
+    private static string? ObjectPath(ComponentObject saved, string name) =>
+        saved.Properties.OfType<ObjectProperty>().FirstOrDefault(property => property.Name == name)?.Value.PathName is { Length: > 0 } path ? path : null;
+
+    private static string ShortName(string path) => path[(path.LastIndexOf('.') + 1)..];
+}

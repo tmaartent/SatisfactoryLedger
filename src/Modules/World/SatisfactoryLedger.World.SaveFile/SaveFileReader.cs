@@ -159,6 +159,7 @@ public static class SaveFileReader
             PipeLinks = wiring.PipeLinks,
             Signs = SignsOf(byPath.Values),
             Rails = RailsOf(byPath),
+            VehiclePaths = VehiclePathsFromSave.Of(byPath),
         };
     }
 
@@ -509,9 +510,9 @@ public static class SaveFileReader
             : new Dictionary<string, decimal>(StringComparer.Ordinal);
     }
 
-    private static List<SavedCurvePoint>? CurveOf(ActorObject actor)
+    internal static List<SavedCurvePoint>? CurveOf(ActorObject actor, string property = "mSplineData")
     {
-        if (actor.Properties.OfType<ArrayProperty>().FirstOrDefault(property => property.Name == "mSplineData")?.Property is not ArrayStructProperty spline)
+        if (actor.Properties.OfType<ArrayProperty>().FirstOrDefault(saved => saved.Name == property)?.Property is not ArrayStructProperty spline)
         {
             return null;
         }
