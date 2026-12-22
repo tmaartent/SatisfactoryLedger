@@ -1,6 +1,7 @@
 using System.Text.Json;
 
 using SatisfactoryLedger.World.Contracts.Analysis;
+using SatisfactoryLedger.World.Contracts.Risks;
 
 namespace SatisfactoryLedger.World.Contracts.Rails;
 
@@ -10,8 +11,8 @@ public sealed record RailsResult(
     IReadOnlyList<TrackResult> Tracks,
     IReadOnlyList<SwitchResult> Switches,
     IReadOnlyList<TrainResult> Trains,
-    RailRiskReportResult<TrainRiskKind, TrainRiskOrder, TrainRiskResult> TrainRisks,
-    RailRiskReportResult<RailDesignRiskKind, RailDesignRiskOrder, RailDesignRiskResult> RailDesignRisks)
+    RiskReportResult<TrainRiskKind, TrainRiskOrder, TrainRiskResult> TrainRisks,
+    RiskReportResult<RailDesignRiskKind, RailDesignRiskOrder, RailDesignRiskResult> RailDesignRisks)
 {
     public const int CurrentVersion = 4;
 

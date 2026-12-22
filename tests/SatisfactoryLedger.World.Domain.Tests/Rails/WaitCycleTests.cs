@@ -1,5 +1,6 @@
 using SatisfactoryLedger.World.Domain.Pipes;
 using SatisfactoryLedger.World.Domain.Rails;
+using SatisfactoryLedger.World.Domain.Risks;
 
 namespace SatisfactoryLedger.World.Domain.Tests.Rails;
 
@@ -35,7 +36,7 @@ public class WaitCycleTests
         RailLayout layout = HeadOn(builder => builder
             .Signal("s1", SignalKind.Block, "west", "east")
             .Signal("s2", SignalKind.Block, "east", "west"));
-        RailRiskReport<TrainRiskKind, TrainRisk> report = TrainRisks.Find(layout);
+        RiskReport<TrainRiskKind, TrainRisk> report = TrainRisks.Find(layout);
 
         TrainRisk cycle = Assert.Single(report.Risks, risk => risk.Kind == TrainRiskKind.WaitCycle);
         Assert.Equal(layout.Trains.Select(train => train.Id.Id).Order(StringComparer.Ordinal), cycle.Trains.Select(train => train.Id).Order(StringComparer.Ordinal));

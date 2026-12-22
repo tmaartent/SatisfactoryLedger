@@ -1,3 +1,5 @@
+using SatisfactoryLedger.World.Domain.Risks;
+
 namespace SatisfactoryLedger.World.Domain.Rails;
 
 public static class RailDesignRiskKinds
@@ -8,9 +10,9 @@ public static class RailDesignRiskKinds
 
     private static readonly Uri GameErrorLink = Wiki("Train_Signals", "States");
 
-    public static RailRiskKindRanking<RailDesignRiskKind, RailDesignRiskOrder> Ranking { get; } = new(Of);
+    public static RiskKindRanking<RailDesignRiskKind, RailDesignRiskOrder> Ranking { get; } = new(Of);
 
-    public static RailRiskKindRow<RailDesignRiskOrder> Of(RailDesignRiskKind kind) => kind switch
+    public static RiskKindRow<RailDesignRiskOrder> Of(RailDesignRiskKind kind) => kind switch
     {
         RailDesignRiskKind.NoExitSignal => new(
             "No exit signal",

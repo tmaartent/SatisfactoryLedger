@@ -1,6 +1,6 @@
-namespace SatisfactoryLedger.World.Domain.Rails;
+namespace SatisfactoryLedger.World.Domain.Risks;
 
-public sealed class RailRiskKindRanking<TKind, TOrder>
+public sealed class RiskKindRanking<TKind, TOrder>
     where TKind : struct, Enum
     where TOrder : struct, Enum
 {
@@ -8,26 +8,26 @@ public sealed class RailRiskKindRanking<TKind, TOrder>
 
     private readonly Dictionary<TKind, int> rank;
 
-    public RailRiskKindRanking(Func<TKind, RailRiskKindRow<TOrder>> rowOf)
+    public RiskKindRanking(Func<TKind, RiskKindRow<TOrder>> rowOf)
     {
         ArgumentNullException.ThrowIfNull(rowOf);
         inOrder = [.. Enum.GetValues<TKind>().OrderBy(kind => rowOf(kind).Order).ThenBy(kind => kind)];
         rank = inOrder.Select((kind, place) => (Kind: kind, Place: place)).ToDictionary(entry => entry.Kind, entry => entry.Place);
     }
 
-    public RailRiskReport<TKind, TRisk> Checked<TRisk>(IEnumerable<TRisk> risks, IComparer<TRisk>? withinAKind = null)
-        where TRisk : IRailRisk<TKind>
+    public RiskReport<TKind, TRisk> Checked<TRisk>(IEnumerable<TRisk> risks, IComparer<TRisk>? withinAKind = null)
+        where TRisk : IRisk<TKind>
     {
         IOrderedEnumerable<TRisk> byKind = risks.OrderBy(risk => rank[risk.Kind]);
         List<TRisk> ranked = [.. withinAKind is null ? byKind : byKind.ThenBy(risk => risk, withinAKind)];
         Dictionary<TKind, int> countOf = ranked.CountBy(risk => risk.Kind).ToDictionary();
-        return new RailRiskReport<TKind, TRisk>(
+        return new RiskReport<TKind, TRisk>(
             NotCheckedBecause: null,
-            [.. inOrder.Select(kind => new RailRiskKindCount<TKind>(kind, countOf.GetValueOrDefault(kind)))],
+            [.. inOrder.Select(kind => new RiskKindCount<TKind>(kind, countOf.GetValueOrDefault(kind)))],
             ranked);
     }
 
-    public RailRiskReport<TKind, TRisk> NotChecked<TRisk>(string because)
-        where TRisk : IRailRisk<TKind> =>
-        new(because, [.. inOrder.Select(kind => new RailRiskKindCount<TKind>(kind, 0))], []);
+    public RiskReport<TKind, TRisk> NotChecked<TRisk>(string because)
+        where TRisk : IRisk<TKind> =>
+        new(because, [.. inOrder.Select(kind => new RiskKindCount<TKind>(kind, 0))], []);
 }

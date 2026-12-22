@@ -1,6 +1,6 @@
-namespace SatisfactoryLedger.World.Contracts.Rails;
+namespace SatisfactoryLedger.World.Contracts.Risks;
 
-public sealed record RailRiskKindDocument<TKind, TOrder>(
+public sealed record RiskKindDocument<TKind, TOrder>(
     TKind Kind,
     string Title,
     string Summary,
