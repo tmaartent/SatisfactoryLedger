@@ -74,6 +74,20 @@ test.describe('the world map', () => {
     await expect(page.locator('.area-choices button')).toHaveText([/3D/, /Arrange/, /Cancel/]);
   });
 
+  test('keeps the choices for a selected area clear of an open tab on a phone', async ({
+    page,
+  }) => {
+    test.skip(!phone(page), 'Only on a phone does a tab open over the bottom of the map.');
+    await page.locator('app-sidebar nav.rail button').first().tap();
+    await expect(page.locator('app-sidebar .tab')).toBeVisible();
+    await page.locator('button.area-select').tap();
+    await dragOver(page, '.leaflet-container', [0.3, 0.3], [0.6, 0.45]);
+
+    await inView(page, '.area-choices');
+    await page.locator('.area-choices').getByRole('button', { name: '3D' }).tap();
+    await expect(page).toHaveURL(/\/area\?/);
+  });
+
   test('draws the area to arrange with ctrl held, and opens its arrangement', async ({ page }) => {
     test.skip(await touch(page), 'A touch screen has no keys to hold.');
     await dragOver(page, '.leaflet-container', [0.3, 0.3], [0.6, 0.6], ['Control']);
