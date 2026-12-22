@@ -24,7 +24,7 @@ import { boxGeometry, tubeGeometry } from './box-geometry';
 import { MachineOwner } from './factory-outlines';
 import { handoverPoint } from './factory-preview';
 import { pointsToFrame } from './framing';
-import { pieceAt, pieceStarts } from './merged-pieces';
+import { mergedPieceHit, mergedPieces } from './merged-pieces';
 import { RailsInTheScene } from './rails-in-the-scene';
 import { VehiclesInTheScene } from './vehicles-in-the-scene';
 import { choosableAsFactoryMachine } from './selection';
@@ -325,13 +325,12 @@ class AreaDrawing {
     }
     for (const [key, { conveyors, geometries }] of tubes) {
       const [colour, base, fade] = key.split(':');
-      const mesh = new THREE.Mesh(
-        mergeGeometries(geometries),
-        this.material(colour, true, fade === 'true'),
+      this.content.add(
+        mergedPieces(geometries, this.material(colour, true, fade === 'true'), {
+          z: Number(base),
+          conveyors,
+        }),
       );
-      const starts = pieceStarts(geometries.map((geometry) => geometry.index!.count / 3));
-      mesh.userData = { z: Number(base), conveyors, starts };
-      this.content.add(mesh);
     }
   }
 
@@ -428,13 +427,9 @@ class AreaDrawing {
           this.clips.every((plane) => plane.distanceToPoint(h.point) >= 0),
       );
     if (!hit) return null;
-    const conveyors: MapConveyor[] | undefined = hit.object.userData['conveyors'];
     return {
       building: hit.object.userData['building'] ?? null,
-      conveyor:
-        conveyors && hit.faceIndex != null
-          ? conveyors[pieceAt(hit.object.userData['starts'], hit.faceIndex)]
-          : null,
+      conveyor: mergedPieceHit<MapConveyor>(hit, 'conveyors'),
       metresFromCamera: hit.distance,
     };
   }

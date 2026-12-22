@@ -1,6 +1,5 @@
 import { computed, effect, signal, Signal, untracked, WritableSignal } from '@angular/core';
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 import { MapVehiclePath } from '../../api/models/map-vehicle-path';
 import { PathKey, PathLook, pathLooks, PathLooks } from '../vehicles/path-looks';
@@ -11,8 +10,9 @@ import { VehicleDetails } from '../vehicles/vehicle-details';
 import { VehicleListing } from '../vehicles/vehicle-listing';
 import { VehicleRoute } from '../vehicles/vehicle-route';
 import { disposeGeometry, Press, Stage } from '../stage/stage';
-import { Area, curveInArea, middleOf, UnconnectedToFactoryOpacity } from './area-model';
-import { pieceAt, pieceStarts } from './merged-pieces';
+import { Area, curveInArea, middleOf } from './area-model';
+import { LayerMaterials } from './layer-materials';
+import { mergedPieceHit, mergedPieces } from './merged-pieces';
 import { curveInCentimetres } from './rails-in-area';
 import { curvePoints, dashedRibbon, ribbon, routeRibbon } from './ribbon';
 
@@ -98,7 +98,7 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
       const hit = press
         .hits(drawing.pressable())
         .find((hit) => view.clips.every((plane) => plane.distanceToPoint(hit.point) >= 0));
-      const id = hit && pathHit(hit);
+      const id = hit && mergedPieceHit<string>(hit, 'paths');
       return id ? { metresFromCamera: hit.distance, pick: () => pickedId.set(id) } : null;
     },
     offersTab: computed(() => !view.factoryView() && inView().length > 0),
@@ -114,19 +114,14 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
   };
 }
 
-function pathHit(hit: THREE.Intersection): string | null {
-  const paths: string[] | undefined = hit.object.userData['paths'];
-  return paths && hit.faceIndex != null
-    ? paths[pieceAt(hit.object.userData['starts'], hit.faceIndex)]
-    : null;
-}
-
 class PathDrawing {
   readonly group = Object.assign(new THREE.Group(), { name: 'vehicle-paths' });
-  private readonly materials = new Map<string, THREE.MeshLambertMaterial>();
+  private readonly materials: LayerMaterials;
   private faded = false;
 
-  constructor(private readonly clips: THREE.Plane[]) {}
+  constructor(clips: THREE.Plane[]) {
+    this.materials = new LayerMaterials(clips);
+  }
 
   place(
     paths: readonly MapVehiclePath[],
@@ -164,7 +159,7 @@ class PathDrawing {
 
   dispose(): void {
     this.clear();
-    this.materials.forEach((material) => material.dispose());
+    this.materials.dispose();
   }
 
   private add(
@@ -174,12 +169,8 @@ class PathDrawing {
     geometryOf: (id: string) => THREE.BufferGeometry,
   ): void {
     const pieces = ids.map(geometryOf);
-    const mesh = new THREE.Mesh(mergeGeometries(pieces), this.material(colour));
+    const mesh = mergedPieces(pieces, this.materials.shadedIn(colour, this.faded), { paths: ids });
     mesh.name = name;
-    mesh.userData = {
-      paths: ids,
-      starts: pieceStarts(pieces.map((piece) => piece.getAttribute('position').count / 3)),
-    };
     pieces.forEach((piece) => piece.dispose());
     this.group.add(mesh);
   }
@@ -188,31 +179,11 @@ class PathDrawing {
     this.group.traverse(disposeGeometry);
     this.group.clear();
   }
-
-  private material(colour: string): THREE.MeshLambertMaterial {
-    const key = `${colour}:${this.faded}`;
-    let material = this.materials.get(key);
-    if (!material) {
-      material = new THREE.MeshLambertMaterial({
-        color: colour,
-        side: THREE.DoubleSide,
-        clippingPlanes: this.clips,
-      });
-      if (this.faded)
-        Object.assign(material, {
-          transparent: true,
-          opacity: UnconnectedToFactoryOpacity,
-          depthWrite: false,
-        });
-      this.materials.set(key, material);
-    }
-    return material;
-  }
 }
 
 class RouteDrawing {
   readonly group = Object.assign(new THREE.Group(), { name: 'vehicle-route' });
-  private readonly materials = new Map<string, THREE.MeshBasicMaterial>();
+  private readonly materials = new LayerMaterials([]);
 
   place(
     paths: readonly MapVehiclePath[],
@@ -225,7 +196,7 @@ class RouteDrawing {
     if (!route || onRoute.length === 0) return null;
     const mesh = routeRibbon(
       onRoute.map((path) => curvePoints(path.curve, middle)),
-      this.material(route.colour),
+      this.materials.onTopIn(route.colour),
     );
     Object.assign(mesh, {
       name: 'vehicle-route',
@@ -239,19 +210,6 @@ class RouteDrawing {
   dispose(): void {
     this.group.traverse(disposeGeometry);
     this.group.clear();
-    this.materials.forEach((material) => material.dispose());
-  }
-
-  private material(colour: string): THREE.MeshBasicMaterial {
-    let material = this.materials.get(colour);
-    if (!material) {
-      material = new THREE.MeshBasicMaterial({
-        color: colour,
-        side: THREE.DoubleSide,
-        depthTest: false,
-      });
-      this.materials.set(colour, material);
-    }
-    return material;
+    this.materials.dispose();
   }
 }
