@@ -68,6 +68,8 @@ import { factoriesInArea, factoriesOf, machineOwners, OutlinedFactory } from './
 import { AreaBuilding, areaInTheScene, FocusedPartMinimumAcrossMetres } from './area-in-the-scene';
 import { pipeRisksInTheScene } from './pipe-risks-in-the-scene';
 import { railsInTheScene } from './rails-in-the-scene';
+import { vehiclesInTheScene } from './vehicles-in-the-scene';
+import { VehiclePathInfo } from '../vehicles/vehicle-path-info';
 import { choiceFrom } from './see-in-3d';
 import {
   choicesTop,
@@ -100,6 +102,7 @@ const RiskCardWidthPixels = 280;
     RailRiskDetails,
     TrainsTab,
     SidebarTab,
+    VehiclePathInfo,
   ],
   providers: [ownDraftOrThePages],
   templateUrl: './area-page.html',
@@ -289,6 +292,7 @@ export class AreaPage {
     preview: () => loaded(this.draft.preview),
     frame: (box, minimumAcross) => this.stage && this.frameBox(this.stage, box, minimumAcross),
     rails: () => this.rails,
+    vehicles: () => this.vehicles,
   });
   protected readonly pipeRisks = pipeRisksInTheScene({
     snapshot: () => ({ id: this.id() }),
@@ -313,6 +317,13 @@ export class AreaPage {
     openTab: () => this.sidebar.current()?.key,
     frame: (box) => this.stage && this.frameBox(this.stage, box, FocusedPartMinimumAcrossMetres),
     areaFramed: this.inTheScene.framed,
+    defining: this.draft.defining,
+    clips: this.inTheScene.clips,
+  });
+  protected readonly vehicles = vehiclesInTheScene({
+    shapes: () => loaded(this.world),
+    area: this.area,
+    factoryView: () => this.factory() !== undefined,
     defining: this.draft.defining,
     clips: this.inTheScene.clips,
   });
@@ -419,6 +430,7 @@ export class AreaPage {
     this.stage.scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 2.2), sun);
     this.pipeRisks.attach(this.stage);
     this.rails.attach(this.stage);
+    this.vehicles.attach(this.stage);
     this.listenForClicks(this.stage);
     this.listenForHover(this.stage);
     this.listenForBoxes(this.stage, element);
@@ -431,6 +443,7 @@ export class AreaPage {
     this.inTheScene.dispose();
     this.pipeRisks.dispose();
     this.rails.dispose();
+    this.vehicles.dispose();
   }
 
   private drawAttachmentArrows(): void {

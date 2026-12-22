@@ -8,6 +8,7 @@ import { WorldMapResponse } from '../../api/models/world-map-response';
 import { MachineStatus, statusColours } from '../map/map-model';
 import { AreaBuilding, areaInTheScene } from './area-in-the-scene';
 import { RailsInTheScene } from './rails-in-the-scene';
+import { VehiclesInTheScene } from './vehicles-in-the-scene';
 import { Area, UnconnectedToFactoryOpacity } from './area-model';
 
 const smelter: AreaBuilding = {
@@ -69,6 +70,10 @@ function inTheScene() {
     letGo: vi.fn(),
     pointAt: vi.fn<RailsInTheScene['pointAt']>(() => false),
   };
+  const vehicles = {
+    hitBy: vi.fn<VehiclesInTheScene['hitBy']>(() => null),
+    letGo: vi.fn(),
+  };
   const chosen = signal<ReadonlySet<string>>(new Set());
   const preview = signal<FactoryPreview | undefined>(undefined);
   const frame = vi.fn<(box: THREE.Box3, minimumAcross: number) => void>();
@@ -87,6 +92,7 @@ function inTheScene() {
       preview,
       frame,
       rails: () => rails,
+      vehicles: () => vehicles,
     }),
   );
   const scene = new THREE.Scene();
@@ -112,6 +118,7 @@ function inTheScene() {
     connected,
     defining,
     rails,
+    vehicles,
     chosen,
     preview,
     frame,
@@ -319,6 +326,34 @@ describe('the area in the 3D view', () => {
     rails.hitBy.mockReturnValue({ metresFromCamera: 200, pick });
     area.press(pressFromAbove(0, 0));
     expect(area.selected()?.id).toBe('smelter');
+  });
+
+  it('picks a vehicle path when it lies nearest the camera, and never selects a machine with it', () => {
+    const { area, rails, vehicles } = drawnInTheScene();
+    const pickPath = vi.fn();
+    const pickRail = vi.fn();
+    vehicles.hitBy.mockReturnValue({ metresFromCamera: 5, pick: pickPath });
+    rails.hitBy.mockReturnValue({ metresFromCamera: 10, pick: pickRail });
+
+    expect(area.press(pressFromAbove(0, 0))).toBe(true);
+    expect(pickPath).toHaveBeenCalled();
+    expect(pickRail).not.toHaveBeenCalled();
+    expect(rails.letGo).toHaveBeenCalled();
+    expect(area.selected()).toBeNull();
+
+    vehicles.hitBy.mockReturnValue({ metresFromCamera: 20, pick: pickPath });
+    area.press(pressFromAbove(0, 0));
+    expect(pickRail).toHaveBeenCalled();
+    expect(vehicles.letGo).toHaveBeenCalled();
+  });
+
+  it('lets go of a picked vehicle path when a press selects a building', () => {
+    const { area, vehicles } = drawnInTheScene();
+
+    area.press(pressFromAbove(0, 0));
+
+    expect(area.selected()?.id).toBe('smelter');
+    expect(vehicles.letGo).toHaveBeenCalled();
   });
 
   it('lets go of the selection when a press hits nothing', () => {
