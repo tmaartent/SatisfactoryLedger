@@ -301,27 +301,27 @@ public static class SaveFileReader
 
     private static List<Train> TrainsOf(Dictionary<string, ComponentObject> byPath)
     {
-        List<Vehicle> VehiclesFrom(string? first)
+        List<Car> CarsFrom(string? first)
         {
-            List<Vehicle> vehicles = [];
+            List<Car> cars = [];
             HashSet<string> placed = [];
             for (string? next = first; next is { Length: > 0 } && placed.Add(next);)
             {
-                if (byPath.GetValueOrDefault(next) is not { } vehicle || RailClasses.VehicleKindOf(ShortName(vehicle.TypePath)) is not { } kind)
+                if (byPath.GetValueOrDefault(next) is not { } car || RailClasses.CarKindOf(ShortName(car.TypePath)) is not { } kind)
                 {
                     break;
                 }
 
-                vehicles.Add(new Vehicle(
+                cars.Add(new Car(
                     BuildableId.Of(next),
                     kind,
-                    vehicle.Properties.OfType<BoolProperty>().Any(property => property.Name == "mIsOrientationReversed" && property.Value != 0)));
-                next = vehicle.ExtraData is LocomotiveData coupled
+                    car.Properties.OfType<BoolProperty>().Any(property => property.Name == "mIsOrientationReversed" && property.Value != 0)));
+                next = car.ExtraData is LocomotiveData coupled
                     ? new[] { coupled.Previous.PathName, coupled.Next.PathName }.FirstOrDefault(neighbour => !string.IsNullOrEmpty(neighbour) && !placed.Contains(neighbour))
                     : null;
             }
 
-            return vehicles;
+            return cars;
         }
 
         List<BuildableId> StopsOf(string? timetable) =>
@@ -338,7 +338,7 @@ public static class SaveFileReader
                 .Select(train => new Train(
                     BuildableId.Of(train.ObjectReference.PathName),
                     train.Properties.OfType<TextProperty>().FirstOrDefault(property => property.Name == "mTrainName")?.Value ?? "",
-                    VehiclesFrom(ObjectPath(train, "FirstVehicle")),
+                    CarsFrom(ObjectPath(train, "FirstVehicle")),
                     StopsOf(ObjectPath(train, "TimeTable"))))
                 .OrderBy(train => train.Name, StringComparer.Ordinal)
                 .ThenBy(train => train.Id.Id, StringComparer.Ordinal),

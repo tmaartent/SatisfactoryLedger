@@ -71,8 +71,8 @@ public class RailTestWorldTests
 
         Assert.Equal(2, trains.Count);
         Assert.All(trains, train => Assert.Equal(
-            [VehicleKind.Locomotive, VehicleKind.FreightWagon, VehicleKind.FreightWagon, VehicleKind.FreightWagon, VehicleKind.Locomotive],
-            train.Vehicles.Select(vehicle => vehicle.Kind)));
+            [CarKind.Locomotive, CarKind.FreightWagon, CarKind.FreightWagon, CarKind.FreightWagon, CarKind.Locomotive],
+            train.Cars.Select(car => car.Kind)));
         Assert.All(trains, train => Assert.True(train.IsTwoHeaded));
         Assert.Equal(trains[0].Timetable, trains[1].Timetable.Reverse());
     }
@@ -83,16 +83,16 @@ public class RailTestWorldTests
         Train train = Assert.Single(Layout.TrainsStoppingOn(Network("A13 Right")));
 
         Assert.Equal(
-            [(VehicleKind.Locomotive, false), (VehicleKind.Locomotive, true)],
-            train.Vehicles.Select(vehicle => (vehicle.Kind, vehicle.FacesBackwards)));
+            [(CarKind.Locomotive, false), (CarKind.Locomotive, true)],
+            train.Cars.Select(car => (car.Kind, car.FacesBackwards)));
     }
 
     [Fact]
     public void A_train_whose_only_locomotive_is_at_the_rear_reads_with_its_wagon_first()
     {
-        Train train = Assert.Single(Layout.TrainsStoppingOn(Network("T6 Wrong")), train => train.Vehicles.Any(vehicle => vehicle.Kind == VehicleKind.FreightWagon));
+        Train train = Assert.Single(Layout.TrainsStoppingOn(Network("T6 Wrong")), train => train.Cars.Any(car => car.Kind == CarKind.FreightWagon));
 
-        Assert.Equal([VehicleKind.FreightWagon, VehicleKind.Locomotive], train.Vehicles.Select(vehicle => vehicle.Kind));
+        Assert.Equal([CarKind.FreightWagon, CarKind.Locomotive], train.Cars.Select(car => car.Kind));
     }
 
     private static List<Signal> SignalsOn(RailNetwork network) =>

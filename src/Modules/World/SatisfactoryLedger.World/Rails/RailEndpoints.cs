@@ -25,7 +25,7 @@ internal static class RailEndpoints
             .WithName("GetRails")
             .WithSummary("What the analysis works out of a snapshot's rails: the blocks, the trains and their risks")
             .WithDescription("Every track's block by its id, the block's colour and whether it is a path block (the tracks' curves, signals, buffer stops and stations are on the map), "
-                + "every switch, and every train with its vehicles, its timetable stops, "
+                + "every switch, and every train with its cars, its timetable stops, "
                 + "its route predicted leg by leg (the tracks and blocks in order), the legs it has no route for, with why, and its risks with their count, "
                 + "and every train risk kind with its title, summary, source, order and how many there are. "
                 + "Worked out in the background after the import and stored with the kind texts (ADR-0037): 202 with status pending until the rails are ready, a problem with the reason when they failed. "

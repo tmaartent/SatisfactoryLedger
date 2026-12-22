@@ -1,6 +1,6 @@
 namespace SatisfactoryLedger.World.Domain.Rails;
 
-public enum VehicleKind
+public enum CarKind
 {
     Locomotive,
     FreightWagon,

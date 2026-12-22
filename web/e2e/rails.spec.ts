@@ -408,7 +408,7 @@ test.describe('the rail layer on the world map', () => {
     await expect(marker(page, 'switch')).toHaveCount(0);
   });
 
-  test('lists every train in the Trains tab; a chosen one shows its vehicles to scale and facing, its length, whether it is two-headed, its stops or that it has no route, the legs not predicted, its risks by kind and along its route, its route on the map in its colour with numbered stops and the blocks of its wait cycles highlighted, the map fitted to its whole route', async ({
+  test('lists every train in the Trains tab; a chosen one shows its cars to scale and facing, its length, whether it is two-headed, its stops or that it has no route, the legs not predicted, its risks by kind and along its route, its route on the map in its colour with numbered stops and the blocks of its wait cycles highlighted, the map fitted to its whole route', async ({
     page,
   }) => {
     const answer = railsAnswer();
@@ -431,7 +431,7 @@ test.describe('the rail layer on the world map', () => {
     await pill(page, 'T8').click();
     await expect(trainsTab(page).locator('.train h3')).toContainText('T8 · 16 m');
     await expect(trainsTab(page).locator('.badge')).toHaveCount(0);
-    await expect(trainsTab(page).locator('.vehicle')).toHaveText(['◀L']);
+    await expect(trainsTab(page).locator('.car')).toHaveText(['◀L']);
     await expect(trainsTab(page).locator('.no-route')).toHaveText(
       'One stop, at Train Station 57: it has no route.',
     );
@@ -468,9 +468,9 @@ test.describe('the rail layer on the world map', () => {
     await expect(trainsTab(page).locator('.train')).toHaveCount(1);
     await expect(trainsTab(page).locator('.train h3')).toContainText('T2 Wrong 1 · 80 m');
     await expect(trainsTab(page).locator('.badge')).toHaveText('two-headed');
-    const vehicles = trainsTab(page).locator('.vehicle');
-    await expect(vehicles).toHaveText(['◀L', 'F', 'F', 'F', 'L▶']);
-    const widths = await vehicles.evaluateAll((spans) =>
+    const cars = trainsTab(page).locator('.car');
+    await expect(cars).toHaveText(['◀L', 'F', 'F', 'F', 'L▶']);
+    const widths = await cars.evaluateAll((spans) =>
       spans.map((span) => span.getBoundingClientRect().width),
     );
     expect(new Set(widths).size).toBe(1);

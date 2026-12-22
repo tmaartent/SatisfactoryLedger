@@ -1,6 +1,6 @@
 import { TrackSpanResponse } from '../../api/models/track-span-response';
 import { TrainStandingResponse } from '../../api/models/train-standing-response';
-import { VehicleResponse } from '../../api/models/vehicle-response';
+import { CarResponse } from '../../api/models/car-response';
 
 interface CarPiece {
   car: number;
@@ -60,10 +60,10 @@ function carPieces(
   return pieces;
 }
 
-export function standingCars({ stands, tail, vehicles }: TrainStandingResponse): StandingCar[] {
-  return carPieces(stands, tail, vehicles.length).map((piece) => ({
+export function standingCars({ stands, tail, cars }: TrainStandingResponse): StandingCar[] {
+  return carPieces(stands, tail, cars.length).map((piece) => ({
     ...piece,
-    kind: carKind(piece.outside, vehicles[piece.car]),
+    kind: carKind(piece.outside, cars[piece.car]),
   }));
 }
 
@@ -72,7 +72,7 @@ export function sticksOutText({ tail }: Pick<TrainStandingResponse, 'tail'>): st
   return `${Math.round(metres)} m of the train sticks out`;
 }
 
-function carKind(outside: boolean, vehicle: VehicleResponse): CarKind {
+function carKind(outside: boolean, car: CarResponse): CarKind {
   if (outside) return 'outside';
-  return vehicle.kind === 'locomotive' ? 'locomotive' : 'wagon';
+  return car.kind === 'locomotive' ? 'locomotive' : 'wagon';
 }

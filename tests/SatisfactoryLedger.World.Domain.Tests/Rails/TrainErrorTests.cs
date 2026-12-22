@@ -87,9 +87,9 @@ public class TrainErrorTests
     [InlineData("<L F")]
     [InlineData("F L> F")]
     [InlineData("F F")]
-    public void A_train_with_no_locomotive_facing_away_from_it_at_either_end_has_an_invalid_locomotive_placement(string vehicles)
+    public void A_train_with_no_locomotive_facing_away_from_it_at_either_end_has_an_invalid_locomotive_placement(string cars)
     {
-        TrainRisk risk = Assert.Single(TrainRisks.Find(Loop(vehicles: vehicles)).Risks);
+        TrainRisk risk = Assert.Single(TrainRisks.Find(Loop(cars: cars)).Risks);
 
         Assert.Equal(
             (TrainRiskKind.InvalidLocomotivePlacement, TrainRiskSite.Train, "Coal Express", (string?)null, (PointInMetres?)null),
@@ -100,18 +100,18 @@ public class TrainErrorTests
     [InlineData("L> F")]
     [InlineData("F <L")]
     [InlineData("L> F <L")]
-    public void A_locomotive_at_either_end_facing_away_from_the_train_can_drive_it(string vehicles)
+    public void A_locomotive_at_either_end_facing_away_from_the_train_can_drive_it(string cars)
     {
-        Assert.Empty(TrainRisks.Find(Loop(vehicles: vehicles)).Risks);
+        Assert.Empty(TrainRisks.Find(Loop(cars: cars)).Risks);
     }
 
-    private static RailLayout Loop(Action<RailLayoutBuilder>? build = null, string vehicles = "L> F")
+    private static RailLayout Loop(Action<RailLayoutBuilder>? build = null, string cars = "L> F")
     {
         RailLayoutBuilder builder = new RailLayoutBuilder()
             .Track("a").Track("east").Track("b").Track("west")
             .Line("a", "east", "b", "west").Join("west", 1, "a", 0)
             .Station("Copper Hill", "a").Station("Coal Mine", "b")
-            .Train("Coal Express", vehicles, "Copper Hill", "Coal Mine");
+            .Train("Coal Express", cars, "Copper Hill", "Coal Mine");
         build?.Invoke(builder);
         return builder.Build();
     }

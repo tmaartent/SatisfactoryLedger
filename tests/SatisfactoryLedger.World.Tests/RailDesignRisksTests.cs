@@ -176,7 +176,7 @@ public class RailDesignRisksTests
                 new Train(
                     BuildableId.Of("coal express"),
                     "Coal Express",
-                    [new Vehicle(BuildableId.Of("locomotive"), VehicleKind.Locomotive, FacesBackwards: false)],
+                    [new Car(BuildableId.Of("locomotive"), CarKind.Locomotive, FacesBackwards: false)],
                     [BuildableId.Of("coal mine identifier"), BuildableId.Of("copper hill identifier")]),
             ],
         });

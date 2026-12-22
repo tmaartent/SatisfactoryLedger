@@ -30,7 +30,7 @@ internal static class SavedRailLayout
                 .. rails.Trains.Select(train => new Wire.TrainDocument(
                     train.Id.Id,
                     train.Name,
-                    [.. train.Vehicles.Select(vehicle => new Wire.VehicleDocument(vehicle.Id.Id, vehicle.Kind.As<Wire.VehicleKind>(), vehicle.FacesBackwards))],
+                    [.. train.Cars.Select(car => new Wire.CarDocument(car.Id.Id, car.Kind.As<Wire.CarKind>(), car.FacesBackwards))],
                     [.. train.Timetable.Select(stop => stop.Id)])),
             ]);
     }

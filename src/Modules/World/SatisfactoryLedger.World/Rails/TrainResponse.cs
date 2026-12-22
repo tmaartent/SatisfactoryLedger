@@ -5,7 +5,7 @@ internal sealed record TrainResponse(
     string Name,
     double Length,
     bool TwoHeaded,
-    IReadOnlyList<VehicleResponse> Vehicles,
+    IReadOnlyList<CarResponse> Cars,
     IReadOnlyList<TimetableStopResponse> Stops,
     IReadOnlyList<LegResponse> Legs,
     IReadOnlyList<UnpredictableLegResponse> UnpredictableLegs,

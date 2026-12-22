@@ -63,7 +63,7 @@ public static class RailResults
                             train.Train.Name,
                             train.Train.LengthMetres,
                             train.Train.IsTwoHeaded,
-                            [.. train.Train.Vehicles.Select(VehicleOf)],
+                            [.. train.Train.Cars.Select(CarOf)],
                             [.. layout.TimetableOf(train.Train).Select(station => station is null ? null : StopAt(station))],
                             [
                                 .. train.Route.Legs.Select(leg => new LegResult(
@@ -143,9 +143,9 @@ public static class RailResults
         Math.Round(standing.RoomMetres, DecimalsOfACentimetre),
         [.. standing.Stands.Select(SpanOf)],
         [.. standing.Tail.Select(SpanOf)],
-        [.. standing.Vehicles.Select(VehicleOf)]);
+        [.. standing.Cars.Select(CarOf)]);
 
-    private static VehicleDocument VehicleOf(Vehicle vehicle) => new(vehicle.Id.Id, vehicle.Kind.As<Wire.VehicleKind>(), vehicle.FacesBackwards);
+    private static CarDocument CarOf(Car car) => new(car.Id.Id, car.Kind.As<Wire.CarKind>(), car.FacesBackwards);
 
     private static TrackSpanResult SpanOf(TrackSpan span) => new(
         span.Track.Id,

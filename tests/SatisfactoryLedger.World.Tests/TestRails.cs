@@ -34,9 +34,9 @@ internal static class TestRails
                     BuildableId.Of("train"),
                     "Coal Express",
                     [
-                        new Vehicle(BuildableId.Of("front"), VehicleKind.Locomotive, FacesBackwards: false),
-                        new Vehicle(BuildableId.Of("wagon"), VehicleKind.FreightWagon, FacesBackwards: false),
-                        new Vehicle(BuildableId.Of("back"), VehicleKind.Locomotive, FacesBackwards: true),
+                        new Car(BuildableId.Of("front"), CarKind.Locomotive, FacesBackwards: false),
+                        new Car(BuildableId.Of("wagon"), CarKind.FreightWagon, FacesBackwards: false),
+                        new Car(BuildableId.Of("back"), CarKind.Locomotive, FacesBackwards: true),
                     ],
                     [BuildableId.Of("north identifier"), BuildableId.Of("south identifier")]),
             ],

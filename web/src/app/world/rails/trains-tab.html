@@ -29,13 +29,13 @@
             }
           </h3>
           <div class="to-scale" aria-label="Locomotives and freight wagons to scale, front first">
-            @for (vehicle of train.vehicles; track vehicle.id) {
+            @for (car of train.cars; track car.id) {
               <span
-                class="vehicle"
-                [class.locomotive]="vehicle.kind === 'locomotive'"
-                [title]="title(vehicle)"
-                [style.width.px]="vehicleWidth"
-                >{{ label(vehicle) }}</span
+                class="car"
+                [class.locomotive]="car.kind === 'locomotive'"
+                [title]="title(car)"
+                [style.width.px]="carWidth"
+                >{{ label(car) }}</span
               >
             }
             <span class="muted scale">16 m each, front first</span>
