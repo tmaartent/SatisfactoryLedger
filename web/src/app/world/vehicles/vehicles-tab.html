@@ -12,15 +12,74 @@
   <p class="muted">No vehicle drives by itself in this snapshot.</p>
 } @else {
   <ul class="fleet" aria-label="Vehicles">
-    @for (vehicle of shown.vehicles; track vehicle.id) {
+    @for (vehicle of shown.vehicles; track vehicle.id; let index = $index) {
       <li [style.--vehicle]="vehicle.colour">
-        <span class="swatch"></span>
-        <span class="name">{{ vehicle.name }}</span>
-        <span class="kind muted">{{ vehicle.kind }}</span>
-        @if (vehicle.error) {
-          <span class="error"
-            ><mat-icon inline aria-hidden="true">error</mat-icon>{{ vehicle.error }}</span
-          >
+        <button
+          type="button"
+          class="vehicle"
+          [attr.aria-expanded]="vehicle.id === chosen()"
+          [attr.aria-controls]="vehicle.id === chosen() ? detailsId(index) : null"
+          (click)="choose(vehicle)"
+        >
+          <span class="swatch"></span>
+          <span class="name">{{ vehicle.name }}</span>
+          <span class="kind muted">{{ vehicle.kind }}</span>
+          <span class="fold" aria-hidden="true">{{ vehicle.id === chosen() ? '▾' : '▸' }}</span>
+          @if (vehicle.error) {
+            <span class="error"
+              ><mat-icon inline aria-hidden="true">error</mat-icon>{{ vehicle.error }}</span
+            >
+          }
+        </button>
+        @if (vehicle.id === chosen() && details(); as chosenOne) {
+          <section class="vehicle-details" [id]="detailsId(index)" aria-label="Chosen vehicle">
+            <h3>
+              {{ chosenOne.name }} <span class="muted">· {{ chosenOne.kind }}</span>
+            </h3>
+            @if (chosenOne.error) {
+              <p class="error">
+                <mat-icon inline aria-hidden="true">error</mat-icon>{{ chosenOne.error }}
+              </p>
+            }
+            <h4>Stops</h4>
+            @if (chosenOne.stops.length > 0) {
+              <ol class="stops">
+                @for (stop of chosenOne.stops; track $index) {
+                  <li>{{ stop }}</li>
+                }
+              </ol>
+            } @else {
+              <p class="muted">No stops.</p>
+            }
+            @if (chosenOne.unpredictable.length > 0) {
+              <ul class="unpredictable">
+                @for (leg of chosenOne.unpredictable; track $index) {
+                  <li>{{ leg }}</li>
+                }
+              </ul>
+            }
+            <dl>
+              <dt>Route length</dt>
+              <dd>{{ chosenOne.routeLength }}</dd>
+              <dt>Round trip</dt>
+              <dd>{{ chosenOne.roundTrip }}</dd>
+              <dt>Fuel</dt>
+              <dd>{{ chosenOne.fuel }}</dd>
+              <dt>Refuels at</dt>
+              <dd class="refuels-at">
+                @if (chosenOne.refuelsAt.length > 0) {
+                  <ul>
+                    @for (station of chosenOne.refuelsAt; track $index) {
+                      <li>{{ station }}</li>
+                    }
+                  </ul>
+                } @else {
+                  nowhere, by the records of the truck stations on its route
+                }
+              </dd>
+            </dl>
+            <button mat-button type="button" (click)="chosen.set(null)">Clear</button>
+          </section>
         }
       </li>
     }

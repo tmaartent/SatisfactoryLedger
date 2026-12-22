@@ -1,15 +1,45 @@
-import { Component, input } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  inject,
+  input,
+  model,
+} from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 
-import { VehicleListing } from './vehicle-listing';
+import { VehicleDetails } from './vehicle-details';
+import { ListedVehicle, VehicleListing } from './vehicle-listing';
 
 @Component({
   selector: 'app-vehicles-tab',
-  imports: [MatIconModule, MatProgressBarModule],
+  imports: [MatButtonModule, MatIconModule, MatProgressBarModule],
   templateUrl: './vehicles-tab.html',
   styleUrl: './vehicles-tab.scss',
 })
 export class VehiclesTab {
   readonly listing = input.required<VehicleListing>();
+  readonly details = input<VehicleDetails | null>(null);
+  readonly chosen = model<string | null>(null);
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+
+  protected choose(vehicle: ListedVehicle): void {
+    this.chosen.update((chosen) => (chosen === vehicle.id ? null : vehicle.id));
+    afterNextRender(
+      () =>
+        this.host.nativeElement
+          .querySelector('section.vehicle-details')
+          ?.scrollIntoView?.({ block: 'nearest' }),
+      { injector: this.injector },
+    );
+  }
+
+  protected detailsId(index: number): string {
+    return `vehicle-details-${index}`;
+  }
 }
