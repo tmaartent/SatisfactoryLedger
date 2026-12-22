@@ -1,0 +1,74 @@
+using SatisfactoryLedger.World.Contracts.VehiclePaths;
+using SatisfactoryLedger.World.Results;
+using SatisfactoryLedger.World.Snapshots;
+using SatisfactoryLedger.World.Vehicles;
+
+namespace SatisfactoryLedger.World.Tests;
+
+public class VehiclesResultTests
+{
+    private static readonly Lazy<VehiclePathsResult> LazyResult = new(() => VehiclePathsResult.Compute(VehiclePathsDocument.From(TruckTestWorld.Document)));
+
+    private static VehiclePathsResult Result => LazyResult.Value;
+
+    private static VehicleResult Named(string name) => Assert.Single(Result.Vehicles, vehicle => vehicle.Name == name);
+
+    private static string StationName(string? id) => Assert.Single(TruckTestWorld.Layout.Stations, station => station.Id.Id == id).Name;
+
+    [Fact]
+    public void Every_vehicle_that_drives_by_itself_is_in_the_result()
+    {
+        Assert.Equal(28, Result.Vehicles.Count);
+    }
+
+    [Fact]
+    public void A_vehicle_keeps_its_stops_as_the_truck_stations_docking_there()
+    {
+        Assert.Equal(["f1 coal fuel limited", "far off station"], Named("f1").Stops.Select(stop => StationName(stop.Station)));
+    }
+
+    [Fact]
+    public void A_vehicle_keeps_its_route_leg_by_leg_and_its_length()
+    {
+        VehicleResult r1 = Named("R1");
+
+        Assert.Equal([151.602, 256.507], r1.Legs.Select(leg => leg.LengthMetres));
+        Assert.Equal(408.108, r1.RouteLengthMetres);
+    }
+
+    [Fact]
+    public void A_vehicles_round_trip_is_its_time_between_docks()
+    {
+        Assert.Equal(166.2857m, Math.Round(Named("f1").RoundTripSeconds!.Value, 4));
+    }
+
+    [Fact]
+    public void A_vehicle_refuels_at_the_stations_whose_records_say_it_refuelled_there()
+    {
+        Assert.Equal(["f1 coal fuel limited"], Named("f1").RefuelsAt.Select(StationName));
+    }
+
+    [Fact]
+    public void A_saved_vehicle_error_is_kept_in_the_games_wording()
+    {
+        Assert.Equal("Too few stations", Named("E1 Wrong").Error);
+    }
+
+    [Fact]
+    public void A_leg_with_no_way_keeps_why_and_no_length()
+    {
+        VehicleResult e2 = Assert.Single(Result.Vehicles, vehicle => vehicle.Stops.Any(stop => stop.Station is { } station && StationName(station) == "E2 Wrong In"));
+        VehicleLegResult back = e2.Legs[1];
+
+        Assert.Equal((VehicleLegProblem.NoWay, null, 0), (back.Problem, back.LengthMetres, back.Paths.Count));
+        Assert.Null(e2.RouteLengthMetres);
+    }
+
+    [Fact]
+    public void A_snapshot_without_vehicle_paths_says_it_doesnt_hold_them()
+    {
+        VehiclePathsResult result = VehiclePathsResult.Compute(VehiclePathsDocument.From(TruckTestWorld.Document with { VehiclePaths = null }));
+
+        Assert.Equal((false, 0), (result.HoldsVehiclePaths, result.Vehicles.Count));
+    }
+}

@@ -1,5 +1,6 @@
 using SatisfactoryLedger.World.Contracts.Pipes;
 using SatisfactoryLedger.World.Contracts.Rails;
+using SatisfactoryLedger.World.Contracts.VehiclePaths;
 
 namespace SatisfactoryLedger.World.StoredResults;
 
@@ -11,6 +12,7 @@ internal static class ResultKinds
     {
         ResultKind.Rails => RailsResult.CurrentVersion,
         ResultKind.Pipes => PipeResult.CurrentVersion,
+        ResultKind.Vehicles => VehiclePathsResult.CurrentVersion,
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A result kind without a version"),
     };
 }

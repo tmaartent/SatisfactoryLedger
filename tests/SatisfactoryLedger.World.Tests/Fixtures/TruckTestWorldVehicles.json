@@ -1,0 +1,1131 @@
+{
+  "version": 1,
+  "holdsVehiclePaths": true,
+  "vehicles": [
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_Explorer_C_2147281808",
+      "type": "explorer",
+      "name": "",
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "stops": [
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147285620",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147285621"
+        },
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147292360",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147292361"
+        },
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147293000",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147293001"
+        }
+      ],
+      "legs": [
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147208266",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Explorer_C_2147205130",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147292359"
+          ],
+          "lengthMetres": 77.873
+        },
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147292352",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147292999"
+          ],
+          "lengthMetres": 59.327
+        },
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147292998",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147210879",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147210307"
+          ],
+          "lengthMetres": 77.1
+        }
+      ],
+      "routeLengthMetres": 214.3,
+      "refuelsAt": []
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_Explorer_C_2147386090",
+      "type": "explorer",
+      "name": "",
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "stops": [
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147388176",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147388177"
+        },
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147388881",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147388882"
+        }
+      ],
+      "legs": [
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Explorer_C_2147388174",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Explorer_C_2147388880"
+          ],
+          "lengthMetres": 44.342
+        },
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Explorer_C_2147388839",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Explorer_C_2147391164",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Explorer_C_2147388175"
+          ],
+          "lengthMetres": 62.266
+        }
+      ],
+      "routeLengthMetres": 106.608,
+      "roundTripSeconds": 36.95256,
+      "refuelsAt": [
+        "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147388882"
+      ]
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_FluidTruck_C_2146984567",
+      "type": "fluidTruck",
+      "name": "",
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "stops": [
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146986945",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146986946"
+        },
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146988389",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146988390"
+        }
+      ],
+      "legs": [
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146986899",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146989891",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146988388"
+          ],
+          "lengthMetres": 100.47
+        },
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146986944"
+          ],
+          "lengthMetres": 36.47
+        }
+      ],
+      "routeLengthMetres": 136.939,
+      "roundTripSeconds": 42.50433,
+      "refuelsAt": []
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_Golfcart_C_2147341059",
+      "type": "factoryCart",
+      "name": "",
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "stops": [
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147363589",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147363590"
+        },
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147364428",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147364429"
+        }
+      ],
+      "legs": [
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_FactoryCart_C_2147363555",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_FactoryCart_C_2147364427"
+          ],
+          "lengthMetres": 31.601
+        },
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_FactoryCart_C_2147364394",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_FactoryCart_C_2147363588"
+          ],
+          "lengthMetres": 30.069
+        }
+      ],
+      "routeLengthMetres": 61.67,
+      "roundTripSeconds": 32.19931,
+      "refuelsAt": [
+        "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147364429"
+      ]
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2146887078",
+      "type": "truck",
+      "name": "",
+      "error": "Vehicle has spent too long waiting for a junction",
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "stops": [
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147029799",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029800"
+        },
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147029083",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029084"
+        }
+      ],
+      "legs": [
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147029797",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147038638",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147029082"
+          ],
+          "lengthMetres": 65.834
+        },
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147029081",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147037522",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147029798"
+          ],
+          "lengthMetres": 55.241
+        }
+      ],
+      "routeLengthMetres": 121.075,
+      "refuelsAt": []
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147092613",
+      "type": "truck",
+      "name": "",
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "stops": [
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147091937",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938"
+        },
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147082481",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147082482"
+        }
+      ],
+      "legs": [
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147091935",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147104243",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147103564",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147103200",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147102514",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147100658",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147082480"
+          ],
+          "lengthMetres": 185.089
+        },
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147082479",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147099033",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147098217",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147096021",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147091936"
+          ],
+          "lengthMetres": 149.025
+        }
+      ],
+      "routeLengthMetres": 334.114,
+      "refuelsAt": [
+        "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938"
+      ]
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147092905",
+      "type": "truck",
+      "name": "",
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "stops": [
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147091937",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938"
+        },
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147082481",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147082482"
+        }
+      ],
+      "legs": [
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147091935",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147104243",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147103564",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147103200",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147102514",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147100658",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147082480"
+          ],
+          "lengthMetres": 185.089
+        },
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147082479",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147099033",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147098217",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147096021",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147091936"
+          ],
+          "lengthMetres": 149.025
+        }
+      ],
+      "routeLengthMetres": 334.114,
+      "refuelsAt": [
+        "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938"
+      ]
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147093645",
+      "type": "truck",
+      "name": "",
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "stops": [
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147091937",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938"
+        },
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147082481",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147082482"
+        }
+      ],
+      "legs": [
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147091935",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147104243",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147103564",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147103200",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147102514",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147100658",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147082480"
+          ],
+          "lengthMetres": 185.089
+        },
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147082479",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147099033",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147098217",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147096021",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147091936"
+          ],
+          "lengthMetres": 149.025
+        }
+      ],
+      "routeLengthMetres": 334.114,
+      "refuelsAt": [
+        "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938"
+      ]
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147094199",
+      "type": "truck",
+      "name": "",
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "stops": [
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147091937",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938"
+        },
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147082481",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147082482"
+        }
+      ],
+      "legs": [
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147091935",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147104243",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147103564",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147103200",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147102514",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147100658",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147082480"
+          ],
+          "lengthMetres": 185.089
+        },
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147082479",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147099033",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147098217",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147096021",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147091936"
+          ],
+          "lengthMetres": 149.025
+        }
+      ],
+      "routeLengthMetres": 334.114,
+      "refuelsAt": []
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147124598",
+      "type": "truck",
+      "name": "",
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "stops": [
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147135246",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147135247"
+        },
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147135845",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147135846"
+        }
+      ],
+      "legs": [
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147135244",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147137057",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147136638",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147135844"
+          ],
+          "lengthMetres": 135.953
+        },
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147135843",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147135245"
+          ],
+          "lengthMetres": 72.247
+        }
+      ],
+      "routeLengthMetres": 208.199,
+      "roundTripSeconds": 48.84436,
+      "refuelsAt": [
+        "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147135247",
+        "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147135846"
+      ]
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147272515",
+      "type": "truck",
+      "name": "",
+      "error": "Unable to reach station",
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "stops": [
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147292360",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147292361"
+        },
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147293000",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147293001"
+        },
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147285620",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147285621"
+        }
+      ],
+      "legs": [
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147292352",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147292999"
+          ],
+          "lengthMetres": 59.302
+        },
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147292998",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147210879",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147210307"
+          ],
+          "lengthMetres": 77.06
+        },
+        {
+          "paths": [],
+          "problem": "noWay"
+        }
+      ],
+      "refuelsAt": []
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147325330",
+      "type": "truck",
+      "name": "",
+      "error": "Unable to reach station",
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "stops": [
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147321296",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147321297"
+        },
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147331590",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147331591"
+        }
+      ],
+      "legs": [
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147321294"
+          ],
+          "lengthMetres": 30.645
+        },
+        {
+          "paths": [],
+          "problem": "noWay"
+        }
+      ],
+      "refuelsAt": []
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147365016",
+      "type": "truck",
+      "name": "",
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "stops": [
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147357030",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147357031"
+        },
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147354803",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147354804"
+        }
+      ],
+      "legs": [
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147354802"
+          ],
+          "lengthMetres": 15.4
+        },
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147354801",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147361528",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147361036",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147360753",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147360291",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147359397",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147359122",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147368505",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147357029"
+          ],
+          "lengthMetres": 260.247
+        }
+      ],
+      "routeLengthMetres": 275.647,
+      "roundTripSeconds": 70.07428,
+      "refuelsAt": [
+        "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147357031"
+      ]
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147456778",
+      "type": "truck",
+      "name": "",
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "stops": [
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147464224",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147464225"
+        },
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147464772",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147464773"
+        }
+      ],
+      "legs": [
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147464222",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147467478",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147464771"
+          ],
+          "lengthMetres": 79.02
+        },
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147464770",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147465431",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147464223"
+          ],
+          "lengthMetres": 62.194
+        }
+      ],
+      "routeLengthMetres": 141.214,
+      "roundTripSeconds": 43.24583,
+      "refuelsAt": [
+        "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147464225"
+      ]
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2146918151",
+      "type": "truck",
+      "name": "B1 RIGHT LOOP 1",
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "stops": [
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146928911",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146928912"
+        },
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146921863",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146921864"
+        }
+      ],
+      "legs": [
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146928907",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146921862"
+          ],
+          "lengthMetres": 46.403
+        },
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146919489",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146963122",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146936374",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146935909",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146928910"
+          ],
+          "lengthMetres": 102.68
+        }
+      ],
+      "routeLengthMetres": 149.083,
+      "roundTripSeconds": 64.15092,
+      "refuelsAt": [
+        "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146928912"
+      ]
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2146910929",
+      "type": "truck",
+      "name": "B1 RIGHT LOOP 2",
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "stops": [
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146923639",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146923640"
+        },
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146922925",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146922926"
+        }
+      ],
+      "legs": [
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146923637",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146922924"
+          ],
+          "lengthMetres": 36.53
+        },
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146922923",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146930158",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146934818",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146934479",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146934102",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146933850",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146933512",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146923638"
+          ],
+          "lengthMetres": 209.808
+        }
+      ],
+      "routeLengthMetres": 246.338,
+      "roundTripSeconds": 64.1584,
+      "refuelsAt": [
+        "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146922926"
+      ]
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147036105",
+      "type": "truck",
+      "name": "B1 WRONG LOOP 2",
+      "error": "Vehicle has spent too long waiting for a junction",
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "stops": [
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147028453",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147028454"
+        },
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147027717",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147027718"
+        }
+      ],
+      "legs": [
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147028451",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147041270",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147027716"
+          ],
+          "lengthMetres": 78.731
+        },
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147027715",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147042023",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147028452"
+          ],
+          "lengthMetres": 77.379
+        }
+      ],
+      "routeLengthMetres": 156.11,
+      "refuelsAt": []
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147088923",
+      "type": "truck",
+      "name": "B3 Through",
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "stops": [
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147110103",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110104"
+        },
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147105816",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147105817"
+        }
+      ],
+      "legs": [
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147110101",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147110913",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147110910",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147105815"
+          ],
+          "lengthMetres": 104.553
+        },
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147105812",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147030122",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147030121",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147110102"
+          ],
+          "lengthMetres": 94.573
+        }
+      ],
+      "routeLengthMetres": 199.126,
+      "roundTripSeconds": 63.98997,
+      "refuelsAt": []
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147226962",
+      "type": "truck",
+      "name": "E1",
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "stops": [
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147245027",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147245028"
+        },
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147245668",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147245669"
+        }
+      ],
+      "legs": [
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147245025",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147248404",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147248154",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147245667"
+          ],
+          "lengthMetres": 102.03
+        },
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147245666",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147181919",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147245026"
+          ],
+          "lengthMetres": 102.08
+        }
+      ],
+      "routeLengthMetres": 204.11,
+      "roundTripSeconds": 48.65254,
+      "refuelsAt": [
+        "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147245028"
+      ]
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147259632",
+      "type": "truck",
+      "name": "E1 Wrong",
+      "error": "Too few stations",
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "stops": [
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147260704",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147260705"
+        }
+      ],
+      "legs": [],
+      "refuelsAt": []
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_Tractor_C_2147449639",
+      "type": "tractor",
+      "name": "E2 WRONG TRACTOR",
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "stops": [
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147455818",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147455819"
+        },
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147455085",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147455086"
+        }
+      ],
+      "legs": [
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Tractor_C_2147455816",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Tractor_C_2147457331",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Tractor_C_2147455084"
+          ],
+          "lengthMetres": 94.994
+        },
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Tractor_C_2147455083",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Tractor_C_2147456602",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Tractor_C_2147455817"
+          ],
+          "lengthMetres": 84.014
+        }
+      ],
+      "routeLengthMetres": 179.008,
+      "roundTripSeconds": 44.36838,
+      "refuelsAt": [
+        "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147455819"
+      ]
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147377532",
+      "type": "truck",
+      "name": "IO",
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "stops": [
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147372891",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147372892"
+        },
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147356364",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147356365"
+        }
+      ],
+      "legs": [
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147356363"
+          ],
+          "lengthMetres": 64
+        },
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147356360",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147379832",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147372890"
+          ],
+          "lengthMetres": 140.11
+        }
+      ],
+      "routeLengthMetres": 204.11,
+      "roundTripSeconds": 49.41507,
+      "refuelsAt": [
+        "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147356365",
+        "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147372892"
+      ]
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147403983",
+      "type": "truck",
+      "name": "R1",
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "stops": [
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146944130",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146944131"
+        },
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147455154",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147455155"
+        }
+      ],
+      "legs": [
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146937059",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146937061",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146936105",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146933374",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146930065",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147458843",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147455153"
+          ],
+          "lengthMetres": 151.602
+        },
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147453376",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147452627",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147452175",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147451777",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146944129"
+          ],
+          "lengthMetres": 256.507
+        }
+      ],
+      "routeLengthMetres": 408.108,
+      "roundTripSeconds": 72.24641,
+      "refuelsAt": [
+        "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146944131"
+      ]
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147415502",
+      "type": "truck",
+      "name": "T1 Truck path",
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "stops": [
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147413326",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147413327"
+        },
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147414150",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147414151"
+        }
+      ],
+      "legs": [
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Truck_C_2147413324",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Truck_C_2147417673",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Truck_C_2147414149"
+          ],
+          "lengthMetres": 48.186
+        },
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Truck_C_2147414148",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Truck_C_2147417125",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Truck_C_2147413325"
+          ],
+          "lengthMetres": 56.889
+        }
+      ],
+      "routeLengthMetres": 105.075,
+      "roundTripSeconds": 41.84307,
+      "refuelsAt": [
+        "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147413327"
+      ]
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147081835",
+      "type": "truck",
+      "name": "b3 sll",
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "stops": [
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147110103",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110104"
+        },
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147110914",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110915"
+        },
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147105816",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147105817"
+        }
+      ],
+      "legs": [
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147110101",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147110913"
+          ],
+          "lengthMetres": 30.827
+        },
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147110910",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147105815"
+          ],
+          "lengthMetres": 73.726
+        },
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147105812",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147030122",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147030121",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147110102"
+          ],
+          "lengthMetres": 94.573
+        }
+      ],
+      "routeLengthMetres": 199.126,
+      "roundTripSeconds": 64.00304,
+      "refuelsAt": [
+        "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110915"
+      ]
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147222630",
+      "type": "truck",
+      "name": "f1",
+      "fuel": "Desc_Coal_C",
+      "stops": [
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147237433",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147237434"
+        },
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147216250",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147216251"
+        }
+      ],
+      "legs": [
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147237421",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147257243",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147256289",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147255629",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147255043",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147254384",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147253109",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147252318",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147252028",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147251228",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147250511",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147250097",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147249513",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147249163",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147216249"
+          ],
+          "lengthMetres": 1118.887
+        },
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147216248",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147247544",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147246993",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147246542",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147245895",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147224552",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147244587",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147244187",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147237432"
+          ],
+          "lengthMetres": 367.896
+        }
+      ],
+      "routeLengthMetres": 1486.783,
+      "roundTripSeconds": 166.2857,
+      "refuelsAt": [
+        "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147237434"
+      ]
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147353858",
+      "type": "truck",
+      "name": "r2",
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "stops": [
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147359439",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147359440"
+        },
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147358682",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147358683"
+        }
+      ],
+      "legs": [
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147359437",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147363355",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147370974",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147373369",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147368428",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147358681"
+          ],
+          "lengthMetres": 159.7
+        },
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147358680",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147360832",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147361360",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147359438"
+          ],
+          "lengthMetres": 123.375
+        }
+      ],
+      "routeLengthMetres": 283.075,
+      "roundTripSeconds": 59.76946,
+      "refuelsAt": [
+        "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147359440"
+      ]
+    },
+    {
+      "id": "Persistent_Level:PersistentLevel.BP_FluidTruck_C_2147170488",
+      "type": "fluidTruck",
+      "name": "v1",
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "stops": [
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147179820",
+          "station": "Persistent_Level:PersistentLevel.Build_FluidTruckStation_C_2147179821"
+        },
+        {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147182396",
+          "station": "Persistent_Level:PersistentLevel.Build_FluidTruckStation_C_2147182397"
+        }
+      ],
+      "legs": [
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147179816",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147182395"
+          ],
+          "lengthMetres": 53.47
+        },
+        {
+          "paths": [
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147182392",
+            "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147179819"
+          ],
+          "lengthMetres": 53.47
+        }
+      ],
+      "routeLengthMetres": 106.939,
+      "roundTripSeconds": 41.72425,
+      "refuelsAt": [
+        "Persistent_Level:PersistentLevel.Build_FluidTruckStation_C_2147179821"
+      ]
+    }
+  ]
+}

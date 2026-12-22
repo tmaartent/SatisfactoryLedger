@@ -17,6 +17,7 @@ using SatisfactoryLedger.World.Rails;
 using SatisfactoryLedger.World.Snapshots;
 using SatisfactoryLedger.World.StoredResults;
 using SatisfactoryLedger.World.Tracing;
+using SatisfactoryLedger.World.Vehicles;
 
 namespace SatisfactoryLedger.World;
 
@@ -55,6 +56,7 @@ public static class WorldModule
             .MapWorldMapEndpoints()
             .MapDesignRiskEndpoints()
             .MapRailEndpoints()
+            .MapVehicleEndpoints()
             .MapArrangementEndpoints();
 
         endpoints.MapGroup("/internal/world")

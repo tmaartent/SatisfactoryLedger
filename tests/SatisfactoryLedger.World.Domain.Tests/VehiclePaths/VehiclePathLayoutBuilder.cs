@@ -18,6 +18,16 @@ internal sealed class VehiclePathLayoutBuilder
         return this;
     }
 
+    public VehiclePathLayoutBuilder Path(string id, string from, string to, double virtualMetres, VehiclePathType type = VehiclePathType.Universal)
+    {
+        PathVerdict[] verdicts =
+        [
+            .. Enum.GetValues<VehicleType>().Where(vehicle => vehicle != VehicleType.FluidTruck).Select(vehicle => new PathVerdict(vehicle, "Valid", virtualMetres)),
+        ];
+        paths.Add(new VehiclePath(Id(id), type, Id(from), Id(to), verdicts, [], false, []));
+        return this;
+    }
+
     public VehiclePathLayoutBuilder Line(params string[] nodes)
     {
         for (int i = 0; i + 1 < nodes.Length; i++)
@@ -38,6 +48,13 @@ internal sealed class VehiclePathLayoutBuilder
     public VehiclePathLayoutBuilder Station(string id, string dockingNode)
     {
         stations.Add(new TruckStation(Id(id), id, Id(dockingNode), Unloads: false, Fluid: false, new SatisfactoryLedger.World.Domain.Rails.PointInMetres(0, 0, 0)));
+        return this;
+    }
+
+    public VehiclePathLayoutBuilder Record(string station, string vehicle, decimal secondsBetweenDocks)
+    {
+        int index = stations.FindIndex(candidate => candidate.Id == Id(station));
+        stations[index] = stations[index] with { Records = [.. stations[index].Records, new StationRecord(Id(vehicle), 0, secondsBetweenDocks, false)] };
         return this;
     }
 

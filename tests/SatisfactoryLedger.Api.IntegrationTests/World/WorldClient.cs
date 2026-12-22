@@ -24,6 +24,8 @@ internal static class WorldClient
 
     public const string PipeTestWorld = "Fixtures/PipeTestWorld.sav";
 
+    public const string TruckTestWorld = "Fixtures/TruckTestWorld.sav";
+
     public static readonly string NuclearPlant = Id("Build_GeneratorNuclear_C_2147427188");
 
     public static async Task<HttpResponseMessage> PostSaveAsync(this HttpClient client, byte[] save, string fileName = "Development.sav")
@@ -83,6 +85,7 @@ internal static class WorldClient
         await client.WaitForAnalysisAsync(snapshotId);
         (await client.WaitUntilWorkedOutAsync($"/api/v1/world/snapshots/{snapshotId}/rails")).Dispose();
         (await client.WaitUntilWorkedOutAsync($"/api/v1/world/snapshots/{snapshotId}/design-risks")).Dispose();
+        (await client.WaitUntilWorkedOutAsync($"/api/v1/world/snapshots/{snapshotId}/vehicles")).Dispose();
     }
 
     public static async Task<Snapshot> ImportSaveAsync(this HttpClient client, string fixture)

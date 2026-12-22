@@ -1487,6 +1487,62 @@
         }
       }
     },
+    "/api/v1/world/snapshots/{id}/vehicles": {
+      "get": {
+        "tags": [
+          "World"
+        ],
+        "summary": "What the analysis works out of a snapshot's vehicles: their routes, round trips and where they refuel",
+        "description": "Every vehicle that drives by itself with its type, name, the game's saved error in its wording, its fuel, its stops (the path node and the truck station docking there), its route leg by leg (the vehicle paths in order and the virtual length, or why the leg has none: no way, or an exact tie), its route's virtual length, its round trip in seconds and the truck stations where it refuels. Worked out in the background after the import and stored (ADR-0037): 202 with status pending until the vehicles are ready, a problem with the reason when they failed. A snapshot imported before vehicle paths were read doesn't hold them, and answers so with no vehicles. Lengths are in metres.",
+        "operationId": "GetVehicles",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehiclesResponse"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisPendingResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/world/snapshots/{id}/arrangements": {
       "post": {
         "tags": [
@@ -6042,6 +6098,45 @@
           }
         }
       },
+      "VehicleLegProblem": {
+        "enum": [
+          "noWay",
+          "tie"
+        ]
+      },
+      "VehicleLegResponse": {
+        "required": [
+          "paths",
+          "lengthMetres",
+          "problem"
+        ],
+        "type": "object",
+        "properties": {
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lengthMetres": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "problem": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/VehicleLegProblem"
+              }
+            ]
+          }
+        }
+      },
       "VehiclePathType": {
         "enum": [
           "universal",
@@ -6050,6 +6145,112 @@
           "explorer",
           "factoryCart"
         ]
+      },
+      "VehicleResponse": {
+        "required": [
+          "id",
+          "type",
+          "name",
+          "error",
+          "fuel",
+          "stops",
+          "legs",
+          "routeLengthMetres",
+          "roundTripSeconds",
+          "refuelsAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/VehicleType"
+          },
+          "name": {
+            "type": "string"
+          },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "fuel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "stops": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VehicleStopResponse"
+            }
+          },
+          "legs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VehicleLegResponse"
+            }
+          },
+          "routeLengthMetres": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "roundTripSeconds": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "refuelsAt": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "VehiclesResponse": {
+        "required": [
+          "holdsVehiclePaths",
+          "vehicles"
+        ],
+        "type": "object",
+        "properties": {
+          "holdsVehiclePaths": {
+            "type": "boolean"
+          },
+          "vehicles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VehicleResponse"
+            }
+          }
+        }
+      },
+      "VehicleStopResponse": {
+        "required": [
+          "node",
+          "station"
+        ],
+        "type": "object",
+        "properties": {
+          "node": {
+            "type": "string"
+          },
+          "station": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
       },
       "VehicleType": {
         "enum": [
