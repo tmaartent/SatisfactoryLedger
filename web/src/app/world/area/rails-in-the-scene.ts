@@ -40,13 +40,13 @@ import {
   inArea,
   inCentimetres,
   middleOf,
-  sampleCurve3d,
   toScene,
   UnconnectedToFactoryOpacity,
 } from './area-model';
 import { boxGeometry } from './box-geometry';
 import { pieceAt, pieceStarts } from './merged-pieces';
-import { curveInCentimetres, railsInArea, trainsInArea } from './rails-in-area';
+import { railsInArea, trainsInArea } from './rails-in-area';
+import { curvePoints, ribbon } from './ribbon';
 
 export interface RailKey {
   tracks: { colour: string; text: string };
@@ -808,33 +808,5 @@ function sceneDirection({ x, y, z }: TrackPosition): THREE.Vector3 {
 }
 
 function pointsOf(track: MapTrack, middle: { x: number; y: number }): THREE.Vector3[] {
-  return sampleCurve3d(curveInCentimetres(track.curve)).map(
-    (point) => new THREE.Vector3(...toScene(point, middle)),
-  );
-}
-
-function beside(points: readonly THREE.Vector3[], by: number): THREE.Vector3[] {
-  return points.map((point, i) => {
-    const along = new THREE.Vector3()
-      .subVectors(points[Math.min(i + 1, points.length - 1)], points[Math.max(i - 1, 0)])
-      .setY(0)
-      .normalize();
-    return point.clone().add(new THREE.Vector3(-along.z, 0, along.x).multiplyScalar(by));
-  });
-}
-
-function ribbon(
-  points: readonly THREE.Vector3[],
-  width: number,
-  lift: number,
-): THREE.BufferGeometry {
-  const [left, right] = [beside(points, width / 2), beside(points, -width / 2)];
-  const positions: number[] = [];
-  for (let i = 0; i + 1 < points.length; i++)
-    for (const corner of [left[i], left[i + 1], right[i], right[i], left[i + 1], right[i + 1]])
-      positions.push(corner.x, corner.y + lift, corner.z);
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geometry.computeVertexNormals();
-  return geometry;
+  return curvePoints(track.curve, middle);
 }

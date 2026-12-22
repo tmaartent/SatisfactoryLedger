@@ -78,6 +78,17 @@
             ><span class="dot" [style.background]="key.signalInError"></span>Signal in error</span
           >
         }
+        @for (key of vehicles.key(); track key.key) {
+          <span class="vehicle-path-key"
+            ><span
+              class="line vehicle-path"
+              [class.intersection]="key.look.hatched"
+              [class.dashed]="key.look.dashes !== null"
+              [style.--path-colour]="key.look.colour"
+            ></span
+            >{{ key.text }}</span
+          >
+        }
       </div>
     </div>
     @if (rails.card(); as card) {
@@ -395,6 +406,8 @@
       @if (headLift(conveyor.headLift); as text) {
         <p>{{ text }}</p>
       }
+    } @else if (vehicles.picked(); as path) {
+      <app-vehicle-path-info [path]="path" (cleared)="vehicles.letGo()" />
     } @else if (rails.picked(); as piece) {
       <h2 class="rail-piece">
         @if (piece.buildable?.className; as className) {
@@ -421,7 +434,7 @@
     } @else {
       <p class="muted">
         Click a machine to see its recipe, what it holds, and why it runs as it does; a belt, pipe
-        or lift to see what's on it; a rail piece to see what it is.
+        or lift to see what's on it; a rail piece or a vehicle path to see what it is.
       </p>
     }
   </div>

@@ -26,6 +26,7 @@ import { handoverPoint } from './factory-preview';
 import { pointsToFrame } from './framing';
 import { pieceAt, pieceStarts } from './merged-pieces';
 import { RailsInTheScene } from './rails-in-the-scene';
+import { VehiclesInTheScene } from './vehicles-in-the-scene';
 import { choosableAsFactoryMachine } from './selection';
 
 export interface AreaBuilding {
@@ -75,6 +76,7 @@ export interface AreaView {
   preview: () => FactoryPreview | undefined;
   frame: (box: THREE.Box3, minimumAcross: number) => void;
   rails: () => Pick<RailsInTheScene, 'bounds' | 'hitBy' | 'letGo' | 'pointAt'>;
+  vehicles: () => Pick<VehiclesInTheScene, 'hitBy' | 'letGo'>;
 }
 
 const AreaMinimumAcrossMetres = 20;
@@ -175,15 +177,24 @@ export function areaInTheScene(view: AreaView): AreaInTheScene {
     press: (press) => {
       const rails = view.rails();
       if (press.pointerType !== 'mouse' && rails.pointAt(press)) return false;
+      const vehicles = view.vehicles();
       const hit = drawing.hitBy(press);
-      const rail = rails.hitBy(press);
-      if (rail && (!hit || rail.metresFromCamera < hit.metresFromCamera)) {
+      const layers = [rails, vehicles];
+      const nearest = layers
+        .flatMap((layer) => {
+          const piece = layer.hitBy(press);
+          return piece ? [{ layer, piece }] : [];
+        })
+        .sort((a, b) => a.piece.metresFromCamera - b.piece.metresFromCamera)[0];
+      const piecePicked =
+        nearest !== undefined && (!hit || nearest.piece.metresFromCamera < hit.metresFromCamera);
+      for (const layer of layers) if (!piecePicked || layer !== nearest.layer) layer.letGo();
+      if (piecePicked) {
         selected.set(null);
         selectedConveyor.set(null);
-        rail.pick();
+        nearest.piece.pick();
         return true;
       }
-      rails.letGo();
       selected.set(hit?.building ?? null);
       selectedConveyor.set(hit?.conveyor ?? null);
       return hit !== null && (hit.building !== null || hit.conveyor !== null);
