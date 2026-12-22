@@ -238,6 +238,8 @@ test.describe('the vehicle path layer on the world map', () => {
       await page.mouse.move(ioInBox.x + ioInBox.width / 2, ioInBox.y + ioInBox.height / 2);
       const building = page.locator('.leaflet-tooltip').last();
       await expect(building).toContainText('Vehicles burn Packaged Ionized Fuel 0/min · gets 0');
+      await expect(building).toContainText('Fuel in its slot: Packaged Ionized Fuel');
+      await expect(building).toContainText('Loads Iron Ore · Solid');
       await evidence(page, 'truck-station-tooltip', building);
     }
   });

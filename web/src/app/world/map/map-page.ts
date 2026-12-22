@@ -45,6 +45,7 @@ import { PipeDesignTab } from '../design-risks/pipe-design-tab';
 import { markerColours } from '../rails/rail-layer';
 import { railsOnTheMap } from '../rails/rails-on-the-map';
 import { trackKeyColours } from '../rails/track-looks';
+import { truckStationLines } from '../vehicles/vehicle-path-facts';
 import { vehiclesOnTheMap } from '../vehicles/vehicles-on-the-map';
 import { VehiclesTab } from '../vehicles/vehicles-tab';
 import { RailDesignTab } from '../rails/rail-design-tab';
@@ -224,6 +225,10 @@ export class MapPage {
   );
   private readonly machineFindings = computed(
     () => new Map((loaded(this.analysis)?.machines ?? []).map((machine) => [machine.id, machine])),
+  );
+  private readonly truckStations = computed(
+    () =>
+      new Map((loaded(this.world)?.truckStations ?? []).map((station) => [station.id, station])),
   );
   private readonly refuelled = computed(() => refuellingFindings(loaded(this.analysis)));
   private readonly pipeFlows = computed(
@@ -611,7 +616,7 @@ export class MapPage {
               : '') +
             (provider.purity ? ` · ${provider.purity}` : '') +
             '<br>' +
-            this.refuellingLine(refuelled.get(provider.id)) +
+            this.stationLines(provider.id, refuelled.get(provider.id)) +
             positionInMetres(provider.position),
         );
       this.shapes.set(provider.id, shape);
@@ -663,7 +668,7 @@ export class MapPage {
                 ? `Burns ${this.icon(generator.fuel)}${this.names.item(generator.fuel)} · ${statusLabels[generator.limit]} · ${percent(generator.utilisation)}<br>` +
                   this.limitLine(generator)
                 : '') +
-              this.refuellingLine(refuelled.get(building.id)) +
+              this.stationLines(building.id, refuelled.get(building.id)) +
               (building.contents ? `Holds: ${this.contents(building.contents)}<br>` : '') +
               this.factoryLine(owner) +
               positionInMetres(building.position),
@@ -673,6 +678,18 @@ export class MapPage {
         this.shapes.set(building.id, shape);
       }
     }
+  }
+
+  private stationLines(id: string, port: RefuellingFinding | undefined): string {
+    const station = this.truckStations().get(id);
+    if (!station) return this.refuellingLine(port);
+    const itemName = (item: string) => this.names.item(item);
+    return [
+      ...(station.name ? [station.name] : []),
+      ...truckStationLines(station, itemName, port && describeRefuelling(port, itemName)),
+    ]
+      .map((line) => `${escapeHtml(line)}<br>`)
+      .join('');
   }
 
   private refuellingLine(port: RefuellingFinding | undefined): string {

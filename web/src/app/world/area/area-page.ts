@@ -70,6 +70,7 @@ import { AreaBuilding, areaInTheScene, FocusedPartMinimumAcrossMetres } from './
 import { pipeRisksInTheScene } from './pipe-risks-in-the-scene';
 import { railsInTheScene } from './rails-in-the-scene';
 import { vehiclesInTheScene } from './vehicles-in-the-scene';
+import { truckStationLines } from '../vehicles/vehicle-path-facts';
 import { VehiclePathInfo } from '../vehicles/vehicle-path-info';
 import { VehiclesTab } from '../vehicles/vehicles-tab';
 import { choiceFrom } from './see-in-3d';
@@ -239,6 +240,20 @@ export class AreaPage {
     const building = this.inTheScene.selected();
     const refuelled = refuellingFindings(loaded(this.analysis));
     return building ? refuelled.get(building.id) : undefined;
+  });
+  protected readonly selectedTruckStation = computed(() => {
+    const id = this.inTheScene.selected()?.id;
+    const station = loaded(this.world)?.truckStations.find((station) => station.id === id);
+    if (!station) return null;
+    const port = this.selectedRefuelling();
+    return {
+      name: station.name,
+      lines: truckStationLines(
+        station,
+        (item) => this.names.item(item),
+        port && this.refuelling(port),
+      ),
+    };
   });
   private readonly bottlenecks = computed(
     () =>

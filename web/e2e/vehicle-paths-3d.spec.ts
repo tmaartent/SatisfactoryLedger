@@ -127,11 +127,13 @@ test.describe('the vehicle paths in the 3D view of an area', () => {
     const station = await lit(page, litTruckStation, masks(page));
     expect(station.inside).not.toBeNull();
     await page.locator('.stage canvas').click({ position: station.inside! });
-    const stationInfo = page.locator('app-sidebar').filter({ hasText: 'In the model' });
+    const stationInfo = page.locator('app-sidebar').filter({ hasText: 'No vehicle refuels here' });
     await expect(stationInfo).toContainText('Truck Station');
     await expect(stationInfo).toContainText(
       'No vehicle refuels here: its Packaged Ionized Fuel burns nothing',
     );
+    await expect(stationInfo).toContainText('Fuel in its slot: Packaged Ionized Fuel');
+    await expect(stationInfo).toContainText(/Held at the save: /);
     await evidence(page, 'truck-station-in-3d-info', stationInfo);
   });
 });

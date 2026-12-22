@@ -47,7 +47,7 @@ internal static class WorldMap
             snapshot.Footprints ?? [],
             MapRails.From(RailShapes.Of(snapshot.Rails)),
             VehiclePathShapesToMap.PathsOf(vehiclePaths),
-            VehiclePathShapesToMap.TruckStationsOf(vehiclePaths));
+            VehiclePathShapesToMap.TruckStationsOf(vehiclePaths, snapshot));
     }
 
     private static MapBuilding Building(BuildableDocument buildable) =>

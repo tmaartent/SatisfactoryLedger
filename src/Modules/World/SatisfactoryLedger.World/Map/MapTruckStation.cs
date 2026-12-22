@@ -14,4 +14,7 @@ internal sealed record MapTruckStation(
     StationRefuelling Refuelling,
     double? FuelPerMinute,
     string? Fuel,
+    IReadOnlyList<string> Cargo,
+    IReadOnlyList<string>? FuelInSlot,
+    IReadOnlyDictionary<string, decimal>? Holds,
     IReadOnlyList<StoppingVehicle> Vehicles);

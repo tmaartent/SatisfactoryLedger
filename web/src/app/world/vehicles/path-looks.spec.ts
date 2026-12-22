@@ -25,6 +25,9 @@ const station = (id: string, marks: Partial<MapTruckStation> = {}): MapTruckStat
   refuelling: 'noVehicleRefuels',
   fuelPerMinute: null,
   fuel: null,
+  cargo: [],
+  fuelInSlot: null,
+  holds: null,
   vehicles: [],
   ...marks,
 });

@@ -314,7 +314,14 @@
       } @else if (building.kind === 'machine') {
         <p class="muted">Not analysed yet</p>
       }
-      @if (selectedRefuelling(); as port) {
+      @if (selectedTruckStation(); as station) {
+        @if (station.name) {
+          <p>{{ station.name }}</p>
+        }
+        @for (line of station.lines; track line) {
+          <p>{{ line }}</p>
+        }
+      } @else if (selectedRefuelling(); as port) {
         <dl>
           <dt>In the model</dt>
           <dd>{{ refuelling(port) }}</dd>

@@ -177180,6 +177180,11 @@
             "refuelling": "known",
             "fuelPerMinute": 0,
             "fuel": "Desc_PackagedIonizedFuel_C",
+            "cargo": [],
+            "fuelInSlot": [
+              "Desc_PackagedIonizedFuel_C"
+            ],
+            "holds": {},
             "vehicles": [
               {
                 "name": "v1",
@@ -177202,6 +177207,9 @@
             "refuelling": "noVehicleRefuels",
             "fuelPerMinute": null,
             "fuel": null,
+            "cargo": [],
+            "fuelInSlot": null,
+            "holds": null,
             "vehicles": [
               {
                 "name": "v1",
@@ -177224,6 +177232,9 @@
             "refuelling": "noVehicleRefuels",
             "fuelPerMinute": null,
             "fuel": null,
+            "cargo": [],
+            "fuelInSlot": null,
+            "holds": null,
             "vehicles": [
               {
                 "name": "B1 RIGHT LOOP 1",
@@ -177246,6 +177257,11 @@
             "refuelling": "known",
             "fuelPerMinute": 0,
             "fuel": "Desc_PackagedIonizedFuel_C",
+            "cargo": [],
+            "fuelInSlot": [
+              "Desc_PackagedIonizedFuel_C"
+            ],
+            "holds": {},
             "vehicles": [
               {
                 "name": "B1 RIGHT LOOP 2",
@@ -177268,6 +177284,9 @@
             "refuelling": "noVehicleRefuels",
             "fuelPerMinute": null,
             "fuel": null,
+            "cargo": [],
+            "fuelInSlot": null,
+            "holds": null,
             "vehicles": [
               {
                 "name": "B1 RIGHT LOOP 2",
@@ -177290,6 +177309,11 @@
             "refuelling": "known",
             "fuelPerMinute": 0.0001,
             "fuel": "Desc_PackagedIonizedFuel_C",
+            "cargo": [],
+            "fuelInSlot": [
+              "Desc_PackagedIonizedFuel_C"
+            ],
+            "holds": {},
             "vehicles": [
               {
                 "name": "B1 RIGHT LOOP 1",
@@ -177312,6 +177336,11 @@
             "refuelling": "known",
             "fuelPerMinute": 0.0002,
             "fuel": "Desc_PackagedIonizedFuel_C",
+            "cargo": [],
+            "fuelInSlot": [
+              "Desc_PackagedIonizedFuel_C"
+            ],
+            "holds": {},
             "vehicles": [
               {
                 "name": "R1",
@@ -177334,6 +177363,9 @@
             "refuelling": "noVehicleRefuels",
             "fuelPerMinute": null,
             "fuel": null,
+            "cargo": [],
+            "fuelInSlot": null,
+            "holds": null,
             "vehicles": [
               {
                 "name": "",
@@ -177356,6 +177388,13 @@
             "refuelling": "noVehicleRefuels",
             "fuelPerMinute": null,
             "fuel": null,
+            "cargo": [
+              "Desc_PackagedIonizedFuel_C"
+            ],
+            "fuelInSlot": [],
+            "holds": {
+              "Desc_PackagedIonizedFuel_C": 4800
+            },
             "vehicles": [
               {
                 "name": "",
@@ -177378,6 +177417,11 @@
             "refuelling": "notKnown",
             "fuelPerMinute": null,
             "fuel": null,
+            "cargo": [],
+            "fuelInSlot": [
+              "Desc_PackagedIonizedFuel_C"
+            ],
+            "holds": {},
             "vehicles": [
               {
                 "name": "B1 WRONG LOOP 2",
@@ -177400,6 +177444,11 @@
             "refuelling": "notKnown",
             "fuelPerMinute": null,
             "fuel": null,
+            "cargo": [],
+            "fuelInSlot": [
+              "Desc_PackagedIonizedFuel_C"
+            ],
+            "holds": {},
             "vehicles": [
               {
                 "name": "B1 WRONG LOOP 2",
@@ -177422,6 +177471,11 @@
             "refuelling": "notKnown",
             "fuelPerMinute": null,
             "fuel": null,
+            "cargo": [],
+            "fuelInSlot": [
+              "Desc_PackagedIonizedFuel_C"
+            ],
+            "holds": {},
             "vehicles": [
               {
                 "name": "",
@@ -177444,6 +177498,11 @@
             "refuelling": "notKnown",
             "fuelPerMinute": null,
             "fuel": null,
+            "cargo": [],
+            "fuelInSlot": [
+              "Desc_PackagedIonizedFuel_C"
+            ],
+            "holds": {},
             "vehicles": [
               {
                 "name": "",
@@ -177466,6 +177525,9 @@
             "refuelling": "notKnown",
             "fuelPerMinute": null,
             "fuel": null,
+            "cargo": [],
+            "fuelInSlot": null,
+            "holds": null,
             "vehicles": [
               {
                 "name": "",
@@ -177500,6 +177562,11 @@
             "refuelling": "notKnown",
             "fuelPerMinute": null,
             "fuel": null,
+            "cargo": [],
+            "fuelInSlot": [
+              "Desc_PackagedIonizedFuel_C"
+            ],
+            "holds": {},
             "vehicles": [
               {
                 "name": "",
@@ -177534,6 +177601,9 @@
             "refuelling": "noVehicleRefuels",
             "fuelPerMinute": null,
             "fuel": null,
+            "cargo": [],
+            "fuelInSlot": null,
+            "holds": null,
             "vehicles": []
           },
           {
@@ -177551,6 +177621,11 @@
             "refuelling": "noVehicleRefuels",
             "fuelPerMinute": null,
             "fuel": null,
+            "cargo": [],
+            "fuelInSlot": [
+              "Desc_PackagedIonizedFuel_C"
+            ],
+            "holds": {},
             "vehicles": []
           },
           {
@@ -177568,6 +177643,9 @@
             "refuelling": "noVehicleRefuels",
             "fuelPerMinute": null,
             "fuel": null,
+            "cargo": [],
+            "fuelInSlot": null,
+            "holds": null,
             "vehicles": [
               {
                 "name": "B3 Through",
@@ -177594,6 +177672,9 @@
             "refuelling": "noVehicleRefuels",
             "fuelPerMinute": null,
             "fuel": null,
+            "cargo": [],
+            "fuelInSlot": null,
+            "holds": null,
             "vehicles": [
               {
                 "name": "B3 Through",
@@ -177620,6 +177701,11 @@
             "refuelling": "known",
             "fuelPerMinute": 0,
             "fuel": "Desc_PackagedIonizedFuel_C",
+            "cargo": [],
+            "fuelInSlot": [
+              "Desc_PackagedIonizedFuel_C"
+            ],
+            "holds": {},
             "vehicles": [
               {
                 "name": "b3 sll",
@@ -177642,6 +177728,9 @@
             "refuelling": "noVehicleRefuels",
             "fuelPerMinute": null,
             "fuel": null,
+            "cargo": [],
+            "fuelInSlot": null,
+            "holds": null,
             "vehicles": []
           },
           {
@@ -177659,6 +177748,11 @@
             "refuelling": "known",
             "fuelPerMinute": 0.4319,
             "fuel": "Desc_PackagedIonizedFuel_C",
+            "cargo": [],
+            "fuelInSlot": [
+              "Desc_PackagedIonizedFuel_C"
+            ],
+            "holds": {},
             "vehicles": [
               {
                 "name": "",
@@ -177681,6 +177775,11 @@
             "refuelling": "known",
             "fuelPerMinute": 1.0361,
             "fuel": "Desc_PackagedIonizedFuel_C",
+            "cargo": [],
+            "fuelInSlot": [
+              "Desc_PackagedIonizedFuel_C"
+            ],
+            "holds": {},
             "vehicles": [
               {
                 "name": "",
@@ -177703,6 +177802,9 @@
             "refuelling": "noVehicleRefuels",
             "fuelPerMinute": null,
             "fuel": null,
+            "cargo": [],
+            "fuelInSlot": null,
+            "holds": null,
             "vehicles": []
           },
           {
@@ -177720,6 +177822,9 @@
             "refuelling": "noVehicleRefuels",
             "fuelPerMinute": null,
             "fuel": null,
+            "cargo": [],
+            "fuelInSlot": null,
+            "holds": null,
             "vehicles": [
               {
                 "name": "f1",
@@ -177742,6 +177847,9 @@
             "refuelling": "known",
             "fuelPerMinute": 0.0451,
             "fuel": "Desc_Coal_C",
+            "cargo": [],
+            "fuelInSlot": null,
+            "holds": null,
             "vehicles": [
               {
                 "name": "f1",
@@ -177764,6 +177872,15 @@
             "refuelling": "known",
             "fuelPerMinute": 0,
             "fuel": "Desc_PackagedIonizedFuel_C",
+            "cargo": [
+              "Desc_OreIron_C"
+            ],
+            "fuelInSlot": [
+              "Desc_PackagedIonizedFuel_C"
+            ],
+            "holds": {
+              "Desc_OreIron_C": 82
+            },
             "vehicles": [
               {
                 "name": "E1",
@@ -177786,6 +177903,11 @@
             "refuelling": "noVehicleRefuels",
             "fuelPerMinute": null,
             "fuel": null,
+            "cargo": [
+              "Desc_OreIron_C"
+            ],
+            "fuelInSlot": [],
+            "holds": {},
             "vehicles": [
               {
                 "name": "E1",
@@ -177808,6 +177930,9 @@
             "refuelling": "notKnown",
             "fuelPerMinute": null,
             "fuel": null,
+            "cargo": [],
+            "fuelInSlot": null,
+            "holds": null,
             "vehicles": [
               {
                 "name": "E1 Wrong",
@@ -177830,6 +177955,9 @@
             "refuelling": "notKnown",
             "fuelPerMinute": null,
             "fuel": null,
+            "cargo": [],
+            "fuelInSlot": null,
+            "holds": null,
             "vehicles": [
               {
                 "name": "",
@@ -177856,6 +177984,9 @@
             "refuelling": "notKnown",
             "fuelPerMinute": null,
             "fuel": null,
+            "cargo": [],
+            "fuelInSlot": null,
+            "holds": null,
             "vehicles": [
               {
                 "name": "",
@@ -177882,6 +178013,11 @@
             "refuelling": "notKnown",
             "fuelPerMinute": null,
             "fuel": null,
+            "cargo": [],
+            "fuelInSlot": [
+              "Desc_PackagedIonizedFuel_C"
+            ],
+            "holds": {},
             "vehicles": [
               {
                 "name": "",
@@ -177908,6 +178044,11 @@
             "refuelling": "notKnown",
             "fuelPerMinute": null,
             "fuel": null,
+            "cargo": [],
+            "fuelInSlot": [
+              "Desc_PackagedIonizedFuel_C"
+            ],
+            "holds": {},
             "vehicles": [
               {
                 "name": "",
@@ -177930,6 +178071,9 @@
             "refuelling": "notKnown",
             "fuelPerMinute": null,
             "fuel": null,
+            "cargo": [],
+            "fuelInSlot": null,
+            "holds": null,
             "vehicles": [
               {
                 "name": "",
@@ -177952,6 +178096,9 @@
             "refuelling": "noVehicleRefuels",
             "fuelPerMinute": null,
             "fuel": null,
+            "cargo": [],
+            "fuelInSlot": null,
+            "holds": null,
             "vehicles": [
               {
                 "name": "",
@@ -177974,6 +178121,13 @@
             "refuelling": "known",
             "fuelPerMinute": 0,
             "fuel": "Desc_PackagedIonizedFuel_C",
+            "cargo": [
+              "Desc_OreIron_C"
+            ],
+            "fuelInSlot": [
+              "Desc_PackagedIonizedFuel_C"
+            ],
+            "holds": {},
             "vehicles": [
               {
                 "name": "IO",
@@ -177996,6 +178150,11 @@
             "refuelling": "known",
             "fuelPerMinute": 0,
             "fuel": "Desc_PackagedIonizedFuel_C",
+            "cargo": [],
+            "fuelInSlot": [
+              "Desc_PackagedIonizedFuel_C"
+            ],
+            "holds": {},
             "vehicles": [
               {
                 "name": "",
@@ -178018,6 +178177,9 @@
             "refuelling": "noVehicleRefuels",
             "fuelPerMinute": null,
             "fuel": null,
+            "cargo": [],
+            "fuelInSlot": null,
+            "holds": null,
             "vehicles": [
               {
                 "name": "r2",
@@ -178040,6 +178202,11 @@
             "refuelling": "known",
             "fuelPerMinute": 0,
             "fuel": "Desc_PackagedIonizedFuel_C",
+            "cargo": [],
+            "fuelInSlot": [
+              "Desc_PackagedIonizedFuel_C"
+            ],
+            "holds": {},
             "vehicles": [
               {
                 "name": "r2",
@@ -178062,6 +178229,9 @@
             "refuelling": "noVehicleRefuels",
             "fuelPerMinute": null,
             "fuel": null,
+            "cargo": [],
+            "fuelInSlot": null,
+            "holds": null,
             "vehicles": [
               {
                 "name": "",
@@ -178084,6 +178254,11 @@
             "refuelling": "known",
             "fuelPerMinute": 0,
             "fuel": "Desc_PackagedIonizedFuel_C",
+            "cargo": [],
+            "fuelInSlot": [
+              "Desc_PackagedIonizedFuel_C"
+            ],
+            "holds": {},
             "vehicles": [
               {
                 "name": "",
@@ -178106,6 +178281,15 @@
             "refuelling": "known",
             "fuelPerMinute": 0,
             "fuel": "Desc_PackagedIonizedFuel_C",
+            "cargo": [
+              "Desc_OreIron_C"
+            ],
+            "fuelInSlot": [
+              "Desc_PackagedIonizedFuel_C"
+            ],
+            "holds": {
+              "Desc_OreIron_C": 28
+            },
             "vehicles": [
               {
                 "name": "IO",
@@ -178128,6 +178312,9 @@
             "refuelling": "noVehicleRefuels",
             "fuelPerMinute": null,
             "fuel": null,
+            "cargo": [],
+            "fuelInSlot": null,
+            "holds": null,
             "vehicles": [
               {
                 "name": "",
@@ -178150,6 +178337,11 @@
             "refuelling": "known",
             "fuelPerMinute": 0,
             "fuel": "Desc_PackagedIonizedFuel_C",
+            "cargo": [],
+            "fuelInSlot": [
+              "Desc_PackagedIonizedFuel_C"
+            ],
+            "holds": {},
             "vehicles": [
               {
                 "name": "",
@@ -178172,6 +178364,11 @@
             "refuelling": "known",
             "fuelPerMinute": 0,
             "fuel": "Desc_PackagedIonizedFuel_C",
+            "cargo": [],
+            "fuelInSlot": [
+              "Desc_PackagedIonizedFuel_C"
+            ],
+            "holds": {},
             "vehicles": [
               {
                 "name": "T1 Truck path",
@@ -178194,6 +178391,9 @@
             "refuelling": "noVehicleRefuels",
             "fuelPerMinute": null,
             "fuel": null,
+            "cargo": [],
+            "fuelInSlot": null,
+            "holds": null,
             "vehicles": [
               {
                 "name": "T1 Truck path",
@@ -178216,6 +178416,9 @@
             "refuelling": "noVehicleRefuels",
             "fuelPerMinute": null,
             "fuel": null,
+            "cargo": [],
+            "fuelInSlot": null,
+            "holds": null,
             "vehicles": [
               {
                 "name": "E2 WRONG TRACTOR",
@@ -178238,6 +178441,9 @@
             "refuelling": "noVehicleRefuels",
             "fuelPerMinute": null,
             "fuel": null,
+            "cargo": [],
+            "fuelInSlot": null,
+            "holds": null,
             "vehicles": [
               {
                 "name": "R1",
@@ -178260,6 +178466,11 @@
             "refuelling": "known",
             "fuelPerMinute": 0,
             "fuel": "Desc_PackagedIonizedFuel_C",
+            "cargo": [],
+            "fuelInSlot": [
+              "Desc_PackagedIonizedFuel_C"
+            ],
+            "holds": {},
             "vehicles": [
               {
                 "name": "E2 WRONG TRACTOR",
@@ -178282,6 +178493,11 @@
             "refuelling": "known",
             "fuelPerMinute": 0,
             "fuel": "Desc_PackagedIonizedFuel_C",
+            "cargo": [],
+            "fuelInSlot": [
+              "Desc_PackagedIonizedFuel_C"
+            ],
+            "holds": {},
             "vehicles": [
               {
                 "name": "",
@@ -178304,6 +178520,9 @@
             "refuelling": "noVehicleRefuels",
             "fuelPerMinute": null,
             "fuel": null,
+            "cargo": [],
+            "fuelInSlot": null,
+            "holds": null,
             "vehicles": [
               {
                 "name": "",

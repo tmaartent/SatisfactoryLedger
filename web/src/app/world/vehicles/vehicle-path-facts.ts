@@ -3,6 +3,7 @@ import { MapVehiclePath } from '../../api/models/map-vehicle-path';
 import { PathVerdictResponse } from '../../api/models/path-verdict-response';
 import { VehiclePathType } from '../../api/models/vehicle-path-type';
 import { VehicleType } from '../../api/models/vehicle-type';
+import { describeContents } from '../map/map-model';
 import { TooltipText } from '../marks-on-the-map';
 
 export interface VehiclePathFacts {
@@ -71,7 +72,7 @@ function fuelText(station: MapTruckStation, itemName: (item: string) => string):
     case 'known':
       return `Hands out ${fuelHandedOut(station, itemName)}`;
     case 'notKnown':
-      return "What it hands out isn't known: a vehicle that stops here hasn't docked there often enough yet";
+      return "How much fuel it hands out isn't known: a vehicle that stops here hasn't docked there often enough yet";
     case 'noVehicleRefuels':
       return 'No vehicle refuels here';
   }
@@ -80,22 +81,50 @@ function fuelText(station: MapTruckStation, itemName: (item: string) => string):
 export const truckStationName = (station: MapTruckStation): string =>
   station.name || (station.fluid ? 'Fluid truck station' : 'Truck station');
 
+function cargoText(station: MapTruckStation, itemName: (item: string) => string): string {
+  const does = station.unloads ? 'Unloads' : 'Loads';
+  const form = station.fluid ? 'Fluid' : 'Solid';
+  return station.cargo.length > 0
+    ? `${does} ${station.cargo.map(itemName).join(', ')} · ${form}`
+    : `${does} · ${form} · no cargo seen in the save`;
+}
+
+function fuelInSlotText(fuels: string[], itemName: (item: string) => string): string {
+  return fuels.length > 0
+    ? `Fuel in its slot: ${fuels.map(itemName).join(', ')}`
+    : 'No fuel in its slot';
+}
+
+export function truckStationLines(
+  station: MapTruckStation,
+  itemName: (item: string) => string,
+  burns = fuelText(station, itemName),
+): string[] {
+  const vehicles = station.vehicles.map(
+    (vehicle) => vehicle.name || vehicleTypeNames[vehicle.type],
+  );
+  return [
+    cargoText(station, itemName),
+    ...(station.holds
+      ? [
+          `Held at the save${station.fluid ? ' (m³)' : ''}: ${describeContents(station.holds, itemName)}`,
+        ]
+      : []),
+    ...(station.fuelInSlot ? [fuelInSlotText(station.fuelInSlot, itemName)] : []),
+    burns,
+    vehicles.length > 0
+      ? `Vehicles that stop here: ${vehicles.join(', ')}`
+      : 'No vehicle that drives by itself stops here',
+  ];
+}
+
 export function truckStationText(
   station: MapTruckStation,
   itemName: (item: string) => string,
 ): TooltipText {
-  const vehicles = station.vehicles.map(
-    (vehicle) => vehicle.name || vehicleTypeNames[vehicle.type],
-  );
   return {
     title: truckStationName(station),
     status: null,
-    lines: [
-      `${station.unloads ? 'Unloads' : 'Loads'} · ${station.fluid ? 'Fluid' : 'Solid'}`,
-      fuelText(station, itemName),
-      vehicles.length > 0
-        ? `Vehicles that stop here: ${vehicles.join(', ')}`
-        : 'No vehicle that drives by itself stops here',
-    ],
+    lines: truckStationLines(station, itemName),
   };
 }

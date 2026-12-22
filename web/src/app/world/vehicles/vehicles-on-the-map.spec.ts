@@ -80,6 +80,9 @@ const station = (id: string, x: number, marks: Partial<MapTruckStation> = {}): M
   refuelling: 'noVehicleRefuels',
   fuelPerMinute: null,
   fuel: null,
+  cargo: [],
+  fuelInSlot: null,
+  holds: null,
   vehicles: [],
   ...marks,
 });
@@ -89,12 +92,15 @@ const itsStations = [
     refuelling: 'known',
     fuelPerMinute: 0.0451,
     fuel: 'Desc_Coal_C',
+    cargo: ['Desc_Coal_C'],
+    fuelInSlot: ['Desc_Coal_C'],
+    holds: { Desc_Coal_C: 200 },
     vehicles: [
       { name: 'f1', type: 'truck' },
       { name: '', type: 'fluidTruck' },
     ],
   }),
-  station('Water out', 50, { unloads: true, fluid: true }),
+  station('Water out', 50, { unloads: true, fluid: true, fuelInSlot: [], holds: {} }),
   station('', 200, { vehiclePathNetwork: 2, unused: true }),
 ];
 
@@ -325,29 +331,37 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
     );
   });
 
-  it('tells a truck stations load or unload, form, fuel a minute and vehicles in its tooltip', () => {
+  it('tells a truck stations load or unload, form, cargo, fuel slot, fuel a minute and vehicles in its tooltip', () => {
     const { map, drawn } = onAMap();
 
     expect(tooltipOver(map, drawn('.truck-station.refuels')[0])).toEqual([
       '<b>Ore in</b>',
-      'Loads · Solid',
+      'Loads Coal · Solid',
+      'Held at the save: Coal × 200',
+      'Fuel in its slot: Coal',
       'Hands out 0.0451 Coal a minute',
       'Vehicles that stop here: f1, Fluid truck',
     ]);
     expect(tooltipOver(map, drawn('.truck-station.fluid')[0])).toEqual([
       '<b>Water out</b>',
-      'Unloads · Fluid',
+      'Unloads · Fluid · no cargo seen in the save',
+      'Held at the save (m³): empty',
+      'No fuel in its slot',
       'No vehicle refuels here',
       'No vehicle that drives by itself stops here',
     ]);
   });
 
-  it('says so when what a truck station hands out is not known', () => {
-    const { map, drawn } = onAMap(aRoad, [station('Busy', 0, { refuelling: 'notKnown' })]);
+  it('names the fuel in a truck stations slot when how much it hands out is not known', () => {
+    const { map, drawn } = onAMap(aRoad, [
+      station('Busy', 0, { refuelling: 'notKnown', fuelInSlot: ['Desc_Coal_C'] }),
+    ]);
 
     expect(drawn('.truck-station.refuels')).toHaveLength(0);
-    expect(tooltipOver(map, drawn('.truck-station')[0])).toContain(
-      "What it hands out isn't known: a vehicle that stops here hasn't docked there often enough yet",
+    const tooltip = tooltipOver(map, drawn('.truck-station')[0]);
+    expect(tooltip).toContain('Fuel in its slot: Coal');
+    expect(tooltip).toContain(
+      "How much fuel it hands out isn't known: a vehicle that stops here hasn't docked there often enough yet",
     );
   });
 

@@ -181,6 +181,10 @@ A drone port with fuel in its slot where no drone refuels: it burns none of that
 **Station record**:
 What a truck station saves about one vehicle that docks there: its average fuel per dock, its average time between docks, and whether it ever refuelled there (BR-A28). Kept by the station, so it outlives a vehicle that's gone or no longer stops there.
 
+**Station cargo**:
+The items a truck station loads onto its **vehicles** or unloads from them. For one that loads: what it holds, and what the belts into it carry, without the fuel for its slot. For one that unloads: what it holds, and what its vehicles loaded since their previous unload.
+_Avoid_: contents (what it held at the save)
+
 **No vehicle refuels here**:
 A truck station with fuel in its slot where no vehicle refuels: the same state as *no drone refuels here*, for vehicles (BR-A28).
 

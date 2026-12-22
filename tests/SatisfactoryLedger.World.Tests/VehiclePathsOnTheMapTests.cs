@@ -128,6 +128,57 @@ public class VehiclePathsOnTheMapTests
     }
 
     [Fact]
+    public void A_truck_station_no_vehicle_has_docked_at_yet_is_on_the_map_with_the_fuel_in_its_slot()
+    {
+        MapTruckStation station = StationOnTheMap("B1 WRONG IN LOOP 1");
+
+        Assert.Equal(StationRefuelling.NotKnown, station.Refuelling);
+        Assert.Equal(["Desc_PackagedIonizedFuel_C"], station.FuelInSlot!);
+    }
+
+    [Fact]
+    public void A_truck_station_is_on_the_map_with_the_cargo_it_holds()
+    {
+        const string cargo = "Desc_IronPlate_C";
+        string id = StationOnTheMap("IO IN").Id;
+        SnapshotDocument holding = Document with
+        {
+            Buildables = [.. Document.Buildables.Select(buildable => buildable.Id == id ? buildable with { Stock = new Dictionary<string, decimal> { [cargo] = 200 } } : buildable)],
+        };
+
+        MapTruckStation station = Assert.Single(WorldMap.For(holding, null).TruckStations, station => station.Id == id);
+
+        Assert.Equal(200, station.Holds![cargo]);
+    }
+
+    [Fact]
+    public void A_truck_station_that_loads_is_on_the_map_with_the_cargo_its_belts_bring()
+    {
+        Assert.Equal(["Desc_OreIron_C"], StationOnTheMap("IO IN").Cargo);
+    }
+
+    [Fact]
+    public void A_truck_station_that_unloads_is_on_the_map_with_the_cargo_its_vehicles_loaded_elsewhere()
+    {
+        Assert.Equal(["Desc_OreIron_C"], StationOnTheMap("IO OUT").Cargo);
+    }
+
+    [Fact]
+    public void The_fuel_a_belt_brings_for_a_truck_stations_slot_is_not_its_cargo()
+    {
+        Assert.Empty(StationOnTheMap("B1 WRONG IN LOOP 1").Cargo);
+    }
+
+    [Fact]
+    public void A_truck_station_without_a_belt_or_pipe_is_on_the_map_without_its_cargo_and_fuel_slot()
+    {
+        MapTruckStation station = StationOnTheMap("E1 BUILT BEFORE");
+
+        Assert.Null(station.Holds);
+        Assert.Null(station.FuelInSlot);
+    }
+
+    [Fact]
     public void A_truck_station_is_on_the_map_with_the_vehicles_that_stop_there()
     {
         Assert.Equal([new StoppingVehicle("B3 Through", VehicleType.Truck), new StoppingVehicle("b3 sll", VehicleType.Truck)], StationOnTheMap("B3 1").Vehicles);

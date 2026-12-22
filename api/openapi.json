@@ -4279,6 +4279,9 @@
           "refuelling",
           "fuelPerMinute",
           "fuel",
+          "cargo",
+          "fuelInSlot",
+          "holds",
           "vehicles"
         ],
         "type": "object",
@@ -4320,6 +4323,31 @@
               "null",
               "string"
             ]
+          },
+          "cargo": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "fuelInSlot": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "holds": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "number",
+              "format": "double"
+            }
           },
           "vehicles": {
             "type": "array",
