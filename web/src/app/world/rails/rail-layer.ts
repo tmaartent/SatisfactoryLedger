@@ -18,7 +18,7 @@ import { LitPlace } from './rail-risk-choice';
 import { carColours, standingCars, sticksOutText } from './standing-train';
 import { spanLine } from './track-span';
 import { TrackLooks, trackLooks } from './track-looks';
-import { trainColours } from './train-colours';
+import { routeColours } from '../route-colours';
 import { trainName } from './train-name';
 
 export const signalColours = { block: '#fafafa', path: '#ffb300', inError: '#e53935' };
@@ -214,7 +214,7 @@ export class RailLayer {
     }
     const trains = rails?.trains ?? [];
     const train = trains.find((train) => train.id === chosenTrain);
-    const colour = train && trainColours(trains).get(train.id);
+    const colour = train && routeColours(trains).get(train.id);
     const onRoute = new Set(train?.legs.flatMap((leg) => leg.tracks) ?? []);
     if (train) {
       for (const track of shapes.tracks.filter((track) => onRoute.has(track.id)))

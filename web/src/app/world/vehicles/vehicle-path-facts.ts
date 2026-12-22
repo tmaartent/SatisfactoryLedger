@@ -61,16 +61,24 @@ export interface TruckStationFacts {
   vehicles: string[];
 }
 
+export const fuelHandedOut = (
+  station: MapTruckStation,
+  itemName: (item: string) => string,
+): string => `${station.fuelPerMinute} ${station.fuel ? itemName(station.fuel) : 'fuel'} a minute`;
+
 function fuelText(station: MapTruckStation, itemName: (item: string) => string): string {
   switch (station.refuelling) {
     case 'known':
-      return `Hands out ${station.fuelPerMinute} ${station.fuel ? itemName(station.fuel) : 'fuel'} a minute`;
+      return `Hands out ${fuelHandedOut(station, itemName)}`;
     case 'notKnown':
       return "What it hands out isn't known: a vehicle that stops here hasn't docked there often enough yet";
     case 'noVehicleRefuels':
       return 'No vehicle refuels here';
   }
 }
+
+export const truckStationName = (station: MapTruckStation): string =>
+  station.name || (station.fluid ? 'Fluid truck station' : 'Truck station');
 
 export function truckStationFacts(
   station: MapTruckStation,
@@ -79,7 +87,7 @@ export function truckStationFacts(
 ): TruckStationFacts {
   return {
     id: station.id,
-    name: station.name || (station.fluid ? 'Fluid truck station' : 'Truck station'),
+    name: truckStationName(station),
     does: station.unloads ? 'Unloads' : 'Loads',
     form: station.fluid ? 'Fluid' : 'Solid',
     network: looks.network(station.id),

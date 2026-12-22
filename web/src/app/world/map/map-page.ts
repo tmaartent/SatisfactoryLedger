@@ -177,6 +177,7 @@ export class MapPage {
     () => loaded(this.world),
     () => this.sidebar.show('info'),
     (item) => this.names.item(item),
+    (bounds, margin, maxZoom) => this.fitVisible(bounds, margin, maxZoom),
   );
   protected readonly trackKeyColours = trackKeyColours;
   protected readonly markerColours = markerColours;

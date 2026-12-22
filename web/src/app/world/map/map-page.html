@@ -350,7 +350,11 @@
   @if (vehicles.offersTab()) {
     <ng-template appSidebarTab="vehicles" label="Vehicles" icon="local_shipping" [order]="-0.85">
       <section class="vehicles">
-        <app-vehicles-tab [listing]="vehicles.listing()" />
+        <app-vehicles-tab
+          [listing]="vehicles.listing()"
+          [details]="vehicles.details()"
+          [(chosen)]="vehicles.chosen"
+        />
       </section>
     </ng-template>
   }

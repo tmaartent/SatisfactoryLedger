@@ -3,8 +3,10 @@ import * as L from 'leaflet';
 import { MapTruckStation } from '../../api/models/map-truck-station';
 import { MapVehiclePath } from '../../api/models/map-vehicle-path';
 import { Position } from '../../shared/display';
-import { sampleCurve } from '../map/map-model';
+import { escapeHtml, sampleCurve } from '../map/map-model';
 import { PathLooks } from './path-looks';
+import { truckStationName } from './vehicle-path-facts';
+import { VehicleRoute } from './vehicle-route';
 
 const Pane = 'vehicle-paths';
 const BelowTheRails = '449';
@@ -19,6 +21,9 @@ const PickedWeight = 13;
 const WayMarkSize = 14;
 const WayMarksFromZoom = 1;
 const StationSize = 16;
+const RouteOutlineWeight = 15;
+const OffRoute = { casing: 0.35, path: 0.4 };
+const RouteStopSize = 22;
 
 const fromMetres = (position: Position): [number, number] => [-position.y, position.x];
 
@@ -48,6 +53,7 @@ export class VehiclePathLayer {
     looks: PathLooks,
     shown: boolean,
     picked: string | null,
+    route: VehicleRoute | null = null,
   ): void {
     if (!this.map) return;
     const groups = [this.paths, this.wayMarks, this.picked, this.stations];
@@ -56,8 +62,13 @@ export class VehiclePathLayer {
       for (const group of groups) group.remove();
       return;
     }
-    for (const path of paths) this.drawPath(path, looks, path.id === picked);
+    if (route)
+      for (const path of paths.filter((path) => route.paths.has(path.id)))
+        this.drawRouteOutline(path, route.colour);
+    for (const path of paths)
+      this.drawPath(path, looks, path.id === picked, !route || route.paths.has(path.id));
     for (const station of stations) this.drawStation(station, looks, station.id === picked);
+    if (route) this.drawRouteStops(route, stations);
     this.picked.addTo(this.map);
     this.paths.addTo(this.map);
     this.stations.addTo(this.map);
@@ -92,7 +103,60 @@ export class VehiclePathLayer {
     else this.wayMarks.remove();
   }
 
-  private drawPath(path: MapVehiclePath, looks: PathLooks, picked: boolean): void {
+  routeBounds(paths: readonly MapVehiclePath[], route: VehicleRoute | null): L.LatLngBounds | null {
+    const points = paths
+      .filter((path) => route?.paths.has(path.id))
+      .flatMap((path) => sampleCurve(path.curve, fromMetres));
+    return points.length > 0 ? L.latLngBounds(points) : null;
+  }
+
+  private drawRouteOutline(path: MapVehiclePath, colour: string): void {
+    L.polyline(sampleCurve(path.curve, fromMetres), {
+      pane: Pane,
+      renderer: this.renderer,
+      color: colour,
+      weight: RouteOutlineWeight,
+      opacity: 0.95,
+      interactive: false,
+      className: 'route-outline',
+    }).addTo(this.picked);
+  }
+
+  private drawRouteStops(route: VehicleRoute, stations: readonly MapTruckStation[]): void {
+    for (const station of stations) {
+      const stops = route.stops.get(station.id);
+      if (!stops) continue;
+      const name = truckStationName(station);
+      const title = `Stop ${stops.join(', ')}: ${name}`;
+      L.marker(fromMetres(station.place), {
+        pane: StationPane,
+        keyboard: false,
+        icon: L.divIcon({
+          className: 'route-stop',
+          html:
+            `<span style="display: flex; align-items: center; justify-content: center; ` +
+            `width: ${RouteStopSize}px; height: ${RouteStopSize}px; border-radius: 50%; ` +
+            `background: ${route.colour}; border: 2px solid #000; box-sizing: border-box; ` +
+            `color: #000; font: bold 12px/1 sans-serif">${stops.join(' · ')}</span>`,
+          iconSize: [RouteStopSize, RouteStopSize],
+          iconAnchor: [RouteStopSize / 2, -StationSize / 2],
+        }),
+        title,
+        alt: title,
+      })
+        .bindTooltip(
+          `<b>Stop ${stops.join(', ')}</b> of ${escapeHtml(route.name)}<br>${escapeHtml(name)}`,
+        )
+        .addTo(this.stations);
+    }
+  }
+
+  private drawPath(
+    path: MapVehiclePath,
+    looks: PathLooks,
+    picked: boolean,
+    onRoute: boolean,
+  ): void {
     const look = looks.of(path.id);
     const line = sampleCurve(path.curve, fromMetres);
     if (line.length < 2) return;
@@ -110,7 +174,7 @@ export class VehiclePathLayer {
       ...style,
       color: Casing,
       weight: CasingWeight,
-      opacity: look.kind === 'unused' ? 0.5 : 0.9,
+      opacity: onRoute ? (look.kind === 'unused' ? 0.5 : 0.9) : OffRoute.casing,
       interactive: false,
       className: 'vehicle-path-casing',
     }).addTo(this.paths);
@@ -119,7 +183,10 @@ export class VehiclePathLayer {
       color: look.colour,
       weight: PathWeight,
       dashArray: look.dashes ?? undefined,
-      className: `vehicle-path ${look.kind}${look.hatched ? ' intersection' : ''}`,
+      opacity: onRoute ? 1 : OffRoute.path,
+      className:
+        `vehicle-path ${look.kind}${look.hatched ? ' intersection' : ''}` +
+        `${onRoute ? '' : ' off-route'}`,
     })
       .on('click', (event: L.LeafletMouseEvent) => {
         L.DomEvent.stopPropagation(event);

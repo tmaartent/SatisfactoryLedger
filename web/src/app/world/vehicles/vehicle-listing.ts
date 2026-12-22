@@ -1,5 +1,5 @@
 import { VehiclesResponse } from '../../api/models/vehicles-response';
-import { trainColours } from '../rails/train-colours';
+import { routeColours } from '../route-colours';
 import { vehicleTypeNames } from './vehicle-path-facts';
 
 export interface ListedVehicle {
@@ -23,7 +23,7 @@ export function vehicleListing(
   if (failed !== null) return { state: 'failed', reason: failed };
   if (!answer) return { state: 'pending' };
   if (!answer.holdsVehiclePaths) return { state: 'notRead' };
-  const colours = trainColours(answer.vehicles);
+  const colours = routeColours(answer.vehicles);
   return {
     state: 'ready',
     vehicles: answer.vehicles.map((vehicle) => ({

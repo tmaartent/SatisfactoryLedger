@@ -6,7 +6,7 @@ import { TrainRiskSite } from '../../api/models/train-risk-site';
 import { place } from './place';
 import { RailKind, kindOf } from './rail-kind';
 import { sticksOutText } from './standing-train';
-import { trainColours } from './train-colours';
+import { routeColours } from '../route-colours';
 import { trainName } from './train-name';
 
 const siteTitles: Record<TrainRiskSite, string> = {
@@ -53,7 +53,7 @@ export function trainsOf(
   { allTrains }: Pick<TrainReport, 'allTrains'>,
   risk: TrainRiskResponse,
 ): (TrainRiskTrain & { id: string })[] {
-  const colours = trainColours(allTrains);
+  const colours = routeColours(allTrains);
   return [
     ...risk.trains.map((id) => ({ id, heldUp: false })),
     ...risk.heldUp.map((id) => ({ id, heldUp: true })),

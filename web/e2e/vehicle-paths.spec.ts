@@ -3,7 +3,13 @@ import { Locator, Page } from '@playwright/test';
 import { trucks } from './api';
 import recorded from './fixtures/api.json' with { type: 'json' };
 import { evidence, expect, pages, tabLiesOverPage, test, whole } from './test';
-import { LeafletZoomAnimation, mapStoppedMoving, zoomAllTheWayOut, zoomIn } from './map';
+import {
+  clearOfTheLegendAndTheFocus,
+  LeafletZoomAnimation,
+  mapStoppedMoving,
+  zoomAllTheWayOut,
+  zoomIn,
+} from './map';
 
 const truckWorld = `/snapshots/${trucks}/map`;
 
@@ -57,9 +63,25 @@ async function openVehicles(page: Page): Promise<void> {
   if ((await button.getAttribute('aria-pressed')) !== 'true') await button.click();
 }
 
-const recordedFleet = (): { name: string; error: string | null }[] =>
+interface RecordedVehicle {
+  name: string;
+  error: string | null;
+  legs: { paths: string[]; problem: string | null }[];
+}
+
+const recordedFleet = (): RecordedVehicle[] =>
   JSON.parse(JSON.stringify(answers[`GET /api/v1/world/snapshots/${trucks}/vehicles`].body))
     .vehicles;
+
+const vehicleButton = (page: Page, index: number) =>
+  listed(page).nth(index).locator('button.vehicle');
+
+const chosenVehicle = (page: Page) => page.getByRole('region', { name: 'Chosen vehicle' });
+
+const routeOutline = (page: Page) => page.locator('.leaflet-vehicle-paths-pane path.route-outline');
+
+const routeStops = (page: Page, marks = '') =>
+  page.locator(`.leaflet-vehicle-paths-pane .route-stop${marks}`);
 
 const MostZoomSteps = 8;
 
@@ -242,6 +264,50 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(e1Wrong.locator('.error')).toContainText('Too few stations');
     await expect(listed(page).locator('.name', { hasText: 'Unnamed' }).first()).toBeVisible();
     await evidence(page, 'vehicles-tab', vehiclesTab(page));
+
+    const io = fleet.findIndex((vehicle) => vehicle.name === 'IO');
+    const ioRoute = new Set(fleet[io].legs.flatMap((leg) => leg.paths)).size;
+    await vehicleButton(page, io).click();
+    await expect(routeOutline(page)).toHaveCount(ioRoute);
+    await expect(paths(page, ':not(.off-route)')).toHaveCount(ioRoute);
+    await expect(paths(page, '.off-route')).toHaveCount(vehiclePaths().length - ioRoute);
+    await expect(routeStops(page)).toHaveCount(2);
+    await expect(routeStops(page, '[title="Stop 1: IO IN"]')).toHaveCount(1);
+    await expect(routeStops(page, '[title="Stop 2: IO OUT"]')).toHaveCount(1);
+    await expect(routeOutline(page).first()).toHaveAttribute('stroke', /^#/);
+    const details = chosenVehicle(page);
+    await expect(details.locator('ol.stops li')).toHaveText(['IO IN', 'IO OUT']);
+    await expect(details).toContainText('Route length');
+    await expect(details).toContainText('204.1 m');
+    await expect(details).toContainText('49.4 s');
+    await expect(details).toContainText('Packaged Ionized Fuel');
+    await expect(details.locator('.refuels-at')).toContainText('IO OUT, which hands out');
+    await mapStoppedMoving(page);
+    await expect(routeOutline(page).first()).toBeInViewport();
+    if (!tabLiesOverPage(page)) await clearOfTheLegendAndTheFocus(page, routeOutline(page));
+    await evidence(page, 'vehicle-route', details, page.locator('.map'));
+
+    const e2Wrong = fleet.findIndex(
+      (vehicle) => vehicle.legs.length === 2 && vehicle.legs.some((leg) => leg.problem === 'noWay'),
+    );
+    await vehicleButton(page, e2Wrong).click();
+    await expect(vehicleButton(page, io)).toHaveAttribute('aria-expanded', 'false');
+    await expect(details).toContainText('E2 Wrong Out → E2 Wrong In: no way there');
+    await expect(details).toContainText('not known: a leg has no predicted way');
+    await expect(details.locator('.error')).toContainText('Unable to reach station');
+    await expect(routeOutline(page)).toHaveCount(1);
+
+    await vehicleButton(page, e2Wrong).click();
+    await expect(details).toHaveCount(0);
+    await expect(routeOutline(page)).toHaveCount(0);
+    await expect(paths(page, '.off-route')).toHaveCount(0);
+
+    await vehicleButton(page, io).click();
+    await expect(routeOutline(page)).toHaveCount(ioRoute);
+    await details.getByRole('button', { name: 'Clear' }).click();
+    await expect(details).toHaveCount(0);
+    await expect(routeOutline(page)).toHaveCount(0);
+    await expect(routeStops(page)).toHaveCount(0);
   });
 
   test('says why the vehicles could not be worked out, and that a snapshot imported before vehicle paths had its vehicles not read', async ({

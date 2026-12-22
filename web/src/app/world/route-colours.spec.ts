@@ -1,5 +1,5 @@
-import { markerColours } from './rail-layer';
-import { trainColours } from './train-colours';
+import { markerColours } from './rails/rail-layer';
+import { routeColours } from './route-colours';
 
 const NearestHueApartDegrees = 25;
 
@@ -22,11 +22,11 @@ function huesApart(a: string, b: string): number {
   return Math.min(apart, 360 - apart);
 }
 
-describe('the train colours', () => {
+describe('the route colours', () => {
   const trains = Array.from({ length: 12 }, (_, index) => ({ id: `train ${index}` }));
 
   it('draws no train near the train station orange', () => {
-    const colours = [...new Set(trainColours(trains).values())];
+    const colours = [...new Set(routeColours(trains).values())];
     expect(colours.length).toBeGreaterThan(1);
     for (const colour of colours)
       expect(huesApart(colour, markerColours.station)).toBeGreaterThanOrEqual(

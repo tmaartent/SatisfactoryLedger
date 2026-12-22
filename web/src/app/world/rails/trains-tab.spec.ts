@@ -9,7 +9,7 @@ import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { UnpredictableLegResponse } from '../../api/models/unpredictable-leg-response';
 import { CarResponse } from '../../api/models/car-response';
 import { SeeIn3dLink } from '../area/see-in-3d';
-import { trainColours } from './train-colours';
+import { routeColours } from '../route-colours';
 import { TrainsTab } from './trains-tab';
 
 const locomotive = (id: string, facesBackwards = false): CarResponse => ({
@@ -206,12 +206,12 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
     host.allTrains.set(all);
     await fixture.whenStable();
 
-    const colours = trainColours(all);
+    const colours = routeColours(all);
     expect(pills().map((pill) => pill.style.getPropertyValue('--train'))).toEqual([
       colours.get(shuttle.id),
       colours.get(oreRun.id),
     ]);
-    expect(colours.get(shuttle.id)).not.toBe(trainColours([shuttle, oreRun]).get(shuttle.id));
+    expect(colours.get(shuttle.id)).not.toBe(routeColours([shuttle, oreRun]).get(shuttle.id));
   });
 
   it('names a held-up train it does not list, from all the trains', async () => {
