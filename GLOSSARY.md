@@ -323,7 +323,7 @@ A snapshot's **vehicle paths**, their nodes, truck stations and **vehicles**, as
 _Avoid_: road layout, path layout (the pipes' layouts)
 
 **Vehicle**:
-A wheeled vehicle that carries cargo and drives a **route** by itself: a truck, fluid truck, tractor, explorer or factory cart (the owner 2026-12-18: the factory cart is equipment in the game, but it has a slot and can drive by itself). Read only while it drives by itself, whatever its **stops**; one driven by hand or parked isn't. We don't read where it is, its cargo or its fuel. The Cyber Wagon carries cargo but no vehicle path takes it, so it isn't one.
+A wheeled vehicle that carries cargo and drives a **route** by itself: a truck, fluid truck, tractor, explorer or factory cart (the owner 2026-12-18: the factory cart is equipment in the game, but it has a slot and can drive by itself). Read only while it drives by itself, whatever its **stops**; one driven by hand or parked isn't. We read the fuel it burns, but not where it is or its cargo. The Cyber Wagon carries cargo but no vehicle path takes it, so it isn't one.
 _Avoid_: truck (for vehicles of every type), car (a **train**'s)
 
 **Vehicle path**:

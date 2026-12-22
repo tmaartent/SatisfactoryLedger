@@ -108,10 +108,56 @@ public class RefuellingTests
 
     private static Vehicle StoppingAt(BuildableId id, params BuildableId[] stops) => new(id, VehicleType.Truck, id.Id, stops);
 
-    private static FuelBurn BurnAt(IReadOnlyList<Vehicle> vehicles, params StationRecord[] records) =>
+    private static FuelBurn BurnAt(IReadOnlyList<Vehicle> vehicles, params StationRecord[] records) => RefuellingAt(vehicles, records).Burn;
+
+    private static TruckStationRefuelling RefuellingAt(IReadOnlyList<Vehicle> vehicles, params StationRecord[] records) =>
         Refuelling.OfTruckStations(
             [new TruckStation(Station, "", Dock, Unloads: false, Fluid: false, new PointInMetres(0, 0, 0)) { Records = records }],
             vehicles)[Station];
+
+    private static TruckStationRefuelling RefuellingOf(ItemId? fuel, ItemId? otherFuel) => RefuellingAt(
+        [StoppingAt(Truck, Dock, OtherDock) with { Fuel = fuel }, StoppingAt(OtherTruck, Dock, OtherDock) with { Fuel = otherFuel }],
+        new StationRecord(Truck, 2, 60, EverRefuelled: true),
+        new StationRecord(OtherTruck, 2, 60, EverRefuelled: true));
+
+    [Fact]
+    [Trait("Rule", "BR-A28")]
+    public void A_truck_station_whose_vehicles_all_burn_one_fuel_burns_it_with_an_empty_slot_too()
+    {
+        TruckStationRefuelling refuelling = RefuellingOf(RocketFuel, RocketFuel);
+
+        Assert.Equal((RocketFuel, RocketFuel), (refuelling.OnlyKnownFuel, refuelling.FuelWithAnEmptySlot));
+    }
+
+    [Fact]
+    [Trait("Rule", "BR-A28")]
+    public void A_truck_station_whose_vehicles_burn_different_fuels_has_no_fuel_to_name()
+    {
+        TruckStationRefuelling refuelling = RefuellingOf(RocketFuel, ItemId.Of("Desc_Coal_C"));
+
+        Assert.Equal(((ItemId?)null, (ItemId?)null), (refuelling.OnlyKnownFuel, refuelling.FuelWithAnEmptySlot));
+    }
+
+    [Fact]
+    [Trait("Rule", "BR-A28")]
+    public void A_vehicle_whose_fuel_is_not_known_leaves_an_empty_slots_fuel_open_and_the_other_vehicles_fuel_named()
+    {
+        TruckStationRefuelling refuelling = RefuellingOf(RocketFuel, otherFuel: null);
+
+        Assert.Equal((RocketFuel, (ItemId?)null), (refuelling.OnlyKnownFuel, refuelling.FuelWithAnEmptySlot));
+    }
+
+    [Fact]
+    [Trait("Rule", "BR-A28")]
+    public void A_vehicle_that_only_docks_has_no_say_in_an_empty_slots_fuel()
+    {
+        TruckStationRefuelling refuelling = RefuellingAt(
+            [StoppingAt(Truck, Dock, OtherDock) with { Fuel = RocketFuel }, StoppingAt(OtherTruck, Dock, OtherDock)],
+            new StationRecord(Truck, 2, 60, EverRefuelled: true),
+            new StationRecord(OtherTruck, 0, 60, EverRefuelled: false));
+
+        Assert.Equal(RocketFuel, refuelling.FuelWithAnEmptySlot);
+    }
 
     [Fact]
     [Trait("Rule", "BR-A28")]

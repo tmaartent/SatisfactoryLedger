@@ -181,15 +181,25 @@ internal sealed record SnapshotDocument(
             Depot = DepotStock is { Count: > 0 } depot ? DepotOf(depot) : null,
         };
 
-        Dictionary<BuildableId, FuelBurn> fuelBurns = new(DroneFuelBurns());
-        foreach ((BuildableId station, FuelBurn burn) in TruckStationFuelBurns())
+        IReadOnlyDictionary<BuildableId, FuelBurn> droneFuelBurns = DroneFuelBurns();
+        IReadOnlyDictionary<BuildableId, TruckStationRefuelling> refuelling = RefuellingAtTruckStations();
+        return new WorldGraph(
+            Buildables.Select(buildable => refuelling.TryGetValue(BuildableId.Of(buildable.Id), out TruckStationRefuelling? station)
+                ? TruckStationOf(buildable, station, copied)
+                : buildable.ToBuildable(copied, droneFuelBurns.GetValueOrDefault(BuildableId.Of(buildable.Id)))),
+            Connections.Select(connection => new Connection(BuildableId.Of(connection.From), BuildableId.Of(connection.To), connection.FromPort, connection.ToPort)));
+    }
+
+    private static Buildable TruckStationOf(BuildableDocument buildable, TruckStationRefuelling refuelling, CopiedCatalog copied)
+    {
+        if (buildable.Burns is { Count: > 0 })
         {
-            fuelBurns[station] = burn;
+            return buildable.ToBuildable(copied, refuelling.Burn);
         }
 
-        return new WorldGraph(
-            Buildables.Select(buildable => buildable.ToBuildable(copied, fuelBurns.GetValueOrDefault(BuildableId.Of(buildable.Id)))),
-            Connections.Select(connection => new Connection(BuildableId.Of(connection.From), BuildableId.Of(connection.To), connection.FromPort, connection.ToPort)));
+        return refuelling.FuelWithAnEmptySlot is { } fuel
+            ? (buildable with { Burns = [fuel.Id] }).ToBuildable(copied, refuelling.Burn)
+            : buildable.ToBuildable(copied);
     }
 
     private Dictionary<ItemId, int> StackSizesOf() =>
@@ -202,16 +212,15 @@ internal sealed record SnapshotDocument(
         return Inventory.OfDepot(holds, stackSizes, Inventory.DepotStacks(holds, stackSizes));
     }
 
-    private IEnumerable<KeyValuePair<BuildableId, FuelBurn>> TruckStationFuelBurns()
+    private IReadOnlyDictionary<BuildableId, TruckStationRefuelling> RefuellingAtTruckStations()
     {
         if (VehiclePaths is not { } paths || paths.Stations.Any(station => station.Records is null))
         {
-            return [];
+            return new Dictionary<BuildableId, TruckStationRefuelling>();
         }
 
-        HashSet<BuildableId> fuelled = [.. Buildables.Where(buildable => buildable.Burns is { Count: > 0 }).Select(buildable => BuildableId.Of(buildable.Id))];
         VehiclePathLayout layout = DocumentToVehiclePathLayout.LayoutOf(paths);
-        return Refuelling.OfTruckStations(layout.Stations.Where(station => fuelled.Contains(station.Id)), [.. layout.Vehicles]);
+        return Refuelling.OfTruckStations(layout.Stations, [.. layout.Vehicles]);
     }
 
     private IReadOnlyDictionary<BuildableId, FuelBurn> DroneFuelBurns()

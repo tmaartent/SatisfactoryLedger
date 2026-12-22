@@ -14,27 +14,31 @@ import { VehiclePathFacts } from './vehicle-path-facts';
       @if (shown.legacy) {
         <p>Legacy path: made from a route recorded before 1.2, so it can't be edited</p>
       }
-      <table>
-        <caption>
-          The game's verdict per vehicle type
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">Vehicle</th>
-            <th scope="col">Verdict</th>
-            <th scope="col">Virtual length</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (verdict of shown.verdicts; track verdict.vehicle) {
+      @if (shown.verdicts.length > 0) {
+        <table>
+          <caption>
+            The game's verdict per vehicle type
+          </caption>
+          <thead>
             <tr>
-              <td>{{ verdict.vehicle }}</td>
-              <td>{{ verdict.verdict }}</td>
-              <td>{{ verdict.virtualLength }}</td>
+              <th scope="col">Vehicle</th>
+              <th scope="col">Verdict</th>
+              <th scope="col">Virtual length</th>
             </tr>
-          }
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            @for (verdict of shown.verdicts; track verdict.vehicle) {
+              <tr>
+                <td>{{ verdict.vehicle }}</td>
+                <td>{{ verdict.verdict }}</td>
+                <td>{{ verdict.virtualLength }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p>The game has neither judged nor measured this path</p>
+      }
       <button mat-button type="button" (click)="cleared.emit()">Clear</button>
     </section>
   `,

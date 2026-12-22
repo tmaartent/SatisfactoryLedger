@@ -43,10 +43,10 @@ public sealed class VehiclePathLayout
     {
         ArgumentNullException.ThrowIfNull(vehicle);
         return vehicle.Stops
-            .Select(stop => StationAt(stop)?.Records.FirstOrDefault(record => record.Vehicle == vehicle.Id && record.SecondsBetweenDocks > 0))
-            .OfType<StationRecord>()
-            .Select(record => (decimal?)record.SecondsBetweenDocks)
-            .FirstOrDefault();
+            .GroupBy(stop => stop)
+            .OrderBy(visits => visits.Count())
+            .Select(visits => StationAt(visits.Key)?.RecordOf(vehicle) is { SecondsBetweenDocks: > 0 } record ? record.SecondsBetweenDocks * visits.Count() : (decimal?)null)
+            .FirstOrDefault(seconds => seconds is not null);
     }
 
     public VehicleRoute RouteOf(Vehicle vehicle)
@@ -80,7 +80,7 @@ public sealed class VehiclePathLayout
 
         foreach (TruckStation station in stations)
         {
-            nodes.Join(station.DockingNode, station.DockingNode);
+            nodes.Add(station.DockingNode);
         }
 
         return

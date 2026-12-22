@@ -16,6 +16,7 @@ import { DesignRisksResponse } from '../../api/models/design-risks-response';
 import { WorldMapResponse } from '../../api/models/world-map-response';
 import { loaded } from '../../shared/loaded';
 import { linkTo, SeeIn3dLink } from '../area/see-in-3d';
+import { fromMetres } from '../map/map-model';
 import { numberText } from '../risk-number';
 import {
   DesignRiskListing,
@@ -99,7 +100,7 @@ export function pipeRisksOnTheMap(
     for (const risk of risks) {
       const { colour, offset } = pipeDesignLooks[risk.kind];
       const title = titles.get(risk.kind) ?? risk.kind;
-      L.marker([-risk.position.y, risk.position.x], {
+      L.marker(fromMetres(risk.position), {
         icon: L.divIcon({
           html: `<span style="background-color: ${colour}"></span>`,
           className: 'design-risk',
