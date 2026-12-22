@@ -33727,7 +33727,8 @@
             }
           ]
         },
-        "vehiclePaths": []
+        "vehiclePaths": [],
+        "truckStations": []
       }
     },
     "GET /api/v1/world/snapshots/01a28921-0d72-7847-accb-d844b36a8611/rail-design-risks": {
@@ -47223,7 +47224,8 @@
             }
           ]
         },
-        "vehiclePaths": []
+        "vehiclePaths": [],
+        "truckStations": []
       }
     },
     "GET /api/v1/world/snapshots/01a28921-107c-7908-b299-04842fcc3394/rail-design-risks": {
@@ -116017,7 +116019,8 @@
             }
           ]
         },
-        "vehiclePaths": []
+        "vehiclePaths": [],
+        "truckStations": []
       }
     },
     "GET /api/v1/world/snapshots/01a28921-1446-7fb0-bcb5-2a0b501442b8/rail-design-risks": {
@@ -176881,6 +176884,671 @@
                 }
               }
             ]
+          }
+        ],
+        "truckStations": [
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_FluidTruckStation_C_2147179821",
+            "name": "Transport/RoadVehicles/Infrastructure/FluidTruckStation",
+            "place": {
+              "x": 2271.62,
+              "y": -1593.36,
+              "z": 76.38
+            },
+            "unloads": false,
+            "fluid": true,
+            "vehiclePathNetwork": 21,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_FluidTruckStation_C_2147182397",
+            "name": "Transport/RoadVehicles/Infrastructure/FluidTruckStation",
+            "place": {
+              "x": 2248.62,
+              "y": -1608.6,
+              "z": 76.38
+            },
+            "unloads": false,
+            "fluid": true,
+            "vehiclePathNetwork": 21,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146921864",
+            "name": "B1 RIGHT OUT LOOP 1",
+            "place": {
+              "x": 2375.62,
+              "y": -1741.3,
+              "z": 76.38
+            },
+            "unloads": true,
+            "fluid": false,
+            "vehiclePathNetwork": 8,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146922926",
+            "name": "B1 RIGHT OUT LOOP 2",
+            "place": {
+              "x": 2443.87,
+              "y": -1742.44,
+              "z": 76.38
+            },
+            "unloads": true,
+            "fluid": false,
+            "vehiclePathNetwork": 4,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146923640",
+            "name": "B1 RIGHT IN LOOP 2",
+            "place": {
+              "x": 2415.36,
+              "y": -1757.48,
+              "z": 76.38
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 4,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146928912",
+            "name": "B1 RIGHT IN LOOP 1",
+            "place": {
+              "x": 2409.62,
+              "y": -1725.48,
+              "z": 76.38
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 8,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146944131",
+            "name": "r1 IN",
+            "place": {
+              "x": 2299.49,
+              "y": -1821.48,
+              "z": 76.38
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 1,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146986946",
+            "name": "Transport/RoadVehicles/Infrastructure/TruckStation",
+            "place": {
+              "x": 2257.62,
+              "y": -1820.48,
+              "z": 76.38
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 20,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146988390",
+            "name": "Transport/RoadVehicles/Infrastructure/TruckStation",
+            "place": {
+              "x": 2257.62,
+              "y": -1797.48,
+              "z": 76.38
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 20,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147027718",
+            "name": "B1 WRONG OUT LOOP 2",
+            "place": {
+              "x": 2421.61,
+              "y": -1665.05,
+              "z": 76.38
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 12,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147028454",
+            "name": "B1 WRONG IN LOOP 2",
+            "place": {
+              "x": 2357.62,
+              "y": -1665.23,
+              "z": 76.38
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 12,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029084",
+            "name": "B1 WRONG OUT LOOP 1",
+            "place": {
+              "x": 2380.33,
+              "y": -1690.47,
+              "z": 76.38
+            },
+            "unloads": true,
+            "fluid": false,
+            "vehiclePathNetwork": 13,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029800",
+            "name": "B1 WRONG IN LOOP 1",
+            "place": {
+              "x": 2375.83,
+              "y": -1641.73,
+              "z": 76.38
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 13,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147082482",
+            "name": "b2 out",
+            "place": {
+              "x": 2493.14,
+              "y": -1845.12,
+              "z": 76.38
+            },
+            "unloads": true,
+            "fluid": false,
+            "vehiclePathNetwork": 3,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938",
+            "name": "b2 in",
+            "place": {
+              "x": 2507.52,
+              "y": -1932.24,
+              "z": 76.38
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 3,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147095271",
+            "name": "E4 WRONG OUT",
+            "place": {
+              "x": 2389.01,
+              "y": -1620.48,
+              "z": 76.38
+            },
+            "unloads": true,
+            "fluid": false,
+            "vehiclePathNetwork": 14,
+            "unused": true
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147096094",
+            "name": "E4 WRONG IN",
+            "place": {
+              "x": 2388.53,
+              "y": -1597.48,
+              "z": 76.38
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 14,
+            "unused": true
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147105817",
+            "name": "B3 3",
+            "place": {
+              "x": 2249.62,
+              "y": -1739.48,
+              "z": 76.38
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 7,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110104",
+            "name": "B3 1",
+            "place": {
+              "x": 2245.79,
+              "y": -1767.48,
+              "z": 76.38
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 7,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110915",
+            "name": "B3 2",
+            "place": {
+              "x": 2276.62,
+              "y": -1767.48,
+              "z": 76.38
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 7,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147131629",
+            "name": "Not connected station",
+            "place": {
+              "x": 2241.62,
+              "y": -1659.48,
+              "z": 76.37
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 24,
+            "unused": true
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147135247",
+            "name": "Transport/RoadVehicles/Infrastructure/TruckStation",
+            "place": {
+              "x": 2517.57,
+              "y": -1965.97,
+              "z": 76.38
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 15,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147135846",
+            "name": "Transport/RoadVehicles/Infrastructure/TruckStation",
+            "place": {
+              "x": 2502.62,
+              "y": -2029.65,
+              "z": 76.38
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 15,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147182759",
+            "name": "E1 BUILT BEFORE",
+            "place": {
+              "x": 2328.62,
+              "y": -1493.48,
+              "z": 76.37
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 25,
+            "unused": true
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147216251",
+            "name": "far off station",
+            "place": {
+              "x": 2463.97,
+              "y": -1993.99,
+              "z": 76.38
+            },
+            "unloads": true,
+            "fluid": false,
+            "vehiclePathNetwork": 0,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147237434",
+            "name": "f1 coal fuel limited",
+            "place": {
+              "x": 2257.62,
+              "y": -1920.48,
+              "z": 76.38
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 0,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147245028",
+            "name": "E1 IN",
+            "place": {
+              "x": 2389.62,
+              "y": -1481.55,
+              "z": 76.38
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 9,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147245669",
+            "name": "E1 OUT",
+            "place": {
+              "x": 2301.62,
+              "y": -1481.38,
+              "z": 76.38
+            },
+            "unloads": true,
+            "fluid": false,
+            "vehiclePathNetwork": 9,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147260705",
+            "name": "E1 Wrong IN",
+            "place": {
+              "x": 2354.58,
+              "y": -1429.48,
+              "z": 76.38
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 18,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147285621",
+            "name": "Only explorer",
+            "place": {
+              "x": 2268.83,
+              "y": -1636.48,
+              "z": 76.38
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 6,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147292361",
+            "name": "Transport/RoadVehicles/Infrastructure/TruckStation",
+            "place": {
+              "x": 2256.62,
+              "y": -1712.48,
+              "z": 76.38
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 6,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147293001",
+            "name": "Transport/RoadVehicles/Infrastructure/TruckStation",
+            "place": {
+              "x": 2280.9,
+              "y": -1692.98,
+              "z": 76.38
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 6,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147321297",
+            "name": "E2 Wrong In",
+            "place": {
+              "x": 2351.56,
+              "y": -1556.48,
+              "z": 76.38
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 23,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147331591",
+            "name": "E2 Wrong Out",
+            "place": {
+              "x": 2320.92,
+              "y": -1556.48,
+              "z": 76.38
+            },
+            "unloads": true,
+            "fluid": false,
+            "vehiclePathNetwork": 23,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147354804",
+            "name": "E3 WRONG STEEP OUT",
+            "place": {
+              "x": 2223.52,
+              "y": -1523.01,
+              "z": 120.86
+            },
+            "unloads": true,
+            "fluid": false,
+            "vehiclePathNetwork": 5,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147356365",
+            "name": "IO OUT",
+            "place": {
+              "x": 2313.62,
+              "y": -1389.48,
+              "z": 76.38
+            },
+            "unloads": true,
+            "fluid": false,
+            "vehiclePathNetwork": 22,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147357031",
+            "name": "E3 WRONG STEEP IN",
+            "place": {
+              "x": 2230.09,
+              "y": -1511.03,
+              "z": 120.82
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 5,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147358683",
+            "name": "r2 out",
+            "place": {
+              "x": 2331.69,
+              "y": -1897.48,
+              "z": 76.38
+            },
+            "unloads": true,
+            "fluid": false,
+            "vehiclePathNetwork": 2,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147359440",
+            "name": "r2 in",
+            "place": {
+              "x": 2264.74,
+              "y": -1878.07,
+              "z": 76.38
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 2,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147363590",
+            "name": "Transport/RoadVehicles/Infrastructure/TruckStation",
+            "place": {
+              "x": 2313.62,
+              "y": -1757.48,
+              "z": 76.38
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 19,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147364429",
+            "name": "Transport/RoadVehicles/Infrastructure/TruckStation",
+            "place": {
+              "x": 2324.62,
+              "y": -1744.48,
+              "z": 76.38
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 19,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147372892",
+            "name": "IO IN",
+            "place": {
+              "x": 2377.62,
+              "y": -1389.48,
+              "z": 76.38
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 22,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147388177",
+            "name": "Transport/RoadVehicles/Infrastructure/TruckStation",
+            "place": {
+              "x": 2313.72,
+              "y": -1715.48,
+              "z": 76.38
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 17,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147388882",
+            "name": "Transport/RoadVehicles/Infrastructure/TruckStation",
+            "place": {
+              "x": 2329.62,
+              "y": -1696.48,
+              "z": 76.38
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 17,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147413327",
+            "name": "Transport/RoadVehicles/Infrastructure/TruckStation",
+            "place": {
+              "x": 2306.85,
+              "y": -1653.48,
+              "z": 76.38
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 11,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147414151",
+            "name": "Transport/RoadVehicles/Infrastructure/TruckStation",
+            "place": {
+              "x": 2308.04,
+              "y": -1671.48,
+              "z": 76.38
+            },
+            "unloads": true,
+            "fluid": false,
+            "vehiclePathNetwork": 11,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147455086",
+            "name": "E2 WRONG OUT",
+            "place": {
+              "x": 2339.71,
+              "y": -1533.48,
+              "z": 76.38
+            },
+            "unloads": true,
+            "fluid": false,
+            "vehiclePathNetwork": 10,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147455155",
+            "name": "R1 OUT",
+            "place": {
+              "x": 2437.62,
+              "y": -1845.48,
+              "z": 76.38
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 1,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147455819",
+            "name": "E2 WRONG IN",
+            "place": {
+              "x": 2356.99,
+              "y": -1517.48,
+              "z": 76.38
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 10,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147464225",
+            "name": "E5 Different Fuel No replace IN",
+            "place": {
+              "x": 2316.9,
+              "y": -1597.48,
+              "z": 76.38
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 16,
+            "unused": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147464773",
+            "name": "E5 Different Fuel No replace OUT",
+            "place": {
+              "x": 2319.28,
+              "y": -1622.54,
+              "z": 76.38
+            },
+            "unloads": true,
+            "fluid": false,
+            "vehiclePathNetwork": 16,
+            "unused": false
           }
         ]
       }
