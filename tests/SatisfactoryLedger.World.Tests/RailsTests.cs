@@ -95,8 +95,8 @@ public class RailsTests
 
         Assert.Equal(("Coal Express", 48, true), (train.Name, train.Length, train.TwoHeaded));
         Assert.Equal(
-            [(Wire.VehicleKind.Locomotive, false), (Wire.VehicleKind.FreightWagon, false), (Wire.VehicleKind.Locomotive, true)],
-            train.Vehicles.Select(vehicle => (vehicle.Kind, vehicle.FacesBackwards)));
+            [(Wire.CarKind.Locomotive, false), (Wire.CarKind.FreightWagon, false), (Wire.CarKind.Locomotive, true)],
+            train.Cars.Select(car => (car.Kind, car.FacesBackwards)));
     }
 
     [Fact]
@@ -246,7 +246,7 @@ public class RailsTests
         Assert.Equal(("into the lane", 40.0), (standing?.Signal, standing?.Room));
         Assert.Equal([new Wire.TrackSpanResult("lane", 0, 40)], standing?.Stands);
         Assert.Equal([new Wire.TrackSpanResult("west", 76, 100)], standing?.Tail);
-        Assert.Equal(["vehicle 0", "vehicle 1", "vehicle 2", "vehicle 3"], standing?.Vehicles.Select(vehicle => vehicle.Id));
+        Assert.Equal(["car 0", "car 1", "car 2", "car 3"], standing?.Cars.Select(car => car.Id));
     }
 
     [Fact]
@@ -292,7 +292,7 @@ public class RailsTests
                 new Train(
                     BuildableId.Of("train"),
                     "Coal Express",
-                    [.. Enumerable.Range(0, 4).Select(place => new Vehicle(BuildableId.Of($"vehicle {place}"), place == 0 ? VehicleKind.Locomotive : VehicleKind.FreightWagon, FacesBackwards: false))],
+                    [.. Enumerable.Range(0, 4).Select(place => new Car(BuildableId.Of($"car {place}"), place == 0 ? CarKind.Locomotive : CarKind.FreightWagon, FacesBackwards: false))],
                     [BuildableId.Of("a identifier"), BuildableId.Of("b identifier")]),
             ],
         };

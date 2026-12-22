@@ -12,9 +12,9 @@ namespace SatisfactoryLedger.World.SaveFile.Tests;
 
 public class SavedTrainsTests
 {
-    private const string Locomotive = "/Game/FactoryGame/Buildable/Vehicle/Train/Locomotive/BP_Locomotive.BP_Locomotive_C";
+    private const string Locomotive = "/Game/FactoryGame/Buildable/Car/Train/Locomotive/BP_Locomotive.BP_Locomotive_C";
 
-    private const string FreightWagon = "/Game/FactoryGame/Buildable/Vehicle/Train/Wagon/BP_FreightWagon.BP_FreightWagon_C";
+    private const string FreightWagon = "/Game/FactoryGame/Buildable/Car/Train/Wagon/BP_FreightWagon.BP_FreightWagon_C";
 
     private static readonly string TrainPath = LevelPath + "BP_Train_C_1";
 
@@ -36,7 +36,7 @@ public class SavedTrainsTests
     [Fact]
     public void A_train_has_its_name()
     {
-        Train train = ReadTrain([.. TrainOf("Coal Express", "1"), Vehicle("1", Locomotive)]);
+        Train train = ReadTrain([.. TrainOf("Coal Express", "1"), Car("1", Locomotive)]);
 
         Assert.Equal((BuildableId.Of(TrainPath), "Coal Express"), (train.Id, train.Name));
     }
@@ -47,14 +47,14 @@ public class SavedTrainsTests
         Train train = ReadTrain(
         [
             .. TrainOf("Coal Express", "1", "3"),
-            Vehicle("1", Locomotive, behind: "2"),
-            Vehicle("2", FreightWagon, inFront: "1", behind: "3"),
-            Vehicle("3", Locomotive, inFront: "2", reversed: true),
+            Car("1", Locomotive, behind: "2"),
+            Car("2", FreightWagon, inFront: "1", behind: "3"),
+            Car("3", Locomotive, inFront: "2", reversed: true),
         ]);
 
         Assert.Equal(
-            [(VehicleKind.Locomotive, false), (VehicleKind.FreightWagon, false), (VehicleKind.Locomotive, true)],
-            train.Vehicles.Select(vehicle => (vehicle.Kind, vehicle.FacesBackwards)));
+            [(CarKind.Locomotive, false), (CarKind.FreightWagon, false), (CarKind.Locomotive, true)],
+            train.Cars.Select(car => (car.Kind, car.FacesBackwards)));
     }
 
     [Fact]
@@ -63,20 +63,20 @@ public class SavedTrainsTests
         Train train = ReadTrain(
         [
             .. TrainOf("Coal Express", "1", "3"),
-            Vehicle("1", Locomotive, behind: "2"),
-            Vehicle("2", FreightWagon, inFront: "3", behind: "1"),
-            Vehicle("3", FreightWagon, inFront: "2"),
+            Car("1", Locomotive, behind: "2"),
+            Car("2", FreightWagon, inFront: "3", behind: "1"),
+            Car("3", FreightWagon, inFront: "2"),
         ]);
 
         Assert.Equal(
             [VehiclePath("1"), VehiclePath("2"), VehiclePath("3")],
-            train.Vehicles.Select(vehicle => vehicle.Id.Id));
+            train.Cars.Select(car => car.Id.Id));
     }
 
     [Fact]
     public void A_timetable_stops_at_the_train_station_identifiers_in_its_order()
     {
-        Train train = ReadTrain([.. TrainOf("Coal Express", "1"), Vehicle("1", Locomotive), Timetable(CoalMine, CopperHill)]);
+        Train train = ReadTrain([.. TrainOf("Coal Express", "1"), Car("1", Locomotive), Timetable(CoalMine, CopperHill)]);
 
         Assert.Equal([BuildableId.Of(CoalMine), BuildableId.Of(CopperHill)], train.Timetable);
     }
@@ -84,7 +84,7 @@ public class SavedTrainsTests
     [Fact]
     public void A_train_without_a_timetable_has_no_stops()
     {
-        Assert.Empty(ReadTrain([.. TrainOf("Coal Express", "1", timetable: false), Vehicle("1", Locomotive)]).Timetable);
+        Assert.Empty(ReadTrain([.. TrainOf("Coal Express", "1", timetable: false), Car("1", Locomotive)]).Timetable);
     }
 
     private static string VehiclePath(string number) => LevelPath + "BP_Vehicle_C_" + number;
@@ -93,7 +93,7 @@ public class SavedTrainsTests
     [
         new ActorObject
         {
-            TypePath = "/Game/FactoryGame/Buildable/Vehicle/Train/-Shared/BP_Train.BP_Train_C",
+            TypePath = "/Game/FactoryGame/Buildable/Car/Train/-Shared/BP_Train.BP_Train_C",
             ObjectReference = Reference(TrainPath),
             Properties =
             [
@@ -105,7 +105,7 @@ public class SavedTrainsTests
         },
     ];
 
-    private static ActorObject Vehicle(string number, string typePath, string? inFront = null, string? behind = null, bool reversed = false) => new()
+    private static ActorObject Car(string number, string typePath, string? inFront = null, string? behind = null, bool reversed = false) => new()
     {
         TypePath = typePath,
         ObjectReference = Reference(VehiclePath(number)),

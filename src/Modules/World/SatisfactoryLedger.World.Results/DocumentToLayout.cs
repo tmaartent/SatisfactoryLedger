@@ -51,7 +51,7 @@ internal static class DocumentToLayout
             .. (rails.Trains ?? []).Select(train => new Train(
                 BuildableId.Of(train.Id),
                 train.Name,
-                [.. train.Vehicles.Select(vehicle => new Vehicle(BuildableId.Of(vehicle.Id), vehicle.Kind.As<VehicleKind>(), vehicle.FacesBackwards))],
+                [.. train.Cars.Select(car => new Car(BuildableId.Of(car.Id), car.Kind.As<CarKind>(), car.FacesBackwards))],
                 [.. train.Timetable.Select(BuildableId.Of)])),
         ]);
 

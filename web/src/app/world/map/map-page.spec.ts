@@ -743,7 +743,7 @@ describe('the world map of a snapshot', () => {
             name: 'Coal Express',
             length: 16,
             twoHeaded: false,
-            vehicles: [{ id: 'l1', kind: 'locomotive', facesBackwards: false }],
+            cars: [{ id: 'l1', kind: 'locomotive', facesBackwards: false }],
             stops: [],
             legs: [],
             unpredictableLegs: [],

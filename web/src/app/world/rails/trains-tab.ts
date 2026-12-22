@@ -15,7 +15,7 @@ import { LegProblem } from '../../api/models/leg-problem';
 import { StopResponse } from '../../api/models/stop-response';
 import { TrainResponse } from '../../api/models/train-response';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
-import { VehicleResponse } from '../../api/models/vehicle-response';
+import { CarResponse } from '../../api/models/car-response';
 import { TrainRiskKind } from '../../api/models/train-risk-kind';
 import { TrainRiskOrder } from '../../api/models/train-risk-order';
 import { numberText } from '../risk-number';
@@ -25,7 +25,7 @@ import { trainColours } from './train-colours';
 import { trainRiskPlace } from './train-risk-details';
 import { trainName } from './train-name';
 
-const VehicleLengthMetres = 16;
+const CarLengthMetres = 16;
 
 const whyNotPredicted: Record<LegProblem, string> = {
   equalRoutes: 'two routes of equal length',
@@ -68,7 +68,7 @@ export class TrainsTab {
     );
   });
 
-  protected readonly vehicleWidth = VehicleLengthMetres * PixelsPerMetre;
+  protected readonly carWidth = CarLengthMetres * PixelsPerMetre;
 
   private readonly everyTrain = computed(() => this.allTrains() ?? this.trains());
 
@@ -123,13 +123,13 @@ export class TrainsTab {
     return stop?.name ?? 'a stop no longer built';
   }
 
-  protected label(vehicle: VehicleResponse): string {
-    if (vehicle.kind === 'freightWagon') return 'F';
-    return vehicle.facesBackwards ? 'L▶' : '◀L';
+  protected label(car: CarResponse): string {
+    if (car.kind === 'freightWagon') return 'F';
+    return car.facesBackwards ? 'L▶' : '◀L';
   }
 
-  protected title(vehicle: VehicleResponse): string {
-    if (vehicle.kind === 'freightWagon') return 'Freight wagon';
-    return vehicle.facesBackwards ? 'Locomotive, facing backwards' : 'Locomotive, facing forwards';
+  protected title(car: CarResponse): string {
+    if (car.kind === 'freightWagon') return 'Freight wagon';
+    return car.facesBackwards ? 'Locomotive, facing backwards' : 'Locomotive, facing forwards';
   }
 }

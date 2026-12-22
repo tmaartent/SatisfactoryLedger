@@ -7,17 +7,17 @@ import { TrainResponse } from '../../api/models/train-response';
 import { RailRiskKindResponseOfTrainRiskKindAndTrainRiskOrder as TrainRiskKindResponse } from '../../api/models/rail-risk-kind-response-of-train-risk-kind-and-train-risk-order';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { UnpredictableLegResponse } from '../../api/models/unpredictable-leg-response';
-import { VehicleResponse } from '../../api/models/vehicle-response';
+import { CarResponse } from '../../api/models/car-response';
 import { SeeIn3dLink } from '../area/see-in-3d';
 import { trainColours } from './train-colours';
 import { TrainsTab } from './trains-tab';
 
-const locomotive = (id: string, facesBackwards = false): VehicleResponse => ({
+const locomotive = (id: string, facesBackwards = false): CarResponse => ({
   id,
   kind: 'locomotive',
   facesBackwards,
 });
-const wagon = (id: string): VehicleResponse => ({
+const wagon = (id: string): CarResponse => ({
   id,
   kind: 'freightWagon',
   facesBackwards: false,
@@ -26,16 +26,16 @@ const wagon = (id: string): VehicleResponse => ({
 const train = (
   id: string,
   name: string,
-  vehicles: VehicleResponse[],
+  cars: CarResponse[],
   stops: (string | null)[],
   twoHeaded = false,
   unpredictableLegs: UnpredictableLegResponse[] = [],
 ): TrainResponse => ({
   id,
   name,
-  length: vehicles.length * 16,
+  length: cars.length * 16,
   twoHeaded,
-  vehicles,
+  cars,
   stops: stops.map((stop) => ({
     trainStation: stop === null ? null : { station: stop.toLowerCase(), name: stop },
   })),
@@ -287,15 +287,15 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
 
     await pick('Coal Express');
 
-    const vehicles = [...element.querySelectorAll<HTMLElement>('.to-scale .vehicle')];
-    expect(vehicles.map((vehicle) => vehicle.textContent?.trim())).toEqual(['◀L', 'F', 'F', 'L▶']);
-    expect(vehicles.map((vehicle) => vehicle.title)).toEqual([
+    const cars = [...element.querySelectorAll<HTMLElement>('.to-scale .car')];
+    expect(cars.map((car) => car.textContent?.trim())).toEqual(['◀L', 'F', 'F', 'L▶']);
+    expect(cars.map((car) => car.title)).toEqual([
       'Locomotive, facing forwards',
       'Freight wagon',
       'Freight wagon',
       'Locomotive, facing backwards',
     ]);
-    expect(new Set(vehicles.map((vehicle) => vehicle.style.width))).toEqual(new Set(['48px']));
+    expect(new Set(cars.map((car) => car.style.width))).toEqual(new Set(['48px']));
   });
 
   it("lists a chosen train's timetable stops in order", async () => {
