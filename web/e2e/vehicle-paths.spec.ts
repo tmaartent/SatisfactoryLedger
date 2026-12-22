@@ -2,7 +2,7 @@ import { Locator, Page } from '@playwright/test';
 
 import { trucks } from './api';
 import recorded from './fixtures/api.json' with { type: 'json' };
-import { evidence, expect, pages, tabLiesOverPage, test, whole } from './test';
+import { evidence, expect, pages, tabLiesOverPage, test, touch, whole } from './test';
 import {
   clearOfTheLegendAndTheFocus,
   LeafletZoomAnimation,
@@ -84,6 +84,17 @@ const routeStops = (page: Page, marks = '') =>
   page.locator(`.leaflet-vehicle-paths-pane .route-stop${marks}`);
 
 const MostZoomSteps = 8;
+
+const LeafletKeyboardPan = 80;
+
+async function aboveTheLegend(page: Page, shown: Locator): Promise<void> {
+  const map = (await page.locator('.map').boundingBox())!;
+  const at = (await shown.boundingBox())!;
+  const steps = Math.round((at.y + at.height / 2 - (map.y + map.height / 4)) / LeafletKeyboardPan);
+  await page.locator('.leaflet-container').focus();
+  for (let step = 0; step < steps; step++) await page.keyboard.press('ArrowDown');
+  await mapStoppedMoving(page);
+}
 
 async function toThe(page: Page, shown: Locator, fill: number, fromAfar = true): Promise<void> {
   const map = (await page.locator('.map').boundingBox())!;
@@ -221,10 +232,20 @@ test.describe('the vehicle path layer on the world map', () => {
     if (tabLiesOverPage(page))
       await page.locator('app-sidebar nav.rail button[aria-label="Info"]').click();
 
+    const ioInMarker = page.locator('.leaflet-vehicle-paths-pane [title="IO IN"]');
+    await aboveTheLegend(page, ioInMarker);
+    const ioInBox = (await ioInMarker.boundingBox())!;
     await toggle(page).click();
     await expect(toggle(page)).toHaveAttribute('aria-pressed', 'false');
     await expect(paths(page)).toHaveCount(0);
     await expect(stations(page)).toHaveCount(0);
+
+    if (!(await touch(page))) {
+      await page.mouse.move(ioInBox.x + ioInBox.width / 2, ioInBox.y + ioInBox.height / 2);
+      const tooltip = page.locator('.leaflet-tooltip').last();
+      await expect(tooltip).toContainText('Vehicles burn Packaged Ionized Fuel 0/min · gets 0');
+      await evidence(page, 'truck-station-tooltip', tooltip);
+    }
   });
 
   test('says the vehicles are being worked out in the Vehicles tab, then lists the fleet with each vehicles swatch, kind, name and the games error as a red icon in its wording', async ({

@@ -30,7 +30,6 @@ import { traceFactories } from '../../api/fn/world/trace-factories';
 import { getWorldMap } from '../../api/fn/world/get-world-map';
 import { previewFactory } from '../../api/fn/world/preview-factory';
 import { FootprintDocument } from '../../api/models/footprint-document';
-import { DronePortFinding } from '../../api/models/drone-port-finding';
 import { GeneratorFinding } from '../../api/models/generator-finding';
 import { MapHeadLift } from '../../api/models/map-head-lift';
 import { MachineFinding } from '../../api/models/machine-finding';
@@ -44,7 +43,9 @@ import {
   Contents,
   conveyorColours,
   headLiftLook,
-  describeDronePort,
+  describeRefuelling,
+  refuellingFindings,
+  RefuellingFinding,
   describePipeFlow,
   statusColours,
   statusLabels,
@@ -234,10 +235,10 @@ export class AreaPage {
     const building = this.inTheScene.selected();
     return building ? this.findings().get(building.id) : undefined;
   });
-  protected readonly selectedDronePort = computed(() => {
+  protected readonly selectedRefuelling = computed(() => {
     const building = this.inTheScene.selected();
-    const ports = loaded(this.analysis)?.dronePorts ?? [];
-    return building ? ports.find((port) => port.id === building.id) : undefined;
+    const refuelled = refuellingFindings(loaded(this.analysis));
+    return building ? refuelled.get(building.id) : undefined;
   });
   private readonly bottlenecks = computed(
     () =>
@@ -411,8 +412,8 @@ export class AreaPage {
     return statusLabels[finding.limit];
   }
 
-  protected dronePort(port: DronePortFinding): string {
-    return describeDronePort(port, (item) => this.names.item(item));
+  protected refuelling(port: RefuellingFinding): string {
+    return describeRefuelling(port, (item) => this.names.item(item));
   }
 
   protected pipeFlow(flow: PipeFlowFinding): string {
