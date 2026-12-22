@@ -145,8 +145,7 @@ internal static class VehiclePathsFromSave
                     .. (vehicle.Identifier.Properties.OfType<ArrayProperty>().FirstOrDefault(property => property.Name == "mVehicleRoute")?.Property is ArrayStructProperty route
                             ? route.Values.OfType<SatisfactorySaveNet.Abstracts.Model.Typed.Guid>().Select(guid => guid.Value)
                             : [])
-                        .Where(nodeByGuid.ContainsKey)
-                        .Select(guid => nodeByGuid[guid]),
+                        .Select(guid => nodeByGuid.GetValueOrDefault(guid) ?? BuildableId.Of(guid)),
                 ])
             {
                 Error = EnumIn(vehicle.Identifier.Properties, "mCurrentAutopilotErrorStatus"),

@@ -1,3 +1,4 @@
+using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.Domain.VehiclePaths;
 
 using SatisfactorySaveNet;
@@ -115,6 +116,49 @@ public class SavedVehiclePathsTests
 
         Assert.Equal(2, r1.Stops.Count);
         Assert.All(r1.Stops, stop => Assert.Contains(Saved.Paths, path => path.End == stop));
+    }
+
+    [Fact]
+    public void A_vehicle_keeps_a_stop_whose_path_node_is_gone()
+    {
+        const string GoneNode = "00000000-0000-0000-0000-00000000dead";
+        ActorObject node = new()
+        {
+            TypePath = "/Game/FactoryGame/Buildable/Factory/VehiclePath/Build_VehiclePathNode_Universal.Build_VehiclePathNode_Universal_C",
+            ObjectReference = Reference(LevelPath + "Build_VehiclePathNode_Universal_C_1"),
+            Properties = [new StructProperty { Name = "mPathNodeGUID", Value = new SatisfactorySaveNet.Abstracts.Model.Typed.Guid { Value = "00000000-0000-0000-0000-000000000001" } }],
+        };
+        ActorObject truck = new()
+        {
+            TypePath = "/Game/FactoryGame/Buildable/Vehicle/Truck/BP_Truck.BP_Truck_C",
+            ObjectReference = Reference(LevelPath + "BP_Truck_C_1"),
+        };
+        ComponentObject identifier = new()
+        {
+            TypePath = "/Script/FactoryGame.FGWheeledVehicleIdentifier",
+            ObjectReference = Reference(LevelPath + "FGWheeledVehicleIdentifier_1"),
+            Properties =
+            [
+                new ObjectProperty { Name = "mOwnerVehicle", Value = Reference(LevelPath + "BP_Truck_C_1") },
+                new BoolProperty { Name = "mIsAutopilotEnabled", Value = 1 },
+                new ArrayProperty
+                {
+                    Name = "mVehicleRoute",
+                    Property = new ArrayStructProperty
+                    {
+                        Values =
+                        [
+                            new SatisfactorySaveNet.Abstracts.Model.Typed.Guid { Value = "00000000-0000-0000-0000-000000000001" },
+                            new SatisfactorySaveNet.Abstracts.Model.Typed.Guid { Value = GoneNode },
+                        ],
+                    },
+                },
+            ],
+        };
+
+        Vehicle vehicle = Assert.Single(VehiclePathsFromSave.Of(SavedObjects([node, truck, identifier])).Vehicles);
+
+        Assert.Equal([Id("Build_VehiclePathNode_Universal_C_1"), BuildableId.Of(GoneNode)], vehicle.Stops);
     }
 
     [Fact]
