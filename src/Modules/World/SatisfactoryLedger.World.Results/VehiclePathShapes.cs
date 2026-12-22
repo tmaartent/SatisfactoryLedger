@@ -34,32 +34,32 @@ public sealed record VehiclePathShapes(IReadOnlyList<VehiclePathShape> Paths, IR
                 path.Legacy,
                 inIntersections.Contains(path.Id),
                 [.. path.Verdicts.Select(verdict => new Wire.PathVerdictDocument(verdict.For.As<Wire.VehicleType>(), verdict.Verdict, Math.Round(verdict.VirtualLengthMetres, DecimalsOfACentimetre)))],
-                [.. path.Curve.Select(point => new CurvePointShape(RailShapes.Answered(point.Location), RailShapes.Answered(point.ArriveTangent), RailShapes.Answered(point.LeaveTangent)))])),
+                [.. path.Curve.Select(RailShapes.Answered)])),
         ],
         [
-            .. layout.Stations.Select(station => new TruckStationShape(
-                station.Id.Id,
-                station.Name,
-                RailShapes.Answered(station.Place),
-                station.Unloads,
-                station.Fluid,
-                networkOf[station.Id].Number,
-                networkOf[station.Id].Unused,
-                burns[station.Id] switch
-                {
-                    FuelBurn.Known => Wire.StationRefuelling.Known,
-                    FuelBurn.NoOneRefuels => Wire.StationRefuelling.NoVehicleRefuels,
-                    _ => Wire.StationRefuelling.NotKnown,
-                },
-                burns[station.Id] is FuelBurn.Known known ? Math.Round(known.PerMinute.ToDouble(), DecimalsOfARate) : null,
-                burns[station.Id] is FuelBurn.Known ? FuelAt(station, layout.Vehicles)?.Id : null,
-                [.. layout.Vehicles.Where(vehicle => vehicle.Stops.Contains(station.DockingNode)).Select(vehicle => new Wire.StoppingVehicle(vehicle.Name, vehicle.Type.As<Wire.VehicleType>()))])),
+            .. layout.Stations.Select(station => StationOf(station, networkOf[station.Id], burns[station.Id], layout.Vehicles)),
         ]);
     }
 
-    private static ItemId? FuelAt(TruckStation station, IReadOnlyCollection<Vehicle> vehicles)
+    private static TruckStationShape StationOf(TruckStation station, (int Number, bool Unused) network, FuelBurn burn, IReadOnlyCollection<Vehicle> vehicles)
     {
-        List<ItemId> fuels = [.. Refuelling.VehiclesRefuellingAt(station, vehicles).Select(vehicle => vehicle.Fuel).OfType<ItemId>().Distinct()];
-        return fuels.Count == 1 ? fuels[0] : null;
+        FuelBurn.Known? known = burn as FuelBurn.Known;
+        return new TruckStationShape(
+            station.Id.Id,
+            station.Name,
+            RailShapes.Answered(station.Place),
+            station.Unloads,
+            station.Fluid,
+            network.Number,
+            network.Unused,
+            burn switch
+            {
+                FuelBurn.Known => Wire.StationRefuelling.Known,
+                FuelBurn.NoOneRefuels => Wire.StationRefuelling.NoVehicleRefuels,
+                _ => Wire.StationRefuelling.NotKnown,
+            },
+            known is null ? null : Math.Round(known.PerMinute.ToDouble(), DecimalsOfARate),
+            known is null ? null : Refuelling.OnlyFuelAt(station, vehicles)?.Id,
+            [.. vehicles.Where(vehicle => vehicle.StopsAt(station)).Select(vehicle => new Wire.StoppingVehicle(vehicle.Name, vehicle.Type.As<Wire.VehicleType>()))]);
     }
 }

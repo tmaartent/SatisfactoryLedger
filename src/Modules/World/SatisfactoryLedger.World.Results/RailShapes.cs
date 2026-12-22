@@ -33,7 +33,7 @@ public sealed record RailShapes(
                     networkOf[track.Id].Number,
                     networkOf[track.Id].Unused,
                     Math.Round(track.LengthMetres, DecimalsOfACentimetre),
-                    [.. track.Curve.Select(point => new CurvePointShape(Answered(point.Location), Answered(point.ArriveTangent), Answered(point.LeaveTangent)))])),
+                    [.. track.Curve.Select(Answered)])),
             ],
             [
                 .. layout.Signals
@@ -87,6 +87,9 @@ public sealed record RailShapes(
 
     private static (PointResult From, PointResult To) EndsOf(RailLayout layout, BuildableId track) =>
         (Answered(layout.PlaceOf(new TrackEnd(track, 0)).At), Answered(layout.PlaceOf(new TrackEnd(track, 1)).At));
+
+    internal static CurvePointShape Answered(CurvePoint point) =>
+        new(Answered(point.Location), Answered(point.ArriveTangent), Answered(point.LeaveTangent));
 
     internal static PointResult Answered(PointInMetres point, int decimals = DecimalsOfACentimetre) => new(
         Math.Round(point.X, decimals),

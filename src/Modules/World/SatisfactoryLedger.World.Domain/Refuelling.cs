@@ -46,12 +46,18 @@ public static class Refuelling
         return stations.ToDictionary(station => station.Id, station => BurnAt(station, vehicles));
     }
 
-    public static IReadOnlyList<Vehicle> VehiclesRefuellingAt(TruckStation station, IEnumerable<Vehicle> vehicles)
+    public static bool RefuelsAt(Vehicle vehicle, TruckStation station)
     {
+        ArgumentNullException.ThrowIfNull(vehicle);
         ArgumentNullException.ThrowIfNull(station);
+        return vehicle.StopsAt(station) && station.RecordOf(vehicle) is { EverRefuelled: true };
+    }
+
+    public static ItemId? OnlyFuelAt(TruckStation station, IEnumerable<Vehicle> vehicles)
+    {
         ArgumentNullException.ThrowIfNull(vehicles);
-        return [.. vehicles.Where(vehicle => vehicle.Stops.Contains(station.DockingNode)
-            && station.Records.Any(record => record.Vehicle == vehicle.Id && record.EverRefuelled))];
+        List<ItemId> fuels = [.. vehicles.Where(vehicle => RefuelsAt(vehicle, station)).Select(vehicle => vehicle.Fuel).OfType<ItemId>().Distinct()];
+        return fuels.Count == 1 ? fuels[0] : null;
     }
 
     private static FuelBurn BurnAt(TruckStation station, IReadOnlyCollection<Vehicle> vehicles)
@@ -59,8 +65,8 @@ public static class Refuelling
         List<StationRecord?> counted =
         [
             .. vehicles
-                .Where(vehicle => vehicle.Stops.Contains(station.DockingNode))
-                .Select(vehicle => station.Records.FirstOrDefault(record => record.Vehicle == vehicle.Id)),
+                .Where(vehicle => vehicle.StopsAt(station))
+                .Select(station.RecordOf),
         ];
         if (counted.Any(record => record is null || (record.EverRefuelled && record.SecondsBetweenDocks <= 0)))
         {
