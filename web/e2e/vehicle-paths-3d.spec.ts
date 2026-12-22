@@ -7,6 +7,8 @@ import { lit } from './scene';
 
 const areaAroundB2sCrossingsAndTheHalfBuiltNetwork = `/snapshots/${trucks}/area?x0=228000&y0=-178000&x1=246000&y1=-158000`;
 
+const areaAroundAStationWhereNoVehicleRefuels = `/snapshots/${trucks}/area?x0=237000&y0=-161500&x1=240700&y1=-158000`;
+
 const mapAnswer = `GET /api/v1/world/snapshots/${trucks}/map`;
 
 const answers: Record<string, { body: unknown }> = recorded.answers;
@@ -25,6 +27,8 @@ const litPath = [225, 213, 209];
 const litLegacyPath = [155, 122, 214];
 
 const litUnusedPath = [114, 105, 100];
+
+const litTruckStation = [180, 74, 197];
 
 function mapWithTheLongestPlainPathMadeLegacy(): { vehiclePaths: RecordedPath[] } {
   const map: { vehiclePaths: RecordedPath[] } = JSON.parse(JSON.stringify(answers[mapAnswer].body));
@@ -45,7 +49,7 @@ async function openLegend(page: Page): Promise<void> {
 const masks = (page: Page) => [page.locator('.stage > :not(canvas)'), page.locator('app-sidebar')];
 
 test.describe('the vehicle paths in the 3D view of an area', () => {
-  test('draws the paths lying in the area as flat ribbons, marking intersections, legacy paths and an unused network as on the map, with their key in the legend; a pressed path shows in the Info panel', async ({
+  test('draws the paths lying in the area as flat ribbons, marking intersections, legacy paths and an unused network as on the map, with their key in the legend; a pressed path shows in the Info panel, and a pressed truck station with whether vehicles refuel there', async ({
     page,
   }) => {
     await page.route(`**/api/v1/world/snapshots/${trucks}/map`, (route) =>
@@ -113,6 +117,18 @@ test.describe('the vehicle paths in the 3D view of an area', () => {
     await chosen.getByRole('button', { name: 'Clear' }).click();
     await expect(chosen).toHaveCount(0);
     if (viewUncovered) await expect.poll(litInColour).toBeLessThan(withRoute - 300);
+
+    await page.goto(areaAroundAStationWhereNoVehicleRefuels);
+    await whole(page);
+    const station = await lit(page, litTruckStation, masks(page));
+    expect(station.inside).not.toBeNull();
+    await page.locator('.stage canvas').click({ position: station.inside! });
+    const stationInfo = page.locator('app-sidebar').filter({ hasText: 'In the model' });
+    await expect(stationInfo).toContainText('Truck Station');
+    await expect(stationInfo).toContainText(
+      'No vehicle refuels here: its Packaged Ionized Fuel burns nothing',
+    );
+    await evidence(page, 'truck-station-in-3d-info', stationInfo);
   });
 });
 
