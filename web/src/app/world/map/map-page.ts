@@ -47,6 +47,7 @@ import { markerColours } from '../rails/rail-layer';
 import { railsOnTheMap } from '../rails/rails-on-the-map';
 import { trackKeyColours } from '../rails/track-looks';
 import { vehiclesOnTheMap } from '../vehicles/vehicles-on-the-map';
+import { VehiclesTab } from '../vehicles/vehicles-tab';
 import { RailDesignTab } from '../rails/rail-design-tab';
 import { TrainsTab } from '../rails/trains-tab';
 import { nodeKey, nodeKinds, Purities, shownNodes } from './node-filter';
@@ -108,6 +109,7 @@ const SmallestAreaSideCentimetres = 200;
     PipeDesignTab,
     RailDesignTab,
     TrainsTab,
+    VehiclesTab,
     FindingsSummary,
     WhatItHolds,
     SidebarTab,
@@ -171,6 +173,7 @@ export class MapPage {
     (bounds, margin, maxZoom) => this.fitVisible(bounds, margin, maxZoom),
   );
   protected readonly vehicles = vehiclesOnTheMap(
+    () => this.snapshotParams(),
     () => loaded(this.world),
     () => this.sidebar.show('info'),
     (item) => this.names.item(item),

@@ -5,11 +5,18 @@ public sealed class VehiclePathLayout
     private static readonly IComparer<PathBlock> BlockOrder = Comparer<PathBlock>.Create((a, b) =>
         string.CompareOrdinal(a.Path.Id, b.Path.Id) is var byPath and not 0 ? byPath : a.Index.CompareTo(b.Index));
 
+    private readonly Dictionary<Vehicle, VehicleRoute> routes = new(ReferenceEqualityComparer.Instance);
+
+    private readonly Dictionary<VehicleType, ShortestWay> ways = [];
+
+    private readonly Dictionary<BuildableId, TruckStation> stationAt;
+
     public VehiclePathLayout(IReadOnlyCollection<VehiclePath> paths, IReadOnlyCollection<TruckStation> stations, IReadOnlyCollection<Vehicle> vehicles)
     {
         Paths = paths;
         Stations = stations;
         Vehicles = vehicles;
+        stationAt = stations.GroupBy(station => station.DockingNode).ToDictionary(group => group.Key, group => group.First());
         Networks = NetworksOf(paths, stations);
         IntersectionGroups = IntersectionGroupsOf(paths);
     }
@@ -28,6 +35,39 @@ public sealed class VehiclePathLayout
     {
         ArgumentNullException.ThrowIfNull(network);
         return !Vehicles.Any(vehicle => vehicle.Stops.Any(network.Nodes.Contains));
+    }
+
+    public TruckStation? StationAt(BuildableId node) => stationAt.GetValueOrDefault(node);
+
+    public decimal? RoundTripSecondsOf(Vehicle vehicle)
+    {
+        ArgumentNullException.ThrowIfNull(vehicle);
+        return vehicle.Stops
+            .Select(stop => StationAt(stop)?.Records.FirstOrDefault(record => record.Vehicle == vehicle.Id && record.SecondsBetweenDocks > 0))
+            .OfType<StationRecord>()
+            .Select(record => (decimal?)record.SecondsBetweenDocks)
+            .FirstOrDefault();
+    }
+
+    public VehicleRoute RouteOf(Vehicle vehicle)
+    {
+        ArgumentNullException.ThrowIfNull(vehicle);
+        if (routes.TryGetValue(vehicle, out VehicleRoute? known))
+        {
+            return known;
+        }
+
+        if (!ways.TryGetValue(vehicle.Type, out ShortestWay? way))
+        {
+            way = new ShortestWay(Paths, vehicle.Type);
+            ways[vehicle.Type] = way;
+        }
+
+        VehicleRoute route = new(vehicle.Stops.Count < 2
+            ? []
+            : [.. vehicle.Stops.Select((stop, index) => way.Between(stop, vehicle.Stops[(index + 1) % vehicle.Stops.Count]))]);
+        routes[vehicle] = route;
+        return route;
     }
 
     private static List<VehiclePathNetwork> NetworksOf(IReadOnlyCollection<VehiclePath> paths, IReadOnlyCollection<TruckStation> stations)

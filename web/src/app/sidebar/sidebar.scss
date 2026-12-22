@@ -139,6 +139,7 @@
   .rail {
     flex-direction: row;
     justify-content: space-around;
+    overflow-x: auto;
     width: auto;
     padding: 4px;
     border-top: 1px solid var(--mat-sys-outline-variant);

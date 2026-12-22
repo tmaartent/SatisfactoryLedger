@@ -10,6 +10,7 @@ public class VehiclePathKindsTests
     {
         { typeof(VehiclePathType), typeof(Wire.VehiclePathType) },
         { typeof(VehicleType), typeof(Wire.VehicleType) },
+        { typeof(VehicleLegProblem), typeof(Wire.VehicleLegProblem) },
     };
 
     [Theory]

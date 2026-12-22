@@ -1,9 +1,14 @@
-import { signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import * as L from 'leaflet';
 
+import { Api } from '../../api/api';
+import { getVehicles } from '../../api/fn/world/get-vehicles';
 import { MapTruckStation } from '../../api/models/map-truck-station';
 import { MapVehiclePath } from '../../api/models/map-vehicle-path';
+import { VehicleResponse } from '../../api/models/vehicle-response';
+import { VehiclesResponse } from '../../api/models/vehicles-response';
 import { removeMapWorkingAroundLeafletZoomTimer } from '../map/leaflet-zoom-timer-workaround';
 import { vehiclesOnTheMap } from './vehicles-on-the-map';
 
@@ -92,11 +97,48 @@ const itsStations = [
   station('', 200, { vehiclePathNetwork: 2, unused: true }),
 ];
 
-function onAMap(paths: MapVehiclePath[] = aRoad, stations: MapTruckStation[] = itsStations) {
+const vehicle = (name: string, marks: Partial<VehicleResponse> = {}): VehicleResponse => ({
+  id: `id of ${name}`,
+  type: 'truck',
+  name,
+  error: null,
+  fuel: 'Desc_Coal_C',
+  stops: [],
+  legs: [],
+  routeLengthMetres: null,
+  roundTripSeconds: null,
+  refuelsAt: [],
+  ...marks,
+});
+
+const aFleet: VehiclesResponse = {
+  holdsVehiclePaths: true,
+  vehicles: [
+    vehicle(''),
+    vehicle('f1'),
+    vehicle('v1', { type: 'fluidTruck', error: 'Unable to reach station' }),
+  ],
+};
+
+const neverAnswered = new Promise<VehiclesResponse>(() => undefined);
+
+function onAMap(
+  paths: MapVehiclePath[] = aRoad,
+  stations: MapTruckStation[] = itsStations,
+  vehicles: VehiclesResponse | Promise<VehiclesResponse> = neverAnswered,
+) {
+  const api = {
+    invoke$Response: vi.fn(async (fn: unknown) => ({
+      status: 200,
+      body: fn === getVehicles ? await vehicles : undefined,
+    })),
+  };
+  TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
   const shapes = signal({ vehiclePaths: paths, truckStations: stations });
   let infoShown = 0;
   const onTheMap = TestBed.runInInjectionContext(() =>
     vehiclesOnTheMap(
+      () => ({ id: 's1' }),
       shapes,
       () => infoShown++,
       (item) => (item === 'Desc_Coal_C' ? 'Coal' : item),
@@ -108,7 +150,8 @@ function onAMap(paths: MapVehiclePath[] = aRoad, stations: MapTruckStation[] = i
   const element = map.getContainer();
   const drawn = (selector: string) =>
     element.querySelectorAll(`.leaflet-vehicle-paths-pane ${selector}`);
-  return { onTheMap, map, element, drawn, shapes, infoShown: () => infoShown };
+  const settled = () => TestBed.inject(ApplicationRef).whenStable();
+  return { onTheMap, map, element, drawn, shapes, settled, infoShown: () => infoShown };
 }
 
 const click = (element: Element) =>
@@ -316,5 +359,77 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
     TestBed.tick();
     onTheMap.letGo();
     expect(onTheMap.pickedStation()).toBeNull();
+  });
+});
+
+describe('vehiclesOnTheMap: the Vehicles tab', () => {
+  it('lists each vehicle with its swatch, kind, name and the games error in its wording', async () => {
+    const { onTheMap, settled } = onAMap(aRoad, itsStations, aFleet);
+    await settled();
+
+    expect(onTheMap.listing()).toEqual({
+      state: 'ready',
+      vehicles: [
+        { id: 'id of ', colour: '#26c6da', kind: 'Truck', name: 'Unnamed', error: null },
+        { id: 'id of f1', colour: '#ffca28', kind: 'Truck', name: 'f1', error: null },
+        {
+          id: 'id of v1',
+          colour: '#9ccc65',
+          kind: 'Fluid truck',
+          name: 'v1',
+          error: 'Unable to reach station',
+        },
+      ],
+    });
+  });
+
+  it('says the vehicles are being worked out while the analysis service works on them', () => {
+    const { onTheMap } = onAMap();
+
+    expect(onTheMap.listing()).toEqual({ state: 'pending' });
+  });
+
+  it('says why when the vehicles could not be worked out', async () => {
+    const failed = Promise.reject(
+      new HttpErrorResponse({ status: 500, error: { detail: 'A path looped into itself' } }),
+    );
+    failed.catch(() => undefined);
+    const { onTheMap, settled } = onAMap(aRoad, itsStations, failed);
+    await settled();
+
+    expect(onTheMap.listing()).toEqual({ state: 'failed', reason: 'A path looped into itself' });
+  });
+
+  it('says the vehicles were not read for a snapshot without vehicle paths', async () => {
+    const { onTheMap, settled } = onAMap([], [], { holdsVehiclePaths: false, vehicles: [] });
+    await settled();
+
+    expect(onTheMap.listing()).toEqual({ state: 'notRead' });
+  });
+
+  it('offers the tab for a snapshot with vehicle paths, or one whose vehicles were not read or failed, and not for a world without roads', async () => {
+    const withPaths = onAMap(aRoad, itsStations, aFleet);
+    await withPaths.settled();
+    expect(withPaths.onTheMap.offersTab()).toBe(true);
+    TestBed.resetTestingModule();
+
+    const notRead = onAMap([], [], { holdsVehiclePaths: false, vehicles: [] });
+    await notRead.settled();
+    expect(notRead.onTheMap.offersTab()).toBe(true);
+    TestBed.resetTestingModule();
+
+    const withoutRoads = onAMap([], [], { holdsVehiclePaths: true, vehicles: [] });
+    await withoutRoads.settled();
+    expect(withoutRoads.onTheMap.offersTab()).toBe(false);
+  });
+
+  it('says no vehicle drives by itself when the snapshot holds paths but no such vehicle', async () => {
+    const { onTheMap, settled } = onAMap(aRoad, itsStations, {
+      holdsVehiclePaths: true,
+      vehicles: [],
+    });
+    await settled();
+
+    expect(onTheMap.listing()).toEqual({ state: 'ready', vehicles: [] });
   });
 });

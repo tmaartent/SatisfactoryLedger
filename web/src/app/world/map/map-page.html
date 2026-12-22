@@ -347,6 +347,14 @@
     </section>
   </ng-template>
 
+  @if (vehicles.offersTab()) {
+    <ng-template appSidebarTab="vehicles" label="Vehicles" icon="local_shipping" [order]="-0.85">
+      <section class="vehicles">
+        <app-vehicles-tab [listing]="vehicles.listing()" />
+      </section>
+    </ng-template>
+  }
+
   <ng-template appSidebarTab="pipe-design" label="Pipe design" icon="plumbing" [order]="-0.5">
     <section class="pipe-design">
       @if (pipeRisks.answer.error(); as error) {

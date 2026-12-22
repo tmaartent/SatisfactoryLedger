@@ -7,6 +7,7 @@ using SatisfactoryLedger.World.Contracts.Analysis;
 using SatisfactoryLedger.World.Contracts.Arrangement;
 using SatisfactoryLedger.World.Contracts.Pipes;
 using SatisfactoryLedger.World.Contracts.Rails;
+using SatisfactoryLedger.World.Contracts.VehiclePaths;
 
 namespace SatisfactoryLedger.AnalysisService;
 
@@ -26,6 +27,12 @@ public sealed class WorldClient(HttpClient http)
 
     public Task PutPipesAsync(Guid snapshotId, WorkedOut<PipeResult> pipes, CancellationToken cancellationToken) =>
         PutWorkedOutAsync($"/internal/world/snapshots/{snapshotId}/pipes", pipes, cancellationToken);
+
+    public Task<VehiclePathsDocument?> GetVehiclePathsDocumentAsync(Guid snapshotId, CancellationToken cancellationToken) =>
+        GetToWorkOutAsync($"/internal/world/snapshots/{snapshotId}/vehicle-paths-document", VehiclePathsDocument.FromJson, cancellationToken);
+
+    public Task PutVehiclesAsync(Guid snapshotId, WorkedOut<VehiclePathsResult> vehicles, CancellationToken cancellationToken) =>
+        PutWorkedOutAsync($"/internal/world/snapshots/{snapshotId}/vehicles", vehicles, cancellationToken);
 
     private async Task PutWorkedOutAsync<TResult>(string path, WorkedOut<TResult> result, CancellationToken cancellationToken)
     {

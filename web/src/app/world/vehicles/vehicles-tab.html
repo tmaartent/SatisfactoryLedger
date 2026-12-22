@@ -1,0 +1,28 @@
+@let shown = listing();
+@if (shown.state === 'pending') {
+  <mat-progress-bar mode="indeterminate" />
+  <p class="muted">The vehicles' routes are being worked out by the analysis service.</p>
+} @else if (shown.state === 'notRead') {
+  <p class="muted">
+    This snapshot's vehicles weren't read: it was imported before vehicle paths were read.
+  </p>
+} @else if (shown.state === 'failed') {
+  <p class="muted">The vehicles couldn't be worked out: {{ shown.reason }}</p>
+} @else if (shown.vehicles.length === 0) {
+  <p class="muted">No vehicle drives by itself in this snapshot.</p>
+} @else {
+  <ul class="fleet" aria-label="Vehicles">
+    @for (vehicle of shown.vehicles; track vehicle.id) {
+      <li [style.--vehicle]="vehicle.colour">
+        <span class="swatch"></span>
+        <span class="name">{{ vehicle.name }}</span>
+        <span class="kind muted">{{ vehicle.kind }}</span>
+        @if (vehicle.error) {
+          <span class="error"
+            ><mat-icon inline aria-hidden="true">error</mat-icon>{{ vehicle.error }}</span
+          >
+        }
+      </li>
+    }
+  </ul>
+}
