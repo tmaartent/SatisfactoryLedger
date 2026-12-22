@@ -33,6 +33,32 @@ public class RoundTripTests
     }
 
     [Fact]
+    public void A_station_visited_once_a_lap_gives_the_round_trip_before_one_visited_twice()
+    {
+        VehiclePathLayout layout = new VehiclePathLayoutBuilder()
+            .Line("a", "b", "a", "c", "a")
+            .Station("in", "a").Station("out", "b").Station("far", "c")
+            .Record("in", "hauler", 40).Record("out", "hauler", 81).Record("far", "hauler", 82)
+            .Vehicle("hauler", "a", "b", "a", "c")
+            .Build();
+
+        Assert.Equal(81m, layout.RoundTripSecondsOf(Hauler(layout)));
+    }
+
+    [Fact]
+    public void Without_a_station_visited_once_a_lap_the_time_between_docks_counts_once_per_visit()
+    {
+        VehiclePathLayout layout = new VehiclePathLayoutBuilder()
+            .Line("a", "b", "a", "c", "a")
+            .Station("in", "a").Station("out", "b")
+            .Record("in", "hauler", 40).Record("out", "hauler", 0)
+            .Vehicle("hauler", "a", "b", "a", "c")
+            .Build();
+
+        Assert.Equal(80m, layout.RoundTripSecondsOf(Hauler(layout)));
+    }
+
+    [Fact]
     public void Another_vehicles_record_doesnt_count()
     {
         VehiclePathLayout layout = new VehiclePathLayoutBuilder()
