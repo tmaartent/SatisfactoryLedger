@@ -9,7 +9,7 @@
 } @else if (shown.state === 'failed') {
   <p class="muted">The vehicles couldn't be worked out: {{ shown.reason }}</p>
 } @else if (shown.vehicles.length === 0) {
-  <p class="muted">No vehicle drives by itself in this snapshot.</p>
+  <p class="muted">{{ none() }}</p>
 } @else {
   <ul class="fleet" aria-label="Vehicles">
     @for (vehicle of shown.vehicles; track vehicle.id; let index = $index) {

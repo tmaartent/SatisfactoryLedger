@@ -499,6 +499,18 @@
       }
     </section>
   </ng-template>
+  @if (vehicles.offersTab()) {
+    <ng-template appSidebarTab="vehicles" label="Vehicles" icon="local_shipping" [order]="0.57">
+      <section class="panel vehicles">
+        <app-vehicles-tab
+          [listing]="vehicles.listing()"
+          [details]="vehicles.details()"
+          [(chosen)]="vehicles.chosen"
+          none="No vehicle's route passes through this area."
+        />
+      </section>
+    </ng-template>
+  }
   <ng-template appSidebarTab="rail-design" label="Rail design" icon="alt_route" [order]="0.6">
     <section class="panel rail-design">
       @if (rails.designRisksFailed(); as reason) {

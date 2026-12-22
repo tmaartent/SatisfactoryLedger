@@ -24,6 +24,7 @@ export class VehiclesTab {
   readonly listing = input.required<VehicleListing>();
   readonly details = input<VehicleDetails | null>(null);
   readonly chosen = model<string | null>(null);
+  readonly none = input('No vehicle drives by itself in this snapshot.');
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);

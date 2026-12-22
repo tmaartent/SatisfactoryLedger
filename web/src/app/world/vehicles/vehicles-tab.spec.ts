@@ -137,4 +137,13 @@ describe('VehiclesTab', () => {
       'No vehicle drives by itself',
     );
   });
+
+  it('says what the page asks it to when no vehicle is listed', () => {
+    const fixture = TestBed.createComponent(VehiclesTab);
+    fixture.componentRef.setInput('listing', { state: 'ready', vehicles: [] });
+    fixture.componentRef.setInput('none', 'No vehicle drives through this area.');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('No vehicle drives through this area.');
+  });
 });

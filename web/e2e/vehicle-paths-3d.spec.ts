@@ -2,7 +2,7 @@ import { Page } from '@playwright/test';
 
 import { trucks } from './api';
 import recorded from './fixtures/api.json' with { type: 'json' };
-import { evidence, expect, phone, test, whole } from './test';
+import { evidence, expect, phone, tabLiesOverPage, test, whole } from './test';
 import { lit } from './scene';
 
 const areaAroundB2sCrossingsAndTheHalfBuiltNetwork = `/snapshots/${trucks}/area?x0=228000&y0=-178000&x1=246000&y1=-158000`;
@@ -84,5 +84,64 @@ test.describe('the vehicle paths in the 3D view of an area', () => {
 
     await info.getByRole('button', { name: 'Clear' }).click();
     await expect(info).toBeHidden();
+
+    await page.locator('app-sidebar nav.rail button[aria-label="Vehicles"]').click();
+    const tab = page.locator('app-sidebar section.vehicles');
+    const listed = tab.locator('ul[aria-label="Vehicles"] > li');
+    const passingThrough = vehiclesPassingThroughTheArea();
+    expect(passingThrough.length).toBeGreaterThan(0);
+    expect(passingThrough.length).toBeLessThan(recordedFleet().length);
+    await expect(listed.locator('.name')).toHaveText(passingThrough.map(nameShown));
+    const named = passingThrough.findIndex((vehicle) => vehicle.name !== '');
+    const row = listed.nth(named);
+    const colour = rgbOf(await row.evaluate((li) => li.style.getPropertyValue('--vehicle')));
+    const viewUncovered = !tabLiesOverPage(page);
+    const litInColour = async () => (await lit(page, colour, masks(page))).count;
+    await row.locator('button.vehicle').click();
+    const chosen = tab.getByRole('region', { name: 'Chosen vehicle' });
+    await expect(chosen.getByRole('heading', { level: 3 })).toContainText(
+      passingThrough[named].name,
+    );
+    await expect(chosen).toContainText('Route length');
+    let withRoute = 0;
+    if (viewUncovered) {
+      await expect.poll(litInColour).toBeGreaterThan(300);
+      withRoute = await litInColour();
+      await evidence(page, 'vehicle-route-in-3d', page.locator('.stage'), chosen);
+    }
+
+    await chosen.getByRole('button', { name: 'Clear' }).click();
+    await expect(chosen).toHaveCount(0);
+    if (viewUncovered) await expect.poll(litInColour).toBeLessThan(withRoute - 300);
   });
 });
+
+interface RecordedVehicle {
+  name: string;
+  legs: { paths: string[] }[];
+}
+
+const recordedFleet = (): RecordedVehicle[] =>
+  JSON.parse(JSON.stringify(answers[`GET /api/v1/world/snapshots/${trucks}/vehicles`].body))
+    .vehicles;
+
+function vehiclesPassingThroughTheArea(): RecordedVehicle[] {
+  const inArea = new Set(
+    recordedPaths()
+      .filter((path) =>
+        path.curve.some(({ location: { x, y } }) => x > 2280 && x < 2460 && y > -1780 && y < -1580),
+      )
+      .map((path) => path.id),
+  );
+  return recordedFleet().filter((vehicle) =>
+    vehicle.legs.some((leg) => leg.paths.some((path) => inArea.has(path))),
+  );
+}
+
+function recordedPaths(): RecordedPath[] {
+  return JSON.parse(JSON.stringify(answers[mapAnswer].body)).vehiclePaths;
+}
+
+const nameShown = (vehicle: RecordedVehicle) => vehicle.name || 'Unnamed';
+
+const rgbOf = (hex: string) => [1, 3, 5].map((at) => parseInt(hex.trim().slice(at, at + 2), 16));

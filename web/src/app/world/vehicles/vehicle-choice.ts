@@ -3,6 +3,7 @@ import { computed, inject, resource, Signal, signal, WritableSignal } from '@ang
 import { Api } from '../../api/api';
 import { getVehicles } from '../../api/fn/world/get-vehicles';
 import { MapTruckStation } from '../../api/models/map-truck-station';
+import { VehicleResponse } from '../../api/models/vehicle-response';
 import { loaded } from '../../shared/loaded';
 import { problemMessage, whenAnalysed } from '../../shared/problem';
 import { VehicleDetails, vehicleDetails } from './vehicle-details';
@@ -20,6 +21,7 @@ export interface VehicleChoiceOf {
   snapshot: () => { id: string } | undefined;
   stations: () => readonly MapTruckStation[];
   itemName: (item: string) => string;
+  listed?: (vehicle: VehicleResponse) => boolean;
 }
 
 export function vehicleChoice(of: VehicleChoiceOf): VehicleChoice {
@@ -31,7 +33,7 @@ export function vehicleChoice(of: VehicleChoiceOf): VehicleChoice {
   });
   const listing = computed(() => {
     const error = answer.error();
-    return vehicleListing(loaded(answer), error ? problemMessage(error) : null);
+    return vehicleListing(loaded(answer), error ? problemMessage(error) : null, of.listed);
   });
   const chosen = signal<string | null>(null);
   const chosenOne = computed(() => {
