@@ -59,8 +59,7 @@ export function vehiclePathFacts(path: MapVehiclePath, looks: PathLooks): Vehicl
 export function vehiclePathText(path: MapVehiclePath, looks: PathLooks): TooltipText {
   const { type, network, legacy, verdicts } = vehiclePathFacts(path, looks);
   const judged = verdicts.map(
-    ({ vehicle, verdict, virtualLength }) =>
-      `${vehicle}: ${verdict}, ${virtualLength} virtual length`,
+    ({ vehicle, verdict, virtualLength }) => `${vehicle}: ${verdict}, ${virtualLength}`,
   );
   return {
     title: type,

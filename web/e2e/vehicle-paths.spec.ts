@@ -194,7 +194,7 @@ test.describe('the vehicle path layer on the world map', () => {
     await clickHalfwayAlong(page, crossing);
     await expect(tooltip(page)).toContainText('Universal vehicle path');
     await expect(tooltip(page)).toContainText(/Vehicle path network \d+ of \d+/);
-    await expect(tooltip(page)).toContainText(/Truck: can drive it, \d+\.\d\d m virtual length/);
+    await expect(tooltip(page)).toContainText(/Truck: can drive it, \d+\.\d\d m/);
     await expect(page.locator('.leaflet-vehicle-paths-pane path.picked-vehicle-path')).toHaveCount(
       1,
     );

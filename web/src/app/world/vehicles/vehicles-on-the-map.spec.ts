@@ -221,8 +221,8 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
       '<b>Universal vehicle path</b>',
       'Vehicle path network 1 of 3',
       "Legacy path: made from a route recorded before 1.2, so it can't be edited",
-      'Truck: can drive it, 40.00 m virtual length',
-      'Tractor: too steep, 40.25 m virtual length',
+      'Truck: can drive it, 40.00 m',
+      'Tractor: too steep, 40.25 m',
     ]);
   });
 

@@ -17,7 +17,7 @@ function shown(path: Partial<VehiclePathFacts>): HTMLElement {
 }
 
 describe('VehiclePathInfo', () => {
-  it('lists the games verdict and the virtual length per vehicle type', () => {
+  it('lists the games verdict and the length per vehicle type', () => {
     const panel = shown({
       verdicts: [{ vehicle: 'Truck', verdict: 'can drive it', virtualLength: '40.00 m' }],
     });

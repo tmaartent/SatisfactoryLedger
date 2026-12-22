@@ -21,7 +21,7 @@ import { legacyText, notJudgedText, VehiclePathFacts } from './vehicle-path-fact
             <tr>
               <th scope="col">Vehicle</th>
               <th scope="col">Verdict</th>
-              <th scope="col">Virtual length</th>
+              <th scope="col">Length</th>
             </tr>
           </thead>
           <tbody>
