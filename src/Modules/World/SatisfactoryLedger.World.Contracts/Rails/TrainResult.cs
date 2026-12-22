@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace SatisfactoryLedger.World.Contracts.Rails;
 
 public sealed record TrainResult(
@@ -5,7 +7,7 @@ public sealed record TrainResult(
     string Name,
     double Length,
     bool TwoHeaded,
-    IReadOnlyList<VehicleDocument> Vehicles,
+    [property: JsonPropertyName("vehicles")] IReadOnlyList<CarDocument> Cars,
     IReadOnlyList<StopResult?> Stops,
     IReadOnlyList<LegResult> Legs,
     IReadOnlyList<UnpredictableLegResult> UnpredictableLegs,

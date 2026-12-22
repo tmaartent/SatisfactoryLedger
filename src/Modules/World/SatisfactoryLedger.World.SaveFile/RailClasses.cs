@@ -31,10 +31,10 @@ internal static class RailClasses
 
     public static bool IsTrain(string className) => className is "BP_Train_C" or "FGTrain";
 
-    public static VehicleKind? VehicleKindOf(string className) => className switch
+    public static CarKind? CarKindOf(string className) => className switch
     {
-        "BP_Locomotive_C" => VehicleKind.Locomotive,
-        "BP_FreightWagon_C" => VehicleKind.FreightWagon,
+        "BP_Locomotive_C" => CarKind.Locomotive,
+        "BP_FreightWagon_C" => CarKind.FreightWagon,
         _ => null,
     };
 

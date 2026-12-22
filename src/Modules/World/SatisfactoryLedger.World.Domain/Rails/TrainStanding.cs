@@ -11,7 +11,7 @@ public sealed record TrainStanding(
     double RoomMetres,
     IReadOnlyList<TrackSpan> Stands,
     IReadOnlyList<TrackSpan> Tail,
-    IReadOnlyList<Vehicle> Vehicles,
+    IReadOnlyList<Car> Cars,
     Block? Ahead)
 {
     internal static IEnumerable<TrainRisk> RisksOf(TrainRiskKind kind, IEnumerable<(Train Train, TrainStanding Standing)> tooLong) =>

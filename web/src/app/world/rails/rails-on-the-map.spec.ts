@@ -153,7 +153,7 @@ const trainRisk: TrainRiskResponse = {
     room: 20,
     stands: [{ track: 'main', from: 10, to: 50 }],
     tail: [],
-    vehicles: [
+    cars: [
       { id: 'l1', kind: 'locomotive', facesBackwards: false },
       { id: 'w1', kind: 'freightWagon', facesBackwards: false },
     ],
@@ -165,7 +165,7 @@ const coalExpress: TrainResponse = {
   name: 'Coal Express',
   length: 32,
   twoHeaded: false,
-  vehicles: [
+  cars: [
     { id: 'l1', kind: 'locomotive', facesBackwards: false },
     { id: 'w1', kind: 'freightWagon', facesBackwards: false },
   ],

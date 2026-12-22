@@ -763,7 +763,7 @@ describe('the rail design risks of an area', () => {
 });
 
 describe('the train risks of an area', () => {
-  const vehicle = (id: string, kind: 'locomotive' | 'freightWagon') => ({
+  const car = (id: string, kind: 'locomotive' | 'freightWagon') => ({
     id,
     kind,
     facesBackwards: false,
@@ -796,11 +796,7 @@ describe('the train risks of an area', () => {
       room: 32,
       stands: [{ track: 'main', from: 18, to: 50 }],
       tail: [{ track: 'main', from: 2, to: 18 }],
-      vehicles: [
-        vehicle('l1', 'locomotive'),
-        vehicle('w1', 'freightWagon'),
-        vehicle('w2', 'freightWagon'),
-      ],
+      cars: [car('l1', 'locomotive'), car('w1', 'freightWagon'), car('w2', 'freightWagon')],
     },
   });
   const throughLine = trainRisk('trainStationOnAThroughLine', 40, ['ore'], { heldUp: ['held'] });
@@ -816,7 +812,7 @@ describe('the train risks of an area', () => {
     name,
     length: 48,
     twoHeaded: false,
-    vehicles: [],
+    cars: [],
     stops: [],
     legs: [
       {

@@ -76,7 +76,7 @@ public class DoesNotFitInPassingLaneTests
 
         Assert.Equal(["Long Express", "Coal Express"], risk.Trains.Select(train => train.Id));
         Assert.Equal(80, risk.Numbers.Single(number => number.Name == "train length").Metres);
-        Assert.Equal(5, risk.Standing?.Vehicles.Count);
+        Assert.Equal(5, risk.Standing?.Cars.Count);
     }
 
     private static List<(string, double, double)> Rounded(IEnumerable<TrackSpan> spans) =>

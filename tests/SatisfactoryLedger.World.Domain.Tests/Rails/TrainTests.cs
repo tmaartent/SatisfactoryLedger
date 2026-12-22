@@ -4,8 +4,8 @@ namespace SatisfactoryLedger.World.Domain.Tests.Rails;
 
 public class TrainTests
 {
-    private static Train Built(string vehicles) =>
-        Assert.Single(new RailLayoutBuilder().Track("a").Train("Coal Express", vehicles).Build().Trains);
+    private static Train Built(string cars) =>
+        Assert.Single(new RailLayoutBuilder().Track("a").Train("Coal Express", cars).Build().Trains);
 
     [Fact]
     public void A_train_of_one_locomotive_is_16_m_long_and_not_two_headed()
@@ -41,8 +41,8 @@ public class TrainTests
     public void A_trains_vehicles_keep_their_order_and_facing()
     {
         Assert.Equal(
-            [(VehicleKind.Locomotive, false), (VehicleKind.FreightWagon, false), (VehicleKind.Locomotive, true)],
-            Built("L> F <L").Vehicles.Select(vehicle => (vehicle.Kind, vehicle.FacesBackwards)));
+            [(CarKind.Locomotive, false), (CarKind.FreightWagon, false), (CarKind.Locomotive, true)],
+            Built("L> F <L").Cars.Select(car => (car.Kind, car.FacesBackwards)));
     }
 
     [Fact]

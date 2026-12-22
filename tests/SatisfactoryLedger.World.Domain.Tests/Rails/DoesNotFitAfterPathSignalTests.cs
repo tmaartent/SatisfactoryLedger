@@ -90,7 +90,7 @@ public class DoesNotFitAfterPathSignalTests
         Assert.Equal((null, null), (risk.From, risk.To));
         Assert.Equal(("West Yard", "Coal Mine"), (risk.Standing?.From.Name, risk.Standing?.To.Name));
         Assert.Equal([("after", 0.0, 40.0)], Rounded(risk.Standing!.Stands));
-        Assert.Equal(5, risk.Standing.Vehicles.Count);
+        Assert.Equal(5, risk.Standing.Cars.Count);
     }
 
     [Fact]
@@ -237,8 +237,8 @@ public class DoesNotFitAfterPathSignalTests
         TrainStanding standing = Assert.Single(Of(layout)).Standing!;
 
         Assert.Equal(
-            [VehicleKind.Locomotive, VehicleKind.FreightWagon, VehicleKind.FreightWagon, VehicleKind.FreightWagon, VehicleKind.FreightWagon],
-            standing.Vehicles.Select(vehicle => vehicle.Kind));
+            [CarKind.Locomotive, CarKind.FreightWagon, CarKind.FreightWagon, CarKind.FreightWagon, CarKind.FreightWagon],
+            standing.Cars.Select(car => car.Kind));
     }
 
     [Fact]

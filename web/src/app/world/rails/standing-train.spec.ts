@@ -1,16 +1,16 @@
 import { TrainStandingResponse } from '../../api/models/train-standing-response';
-import { VehicleResponse } from '../../api/models/vehicle-response';
+import { CarResponse } from '../../api/models/car-response';
 import { standingCars } from './standing-train';
 
-const locomotive: VehicleResponse = { id: 'locomotive', kind: 'locomotive', facesBackwards: false };
-const wagon: VehicleResponse = { id: 'wagon', kind: 'freightWagon', facesBackwards: false };
+const locomotive: CarResponse = { id: 'locomotive', kind: 'locomotive', facesBackwards: false };
+const wagon: CarResponse = { id: 'wagon', kind: 'freightWagon', facesBackwards: false };
 
 function standing(
   stands: TrainStandingResponse['stands'],
   tail: TrainStandingResponse['tail'],
-  vehicles: VehicleResponse[],
+  cars: CarResponse[],
 ): TrainStandingResponse {
-  return { room: 0, signal: 'signal', stands, tail, vehicles };
+  return { room: 0, signal: 'signal', stands, tail, cars };
 }
 
 describe('standingCars: each car of a stopped train on the tracks it stands on', () => {
