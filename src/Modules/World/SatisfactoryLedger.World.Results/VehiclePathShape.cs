@@ -8,6 +8,6 @@ public sealed record VehiclePathShape(
     int VehiclePathNetwork,
     bool Unused,
     bool Legacy,
-    bool Intersection,
+    VehiclePathCondition Condition,
     IReadOnlyList<PathVerdictDocument> Verdicts,
     IReadOnlyList<CurvePointShape> Curve);

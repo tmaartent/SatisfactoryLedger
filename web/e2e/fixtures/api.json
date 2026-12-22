@@ -126080,7 +126080,7 @@
             "vehiclePathNetwork": 6,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "explorer",
@@ -126284,7 +126284,7 @@
             "vehiclePathNetwork": 17,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "explorer",
@@ -126437,7 +126437,7 @@
             "vehiclePathNetwork": 17,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "explorer",
@@ -126539,7 +126539,7 @@
             "vehiclePathNetwork": 17,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "explorer",
@@ -126743,7 +126743,7 @@
             "vehiclePathNetwork": 17,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "explorer",
@@ -126981,7 +126981,7 @@
             "vehiclePathNetwork": 17,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "explorer",
@@ -127236,7 +127236,7 @@
             "vehiclePathNetwork": 19,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "factoryCart",
@@ -127355,7 +127355,7 @@
             "vehiclePathNetwork": 19,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "factoryCart",
@@ -127525,7 +127525,7 @@
             "vehiclePathNetwork": 19,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "factoryCart",
@@ -127644,7 +127644,7 @@
             "vehiclePathNetwork": 19,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "factoryCart",
@@ -127831,7 +127831,7 @@
             "vehiclePathNetwork": 10,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -128137,7 +128137,7 @@
             "vehiclePathNetwork": 10,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -128358,7 +128358,7 @@
             "vehiclePathNetwork": 10,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -128698,7 +128698,7 @@
             "vehiclePathNetwork": 10,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -128885,7 +128885,7 @@
             "vehiclePathNetwork": 10,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -129106,7 +129106,7 @@
             "vehiclePathNetwork": 10,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -129327,7 +129327,7 @@
             "vehiclePathNetwork": 11,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "truck",
@@ -129446,7 +129446,7 @@
             "vehiclePathNetwork": 11,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "truck",
@@ -129582,7 +129582,7 @@
             "vehiclePathNetwork": 11,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "truck",
@@ -129718,7 +129718,7 @@
             "vehiclePathNetwork": 11,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "truck",
@@ -129837,7 +129837,7 @@
             "vehiclePathNetwork": 11,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "truck",
@@ -130075,7 +130075,7 @@
             "vehiclePathNetwork": 11,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "truck",
@@ -130313,7 +130313,7 @@
             "vehiclePathNetwork": 8,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -130442,7 +130442,7 @@
             "vehiclePathNetwork": 8,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -130639,7 +130639,7 @@
             "vehiclePathNetwork": 4,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -130819,7 +130819,7 @@
             "vehiclePathNetwork": 4,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -131050,7 +131050,7 @@
             "vehiclePathNetwork": 4,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -131196,7 +131196,7 @@
             "vehiclePathNetwork": 4,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -131699,7 +131699,7 @@
             "vehiclePathNetwork": 8,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -131913,7 +131913,7 @@
             "vehiclePathNetwork": 8,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -132076,7 +132076,7 @@
             "vehiclePathNetwork": 1,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -132256,7 +132256,7 @@
             "vehiclePathNetwork": 4,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -132402,7 +132402,7 @@
             "vehiclePathNetwork": 1,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -132701,7 +132701,7 @@
             "vehiclePathNetwork": 4,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -133000,7 +133000,7 @@
             "vehiclePathNetwork": 4,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -133112,7 +133112,7 @@
             "vehiclePathNetwork": 4,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -133292,7 +133292,7 @@
             "vehiclePathNetwork": 4,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -133455,7 +133455,7 @@
             "vehiclePathNetwork": 4,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -133737,7 +133737,7 @@
             "vehiclePathNetwork": 8,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -134019,7 +134019,7 @@
             "vehiclePathNetwork": 1,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -134250,7 +134250,7 @@
             "vehiclePathNetwork": 8,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -134413,7 +134413,7 @@
             "vehiclePathNetwork": 1,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -134729,7 +134729,7 @@
             "vehiclePathNetwork": 1,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -134858,7 +134858,7 @@
             "vehiclePathNetwork": 1,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -135157,7 +135157,7 @@
             "vehiclePathNetwork": 1,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -135269,7 +135269,7 @@
             "vehiclePathNetwork": 8,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -135483,7 +135483,7 @@
             "vehiclePathNetwork": 20,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -135748,7 +135748,7 @@
             "vehiclePathNetwork": 20,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -136047,7 +136047,7 @@
             "vehiclePathNetwork": 20,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -136312,7 +136312,7 @@
             "vehiclePathNetwork": 20,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -136611,7 +136611,7 @@
             "vehiclePathNetwork": 12,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -136808,7 +136808,7 @@
             "vehiclePathNetwork": 12,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -136988,7 +136988,7 @@
             "vehiclePathNetwork": 12,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -137185,7 +137185,7 @@
             "vehiclePathNetwork": 12,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -137365,7 +137365,7 @@
             "vehiclePathNetwork": 13,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -137528,7 +137528,7 @@
             "vehiclePathNetwork": 13,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -137674,7 +137674,7 @@
             "vehiclePathNetwork": 13,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -137871,7 +137871,7 @@
             "vehiclePathNetwork": 13,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -137983,7 +137983,7 @@
             "vehiclePathNetwork": 7,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -138214,7 +138214,7 @@
             "vehiclePathNetwork": 7,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -138394,7 +138394,7 @@
             "vehiclePathNetwork": 7,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "looseEnd",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -138642,7 +138642,7 @@
             "vehiclePathNetwork": 13,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -138907,7 +138907,7 @@
             "vehiclePathNetwork": 13,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -139172,7 +139172,7 @@
             "vehiclePathNetwork": 12,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -139505,7 +139505,7 @@
             "vehiclePathNetwork": 12,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -139821,7 +139821,7 @@
             "vehiclePathNetwork": 3,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -140086,7 +140086,7 @@
             "vehiclePathNetwork": 3,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -140283,7 +140283,7 @@
             "vehiclePathNetwork": 3,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -140412,7 +140412,7 @@
             "vehiclePathNetwork": 3,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -140796,7 +140796,7 @@
             "vehiclePathNetwork": 14,
             "unused": true,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -140942,7 +140942,7 @@
             "vehiclePathNetwork": 14,
             "unused": true,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -141139,7 +141139,7 @@
             "vehiclePathNetwork": 3,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -141370,7 +141370,7 @@
             "vehiclePathNetwork": 14,
             "unused": true,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -141567,7 +141567,7 @@
             "vehiclePathNetwork": 14,
             "unused": true,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -141713,7 +141713,7 @@
             "vehiclePathNetwork": 14,
             "unused": true,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -142012,7 +142012,7 @@
             "vehiclePathNetwork": 3,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -142226,7 +142226,7 @@
             "vehiclePathNetwork": 3,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -142423,7 +142423,7 @@
             "vehiclePathNetwork": 14,
             "unused": true,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -142722,7 +142722,7 @@
             "vehiclePathNetwork": 3,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -143055,7 +143055,7 @@
             "vehiclePathNetwork": 3,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -143252,7 +143252,7 @@
             "vehiclePathNetwork": 3,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -143432,7 +143432,7 @@
             "vehiclePathNetwork": 3,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -143697,7 +143697,7 @@
             "vehiclePathNetwork": 3,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -144030,7 +144030,7 @@
             "vehiclePathNetwork": 7,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -144261,7 +144261,7 @@
             "vehiclePathNetwork": 7,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -144526,7 +144526,7 @@
             "vehiclePathNetwork": 7,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -144672,7 +144672,7 @@
             "vehiclePathNetwork": 7,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -144886,7 +144886,7 @@
             "vehiclePathNetwork": 7,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -145219,7 +145219,7 @@
             "vehiclePathNetwork": 7,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -145382,7 +145382,7 @@
             "vehiclePathNetwork": 15,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -145630,7 +145630,7 @@
             "vehiclePathNetwork": 15,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -145844,7 +145844,7 @@
             "vehiclePathNetwork": 15,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -146228,7 +146228,7 @@
             "vehiclePathNetwork": 15,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -146340,7 +146340,7 @@
             "vehiclePathNetwork": 15,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -146707,7 +146707,7 @@
             "vehiclePathNetwork": 15,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -147125,7 +147125,7 @@
             "vehiclePathNetwork": 21,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -147424,7 +147424,7 @@
             "vehiclePathNetwork": 21,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -147587,7 +147587,7 @@
             "vehiclePathNetwork": 9,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -148073,7 +148073,7 @@
             "vehiclePathNetwork": 21,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -148372,7 +148372,7 @@
             "vehiclePathNetwork": 21,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -148535,7 +148535,7 @@
             "vehiclePathNetwork": 6,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -148698,7 +148698,7 @@
             "vehiclePathNetwork": 6,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -148980,7 +148980,7 @@
             "vehiclePathNetwork": 6,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -149194,7 +149194,7 @@
             "vehiclePathNetwork": 0,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -149391,7 +149391,7 @@
             "vehiclePathNetwork": 0,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -149622,7 +149622,7 @@
             "vehiclePathNetwork": 0,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -150074,7 +150074,7 @@
             "vehiclePathNetwork": 0,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -150798,7 +150798,7 @@
             "vehiclePathNetwork": 0,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -150978,7 +150978,7 @@
             "vehiclePathNetwork": 0,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -151243,7 +151243,7 @@
             "vehiclePathNetwork": 0,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -151491,7 +151491,7 @@
             "vehiclePathNetwork": 9,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -151688,7 +151688,7 @@
             "vehiclePathNetwork": 9,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -151868,7 +151868,7 @@
             "vehiclePathNetwork": 9,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -152065,7 +152065,7 @@
             "vehiclePathNetwork": 9,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -152245,7 +152245,7 @@
             "vehiclePathNetwork": 0,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -152680,7 +152680,7 @@
             "vehiclePathNetwork": 0,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -153251,7 +153251,7 @@
             "vehiclePathNetwork": 0,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -153363,7 +153363,7 @@
             "vehiclePathNetwork": 0,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -153883,7 +153883,7 @@
             "vehiclePathNetwork": 9,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -153995,7 +153995,7 @@
             "vehiclePathNetwork": 9,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -154430,7 +154430,7 @@
             "vehiclePathNetwork": 0,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -155069,7 +155069,7 @@
             "vehiclePathNetwork": 0,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -155776,7 +155776,7 @@
             "vehiclePathNetwork": 0,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -156041,7 +156041,7 @@
             "vehiclePathNetwork": 0,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -156748,7 +156748,7 @@
             "vehiclePathNetwork": 0,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -157455,7 +157455,7 @@
             "vehiclePathNetwork": 0,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -157737,7 +157737,7 @@
             "vehiclePathNetwork": 0,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -158444,7 +158444,7 @@
             "vehiclePathNetwork": 0,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -159151,7 +159151,7 @@
             "vehiclePathNetwork": 0,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -159484,7 +159484,7 @@
             "vehiclePathNetwork": 0,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -160191,7 +160191,7 @@
             "vehiclePathNetwork": 0,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -160915,7 +160915,7 @@
             "vehiclePathNetwork": 0,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -161197,7 +161197,7 @@
             "vehiclePathNetwork": 0,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -161904,7 +161904,7 @@
             "vehiclePathNetwork": 18,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -162237,7 +162237,7 @@
             "vehiclePathNetwork": 18,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -162451,7 +162451,7 @@
             "vehiclePathNetwork": 18,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -162767,7 +162767,7 @@
             "vehiclePathNetwork": 18,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -163253,7 +163253,7 @@
             "vehiclePathNetwork": 18,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -163569,7 +163569,7 @@
             "vehiclePathNetwork": 6,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -163885,7 +163885,7 @@
             "vehiclePathNetwork": 6,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -164201,7 +164201,7 @@
             "vehiclePathNetwork": 6,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -164381,7 +164381,7 @@
             "vehiclePathNetwork": 6,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -164578,7 +164578,7 @@
             "vehiclePathNetwork": 6,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -164877,7 +164877,7 @@
             "vehiclePathNetwork": 23,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -165142,7 +165142,7 @@
             "vehiclePathNetwork": 23,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "looseEnd",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -165373,7 +165373,7 @@
             "vehiclePathNetwork": 23,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "looseEnd",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -165536,7 +165536,7 @@
             "vehiclePathNetwork": 5,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -165699,7 +165699,7 @@
             "vehiclePathNetwork": 5,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -165862,7 +165862,7 @@
             "vehiclePathNetwork": 22,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -166178,7 +166178,7 @@
             "vehiclePathNetwork": 22,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -166664,7 +166664,7 @@
             "vehiclePathNetwork": 5,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -166997,7 +166997,7 @@
             "vehiclePathNetwork": 2,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -167143,7 +167143,7 @@
             "vehiclePathNetwork": 2,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -167255,7 +167255,7 @@
             "vehiclePathNetwork": 5,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -167571,7 +167571,7 @@
             "vehiclePathNetwork": 5,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -167734,7 +167734,7 @@
             "vehiclePathNetwork": 2,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -167999,7 +167999,7 @@
             "vehiclePathNetwork": 2,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -168417,7 +168417,7 @@
             "vehiclePathNetwork": 5,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -168614,7 +168614,7 @@
             "vehiclePathNetwork": 5,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -168828,7 +168828,7 @@
             "vehiclePathNetwork": 2,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -169076,7 +169076,7 @@
             "vehiclePathNetwork": 5,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -169256,7 +169256,7 @@
             "vehiclePathNetwork": 2,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -169487,7 +169487,7 @@
             "vehiclePathNetwork": 5,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -169871,7 +169871,7 @@
             "vehiclePathNetwork": 2,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -170119,7 +170119,7 @@
             "vehiclePathNetwork": 2,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -170384,7 +170384,7 @@
             "vehiclePathNetwork": 2,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -170649,7 +170649,7 @@
             "vehiclePathNetwork": 5,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -170948,7 +170948,7 @@
             "vehiclePathNetwork": 2,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -171281,7 +171281,7 @@
             "vehiclePathNetwork": 2,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -171614,7 +171614,7 @@
             "vehiclePathNetwork": 2,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -171777,7 +171777,7 @@
             "vehiclePathNetwork": 22,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -172093,7 +172093,7 @@
             "vehiclePathNetwork": 2,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -172256,7 +172256,7 @@
             "vehiclePathNetwork": 22,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -172742,7 +172742,7 @@
             "vehiclePathNetwork": 1,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -173279,7 +173279,7 @@
             "vehiclePathNetwork": 1,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -173680,7 +173680,7 @@
             "vehiclePathNetwork": 1,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -174336,7 +174336,7 @@
             "vehiclePathNetwork": 1,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -174635,7 +174635,7 @@
             "vehiclePathNetwork": 1,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -174781,7 +174781,7 @@
             "vehiclePathNetwork": 1,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -175029,7 +175029,7 @@
             "vehiclePathNetwork": 1,
             "unused": false,
             "legacy": false,
-            "intersection": true,
+            "condition": "intersecting",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -175158,7 +175158,7 @@
             "vehiclePathNetwork": 16,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -175338,7 +175338,7 @@
             "vehiclePathNetwork": 16,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -175484,7 +175484,7 @@
             "vehiclePathNetwork": 16,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -175613,7 +175613,7 @@
             "vehiclePathNetwork": 16,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -175827,7 +175827,7 @@
             "vehiclePathNetwork": 16,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -176143,7 +176143,7 @@
             "vehiclePathNetwork": 1,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -176374,7 +176374,7 @@
             "vehiclePathNetwork": 16,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -176673,7 +176673,7 @@
             "vehiclePathNetwork": 1,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",
@@ -176955,7 +176955,7 @@
             "vehiclePathNetwork": 1,
             "unused": false,
             "legacy": false,
-            "intersection": false,
+            "condition": "connected",
             "verdicts": [
               {
                 "vehicle": "tractor",

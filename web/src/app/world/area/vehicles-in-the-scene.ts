@@ -9,7 +9,7 @@ import { vehicleChoice } from '../vehicles/vehicle-choice';
 import { VehicleDetails } from '../vehicles/vehicle-details';
 import { VehicleListing } from '../vehicles/vehicle-listing';
 import { VehicleRoute } from '../vehicles/vehicle-route';
-import { pickedColour } from '../route-colours';
+import { pickedPathColour } from '../route-colours';
 import { disposeGeometry, Press, Stage } from '../stage/stage';
 import { Area, curveInArea, middleOf } from './area-model';
 import { LayerMaterials } from './layer-materials';
@@ -52,10 +52,7 @@ const PathLift = 0.08;
 const PickedPathWidth = 4.5;
 const PickedPathLift = 0.3;
 const PickedPathRenderOrder = 10;
-const IntersectionMarkLift = 0.12;
-const IntersectionHatch = { dash: 0.6, gap: 0.9, colour: '#111111' };
 const Dashes = { dash: 4, gap: 3 };
-const PlainPathKeyText = 'Vehicle path';
 
 export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
   const paths = computed(() => view.shapes()?.vehiclePaths ?? []);
@@ -88,11 +85,7 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
   });
 
   return {
-    key: computed(() =>
-      pathLooks(inView()).keys.map((key) =>
-        key.key === 'path' ? { ...key, text: PlainPathKeyText } : key,
-      ),
-    ),
+    key: computed(() => pathLooks(inView()).keys),
     picked: computed(() => {
       const path = pickedPath();
       return path ? vehiclePathFacts(path, looks()) : null;
@@ -136,7 +129,7 @@ class PathDrawing {
     if (!path) return;
     const mesh = new THREE.Mesh(
       ribbon(curvePoints(path.curve, middle), PickedPathWidth, PickedPathLift),
-      this.materials.onTopIn(pickedColour),
+      this.materials.onTopIn(pickedPathColour),
     );
     Object.assign(mesh, {
       name: 'picked-vehicle-path',
@@ -164,15 +157,10 @@ class PathDrawing {
       byLook.set(key, group);
     }
     for (const { look, ids } of byLook.values())
-      this.add('vehicle-paths', ids, look.colour, (id) =>
+      this.add(ids, look.colour, (id) =>
         look.dashes === null
           ? ribbon(points.get(id)!, PathWidth, PathLift)
           : dashedRibbon(points.get(id)!, PathWidth, PathLift, Dashes),
-      );
-    const intersections = paths.filter((path) => looks.of(path.id).hatched).map((path) => path.id);
-    if (intersections.length > 0)
-      this.add('intersections', intersections, IntersectionHatch.colour, (id) =>
-        dashedRibbon(points.get(id)!, PathWidth, IntersectionMarkLift, IntersectionHatch),
       );
   }
 
@@ -187,14 +175,13 @@ class PathDrawing {
   }
 
   private add(
-    name: string,
     ids: string[],
     colour: string,
     geometryOf: (id: string) => THREE.BufferGeometry,
   ): void {
     const pieces = ids.map(geometryOf);
     const mesh = mergedPieces(pieces, this.materials.shadedIn(colour, this.faded), { paths: ids });
-    mesh.name = name;
+    mesh.name = 'vehicle-paths';
     pieces.forEach((piece) => piece.dispose());
     this.drawn.add(mesh);
   }

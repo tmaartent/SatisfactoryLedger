@@ -1,7 +1,6 @@
 import * as L from 'leaflet';
 
 import { escapeHtml } from './map/map-model';
-import { pickedColour } from './route-colours';
 
 const RouteStopSize = 22;
 
@@ -31,13 +30,14 @@ export function routeOutline(
 
 export function pickedOutline(
   line: L.LatLngExpression[],
+  colour: string,
   className: string,
   look: OutlineLook,
 ): L.Polyline {
   return L.polyline(line, {
     pane: look.pane,
     renderer: look.renderer,
-    color: pickedColour,
+    color: colour,
     weight: look.weight,
     opacity: 0.8,
     interactive: false,

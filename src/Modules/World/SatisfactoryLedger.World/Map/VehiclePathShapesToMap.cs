@@ -13,7 +13,7 @@ internal static class VehiclePathShapesToMap
             path.VehiclePathNetwork,
             path.Unused,
             path.Legacy,
-            path.Intersection,
+            path.Condition,
             [.. path.Verdicts.Select(verdict => new PathVerdictResponse(verdict.For, verdict.Verdict, verdict.VirtualLengthMetres))],
             [
                 .. path.Curve.Select(point => new TrackCurvePoint(

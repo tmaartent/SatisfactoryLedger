@@ -1,17 +1,18 @@
 import { MapTruckStation } from '../../api/models/map-truck-station';
 import { MapVehiclePath } from '../../api/models/map-vehicle-path';
+import { VehiclePathCondition } from '../../api/models/vehicle-path-condition';
 
-export type PathKind = 'path' | 'legacy' | 'unused';
+export type PathKind = VehiclePathCondition | 'legacy';
 
 export interface PathLook {
   colour: string;
   dashes: string | null;
-  hatched: boolean;
   kind: PathKind;
+  unused: boolean;
 }
 
 export interface PathKey {
-  key: PathKind | 'intersection';
+  key: PathKind | 'unused';
   text: string;
   look: PathLook;
 }
@@ -38,23 +39,24 @@ export interface PathLooks {
   network(pathOrStation: string): string;
 }
 
-const pathKeyColours = { path: '#d7ccc8', legacy: '#9575cd', unused: '#6d6560' };
-
-const kindLooks: Record<PathKind, PathLook> = {
-  path: { colour: pathKeyColours.path, dashes: null, hatched: false, kind: 'path' },
-  legacy: {
-    colour: pathKeyColours.legacy,
-    dashes: '6 4',
-    hatched: false,
-    kind: 'legacy',
-  },
-  unused: {
-    colour: pathKeyColours.unused,
-    dashes: '4 4',
-    hatched: false,
-    kind: 'unused',
-  },
+const gameColours: Record<VehiclePathCondition, { used: string; faded: string }> = {
+  connected: { used: '#2f9bff', faded: '#2b5a85' },
+  intersecting: { used: '#4cd964', faded: '#35733f' },
+  looseEnd: { used: '#ffd60a', faded: '#857420' },
+  invalid: { used: '#ff3b30', faded: '#85332e' },
 };
+
+const legacyLook: PathLook = { colour: '#9575cd', dashes: '6 4', kind: 'legacy', unused: false };
+
+const lookOf = (kind: PathKind, unused: boolean): PathLook =>
+  kind === 'legacy'
+    ? legacyLook
+    : {
+        colour: gameColours[kind][unused ? 'faded' : 'used'],
+        dashes: unused ? '4 4' : null,
+        kind,
+        unused,
+      };
 
 const stationColours = { solid: '#8d6e63', fluid: '#4fc3f7', fuelMark: '#ffb300' };
 
@@ -75,14 +77,17 @@ const formOf = (station: MapTruckStation): StationLook['form'] =>
 const refuels = (station: MapTruckStation): boolean => station.refuelling === 'known';
 
 const keyTexts: Record<PathKey['key'], string> = {
-  path: 'Vehicle path, with the way it runs',
-  intersection: 'Intersection (hatched)',
+  connected: 'Vehicle path connected at both ends',
+  intersecting: 'Intersecting vehicle path',
+  looseEnd: 'Vehicle path with a loose end',
+  invalid: "Invalid vehicle path (not every vehicle it's meant for can drive it)",
   legacy: 'Legacy path (made from a route recorded before 1.2)',
   unused: 'Path on an unused vehicle path network (no vehicle stops on it)',
 };
 
-const kindOf = (path: MapVehiclePath): PathKind =>
-  path.legacy ? 'legacy' : path.unused ? 'unused' : 'path';
+const kindOf = (path: MapVehiclePath): PathKind => (path.legacy ? 'legacy' : path.condition);
+
+const lookOfPath = (path: MapVehiclePath): PathLook => lookOf(kindOf(path), path.unused);
 
 const plural = (count: number, one: string, many = `${one}s`): string =>
   `${count} ${count === 1 ? one : many}`;
@@ -102,16 +107,23 @@ export function pathLooks(
   const forms = new Set(stations.map(formOf));
   const present = new Set<PathKey['key']>([
     ...paths.map(kindOf),
-    ...(paths.some((path) => path.intersection) ? ['intersection' as const] : []),
+    ...(paths.some((path) => lookOfPath(path).unused) ? ['unused' as const] : []),
   ]);
-  const order: PathKey['key'][] = ['path', 'intersection', 'legacy', 'unused'];
+  const order: PathKey['key'][] = [
+    'connected',
+    'intersecting',
+    'looseEnd',
+    'invalid',
+    'legacy',
+    'unused',
+  ];
   return {
     keys: order
       .filter((key) => present.has(key))
       .map((key) => ({
         key,
         text: keyTexts[key],
-        look: key === 'intersection' ? { ...kindLooks.path, hatched: true } : kindLooks[key],
+        look: key === 'unused' ? lookOf('connected', true) : lookOf(key, false),
       })),
     stationKeys: [
       ...(['solid', 'fluid'] as const)
@@ -130,7 +142,7 @@ export function pathLooks(
       (unusedNetworks > 0 ? `, ${unusedNetworks} unused` : ''),
     of: (id) => {
       const path = pathById.get(id);
-      return path ? { ...kindLooks[kindOf(path)], hatched: path.intersection } : kindLooks.path;
+      return path ? lookOfPath(path) : lookOf('connected', false);
     },
     station: (id) => {
       const station = stationById.get(id);

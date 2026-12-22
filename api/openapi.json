@@ -4336,7 +4336,7 @@
           "vehiclePathNetwork",
           "unused",
           "legacy",
-          "intersection",
+          "condition",
           "verdicts",
           "curve"
         ],
@@ -4358,8 +4358,8 @@
           "legacy": {
             "type": "boolean"
           },
-          "intersection": {
-            "type": "boolean"
+          "condition": {
+            "$ref": "#/components/schemas/VehiclePathCondition"
           },
           "verdicts": {
             "type": "array",
@@ -6137,6 +6137,14 @@
             ]
           }
         }
+      },
+      "VehiclePathCondition": {
+        "enum": [
+          "connected",
+          "intersecting",
+          "looseEnd",
+          "invalid"
+        ]
       },
       "VehiclePathType": {
         "enum": [

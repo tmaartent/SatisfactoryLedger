@@ -349,6 +349,10 @@ _Avoid_: junction (the rails'), path block (the rails')
 **Intersection group**:
 **Intersections** whose stretches overlap, chained together: a vehicle takes the whole group at once, so the group holds one vehicle at a time. Crossings close together make one group, and can't lock each other.
 
+**Vehicle path condition**:
+What the game's colour of a **vehicle path** says, one per path; the map and the 3D view draw it in that colour (the owner 2026-12-22). When more than one holds, the first of these counts: **invalid** (red), at least one **vehicle** type the path is meant for can't drive it, as when a building was placed too close to it; **loose end** (yellow), no other path and no truck station at one of its nodes, or at both; **intersecting** (green), it's part of an **intersection**; **connected** (blue), none of these. A **legacy path** keeps a mark of its own instead.
+_Avoid_: dead end (the risk: paths arrive at a node and none leaves it, or the reverse)
+
 **Through path**:
 **Vehicle paths** that other vehicles' **routes** run over without stopping. A truck station on one is a vehicle risk: the vehicles passing through stop behind a vehicle while it docks there.
 

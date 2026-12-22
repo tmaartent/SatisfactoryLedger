@@ -7,6 +7,7 @@ import { showFromZoom, tooltipOf, turnedMark } from '../marks-on-the-map';
 import { PathLooks } from './path-looks';
 import { truckStationName, truckStationText, vehiclePathText } from './vehicle-path-facts';
 import { VehicleRoute } from './vehicle-route';
+import { pickedPathColour } from '../route-colours';
 import { pickedOutline, routeOutline, routeStopMarker } from '../route-on-the-map';
 
 const Pane = 'vehicle-paths';
@@ -16,7 +17,6 @@ const AboveLeafletsSvgAt200 = '201';
 const Casing = '#111111';
 const CasingWeight = 6;
 const PathWeight = 3;
-const Hatching = '2 5';
 const PickedWeight = 13;
 const WayMarkSize = 14;
 const WayMarksFromZoom = 1;
@@ -99,7 +99,7 @@ export class VehiclePathLayer {
     this.pickedPath.clearLayers();
     const line = this.pickedId === null ? undefined : this.lines.get(this.pickedId);
     if (!line) return;
-    pickedOutline(line, 'picked-vehicle-path', {
+    pickedOutline(line, pickedPathColour, 'picked-vehicle-path', {
       pane: Pane,
       renderer: this.renderer,
       weight: PickedWeight,
@@ -179,7 +179,7 @@ export class VehiclePathLayer {
       ...style,
       color: Casing,
       weight: CasingWeight,
-      opacity: onRoute ? (look.kind === 'unused' ? 0.5 : 0.9) : OffRoute.casing,
+      opacity: onRoute ? (look.unused ? 0.5 : 0.9) : OffRoute.casing,
       interactive: false,
       className: 'vehicle-path-casing',
     }).addTo(this.paths);
@@ -190,7 +190,7 @@ export class VehiclePathLayer {
       dashArray: look.dashes ?? undefined,
       opacity: onRoute ? 1 : OffRoute.path,
       className:
-        `vehicle-path ${look.kind}${look.hatched ? ' intersection' : ''}` +
+        `vehicle-path ${look.kind}${look.unused ? ' unused' : ''}` +
         `${onRoute ? '' : ' off-route'}`,
     })
       .bindTooltip(tooltipOf(vehiclePathText(path, looks)), {
@@ -199,15 +199,6 @@ export class VehiclePathLayer {
       })
       .on('click', () => this.pick(path.id))
       .addTo(this.paths);
-    if (look.hatched)
-      L.polyline(line, {
-        ...style,
-        color: Casing,
-        weight: PathWeight,
-        dashArray: Hatching,
-        interactive: false,
-        className: 'intersection-hatching',
-      }).addTo(this.paths);
     this.drawWayMark(line, look.colour);
   }
 

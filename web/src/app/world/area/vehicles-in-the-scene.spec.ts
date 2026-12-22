@@ -21,7 +21,7 @@ const path = (
   vehiclePathNetwork: 0,
   unused: false,
   legacy: false,
-  intersection: false,
+  condition: 'connected',
   verdicts: [{ vehicle: 'truck', verdict: 'Valid', virtualLengthMetres: Math.abs(to - from) }],
   curve: [from, to].map((x) => ({
     location: { x, y: 0, z: 10 },
@@ -100,9 +100,9 @@ const pathsBy = (scene: THREE.Object3D) =>
   );
 
 describe('the vehicle paths in an area', () => {
-  it('draws each path with any point in the area whole, in the neutral path colour', () => {
+  it('draws each path with any point in the area whole, in the colour of its condition', () => {
     const { scene } = inScene();
-    expect(pathsBy(scene)).toEqual({ '#d7ccc8': ['here', 'over the edge'] });
+    expect(pathsBy(scene)).toEqual({ '#2f9bff': ['here', 'over the edge'] });
     const [mesh] = meshes(scene, 'vehicle-paths');
     const box = new THREE.Box3().setFromObject(mesh);
     expect(box.max.x).toBeCloseTo(400 - 95);
@@ -120,7 +120,7 @@ const pressFromAbove = (x: number, z = 0) => ({
 
 const marked = [
   path('plain', 0, 50),
-  path('crossing', 50, 60, { intersection: true }),
+  path('crossing', 50, 60, { condition: 'intersecting' }),
   path('legacy', 60, 100, { legacy: true }),
   path('half built', 100, 140, { unused: true, vehiclePathNetwork: 1 }),
 ];
@@ -128,12 +128,13 @@ const marked = [
 const sceneX = (metres: number) => metres - 95;
 
 describe('the marks on the vehicle paths in an area', () => {
-  it('draws a legacy path in purple and a path on an unused network muted, as on the map', () => {
+  it('draws a legacy path in purple and a path on an unused network faded, as on the map', () => {
     const { scene } = inScene({ paths: marked });
     expect(pathsBy(scene)).toEqual({
-      '#d7ccc8': ['plain', 'crossing'],
+      '#2f9bff': ['plain'],
+      '#4cd964': ['crossing'],
       '#9575cd': ['legacy'],
-      '#6d6560': ['half built'],
+      '#2b5a85': ['half built'],
     });
   });
 
@@ -146,30 +147,23 @@ describe('the marks on the vehicle paths in an area', () => {
     expect(vehicles.hitBy(pressFromAbove(sceneX(25)))).not.toBeNull();
   });
 
-  it('hatches the paths of an intersection over their own colour', () => {
-    const { scene } = inScene({ paths: marked });
-    expect(meshes(scene, 'intersections').map((mesh) => mesh.userData['paths'])).toEqual([
-      ['crossing'],
-    ]);
-  });
-
   it('keeps every path of one look in one mesh, so a large world stays a few meshes', () => {
     const many = Array.from({ length: 2000 }, (_, i) =>
       path(`p${i}`, i % 190, (i % 190) + 10, {
         legacy: i % 7 === 0,
-        intersection: i % 11 === 0,
+        condition: i % 11 === 0 ? 'intersecting' : 'connected',
       }),
     );
     const { scene } = inScene({ paths: many });
-    expect([...meshes(scene, 'vehicle-paths'), ...meshes(scene, 'intersections')]).toHaveLength(3);
+    expect(meshes(scene, 'vehicle-paths')).toHaveLength(3);
   });
 });
 
 describe("the vehicle paths in a factory's 3D view", () => {
   const materialsIn = (scene: THREE.Object3D) =>
-    meshes(scene, 'vehicle-paths')
-      .concat(meshes(scene, 'intersections'))
-      .flatMap((mesh) => (mesh.material instanceof THREE.Material ? [mesh.material] : []));
+    meshes(scene, 'vehicle-paths').flatMap((mesh) =>
+      mesh.material instanceof THREE.Material ? [mesh.material] : [],
+    );
 
   it('are faded as not connected and clipped at the box', () => {
     const { scene, clips } = inScene({ paths: marked, factoryView: true });
@@ -216,7 +210,7 @@ describe('pressing a vehicle path', () => {
     expect(lit.material).toBeInstanceOf(THREE.MeshBasicMaterial);
     expect(
       lit.material instanceof THREE.MeshBasicMaterial && lit.material.color.getHexString(),
-    ).toBe('ffeb3b');
+    ).toBe('ffffff');
 
     vehicles.letGo();
     TestBed.tick();
@@ -251,20 +245,10 @@ describe('the vehicle path key of the legend', () => {
       paths: [...marked, path('far', 5000, 5100, { unused: true })],
     });
     expect(vehicles.key().map((key) => key.key)).toEqual([
-      'path',
-      'intersection',
+      'connected',
+      'intersecting',
       'legacy',
       'unused',
-    ]);
-  });
-
-  it("names a plain path without the way it runs, which the 3D view doesn't draw", () => {
-    const { vehicles } = inScene({ paths: marked });
-    expect(vehicles.key().map((key) => key.text)).toEqual([
-      'Vehicle path',
-      'Intersection (hatched)',
-      'Legacy path (made from a route recorded before 1.2)',
-      'Path on an unused vehicle path network (no vehicle stops on it)',
     ]);
   });
 
@@ -272,7 +256,7 @@ describe('the vehicle path key of the legend', () => {
     const { vehicles } = inScene({
       paths: [path('plain', 0, 50), path('far', 5000, 5100, { legacy: true })],
     });
-    expect(vehicles.key().map((key) => key.key)).toEqual(['path']);
+    expect(vehicles.key().map((key) => key.key)).toEqual(['connected']);
   });
 
   it('is empty where no path lies in the area', () => {

@@ -30,7 +30,7 @@ interface RecordedPath {
   id: string;
   unused: boolean;
   legacy: boolean;
-  intersection: boolean;
+  condition: 'connected' | 'intersecting' | 'looseEnd' | 'invalid';
 }
 
 const answers: Record<string, { body: unknown }> = recorded.answers;
@@ -137,28 +137,33 @@ async function toThe(page: Page, shown: Locator, fill: number, fromAfar = true):
 const B2Crossing = 'Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147103200';
 
 test.describe('the vehicle path layer on the world map', () => {
-  test('draws every vehicle path in one neutral colour with the way it runs, intersections hatched, an unused network dashed and muted, truck stations as L and U markers only when zoomed in, its toggle beside the rails, a fuel mark where a vehicle refuels, a clicked path highlighted and a clicked station outlined, each with its facts in a tooltip, and the toggle hides them', async ({
+  test('draws every vehicle path in the games colour for its condition with the way it runs, an unused network dashed and faded, truck stations as L and U markers only when zoomed in, its toggle beside the rails, a fuel mark where a vehicle refuels, a clicked path highlighted and a clicked station outlined, each with its facts in a tooltip, and the toggle hides them', async ({
     page,
   }) => {
     const shapes = vehiclePaths();
-    const inIntersections = shapes.filter((path) => path.intersection);
+    const inIntersections = shapes.filter((path) => path.condition === 'intersecting');
     await page.goto(truckWorld);
     await whole(page);
 
     await expect(paths(page)).toHaveCount(shapes.length);
     await expect(toggle(page)).toHaveAttribute('aria-pressed', 'true');
-    await expect(paths(page, '.path').first()).toHaveAttribute('stroke', '#d7ccc8');
-    await expect(paths(page, '.intersection')).toHaveCount(inIntersections.length);
-    await expect(
-      page.locator('.leaflet-vehicle-paths-pane path.intersection-hatching'),
-    ).toHaveCount(inIntersections.length);
+    for (const [condition, colour] of [
+      ['connected', '#2f9bff'],
+      ['intersecting', '#4cd964'],
+      ['looseEnd', '#ffd60a'],
+    ]) {
+      const used = shapes.filter((path) => path.condition === condition && !path.unused);
+      expect(used.length).toBeGreaterThan(0);
+      await expect(paths(page, `.${condition}[stroke="${colour}"]`)).toHaveCount(used.length);
+    }
     const unused = shapes.filter((path) => path.unused).length;
     expect(unused).toBeGreaterThan(0);
     await expect(paths(page, '.unused')).toHaveCount(unused);
     await expect(paths(page, '.unused').first()).toHaveAttribute('stroke-dasharray', '4 4');
     await expect(paths(page, '.legacy')).toHaveCount(0);
-    await expect(page.locator('.legend')).toContainText('Vehicle path, with the way it runs');
-    await expect(page.locator('.legend')).toContainText('Intersection (hatched)');
+    await expect(page.locator('.legend')).toContainText('Vehicle path connected at both ends');
+    await expect(page.locator('.legend')).toContainText('Intersecting vehicle path');
+    await expect(page.locator('.legend')).toContainText('Vehicle path with a loose end');
     await expect(page.locator('.legend')).toContainText(
       'Path on an unused vehicle path network (no vehicle stops on it)',
     );
@@ -172,7 +177,7 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(page.locator('.leaflet-tooltip')).toHaveCount(0);
     await evidence(page, 'vehicle-path-layer', page.locator('.map'));
 
-    const crossing = paths(page, '.intersection').nth(
+    const crossing = paths(page, '.intersecting').nth(
       inIntersections.findIndex((path) => path.id === B2Crossing),
     );
     await toThe(page, crossing, 8, false);

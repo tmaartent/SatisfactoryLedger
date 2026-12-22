@@ -45,6 +45,13 @@ internal sealed class VehiclePathLayoutBuilder
         return this;
     }
 
+    public VehiclePathLayoutBuilder Judge(string path, VehicleType vehicle, string verdict)
+    {
+        int index = paths.FindIndex(candidate => candidate.Id == Id(path));
+        paths[index] = paths[index] with { Verdicts = [.. paths[index].Verdicts.Select(known => known.For == vehicle ? known with { Verdict = verdict } : known)] };
+        return this;
+    }
+
     public VehiclePathLayoutBuilder Station(string id, string dockingNode)
     {
         stations.Add(new TruckStation(Id(id), id, Id(dockingNode), Unloads: false, Fluid: false, new SatisfactoryLedger.World.Domain.Rails.PointInMetres(0, 0, 0)));

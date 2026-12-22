@@ -17,18 +17,18 @@ interface RecordedPath {
   id: string;
   unused: boolean;
   legacy: boolean;
-  intersection: boolean;
+  condition: string;
   curve: { location: { x: number; y: number } }[];
   verdicts: { virtualLengthMetres: number }[];
 }
 
-const litPath = [225, 213, 209];
+const litPath = [49, 162, 255];
 
 const litLegacyPath = [155, 122, 214];
 
-const litUnusedPath = [114, 105, 100];
+const litUnusedPath = [45, 94, 139];
 
-const litPickedPath = [255, 235, 59];
+const litPickedPath = [255, 255, 255];
 
 const litTruckStation = [180, 74, 197];
 
@@ -37,7 +37,7 @@ function mapWithTheLongestPlainPathMadeLegacy(): { vehiclePaths: RecordedPath[] 
   const inArea = (path: RecordedPath) =>
     path.curve.some(({ location: { x, y } }) => x > 2280 && x < 2460 && y > -1780 && y < -1580);
   const [longest] = map.vehiclePaths
-    .filter((path) => inArea(path) && !path.intersection && !path.unused)
+    .filter((path) => inArea(path) && path.condition === 'connected' && !path.unused)
     .sort((a, b) => b.verdicts[0].virtualLengthMetres - a.verdicts[0].virtualLengthMetres);
   longest.legacy = true;
   return map;
@@ -51,7 +51,7 @@ async function openLegend(page: Page): Promise<void> {
 const masks = (page: Page) => [page.locator('.stage > :not(canvas)'), page.locator('app-sidebar')];
 
 test.describe('the vehicle paths in the 3D view of an area', () => {
-  test('draws the paths lying in the area as flat ribbons, marking intersections, legacy paths and an unused network as on the map, with their key in the legend; a pressed path lights up yellow and shows in the Info panel, and a pressed truck station with whether vehicles refuel there', async ({
+  test('draws the paths lying in the area as flat ribbons, in the colour of their condition, marking legacy paths and an unused network as on the map, with their key in the legend; a pressed path lights up white and shows in the Info panel, and a pressed truck station with whether vehicles refuel there', async ({
     page,
   }) => {
     await page.route(`**/api/v1/world/snapshots/${trucks}/map`, (route) =>
@@ -63,8 +63,8 @@ test.describe('the vehicle paths in the 3D view of an area', () => {
     await openLegend(page);
     const keys = page.locator('.status-legend .vehicle-path-key');
     await expect(keys).toHaveText([
-      'Vehicle path',
-      'Intersection (hatched)',
+      'Vehicle path connected at both ends',
+      'Intersecting vehicle path',
       'Legacy path (made from a route recorded before 1.2)',
       'Path on an unused vehicle path network (no vehicle stops on it)',
     ]);

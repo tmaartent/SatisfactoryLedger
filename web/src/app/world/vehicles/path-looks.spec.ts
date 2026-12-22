@@ -8,7 +8,7 @@ const path = (id: string, marks: Partial<MapVehiclePath> = {}): MapVehiclePath =
   vehiclePathNetwork: 0,
   unused: false,
   legacy: false,
-  intersection: false,
+  condition: 'connected',
   verdicts: [],
   curve: [],
   ...marks,
@@ -30,62 +30,56 @@ const station = (id: string, marks: Partial<MapTruckStation> = {}): MapTruckStat
 });
 
 describe('pathLooks: how each vehicle path of the map looks', () => {
-  it('draws a vehicle path in the one neutral colour, solid, showing the way it runs', () => {
-    const looks = pathLooks([path('road')]);
+  it.each([
+    ['connected at both ends blue', 'connected', '#2f9bff'],
+    ['intersecting another green', 'intersecting', '#4cd964'],
+    ['with a loose end yellow', 'looseEnd', '#ffd60a'],
+    ['that is invalid red', 'invalid', '#ff3b30'],
+  ] as const)('draws a vehicle path %s, solid, as the game does', (_, condition, colour) => {
+    const looks = pathLooks([path('road', { condition })]);
 
-    expect(looks.of('road')).toEqual({
-      colour: '#d7ccc8',
-      dashes: null,
-      hatched: false,
-      kind: 'path',
-    });
+    expect(looks.of('road')).toEqual({ colour, dashes: null, kind: condition, unused: false });
   });
 
-  it('hatches a vehicle path in an intersection', () => {
-    const looks = pathLooks([path('crossing', { intersection: true })]);
-
-    expect(looks.of('crossing').hatched).toBe(true);
-    expect(looks.of('crossing').colour).toBe('#d7ccc8');
-  });
-
-  it('draws a legacy path dashed purple', () => {
-    const looks = pathLooks([path('old', { legacy: true })]);
+  it('draws a legacy path dashed purple, whatever its condition', () => {
+    const looks = pathLooks([path('old', { legacy: true, condition: 'looseEnd' })]);
 
     expect(looks.of('old')).toEqual({
       colour: '#9575cd',
       dashes: '6 4',
-      hatched: false,
       kind: 'legacy',
+      unused: false,
     });
   });
 
-  it('draws a path of an unused vehicle path network dashed and muted', () => {
-    const looks = pathLooks([path('half-built', { unused: true, vehiclePathNetwork: 1 })]);
+  it('draws a path of an unused vehicle path network dashed, in its faded colour', () => {
+    const looks = pathLooks([
+      path('half-built', { unused: true }),
+      path('quiet crossing', { unused: true, condition: 'intersecting' }),
+    ]);
 
     expect(looks.of('half-built')).toEqual({
-      colour: '#6d6560',
+      colour: '#2b5a85',
       dashes: '4 4',
-      hatched: false,
-      kind: 'unused',
+      kind: 'connected',
+      unused: true,
     });
-  });
-
-  it('keeps the hatching of an intersection on an unused network', () => {
-    const looks = pathLooks([path('quiet crossing', { unused: true, intersection: true })]);
-
-    expect(looks.of('quiet crossing').hatched).toBe(true);
+    expect(looks.of('quiet crossing').colour).toBe('#35733f');
   });
 
   it('names only the looks the snapshot holds in the legend, in a fixed order', () => {
     const looks = pathLooks([
       path('half-built', { unused: true, vehiclePathNetwork: 1 }),
-      path('road'),
-      path('crossing', { intersection: true }),
+      path('steep', { condition: 'invalid' }),
+      path('stub', { condition: 'looseEnd' }),
+      path('crossing', { condition: 'intersecting' }),
     ]);
 
     expect(looks.keys.map((key) => key.text)).toEqual([
-      'Vehicle path, with the way it runs',
-      'Intersection (hatched)',
+      'Vehicle path connected at both ends',
+      'Intersecting vehicle path',
+      'Vehicle path with a loose end',
+      "Invalid vehicle path (not every vehicle it's meant for can drive it)",
       'Path on an unused vehicle path network (no vehicle stops on it)',
     ]);
   });

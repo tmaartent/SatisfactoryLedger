@@ -81,10 +81,6 @@
     &.vehicle-path.dashed {
       background: repeating-linear-gradient(90deg, var(--path-colour) 0 4px, transparent 4px 7px);
     }
-
-    &.vehicle-path.intersection {
-      background-image: repeating-linear-gradient(90deg, transparent 0 2px, #111 2px 5px);
-    }
   }
 }
 

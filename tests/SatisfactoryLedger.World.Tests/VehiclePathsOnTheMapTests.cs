@@ -35,9 +35,12 @@ public class VehiclePathsOnTheMapTests
     }
 
     [Fact]
-    public void A_vehicle_path_in_an_intersection_is_marked_on_the_map()
+    public void Every_vehicle_path_on_the_map_has_its_condition()
     {
-        Assert.Equal((true, false), (OnTheMap("2147103200").Intersection, OnTheMap("2147379832").Intersection));
+        Assert.Equal((VehiclePathCondition.Intersecting, VehiclePathCondition.Connected), (OnTheMap("2147103200").Condition, OnTheMap("2147379832").Condition));
+        Assert.Equal(
+            [(VehiclePathCondition.Connected, 149), (VehiclePathCondition.Intersecting, 37), (VehiclePathCondition.LooseEnd, 3)],
+            Map.VehiclePaths.CountBy(path => path.Condition).OrderBy(count => count.Key).Select(count => (count.Key, count.Value)));
     }
 
     [Fact]

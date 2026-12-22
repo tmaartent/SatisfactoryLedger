@@ -9,6 +9,6 @@ internal sealed record MapVehiclePath(
     int VehiclePathNetwork,
     bool Unused,
     bool Legacy,
-    bool Intersection,
+    VehiclePathCondition Condition,
     IReadOnlyList<PathVerdictResponse> Verdicts,
     IReadOnlyList<TrackCurvePoint> Curve);

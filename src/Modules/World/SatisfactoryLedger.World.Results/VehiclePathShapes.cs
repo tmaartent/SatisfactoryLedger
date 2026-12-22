@@ -23,7 +23,6 @@ public sealed record VehiclePathShapes(IReadOnlyList<VehiclePathShape> Paths, IR
                 .Select(id => (Id: id, Network: (entry.Number, entry.Unused))))
             .ToDictionary(entry => entry.Id, entry => entry.Network);
         IReadOnlyDictionary<BuildableId, TruckStationRefuelling> refuelling = Refuelling.OfTruckStations(layout.Stations, layout.Vehicles);
-        HashSet<BuildableId> inIntersections = [.. layout.IntersectionGroups.SelectMany(group => group.Paths)];
         return new VehiclePathShapes(
         [
             .. layout.Paths.Select(path => new VehiclePathShape(
@@ -32,7 +31,7 @@ public sealed record VehiclePathShapes(IReadOnlyList<VehiclePathShape> Paths, IR
                 networkOf[path.Id].Number,
                 networkOf[path.Id].Unused,
                 path.Legacy,
-                inIntersections.Contains(path.Id),
+                layout.ConditionOf(path).As<Wire.VehiclePathCondition>(),
                 [.. path.Verdicts.Select(verdict => new Wire.PathVerdictDocument(verdict.For.As<Wire.VehicleType>(), verdict.Verdict, Math.Round(verdict.VirtualLengthMetres, DecimalsOfACentimetre)))],
                 [.. path.Curve.Select(RailShapes.Answered)])),
         ],

@@ -242,7 +242,7 @@ export class RailLayer {
   }
 
   private drawPicked(line: L.LatLngExpression[], className: string, group: L.LayerGroup): void {
-    pickedOutline(line, className, {
+    pickedOutline(line, pickedColour, className, {
       pane: Pane,
       renderer: this.renderer,
       weight: PickedWeight,

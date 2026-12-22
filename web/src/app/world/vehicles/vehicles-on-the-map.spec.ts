@@ -42,7 +42,7 @@ const path = (
   vehiclePathNetwork: 0,
   unused: false,
   legacy: false,
-  intersection: false,
+  condition: 'connected',
   verdicts: [
     { vehicle: 'truck', verdict: 'Valid', virtualLengthMetres: Math.abs(to - from) },
     { vehicle: 'tractor', verdict: 'TooSteep', virtualLengthMetres: Math.abs(to - from) + 0.25 },
@@ -64,7 +64,7 @@ const path = (
 
 const aRoad = [
   path('there', 0, 50),
-  path('back', 50, 0, { intersection: true }),
+  path('back', 50, 0, { condition: 'intersecting' }),
   path('old', 0, -40, { legacy: true }),
   path('half-built', 100, 140, { unused: true, vehiclePathNetwork: 1 }),
 ];
@@ -171,19 +171,13 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
     expect(drawn('path.vehicle-path')).toHaveLength(4);
   });
 
-  it('draws a path in the neutral colour, a legacy path purple and dashed, an unused one muted and dashed', () => {
+  it('draws a path in the colour of its condition, a legacy path and an unused one dashed', () => {
     const { drawn } = onAMap();
 
-    expect(drawn('path.vehicle-path.path')[0].getAttribute('stroke')).toBe('#d7ccc8');
+    expect(drawn('path.vehicle-path.connected')[0].getAttribute('stroke')).toBe('#2f9bff');
+    expect(drawn('path.vehicle-path.intersecting')[0].getAttribute('stroke')).toBe('#4cd964');
     expect(drawn('path.vehicle-path.legacy')[0].getAttribute('stroke-dasharray')).toBe('6 4');
     expect(drawn('path.vehicle-path.unused')[0].getAttribute('stroke-dasharray')).toBe('4 4');
-  });
-
-  it('hatches the paths in an intersection', () => {
-    const { drawn } = onAMap();
-
-    expect(drawn('path.vehicle-path.intersection')).toHaveLength(1);
-    expect(drawn('path.intersection-hatching')).toHaveLength(1);
   });
 
   it('marks which way each path runs once zoomed in', () => {
@@ -276,7 +270,7 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
 
     const highlight = drawn('path.picked-vehicle-path');
     expect(highlight).toHaveLength(1);
-    expect(highlight[0].getAttribute('stroke')).toBe('#ffeb3b');
+    expect(highlight[0].getAttribute('stroke')).toBe('#ffffff');
     expect(highlight[0].getAttribute('d')).toBe(legacy.getAttribute('d'));
     expect(highlight[0].previousElementSibling).toBeNull();
     expect(map.getContainer().querySelectorAll('.leaflet-tooltip')).toHaveLength(1);
@@ -297,7 +291,7 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
 
   it('lets go of the clicked path on a click elsewhere on the map', () => {
     const { map, drawn } = onAMap();
-    click(drawn('path.vehicle-path.path')[0]);
+    click(drawn('path.vehicle-path.connected')[0]);
 
     click(map.getContainer());
 
@@ -398,7 +392,7 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
     map.setZoom(0, { animate: false });
     expect(drawn('.truck-station.fluid.picked')).toHaveLength(1);
 
-    click(drawn('path.vehicle-path.path')[0]);
+    click(drawn('path.vehicle-path.connected')[0]);
     expect(drawn('.truck-station.picked')).toHaveLength(0);
     expect(drawn('path.picked-vehicle-path')).toHaveLength(1);
   });

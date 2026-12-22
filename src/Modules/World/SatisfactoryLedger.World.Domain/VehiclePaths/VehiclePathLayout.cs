@@ -11,6 +11,10 @@ public sealed class VehiclePathLayout
 
     private readonly Dictionary<BuildableId, TruckStation> stationAt;
 
+    private readonly Dictionary<BuildableId, int> pathEndsAt;
+
+    private readonly HashSet<BuildableId> inIntersections;
+
     public VehiclePathLayout(IReadOnlyCollection<VehiclePath> paths, IReadOnlyCollection<TruckStation> stations, IReadOnlyCollection<Vehicle> vehicles)
     {
         Paths = paths;
@@ -19,6 +23,8 @@ public sealed class VehiclePathLayout
         stationAt = stations.GroupBy(station => station.DockingNode).ToDictionary(group => group.Key, group => group.First());
         Networks = NetworksOf(paths, stations);
         IntersectionGroups = IntersectionGroupsOf(paths);
+        pathEndsAt = paths.SelectMany(path => new[] { path.Start, path.End }).CountBy(node => node).ToDictionary();
+        inIntersections = [.. IntersectionGroups.SelectMany(group => group.Paths)];
     }
 
     public IReadOnlyCollection<VehiclePath> Paths { get; }
@@ -35,6 +41,18 @@ public sealed class VehiclePathLayout
     {
         ArgumentNullException.ThrowIfNull(network);
         return !Vehicles.Any(vehicle => vehicle.Stops.Any(network.Nodes.Contains));
+    }
+
+    public VehiclePathCondition ConditionOf(VehiclePath path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        return path switch
+        {
+            _ when path.Verdicts.Any(verdict => !verdict.IsValid) => VehiclePathCondition.Invalid,
+            _ when IsLoose(path.Start) || IsLoose(path.End) => VehiclePathCondition.LooseEnd,
+            _ when inIntersections.Contains(path.Id) => VehiclePathCondition.Intersecting,
+            _ => VehiclePathCondition.Connected,
+        };
     }
 
     public TruckStation? StationAt(BuildableId node) => stationAt.GetValueOrDefault(node);
@@ -69,6 +87,8 @@ public sealed class VehiclePathLayout
         routes[vehicle] = route;
         return route;
     }
+
+    private bool IsLoose(BuildableId pathEnd) => pathEndsAt[pathEnd] == 1 && StationAt(pathEnd) is null;
 
     private static List<VehiclePathNetwork> NetworksOf(IReadOnlyCollection<VehiclePath> paths, IReadOnlyCollection<TruckStation> stations)
     {
