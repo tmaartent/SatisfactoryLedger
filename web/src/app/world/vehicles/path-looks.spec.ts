@@ -37,7 +37,6 @@ describe('pathLooks: how each vehicle path of the map looks', () => {
       colour: '#d7ccc8',
       dashes: null,
       hatched: false,
-      showsWay: true,
       kind: 'path',
     });
   });
@@ -56,7 +55,6 @@ describe('pathLooks: how each vehicle path of the map looks', () => {
       colour: '#9575cd',
       dashes: '6 4',
       hatched: false,
-      showsWay: true,
       kind: 'legacy',
     });
   });
@@ -68,7 +66,6 @@ describe('pathLooks: how each vehicle path of the map looks', () => {
       colour: '#6d6560',
       dashes: '4 4',
       hatched: false,
-      showsWay: true,
       kind: 'unused',
     });
   });

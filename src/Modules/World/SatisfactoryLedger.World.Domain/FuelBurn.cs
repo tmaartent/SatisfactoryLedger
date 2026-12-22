@@ -12,5 +12,14 @@ public abstract record FuelBurn
 
     public sealed record NotKnown : FuelBurn;
 
-    public sealed record NoOneRefuels : FuelBurn;
+    public abstract record NoOneRefuels : FuelBurn
+    {
+        private NoOneRefuels()
+        {
+        }
+
+        public sealed record NoDroneRefuels : NoOneRefuels;
+
+        public sealed record NoVehicleRefuels : NoOneRefuels;
+    }
 }

@@ -10,7 +10,7 @@ import {
   VehiclePathFacts,
   vehiclePathFacts,
 } from './vehicle-path-facts';
-import { FitVisible } from '../rails/rails-on-the-map';
+import { FitVisible } from '../route-on-the-map';
 import { VehicleDetails } from './vehicle-details';
 import { vehicleChoice } from './vehicle-choice';
 import { VehiclePathLayer } from './vehicle-path-layer';

@@ -8,12 +8,12 @@ using SatisfactorySaveNet.Abstracts.Model;
 using SatisfactorySaveNet.Abstracts.Model.Properties;
 using SatisfactorySaveNet.Abstracts.Model.Typed;
 
+using static SatisfactoryLedger.World.SaveFile.SavedProperties;
+
 namespace SatisfactoryLedger.World.SaveFile;
 
 public static class SaveFileReader
 {
-    private const double CentimetresPerMetre = 100;
-
     private const int NetworkIdTheGameLeavesOut = 0;
 
     private const double BufferStopReachCentimetres = 300;
@@ -224,7 +224,7 @@ public static class SaveFileReader
                         [.. EndsOf(signal.Actor, "mObservedConnections")],
                         signal.Actor.Properties.OfType<BoolProperty>().Any(property => property.Name == "mIsBiDirectional" && property.Value != 0))
                     {
-                        StandsAt = new PointInMetres(signal.Actor.Position.X / CentimetresPerMetre, signal.Actor.Position.Y / CentimetresPerMetre, signal.Actor.Position.Z / CentimetresPerMetre),
+                        StandsAt = PointInMetres.OfCentimetres(signal.Actor.Position.X, signal.Actor.Position.Y, signal.Actor.Position.Z),
                     }),
             ],
         };
@@ -253,7 +253,7 @@ public static class SaveFileReader
         ];
 
         string? ConnectedTo(string connection) =>
-            byPath.GetValueOrDefault(connection) is { } component && ObjectPath(component, "mConnectedTo") is { Length: > 0 } other ? other : null;
+            byPath.GetValueOrDefault(connection) is { } component ? LinkedPath(component, "mConnectedTo") : null;
 
         List<Platform> RowOf(ActorObject station)
         {
@@ -267,7 +267,7 @@ public static class SaveFileReader
                     if (!placed.Add(owner)
                         || byPath.GetValueOrDefault(owner) is not ActorObject platform
                         || RailClasses.PlatformKindOf(ShortName(platform.TypePath)) is not { } kind
-                        || ObjectPath(platform, "mRailroadTrack") is not { Length: > 0 } track)
+                        || LinkedPath(platform, "mRailroadTrack") is not { } track)
                     {
                         break;
                     }
@@ -510,31 +510,6 @@ public static class SaveFileReader
             : new Dictionary<string, decimal>(StringComparer.Ordinal);
     }
 
-    internal static List<SavedCurvePoint>? CurveOf(ActorObject actor, string property = "mSplineData")
-    {
-        if (actor.Properties.OfType<ArrayProperty>().FirstOrDefault(saved => saved.Name == property)?.Property is not ArrayStructProperty spline)
-        {
-            return null;
-        }
-
-        SavedPosition Vector(ArrayProperties point, string name) =>
-            point.Values.OfType<StructProperty>().FirstOrDefault(property => property.Name == name)?.Value is VectorD { Value: var v }
-                ? Rotate(actor.Rotation, new SavedPosition(v.X, v.Y, v.Z))
-                : new SavedPosition(0, 0, 0);
-
-        return
-        [
-            .. spline.Values.OfType<ArrayProperties>().Select(point =>
-            {
-                SavedPosition local = Vector(point, "Location");
-                return new SavedCurvePoint(
-                    new SavedPosition(actor.Position.X + local.X, actor.Position.Y + local.Y, actor.Position.Z + local.Z),
-                    Vector(point, "ArriveTangent"),
-                    Vector(point, "LeaveTangent"));
-            })
-        ];
-    }
-
     private static List<SavedCurvePoint>? LiftCurveOf(ActorObject actor)
     {
         if (actor.Properties.OfType<StructProperty>().FirstOrDefault(property => property.Name == "mTopTransform")?.Value is not ArrayProperties top
@@ -554,14 +529,6 @@ public static class SaveFileReader
 
     internal static double YawOf(SatisfactorySaveNet.Abstracts.Maths.Vector.Vector4 q) =>
         Math.Atan2(2 * (((double)q.W * q.Z) + ((double)q.X * q.Y)), 1 - (2 * (((double)q.Y * q.Y) + ((double)q.Z * q.Z)))) * 180 / Math.PI;
-
-    internal static SavedPosition Rotate(SatisfactorySaveNet.Abstracts.Maths.Vector.Vector4 q, SavedPosition v)
-    {
-        (double x, double y, double z, double w) = (q.X, q.Y, q.Z, q.W);
-        (double cx, double cy, double cz) = (y * v.Z - z * v.Y, z * v.X - x * v.Z, x * v.Y - y * v.X);
-        (double ccx, double ccy, double ccz) = (y * cz - z * cy, z * cx - x * cz, x * cy - y * cx);
-        return new SavedPosition(v.X + 2 * (w * cx + ccx), v.Y + 2 * (w * cy + ccy), v.Z + 2 * (w * cz + ccz));
-    }
 
     private static List<SortRule>? SortRulesOf(ActorObject actor)
     {
@@ -583,25 +550,6 @@ public static class SaveFileReader
 
     private static Dictionary<string, decimal>? InventoryOf(ActorObject actor, string property, Dictionary<string, ComponentObject> byPath) =>
         ObjectPath(actor, property) is { } path ? ItemsIn(byPath.GetValueOrDefault(path)) : null;
-
-    internal static Dictionary<string, decimal> ItemsIn(ComponentObject? component, bool litres = false)
-    {
-        Dictionary<string, decimal> stock = new(StringComparer.Ordinal);
-        var stacks = component?.Properties.OfType<ArrayProperty>().FirstOrDefault(property => property.Name == "mInventoryStacks")?.Property
-            as ArrayStructProperty;
-
-        foreach (ArrayProperties stack in stacks?.Values.OfType<ArrayProperties>() ?? [])
-        {
-            if (stack.Values.OfType<StructProperty>().FirstOrDefault(property => property.Name == "Item")?.Value is InventoryItem { ItemType.Length: > 0 } item
-                && item.ExtraProperty is IntProperty { Value: > 0 } count)
-            {
-                string itemId = ShortName(item.ItemType);
-                stock[itemId] = stock.GetValueOrDefault(itemId) + (litres ? count.Value / 1000m : count.Value);
-            }
-        }
-
-        return stock;
-    }
 
     private static Dictionary<string, Dictionary<string, decimal>> ItemsOnConveyors(IEnumerable<ComponentObject> saved)
     {
@@ -669,11 +617,6 @@ public static class SaveFileReader
 
     private static float? Float(ComponentObject saved, string name) =>
         saved.Properties.OfType<FloatProperty>().FirstOrDefault(property => property.Name == name)?.Value;
-
-    private static string? ObjectPath(ComponentObject saved, string name) =>
-        saved.Properties.OfType<ObjectProperty>().FirstOrDefault(property => property.Name == name)?.Value.PathName;
-
-    private static string ShortName(string path) => path[(path.LastIndexOf('.') + 1)..];
 
     private static string? ShortNameOrNull(string? path) => path is null ? null : ShortName(path);
 }

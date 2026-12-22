@@ -34,19 +34,12 @@ import {
   railRiskChoice,
 } from '../rails/rail-risk-choice';
 import { disposeGeometry, Press, ScreenPoint, Stage } from '../stage/stage';
-import {
-  Area,
-  buildingBoxes,
-  inArea,
-  inCentimetres,
-  middleOf,
-  toScene,
-  UnconnectedToFactoryOpacity,
-} from './area-model';
+import { Area, buildingBoxes, inArea, inCentimetres, middleOf, toScene } from './area-model';
 import { boxGeometry } from './box-geometry';
-import { pieceAt, pieceStarts } from './merged-pieces';
+import { LayerMaterials } from './layer-materials';
+import { mergedPieceHit, mergedPieces } from './merged-pieces';
 import { railsInArea, trainsInArea } from './rails-in-area';
-import { curvePoints, ribbon } from './ribbon';
+import { curvePoints, ribbon, routeRibbon } from './ribbon';
 
 export interface RailKey {
   tracks: { colour: string; text: string };
@@ -120,9 +113,6 @@ const PickedTrackLift = 0.3;
 const PickedSignalRadius = 1.2;
 const PickedRingRadius = 6;
 const PickedRingLift = 0.5;
-const RouteWidth = 1.5;
-const RouteLift = 1.2;
-const RouteRenderOrder = 11;
 const CarWidth = 2.8;
 const CarLift = 1.6;
 const CarRenderOrder = 12;
@@ -316,9 +306,8 @@ interface PieceRef {
 }
 
 function pieceHit(hit: THREE.Intersection): PieceRef | null {
-  const tracks: string[] | undefined = hit.object.userData['tracks'];
-  if (tracks && hit.faceIndex != null)
-    return { kind: 'track', id: tracks[pieceAt(hit.object.userData['starts'], hit.faceIndex)] };
+  const track = mergedPieceHit<string>(hit, 'tracks');
+  if (track !== null) return { kind: 'track', id: track };
   for (let object: THREE.Object3D | null = hit.object; object; object = object.parent)
     for (const kind of ['signal', 'bufferStop', 'platform', 'station'] as const) {
       const piece: { id: string } | undefined = object.userData[kind];
@@ -381,13 +370,13 @@ class RailDrawing {
     side: THREE.DoubleSide,
     depthTest: false,
   });
-  private readonly materials = new Map<string, THREE.MeshLambertMaterial>();
-  private readonly basicMaterials = new Map<string, THREE.MeshBasicMaterial>();
+  private readonly materials: LayerMaterials;
   private ribbons = new Map<string, { track: THREE.BufferGeometry; mark: THREE.BufferGeometry }>();
   private markers: THREE.Mesh[] = [];
   private faded = false;
 
-  constructor(private readonly clips: THREE.Plane[]) {
+  constructor(clips: THREE.Plane[]) {
+    this.materials = new LayerMaterials(clips);
     this.group.add(this.tracks, this.pieces, this.lit);
   }
 
@@ -443,16 +432,13 @@ class RailDrawing {
     for (const route of risk.routes) {
       const onRoute = route.tracks.flatMap((id) => byId.get(id) ?? []);
       if (onRoute.length === 0) continue;
-      const mesh = new THREE.Mesh(
-        mergeGeometries(
-          onRoute.map((track) => ribbon(pointsOf(track, middle), RouteWidth, RouteLift)),
-        ),
-        this.basic(route.colour),
+      const mesh = routeRibbon(
+        onRoute.map((track) => pointsOf(track, middle)),
+        this.materials.onTopIn(route.colour),
       );
       Object.assign(mesh, {
         name: 'train-route',
         userData: { train: route.train, tracks: route.tracks },
-        renderOrder: RouteRenderOrder,
       });
       this.lit.add(mesh);
     }
@@ -478,7 +464,7 @@ class RailDrawing {
       if (line.length < 2) continue;
       const mesh = new THREE.Mesh(
         ribbon(line, CarWidth, CarLift),
-        this.basic(carColours[car.kind]),
+        this.materials.onTopIn(carColours[car.kind]),
       );
       Object.assign(mesh, {
         name: 'standing-car',
@@ -494,19 +480,6 @@ class RailDrawing {
       label.position.copy(at).add(new THREE.Vector3(0, LabelLift, 0));
       this.lit.add(label);
     }
-  }
-
-  private basic(colour: string): THREE.MeshBasicMaterial {
-    let material = this.basicMaterials.get(colour);
-    if (!material) {
-      material = new THREE.MeshBasicMaterial({
-        color: colour,
-        side: THREE.DoubleSide,
-        depthTest: false,
-      });
-      this.basicMaterials.set(colour, material);
-    }
-    return material;
   }
 
   place(
@@ -568,7 +541,7 @@ class RailDrawing {
   colour(looks: TrackLooks, signalErrors: ReadonlyMap<string, readonly string[]>): void {
     for (const marker of this.markers) {
       const signal: SignalResponse = marker.userData['signal'];
-      marker.material = this.material(
+      marker.material = this.shaded(
         signalErrors.has(signal.id) ? signalColours.inError : signalColours[signal.kind],
       );
     }
@@ -596,12 +569,8 @@ class RailDrawing {
     colour: string,
     geometryOf: (id: string) => THREE.BufferGeometry,
   ): void {
-    const mesh = new THREE.Mesh(mergeGeometries(ids.map(geometryOf)), this.material(colour));
+    const mesh = mergedPieces(ids.map(geometryOf), this.shaded(colour), { tracks: ids });
     mesh.name = name;
-    mesh.userData = {
-      tracks: ids,
-      starts: pieceStarts(ids.map((id) => geometryOf(id).getAttribute('position').count / 3)),
-    };
     this.tracks.add(mesh);
   }
 
@@ -623,8 +592,7 @@ class RailDrawing {
     this.clear();
     this.lit.traverse(disposeGeometry);
     this.litMaterial.dispose();
-    this.basicMaterials.forEach((material) => material.dispose());
-    this.materials.forEach((material) => material.dispose());
+    this.materials.dispose();
   }
 
   private clear(): void {
@@ -634,6 +602,10 @@ class RailDrawing {
     this.pieces.traverse(disposeGeometry);
     this.pieces.clear();
     this.markers = [];
+  }
+
+  private shaded(colour: string): THREE.MeshLambertMaterial {
+    return this.materials.shadedIn(colour, this.faded);
   }
 
   private clearTracks(): void {
@@ -650,7 +622,7 @@ class RailDrawing {
       new THREE.BoxGeometry(BufferStopSize.along, BufferStopSize.high, BufferStopSize.across)
         .rotateY(-Math.atan2(towards.z, towards.x))
         .translate(0, BufferStopSize.high / 2, 0),
-      this.material(markerColours.bufferStop),
+      this.shaded(markerColours.bufferStop),
     );
     mesh.name = 'buffer-stop';
     mesh.userData = { bufferStop: stop };
@@ -673,7 +645,7 @@ class RailDrawing {
           (box) => boxGeometry(box, at),
         ),
       ),
-      this.material(colour),
+      this.shaded(colour),
     );
     mesh.name = name;
     mesh.userData = userData;
@@ -694,7 +666,7 @@ class RailDrawing {
       new THREE.BoxGeometry(Math.max(along.length(), 1), height, SlabDepth)
         .rotateY(-Math.atan2(along.z, along.x))
         .translate(0, height / 2 + SlabLift, 0),
-      this.material(colour),
+      this.shaded(colour),
     );
     mesh.name = name;
     mesh.userData = userData;
@@ -714,14 +686,14 @@ class RailDrawing {
         SignalPostHeight / 2,
         0,
       ),
-      this.material(SignalPostColour),
+      this.shaded(SignalPostColour),
     );
     post.name = 'signal-post';
     const marker = new THREE.Mesh(
       new THREE.ConeGeometry(0.7, 1.6, 12).applyQuaternion(
         new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), towards),
       ),
-      this.material(signalColours[signal.kind]),
+      this.shaded(signalColours[signal.kind]),
     );
     marker.name = 'signal-marker';
     marker.userData = { signal };
@@ -732,26 +704,6 @@ class RailDrawing {
     group.position.copy(foot);
     group.add(post, marker);
     return { group, marker };
-  }
-
-  private material(colour: string): THREE.MeshLambertMaterial {
-    const key = `${colour}:${this.faded}`;
-    let material = this.materials.get(key);
-    if (!material) {
-      material = new THREE.MeshLambertMaterial({
-        color: colour,
-        side: THREE.DoubleSide,
-        clippingPlanes: this.clips,
-      });
-      if (this.faded)
-        Object.assign(material, {
-          transparent: true,
-          opacity: UnconnectedToFactoryOpacity,
-          depthWrite: false,
-        });
-      this.materials.set(key, material);
-    }
-    return material;
   }
 }
 

@@ -11,7 +11,7 @@ internal static class DocumentToLayout
         [
             .. rails.Tracks.Select(track => new Track(
                 BuildableId.Of(track.Id),
-                [.. track.Curve.Select(point => new CurvePoint(Metres(point.Location), Metres(point.ArriveTangent), Metres(point.LeaveTangent)))])),
+                [.. track.Curve.Select(CurvePointOf)])),
         ],
         [.. rails.Joins.Select(join => new TrackJoin(EndOf(join.A), EndOf(join.B)))],
         [
@@ -59,6 +59,8 @@ internal static class DocumentToLayout
 
     private static TrackEnd EndOf(Wire.TrackEndDocument end) => new(BuildableId.Of(end.Track), end.Index);
 
-    private static PointInMetres Metres(Wire.PositionDocument position) =>
-        new(position.X / PointInMetres.CentimetresPerMetre, position.Y / PointInMetres.CentimetresPerMetre, position.Z / PointInMetres.CentimetresPerMetre);
+    internal static CurvePoint CurvePointOf(Wire.CurvePointDocument point) =>
+        new(Metres(point.Location), Metres(point.ArriveTangent), Metres(point.LeaveTangent));
+
+    internal static PointInMetres Metres(Wire.PositionDocument position) => PointInMetres.OfCentimetres(position.X, position.Y, position.Z);
 }

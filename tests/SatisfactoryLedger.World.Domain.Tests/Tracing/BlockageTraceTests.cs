@@ -244,6 +244,20 @@ public class BlockageTraceTests
     }
 
     [Fact]
+    public void Fuel_for_a_truck_station_where_no_vehicle_refuels_starts_there()
+    {
+        WorldGraph world = new TestWorld()
+            .Machine("assembler", Items.IronPlate, 30, Items.Battery, 10).Belt("batteries").StationWhereNoVehicleRefuels("truck station", Items.Battery)
+            .Connect("assembler", "batteries", "truck station").Build();
+        FlowReadings readings = new TestReadings().Blocked("assembler", Items.Battery, 0).Build(world);
+
+        TraceStart start = Assert.Single(BlockageTrace.From(world, readings, Ids("assembler")));
+
+        Assert.Equal(TraceCause.NoVehicleRefuels, start.Cause);
+        Assert.Equal(Ids("truck station"), start.At);
+    }
+
+    [Fact]
     public void A_blocked_generator_counts_the_waste_it_cannot_get_away()
     {
         WorldGraph world = new TestWorld()

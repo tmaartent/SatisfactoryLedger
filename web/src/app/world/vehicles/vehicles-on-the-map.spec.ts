@@ -10,7 +10,7 @@ import { MapVehiclePath } from '../../api/models/map-vehicle-path';
 import { VehicleResponse } from '../../api/models/vehicle-response';
 import { VehiclesResponse } from '../../api/models/vehicles-response';
 import { removeMapWorkingAroundLeafletZoomTimer } from '../map/leaflet-zoom-timer-workaround';
-import { FitVisible } from '../rails/rails-on-the-map';
+import { FitVisible } from '../route-on-the-map';
 import { vehiclesOnTheMap } from './vehicles-on-the-map';
 
 const maps: L.Map[] = [];

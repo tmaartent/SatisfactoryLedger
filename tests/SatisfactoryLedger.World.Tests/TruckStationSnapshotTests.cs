@@ -44,7 +44,7 @@ public class TruckStationSnapshotTests
     [Fact]
     public void A_fuelled_truck_station_where_no_vehicle_refuels_takes_no_fuel()
     {
-        Assert.Equal(new FuelBurn.NoOneRefuels(), FuelBurnOf(World([new StationRecord(Truck, 0, 90, EverRefuelled: false)])));
+        Assert.Equal(new FuelBurn.NoOneRefuels.NoVehicleRefuels(), FuelBurnOf(World([new StationRecord(Truck, 0, 90, EverRefuelled: false)])));
     }
 
     [Fact]
@@ -108,6 +108,6 @@ public class TruckStationSnapshotTests
     {
         TruckStation station = Assert.Single(TruckTestWorld.Layout.Stations, station => station.Name == name);
 
-        Assert.Equal(new FuelBurn.NoOneRefuels(), Refuelling.OfTruckStations(TruckTestWorld.Layout.Stations, [.. TruckTestWorld.Layout.Vehicles])[station.Id]);
+        Assert.Equal(new FuelBurn.NoOneRefuels.NoVehicleRefuels(), Refuelling.OfTruckStations(TruckTestWorld.Layout.Stations, [.. TruckTestWorld.Layout.Vehicles])[station.Id]);
     }
 }

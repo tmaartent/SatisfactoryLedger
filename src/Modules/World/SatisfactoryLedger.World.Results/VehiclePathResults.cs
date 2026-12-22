@@ -45,6 +45,6 @@ public static class VehiclePathResults
             ],
             route.LengthMetres is { } length ? Math.Round(length, DecimalsOfAMillimetre) : null,
             layout.RoundTripSecondsOf(vehicle),
-            [.. layout.Stations.Where(station => Refuelling.VehiclesRefuellingAt(station, [vehicle]).Count > 0).Select(station => station.Id.Id)]);
+            [.. layout.Stations.Where(station => Refuelling.RefuelsAt(vehicle, station)).Select(station => station.Id.Id)]);
     }
 }

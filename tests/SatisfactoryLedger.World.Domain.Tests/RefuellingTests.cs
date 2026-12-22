@@ -53,7 +53,7 @@ public class RefuellingTests
     {
         var burns = FuelBurns([new Drone(Home, Hub, Route), new Drone(OtherHome, Hub, Route)], Home, OtherHome, Hub);
 
-        Assert.Equal(new FuelBurn.NoOneRefuels(), burns[Hub]);
+        Assert.Equal(new FuelBurn.NoOneRefuels.NoDroneRefuels(), burns[Hub]);
     }
 
     [Fact]
@@ -62,7 +62,7 @@ public class RefuellingTests
     {
         var burns = FuelBurns([], Hub);
 
-        Assert.Equal(new Dictionary<BuildableId, FuelBurn> { [Hub] = new FuelBurn.NoOneRefuels() }, burns);
+        Assert.Equal(new Dictionary<BuildableId, FuelBurn> { [Hub] = new FuelBurn.NoOneRefuels.NoDroneRefuels() }, burns);
     }
 
     [Fact]
@@ -160,18 +160,18 @@ public class RefuellingTests
 
     [Fact]
     [Trait("Rule", "BR-A28")]
-    public void A_truck_station_where_its_vehicles_only_dock_is_one_where_no_one_refuels()
+    public void A_truck_station_where_its_vehicles_only_dock_is_one_where_no_vehicle_refuels()
     {
         FuelBurn burn = BurnAt([StoppingAt(Truck, Dock, OtherDock)], new StationRecord(Truck, 0, 60, EverRefuelled: false));
 
-        Assert.Equal(new FuelBurn.NoOneRefuels(), burn);
+        Assert.Equal(new FuelBurn.NoOneRefuels.NoVehicleRefuels(), burn);
     }
 
     [Fact]
     [Trait("Rule", "BR-A28")]
-    public void A_truck_station_no_vehicle_stops_at_is_one_where_no_one_refuels()
+    public void A_truck_station_no_vehicle_stops_at_is_one_where_no_vehicle_refuels()
     {
-        Assert.Equal(new FuelBurn.NoOneRefuels(), BurnAt([StoppingAt(Truck, OtherDock)]));
+        Assert.Equal(new FuelBurn.NoOneRefuels.NoVehicleRefuels(), BurnAt([StoppingAt(Truck, OtherDock)]));
     }
 
     [Fact]

@@ -8,19 +8,19 @@ using SatisfactorySaveNet.Abstracts.Model.Typed;
 using CurvePoint = SatisfactoryLedger.World.Domain.Rails.CurvePoint;
 using PointInMetres = SatisfactoryLedger.World.Domain.Rails.PointInMetres;
 
+using static SatisfactoryLedger.World.SaveFile.SavedProperties;
+
 namespace SatisfactoryLedger.World.SaveFile;
 
 internal static class VehiclePathsFromSave
 {
-    private const double CentimetresPerMetre = 100;
-
     public static SavedVehiclePaths Of(Dictionary<string, ComponentObject> byPath)
     {
         List<VehiclePath> paths =
         [
             .. byPath.Values.OfType<ActorObject>()
                 .Select(actor => (Actor: actor, Type: VehiclePathClasses.PathTypeOf(ShortName(actor.TypePath))))
-                .Where(path => path.Type is not null && ObjectPath(path.Actor, "mStartNode") is not null && ObjectPath(path.Actor, "mEndNode") is not null)
+                .Where(path => path.Type is not null && LinkedPath(path.Actor, "mStartNode") is not null && LinkedPath(path.Actor, "mEndNode") is not null)
                 .Select(path => PathOf(path.Actor, path.Type!.Value))
                 .OrderBy(path => path.Id.Id, StringComparer.Ordinal),
         ];
@@ -37,7 +37,7 @@ internal static class VehiclePathsFromSave
     {
         Dictionary<string, string> nameOf = byPath.Values
             .Where(saved => VehiclePathClasses.IsStationIdentifier(ShortName(saved.TypePath)))
-            .Select(identifier => (Station: ObjectPath(identifier, "mStation"), Name: NameOf(identifier, "mStationName")))
+            .Select(identifier => (Station: LinkedPath(identifier, "mStation"), Name: NameOf(identifier, "mStationName")))
             .Where(identifier => identifier.Station is not null)
             .GroupBy(identifier => identifier.Station!, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.First().Name, StringComparer.Ordinal);
@@ -45,11 +45,11 @@ internal static class VehiclePathsFromSave
         [
             .. byPath.Values.OfType<ActorObject>()
                 .Select(actor => (Actor: actor, Fluid: VehiclePathClasses.IsFluidStation(ShortName(actor.TypePath))))
-                .Where(station => station.Fluid is not null && ObjectPath(station.Actor, "mDockingPathNode") is not null)
+                .Where(station => station.Fluid is not null && LinkedPath(station.Actor, "mDockingPathNode") is not null)
                 .Select(station => new TruckStation(
                     BuildableId.Of(station.Actor.ObjectReference.PathName),
                     nameOf.GetValueOrDefault(station.Actor.ObjectReference.PathName, ""),
-                    BuildableId.Of(ObjectPath(station.Actor, "mDockingPathNode")!),
+                    BuildableId.Of(LinkedPath(station.Actor, "mDockingPathNode")!),
                     station.Actor.Properties.OfType<BoolProperty>().Any(property => property.Name == "mIsInLoadMode" && property.Value == 0),
                     station.Fluid!.Value,
                     Metres(new SavedPosition(station.Actor.Position.X, station.Actor.Position.Y, station.Actor.Position.Z)))
@@ -80,13 +80,13 @@ internal static class VehiclePathsFromSave
     private static VehiclePath PathOf(ActorObject actor, VehiclePathType type) => new(
         BuildableId.Of(actor.ObjectReference.PathName),
         type,
-        BuildableId.Of(ObjectPath(actor, "mStartNode")!),
-        BuildableId.Of(ObjectPath(actor, "mEndNode")!),
+        BuildableId.Of(LinkedPath(actor, "mStartNode")!),
+        BuildableId.Of(LinkedPath(actor, "mEndNode")!),
         VerdictsOf(actor),
         OverlapsOf(actor),
         actor.Properties.OfType<BoolProperty>().Any(property => property.Name == "mIsLegacyPath" && property.Value != 0),
         [
-            .. (SaveFileReader.CurveOf(actor, "mSplinePoints") ?? []).Select(point => new CurvePoint(
+            .. (CurveOf(actor, "mSplinePoints") ?? []).Select(point => new CurvePoint(
                 Metres(point.Location), Metres(point.ArriveTangent), Metres(point.LeaveTangent))),
         ]);
 
@@ -100,7 +100,7 @@ internal static class VehiclePathsFromSave
             .Select(verdict => new PathVerdict(
                 verdict.For!.Value,
                 EnumIn(verdict.Info!.Values, "Result") ?? "Valid",
-                (verdict.Info!.Values.OfType<FloatProperty>().FirstOrDefault(property => property.Name == "VirtualPathLength")?.Value ?? 0) / CentimetresPerMetre)),
+                (verdict.Info!.Values.OfType<FloatProperty>().FirstOrDefault(property => property.Name == "VirtualPathLength")?.Value ?? 0) / PointInMetres.CentimetresPerMetre)),
     ];
 
     private static string? EnumIn(IEnumerable<Property> properties, string name)
@@ -125,16 +125,16 @@ internal static class VehiclePathsFromSave
     ];
 
     private static ItemId? FuelOf(ComponentObject vehicle, ComponentObject identifier, Dictionary<string, ComponentObject> byPath) =>
-        SaveFileReader.ItemsIn(byPath.GetValueOrDefault($"{vehicle.ObjectReference.PathName}.FuelInventory")).Keys.FirstOrDefault() is { } inTank
+        ItemsIn(byPath.GetValueOrDefault($"{vehicle.ObjectReference.PathName}.FuelInventory")).Keys.FirstOrDefault() is { } inTank
             ? ItemId.Of(inTank)
-            : ObjectPath(identifier, "mFuelTypeDescriptor") is { } chosen ? ItemId.Of(ShortName(chosen)) : null;
+            : LinkedPath(identifier, "mFuelTypeDescriptor") is { } chosen ? ItemId.Of(ShortName(chosen)) : null;
 
     private static List<Vehicle> VehiclesOf(Dictionary<string, ComponentObject> byPath, Dictionary<string, BuildableId> nodeByGuid) =>
     [
         .. byPath.Values
             .Where(saved => VehiclePathClasses.IsVehicleIdentifier(ShortName(saved.TypePath)))
             .Where(identifier => identifier.Properties.OfType<BoolProperty>().Any(property => property.Name == "mIsAutopilotEnabled" && property.Value != 0))
-            .Select(identifier => (Identifier: identifier, Owner: byPath.GetValueOrDefault(ObjectPath(identifier, "mOwnerVehicle") ?? "")))
+            .Select(identifier => (Identifier: identifier, Owner: byPath.GetValueOrDefault(LinkedPath(identifier, "mOwnerVehicle") ?? "")))
             .Select(vehicle => (vehicle.Identifier, vehicle.Owner, Type: vehicle.Owner is null ? null : VehiclePathClasses.VehicleTypeOf(ShortName(vehicle.Owner.TypePath))))
             .Where(vehicle => vehicle.Type is not null)
             .Select(vehicle => new Vehicle(
@@ -145,8 +145,7 @@ internal static class VehiclePathsFromSave
                     .. (vehicle.Identifier.Properties.OfType<ArrayProperty>().FirstOrDefault(property => property.Name == "mVehicleRoute")?.Property is ArrayStructProperty route
                             ? route.Values.OfType<SatisfactorySaveNet.Abstracts.Model.Typed.Guid>().Select(guid => guid.Value)
                             : [])
-                        .Where(nodeByGuid.ContainsKey)
-                        .Select(guid => nodeByGuid[guid]),
+                        .Select(guid => nodeByGuid.GetValueOrDefault(guid) ?? BuildableId.Of(guid)),
                 ])
             {
                 Error = EnumIn(vehicle.Identifier.Properties, "mCurrentAutopilotErrorStatus"),
@@ -175,11 +174,5 @@ internal static class VehiclePathsFromSave
             ? guid.Value
             : null;
 
-    private static PointInMetres Metres(SavedPosition position) =>
-        new(position.X / CentimetresPerMetre, position.Y / CentimetresPerMetre, position.Z / CentimetresPerMetre);
-
-    private static string? ObjectPath(ComponentObject saved, string name) =>
-        saved.Properties.OfType<ObjectProperty>().FirstOrDefault(property => property.Name == name)?.Value.PathName is { Length: > 0 } path ? path : null;
-
-    private static string ShortName(string path) => path[(path.LastIndexOf('.') + 1)..];
+    private static PointInMetres Metres(SavedPosition position) => PointInMetres.OfCentimetres(position.X, position.Y, position.Z);
 }

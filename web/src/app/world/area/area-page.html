@@ -315,10 +315,10 @@
       } @else if (building.kind === 'machine') {
         <p class="muted">Not analysed yet</p>
       }
-      @if (selectedDronePort(); as port) {
+      @if (selectedRefuelling(); as port) {
         <dl>
           <dt>In the model</dt>
-          <dd>{{ dronePort(port) }}</dd>
+          <dd>{{ refuelling(port) }}</dd>
         </dl>
       }
       <dl>

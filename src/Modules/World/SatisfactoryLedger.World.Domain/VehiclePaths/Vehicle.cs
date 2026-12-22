@@ -17,6 +17,12 @@ public sealed partial record Vehicle(BuildableId Id, VehicleType Type, string Na
         _ => WordStart().Replace(Error, " $0").ToLowerInvariant() is var words ? char.ToUpperInvariant(words[0]) + words[1..] : null,
     };
 
+    public bool StopsAt(TruckStation station)
+    {
+        ArgumentNullException.ThrowIfNull(station);
+        return Stops.Contains(station.DockingNode);
+    }
+
     [GeneratedRegex("(?<!^)[A-Z]")]
     private static partial Regex WordStart();
 }

@@ -1,3 +1,4 @@
+import { AnalysisResponse } from '../../api/models/analysis-response';
 import { CurvePointDocument } from '../../api/models/curve-point-document';
 import { DronePortFinding } from '../../api/models/drone-port-finding';
 import { FootprintDocument } from '../../api/models/footprint-document';
@@ -8,6 +9,7 @@ import { MachineLimit } from '../../api/models/machine-limit';
 import { MapHeadLift } from '../../api/models/map-head-lift';
 import { MapProvider } from '../../api/models/map-provider';
 import { PipeFlowFinding } from '../../api/models/pipe-flow-finding';
+import { TruckStationFinding } from '../../api/models/truck-station-finding';
 import { WorldMapResponse } from '../../api/models/world-map-response';
 import { Position } from '../../shared/display';
 import { ShownStatus } from '../shown-status';
@@ -281,10 +283,27 @@ export function describePipeFlow(flow: PipeFlowFinding, name: (item: string) => 
     : `${fluids}${flow.capacity ? ` of ${flow.capacity}` : ''} m³/min`;
 }
 
-export function describeDronePort(port: DronePortFinding, name: (item: string) => string): string {
-  return port.noDroneRefuels || port.burns === null
-    ? `No drone refuels here: its ${name(port.fuel)} burns nothing`
-    : `Drones burn ${name(port.fuel)} ${port.burns}/min · gets ${port.supplied}`;
+export type RefuellingFinding = DronePortFinding | TruckStationFinding;
+
+export function refuellingFindings(
+  analysis: Pick<AnalysisResponse, 'dronePorts' | 'truckStations'> | undefined,
+): Map<string, RefuellingFinding> {
+  const findings: RefuellingFinding[] = [
+    ...(analysis?.dronePorts ?? []),
+    ...(analysis?.truckStations ?? []),
+  ];
+  return new Map(findings.map((finding) => [finding.id, finding]));
+}
+
+export function describeRefuelling(
+  finding: RefuellingFinding,
+  name: (item: string) => string,
+): string {
+  const vehicles = 'noVehicleRefuels' in finding;
+  const noOne = vehicles ? finding.noVehicleRefuels : finding.noDroneRefuels;
+  return noOne || finding.burns === null
+    ? `No ${vehicles ? 'vehicle' : 'drone'} refuels here: its ${name(finding.fuel)} burns nothing`
+    : `${vehicles ? 'Vehicles' : 'Drones'} burn ${name(finding.fuel)} ${finding.burns}/min · gets ${finding.supplied}`;
 }
 
 export const purityColours: Record<string, string> = {

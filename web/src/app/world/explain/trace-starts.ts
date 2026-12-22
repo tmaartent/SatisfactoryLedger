@@ -38,6 +38,7 @@ const causes: Record<TraceCause, { at: string; hasRate: boolean }> = {
   storageFull: { at: 'Full', hasRate: false },
   nowhereToGo: { at: 'At', hasRate: false },
   noDroneRefuels: { at: 'At', hasRate: false },
+  noVehicleRefuels: { at: 'At', hasRate: false },
   unclear: { at: 'At', hasRate: false },
 };
 

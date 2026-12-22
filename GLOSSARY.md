@@ -512,7 +512,7 @@ What flows through a pipe in the model: its own flow for a pipe between a networ
 Following a shortage upstream, or an output blockage downstream, from the held-back machines of one class and recipe to where it **starts**: the first place that holds the item back for a reason of its own (BR-A20, BR-A21).
 
 **Cause** (of a start):
-Why a start holds the item back (decided 2026-11-22). Upstream: *too few producers*, *bottleneck*, *source at its limit*, *taken by others*, *producer output blocked*, *unknown supply*, *nothing brings it*, *without a recipe*, *unclear*. Downstream: *too few consumers*, *bottleneck*, *supplied by others*, *consumer starved*, *storage full*, *nowhere to go*, *no drone refuels here*, *without a recipe*, *unclear*.
+Why a start holds the item back (decided 2026-11-22). Upstream: *too few producers*, *bottleneck*, *source at its limit*, *taken by others*, *producer output blocked*, *unknown supply*, *nothing brings it*, *without a recipe*, *unclear*. Downstream: *too few consumers*, *bottleneck*, *supplied by others*, *consumer starved*, *storage full*, *nowhere to go*, *no drone refuels here*, *no vehicle refuels here*, *without a recipe*, *unclear*.
 
 Each term, with **In plain words:** how an explanation may also say it (ADR-0035). The eval reads these wordings, ignoring case; a "…" stands for any words in the same sentence. A fair wording that isn't here is added here, never to the eval.
 - *too few producers*: the producers run at full speed and all they make arrives, but it isn't enough. **In plain words:** "not enough producers", "more producers", "not enough machines make", "make too little", "makes too little", "can't make enough", "too few … producing", "not enough … machines producing".
@@ -530,6 +530,7 @@ Each term, with **In plain words:** how an explanation may also say it (ADR-0035
 - *storage full*: the line ends in a full container or station. **In plain words:** "is full", "full container", "full station".
 - *nowhere to go*: the line ends at nothing, or at a machine that doesn't take the item. **In plain words:** "goes nowhere", "leads nowhere", "ends at nothing", "no line out", "isn't connected", "not connected", "leading to nothing", "connected to nowhere".
 - *no drone refuels here*: a drone port has the item in its fuel slot, but no drone refuels there, so it burns none. **In plain words:** "no drone refuels", "no drones refuel", "burns none", "isn't burned", "no drone uses", "lacks a drone", "does not refuel", "doesn't refuel".
+- *no vehicle refuels here*: a truck station has the item in its fuel slot, but no vehicle refuels there, so it burns none (BR-A28). **In plain words:** "no vehicle refuels", "no vehicles refuel", "burns none", "isn't burned", "no vehicle uses", "lacks a vehicle", "does not refuel", "doesn't refuel".
 
 **Explanation**:
 A finding put in words by a chat model, with a next step, where it starts, and any **unsupported numbers** it wrote (ADR-0030). It's the model's wording of the ledger's model, not a fact about the game.

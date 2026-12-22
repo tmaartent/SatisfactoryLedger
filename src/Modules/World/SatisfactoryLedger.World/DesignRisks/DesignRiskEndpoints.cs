@@ -17,6 +17,9 @@ internal static class DesignRiskEndpoints
 {
     public const string PipesFailedCode = "World.PipesFailed";
 
+    private static readonly StoredAnswer<DesignRisksResponse> DesignRisks = new(
+        ResultKind.Pipes, "design-risks", "The pipes of this snapshot couldn't be worked out", PipesFailedCode, content => DesignRisksResponse.From(PipeResult.FromJson(content)));
+
     public static RouteGroupBuilder MapDesignRiskEndpoints(this RouteGroupBuilder world)
     {
         world.MapGet("/snapshots/{id:guid}/design-risks", GetAsync)
@@ -31,18 +34,7 @@ internal static class DesignRiskEndpoints
         return world;
     }
 
-    private static async Task<Results<Ok<DesignRisksResponse>, Accepted<AnalysisPendingResponse>, NotFound, ProblemHttpResult>> GetAsync(
+    private static Task<Results<Ok<DesignRisksResponse>, Accepted<AnalysisPendingResponse>, NotFound, ProblemHttpResult>> GetAsync(
         Guid id, [FromServices] IDbContextOutbox<WorldDbContext> outbox, CancellationToken cancellationToken) =>
-        await outbox.StoredOfSnapshotAsync(id, ResultKind.Pipes, cancellationToken) switch
-        {
-            { Found: false } => TypedResults.NotFound(),
-            { Content: { } content } => TypedResults.Ok(DesignRisksResponse.From(PipeResult.FromJson(content))),
-            { Error: { } error } => TypedResults.Problem(
-                title: "The pipes of this snapshot couldn't be worked out",
-                detail: error,
-                statusCode: StatusCodes.Status500InternalServerError,
-                extensions: new Dictionary<string, object?> { ["code"] = PipesFailedCode }),
-            _ => TypedResults.Accepted(
-                $"/api/v1/world/snapshots/{id}/design-risks", new AnalysisPendingResponse(AnalysisStatus.Pending)),
-        };
+        outbox.AnswerAsync(id, DesignRisks, cancellationToken);
 }
