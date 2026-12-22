@@ -21,7 +21,7 @@ import { TrainRiskOrder } from '../../api/models/train-risk-order';
 import { numberText } from '../risk-number';
 import { SeeIn3dLink } from '../area/see-in-3d';
 import { RailKind, kindOf } from './rail-kind';
-import { trainColours } from './train-colours';
+import { routeColours } from '../route-colours';
 import { trainRiskPlace } from './train-risk-details';
 import { trainName } from './train-name';
 
@@ -72,7 +72,7 @@ export class TrainsTab {
 
   private readonly everyTrain = computed(() => this.allTrains() ?? this.trains());
 
-  protected readonly colourOf = computed(() => trainColours(this.everyTrain()));
+  protected readonly colourOf = computed(() => routeColours(this.everyTrain()));
 
   protected readonly trainName = trainName;
 
