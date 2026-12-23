@@ -90,16 +90,16 @@
         }
       </div>
     </div>
-    @if (rails.card(); as card) {
+    @if (layers.card(); as card) {
       <section
         class="risk-card"
         aria-label="Lit-up risk"
-        [class.above]="cardAt()?.above"
-        [style.left.px]="cardAt()?.left"
-        [style.width.px]="riskCardWidth"
-        [style.top.px]="card.y"
+        [class.above]="card.above"
+        [style.left.px]="card.left"
+        [style.width.px]="card.width"
+        [style.top.px]="card.top"
       >
-        <app-rail-risk-details [details]="card" />
+        <app-risk-details [details]="card.details" />
       </section>
     }
     @if (dragBox(); as box) {
@@ -483,7 +483,7 @@
         >
           @if (rails.chosenTrainRisk(); as chosen) {
             <section class="chosen-rail-risk" aria-label="Chosen train risk">
-              <app-rail-risk-details [details]="chosen" />
+              <app-risk-details [details]="chosen" />
               <button mat-button type="button" (click)="rails.choice.pickedRisk.set(null)">
                 Clear
               </button>
@@ -517,6 +517,39 @@
       </section>
     </ng-template>
   }
+  @if (vehicles.offersDesignTab()) {
+    <ng-template appSidebarTab="path-design" label="Path design" icon="road" [order]="0.65">
+      <section class="panel path-design">
+        @if (vehicles.design.failed(); as reason) {
+          <p class="muted">The vehicle path design risks couldn't be worked out: {{ reason }}</p>
+        } @else if (vehicles.design.report(); as report) {
+          <app-design-risks-tab
+            [family]="pathDesign"
+            [report]="report"
+            [(picked)]="vehicles.design.picked"
+            [(showUnused)]="vehicles.design.showUnused"
+          >
+            @if (vehicles.design.details(); as chosen) {
+              <section aria-label="Chosen vehicle path design risk">
+                <app-risk-details [details]="chosen" />
+                <button mat-button type="button" (click)="vehicles.design.picked.set(null)">
+                  Clear
+                </button>
+              </section>
+            } @else {
+              <p class="muted">
+                What will stop vehicles here, found from the vehicle paths and truck stations alone.
+                Click a risk to light it up in the view.
+              </p>
+            }
+          </app-design-risks-tab>
+        } @else {
+          <mat-progress-bar mode="indeterminate" />
+          <p class="muted">The analysis service is working out the vehicle path design risks.</p>
+        }
+      </section>
+    </ng-template>
+  }
   <ng-template appSidebarTab="rail-design" label="Rail design" icon="rail_track" [order]="0.6">
     <section class="panel rail-design">
       @if (rails.designRisksFailed(); as reason) {
@@ -530,7 +563,7 @@
         >
           @if (rails.chosenDesignRisk(); as chosen) {
             <section class="chosen-rail-risk" aria-label="Chosen rail design risk">
-              <app-rail-risk-details [details]="chosen" />
+              <app-risk-details [details]="chosen" />
               <button mat-button type="button" (click)="rails.choice.pickedDesignRisk.set(null)">
                 Clear
               </button>

@@ -1,8 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
-import { DesignRiskDetails } from '../risks/design-listing';
-import { RailRiskDetails } from './rail-risk-details';
-import { TrainRiskDetails } from './train-risk-details';
+import { DesignRiskDetails } from './design-listing';
+import { RiskDetails, ShownRisk } from './risk-details';
 
 const aDeadEnd: DesignRiskDetails = {
   order: 'Stops trains',
@@ -11,7 +10,7 @@ const aDeadEnd: DesignRiskDetails = {
   place: 'Track end at 10, 20 m',
 };
 
-const aTailInTheJunction: TrainRiskDetails = {
+const aTailInTheJunction: ShownRisk = {
   ...aDeadEnd,
   title: "Doesn't fit after a path signal",
   sticksOut: '12 m sticks out',
@@ -21,15 +20,15 @@ const aTailInTheJunction: TrainRiskDetails = {
   ],
 };
 
-function render(details: DesignRiskDetails | TrainRiskDetails): HTMLElement {
-  const fixture = TestBed.createComponent(RailRiskDetails);
+function render(details: ShownRisk): HTMLElement {
+  const fixture = TestBed.createComponent(RiskDetails);
   fixture.componentRef.setInput('details', details);
   fixture.detectChanges();
   return fixture.nativeElement;
 }
 
-describe('RailRiskDetails: a chosen rail risk, said one way in its tab and on the card', () => {
-  it('says a rail design risk by its order, title, summary and place, with no trains', () => {
+describe('RiskDetails: a chosen risk, said one way in its tab and on the card', () => {
+  it('says a design risk by its order, title, summary and place, with no trains', () => {
     const element = render(aDeadEnd);
 
     expect(element.querySelector('h3')?.textContent).toBe('Dead end');

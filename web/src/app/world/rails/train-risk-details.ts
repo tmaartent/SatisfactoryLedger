@@ -3,7 +3,9 @@ import { TrainRiskKind } from '../../api/models/train-risk-kind';
 import { TrainRiskOrder } from '../../api/models/train-risk-order';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { TrainRiskSite } from '../../api/models/train-risk-site';
+import { DesignRiskDetails } from '../risks/design-listing';
 import { place } from '../risks/place';
+import { RiskTrain } from '../risks/risk-details';
 import { RiskKind, kindOf } from '../risks/risk-kind';
 import { onNoTrack } from './rail-design';
 import { sticksOutText } from './standing-train';
@@ -28,19 +30,9 @@ export function trainRiskPlace(risk: TrainRiskResponse): string {
   return place(siteTitles[risk.site], risk.position, onNoTrack);
 }
 
-export interface TrainRiskTrain {
-  name: string;
-  colour: string;
-  heldUp: boolean;
-}
-
-export interface TrainRiskDetails {
-  order: string;
-  title: string;
-  summary: string;
-  place: string;
+export interface TrainRiskDetails extends DesignRiskDetails {
   sticksOut: string | null;
-  trains: TrainRiskTrain[];
+  trains: RiskTrain[];
 }
 
 export interface TrainReport {
@@ -53,7 +45,7 @@ export interface TrainReport {
 export function trainsOf(
   { allTrains }: Pick<TrainReport, 'allTrains'>,
   risk: TrainRiskResponse,
-): (TrainRiskTrain & { id: string })[] {
+): (RiskTrain & { id: string })[] {
   const colours = routeColours(allTrains);
   return [
     ...risk.trains.map((id) => ({ id, heldUp: false })),

@@ -2,6 +2,7 @@ import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { MapConveyor } from '../../api/models/map-conveyor';
 import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
+import { VehiclePathDesignRiskResponse } from '../../api/models/vehicle-path-design-risk-response';
 import { choiceFrom, linkTo } from './see-in-3d';
 
 const junction: RailDesignRiskResponse = {
@@ -39,6 +40,17 @@ const pumpWithoutPower: DesignRiskResponse = {
   placement: null,
   position: { x: -2974.5, y: -675.2, z: -14.3 },
   unconnected: false,
+};
+
+const roadEnd: VehiclePathDesignRiskResponse = {
+  kind: 'deadEnd',
+  sitsAt: 'node 4',
+  paths: ['ramp'],
+  position: { x: 2206.6, y: -1780.5, z: 76.4 },
+  numbers: [],
+  unused: true,
+  station: null,
+  way: 'onlyArrive',
 };
 
 const looseBelt: MapConveyor = {
@@ -131,6 +143,32 @@ describe('See in 3D for a train risk', () => {
     expect(
       linkTo({ snapshot: 's1', trainRisk: { ...doesNotFit, position: null }, train: 'ore' }),
     ).toBeNull();
+  });
+});
+
+describe('See in 3D for a vehicle path design risk', () => {
+  it("opens the snapshot's area around the risk's place", () => {
+    const link = linkTo({ snapshot: 's1', pathDesignRisk: roadEnd });
+    expect(link?.route).toEqual(['/snapshots', 's1', 'area']);
+    expect(link?.query).toMatchObject({
+      x0: '217660',
+      y0: '-181050',
+      x1: '223660',
+      y1: '-175050',
+    });
+  });
+
+  it('chooses the risk by its kind and where it sits, also once the link is reloaded', () => {
+    const link = linkTo({ snapshot: 's1', pathDesignRisk: roadEnd });
+    expect(choiceFrom(query(link!))).toEqual({
+      tab: 'path-design',
+      kind: 'deadEnd',
+      sitsAt: 'node 4',
+    });
+  });
+
+  it('offers no link for a risk with no place', () => {
+    expect(linkTo({ snapshot: 's1', pathDesignRisk: { ...roadEnd, position: null } })).toBeNull();
   });
 });
 
