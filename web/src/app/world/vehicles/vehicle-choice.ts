@@ -1,4 +1,4 @@
-import { computed, Signal, WritableSignal } from '@angular/core';
+import { computed, signal, Signal, WritableSignal } from '@angular/core';
 
 import { MapTruckStation } from '../../api/models/map-truck-station';
 import { VehicleResponse } from '../../api/models/vehicle-response';
@@ -25,6 +25,12 @@ export interface VehicleChoice {
   readonly riskIn3d: Signal<SeeIn3dLink | null>;
   readonly riskFacts: Signal<VehicleRiskFacts | null>;
   readonly choose: UnderOneRiskChoice<VehicleRiskResponse>['choose'];
+  readonly selectedOutside: Signal<SelectedOutside | null>;
+  select(vehicle: string): void;
+}
+
+export interface SelectedOutside {
+  readonly vehicle: string;
 }
 
 export interface VehicleChoiceOf {
@@ -47,6 +53,7 @@ export function vehicleChoice(of: VehicleChoiceOf): VehicleChoice {
     linkTo: (vehicleRisk: VehicleRiskResponse, snapshot, vehicle) =>
       linkTo({ snapshot, vehicleRisk, vehicle }),
   });
+  const selectedOutside = signal<SelectedOutside | null>(null);
   const chosenOne = computed(() => {
     const id = chosen();
     const shown = listing();
@@ -76,5 +83,10 @@ export function vehicleChoice(of: VehicleChoiceOf): VehicleChoice {
     riskIn3d: in3d,
     riskFacts: computed(() => details()?.risks.find(({ risk }) => risk === picked()) ?? null),
     choose,
+    selectedOutside: selectedOutside.asReadonly(),
+    select: (vehicle) => {
+      chosen.set(vehicle);
+      selectedOutside.set({ vehicle });
+    },
   };
 }

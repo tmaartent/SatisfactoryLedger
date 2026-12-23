@@ -3,6 +3,7 @@ import {
   ElementRef,
   Injector,
   afterNextRender,
+  afterRenderEffect,
   inject,
   input,
   model,
@@ -15,6 +16,7 @@ import { RouterLink } from '@angular/router';
 import { VehicleRiskResponse } from '../../api/models/vehicle-risk-response';
 import { SeeIn3dLink } from '../area/see-in-3d';
 import { KindsNotChecked } from '../risks/kinds-not-checked';
+import { SelectedOutside } from './vehicle-choice';
 import { VehicleDetails } from './vehicle-details';
 import { ListedVehicle, VehicleListing } from './vehicle-listing';
 
@@ -30,21 +32,27 @@ export class VehiclesTab {
   readonly chosen = model<string | null>(null);
   readonly picked = model<VehicleRiskResponse | null>(null);
   readonly seeIn3d = input<SeeIn3dLink | null>(null);
+  readonly selectedOutside = input<SelectedOutside | null>(null);
   readonly lacksSavedPlaces = input(false);
   readonly none = input('No vehicle drives by itself in this snapshot.');
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
 
+  constructor() {
+    afterRenderEffect(() => {
+      if (this.selectedOutside()) this.scrollToTheChosen();
+    });
+  }
+
   protected choose(vehicle: ListedVehicle): void {
     this.chosen.update((chosen) => (chosen === vehicle.id ? null : vehicle.id));
-    afterNextRender(
-      () =>
-        this.host.nativeElement
-          .querySelector('section.vehicle-details')
-          ?.scrollIntoView?.({ block: 'nearest' }),
-      { injector: this.injector },
-    );
+    afterNextRender(() => this.scrollToTheChosen(), { injector: this.injector });
+  }
+
+  private scrollToTheChosen(): void {
+    for (const part of ['section.vehicle-details', 'button.vehicle[aria-expanded="true"]'])
+      this.host.nativeElement.querySelector(part)?.scrollIntoView?.({ block: 'nearest' });
   }
 
   protected detailsId(index: number): string {
