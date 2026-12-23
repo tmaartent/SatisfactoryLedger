@@ -54,6 +54,9 @@
                 <mat-icon inline aria-hidden="true">error</mat-icon>{{ chosenOne.error }}
               </p>
             }
+            @if (chosenOne.savedPlace) {
+              <p class="muted">{{ chosenOne.savedPlace }}</p>
+            }
             <h4>Stops</h4>
             @if (chosenOne.stops.length > 0) {
               <ol class="stops">

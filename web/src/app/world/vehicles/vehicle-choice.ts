@@ -39,10 +39,11 @@ export interface VehicleChoiceOf {
   stations: () => readonly MapTruckStation[];
   itemName: (item: string) => string;
   listed?: (vehicle: VehicleResponse) => boolean;
+  stoodInTheArea?: (vehicle: string) => boolean | null;
 }
 
 export function vehicleChoice(of: VehicleChoiceOf): VehicleChoice {
-  const { listed = () => true } = of;
+  const { listed = () => true, stoodInTheArea = () => null } = of;
   const answer = fleetOf(of.snapshot);
   const listing = computed(() => {
     const error = answer.error();
@@ -70,7 +71,14 @@ export function vehicleChoice(of: VehicleChoiceOf): VehicleChoice {
     const risks = one.vehicle.risks.map((risk) =>
       vehicleRiskFacts(one.fleet, risk, stopName, of.itemName),
     );
-    return vehicleDetails(one.vehicle, one.listed, risks, of.stations(), of.itemName);
+    return vehicleDetails(
+      one.vehicle,
+      one.listed,
+      risks,
+      of.stations(),
+      of.itemName,
+      stoodInTheArea(one.vehicle.id),
+    );
   });
   return {
     listing,

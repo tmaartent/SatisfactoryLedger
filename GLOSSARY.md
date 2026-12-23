@@ -765,4 +765,4 @@ A pointer pressed and let go on a 3D view within 4 pixels of where it was presse
 _Avoid_: tap in code and docs (a **Tap** is a consumer on a line)
 
 **Layer** (3D view):
-What an area's 3D view draws beside its buildings and belts, one per subject: the rails, the vehicle paths, the pipe risks. Each says what can be pressed, what is lit and what its card tells; the buildings and belts are not a layer (step 2026-12-23 one layer module).
+What an area's 3D view draws beside its buildings and belts, one per subject: the rails, the vehicle paths with the vehicles, the pipe risks. Each says what can be pressed, what a piece's text is, what is lit and what its card tells; the buildings and belts are not a layer (step 2026-12-23 one layer module).

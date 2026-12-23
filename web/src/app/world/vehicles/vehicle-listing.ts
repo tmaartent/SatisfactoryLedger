@@ -1,3 +1,4 @@
+import { MapVehicle } from '../../api/models/map-vehicle';
 import { VehicleResponse } from '../../api/models/vehicle-response';
 import { VehiclesResponse } from '../../api/models/vehicles-response';
 import { routeColours } from '../route-colours';
@@ -11,6 +12,19 @@ export interface ListedVehicle {
   readonly name: string;
   readonly error: string | null;
   readonly riskCount: number;
+}
+
+export type VehicleAtItsSavedPlace = ListedVehicle & Pick<MapVehicle, 'type' | 'place' | 'yaw'>;
+
+export function atTheirSavedPlaces(
+  listed: readonly ListedVehicle[],
+  stood: readonly MapVehicle[],
+): VehicleAtItsSavedPlace[] {
+  const byId = new Map(stood.map((vehicle) => [vehicle.id, vehicle]));
+  return listed.flatMap((vehicle) => {
+    const there = byId.get(vehicle.id);
+    return there ? { ...vehicle, type: there.type, place: there.place, yaw: there.yaw } : [];
+  });
 }
 
 export type VehicleListing =

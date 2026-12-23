@@ -10,13 +10,18 @@ import {
   PathDesignTabKey,
 } from '../vehicles/path-design-choice';
 import { PathKey, PathLook, pathLooks, PathLooks } from '../vehicles/path-looks';
-import { VehiclePathFacts, vehiclePathFacts } from '../vehicles/vehicle-path-facts';
+import { atTheirSavedPlaces } from '../vehicles/vehicle-listing';
+import {
+  savedVehicleText,
+  VehiclePathFacts,
+  vehiclePathFacts,
+} from '../vehicles/vehicle-path-facts';
 import { VehicleShapes } from '../vehicles/vehicles-on-the-map';
 import { VehicleChoice, vehicleChoice, VehiclesTabKey } from '../vehicles/vehicle-choice';
 import { VehicleRoute } from '../vehicles/vehicle-route';
 import { pickedPathColour } from '../route-colours';
 import { disposeGeometry } from '../stage/stage';
-import { Area, curveInArea, inArea, inCentimetres, middleOf } from './area-model';
+import { Area, curveInArea, inArea, inCentimetres, middleOf, toScene } from './area-model';
 import { LayerMaterials } from './layer-materials';
 import { LitInTheScene, SceneLayer } from './layers-in-the-scene';
 import { litRibbon } from './lit-meshes';
@@ -25,6 +30,7 @@ import { mergedPieceHit, mergedPieces } from './merged-pieces';
 import { curveInCentimetres } from './rails-in-area';
 import { curvePoints, dashedRibbon, inLane, ribbon } from './ribbon';
 import { DrawnRoute, RouteDrawing } from './route-drawing';
+import { VehicleBoxes } from './vehicle-boxes';
 
 export interface VehiclesInTheScene {
   readonly key: Signal<readonly PathKey[]>;
@@ -46,6 +52,7 @@ export interface VehiclesView {
   openTab: () => string | undefined;
   clips: THREE.Plane[];
   itemName: (item: string) => string;
+  vehiclePressed: () => void;
 }
 
 const PathWidth = 3.5;
@@ -71,14 +78,31 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
   const pickedPath = computed(() => inView().find((path) => path.id === pickedId()));
   effect(() => drawing.highlight(pickedPath(), middleOf(view.area())));
   const drawnIds = computed(() => new Set(inView().map((path) => path.id)));
+  const savedPlaces = computed(
+    () => new Map(view.shapes()?.vehicles.map(({ id, place }) => [id, place])),
+  );
+  const stoodInTheArea = (vehicle: string) => inTheArea(savedPlaces().get(vehicle) ?? null);
   const choice = vehicleChoice({
     snapshot: view.snapshot,
     stations: () => view.shapes()?.truckStations ?? [],
     itemName: view.itemName,
     listed: (vehicle) =>
       vehicle.legs.some((leg) => leg.paths.some((path) => drawnIds().has(path))) ||
-      vehicle.risks.some(({ position }) => inTheArea(position)),
+      vehicle.risks.some(({ position }) => inTheArea(position)) ||
+      stoodInTheArea(vehicle.id),
+    stoodInTheArea: (vehicle) => (savedPlaces().has(vehicle) ? stoodInTheArea(vehicle) : null),
   });
+  const standing = computed(() => {
+    const listing = choice.listing();
+    if (view.factoryView() || listing.state !== 'ready') return [];
+    return atTheirSavedPlaces(listing.vehicles, view.shapes()?.vehicles ?? []).filter(({ place }) =>
+      inTheArea(place),
+    );
+  });
+  const boxes = new VehicleBoxes(view.clips);
+  effect(() => boxes.place(standing(), choice.chosen(), middleOf(view.area())));
+  const vehicleAt = ({ object }: THREE.Intersection) =>
+    standing().find(({ id }) => id === object.userData['vehicle']);
   const riskOfTheVehicle = computed(() =>
     !view.factoryView() && view.openTab() === VehiclesTabKey ? choice.riskFacts() : null,
   );
@@ -142,14 +166,33 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
     }),
     design,
     choice,
-    bounds: () => boundsOf(inView()),
+    bounds: () => {
+      const bounds = boundsOf(inView());
+      if (view.factoryView()) return bounds;
+      for (const place of [...savedPlaces().values()].filter(inTheArea))
+        bounds.expandByPoint(
+          new THREE.Vector3(...toScene(inCentimetres(place), middleOf(view.area()))),
+        );
+      return bounds;
+    },
     layer: {
-      drawing: [drawing, routeDrawing],
+      drawing: [drawing, routeDrawing, boxes],
       pieces: {
-        pressable: () => drawing.pressable(),
+        pressable: () => [...drawing.pressable(), ...boxes.pressable()],
         pickAt: (hit) => {
+          const vehicle = vehicleAt(hit);
+          if (vehicle)
+            return () => {
+              pickedId.set(null);
+              choice.select(vehicle.id);
+              view.vehiclePressed();
+            };
           const id = mergedPieceHit<string>(hit, 'paths');
           return id ? () => pickedId.set(id) : null;
+        },
+        textAt: (hit) => {
+          const vehicle = vehicleAt(hit);
+          return vehicle ? savedVehicleText(vehicle) : null;
         },
         letGo: () => pickedId.set(null),
       },

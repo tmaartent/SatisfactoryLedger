@@ -1,6 +1,7 @@
 import { computed, effect, linkedSignal, Signal, untracked } from '@angular/core';
 import * as THREE from 'three';
 
+import { TooltipText } from '../marks-on-the-map';
 import { ScreenBox } from '../seen-part';
 import { Press, ScreenPoint, Stage } from '../stage/stage';
 import { AreaInTheScene, PressedPiece } from './area-in-the-scene';
@@ -14,6 +15,7 @@ export interface LayerDrawing {
 export interface LayerPieces {
   pressable(): readonly THREE.Object3D[];
   pickAt(hit: THREE.Intersection): (() => void) | null;
+  textAt?(hit: THREE.Intersection): TooltipText | null;
   letGo(): void;
 }
 
@@ -30,8 +32,8 @@ export interface SceneLayer<Card = never> {
   readonly card?: Signal<Card | null>;
 }
 
-export interface LitCard<Card> {
-  details: Card;
+export interface CardAtThePointer<Details> {
+  details: Details;
   left: number;
   top: number;
   width: number;
@@ -39,7 +41,8 @@ export interface LitCard<Card> {
 }
 
 export interface LayersInTheScene<Card> {
-  readonly card: Signal<LitCard<Card> | null>;
+  readonly card: Signal<CardAtThePointer<Card> | null>;
+  readonly text: Signal<CardAtThePointer<TooltipText> | null>;
   attach(stage: Pick<Stage, 'scene' | 'canvas' | 'onPress' | 'hitsAt'>): void;
   dispose(): void;
 }
@@ -55,11 +58,22 @@ export interface LayersView<Card> {
 
 interface PointedAt<Card> extends ScreenPoint {
   layer: SceneLayer<Card>;
-  what: LitInTheScene['what'];
+  lit: LitInTheScene['what'] | undefined;
+  text: TooltipText | null;
   metresFromCamera: number;
 }
 
 type Pointer = ScreenPoint & Pick<Press, 'hits'>;
+
+interface PieceUnder<Card> extends PressedPiece {
+  of?: { layer: SceneLayer<Card>; text: TooltipText | null };
+}
+
+interface Pressable<Card> {
+  tellsText: boolean;
+  hitBy(pointer: Pick<Press, 'hits'>): PieceUnder<Card> | null;
+  letGo(): void;
+}
 
 const CardWidthPixels = 280;
 
@@ -76,7 +90,7 @@ export function layersInTheScene<Card>(view: LayersView<Card>): LayersInTheScene
     }),
     computation: ({ defining, lit }, before) => {
       const at = before?.value ?? null;
-      return at && !defining && lit.get(at.layer) === at.what ? at : null;
+      return at && !defining && lit.get(at.layer) === at.lit ? at : null;
     },
   });
   const pointAt = (pointer: Pointer): boolean => {
@@ -87,36 +101,53 @@ export function layersInTheScene<Card>(view: LayersView<Card>): LayersInTheScene
     return at !== null;
   };
 
-  const pressables = [
-    view.area,
+  const pressables: Pressable<Card>[] = [
+    {
+      tellsText: false,
+      hitBy: (pointer) => view.area.hitBy(pointer),
+      letGo: () => view.area.letGo(),
+    },
     ...view.layers.flatMap((layer) => {
       const { pieces } = layer;
       if (!pieces) return [];
       return {
-        hitBy: (press: Press) =>
-          view.defining() ? null : pieceUnder(press, layer, pieces, view.area.clips),
+        tellsText: pieces.textAt !== undefined,
+        hitBy: (pointer: Pick<Press, 'hits'>) =>
+          view.defining() ? null : pieceUnder(pointer, layer, pieces, view.area.clips),
         letGo: () => pieces.letGo(),
       };
     }),
   ];
-  const press = (pressed: Press): void => {
-    if (pressed.pointerType !== 'mouse' && pointAt(pressed)) return;
-    const hit = nearest(
+  const nearestUnder = (pointer: Pick<Press, 'hits'>) =>
+    nearest(
       pressables.flatMap((owner) => {
-        const piece = owner.hitBy(pressed);
+        const piece = owner.hitBy(pointer);
         return piece ? { owner, piece, metresFromCamera: piece.metresFromCamera } : [];
       }),
     );
+  const textUnder = (pointer: Pointer): PointedAt<Card> | null => {
+    if (!pressables.some((owner) => owner.tellsText && owner.hitBy(pointer)?.of?.text)) return null;
+    const piece = nearestUnder(pointer)?.piece;
+    if (!piece?.of?.text) return null;
+    const { layer, text } = piece.of;
+    const { x, y } = pointer;
+    return { x, y, layer, text, lit: layer.lit()?.what, metresFromCamera: piece.metresFromCamera };
+  };
+  const press = (pressed: Press): void => {
+    if (pressed.pointerType !== 'mouse' && pointAt(pressed)) return;
+    const hit = nearestUnder(pressed);
     for (const owner of pressables) if (owner !== hit?.owner) owner.letGo();
     if (!hit) return;
     hit.piece.pick();
     view.picked();
   };
 
-  return {
-    card: computed(() => {
+  const besideThePointer = <Details>(
+    detailsOf: (at: PointedAt<Card>) => Details | null | undefined,
+  ): Signal<CardAtThePointer<Details> | null> =>
+    computed(() => {
       const at = pointedAt();
-      const details = at?.layer.card?.();
+      const details = at && detailsOf(at);
       if (!at || !details) return null;
       return {
         details,
@@ -124,18 +155,23 @@ export function layersInTheScene<Card>(view: LayersView<Card>): LayersInTheScene
         width: CardWidthPixels,
         ...cardPlace(at, view.seen(), CardWidthPixels),
       };
-    }),
+    });
+
+  return {
+    card: besideThePointer(({ layer, text }) => (text ? null : layer.card?.())),
+    text: besideThePointer(({ text }) => text),
     attach: (stage) => {
       for (const { group } of view.layers.flatMap((layer) => layer.drawing)) stage.scene.add(group);
       stage.onPress(press);
       stage.canvas.addEventListener('pointermove', (event) => {
         if (event.pointerType !== 'mouse' || event.buttons !== 0) return;
         const rect = stage.canvas.getBoundingClientRect();
-        pointAt({
+        const pointer: Pointer = {
           x: event.clientX - rect.left,
           y: event.clientY - rect.top,
           hits: (among) => stage.hitsAt(event, among),
-        });
+        };
+        if (!pointAt(pointer)) pointedAt.set(textUnder(pointer));
       });
       const close = () => pointedAt.set(null);
       stage.canvas.addEventListener('pointerleave', (event) => {
@@ -169,22 +205,31 @@ function litUnder<Card>(pointer: Pointer, layer: SceneLayer<Card>): PointedAt<Ca
   standWhereDrawn(layer);
   const hit = pointer.hits(lit.pointerOver).at(0);
   return hit
-    ? { layer, what: lit.what, metresFromCamera: hit.distance, x: pointer.x, y: pointer.y }
+    ? {
+        layer,
+        lit: lit.what,
+        text: null,
+        metresFromCamera: hit.distance,
+        x: pointer.x,
+        y: pointer.y,
+      }
     : null;
 }
 
 function pieceUnder<Card>(
-  press: Press,
+  pointer: Pick<Press, 'hits'>,
   layer: SceneLayer<Card>,
   pieces: LayerPieces,
   clips: readonly THREE.Plane[],
-): PressedPiece | null {
+): PieceUnder<Card> | null {
   standWhereDrawn(layer);
-  const hit = press
+  const hit = pointer
     .hits(pieces.pressable())
     .find((hit) => clips.every((plane) => plane.distanceToPoint(hit.point) >= 0));
   const pick = hit && pieces.pickAt(hit);
-  return pick ? { metresFromCamera: hit.distance, pick } : null;
+  return pick
+    ? { metresFromCamera: hit.distance, pick, of: { layer, text: pieces.textAt?.(hit) ?? null } }
+    : null;
 }
 
 function standWhereDrawn<Card>(layer: SceneLayer<Card>): void {

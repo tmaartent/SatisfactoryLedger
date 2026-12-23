@@ -4,7 +4,7 @@ import { MapTruckStation } from '../../api/models/map-truck-station';
 import { MapVehicle } from '../../api/models/map-vehicle';
 import { escapeHtml, fromMetres } from '../map/map-model';
 import { tooltipOf } from '../marks-on-the-map';
-import { ListedVehicle } from './vehicle-listing';
+import { atTheirSavedPlaces, ListedVehicle } from './vehicle-listing';
 import { savedVehicleText } from './vehicle-path-facts';
 
 const VehiclePane = 'vehicles';
@@ -28,16 +28,13 @@ export function vehiclesWhereTheyStood(
   stations: readonly MapTruckStation[],
   listed: readonly ListedVehicle[],
 ): VehicleOnTheMap[] {
-  const stood = new Map(vehicles.map((vehicle) => [vehicle.id, vehicle]));
-  return listed.flatMap(({ id, name, kind, colour, error }) => {
-    const vehicle = stood.get(id);
-    if (!vehicle) return [];
-    const { place, yaw } = vehicle;
+  return atTheirSavedPlaces(listed, vehicles).map((vehicle) => {
+    const { id, name, kind, colour, error, place, yaw } = vehicle;
     const docked = stations.some(
       (station) =>
         Math.hypot(station.place.x - place.x, station.place.y - place.y) <= DockedWithinMetres,
     );
-    return [{ id, name, kind, colour, error, place, yaw: Math.round(yaw), docked }];
+    return { id, name, kind, colour, error, place, yaw: Math.round(yaw), docked };
   });
 }
 

@@ -3,7 +3,7 @@ import { VehicleLegProblem } from '../../api/models/vehicle-leg-problem';
 import { VehicleResponse } from '../../api/models/vehicle-response';
 import { ListedVehicle } from './vehicle-listing';
 import { stopNames } from './stop-name';
-import { fuelHandedOut } from './vehicle-path-facts';
+import { fuelHandedOut, savedPlaceText } from './vehicle-path-facts';
 import { VehicleRiskFacts } from './vehicle-risk-facts';
 
 export interface VehicleDetails {
@@ -11,6 +11,7 @@ export interface VehicleDetails {
   readonly name: string;
   readonly kind: string;
   readonly error: string | null;
+  readonly savedPlace: string | null;
   readonly stops: readonly string[];
   readonly unpredictable: readonly string[];
   readonly risks: readonly VehicleRiskFacts[];
@@ -37,6 +38,7 @@ export function vehicleDetails(
   risks: readonly VehicleRiskFacts[],
   stations: readonly MapTruckStation[],
   itemName: (item: string) => string,
+  stoodInTheArea: boolean | null,
 ): VehicleDetails {
   const byId = new Map(stations.map((station) => [station.id, station]));
   const stationName = stopNames(stations);
@@ -46,6 +48,7 @@ export function vehicleDetails(
     name: listed.name,
     kind: listed.kind,
     error: listed.error,
+    savedPlace: stoodInTheArea === null ? null : savedPlaceText(stoodInTheArea),
     stops,
     unpredictable: vehicle.legs.flatMap((leg, index) =>
       leg.problem

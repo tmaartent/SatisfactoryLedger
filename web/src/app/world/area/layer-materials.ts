@@ -8,10 +8,14 @@ export class LayerMaterials {
 
   constructor(private readonly clips: THREE.Plane[]) {}
 
-  shadedIn(colour: string, faded: boolean): THREE.MeshLambertMaterial {
+  shadedIn(
+    colour: string,
+    faded: boolean,
+    opacity = UnconnectedToFactoryOpacity,
+  ): THREE.MeshLambertMaterial {
     return kept(
       this.shaded,
-      `${colour}:${faded}`,
+      `${colour}:${faded}:${opacity}`,
       () =>
         new THREE.MeshLambertMaterial({
           color: colour,
@@ -19,7 +23,7 @@ export class LayerMaterials {
           clippingPlanes: this.clips,
           ...(faded && {
             transparent: true,
-            opacity: UnconnectedToFactoryOpacity,
+            opacity,
             depthWrite: false,
           }),
         }),
