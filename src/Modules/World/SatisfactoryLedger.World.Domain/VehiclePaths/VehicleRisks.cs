@@ -15,13 +15,18 @@ public static class VehicleRisks
             [
                 .. NotEnoughStations(layout, vehicles),
                 .. UnreachableStations(layout, vehicles),
+                .. NoFuelOnTheRoutes(layout, vehicles),
                 .. IncompatibleStations(layout, vehicles),
                 .. holdsBlocks ? WaitCyclesAtIntersections(layout, vehicles) : [],
                 .. StationsOnThroughPaths(layout, vehicles),
             ],
-            notChecked: WhyWaitCyclesArentChecked(layout, vehicles, holdsBlocks) is { } why
-                ? new Dictionary<VehicleRiskKind, string> { [VehicleRiskKind.WaitCycleAtIntersections] = why }
-                : null);
+            notChecked: new (VehicleRiskKind Kind, string? Why)[]
+                {
+                    (VehicleRiskKind.NoFuelOnTheRoute, WhyFuelIsntChecked(layout, vehicles)),
+                    (VehicleRiskKind.WaitCycleAtIntersections, WhyWaitCyclesArentChecked(layout, vehicles, holdsBlocks)),
+                }
+                .Where(reason => reason.Why is not null)
+                .ToDictionary(reason => reason.Kind, reason => reason.Why!));
     }
 
     private static IEnumerable<VehicleRisk> NotEnoughStations(VehiclePathLayout layout, Vehicle[] vehicles) =>
@@ -46,6 +51,34 @@ public static class VehicleRisks
             {
                 From = leg.Key.From,
             });
+
+    private static IEnumerable<VehicleRisk> NoFuelOnTheRoutes(VehiclePathLayout layout, Vehicle[] vehicles) =>
+        vehicles
+            .Where(vehicle => CanRefuelOnTheRoute(layout, vehicle) == false)
+            .Select(vehicle => new VehicleRisk(
+                VehicleRiskKind.NoFuelOnTheRoute,
+                [vehicle.Id],
+                SiteOf(layout, vehicle.Stops[0]),
+                vehicle.Stops[0],
+                PlaceOf(layout, vehicle.Stops[0]),
+                [DesignRiskNumber.Counted(vehicle.Stops.Count, "stop", "stops")]));
+
+    private static bool? CanRefuelOnTheRoute(VehiclePathLayout layout, Vehicle vehicle)
+    {
+        if (vehicle.Type == VehicleType.FactoryCart || vehicle.Stops.Count == 0)
+        {
+            return true;
+        }
+
+        bool?[] atItsStops = [.. vehicle.Stops.Select(layout.StationAt).Select(station => station is null ? false : station.CanRefuel)];
+        return atItsStops.Contains(true) ? true : atItsStops.Contains(null) ? null : false;
+    }
+
+    private static string? WhyFuelIsntChecked(VehiclePathLayout layout, Vehicle[] vehicles)
+    {
+        int skipped = vehicles.Count(vehicle => CanRefuelOnTheRoute(layout, vehicle) is null);
+        return skipped > 0 ? VehicleRiskKinds.NotCheckedWithoutTheFuelAtItsStops(skipped) : null;
+    }
 
     private static IEnumerable<VehicleRisk> IncompatibleStations(VehiclePathLayout layout, Vehicle[] vehicles) =>
         vehicles

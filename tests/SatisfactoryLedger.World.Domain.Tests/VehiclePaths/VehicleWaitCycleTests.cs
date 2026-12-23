@@ -132,5 +132,7 @@ public class VehicleWaitCycleTests
             .Blocks("east out", wantedBlock + 2)
             .Blocks("west out", 2)
             .Overlap("east out", wantedBlock, "west in", 0)
-            .Overlap("west out", 0, "east in", 0);
+            .Overlap("west out", 0, "east in", 0)
+            .Station("east station", "east stop")
+            .Station("west station", "west stop");
 }

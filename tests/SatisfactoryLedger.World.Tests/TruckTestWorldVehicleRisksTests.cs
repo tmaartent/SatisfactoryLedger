@@ -47,6 +47,15 @@ public class TruckTestWorldVehicleRisksTests
     }
 
     [Fact]
+    public void Only_the_vehicles_whose_truck_stations_are_all_without_fuel_have_no_fuel_on_the_route()
+    {
+        Vehicle[] withoutFuel = [.. Risks.Where(risk => risk.Kind == VehicleRiskKind.NoFuelOnTheRoute).Select(VehicleOf)];
+
+        Assert.Equal(["B3 Through", "E1 Wrong", "f1"], withoutFuel.Select(vehicle => vehicle.Name).Where(name => !string.IsNullOrEmpty(name)).Order(StringComparer.Ordinal));
+        Assert.Equal(VehicleType.FluidTruck, Assert.Single(withoutFuel, vehicle => string.IsNullOrEmpty(vehicle.Name)).Type);
+    }
+
+    [Fact]
     public void Only_B1s_two_loops_are_a_wait_cycle_at_intersections()
     {
         VehicleRisk b1 = Assert.Single(Risks, risk => risk.Kind == VehicleRiskKind.WaitCycleAtIntersections);

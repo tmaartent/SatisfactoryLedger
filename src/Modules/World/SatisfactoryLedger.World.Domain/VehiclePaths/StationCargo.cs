@@ -29,7 +29,7 @@ public sealed class StationCargo
             Provider provider => provider.Burns,
             _ => new HashSet<ItemId>(),
         };
-        return [.. HeldAt(station), .. OnTheBeltsInto(station.Id).Where(item => !burns.Contains(item))];
+        return [.. HeldAt(station), .. _world.OnTheLinesInto(station.Id).Where(item => !burns.Contains(item))];
     }
 
     private HashSet<ItemId> UnloadedAt(TruckStation station) =>
@@ -66,23 +66,5 @@ public sealed class StationCargo
         }
 
         return brought;
-    }
-
-    private HashSet<ItemId> OnTheBeltsInto(BuildableId id)
-    {
-        HashSet<ItemId> items = [];
-        HashSet<BuildableId> visited = [id];
-        Queue<BuildableId> queue = new([id]);
-        while (queue.TryDequeue(out BuildableId? current))
-        {
-            foreach (Logistics logistics in _world.Upstream(current).OfType<Logistics>()
-                         .Where(logistics => logistics.SortRules.Count == 0 && visited.Add(logistics.Id)))
-            {
-                items.UnionWith(logistics.Carrying.Where(entry => entry.Value > 0).Select(entry => entry.Key));
-                queue.Enqueue(logistics.Id);
-            }
-        }
-
-        return items;
     }
 }

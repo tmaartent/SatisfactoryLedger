@@ -10,6 +10,10 @@ public sealed record TruckStation(BuildableId Id, string Name, BuildableId Docki
 
     public double? Yaw { get; init; }
 
+    public StationFuel? Fuel { get; init; }
+
+    public bool? CanRefuel { get; init; }
+
     public StationRecord? RecordOf(Vehicle vehicle)
     {
         ArgumentNullException.ThrowIfNull(vehicle);

@@ -35,6 +35,8 @@ public static class DocumentToVehiclePathLayout
                 Records = [.. (station.Records ?? []).Select(record => new StationRecord(BuildableId.Of(record.Vehicle), record.FuelPerDock, record.SecondsBetweenDocks, record.EverRefuelled))],
                 ClassName = station.ClassName,
                 Yaw = station.Yaw,
+                Fuel = station.Fuel is { } fuel ? new StationFuel([.. fuel.InSlot.Select(ItemId.Of)], fuel.Belt is { } belt ? BuildableId.Of(belt) : null) : null,
+                CanRefuel = station.CanRefuel,
             }),
         ],
         [

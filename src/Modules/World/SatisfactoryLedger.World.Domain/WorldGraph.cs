@@ -39,4 +39,22 @@ public sealed class WorldGraph
     public IEnumerable<Buildable> Upstream(BuildableId id) => _upstream[id];
 
     public IEnumerable<Buildable> Downstream(BuildableId id) => _downstream[id];
+
+    public IReadOnlySet<ItemId> OnTheLinesInto(BuildableId id)
+    {
+        HashSet<ItemId> items = [];
+        HashSet<BuildableId> visited = [id];
+        Queue<BuildableId> queue = new([id]);
+        while (queue.TryDequeue(out BuildableId? current))
+        {
+            foreach (Logistics logistics in Upstream(current).OfType<Logistics>()
+                         .Where(logistics => logistics.SortRules.Count == 0 && visited.Add(logistics.Id)))
+            {
+                items.UnionWith(logistics.Carrying.Where(entry => entry.Value > 0).Select(entry => entry.Key));
+                queue.Enqueue(logistics.Id);
+            }
+        }
+
+        return items;
+    }
 }

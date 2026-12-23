@@ -57,10 +57,17 @@ internal static class VehiclePathsFromSave
                     Records = RecordsOf(station.Actor),
                     ClassName = ShortName(station.Actor.TypePath),
                     Yaw = SaveFileReader.YawOf(station.Actor.Rotation),
+                    Fuel = FuelAt(station.Actor.ObjectReference.PathName, station.Fluid!.Value, byPath),
                 })
                 .OrderBy(station => station.Id.Id, StringComparer.Ordinal),
         ];
     }
+
+    private static StationFuel FuelAt(string station, bool fluid, Dictionary<string, ComponentObject> byPath) => new(
+        [.. ItemsIn(byPath.GetValueOrDefault($"{station}.FuelInventory")).Keys.Order(StringComparer.Ordinal).Select(ItemId.Of)],
+        byPath.GetValueOrDefault($"{station}.{GameClasses.FuelPortOf(fluid)}") is { } port && LinkedPath(port, "mConnectedComponent") is { } joined
+            ? BuildableId.Of(joined[..joined.LastIndexOf('.')])
+            : null);
 
     private static List<StationRecord> RecordsOf(ActorObject station) =>
     [

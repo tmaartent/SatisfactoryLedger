@@ -11,4 +11,6 @@ public sealed record TruckStationDocument(
     PositionDocument Place,
     IReadOnlyList<StationRecordDocument>? Records = null,
     string? ClassName = null,
-    double? Yaw = null);
+    double? Yaw = null,
+    StationFuelDocument? Fuel = null,
+    bool? CanRefuel = null);
