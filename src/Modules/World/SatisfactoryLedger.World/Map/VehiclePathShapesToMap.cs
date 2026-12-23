@@ -25,6 +25,9 @@ internal static class VehiclePathShapesToMap
             ])),
     ];
 
+    public static IReadOnlyList<MapVehicle> VehiclesOf(VehiclePathShapes shapes) =>
+        [.. shapes.Vehicles.Select(vehicle => new MapVehicle(vehicle.Id, vehicle.Type, RailsResultToResponse.PositionOf(vehicle.Place), vehicle.Yaw))];
+
     public static IReadOnlyList<MapTruckStation> TruckStationsOf(VehiclePathShapes shapes, SnapshotDocument snapshot)
     {
         if (snapshot.VehiclePaths is not { } vehiclePaths)

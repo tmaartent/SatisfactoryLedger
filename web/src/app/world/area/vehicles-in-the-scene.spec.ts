@@ -87,6 +87,8 @@ function inScene(
       shapes: signal({
         vehiclePaths: options.paths ?? aRoad,
         truckStations: options.stations ?? [],
+        vehicles: [],
+        holdsSavedPlaces: true,
       }),
       area: signal(anArea),
       factoryView: signal(options.factoryView ?? false),

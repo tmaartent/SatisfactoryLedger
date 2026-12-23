@@ -106,6 +106,8 @@ const world: WorldMapResponse = {
   rails: { tracks: [], signals: [], stations: [], bufferStops: [] },
   vehiclePaths: [],
   truckStations: [],
+  vehicles: [],
+  holdsSavedPlaces: true,
   conveyors: [],
   logistics: [
     {

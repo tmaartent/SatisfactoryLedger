@@ -34,6 +34,16 @@ export const vehicleTypeNames: Record<VehicleType, string> = {
 
 export const vehicleName = ({ name }: { name: string }): string => name || 'Unnamed';
 
+export const savedVehicleText = (vehicle: {
+  name: string;
+  kind: string;
+  error: string | null;
+}): TooltipText => ({
+  title: vehicle.name,
+  status: null,
+  lines: [vehicle.kind, vehicle.error ?? [], 'Stood here when the game was saved'].flat(),
+});
+
 function averageLength(verdicts: PathVerdictResponse[]): string {
   const total = verdicts.reduce((sum, { virtualLengthMetres }) => sum + virtualLengthMetres, 0);
   return `Average length: ${(total / verdicts.length).toFixed(1)} m`;

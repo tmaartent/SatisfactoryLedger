@@ -30,6 +30,7 @@ export class VehiclesTab {
   readonly chosen = model<string | null>(null);
   readonly picked = model<VehicleRiskResponse | null>(null);
   readonly seeIn3d = input<SeeIn3dLink | null>(null);
+  readonly lacksSavedPlaces = input(false);
   readonly none = input('No vehicle drives by itself in this snapshot.');
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);

@@ -219,6 +219,36 @@ public class VehiclePathsOnTheMapTests
     }
 
     [Fact]
+    public void Every_vehicle_that_drives_by_itself_is_on_the_map()
+    {
+        Assert.Equal((28, true), (Map.Vehicles.Count, Map.HoldsSavedPlaces));
+    }
+
+    [Fact]
+    public void A_vehicle_is_on_the_map_at_its_saved_place_in_metres_with_the_way_it_faced()
+    {
+        MapVehicle vehicle = Assert.Single(Map.Vehicles, vehicle => vehicle.Id == Vehicle("v1").Id.Id);
+
+        Assert.Equal(
+            (VehicleType.FluidTruck, 2271.62, -1592.52, 90),
+            (vehicle.Type, vehicle.Place.X, vehicle.Place.Y, Math.Round(vehicle.Yaw)));
+    }
+
+    [Fact]
+    public void A_snapshot_from_before_saved_places_were_read_has_its_paths_on_the_map_and_no_vehicles()
+    {
+        VehiclePathLayoutDocument layout = Document.VehiclePaths!;
+        WorldMapResponse map = WorldMap.For(
+            Document with
+            {
+                VehiclePaths = layout with { HoldsSavedPlaces = null, Vehicles = [.. layout.Vehicles.Select(vehicle => vehicle with { SavedPlace = null })] },
+            },
+            null);
+
+        Assert.Equal((189, 0, false), (map.VehiclePaths.Count, map.Vehicles.Count, map.HoldsSavedPlaces));
+    }
+
+    [Fact]
     public void A_snapshot_from_before_vehicle_paths_were_read_has_none_on_the_map()
     {
         WorldMapResponse map = WorldMap.For(Document with { VehiclePaths = null }, null);

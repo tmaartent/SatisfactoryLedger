@@ -11,4 +11,6 @@ internal sealed record WorldMapResponse(
     IReadOnlyList<FootprintDocument> Footprints,
     MapRails Rails,
     IReadOnlyList<MapVehiclePath> VehiclePaths,
-    IReadOnlyList<MapTruckStation> TruckStations);
+    IReadOnlyList<MapTruckStation> TruckStations,
+    IReadOnlyList<MapVehicle> Vehicles,
+    bool HoldsSavedPlaces);

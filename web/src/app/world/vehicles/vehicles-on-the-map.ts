@@ -6,14 +6,19 @@ import { PathLooks, pathLooks } from './path-looks';
 import { FitVisible } from '../route-on-the-map';
 import { PathDesignChoice, pathDesignChoice, PathDesignTabKey } from './path-design-choice';
 import { VehicleChoice, vehicleChoice, VehiclesTabKey } from './vehicle-choice';
+import { VehicleMarkers, vehiclesWhereTheyStood } from './vehicle-markers';
 import { VehiclePathLayer } from './vehicle-path-layer';
 
-export type VehicleShapes = Pick<WorldMapResponse, 'vehiclePaths' | 'truckStations'>;
+export type VehicleShapes = Pick<
+  WorldMapResponse,
+  'vehiclePaths' | 'truckStations' | 'vehicles' | 'holdsSavedPlaces'
+>;
 
 export interface VehiclesOnTheMap {
   readonly holdsPaths: Signal<boolean>;
   readonly shown: WritableSignal<boolean>;
   readonly looks: Signal<PathLooks>;
+  readonly lacksSavedPlaces: Signal<boolean>;
   readonly offersTab: Signal<boolean>;
   readonly choice: VehicleChoice;
   readonly design: PathDesignChoice;
@@ -52,7 +57,19 @@ export function vehiclesOnTheMap(
     const bounds = layer.highlight(paths(), place ?? null);
     if (bounds) fitVisible(bounds, 48, 1);
   };
+  const markers = new VehicleMarkers();
+  const standing = computed(
+    () => {
+      const listing = choice.listing();
+      return shown() && listing.state === 'ready'
+        ? vehiclesWhereTheyStood(shapes()?.vehicles ?? [], stations(), listing.vehicles)
+        : [];
+    },
+    { equal: (before, now) => JSON.stringify(before) === JSON.stringify(now) },
+  );
+  const drawVehicles = () => markers.draw(standing());
   effect(draw);
+  effect(drawVehicles);
   effect(drawRisks);
   effect(highlight);
   const routedVehicle = computed(() => choice.route() && choice.chosen());
@@ -67,15 +84,17 @@ export function vehiclesOnTheMap(
     holdsPaths,
     shown,
     looks,
+    lacksSavedPlaces: computed(() => shapes()?.holdsSavedPlaces === false),
     offersTab: computed(
       () => holdsPaths() || ['notRead', 'failed'].includes(choice.listing().state),
     ),
     choice,
     design,
     attach: (map) => {
-      layer.attach(map);
+      markers.attach(map, layer.attach(map));
       untracked(() => {
         draw();
+        drawVehicles();
         drawRisks();
         highlight();
       });
