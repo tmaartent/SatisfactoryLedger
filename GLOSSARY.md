@@ -327,7 +327,7 @@ A snapshot's **vehicle paths**, their nodes, truck stations and **vehicles**, as
 _Avoid_: road layout, path layout (the pipes' layouts)
 
 **Vehicle**:
-A wheeled vehicle that carries cargo and drives a **route** by itself: a truck, fluid truck, tractor, explorer or factory cart (the owner 2026-12-18: the factory cart is equipment in the game, but it has a slot and can drive by itself). Read only while it drives by itself, whatever its **stops**; one driven by hand or parked isn't. We read the fuel it burns, but not where it is or its cargo. The Cyber Wagon carries cargo but no vehicle path takes it, so it isn't one.
+A wheeled vehicle that carries cargo and drives a **route** by itself: a truck, fluid truck, tractor, explorer or factory cart (the owner 2026-12-18: the factory cart is equipment in the game, but it has a slot and can drive by itself). Read only while it drives by itself, whatever its **stops**; one driven by hand or parked isn't. We read the fuel it burns and its **saved place**, but not its cargo. The Cyber Wagon carries cargo but no vehicle path takes it, so it isn't one.
 _Avoid_: truck (for vehicles of every type), car (a **train**'s)
 
 **Vehicle path**:
@@ -371,7 +371,11 @@ A **vehicle**'s truck stations in order, last back to first: what the game calls
 _Avoid_: route (the way it drives), timetable (a **train**'s)
 
 **Route** (of a vehicle):
-The **vehicle paths** a vehicle drives from one **stop** to the next, last to first included: the shortest by **virtual length** over the paths whose **vehicle path type** takes it, as the game chooses. Only an exact tie leaves a leg unpredictable. Not where the vehicle is now.
+The **vehicle paths** a vehicle drives from one **stop** to the next, last to first included: the shortest by **virtual length** over the paths whose **vehicle path type** takes it, as the game chooses. Only an exact tie leaves a leg unpredictable. Not where the vehicle stands: that is its **saved place**.
+
+**Saved place** (of a vehicle):
+Where a **vehicle** stood, and which way it faced, when the game was saved (the owner 2026-12-23). Not where it is now, and no **vehicle risk** is worked out from it.
+_Avoid_: position (alone), location
 
 **Virtual length**:
 A **vehicle path**'s length with each climb counted extra, as the game measures it. A vehicle driving by itself burns 5 MJ per metre of it, and takes the way that is shortest by it.
