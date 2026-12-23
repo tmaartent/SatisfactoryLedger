@@ -23,9 +23,9 @@ import {
 } from '../design-risks/design-risk-list';
 import { storedDesignRisks } from '../design-risks/stored-design-risks';
 import { DesignRiskCount } from '../findings-summary';
-import { Stage } from '../stage/stage';
 import { Position } from '../../shared/display';
 import { Area, middleOf, risksStandingIn, toScene } from './area-model';
+import { LitInTheScene, SceneLayer } from './layers-in-the-scene';
 import { SeeIn3dChoice } from './see-in-3d';
 import { designRiskHighlights, DesignRiskHighlights, RiskPieces } from './design-risk-highlights';
 
@@ -37,9 +37,8 @@ export interface PipeRisksInTheScene {
   readonly showUnconnected: WritableSignal<boolean>;
   readonly unticked: WritableSignal<ReadonlySet<DesignRiskKind>>;
   readonly focused: WritableSignal<DesignRiskResponse | null>;
+  readonly layer: SceneLayer;
   choose(choice: PipeDesignChoice): void;
-  attach(stage: Pick<Stage, 'scene'>): void;
-  dispose(): void;
 }
 
 export type PipeDesignChoice = Pick<
@@ -55,8 +54,6 @@ export interface PipeRisksView {
   buildings: () => RiskPieces['buildings'];
   openTab: () => string | undefined;
   defining: () => boolean;
-  areaFramed: () => boolean;
-  frame: (box: THREE.Box3) => void;
 }
 
 const PipeDesignTab = 'pipe-design';
@@ -79,9 +76,8 @@ export function pipeRisksInTheScene(view: PipeRisksView): PipeRisksInTheScene {
       : [],
   );
   const highlights = new DesignRiskHighlights();
-  let framed: DesignRiskResponse | null = null;
-
-  const draw = () => {
+  const litFocused = signal<LitInTheScene | null>(null);
+  effect(() => {
     const risks = lit();
     const part = focused();
     const world = loaded(view.world);
@@ -97,15 +93,8 @@ export function pipeRisksInTheScene(view: PipeRisksView): PipeRisksInTheScene {
       }),
     );
     const bounds = highlights.focusedBounds();
-    if (!bounds) {
-      framed = null;
-      return;
-    }
-    if (!view.areaFramed() || part === framed) return;
-    untracked(() => view.frame(bounds));
-    framed = part;
-  };
-  effect(draw);
+    litFocused.set(part && bounds ? { what: part, bounds, pointerOver: [] } : null);
+  });
   const named = signal<PipeDesignChoice | null>(null);
   effect(() => {
     const choice = named();
@@ -133,10 +122,6 @@ export function pipeRisksInTheScene(view: PipeRisksView): PipeRisksInTheScene {
     unticked,
     focused,
     choose: (choice) => named.set(choice),
-    attach: (stage) => {
-      stage.scene.add(highlights.layer);
-      untracked(draw);
-    },
-    dispose: () => highlights.dispose(),
+    layer: { drawing: [highlights], lit: litFocused },
   };
 }

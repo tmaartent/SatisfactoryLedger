@@ -1,4 +1,4 @@
-import { computed, effect, linkedSignal, signal, Signal, untracked } from '@angular/core';
+import { computed, effect, signal, Signal, untracked } from '@angular/core';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -35,10 +35,11 @@ import {
   railRiskChoice,
 } from '../rails/rail-risk-choice';
 import { pickedColour } from '../route-colours';
-import { disposeGeometry, Press, ScreenPoint, Stage } from '../stage/stage';
+import { disposeGeometry } from '../stage/stage';
 import { Area, buildingBoxes, inArea, inCentimetres, middleOf, toScene } from './area-model';
 import { boxGeometry } from './box-geometry';
 import { LayerMaterials } from './layer-materials';
+import { LitInTheScene, SceneLayer } from './layers-in-the-scene';
 import { mergedPieceHit, mergedPieces } from './merged-pieces';
 import { railsInArea, trainsInArea } from './rails-in-area';
 import { curvePoints, ribbon, routeRibbon } from './ribbon';
@@ -56,13 +57,6 @@ export interface PickedRailPiece {
   buildable: { id: string; className: string | null } | null;
 }
 
-export interface RiskCard extends TrainRiskDetails, ScreenPoint {}
-
-export interface RailHit {
-  metresFromCamera: number;
-  pick(): void;
-}
-
 export interface RailsInTheScene {
   readonly key: Signal<RailKey | null>;
   readonly designReport: Signal<RailDesignRisksResponse | undefined>;
@@ -73,13 +67,8 @@ export interface RailsInTheScene {
   readonly trainsFailed: Signal<string | null>;
   readonly chosenTrainRisk: Signal<TrainRiskDetails | null>;
   readonly picked: Signal<PickedRailPiece | null>;
-  readonly card: Signal<RiskCard | null>;
-  pointAt(pointer: (Pick<Press, 'hits'> & ScreenPoint) | null): boolean;
-  hitBy(press: Pick<Press, 'hits'>): RailHit | null;
-  letGo(): void;
+  readonly layer: SceneLayer<TrainRiskDetails>;
   bounds(): THREE.Box3;
-  attach(stage: Pick<Stage, 'scene'>): void;
-  dispose(): void;
 }
 
 export interface RailsView {
@@ -89,9 +78,6 @@ export interface RailsView {
   area: () => Area;
   factoryView: () => boolean;
   openTab: () => string | undefined;
-  frame: (box: THREE.Box3) => void;
-  areaFramed: () => boolean;
-  defining: () => boolean;
   clips: THREE.Plane[];
 }
 
@@ -142,11 +128,10 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
   const drawing = new RailDrawing(view.clips);
   const pickedPiece = signal<PieceRef | null>(null);
 
-  const place = () => {
+  effect(() => {
     drawing.place(inView(), view.footprints() ?? [], middleOf(view.area()), view.factoryView());
     untracked(() => drawing.colour(looks(), signalErrors()));
-  };
-  effect(place);
+  });
   effect(() => drawing.colour(looks(), signalErrors()));
   const trainReport = computed((): TrainReport | undefined => {
     const rails = loaded(answer);
@@ -166,7 +151,7 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
     openTab: view.openTab,
   });
   const signalErrors = analysis.signalErrors(choice.showUnusedDesignRisks);
-  const lit = computed((): { source: object; risk: LitRisk } | null => {
+  const litRisk = computed((): { source: object; risk: LitRisk } | null => {
     const chosen = choice.lit();
     if (chosen?.tab === RailDesignTabKey)
       return { source: chosen.risk, risk: { ...chosen.place, routes: [] } };
@@ -187,32 +172,20 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
     const risk = choice.pickedRisk();
     return report && risk ? trainRiskDetails(report, risk) : null;
   });
-  const cardAt = linkedSignal<object | null, ScreenPoint | null>({
-    source: () => lit()?.source ?? null,
-    computation: () => null,
-  });
-  const card = computed((): RiskCard | null => {
-    const at = cardAt();
-    const chosen = choice.lit();
-    if (!at || !lit()) return null;
+  const card = computed((): TrainRiskDetails | null => {
+    if (choice.lit()?.tab !== RailDesignTabKey) return chosenTrainRisk();
     const design = chosenDesignRisk();
-    const details =
-      chosen?.tab === RailDesignTabKey
-        ? design && { ...design, sticksOut: null, trains: [] }
-        : chosenTrainRisk();
-    return details && { ...details, x: at.x, y: at.y };
+    return design && { ...design, sticksOut: null, trains: [] };
   });
-  let framed: object | null = null;
+  const lit = signal<LitInTheScene | null>(null);
   effect(() => {
-    const chosen = lit();
-    const bounds = drawing.highlight(
+    const chosen = litRisk();
+    const drawn = drawing.highlight(
       view.shapes() ?? noRails,
       chosen?.risk ?? null,
       middleOf(view.area()),
     );
-    if (!view.areaFramed()) return;
-    if (chosen && bounds && chosen.source !== framed) untracked(() => view.frame(bounds));
-    framed = bounds ? (chosen?.source ?? null) : null;
+    lit.set(chosen && drawn && { what: chosen.source, ...drawn });
   });
   return {
     designReport,
@@ -222,17 +195,6 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
     trainReport,
     trainsFailed: analysis.trainsFailed,
     chosenTrainRisk,
-    card,
-    pointAt: (pointer) => {
-      if (!pointer || !lit() || view.defining()) {
-        cardAt.set(null);
-        return false;
-      }
-      drawing.group.updateMatrixWorld(true);
-      const over = pointer.hits(drawing.litPlace()).length > 0;
-      cardAt.set(over ? { x: pointer.x, y: pointer.y } : null);
-      return over;
-    },
     key: computed(() => {
       if (inView().tracks.length === 0) return null;
       const legend = looks().legend;
@@ -255,27 +217,25 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
         })
       );
     }),
-    hitBy: (press) => {
-      if (view.defining()) return null;
-      drawing.group.updateMatrixWorld(true);
-      const hit = press
-        .hits(drawing.pressable())
-        .find((hit) => view.clips.every((plane) => plane.distanceToPoint(hit.point) >= 0));
-      const piece = hit && pieceHit(hit);
-      return piece ? { metresFromCamera: hit.distance, pick: () => pickedPiece.set(piece) } : null;
-    },
-    letGo: () => pickedPiece.set(null),
     bounds: () => {
       const middle = middleOf(view.area());
       return new THREE.Box3().setFromPoints(
         inView().tracks.flatMap((track) => pointsOf(track, middle)),
       );
     },
-    attach: (stage) => {
-      stage.scene.add(drawing.group);
-      untracked(place);
+    layer: {
+      drawing: [drawing],
+      pieces: {
+        pressable: () => drawing.pressable(),
+        pickAt: (hit) => {
+          const piece = pieceHit(hit);
+          return piece && (() => pickedPiece.set(piece));
+        },
+        letGo: () => pickedPiece.set(null),
+      },
+      lit,
+      card,
     },
-    dispose: () => drawing.dispose(),
   };
 }
 
@@ -385,7 +345,7 @@ class RailDrawing {
     rails: MapRails,
     risk: LitRisk | null,
     middle: { x: number; y: number },
-  ): THREE.Box3 | null {
+  ): Pick<LitInTheScene, 'bounds' | 'pointerOver'> | null {
     this.lit.traverse(disposeGeometry);
     this.lit.traverse((object) => {
       if (object instanceof THREE.Sprite) {
@@ -428,7 +388,10 @@ class RailDrawing {
     if (risk.standing) this.standingTrain(rails, risk.standing, middle);
     if (this.lit.children.length === 0) return null;
     this.lit.updateMatrixWorld(true);
-    const bounds = new THREE.Box3().setFromObject(this.lit);
+    const place = {
+      bounds: new THREE.Box3().setFromObject(this.lit),
+      pointerOver: this.lit.children.filter((object) => object instanceof THREE.Mesh),
+    };
     const byId = new Map(rails.tracks.map((track) => [track.id, track]));
     for (const route of risk.routes) {
       const onRoute = route.tracks.flatMap((id) => byId.get(id) ?? []);
@@ -443,7 +406,7 @@ class RailDrawing {
       });
       this.lit.add(mesh);
     }
-    return bounds;
+    return place;
   }
 
   private standingTrain(
@@ -573,12 +536,6 @@ class RailDrawing {
     const mesh = mergedPieces(ids.map(geometryOf), this.shaded(colour), { tracks: ids });
     mesh.name = name;
     this.tracks.add(mesh);
-  }
-
-  litPlace(): THREE.Object3D[] {
-    return this.lit.children.filter(
-      (object) => object instanceof THREE.Mesh && object.name !== 'train-route',
-    );
   }
 
   pressable(): THREE.Object3D[] {

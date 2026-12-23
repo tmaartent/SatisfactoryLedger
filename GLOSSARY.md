@@ -741,3 +741,6 @@ _Avoid_: scene for the stage (the scene is three.js's, inside it); canvas
 **Press**:
 A pointer pressed and let go on a 3D view within 4 pixels of where it was pressed: a click with a mouse, a tap with a finger. Moved further, it turns the view instead. The UI says *click* or *tap*, as the player does it.
 _Avoid_: tap in code and docs (a **Tap** is a consumer on a line)
+
+**Layer** (3D view):
+What an area's 3D view draws beside its buildings and belts, one per subject: the rails, the vehicle paths, the pipe risks. Each says what can be pressed, what is lit and what its card tells; the buildings and belts are not a layer (step 2026-12-23 one layer module).

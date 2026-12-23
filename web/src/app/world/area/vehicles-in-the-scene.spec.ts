@@ -8,6 +8,7 @@ import { MapVehiclePath } from '../../api/models/map-vehicle-path';
 import { VehicleResponse } from '../../api/models/vehicle-response';
 import { VehiclesResponse } from '../../api/models/vehicles-response';
 import { Area } from './area-model';
+import { oneLayerInTheScene } from './one-layer-in-the-scene.testing';
 import { vehiclesInTheScene } from './vehicles-in-the-scene';
 
 const path = (
@@ -45,9 +46,7 @@ function inScene(
   options: {
     paths?: MapVehiclePath[];
     factoryView?: boolean;
-    defining?: boolean;
     fleet?: VehiclesResponse;
-    areaFramed?: boolean;
   } = {},
 ) {
   const api = {
@@ -58,29 +57,23 @@ function inScene(
   };
   TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
   const clips = [new THREE.Plane(new THREE.Vector3(0, -1, 0), Infinity)];
-  const defining = signal(options.defining ?? false);
-  const frame = vi.fn<(box: THREE.Box3) => void>();
   const vehicles = TestBed.runInInjectionContext(() =>
     vehiclesInTheScene({
       snapshot: () => ({ id: 'a snapshot' }),
       shapes: signal({ vehiclePaths: options.paths ?? aRoad, truckStations: [] }),
       area: signal(anArea),
       factoryView: signal(options.factoryView ?? false),
-      defining,
       clips,
       itemName: (item) => `name of ${item}`,
-      frame,
-      areaFramed: signal(options.areaFramed ?? true),
     }),
   );
-  const scene = new THREE.Scene();
-  vehicles.attach({ scene });
+  const { scene, press, framed } = oneLayerInTheScene(vehicles.layer);
   TestBed.tick();
   const settled = async () => {
     await TestBed.inject(ApplicationRef).whenStable();
     TestBed.tick();
   };
-  return { vehicles, scene, clips, defining, frame, settled };
+  return { vehicles, scene, clips, press, framed, settled };
 }
 
 const meshes = (scene: THREE.Object3D, name: string): THREE.Mesh[] => {
@@ -108,14 +101,12 @@ describe('the vehicle paths in an area', () => {
     expect(box.max.x).toBeCloseTo(400 - 95);
     expect(box.min.y).toBeCloseTo(10, 0);
   });
-});
 
-const pressFromAbove = (x: number, z = 0) => ({
-  hits: (among: readonly THREE.Object3D[]) =>
-    new THREE.Raycaster(new THREE.Vector3(x, 100, z), new THREE.Vector3(0, -1, 0)).intersectObjects(
-      [...among],
-      false,
-    ),
+  it('says how far the drawn paths reach, so an area with nothing else can be framed', () => {
+    const { vehicles } = inScene();
+    expect(vehicles.bounds().min.x).toBeCloseTo(0 - 95);
+    expect(vehicles.bounds().max.x).toBeCloseTo(400 - 95);
+  });
 });
 
 const marked = [
@@ -139,12 +130,16 @@ describe('the marks on the vehicle paths in an area', () => {
   });
 
   it('draws a legacy path and an unused one dashed, leaving gaps a press goes through', () => {
-    const { vehicles } = inScene({ paths: marked });
-    expect(vehicles.hitBy(pressFromAbove(sceneX(62)))).not.toBeNull();
-    expect(vehicles.hitBy(pressFromAbove(sceneX(65)))).toBeNull();
-    expect(vehicles.hitBy(pressFromAbove(sceneX(102)))).not.toBeNull();
-    expect(vehicles.hitBy(pressFromAbove(sceneX(105)))).toBeNull();
-    expect(vehicles.hitBy(pressFromAbove(sceneX(25)))).not.toBeNull();
+    const { vehicles, press } = inScene({ paths: marked });
+    const pickedAt = (metres: number) => {
+      press(sceneX(metres));
+      return vehicles.picked()?.id;
+    };
+    expect(pickedAt(62)).toBe('legacy');
+    expect(pickedAt(65)).toBeUndefined();
+    expect(pickedAt(102)).toBe('half built');
+    expect(pickedAt(105)).toBeUndefined();
+    expect(pickedAt(25)).toBe('plain');
   });
 
   it('keeps every path of one look in one mesh, so a large world stays a few meshes', () => {
@@ -183,8 +178,8 @@ describe("the vehicle paths in a factory's 3D view", () => {
 
 describe('pressing a vehicle path', () => {
   it('shows the path in the Info panel, as on the map', () => {
-    const { vehicles } = inScene({ paths: marked });
-    vehicles.hitBy(pressFromAbove(sceneX(70)))!.pick();
+    const { vehicles, press } = inScene({ paths: marked });
+    press(sceneX(70));
     expect(vehicles.picked()).toEqual({
       id: 'legacy',
       type: 'Universal vehicle path',
@@ -194,13 +189,13 @@ describe('pressing a vehicle path', () => {
         'Average length: 40.0 m',
       ],
     });
-    vehicles.letGo();
+    press(sceneX(70), 30);
     expect(vehicles.picked()).toBeNull();
   });
 
   it('lights the pressed path in yellow on top of the others, as on the map, until let go', () => {
-    const { vehicles, scene } = inScene();
-    vehicles.hitBy(pressFromAbove(sceneX(25)))?.pick();
+    const { press, scene } = inScene();
+    press(sceneX(25));
     TestBed.tick();
 
     const [lit] = meshes(scene, 'picked-vehicle-path');
@@ -211,30 +206,9 @@ describe('pressing a vehicle path', () => {
       lit.material instanceof THREE.MeshBasicMaterial && lit.material.color.getHexString(),
     ).toBe('ffffff');
 
-    vehicles.letGo();
+    press(sceneX(25), 30);
     TestBed.tick();
     expect(meshes(scene, 'picked-vehicle-path')).toHaveLength(0);
-  });
-
-  it('says how far the path lies, so the page can tell it from a building in front', () => {
-    const { vehicles } = inScene();
-    expect(vehicles.hitBy(pressFromAbove(sceneX(25)))!.metresFromCamera).toBeCloseTo(
-      100 - 10 - 0.08,
-    );
-  });
-
-  it('hits nothing beside the paths, or where the clip planes cut them away', () => {
-    const { vehicles, clips } = inScene();
-    expect(vehicles.hitBy(pressFromAbove(sceneX(25), 30))).toBeNull();
-    clips[0].constant = 5;
-    expect(vehicles.hitBy(pressFromAbove(sceneX(25)))).toBeNull();
-  });
-
-  it('lets a press through to the machines while a factory is being defined', () => {
-    const { vehicles, defining } = inScene({ defining: true });
-    expect(vehicles.hitBy(pressFromAbove(sceneX(25)))).toBeNull();
-    defining.set(false);
-    expect(vehicles.hitBy(pressFromAbove(sceneX(25)))).not.toBeNull();
   });
 });
 
@@ -343,28 +317,16 @@ describe("choosing a vehicle in an area's 3D view", () => {
     expect(box.max.x).toBeCloseTo(sceneX(400), 0);
   });
 
-  it('frames the route once it is chosen', async () => {
-    const { vehicles, frame, settled } = inScene({ fleet: aFleet });
+  it('frames the route along the paths drawn in the area', async () => {
+    const { vehicles, framed, settled } = inScene({ fleet: aFleet });
     await settled();
 
     vehicles.chosen.set('id of drives past the edge');
     TestBed.tick();
-    TestBed.tick();
 
-    expect(frame).toHaveBeenCalledOnce();
-    const [box] = frame.mock.calls[0];
-    expect(box.min.x).toBeCloseTo(sceneX(150), 0);
-    expect(box.max.x).toBeCloseTo(sceneX(400), 0);
-  });
-
-  it("doesn't frame the route before the area itself is framed", async () => {
-    const { vehicles, frame, settled } = inScene({ fleet: aFleet, areaFramed: false });
-    await settled();
-
-    vehicles.chosen.set('id of drives here');
-    TestBed.tick();
-
-    expect(frame).not.toHaveBeenCalled();
+    expect(framed).toHaveLength(1);
+    expect(framed[0].min.x).toBeCloseTo(sceneX(150), 0);
+    expect(framed[0].max.x).toBeCloseTo(sceneX(400), 0);
   });
 
   it('shows the chosen vehicles details, as on the map', async () => {
@@ -404,12 +366,12 @@ describe("choosing a vehicle in an area's 3D view", () => {
   });
 
   it('leaves the route out of what a press hits, so a press still picks the path under it', async () => {
-    const { vehicles, settled } = inScene({ fleet: aFleet });
+    const { vehicles, press, settled } = inScene({ fleet: aFleet });
     await settled();
     vehicles.chosen.set('id of drives here');
     TestBed.tick();
 
-    vehicles.hitBy(pressFromAbove(sceneX(25)))!.pick();
+    press(sceneX(25));
 
     expect(vehicles.picked()?.id).toBe('here');
   });
