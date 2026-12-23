@@ -85,7 +85,7 @@ public static class VehicleRiskKinds
                 .OrderBy(alike => alike.Key)
                 .Select(alike => $"Not checked at {NamesOf([.. alike])}: {textOf(alike.Key)}"),
         ];
-        return reasons.Length > 0 ? string.Join(' ', reasons) : null;
+        return reasons.Length > 0 ? string.Join('\n', reasons) : null;
     }
 
     private static string WhyTheNeedIsUnknown(FuelNeedUnknown why) => why switch
