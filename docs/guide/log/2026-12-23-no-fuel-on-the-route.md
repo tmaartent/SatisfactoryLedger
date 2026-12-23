@@ -9,6 +9,7 @@ Ticket #421 of spec #403, rule BR-A30. The Vehicles tab now says which vehicles 
 - **The analysis service is told which stops can refuel**: `CanRefuel` on each truck station of the vehicle path document. The stored `vehicles` result goes to version 5.
 - **An older snapshot** doesn't know the slot of a truck station without a belt or pipe. A vehicle that stops there is *not checked*, unless another of its stops can refuel it, and the tab says how many were skipped.
 - **The tests:** the cases are built in the test, and the page test walks through f1's risk on the recorded Truck Test World.
+- **The route outline on the map** (asked 2026-12-23, `vehicle-path-layer.ts`): all outlines are drawn before the paths, because the round end of one path's outline covered the end of the path before it. A chosen risk of one vehicle has a solid outline; only a risk of several vehicles is dashed, in their colours.
 
 **Four vehicles of the Truck Test World have the risk:** E1's wrong truck, f1, B3's passing truck and B7's fluid truck. None of their truck stations has fuel in its slot or a belt on its fuel input. BR-A30 said the kind has no item there; it now names these four. The working routes (IO, E1, R1, R2) don't have it.
 

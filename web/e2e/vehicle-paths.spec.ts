@@ -366,7 +366,7 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(chosenVehicleRisk(page).locator('.risk-vehicles li')).toHaveCount(1);
     await expect(page.locator('path.picked-risk-place')).toHaveCount(1);
     await expect(routeOutline(page)).toHaveCount(1);
-    await expect(routeOutline(page)).toHaveClass(/dashed/);
+    await expect(routeOutline(page)).not.toHaveClass(/dashed/);
     await mapStoppedMoving(page);
     await expect(page.locator('path.picked-risk-place')).toBeInViewport();
     await chosenVehicleRisk(page).scrollIntoViewIfNeeded();
@@ -375,7 +375,6 @@ test.describe('the vehicle path layer on the world map', () => {
     await chosenVehicleRisk(page).getByRole('button', { name: 'Clear' }).click();
     await expect(chosenVehicleRisk(page)).toHaveCount(0);
     await expect(page.locator('path.picked-risk-place')).toHaveCount(0);
-    await expect(routeOutline(page)).not.toHaveClass(/dashed/);
 
     const b1Loop2 = fleet.findIndex((vehicle) => vehicle.name === 'B1 WRONG LOOP 2');
     const lockedWithIt = fleet.find(

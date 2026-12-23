@@ -94,11 +94,11 @@ export class VehiclePathLayer {
       return;
     }
     const routes = atRisk.length === 0 && chosen ? [chosen] : atRisk;
-    for (const path of paths) {
-      const alongIt = routes.filter((route) => route.paths.has(path.id));
-      this.drawRouteOutlines(path, alongIt, atRisk.length > 0);
-      this.drawPath(path, looks, routes.length === 0 || alongIt.length > 0);
-    }
+    const routesAlong = (path: MapVehiclePath) =>
+      routes.filter((route) => route.paths.has(path.id));
+    for (const path of paths) this.drawRouteOutlines(path, routesAlong(path), atRisk.length > 1);
+    for (const path of paths)
+      this.drawPath(path, looks, routes.length === 0 || routesAlong(path).length > 0);
     for (const station of stations) this.drawStation(station, looks);
     if (chosen) this.drawRouteStops(chosen, stations);
     this.routeOutlines.addTo(this.map);
