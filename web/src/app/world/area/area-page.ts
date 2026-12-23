@@ -56,7 +56,7 @@ import { ScreenPoint, Stage } from '../stage/stage';
 import { PipeDesignTab } from '../design-risks/pipe-design-tab';
 import { railDesign } from '../rails/rail-design';
 import { DesignRisksTab } from '../risks/design-risks-tab';
-import { RailRiskDetails } from '../rails/rail-risk-details';
+import { RiskDetails } from '../risks/risk-details';
 import { TrainsTab } from '../rails/trains-tab';
 import { DesignRiskCount } from '../findings-summary';
 import { SidebarTab } from '../../sidebar/sidebar-tab';
@@ -95,7 +95,7 @@ const factoryViewMarginCentimetres = 1500;
     MatSliderModule,
     PipeDesignTab,
     DesignRisksTab,
-    RailRiskDetails,
+    RiskDetails,
     TrainsTab,
     SidebarTab,
     VehiclePathInfo,

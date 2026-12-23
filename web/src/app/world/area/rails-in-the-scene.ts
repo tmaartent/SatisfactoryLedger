@@ -42,6 +42,7 @@ import { LayerMaterials } from './layer-materials';
 import { LitInTheScene, SceneLayer } from './layers-in-the-scene';
 import { mergedPieceHit, mergedPieces } from './merged-pieces';
 import { railsInArea, trainsInArea } from './rails-in-area';
+import { litMesh, litRibbon, litRing } from './lit-meshes';
 import { curvePoints, ribbon, routeRibbon } from './ribbon';
 
 export interface RailKey {
@@ -94,12 +95,7 @@ const StationHeight = 3;
 const PlatformHeight = 2;
 const SlabDepth = 7;
 const SlabLift = 0.3;
-const PickedRiskRenderOrder = 10;
-const PickedTrackWidth = 4.5;
-const PickedTrackLift = 0.3;
 const PickedSignalRadius = 1.2;
-const PickedRingRadius = 6;
-const PickedRingLift = 0.5;
 const CarWidth = 2.8;
 const CarLift = 1.6;
 const CarRenderOrder = 12;
@@ -326,11 +322,6 @@ class RailDrawing {
   private readonly tracks = Object.assign(new THREE.Group(), { name: 'tracks' });
   private readonly pieces = Object.assign(new THREE.Group(), { name: 'rail-pieces' });
   private readonly lit = Object.assign(new THREE.Group(), { name: 'picked-rail-risk' });
-  private readonly litMaterial = new THREE.MeshBasicMaterial({
-    color: pickedColour,
-    side: THREE.DoubleSide,
-    depthTest: false,
-  });
   private readonly materials: LayerMaterials;
   private ribbons = new Map<string, { track: THREE.BufferGeometry; mark: THREE.BufferGeometry }>();
   private markers: THREE.Mesh[] = [];
@@ -357,10 +348,9 @@ class RailDrawing {
     if (!risk) return null;
     const at = (position: TrackPosition) =>
       new THREE.Vector3(...toScene(inCentimetres(position), middle));
-    const lit = (name: string, geometry: THREE.BufferGeometry, userData = {}) => {
-      const mesh = new THREE.Mesh(geometry, this.litMaterial);
-      Object.assign(mesh, { name, userData, renderOrder: PickedRiskRenderOrder });
-      this.lit.add(mesh);
+    const yellow = this.materials.onTopIn(pickedColour);
+    const lit = (name: string, mesh: THREE.Mesh, userData = {}) => {
+      this.lit.add(Object.assign(mesh, { name, userData }));
       return mesh;
     };
     const picked = new Set(risk.tracks);
@@ -368,8 +358,9 @@ class RailDrawing {
     if (tracks.length > 0)
       lit(
         'picked-risk',
-        mergeGeometries(
-          tracks.map((track) => ribbon(pointsOf(track, middle), PickedTrackWidth, PickedTrackLift)),
+        litRibbon(
+          tracks.map((track) => pointsOf(track, middle)),
+          yellow,
         ),
         { tracks: tracks.map((track) => track.id) },
       );
@@ -377,14 +368,17 @@ class RailDrawing {
     for (const signal of rails.signals.filter((signal) => signals.has(signal.id)))
       lit(
         'picked-signal',
-        new THREE.SphereGeometry(PickedSignalRadius, 12, 8).translate(0, SignalPostHeight + 0.5, 0),
+        litMesh(
+          new THREE.SphereGeometry(PickedSignalRadius, 12, 8).translate(
+            0,
+            SignalPostHeight + 0.5,
+            0,
+          ),
+          yellow,
+        ),
         { signal },
       ).position.copy(footOf(signal, at));
-    if (risk.position)
-      lit(
-        'picked-risk-place',
-        new THREE.TorusGeometry(PickedRingRadius, 0.4, 8, 32).rotateX(Math.PI / 2),
-      ).position.copy(at(risk.position).add(new THREE.Vector3(0, PickedRingLift, 0)));
+    if (risk.position) lit('picked-risk-place', litRing(at(risk.position), yellow));
     if (risk.standing) this.standingTrain(rails, risk.standing, middle);
     if (this.lit.children.length === 0) return null;
     this.lit.updateMatrixWorld(true);
@@ -549,7 +543,6 @@ class RailDrawing {
   dispose(): void {
     this.clear();
     this.lit.traverse(disposeGeometry);
-    this.litMaterial.dispose();
     this.materials.dispose();
   }
 

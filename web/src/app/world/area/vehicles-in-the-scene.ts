@@ -14,6 +14,7 @@ import { disposeGeometry } from '../stage/stage';
 import { Area, curveInArea, middleOf } from './area-model';
 import { LayerMaterials } from './layer-materials';
 import { LitInTheScene, SceneLayer } from './layers-in-the-scene';
+import { litRibbon } from './lit-meshes';
 import { mergedPieceHit, mergedPieces } from './merged-pieces';
 import { curveInCentimetres } from './rails-in-area';
 import { curvePoints, dashedRibbon, ribbon, routeRibbon } from './ribbon';
@@ -40,9 +41,6 @@ export interface VehiclesView {
 
 const PathWidth = 3.5;
 const PathLift = 0.08;
-const PickedPathWidth = 4.5;
-const PickedPathLift = 0.3;
-const PickedPathRenderOrder = 10;
 const Dashes = { dash: 4, gap: 3 };
 
 export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
@@ -119,15 +117,11 @@ class PathDrawing {
   highlight(path: MapVehiclePath | undefined, middle: { x: number; y: number }): void {
     empty(this.picked);
     if (!path) return;
-    const mesh = new THREE.Mesh(
-      ribbon(curvePoints(path.curve, middle), PickedPathWidth, PickedPathLift),
+    const mesh = litRibbon(
+      [curvePoints(path.curve, middle)],
       this.materials.onTopIn(pickedPathColour),
     );
-    Object.assign(mesh, {
-      name: 'picked-vehicle-path',
-      renderOrder: PickedPathRenderOrder,
-      userData: { path: path.id },
-    });
+    Object.assign(mesh, { name: 'picked-vehicle-path', userData: { path: path.id } });
     this.picked.add(mesh);
   }
 

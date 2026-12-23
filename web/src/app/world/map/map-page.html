@@ -419,12 +419,7 @@
           >
             @if (vehicles.design.details(); as chosen) {
               <section class="chosen-risk" aria-label="Chosen vehicle path design risk">
-                <p class="muted">{{ chosen.order }}</p>
-                <h3>{{ chosen.title }}</h3>
-                <p>{{ chosen.summary }}</p>
-                <p>
-                  <strong>{{ chosen.place }}</strong>
-                </p>
+                <app-risk-details [details]="chosen" />
                 <button mat-button type="button" (click)="vehicles.design.picked.set(null)">
                   Clear
                 </button>

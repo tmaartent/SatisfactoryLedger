@@ -99,7 +99,7 @@
         [style.width.px]="card.width"
         [style.top.px]="card.top"
       >
-        <app-rail-risk-details [details]="card.details" />
+        <app-risk-details [details]="card.details" />
       </section>
     }
     @if (dragBox(); as box) {
@@ -483,7 +483,7 @@
         >
           @if (rails.chosenTrainRisk(); as chosen) {
             <section class="chosen-rail-risk" aria-label="Chosen train risk">
-              <app-rail-risk-details [details]="chosen" />
+              <app-risk-details [details]="chosen" />
               <button mat-button type="button" (click)="rails.choice.pickedRisk.set(null)">
                 Clear
               </button>
@@ -530,7 +530,7 @@
         >
           @if (rails.chosenDesignRisk(); as chosen) {
             <section class="chosen-rail-risk" aria-label="Chosen rail design risk">
-              <app-rail-risk-details [details]="chosen" />
+              <app-risk-details [details]="chosen" />
               <button mat-button type="button" (click)="rails.choice.pickedDesignRisk.set(null)">
                 Clear
               </button>
