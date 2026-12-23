@@ -66,6 +66,7 @@ const unreachable: VehicleRiskResponse = {
   waits: [],
   docking: [],
   heldUp: [],
+  fuelStop: null,
 };
 
 const looseBelt: MapConveyor = {

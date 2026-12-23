@@ -628,6 +628,7 @@ const vehicleRisk = (marks: Partial<VehicleRiskResponse>): VehicleRiskResponse =
   waits: [],
   docking: [],
   heldUp: [],
+  fuelStop: null,
   ...marks,
 });
 
@@ -776,6 +777,28 @@ describe("the vehicle risks in an area's 3D view", () => {
     const around = framed.at(-1)!;
     expect(around.containsPoint(new THREE.Vector3(sceneX(25), 10.5, 0))).toBe(true);
     expect(around.max.x).toBeLessThan(sceneX(50));
+  });
+
+  it("rings a fuel stop that can't keep up and draws the routes of the vehicles that refuel there", async () => {
+    const tooLittle = vehicleRisk({
+      kind: 'fuelStopCantKeepUp',
+      vehicles: ['id of first', 'id of second'],
+      sitsAt: 'Ore in',
+      fuelStop: { fuel: 'Coal', neededPerMinute: 52, couldBringPerMinute: 45, shares: [] },
+    });
+    const refuelling = { risks: [tooLittle], riskCount: 1 };
+    const fleet = {
+      ...fleetAtRisk,
+      vehicles: [
+        vehicle('first', [['here']], refuelling),
+        vehicle('second', [['over the edge']], refuelling),
+      ],
+    };
+    const { scene, choose, routes } = await withRisks({ fleet });
+    choose('first', tooLittle);
+
+    expect(meshes(scene, 'picked-risk-place')).toHaveLength(1);
+    expect(routes()).toEqual({ first: ['here'], second: ['over the edge'] });
   });
 
   const pointers = [
