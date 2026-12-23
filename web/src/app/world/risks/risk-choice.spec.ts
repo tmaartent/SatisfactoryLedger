@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { SeeIn3dLink } from '../area/see-in-3d';
 import { DesignRisk, Risk } from './design-listing';
-import { riskChoice } from './risk-choice';
+import { designRiskChoice, riskChoice } from './risk-choice';
 
 const pathRisk = (sitsAt: string, unused = false): DesignRisk => ({
   kind: 'narrowPath',
@@ -198,5 +198,33 @@ describe('the risk choice of any family', () => {
       expect(choice.chosen()).toBeNull();
       expect(choice.pickedRisk()).toBeNull();
     });
+  });
+});
+
+describe('the choice of a design risk by itself', () => {
+  const steep: DesignRisk = { ...pathRisk('hill'), kind: 'steepPath' };
+  const roads = { risks: [bend, abandoned, steep] };
+
+  it('shows the listed risks of the ticked kinds', () => {
+    const choice = designRiskChoice(() => roads);
+    expect(choice.shown()).toEqual([bend, steep]);
+
+    choice.unticked.set(new Set(['narrowPath']));
+    expect(choice.shown()).toEqual([steep]);
+
+    choice.unticked.set(new Set());
+    choice.showUnused.set(true);
+    expect(choice.shown()).toEqual([bend, abandoned, steep]);
+  });
+
+  it('lets go of the picked risk when its kind is unticked, and keeps it when another kind is', () => {
+    const choice = designRiskChoice(() => roads);
+    choice.picked.set(bend);
+
+    choice.unticked.set(new Set(['steepPath']));
+    expect(choice.picked()).toBe(bend);
+
+    choice.unticked.set(new Set(['steepPath', 'narrowPath']));
+    expect(choice.picked()).toBeNull();
   });
 });

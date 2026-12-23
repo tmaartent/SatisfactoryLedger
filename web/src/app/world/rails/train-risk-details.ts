@@ -3,8 +3,9 @@ import { TrainRiskKind } from '../../api/models/train-risk-kind';
 import { TrainRiskOrder } from '../../api/models/train-risk-order';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { TrainRiskSite } from '../../api/models/train-risk-site';
-import { place } from './place';
+import { place } from '../risks/place';
 import { RiskKind, kindOf } from '../risks/risk-kind';
+import { onNoTrack } from './rail-design';
 import { sticksOutText } from './standing-train';
 import { routeColours } from '../route-colours';
 import { trainName } from './train-name';
@@ -24,7 +25,7 @@ const orderTitles: Record<TrainRiskOrder, string> = {
 };
 
 export function trainRiskPlace(risk: TrainRiskResponse): string {
-  return place(siteTitles[risk.site], risk.position);
+  return place(siteTitles[risk.site], risk.position, onNoTrack);
 }
 
 export interface TrainRiskTrain {

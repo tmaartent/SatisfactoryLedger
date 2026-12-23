@@ -45,6 +45,7 @@ import { PipeDesignTab } from '../design-risks/pipe-design-tab';
 import { markerColours } from '../rails/rail-layer';
 import { railsOnTheMap } from '../rails/rails-on-the-map';
 import { trackKeyColours } from '../rails/track-looks';
+import { pathDesign } from '../vehicles/path-design';
 import { truckStationLines } from '../vehicles/vehicle-path-facts';
 import { vehiclesOnTheMap } from '../vehicles/vehicles-on-the-map';
 import { VehiclesTab } from '../vehicles/vehicles-tab';
@@ -178,6 +179,7 @@ export class MapPage {
   protected readonly vehicles = vehiclesOnTheMap(
     () => this.snapshotParams(),
     () => loaded(this.world),
+    () => this.openTab(),
     (item) => this.names.item(item),
     (bounds, margin, maxZoom) => this.fitVisible(bounds, margin, maxZoom),
   );
@@ -278,6 +280,7 @@ export class MapPage {
   protected readonly problem = problemMessage;
   protected readonly loaded = loaded;
   protected readonly railDesign = railDesign;
+  protected readonly pathDesign = pathDesign;
 
   private readonly container = viewChild.required<ElementRef<HTMLElement>>('map');
   private readonly seen = seenPart(() => this.container().nativeElement);

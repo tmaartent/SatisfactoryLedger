@@ -19,10 +19,23 @@ export class DesignRisksTab<R extends DesignRisk, Order extends string> {
   readonly seeIn3d = input<SeeIn3dLink | null>(null);
 
   readonly showUnused = model(false);
+  readonly unticked = model<ReadonlySet<R['kind']> | null>(null);
 
   protected readonly listing = computed(() =>
     designListing(this.family(), this.report(), this.showUnused()),
   );
+
+  protected pick(risk: R): void {
+    const unticked = this.unticked();
+    if (unticked?.has(risk.kind)) this.toggle(risk.kind, unticked);
+    this.picked.set(this.picked() === risk ? null : risk);
+  }
+
+  protected toggle(kind: R['kind'], unticked: ReadonlySet<R['kind']>): void {
+    const next = new Set(unticked);
+    if (!next.delete(kind)) next.add(kind);
+    this.unticked.set(next);
+  }
 
   protected colourOf(kind: R['kind']): string {
     return this.family().colours[kind];

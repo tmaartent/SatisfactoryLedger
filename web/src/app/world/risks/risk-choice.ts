@@ -82,7 +82,7 @@ export function riskChoice<
   view: RiskChoiceView<DesignTab, Design, Tab, UnderOne, Place>,
 ): RiskChoice<DesignTab, Design, Tab, UnderOne, Place> {
   const { design, underOne } = view;
-  const { showUnused, picked: pickedDesignRisk } = listedDesignRisk(design.report);
+  const { showUnused, picked: pickedDesignRisk } = designRiskChoice(design.report);
   const chosen = signal<string | null>(null);
   const pickedRisk = linkedSignal<string | null, UnderOne | null>({
     source: chosen,
@@ -141,28 +141,37 @@ export function riskChoice<
   };
 }
 
-function listedDesignRisk<R extends DesignRisk>(
+export interface DesignRiskChoice<R extends DesignRisk> {
+  readonly showUnused: WritableSignal<boolean>;
+  readonly unticked: WritableSignal<ReadonlySet<R['kind']>>;
+  readonly shown: Signal<readonly R[]>;
+  readonly picked: WritableSignal<R | null>;
+}
+
+export function designRiskChoice<R extends DesignRisk>(
   report: () => Risks<R> | undefined,
-): { showUnused: WritableSignal<boolean>; picked: WritableSignal<R | null> } {
+): DesignRiskChoice<R> {
   const showUnused = signal(false);
+  const unticked = signal<ReadonlySet<R['kind']>>(new Set());
+  const filter = computed(() => ({ showUnused: showUnused(), unticked: unticked() }));
   const listing = computed(() => {
-    const shown = report();
-    const unused = showUnused();
+    const [listedIn, wanted] = [report(), filter()];
+    const listed = listedIn ? listedRisks(listedIn, wanted.showUnused) : [];
     return {
-      report: shown,
-      showUnused: unused,
-      listed: shown ? listedRisks(shown, unused) : [],
+      report: listedIn,
+      filter: wanted,
+      shown: listed.filter((risk) => !wanted.unticked.has(risk.kind)),
     };
   });
   const picked = linkedSignal<ReturnType<typeof listing>, R | null>({
     source: listing,
-    computation: (listing, previous) =>
+    computation: ({ report, filter, shown }, previous) =>
       previous?.value &&
-      previous.source.report === listing.report &&
-      previous.source.showUnused !== listing.showUnused &&
-      listing.listed.includes(previous.value)
+      previous.source.report === report &&
+      previous.source.filter !== filter &&
+      shown.includes(previous.value)
         ? previous.value
         : null,
   });
-  return { showUnused, picked };
+  return { showUnused, unticked, shown: computed(() => listing().shown), picked };
 }

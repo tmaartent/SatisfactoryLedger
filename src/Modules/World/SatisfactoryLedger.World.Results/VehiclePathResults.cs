@@ -1,4 +1,6 @@
+using SatisfactoryLedger.World.Contracts.Risks;
 using SatisfactoryLedger.World.Domain;
+using SatisfactoryLedger.World.Domain.Risks;
 using SatisfactoryLedger.World.Domain.VehiclePaths;
 
 using Wire = SatisfactoryLedger.World.Contracts.VehiclePaths;
@@ -16,16 +18,36 @@ public static class VehiclePathResults
             ArgumentNullException.ThrowIfNull(document);
             if (document.Layout is not { } layoutDocument)
             {
-                return new Wire.VehiclePathsResult(Wire.VehiclePathsResult.CurrentVersion, HoldsVehiclePaths: false, []);
+                return new Wire.VehiclePathsResult(
+                    Wire.VehiclePathsResult.CurrentVersion,
+                    HoldsVehiclePaths: false,
+                    [],
+                    ReportDocumentOf(VehiclePathDesignRiskKinds.Ranking.NotChecked<VehiclePathDesignRisk>(VehiclePathDesignRiskKinds.NotCheckedWithoutVehiclePaths)));
             }
 
             VehiclePathLayout layout = DocumentToVehiclePathLayout.LayoutOf(layoutDocument);
             return new Wire.VehiclePathsResult(
                 Wire.VehiclePathsResult.CurrentVersion,
                 HoldsVehiclePaths: true,
-                [.. layout.Vehicles.Select(vehicle => ResultOf(layout, vehicle))]);
+                [.. layout.Vehicles.Select(vehicle => ResultOf(layout, vehicle))],
+                ReportDocumentOf(VehiclePathDesignRisks.Find(layout)));
         }
     }
+
+    private static RiskReportResult<Wire.VehiclePathDesignRiskKind, Wire.VehiclePathDesignRiskOrder, Wire.VehiclePathDesignRiskResult> ReportDocumentOf(
+        RiskReport<VehiclePathDesignRiskKind, VehiclePathDesignRisk> report) =>
+        RiskReports.DocumentOf<VehiclePathDesignRiskKind, VehiclePathDesignRiskOrder, VehiclePathDesignRisk, Wire.VehiclePathDesignRiskKind, Wire.VehiclePathDesignRiskOrder, Wire.VehiclePathDesignRiskResult>(
+            report, VehiclePathDesignRiskKinds.Of, RiskOf);
+
+    private static Wire.VehiclePathDesignRiskResult RiskOf(VehiclePathDesignRisk risk) => new(
+        risk.Kind.As<Wire.VehiclePathDesignRiskKind>(),
+        risk.SitsAt.Id,
+        [.. risk.Paths.Select(path => path.Id)],
+        risk.Place is { } place ? RailShapes.Answered(place) : null,
+        [.. risk.Numbers.Select(PipeResults.NumberOf)],
+        risk.Unused,
+        risk.Station,
+        risk.Way?.As<Wire.DeadEndWay>());
 
     private static Wire.VehicleResult ResultOf(VehiclePathLayout layout, Vehicle vehicle)
     {

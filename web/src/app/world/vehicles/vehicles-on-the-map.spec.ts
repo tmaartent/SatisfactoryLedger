@@ -4,9 +4,12 @@ import { TestBed } from '@angular/core/testing';
 import * as L from 'leaflet';
 
 import { Api } from '../../api/api';
+import { getVehiclePathDesignRisks } from '../../api/fn/world/get-vehicle-path-design-risks';
 import { getVehicles } from '../../api/fn/world/get-vehicles';
 import { MapTruckStation } from '../../api/models/map-truck-station';
 import { MapVehiclePath } from '../../api/models/map-vehicle-path';
+import { VehiclePathDesignRiskResponse } from '../../api/models/vehicle-path-design-risk-response';
+import { VehiclePathDesignRisksResponse } from '../../api/models/vehicle-path-design-risks-response';
 import { VehicleResponse } from '../../api/models/vehicle-response';
 import { VehiclesResponse } from '../../api/models/vehicles-response';
 import { removeMapWorkingAroundLeafletZoomTimer } from '../map/leaflet-zoom-timer-workaround';
@@ -129,24 +132,34 @@ const aFleet: VehiclesResponse = {
 
 const neverAnswered = new Promise<VehiclesResponse>(() => undefined);
 
+const noDesignRisks: VehiclePathDesignRisksResponse = {
+  risks: [],
+  kinds: [],
+  notCheckedBecause: null,
+};
+
 function onAMap(
   paths: MapVehiclePath[] = aRoad,
   stations: MapTruckStation[] = itsStations,
   vehicles: VehiclesResponse | Promise<VehiclesResponse> = neverAnswered,
   fitVisible: FitVisible = () => undefined,
+  designRisks: VehiclePathDesignRisksResponse = noDesignRisks,
 ) {
+  const answers = new Map<unknown, unknown>([
+    [getVehicles, vehicles],
+    [getVehiclePathDesignRisks, designRisks],
+  ]);
   const api = {
-    invoke$Response: vi.fn(async (fn: unknown) => ({
-      status: 200,
-      body: fn === getVehicles ? await vehicles : undefined,
-    })),
+    invoke$Response: vi.fn(async (fn: unknown) => ({ status: 200, body: await answers.get(fn) })),
   };
   TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
   const shapes = signal({ vehiclePaths: paths, truckStations: stations });
+  const openTab = signal('path-design');
   const onTheMap = TestBed.runInInjectionContext(() =>
     vehiclesOnTheMap(
       () => ({ id: 's1' }),
       shapes,
+      openTab,
       (item) => (item === 'Desc_Coal_C' ? 'Coal' : item),
       fitVisible,
     ),
@@ -158,7 +171,7 @@ function onAMap(
   const drawn = (selector: string) =>
     element.querySelectorAll(`.leaflet-vehicle-paths-pane ${selector}`);
   const settled = () => TestBed.inject(ApplicationRef).whenStable();
-  return { onTheMap, map, element, drawn, shapes, settled };
+  return { onTheMap, map, element, drawn, shapes, openTab, settled };
 }
 
 const click = (element: Element) =>
@@ -648,5 +661,147 @@ describe('vehiclesOnTheMap: choosing a vehicle', () => {
         refuelsAt: [],
       }),
     );
+  });
+});
+
+const designRisk = (
+  marks: Partial<VehiclePathDesignRiskResponse>,
+): VehiclePathDesignRiskResponse => ({
+  kind: 'deadEnd',
+  sitsAt: 'a node',
+  paths: [],
+  position: null,
+  numbers: [],
+  unused: false,
+  station: null,
+  way: null,
+  ...marks,
+});
+
+const roadEnd = designRisk({
+  sitsAt: 'the end',
+  paths: ['there'],
+  position: { x: 50, y: 0, z: 0 },
+  way: 'onlyArrive',
+});
+
+const loneStation = designRisk({
+  kind: 'stationOffThePaths',
+  sitsAt: 'lone',
+  position: { x: 200, y: 0, z: 0 },
+  numbers: [{ name: 'nearest path node', value: 22.4, unit: 'm' }],
+  station: 'Lone <b>',
+});
+
+const halfBuilt = designRisk({
+  sitsAt: 'half-built end',
+  paths: ['half-built'],
+  position: { x: 140, y: 0, z: 0 },
+  unused: true,
+  way: 'onlyLeave',
+});
+
+const theDeadEnds: VehiclePathDesignRisksResponse['kinds'][number] = {
+  kind: 'deadEnd',
+  title: 'Dead end',
+  summary: 'Paths end here.',
+  source: 'Truck Test World, B5',
+  sourceUrl: 'https://github.com/tmaartent/SatisfactoryLedger/issues/383',
+  order: 'stopsVehicles',
+  count: 2,
+};
+
+const aReport: VehiclePathDesignRisksResponse = {
+  risks: [loneStation, roadEnd, halfBuilt],
+  kinds: [
+    { ...theDeadEnds, kind: 'stationOffThePaths', title: 'Station off the paths', count: 1 },
+    theDeadEnds,
+  ],
+  notCheckedBecause: null,
+};
+
+describe('vehiclesOnTheMap: the vehicle path design risks (BR-A29)', () => {
+  const withRisks = async (fitVisible?: FitVisible) => {
+    const shown = onAMap(aRoad, itsStations, runs, fitVisible, aReport);
+    await shown.settled();
+    const dots = () =>
+      [...shown.element.querySelectorAll('.design-risk')].map((dot) => dot.getAttribute('title'));
+    return { ...shown, dots };
+  };
+
+  it('marks each listed risk of a ticked kind while the Path design tab is open', async () => {
+    const { onTheMap, openTab, dots } = await withRisks();
+    const [lone, end] = ['Lone <b> at 200, 0', 'Path node at 50, 0: paths only arrive'];
+    expect(dots()).toEqual([lone, end]);
+
+    onTheMap.design.showUnused.set(true);
+    TestBed.tick();
+    expect(dots()).toEqual([lone, end, 'Path node at 140, 0: paths only leave']);
+
+    onTheMap.design.unticked.set(new Set(['deadEnd']));
+    TestBed.tick();
+    expect(dots()).toEqual([lone]);
+
+    openTab.set('vehicles');
+    TestBed.tick();
+    expect(dots()).toEqual([]);
+  });
+
+  it('lights the chosen risks paths, rings its place and frames both, while the tab is open', async () => {
+    const fitVisible = vi.fn<FitVisible>();
+    const { onTheMap, openTab, drawn } = await withRisks(fitVisible);
+
+    onTheMap.design.picked.set(roadEnd);
+    TestBed.tick();
+
+    expect(drawn('path.picked-risk')).toHaveLength(1);
+    expect(drawn('path.picked-risk')[0].getAttribute('stroke')).toBe('#ffeb3b');
+    expect(drawn('path.picked-risk-place')).toHaveLength(1);
+    expect(fitVisible).toHaveBeenCalledOnce();
+    const [bounds] = fitVisible.mock.calls[0];
+    expect([bounds.getWest(), bounds.getEast()]).toEqual([0, 50]);
+
+    openTab.set('vehicles');
+    TestBed.tick();
+    expect(drawn('path.picked-risk')).toHaveLength(0);
+    expect(drawn('path.picked-risk-place')).toHaveLength(0);
+  });
+
+  it('rings a station off the paths, with no path to light', async () => {
+    const { onTheMap, drawn } = await withRisks();
+
+    onTheMap.design.picked.set(loneStation);
+    TestBed.tick();
+
+    expect(drawn('path.picked-risk')).toHaveLength(0);
+    expect(drawn('path.picked-risk-place')).toHaveLength(1);
+  });
+
+  it('chooses the risk whose mark is clicked, and says its order, title, summary and place', async () => {
+    const { onTheMap, element } = await withRisks();
+    expect(onTheMap.design.details()).toBeNull();
+
+    click(element.querySelectorAll('.design-risk')[1]);
+    TestBed.tick();
+
+    expect(onTheMap.design.details()).toEqual({
+      order: 'Stops vehicles',
+      title: 'Dead end',
+      summary: 'Paths end here.',
+      place: 'Path node at 50, 0: paths only arrive',
+    });
+  });
+
+  it('unlights a risk on an unused network when those are hidden again', async () => {
+    const { onTheMap, drawn } = await withRisks();
+    onTheMap.design.showUnused.set(true);
+    onTheMap.design.picked.set(halfBuilt);
+    TestBed.tick();
+    expect(drawn('path.picked-risk')).toHaveLength(1);
+
+    onTheMap.design.showUnused.set(false);
+    TestBed.tick();
+    expect(drawn('path.picked-risk')).toHaveLength(0);
+    expect(onTheMap.design.details()).toBeNull();
   });
 });

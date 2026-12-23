@@ -21,7 +21,7 @@ export interface DesignRiskFamily<R extends DesignRisk, Order extends string> {
   readonly orderTitles: Readonly<Record<Order, string>>;
   readonly colours: Readonly<Record<R['kind'], string>>;
   readonly noneText: string;
-  readonly onUnusedText: string;
+  unusedText(count: number): string;
   placeOf(risk: R): string;
   concernsOf(risk: R): string | null;
 }

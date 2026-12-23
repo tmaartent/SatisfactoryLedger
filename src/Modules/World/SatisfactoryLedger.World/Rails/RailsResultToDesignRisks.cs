@@ -19,13 +19,13 @@ internal static class RailsResultToDesignRisks
                         risk.SitsAt,
                         risk.Tracks,
                         risk.SignalsInError,
-                        RailsResultToResponse.DesignRiskPositionOf(risk.Position),
+                        DesignRiskPosition.From(risk.Position),
                         [.. risk.Numbers.Select(DesignRiskNumber.From)],
                         risk.Unused,
                         risk.Trains,
                         risk.Signals)),
                 ],
-                [.. rails.RailDesignRisks.Kinds.Select(RailsResultToResponse.KindOf)],
+                [.. rails.RailDesignRisks.Kinds.Select(kind => kind.ToResponse())],
                 rails.RailDesignRisks.NotCheckedBecause);
         }
     }

@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "holdsVehiclePaths": true,
   "vehicles": [
     {
@@ -1127,5 +1127,112 @@
         "Persistent_Level:PersistentLevel.Build_FluidTruckStation_C_2147179821"
       ]
     }
-  ]
+  ],
+  "designRisks": {
+    "kinds": [
+      {
+        "kind": "stationOffThePaths",
+        "title": "Station off the paths",
+        "summary": "No vehicle path joins this truck station, so the game doesn\u0027t offer it in the vehicle menu and no vehicle can stop there. A path that only passes close by doesn\u0027t count. Lay a path that snaps onto the station.",
+        "source": "Truck Test World, E1 and V4",
+        "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+        "order": "stopsVehicles",
+        "count": 2
+      },
+      {
+        "kind": "deadEnd",
+        "title": "Dead end",
+        "summary": "Vehicle paths run one way, and here they only arrive or only leave. Where they only arrive, a vehicle can\u0027t drive on; where they only leave, no vehicle can get there. Lay a path on from here, or one that leads here.",
+        "source": "Truck Test World, B5",
+        "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+        "order": "stopsVehicles",
+        "count": 3
+      }
+    ],
+    "risks": [
+      {
+        "kind": "stationOffThePaths",
+        "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147131629",
+        "paths": [],
+        "position": {
+          "x": 2241.62,
+          "y": -1659.48,
+          "z": 76.37
+        },
+        "numbers": [
+          {
+            "name": "nearest path node",
+            "value": 22,
+            "unit": "m"
+          }
+        ],
+        "unused": false,
+        "station": "Not connected station"
+      },
+      {
+        "kind": "stationOffThePaths",
+        "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147182759",
+        "paths": [],
+        "position": {
+          "x": 2328.62,
+          "y": -1493.48,
+          "z": 76.37
+        },
+        "numbers": [
+          {
+            "name": "nearest path node",
+            "value": 15,
+            "unit": "m"
+          }
+        ],
+        "unused": false,
+        "station": "E1 BUILT BEFORE"
+      },
+      {
+        "kind": "deadEnd",
+        "sitsAt": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_Default_C_2147030070",
+        "paths": [
+          "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147030124"
+        ],
+        "position": {
+          "x": 2206.62,
+          "y": -1780.48,
+          "z": 76.38
+        },
+        "numbers": [],
+        "unused": false,
+        "way": "onlyArrive"
+      },
+      {
+        "kind": "deadEnd",
+        "sitsAt": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_Default_C_2147333569",
+        "paths": [
+          "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147331588"
+        ],
+        "position": {
+          "x": 2305.62,
+          "y": -1556.48,
+          "z": 76.38
+        },
+        "numbers": [],
+        "unused": false,
+        "way": "onlyArrive"
+      },
+      {
+        "kind": "deadEnd",
+        "sitsAt": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_Default_C_2147333570",
+        "paths": [
+          "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147321295"
+        ],
+        "position": {
+          "x": 2377.62,
+          "y": -1556.48,
+          "z": 76.38
+        },
+        "numbers": [],
+        "unused": false,
+        "way": "onlyLeave"
+      }
+    ]
+  }
 }

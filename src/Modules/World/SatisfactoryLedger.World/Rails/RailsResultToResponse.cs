@@ -1,4 +1,3 @@
-using SatisfactoryLedger.World.Contracts.Risks;
 using SatisfactoryLedger.World.DesignRisks;
 using SatisfactoryLedger.World.Domain.Rails;
 using SatisfactoryLedger.World.Results;
@@ -23,15 +22,10 @@ internal static class RailsResultToResponse
                 [
                     .. rails.Trains.Select(train => TrainOf(train, rails.TrainRisks.Risks)),
                 ],
-                [.. rails.TrainRisks.Kinds.Select(KindOf)],
+                [.. rails.TrainRisks.Kinds.Select(kind => kind.ToResponse())],
                 rails.TrainRisks.NotCheckedBecause);
         }
     }
-
-    internal static RailRiskKindResponse<TKind, TOrder> KindOf<TKind, TOrder>(RiskKindDocument<TKind, TOrder> kind)
-        where TKind : struct, Enum
-        where TOrder : struct, Enum =>
-        new(kind.Kind, kind.Title, kind.Summary, kind.Source, kind.SourceUrl, kind.Order, kind.Count);
 
     private static TrainResponse TrainOf(Wire.TrainResult train, IReadOnlyList<Wire.TrainRiskResult> risks) => new(
         train.Id,
@@ -58,7 +52,7 @@ internal static class RailsResultToResponse
         risk.Site,
         risk.SitsAt,
         risk.Tracks,
-        DesignRiskPositionOf(risk.Position),
+        DesignRiskPosition.From(risk.Position),
         [.. risk.Numbers.Select(DesignRiskNumber.From)],
         risk.HeldUp,
         risk.Standing is null ? null : StandingOf(risk.Standing));
@@ -75,8 +69,6 @@ internal static class RailsResultToResponse
     private static CarResponse CarOf(Wire.CarDocument car) => new(car.Id, car.Kind.As<CarKind>(), car.FacesBackwards);
 
     private static StopResponse StopOf(Wire.StopResult stop) => new(stop.Station, stop.Name);
-
-    internal static DesignRiskPosition? DesignRiskPositionOf(Wire.PointResult? place) => place is { } at ? new DesignRiskPosition(at.X, at.Y, at.Z) : null;
 
     internal static TrackPosition PositionOf(Wire.PointResult point) => new(point.X, point.Y, point.Z);
 }

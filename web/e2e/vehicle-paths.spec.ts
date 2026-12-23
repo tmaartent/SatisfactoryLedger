@@ -82,6 +82,28 @@ const routeOutline = (page: Page) => page.locator('.leaflet-vehicle-paths-pane p
 const routeStops = (page: Page, marks = '') =>
   page.locator(`.leaflet-vehicle-paths-pane .route-stop${marks}`);
 
+const pathDesignTab = (page: Page) => page.locator('section.path-design');
+
+const pathDesignKind = (page: Page, title: string) =>
+  pathDesignTab(page)
+    .locator('details')
+    .filter({ has: page.locator('strong', { hasText: title }) });
+
+const riskMarks = (page: Page, title: RegExp) =>
+  page.locator('.design-risk').and(page.getByTitle(title));
+
+const chosenRisk = (page: Page) =>
+  page.getByRole('region', { name: 'Chosen vehicle path design risk' });
+
+const pathDesignRisksPath = `/api/v1/world/snapshots/${trucks}/vehicle-path-design-risks`;
+
+interface RecordedPathDesignRisks {
+  risks: { kind: string; unused: boolean; way: string | null }[];
+}
+
+const recordedPathDesignRisks = (): RecordedPathDesignRisks =>
+  JSON.parse(JSON.stringify(answers[`GET ${pathDesignRisksPath}`].body));
+
 const MostZoomSteps = 8;
 
 const LeafletKeyboardPan = 80;
@@ -355,6 +377,72 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(listed(page)).toHaveCount(0);
   });
 
+  test('lists the vehicle path design risks in the Path design tab with a count per kind, marks each on the map while its kind is ticked, says the chosen ones order, title, summary and place at the top, lights its path with a ring at its place, lets go of it when its kind is unticked, and offers the ones on unused networks', async ({
+    page,
+  }) => {
+    const risks = recordedPathDesignRisks();
+    risks.risks.find((risk) => risk.way === 'onlyLeave')!.unused = true;
+    await page.route(`**${pathDesignRisksPath}`, (route) => route.fulfill({ json: risks }));
+    await page.goto(truckWorld);
+    await whole(page);
+    await expect(paths(page).first()).toBeAttached();
+    await expect(page.locator('.design-risk')).toHaveCount(0);
+    await page.locator('app-sidebar nav.rail button[aria-label="Path design"]').click();
+
+    const tab = pathDesignTab(page);
+    const offThePaths = pathDesignKind(page, 'Station off the paths');
+    const deadEnd = pathDesignKind(page, 'Dead end');
+    await expect(tab.locator('h3')).toHaveText(['Stops vehicles']);
+    await expect(tab.locator('summary')).toHaveText([
+      /Station off the paths\s*· 2/,
+      /Dead end\s*· 2/,
+    ]);
+    await expect(riskMarks(page, /^Path node at/)).toHaveCount(2);
+    await expect(riskMarks(page, /^(Not connected station|E1 BUILT BEFORE) at/)).toHaveCount(2);
+
+    await offThePaths.locator('summary strong').click();
+    await expect(offThePaths.locator('li')).toHaveText([
+      /Not connected station at -?[\d,]+, -?[\d,]+.*22(\.\d)? m/s,
+      /E1 BUILT BEFORE at -?[\d,]+, -?[\d,]+.*15(\.\d)? m/s,
+    ]);
+    await tab.getByRole('checkbox', { name: 'Unused vehicle path networks too (1 more)' }).check();
+    await expect(deadEnd.locator('summary')).toHaveText(/Dead end\s*· 3/);
+    await expect(riskMarks(page, /^Path node at/)).toHaveCount(3);
+
+    await deadEnd.locator('summary strong').click();
+    await deadEnd.locator('li button').first().click();
+    await expect(chosenRisk(page)).toContainText('Stops vehicles');
+    await expect(chosenRisk(page).getByRole('heading', { name: 'Dead end' })).toBeVisible();
+    await expect(chosenRisk(page)).toContainText(
+      /Path node at -?[\d,]+, -?[\d,]+: paths only arrive/,
+    );
+    await expect(page.locator('path.picked-risk')).toHaveCount(1);
+    await expect(page.locator('path.picked-risk-place')).toHaveCount(1);
+    await mapStoppedMoving(page);
+    await expect(page.locator('path.picked-risk-place')).toBeInViewport();
+    await chosenRisk(page).scrollIntoViewIfNeeded();
+    await evidence(page, 'path-design-tab', tab, page.locator('.map'));
+
+    await deadEnd.getByRole('checkbox', { name: 'Show Dead end' }).uncheck();
+    await expect(riskMarks(page, /^Path node at/)).toHaveCount(0);
+    await expect(riskMarks(page, /^(Not connected station|E1 BUILT BEFORE) at/)).toHaveCount(2);
+    await expect(chosenRisk(page)).toHaveCount(0);
+    await expect(page.locator('path.picked-risk')).toHaveCount(0);
+    await expect(page.locator('path.picked-risk-place')).toHaveCount(0);
+
+    await deadEnd.locator('li button').first().click();
+    await expect(deadEnd.getByRole('checkbox', { name: 'Show Dead end' })).toBeChecked();
+    await expect(page.locator('path.picked-risk')).toHaveCount(1);
+    await expect(riskMarks(page, /^Path node at/)).toHaveCount(3);
+
+    await offThePaths.locator('li button').first().click();
+    await expect(chosenRisk(page)).toContainText('Not connected station at');
+    await expect(page.locator('path.picked-risk')).toHaveCount(0);
+    await expect(page.locator('path.picked-risk-place')).toHaveCount(1);
+    await chosenRisk(page).getByRole('button', { name: 'Clear' }).click();
+    await expect(page.locator('path.picked-risk-place')).toHaveCount(0);
+  });
+
   test('shows no vehicle path layer or toggle for a snapshot without vehicle paths', async ({
     page,
   }) => {
@@ -363,6 +451,7 @@ test.describe('the vehicle path layer on the world map', () => {
 
     await expect(page.getByRole('button', { name: 'Rail layer' })).toBeVisible();
     await expect(toggle(page)).toHaveCount(0);
+    await expect(page.locator('app-sidebar button[aria-label="Path design"]')).toHaveCount(0);
     await expect(paths(page)).toHaveCount(0);
     await expect(page.locator('.legend')).not.toContainText('Vehicle path');
   });

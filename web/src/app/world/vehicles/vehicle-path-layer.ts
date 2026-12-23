@@ -2,12 +2,15 @@ import * as L from 'leaflet';
 
 import { MapTruckStation } from '../../api/models/map-truck-station';
 import { MapVehiclePath } from '../../api/models/map-vehicle-path';
+import { VehiclePathDesignRiskKind } from '../../api/models/vehicle-path-design-risk-kind';
+import { VehiclePathDesignRiskResponse } from '../../api/models/vehicle-path-design-risk-response';
 import { escapeHtml, fromMetres, sampleCurve } from '../map/map-model';
 import { showFromZoom, tooltipOf, turnedMark } from '../marks-on-the-map';
+import { pathDesign } from './path-design';
 import { PathLooks } from './path-looks';
 import { truckStationName, truckStationText, vehiclePathText } from './vehicle-path-facts';
 import { VehicleRoute } from './vehicle-route';
-import { pickedPathColour } from '../route-colours';
+import { pickedColour, pickedPathColour } from '../route-colours';
 import { pickedOutline, routeOutline, routeStopMarker } from '../route-on-the-map';
 
 const Pane = 'vehicle-paths';
@@ -23,6 +26,12 @@ const WayMarksFromZoom = 1;
 const StationSize = 16;
 const RouteOutlineWeight = 15;
 const TruckStationsFromZoom = 0;
+const RiskDot = 10;
+const PickedRiskRadius = 22;
+const riskDotOffsets: Record<VehiclePathDesignRiskKind, [number, number]> = {
+  stationOffThePaths: [9, -9],
+  deadEnd: [0, 0],
+};
 
 const TooltipClass = 'vehicle-tooltip';
 const OffRoute = { casing: 0.35, path: 0.4 };
@@ -34,6 +43,8 @@ export class VehiclePathLayer {
   private readonly routeStops = L.layerGroup();
   private readonly pickedPath = L.layerGroup();
   private readonly stations = L.layerGroup();
+  private readonly risks = L.layerGroup();
+  private readonly pickedRisk = L.layerGroup();
   private readonly lines = new Map<string, [number, number][]>();
   private readonly stationMarkers = new Map<string, L.Marker>();
   private pickedId: string | null = null;
@@ -48,6 +59,8 @@ export class VehiclePathLayer {
     map.createPane(StationPane, pane).style.zIndex = AboveLeafletsSvgAt200;
     this.renderer = L.svg({ pane: Pane }) ?? undefined;
     this.map = map;
+    this.risks.addTo(map);
+    this.pickedRisk.addTo(map);
     map.on('zoomend', () => this.showMarksWhenZoomedIn());
     map.on('preclick', () => this.pick(null));
   }
@@ -86,6 +99,62 @@ export class VehiclePathLayer {
     this.paths.addTo(this.map);
     this.routeStops.addTo(this.map);
     this.showMarksWhenZoomedIn();
+  }
+
+  drawRisks(
+    risks: readonly VehiclePathDesignRiskResponse[],
+    choose: (risk: VehiclePathDesignRiskResponse) => void,
+  ): void {
+    this.risks.clearLayers();
+    for (const risk of risks) {
+      if (!risk.position) continue;
+      const [x, y] = riskDotOffsets[risk.kind];
+      const place = pathDesign.placeOf(risk);
+      L.marker(fromMetres(risk.position), {
+        icon: L.divIcon({
+          html: `<span style="background-color: ${pathDesign.colours[risk.kind]}"></span>`,
+          className: 'design-risk',
+          iconSize: [RiskDot, RiskDot],
+          iconAnchor: [RiskDot / 2 - x, RiskDot / 2 - y],
+        }),
+        title: place,
+        alt: place,
+      })
+        .on('click', () => choose(risk))
+        .addTo(this.risks);
+    }
+  }
+
+  highlight(
+    paths: readonly MapVehiclePath[],
+    risk: VehiclePathDesignRiskResponse | null,
+  ): L.LatLngBounds | null {
+    this.pickedRisk.clearLayers();
+    if (!this.map || !risk) return null;
+    const lit = new Set(risk.paths);
+    const lines = paths
+      .filter((path) => lit.has(path.id))
+      .map((path) => sampleCurve(path.curve, fromMetres));
+    const look = { pane: Pane, renderer: this.renderer };
+    for (const line of lines)
+      pickedOutline(line, pickedColour, 'picked-risk', { ...look, weight: PickedWeight })
+        .addTo(this.pickedRisk)
+        .bringToBack();
+    const marked: L.LatLngTuple[] = lines.flat();
+    if (risk.position) {
+      const at = fromMetres(risk.position);
+      marked.push(at);
+      L.circleMarker(at, {
+        ...look,
+        radius: PickedRiskRadius,
+        color: pickedColour,
+        weight: 3,
+        fill: false,
+        interactive: false,
+        className: 'picked-risk-place',
+      }).addTo(this.pickedRisk);
+    }
+    return marked.length > 0 ? L.latLngBounds(marked) : null;
   }
 
   private pick(id: string | null): void {
