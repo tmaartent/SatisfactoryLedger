@@ -1,9 +1,9 @@
 {
-  "snapshot": "01a2a1af-c245-7d77-8f69-9b30ee7fc7ef",
-  "pipes": "01a2a1af-c59a-7fd2-99f7-2e4e5f5119cf",
-  "rails": "01a2a1af-bec5-7384-a468-7a2f7e5be14b",
-  "trucks": "01a2a1af-c8fe-732d-bb42-ee554b752ff4",
-  "factory": "01a2a1b0-1e2e-7165-aca6-2e784a1db855",
+  "snapshot": "01a2a22f-58f3-7871-a220-3affadedcb98",
+  "pipes": "01a2a22f-5c5e-7a2a-bef1-3c77bed51c12",
+  "rails": "01a2a22f-5580-7670-b96e-a54ca705cf2c",
+  "trucks": "01a2a22f-5fb0-7b74-849f-ebeef70b3237",
+  "factory": "01a2a22f-b20f-7c1a-9981-36d095718d17",
   "answers": {
     "GET /api/v1/catalog/buildables": {
       "status": 200,
@@ -15512,11 +15512,11 @@
       "status": 200,
       "body": [
         {
-          "id": "01a2a1af-c8fe-732d-bb42-ee554b752ff4",
+          "id": "01a2a22f-5fb0-7b74-849f-ebeef70b3237",
           "sessionName": "Truck Test World",
           "gameBuild": 588266,
           "savedAt": "2026-12-21T19:24:04.69+00:00",
-          "importedAt": "2026-12-23T06:56:21.758091+00:00",
+          "importedAt": "2026-12-23T09:15:43.408584+00:00",
           "counts": {
             "machines": 0,
             "providers": 4,
@@ -15527,11 +15527,11 @@
           "analysis": "ready"
         },
         {
-          "id": "01a2a1af-c59a-7fd2-99f7-2e4e5f5119cf",
+          "id": "01a2a22f-5c5e-7a2a-bef1-3c77bed51c12",
           "sessionName": "Pipe Test World",
           "gameBuild": 523335,
           "savedAt": "2026-12-08T15:38:18.423+00:00",
-          "importedAt": "2026-12-23T06:56:20.890488+00:00",
+          "importedAt": "2026-12-23T09:15:42.558339+00:00",
           "counts": {
             "machines": 71,
             "providers": 65,
@@ -15542,11 +15542,11 @@
           "analysis": "ready"
         },
         {
-          "id": "01a2a1af-c245-7d77-8f69-9b30ee7fc7ef",
+          "id": "01a2a22f-58f3-7871-a220-3affadedcb98",
           "sessionName": "Development",
           "gameBuild": 517554,
           "savedAt": "2026-11-06T08:07:28.721+00:00",
-          "importedAt": "2026-12-23T06:56:20.037393+00:00",
+          "importedAt": "2026-12-23T09:15:41.683017+00:00",
           "counts": {
             "machines": 5,
             "providers": 7,
@@ -15557,11 +15557,11 @@
           "analysis": "ready"
         },
         {
-          "id": "01a2a1af-bec5-7384-a468-7a2f7e5be14b",
+          "id": "01a2a22f-5580-7670-b96e-a54ca705cf2c",
           "sessionName": "Train Test World",
           "gameBuild": 588266,
           "savedAt": "2026-12-16T11:34:27.845+00:00",
-          "importedAt": "2026-12-23T06:56:19.141629+00:00",
+          "importedAt": "2026-12-23T09:15:40.801135+00:00",
           "counts": {
             "machines": 0,
             "providers": 0,
@@ -15573,14 +15573,14 @@
         }
       ]
     },
-    "GET /api/v1/world/snapshots/01a2a1af-bec5-7384-a468-7a2f7e5be14b": {
+    "GET /api/v1/world/snapshots/01a2a22f-5580-7670-b96e-a54ca705cf2c": {
       "status": 200,
       "body": {
-        "id": "01a2a1af-bec5-7384-a468-7a2f7e5be14b",
+        "id": "01a2a22f-5580-7670-b96e-a54ca705cf2c",
         "sessionName": "Train Test World",
         "gameBuild": 588266,
         "savedAt": "2026-12-16T11:34:27.845+00:00",
-        "importedAt": "2026-12-23T06:56:19.141629+00:00",
+        "importedAt": "2026-12-23T09:15:40.801135+00:00",
         "counts": {
           "machines": 0,
           "providers": 0,
@@ -15593,7 +15593,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a2a1af-bec5-7384-a468-7a2f7e5be14b/analysis": {
+    "GET /api/v1/world/snapshots/01a2a22f-5580-7670-b96e-a54ca705cf2c/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -15622,7 +15622,7 @@
         "truckStations": []
       }
     },
-    "GET /api/v1/world/snapshots/01a2a1af-bec5-7384-a468-7a2f7e5be14b/design-risks": {
+    "GET /api/v1/world/snapshots/01a2a22f-5580-7670-b96e-a54ca705cf2c/design-risks": {
       "status": 200,
       "body": {
         "risks": [],
@@ -15774,11 +15774,11 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2a1af-bec5-7384-a468-7a2f7e5be14b/factories": {
+    "GET /api/v1/world/snapshots/01a2a22f-5580-7670-b96e-a54ca705cf2c/factories": {
       "status": 200,
       "body": []
     },
-    "GET /api/v1/world/snapshots/01a2a1af-bec5-7384-a468-7a2f7e5be14b/map": {
+    "GET /api/v1/world/snapshots/01a2a22f-5580-7670-b96e-a54ca705cf2c/map": {
       "status": 200,
       "body": {
         "machines": [],
@@ -33771,7 +33771,7 @@
         "truckStations": []
       }
     },
-    "GET /api/v1/world/snapshots/01a2a1af-bec5-7384-a468-7a2f7e5be14b/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a2a22f-5580-7670-b96e-a54ca705cf2c/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -35232,7 +35232,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a1af-bec5-7384-a468-7a2f7e5be14b/rails": {
+    "GET /api/v1/world/snapshots/01a2a22f-5580-7670-b96e-a54ca705cf2c/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,
@@ -41580,7 +41580,7 @@
         "trainRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a1af-bec5-7384-a468-7a2f7e5be14b/vehicle-path-design-risks": {
+    "GET /api/v1/world/snapshots/01a2a22f-5580-7670-b96e-a54ca705cf2c/vehicle-path-design-risks": {
       "status": 200,
       "body": {
         "risks": [],
@@ -41607,21 +41607,51 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a1af-bec5-7384-a468-7a2f7e5be14b/vehicles": {
+    "GET /api/v1/world/snapshots/01a2a22f-5580-7670-b96e-a54ca705cf2c/vehicles": {
       "status": 200,
       "body": {
         "holdsVehiclePaths": true,
-        "vehicles": []
+        "vehicles": [],
+        "vehicleRiskKinds": [
+          {
+            "kind": "notEnoughStations",
+            "title": "Not enough stations",
+            "summary": "\"Too few stations\": the vehicle has fewer than two stops, so it has nowhere to drive to. Give it a second stop.",
+            "source": "The game's vehicle error (Truck Test World, E1)",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+            "order": "stopsTheVehicle",
+            "count": 0
+          },
+          {
+            "kind": "stationUnreachable",
+            "title": "Station unreachable",
+            "summary": "\"Unable to reach station\": no way leads from the stop before to this stop over the vehicle paths that take this vehicle. Paths run one way, and the way back to the first stop counts too.",
+            "source": "The game's vehicle error (Truck Test World, E2, T3 and T4)",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+            "order": "stopsTheVehicle",
+            "count": 0
+          },
+          {
+            "kind": "incompatibleStation",
+            "title": "Incompatible station",
+            "summary": "A fluid truck at a solid truck station, or a solid vehicle at a fluid one: it docks and nothing is moved, and the game shows no error.",
+            "source": "Truck Test World, B7",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+            "order": "stopsTheVehicle",
+            "count": 0
+          }
+        ],
+        "vehicleRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a1af-c245-7d77-8f69-9b30ee7fc7ef": {
+    "GET /api/v1/world/snapshots/01a2a22f-58f3-7871-a220-3affadedcb98": {
       "status": 200,
       "body": {
-        "id": "01a2a1af-c245-7d77-8f69-9b30ee7fc7ef",
+        "id": "01a2a22f-58f3-7871-a220-3affadedcb98",
         "sessionName": "Development",
         "gameBuild": 517554,
         "savedAt": "2026-11-06T08:07:28.721+00:00",
-        "importedAt": "2026-12-23T06:56:20.037393+00:00",
+        "importedAt": "2026-12-23T09:15:41.683017+00:00",
         "counts": {
           "machines": 5,
           "providers": 7,
@@ -41634,7 +41664,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a2a1af-c245-7d77-8f69-9b30ee7fc7ef/analysis": {
+    "GET /api/v1/world/snapshots/01a2a22f-58f3-7871-a220-3affadedcb98/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -41970,7 +42000,7 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2a1af-c245-7d77-8f69-9b30ee7fc7ef/design-risks": {
+    "GET /api/v1/world/snapshots/01a2a22f-58f3-7871-a220-3affadedcb98/design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -42188,11 +42218,11 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2a1af-c245-7d77-8f69-9b30ee7fc7ef/factories": {
+    "GET /api/v1/world/snapshots/01a2a22f-58f3-7871-a220-3affadedcb98/factories": {
       "status": 200,
       "body": [
         {
-          "factoryId": "01a2a1b0-1e2e-7165-aca6-2e784a1db855",
+          "factoryId": "01a2a22f-b20f-7c1a-9981-36d095718d17",
           "name": "Iron Plates",
           "traceable": true,
           "machines": [
@@ -42200,19 +42230,19 @@
               "id": "Persistent_Level:PersistentLevel.Build_ConstructorMk1_C_2147291547",
               "className": "Build_ConstructorMk1_C",
               "recipe": "Recipe_IronPlate_C",
-              "owner": "01a2a1b0-1e2e-7165-aca6-2e784a1db855"
+              "owner": "01a2a22f-b20f-7c1a-9981-36d095718d17"
             },
             {
               "id": "Persistent_Level:PersistentLevel.Build_SmelterMk1_C_2147301226",
               "className": "Build_SmelterMk1_C",
               "recipe": "Recipe_IngotIron_C",
-              "owner": "01a2a1b0-1e2e-7165-aca6-2e784a1db855"
+              "owner": "01a2a22f-b20f-7c1a-9981-36d095718d17"
             },
             {
               "id": "Persistent_Level:PersistentLevel.Build_SmelterMk1_C_2147301500",
               "className": "Build_SmelterMk1_C",
               "recipe": "Recipe_IngotIron_C",
-              "owner": "01a2a1b0-1e2e-7165-aca6-2e784a1db855"
+              "owner": "01a2a22f-b20f-7c1a-9981-36d095718d17"
             }
           ],
           "logistics": 15,
@@ -42254,10 +42284,10 @@
         }
       ]
     },
-    "GET /api/v1/world/snapshots/01a2a1af-c245-7d77-8f69-9b30ee7fc7ef/factories/01a2a1b0-1e2e-7165-aca6-2e784a1db855/analysis": {
+    "GET /api/v1/world/snapshots/01a2a22f-58f3-7871-a220-3affadedcb98/factories/01a2a22f-b20f-7c1a-9981-36d095718d17/analysis": {
       "status": 200,
       "body": {
-        "factoryId": "01a2a1b0-1e2e-7165-aca6-2e784a1db855",
+        "factoryId": "01a2a22f-b20f-7c1a-9981-36d095718d17",
         "name": "Iron Plates",
         "settled": true,
         "summary": {
@@ -42390,7 +42420,7 @@
         "unknownSupply": []
       }
     },
-    "GET /api/v1/world/snapshots/01a2a1af-c245-7d77-8f69-9b30ee7fc7ef/map": {
+    "GET /api/v1/world/snapshots/01a2a22f-58f3-7871-a220-3affadedcb98/map": {
       "status": 200,
       "body": {
         "machines": [
@@ -47449,7 +47479,7 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2a1af-c245-7d77-8f69-9b30ee7fc7ef/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a2a22f-58f3-7871-a220-3affadedcb98/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -47621,7 +47651,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a1af-c245-7d77-8f69-9b30ee7fc7ef/rails": {
+    "GET /api/v1/world/snapshots/01a2a22f-58f3-7871-a220-3affadedcb98/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,
@@ -47730,7 +47760,7 @@
         "trainRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a1af-c245-7d77-8f69-9b30ee7fc7ef/vehicle-path-design-risks": {
+    "GET /api/v1/world/snapshots/01a2a22f-58f3-7871-a220-3affadedcb98/vehicle-path-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -47814,21 +47844,51 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a1af-c245-7d77-8f69-9b30ee7fc7ef/vehicles": {
+    "GET /api/v1/world/snapshots/01a2a22f-58f3-7871-a220-3affadedcb98/vehicles": {
       "status": 200,
       "body": {
         "holdsVehiclePaths": true,
-        "vehicles": []
+        "vehicles": [],
+        "vehicleRiskKinds": [
+          {
+            "kind": "notEnoughStations",
+            "title": "Not enough stations",
+            "summary": "\"Too few stations\": the vehicle has fewer than two stops, so it has nowhere to drive to. Give it a second stop.",
+            "source": "The game's vehicle error (Truck Test World, E1)",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+            "order": "stopsTheVehicle",
+            "count": 0
+          },
+          {
+            "kind": "stationUnreachable",
+            "title": "Station unreachable",
+            "summary": "\"Unable to reach station\": no way leads from the stop before to this stop over the vehicle paths that take this vehicle. Paths run one way, and the way back to the first stop counts too.",
+            "source": "The game's vehicle error (Truck Test World, E2, T3 and T4)",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+            "order": "stopsTheVehicle",
+            "count": 0
+          },
+          {
+            "kind": "incompatibleStation",
+            "title": "Incompatible station",
+            "summary": "A fluid truck at a solid truck station, or a solid vehicle at a fluid one: it docks and nothing is moved, and the game shows no error.",
+            "source": "Truck Test World, B7",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+            "order": "stopsTheVehicle",
+            "count": 0
+          }
+        ],
+        "vehicleRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a1af-c59a-7fd2-99f7-2e4e5f5119cf": {
+    "GET /api/v1/world/snapshots/01a2a22f-5c5e-7a2a-bef1-3c77bed51c12": {
       "status": 200,
       "body": {
-        "id": "01a2a1af-c59a-7fd2-99f7-2e4e5f5119cf",
+        "id": "01a2a22f-5c5e-7a2a-bef1-3c77bed51c12",
         "sessionName": "Pipe Test World",
         "gameBuild": 523335,
         "savedAt": "2026-12-08T15:38:18.423+00:00",
-        "importedAt": "2026-12-23T06:56:20.890488+00:00",
+        "importedAt": "2026-12-23T09:15:42.558339+00:00",
         "counts": {
           "machines": 71,
           "providers": 65,
@@ -47841,7 +47901,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a2a1af-c59a-7fd2-99f7-2e4e5f5119cf/analysis": {
+    "GET /api/v1/world/snapshots/01a2a22f-5c5e-7a2a-bef1-3c77bed51c12/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -52583,7 +52643,7 @@
         "truckStations": []
       }
     },
-    "GET /api/v1/world/snapshots/01a2a1af-c59a-7fd2-99f7-2e4e5f5119cf/design-risks": {
+    "GET /api/v1/world/snapshots/01a2a22f-5c5e-7a2a-bef1-3c77bed51c12/design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -56048,11 +56108,11 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2a1af-c59a-7fd2-99f7-2e4e5f5119cf/factories": {
+    "GET /api/v1/world/snapshots/01a2a22f-5c5e-7a2a-bef1-3c77bed51c12/factories": {
       "status": 200,
       "body": []
     },
-    "GET /api/v1/world/snapshots/01a2a1af-c59a-7fd2-99f7-2e4e5f5119cf/map": {
+    "GET /api/v1/world/snapshots/01a2a22f-5c5e-7a2a-bef1-3c77bed51c12/map": {
       "status": 200,
       "body": {
         "machines": [
@@ -116336,7 +116396,7 @@
         "truckStations": []
       }
     },
-    "GET /api/v1/world/snapshots/01a2a1af-c59a-7fd2-99f7-2e4e5f5119cf/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a2a22f-5c5e-7a2a-bef1-3c77bed51c12/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -116580,7 +116640,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a1af-c59a-7fd2-99f7-2e4e5f5119cf/rails": {
+    "GET /api/v1/world/snapshots/01a2a22f-5c5e-7a2a-bef1-3c77bed51c12/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,
@@ -116701,7 +116761,7 @@
         "trainRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a1af-c59a-7fd2-99f7-2e4e5f5119cf/vehicle-path-design-risks": {
+    "GET /api/v1/world/snapshots/01a2a22f-5c5e-7a2a-bef1-3c77bed51c12/vehicle-path-design-risks": {
       "status": 200,
       "body": {
         "risks": [],
@@ -116728,21 +116788,51 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a1af-c59a-7fd2-99f7-2e4e5f5119cf/vehicles": {
+    "GET /api/v1/world/snapshots/01a2a22f-5c5e-7a2a-bef1-3c77bed51c12/vehicles": {
       "status": 200,
       "body": {
         "holdsVehiclePaths": true,
-        "vehicles": []
+        "vehicles": [],
+        "vehicleRiskKinds": [
+          {
+            "kind": "notEnoughStations",
+            "title": "Not enough stations",
+            "summary": "\"Too few stations\": the vehicle has fewer than two stops, so it has nowhere to drive to. Give it a second stop.",
+            "source": "The game's vehicle error (Truck Test World, E1)",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+            "order": "stopsTheVehicle",
+            "count": 0
+          },
+          {
+            "kind": "stationUnreachable",
+            "title": "Station unreachable",
+            "summary": "\"Unable to reach station\": no way leads from the stop before to this stop over the vehicle paths that take this vehicle. Paths run one way, and the way back to the first stop counts too.",
+            "source": "The game's vehicle error (Truck Test World, E2, T3 and T4)",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+            "order": "stopsTheVehicle",
+            "count": 0
+          },
+          {
+            "kind": "incompatibleStation",
+            "title": "Incompatible station",
+            "summary": "A fluid truck at a solid truck station, or a solid vehicle at a fluid one: it docks and nothing is moved, and the game shows no error.",
+            "source": "Truck Test World, B7",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+            "order": "stopsTheVehicle",
+            "count": 0
+          }
+        ],
+        "vehicleRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a1af-c8fe-732d-bb42-ee554b752ff4": {
+    "GET /api/v1/world/snapshots/01a2a22f-5fb0-7b74-849f-ebeef70b3237": {
       "status": 200,
       "body": {
-        "id": "01a2a1af-c8fe-732d-bb42-ee554b752ff4",
+        "id": "01a2a22f-5fb0-7b74-849f-ebeef70b3237",
         "sessionName": "Truck Test World",
         "gameBuild": 588266,
         "savedAt": "2026-12-21T19:24:04.69+00:00",
-        "importedAt": "2026-12-23T06:56:21.758091+00:00",
+        "importedAt": "2026-12-23T09:15:43.408584+00:00",
         "counts": {
           "machines": 0,
           "providers": 4,
@@ -116755,7 +116845,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a2a1af-c8fe-732d-bb42-ee554b752ff4/analysis": {
+    "GET /api/v1/world/snapshots/01a2a22f-5fb0-7b74-849f-ebeef70b3237/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -117053,7 +117143,7 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2a1af-c8fe-732d-bb42-ee554b752ff4/design-risks": {
+    "GET /api/v1/world/snapshots/01a2a22f-5fb0-7b74-849f-ebeef70b3237/design-risks": {
       "status": 200,
       "body": {
         "risks": [],
@@ -117205,11 +117295,11 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2a1af-c8fe-732d-bb42-ee554b752ff4/factories": {
+    "GET /api/v1/world/snapshots/01a2a22f-5fb0-7b74-849f-ebeef70b3237/factories": {
       "status": 200,
       "body": []
     },
-    "GET /api/v1/world/snapshots/01a2a1af-c8fe-732d-bb42-ee554b752ff4/map": {
+    "GET /api/v1/world/snapshots/01a2a22f-5fb0-7b74-849f-ebeef70b3237/map": {
       "status": 200,
       "body": {
         "machines": [],
@@ -179112,7 +179202,7 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2a1af-c8fe-732d-bb42-ee554b752ff4/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a2a22f-5fb0-7b74-849f-ebeef70b3237/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [],
@@ -179247,7 +179337,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a1af-c8fe-732d-bb42-ee554b752ff4/rails": {
+    "GET /api/v1/world/snapshots/01a2a22f-5fb0-7b74-849f-ebeef70b3237/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,
@@ -179331,7 +179421,7 @@
         "trainRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a1af-c8fe-732d-bb42-ee554b752ff4/vehicle-path-design-risks": {
+    "GET /api/v1/world/snapshots/01a2a22f-5fb0-7b74-849f-ebeef70b3237/vehicle-path-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -179441,7 +179531,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a1af-c8fe-732d-bb42-ee554b752ff4/vehicles": {
+    "GET /api/v1/world/snapshots/01a2a22f-5fb0-7b74-849f-ebeef70b3237/vehicles": {
       "status": 200,
       "body": {
         "holdsVehiclePaths": true,
@@ -179496,7 +179586,9 @@
             ],
             "routeLengthMetres": 214.3,
             "roundTripSeconds": null,
-            "refuelsAt": []
+            "refuelsAt": [],
+            "risks": [],
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Explorer_C_2147386090",
@@ -179535,7 +179627,9 @@
             ],
             "routeLengthMetres": 106.608,
             "roundTripSeconds": 36.95256,
-            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147388882"]
+            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147388882"],
+            "risks": [],
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_FluidTruck_C_2146984567",
@@ -179573,7 +179667,44 @@
             ],
             "routeLengthMetres": 136.939,
             "roundTripSeconds": 42.50433,
-            "refuelsAt": []
+            "refuelsAt": [],
+            "risks": [
+              {
+                "kind": "incompatibleStation",
+                "vehicles": ["Persistent_Level:PersistentLevel.BP_FluidTruck_C_2146984567"],
+                "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146986946",
+                "from": null,
+                "stop": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146986945",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146986946"
+                },
+                "position": {
+                  "x": 2257.62,
+                  "y": -1820.48,
+                  "z": 76.38
+                },
+                "numbers": [],
+                "fluidStation": false
+              },
+              {
+                "kind": "incompatibleStation",
+                "vehicles": ["Persistent_Level:PersistentLevel.BP_FluidTruck_C_2146984567"],
+                "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146988390",
+                "from": null,
+                "stop": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146988389",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146988390"
+                },
+                "position": {
+                  "x": 2257.62,
+                  "y": -1797.48,
+                  "z": 76.38
+                },
+                "numbers": [],
+                "fluidStation": false
+              }
+            ],
+            "riskCount": 2
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Golfcart_C_2147341059",
@@ -179611,7 +179742,9 @@
             ],
             "routeLengthMetres": 61.67,
             "roundTripSeconds": 32.19931,
-            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147364429"]
+            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147364429"],
+            "risks": [],
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2146887078",
@@ -179651,7 +179784,9 @@
             ],
             "routeLengthMetres": 121.075,
             "roundTripSeconds": null,
-            "refuelsAt": []
+            "refuelsAt": [],
+            "risks": [],
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147092613",
@@ -179697,7 +179832,9 @@
             ],
             "routeLengthMetres": 334.114,
             "roundTripSeconds": null,
-            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938"]
+            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938"],
+            "risks": [],
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147092905",
@@ -179743,7 +179880,9 @@
             ],
             "routeLengthMetres": 334.114,
             "roundTripSeconds": null,
-            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938"]
+            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938"],
+            "risks": [],
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147093645",
@@ -179789,7 +179928,9 @@
             ],
             "routeLengthMetres": 334.114,
             "roundTripSeconds": null,
-            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938"]
+            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938"],
+            "risks": [],
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147094199",
@@ -179835,7 +179976,9 @@
             ],
             "routeLengthMetres": 334.114,
             "roundTripSeconds": null,
-            "refuelsAt": []
+            "refuelsAt": [],
+            "risks": [],
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147124598",
@@ -179878,7 +180021,9 @@
             "refuelsAt": [
               "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147135247",
               "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147135846"
-            ]
+            ],
+            "risks": [],
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147272515",
@@ -179926,7 +180071,30 @@
             ],
             "routeLengthMetres": null,
             "roundTripSeconds": null,
-            "refuelsAt": []
+            "refuelsAt": [],
+            "risks": [
+              {
+                "kind": "stationUnreachable",
+                "vehicles": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147272515"],
+                "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147292361",
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147285620",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147285621"
+                },
+                "stop": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147292360",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147292361"
+                },
+                "position": {
+                  "x": 2256.62,
+                  "y": -1712.48,
+                  "z": 76.38
+                },
+                "numbers": [],
+                "fluidStation": null
+              }
+            ],
+            "riskCount": 1
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147325330",
@@ -179960,7 +180128,30 @@
             ],
             "routeLengthMetres": null,
             "roundTripSeconds": null,
-            "refuelsAt": []
+            "refuelsAt": [],
+            "risks": [
+              {
+                "kind": "stationUnreachable",
+                "vehicles": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147325330"],
+                "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147321297",
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147331590",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147331591"
+                },
+                "stop": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147321296",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147321297"
+                },
+                "position": {
+                  "x": 2351.56,
+                  "y": -1556.48,
+                  "z": 76.38
+                },
+                "numbers": [],
+                "fluidStation": null
+              }
+            ],
+            "riskCount": 1
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147365016",
@@ -180004,7 +180195,9 @@
             ],
             "routeLengthMetres": 275.647,
             "roundTripSeconds": 70.07428,
-            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147357031"]
+            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147357031"],
+            "risks": [],
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147456778",
@@ -180044,7 +180237,9 @@
             ],
             "routeLengthMetres": 141.214,
             "roundTripSeconds": 43.24583,
-            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147464225"]
+            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147464225"],
+            "risks": [],
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2146918151",
@@ -180085,7 +180280,9 @@
             ],
             "routeLengthMetres": 149.083,
             "roundTripSeconds": 64.15092,
-            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2146928912"]
+            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2146928912"],
+            "risks": [],
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2146910929",
@@ -180129,7 +180326,9 @@
             ],
             "routeLengthMetres": 246.338,
             "roundTripSeconds": 64.1584,
-            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2146922926"]
+            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2146922926"],
+            "risks": [],
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147036105",
@@ -180169,7 +180368,9 @@
             ],
             "routeLengthMetres": 156.11,
             "roundTripSeconds": null,
-            "refuelsAt": []
+            "refuelsAt": [],
+            "risks": [],
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147088923",
@@ -180211,7 +180412,9 @@
             ],
             "routeLengthMetres": 199.126,
             "roundTripSeconds": 63.98997,
-            "refuelsAt": []
+            "refuelsAt": [],
+            "risks": [],
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147226962",
@@ -180252,7 +180455,9 @@
             ],
             "routeLengthMetres": 204.11,
             "roundTripSeconds": 48.65254,
-            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147245028"]
+            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147245028"],
+            "risks": [],
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147259632",
@@ -180269,7 +180474,33 @@
             "legs": [],
             "routeLengthMetres": null,
             "roundTripSeconds": null,
-            "refuelsAt": []
+            "refuelsAt": [],
+            "risks": [
+              {
+                "kind": "notEnoughStations",
+                "vehicles": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147259632"],
+                "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147260705",
+                "from": null,
+                "stop": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147260704",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147260705"
+                },
+                "position": {
+                  "x": 2354.58,
+                  "y": -1429.48,
+                  "z": 76.38
+                },
+                "numbers": [
+                  {
+                    "name": "stop",
+                    "value": 1,
+                    "unit": null
+                  }
+                ],
+                "fluidStation": null
+              }
+            ],
+            "riskCount": 1
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Tractor_C_2147449639",
@@ -180309,7 +180540,9 @@
             ],
             "routeLengthMetres": 179.008,
             "roundTripSeconds": 44.36838,
-            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147455819"]
+            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147455819"],
+            "risks": [],
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147377532",
@@ -180350,7 +180583,9 @@
             "refuelsAt": [
               "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147356365",
               "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147372892"
-            ]
+            ],
+            "risks": [],
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147403983",
@@ -180396,7 +180631,9 @@
             ],
             "routeLengthMetres": 408.108,
             "roundTripSeconds": 72.24641,
-            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2146944131"]
+            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2146944131"],
+            "risks": [],
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147415502",
@@ -180436,7 +180673,9 @@
             ],
             "routeLengthMetres": 105.075,
             "roundTripSeconds": 41.84307,
-            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147413327"]
+            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147413327"],
+            "risks": [],
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147081835",
@@ -180488,7 +180727,9 @@
             ],
             "routeLengthMetres": 199.126,
             "roundTripSeconds": 64.00304,
-            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110915"]
+            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110915"],
+            "risks": [],
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147222630",
@@ -180546,7 +180787,9 @@
             ],
             "routeLengthMetres": 1486.783,
             "roundTripSeconds": 166.2857,
-            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147237434"]
+            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147237434"],
+            "risks": [],
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147353858",
@@ -180590,7 +180833,9 @@
             ],
             "routeLengthMetres": 283.075,
             "roundTripSeconds": 59.76946,
-            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147359440"]
+            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147359440"],
+            "risks": [],
+            "riskCount": 0
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_FluidTruck_C_2147170488",
@@ -180628,9 +180873,41 @@
             ],
             "routeLengthMetres": 106.939,
             "roundTripSeconds": 41.72425,
-            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_FluidTruckStation_C_2147179821"]
+            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_FluidTruckStation_C_2147179821"],
+            "risks": [],
+            "riskCount": 0
           }
-        ]
+        ],
+        "vehicleRiskKinds": [
+          {
+            "kind": "notEnoughStations",
+            "title": "Not enough stations",
+            "summary": "\"Too few stations\": the vehicle has fewer than two stops, so it has nowhere to drive to. Give it a second stop.",
+            "source": "The game's vehicle error (Truck Test World, E1)",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+            "order": "stopsTheVehicle",
+            "count": 1
+          },
+          {
+            "kind": "stationUnreachable",
+            "title": "Station unreachable",
+            "summary": "\"Unable to reach station\": no way leads from the stop before to this stop over the vehicle paths that take this vehicle. Paths run one way, and the way back to the first stop counts too.",
+            "source": "The game's vehicle error (Truck Test World, E2, T3 and T4)",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+            "order": "stopsTheVehicle",
+            "count": 2
+          },
+          {
+            "kind": "incompatibleStation",
+            "title": "Incompatible station",
+            "summary": "A fluid truck at a solid truck station, or a solid vehicle at a fluid one: it docks and nothing is moved, and the game shows no error.",
+            "source": "Truck Test World, B7",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+            "order": "stopsTheVehicle",
+            "count": 2
+          }
+        ],
+        "vehicleRisksNotCheckedBecause": null
       }
     }
   }
