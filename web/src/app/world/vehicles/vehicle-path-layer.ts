@@ -41,6 +41,11 @@ export interface RoutesOnTheMap {
   readonly atRisk: readonly VehicleRoute[];
 }
 
+export interface ClickedPath {
+  readonly id: string;
+  readonly at: L.LatLng;
+}
+
 export class VehiclePathLayer {
   private readonly paths = L.layerGroup();
   private readonly wayMarks = L.layerGroup();
@@ -56,7 +61,10 @@ export class VehiclePathLayer {
   private map?: L.Map;
   private renderer?: L.Renderer;
 
-  constructor(private readonly itemName: (item: string) => string) {}
+  constructor(
+    private readonly itemName: (item: string) => string,
+    private readonly pathClicked: (clicked: ClickedPath | null) => void,
+  ) {}
 
   attach(map: L.Map): HTMLElement {
     const pane = map.createPane(Pane);
@@ -67,7 +75,10 @@ export class VehiclePathLayer {
     this.risks.addTo(map);
     this.pickedRisk.addTo(map);
     map.on('zoomend', () => this.showMarksWhenZoomedIn());
-    map.on('preclick', () => this.pick(null));
+    map.on('preclick', () => {
+      this.pick(null);
+      this.pathClicked(null);
+    });
     return pane;
   }
 
@@ -266,7 +277,7 @@ export class VehiclePathLayer {
       interactive: false,
       className: 'vehicle-path-casing',
     }).addTo(this.paths);
-    L.polyline(line, {
+    const drawn = L.polyline(line, {
       ...style,
       color: look.colour,
       weight: PathWeight,
@@ -280,7 +291,11 @@ export class VehiclePathLayer {
         sticky: true,
         className: TooltipClass,
       })
-      .on('click', () => this.pick(path.id))
+      .on('click', ({ latlng }: L.LeafletMouseEvent) => {
+        this.pick(path.id);
+        drawn.closeTooltip();
+        this.pathClicked({ id: path.id, at: latlng });
+      })
       .addTo(this.paths);
     this.drawWayMark(line, look.colour);
   }

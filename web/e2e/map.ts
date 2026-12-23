@@ -1,5 +1,7 @@
 import { expect, Locator, Page } from '@playwright/test';
 
+import { touch } from './test';
+
 export const LeafletZoomAnimation = 300;
 
 const LegendGap = 16;
@@ -34,7 +36,8 @@ export async function clickHalfwayAlong(page: Page, line: Locator): Promise<void
     const screen = new DOMPoint(middle.x, middle.y).matrixTransform(path.getScreenCTM()!);
     return { x: screen.x, y: screen.y };
   });
-  await page.mouse.click(x, y);
+  if (await touch(page)) await page.touchscreen.tap(x, y);
+  else await page.mouse.click(x, y);
 }
 
 export async function zoomIn(page: Page): Promise<void> {

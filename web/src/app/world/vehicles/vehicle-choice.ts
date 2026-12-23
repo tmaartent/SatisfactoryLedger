@@ -10,7 +10,7 @@ import { UnderOneRiskChoice, underOneRiskChoice } from '../risks/risk-choice';
 import { fleetOf } from './fleet';
 import { stopNames } from './stop-name';
 import { VehicleDetails, vehicleDetails } from './vehicle-details';
-import { VehicleListing, vehicleListing } from './vehicle-listing';
+import { ListedVehicle, VehicleListing, vehicleListing } from './vehicle-listing';
 import { VehicleRiskFacts, vehicleRiskFacts } from './vehicle-risk-facts';
 import { routesOf, VehicleRoute } from './vehicle-route';
 
@@ -27,6 +27,7 @@ export interface VehicleChoice {
   readonly choose: UnderOneRiskChoice<VehicleRiskResponse>['choose'];
   readonly selectedOutside: Signal<SelectedOutside | null>;
   select(vehicle: string): void;
+  vehiclesOver(path: string): readonly ListedVehicle[] | null;
 }
 
 export interface SelectedOutside {
@@ -87,6 +88,16 @@ export function vehicleChoice(of: VehicleChoiceOf): VehicleChoice {
     select: (vehicle) => {
       chosen.set(vehicle);
       selectedOutside.set({ vehicle });
+    },
+    vehiclesOver: (path) => {
+      const shown = listing();
+      if (shown.state !== 'ready') return null;
+      const over = new Set(
+        loaded(answer)
+          ?.vehicles.filter(({ legs }) => legs.some(({ paths }) => paths.includes(path)))
+          .map(({ id }) => id),
+      );
+      return shown.vehicles.filter(({ id }) => over.has(id));
     },
   };
 }
