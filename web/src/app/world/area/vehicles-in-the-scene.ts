@@ -1,10 +1,10 @@
-import { computed, effect, signal, Signal, untracked, WritableSignal } from '@angular/core';
+import { computed, effect, signal, Signal } from '@angular/core';
 import * as THREE from 'three';
 
 import { MapVehiclePath } from '../../api/models/map-vehicle-path';
 import { TrackPosition } from '../../api/models/track-position';
-import { VehiclePathDesignRiskResponse } from '../../api/models/vehicle-path-design-risk-response';
-import { DesignRiskDetails } from '../risks/design-listing';
+import { VehicleRiskResponse } from '../../api/models/vehicle-risk-response';
+import { ShownRisk } from '../risks/risk-details';
 import {
   PathDesignChoice,
   pathDesignChoice,
@@ -13,9 +13,7 @@ import {
 import { PathKey, PathLook, pathLooks, PathLooks } from '../vehicles/path-looks';
 import { VehiclePathFacts, vehiclePathFacts } from '../vehicles/vehicle-path-facts';
 import { VehicleShapes } from '../vehicles/vehicles-on-the-map';
-import { vehicleChoice } from '../vehicles/vehicle-choice';
-import { VehicleDetails } from '../vehicles/vehicle-details';
-import { VehicleListing } from '../vehicles/vehicle-listing';
+import { VehicleChoice, vehicleChoice, VehiclesTabKey } from '../vehicles/vehicle-choice';
 import { VehicleRoute } from '../vehicles/vehicle-route';
 import { pickedColour, pickedPathColour } from '../route-colours';
 import { disposeGeometry } from '../stage/stage';
@@ -25,19 +23,17 @@ import { LitInTheScene, SceneLayer } from './layers-in-the-scene';
 import { litRibbon, litRing } from './lit-meshes';
 import { mergedPieceHit, mergedPieces } from './merged-pieces';
 import { curveInCentimetres } from './rails-in-area';
-import { curvePoints, dashedRibbon, ribbon, routeRibbon } from './ribbon';
+import { curvePoints, dashedRibbon, inLane, ribbon, routeRibbon } from './ribbon';
 
 export interface VehiclesInTheScene {
   readonly key: Signal<readonly PathKey[]>;
   readonly picked: Signal<VehiclePathFacts | null>;
   readonly offersTab: Signal<boolean>;
-  readonly listing: Signal<VehicleListing>;
-  readonly chosen: WritableSignal<string | null>;
-  readonly details: Signal<VehicleDetails | null>;
+  readonly choice: VehicleChoice;
   readonly offersDesignTab: Signal<boolean>;
   readonly design: PathDesignChoice;
   readonly layer: SceneLayer;
-  readonly riskLayer: SceneLayer<DesignRiskDetails>;
+  readonly riskLayer: SceneLayer<ShownRisk>;
   bounds(): THREE.Box3;
 }
 
@@ -62,6 +58,12 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
     const area = view.area();
     return paths().filter((path) => curveInArea(curveInCentimetres(path.curve), area));
   });
+  const inTheArea = (position: TrackPosition | null) =>
+    position !== null && inArea(inCentimetres(position), view.area());
+  const boundsOf = (paths: readonly MapVehiclePath[]) => {
+    const middle = middleOf(view.area());
+    return new THREE.Box3().setFromPoints(paths.flatMap((path) => curvePoints(path.curve, middle)));
+  };
   const drawing = new PathDrawing(view.clips);
   const pickedId = signal<string | null>(null);
   effect(() => drawing.place(inView(), looks(), middleOf(view.area()), view.factoryView()));
@@ -72,28 +74,42 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
     snapshot: view.snapshot,
     stations: () => view.shapes()?.truckStations ?? [],
     itemName: view.itemName,
-    listed: (vehicle) => vehicle.legs.some((leg) => leg.paths.some((path) => drawnIds().has(path))),
+    listed: (vehicle) =>
+      vehicle.legs.some((leg) => leg.paths.some((path) => drawnIds().has(path))) ||
+      vehicle.risks.some(({ position }) => inTheArea(position)),
   });
+  const riskOfTheVehicle = computed(() =>
+    !view.factoryView() && view.openTab() === VehiclesTabKey ? choice.riskFacts() : null,
+  );
   const routeDrawing = new RouteDrawing();
-  const lit = signal<LitInTheScene | null>(null);
   effect(() => {
-    const route = view.factoryView() ? null : choice.route();
-    const bounds = routeDrawing.place(inView(), route, middleOf(view.area()));
-    const what = untracked(choice.chosen);
-    lit.set(bounds && what ? { what, bounds, pointerOver: [] } : null);
+    const chosen = view.factoryView() ? null : choice.route();
+    const routes = riskOfTheVehicle()?.vehicles ?? (chosen ? [chosen] : []);
+    routeDrawing.place(inView(), routes, middleOf(view.area()));
   });
-  const inTheArea = (position: TrackPosition) => inArea(inCentimetres(position), view.area());
+  const lit = computed((): LitInTheScene | null => {
+    const [what, route] = [choice.chosen(), choice.route()];
+    if (view.factoryView() || !what || !route) return null;
+    const onRoute = inView().filter((path) => route.paths.has(path.id));
+    return onRoute.length > 0 ? { what, bounds: boundsOf(onRoute), pointerOver: [] } : null;
+  });
   const design = pathDesignChoice({
     snapshot: view.snapshot,
-    listed: ({ position }) => position !== null && inTheArea(position),
+    listed: ({ position }) => inTheArea(position),
   });
+  const designRisk = computed(() =>
+    !view.factoryView() && view.openTab() === PathDesignTabKey ? design.picked() : null,
+  );
+  const placeInTheArea = ({ position }: VehicleRiskResponse): RiskPlace | null =>
+    inTheArea(position) ? { paths: [], position } : null;
   const riskDrawing = new RiskDrawing();
   const litRisk = signal<LitInTheScene | null>(null);
   effect(() => {
-    const shown = !view.factoryView() && view.openTab() === PathDesignTabKey;
-    const risk = shown ? design.picked() : null;
-    const drawn = riskDrawing.place(inView(), risk, middleOf(view.area()));
-    litRisk.set(risk && drawn && { what: risk, ...drawn });
+    const chosen = riskOfTheVehicle()?.risk;
+    const place = chosen ? placeInTheArea(chosen) : designRisk();
+    const drawn = riskDrawing.place(inView(), place, middleOf(view.area()));
+    const what = chosen ?? place;
+    litRisk.set(what && drawn && { what, ...drawn });
   });
 
   return {
@@ -102,7 +118,11 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
       const path = pickedPath();
       return path ? vehiclePathFacts(path) : null;
     }),
-    offersTab: computed(() => !view.factoryView() && inView().length > 0),
+    offersTab: computed(() => {
+      const listing = choice.listing();
+      const listsVehicles = listing.state === 'ready' && listing.vehicles.length > 0;
+      return !view.factoryView() && (inView().length > 0 || listsVehicles);
+    }),
     offersDesignTab: computed(() => {
       const stations = view.shapes()?.truckStations ?? [];
       return (
@@ -111,15 +131,8 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
       );
     }),
     design,
-    listing: choice.listing,
-    chosen: choice.chosen,
-    details: choice.details,
-    bounds: () => {
-      const middle = middleOf(view.area());
-      return new THREE.Box3().setFromPoints(
-        inView().flatMap((path) => curvePoints(path.curve, middle)),
-      );
-    },
+    choice,
+    bounds: () => boundsOf(inView()),
     layer: {
       drawing: [drawing, routeDrawing],
       pieces: {
@@ -132,7 +145,11 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
       },
       lit,
     },
-    riskLayer: { drawing: [riskDrawing], lit: litRisk, card: design.details },
+    riskLayer: {
+      drawing: [riskDrawing],
+      lit: litRisk,
+      card: computed(() => riskOfTheVehicle() ?? design.details()),
+    },
   };
 }
 
@@ -218,23 +235,22 @@ class RouteDrawing {
 
   place(
     paths: readonly MapVehiclePath[],
-    route: VehicleRoute | null,
+    routes: readonly VehicleRoute[],
     middle: { x: number; y: number },
-  ): THREE.Box3 | null {
+  ): void {
     empty(this.group);
-    const onRoute = route ? paths.filter((path) => route.paths.has(path.id)) : [];
-    if (!route || onRoute.length === 0) return null;
-    const mesh = routeRibbon(
-      onRoute.map((path) => curvePoints(path.curve, middle)),
-      this.materials.onTopIn(route.colour),
-    );
-    Object.assign(mesh, {
-      name: 'vehicle-route',
-      userData: { vehicle: route.name, paths: onRoute.map((path) => path.id) },
-    });
-    this.group.add(mesh);
-    this.group.updateMatrixWorld(true);
-    return new THREE.Box3().setFromObject(this.group);
+    for (const route of routes) {
+      const onRoute = paths.filter((path) => route.paths.has(path.id));
+      if (onRoute.length === 0) continue;
+      const lines = onRoute.map((path) => {
+        const sharing = routes.filter((one) => one.paths.has(path.id));
+        const inItsLane = { lane: sharing.indexOf(route), of: sharing.length };
+        return inLane(curvePoints(path.curve, middle), inItsLane);
+      });
+      const userData = { vehicle: route.name, paths: onRoute.map((path) => path.id) };
+      const mesh = routeRibbon(lines, this.materials.onTopIn(route.colour));
+      this.group.add(Object.assign(mesh, { name: 'vehicle-route', userData }));
+    }
   }
 
   dispose(): void {
@@ -243,13 +259,18 @@ class RouteDrawing {
   }
 }
 
+interface RiskPlace {
+  readonly paths: readonly string[];
+  readonly position: TrackPosition | null;
+}
+
 class RiskDrawing {
   readonly group = Object.assign(new THREE.Group(), { name: 'vehicle-risk' });
   private readonly materials = new LayerMaterials([]);
 
   place(
     paths: readonly MapVehiclePath[],
-    risk: VehiclePathDesignRiskResponse | null,
+    risk: RiskPlace | null,
     middle: { x: number; y: number },
   ): Pick<LitInTheScene, 'bounds' | 'pointerOver'> | null {
     empty(this.group);

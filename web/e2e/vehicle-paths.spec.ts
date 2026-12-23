@@ -363,7 +363,9 @@ test.describe('the vehicle path layer on the world map', () => {
     ).toBeVisible();
     await expect(chosenVehicleRisk(page)).toContainText('no way leads from the stop before');
     await expect(chosenVehicleRisk(page)).toContainText(/E2 Wrong In at -?[\d,]+, -?[\d,]+/);
-    await expect(chosenVehicleRisk(page).locator('.risk-vehicles li')).toHaveCount(1);
+    await expect(
+      chosenVehicleRisk(page).locator('ul[aria-label="Vehicles it concerns"] li'),
+    ).toHaveCount(1);
     await expect(page.locator('path.picked-risk-place')).toHaveCount(1);
     await expect(routeOutline(page)).toHaveCount(1);
     await expect(routeOutline(page)).not.toHaveClass(/dashed/);
@@ -391,7 +393,9 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(chosenVehicleRisk(page)).toContainText(
       'Unnamed at B1 WRONG OUT LOOP 1 waits for B1 WRONG LOOP 2 at B1 WRONG IN LOOP 2, which waits for Unnamed at B1 WRONG OUT LOOP 1',
     );
-    await expect(chosenVehicleRisk(page).locator('.risk-vehicles li')).toHaveCount(2);
+    await expect(
+      chosenVehicleRisk(page).locator('ul[aria-label="Vehicles it concerns"] li'),
+    ).toHaveCount(2);
     await expect(routeOutline(page)).toHaveCount(
       pathsOf(fleet[b1Loop2]).size + pathsOf(lockedWithIt).size,
     );
@@ -422,7 +426,9 @@ test.describe('the vehicle path layer on the world map', () => {
     ]);
     await details.locator('ol.risks button.place').last().click();
     await expect(chosenVehicleRisk(page)).toContainText('Delays the vehicle');
-    await expect(chosenVehicleRisk(page).locator('.risk-vehicles li')).toHaveCount(2);
+    await expect(
+      chosenVehicleRisk(page).locator('ul[aria-label="Vehicles it concerns"] li'),
+    ).toHaveCount(2);
 
     await vehicleButton(page, b3Through).click();
     await expect(details).toHaveCount(0);

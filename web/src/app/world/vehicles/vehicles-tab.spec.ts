@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { VehicleDetails } from './vehicle-details';
 import { VehicleListing } from './vehicle-listing';
@@ -47,7 +48,7 @@ const unreachable: VehicleRiskFacts = {
   place: 'In at 0, 0',
   numbers: [],
   sharedBy: 'f1, f2',
-  routes: ['f1', 'f2'].map((name) => ({
+  vehicles: ['f1', 'f2'].map((name) => ({
     name,
     colour: '#26c6da',
     paths: new Set<string>(),
@@ -195,7 +196,6 @@ describe('VehiclesTab', () => {
   it('chooses a risk by its place, and lets go of it on a second click', () => {
     const { tab, fixture } = tabChoosing();
     fixture.componentInstance.chosen.set('f1');
-    fixture.componentRef.setInput('placesRisks', true);
     fixture.componentRef.setInput('details', { ...f1Details, risks: [unreachable] });
     fixture.detectChanges();
     const place = tab.querySelector<HTMLButtonElement>('ol.risks button.place')!;
@@ -207,6 +207,25 @@ describe('VehiclesTab', () => {
 
     place.click();
     expect(fixture.componentInstance.picked()).toBeNull();
+  });
+
+  it('links to 3D from the chosen risk only', () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const { tab, fixture } = tabChoosing();
+    const other = { ...unreachable, risk: { ...unreachable.risk, sitsAt: 'elsewhere' } };
+    fixture.componentInstance.chosen.set('f1');
+    fixture.componentRef.setInput('details', { ...f1Details, risks: [other, unreachable] });
+    fixture.componentRef.setInput('seeIn3d', { route: ['/there'], query: { at: 'In' } });
+    fixture.detectChanges();
+    expect(tab.querySelector('a.see-in-3d')).toBeNull();
+
+    fixture.componentInstance.picked.set(unreachable.risk);
+    fixture.detectChanges();
+
+    const links = [...tab.querySelectorAll('ol.risks li')].map((risk) =>
+      risk.querySelector('a.see-in-3d')?.getAttribute('href'),
+    );
+    expect(links).toEqual([undefined, '/there?at=In']);
   });
 
   it('says why the vehicle risks were not checked', () => {

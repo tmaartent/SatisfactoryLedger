@@ -2,8 +2,8 @@ import { Page } from '@playwright/test';
 
 import { trucks } from './api';
 import recorded from './fixtures/api.json' with { type: 'json' };
-import { evidence, expect, phone, tabLiesOverPage, test, touch, whole } from './test';
-import { expectInTheMiddleOfTheSeenPart, lit, pointAt } from './scene';
+import { evidence, expect, phone, tabLiesOverPage, test, whole } from './test';
+import { expectInTheMiddleOfTheSeenPart, lit, pointAtTheLitRisk } from './scene';
 
 const areaAroundB2sCrossingsAndTheHalfBuiltNetwork = `/snapshots/${trucks}/area?x0=228000&y0=-178000&x1=246000&y1=-158000`;
 
@@ -187,20 +187,79 @@ test.describe('the vehicle paths in the 3D view of an area', () => {
       await tabButton.click();
       await expect(tab).toBeHidden();
     }
-    const card = page.locator('.stage .risk-card');
-    const onTheRisk = await pointAt(page, litPickedRisk);
-    expect(onTheRisk).not.toBeNull();
-    const canvas = (await page.locator('.stage canvas').boundingBox())!;
-    const offTheRisk = { x: canvas.x + 4, y: canvas.y + canvas.height - 4 };
-    const pointTo = async ({ x, y }: { x: number; y: number }) =>
-      (await touch(page)) ? page.touchscreen.tap(x, y) : page.mouse.move(x, y);
-    await pointTo(onTheRisk!);
-    await expect(card).toContainText('Stops vehicles');
-    await expect(card).toContainText('Dead end');
-    await expect(card).toContainText(deadEnd);
-    await evidence(page, 'path-design-card-in-3d', card);
-    await pointTo(offTheRisk);
-    await expect(card).toHaveCount(0);
+    await pointAtTheLitRisk(page, litPickedRisk, async (card) => {
+      await expect(card).toContainText('Stops vehicles');
+      await expect(card).toContainText('Dead end');
+      await expect(card).toContainText(deadEnd);
+      await evidence(page, 'path-design-card-in-3d', card);
+    });
+  });
+
+  test('See in 3D on the map opens the area around the chosen vehicle risk, with its vehicle and the risk chosen in the Vehicles tab, lit and framed, the route of each vehicle it concerns in its own colour, its card shown by hover or tap, also once the link is reloaded', async ({
+    page,
+  }) => {
+    const tabButton = page.locator('app-sidebar nav.rail button[aria-label="Vehicles"]');
+    const tab = page.locator('app-sidebar section.vehicles');
+    const vehicle = tab.locator('button.vehicle', { hasText: 'B1 WRONG LOOP 2' });
+    const chosen = tab.getByRole('region', { name: 'Chosen vehicle risk' });
+    const seeIn3d = tab.getByRole('link', { name: 'See in 3D' });
+
+    await page.goto(`/snapshots/${trucks}/map`);
+    await whole(page);
+    await tabButton.click();
+    await vehicle.click();
+    await expect(seeIn3d).toHaveCount(0);
+    await tab.locator('ol.risks button.place').click();
+    await expect(seeIn3d).toBeVisible();
+    await seeIn3d.scrollIntoViewIfNeeded();
+    await evidence(page, 'vehicle-risk-see-in-3d', seeIn3d, tab.locator('ol.risks'));
+    await seeIn3d.click();
+    await expect(page).toHaveURL(
+      /\/area\?x0=\d+&y0=-\d+&x1=\d+&y1=-\d+&vehicleRisk=waitCycleAtIntersections&at=.+&vehicle=/,
+    );
+
+    const expectChosenAndLit = async () => {
+      await whole(page);
+      await expect.poll(async () => (await lit(page, litPickedRisk)).count).toBeGreaterThan(100);
+      if (tabLiesOverPage(page)) await tabButton.click();
+      await expect(vehicle).toHaveAttribute('aria-expanded', 'true');
+      await expect(
+        chosen.getByRole('heading', { name: 'Wait cycle at intersections' }),
+      ).toBeVisible();
+      await expect(chosen.getByRole('list', { name: 'Vehicles it concerns' })).toContainText(
+        'B1 WRONG LOOP 2',
+      );
+    };
+    await expectChosenAndLit();
+    if (phone(page)) await expectInTheMiddleOfTheSeenPart(page, litPickedRisk);
+    const colours = await chosen
+      .locator('ul .swatch')
+      .evaluateAll((swatches) =>
+        swatches.map((swatch) =>
+          getComputedStyle(swatch).backgroundColor.match(/\d+/g)!.map(Number),
+        ),
+      );
+    expect(colours).toHaveLength(2);
+    if (!tabLiesOverPage(page))
+      for (const colour of colours)
+        await expect
+          .poll(async () => (await lit(page, colour, masks(page))).count)
+          .toBeGreaterThan(100);
+    await evidence(page, 'vehicle-risk-in-3d', page.locator('.stage'), chosen);
+
+    await page.reload();
+    await expectChosenAndLit();
+
+    if (tabLiesOverPage(page)) {
+      await tabButton.click();
+      await expect(tab).toBeHidden();
+    }
+    await pointAtTheLitRisk(page, litPickedRisk, async (card) => {
+      await expect(card).toContainText('Stops the vehicle later, or can lock');
+      await expect(card).toContainText('Wait cycle at intersections');
+      await expect(card).toContainText('B1 WRONG LOOP 2');
+      await evidence(page, 'vehicle-risk-card-in-3d', card);
+    });
   });
 });
 

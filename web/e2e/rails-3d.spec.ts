@@ -2,9 +2,9 @@ import { Locator, Page } from '@playwright/test';
 
 import { rails } from './api';
 import recorded from './fixtures/api.json' with { type: 'json' };
-import { evidence, expect, pages, phone, tabLiesOverPage, test, touch, whole } from './test';
+import { evidence, expect, pages, phone, tabLiesOverPage, test, whole } from './test';
 import { mapStoppedMoving } from './map';
-import { expectInTheMiddleOfTheSeenPart, lit, pointAt } from './scene';
+import { expectInTheMiddleOfTheSeenPart, lit, pointAtTheLitRisk } from './scene';
 
 const recordedAnswers: Record<string, { body: unknown }> = recorded.answers;
 
@@ -195,15 +195,7 @@ test.describe('the rails in the 3D view of an area (ADR-0024)', () => {
       await trainsButton.click();
       await expect(trains).toBeHidden();
     }
-    const card = page.locator('.stage .risk-card');
-    const onTheRisk = await pointAt(page, litPickedRisk);
-    expect(onTheRisk).not.toBeNull();
-    const canvas = (await page.locator('.stage canvas').boundingBox())!;
-    const offTheRisk = { x: canvas.x + 4, y: canvas.y + canvas.height - 4 };
-    if (onTheRisk) {
-      if (await touch(page)) await page.touchscreen.tap(onTheRisk.x, onTheRisk.y);
-      else await page.mouse.move(onTheRisk.x, onTheRisk.y);
-      await expect(card).toBeVisible();
+    await pointAtTheLitRisk(page, litPickedRisk, async (card) => {
       await expect(card).toContainText('Can lock');
       await expect(card).toContainText("Train doesn't fit after a path signal");
       await expect(card).toContainText('Signal at 2,810, -1,739');
@@ -215,10 +207,7 @@ test.describe('the rails in the 3D view of an area (ADR-0024)', () => {
           .evaluate((swatch) => getComputedStyle(swatch).backgroundColor),
       ).toBe('rgb(156, 204, 101)');
       await evidence(page, 'risk-card-in-3d', card);
-      if (await touch(page)) await page.touchscreen.tap(offTheRisk.x, offTheRisk.y);
-      else await page.mouse.move(offTheRisk.x, offTheRisk.y);
-      await expect(card).toHaveCount(0);
-    }
+    });
     if (!viewUncovered) await trainsButton.click();
     await chosenTrainRisk.getByRole('button', { name: 'Clear' }).click();
     await expect(chosenTrainRisk).toHaveCount(0);

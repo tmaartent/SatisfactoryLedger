@@ -3,13 +3,14 @@ import { MapConveyor } from '../../api/models/map-conveyor';
 import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { VehiclePathDesignRiskResponse } from '../../api/models/vehicle-path-design-risk-response';
+import { VehicleRiskResponse } from '../../api/models/vehicle-risk-response';
 import { Position } from '../../shared/display';
 import { Area, areaAround, inCentimetres } from './area-model';
 
 const MarginCentimetres = 3000;
 
 type Placed = Pick<
-  RailDesignRiskResponse | TrainRiskResponse | VehiclePathDesignRiskResponse,
+  RailDesignRiskResponse | TrainRiskResponse | VehiclePathDesignRiskResponse | VehicleRiskResponse,
   'kind' | 'sitsAt' | 'position'
 >;
 
@@ -17,6 +18,7 @@ export type Problem = { snapshot: string } & (
   | { railDesignRisk: Placed }
   | { trainRisk: Placed; train: string }
   | { pathDesignRisk: Placed }
+  | { vehicleRisk: Placed; vehicle: string }
   | { pipeDesignRisk: Pick<DesignRiskResponse, 'kind' | 'piece' | 'position'> }
   | { conveyor: Pick<MapConveyor, 'id' | 'curve'> }
 );
@@ -28,6 +30,7 @@ export type RailChoice =
 export type SeeIn3dChoice =
   | RailChoice
   | { tab: 'path-design'; kind: string; sitsAt: string }
+  | { tab: 'vehicles'; kind: string; sitsAt: string; chosen: string }
   | { tab: 'pipe-design'; kind: string; piece: string }
   | { tab: 'info'; piece: string };
 
@@ -65,6 +68,15 @@ function placeAndChoice(problem: Problem): [Area, Record<string, string>] | null
     const risk = problem.pathDesignRisk;
     return risk.position
       ? [areaAroundPlace(risk.position), { pathDesign: risk.kind, at: risk.sitsAt }]
+      : null;
+  }
+  if ('vehicleRisk' in problem) {
+    const risk = problem.vehicleRisk;
+    return risk.position
+      ? [
+          areaAroundPlace(risk.position),
+          { vehicleRisk: risk.kind, at: risk.sitsAt, vehicle: problem.vehicle },
+        ]
       : null;
   }
   if ('pipeDesignRisk' in problem) {
@@ -106,6 +118,8 @@ export function choiceFrom(query: Readonly<Record<string, unknown>>): SeeIn3dCho
   const trainRisk = text('trainRisk');
   const train = text('train');
   const pathDesign = text('pathDesign');
+  const vehicleRisk = text('vehicleRisk');
+  const vehicle = text('vehicle');
   const pipeDesign = text('pipeDesign');
   const piece = text('piece');
   const select = text('select');
@@ -116,5 +130,7 @@ export function choiceFrom(query: Readonly<Record<string, unknown>>): SeeIn3dCho
   if (pathDesign !== null) return { tab: 'path-design', kind: pathDesign, sitsAt };
   if (trainRisk !== null && train !== null)
     return { tab: 'trains', kind: trainRisk, sitsAt, chosen: train };
+  if (vehicleRisk !== null && vehicle !== null)
+    return { tab: 'vehicles', kind: vehicleRisk, sitsAt, chosen: vehicle };
   return null;
 }

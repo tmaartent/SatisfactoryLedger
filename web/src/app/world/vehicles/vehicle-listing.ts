@@ -30,7 +30,7 @@ export type VehicleListing =
 export function vehicleListing(
   answer: VehiclesResponse | undefined,
   failed: string | null,
-  listed: (vehicle: VehicleResponse) => boolean = () => true,
+  listed: (vehicle: VehicleResponse) => boolean,
 ): VehicleListing {
   if (failed !== null) return { state: 'failed', reason: failed };
   if (!answer) return { state: 'pending' };

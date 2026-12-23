@@ -1,5 +1,7 @@
 import { expect, Locator, Page } from '@playwright/test';
 
+import { touch } from './test';
+
 const ColourTolerance = 12;
 
 export interface Lit {
@@ -68,14 +70,30 @@ export async function lit(
   );
 }
 
-export async function pointAt(
-  page: Page,
-  colour: number[],
-): Promise<{ x: number; y: number } | null> {
+async function pointAt(page: Page, colour: number[]): Promise<{ x: number; y: number } | null> {
   const masks = [page.locator('.stage > :not(canvas)'), page.locator('app-sidebar')];
   const { inside } = await lit(page, colour, masks, 4);
   const box = await page.locator('.stage canvas').boundingBox();
   return inside && box && { x: box.x + inside.x, y: box.y + inside.y };
+}
+
+export async function pointAtTheLitRisk(
+  page: Page,
+  colour: number[],
+  expectCard: (card: Locator) => Promise<void>,
+): Promise<void> {
+  const card = page.locator('.stage .risk-card');
+  const onTheRisk = await pointAt(page, colour);
+  expect(onTheRisk).not.toBeNull();
+  const canvas = (await page.locator('.stage canvas').boundingBox())!;
+  const offTheRisk = { x: canvas.x + 4, y: canvas.y + canvas.height - 4 };
+  const pointTo = async ({ x, y }: { x: number; y: number }) =>
+    (await touch(page)) ? page.touchscreen.tap(x, y) : page.mouse.move(x, y);
+  await pointTo(onTheRisk!);
+  await expect(card).toBeVisible();
+  await expectCard(card);
+  await pointTo(offTheRisk);
+  await expect(card).toHaveCount(0);
 }
 
 export async function expectInTheMiddleOfTheSeenPart(page: Page, colour: number[]): Promise<void> {

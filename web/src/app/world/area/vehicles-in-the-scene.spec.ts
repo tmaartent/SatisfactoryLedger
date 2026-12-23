@@ -10,6 +10,7 @@ import { MapTruckStation } from '../../api/models/map-truck-station';
 import { VehiclePathDesignRiskResponse } from '../../api/models/vehicle-path-design-risk-response';
 import { VehiclePathDesignRisksResponse } from '../../api/models/vehicle-path-design-risks-response';
 import { VehicleResponse } from '../../api/models/vehicle-response';
+import { VehicleRiskResponse } from '../../api/models/vehicle-risk-response';
 import { VehiclesResponse } from '../../api/models/vehicles-response';
 import { Area } from './area-model';
 import { layersFromAbove } from './layers-from-above.testing';
@@ -300,7 +301,7 @@ describe("an area's Vehicles tab", () => {
   it('lists only the vehicles whose route takes a path drawn in the area, in their colours on the map', async () => {
     const { vehicles, settled } = inScene({ fleet: aFleet });
     await settled();
-    expect(vehicles.listing()).toEqual({
+    expect(vehicles.choice.listing()).toEqual({
       state: 'ready',
       kindsNotChecked: [],
       vehicles: [
@@ -330,7 +331,7 @@ describe("choosing a vehicle in an area's 3D view", () => {
     const { vehicles, scene, settled } = inScene({ fleet: aFleet });
     await settled();
 
-    vehicles.chosen.set('id of drives past the edge');
+    vehicles.choice.chosen.set('id of drives past the edge');
     TestBed.tick();
 
     const [route] = meshes(scene, 'vehicle-route');
@@ -347,7 +348,7 @@ describe("choosing a vehicle in an area's 3D view", () => {
     const { vehicles, framed, settled } = inScene({ fleet: aFleet });
     await settled();
 
-    vehicles.chosen.set('id of drives past the edge');
+    vehicles.choice.chosen.set('id of drives past the edge');
     TestBed.tick();
 
     expect(framed).toHaveLength(1);
@@ -359,10 +360,10 @@ describe("choosing a vehicle in an area's 3D view", () => {
     const { vehicles, settled } = inScene({ fleet: aFleet });
     await settled();
 
-    vehicles.chosen.set('id of drives here');
+    vehicles.choice.chosen.set('id of drives here');
     TestBed.tick();
 
-    expect(vehicles.details()).toEqual(
+    expect(vehicles.choice.details()).toEqual(
       expect.objectContaining({ name: 'drives here', kind: 'Truck', fuel: 'name of Desc_Coal_C' }),
     );
   });
@@ -370,31 +371,31 @@ describe("choosing a vehicle in an area's 3D view", () => {
   it('lets go when cleared: no route is drawn and no details shown', async () => {
     const { vehicles, scene, settled } = inScene({ fleet: aFleet });
     await settled();
-    vehicles.chosen.set('id of drives here');
+    vehicles.choice.chosen.set('id of drives here');
     TestBed.tick();
 
-    vehicles.chosen.set(null);
+    vehicles.choice.chosen.set(null);
     TestBed.tick();
 
     expect(meshes(scene, 'vehicle-route')).toEqual([]);
-    expect(vehicles.details()).toBeNull();
+    expect(vehicles.choice.details()).toBeNull();
   });
 
   it("can't choose a vehicle whose route doesn't pass through the area", async () => {
     const { vehicles, scene, settled } = inScene({ fleet: aFleet });
     await settled();
 
-    vehicles.chosen.set('id of drives elsewhere');
+    vehicles.choice.chosen.set('id of drives elsewhere');
     TestBed.tick();
 
     expect(meshes(scene, 'vehicle-route')).toEqual([]);
-    expect(vehicles.details()).toBeNull();
+    expect(vehicles.choice.details()).toBeNull();
   });
 
   it('leaves the route out of what a press hits, so a press still picks the path under it', async () => {
     const { vehicles, press, settled } = inScene({ fleet: aFleet });
     await settled();
-    vehicles.chosen.set('id of drives here');
+    vehicles.choice.chosen.set('id of drives here');
     TestBed.tick();
 
     press(sceneX(25));
@@ -408,7 +409,7 @@ describe("the Vehicles tab of a factory's 3D view", () => {
     const { vehicles, scene, settled } = inScene({ fleet: aFleet, factoryView: true });
     await settled();
 
-    vehicles.chosen.set('id of drives here');
+    vehicles.choice.chosen.set('id of drives here');
     TestBed.tick();
 
     expect(vehicles.offersTab()).toBe(false);
@@ -603,7 +604,7 @@ describe("the Path design tab of an area's 3D view", () => {
 
   it("doesn't frame a chosen vehicle's route again when the risk is let go of", async () => {
     const { vehicles, framed } = await withRisks({ fleet: aFleet });
-    vehicles.chosen.set('id of drives here');
+    vehicles.choice.chosen.set('id of drives here');
     TestBed.tick();
     vehicles.design.picked.set(roadEnd);
     TestBed.tick();
@@ -612,5 +613,198 @@ describe("the Path design tab of an area's 3D view", () => {
     vehicles.design.picked.set(null);
     TestBed.tick();
     expect(framed).toHaveLength(2);
+  });
+});
+
+const vehicleRisk = (marks: Partial<VehicleRiskResponse>): VehicleRiskResponse => ({
+  kind: 'waitCycleAtIntersections',
+  vehicles: [],
+  sitsAt: 'a crossing',
+  from: null,
+  stop: { node: 'crossing', station: null },
+  position: { x: 25, y: 0, z: 10 },
+  numbers: [],
+  fluidStation: null,
+  waits: [],
+  docking: [],
+  heldUp: [],
+  ...marks,
+});
+
+const theyWait = vehicleRisk({ vehicles: ['id of first', 'id of second'] });
+const farRisk = vehicleRisk({
+  vehicles: ['id of first', 'id of second'],
+  sitsAt: 'far crossing',
+  position: { x: 5050, y: 0, z: 10 },
+});
+const itStands = vehicleRisk({
+  kind: 'incompatibleStation',
+  vehicles: ['id of without a way'],
+  sitsAt: 'lone',
+  position: { x: 100, y: 5, z: 10 },
+});
+
+const vehicleKind = {
+  source: 'Truck Test World',
+  sourceUrl: 'https://example.test',
+  order: 'stopsLaterOrCanLock',
+  count: 1,
+  notCheckedBecause: null,
+} as const;
+const fleetAtRisk: VehiclesResponse = {
+  holdsVehiclePaths: true,
+  vehicleRisksNotCheckedBecause: null,
+  vehicleRiskKinds: [
+    {
+      ...vehicleKind,
+      kind: 'waitCycleAtIntersections',
+      title: 'Wait cycle at intersections',
+      summary: 'They wait for each other.',
+    },
+  ],
+  vehicles: [
+    vehicle('first', [['here', 'far away']], { risks: [theyWait, farRisk], riskCount: 2 }),
+    vehicle('second', [['here'], ['over the edge']], { risks: [theyWait], riskCount: 1 }),
+    vehicle('without a way', [], { risks: [itStands], riskCount: 1 }),
+    vehicle('at risk elsewhere', [['far away']], { risks: [farRisk], riskCount: 1 }),
+  ],
+};
+
+describe("the vehicle risks in an area's 3D view", () => {
+  const withRisks = async (options: Parameters<typeof inScene>[0] = {}) => {
+    const shown = inScene({ fleet: fleetAtRisk, openTab: 'vehicles', ...options });
+    await shown.settled();
+    const choose = (name: string, risk: VehicleRiskResponse | null) => {
+      shown.vehicles.choice.chosen.set(`id of ${name}`);
+      shown.vehicles.choice.pickedRisk.set(risk);
+      TestBed.tick();
+    };
+    const routes = () =>
+      Object.fromEntries(
+        meshes(shown.scene, 'vehicle-route').map((mesh) => [
+          mesh.userData['vehicle'],
+          mesh.userData['paths'],
+        ]),
+      );
+    return { ...shown, choose, routes };
+  };
+
+  it('lists a vehicle with a risk in the area, also when its route takes no path there', async () => {
+    const { vehicles } = await withRisks();
+    const listing = vehicles.choice.listing();
+    expect(listing.state === 'ready' && listing.vehicles.map(({ name }) => name)).toEqual([
+      'first',
+      'second',
+      'without a way',
+    ]);
+  });
+
+  it('offers the tab where only such a risk lies in the area', async () => {
+    const { vehicles } = await withRisks({ paths: [path('far away', 5000, 5100)] });
+    expect(vehicles.offersTab()).toBe(true);
+  });
+
+  it('rings the place of the chosen risk in yellow and frames it, while the tab is open', async () => {
+    const { scene, framed, choose, openTab } = await withRisks();
+    choose('without a way', itStands);
+
+    const [ring] = meshes(scene, 'picked-risk-place');
+    expect(ring.position.x).toBeCloseTo(sceneX(100));
+    expect(framed).toHaveLength(1);
+    expect(framed[0].containsPoint(new THREE.Vector3(sceneX(100), 10.5, 5))).toBe(true);
+
+    openTab.set('path-design');
+    TestBed.tick();
+    expect(meshes(scene, 'picked-risk-place')).toEqual([]);
+  });
+
+  it('draws the route of each vehicle the chosen risk concerns, cut at the area', async () => {
+    const { choose, routes } = await withRisks();
+    choose('first', null);
+    expect(routes()).toEqual({ first: ['here'] });
+
+    choose('first', theyWait);
+    expect(routes()).toEqual({ first: ['here'], second: ['here', 'over the edge'] });
+
+    choose('first', null);
+    expect(routes()).toEqual({ first: ['here'] });
+  });
+
+  it('draws the routes in their own colours, side by side where they share a path', async () => {
+    const { scene, choose } = await withRisks({ paths: [path('here', 0, 50)] });
+    choose('first', theyWait);
+
+    const drawn = meshes(scene, 'vehicle-route');
+    const colours = drawn.map(
+      (mesh) =>
+        mesh.material instanceof THREE.MeshBasicMaterial && mesh.material.color.getHexString(),
+    );
+    expect(new Set(colours).size).toBe(2);
+    const [first, second] = drawn.map((mesh) => new THREE.Box3().setFromObject(mesh));
+    const [left, right] = first.min.z < second.min.z ? [first, second] : [second, first];
+    expect(left.max.z).toBeLessThanOrEqual(right.min.z + 0.01);
+  });
+
+  it('draws the routes for a risk outside the area, and rings and frames nothing for it', async () => {
+    const { scene, framed, choose, routes } = await withRisks();
+    choose('first', null);
+    choose('first', farRisk);
+
+    expect(Object.keys(routes())).toEqual(['first', 'second']);
+    expect(meshes(scene, 'picked-risk-place')).toEqual([]);
+    expect(framed).toHaveLength(1);
+  });
+
+  it("doesn't frame the vehicle's route again when its risk is let go of", async () => {
+    const { framed, choose } = await withRisks();
+    choose('first', null);
+    choose('first', theyWait);
+    expect(framed).toHaveLength(2);
+
+    choose('first', null);
+    expect(framed).toHaveLength(2);
+  });
+
+  it('chooses the vehicle and the risk a See in 3D link names, and frames the risk', async () => {
+    const { vehicles, framed, settled } = inScene({ fleet: fleetAtRisk, openTab: 'vehicles' });
+    vehicles.choice.choose({ ...theyWait, chosen: 'id of second' });
+    await settled();
+    TestBed.tick();
+
+    expect(vehicles.choice.chosen()).toBe('id of second');
+    expect(vehicles.choice.pickedRisk()).toEqual(theyWait);
+    const around = framed.at(-1)!;
+    expect(around.containsPoint(new THREE.Vector3(sceneX(25), 10.5, 0))).toBe(true);
+    expect(around.max.x).toBeLessThan(sceneX(50));
+  });
+
+  const pointers = [
+    ['the pointer is over it', 'mouse'],
+    ['it is tapped', 'touch'],
+  ] as const;
+  it.each(pointers)('gives the card of the lit risk where %s', async (_, pointer) => {
+    const { scene, choose, hover, press, card } = await withRisks();
+    choose('first', theyWait);
+    const ring = new THREE.Box3().setFromObject(meshes(scene, 'picked-risk-place')[0]);
+    const onTheRing = ring.max.x - 0.2;
+
+    if (pointer === 'mouse') hover(onTheRing);
+    else press(onTheRing, 0, 'touch');
+
+    expect(card()?.details).toMatchObject({
+      title: 'Wait cycle at intersections',
+      summary: 'They wait for each other.',
+      place: 'Path node at 25, 0',
+      vehicles: [{ name: 'first' }, { name: 'second' }],
+    });
+  });
+
+  it("lights nothing in a factory's view", async () => {
+    const { vehicles, scene, choose, routes } = await withRisks({ factoryView: true });
+    choose('first', theyWait);
+
+    expect(vehicles.offersTab()).toBe(false);
+    expect(routes()).toEqual({});
+    expect(meshes(scene, 'picked-risk-place')).toEqual([]);
   });
 });
