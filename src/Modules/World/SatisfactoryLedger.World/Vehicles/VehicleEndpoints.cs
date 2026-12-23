@@ -21,12 +21,15 @@ internal static class VehicleEndpoints
     {
         world.MapGet("/snapshots/{id:guid}/vehicles", GetAsync)
             .WithName("GetVehicles")
-            .WithSummary("What the analysis works out of a snapshot's vehicles: their routes, round trips and where they refuel")
+            .WithSummary("What the analysis works out of a snapshot's vehicles: their routes, round trips, where they refuel and their vehicle risks")
             .WithDescription("Every vehicle that drives by itself with its type, name, the game's saved error in its wording, its fuel, "
                 + "its stops (the path node and the truck station docking there), its route leg by leg (the vehicle paths in order and the virtual length, "
                 + "or why the leg has none: no way, or an exact tie), its route's virtual length, its round trip in seconds and the truck stations where it refuels. "
+                + "Each vehicle lists its vehicle risks with their count: not enough stations, a station it can't reach (with the stop it comes from), "
+                + "and a truck station of the other form, solid or fluid. A risk of several vehicles is listed on each of them. "
+                + "Each kind comes once, in the order of the risks, with a title, a one-line summary, its source, its order and how many there are. "
                 + "Worked out in the background after the import and stored (ADR-0037): 202 with status pending until the vehicles are ready, a problem with the reason when they failed. "
-                + "A snapshot imported before vehicle paths were read doesn't hold them, and answers so with no vehicles. Lengths are in metres.")
+                + "A snapshot imported before vehicle paths were read doesn't hold them, and answers so with no vehicles and why its vehicle risks were not checked. Lengths are in metres.")
             .ProducesProblem(StatusCodes.Status500InternalServerError);
 
         world.MapGet("/snapshots/{id:guid}/vehicle-path-design-risks", GetDesignRisksAsync)

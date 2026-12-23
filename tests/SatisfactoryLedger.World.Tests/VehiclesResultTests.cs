@@ -65,11 +65,40 @@ public class VehiclesResultTests
     }
 
     [Fact]
+    public void A_vehicle_points_at_its_risks_and_counts_them()
+    {
+        VehicleResult wrong = Named("E1 Wrong");
+
+        Assert.Equal(1, wrong.RiskCount);
+        VehicleRiskResult risk = Result.VehicleRisks.Risks[Assert.Single(wrong.RiskIndexes)];
+        Assert.Equal((VehicleRiskKind.NotEnoughStations, wrong.Id), (risk.Kind, Assert.Single(risk.Vehicles)));
+    }
+
+    [Fact]
+    public void A_vehicle_without_risks_counts_none()
+    {
+        Assert.Equal((0, 0), (Named("IO").RiskCount, Named("IO").RiskIndexes.Count));
+    }
+
+    [Fact]
+    public void An_unreachable_station_keeps_the_stops_of_its_leg()
+    {
+        VehicleResult e2 = Assert.Single(Result.Vehicles, vehicle => vehicle.Stops.Any(stop => stop.Station is { } station && StationName(station) == "E2 Wrong In"));
+
+        VehicleRiskResult risk = Result.VehicleRisks.Risks[Assert.Single(e2.RiskIndexes)];
+
+        Assert.Equal((VehicleRiskKind.StationUnreachable, e2.Stops[1], e2.Stops[0]), (risk.Kind, risk.From, risk.Stop));
+        Assert.Equal(e2.Stops[0].Station, risk.SitsAt);
+        Assert.NotNull(risk.Position);
+    }
+
+    [Fact]
     public void A_snapshot_without_vehicle_paths_says_it_doesnt_hold_them()
     {
         VehiclePathsResult result = VehiclePathsResult.Compute(VehiclePathsDocument.From(TruckTestWorld.Document with { VehiclePaths = null }));
 
         Assert.Equal((false, 0), (result.HoldsVehiclePaths, result.Vehicles.Count));
         Assert.Equal("The snapshot doesn't hold the vehicle paths: import the save again to check this.", result.DesignRisks.NotCheckedBecause);
+        Assert.Equal("The snapshot doesn't hold the vehicle paths: import the save again to check this.", result.VehicleRisks.NotCheckedBecause);
     }
 }

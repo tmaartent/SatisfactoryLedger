@@ -53,6 +53,10 @@ public sealed class WorldVehiclesApiTests(LedgerApiFactory api) : IAsyncLifetime
         JsonNode vehicles = (await response.Content.ReadFromJsonAsync<JsonNode>(TestContext.Current.CancellationToken))!;
         Assert.True(vehicles["holdsVehiclePaths"]!.GetValue<bool>());
         Assert.Equal(28, vehicles["vehicles"]!.AsArray().Count);
+        Assert.Null(vehicles["vehicleRisksNotCheckedBecause"]);
+        Assert.Equal(["notEnoughStations", "stationUnreachable", "incompatibleStation"], vehicles["vehicleRiskKinds"]!.AsArray().Select(kind => kind!["kind"]!.GetValue<string>()));
+        JsonNode wrong = Assert.Single(vehicles["vehicles"]!.AsArray(), vehicle => vehicle!["name"]!.GetValue<string>() == "E1 Wrong")!;
+        Assert.Equal((1, "notEnoughStations"), (wrong["riskCount"]!.GetValue<int>(), wrong["risks"]![0]!["kind"]!.GetValue<string>()));
         VehiclePathsResult onRequest = VehiclePathsResult.Compute(VehiclePathsDocument.From(await DocumentOfAsync(snapshot.Id)));
         var json = api.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<Microsoft.AspNetCore.Http.Json.JsonOptions>>().Value.SerializerOptions;
         Assert.True(JsonNode.DeepEquals(System.Text.Json.JsonSerializer.SerializeToNode(VehiclesResponse.From(onRequest), json), vehicles));
@@ -137,6 +141,7 @@ public sealed class WorldVehiclesApiTests(LedgerApiFactory api) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         JsonNode body = (await response.Content.ReadFromJsonAsync<JsonNode>(TestContext.Current.CancellationToken))!;
         Assert.Equal((false, 0), (body["holdsVehiclePaths"]!.GetValue<bool>(), body["vehicles"]!.AsArray().Count));
+        Assert.Equal("The snapshot doesn't hold the vehicle paths: import the save again to check this.", body["vehicleRisksNotCheckedBecause"]!.GetValue<string>());
         JsonNode report = (await _client.GetFromJsonAsync<JsonNode>($"/api/v1/world/snapshots/{old}/vehicle-path-design-risks", TestContext.Current.CancellationToken))!;
         Assert.Equal("The snapshot doesn't hold the vehicle paths: import the save again to check this.", report["notCheckedBecause"]!.GetValue<string>());
     }
