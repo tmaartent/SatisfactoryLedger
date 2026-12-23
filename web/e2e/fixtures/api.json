@@ -1,9 +1,9 @@
 {
-  "snapshot": "01a28921-107c-7908-b299-04842fcc3394",
-  "pipes": "01a28921-1446-7fb0-bcb5-2a0b501442b8",
-  "rails": "01a28921-0d72-7847-accb-d844b36a8611",
-  "trucks": "01a29b29-b42a-7add-a9f6-1caabdc682e4",
-  "factory": "01a28921-2876-729f-8838-b9860d207b0d",
+  "snapshot": "01a2a1af-c245-7d77-8f69-9b30ee7fc7ef",
+  "pipes": "01a2a1af-c59a-7fd2-99f7-2e4e5f5119cf",
+  "rails": "01a2a1af-bec5-7384-a468-7a2f7e5be14b",
+  "trucks": "01a2a1af-c8fe-732d-bb42-ee554b752ff4",
+  "factory": "01a2a1b0-1e2e-7165-aca6-2e784a1db855",
   "answers": {
     "GET /api/v1/catalog/buildables": {
       "status": 200,
@@ -15314,6 +15314,30 @@
           "inGame": true
         },
         {
+          "name": "BP_ResourceNode12_91",
+          "kind": "resourceNode",
+          "resource": "Desc_OreIron_C",
+          "purity": "impure",
+          "position": {
+            "x": 248481.4375,
+            "y": -146160.34375,
+            "z": 3561.8935546875
+          },
+          "inGame": true
+        },
+        {
+          "name": "BP_ResourceNode13",
+          "kind": "resourceNode",
+          "resource": "Desc_OreIron_C",
+          "purity": "impure",
+          "position": {
+            "x": 242691.671875,
+            "y": -149432.5625,
+            "z": 2590.652099609375
+          },
+          "inGame": true
+        },
+        {
           "name": "BP_ResourceNode164",
           "kind": "resourceNode",
           "resource": "Desc_Stone_C",
@@ -15488,11 +15512,26 @@
       "status": 200,
       "body": [
         {
-          "id": "01a28921-1446-7fb0-bcb5-2a0b501442b8",
+          "id": "01a2a1af-c8fe-732d-bb42-ee554b752ff4",
+          "sessionName": "Truck Test World",
+          "gameBuild": 588266,
+          "savedAt": "2026-12-21T19:24:04.69+00:00",
+          "importedAt": "2026-12-23T06:56:21.758091+00:00",
+          "counts": {
+            "machines": 0,
+            "providers": 4,
+            "consumers": 27,
+            "logistics": 137,
+            "connections": 166
+          },
+          "analysis": "ready"
+        },
+        {
+          "id": "01a2a1af-c59a-7fd2-99f7-2e4e5f5119cf",
           "sessionName": "Pipe Test World",
           "gameBuild": 523335,
           "savedAt": "2026-12-08T15:38:18.423+00:00",
-          "importedAt": "2026-12-18T12:29:36.198438+00:00",
+          "importedAt": "2026-12-23T06:56:20.890488+00:00",
           "counts": {
             "machines": 71,
             "providers": 65,
@@ -15503,11 +15542,11 @@
           "analysis": "ready"
         },
         {
-          "id": "01a28921-107c-7908-b299-04842fcc3394",
+          "id": "01a2a1af-c245-7d77-8f69-9b30ee7fc7ef",
           "sessionName": "Development",
           "gameBuild": 517554,
           "savedAt": "2026-11-06T08:07:28.721+00:00",
-          "importedAt": "2026-12-18T12:29:35.228239+00:00",
+          "importedAt": "2026-12-23T06:56:20.037393+00:00",
           "counts": {
             "machines": 5,
             "providers": 7,
@@ -15518,11 +15557,11 @@
           "analysis": "ready"
         },
         {
-          "id": "01a28921-0d72-7847-accb-d844b36a8611",
+          "id": "01a2a1af-bec5-7384-a468-7a2f7e5be14b",
           "sessionName": "Train Test World",
           "gameBuild": 588266,
           "savedAt": "2026-12-16T11:34:27.845+00:00",
-          "importedAt": "2026-12-18T12:29:34.451307+00:00",
+          "importedAt": "2026-12-23T06:56:19.141629+00:00",
           "counts": {
             "machines": 0,
             "providers": 0,
@@ -15534,14 +15573,14 @@
         }
       ]
     },
-    "GET /api/v1/world/snapshots/01a28921-0d72-7847-accb-d844b36a8611": {
+    "GET /api/v1/world/snapshots/01a2a1af-bec5-7384-a468-7a2f7e5be14b": {
       "status": 200,
       "body": {
-        "id": "01a28921-0d72-7847-accb-d844b36a8611",
+        "id": "01a2a1af-bec5-7384-a468-7a2f7e5be14b",
         "sessionName": "Train Test World",
         "gameBuild": 588266,
         "savedAt": "2026-12-16T11:34:27.845+00:00",
-        "importedAt": "2026-12-18T12:29:34.451307+00:00",
+        "importedAt": "2026-12-23T06:56:19.141629+00:00",
         "counts": {
           "machines": 0,
           "providers": 0,
@@ -15554,7 +15593,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a28921-0d72-7847-accb-d844b36a8611/analysis": {
+    "GET /api/v1/world/snapshots/01a2a1af-bec5-7384-a468-7a2f7e5be14b/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -15583,7 +15622,7 @@
         "truckStations": []
       }
     },
-    "GET /api/v1/world/snapshots/01a28921-0d72-7847-accb-d844b36a8611/design-risks": {
+    "GET /api/v1/world/snapshots/01a2a1af-bec5-7384-a468-7a2f7e5be14b/design-risks": {
       "status": 200,
       "body": {
         "risks": [],
@@ -15735,11 +15774,11 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a28921-0d72-7847-accb-d844b36a8611/factories": {
+    "GET /api/v1/world/snapshots/01a2a1af-bec5-7384-a468-7a2f7e5be14b/factories": {
       "status": 200,
       "body": []
     },
-    "GET /api/v1/world/snapshots/01a28921-0d72-7847-accb-d844b36a8611/map": {
+    "GET /api/v1/world/snapshots/01a2a1af-bec5-7384-a468-7a2f7e5be14b/map": {
       "status": 200,
       "body": {
         "machines": [],
@@ -33732,14 +33771,7 @@
         "truckStations": []
       }
     },
-    "GET /api/v1/world/snapshots/01a28921-0d72-7847-accb-d844b36a8611/vehicles": {
-      "status": 200,
-      "body": {
-        "holdsVehiclePaths": true,
-        "vehicles": []
-      }
-    },
-    "GET /api/v1/world/snapshots/01a28921-0d72-7847-accb-d844b36a8611/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a2a1af-bec5-7384-a468-7a2f7e5be14b/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -35200,7 +35232,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a28921-0d72-7847-accb-d844b36a8611/rails": {
+    "GET /api/v1/world/snapshots/01a2a1af-bec5-7384-a468-7a2f7e5be14b/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,
@@ -41548,14 +41580,48 @@
         "trainRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a28921-107c-7908-b299-04842fcc3394": {
+    "GET /api/v1/world/snapshots/01a2a1af-bec5-7384-a468-7a2f7e5be14b/vehicle-path-design-risks": {
       "status": 200,
       "body": {
-        "id": "01a28921-107c-7908-b299-04842fcc3394",
+        "risks": [],
+        "kinds": [
+          {
+            "kind": "stationOffThePaths",
+            "title": "Station off the paths",
+            "summary": "No vehicle path joins this truck station, so the game doesn't offer it in the vehicle menu and no vehicle can stop there. A path that only passes close by doesn't count. Lay a path that snaps onto the station.",
+            "source": "Truck Test World, E1 and V4",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+            "order": "stopsVehicles",
+            "count": 0
+          },
+          {
+            "kind": "deadEnd",
+            "title": "Dead end",
+            "summary": "Vehicle paths run one way, and here they only arrive or only leave. Where they only arrive, a vehicle can't drive on; where they only leave, no vehicle can get there. Lay a path on from here, or one that leads here.",
+            "source": "Truck Test World, B5",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+            "order": "stopsVehicles",
+            "count": 0
+          }
+        ],
+        "notCheckedBecause": null
+      }
+    },
+    "GET /api/v1/world/snapshots/01a2a1af-bec5-7384-a468-7a2f7e5be14b/vehicles": {
+      "status": 200,
+      "body": {
+        "holdsVehiclePaths": true,
+        "vehicles": []
+      }
+    },
+    "GET /api/v1/world/snapshots/01a2a1af-c245-7d77-8f69-9b30ee7fc7ef": {
+      "status": 200,
+      "body": {
+        "id": "01a2a1af-c245-7d77-8f69-9b30ee7fc7ef",
         "sessionName": "Development",
         "gameBuild": 517554,
         "savedAt": "2026-11-06T08:07:28.721+00:00",
-        "importedAt": "2026-12-18T12:29:35.228239+00:00",
+        "importedAt": "2026-12-23T06:56:20.037393+00:00",
         "counts": {
           "machines": 5,
           "providers": 7,
@@ -41568,7 +41634,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a28921-107c-7908-b299-04842fcc3394/analysis": {
+    "GET /api/v1/world/snapshots/01a2a1af-c245-7d77-8f69-9b30ee7fc7ef/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -41844,10 +41910,67 @@
             "capacity": 600
           }
         ],
-        "truckStations": []
+        "truckStations": [
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_FluidTruckStation_C_2147456504",
+            "className": "Build_FluidTruckStation_C",
+            "fuel": "Desc_PackagedRocketFuel_C",
+            "burns": null,
+            "supplied": 0,
+            "position": {
+              "x": 250900,
+              "y": -186300,
+              "z": 4100.001953125
+            },
+            "approximate": false,
+            "noVehicleRefuels": true
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_FluidTruckStation_C_2147469813",
+            "className": "Build_FluidTruckStation_C",
+            "fuel": "Desc_PackagedRocketFuel_C",
+            "burns": null,
+            "supplied": 0,
+            "position": {
+              "x": 249000,
+              "y": -186300,
+              "z": 4100.0126953125
+            },
+            "approximate": false,
+            "noVehicleRefuels": true
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147458005",
+            "className": "Build_TruckStation_C",
+            "fuel": "Desc_Fuel_C",
+            "burns": null,
+            "supplied": 0,
+            "position": {
+              "x": 250300,
+              "y": -193400,
+              "z": 4100.01025390625
+            },
+            "approximate": false,
+            "noVehicleRefuels": true
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147469334",
+            "className": "Build_TruckStation_C",
+            "fuel": "Desc_PackagedRocketFuel_C",
+            "burns": null,
+            "supplied": 0,
+            "position": {
+              "x": 248400,
+              "y": -193400,
+              "z": 4100.01123046875
+            },
+            "approximate": false,
+            "noVehicleRefuels": true
+          }
+        ]
       }
     },
-    "GET /api/v1/world/snapshots/01a28921-107c-7908-b299-04842fcc3394/design-risks": {
+    "GET /api/v1/world/snapshots/01a2a1af-c245-7d77-8f69-9b30ee7fc7ef/design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -42065,11 +42188,11 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a28921-107c-7908-b299-04842fcc3394/factories": {
+    "GET /api/v1/world/snapshots/01a2a1af-c245-7d77-8f69-9b30ee7fc7ef/factories": {
       "status": 200,
       "body": [
         {
-          "factoryId": "01a28921-2876-729f-8838-b9860d207b0d",
+          "factoryId": "01a2a1b0-1e2e-7165-aca6-2e784a1db855",
           "name": "Iron Plates",
           "traceable": true,
           "machines": [
@@ -42077,19 +42200,19 @@
               "id": "Persistent_Level:PersistentLevel.Build_ConstructorMk1_C_2147291547",
               "className": "Build_ConstructorMk1_C",
               "recipe": "Recipe_IronPlate_C",
-              "owner": "01a28921-2876-729f-8838-b9860d207b0d"
+              "owner": "01a2a1b0-1e2e-7165-aca6-2e784a1db855"
             },
             {
               "id": "Persistent_Level:PersistentLevel.Build_SmelterMk1_C_2147301226",
               "className": "Build_SmelterMk1_C",
               "recipe": "Recipe_IngotIron_C",
-              "owner": "01a28921-2876-729f-8838-b9860d207b0d"
+              "owner": "01a2a1b0-1e2e-7165-aca6-2e784a1db855"
             },
             {
               "id": "Persistent_Level:PersistentLevel.Build_SmelterMk1_C_2147301500",
               "className": "Build_SmelterMk1_C",
               "recipe": "Recipe_IngotIron_C",
-              "owner": "01a28921-2876-729f-8838-b9860d207b0d"
+              "owner": "01a2a1b0-1e2e-7165-aca6-2e784a1db855"
             }
           ],
           "logistics": 15,
@@ -42131,10 +42254,10 @@
         }
       ]
     },
-    "GET /api/v1/world/snapshots/01a28921-107c-7908-b299-04842fcc3394/factories/01a28921-2876-729f-8838-b9860d207b0d/analysis": {
+    "GET /api/v1/world/snapshots/01a2a1af-c245-7d77-8f69-9b30ee7fc7ef/factories/01a2a1b0-1e2e-7165-aca6-2e784a1db855/analysis": {
       "status": 200,
       "body": {
-        "factoryId": "01a28921-2876-729f-8838-b9860d207b0d",
+        "factoryId": "01a2a1b0-1e2e-7165-aca6-2e784a1db855",
         "name": "Iron Plates",
         "settled": true,
         "summary": {
@@ -42267,7 +42390,7 @@
         "unknownSupply": []
       }
     },
-    "GET /api/v1/world/snapshots/01a28921-107c-7908-b299-04842fcc3394/map": {
+    "GET /api/v1/world/snapshots/01a2a1af-c245-7d77-8f69-9b30ee7fc7ef/map": {
       "status": 200,
       "body": {
         "machines": [
@@ -47234,17 +47357,99 @@
           ]
         },
         "vehiclePaths": [],
-        "truckStations": []
+        "truckStations": [
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_FluidTruckStation_C_2147456504",
+            "name": "",
+            "place": {
+              "x": 2509,
+              "y": -1863,
+              "z": 41
+            },
+            "unloads": false,
+            "fluid": true,
+            "vehiclePathNetwork": 0,
+            "unused": true,
+            "refuelling": "noVehicleRefuels",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "cargo": [],
+            "fuelInSlot": ["Desc_PackagedRocketFuel_C"],
+            "holds": {
+              "Desc_Water_C": 110.109
+            },
+            "vehicles": []
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_FluidTruckStation_C_2147469813",
+            "name": "",
+            "place": {
+              "x": 2490,
+              "y": -1863,
+              "z": 41
+            },
+            "unloads": false,
+            "fluid": true,
+            "vehiclePathNetwork": 1,
+            "unused": true,
+            "refuelling": "noVehicleRefuels",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "cargo": ["Desc_Water_C"],
+            "fuelInSlot": ["Desc_PackagedRocketFuel_C"],
+            "holds": {
+              "Desc_Water_C": 680.37
+            },
+            "vehicles": []
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147458005",
+            "name": "",
+            "place": {
+              "x": 2503,
+              "y": -1934,
+              "z": 41
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 2,
+            "unused": true,
+            "refuelling": "noVehicleRefuels",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "cargo": ["Desc_IronScrew_C"],
+            "fuelInSlot": ["Desc_Fuel_C"],
+            "holds": {
+              "Desc_IronScrew_C": 982
+            },
+            "vehicles": []
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147469334",
+            "name": "",
+            "place": {
+              "x": 2484,
+              "y": -1934,
+              "z": 41
+            },
+            "unloads": false,
+            "fluid": false,
+            "vehiclePathNetwork": 3,
+            "unused": true,
+            "refuelling": "noVehicleRefuels",
+            "fuelPerMinute": null,
+            "fuel": null,
+            "cargo": ["Desc_IronPlate_C"],
+            "fuelInSlot": ["Desc_PackagedRocketFuel_C"],
+            "holds": {
+              "Desc_IronPlate_C": 140
+            },
+            "vehicles": []
+          }
+        ]
       }
     },
-    "GET /api/v1/world/snapshots/01a28921-107c-7908-b299-04842fcc3394/vehicles": {
-      "status": 200,
-      "body": {
-        "holdsVehiclePaths": true,
-        "vehicles": []
-      }
-    },
-    "GET /api/v1/world/snapshots/01a28921-107c-7908-b299-04842fcc3394/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a2a1af-c245-7d77-8f69-9b30ee7fc7ef/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -47416,7 +47621,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a28921-107c-7908-b299-04842fcc3394/rails": {
+    "GET /api/v1/world/snapshots/01a2a1af-c245-7d77-8f69-9b30ee7fc7ef/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,
@@ -47525,14 +47730,105 @@
         "trainRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a28921-1446-7fb0-bcb5-2a0b501442b8": {
+    "GET /api/v1/world/snapshots/01a2a1af-c245-7d77-8f69-9b30ee7fc7ef/vehicle-path-design-risks": {
       "status": 200,
       "body": {
-        "id": "01a28921-1446-7fb0-bcb5-2a0b501442b8",
+        "risks": [
+          {
+            "kind": "stationOffThePaths",
+            "sitsAt": "Persistent_Level:PersistentLevel.Build_FluidTruckStation_C_2147456504",
+            "paths": [],
+            "position": {
+              "x": 2509,
+              "y": -1863,
+              "z": 41
+            },
+            "numbers": [],
+            "unused": false,
+            "station": "",
+            "way": null
+          },
+          {
+            "kind": "stationOffThePaths",
+            "sitsAt": "Persistent_Level:PersistentLevel.Build_FluidTruckStation_C_2147469813",
+            "paths": [],
+            "position": {
+              "x": 2490,
+              "y": -1863,
+              "z": 41
+            },
+            "numbers": [],
+            "unused": false,
+            "station": "",
+            "way": null
+          },
+          {
+            "kind": "stationOffThePaths",
+            "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147458005",
+            "paths": [],
+            "position": {
+              "x": 2503,
+              "y": -1934,
+              "z": 41
+            },
+            "numbers": [],
+            "unused": false,
+            "station": "",
+            "way": null
+          },
+          {
+            "kind": "stationOffThePaths",
+            "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147469334",
+            "paths": [],
+            "position": {
+              "x": 2484,
+              "y": -1934,
+              "z": 41
+            },
+            "numbers": [],
+            "unused": false,
+            "station": "",
+            "way": null
+          }
+        ],
+        "kinds": [
+          {
+            "kind": "stationOffThePaths",
+            "title": "Station off the paths",
+            "summary": "No vehicle path joins this truck station, so the game doesn't offer it in the vehicle menu and no vehicle can stop there. A path that only passes close by doesn't count. Lay a path that snaps onto the station.",
+            "source": "Truck Test World, E1 and V4",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+            "order": "stopsVehicles",
+            "count": 4
+          },
+          {
+            "kind": "deadEnd",
+            "title": "Dead end",
+            "summary": "Vehicle paths run one way, and here they only arrive or only leave. Where they only arrive, a vehicle can't drive on; where they only leave, no vehicle can get there. Lay a path on from here, or one that leads here.",
+            "source": "Truck Test World, B5",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+            "order": "stopsVehicles",
+            "count": 0
+          }
+        ],
+        "notCheckedBecause": null
+      }
+    },
+    "GET /api/v1/world/snapshots/01a2a1af-c245-7d77-8f69-9b30ee7fc7ef/vehicles": {
+      "status": 200,
+      "body": {
+        "holdsVehiclePaths": true,
+        "vehicles": []
+      }
+    },
+    "GET /api/v1/world/snapshots/01a2a1af-c59a-7fd2-99f7-2e4e5f5119cf": {
+      "status": 200,
+      "body": {
+        "id": "01a2a1af-c59a-7fd2-99f7-2e4e5f5119cf",
         "sessionName": "Pipe Test World",
         "gameBuild": 523335,
         "savedAt": "2026-12-08T15:38:18.423+00:00",
-        "importedAt": "2026-12-18T12:29:36.198438+00:00",
+        "importedAt": "2026-12-23T06:56:20.890488+00:00",
         "counts": {
           "machines": 71,
           "providers": 65,
@@ -47545,7 +47841,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a28921-1446-7fb0-bcb5-2a0b501442b8/analysis": {
+    "GET /api/v1/world/snapshots/01a2a1af-c59a-7fd2-99f7-2e4e5f5119cf/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -52287,7 +52583,7 @@
         "truckStations": []
       }
     },
-    "GET /api/v1/world/snapshots/01a28921-1446-7fb0-bcb5-2a0b501442b8/design-risks": {
+    "GET /api/v1/world/snapshots/01a2a1af-c59a-7fd2-99f7-2e4e5f5119cf/design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -55752,11 +56048,11 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a28921-1446-7fb0-bcb5-2a0b501442b8/factories": {
+    "GET /api/v1/world/snapshots/01a2a1af-c59a-7fd2-99f7-2e4e5f5119cf/factories": {
       "status": 200,
       "body": []
     },
-    "GET /api/v1/world/snapshots/01a28921-1446-7fb0-bcb5-2a0b501442b8/map": {
+    "GET /api/v1/world/snapshots/01a2a1af-c59a-7fd2-99f7-2e4e5f5119cf/map": {
       "status": 200,
       "body": {
         "machines": [
@@ -116040,14 +116336,7 @@
         "truckStations": []
       }
     },
-    "GET /api/v1/world/snapshots/01a28921-1446-7fb0-bcb5-2a0b501442b8/vehicles": {
-      "status": 200,
-      "body": {
-        "holdsVehiclePaths": true,
-        "vehicles": []
-      }
-    },
-    "GET /api/v1/world/snapshots/01a28921-1446-7fb0-bcb5-2a0b501442b8/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a2a1af-c59a-7fd2-99f7-2e4e5f5119cf/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -116291,7 +116580,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a28921-1446-7fb0-bcb5-2a0b501442b8/rails": {
+    "GET /api/v1/world/snapshots/01a2a1af-c59a-7fd2-99f7-2e4e5f5119cf/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,
@@ -116412,14 +116701,48 @@
         "trainRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a29b29-b42a-7add-a9f6-1caabdc682e4": {
+    "GET /api/v1/world/snapshots/01a2a1af-c59a-7fd2-99f7-2e4e5f5119cf/vehicle-path-design-risks": {
       "status": 200,
       "body": {
-        "id": "01a29b29-b42a-7add-a9f6-1caabdc682e4",
+        "risks": [],
+        "kinds": [
+          {
+            "kind": "stationOffThePaths",
+            "title": "Station off the paths",
+            "summary": "No vehicle path joins this truck station, so the game doesn't offer it in the vehicle menu and no vehicle can stop there. A path that only passes close by doesn't count. Lay a path that snaps onto the station.",
+            "source": "Truck Test World, E1 and V4",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+            "order": "stopsVehicles",
+            "count": 0
+          },
+          {
+            "kind": "deadEnd",
+            "title": "Dead end",
+            "summary": "Vehicle paths run one way, and here they only arrive or only leave. Where they only arrive, a vehicle can't drive on; where they only leave, no vehicle can get there. Lay a path on from here, or one that leads here.",
+            "source": "Truck Test World, B5",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+            "order": "stopsVehicles",
+            "count": 0
+          }
+        ],
+        "notCheckedBecause": null
+      }
+    },
+    "GET /api/v1/world/snapshots/01a2a1af-c59a-7fd2-99f7-2e4e5f5119cf/vehicles": {
+      "status": 200,
+      "body": {
+        "holdsVehiclePaths": true,
+        "vehicles": []
+      }
+    },
+    "GET /api/v1/world/snapshots/01a2a1af-c8fe-732d-bb42-ee554b752ff4": {
+      "status": 200,
+      "body": {
+        "id": "01a2a1af-c8fe-732d-bb42-ee554b752ff4",
         "sessionName": "Truck Test World",
         "gameBuild": 588266,
         "savedAt": "2026-12-21T19:24:04.69+00:00",
-        "importedAt": "2026-12-22T00:32:11.306734+00:00",
+        "importedAt": "2026-12-23T06:56:21.758091+00:00",
         "counts": {
           "machines": 0,
           "providers": 4,
@@ -116429,10 +116752,10 @@
         },
         "unknownRecipes": [],
         "unsupported": [],
-        "analysis": "pending"
+        "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a29b29-b42a-7add-a9f6-1caabdc682e4/analysis": {
+    "GET /api/v1/world/snapshots/01a2a1af-c8fe-732d-bb42-ee554b752ff4/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -116454,25 +116777,27 @@
         "machines": [],
         "bottlenecks": [],
         "unusedSupply": [],
-        "unknownSupply": [],
+        "unknownSupply": [
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_StorageContainerMk2_C_2147432472",
+            "className": "Build_StorageContainerMk2_C",
+            "delivered": {
+              "Desc_PackagedIonizedFuel_C": 1200
+            },
+            "stockMinutes": null,
+            "confirmed": false,
+            "position": {
+              "x": 228562.015625,
+              "y": -136647.6875,
+              "z": 10036.912109375
+            },
+            "approximate": false
+          }
+        ],
         "generators": [],
         "dronePorts": [],
         "pipeFlows": [],
         "truckStations": [
-          {
-            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147364429",
-            "className": "Build_TruckStation_C",
-            "fuel": "Desc_PackagedIonizedFuel_C",
-            "burns": 0,
-            "supplied": 0,
-            "position": {
-              "x": 232462.015625,
-              "y": -174447.6875,
-              "z": 7637.89111328125
-            },
-            "approximate": false,
-            "noVehicleRefuels": false
-          },
           {
             "id": "Persistent_Level:PersistentLevel.Build_FluidTruckStation_C_2147179821",
             "className": "Build_FluidTruckStation_C",
@@ -116656,15 +116981,15 @@
             "noVehicleRefuels": false
           },
           {
-            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147135846",
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146944131",
             "className": "Build_TruckStation_C",
             "fuel": "Desc_PackagedIonizedFuel_C",
-            "burns": 1.0361,
-            "supplied": 1.0361,
+            "burns": 0.0002,
+            "supplied": 0.0002,
             "position": {
-              "x": 250262.015625,
-              "y": -202964.53125,
-              "z": 7637.89794921875
+              "x": 229949,
+              "y": -182147.6875,
+              "z": 7637.90869140625
             },
             "approximate": false,
             "noVehicleRefuels": false
@@ -116684,15 +117009,29 @@
             "noVehicleRefuels": false
           },
           {
-            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146944131",
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147135846",
             "className": "Build_TruckStation_C",
             "fuel": "Desc_PackagedIonizedFuel_C",
-            "burns": 0.0002,
-            "supplied": 0.0002,
+            "burns": 1.0361,
+            "supplied": 1.0361,
             "position": {
-              "x": 229949,
-              "y": -182147.6875,
-              "z": 7637.90869140625
+              "x": 250262.015625,
+              "y": -202964.53125,
+              "z": 7637.89794921875
+            },
+            "approximate": false,
+            "noVehicleRefuels": false
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147364429",
+            "className": "Build_TruckStation_C",
+            "fuel": "Desc_PackagedIonizedFuel_C",
+            "burns": 0,
+            "supplied": 0,
+            "position": {
+              "x": 232462.015625,
+              "y": -174447.6875,
+              "z": 7637.89111328125
             },
             "approximate": false,
             "noVehicleRefuels": false
@@ -116714,7 +117053,7 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a29b29-b42a-7add-a9f6-1caabdc682e4/design-risks": {
+    "GET /api/v1/world/snapshots/01a2a1af-c8fe-732d-bb42-ee554b752ff4/design-risks": {
       "status": 200,
       "body": {
         "risks": [],
@@ -116866,11 +117205,11 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a29b29-b42a-7add-a9f6-1caabdc682e4/factories": {
+    "GET /api/v1/world/snapshots/01a2a1af-c8fe-732d-bb42-ee554b752ff4/factories": {
       "status": 200,
       "body": []
     },
-    "GET /api/v1/world/snapshots/01a29b29-b42a-7add-a9f6-1caabdc682e4/map": {
+    "GET /api/v1/world/snapshots/01a2a1af-c8fe-732d-bb42-ee554b752ff4/map": {
       "status": 200,
       "body": {
         "machines": [],
@@ -116878,9 +117217,9 @@
           {
             "id": "Persistent_Level:PersistentLevel.Build_MinerMk3_C_2147402033",
             "className": "Build_MinerMk3_C",
-            "resource": null,
+            "resource": "Desc_OreIron_C",
             "node": "BP_ResourceNode13",
-            "purity": null,
+            "purity": "impure",
             "position": {
               "x": 242691.671875,
               "y": -149432.5625,
@@ -116917,9 +117256,9 @@
           {
             "id": "Persistent_Level:PersistentLevel.Build_MinerMk3_C_2147238198",
             "className": "Build_MinerMk3_C",
-            "resource": null,
+            "resource": "Desc_OreIron_C",
             "node": "BP_ResourceNode12_91",
-            "purity": null,
+            "purity": "impure",
             "position": {
               "x": 248481.4375,
               "y": -146160.34375,
@@ -178145,7 +178484,7 @@
             "cargo": ["Desc_OreIron_C"],
             "fuelInSlot": ["Desc_PackagedIonizedFuel_C"],
             "holds": {
-              "Desc_OreIron_C": 82
+              "Desc_OreIron_C": 154
             },
             "vehicles": [
               {
@@ -178171,7 +178510,9 @@
             "fuel": null,
             "cargo": ["Desc_OreIron_C"],
             "fuelInSlot": [],
-            "holds": {},
+            "holds": {
+              "Desc_OreIron_C": 111
+            },
             "vehicles": [
               {
                 "name": "E1",
@@ -178534,7 +178875,7 @@
             "cargo": ["Desc_OreIron_C"],
             "fuelInSlot": ["Desc_PackagedIonizedFuel_C"],
             "holds": {
-              "Desc_OreIron_C": 28
+              "Desc_OreIron_C": 182
             },
             "vehicles": [
               {
@@ -178771,7 +179112,336 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a29b29-b42a-7add-a9f6-1caabdc682e4/vehicles": {
+    "GET /api/v1/world/snapshots/01a2a1af-c8fe-732d-bb42-ee554b752ff4/rail-design-risks": {
+      "status": 200,
+      "body": {
+        "risks": [],
+        "kinds": [
+          {
+            "kind": "noExitSignal",
+            "title": "No exit signal",
+            "summary": "\"Block has no exit signal\": trains can drive into this block, but no signal leads out of it. The game keeps the signals into it red, so no train goes in. Put a signal at every way out of the block.",
+            "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
+            "order": "stopsTrains",
+            "count": 0
+          },
+          {
+            "kind": "signalLoopsIntoItself",
+            "title": "Signal loops into itself",
+            "summary": "\"Signal loops into itself\": a train passing this signal can drive round and come back to it without passing any other signal, so the block never ends. Put a second signal somewhere on the loop.",
+            "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
+            "order": "stopsTrains",
+            "count": 0
+          },
+          {
+            "kind": "mixedEntrySignals",
+            "title": "Mixed entry signals",
+            "summary": "\"Block has conflicting entry signal types\": some signals into this block are block signals and some are path signals. The game keeps them all red. Make every signal into the block the same kind.",
+            "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
+            "order": "stopsTrains",
+            "count": 0
+          },
+          {
+            "kind": "stationInAPathBlock",
+            "title": "Station in a path block",
+            "summary": "\"Path block cannot contain stations\": a path signal leads into a block with a train station in it. The game keeps the signal red. Put a block signal before the station instead.",
+            "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
+            "order": "stopsTrains",
+            "count": 0
+          },
+          {
+            "kind": "deadEnd",
+            "title": "A dead end",
+            "summary": "The track just stops here, with no buffer stop at the end. A train that drives onto it can't go any further. Finish the track, or put a buffer stop at the end.",
+            "source": "Satisfactory Wiki, Buffer Stop",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Buffer_Stop",
+            "order": "stopsTrains",
+            "count": 0
+          },
+          {
+            "kind": "trackEndsNotJoined",
+            "title": "Track ends not joined",
+            "summary": "Two track ends almost touch, less than 1 m apart, but aren't connected. It looks like one track, but trains can't cross the gap. Rebuild one of the pieces so it snaps onto the other.",
+            "source": "Satisfactory Wiki, Railway: Construction",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Railway#Construction",
+            "order": "stopsTrains",
+            "count": 0
+          },
+          {
+            "kind": "stationReachedOnlyBackwards",
+            "title": "Station reached only backwards",
+            "summary": "A train has to arrive at a station heading the way it docks, and no track brings it there that way without passing a signal from behind. So no train can dock here. Turn the station round, or lay track that arrives at the end trains dock from.",
+            "source": "Satisfactory Wiki, Train Station: Docking",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Docking",
+            "order": "stopsTrains",
+            "count": 0
+          },
+          {
+            "kind": "twoWayTrackSignalledOneWay",
+            "title": "Two-way track signalled one way",
+            "summary": "On this two-way track, signals stand in pairs facing both ways, but here a signal faces one way only. A train coming from the other side gets no signal here and can run into a train ahead. Put a signal facing the other way next to it.",
+            "source": "Satisfactory Wiki, Train Signals: Tracks",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Tracks",
+            "order": "canLockOrCollide",
+            "count": 0
+          },
+          {
+            "kind": "junctionGuardedByBlockSignals",
+            "title": "Junction guarded by block signals",
+            "summary": "Two or more block signals lead into the same junction. The game can let a train through each of them at once, and the trains get stuck or crash at the switch. Turn them into path signals.",
+            "source": "Satisfactory Wiki, Train Signals: Junctions",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Junctions",
+            "order": "canLockOrCollide",
+            "count": 0
+          },
+          {
+            "kind": "deadEndStation",
+            "title": "Dead-end station",
+            "summary": "After docking here, a train can't drive on to any other station. Only a train with a locomotive at each end can leave, by driving back out; a train with one locomotive at the front gets stuck. Build a loop past the station so trains can turn round, or give its trains a locomotive at each end.",
+            "source": "Satisfactory Wiki, Train Station: Double-headed trains",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Double-headed_trains",
+            "order": "canLockOrCollide",
+            "count": 0
+          },
+          {
+            "kind": "twoWayTrackSplitIntoBlocks",
+            "title": "Two-way track split into blocks",
+            "summary": "This two-way track is split into more than one block. Trains coming from both ends can each drive into a block and then meet head-on, and neither can go on. Keep it as one block, split it only with path signals, or add a passing lane.",
+            "source": "Satisfactory Wiki, Train Signals: Tracks",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Tracks",
+            "order": "canLockOrCollide",
+            "count": 0
+          },
+          {
+            "kind": "ringOfBlocks",
+            "title": "Ring of blocks",
+            "summary": "A circle of blocks that trains drive round, from each block into the next. If every block in the circle holds one of those trains at the same time, each one waits for the block ahead to clear, and none can move. Make some of its signals path signals, or add blocks to the circle.",
+            "source": "Satisfactory Wiki, Train Signals: Advanced description",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Advanced_description",
+            "order": "canLockOrCollide",
+            "count": 0
+          },
+          {
+            "kind": "signalOnNoTrack",
+            "title": "Signal on no track",
+            "summary": "\"Signal has missing connections\": no track runs on past the signal, so no train drives past it and it stops nothing. Remove it, or finish the track.",
+            "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
+            "order": "minor",
+            "count": 0
+          },
+          {
+            "kind": "pathSignalWhereABlockSignalWouldDo",
+            "title": "Path signal where a block signal would do",
+            "summary": "This path signal leads onto plain track, with no switch and no crossing. A block signal does the same job here, and also lets a train wait in that block. Swap it for a block signal.",
+            "source": "Satisfactory Wiki, Train Signals: Path Signal",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Path_Signal",
+            "order": "minor",
+            "count": 0
+          }
+        ],
+        "notCheckedBecause": null
+      }
+    },
+    "GET /api/v1/world/snapshots/01a2a1af-c8fe-732d-bb42-ee554b752ff4/rails": {
+      "status": 200,
+      "body": {
+        "holdsRails": true,
+        "tracks": [],
+        "switches": [],
+        "trains": [],
+        "trainRiskKinds": [
+          {
+            "kind": "noPath",
+            "title": "No path",
+            "summary": "\"No path\" / \"Station unreachable\": no track leads from the stop before to this stop the way the train can drive, as for a train with one locomotive at a dead-end station.",
+            "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
+            "order": "trainErrors",
+            "count": 0
+          },
+          {
+            "kind": "stationUnreachableWithSignals",
+            "title": "Station unreachable with signals",
+            "summary": "\"Station unreachable with signals\": the only way to this stop passes a signal from behind, which a train may not do.",
+            "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
+            "order": "trainErrors",
+            "count": 0
+          },
+          {
+            "kind": "invalidLocomotivePlacement",
+            "title": "Invalid locomotive placement",
+            "summary": "\"Invalid locomotive placement\": neither end of the train is a locomotive facing away from the rest of it, so it can't drive itself.",
+            "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
+            "order": "trainErrors",
+            "count": 0
+          },
+          {
+            "kind": "waitCycle",
+            "title": "Wait cycle",
+            "summary": "These blocks lead each into the next and back to the first, and each block has a train of its own that may stop there waiting for the next one, so once each of them is there, every train waits for the block ahead for ever.",
+            "source": "Satisfactory Wiki, Train Signals: Advanced description",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Advanced_description",
+            "order": "canLock",
+            "count": 0
+          },
+          {
+            "kind": "doesNotFitAfterPathSignal",
+            "title": "Train doesn't fit after a path signal",
+            "summary": "The room after the block signal that ends the path blocks is shorter than the train, so stopped there its tail holds the junction for every train that needs it.",
+            "source": "Satisfactory Wiki, Train Signals: Path Signal",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Path_Signal",
+            "order": "canLock",
+            "count": 0
+          },
+          {
+            "kind": "doesNotFitInPassingLane",
+            "title": "Train doesn't fit in a passing lane",
+            "summary": "The train is longer than its side of the passing lane, so waiting there for the oncoming train its tail blocks the single track that train needs.",
+            "source": "Satisfactory Wiki, Train Signals: Tracks",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Tracks",
+            "order": "canLock",
+            "count": 0
+          },
+          {
+            "kind": "longerThanItsPlatforms",
+            "title": "Longer than its platforms",
+            "summary": "The train is longer than the train station and its platforms together, so the wagons past them aren't loaded or unloaded.",
+            "source": "Satisfactory Wiki, Train Station",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Usage",
+            "order": "worksBadly",
+            "count": 0
+          },
+          {
+            "kind": "trainStationOnAThroughLine",
+            "title": "Train station on a through line",
+            "summary": "Other trains' routes pass through this train station, so they wait behind a train while it loads or unloads here.",
+            "source": "Satisfactory Wiki, Train Station",
+            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Usage",
+            "order": "minor",
+            "count": 0
+          }
+        ],
+        "trainRisksNotCheckedBecause": null
+      }
+    },
+    "GET /api/v1/world/snapshots/01a2a1af-c8fe-732d-bb42-ee554b752ff4/vehicle-path-design-risks": {
+      "status": 200,
+      "body": {
+        "risks": [
+          {
+            "kind": "stationOffThePaths",
+            "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147131629",
+            "paths": [],
+            "position": {
+              "x": 2241.62,
+              "y": -1659.48,
+              "z": 76.37
+            },
+            "numbers": [
+              {
+                "name": "nearest path node",
+                "value": 22,
+                "unit": "m"
+              }
+            ],
+            "unused": false,
+            "station": "Not connected station",
+            "way": null
+          },
+          {
+            "kind": "stationOffThePaths",
+            "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147182759",
+            "paths": [],
+            "position": {
+              "x": 2328.62,
+              "y": -1493.48,
+              "z": 76.37
+            },
+            "numbers": [
+              {
+                "name": "nearest path node",
+                "value": 15,
+                "unit": "m"
+              }
+            ],
+            "unused": false,
+            "station": "E1 BUILT BEFORE",
+            "way": null
+          },
+          {
+            "kind": "deadEnd",
+            "sitsAt": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_Default_C_2147030070",
+            "paths": ["Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147030124"],
+            "position": {
+              "x": 2206.62,
+              "y": -1780.48,
+              "z": 76.38
+            },
+            "numbers": [],
+            "unused": false,
+            "station": null,
+            "way": "onlyArrive"
+          },
+          {
+            "kind": "deadEnd",
+            "sitsAt": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_Default_C_2147333569",
+            "paths": ["Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147331588"],
+            "position": {
+              "x": 2305.62,
+              "y": -1556.48,
+              "z": 76.38
+            },
+            "numbers": [],
+            "unused": false,
+            "station": null,
+            "way": "onlyArrive"
+          },
+          {
+            "kind": "deadEnd",
+            "sitsAt": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_Default_C_2147333570",
+            "paths": ["Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147321295"],
+            "position": {
+              "x": 2377.62,
+              "y": -1556.48,
+              "z": 76.38
+            },
+            "numbers": [],
+            "unused": false,
+            "station": null,
+            "way": "onlyLeave"
+          }
+        ],
+        "kinds": [
+          {
+            "kind": "stationOffThePaths",
+            "title": "Station off the paths",
+            "summary": "No vehicle path joins this truck station, so the game doesn't offer it in the vehicle menu and no vehicle can stop there. A path that only passes close by doesn't count. Lay a path that snaps onto the station.",
+            "source": "Truck Test World, E1 and V4",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+            "order": "stopsVehicles",
+            "count": 2
+          },
+          {
+            "kind": "deadEnd",
+            "title": "Dead end",
+            "summary": "Vehicle paths run one way, and here they only arrive or only leave. Where they only arrive, a vehicle can't drive on; where they only leave, no vehicle can get there. Lay a path on from here, or one that leads here.",
+            "source": "Truck Test World, B5",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+            "order": "stopsVehicles",
+            "count": 3
+          }
+        ],
+        "notCheckedBecause": null
+      }
+    },
+    "GET /api/v1/world/snapshots/01a2a1af-c8fe-732d-bb42-ee554b752ff4/vehicles": {
       "status": 200,
       "body": {
         "holdsVehiclePaths": true,
@@ -179961,225 +180631,6 @@
             "refuelsAt": ["Persistent_Level:PersistentLevel.Build_FluidTruckStation_C_2147179821"]
           }
         ]
-      }
-    },
-    "GET /api/v1/world/snapshots/01a29b29-b42a-7add-a9f6-1caabdc682e4/rail-design-risks": {
-      "status": 200,
-      "body": {
-        "risks": [],
-        "kinds": [
-          {
-            "kind": "noExitSignal",
-            "title": "No exit signal",
-            "summary": "\"Block has no exit signal\": trains can drive into this block, but no signal leads out of it. The game keeps the signals into it red, so no train goes in. Put a signal at every way out of the block.",
-            "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
-            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
-            "order": "stopsTrains",
-            "count": 0
-          },
-          {
-            "kind": "signalLoopsIntoItself",
-            "title": "Signal loops into itself",
-            "summary": "\"Signal loops into itself\": a train passing this signal can drive round and come back to it without passing any other signal, so the block never ends. Put a second signal somewhere on the loop.",
-            "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
-            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
-            "order": "stopsTrains",
-            "count": 0
-          },
-          {
-            "kind": "mixedEntrySignals",
-            "title": "Mixed entry signals",
-            "summary": "\"Block has conflicting entry signal types\": some signals into this block are block signals and some are path signals. The game keeps them all red. Make every signal into the block the same kind.",
-            "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
-            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
-            "order": "stopsTrains",
-            "count": 0
-          },
-          {
-            "kind": "stationInAPathBlock",
-            "title": "Station in a path block",
-            "summary": "\"Path block cannot contain stations\": a path signal leads into a block with a train station in it. The game keeps the signal red. Put a block signal before the station instead.",
-            "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
-            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
-            "order": "stopsTrains",
-            "count": 0
-          },
-          {
-            "kind": "deadEnd",
-            "title": "A dead end",
-            "summary": "The track just stops here, with no buffer stop at the end. A train that drives onto it can't go any further. Finish the track, or put a buffer stop at the end.",
-            "source": "Satisfactory Wiki, Buffer Stop",
-            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Buffer_Stop",
-            "order": "stopsTrains",
-            "count": 0
-          },
-          {
-            "kind": "trackEndsNotJoined",
-            "title": "Track ends not joined",
-            "summary": "Two track ends almost touch, less than 1 m apart, but aren't connected. It looks like one track, but trains can't cross the gap. Rebuild one of the pieces so it snaps onto the other.",
-            "source": "Satisfactory Wiki, Railway: Construction",
-            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Railway#Construction",
-            "order": "stopsTrains",
-            "count": 0
-          },
-          {
-            "kind": "stationReachedOnlyBackwards",
-            "title": "Station reached only backwards",
-            "summary": "A train has to arrive at a station heading the way it docks, and no track brings it there that way without passing a signal from behind. So no train can dock here. Turn the station round, or lay track that arrives at the end trains dock from.",
-            "source": "Satisfactory Wiki, Train Station: Docking",
-            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Docking",
-            "order": "stopsTrains",
-            "count": 0
-          },
-          {
-            "kind": "twoWayTrackSignalledOneWay",
-            "title": "Two-way track signalled one way",
-            "summary": "On this two-way track, signals stand in pairs facing both ways, but here a signal faces one way only. A train coming from the other side gets no signal here and can run into a train ahead. Put a signal facing the other way next to it.",
-            "source": "Satisfactory Wiki, Train Signals: Tracks",
-            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Tracks",
-            "order": "canLockOrCollide",
-            "count": 0
-          },
-          {
-            "kind": "junctionGuardedByBlockSignals",
-            "title": "Junction guarded by block signals",
-            "summary": "Two or more block signals lead into the same junction. The game can let a train through each of them at once, and the trains get stuck or crash at the switch. Turn them into path signals.",
-            "source": "Satisfactory Wiki, Train Signals: Junctions",
-            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Junctions",
-            "order": "canLockOrCollide",
-            "count": 0
-          },
-          {
-            "kind": "deadEndStation",
-            "title": "Dead-end station",
-            "summary": "After docking here, a train can't drive on to any other station. Only a train with a locomotive at each end can leave, by driving back out; a train with one locomotive at the front gets stuck. Build a loop past the station so trains can turn round, or give its trains a locomotive at each end.",
-            "source": "Satisfactory Wiki, Train Station: Double-headed trains",
-            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Double-headed_trains",
-            "order": "canLockOrCollide",
-            "count": 0
-          },
-          {
-            "kind": "twoWayTrackSplitIntoBlocks",
-            "title": "Two-way track split into blocks",
-            "summary": "This two-way track is split into more than one block. Trains coming from both ends can each drive into a block and then meet head-on, and neither can go on. Keep it as one block, split it only with path signals, or add a passing lane.",
-            "source": "Satisfactory Wiki, Train Signals: Tracks",
-            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Tracks",
-            "order": "canLockOrCollide",
-            "count": 0
-          },
-          {
-            "kind": "ringOfBlocks",
-            "title": "Ring of blocks",
-            "summary": "A circle of blocks that trains drive round, from each block into the next. If every block in the circle holds one of those trains at the same time, each one waits for the block ahead to clear, and none can move. Make some of its signals path signals, or add blocks to the circle.",
-            "source": "Satisfactory Wiki, Train Signals: Advanced description",
-            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Advanced_description",
-            "order": "canLockOrCollide",
-            "count": 0
-          },
-          {
-            "kind": "signalOnNoTrack",
-            "title": "Signal on no track",
-            "summary": "\"Signal has missing connections\": no track runs on past the signal, so no train drives past it and it stops nothing. Remove it, or finish the track.",
-            "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
-            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
-            "order": "minor",
-            "count": 0
-          },
-          {
-            "kind": "pathSignalWhereABlockSignalWouldDo",
-            "title": "Path signal where a block signal would do",
-            "summary": "This path signal leads onto plain track, with no switch and no crossing. A block signal does the same job here, and also lets a train wait in that block. Swap it for a block signal.",
-            "source": "Satisfactory Wiki, Train Signals: Path Signal",
-            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Path_Signal",
-            "order": "minor",
-            "count": 0
-          }
-        ],
-        "notCheckedBecause": null
-      }
-    },
-    "GET /api/v1/world/snapshots/01a29b29-b42a-7add-a9f6-1caabdc682e4/rails": {
-      "status": 200,
-      "body": {
-        "holdsRails": true,
-        "tracks": [],
-        "switches": [],
-        "trains": [],
-        "trainRiskKinds": [
-          {
-            "kind": "noPath",
-            "title": "No path",
-            "summary": "\"No path\" / \"Station unreachable\": no track leads from the stop before to this stop the way the train can drive, as for a train with one locomotive at a dead-end station.",
-            "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
-            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
-            "order": "trainErrors",
-            "count": 0
-          },
-          {
-            "kind": "stationUnreachableWithSignals",
-            "title": "Station unreachable with signals",
-            "summary": "\"Station unreachable with signals\": the only way to this stop passes a signal from behind, which a train may not do.",
-            "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
-            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
-            "order": "trainErrors",
-            "count": 0
-          },
-          {
-            "kind": "invalidLocomotivePlacement",
-            "title": "Invalid locomotive placement",
-            "summary": "\"Invalid locomotive placement\": neither end of the train is a locomotive facing away from the rest of it, so it can't drive itself.",
-            "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
-            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
-            "order": "trainErrors",
-            "count": 0
-          },
-          {
-            "kind": "waitCycle",
-            "title": "Wait cycle",
-            "summary": "These blocks lead each into the next and back to the first, and each block has a train of its own that may stop there waiting for the next one, so once each of them is there, every train waits for the block ahead for ever.",
-            "source": "Satisfactory Wiki, Train Signals: Advanced description",
-            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Advanced_description",
-            "order": "canLock",
-            "count": 0
-          },
-          {
-            "kind": "doesNotFitAfterPathSignal",
-            "title": "Train doesn't fit after a path signal",
-            "summary": "The room after the block signal that ends the path blocks is shorter than the train, so stopped there its tail holds the junction for every train that needs it.",
-            "source": "Satisfactory Wiki, Train Signals: Path Signal",
-            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Path_Signal",
-            "order": "canLock",
-            "count": 0
-          },
-          {
-            "kind": "doesNotFitInPassingLane",
-            "title": "Train doesn't fit in a passing lane",
-            "summary": "The train is longer than its side of the passing lane, so waiting there for the oncoming train its tail blocks the single track that train needs.",
-            "source": "Satisfactory Wiki, Train Signals: Tracks",
-            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Tracks",
-            "order": "canLock",
-            "count": 0
-          },
-          {
-            "kind": "longerThanItsPlatforms",
-            "title": "Longer than its platforms",
-            "summary": "The train is longer than the train station and its platforms together, so the wagons past them aren't loaded or unloaded.",
-            "source": "Satisfactory Wiki, Train Station",
-            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Usage",
-            "order": "worksBadly",
-            "count": 0
-          },
-          {
-            "kind": "trainStationOnAThroughLine",
-            "title": "Train station on a through line",
-            "summary": "Other trains' routes pass through this train station, so they wait behind a train while it loads or unloads here.",
-            "source": "Satisfactory Wiki, Train Station",
-            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Usage",
-            "order": "minor",
-            "count": 0
-          }
-        ],
-        "trainRisksNotCheckedBecause": null
       }
     }
   }

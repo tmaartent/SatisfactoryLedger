@@ -54,7 +54,7 @@ waiting=""
 for _ in $(seq 1 60); do
   waiting=""
   for id in "$development" "$pipes" "$rails" "$trucks"; do
-    for result in analysis design-risks rails rail-design-risks vehicles; do
+    for result in analysis design-risks rails rail-design-risks vehicles vehicle-path-design-risks; do
       answer=$(curl -s -w '\n%{http_code}' "$api/world/snapshots/$id/$result")
       case $(tail -1 <<< "$answer") in
         200) ;;
