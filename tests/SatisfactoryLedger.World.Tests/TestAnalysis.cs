@@ -7,7 +7,7 @@ internal sealed class TestAnalysis
     private readonly List<MachineStateDocument> _machines = [];
     private readonly List<UnusedSupplyDocument> _unused = [];
     private readonly Dictionary<string, Dictionary<string, double>> _into = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, IReadOnlyDictionary<string, double>> _couldBring = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, CouldBringDocument> _couldBring = new(StringComparer.Ordinal);
 
     public TestAnalysis Running(string id) => Machine(new MachineStateDocument(id, 1, MachineLimit.None));
 
@@ -23,9 +23,9 @@ internal sealed class TestAnalysis
         return this;
     }
 
-    public TestAnalysis CouldBring(string station, string fuel, double perMinute)
+    public TestAnalysis CouldBring(string station, string fuel, double perMinute, CouldBringUnreliable? unreliable = null)
     {
-        _couldBring[station] = new Dictionary<string, double> { [fuel] = perMinute };
+        _couldBring[station] = new CouldBringDocument(new Dictionary<string, double> { [fuel] = perMinute }, unreliable);
         return this;
     }
 

@@ -103,7 +103,7 @@ public sealed class WorldVehiclesApiTests(LedgerApiFactory api) : IAsyncLifetime
         AnalysisDocument starved = flow with
         {
             CouldBring = flow.CouldBring.ToDictionary(entry => entry.Key, entry => entry.Key == station
-                ? new Dictionary<string, double> { ["Desc_PackagedIonizedFuel_C"] = 0.05 }
+                ? new CouldBringDocument(new Dictionary<string, double> { ["Desc_PackagedIonizedFuel_C"] = 0.05 })
                 : entry.Value),
         };
         await StoreTheFlowAsync(snapshot.Id, AnalysisStatus.Ready, starved.ToJson());

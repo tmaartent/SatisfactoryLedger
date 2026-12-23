@@ -29,7 +29,7 @@ public static class SteadyState
         List<UnusedSupply> unused = [];
         List<UnknownSupply> unknown = [];
         List<FlowPart> parts = [];
-        Dictionary<BuildableId, IReadOnlyDictionary<ItemId, double>> couldBring = [];
+        Dictionary<BuildableId, CouldBring> couldBring = [];
 
         foreach ((FlowNetwork part, IReadOnlyList<int> edges) in network.Parts())
         {
@@ -45,7 +45,7 @@ public static class SteadyState
                 machines[id] = state;
             }
 
-            foreach ((BuildableId station, IReadOnlyDictionary<ItemId, double> fuels) in result.CouldBring)
+            foreach ((BuildableId station, CouldBring fuels) in result.CouldBring)
             {
                 couldBring[station] = fuels;
             }

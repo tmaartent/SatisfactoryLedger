@@ -1,5 +1,5 @@
 {
-  "version": 17,
+  "version": 18,
   "machines": [
     {
       "id": "Persistent_Level:PersistentLevel.Build_SmelterMk1_C_2147301500",
@@ -125,16 +125,24 @@
   },
   "couldBring": {
     "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147469334": {
-      "Desc_PackagedRocketFuel_C": 60
+      "perMinute": {
+        "Desc_PackagedRocketFuel_C": 60
+      }
     },
     "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147458005": {
-      "Desc_Fuel_C": 60
+      "perMinute": {
+        "Desc_Fuel_C": 60
+      }
     },
     "Persistent_Level:PersistentLevel.Build_FluidTruckStation_C_2147456504": {
-      "Desc_PackagedRocketFuel_C": 15
+      "perMinute": {
+        "Desc_PackagedRocketFuel_C": 15
+      }
     },
     "Persistent_Level:PersistentLevel.Build_FluidTruckStation_C_2147469813": {
-      "Desc_PackagedRocketFuel_C": 15
+      "perMinute": {
+        "Desc_PackagedRocketFuel_C": 15
+      }
     }
   }
 }

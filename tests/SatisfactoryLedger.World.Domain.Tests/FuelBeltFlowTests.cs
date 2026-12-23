@@ -10,7 +10,9 @@ public class FuelBeltFlowTests
     private const int Precision = 3;
     private static readonly ItemId Coal = Items.Coal;
 
-    private static double CouldBring(FlowResult result, ItemId fuel) => result.CouldBring[Id("station")].GetValueOrDefault(fuel);
+    private static double CouldBring(FlowResult result, ItemId fuel) => result.CouldBring[Id("station")].PerMinute.GetValueOrDefault(fuel);
+
+    private static CouldBringUnreliable? Unreliable(FlowResult result) => result.CouldBring[Id("station")].Unreliable;
 
     [Fact]
     public void A_station_whose_burn_reading_faded_to_nothing_could_still_get_what_its_belt_carries()
@@ -103,7 +105,7 @@ public class FuelBeltFlowTests
             .Run();
 
         Assert.Equal(60, CouldBring(result, Coal), Precision);
-        Assert.Equal(60, result.CouldBring[Id("other station")][Coal], Precision);
+        Assert.Equal(60, result.CouldBring[Id("other station")].PerMinute[Coal], Precision);
     }
 
     [Fact]
@@ -115,6 +117,76 @@ public class FuelBeltFlowTests
             .Run();
 
         Assert.Equal(0, CouldBring(result, Coal));
+    }
+
+    [Fact]
+    public void What_a_container_could_bring_only_over_belts_of_unknown_speed_is_unreliable()
+    {
+        FlowResult result = new TestFlow()
+            .UnknownSource("container", (Coal, 500)).Belt("line", double.PositiveInfinity).Splitter("split")
+            .Belt("to sink", 60).Sink("sink")
+            .Belt("fuel belt", double.PositiveInfinity).TruckStation("station", "fuel belt", Coal, burnReading: 0)
+            .Connect("container", "line", "split", "to sink", "sink")
+            .Connect("split", "fuel belt", "station")
+            .Run();
+
+        Assert.Equal(CouldBringUnreliable.UnknownBeltSpeed, Unreliable(result));
+    }
+
+    [Theory]
+    [InlineData(double.PositiveInfinity, 60)]
+    [InlineData(60, double.PositiveInfinity)]
+    public void One_belt_of_known_speed_on_the_way_makes_what_a_container_could_bring_reliable(double first, double last)
+    {
+        FlowResult result = new TestFlow()
+            .UnknownSource("container", (Coal, 500)).Belt("first belt", first).Belt("fuel belt", last)
+            .TruckStation("station", "fuel belt", Coal, burnReading: 0)
+            .Connect("container", "first belt", "fuel belt", "station")
+            .Run();
+
+        Assert.Equal(60, CouldBring(result, Coal), Precision);
+        Assert.Null(Unreliable(result));
+    }
+
+    [Fact]
+    public void What_a_miner_could_bring_over_a_belt_of_unknown_speed_is_reliable()
+    {
+        FlowResult result = new TestFlow()
+            .Provider("miner", Coal, 30).Belt("fuel belt", double.PositiveInfinity).TruckStation("station", "fuel belt", Coal, burnReading: 0)
+            .Connect("miner", "fuel belt", "station")
+            .Run();
+
+        Assert.Equal(30, CouldBring(result, Coal), Precision);
+        Assert.Null(Unreliable(result));
+    }
+
+    [Fact]
+    public void What_comes_through_a_plain_splitter_with_mixed_items_is_unreliable()
+    {
+        FlowResult result = MixedLineThrough(line => line.Splitter("split")).Run();
+
+        Assert.Equal(CouldBringUnreliable.MixedItems, Unreliable(result));
+    }
+
+    [Fact]
+    public void What_a_smart_splitter_sorts_out_of_mixed_items_is_reliable()
+    {
+        FlowResult result = MixedLineThrough(line => line.SmartSplitter(
+            "split", new SortRule(0, SortRuleKind.Item, Items.IronOre), new SortRule(1, SortRuleKind.Item, Coal))).Run();
+
+        Assert.Equal(20, CouldBring(result, Coal), Precision);
+        Assert.Null(Unreliable(result));
+    }
+
+    [Fact]
+    public void What_a_line_that_didnt_settle_could_bring_is_unreliable()
+    {
+        FlowResult result = new TestFlow()
+            .UnknownSource("container", (Coal, 500)).Belt("fuel belt", 60).TruckStation("station", "fuel belt", Coal, burnReading: 2)
+            .Connect("container", "fuel belt", "station")
+            .Run(maxSweeps: 1);
+
+        Assert.Equal(CouldBringUnreliable.NotSettled, Unreliable(result));
     }
 
     [Fact]
@@ -136,4 +208,16 @@ public class FuelBeltFlowTests
         Assert.Empty(unmarked.CouldBring);
         Assert.Equal(30, CouldBring(marked, Coal), Precision);
     }
+
+    private static TestFlow MixedLineThrough(Func<TestFlow, TestFlow> splitter) =>
+        splitter(new TestFlow()
+            .Provider("coal miner", Coal, 20).Belt("coal")
+            .Provider("ore miner", Items.IronOre, 20).Belt("ore")
+            .Merger("merge").Belt("line"))
+        .Belt("to sink").Sink("sink")
+        .Belt("fuel belt").TruckStation("station", "fuel belt", Coal, burnReading: 0)
+        .Connect("coal miner", "coal", "merge", "line", "split")
+        .Connect("ore miner", "ore", "merge")
+        .ConnectPort("split", 0, "to sink").Connect("to sink", "sink")
+        .ConnectPort("split", 1, "fuel belt").Connect("fuel belt", "station");
 }

@@ -46,18 +46,26 @@ public static class VehiclePathResults
     {
         ArgumentNullException.ThrowIfNull(result);
         return !result.HoldsVehiclePaths ? result
-            : analysis is not null ? WithFuelStops(result, CantKeepUp(result.FuelNeeds, analysis), result.FuelNeedsNotKnownBecause)
+            : analysis is not null ? WithFuelStops(result, analysis.CouldBring)
             : error is not null ? WithFuelStops(result, [], VehicleRiskKinds.NotCheckedWithoutTheFlow(error))
             : result;
     }
 
-    private static IReadOnlyList<Wire.VehicleRiskResult> CantKeepUp(IReadOnlyList<Wire.FuelNeedResult> needs, AnalysisDocument analysis) =>
-    [
-        .. needs
-            .Select(need => (Need: need, CouldBring: analysis.CouldBring.GetValueOrDefault(need.Stop.Station!)?.GetValueOrDefault(need.Fuel) ?? 0))
-            .Where(stop => FuelNeeds.CantKeepUp(Rate.FromExactString(stop.Need.PerMinute), stop.CouldBring))
-            .Select(stop => RiskOf(stop.Need, stop.CouldBring)),
-    ];
+    private static Wire.VehiclePathsResult WithFuelStops(Wire.VehiclePathsResult result, IReadOnlyDictionary<string, CouldBringDocument> couldBring)
+    {
+        var tooLittle = result.FuelNeeds
+            .Select(need => (Need: need, Belts: couldBring.GetValueOrDefault(need.Stop.Station!)))
+            .Select(stop => (stop.Need, PerMinute: stop.Belts?.PerMinute.GetValueOrDefault(stop.Need.Fuel) ?? 0, stop.Belts?.Unreliable))
+            .Where(stop => FuelNeeds.CantKeepUp(Rate.FromExactString(stop.Need.PerMinute), stop.PerMinute))
+            .ToList();
+        string? unreliable = VehicleRiskKinds.NotCheckedWithoutAReliableFigureAt(
+            tooLittle.Where(stop => stop.Unreliable is not null).Select(stop => (stop.Need.StationName, stop.Unreliable!.Value.As<Domain.Flow.Objects.CouldBringUnreliable>())));
+        string[] notChecked = [.. new[] { result.FuelNeedsNotKnownBecause, unreliable }.OfType<string>()];
+        return WithFuelStops(
+            result,
+            [.. tooLittle.Where(stop => stop.Unreliable is null).Select(stop => RiskOf(stop.Need, stop.PerMinute))],
+            notChecked.Length > 0 ? string.Join(' ', notChecked) : null);
+    }
 
     private static Wire.VehiclePathsResult WithFuelStops(
         Wire.VehiclePathsResult result, IReadOnlyList<Wire.VehicleRiskResult> cantKeepUp, string? notCheckedBecause)
@@ -77,6 +85,7 @@ public static class VehiclePathResults
 
     private static Wire.FuelNeedResult NeedOf(FuelNeed.Known need) => new(
         new Wire.VehicleStopResult(need.Station.DockingNode.Id, need.Station.Id.Id),
+        need.Station.Name,
         RailShapes.Answered(need.Station.Place),
         need.Fuel.Id,
         need.PerMinute.ToExactString(),

@@ -261,15 +261,52 @@ internal sealed class Solver
             Unknown(),
             Settled: calm >= 2,
             sweep);
-        return _fuelStops.Count == 0 ? settled : settled with { CouldBring = CouldBring() };
+        return _fuelStops.Count == 0 ? settled : settled with { CouldBring = WhatBeltsCouldBring(settled.Settled) };
     }
 
-    private Dictionary<BuildableId, IReadOnlyDictionary<ItemId, double>> CouldBring()
+    private Dictionary<BuildableId, CouldBring> WhatBeltsCouldBring(bool settled)
     {
         Forward(Offering.TheTurnOfEach);
         return _fuelStops.Values.ToDictionary(
             stop => _network.Nodes[stop.Station].Id,
-            stop => (IReadOnlyDictionary<ItemId, double>)new Dictionary<ItemId, double>(_offered[stop.Edge]));
+            stop => new CouldBring(
+                new Dictionary<ItemId, double>(_offered[stop.Edge]),
+                settled ? WhyUnreliable(stop) : CouldBringUnreliable.NotSettled));
+    }
+
+    private CouldBringUnreliable? WhyUnreliable(FuelStop stop) =>
+        ReachedBackFrom(stop, conduit => conduit.Capacity == double.PositiveInfinity).Any(node => BringsItsFuel(node, stop)) ? CouldBringUnreliable.UnknownBeltSpeed
+        : ReachedBackFrom(stop, _ => true).Any(node => MixesItsFuel(node, stop)) ? CouldBringUnreliable.MixedItems
+        : null;
+
+    private bool BringsItsFuel(int node, FuelStop stop) =>
+        node != stop.Station && _network.Nodes[node] is FlowUnknownSource source && SuppliedBy(source, FuelsAt(stop, source)).Count > 0;
+
+    private bool MixesItsFuel(int node, FuelStop stop)
+    {
+        if (_network.Nodes[node] is not FlowSplitter { Rules: not { Count: > 0 } })
+        {
+            return false;
+        }
+
+        ItemId[] items = [.. Offered(node).Where(offer => offer.Value > 0).Select(offer => offer.Key)];
+        return items.Length > 1 && items.Any(item => _offered[stop.Edge].GetValueOrDefault(item) > 0);
+    }
+
+    private HashSet<int> ReachedBackFrom(FuelStop stop, Func<FlowConduit, bool> through)
+    {
+        HashSet<int> seen = [_network.Edges[stop.Edge].From];
+        Queue<int> next = new(seen);
+        while (next.TryDequeue(out int current))
+        {
+            bool goesOn = _network.Nodes[current] is FlowConduit conduit ? through(conduit) : _network.Nodes[current] is FlowSplitter or FlowMerger;
+            foreach (int from in goesOn ? _in[current].Select(edge => _network.Edges[edge].From).Where(seen.Add) : [])
+            {
+                next.Enqueue(from);
+            }
+        }
+
+        return seen;
     }
 
     private Dictionary<int, FuelStop> FuelStops()
@@ -1143,12 +1180,15 @@ internal sealed class Solver
         {
             if (_fuelStops.TryGetValue(belt, out FuelStop? stop) && stop.Station != node)
             {
-                wanted.UnionWith((stop.Burns is { Count: > 0 } burns ? burns : HeldBy(source)).Where(fuel => CanCarry(stop.Edge, fuel)));
+                wanted.UnionWith(FuelsAt(stop, source));
             }
         }
 
         return SuppliedBy(source, wanted);
     }
+
+    private HashSet<ItemId> FuelsAt(FuelStop stop, FlowUnknownSource source) =>
+        [.. (stop.Burns is { Count: > 0 } burns ? burns : HeldBy(source)).Where(fuel => CanCarry(stop.Edge, fuel))];
 
     private IEnumerable<int> ReachedFrom(int node)
     {

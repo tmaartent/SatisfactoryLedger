@@ -11,6 +11,6 @@ internal sealed record PartResult(
     bool Settled,
     int Sweeps)
 {
-    public IReadOnlyDictionary<BuildableId, IReadOnlyDictionary<ItemId, double>> CouldBring { get; init; } =
-        new Dictionary<BuildableId, IReadOnlyDictionary<ItemId, double>>();
+    public IReadOnlyDictionary<BuildableId, CouldBring> CouldBring { get; init; } =
+        new Dictionary<BuildableId, CouldBring>();
 }

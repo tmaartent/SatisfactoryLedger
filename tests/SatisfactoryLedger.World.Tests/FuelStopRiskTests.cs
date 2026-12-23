@@ -1,3 +1,4 @@
+using SatisfactoryLedger.World.Contracts.Analysis;
 using SatisfactoryLedger.World.Contracts.Risks;
 using SatisfactoryLedger.World.Contracts.VehiclePaths;
 using SatisfactoryLedger.World.Domain;
@@ -26,7 +27,8 @@ public class FuelStopRiskTests
 
     private static readonly VehiclePathsResult Stored = VehiclePathsResult.FromJson(VehiclePathsResult.Compute(VehiclePathsDocument.From(World())).ToJson());
 
-    private static TestAnalysis Bringing(double toTheMine) => new TestAnalysis().CouldBring(Mine, Coal, toTheMine).CouldBring(Smelter, Coal, 60);
+    private static TestAnalysis Bringing(double toTheMine, CouldBringUnreliable? unreliable = null) =>
+        new TestAnalysis().CouldBring(Mine, Coal, toTheMine, unreliable).CouldBring(Smelter, Coal, 60);
 
     private static RiskKindDocument<Kind, Order> FuelStops(VehiclePathsResult result) =>
         Assert.Single(result.VehicleRisks.Kinds, kind => kind.Kind == Kind.FuelStopCantKeepUp);
@@ -48,6 +50,25 @@ public class FuelStopRiskTests
     public void A_fuel_stop_whose_belts_could_bring_just_what_is_needed_keeps_up()
     {
         VehiclePathsResult result = Stored.WithTheFlow(Bringing(toTheMine: 15).Build(), error: null);
+
+        Assert.Equal((0, null), (FuelStops(result).Count, FuelStops(result).NotCheckedBecause));
+    }
+
+    [Theory]
+    [InlineData(CouldBringUnreliable.UnknownBeltSpeed, "Not checked at Mine: its fuel comes only over belts whose speed isn't known, so they could bring more than was worked out.")]
+    [InlineData(CouldBringUnreliable.MixedItems, "Not checked at Mine: a plain splitter on the way of its fuel carries mixed items, so its belts could bring more than was worked out.")]
+    [InlineData(CouldBringUnreliable.NotSettled, "Not checked at Mine: the flow analysis didn't settle on the line that brings its fuel, so what its belts could bring is only approximate.")]
+    public void A_fuel_stop_that_gets_too_little_by_an_unreliable_figure_is_not_checked(CouldBringUnreliable why, string because)
+    {
+        VehiclePathsResult result = Stored.WithTheFlow(Bringing(toTheMine: 14, why).Build(), error: null);
+
+        Assert.Equal((0, because), (FuelStops(result).Count, FuelStops(result).NotCheckedBecause));
+    }
+
+    [Fact]
+    public void A_fuel_stop_that_gets_enough_even_by_an_unreliable_figure_keeps_up()
+    {
+        VehiclePathsResult result = Stored.WithTheFlow(Bringing(toTheMine: 15, CouldBringUnreliable.UnknownBeltSpeed).Build(), error: null);
 
         Assert.Equal((0, null), (FuelStops(result).Count, FuelStops(result).NotCheckedBecause));
     }

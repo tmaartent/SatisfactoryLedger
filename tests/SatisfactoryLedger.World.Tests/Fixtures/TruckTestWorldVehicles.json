@@ -1650,6 +1650,7 @@
         "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147179820",
         "station": "Persistent_Level:PersistentLevel.Build_FluidTruckStation_C_2147179821"
       },
+      "stationName": "",
       "position": {
         "x": 2271.62,
         "y": -1593.36,
@@ -1669,6 +1670,7 @@
         "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146922925",
         "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146922926"
       },
+      "stationName": "B1 RIGHT OUT LOOP 2",
       "position": {
         "x": 2443.87,
         "y": -1742.44,
@@ -1688,6 +1690,7 @@
         "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146928911",
         "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146928912"
       },
+      "stationName": "B1 RIGHT IN LOOP 1",
       "position": {
         "x": 2409.62,
         "y": -1725.48,
@@ -1707,6 +1710,7 @@
         "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146944130",
         "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146944131"
       },
+      "stationName": "r1 IN",
       "position": {
         "x": 2299.49,
         "y": -1821.48,
@@ -1726,6 +1730,7 @@
         "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147110914",
         "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110915"
       },
+      "stationName": "B3 2",
       "position": {
         "x": 2276.62,
         "y": -1767.48,
@@ -1745,6 +1750,7 @@
         "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147135246",
         "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147135247"
       },
+      "stationName": "",
       "position": {
         "x": 2517.57,
         "y": -1965.97,
@@ -1764,6 +1770,7 @@
         "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147135845",
         "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147135846"
       },
+      "stationName": "",
       "position": {
         "x": 2502.62,
         "y": -2029.65,
@@ -1783,6 +1790,7 @@
         "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147245027",
         "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147245028"
       },
+      "stationName": "E1 IN",
       "position": {
         "x": 2389.62,
         "y": -1481.55,
@@ -1802,6 +1810,7 @@
         "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147356364",
         "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147356365"
       },
+      "stationName": "IO OUT",
       "position": {
         "x": 2313.62,
         "y": -1389.48,
@@ -1821,6 +1830,7 @@
         "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147357030",
         "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147357031"
       },
+      "stationName": "E3 WRONG STEEP IN",
       "position": {
         "x": 2230.09,
         "y": -1511.03,
@@ -1840,6 +1850,7 @@
         "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147359439",
         "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147359440"
       },
+      "stationName": "r2 in",
       "position": {
         "x": 2264.74,
         "y": -1878.07,
@@ -1859,6 +1870,7 @@
         "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147372891",
         "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147372892"
       },
+      "stationName": "IO IN",
       "position": {
         "x": 2377.62,
         "y": -1389.48,
@@ -1878,6 +1890,7 @@
         "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147388881",
         "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147388882"
       },
+      "stationName": "",
       "position": {
         "x": 2329.62,
         "y": -1696.48,
@@ -1897,6 +1910,7 @@
         "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147413326",
         "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147413327"
       },
+      "stationName": "",
       "position": {
         "x": 2306.85,
         "y": -1653.48,
@@ -1916,6 +1930,7 @@
         "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147455818",
         "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147455819"
       },
+      "stationName": "E2 WRONG IN",
       "position": {
         "x": 2356.99,
         "y": -1517.48,
@@ -1935,6 +1950,7 @@
         "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147464224",
         "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147464225"
       },
+      "stationName": "E5 Different Fuel No replace IN",
       "position": {
         "x": 2316.9,
         "y": -1597.48,
