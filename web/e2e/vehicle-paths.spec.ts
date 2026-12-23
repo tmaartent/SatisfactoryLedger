@@ -24,6 +24,9 @@ const toggle = (page: Page) => page.getByRole('button', { name: 'Vehicle path la
 const stations = (page: Page, marks = '') =>
   page.locator(`.leaflet-vehicle-paths-pane .truck-station${marks}`);
 
+const vehiclesOnTheMap = (page: Page, marks = '') =>
+  page.locator(`.leaflet-vehicle-paths-pane .vehicle-marker${marks}`);
+
 const tooltip = (page: Page) => page.locator('.leaflet-tooltip.vehicle-tooltip');
 
 interface RecordedPath {
@@ -310,6 +313,44 @@ test.describe('the vehicle path layer on the world map', () => {
     }
   });
 
+  test('shows every vehicle where it stood when the game was saved, smaller when zoomed out, with a red mark on the ones with an error, one docked at a truck station beside the stations mark with both to click, its facts in a tooltip, and hides them with the vehicle paths', async ({
+    page,
+  }) => {
+    await page.goto(truckWorld);
+    await whole(page);
+    await zoomAllTheWayOut(page);
+
+    await expect(vehiclesOnTheMap(page)).toHaveCount(28);
+    await expect(vehiclesOnTheMap(page, '.with-error')).toHaveCount(5);
+    const docked = vehiclesOnTheMap(page, '[aria-label="B1 WRONG LOOP 2"]');
+    const widthFromAfar = (await docked.boundingBox())!.width;
+
+    const itsFirstPath = recordedFleet().find((vehicle) => vehicle.name === 'B1 WRONG LOOP 2')!
+      .legs[0].paths[0];
+    await toThe(
+      page,
+      paths(page).nth(vehiclePaths().findIndex((path) => path.id === itsFirstPath)),
+      8,
+    );
+    await toThe(page, docked, Infinity, false);
+    expect((await docked.boundingBox())!.width).toBeGreaterThan(widthFromAfar);
+    const itsStation = stations(page, '[aria-label="B1 WRONG IN LOOP 2"]');
+    await itsStation.click();
+    await expect(itsStation).toHaveClass(/picked/);
+    await docked.click();
+    await expect(tooltip(page)).toHaveCount(1);
+    await expect(tooltip(page)).toContainText('B1 WRONG LOOP 2');
+    await expect(tooltip(page)).toContainText('Truck');
+    await expect(tooltip(page)).toContainText('Vehicle has spent too long waiting for a junction');
+    await expect(tooltip(page)).toContainText('Stood here when the game was saved');
+    const facts = (await tooltip(page).boundingBox())!;
+    expect(facts.y + facts.height).toBeLessThanOrEqual((await docked.boundingBox())!.y);
+    await evidence(page, 'vehicle-at-its-saved-place', page.locator('.map'), tooltip(page));
+
+    await toggle(page).click();
+    await expect(vehiclesOnTheMap(page)).toHaveCount(0);
+  });
+
   test('says the vehicles are being worked out in the Vehicles tab, then lists the fleet with each vehicles swatch, kind, name and the games error as a red icon in its wording', async ({
     page,
   }) => {
@@ -469,7 +510,7 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(routeStops(page)).toHaveCount(0);
   });
 
-  test('says why the vehicles could not be worked out, that a snapshot imported before vehicle paths had its vehicles not read, that legacy paths and vehicles whose stops hold unknown fuel were skipped, that the fuel stops wait for the flow analysis, and at which fuel stop the belts bring too little', async ({
+  test('says why the vehicles could not be worked out, that a snapshot imported before vehicle paths had its vehicles not read, that one imported before saved places shows where they stood after importing the save again, that legacy paths and vehicles whose stops hold unknown fuel were skipped, that the fuel stops wait for the flow analysis, and at which fuel stop the belts bring too little', async ({
     page,
   }) => {
     const reason = 'Response status code does not indicate success: 500 (Internal Server Error).';
@@ -489,6 +530,7 @@ test.describe('the vehicle path layer on the world map', () => {
       ({ kind }) => kind === 'fuelStopCantKeepUp',
     )!.notCheckedBecause = flowPending;
     const short = withAFuelStopThatCantKeepUp();
+    const importAgain = 'Import the save again to see where the vehicles stood on the map.';
     let answer: 'failed' | 'notRead' | 'legacyPath' | 'short' = 'failed';
     await page.route(truckWorldsVehicles, (route) => {
       if (answer === 'short') return route.fulfill({ json: short });
@@ -547,6 +589,22 @@ test.describe('the vehicle path layer on the world map', () => {
     ]);
     await expect(notChecked.locator('li')).toHaveText([fuelNotKnown, flowPending, skipped]);
     await expect(listed(page)).toHaveCount(withALegacyPath.vehicles.length);
+    await expect(vehiclesOnTheMap(page)).toHaveCount(28);
+    await expect(vehiclesTab(page)).not.toContainText(importAgain);
+
+    const truckWorldsMap = `**/api/v1/world/snapshots/${trucks}/map`;
+    await page.route(truckWorldsMap, (route) =>
+      route.fulfill({ json: { ...recordedMap(), vehicles: [], holdsSavedPlaces: false } }),
+    );
+    await page.reload();
+    await whole(page);
+    await openVehicles(page);
+
+    await expect(vehiclesTab(page)).toContainText(importAgain);
+    await expect(listed(page)).toHaveCount(28);
+    await expect(paths(page)).toHaveCount(vehiclePaths().length);
+    await expect(vehiclesOnTheMap(page)).toHaveCount(0);
+    await page.unroute(truckWorldsMap);
 
     answer = 'short';
     await page.reload();

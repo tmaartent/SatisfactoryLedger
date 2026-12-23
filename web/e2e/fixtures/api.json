@@ -1,9 +1,9 @@
 {
-  "snapshot": "01a2a316-0fc4-7c0c-9f7e-f6e6e66756f7",
-  "pipes": "01a2a316-1349-73c2-9e71-e115c7d24a40",
-  "rails": "01a2a316-0c46-7bf9-9a2e-fa283ed7c1b4",
-  "trucks": "01a2a316-16a5-79f1-848e-aa02329e8a7c",
-  "factory": "01a2a316-6c9c-7fe8-b45f-e231464b51a2",
+  "snapshot": "01a2a49e-c88e-73ec-834c-b5a6214070df",
+  "pipes": "01a2a49e-cbf5-7cbf-af82-7d121ac4ea66",
+  "rails": "01a2a49e-c4fe-7033-9469-3ea1c4da2d4c",
+  "trucks": "01a2a49e-cf2a-755f-9834-505d91bddbd3",
+  "factory": "01a2a49f-249d-7592-86e4-f0ad998c3621",
   "answers": {
     "GET /api/v1/catalog/buildables": {
       "status": 200,
@@ -15512,11 +15512,11 @@
       "status": 200,
       "body": [
         {
-          "id": "01a2a316-16a5-79f1-848e-aa02329e8a7c",
+          "id": "01a2a49e-cf2a-755f-9834-505d91bddbd3",
           "sessionName": "Truck Test World",
           "gameBuild": 588266,
           "savedAt": "2026-12-21T19:24:04.69+00:00",
-          "importedAt": "2026-12-23T13:27:43.525058+00:00",
+          "importedAt": "2026-12-23T20:36:40.874658+00:00",
           "counts": {
             "machines": 0,
             "providers": 4,
@@ -15527,11 +15527,11 @@
           "analysis": "ready"
         },
         {
-          "id": "01a2a316-1349-73c2-9e71-e115c7d24a40",
+          "id": "01a2a49e-cbf5-7cbf-af82-7d121ac4ea66",
           "sessionName": "Pipe Test World",
           "gameBuild": 523335,
           "savedAt": "2026-12-08T15:38:18.423+00:00",
-          "importedAt": "2026-12-23T13:27:42.665543+00:00",
+          "importedAt": "2026-12-23T20:36:40.053589+00:00",
           "counts": {
             "machines": 71,
             "providers": 65,
@@ -15542,11 +15542,11 @@
           "analysis": "ready"
         },
         {
-          "id": "01a2a316-0fc4-7c0c-9f7e-f6e6e66756f7",
+          "id": "01a2a49e-c88e-73ec-834c-b5a6214070df",
           "sessionName": "Development",
           "gameBuild": 517554,
           "savedAt": "2026-11-06T08:07:28.721+00:00",
-          "importedAt": "2026-12-23T13:27:41.764544+00:00",
+          "importedAt": "2026-12-23T20:36:39.182411+00:00",
           "counts": {
             "machines": 5,
             "providers": 7,
@@ -15557,11 +15557,11 @@
           "analysis": "ready"
         },
         {
-          "id": "01a2a316-0c46-7bf9-9a2e-fa283ed7c1b4",
+          "id": "01a2a49e-c4fe-7033-9469-3ea1c4da2d4c",
           "sessionName": "Train Test World",
           "gameBuild": 588266,
           "savedAt": "2026-12-16T11:34:27.845+00:00",
-          "importedAt": "2026-12-23T13:27:40.871127+00:00",
+          "importedAt": "2026-12-23T20:36:38.27029+00:00",
           "counts": {
             "machines": 0,
             "providers": 0,
@@ -15573,14 +15573,14 @@
         }
       ]
     },
-    "GET /api/v1/world/snapshots/01a2a316-0c46-7bf9-9a2e-fa283ed7c1b4": {
+    "GET /api/v1/world/snapshots/01a2a49e-c4fe-7033-9469-3ea1c4da2d4c": {
       "status": 200,
       "body": {
-        "id": "01a2a316-0c46-7bf9-9a2e-fa283ed7c1b4",
+        "id": "01a2a49e-c4fe-7033-9469-3ea1c4da2d4c",
         "sessionName": "Train Test World",
         "gameBuild": 588266,
         "savedAt": "2026-12-16T11:34:27.845+00:00",
-        "importedAt": "2026-12-23T13:27:40.871127+00:00",
+        "importedAt": "2026-12-23T20:36:38.27029+00:00",
         "counts": {
           "machines": 0,
           "providers": 0,
@@ -15593,7 +15593,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a2a316-0c46-7bf9-9a2e-fa283ed7c1b4/analysis": {
+    "GET /api/v1/world/snapshots/01a2a49e-c4fe-7033-9469-3ea1c4da2d4c/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -15622,7 +15622,7 @@
         "truckStations": []
       }
     },
-    "GET /api/v1/world/snapshots/01a2a316-0c46-7bf9-9a2e-fa283ed7c1b4/design-risks": {
+    "GET /api/v1/world/snapshots/01a2a49e-c4fe-7033-9469-3ea1c4da2d4c/design-risks": {
       "status": 200,
       "body": {
         "risks": [],
@@ -15774,11 +15774,11 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2a316-0c46-7bf9-9a2e-fa283ed7c1b4/factories": {
+    "GET /api/v1/world/snapshots/01a2a49e-c4fe-7033-9469-3ea1c4da2d4c/factories": {
       "status": 200,
       "body": []
     },
-    "GET /api/v1/world/snapshots/01a2a316-0c46-7bf9-9a2e-fa283ed7c1b4/map": {
+    "GET /api/v1/world/snapshots/01a2a49e-c4fe-7033-9469-3ea1c4da2d4c/map": {
       "status": 200,
       "body": {
         "machines": [],
@@ -33768,10 +33768,12 @@
           ]
         },
         "vehiclePaths": [],
-        "truckStations": []
+        "truckStations": [],
+        "vehicles": [],
+        "holdsSavedPlaces": true
       }
     },
-    "GET /api/v1/world/snapshots/01a2a316-0c46-7bf9-9a2e-fa283ed7c1b4/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a2a49e-c4fe-7033-9469-3ea1c4da2d4c/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -35246,7 +35248,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a316-0c46-7bf9-9a2e-fa283ed7c1b4/rails": {
+    "GET /api/v1/world/snapshots/01a2a49e-c4fe-7033-9469-3ea1c4da2d4c/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,
@@ -41602,7 +41604,7 @@
         "trainRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a316-0c46-7bf9-9a2e-fa283ed7c1b4/vehicle-path-design-risks": {
+    "GET /api/v1/world/snapshots/01a2a49e-c4fe-7033-9469-3ea1c4da2d4c/vehicle-path-design-risks": {
       "status": 200,
       "body": {
         "risks": [],
@@ -41631,7 +41633,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a316-0c46-7bf9-9a2e-fa283ed7c1b4/vehicles": {
+    "GET /api/v1/world/snapshots/01a2a49e-c4fe-7033-9469-3ea1c4da2d4c/vehicles": {
       "status": 200,
       "body": {
         "holdsVehiclePaths": true,
@@ -41712,14 +41714,14 @@
         "flowAnalysisPending": false
       }
     },
-    "GET /api/v1/world/snapshots/01a2a316-0fc4-7c0c-9f7e-f6e6e66756f7": {
+    "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df": {
       "status": 200,
       "body": {
-        "id": "01a2a316-0fc4-7c0c-9f7e-f6e6e66756f7",
+        "id": "01a2a49e-c88e-73ec-834c-b5a6214070df",
         "sessionName": "Development",
         "gameBuild": 517554,
         "savedAt": "2026-11-06T08:07:28.721+00:00",
-        "importedAt": "2026-12-23T13:27:41.764544+00:00",
+        "importedAt": "2026-12-23T20:36:39.182411+00:00",
         "counts": {
           "machines": 5,
           "providers": 7,
@@ -41732,7 +41734,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a2a316-0fc4-7c0c-9f7e-f6e6e66756f7/analysis": {
+    "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -42068,7 +42070,7 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2a316-0fc4-7c0c-9f7e-f6e6e66756f7/design-risks": {
+    "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df/design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -42286,11 +42288,11 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2a316-0fc4-7c0c-9f7e-f6e6e66756f7/factories": {
+    "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df/factories": {
       "status": 200,
       "body": [
         {
-          "factoryId": "01a2a316-6c9c-7fe8-b45f-e231464b51a2",
+          "factoryId": "01a2a49f-249d-7592-86e4-f0ad998c3621",
           "name": "Iron Plates",
           "traceable": true,
           "machines": [
@@ -42298,19 +42300,19 @@
               "id": "Persistent_Level:PersistentLevel.Build_ConstructorMk1_C_2147291547",
               "className": "Build_ConstructorMk1_C",
               "recipe": "Recipe_IronPlate_C",
-              "owner": "01a2a316-6c9c-7fe8-b45f-e231464b51a2"
+              "owner": "01a2a49f-249d-7592-86e4-f0ad998c3621"
             },
             {
               "id": "Persistent_Level:PersistentLevel.Build_SmelterMk1_C_2147301226",
               "className": "Build_SmelterMk1_C",
               "recipe": "Recipe_IngotIron_C",
-              "owner": "01a2a316-6c9c-7fe8-b45f-e231464b51a2"
+              "owner": "01a2a49f-249d-7592-86e4-f0ad998c3621"
             },
             {
               "id": "Persistent_Level:PersistentLevel.Build_SmelterMk1_C_2147301500",
               "className": "Build_SmelterMk1_C",
               "recipe": "Recipe_IngotIron_C",
-              "owner": "01a2a316-6c9c-7fe8-b45f-e231464b51a2"
+              "owner": "01a2a49f-249d-7592-86e4-f0ad998c3621"
             }
           ],
           "logistics": 15,
@@ -42352,10 +42354,10 @@
         }
       ]
     },
-    "GET /api/v1/world/snapshots/01a2a316-0fc4-7c0c-9f7e-f6e6e66756f7/factories/01a2a316-6c9c-7fe8-b45f-e231464b51a2/analysis": {
+    "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df/factories/01a2a49f-249d-7592-86e4-f0ad998c3621/analysis": {
       "status": 200,
       "body": {
-        "factoryId": "01a2a316-6c9c-7fe8-b45f-e231464b51a2",
+        "factoryId": "01a2a49f-249d-7592-86e4-f0ad998c3621",
         "name": "Iron Plates",
         "settled": true,
         "summary": {
@@ -42488,7 +42490,7 @@
         "unknownSupply": []
       }
     },
-    "GET /api/v1/world/snapshots/01a2a316-0fc4-7c0c-9f7e-f6e6e66756f7/map": {
+    "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df/map": {
       "status": 200,
       "body": {
         "machines": [
@@ -47544,10 +47546,12 @@
             },
             "vehicles": []
           }
-        ]
+        ],
+        "vehicles": [],
+        "holdsSavedPlaces": true
       }
     },
-    "GET /api/v1/world/snapshots/01a2a316-0fc4-7c0c-9f7e-f6e6e66756f7/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -47733,7 +47737,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a316-0fc4-7c0c-9f7e-f6e6e66756f7/rails": {
+    "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,
@@ -47850,7 +47854,7 @@
         "trainRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a316-0fc4-7c0c-9f7e-f6e6e66756f7/vehicle-path-design-risks": {
+    "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df/vehicle-path-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -47936,7 +47940,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a316-0fc4-7c0c-9f7e-f6e6e66756f7/vehicles": {
+    "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df/vehicles": {
       "status": 200,
       "body": {
         "holdsVehiclePaths": true,
@@ -48017,14 +48021,14 @@
         "flowAnalysisPending": false
       }
     },
-    "GET /api/v1/world/snapshots/01a2a316-1349-73c2-9e71-e115c7d24a40": {
+    "GET /api/v1/world/snapshots/01a2a49e-cbf5-7cbf-af82-7d121ac4ea66": {
       "status": 200,
       "body": {
-        "id": "01a2a316-1349-73c2-9e71-e115c7d24a40",
+        "id": "01a2a49e-cbf5-7cbf-af82-7d121ac4ea66",
         "sessionName": "Pipe Test World",
         "gameBuild": 523335,
         "savedAt": "2026-12-08T15:38:18.423+00:00",
-        "importedAt": "2026-12-23T13:27:42.665543+00:00",
+        "importedAt": "2026-12-23T20:36:40.053589+00:00",
         "counts": {
           "machines": 71,
           "providers": 65,
@@ -48037,7 +48041,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a2a316-1349-73c2-9e71-e115c7d24a40/analysis": {
+    "GET /api/v1/world/snapshots/01a2a49e-cbf5-7cbf-af82-7d121ac4ea66/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -52779,7 +52783,7 @@
         "truckStations": []
       }
     },
-    "GET /api/v1/world/snapshots/01a2a316-1349-73c2-9e71-e115c7d24a40/design-risks": {
+    "GET /api/v1/world/snapshots/01a2a49e-cbf5-7cbf-af82-7d121ac4ea66/design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -56244,11 +56248,11 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2a316-1349-73c2-9e71-e115c7d24a40/factories": {
+    "GET /api/v1/world/snapshots/01a2a49e-cbf5-7cbf-af82-7d121ac4ea66/factories": {
       "status": 200,
       "body": []
     },
-    "GET /api/v1/world/snapshots/01a2a316-1349-73c2-9e71-e115c7d24a40/map": {
+    "GET /api/v1/world/snapshots/01a2a49e-cbf5-7cbf-af82-7d121ac4ea66/map": {
       "status": 200,
       "body": {
         "machines": [
@@ -116529,10 +116533,12 @@
           ]
         },
         "vehiclePaths": [],
-        "truckStations": []
+        "truckStations": [],
+        "vehicles": [],
+        "holdsSavedPlaces": true
       }
     },
-    "GET /api/v1/world/snapshots/01a2a316-1349-73c2-9e71-e115c7d24a40/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a2a49e-cbf5-7cbf-af82-7d121ac4ea66/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -116790,7 +116796,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a316-1349-73c2-9e71-e115c7d24a40/rails": {
+    "GET /api/v1/world/snapshots/01a2a49e-cbf5-7cbf-af82-7d121ac4ea66/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,
@@ -116919,7 +116925,7 @@
         "trainRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a316-1349-73c2-9e71-e115c7d24a40/vehicle-path-design-risks": {
+    "GET /api/v1/world/snapshots/01a2a49e-cbf5-7cbf-af82-7d121ac4ea66/vehicle-path-design-risks": {
       "status": 200,
       "body": {
         "risks": [],
@@ -116948,7 +116954,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a316-1349-73c2-9e71-e115c7d24a40/vehicles": {
+    "GET /api/v1/world/snapshots/01a2a49e-cbf5-7cbf-af82-7d121ac4ea66/vehicles": {
       "status": 200,
       "body": {
         "holdsVehiclePaths": true,
@@ -117029,14 +117035,14 @@
         "flowAnalysisPending": false
       }
     },
-    "GET /api/v1/world/snapshots/01a2a316-16a5-79f1-848e-aa02329e8a7c": {
+    "GET /api/v1/world/snapshots/01a2a49e-cf2a-755f-9834-505d91bddbd3": {
       "status": 200,
       "body": {
-        "id": "01a2a316-16a5-79f1-848e-aa02329e8a7c",
+        "id": "01a2a49e-cf2a-755f-9834-505d91bddbd3",
         "sessionName": "Truck Test World",
         "gameBuild": 588266,
         "savedAt": "2026-12-21T19:24:04.69+00:00",
-        "importedAt": "2026-12-23T13:27:43.525058+00:00",
+        "importedAt": "2026-12-23T20:36:40.874658+00:00",
         "counts": {
           "machines": 0,
           "providers": 4,
@@ -117049,7 +117055,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a2a316-16a5-79f1-848e-aa02329e8a7c/analysis": {
+    "GET /api/v1/world/snapshots/01a2a49e-cf2a-755f-9834-505d91bddbd3/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -117347,7 +117353,7 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2a316-16a5-79f1-848e-aa02329e8a7c/design-risks": {
+    "GET /api/v1/world/snapshots/01a2a49e-cf2a-755f-9834-505d91bddbd3/design-risks": {
       "status": 200,
       "body": {
         "risks": [],
@@ -117499,11 +117505,11 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2a316-16a5-79f1-848e-aa02329e8a7c/factories": {
+    "GET /api/v1/world/snapshots/01a2a49e-cf2a-755f-9834-505d91bddbd3/factories": {
       "status": 200,
       "body": []
     },
-    "GET /api/v1/world/snapshots/01a2a316-16a5-79f1-848e-aa02329e8a7c/map": {
+    "GET /api/v1/world/snapshots/01a2a49e-cf2a-755f-9834-505d91bddbd3/map": {
       "status": 200,
       "body": {
         "machines": [],
@@ -179403,10 +179409,293 @@
               }
             ]
           }
-        ]
+        ],
+        "vehicles": [
+          {
+            "id": "Persistent_Level:PersistentLevel.BP_Explorer_C_2147281808",
+            "type": "explorer",
+            "place": {
+              "x": 2279.44,
+              "y": -1633.07,
+              "z": 76.38
+            },
+            "yaw": 160.5
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.BP_Explorer_C_2147386090",
+            "type": "explorer",
+            "place": {
+              "x": 2313.6,
+              "y": -1715.48,
+              "z": 76.38
+            },
+            "yaw": 0
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.BP_FluidTruck_C_2146984567",
+            "type": "fluidTruck",
+            "place": {
+              "x": 2239.8,
+              "y": -1820.48,
+              "z": 76.38
+            },
+            "yaw": 180
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.BP_Golfcart_C_2147341059",
+            "type": "factoryCart",
+            "place": {
+              "x": 2313.48,
+              "y": -1757.48,
+              "z": 76.38
+            },
+            "yaw": -0.62
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2146887078",
+            "type": "truck",
+            "place": {
+              "x": 2380.46,
+              "y": -1690.48,
+              "z": 76.38
+            },
+            "yaw": 179.11
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147092613",
+            "type": "truck",
+            "place": {
+              "x": 2493.02,
+              "y": -1845.14,
+              "z": 76.38
+            },
+            "yaw": 11.17
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147092905",
+            "type": "truck",
+            "place": {
+              "x": 2505.62,
+              "y": -1912.88,
+              "z": 76.38
+            },
+            "yaw": 90
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147093645",
+            "type": "truck",
+            "place": {
+              "x": 2507.33,
+              "y": -1931.85,
+              "z": 76.38
+            },
+            "yaw": 114.85
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147094199",
+            "type": "truck",
+            "place": {
+              "x": 2538.16,
+              "y": -1916.21,
+              "z": 76.38
+            },
+            "yaw": -68.18
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147124598",
+            "type": "truck",
+            "place": {
+              "x": 2502.62,
+              "y": -2029.77,
+              "z": 76.38
+            },
+            "yaw": 90
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147272515",
+            "type": "truck",
+            "place": {
+              "x": 2268.9,
+              "y": -1636.38,
+              "z": 76.38
+            },
+            "yaw": -124.38
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147325330",
+            "type": "truck",
+            "place": {
+              "x": 2321.03,
+              "y": -1556.48,
+              "z": 76.38
+            },
+            "yaw": 180
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147365016",
+            "type": "truck",
+            "place": {
+              "x": 2174.46,
+              "y": -1539.78,
+              "z": 109.44
+            },
+            "yaw": -143.41
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147456778",
+            "type": "truck",
+            "place": {
+              "x": 2335.85,
+              "y": -1598.97,
+              "z": 76.38
+            },
+            "yaw": 151.21
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2146918151",
+            "type": "truck",
+            "place": {
+              "x": 2433.94,
+              "y": -1743.71,
+              "z": 76.38
+            },
+            "yaw": 54.44
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2146910929",
+            "type": "truck",
+            "place": {
+              "x": 2442.3,
+              "y": -1737.76,
+              "z": 76.38
+            },
+            "yaw": 125.89
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147036105",
+            "type": "truck",
+            "place": {
+              "x": 2357.63,
+              "y": -1665.11,
+              "z": 76.38
+            },
+            "yaw": -91.57
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147088923",
+            "type": "truck",
+            "place": {
+              "x": 2285.49,
+              "y": -1740.12,
+              "z": 76.38
+            },
+            "yaw": 159.48
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147226962",
+            "type": "truck",
+            "place": {
+              "x": 2340.62,
+              "y": -1493.48,
+              "z": 76.38
+            },
+            "yaw": 0
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147259632",
+            "type": "truck",
+            "place": {
+              "x": 2371.35,
+              "y": -1429.48,
+              "z": 76.5
+            },
+            "yaw": 180
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.BP_Tractor_C_2147449639",
+            "type": "tractor",
+            "place": {
+              "x": 2345.41,
+              "y": -1517.48,
+              "z": 76.38
+            },
+            "yaw": 180
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147377532",
+            "type": "truck",
+            "place": {
+              "x": 2344.11,
+              "y": -1389.48,
+              "z": 76.38
+            },
+            "yaw": -180
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147403983",
+            "type": "truck",
+            "place": {
+              "x": 2355.84,
+              "y": -1868.48,
+              "z": 76.38
+            },
+            "yaw": 180
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147415502",
+            "type": "truck",
+            "place": {
+              "x": 2306.89,
+              "y": -1671.48,
+              "z": 76.38
+            },
+            "yaw": 0
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147081835",
+            "type": "truck",
+            "place": {
+              "x": 2280.8,
+              "y": -1739.48,
+              "z": 76.38
+            },
+            "yaw": 180
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147222630",
+            "type": "truck",
+            "place": {
+              "x": 2356.57,
+              "y": -1941.54,
+              "z": 76.38
+            },
+            "yaw": 178.9
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147353858",
+            "type": "truck",
+            "place": {
+              "x": 2353.96,
+              "y": -1884.91,
+              "z": 76.38
+            },
+            "yaw": 111.38
+          },
+          {
+            "id": "Persistent_Level:PersistentLevel.BP_FluidTruck_C_2147170488",
+            "type": "fluidTruck",
+            "place": {
+              "x": 2271.62,
+              "y": -1592.52,
+              "z": 76.38
+            },
+            "yaw": 90
+          }
+        ],
+        "holdsSavedPlaces": true
       }
     },
-    "GET /api/v1/world/snapshots/01a2a316-16a5-79f1-848e-aa02329e8a7c/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a2a49e-cf2a-755f-9834-505d91bddbd3/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [],
@@ -179555,7 +179844,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a316-16a5-79f1-848e-aa02329e8a7c/rails": {
+    "GET /api/v1/world/snapshots/01a2a49e-cf2a-755f-9834-505d91bddbd3/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,
@@ -179647,7 +179936,7 @@
         "trainRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a316-16a5-79f1-848e-aa02329e8a7c/vehicle-path-design-risks": {
+    "GET /api/v1/world/snapshots/01a2a49e-cf2a-755f-9834-505d91bddbd3/vehicle-path-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -179759,7 +180048,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a316-16a5-79f1-848e-aa02329e8a7c/vehicles": {
+    "GET /api/v1/world/snapshots/01a2a49e-cf2a-755f-9834-505d91bddbd3/vehicles": {
       "status": 200,
       "body": {
         "holdsVehiclePaths": true,

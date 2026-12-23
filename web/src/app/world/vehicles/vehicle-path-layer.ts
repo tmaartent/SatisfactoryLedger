@@ -58,7 +58,7 @@ export class VehiclePathLayer {
 
   constructor(private readonly itemName: (item: string) => string) {}
 
-  attach(map: L.Map): void {
+  attach(map: L.Map): HTMLElement {
     const pane = map.createPane(Pane);
     pane.style.zIndex = BelowTheRails;
     map.createPane(StationPane, pane).style.zIndex = AboveLeafletsSvgAt200;
@@ -68,6 +68,7 @@ export class VehiclePathLayer {
     this.pickedRisk.addTo(map);
     map.on('zoomend', () => this.showMarksWhenZoomedIn());
     map.on('preclick', () => this.pick(null));
+    return pane;
   }
 
   draw(

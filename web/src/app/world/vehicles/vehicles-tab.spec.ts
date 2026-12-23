@@ -72,7 +72,20 @@ function tabChoosing() {
   return { tab, fixture };
 }
 
+const ImportAgain = 'Import the save again to see where the vehicles stood';
+
 describe('VehiclesTab', () => {
+  it('says that importing the save again shows where the vehicles stood when the snapshot lacks their saved places', () => {
+    const { tab, fixture } = tabChoosing();
+    expect(tab.textContent).not.toContain(ImportAgain);
+
+    fixture.componentRef.setInput('lacksSavedPlaces', true);
+    fixture.detectChanges();
+
+    expect(tab.textContent).toContain(ImportAgain);
+    expect(tab.querySelectorAll('ul.fleet > li')).toHaveLength(1);
+  });
+
   it('lists each vehicle with its swatch, name and kind', () => {
     const tab = tabShowing({
       state: 'ready',

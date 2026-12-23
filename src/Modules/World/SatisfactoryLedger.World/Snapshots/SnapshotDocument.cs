@@ -36,7 +36,7 @@ internal sealed record SnapshotDocument(
     Wire.RailLayoutDocument? Rails = null,
     Contracts.VehiclePaths.VehiclePathLayoutDocument? VehiclePaths = null)
 {
-    public const int CurrentVersion = 20;
+    public const int CurrentVersion = 21;
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
@@ -152,7 +152,7 @@ internal sealed record SnapshotDocument(
         return document.Version switch
         {
             CurrentVersion => document,
-            2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13 or 14 or 15 or 16 or 17 or 18 or 19 => document with { Version = CurrentVersion },
+            2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13 or 14 or 15 or 16 or 17 or 18 or 19 or 20 => document with { Version = CurrentVersion },
             1 => document with { Version = CurrentVersion, Extractors = [], TransportTiers = [], ResourceNodes = [], Fluids = [] },
             _ => throw new NotSupportedException($"Snapshot document version {document.Version} is not supported"),
         };

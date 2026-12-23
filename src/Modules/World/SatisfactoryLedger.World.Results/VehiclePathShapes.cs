@@ -5,16 +5,22 @@ using Wire = SatisfactoryLedger.World.Contracts.VehiclePaths;
 
 namespace SatisfactoryLedger.World.Results;
 
-public sealed record VehiclePathShapes(IReadOnlyList<VehiclePathShape> Paths, IReadOnlyList<TruckStationShape> TruckStations)
+public sealed record VehiclePathShapes(
+    IReadOnlyList<VehiclePathShape> Paths,
+    IReadOnlyList<TruckStationShape> TruckStations,
+    IReadOnlyList<VehicleShape> Vehicles,
+    bool HoldsSavedPlaces)
 {
     private const int DecimalsOfACentimetre = 2;
 
     private const int DecimalsOfARate = 4;
 
     public static VehiclePathShapes Of(Wire.VehiclePathLayoutDocument? document) =>
-        document is null ? new VehiclePathShapes([], []) : Of(DocumentToVehiclePathLayout.LayoutOf(document));
+        document is null
+            ? new VehiclePathShapes([], [], [], false)
+            : Of(DocumentToVehiclePathLayout.LayoutOf(document), document.HoldsSavedPlaces ?? false);
 
-    internal static VehiclePathShapes Of(VehiclePathLayout layout)
+    private static VehiclePathShapes Of(VehiclePathLayout layout, bool holdsSavedPlaces)
     {
         List<(VehiclePathNetwork Network, int Number, bool Unused)> networks =
             [.. layout.Networks.Select((network, number) => (network, number, layout.IsUnused(network)))];
@@ -37,7 +43,15 @@ public sealed record VehiclePathShapes(IReadOnlyList<VehiclePathShape> Paths, IR
         ],
         [
             .. layout.Stations.Select(station => StationOf(station, networkOf[station.Id], refuelling[station.Id], layout.Vehicles)),
-        ]);
+        ],
+        [
+            .. layout.Vehicles.Where(vehicle => vehicle.SavedPlace is not null).Select(vehicle => new VehicleShape(
+                vehicle.Id.Id,
+                vehicle.Type.As<Wire.VehicleType>(),
+                RailShapes.Answered(vehicle.SavedPlace!.Place),
+                vehicle.SavedPlace.Yaw)),
+        ],
+        holdsSavedPlaces);
     }
 
     private static TruckStationShape StationOf(
