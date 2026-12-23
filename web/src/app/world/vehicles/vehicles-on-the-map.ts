@@ -5,10 +5,8 @@ import { WorldMapResponse } from '../../api/models/world-map-response';
 import { PathLooks, pathLooks } from './path-looks';
 import { FitVisible } from '../route-on-the-map';
 import { PathDesignChoice, pathDesignChoice, PathDesignTabKey } from './path-design-choice';
-import { VehicleChoice, vehicleChoice } from './vehicle-choice';
+import { VehicleChoice, vehicleChoice, VehiclesTabKey } from './vehicle-choice';
 import { VehiclePathLayer } from './vehicle-path-layer';
-
-const VehiclesTabKey = 'vehicles';
 
 export type VehicleShapes = Pick<WorldMapResponse, 'vehiclePaths' | 'truckStations'>;
 
@@ -43,7 +41,7 @@ export function vehiclesOnTheMap(
   const draw = () =>
     layer.draw(paths(), stations(), looks(), shown(), {
       chosen: choice.route(),
-      atRisk: riskOfTheVehicle()?.routes ?? [],
+      atRisk: riskOfTheVehicle()?.vehicles ?? [],
     });
   const drawRisks = () =>
     layer.drawRisks(showsDesign() ? design.shown() : [], (risk) => design.picked.set(risk));

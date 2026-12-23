@@ -3,6 +3,7 @@ import { MapConveyor } from '../../api/models/map-conveyor';
 import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { VehiclePathDesignRiskResponse } from '../../api/models/vehicle-path-design-risk-response';
+import { VehicleRiskResponse } from '../../api/models/vehicle-risk-response';
 import { choiceFrom, linkTo } from './see-in-3d';
 
 const junction: RailDesignRiskResponse = {
@@ -51,6 +52,21 @@ const roadEnd: VehiclePathDesignRiskResponse = {
   unused: true,
   station: null,
   way: 'onlyArrive',
+};
+
+const unreachable: VehicleRiskResponse = {
+  kind: 'stationUnreachable',
+  vehicles: ['id of f1'],
+  sitsAt: 'Ore in',
+  from: null,
+  stop: null,
+  position: { x: 2258, y: -1920, z: 70 },
+  numbers: [],
+  fluidStation: null,
+  waits: [],
+  docking: [],
+  heldUp: [],
+  fuelStop: null,
 };
 
 const looseBelt: MapConveyor = {
@@ -169,6 +185,34 @@ describe('See in 3D for a vehicle path design risk', () => {
 
   it('offers no link for a risk with no place', () => {
     expect(linkTo({ snapshot: 's1', pathDesignRisk: { ...roadEnd, position: null } })).toBeNull();
+  });
+});
+
+describe('See in 3D for a vehicle risk', () => {
+  const problem = { snapshot: 's1', vehicleRisk: unreachable, vehicle: 'id of f1' };
+
+  it("opens the snapshot's area around the risk's place", () => {
+    const link = linkTo(problem);
+    expect(link?.route).toEqual(['/snapshots', 's1', 'area']);
+    expect(link?.query).toMatchObject({
+      x0: '222800',
+      y0: '-195000',
+      x1: '228800',
+      y1: '-189000',
+    });
+  });
+
+  it('chooses the risk under the vehicle it was chosen for, also once the link is reloaded', () => {
+    expect(choiceFrom(query(linkTo(problem)!))).toEqual({
+      tab: 'vehicles',
+      kind: 'stationUnreachable',
+      sitsAt: 'Ore in',
+      chosen: 'id of f1',
+    });
+  });
+
+  it('offers no link for a risk with no place', () => {
+    expect(linkTo({ ...problem, vehicleRisk: { ...unreachable, position: null } })).toBeNull();
   });
 });
 

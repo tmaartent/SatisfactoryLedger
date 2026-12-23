@@ -1,16 +1,18 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 
 import { DesignRiskDetails } from './design-listing';
 
-export interface RiskTrain {
+export interface Concerned {
   name: string;
   colour: string;
-  heldUp: boolean;
+  heldUp?: boolean;
 }
 
 export interface ShownRisk extends DesignRiskDetails {
   sticksOut?: string | null;
-  trains?: readonly RiskTrain[];
+  about?: string | null;
+  trains?: readonly Concerned[];
+  vehicles?: readonly Concerned[];
 }
 
 @Component({
@@ -22,17 +24,20 @@ export interface ShownRisk extends DesignRiskDetails {
     <p>{{ shown.summary }}</p>
     <p>
       <strong>{{ shown.place }}</strong>
+      @if (shown.about; as about) {
+        <span> · {{ about }}</span>
+      }
     </p>
     @if (shown.sticksOut; as sticksOut) {
       <p>{{ sticksOut }}</p>
     }
-    @if (shown.trains?.length) {
-      <ul class="risk-trains" aria-label="Its trains">
-        @for (train of shown.trains; track $index) {
+    @for (concerned of concerns(); track concerned.label) {
+      <ul class="concerned" [attr.aria-label]="concerned.label">
+        @for (one of concerned.those; track $index) {
           <li>
-            <span class="swatch" [style.background]="train.colour"></span>
-            {{ train.name }}
-            @if (train.heldUp) {
+            <span class="swatch" [style.background]="one.colour"></span>
+            {{ one.name }}
+            @if (one.heldUp) {
               <span class="muted">held up</span>
             }
           </li>
@@ -74,7 +79,7 @@ export interface ShownRisk extends DesignRiskDetails {
       }
     }
 
-    .risk-trains {
+    .concerned {
       margin: 0 0 8px;
       padding: 0;
       list-style: none;
@@ -95,4 +100,12 @@ export interface ShownRisk extends DesignRiskDetails {
 })
 export class RiskDetails {
   readonly details = input.required<ShownRisk>();
+
+  protected readonly concerns = computed(() => {
+    const { trains = [], vehicles = [] } = this.details();
+    return [
+      { label: 'Its trains', those: trains },
+      { label: 'Vehicles it concerns', those: vehicles },
+    ].filter(({ those }) => those.length > 0);
+  });
 }

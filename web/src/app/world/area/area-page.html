@@ -508,10 +508,19 @@
   @if (vehicles.offersTab()) {
     <ng-template appSidebarTab="vehicles" label="Vehicles" icon="local_shipping" [order]="0.57">
       <section class="panel vehicles">
+        @if (vehicles.choice.riskFacts(); as chosen) {
+          <section aria-label="Chosen vehicle risk">
+            <app-risk-details [details]="chosen" />
+            <button mat-button type="button" (click)="vehicles.choice.pickedRisk.set(null)">
+              Clear
+            </button>
+          </section>
+        }
         <app-vehicles-tab
-          [listing]="vehicles.listing()"
-          [details]="vehicles.details()"
-          [(chosen)]="vehicles.chosen"
+          [listing]="vehicles.choice.listing()"
+          [details]="vehicles.choice.details()"
+          [(chosen)]="vehicles.choice.chosen"
+          [(picked)]="vehicles.choice.pickedRisk"
           none="No vehicle's route passes through this area."
         />
       </section>

@@ -57,7 +57,7 @@ import { PipeDesignTab } from '../design-risks/pipe-design-tab';
 import { railDesign } from '../rails/rail-design';
 import { pathDesign } from '../vehicles/path-design';
 import { DesignRisksTab } from '../risks/design-risks-tab';
-import { RiskDetails } from '../risks/risk-details';
+import { RiskDetails, ShownRisk } from '../risks/risk-details';
 import { TrainsTab } from '../rails/trains-tab';
 import { DesignRiskCount } from '../findings-summary';
 import { SidebarTab } from '../../sidebar/sidebar-tab';
@@ -225,7 +225,7 @@ export class AreaPage {
   );
 
   private readonly riskTabOpen = computed(() =>
-    ['pipe-design', 'rail-design', 'trains', 'path-design'].includes(
+    ['pipe-design', 'rail-design', 'trains', 'path-design', 'vehicles'].includes(
       this.sidebar.current()?.key ?? '',
     ),
   );
@@ -339,7 +339,7 @@ export class AreaPage {
     clips: this.inTheScene.clips,
     itemName: (item) => this.names.item(item),
   });
-  protected readonly layers = layersInTheScene({
+  protected readonly layers = layersInTheScene<ShownRisk>({
     layers: [this.pipeRisks.layer, this.rails.layer, this.vehicles.layer, this.vehicles.riskLayer],
     area: this.inTheScene,
     defining: this.draft.defining,
@@ -378,6 +378,7 @@ export class AreaPage {
       if (choice.tab === 'pipe-design') this.pipeRisks.choose(choice);
       else if (choice.tab === 'info') this.inTheScene.select(choice.piece);
       else if (choice.tab === 'path-design') this.vehicles.design.choose(choice);
+      else if (choice.tab === 'vehicles') this.vehicles.choice.choose(choice);
       else this.rails.choice.choose(choice);
     }
     this.sidebar.closeWhereItCovers();

@@ -19,7 +19,7 @@ export interface VehicleRiskFacts {
   readonly about: string | null;
   readonly place: string;
   readonly numbers: readonly string[];
-  readonly routes: readonly VehicleRoute[];
+  readonly vehicles: readonly VehicleRoute[];
   readonly sharedBy: string | null;
 }
 
@@ -85,7 +85,7 @@ export function vehicleRiskFacts(
   itemName: ItemName,
 ): VehicleRiskFacts {
   const kind = kindOf(answer.vehicleRiskKinds, risk);
-  const routes = routesOf(answer.vehicles, risk.vehicles);
+  const vehicles = routesOf(answer.vehicles, risk.vehicles);
   const withoutFuel =
     risk.kind === 'noFuelOnTheRoute'
       ? answer.vehicles.find(({ id }) => risk.vehicles.includes(id))
@@ -102,7 +102,7 @@ export function vehicleRiskFacts(
       : aboutText(risk, stopName, itemName, namesOf),
     place: placeText(risk, stopName),
     numbers: risk.numbers.map(numberText),
-    routes,
-    sharedBy: routes.length > 1 ? routes.map(({ name }) => name).join(', ') : null,
+    vehicles,
+    sharedBy: vehicles.length > 1 ? vehicles.map(({ name }) => name).join(', ') : null,
   };
 }

@@ -40,6 +40,20 @@ describe('RiskDetails: a chosen risk, said one way in its tab and on the card', 
     expect(element.querySelector('[aria-label="Its trains"]')).toBeNull();
   });
 
+  it('says after the place what it is about, and lists the vehicles it concerns', () => {
+    const element = render({
+      ...aDeadEnd,
+      about: 'Ore in → Water out',
+      vehicles: [{ name: 'B1 WRONG LOOP 2', colour: '#0000ff' }],
+    });
+
+    expect(element.textContent?.replace(/\s+/g, ' ')).toContain(
+      'Track end at 10, 20 m · Ore in → Water out',
+    );
+    const vehicles = element.querySelector('[aria-label="Vehicles it concerns"]');
+    expect(vehicles?.textContent?.trim()).toBe('B1 WRONG LOOP 2');
+  });
+
   it('adds what sticks out and its trains, saying which are held up', () => {
     const element = render(aTailInTheJunction);
 

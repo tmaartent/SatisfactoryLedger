@@ -29,16 +29,22 @@ interface DesignRisks<
   readonly placeOf: (risk: R) => Place;
 }
 
-interface RisksUnderOne<Tab extends string, R extends Risk, Place> {
-  readonly tab: Tab;
+interface ListedUnderOne<R extends Risk> {
   readonly listed: () => readonly (Risks<R> & { readonly id: string })[] | undefined;
-  readonly placeOf: (risk: R) => Place;
   readonly linkTo: (risk: R, snapshot: string, chosen: string) => SeeIn3dLink | null;
 }
 
-interface RequestedRisk<Tab extends string> extends Risk {
+interface RisksUnderOne<Tab extends string, R extends Risk, Place> extends ListedUnderOne<R> {
   readonly tab: Tab;
+  readonly placeOf: (risk: R) => Place;
+}
+
+interface RiskUnderOne extends Risk {
   readonly chosen?: string;
+}
+
+interface RequestedRisk<Tab extends string> extends RiskUnderOne {
+  readonly tab: Tab;
 }
 
 const isThe = (requested: Risk) => (risk: Risk) =>
@@ -91,51 +97,74 @@ export function riskChoice<
 ): RiskChoice<DesignTab, Design, Tab, UnderOne, Place> {
   const { design, underOne } = view;
   const designChoice = designRiskChoice({ snapshot: view.snapshot, ...design });
-  const chosen = signal<string | null>(null);
-  const pickedRisk = linkedSignal<string | null, UnderOne | null>({
-    source: chosen,
-    computation: () => null,
-  });
-
-  const requested = signal<RequestedRisk<DesignTab | Tab> | null>(null);
-  effect(() => {
-    const choice = requested();
-    if (!choice) return;
-    const listed = underOne.listed();
-    if (!listed) return;
-    const isRequested = isThe(choice);
-    const holders = listed.filter(({ risks }) => risks.some(isRequested));
-    const holder = holders.find((one) => one.id === choice.chosen) ?? holders.at(0);
-    untracked(() => {
-      chosen.set(holder?.id ?? null);
-      pickedRisk.set(holder?.risks.find(isRequested) ?? null);
-    });
-    requested.set(null);
-  });
+  const underOneChoice = underOneRiskChoice({ snapshot: view.snapshot, ...underOne });
 
   return {
     showUnusedDesignRisks: designChoice.showUnused,
     pickedDesignRisk: designChoice.picked,
     designRiskIn3d: designChoice.in3d,
-    chosen,
-    pickedRisk,
-    riskIn3d: computed(() => {
-      const [risk, holder, snapshot] = [pickedRisk(), chosen(), view.snapshot()?.id];
-      return risk && holder && snapshot ? underOne.linkTo(risk, snapshot, holder) : null;
-    }),
+    chosen: underOneChoice.chosen,
+    pickedRisk: underOneChoice.picked,
+    riskIn3d: underOneChoice.in3d,
     lit: computed(() => {
       const tab = view.openTab();
       if (tab === design.tab) {
         const risk = designChoice.picked();
         return risk && { tab: design.tab, risk, place: design.placeOf(risk) };
       }
-      const risk = tab === underOne.tab ? pickedRisk() : null;
+      const risk = tab === underOne.tab ? underOneChoice.picked() : null;
       return risk && { tab: underOne.tab, risk, place: underOne.placeOf(risk) };
     }),
     choose: (choice) => {
       if (choice.tab === design.tab) designChoice.choose(choice);
-      else requested.set(choice);
+      else underOneChoice.choose(choice);
     },
+  };
+}
+
+export interface UnderOneRiskChoice<R extends Risk> {
+  readonly chosen: WritableSignal<string | null>;
+  readonly picked: WritableSignal<R | null>;
+  readonly in3d: Signal<SeeIn3dLink | null>;
+  choose(requested: RiskUnderOne): void;
+}
+
+interface UnderOneRiskChoiceView<R extends Risk> extends ListedUnderOne<R> {
+  readonly snapshot: () => { id: string } | undefined;
+}
+
+export function underOneRiskChoice<R extends Risk>(
+  view: UnderOneRiskChoiceView<R>,
+): UnderOneRiskChoice<R> {
+  const chosen = signal<string | null>(null);
+  const chosenOne = computed(() => view.listed()?.find((one) => one.id === chosen()));
+  const picked = linkedSignal<Risks<R> | undefined, R | null>({
+    source: chosenOne,
+    computation: () => null,
+  });
+
+  const requested = signal<RiskUnderOne | null>(null);
+  effect(() => {
+    const [choice, listed] = [requested(), view.listed()];
+    if (!choice || !listed) return;
+    const isRequested = isThe(choice);
+    const holders = listed.filter(({ risks }) => risks.some(isRequested));
+    const holder = holders.find((one) => one.id === choice.chosen) ?? holders.at(0);
+    untracked(() => {
+      chosen.set(holder?.id ?? null);
+      picked.set(holder?.risks.find(isRequested) ?? null);
+    });
+    requested.set(null);
+  });
+
+  return {
+    chosen,
+    picked,
+    in3d: computed(() => {
+      const [risk, holder, snapshot] = [picked(), chosen(), view.snapshot()?.id];
+      return risk && holder && snapshot ? view.linkTo(risk, snapshot, holder) : null;
+    }),
+    choose: (risk) => requested.set(risk),
   };
 }
 
