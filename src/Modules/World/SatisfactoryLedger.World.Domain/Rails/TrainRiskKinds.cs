@@ -1,3 +1,5 @@
+using SatisfactoryLedger.World.Domain.Risks;
+
 namespace SatisfactoryLedger.World.Domain.Rails;
 
 public static class TrainRiskKinds
@@ -8,9 +10,9 @@ public static class TrainRiskKinds
 
     private static readonly Uri GameErrorLink = Wiki("Electric_Locomotive", "Automation");
 
-    public static RailRiskKindRanking<TrainRiskKind, TrainRiskOrder> Ranking { get; } = new(Of);
+    public static RiskKindRanking<TrainRiskKind, TrainRiskOrder> Ranking { get; } = new(Of);
 
-    public static RailRiskKindRow<TrainRiskOrder> Of(TrainRiskKind kind) => kind switch
+    public static RiskKindRow<TrainRiskOrder> Of(TrainRiskKind kind) => kind switch
     {
         TrainRiskKind.NoPath => new(
             "No path",

@@ -1,4 +1,5 @@
 using SatisfactoryLedger.World.Contracts.Pipes;
+using SatisfactoryLedger.World.Contracts.Risks;
 using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.Domain.Rails;
 using SatisfactoryLedger.World.Rails;
@@ -39,11 +40,11 @@ public class RailDesignRisksTests
     [Fact]
     public void Every_kind_is_stored_checked_in_order_with_its_title_summary_source_its_link_order_and_count()
     {
-        Wire.RailRiskReportResult<Wire.RailDesignRiskKind, Wire.RailDesignRiskOrder, Wire.RailDesignRiskResult> report = RailsOf(WithADeadEnd()).RailDesignRisks;
+        RiskReportResult<Wire.RailDesignRiskKind, Wire.RailDesignRiskOrder, Wire.RailDesignRiskResult> report = RailsOf(WithADeadEnd()).RailDesignRisks;
 
         Assert.Null(report.NotCheckedBecause);
         Assert.Equal(RailDesignRiskKinds.Ranking.NotChecked<RailDesignRisk>(string.Empty).Kinds.Select(kind => kind.Kind.As<Wire.RailDesignRiskKind>()), report.Kinds.Select(kind => kind.Kind));
-        Wire.RailRiskKindDocument<Wire.RailDesignRiskKind, Wire.RailDesignRiskOrder> deadEnd = report.Kinds.Single(kind => kind.Kind == Wire.RailDesignRiskKind.DeadEnd);
+        RiskKindDocument<Wire.RailDesignRiskKind, Wire.RailDesignRiskOrder> deadEnd = report.Kinds.Single(kind => kind.Kind == Wire.RailDesignRiskKind.DeadEnd);
         Assert.Equal(
             ("A dead end", "Satisfactory Wiki, Buffer Stop", "https://satisfactory.wiki.gg/wiki/Buffer_Stop", Wire.RailDesignRiskOrder.StopsTrains, 1),
             (deadEnd.Title, deadEnd.Source, deadEnd.SourceUrl, deadEnd.Order, deadEnd.Count));
@@ -54,7 +55,7 @@ public class RailDesignRisksTests
     [Fact]
     public void A_snapshot_from_before_rails_were_read_stores_every_kind_not_checked_with_its_reason()
     {
-        Wire.RailRiskReportResult<Wire.RailDesignRiskKind, Wire.RailDesignRiskOrder, Wire.RailDesignRiskResult> report = RailsOf(Document with { Rails = null }).RailDesignRisks;
+        RiskReportResult<Wire.RailDesignRiskKind, Wire.RailDesignRiskOrder, Wire.RailDesignRiskResult> report = RailsOf(Document with { Rails = null }).RailDesignRisks;
 
         Assert.Equal("The snapshot doesn't hold the rails: import the save again to check this.", report.NotCheckedBecause);
         Assert.Empty(report.Risks);
@@ -66,7 +67,7 @@ public class RailDesignRisksTests
     public void The_rail_design_risks_answer_copies_the_stored_kinds_and_risks()
     {
         Wire.RailsResult stored = RailsOf(WithADeadEnd());
-        Wire.RailRiskKindDocument<Wire.RailDesignRiskKind, Wire.RailDesignRiskOrder> kind = stored.RailDesignRisks.Kinds[0] with { Title = "A title stored long ago", Count = 7 };
+        RiskKindDocument<Wire.RailDesignRiskKind, Wire.RailDesignRiskOrder> kind = stored.RailDesignRisks.Kinds[0] with { Title = "A title stored long ago", Count = 7 };
 
         RailDesignRisksResponse answer = RailDesignRisksResponse.From(stored with { RailDesignRisks = stored.RailDesignRisks with { Kinds = [kind] } });
 

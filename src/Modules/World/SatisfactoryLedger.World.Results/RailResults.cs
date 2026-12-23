@@ -1,6 +1,8 @@
 using SatisfactoryLedger.World.Contracts.Rails;
+using SatisfactoryLedger.World.Contracts.Risks;
 using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.Domain.Rails;
+using SatisfactoryLedger.World.Domain.Risks;
 
 using RailDesignRiskKind = SatisfactoryLedger.World.Domain.Rails.RailDesignRiskKind;
 using RailDesignRiskOrder = SatisfactoryLedger.World.Domain.Rails.RailDesignRiskOrder;
@@ -34,10 +36,10 @@ public static class RailResults
             }
 
             RailLayout layout = DocumentToLayout.LayoutOf(document);
-            RailRiskReport<TrainRiskKind, TrainRisk> risks = document.Trains is null
+            RiskReport<TrainRiskKind, TrainRisk> risks = document.Trains is null
                 ? TrainRiskKinds.Ranking.NotChecked<TrainRisk>(TrainRiskKinds.NotCheckedWithoutTrains)
                 : TrainRisks.Find(layout);
-            RailRiskReport<RailDesignRiskKind, RailDesignRisk> designRisks = RailDesignRisks.Find(layout);
+            RiskReport<RailDesignRiskKind, RailDesignRisk> designRisks = RailDesignRisks.Find(layout);
             ILookup<BuildableId, int> risksOf = risks.Risks
                 .SelectMany((risk, index) => risk.Trains.Select(train => (Train: train, Index: index)))
                 .ToLookup(entry => entry.Train, entry => entry.Index);
@@ -111,32 +113,11 @@ public static class RailResults
         risk.Trains,
         [.. risk.Signals.Select(signal => signal.Id)]);
 
-    private static RailRiskReportResult<Wire.TrainRiskKind, Wire.TrainRiskOrder, TrainRiskResult> ReportDocumentOf(RailRiskReport<TrainRiskKind, TrainRisk> report) =>
-        ReportDocumentOf<TrainRiskKind, TrainRiskOrder, TrainRisk, Wire.TrainRiskKind, Wire.TrainRiskOrder, TrainRiskResult>(report, TrainRiskKinds.Of, RiskOf);
+    private static RiskReportResult<Wire.TrainRiskKind, Wire.TrainRiskOrder, TrainRiskResult> ReportDocumentOf(RiskReport<TrainRiskKind, TrainRisk> report) =>
+        RiskReports.DocumentOf<TrainRiskKind, TrainRiskOrder, TrainRisk, Wire.TrainRiskKind, Wire.TrainRiskOrder, TrainRiskResult>(report, TrainRiskKinds.Of, RiskOf);
 
-    private static RailRiskReportResult<Wire.RailDesignRiskKind, Wire.RailDesignRiskOrder, RailDesignRiskResult> ReportDocumentOf(RailRiskReport<RailDesignRiskKind, RailDesignRisk> report) =>
-        ReportDocumentOf<RailDesignRiskKind, RailDesignRiskOrder, RailDesignRisk, Wire.RailDesignRiskKind, Wire.RailDesignRiskOrder, RailDesignRiskResult>(report, RailDesignRiskKinds.Of, RiskOf);
-
-    private static RailRiskReportResult<TWireKind, TWireOrder, TStored> ReportDocumentOf<TKind, TOrder, TRisk, TWireKind, TWireOrder, TStored>(
-        RailRiskReport<TKind, TRisk> report, Func<TKind, RailRiskKindRow<TOrder>> rowOf, Func<TRisk, TStored> riskOf)
-        where TKind : struct, Enum
-        where TOrder : struct, Enum
-        where TRisk : IRailRisk<TKind>
-        where TWireKind : struct, Enum
-        where TWireOrder : struct, Enum =>
-        new(
-            report.NotCheckedBecause,
-            [
-                .. report.Kinds.Select(kind => (kind.Kind, kind.Count, Row: rowOf(kind.Kind))).Select(kind => new RailRiskKindDocument<TWireKind, TWireOrder>(
-                    kind.Kind.As<TWireKind>(),
-                    kind.Row.Title,
-                    kind.Row.Summary,
-                    kind.Row.Source,
-                    kind.Row.SourceUrl.AbsoluteUri,
-                    kind.Row.Order.As<TWireOrder>(),
-                    kind.Count)),
-            ],
-            [.. report.Risks.Select(riskOf)]);
+    private static RiskReportResult<Wire.RailDesignRiskKind, Wire.RailDesignRiskOrder, RailDesignRiskResult> ReportDocumentOf(RiskReport<RailDesignRiskKind, RailDesignRisk> report) =>
+        RiskReports.DocumentOf<RailDesignRiskKind, RailDesignRiskOrder, RailDesignRisk, Wire.RailDesignRiskKind, Wire.RailDesignRiskOrder, RailDesignRiskResult>(report, RailDesignRiskKinds.Of, RiskOf);
 
     private static TrainStandingResult StandingOf(TrainStanding standing) => new(
         standing.Signal.Id.Id,

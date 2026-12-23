@@ -1,4 +1,5 @@
 using SatisfactoryLedger.World.Domain.Rails;
+using SatisfactoryLedger.World.Domain.Risks;
 
 namespace SatisfactoryLedger.World.Domain.Tests.Rails;
 
@@ -46,7 +47,7 @@ public class TrainRisksTests
             .Train("Stuck", "F L>", "East", "West")
             .Build();
 
-        RailRiskReport<TrainRiskKind, TrainRisk> report = TrainRisks.Find(layout);
+        RiskReport<TrainRiskKind, TrainRisk> report = TrainRisks.Find(layout);
 
         Assert.Equal([TrainRiskKind.InvalidLocomotivePlacement], report.Risks.Where(risk => risk.Trains.Contains(layout.Trains.Single(train => train.Name == "Stuck").Id)).Select(risk => risk.Kind));
         Assert.DoesNotContain(report.Risks, risk => risk.Kind == TrainRiskKind.WaitCycle);

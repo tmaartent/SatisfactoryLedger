@@ -1,5 +1,6 @@
 using System.Text.Json;
 
+using SatisfactoryLedger.World.Contracts.Risks;
 using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.Domain.Rails;
 using SatisfactoryLedger.World.Rails;
@@ -174,7 +175,7 @@ public class RailsTests
     [Trait("Rule", "BR-A27")]
     public void Every_train_risk_kind_is_stored_checked_in_order_with_its_title_source_and_count()
     {
-        Wire.RailRiskReportResult<Wire.TrainRiskKind, Wire.TrainRiskOrder, Wire.TrainRiskResult> report = RailsOf(WithTrain()).TrainRisks;
+        RiskReportResult<Wire.TrainRiskKind, Wire.TrainRiskOrder, Wire.TrainRiskResult> report = RailsOf(WithTrain()).TrainRisks;
 
         Assert.Null(report.NotCheckedBecause);
         Assert.Equal(
@@ -193,7 +194,7 @@ public class RailsTests
     [Trait("Rule", "BR-A27")]
     public void A_snapshot_of_rails_read_before_trains_were_stores_the_train_risks_not_checked_with_why()
     {
-        Wire.RailRiskReportResult<Wire.TrainRiskKind, Wire.TrainRiskOrder, Wire.TrainRiskResult> report =
+        RiskReportResult<Wire.TrainRiskKind, Wire.TrainRiskOrder, Wire.TrainRiskResult> report =
             RailsOf(Document with { Rails = WithTrain().Rails! with { Trains = null } }).TrainRisks;
 
         Assert.Equal("The snapshot was read before trains were read: import the save again to check this.", report.NotCheckedBecause);
@@ -216,7 +217,7 @@ public class RailsTests
     public void The_rails_answer_copies_the_stored_train_risk_kinds()
     {
         Wire.RailsResult stored = RailsOf(WithTrain());
-        Wire.RailRiskKindDocument<Wire.TrainRiskKind, Wire.TrainRiskOrder> kind = stored.TrainRisks.Kinds[0] with { Title = "A title stored long ago", Count = 7 };
+        RiskKindDocument<Wire.TrainRiskKind, Wire.TrainRiskOrder> kind = stored.TrainRisks.Kinds[0] with { Title = "A title stored long ago", Count = 7 };
 
         RailsResponse answer = RailsResponse.From(stored with { TrainRisks = stored.TrainRisks with { Kinds = [kind] } });
 
