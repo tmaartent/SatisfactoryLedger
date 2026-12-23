@@ -47,13 +47,23 @@ public static class NetworkAnalysis
                 into,
                 result.CouldBring.ToDictionary(
                     station => station.Key.Id,
-                    station => (IReadOnlyDictionary<string, double>)station.Value.ToDictionary(fuel => fuel.Key.Id, fuel => fuel.Value, StringComparer.Ordinal),
+                    station => new CouldBringDocument(
+                        station.Value.PerMinute.ToDictionary(fuel => fuel.Key.Id, fuel => fuel.Value, StringComparer.Ordinal), ToWire(station.Value.Unreliable)),
                     StringComparer.Ordinal));
         }
     }
 
     private static Dictionary<string, double>? Names(IReadOnlyDictionary<ItemId, double>? shares) =>
         shares?.ToDictionary(share => share.Key.Id, share => share.Value, StringComparer.Ordinal);
+
+    private static Wire.CouldBringUnreliable? ToWire(Domain.Flow.Objects.CouldBringUnreliable? why) => why switch
+    {
+        null => null,
+        Domain.Flow.Objects.CouldBringUnreliable.UnknownBeltSpeed => Wire.CouldBringUnreliable.UnknownBeltSpeed,
+        Domain.Flow.Objects.CouldBringUnreliable.MixedItems => Wire.CouldBringUnreliable.MixedItems,
+        Domain.Flow.Objects.CouldBringUnreliable.NotSettled => Wire.CouldBringUnreliable.NotSettled,
+        _ => throw new ArgumentOutOfRangeException(nameof(why), why, null),
+    };
 
     private static Wire.MachineLimit ToWire(Domain.Flow.Objects.MachineLimit limit) => limit switch
     {

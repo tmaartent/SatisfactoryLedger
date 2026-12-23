@@ -5,14 +5,19 @@ import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { VehiclePathDesignRiskResponse } from '../../api/models/vehicle-path-design-risk-response';
 import { VehicleRiskResponse } from '../../api/models/vehicle-risk-response';
 import { Position } from '../../shared/display';
+import { RiskPick } from '../risks/risk-pick';
 import { Area, areaAround, inCentimetres } from './area-model';
 
 const MarginCentimetres = 3000;
 
-type Placed = Pick<
-  RailDesignRiskResponse | TrainRiskResponse | VehiclePathDesignRiskResponse | VehicleRiskResponse,
-  'kind' | 'sitsAt' | 'position'
->;
+type Placed = RiskPick &
+  Pick<
+    | RailDesignRiskResponse
+    | TrainRiskResponse
+    | VehiclePathDesignRiskResponse
+    | VehicleRiskResponse,
+    'position'
+  >;
 
 export type Problem = { snapshot: string } & (
   | { railDesignRisk: Placed }
@@ -22,11 +27,6 @@ export type Problem = { snapshot: string } & (
   | { pipeDesignRisk: Pick<DesignRiskResponse, 'kind' | 'piece' | 'position'> }
   | { conveyor: Pick<MapConveyor, 'id' | 'curve'> }
 );
-
-interface RiskPick {
-  kind: string;
-  sitsAt: string;
-}
 
 export type SeeIn3dChoice =
   | ({ tab: 'rail-design' } & RiskPick)
@@ -93,16 +93,20 @@ function everyHeight(area: Area | null): Area {
   return { x0, y0, x1, y1 };
 }
 
+function sitsAndNth({ sitsAt, nth }: RiskPick): Record<string, string> {
+  return nth === undefined ? { at: sitsAt } : { at: sitsAt, nth: String(nth) };
+}
+
 function riskAndChoice(problem: Problem): [Placed, Record<string, string>] | null {
   for (const { parameter, riskOf } of designFamilies) {
     const risk = riskOf(problem);
-    if (risk) return [risk, { [parameter]: risk.kind, at: risk.sitsAt }];
+    if (risk) return [risk, { [parameter]: risk.kind, ...sitsAndNth(risk) }];
   }
   for (const { parameter, oneParameter, riskOf } of familiesUnderOne) {
     const found = riskOf(problem);
     if (found) {
       const { risk, one } = found;
-      return [risk, { [parameter]: risk.kind, at: risk.sitsAt, [oneParameter]: one }];
+      return [risk, { [parameter]: risk.kind, ...sitsAndNth(risk), [oneParameter]: one }];
     }
   }
   return null;
@@ -154,13 +158,15 @@ export function choiceFrom(query: Readonly<Record<string, unknown>>): SeeIn3dCho
   if (select !== null) return { tab: 'info', piece: select };
   const sitsAt = text('at');
   if (sitsAt === null) return null;
+  const nth = Number(text('nth'));
+  const sits = Number.isInteger(nth) && nth > 0 ? { sitsAt, nth } : { sitsAt };
   for (const { tab, parameter } of designFamilies) {
     const kind = text(parameter);
-    if (kind !== null) return { tab, kind, sitsAt };
+    if (kind !== null) return { tab, kind, ...sits };
   }
   for (const { tab, parameter, oneParameter } of familiesUnderOne) {
     const [kind, chosen] = [text(parameter), text(oneParameter)];
-    if (kind !== null && chosen !== null) return { tab, kind, sitsAt, chosen };
+    if (kind !== null && chosen !== null) return { tab, kind, ...sits, chosen };
   }
   return null;
 }

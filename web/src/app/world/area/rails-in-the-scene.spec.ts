@@ -622,8 +622,6 @@ describe('the rail design risks of an area', () => {
       title: 'Junction guarded by block signals',
       summary: 'Trains can lock up in the junction.',
       place: 'Block at 40, 0',
-      sticksOut: null,
-      trains: [],
     });
   });
 
@@ -870,10 +868,13 @@ describe('the train risks of an area', () => {
       summary: 'Train station on a through line, in short.',
       place: 'Blocks at 40, 0',
       sticksOut: null,
-      trains: [
-        { name: 'Ore Line', colour: '#ffca28', heldUp: false },
-        { name: 'Unnamed train', colour: '#f06292', heldUp: true },
-      ],
+      concerned: {
+        label: 'Its trains',
+        those: [
+          { name: 'Ore Line', colour: '#ffca28', heldUp: false },
+          { name: 'Unnamed train', colour: '#f06292', heldUp: true },
+        ],
+      },
     });
     rails.choice.pickedRisk.set(doesNotFit);
     expect(rails.chosenTrainRisk()?.sticksOut).toBe('16 m of the train sticks out');
@@ -890,10 +891,13 @@ describe('the train risks of an area', () => {
     hover(-70);
     expect(card()?.details).toMatchObject({
       title: 'Train station on a through line',
-      trains: [
-        { name: 'Ore Line', colour: '#ffca28', heldUp: false },
-        { name: 'Unnamed train', colour: '#f06292', heldUp: true },
-      ],
+      concerned: {
+        label: 'Its trains',
+        those: [
+          { name: 'Ore Line', colour: '#ffca28', heldUp: false },
+          { name: 'Unnamed train', colour: '#f06292', heldUp: true },
+        ],
+      },
     });
   });
 

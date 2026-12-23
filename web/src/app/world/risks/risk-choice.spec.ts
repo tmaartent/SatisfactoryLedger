@@ -98,14 +98,23 @@ describe('the risk choice of any family', () => {
     });
 
     it('lets go of the picked risk when another snapshot is shown', () => {
+      const { choice, snapshot } = chosen({ trucks });
+      choice.chosen.set('first');
+      choice.pickedRisk.set(waiting);
+
+      snapshot.set({ id: 'snap-2' });
+      expect(choice.pickedRisk()).toBeNull();
+    });
+
+    it('keeps the picked risk when the chosen one gets more risks, and lets go once it lost that one', () => {
       const { choice, listed } = chosen({ trucks });
       choice.chosen.set('first');
       choice.pickedRisk.set(waiting);
 
-      listed.set([...trucks]);
+      listed.set([{ id: 'first', risks: [waiting, bend, noFuel] }]);
       expect(choice.pickedRisk()).toBe(waiting);
 
-      listed.set([{ id: 'first', risks: [noFuel, waiting] }]);
+      listed.set([{ id: 'first', risks: [noFuel] }]);
       expect(choice.pickedRisk()).toBeNull();
     });
 
@@ -254,6 +263,27 @@ describe('the choice of a design risk by itself', () => {
 
     choice.picked.set(steep);
     expect(choice.in3d()?.route).toEqual(['snap-1', 'hill']);
+  });
+
+  it('tells two risks of one kind at the same place apart in its link', () => {
+    const otherEnd = { ...bend };
+    const link = vi.fn();
+    const choice = TestBed.runInInjectionContext(() =>
+      designRiskChoice({
+        snapshot: () => ({ id: 'snap-1' }),
+        report: () => ({ risks: [bend, steep, otherEnd] }),
+        linkTo: link,
+      }),
+    );
+    choice.picked.set(otherEnd);
+    choice.in3d();
+    const named = link.mock.calls[0][0];
+
+    choice.picked.set(null);
+    choice.choose(named);
+    TestBed.tick();
+
+    expect(choice.picked()).toBe(otherEnd);
   });
 
   it('ticks its kind again to pick the risk a link names', () => {

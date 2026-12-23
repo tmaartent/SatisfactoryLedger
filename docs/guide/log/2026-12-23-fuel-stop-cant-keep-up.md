@@ -37,11 +37,11 @@ The first version said E1's belts could bring almost nothing: another consumer o
 
 ## Shortcuts
 
-- **The spare figure is one forward pass after the sweeps**, inside `Solver`, switched by a field. The deep version is a pass that takes its own way of offering as a parameter. The solver's passes would all have to change for it.
-- **On a plain splitter with mixed items** the offer is divided by the mixture, so the figure can be too low.
-- **A source that reaches the station only over belts of unknown speed** still offers no more than the burn reading.
-- **A part of the flow that didn't settle** gives its figure without saying it is approximate.
-- **The page doesn't ask again** after `/vehicles` answered, so *still being worked out* stays until a reload.
+- **The spare figure is one forward pass after the sweeps**, inside `Solver`, switched by a field. The deep version is a pass that takes its own way of offering as a parameter. The solver's passes would all have to change for it. Done in [the review's findings](2026-12-23-vehicle-risks-review-findings.md).
+- **On a plain splitter with mixed items** the offer is divided by the mixture, so the figure can be too low. [The review's findings](2026-12-23-vehicle-risks-review-findings.md): the figure now says it is unreliable, and why.
+- **A source that reaches the station only over belts of unknown speed** still offers no more than the burn reading. [The review's findings](2026-12-23-vehicle-risks-review-findings.md): the figure now says it is unreliable, and why.
+- **A part of the flow that didn't settle** gives its figure without saying it is approximate. Done in [the review's findings](2026-12-23-vehicle-risks-review-findings.md).
+- **The page doesn't ask again** after `/vehicles` answered, so *still being worked out* stays until a reload. Done in [the review's findings](2026-12-23-vehicle-risks-review-findings.md).
 
 ## Technical choices to overrule
 

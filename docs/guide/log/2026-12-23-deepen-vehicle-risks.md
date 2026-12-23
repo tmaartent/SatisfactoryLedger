@@ -65,9 +65,9 @@ In `src/Modules/World/SatisfactoryLedger.World.Results/`:
 
 Each is a card for the next architecture review.
 
-- **The page doesn't ask again after `/vehicles` answered** (from *fuel stop can't keep up*). A page opened during the flow analysis says *still being worked out* until it is reloaded. The answer only has a text as the reason, so the page can't tell waiting from any other reason. The deep version: the answer says which kinds still wait, the loader keeps asking, and the chosen vehicle and risk survive the new answer. Not now, because it changes the API and what the owner sees.
+- **The page doesn't ask again after `/vehicles` answered** (from *fuel stop can't keep up*). A page opened during the flow analysis says *still being worked out* until it is reloaded. The answer only has a text as the reason, so the page can't tell waiting from any other reason. The deep version: the answer says which kinds still wait, the loader keeps asking, and the chosen vehicle and risk survive the new answer. Not now, because it changes the API and what the owner sees. Done in [the review's findings](2026-12-23-vehicle-risks-review-findings.md).
 - **Whatever is on the fuel input's line counts as fuel** (from *no fuel on the route*). The deep version is a list in the Catalog of what a vehicle burns. Not now, because it's new Catalog data.
-- **The solver's figure for what a fuel stop can get** (from *fuel stop can't keep up*). Not now, because each part changes what the flow analysis works out:
+- **The solver's figure for what a fuel stop can get** (from *fuel stop can't keep up*). Not now, because each part changes what the flow analysis works out. [The review's findings](2026-12-23-vehicle-risks-review-findings.md) did the first and the last, and made the figure say why it is unreliable for the two between:
   - The spare pass is switched by a field; the deep version takes its way of offering as a parameter.
   - A plain splitter with mixed items divides the offer by the mixture.
   - A source behind belts of unknown speed offers no more than the burn reading.

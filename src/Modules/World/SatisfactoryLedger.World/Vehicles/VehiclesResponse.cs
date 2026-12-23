@@ -8,7 +8,8 @@ internal sealed record VehiclesResponse(
     bool HoldsVehiclePaths,
     IReadOnlyList<VehicleResponse> Vehicles,
     IReadOnlyList<RiskKindResponse<VehicleRiskKind, VehicleRiskOrder>> VehicleRiskKinds,
-    string? VehicleRisksNotCheckedBecause)
+    string? VehicleRisksNotCheckedBecause,
+    bool FlowAnalysisPending)
 {
     private const int RateDecimals = 4;
 
@@ -19,7 +20,8 @@ internal sealed record VehiclesResponse(
             result.HoldsVehiclePaths,
             [.. result.Vehicles.Select(vehicle => VehicleOf(vehicle, result.VehicleRisks.Risks))],
             [.. result.VehicleRisks.Kinds.Select(kind => kind.ToResponse())],
-            result.VehicleRisks.NotCheckedBecause);
+            result.VehicleRisks.NotCheckedBecause,
+            result.FlowAnalysisPending);
     }
 
     private static VehicleResponse VehicleOf(VehicleResult vehicle, IReadOnlyList<VehicleRiskResult> risks) => new(
@@ -34,7 +36,7 @@ internal sealed record VehiclesResponse(
         vehicle.RoundTripSeconds is { } seconds ? (double)seconds : null,
         vehicle.RefuelsAt,
         [.. vehicle.RiskIndexes.Select(index => RiskOf(risks[index]))],
-        vehicle.RiskCount);
+        vehicle.RiskIndexes.Count);
 
     private static VehicleRiskResponse RiskOf(VehicleRiskResult risk) => new(
         risk.Kind,
@@ -51,10 +53,10 @@ internal sealed record VehiclesResponse(
         risk.FuelStop is null ? null : FuelStopOf(risk.FuelStop));
 
     private static FuelStopResponse FuelStopOf(FuelStopResult stop) => new(
-        stop.Fuel,
-        PerMinute(stop.NeededPerMinute),
+        stop.Need.Fuel,
+        PerMinute(stop.Need.PerMinute),
         Math.Round(stop.CouldBringPerMinute, RateDecimals),
-        [.. stop.Shares.Select(share => new FuelShareResponse(share.Vehicle, PerMinute(share.PerMinute)))]);
+        [.. stop.Need.Shares.Select(share => new FuelShareResponse(share.Vehicle, PerMinute(share.PerMinute)))]);
 
     private static double PerMinute(string exact) => Math.Round(Rate.FromExactString(exact).ToDouble(), RateDecimals);
 

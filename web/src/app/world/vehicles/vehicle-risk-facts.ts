@@ -6,6 +6,7 @@ import { VehiclesResponse } from '../../api/models/vehicles-response';
 import { perMinute } from '../../shared/display';
 import { numberText } from '../risk-number';
 import { place } from '../risks/place';
+import { ConcernedList } from '../risks/risk-details';
 import { kindOf } from '../risks/risk-kind';
 import { onNoPath } from './path-design';
 import { StopName } from './stop-name';
@@ -20,6 +21,7 @@ export interface VehicleRiskFacts {
   readonly place: string;
   readonly numbers: readonly string[];
   readonly vehicles: readonly VehicleRoute[];
+  readonly concerned: ConcernedList;
   readonly sharedBy: string | null;
 }
 
@@ -103,6 +105,7 @@ export function vehicleRiskFacts(
     place: placeText(risk, stopName),
     numbers: risk.numbers.map(numberText),
     vehicles,
+    concerned: { label: 'Vehicles it concerns', those: vehicles },
     sharedBy: vehicles.length > 1 ? vehicles.map(({ name }) => name).join(', ') : null,
   };
 }

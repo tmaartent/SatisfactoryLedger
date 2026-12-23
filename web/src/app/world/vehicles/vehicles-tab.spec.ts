@@ -55,6 +55,7 @@ const unreachable: VehicleRiskFacts = {
     paths: new Set<string>(),
     stops: new Map<string, number[]>(),
   })),
+  concerned: { label: 'Vehicles it concerns', those: [] },
 };
 
 function tabChoosing() {

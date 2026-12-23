@@ -16,7 +16,7 @@ public class FuelStopsTests
     private static readonly AnalysisDocument Analysis = AnalysisDocument.Compute(TruckTestWorld.Document.ToFlowNetwork());
 
     private static readonly VehiclePathsResult Result =
-        VehiclePathsResult.Compute(VehiclePathsDocument.From(TruckTestWorld.Document)).WithTheFlow(Analysis);
+        VehiclePathsResult.Compute(VehiclePathsDocument.From(TruckTestWorld.Document)).WithTheFlow(Analysis, error: null);
 
     [Theory]
     [InlineData("IO IN", 0.0620, 600)]
@@ -31,7 +31,8 @@ public class FuelStopsTests
 
         Assert.Equal(PackagedIonizedFuel, need.Fuel);
         Assert.Equal(needed, Rate.FromExactString(need.PerMinute).ToDouble(), 4);
-        Assert.Equal(couldBring, Analysis.CouldBring[station][PackagedIonizedFuel], 2);
+        Assert.Equal(couldBring, Analysis.CouldBring[station].PerMinute[PackagedIonizedFuel], 2);
+        Assert.Null(Analysis.CouldBring[station].Unreliable);
         Assert.DoesNotContain(Result.VehicleRisks.Risks, risk => risk.Kind == VehicleRiskKind.FuelStopCantKeepUp);
     }
 

@@ -37,6 +37,7 @@ internal static class VehicleEndpoints
                 + "Each kind comes once, in the order of the risks, with a title, a one-line summary, its source, its order, how many there are, "
                 + "and why it wasn't checked, or not fully: a snapshot without the paths' blocks or the fuel at a stop, a legacy path on a route, "
                 + "a truck station whose fuel need isn't known, or a flow analysis that is still being worked out or failed: only the fuel stops wait for it. "
+                + "While flowAnalysisPending is true the flow analysis is still being worked out: ask again for the fuel stops. "
                 + "Worked out in the background after the import and stored (ADR-0037): 202 with status pending until the vehicles are ready, a problem with the reason when they failed. "
                 + "A snapshot imported before vehicle paths were read doesn't hold them, and answers so with no vehicles and why its vehicle risks were not checked. Lengths are in metres.")
             .ProducesProblem(StatusCodes.Status500InternalServerError);
@@ -68,10 +69,7 @@ internal static class VehicleEndpoints
         (AnalysisDocument? analysis, string? error) = await AnalysisEndpoints.StoredAsync(id, outbox.DbContext, bus, cancellationToken);
         return await outbox.AnswerAsync(
             id,
-            OfTheVehicles("vehicles", vehicles => VehiclesResponse.From(
-                analysis is not null ? vehicles.WithTheFlow(analysis)
-                : error is not null ? vehicles.WithoutTheFlow(error)
-                : vehicles)),
+            OfTheVehicles("vehicles", vehicles => VehiclesResponse.From(vehicles.WithTheFlow(analysis, error))),
             cancellationToken);
     }
 

@@ -13,6 +13,7 @@ import { VehiclePathDesignRisksResponse } from '../../api/models/vehicle-path-de
 import { VehicleResponse } from '../../api/models/vehicle-response';
 import { VehicleRiskResponse } from '../../api/models/vehicle-risk-response';
 import { VehiclesResponse } from '../../api/models/vehicles-response';
+import { choiceFrom } from '../area/see-in-3d';
 import { removeMapWorkingAroundLeafletZoomTimer } from '../map/leaflet-zoom-timer-workaround';
 import { FitVisible } from '../route-on-the-map';
 import { vehiclesOnTheMap } from './vehicles-on-the-map';
@@ -127,7 +128,11 @@ const vehicle = (name: string, marks: Partial<VehicleResponse> = {}): VehicleRes
 const NotChecked =
   "The snapshot doesn't hold the vehicle paths: import the save again to check this.";
 
-const noVehicleRisks = { vehicleRiskKinds: [], vehicleRisksNotCheckedBecause: null };
+const noVehicleRisks = {
+  vehicleRiskKinds: [],
+  vehicleRisksNotCheckedBecause: null,
+  flowAnalysisPending: false,
+};
 
 const aFleet: VehiclesResponse = {
   ...noVehicleRisks,
@@ -144,6 +149,7 @@ const vehiclesNotRead: VehiclesResponse = {
   vehicles: [],
   vehicleRiskKinds: [],
   vehicleRisksNotCheckedBecause: NotChecked,
+  flowAnalysisPending: false,
 };
 
 const neverAnswered = new Promise<VehiclesResponse>(() => undefined);
@@ -157,7 +163,10 @@ const noDesignRisks: VehiclePathDesignRisksResponse = {
 function onAMap(
   paths: MapVehiclePath[] = aRoad,
   stations: MapTruckStation[] = itsStations,
-  vehicles: VehiclesResponse | Promise<VehiclesResponse> = neverAnswered,
+  vehicles:
+    | VehiclesResponse
+    | Promise<VehiclesResponse>
+    | (() => Promise<VehiclesResponse>) = neverAnswered,
   fitVisible: FitVisible = () => undefined,
   designRisks: VehiclePathDesignRisksResponse = noDesignRisks,
 ) {
@@ -166,7 +175,10 @@ function onAMap(
     [getVehiclePathDesignRisks, designRisks],
   ]);
   const api = {
-    invoke$Response: vi.fn(async (fn: unknown) => ({ status: 200, body: await answers.get(fn) })),
+    invoke$Response: vi.fn(async (fn: unknown) => {
+      const answer = answers.get(fn);
+      return { status: 200, body: await (typeof answer === 'function' ? answer() : answer) };
+    }),
   };
   TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
   const shapes = signal({ vehiclePaths: paths, truckStations: stations });
@@ -798,6 +810,7 @@ const atRisk: VehiclesResponse = {
     },
   ],
   vehicleRisksNotCheckedBecause: null,
+  flowAnalysisPending: false,
 };
 
 describe('vehiclesOnTheMap: the vehicle risks (BR-A30)', () => {
@@ -924,6 +937,44 @@ describe('vehiclesOnTheMap: the vehicle risks (BR-A30)', () => {
     ]);
   });
 
+  describe('two legs of one vehicle that reach the same stop from different ones', () => {
+    const fromWater = unreachable;
+    const fromCoal = { ...unreachable, from: stop('Coal in') };
+    const shown = async () => {
+      const { onTheMap, settled } = onAMap(aRoad, itsStations, {
+        ...atRisk,
+        vehicles: [cutOff('cut off', [fromWater, incompatible, fromCoal])],
+      });
+      await settled();
+      return onTheMap.choice;
+    };
+
+    it.each([
+      { leg: 'the first', risk: fromWater },
+      { leg: 'the second', risk: fromCoal },
+    ])('opens $leg in 3D when that is the chosen one', async ({ risk }) => {
+      const choice = await shown();
+      choice.chosen.set('id of cut off');
+      choice.pickedRisk.set(risk);
+      const requested = choiceFrom(choice.riskIn3d()!.query);
+      choice.chosen.set(null);
+
+      if (requested?.tab === 'vehicles') choice.choose(requested);
+      TestBed.tick();
+
+      expect(choice.pickedRisk()).toBe(risk);
+    });
+
+    it('opens the first for a link that does not say which', async () => {
+      const choice = await shown();
+      const { kind, sitsAt } = fromCoal;
+      choice.choose({ kind, sitsAt, chosen: 'id of cut off' });
+      TestBed.tick();
+
+      expect(choice.pickedRisk()).toBe(fromWater);
+    });
+  });
+
   it('says a vehicle without stops has no place', async () => {
     const { choice } = await choosing('cut off');
 
@@ -1020,6 +1071,88 @@ describe('vehiclesOnTheMap: the vehicle risks (BR-A30)', () => {
 
     expect(choice.riskFacts()).toBeNull();
     expect(drawn('path.picked-risk-place')).toHaveLength(0);
+  });
+});
+
+describe('vehiclesOnTheMap: while the flow analysis is still being worked out', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  const fuelStop = vehicleRisk({
+    kind: 'fuelStopCantKeepUp',
+    vehicles: ['id of cut off'],
+    stop: stop('Ore in'),
+  });
+  const pending: VehiclesResponse = { ...atRisk, flowAnalysisPending: true };
+  const analysed: VehiclesResponse = {
+    ...atRisk,
+    vehicles: [cutOff('cut off', [unreachable, incompatible, fuelStop])],
+  };
+
+  const waiting = async (...answers: (VehiclesResponse | Error)[]) => {
+    const ask = vi.fn(async () => {
+      const answer = structuredClone(answers.length > 1 ? answers.shift()! : answers[0]);
+      if (answer instanceof Error) throw answer;
+      return answer;
+    });
+    const fitVisible = vi.fn<FitVisible>();
+    const { onTheMap, openTab } = onAMap(aRoad, itsStations, ask, fitVisible);
+    openTab.set('vehicles');
+    const after = async (milliseconds: number) => {
+      await vi.advanceTimersByTimeAsync(milliseconds);
+      TestBed.tick();
+    };
+    await after(0);
+    return { choice: onTheMap.choice, ask, after, fitVisible };
+  };
+
+  it('asks again and shows the fuel stops once they are worked out, then asks no more', async () => {
+    const { choice, ask, after } = await waiting(pending, pending, analysed);
+    choice.chosen.set('id of cut off');
+    expect(choice.details()?.risks.map(({ risk }) => risk.kind)).not.toContain(
+      'fuelStopCantKeepUp',
+    );
+
+    await after(4000);
+    expect(choice.details()?.risks.map(({ risk }) => risk.kind)).toContain('fuelStopCantKeepUp');
+
+    await after(60_000);
+    expect(ask).toHaveBeenCalledTimes(3);
+  });
+
+  it('keeps the chosen vehicle and its picked risk, and leaves the map where it is', async () => {
+    const { choice, after, fitVisible } = await waiting(pending, analysed);
+    choice.chosen.set('id of cut off');
+    TestBed.tick();
+    choice.pickedRisk.set(choice.details()!.risks[1].risk);
+    TestBed.tick();
+    fitVisible.mockClear();
+
+    await after(2000);
+
+    expect(choice.details()?.risks).toHaveLength(3);
+    expect(choice.riskFacts()?.risk.kind).toBe('incompatibleStation');
+    expect(fitVisible).not.toHaveBeenCalled();
+  });
+
+  it('says why when asking again fails, and asks no more', async () => {
+    const { choice, ask, after } = await waiting(pending, new Error('The API is gone'));
+
+    await after(60_000);
+
+    expect(choice.listing()).toEqual(
+      expect.objectContaining({ state: 'failed', reason: 'The API is gone' }),
+    );
+    expect(ask).toHaveBeenCalledTimes(2);
+  });
+
+  it('asks no more when the page is left', async () => {
+    const { ask } = await waiting(pending);
+
+    TestBed.resetTestingModule();
+    await vi.advanceTimersByTimeAsync(60_000);
+
+    expect(ask).toHaveBeenCalledTimes(1);
   });
 });
 

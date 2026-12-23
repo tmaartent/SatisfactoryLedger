@@ -211,6 +211,21 @@ describe('See in 3D for a vehicle risk', () => {
     });
   });
 
+  it('says which one it is among those of its kind at the same place, when it is not the first', () => {
+    const link = linkTo({ ...problem, vehicleRisk: { ...unreachable, nth: 2 } });
+    expect(choiceFrom(query(link!))).toEqual({
+      tab: 'vehicles',
+      kind: 'stationUnreachable',
+      sitsAt: 'Ore in',
+      nth: 2,
+      chosen: 'id of f1',
+    });
+  });
+
+  it.each(['0', '-1', '1.5', 'second'])('ignores nth=%s, which counts nothing', (nth) => {
+    expect(choiceFrom({ ...linkTo(problem)!.query, nth })).not.toHaveProperty('nth');
+  });
+
   it('offers no link for a risk with no place', () => {
     expect(linkTo({ ...problem, vehicleRisk: { ...unreachable, position: null } })).toBeNull();
   });

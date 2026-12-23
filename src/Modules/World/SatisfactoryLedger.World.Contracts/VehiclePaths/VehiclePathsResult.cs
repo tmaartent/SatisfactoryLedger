@@ -12,9 +12,10 @@ public sealed record VehiclePathsResult(
     RiskReportResult<VehiclePathDesignRiskKind, VehiclePathDesignRiskOrder, VehiclePathDesignRiskResult> DesignRisks,
     RiskReportResult<VehicleRiskKind, VehicleRiskOrder, VehicleRiskResult> VehicleRisks,
     IReadOnlyList<FuelNeedResult> FuelNeeds,
-    string? FuelNeedsNotKnownBecause)
+    string? FuelNeedsNotKnownBecause,
+    bool FlowAnalysisPending)
 {
-    public const int CurrentVersion = 6;
+    public const int CurrentVersion = 7;
 
     public string ToJson() => JsonSerializer.Serialize(this, SimulationJson.Options);
 

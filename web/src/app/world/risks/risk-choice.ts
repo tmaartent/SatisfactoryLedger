@@ -10,6 +10,7 @@ import {
 
 import { SeeIn3dLink } from '../area/see-in-3d';
 import { DesignRisk, listedRisks, Risk } from './design-listing';
+import { pickedAmong, pickOf, RiskPick } from './risk-pick';
 
 interface Risks<R> {
   readonly risks: readonly R[];
@@ -17,7 +18,7 @@ interface Risks<R> {
 
 interface ListedDesignRisks<R extends DesignRisk> {
   readonly report: () => Risks<R> | undefined;
-  readonly linkTo: (risk: R, snapshot: string) => SeeIn3dLink | null;
+  readonly linkTo: (risk: R & RiskPick, snapshot: string) => SeeIn3dLink | null;
 }
 
 interface DesignRisks<
@@ -31,7 +32,7 @@ interface DesignRisks<
 
 interface ListedUnderOne<R extends Risk> {
   readonly listed: () => readonly (Risks<R> & { readonly id: string })[] | undefined;
-  readonly linkTo: (risk: R, snapshot: string, chosen: string) => SeeIn3dLink | null;
+  readonly linkTo: (risk: R & RiskPick, snapshot: string, chosen: string) => SeeIn3dLink | null;
 }
 
 interface RisksUnderOne<Tab extends string, R extends Risk, Place> extends ListedUnderOne<R> {
@@ -39,16 +40,13 @@ interface RisksUnderOne<Tab extends string, R extends Risk, Place> extends Liste
   readonly placeOf: (risk: R) => Place;
 }
 
-interface RiskUnderOne extends Risk {
+interface RiskUnderOne extends RiskPick {
   readonly chosen?: string;
 }
 
 interface RequestedRisk<Tab extends string> extends RiskUnderOne {
   readonly tab: Tab;
 }
-
-const isThe = (requested: Risk) => (risk: Risk) =>
-  risk.kind === requested.kind && risk.sitsAt === requested.sitsAt;
 
 interface LitRisk<Tab extends string, R extends Risk, Place> {
   readonly tab: Tab;
@@ -138,21 +136,30 @@ export function underOneRiskChoice<R extends Risk>(
 ): UnderOneRiskChoice<R> {
   const chosen = signal<string | null>(null);
   const chosenOne = computed(() => view.listed()?.find((one) => one.id === chosen()));
-  const picked = linkedSignal<Risks<R> | undefined, R | null>({
-    source: chosenOne,
-    computation: () => null,
+  const pickedFrom = computed(() => ({ snapshot: view.snapshot()?.id, holder: chosenOne() }));
+  const picked = linkedSignal<ReturnType<typeof pickedFrom>, R | null>({
+    source: pickedFrom,
+    computation: ({ snapshot, holder }, previous) =>
+      previous?.value &&
+      previous.source.snapshot === snapshot &&
+      previous.source.holder?.id === holder?.id &&
+      holder?.risks.includes(previous.value)
+        ? previous.value
+        : null,
   });
 
   const requested = signal<RiskUnderOne | null>(null);
   effect(() => {
     const [choice, listed] = [requested(), view.listed()];
     if (!choice || !listed) return;
-    const isRequested = isThe(choice);
-    const holders = listed.filter(({ risks }) => risks.some(isRequested));
-    const holder = holders.find((one) => one.id === choice.chosen) ?? holders.at(0);
+    const found = listed.flatMap(({ id, risks }) => {
+      const risk = pickedAmong(choice, risks);
+      return risk ? { id, risk } : [];
+    });
+    const held = found.find(({ id }) => id === choice.chosen) ?? found.at(0);
     untracked(() => {
-      chosen.set(holder?.id ?? null);
-      picked.set(holder?.risks.find(isRequested) ?? null);
+      chosen.set(held?.id ?? null);
+      picked.set(held?.risk ?? null);
     });
     requested.set(null);
   });
@@ -161,8 +168,10 @@ export function underOneRiskChoice<R extends Risk>(
     chosen,
     picked,
     in3d: computed(() => {
-      const [risk, holder, snapshot] = [picked(), chosen(), view.snapshot()?.id];
-      return risk && holder && snapshot ? view.linkTo(risk, snapshot, holder) : null;
+      const [risk, holder, snapshot] = [picked(), chosenOne(), view.snapshot()?.id];
+      return risk && holder && snapshot
+        ? view.linkTo(pickOf(risk, holder.risks), snapshot, holder.id)
+        : null;
     }),
     choose: (risk) => requested.set(risk),
   };
@@ -174,7 +183,7 @@ export interface DesignRiskChoice<R extends DesignRisk> {
   readonly shown: Signal<readonly R[]>;
   readonly picked: WritableSignal<R | null>;
   readonly in3d: Signal<SeeIn3dLink | null>;
-  choose(requested: Risk): void;
+  choose(requested: RiskPick): void;
 }
 
 interface DesignRiskChoiceView<R extends DesignRisk> extends ListedDesignRisks<R> {
@@ -207,11 +216,11 @@ export function designRiskChoice<R extends DesignRisk>(
         : null,
   });
 
-  const requested = signal<Risk | null>(null);
+  const requested = signal<RiskPick | null>(null);
   effect(() => {
     const [choice, report] = [requested(), view.report()];
     if (!choice || !report) return;
-    const risk = report.risks.find(isThe(choice)) ?? null;
+    const risk = pickedAmong(choice, report.risks);
     untracked(() => {
       if (risk?.unused) showUnused.set(true);
       if (risk && unticked().has(risk.kind))
@@ -227,8 +236,8 @@ export function designRiskChoice<R extends DesignRisk>(
     shown: computed(() => listing().shown),
     picked,
     in3d: computed(() => {
-      const [risk, snapshot] = [picked(), view.snapshot()?.id];
-      return risk && snapshot ? view.linkTo(risk, snapshot) : null;
+      const [risk, report, snapshot] = [picked(), view.report(), view.snapshot()?.id];
+      return risk && report && snapshot ? view.linkTo(pickOf(risk, report.risks), snapshot) : null;
     }),
     choose: (risk) => requested.set(risk),
   };

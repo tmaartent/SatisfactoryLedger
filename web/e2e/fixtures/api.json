@@ -41708,7 +41708,8 @@
             "notCheckedBecause": null
           }
         ],
-        "vehicleRisksNotCheckedBecause": null
+        "vehicleRisksNotCheckedBecause": null,
+        "flowAnalysisPending": false
       }
     },
     "GET /api/v1/world/snapshots/01a2a316-0fc4-7c0c-9f7e-f6e6e66756f7": {
@@ -48012,7 +48013,8 @@
             "notCheckedBecause": null
           }
         ],
-        "vehicleRisksNotCheckedBecause": null
+        "vehicleRisksNotCheckedBecause": null,
+        "flowAnalysisPending": false
       }
     },
     "GET /api/v1/world/snapshots/01a2a316-1349-73c2-9e71-e115c7d24a40": {
@@ -117023,7 +117025,8 @@
             "notCheckedBecause": null
           }
         ],
-        "vehicleRisksNotCheckedBecause": null
+        "vehicleRisksNotCheckedBecause": null,
+        "flowAnalysisPending": false
       }
     },
     "GET /api/v1/world/snapshots/01a2a316-16a5-79f1-848e-aa02329e8a7c": {
@@ -181456,7 +181459,8 @@
             "notCheckedBecause": null
           }
         ],
-        "vehicleRisksNotCheckedBecause": null
+        "vehicleRisksNotCheckedBecause": null,
+        "flowAnalysisPending": false
       }
     }
   }

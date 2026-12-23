@@ -510,6 +510,7 @@ test.describe('the vehicle path layer on the world map', () => {
               vehicleRiskKinds: [],
               vehicleRisksNotCheckedBecause:
                 "The snapshot doesn't hold the vehicle paths: import the save again to check this.",
+              flowAnalysisPending: false,
             },
           });
     });
