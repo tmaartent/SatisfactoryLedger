@@ -117,6 +117,7 @@ test.describe('the snapshot picker', () => {
     await page.locator('app-snapshot-picker button.current').click();
 
     await expect(page.locator('.snapshot-list a.snapshot .name')).toHaveText([
+      'Truck Test World',
       'Pipe Test World',
       'Development',
       'Train Test World',
