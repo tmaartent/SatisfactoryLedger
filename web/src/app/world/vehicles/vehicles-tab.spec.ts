@@ -43,6 +43,7 @@ const unreachable: VehicleRiskFacts = {
   about: 'Out → In',
   place: 'In at 0, 0',
   numbers: [],
+  sharedBy: 'f1, f2',
   routes: ['f1', 'f2'].map((name) => ({
     name,
     colour: '#26c6da',

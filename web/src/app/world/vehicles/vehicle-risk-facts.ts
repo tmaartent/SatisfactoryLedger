@@ -17,6 +17,7 @@ export interface VehicleRiskFacts {
   readonly place: string;
   readonly numbers: readonly string[];
   readonly routes: readonly VehicleRoute[];
+  readonly sharedBy: string | null;
 }
 
 const orderTitles: Record<VehicleRiskOrder, string> = {
@@ -42,6 +43,7 @@ export function vehicleRiskFacts(
   stopName: StopName,
 ): VehicleRiskFacts {
   const kind = kindOf(answer.vehicleRiskKinds, risk);
+  const routes = routesOf(answer.vehicles, risk.vehicles);
   return {
     risk,
     order: kind ? orderTitles[kind.order] : '',
@@ -50,6 +52,7 @@ export function vehicleRiskFacts(
     about: aboutText(risk, stopName),
     place: placeText(risk, stopName),
     numbers: risk.numbers.map(numberText),
-    routes: routesOf(answer.vehicles, risk.vehicles),
+    routes,
+    sharedBy: routes.length > 1 ? routes.map(({ name }) => name).join(', ') : null,
   };
 }

@@ -11,7 +11,7 @@ import { PathLooks } from './path-looks';
 import { truckStationName, truckStationText, vehiclePathText } from './vehicle-path-facts';
 import { VehicleRoute } from './vehicle-route';
 import { pickedColour, pickedPathColour } from '../route-colours';
-import { dashedOutline, pickedOutline, routeOutline, routeStopMarker } from '../route-on-the-map';
+import { pickedOutline, routeOutline, routeStopMarker } from '../route-on-the-map';
 
 const Pane = 'vehicle-paths';
 const BelowTheRails = '449';
@@ -228,10 +228,9 @@ export class VehiclePathLayer {
     const line = sampleCurve(path.curve, fromMetres);
     const look = { pane: Pane, renderer: this.renderer, weight: RouteOutlineWeight };
     routes.forEach(({ colour }, turn) =>
-      (dashed
-        ? dashedOutline(line, colour, { turn, of: routes.length }, look)
-        : routeOutline(line, colour, look)
-      ).addTo(this.routeOutlines),
+      routeOutline(line, colour, look, dashed ? { turn, of: routes.length } : null).addTo(
+        this.routeOutlines,
+      ),
     );
   }
 

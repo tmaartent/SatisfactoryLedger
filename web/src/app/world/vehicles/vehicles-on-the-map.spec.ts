@@ -808,12 +808,9 @@ describe('vehiclesOnTheMap: the vehicle risks (BR-A30)', () => {
         summary: 'No way leads there.',
         about: 'Water out → Ore in',
         place: 'Ore in at 0, 0',
+        sharedBy: 'cut off, cut off too',
       }),
     );
-    expect(choice.details()?.risks[0].routes.map(({ name }) => name)).toEqual([
-      'cut off',
-      'cut off too',
-    ]);
   });
 
   it('says of an incompatible station both forms', async () => {
@@ -857,6 +854,39 @@ describe('vehiclesOnTheMap: the vehicle risks (BR-A30)', () => {
     expect(dashed.map((line) => line.getAttribute('stroke'))).toEqual(['#ffca28', '#9ccc65']);
     expect(new Set(dashed.map((line) => line.getAttribute('stroke-dashoffset'))).size).toBe(2);
     expect(drawn('path.route-outline:not(.dashed)')).toHaveLength(0);
+  });
+
+  it('gives each vehicle a whole dash on a shared path however short it is', async () => {
+    const drivesThere = (name: string) =>
+      vehicle(name, {
+        stops: [stop('Ore in')],
+        legs: [{ paths: ['short'], lengthMetres: 3, problem: null }],
+        risks: [shared],
+        riskCount: 1,
+      });
+    const shared = vehicleRisk({ vehicles: ['id of a', 'id of b', 'id of c'] });
+    const { onTheMap, drawn, openTab, settled } = onAMap([path('short', 0, 3)], itsStations, {
+      ...atRisk,
+      vehicles: ['a', 'b', 'c'].map(drivesThere),
+    });
+    openTab.set('vehicles');
+    await settled();
+    onTheMap.choice.chosen.set('id of a');
+    TestBed.tick();
+
+    onTheMap.choice.pickedRisk.set(shared);
+    TestBed.tick();
+
+    const dashes = [...drawn('path.route-outline.dashed')].map((line) =>
+      ['pathLength', 'stroke-dasharray', 'stroke-dashoffset'].map((name) =>
+        line.getAttribute(name),
+      ),
+    );
+    expect(dashes).toEqual([
+      ['3', '1 2', '0'],
+      ['3', '1 2', '-1'],
+      ['3', '1 2', '-2'],
+    ]);
   });
 
   it('shows the chosen risk on the map only while the Vehicles tab is open', async () => {

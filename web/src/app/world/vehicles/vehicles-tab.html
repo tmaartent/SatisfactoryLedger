@@ -81,7 +81,7 @@
                       <button
                         type="button"
                         class="place"
-                        title="Show it on the map"
+                        [attr.title]="facts.risk.position ? 'Show it on the map' : null"
                         [attr.aria-pressed]="picked() === facts.risk"
                         (click)="picked.set(picked() === facts.risk ? null : facts.risk)"
                       >
@@ -93,8 +93,8 @@
                     @for (number of facts.numbers; track $index) {
                       <span class="muted"> · {{ number }}</span>
                     }
-                    @if (facts.routes.length > 1) {
-                      <span class="muted"> · vehicles: {{ names(facts.routes) }}</span>
+                    @if (facts.sharedBy) {
+                      <span class="muted"> · vehicles: {{ facts.sharedBy }}</span>
                     }
                   </li>
                 }

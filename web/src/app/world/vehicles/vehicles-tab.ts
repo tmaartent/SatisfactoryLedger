@@ -42,10 +42,6 @@ export class VehiclesTab {
     );
   }
 
-  protected names(routes: readonly { name: string }[]): string {
-    return routes.map(({ name }) => name).join(', ');
-  }
-
   protected detailsId(index: number): string {
     return `vehicle-details-${index}`;
   }

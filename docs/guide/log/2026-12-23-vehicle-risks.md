@@ -23,7 +23,7 @@ The Truck Test World has five: E1 Wrong's single stop, two unreachable stations 
 - **`SelectMany(…).ToLookup(…)`** turns "a risk with its vehicles" into "a vehicle with its risks": `flatMap` and then `groupingBy`. The stored result keeps the risks once, and each vehicle their indexes.
 - **`GroupBy` on a tuple** needs no key class: `(From, To)` compares by its values, as a Java record would as a map key.
 - **`init` properties beside a record's parameters:** `VehicleRisk.From` and `FluidStation` belong to one kind each, so they're set in braces where they apply (`new VehicleRisk(…) { From = … }`). Java would need a second constructor or a builder.
-- **`stroke-dashoffset`** lets dashed lines share a path: each vehicle's dash starts one dash further, and the gap is as long as the other vehicles' dashes together.
+- **`stroke-dashoffset`** lets dashed lines share a path: each vehicle's dash starts one dash further, and the gap is as long as the other vehicles' dashes together. SVG's `pathLength` attribute makes the browser count a line's length in our own unit, so every path holds whole rounds of dashes: no vehicle's colour drops out on a short path, at any zoom.
 
 ## Design
 

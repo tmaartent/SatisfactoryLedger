@@ -3,7 +3,7 @@ import * as L from 'leaflet';
 import { escapeHtml } from './map/map-model';
 
 const RouteStopSize = 22;
-const DashLength = 14;
+const DashMetres = 14;
 
 export type FitVisible = (bounds: L.LatLngBounds, margin: number, maxZoom?: number) => void;
 
@@ -13,12 +13,44 @@ export interface OutlineLook {
   weight: number;
 }
 
+export interface DashTurn {
+  turn: number;
+  of: number;
+}
+
+function dashedLine(
+  line: [number, number][],
+  look: L.PolylineOptions,
+  { turn, of }: DashTurn,
+): L.Polyline {
+  const turns = Math.max(2, of);
+  const metres = line
+    .slice(1)
+    .reduce(
+      (sum, point, index) => sum + Math.hypot(point[0] - line[index][0], point[1] - line[index][1]),
+      0,
+    );
+  const rounds = Math.max(1, Math.round(metres / (DashMetres * turns)));
+  const dashed = L.polyline(line, {
+    ...look,
+    noClip: true,
+    lineCap: 'butt',
+    dashArray: `1 ${turns - 1}`,
+    dashOffset: `${-turn}`,
+    className: 'route-outline dashed',
+  });
+  return dashed.on('add', () =>
+    dashed.getElement()?.setAttribute('pathLength', `${rounds * turns}`),
+  );
+}
+
 export function routeOutline(
-  line: L.LatLngExpression[],
+  line: [number, number][],
   colour: string,
   look: OutlineLook,
+  dashed: DashTurn | null = null,
 ): L.Polyline {
-  return L.polyline(line, {
+  const outline: L.PolylineOptions = {
     pane: look.pane,
     renderer: look.renderer,
     color: colour,
@@ -26,32 +58,8 @@ export function routeOutline(
     opacity: 0.95,
     interactive: false,
     className: 'route-outline',
-  });
-}
-
-export interface DashTurn {
-  turn: number;
-  of: number;
-}
-
-export function dashedOutline(
-  line: L.LatLngExpression[],
-  colour: string,
-  { turn, of }: DashTurn,
-  look: OutlineLook,
-): L.Polyline {
-  return L.polyline(line, {
-    pane: look.pane,
-    renderer: look.renderer,
-    color: colour,
-    weight: look.weight,
-    opacity: 0.95,
-    lineCap: 'butt',
-    dashArray: `${DashLength} ${DashLength * Math.max(1, of - 1)}`,
-    dashOffset: `${-DashLength * turn}`,
-    interactive: false,
-    className: 'route-outline dashed',
-  });
+  };
+  return dashed ? dashedLine(line, outline, dashed) : L.polyline(line, outline);
 }
 
 export function pickedOutline(
