@@ -11,6 +11,8 @@ const areaAroundAStationWhereNoVehicleRefuels = `/snapshots/${trucks}/area?x0=23
 
 const mapAnswer = `GET /api/v1/world/snapshots/${trucks}/map`;
 
+const vehiclesAnswer = `GET /api/v1/world/snapshots/${trucks}/vehicles`;
+
 const answers: Record<string, { body: unknown }> = recorded.answers;
 
 interface RecordedPath {
@@ -195,6 +197,27 @@ test.describe('the vehicle paths in the 3D view of an area', () => {
     });
   });
 
+  test('says in the Vehicles tab why a kind of vehicle risk was not checked, or not in full', async ({
+    page,
+  }) => {
+    const pending = 'Not checked: the flow analysis is still being worked out.';
+    const fleet: { vehicleRiskKinds: { kind: string; notCheckedBecause: string | null }[] } =
+      JSON.parse(JSON.stringify(answers[vehiclesAnswer].body));
+    for (const kind of fleet.vehicleRiskKinds)
+      kind.notCheckedBecause = kind.kind === 'fuelStopCantKeepUp' ? pending : null;
+    await page.route(`**/api/v1/world/snapshots/${trucks}/vehicles`, (route) =>
+      route.fulfill({ json: fleet }),
+    );
+
+    await page.goto(areaAroundB2sCrossingsAndTheHalfBuiltNetwork);
+    await whole(page);
+    await page.locator('app-sidebar nav.rail button[aria-label="Vehicles"]').click();
+
+    await expect(page.locator('app-sidebar section.vehicles app-kinds-not-checked p')).toHaveText([
+      `Fuel stop can't keep up · ${pending}`,
+    ]);
+  });
+
   test('See in 3D on the map opens the area around the chosen vehicle risk, with its vehicle and the risk chosen in the Vehicles tab, lit and framed, the route of each vehicle it concerns in its own colour, its card shown by hover or tap, also once the link is reloaded', async ({
     page,
   }) => {
@@ -274,8 +297,7 @@ interface RecordedVehicle {
 }
 
 const recordedFleet = (): RecordedVehicle[] =>
-  JSON.parse(JSON.stringify(answers[`GET /api/v1/world/snapshots/${trucks}/vehicles`].body))
-    .vehicles;
+  JSON.parse(JSON.stringify(answers[vehiclesAnswer].body)).vehicles;
 
 function vehiclesPassingThroughTheArea(): RecordedVehicle[] {
   const inArea = new Set(

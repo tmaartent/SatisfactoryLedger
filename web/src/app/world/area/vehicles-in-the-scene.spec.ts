@@ -303,7 +303,7 @@ describe("an area's Vehicles tab", () => {
     await settled();
     expect(vehicles.choice.listing()).toEqual({
       state: 'ready',
-      kindsNotChecked: [],
+      riskKinds: [],
       vehicles: [
         {
           id: 'id of drives here',

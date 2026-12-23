@@ -6,6 +6,7 @@ export interface RiskKind<Kind extends string = string, Order extends string = s
   sourceUrl: string;
   order: Order;
   count: number;
+  notCheckedBecause: string | null;
 }
 
 export function kindOf<Kind extends RiskKind>(

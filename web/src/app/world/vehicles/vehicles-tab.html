@@ -14,11 +14,7 @@
 } @else if (shown.vehicles.length === 0) {
   <p class="muted">{{ none() }}</p>
 } @else {
-  @for (kind of shown.kindsNotChecked; track kind.title) {
-    <p class="muted kind-not-checked">
-      <strong>{{ kind.title }}</strong> · {{ kind.reason }}
-    </p>
-  }
+  <app-kinds-not-checked [kinds]="shown.riskKinds" />
   <ul class="fleet" aria-label="Vehicles">
     @for (vehicle of shown.vehicles; track vehicle.id; let index = $index) {
       <li [style.--vehicle]="vehicle.colour">
