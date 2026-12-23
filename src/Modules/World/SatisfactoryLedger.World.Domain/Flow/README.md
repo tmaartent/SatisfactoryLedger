@@ -95,7 +95,7 @@ Rocket fuel split between a generator burning 40 and a drone port: the generator
 
 **What a truck station's belts could bring** (BR-A30) is a different question: not what the station gets, but what it would get if it took everything. Once the sweeps have settled, `CouldBring` runs one more forward pass and reads what is *offered* on the station's fuel belt (`FuelBelt`):
 - **An unknown source** also offers the fuels a station down its line burns, with all its belts have left (`FuelsFrom`, `RoomForFuel`).
-- **A splitter** offers each output its **turn** (`TurnOf`): what it would get if it alone took everything. A normal pass offers what the others leave, which is nothing beside a sink that takes all.
+- **A splitter** offers each output its **turn** (`EvenTurn`, with `Offering.TheTurnOfEach`): what it would get if it alone took everything. A normal pass offers what the others leave, which is nothing beside a sink that takes all.
 - The settled flow is copied first, so no other finding sees this pass.
 
 A belt of 60 split between a sink and a truck station that burns 1: the flow is 59 and 1, and the belt could bring 30.
@@ -304,9 +304,9 @@ All findings are read from the settled state, in `FlowResult`:
 | Solids and fluids | `CanCarry`, `CarriesOf`, `Both`, `OfForm` |
 | Inputs sharing what a node passes on | `ShareInputs`, `Share` |
 | Spare: fuel for stations | `TakeEverything`, `Room`, `Left`, `SpareDownstream` |
-| What a truck station's belts could bring | `CouldBring`, `FuelStops`, `FuelsFrom`, `TurnOf` |
+| What a truck station's belts could bring | `CouldBring`, `FuelStops`, `FuelsFrom`, `Offering`, `EvenTurn` |
 | Forward pass, per kind of node | `Forward` |
-| A machine's utilisation and cause | `Run(int, FlowMachine)`, `Scarcest` |
+| A machine's utilisation and cause | `Run(int, FlowMachine, Offering)`, `Scarcest` |
 | Dividing over outputs, flow and offered | `Send`, `Waterfill` |
 | Smart splitters | `SendSorted`, `RulesAt` |
 | Damping a part that flip-flops | `Damp`, `DampAfter` |
