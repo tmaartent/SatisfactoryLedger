@@ -1,4 +1,5 @@
 using SatisfactoryLedger.World.Domain.Pipes;
+using SatisfactoryLedger.World.Domain.Risks;
 
 namespace SatisfactoryLedger.World.Domain.Rails;
 
@@ -9,7 +10,7 @@ public static class RailDesignRisks
     private static readonly IComparer<RailDesignRisk> ByTheBuildableItSitsAt =
         Comparer<RailDesignRisk>.Create((first, second) => StringComparer.Ordinal.Compare(first.SitsAt.Id, second.SitsAt.Id));
 
-    public static RailRiskReport<RailDesignRiskKind, RailDesignRisk> Find(RailLayout layout)
+    public static RiskReport<RailDesignRiskKind, RailDesignRisk> Find(RailLayout layout)
     {
         HashSet<BuildableId> onUnused = [.. layout.Networks.Where(layout.IsUnused).SelectMany(network => network.Tracks).Select(track => track.Id)];
         return RailDesignRiskKinds.Ranking.Checked(

@@ -1,3 +1,4 @@
+using SatisfactoryLedger.World.Contracts.Risks;
 using SatisfactoryLedger.World.DesignRisks;
 using SatisfactoryLedger.World.Domain.Rails;
 using SatisfactoryLedger.World.Results;
@@ -27,7 +28,7 @@ internal static class RailsResultToResponse
         }
     }
 
-    internal static RailRiskKindResponse<TKind, TOrder> KindOf<TKind, TOrder>(Wire.RailRiskKindDocument<TKind, TOrder> kind)
+    internal static RailRiskKindResponse<TKind, TOrder> KindOf<TKind, TOrder>(RiskKindDocument<TKind, TOrder> kind)
         where TKind : struct, Enum
         where TOrder : struct, Enum =>
         new(kind.Kind, kind.Title, kind.Summary, kind.Source, kind.SourceUrl, kind.Order, kind.Count);

@@ -1,5 +1,6 @@
 using SatisfactoryLedger.World.Domain.Pipes;
 using SatisfactoryLedger.World.Domain.Rails;
+using SatisfactoryLedger.World.Domain.Risks;
 
 namespace SatisfactoryLedger.World.Domain.Tests.Rails;
 
@@ -139,7 +140,7 @@ public class RailDesignRisksTests
             .Track("a", Straight(0, 100)).Track("b", Straight(100, 200))
             .Build();
 
-        RailRiskReport<RailDesignRiskKind, RailDesignRisk> report = RailDesignRisks.Find(layout);
+        RiskReport<RailDesignRiskKind, RailDesignRisk> report = RailDesignRisks.Find(layout);
 
         Assert.Equal(RailDesignRiskKinds.Ranking.NotChecked<RailDesignRisk>(string.Empty).Kinds.Select(kind => kind.Kind), report.Kinds.Select(kind => kind.Kind));
         Assert.Equal(

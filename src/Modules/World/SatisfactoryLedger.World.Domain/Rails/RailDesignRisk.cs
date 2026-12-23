@@ -1,4 +1,5 @@
 using SatisfactoryLedger.World.Domain.Pipes;
+using SatisfactoryLedger.World.Domain.Risks;
 
 namespace SatisfactoryLedger.World.Domain.Rails;
 
@@ -10,7 +11,7 @@ public sealed record RailDesignRisk(
     IReadOnlyList<BuildableId> SignalsInError,
     IReadOnlyList<DesignRiskNumber> Numbers,
     PointInMetres? Place,
-    bool Unused) : IRailRisk<RailDesignRiskKind>
+    bool Unused) : IRisk<RailDesignRiskKind>
 {
     public IReadOnlyList<string> Trains { get; init; } = [];
 

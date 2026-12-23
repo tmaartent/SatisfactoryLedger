@@ -1,8 +1,10 @@
+using SatisfactoryLedger.World.Domain.Risks;
+
 namespace SatisfactoryLedger.World.Domain.Rails;
 
 public static class TrainRisks
 {
-    public static RailRiskReport<TrainRiskKind, TrainRisk> Find(RailLayout layout)
+    public static RiskReport<TrainRiskKind, TrainRisk> Find(RailLayout layout)
     {
         List<RoutedTrain> routed =
         [
