@@ -729,6 +729,7 @@ const vehicleRisk = (marks: Partial<VehicleRiskResponse>): VehicleRiskResponse =
   waits: [],
   docking: [],
   heldUp: [],
+  fuelStop: null,
   ...marks,
 });
 
@@ -881,6 +882,27 @@ describe('vehiclesOnTheMap: the vehicle risks (BR-A30)', () => {
 
     expect((await riskShownOn('b', ['a', 'b', 'c'], passed)).about).toBe(
       'docking there: a; held up: b, c',
+    );
+  });
+
+  it('says of a fuel stop that cannot keep up the need, what its belts could bring and each share', async () => {
+    const short = vehicleRisk({
+      kind: 'fuelStopCantKeepUp',
+      vehicles: ['id of a', 'id of b'],
+      stop: stop('Ore in'),
+      fuelStop: {
+        fuel: 'Coal',
+        neededPerMinute: 52.25,
+        couldBringPerMinute: 45,
+        shares: [
+          { vehicle: 'id of a', perMinute: 30 },
+          { vehicle: 'id of b', perMinute: 22.25 },
+        ],
+      },
+    });
+
+    expect((await riskShownOn('a', ['a', 'b'], short)).about).toBe(
+      'Coal: needed 52.25/min, the belts could bring 45/min; shares: a 30/min, b 22.25/min',
     );
   });
 

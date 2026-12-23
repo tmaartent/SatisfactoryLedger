@@ -69,10 +69,13 @@ public static class WorldFlow
             machine.Leaving is { Count: > 0 } leaving ? leaving : null),
         Provider { Offer: { } offer } provider => new FlowProvider(provider.Id, offer.Item, offer.PerMinute.ToDouble()),
         Provider provider => new FlowUnknownSource(
-            provider.Id, Count(provider.Stock), Carries.Anything, provider.Burns, MostFuel(provider.FuelBurn), provider.Inventory, cargo.GetValueOrDefault(provider.Id)),
+            provider.Id, Count(provider.Stock), Carries.Anything, provider.Burns, MostFuel(provider.FuelBurn), provider.Inventory, cargo.GetValueOrDefault(provider.Id)) { FuelBelt = provider.FuelBelt },
         Consumer { BurnsKnownFuel: true } generator => new FlowMachine(
             generator.Id, PerMinute(generator.Demand), PerMinute(generator.Production), Stocked(generator.Demand, generator.InputStock)),
-        Consumer consumer => new FlowSink(consumer.Id, consumer.Burns, consumer.TakesLeftoversOnly, MostFuel(consumer.FuelBurn), Evidenced(consumer.Inventory, consumer.Id, world)),
+        Consumer consumer => new FlowSink(consumer.Id, consumer.Burns, consumer.TakesLeftoversOnly, MostFuel(consumer.FuelBurn), Evidenced(consumer.Inventory, consumer.Id, world))
+        {
+            FuelBelt = consumer.FuelBelt,
+        },
         Logistics { Kind: LogisticsKind.Splitter or LogisticsKind.PipeJunction or LogisticsKind.PipeNetwork } splitter =>
             new FlowSplitter(splitter.Id, CarriesOf(splitter), splitter.SortRules),
         Logistics { Kind: LogisticsKind.Merger } merger => new FlowMerger(merger.Id, CarriesOf(merger), merger.InputPriorities),

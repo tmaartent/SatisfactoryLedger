@@ -1,3 +1,4 @@
+using SatisfactoryLedger.Catalog.Contracts;
 using SatisfactoryLedger.World.Domain.VehiclePaths;
 using SatisfactoryLedger.World.Results;
 using SatisfactoryLedger.World.SaveFile;
@@ -14,9 +15,16 @@ internal static class SavedVehiclePathLayout
 
     private const int DecimalsOfAYaw = 2;
 
-    public static Wire.VehiclePathLayoutDocument From(SavedVehiclePaths saved)
+    public static HashSet<string> FuelsOf(SavedVehiclePaths saved)
     {
         ArgumentNullException.ThrowIfNull(saved);
+        return [.. saved.Vehicles.Select(vehicle => vehicle.Fuel?.Id).OfType<string>()];
+    }
+
+    public static Wire.VehiclePathLayoutDocument From(SavedVehiclePaths saved, IReadOnlyCollection<CatalogItem> items)
+    {
+        ArgumentNullException.ThrowIfNull(saved);
+        HashSet<string> fuels = FuelsOf(saved);
         return new(
             [
                 .. saved.Paths.Select(path => new Wire.VehiclePathDocument(
@@ -52,6 +60,9 @@ internal static class SavedVehiclePathLayout
             [
                 .. saved.Vehicles.Select(vehicle => new Wire.VehicleDocument(
                     vehicle.Id.Id, vehicle.Type.As<Wire.VehicleType>(), vehicle.Name, [.. vehicle.Stops.Select(stop => stop.Id)], vehicle.Error, vehicle.Fuel?.Id)),
-            ]);
+            ],
+            items.Where(item => item.EnergyMegajoules > 0 && fuels.Contains(item.Id))
+                .OrderBy(item => item.Id, StringComparer.Ordinal)
+                .ToDictionary(item => item.Id, item => item.EnergyMegajoules, StringComparer.Ordinal));
     }
 }

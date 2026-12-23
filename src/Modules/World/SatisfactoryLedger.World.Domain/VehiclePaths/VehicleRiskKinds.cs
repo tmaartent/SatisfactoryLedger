@@ -18,6 +18,23 @@ public static class VehicleRiskKinds
         ? "1 vehicle was skipped: the snapshot doesn't hold the fuel at one of its stops. Import the save again to check it."
         : $"{count} vehicles were skipped: the snapshot doesn't hold the fuel at one of their stops. Import the save again to check them.";
 
+    public static string NotCheckedWhileTheFlowIsWorkedOut => "Not checked: the flow analysis is still being worked out.";
+
+    public static string NotCheckedWithoutTheFlow(string error) => $"Not checked: the flow analysis failed. {error}";
+
+    public static string? NotCheckedWithoutTheNeedAt(IEnumerable<FuelNeed> needs)
+    {
+        string[] reasons =
+        [
+            .. needs
+                .Where(need => need.Unknown is not null)
+                .GroupBy(need => need.Unknown!.Value, need => need.Station.Name)
+                .OrderBy(stations => stations.Key)
+                .Select(stations => $"Not checked at {NamesOf([.. stations])}: {WhyTheNeedIsUnknown(stations.Key)}"),
+        ];
+        return reasons.Length > 0 ? string.Join(' ', reasons) : null;
+    }
+
     public static RiskKindRow<VehicleRiskOrder> Of(VehicleRiskKind kind) => kind switch
     {
         VehicleRiskKind.NotEnoughStations => new(
@@ -44,6 +61,12 @@ public static class VehicleRiskKinds
             "Truck Test World, B7",
             VehicleRiskOrder.StopsTheVehicle,
             WhatTheTruckTestWorldShowed),
+        VehicleRiskKind.FuelStopCantKeepUp => new(
+            "Fuel stop can't keep up",
+            "The vehicles that refuel at this truck station need more fuel a minute than its belts could bring, so its fuel slot runs empty and in the end they do too. A vehicle's need is split evenly over the stops that can refuel it.",
+            "Truck Test World, F1: 5 MJ for each metre of a route's virtual length",
+            VehicleRiskOrder.StopsLaterOrCanLock,
+            WhatTheTruckTestWorldShowed),
         VehicleRiskKind.WaitCycleAtIntersections => new(
             "Wait cycle at intersections",
             "\"Vehicle has spent too long waiting for a junction\": vehicles stand at stops that lie in an intersection, and each needs the intersection the next one stands in, back to the first. Once they all stand there, none can leave.",
@@ -58,4 +81,26 @@ public static class VehicleRiskKinds
             WhatTheTruckTestWorldShowed),
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A vehicle risk kind without its row."),
     };
+
+    private static string WhyTheNeedIsUnknown(FuelNeedUnknown why) => why switch
+    {
+        FuelNeedUnknown.NoStationFuel => "the snapshot doesn't hold the fuel at one of the stops of a vehicle that stops there. Import the save again to check it.",
+        FuelNeedUnknown.NoTwoDocks => "a vehicle that stops there hasn't docked twice at any of its stops yet, so its round trip isn't known.",
+        FuelNeedUnknown.NoPredictedRoute => "a vehicle that stops there has a leg that can't be predicted.",
+        FuelNeedUnknown.NoFuelEnergy => "the snapshot doesn't hold the energy of the fuel of a vehicle that stops there. Import the game file and then the save again to check it.",
+        FuelNeedUnknown.DifferentFuels => "its fuel slot and the vehicles that stop there don't all hold the same fuel.",
+        _ => throw new ArgumentOutOfRangeException(nameof(why), why, "A reason without its text."),
+    };
+
+    private static string NamesOf(string[] stations)
+    {
+        int nameless = stations.Count(string.IsNullOrWhiteSpace);
+        string[] unnamed = nameless switch
+        {
+            0 => [],
+            1 => ["a truck station without a name"],
+            _ => [$"{nameless} truck stations without a name"],
+        };
+        return string.Join(", ", stations.Where(name => !string.IsNullOrWhiteSpace(name)).Order(StringComparer.Ordinal).Concat(unnamed));
+    }
 }

@@ -23,7 +23,7 @@ public class FlowNetworkDocumentTests
         [
             new FlowProvider(Id("miner"), Ore, 60),
             new FlowProvider(Id("pump"), Water, 120),
-            new FlowUnknownSource(Id("station"), new Dictionary<ItemId, double> { [Ore] = 1800 }, Carries.Solids, new HashSet<ItemId> { Fuel }, 1.5, Cargo: new HashSet<ItemId> { Ore }),
+            new FlowUnknownSource(Id("station"), new Dictionary<ItemId, double> { [Ore] = 1800 }, Carries.Solids, new HashSet<ItemId> { Fuel }, 1.5, Cargo: new HashSet<ItemId> { Ore }) { FuelBelt = Id("ore") },
             new FlowConduit(Id("ore"), 60, Carries.Solids),
             new FlowConduit(Id("container"), double.PositiveInfinity, Carries.Solids),
             new FlowConduit(Id("water"), 300, Carries.Fluids),
@@ -31,7 +31,7 @@ public class FlowNetworkDocumentTests
             new FlowSplitter(Id("split"), Carries.Solids, [new SortRule(0, SortRuleKind.Any), new SortRule(1, SortRuleKind.Overflow)]),
             new FlowMachine(Id("smelter"), new Dictionary<ItemId, double> { [Ore] = 30 }, new Dictionary<ItemId, double> { [Ingot] = 30 },
                 Leaving: new HashSet<ItemId> { Ingot }),
-            new FlowSink(Id("sink"), new HashSet<ItemId> { Fuel }, BurnRate: 2.25),
+            new FlowSink(Id("sink"), new HashSet<ItemId> { Fuel }, BurnRate: 2.25) { FuelBelt = Id("water") },
             new FlowSink(Id("overflow"), Inventory: Domain.Inventory.OfSlots(48, new Dictionary<ItemId, decimal> { [Ingot] = 150 }, new Dictionary<ItemId, int> { [Ingot] = 100 }) with
             {
                 Arriving = new Dictionary<ItemId, double> { [Ingot] = 12.5 },
@@ -88,6 +88,7 @@ public class FlowNetworkDocumentTests
         Assert.Equal(SortRuleKind.Overflow, Assert.IsType<FlowSplitter>(Node("split")).Rules![1].Kind);
         var station = Assert.IsType<FlowUnknownSource>(Node("station"));
         Assert.Equal((1800.0, true), (station.Stock[Ore], station.Burns!.Contains(Fuel)));
+        Assert.Equal((Id("ore"), Id("water")), (station.FuelBelt, Assert.IsType<FlowSink>(Node("sink")).FuelBelt));
         Assert.Equal([Water], network.Fluids);
     }
 

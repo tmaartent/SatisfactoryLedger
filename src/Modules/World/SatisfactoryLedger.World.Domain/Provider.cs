@@ -19,6 +19,8 @@ public sealed class Provider(
 
     public Inventory? Inventory { get; init; }
 
+    public BuildableId? FuelBelt { get; init; }
+
     public bool IsStation { get; init; }
 
     public override IReadOnlyDictionary<ItemId, Rate> Demand { get; } = Burning(burns ?? NoItems, fuelBurn);

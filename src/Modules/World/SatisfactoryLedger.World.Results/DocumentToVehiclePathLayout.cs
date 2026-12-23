@@ -49,6 +49,9 @@ public static class DocumentToVehiclePathLayout
                 Error = vehicle.Error,
                 Fuel = vehicle.Fuel is { } fuel ? ItemId.Of(fuel) : null,
             }),
-        ]);
+        ])
+        {
+            FuelMegajoules = (document.FuelMegajoules ?? new Dictionary<string, decimal>()).ToDictionary(fuel => ItemId.Of(fuel.Key), fuel => fuel.Value),
+        };
     }
 }

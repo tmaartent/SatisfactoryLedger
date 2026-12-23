@@ -55,6 +55,17 @@ public sealed class CatalogQueriesTests(LedgerApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_fuel_has_the_energy_it_gives_when_burnt()
+    {
+        await using AsyncServiceScope scope = api.Services.CreateAsyncScope();
+        var catalog = scope.ServiceProvider.GetRequiredService<Contracts.ICatalogQueries>();
+
+        Contracts.CatalogItem coal = Assert.Single(await catalog.GetItemsAsync(["Desc_Coal_C"], TestContext.Current.CancellationToken));
+
+        Assert.Equal(300, coal.EnergyMegajoules);
+    }
+
+    [Fact]
     public async Task An_item_says_whether_it_is_a_fluid()
     {
         await using AsyncServiceScope scope = api.Services.CreateAsyncScope();

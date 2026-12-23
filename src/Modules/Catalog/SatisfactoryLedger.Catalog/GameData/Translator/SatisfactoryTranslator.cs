@@ -25,7 +25,8 @@ internal class SatisfactoryTranslator
                     dto is ResourceItemGroupDto,
                     StackSizeOf(itemDto.StackSize),
                     itemDto.IsFluid ? ColourOf(itemDto.FluidColor) : null,
-                    itemDto.Form == "RF_GAS"
+                    itemDto.Form == "RF_GAS",
+                    EnergyOf(itemDto)
                 );
             })
         ));
@@ -159,18 +160,13 @@ internal class SatisfactoryTranslator
                 ParseGameDecimal(dto.SupplementalToPowerRatio),
                 [
                     .. dto.Fuels
-                        .Where(fuel => items.TryGetValue(fuel.FuelClass, out ItemDto? item) && ParseGameDecimal(item.EnergyValue) > 0)
-                        .Select(fuel =>
-                        {
-                            ItemDto item = items[fuel.FuelClass];
-                            decimal energy = ParseGameDecimal(item.EnergyValue) * (item.IsFluid ? 1000 : 1);
-                            return new GeneratorFuel(
-                                ItemId.Of(fuel.FuelClass),
-                                energy,
-                                ItemOrNone(fuel.SupplementalResourceClass),
-                                ItemOrNone(fuel.Byproduct),
-                                string.IsNullOrWhiteSpace(fuel.ByproductAmount) ? 0 : ParseGameDecimal(fuel.ByproductAmount));
-                        })
+                        .Where(fuel => items.TryGetValue(fuel.FuelClass, out ItemDto? item) && EnergyOf(item) > 0)
+                        .Select(fuel => new GeneratorFuel(
+                            ItemId.Of(fuel.FuelClass),
+                            EnergyOf(items[fuel.FuelClass]),
+                            ItemOrNone(fuel.SupplementalResourceClass),
+                            ItemOrNone(fuel.Byproduct),
+                            string.IsNullOrWhiteSpace(fuel.ByproductAmount) ? 0 : ParseGameDecimal(fuel.ByproductAmount)))
                 ]))
         ];
     }
@@ -181,9 +177,9 @@ internal class SatisfactoryTranslator
         [
             .. dataList.OfType<ItemGroupDto>().SelectMany(dto => dto.Items)
                 .DistinctBy(item => item.ClassName, StringComparer.Ordinal)
-                .Where(item => !item.IsFluid && ParseGameDecimal(item.EnergyValue) > 0)
+                .Where(item => !item.IsFluid && EnergyOf(item) > 0)
                 .OrderBy(item => item.ClassName, StringComparer.Ordinal)
-                .Select(item => new DroneFuel(ItemId.Of(item.ClassName), ParseGameDecimal(item.EnergyValue)))
+                .Select(item => new DroneFuel(ItemId.Of(item.ClassName), EnergyOf(item)))
         ];
 
         return
@@ -207,6 +203,9 @@ internal class SatisfactoryTranslator
                 .Select(dto => Pump.Create(PumpId.Of(dto.ClassName), dto.DisplayName, ParseGameDecimal(dto.DesignPressure)))
         ];
     }
+
+    private static decimal EnergyOf(ItemDto item) =>
+        ParseGameDecimal(item.EnergyValue) * (item.IsFluid ? 1000 : 1);
 
     private static int StackSizeOf(string stackSize) => stackSize switch
     {

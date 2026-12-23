@@ -40,6 +40,8 @@ internal static class TestWorldSnapshot
             new("Desc_LiquidOil_C", "Crude Oil", true),
             new("Desc_LiquidTurboFuel_C", "Turbofuel", true),
             new("Desc_NitrogenGas_C", "Nitrogen Gas", true, IsGas: true),
+            new("Desc_Coal_C", "Coal", false, EnergyMegajoules: 300), new("Desc_CompactedCoal_C", "Compacted Coal", false, EnergyMegajoules: 630),
+            new("Desc_PackagedIonizedFuel_C", "Packaged Ionized Fuel", false, EnergyMegajoules: 10_000),
         ],
         [
             new("Build_SmelterMk1_C", -250, -500, 250, 500, []), new("Build_ConstructorMk1_C", -400, -500, 400, 500, [ConstructorVolume]),
