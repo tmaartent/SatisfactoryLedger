@@ -292,61 +292,6 @@
     }
   }
 
-  .vehicle-marker {
-    position: absolute;
-    width: var(--vehicle-size);
-    height: var(--vehicle-size);
-    padding: 0;
-    border: 0;
-    background: none;
-    cursor: pointer;
-    transform: translate(-50%, -50%);
-
-    svg {
-      display: block;
-      overflow: visible;
-    }
-
-    path {
-      fill: var(--vehicle);
-      stroke: #111;
-      stroke-width: 1.5;
-      stroke-linejoin: round;
-    }
-
-    &.docked {
-      transform: translate(calc(-100% - 9px), -50%);
-    }
-
-    &.faded {
-      opacity: 0.4;
-    }
-
-    &.chosen {
-      width: calc(var(--vehicle-size) + 6px);
-      height: calc(var(--vehicle-size) + 6px);
-
-      svg {
-        filter: drop-shadow(0 0 1px #ffeb3b) drop-shadow(0 0 2px #ffeb3b)
-          drop-shadow(0 0 3px #ffeb3b);
-      }
-    }
-
-    &.with-error::after {
-      content: '';
-      position: absolute;
-      top: 0;
-      right: 0;
-      box-sizing: border-box;
-      width: max(6px, 40%);
-      height: max(6px, 40%);
-      transform: translate(50%, -50%);
-      border: 1px solid #fff;
-      border-radius: 50%;
-      background: #e53935;
-    }
-  }
-
   .leaflet-popup-content a.see-in-3d {
     display: block;
     margin-top: 6px;

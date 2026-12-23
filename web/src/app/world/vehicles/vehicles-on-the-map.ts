@@ -7,7 +7,12 @@ import { FitVisible } from '../route-on-the-map';
 import { PathDesignChoice, pathDesignChoice, PathDesignTabKey } from './path-design-choice';
 import { VehicleChoice, vehicleChoice, VehiclesTabKey } from './vehicle-choice';
 import { VehicleMarkers, vehiclesWhereTheyStood } from './vehicle-markers';
-import { VehiclePathLayer } from './vehicle-path-layer';
+import { vehiclePathFacts } from './vehicle-path-facts';
+import { ClickedPath, VehiclePathLayer } from './vehicle-path-layer';
+import { PathInThePopup, VehiclePathPopup } from './vehicle-path-popup';
+
+const sameContent = (before: unknown, now: unknown): boolean =>
+  JSON.stringify(before) === JSON.stringify(now);
 
 export type VehicleShapes = Pick<
   WorldMapResponse,
@@ -37,7 +42,8 @@ export function vehiclesOnTheMap(
   const stations = computed(() => shapes()?.truckStations ?? []);
   const looks = computed(() => pathLooks(paths(), stations()));
   const shown = signal(true);
-  const layer = new VehiclePathLayer(itemName);
+  const clickedPath = signal<ClickedPath | null>(null);
+  const layer = new VehiclePathLayer(itemName, (clicked) => clickedPath.set(clicked));
   const choice = vehicleChoice({ snapshot, stations, itemName });
   const design = pathDesignChoice({ snapshot });
   const showsDesign = computed(() => openTab() === PathDesignTabKey);
@@ -58,10 +64,28 @@ export function vehiclesOnTheMap(
     const bounds = layer.highlight(paths(), place ?? null);
     if (bounds) fitVisible(bounds, 48, 1);
   };
-  const markers = new VehicleMarkers((vehicle) => {
+  const select = (vehicle: string) => {
     choice.select(vehicle);
     vehicleClicked();
-  });
+  };
+  const popup = new VehiclePathPopup(
+    (vehicle) => {
+      clickedPath.set(null);
+      select(vehicle);
+    },
+    () => clickedPath.set(null),
+  );
+  const inThePopup = computed<PathInThePopup | null>(
+    () => {
+      const clicked = clickedPath();
+      const path = shown() && paths().find(({ id }) => id === clicked?.id);
+      return clicked && path
+        ? { at: clicked.at, facts: vehiclePathFacts(path), vehicles: choice.vehiclesOver(path.id) }
+        : null;
+    },
+    { equal: sameContent },
+  );
+  const markers = new VehicleMarkers(select);
   const standing = computed(
     () => {
       const listing = choice.listing();
@@ -69,11 +93,12 @@ export function vehiclesOnTheMap(
         ? vehiclesWhereTheyStood(shapes()?.vehicles ?? [], stations(), listing.vehicles)
         : [];
     },
-    { equal: (before, now) => JSON.stringify(before) === JSON.stringify(now) },
+    { equal: sameContent },
   );
   const drawVehicles = () => markers.draw(standing());
   effect(draw);
   effect(drawVehicles);
+  effect(() => popup.draw(inThePopup()));
   effect(() => markers.standOut(choice.details()?.id ?? null));
   effect(drawRisks);
   effect(highlight);
@@ -97,6 +122,7 @@ export function vehiclesOnTheMap(
     design,
     attach: (map) => {
       markers.attach(map, layer.attach(map));
+      popup.attach(map);
       untracked(() => {
         draw();
         drawVehicles();

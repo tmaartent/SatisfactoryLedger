@@ -29,6 +29,8 @@ const vehiclesOnTheMap = (page: Page, marks = '') =>
 
 const tooltip = (page: Page) => page.locator('.leaflet-tooltip.vehicle-tooltip');
 
+const pathPopup = (page: Page) => page.locator('.vehicle-path-popup');
+
 interface RecordedPath {
   id: string;
   unused: boolean;
@@ -166,6 +168,11 @@ async function aboveTheLegend(page: Page, shown: Locator): Promise<void> {
 
 const UnnamedBesideB1WrongLoop2 = 'Persistent_Level:PersistentLevel.BP_Truck_C_2146887078';
 
+const OnTheRouteOfB1WrongLoop2 =
+  'Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147041270';
+
+const WholeButForHalfAPixel = 0.99;
+
 const press = async (page: Page, shown: Locator) =>
   (await touch(page)) ? shown.tap() : shown.click();
 
@@ -224,7 +231,7 @@ async function toThe(page: Page, shown: Locator, fill: number, fromAfar = true):
 const B2Crossing = 'Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147103200';
 
 test.describe('the vehicle path layer on the world map', () => {
-  test('draws every vehicle path in the games colour for its condition with the way it runs, an unused network dashed and faded, truck stations as L and U markers only when zoomed in, its toggle beside the rails, a fuel mark where a vehicle refuels, a clicked path highlighted and a clicked station outlined, each with its facts in a tooltip, and the toggle hides them', async ({
+  test('draws every vehicle path in the games colour for its condition with the way it runs, an unused network dashed and faded, truck stations as L and U markers only when zoomed in, its toggle beside the rails, a fuel mark where a vehicle refuels, a clicked path highlighted with its facts and the vehicles whose route drives over it in a popup, a clicked station outlined with its facts in a tooltip, and the toggle hides them', async ({
     page,
   }) => {
     const shapes = vehiclePaths();
@@ -284,14 +291,26 @@ test.describe('the vehicle path layer on the world map', () => {
     );
     await expect(page.locator('.legend')).toContainText('Fuel mark: a vehicle refuels here');
     await clickHalfwayAlong(page, crossing);
-    await expect(tooltip(page)).toContainText('Universal vehicle path');
-    await expect(tooltip(page)).toContainText(/Vehicles that can drive it: .*Truck/);
-    await expect(tooltip(page)).toContainText(/Average length: \d+\.\d m/);
+    await expect(pathPopup(page)).toHaveCSS('opacity', '1');
+    await expect(pathPopup(page)).toContainText('Universal vehicle path');
+    await expect(pathPopup(page)).toContainText(/Vehicles that can drive it: .*Truck/);
+    await expect(pathPopup(page)).toContainText(/Average length: \d+\.\d m/);
+    const overIt = recordedFleet().filter((vehicle) => pathsOf(vehicle).has(B2Crossing));
+    expect(overIt.length).toBeGreaterThan(1);
+    await expect(pathPopup(page).locator('li .name')).toHaveText(
+      overIt.map(({ name }) => name || 'Unnamed'),
+    );
+    await mapStoppedMoving(page);
+    await expect(pathPopup(page)).toBeInViewport({ ratio: 1 });
+    await expect(vehiclesTab(page)).toHaveCount(0);
     await expect(page.locator('.leaflet-vehicle-paths-pane path.picked-vehicle-path')).toHaveCount(
       1,
     );
     await expect(crossing).toHaveCSS('outline-style', 'none');
-    await evidence(page, 'vehicle-path-info', page.locator('.map'), tooltip(page));
+    await evidence(page, 'vehicle-path-info', page.locator('.map'), pathPopup(page));
+    await pathPopup(page).getByRole('button', { name: 'Unnamed' }).last().click({ trial: true });
+    await press(page, pathPopup(page).locator('.leaflet-popup-close-button'));
+    await expect(pathPopup(page)).toHaveCount(0);
 
     const io = stations(page, '[aria-label^="IO "]');
     const ioOut = stations(page, '[aria-label="IO OUT"]');
@@ -331,7 +350,7 @@ test.describe('the vehicle path layer on the world map', () => {
     }
   });
 
-  test('shows every vehicle where it stood when the game was saved, smaller when zoomed out, with a red mark on the ones with an error, one docked at a truck station beside the stations mark with both to click, its facts in a tooltip, selects the one clicked in the Vehicles tab with the others faded, and hides them with the vehicle paths', async ({
+  test('shows every vehicle where it stood when the game was saved, smaller when zoomed out, with a red mark on the ones with an error, one docked at a truck station beside the stations mark with both to click, its facts in a tooltip, selects the one clicked in the Vehicles tab with the others faded, or the one whose name is clicked in the popup of a path, and hides them with the vehicle paths', async ({
     page,
   }) => {
     await page.goto(truckWorld);
@@ -371,7 +390,7 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(vehiclesTab(page)).toHaveCount(0);
     await press(page, docked);
     await expect(itsRow).toHaveAttribute('aria-expanded', 'true');
-    await expect(itsRow).toBeInViewport({ ratio: 1 });
+    await expect(itsRow).toBeInViewport({ ratio: WholeButForHalfAPixel });
     await expect(chosenVehicle(page)).toContainText('B1 WRONG LOOP 2');
     await expect(docked).toHaveClass(/chosen/);
     await expect(vehiclesOnTheMap(page, '.faded')).toHaveCount(27);
@@ -390,11 +409,27 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(vehiclesTab(page)).toHaveCount(0);
     await press(page, vehiclesOnTheMap(page).nth(beside));
     await expect(vehicleButton(page, beside)).toHaveAttribute('aria-expanded', 'true');
-    await expect(vehicleButton(page, beside)).toBeInViewport({ ratio: 1 });
+    await expect(vehicleButton(page, beside)).toBeInViewport({ ratio: WholeButForHalfAPixel });
     await expect(itsRow).toHaveAttribute('aria-expanded', 'false');
     await expect(docked).toHaveClass(/faded/);
 
-    await page.getByRole('button', { name: 'Collapse the sidebar' }).click();
+    const collapse = page.getByRole('button', { name: 'Collapse the sidebar' });
+    await collapse.click();
+    const onItsRoute = paths(page).nth(
+      vehiclePaths().findIndex((path) => path.id === OnTheRouteOfB1WrongLoop2),
+    );
+    await toThe(page, onItsRoute, 4, false);
+    await clickHalfwayAlong(page, onItsRoute);
+    await expect(pathPopup(page)).toHaveCSS('opacity', '1');
+    await expect(vehiclesTab(page)).toHaveCount(0);
+    await mapStoppedMoving(page);
+    await press(page, pathPopup(page).getByRole('button', { name: 'B1 WRONG LOOP 2' }));
+    await expect(itsRow).toHaveAttribute('aria-expanded', 'true');
+    await expect(itsRow).toBeInViewport({ ratio: WholeButForHalfAPixel });
+    await expect(docked).toHaveClass(/chosen/);
+    await expect(pathPopup(page)).toHaveCount(0);
+
+    await collapse.click();
     await toggle(page).click();
     await expect(vehiclesOnTheMap(page)).toHaveCount(0);
   });

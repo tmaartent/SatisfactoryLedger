@@ -321,7 +321,7 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
     );
   });
 
-  it('highlights a clicked path beneath the paths, and keeps its tooltip open', () => {
+  it('highlights a clicked path beneath the paths, its tooltip making way for the popup', () => {
     const { map, drawn } = onAMap();
     const legacy = drawn('path.vehicle-path.legacy')[0];
     tooltipOver(map, legacy);
@@ -333,7 +333,30 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
     expect(highlight[0].getAttribute('stroke')).toBe('#ffffff');
     expect(highlight[0].getAttribute('d')).toBe(legacy.getAttribute('d'));
     expect(highlight[0].previousElementSibling).toBeNull();
-    expect(map.getContainer().querySelectorAll('.leaflet-tooltip')).toHaveLength(1);
+    expect(map.getContainer().querySelectorAll('.leaflet-tooltip')).toHaveLength(0);
+  });
+
+  it('highlights a path tapped beside its thin line', () => {
+    const { drawn } = onAMap();
+    const line = drawn('path.vehicle-path')[2].getAttribute('d');
+
+    click(drawn('path.vehicle-path-touch')[2]);
+
+    expect(drawn('path.picked-vehicle-path')[0].getAttribute('d')).toBe(line);
+  });
+
+  it('draws the touch targets beneath every line, so that a tap on a line is for that line', () => {
+    const { drawn } = onAMap();
+
+    const targets = [...drawn('path.vehicle-path-touch')];
+    const firstLine = drawn('path.vehicle-path-casing')[0];
+
+    expect(targets).toHaveLength(4);
+    expect(
+      targets.every(
+        (target) => target.compareDocumentPosition(firstLine) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ),
+    ).toBe(true);
   });
 
   it('keeps a clicked path highlighted when the layer is drawn again', () => {
@@ -802,6 +825,157 @@ const runs: VehiclesResponse = {
   holdsVehiclePaths: true,
   vehicles: [aRun, aBrokenRun],
 };
+
+describe('vehiclesOnTheMap: the vehicles of a clicked path', () => {
+  function clickingPaths(
+    fleet: VehiclesResponse | Promise<VehiclesResponse> | (() => Promise<VehiclesResponse>) = runs,
+  ) {
+    const page = onAMap(aRoad, itsStations, fleet);
+    const clickPath = (marks: string) => {
+      click(page.drawn(`path.vehicle-path${marks}`)[0]);
+      TestBed.tick();
+    };
+    const popup = () => page.element.querySelector('.leaflet-popup-content');
+    const names = () => [...(popup()?.querySelectorAll('button') ?? [])];
+    return { ...page, clickPath, popup, names };
+  }
+
+  async function clickedPath(
+    marks: string,
+    fleet: VehiclesResponse | (() => Promise<VehiclesResponse>) = runs,
+  ) {
+    const page = clickingPaths(fleet);
+    await page.settled();
+    page.clickPath(marks);
+    return page;
+  }
+
+  it('lists every vehicle whose route drives over it, with its name, type and colour', async () => {
+    const { names } = await clickedPath('.connected');
+
+    expect(
+      names().map((button) => [
+        button.querySelector('.name')?.textContent,
+        button.querySelector('.kind')?.textContent,
+        button.querySelector<HTMLElement>('.swatch')?.style.getPropertyValue('--vehicle'),
+      ]),
+    ).toEqual([
+      ['f1', 'Truck', '#26c6da'],
+      ['v1', 'Fluid truck', expect.stringMatching(/^#/)],
+    ]);
+  });
+
+  it('tells the facts of the paths tooltip above the vehicles', async () => {
+    const { popup } = await clickedPath('.legacy');
+
+    expect(popup()?.textContent).toContain('Universal vehicle path');
+    expect(popup()?.textContent).toContain('Average length: 40.0 m');
+  });
+
+  it('says so when no vehicles route drives over the path', async () => {
+    const { popup, names } = await clickedPath('.legacy');
+
+    expect(popup()?.textContent).toContain("No vehicle's route drives here");
+    expect(names()).toEqual([]);
+  });
+
+  it("doesn't claim that no route drives there while the vehicles are pending, and lists them once known", async () => {
+    let answer: (fleet: VehiclesResponse) => void = () => undefined;
+    const { clickPath, popup, names, settled } = clickingPaths(
+      new Promise((resolve) => (answer = resolve)),
+    );
+
+    clickPath('.connected');
+    expect(popup()?.textContent).toContain("Which vehicles drive here isn't known");
+    expect(popup()?.textContent).not.toContain("No vehicle's route drives here");
+
+    answer(runs);
+    await settled();
+    expect(names()).toHaveLength(2);
+  });
+
+  it("doesn't claim that no route drives there when asking for the vehicles failed", async () => {
+    const { popup } = await clickedPath('.legacy', async () => {
+      throw new HttpErrorResponse({ status: 500 });
+    });
+
+    expect(popup()?.textContent).toContain("Which vehicles drive here isn't known");
+    expect(popup()?.textContent).not.toContain("No vehicle's route drives here");
+  });
+
+  it('selects no vehicle and opens no tab for a clicked path', async () => {
+    const { onTheMap, openTab } = await clickedPath('.connected');
+
+    expect(onTheMap.choice.chosen()).toBeNull();
+    expect(openTab()).toBe('path-design');
+  });
+
+  it('selects the vehicle whose name is clicked in the Vehicles tab, and closes the popup over its route', async () => {
+    const { onTheMap, openTab, names, popup } = await clickedPath('.connected');
+
+    names()[1].click();
+    TestBed.tick();
+
+    expect(onTheMap.choice.selectedOutside()).toEqual({ vehicle: 'id of v1' });
+    expect(openTab()).toBe('vehicles');
+    expect(popup()).toBeNull();
+  });
+
+  it('goes to the path clicked next', async () => {
+    const { clickPath, element, names } = await clickedPath('.connected');
+
+    clickPath('.intersecting');
+
+    expect(element.querySelectorAll('.leaflet-popup')).toHaveLength(1);
+    expect(names().map((button) => button.querySelector('.name')?.textContent)).toEqual(['f1']);
+  });
+
+  it('stays open when the same place on the path is clicked again', async () => {
+    const { clickPath, drawn, popup } = await clickedPath('.connected');
+
+    click(drawn('path.vehicle-path.connected')[0]);
+    clickPath('.connected');
+
+    expect(popup()).not.toBeNull();
+  });
+
+  it('opens again on a path whose popup was closed', async () => {
+    const { clickPath, map, popup } = await clickedPath('.connected');
+
+    map.closePopup();
+    TestBed.tick();
+    expect(popup()).toBeNull();
+
+    clickPath('.connected');
+    expect(popup()).not.toBeNull();
+  });
+
+  it('closes when a truck station is clicked', async () => {
+    const { drawn, popup } = await clickedPath('.connected');
+
+    click(drawn('.truck-station')[0]);
+    TestBed.tick();
+
+    expect(popup()).toBeNull();
+  });
+
+  it('closes when the vehicle paths are hidden', async () => {
+    const { onTheMap, popup } = await clickedPath('.connected');
+
+    onTheMap.shown.set(false);
+    TestBed.tick();
+    expect(popup()).toBeNull();
+  });
+
+  it('stays open when the map is drawn again', async () => {
+    const { onTheMap, names } = await clickedPath('.connected');
+
+    onTheMap.choice.chosen.set('id of f1');
+    TestBed.tick();
+
+    expect(names()).toHaveLength(2);
+  });
+});
 
 describe('vehiclesOnTheMap: choosing a vehicle', () => {
   it('outlines the chosen vehicles route in its colour and fades the other paths', async () => {
