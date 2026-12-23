@@ -1,3 +1,5 @@
+using SatisfactoryLedger.World.Domain.Rails;
+
 namespace SatisfactoryLedger.World.Domain.VehiclePaths;
 
 public sealed class VehiclePathLayout
@@ -25,6 +27,11 @@ public sealed class VehiclePathLayout
         IntersectionGroups = IntersectionGroupsOf(paths);
         pathEndsAt = paths.SelectMany(path => new[] { path.Start, path.End }).CountBy(node => node).ToDictionary();
         inIntersections = [.. IntersectionGroups.SelectMany(group => group.Paths)];
+        NodePlaces = paths
+            .Where(path => path.Curve.Count > 0)
+            .SelectMany(path => new[] { (Node: path.Start, path.Curve[0].Location), (Node: path.End, path.Curve[^1].Location) })
+            .DistinctBy(end => end.Node)
+            .ToDictionary(end => end.Node, end => end.Location);
     }
 
     public IReadOnlyCollection<VehiclePath> Paths { get; }
@@ -36,6 +43,8 @@ public sealed class VehiclePathLayout
     public IReadOnlyList<VehiclePathNetwork> Networks { get; }
 
     public IReadOnlyList<IntersectionGroup> IntersectionGroups { get; }
+
+    public IReadOnlyDictionary<BuildableId, PointInMetres> NodePlaces { get; }
 
     public bool IsUnused(VehiclePathNetwork network)
     {
