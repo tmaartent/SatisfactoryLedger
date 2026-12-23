@@ -20,7 +20,8 @@ public static class DocumentToVehiclePathLayout
                 [.. path.Verdicts.Select(verdict => new PathVerdict(verdict.For.As<VehicleType>(), verdict.Verdict, verdict.VirtualLengthMetres))],
                 [.. path.Overlaps.Select(overlap => new BlockOverlap(overlap.Block, new PathBlock(BuildableId.Of(overlap.With), overlap.WithBlock)))],
                 path.Legacy,
-                [.. path.Curve.Select(DocumentToLayout.CurvePointOf)])),
+                [.. path.Curve.Select(DocumentToLayout.CurvePointOf)],
+                path.BlockCount)),
         ],
         [
             .. document.Stations.Select(station => new TruckStation(

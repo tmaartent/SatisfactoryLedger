@@ -14,7 +14,7 @@
           (pointercancel)="letGo($event)"
         ></div>
         <header>
-          <mat-icon class="tab-icon">{{ open.icon }}</mat-icon>
+          <mat-icon class="tab-icon"><app-tab-icon [name]="open.icon" /></mat-icon>
           <h2>{{ open.label }}</h2>
           <button
             mat-icon-button
@@ -40,7 +40,7 @@
           [title]="tab.label"
           (click)="tabs.toggle(tab.key)"
         >
-          <mat-icon>{{ tab.icon }}</mat-icon>
+          <mat-icon><app-tab-icon [name]="tab.icon" /></mat-icon>
         </button>
       }
     </nav>

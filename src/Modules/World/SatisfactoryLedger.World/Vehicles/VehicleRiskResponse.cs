@@ -11,4 +11,7 @@ internal sealed record VehicleRiskResponse(
     VehicleStopResponse? Stop,
     DesignRiskPosition? Position,
     IReadOnlyList<DesignRiskNumber> Numbers,
-    bool? FluidStation);
+    bool? FluidStation,
+    IReadOnlyList<VehicleWaitResponse> Waits,
+    IReadOnlyList<string> Docking,
+    IReadOnlyList<string> HeldUp);

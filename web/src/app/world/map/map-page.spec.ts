@@ -135,6 +135,7 @@ const railDesignRisks: RailDesignRisksResponse = {
       sourceUrl: 'https://satisfactory.wiki.gg/wiki/Buffer_Stop',
       order: 'stopsTrains',
       count: 1,
+      notCheckedBecause: null,
     },
   ],
   notCheckedBecause: null,
@@ -423,7 +424,7 @@ async function render(
     [getDesignRisks, designRisks],
     [getRails, rails],
     [getRailDesignRisks, railDesignRisks],
-    [getVehicles, { holdsVehiclePaths: true, vehicles: [] }],
+    [getVehicles, { holdsVehiclePaths: true, vehicles: [], vehicleRiskKinds: [] }],
   ]);
   const api = {
     invoke: vi.fn((fn: unknown) =>

@@ -12,11 +12,20 @@ export interface ListedVehicle {
   readonly riskCount: number;
 }
 
+export interface KindNotChecked {
+  readonly title: string;
+  readonly reason: string;
+}
+
 export type VehicleListing =
   | { readonly state: 'pending' }
   | { readonly state: 'failed'; readonly reason: string }
   | { readonly state: 'notRead'; readonly risksNotChecked: string | null }
-  | { readonly state: 'ready'; readonly vehicles: readonly ListedVehicle[] };
+  | {
+      readonly state: 'ready';
+      readonly vehicles: readonly ListedVehicle[];
+      readonly kindsNotChecked: readonly KindNotChecked[];
+    };
 
 export function vehicleListing(
   answer: VehiclesResponse | undefined,
@@ -38,5 +47,8 @@ export function vehicleListing(
       error: vehicle.error,
       riskCount: vehicle.riskCount,
     })),
+    kindsNotChecked: answer.vehicleRiskKinds.flatMap(({ title, notCheckedBecause: reason }) =>
+      reason === null ? [] : [{ title, reason }],
+    ),
   };
 }

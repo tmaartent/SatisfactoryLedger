@@ -90,7 +90,8 @@ internal static class VehiclePathsFromSave
         [
             .. (CurveOf(actor, "mSplinePoints") ?? []).Select(point => new CurvePoint(
                 Metres(point.Location), Metres(point.ArriveTangent), Metres(point.LeaveTangent))),
-        ]);
+        ],
+        StructsIn(actor.Properties, "mPathBlocks").Count());
 
     private static List<PathVerdict> VerdictsOf(ActorObject path) =>
     [

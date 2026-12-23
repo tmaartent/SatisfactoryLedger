@@ -6,7 +6,13 @@ public static class VehicleRiskKinds
 {
     private static readonly Uri WhatTheTruckTestWorldShowed = new("https://github.com/tmaartent/SatisfactoryLedger/issues/383");
 
+    public static string NotCheckedWithoutPathBlocks => "The snapshot doesn't hold the blocks of its vehicle paths: import the save again to check this.";
+
     public static RiskKindRanking<VehicleRiskKind, VehicleRiskOrder> Ranking { get; } = new(Of);
+
+    public static string SkippedLegacyPaths(int count) => count == 1
+        ? "1 legacy path on the vehicles' routes was skipped: the game doesn't work out its intersections."
+        : $"{count} legacy paths on the vehicles' routes were skipped: the game doesn't work out their intersections.";
 
     public static RiskKindRow<VehicleRiskOrder> Of(VehicleRiskKind kind) => kind switch
     {
@@ -27,6 +33,18 @@ public static class VehicleRiskKinds
             "A fluid truck at a solid truck station, or a solid vehicle at a fluid one: it docks and nothing is moved, and the game shows no error.",
             "Truck Test World, B7",
             VehicleRiskOrder.StopsTheVehicle,
+            WhatTheTruckTestWorldShowed),
+        VehicleRiskKind.WaitCycleAtIntersections => new(
+            "Wait cycle at intersections",
+            "\"Vehicle has spent too long waiting for a junction\": vehicles stand at stops that lie in an intersection, and each needs the intersection the next one stands in, back to the first. Once they all stand there, none can leave.",
+            "The game's vehicle error (Truck Test World, B1)",
+            VehicleRiskOrder.StopsLaterOrCanLock,
+            WhatTheTruckTestWorldShowed),
+        VehicleRiskKind.StationOnThroughPath => new(
+            "Station on a through path",
+            "Other vehicles drive over this truck station's docking node without stopping: they wait behind each vehicle that docks there, 10 s a dock.",
+            "Truck Test World, B3",
+            VehicleRiskOrder.Delays,
             WhatTheTruckTestWorldShowed),
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A vehicle risk kind without its row."),
     };

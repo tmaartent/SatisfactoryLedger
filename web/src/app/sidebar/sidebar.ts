@@ -5,10 +5,11 @@ import { MatIconModule } from '@angular/material/icon';
 
 import { afterSwipe } from './sheet';
 import { SidebarTabs } from './sidebar-tabs';
+import { TabIcon } from './tab-icon';
 
 @Component({
   selector: 'app-sidebar',
-  imports: [NgTemplateOutlet, MatButtonModule, MatIconModule],
+  imports: [NgTemplateOutlet, MatButtonModule, MatIconModule, TabIcon],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.scss',
   host: { '[class.closed]': 'tabs.collapsed()' },

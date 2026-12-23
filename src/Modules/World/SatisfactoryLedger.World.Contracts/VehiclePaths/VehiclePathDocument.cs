@@ -10,4 +10,5 @@ public sealed record VehiclePathDocument(
     IReadOnlyList<PathVerdictDocument> Verdicts,
     IReadOnlyList<BlockOverlapDocument> Overlaps,
     bool Legacy,
-    IReadOnlyList<CurvePointDocument> Curve);
+    IReadOnlyList<CurvePointDocument> Curve,
+    int? BlockCount = null);

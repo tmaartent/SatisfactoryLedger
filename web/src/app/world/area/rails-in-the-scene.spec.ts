@@ -264,6 +264,7 @@ const inError = (signals: string[], unused: boolean): RailDesignRisksResponse =>
       sourceUrl: '',
       order: 'stopsTrains',
       count: 1,
+      notCheckedBecause: null,
     },
   ],
   notCheckedBecause: null,
@@ -583,6 +584,7 @@ describe('the rail design risks of an area', () => {
         sourceUrl: 'https://example.org',
         order: 'canLockOrCollide',
         count: 1,
+        notCheckedBecause: null,
       },
     ],
     notCheckedBecause: null,
@@ -840,6 +842,7 @@ describe('the train risks of an area', () => {
     sourceUrl: 'https://example.org',
     order,
     count: 1,
+    notCheckedBecause: null,
   }));
   const withTrains: RailsResponse = {
     ...blocksOf,

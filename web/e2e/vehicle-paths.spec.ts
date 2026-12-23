@@ -67,11 +67,20 @@ interface RecordedVehicle {
   error: string | null;
   riskCount: number;
   legs: { paths: string[]; problem: string | null }[];
+  risks: { kind: string }[];
 }
 
-const recordedFleet = (): RecordedVehicle[] =>
-  JSON.parse(JSON.stringify(answers[`GET /api/v1/world/snapshots/${trucks}/vehicles`].body))
-    .vehicles;
+interface RecordedVehicles {
+  vehicles: RecordedVehicle[];
+  vehicleRiskKinds: { kind: string; notCheckedBecause: string | null }[];
+}
+
+const recordedVehicles = (): RecordedVehicles =>
+  JSON.parse(JSON.stringify(answers[`GET /api/v1/world/snapshots/${trucks}/vehicles`].body));
+
+const recordedFleet = (): RecordedVehicle[] => recordedVehicles().vehicles;
+
+const pathsOf = (vehicle: RecordedVehicle) => new Set(vehicle.legs.flatMap((leg) => leg.paths));
 
 const vehicleButton = (page: Page, index: number) =>
   listed(page).nth(index).locator('button.vehicle');
@@ -312,7 +321,7 @@ test.describe('the vehicle path layer on the world map', () => {
     await evidence(page, 'vehicles-tab', vehiclesTab(page));
 
     const io = fleet.findIndex((vehicle) => vehicle.name === 'IO');
-    const ioRoute = new Set(fleet[io].legs.flatMap((leg) => leg.paths)).size;
+    const ioRoute = pathsOf(fleet[io]).size;
     await vehicleButton(page, io).click();
     await expect(routeOutline(page)).toHaveCount(ioRoute);
     await expect(paths(page, ':not(.off-route)')).toHaveCount(ioRoute);
@@ -368,20 +377,61 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(page.locator('path.picked-risk-place')).toHaveCount(0);
     await expect(routeOutline(page)).not.toHaveClass(/dashed/);
 
-    await vehicleButton(page, e2Wrong).click();
+    const b1Loop2 = fleet.findIndex((vehicle) => vehicle.name === 'B1 WRONG LOOP 2');
+    const lockedWithIt = fleet.find(
+      (vehicle, index) =>
+        index !== b1Loop2 && vehicle.risks.some((risk) => risk.kind === 'waitCycleAtIntersections'),
+    )!;
+    await vehicleButton(page, b1Loop2).click();
+    await expect(details.locator('.error')).toContainText('waiting for a junction');
+    await expect(details.locator('ol.risks li')).toHaveText([
+      /Wait cycle at intersections · .*, which waits for .*2 stops · 2 vehicles · vehicles: /,
+    ]);
+    await details.locator('ol.risks button.place').click();
+    await expect(chosenVehicleRisk(page)).toContainText('Stops the vehicle later, or can lock');
+    await expect(chosenVehicleRisk(page)).toContainText(
+      'Unnamed at B1 WRONG OUT LOOP 1 waits for B1 WRONG LOOP 2 at B1 WRONG IN LOOP 2, which waits for Unnamed at B1 WRONG OUT LOOP 1',
+    );
+    await expect(chosenVehicleRisk(page).locator('.risk-vehicles li')).toHaveCount(2);
+    await expect(routeOutline(page)).toHaveCount(
+      pathsOf(fleet[b1Loop2]).size + pathsOf(lockedWithIt).size,
+    );
+    await expect(page.locator('path.route-outline:not(.dashed)')).toHaveCount(0);
+    await mapStoppedMoving(page);
+    await expect(page.locator('path.picked-risk-place')).toBeInViewport();
+    await chosenVehicleRisk(page).scrollIntoViewIfNeeded();
+    await evidence(page, 'vehicle-wait-cycle', chosenVehicleRisk(page), page.locator('.map'));
+
+    const b3Through = fleet.findIndex((vehicle) => vehicle.name === 'B3 Through');
+    await vehicleButton(page, b3Through).click();
+    await expect(details.locator('ol.risks li')).toHaveText([
+      /Station on a through path · docking there: b3 sll; held up: B3 Through · \s*B3 2 at /,
+    ]);
+    await details.locator('ol.risks button.place').click();
+    await expect(chosenVehicleRisk(page)).toContainText('Delays the vehicle');
+    await expect(chosenVehicleRisk(page).locator('.risk-vehicles li')).toHaveCount(2);
+
+    await vehicleButton(page, b3Through).click();
     await expect(details).toHaveCount(0);
     await expect(routeOutline(page)).toHaveCount(0);
     await expect(paths(page, '.off-route')).toHaveCount(0);
     await expect(routeStops(page)).toHaveCount(0);
   });
 
-  test('says why the vehicles could not be worked out, and that a snapshot imported before vehicle paths had its vehicles not read', async ({
+  test('says why the vehicles could not be worked out, that a snapshot imported before vehicle paths had its vehicles not read, and that legacy paths were skipped', async ({
     page,
   }) => {
     const reason = 'Response status code does not indicate success: 500 (Internal Server Error).';
-    let answer: 'failed' | 'notRead' = 'failed';
-    await page.route(truckWorldsVehicles, (route) =>
-      answer === 'failed'
+    const skipped =
+      "1 legacy path on the vehicles' routes was skipped: the game doesn't work out its intersections.";
+    const withALegacyPath = recordedVehicles();
+    withALegacyPath.vehicleRiskKinds.find(
+      ({ kind }) => kind === 'waitCycleAtIntersections',
+    )!.notCheckedBecause = skipped;
+    let answer: 'failed' | 'notRead' | 'legacyPath' = 'failed';
+    await page.route(truckWorldsVehicles, (route) => {
+      if (answer === 'legacyPath') return route.fulfill({ json: withALegacyPath });
+      return answer === 'failed'
         ? route.fulfill({
             status: 500,
             json: {
@@ -399,8 +449,8 @@ test.describe('the vehicle path layer on the world map', () => {
               vehicleRisksNotCheckedBecause:
                 "The snapshot doesn't hold the vehicle paths: import the save again to check this.",
             },
-          }),
-    );
+          });
+    });
     await page.goto(truckWorld);
     await whole(page);
     await openVehicles(page);
@@ -418,6 +468,14 @@ test.describe('the vehicle path layer on the world map', () => {
       "Vehicle risks not checked: The snapshot doesn't hold the vehicle paths",
     );
     await expect(listed(page)).toHaveCount(0);
+
+    answer = 'legacyPath';
+    await page.reload();
+    await whole(page);
+    await openVehicles(page);
+
+    await expect(vehiclesTab(page)).toContainText(`Wait cycle at intersections · ${skipped}`);
+    await expect(listed(page)).toHaveCount(withALegacyPath.vehicles.length);
   });
 
   test('lists the vehicle path design risks in the Path design tab with a count per kind, marks each on the map while its kind is ticked, says the chosen ones order, title, summary and place at the top, lights its path with a ring at its place, lets go of it when its kind is unticked, and offers the ones on unused networks', async ({

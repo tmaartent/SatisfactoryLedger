@@ -17,6 +17,8 @@ public sealed class VehiclePathLayout
 
     private readonly HashSet<BuildableId> inIntersections;
 
+    private readonly Dictionary<PathBlock, HashSet<PathBlock>> overlaps;
+
     public VehiclePathLayout(IReadOnlyCollection<VehiclePath> paths, IReadOnlyCollection<TruckStation> stations, IReadOnlyCollection<Vehicle> vehicles)
     {
         Paths = paths;
@@ -24,7 +26,8 @@ public sealed class VehiclePathLayout
         Vehicles = vehicles;
         stationAt = stations.GroupBy(station => station.DockingNode).ToDictionary(group => group.Key, group => group.First());
         Networks = NetworksOf(paths, stations);
-        IntersectionGroups = IntersectionGroupsOf(paths);
+        overlaps = OverlapsBetween(paths);
+        IntersectionGroups = IntersectionGroupsOf(overlaps);
         pathEndsAt = paths.SelectMany(path => new[] { path.Start, path.End }).CountBy(node => node).ToDictionary();
         inIntersections = [.. IntersectionGroups.SelectMany(group => group.Paths)];
         NodePlaces = paths
@@ -62,6 +65,12 @@ public sealed class VehiclePathLayout
             _ when inIntersections.Contains(path.Id) => VehiclePathCondition.Intersecting,
             _ => VehiclePathCondition.Connected,
         };
+    }
+
+    public IReadOnlySet<PathBlock> OverlapsOf(PathBlock block)
+    {
+        ArgumentNullException.ThrowIfNull(block);
+        return overlaps.GetValueOrDefault(block, []);
     }
 
     public TruckStation? StationAt(BuildableId node) => stationAt.GetValueOrDefault(node);
@@ -124,15 +133,26 @@ public sealed class VehiclePathLayout
         ];
     }
 
-    private static List<IntersectionGroup> IntersectionGroupsOf(IReadOnlyCollection<VehiclePath> paths)
+    private static Dictionary<PathBlock, HashSet<PathBlock>> OverlapsBetween(IReadOnlyCollection<VehiclePath> paths)
     {
         HashSet<BuildableId> legacy = [.. paths.Where(path => path.Legacy).Select(path => path.Id)];
+        return paths
+            .Where(path => !path.Legacy)
+            .SelectMany(path => path.Overlaps.Select(overlap => (Block: new PathBlock(path.Id, overlap.Block), overlap.With)))
+            .Where(overlap => !legacy.Contains(overlap.With.Path))
+            .SelectMany(overlap => new[] { overlap, (Block: overlap.With, With: overlap.Block) })
+            .GroupBy(overlap => overlap.Block, overlap => overlap.With)
+            .ToDictionary(group => group.Key, group => group.ToHashSet());
+    }
+
+    private static List<IntersectionGroup> IntersectionGroupsOf(Dictionary<PathBlock, HashSet<PathBlock>> overlaps)
+    {
         Joined<PathBlock> blocks = new();
-        foreach (VehiclePath path in paths.Where(path => !path.Legacy))
+        foreach ((PathBlock block, HashSet<PathBlock> overlapping) in overlaps)
         {
-            foreach (BlockOverlap overlap in path.Overlaps.Where(overlap => !legacy.Contains(overlap.With.Path)))
+            foreach (PathBlock other in overlapping)
             {
-                blocks.Join(new PathBlock(path.Id, overlap.Block), overlap.With);
+                blocks.Join(block, other);
             }
         }
 

@@ -14,6 +14,7 @@ const deadEnds: VehiclePathDesignRisksResponse['kinds'][number] = {
   sourceUrl: 'https://github.com/tmaartent/SatisfactoryLedger/issues/383',
   order: 'stopsVehicles',
   count: 1,
+  notCheckedBecause: null,
 };
 const kinds: VehiclePathDesignRisksResponse['kinds'] = [
   { ...deadEnds, kind: 'stationOffThePaths', title: 'Station off the paths' },

@@ -12,7 +12,7 @@ public sealed record VehiclePathsResult(
     RiskReportResult<VehiclePathDesignRiskKind, VehiclePathDesignRiskOrder, VehiclePathDesignRiskResult> DesignRisks,
     RiskReportResult<VehicleRiskKind, VehicleRiskOrder, VehicleRiskResult> VehicleRisks)
 {
-    public const int CurrentVersion = 3;
+    public const int CurrentVersion = 4;
 
     public string ToJson() => JsonSerializer.Serialize(this, SimulationJson.Options);
 

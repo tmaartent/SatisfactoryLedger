@@ -46,6 +46,36 @@ public class TruckTestWorldVehicleRisksTests
         Assert.Equal("E1 Wrong", VehicleOf(Assert.Single(Risks, risk => risk.Kind == VehicleRiskKind.NotEnoughStations)).Name);
     }
 
+    [Fact]
+    public void Only_B1s_two_loops_are_a_wait_cycle_at_intersections()
+    {
+        VehicleRisk b1 = Assert.Single(Risks, risk => risk.Kind == VehicleRiskKind.WaitCycleAtIntersections);
+
+        Assert.Equal(["B1 WRONG IN LOOP 2", "B1 WRONG OUT LOOP 1"], b1.Waits.Select(wait => StationAt(wait.Stop)).Order(StringComparer.Ordinal));
+        Assert.All(b1.Waits, wait => Assert.NotEmpty(wait.Vehicles));
+    }
+
+    [Fact]
+    public void Only_B3s_middle_station_is_on_a_through_path()
+    {
+        VehicleRisk b3 = Assert.Single(Risks, risk => risk.Kind == VehicleRiskKind.StationOnThroughPath);
+
+        Assert.Equal("B3 2", StationAt(b3.Stop));
+        Assert.Equal([Vehicle("b3 sll").Id], b3.Docking);
+        Assert.Equal([Vehicle("B3 Through").Id], b3.HeldUp);
+    }
+
+    [Theory]
+    [InlineData("b2 in")]
+    [InlineData("IO IN")]
+    public void B2s_busy_crossing_and_IOs_route_make_no_vehicle_wait_for_ever(string station)
+    {
+        Vehicle[] stopping = [.. Layout.Vehicles.Where(vehicle => vehicle.Stops.Any(stop => StationAt(stop) == station))];
+
+        Assert.NotEmpty(stopping);
+        Assert.DoesNotContain(Risks, risk => risk.Vehicles.Intersect(stopping.Select(vehicle => vehicle.Id)).Any());
+    }
+
     [Theory]
     [InlineData("IO")]
     [InlineData("E1")]

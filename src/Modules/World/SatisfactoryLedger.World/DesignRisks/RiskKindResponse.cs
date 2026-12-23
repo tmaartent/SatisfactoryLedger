@@ -7,6 +7,7 @@ internal sealed record RiskKindResponse<TKind, TOrder>(
     string Source,
     string SourceUrl,
     TOrder Order,
-    int Count)
+    int Count,
+    string? NotCheckedBecause)
     where TKind : struct, Enum
     where TOrder : struct, Enum;

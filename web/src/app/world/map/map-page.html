@@ -378,7 +378,7 @@
     </section>
   </ng-template>
 
-  <ng-template appSidebarTab="rail-design" label="Rail design" icon="alt_route" [order]="-0.4">
+  <ng-template appSidebarTab="rail-design" label="Rail design" icon="rail_track" [order]="-0.4">
     <section class="rail-design">
       @if (rails.designRisks.error(); as error) {
         <p class="muted">The rail design risks couldn't be worked out: {{ problem(error) }}</p>
@@ -403,7 +403,7 @@
   </ng-template>
 
   @if (vehicles.offersTab()) {
-    <ng-template appSidebarTab="path-design" label="Path design" icon="route" [order]="-0.35">
+    <ng-template appSidebarTab="path-design" label="Path design" icon="road" [order]="-0.35">
       <section class="path-design">
         @if (vehicles.design.answer.error(); as error) {
           <p class="muted">

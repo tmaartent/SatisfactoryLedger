@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "holdsVehiclePaths": true,
   "vehicles": [
     {
@@ -206,8 +206,10 @@
       ],
       "routeLengthMetres": 121.075,
       "refuelsAt": [],
-      "riskIndexes": [],
-      "riskCount": 0
+      "riskIndexes": [
+        5
+      ],
+      "riskCount": 1
     },
     {
       "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147092613",
@@ -723,8 +725,10 @@
       ],
       "routeLengthMetres": 156.11,
       "refuelsAt": [],
-      "riskIndexes": [],
-      "riskCount": 0
+      "riskIndexes": [
+        5
+      ],
+      "riskCount": 1
     },
     {
       "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147088923",
@@ -764,8 +768,10 @@
       "routeLengthMetres": 199.126,
       "roundTripSeconds": 63.98997,
       "refuelsAt": [],
-      "riskIndexes": [],
-      "riskCount": 0
+      "riskIndexes": [
+        6
+      ],
+      "riskCount": 1
     },
     {
       "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147226962",
@@ -1046,8 +1052,10 @@
       "refuelsAt": [
         "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110915"
       ],
-      "riskIndexes": [],
-      "riskCount": 0
+      "riskIndexes": [
+        6
+      ],
+      "riskCount": 1
     },
     {
       "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147222630",
@@ -1328,6 +1336,24 @@
         "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
         "order": "stopsTheVehicle",
         "count": 2
+      },
+      {
+        "kind": "waitCycleAtIntersections",
+        "title": "Wait cycle at intersections",
+        "summary": "\u0022Vehicle has spent too long waiting for a junction\u0022: vehicles stand at stops that lie in an intersection, and each needs the intersection the next one stands in, back to the first. Once they all stand there, none can leave.",
+        "source": "The game\u0027s vehicle error (Truck Test World, B1)",
+        "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+        "order": "stopsLaterOrCanLock",
+        "count": 1
+      },
+      {
+        "kind": "stationOnThroughPath",
+        "title": "Station on a through path",
+        "summary": "Other vehicles drive over this truck station\u0027s docking node without stopping: they wait behind each vehicle that docks there, 10 s a dock.",
+        "source": "Truck Test World, B3",
+        "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+        "order": "delays",
+        "count": 1
       }
     ],
     "risks": [
@@ -1351,7 +1377,10 @@
             "name": "stop",
             "value": 1
           }
-        ]
+        ],
+        "waits": [],
+        "docking": [],
+        "heldUp": []
       },
       {
         "kind": "stationUnreachable",
@@ -1372,7 +1401,10 @@
           "y": -1712.48,
           "z": 76.38
         },
-        "numbers": []
+        "numbers": [],
+        "waits": [],
+        "docking": [],
+        "heldUp": []
       },
       {
         "kind": "stationUnreachable",
@@ -1393,7 +1425,10 @@
           "y": -1556.48,
           "z": 76.38
         },
-        "numbers": []
+        "numbers": [],
+        "waits": [],
+        "docking": [],
+        "heldUp": []
       },
       {
         "kind": "incompatibleStation",
@@ -1411,7 +1446,10 @@
           "z": 76.38
         },
         "numbers": [],
-        "fluidStation": false
+        "fluidStation": false,
+        "waits": [],
+        "docking": [],
+        "heldUp": []
       },
       {
         "kind": "incompatibleStation",
@@ -1429,7 +1467,84 @@
           "z": 76.38
         },
         "numbers": [],
-        "fluidStation": false
+        "fluidStation": false,
+        "waits": [],
+        "docking": [],
+        "heldUp": []
+      },
+      {
+        "kind": "waitCycleAtIntersections",
+        "vehicles": [
+          "Persistent_Level:PersistentLevel.BP_Truck_C_2146887078",
+          "Persistent_Level:PersistentLevel.BP_Truck_C_2147036105"
+        ],
+        "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029084",
+        "stop": {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147029083",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029084"
+        },
+        "position": {
+          "x": 2380.33,
+          "y": -1690.47,
+          "z": 76.38
+        },
+        "numbers": [
+          {
+            "name": "stops",
+            "value": 2
+          },
+          {
+            "name": "vehicles",
+            "value": 2
+          }
+        ],
+        "waits": [
+          {
+            "stop": {
+              "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147029083",
+              "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029084"
+            },
+            "vehicles": [
+              "Persistent_Level:PersistentLevel.BP_Truck_C_2146887078"
+            ]
+          },
+          {
+            "stop": {
+              "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147028453",
+              "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147028454"
+            },
+            "vehicles": [
+              "Persistent_Level:PersistentLevel.BP_Truck_C_2147036105"
+            ]
+          }
+        ],
+        "docking": [],
+        "heldUp": []
+      },
+      {
+        "kind": "stationOnThroughPath",
+        "vehicles": [
+          "Persistent_Level:PersistentLevel.BP_Truck_C_2147081835",
+          "Persistent_Level:PersistentLevel.BP_Truck_C_2147088923"
+        ],
+        "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110915",
+        "stop": {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147110914",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110915"
+        },
+        "position": {
+          "x": 2276.62,
+          "y": -1767.48,
+          "z": 76.38
+        },
+        "numbers": [],
+        "waits": [],
+        "docking": [
+          "Persistent_Level:PersistentLevel.BP_Truck_C_2147081835"
+        ],
+        "heldUp": [
+          "Persistent_Level:PersistentLevel.BP_Truck_C_2147088923"
+        ]
       }
     ]
   }
