@@ -7,7 +7,7 @@ import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { DesignRisksResponse } from '../../api/models/design-risks-response';
 import { WorldMapResponse } from '../../api/models/world-map-response';
 import { Area } from './area-model';
-import { oneLayerInTheScene } from './one-layer-in-the-scene.testing';
+import { layersFromAbove } from './layers-from-above.testing';
 import { pipeRisksInTheScene } from './pipe-risks-in-the-scene';
 
 const risk = (
@@ -68,7 +68,7 @@ function inTheScene(answer: Promise<Answer> = Promise.resolve({ status: 200, bod
       defining,
     }),
   );
-  const { scene, framed } = oneLayerInTheScene(risks.layer);
+  const { scene, framed } = layersFromAbove(risks.layer);
   const settled = () => TestBed.inject(ApplicationRef).whenStable();
   const lit = () => {
     const meshes: THREE.Mesh[] = [];

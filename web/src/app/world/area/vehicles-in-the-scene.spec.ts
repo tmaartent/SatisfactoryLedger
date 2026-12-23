@@ -3,12 +3,16 @@ import { TestBed } from '@angular/core/testing';
 import * as THREE from 'three';
 
 import { Api } from '../../api/api';
+import { getVehiclePathDesignRisks } from '../../api/fn/world/get-vehicle-path-design-risks';
 import { getVehicles } from '../../api/fn/world/get-vehicles';
 import { MapVehiclePath } from '../../api/models/map-vehicle-path';
+import { MapTruckStation } from '../../api/models/map-truck-station';
+import { VehiclePathDesignRiskResponse } from '../../api/models/vehicle-path-design-risk-response';
+import { VehiclePathDesignRisksResponse } from '../../api/models/vehicle-path-design-risks-response';
 import { VehicleResponse } from '../../api/models/vehicle-response';
 import { VehiclesResponse } from '../../api/models/vehicles-response';
 import { Area } from './area-model';
-import { oneLayerInTheScene } from './one-layer-in-the-scene.testing';
+import { layersFromAbove } from './layers-from-above.testing';
 import { vehiclesInTheScene } from './vehicles-in-the-scene';
 
 const path = (
@@ -40,40 +44,62 @@ const aRoad = [
 
 const anArea: Area = { x0: -1000, y0: -1000, x1: 20000, y1: 1000 };
 
-const neverAnswered = new Promise<VehiclesResponse>(() => undefined);
+const noVehicles: VehiclesResponse = {
+  holdsVehiclePaths: true,
+  vehicleRiskKinds: [],
+  vehicleRisksNotCheckedBecause: null,
+  vehicles: [],
+};
+const noDesignRisks: VehiclePathDesignRisksResponse = {
+  risks: [],
+  kinds: [],
+  notCheckedBecause: null,
+};
 
 function inScene(
   options: {
     paths?: MapVehiclePath[];
     factoryView?: boolean;
     fleet?: VehiclesResponse;
+    stations?: MapTruckStation[];
+    designRisks?: VehiclePathDesignRisksResponse;
+    openTab?: string;
   } = {},
 ) {
+  const answers = new Map<unknown, unknown>([
+    [getVehicles, options.fleet ?? noVehicles],
+    [getVehiclePathDesignRisks, options.designRisks ?? noDesignRisks],
+  ]);
   const api = {
     invoke$Response: vi.fn(async (fn: unknown) => ({
       status: 200,
-      body: fn === getVehicles ? await (options.fleet ?? neverAnswered) : undefined,
+      body: answers.get(fn),
     })),
   };
+  const openTab = signal(options.openTab);
   TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
   const clips = [new THREE.Plane(new THREE.Vector3(0, -1, 0), Infinity)];
   const vehicles = TestBed.runInInjectionContext(() =>
     vehiclesInTheScene({
       snapshot: () => ({ id: 'a snapshot' }),
-      shapes: signal({ vehiclePaths: options.paths ?? aRoad, truckStations: [] }),
+      shapes: signal({
+        vehiclePaths: options.paths ?? aRoad,
+        truckStations: options.stations ?? [],
+      }),
       area: signal(anArea),
       factoryView: signal(options.factoryView ?? false),
+      openTab,
       clips,
       itemName: (item) => `name of ${item}`,
     }),
   );
-  const { scene, press, framed } = oneLayerInTheScene(vehicles.layer);
+  const { scene, press, hover, framed, card } = layersFromAbove(vehicles.layer, vehicles.riskLayer);
   TestBed.tick();
   const settled = async () => {
     await TestBed.inject(ApplicationRef).whenStable();
     TestBed.tick();
   };
-  return { vehicles, scene, clips, press, framed, settled };
+  return { vehicles, scene, clips, press, hover, framed, card, openTab, settled };
 }
 
 const meshes = (scene: THREE.Object3D, name: string): THREE.Mesh[] => {
@@ -393,5 +419,198 @@ describe("the Vehicles tab of a factory's 3D view", () => {
     expect(inScene().vehicles.offersTab()).toBe(true);
     TestBed.resetTestingModule();
     expect(inScene({ paths: [path('far', 5000, 5100)] }).vehicles.offersTab()).toBe(false);
+  });
+});
+
+const designRisk = (
+  marks: Partial<VehiclePathDesignRiskResponse>,
+): VehiclePathDesignRiskResponse => ({
+  kind: 'deadEnd',
+  sitsAt: 'a node',
+  paths: [],
+  position: null,
+  numbers: [],
+  unused: false,
+  station: null,
+  way: null,
+  ...marks,
+});
+
+const roadEnd = designRisk({
+  sitsAt: 'the end',
+  paths: ['here'],
+  position: { x: 50, y: 0, z: 10 },
+  way: 'onlyArrive',
+});
+const loneStation = designRisk({
+  kind: 'stationOffThePaths',
+  sitsAt: 'lone',
+  position: { x: 100, y: 5, z: 10 },
+  station: 'Lone',
+});
+const abandonedEnd = designRisk({
+  sitsAt: 'half-built end',
+  paths: ['half built'],
+  position: { x: 140, y: 0, z: 10 },
+  unused: true,
+});
+const elsewhere = designRisk({ sitsAt: 'elsewhere', position: { x: 5000, y: 0, z: 10 } });
+const nowhere = designRisk({ sitsAt: 'nowhere' });
+
+const kindRow = {
+  source: 'Truck Test World',
+  sourceUrl: 'https://example.test',
+  order: 'stopsVehicles',
+  count: 1,
+  notCheckedBecause: null,
+} as const;
+const aReport: VehiclePathDesignRisksResponse = {
+  risks: [roadEnd, loneStation, abandonedEnd, elsewhere, nowhere],
+  kinds: [
+    {
+      ...kindRow,
+      kind: 'stationOffThePaths',
+      title: 'Station off the paths',
+      summary: 'No path passes here.',
+    },
+    { ...kindRow, kind: 'deadEnd', title: 'Dead end', summary: 'Paths end here.' },
+  ],
+  notCheckedBecause: null,
+};
+
+const aStation: MapTruckStation = {
+  id: 'lone',
+  name: 'Lone',
+  place: { x: 100, y: 5, z: 10 },
+  cargo: [],
+  fluid: false,
+  fuel: null,
+  fuelInSlot: null,
+  fuelPerMinute: null,
+  holds: null,
+  refuelling: 'known',
+  unloads: false,
+  unused: false,
+  vehiclePathNetwork: 0,
+  vehicles: [],
+};
+
+describe("the Path design tab of an area's 3D view", () => {
+  const withRisks = async (options: Parameters<typeof inScene>[0] = {}) => {
+    const shown = inScene({ designRisks: aReport, openTab: 'path-design', ...options });
+    await shown.settled();
+    return shown;
+  };
+
+  it('lists the risks whose place lies in the area', async () => {
+    const { vehicles } = await withRisks();
+    expect(vehicles.design.report()?.risks).toEqual([roadEnd, loneStation, abandonedEnd]);
+  });
+
+  it('is offered where a path or a truck station lies in the area', () => {
+    const offered = (paths: MapVehiclePath[], stations: MapTruckStation[]) => {
+      TestBed.resetTestingModule();
+      return inScene({ paths, stations }).vehicles.offersDesignTab();
+    };
+    const farPath = path('far', 5000, 5100);
+    expect(offered([path('here', 0, 50)], [])).toBe(true);
+    expect(offered([farPath], [aStation])).toBe(true);
+    expect(offered([farPath], [{ ...aStation, place: { x: 5000, y: 0, z: 0 } }])).toBe(false);
+  });
+
+  it("isn't offered in a factory's view, and lights nothing there", async () => {
+    const { vehicles, scene } = await withRisks({ factoryView: true });
+    vehicles.design.picked.set(roadEnd);
+    TestBed.tick();
+
+    expect(vehicles.offersDesignTab()).toBe(false);
+    expect(meshes(scene, 'picked-risk-place')).toEqual([]);
+  });
+
+  it('lights the chosen risk in yellow, its paths and a ring at its place, while the tab is open', async () => {
+    const { vehicles, scene, openTab } = await withRisks();
+    vehicles.design.picked.set(roadEnd);
+    TestBed.tick();
+
+    const [lit] = meshes(scene, 'picked-risk');
+    const [ring] = meshes(scene, 'picked-risk-place');
+    expect(lit.userData['paths']).toEqual(['here']);
+    expect(ring.position.x).toBeCloseTo(sceneX(50));
+    for (const mesh of [lit, ring])
+      expect(
+        mesh.material instanceof THREE.MeshBasicMaterial && mesh.material.color.getHexString(),
+      ).toBe('ffeb3b');
+
+    openTab.set('info');
+    TestBed.tick();
+    expect(meshes(scene, 'picked-risk')).toEqual([]);
+    expect(meshes(scene, 'picked-risk-place')).toEqual([]);
+  });
+
+  it('rings a station off the paths, with no path to light', async () => {
+    const { vehicles, scene } = await withRisks();
+    vehicles.design.picked.set(loneStation);
+    TestBed.tick();
+
+    expect(meshes(scene, 'picked-risk')).toEqual([]);
+    expect(meshes(scene, 'picked-risk-place')).toHaveLength(1);
+  });
+
+  it('chooses and frames the risk a See in 3D link names, also on an unused network', async () => {
+    const { vehicles, framed, settled } = inScene({
+      designRisks: aReport,
+      openTab: 'path-design',
+      paths: marked,
+    });
+    vehicles.design.choose({ kind: 'deadEnd', sitsAt: 'half-built end' });
+    await settled();
+    TestBed.tick();
+
+    expect(vehicles.design.picked()).toEqual(abandonedEnd);
+    expect(vehicles.design.showUnused()).toBe(true);
+    expect(framed).toHaveLength(1);
+    expect(framed[0].containsPoint(new THREE.Vector3(sceneX(140), 10.5, 0))).toBe(true);
+  });
+
+  const aDeadEnd = {
+    order: 'Stops vehicles',
+    title: 'Dead end',
+    summary: 'Paths end here.',
+    place: 'Path node at 50, 0: paths only arrive',
+  };
+
+  it('gives the card of the lit risk where the pointer is over it', async () => {
+    const { vehicles, hover, card } = await withRisks();
+    vehicles.design.picked.set(roadEnd);
+    TestBed.tick();
+
+    hover(sceneX(25));
+    expect(card()?.details).toEqual(aDeadEnd);
+
+    hover(sceneX(25), 30);
+    expect(card()).toBeNull();
+  });
+
+  it('gives the card of the lit risk when it is tapped', async () => {
+    const { vehicles, press, card } = await withRisks();
+    vehicles.design.picked.set(roadEnd);
+    TestBed.tick();
+
+    press(sceneX(25), 0, 'touch');
+    expect(card()?.details).toEqual(aDeadEnd);
+    expect(vehicles.picked()).toBeNull();
+  });
+
+  it("doesn't frame a chosen vehicle's route again when the risk is let go of", async () => {
+    const { vehicles, framed } = await withRisks({ fleet: aFleet });
+    vehicles.chosen.set('id of drives here');
+    TestBed.tick();
+    vehicles.design.picked.set(roadEnd);
+    TestBed.tick();
+    expect(framed).toHaveLength(2);
+
+    vehicles.design.picked.set(null);
+    TestBed.tick();
+    expect(framed).toHaveLength(2);
   });
 });

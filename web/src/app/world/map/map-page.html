@@ -405,11 +405,9 @@
   @if (vehicles.offersTab()) {
     <ng-template appSidebarTab="path-design" label="Path design" icon="road" [order]="-0.35">
       <section class="path-design">
-        @if (vehicles.design.answer.error(); as error) {
-          <p class="muted">
-            The vehicle path design risks couldn't be worked out: {{ problem(error) }}
-          </p>
-        } @else if (loaded(vehicles.design.answer); as report) {
+        @if (vehicles.design.failed(); as reason) {
+          <p class="muted">The vehicle path design risks couldn't be worked out: {{ reason }}</p>
+        } @else if (vehicles.design.report(); as report) {
           <app-design-risks-tab
             [family]="pathDesign"
             [report]="report"
@@ -420,6 +418,11 @@
             @if (vehicles.design.details(); as chosen) {
               <section class="chosen-risk" aria-label="Chosen vehicle path design risk">
                 <app-risk-details [details]="chosen" />
+                @if (vehicles.design.in3d(); as link) {
+                  <a mat-stroked-button [routerLink]="link.route" [queryParams]="link.query"
+                    >See in 3D</a
+                  >
+                }
                 <button mat-button type="button" (click)="vehicles.design.picked.set(null)">
                   Clear
                 </button>

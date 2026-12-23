@@ -204,9 +204,17 @@ describe('the risk choice of any family', () => {
 describe('the choice of a design risk by itself', () => {
   const steep: DesignRisk = { ...pathRisk('hill'), kind: 'steepPath' };
   const roads = { risks: [bend, abandoned, steep] };
+  const alone = (report: () => typeof roads | undefined = () => roads) =>
+    TestBed.runInInjectionContext(() =>
+      designRiskChoice({
+        snapshot: () => ({ id: 'snap-1' }),
+        report,
+        linkTo: (risk, snapshot) => link(snapshot, risk.sitsAt),
+      }),
+    );
 
   it('shows the listed risks of the ticked kinds', () => {
-    const choice = designRiskChoice(() => roads);
+    const choice = alone();
     expect(choice.shown()).toEqual([bend, steep]);
 
     choice.unticked.set(new Set(['narrowPath']));
@@ -218,7 +226,7 @@ describe('the choice of a design risk by itself', () => {
   });
 
   it('lets go of the picked risk when its kind is unticked, and keeps it when another kind is', () => {
-    const choice = designRiskChoice(() => roads);
+    const choice = alone();
     choice.picked.set(bend);
 
     choice.unticked.set(new Set(['steepPath']));
@@ -226,5 +234,24 @@ describe('the choice of a design risk by itself', () => {
 
     choice.unticked.set(new Set(['steepPath', 'narrowPath']));
     expect(choice.picked()).toBeNull();
+  });
+
+  it('links to the picked risk in the shown snapshot', () => {
+    const choice = alone();
+    expect(choice.in3d()).toBeNull();
+
+    choice.picked.set(steep);
+    expect(choice.in3d()?.route).toEqual(['snap-1', 'hill']);
+  });
+
+  it('ticks its kind again to pick the risk a link names', () => {
+    const choice = alone();
+    choice.unticked.set(new Set(['steepPath', 'narrowPath']));
+
+    choice.choose({ kind: 'steepPath', sitsAt: 'hill' });
+    TestBed.tick();
+
+    expect(choice.unticked()).toEqual(new Set(['narrowPath']));
+    expect(choice.picked()).toBe(steep);
   });
 });

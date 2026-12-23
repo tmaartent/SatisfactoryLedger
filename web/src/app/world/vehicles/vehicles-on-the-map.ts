@@ -4,11 +4,10 @@ import * as L from 'leaflet';
 import { WorldMapResponse } from '../../api/models/world-map-response';
 import { PathLooks, pathLooks } from './path-looks';
 import { FitVisible } from '../route-on-the-map';
-import { PathDesignChoice, pathDesignChoice } from './path-design-choice';
+import { PathDesignChoice, pathDesignChoice, PathDesignTabKey } from './path-design-choice';
 import { VehicleChoice, vehicleChoice } from './vehicle-choice';
 import { VehiclePathLayer } from './vehicle-path-layer';
 
-const PathDesignTab = 'path-design';
 const VehiclesTabKey = 'vehicles';
 
 export type VehicleShapes = Pick<WorldMapResponse, 'vehiclePaths' | 'truckStations'>;
@@ -36,8 +35,8 @@ export function vehiclesOnTheMap(
   const shown = signal(true);
   const layer = new VehiclePathLayer(itemName);
   const choice = vehicleChoice({ snapshot, stations, itemName });
-  const design = pathDesignChoice(snapshot);
-  const showsDesign = computed(() => openTab() === PathDesignTab);
+  const design = pathDesignChoice({ snapshot });
+  const showsDesign = computed(() => openTab() === PathDesignTabKey);
   const riskOfTheVehicle = computed(() =>
     openTab() === VehiclesTabKey ? choice.riskFacts() : null,
   );
