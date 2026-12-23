@@ -1,9 +1,9 @@
 {
-  "snapshot": "01a2a22f-58f3-7871-a220-3affadedcb98",
-  "pipes": "01a2a22f-5c5e-7a2a-bef1-3c77bed51c12",
-  "rails": "01a2a22f-5580-7670-b96e-a54ca705cf2c",
-  "trucks": "01a2a22f-5fb0-7b74-849f-ebeef70b3237",
-  "factory": "01a2a22f-b20f-7c1a-9981-36d095718d17",
+  "snapshot": "01a2a288-af43-7d21-ad5b-74c8d53de1c2",
+  "pipes": "01a2a288-b28e-77ae-99bd-81a33a4e39ea",
+  "rails": "01a2a288-abf0-7e40-9126-b6f1ea5e598a",
+  "trucks": "01a2a288-b5b6-7f25-b4a0-e347d1f808fa",
+  "factory": "01a2a289-082e-73d9-af98-7e525cc1720e",
   "answers": {
     "GET /api/v1/catalog/buildables": {
       "status": 200,
@@ -15512,11 +15512,11 @@
       "status": 200,
       "body": [
         {
-          "id": "01a2a22f-5fb0-7b74-849f-ebeef70b3237",
+          "id": "01a2a288-b5b6-7f25-b4a0-e347d1f808fa",
           "sessionName": "Truck Test World",
           "gameBuild": 588266,
           "savedAt": "2026-12-21T19:24:04.69+00:00",
-          "importedAt": "2026-12-23T09:15:43.408584+00:00",
+          "importedAt": "2026-12-23T10:53:18.134411+00:00",
           "counts": {
             "machines": 0,
             "providers": 4,
@@ -15527,11 +15527,11 @@
           "analysis": "ready"
         },
         {
-          "id": "01a2a22f-5c5e-7a2a-bef1-3c77bed51c12",
+          "id": "01a2a288-b28e-77ae-99bd-81a33a4e39ea",
           "sessionName": "Pipe Test World",
           "gameBuild": 523335,
           "savedAt": "2026-12-08T15:38:18.423+00:00",
-          "importedAt": "2026-12-23T09:15:42.558339+00:00",
+          "importedAt": "2026-12-23T10:53:17.326634+00:00",
           "counts": {
             "machines": 71,
             "providers": 65,
@@ -15542,11 +15542,11 @@
           "analysis": "ready"
         },
         {
-          "id": "01a2a22f-58f3-7871-a220-3affadedcb98",
+          "id": "01a2a288-af43-7d21-ad5b-74c8d53de1c2",
           "sessionName": "Development",
           "gameBuild": 517554,
           "savedAt": "2026-11-06T08:07:28.721+00:00",
-          "importedAt": "2026-12-23T09:15:41.683017+00:00",
+          "importedAt": "2026-12-23T10:53:16.483836+00:00",
           "counts": {
             "machines": 5,
             "providers": 7,
@@ -15557,11 +15557,11 @@
           "analysis": "ready"
         },
         {
-          "id": "01a2a22f-5580-7670-b96e-a54ca705cf2c",
+          "id": "01a2a288-abf0-7e40-9126-b6f1ea5e598a",
           "sessionName": "Train Test World",
           "gameBuild": 588266,
           "savedAt": "2026-12-16T11:34:27.845+00:00",
-          "importedAt": "2026-12-23T09:15:40.801135+00:00",
+          "importedAt": "2026-12-23T10:53:15.632824+00:00",
           "counts": {
             "machines": 0,
             "providers": 0,
@@ -15573,14 +15573,14 @@
         }
       ]
     },
-    "GET /api/v1/world/snapshots/01a2a22f-5580-7670-b96e-a54ca705cf2c": {
+    "GET /api/v1/world/snapshots/01a2a288-abf0-7e40-9126-b6f1ea5e598a": {
       "status": 200,
       "body": {
-        "id": "01a2a22f-5580-7670-b96e-a54ca705cf2c",
+        "id": "01a2a288-abf0-7e40-9126-b6f1ea5e598a",
         "sessionName": "Train Test World",
         "gameBuild": 588266,
         "savedAt": "2026-12-16T11:34:27.845+00:00",
-        "importedAt": "2026-12-23T09:15:40.801135+00:00",
+        "importedAt": "2026-12-23T10:53:15.632824+00:00",
         "counts": {
           "machines": 0,
           "providers": 0,
@@ -15593,7 +15593,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a2a22f-5580-7670-b96e-a54ca705cf2c/analysis": {
+    "GET /api/v1/world/snapshots/01a2a288-abf0-7e40-9126-b6f1ea5e598a/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -15622,7 +15622,7 @@
         "truckStations": []
       }
     },
-    "GET /api/v1/world/snapshots/01a2a22f-5580-7670-b96e-a54ca705cf2c/design-risks": {
+    "GET /api/v1/world/snapshots/01a2a288-abf0-7e40-9126-b6f1ea5e598a/design-risks": {
       "status": 200,
       "body": {
         "risks": [],
@@ -15774,11 +15774,11 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2a22f-5580-7670-b96e-a54ca705cf2c/factories": {
+    "GET /api/v1/world/snapshots/01a2a288-abf0-7e40-9126-b6f1ea5e598a/factories": {
       "status": 200,
       "body": []
     },
-    "GET /api/v1/world/snapshots/01a2a22f-5580-7670-b96e-a54ca705cf2c/map": {
+    "GET /api/v1/world/snapshots/01a2a288-abf0-7e40-9126-b6f1ea5e598a/map": {
       "status": 200,
       "body": {
         "machines": [],
@@ -33771,7 +33771,7 @@
         "truckStations": []
       }
     },
-    "GET /api/v1/world/snapshots/01a2a22f-5580-7670-b96e-a54ca705cf2c/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a2a288-abf0-7e40-9126-b6f1ea5e598a/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -35109,7 +35109,8 @@
             "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
             "order": "stopsTrains",
-            "count": 3
+            "count": 3,
+            "notCheckedBecause": null
           },
           {
             "kind": "signalLoopsIntoItself",
@@ -35118,7 +35119,8 @@
             "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
             "order": "stopsTrains",
-            "count": 1
+            "count": 1,
+            "notCheckedBecause": null
           },
           {
             "kind": "mixedEntrySignals",
@@ -35127,7 +35129,8 @@
             "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
             "order": "stopsTrains",
-            "count": 1
+            "count": 1,
+            "notCheckedBecause": null
           },
           {
             "kind": "stationInAPathBlock",
@@ -35136,7 +35139,8 @@
             "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
             "order": "stopsTrains",
-            "count": 1
+            "count": 1,
+            "notCheckedBecause": null
           },
           {
             "kind": "deadEnd",
@@ -35145,7 +35149,8 @@
             "source": "Satisfactory Wiki, Buffer Stop",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Buffer_Stop",
             "order": "stopsTrains",
-            "count": 31
+            "count": 31,
+            "notCheckedBecause": null
           },
           {
             "kind": "trackEndsNotJoined",
@@ -35154,7 +35159,8 @@
             "source": "Satisfactory Wiki, Railway: Construction",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Railway#Construction",
             "order": "stopsTrains",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "stationReachedOnlyBackwards",
@@ -35163,7 +35169,8 @@
             "source": "Satisfactory Wiki, Train Station: Docking",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Docking",
             "order": "stopsTrains",
-            "count": 3
+            "count": 3,
+            "notCheckedBecause": null
           },
           {
             "kind": "twoWayTrackSignalledOneWay",
@@ -35172,7 +35179,8 @@
             "source": "Satisfactory Wiki, Train Signals: Tracks",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Tracks",
             "order": "canLockOrCollide",
-            "count": 2
+            "count": 2,
+            "notCheckedBecause": null
           },
           {
             "kind": "junctionGuardedByBlockSignals",
@@ -35181,7 +35189,8 @@
             "source": "Satisfactory Wiki, Train Signals: Junctions",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Junctions",
             "order": "canLockOrCollide",
-            "count": 3
+            "count": 3,
+            "notCheckedBecause": null
           },
           {
             "kind": "deadEndStation",
@@ -35190,7 +35199,8 @@
             "source": "Satisfactory Wiki, Train Station: Double-headed trains",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Double-headed_trains",
             "order": "canLockOrCollide",
-            "count": 14
+            "count": 14,
+            "notCheckedBecause": null
           },
           {
             "kind": "twoWayTrackSplitIntoBlocks",
@@ -35199,7 +35209,8 @@
             "source": "Satisfactory Wiki, Train Signals: Tracks",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Tracks",
             "order": "canLockOrCollide",
-            "count": 4
+            "count": 4,
+            "notCheckedBecause": null
           },
           {
             "kind": "ringOfBlocks",
@@ -35208,7 +35219,8 @@
             "source": "Satisfactory Wiki, Train Signals: Advanced description",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Advanced_description",
             "order": "canLockOrCollide",
-            "count": 1
+            "count": 1,
+            "notCheckedBecause": null
           },
           {
             "kind": "signalOnNoTrack",
@@ -35217,7 +35229,8 @@
             "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
             "order": "minor",
-            "count": 1
+            "count": 1,
+            "notCheckedBecause": null
           },
           {
             "kind": "pathSignalWhereABlockSignalWouldDo",
@@ -35226,13 +35239,14 @@
             "source": "Satisfactory Wiki, Train Signals: Path Signal",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Path_Signal",
             "order": "minor",
-            "count": 1
+            "count": 1,
+            "notCheckedBecause": null
           }
         ],
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a22f-5580-7670-b96e-a54ca705cf2c/rails": {
+    "GET /api/v1/world/snapshots/01a2a288-abf0-7e40-9126-b6f1ea5e598a/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,
@@ -41511,7 +41525,8 @@
             "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
             "order": "trainErrors",
-            "count": 2
+            "count": 2,
+            "notCheckedBecause": null
           },
           {
             "kind": "stationUnreachableWithSignals",
@@ -41520,7 +41535,8 @@
             "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
             "order": "trainErrors",
-            "count": 2
+            "count": 2,
+            "notCheckedBecause": null
           },
           {
             "kind": "invalidLocomotivePlacement",
@@ -41529,7 +41545,8 @@
             "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
             "order": "trainErrors",
-            "count": 1
+            "count": 1,
+            "notCheckedBecause": null
           },
           {
             "kind": "waitCycle",
@@ -41538,7 +41555,8 @@
             "source": "Satisfactory Wiki, Train Signals: Advanced description",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Advanced_description",
             "order": "canLock",
-            "count": 4
+            "count": 4,
+            "notCheckedBecause": null
           },
           {
             "kind": "doesNotFitAfterPathSignal",
@@ -41547,7 +41565,8 @@
             "source": "Satisfactory Wiki, Train Signals: Path Signal",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Path_Signal",
             "order": "canLock",
-            "count": 1
+            "count": 1,
+            "notCheckedBecause": null
           },
           {
             "kind": "doesNotFitInPassingLane",
@@ -41556,7 +41575,8 @@
             "source": "Satisfactory Wiki, Train Signals: Tracks",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Tracks",
             "order": "canLock",
-            "count": 2
+            "count": 2,
+            "notCheckedBecause": null
           },
           {
             "kind": "longerThanItsPlatforms",
@@ -41565,7 +41585,8 @@
             "source": "Satisfactory Wiki, Train Station",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Usage",
             "order": "worksBadly",
-            "count": 12
+            "count": 12,
+            "notCheckedBecause": null
           },
           {
             "kind": "trainStationOnAThroughLine",
@@ -41574,13 +41595,14 @@
             "source": "Satisfactory Wiki, Train Station",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Usage",
             "order": "minor",
-            "count": 1
+            "count": 1,
+            "notCheckedBecause": null
           }
         ],
         "trainRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a22f-5580-7670-b96e-a54ca705cf2c/vehicle-path-design-risks": {
+    "GET /api/v1/world/snapshots/01a2a288-abf0-7e40-9126-b6f1ea5e598a/vehicle-path-design-risks": {
       "status": 200,
       "body": {
         "risks": [],
@@ -41592,7 +41614,8 @@
             "source": "Truck Test World, E1 and V4",
             "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
             "order": "stopsVehicles",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "deadEnd",
@@ -41601,13 +41624,14 @@
             "source": "Truck Test World, B5",
             "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
             "order": "stopsVehicles",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           }
         ],
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a22f-5580-7670-b96e-a54ca705cf2c/vehicles": {
+    "GET /api/v1/world/snapshots/01a2a288-abf0-7e40-9126-b6f1ea5e598a/vehicles": {
       "status": 200,
       "body": {
         "holdsVehiclePaths": true,
@@ -41620,7 +41644,8 @@
             "source": "The game's vehicle error (Truck Test World, E1)",
             "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
             "order": "stopsTheVehicle",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "stationUnreachable",
@@ -41629,7 +41654,8 @@
             "source": "The game's vehicle error (Truck Test World, E2, T3 and T4)",
             "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
             "order": "stopsTheVehicle",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "incompatibleStation",
@@ -41638,20 +41664,41 @@
             "source": "Truck Test World, B7",
             "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
             "order": "stopsTheVehicle",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "waitCycleAtIntersections",
+            "title": "Wait cycle at intersections",
+            "summary": "\"Vehicle has spent too long waiting for a junction\": vehicles stand at stops that lie in an intersection, and each needs the intersection the next one stands in, back to the first. Once they all stand there, none can leave.",
+            "source": "The game's vehicle error (Truck Test World, B1)",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+            "order": "stopsLaterOrCanLock",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "stationOnThroughPath",
+            "title": "Station on a through path",
+            "summary": "Other vehicles drive over this truck station's docking node without stopping: they wait behind each vehicle that docks there, 10 s a dock.",
+            "source": "Truck Test World, B3",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+            "order": "delays",
+            "count": 0,
+            "notCheckedBecause": null
           }
         ],
         "vehicleRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a22f-58f3-7871-a220-3affadedcb98": {
+    "GET /api/v1/world/snapshots/01a2a288-af43-7d21-ad5b-74c8d53de1c2": {
       "status": 200,
       "body": {
-        "id": "01a2a22f-58f3-7871-a220-3affadedcb98",
+        "id": "01a2a288-af43-7d21-ad5b-74c8d53de1c2",
         "sessionName": "Development",
         "gameBuild": 517554,
         "savedAt": "2026-11-06T08:07:28.721+00:00",
-        "importedAt": "2026-12-23T09:15:41.683017+00:00",
+        "importedAt": "2026-12-23T10:53:16.483836+00:00",
         "counts": {
           "machines": 5,
           "providers": 7,
@@ -41664,7 +41711,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a2a22f-58f3-7871-a220-3affadedcb98/analysis": {
+    "GET /api/v1/world/snapshots/01a2a288-af43-7d21-ad5b-74c8d53de1c2/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -42000,7 +42047,7 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2a22f-58f3-7871-a220-3affadedcb98/design-risks": {
+    "GET /api/v1/world/snapshots/01a2a288-af43-7d21-ad5b-74c8d53de1c2/design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -42218,11 +42265,11 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2a22f-58f3-7871-a220-3affadedcb98/factories": {
+    "GET /api/v1/world/snapshots/01a2a288-af43-7d21-ad5b-74c8d53de1c2/factories": {
       "status": 200,
       "body": [
         {
-          "factoryId": "01a2a22f-b20f-7c1a-9981-36d095718d17",
+          "factoryId": "01a2a289-082e-73d9-af98-7e525cc1720e",
           "name": "Iron Plates",
           "traceable": true,
           "machines": [
@@ -42230,19 +42277,19 @@
               "id": "Persistent_Level:PersistentLevel.Build_ConstructorMk1_C_2147291547",
               "className": "Build_ConstructorMk1_C",
               "recipe": "Recipe_IronPlate_C",
-              "owner": "01a2a22f-b20f-7c1a-9981-36d095718d17"
+              "owner": "01a2a289-082e-73d9-af98-7e525cc1720e"
             },
             {
               "id": "Persistent_Level:PersistentLevel.Build_SmelterMk1_C_2147301226",
               "className": "Build_SmelterMk1_C",
               "recipe": "Recipe_IngotIron_C",
-              "owner": "01a2a22f-b20f-7c1a-9981-36d095718d17"
+              "owner": "01a2a289-082e-73d9-af98-7e525cc1720e"
             },
             {
               "id": "Persistent_Level:PersistentLevel.Build_SmelterMk1_C_2147301500",
               "className": "Build_SmelterMk1_C",
               "recipe": "Recipe_IngotIron_C",
-              "owner": "01a2a22f-b20f-7c1a-9981-36d095718d17"
+              "owner": "01a2a289-082e-73d9-af98-7e525cc1720e"
             }
           ],
           "logistics": 15,
@@ -42284,10 +42331,10 @@
         }
       ]
     },
-    "GET /api/v1/world/snapshots/01a2a22f-58f3-7871-a220-3affadedcb98/factories/01a2a22f-b20f-7c1a-9981-36d095718d17/analysis": {
+    "GET /api/v1/world/snapshots/01a2a288-af43-7d21-ad5b-74c8d53de1c2/factories/01a2a289-082e-73d9-af98-7e525cc1720e/analysis": {
       "status": 200,
       "body": {
-        "factoryId": "01a2a22f-b20f-7c1a-9981-36d095718d17",
+        "factoryId": "01a2a289-082e-73d9-af98-7e525cc1720e",
         "name": "Iron Plates",
         "settled": true,
         "summary": {
@@ -42420,7 +42467,7 @@
         "unknownSupply": []
       }
     },
-    "GET /api/v1/world/snapshots/01a2a22f-58f3-7871-a220-3affadedcb98/map": {
+    "GET /api/v1/world/snapshots/01a2a288-af43-7d21-ad5b-74c8d53de1c2/map": {
       "status": 200,
       "body": {
         "machines": [
@@ -47479,7 +47526,7 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2a22f-58f3-7871-a220-3affadedcb98/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a2a288-af43-7d21-ad5b-74c8d53de1c2/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -47528,7 +47575,8 @@
             "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
             "order": "stopsTrains",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "signalLoopsIntoItself",
@@ -47537,7 +47585,8 @@
             "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
             "order": "stopsTrains",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "mixedEntrySignals",
@@ -47546,7 +47595,8 @@
             "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
             "order": "stopsTrains",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "stationInAPathBlock",
@@ -47555,7 +47605,8 @@
             "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
             "order": "stopsTrains",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "deadEnd",
@@ -47564,7 +47615,8 @@
             "source": "Satisfactory Wiki, Buffer Stop",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Buffer_Stop",
             "order": "stopsTrains",
-            "count": 2
+            "count": 2,
+            "notCheckedBecause": null
           },
           {
             "kind": "trackEndsNotJoined",
@@ -47573,7 +47625,8 @@
             "source": "Satisfactory Wiki, Railway: Construction",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Railway#Construction",
             "order": "stopsTrains",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "stationReachedOnlyBackwards",
@@ -47582,7 +47635,8 @@
             "source": "Satisfactory Wiki, Train Station: Docking",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Docking",
             "order": "stopsTrains",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "twoWayTrackSignalledOneWay",
@@ -47591,7 +47645,8 @@
             "source": "Satisfactory Wiki, Train Signals: Tracks",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Tracks",
             "order": "canLockOrCollide",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "junctionGuardedByBlockSignals",
@@ -47600,7 +47655,8 @@
             "source": "Satisfactory Wiki, Train Signals: Junctions",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Junctions",
             "order": "canLockOrCollide",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "deadEndStation",
@@ -47609,7 +47665,8 @@
             "source": "Satisfactory Wiki, Train Station: Double-headed trains",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Double-headed_trains",
             "order": "canLockOrCollide",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "twoWayTrackSplitIntoBlocks",
@@ -47618,7 +47675,8 @@
             "source": "Satisfactory Wiki, Train Signals: Tracks",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Tracks",
             "order": "canLockOrCollide",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "ringOfBlocks",
@@ -47627,7 +47685,8 @@
             "source": "Satisfactory Wiki, Train Signals: Advanced description",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Advanced_description",
             "order": "canLockOrCollide",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "signalOnNoTrack",
@@ -47636,7 +47695,8 @@
             "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
             "order": "minor",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "pathSignalWhereABlockSignalWouldDo",
@@ -47645,13 +47705,14 @@
             "source": "Satisfactory Wiki, Train Signals: Path Signal",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Path_Signal",
             "order": "minor",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           }
         ],
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a22f-58f3-7871-a220-3affadedcb98/rails": {
+    "GET /api/v1/world/snapshots/01a2a288-af43-7d21-ad5b-74c8d53de1c2/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,
@@ -47691,7 +47752,8 @@
             "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
             "order": "trainErrors",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "stationUnreachableWithSignals",
@@ -47700,7 +47762,8 @@
             "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
             "order": "trainErrors",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "invalidLocomotivePlacement",
@@ -47709,7 +47772,8 @@
             "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
             "order": "trainErrors",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "waitCycle",
@@ -47718,7 +47782,8 @@
             "source": "Satisfactory Wiki, Train Signals: Advanced description",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Advanced_description",
             "order": "canLock",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "doesNotFitAfterPathSignal",
@@ -47727,7 +47792,8 @@
             "source": "Satisfactory Wiki, Train Signals: Path Signal",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Path_Signal",
             "order": "canLock",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "doesNotFitInPassingLane",
@@ -47736,7 +47802,8 @@
             "source": "Satisfactory Wiki, Train Signals: Tracks",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Tracks",
             "order": "canLock",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "longerThanItsPlatforms",
@@ -47745,7 +47812,8 @@
             "source": "Satisfactory Wiki, Train Station",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Usage",
             "order": "worksBadly",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "trainStationOnAThroughLine",
@@ -47754,13 +47822,14 @@
             "source": "Satisfactory Wiki, Train Station",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Usage",
             "order": "minor",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           }
         ],
         "trainRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a22f-58f3-7871-a220-3affadedcb98/vehicle-path-design-risks": {
+    "GET /api/v1/world/snapshots/01a2a288-af43-7d21-ad5b-74c8d53de1c2/vehicle-path-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -47829,7 +47898,8 @@
             "source": "Truck Test World, E1 and V4",
             "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
             "order": "stopsVehicles",
-            "count": 4
+            "count": 4,
+            "notCheckedBecause": null
           },
           {
             "kind": "deadEnd",
@@ -47838,13 +47908,14 @@
             "source": "Truck Test World, B5",
             "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
             "order": "stopsVehicles",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           }
         ],
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a22f-58f3-7871-a220-3affadedcb98/vehicles": {
+    "GET /api/v1/world/snapshots/01a2a288-af43-7d21-ad5b-74c8d53de1c2/vehicles": {
       "status": 200,
       "body": {
         "holdsVehiclePaths": true,
@@ -47857,7 +47928,8 @@
             "source": "The game's vehicle error (Truck Test World, E1)",
             "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
             "order": "stopsTheVehicle",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "stationUnreachable",
@@ -47866,7 +47938,8 @@
             "source": "The game's vehicle error (Truck Test World, E2, T3 and T4)",
             "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
             "order": "stopsTheVehicle",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "incompatibleStation",
@@ -47875,20 +47948,41 @@
             "source": "Truck Test World, B7",
             "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
             "order": "stopsTheVehicle",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "waitCycleAtIntersections",
+            "title": "Wait cycle at intersections",
+            "summary": "\"Vehicle has spent too long waiting for a junction\": vehicles stand at stops that lie in an intersection, and each needs the intersection the next one stands in, back to the first. Once they all stand there, none can leave.",
+            "source": "The game's vehicle error (Truck Test World, B1)",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+            "order": "stopsLaterOrCanLock",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "stationOnThroughPath",
+            "title": "Station on a through path",
+            "summary": "Other vehicles drive over this truck station's docking node without stopping: they wait behind each vehicle that docks there, 10 s a dock.",
+            "source": "Truck Test World, B3",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+            "order": "delays",
+            "count": 0,
+            "notCheckedBecause": null
           }
         ],
         "vehicleRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a22f-5c5e-7a2a-bef1-3c77bed51c12": {
+    "GET /api/v1/world/snapshots/01a2a288-b28e-77ae-99bd-81a33a4e39ea": {
       "status": 200,
       "body": {
-        "id": "01a2a22f-5c5e-7a2a-bef1-3c77bed51c12",
+        "id": "01a2a288-b28e-77ae-99bd-81a33a4e39ea",
         "sessionName": "Pipe Test World",
         "gameBuild": 523335,
         "savedAt": "2026-12-08T15:38:18.423+00:00",
-        "importedAt": "2026-12-23T09:15:42.558339+00:00",
+        "importedAt": "2026-12-23T10:53:17.326634+00:00",
         "counts": {
           "machines": 71,
           "providers": 65,
@@ -47901,7 +47995,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a2a22f-5c5e-7a2a-bef1-3c77bed51c12/analysis": {
+    "GET /api/v1/world/snapshots/01a2a288-b28e-77ae-99bd-81a33a4e39ea/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -52643,7 +52737,7 @@
         "truckStations": []
       }
     },
-    "GET /api/v1/world/snapshots/01a2a22f-5c5e-7a2a-bef1-3c77bed51c12/design-risks": {
+    "GET /api/v1/world/snapshots/01a2a288-b28e-77ae-99bd-81a33a4e39ea/design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -56108,11 +56202,11 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2a22f-5c5e-7a2a-bef1-3c77bed51c12/factories": {
+    "GET /api/v1/world/snapshots/01a2a288-b28e-77ae-99bd-81a33a4e39ea/factories": {
       "status": 200,
       "body": []
     },
-    "GET /api/v1/world/snapshots/01a2a22f-5c5e-7a2a-bef1-3c77bed51c12/map": {
+    "GET /api/v1/world/snapshots/01a2a288-b28e-77ae-99bd-81a33a4e39ea/map": {
       "status": 200,
       "body": {
         "machines": [
@@ -116396,7 +116490,7 @@
         "truckStations": []
       }
     },
-    "GET /api/v1/world/snapshots/01a2a22f-5c5e-7a2a-bef1-3c77bed51c12/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a2a288-b28e-77ae-99bd-81a33a4e39ea/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -116517,7 +116611,8 @@
             "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
             "order": "stopsTrains",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "signalLoopsIntoItself",
@@ -116526,7 +116621,8 @@
             "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
             "order": "stopsTrains",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "mixedEntrySignals",
@@ -116535,7 +116631,8 @@
             "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
             "order": "stopsTrains",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "stationInAPathBlock",
@@ -116544,7 +116641,8 @@
             "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
             "order": "stopsTrains",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "deadEnd",
@@ -116553,7 +116651,8 @@
             "source": "Satisfactory Wiki, Buffer Stop",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Buffer_Stop",
             "order": "stopsTrains",
-            "count": 6
+            "count": 6,
+            "notCheckedBecause": null
           },
           {
             "kind": "trackEndsNotJoined",
@@ -116562,7 +116661,8 @@
             "source": "Satisfactory Wiki, Railway: Construction",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Railway#Construction",
             "order": "stopsTrains",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "stationReachedOnlyBackwards",
@@ -116571,7 +116671,8 @@
             "source": "Satisfactory Wiki, Train Station: Docking",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Docking",
             "order": "stopsTrains",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "twoWayTrackSignalledOneWay",
@@ -116580,7 +116681,8 @@
             "source": "Satisfactory Wiki, Train Signals: Tracks",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Tracks",
             "order": "canLockOrCollide",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "junctionGuardedByBlockSignals",
@@ -116589,7 +116691,8 @@
             "source": "Satisfactory Wiki, Train Signals: Junctions",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Junctions",
             "order": "canLockOrCollide",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "deadEndStation",
@@ -116598,7 +116701,8 @@
             "source": "Satisfactory Wiki, Train Station: Double-headed trains",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Double-headed_trains",
             "order": "canLockOrCollide",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "twoWayTrackSplitIntoBlocks",
@@ -116607,7 +116711,8 @@
             "source": "Satisfactory Wiki, Train Signals: Tracks",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Tracks",
             "order": "canLockOrCollide",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "ringOfBlocks",
@@ -116616,7 +116721,8 @@
             "source": "Satisfactory Wiki, Train Signals: Advanced description",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Advanced_description",
             "order": "canLockOrCollide",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "signalOnNoTrack",
@@ -116625,7 +116731,8 @@
             "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
             "order": "minor",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "pathSignalWhereABlockSignalWouldDo",
@@ -116634,13 +116741,14 @@
             "source": "Satisfactory Wiki, Train Signals: Path Signal",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Path_Signal",
             "order": "minor",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           }
         ],
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a22f-5c5e-7a2a-bef1-3c77bed51c12/rails": {
+    "GET /api/v1/world/snapshots/01a2a288-b28e-77ae-99bd-81a33a4e39ea/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,
@@ -116692,7 +116800,8 @@
             "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
             "order": "trainErrors",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "stationUnreachableWithSignals",
@@ -116701,7 +116810,8 @@
             "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
             "order": "trainErrors",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "invalidLocomotivePlacement",
@@ -116710,7 +116820,8 @@
             "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
             "order": "trainErrors",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "waitCycle",
@@ -116719,7 +116830,8 @@
             "source": "Satisfactory Wiki, Train Signals: Advanced description",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Advanced_description",
             "order": "canLock",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "doesNotFitAfterPathSignal",
@@ -116728,7 +116840,8 @@
             "source": "Satisfactory Wiki, Train Signals: Path Signal",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Path_Signal",
             "order": "canLock",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "doesNotFitInPassingLane",
@@ -116737,7 +116850,8 @@
             "source": "Satisfactory Wiki, Train Signals: Tracks",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Tracks",
             "order": "canLock",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "longerThanItsPlatforms",
@@ -116746,7 +116860,8 @@
             "source": "Satisfactory Wiki, Train Station",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Usage",
             "order": "worksBadly",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "trainStationOnAThroughLine",
@@ -116755,13 +116870,14 @@
             "source": "Satisfactory Wiki, Train Station",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Usage",
             "order": "minor",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           }
         ],
         "trainRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a22f-5c5e-7a2a-bef1-3c77bed51c12/vehicle-path-design-risks": {
+    "GET /api/v1/world/snapshots/01a2a288-b28e-77ae-99bd-81a33a4e39ea/vehicle-path-design-risks": {
       "status": 200,
       "body": {
         "risks": [],
@@ -116773,7 +116889,8 @@
             "source": "Truck Test World, E1 and V4",
             "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
             "order": "stopsVehicles",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "deadEnd",
@@ -116782,13 +116899,14 @@
             "source": "Truck Test World, B5",
             "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
             "order": "stopsVehicles",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           }
         ],
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a22f-5c5e-7a2a-bef1-3c77bed51c12/vehicles": {
+    "GET /api/v1/world/snapshots/01a2a288-b28e-77ae-99bd-81a33a4e39ea/vehicles": {
       "status": 200,
       "body": {
         "holdsVehiclePaths": true,
@@ -116801,7 +116919,8 @@
             "source": "The game's vehicle error (Truck Test World, E1)",
             "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
             "order": "stopsTheVehicle",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "stationUnreachable",
@@ -116810,7 +116929,8 @@
             "source": "The game's vehicle error (Truck Test World, E2, T3 and T4)",
             "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
             "order": "stopsTheVehicle",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "incompatibleStation",
@@ -116819,20 +116939,41 @@
             "source": "Truck Test World, B7",
             "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
             "order": "stopsTheVehicle",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "waitCycleAtIntersections",
+            "title": "Wait cycle at intersections",
+            "summary": "\"Vehicle has spent too long waiting for a junction\": vehicles stand at stops that lie in an intersection, and each needs the intersection the next one stands in, back to the first. Once they all stand there, none can leave.",
+            "source": "The game's vehicle error (Truck Test World, B1)",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+            "order": "stopsLaterOrCanLock",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "stationOnThroughPath",
+            "title": "Station on a through path",
+            "summary": "Other vehicles drive over this truck station's docking node without stopping: they wait behind each vehicle that docks there, 10 s a dock.",
+            "source": "Truck Test World, B3",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+            "order": "delays",
+            "count": 0,
+            "notCheckedBecause": null
           }
         ],
         "vehicleRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a22f-5fb0-7b74-849f-ebeef70b3237": {
+    "GET /api/v1/world/snapshots/01a2a288-b5b6-7f25-b4a0-e347d1f808fa": {
       "status": 200,
       "body": {
-        "id": "01a2a22f-5fb0-7b74-849f-ebeef70b3237",
+        "id": "01a2a288-b5b6-7f25-b4a0-e347d1f808fa",
         "sessionName": "Truck Test World",
         "gameBuild": 588266,
         "savedAt": "2026-12-21T19:24:04.69+00:00",
-        "importedAt": "2026-12-23T09:15:43.408584+00:00",
+        "importedAt": "2026-12-23T10:53:18.134411+00:00",
         "counts": {
           "machines": 0,
           "providers": 4,
@@ -116845,7 +116986,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a2a22f-5fb0-7b74-849f-ebeef70b3237/analysis": {
+    "GET /api/v1/world/snapshots/01a2a288-b5b6-7f25-b4a0-e347d1f808fa/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -117143,7 +117284,7 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2a22f-5fb0-7b74-849f-ebeef70b3237/design-risks": {
+    "GET /api/v1/world/snapshots/01a2a288-b5b6-7f25-b4a0-e347d1f808fa/design-risks": {
       "status": 200,
       "body": {
         "risks": [],
@@ -117295,11 +117436,11 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2a22f-5fb0-7b74-849f-ebeef70b3237/factories": {
+    "GET /api/v1/world/snapshots/01a2a288-b5b6-7f25-b4a0-e347d1f808fa/factories": {
       "status": 200,
       "body": []
     },
-    "GET /api/v1/world/snapshots/01a2a22f-5fb0-7b74-849f-ebeef70b3237/map": {
+    "GET /api/v1/world/snapshots/01a2a288-b5b6-7f25-b4a0-e347d1f808fa/map": {
       "status": 200,
       "body": {
         "machines": [],
@@ -179202,7 +179343,7 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2a22f-5fb0-7b74-849f-ebeef70b3237/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a2a288-b5b6-7f25-b4a0-e347d1f808fa/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [],
@@ -179214,7 +179355,8 @@
             "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
             "order": "stopsTrains",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "signalLoopsIntoItself",
@@ -179223,7 +179365,8 @@
             "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
             "order": "stopsTrains",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "mixedEntrySignals",
@@ -179232,7 +179375,8 @@
             "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
             "order": "stopsTrains",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "stationInAPathBlock",
@@ -179241,7 +179385,8 @@
             "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
             "order": "stopsTrains",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "deadEnd",
@@ -179250,7 +179395,8 @@
             "source": "Satisfactory Wiki, Buffer Stop",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Buffer_Stop",
             "order": "stopsTrains",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "trackEndsNotJoined",
@@ -179259,7 +179405,8 @@
             "source": "Satisfactory Wiki, Railway: Construction",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Railway#Construction",
             "order": "stopsTrains",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "stationReachedOnlyBackwards",
@@ -179268,7 +179415,8 @@
             "source": "Satisfactory Wiki, Train Station: Docking",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Docking",
             "order": "stopsTrains",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "twoWayTrackSignalledOneWay",
@@ -179277,7 +179425,8 @@
             "source": "Satisfactory Wiki, Train Signals: Tracks",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Tracks",
             "order": "canLockOrCollide",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "junctionGuardedByBlockSignals",
@@ -179286,7 +179435,8 @@
             "source": "Satisfactory Wiki, Train Signals: Junctions",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Junctions",
             "order": "canLockOrCollide",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "deadEndStation",
@@ -179295,7 +179445,8 @@
             "source": "Satisfactory Wiki, Train Station: Double-headed trains",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Double-headed_trains",
             "order": "canLockOrCollide",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "twoWayTrackSplitIntoBlocks",
@@ -179304,7 +179455,8 @@
             "source": "Satisfactory Wiki, Train Signals: Tracks",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Tracks",
             "order": "canLockOrCollide",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "ringOfBlocks",
@@ -179313,7 +179465,8 @@
             "source": "Satisfactory Wiki, Train Signals: Advanced description",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Advanced_description",
             "order": "canLockOrCollide",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "signalOnNoTrack",
@@ -179322,7 +179475,8 @@
             "source": "The game's signal error (Satisfactory Wiki, Train Signals: States)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#States",
             "order": "minor",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "pathSignalWhereABlockSignalWouldDo",
@@ -179331,13 +179485,14 @@
             "source": "Satisfactory Wiki, Train Signals: Path Signal",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Path_Signal",
             "order": "minor",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           }
         ],
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a22f-5fb0-7b74-849f-ebeef70b3237/rails": {
+    "GET /api/v1/world/snapshots/01a2a288-b5b6-7f25-b4a0-e347d1f808fa/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,
@@ -179352,7 +179507,8 @@
             "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
             "order": "trainErrors",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "stationUnreachableWithSignals",
@@ -179361,7 +179517,8 @@
             "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
             "order": "trainErrors",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "invalidLocomotivePlacement",
@@ -179370,7 +179527,8 @@
             "source": "The game's train error (Satisfactory Wiki, Electric Locomotive: Automation)",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation",
             "order": "trainErrors",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "waitCycle",
@@ -179379,7 +179537,8 @@
             "source": "Satisfactory Wiki, Train Signals: Advanced description",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Advanced_description",
             "order": "canLock",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "doesNotFitAfterPathSignal",
@@ -179388,7 +179547,8 @@
             "source": "Satisfactory Wiki, Train Signals: Path Signal",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Path_Signal",
             "order": "canLock",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "doesNotFitInPassingLane",
@@ -179397,7 +179557,8 @@
             "source": "Satisfactory Wiki, Train Signals: Tracks",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Signals#Tracks",
             "order": "canLock",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "longerThanItsPlatforms",
@@ -179406,7 +179567,8 @@
             "source": "Satisfactory Wiki, Train Station",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Usage",
             "order": "worksBadly",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           },
           {
             "kind": "trainStationOnAThroughLine",
@@ -179415,13 +179577,14 @@
             "source": "Satisfactory Wiki, Train Station",
             "sourceUrl": "https://satisfactory.wiki.gg/wiki/Train_Station#Usage",
             "order": "minor",
-            "count": 0
+            "count": 0,
+            "notCheckedBecause": null
           }
         ],
         "trainRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a22f-5fb0-7b74-849f-ebeef70b3237/vehicle-path-design-risks": {
+    "GET /api/v1/world/snapshots/01a2a288-b5b6-7f25-b4a0-e347d1f808fa/vehicle-path-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -179516,7 +179679,8 @@
             "source": "Truck Test World, E1 and V4",
             "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
             "order": "stopsVehicles",
-            "count": 2
+            "count": 2,
+            "notCheckedBecause": null
           },
           {
             "kind": "deadEnd",
@@ -179525,13 +179689,14 @@
             "source": "Truck Test World, B5",
             "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
             "order": "stopsVehicles",
-            "count": 3
+            "count": 3,
+            "notCheckedBecause": null
           }
         ],
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a22f-5fb0-7b74-849f-ebeef70b3237/vehicles": {
+    "GET /api/v1/world/snapshots/01a2a288-b5b6-7f25-b4a0-e347d1f808fa/vehicles": {
       "status": 200,
       "body": {
         "holdsVehiclePaths": true,
@@ -179684,7 +179849,10 @@
                   "z": 76.38
                 },
                 "numbers": [],
-                "fluidStation": false
+                "fluidStation": false,
+                "waits": [],
+                "docking": [],
+                "heldUp": []
               },
               {
                 "kind": "incompatibleStation",
@@ -179701,7 +179869,10 @@
                   "z": 76.38
                 },
                 "numbers": [],
-                "fluidStation": false
+                "fluidStation": false,
+                "waits": [],
+                "docking": [],
+                "heldUp": []
               }
             ],
             "riskCount": 2
@@ -179785,8 +179956,58 @@
             "routeLengthMetres": 121.075,
             "roundTripSeconds": null,
             "refuelsAt": [],
-            "risks": [],
-            "riskCount": 0
+            "risks": [
+              {
+                "kind": "waitCycleAtIntersections",
+                "vehicles": [
+                  "Persistent_Level:PersistentLevel.BP_Truck_C_2146887078",
+                  "Persistent_Level:PersistentLevel.BP_Truck_C_2147036105"
+                ],
+                "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029084",
+                "from": null,
+                "stop": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147029083",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029084"
+                },
+                "position": {
+                  "x": 2380.33,
+                  "y": -1690.47,
+                  "z": 76.38
+                },
+                "numbers": [
+                  {
+                    "name": "stops",
+                    "value": 2,
+                    "unit": null
+                  },
+                  {
+                    "name": "vehicles",
+                    "value": 2,
+                    "unit": null
+                  }
+                ],
+                "fluidStation": null,
+                "waits": [
+                  {
+                    "stop": {
+                      "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147029083",
+                      "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029084"
+                    },
+                    "vehicles": ["Persistent_Level:PersistentLevel.BP_Truck_C_2146887078"]
+                  },
+                  {
+                    "stop": {
+                      "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147028453",
+                      "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147028454"
+                    },
+                    "vehicles": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147036105"]
+                  }
+                ],
+                "docking": [],
+                "heldUp": []
+              }
+            ],
+            "riskCount": 1
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147092613",
@@ -180091,7 +180312,10 @@
                   "z": 76.38
                 },
                 "numbers": [],
-                "fluidStation": null
+                "fluidStation": null,
+                "waits": [],
+                "docking": [],
+                "heldUp": []
               }
             ],
             "riskCount": 1
@@ -180148,7 +180372,10 @@
                   "z": 76.38
                 },
                 "numbers": [],
-                "fluidStation": null
+                "fluidStation": null,
+                "waits": [],
+                "docking": [],
+                "heldUp": []
               }
             ],
             "riskCount": 1
@@ -180369,8 +180596,58 @@
             "routeLengthMetres": 156.11,
             "roundTripSeconds": null,
             "refuelsAt": [],
-            "risks": [],
-            "riskCount": 0
+            "risks": [
+              {
+                "kind": "waitCycleAtIntersections",
+                "vehicles": [
+                  "Persistent_Level:PersistentLevel.BP_Truck_C_2146887078",
+                  "Persistent_Level:PersistentLevel.BP_Truck_C_2147036105"
+                ],
+                "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029084",
+                "from": null,
+                "stop": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147029083",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029084"
+                },
+                "position": {
+                  "x": 2380.33,
+                  "y": -1690.47,
+                  "z": 76.38
+                },
+                "numbers": [
+                  {
+                    "name": "stops",
+                    "value": 2,
+                    "unit": null
+                  },
+                  {
+                    "name": "vehicles",
+                    "value": 2,
+                    "unit": null
+                  }
+                ],
+                "fluidStation": null,
+                "waits": [
+                  {
+                    "stop": {
+                      "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147029083",
+                      "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029084"
+                    },
+                    "vehicles": ["Persistent_Level:PersistentLevel.BP_Truck_C_2146887078"]
+                  },
+                  {
+                    "stop": {
+                      "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147028453",
+                      "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147028454"
+                    },
+                    "vehicles": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147036105"]
+                  }
+                ],
+                "docking": [],
+                "heldUp": []
+              }
+            ],
+            "riskCount": 1
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147088923",
@@ -180413,8 +180690,32 @@
             "routeLengthMetres": 199.126,
             "roundTripSeconds": 63.98997,
             "refuelsAt": [],
-            "risks": [],
-            "riskCount": 0
+            "risks": [
+              {
+                "kind": "stationOnThroughPath",
+                "vehicles": [
+                  "Persistent_Level:PersistentLevel.BP_Truck_C_2147081835",
+                  "Persistent_Level:PersistentLevel.BP_Truck_C_2147088923"
+                ],
+                "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110915",
+                "from": null,
+                "stop": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147110914",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110915"
+                },
+                "position": {
+                  "x": 2276.62,
+                  "y": -1767.48,
+                  "z": 76.38
+                },
+                "numbers": [],
+                "fluidStation": null,
+                "waits": [],
+                "docking": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147081835"],
+                "heldUp": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147088923"]
+              }
+            ],
+            "riskCount": 1
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147226962",
@@ -180497,7 +180798,10 @@
                     "unit": null
                   }
                 ],
-                "fluidStation": null
+                "fluidStation": null,
+                "waits": [],
+                "docking": [],
+                "heldUp": []
               }
             ],
             "riskCount": 1
@@ -180728,8 +181032,32 @@
             "routeLengthMetres": 199.126,
             "roundTripSeconds": 64.00304,
             "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110915"],
-            "risks": [],
-            "riskCount": 0
+            "risks": [
+              {
+                "kind": "stationOnThroughPath",
+                "vehicles": [
+                  "Persistent_Level:PersistentLevel.BP_Truck_C_2147081835",
+                  "Persistent_Level:PersistentLevel.BP_Truck_C_2147088923"
+                ],
+                "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110915",
+                "from": null,
+                "stop": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147110914",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110915"
+                },
+                "position": {
+                  "x": 2276.62,
+                  "y": -1767.48,
+                  "z": 76.38
+                },
+                "numbers": [],
+                "fluidStation": null,
+                "waits": [],
+                "docking": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147081835"],
+                "heldUp": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147088923"]
+              }
+            ],
+            "riskCount": 1
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147222630",
@@ -180886,7 +181214,8 @@
             "source": "The game's vehicle error (Truck Test World, E1)",
             "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
             "order": "stopsTheVehicle",
-            "count": 1
+            "count": 1,
+            "notCheckedBecause": null
           },
           {
             "kind": "stationUnreachable",
@@ -180895,7 +181224,8 @@
             "source": "The game's vehicle error (Truck Test World, E2, T3 and T4)",
             "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
             "order": "stopsTheVehicle",
-            "count": 2
+            "count": 2,
+            "notCheckedBecause": null
           },
           {
             "kind": "incompatibleStation",
@@ -180904,7 +181234,28 @@
             "source": "Truck Test World, B7",
             "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
             "order": "stopsTheVehicle",
-            "count": 2
+            "count": 2,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "waitCycleAtIntersections",
+            "title": "Wait cycle at intersections",
+            "summary": "\"Vehicle has spent too long waiting for a junction\": vehicles stand at stops that lie in an intersection, and each needs the intersection the next one stands in, back to the first. Once they all stand there, none can leave.",
+            "source": "The game's vehicle error (Truck Test World, B1)",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+            "order": "stopsLaterOrCanLock",
+            "count": 1,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "stationOnThroughPath",
+            "title": "Station on a through path",
+            "summary": "Other vehicles drive over this truck station's docking node without stopping: they wait behind each vehicle that docks there, 10 s a dock.",
+            "source": "Truck Test World, B3",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+            "order": "delays",
+            "count": 1,
+            "notCheckedBecause": null
           }
         ],
         "vehicleRisksNotCheckedBecause": null
