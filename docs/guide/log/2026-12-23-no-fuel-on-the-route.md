@@ -21,16 +21,16 @@ Ticket #421 of spec #403, rule BR-A30. The Vehicles tab now says which vehicles 
 ## Design
 
 - `StationFuel` owns the question whether a stop can refuel: its callers don't know about slots and belts.
-- `WorldGraph.OnTheLinesInto(id)` was private to `StationCargo`. It now answers for the cargo and the fuel, so there is one walk back over the belts.
+- `WorldGraph.LinesInto(id, pastSorters)` is the one walk back over the belts, moved out of `StationCargo`. The cargo stops at a sorting splitter, because what is behind it may go elsewhere; the fuel walks past it, and also counts what a container on the line holds.
 - `VehicleRisks.Find(layout)` keeps its interface.
 
 ## Shortcuts
 
-- **Whatever is on the fuel input's line counts as fuel.** The Catalog has no list of what a vehicle burns, so a wrong item there hides the risk. The deep version is that list in the Catalog.
+- **Whatever is on the fuel input's line counts as fuel.** The Catalog has no list of what a vehicle burns, so a wrong item there hides the risk. The same goes for a sorting splitter on the line: its rules aren't read. The deep version is that list in the Catalog.
 
 ## Technical choices to overrule
 
-- **A belt that is empty in the save brings no fuel**, also when it was only empty for that moment.
+- **A line without any item on its belts or in its containers brings no fuel**, also when it was only empty for that moment. A miner or machine at its start isn't looked at.
 - **f1 has the risk although it refuelled before:** its station's record says so, but nothing is left there and nothing is connected.
 - **The risk sits at the vehicle's first stop**, since the whole route lacks fuel and the map needs one place.
 - **A vehicle without stops is left to *not enough stations*.**

@@ -30,6 +30,24 @@ public class StationFuelTests
     }
 
     [Fact]
+    public void A_stop_can_refuel_when_the_fuel_is_behind_a_sorting_splitter()
+    {
+        Logistics before = Carrying("before");
+        Logistics sorter = new(BuildableId.Of("sorter"), LogisticsKind.Splitter, sortRules: [new SortRule(0, SortRuleKind.Item, Coal)]);
+
+        Assert.True(new StationFuel([], Last.Id).CanRefuel(
+            WorldOf(Last, [before, sorter], new Connection(before.Id, sorter.Id), new Connection(sorter.Id, Last.Id))));
+    }
+
+    [Fact]
+    public void A_stop_can_refuel_when_a_container_on_the_line_holds_the_fuel()
+    {
+        Logistics container = new(BuildableId.Of("container"), LogisticsKind.StorageContainer, stock: new Dictionary<ItemId, decimal> { [Coal] = 1000 });
+
+        Assert.True(new StationFuel([], Last.Id).CanRefuel(WorldOf(Last, [container], new Connection(container.Id, Last.Id))));
+    }
+
+    [Fact]
     public void A_belt_with_nothing_on_its_line_brings_no_fuel()
     {
         Assert.False(new StationFuel([], Last.Id).CanRefuel(WorldOf(Last, [])));
