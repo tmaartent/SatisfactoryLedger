@@ -30,6 +30,21 @@ public class VehicleWaitCycleTests
     }
 
     [Fact]
+    public void A_stop_with_two_ways_in_gives_one_wait_cycle_with_the_vehicles_of_both()
+    {
+        VehicleRisk risk = Assert.Single(WaitCyclesIn(BothDrive(Roads())
+            .Path("other east in", "other east far", "east stop")
+            .Path("other east out", "east stop", "other east far")
+            .Blocks("other east out", 2)
+            .Overlap("other east out", 0, "west in", 0)
+            .Overlap("west out", 0, "other east in", 0)
+            .Vehicle("other east truck", "east stop", "other east far")));
+
+        Assert.Equal([Id("east stop"), Id("west stop")], risk.Waits.Select(wait => wait.Stop));
+        Assert.Equal([[Id("east truck"), Id("other east truck")], [Id("west truck")]], risk.Waits.Select(wait => wait.Vehicles));
+    }
+
+    [Fact]
     public void One_vehicle_stopping_at_both_stops_cant_wait_for_itself()
     {
         Assert.Empty(WaitCyclesIn(Roads()

@@ -42,5 +42,7 @@ The open shortcuts of `2026-12-23-vehicle-risks.md` stay as they are: the chosen
 - **A legacy path is named only when a vehicle drives it.** The other risks on that route are still found.
 - **Two held stretches that overlap each other can't lock**, because the game lets only one vehicle in.
 - **A wait cycle is placed at its first stop**, and a through path at its station.
+- **A stop with several ways in is one stop:** the vehicles of all of them are named together, so the lock is counted once.
+- **A vehicle with an unpredictable leg to a station doesn't count as docking there**, although it does dock whichever way it takes: BR-A30 keeps such a leg out of the other risks.
 - **A vehicle that passes its own station isn't held up by itself.**
 - **The recorded e2e answers are new for all four test worlds**, since every risk kind now carries `notCheckedBecause`.

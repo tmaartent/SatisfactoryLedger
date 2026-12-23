@@ -75,7 +75,7 @@ public static class VehicleRisks
     {
         ILookup<BuildableId, BuildableId> dockingAt = VehiclesAt(vehicles, vehicle => layout.RouteOf(vehicle).Legs
             .Select((leg, index) => (leg.Problem, To: vehicle.Stops[(index + 1) % vehicle.Stops.Count]))
-            .Where(leg => leg.Problem != VehicleLegProblem.NoWay)
+            .Where(leg => leg.Problem is null)
             .Select(leg => leg.To));
         ILookup<BuildableId, BuildableId> passing = VehiclesAt(vehicles, vehicle => layout.RouteOf(vehicle).Legs
             .SelectMany(leg => leg.Paths.SkipLast(1))

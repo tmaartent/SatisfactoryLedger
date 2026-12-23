@@ -210,5 +210,20 @@ public class VehicleRisksTests
             .Vehicle("passer", "a", "c")));
     }
 
+    [Fact]
+    public void A_vehicle_with_an_unpredictable_leg_to_a_station_holds_nobody_up_there()
+    {
+        Assert.Empty(RisksOf(new VehiclePathLayoutBuilder()
+            .Path("in left", "a", "b", 10)
+            .Path("in right", "a", "b", 10)
+            .Path("out", "b", "a", 10)
+            .Path("on in", "c", "b", 10)
+            .Path("on", "b", "d", 10)
+            .Path("home", "d", "c", 10)
+            .Station("depot", "b")
+            .Vehicle("docker", "a", "b")
+            .Vehicle("passer", "c", "d")));
+    }
+
     private static VehiclePathLayoutBuilder PastTheDepot() => new VehiclePathLayoutBuilder().Line("a", "b", "c", "a").Station("depot", "b", 3, 4);
 }
