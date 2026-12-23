@@ -102,6 +102,21 @@
         <app-risk-details [details]="card.details" />
       </section>
     }
+    @if (layers.text(); as text) {
+      <section
+        class="piece-text"
+        role="tooltip"
+        [class.above]="text.above"
+        [style.left.px]="text.left"
+        [style.max-width.px]="text.width"
+        [style.top.px]="text.top"
+      >
+        <strong>{{ text.details.title }}</strong>
+        @for (line of text.details.lines; track $index) {
+          <div>{{ line }}</div>
+        }
+      </section>
+    }
     @if (dragBox(); as box) {
       <div
         class="drag-box"
@@ -440,7 +455,8 @@
     } @else {
       <p class="muted">
         Click a machine to see its recipe, what it holds, and why it runs as it does; a belt, pipe
-        or lift to see what's on it; a rail piece or a vehicle path to see what it is.
+        or lift to see what's on it; a rail piece or a vehicle path to see what it is; a vehicle to
+        see its route.
       </p>
     }
   </div>
@@ -519,7 +535,8 @@
           [details]="vehicles.choice.details()"
           [(chosen)]="vehicles.choice.chosen"
           [(picked)]="vehicles.choice.pickedRisk"
-          none="No vehicle's route passes through this area."
+          [selectedOutside]="vehicles.choice.selectedOutside()"
+          none="No vehicle's route passes through this area, and none is known to have stood in it."
         />
       </section>
     </ng-template>

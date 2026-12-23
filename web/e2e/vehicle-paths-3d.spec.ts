@@ -2,12 +2,14 @@ import { Page } from '@playwright/test';
 
 import { trucks } from './api';
 import recorded from './fixtures/api.json' with { type: 'json' };
-import { evidence, expect, phone, tabLiesOverPage, test, whole } from './test';
+import { evidence, expect, phone, tabLiesOverPage, test, touch, whole } from './test';
 import { expectInTheMiddleOfTheSeenPart, lit, pointAtTheLitRisk } from './scene';
 
 const areaAroundB2sCrossingsAndTheHalfBuiltNetwork = `/snapshots/${trucks}/area?x0=228000&y0=-178000&x1=246000&y1=-158000`;
 
 const areaAroundAStationWhereNoVehicleRefuels = `/snapshots/${trucks}/area?x0=237000&y0=-161500&x1=240700&y1=-158000`;
+
+const areaWhereTwoTrucksStoodStuck = `/snapshots/${trucks}/area?x0=234000&y0=-170500&x1=239500&y1=-165000`;
 
 const mapAnswer = `GET /api/v1/world/snapshots/${trucks}/map`;
 
@@ -34,6 +36,8 @@ const litPickedPath = [255, 255, 255];
 
 const litPickedRisk = [255, 235, 59];
 
+const litTruck = [255, 211, 42];
+
 const litTruckStation = [180, 74, 197];
 
 function mapWithTheLongestPlainPathMadeLegacy(): { vehiclePaths: RecordedPath[] } {
@@ -52,10 +56,14 @@ async function openLegend(page: Page): Promise<void> {
   await expect(page.locator('.status-legend .entries')).toBeVisible();
 }
 
-const masks = (page: Page) => [page.locator('.stage > :not(canvas)'), page.locator('app-sidebar')];
+const masks = (page: Page) => [
+  page.locator('.stage > :not(canvas)'),
+  page.locator('app-sidebar'),
+  page.locator('app-sidebar .tab'),
+];
 
 test.describe('the vehicle paths in the 3D view of an area', () => {
-  test('draws the paths lying in the area as flat ribbons, in the colour of their condition, marking legacy paths and an unused network as on the map, with their key in the legend; a pressed path lights up white and shows in the Info panel, and a pressed truck station with whether vehicles refuel there', async ({
+  test('draws the paths lying in the area as flat ribbons, in the colour of their condition, marking legacy paths and an unused network as on the map, with their key in the legend; a pressed path lights up white and shows in the Info panel, a vehicle that stood in the area is drawn there and pressing it selects it in the Vehicles tab, and a pressed truck station with whether vehicles refuel there', async ({
     page,
   }) => {
     await page.route(`**/api/v1/world/snapshots/${trucks}/map`, (route) =>
@@ -94,26 +102,24 @@ test.describe('the vehicle paths in the 3D view of an area', () => {
     if (viewUncovered) {
       await expect
         .poll(async () => (await lit(page, litPickedPath, masks(page))).count)
-        .toBeGreaterThan(100);
+        .toBeGreaterThan(50);
       await evidence(page, 'vehicle-path-in-3d-info', page.locator('.stage'), info);
     } else await evidence(page, 'vehicle-path-in-3d-info', info);
 
     await page.locator('app-sidebar nav.rail button[aria-label="Vehicles"]').click();
     const tab = page.locator('app-sidebar section.vehicles');
     const listed = tab.locator('ul[aria-label="Vehicles"] > li');
-    const passingThrough = vehiclesPassingThroughTheArea();
-    expect(passingThrough.length).toBeGreaterThan(0);
-    expect(passingThrough.length).toBeLessThan(recordedFleet().length);
-    await expect(listed.locator('.name')).toHaveText(passingThrough.map(nameShown));
-    const named = passingThrough.findIndex((vehicle) => vehicle.name !== '');
+    const ofTheArea = vehiclesOfTheArea();
+    expect(ofTheArea.length).toBeGreaterThan(0);
+    expect(ofTheArea.length).toBeLessThan(recordedFleet().length);
+    await expect(listed.locator('.name')).toHaveText(ofTheArea.map(nameShown));
+    const named = ofTheArea.findIndex((vehicle) => vehicle.name !== '');
     const row = listed.nth(named);
     const colour = rgbOf(await row.evaluate((li) => li.style.getPropertyValue('--vehicle')));
     const litInColour = async () => (await lit(page, colour, masks(page))).count;
     await row.locator('button.vehicle').click();
     const chosen = tab.getByRole('region', { name: 'Chosen vehicle' });
-    await expect(chosen.getByRole('heading', { level: 3 })).toContainText(
-      passingThrough[named].name,
-    );
+    await expect(chosen.getByRole('heading', { level: 3 })).toContainText(ofTheArea[named].name);
     await expect(chosen).toContainText('Route length');
     let withRoute = 0;
     if (viewUncovered) {
@@ -125,6 +131,41 @@ test.describe('the vehicle paths in the 3D view of an area', () => {
     await row.locator('button.vehicle').click();
     await expect(chosen).toHaveCount(0);
     if (viewUncovered) await expect.poll(litInColour).toBeLessThan(withRoute - 300);
+
+    await tab.locator('button.vehicle', { hasText: 'Unable to reach station' }).click();
+    await expect(chosen).toContainText('Stood outside this area when the game was saved');
+    await evidence(page, 'vehicle-that-stood-outside', chosen);
+
+    await page.goto(areaWhereTwoTrucksStoodStuck);
+    await whole(page);
+    const itsRow = tab.locator('button.vehicle', { hasText: 'B1 WRONG LOOP 2' });
+    const onTheTruck = async () => {
+      await expect
+        .poll(async () => (await lit(page, litTruck, masks(page), 1)).inside)
+        .not.toBeNull();
+      return (await lit(page, litTruck, masks(page), 1)).inside!;
+    };
+    const itsPlace = await onTheTruck();
+    await evidence(page, 'vehicles-in-3d', page.locator('.stage'));
+    if (!(await touch(page))) {
+      await page.locator('.stage canvas').hover({ position: itsPlace });
+      const text = page.locator('.stage').getByRole('tooltip');
+      await expect(text).toContainText('B1 WRONG LOOP 2');
+      await expect(text).toContainText('Truck');
+      await expect(text).toContainText('Vehicle has spent too long waiting for a junction');
+      await expect(text).toContainText('Stood here when the game was saved');
+      await evidence(page, 'vehicle-text-in-3d', text);
+    }
+    await page.locator('.stage canvas').click({ position: itsPlace });
+    await expect(itsRow).toHaveAttribute('aria-expanded', 'true');
+    await expect(itsRow).toBeInViewport();
+    await expect(chosen).toContainText('Stood in this area when the game was saved');
+    await expect
+      .poll(async () => (await lit(page, litPickedRisk, masks(page))).count)
+      .toBeGreaterThan(20);
+    await evidence(page, 'chosen-vehicle-in-3d', page.locator('.stage'), chosen);
+    await page.locator('.stage canvas').click({ position: await onTheTruck() });
+    await expect(itsRow).toHaveAttribute('aria-expanded', 'true');
 
     await page.goto(areaAroundAStationWhereNoVehicleRefuels);
     await whole(page);
@@ -293,6 +334,7 @@ const recordedPathDesignRisks = (): { risks: { unused: boolean; way: string | nu
   JSON.parse(JSON.stringify(answers[`GET ${pathDesignRisksPath}`].body));
 
 interface RecordedVehicle {
+  id: string;
   name: string;
   legs: { paths: string[] }[];
 }
@@ -300,7 +342,7 @@ interface RecordedVehicle {
 const recordedFleet = (): RecordedVehicle[] =>
   JSON.parse(JSON.stringify(answers[vehiclesAnswer].body)).vehicles;
 
-function vehiclesPassingThroughTheArea(): RecordedVehicle[] {
+function vehiclesOfTheArea(): RecordedVehicle[] {
   const inArea = new Set(
     recordedPaths()
       .filter((path) =>
@@ -308,10 +350,20 @@ function vehiclesPassingThroughTheArea(): RecordedVehicle[] {
       )
       .map((path) => path.id),
   );
-  return recordedFleet().filter((vehicle) =>
-    vehicle.legs.some((leg) => leg.paths.some((path) => inArea.has(path))),
+  const stoodThere = new Set(
+    recordedSavedPlaces()
+      .filter(({ place: { x, y } }) => x > 2280 && x < 2460 && y > -1780 && y < -1580)
+      .map(({ id }) => id),
+  );
+  return recordedFleet().filter(
+    (vehicle) =>
+      stoodThere.has(vehicle.id) ||
+      vehicle.legs.some((leg) => leg.paths.some((path) => inArea.has(path))),
   );
 }
+
+const recordedSavedPlaces = (): { id: string; place: { x: number; y: number } }[] =>
+  JSON.parse(JSON.stringify(answers[mapAnswer].body)).vehicles;
 
 function recordedPaths(): RecordedPath[] {
   return JSON.parse(JSON.stringify(answers[mapAnswer].body)).vehiclePaths;

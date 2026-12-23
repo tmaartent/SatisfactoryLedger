@@ -18,6 +18,7 @@ const f1Details: VehicleDetails = {
   name: 'f1',
   kind: 'Truck',
   error: null,
+  savedPlace: 'Stood outside this area when the game was saved',
   stops: ['f1 coal fuel limited', 'far off station'],
   unpredictable: ['far off station → f1 coal fuel limited: no way there'],
   risks: [],
@@ -213,6 +214,7 @@ describe('VehiclesTab', () => {
       'f1 coal fuel limited',
       'far off station',
     ]);
+    expect(details.textContent).toContain('Stood outside this area when the game was saved');
     expect(details.textContent).toContain('1486.8 m');
     expect(details.textContent).toContain('166.3 s');
     expect(details.textContent).toContain('Coal');

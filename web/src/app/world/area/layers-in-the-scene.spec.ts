@@ -337,3 +337,76 @@ describe('the card of what is lit', () => {
     expect(area.hitBy).toHaveBeenCalledOnce();
   });
 });
+
+describe('the text of a piece under the pointer', () => {
+  const truck = { title: 'a truck', status: null, lines: ['Truck'] };
+  const named = (name: string, height: number) => {
+    const { layer, ...rest } = aLayer(name, height);
+    return { ...rest, layer: { ...layer, pieces: { ...layer.pieces!, textAt: () => truck } } };
+  };
+
+  it('shows beside the pointer over it, and closes at a pointer elsewhere', () => {
+    const { inScene, from } = inTheScene(named('trucks', 10).layer);
+
+    from.hover(0, 2);
+    expect(inScene.text()).toEqual({
+      details: truck,
+      left: 12,
+      top: 2,
+      width: 280,
+      above: false,
+    });
+    expect(inScene.card()).toBeNull();
+
+    from.hover(50);
+    expect(inScene.text()).toBeNull();
+  });
+
+  it('is not there where a building or the piece of another layer stands in front', () => {
+    const { inScene, from, area } = inTheScene(named('trucks', 10).layer);
+    area.hitBy.mockReturnValue({ metresFromCamera: 50, pick: vi.fn() });
+    from.hover(0);
+    expect(inScene.text()).toBeNull();
+
+    TestBed.resetTestingModule();
+    const below = inTheScene(named('trucks', 10).layer, aLayer('high', 20).layer);
+    below.from.hover(0);
+    expect(below.inScene.text()).toBeNull();
+  });
+
+  it('is not there for a piece the clips cut away', () => {
+    const { inScene, from, roof } = inTheScene(named('trucks', 10).layer);
+    roof.constant = 5;
+    from.hover(0);
+    expect(inScene.text()).toBeNull();
+  });
+
+  it('gives way to the card of what is lit there', () => {
+    const [trucks, risks] = [named('trucks', 20), aLayer('risks', 10, { piece: 200, lit: 0 })];
+    const { inScene, from } = inTheScene(trucks.layer, risks.layer);
+    risks.light('a risk');
+    TestBed.tick();
+
+    from.hover(0);
+
+    expect(inScene.card()?.details).toBe('card of risks');
+    expect(inScene.text()).toBeNull();
+  });
+
+  it('stays away at a tap, which picks the piece', () => {
+    const trucks = named('trucks', 10);
+    const { inScene, from } = inTheScene(trucks.layer);
+
+    from.press(0, 0, 'touch');
+
+    expect(trucks.picked()).toBe('trucks');
+    expect(inScene.text()).toBeNull();
+  });
+
+  it('is not shown while a factory is being defined', () => {
+    const { inScene, from, defining } = inTheScene(named('trucks', 10).layer);
+    defining.set(true);
+    from.hover(0);
+    expect(inScene.text()).toBeNull();
+  });
+});

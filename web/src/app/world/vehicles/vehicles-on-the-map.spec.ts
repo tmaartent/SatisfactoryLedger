@@ -1092,6 +1092,7 @@ describe('vehiclesOnTheMap: choosing a vehicle', () => {
       name: 'f1',
       kind: 'Truck',
       error: null,
+      savedPlace: null,
       stops: ['Ore in', 'Water out'],
       unpredictable: [],
       risks: [],

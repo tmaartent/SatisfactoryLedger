@@ -44,6 +44,9 @@ export const savedVehicleText = (vehicle: {
   lines: [vehicle.kind, vehicle.error ?? [], 'Stood here when the game was saved'].flat(),
 });
 
+export const savedPlaceText = (stoodInTheArea: boolean): string =>
+  `Stood ${stoodInTheArea ? 'in' : 'outside'} this area when the game was saved`;
+
 function averageLength(verdicts: PathVerdictResponse[]): string {
   const total = verdicts.reduce((sum, { virtualLengthMetres }) => sum + virtualLengthMetres, 0);
   return `Average length: ${(total / verdicts.length).toFixed(1)} m`;
