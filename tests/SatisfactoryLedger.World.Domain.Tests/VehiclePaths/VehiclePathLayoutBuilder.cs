@@ -17,7 +17,7 @@ internal sealed class VehiclePathLayoutBuilder
 
     public VehiclePathLayoutBuilder Path(string id, string from, string to, bool legacy = false)
     {
-        paths.Add(new VehiclePath(Id(id), VehiclePathType.Universal, Id(from), Id(to), [], [], legacy, []));
+        paths.Add(new VehiclePath(Id(id), VehiclePathType.Universal, Id(from), Id(to), [], [], legacy, [], BlockCount: 1));
         return this;
     }
 
@@ -27,7 +27,7 @@ internal sealed class VehiclePathLayoutBuilder
         [
             .. Enum.GetValues<VehicleType>().Where(vehicle => vehicle != VehicleType.FluidTruck).Select(vehicle => new PathVerdict(vehicle, "Valid", virtualMetres)),
         ];
-        paths.Add(new VehiclePath(Id(id), type, Id(from), Id(to), verdicts, [], false, []));
+        paths.Add(new VehiclePath(Id(id), type, Id(from), Id(to), verdicts, [], false, [], BlockCount: 1));
         return this;
     }
 
@@ -45,6 +45,13 @@ internal sealed class VehiclePathLayoutBuilder
     {
         int index = paths.FindIndex(candidate => candidate.Id == Id(path));
         paths[index] = paths[index] with { Overlaps = [.. paths[index].Overlaps, new BlockOverlap(block, new PathBlock(Id(other), otherBlock))] };
+        return this;
+    }
+
+    public VehiclePathLayoutBuilder Blocks(string path, int? count)
+    {
+        int index = paths.FindIndex(candidate => candidate.Id == Id(path));
+        paths[index] = paths[index] with { BlockCount = count };
         return this;
     }
 

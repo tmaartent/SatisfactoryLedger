@@ -138,8 +138,77 @@ public class VehicleRisksTests
             .Build());
 
         Assert.Equal(
-            [(VehicleRiskKind.NotEnoughStations, 2), (VehicleRiskKind.StationUnreachable, 1), (VehicleRiskKind.IncompatibleStation, 1)],
+            [
+                (VehicleRiskKind.NotEnoughStations, 2),
+                (VehicleRiskKind.StationUnreachable, 1),
+                (VehicleRiskKind.IncompatibleStation, 1),
+                (VehicleRiskKind.WaitCycleAtIntersections, 0),
+                (VehicleRiskKind.StationOnThroughPath, 0),
+            ],
             report.Kinds.Select(kind => (kind.Kind, kind.Count)));
         Assert.Null(report.NotCheckedBecause);
     }
+
+    [Fact]
+    public void A_station_another_vehicle_drives_past_without_stopping_is_on_a_through_path()
+    {
+        VehicleRisk risk = Assert.Single(RisksOf(PastTheDepot().Vehicle("docker", "b", "c").Vehicle("passer", "a", "c")));
+
+        Assert.Equal(
+            (VehicleRiskKind.StationOnThroughPath, Id("depot"), Id("b"), new PointInMetres(3, 4, 0)),
+            (risk.Kind, risk.SitsAt, risk.Stop, risk.Place));
+        Assert.Equal([Id("docker"), Id("passer")], risk.Vehicles);
+        Assert.Equal([Id("docker")], risk.Docking);
+        Assert.Equal([Id("passer")], risk.HeldUp);
+    }
+
+    [Fact]
+    public void A_station_on_a_through_path_is_one_risk_of_every_vehicle_that_docks_there_or_is_held_up()
+    {
+        VehicleRisk risk = Assert.Single(RisksOf(PastTheDepot()
+            .Vehicle("docker 1", "b", "c").Vehicle("docker 2", "b", "a").Vehicle("passer 1", "a", "c").Vehicle("passer 2", "a", "c")));
+
+        Assert.Equal([Id("docker 1"), Id("docker 2"), Id("passer 1"), Id("passer 2")], risk.Vehicles);
+        Assert.Equal([Id("passer 1"), Id("passer 2")], risk.HeldUp);
+    }
+
+    [Fact]
+    public void Two_vehicles_that_each_dock_at_a_station_and_drive_past_it_hold_each_other_up()
+    {
+        VehicleRisk risk = Assert.Single(RisksOf(new VehiclePathLayoutBuilder()
+            .Line("a", "b", "c", "a")
+            .Station("depot", "b", 3, 4)
+            .Vehicle("one", "b", "a", "c")
+            .Vehicle("other", "b", "a", "c")));
+
+        Assert.Equal([Id("one"), Id("other")], risk.Docking);
+        Assert.Equal([Id("one"), Id("other")], risk.HeldUp);
+    }
+
+    [Fact]
+    public void A_vehicle_that_drives_past_its_own_stop_isnt_held_up_by_itself()
+    {
+        Assert.Empty(RisksOf(PastTheDepot().Vehicle("hauler", "b", "a", "c")));
+    }
+
+    [Fact]
+    public void A_station_no_vehicle_docks_at_holds_nobody_up()
+    {
+        Assert.Empty(RisksOf(PastTheDepot().Vehicle("passer", "a", "c")));
+    }
+
+    [Fact]
+    public void An_unpredictable_leg_passes_no_station()
+    {
+        Assert.Empty(RisksOf(new VehiclePathLayoutBuilder()
+            .Path("in left", "a", "b", 10)
+            .Path("in right", "a", "b", 10)
+            .Path("on", "b", "c", 10)
+            .Path("back", "c", "a", 10)
+            .Station("depot", "b")
+            .Vehicle("docker", "b", "c")
+            .Vehicle("passer", "a", "c")));
+    }
+
+    private static VehiclePathLayoutBuilder PastTheDepot() => new VehiclePathLayoutBuilder().Line("a", "b", "c", "a").Station("depot", "b", 3, 4);
 }

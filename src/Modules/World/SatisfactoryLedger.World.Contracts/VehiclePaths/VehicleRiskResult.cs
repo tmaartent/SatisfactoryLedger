@@ -11,4 +11,7 @@ public sealed record VehicleRiskResult(
     VehicleStopResult? Stop,
     PointResult? Position,
     IReadOnlyList<DesignRiskNumberDocument> Numbers,
-    bool? FluidStation);
+    bool? FluidStation,
+    IReadOnlyList<VehicleWaitResult> Waits,
+    IReadOnlyList<string> Docking,
+    IReadOnlyList<string> HeldUp);

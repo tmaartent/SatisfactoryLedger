@@ -41,7 +41,10 @@ internal sealed record VehiclesResponse(
         risk.Stop is null ? null : StopOf(risk.Stop),
         DesignRiskPosition.From(risk.Position),
         [.. risk.Numbers.Select(DesignRiskNumber.From)],
-        risk.FluidStation);
+        risk.FluidStation,
+        [.. risk.Waits.Select(wait => new VehicleWaitResponse(StopOf(wait.Stop), wait.Vehicles))],
+        risk.Docking,
+        risk.HeldUp);
 
     private static VehicleStopResponse StopOf(VehicleStopResult stop) => new(stop.Node, stop.Station);
 }

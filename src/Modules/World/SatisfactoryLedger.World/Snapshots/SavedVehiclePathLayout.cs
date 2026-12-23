@@ -27,7 +27,8 @@ internal static class SavedVehiclePathLayout
                     [.. path.Verdicts.Select(verdict => new Wire.PathVerdictDocument(verdict.For.As<Wire.VehicleType>(), verdict.Verdict, Math.Round(verdict.VirtualLengthMetres, DecimalsOfAFloatInMetres)))],
                     [.. path.Overlaps.Select(overlap => new Wire.BlockOverlapDocument(overlap.Block, overlap.With.Path.Id, overlap.With.Index))],
                     path.Legacy,
-                    [.. path.Curve.Select(SavedRailLayout.CurvePointOf)])),
+                    [.. path.Curve.Select(SavedRailLayout.CurvePointOf)],
+                    path.BlockCount)),
             ],
             [
                 .. saved.Stations.Select(station => new Wire.TruckStationDocument(

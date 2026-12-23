@@ -1493,7 +1493,7 @@
           "World"
         ],
         "summary": "What the analysis works out of a snapshot's vehicles: their routes, round trips, where they refuel and their vehicle risks",
-        "description": "Every vehicle that drives by itself with its type, name, the game's saved error in its wording, its fuel, its stops (the path node and the truck station docking there), its route leg by leg (the vehicle paths in order and the virtual length, or why the leg has none: no way, or an exact tie), its route's virtual length, its round trip in seconds and the truck stations where it refuels. Each vehicle lists its vehicle risks with their count: not enough stations, a station it can't reach (with the stop it comes from), and a truck station of the other form, solid or fluid. A risk of several vehicles is listed on each of them. Each kind comes once, in the order of the risks, with a title, a one-line summary, its source, its order and how many there are. Worked out in the background after the import and stored (ADR-0037): 202 with status pending until the vehicles are ready, a problem with the reason when they failed. A snapshot imported before vehicle paths were read doesn't hold them, and answers so with no vehicles and why its vehicle risks were not checked. Lengths are in metres.",
+        "description": "Every vehicle that drives by itself with its type, name, the game's saved error in its wording, its fuel, its stops (the path node and the truck station docking there), its route leg by leg (the vehicle paths in order and the virtual length, or why the leg has none: no way, or an exact tie), its route's virtual length, its round trip in seconds and the truck stations where it refuels. Each vehicle lists its vehicle risks with their count: not enough stations, a station it can't reach (with the stop it comes from), a truck station of the other form, solid or fluid, a wait cycle at intersections (with each stop where a vehicle stands in an intersection and the vehicles that wait there), and a truck station on a through path (with the vehicles docking there and those held up). A risk of several vehicles is listed on each of them. Each kind comes once, in the order of the risks, with a title, a one-line summary, its source, its order, how many there are, and why it wasn't checked, or not fully: a snapshot without the paths' blocks, or a legacy path on a route. Worked out in the background after the import and stored (ADR-0037): 202 with status pending until the vehicles are ready, a problem with the reason when they failed. A snapshot imported before vehicle paths were read doesn't hold them, and answers so with no vehicles and why its vehicle risks were not checked. Lengths are in metres.",
         "operationId": "GetVehicles",
         "parameters": [
           {
@@ -5040,7 +5040,8 @@
           "source",
           "sourceUrl",
           "order",
-          "count"
+          "count",
+          "notCheckedBecause"
         ],
         "type": "object",
         "properties": {
@@ -5065,6 +5066,12 @@
           "count": {
             "type": "integer",
             "format": "int32"
+          },
+          "notCheckedBecause": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -5076,7 +5083,8 @@
           "source",
           "sourceUrl",
           "order",
-          "count"
+          "count",
+          "notCheckedBecause"
         ],
         "type": "object",
         "properties": {
@@ -5101,6 +5109,12 @@
           "count": {
             "type": "integer",
             "format": "int32"
+          },
+          "notCheckedBecause": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -5112,7 +5126,8 @@
           "source",
           "sourceUrl",
           "order",
-          "count"
+          "count",
+          "notCheckedBecause"
         ],
         "type": "object",
         "properties": {
@@ -5137,6 +5152,12 @@
           "count": {
             "type": "integer",
             "format": "int32"
+          },
+          "notCheckedBecause": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -5148,7 +5169,8 @@
           "source",
           "sourceUrl",
           "order",
-          "count"
+          "count",
+          "notCheckedBecause"
         ],
         "type": "object",
         "properties": {
@@ -5173,6 +5195,12 @@
           "count": {
             "type": "integer",
             "format": "int32"
+          },
+          "notCheckedBecause": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -6504,12 +6532,16 @@
         "enum": [
           "notEnoughStations",
           "stationUnreachable",
-          "incompatibleStation"
+          "incompatibleStation",
+          "waitCycleAtIntersections",
+          "stationOnThroughPath"
         ]
       },
       "VehicleRiskOrder": {
         "enum": [
-          "stopsTheVehicle"
+          "stopsTheVehicle",
+          "stopsLaterOrCanLock",
+          "delays"
         ]
       },
       "VehicleRiskResponse": {
@@ -6521,7 +6553,10 @@
           "stop",
           "position",
           "numbers",
-          "fluidStation"
+          "fluidStation",
+          "waits",
+          "docking",
+          "heldUp"
         ],
         "type": "object",
         "properties": {
@@ -6578,6 +6613,24 @@
               "null",
               "boolean"
             ]
+          },
+          "waits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VehicleWaitResponse"
+            }
+          },
+          "docking": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "heldUp": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -6639,6 +6692,24 @@
           "explorer",
           "factoryCart"
         ]
+      },
+      "VehicleWaitResponse": {
+        "required": [
+          "stop",
+          "vehicles"
+        ],
+        "type": "object",
+        "properties": {
+          "stop": {
+            "$ref": "#/components/schemas/VehicleStopResponse"
+          },
+          "vehicles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
       },
       "VolumeDocument": {
         "required": [

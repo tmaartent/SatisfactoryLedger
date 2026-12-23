@@ -10,7 +10,18 @@ public static class VehicleRisks
     {
         ArgumentNullException.ThrowIfNull(layout);
         Vehicle[] vehicles = [.. layout.Vehicles.OrderBy(vehicle => vehicle.Id.Id, StringComparer.Ordinal)];
-        return VehicleRiskKinds.Ranking.Checked([.. NotEnoughStations(layout, vehicles), .. UnreachableStations(layout, vehicles), .. IncompatibleStations(layout, vehicles)]);
+        bool holdsBlocks = layout.Paths.All(path => path.Legacy || path.BlockCount is not null);
+        return VehicleRiskKinds.Ranking.Checked(
+            [
+                .. NotEnoughStations(layout, vehicles),
+                .. UnreachableStations(layout, vehicles),
+                .. IncompatibleStations(layout, vehicles),
+                .. holdsBlocks ? WaitCyclesAtIntersections(layout, vehicles) : [],
+                .. StationsOnThroughPaths(layout, vehicles),
+            ],
+            notChecked: WhyWaitCyclesArentChecked(layout, vehicles, holdsBlocks) is { } why
+                ? new Dictionary<VehicleRiskKind, string> { [VehicleRiskKind.WaitCycleAtIntersections] = why }
+                : null);
     }
 
     private static IEnumerable<VehicleRisk> NotEnoughStations(VehiclePathLayout layout, Vehicle[] vehicles) =>
@@ -45,6 +56,66 @@ public static class VehicleRisks
             {
                 FluidStation = visits.Key.Fluid,
             });
+
+    private static IEnumerable<VehicleRisk> WaitCyclesAtIntersections(VehiclePathLayout layout, Vehicle[] vehicles) =>
+        VehicleWaitCycles.Of(layout, vehicles)
+            .Select(waits => (Waits: waits, waits[0].Stop, Vehicles: waits.SelectMany(wait => wait.Vehicles).Distinct().ToList()))
+            .Select(cycle => new VehicleRisk(
+                VehicleRiskKind.WaitCycleAtIntersections,
+                cycle.Vehicles,
+                SiteOf(layout, cycle.Stop),
+                cycle.Stop,
+                PlaceOf(layout, cycle.Stop),
+                [DesignRiskNumber.Counted(cycle.Waits.Count, "stop", "stops"), DesignRiskNumber.Counted(cycle.Vehicles.Count, "vehicle", "vehicles")])
+            {
+                Waits = cycle.Waits,
+            });
+
+    private static IEnumerable<VehicleRisk> StationsOnThroughPaths(VehiclePathLayout layout, Vehicle[] vehicles)
+    {
+        ILookup<BuildableId, BuildableId> dockingAt = VehiclesAt(vehicles, vehicle => layout.RouteOf(vehicle).Legs
+            .Select((leg, index) => (leg.Problem, To: vehicle.Stops[(index + 1) % vehicle.Stops.Count]))
+            .Where(leg => leg.Problem != VehicleLegProblem.NoWay)
+            .Select(leg => leg.To));
+        ILookup<BuildableId, BuildableId> passing = VehiclesAt(vehicles, vehicle => layout.RouteOf(vehicle).Legs
+            .SelectMany(leg => leg.Paths.SkipLast(1))
+            .Select(path => path.End));
+        return layout.Stations
+            .OrderBy(station => station.Id.Id, StringComparer.Ordinal)
+            .Select(station => (
+                Station: station,
+                Docking: ThatMeetAnother(dockingAt[station.DockingNode], passing[station.DockingNode]),
+                HeldUp: ThatMeetAnother(passing[station.DockingNode], dockingAt[station.DockingNode])))
+            .Where(through => through.HeldUp.Count > 0)
+            .Select(through => new VehicleRisk(
+                VehicleRiskKind.StationOnThroughPath,
+                [.. through.Docking.Union(through.HeldUp)],
+                through.Station.Id,
+                through.Station.DockingNode,
+                through.Station.Place,
+                [])
+            {
+                Docking = through.Docking,
+                HeldUp = through.HeldUp,
+            });
+    }
+
+    private static List<BuildableId> ThatMeetAnother(IEnumerable<BuildableId> vehicles, IEnumerable<BuildableId> met) =>
+        [.. vehicles.Where(vehicle => met.Any(other => other != vehicle))];
+
+    private static ILookup<BuildableId, BuildableId> VehiclesAt(Vehicle[] vehicles, Func<Vehicle, IEnumerable<BuildableId>> nodesOf) =>
+        vehicles.SelectMany(vehicle => nodesOf(vehicle).Distinct().Select(node => (Node: node, Vehicle: vehicle.Id))).ToLookup(at => at.Node, at => at.Vehicle);
+
+    private static string? WhyWaitCyclesArentChecked(VehiclePathLayout layout, Vehicle[] vehicles, bool holdsBlocks)
+    {
+        if (!holdsBlocks)
+        {
+            return VehicleRiskKinds.NotCheckedWithoutPathBlocks;
+        }
+
+        int legacy = vehicles.SelectMany(vehicle => layout.RouteOf(vehicle).Legs).SelectMany(leg => leg.Paths).Where(path => path.Legacy).DistinctBy(path => path.Id).Count();
+        return legacy > 0 ? VehicleRiskKinds.SkippedLegacyPaths(legacy) : null;
+    }
 
     private static BuildableId SiteOf(VehiclePathLayout layout, BuildableId stop) => layout.StationAt(stop)?.Id ?? stop;
 

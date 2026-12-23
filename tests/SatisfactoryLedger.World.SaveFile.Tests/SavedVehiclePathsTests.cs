@@ -78,6 +78,13 @@ public class SavedVehiclePathsTests
     }
 
     [Fact]
+    public void A_vehicle_path_knows_how_many_blocks_it_has()
+    {
+        Assert.All(Saved.Paths, path => Assert.True(path.BlockCount > path.Overlaps.Select(overlap => overlap.Block).DefaultIfEmpty(-1).Max()));
+        Assert.Contains(Saved.Paths, path => path.BlockCount > 1);
+    }
+
+    [Fact]
     public void No_path_of_the_Truck_Test_World_is_legacy()
     {
         Assert.DoesNotContain(Saved.Paths, path => path.Legacy);

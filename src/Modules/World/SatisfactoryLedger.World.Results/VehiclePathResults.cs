@@ -60,7 +60,10 @@ public static class VehiclePathResults
         risk.Stop is { } stop ? StopOf(layout, stop) : null,
         risk.Place is { } place ? RailShapes.Answered(place) : null,
         [.. risk.Numbers.Select(PipeResults.NumberOf)],
-        risk.FluidStation);
+        risk.FluidStation,
+        [.. risk.Waits.Select(wait => new Wire.VehicleWaitResult(StopOf(layout, wait.Stop), [.. wait.Vehicles.Select(vehicle => vehicle.Id)]))],
+        [.. risk.Docking.Select(vehicle => vehicle.Id)],
+        [.. risk.HeldUp.Select(vehicle => vehicle.Id)]);
 
     private static Wire.VehicleStopResult StopOf(VehiclePathLayout layout, BuildableId stop) => new(stop.Id, layout.StationAt(stop)?.Id.Id);
 

@@ -308,7 +308,7 @@ Two tracks side by side between two **switches** on otherwise **two-way track**,
 _Avoid_: passing siding, passing loop, crossing (the belt floor's)
 
 **Wait cycle**:
-**Blocks**, each one where some train's **route** may stop waiting to enter the next, that come back to the first, with a different train waiting in each block for the next one: they would wait on each other for ever. A train only passing through a block doesn't hold it. Two trains meeting head-on are the smallest. For **vehicles**, the same with **intersection groups** in place of blocks: each step from one group into the next made by a vehicle of its own (BR-A30).
+**Blocks**, each one where some train's **route** may stop waiting to enter the next, that come back to the first, with a different train waiting in each block for the next one: they would wait on each other for ever. A train only passing through a block doesn't hold it. Two trains meeting head-on are the smallest. For **vehicles**, the same with stops in place of blocks: each vehicle stands at a stop that lies in an **intersection**, and its way on needs the intersection the next one stands in (BR-A30). A vehicle waiting on its way holds no intersection, so only stops count.
 _Avoid_: deadlock (the outcome, not the pattern)
 
 **Two-headed train**:
@@ -351,7 +351,7 @@ Where **vehicle paths** come close enough for vehicles to touch: a crossing, a m
 _Avoid_: junction (the rails'), path block (the rails')
 
 **Intersection group**:
-**Intersections** whose stretches overlap, chained together: a vehicle takes the whole group at once, so the group holds one vehicle at a time. Crossings close together make one group, and can't lock each other.
+**Intersections** whose stretches overlap, chained together: crossings close together make one group. Several vehicles can be in one group, each on a stretch the others' don't overlap, so vehicles can still lock inside it when they stop there (a **wait cycle**).
 
 **Vehicle path condition**:
 What the game's colour of a **vehicle path** says, one per path; the map and the 3D view draw it in that colour (the owner 2026-12-22). When more than one holds, the first of these counts: **invalid** (red), at least one **vehicle** type the path is meant for can't drive it, as when a building was placed too close to it; **loose end** (yellow), no other path and no truck station at one of its nodes, or at both; **intersecting** (green), it's part of an **intersection**; **connected** (blue), none of these. A **legacy path** keeps a mark of its own instead.

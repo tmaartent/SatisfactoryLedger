@@ -5,4 +5,6 @@ public enum VehicleRiskKind
     NotEnoughStations,
     StationUnreachable,
     IncompatibleStation,
+    WaitCycleAtIntersections,
+    StationOnThroughPath,
 }
