@@ -303,7 +303,7 @@ describe("an area's Vehicles tab", () => {
     await settled();
     expect(vehicles.choice.listing()).toEqual({
       state: 'ready',
-      kindsNotChecked: [],
+      riskKinds: [],
       vehicles: [
         {
           id: 'id of drives here',
@@ -335,7 +335,7 @@ describe("choosing a vehicle in an area's 3D view", () => {
     TestBed.tick();
 
     const [route] = meshes(scene, 'vehicle-route');
-    expect(route.userData['paths']).toEqual(['over the edge']);
+    expect(route.userData['ids']).toEqual(['over the edge']);
     expect(
       route.material instanceof THREE.MeshBasicMaterial && route.material.color.getHexString(),
     ).toBe('ffca28');
@@ -535,7 +535,7 @@ describe("the Path design tab of an area's 3D view", () => {
 
     const [lit] = meshes(scene, 'picked-risk');
     const [ring] = meshes(scene, 'picked-risk-place');
-    expect(lit.userData['paths']).toEqual(['here']);
+    expect(lit.userData['ids']).toEqual(['here']);
     expect(ring.position.x).toBeCloseTo(sceneX(50));
     for (const mesh of [lit, ring])
       expect(
@@ -683,8 +683,8 @@ describe("the vehicle risks in an area's 3D view", () => {
     const routes = () =>
       Object.fromEntries(
         meshes(shown.scene, 'vehicle-route').map((mesh) => [
-          mesh.userData['vehicle'],
-          mesh.userData['paths'],
+          mesh.userData['of'],
+          mesh.userData['ids'],
         ]),
       );
     return { ...shown, choose, routes };

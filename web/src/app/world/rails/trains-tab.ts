@@ -20,6 +20,7 @@ import { TrainRiskKind } from '../../api/models/train-risk-kind';
 import { TrainRiskOrder } from '../../api/models/train-risk-order';
 import { numberText } from '../risk-number';
 import { SeeIn3dLink } from '../area/see-in-3d';
+import { KindsNotChecked } from '../risks/kinds-not-checked';
 import { RiskKind, kindOf } from '../risks/risk-kind';
 import { routeColours } from '../route-colours';
 import { trainRiskPlace } from './train-risk-details';
@@ -36,7 +37,7 @@ const PixelsPerMetre = 3;
 
 @Component({
   selector: 'app-trains-tab',
-  imports: [MatButtonModule, RouterLink],
+  imports: [KindsNotChecked, MatButtonModule, RouterLink],
   templateUrl: './trains-tab.html',
   styleUrl: './trains-tab.scss',
 })

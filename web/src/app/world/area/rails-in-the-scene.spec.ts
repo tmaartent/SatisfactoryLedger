@@ -573,7 +573,7 @@ describe('the rail design risks of an area', () => {
     rails.choice.pickedDesignRisk.set(junction);
     TestBed.tick();
     const [tracks] = chosen(scene, 'picked-risk');
-    expect(tracks.userData['tracks']).toEqual(['main']);
+    expect(tracks.userData['ids']).toEqual(['main']);
     expect(chosen(scene, 'picked-signal')).toHaveLength(1);
     const [ring] = chosen(scene, 'picked-risk-place');
     expect(ring.position.x).toBeCloseTo(40 - 95);
@@ -582,6 +582,15 @@ describe('the rail design risks of an area', () => {
       expect(
         mesh.material instanceof THREE.MeshBasicMaterial && mesh.material.color.getHexString(),
       ).toBe('ffeb3b');
+  });
+
+  it('picks the track below when the lit chosen risk is pressed', async () => {
+    const { rails, press, settled } = inScene({ designRisks: report, openTab: 'rail-design' });
+    await settled();
+    rails.choice.pickedDesignRisk.set(junction);
+    TestBed.tick();
+    press(-70);
+    expect(rails.picked()?.title).toBe('Track');
   });
 
   it('lights nothing while another tab is open', async () => {
@@ -775,7 +784,7 @@ describe('the train risks of an area', () => {
     TestBed.tick();
     expect(shown(scene, 'picked-risk-place')).toHaveLength(1);
     expect(
-      shown(scene, 'train-route').map((mesh) => [mesh.userData['tracks'], basicColour(mesh)]),
+      shown(scene, 'train-route').map((mesh) => [mesh.userData['ids'], basicColour(mesh)]),
     ).toEqual([
       [['side'], '#ffca28'],
       [['main'], '#f06292'],
@@ -787,10 +796,7 @@ describe('the train risks of an area', () => {
     await settled();
     rails.choice.pickedRisk.set(waitCycle);
     TestBed.tick();
-    expect(shown(scene, 'train-route').map((mesh) => mesh.userData['train'])).toEqual([
-      'coal',
-      'ore',
-    ]);
+    expect(shown(scene, 'train-route').map((mesh) => mesh.userData['of'])).toEqual(['coal', 'ore']);
   });
 
   it("draws a doesn't-fit risk's train where it stops, car by car, the part past the room red and labelled", async () => {

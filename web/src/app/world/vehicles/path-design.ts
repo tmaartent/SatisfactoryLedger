@@ -17,6 +17,7 @@ export const pathDesign: DesignRiskFamily<
 > = {
   orderTitles: { stopsVehicles: 'Stops vehicles' },
   colours: { stationOffThePaths: '#d81b60', deadEnd: '#e53935' },
+  named: 'vehicle path design risks',
   noneText: 'No vehicle path design risks stand here.',
   unusedText: (count) => `Unused vehicle path networks too (${count} more)`,
   placeOf: (risk) => {

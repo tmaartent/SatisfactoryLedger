@@ -70,23 +70,9 @@ public static class VehiclePathResults
             return result;
         }
 
-        Dictionary<Wire.VehicleRiskKind, int> rank =
-            result.VehicleRisks.Kinds.Select((kind, place) => (kind.Kind, Place: place)).ToDictionary(kind => kind.Kind, kind => kind.Place);
-        Wire.VehicleRiskResult[] risks = [.. result.VehicleRisks.Risks.Concat(cantKeepUp).OrderBy(risk => rank[risk.Kind])];
-        return result with
-        {
-            Vehicles = PointingAt(risks, result.Vehicles),
-            VehicleRisks = result.VehicleRisks with
-            {
-                Kinds =
-                [
-                    .. result.VehicleRisks.Kinds.Select(kind => kind.Kind == Wire.VehicleRiskKind.FuelStopCantKeepUp
-                        ? kind with { Count = cantKeepUp.Count, NotCheckedBecause = notCheckedBecause }
-                        : kind),
-                ],
-                Risks = risks,
-            },
-        };
+        RiskReportResult<Wire.VehicleRiskKind, Wire.VehicleRiskOrder, Wire.VehicleRiskResult> vehicleRisks =
+            result.VehicleRisks.WithRisksOf(Wire.VehicleRiskKind.FuelStopCantKeepUp, cantKeepUp, notCheckedBecause, risk => risk.Kind);
+        return result with { Vehicles = PointingAt(vehicleRisks.Risks, result.Vehicles), VehicleRisks = vehicleRisks };
     }
 
     private static List<Wire.VehicleResult> PointingAt(IReadOnlyList<Wire.VehicleRiskResult> risks, IEnumerable<Wire.VehicleResult> vehicles)

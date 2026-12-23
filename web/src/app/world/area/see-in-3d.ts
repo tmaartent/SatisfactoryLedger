@@ -23,16 +23,61 @@ export type Problem = { snapshot: string } & (
   | { conveyor: Pick<MapConveyor, 'id' | 'curve'> }
 );
 
-export type RailChoice =
-  | { tab: 'rail-design'; kind: string; sitsAt: string }
-  | { tab: 'trains'; kind: string; sitsAt: string; chosen: string };
+interface RiskPick {
+  kind: string;
+  sitsAt: string;
+}
 
 export type SeeIn3dChoice =
-  | RailChoice
-  | { tab: 'path-design'; kind: string; sitsAt: string }
-  | { tab: 'vehicles'; kind: string; sitsAt: string; chosen: string }
+  | ({ tab: 'rail-design' } & RiskPick)
+  | ({ tab: 'path-design' } & RiskPick)
+  | ({ tab: 'trains'; chosen: string } & RiskPick)
+  | ({ tab: 'vehicles'; chosen: string } & RiskPick)
   | { tab: 'pipe-design'; kind: string; piece: string }
   | { tab: 'info'; piece: string };
+
+interface DesignFamily {
+  tab: 'rail-design' | 'path-design';
+  parameter: string;
+  riskOf: (problem: Problem) => Placed | null;
+}
+
+interface FamilyUnderOne {
+  tab: 'trains' | 'vehicles';
+  parameter: string;
+  oneParameter: string;
+  riskOf: (problem: Problem) => { risk: Placed; one: string } | null;
+}
+
+const designFamilies: readonly DesignFamily[] = [
+  {
+    tab: 'rail-design',
+    parameter: 'railDesign',
+    riskOf: (problem) => ('railDesignRisk' in problem ? problem.railDesignRisk : null),
+  },
+  {
+    tab: 'path-design',
+    parameter: 'pathDesign',
+    riskOf: (problem) => ('pathDesignRisk' in problem ? problem.pathDesignRisk : null),
+  },
+];
+
+const familiesUnderOne: readonly FamilyUnderOne[] = [
+  {
+    tab: 'trains',
+    parameter: 'trainRisk',
+    oneParameter: 'train',
+    riskOf: (problem) =>
+      'trainRisk' in problem ? { risk: problem.trainRisk, one: problem.train } : null,
+  },
+  {
+    tab: 'vehicles',
+    parameter: 'vehicleRisk',
+    oneParameter: 'vehicle',
+    riskOf: (problem) =>
+      'vehicleRisk' in problem ? { risk: problem.vehicleRisk, one: problem.vehicle } : null,
+  },
+];
 
 export interface SeeIn3dLink {
   route: string[];
@@ -48,41 +93,32 @@ function everyHeight(area: Area | null): Area {
   return { x0, y0, x1, y1 };
 }
 
+function riskAndChoice(problem: Problem): [Placed, Record<string, string>] | null {
+  for (const { parameter, riskOf } of designFamilies) {
+    const risk = riskOf(problem);
+    if (risk) return [risk, { [parameter]: risk.kind, at: risk.sitsAt }];
+  }
+  for (const { parameter, oneParameter, riskOf } of familiesUnderOne) {
+    const found = riskOf(problem);
+    if (found) {
+      const { risk, one } = found;
+      return [risk, { [parameter]: risk.kind, at: risk.sitsAt, [oneParameter]: one }];
+    }
+  }
+  return null;
+}
+
 function placeAndChoice(problem: Problem): [Area, Record<string, string>] | null {
-  if ('railDesignRisk' in problem) {
-    const risk = problem.railDesignRisk;
-    return risk.position
-      ? [areaAroundPlace(risk.position), { railDesign: risk.kind, at: risk.sitsAt }]
-      : null;
-  }
-  if ('trainRisk' in problem) {
-    const risk = problem.trainRisk;
-    return risk.position
-      ? [
-          areaAroundPlace(risk.position),
-          { trainRisk: risk.kind, at: risk.sitsAt, train: problem.train },
-        ]
-      : null;
-  }
-  if ('pathDesignRisk' in problem) {
-    const risk = problem.pathDesignRisk;
-    return risk.position
-      ? [areaAroundPlace(risk.position), { pathDesign: risk.kind, at: risk.sitsAt }]
-      : null;
-  }
-  if ('vehicleRisk' in problem) {
-    const risk = problem.vehicleRisk;
-    return risk.position
-      ? [
-          areaAroundPlace(risk.position),
-          { vehicleRisk: risk.kind, at: risk.sitsAt, vehicle: problem.vehicle },
-        ]
-      : null;
+  const chosen = riskAndChoice(problem);
+  if (chosen) {
+    const [{ position }, choice] = chosen;
+    return position ? [areaAroundPlace(position), choice] : null;
   }
   if ('pipeDesignRisk' in problem) {
     const risk = problem.pipeDesignRisk;
     return [areaAroundPlace(risk.position), { pipeDesign: risk.kind, piece: risk.piece }];
   }
+  if (!('conveyor' in problem)) return null;
   const { id, curve } = problem.conveyor;
   if (curve.length === 0) return null;
   const around = areaAround(
@@ -113,24 +149,18 @@ export function choiceFrom(query: Readonly<Record<string, unknown>>): SeeIn3dCho
     const value = query[key];
     return typeof value === 'string' && value !== '' ? value : null;
   };
-  const sitsAt = text('at');
-  const railDesign = text('railDesign');
-  const trainRisk = text('trainRisk');
-  const train = text('train');
-  const pathDesign = text('pathDesign');
-  const vehicleRisk = text('vehicleRisk');
-  const vehicle = text('vehicle');
-  const pipeDesign = text('pipeDesign');
-  const piece = text('piece');
-  const select = text('select');
+  const [pipeDesign, piece, select] = [text('pipeDesign'), text('piece'), text('select')];
   if (pipeDesign !== null && piece !== null) return { tab: 'pipe-design', kind: pipeDesign, piece };
   if (select !== null) return { tab: 'info', piece: select };
+  const sitsAt = text('at');
   if (sitsAt === null) return null;
-  if (railDesign !== null) return { tab: 'rail-design', kind: railDesign, sitsAt };
-  if (pathDesign !== null) return { tab: 'path-design', kind: pathDesign, sitsAt };
-  if (trainRisk !== null && train !== null)
-    return { tab: 'trains', kind: trainRisk, sitsAt, chosen: train };
-  if (vehicleRisk !== null && vehicle !== null)
-    return { tab: 'vehicles', kind: vehicleRisk, sitsAt, chosen: vehicle };
+  for (const { tab, parameter } of designFamilies) {
+    const kind = text(parameter);
+    if (kind !== null) return { tab, kind, sitsAt };
+  }
+  for (const { tab, parameter, oneParameter } of familiesUnderOne) {
+    const [kind, chosen] = [text(parameter), text(oneParameter)];
+    if (kind !== null && chosen !== null) return { tab, kind, sitsAt, chosen };
+  }
   return null;
 }

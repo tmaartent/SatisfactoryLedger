@@ -57,6 +57,7 @@ import { PipeDesignTab } from '../design-risks/pipe-design-tab';
 import { railDesign } from '../rails/rail-design';
 import { pathDesign } from '../vehicles/path-design';
 import { DesignRisksTab } from '../risks/design-risks-tab';
+import { ChosenRisk } from '../risks/chosen-risk';
 import { RiskDetails, ShownRisk } from '../risks/risk-details';
 import { TrainsTab } from '../rails/trains-tab';
 import { DesignRiskCount } from '../findings-summary';
@@ -96,6 +97,7 @@ const factoryViewMarginCentimetres = 1500;
     MatSliderModule,
     PipeDesignTab,
     DesignRisksTab,
+    ChosenRisk,
     RiskDetails,
     TrainsTab,
     SidebarTab,

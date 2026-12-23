@@ -452,7 +452,7 @@ describe('vehiclesOnTheMap: the Vehicles tab', () => {
 
     expect(onTheMap.choice.listing()).toEqual({
       state: 'ready',
-      kindsNotChecked: [],
+      riskKinds: [],
       vehicles: [
         {
           id: 'id of ',
@@ -533,7 +533,7 @@ describe('vehiclesOnTheMap: the Vehicles tab', () => {
     expect(onTheMap.choice.listing()).toEqual({
       state: 'ready',
       vehicles: [],
-      kindsNotChecked: [],
+      riskKinds: [],
     });
   });
 });
@@ -906,7 +906,7 @@ describe('vehiclesOnTheMap: the vehicle risks (BR-A30)', () => {
     );
   });
 
-  it('names the kinds that were not checked, or not in full, with the reason', async () => {
+  it('lists the kinds of vehicle risk, each with why it was not checked, or not in full', async () => {
     const { onTheMap, settled } = onAMap(aRoad, itsStations, {
       ...atRisk,
       vehicleRiskKinds: [
@@ -917,8 +917,10 @@ describe('vehiclesOnTheMap: the vehicle risks (BR-A30)', () => {
     await settled();
 
     const listing = onTheMap.choice.listing();
-    expect(listing.state === 'ready' && listing.kindsNotChecked).toEqual([
-      { title: 'Station unreachable', reason: '1 legacy path was skipped.' },
+    const kinds = listing.state === 'ready' ? listing.riskKinds : [];
+    expect(kinds.map(({ title, notCheckedBecause }) => [title, notCheckedBecause])).toEqual([
+      ['Station unreachable', '1 legacy path was skipped.'],
+      [atRisk.vehicleRiskKinds[1].title, null],
     ]);
   });
 

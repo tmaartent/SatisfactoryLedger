@@ -1,4 +1,7 @@
 <ng-content />
+@if (notChecked() === null) {
+  <app-kinds-not-checked [kinds]="riskKinds()" />
+}
 <ul class="picker" aria-label="Trains">
   @for (train of trains(); track train.id; let index = $index) {
     <li>

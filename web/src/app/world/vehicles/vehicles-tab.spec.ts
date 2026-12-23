@@ -61,7 +61,7 @@ function tabChoosing() {
   const fixture = TestBed.createComponent(VehiclesTab);
   fixture.componentRef.setInput('listing', {
     state: 'ready',
-    kindsNotChecked: [],
+    riskKinds: [],
     vehicles: [
       { id: 'f1', colour: '#26c6da', kind: 'Truck', name: 'f1', error: null, riskCount: 0 },
     ],
@@ -75,7 +75,7 @@ describe('VehiclesTab', () => {
   it('lists each vehicle with its swatch, name and kind', () => {
     const tab = tabShowing({
       state: 'ready',
-      kindsNotChecked: [],
+      riskKinds: [],
       vehicles: [
         { id: 'f1', colour: '#26c6da', kind: 'Truck', name: 'f1', error: null, riskCount: 0 },
       ],
@@ -91,7 +91,7 @@ describe('VehiclesTab', () => {
   it('shows a vehicles saved error as a red icon in the games wording', () => {
     const tab = tabShowing({
       state: 'ready',
-      kindsNotChecked: [],
+      riskKinds: [],
       vehicles: [
         {
           id: 'e2',
@@ -165,7 +165,7 @@ describe('VehiclesTab', () => {
   it('counts the risks of each vehicle', () => {
     const tab = tabShowing({
       state: 'ready',
-      kindsNotChecked: [],
+      riskKinds: [],
       vehicles: [
         { id: 'e2', colour: '#26c6da', kind: 'Truck', name: 'e2', error: null, riskCount: 1 },
         { id: 'f1', colour: '#ffca28', kind: 'Truck', name: 'f1', error: null, riskCount: 0 },
@@ -236,29 +236,39 @@ describe('VehiclesTab', () => {
   });
 
   it('says why a kind of vehicle risk was not checked, above the vehicles', () => {
-    const reason = '1 legacy path was skipped.';
     const tab = tabShowing({
       state: 'ready',
-      kindsNotChecked: [{ title: 'Wait cycle at intersections', reason }],
+      riskKinds: [
+        {
+          kind: 'waitCycleAtIntersections',
+          title: 'Wait cycle at intersections',
+          summary: 'They wait for each other.',
+          source: 'Truck Test World',
+          sourceUrl: 'https://example.test',
+          order: 'stopsLaterOrCanLock',
+          count: 0,
+          notCheckedBecause: '1 legacy path was skipped.',
+        },
+      ],
       vehicles: [
         { id: 'f1', colour: '#26c6da', kind: 'Truck', name: 'f1', error: null, riskCount: 0 },
       ],
     });
 
-    expect(tab.querySelector('.kind-not-checked')?.textContent?.trim()).toBe(
+    expect(tab.querySelector('app-kinds-not-checked:has(+ ul)')?.textContent?.trim()).toBe(
       'Wait cycle at intersections · 1 legacy path was skipped.',
     );
   });
 
   it('says so when no vehicle drives by itself', () => {
-    expect(tabShowing({ state: 'ready', vehicles: [], kindsNotChecked: [] }).textContent).toContain(
+    expect(tabShowing({ state: 'ready', vehicles: [], riskKinds: [] }).textContent).toContain(
       'No vehicle drives by itself',
     );
   });
 
   it('says what the page asks it to when no vehicle is listed', () => {
     const fixture = TestBed.createComponent(VehiclesTab);
-    fixture.componentRef.setInput('listing', { state: 'ready', vehicles: [], kindsNotChecked: [] });
+    fixture.componentRef.setInput('listing', { state: 'ready', vehicles: [], riskKinds: [] });
     fixture.componentRef.setInput('none', 'No vehicle drives through this area.');
     fixture.detectChanges();
 
