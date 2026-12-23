@@ -7,6 +7,7 @@ public sealed record RiskKindDocument<TKind, TOrder>(
     string Source,
     string SourceUrl,
     TOrder Order,
-    int Count)
+    int Count,
+    string? NotCheckedBecause = null)
     where TKind : struct, Enum
     where TOrder : struct, Enum;

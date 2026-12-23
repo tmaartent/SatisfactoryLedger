@@ -15,7 +15,8 @@ public sealed class RiskKindRanking<TKind, TOrder>
         rank = inOrder.Select((kind, place) => (Kind: kind, Place: place)).ToDictionary(entry => entry.Kind, entry => entry.Place);
     }
 
-    public RiskReport<TKind, TRisk> Checked<TRisk>(IEnumerable<TRisk> risks, IComparer<TRisk>? withinAKind = null)
+    public RiskReport<TKind, TRisk> Checked<TRisk>(
+        IEnumerable<TRisk> risks, IComparer<TRisk>? withinAKind = null, IReadOnlyDictionary<TKind, string>? notChecked = null)
         where TRisk : IRisk<TKind>
     {
         IOrderedEnumerable<TRisk> byKind = risks.OrderBy(risk => rank[risk.Kind]);
@@ -23,7 +24,7 @@ public sealed class RiskKindRanking<TKind, TOrder>
         Dictionary<TKind, int> countOf = ranked.CountBy(risk => risk.Kind).ToDictionary();
         return new RiskReport<TKind, TRisk>(
             NotCheckedBecause: null,
-            [.. inOrder.Select(kind => new RiskKindCount<TKind>(kind, countOf.GetValueOrDefault(kind)))],
+            [.. inOrder.Select(kind => new RiskKindCount<TKind>(kind, countOf.GetValueOrDefault(kind), notChecked?.GetValueOrDefault(kind)))],
             ranked);
     }
 

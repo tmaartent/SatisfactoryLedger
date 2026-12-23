@@ -15,14 +15,15 @@ internal static class RiskReports
         new(
             report.NotCheckedBecause,
             [
-                .. report.Kinds.Select(kind => (kind.Kind, kind.Count, Row: rowOf(kind.Kind))).Select(kind => new RiskKindDocument<TWireKind, TWireOrder>(
+                .. report.Kinds.Select(kind => (kind.Kind, kind.Count, kind.NotCheckedBecause, Row: rowOf(kind.Kind))).Select(kind => new RiskKindDocument<TWireKind, TWireOrder>(
                     kind.Kind.As<TWireKind>(),
                     kind.Row.Title,
                     kind.Row.Summary,
                     kind.Row.Source,
                     kind.Row.SourceUrl.AbsoluteUri,
                     kind.Row.Order.As<TWireOrder>(),
-                    kind.Count)),
+                    kind.Count,
+                    kind.NotCheckedBecause)),
             ],
             [.. report.Risks.Select(riskOf)]);
 }
