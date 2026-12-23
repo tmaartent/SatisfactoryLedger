@@ -11,6 +11,7 @@ import { MapVehiclePath } from '../../api/models/map-vehicle-path';
 import { VehiclePathDesignRiskResponse } from '../../api/models/vehicle-path-design-risk-response';
 import { VehiclePathDesignRisksResponse } from '../../api/models/vehicle-path-design-risks-response';
 import { VehicleResponse } from '../../api/models/vehicle-response';
+import { VehicleRiskResponse } from '../../api/models/vehicle-risk-response';
 import { VehiclesResponse } from '../../api/models/vehicles-response';
 import { removeMapWorkingAroundLeafletZoomTimer } from '../map/leaflet-zoom-timer-workaround';
 import { FitVisible } from '../route-on-the-map';
@@ -118,16 +119,31 @@ const vehicle = (name: string, marks: Partial<VehicleResponse> = {}): VehicleRes
   routeLengthMetres: null,
   roundTripSeconds: null,
   refuelsAt: [],
+  risks: [],
+  riskCount: 0,
   ...marks,
 });
 
+const NotChecked =
+  "The snapshot doesn't hold the vehicle paths: import the save again to check this.";
+
+const noVehicleRisks = { vehicleRiskKinds: [], vehicleRisksNotCheckedBecause: null };
+
 const aFleet: VehiclesResponse = {
+  ...noVehicleRisks,
   holdsVehiclePaths: true,
   vehicles: [
     vehicle(''),
     vehicle('f1'),
     vehicle('v1', { type: 'fluidTruck', error: 'Unable to reach station' }),
   ],
+};
+
+const vehiclesNotRead: VehiclesResponse = {
+  holdsVehiclePaths: false,
+  vehicles: [],
+  vehicleRiskKinds: [],
+  vehicleRisksNotCheckedBecause: NotChecked,
 };
 
 const neverAnswered = new Promise<VehiclesResponse>(() => undefined);
@@ -434,17 +450,25 @@ describe('vehiclesOnTheMap: the Vehicles tab', () => {
     const { onTheMap, settled } = onAMap(aRoad, itsStations, aFleet);
     await settled();
 
-    expect(onTheMap.listing()).toEqual({
+    expect(onTheMap.choice.listing()).toEqual({
       state: 'ready',
       vehicles: [
-        { id: 'id of ', colour: '#26c6da', kind: 'Truck', name: 'Unnamed', error: null },
-        { id: 'id of f1', colour: '#ffca28', kind: 'Truck', name: 'f1', error: null },
+        {
+          id: 'id of ',
+          colour: '#26c6da',
+          kind: 'Truck',
+          name: 'Unnamed',
+          error: null,
+          riskCount: 0,
+        },
+        { id: 'id of f1', colour: '#ffca28', kind: 'Truck', name: 'f1', error: null, riskCount: 0 },
         {
           id: 'id of v1',
           colour: '#9ccc65',
           kind: 'Fluid truck',
           name: 'v1',
           error: 'Unable to reach station',
+          riskCount: 0,
         },
       ],
     });
@@ -453,7 +477,7 @@ describe('vehiclesOnTheMap: the Vehicles tab', () => {
   it('says the vehicles are being worked out while the analysis service works on them', () => {
     const { onTheMap } = onAMap();
 
-    expect(onTheMap.listing()).toEqual({ state: 'pending' });
+    expect(onTheMap.choice.listing()).toEqual({ state: 'pending' });
   });
 
   it('says why when the vehicles could not be worked out', async () => {
@@ -464,14 +488,17 @@ describe('vehiclesOnTheMap: the Vehicles tab', () => {
     const { onTheMap, settled } = onAMap(aRoad, itsStations, failed);
     await settled();
 
-    expect(onTheMap.listing()).toEqual({ state: 'failed', reason: 'A path looped into itself' });
+    expect(onTheMap.choice.listing()).toEqual({
+      state: 'failed',
+      reason: 'A path looped into itself',
+    });
   });
 
   it('says the vehicles were not read for a snapshot without vehicle paths', async () => {
-    const { onTheMap, settled } = onAMap([], [], { holdsVehiclePaths: false, vehicles: [] });
+    const { onTheMap, settled } = onAMap([], [], vehiclesNotRead);
     await settled();
 
-    expect(onTheMap.listing()).toEqual({ state: 'notRead' });
+    expect(onTheMap.choice.listing()).toEqual({ state: 'notRead', risksNotChecked: NotChecked });
   });
 
   it('offers the tab for a snapshot with vehicle paths, or one whose vehicles were not read or failed, and not for a world without roads', async () => {
@@ -480,24 +507,29 @@ describe('vehiclesOnTheMap: the Vehicles tab', () => {
     expect(withPaths.onTheMap.offersTab()).toBe(true);
     TestBed.resetTestingModule();
 
-    const notRead = onAMap([], [], { holdsVehiclePaths: false, vehicles: [] });
+    const notRead = onAMap([], [], vehiclesNotRead);
     await notRead.settled();
     expect(notRead.onTheMap.offersTab()).toBe(true);
     TestBed.resetTestingModule();
 
-    const withoutRoads = onAMap([], [], { holdsVehiclePaths: true, vehicles: [] });
+    const withoutRoads = onAMap([], [], {
+      ...noVehicleRisks,
+      holdsVehiclePaths: true,
+      vehicles: [],
+    });
     await withoutRoads.settled();
     expect(withoutRoads.onTheMap.offersTab()).toBe(false);
   });
 
   it('says no vehicle drives by itself when the snapshot holds paths but no such vehicle', async () => {
     const { onTheMap, settled } = onAMap(aRoad, itsStations, {
+      ...noVehicleRisks,
       holdsVehiclePaths: true,
       vehicles: [],
     });
     await settled();
 
-    expect(onTheMap.listing()).toEqual({ state: 'ready', vehicles: [] });
+    expect(onTheMap.choice.listing()).toEqual({ state: 'ready', vehicles: [] });
   });
 });
 
@@ -525,14 +557,18 @@ const aBrokenRun = vehicle('v1', {
   ],
 });
 
-const runs: VehiclesResponse = { holdsVehiclePaths: true, vehicles: [aRun, aBrokenRun] };
+const runs: VehiclesResponse = {
+  ...noVehicleRisks,
+  holdsVehiclePaths: true,
+  vehicles: [aRun, aBrokenRun],
+};
 
 describe('vehiclesOnTheMap: choosing a vehicle', () => {
   it('outlines the chosen vehicles route in its colour and fades the other paths', async () => {
     const { onTheMap, drawn, settled } = onAMap(aRoad, itsStations, runs);
     await settled();
 
-    onTheMap.chosen.set('id of f1');
+    onTheMap.choice.chosen.set('id of f1');
     TestBed.tick();
 
     const outlines = [...drawn('path.route-outline')];
@@ -548,7 +584,7 @@ describe('vehiclesOnTheMap: choosing a vehicle', () => {
     const { onTheMap, drawn, settled } = onAMap(aRoad, itsStations, runs);
     await settled();
 
-    onTheMap.chosen.set('id of f1');
+    onTheMap.choice.chosen.set('id of f1');
     TestBed.tick();
 
     expect([...drawn('.route-stop')].map((stop) => stop.getAttribute('title'))).toEqual([
@@ -560,7 +596,7 @@ describe('vehiclesOnTheMap: choosing a vehicle', () => {
   it('keeps the numbered stops when zoomed out past the truck stations', async () => {
     const { onTheMap, map, drawn, settled } = onAMap(aRoad, itsStations, runs);
     await settled();
-    onTheMap.chosen.set('id of f1');
+    onTheMap.choice.chosen.set('id of f1');
     TestBed.tick();
 
     map.setZoom(-2, { animate: false });
@@ -572,7 +608,7 @@ describe('vehiclesOnTheMap: choosing a vehicle', () => {
   it('highlights a clicked path on the route over the route outline', async () => {
     const { onTheMap, drawn, settled } = onAMap(aRoad, itsStations, runs);
     await settled();
-    onTheMap.chosen.set('id of f1');
+    onTheMap.choice.chosen.set('id of f1');
     TestBed.tick();
 
     click(drawn('path.vehicle-path:not(.off-route)')[0]);
@@ -586,7 +622,7 @@ describe('vehiclesOnTheMap: choosing a vehicle', () => {
     const { onTheMap, settled } = onAMap(aRoad, itsStations, runs, fitVisible);
     await settled();
 
-    onTheMap.chosen.set('id of f1');
+    onTheMap.choice.chosen.set('id of f1');
     TestBed.tick();
 
     expect(fitVisible).toHaveBeenCalledOnce();
@@ -598,7 +634,7 @@ describe('vehiclesOnTheMap: choosing a vehicle', () => {
     const { onTheMap, drawn, settled } = onAMap(aRoad, itsStations, runs);
     await settled();
 
-    onTheMap.chosen.set('id of v1');
+    onTheMap.choice.chosen.set('id of v1');
     TestBed.tick();
 
     expect(drawn('path.route-outline')).toHaveLength(1);
@@ -608,10 +644,10 @@ describe('vehiclesOnTheMap: choosing a vehicle', () => {
   it('lets go of the chosen vehicle: the map returns to the plain layout', async () => {
     const { onTheMap, drawn, settled } = onAMap(aRoad, itsStations, runs);
     await settled();
-    onTheMap.chosen.set('id of f1');
+    onTheMap.choice.chosen.set('id of f1');
     TestBed.tick();
 
-    onTheMap.chosen.set(null);
+    onTheMap.choice.chosen.set(null);
     TestBed.tick();
 
     expect(drawn('path.route-outline')).toHaveLength(0);
@@ -623,16 +659,17 @@ describe('vehiclesOnTheMap: choosing a vehicle', () => {
     const { onTheMap, settled } = onAMap(aRoad, itsStations, runs);
     await settled();
 
-    onTheMap.chosen.set('id of f1');
+    onTheMap.choice.chosen.set('id of f1');
     TestBed.tick();
 
-    expect(onTheMap.details()).toEqual({
+    expect(onTheMap.choice.details()).toEqual({
       id: 'id of f1',
       name: 'f1',
       kind: 'Truck',
       error: null,
       stops: ['Ore in', 'Water out'],
       unpredictable: [],
+      risks: [],
       routeLength: '100.3 m',
       roundTrip: '41.7 s',
       fuel: 'Coal',
@@ -644,10 +681,10 @@ describe('vehiclesOnTheMap: choosing a vehicle', () => {
     const { onTheMap, settled } = onAMap(aRoad, itsStations, runs);
     await settled();
 
-    onTheMap.chosen.set('id of v1');
+    onTheMap.choice.chosen.set('id of v1');
     TestBed.tick();
 
-    expect(onTheMap.details()).toEqual(
+    expect(onTheMap.choice.details()).toEqual(
       expect.objectContaining({
         kind: 'Fluid truck',
         error: 'Unable to reach station',
@@ -661,6 +698,188 @@ describe('vehiclesOnTheMap: choosing a vehicle', () => {
         refuelsAt: [],
       }),
     );
+  });
+});
+
+const vehicleRisk = (marks: Partial<VehicleRiskResponse>): VehicleRiskResponse => ({
+  kind: 'stationUnreachable',
+  vehicles: [],
+  sitsAt: 'a station',
+  from: null,
+  stop: null,
+  position: null,
+  numbers: [],
+  fluidStation: null,
+  ...marks,
+});
+
+const unreachable = vehicleRisk({
+  vehicles: ['id of cut off', 'id of cut off too'],
+  sitsAt: 'Ore in',
+  from: stop('Water out'),
+  stop: stop('Ore in'),
+  position: { x: 0, y: 0, z: 0 },
+});
+
+const incompatible = vehicleRisk({
+  kind: 'incompatibleStation',
+  vehicles: ['id of cut off'],
+  sitsAt: 'Water out',
+  stop: stop('Water out'),
+  position: { x: 50, y: 0, z: 0 },
+  fluidStation: true,
+});
+
+const withoutStops = vehicleRisk({
+  kind: 'notEnoughStations',
+  vehicles: ['id of cut off'],
+  sitsAt: 'id of cut off',
+  numbers: [{ name: 'stops', value: 0, unit: '' }],
+});
+
+const cutOff = (name: string, risks: VehicleRiskResponse[]) =>
+  vehicle(name, {
+    stops: [stop('Ore in'), stop('Water out')],
+    legs: [
+      { paths: ['there'], lengthMetres: 50, problem: null },
+      { paths: [], lengthMetres: null, problem: 'noWay' },
+    ],
+    risks,
+    riskCount: risks.length,
+  });
+
+const stopsTheVehicle = {
+  source: 'Truck Test World, E2',
+  sourceUrl: 'https://github.com/tmaartent/SatisfactoryLedger/issues/383',
+  order: 'stopsTheVehicle',
+  count: 1,
+} as const;
+
+const atRisk: VehiclesResponse = {
+  holdsVehiclePaths: true,
+  vehicles: [
+    vehicle('f1'),
+    cutOff('cut off', [unreachable, incompatible, withoutStops]),
+    cutOff('cut off too', [unreachable]),
+  ],
+  vehicleRiskKinds: [
+    {
+      ...stopsTheVehicle,
+      kind: 'stationUnreachable',
+      title: 'Station unreachable',
+      summary: 'No way leads there.',
+    },
+    {
+      ...stopsTheVehicle,
+      kind: 'incompatibleStation',
+      title: 'Incompatible station',
+      summary: 'Nothing is moved.',
+    },
+  ],
+  vehicleRisksNotCheckedBecause: null,
+};
+
+describe('vehiclesOnTheMap: the vehicle risks (BR-A30)', () => {
+  const choosing = async (name: string, fitVisible?: FitVisible) => {
+    const shown = onAMap(aRoad, itsStations, atRisk, fitVisible);
+    shown.openTab.set('vehicles');
+    await shown.settled();
+    shown.onTheMap.choice.chosen.set(`id of ${name}`);
+    TestBed.tick();
+    return { ...shown, choice: shown.onTheMap.choice };
+  };
+
+  it('counts the risks of each vehicle, one of several vehicles on each of them', async () => {
+    const { choice } = await choosing('f1');
+
+    const listing = choice.listing();
+    expect(listing.state === 'ready' && listing.vehicles.map((one) => one.riskCount)).toEqual([
+      0, 3, 1,
+    ]);
+  });
+
+  it('says of an unreachable station the leg, the place and the vehicles', async () => {
+    const { choice } = await choosing('cut off');
+
+    expect(choice.details()?.risks[0]).toEqual(
+      expect.objectContaining({
+        order: 'Stops the vehicle',
+        title: 'Station unreachable',
+        summary: 'No way leads there.',
+        about: 'Water out → Ore in',
+        place: 'Ore in at 0, 0',
+      }),
+    );
+    expect(choice.details()?.risks[0].routes.map(({ name }) => name)).toEqual([
+      'cut off',
+      'cut off too',
+    ]);
+  });
+
+  it('says of an incompatible station both forms', async () => {
+    const { choice } = await choosing('cut off');
+
+    expect(choice.details()?.risks[1]).toEqual(
+      expect.objectContaining({
+        about: 'a fluid truck station for a solid vehicle',
+        place: 'Water out at 50, 0',
+      }),
+    );
+  });
+
+  it('says a vehicle without stops has no place', async () => {
+    const { choice } = await choosing('cut off');
+
+    expect(choice.details()?.risks[2].place).toBe('The vehicle, place not known (it has no stops)');
+  });
+
+  it('rings the place of the chosen risk and frames it', async () => {
+    const fitVisible = vi.fn<FitVisible>();
+    const { choice, drawn } = await choosing('cut off', fitVisible);
+    fitVisible.mockClear();
+
+    choice.pickedRisk.set(unreachable);
+    TestBed.tick();
+
+    expect(drawn('path.picked-risk-place')).toHaveLength(1);
+    expect(fitVisible).toHaveBeenCalledOnce();
+    expect(fitVisible.mock.calls[0][0].getCenter().equals(L.latLng(0, 0))).toBe(true);
+  });
+
+  it('dashes the routes of the vehicles the chosen risk concerns in their colours, side by side where they share a path', async () => {
+    const { choice, drawn } = await choosing('cut off');
+    expect(drawn('path.route-outline.dashed')).toHaveLength(0);
+
+    choice.pickedRisk.set(unreachable);
+    TestBed.tick();
+
+    const dashed = [...drawn('path.route-outline.dashed')];
+    expect(dashed.map((line) => line.getAttribute('stroke'))).toEqual(['#ffca28', '#9ccc65']);
+    expect(new Set(dashed.map((line) => line.getAttribute('stroke-dashoffset'))).size).toBe(2);
+    expect(drawn('path.route-outline:not(.dashed)')).toHaveLength(0);
+  });
+
+  it('shows the chosen risk on the map only while the Vehicles tab is open', async () => {
+    const { choice, drawn, openTab } = await choosing('cut off');
+    choice.pickedRisk.set(unreachable);
+
+    openTab.set('path-design');
+    TestBed.tick();
+
+    expect(drawn('path.picked-risk-place')).toHaveLength(0);
+    expect(drawn('path.route-outline.dashed')).toHaveLength(0);
+  });
+
+  it('lets go of the chosen risk with its vehicle', async () => {
+    const { choice, drawn } = await choosing('cut off');
+    choice.pickedRisk.set(unreachable);
+    TestBed.tick();
+
+    choice.chosen.set('id of f1');
+    TestBed.tick();
+
+    expect(choice.riskFacts()).toBeNull();
+    expect(drawn('path.picked-risk-place')).toHaveLength(0);
   });
 });
 

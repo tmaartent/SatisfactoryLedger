@@ -3,6 +3,7 @@ import * as L from 'leaflet';
 import { escapeHtml } from './map/map-model';
 
 const RouteStopSize = 22;
+const DashLength = 14;
 
 export type FitVisible = (bounds: L.LatLngBounds, margin: number, maxZoom?: number) => void;
 
@@ -25,6 +26,31 @@ export function routeOutline(
     opacity: 0.95,
     interactive: false,
     className: 'route-outline',
+  });
+}
+
+export interface DashTurn {
+  turn: number;
+  of: number;
+}
+
+export function dashedOutline(
+  line: L.LatLngExpression[],
+  colour: string,
+  { turn, of }: DashTurn,
+  look: OutlineLook,
+): L.Polyline {
+  return L.polyline(line, {
+    pane: look.pane,
+    renderer: look.renderer,
+    color: colour,
+    weight: look.weight,
+    opacity: 0.95,
+    lineCap: 'butt',
+    dashArray: `${DashLength} ${DashLength * Math.max(1, of - 1)}`,
+    dashOffset: `${-DashLength * turn}`,
+    interactive: false,
+    className: 'route-outline dashed',
   });
 }
 

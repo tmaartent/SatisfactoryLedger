@@ -6,6 +6,9 @@
   <p class="muted">
     This snapshot's vehicles weren't read: it was imported before vehicle paths were read.
   </p>
+  @if (shown.risksNotChecked; as reason) {
+    <p class="muted">Vehicle risks not checked: {{ reason }}</p>
+  }
 } @else if (shown.state === 'failed') {
   <p class="muted">The vehicles couldn't be worked out: {{ shown.reason }}</p>
 } @else if (shown.vehicles.length === 0) {
@@ -24,6 +27,12 @@
           <span class="swatch"></span>
           <span class="name">{{ vehicle.name }}</span>
           <span class="kind muted">{{ vehicle.kind }}</span>
+          <span
+            class="risk-count"
+            [class.none]="vehicle.riskCount === 0"
+            [attr.aria-label]="vehicle.riskCount + (vehicle.riskCount === 1 ? ' risk' : ' risks')"
+            >{{ vehicle.riskCount }}</span
+          >
           <span class="fold" aria-hidden="true">{{ vehicle.id === chosen() ? '▾' : '▸' }}</span>
           @if (vehicle.error) {
             <span class="error"
@@ -57,6 +66,41 @@
                   <li>{{ leg }}</li>
                 }
               </ul>
+            }
+            <h4>Risks</h4>
+            @if (chosenOne.risks.length > 0) {
+              <ol class="risks">
+                @for (facts of chosenOne.risks; track $index) {
+                  <li [title]="facts.summary">
+                    <strong>{{ facts.title }}</strong>
+                    @if (facts.about) {
+                      <span> · {{ facts.about }}</span>
+                    }
+                    <span class="muted"> · </span>
+                    @if (placesRisks()) {
+                      <button
+                        type="button"
+                        class="place"
+                        title="Show it on the map"
+                        [attr.aria-pressed]="picked() === facts.risk"
+                        (click)="picked.set(picked() === facts.risk ? null : facts.risk)"
+                      >
+                        {{ facts.place }}
+                      </button>
+                    } @else {
+                      <span class="muted">{{ facts.place }}</span>
+                    }
+                    @for (number of facts.numbers; track $index) {
+                      <span class="muted"> · {{ number }}</span>
+                    }
+                    @if (facts.routes.length > 1) {
+                      <span class="muted"> · vehicles: {{ names(facts.routes) }}</span>
+                    }
+                  </li>
+                }
+              </ol>
+            } @else {
+              <p class="muted">No vehicle risks found.</p>
             }
             <dl>
               <dt>Route length</dt>

@@ -32,6 +32,8 @@ export const vehicleTypeNames: Record<VehicleType, string> = {
   factoryCart: 'Factory cart',
 };
 
+export const vehicleName = ({ name }: { name: string }): string => name || 'Unnamed';
+
 function averageLength(verdicts: PathVerdictResponse[]): string {
   const total = verdicts.reduce((sum, { virtualLengthMetres }) => sum + virtualLengthMetres, 0);
   return `Average length: ${(total / verdicts.length).toFixed(1)} m`;
