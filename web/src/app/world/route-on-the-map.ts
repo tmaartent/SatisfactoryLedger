@@ -3,7 +3,7 @@ import * as L from 'leaflet';
 import { escapeHtml } from './map/map-model';
 
 const RouteStopSize = 22;
-const DashMetres = 14;
+const DashMetres = 4;
 
 export type FitVisible = (bounds: L.LatLngBounds, margin: number, maxZoom?: number) => void;
 
