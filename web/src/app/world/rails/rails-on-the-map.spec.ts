@@ -393,7 +393,7 @@ describe('a chosen train on the map', () => {
   it("fits the map to the chosen train's route", async () => {
     const { onTheMap, fits, settled } = await onAMap(withATrain);
 
-    onTheMap.choice.chosenTrain.set('coal');
+    onTheMap.choice.chosen.set('coal');
     await settled();
 
     expect(fits).toHaveLength(1);
@@ -404,9 +404,9 @@ describe('a chosen train on the map', () => {
     const { onTheMap, element, openTab, fits, settled } = await onAMap(withATrain);
 
     openTab.set('trains');
-    onTheMap.choice.chosenTrain.set('coal');
+    onTheMap.choice.chosen.set('coal');
     await settled();
-    onTheMap.choice.pickedTrainRisk.set(trainRisk);
+    onTheMap.choice.pickedRisk.set(trainRisk);
     await settled();
 
     expect(element.querySelectorAll('.picked-risk')).toHaveLength(1);
@@ -417,9 +417,9 @@ describe('a chosen train on the map', () => {
   it("highlights only the open tab's pick", async () => {
     const { onTheMap, element, openTab, settled } = await onAMap(withATrain);
 
-    onTheMap.choice.chosenTrain.set('coal');
+    onTheMap.choice.chosen.set('coal');
     await settled();
-    onTheMap.choice.pickedTrainRisk.set(trainRisk);
+    onTheMap.choice.pickedRisk.set(trainRisk);
     onTheMap.choice.pickedDesignRisk.set(aDeadEnd.risks[0]);
     openTab.set('rail-design');
     await settled();
@@ -431,13 +431,13 @@ describe('a chosen train on the map', () => {
   it('lets go of the picked train risk when another train is chosen', async () => {
     const { onTheMap, settled } = await onAMap(withATrain);
 
-    onTheMap.choice.chosenTrain.set('coal');
+    onTheMap.choice.chosen.set('coal');
     await settled();
-    onTheMap.choice.pickedTrainRisk.set(trainRisk);
-    onTheMap.choice.chosenTrain.set(null);
+    onTheMap.choice.pickedRisk.set(trainRisk);
+    onTheMap.choice.chosen.set(null);
     await settled();
 
-    expect(onTheMap.choice.pickedTrainRisk()).toBeNull();
+    expect(onTheMap.choice.pickedRisk()).toBeNull();
   });
 });
 
@@ -457,14 +457,14 @@ describe('See in 3D from a picked rail risk on the map', () => {
   it("links the picked train risk with its train, and nothing once it's let go of", async () => {
     const { onTheMap, settled } = await onAMap(withATrain);
 
-    onTheMap.choice.chosenTrain.set('coal');
+    onTheMap.choice.chosen.set('coal');
     await settled();
-    onTheMap.choice.pickedTrainRisk.set(trainRisk);
-    expect(onTheMap.choice.trainRiskIn3d()).toEqual(
+    onTheMap.choice.pickedRisk.set(trainRisk);
+    expect(onTheMap.choice.riskIn3d()).toEqual(
       linkTo({ snapshot: 's1', trainRisk, train: 'coal' }),
     );
 
-    onTheMap.choice.chosenTrain.set(null);
-    expect(onTheMap.choice.trainRiskIn3d()).toBeNull();
+    onTheMap.choice.chosen.set(null);
+    expect(onTheMap.choice.riskIn3d()).toBeNull();
   });
 });

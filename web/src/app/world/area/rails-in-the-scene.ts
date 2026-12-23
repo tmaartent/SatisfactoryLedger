@@ -26,7 +26,8 @@ import {
   trainRiskDetails,
   trainsOf,
 } from '../rails/train-risk-details';
-import { RailDesignDetails, railDesignDetails } from '../rails/rail-design-listing';
+import { railDesign } from '../rails/rail-design';
+import { DesignRiskDetails, designRiskDetails } from '../risks/design-listing';
 import {
   LitPlace,
   RailDesignTabKey,
@@ -67,7 +68,7 @@ export interface RailsInTheScene {
   readonly designReport: Signal<RailDesignRisksResponse | undefined>;
   readonly designRisksFailed: Signal<string | null>;
   readonly choice: RailRiskChoice;
-  readonly chosenDesignRisk: Signal<RailDesignDetails | null>;
+  readonly chosenDesignRisk: Signal<DesignRiskDetails | null>;
   readonly trainReport: Signal<TrainReport | undefined>;
   readonly trainsFailed: Signal<string | null>;
   readonly chosenTrainRisk: Signal<TrainRiskDetails | null>;
@@ -179,11 +180,11 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
   const chosenDesignRisk = computed(() => {
     const report = designReport();
     const risk = choice.pickedDesignRisk();
-    return report && risk ? railDesignDetails(report, risk) : null;
+    return report && risk ? designRiskDetails(railDesign, report, risk) : null;
   });
   const chosenTrainRisk = computed(() => {
     const report = trainReport();
-    const risk = choice.pickedTrainRisk();
+    const risk = choice.pickedRisk();
     return report && risk ? trainRiskDetails(report, risk) : null;
   });
   const cardAt = linkedSignal<object | null, ScreenPoint | null>({

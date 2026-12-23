@@ -7,8 +7,8 @@ import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-resp
 import { RailsResponse } from '../../api/models/rails-response';
 import { loaded } from '../../shared/loaded';
 import { problemMessage, whenAnalysed } from '../../shared/problem';
-import { railDesignListing } from './rail-design-listing';
-import { kindOf } from './rail-kind';
+import { listedRisks } from '../risks/design-listing';
+import { kindOf } from '../risks/risk-kind';
 import { Blocks } from './track-looks';
 
 export interface RailAnalysis {
@@ -53,7 +53,7 @@ export function railAnalysis(snapshot: () => { id: string } | undefined): RailAn
         const report = loaded(designRisks);
         const errors = new Map<string, string[]>();
         if (!report) return errors;
-        for (const risk of railDesignListing(report, showUnused()).listed) {
+        for (const risk of listedRisks(report, showUnused())) {
           const title = kindOf(report.kinds, risk)?.title ?? risk.kind;
           for (const signal of risk.signalsInError)
             errors.set(signal, [...(errors.get(signal) ?? []), title]);

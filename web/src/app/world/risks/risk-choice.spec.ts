@@ -1,0 +1,202 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+
+import { SeeIn3dLink } from '../area/see-in-3d';
+import { DesignRisk, Risk } from './design-listing';
+import { riskChoice } from './risk-choice';
+
+const pathRisk = (sitsAt: string, unused = false): DesignRisk => ({
+  kind: 'narrowPath',
+  sitsAt,
+  unused,
+  numbers: [],
+});
+const bend = pathRisk('bend');
+const abandoned = pathRisk('abandoned', true);
+const paths = { risks: [bend, abandoned] };
+
+const noFuel: Risk = { kind: 'noFuel', sitsAt: 'depot' };
+const waiting: Risk = { kind: 'waiting', sitsAt: 'dock' };
+const trucks = [
+  { id: 'first', risks: [noFuel, waiting] },
+  { id: 'second', risks: [waiting] },
+  { id: 'quiet', risks: [] },
+];
+
+const link = (...route: string[]): SeeIn3dLink => ({ route, query: {} });
+
+function chosen(given: { openTab?: string; paths?: typeof paths; trucks?: typeof trucks } = {}) {
+  const openTab = signal(given.openTab);
+  const report = signal(given.paths);
+  const listed = signal(given.trucks);
+  const snapshot = signal<{ id: string } | undefined>({ id: 'snap-1' });
+  const choice = TestBed.runInInjectionContext(() =>
+    riskChoice({
+      snapshot,
+      openTab,
+      design: {
+        tab: 'paths',
+        report,
+        placeOf: (risk: DesignRisk) => `path ${risk.sitsAt}`,
+        linkTo: (risk, snapshot) => link(snapshot, risk.sitsAt),
+      },
+      underOne: {
+        tab: 'trucks',
+        listed,
+        placeOf: (risk: Risk) => `truck ${risk.sitsAt}`,
+        linkTo: (risk, snapshot, truck) => link(snapshot, truck, risk.sitsAt),
+      },
+    }),
+  );
+  return { choice, openTab, report, listed, snapshot };
+}
+
+describe('the risk choice of any family', () => {
+  describe('what is lit', () => {
+    it('lights the picked design risk at its place while the design tab is open', () => {
+      const { choice, openTab } = chosen({ openTab: 'paths', paths });
+      choice.pickedDesignRisk.set(bend);
+      expect(choice.lit()).toEqual({ tab: 'paths', risk: bend, place: 'path bend' });
+
+      openTab.set('info');
+      expect(choice.lit()).toBeNull();
+    });
+
+    it('lights the risk picked under the chosen one while its tab is open', () => {
+      const { choice, openTab } = chosen({ openTab: 'trucks', trucks });
+      choice.chosen.set('first');
+      choice.pickedRisk.set(noFuel);
+      expect(choice.lit()).toEqual({ tab: 'trucks', risk: noFuel, place: 'truck depot' });
+
+      openTab.set('info');
+      expect(choice.lit()).toBeNull();
+    });
+
+    it("lights only the open tab's risk when both tabs hold a picked one", () => {
+      const { choice, openTab } = chosen({ openTab: 'trucks', paths, trucks });
+      choice.pickedDesignRisk.set(bend);
+      expect(choice.lit()).toBeNull();
+
+      choice.pickedRisk.set(waiting);
+      expect(choice.lit()?.risk).toBe(waiting);
+
+      openTab.set('paths');
+      expect(choice.lit()?.risk).toBe(bend);
+    });
+  });
+
+  describe('letting go', () => {
+    it('lets go of the picked risk when another one is chosen, and keeps it while the same one stays chosen', () => {
+      const { choice } = chosen({ trucks });
+      choice.chosen.set('first');
+      choice.pickedRisk.set(waiting);
+      choice.chosen.set('first');
+      expect(choice.pickedRisk()).toBe(waiting);
+
+      choice.chosen.set('second');
+      expect(choice.pickedRisk()).toBeNull();
+    });
+
+    it('lets go of an unused design risk when the unused ones are hidden', () => {
+      const { choice } = chosen({ paths });
+      choice.showUnusedDesignRisks.set(true);
+      choice.pickedDesignRisk.set(abandoned);
+      expect(choice.pickedDesignRisk()).toBe(abandoned);
+
+      choice.showUnusedDesignRisks.set(false);
+      expect(choice.pickedDesignRisk()).toBeNull();
+    });
+
+    it('keeps a design risk that stays listed when the unused ones are hidden', () => {
+      const { choice } = chosen({ paths });
+      choice.showUnusedDesignRisks.set(true);
+      choice.pickedDesignRisk.set(bend);
+
+      choice.showUnusedDesignRisks.set(false);
+      expect(choice.pickedDesignRisk()).toBe(bend);
+    });
+
+    it('lets go of the picked design risk when another report is shown', () => {
+      const { choice, report } = chosen({ paths });
+      choice.pickedDesignRisk.set(bend);
+      expect(choice.pickedDesignRisk()).toBe(bend);
+
+      report.set({ risks: [bend] });
+      expect(choice.pickedDesignRisk()).toBeNull();
+    });
+  });
+
+  describe('a See in 3D link', () => {
+    it('links to the picked design risk in the shown snapshot', () => {
+      const { choice, snapshot } = chosen({ paths });
+      expect(choice.designRiskIn3d()).toBeNull();
+
+      choice.pickedDesignRisk.set(bend);
+      expect(choice.designRiskIn3d()?.route).toEqual(['snap-1', 'bend']);
+
+      snapshot.set(undefined);
+      expect(choice.designRiskIn3d()).toBeNull();
+    });
+
+    it('links to the picked risk under the chosen one', () => {
+      const { choice } = chosen({ trucks });
+      choice.chosen.set('second');
+      expect(choice.riskIn3d()).toBeNull();
+
+      choice.pickedRisk.set(waiting);
+      expect(choice.riskIn3d()?.route).toEqual(['snap-1', 'second', 'dock']);
+    });
+  });
+
+  describe('choosing what a link names', () => {
+    it('waits for the design risks, then picks the one named', () => {
+      const { choice, report } = chosen();
+      choice.choose({ tab: 'paths', kind: 'narrowPath', sitsAt: 'bend' });
+      TestBed.tick();
+      expect(choice.pickedDesignRisk()).toBeNull();
+
+      report.set(paths);
+      TestBed.tick();
+      expect(choice.pickedDesignRisk()).toBe(bend);
+    });
+
+    it('shows the unused ones to pick a named risk among them', () => {
+      const { choice } = chosen({ paths });
+      choice.choose({ tab: 'paths', kind: 'narrowPath', sitsAt: 'abandoned' });
+      TestBed.tick();
+
+      expect(choice.showUnusedDesignRisks()).toBe(true);
+      expect(choice.pickedDesignRisk()).toBe(abandoned);
+    });
+
+    it('waits for the list, then picks the named risk under the one it names', () => {
+      const { choice, listed } = chosen();
+      choice.choose({ tab: 'trucks', kind: 'waiting', sitsAt: 'dock', chosen: 'second' });
+      TestBed.tick();
+      expect(choice.chosen()).toBeNull();
+
+      listed.set(trucks);
+      TestBed.tick();
+      expect(choice.chosen()).toBe('second');
+      expect(choice.pickedRisk()).toBe(waiting);
+    });
+
+    it("picks the named risk under the first that holds it when the one named doesn't", () => {
+      const { choice } = chosen({ trucks });
+      choice.choose({ tab: 'trucks', kind: 'waiting', sitsAt: 'dock', chosen: 'quiet' });
+      TestBed.tick();
+
+      expect(choice.chosen()).toBe('first');
+      expect(choice.pickedRisk()).toBe(waiting);
+    });
+
+    it('chooses nothing when no risk is the one named', () => {
+      const { choice } = chosen({ trucks });
+      choice.choose({ tab: 'trucks', kind: 'waiting', sitsAt: 'gone', chosen: 'first' });
+      TestBed.tick();
+
+      expect(choice.chosen()).toBeNull();
+      expect(choice.pickedRisk()).toBeNull();
+    });
+  });
+});

@@ -871,16 +871,16 @@ describe('the train risks of an area', () => {
   it('lets go of the picked train risk when another train is chosen', async () => {
     const { rails, settled } = inScene({ rails: withTrains });
     await settled();
-    rails.choice.chosenTrain.set('coal');
-    rails.choice.pickedTrainRisk.set(waitCycle);
-    rails.choice.chosenTrain.set('ore');
-    expect(rails.choice.pickedTrainRisk()).toBeNull();
+    rails.choice.chosen.set('coal');
+    rails.choice.pickedRisk.set(waitCycle);
+    rails.choice.chosen.set('ore');
+    expect(rails.choice.pickedRisk()).toBeNull();
   });
 
   it("lights the chosen train risk's place and draws the routes of its trains and those held up, each in its train's colour on the map, cut at the area's edge", async () => {
     const { rails, scene, settled } = inScene({ rails: withTrains, openTab: 'trains' });
     await settled();
-    rails.choice.pickedTrainRisk.set(throughLine);
+    rails.choice.pickedRisk.set(throughLine);
     TestBed.tick();
     expect(shown(scene, 'picked-risk-place')).toHaveLength(1);
     expect(
@@ -894,7 +894,7 @@ describe('the train risks of an area', () => {
   it('draws the routes of every train in a wait cycle', async () => {
     const { rails, scene, settled } = inScene({ rails: withTrains, openTab: 'trains' });
     await settled();
-    rails.choice.pickedTrainRisk.set(waitCycle);
+    rails.choice.pickedRisk.set(waitCycle);
     TestBed.tick();
     expect(shown(scene, 'train-route').map((mesh) => mesh.userData['train'])).toEqual([
       'coal',
@@ -905,7 +905,7 @@ describe('the train risks of an area', () => {
   it("draws a doesn't-fit risk's train where it stops, car by car, the part past the room red and labelled", async () => {
     const { rails, scene, settled } = inScene({ rails: withTrains, openTab: 'trains' });
     await settled();
-    rails.choice.pickedTrainRisk.set(doesNotFit);
+    rails.choice.pickedRisk.set(doesNotFit);
     TestBed.tick();
     expect(
       shown(scene, 'standing-car').map((mesh) => [mesh.userData['car'], basicColour(mesh)]),
@@ -928,7 +928,7 @@ describe('the train risks of an area', () => {
   it('lights nothing of a train risk while another tab is open', async () => {
     const { rails, scene, settled } = inScene({ rails: withTrains, openTab: 'rail-design' });
     await settled();
-    rails.choice.pickedTrainRisk.set(doesNotFit);
+    rails.choice.pickedRisk.set(doesNotFit);
     TestBed.tick();
     expect(shown(scene, 'standing-car')).toEqual([]);
     expect(shown(scene, 'train-route')).toEqual([]);
@@ -940,12 +940,12 @@ describe('the train risks of an area', () => {
       tab: 'trains',
       kind: 'waitCycle',
       sitsAt: waitCycle.sitsAt,
-      train: 'ore',
+      chosen: 'ore',
     });
     await settled();
     TestBed.tick();
-    expect(rails.choice.chosenTrain()).toBe('ore');
-    expect(rails.choice.pickedTrainRisk()).toBe(waitCycle);
+    expect(rails.choice.chosen()).toBe('ore');
+    expect(rails.choice.pickedRisk()).toBe(waitCycle);
   });
 
   it('chooses a named train risk under one of its trains when the train it names is only held up', async () => {
@@ -954,18 +954,18 @@ describe('the train risks of an area', () => {
       tab: 'trains',
       kind: 'trainStationOnAThroughLine',
       sitsAt: throughLine.sitsAt,
-      train: 'held',
+      chosen: 'held',
     });
     await settled();
     TestBed.tick();
-    expect(rails.choice.chosenTrain()).toBe('ore');
-    expect(rails.choice.pickedTrainRisk()).toBe(throughLine);
+    expect(rails.choice.chosen()).toBe('ore');
+    expect(rails.choice.pickedRisk()).toBe(throughLine);
   });
 
   it('frames the chosen train risk once', async () => {
     const { rails, settled, frame } = inScene({ rails: withTrains, openTab: 'trains' });
     await settled();
-    rails.choice.pickedTrainRisk.set(throughLine);
+    rails.choice.pickedRisk.set(throughLine);
     TestBed.tick();
     TestBed.tick();
     expect(frame).toHaveBeenCalledTimes(1);
@@ -975,7 +975,7 @@ describe('the train risks of an area', () => {
     const { rails, settled } = inScene({ rails: withTrains });
     await settled();
     expect(rails.chosenTrainRisk()).toBeNull();
-    rails.choice.pickedTrainRisk.set(throughLine);
+    rails.choice.pickedRisk.set(throughLine);
     expect(rails.chosenTrainRisk()).toEqual({
       order: 'Minor',
       title: 'Train station on a through line',
@@ -987,14 +987,14 @@ describe('the train risks of an area', () => {
         { name: 'Unnamed train', colour: '#f06292', heldUp: true },
       ],
     });
-    rails.choice.pickedTrainRisk.set(doesNotFit);
+    rails.choice.pickedRisk.set(doesNotFit);
     expect(rails.chosenTrainRisk()?.sticksOut).toBe('16 m of the train sticks out');
   });
 
   it("shows the lit-up train risk's card with its trains, over its place but not over a train's route", async () => {
     const { rails, settled } = inScene({ rails: withTrains, openTab: 'trains' });
     await settled();
-    rails.choice.pickedTrainRisk.set(throughLine);
+    rails.choice.pickedRisk.set(throughLine);
     TestBed.tick();
 
     expect(rails.pointAt(pointerAbove(0))).toBe(false);
@@ -1013,7 +1013,7 @@ describe('the train risks of an area', () => {
   it("says in a doesn't-fit risk's card how much of the train sticks out", async () => {
     const { rails, settled } = inScene({ rails: withTrains, openTab: 'trains' });
     await settled();
-    rails.choice.pickedTrainRisk.set(doesNotFit);
+    rails.choice.pickedRisk.set(doesNotFit);
     TestBed.tick();
 
     expect(rails.pointAt(pointerAbove(50 - 8 - 95))).toBe(true);

@@ -18,7 +18,7 @@ export type Problem = { snapshot: string } & (
 
 export type RailChoice =
   | { tab: 'rail-design'; kind: string; sitsAt: string }
-  | { tab: 'trains'; kind: string; sitsAt: string; train: string };
+  | { tab: 'trains'; kind: string; sitsAt: string; chosen: string };
 
 export type SeeIn3dChoice =
   RailChoice | { tab: 'pipe-design'; kind: string; piece: string } | { tab: 'info'; piece: string };
@@ -99,6 +99,6 @@ export function choiceFrom(query: Readonly<Record<string, unknown>>): SeeIn3dCho
   if (sitsAt === null) return null;
   if (railDesign !== null) return { tab: 'rail-design', kind: railDesign, sitsAt };
   if (trainRisk !== null && train !== null)
-    return { tab: 'trains', kind: trainRisk, sitsAt, train };
+    return { tab: 'trains', kind: trainRisk, sitsAt, chosen: train };
   return null;
 }

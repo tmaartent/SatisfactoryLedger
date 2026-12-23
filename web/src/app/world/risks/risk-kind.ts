@@ -1,4 +1,4 @@
-export interface RailKind<Kind extends string = string, Order extends string = string> {
+export interface RiskKind<Kind extends string = string, Order extends string = string> {
   kind: Kind;
   title: string;
   summary: string;
@@ -8,7 +8,7 @@ export interface RailKind<Kind extends string = string, Order extends string = s
   count: number;
 }
 
-export function kindOf<Kind extends RailKind>(
+export function kindOf<Kind extends RiskKind>(
   kinds: readonly Kind[],
   risk: { kind: Kind['kind'] },
 ): Kind | undefined {

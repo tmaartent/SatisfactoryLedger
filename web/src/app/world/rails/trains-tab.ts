@@ -20,7 +20,7 @@ import { TrainRiskKind } from '../../api/models/train-risk-kind';
 import { TrainRiskOrder } from '../../api/models/train-risk-order';
 import { numberText } from '../risk-number';
 import { SeeIn3dLink } from '../area/see-in-3d';
-import { RailKind, kindOf } from './rail-kind';
+import { RiskKind, kindOf } from '../risks/risk-kind';
 import { routeColours } from '../route-colours';
 import { trainRiskPlace } from './train-risk-details';
 import { trainName } from './train-name';
@@ -42,7 +42,7 @@ const PixelsPerMetre = 3;
 })
 export class TrainsTab {
   readonly trains = input.required<TrainResponse[]>();
-  readonly riskKinds = input<RailKind<TrainRiskKind, TrainRiskOrder>[]>([]);
+  readonly riskKinds = input<RiskKind<TrainRiskKind, TrainRiskOrder>[]>([]);
   readonly notChecked = input<string | null>(null);
   readonly allTrains = input<TrainResponse[] | null>(null);
   readonly chosen = model<string | null>(null);

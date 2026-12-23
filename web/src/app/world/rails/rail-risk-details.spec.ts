@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 
-import { RailDesignDetails } from './rail-design-listing';
+import { DesignRiskDetails } from '../risks/design-listing';
 import { RailRiskDetails } from './rail-risk-details';
 import { TrainRiskDetails } from './train-risk-details';
 
-const aDeadEnd: RailDesignDetails = {
+const aDeadEnd: DesignRiskDetails = {
   order: 'Stops trains',
   title: 'Dead end',
   summary: 'A track ends with no buffer stop.',
@@ -21,7 +21,7 @@ const aTailInTheJunction: TrainRiskDetails = {
   ],
 };
 
-function render(details: RailDesignDetails | TrainRiskDetails): HTMLElement {
+function render(details: DesignRiskDetails | TrainRiskDetails): HTMLElement {
   const fixture = TestBed.createComponent(RailRiskDetails);
   fixture.componentRef.setInput('details', details);
   fixture.detectChanges();

@@ -21,7 +21,6 @@ const designRisk = (more: Partial<RailDesignRiskResponse>): RailDesignRiskRespon
   ...more,
 });
 const deadEnd = designRisk({});
-const lonely = designRisk({ sitsAt: 'lonely', tracks: ['lonely'], unused: true });
 const junction = designRisk({
   kind: 'junctionGuardedByBlockSignals',
   site: 'signal',
@@ -30,7 +29,7 @@ const junction = designRisk({
   signals: ['entry', 'exit'],
 });
 const report: RailDesignRisksResponse = {
-  risks: [deadEnd, lonely, junction],
+  risks: [deadEnd, junction],
   kinds: [],
   notCheckedBecause: null,
 };
@@ -83,11 +82,7 @@ const train = (id: string, risks: TrainRiskResponse[]): TrainResponse => ({
   risks,
   riskCount: risks.length,
 });
-const trains = [
-  train('coal', [waitCycle, doesNotFit]),
-  train('ore', [waitCycle, throughLine]),
-  train('held', []),
-];
+const trains = [train('coal', [waitCycle, doesNotFit]), train('ore', [waitCycle, throughLine])];
 
 function chosen(
   given: {
@@ -97,17 +92,15 @@ function chosen(
   } = {},
 ) {
   const openTab = signal<string | undefined>(given.openTab);
-  const designRisks = signal(given.designRisks);
-  const listed = signal(given.trains);
   const choice = TestBed.runInInjectionContext(() =>
     railRiskChoice({
       snapshot: () => ({ id: 'snap-1' }),
-      designRisks,
-      trains: listed,
+      designRisks: () => given.designRisks,
+      trains: () => given.trains,
       openTab,
     }),
   );
-  return { choice, openTab, designRisks, listed };
+  return { choice, openTab };
 }
 
 describe('the rail risk choice', () => {
@@ -133,8 +126,8 @@ describe('the rail risk choice', () => {
 
     it('lights the picked train risk while the Trains tab is open, its signal and its standing train with it', () => {
       const { choice } = chosen({ openTab: 'trains', trains });
-      choice.chosenTrain.set('coal');
-      choice.pickedTrainRisk.set(doesNotFit);
+      choice.chosen.set('coal');
+      choice.pickedRisk.set(doesNotFit);
 
       expect(choice.lit()).toEqual({
         tab: 'trains',
@@ -150,43 +143,9 @@ describe('the rail risk choice', () => {
 
     it('lights no signal for a train risk that sits elsewhere', () => {
       const { choice } = chosen({ openTab: 'trains', trains });
-      choice.pickedTrainRisk.set(waitCycle);
+      choice.pickedRisk.set(waitCycle);
 
       expect(choice.lit()?.place.signals).toEqual([]);
-    });
-
-    it('lights nothing with no risk picked, or the other tab open', () => {
-      const { choice, openTab } = chosen({ openTab: 'trains', designRisks: report, trains });
-      expect(choice.lit()).toBeNull();
-
-      choice.pickedDesignRisk.set(junction);
-      expect(choice.lit()).toBeNull();
-
-      openTab.set('rail-design');
-      choice.pickedTrainRisk.set(waitCycle);
-      expect(choice.lit()?.risk).toBe(junction);
-    });
-  });
-
-  describe('what is chosen', () => {
-    it('lets go of the picked train risk when another train is chosen, and keeps it while the same train stays chosen', () => {
-      const { choice } = chosen({ trains });
-      choice.chosenTrain.set('coal');
-      choice.pickedTrainRisk.set(waitCycle);
-      expect(choice.pickedTrainRisk()).toBe(waitCycle);
-
-      choice.chosenTrain.set('ore');
-      expect(choice.pickedTrainRisk()).toBeNull();
-    });
-
-    it('lets go of the picked rail design risk when hiding the unused networks drops it', () => {
-      const { choice } = chosen({ designRisks: report });
-      choice.showUnusedDesignRisks.set(true);
-      choice.pickedDesignRisk.set(lonely);
-      expect(choice.pickedDesignRisk()).toBe(lonely);
-
-      choice.showUnusedDesignRisks.set(false);
-      expect(choice.pickedDesignRisk()).toBeNull();
     });
   });
 
@@ -204,65 +163,17 @@ describe('the rail risk choice', () => {
 
     it('links to the picked train risk under the chosen train', () => {
       const { choice } = chosen({ trains });
-      choice.chosenTrain.set('ore');
-      expect(choice.trainRiskIn3d()).toBeNull();
+      choice.chosen.set('ore');
+      expect(choice.riskIn3d()).toBeNull();
 
-      choice.pickedTrainRisk.set(throughLine);
-      expect(choice.trainRiskIn3d()?.query).toEqual(
+      choice.pickedRisk.set(throughLine);
+      expect(choice.riskIn3d()?.query).toEqual(
         expect.objectContaining({
           trainRisk: 'trainStationOnAThroughLine',
           at: 'copper hill',
           train: 'ore',
         }),
       );
-    });
-  });
-
-  describe('choosing what a link names', () => {
-    it('waits for the rail design risks, then picks the one named', () => {
-      const { choice, designRisks } = chosen({ openTab: 'rail-design' });
-      choice.choose({ tab: 'rail-design', kind: junction.kind, sitsAt: junction.sitsAt });
-      TestBed.tick();
-      expect(choice.pickedDesignRisk()).toBeNull();
-
-      designRisks.set(report);
-      TestBed.tick();
-      expect(choice.pickedDesignRisk()).toBe(junction);
-    });
-
-    it('shows the unused networks to pick a named risk on one', () => {
-      const { choice } = chosen({ openTab: 'rail-design', designRisks: report });
-      choice.choose({ tab: 'rail-design', kind: 'deadEnd', sitsAt: 'lonely' });
-      TestBed.tick();
-
-      expect(choice.showUnusedDesignRisks()).toBe(true);
-      expect(choice.pickedDesignRisk()).toBe(lonely);
-    });
-
-    it('picks a named train risk under the train it names', () => {
-      const { choice, listed } = chosen({ openTab: 'trains' });
-      choice.choose({ tab: 'trains', kind: 'waitCycle', sitsAt: 'block-1', train: 'ore' });
-      TestBed.tick();
-      expect(choice.chosenTrain()).toBeNull();
-
-      listed.set(trains);
-      TestBed.tick();
-      expect(choice.chosenTrain()).toBe('ore');
-      expect(choice.pickedTrainRisk()).toBe(waitCycle);
-    });
-
-    it('picks a named train risk under one of its trains when the train it names is only held up', () => {
-      const { choice } = chosen({ openTab: 'trains', trains });
-      choice.choose({
-        tab: 'trains',
-        kind: 'trainStationOnAThroughLine',
-        sitsAt: 'copper hill',
-        train: 'held',
-      });
-      TestBed.tick();
-
-      expect(choice.chosenTrain()).toBe('ore');
-      expect(choice.pickedTrainRisk()).toBe(throughLine);
     });
   });
 });

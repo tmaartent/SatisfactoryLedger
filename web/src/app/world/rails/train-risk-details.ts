@@ -4,7 +4,7 @@ import { TrainRiskOrder } from '../../api/models/train-risk-order';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { TrainRiskSite } from '../../api/models/train-risk-site';
 import { place } from './place';
-import { RailKind, kindOf } from './rail-kind';
+import { RiskKind, kindOf } from '../risks/risk-kind';
 import { sticksOutText } from './standing-train';
 import { routeColours } from '../route-colours';
 import { trainName } from './train-name';
@@ -44,7 +44,7 @@ export interface TrainRiskDetails {
 
 export interface TrainReport {
   trains: TrainResponse[];
-  riskKinds: RailKind<TrainRiskKind, TrainRiskOrder>[];
+  riskKinds: RiskKind<TrainRiskKind, TrainRiskOrder>[];
   notChecked: string | null;
   allTrains: TrainResponse[];
 }
