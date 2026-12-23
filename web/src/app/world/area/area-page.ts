@@ -68,6 +68,7 @@ import { FactoryDeletion } from '../factory-deletion';
 import { FactoryDraft, ownDraftOrThePages } from '../factory-draft';
 import { factoriesInArea, factoriesOf, machineOwners, OutlinedFactory } from './factory-outlines';
 import { AreaBuilding, areaInTheScene, FocusedPartMinimumAcrossMetres } from './area-in-the-scene';
+import { layersInTheScene } from './layers-in-the-scene';
 import { pipeRisksInTheScene } from './pipe-risks-in-the-scene';
 import { railsInTheScene } from './rails-in-the-scene';
 import { vehiclesInTheScene } from './vehicles-in-the-scene';
@@ -75,20 +76,11 @@ import { truckStationLines } from '../vehicles/vehicle-path-facts';
 import { VehiclePathInfo } from '../vehicles/vehicle-path-info';
 import { VehiclesTab } from '../vehicles/vehicles-tab';
 import { choiceFrom } from './see-in-3d';
-import {
-  choicesTop,
-  choosableAsFactoryMachine,
-  isTap,
-  rectBetween,
-  cardPlace,
-  inBox,
-} from './selection';
+import { choicesTop, choosableAsFactoryMachine, isTap, rectBetween, inBox } from './selection';
 import { GameIcon } from '../../shared/game-icon';
 import { loaded } from '../../shared/loaded';
 
 const factoryViewMarginCentimetres = 1500;
-
-const RiskCardWidthPixels = 280;
 
 @Component({
   selector: 'app-area-page',
@@ -311,8 +303,7 @@ export class AreaPage {
     chosen: this.draft.chosen,
     preview: () => loaded(this.draft.preview),
     frame: (box, minimumAcross) => this.stage && this.frameBox(this.stage, box, minimumAcross),
-    rails: () => this.rails,
-    vehicles: () => this.vehicles,
+    besideBuildingsAndBelts: () => [this.rails.bounds(), this.vehicles.bounds()],
   });
   protected readonly pipeRisks = pipeRisksInTheScene({
     snapshot: () => ({ id: this.id() }),
@@ -322,8 +313,6 @@ export class AreaPage {
     buildings: this.buildings,
     openTab: () => this.sidebar.current()?.key,
     defining: this.draft.defining,
-    areaFramed: this.inTheScene.framed,
-    frame: (box) => this.stage && this.frameBox(this.stage, box, FocusedPartMinimumAcrossMetres),
   });
   readonly designRiskCount = computed<DesignRiskCount | null>(() =>
     loaded(this.world) && loaded(this.factories) ? this.pipeRisks.count() : null,
@@ -335,9 +324,6 @@ export class AreaPage {
     area: this.area,
     factoryView: () => this.factory() !== undefined,
     openTab: () => this.sidebar.current()?.key,
-    frame: (box) => this.stage && this.frameBox(this.stage, box, FocusedPartMinimumAcrossMetres),
-    areaFramed: this.inTheScene.framed,
-    defining: this.draft.defining,
     clips: this.inTheScene.clips,
   });
   protected readonly vehicles = vehiclesInTheScene({
@@ -345,11 +331,20 @@ export class AreaPage {
     shapes: () => loaded(this.world),
     area: this.area,
     factoryView: () => this.factory() !== undefined,
-    defining: this.draft.defining,
     clips: this.inTheScene.clips,
     itemName: (item) => this.names.item(item),
+  });
+  protected readonly layers = layersInTheScene({
+    layers: [this.pipeRisks.layer, this.rails.layer, this.vehicles.layer],
+    area: this.inTheScene,
+    defining: this.draft.defining,
     frame: (box) => this.stage && this.frameBox(this.stage, box, FocusedPartMinimumAcrossMetres),
-    areaFramed: this.inTheScene.framed,
+    seen: this.seen,
+    picked: () => {
+      if (!this.riskTabOpen()) this.sidebar.show('info');
+      const machine = this.clickedMachine();
+      if (machine) this.draft.choose(machine.id);
+    },
   });
 
   constructor() {
@@ -452,11 +447,7 @@ export class AreaPage {
     sun.position.set(60, 140, 90);
     this.inTheScene.attach(this.stage);
     this.stage.scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 2.2), sun);
-    this.pipeRisks.attach(this.stage);
-    this.rails.attach(this.stage);
-    this.vehicles.attach(this.stage);
-    this.listenForClicks(this.stage);
-    this.listenForHover(this.stage);
+    this.layers.attach(this.stage);
     this.listenForBoxes(this.stage, element);
     this.stage.lookInto(this.seen());
     this.drawAttachmentArrows();
@@ -465,9 +456,7 @@ export class AreaPage {
   private stop(): void {
     this.stage?.dispose();
     this.inTheScene.dispose();
-    this.pipeRisks.dispose();
-    this.rails.dispose();
-    this.vehicles.dispose();
+    this.layers.dispose();
   }
 
   private drawAttachmentArrows(): void {
@@ -498,40 +487,6 @@ export class AreaPage {
         ),
       untracked(this.seen),
     );
-  }
-
-  protected readonly riskCardWidth = RiskCardWidthPixels;
-
-  protected readonly cardAt = computed(() => {
-    const card = this.rails.card();
-    return card && cardPlace(card, this.seen(), RiskCardWidthPixels);
-  });
-
-  private listenForHover(stage: Stage): void {
-    stage.canvas.addEventListener('pointermove', (event) => {
-      if (event.pointerType !== 'mouse' || event.buttons !== 0) return;
-      const rect = stage.canvas.getBoundingClientRect();
-      this.rails.pointAt({
-        x: event.clientX - rect.left,
-        y: event.clientY - rect.top,
-        hits: (among) => stage.hitsAt(event, among),
-      });
-    });
-    const close = () => this.rails.pointAt(null);
-    stage.canvas.addEventListener('pointerleave', (event) => {
-      if (event.pointerType === 'mouse') close();
-    });
-    stage.canvas.addEventListener('pointerdown', close);
-    stage.canvas.addEventListener('wheel', close, { passive: true });
-  }
-
-  private listenForClicks(stage: Stage): void {
-    stage.onPress((press) => {
-      if (!this.inTheScene.press(press)) return;
-      if (!this.riskTabOpen()) this.sidebar.show('info');
-      const machine = this.clickedMachine();
-      if (machine) this.draft.choose(machine.id);
-    });
   }
 
   private listenForBoxes(stage: Stage, element: HTMLElement): void {

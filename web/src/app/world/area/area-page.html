@@ -90,16 +90,16 @@
         }
       </div>
     </div>
-    @if (rails.card(); as card) {
+    @if (layers.card(); as card) {
       <section
         class="risk-card"
         aria-label="Lit-up risk"
-        [class.above]="cardAt()?.above"
-        [style.left.px]="cardAt()?.left"
-        [style.width.px]="riskCardWidth"
-        [style.top.px]="card.y"
+        [class.above]="card.above"
+        [style.left.px]="card.left"
+        [style.width.px]="card.width"
+        [style.top.px]="card.top"
       >
-        <app-rail-risk-details [details]="card" />
+        <app-rail-risk-details [details]="card.details" />
       </section>
     }
     @if (dragBox(); as box) {

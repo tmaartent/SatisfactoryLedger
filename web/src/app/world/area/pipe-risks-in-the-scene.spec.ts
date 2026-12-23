@@ -7,6 +7,7 @@ import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { DesignRisksResponse } from '../../api/models/design-risks-response';
 import { WorldMapResponse } from '../../api/models/world-map-response';
 import { Area } from './area-model';
+import { oneLayerInTheScene } from './one-layer-in-the-scene.testing';
 import { pipeRisksInTheScene } from './pipe-risks-in-the-scene';
 
 const risk = (
@@ -56,8 +57,6 @@ function inTheScene(answer: Promise<Answer> = Promise.resolve({ status: 200, bod
   TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
   const openTab = signal<string | undefined>(undefined);
   const defining = signal(false);
-  const areaFramed = signal(false);
-  const frame = vi.fn<(box: THREE.Box3) => void>();
   const risks = TestBed.runInInjectionContext(() =>
     pipeRisksInTheScene({
       snapshot: () => ({ id: 's1' }),
@@ -67,12 +66,9 @@ function inTheScene(answer: Promise<Answer> = Promise.resolve({ status: 200, bod
       buildings: () => [],
       openTab,
       defining,
-      areaFramed,
-      frame,
     }),
   );
-  const scene = new THREE.Scene();
-  risks.attach({ scene });
+  const { scene, framed } = oneLayerInTheScene(risks.layer);
   const settled = () => TestBed.inject(ApplicationRef).whenStable();
   const lit = () => {
     const meshes: THREE.Mesh[] = [];
@@ -81,7 +77,7 @@ function inTheScene(answer: Promise<Answer> = Promise.resolve({ status: 200, bod
     });
     return meshes.length;
   };
-  return { risks, openTab, defining, areaFramed, frame, settled, lit };
+  return { risks, openTab, defining, framed, settled, lit };
 }
 
 async function settledInTheScene() {
@@ -148,26 +144,16 @@ describe('the pipe risks in the 3D view of an area', () => {
     expect(risks.focused()).toBeNull();
   });
 
-  it('frames a lit focused risk once, after the area is framed', async () => {
-    const { risks, openTab, areaFramed, frame, settled } = await settledInTheScene();
+  it('frames the focused risk around its place, only while it is lit', async () => {
+    const { risks, openTab, framed, settled } = await settledInTheScene();
+    risks.focused.set(risks.listing().listed[1]);
+    await settled();
+    expect(framed).toEqual([]);
+
     openTab.set('pipe-design');
-    const [first, second] = risks.listing().listed;
-
-    risks.focused.set(first);
     await settled();
-    expect(frame).not.toHaveBeenCalled();
-
-    areaFramed.set(true);
-    await settled();
-    expect(frame).toHaveBeenCalledTimes(1);
-
-    risks.showUnconnected.set(true);
-    await settled();
-    expect(frame).toHaveBeenCalledTimes(1);
-
-    risks.focused.set(second);
-    await settled();
-    expect(frame).toHaveBeenCalledTimes(2);
+    expect(framed).toHaveLength(1);
+    expect(framed[0].getCenter(new THREE.Vector3()).x).toBeCloseTo(30);
   });
 
   it('focuses the risk a link names once the risks are worked out, showing the unconnected ones for it', async () => {

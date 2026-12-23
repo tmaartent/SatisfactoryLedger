@@ -58,7 +58,7 @@ const FocusedDrawnLast = 11;
 const MarkerAbovePiece = 4;
 
 export class DesignRiskHighlights {
-  readonly layer = new THREE.Group();
+  readonly group = new THREE.Group();
   private readonly marker = new THREE.SphereGeometry(1.6, 16, 12);
   private readonly materials = new Map<string, THREE.MeshBasicMaterial>();
   private focused: THREE.Mesh[] = [];
@@ -71,7 +71,7 @@ export class DesignRiskHighlights {
       const meshes: THREE.Mesh[] = [new THREE.Mesh(this.marker, material)];
       meshes[0].position.copy(at).add(new THREE.Vector3(0, MarkerAbovePiece, 0));
       if (piece) meshes.push(new THREE.Mesh(piece, material));
-      for (const mesh of meshes) this.layer.add(this.drawnThrough(mesh, focused));
+      for (const mesh of meshes) this.group.add(this.drawnThrough(mesh, focused));
       if (focused) this.focused = meshes;
     }
   }
@@ -90,9 +90,9 @@ export class DesignRiskHighlights {
   }
 
   private clear(): void {
-    for (const child of this.layer.children)
+    for (const child of this.group.children)
       if (child instanceof THREE.Mesh && child.geometry !== this.marker) disposeGeometry(child);
-    this.layer.clear();
+    this.group.clear();
   }
 
   private drawnThrough(mesh: THREE.Mesh, focused: boolean): THREE.Mesh {

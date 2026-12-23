@@ -25,8 +25,6 @@ import { MachineOwner } from './factory-outlines';
 import { handoverPoint } from './factory-preview';
 import { pointsToFrame } from './framing';
 import { mergedPieceHit, mergedPieces } from './merged-pieces';
-import { RailsInTheScene } from './rails-in-the-scene';
-import { VehiclesInTheScene } from './vehicles-in-the-scene';
 import { choosableAsFactoryMachine } from './selection';
 
 export interface AreaBuilding {
@@ -48,6 +46,11 @@ interface AreaHit {
   metresFromCamera: number;
 }
 
+export interface PressedPiece {
+  metresFromCamera: number;
+  pick(): void;
+}
+
 export interface AreaInTheScene {
   readonly clips: THREE.Plane[];
   readonly framed: Signal<boolean>;
@@ -57,7 +60,8 @@ export interface AreaInTheScene {
   readonly selectedConveyor: Signal<MapConveyor | null>;
   at(position: Position): THREE.Vector3;
   machinesOnScreen(): (ScreenPoint & { id: string })[];
-  press(press: Pick<Press, 'hits' | 'pointerType' | 'x' | 'y'>): boolean;
+  hitBy(press: Pick<Press, 'hits'>): PressedPiece | null;
+  letGo(): void;
   select(conveyorId: string): void;
   attach(stage: Pick<Stage, 'scene' | 'onScreen'>): void;
   dispose(): void;
@@ -75,8 +79,7 @@ export interface AreaView {
   chosen: () => ReadonlySet<string>;
   preview: () => FactoryPreview | undefined;
   frame: (box: THREE.Box3, minimumAcross: number) => void;
-  rails: () => Pick<RailsInTheScene, 'bounds' | 'hitBy' | 'letGo' | 'pointAt'>;
-  vehicles: () => Pick<VehiclesInTheScene, 'bounds' | 'hitBy' | 'letGo'>;
+  besideBuildingsAndBelts: () => readonly THREE.Box3[];
 }
 
 const AreaMinimumAcrossMetres = 20;
@@ -123,10 +126,11 @@ export function areaInTheScene(view: AreaView): AreaInTheScene {
         area,
       ))
         bounds.expandByPoint(sceneAt(area, point));
-    if (bounds.isEmpty()) bounds.copy(view.rails().bounds());
-    if (bounds.isEmpty()) bounds.copy(view.vehicles().bounds());
-    if (bounds.isEmpty()) return false;
-    view.frame(bounds, AreaMinimumAcrossMetres);
+    const drawn = bounds.isEmpty()
+      ? view.besideBuildingsAndBelts().find((box) => !box.isEmpty())
+      : bounds;
+    if (!drawn) return false;
+    view.frame(drawn, AreaMinimumAcrossMetres);
     return true;
   };
 
@@ -175,30 +179,21 @@ export function areaInTheScene(view: AreaView): AreaInTheScene {
     selectedConveyor,
     at: (position) => sceneAt(view.area(), position),
     machinesOnScreen: () => (stage ? drawing.machinesOnScreen(stage) : []),
-    press: (press) => {
-      const rails = view.rails();
-      if (press.pointerType !== 'mouse' && rails.pointAt(press)) return false;
-      const vehicles = view.vehicles();
+    hitBy: (press) => {
       const hit = drawing.hitBy(press);
-      const layers = [rails, vehicles];
-      const nearest = layers
-        .flatMap((layer) => {
-          const piece = layer.hitBy(press);
-          return piece ? [{ layer, piece }] : [];
-        })
-        .sort((a, b) => a.piece.metresFromCamera - b.piece.metresFromCamera)[0];
-      const piecePicked =
-        nearest !== undefined && (!hit || nearest.piece.metresFromCamera < hit.metresFromCamera);
-      for (const layer of layers) if (!piecePicked || layer !== nearest.layer) layer.letGo();
-      if (piecePicked) {
-        selected.set(null);
-        selectedConveyor.set(null);
-        nearest.piece.pick();
-        return true;
-      }
-      selected.set(hit?.building ?? null);
-      selectedConveyor.set(hit?.conveyor ?? null);
-      return hit !== null && (hit.building !== null || hit.conveyor !== null);
+      return (
+        hit && {
+          metresFromCamera: hit.metresFromCamera,
+          pick: () => {
+            selected.set(hit.building);
+            selectedConveyor.set(hit.conveyor);
+          },
+        }
+      );
+    },
+    letGo: () => {
+      selected.set(null);
+      selectedConveyor.set(null);
     },
     select: (conveyorId) => named.set(conveyorId),
     attach: (target) => {

@@ -10,17 +10,13 @@ import { VehicleDetails } from '../vehicles/vehicle-details';
 import { VehicleListing } from '../vehicles/vehicle-listing';
 import { VehicleRoute } from '../vehicles/vehicle-route';
 import { pickedPathColour } from '../route-colours';
-import { disposeGeometry, Press, Stage } from '../stage/stage';
+import { disposeGeometry } from '../stage/stage';
 import { Area, curveInArea, middleOf } from './area-model';
 import { LayerMaterials } from './layer-materials';
+import { LitInTheScene, SceneLayer } from './layers-in-the-scene';
 import { mergedPieceHit, mergedPieces } from './merged-pieces';
 import { curveInCentimetres } from './rails-in-area';
 import { curvePoints, dashedRibbon, ribbon, routeRibbon } from './ribbon';
-
-export interface VehiclePathHit {
-  metresFromCamera: number;
-  pick(): void;
-}
 
 export interface VehiclesInTheScene {
   readonly key: Signal<readonly PathKey[]>;
@@ -29,11 +25,8 @@ export interface VehiclesInTheScene {
   readonly listing: Signal<VehicleListing>;
   readonly chosen: WritableSignal<string | null>;
   readonly details: Signal<VehicleDetails | null>;
-  hitBy(press: Pick<Press, 'hits'>): VehiclePathHit | null;
-  letGo(): void;
+  readonly layer: SceneLayer;
   bounds(): THREE.Box3;
-  attach(stage: Pick<Stage, 'scene'>): void;
-  dispose(): void;
 }
 
 export interface VehiclesView {
@@ -41,11 +34,8 @@ export interface VehiclesView {
   shapes: () => VehicleShapes | undefined;
   area: () => Area;
   factoryView: () => boolean;
-  defining: () => boolean;
   clips: THREE.Plane[];
   itemName: (item: string) => string;
-  frame: (box: THREE.Box3) => void;
-  areaFramed: () => boolean;
 }
 
 const PathWidth = 3.5;
@@ -75,14 +65,12 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
     listed: (vehicle) => vehicle.legs.some((leg) => leg.paths.some((path) => drawnIds().has(path))),
   });
   const routeDrawing = new RouteDrawing();
-  let framed: string | null = null;
+  const lit = signal<LitInTheScene | null>(null);
   effect(() => {
     const route = view.factoryView() ? null : choice.route();
     const bounds = routeDrawing.place(inView(), route, middleOf(view.area()));
-    if (!view.areaFramed()) return;
-    const id = bounds ? untracked(choice.chosen) : null;
-    if (bounds && id !== framed) untracked(() => view.frame(bounds));
-    framed = id;
+    const what = untracked(choice.chosen);
+    lit.set(bounds && what ? { what, bounds, pointerOver: [] } : null);
   });
 
   return {
@@ -91,30 +79,27 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
       const path = pickedPath();
       return path ? vehiclePathFacts(path) : null;
     }),
-    hitBy: (press) => {
-      if (view.defining()) return null;
-      drawing.group.updateMatrixWorld(true);
-      const hit = press
-        .hits(drawing.pressable())
-        .find((hit) => view.clips.every((plane) => plane.distanceToPoint(hit.point) >= 0));
-      const id = hit && mergedPieceHit<string>(hit, 'paths');
-      return id ? { metresFromCamera: hit.distance, pick: () => pickedId.set(id) } : null;
-    },
     offersTab: computed(() => !view.factoryView() && inView().length > 0),
     listing: choice.listing,
     chosen: choice.chosen,
     details: choice.details,
-    letGo: () => pickedId.set(null),
     bounds: () => {
       const middle = middleOf(view.area());
       return new THREE.Box3().setFromPoints(
         inView().flatMap((path) => curvePoints(path.curve, middle)),
       );
     },
-    attach: (stage) => stage.scene.add(drawing.group, routeDrawing.group),
-    dispose: () => {
-      drawing.dispose();
-      routeDrawing.dispose();
+    layer: {
+      drawing: [drawing, routeDrawing],
+      pieces: {
+        pressable: () => drawing.pressable(),
+        pickAt: (hit) => {
+          const id = mergedPieceHit<string>(hit, 'paths');
+          return id ? () => pickedId.set(id) : null;
+        },
+        letGo: () => pickedId.set(null),
+      },
+      lit,
     },
   };
 }
