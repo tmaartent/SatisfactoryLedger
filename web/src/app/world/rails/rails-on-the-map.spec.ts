@@ -216,6 +216,7 @@ describe('the rails on the map', () => {
       sourceUrl: '',
       order: 'stopsTrains' as const,
       count: 1,
+      notCheckedBecause: null,
     };
     const { map } = await onAMap(withASideTrack, { ...aDeadEnd, kinds: [deadEnd] });
     const tooltips: string[] = [];

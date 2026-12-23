@@ -106,6 +106,7 @@ const riskKinds = (): TrainRiskKindResponse[] =>
     sourceUrl: 'https://satisfactory.wiki.gg/wiki/Electric_Locomotive#Automation',
     order,
     count: 0,
+    notCheckedBecause: null,
   }));
 const riskAt = (
   kind: TrainRiskResponse['kind'],

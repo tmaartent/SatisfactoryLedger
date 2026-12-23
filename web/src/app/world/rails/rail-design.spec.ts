@@ -16,12 +16,14 @@ const deadEnd: RailDesignRiskKindResponse = {
   sourceUrl: 'https://satisfactory.wiki.gg/wiki/Buffer_Stop',
   order: 'stopsTrains',
   count: 1,
+  notCheckedBecause: null,
 };
 const notJoined: RailDesignRiskKindResponse = {
   ...deadEnd,
   kind: 'trackEndsNotJoined',
   title: 'Track ends not joined',
   count: 1,
+  notCheckedBecause: null,
 };
 const risk = (more: Partial<RailDesignRiskResponse>): RailDesignRiskResponse => ({
   kind: 'deadEnd',

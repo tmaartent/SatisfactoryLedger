@@ -452,6 +452,7 @@ describe('vehiclesOnTheMap: the Vehicles tab', () => {
 
     expect(onTheMap.choice.listing()).toEqual({
       state: 'ready',
+      kindsNotChecked: [],
       vehicles: [
         {
           id: 'id of ',
@@ -529,7 +530,11 @@ describe('vehiclesOnTheMap: the Vehicles tab', () => {
     });
     await settled();
 
-    expect(onTheMap.choice.listing()).toEqual({ state: 'ready', vehicles: [] });
+    expect(onTheMap.choice.listing()).toEqual({
+      state: 'ready',
+      vehicles: [],
+      kindsNotChecked: [],
+    });
   });
 });
 
@@ -710,6 +715,9 @@ const vehicleRisk = (marks: Partial<VehicleRiskResponse>): VehicleRiskResponse =
   position: null,
   numbers: [],
   fluidStation: null,
+  waits: [],
+  docking: [],
+  heldUp: [],
   ...marks,
 });
 
@@ -753,6 +761,7 @@ const stopsTheVehicle = {
   sourceUrl: 'https://github.com/tmaartent/SatisfactoryLedger/issues/383',
   order: 'stopsTheVehicle',
   count: 1,
+  notCheckedBecause: null,
 } as const;
 
 const atRisk: VehiclesResponse = {
@@ -789,6 +798,16 @@ describe('vehiclesOnTheMap: the vehicle risks (BR-A30)', () => {
     return { ...shown, choice: shown.onTheMap.choice };
   };
 
+  const riskShownOn = async (name: string, fleet: string[], risk: VehicleRiskResponse) => {
+    const { onTheMap, settled } = onAMap(aRoad, itsStations, {
+      ...atRisk,
+      vehicles: fleet.map((one) => cutOff(one, [risk])),
+    });
+    await settled();
+    onTheMap.choice.chosen.set(`id of ${name}`);
+    return onTheMap.choice.details()!.risks[0];
+  };
+
   it('counts the risks of each vehicle, one of several vehicles on each of them', async () => {
     const { choice } = await choosing('f1');
 
@@ -822,6 +841,52 @@ describe('vehiclesOnTheMap: the vehicle risks (BR-A30)', () => {
         place: 'Water out at 50, 0',
       }),
     );
+  });
+
+  it('says of a wait cycle who stands where and waits for whom, back to the first', async () => {
+    const locked = vehicleRisk({
+      kind: 'waitCycleAtIntersections',
+      vehicles: ['id of a', 'id of b', 'id of c'],
+      stop: stop('Ore in'),
+      waits: [
+        { stop: stop('Ore in'), vehicles: ['id of a', 'id of b'] },
+        { stop: stop('Water out'), vehicles: ['id of c'] },
+      ],
+    });
+
+    expect((await riskShownOn('a', ['a', 'b', 'c'], locked)).about).toBe(
+      'a or b at Ore in waits for c at Water out, which waits for a or b at Ore in',
+    );
+  });
+
+  it('says of a station on a through path who docks there and who is held up', async () => {
+    const passed = vehicleRisk({
+      kind: 'stationOnThroughPath',
+      vehicles: ['id of a', 'id of b', 'id of c'],
+      stop: stop('Ore in'),
+      docking: ['id of a'],
+      heldUp: ['id of b', 'id of c'],
+    });
+
+    expect((await riskShownOn('b', ['a', 'b', 'c'], passed)).about).toBe(
+      'docking there: a; held up: b, c',
+    );
+  });
+
+  it('names the kinds that were not checked, or not in full, with the reason', async () => {
+    const { onTheMap, settled } = onAMap(aRoad, itsStations, {
+      ...atRisk,
+      vehicleRiskKinds: [
+        { ...atRisk.vehicleRiskKinds[0], notCheckedBecause: '1 legacy path was skipped.' },
+        atRisk.vehicleRiskKinds[1],
+      ],
+    });
+    await settled();
+
+    const listing = onTheMap.choice.listing();
+    expect(listing.state === 'ready' && listing.kindsNotChecked).toEqual([
+      { title: 'Station unreachable', reason: '1 legacy path was skipped.' },
+    ]);
   });
 
   it('says a vehicle without stops has no place', async () => {
@@ -958,6 +1023,7 @@ const theDeadEnds: VehiclePathDesignRisksResponse['kinds'][number] = {
   sourceUrl: 'https://github.com/tmaartent/SatisfactoryLedger/issues/383',
   order: 'stopsVehicles',
   count: 2,
+  notCheckedBecause: null,
 };
 
 const aReport: VehiclePathDesignRisksResponse = {
