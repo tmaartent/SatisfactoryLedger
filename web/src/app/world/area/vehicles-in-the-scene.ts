@@ -11,11 +11,8 @@ import {
 } from '../vehicles/path-design-choice';
 import { PathKey, PathLook, pathLooks, PathLooks } from '../vehicles/path-looks';
 import { atTheirSavedPlaces } from '../vehicles/vehicle-listing';
-import {
-  savedVehicleText,
-  VehiclePathFacts,
-  vehiclePathFacts,
-} from '../vehicles/vehicle-path-facts';
+import { savedVehicleText, vehiclePathFacts } from '../vehicles/vehicle-path-facts';
+import { PressedPath } from '../vehicles/vehicle-path-info';
 import { VehicleShapes } from '../vehicles/vehicles-on-the-map';
 import { VehicleChoice, vehicleChoice, VehiclesTabKey } from '../vehicles/vehicle-choice';
 import { VehicleRoute } from '../vehicles/vehicle-route';
@@ -34,13 +31,14 @@ import { VehicleBoxes } from './vehicle-boxes';
 
 export interface VehiclesInTheScene {
   readonly key: Signal<readonly PathKey[]>;
-  readonly picked: Signal<VehiclePathFacts | null>;
+  readonly picked: Signal<PressedPath | null>;
   readonly offersTab: Signal<boolean>;
   readonly choice: VehicleChoice;
   readonly offersDesignTab: Signal<boolean>;
   readonly design: PathDesignChoice;
   readonly layer: SceneLayer;
   readonly riskLayer: SceneLayer<ShownRisk>;
+  select(vehicle: string): void;
   bounds(): THREE.Box3;
 }
 
@@ -103,6 +101,10 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
   effect(() => boxes.place(standing(), choice.chosen(), middleOf(view.area())));
   const vehicleAt = ({ object }: THREE.Intersection) =>
     standing().find(({ id }) => id === object.userData['vehicle']);
+  const select = (vehicle: string) => {
+    choice.select(vehicle);
+    view.vehiclePressed();
+  };
   const riskOfTheVehicle = computed(() =>
     !view.factoryView() && view.openTab() === VehiclesTabKey ? choice.riskFacts() : null,
   );
@@ -150,7 +152,9 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
     key: computed(() => pathLooks(inView()).keys),
     picked: computed(() => {
       const path = pickedPath();
-      return path ? vehiclePathFacts(path) : null;
+      return path
+        ? { facts: vehiclePathFacts(path), vehicles: choice.vehiclesOver(path.id) }
+        : null;
     }),
     offersTab: computed(() => {
       const listing = choice.listing();
@@ -166,6 +170,7 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
     }),
     design,
     choice,
+    select,
     bounds: () => {
       const bounds = boundsOf(inView());
       if (view.factoryView()) return bounds;
@@ -184,8 +189,7 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
           if (vehicle)
             return () => {
               pickedId.set(null);
-              choice.select(vehicle.id);
-              view.vehiclePressed();
+              select(vehicle.id);
             };
           const id = mergedPieceHit<string>(hit, 'paths');
           return id ? () => pickedId.set(id) : null;

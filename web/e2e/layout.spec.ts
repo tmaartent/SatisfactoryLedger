@@ -1,3 +1,4 @@
+import { factory } from './api';
 import {
   dragOver,
   expect,
@@ -195,6 +196,25 @@ test.describe('the 3D view', () => {
 
     await expect(page.locator(`.stage .hint .${shown}`)).toBeVisible();
     await expect(page.locator(`.stage .hint .${hidden}`)).toBeHidden();
+  });
+
+  test("names in one line what a mouse can click, vehicles only where they are drawn: not in a factory's view", async ({
+    page,
+  }) => {
+    test.skip(await touch(page), 'the hint for fingers names no pieces');
+    const hint = page.locator('.stage .hint .mouse');
+    const lines = () => hint.evaluate((element) => element.getClientRects().length);
+
+    await expect(hint).toContainText(
+      'Click a building, belt, pipe, lift, rail, vehicle path or vehicle to see it.',
+    );
+    expect(await lines()).toBe(1);
+
+    await page.goto(`${pages.area}&factory=${factory}`);
+    await expect(hint).toContainText(
+      'Click a building, belt, pipe, lift, rail or vehicle path to see it.',
+    );
+    expect(await lines()).toBe(1);
   });
 
   test('starts with the sidebar collapsed on a touch screen, so the view is free', async ({
