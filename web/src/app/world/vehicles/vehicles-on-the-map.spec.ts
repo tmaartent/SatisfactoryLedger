@@ -622,6 +622,17 @@ describe('vehiclesOnTheMap: choosing a vehicle', () => {
     expect(order.slice(0, 3)).toEqual(['route-outline', 'route-outline', 'picked-vehicle-path']);
   });
 
+  it('draws the route outline beneath every path, also when the map is drawn again', async () => {
+    const { onTheMap, drawn, settled } = onAMap(aRoad, itsStations, runs);
+    await settled();
+    onTheMap.choice.chosen.set('id of f1');
+    TestBed.tick();
+
+    const isOutline = [...drawn('path')].map((line) => line.classList.contains('route-outline'));
+    expect(isOutline).toContain(true);
+    expect(isOutline.indexOf(false)).toBe(drawn('path.route-outline').length);
+  });
+
   it('frames the chosen vehicles route', async () => {
     const fitVisible = vi.fn<FitVisible>();
     const { onTheMap, settled } = onAMap(aRoad, itsStations, runs, fitVisible);
@@ -919,6 +930,16 @@ describe('vehiclesOnTheMap: the vehicle risks (BR-A30)', () => {
     expect(dashed.map((line) => line.getAttribute('stroke'))).toEqual(['#ffca28', '#9ccc65']);
     expect(new Set(dashed.map((line) => line.getAttribute('stroke-dashoffset'))).size).toBe(2);
     expect(drawn('path.route-outline:not(.dashed)')).toHaveLength(0);
+  });
+
+  it('outlines the route without dashes when the chosen risk concerns one vehicle', async () => {
+    const { choice, drawn } = await choosing('cut off');
+
+    choice.pickedRisk.set(incompatible);
+    TestBed.tick();
+
+    expect(drawn('path.route-outline').length).toBeGreaterThan(0);
+    expect(drawn('path.route-outline.dashed')).toHaveLength(0);
   });
 
   it('gives each vehicle a whole dash on a shared path however short it is', async () => {

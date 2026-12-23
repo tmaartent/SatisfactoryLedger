@@ -313,7 +313,7 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(listed(page).locator('.error').first()).toHaveCSS('color', 'rgb(229, 57, 53)');
     const e1Wrong = listed(page).filter({ has: page.getByText('E1 Wrong', { exact: true }) });
     await expect(e1Wrong.locator('.error')).toContainText('Too few stations');
-    await expect(e1Wrong.locator('.risk-count')).toHaveText('1');
+    await expect(e1Wrong.locator('.risk-count')).toHaveText('2');
     await expect(listed(page).locator('.risk-count')).toHaveText(
       fleet.map((vehicle) => `${vehicle.riskCount}`),
     );
@@ -366,7 +366,7 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(chosenVehicleRisk(page).locator('.risk-vehicles li')).toHaveCount(1);
     await expect(page.locator('path.picked-risk-place')).toHaveCount(1);
     await expect(routeOutline(page)).toHaveCount(1);
-    await expect(routeOutline(page)).toHaveClass(/dashed/);
+    await expect(routeOutline(page)).not.toHaveClass(/dashed/);
     await mapStoppedMoving(page);
     await expect(page.locator('path.picked-risk-place')).toBeInViewport();
     await chosenVehicleRisk(page).scrollIntoViewIfNeeded();
@@ -375,7 +375,6 @@ test.describe('the vehicle path layer on the world map', () => {
     await chosenVehicleRisk(page).getByRole('button', { name: 'Clear' }).click();
     await expect(chosenVehicleRisk(page)).toHaveCount(0);
     await expect(page.locator('path.picked-risk-place')).toHaveCount(0);
-    await expect(routeOutline(page)).not.toHaveClass(/dashed/);
 
     const b1Loop2 = fleet.findIndex((vehicle) => vehicle.name === 'B1 WRONG LOOP 2');
     const lockedWithIt = fleet.find(
@@ -402,12 +401,26 @@ test.describe('the vehicle path layer on the world map', () => {
     await chosenVehicleRisk(page).scrollIntoViewIfNeeded();
     await evidence(page, 'vehicle-wait-cycle', chosenVehicleRisk(page), page.locator('.map'));
 
+    const f1Index = fleet.findIndex((vehicle) => vehicle.name === 'f1');
+    await vehicleButton(page, f1Index).click();
+    await expect(details.locator('ol.risks li')).toHaveText([
+      /No fuel on the route · fuel: Coal; stops: f1 coal fuel limited, far off station · \s*f1 coal fuel limited at .*2 stops/,
+    ]);
+    await details.locator('ol.risks button.place').click();
+    await expect(chosenVehicleRisk(page)).toContainText('Stops the vehicle');
+    await expect(chosenVehicleRisk(page)).toContainText('Out of fuel');
+    await mapStoppedMoving(page);
+    await expect(page.locator('path.picked-risk-place')).toBeInViewport();
+    await chosenVehicleRisk(page).scrollIntoViewIfNeeded();
+    await evidence(page, 'vehicle-no-fuel', chosenVehicleRisk(page), page.locator('.map'));
+
     const b3Through = fleet.findIndex((vehicle) => vehicle.name === 'B3 Through');
     await vehicleButton(page, b3Through).click();
     await expect(details.locator('ol.risks li')).toHaveText([
+      /No fuel on the route/,
       /Station on a through path · docking there: b3 sll; held up: B3 Through · \s*B3 2 at /,
     ]);
-    await details.locator('ol.risks button.place').click();
+    await details.locator('ol.risks button.place').last().click();
     await expect(chosenVehicleRisk(page)).toContainText('Delays the vehicle');
     await expect(chosenVehicleRisk(page).locator('.risk-vehicles li')).toHaveCount(2);
 
@@ -418,7 +431,7 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(routeStops(page)).toHaveCount(0);
   });
 
-  test('says why the vehicles could not be worked out, that a snapshot imported before vehicle paths had its vehicles not read, and that legacy paths were skipped', async ({
+  test('says why the vehicles could not be worked out, that a snapshot imported before vehicle paths had its vehicles not read, and that legacy paths and vehicles whose stops hold unknown fuel were skipped', async ({
     page,
   }) => {
     const reason = 'Response status code does not indicate success: 500 (Internal Server Error).';
@@ -428,6 +441,11 @@ test.describe('the vehicle path layer on the world map', () => {
     withALegacyPath.vehicleRiskKinds.find(
       ({ kind }) => kind === 'waitCycleAtIntersections',
     )!.notCheckedBecause = skipped;
+    const fuelNotKnown =
+      "1 vehicle was skipped: the snapshot doesn't hold the fuel at one of its stops. Import the save again to check it.";
+    withALegacyPath.vehicleRiskKinds.find(
+      ({ kind }) => kind === 'noFuelOnTheRoute',
+    )!.notCheckedBecause = fuelNotKnown;
     let answer: 'failed' | 'notRead' | 'legacyPath' = 'failed';
     await page.route(truckWorldsVehicles, (route) => {
       if (answer === 'legacyPath') return route.fulfill({ json: withALegacyPath });
@@ -475,6 +493,7 @@ test.describe('the vehicle path layer on the world map', () => {
     await openVehicles(page);
 
     await expect(vehiclesTab(page)).toContainText(`Wait cycle at intersections · ${skipped}`);
+    await expect(vehiclesTab(page)).toContainText(`No fuel on the route · ${fuelNotKnown}`);
     await expect(listed(page)).toHaveCount(withALegacyPath.vehicles.length);
   });
 

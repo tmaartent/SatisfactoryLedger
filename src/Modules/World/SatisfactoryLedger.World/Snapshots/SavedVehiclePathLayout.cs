@@ -46,7 +46,8 @@ internal static class SavedVehiclePathLayout
                             record.EverRefuelled)),
                     ],
                     station.ClassName,
-                    station.Yaw is double yaw ? Math.Round(yaw, DecimalsOfAYaw) : null)),
+                    station.Yaw is double yaw ? Math.Round(yaw, DecimalsOfAYaw) : null,
+                    station.Fuel is { } fuel ? new Wire.StationFuelDocument([.. fuel.InSlot.Select(item => item.Id)], fuel.Belt?.Id) : null)),
             ],
             [
                 .. saved.Vehicles.Select(vehicle => new Wire.VehicleDocument(

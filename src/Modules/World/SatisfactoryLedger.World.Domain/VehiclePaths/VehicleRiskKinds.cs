@@ -14,6 +14,10 @@ public static class VehicleRiskKinds
         ? "1 legacy path on the vehicles' routes was skipped: the game doesn't work out its intersections."
         : $"{count} legacy paths on the vehicles' routes were skipped: the game doesn't work out their intersections.";
 
+    public static string NotCheckedWithoutTheFuelAtItsStops(int count) => count == 1
+        ? "1 vehicle was skipped: the snapshot doesn't hold the fuel at one of its stops. Import the save again to check it."
+        : $"{count} vehicles were skipped: the snapshot doesn't hold the fuel at one of their stops. Import the save again to check them.";
+
     public static RiskKindRow<VehicleRiskOrder> Of(VehicleRiskKind kind) => kind switch
     {
         VehicleRiskKind.NotEnoughStations => new(
@@ -26,6 +30,12 @@ public static class VehicleRiskKinds
             "Station unreachable",
             "\"Unable to reach station\": no way leads from the stop before to this stop over the vehicle paths that take this vehicle. Paths run one way, and the way back to the first stop counts too.",
             "The game's vehicle error (Truck Test World, E2, T3 and T4)",
+            VehicleRiskOrder.StopsTheVehicle,
+            WhatTheTruckTestWorldShowed),
+        VehicleRiskKind.NoFuelOnTheRoute => new(
+            "No fuel on the route",
+            "\"Out of fuel\": none of the vehicle's stops can refuel it. No truck station there has fuel in its slot or a belt bringing fuel, so it drives until its tank is empty.",
+            "The game's vehicle error (Truck Test World, E1)",
             VehicleRiskOrder.StopsTheVehicle,
             WhatTheTruckTestWorldShowed),
         VehicleRiskKind.IncompatibleStation => new(

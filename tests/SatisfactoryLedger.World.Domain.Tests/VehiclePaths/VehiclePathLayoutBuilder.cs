@@ -68,9 +68,9 @@ internal sealed class VehiclePathLayoutBuilder
         return this;
     }
 
-    public VehiclePathLayoutBuilder Station(string id, string dockingNode, double x = 0, double y = 0, bool fluid = false)
+    public VehiclePathLayoutBuilder Station(string id, string dockingNode, double x = 0, double y = 0, bool fluid = false, bool? canRefuel = true)
     {
-        stations.Add(new TruckStation(Id(id), id, Id(dockingNode), Unloads: false, Fluid: fluid, new PointInMetres(x, y, 0)));
+        stations.Add(new TruckStation(Id(id), id, Id(dockingNode), Unloads: false, Fluid: fluid, new PointInMetres(x, y, 0)) { CanRefuel = canRefuel });
         return this;
     }
 

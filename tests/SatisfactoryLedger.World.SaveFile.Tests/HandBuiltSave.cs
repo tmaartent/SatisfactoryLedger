@@ -39,6 +39,28 @@ internal static class HandBuiltSave
         Properties = joined.Length == 0 ? [] : [References("mConnectedComponents", joined)],
     };
 
+    public static ComponentObject Inventory(string path, string item, int count) => new()
+    {
+        TypePath = "/Script/FactoryGame.FGInventoryComponent",
+        ObjectReference = Reference(path),
+        Properties =
+        [
+            new ArrayProperty { Name = "mInventoryStacks", Property = new ArrayStructProperty { Values = [Stack(item, count)] } },
+        ],
+    };
+
+    private static ArrayProperties Stack(string item, int count) => new()
+    {
+        Values =
+        [
+            new StructProperty
+            {
+                Name = "Item",
+                Value = new InventoryItem { ItemType = $"/Game/FactoryGame/Resource/{item}.{item}", ItemState = null, ExtraProperty = new IntProperty { Name = "NumItems", Value = count } },
+            },
+        ],
+    };
+
     public static ArrayProperty References(string name, params string[] paths) => new()
     {
         Name = name,

@@ -117,6 +117,8 @@ internal static class GameClasses
     public static string? FuelInventoryOf(string className) =>
         className is "Build_DroneStation_C" or "Build_TruckStation_C" or "Build_FluidTruckStation_C" ? "FuelInventory" : null;
 
+    public static string FuelPortOf(bool fluidTruckStation) => fluidTruckStation ? "FuelInput0" : "Input0";
+
     public static bool StocksLitres(string className) =>
         className is "Build_TrainDockingStationLiquid_C" or "Build_FluidTruckStation_C";
 

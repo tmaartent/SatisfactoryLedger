@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "holdsVehiclePaths": true,
   "vehicles": [
     {
@@ -127,9 +127,10 @@
       "refuelsAt": [],
       "riskIndexes": [
         3,
-        4
+        7,
+        8
       ],
-      "riskCount": 2
+      "riskCount": 3
     },
     {
       "id": "Persistent_Level:PersistentLevel.BP_Golfcart_C_2147341059",
@@ -207,7 +208,7 @@
       "routeLengthMetres": 121.075,
       "refuelsAt": [],
       "riskIndexes": [
-        5
+        9
       ],
       "riskCount": 1
     },
@@ -726,7 +727,7 @@
       "routeLengthMetres": 156.11,
       "refuelsAt": [],
       "riskIndexes": [
-        5
+        9
       ],
       "riskCount": 1
     },
@@ -769,9 +770,10 @@
       "roundTripSeconds": 63.98997,
       "refuelsAt": [],
       "riskIndexes": [
-        6
+        4,
+        10
       ],
-      "riskCount": 1
+      "riskCount": 2
     },
     {
       "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147226962",
@@ -830,9 +832,10 @@
       "legs": [],
       "refuelsAt": [],
       "riskIndexes": [
-        0
+        0,
+        6
       ],
-      "riskCount": 1
+      "riskCount": 2
     },
     {
       "id": "Persistent_Level:PersistentLevel.BP_Tractor_C_2147449639",
@@ -1053,7 +1056,7 @@
         "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110915"
       ],
       "riskIndexes": [
-        6
+        10
       ],
       "riskCount": 1
     },
@@ -1113,8 +1116,10 @@
       "refuelsAt": [
         "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147237434"
       ],
-      "riskIndexes": [],
-      "riskCount": 0
+      "riskIndexes": [
+        5
+      ],
+      "riskCount": 1
     },
     {
       "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147353858",
@@ -1329,6 +1334,15 @@
         "count": 2
       },
       {
+        "kind": "noFuelOnTheRoute",
+        "title": "No fuel on the route",
+        "summary": "\u0022Out of fuel\u0022: none of the vehicle\u0027s stops can refuel it. No truck station there has fuel in its slot or a belt bringing fuel, so it drives until its tank is empty.",
+        "source": "The game\u0027s vehicle error (Truck Test World, E1)",
+        "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+        "order": "stopsTheVehicle",
+        "count": 4
+      },
+      {
         "kind": "incompatibleStation",
         "title": "Incompatible station",
         "summary": "A fluid truck at a solid truck station, or a solid vehicle at a fluid one: it docks and nothing is moved, and the game shows no error.",
@@ -1426,6 +1440,106 @@
           "z": 76.38
         },
         "numbers": [],
+        "waits": [],
+        "docking": [],
+        "heldUp": []
+      },
+      {
+        "kind": "noFuelOnTheRoute",
+        "vehicles": [
+          "Persistent_Level:PersistentLevel.BP_FluidTruck_C_2146984567"
+        ],
+        "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146986946",
+        "stop": {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146986945",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146986946"
+        },
+        "position": {
+          "x": 2257.62,
+          "y": -1820.48,
+          "z": 76.38
+        },
+        "numbers": [
+          {
+            "name": "stops",
+            "value": 2
+          }
+        ],
+        "waits": [],
+        "docking": [],
+        "heldUp": []
+      },
+      {
+        "kind": "noFuelOnTheRoute",
+        "vehicles": [
+          "Persistent_Level:PersistentLevel.BP_Truck_C_2147088923"
+        ],
+        "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110104",
+        "stop": {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147110103",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110104"
+        },
+        "position": {
+          "x": 2245.79,
+          "y": -1767.48,
+          "z": 76.38
+        },
+        "numbers": [
+          {
+            "name": "stops",
+            "value": 2
+          }
+        ],
+        "waits": [],
+        "docking": [],
+        "heldUp": []
+      },
+      {
+        "kind": "noFuelOnTheRoute",
+        "vehicles": [
+          "Persistent_Level:PersistentLevel.BP_Truck_C_2147222630"
+        ],
+        "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147237434",
+        "stop": {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147237433",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147237434"
+        },
+        "position": {
+          "x": 2257.62,
+          "y": -1920.48,
+          "z": 76.38
+        },
+        "numbers": [
+          {
+            "name": "stops",
+            "value": 2
+          }
+        ],
+        "waits": [],
+        "docking": [],
+        "heldUp": []
+      },
+      {
+        "kind": "noFuelOnTheRoute",
+        "vehicles": [
+          "Persistent_Level:PersistentLevel.BP_Truck_C_2147259632"
+        ],
+        "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147260705",
+        "stop": {
+          "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147260704",
+          "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147260705"
+        },
+        "position": {
+          "x": 2354.58,
+          "y": -1429.48,
+          "z": 76.38
+        },
+        "numbers": [
+          {
+            "name": "stop",
+            "value": 1
+          }
+        ],
         "waits": [],
         "docking": [],
         "heldUp": []

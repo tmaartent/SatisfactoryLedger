@@ -61,7 +61,9 @@ export function vehicleChoice(of: VehicleChoiceOf): VehicleChoice {
     const one = chosenOne();
     if (!one) return null;
     const stopName = stopNames(of.stations());
-    const risks = one.vehicle.risks.map((risk) => vehicleRiskFacts(one.fleet, risk, stopName));
+    const risks = one.vehicle.risks.map((risk) =>
+      vehicleRiskFacts(one.fleet, risk, stopName, of.itemName),
+    );
     return vehicleDetails(one.vehicle, one.listed, risks, of.stations(), of.itemName);
   });
   const pickedRisk = linkedSignal<unknown, VehicleRiskResponse | null>({

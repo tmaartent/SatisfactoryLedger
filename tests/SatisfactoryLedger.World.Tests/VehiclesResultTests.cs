@@ -69,9 +69,10 @@ public class VehiclesResultTests
     {
         VehicleResult wrong = Named("E1 Wrong");
 
-        Assert.Equal(1, wrong.RiskCount);
-        VehicleRiskResult risk = Result.VehicleRisks.Risks[Assert.Single(wrong.RiskIndexes)];
-        Assert.Equal((VehicleRiskKind.NotEnoughStations, wrong.Id), (risk.Kind, Assert.Single(risk.Vehicles)));
+        VehicleRiskResult[] risks = [.. wrong.RiskIndexes.Select(index => Result.VehicleRisks.Risks[index])];
+        Assert.Equal(2, wrong.RiskCount);
+        Assert.Equal([VehicleRiskKind.NotEnoughStations, VehicleRiskKind.NoFuelOnTheRoute], risks.Select(risk => risk.Kind));
+        Assert.All(risks, risk => Assert.Equal(wrong.Id, Assert.Single(risk.Vehicles)));
     }
 
     [Fact]

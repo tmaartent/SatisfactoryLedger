@@ -1,8 +1,10 @@
+using SatisfactoryLedger.World.Contracts.VehiclePaths;
 using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.Domain.VehiclePaths;
 using SatisfactoryLedger.World.Results;
 using SatisfactoryLedger.World.SaveFile;
 using SatisfactoryLedger.World.Snapshots;
+using SatisfactoryLedger.World.Vehicles;
 
 namespace SatisfactoryLedger.World.Tests;
 
@@ -17,7 +19,7 @@ internal static class TruckTestWorld
     private static readonly Lazy<SnapshotDocument> LazyDocument =
         new(() => SnapshotDocument.FromJson(SnapshotDocument.Create(LazySaved.Value, TestWorldSnapshot.Catalog).ToJson()));
 
-    private static readonly Lazy<VehiclePathLayout> LazyLayout = new(() => DocumentToVehiclePathLayout.LayoutOf(Document.VehiclePaths!));
+    private static readonly Lazy<VehiclePathLayout> LazyLayout = new(() => DocumentToVehiclePathLayout.LayoutOf(VehiclePathsDocument.From(Document).Layout!));
 
     public static SnapshotDocument Document => LazyDocument.Value;
 

@@ -236,6 +236,51 @@ public class SavedVehiclePathsTests
         Assert.False(StationNamed("IO IN").Fluid);
     }
 
+    [Theory]
+    [InlineData("IO IN", "Build_ConveyorBeltMk6_C_2147365752")]
+    [InlineData("r1 IN", "Build_ConveyorLiftMk6_C_2147417912")]
+    public void A_truck_station_is_read_with_the_fuel_in_its_slot_and_the_belt_on_its_fuel_input(string name, string belt)
+    {
+        StationFuel fuel = StationNamed(name).Fuel!;
+
+        Assert.Equal([ItemId.Of("Desc_PackagedIonizedFuel_C")], fuel.InSlot);
+        Assert.Equal(Id(belt), fuel.Belt);
+    }
+
+    [Fact]
+    public void A_fluid_truck_station_takes_its_fuel_from_an_input_of_its_own()
+    {
+        TruckStation station = Assert.Single(Saved.Stations, station => station.Id == Id("Build_FluidTruckStation_C_2147179821"));
+
+        Assert.Equal(Id("Build_ConveyorBeltMk6_C_2147175513"), station.Fuel!.Belt);
+    }
+
+    [Fact]
+    public void A_belt_that_brings_only_cargo_is_no_fuel_belt()
+    {
+        TruckStation station = Assert.Single(Saved.Stations, station => station.Id == Id("Build_TruckStation_C_2146988390"));
+
+        Assert.Empty(station.Fuel!.InSlot);
+        Assert.Null(station.Fuel.Belt);
+    }
+
+    [Fact]
+    public void The_fuel_slot_of_a_truck_station_without_a_belt_or_pipe_is_read()
+    {
+        ActorObject station = new()
+        {
+            TypePath = "/Game/FactoryGame/Buildable/Factory/TruckStation/Build_TruckStation.Build_TruckStation_C",
+            ObjectReference = Reference(LevelPath + "Build_TruckStation_C_1"),
+            Properties = [new ObjectProperty { Name = "mDockingPathNode", Value = Reference(LevelPath + "Build_VehiclePathNode_DockingStation_C_1") }],
+        };
+
+        TruckStation read = Assert.Single(VehiclePathsFromSave.Of(SavedObjects(
+            [station, Inventory(LevelPath + "Build_TruckStation_C_1.FuelInventory", "Desc_Coal_C", 40)])).Stations);
+
+        Assert.Equal([ItemId.Of("Desc_Coal_C")], read.Fuel!.InSlot);
+        Assert.Null(read.Fuel.Belt);
+    }
+
     [Fact]
     public void A_truck_station_never_renamed_has_no_name_rather_than_the_games_string_table_key()
     {
