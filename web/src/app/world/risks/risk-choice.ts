@@ -15,28 +15,28 @@ interface Risks<R> {
   readonly risks: readonly R[];
 }
 
-export interface DesignRisksToChoose<Tab extends string, R extends DesignRisk, Place> {
+interface DesignRisks<Tab extends string, R extends DesignRisk, Place> {
   readonly tab: Tab;
   readonly report: () => Risks<R> | undefined;
   readonly placeOf: (risk: R) => Place;
   readonly linkTo: (risk: R, snapshot: string) => SeeIn3dLink | null;
 }
 
-export interface RisksUnderOneToChoose<Tab extends string, R extends Risk, Place> {
+interface RisksUnderOne<Tab extends string, R extends Risk, Place> {
   readonly tab: Tab;
   readonly listed: () => readonly (Risks<R> & { readonly id: string })[] | undefined;
   readonly placeOf: (risk: R) => Place;
   readonly linkTo: (risk: R, snapshot: string, chosen: string) => SeeIn3dLink | null;
 }
 
-export interface RequestedRisk<Tab extends string> {
+interface RequestedRisk<Tab extends string> {
   readonly tab: Tab;
   readonly kind: string;
   readonly sitsAt: string;
   readonly chosen?: string;
 }
 
-export interface LitRisk<Tab extends string, R extends Risk, Place> {
+interface LitRisk<Tab extends string, R extends Risk, Place> {
   readonly tab: Tab;
   readonly risk: R;
   readonly place: Place;
@@ -59,7 +59,7 @@ export interface RiskChoice<
   choose(requested: RequestedRisk<DesignTab | Tab>): void;
 }
 
-export interface RiskChoiceView<
+interface RiskChoiceView<
   DesignTab extends string,
   Design extends DesignRisk,
   Tab extends string,
@@ -68,8 +68,8 @@ export interface RiskChoiceView<
 > {
   readonly snapshot: () => { id: string } | undefined;
   readonly openTab: () => string | undefined;
-  readonly design: DesignRisksToChoose<DesignTab, Design, Place>;
-  readonly underOne: RisksUnderOneToChoose<Tab, UnderOne, Place>;
+  readonly design: DesignRisks<DesignTab, Design, Place>;
+  readonly underOne: RisksUnderOne<Tab, UnderOne, Place>;
 }
 
 export function riskChoice<
@@ -82,7 +82,7 @@ export function riskChoice<
   view: RiskChoiceView<DesignTab, Design, Tab, UnderOne, Place>,
 ): RiskChoice<DesignTab, Design, Tab, UnderOne, Place> {
   const { design, underOne } = view;
-  const { showUnused, picked: pickedDesignRisk } = pickedWhileListed(design.report);
+  const { showUnused, picked: pickedDesignRisk } = listedDesignRisk(design.report);
   const chosen = signal<string | null>(null);
   const pickedRisk = linkedSignal<string | null, UnderOne | null>({
     source: chosen,
@@ -93,11 +93,11 @@ export function riskChoice<
   effect(() => {
     const choice = requested();
     if (!choice) return;
-    const names = (risk: Risk) => risk.kind === choice.kind && risk.sitsAt === choice.sitsAt;
+    const isRequested = (risk: Risk) => risk.kind === choice.kind && risk.sitsAt === choice.sitsAt;
     if (choice.tab === design.tab) {
       const report = design.report();
       if (!report) return;
-      const risk = report.risks.find(names) ?? null;
+      const risk = report.risks.find(isRequested) ?? null;
       untracked(() => {
         if (risk?.unused) showUnused.set(true);
         pickedDesignRisk.set(risk);
@@ -105,11 +105,11 @@ export function riskChoice<
     } else {
       const listed = underOne.listed();
       if (!listed) return;
-      const holding = listed.filter((one) => one.risks.some(names));
-      const holder = holding.find((one) => one.id === choice.chosen) ?? holding.at(0);
+      const holders = listed.filter(({ risks }) => risks.some(isRequested));
+      const holder = holders.find((one) => one.id === choice.chosen) ?? holders.at(0);
       untracked(() => {
         chosen.set(holder?.id ?? null);
-        pickedRisk.set(holder?.risks.find(names) ?? null);
+        pickedRisk.set(holder?.risks.find(isRequested) ?? null);
       });
     }
     requested.set(null);
@@ -141,7 +141,7 @@ export function riskChoice<
   };
 }
 
-function pickedWhileListed<R extends DesignRisk>(
+function listedDesignRisk<R extends DesignRisk>(
   report: () => Risks<R> | undefined,
 ): { showUnused: WritableSignal<boolean>; picked: WritableSignal<R | null> } {
   const showUnused = signal(false);

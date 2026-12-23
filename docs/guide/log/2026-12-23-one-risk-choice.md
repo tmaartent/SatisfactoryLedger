@@ -37,6 +37,9 @@ This step has no .NET. In TypeScript and Angular, seen from Java:
 - **`area/see-in-3d.ts` still knows the rails only.** `linkTo` and `choiceFrom` write and read the rails' URL parameters. The deep version lets a family give its parameter names; #423 brings the second family and shows what differs.
 - **The pipes keep their own choice and listing** until #428.
 - **`rails/place.ts` stays with the rails**, since its sentence for an unknown place is about tracks. #418 sees whether the vehicles need the same words.
+- **What the vehicles still need from these modules**, left until a vehicle ticket shows its shape:
+  - #418: tick boxes per kind, its own wording for the unused toggle (the template says "Show N more …"), and a design tab without a second tab, since `riskChoice` asks for both.
+  - #419: `vehicles/vehicle-choice.ts` already holds the chosen vehicle, and `riskChoice` makes a `chosen` of its own. One has to give way.
 
 ## Technical choices to overrule
 
