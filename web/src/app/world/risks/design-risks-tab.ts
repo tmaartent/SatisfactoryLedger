@@ -25,6 +25,12 @@ export class DesignRisksTab<R extends DesignRisk, Order extends string> {
     designListing(this.family(), this.report(), this.showUnused()),
   );
 
+  protected pick(risk: R): void {
+    const unticked = this.unticked();
+    if (unticked?.has(risk.kind)) this.toggle(risk.kind, unticked);
+    this.picked.set(this.picked() === risk ? null : risk);
+  }
+
   protected toggle(kind: R['kind'], unticked: ReadonlySet<R['kind']>): void {
     const next = new Set(unticked);
     if (!next.delete(kind)) next.add(kind);

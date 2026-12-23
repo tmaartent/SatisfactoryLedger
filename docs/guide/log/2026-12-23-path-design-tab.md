@@ -38,11 +38,12 @@ In the Truck Test World it finds E1's and V4's stations, and three dead ends: B5
 
 ## Technical choices to overrule
 
-- **Unticking a kind also lets go of its chosen risk**, as hiding the unused ones does. Otherwise the map would light a risk of a kind you just hid.
+- **Unticking a kind also lets go of its chosen risk**, as hiding the unused ones does. Otherwise the map would light a risk of a kind you just hid. Choosing a risk of an unticked kind in the list ticks the kind again.
 - **The marks, the lit paths and the ring show only while the Path design tab is open**, as the pipe design risks' do.
 - **The rails have no tick boxes.** They're an option of the shared tab, and the Rail design tab doesn't ask for them.
 - **A design tab says "none stand here" only when the kinds were checked.** This changes the Rail design tab too: for a snapshot that wasn't checked it now gives only the reason.
 - **A dead end counts where a truck station docks too**, if paths only arrive there or only leave.
+- **A station's distance to the nearest path node is measured from the station's own place.** The layout knows the docking node's id but not where it is, so the gap to bridge in the game can be a few metres shorter or longer.
 - **The tab is offered when the Vehicles tab is**, so also when the vehicles couldn't be read, to say why.
 - **Raising the stored version** makes the app work out every snapshot's vehicles again at the next start.
 - **The recorded e2e answers are new for all four test worlds.** Playwright marks one of the three dead ends as unused in the answer, since the Truck Test World has none on an unused network.

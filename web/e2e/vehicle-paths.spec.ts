@@ -430,6 +430,11 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(page.locator('path.picked-risk')).toHaveCount(0);
     await expect(page.locator('path.picked-risk-place')).toHaveCount(0);
 
+    await deadEnd.locator('li button').first().click();
+    await expect(deadEnd.getByRole('checkbox', { name: 'Show Dead end' })).toBeChecked();
+    await expect(page.locator('path.picked-risk')).toHaveCount(1);
+    await expect(riskMarks(page, /^Path node at/)).toHaveCount(3);
+
     await offThePaths.locator('li button').first().click();
     await expect(chosenRisk(page)).toContainText('Not connected station at');
     await expect(page.locator('path.picked-risk')).toHaveCount(0);

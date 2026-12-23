@@ -106,6 +106,18 @@ describe('the Path design tab (BR-A29)', () => {
     expect(fixture.componentInstance.unticked()).toEqual(new Set());
   });
 
+  it('ticks a hidden kind again when one of its risks is chosen, so the map shows what it lights', () => {
+    const { fixture, element } = render([loneStation, roadEnd]);
+    fixture.componentInstance.unticked.set(new Set(['deadEnd', 'stationOffThePaths']));
+    fixture.detectChanges();
+
+    element.querySelectorAll<HTMLButtonElement>('li button')[1].click();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.picked()).toBe(roadEnd);
+    expect(fixture.componentInstance.unticked()).toEqual(new Set(['stationOffThePaths']));
+  });
+
   it('lists the risks of unused networks only when asked for', () => {
     const { fixture, element, texts } = render([loneStation, halfBuilt]);
     expect(texts('label.unused')).toEqual(['Unused vehicle path networks too (1 more)']);

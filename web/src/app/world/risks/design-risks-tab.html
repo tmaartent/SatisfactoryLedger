@@ -43,11 +43,7 @@
       <ul>
         @for (risk of group.risks; track $index) {
           <li>
-            <button
-              type="button"
-              [attr.aria-pressed]="picked() === risk"
-              (click)="picked.set(picked() === risk ? null : risk)"
-            >
+            <button type="button" [attr.aria-pressed]="picked() === risk" (click)="pick(risk)">
               <strong>{{ family().placeOf(risk) }}</strong>
               @if (risk.unused) {
                 <span class="muted"> · unused</span>
