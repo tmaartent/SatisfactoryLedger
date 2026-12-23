@@ -6,6 +6,7 @@ public enum VehicleRiskKind
     StationUnreachable,
     NoFuelOnTheRoute,
     IncompatibleStation,
+    FuelStopCantKeepUp,
     WaitCycleAtIntersections,
     StationOnThroughPath,
 }

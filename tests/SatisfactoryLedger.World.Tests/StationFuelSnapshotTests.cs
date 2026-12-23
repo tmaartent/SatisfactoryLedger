@@ -63,6 +63,25 @@ public class StationFuelSnapshotTests
         Assert.Equal(canRefuel, CanRefuel(World(fuel: null, buildable, onABelt)));
     }
 
+    [Fact]
+    public void A_snapshot_copies_the_energy_of_the_vehicles_fuels_and_of_no_other_item()
+    {
+        KeyValuePair<ItemId, decimal> energy = Assert.Single(LayoutOf(World(new StationFuel([Coal], Belt))).FuelMegajoules);
+
+        Assert.Equal((Coal, 300), (energy.Key, energy.Value));
+    }
+
+    [Fact]
+    public void A_snapshot_from_before_energies_were_copied_can_still_be_read_and_leaves_the_fuel_need_unknown()
+    {
+        SnapshotDocument world = World(new StationFuel([Coal], Belt));
+        SnapshotDocument older = SnapshotDocument.FromJson((world with { Version = 19, VehiclePaths = world.VehiclePaths! with { FuelMegajoules = null } }).ToJson());
+
+        Assert.Empty(LayoutOf(older).FuelMegajoules);
+    }
+
+    private static VehiclePathLayout LayoutOf(SnapshotDocument snapshot) => DocumentToVehiclePathLayout.LayoutOf(VehiclePathsDocument.From(snapshot).Layout!);
+
     private static bool? CanRefuel(SnapshotDocument snapshot) => Assert.Single(VehiclePathsDocument.From(snapshot).Layout!.Stations).CanRefuel;
 
     private static SnapshotDocument World(StationFuel? fuel, SavedConsumer? buildable = null, bool onABelt = false)
@@ -82,7 +101,7 @@ public class StationFuelSnapshotTests
             VehiclePaths = new SavedVehiclePaths(
                 [],
                 [new TruckStation(Station, "Stop", Dock, Unloads: false, Fluid: false, new PointInMetres(0, 0, 0)) { Fuel = fuel }],
-                [new Vehicle(BuildableId.Of("Persistent_Level:PersistentLevel.BP_Truck_C_1"), Domain.VehiclePaths.VehicleType.Truck, "Hauler", [Dock])]),
+                [new Vehicle(BuildableId.Of("Persistent_Level:PersistentLevel.BP_Truck_C_1"), Domain.VehiclePaths.VehicleType.Truck, "Hauler", [Dock]) { Fuel = Coal }]),
         };
         return SnapshotDocument.FromJson(SnapshotDocument.Create(saved, TestWorldSnapshot.Catalog).ToJson());
     }

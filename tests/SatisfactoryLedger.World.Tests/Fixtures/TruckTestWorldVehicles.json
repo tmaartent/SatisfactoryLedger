@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "holdsVehiclePaths": true,
   "vehicles": [
     {
@@ -1352,6 +1352,16 @@
         "count": 2
       },
       {
+        "kind": "fuelStopCantKeepUp",
+        "title": "Fuel stop can\u0027t keep up",
+        "summary": "The vehicles that refuel at this truck station need more fuel a minute than its belts could bring, so its fuel slot runs empty and in the end they do too. A vehicle\u0027s need is split evenly over the stops that can refuel it.",
+        "source": "Truck Test World, F1: 5 MJ for each metre of a route\u0027s virtual length",
+        "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+        "order": "stopsLaterOrCanLock",
+        "count": 0,
+        "notCheckedBecause": "Not checked: the flow analysis is still being worked out."
+      },
+      {
         "kind": "waitCycleAtIntersections",
         "title": "Wait cycle at intersections",
         "summary": "\u0022Vehicle has spent too long waiting for a junction\u0022: vehicles stand at stops that lie in an intersection, and each needs the intersection the next one stands in, back to the first. Once they all stand there, none can leave.",
@@ -1661,5 +1671,312 @@
         ]
       }
     ]
-  }
+  },
+  "fuelNeeds": [
+    {
+      "stop": {
+        "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147179820",
+        "station": "Persistent_Level:PersistentLevel.Build_FluidTruckStation_C_2147179821"
+      },
+      "position": {
+        "x": 2271.62,
+        "y": -1593.36,
+        "z": 76.38
+      },
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "perMinute": "32081739/417242500",
+      "shares": [
+        {
+          "vehicle": "Persistent_Level:PersistentLevel.BP_FluidTruck_C_2147170488",
+          "perMinute": "32081739/417242500"
+        }
+      ]
+    },
+    {
+      "stop": {
+        "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146922925",
+        "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146922926"
+      },
+      "position": {
+        "x": 2443.87,
+        "y": -1742.44,
+        "z": 76.38
+      },
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "perMinute": "9237681/80198000",
+      "shares": [
+        {
+          "vehicle": "Persistent_Level:PersistentLevel.BP_Truck_C_2146910929",
+          "perMinute": "9237681/80198000"
+        }
+      ]
+    },
+    {
+      "stop": {
+        "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146928911",
+        "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146928912"
+      },
+      "position": {
+        "x": 2409.62,
+        "y": -1725.48,
+        "z": 76.38
+      },
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "perMinute": "931768/13364775",
+      "shares": [
+        {
+          "vehicle": "Persistent_Level:PersistentLevel.BP_Truck_C_2146918151",
+          "perMinute": "931768/13364775"
+        }
+      ]
+    },
+    {
+      "stop": {
+        "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146944130",
+        "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146944131"
+      },
+      "position": {
+        "x": 2299.49,
+        "y": -1821.48,
+        "z": 76.38
+      },
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "perMinute": "61216251/361232050",
+      "shares": [
+        {
+          "vehicle": "Persistent_Level:PersistentLevel.BP_Truck_C_2147403983",
+          "perMinute": "61216251/361232050"
+        }
+      ]
+    },
+    {
+      "stop": {
+        "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147110914",
+        "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110915"
+      },
+      "position": {
+        "x": 2276.62,
+        "y": -1767.48,
+        "z": 76.38
+      },
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "perMinute": "59737731/640030400",
+      "shares": [
+        {
+          "vehicle": "Persistent_Level:PersistentLevel.BP_Truck_C_2147081835",
+          "perMinute": "59737731/640030400"
+        }
+      ]
+    },
+    {
+      "stop": {
+        "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147135246",
+        "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147135247"
+      },
+      "position": {
+        "x": 2517.57,
+        "y": -1965.97,
+        "z": 76.38
+      },
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "perMinute": "31229883/488443600",
+      "shares": [
+        {
+          "vehicle": "Persistent_Level:PersistentLevel.BP_Truck_C_2147124598",
+          "perMinute": "31229883/488443600"
+        }
+      ]
+    },
+    {
+      "stop": {
+        "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147135845",
+        "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147135846"
+      },
+      "position": {
+        "x": 2502.62,
+        "y": -2029.65,
+        "z": 76.38
+      },
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "perMinute": "31229883/488443600",
+      "shares": [
+        {
+          "vehicle": "Persistent_Level:PersistentLevel.BP_Truck_C_2147124598",
+          "perMinute": "31229883/488443600"
+        }
+      ]
+    },
+    {
+      "stop": {
+        "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147245027",
+        "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147245028"
+      },
+      "position": {
+        "x": 2389.62,
+        "y": -1481.55,
+        "z": 76.38
+      },
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "perMinute": "15308247/121631350",
+      "shares": [
+        {
+          "vehicle": "Persistent_Level:PersistentLevel.BP_Truck_C_2147226962",
+          "perMinute": "15308247/121631350"
+        }
+      ]
+    },
+    {
+      "stop": {
+        "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147356364",
+        "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147356365"
+      },
+      "position": {
+        "x": 2313.62,
+        "y": -1389.48,
+        "z": 76.38
+      },
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "perMinute": "20411003/329433800",
+      "shares": [
+        {
+          "vehicle": "Persistent_Level:PersistentLevel.BP_Truck_C_2147377532",
+          "perMinute": "20411003/329433800"
+        }
+      ]
+    },
+    {
+      "stop": {
+        "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147357030",
+        "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147357031"
+      },
+      "position": {
+        "x": 2230.09,
+        "y": -1511.03,
+        "z": 120.82
+      },
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "perMinute": "20673489/175185700",
+      "shares": [
+        {
+          "vehicle": "Persistent_Level:PersistentLevel.BP_Truck_C_2147365016",
+          "perMinute": "20673489/175185700"
+        }
+      ]
+    },
+    {
+      "stop": {
+        "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147359439",
+        "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147359440"
+      },
+      "position": {
+        "x": 2264.74,
+        "y": -1878.07,
+        "z": 76.38
+      },
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "perMinute": "84922461/597694600",
+      "shares": [
+        {
+          "vehicle": "Persistent_Level:PersistentLevel.BP_Truck_C_2147353858",
+          "perMinute": "84922461/597694600"
+        }
+      ]
+    },
+    {
+      "stop": {
+        "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147372891",
+        "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147372892"
+      },
+      "position": {
+        "x": 2377.62,
+        "y": -1389.48,
+        "z": 76.38
+      },
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "perMinute": "20411003/329433800",
+      "shares": [
+        {
+          "vehicle": "Persistent_Level:PersistentLevel.BP_Truck_C_2147377532",
+          "perMinute": "20411003/329433800"
+        }
+      ]
+    },
+    {
+      "stop": {
+        "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147388881",
+        "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147388882"
+      },
+      "position": {
+        "x": 2329.62,
+        "y": -1696.48,
+        "z": 76.38
+      },
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "perMinute": "10660831/123175200",
+      "shares": [
+        {
+          "vehicle": "Persistent_Level:PersistentLevel.BP_Explorer_C_2147386090",
+          "perMinute": "10660831/123175200"
+        }
+      ]
+    },
+    {
+      "stop": {
+        "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147413326",
+        "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147413327"
+      },
+      "position": {
+        "x": 2306.85,
+        "y": -1653.48,
+        "z": 76.38
+      },
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "perMinute": "2626882/34869225",
+      "shares": [
+        {
+          "vehicle": "Persistent_Level:PersistentLevel.BP_Truck_C_2147415502",
+          "perMinute": "2626882/34869225"
+        }
+      ]
+    },
+    {
+      "stop": {
+        "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147455818",
+        "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147455819"
+      },
+      "position": {
+        "x": 2356.99,
+        "y": -1517.48,
+        "z": 76.38
+      },
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "perMinute": "1278629/10563900",
+      "shares": [
+        {
+          "vehicle": "Persistent_Level:PersistentLevel.BP_Tractor_C_2147449639",
+          "perMinute": "1278629/10563900"
+        }
+      ]
+    },
+    {
+      "stop": {
+        "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147464224",
+        "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147464225"
+      },
+      "position": {
+        "x": 2316.9,
+        "y": -1597.48,
+        "z": 76.38
+      },
+      "fuel": "Desc_PackagedIonizedFuel_C",
+      "perMinute": "42364053/432458300",
+      "shares": [
+        {
+          "vehicle": "Persistent_Level:PersistentLevel.BP_Truck_C_2147456778",
+          "perMinute": "42364053/432458300"
+        }
+      ]
+    }
+  ],
+  "fuelNeedsNotKnownBecause": "Not checked at B1 WRONG IN LOOP 1, B1 WRONG IN LOOP 2, B1 WRONG OUT LOOP 1, B1 WRONG OUT LOOP 2, b2 in, a truck station without a name: a vehicle that stops there hasn\u0027t docked twice at any of its stops yet, so its round trip isn\u0027t known. Not checked at E2 Wrong In: a vehicle that stops there has a leg that can\u0027t be predicted."
 }

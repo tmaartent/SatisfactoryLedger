@@ -1,3 +1,5 @@
+using SatisfactoryLedger.SharedKernel;
+using SatisfactoryLedger.World.Contracts.Analysis;
 using SatisfactoryLedger.World.Contracts.Risks;
 using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.Domain.Risks;
@@ -24,18 +26,97 @@ public static class VehiclePathResults
             RiskReport<VehicleRiskKind, VehicleRisk> vehicleRisks = holdsPaths
                 ? VehicleRisks.Find(layout)
                 : VehicleRiskKinds.Ranking.NotChecked<VehicleRisk>(VehiclePathDesignRiskKinds.NotCheckedWithoutVehiclePaths);
-            ILookup<BuildableId, int> risksOf = vehicleRisks.Risks
-                .SelectMany((risk, index) => risk.Vehicles.Select(vehicle => (Vehicle: vehicle, Index: index)))
-                .ToLookup(concerned => concerned.Vehicle, concerned => concerned.Index);
+            RiskReportResult<Wire.VehicleRiskKind, Wire.VehicleRiskOrder, Wire.VehicleRiskResult> vehicleReport =
+                RiskReports.DocumentOf<VehicleRiskKind, VehicleRiskOrder, VehicleRisk, Wire.VehicleRiskKind, Wire.VehicleRiskOrder, Wire.VehicleRiskResult>(
+                    vehicleRisks, VehicleRiskKinds.Of, risk => RiskOf(layout, risk));
+            IReadOnlyList<FuelNeed> needs = FuelNeeds.Of(layout);
             return new Wire.VehiclePathsResult(
                 Wire.VehiclePathsResult.CurrentVersion,
                 holdsPaths,
-                [.. layout.Vehicles.Select(vehicle => ResultOf(layout, vehicle, [.. risksOf[vehicle.Id]]))],
+                PointingAt(vehicleReport.Risks, layout.Vehicles.Select(vehicle => ResultOf(layout, vehicle))),
                 ReportDocumentOf(designRisks),
-                RiskReports.DocumentOf<VehicleRiskKind, VehicleRiskOrder, VehicleRisk, Wire.VehicleRiskKind, Wire.VehicleRiskOrder, Wire.VehicleRiskResult>(
-                    vehicleRisks, VehicleRiskKinds.Of, risk => RiskOf(layout, risk)));
+                vehicleReport,
+                [.. needs.Where(need => need.Unknown is null).Select(NeedOf)],
+                VehicleRiskKinds.NotCheckedWithoutTheNeedAt(needs));
         }
     }
+
+    public static Wire.VehiclePathsResult WithTheFlow(this Wire.VehiclePathsResult result, AnalysisDocument analysis)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        ArgumentNullException.ThrowIfNull(analysis);
+        return WithFuelStops(
+            result,
+            [
+                .. result.FuelNeeds
+                    .Select(need => (Need: need, CouldBring: analysis.CouldBring.GetValueOrDefault(need.Stop.Station!)?.GetValueOrDefault(need.Fuel) ?? 0))
+                    .Where(stop => FuelNeeds.CantKeepUp(Rate.FromExactString(stop.Need.PerMinute), stop.CouldBring))
+                    .Select(stop => RiskOf(stop.Need, stop.CouldBring)),
+            ],
+            result.FuelNeedsNotKnownBecause);
+    }
+
+    public static Wire.VehiclePathsResult WithoutTheFlow(this Wire.VehiclePathsResult result, string error)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        return WithFuelStops(result, [], VehicleRiskKinds.NotCheckedWithoutTheFlow(error));
+    }
+
+    private static Wire.VehiclePathsResult WithFuelStops(
+        Wire.VehiclePathsResult result, IReadOnlyList<Wire.VehicleRiskResult> cantKeepUp, string? notCheckedBecause)
+    {
+        if (!result.HoldsVehiclePaths)
+        {
+            return result;
+        }
+
+        Dictionary<Wire.VehicleRiskKind, int> rank =
+            result.VehicleRisks.Kinds.Select((kind, place) => (kind.Kind, Place: place)).ToDictionary(kind => kind.Kind, kind => kind.Place);
+        Wire.VehicleRiskResult[] risks = [.. result.VehicleRisks.Risks.Concat(cantKeepUp).OrderBy(risk => rank[risk.Kind])];
+        return result with
+        {
+            Vehicles = PointingAt(risks, result.Vehicles),
+            VehicleRisks = result.VehicleRisks with
+            {
+                Kinds =
+                [
+                    .. result.VehicleRisks.Kinds.Select(kind => kind.Kind == Wire.VehicleRiskKind.FuelStopCantKeepUp
+                        ? kind with { Count = cantKeepUp.Count, NotCheckedBecause = notCheckedBecause }
+                        : kind),
+                ],
+                Risks = risks,
+            },
+        };
+    }
+
+    private static List<Wire.VehicleResult> PointingAt(IReadOnlyList<Wire.VehicleRiskResult> risks, IEnumerable<Wire.VehicleResult> vehicles)
+    {
+        ILookup<string, int> risksOf = risks
+            .SelectMany((risk, index) => risk.Vehicles.Select(vehicle => (Vehicle: vehicle, Index: index)))
+            .ToLookup(concerned => concerned.Vehicle, concerned => concerned.Index, StringComparer.Ordinal);
+        return [.. vehicles.Select(vehicle => vehicle with { RiskIndexes = [.. risksOf[vehicle.Id]], RiskCount = risksOf[vehicle.Id].Count() })];
+    }
+
+    private static Wire.FuelNeedResult NeedOf(FuelNeed need) => new(
+        new Wire.VehicleStopResult(need.Station.DockingNode.Id, need.Station.Id.Id),
+        RailShapes.Answered(need.Station.Place),
+        need.Fuel!.Id,
+        need.PerMinute.ToExactString(),
+        [.. need.Shares.Select(share => new Wire.FuelShareResult(share.Vehicle.Id, share.PerMinute.ToExactString()))]);
+
+    private static Wire.VehicleRiskResult RiskOf(Wire.FuelNeedResult need, double couldBring) => new(
+        Wire.VehicleRiskKind.FuelStopCantKeepUp,
+        [.. need.Shares.Select(share => share.Vehicle)],
+        need.Stop.Station!,
+        From: null,
+        need.Stop,
+        need.Position,
+        [],
+        FluidStation: null,
+        [],
+        [],
+        [],
+        new Wire.FuelStopResult(need.Fuel, need.PerMinute, couldBring, need.Shares));
 
     private static RiskReportResult<Wire.VehiclePathDesignRiskKind, Wire.VehiclePathDesignRiskOrder, Wire.VehiclePathDesignRiskResult> ReportDocumentOf(
         RiskReport<VehiclePathDesignRiskKind, VehiclePathDesignRisk> report) =>
@@ -67,7 +148,7 @@ public static class VehiclePathResults
 
     private static Wire.VehicleStopResult StopOf(VehiclePathLayout layout, BuildableId stop) => new(stop.Id, layout.StationAt(stop)?.Id.Id);
 
-    private static Wire.VehicleResult ResultOf(VehiclePathLayout layout, Vehicle vehicle, IReadOnlyList<int> riskIndexes)
+    private static Wire.VehicleResult ResultOf(VehiclePathLayout layout, Vehicle vehicle)
     {
         VehicleRoute route = layout.RouteOf(vehicle);
         return new Wire.VehicleResult(
@@ -86,7 +167,7 @@ public static class VehiclePathResults
             route.LengthMetres is { } length ? Math.Round(length, DecimalsOfAMillimetre) : null,
             layout.RoundTripSecondsOf(vehicle),
             [.. layout.Stations.Where(station => Refuelling.RefuelsAt(vehicle, station)).Select(station => station.Id.Id)],
-            riskIndexes,
-            riskIndexes.Count);
+            RiskIndexes: [],
+            RiskCount: 0);
     }
 }

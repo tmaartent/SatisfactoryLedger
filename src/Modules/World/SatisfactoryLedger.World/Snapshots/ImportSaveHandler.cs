@@ -56,6 +56,7 @@ internal sealed class ImportSaveHandler(IDbContextOutbox<WorldDbContext> outbox,
             nodesKnown.Select(node => new ResourceNodeDocument(node.Name, node.Resource, node.Purity)),
             generators.Select(GeneratorDocument.From));
         items.UnionWith(SnapshotDocument.ItemsHeld(saved));
+        items.UnionWith(SavedVehiclePathLayout.FuelsOf(saved.VehiclePaths));
 
         return new CatalogCopy(
             recipesKnown,

@@ -93,6 +93,13 @@ A drone port or truck station burns fuel, but the save doesn't say how much (ste
 
 Rocket fuel split between a generator burning 40 and a drone port: the generator gets its 40, the port the 20 left. With accept ∞ for the port, they'd get 30 each.
 
+**What a truck station's belts could bring** (BR-A30) is a different question: not what the station gets, but what it would get if it took everything. Once the sweeps have settled, `CouldBring` runs one more forward pass and reads what is *offered* on the station's fuel belt (`FuelBelt`):
+- **An unknown source** also offers the fuels a station down its line burns, with all its belts have left (`FuelsFrom`, `RoomForFuel`).
+- **A splitter** offers each output its **turn** (`TurnOf`): what it would get if it alone took everything. A normal pass offers what the others leave, which is nothing beside a sink that takes all.
+- The settled flow is copied first, so no other finding sees this pass.
+
+A belt of 60 split between a sink and a truck station that burns 1: the flow is 59 and 1, and the belt could bring 30.
+
 ### 2d. Smart splitters
 
 A connection knows its **port**: which output of a splitter it leaves from (`FlowNetwork.Ports`, from the save's `Output1`, `Output2`, `Output3`, counted from 0). A splitter with `Rules` sends through `SendSorted`:
@@ -270,6 +277,7 @@ All findings are read from the settled state, in `FlowResult`:
 | `MachineState` (BR-A11) | The utilisation and limit each machine computed in the last forward pass. |
 | `Bottleneck` (BR-A12) | A conduit with `flow ≥ capacity − tolerance` and `offered − flow > tolerance`. Only the **first** saturated conduit of a chain counts: one fed by an already saturated conduit is skipped. Ten Mk.1 segments in a row are one bottleneck. |
 | `UnusedSupply` (BR-A13) | A provider whose `Offer − delivered > tolerance`. |
+| `CouldBring` (BR-A30) | Per truck station with a fuel belt, per item: what one extra forward pass offers on that belt (section 2c). |
 | `UnknownSupply` (BR-A9) | Per unknown source: what it delivered per item, and how long its stock lasts at that rate (the lowest over its items). **Confirmed** at 30 minutes or more. `StockMinutes` is null when its stock doesn't hold what it delivered. |
 
 ---
@@ -296,6 +304,7 @@ All findings are read from the settled state, in `FlowResult`:
 | Solids and fluids | `CanCarry`, `CarriesOf`, `Both`, `OfForm` |
 | Inputs sharing what a node passes on | `ShareInputs`, `Share` |
 | Spare: fuel for stations | `TakeEverything`, `Room`, `Left`, `SpareDownstream` |
+| What a truck station's belts could bring | `CouldBring`, `FuelStops`, `FuelsFrom`, `TurnOf` |
 | Forward pass, per kind of node | `Forward` |
 | A machine's utilisation and cause | `Run(int, FlowMachine)`, `Scarcest` |
 | Dividing over outputs, flow and offered | `Send`, `Waterfill` |

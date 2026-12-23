@@ -40,6 +40,7 @@ const unreachable: VehicleRiskFacts = {
     waits: [],
     docking: [],
     heldUp: [],
+    fuelStop: null,
   },
   order: 'Stops the vehicle',
   title: 'Station unreachable',

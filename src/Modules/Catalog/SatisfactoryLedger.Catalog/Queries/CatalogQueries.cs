@@ -33,7 +33,7 @@ internal sealed class CatalogQueries(CatalogDbContext db) : ICatalogQueries
         return await db.Items.AsNoTracking()
             .Where(item => ids.Contains(item.Id))
             .OrderBy(item => item.Name)
-            .Select(item => new CatalogItem(item.Id.Id, item.Name, item.ItemForm == ItemForm.Fluid, item.StackSize, item.IsGas))
+            .Select(item => new CatalogItem(item.Id.Id, item.Name, item.ItemForm == ItemForm.Fluid, item.StackSize, item.IsGas, item.EnergyMegajoules))
             .ToListAsync(cancellationToken);
     }
 

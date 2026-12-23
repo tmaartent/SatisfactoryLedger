@@ -91,7 +91,7 @@ public class VehicleWaitCycleTests
         RiskReport<VehicleRiskKind, VehicleRisk> report = VehicleRisks.Find(BothDrive(Roads(legacyWestIn: true)).Build());
 
         Assert.Empty(report.Risks);
-        RiskKindCount<VehicleRiskKind> skipped = Assert.Single(report.Kinds, kind => kind.NotCheckedBecause is not null);
+        RiskKindCount<VehicleRiskKind> skipped = Assert.Single(KindsTheLayoutTells(report), kind => kind.NotCheckedBecause is not null);
         Assert.Equal(
             (VehicleRiskKind.WaitCycleAtIntersections, "1 legacy path on the vehicles' routes was skipped: the game doesn't work out its intersections."),
             (skipped.Kind, skipped.NotCheckedBecause));
@@ -102,7 +102,7 @@ public class VehicleWaitCycleTests
     {
         RiskReport<VehicleRiskKind, VehicleRisk> report = VehicleRisks.Find(BothDrive(Roads()).Path("old", "old start", "old end", legacy: true).Build());
 
-        Assert.All(report.Kinds, kind => Assert.Null(kind.NotCheckedBecause));
+        Assert.All(KindsTheLayoutTells(report), kind => Assert.Null(kind.NotCheckedBecause));
     }
 
     [Fact]
@@ -111,7 +111,7 @@ public class VehicleWaitCycleTests
         RiskReport<VehicleRiskKind, VehicleRisk> report = VehicleRisks.Find(BothDrive(Roads()).Blocks("east in", null).Build());
 
         Assert.Empty(report.Risks);
-        RiskKindCount<VehicleRiskKind> notChecked = Assert.Single(report.Kinds, kind => kind.NotCheckedBecause is not null);
+        RiskKindCount<VehicleRiskKind> notChecked = Assert.Single(KindsTheLayoutTells(report), kind => kind.NotCheckedBecause is not null);
         Assert.Equal(
             (VehicleRiskKind.WaitCycleAtIntersections, "The snapshot doesn't hold the blocks of its vehicle paths: import the save again to check this."),
             (notChecked.Kind, notChecked.NotCheckedBecause));

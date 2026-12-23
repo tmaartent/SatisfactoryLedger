@@ -70,6 +70,9 @@ internal sealed class TestFlow
 
     public TestFlow LoadingStationBurning(string id, params ItemId[] fuels) => Add(new FlowSink(Id(id), fuels.ToHashSet()));
 
+    public TestFlow TruckStation(string id, string fuelBelt, ItemId? fuel = null, double? burnReading = null) =>
+        Add(new FlowSink(Id(id), fuel is null ? null : new HashSet<ItemId> { fuel }, BurnRate: burnReading) { FuelBelt = Id(fuelBelt) });
+
     public TestFlow Connect(params string[] chain)
     {
         for (int i = 1; i < chain.Length; i++)

@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 using SatisfactoryLedger.Api.IntegrationTests.Catalog;
 using SatisfactoryLedger.World.Analysis;
+using SatisfactoryLedger.World.Contracts.Analysis;
 using SatisfactoryLedger.World.Contracts.VehiclePaths;
 using SatisfactoryLedger.World.Persistence;
 using SatisfactoryLedger.World.Results;
@@ -37,6 +38,27 @@ public sealed class WorldVehiclesApiTests(LedgerApiFactory api) : IAsyncLifetime
         return snapshot!.Value.Document;
     }
 
+    private async Task StoreTheFlowAsync(Guid id, AnalysisStatus status, string? content = null, string? error = null)
+    {
+        await using AsyncServiceScope scope = api.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<WorldDbContext>().Analyses
+            .Where(analysis => analysis.SnapshotId == id)
+            .ExecuteUpdateAsync(
+                analysis => analysis.SetProperty(stored => stored.Status, status).SetProperty(stored => stored.Content, content).SetProperty(stored => stored.Error, error),
+                TestContext.Current.CancellationToken);
+    }
+
+    private async Task<AnalysisDocument> FlowOfAsync(Guid id)
+    {
+        await using AsyncServiceScope scope = api.Services.CreateAsyncScope();
+        StoredAnalysis stored = await scope.ServiceProvider.GetRequiredService<WorldDbContext>().Analyses
+            .SingleAsync(analysis => analysis.SnapshotId == id, TestContext.Current.CancellationToken);
+        return AnalysisDocument.FromJson(stored.Content!);
+    }
+
+    private static JsonNode FuelStops(JsonNode vehicles) =>
+        Assert.Single(vehicles["vehicleRiskKinds"]!.AsArray(), kind => kind!["kind"]!.GetValue<string>() == "fuelStopCantKeepUp")!;
+
     private static StoredResult OutdatedVehicles(Guid id) => new()
     {
         SnapshotId = id, Kind = ResultKind.Vehicles, Status = AnalysisStatus.Ready, Version = VehiclePathsResult.CurrentVersion - 1, Content = "{}",
@@ -46,6 +68,7 @@ public sealed class WorldVehiclesApiTests(LedgerApiFactory api) : IAsyncLifetime
     public async Task After_an_import_the_vehicles_are_worked_out_in_the_background_and_answered_as_worked_out_on_request()
     {
         Snapshot snapshot = await ImportTruckTestWorldAsync();
+        await _client.WaitForAnalysisAsync(snapshot.Id);
 
         HttpResponseMessage response = await _client.WaitUntilWorkedOutAsync($"/api/v1/world/snapshots/{snapshot.Id}/vehicles");
 
@@ -55,14 +78,65 @@ public sealed class WorldVehiclesApiTests(LedgerApiFactory api) : IAsyncLifetime
         Assert.Equal(28, vehicles["vehicles"]!.AsArray().Count);
         Assert.Null(vehicles["vehicleRisksNotCheckedBecause"]);
         Assert.Equal(
-            ["notEnoughStations", "stationUnreachable", "noFuelOnTheRoute", "incompatibleStation", "waitCycleAtIntersections", "stationOnThroughPath"],
+            ["notEnoughStations", "stationUnreachable", "noFuelOnTheRoute", "incompatibleStation", "fuelStopCantKeepUp", "waitCycleAtIntersections", "stationOnThroughPath"],
             vehicles["vehicleRiskKinds"]!.AsArray().Select(kind => kind!["kind"]!.GetValue<string>()));
-        Assert.All(vehicles["vehicleRiskKinds"]!.AsArray(), kind => Assert.Null(kind!["notCheckedBecause"]));
+        Assert.All(
+            vehicles["vehicleRiskKinds"]!.AsArray().Where(kind => kind!["kind"]!.GetValue<string>() != "fuelStopCantKeepUp"),
+            kind => Assert.Null(kind!["notCheckedBecause"]));
+        Assert.Equal(0, FuelStops(vehicles)["count"]!.GetValue<int>());
+        Assert.StartsWith("Not checked at B1 WRONG IN LOOP 1", FuelStops(vehicles)["notCheckedBecause"]!.GetValue<string>(), StringComparison.Ordinal);
         JsonNode wrong = Assert.Single(vehicles["vehicles"]!.AsArray(), vehicle => vehicle!["name"]!.GetValue<string>() == "E1 Wrong")!;
         Assert.Equal((2, "notEnoughStations"), (wrong["riskCount"]!.GetValue<int>(), wrong["risks"]![0]!["kind"]!.GetValue<string>()));
-        VehiclePathsResult onRequest = VehiclePathsResult.Compute(VehiclePathsDocument.From(await DocumentOfAsync(snapshot.Id)));
+        VehiclePathsResult onRequest = VehiclePathsResult.Compute(VehiclePathsDocument.From(await DocumentOfAsync(snapshot.Id)))
+            .WithTheFlow(await FlowOfAsync(snapshot.Id));
         var json = api.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<Microsoft.AspNetCore.Http.Json.JsonOptions>>().Value.SerializerOptions;
         Assert.True(JsonNode.DeepEquals(System.Text.Json.JsonSerializer.SerializeToNode(VehiclesResponse.From(onRequest), json), vehicles));
+    }
+
+    [Fact]
+    public async Task A_fuel_stop_whose_belts_bring_too_little_shows_its_need_and_each_vehicles_share()
+    {
+        Snapshot snapshot = await ImportTruckTestWorldAsync();
+        await _client.WaitUntilEverythingIsWorkedOutAsync(snapshot.Id);
+        const string station = "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147245028";
+        AnalysisDocument flow = await FlowOfAsync(snapshot.Id);
+        AnalysisDocument starved = flow with
+        {
+            CouldBring = flow.CouldBring.ToDictionary(entry => entry.Key, entry => entry.Key == station
+                ? new Dictionary<string, double> { ["Desc_PackagedIonizedFuel_C"] = 0.05 }
+                : entry.Value),
+        };
+        await StoreTheFlowAsync(snapshot.Id, AnalysisStatus.Ready, starved.ToJson());
+
+        JsonNode vehicles = await _client.GetWorkedOutAsync($"/api/v1/world/snapshots/{snapshot.Id}/vehicles");
+
+        Assert.Equal(1, FuelStops(vehicles)["count"]!.GetValue<int>());
+        JsonNode risk = Assert.Single(
+            vehicles["vehicles"]!.AsArray().SelectMany(vehicle => vehicle!["risks"]!.AsArray()),
+            risk => risk!["kind"]!.GetValue<string>() == "fuelStopCantKeepUp")!;
+        Assert.Equal(station, risk["sitsAt"]!.GetValue<string>());
+        JsonNode stop = risk["fuelStop"]!;
+        Assert.Equal(
+            ("Desc_PackagedIonizedFuel_C", 0.1259, 0.05),
+            (stop["fuel"]!.GetValue<string>(), stop["neededPerMinute"]!.GetValue<double>(), stop["couldBringPerMinute"]!.GetValue<double>()));
+        Assert.Equal(risk["vehicles"]!.AsArray().Select(vehicle => vehicle!.GetValue<string>()), stop["shares"]!.AsArray().Select(share => share!["vehicle"]!.GetValue<string>()));
+    }
+
+    [Theory]
+    [InlineData(null, "Not checked: the flow analysis is still being worked out.")]
+    [InlineData("The flow never settled", "Not checked: the flow analysis failed. The flow never settled")]
+    public async Task Without_the_flow_analysis_only_the_fuel_stops_arent_checked(string? error, string because)
+    {
+        Snapshot snapshot = await ImportTruckTestWorldAsync();
+        await _client.WaitUntilEverythingIsWorkedOutAsync(snapshot.Id);
+        await StoreTheFlowAsync(snapshot.Id, error is null ? AnalysisStatus.Pending : AnalysisStatus.Failed, error: error);
+
+        JsonNode vehicles = await _client.GetWorkedOutAsync($"/api/v1/world/snapshots/{snapshot.Id}/vehicles");
+
+        Assert.Equal(because, FuelStops(vehicles)["notCheckedBecause"]!.GetValue<string>());
+        JsonNode notEnough = Assert.Single(vehicles["vehicleRiskKinds"]!.AsArray(), kind => kind!["kind"]!.GetValue<string>() == "notEnoughStations")!;
+        Assert.Null(notEnough["notCheckedBecause"]);
+        Assert.True(notEnough["count"]!.GetValue<int>() > 0);
     }
 
     [Fact]
