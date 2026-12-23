@@ -16,21 +16,24 @@ public static class VehiclePathResults
         public static Wire.VehiclePathsResult Compute(Wire.VehiclePathsDocument document)
         {
             ArgumentNullException.ThrowIfNull(document);
-            if (document.Layout is not { } layoutDocument)
-            {
-                return new Wire.VehiclePathsResult(
-                    Wire.VehiclePathsResult.CurrentVersion,
-                    HoldsVehiclePaths: false,
-                    [],
-                    ReportDocumentOf(VehiclePathDesignRiskKinds.Ranking.NotChecked<VehiclePathDesignRisk>(VehiclePathDesignRiskKinds.NotCheckedWithoutVehiclePaths)));
-            }
-
-            VehiclePathLayout layout = DocumentToVehiclePathLayout.LayoutOf(layoutDocument);
+            bool holdsPaths = document.Layout is not null;
+            VehiclePathLayout layout = document.Layout is { } held ? DocumentToVehiclePathLayout.LayoutOf(held) : new VehiclePathLayout([], [], []);
+            RiskReport<VehiclePathDesignRiskKind, VehiclePathDesignRisk> designRisks = holdsPaths
+                ? VehiclePathDesignRisks.Find(layout)
+                : VehiclePathDesignRiskKinds.Ranking.NotChecked<VehiclePathDesignRisk>(VehiclePathDesignRiskKinds.NotCheckedWithoutVehiclePaths);
+            RiskReport<VehicleRiskKind, VehicleRisk> vehicleRisks = holdsPaths
+                ? VehicleRisks.Find(layout)
+                : VehicleRiskKinds.Ranking.NotChecked<VehicleRisk>(VehiclePathDesignRiskKinds.NotCheckedWithoutVehiclePaths);
+            ILookup<BuildableId, int> risksOf = vehicleRisks.Risks
+                .SelectMany((risk, index) => risk.Vehicles.Select(vehicle => (Vehicle: vehicle, Index: index)))
+                .ToLookup(concerned => concerned.Vehicle, concerned => concerned.Index);
             return new Wire.VehiclePathsResult(
                 Wire.VehiclePathsResult.CurrentVersion,
-                HoldsVehiclePaths: true,
-                [.. layout.Vehicles.Select(vehicle => ResultOf(layout, vehicle))],
-                ReportDocumentOf(VehiclePathDesignRisks.Find(layout)));
+                holdsPaths,
+                [.. layout.Vehicles.Select(vehicle => ResultOf(layout, vehicle, [.. risksOf[vehicle.Id]]))],
+                ReportDocumentOf(designRisks),
+                RiskReports.DocumentOf<VehicleRiskKind, VehicleRiskOrder, VehicleRisk, Wire.VehicleRiskKind, Wire.VehicleRiskOrder, Wire.VehicleRiskResult>(
+                    vehicleRisks, VehicleRiskKinds.Of, risk => RiskOf(layout, risk)));
         }
     }
 
@@ -49,7 +52,19 @@ public static class VehiclePathResults
         risk.Station,
         risk.Way?.As<Wire.DeadEndWay>());
 
-    private static Wire.VehicleResult ResultOf(VehiclePathLayout layout, Vehicle vehicle)
+    private static Wire.VehicleRiskResult RiskOf(VehiclePathLayout layout, VehicleRisk risk) => new(
+        risk.Kind.As<Wire.VehicleRiskKind>(),
+        [.. risk.Vehicles.Select(vehicle => vehicle.Id)],
+        risk.SitsAt.Id,
+        risk.From is { } from ? StopOf(layout, from) : null,
+        risk.Stop is { } stop ? StopOf(layout, stop) : null,
+        risk.Place is { } place ? RailShapes.Answered(place) : null,
+        [.. risk.Numbers.Select(PipeResults.NumberOf)],
+        risk.FluidStation);
+
+    private static Wire.VehicleStopResult StopOf(VehiclePathLayout layout, BuildableId stop) => new(stop.Id, layout.StationAt(stop)?.Id.Id);
+
+    private static Wire.VehicleResult ResultOf(VehiclePathLayout layout, Vehicle vehicle, IReadOnlyList<int> riskIndexes)
     {
         VehicleRoute route = layout.RouteOf(vehicle);
         return new Wire.VehicleResult(
@@ -58,7 +73,7 @@ public static class VehiclePathResults
             vehicle.Name,
             vehicle.ErrorWording,
             vehicle.Fuel?.Id,
-            [.. vehicle.Stops.Select(stop => new Wire.VehicleStopResult(stop.Id, layout.StationAt(stop)?.Id.Id))],
+            [.. vehicle.Stops.Select(stop => StopOf(layout, stop))],
             [
                 .. route.Legs.Select(leg => new Wire.VehicleLegResult(
                     [.. leg.Paths.Select(path => path.Id.Id)],
@@ -67,6 +82,8 @@ public static class VehiclePathResults
             ],
             route.LengthMetres is { } length ? Math.Round(length, DecimalsOfAMillimetre) : null,
             layout.RoundTripSecondsOf(vehicle),
-            [.. layout.Stations.Where(station => Refuelling.RefuelsAt(vehicle, station)).Select(station => station.Id.Id)]);
+            [.. layout.Stations.Where(station => Refuelling.RefuelsAt(vehicle, station)).Select(station => station.Id.Id)],
+            riskIndexes,
+            riskIndexes.Count);
     }
 }

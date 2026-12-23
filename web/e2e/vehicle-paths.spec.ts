@@ -65,6 +65,7 @@ async function openVehicles(page: Page): Promise<void> {
 interface RecordedVehicle {
   name: string;
   error: string | null;
+  riskCount: number;
   legs: { paths: string[]; problem: string | null }[];
 }
 
@@ -76,6 +77,8 @@ const vehicleButton = (page: Page, index: number) =>
   listed(page).nth(index).locator('button.vehicle');
 
 const chosenVehicle = (page: Page) => page.getByRole('region', { name: 'Chosen vehicle' });
+
+const chosenVehicleRisk = (page: Page) => page.getByRole('region', { name: 'Chosen vehicle risk' });
 
 const routeOutline = (page: Page) => page.locator('.leaflet-vehicle-paths-pane path.route-outline');
 
@@ -301,6 +304,10 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(listed(page).locator('.error').first()).toHaveCSS('color', 'rgb(229, 57, 53)');
     const e1Wrong = listed(page).filter({ has: page.getByText('E1 Wrong', { exact: true }) });
     await expect(e1Wrong.locator('.error')).toContainText('Too few stations');
+    await expect(e1Wrong.locator('.risk-count')).toHaveText('1');
+    await expect(listed(page).locator('.risk-count')).toHaveText(
+      fleet.map((vehicle) => `${vehicle.riskCount}`),
+    );
     await expect(listed(page).locator('.name', { hasText: 'Unnamed' }).first()).toBeVisible();
     await evidence(page, 'vehicles-tab', vehiclesTab(page));
 
@@ -316,6 +323,7 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(routeOutline(page).first()).toHaveAttribute('stroke', /^#/);
     const details = chosenVehicle(page);
     await expect(details.locator('ol.stops li')).toHaveText(['IO IN', 'IO OUT']);
+    await expect(details).toContainText('No vehicle risks found.');
     await expect(details).toContainText('Route length');
     await expect(details).toContainText('204.1 m');
     await expect(details).toContainText('49.4 s');
@@ -335,6 +343,30 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(details).toContainText('not known: a leg has no predicted way');
     await expect(details.locator('.error')).toContainText('Unable to reach station');
     await expect(routeOutline(page)).toHaveCount(1);
+
+    await expect(details.locator('ol.risks li')).toHaveText([
+      /Station unreachable · E2 Wrong Out → E2 Wrong In · \s*E2 Wrong In at -?[\d,]+, -?[\d,]+/,
+    ]);
+    await details.locator('ol.risks button.place').click();
+    await expect(chosenVehicleRisk(page)).toContainText('Stops the vehicle');
+    await expect(
+      chosenVehicleRisk(page).getByRole('heading', { name: 'Station unreachable' }),
+    ).toBeVisible();
+    await expect(chosenVehicleRisk(page)).toContainText('no way leads from the stop before');
+    await expect(chosenVehicleRisk(page)).toContainText(/E2 Wrong In at -?[\d,]+, -?[\d,]+/);
+    await expect(chosenVehicleRisk(page).locator('.risk-vehicles li')).toHaveCount(1);
+    await expect(page.locator('path.picked-risk-place')).toHaveCount(1);
+    await expect(routeOutline(page)).toHaveCount(1);
+    await expect(routeOutline(page)).toHaveClass(/dashed/);
+    await mapStoppedMoving(page);
+    await expect(page.locator('path.picked-risk-place')).toBeInViewport();
+    await chosenVehicleRisk(page).scrollIntoViewIfNeeded();
+    await evidence(page, 'vehicle-risk', chosenVehicleRisk(page), page.locator('.map'));
+
+    await chosenVehicleRisk(page).getByRole('button', { name: 'Clear' }).click();
+    await expect(chosenVehicleRisk(page)).toHaveCount(0);
+    await expect(page.locator('path.picked-risk-place')).toHaveCount(0);
+    await expect(routeOutline(page)).not.toHaveClass(/dashed/);
 
     await vehicleButton(page, e2Wrong).click();
     await expect(details).toHaveCount(0);
@@ -359,7 +391,15 @@ test.describe('the vehicle path layer on the world map', () => {
               code: 'World.VehiclesFailed',
             },
           })
-        : route.fulfill({ json: { holdsVehiclePaths: false, vehicles: [] } }),
+        : route.fulfill({
+            json: {
+              holdsVehiclePaths: false,
+              vehicles: [],
+              vehicleRiskKinds: [],
+              vehicleRisksNotCheckedBecause:
+                "The snapshot doesn't hold the vehicle paths: import the save again to check this.",
+            },
+          }),
     );
     await page.goto(truckWorld);
     await whole(page);
@@ -374,6 +414,9 @@ test.describe('the vehicle path layer on the world map', () => {
     await openVehicles(page);
 
     await expect(vehiclesTab(page)).toContainText("This snapshot's vehicles weren't read");
+    await expect(vehiclesTab(page)).toContainText(
+      "Vehicle risks not checked: The snapshot doesn't hold the vehicle paths",
+    );
     await expect(listed(page)).toHaveCount(0);
   });
 

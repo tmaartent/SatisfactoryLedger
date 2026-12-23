@@ -280,11 +280,15 @@ const vehicle = (name: string, legs: string[][], marks: Partial<VehicleResponse>
     routeLengthMetres: null,
     roundTripSeconds: null,
     refuelsAt: [],
+    risks: [],
+    riskCount: 0,
     ...marks,
   }) satisfies VehicleResponse;
 
 const aFleet: VehiclesResponse = {
   holdsVehiclePaths: true,
+  vehicleRiskKinds: [],
+  vehicleRisksNotCheckedBecause: null,
   vehicles: [
     vehicle('drives here', [['here'], ['far away']]),
     vehicle('drives past the edge', [['far away'], ['over the edge']]),
@@ -305,6 +309,7 @@ describe("an area's Vehicles tab", () => {
           kind: 'Truck',
           name: 'drives here',
           error: null,
+          riskCount: 0,
         },
         {
           id: 'id of drives past the edge',
@@ -312,6 +317,7 @@ describe("an area's Vehicles tab", () => {
           kind: 'Truck',
           name: 'drives past the edge',
           error: null,
+          riskCount: 0,
         },
       ],
     });

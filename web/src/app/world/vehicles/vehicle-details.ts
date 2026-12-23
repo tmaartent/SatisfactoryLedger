@@ -2,7 +2,9 @@ import { MapTruckStation } from '../../api/models/map-truck-station';
 import { VehicleLegProblem } from '../../api/models/vehicle-leg-problem';
 import { VehicleResponse } from '../../api/models/vehicle-response';
 import { ListedVehicle } from './vehicle-listing';
-import { fuelHandedOut, truckStationName } from './vehicle-path-facts';
+import { stopNames } from './stop-name';
+import { fuelHandedOut } from './vehicle-path-facts';
+import { VehicleRiskFacts } from './vehicle-risk-facts';
 
 export interface VehicleDetails {
   readonly id: string;
@@ -11,6 +13,7 @@ export interface VehicleDetails {
   readonly error: string | null;
   readonly stops: readonly string[];
   readonly unpredictable: readonly string[];
+  readonly risks: readonly VehicleRiskFacts[];
   readonly routeLength: string;
   readonly roundTrip: string;
   readonly fuel: string;
@@ -22,8 +25,6 @@ const whyNotPredicted: Record<VehicleLegProblem, string> = {
   noWay: 'no way there',
 };
 
-const NoStation = 'a path node without a truck station';
-
 function routeLengthText(vehicle: VehicleResponse): string {
   if (vehicle.routeLengthMetres !== null) return `${vehicle.routeLengthMetres.toFixed(1)} m`;
   if (vehicle.stops.length < 2) return 'none: it has fewer than two stops';
@@ -33,14 +34,12 @@ function routeLengthText(vehicle: VehicleResponse): string {
 export function vehicleDetails(
   vehicle: VehicleResponse,
   listed: ListedVehicle,
+  risks: readonly VehicleRiskFacts[],
   stations: readonly MapTruckStation[],
   itemName: (item: string) => string,
 ): VehicleDetails {
   const byId = new Map(stations.map((station) => [station.id, station]));
-  const stationName = (id: string | null): string => {
-    const station = id === null ? undefined : byId.get(id);
-    return station ? truckStationName(station) : NoStation;
-  };
+  const stationName = stopNames(stations);
   const stops = vehicle.stops.map((stop) => stationName(stop.station));
   return {
     id: vehicle.id,
@@ -55,6 +54,7 @@ export function vehicleDetails(
           ]
         : [],
     ),
+    risks,
     routeLength: routeLengthText(vehicle),
     roundTrip:
       vehicle.roundTripSeconds === null

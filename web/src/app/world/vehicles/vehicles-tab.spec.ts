@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { VehicleDetails } from './vehicle-details';
 import { VehicleListing } from './vehicle-listing';
+import { VehicleRiskFacts } from './vehicle-risk-facts';
 import { VehiclesTab } from './vehicles-tab';
 
 function tabShowing(listing: VehicleListing): HTMLElement {
@@ -18,17 +19,46 @@ const f1Details: VehicleDetails = {
   error: null,
   stops: ['f1 coal fuel limited', 'far off station'],
   unpredictable: ['far off station → f1 coal fuel limited: no way there'],
+  risks: [],
   routeLength: '1486.8 m',
   roundTrip: '166.3 s',
   fuel: 'Coal',
   refuelsAt: ['f1 coal fuel limited, which hands out 0.0451 Coal a minute'],
 };
 
+const unreachable: VehicleRiskFacts = {
+  risk: {
+    kind: 'stationUnreachable',
+    vehicles: ['f1', 'f2'],
+    sitsAt: 'In',
+    from: { node: 'node of Out', station: 'Out' },
+    stop: { node: 'node of In', station: 'In' },
+    position: { x: 0, y: 0, z: 0 },
+    numbers: [],
+    fluidStation: null,
+  },
+  order: 'Stops the vehicle',
+  title: 'Station unreachable',
+  summary: 'No way leads there.',
+  about: 'Out → In',
+  place: 'In at 0, 0',
+  numbers: [],
+  sharedBy: 'f1, f2',
+  routes: ['f1', 'f2'].map((name) => ({
+    name,
+    colour: '#26c6da',
+    paths: new Set<string>(),
+    stops: new Map<string, number[]>(),
+  })),
+};
+
 function tabChoosing() {
   const fixture = TestBed.createComponent(VehiclesTab);
   fixture.componentRef.setInput('listing', {
     state: 'ready',
-    vehicles: [{ id: 'f1', colour: '#26c6da', kind: 'Truck', name: 'f1', error: null }],
+    vehicles: [
+      { id: 'f1', colour: '#26c6da', kind: 'Truck', name: 'f1', error: null, riskCount: 0 },
+    ],
   } satisfies VehicleListing);
   fixture.detectChanges();
   const tab: HTMLElement = fixture.nativeElement;
@@ -39,7 +69,9 @@ describe('VehiclesTab', () => {
   it('lists each vehicle with its swatch, name and kind', () => {
     const tab = tabShowing({
       state: 'ready',
-      vehicles: [{ id: 'f1', colour: '#26c6da', kind: 'Truck', name: 'f1', error: null }],
+      vehicles: [
+        { id: 'f1', colour: '#26c6da', kind: 'Truck', name: 'f1', error: null, riskCount: 0 },
+      ],
     });
 
     const row = tab.querySelector<HTMLElement>('ul[aria-label="Vehicles"] li')!;
@@ -59,8 +91,9 @@ describe('VehiclesTab', () => {
           kind: 'Truck',
           name: 'Unnamed',
           error: 'Unable to reach station',
+          riskCount: 1,
         },
-        { id: 'f1', colour: '#ffca28', kind: 'Truck', name: 'f1', error: null },
+        { id: 'f1', colour: '#ffca28', kind: 'Truck', name: 'f1', error: null, riskCount: 0 },
       ],
     });
 
@@ -81,7 +114,9 @@ describe('VehiclesTab', () => {
   });
 
   it('says a snapshot without vehicle paths had its vehicles not read', () => {
-    expect(tabShowing({ state: 'notRead' }).textContent).toContain("vehicles weren't read");
+    expect(tabShowing({ state: 'notRead', risksNotChecked: null }).textContent).toContain(
+      "vehicles weren't read",
+    );
   });
 
   it('chooses a vehicle, and lets go when it is chosen again', () => {
@@ -117,6 +152,60 @@ describe('VehiclesTab', () => {
       'far off station → f1 coal fuel limited: no way there',
     );
     expect(tab.querySelector('button.vehicle')?.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('counts the risks of each vehicle', () => {
+    const tab = tabShowing({
+      state: 'ready',
+      vehicles: [
+        { id: 'e2', colour: '#26c6da', kind: 'Truck', name: 'e2', error: null, riskCount: 1 },
+        { id: 'f1', colour: '#ffca28', kind: 'Truck', name: 'f1', error: null, riskCount: 0 },
+      ],
+    });
+
+    const counts = [...tab.querySelectorAll('.risk-count')];
+    expect(counts.map((count) => count.getAttribute('aria-label'))).toEqual(['1 risk', '0 risks']);
+  });
+
+  it('lists the risks of the chosen vehicle, with its saved error still shown', () => {
+    const { tab, fixture } = tabChoosing();
+    fixture.componentInstance.chosen.set('f1');
+    fixture.componentRef.setInput('details', {
+      ...f1Details,
+      error: 'Vehicle has spent too long waiting for a junction',
+      risks: [unreachable],
+    });
+    fixture.detectChanges();
+
+    const details = tab.querySelector<HTMLElement>('section.vehicle-details')!;
+    const risk = details.querySelector('ol.risks li')!;
+    expect(risk.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Station unreachable · Out → In · In at 0, 0 · vehicles: f1, f2',
+    );
+    expect(details.querySelector('.error')?.textContent).toContain('waiting for a junction');
+  });
+
+  it('chooses a risk by its place, and lets go of it on a second click', () => {
+    const { tab, fixture } = tabChoosing();
+    fixture.componentInstance.chosen.set('f1');
+    fixture.componentRef.setInput('placesRisks', true);
+    fixture.componentRef.setInput('details', { ...f1Details, risks: [unreachable] });
+    fixture.detectChanges();
+    const place = tab.querySelector<HTMLButtonElement>('ol.risks button.place')!;
+
+    place.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.picked()).toBe(unreachable.risk);
+    expect(place.getAttribute('aria-pressed')).toBe('true');
+
+    place.click();
+    expect(fixture.componentInstance.picked()).toBeNull();
+  });
+
+  it('says why the vehicle risks were not checked', () => {
+    const tab = tabShowing({ state: 'notRead', risksNotChecked: 'import the save again' });
+
+    expect(tab.textContent).toContain('Vehicle risks not checked: import the save again');
   });
 
   it('says so when no vehicle drives by itself', () => {

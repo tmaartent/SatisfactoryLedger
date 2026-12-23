@@ -10,7 +10,7 @@ if (!before || !after) {
   process.exit(2);
 }
 
-const ids = ['snapshot', 'pipes', 'rails', 'factory'];
+const ids = ['snapshot', 'pipes', 'rails', 'trucks', 'factory'];
 const dates =
   /"(importedAt|savedAt|takenAt|requestedAt|finishedAt|workedOutAt|startedAt)":"[^"]*"|"gameBuild":\d+/g;
 

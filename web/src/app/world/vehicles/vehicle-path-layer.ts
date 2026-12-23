@@ -36,6 +36,11 @@ const riskDotOffsets: Record<VehiclePathDesignRiskKind, [number, number]> = {
 const TooltipClass = 'vehicle-tooltip';
 const OffRoute = { casing: 0.35, path: 0.4 };
 
+export interface RoutesOnTheMap {
+  readonly chosen: VehicleRoute | null;
+  readonly atRisk: readonly VehicleRoute[];
+}
+
 export class VehiclePathLayer {
   private readonly paths = L.layerGroup();
   private readonly wayMarks = L.layerGroup();
@@ -70,7 +75,7 @@ export class VehiclePathLayer {
     stations: readonly MapTruckStation[],
     looks: PathLooks,
     shown: boolean,
-    route: VehicleRoute | null = null,
+    { chosen, atRisk }: RoutesOnTheMap,
   ): void {
     if (!this.map) return;
     const groups = [
@@ -88,12 +93,14 @@ export class VehiclePathLayer {
       for (const group of groups) group.remove();
       return;
     }
-    if (route)
-      for (const path of paths.filter((path) => route.paths.has(path.id)))
-        this.drawRouteOutline(path, route.colour);
-    for (const path of paths) this.drawPath(path, looks, !route || route.paths.has(path.id));
+    const routes = atRisk.length === 0 && chosen ? [chosen] : atRisk;
+    for (const path of paths) {
+      const alongIt = routes.filter((route) => route.paths.has(path.id));
+      this.drawRouteOutlines(path, alongIt, atRisk.length > 0);
+      this.drawPath(path, looks, routes.length === 0 || alongIt.length > 0);
+    }
     for (const station of stations) this.drawStation(station, looks);
-    if (route) this.drawRouteStops(route, stations);
+    if (chosen) this.drawRouteStops(chosen, stations);
     this.routeOutlines.addTo(this.map);
     this.pickedPath.addTo(this.map);
     this.paths.addTo(this.map);
@@ -127,7 +134,7 @@ export class VehiclePathLayer {
 
   highlight(
     paths: readonly MapVehiclePath[],
-    risk: VehiclePathDesignRiskResponse | null,
+    risk: Pick<VehiclePathDesignRiskResponse, 'paths' | 'position'> | null,
   ): L.LatLngBounds | null {
     this.pickedRisk.clearLayers();
     if (!this.map || !risk) return null;
@@ -213,12 +220,18 @@ export class VehiclePathLayer {
     return points.length > 0 ? L.latLngBounds(points) : null;
   }
 
-  private drawRouteOutline(path: MapVehiclePath, colour: string): void {
-    routeOutline(sampleCurve(path.curve, fromMetres), colour, {
-      pane: Pane,
-      renderer: this.renderer,
-      weight: RouteOutlineWeight,
-    }).addTo(this.routeOutlines);
+  private drawRouteOutlines(
+    path: MapVehiclePath,
+    routes: readonly VehicleRoute[],
+    dashed: boolean,
+  ): void {
+    const line = sampleCurve(path.curve, fromMetres);
+    const look = { pane: Pane, renderer: this.renderer, weight: RouteOutlineWeight };
+    routes.forEach(({ colour }, turn) =>
+      routeOutline(line, colour, look, dashed ? { turn, of: routes.length } : null).addTo(
+        this.routeOutlines,
+      ),
+    );
   }
 
   private drawRouteStops(route: VehicleRoute, stations: readonly MapTruckStation[]): void {

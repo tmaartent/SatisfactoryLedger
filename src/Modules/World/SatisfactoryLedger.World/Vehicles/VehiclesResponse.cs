@@ -1,26 +1,47 @@
 using SatisfactoryLedger.World.Contracts.VehiclePaths;
+using SatisfactoryLedger.World.DesignRisks;
 
 namespace SatisfactoryLedger.World.Vehicles;
 
-internal sealed record VehiclesResponse(bool HoldsVehiclePaths, IReadOnlyList<VehicleResponse> Vehicles)
+internal sealed record VehiclesResponse(
+    bool HoldsVehiclePaths,
+    IReadOnlyList<VehicleResponse> Vehicles,
+    IReadOnlyList<RiskKindResponse<VehicleRiskKind, VehicleRiskOrder>> VehicleRiskKinds,
+    string? VehicleRisksNotCheckedBecause)
 {
     public static VehiclesResponse From(VehiclePathsResult result)
     {
         ArgumentNullException.ThrowIfNull(result);
         return new VehiclesResponse(
             result.HoldsVehiclePaths,
-            [
-                .. result.Vehicles.Select(vehicle => new VehicleResponse(
-                    vehicle.Id,
-                    vehicle.Type,
-                    vehicle.Name,
-                    vehicle.Error,
-                    vehicle.Fuel,
-                    [.. vehicle.Stops.Select(stop => new VehicleStopResponse(stop.Node, stop.Station))],
-                    [.. vehicle.Legs.Select(leg => new VehicleLegResponse(leg.Paths, leg.LengthMetres, leg.Problem))],
-                    vehicle.RouteLengthMetres,
-                    vehicle.RoundTripSeconds is { } seconds ? (double)seconds : null,
-                    vehicle.RefuelsAt)),
-            ]);
+            [.. result.Vehicles.Select(vehicle => VehicleOf(vehicle, result.VehicleRisks.Risks))],
+            [.. result.VehicleRisks.Kinds.Select(kind => kind.ToResponse())],
+            result.VehicleRisks.NotCheckedBecause);
     }
+
+    private static VehicleResponse VehicleOf(VehicleResult vehicle, IReadOnlyList<VehicleRiskResult> risks) => new(
+        vehicle.Id,
+        vehicle.Type,
+        vehicle.Name,
+        vehicle.Error,
+        vehicle.Fuel,
+        [.. vehicle.Stops.Select(StopOf)],
+        [.. vehicle.Legs.Select(leg => new VehicleLegResponse(leg.Paths, leg.LengthMetres, leg.Problem))],
+        vehicle.RouteLengthMetres,
+        vehicle.RoundTripSeconds is { } seconds ? (double)seconds : null,
+        vehicle.RefuelsAt,
+        [.. vehicle.RiskIndexes.Select(index => RiskOf(risks[index]))],
+        vehicle.RiskCount);
+
+    private static VehicleRiskResponse RiskOf(VehicleRiskResult risk) => new(
+        risk.Kind,
+        risk.Vehicles,
+        risk.SitsAt,
+        risk.From is null ? null : StopOf(risk.From),
+        risk.Stop is null ? null : StopOf(risk.Stop),
+        DesignRiskPosition.From(risk.Position),
+        [.. risk.Numbers.Select(DesignRiskNumber.From)],
+        risk.FluidStation);
+
+    private static VehicleStopResponse StopOf(VehicleStopResult stop) => new(stop.Node, stop.Station);
 }

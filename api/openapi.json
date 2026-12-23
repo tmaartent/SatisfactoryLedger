@@ -1492,8 +1492,8 @@
         "tags": [
           "World"
         ],
-        "summary": "What the analysis works out of a snapshot's vehicles: their routes, round trips and where they refuel",
-        "description": "Every vehicle that drives by itself with its type, name, the game's saved error in its wording, its fuel, its stops (the path node and the truck station docking there), its route leg by leg (the vehicle paths in order and the virtual length, or why the leg has none: no way, or an exact tie), its route's virtual length, its round trip in seconds and the truck stations where it refuels. Worked out in the background after the import and stored (ADR-0037): 202 with status pending until the vehicles are ready, a problem with the reason when they failed. A snapshot imported before vehicle paths were read doesn't hold them, and answers so with no vehicles. Lengths are in metres.",
+        "summary": "What the analysis works out of a snapshot's vehicles: their routes, round trips, where they refuel and their vehicle risks",
+        "description": "Every vehicle that drives by itself with its type, name, the game's saved error in its wording, its fuel, its stops (the path node and the truck station docking there), its route leg by leg (the vehicle paths in order and the virtual length, or why the leg has none: no way, or an exact tie), its route's virtual length, its round trip in seconds and the truck stations where it refuels. Each vehicle lists its vehicle risks with their count: not enough stations, a station it can't reach (with the stop it comes from), and a truck station of the other form, solid or fluid. A risk of several vehicles is listed on each of them. Each kind comes once, in the order of the risks, with a title, a one-line summary, its source, its order and how many there are. Worked out in the background after the import and stored (ADR-0037): 202 with status pending until the vehicles are ready, a problem with the reason when they failed. A snapshot imported before vehicle paths were read doesn't hold them, and answers so with no vehicles and why its vehicle risks were not checked. Lengths are in metres.",
         "operationId": "GetVehicles",
         "parameters": [
           {
@@ -5140,6 +5140,42 @@
           }
         }
       },
+      "RiskKindResponseOfVehicleRiskKindAndVehicleRiskOrder": {
+        "required": [
+          "kind",
+          "title",
+          "summary",
+          "source",
+          "sourceUrl",
+          "order",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/VehicleRiskKind"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "order": {
+            "$ref": "#/components/schemas/VehicleRiskOrder"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "RoutedBeltResponse": {
         "required": [
           "from",
@@ -6393,7 +6429,9 @@
           "legs",
           "routeLengthMetres",
           "roundTripSeconds",
-          "refuelsAt"
+          "refuelsAt",
+          "risks",
+          "riskCount"
         ],
         "type": "object",
         "properties": {
@@ -6449,13 +6487,106 @@
             "items": {
               "type": "string"
             }
+          },
+          "risks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VehicleRiskResponse"
+            }
+          },
+          "riskCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "VehicleRiskKind": {
+        "enum": [
+          "notEnoughStations",
+          "stationUnreachable",
+          "incompatibleStation"
+        ]
+      },
+      "VehicleRiskOrder": {
+        "enum": [
+          "stopsTheVehicle"
+        ]
+      },
+      "VehicleRiskResponse": {
+        "required": [
+          "kind",
+          "vehicles",
+          "sitsAt",
+          "from",
+          "stop",
+          "position",
+          "numbers",
+          "fluidStation"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/VehicleRiskKind"
+          },
+          "vehicles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sitsAt": {
+            "type": "string"
+          },
+          "from": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/VehicleStopResponse"
+              }
+            ]
+          },
+          "stop": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/VehicleStopResponse"
+              }
+            ]
+          },
+          "position": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DesignRiskPosition"
+              }
+            ]
+          },
+          "numbers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DesignRiskNumber"
+            }
+          },
+          "fluidStation": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
       "VehiclesResponse": {
         "required": [
           "holdsVehiclePaths",
-          "vehicles"
+          "vehicles",
+          "vehicleRiskKinds",
+          "vehicleRisksNotCheckedBecause"
         ],
         "type": "object",
         "properties": {
@@ -6467,6 +6598,18 @@
             "items": {
               "$ref": "#/components/schemas/VehicleResponse"
             }
+          },
+          "vehicleRiskKinds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RiskKindResponseOfVehicleRiskKindAndVehicleRiskOrder"
+            }
+          },
+          "vehicleRisksNotCheckedBecause": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

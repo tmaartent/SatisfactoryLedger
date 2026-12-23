@@ -9,9 +9,10 @@ public sealed record VehiclePathsResult(
     int Version,
     bool HoldsVehiclePaths,
     IReadOnlyList<VehicleResult> Vehicles,
-    RiskReportResult<VehiclePathDesignRiskKind, VehiclePathDesignRiskOrder, VehiclePathDesignRiskResult> DesignRisks)
+    RiskReportResult<VehiclePathDesignRiskKind, VehiclePathDesignRiskOrder, VehiclePathDesignRiskResult> DesignRisks,
+    RiskReportResult<VehicleRiskKind, VehicleRiskOrder, VehicleRiskResult> VehicleRisks)
 {
-    public const int CurrentVersion = 2;
+    public const int CurrentVersion = 3;
 
     public string ToJson() => JsonSerializer.Serialize(this, SimulationJson.Options);
 

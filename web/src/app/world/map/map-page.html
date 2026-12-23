@@ -299,10 +299,35 @@
   @if (vehicles.offersTab()) {
     <ng-template appSidebarTab="vehicles" label="Vehicles" icon="local_shipping" [order]="-0.85">
       <section class="vehicles">
+        @if (vehicles.choice.riskFacts(); as chosen) {
+          <section class="chosen-risk" aria-label="Chosen vehicle risk">
+            <p class="muted">{{ chosen.order }}</p>
+            <h3>{{ chosen.title }}</h3>
+            <p>{{ chosen.summary }}</p>
+            <p>
+              <strong>{{ chosen.place }}</strong>
+              @if (chosen.about) {
+                <span> · {{ chosen.about }}</span>
+              }
+            </p>
+            <ul class="risk-vehicles" aria-label="Vehicles it concerns">
+              @for (vehicle of chosen.routes; track $index) {
+                <li>
+                  <span class="swatch" [style.background]="vehicle.colour"></span>{{ vehicle.name }}
+                </li>
+              }
+            </ul>
+            <button mat-button type="button" (click)="vehicles.choice.pickedRisk.set(null)">
+              Clear
+            </button>
+          </section>
+        }
         <app-vehicles-tab
-          [listing]="vehicles.listing()"
-          [details]="vehicles.details()"
-          [(chosen)]="vehicles.chosen"
+          [listing]="vehicles.choice.listing()"
+          [details]="vehicles.choice.details()"
+          [(chosen)]="vehicles.choice.chosen"
+          [(picked)]="vehicles.choice.pickedRisk"
+          [placesRisks]="true"
         />
       </section>
     </ng-template>
