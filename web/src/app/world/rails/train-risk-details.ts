@@ -5,7 +5,7 @@ import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { TrainRiskSite } from '../../api/models/train-risk-site';
 import { DesignRiskDetails } from '../risks/design-listing';
 import { place } from '../risks/place';
-import { RiskTrain } from '../risks/risk-details';
+import { Concerned } from '../risks/risk-details';
 import { RiskKind, kindOf } from '../risks/risk-kind';
 import { onNoTrack } from './rail-design';
 import { sticksOutText } from './standing-train';
@@ -32,7 +32,7 @@ export function trainRiskPlace(risk: TrainRiskResponse): string {
 
 export interface TrainRiskDetails extends DesignRiskDetails {
   sticksOut: string | null;
-  trains: RiskTrain[];
+  trains: Concerned[];
 }
 
 export interface TrainReport {
@@ -45,7 +45,7 @@ export interface TrainReport {
 export function trainsOf(
   { allTrains }: Pick<TrainReport, 'allTrains'>,
   risk: TrainRiskResponse,
-): (RiskTrain & { id: string })[] {
+): (Concerned & { id: string })[] {
   const colours = routeColours(allTrains);
   return [
     ...risk.trains.map((id) => ({ id, heldUp: false })),

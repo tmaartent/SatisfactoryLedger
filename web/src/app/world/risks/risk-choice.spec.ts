@@ -97,6 +97,18 @@ describe('the risk choice of any family', () => {
       expect(choice.pickedRisk()).toBeNull();
     });
 
+    it('lets go of the picked risk when another snapshot is shown', () => {
+      const { choice, listed } = chosen({ trucks });
+      choice.chosen.set('first');
+      choice.pickedRisk.set(waiting);
+
+      listed.set([...trucks]);
+      expect(choice.pickedRisk()).toBe(waiting);
+
+      listed.set([{ id: 'first', risks: [noFuel, waiting] }]);
+      expect(choice.pickedRisk()).toBeNull();
+    });
+
     it('lets go of an unused design risk when the unused ones are hidden', () => {
       const { choice } = chosen({ paths });
       choice.showUnusedDesignRisks.set(true);
