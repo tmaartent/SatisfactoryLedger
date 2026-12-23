@@ -537,9 +537,15 @@ test.describe('the vehicle path layer on the world map', () => {
     await whole(page);
     await openVehicles(page);
 
-    await expect(vehiclesTab(page)).toContainText(`Wait cycle at intersections · ${skipped}`);
-    await expect(vehiclesTab(page)).toContainText(`No fuel on the route · ${fuelNotKnown}`);
-    await expect(vehiclesTab(page)).toContainText(`Fuel stop can't keep up · ${flowPending}`);
+    const notChecked = vehiclesTab(page).locator('app-kinds-not-checked');
+    await expect(notChecked.getByText(flowPending)).toBeHidden();
+    await notChecked.locator('summary').click();
+    await expect(notChecked.locator('p')).toHaveText([
+      'No fuel on the route',
+      "Fuel stop can't keep up",
+      'Wait cycle at intersections',
+    ]);
+    await expect(notChecked.locator('li')).toHaveText([fuelNotKnown, flowPending, skipped]);
     await expect(listed(page)).toHaveCount(withALegacyPath.vehicles.length);
 
     answer = 'short';
@@ -547,12 +553,13 @@ test.describe('the vehicle path layer on the world map', () => {
     await whole(page);
     await openVehicles(page);
 
-    await expect(vehiclesTab(page)).toContainText(
-      "Fuel stop can't keep up · Not checked at B1 WRONG IN LOOP 1",
+    await expect(notChecked.locator('summary')).toHaveText(
+      "Not fully checked: Fuel stop can't keep up",
     );
-    await expect(vehiclesTab(page)).toContainText(
+    await expect(notChecked.locator('li')).toHaveText([
+      /^Not checked at B1 WRONG IN LOOP 1/,
       "Not checked at E2 Wrong In: a vehicle that stops there has a leg that can't be predicted.",
-    );
+    ]);
     await vehicleButton(
       page,
       short.vehicles.findIndex(({ name }) => name === 'IO'),

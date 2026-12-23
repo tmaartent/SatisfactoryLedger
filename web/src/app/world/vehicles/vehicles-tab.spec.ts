@@ -256,9 +256,11 @@ describe('VehiclesTab', () => {
       ],
     });
 
-    expect(tab.querySelector('app-kinds-not-checked:has(+ ul)')?.textContent?.trim()).toBe(
-      'Wait cycle at intersections · 1 legacy path was skipped.',
+    const notChecked = tab.querySelector('app-kinds-not-checked:has(+ ul)');
+    expect(notChecked?.querySelector('summary')?.textContent?.trim()).toBe(
+      'Not fully checked: Wait cycle at intersections',
     );
+    expect(notChecked?.querySelector('li')?.textContent?.trim()).toBe('1 legacy path was skipped.');
   });
 
   it('says so when no vehicle drives by itself', () => {

@@ -213,9 +213,10 @@ test.describe('the vehicle paths in the 3D view of an area', () => {
     await whole(page);
     await page.locator('app-sidebar nav.rail button[aria-label="Vehicles"]').click();
 
-    await expect(page.locator('app-sidebar section.vehicles app-kinds-not-checked p')).toHaveText([
-      `Fuel stop can't keep up · ${pending}`,
-    ]);
+    const notChecked = page.locator('app-sidebar section.vehicles app-kinds-not-checked');
+    await notChecked.locator('summary').click();
+    await expect(notChecked.locator('p')).toHaveText(["Fuel stop can't keep up"]);
+    await expect(notChecked.locator('li')).toHaveText([pending]);
   });
 
   test('See in 3D on the map opens the area around the chosen vehicle risk, with its vehicle and the risk chosen in the Vehicles tab, lit and framed, the route of each vehicle it concerns in its own colour, its card shown by hover or tap, also once the link is reloaded', async ({

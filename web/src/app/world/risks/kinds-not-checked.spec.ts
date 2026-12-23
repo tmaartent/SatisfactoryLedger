@@ -15,19 +15,34 @@ const kind = (title: string, notCheckedBecause: string | null): RiskKind => ({
 });
 
 describe('KindsNotChecked', () => {
-  it('names only the kinds that were not checked, or not in full, each with its reason', () => {
+  const shownFor = (kinds: RiskKind[]): HTMLElement => {
     const fixture = TestBed.createComponent(KindsNotChecked);
-    fixture.componentRef.setInput('kinds', [
+    fixture.componentRef.setInput('kinds', kinds);
+    fixture.detectChanges();
+    return fixture.nativeElement;
+  };
+
+  it('names only the kinds that were not checked, or not in full, in one closed line that opens to a line per reason', () => {
+    const element = shownFor([
       kind('Wait cycle at intersections', '1 legacy path was skipped.'),
       kind('Station unreachable', null),
-      kind("Fuel stop can't keep up", 'The flow analysis failed.'),
+      kind("Fuel stop can't keep up", 'Not checked at A: no docks.\nNot checked at B: no route.'),
     ]);
-    fixture.detectChanges();
-    const element: HTMLElement = fixture.nativeElement;
 
-    expect([...element.querySelectorAll('p')].map((p) => p.textContent?.trim())).toEqual([
-      'Wait cycle at intersections · 1 legacy path was skipped.',
-      "Fuel stop can't keep up · The flow analysis failed.",
+    expect(element.querySelector('details')?.open).toBe(false);
+    expect(element.querySelector('summary')?.textContent?.trim()).toBe(
+      "Not fully checked: Wait cycle at intersections, Fuel stop can't keep up",
+    );
+    expect([...element.querySelectorAll('p, li')].map((line) => line.textContent?.trim())).toEqual([
+      'Wait cycle at intersections',
+      '1 legacy path was skipped.',
+      "Fuel stop can't keep up",
+      'Not checked at A: no docks.',
+      'Not checked at B: no route.',
     ]);
+  });
+
+  it('shows nothing when every kind was checked', () => {
+    expect(shownFor([kind('Station unreachable', null)]).textContent?.trim()).toBe('');
   });
 });

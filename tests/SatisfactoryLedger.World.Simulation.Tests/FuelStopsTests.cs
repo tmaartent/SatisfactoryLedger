@@ -43,7 +43,7 @@ public class FuelStopsTests
 
         Assert.Equal(0, kind.Count);
         Assert.Equal("Not checked at B1 WRONG IN LOOP 1, B1 WRONG IN LOOP 2, B1 WRONG OUT LOOP 1, B1 WRONG OUT LOOP 2, b2 in, a truck station without a name: "
-            + "a vehicle that stops there hasn't docked twice at any of its stops yet, so its round trip isn't known. "
+            + "a vehicle that stops there hasn't docked twice at any of its stops yet, so its round trip isn't known.\n"
             + "Not checked at E2 Wrong In: a vehicle that stops there has a leg that can't be predicted.", kind.NotCheckedBecause);
     }
 }

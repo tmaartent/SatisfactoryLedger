@@ -64,7 +64,7 @@ public static class VehiclePathResults
         return WithFuelStops(
             result,
             [.. tooLittle.Where(stop => stop.Unreliable is null).Select(stop => RiskOf(stop.Need, stop.PerMinute))],
-            notChecked.Length > 0 ? string.Join(' ', notChecked) : null);
+            notChecked.Length > 0 ? string.Join('\n', notChecked) : null);
     }
 
     private static Wire.VehiclePathsResult WithFuelStops(
