@@ -1,3 +1,4 @@
+import { VehicleResponse } from '../../api/models/vehicle-response';
 import { VehicleRiskOrder } from '../../api/models/vehicle-risk-order';
 import { VehicleRiskResponse } from '../../api/models/vehicle-risk-response';
 import { VehiclesResponse } from '../../api/models/vehicles-response';
@@ -26,6 +27,8 @@ const orderTitles: Record<VehicleRiskOrder, string> = {
   delays: 'Delays the vehicle',
 };
 
+type ItemName = (item: string) => string;
+
 type NamesOf = (vehicles: readonly string[]) => string[];
 
 function waitingInTurn(waits: VehicleRiskResponse['waits'], stopName: StopName, namesOf: NamesOf) {
@@ -33,6 +36,11 @@ function waitingInTurn(waits: VehicleRiskResponse['waits'], stopName: StopName, 
     ({ stop, vehicles }) => `${namesOf(vehicles).join(' or ')} at ${stopName(stop.station)}`,
   );
   return `${steps[0]} waits for ${[...steps.slice(1), steps[0]].join(', which waits for ')}`;
+}
+
+function fuelAndStops({ fuel, stops }: VehicleResponse, stopName: StopName, itemName: ItemName) {
+  const names = stops.map(({ station }) => stopName(station)).join(', ');
+  return `fuel: ${fuel ? itemName(fuel) : 'none'}; stops: ${names}`;
 }
 
 function aboutText(
@@ -59,9 +67,14 @@ export function vehicleRiskFacts(
   answer: VehiclesResponse,
   risk: VehicleRiskResponse,
   stopName: StopName,
+  itemName: ItemName,
 ): VehicleRiskFacts {
   const kind = kindOf(answer.vehicleRiskKinds, risk);
   const routes = routesOf(answer.vehicles, risk.vehicles);
+  const withoutFuel =
+    risk.kind === 'noFuelOnTheRoute'
+      ? answer.vehicles.find(({ id }) => risk.vehicles.includes(id))
+      : undefined;
   const namesOf = (vehicles: readonly string[]) =>
     routesOf(answer.vehicles, vehicles).map(({ name }) => name);
   return {
@@ -69,7 +82,9 @@ export function vehicleRiskFacts(
     order: kind ? orderTitles[kind.order] : '',
     title: kind?.title ?? risk.kind,
     summary: kind?.summary ?? '',
-    about: aboutText(risk, stopName, namesOf),
+    about: withoutFuel
+      ? fuelAndStops(withoutFuel, stopName, itemName)
+      : aboutText(risk, stopName, namesOf),
     place: placeText(risk, stopName),
     numbers: risk.numbers.map(numberText),
     routes,
