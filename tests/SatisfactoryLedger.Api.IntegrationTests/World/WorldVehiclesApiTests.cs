@@ -55,11 +55,11 @@ public sealed class WorldVehiclesApiTests(LedgerApiFactory api) : IAsyncLifetime
         Assert.Equal(28, vehicles["vehicles"]!.AsArray().Count);
         Assert.Null(vehicles["vehicleRisksNotCheckedBecause"]);
         Assert.Equal(
-            ["notEnoughStations", "stationUnreachable", "incompatibleStation", "waitCycleAtIntersections", "stationOnThroughPath"],
+            ["notEnoughStations", "stationUnreachable", "noFuelOnTheRoute", "incompatibleStation", "waitCycleAtIntersections", "stationOnThroughPath"],
             vehicles["vehicleRiskKinds"]!.AsArray().Select(kind => kind!["kind"]!.GetValue<string>()));
         Assert.All(vehicles["vehicleRiskKinds"]!.AsArray(), kind => Assert.Null(kind!["notCheckedBecause"]));
         JsonNode wrong = Assert.Single(vehicles["vehicles"]!.AsArray(), vehicle => vehicle!["name"]!.GetValue<string>() == "E1 Wrong")!;
-        Assert.Equal((1, "notEnoughStations"), (wrong["riskCount"]!.GetValue<int>(), wrong["risks"]![0]!["kind"]!.GetValue<string>()));
+        Assert.Equal((2, "notEnoughStations"), (wrong["riskCount"]!.GetValue<int>(), wrong["risks"]![0]!["kind"]!.GetValue<string>()));
         VehiclePathsResult onRequest = VehiclePathsResult.Compute(VehiclePathsDocument.From(await DocumentOfAsync(snapshot.Id)));
         var json = api.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<Microsoft.AspNetCore.Http.Json.JsonOptions>>().Value.SerializerOptions;
         Assert.True(JsonNode.DeepEquals(System.Text.Json.JsonSerializer.SerializeToNode(VehiclesResponse.From(onRequest), json), vehicles));
