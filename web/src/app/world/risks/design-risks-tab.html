@@ -2,11 +2,11 @@
 @if (listing().unused > 0) {
   <label class="unused">
     <input type="checkbox" [checked]="showUnused()" (change)="showUnused.set(!showUnused())" />
-    Show {{ listing().unused }} more on unused rail networks (no train stops on them)
+    Show {{ listing().unused }} more {{ family().onUnusedText }}
   </label>
 }
 @if (listing().listed.length === 0) {
-  <p>No rail design risks stand here.</p>
+  <p>{{ family().noneText }}</p>
 }
 @for (order of listing().orders; track order.order) {
   <h3>{{ order.title }}</h3>
@@ -37,7 +37,7 @@
               [attr.aria-pressed]="picked() === risk"
               (click)="picked.set(picked() === risk ? null : risk)"
             >
-              <strong>{{ place(risk) }}</strong>
+              <strong>{{ family().placeOf(risk) }}</strong>
               @if (risk.unused) {
                 <span class="muted"> · unused</span>
               }
@@ -46,8 +46,8 @@
                   {{ numberText(number) }}{{ last ? '' : ' · ' }}
                 }
               </span>
-              @if (risk.trains.length > 0) {
-                <span class="trains">trains: {{ trainNames(risk) }}</span>
+              @if (family().concernsOf(risk); as concerns) {
+                <span class="concerns">{{ concerns }}</span>
               }
             </button>
             @if (picked() === risk && seeIn3d(); as link) {

@@ -102,7 +102,7 @@ test.describe('the Rail design tab (BR-A26)', () => {
     );
     const withItsTrains = deadEndStation.locator('li').filter({ hasText: 'T6 Wrong' });
     await expect(withItsTrains.locator('strong')).toHaveText('Train station at 2,913, -1,206');
-    await expect(withItsTrains.locator('.trains')).toHaveText('trains: T6 Wrong 1, T6 Wrong 2');
+    await expect(withItsTrains.locator('.concerns')).toHaveText('trains: T6 Wrong 1, T6 Wrong 2');
     await withItsTrains.locator('button').click();
     await expect(page.locator('.picked-risk')).toHaveCount(1);
 
@@ -141,7 +141,7 @@ test.describe('the Rail design tab (BR-A26)', () => {
     );
     await expect(ring.locator('li strong')).toHaveText('Stretch at 2,830, -1,896');
     await expect(ring.locator('li .numbers')).toHaveText('3 blocks · 3 trains');
-    await expect(ring.locator('li .trains')).toHaveText(
+    await expect(ring.locator('li .concerns')).toHaveText(
       'trains: A15 Wrong 1, A15 Wrong 2, A15 Wrong 3',
     );
     await ring.locator('li button').click();

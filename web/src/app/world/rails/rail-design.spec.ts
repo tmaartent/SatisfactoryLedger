@@ -2,9 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { RailRiskKindResponseOfRailDesignRiskKindAndRailDesignRiskOrder as RailDesignRiskKindResponse } from '../../api/models/rail-risk-kind-response-of-rail-design-risk-kind-and-rail-design-risk-order';
+import { RailDesignRiskOrder } from '../../api/models/rail-design-risk-order';
 import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
-import { RailDesignTab } from './rail-design-tab';
+import { DesignRisksTab } from '../risks/design-risks-tab';
+import { railDesign } from './rail-design';
 
 const deadEnd: RailDesignRiskKindResponse = {
   kind: 'deadEnd',
@@ -44,7 +46,10 @@ function render(
   report: Omit<RailDesignRisksResponse, 'notCheckedBecause'>,
   notCheckedBecause: string | null = null,
 ) {
-  const fixture = TestBed.createComponent(RailDesignTab);
+  const fixture = TestBed.createComponent(
+    DesignRisksTab<RailDesignRiskResponse, RailDesignRiskOrder>,
+  );
+  fixture.componentRef.setInput('family', railDesign);
   fixture.componentRef.setInput('report', { ...report, notCheckedBecause });
   fixture.detectChanges();
   const element: HTMLElement = fixture.nativeElement;
@@ -121,7 +126,7 @@ describe('the Rail design tab (BR-A26)', () => {
     });
 
     expect(element.querySelector('li button strong')?.textContent).toBe('Train station at 120, -8');
-    expect(element.querySelector('li button .trains')?.textContent).toBe(
+    expect(element.querySelector('li button .concerns')?.textContent).toBe(
       'trains: Coal Express, Iron Run',
     );
   });
@@ -152,7 +157,7 @@ describe('the Rail design tab (BR-A26)', () => {
     expect(
       element.querySelector('li button .numbers')?.textContent?.replace(/\s+/g, ' ').trim(),
     ).toBe('4 blocks · 1 train');
-    expect(element.querySelector('li button .trains')?.textContent).toBe(
+    expect(element.querySelector('li button .concerns')?.textContent).toBe(
       'trains: Unnamed train, Coal Express',
     );
   });

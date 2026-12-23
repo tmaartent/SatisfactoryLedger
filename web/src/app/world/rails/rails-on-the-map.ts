@@ -55,12 +55,12 @@ export function railsOnTheMap(
   const signalErrors = analysis.signalErrors(choice.showUnusedDesignRisks);
 
   const draw = () =>
-    layer.draw(shapes(), loaded(answer), looks(), shown(), choice.chosenTrain(), signalErrors());
+    layer.draw(shapes(), loaded(answer), looks(), shown(), choice.chosen(), signalErrors());
   const fitToChosenTrain = () => {
     const bounds = layer.routeBounds(
       untracked(() => shapes()),
       untracked(() => loaded(answer)),
-      choice.chosenTrain(),
+      choice.chosen(),
     );
     if (bounds) fitVisible(bounds, 48, 1);
   };

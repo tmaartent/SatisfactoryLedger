@@ -123,7 +123,7 @@ describe('See in 3D for a train risk', () => {
       tab: 'trains',
       kind: 'doesNotFitAfterPathSignal',
       sitsAt: 'signal 3',
-      train: 'ore',
+      chosen: 'ore',
     });
   });
 

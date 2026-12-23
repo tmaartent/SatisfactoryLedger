@@ -478,13 +478,13 @@
           [riskKinds]="report.riskKinds"
           [notChecked]="report.notChecked"
           [allTrains]="report.allTrains"
-          [(chosen)]="rails.choice.chosenTrain"
-          [(picked)]="rails.choice.pickedTrainRisk"
+          [(chosen)]="rails.choice.chosen"
+          [(picked)]="rails.choice.pickedRisk"
         >
           @if (rails.chosenTrainRisk(); as chosen) {
             <section class="chosen-rail-risk" aria-label="Chosen train risk">
               <app-rail-risk-details [details]="chosen" />
-              <button mat-button type="button" (click)="rails.choice.pickedTrainRisk.set(null)">
+              <button mat-button type="button" (click)="rails.choice.pickedRisk.set(null)">
                 Clear
               </button>
             </section>
@@ -522,7 +522,8 @@
       @if (rails.designRisksFailed(); as reason) {
         <p class="muted">The rail design risks couldn't be worked out: {{ reason }}</p>
       } @else if (rails.designReport(); as report) {
-        <app-rail-design-tab
+        <app-design-risks-tab
+          [family]="railDesign"
           [report]="report"
           [(picked)]="rails.choice.pickedDesignRisk"
           [(showUnused)]="rails.choice.showUnusedDesignRisks"
@@ -542,7 +543,7 @@
               signals alone. Click a risk to light it up in the view.
             </p>
           }
-        </app-rail-design-tab>
+        </app-design-risks-tab>
       } @else {
         <mat-progress-bar mode="indeterminate" />
         <p class="muted">The analysis service is working out the rail design risks.</p>

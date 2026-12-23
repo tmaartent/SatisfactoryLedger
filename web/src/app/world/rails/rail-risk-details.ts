@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 
-import { RailDesignDetails } from './rail-design-listing';
+import { DesignRiskDetails } from '../risks/design-listing';
 import { TrainRiskDetails, TrainRiskTrain } from './train-risk-details';
 
 @Component({
@@ -74,7 +74,7 @@ import { TrainRiskDetails, TrainRiskTrain } from './train-risk-details';
   `,
 })
 export class RailRiskDetails {
-  readonly details = input.required<RailDesignDetails | TrainRiskDetails>();
+  readonly details = input.required<DesignRiskDetails | TrainRiskDetails>();
 
   protected readonly sticksOut = computed(() => {
     const shown = this.details();

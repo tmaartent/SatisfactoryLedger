@@ -54,7 +54,8 @@ import {
 import { Area, areaAround, buildingBoxes, inArea, attachmentArrows } from './area-model';
 import { ScreenPoint, Stage } from '../stage/stage';
 import { PipeDesignTab } from '../design-risks/pipe-design-tab';
-import { RailDesignTab } from '../rails/rail-design-tab';
+import { railDesign } from '../rails/rail-design';
+import { DesignRisksTab } from '../risks/design-risks-tab';
 import { RailRiskDetails } from '../rails/rail-risk-details';
 import { TrainsTab } from '../rails/trains-tab';
 import { DesignRiskCount } from '../findings-summary';
@@ -101,7 +102,7 @@ const RiskCardWidthPixels = 280;
     MatProgressBarModule,
     MatSliderModule,
     PipeDesignTab,
-    RailDesignTab,
+    DesignRisksTab,
     RailRiskDetails,
     TrainsTab,
     SidebarTab,
@@ -194,6 +195,7 @@ export class AreaPage {
   });
   protected readonly problem = problemMessage;
   protected readonly loaded = loaded;
+  protected readonly railDesign = railDesign;
 
   protected readonly buildings = computed<AreaBuilding[]>(() => {
     const world = loaded(this.world);

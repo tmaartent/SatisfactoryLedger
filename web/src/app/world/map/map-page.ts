@@ -48,7 +48,8 @@ import { trackKeyColours } from '../rails/track-looks';
 import { truckStationLines } from '../vehicles/vehicle-path-facts';
 import { vehiclesOnTheMap } from '../vehicles/vehicles-on-the-map';
 import { VehiclesTab } from '../vehicles/vehicles-tab';
-import { RailDesignTab } from '../rails/rail-design-tab';
+import { railDesign } from '../rails/rail-design';
+import { DesignRisksTab } from '../risks/design-risks-tab';
 import { TrainsTab } from '../rails/trains-tab';
 import { nodeKey, nodeKinds, Purities, shownNodes } from './node-filter';
 import { CatalogNames } from '../../shared/catalog-names';
@@ -109,7 +110,7 @@ const SmallestAreaSideCentimetres = 200;
     DatePipe,
     DecimalPipe,
     PipeDesignTab,
-    RailDesignTab,
+    DesignRisksTab,
     TrainsTab,
     VehiclesTab,
     FindingsSummary,
@@ -276,6 +277,7 @@ export class MapPage {
   }));
   protected readonly problem = problemMessage;
   protected readonly loaded = loaded;
+  protected readonly railDesign = railDesign;
 
   private readonly container = viewChild.required<ElementRef<HTMLElement>>('map');
   private readonly seen = seenPart(() => this.container().nativeElement);
