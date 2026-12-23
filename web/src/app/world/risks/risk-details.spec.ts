@@ -14,10 +14,13 @@ const aTailInTheJunction: ShownRisk = {
   ...aDeadEnd,
   title: "Doesn't fit after a path signal",
   sticksOut: '12 m sticks out',
-  trains: [
-    { name: 'Coal Express', colour: '#ff0000', heldUp: false },
-    { name: 'Ore Run', colour: '#00ff00', heldUp: true },
-  ],
+  concerned: {
+    label: 'Its trains',
+    those: [
+      { name: 'Coal Express', colour: '#ff0000', heldUp: false },
+      { name: 'Ore Run', colour: '#00ff00', heldUp: true },
+    ],
+  },
 };
 
 function render(details: ShownRisk): HTMLElement {
@@ -28,7 +31,7 @@ function render(details: ShownRisk): HTMLElement {
 }
 
 describe('RiskDetails: a chosen risk, said one way in its tab and on the card', () => {
-  it('says a design risk by its order, title, summary and place, with no trains', () => {
+  it('says a design risk by its order, title, summary and place, with nothing it concerns', () => {
     const element = render(aDeadEnd);
 
     expect(element.querySelector('h3')?.textContent).toBe('Dead end');
@@ -37,14 +40,17 @@ describe('RiskDetails: a chosen risk, said one way in its tab and on the card', 
       'A track ends with no buffer stop.',
       'Track end at 10, 20 m',
     ]);
-    expect(element.querySelector('[aria-label="Its trains"]')).toBeNull();
+    expect(element.querySelector('ul')).toBeNull();
   });
 
   it('says after the place what it is about, and lists the vehicles it concerns', () => {
     const element = render({
       ...aDeadEnd,
       about: 'Ore in → Water out',
-      vehicles: [{ name: 'B1 WRONG LOOP 2', colour: '#0000ff' }],
+      concerned: {
+        label: 'Vehicles it concerns',
+        those: [{ name: 'B1 WRONG LOOP 2', colour: '#0000ff' }],
+      },
     });
 
     expect(element.textContent?.replace(/\s+/g, ' ')).toContain(

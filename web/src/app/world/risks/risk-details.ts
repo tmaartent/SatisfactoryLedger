@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 import { DesignRiskDetails } from './design-listing';
 
@@ -8,11 +8,15 @@ export interface Concerned {
   heldUp?: boolean;
 }
 
+export interface ConcernedList {
+  readonly label: string;
+  readonly those: readonly Concerned[];
+}
+
 export interface ShownRisk extends DesignRiskDetails {
   sticksOut?: string | null;
   about?: string | null;
-  trains?: readonly Concerned[];
-  vehicles?: readonly Concerned[];
+  concerned?: ConcernedList;
 }
 
 @Component({
@@ -31,7 +35,7 @@ export interface ShownRisk extends DesignRiskDetails {
     @if (shown.sticksOut; as sticksOut) {
       <p>{{ sticksOut }}</p>
     }
-    @for (concerned of concerns(); track concerned.label) {
+    @if (shown.concerned; as concerned) {
       <ul class="concerned" [attr.aria-label]="concerned.label">
         @for (one of concerned.those; track $index) {
           <li>
@@ -100,12 +104,4 @@ export interface ShownRisk extends DesignRiskDetails {
 })
 export class RiskDetails {
   readonly details = input.required<ShownRisk>();
-
-  protected readonly concerns = computed(() => {
-    const { trains = [], vehicles = [] } = this.details();
-    return [
-      { label: 'Its trains', those: trains },
-      { label: 'Vehicles it concerns', those: vehicles },
-    ].filter(({ those }) => those.length > 0);
-  });
 }

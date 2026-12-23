@@ -17,14 +17,10 @@ import { railAnalysis } from '../rails/rail-analysis';
 import { RailPiece, RailPieceFacts, railPieceText } from '../rails/rail-piece-text';
 import { TrackLooks, trackKeyColours, trackLooks } from '../rails/track-looks';
 import { markerColours, signalColours } from '../rails/rail-layer';
-import {
-  TrainReport,
-  TrainRiskDetails,
-  trainRiskDetails,
-  trainsOf,
-} from '../rails/train-risk-details';
+import { TrainReport, trainRiskDetails, trainsOf } from '../rails/train-risk-details';
 import { railDesign } from '../rails/rail-design';
 import { DesignRiskDetails, designRiskDetails } from '../risks/design-listing';
+import { ShownRisk } from '../risks/risk-details';
 import {
   LitPlace,
   RailDesignTabKey,
@@ -66,9 +62,9 @@ export interface RailsInTheScene {
   readonly chosenDesignRisk: Signal<DesignRiskDetails | null>;
   readonly trainReport: Signal<TrainReport | undefined>;
   readonly trainsFailed: Signal<string | null>;
-  readonly chosenTrainRisk: Signal<TrainRiskDetails | null>;
+  readonly chosenTrainRisk: Signal<ShownRisk | null>;
   readonly picked: Signal<PickedRailPiece | null>;
-  readonly layer: SceneLayer<TrainRiskDetails>;
+  readonly layer: SceneLayer<ShownRisk>;
   bounds(): THREE.Box3;
 }
 
@@ -172,11 +168,9 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
     const risk = choice.pickedRisk();
     return report && risk ? trainRiskDetails(report, risk) : null;
   });
-  const card = computed((): TrainRiskDetails | null => {
-    if (choice.lit()?.tab !== RailDesignTabKey) return chosenTrainRisk();
-    const design = chosenDesignRisk();
-    return design && { ...design, sticksOut: null, trains: [] };
-  });
+  const card = computed((): ShownRisk | null =>
+    choice.lit()?.tab === RailDesignTabKey ? chosenDesignRisk() : chosenTrainRisk(),
+  );
   return {
     designReport,
     designRisksFailed: analysis.designRisksFailed,

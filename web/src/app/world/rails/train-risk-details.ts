@@ -3,9 +3,8 @@ import { TrainRiskKind } from '../../api/models/train-risk-kind';
 import { TrainRiskOrder } from '../../api/models/train-risk-order';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { TrainRiskSite } from '../../api/models/train-risk-site';
-import { DesignRiskDetails } from '../risks/design-listing';
 import { place } from '../risks/place';
-import { Concerned } from '../risks/risk-details';
+import { Concerned, ShownRisk } from '../risks/risk-details';
 import { RiskKind, kindOf } from '../risks/risk-kind';
 import { onNoTrack } from './rail-design';
 import { sticksOutText } from './standing-train';
@@ -28,11 +27,6 @@ const orderTitles: Record<TrainRiskOrder, string> = {
 
 export function trainRiskPlace(risk: TrainRiskResponse): string {
   return place(siteTitles[risk.site], risk.position, onNoTrack);
-}
-
-export interface TrainRiskDetails extends DesignRiskDetails {
-  sticksOut: string | null;
-  trains: Concerned[];
 }
 
 export interface TrainReport {
@@ -58,7 +52,7 @@ export function trainsOf(
   });
 }
 
-export function trainRiskDetails(report: TrainReport, risk: TrainRiskResponse): TrainRiskDetails {
+export function trainRiskDetails(report: TrainReport, risk: TrainRiskResponse): ShownRisk {
   const kind = kindOf(report.riskKinds, risk);
   return {
     order: kind ? orderTitles[kind.order] : '',
@@ -66,10 +60,9 @@ export function trainRiskDetails(report: TrainReport, risk: TrainRiskResponse): 
     summary: kind?.summary ?? '',
     place: trainRiskPlace(risk),
     sticksOut: risk.standing && risk.standing.tail.length > 0 ? sticksOutText(risk.standing) : null,
-    trains: trainsOf(report, risk).map(({ name, colour, heldUp }) => ({
-      name,
-      colour,
-      heldUp,
-    })),
+    concerned: {
+      label: 'Its trains',
+      those: trainsOf(report, risk).map(({ name, colour, heldUp }) => ({ name, colour, heldUp })),
+    },
   };
 }
