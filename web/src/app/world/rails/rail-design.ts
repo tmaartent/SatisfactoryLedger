@@ -37,6 +37,7 @@ export const railDesign: DesignRiskFamily<RailDesignRiskResponse, RailDesignRisk
     ringOfBlocks: '#00acc1',
     pathSignalWhereABlockSignalWouldDo: '#757575',
   },
+  named: 'rail design risks',
   noneText: 'No rail design risks stand here.',
   unusedText: (count) => `Show ${count} more on unused rail networks (no train stops on them)`,
   placeOf: (risk) => place(siteTitles[risk.site], risk.position, onNoTrack),
