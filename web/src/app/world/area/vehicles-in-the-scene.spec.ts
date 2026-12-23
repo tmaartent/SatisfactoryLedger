@@ -108,6 +108,12 @@ describe('the vehicle paths in an area', () => {
     expect(box.max.x).toBeCloseTo(400 - 95);
     expect(box.min.y).toBeCloseTo(10, 0);
   });
+
+  it('says how far the drawn paths reach, so an area with nothing else can be framed', () => {
+    const { vehicles } = inScene();
+    expect(vehicles.bounds().min.x).toBeCloseTo(0 - 95);
+    expect(vehicles.bounds().max.x).toBeCloseTo(400 - 95);
+  });
 });
 
 const pressFromAbove = (x: number, z = 0) => ({

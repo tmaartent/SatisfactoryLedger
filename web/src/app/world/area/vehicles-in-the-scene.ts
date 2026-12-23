@@ -31,6 +31,7 @@ export interface VehiclesInTheScene {
   readonly details: Signal<VehicleDetails | null>;
   hitBy(press: Pick<Press, 'hits'>): VehiclePathHit | null;
   letGo(): void;
+  bounds(): THREE.Box3;
   attach(stage: Pick<Stage, 'scene'>): void;
   dispose(): void;
 }
@@ -104,6 +105,12 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
     chosen: choice.chosen,
     details: choice.details,
     letGo: () => pickedId.set(null),
+    bounds: () => {
+      const middle = middleOf(view.area());
+      return new THREE.Box3().setFromPoints(
+        inView().flatMap((path) => curvePoints(path.curve, middle)),
+      );
+    },
     attach: (stage) => stage.scene.add(drawing.group, routeDrawing.group),
     dispose: () => {
       drawing.dispose();

@@ -76,7 +76,7 @@ export interface AreaView {
   preview: () => FactoryPreview | undefined;
   frame: (box: THREE.Box3, minimumAcross: number) => void;
   rails: () => Pick<RailsInTheScene, 'bounds' | 'hitBy' | 'letGo' | 'pointAt'>;
-  vehicles: () => Pick<VehiclesInTheScene, 'hitBy' | 'letGo'>;
+  vehicles: () => Pick<VehiclesInTheScene, 'bounds' | 'hitBy' | 'letGo'>;
 }
 
 const AreaMinimumAcrossMetres = 20;
@@ -124,6 +124,7 @@ export function areaInTheScene(view: AreaView): AreaInTheScene {
       ))
         bounds.expandByPoint(sceneAt(area, point));
     if (bounds.isEmpty()) bounds.copy(view.rails().bounds());
+    if (bounds.isEmpty()) bounds.copy(view.vehicles().bounds());
     if (bounds.isEmpty()) return false;
     view.frame(bounds, AreaMinimumAcrossMetres);
     return true;

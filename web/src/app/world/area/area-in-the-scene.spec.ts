@@ -60,7 +60,7 @@ const world: WorldMapResponse = {
 
 const anArea: Area = { x0: -5000, y0: -5000, x1: 5000, y1: 5000 };
 
-function inTheScene() {
+function inTheScene(buildings = [smelter, constructor, container]) {
   const loadedWorld = signal<WorldMapResponse | undefined>(undefined);
   const connected = signal<ReadonlySet<string> | null>(null);
   const defining = signal(false);
@@ -73,6 +73,7 @@ function inTheScene() {
   const vehicles = {
     hitBy: vi.fn<VehiclesInTheScene['hitBy']>(() => null),
     letGo: vi.fn(),
+    bounds: vi.fn(() => new THREE.Box3()),
   };
   const chosen = signal<ReadonlySet<string>>(new Set());
   const preview = signal<FactoryPreview | undefined>(undefined);
@@ -81,7 +82,7 @@ function inTheScene() {
     areaInTheScene({
       world: loadedWorld,
       area: () => anArea,
-      buildings: () => [smelter, constructor, container],
+      buildings: () => buildings,
       findings: () =>
         new Map<string, { limit: MachineStatus }>([['smelter', { limit: 'starved' }]]),
       owners: () => new Map(),
@@ -297,6 +298,19 @@ describe('the area in the 3D view', () => {
 
     expect(frame).toHaveBeenCalledTimes(1);
     expect(frame.mock.calls[0][1]).toBe(20);
+    expect(area.framed()).toBe(true);
+  });
+
+  it('frames the vehicle paths of an area that holds nothing else', () => {
+    const { area, frame, vehicles, loadedWorld, settled } = inTheScene([]);
+    const paths = new THREE.Box3(new THREE.Vector3(1, 0, 1), new THREE.Vector3(30, 5, 3));
+    vehicles.bounds.mockReturnValue(paths);
+
+    loadedWorld.set({ ...world, conveyors: [] });
+    settled();
+
+    expect(frame).toHaveBeenCalledTimes(1);
+    expect(frame.mock.calls[0][0]).toEqual(paths);
     expect(area.framed()).toBe(true);
   });
 
