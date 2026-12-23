@@ -265,6 +265,27 @@ describe('the choice of a design risk by itself', () => {
     expect(choice.in3d()?.route).toEqual(['snap-1', 'hill']);
   });
 
+  it('tells two risks of one kind at the same place apart in its link', () => {
+    const otherEnd = { ...bend };
+    const link = vi.fn();
+    const choice = TestBed.runInInjectionContext(() =>
+      designRiskChoice({
+        snapshot: () => ({ id: 'snap-1' }),
+        report: () => ({ risks: [bend, steep, otherEnd] }),
+        linkTo: link,
+      }),
+    );
+    choice.picked.set(otherEnd);
+    choice.in3d();
+    const named = link.mock.calls[0][0];
+
+    choice.picked.set(null);
+    choice.choose(named);
+    TestBed.tick();
+
+    expect(choice.picked()).toBe(otherEnd);
+  });
+
   it('ticks its kind again to pick the risk a link names', () => {
     const choice = alone();
     choice.unticked.set(new Set(['steepPath', 'narrowPath']));
