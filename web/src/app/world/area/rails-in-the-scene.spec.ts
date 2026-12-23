@@ -15,7 +15,7 @@ import { TrackPosition } from '../../api/models/track-position';
 import { TrainResponse } from '../../api/models/train-response';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { Area } from './area-model';
-import { oneLayerInTheScene } from './one-layer-in-the-scene.testing';
+import { layersFromAbove } from './layers-from-above.testing';
 import { railsInTheScene } from './rails-in-the-scene';
 
 const track = (id: string, from: number, to: number, unused = false): MapTrack => ({
@@ -154,7 +154,7 @@ function inScene(
     }),
   );
   const settled = () => TestBed.inject(ApplicationRef).whenStable();
-  return { ...oneLayerInTheScene(rails.layer), rails, clips, settled, openTab };
+  return { ...layersFromAbove(rails.layer), rails, clips, settled, openTab };
 }
 
 const named = (scene: THREE.Object3D, name: string): THREE.Mesh[] => {

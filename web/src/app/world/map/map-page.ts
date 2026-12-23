@@ -51,6 +51,7 @@ import { vehiclesOnTheMap } from '../vehicles/vehicles-on-the-map';
 import { VehiclesTab } from '../vehicles/vehicles-tab';
 import { railDesign } from '../rails/rail-design';
 import { DesignRisksTab } from '../risks/design-risks-tab';
+import { RiskDetails } from '../risks/risk-details';
 import { TrainsTab } from '../rails/trains-tab';
 import { nodeKey, nodeKinds, Purities, shownNodes } from './node-filter';
 import { CatalogNames } from '../../shared/catalog-names';
@@ -112,6 +113,7 @@ const SmallestAreaSideCentimetres = 200;
     DecimalPipe,
     PipeDesignTab,
     DesignRisksTab,
+    RiskDetails,
     TrainsTab,
     VehiclesTab,
     FindingsSummary,

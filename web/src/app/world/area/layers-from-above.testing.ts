@@ -5,12 +5,12 @@ import * as THREE from 'three';
 import { stageFromAbove } from '../stage/stage-from-above.testing';
 import { layersInTheScene, SceneLayer } from './layers-in-the-scene';
 
-export function oneLayerInTheScene<Card>(layer: SceneLayer<Card>) {
+export function layersFromAbove<Card>(...layers: SceneLayer<Card>[]) {
   const { stage, ...pointer } = stageFromAbove();
   const framed: THREE.Box3[] = [];
-  const layers = TestBed.runInInjectionContext(() =>
+  const inTheScene = TestBed.runInInjectionContext(() =>
     layersInTheScene({
-      layers: [layer],
+      layers,
       area: { clips: [], framed: signal(true), hitBy: () => null, letGo: () => undefined },
       defining: () => false,
       frame: (box) => framed.push(box),
@@ -18,6 +18,6 @@ export function oneLayerInTheScene<Card>(layer: SceneLayer<Card>) {
       picked: () => undefined,
     }),
   );
-  layers.attach(stage);
-  return { ...pointer, framed, card: layers.card };
+  inTheScene.attach(stage);
+  return { ...pointer, framed, card: inTheScene.card };
 }

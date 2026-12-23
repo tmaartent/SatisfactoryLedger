@@ -1,4 +1,4 @@
-import { Locator, Page } from '@playwright/test';
+import { expect, Locator, Page } from '@playwright/test';
 
 const ColourTolerance = 12;
 
@@ -66,4 +66,40 @@ export async function lit(
     },
     { shot, colour, tolerance: ColourTolerance, reach },
   );
+}
+
+export async function pointAt(
+  page: Page,
+  colour: number[],
+): Promise<{ x: number; y: number } | null> {
+  const masks = [page.locator('.stage > :not(canvas)'), page.locator('app-sidebar')];
+  const { inside } = await lit(page, colour, masks, 4);
+  const box = await page.locator('.stage canvas').boundingBox();
+  return inside && box && { x: box.x + inside.x, y: box.y + inside.y };
+}
+
+export async function expectInTheMiddleOfTheSeenPart(page: Page, colour: number[]): Promise<void> {
+  const seen = await page.locator('.stage canvas').evaluate((canvas) => {
+    const rect = canvas.getBoundingClientRect();
+    const toolbar = document.querySelector('.toolbar')?.getBoundingClientRect().bottom ?? 0;
+    const top = Math.max(rect.top, toolbar, 0);
+    const sidebar = document.querySelector('app-sidebar');
+    const coveringTops = [sidebar, sidebar?.querySelector('.tab')]
+      .filter((element) => element != null)
+      .map((element) => element.getBoundingClientRect().top)
+      .filter((coverTop) => coverTop > top);
+    const bottom = Math.min(rect.bottom, innerHeight, ...coveringTops);
+    return { top: top - rect.top, bottom: bottom - rect.top, width: rect.width };
+  });
+  const high = seen.bottom - seen.top;
+  const offMiddle = async () => {
+    const { middle } = await lit(page, colour);
+    return middle
+      ? Math.max(
+          Math.abs(middle.y - (seen.top + high / 2)) / high,
+          Math.abs(middle.x - seen.width / 2) / seen.width,
+        )
+      : Infinity;
+  };
+  await expect.poll(offMiddle).toBeLessThan(0.2);
 }
