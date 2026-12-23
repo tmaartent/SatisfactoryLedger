@@ -164,6 +164,22 @@ async function aboveTheLegend(page: Page, shown: Locator): Promise<void> {
   await mapStoppedMoving(page);
 }
 
+const UnnamedBesideB1WrongLoop2 = 'Persistent_Level:PersistentLevel.BP_Truck_C_2146887078';
+
+const press = async (page: Page, shown: Locator) =>
+  (await touch(page)) ? shown.tap() : shown.click();
+
+async function clearOfTheTab(page: Page, shown: Locator): Promise<void> {
+  const tab = (await page.locator('app-sidebar .tab').boundingBox())!;
+  const boxes = await shown.evaluateAll((drawn) =>
+    drawn.map((path) => path.getBoundingClientRect()).map(({ right, bottom }) => [right, bottom]),
+  );
+  expect(boxes.length).toBeGreaterThan(0);
+  for (const [right, bottom] of boxes) expect(right <= tab.x || bottom <= tab.y).toBe(true);
+}
+
+const LeafletClickTolerance = 3;
+
 async function toThe(page: Page, shown: Locator, fill: number, fromAfar = true): Promise<void> {
   const map = (await page.locator('.map').boundingBox())!;
   const box = () =>
@@ -191,12 +207,14 @@ async function toThe(page: Page, shown: Locator, fill: number, fromAfar = true):
   for (let zoom = 0; zoom < MostZoomSteps; zoom++) {
     const at = await box();
     const [x, y] = [map.x + map.width / 2, map.y + map.height / 2];
-    await page.mouse.move(x, y);
-    await page.mouse.down();
-    await page.mouse.move(2 * x - at.x, 2 * y - at.y, { steps: 5 });
-    await page.waitForTimeout(LeafletZoomAnimation);
-    await page.mouse.up();
-    await mapStoppedMoving(page);
+    if (Math.abs(x - at.x) + Math.abs(y - at.y) > LeafletClickTolerance) {
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(2 * x - at.x, 2 * y - at.y, { steps: 5 });
+      await page.waitForTimeout(LeafletZoomAnimation);
+      await page.mouse.up();
+      await mapStoppedMoving(page);
+    }
     if (at.height * fill > map.height || at.width * fill > map.width) break;
     await zoomIn(page);
     await mapStoppedMoving(page);
@@ -313,7 +331,7 @@ test.describe('the vehicle path layer on the world map', () => {
     }
   });
 
-  test('shows every vehicle where it stood when the game was saved, smaller when zoomed out, with a red mark on the ones with an error, one docked at a truck station beside the stations mark with both to click, its facts in a tooltip, and hides them with the vehicle paths', async ({
+  test('shows every vehicle where it stood when the game was saved, smaller when zoomed out, with a red mark on the ones with an error, one docked at a truck station beside the stations mark with both to click, its facts in a tooltip, selects the one clicked in the Vehicles tab with the others faded, and hides them with the vehicle paths', async ({
     page,
   }) => {
     await page.goto(truckWorld);
@@ -337,7 +355,7 @@ test.describe('the vehicle path layer on the world map', () => {
     const itsStation = stations(page, '[aria-label="B1 WRONG IN LOOP 2"]');
     await itsStation.click();
     await expect(itsStation).toHaveClass(/picked/);
-    await docked.click();
+    await docked.hover();
     await expect(tooltip(page)).toHaveCount(1);
     await expect(tooltip(page)).toContainText('B1 WRONG LOOP 2');
     await expect(tooltip(page)).toContainText('Truck');
@@ -347,6 +365,36 @@ test.describe('the vehicle path layer on the world map', () => {
     expect(facts.y + facts.height).toBeLessThanOrEqual((await docked.boundingBox())!.y);
     await evidence(page, 'vehicle-at-its-saved-place', page.locator('.map'), tooltip(page));
 
+    const fleet = recordedFleet();
+    const itsIndex = fleet.findIndex((vehicle) => vehicle.name === 'B1 WRONG LOOP 2');
+    const itsRow = vehicleButton(page, itsIndex);
+    await expect(vehiclesTab(page)).toHaveCount(0);
+    await press(page, docked);
+    await expect(itsRow).toHaveAttribute('aria-expanded', 'true');
+    await expect(itsRow).toBeInViewport({ ratio: 1 });
+    await expect(chosenVehicle(page)).toContainText('B1 WRONG LOOP 2');
+    await expect(docked).toHaveClass(/chosen/);
+    await expect(vehiclesOnTheMap(page, '.faded')).toHaveCount(27);
+    await expect(routeOutline(page)).toHaveCount(pathsOf(fleet[itsIndex]).size);
+    await mapStoppedMoving(page);
+    await clearOfTheTab(page, routeOutline(page));
+    if (!tabLiesOverPage(page)) await clearOfTheLegendAndTheFocus(page, docked);
+    await evidence(page, 'vehicle-selected-on-the-map', page.locator('.map'), vehiclesTab(page));
+
+    await press(page, docked);
+    await expect(itsRow).toHaveAttribute('aria-expanded', 'true');
+
+    const beside = fleet.findIndex((vehicle) => vehicle.id === UnnamedBesideB1WrongLoop2);
+    await page.locator('app-sidebar nav.rail button[aria-label="Path design"]').click();
+    await expect(pathDesignTab(page)).toBeVisible();
+    await expect(vehiclesTab(page)).toHaveCount(0);
+    await press(page, vehiclesOnTheMap(page).nth(beside));
+    await expect(vehicleButton(page, beside)).toHaveAttribute('aria-expanded', 'true');
+    await expect(vehicleButton(page, beside)).toBeInViewport({ ratio: 1 });
+    await expect(itsRow).toHaveAttribute('aria-expanded', 'false');
+    await expect(docked).toHaveClass(/faded/);
+
+    await page.getByRole('button', { name: 'Collapse the sidebar' }).click();
     await toggle(page).click();
     await expect(vehiclesOnTheMap(page)).toHaveCount(0);
   });

@@ -9,11 +9,15 @@ import { savedVehicleText } from './vehicle-path-facts';
 
 const VehiclePane = 'vehicles';
 const AboveTheTruckStations = '202';
+const AboveTheOtherVehicles = 10_000;
 const DockedWithinMetres = 3;
 const AboveAMarker: L.PointTuple = [0, -16];
 const AboveADockedMarker: L.PointTuple = [-20, -16];
 
-export interface VehicleOnTheMap extends Pick<ListedVehicle, 'name' | 'kind' | 'colour' | 'error'> {
+export interface VehicleOnTheMap extends Pick<
+  ListedVehicle,
+  'id' | 'name' | 'kind' | 'colour' | 'error'
+> {
   readonly place: MapVehicle['place'];
   readonly yaw: number;
   readonly docked: boolean;
@@ -33,12 +37,16 @@ export function vehiclesWhereTheyStood(
       (station) =>
         Math.hypot(station.place.x - place.x, station.place.y - place.y) <= DockedWithinMetres,
     );
-    return [{ name, kind, colour, error, place, yaw: Math.round(yaw), docked }];
+    return [{ id, name, kind, colour, error, place, yaw: Math.round(yaw), docked }];
   });
 }
 
 export class VehicleMarkers {
   private readonly markers = L.layerGroup();
+  private readonly byVehicle = new Map<string, L.Marker>();
+  private chosen: string | null = null;
+
+  constructor(private readonly clicked: (vehicle: string) => void) {}
 
   attach(map: L.Map, beside: HTMLElement): void {
     const pane = map.createPane(VehiclePane, beside);
@@ -53,8 +61,9 @@ export class VehicleMarkers {
 
   draw(vehicles: readonly VehicleOnTheMap[]): void {
     this.markers.clearLayers();
-    for (const vehicle of vehicles)
-      L.marker(fromMetres(vehicle.place), {
+    this.byVehicle.clear();
+    for (const vehicle of vehicles) {
+      const marker = L.marker(fromMetres(vehicle.place), {
         pane: VehiclePane,
         keyboard: false,
         icon: L.divIcon({ className: '', html: markerHtml(vehicle), iconSize: [0, 0] }),
@@ -64,7 +73,21 @@ export class VehicleMarkers {
           direction: 'top',
           offset: vehicle.docked ? AboveADockedMarker : AboveAMarker,
         })
+        .on('click', () => this.clicked(vehicle.id))
         .addTo(this.markers);
+      this.byVehicle.set(vehicle.id, marker);
+    }
+    this.standOut(this.chosen);
+  }
+
+  standOut(chosen: string | null): void {
+    this.chosen = chosen;
+    for (const [vehicle, marker] of this.byVehicle) {
+      const drawn = marker.getElement()?.firstElementChild;
+      drawn?.classList.toggle('chosen', vehicle === chosen);
+      drawn?.classList.toggle('faded', chosen !== null && vehicle !== chosen);
+      marker.setZIndexOffset(vehicle === chosen ? AboveTheOtherVehicles : 0);
+    }
   }
 }
 
@@ -72,7 +95,8 @@ const vehicleMarkerSize = (zoom: number): number =>
   Math.round(Math.min(24, Math.max(12, 20 * 2 ** (zoom / 2))));
 
 const markerHtml = ({ name, colour, error, yaw, docked }: VehicleOnTheMap): string =>
-  `<div class="vehicle-marker${error ? ' with-error' : ''}${docked ? ' docked' : ''}" role="img" ` +
+  `<button type="button" tabindex="-1" ` +
+  `class="vehicle-marker${error ? ' with-error' : ''}${docked ? ' docked' : ''}" ` +
   `aria-label="${escapeHtml(name)}" style="--vehicle: ${colour}">` +
   `<svg viewBox="0 0 16 16" style="transform: rotate(${yaw}deg)">` +
-  `<path d="M1.5 2.5 15 8 1.5 13.5 5 8Z"/></svg></div>`;
+  `<path d="M1.5 2.5 15 8 1.5 13.5 5 8Z"/></svg></button>`;

@@ -195,6 +195,7 @@ function onAMap(
       openTab,
       (item) => (item === 'Desc_Coal_C' ? 'Coal' : item),
       fitVisible,
+      () => openTab.set('vehicles'),
     ),
   );
   const map = mapOnPage();
@@ -598,6 +599,81 @@ describe('vehiclesOnTheMap: the vehicles at their saved place', () => {
     tooltipOver(map, marker('f1'));
 
     shapes.update((same) => ({ ...same, vehicles: [...same.vehicles] }));
+    TestBed.tick();
+
+    expect(map.getContainer().querySelectorAll('.leaflet-tooltip')).toHaveLength(1);
+  });
+});
+
+describe('vehiclesOnTheMap: selecting a vehicle on the map', () => {
+  it('selects a clicked vehicle in the list and has the page open the Vehicles tab', async () => {
+    const { marker, onTheMap, openTab } = await aFleetOnTheMap();
+    expect(openTab()).toBe('path-design');
+
+    click(marker('f1'));
+
+    expect(onTheMap.choice.selectedOutside()).toEqual({ vehicle: 'id of f1' });
+    expect(onTheMap.choice.chosen()).toBe('id of f1');
+    expect(openTab()).toBe('vehicles');
+  });
+
+  it('keeps a vehicle selected that is clicked twice', async () => {
+    const { marker, onTheMap } = await aFleetOnTheMap();
+
+    click(marker('f1'));
+    TestBed.tick();
+    click(marker('f1'));
+    TestBed.tick();
+
+    expect(onTheMap.choice.chosen()).toBe('id of f1');
+  });
+
+  it('lets a vehicle selected in the list stand out, fades the others, and undoes both when it is let go', async () => {
+    const { drawn, marker, onTheMap } = await aFleetOnTheMap();
+
+    onTheMap.choice.chosen.set('id of f1');
+    TestBed.tick();
+    expect(drawn('.vehicle-marker.chosen')).toHaveLength(1);
+    expect(marker('f1').classList).toContain('chosen');
+    expect(drawn('.vehicle-marker.faded')).toHaveLength(2);
+
+    onTheMap.choice.chosen.set(null);
+    TestBed.tick();
+    expect(drawn('.vehicle-marker.chosen, .vehicle-marker.faded')).toHaveLength(0);
+  });
+
+  it('goes to a faded vehicle that is clicked', async () => {
+    const { marker, onTheMap } = await aFleetOnTheMap();
+    click(marker('f1'));
+    TestBed.tick();
+
+    click(marker('v1'));
+    TestBed.tick();
+
+    expect(onTheMap.choice.chosen()).toBe('id of v1');
+    expect(marker('v1').classList).toContain('chosen');
+    expect(marker('f1').classList).toContain('faded');
+  });
+
+  it('still lets the selected vehicle stand out after hiding and showing the vehicle paths', async () => {
+    const { drawn, marker, onTheMap } = await aFleetOnTheMap();
+    click(marker('f1'));
+    TestBed.tick();
+
+    onTheMap.shown.set(false);
+    TestBed.tick();
+    onTheMap.shown.set(true);
+    TestBed.tick();
+
+    expect(marker('f1').classList).toContain('chosen');
+    expect(drawn('.vehicle-marker.faded')).toHaveLength(2);
+  });
+
+  it('keeps the tooltip of a clicked vehicle open', async () => {
+    const { map, marker } = await aFleetOnTheMap();
+    tooltipOver(map, marker('f1'));
+
+    click(marker('f1'));
     TestBed.tick();
 
     expect(map.getContainer().querySelectorAll('.leaflet-tooltip')).toHaveLength(1);

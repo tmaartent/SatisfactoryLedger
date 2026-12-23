@@ -46,6 +46,7 @@ import { markerColours } from '../rails/rail-layer';
 import { railsOnTheMap } from '../rails/rails-on-the-map';
 import { trackKeyColours } from '../rails/track-looks';
 import { pathDesign } from '../vehicles/path-design';
+import { VehiclesTabKey } from '../vehicles/vehicle-choice';
 import { truckStationLines } from '../vehicles/vehicle-path-facts';
 import { vehiclesOnTheMap } from '../vehicles/vehicles-on-the-map';
 import { VehiclesTab } from '../vehicles/vehicles-tab';
@@ -184,6 +185,7 @@ export class MapPage {
     () => this.openTab(),
     (item) => this.names.item(item),
     (bounds, margin, maxZoom) => this.fitVisible(bounds, margin, maxZoom),
+    () => this.sidebar.show(VehiclesTabKey),
   );
   protected readonly trackKeyColours = trackKeyColours;
   protected readonly markerColours = markerColours;

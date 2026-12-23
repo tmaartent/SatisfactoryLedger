@@ -153,6 +153,55 @@ describe('VehiclesTab', () => {
     expect(fixture.componentInstance.chosen()).toBeNull();
   });
 
+  describe('a vehicle selected outside the list', () => {
+    const scrolledTo: Element[] = [];
+    const itsRow = (tab: HTMLElement) => tab.querySelector('button.vehicle');
+
+    beforeEach(() => {
+      scrolledTo.length = 0;
+      Element.prototype.scrollIntoView = function () {
+        scrolledTo.push(this);
+      };
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+    });
+
+    it('has the details it unfolds scrolled into view, and then its row', () => {
+      const { tab, fixture } = tabChoosing();
+      expect(scrolledTo).toEqual([]);
+
+      fixture.componentRef.setInput('chosen', 'f1');
+      fixture.componentRef.setInput('details', f1Details);
+      fixture.componentRef.setInput('selectedOutside', { vehicle: 'f1' });
+      fixture.detectChanges();
+
+      expect(scrolledTo).toEqual([tab.querySelector('section.vehicle-details'), itsRow(tab)]);
+    });
+
+    it('has its row scrolled into view again when it is selected again', () => {
+      const { tab, fixture } = tabChoosing();
+      fixture.componentRef.setInput('chosen', 'f1');
+      fixture.componentRef.setInput('selectedOutside', { vehicle: 'f1' });
+      fixture.detectChanges();
+      scrolledTo.length = 0;
+
+      fixture.componentRef.setInput('selectedOutside', { vehicle: 'f1' });
+      fixture.detectChanges();
+
+      expect(scrolledTo).toEqual([itsRow(tab)]);
+    });
+
+    it('moves nothing in the list once it was let go there', () => {
+      const { fixture } = tabChoosing();
+      fixture.componentRef.setInput('selectedOutside', { vehicle: 'f1' });
+      fixture.detectChanges();
+
+      expect(scrolledTo).toEqual([]);
+    });
+  });
+
   it('shows the chosen vehicles details under it', () => {
     const { tab, fixture } = tabChoosing();
     fixture.componentInstance.chosen.set('f1');

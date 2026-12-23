@@ -31,6 +31,7 @@ export function vehiclesOnTheMap(
   openTab: () => string | undefined,
   itemName: (item: string) => string,
   fitVisible: FitVisible,
+  vehicleClicked: () => void,
 ): VehiclesOnTheMap {
   const paths = computed(() => shapes()?.vehiclePaths ?? []);
   const stations = computed(() => shapes()?.truckStations ?? []);
@@ -57,7 +58,10 @@ export function vehiclesOnTheMap(
     const bounds = layer.highlight(paths(), place ?? null);
     if (bounds) fitVisible(bounds, 48, 1);
   };
-  const markers = new VehicleMarkers();
+  const markers = new VehicleMarkers((vehicle) => {
+    choice.select(vehicle);
+    vehicleClicked();
+  });
   const standing = computed(
     () => {
       const listing = choice.listing();
@@ -70,6 +74,7 @@ export function vehiclesOnTheMap(
   const drawVehicles = () => markers.draw(standing());
   effect(draw);
   effect(drawVehicles);
+  effect(() => markers.standOut(choice.details()?.id ?? null));
   effect(drawRisks);
   effect(highlight);
   const routedVehicle = computed(() => choice.route() && choice.chosen());
