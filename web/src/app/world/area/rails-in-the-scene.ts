@@ -534,9 +534,10 @@ class RailDrawing {
 
   pressable(): THREE.Object3D[] {
     const meshes: THREE.Object3D[] = [];
-    this.group.traverseVisible((object) => {
-      if (object instanceof THREE.Mesh) meshes.push(object);
-    });
+    for (const drawn of [this.tracks, this.pieces])
+      drawn.traverseVisible((object) => {
+        if (object instanceof THREE.Mesh) meshes.push(object);
+      });
     return meshes;
   }
 

@@ -584,6 +584,15 @@ describe('the rail design risks of an area', () => {
       ).toBe('ffeb3b');
   });
 
+  it('picks the track below when the lit chosen risk is pressed', async () => {
+    const { rails, press, settled } = inScene({ designRisks: report, openTab: 'rail-design' });
+    await settled();
+    rails.choice.pickedDesignRisk.set(junction);
+    TestBed.tick();
+    press(-70);
+    expect(rails.picked()?.title).toBe('Track');
+  });
+
   it('lights nothing while another tab is open', async () => {
     const { rails, scene, settled, openTab } = inScene({ designRisks: report, openTab: 'info' });
     await settled();
