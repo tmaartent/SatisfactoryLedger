@@ -1,6 +1,6 @@
-namespace SatisfactoryLedger.World.Rails;
+namespace SatisfactoryLedger.World.DesignRisks;
 
-internal sealed record RailRiskKindResponse<TKind, TOrder>(
+internal sealed record RiskKindResponse<TKind, TOrder>(
     TKind Kind,
     string Title,
     string Summary,

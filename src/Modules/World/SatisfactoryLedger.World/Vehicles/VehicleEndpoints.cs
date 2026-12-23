@@ -17,9 +17,6 @@ internal static class VehicleEndpoints
 {
     public const string VehiclesFailedCode = "World.VehiclesFailed";
 
-    private static readonly StoredAnswer<VehiclesResponse> Vehicles = new(
-        ResultKind.Vehicles, "vehicles", "The vehicles of this snapshot couldn't be worked out", VehiclesFailedCode, content => VehiclesResponse.From(VehiclePathsResult.FromJson(content)));
-
     public static RouteGroupBuilder MapVehicleEndpoints(this RouteGroupBuilder world)
     {
         world.MapGet("/snapshots/{id:guid}/vehicles", GetAsync)
@@ -31,10 +28,31 @@ internal static class VehicleEndpoints
                 + "Worked out in the background after the import and stored (ADR-0037): 202 with status pending until the vehicles are ready, a problem with the reason when they failed. "
                 + "A snapshot imported before vehicle paths were read doesn't hold them, and answers so with no vehicles. Lengths are in metres.")
             .ProducesProblem(StatusCodes.Status500InternalServerError);
+
+        world.MapGet("/snapshots/{id:guid}/vehicle-path-design-risks", GetDesignRisksAsync)
+            .WithName("GetVehiclePathDesignRisks")
+            .WithSummary("What is wrong with a snapshot's vehicle paths, found from the layout alone")
+            .WithDescription("Vehicle path design risks, not findings: each kind with a title, a one-line summary, its source (the Truck Test World item that showed it) "
+                + "and its order, listed in that order, with how many there are: a truck station off the vehicle paths, and a dead end. "
+                + "Each risk says where it sits (the truck station or the path node), the vehicle paths to highlight, its numbers, its place in metres, "
+                + "the truck station's name or whether paths only arrive or only leave, and whether its vehicle path network is unused. "
+                + "A station off the paths is never marked unused: that no vehicle can use it is the risk. "
+                + "Worked out in the background after the import with the vehicles and stored (ADR-0037): "
+                + "202 with status pending until they're ready, a problem with the reason when they failed. "
+                + "A snapshot imported before vehicle paths were read answers why its vehicle path design risks were not checked.")
+            .ProducesProblem(StatusCodes.Status500InternalServerError);
+
         return world;
     }
 
     private static Task<Results<Ok<VehiclesResponse>, Accepted<AnalysisPendingResponse>, NotFound, ProblemHttpResult>> GetAsync(
         Guid id, [FromServices] IDbContextOutbox<WorldDbContext> outbox, CancellationToken cancellationToken) =>
-        outbox.AnswerAsync(id, Vehicles, cancellationToken);
+        outbox.AnswerAsync(id, OfTheVehicles("vehicles", VehiclesResponse.From), cancellationToken);
+
+    private static Task<Results<Ok<VehiclePathDesignRisksResponse>, Accepted<AnalysisPendingResponse>, NotFound, ProblemHttpResult>> GetDesignRisksAsync(
+        Guid id, [FromServices] IDbContextOutbox<WorldDbContext> outbox, CancellationToken cancellationToken) =>
+        outbox.AnswerAsync(id, OfTheVehicles("vehicle-path-design-risks", VehiclePathDesignRisksResponse.From), cancellationToken);
+
+    private static StoredAnswer<T> OfTheVehicles<T>(string path, Func<VehiclePathsResult, T> from) =>
+        new(ResultKind.Vehicles, path, "The vehicles of this snapshot couldn't be worked out", VehiclesFailedCode, content => from(VehiclePathsResult.FromJson(content)));
 }

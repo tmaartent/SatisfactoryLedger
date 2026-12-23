@@ -59,6 +59,21 @@ public sealed class WorldVehiclesApiTests(LedgerApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task The_vehicle_path_design_risks_are_answered_from_the_stored_vehicles()
+    {
+        Snapshot snapshot = await ImportTruckTestWorldAsync();
+
+        HttpResponseMessage response = await _client.WaitUntilWorkedOutAsync($"/api/v1/world/snapshots/{snapshot.Id}/vehicle-path-design-risks");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        JsonNode report = (await response.Content.ReadFromJsonAsync<JsonNode>(TestContext.Current.CancellationToken))!;
+        Assert.Null(report["notCheckedBecause"]);
+        Assert.Equal(["stationOffThePaths", "deadEnd"], report["kinds"]!.AsArray().Select(kind => kind!["kind"]!.GetValue<string>()));
+        Assert.Contains(report["risks"]!.AsArray(), risk => risk!["station"]?.GetValue<string>() == "E1 BUILT BEFORE");
+        Assert.Contains(report["risks"]!.AsArray(), risk => risk!["way"]?.GetValue<string>() == "onlyArrive");
+    }
+
+    [Fact]
     public async Task The_vehicles_are_stored_as_a_kind_of_their_own_with_their_version()
     {
         Snapshot snapshot = await ImportTruckTestWorldAsync();
@@ -84,6 +99,8 @@ public sealed class WorldVehiclesApiTests(LedgerApiFactory api) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
         JsonNode body = (await response.Content.ReadFromJsonAsync<JsonNode>(TestContext.Current.CancellationToken))!;
         Assert.Equal("pending", body["status"]!.GetValue<string>());
+        HttpResponseMessage risks = await _client.GetAsync($"/api/v1/world/snapshots/{pending}/vehicle-path-design-risks", TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.Accepted, risks.StatusCode);
     }
 
     [Fact]
@@ -96,8 +113,10 @@ public sealed class WorldVehiclesApiTests(LedgerApiFactory api) : IAsyncLifetime
         HttpResponseMessage stored = await _client.PutAsJsonAsync(
             $"/internal/world/snapshots/{pending}/vehicles/failure", new { error = "A path looped into itself" }, TestContext.Current.CancellationToken);
         HttpResponseMessage vehicles = await _client.GetAsync($"/api/v1/world/snapshots/{pending}/vehicles", TestContext.Current.CancellationToken);
+        HttpResponseMessage risks = await _client.GetAsync($"/api/v1/world/snapshots/{pending}/vehicle-path-design-risks", TestContext.Current.CancellationToken);
 
         Assert.Equal((HttpStatusCode.NoContent, HttpStatusCode.InternalServerError), (stored.StatusCode, vehicles.StatusCode));
+        Assert.Equal(HttpStatusCode.InternalServerError, risks.StatusCode);
         JsonNode problem = (await vehicles.Content.ReadFromJsonAsync<JsonNode>(TestContext.Current.CancellationToken))!;
         Assert.Equal(("World.VehiclesFailed", "A path looped into itself"), (problem["code"]!.GetValue<string>(), problem["detail"]!.GetValue<string>()));
     }
@@ -118,6 +137,8 @@ public sealed class WorldVehiclesApiTests(LedgerApiFactory api) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         JsonNode body = (await response.Content.ReadFromJsonAsync<JsonNode>(TestContext.Current.CancellationToken))!;
         Assert.Equal((false, 0), (body["holdsVehiclePaths"]!.GetValue<bool>(), body["vehicles"]!.AsArray().Count));
+        JsonNode report = (await _client.GetFromJsonAsync<JsonNode>($"/api/v1/world/snapshots/{old}/vehicle-path-design-risks", TestContext.Current.CancellationToken))!;
+        Assert.Equal("The snapshot doesn't hold the vehicle paths: import the save again to check this.", report["notCheckedBecause"]!.GetValue<string>());
     }
 
     [Fact]

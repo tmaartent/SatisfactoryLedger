@@ -70,5 +70,6 @@ public class VehiclesResultTests
         VehiclePathsResult result = VehiclePathsResult.Compute(VehiclePathsDocument.From(TruckTestWorld.Document with { VehiclePaths = null }));
 
         Assert.Equal((false, 0), (result.HoldsVehiclePaths, result.Vehicles.Count));
+        Assert.Equal("The snapshot doesn't hold the vehicle paths: import the save again to check this.", result.DesignRisks.NotCheckedBecause);
     }
 }

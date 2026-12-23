@@ -1,6 +1,7 @@
 using System.Text.Json;
 
 using SatisfactoryLedger.World.Contracts.Risks;
+using SatisfactoryLedger.World.DesignRisks;
 using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.Domain.Rails;
 using SatisfactoryLedger.World.Rails;
@@ -221,7 +222,7 @@ public class RailsTests
 
         RailsResponse answer = RailsResponse.From(stored with { TrainRisks = stored.TrainRisks with { Kinds = [kind] } });
 
-        RailRiskKindResponse<Wire.TrainRiskKind, Wire.TrainRiskOrder> answered = Assert.Single(answer.TrainRiskKinds);
+        RiskKindResponse<Wire.TrainRiskKind, Wire.TrainRiskOrder> answered = Assert.Single(answer.TrainRiskKinds);
         Assert.Equal(
             (kind.Kind, kind.Title, kind.Summary, kind.Source, kind.SourceUrl, kind.Order, 7),
             (answered.Kind, answered.Title, answered.Summary, answered.Source, answered.SourceUrl, answered.Order, answered.Count));

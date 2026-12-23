@@ -4,7 +4,7 @@ import { provideRouter } from '@angular/router';
 
 import { TrackResponse } from '../../api/models/track-response';
 import { TrainResponse } from '../../api/models/train-response';
-import { RailRiskKindResponseOfTrainRiskKindAndTrainRiskOrder as TrainRiskKindResponse } from '../../api/models/rail-risk-kind-response-of-train-risk-kind-and-train-risk-order';
+import { RiskKindResponseOfTrainRiskKindAndTrainRiskOrder as TrainRiskKindResponse } from '../../api/models/risk-kind-response-of-train-risk-kind-and-train-risk-order';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { UnpredictableLegResponse } from '../../api/models/unpredictable-leg-response';
 import { CarResponse } from '../../api/models/car-response';

@@ -1,3 +1,4 @@
+using SatisfactoryLedger.World.Domain.Rails;
 using SatisfactoryLedger.World.Domain.VehiclePaths;
 
 namespace SatisfactoryLedger.World.Domain.Tests.VehiclePaths;
@@ -9,6 +10,8 @@ internal sealed class VehiclePathLayoutBuilder
     private readonly List<TruckStation> stations = [];
 
     private readonly List<Vehicle> vehicles = [];
+
+    private readonly Dictionary<BuildableId, PointInMetres> placeOf = [];
 
     public static BuildableId Id(string name) => BuildableId.Of(name);
 
@@ -52,9 +55,15 @@ internal sealed class VehiclePathLayoutBuilder
         return this;
     }
 
-    public VehiclePathLayoutBuilder Station(string id, string dockingNode)
+    public VehiclePathLayoutBuilder Node(string id, double x, double y)
     {
-        stations.Add(new TruckStation(Id(id), id, Id(dockingNode), Unloads: false, Fluid: false, new SatisfactoryLedger.World.Domain.Rails.PointInMetres(0, 0, 0)));
+        placeOf[Id(id)] = new PointInMetres(x, y, 0);
+        return this;
+    }
+
+    public VehiclePathLayoutBuilder Station(string id, string dockingNode, double x = 0, double y = 0)
+    {
+        stations.Add(new TruckStation(Id(id), id, Id(dockingNode), Unloads: false, Fluid: false, new PointInMetres(x, y, 0)));
         return this;
     }
 
@@ -74,5 +83,16 @@ internal sealed class VehiclePathLayoutBuilder
         return this;
     }
 
-    public VehiclePathLayout Build() => new(paths, stations, vehicles);
+    public VehiclePathLayout Build() => new([.. paths.Select(path => path with { Curve = CurveOf(path) })], stations, vehicles);
+
+    private CurvePoint[] CurveOf(VehiclePath path)
+    {
+        if (!placeOf.TryGetValue(path.Start, out PointInMetres? start) || !placeOf.TryGetValue(path.End, out PointInMetres? end))
+        {
+            return [];
+        }
+
+        PointInMetres along = new(end.X - start.X, end.Y - start.Y, 0);
+        return [new CurvePoint(start, along, along), new CurvePoint(end, along, along)];
+    }
 }
