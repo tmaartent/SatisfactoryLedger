@@ -130,7 +130,7 @@ public class VehicleRisksTests
         var report = VehicleRisks.Find(OutAndBack(atA, atB).Vehicle("hauler", "a", "b").Build());
 
         Assert.Empty(report.Risks);
-        Assert.All(report.Kinds, kind => Assert.Null(kind.NotCheckedBecause));
+        Assert.All(KindsTheLayoutTells(report), kind => Assert.Null(kind.NotCheckedBecause));
     }
 
     [Fact]
@@ -164,7 +164,7 @@ public class VehicleRisksTests
         Assert.Equal([Id("dry")], Assert.Single(report.Risks, risk => risk.Kind == VehicleRiskKind.NoFuelOnTheRoute).Vehicles);
         Assert.Equal(
             "1 vehicle was skipped: the snapshot doesn't hold the fuel at one of its stops. Import the save again to check it.",
-            Assert.Single(report.Kinds, kind => kind.NotCheckedBecause is not null).NotCheckedBecause);
+            Assert.Single(KindsTheLayoutTells(report), kind => kind.NotCheckedBecause is not null).NotCheckedBecause);
     }
 
     [Fact]
@@ -202,6 +202,7 @@ public class VehicleRisksTests
                 (VehicleRiskKind.StationUnreachable, 1),
                 (VehicleRiskKind.NoFuelOnTheRoute, 1),
                 (VehicleRiskKind.IncompatibleStation, 1),
+                (VehicleRiskKind.FuelStopCantKeepUp, 0),
                 (VehicleRiskKind.WaitCycleAtIntersections, 0),
                 (VehicleRiskKind.StationOnThroughPath, 0),
             ],

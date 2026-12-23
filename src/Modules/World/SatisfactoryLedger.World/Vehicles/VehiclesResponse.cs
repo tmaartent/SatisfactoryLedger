@@ -1,3 +1,4 @@
+using SatisfactoryLedger.SharedKernel;
 using SatisfactoryLedger.World.Contracts.VehiclePaths;
 using SatisfactoryLedger.World.DesignRisks;
 
@@ -9,6 +10,8 @@ internal sealed record VehiclesResponse(
     IReadOnlyList<RiskKindResponse<VehicleRiskKind, VehicleRiskOrder>> VehicleRiskKinds,
     string? VehicleRisksNotCheckedBecause)
 {
+    private const int RateDecimals = 4;
+
     public static VehiclesResponse From(VehiclePathsResult result)
     {
         ArgumentNullException.ThrowIfNull(result);
@@ -44,7 +47,16 @@ internal sealed record VehiclesResponse(
         risk.FluidStation,
         [.. risk.Waits.Select(wait => new VehicleWaitResponse(StopOf(wait.Stop), wait.Vehicles))],
         risk.Docking,
-        risk.HeldUp);
+        risk.HeldUp,
+        risk.FuelStop is null ? null : FuelStopOf(risk.FuelStop));
+
+    private static FuelStopResponse FuelStopOf(FuelStopResult stop) => new(
+        stop.Fuel,
+        PerMinute(stop.NeededPerMinute),
+        Math.Round(stop.CouldBringPerMinute, RateDecimals),
+        [.. stop.Shares.Select(share => new FuelShareResponse(share.Vehicle, PerMinute(share.PerMinute)))]);
+
+    private static double PerMinute(string exact) => Math.Round(Rate.FromExactString(exact).ToDouble(), RateDecimals);
 
     private static VehicleStopResponse StopOf(VehicleStopResult stop) => new(stop.Node, stop.Station);
 }

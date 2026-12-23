@@ -44,7 +44,11 @@ public static class NetworkAnalysis
                         supply.Confirmed))
                 ],
                 [.. result.Parts.Where(part => !part.Settled).Select(part => new UnsettledPartDocument([.. part.Buildables.Select(id => id.Id)], part.Sweeps))],
-                into);
+                into,
+                result.CouldBring.ToDictionary(
+                    station => station.Key.Id,
+                    station => (IReadOnlyDictionary<string, double>)station.Value.ToDictionary(fuel => fuel.Key.Id, fuel => fuel.Value, StringComparer.Ordinal),
+                    StringComparer.Ordinal));
         }
     }
 

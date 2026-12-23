@@ -3,12 +3,16 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.EntityFrameworkCore;
 
 using SatisfactoryLedger.World.Analysis;
+using SatisfactoryLedger.World.Contracts.Analysis;
 using SatisfactoryLedger.World.Contracts.VehiclePaths;
 using SatisfactoryLedger.World.Persistence;
+using SatisfactoryLedger.World.Results;
 using SatisfactoryLedger.World.StoredResults;
 
+using Wolverine;
 using Wolverine.EntityFrameworkCore;
 
 namespace SatisfactoryLedger.World.Vehicles;
@@ -28,9 +32,11 @@ internal static class VehicleEndpoints
                 + "Each vehicle lists its vehicle risks with their count: not enough stations, a station it can't reach (with the stop it comes from), "
                 + "no fuel on the route (none of its stops can refuel it), "
                 + "a truck station of the other form, solid or fluid, a wait cycle at intersections (with each stop where a vehicle stands in an intersection and the vehicles that wait there), "
+                + "a fuel stop that can't keep up (its fuel, what its vehicles need a minute, what its belts could bring a minute and each vehicle's share), "
                 + "and a truck station on a through path (with the vehicles docking there and those held up). A risk of several vehicles is listed on each of them. "
                 + "Each kind comes once, in the order of the risks, with a title, a one-line summary, its source, its order, how many there are, "
-                + "and why it wasn't checked, or not fully: a snapshot without the paths' blocks or the fuel at a stop, or a legacy path on a route. "
+                + "and why it wasn't checked, or not fully: a snapshot without the paths' blocks or the fuel at a stop, a legacy path on a route, "
+                + "a truck station whose fuel need isn't known, or a flow analysis that is still being worked out or failed: only the fuel stops wait for it. "
                 + "Worked out in the background after the import and stored (ADR-0037): 202 with status pending until the vehicles are ready, a problem with the reason when they failed. "
                 + "A snapshot imported before vehicle paths were read doesn't hold them, and answers so with no vehicles and why its vehicle risks were not checked. Lengths are in metres.")
             .ProducesProblem(StatusCodes.Status500InternalServerError);
@@ -51,9 +57,23 @@ internal static class VehicleEndpoints
         return world;
     }
 
-    private static Task<Results<Ok<VehiclesResponse>, Accepted<AnalysisPendingResponse>, NotFound, ProblemHttpResult>> GetAsync(
-        Guid id, [FromServices] IDbContextOutbox<WorldDbContext> outbox, CancellationToken cancellationToken) =>
-        outbox.AnswerAsync(id, OfTheVehicles("vehicles", VehiclesResponse.From), cancellationToken);
+    private static async Task<Results<Ok<VehiclesResponse>, Accepted<AnalysisPendingResponse>, NotFound, ProblemHttpResult>> GetAsync(
+        Guid id, [FromServices] IDbContextOutbox<WorldDbContext> outbox, [FromServices] IMessageBus bus, CancellationToken cancellationToken)
+    {
+        if (!await outbox.DbContext.Snapshots.AnyAsync(snapshot => snapshot.Id == id, cancellationToken))
+        {
+            return TypedResults.NotFound();
+        }
+
+        (AnalysisDocument? analysis, string? error) = await AnalysisEndpoints.StoredAsync(id, outbox.DbContext, bus, cancellationToken);
+        return await outbox.AnswerAsync(
+            id,
+            OfTheVehicles("vehicles", vehicles => VehiclesResponse.From(
+                analysis is not null ? vehicles.WithTheFlow(analysis)
+                : error is not null ? vehicles.WithoutTheFlow(error)
+                : vehicles)),
+            cancellationToken);
+    }
 
     private static Task<Results<Ok<VehiclePathDesignRisksResponse>, Accepted<AnalysisPendingResponse>, NotFound, ProblemHttpResult>> GetDesignRisksAsync(
         Guid id, [FromServices] IDbContextOutbox<WorldDbContext> outbox, CancellationToken cancellationToken) =>

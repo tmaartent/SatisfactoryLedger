@@ -502,6 +502,19 @@ public class SatisfactoryTranslatorTests
         Assert.Equal(0, SatisfactoryTranslator.TranslateToItems(resources).Single(item => item.Id == ItemId.Of("Desc_Water_C")).StackSize);
     }
 
+    [Trait("Rule", "BR-A30")]
+    [Theory]
+    [InlineData("Desc_Coal_C", 300)]
+    [InlineData("Desc_PackagedIonizedFuel_C", 10_000)]
+    [InlineData("Desc_LiquidFuel_C", 750)]
+    [InlineData("Desc_IronPlate_C", 0)]
+    public async Task An_item_from_the_game_file_has_the_energy_it_gives_when_burnt(string item, int megajoules)
+    {
+        var resources = await DocsFixture.Import("Fixtures/en-US.json");
+
+        Assert.Equal(megajoules, SatisfactoryTranslator.TranslateToItems(resources).Single(found => found.Id == ItemId.Of(item)).EnergyMegajoules);
+    }
+
     [Trait("Rule", "BR-A7")]
     [Theory]
     [InlineData("Build_StorageContainerMk1_C", 24)]

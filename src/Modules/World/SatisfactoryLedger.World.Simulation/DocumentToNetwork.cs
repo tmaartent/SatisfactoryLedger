@@ -22,16 +22,24 @@ public static class DocumentToNetwork
         ProviderDocument provider => new FlowProvider(BuildableId.Of(provider.Id), ItemId.Of(provider.Item), provider.Offer),
         UnknownSourceDocument source => new FlowUnknownSource(
             BuildableId.Of(source.Id), Items(source.Stock), ToDomain(source.Carries), Items(source.Burns), source.BurnRate, ToDomain(source.Inventory),
-            Items(source.Cargo)),
+            Items(source.Cargo))
+        {
+            FuelBelt = Belt(source.FuelBelt),
+        },
         MachineDocument machine => new FlowMachine(
             BuildableId.Of(machine.Id), Items(machine.Demand), Items(machine.Production), Items(machine.Stocked), Items(machine.Leaving)),
         ConduitDocument conduit => new FlowConduit(BuildableId.Of(conduit.Id), conduit.Capacity ?? double.PositiveInfinity, ToDomain(conduit.Carries)),
         SplitterDocument splitter => new FlowSplitter(BuildableId.Of(splitter.Id), ToDomain(splitter.Carries),
             splitter.Rules?.Select(rule => new SortRule(rule.Output, ToDomain(rule.Kind), rule.Item is null ? null : ItemId.Of(rule.Item))).ToList()),
         MergerDocument merger => new FlowMerger(BuildableId.Of(merger.Id), ToDomain(merger.Carries), merger.Priorities),
-        SinkDocument sink => new FlowSink(BuildableId.Of(sink.Id), Items(sink.Burns), sink.LeftoversOnly, sink.BurnRate, ToDomain(sink.Inventory)),
+        SinkDocument sink => new FlowSink(BuildableId.Of(sink.Id), Items(sink.Burns), sink.LeftoversOnly, sink.BurnRate, ToDomain(sink.Inventory))
+        {
+            FuelBelt = Belt(sink.FuelBelt),
+        },
         _ => throw new ArgumentException($"{node} is not a kind of node this service knows", nameof(node)),
     };
+
+    private static BuildableId? Belt(string? id) => id is null ? null : BuildableId.Of(id);
 
     private static Inventory? ToDomain(InventoryDocument? inventory) => inventory is null ? null : new Inventory(
         inventory.Kind switch

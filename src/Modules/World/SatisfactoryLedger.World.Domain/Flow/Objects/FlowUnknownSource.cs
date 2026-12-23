@@ -7,4 +7,7 @@ public sealed record FlowUnknownSource(
     IReadOnlySet<ItemId>? Burns = null,
     double? BurnRate = null,
     Inventory? Inventory = null,
-    IReadOnlySet<ItemId>? Cargo = null) : FlowNode(Id);
+    IReadOnlySet<ItemId>? Cargo = null) : FlowNode(Id)
+{
+    public BuildableId? FuelBelt { get; init; }
+}

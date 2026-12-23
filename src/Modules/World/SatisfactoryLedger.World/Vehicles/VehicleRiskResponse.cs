@@ -14,4 +14,5 @@ internal sealed record VehicleRiskResponse(
     bool? FluidStation,
     IReadOnlyList<VehicleWaitResponse> Waits,
     IReadOnlyList<string> Docking,
-    IReadOnlyList<string> HeldUp);
+    IReadOnlyList<string> HeldUp,
+    FuelStopResponse? FuelStop);

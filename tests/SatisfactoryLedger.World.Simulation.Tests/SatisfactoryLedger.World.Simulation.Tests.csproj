@@ -32,6 +32,7 @@
     <Compile Include="..\SatisfactoryLedger.World.Domain.Tests\FlowResultQueries.cs" Link="FlowResultQueries.cs" />
     <!-- The test worlds as stored snapshots (written once, in World.Tests). -->
     <Compile Include="..\SatisfactoryLedger.World.Tests\TestWorldSnapshot.cs" Link="TestWorldSnapshot.cs" />
+    <Compile Include="..\SatisfactoryLedger.World.Tests\TruckTestWorld.cs" Link="TruckTestWorld.cs" />
   </ItemGroup>
 
 </Project>
