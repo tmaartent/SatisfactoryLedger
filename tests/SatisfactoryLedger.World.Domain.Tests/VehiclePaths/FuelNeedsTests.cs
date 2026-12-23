@@ -13,7 +13,7 @@ public sealed class FuelNeedsTests
     [Fact]
     public void A_vehicle_needs_the_fuel_of_its_round_trip_every_time_it_docks()
     {
-        FuelNeed need = NeedAt("mine", RoundTripOf1200Metres()
+        FuelNeed.Known need = KnownNeedAt("mine", RoundTripOf1200Metres()
             .Station("mine", "a").Station("smelter", "b", canRefuel: false)
             .Vehicle("truck", "a", "b").Fuelled("truck", Coal)
             .Record("mine", "truck", secondsBetweenDocks: 120));
@@ -30,8 +30,8 @@ public sealed class FuelNeedsTests
             .Vehicle("truck", "a", "b").Fuelled("truck", Coal)
             .Record("mine", "truck", secondsBetweenDocks: 120);
 
-        Assert.Equal(Rate.PerMinute(5), NeedAt("mine", world).PerMinute);
-        Assert.Equal(Rate.PerMinute(5), NeedAt("smelter", world).PerMinute);
+        Assert.Equal(Rate.PerMinute(5), KnownNeedAt("mine", world).PerMinute);
+        Assert.Equal(Rate.PerMinute(5), KnownNeedAt("smelter", world).PerMinute);
     }
 
     [Fact]
@@ -44,14 +44,14 @@ public sealed class FuelNeedsTests
             .Vehicle("truck", "a", "b", "a", "c").Fuelled("truck", Coal)
             .Record("foundry", "truck", secondsBetweenDocks: 120);
 
-        Assert.Equal(Rate.PerMinute(10), NeedAt("mine", world).PerMinute);
-        Assert.Equal(Rate.PerMinute(5), NeedAt("foundry", world).PerMinute);
+        Assert.Equal(Rate.PerMinute(10), KnownNeedAt("mine", world).PerMinute);
+        Assert.Equal(Rate.PerMinute(5), KnownNeedAt("foundry", world).PerMinute);
     }
 
     [Fact]
     public void A_station_needs_what_all_its_vehicles_need_with_the_share_of_each()
     {
-        FuelNeed need = NeedAt("mine", RoundTripOf1200Metres()
+        FuelNeed.Known need = KnownNeedAt("mine", RoundTripOf1200Metres()
             .Station("mine", "a").Station("smelter", "b", canRefuel: false)
             .Vehicle("fast", "a", "b").Fuelled("fast", Coal).Record("mine", "fast", secondsBetweenDocks: 60)
             .Vehicle("slow", "a", "b").Fuelled("slow", Coal).Record("mine", "slow", secondsBetweenDocks: 120));
@@ -65,7 +65,7 @@ public sealed class FuelNeedsTests
     [Fact]
     public void The_time_between_docks_of_another_stop_is_the_same_round_trip()
     {
-        FuelNeed need = NeedAt("mine", RoundTripOf1200Metres()
+        FuelNeed.Known need = KnownNeedAt("mine", RoundTripOf1200Metres()
             .Station("mine", "a").Station("smelter", "b", canRefuel: false)
             .Vehicle("truck", "a", "b").Fuelled("truck", Coal)
             .Record("mine", "truck", secondsBetweenDocks: 0)
@@ -82,7 +82,7 @@ public sealed class FuelNeedsTests
             .Vehicle("truck", "a", "b").Fuelled("truck", Coal)
             .Record("mine", "truck", secondsBetweenDocks: 0));
 
-        Assert.Equal(FuelNeedUnknown.NoTwoDocks, need.Unknown);
+        Assert.Equal(FuelNeedUnknown.NoTwoDocks, WhyUnknown(need));
     }
 
     [Fact]
@@ -94,7 +94,7 @@ public sealed class FuelNeedsTests
             .Vehicle("truck", "a", "b").Fuelled("truck", Coal)
             .Record("mine", "truck", secondsBetweenDocks: 120));
 
-        Assert.Equal(FuelNeedUnknown.NoPredictedRoute, need.Unknown);
+        Assert.Equal(FuelNeedUnknown.NoPredictedRoute, WhyUnknown(need));
     }
 
     [Theory]
@@ -107,7 +107,7 @@ public sealed class FuelNeedsTests
             .Vehicle("truck", "a", "b")
             .Record("mine", "truck", secondsBetweenDocks: 120);
 
-        Assert.Equal(FuelNeedUnknown.NoFuelEnergy, NeedAt("mine", fuel is null ? world : world.Fuelled("truck", fuel)).Unknown);
+        Assert.Equal(FuelNeedUnknown.NoFuelEnergy, WhyUnknown(NeedAt("mine", fuel is null ? world : world.Fuelled("truck", fuel))));
     }
 
     [Fact]
@@ -118,7 +118,7 @@ public sealed class FuelNeedsTests
             .Vehicle("coal", "a", "b").Fuelled("coal", Coal).Record("mine", "coal", secondsBetweenDocks: 120)
             .Vehicle("compacted", "a", "b").Fuelled("compacted", CompactedCoal).Record("mine", "compacted", secondsBetweenDocks: 120));
 
-        Assert.Equal(FuelNeedUnknown.DifferentFuels, need.Unknown);
+        Assert.Equal(FuelNeedUnknown.DifferentFuels, WhyUnknown(need));
     }
 
     [Fact]
@@ -129,7 +129,7 @@ public sealed class FuelNeedsTests
             .Vehicle("truck", "a", "b").Fuelled("truck", Coal)
             .Record("mine", "truck", secondsBetweenDocks: 120));
 
-        Assert.Equal(FuelNeedUnknown.DifferentFuels, need.Unknown);
+        Assert.Equal(FuelNeedUnknown.DifferentFuels, WhyUnknown(need));
     }
 
     [Fact]
@@ -163,6 +163,10 @@ public sealed class FuelNeedsTests
         .Path("back", "b", "a", virtualMetres: 500)
         .Energy(Coal, 300)
         .Energy(CompactedCoal, 630);
+
+    private static FuelNeed.Known KnownNeedAt(string station, VehiclePathLayoutBuilder world) => Assert.IsType<FuelNeed.Known>(NeedAt(station, world));
+
+    private static FuelNeedUnknown WhyUnknown(FuelNeed need) => Assert.IsType<FuelNeed.NotKnown>(need).Why;
 
     private static FuelNeed NeedAt(string station, VehiclePathLayoutBuilder world) =>
         Assert.Single(FuelNeeds.Of(world.Build()), need => need.Station.Id == VehiclePathLayoutBuilder.Id(station));

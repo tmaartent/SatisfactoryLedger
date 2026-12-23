@@ -67,7 +67,7 @@ public class FuelStopRiskTests
 
         Assert.Equal([Kind.NotEnoughStations, Kind.NoFuelOnTheRoute, Kind.FuelStopCantKeepUp], result.VehicleRisks.Risks.Select(risk => risk.Kind));
         Assert.Equal(1, FuelStops(result).Count);
-        Assert.Equal([2, 1, 1], new[] { Lost, Fast, Slow }.Select(id => result.Vehicles.Single(vehicle => vehicle.Id == id).RiskCount));
+        Assert.Equal([2, 1, 1], new[] { Lost, Fast, Slow }.Select(id => result.Vehicles.Single(vehicle => vehicle.Id == id).RiskIndexes.Count));
         Assert.Equal(2, Assert.Single(result.Vehicles.Single(vehicle => vehicle.Id == Slow).RiskIndexes));
     }
 

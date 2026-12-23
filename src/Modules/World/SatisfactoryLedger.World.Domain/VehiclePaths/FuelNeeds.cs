@@ -34,9 +34,9 @@ public static class FuelNeeds
     }
 
     private static FuelNeed NeedAt(VehiclePathLayout layout, TruckStation station, List<Vehicle> vehicles) =>
-        vehicles.Select(vehicle => WhyUnknown(layout, vehicle)).FirstOrDefault(why => why is not null) is { } unknown ? new FuelNeed(station, null, []) { Unknown = unknown }
-        : FuelAt(station, vehicles) is not { } fuel ? new FuelNeed(station, null, []) { Unknown = FuelNeedUnknown.DifferentFuels }
-        : new FuelNeed(station, fuel, [.. vehicles.Select(vehicle => new FuelShare(vehicle.Id, ShareAt(layout, station, vehicle)))]);
+        vehicles.Select(vehicle => WhyUnknown(layout, vehicle)).FirstOrDefault(why => why is not null) is { } unknown ? new FuelNeed.NotKnown(station, unknown)
+        : FuelAt(station, vehicles) is not { } fuel ? new FuelNeed.NotKnown(station, FuelNeedUnknown.DifferentFuels)
+        : new FuelNeed.Known(station, fuel, [.. vehicles.Select(vehicle => new FuelShare(vehicle.Id, ShareAt(layout, station, vehicle)))]);
 
     private static FuelNeedUnknown? WhyUnknown(VehiclePathLayout layout, Vehicle vehicle) =>
         vehicle.Stops.Any(stop => layout.StationAt(stop) is { CanRefuel: null }) ? FuelNeedUnknown.NoStationFuel

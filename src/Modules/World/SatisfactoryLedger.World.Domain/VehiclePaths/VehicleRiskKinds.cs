@@ -27,8 +27,8 @@ public static class VehicleRiskKinds
         string[] reasons =
         [
             .. needs
-                .Where(need => need.Unknown is not null)
-                .GroupBy(need => need.Unknown!.Value, need => need.Station.Name)
+                .OfType<FuelNeed.NotKnown>()
+                .GroupBy(need => need.Why, need => need.Station.Name)
                 .OrderBy(stations => stations.Key)
                 .Select(stations => $"Not checked at {NamesOf([.. stations])}: {WhyTheNeedIsUnknown(stations.Key)}"),
         ];

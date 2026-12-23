@@ -70,7 +70,7 @@ public class VehiclesResultTests
         VehicleResult wrong = Named("E1 Wrong");
 
         VehicleRiskResult[] risks = [.. wrong.RiskIndexes.Select(index => Result.VehicleRisks.Risks[index])];
-        Assert.Equal(2, wrong.RiskCount);
+        Assert.Equal(2, wrong.RiskIndexes.Count);
         Assert.Equal([VehicleRiskKind.NotEnoughStations, VehicleRiskKind.NoFuelOnTheRoute], risks.Select(risk => risk.Kind));
         Assert.All(risks, risk => Assert.Equal(wrong.Id, Assert.Single(risk.Vehicles)));
     }
@@ -78,7 +78,7 @@ public class VehiclesResultTests
     [Fact]
     public void A_vehicle_without_risks_counts_none()
     {
-        Assert.Equal((0, 0), (Named("IO").RiskCount, Named("IO").RiskIndexes.Count));
+        Assert.Empty(Named("IO").RiskIndexes);
     }
 
     [Fact]

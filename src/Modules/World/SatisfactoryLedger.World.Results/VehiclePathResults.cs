@@ -36,7 +36,7 @@ public static class VehiclePathResults
                 PointingAt(vehicleReport.Risks, layout.Vehicles.Select(vehicle => ResultOf(layout, vehicle))),
                 ReportDocumentOf(designRisks),
                 vehicleReport,
-                [.. needs.Where(need => need.Unknown is null).Select(NeedOf)],
+                [.. needs.OfType<FuelNeed.Known>().Select(NeedOf)],
                 VehicleRiskKinds.NotCheckedWithoutTheNeedAt(needs),
                 FlowAnalysisPending: holdsPaths);
         }
@@ -72,13 +72,13 @@ public static class VehiclePathResults
         ILookup<string, int> risksOf = risks
             .SelectMany((risk, index) => risk.Vehicles.Select(vehicle => (Vehicle: vehicle, Index: index)))
             .ToLookup(concerned => concerned.Vehicle, concerned => concerned.Index, StringComparer.Ordinal);
-        return [.. vehicles.Select(vehicle => vehicle with { RiskIndexes = [.. risksOf[vehicle.Id]], RiskCount = risksOf[vehicle.Id].Count() })];
+        return [.. vehicles.Select(vehicle => vehicle with { RiskIndexes = [.. risksOf[vehicle.Id]] })];
     }
 
-    private static Wire.FuelNeedResult NeedOf(FuelNeed need) => new(
+    private static Wire.FuelNeedResult NeedOf(FuelNeed.Known need) => new(
         new Wire.VehicleStopResult(need.Station.DockingNode.Id, need.Station.Id.Id),
         RailShapes.Answered(need.Station.Place),
-        need.Fuel!.Id,
+        need.Fuel.Id,
         need.PerMinute.ToExactString(),
         [.. need.Shares.Select(share => new Wire.FuelShareResult(share.Vehicle.Id, share.PerMinute.ToExactString()))]);
 
@@ -89,12 +89,12 @@ public static class VehiclePathResults
         From: null,
         need.Stop,
         need.Position,
-        [],
+        Numbers: [],
         FluidStation: null,
-        [],
-        [],
-        [],
-        new Wire.FuelStopResult(need.Fuel, need.PerMinute, couldBring, need.Shares));
+        Waits: [],
+        Docking: [],
+        HeldUp: [],
+        new Wire.FuelStopResult(need, couldBring));
 
     private static RiskReportResult<Wire.VehiclePathDesignRiskKind, Wire.VehiclePathDesignRiskOrder, Wire.VehiclePathDesignRiskResult> ReportDocumentOf(
         RiskReport<VehiclePathDesignRiskKind, VehiclePathDesignRisk> report) =>
@@ -145,7 +145,6 @@ public static class VehiclePathResults
             route.LengthMetres is { } length ? Math.Round(length, DecimalsOfAMillimetre) : null,
             layout.RoundTripSecondsOf(vehicle),
             [.. layout.Stations.Where(station => Refuelling.RefuelsAt(vehicle, station)).Select(station => station.Id.Id)],
-            RiskIndexes: [],
-            RiskCount: 0);
+            RiskIndexes: []);
     }
 }

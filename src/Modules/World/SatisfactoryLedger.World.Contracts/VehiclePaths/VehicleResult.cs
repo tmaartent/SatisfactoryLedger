@@ -11,5 +11,4 @@ public sealed record VehicleResult(
     double? RouteLengthMetres,
     decimal? RoundTripSeconds,
     IReadOnlyList<string> RefuelsAt,
-    IReadOnlyList<int> RiskIndexes,
-    int RiskCount);
+    IReadOnlyList<int> RiskIndexes);

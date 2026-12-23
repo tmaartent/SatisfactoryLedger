@@ -2,9 +2,16 @@ using SatisfactoryLedger.SharedKernel;
 
 namespace SatisfactoryLedger.World.Domain.VehiclePaths;
 
-public sealed record FuelNeed(TruckStation Station, ItemId? Fuel, IReadOnlyList<FuelShare> Shares)
+public abstract record FuelNeed
 {
-    public FuelNeedUnknown? Unknown { get; init; }
+    private FuelNeed(TruckStation station) => Station = station;
 
-    public Rate PerMinute { get; } = Shares.Aggregate(Rate.Zero, (sum, share) => sum + share.PerMinute);
+    public TruckStation Station { get; }
+
+    public sealed record Known(TruckStation At, ItemId Fuel, IReadOnlyList<FuelShare> Shares) : FuelNeed(At)
+    {
+        public Rate PerMinute { get; } = Shares.Aggregate(Rate.Zero, (sum, share) => sum + share.PerMinute);
+    }
+
+    public sealed record NotKnown(TruckStation At, FuelNeedUnknown Why) : FuelNeed(At);
 }

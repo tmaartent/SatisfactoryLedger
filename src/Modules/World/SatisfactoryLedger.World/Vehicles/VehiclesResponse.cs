@@ -36,7 +36,7 @@ internal sealed record VehiclesResponse(
         vehicle.RoundTripSeconds is { } seconds ? (double)seconds : null,
         vehicle.RefuelsAt,
         [.. vehicle.RiskIndexes.Select(index => RiskOf(risks[index]))],
-        vehicle.RiskCount);
+        vehicle.RiskIndexes.Count);
 
     private static VehicleRiskResponse RiskOf(VehicleRiskResult risk) => new(
         risk.Kind,
@@ -53,10 +53,10 @@ internal sealed record VehiclesResponse(
         risk.FuelStop is null ? null : FuelStopOf(risk.FuelStop));
 
     private static FuelStopResponse FuelStopOf(FuelStopResult stop) => new(
-        stop.Fuel,
-        PerMinute(stop.NeededPerMinute),
+        stop.Need.Fuel,
+        PerMinute(stop.Need.PerMinute),
         Math.Round(stop.CouldBringPerMinute, RateDecimals),
-        [.. stop.Shares.Select(share => new FuelShareResponse(share.Vehicle, PerMinute(share.PerMinute)))]);
+        [.. stop.Need.Shares.Select(share => new FuelShareResponse(share.Vehicle, PerMinute(share.PerMinute)))]);
 
     private static double PerMinute(string exact) => Math.Round(Rate.FromExactString(exact).ToDouble(), RateDecimals);
 
