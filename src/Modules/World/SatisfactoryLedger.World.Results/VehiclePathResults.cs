@@ -37,42 +37,34 @@ public static class VehiclePathResults
                 ReportDocumentOf(designRisks),
                 vehicleReport,
                 [.. needs.Where(need => need.Unknown is null).Select(NeedOf)],
-                VehicleRiskKinds.NotCheckedWithoutTheNeedAt(needs));
+                VehicleRiskKinds.NotCheckedWithoutTheNeedAt(needs),
+                FlowAnalysisPending: holdsPaths);
         }
     }
 
-    public static Wire.VehiclePathsResult WithTheFlow(this Wire.VehiclePathsResult result, AnalysisDocument analysis)
+    public static Wire.VehiclePathsResult WithTheFlow(this Wire.VehiclePathsResult result, AnalysisDocument? analysis, string? error)
     {
         ArgumentNullException.ThrowIfNull(result);
-        ArgumentNullException.ThrowIfNull(analysis);
-        return WithFuelStops(
-            result,
-            [
-                .. result.FuelNeeds
-                    .Select(need => (Need: need, CouldBring: analysis.CouldBring.GetValueOrDefault(need.Stop.Station!)?.GetValueOrDefault(need.Fuel) ?? 0))
-                    .Where(stop => FuelNeeds.CantKeepUp(Rate.FromExactString(stop.Need.PerMinute), stop.CouldBring))
-                    .Select(stop => RiskOf(stop.Need, stop.CouldBring)),
-            ],
-            result.FuelNeedsNotKnownBecause);
+        return !result.HoldsVehiclePaths ? result
+            : analysis is not null ? WithFuelStops(result, CantKeepUp(result.FuelNeeds, analysis), result.FuelNeedsNotKnownBecause)
+            : error is not null ? WithFuelStops(result, [], VehicleRiskKinds.NotCheckedWithoutTheFlow(error))
+            : result;
     }
 
-    public static Wire.VehiclePathsResult WithoutTheFlow(this Wire.VehiclePathsResult result, string error)
-    {
-        ArgumentNullException.ThrowIfNull(result);
-        return WithFuelStops(result, [], VehicleRiskKinds.NotCheckedWithoutTheFlow(error));
-    }
+    private static IReadOnlyList<Wire.VehicleRiskResult> CantKeepUp(IReadOnlyList<Wire.FuelNeedResult> needs, AnalysisDocument analysis) =>
+    [
+        .. needs
+            .Select(need => (Need: need, CouldBring: analysis.CouldBring.GetValueOrDefault(need.Stop.Station!)?.GetValueOrDefault(need.Fuel) ?? 0))
+            .Where(stop => FuelNeeds.CantKeepUp(Rate.FromExactString(stop.Need.PerMinute), stop.CouldBring))
+            .Select(stop => RiskOf(stop.Need, stop.CouldBring)),
+    ];
 
     private static Wire.VehiclePathsResult WithFuelStops(
         Wire.VehiclePathsResult result, IReadOnlyList<Wire.VehicleRiskResult> cantKeepUp, string? notCheckedBecause)
     {
-        if (!result.HoldsVehiclePaths)
-        {
-            return result;
-        }
-
         RiskReportResult<Wire.VehicleRiskKind, Wire.VehicleRiskOrder, Wire.VehicleRiskResult> vehicleRisks =
             result.VehicleRisks.WithRisksOf(Wire.VehicleRiskKind.FuelStopCantKeepUp, cantKeepUp, notCheckedBecause, risk => risk.Kind);
-        return result with { Vehicles = PointingAt(vehicleRisks.Risks, result.Vehicles), VehicleRisks = vehicleRisks };
+        return result with { Vehicles = PointingAt(vehicleRisks.Risks, result.Vehicles), VehicleRisks = vehicleRisks, FlowAnalysisPending = false };
     }
 
     private static List<Wire.VehicleResult> PointingAt(IReadOnlyList<Wire.VehicleRiskResult> risks, IEnumerable<Wire.VehicleResult> vehicles)

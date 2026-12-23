@@ -16,7 +16,7 @@ public class FuelStopsTests
     private static readonly AnalysisDocument Analysis = AnalysisDocument.Compute(TruckTestWorld.Document.ToFlowNetwork());
 
     private static readonly VehiclePathsResult Result =
-        VehiclePathsResult.Compute(VehiclePathsDocument.From(TruckTestWorld.Document)).WithTheFlow(Analysis);
+        VehiclePathsResult.Compute(VehiclePathsDocument.From(TruckTestWorld.Document)).WithTheFlow(Analysis, error: null);
 
     [Theory]
     [InlineData("IO IN", 0.0620, 600)]

@@ -138,9 +138,16 @@ export function underOneRiskChoice<R extends Risk>(
 ): UnderOneRiskChoice<R> {
   const chosen = signal<string | null>(null);
   const chosenOne = computed(() => view.listed()?.find((one) => one.id === chosen()));
-  const picked = linkedSignal<Risks<R> | undefined, R | null>({
-    source: chosenOne,
-    computation: () => null,
+  const pickedFrom = computed(() => ({ snapshot: view.snapshot()?.id, holder: chosenOne() }));
+  const picked = linkedSignal<ReturnType<typeof pickedFrom>, R | null>({
+    source: pickedFrom,
+    computation: ({ snapshot, holder }, previous) =>
+      previous?.value &&
+      previous.source.snapshot === snapshot &&
+      previous.source.holder?.id === holder?.id &&
+      holder?.risks.includes(previous.value)
+        ? previous.value
+        : null,
   });
 
   const requested = signal<RiskUnderOne | null>(null);

@@ -49,6 +49,7 @@ const noVehicles: VehiclesResponse = {
   holdsVehiclePaths: true,
   vehicleRiskKinds: [],
   vehicleRisksNotCheckedBecause: null,
+  flowAnalysisPending: false,
   vehicles: [],
 };
 const noDesignRisks: VehiclePathDesignRisksResponse = {
@@ -290,6 +291,7 @@ const aFleet: VehiclesResponse = {
   holdsVehiclePaths: true,
   vehicleRiskKinds: [],
   vehicleRisksNotCheckedBecause: null,
+  flowAnalysisPending: false,
   vehicles: [
     vehicle('drives here', [['here'], ['far away']]),
     vehicle('drives past the edge', [['far away'], ['over the edge']]),
@@ -655,6 +657,7 @@ const vehicleKind = {
 const fleetAtRisk: VehiclesResponse = {
   holdsVehiclePaths: true,
   vehicleRisksNotCheckedBecause: null,
+  flowAnalysisPending: false,
   vehicleRiskKinds: [
     {
       ...vehicleKind,

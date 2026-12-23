@@ -127,7 +127,11 @@ const vehicle = (name: string, marks: Partial<VehicleResponse> = {}): VehicleRes
 const NotChecked =
   "The snapshot doesn't hold the vehicle paths: import the save again to check this.";
 
-const noVehicleRisks = { vehicleRiskKinds: [], vehicleRisksNotCheckedBecause: null };
+const noVehicleRisks = {
+  vehicleRiskKinds: [],
+  vehicleRisksNotCheckedBecause: null,
+  flowAnalysisPending: false,
+};
 
 const aFleet: VehiclesResponse = {
   ...noVehicleRisks,
@@ -144,6 +148,7 @@ const vehiclesNotRead: VehiclesResponse = {
   vehicles: [],
   vehicleRiskKinds: [],
   vehicleRisksNotCheckedBecause: NotChecked,
+  flowAnalysisPending: false,
 };
 
 const neverAnswered = new Promise<VehiclesResponse>(() => undefined);
@@ -157,7 +162,10 @@ const noDesignRisks: VehiclePathDesignRisksResponse = {
 function onAMap(
   paths: MapVehiclePath[] = aRoad,
   stations: MapTruckStation[] = itsStations,
-  vehicles: VehiclesResponse | Promise<VehiclesResponse> = neverAnswered,
+  vehicles:
+    | VehiclesResponse
+    | Promise<VehiclesResponse>
+    | (() => Promise<VehiclesResponse>) = neverAnswered,
   fitVisible: FitVisible = () => undefined,
   designRisks: VehiclePathDesignRisksResponse = noDesignRisks,
 ) {
@@ -166,7 +174,10 @@ function onAMap(
     [getVehiclePathDesignRisks, designRisks],
   ]);
   const api = {
-    invoke$Response: vi.fn(async (fn: unknown) => ({ status: 200, body: await answers.get(fn) })),
+    invoke$Response: vi.fn(async (fn: unknown) => {
+      const answer = answers.get(fn);
+      return { status: 200, body: await (typeof answer === 'function' ? answer() : answer) };
+    }),
   };
   TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
   const shapes = signal({ vehiclePaths: paths, truckStations: stations });
@@ -798,6 +809,7 @@ const atRisk: VehiclesResponse = {
     },
   ],
   vehicleRisksNotCheckedBecause: null,
+  flowAnalysisPending: false,
 };
 
 describe('vehiclesOnTheMap: the vehicle risks (BR-A30)', () => {
@@ -1020,6 +1032,88 @@ describe('vehiclesOnTheMap: the vehicle risks (BR-A30)', () => {
 
     expect(choice.riskFacts()).toBeNull();
     expect(drawn('path.picked-risk-place')).toHaveLength(0);
+  });
+});
+
+describe('vehiclesOnTheMap: while the flow analysis is still being worked out', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  const fuelStop = vehicleRisk({
+    kind: 'fuelStopCantKeepUp',
+    vehicles: ['id of cut off'],
+    stop: stop('Ore in'),
+  });
+  const pending: VehiclesResponse = { ...atRisk, flowAnalysisPending: true };
+  const analysed: VehiclesResponse = {
+    ...atRisk,
+    vehicles: [cutOff('cut off', [unreachable, incompatible, fuelStop])],
+  };
+
+  const waiting = async (...answers: (VehiclesResponse | Error)[]) => {
+    const ask = vi.fn(async () => {
+      const answer = structuredClone(answers.length > 1 ? answers.shift()! : answers[0]);
+      if (answer instanceof Error) throw answer;
+      return answer;
+    });
+    const fitVisible = vi.fn<FitVisible>();
+    const { onTheMap, openTab } = onAMap(aRoad, itsStations, ask, fitVisible);
+    openTab.set('vehicles');
+    const after = async (milliseconds: number) => {
+      await vi.advanceTimersByTimeAsync(milliseconds);
+      TestBed.tick();
+    };
+    await after(0);
+    return { choice: onTheMap.choice, ask, after, fitVisible };
+  };
+
+  it('asks again and shows the fuel stops once they are worked out, then asks no more', async () => {
+    const { choice, ask, after } = await waiting(pending, pending, analysed);
+    choice.chosen.set('id of cut off');
+    expect(choice.details()?.risks.map(({ risk }) => risk.kind)).not.toContain(
+      'fuelStopCantKeepUp',
+    );
+
+    await after(4000);
+    expect(choice.details()?.risks.map(({ risk }) => risk.kind)).toContain('fuelStopCantKeepUp');
+
+    await after(60_000);
+    expect(ask).toHaveBeenCalledTimes(3);
+  });
+
+  it('keeps the chosen vehicle and its picked risk, and leaves the map where it is', async () => {
+    const { choice, after, fitVisible } = await waiting(pending, analysed);
+    choice.chosen.set('id of cut off');
+    TestBed.tick();
+    choice.pickedRisk.set(choice.details()!.risks[1].risk);
+    TestBed.tick();
+    fitVisible.mockClear();
+
+    await after(2000);
+
+    expect(choice.details()?.risks).toHaveLength(3);
+    expect(choice.riskFacts()?.risk.kind).toBe('incompatibleStation');
+    expect(fitVisible).not.toHaveBeenCalled();
+  });
+
+  it('says why when asking again fails, and asks no more', async () => {
+    const { choice, ask, after } = await waiting(pending, new Error('The API is gone'));
+
+    await after(60_000);
+
+    expect(choice.listing()).toEqual(
+      expect.objectContaining({ state: 'failed', reason: 'The API is gone' }),
+    );
+    expect(ask).toHaveBeenCalledTimes(2);
+  });
+
+  it('asks no more when the page is left', async () => {
+    const { ask, after } = await waiting(pending);
+
+    TestBed.resetTestingModule();
+    await vi.advanceTimersByTimeAsync(60_000);
+
+    expect(ask).toHaveBeenCalledTimes(1);
   });
 });
 

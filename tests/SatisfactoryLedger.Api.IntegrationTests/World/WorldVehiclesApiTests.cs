@@ -88,7 +88,7 @@ public sealed class WorldVehiclesApiTests(LedgerApiFactory api) : IAsyncLifetime
         JsonNode wrong = Assert.Single(vehicles["vehicles"]!.AsArray(), vehicle => vehicle!["name"]!.GetValue<string>() == "E1 Wrong")!;
         Assert.Equal((2, "notEnoughStations"), (wrong["riskCount"]!.GetValue<int>(), wrong["risks"]![0]!["kind"]!.GetValue<string>()));
         VehiclePathsResult onRequest = VehiclePathsResult.Compute(VehiclePathsDocument.From(await DocumentOfAsync(snapshot.Id)))
-            .WithTheFlow(await FlowOfAsync(snapshot.Id));
+            .WithTheFlow(await FlowOfAsync(snapshot.Id), error: null);
         var json = api.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<Microsoft.AspNetCore.Http.Json.JsonOptions>>().Value.SerializerOptions;
         Assert.True(JsonNode.DeepEquals(System.Text.Json.JsonSerializer.SerializeToNode(VehiclesResponse.From(onRequest), json), vehicles));
     }
@@ -134,6 +134,7 @@ public sealed class WorldVehiclesApiTests(LedgerApiFactory api) : IAsyncLifetime
         JsonNode vehicles = await _client.GetWorkedOutAsync($"/api/v1/world/snapshots/{snapshot.Id}/vehicles");
 
         Assert.Equal(because, FuelStops(vehicles)["notCheckedBecause"]!.GetValue<string>());
+        Assert.Equal(error is null, vehicles["flowAnalysisPending"]!.GetValue<bool>());
         JsonNode notEnough = Assert.Single(vehicles["vehicleRiskKinds"]!.AsArray(), kind => kind!["kind"]!.GetValue<string>() == "notEnoughStations")!;
         Assert.Null(notEnough["notCheckedBecause"]);
         Assert.True(notEnough["count"]!.GetValue<int>() > 0);

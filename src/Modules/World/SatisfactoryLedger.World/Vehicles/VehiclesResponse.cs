@@ -8,7 +8,8 @@ internal sealed record VehiclesResponse(
     bool HoldsVehiclePaths,
     IReadOnlyList<VehicleResponse> Vehicles,
     IReadOnlyList<RiskKindResponse<VehicleRiskKind, VehicleRiskOrder>> VehicleRiskKinds,
-    string? VehicleRisksNotCheckedBecause)
+    string? VehicleRisksNotCheckedBecause,
+    bool FlowAnalysisPending)
 {
     private const int RateDecimals = 4;
 
@@ -19,7 +20,8 @@ internal sealed record VehiclesResponse(
             result.HoldsVehiclePaths,
             [.. result.Vehicles.Select(vehicle => VehicleOf(vehicle, result.VehicleRisks.Risks))],
             [.. result.VehicleRisks.Kinds.Select(kind => kind.ToResponse())],
-            result.VehicleRisks.NotCheckedBecause);
+            result.VehicleRisks.NotCheckedBecause,
+            result.FlowAnalysisPending);
     }
 
     private static VehicleResponse VehicleOf(VehicleResult vehicle, IReadOnlyList<VehicleRiskResult> risks) => new(

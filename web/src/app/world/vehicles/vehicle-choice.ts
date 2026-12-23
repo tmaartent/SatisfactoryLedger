@@ -1,14 +1,13 @@
-import { computed, inject, resource, Signal, WritableSignal } from '@angular/core';
+import { computed, Signal, WritableSignal } from '@angular/core';
 
-import { Api } from '../../api/api';
-import { getVehicles } from '../../api/fn/world/get-vehicles';
 import { MapTruckStation } from '../../api/models/map-truck-station';
 import { VehicleResponse } from '../../api/models/vehicle-response';
 import { VehicleRiskResponse } from '../../api/models/vehicle-risk-response';
 import { loaded } from '../../shared/loaded';
-import { problemMessage, whenAnalysed } from '../../shared/problem';
+import { problemMessage } from '../../shared/problem';
 import { linkTo, SeeIn3dLink } from '../area/see-in-3d';
 import { UnderOneRiskChoice, underOneRiskChoice } from '../risks/risk-choice';
+import { fleetOf } from './fleet';
 import { stopNames } from './stop-name';
 import { VehicleDetails, vehicleDetails } from './vehicle-details';
 import { VehicleListing, vehicleListing } from './vehicle-listing';
@@ -37,12 +36,7 @@ export interface VehicleChoiceOf {
 
 export function vehicleChoice(of: VehicleChoiceOf): VehicleChoice {
   const { listed = () => true } = of;
-  const api = inject(Api);
-  const answer = resource({
-    params: of.snapshot,
-    loader: ({ params, abortSignal }) =>
-      whenAnalysed(() => api.invoke$Response(getVehicles, params), abortSignal),
-  });
+  const answer = fleetOf(of.snapshot);
   const listing = computed(() => {
     const error = answer.error();
     return vehicleListing(loaded(answer), error ? problemMessage(error) : null, listed);

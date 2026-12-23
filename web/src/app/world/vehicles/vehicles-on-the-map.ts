@@ -45,8 +45,9 @@ export function vehiclesOnTheMap(
     });
   const drawRisks = () =>
     layer.drawRisks(showsDesign() ? design.shown() : [], (risk) => design.picked.set(risk));
+  const vehicleRisk = computed(() => riskOfTheVehicle()?.risk);
   const highlight = () => {
-    const risk = riskOfTheVehicle()?.risk;
+    const risk = vehicleRisk();
     const place = showsDesign() ? design.picked() : risk && { paths: [], position: risk.position };
     const bounds = layer.highlight(paths(), place ?? null);
     if (bounds) fitVisible(bounds, 48, 1);
@@ -54,8 +55,10 @@ export function vehiclesOnTheMap(
   effect(draw);
   effect(drawRisks);
   effect(highlight);
+  const routedVehicle = computed(() => choice.route() && choice.chosen());
   effect(() => {
-    const bounds = layer.routeBounds(untracked(paths), choice.route());
+    if (!routedVehicle()) return;
+    const bounds = layer.routeBounds(untracked(paths), untracked(choice.route));
     if (bounds) fitVisible(bounds, 48, 1);
   });
 

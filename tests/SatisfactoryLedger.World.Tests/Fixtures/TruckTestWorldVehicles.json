@@ -1,5 +1,5 @@
 {
-  "version": 6,
+  "version": 7,
   "holdsVehiclePaths": true,
   "vehicles": [
     {
@@ -1978,5 +1978,6 @@
       ]
     }
   ],
-  "fuelNeedsNotKnownBecause": "Not checked at B1 WRONG IN LOOP 1, B1 WRONG IN LOOP 2, B1 WRONG OUT LOOP 1, B1 WRONG OUT LOOP 2, b2 in, a truck station without a name: a vehicle that stops there hasn\u0027t docked twice at any of its stops yet, so its round trip isn\u0027t known. Not checked at E2 Wrong In: a vehicle that stops there has a leg that can\u0027t be predicted."
+  "fuelNeedsNotKnownBecause": "Not checked at B1 WRONG IN LOOP 1, B1 WRONG IN LOOP 2, B1 WRONG OUT LOOP 1, B1 WRONG OUT LOOP 2, b2 in, a truck station without a name: a vehicle that stops there hasn\u0027t docked twice at any of its stops yet, so its round trip isn\u0027t known. Not checked at E2 Wrong In: a vehicle that stops there has a leg that can\u0027t be predicted.",
+  "flowAnalysisPending": true
 }

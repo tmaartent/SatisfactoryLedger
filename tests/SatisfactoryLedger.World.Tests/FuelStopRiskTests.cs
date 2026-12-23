@@ -34,7 +34,7 @@ public class FuelStopRiskTests
     [Fact]
     public void A_fuel_stop_whose_vehicles_need_more_than_its_belts_could_bring_cant_keep_up()
     {
-        VehiclesResponse answer = VehiclesResponse.From(Stored.WithTheFlow(Bringing(toTheMine: 14).Build()));
+        VehiclesResponse answer = VehiclesResponse.From(Stored.WithTheFlow(Bringing(toTheMine: 14).Build(), error: null));
 
         VehicleRiskResponse risk = Assert.Single(answer.Vehicles.Single(vehicle => vehicle.Id == Fast).Risks);
         Assert.Equal((Kind.FuelStopCantKeepUp, Mine, Mine), (risk.Kind, risk.SitsAt, risk.Stop?.Station));
@@ -47,7 +47,7 @@ public class FuelStopRiskTests
     [Fact]
     public void A_fuel_stop_whose_belts_could_bring_just_what_is_needed_keeps_up()
     {
-        VehiclePathsResult result = Stored.WithTheFlow(Bringing(toTheMine: 15).Build());
+        VehiclePathsResult result = Stored.WithTheFlow(Bringing(toTheMine: 15).Build(), error: null);
 
         Assert.Equal((0, null), (FuelStops(result).Count, FuelStops(result).NotCheckedBecause));
     }
@@ -55,7 +55,7 @@ public class FuelStopRiskTests
     [Fact]
     public void A_fuel_stop_without_a_fuel_belt_gets_nothing()
     {
-        VehiclePathsResult result = Stored.WithTheFlow(new TestAnalysis().CouldBring(Smelter, Coal, 60).Build());
+        VehiclePathsResult result = Stored.WithTheFlow(new TestAnalysis().CouldBring(Smelter, Coal, 60).Build(), error: null);
 
         Assert.Equal(0, Assert.Single(result.VehicleRisks.Risks, risk => risk.Kind == Kind.FuelStopCantKeepUp).FuelStop?.CouldBringPerMinute);
     }
@@ -63,7 +63,7 @@ public class FuelStopRiskTests
     [Fact]
     public void The_fuel_stops_come_in_the_order_of_their_kind_among_the_other_risks()
     {
-        VehiclePathsResult result = Stored.WithTheFlow(Bringing(toTheMine: 14).Build());
+        VehiclePathsResult result = Stored.WithTheFlow(Bringing(toTheMine: 14).Build(), error: null);
 
         Assert.Equal([Kind.NotEnoughStations, Kind.NoFuelOnTheRoute, Kind.FuelStopCantKeepUp], result.VehicleRisks.Risks.Select(risk => risk.Kind));
         Assert.Equal(1, FuelStops(result).Count);
@@ -74,6 +74,7 @@ public class FuelStopRiskTests
     [Fact]
     public void Until_the_flow_analysis_is_ready_only_the_fuel_stops_are_not_checked()
     {
+        Assert.Same(Stored, Stored.WithTheFlow(analysis: null, error: null));
         Assert.Equal("Not checked: the flow analysis is still being worked out.", FuelStops(Stored).NotCheckedBecause);
         Assert.All(Stored.VehicleRisks.Kinds, kind => Assert.Equal(kind.Kind == Kind.FuelStopCantKeepUp, kind.NotCheckedBecause is not null));
         Assert.Equal([Kind.NotEnoughStations, Kind.NoFuelOnTheRoute], Stored.VehicleRisks.Risks.Select(risk => risk.Kind));
@@ -82,10 +83,18 @@ public class FuelStopRiskTests
     [Fact]
     public void When_the_flow_analysis_failed_the_fuel_stops_say_why_and_the_other_risks_stay()
     {
-        VehiclePathsResult result = Stored.WithoutTheFlow("The solver gave up.");
+        VehiclePathsResult result = Stored.WithTheFlow(analysis: null, error: "The solver gave up.");
 
         Assert.Equal("Not checked: the flow analysis failed. The solver gave up.", FuelStops(result).NotCheckedBecause);
         Assert.Equal(Stored.VehicleRisks.Risks.Select(risk => risk.Kind), result.VehicleRisks.Risks.Select(risk => risk.Kind));
+    }
+
+    [Fact]
+    public void The_answer_is_not_complete_until_the_flow_analysis_is_ready_or_failed()
+    {
+        Assert.True(VehiclesResponse.From(Stored.WithTheFlow(analysis: null, error: null)).FlowAnalysisPending);
+        Assert.False(VehiclesResponse.From(Stored.WithTheFlow(Bringing(toTheMine: 14).Build(), error: null)).FlowAnalysisPending);
+        Assert.False(VehiclesResponse.From(Stored.WithTheFlow(analysis: null, error: "The solver gave up.")).FlowAnalysisPending);
     }
 
     [Theory]
@@ -104,7 +113,7 @@ public class FuelStopRiskTests
             },
         }).ToJson());
 
-        VehiclePathsResult result = VehiclePathsResult.Compute(VehiclePathsDocument.From(older)).WithTheFlow(Bringing(toTheMine: 0).Build());
+        VehiclePathsResult result = VehiclePathsResult.Compute(VehiclePathsDocument.From(older)).WithTheFlow(Bringing(toTheMine: 0).Build(), error: null);
 
         Assert.Equal((0, because), (FuelStops(result).Count, FuelStops(result).NotCheckedBecause));
     }
@@ -114,7 +123,8 @@ public class FuelStopRiskTests
     {
         VehiclePathsResult withoutPaths = VehiclePathsResult.Compute(VehiclePathsDocument.From(World() with { VehiclePaths = null }));
 
-        Assert.Same(withoutPaths, withoutPaths.WithTheFlow(Bringing(toTheMine: 0).Build()));
+        Assert.False(withoutPaths.FlowAnalysisPending);
+        Assert.Same(withoutPaths, withoutPaths.WithTheFlow(Bringing(toTheMine: 0).Build(), error: null));
     }
 
     private static SnapshotDocument World()
