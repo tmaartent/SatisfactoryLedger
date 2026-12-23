@@ -41678,6 +41678,16 @@
             "notCheckedBecause": null
           },
           {
+            "kind": "fuelStopCantKeepUp",
+            "title": "Fuel stop can't keep up",
+            "summary": "The vehicles that refuel at this truck station need more fuel a minute than its belts could bring, so its fuel slot runs empty and in the end they do too. A vehicle's need is split evenly over the stops that can refuel it.",
+            "source": "Truck Test World, F1: 5 MJ for each metre of a route's virtual length",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+            "order": "stopsLaterOrCanLock",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
             "kind": "waitCycleAtIntersections",
             "title": "Wait cycle at intersections",
             "summary": "\"Vehicle has spent too long waiting for a junction\": vehicles stand at stops that lie in an intersection, and each needs the intersection the next one stands in, back to the first. Once they all stand there, none can leave.",
@@ -41698,7 +41708,8 @@
             "notCheckedBecause": null
           }
         ],
-        "vehicleRisksNotCheckedBecause": null
+        "vehicleRisksNotCheckedBecause": null,
+        "flowAnalysisPending": false
       }
     },
     "GET /api/v1/world/snapshots/01a2a316-0fc4-7c0c-9f7e-f6e6e66756f7": {
@@ -47972,6 +47983,16 @@
             "notCheckedBecause": null
           },
           {
+            "kind": "fuelStopCantKeepUp",
+            "title": "Fuel stop can't keep up",
+            "summary": "The vehicles that refuel at this truck station need more fuel a minute than its belts could bring, so its fuel slot runs empty and in the end they do too. A vehicle's need is split evenly over the stops that can refuel it.",
+            "source": "Truck Test World, F1: 5 MJ for each metre of a route's virtual length",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+            "order": "stopsLaterOrCanLock",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
             "kind": "waitCycleAtIntersections",
             "title": "Wait cycle at intersections",
             "summary": "\"Vehicle has spent too long waiting for a junction\": vehicles stand at stops that lie in an intersection, and each needs the intersection the next one stands in, back to the first. Once they all stand there, none can leave.",
@@ -47992,7 +48013,8 @@
             "notCheckedBecause": null
           }
         ],
-        "vehicleRisksNotCheckedBecause": null
+        "vehicleRisksNotCheckedBecause": null,
+        "flowAnalysisPending": false
       }
     },
     "GET /api/v1/world/snapshots/01a2a316-1349-73c2-9e71-e115c7d24a40": {
@@ -116973,6 +116995,16 @@
             "notCheckedBecause": null
           },
           {
+            "kind": "fuelStopCantKeepUp",
+            "title": "Fuel stop can't keep up",
+            "summary": "The vehicles that refuel at this truck station need more fuel a minute than its belts could bring, so its fuel slot runs empty and in the end they do too. A vehicle's need is split evenly over the stops that can refuel it.",
+            "source": "Truck Test World, F1: 5 MJ for each metre of a route's virtual length",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+            "order": "stopsLaterOrCanLock",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
             "kind": "waitCycleAtIntersections",
             "title": "Wait cycle at intersections",
             "summary": "\"Vehicle has spent too long waiting for a junction\": vehicles stand at stops that lie in an intersection, and each needs the intersection the next one stands in, back to the first. Once they all stand there, none can leave.",
@@ -116993,7 +117025,8 @@
             "notCheckedBecause": null
           }
         ],
-        "vehicleRisksNotCheckedBecause": null
+        "vehicleRisksNotCheckedBecause": null,
+        "flowAnalysisPending": false
       }
     },
     "GET /api/v1/world/snapshots/01a2a316-16a5-79f1-848e-aa02329e8a7c": {
@@ -179888,7 +179921,8 @@
                 "fluidStation": null,
                 "waits": [],
                 "docking": [],
-                "heldUp": []
+                "heldUp": [],
+                "fuelStop": null
               },
               {
                 "kind": "incompatibleStation",
@@ -179908,7 +179942,8 @@
                 "fluidStation": false,
                 "waits": [],
                 "docking": [],
-                "heldUp": []
+                "heldUp": [],
+                "fuelStop": null
               },
               {
                 "kind": "incompatibleStation",
@@ -179928,7 +179963,8 @@
                 "fluidStation": false,
                 "waits": [],
                 "docking": [],
-                "heldUp": []
+                "heldUp": [],
+                "fuelStop": null
               }
             ],
             "riskCount": 3
@@ -180060,7 +180096,8 @@
                   }
                 ],
                 "docking": [],
-                "heldUp": []
+                "heldUp": [],
+                "fuelStop": null
               }
             ],
             "riskCount": 1
@@ -180371,7 +180408,8 @@
                 "fluidStation": null,
                 "waits": [],
                 "docking": [],
-                "heldUp": []
+                "heldUp": [],
+                "fuelStop": null
               }
             ],
             "riskCount": 1
@@ -180431,7 +180469,8 @@
                 "fluidStation": null,
                 "waits": [],
                 "docking": [],
-                "heldUp": []
+                "heldUp": [],
+                "fuelStop": null
               }
             ],
             "riskCount": 1
@@ -180700,7 +180739,8 @@
                   }
                 ],
                 "docking": [],
-                "heldUp": []
+                "heldUp": [],
+                "fuelStop": null
               }
             ],
             "riskCount": 1
@@ -180771,7 +180811,8 @@
                 "fluidStation": null,
                 "waits": [],
                 "docking": [],
-                "heldUp": []
+                "heldUp": [],
+                "fuelStop": null
               },
               {
                 "kind": "stationOnThroughPath",
@@ -180794,7 +180835,8 @@
                 "fluidStation": null,
                 "waits": [],
                 "docking": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147081835"],
-                "heldUp": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147088923"]
+                "heldUp": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147088923"],
+                "fuelStop": null
               }
             ],
             "riskCount": 2
@@ -180883,7 +180925,8 @@
                 "fluidStation": null,
                 "waits": [],
                 "docking": [],
-                "heldUp": []
+                "heldUp": [],
+                "fuelStop": null
               },
               {
                 "kind": "noFuelOnTheRoute",
@@ -180909,7 +180952,8 @@
                 "fluidStation": null,
                 "waits": [],
                 "docking": [],
-                "heldUp": []
+                "heldUp": [],
+                "fuelStop": null
               }
             ],
             "riskCount": 2
@@ -181162,7 +181206,8 @@
                 "fluidStation": null,
                 "waits": [],
                 "docking": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147081835"],
-                "heldUp": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147088923"]
+                "heldUp": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147088923"],
+                "fuelStop": null
               }
             ],
             "riskCount": 1
@@ -181249,7 +181294,8 @@
                 "fluidStation": null,
                 "waits": [],
                 "docking": [],
-                "heldUp": []
+                "heldUp": [],
+                "fuelStop": null
               }
             ],
             "riskCount": 1
@@ -181383,6 +181429,16 @@
             "notCheckedBecause": null
           },
           {
+            "kind": "fuelStopCantKeepUp",
+            "title": "Fuel stop can't keep up",
+            "summary": "The vehicles that refuel at this truck station need more fuel a minute than its belts could bring, so its fuel slot runs empty and in the end they do too. A vehicle's need is split evenly over the stops that can refuel it.",
+            "source": "Truck Test World, F1: 5 MJ for each metre of a route's virtual length",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/383",
+            "order": "stopsLaterOrCanLock",
+            "count": 0,
+            "notCheckedBecause": "Not checked at B1 WRONG IN LOOP 1, B1 WRONG IN LOOP 2, B1 WRONG OUT LOOP 1, B1 WRONG OUT LOOP 2, b2 in, a truck station without a name: a vehicle that stops there hasn't docked twice at any of its stops yet, so its round trip isn't known. Not checked at E2 Wrong In: a vehicle that stops there has a leg that can't be predicted."
+          },
+          {
             "kind": "waitCycleAtIntersections",
             "title": "Wait cycle at intersections",
             "summary": "\"Vehicle has spent too long waiting for a junction\": vehicles stand at stops that lie in an intersection, and each needs the intersection the next one stands in, back to the first. Once they all stand there, none can leave.",
@@ -181403,7 +181459,8 @@
             "notCheckedBecause": null
           }
         ],
-        "vehicleRisksNotCheckedBecause": null
+        "vehicleRisksNotCheckedBecause": null,
+        "flowAnalysisPending": false
       }
     }
   }

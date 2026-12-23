@@ -26,4 +26,17 @@ internal static class RiskReports
                     kind.NotCheckedBecause)),
             ],
             [.. report.Risks.Select(riskOf)]);
+
+    public static RiskReportResult<TKind, TOrder, TRisk> WithRisksOf<TKind, TOrder, TRisk>(
+        this RiskReportResult<TKind, TOrder, TRisk> report, TKind added, IReadOnlyList<TRisk> found, string? notCheckedBecause, Func<TRisk, TKind> kindOf)
+        where TKind : struct, Enum
+        where TOrder : struct, Enum
+    {
+        Dictionary<TKind, int> rank = report.Kinds.Select((kind, place) => (kind.Kind, Place: place)).ToDictionary(kind => kind.Kind, kind => kind.Place);
+        return report with
+        {
+            Kinds = [.. report.Kinds.Select(kind => kind.Kind.Equals(added) ? kind with { Count = found.Count, NotCheckedBecause = notCheckedBecause } : kind)],
+            Risks = [.. report.Risks.Concat(found).OrderBy(risk => rank[kindOf(risk)])],
+        };
+    }
 }

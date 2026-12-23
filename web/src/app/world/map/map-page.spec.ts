@@ -9,6 +9,7 @@ import { getArrangements } from '../../api/fn/world/get-arrangements';
 import { getDesignRisks } from '../../api/fn/world/get-design-risks';
 import { getRailDesignRisks } from '../../api/fn/world/get-rail-design-risks';
 import { getRails } from '../../api/fn/world/get-rails';
+import { getVehiclePathDesignRisks } from '../../api/fn/world/get-vehicle-path-design-risks';
 import { getVehicles } from '../../api/fn/world/get-vehicles';
 import { getResourceNodes } from '../../api/fn/catalog/get-resource-nodes';
 import { getSnapshot } from '../../api/fn/world/get-snapshot';
@@ -425,6 +426,7 @@ async function render(
     [getRails, rails],
     [getRailDesignRisks, railDesignRisks],
     [getVehicles, { holdsVehiclePaths: true, vehicles: [], vehicleRiskKinds: [] }],
+    [getVehiclePathDesignRisks, { risks: [], kinds: [], notCheckedBecause: null }],
   ]);
   const api = {
     invoke: vi.fn((fn: unknown) =>

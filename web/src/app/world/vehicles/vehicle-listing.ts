@@ -1,6 +1,7 @@
 import { VehicleResponse } from '../../api/models/vehicle-response';
 import { VehiclesResponse } from '../../api/models/vehicles-response';
 import { routeColours } from '../route-colours';
+import { RiskKind } from '../risks/risk-kind';
 import { vehicleName, vehicleTypeNames } from './vehicle-path-facts';
 
 export interface ListedVehicle {
@@ -12,11 +13,6 @@ export interface ListedVehicle {
   readonly riskCount: number;
 }
 
-export interface KindNotChecked {
-  readonly title: string;
-  readonly reason: string;
-}
-
 export type VehicleListing =
   | { readonly state: 'pending' }
   | { readonly state: 'failed'; readonly reason: string }
@@ -24,13 +20,13 @@ export type VehicleListing =
   | {
       readonly state: 'ready';
       readonly vehicles: readonly ListedVehicle[];
-      readonly kindsNotChecked: readonly KindNotChecked[];
+      readonly riskKinds: readonly RiskKind[];
     };
 
 export function vehicleListing(
   answer: VehiclesResponse | undefined,
   failed: string | null,
-  listed: (vehicle: VehicleResponse) => boolean = () => true,
+  listed: (vehicle: VehicleResponse) => boolean,
 ): VehicleListing {
   if (failed !== null) return { state: 'failed', reason: failed };
   if (!answer) return { state: 'pending' };
@@ -47,8 +43,6 @@ export function vehicleListing(
       error: vehicle.error,
       riskCount: vehicle.riskCount,
     })),
-    kindsNotChecked: answer.vehicleRiskKinds.flatMap(({ title, notCheckedBecause: reason }) =>
-      reason === null ? [] : [{ title, reason }],
-    ),
+    riskKinds: answer.vehicleRiskKinds,
   };
 }

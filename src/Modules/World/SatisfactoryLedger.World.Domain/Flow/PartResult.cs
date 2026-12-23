@@ -9,4 +9,8 @@ internal sealed record PartResult(
     List<UnusedSupply> Unused,
     List<UnknownSupply> Unknown,
     bool Settled,
-    int Sweeps);
+    int Sweeps)
+{
+    public IReadOnlyDictionary<BuildableId, CouldBring> CouldBring { get; init; } =
+        new Dictionary<BuildableId, CouldBring>();
+}

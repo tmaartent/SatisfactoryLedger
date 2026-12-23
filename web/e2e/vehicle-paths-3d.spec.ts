@@ -3,13 +3,15 @@ import { Page } from '@playwright/test';
 import { trucks } from './api';
 import recorded from './fixtures/api.json' with { type: 'json' };
 import { evidence, expect, phone, tabLiesOverPage, test, whole } from './test';
-import { lit } from './scene';
+import { expectInTheMiddleOfTheSeenPart, lit, pointAtTheLitRisk } from './scene';
 
 const areaAroundB2sCrossingsAndTheHalfBuiltNetwork = `/snapshots/${trucks}/area?x0=228000&y0=-178000&x1=246000&y1=-158000`;
 
 const areaAroundAStationWhereNoVehicleRefuels = `/snapshots/${trucks}/area?x0=237000&y0=-161500&x1=240700&y1=-158000`;
 
 const mapAnswer = `GET /api/v1/world/snapshots/${trucks}/map`;
+
+const vehiclesAnswer = `GET /api/v1/world/snapshots/${trucks}/vehicles`;
 
 const answers: Record<string, { body: unknown }> = recorded.answers;
 
@@ -29,6 +31,8 @@ const litLegacyPath = [155, 122, 214];
 const litUnusedPath = [45, 94, 139];
 
 const litPickedPath = [255, 255, 255];
+
+const litPickedRisk = [255, 235, 59];
 
 const litTruckStation = [180, 74, 197];
 
@@ -136,7 +140,156 @@ test.describe('the vehicle paths in the 3D view of an area', () => {
     await expect(stationInfo).toContainText(/Held at the save: /);
     await evidence(page, 'truck-station-in-3d-info', stationInfo);
   });
+
+  test("See in 3D on the map opens the area around the chosen vehicle path design risk, also on an unused network, with it chosen in the Path design tab that lists the area's risks only, lit and framed, its card shown by hover or tap, also once the link is reloaded", async ({
+    page,
+  }) => {
+    const deadEnd = 'Path node at 2,378, -1,556: paths only leave';
+    const risks = recordedPathDesignRisks();
+    risks.risks.find((risk) => risk.way === 'onlyLeave')!.unused = true;
+    await page.route(`**${pathDesignRisksPath}`, (route) => route.fulfill({ json: risks }));
+    const tabButton = page.locator('app-sidebar nav.rail button[aria-label="Path design"]');
+    const tab = page.locator('app-sidebar section.path-design');
+    const chosen = tab.getByRole('region', { name: 'Chosen vehicle path design risk' });
+    const seeIn3d = tab.getByRole('link', { name: 'See in 3D' });
+
+    await page.goto(`/snapshots/${trucks}/map`);
+    await whole(page);
+    await tabButton.click();
+    await expect(tab.locator('summary')).toHaveText([/Station off the paths/, /Dead end/]);
+    await expect(seeIn3d).toHaveCount(0);
+    await tab.getByRole('checkbox', { name: /^Unused vehicle path networks too/ }).check();
+    await tab.locator('summary strong', { hasText: 'Dead end' }).click();
+    await tab.getByRole('button', { name: deadEnd }).click();
+    await seeIn3d.click();
+    await expect(page).toHaveURL(
+      /\/area\?x0=\d+&y0=-\d+&x1=\d+&y1=-\d+&pathDesign=deadEnd&at=Persistent_Level/,
+    );
+
+    const expectChosenAndLit = async () => {
+      await whole(page);
+      await expect.poll(async () => (await lit(page, litPickedRisk)).count).toBeGreaterThan(300);
+      if (tabLiesOverPage(page)) await tabButton.click();
+      await expect(chosen.getByRole('heading', { name: 'Dead end' })).toBeVisible();
+      await expect(chosen).toContainText('Stops vehicles');
+      await expect(chosen).toContainText(deadEnd);
+      await expect(tab.locator('summary')).toHaveText([
+        /Station off the paths\s*· 0/,
+        /Dead end\s*· 1/,
+      ]);
+    };
+    await expectChosenAndLit();
+    if (phone(page)) await expectInTheMiddleOfTheSeenPart(page, litPickedRisk);
+    await evidence(page, 'path-design-risk-in-3d', page.locator('.stage'), chosen);
+
+    await page.reload();
+    await expectChosenAndLit();
+
+    if (tabLiesOverPage(page)) {
+      await tabButton.click();
+      await expect(tab).toBeHidden();
+    }
+    await pointAtTheLitRisk(page, litPickedRisk, async (card) => {
+      await expect(card).toContainText('Stops vehicles');
+      await expect(card).toContainText('Dead end');
+      await expect(card).toContainText(deadEnd);
+      await evidence(page, 'path-design-card-in-3d', card);
+    });
+  });
+
+  test('says in the Vehicles tab why a kind of vehicle risk was not checked, or not in full', async ({
+    page,
+  }) => {
+    const pending = 'Not checked: the flow analysis is still being worked out.';
+    const fleet: { vehicleRiskKinds: { kind: string; notCheckedBecause: string | null }[] } =
+      JSON.parse(JSON.stringify(answers[vehiclesAnswer].body));
+    for (const kind of fleet.vehicleRiskKinds)
+      kind.notCheckedBecause = kind.kind === 'fuelStopCantKeepUp' ? pending : null;
+    await page.route(`**/api/v1/world/snapshots/${trucks}/vehicles`, (route) =>
+      route.fulfill({ json: fleet }),
+    );
+
+    await page.goto(areaAroundB2sCrossingsAndTheHalfBuiltNetwork);
+    await whole(page);
+    await page.locator('app-sidebar nav.rail button[aria-label="Vehicles"]').click();
+
+    await expect(page.locator('app-sidebar section.vehicles app-kinds-not-checked p')).toHaveText([
+      `Fuel stop can't keep up · ${pending}`,
+    ]);
+  });
+
+  test('See in 3D on the map opens the area around the chosen vehicle risk, with its vehicle and the risk chosen in the Vehicles tab, lit and framed, the route of each vehicle it concerns in its own colour, its card shown by hover or tap, also once the link is reloaded', async ({
+    page,
+  }) => {
+    const tabButton = page.locator('app-sidebar nav.rail button[aria-label="Vehicles"]');
+    const tab = page.locator('app-sidebar section.vehicles');
+    const vehicle = tab.locator('button.vehicle', { hasText: 'B1 WRONG LOOP 2' });
+    const chosen = tab.getByRole('region', { name: 'Chosen vehicle risk' });
+    const seeIn3d = tab.getByRole('link', { name: 'See in 3D' });
+
+    await page.goto(`/snapshots/${trucks}/map`);
+    await whole(page);
+    await tabButton.click();
+    await vehicle.click();
+    await expect(seeIn3d).toHaveCount(0);
+    await tab.locator('ol.risks button.place').click();
+    await expect(seeIn3d).toBeVisible();
+    await seeIn3d.scrollIntoViewIfNeeded();
+    await evidence(page, 'vehicle-risk-see-in-3d', seeIn3d, tab.locator('ol.risks'));
+    await seeIn3d.click();
+    await expect(page).toHaveURL(
+      /\/area\?x0=\d+&y0=-\d+&x1=\d+&y1=-\d+&vehicleRisk=waitCycleAtIntersections&at=.+&vehicle=/,
+    );
+
+    const expectChosenAndLit = async () => {
+      await whole(page);
+      await expect.poll(async () => (await lit(page, litPickedRisk)).count).toBeGreaterThan(100);
+      if (tabLiesOverPage(page)) await tabButton.click();
+      await expect(vehicle).toHaveAttribute('aria-expanded', 'true');
+      await expect(
+        chosen.getByRole('heading', { name: 'Wait cycle at intersections' }),
+      ).toBeVisible();
+      await expect(chosen.getByRole('list', { name: 'Vehicles it concerns' })).toContainText(
+        'B1 WRONG LOOP 2',
+      );
+    };
+    await expectChosenAndLit();
+    if (phone(page)) await expectInTheMiddleOfTheSeenPart(page, litPickedRisk);
+    const colours = await chosen
+      .locator('ul .swatch')
+      .evaluateAll((swatches) =>
+        swatches.map((swatch) =>
+          getComputedStyle(swatch).backgroundColor.match(/\d+/g)!.map(Number),
+        ),
+      );
+    expect(colours).toHaveLength(2);
+    if (!tabLiesOverPage(page))
+      for (const colour of colours)
+        await expect
+          .poll(async () => (await lit(page, colour, masks(page))).count)
+          .toBeGreaterThan(100);
+    await evidence(page, 'vehicle-risk-in-3d', page.locator('.stage'), chosen);
+
+    await page.reload();
+    await expectChosenAndLit();
+
+    if (tabLiesOverPage(page)) {
+      await tabButton.click();
+      await expect(tab).toBeHidden();
+    }
+    await pointAtTheLitRisk(page, litPickedRisk, async (card) => {
+      await expect(card).toContainText('Stops the vehicle later, or can lock');
+      await expect(card).toContainText('Wait cycle at intersections');
+      await expect(card).toContainText('B1 WRONG LOOP 2');
+      await evidence(page, 'vehicle-risk-card-in-3d', card);
+    });
+  });
 });
+
+const pathDesignRisksPath = `/api/v1/world/snapshots/${trucks}/vehicle-path-design-risks`;
+
+const recordedPathDesignRisks = (): { risks: { unused: boolean; way: string | null }[] } =>
+  JSON.parse(JSON.stringify(answers[`GET ${pathDesignRisksPath}`].body));
 
 interface RecordedVehicle {
   name: string;
@@ -144,8 +297,7 @@ interface RecordedVehicle {
 }
 
 const recordedFleet = (): RecordedVehicle[] =>
-  JSON.parse(JSON.stringify(answers[`GET /api/v1/world/snapshots/${trucks}/vehicles`].body))
-    .vehicles;
+  JSON.parse(JSON.stringify(answers[vehiclesAnswer].body)).vehicles;
 
 function vehiclesPassingThroughTheArea(): RecordedVehicle[] {
   const inArea = new Set(

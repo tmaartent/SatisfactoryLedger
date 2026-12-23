@@ -1,9 +1,12 @@
 import { VehicleResponse } from '../../api/models/vehicle-response';
 import { VehicleRiskOrder } from '../../api/models/vehicle-risk-order';
 import { VehicleRiskResponse } from '../../api/models/vehicle-risk-response';
+import { FuelStopResponse } from '../../api/models/fuel-stop-response';
 import { VehiclesResponse } from '../../api/models/vehicles-response';
+import { perMinute } from '../../shared/display';
 import { numberText } from '../risk-number';
 import { place } from '../risks/place';
+import { ConcernedList } from '../risks/risk-details';
 import { kindOf } from '../risks/risk-kind';
 import { onNoPath } from './path-design';
 import { StopName } from './stop-name';
@@ -17,7 +20,8 @@ export interface VehicleRiskFacts {
   readonly about: string | null;
   readonly place: string;
   readonly numbers: readonly string[];
-  readonly routes: readonly VehicleRoute[];
+  readonly vehicles: readonly VehicleRoute[];
+  readonly concerned: ConcernedList;
   readonly sharedBy: string | null;
 }
 
@@ -43,11 +47,24 @@ function fuelAndStops({ fuel, stops }: VehicleResponse, stopName: StopName, item
   return `fuel: ${fuel ? itemName(fuel) : 'none'}; stops: ${names}`;
 }
 
-function aboutText(
-  { from, stop, fluidStation, waits, docking, heldUp }: VehicleRiskResponse,
-  stopName: StopName,
+function needAndSupply(
+  { fuel, neededPerMinute, couldBringPerMinute, shares }: FuelStopResponse,
+  itemName: ItemName,
   namesOf: NamesOf,
 ) {
+  const shared = shares.map(
+    (share) => `${namesOf([share.vehicle]).join()} ${perMinute(share.perMinute)}`,
+  );
+  return `${itemName(fuel)}: needed ${perMinute(neededPerMinute)}, the belts could bring ${perMinute(couldBringPerMinute)}; shares: ${shared.join(', ')}`;
+}
+
+function aboutText(
+  { from, stop, fluidStation, waits, docking, heldUp, fuelStop }: VehicleRiskResponse,
+  stopName: StopName,
+  itemName: ItemName,
+  namesOf: NamesOf,
+) {
+  if (fuelStop) return needAndSupply(fuelStop, itemName, namesOf);
   if (waits.length > 0) return waitingInTurn(waits, stopName, namesOf);
   if (heldUp.length > 0)
     return `docking there: ${namesOf(docking).join(', ')}; held up: ${namesOf(heldUp).join(', ')}`;
@@ -70,7 +87,7 @@ export function vehicleRiskFacts(
   itemName: ItemName,
 ): VehicleRiskFacts {
   const kind = kindOf(answer.vehicleRiskKinds, risk);
-  const routes = routesOf(answer.vehicles, risk.vehicles);
+  const vehicles = routesOf(answer.vehicles, risk.vehicles);
   const withoutFuel =
     risk.kind === 'noFuelOnTheRoute'
       ? answer.vehicles.find(({ id }) => risk.vehicles.includes(id))
@@ -84,10 +101,11 @@ export function vehicleRiskFacts(
     summary: kind?.summary ?? '',
     about: withoutFuel
       ? fuelAndStops(withoutFuel, stopName, itemName)
-      : aboutText(risk, stopName, namesOf),
+      : aboutText(risk, stopName, itemName, namesOf),
     place: placeText(risk, stopName),
     numbers: risk.numbers.map(numberText),
-    routes,
-    sharedBy: routes.length > 1 ? routes.map(({ name }) => name).join(', ') : null,
+    vehicles,
+    concerned: { label: 'Vehicles it concerns', those: vehicles },
+    sharedBy: vehicles.length > 1 ? vehicles.map(({ name }) => name).join(', ') : null,
   };
 }

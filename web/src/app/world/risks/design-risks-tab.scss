@@ -1,6 +1,22 @@
 :host {
   display: block;
+}
+
+.report {
   padding: 4px 16px 16px;
+}
+
+.waiting .muted {
+  margin: 4px 16px;
+}
+
+:host-context(.panel) .waiting {
+  display: grid;
+  gap: 8px;
+
+  .muted {
+    margin: 0;
+  }
 }
 
 .muted {

@@ -32,13 +32,14 @@ internal static class NetworkToDocument
     {
         FlowProvider provider => new ProviderDocument(provider.Id.Id, provider.Item.Id, provider.Offer),
         FlowUnknownSource source => new UnknownSourceDocument(
-            source.Id.Id, Items(source.Stock), ToWire(source.Carries), Names(source.Burns), source.BurnRate, ToWire(source.Inventory), Names(source.Cargo)),
+            source.Id.Id, Items(source.Stock), ToWire(source.Carries), Names(source.Burns), source.BurnRate, ToWire(source.Inventory), Names(source.Cargo),
+            source.FuelBelt?.Id),
         FlowMachine machine => new MachineDocument(machine.Id.Id, Items(machine.Demand), Items(machine.Production), Names(machine.Stocked), Names(machine.Leaving)),
         FlowConduit conduit => new ConduitDocument(conduit.Id.Id, double.IsPositiveInfinity(conduit.Capacity) ? null : conduit.Capacity, ToWire(conduit.Carries)),
         FlowSplitter splitter => new SplitterDocument(splitter.Id.Id, ToWire(splitter.Carries),
             splitter.Rules is { Count: > 0 } rules ? [.. rules.Select(rule => new Wire.SortRuleDocument(rule.Output, ToWire(rule.Kind), rule.Item?.Id))] : null),
         FlowMerger merger => new MergerDocument(merger.Id.Id, ToWire(merger.Carries), merger.Priorities is { Count: > 0 } priorities ? [.. priorities] : null),
-        FlowSink sink => new SinkDocument(sink.Id.Id, Names(sink.Burns), sink.LeftoversOnly, sink.BurnRate, ToWire(sink.Inventory)),
+        FlowSink sink => new SinkDocument(sink.Id.Id, Names(sink.Burns), sink.LeftoversOnly, sink.BurnRate, ToWire(sink.Inventory), sink.FuelBelt?.Id),
         _ => throw new ArgumentException($"{node} is not a kind of node the document knows", nameof(node)),
     };
 

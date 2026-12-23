@@ -43,6 +43,8 @@ public sealed class VehiclePathLayout
 
     public IReadOnlyCollection<Vehicle> Vehicles { get; }
 
+    public IReadOnlyDictionary<ItemId, decimal> FuelMegajoules { get; init; } = new Dictionary<ItemId, decimal>();
+
     public IReadOnlyList<VehiclePathNetwork> Networks { get; }
 
     public IReadOnlyList<IntersectionGroup> IntersectionGroups { get; }

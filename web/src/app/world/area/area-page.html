@@ -90,16 +90,16 @@
         }
       </div>
     </div>
-    @if (rails.card(); as card) {
+    @if (layers.card(); as card) {
       <section
         class="risk-card"
         aria-label="Lit-up risk"
-        [class.above]="cardAt()?.above"
-        [style.left.px]="cardAt()?.left"
-        [style.width.px]="riskCardWidth"
-        [style.top.px]="card.y"
+        [class.above]="card.above"
+        [style.left.px]="card.left"
+        [style.width.px]="card.width"
+        [style.top.px]="card.top"
       >
-        <app-rail-risk-details [details]="card" />
+        <app-risk-details [details]="card.details" />
       </section>
     }
     @if (dragBox(); as box) {
@@ -482,12 +482,11 @@
           [(picked)]="rails.choice.pickedRisk"
         >
           @if (rails.chosenTrainRisk(); as chosen) {
-            <section class="chosen-rail-risk" aria-label="Chosen train risk">
-              <app-rail-risk-details [details]="chosen" />
-              <button mat-button type="button" (click)="rails.choice.pickedRisk.set(null)">
-                Clear
-              </button>
-            </section>
+            <app-chosen-risk
+              kind="train risk"
+              [details]="chosen"
+              (cleared)="rails.choice.pickedRisk.set(null)"
+            />
           } @else if (report.notChecked; as reason) {
             <p class="muted">The train risks weren't checked: {{ reason }}</p>
           } @else if (report.trains.length === 0) {
@@ -508,46 +507,73 @@
   @if (vehicles.offersTab()) {
     <ng-template appSidebarTab="vehicles" label="Vehicles" icon="local_shipping" [order]="0.57">
       <section class="panel vehicles">
+        @if (vehicles.choice.riskFacts(); as chosen) {
+          <app-chosen-risk
+            kind="vehicle risk"
+            [details]="chosen"
+            (cleared)="vehicles.choice.pickedRisk.set(null)"
+          />
+        }
         <app-vehicles-tab
-          [listing]="vehicles.listing()"
-          [details]="vehicles.details()"
-          [(chosen)]="vehicles.chosen"
+          [listing]="vehicles.choice.listing()"
+          [details]="vehicles.choice.details()"
+          [(chosen)]="vehicles.choice.chosen"
+          [(picked)]="vehicles.choice.pickedRisk"
           none="No vehicle's route passes through this area."
         />
       </section>
     </ng-template>
   }
-  <ng-template appSidebarTab="rail-design" label="Rail design" icon="rail_track" [order]="0.6">
-    <section class="panel rail-design">
-      @if (rails.designRisksFailed(); as reason) {
-        <p class="muted">The rail design risks couldn't be worked out: {{ reason }}</p>
-      } @else if (rails.designReport(); as report) {
+  @if (vehicles.offersDesignTab()) {
+    <ng-template appSidebarTab="path-design" label="Path design" icon="road" [order]="0.65">
+      <section class="panel path-design">
         <app-design-risks-tab
-          [family]="railDesign"
-          [report]="report"
-          [(picked)]="rails.choice.pickedDesignRisk"
-          [(showUnused)]="rails.choice.showUnusedDesignRisks"
+          [family]="pathDesign"
+          [report]="vehicles.design.report()"
+          [failed]="vehicles.design.failed()"
+          [(picked)]="vehicles.design.picked"
+          [(showUnused)]="vehicles.design.showUnused"
         >
-          @if (rails.chosenDesignRisk(); as chosen) {
-            <section class="chosen-rail-risk" aria-label="Chosen rail design risk">
-              <app-rail-risk-details [details]="chosen" />
-              <button mat-button type="button" (click)="rails.choice.pickedDesignRisk.set(null)">
-                Clear
-              </button>
-            </section>
-          } @else if (report.notCheckedBecause; as reason) {
-            <p class="muted">The rail design risks weren't checked: {{ reason }}</p>
+          @if (vehicles.design.details(); as chosen) {
+            <app-chosen-risk
+              kind="vehicle path design risk"
+              [details]="chosen"
+              (cleared)="vehicles.design.picked.set(null)"
+            />
           } @else {
             <p class="muted">
-              What will stop trains, lock them or let them collide here, found from the tracks and
-              signals alone. Click a risk to light it up in the view.
+              What will stop vehicles here, found from the vehicle paths and truck stations alone.
+              Click a risk to light it up in the view.
             </p>
           }
         </app-design-risks-tab>
-      } @else {
-        <mat-progress-bar mode="indeterminate" />
-        <p class="muted">The analysis service is working out the rail design risks.</p>
-      }
+      </section>
+    </ng-template>
+  }
+  <ng-template appSidebarTab="rail-design" label="Rail design" icon="rail_track" [order]="0.6">
+    <section class="panel rail-design">
+      <app-design-risks-tab
+        [family]="railDesign"
+        [report]="rails.designReport()"
+        [failed]="rails.designRisksFailed()"
+        [(picked)]="rails.choice.pickedDesignRisk"
+        [(showUnused)]="rails.choice.showUnusedDesignRisks"
+      >
+        @if (rails.chosenDesignRisk(); as chosen) {
+          <app-chosen-risk
+            kind="rail design risk"
+            [details]="chosen"
+            (cleared)="rails.choice.pickedDesignRisk.set(null)"
+          />
+        } @else if (rails.designReport()?.notCheckedBecause; as reason) {
+          <p class="muted">The rail design risks weren't checked: {{ reason }}</p>
+        } @else {
+          <p class="muted">
+            What will stop trains, lock them or let them collide here, found from the tracks and
+            signals alone. Click a risk to light it up in the view.
+          </p>
+        }
+      </app-design-risks-tab>
     </section>
   </ng-template>
 }

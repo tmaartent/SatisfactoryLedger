@@ -23,7 +23,8 @@ const CarsApartZoom = 3;
 
 export interface RailsOnTheMap {
   readonly answer: ResourceRef<RailsResponse | undefined>;
-  readonly designRisks: ResourceRef<RailDesignRisksResponse | undefined>;
+  readonly designReport: Signal<RailDesignRisksResponse | undefined>;
+  readonly designRisksFailed: Signal<string | null>;
   readonly holdsRails: Signal<boolean | undefined>;
   readonly blocksLegend: Signal<string | null>;
   readonly shown: WritableSignal<boolean>;
@@ -40,7 +41,8 @@ export function railsOnTheMap(
 ): RailsOnTheMap {
   const layer = new RailLayer();
   const analysis = railAnalysis(params);
-  const { answer, designRisks } = analysis;
+  const { answer } = analysis;
+  const designReport = computed(() => loaded(analysis.designRisks));
   const holdsRails = computed(
     () => loaded(answer)?.holdsRails ?? ((shapes()?.tracks.length ?? 0) > 0 ? true : undefined),
   );
@@ -48,7 +50,7 @@ export function railsOnTheMap(
   const shown = signal(true);
   const choice = railRiskChoice({
     snapshot: params,
-    designRisks: () => loaded(designRisks),
+    designRisks: designReport,
     trains: () => loaded(answer)?.trains,
     openTab,
   });
@@ -75,7 +77,8 @@ export function railsOnTheMap(
 
   return {
     answer,
-    designRisks,
+    designReport,
+    designRisksFailed: analysis.designRisksFailed,
     holdsRails,
     blocksLegend: computed(() => (holdsRails() ? looks().legend : null)),
     shown,

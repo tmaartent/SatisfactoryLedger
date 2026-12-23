@@ -20,6 +20,8 @@ internal sealed class Solver
     private readonly HashSet<ItemId>[] _loopMakes;
 
     private readonly HashSet<int> _selfFed;
+
+    private readonly Dictionary<int, FuelStop> _fuelStops;
     private readonly Dictionary<BuildableId, MachineState> _machines = [];
 
     public Solver(FlowNetwork network, IReadOnlyList<IReadOnlyDictionary<ItemId, double>>? start = null)
@@ -43,6 +45,7 @@ internal sealed class Solver
         _order = ForwardOrder();
         _asked = [.. Enumerable.Range(0, nodes).Select(AskedItems)];
         _selfFed = SelfFed();
+        _fuelStops = FuelStops();
         _loopOf = Loops();
         _loopMakes = [.. Enumerable.Range(0, _loopOf.Length == 0 ? 0 : _loopOf.Max() + 1).Select(loop => Enumerable.Range(0, nodes)
             .Where(node => _loopOf[node] == loop && network.Nodes[node] is FlowMachine)
@@ -237,7 +240,7 @@ internal sealed class Solver
                 Damp(_spare, spared);
             }
 
-            Forward();
+            Forward(Offering.WhatOthersLeave);
 
             double change = 0;
             for (int edge = 0; edge < _flow.Length; edge++)
@@ -250,7 +253,81 @@ internal sealed class Solver
             calm = change < SteadyState.Tolerance ? calm + 1 : 0;
         }
 
-        return new PartResult(_flow, _machines, Bottlenecks(), Unused(), Unknown(), Settled: calm >= 2, sweep);
+        PartResult settled = new(
+            [.. _flow.Select(items => new Dictionary<ItemId, double>(items))],
+            new Dictionary<BuildableId, MachineState>(_machines),
+            Bottlenecks(),
+            Unused(),
+            Unknown(),
+            Settled: calm >= 2,
+            sweep);
+        return _fuelStops.Count == 0 ? settled : settled with { CouldBring = WhatBeltsCouldBring(settled.Settled) };
+    }
+
+    private Dictionary<BuildableId, CouldBring> WhatBeltsCouldBring(bool settled)
+    {
+        Forward(Offering.TheTurnOfEach);
+        return _fuelStops.Values.ToDictionary(
+            stop => _network.Nodes[stop.Station].Id,
+            stop => new CouldBring(
+                new Dictionary<ItemId, double>(_offered[stop.Edge]),
+                settled ? WhyUnreliable(stop) : CouldBringUnreliable.NotSettled));
+    }
+
+    private CouldBringUnreliable? WhyUnreliable(FuelStop stop) =>
+        ReachedBackFrom(stop, conduit => conduit.Capacity == double.PositiveInfinity).Any(node => BringsItsFuel(node, stop)) ? CouldBringUnreliable.UnknownBeltSpeed
+        : ReachedBackFrom(stop, _ => true).Any(node => MixesItsFuel(node, stop)) ? CouldBringUnreliable.MixedItems
+        : null;
+
+    private bool BringsItsFuel(int node, FuelStop stop) =>
+        node != stop.Station && _network.Nodes[node] is FlowUnknownSource source && SuppliedBy(source, FuelsAt(stop, source)).Count > 0;
+
+    private bool MixesItsFuel(int node, FuelStop stop)
+    {
+        if (_network.Nodes[node] is not FlowSplitter { Rules: not { Count: > 0 } })
+        {
+            return false;
+        }
+
+        ItemId[] items = [.. Offered(node).Where(offer => offer.Value > 0).Select(offer => offer.Key)];
+        return items.Length > 1 && items.Any(item => _offered[stop.Edge].GetValueOrDefault(item) > 0);
+    }
+
+    private HashSet<int> ReachedBackFrom(FuelStop stop, Func<FlowConduit, bool> through)
+    {
+        HashSet<int> seen = [_network.Edges[stop.Edge].From];
+        Queue<int> next = new(seen);
+        while (next.TryDequeue(out int current))
+        {
+            bool goesOn = _network.Nodes[current] is FlowConduit conduit ? through(conduit) : _network.Nodes[current] is FlowSplitter or FlowMerger;
+            foreach (int from in goesOn ? _in[current].Select(edge => _network.Edges[edge].From).Where(seen.Add) : [])
+            {
+                next.Enqueue(from);
+            }
+        }
+
+        return seen;
+    }
+
+    private Dictionary<int, FuelStop> FuelStops()
+    {
+        Dictionary<int, FuelStop> stops = [];
+        for (int edge = 0; edge < _network.Edges.Count; edge++)
+        {
+            (int from, int to) = _network.Edges[edge];
+            (BuildableId? belt, IReadOnlySet<ItemId>? burns) = _network.Nodes[to] switch
+            {
+                FlowSink sink => (sink.FuelBelt, sink.Burns),
+                FlowUnknownSource source => (source.FuelBelt, source.Burns),
+                _ => (null, null),
+            };
+            if (belt is not null && _network.Nodes[from].Id == belt)
+            {
+                stops[from] = new FuelStop(to, edge, burns);
+            }
+        }
+
+        return stops;
     }
 
     private void Backward()
@@ -545,7 +622,7 @@ internal sealed class Solver
             .Append(1)
             .Min();
 
-    private void Forward()
+    private void Forward(Offering offering)
     {
         foreach (int node in _order)
         {
@@ -553,35 +630,36 @@ internal sealed class Solver
             {
                 case FlowProvider provider:
                     Dictionary<ItemId, double> offer = new() { [provider.Item] = provider.Offer };
-                    Send(node, offer, offer);
+                    Send(node, offer, offer, offering);
                     break;
-                case FlowUnknownSource:
-                    SendAsked(node);
+                case FlowUnknownSource source:
+                    SendAsked(node, offering == Offering.TheTurnOfEach ? FuelsFrom(node, source) : [], offering);
                     break;
                 case FlowSplitter { Rules.Count: > 0 } sorting:
-                    SendSorted(node, sorting, Supplied(node), Offered(node));
+                    SendSorted(node, sorting, Supplied(node), Offered(node), offering);
                     break;
                 case FlowConduit conduit:
-                    Send(node, Supplied(node), AtMost(Offered(node), conduit.Capacity));
+                    Send(node, Supplied(node), AtMost(Offered(node), conduit.Capacity), offering);
                     break;
                 case FlowSplitter or FlowMerger:
-                    Send(node, Supplied(node), Offered(node));
+                    Send(node, Supplied(node), Offered(node), offering);
                     break;
                 case FlowMachine machine:
-                    Run(node, machine);
+                    Run(node, machine, offering);
                     break;
             }
         }
     }
 
-    private void SendAsked(int node)
+    private void SendAsked(int node, HashSet<ItemId> fuels, Offering offering)
     {
-        Dictionary<ItemId, double> asked = _asked[node];
-        double weight = asked.Values.Sum();
-        if (weight <= 0)
+        Dictionary<ItemId, double> asked = _asked[node].Where(entry => entry.Value > 0).ToDictionary(entry => entry.Key, entry => entry.Value);
+        if (asked.Count == 0 && fuels.Count == 0)
         {
             return;
         }
+
+        double weight = asked.Values.Sum();
 
         double total = _out[node].Sum(Room);
         if (double.IsPositiveInfinity(total))
@@ -589,12 +667,25 @@ internal sealed class Solver
             total = 0;
         }
 
-        double offer = Math.Max(total, _out[node].Sum(CanCarryAtMost));
+        double offer = Math.Max(total, fuels.Count == 0 ? _out[node].Sum(CanCarryAtMost) : KnownBeltsCarry(node, [node]));
         Dictionary<ItemId, double> sending =
             asked.ToDictionary(entry => entry.Key, entry => total * entry.Value / weight);
-        Dictionary<ItemId, double> offering =
+        Dictionary<ItemId, double> offerAsked =
             asked.ToDictionary(entry => entry.Key, entry => offer * entry.Value / weight);
-        Send(node, sending, offering);
+        Send(node, sending, fuels.Count == 0 ? offerAsked : RoomForFuel(asked, sending, offer, fuels), offering);
+    }
+
+    private static Dictionary<ItemId, double> RoomForFuel(
+        Dictionary<ItemId, double> asked, Dictionary<ItemId, double> sending, double offer, HashSet<ItemId> fuels)
+    {
+        var offering = sending.Where(entry => !fuels.Contains(entry.Key)).ToDictionary(entry => entry.Key, entry => Math.Min(entry.Value, asked[entry.Key]));
+        double left = Math.Max(0, offer - Total(offering));
+        foreach (ItemId fuel in fuels)
+        {
+            offering[fuel] = left / fuels.Count;
+        }
+
+        return offering;
     }
 
     private static Dictionary<ItemId, double> AtMost(Dictionary<ItemId, double> offer, double capacity)
@@ -612,7 +703,20 @@ internal sealed class Solver
         _ => 0,
     };
 
-    private void Run(int node, FlowMachine machine)
+    private double KnownBeltsCarry(int node, HashSet<int> seen)
+    {
+        double carry = 0;
+        foreach (int edge in _out[node])
+        {
+            int to = _network.Edges[edge].To;
+            bool passesOn = _network.Nodes[to] is FlowConduit { Capacity: double.PositiveInfinity } or FlowSplitter or FlowMerger;
+            carry += !passesOn ? CanCarryAtMost(edge) : seen.Add(to) ? KnownBeltsCarry(to, seen) : 0;
+        }
+
+        return carry;
+    }
+
+    private void Run(int node, FlowMachine machine, Offering offering)
     {
         if (machine.Demand.Count == 0 && machine.Production.Count == 0)
         {
@@ -646,7 +750,7 @@ internal sealed class Solver
 
         Send(node,
             machine.Production.ToDictionary(product => product.Key, product => product.Value * utilisation),
-            machine.Production.ToDictionary(product => product.Key, product => product.Value * offeredShare));
+            machine.Production.ToDictionary(product => product.Key, product => product.Value * offeredShare), offering);
     }
 
     private static double ShareOf(FlowMachine machine, ItemId item, double has, double demand) =>
@@ -660,7 +764,7 @@ internal sealed class Solver
             .Append((Share: 1.0, Item: null))
             .MinBy(entry => entry.Share);
 
-    private void Send(int node, Dictionary<ItemId, double> items, Dictionary<ItemId, double> offer)
+    private void Send(int node, Dictionary<ItemId, double> items, Dictionary<ItemId, double> offer, Offering offering)
     {
         List<int> outputs = _out[node];
         foreach (int edge in outputs)
@@ -674,21 +778,21 @@ internal sealed class Solver
         foreach (bool fluid in SteadyState.SolidsThenFluids)
         {
             Dictionary<ItemId, double> sending = OfForm(items, fluid);
-            Dictionary<ItemId, double> offering = OfForm(offer, fluid);
-            if (sending.Count == 0 && offering.Count == 0)
+            Dictionary<ItemId, double> offerOfForm = OfForm(offer, fluid);
+            if (sending.Count == 0 && offerOfForm.Count == 0)
             {
                 continue;
             }
 
             bool[] carries = [.. outputs.Select(edge => CanCarry(edge, fluid))];
             double total = Total(sending);
-            double[] firm = Waterfill(total,
-                [.. Enumerable.Range(0, outputs.Count).Select(k => carries[k] ? room[k] : 0)]);
+            double[] takes = [.. Enumerable.Range(0, outputs.Count).Select(k => carries[k] ? room[k] : 0)];
+            double[] firm = Waterfill(total, takes);
             double[] extra = Waterfill(total - firm.Sum(),
                 [.. Enumerable.Range(0, outputs.Count).Select(k => carries[k] ? spare[k] : 0)]);
             double[] sent = [.. Enumerable.Range(0, outputs.Count).Select(k => firm[k] + extra[k])];
             double allFirm = firm.Sum();
-            double offerTotal = Total(offering);
+            double offerTotal = Total(offerOfForm);
             for (int k = 0; k < outputs.Count; k++)
             {
                 if (!carries[k])
@@ -704,10 +808,12 @@ internal sealed class Solver
                     }
                 }
 
-                double offeredHere = Math.Max(0, offerTotal - (allFirm - firm[k]));
+                double offeredHere = offering == Offering.TheTurnOfEach
+                    ? EvenTurn(k, offerTotal, takes)
+                    : Math.Max(0, offerTotal - (allFirm - firm[k]));
                 if (offerTotal > 0)
                 {
-                    foreach ((ItemId item, double rate) in offering)
+                    foreach ((ItemId item, double rate) in offerOfForm)
                     {
                         _offered[outputs[k]][item] = rate * offeredHere / offerTotal;
                     }
@@ -723,7 +829,7 @@ internal sealed class Solver
         _network.Ports[edge].From is { } port ? splitter.Rules!.Where(rule => rule.Output == port) : [];
 
     private void SendSorted(int node, FlowSplitter splitter, Dictionary<ItemId, double> items,
-        Dictionary<ItemId, double> offer)
+        Dictionary<ItemId, double> offer, Offering offering)
     {
         List<int> outputs = _out[node];
         foreach (int edge in outputs)
@@ -761,15 +867,15 @@ internal sealed class Solver
             bool[] overflows = [.. Enumerable.Range(0, outputs.Count).Select(k => !takes[k] && Overflows(k, first))];
             Dictionary<ItemId, double>
                 sending = group.ToDictionary(item => item, item => items.GetValueOrDefault(item));
-            Dictionary<ItemId, double> offering =
+            Dictionary<ItemId, double> groupOffer =
                 group.ToDictionary(item => item, item => offer.GetValueOrDefault(item));
             double total = Total(sending);
-            double offerTotal = Total(offering);
+            double offerTotal = Total(groupOffer);
 
-            double[] main = Waterfill(total,
-                [.. Enumerable.Range(0, outputs.Count).Select(k => takes[k] ? room[k] : 0)]);
-            double[] over = Waterfill(total - main.Sum(),
-                [.. Enumerable.Range(0, outputs.Count).Select(k => overflows[k] ? room[k] : 0)]);
+            double[] mainRoom = [.. Enumerable.Range(0, outputs.Count).Select(k => takes[k] ? room[k] : 0)];
+            double[] overRoom = [.. Enumerable.Range(0, outputs.Count).Select(k => overflows[k] ? room[k] : 0)];
+            double[] main = Waterfill(total, mainRoom);
+            double[] over = Waterfill(total - main.Sum(), overRoom);
             double[] mainSpare = Waterfill(total - main.Sum() - over.Sum(),
                 [.. Enumerable.Range(0, outputs.Count).Select(k => takes[k] ? spare[k] : 0)]);
             double[] overSpare = Waterfill(
@@ -793,9 +899,13 @@ internal sealed class Solver
                 }
 
                 double sent = main[k] + over[k];
-                double offeredHere = takes[k]
-                    ? Math.Max(0, offerTotal - (mainFirm - mainFirmOf[k]))
-                    : Math.Max(0, offerTotal - mainFirm - (overFirm - overFirmOf[k]));
+                double offeredHere = (offering, takes[k]) switch
+                {
+                    (Offering.TheTurnOfEach, true) => EvenTurn(k, offerTotal, mainRoom),
+                    (Offering.TheTurnOfEach, false) => EvenTurn(k, offerTotal - Waterfill(offerTotal, mainRoom).Sum(), overRoom),
+                    (_, true) => Math.Max(0, offerTotal - (mainFirm - mainFirmOf[k])),
+                    (_, false) => Math.Max(0, offerTotal - mainFirm - (overFirm - overFirmOf[k])),
+                };
                 foreach (ItemId item in group)
                 {
                     if (total > 0)
@@ -805,7 +915,7 @@ internal sealed class Solver
 
                     if (offerTotal > 0)
                     {
-                        _offered[outputs[k]][item] = offering[item] * offeredHere / offerTotal;
+                        _offered[outputs[k]][item] = groupOffer[item] * offeredHere / offerTotal;
                     }
                 }
 
@@ -921,6 +1031,9 @@ internal sealed class Solver
         return unknown;
     }
 
+    private static double EvenTurn(int output, double total, double[] room) =>
+        Waterfill(total, [.. room.Select((cap, k) => k == output ? double.PositiveInfinity : cap)])[output];
+
     private static double[] Waterfill(double total, double[] caps)
     {
         double[] given = new double[caps.Length];
@@ -1035,6 +1148,50 @@ internal sealed class Solver
             }
         }
 
+        foreach (int edge in ReachedFrom(node))
+        {
+            switch (_network.Nodes[_network.Edges[edge].To])
+            {
+                case FlowMachine machine:
+                    foreach ((ItemId item, double rate) in
+                             machine.Demand.Where(demand => CanCarry(edge, demand.Key)))
+                    {
+                        asked[item] = asked.GetValueOrDefault(item) + rate;
+                    }
+
+                    break;
+                case FlowSink { BurnRate: { } rate, Burns: { Count: > 0 } fuels }:
+                    Ask(fuels, rate, edge);
+                    break;
+                case FlowUnknownSource { BurnRate: { } rate, Burns: { Count: > 0 } fuels }:
+                    Ask(fuels, rate, edge);
+                    break;
+            }
+        }
+
+        HashSet<ItemId> supplied = SuppliedBy(source, asked.Keys);
+        return asked.Where(entry => supplied.Contains(entry.Key)).ToDictionary(entry => entry.Key, entry => entry.Value);
+    }
+
+    private HashSet<ItemId> FuelsFrom(int node, FlowUnknownSource source)
+    {
+        HashSet<ItemId> wanted = [];
+        foreach (int belt in ReachedFrom(node).Select(edge => _network.Edges[edge].To))
+        {
+            if (_fuelStops.TryGetValue(belt, out FuelStop? stop) && stop.Station != node)
+            {
+                wanted.UnionWith(FuelsAt(stop, source));
+            }
+        }
+
+        return SuppliedBy(source, wanted);
+    }
+
+    private HashSet<ItemId> FuelsAt(FuelStop stop, FlowUnknownSource source) =>
+        [.. (stop.Burns is { Count: > 0 } burns ? burns : HeldBy(source)).Where(fuel => CanCarry(stop.Edge, fuel))];
+
+    private IEnumerable<int> ReachedFrom(int node)
+    {
         HashSet<int> seen = [node];
         Queue<int> next = new([node]);
         while (next.TryDequeue(out int current))
@@ -1042,37 +1199,26 @@ internal sealed class Solver
             foreach (int edge in _out[current].Where(edge => seen.Add(_network.Edges[edge].To)))
             {
                 int to = _network.Edges[edge].To;
-                switch (_network.Nodes[to])
+                if (_network.Nodes[to] is FlowConduit or FlowSplitter or FlowMerger)
                 {
-                    case FlowMachine machine:
-                        foreach ((ItemId item, double rate) in
-                                 machine.Demand.Where(demand => CanCarry(edge, demand.Key)))
-                        {
-                            asked[item] = asked.GetValueOrDefault(item) + rate;
-                        }
-
-                        break;
-                    case FlowSink { BurnRate: { } rate, Burns: { Count: > 0 } fuels }:
-                        Ask(fuels, rate, edge);
-                        break;
-                    case FlowUnknownSource { BurnRate: { } rate, Burns: { Count: > 0 } fuels }:
-                        Ask(fuels, rate, edge);
-                        break;
-                    case FlowConduit or FlowSplitter or FlowMerger:
-                        next.Enqueue(to);
-                        break;
+                    next.Enqueue(to);
                 }
+
+                yield return edge;
             }
         }
+    }
 
+    private static HashSet<ItemId> SuppliedBy(FlowUnknownSource source, IReadOnlyCollection<ItemId> wanted)
+    {
         if (source.Cargo is { } cargo)
         {
-            return asked.Where(entry => cargo.Contains(entry.Key)).ToDictionary(entry => entry.Key, entry => entry.Value);
+            return [.. wanted.Where(cargo.Contains)];
         }
 
-        HashSet<ItemId> held = [.. source.Stock.Where(stock => stock.Value > 0).Select(stock => stock.Key)];
-        return held.Count > 0 && held.Overlaps(asked.Keys)
-            ? asked.Where(entry => held.Contains(entry.Key)).ToDictionary(entry => entry.Key, entry => entry.Value)
-            : asked;
+        HashSet<ItemId> held = HeldBy(source);
+        return held.Overlaps(wanted) ? [.. wanted.Where(held.Contains)] : [.. wanted];
     }
+
+    private static HashSet<ItemId> HeldBy(FlowUnknownSource source) => [.. source.Stock.Where(stock => stock.Value > 0).Select(stock => stock.Key)];
 }

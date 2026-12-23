@@ -4,12 +4,9 @@ import * as L from 'leaflet';
 import { WorldMapResponse } from '../../api/models/world-map-response';
 import { PathLooks, pathLooks } from './path-looks';
 import { FitVisible } from '../route-on-the-map';
-import { PathDesignChoice, pathDesignChoice } from './path-design-choice';
-import { VehicleChoice, vehicleChoice } from './vehicle-choice';
+import { PathDesignChoice, pathDesignChoice, PathDesignTabKey } from './path-design-choice';
+import { VehicleChoice, vehicleChoice, VehiclesTabKey } from './vehicle-choice';
 import { VehiclePathLayer } from './vehicle-path-layer';
-
-const PathDesignTab = 'path-design';
-const VehiclesTabKey = 'vehicles';
 
 export type VehicleShapes = Pick<WorldMapResponse, 'vehiclePaths' | 'truckStations'>;
 
@@ -36,20 +33,21 @@ export function vehiclesOnTheMap(
   const shown = signal(true);
   const layer = new VehiclePathLayer(itemName);
   const choice = vehicleChoice({ snapshot, stations, itemName });
-  const design = pathDesignChoice(snapshot);
-  const showsDesign = computed(() => openTab() === PathDesignTab);
+  const design = pathDesignChoice({ snapshot });
+  const showsDesign = computed(() => openTab() === PathDesignTabKey);
   const riskOfTheVehicle = computed(() =>
     openTab() === VehiclesTabKey ? choice.riskFacts() : null,
   );
   const draw = () =>
     layer.draw(paths(), stations(), looks(), shown(), {
       chosen: choice.route(),
-      atRisk: riskOfTheVehicle()?.routes ?? [],
+      atRisk: riskOfTheVehicle()?.vehicles ?? [],
     });
   const drawRisks = () =>
     layer.drawRisks(showsDesign() ? design.shown() : [], (risk) => design.picked.set(risk));
+  const vehicleRisk = computed(() => riskOfTheVehicle()?.risk);
   const highlight = () => {
-    const risk = riskOfTheVehicle()?.risk;
+    const risk = vehicleRisk();
     const place = showsDesign() ? design.picked() : risk && { paths: [], position: risk.position };
     const bounds = layer.highlight(paths(), place ?? null);
     if (bounds) fitVisible(bounds, 48, 1);
@@ -57,8 +55,10 @@ export function vehiclesOnTheMap(
   effect(draw);
   effect(drawRisks);
   effect(highlight);
+  const routedVehicle = computed(() => choice.route() && choice.chosen());
   effect(() => {
-    const bounds = layer.routeBounds(untracked(paths), choice.route());
+    if (!routedVehicle()) return;
+    const bounds = layer.routeBounds(untracked(paths), untracked(choice.route));
     if (bounds) fitVisible(bounds, 48, 1);
   });
 

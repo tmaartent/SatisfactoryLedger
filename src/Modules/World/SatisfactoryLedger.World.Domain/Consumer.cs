@@ -23,6 +23,8 @@ public sealed class Consumer(
 
     public Inventory? Inventory { get; init; }
 
+    public BuildableId? FuelBelt { get; init; }
+
     public override IReadOnlyDictionary<ItemId, Rate> Demand { get; } = generation is { } burning ? Needs(burning) : Burning(burns ?? NoItems, fuelBurn);
 
     public override IReadOnlyDictionary<ItemId, Rate> Production { get; } =

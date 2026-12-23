@@ -37,6 +37,9 @@ public sealed class FlowResult
 
     public IReadOnlyList<UnknownSupply> UnknownSupply { get; }
 
+    public IReadOnlyDictionary<BuildableId, CouldBring> CouldBring { get; init; } =
+        new Dictionary<BuildableId, CouldBring>();
+
     public IReadOnlyDictionary<ItemId, double> Into(BuildableId id)
     {
         _into ??= Connections.ToLookup(connection => connection.To);

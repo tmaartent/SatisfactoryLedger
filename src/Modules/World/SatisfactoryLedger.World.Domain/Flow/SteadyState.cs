@@ -29,6 +29,7 @@ public static class SteadyState
         List<UnusedSupply> unused = [];
         List<UnknownSupply> unknown = [];
         List<FlowPart> parts = [];
+        Dictionary<BuildableId, CouldBring> couldBring = [];
 
         foreach ((FlowNetwork part, IReadOnlyList<int> edges) in network.Parts())
         {
@@ -44,12 +45,17 @@ public static class SteadyState
                 machines[id] = state;
             }
 
+            foreach ((BuildableId station, CouldBring fuels) in result.CouldBring)
+            {
+                couldBring[station] = fuels;
+            }
+
             bottlenecks.AddRange(result.Bottlenecks);
             unused.AddRange(result.Unused);
             unknown.AddRange(result.Unknown);
             parts.Add(new FlowPart([.. part.Nodes.Select(node => node.Id)], result.Settled, result.Sweeps));
         }
 
-        return new FlowResult(network, flows, machines, bottlenecks, unused, unknown, parts);
+        return new FlowResult(network, flows, machines, bottlenecks, unused, unknown, parts) { CouldBring = couldBring };
     }
 }

@@ -7,16 +7,20 @@ import {
   input,
   model,
 } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { RouterLink } from '@angular/router';
 
 import { VehicleRiskResponse } from '../../api/models/vehicle-risk-response';
+import { SeeIn3dLink } from '../area/see-in-3d';
+import { KindsNotChecked } from '../risks/kinds-not-checked';
 import { VehicleDetails } from './vehicle-details';
 import { ListedVehicle, VehicleListing } from './vehicle-listing';
 
 @Component({
   selector: 'app-vehicles-tab',
-  imports: [MatIconModule, MatProgressBarModule],
+  imports: [KindsNotChecked, MatButtonModule, RouterLink, MatIconModule, MatProgressBarModule],
   templateUrl: './vehicles-tab.html',
   styleUrl: './vehicles-tab.scss',
 })
@@ -25,7 +29,7 @@ export class VehiclesTab {
   readonly details = input<VehicleDetails | null>(null);
   readonly chosen = model<string | null>(null);
   readonly picked = model<VehicleRiskResponse | null>(null);
-  readonly placesRisks = input(false);
+  readonly seeIn3d = input<SeeIn3dLink | null>(null);
   readonly none = input('No vehicle drives by itself in this snapshot.');
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);

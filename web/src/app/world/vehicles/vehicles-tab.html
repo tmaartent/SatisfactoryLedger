@@ -14,11 +14,7 @@
 } @else if (shown.vehicles.length === 0) {
   <p class="muted">{{ none() }}</p>
 } @else {
-  @for (kind of shown.kindsNotChecked; track kind.title) {
-    <p class="muted kind-not-checked">
-      <strong>{{ kind.title }}</strong> · {{ kind.reason }}
-    </p>
-  }
+  <app-kinds-not-checked [kinds]="shown.riskKinds" />
   <ul class="fleet" aria-label="Vehicles">
     @for (vehicle of shown.vehicles; track vehicle.id; let index = $index) {
       <li [style.--vehicle]="vehicle.colour">
@@ -82,24 +78,29 @@
                       <span> · {{ facts.about }}</span>
                     }
                     <span class="muted"> · </span>
-                    @if (placesRisks()) {
-                      <button
-                        type="button"
-                        class="place"
-                        [attr.title]="facts.risk.position ? 'Show it on the map' : null"
-                        [attr.aria-pressed]="picked() === facts.risk"
-                        (click)="picked.set(picked() === facts.risk ? null : facts.risk)"
-                      >
-                        {{ facts.place }}
-                      </button>
-                    } @else {
-                      <span class="muted">{{ facts.place }}</span>
-                    }
+                    <button
+                      type="button"
+                      class="place"
+                      [attr.title]="facts.risk.position ? 'Show where it is' : null"
+                      [attr.aria-pressed]="picked() === facts.risk"
+                      (click)="picked.set(picked() === facts.risk ? null : facts.risk)"
+                    >
+                      {{ facts.place }}
+                    </button>
                     @for (number of facts.numbers; track $index) {
                       <span class="muted"> · {{ number }}</span>
                     }
                     @if (facts.sharedBy) {
                       <span class="muted"> · vehicles: {{ facts.sharedBy }}</span>
+                    }
+                    @if (picked() === facts.risk && seeIn3d(); as link) {
+                      <a
+                        mat-stroked-button
+                        class="see-in-3d"
+                        [routerLink]="link.route"
+                        [queryParams]="link.query"
+                        >See in 3D</a
+                      >
                     }
                   </li>
                 }

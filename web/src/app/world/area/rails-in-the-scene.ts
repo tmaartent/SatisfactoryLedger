@@ -1,4 +1,4 @@
-import { computed, effect, linkedSignal, signal, Signal, untracked } from '@angular/core';
+import { computed, effect, signal, Signal, untracked } from '@angular/core';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -11,23 +11,16 @@ import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-resp
 import { SignalResponse } from '../../api/models/signal-response';
 import { TrackPosition } from '../../api/models/track-position';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
-import { TrainStandingResponse } from '../../api/models/train-standing-response';
 import { Position } from '../../shared/display';
 import { loaded } from '../../shared/loaded';
 import { railAnalysis } from '../rails/rail-analysis';
 import { RailPiece, RailPieceFacts, railPieceText } from '../rails/rail-piece-text';
 import { TrackLooks, trackKeyColours, trackLooks } from '../rails/track-looks';
 import { markerColours, signalColours } from '../rails/rail-layer';
-import { carColours, standingCars, sticksOutText } from '../rails/standing-train';
-import { spanLine } from '../rails/track-span';
-import {
-  TrainReport,
-  TrainRiskDetails,
-  trainRiskDetails,
-  trainsOf,
-} from '../rails/train-risk-details';
+import { TrainReport, trainRiskDetails, trainsOf } from '../rails/train-risk-details';
 import { railDesign } from '../rails/rail-design';
 import { DesignRiskDetails, designRiskDetails } from '../risks/design-listing';
+import { ShownRisk } from '../risks/risk-details';
 import {
   LitPlace,
   RailDesignTabKey,
@@ -35,13 +28,18 @@ import {
   railRiskChoice,
 } from '../rails/rail-risk-choice';
 import { pickedColour } from '../route-colours';
-import { disposeGeometry, Press, ScreenPoint, Stage } from '../stage/stage';
+import { disposeGeometry } from '../stage/stage';
 import { Area, buildingBoxes, inArea, inCentimetres, middleOf, toScene } from './area-model';
 import { boxGeometry } from './box-geometry';
 import { LayerMaterials } from './layer-materials';
+import { SceneLayer } from './layers-in-the-scene';
 import { mergedPieceHit, mergedPieces } from './merged-pieces';
 import { railsInArea, trainsInArea } from './rails-in-area';
-import { curvePoints, ribbon, routeRibbon } from './ribbon';
+import { litMesh } from './lit-meshes';
+import { litRiskInTheScene, RiskToLight } from './lit-risk-in-the-scene';
+import { curvePoints, ribbon } from './ribbon';
+import { DrawnRoute, RouteDrawing } from './route-drawing';
+import { standingTrainInTheScene } from './standing-train-in-the-scene';
 
 export interface RailKey {
   tracks: { colour: string; text: string };
@@ -56,13 +54,6 @@ export interface PickedRailPiece {
   buildable: { id: string; className: string | null } | null;
 }
 
-export interface RiskCard extends TrainRiskDetails, ScreenPoint {}
-
-export interface RailHit {
-  metresFromCamera: number;
-  pick(): void;
-}
-
 export interface RailsInTheScene {
   readonly key: Signal<RailKey | null>;
   readonly designReport: Signal<RailDesignRisksResponse | undefined>;
@@ -71,15 +62,10 @@ export interface RailsInTheScene {
   readonly chosenDesignRisk: Signal<DesignRiskDetails | null>;
   readonly trainReport: Signal<TrainReport | undefined>;
   readonly trainsFailed: Signal<string | null>;
-  readonly chosenTrainRisk: Signal<TrainRiskDetails | null>;
+  readonly chosenTrainRisk: Signal<ShownRisk | null>;
   readonly picked: Signal<PickedRailPiece | null>;
-  readonly card: Signal<RiskCard | null>;
-  pointAt(pointer: (Pick<Press, 'hits'> & ScreenPoint) | null): boolean;
-  hitBy(press: Pick<Press, 'hits'>): RailHit | null;
-  letGo(): void;
+  readonly layer: SceneLayer<ShownRisk>;
   bounds(): THREE.Box3;
-  attach(stage: Pick<Stage, 'scene'>): void;
-  dispose(): void;
 }
 
 export interface RailsView {
@@ -89,9 +75,6 @@ export interface RailsView {
   area: () => Area;
   factoryView: () => boolean;
   openTab: () => string | undefined;
-  frame: (box: THREE.Box3) => void;
-  areaFramed: () => boolean;
-  defining: () => boolean;
   clips: THREE.Plane[];
 }
 
@@ -108,17 +91,7 @@ const StationHeight = 3;
 const PlatformHeight = 2;
 const SlabDepth = 7;
 const SlabLift = 0.3;
-const PickedRiskRenderOrder = 10;
-const PickedTrackWidth = 4.5;
-const PickedTrackLift = 0.3;
 const PickedSignalRadius = 1.2;
-const PickedRingRadius = 6;
-const PickedRingLift = 0.5;
-const CarWidth = 2.8;
-const CarLift = 1.6;
-const CarRenderOrder = 12;
-const LabelLift = 7;
-const LabelSize = { width: 24, height: 4 };
 
 const noRails: MapRails = { tracks: [], signals: [], bufferStops: [], stations: [] };
 
@@ -142,11 +115,10 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
   const drawing = new RailDrawing(view.clips);
   const pickedPiece = signal<PieceRef | null>(null);
 
-  const place = () => {
+  effect(() => {
     drawing.place(inView(), view.footprints() ?? [], middleOf(view.area()), view.factoryView());
     untracked(() => drawing.colour(looks(), signalErrors()));
-  };
-  effect(place);
+  });
   effect(() => drawing.colour(looks(), signalErrors()));
   const trainReport = computed((): TrainReport | undefined => {
     const rails = loaded(answer);
@@ -166,16 +138,25 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
     openTab: view.openTab,
   });
   const signalErrors = analysis.signalErrors(choice.showUnusedDesignRisks);
-  const lit = computed((): { source: object; risk: LitRisk } | null => {
+  const litRisk = litRiskInTheScene({
+    risk: () => {
+      const chosen = choice.lit();
+      return (
+        chosen &&
+        riskToLight(chosen.risk, chosen.place, view.shapes() ?? noRails, middleOf(view.area()))
+      );
+    },
+    area: view.area,
+  });
+  const routes = new RouteDrawing('train-route');
+  effect(() => {
     const chosen = choice.lit();
-    if (chosen?.tab === RailDesignTabKey)
-      return { source: chosen.risk, risk: { ...chosen.place, routes: [] } };
     const report = trainReport();
-    if (!chosen || !report) return null;
-    return {
-      source: chosen.risk,
-      risk: { ...chosen.place, routes: routesOf(chosen.risk, report, inView()) },
-    };
+    routes.place(
+      chosen && chosen.tab !== RailDesignTabKey && report
+        ? routesOf(chosen.risk, report, inView(), middleOf(view.area()))
+        : [],
+    );
   });
   const chosenDesignRisk = computed(() => {
     const report = designReport();
@@ -187,33 +168,9 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
     const risk = choice.pickedRisk();
     return report && risk ? trainRiskDetails(report, risk) : null;
   });
-  const cardAt = linkedSignal<object | null, ScreenPoint | null>({
-    source: () => lit()?.source ?? null,
-    computation: () => null,
-  });
-  const card = computed((): RiskCard | null => {
-    const at = cardAt();
-    const chosen = choice.lit();
-    if (!at || !lit()) return null;
-    const design = chosenDesignRisk();
-    const details =
-      chosen?.tab === RailDesignTabKey
-        ? design && { ...design, sticksOut: null, trains: [] }
-        : chosenTrainRisk();
-    return details && { ...details, x: at.x, y: at.y };
-  });
-  let framed: object | null = null;
-  effect(() => {
-    const chosen = lit();
-    const bounds = drawing.highlight(
-      view.shapes() ?? noRails,
-      chosen?.risk ?? null,
-      middleOf(view.area()),
-    );
-    if (!view.areaFramed()) return;
-    if (chosen && bounds && chosen.source !== framed) untracked(() => view.frame(bounds));
-    framed = bounds ? (chosen?.source ?? null) : null;
-  });
+  const card = computed((): ShownRisk | null =>
+    choice.lit()?.tab === RailDesignTabKey ? chosenDesignRisk() : chosenTrainRisk(),
+  );
   return {
     designReport,
     designRisksFailed: analysis.designRisksFailed,
@@ -222,17 +179,6 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
     trainReport,
     trainsFailed: analysis.trainsFailed,
     chosenTrainRisk,
-    card,
-    pointAt: (pointer) => {
-      if (!pointer || !lit() || view.defining()) {
-        cardAt.set(null);
-        return false;
-      }
-      drawing.group.updateMatrixWorld(true);
-      const over = pointer.hits(drawing.litPlace()).length > 0;
-      cardAt.set(over ? { x: pointer.x, y: pointer.y } : null);
-      return over;
-    },
     key: computed(() => {
       if (inView().tracks.length === 0) return null;
       const legend = looks().legend;
@@ -255,48 +201,75 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
         })
       );
     }),
-    hitBy: (press) => {
-      if (view.defining()) return null;
-      drawing.group.updateMatrixWorld(true);
-      const hit = press
-        .hits(drawing.pressable())
-        .find((hit) => view.clips.every((plane) => plane.distanceToPoint(hit.point) >= 0));
-      const piece = hit && pieceHit(hit);
-      return piece ? { metresFromCamera: hit.distance, pick: () => pickedPiece.set(piece) } : null;
-    },
-    letGo: () => pickedPiece.set(null),
     bounds: () => {
       const middle = middleOf(view.area());
       return new THREE.Box3().setFromPoints(
         inView().tracks.flatMap((track) => pointsOf(track, middle)),
       );
     },
-    attach: (stage) => {
-      stage.scene.add(drawing.group);
-      untracked(place);
+    layer: {
+      drawing: [drawing, ...litRisk.drawing, routes],
+      pieces: {
+        pressable: () => drawing.pressable(),
+        pickAt: (hit) => {
+          const piece = pieceHit(hit);
+          return piece && (() => pickedPiece.set(piece));
+        },
+        letGo: () => pickedPiece.set(null),
+      },
+      lit: litRisk.lit,
+      card,
     },
-    dispose: () => drawing.dispose(),
   };
 }
 
-interface LitRisk extends LitPlace {
-  routes: Route[];
+function riskToLight(
+  what: object,
+  { tracks, signals, position, standing }: LitPlace,
+  rails: MapRails,
+  middle: { x: number; y: number },
+): RiskToLight {
+  return {
+    what,
+    lines: rails.tracks.filter((track) => tracks.includes(track.id)),
+    position,
+    pieces: (materials) => [
+      ...rails.signals
+        .filter((signal) => signals.includes(signal.id))
+        .map((signal) => litSignal(signal, middle, materials)),
+      ...(standing ? standingTrainInTheScene(rails.tracks, standing, middle, materials) : []),
+    ],
+  };
 }
 
-interface Route {
-  train: string;
-  colour: string;
-  tracks: string[];
+function litSignal(
+  signal: SignalResponse,
+  middle: { x: number; y: number },
+  materials: LayerMaterials,
+): THREE.Mesh {
+  const mesh = litMesh(
+    new THREE.SphereGeometry(PickedSignalRadius, 12, 8).translate(0, SignalPostHeight + 0.5, 0),
+    materials.onTopIn(pickedColour),
+  );
+  mesh.position.copy(footOf(signal, placeIn(middle)));
+  return Object.assign(mesh, { name: 'picked-signal' });
 }
 
-function routesOf(risk: TrainRiskResponse, report: TrainReport, drawn: MapRails): Route[] {
-  const inView = new Set(drawn.tracks.map((track) => track.id));
+function routesOf(
+  risk: TrainRiskResponse,
+  report: TrainReport,
+  drawn: MapRails,
+  middle: { x: number; y: number },
+): DrawnRoute[] {
+  const inView = new Map(drawn.tracks.map((track) => [track.id, track]));
   return trainsOf(report, risk).map(({ id, colour }) => {
     const route = report.allTrains.find((train) => train.id === id)?.legs ?? [];
     return {
-      train: id,
+      of: id,
       colour,
-      tracks: [...new Set(route.flatMap((leg) => leg.tracks).filter((track) => inView.has(track)))],
+      lines: [...new Set(route.flatMap((leg) => leg.tracks))]
+        .flatMap((track) => inView.get(track) ?? [])
+        .map((track) => ({ id: track.id, points: pointsOf(track, middle) })),
     };
   });
 }
@@ -365,12 +338,6 @@ class RailDrawing {
   readonly group = Object.assign(new THREE.Group(), { name: 'rails' });
   private readonly tracks = Object.assign(new THREE.Group(), { name: 'tracks' });
   private readonly pieces = Object.assign(new THREE.Group(), { name: 'rail-pieces' });
-  private readonly lit = Object.assign(new THREE.Group(), { name: 'picked-rail-risk' });
-  private readonly litMaterial = new THREE.MeshBasicMaterial({
-    color: pickedColour,
-    side: THREE.DoubleSide,
-    depthTest: false,
-  });
   private readonly materials: LayerMaterials;
   private ribbons = new Map<string, { track: THREE.BufferGeometry; mark: THREE.BufferGeometry }>();
   private markers: THREE.Mesh[] = [];
@@ -378,109 +345,7 @@ class RailDrawing {
 
   constructor(clips: THREE.Plane[]) {
     this.materials = new LayerMaterials(clips);
-    this.group.add(this.tracks, this.pieces, this.lit);
-  }
-
-  highlight(
-    rails: MapRails,
-    risk: LitRisk | null,
-    middle: { x: number; y: number },
-  ): THREE.Box3 | null {
-    this.lit.traverse(disposeGeometry);
-    this.lit.traverse((object) => {
-      if (object instanceof THREE.Sprite) {
-        object.material.map?.dispose();
-        object.material.dispose();
-      }
-    });
-    this.lit.clear();
-    if (!risk) return null;
-    const at = (position: TrackPosition) =>
-      new THREE.Vector3(...toScene(inCentimetres(position), middle));
-    const lit = (name: string, geometry: THREE.BufferGeometry, userData = {}) => {
-      const mesh = new THREE.Mesh(geometry, this.litMaterial);
-      Object.assign(mesh, { name, userData, renderOrder: PickedRiskRenderOrder });
-      this.lit.add(mesh);
-      return mesh;
-    };
-    const picked = new Set(risk.tracks);
-    const tracks = rails.tracks.filter((track) => picked.has(track.id));
-    if (tracks.length > 0)
-      lit(
-        'picked-risk',
-        mergeGeometries(
-          tracks.map((track) => ribbon(pointsOf(track, middle), PickedTrackWidth, PickedTrackLift)),
-        ),
-        { tracks: tracks.map((track) => track.id) },
-      );
-    const signals = new Set(risk.signals);
-    for (const signal of rails.signals.filter((signal) => signals.has(signal.id)))
-      lit(
-        'picked-signal',
-        new THREE.SphereGeometry(PickedSignalRadius, 12, 8).translate(0, SignalPostHeight + 0.5, 0),
-        { signal },
-      ).position.copy(footOf(signal, at));
-    if (risk.position)
-      lit(
-        'picked-risk-place',
-        new THREE.TorusGeometry(PickedRingRadius, 0.4, 8, 32).rotateX(Math.PI / 2),
-      ).position.copy(at(risk.position).add(new THREE.Vector3(0, PickedRingLift, 0)));
-    if (risk.standing) this.standingTrain(rails, risk.standing, middle);
-    if (this.lit.children.length === 0) return null;
-    this.lit.updateMatrixWorld(true);
-    const bounds = new THREE.Box3().setFromObject(this.lit);
-    const byId = new Map(rails.tracks.map((track) => [track.id, track]));
-    for (const route of risk.routes) {
-      const onRoute = route.tracks.flatMap((id) => byId.get(id) ?? []);
-      if (onRoute.length === 0) continue;
-      const mesh = routeRibbon(
-        onRoute.map((track) => pointsOf(track, middle)),
-        this.materials.onTopIn(route.colour),
-      );
-      Object.assign(mesh, {
-        name: 'train-route',
-        userData: { train: route.train, tracks: route.tracks },
-      });
-      this.lit.add(mesh);
-    }
-    return bounds;
-  }
-
-  private standingTrain(
-    rails: MapRails,
-    standing: TrainStandingResponse,
-    middle: { x: number; y: number },
-  ): void {
-    const byId = new Map(rails.tracks.map((track) => [track.id, track]));
-    const lineOf = (span: { track: string; from: number; to: number }) => {
-      const track = byId.get(span.track);
-      if (!track) return [];
-      const line = pointsOf(track, middle).map((point) => point.toArray());
-      return spanLine(line, track.lengthMetres, span.from, span.to).map(
-        ([x, y, z]) => new THREE.Vector3(x, y, z),
-      );
-    };
-    for (const car of standingCars(standing)) {
-      const line = lineOf(car.span);
-      if (line.length < 2) continue;
-      const mesh = new THREE.Mesh(
-        ribbon(line, CarWidth, CarLift),
-        this.materials.onTopIn(carColours[car.kind]),
-      );
-      Object.assign(mesh, {
-        name: 'standing-car',
-        userData: { car: car.car, kind: car.kind },
-        renderOrder: CarRenderOrder,
-      });
-      this.lit.add(mesh);
-    }
-    const rearmost = standing.tail.at(-1);
-    const at = rearmost && lineOf(rearmost)[0];
-    if (at) {
-      const label = textLabel(sticksOutText(standing));
-      label.position.copy(at).add(new THREE.Vector3(0, LabelLift, 0));
-      this.lit.add(label);
-    }
+    this.group.add(this.tracks, this.pieces);
   }
 
   place(
@@ -491,8 +356,7 @@ class RailDrawing {
   ): void {
     this.clear();
     this.faded = faded;
-    const at = (position: TrackPosition) =>
-      new THREE.Vector3(...toScene(inCentimetres(position), middle));
+    const at = placeIn(middle);
     const footprintOf = new Map(footprints.map((footprint) => [footprint.id, footprint]));
     const stationPiece = (
       name: string,
@@ -575,12 +439,6 @@ class RailDrawing {
     this.tracks.add(mesh);
   }
 
-  litPlace(): THREE.Object3D[] {
-    return this.lit.children.filter(
-      (object) => object instanceof THREE.Mesh && object.name !== 'train-route',
-    );
-  }
-
   pressable(): THREE.Object3D[] {
     const meshes: THREE.Object3D[] = [];
     this.group.traverseVisible((object) => {
@@ -591,8 +449,6 @@ class RailDrawing {
 
   dispose(): void {
     this.clear();
-    this.lit.traverse(disposeGeometry);
-    this.litMaterial.dispose();
     this.materials.dispose();
   }
 
@@ -708,42 +564,8 @@ class RailDrawing {
   }
 }
 
-function drawingContextOf(canvas: HTMLCanvasElement): CanvasRenderingContext2D | null {
-  try {
-    return canvas.getContext('2d');
-  } catch {
-    return null;
-  }
-}
-
-function textLabel(text: string): THREE.Sprite {
-  const canvas = document.createElement('canvas');
-  Object.assign(canvas, { width: 512, height: 85 });
-  const context = drawingContextOf(canvas);
-  if (context) {
-    context.fillStyle = 'rgba(33, 33, 33, 0.85)';
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    Object.assign(context, {
-      fillStyle: '#ffffff',
-      font: '600 40px Roboto, sans-serif',
-      textAlign: 'center',
-      textBaseline: 'middle',
-    });
-    context.fillText(text, canvas.width / 2, canvas.height / 2);
-  }
-  const label = new THREE.Sprite(
-    new THREE.SpriteMaterial({
-      map: context ? new THREE.CanvasTexture(canvas) : null,
-      depthTest: false,
-    }),
-  );
-  Object.assign(label, {
-    name: 'standing-train-label',
-    userData: { text },
-    renderOrder: CarRenderOrder,
-  });
-  label.scale.set(LabelSize.width, LabelSize.height, 1);
-  return label;
+function placeIn(middle: { x: number; y: number }): (position: TrackPosition) => THREE.Vector3 {
+  return (position) => new THREE.Vector3(...toScene(inCentimetres(position), middle));
 }
 
 function footOf(

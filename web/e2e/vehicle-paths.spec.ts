@@ -38,6 +38,7 @@ const answers: Record<string, { body: unknown }> = recorded.answers;
 interface RecordedStation {
   id: string;
   name: string;
+  place: { x: number; y: number; z: number };
   unloads: boolean;
   fluid: boolean;
   refuelling: string;
@@ -67,18 +68,49 @@ interface RecordedVehicle {
   error: string | null;
   riskCount: number;
   legs: { paths: string[]; problem: string | null }[];
+  id: string;
+  stops: { node: string; station: string | null }[];
   risks: { kind: string }[];
 }
 
 interface RecordedVehicles {
   vehicles: RecordedVehicle[];
-  vehicleRiskKinds: { kind: string; notCheckedBecause: string | null }[];
+  vehicleRiskKinds: { kind: string; count: number; notCheckedBecause: string | null }[];
 }
 
 const recordedVehicles = (): RecordedVehicles =>
   JSON.parse(JSON.stringify(answers[`GET /api/v1/world/snapshots/${trucks}/vehicles`].body));
 
 const recordedFleet = (): RecordedVehicle[] => recordedVehicles().vehicles;
+
+function withAFuelStopThatCantKeepUp(): RecordedVehicles {
+  const answer = recordedVehicles();
+  const io = answer.vehicles.find(({ name }) => name === 'IO')!;
+  const station = truckStations().find(({ name }) => name === 'IO IN')!;
+  const risk = {
+    kind: 'fuelStopCantKeepUp',
+    vehicles: [io.id],
+    sitsAt: station.id,
+    from: null,
+    stop: io.stops.find((stop) => stop.station === station.id)!,
+    position: station.place,
+    numbers: [],
+    fluidStation: null,
+    waits: [],
+    docking: [],
+    heldUp: [],
+    fuelStop: {
+      fuel: 'Desc_PackagedIonizedFuel_C',
+      neededPerMinute: 0.062,
+      couldBringPerMinute: 0.05,
+      shares: [{ vehicle: io.id, perMinute: 0.062 }],
+    },
+  };
+  io.risks = [risk];
+  io.riskCount = 1;
+  answer.vehicleRiskKinds.find(({ kind }) => kind === risk.kind)!.count = 1;
+  return answer;
+}
 
 const pathsOf = (vehicle: RecordedVehicle) => new Set(vehicle.legs.flatMap((leg) => leg.paths));
 
@@ -363,7 +395,9 @@ test.describe('the vehicle path layer on the world map', () => {
     ).toBeVisible();
     await expect(chosenVehicleRisk(page)).toContainText('no way leads from the stop before');
     await expect(chosenVehicleRisk(page)).toContainText(/E2 Wrong In at -?[\d,]+, -?[\d,]+/);
-    await expect(chosenVehicleRisk(page).locator('.risk-vehicles li')).toHaveCount(1);
+    await expect(
+      chosenVehicleRisk(page).locator('ul[aria-label="Vehicles it concerns"] li'),
+    ).toHaveCount(1);
     await expect(page.locator('path.picked-risk-place')).toHaveCount(1);
     await expect(routeOutline(page)).toHaveCount(1);
     await expect(routeOutline(page)).not.toHaveClass(/dashed/);
@@ -391,7 +425,9 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(chosenVehicleRisk(page)).toContainText(
       'Unnamed at B1 WRONG OUT LOOP 1 waits for B1 WRONG LOOP 2 at B1 WRONG IN LOOP 2, which waits for Unnamed at B1 WRONG OUT LOOP 1',
     );
-    await expect(chosenVehicleRisk(page).locator('.risk-vehicles li')).toHaveCount(2);
+    await expect(
+      chosenVehicleRisk(page).locator('ul[aria-label="Vehicles it concerns"] li'),
+    ).toHaveCount(2);
     await expect(routeOutline(page)).toHaveCount(
       pathsOf(fleet[b1Loop2]).size + pathsOf(lockedWithIt).size,
     );
@@ -422,7 +458,9 @@ test.describe('the vehicle path layer on the world map', () => {
     ]);
     await details.locator('ol.risks button.place').last().click();
     await expect(chosenVehicleRisk(page)).toContainText('Delays the vehicle');
-    await expect(chosenVehicleRisk(page).locator('.risk-vehicles li')).toHaveCount(2);
+    await expect(
+      chosenVehicleRisk(page).locator('ul[aria-label="Vehicles it concerns"] li'),
+    ).toHaveCount(2);
 
     await vehicleButton(page, b3Through).click();
     await expect(details).toHaveCount(0);
@@ -431,7 +469,7 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(routeStops(page)).toHaveCount(0);
   });
 
-  test('says why the vehicles could not be worked out, that a snapshot imported before vehicle paths had its vehicles not read, and that legacy paths and vehicles whose stops hold unknown fuel were skipped', async ({
+  test('says why the vehicles could not be worked out, that a snapshot imported before vehicle paths had its vehicles not read, that legacy paths and vehicles whose stops hold unknown fuel were skipped, that the fuel stops wait for the flow analysis, and at which fuel stop the belts bring too little', async ({
     page,
   }) => {
     const reason = 'Response status code does not indicate success: 500 (Internal Server Error).';
@@ -446,8 +484,14 @@ test.describe('the vehicle path layer on the world map', () => {
     withALegacyPath.vehicleRiskKinds.find(
       ({ kind }) => kind === 'noFuelOnTheRoute',
     )!.notCheckedBecause = fuelNotKnown;
-    let answer: 'failed' | 'notRead' | 'legacyPath' = 'failed';
+    const flowPending = 'Not checked: the flow analysis is still being worked out.';
+    withALegacyPath.vehicleRiskKinds.find(
+      ({ kind }) => kind === 'fuelStopCantKeepUp',
+    )!.notCheckedBecause = flowPending;
+    const short = withAFuelStopThatCantKeepUp();
+    let answer: 'failed' | 'notRead' | 'legacyPath' | 'short' = 'failed';
     await page.route(truckWorldsVehicles, (route) => {
+      if (answer === 'short') return route.fulfill({ json: short });
       if (answer === 'legacyPath') return route.fulfill({ json: withALegacyPath });
       return answer === 'failed'
         ? route.fulfill({
@@ -466,6 +510,7 @@ test.describe('the vehicle path layer on the world map', () => {
               vehicleRiskKinds: [],
               vehicleRisksNotCheckedBecause:
                 "The snapshot doesn't hold the vehicle paths: import the save again to check this.",
+              flowAnalysisPending: false,
             },
           });
     });
@@ -494,7 +539,34 @@ test.describe('the vehicle path layer on the world map', () => {
 
     await expect(vehiclesTab(page)).toContainText(`Wait cycle at intersections · ${skipped}`);
     await expect(vehiclesTab(page)).toContainText(`No fuel on the route · ${fuelNotKnown}`);
+    await expect(vehiclesTab(page)).toContainText(`Fuel stop can't keep up · ${flowPending}`);
     await expect(listed(page)).toHaveCount(withALegacyPath.vehicles.length);
+
+    answer = 'short';
+    await page.reload();
+    await whole(page);
+    await openVehicles(page);
+
+    await expect(vehiclesTab(page)).toContainText(
+      "Fuel stop can't keep up · Not checked at B1 WRONG IN LOOP 1",
+    );
+    await expect(vehiclesTab(page)).toContainText(
+      "Not checked at E2 Wrong In: a vehicle that stops there has a leg that can't be predicted.",
+    );
+    await vehicleButton(
+      page,
+      short.vehicles.findIndex(({ name }) => name === 'IO'),
+    ).click();
+    await expect(chosenVehicle(page).locator('ol.risks li')).toHaveText([
+      /Fuel stop can't keep up · Packaged Ionized Fuel: needed 0\.06\/min, the belts could bring 0\.05\/min; shares: IO 0\.06\/min · \s*IO IN at /,
+    ]);
+    await chosenVehicle(page).locator('ol.risks button.place').click();
+    await expect(chosenVehicleRisk(page)).toContainText('Stops the vehicle later, or can lock');
+    await expect(chosenVehicleRisk(page)).toContainText('need more fuel a minute');
+    await mapStoppedMoving(page);
+    await expect(page.locator('path.picked-risk-place')).toBeInViewport();
+    await chosenVehicleRisk(page).scrollIntoViewIfNeeded();
+    await evidence(page, 'vehicle-fuel-stop', chosenVehicleRisk(page), page.locator('.map'));
   });
 
   test('lists the vehicle path design risks in the Path design tab with a count per kind, marks each on the map while its kind is ticked, says the chosen ones order, title, summary and place at the top, lights its path with a ring at its place, lets go of it when its kind is unticked, and offers the ones on unused networks', async ({

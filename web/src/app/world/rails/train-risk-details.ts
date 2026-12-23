@@ -4,6 +4,7 @@ import { TrainRiskOrder } from '../../api/models/train-risk-order';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { TrainRiskSite } from '../../api/models/train-risk-site';
 import { place } from '../risks/place';
+import { Concerned, ShownRisk } from '../risks/risk-details';
 import { RiskKind, kindOf } from '../risks/risk-kind';
 import { onNoTrack } from './rail-design';
 import { sticksOutText } from './standing-train';
@@ -28,21 +29,6 @@ export function trainRiskPlace(risk: TrainRiskResponse): string {
   return place(siteTitles[risk.site], risk.position, onNoTrack);
 }
 
-export interface TrainRiskTrain {
-  name: string;
-  colour: string;
-  heldUp: boolean;
-}
-
-export interface TrainRiskDetails {
-  order: string;
-  title: string;
-  summary: string;
-  place: string;
-  sticksOut: string | null;
-  trains: TrainRiskTrain[];
-}
-
 export interface TrainReport {
   trains: TrainResponse[];
   riskKinds: RiskKind<TrainRiskKind, TrainRiskOrder>[];
@@ -53,7 +39,7 @@ export interface TrainReport {
 export function trainsOf(
   { allTrains }: Pick<TrainReport, 'allTrains'>,
   risk: TrainRiskResponse,
-): (TrainRiskTrain & { id: string })[] {
+): (Concerned & { id: string })[] {
   const colours = routeColours(allTrains);
   return [
     ...risk.trains.map((id) => ({ id, heldUp: false })),
@@ -66,7 +52,7 @@ export function trainsOf(
   });
 }
 
-export function trainRiskDetails(report: TrainReport, risk: TrainRiskResponse): TrainRiskDetails {
+export function trainRiskDetails(report: TrainReport, risk: TrainRiskResponse): ShownRisk {
   const kind = kindOf(report.riskKinds, risk);
   return {
     order: kind ? orderTitles[kind.order] : '',
@@ -74,10 +60,9 @@ export function trainRiskDetails(report: TrainReport, risk: TrainRiskResponse): 
     summary: kind?.summary ?? '',
     place: trainRiskPlace(risk),
     sticksOut: risk.standing && risk.standing.tail.length > 0 ? sticksOutText(risk.standing) : null,
-    trains: trainsOf(report, risk).map(({ name, colour, heldUp }) => ({
-      name,
-      colour,
-      heldUp,
-    })),
+    concerned: {
+      label: 'Its trains',
+      those: trainsOf(report, risk).map(({ name, colour, heldUp }) => ({ name, colour, heldUp })),
+    },
   };
 }

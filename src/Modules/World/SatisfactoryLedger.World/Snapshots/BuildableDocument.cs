@@ -82,7 +82,7 @@ internal sealed record BuildableDocument(
         _ => throw new ArgumentException($"{saved} is not a kind of buildable a snapshot knows", nameof(saved)),
     };
 
-    public Buildable ToBuildable(CopiedCatalog catalog, FuelBurn? fuelBurn = null)
+    public Buildable ToBuildable(CopiedCatalog catalog, FuelBurn? fuelBurn = null, BuildableId? fuelBelt = null)
     {
         var id = BuildableId.Of(Id);
         return Role switch
@@ -101,12 +101,14 @@ internal sealed record BuildableDocument(
             {
                 Inventory = InventoryOf(catalog),
                 IsStation = Stock is not null,
+                FuelBelt = fuelBelt,
             },
             BuildableDocumentRole.Consumer => new Consumer(id, BurnsOf(), GenerationOf(catalog), TakesLeftoversOnly, fuelBurn)
             {
                 InputStock = InputStockOf(),
                 Inventory = TakesLeftoversOnly ? catalog.Depot : InventoryOf(catalog),
                 IsGenerator = IsGenerator,
+                FuelBelt = fuelBelt,
             },
             BuildableDocumentRole.Logistics => new Logistics(
                 id,

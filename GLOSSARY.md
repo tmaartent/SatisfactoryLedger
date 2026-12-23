@@ -376,6 +376,24 @@ The **vehicle paths** a vehicle drives from one **stop** to the next, last to fi
 **Virtual length**:
 A **vehicle path**'s length with each climb counted extra, as the game measures it. A vehicle driving by itself burns 5 MJ per metre of it, and takes the way that is shortest by it.
 
+**Fuel stop**:
+A truck station where vehicles refuel: one of a vehicle's **stops** with fuel in its slot or a **fuel belt** bringing some, for a vehicle that burns fuel (BR-A30). A vehicle refuels only once its tank runs low, at whichever fuel stop comes next.
+_Avoid_: **refuels at** (a drone's one port)
+
+**Fuel need**:
+What the vehicles that refuel at a **fuel stop** burn there a minute: the **fuel shares** of all of them. It is **known**, or **not known** with the reason, and the station is then *not checked* (BR-A30). Worked out from the **routes**, so steadier than the station's **burn rate**, which fades to 0 between refills.
+_Avoid_: fuel demand
+
+**Fuel share**:
+The part of a vehicle's fuel that one of its **fuel stops** gives it, a minute: what its round trip costs by **virtual length**, over its time between docks, split evenly over its fuel stops (BR-A30).
+
+**Fuel belt**:
+The belt into a truck station's fuel input. It brings fuel only, and none of the station's cargo.
+
+**Could bring** (of a fuel stop's belts):
+What the **fuel belt** would bring a minute if the station took all it was offered, with the line's other consumers taking theirs and each splitter giving it its turn (BR-A30). Not what flows: that is capped at what the station burns. **Unreliable** when it may be too low: belts of unknown speed, mixed items on a plain splitter, or a flow that didn't settle.
+_Avoid_: supply (what arrives, BR-A28), spare
+
 **Vehicle error**:
 What the game shows on a vehicle it can't drive: station unreachable, not on path, too few stations, no fuel, deadlocked. Unlike a **train error**, the save keeps it, so we read it, as the vehicle's status. It is one error at a time, and only once the vehicle runs into it, so the **vehicle risks** are worked out all the same.
 
@@ -741,3 +759,6 @@ _Avoid_: scene for the stage (the scene is three.js's, inside it); canvas
 **Press**:
 A pointer pressed and let go on a 3D view within 4 pixels of where it was pressed: a click with a mouse, a tap with a finger. Moved further, it turns the view instead. The UI says *click* or *tap*, as the player does it.
 _Avoid_: tap in code and docs (a **Tap** is a consumer on a line)
+
+**Layer** (3D view):
+What an area's 3D view draws beside its buildings and belts, one per subject: the rails, the vehicle paths, the pipe risks. Each says what can be pressed, what is lit and what its card tells; the buildings and belts are not a layer (step 2026-12-23 one layer module).

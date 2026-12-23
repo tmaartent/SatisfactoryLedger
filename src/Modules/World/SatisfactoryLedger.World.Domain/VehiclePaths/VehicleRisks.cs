@@ -23,6 +23,7 @@ public static class VehicleRisks
             notChecked: new (VehicleRiskKind Kind, string? Why)[]
                 {
                     (VehicleRiskKind.NoFuelOnTheRoute, WhyFuelIsntChecked(layout, vehicles)),
+                    (VehicleRiskKind.FuelStopCantKeepUp, VehicleRiskKinds.NotCheckedWhileTheFlowIsWorkedOut),
                     (VehicleRiskKind.WaitCycleAtIntersections, WhyWaitCyclesArentChecked(layout, vehicles, holdsBlocks)),
                 }
                 .Where(reason => reason.Why is not null)

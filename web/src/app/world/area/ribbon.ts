@@ -69,6 +69,13 @@ export function routeRibbon(
   return mesh;
 }
 
+export function inLane(
+  points: readonly THREE.Vector3[],
+  { lane, of }: { lane: number; of: number },
+): THREE.Vector3[] {
+  return beside(points, (lane - (of - 1) / 2) * RouteWidth);
+}
+
 export function dashesAlong(
   points: readonly THREE.Vector3[],
   dash: number,

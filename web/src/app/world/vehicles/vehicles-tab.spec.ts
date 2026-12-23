@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { VehicleDetails } from './vehicle-details';
 import { VehicleListing } from './vehicle-listing';
@@ -39,6 +40,7 @@ const unreachable: VehicleRiskFacts = {
     waits: [],
     docking: [],
     heldUp: [],
+    fuelStop: null,
   },
   order: 'Stops the vehicle',
   title: 'Station unreachable',
@@ -47,19 +49,20 @@ const unreachable: VehicleRiskFacts = {
   place: 'In at 0, 0',
   numbers: [],
   sharedBy: 'f1, f2',
-  routes: ['f1', 'f2'].map((name) => ({
+  vehicles: ['f1', 'f2'].map((name) => ({
     name,
     colour: '#26c6da',
     paths: new Set<string>(),
     stops: new Map<string, number[]>(),
   })),
+  concerned: { label: 'Vehicles it concerns', those: [] },
 };
 
 function tabChoosing() {
   const fixture = TestBed.createComponent(VehiclesTab);
   fixture.componentRef.setInput('listing', {
     state: 'ready',
-    kindsNotChecked: [],
+    riskKinds: [],
     vehicles: [
       { id: 'f1', colour: '#26c6da', kind: 'Truck', name: 'f1', error: null, riskCount: 0 },
     ],
@@ -73,7 +76,7 @@ describe('VehiclesTab', () => {
   it('lists each vehicle with its swatch, name and kind', () => {
     const tab = tabShowing({
       state: 'ready',
-      kindsNotChecked: [],
+      riskKinds: [],
       vehicles: [
         { id: 'f1', colour: '#26c6da', kind: 'Truck', name: 'f1', error: null, riskCount: 0 },
       ],
@@ -89,7 +92,7 @@ describe('VehiclesTab', () => {
   it('shows a vehicles saved error as a red icon in the games wording', () => {
     const tab = tabShowing({
       state: 'ready',
-      kindsNotChecked: [],
+      riskKinds: [],
       vehicles: [
         {
           id: 'e2',
@@ -163,7 +166,7 @@ describe('VehiclesTab', () => {
   it('counts the risks of each vehicle', () => {
     const tab = tabShowing({
       state: 'ready',
-      kindsNotChecked: [],
+      riskKinds: [],
       vehicles: [
         { id: 'e2', colour: '#26c6da', kind: 'Truck', name: 'e2', error: null, riskCount: 1 },
         { id: 'f1', colour: '#ffca28', kind: 'Truck', name: 'f1', error: null, riskCount: 0 },
@@ -195,7 +198,6 @@ describe('VehiclesTab', () => {
   it('chooses a risk by its place, and lets go of it on a second click', () => {
     const { tab, fixture } = tabChoosing();
     fixture.componentInstance.chosen.set('f1');
-    fixture.componentRef.setInput('placesRisks', true);
     fixture.componentRef.setInput('details', { ...f1Details, risks: [unreachable] });
     fixture.detectChanges();
     const place = tab.querySelector<HTMLButtonElement>('ol.risks button.place')!;
@@ -209,6 +211,25 @@ describe('VehiclesTab', () => {
     expect(fixture.componentInstance.picked()).toBeNull();
   });
 
+  it('links to 3D from the chosen risk only', () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const { tab, fixture } = tabChoosing();
+    const other = { ...unreachable, risk: { ...unreachable.risk, sitsAt: 'elsewhere' } };
+    fixture.componentInstance.chosen.set('f1');
+    fixture.componentRef.setInput('details', { ...f1Details, risks: [other, unreachable] });
+    fixture.componentRef.setInput('seeIn3d', { route: ['/there'], query: { at: 'In' } });
+    fixture.detectChanges();
+    expect(tab.querySelector('a.see-in-3d')).toBeNull();
+
+    fixture.componentInstance.picked.set(unreachable.risk);
+    fixture.detectChanges();
+
+    const links = [...tab.querySelectorAll('ol.risks li')].map((risk) =>
+      risk.querySelector('a.see-in-3d')?.getAttribute('href'),
+    );
+    expect(links).toEqual([undefined, '/there?at=In']);
+  });
+
   it('says why the vehicle risks were not checked', () => {
     const tab = tabShowing({ state: 'notRead', risksNotChecked: 'import the save again' });
 
@@ -216,29 +237,39 @@ describe('VehiclesTab', () => {
   });
 
   it('says why a kind of vehicle risk was not checked, above the vehicles', () => {
-    const reason = '1 legacy path was skipped.';
     const tab = tabShowing({
       state: 'ready',
-      kindsNotChecked: [{ title: 'Wait cycle at intersections', reason }],
+      riskKinds: [
+        {
+          kind: 'waitCycleAtIntersections',
+          title: 'Wait cycle at intersections',
+          summary: 'They wait for each other.',
+          source: 'Truck Test World',
+          sourceUrl: 'https://example.test',
+          order: 'stopsLaterOrCanLock',
+          count: 0,
+          notCheckedBecause: '1 legacy path was skipped.',
+        },
+      ],
       vehicles: [
         { id: 'f1', colour: '#26c6da', kind: 'Truck', name: 'f1', error: null, riskCount: 0 },
       ],
     });
 
-    expect(tab.querySelector('.kind-not-checked')?.textContent?.trim()).toBe(
+    expect(tab.querySelector('app-kinds-not-checked:has(+ ul)')?.textContent?.trim()).toBe(
       'Wait cycle at intersections · 1 legacy path was skipped.',
     );
   });
 
   it('says so when no vehicle drives by itself', () => {
-    expect(tabShowing({ state: 'ready', vehicles: [], kindsNotChecked: [] }).textContent).toContain(
+    expect(tabShowing({ state: 'ready', vehicles: [], riskKinds: [] }).textContent).toContain(
       'No vehicle drives by itself',
     );
   });
 
   it('says what the page asks it to when no vehicle is listed', () => {
     const fixture = TestBed.createComponent(VehiclesTab);
-    fixture.componentRef.setInput('listing', { state: 'ready', vehicles: [], kindsNotChecked: [] });
+    fixture.componentRef.setInput('listing', { state: 'ready', vehicles: [], riskKinds: [] });
     fixture.componentRef.setInput('none', 'No vehicle drives through this area.');
     fixture.detectChanges();
 

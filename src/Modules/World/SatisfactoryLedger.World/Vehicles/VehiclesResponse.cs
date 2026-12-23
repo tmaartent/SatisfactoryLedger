@@ -1,3 +1,4 @@
+using SatisfactoryLedger.SharedKernel;
 using SatisfactoryLedger.World.Contracts.VehiclePaths;
 using SatisfactoryLedger.World.DesignRisks;
 
@@ -7,8 +8,11 @@ internal sealed record VehiclesResponse(
     bool HoldsVehiclePaths,
     IReadOnlyList<VehicleResponse> Vehicles,
     IReadOnlyList<RiskKindResponse<VehicleRiskKind, VehicleRiskOrder>> VehicleRiskKinds,
-    string? VehicleRisksNotCheckedBecause)
+    string? VehicleRisksNotCheckedBecause,
+    bool FlowAnalysisPending)
 {
+    private const int RateDecimals = 4;
+
     public static VehiclesResponse From(VehiclePathsResult result)
     {
         ArgumentNullException.ThrowIfNull(result);
@@ -16,7 +20,8 @@ internal sealed record VehiclesResponse(
             result.HoldsVehiclePaths,
             [.. result.Vehicles.Select(vehicle => VehicleOf(vehicle, result.VehicleRisks.Risks))],
             [.. result.VehicleRisks.Kinds.Select(kind => kind.ToResponse())],
-            result.VehicleRisks.NotCheckedBecause);
+            result.VehicleRisks.NotCheckedBecause,
+            result.FlowAnalysisPending);
     }
 
     private static VehicleResponse VehicleOf(VehicleResult vehicle, IReadOnlyList<VehicleRiskResult> risks) => new(
@@ -31,7 +36,7 @@ internal sealed record VehiclesResponse(
         vehicle.RoundTripSeconds is { } seconds ? (double)seconds : null,
         vehicle.RefuelsAt,
         [.. vehicle.RiskIndexes.Select(index => RiskOf(risks[index]))],
-        vehicle.RiskCount);
+        vehicle.RiskIndexes.Count);
 
     private static VehicleRiskResponse RiskOf(VehicleRiskResult risk) => new(
         risk.Kind,
@@ -44,7 +49,16 @@ internal sealed record VehiclesResponse(
         risk.FluidStation,
         [.. risk.Waits.Select(wait => new VehicleWaitResponse(StopOf(wait.Stop), wait.Vehicles))],
         risk.Docking,
-        risk.HeldUp);
+        risk.HeldUp,
+        risk.FuelStop is null ? null : FuelStopOf(risk.FuelStop));
+
+    private static FuelStopResponse FuelStopOf(FuelStopResult stop) => new(
+        stop.Need.Fuel,
+        PerMinute(stop.Need.PerMinute),
+        Math.Round(stop.CouldBringPerMinute, RateDecimals),
+        [.. stop.Need.Shares.Select(share => new FuelShareResponse(share.Vehicle, PerMinute(share.PerMinute)))]);
+
+    private static double PerMinute(string exact) => Math.Round(Rate.FromExactString(exact).ToDouble(), RateDecimals);
 
     private static VehicleStopResponse StopOf(VehicleStopResult stop) => new(stop.Node, stop.Station);
 }

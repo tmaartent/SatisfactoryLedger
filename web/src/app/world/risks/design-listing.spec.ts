@@ -15,6 +15,7 @@ interface PathRisk extends DesignRisk {
 const family: DesignRiskFamily<PathRisk, Order> = {
   orderTitles: { stops: 'Stops trucks', slows: 'Slows trucks' },
   colours: { gap: 'red', steep: 'orange', narrow: 'grey' },
+  named: 'path risks',
   noneText: 'No path risks.',
   unusedText: (count) => `${count} on unused paths`,
   placeOf: (risk) => `Path ${risk.sitsAt}`,
@@ -33,6 +34,7 @@ const kind = (
   sourceUrl: 'https://satisfactory.wiki.gg',
   order,
   count: 0,
+  notCheckedBecause: null,
 });
 const risk = (kind: PathRisk['kind'], sitsAt: string, unused = false): PathRisk => ({
   kind,

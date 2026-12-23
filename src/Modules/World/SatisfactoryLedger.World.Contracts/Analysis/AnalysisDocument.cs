@@ -9,9 +9,10 @@ public sealed record AnalysisDocument(
     IReadOnlyList<UnusedSupplyDocument> UnusedSupply,
     IReadOnlyList<UnknownSupplyDocument> UnknownSupply,
     IReadOnlyList<UnsettledPartDocument> UnsettledParts,
-    IReadOnlyDictionary<string, IReadOnlyDictionary<string, double>> Into)
+    IReadOnlyDictionary<string, IReadOnlyDictionary<string, double>> Into,
+    IReadOnlyDictionary<string, CouldBringDocument> CouldBring)
 {
-    public const int CurrentVersion = 16;
+    public const int CurrentVersion = 18;
 
     public string ToJson() => JsonSerializer.Serialize(this, SimulationJson.Options);
 

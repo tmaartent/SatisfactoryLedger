@@ -4,7 +4,7 @@ namespace SatisfactoryLedger.Catalog.Domain.GameObjects;
 
 public class Item : ICatalogEntry<Item>
 {
-    private Item(ItemId id, string name, ItemForm itemForm, bool isRawResource, int stackSize, string? fluidColour, bool isGas)
+    private Item(ItemId id, string name, ItemForm itemForm, bool isRawResource, int stackSize, string? fluidColour, bool isGas, decimal energyMegajoules)
     {
         Id = id;
         Name = name;
@@ -13,14 +13,16 @@ public class Item : ICatalogEntry<Item>
         StackSize = stackSize;
         FluidColour = fluidColour;
         IsGas = isGas;
+        EnergyMegajoules = energyMegajoules;
     }
 
     public static Item Create(
-        ItemId id, string name, ItemForm itemForm, bool isRawResource, int stackSize = 0, string? fluidColour = null, bool isGas = false)
+        ItemId id, string name, ItemForm itemForm, bool isRawResource, int stackSize = 0, string? fluidColour = null, bool isGas = false, decimal energyMegajoules = 0)
     {
         ArgumentException.ThrowIfNullOrEmpty(name);
         ArgumentOutOfRangeException.ThrowIfNegative(stackSize);
-        return new Item(id, name, itemForm, isRawResource, stackSize, fluidColour, isGas);
+        ArgumentOutOfRangeException.ThrowIfNegative(energyMegajoules);
+        return new Item(id, name, itemForm, isRawResource, stackSize, fluidColour, isGas, energyMegajoules);
     }
     
     private bool Equals(Item other)
@@ -52,6 +54,8 @@ public class Item : ICatalogEntry<Item>
 
     public bool IsGas { get; private set; }
 
+    public decimal EnergyMegajoules { get; private set; }
+
     public bool IsInGame { get; private set; } = true;
 
     public void UpdateFromGame(Item fromGame)
@@ -67,6 +71,7 @@ public class Item : ICatalogEntry<Item>
         StackSize = fromGame.StackSize;
         FluidColour = fromGame.FluidColour;
         IsGas = fromGame.IsGas;
+        EnergyMegajoules = fromGame.EnergyMegajoules;
         IsInGame = true;
     }
 

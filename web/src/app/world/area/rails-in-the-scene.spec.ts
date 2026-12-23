@@ -15,6 +15,7 @@ import { TrackPosition } from '../../api/models/track-position';
 import { TrainResponse } from '../../api/models/train-response';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { Area } from './area-model';
+import { layersFromAbove } from './layers-from-above.testing';
 import { railsInTheScene } from './rails-in-the-scene';
 
 const track = (id: string, from: number, to: number, unused = false): MapTrack => ({
@@ -129,8 +130,6 @@ function inScene(
     footprints?: FootprintDocument[];
     factoryView?: boolean;
     openTab?: string;
-    areaFramed?: boolean;
-    defining?: boolean;
   } = {},
 ) {
   const answers = new Map<unknown, unknown>([
@@ -143,9 +142,6 @@ function inScene(
   TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
   const clips = [new THREE.Plane(new THREE.Vector3(0, -1, 0), Infinity)];
   const openTab = signal<string | undefined>(options.openTab);
-  const frame = vi.fn<(box: THREE.Box3) => void>();
-  const areaFramed = signal(options.areaFramed ?? true);
-  const defining = signal(options.defining ?? false);
   const rails = TestBed.runInInjectionContext(() =>
     railsInTheScene({
       snapshot: signal({ id: 's1' }),
@@ -154,16 +150,11 @@ function inScene(
       area: signal(anArea),
       factoryView: signal(options.factoryView ?? false),
       openTab: () => openTab(),
-      frame,
-      areaFramed,
-      defining,
       clips,
     }),
   );
-  const scene = new THREE.Scene();
-  rails.attach({ scene });
   const settled = () => TestBed.inject(ApplicationRef).whenStable();
-  return { rails, scene, clips, settled, openTab, frame, areaFramed, defining };
+  return { ...layersFromAbove(rails.layer), rails, clips, settled, openTab };
 }
 
 const named = (scene: THREE.Object3D, name: string): THREE.Mesh[] => {
@@ -407,24 +398,11 @@ describe('framing the rails', () => {
   });
 });
 
-const pressFromAbove = (x: number, z = 0) => ({
-  hits: (among: readonly THREE.Object3D[]) =>
-    new THREE.Raycaster(new THREE.Vector3(x, 100, z), new THREE.Vector3(0, -1, 0)).intersectObjects(
-      [...among],
-      false,
-    ),
-});
-
-const pointerAbove = (x: number, z = 0, on = { x: 0, y: 0 }) => ({
-  ...pressFromAbove(x, z),
-  ...on,
-});
-
 describe('pressing a rail piece', () => {
   it("shows a track's rail network, that its block is being worked out, and its length", () => {
-    const { rails } = inScene({ rails: stillWorkingOut() });
+    const { rails, press } = inScene({ rails: stillWorkingOut() });
     TestBed.tick();
-    rails.hitBy(pressFromAbove(-70))!.pick();
+    press(-70);
     expect(rails.picked()).toEqual({
       title: 'Track',
       status: null,
@@ -435,11 +413,11 @@ describe('pressing a rail piece', () => {
 
   it("shows a picked track's block once the blocks arrive", async () => {
     let answer: (rails: RailsResponse) => void = () => undefined;
-    const { rails, settled } = inScene({
+    const { rails, press, settled } = inScene({
       rails: new Promise<RailsResponse>((resolve) => (answer = resolve)),
     });
     TestBed.tick();
-    rails.hitBy(pressFromAbove(0))!.pick();
+    press(0);
     answer(blocksOf);
     await settled();
     expect(rails.picked()?.lines).toEqual(['70 m long', 'Path block 2', 'Rail network 1 of 1']);
@@ -447,16 +425,16 @@ describe('pressing a rail piece', () => {
 
   it('says a track lies on an unused rail network', async () => {
     const shapes = { ...aLine, tracks: [track('main', 0, 50), track('abandoned', 50, 120, true)] };
-    const { rails, settled } = inScene({ shapes });
+    const { rails, press, settled } = inScene({ shapes });
     await settled();
-    rails.hitBy(pressFromAbove(0))!.pick();
+    press(0);
     expect(rails.picked()?.lines[2]).toBe('Rail network 2 of 2, unused: no train stops on it');
   });
 
   it("shows a signal's kind, and nothing more when it has no signal error", async () => {
-    const { rails, settled } = inScene();
+    const { rails, press, settled } = inScene();
     await settled();
-    rails.hitBy(pressFromAbove(-45, 2.5))!.pick();
+    press(-45, 2.5);
     expect(rails.picked()).toEqual({
       title: 'Block signal',
       status: null,
@@ -466,9 +444,9 @@ describe('pressing a rail piece', () => {
   });
 
   it('names the signal error of a signal in error as its status', async () => {
-    const { rails, settled } = inScene({ designRisks: inError(['entry'], false) });
+    const { rails, press, settled } = inScene({ designRisks: inError(['entry'], false) });
     await settled();
-    rails.hitBy(pressFromAbove(-45, 2.5))!.pick();
+    press(-45, 2.5);
     expect(rails.picked()).toEqual({
       title: 'Block signal',
       status: 'No exit signal: see Rail design',
@@ -478,9 +456,9 @@ describe('pressing a rail piece', () => {
   });
 
   it('shows which track end a buffer stop closes: the end of its track, its block and rail network', async () => {
-    const { rails, settled } = inScene();
+    const { rails, press, settled } = inScene();
     await settled();
-    rails.hitBy(pressFromAbove(25))!.pick();
+    press(25);
     expect(rails.picked()).toEqual({
       title: 'Buffer stop',
       status: null,
@@ -490,9 +468,9 @@ describe('pressing a rail piece', () => {
   });
 
   it("says a buffer stop's track block is being worked out until the blocks arrive", () => {
-    const { rails } = inScene({ rails: stillWorkingOut() });
+    const { rails, press } = inScene({ rails: stillWorkingOut() });
     TestBed.tick();
-    rails.hitBy(pressFromAbove(25))!.pick();
+    press(25);
     expect(rails.picked()?.lines).toEqual([
       'Closes the end of a 70 m track',
       'Blocks: being worked out',
@@ -501,18 +479,18 @@ describe('pressing a rail piece', () => {
   });
 
   it("shows a train station's name and platforms, and an empty platform's place in their row, each with its own class and id for the icon and the map", async () => {
-    const { rails, settled } = inScene();
+    const { rails, press, settled } = inScene();
     await settled();
-    rails.hitBy(pressFromAbove(-90))!.pick();
+    press(-90);
     expect(rails.picked()).toEqual({
       title: 'Train station',
       status: null,
       lines: ['Goes', 'Platforms in their row: freight, empty'],
       buildable: { id: 'station', className: 'Build_TrainStation_C' },
     });
-    rails.letGo();
+    press(-90, 60);
     expect(rails.picked()).toBeNull();
-    rails.hitBy(pressFromAbove(-55))!.pick();
+    press(-55);
     expect(rails.picked()).toEqual({
       title: 'Empty platform 2 of 2 of Goes',
       status: null,
@@ -523,32 +501,10 @@ describe('pressing a rail piece', () => {
 
   it('gives a station from an older snapshot no class name, but still its id for the map', async () => {
     const station = { ...aLine.stations[0], building: null, platforms: [] };
-    const { rails, settled } = inScene({ shapes: { ...aLine, stations: [station] } });
+    const { rails, press, settled } = inScene({ shapes: { ...aLine, stations: [station] } });
     await settled();
-    rails.hitBy(pressFromAbove(-90))!.pick();
+    press(-90);
     expect(rails.picked()?.buildable).toEqual({ id: 'station', className: null });
-  });
-
-  it('says how far the piece lies, so the page can tell it from a building in front', async () => {
-    const { rails, settled } = inScene();
-    await settled();
-    expect(rails.hitBy(pressFromAbove(-70))!.metresFromCamera).toBeCloseTo(100 - 10.05);
-  });
-
-  it('hits nothing beside the rails, or where the clip planes cut them away', async () => {
-    const { rails, clips, settled } = inScene();
-    await settled();
-    expect(rails.hitBy(pressFromAbove(-70, 30))).toBeNull();
-    clips[0].constant = 5;
-    expect(rails.hitBy(pressFromAbove(-70))).toBeNull();
-  });
-
-  it('lets a press through to the machines while a factory is being defined', async () => {
-    const { rails, settled, defining } = inScene({ defining: true });
-    await settled();
-    expect(rails.hitBy(pressFromAbove(-70))).toBeNull();
-    defining.set(false);
-    expect(rails.hitBy(pressFromAbove(-70))).not.toBeNull();
   });
 });
 
@@ -617,7 +573,7 @@ describe('the rail design risks of an area', () => {
     rails.choice.pickedDesignRisk.set(junction);
     TestBed.tick();
     const [tracks] = chosen(scene, 'picked-risk');
-    expect(tracks.userData['tracks']).toEqual(['main']);
+    expect(tracks.userData['ids']).toEqual(['main']);
     expect(chosen(scene, 'picked-signal')).toHaveLength(1);
     const [ring] = chosen(scene, 'picked-risk-place');
     expect(ring.position.x).toBeCloseTo(40 - 95);
@@ -626,6 +582,15 @@ describe('the rail design risks of an area', () => {
       expect(
         mesh.material instanceof THREE.MeshBasicMaterial && mesh.material.color.getHexString(),
       ).toBe('ffeb3b');
+  });
+
+  it('picks the track below when the lit chosen risk is pressed', async () => {
+    const { rails, press, settled } = inScene({ designRisks: report, openTab: 'rail-design' });
+    await settled();
+    rails.choice.pickedDesignRisk.set(junction);
+    TestBed.tick();
+    press(-70);
+    expect(rails.picked()?.title).toBe('Track');
   });
 
   it('lights nothing while another tab is open', async () => {
@@ -639,27 +604,34 @@ describe('the rail design risks of an area', () => {
     expect(chosen(scene, 'picked-risk-place')).toHaveLength(1);
   });
 
-  it('frames the chosen risk once, around its place', async () => {
-    const { rails, settled, frame } = inScene({ designRisks: report, openTab: 'rail-design' });
+  it('frames the chosen risk around its place, and gives its card where the pointer is over it', async () => {
+    const { rails, settled, framed, hover, card } = inScene({
+      designRisks: report,
+      openTab: 'rail-design',
+    });
     await settled();
     rails.choice.pickedDesignRisk.set(junction);
     TestBed.tick();
-    TestBed.tick();
-    expect(frame).toHaveBeenCalledTimes(1);
-    const box: THREE.Box3 = frame.mock.calls[0][0];
-    expect(box.containsPoint(new THREE.Vector3(40 - 95, 10.5, 0))).toBe(true);
-    rails.choice.pickedDesignRisk.set(null);
-    TestBed.tick();
-    expect(frame).toHaveBeenCalledTimes(1);
+
+    expect(framed).toHaveLength(1);
+    expect(framed[0].containsPoint(new THREE.Vector3(40 - 95, 10.5, 0))).toBe(true);
+
+    hover(-70);
+    expect(card()?.details).toEqual({
+      order: 'Can lock or collide',
+      title: 'Junction guarded by block signals',
+      summary: 'Trains can lock up in the junction.',
+      place: 'Block at 40, 0',
+    });
   });
 
   it('chooses the risk a See in 3D link names once the risks are in, and frames it', async () => {
-    const { rails, settled, frame } = inScene({ designRisks: report, openTab: 'rail-design' });
+    const { rails, settled, framed } = inScene({ designRisks: report, openTab: 'rail-design' });
     rails.choice.choose({ tab: 'rail-design', kind: junction.kind, sitsAt: junction.sitsAt });
     await settled();
     TestBed.tick();
     expect(rails.choice.pickedDesignRisk()).toBe(junction);
-    expect(frame).toHaveBeenCalledTimes(1);
+    expect(framed).toHaveLength(1);
   });
 
   it("chooses a named risk on an unused network with its network's risks shown", async () => {
@@ -669,21 +641,6 @@ describe('the rail design risks of an area', () => {
     TestBed.tick();
     expect(rails.choice.showUnusedDesignRisks()).toBe(true);
     expect(rails.choice.pickedDesignRisk()).toBe(unusedDeadEnd);
-  });
-
-  it('frames a named risk only once the page has framed the area', async () => {
-    const { rails, settled, frame, areaFramed } = inScene({
-      designRisks: report,
-      openTab: 'rail-design',
-      areaFramed: false,
-    });
-    rails.choice.choose({ tab: 'rail-design', kind: junction.kind, sitsAt: junction.sitsAt });
-    await settled();
-    TestBed.tick();
-    expect(frame).not.toHaveBeenCalled();
-    areaFramed.set(true);
-    TestBed.tick();
-    expect(frame).toHaveBeenCalledTimes(1);
   });
 
   it("says the chosen risk's order, title, summary and place, and nothing once let go", async () => {
@@ -699,68 +656,6 @@ describe('the rail design risks of an area', () => {
     });
     rails.choice.pickedDesignRisk.set(null);
     expect(rails.chosenDesignRisk()).toBeNull();
-  });
-
-  it("shows the lit-up risk's card at a pointer over it, and closes it at a pointer elsewhere", async () => {
-    const { rails, settled } = inScene({ designRisks: report, openTab: 'rail-design' });
-    await settled();
-    rails.choice.pickedDesignRisk.set(junction);
-    TestBed.tick();
-
-    expect(rails.pointAt(pointerAbove(-70, 0, { x: 120, y: 80 }))).toBe(true);
-    expect(rails.card()).toEqual({
-      order: 'Can lock or collide',
-      title: 'Junction guarded by block signals',
-      summary: 'Trains can lock up in the junction.',
-      place: 'Block at 40, 0',
-      sticksOut: null,
-      trains: [],
-      x: 120,
-      y: 80,
-    });
-    expect(rails.pointAt(pointerAbove(0))).toBe(false);
-    expect(rails.card()).toBeNull();
-  });
-
-  it('shows no card while a factory is being defined, so a tap on the risk reaches the machines', async () => {
-    const { rails, settled } = inScene({
-      designRisks: report,
-      openTab: 'rail-design',
-      defining: true,
-    });
-    await settled();
-    rails.choice.pickedDesignRisk.set(junction);
-    TestBed.tick();
-
-    expect(rails.pointAt(pointerAbove(-70, 0, { x: 120, y: 80 }))).toBe(false);
-    expect(rails.card()).toBeNull();
-  });
-
-  it('shows no card while nothing is lit, and closes it when the risk is let go', async () => {
-    const { rails, settled, openTab } = inScene({ designRisks: report, openTab: 'info' });
-    await settled();
-    rails.choice.pickedDesignRisk.set(junction);
-    TestBed.tick();
-    expect(rails.pointAt(pointerAbove(-70))).toBe(false);
-    expect(rails.card()).toBeNull();
-
-    openTab.set('rail-design');
-    TestBed.tick();
-    rails.pointAt(pointerAbove(-70));
-    expect(rails.card()).not.toBeNull();
-    rails.choice.pickedDesignRisk.set(null);
-    TestBed.tick();
-    expect(rails.card()).toBeNull();
-  });
-
-  it('closes the card when the pointer leaves the view', async () => {
-    const { rails, settled } = inScene({ designRisks: report, openTab: 'rail-design' });
-    await settled();
-    rails.choice.pickedDesignRisk.set(junction);
-    TestBed.tick();
-    rails.pointAt(pointerAbove(-70));
-    rails.pointAt(null);
-    expect(rails.card()).toBeNull();
   });
 });
 
@@ -887,7 +782,7 @@ describe('the train risks of an area', () => {
     TestBed.tick();
     expect(shown(scene, 'picked-risk-place')).toHaveLength(1);
     expect(
-      shown(scene, 'train-route').map((mesh) => [mesh.userData['tracks'], basicColour(mesh)]),
+      shown(scene, 'train-route').map((mesh) => [mesh.userData['ids'], basicColour(mesh)]),
     ).toEqual([
       [['side'], '#ffca28'],
       [['main'], '#f06292'],
@@ -899,10 +794,7 @@ describe('the train risks of an area', () => {
     await settled();
     rails.choice.pickedRisk.set(waitCycle);
     TestBed.tick();
-    expect(shown(scene, 'train-route').map((mesh) => mesh.userData['train'])).toEqual([
-      'coal',
-      'ore',
-    ]);
+    expect(shown(scene, 'train-route').map((mesh) => mesh.userData['of'])).toEqual(['coal', 'ore']);
   });
 
   it("draws a doesn't-fit risk's train where it stops, car by car, the part past the room red and labelled", async () => {
@@ -965,15 +857,6 @@ describe('the train risks of an area', () => {
     expect(rails.choice.pickedRisk()).toBe(throughLine);
   });
 
-  it('frames the chosen train risk once', async () => {
-    const { rails, settled, frame } = inScene({ rails: withTrains, openTab: 'trains' });
-    await settled();
-    rails.choice.pickedRisk.set(throughLine);
-    TestBed.tick();
-    TestBed.tick();
-    expect(frame).toHaveBeenCalledTimes(1);
-  });
-
   it("says the chosen train risk's order, title, summary, place and its trains with their colours", async () => {
     const { rails, settled } = inScene({ rails: withTrains });
     await settled();
@@ -985,41 +868,46 @@ describe('the train risks of an area', () => {
       summary: 'Train station on a through line, in short.',
       place: 'Blocks at 40, 0',
       sticksOut: null,
-      trains: [
-        { name: 'Ore Line', colour: '#ffca28', heldUp: false },
-        { name: 'Unnamed train', colour: '#f06292', heldUp: true },
-      ],
+      concerned: {
+        label: 'Its trains',
+        those: [
+          { name: 'Ore Line', colour: '#ffca28', heldUp: false },
+          { name: 'Unnamed train', colour: '#f06292', heldUp: true },
+        ],
+      },
     });
     rails.choice.pickedRisk.set(doesNotFit);
     expect(rails.chosenTrainRisk()?.sticksOut).toBe('16 m of the train sticks out');
   });
 
   it("shows the lit-up train risk's card with its trains, over its place but not over a train's route", async () => {
-    const { rails, settled } = inScene({ rails: withTrains, openTab: 'trains' });
+    const { rails, settled, hover, card } = inScene({ rails: withTrains, openTab: 'trains' });
     await settled();
     rails.choice.pickedRisk.set(throughLine);
     TestBed.tick();
 
-    expect(rails.pointAt(pointerAbove(0))).toBe(false);
-    expect(rails.pointAt(pointerAbove(-70, 0, { x: 5, y: 6 }))).toBe(true);
-    expect(rails.card()).toMatchObject({
+    hover(0);
+    expect(card()).toBeNull();
+    hover(-70);
+    expect(card()?.details).toMatchObject({
       title: 'Train station on a through line',
-      trains: [
-        { name: 'Ore Line', colour: '#ffca28', heldUp: false },
-        { name: 'Unnamed train', colour: '#f06292', heldUp: true },
-      ],
-      x: 5,
-      y: 6,
+      concerned: {
+        label: 'Its trains',
+        those: [
+          { name: 'Ore Line', colour: '#ffca28', heldUp: false },
+          { name: 'Unnamed train', colour: '#f06292', heldUp: true },
+        ],
+      },
     });
   });
 
   it("says in a doesn't-fit risk's card how much of the train sticks out", async () => {
-    const { rails, settled } = inScene({ rails: withTrains, openTab: 'trains' });
+    const { rails, settled, hover, card } = inScene({ rails: withTrains, openTab: 'trains' });
     await settled();
     rails.choice.pickedRisk.set(doesNotFit);
     TestBed.tick();
 
-    expect(rails.pointAt(pointerAbove(50 - 8 - 95))).toBe(true);
-    expect(rails.card()?.sticksOut).toBe('16 m of the train sticks out');
+    hover(50 - 8 - 95);
+    expect(card()?.details.sticksOut).toBe('16 m of the train sticks out');
   });
 });

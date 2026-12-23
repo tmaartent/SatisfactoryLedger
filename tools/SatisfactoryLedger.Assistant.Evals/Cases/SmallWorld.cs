@@ -105,7 +105,8 @@ internal sealed class SmallWorld(string session)
             _unused,
             [],
             [],
-            _into.ToDictionary(entry => entry.Key, entry => (IReadOnlyDictionary<string, double>)entry.Value, StringComparer.Ordinal));
+            _into.ToDictionary(entry => entry.Key, entry => (IReadOnlyDictionary<string, double>)entry.Value, StringComparer.Ordinal),
+            new Dictionary<string, CouldBringDocument>());
         return new CaseWorld(snapshot, AnalysisDocument.FromJson(analysis.ToJson()));
     }
 

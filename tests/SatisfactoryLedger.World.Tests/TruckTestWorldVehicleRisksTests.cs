@@ -95,5 +95,18 @@ public class TruckTestWorldVehicleRisksTests
         Assert.DoesNotContain(Risks, risk => risk.Vehicles.Contains(Vehicle(vehicle).Id));
     }
 
+    [Fact]
+    public void F1_would_need_24_78_coal_a_trip_if_its_stations_had_fuel()
+    {
+        Vehicle f1 = Vehicle("f1");
+        VehiclePathLayout withFuel = new(Layout.Paths, [.. Layout.Stations.Select(station => station with { CanRefuel = true })], [f1]) { FuelMegajoules = Layout.FuelMegajoules };
+
+        FuelNeed.Known[] needs = [.. FuelNeeds.Of(withFuel).Select(Assert.IsType<FuelNeed.Known>)];
+
+        Assert.All(needs, need => Assert.Equal("Desc_Coal_C", need.Fuel.Id));
+        double tripMinutes = (double)withFuel.RoundTripSecondsOf(f1)!.Value / 60;
+        Assert.Equal(24.78, needs.Sum(need => need.PerMinute.ToDouble()) * tripMinutes, 2);
+    }
+
     private static Vehicle VehicleOf(VehicleRisk risk) => Assert.Single(Layout.Vehicles, vehicle => vehicle.Id == Assert.Single(risk.Vehicles));
 }

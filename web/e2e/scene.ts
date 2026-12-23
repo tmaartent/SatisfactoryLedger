@@ -1,4 +1,6 @@
-import { Locator, Page } from '@playwright/test';
+import { expect, Locator, Page } from '@playwright/test';
+
+import { touch } from './test';
 
 const ColourTolerance = 12;
 
@@ -66,4 +68,56 @@ export async function lit(
     },
     { shot, colour, tolerance: ColourTolerance, reach },
   );
+}
+
+async function pointAt(page: Page, colour: number[]): Promise<{ x: number; y: number } | null> {
+  const masks = [page.locator('.stage > :not(canvas)'), page.locator('app-sidebar')];
+  const { inside } = await lit(page, colour, masks, 4);
+  const box = await page.locator('.stage canvas').boundingBox();
+  return inside && box && { x: box.x + inside.x, y: box.y + inside.y };
+}
+
+export async function pointAtTheLitRisk(
+  page: Page,
+  colour: number[],
+  expectCard: (card: Locator) => Promise<void>,
+): Promise<void> {
+  const card = page.locator('.stage .risk-card');
+  const onTheRisk = await pointAt(page, colour);
+  expect(onTheRisk).not.toBeNull();
+  const canvas = (await page.locator('.stage canvas').boundingBox())!;
+  const offTheRisk = { x: canvas.x + 4, y: canvas.y + canvas.height - 4 };
+  const pointTo = async ({ x, y }: { x: number; y: number }) =>
+    (await touch(page)) ? page.touchscreen.tap(x, y) : page.mouse.move(x, y);
+  await pointTo(onTheRisk!);
+  await expect(card).toBeVisible();
+  await expectCard(card);
+  await pointTo(offTheRisk);
+  await expect(card).toHaveCount(0);
+}
+
+export async function expectInTheMiddleOfTheSeenPart(page: Page, colour: number[]): Promise<void> {
+  const seen = await page.locator('.stage canvas').evaluate((canvas) => {
+    const rect = canvas.getBoundingClientRect();
+    const toolbar = document.querySelector('.toolbar')?.getBoundingClientRect().bottom ?? 0;
+    const top = Math.max(rect.top, toolbar, 0);
+    const sidebar = document.querySelector('app-sidebar');
+    const coveringTops = [sidebar, sidebar?.querySelector('.tab')]
+      .filter((element) => element != null)
+      .map((element) => element.getBoundingClientRect().top)
+      .filter((coverTop) => coverTop > top);
+    const bottom = Math.min(rect.bottom, innerHeight, ...coveringTops);
+    return { top: top - rect.top, bottom: bottom - rect.top, width: rect.width };
+  });
+  const high = seen.bottom - seen.top;
+  const offMiddle = async () => {
+    const { middle } = await lit(page, colour);
+    return middle
+      ? Math.max(
+          Math.abs(middle.y - (seen.top + high / 2)) / high,
+          Math.abs(middle.x - seen.width / 2) / seen.width,
+        )
+      : Infinity;
+  };
+  await expect.poll(offMiddle).toBeLessThan(0.2);
 }

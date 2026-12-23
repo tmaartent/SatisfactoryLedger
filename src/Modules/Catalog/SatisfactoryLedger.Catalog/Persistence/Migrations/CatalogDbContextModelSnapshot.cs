@@ -269,6 +269,10 @@ namespace SatisfactoryLedger.Catalog.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("id");
 
+                    b.Property<decimal>("EnergyMegajoules")
+                        .HasColumnType("numeric")
+                        .HasColumnName("energy_megajoules");
+
                     b.Property<string>("FluidColour")
                         .HasMaxLength(7)
                         .HasColumnType("character varying(7)")

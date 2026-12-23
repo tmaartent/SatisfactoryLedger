@@ -1,38 +1,41 @@
-import { computed, effect, signal, Signal, untracked, WritableSignal } from '@angular/core';
+import { computed, effect, signal, Signal } from '@angular/core';
 import * as THREE from 'three';
 
 import { MapVehiclePath } from '../../api/models/map-vehicle-path';
+import { TrackPosition } from '../../api/models/track-position';
+import { ShownRisk } from '../risks/risk-details';
+import {
+  PathDesignChoice,
+  pathDesignChoice,
+  PathDesignTabKey,
+} from '../vehicles/path-design-choice';
 import { PathKey, PathLook, pathLooks, PathLooks } from '../vehicles/path-looks';
 import { VehiclePathFacts, vehiclePathFacts } from '../vehicles/vehicle-path-facts';
 import { VehicleShapes } from '../vehicles/vehicles-on-the-map';
-import { vehicleChoice } from '../vehicles/vehicle-choice';
-import { VehicleDetails } from '../vehicles/vehicle-details';
-import { VehicleListing } from '../vehicles/vehicle-listing';
+import { VehicleChoice, vehicleChoice, VehiclesTabKey } from '../vehicles/vehicle-choice';
 import { VehicleRoute } from '../vehicles/vehicle-route';
 import { pickedPathColour } from '../route-colours';
-import { disposeGeometry, Press, Stage } from '../stage/stage';
-import { Area, curveInArea, middleOf } from './area-model';
+import { disposeGeometry } from '../stage/stage';
+import { Area, curveInArea, inArea, inCentimetres, middleOf } from './area-model';
 import { LayerMaterials } from './layer-materials';
+import { LitInTheScene, SceneLayer } from './layers-in-the-scene';
+import { litRibbon } from './lit-meshes';
+import { litRiskInTheScene } from './lit-risk-in-the-scene';
 import { mergedPieceHit, mergedPieces } from './merged-pieces';
 import { curveInCentimetres } from './rails-in-area';
-import { curvePoints, dashedRibbon, ribbon, routeRibbon } from './ribbon';
-
-export interface VehiclePathHit {
-  metresFromCamera: number;
-  pick(): void;
-}
+import { curvePoints, dashedRibbon, inLane, ribbon } from './ribbon';
+import { DrawnRoute, RouteDrawing } from './route-drawing';
 
 export interface VehiclesInTheScene {
   readonly key: Signal<readonly PathKey[]>;
   readonly picked: Signal<VehiclePathFacts | null>;
   readonly offersTab: Signal<boolean>;
-  readonly listing: Signal<VehicleListing>;
-  readonly chosen: WritableSignal<string | null>;
-  readonly details: Signal<VehicleDetails | null>;
-  hitBy(press: Pick<Press, 'hits'>): VehiclePathHit | null;
-  letGo(): void;
-  attach(stage: Pick<Stage, 'scene'>): void;
-  dispose(): void;
+  readonly choice: VehicleChoice;
+  readonly offersDesignTab: Signal<boolean>;
+  readonly design: PathDesignChoice;
+  readonly layer: SceneLayer;
+  readonly riskLayer: SceneLayer<ShownRisk>;
+  bounds(): THREE.Box3;
 }
 
 export interface VehiclesView {
@@ -40,18 +43,13 @@ export interface VehiclesView {
   shapes: () => VehicleShapes | undefined;
   area: () => Area;
   factoryView: () => boolean;
-  defining: () => boolean;
+  openTab: () => string | undefined;
   clips: THREE.Plane[];
   itemName: (item: string) => string;
-  frame: (box: THREE.Box3) => void;
-  areaFramed: () => boolean;
 }
 
 const PathWidth = 3.5;
 const PathLift = 0.08;
-const PickedPathWidth = 4.5;
-const PickedPathLift = 0.3;
-const PickedPathRenderOrder = 10;
 const Dashes = { dash: 4, gap: 3 };
 
 export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
@@ -61,6 +59,12 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
     const area = view.area();
     return paths().filter((path) => curveInArea(curveInCentimetres(path.curve), area));
   });
+  const inTheArea = (position: TrackPosition | null) =>
+    position !== null && inArea(inCentimetres(position), view.area());
+  const boundsOf = (paths: readonly MapVehiclePath[]) => {
+    const middle = middleOf(view.area());
+    return new THREE.Box3().setFromPoints(paths.flatMap((path) => curvePoints(path.curve, middle)));
+  };
   const drawing = new PathDrawing(view.clips);
   const pickedId = signal<string | null>(null);
   effect(() => drawing.place(inView(), looks(), middleOf(view.area()), view.factoryView()));
@@ -71,17 +75,51 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
     snapshot: view.snapshot,
     stations: () => view.shapes()?.truckStations ?? [],
     itemName: view.itemName,
-    listed: (vehicle) => vehicle.legs.some((leg) => leg.paths.some((path) => drawnIds().has(path))),
+    listed: (vehicle) =>
+      vehicle.legs.some((leg) => leg.paths.some((path) => drawnIds().has(path))) ||
+      vehicle.risks.some(({ position }) => inTheArea(position)),
   });
-  const routeDrawing = new RouteDrawing();
-  let framed: string | null = null;
+  const riskOfTheVehicle = computed(() =>
+    !view.factoryView() && view.openTab() === VehiclesTabKey ? choice.riskFacts() : null,
+  );
+  const routeDrawing = new RouteDrawing('vehicle-route');
   effect(() => {
-    const route = view.factoryView() ? null : choice.route();
-    const bounds = routeDrawing.place(inView(), route, middleOf(view.area()));
-    if (!view.areaFramed()) return;
-    const id = bounds ? untracked(choice.chosen) : null;
-    if (bounds && id !== framed) untracked(() => view.frame(bounds));
-    framed = id;
+    const chosen = view.factoryView() ? null : choice.route();
+    const routes = riskOfTheVehicle()?.vehicles ?? (chosen ? [chosen] : []);
+    routeDrawing.place(sideBySide(routes, inView(), middleOf(view.area())));
+  });
+  const lit = computed((): LitInTheScene | null => {
+    const [what, route] = [choice.chosen(), choice.route()];
+    if (view.factoryView() || !what || !route) return null;
+    const onRoute = inView().filter((path) => route.paths.has(path.id));
+    return onRoute.length > 0 ? { what, bounds: boundsOf(onRoute), pointerOver: [] } : null;
+  });
+  const design = pathDesignChoice({
+    snapshot: view.snapshot,
+    listed: ({ position }) => inTheArea(position),
+  });
+  const designRisk = computed(() =>
+    !view.factoryView() && view.openTab() === PathDesignTabKey ? design.picked() : null,
+  );
+  const litRisk = litRiskInTheScene({
+    risk: () => {
+      const chosen = riskOfTheVehicle()?.risk;
+      if (chosen)
+        return {
+          what: chosen,
+          lines: [],
+          position: inTheArea(chosen.position) ? chosen.position : null,
+        };
+      const what = designRisk();
+      return (
+        what && {
+          what,
+          lines: inView().filter((path) => what.paths.includes(path.id)),
+          position: what.position,
+        }
+      );
+    },
+    area: view.area,
   });
 
   return {
@@ -90,24 +128,36 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
       const path = pickedPath();
       return path ? vehiclePathFacts(path) : null;
     }),
-    hitBy: (press) => {
-      if (view.defining()) return null;
-      drawing.group.updateMatrixWorld(true);
-      const hit = press
-        .hits(drawing.pressable())
-        .find((hit) => view.clips.every((plane) => plane.distanceToPoint(hit.point) >= 0));
-      const id = hit && mergedPieceHit<string>(hit, 'paths');
-      return id ? { metresFromCamera: hit.distance, pick: () => pickedId.set(id) } : null;
+    offersTab: computed(() => {
+      const listing = choice.listing();
+      const listsVehicles = listing.state === 'ready' && listing.vehicles.length > 0;
+      return !view.factoryView() && (inView().length > 0 || listsVehicles);
+    }),
+    offersDesignTab: computed(() => {
+      const stations = view.shapes()?.truckStations ?? [];
+      return (
+        !view.factoryView() &&
+        (inView().length > 0 || stations.some((station) => inTheArea(station.place)))
+      );
+    }),
+    design,
+    choice,
+    bounds: () => boundsOf(inView()),
+    layer: {
+      drawing: [drawing, routeDrawing],
+      pieces: {
+        pressable: () => drawing.pressable(),
+        pickAt: (hit) => {
+          const id = mergedPieceHit<string>(hit, 'paths');
+          return id ? () => pickedId.set(id) : null;
+        },
+        letGo: () => pickedId.set(null),
+      },
+      lit,
     },
-    offersTab: computed(() => !view.factoryView() && inView().length > 0),
-    listing: choice.listing,
-    chosen: choice.chosen,
-    details: choice.details,
-    letGo: () => pickedId.set(null),
-    attach: (stage) => stage.scene.add(drawing.group, routeDrawing.group),
-    dispose: () => {
-      drawing.dispose();
-      routeDrawing.dispose();
+    riskLayer: {
+      ...litRisk,
+      card: computed(() => riskOfTheVehicle() ?? design.details()),
     },
   };
 }
@@ -127,15 +177,11 @@ class PathDrawing {
   highlight(path: MapVehiclePath | undefined, middle: { x: number; y: number }): void {
     empty(this.picked);
     if (!path) return;
-    const mesh = new THREE.Mesh(
-      ribbon(curvePoints(path.curve, middle), PickedPathWidth, PickedPathLift),
+    const mesh = litRibbon(
+      [curvePoints(path.curve, middle)],
       this.materials.onTopIn(pickedPathColour),
     );
-    Object.assign(mesh, {
-      name: 'picked-vehicle-path',
-      renderOrder: PickedPathRenderOrder,
-      userData: { path: path.id },
-    });
+    Object.assign(mesh, { name: 'picked-vehicle-path', userData: { path: path.id } });
     this.picked.add(mesh);
   }
 
@@ -192,33 +238,20 @@ function empty(group: THREE.Group): void {
   group.clear();
 }
 
-class RouteDrawing {
-  readonly group = Object.assign(new THREE.Group(), { name: 'vehicle-route' });
-  private readonly materials = new LayerMaterials([]);
-
-  place(
-    paths: readonly MapVehiclePath[],
-    route: VehicleRoute | null,
-    middle: { x: number; y: number },
-  ): THREE.Box3 | null {
-    empty(this.group);
-    const onRoute = route ? paths.filter((path) => route.paths.has(path.id)) : [];
-    if (!route || onRoute.length === 0) return null;
-    const mesh = routeRibbon(
-      onRoute.map((path) => curvePoints(path.curve, middle)),
-      this.materials.onTopIn(route.colour),
-    );
-    Object.assign(mesh, {
-      name: 'vehicle-route',
-      userData: { vehicle: route.name, paths: onRoute.map((path) => path.id) },
-    });
-    this.group.add(mesh);
-    this.group.updateMatrixWorld(true);
-    return new THREE.Box3().setFromObject(this.group);
-  }
-
-  dispose(): void {
-    empty(this.group);
-    this.materials.dispose();
-  }
+function sideBySide(
+  routes: readonly VehicleRoute[],
+  paths: readonly MapVehiclePath[],
+  middle: { x: number; y: number },
+): DrawnRoute[] {
+  return routes.map((route) => ({
+    of: route.name,
+    colour: route.colour,
+    lines: paths
+      .filter((path) => route.paths.has(path.id))
+      .map((path) => {
+        const sharing = routes.filter((one) => one.paths.has(path.id));
+        const inItsLane = { lane: sharing.indexOf(route), of: sharing.length };
+        return { id: path.id, points: inLane(curvePoints(path.curve, middle), inItsLane) };
+      }),
+  }));
 }
