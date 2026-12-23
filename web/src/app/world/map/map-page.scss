@@ -396,6 +396,7 @@ button.active {
 
 .pipe-design > .muted,
 .rail-design > .muted,
+.path-design > .muted,
 .trains > .muted {
   margin: 4px 16px;
 }
@@ -408,7 +409,7 @@ button.active {
   overflow-anchor: none;
 }
 
-.chosen-pipe-risk {
+.chosen-risk {
   padding-bottom: 8px;
   border-bottom: 1px solid rgb(128 128 128 / 25%);
 

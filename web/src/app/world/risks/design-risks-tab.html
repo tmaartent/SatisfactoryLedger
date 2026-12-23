@@ -2,10 +2,10 @@
 @if (listing().unused > 0) {
   <label class="unused">
     <input type="checkbox" [checked]="showUnused()" (change)="showUnused.set(!showUnused())" />
-    Show {{ listing().unused }} more {{ family().onUnusedText }}
+    {{ family().unusedText(listing().unused) }}
   </label>
 }
-@if (listing().listed.length === 0) {
+@if (listing().listed.length === 0 && report().notCheckedBecause === null) {
   <p>{{ family().noneText }}</p>
 }
 @for (order of listing().orders; track order.order) {
@@ -13,6 +13,17 @@
   @for (group of order.kinds; track group.kind.kind) {
     <details [class.quiet]="group.risks.length === 0">
       <summary>
+        @if (unticked(); as unticked) {
+          @if (group.risks.length > 0) {
+            <input
+              type="checkbox"
+              [attr.aria-label]="'Show ' + group.kind.title"
+              [checked]="!unticked.has(group.kind.kind)"
+              (click)="$event.stopPropagation()"
+              (change)="toggle(group.kind.kind, unticked)"
+            />
+          }
+        }
         <span class="dot" [style.background-color]="colourOf(group.kind.kind)"></span>
         <strong>{{ group.kind.title }}</strong>
         <span class="muted"

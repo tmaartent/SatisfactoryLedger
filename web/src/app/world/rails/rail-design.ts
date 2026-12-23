@@ -2,8 +2,10 @@ import { RailDesignRiskOrder } from '../../api/models/rail-design-risk-order';
 import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
 import { RailRiskSite } from '../../api/models/rail-risk-site';
 import { DesignRiskFamily } from '../risks/design-listing';
-import { place } from './place';
+import { place } from '../risks/place';
 import { trainName } from './train-name';
+
+export const onNoTrack = 'on no track the save still holds';
 
 const siteTitles: Record<RailRiskSite, string> = {
   trackEnd: 'Track end',
@@ -36,8 +38,8 @@ export const railDesign: DesignRiskFamily<RailDesignRiskResponse, RailDesignRisk
     pathSignalWhereABlockSignalWouldDo: '#757575',
   },
   noneText: 'No rail design risks stand here.',
-  onUnusedText: 'on unused rail networks (no train stops on them)',
-  placeOf: (risk) => place(siteTitles[risk.site], risk.position),
+  unusedText: (count) => `Show ${count} more on unused rail networks (no train stops on them)`,
+  placeOf: (risk) => place(siteTitles[risk.site], risk.position, onNoTrack),
   concernsOf: (risk) =>
     risk.trains.length > 0 ? `trains: ${risk.trains.map(trainName).join(', ')}` : null,
 };
