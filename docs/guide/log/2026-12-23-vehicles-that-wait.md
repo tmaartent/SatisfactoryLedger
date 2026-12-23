@@ -12,6 +12,7 @@ Ticket #420 of spec #403, rule BR-A30. The Vehicles tab now says which vehicles 
 - **The save reader** counts each vehicle path's blocks (`mPathBlocks`).
 - **What wasn't checked is said per kind:** a legacy path on a route, or a snapshot without the block counts. `/vehicles` gives the reason on the kind, and the tab shows it above the list.
 - **Stored and answered:** the `vehicles` result is at version 4, with the places held, who waits at each, who docks and who is held up.
+- **Clearer tab icons** (the owner): a road for Path design and a rail track for Rail design. The icon font has no track, so `web/src/app/sidebar/tab-icon.ts` draws it as an SVG; every other name is still a font icon.
 - **The page tests** walk through both kinds on the recorded Truck Test World.
 
 The Truck Test World has one of each: B1's two trucks, and B3's station. B2 and the working routes give neither.
