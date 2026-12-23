@@ -336,6 +336,29 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
     expect(map.getContainer().querySelectorAll('.leaflet-tooltip')).toHaveLength(0);
   });
 
+  it('highlights a path tapped beside its thin line', () => {
+    const { drawn } = onAMap();
+    const line = drawn('path.vehicle-path')[2].getAttribute('d');
+
+    click(drawn('path.vehicle-path-touch')[2]);
+
+    expect(drawn('path.picked-vehicle-path')[0].getAttribute('d')).toBe(line);
+  });
+
+  it('draws the touch targets beneath every line, so that a tap on a line is for that line', () => {
+    const { drawn } = onAMap();
+
+    const targets = [...drawn('path.vehicle-path-touch')];
+    const firstLine = drawn('path.vehicle-path-casing')[0];
+
+    expect(targets).toHaveLength(4);
+    expect(
+      targets.every(
+        (target) => target.compareDocumentPosition(firstLine) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ),
+    ).toBe(true);
+  });
+
   it('keeps a clicked path highlighted when the layer is drawn again', () => {
     const { onTheMap, drawn } = onAMap();
     click(drawn('path.vehicle-path.legacy')[0]);

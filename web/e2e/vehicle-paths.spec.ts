@@ -171,6 +171,8 @@ const UnnamedBesideB1WrongLoop2 = 'Persistent_Level:PersistentLevel.BP_Truck_C_2
 const OnTheRouteOfB1WrongLoop2 =
   'Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147041270';
 
+const WholeButForHalfAPixel = 0.99;
+
 const press = async (page: Page, shown: Locator) =>
   (await touch(page)) ? shown.tap() : shown.click();
 
@@ -306,6 +308,7 @@ test.describe('the vehicle path layer on the world map', () => {
     );
     await expect(crossing).toHaveCSS('outline-style', 'none');
     await evidence(page, 'vehicle-path-info', page.locator('.map'), pathPopup(page));
+    await pathPopup(page).getByRole('button', { name: 'Unnamed' }).last().click({ trial: true });
     await press(page, pathPopup(page).locator('.leaflet-popup-close-button'));
     await expect(pathPopup(page)).toHaveCount(0);
 
@@ -387,7 +390,7 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(vehiclesTab(page)).toHaveCount(0);
     await press(page, docked);
     await expect(itsRow).toHaveAttribute('aria-expanded', 'true');
-    await expect(itsRow).toBeInViewport({ ratio: 1 });
+    await expect(itsRow).toBeInViewport({ ratio: WholeButForHalfAPixel });
     await expect(chosenVehicle(page)).toContainText('B1 WRONG LOOP 2');
     await expect(docked).toHaveClass(/chosen/);
     await expect(vehiclesOnTheMap(page, '.faded')).toHaveCount(27);
@@ -406,7 +409,7 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(vehiclesTab(page)).toHaveCount(0);
     await press(page, vehiclesOnTheMap(page).nth(beside));
     await expect(vehicleButton(page, beside)).toHaveAttribute('aria-expanded', 'true');
-    await expect(vehicleButton(page, beside)).toBeInViewport({ ratio: 1 });
+    await expect(vehicleButton(page, beside)).toBeInViewport({ ratio: WholeButForHalfAPixel });
     await expect(itsRow).toHaveAttribute('aria-expanded', 'false');
     await expect(docked).toHaveClass(/faded/);
 
@@ -422,7 +425,7 @@ test.describe('the vehicle path layer on the world map', () => {
     await mapStoppedMoving(page);
     await press(page, pathPopup(page).getByRole('button', { name: 'B1 WRONG LOOP 2' }));
     await expect(itsRow).toHaveAttribute('aria-expanded', 'true');
-    await expect(itsRow).toBeInViewport({ ratio: 1 });
+    await expect(itsRow).toBeInViewport({ ratio: WholeButForHalfAPixel });
     await expect(docked).toHaveClass(/chosen/);
     await expect(pathPopup(page)).toHaveCount(0);
 

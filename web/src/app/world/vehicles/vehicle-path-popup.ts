@@ -4,9 +4,11 @@ import { ListedVehicle } from './vehicle-listing';
 import { VehiclePathFacts } from './vehicle-path-facts';
 
 const PopupWidth = 260;
+const PopupEdges = 52;
 const PopupHeight = 240;
-const AutoPanMargin = 5;
+const LegendGap = 8;
 const ClearOfTheZoomButtons = 48;
+const ClearOfTheLayerButtons = 112;
 
 export interface PathInThePopup {
   readonly at: L.LatLng;
@@ -42,7 +44,7 @@ export class VehiclePathPopup {
       maxWidth: PopupWidth,
       maxHeight: PopupHeight,
       closeOnClick: false,
-      autoPanPaddingTopLeft: [ClearOfTheZoomButtons, AutoPanMargin],
+      autoPanPaddingTopLeft: [clearOnTheLeft(this.map.getContainer()), ClearOfTheLayerButtons],
     })
       .setLatLng(path.at)
       .setContent(this.content(path))
@@ -87,6 +89,15 @@ export class VehiclePathPopup {
     button.addEventListener('click', () => this.vehicleClicked(id));
     return button;
   }
+}
+
+function clearOnTheLeft(map: HTMLElement): number {
+  const legend = map.parentElement?.querySelector('.legend');
+  if (!legend) return ClearOfTheZoomButtons;
+  const { left, width } = map.getBoundingClientRect();
+  const besideIt = legend.getBoundingClientRect().right - left + LegendGap;
+  const fits = besideIt + PopupWidth + PopupEdges <= width;
+  return fits ? Math.max(besideIt, ClearOfTheZoomButtons) : ClearOfTheZoomButtons;
 }
 
 function textIn(tag: string, text: string, className = ''): HTMLElement {

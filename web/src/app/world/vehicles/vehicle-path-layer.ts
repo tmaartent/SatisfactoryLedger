@@ -20,6 +20,7 @@ const AboveLeafletsSvgAt200 = '201';
 const Casing = '#111111';
 const CasingWeight = 6;
 const PathWeight = 3;
+const TouchWeight = 28;
 const PickedWeight = 13;
 const WayMarkSize = 14;
 const WayMarksFromZoom = 1;
@@ -47,6 +48,7 @@ export interface ClickedPath {
 }
 
 export class VehiclePathLayer {
+  private readonly touchTargets = L.layerGroup();
   private readonly paths = L.layerGroup();
   private readonly wayMarks = L.layerGroup();
   private readonly routeOutlines = L.layerGroup();
@@ -93,6 +95,7 @@ export class VehiclePathLayer {
     const groups = [
       this.routeOutlines,
       this.pickedPath,
+      this.touchTargets,
       this.paths,
       this.wayMarks,
       this.stations,
@@ -109,12 +112,14 @@ export class VehiclePathLayer {
     const routesAlong = (path: MapVehiclePath) =>
       routes.filter((route) => route.paths.has(path.id));
     for (const path of paths) this.drawRouteOutlines(path, routesAlong(path), atRisk.length > 1);
+    for (const path of paths) this.drawTouchTarget(path);
     for (const path of paths)
       this.drawPath(path, looks, routes.length === 0 || routesAlong(path).length > 0);
     for (const station of stations) this.drawStation(station, looks);
     if (chosen) this.drawRouteStops(chosen, stations);
     this.routeOutlines.addTo(this.map);
     this.pickedPath.addTo(this.map);
+    this.touchTargets.addTo(this.map);
     this.paths.addTo(this.map);
     this.routeStops.addTo(this.map);
     this.showMarksWhenZoomedIn();
@@ -263,6 +268,25 @@ export class VehiclePathLayer {
     }
   }
 
+  private click(id: string, at: L.LatLng): void {
+    this.pick(id);
+    this.pathClicked({ id, at });
+  }
+
+  private drawTouchTarget({ id, curve }: MapVehiclePath): void {
+    const line = sampleCurve(curve, fromMetres);
+    if (line.length < 2) return;
+    L.polyline(line, {
+      pane: Pane,
+      renderer: this.renderer,
+      weight: TouchWeight,
+      opacity: 0,
+      className: 'vehicle-path-touch',
+    })
+      .on('click', ({ latlng }: L.LeafletMouseEvent) => this.click(id, latlng))
+      .addTo(this.touchTargets);
+  }
+
   private drawPath(path: MapVehiclePath, looks: PathLooks, onRoute: boolean): void {
     const look = looks.of(path.id);
     const line = sampleCurve(path.curve, fromMetres);
@@ -292,9 +316,8 @@ export class VehiclePathLayer {
         className: TooltipClass,
       })
       .on('click', ({ latlng }: L.LeafletMouseEvent) => {
-        this.pick(path.id);
         drawn.closeTooltip();
-        this.pathClicked({ id: path.id, at: latlng });
+        this.click(path.id, latlng);
       })
       .addTo(this.paths);
     this.drawWayMark(line, look.colour);
