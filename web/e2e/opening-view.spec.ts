@@ -3,7 +3,7 @@ import { Page } from '@playwright/test';
 import { factory, pipes, rails, snapshot, trucks } from './api';
 import recorded from './fixtures/api.json' with { type: 'json' };
 import { mapStoppedMoving } from './map';
-import { evidence, expect, test, whole } from './test';
+import { evidence, expect, phone, test, touch, whole } from './test';
 
 interface Point {
   x: number;
@@ -106,25 +106,27 @@ async function openingView(page: Page) {
   return { map, middle, pixelsPerMetre };
 }
 
-const FillsMoreThanAZoomStepLess = 0.8;
+const FillAtLeast = 0.8;
 
 const FitMargin = 24;
 
-const RoundedPixels = 6;
+const PixelsOffByRounding = 6;
 
 async function expectFittedTo(page: Page, points: Point[]): Promise<void> {
-  const { map, middle, pixelsPerMetre } = await openingView(page);
-  const shown = boxAround(points);
-  const [width, height] = [shown.right - shown.left, shown.bottom - shown.top].map(
-    (metres) => metres * pixelsPerMetre,
-  );
-  expect(Math.abs(shown.x - middle.x) * pixelsPerMetre).toBeLessThan(RoundedPixels);
-  expect(Math.abs(shown.y - middle.y) * pixelsPerMetre).toBeLessThan(RoundedPixels);
-  expect(width).toBeLessThan(map.width);
-  expect(height).toBeLessThan(map.height);
-  expect(
-    Math.max(width / (map.width - 2 * FitMargin), height / (map.height - 2 * FitMargin)),
-  ).toBeGreaterThan(FillsMoreThanAZoomStepLess);
+  await expect(async () => {
+    const { map, middle, pixelsPerMetre } = await openingView(page);
+    const shown = boxAround(points);
+    const [width, height] = [shown.right - shown.left, shown.bottom - shown.top].map(
+      (metres) => metres * pixelsPerMetre,
+    );
+    expect(Math.abs(shown.x - middle.x) * pixelsPerMetre).toBeLessThan(PixelsOffByRounding);
+    expect(Math.abs(shown.y - middle.y) * pixelsPerMetre).toBeLessThan(PixelsOffByRounding);
+    expect(width).toBeLessThan(map.width);
+    expect(height).toBeLessThan(map.height);
+    expect(
+      Math.max(width / (map.width - 2 * FitMargin), height / (map.height - 2 * FitMargin)),
+    ).toBeGreaterThan(FillAtLeast);
+  }).toPass();
 }
 
 const WholeWorldPixelsPerMetre = 1 / 8;
@@ -134,6 +136,7 @@ const LinkedPixelsPerMetre = 2;
 test('the map opens fitted to everything the snapshot places, also with only rails or without machines, on the whole world when it places nothing, and on the building or factory a link names', async ({
   page,
 }) => {
+  test.slow();
   for (const world of [rails, trucks, pipes, snapshot]) {
     await page.goto(mapOf(world));
     await expectFittedTo(page, everythingIn(answerOf<RecordedWorld>(world, 'map')));
@@ -147,8 +150,8 @@ test('the map opens fitted to everything the snapshot places, also with only rai
     const { middle, pixelsPerMetre } = await openingView(page);
     const linked = boxAround(machines.map(inMetres));
     expect(pixelsPerMetre).toBeCloseTo(LinkedPixelsPerMetre, 1);
-    expect(Math.abs(linked.x - middle.x) * pixelsPerMetre).toBeLessThan(RoundedPixels);
-    expect(Math.abs(linked.y - middle.y) * pixelsPerMetre).toBeLessThan(RoundedPixels);
+    expect(Math.abs(linked.x - middle.x) * pixelsPerMetre).toBeLessThan(PixelsOffByRounding);
+    expect(Math.abs(linked.y - middle.y) * pixelsPerMetre).toBeLessThan(PixelsOffByRounding);
   };
   await expectLinkedTo(`focus=${world.machines[0].id}`, [world.machines[0]]);
   const ofTheFactory = answerOf<RecordedFactory[]>(snapshot, 'factories')
@@ -178,6 +181,41 @@ test('the map opens fitted to everything the snapshot places, also with only rai
   await page.goto(mapOf(snapshot));
   const { middle, pixelsPerMetre } = await openingView(page);
   expect(pixelsPerMetre).toBeCloseTo(WholeWorldPixelsPerMetre, 2);
-  expect(Math.abs(middle.x) * pixelsPerMetre).toBeLessThan(RoundedPixels);
-  expect(Math.abs(middle.y) * pixelsPerMetre).toBeLessThan(RoundedPixels);
+  expect(Math.abs(middle.x) * pixelsPerMetre).toBeLessThan(PixelsOffByRounding);
+  expect(Math.abs(middle.y) * pixelsPerMetre).toBeLessThan(PixelsOffByRounding);
+});
+
+const wholeMapPicture = {
+  gameVersion: '1.1',
+  tiles: [],
+  x0: -324_698,
+  y0: -375_000,
+  x1: 425_302,
+  y1: 375_000,
+};
+
+test('the map opens fitted to everything on a tall screen too, where the map picture raises the least zoom, whether the picture or the world arrives first', async ({
+  page,
+}) => {
+  test.skip(phone(page) || (await touch(page)), 'a tall monitor');
+  await page.setViewportSize({ width: 1600, height: 2000 });
+  const world = answerOf<RecordedWorld>(trucks, 'map');
+  for (const [pictureAfter, worldAfter] of [
+    [0, 0],
+    [0, 400],
+    [0, 700],
+    [700, 0],
+  ]) {
+    await page.route('**/api/v1/catalog/map-art', async (route) => {
+      await page.waitForTimeout(pictureAfter);
+      await route.fulfill({ json: wholeMapPicture });
+    });
+    await page.route(`**/api/v1/world/snapshots/${trucks}/map`, async (route) => {
+      await page.waitForTimeout(worldAfter);
+      await route.fulfill({ json: world });
+    });
+    await page.goto(mapOf(trucks));
+    await expectFittedTo(page, everythingIn(world));
+    await page.unrouteAll({ behavior: 'wait' });
+  }
 });

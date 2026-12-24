@@ -7,8 +7,9 @@ Issue #329. The map opened fitted to the machines only, so a world with only rai
 - **One rule for every world:** the map opens fitted to all buildings, conveyors, rails, train stations with their platforms, vehicle paths, truck stations and vehicles. Resource nodes don't count. A world that places nothing opens on the whole world.
 - **`placesInTheWorld`** (`web/src/app/world/map/map-model.ts`) answers where everything stands, in map points. Buildings and conveyors come in centimetres, rails, paths and vehicles in metres; a curve's tangents are left out.
 - **The map page** (`map-page.ts`) fits to those places once, in `openOnEverythingInTheWorld`, apart from drawing the machines. A link to a building and a highlighted factory still decide the view.
-- **Tests:** the places are tested in `map-model.spec.ts`. The new `web/e2e/opening-view.spec.ts` reads the view back through the pointer's coordinates in the legend, for the rail, truck, pipe and development worlds, an empty world, a link to a building and a highlighted factory.
-- **Tidied tests:** `rails.spec.ts` and `vehicle-paths.spec.ts` no longer look for the tracks and paths first. One pick of a train stays: the platforms built turned round are at the edge of the rail world, so a close-up of them needs a place whatever the opening view is.
+- **A tall screen:** there the map picture raises the least zoom, and Leaflet's `setMinZoom` zoomed in with an animation that undid the opening view. `holdToExtent` (`hold-to-extent.ts`) now zooms in at once.
+- **Tests:** the places are tested in `map-model.spec.ts`. The new `web/e2e/opening-view.spec.ts` reads the view back through the pointer's coordinates in the legend, for the rail, truck, pipe and development worlds, an empty world, a link to a building and a highlighted factory, and on a tall screen with a map picture. It lists what should be in view itself, on purpose: it checks `placesInTheWorld` rather than repeating its answer.
+- **Tidied tests:** the `rail-layer`, `tracks-before-blocks` and `vehicle-path-layer` shots now show the opening view or one step closer. `rails.spec.ts` and `vehicle-paths.spec.ts` no longer look for the tracks and paths first. One pick of a train stays: the platforms built turned round are at the edge of the rail world, so a close-up of them needs a place whatever the opening view is.
 
 ## Framework points
 

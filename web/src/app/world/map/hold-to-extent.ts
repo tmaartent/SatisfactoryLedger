@@ -3,6 +3,8 @@ import * as L from 'leaflet';
 interface HoldableLeafletMap {
   getSize(): { x: number; y: number };
   getBoundsZoom(bounds: L.LatLngBounds): number;
+  getZoom(): number;
+  setZoom(zoom: number, options: { animate: boolean }): unknown;
   setMinZoom(zoom: number): unknown;
   setMaxBounds(bounds?: L.LatLngBounds): unknown;
 }
@@ -21,6 +23,8 @@ export function holdToExtent(
   const laidOut = size.x > 0 && size.y > 0;
   if (!laidOut) return;
   const bounds = L.latLngBounds(mapPictureExtent);
-  map.setMinZoom(map.getBoundsZoom(bounds));
+  const wholePicture = map.getBoundsZoom(bounds);
+  if (map.getZoom() < wholePicture) map.setZoom(wholePicture, { animate: false });
+  map.setMinZoom(wholePicture);
   map.setMaxBounds(bounds);
 }
