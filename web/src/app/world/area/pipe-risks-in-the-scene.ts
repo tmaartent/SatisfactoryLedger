@@ -1,27 +1,9 @@
-import {
-  computed,
-  effect,
-  linkedSignal,
-  ResourceRef,
-  signal,
-  Signal,
-  untracked,
-  WritableSignal,
-} from '@angular/core';
+import { computed, effect, ResourceRef, signal, Signal } from '@angular/core';
 import * as THREE from 'three';
 
-import { DesignRiskKind } from '../../api/models/design-risk-kind';
-import { DesignRiskResponse } from '../../api/models/design-risk-response';
-import { DesignRisksResponse } from '../../api/models/design-risks-response';
 import { WorldMapResponse } from '../../api/models/world-map-response';
 import { loaded } from '../../shared/loaded';
-import {
-  DesignRiskListing,
-  designRiskListing,
-  DesignRiskNames,
-  designRiskNames,
-} from '../design-risks/design-risk-list';
-import { storedDesignRisks } from '../design-risks/stored-design-risks';
+import { PipeRiskChoice, pipeRiskChoice } from '../design-risks/pipe-risk-choice';
 import { DesignRiskCount } from '../findings-summary';
 import { Position } from '../../shared/display';
 import { Area, middleOf, risksStandingIn, toScene } from './area-model';
@@ -30,18 +12,13 @@ import { SeeIn3dChoice } from './see-in-3d';
 import { designRiskHighlights, DesignRiskHighlights, RiskPieces } from './design-risk-highlights';
 
 export interface PipeRisksInTheScene {
-  readonly answer: ResourceRef<DesignRisksResponse | undefined>;
-  readonly listing: Signal<DesignRiskListing>;
-  readonly names: Signal<DesignRiskNames>;
+  readonly choice: PipeRiskChoice;
   readonly count: Signal<DesignRiskCount>;
-  readonly showUnconnected: WritableSignal<boolean>;
-  readonly unticked: WritableSignal<ReadonlySet<DesignRiskKind>>;
-  readonly focused: WritableSignal<DesignRiskResponse | null>;
   readonly layer: SceneLayer;
-  choose(choice: PipeDesignChoice): void;
+  choose(requested: PipeDesignRequest): void;
 }
 
-export type PipeDesignChoice = Pick<
+export type PipeDesignRequest = Pick<
   Extract<SeeIn3dChoice, { tab: 'pipe-design' }>,
   'kind' | 'piece'
 >;
@@ -56,30 +33,20 @@ export interface PipeRisksView {
   defining: () => boolean;
 }
 
-const PipeDesignTab = 'pipe-design';
-
 export function pipeRisksInTheScene(view: PipeRisksView): PipeRisksInTheScene {
-  const answer = storedDesignRisks(view.snapshot, view.world);
-  const showUnconnected = signal(false);
-  const unticked = signal<ReadonlySet<DesignRiskKind>>(new Set());
-  const listing = computed(() =>
-    designRiskListing(risksStandingIn(loaded(answer)?.risks ?? [], view.area()), showUnconnected()),
-  );
-  const focused = linkedSignal<DesignRiskListing, DesignRiskResponse | null>({
-    source: listing,
-    computation: (now, before) =>
-      before?.value && now.listed.includes(before.value) ? before.value : null,
+  const choice = pipeRiskChoice({
+    snapshot: view.snapshot,
+    openTab: view.openTab,
+    world: view.world,
+    buildingName: view.buildingName,
+    kept: (risks) => risksStandingIn(risks, view.area()),
   });
-  const lit = computed(() =>
-    view.openTab() === PipeDesignTab && !view.defining()
-      ? listing().listed.filter((risk) => !unticked().has(risk.kind))
-      : [],
-  );
+  const lit = computed(() => (view.defining() ? [] : choice.drawn()));
   const highlights = new DesignRiskHighlights();
   const litFocused = signal<LitInTheScene | null>(null);
   effect(() => {
     const risks = lit();
-    const part = focused();
+    const part = choice.lit()?.risk ?? null;
     const world = loaded(view.world);
     if (!world) return;
     const area = view.area();
@@ -95,33 +62,14 @@ export function pipeRisksInTheScene(view: PipeRisksView): PipeRisksInTheScene {
     const bounds = highlights.focusedBounds();
     litFocused.set(part && bounds ? { what: part, bounds, pointerOver: [] } : null);
   });
-  const named = signal<PipeDesignChoice | null>(null);
-  effect(() => {
-    const choice = named();
-    const report = loaded(answer);
-    if (!choice || !report) return;
-    const risk = risksStandingIn(report.risks, untracked(view.area)).find(
-      (standing) => standing.kind === choice.kind && standing.piece === choice.piece,
-    );
-    untracked(() => {
-      if (risk?.unconnected) showUnconnected.set(true);
-      if (risk) focused.set(risk);
-      named.set(null);
-    });
-  });
 
   return {
-    answer,
-    listing,
-    names: computed(() => designRiskNames(loaded(view.world), view.buildingName)),
+    choice,
     count: computed(() => {
-      if (answer.error()) return 'failed';
-      return loaded(answer) ? listing().listed.length : 'pending';
+      if (choice.answer.error()) return 'failed';
+      return choice.report() ? choice.listing().listed.length : 'pending';
     }),
-    showUnconnected,
-    unticked,
-    focused,
-    choose: (choice) => named.set(choice),
+    choose: ({ kind, piece }) => choice.choose({ kind, sitsAt: piece }),
     layer: { drawing: [highlights], lit: litFocused },
   };
 }

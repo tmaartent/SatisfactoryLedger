@@ -133,6 +133,13 @@ test.describe('the Rail design tab (BR-A26)', () => {
     await expect(page.locator('.picked-signal polygon').first()).toHaveAttribute('fill', '#ffeb3b');
     await stoppedMoving(page, page.locator('.picked-risk-place'));
     await evidence(page, 'junction-signals', page.locator('.map'));
+    const chosenRisk = tab(page).getByRole('region', { name: 'Chosen rail design risk' });
+    await expect(chosenRisk.getByRole('heading')).toHaveText('Junction guarded by block signals');
+    await expect(chosenRisk).toContainText('Can lock or collide');
+    await expect(chosenRisk.getByRole('link', { name: 'See in 3D' })).toBeVisible();
+    await expect(tab(page).getByRole('link', { name: 'See in 3D' })).toHaveCount(1);
+    await chosenRisk.getByRole('button', { name: 'Clear' }).scrollIntoViewIfNeeded();
+    await evidence(page, 'rail-design-chosen-risk', tab(page));
 
     const ring = kind(page, 'Ring of blocks');
     await ring.locator('summary strong').click();

@@ -780,23 +780,6 @@ describe('the world map of a snapshot', () => {
         'No trains run in this snapshot.',
       );
     });
-
-    it("says a snapshot imported before rails were read doesn't hold the rails", async () => {
-      const { tabs, open } = await render(
-        's1',
-        null,
-        undefined,
-        undefined,
-        undefined,
-        rails([], false),
-      );
-
-      await open('Trains');
-
-      expect(tabs.querySelector('.trains')?.textContent).toContain(
-        "This snapshot doesn't hold the rails.",
-      );
-    });
   });
 
   it('lists the unused supply in a tab: each source, its item, what it gives of what it could, linked to it on the map', async () => {
@@ -1395,40 +1378,12 @@ describe('the world map of a snapshot', () => {
     });
   });
 
-  describe("a drone port's tooltip (BR-A16)", () => {
-    it("says in a drone port's tooltip that no drone refuels there", async () => {
-      const { element } = await render('snapshot-1', null, 'port-1');
-
-      expect(element.querySelector('.leaflet-tooltip')?.textContent).toContain(
-        'No drone refuels here: its Desc_PackagedRocketFuel_C burns nothing',
-      );
-    });
-  });
-
   describe('a generator burning a known fuel (BR-A15)', () => {
     it('says in its tooltip what it burns and how it runs', async () => {
       const { element } = await render('snapshot-1', null, 'generator-1');
 
       expect(element.querySelector('.leaflet-tooltip')?.textContent).toContain(
         'Burns Desc_Coal_C · Starved · 50%',
-      );
-    });
-  });
-
-  describe('a pipe in the model, from what the save does not keep (BR-A6, BR-A22)', () => {
-    it('says in its tooltip what its network takes in', async () => {
-      const { element } = await render('snapshot-1', null, 'pipe-1');
-
-      expect(element.querySelector('.leaflet-tooltip')?.textContent).toContain(
-        'In the model: its network takes in Desc_Water_C 300 m³/min',
-      );
-    });
-
-    it('says in its tooltip how far it climbs above the max head lift', async () => {
-      const { element } = await render('snapshot-1', null, 'pipe-1');
-
-      expect(element.querySelector('.leaflet-tooltip')?.textContent).toContain(
-        'Head lift: 4.3 m short: fluid may not get across',
       );
     });
   });

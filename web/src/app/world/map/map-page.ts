@@ -29,7 +29,6 @@ import { getArrangements } from '../../api/fn/world/get-arrangements';
 import { getSnapshot } from '../../api/fn/world/get-snapshot';
 import { getWorldMap } from '../../api/fn/world/get-world-map';
 import { traceFactories } from '../../api/fn/world/trace-factories';
-import { BottleneckFinding } from '../../api/models/bottleneck-finding';
 import { FootprintDocument } from '../../api/models/footprint-document';
 import { MapConveyor } from '../../api/models/map-conveyor';
 import { PositionDocument } from '../../api/models/position-document';
@@ -37,31 +36,30 @@ import { GameIcon } from '../../shared/game-icon';
 import { buildingShape } from './building-shape';
 import { seenPart } from '../seen-part';
 import { holdToExtent } from './hold-to-extent';
+import { mapView, ViewAsked } from './map-view';
 import { MapArt } from './map-art';
 import { removeMapWorkingAroundLeafletZoomTimer } from './leaflet-zoom-timer-workaround';
 import { HiddenNodes } from './hidden-nodes';
 import { pipeRisksOnTheMap } from '../design-risks/pipe-risks-on-the-map';
-import { PipeDesignTab } from '../design-risks/pipe-design-tab';
+import { PipeRisksTab } from '../design-risks/pipe-risks-tab';
 import { markerColours } from '../rails/rail-layer';
 import { railsOnTheMap } from '../rails/rails-on-the-map';
 import { trackKeyColours } from '../rails/track-looks';
-import { pathDesign } from '../vehicles/path-design';
+import { PathDesignTab } from '../vehicles/path-design-tab';
 import { VehiclesTabKey } from '../vehicles/vehicle-choice';
-import { truckStationLines } from '../vehicles/vehicle-path-facts';
 import { vehiclesOnTheMap } from '../vehicles/vehicles-on-the-map';
 import { VehiclesTab } from '../vehicles/vehicles-tab';
-import { railDesign } from '../rails/rail-design';
-import { DesignRisksTab } from '../risks/design-risks-tab';
-import { ChosenRisk } from '../risks/chosen-risk';
-import { TrainsTab } from '../rails/trains-tab';
+import { RailDesignTab } from '../rails/rail-design-tab';
+import { TrainRisksTab } from '../rails/train-risks-tab';
 import { nodeKey, nodeKinds, Purities, shownNodes } from './node-filter';
 import { CatalogNames } from '../../shared/catalog-names';
-import { perMinute, percent, positionInMetres } from '../../shared/display';
+import { perMinute, positionInMetres } from '../../shared/display';
 import { problemMessage, whenAnalysed } from '../../shared/problem';
 import { runSummary } from '../arrangement/run-settings';
 import { AreaDrag, AreaSelection, ctrlOrCommand } from './area-selection';
 import { Area } from '../area/area-model';
-import { OutlinedFactory, factoryColour, machineOwners } from '../area/factory-outlines';
+import { OutlinedFactory, factoryColour } from '../area/factory-outlines';
+import { BuildingText, ConveyorText, buildableText } from '../buildable-text';
 import { linkTo } from '../area/see-in-3d';
 import {
   MachineStatus,
@@ -69,10 +67,6 @@ import {
   conveyorColours,
   describeContents,
   dragColours,
-  describeRefuelling,
-  refuellingFindings,
-  RefuellingFinding,
-  describePipeFlow,
   headLiftLook,
   escapeHtml,
   locate,
@@ -83,7 +77,6 @@ import {
   nodeTakers,
   mapExtent,
   mapArtTiles,
-  machineStatuses,
   placesInTheWorld,
   purityColours,
   sampleCurve,
@@ -114,10 +107,10 @@ const SmallestAreaSideCentimetres = 200;
     GameIcon,
     DatePipe,
     DecimalPipe,
-    PipeDesignTab,
-    DesignRisksTab,
-    ChosenRisk,
-    TrainsTab,
+    PipeRisksTab,
+    RailDesignTab,
+    PathDesignTab,
+    TrainRisksTab,
     VehiclesTab,
     FindingsSummary,
     WhatItHolds,
@@ -169,6 +162,17 @@ export class MapPage {
     loader: ({ params }) => this.api.invoke(getArrangements, params),
   });
   protected readonly runSummary = runSummary;
+  private readonly container = viewChild.required<ElementRef<HTMLElement>>('map');
+  private readonly view = mapView({
+    link: () => this.linkedBuildable(),
+    highlight: () => this.highlightedView(),
+    everything: () => this.everythingInTheWorld(),
+    seen: seenPart(() => this.container().nativeElement),
+    size: () => {
+      const { clientWidth: width, clientHeight: height } = this.container().nativeElement;
+      return { width, height };
+    },
+  });
   protected readonly pipeRisks = pipeRisksOnTheMap(
     () => this.snapshotParams(),
     () => this.openTab(),
@@ -179,14 +183,15 @@ export class MapPage {
     () => this.snapshotParams(),
     () => loaded(this.world)?.rails,
     () => this.openTab(),
-    (bounds, margin, maxZoom) => this.fitVisible(bounds, margin, maxZoom),
+    this.view,
   );
   protected readonly vehicles = vehiclesOnTheMap(
     () => this.snapshotParams(),
     () => loaded(this.world),
     () => this.openTab(),
     (item) => this.names.item(item),
-    (bounds, margin, maxZoom) => this.fitVisible(bounds, margin, maxZoom),
+    () => loaded(this.analysis)?.truckStations,
+    this.view,
     () => this.sidebar.show(VehiclesTabKey),
     () => this.choosesAnArea(),
   );
@@ -221,37 +226,17 @@ export class MapPage {
   });
   private readonly choosesAnArea = () => !!this.drawing() || this.selection.selecting();
 
-  private readonly statuses = computed(() => machineStatuses(loaded(this.analysis)?.machines));
-  private readonly generatorFindings = computed(
-    () =>
-      new Map(
-        (loaded(this.analysis)?.generators ?? []).map((generator) => [generator.id, generator]),
-      ),
-  );
-  private readonly utilisations = computed(
-    () =>
-      new Map(
-        (loaded(this.analysis)?.machines ?? []).map((machine) => [machine.id, machine.utilisation]),
-      ),
-  );
-  private readonly machineFindings = computed(
-    () => new Map((loaded(this.analysis)?.machines ?? []).map((machine) => [machine.id, machine])),
-  );
-  private readonly truckStations = computed(
-    () =>
-      new Map((loaded(this.world)?.truckStations ?? []).map((station) => [station.id, station])),
-  );
-  private readonly refuelled = computed(() => refuellingFindings(loaded(this.analysis)));
-  private readonly pipeFlows = computed(
-    () => new Map((loaded(this.analysis)?.pipeFlows ?? []).map((flow) => [flow.id, flow])),
+  private readonly says = computed(() =>
+    buildableText(
+      {
+        analysis: loaded(this.analysis),
+        truckStations: loaded(this.world)?.truckStations ?? [],
+        factories: loaded(this.factories) ?? [],
+      },
+      this.names,
+    ),
   );
   protected readonly headLiftColour = conveyorColours.headLift;
-  private readonly bottlenecks = computed(
-    () =>
-      new Map(
-        (loaded(this.analysis)?.bottlenecks ?? []).map((bottleneck) => [bottleneck.id, bottleneck]),
-      ),
-  );
   private readonly footprints = computed(
     () =>
       new Map(
@@ -270,7 +255,6 @@ export class MapPage {
   private readonly highlighted = computed(
     () => buildingsShown(loaded(this.analysis), this.shownStatus()) ?? this.factoryMachines(),
   );
-  private readonly owners = computed(() => machineOwners(loaded(this.factories) ?? []));
   protected readonly factoryOptions = computed(() => {
     const factories = loaded(this.factories) ?? [];
     return factories
@@ -287,11 +271,7 @@ export class MapPage {
   }));
   protected readonly problem = problemMessage;
   protected readonly loaded = loaded;
-  protected readonly railDesign = railDesign;
-  protected readonly pathDesign = pathDesign;
 
-  private readonly container = viewChild.required<ElementRef<HTMLElement>>('map');
-  private readonly seen = seenPart(() => this.container().nativeElement);
   private map?: L.Map;
   private readonly machineLayer = L.layerGroup();
   private readonly conveyorLayer = L.layerGroup();
@@ -302,14 +282,52 @@ export class MapPage {
   private readonly focusLayer = L.layerGroup();
   private readonly shownLayer = L.layerGroup();
   private readonly shapes = new Map<string, L.Path>();
-  private fitted = false;
   private readonly sidebar = inject(SidebarTabs);
   private readonly openTab = computed(() => this.sidebar.current()?.key);
   private readonly showsNodes = computed(
     () => !this.id() || this.openTab() === 'nodes' || this.openTab() === 'arrangements',
   );
-  private lastZoomedTo: { bounds: L.LatLngBounds; margin: number; maxZoom?: number } | null = null;
-  private zoomStartedByThePage = false;
+  private readonly nodesShown = computed(() =>
+    this.showsNodes() ? shownNodes(loaded(this.nodes) ?? [], this.hiddenNodes.hidden()) : [],
+  );
+  private readonly everythingInTheWorld = computed((): ViewAsked | null => {
+    if (!this.id()) {
+      const nodes = this.nodesShown();
+      return nodes.length > 0
+        ? { bounds: L.latLngBounds(nodes.map((node) => toMapPoint(node.position))), margin: 24 }
+        : null;
+    }
+    const world = loaded(this.world);
+    const places = world ? placesInTheWorld(world) : [];
+    return places.length > 0 ? { bounds: L.latLngBounds(places), margin: 24 } : null;
+  });
+  private readonly highlightedPoints = computed(() => {
+    const highlighted = this.highlighted();
+    const world = loaded(this.world);
+    if (!highlighted || !world) return [];
+    return [
+      ...[...world.machines, ...world.consumers]
+        .filter((building) => highlighted.has(building.id))
+        .map((building) => toMapPoint(building.position)),
+      ...world.conveyors
+        .filter((conveyor) => highlighted.has(conveyor.id))
+        .map((conveyor) => locate(world, conveyor.id))
+        .filter((point) => point !== null),
+    ];
+  });
+  private readonly highlightedView = computed((): ViewAsked | null => {
+    const points = this.highlightedPoints();
+    return points.length > 0 ? { bounds: L.latLngBounds(points), margin: 48, maxZoom: 1 } : null;
+  });
+  private readonly linkedPoint = computed(() => {
+    const world = loaded(this.world);
+    const id = this.focus();
+    return world && id ? locate(world, id) : null;
+  });
+  private readonly linkedBuildable = computed((): ViewAsked | null => {
+    const point = this.linkedPoint();
+    return point ? { bounds: L.latLngBounds([point, point]), margin: 0, maxZoom: 1 } : null;
+  });
 
   constructor() {
     afterNextRender(() => this.createMap());
@@ -324,13 +342,8 @@ export class MapPage {
     effect(() => this.drawNodes());
     effect(() => this.drawMapArt());
     effect(() => this.holdToMapArt());
-    effect(() => this.openOnEverythingInTheWorld());
-    effect(() => this.fitToHighlighted());
-    effect(() => this.focusOnBuildable());
-    effect(() => {
-      this.seen();
-      untracked(() => this.fitAgain());
-    });
+    effect(() => this.ringShown());
+    effect(() => this.markLinkedBuildable());
   }
 
   private createMap(): void {
@@ -353,11 +366,6 @@ export class MapPage {
     });
     const sizeNodes = (zoom = this.map!.getZoom()) =>
       this.container().nativeElement.style.setProperty('--node-size', `${nodeMarkerSize(zoom)}px`);
-    this.map.on('dragstart', () => (this.lastZoomedTo = null));
-    this.map.on('zoomstart', () => {
-      if (!this.zoomStartedByThePage) this.lastZoomedTo = null;
-    });
-    this.map.on('moveend', () => (this.zoomStartedByThePage = false));
     this.map.on('zoomanim', (event: L.ZoomAnimEvent) => sizeNodes(event.zoom));
     this.map.on('zoom', () => sizeNodes());
     this.artLayer.addTo(this.map);
@@ -390,8 +398,8 @@ export class MapPage {
     this.drawLogisticsAndConsumers();
     this.drawNodes();
     this.drawMapArt();
-    this.openOnEverythingInTheWorld();
-    this.focusOnBuildable();
+    this.view.attach(this.map);
+    this.markLinkedBuildable();
   }
 
   private drawMapArt(): void {
@@ -470,20 +478,17 @@ export class MapPage {
 
   private drawMachines(): void {
     const machines = loaded(this.world)?.machines ?? [];
-    const statuses = this.statuses();
-    const utilisations = this.utilisations();
-    const findings = this.machineFindings();
+    const says = this.says();
     const highlighted = this.highlighted();
-    const owners = this.owners();
     if (!this.map) return;
 
     this.machineLayer.clearLayers();
     for (const machine of machines) {
-      const status: MachineStatus = statuses.get(machine.id) ?? 'unknown';
+      const it = says.building({ id: machine.id, kind: 'machine' });
+      const { finding } = it;
+      const status: MachineStatus = finding?.limit ?? 'unknown';
       const inFactory = highlighted?.has(machine.id) ?? false;
-      const owner = owners.get(machine.id)?.owner;
-      const utilisation = utilisations.get(machine.id);
-      const finding = findings.get(machine.id);
+      const owner = it.owner?.owner;
       const explains = !owner && finding !== undefined && this.explainer.explainable(finding);
       const style = buildingStyle(
         statusColours[status],
@@ -493,7 +498,7 @@ export class MapPage {
       const shape = this.shape(machine.position, machine.yaw, machine.className, style)
         .bindTooltip(
           `${this.icon(machine.className)}<b>${this.names.building(machine.className)}</b> · ${this.names.recipe(machine.recipe)}<br>` +
-            `${statusLabels[status]}${utilisation !== undefined ? ` · ${percent(utilisation)}` : ''}<br>` +
+            `${it.status}<br>` +
             (finding ? this.limitLine(finding) : '') +
             (machine.inputContents ? `In: ${this.contents(machine.inputContents)}<br>` : '') +
             (machine.outputContents ? `Out: ${this.contents(machine.outputContents)}<br>` : '') +
@@ -514,16 +519,6 @@ export class MapPage {
     }
   }
 
-  private openOnEverythingInTheWorld(): void {
-    const world = loaded(this.world);
-    if (!this.map || !world || this.fitted) return;
-
-    const places = placesInTheWorld(world);
-    if (places.length === 0) return;
-    this.fitVisible(L.latLngBounds(places), 24);
-    this.fitted = true;
-  }
-
   private keepingItsTooltipOpen(redraw: () => void): void {
     const open = [...this.shapes].find(([, shape]) => shape.getTooltip()?.isOpen());
     const at = open?.[1].getTooltip()?.getLatLng();
@@ -535,13 +530,13 @@ export class MapPage {
 
   private drawConveyors(): void {
     const conveyors = loaded(this.world)?.conveyors ?? [];
-    const bottlenecks = this.bottlenecks();
-    const flows = this.pipeFlows();
+    const says = this.says();
     if (!this.map) return;
 
     this.conveyorLayer.clearLayers();
     for (const conveyor of conveyors) {
-      const bottleneck = bottlenecks.get(conveyor.id);
+      const it = says.conveyor(conveyor);
+      const bottleneck = it.bottleneck;
       const headLift = conveyor.headLift ? headLiftLook(conveyor.headLift) : null;
       const short = headLift?.shortOfHeadLift === true;
       const colour = bottleneck
@@ -552,40 +547,29 @@ export class MapPage {
         weight: bottleneck ? 4 : short ? 3.5 : conveyor.kind === 'pipe' ? 2.5 : 1.5,
         opacity: bottleneck || short ? 1 : 0.6,
       });
-      const carries = this.contents(conveyor.contents);
-      const modelFlow = flows.get(conveyor.id);
       line.bindTooltip(
         (bottleneck
-          ? `<b>Bottleneck</b> · ${this.icon(conveyor.className)}${this.names.building(conveyor.className)}<br>` +
-            `carries ${perMinute(bottleneck.flow)} of ${perMinute(bottleneck.capacity)}, ${perMinute(bottleneck.offeredMore)} more offered`
+          ? `<b>${bottleneck.title}</b> · ${this.icon(conveyor.className)}${this.names.building(conveyor.className)}<br>` +
+            bottleneck.carries
           : `${this.icon(conveyor.className)}<b>${this.names.building(conveyor.className)}</b>`) +
-          (carries ? `<br>${conveyor.kind === 'pipe' ? 'In it (m³)' : 'On it'}: ${carries}` : '') +
-          (modelFlow
-            ? `<br>In the model: ${describePipeFlow(modelFlow, (item) => this.names.item(item))}`
-            : '') +
-          (headLift ? `<br>${headLift.sentence}` : ''),
+          (it.contents ? `<br>${it.contents.label}: ${this.contents(it.contents.contents)}` : '') +
+          (it.inTheModel ? `<br>${it.inTheModel.label}: ${it.inTheModel.text}` : '') +
+          (it.headLift ? `<br>${it.headLift}` : ''),
       );
-      const trouble = this.troublePopup(conveyor, bottleneck);
+      const trouble = this.troublePopup(conveyor, it);
       if (trouble) line.bindPopup(trouble).on('popupopen', () => line.closeTooltip());
       line.addTo(this.conveyorLayer);
       this.shapes.set(conveyor.id, line);
     }
   }
 
-  private troublePopup(conveyor: MapConveyor, bottleneck?: BottleneckFinding): HTMLElement | null {
-    if (!bottleneck && conveyor.looseEnds === 0) return null;
+  private troublePopup(conveyor: MapConveyor, says: ConveyorText): HTMLElement | null {
+    if (!says.bottleneck && !says.looseEnds) return null;
     const popup = document.createElement('div');
     popup.innerHTML = [
       `${this.icon(conveyor.className)}<b>${this.names.building(conveyor.className)}</b>`,
-      ...(bottleneck
-        ? [
-            `<b>Bottleneck</b>: carries ${perMinute(bottleneck.flow)} of ${perMinute(bottleneck.capacity)}, ` +
-              `${perMinute(bottleneck.offeredMore)} more offered`,
-          ]
-        : []),
-      ...(conveyor.looseEnds > 0
-        ? [`<b>${conveyor.looseEnds === 1 ? 'One end' : 'Both ends'} connected to nothing</b>`]
-        : []),
+      ...(says.bottleneck ? [`<b>${says.bottleneck.title}</b>: ${says.bottleneck.carries}`] : []),
+      ...(says.looseEnds ? [`<b>${says.looseEnds}</b>`] : []),
     ].join('<br>');
     const snapshot = this.id();
     const link = snapshot && linkTo({ snapshot, conveyor });
@@ -607,7 +591,7 @@ export class MapPage {
 
   private drawProviders(): void {
     const providers = loaded(this.world)?.providers ?? [];
-    const refuelled = this.refuelled();
+    const says = this.says();
     const platformTooltipsOnTheRailLayer = this.rails.showsPlatforms();
     if (!this.map) return;
 
@@ -633,7 +617,7 @@ export class MapPage {
               : '') +
             (provider.purity ? ` · ${provider.purity}` : '') +
             '<br>' +
-            this.stationLines(provider.id, refuelled.get(provider.id)) +
+            this.stationLines(says.building({ id: provider.id, kind: 'provider' })) +
             positionInMetres(provider.position),
         );
       this.shapes.set(provider.id, shape);
@@ -642,13 +626,11 @@ export class MapPage {
 
   private drawLogisticsAndConsumers(): void {
     const world = loaded(this.world);
-    const generators = this.generatorFindings();
-    const refuelled = this.refuelled();
+    const says = this.says();
     const platformTooltipsOnTheRailLayer = this.rails.showsPlatforms();
     if (!this.map) return;
 
     this.otherLayer.clearLayers();
-    const owners = this.owners();
     const highlighted = this.highlighted();
     const consumerColour = '#ab47bc';
     const style = (consumer: boolean): L.PathOptions => ({
@@ -662,9 +644,10 @@ export class MapPage {
       [world?.consumers ?? [], true],
     ] as const) {
       for (const building of buildings) {
-        const generator = consumer ? generators.get(building.id) : undefined;
+        const it = says.building({ id: building.id, kind: consumer ? 'consumer' : 'logistics' });
+        const generator = consumer && it.burns !== null ? it.finding : undefined;
         const colour = generator ? statusColours[generator.limit] : undefined;
-        const owner = owners.get(building.id)?.owner;
+        const owner = it.owner?.owner;
         const shape = this.shape(
           building.position,
           building.yaw,
@@ -681,11 +664,11 @@ export class MapPage {
         if (!(platformTooltipsOnTheRailLayer && trainPlatform(building.className)))
           shape.bindTooltip(
             `${this.icon(building.className)}<b>${this.names.building(building.className)}</b><br>` +
-              (generator
-                ? `Burns ${this.icon(generator.fuel)}${this.names.item(generator.fuel)} · ${statusLabels[generator.limit]} · ${percent(generator.utilisation)}<br>` +
+              (generator && it.burns
+                ? `Burns ${this.icon(it.burns)}${this.names.item(it.burns)} · ${it.status}<br>` +
                   this.limitLine(generator)
                 : '') +
-              this.stationLines(building.id, refuelled.get(building.id)) +
+              this.stationLines(it) +
               (building.contents ? `Holds: ${this.contents(building.contents)}<br>` : '') +
               this.factoryLine(owner) +
               positionInMetres(building.position),
@@ -697,22 +680,10 @@ export class MapPage {
     }
   }
 
-  private stationLines(id: string, port: RefuellingFinding | undefined): string {
-    const station = this.truckStations().get(id);
-    if (!station) return this.refuellingLine(port);
-    const itemName = (item: string) => this.names.item(item);
-    return [
-      ...(station.name ? [station.name] : []),
-      ...truckStationLines(station, itemName, port && describeRefuelling(port, itemName)),
-    ]
+  private stationLines({ station, inTheModel }: BuildingText): string {
+    return [...station, ...(inTheModel ? [inTheModel.text] : [])]
       .map((line) => `${escapeHtml(line)}<br>`)
       .join('');
-  }
-
-  private refuellingLine(port: RefuellingFinding | undefined): string {
-    return port
-      ? `${escapeHtml(describeRefuelling(port, (item) => this.names.item(item)))}<br>`
-      : '';
   }
 
   private factoryLine(owner: OutlinedFactory | undefined): string {
@@ -821,17 +792,11 @@ export class MapPage {
   }
 
   private drawNodes(): void {
-    const nodes = this.showsNodes()
-      ? shownNodes(loaded(this.nodes) ?? [], this.hiddenNodes.hidden())
-      : [];
+    const nodes = this.nodesShown();
     const takers = nodeTakers(loaded(this.world)?.providers ?? []);
     if (!this.map) return;
 
     this.nodeLayer.clearLayers();
-    if (!this.id() && !this.fitted && nodes.length > 0) {
-      this.fitVisible(L.latLngBounds(nodes.map((node) => toMapPoint(node.position))), 24);
-      this.fitted = true;
-    }
     for (const node of nodes) {
       const purity = purityColours[node.purity] ?? '#bdbdbd';
       const icon = this.names.icon(node.resource);
@@ -866,88 +831,26 @@ export class MapPage {
     }
   }
 
-  private fitToHighlighted(): void {
-    const highlighted = this.highlighted();
-    const world = loaded(this.world);
+  private ringShown(): void {
+    const points = this.shownStatus() ? this.highlightedPoints() : [];
     if (!this.map) return;
 
     this.shownLayer.clearLayers();
-    if (!highlighted) this.lastZoomedTo = null;
-    if (!highlighted || !world) return;
-    const points = [
-      ...[...world.machines, ...world.consumers]
-        .filter((building) => highlighted.has(building.id))
-        .map((building) => toMapPoint(building.position)),
-      ...world.conveyors
-        .filter((conveyor) => highlighted.has(conveyor.id))
-        .map((conveyor) => locate(world, conveyor.id))
-        .filter((point) => point !== null),
-    ];
-    if (this.shownStatus()) {
-      for (const point of points)
-        L.circleMarker(point, {
-          radius: 12,
-          color: '#ffeb3b',
-          weight: 2,
-          fill: false,
-          interactive: false,
-        }).addTo(this.shownLayer);
-    }
-    if (points.length > 0) this.fitVisible(L.latLngBounds(points), 48, 1);
+    for (const point of points)
+      L.circleMarker(point, {
+        radius: 12,
+        color: '#ffeb3b',
+        weight: 2,
+        fill: false,
+        interactive: false,
+      }).addTo(this.shownLayer);
   }
 
-  private fitVisible(bounds: L.LatLngBounds, margin: number, maxZoom?: number): void {
-    if (!this.map) return;
-    const covered = this.coveredSides();
-    this.lastZoomedTo = { bounds, margin, maxZoom };
-    this.endAFlingWithItsMoveendBeforeThePageZooms(this.map);
-    const leafletDropsANewViewWhileZooming = this.map._animatingZoom;
-    if (leafletDropsANewViewWhileZooming) {
-      this.map.once('moveend', () => this.fitAgain());
-      return;
-    }
-    this.zoomStartedByThePage = true;
-    this.map.fitBounds(bounds, {
-      paddingTopLeft: [margin + covered.left, margin + covered.top],
-      paddingBottomRight: [margin + covered.right, margin + covered.bottom],
-      maxZoom,
-    });
-  }
-
-  private coveredSides(): { top: number; right: number; bottom: number; left: number } {
-    const seen = untracked(this.seen);
-    const { clientWidth: width, clientHeight: height } = this.container().nativeElement;
-    if (seen.right <= seen.left || seen.bottom <= seen.top)
-      return { top: 0, right: 0, bottom: 0, left: 0 };
-    return {
-      top: seen.top,
-      right: width - seen.right,
-      bottom: height - seen.bottom,
-      left: seen.left,
-    };
-  }
-
-  private endAFlingWithItsMoveendBeforeThePageZooms(map: L.Map): void {
-    map._stop();
-  }
-
-  private fitAgain(): void {
-    if (!this.map) return;
-    if (!this.lastZoomedTo) {
-      this.map.invalidateSize();
-      return;
-    }
-    this.map.invalidateSize({ pan: false });
-    const { bounds, margin, maxZoom } = this.lastZoomedTo;
-    this.fitVisible(bounds, margin, maxZoom);
-  }
-
-  private focusOnBuildable(): void {
-    const world = loaded(this.world);
+  private markLinkedBuildable(): void {
     const id = this.focus();
-    if (!this.map || !world || !id) return;
+    const point = this.linkedPoint();
+    if (!this.map || !loaded(this.world) || !id) return;
 
-    const point = locate(world, id);
     this.focusLayer.clearLayers();
     if (!point) return;
 
@@ -958,8 +861,6 @@ export class MapPage {
       fill: false,
       interactive: false,
     }).addTo(this.focusLayer);
-    this.fitVisible(L.latLngBounds([point, point]), 0, 1);
-    this.fitted = true;
     this.shapes.get(id)?.openTooltip(point);
   }
 }

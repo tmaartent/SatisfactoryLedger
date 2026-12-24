@@ -13,11 +13,12 @@ import { MapRails } from '../../api/models/map-rails';
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
 import { RailsResponse } from '../../api/models/rails-response';
 import { loaded } from '../../shared/loaded';
-import { FitVisible } from '../route-on-the-map';
+import { MapView } from '../map/map-view';
 import { railAnalysis } from './rail-analysis';
 import { RailLayer } from './rail-layer';
 import { RailRiskChoice, railRiskChoice } from './rail-risk-choice';
 import { trackLooks } from './track-looks';
+import { TrainReport } from './train-risk-details';
 
 const CarsApartZoom = 3;
 
@@ -25,6 +26,8 @@ export interface RailsOnTheMap {
   readonly answer: ResourceRef<RailsResponse | undefined>;
   readonly designReport: Signal<RailDesignRisksResponse | undefined>;
   readonly designRisksFailed: Signal<string | null>;
+  readonly trainReport: Signal<TrainReport | undefined>;
+  readonly trainsFailed: Signal<string | null>;
   readonly holdsRails: Signal<boolean | undefined>;
   readonly blocksLegend: Signal<string | null>;
   readonly shown: WritableSignal<boolean>;
@@ -37,7 +40,7 @@ export function railsOnTheMap(
   params: () => { id: string } | undefined,
   shapes: () => MapRails | undefined,
   openTab: () => string | undefined,
-  fitVisible: FitVisible,
+  view: Pick<MapView, 'highlight'>,
 ): RailsOnTheMap {
   const layer = new RailLayer();
   const analysis = railAnalysis(params);
@@ -48,10 +51,21 @@ export function railsOnTheMap(
   );
   const looks = computed(() => trackLooks(shapes()?.tracks ?? [], analysis.blocks()));
   const shown = signal(true);
+  const trainReport = computed((): TrainReport | undefined => {
+    const rails = loaded(answer);
+    return (
+      rails && {
+        trains: rails.trains,
+        riskKinds: rails.trainRiskKinds,
+        notChecked: rails.trainRisksNotCheckedBecause,
+        allTrains: rails.trains,
+      }
+    );
+  });
   const choice = railRiskChoice({
     snapshot: params,
     designRisks: designReport,
-    trains: () => loaded(answer)?.trains,
+    trainReport,
     openTab,
   });
   const signalErrors = analysis.signalErrors(choice.showUnusedDesignRisks);
@@ -64,12 +78,12 @@ export function railsOnTheMap(
       untracked(() => loaded(answer)),
       choice.chosen(),
     );
-    if (bounds) fitVisible(bounds, 48, 1);
+    if (bounds) view.highlight({ bounds, margin: 48, maxZoom: 1 });
   };
   const highlight = () => {
     const risk = choice.lit()?.place ?? null;
     const bounds = layer.highlight(shapes(), risk);
-    if (bounds) fitVisible(bounds, 48, risk?.standing ? CarsApartZoom : 1);
+    if (bounds) view.highlight({ bounds, margin: 48, maxZoom: risk?.standing ? CarsApartZoom : 1 });
   };
   effect(draw);
   effect(highlight);
@@ -79,6 +93,8 @@ export function railsOnTheMap(
     answer,
     designReport,
     designRisksFailed: analysis.designRisksFailed,
+    trainReport,
+    trainsFailed: analysis.trainsFailed,
     holdsRails,
     blocksLegend: computed(() => (holdsRails() ? looks().legend : null)),
     shown,

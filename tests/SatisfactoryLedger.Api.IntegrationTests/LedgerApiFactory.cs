@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Globalization;
 using System.Net;
 
@@ -24,10 +25,15 @@ public sealed class LedgerApiFactory : WebApplicationFactory<Program>, IAsyncLif
 {
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:17-alpine").Build();
     private readonly RabbitMqContainer _rabbitmq = new RabbitMqBuilder("rabbitmq:4-alpine").Build();
+    private readonly ConcurrentQueue<string> _asked = new();
     private IHost? _analysisService;
     private ConfigurationManager? _analysisServiceSettings;
 
     public int UnreachableCalls { get; set; }
+
+    public int TimesAsked(string path) => _asked.Count(asked => asked == path);
+
+    internal void Ask(string path) => _asked.Enqueue(path);
 
     public HttpStatusCode? ProblemAnswer { get; set; }
 
@@ -97,6 +103,7 @@ file sealed class Reachability(LedgerApiFactory api) : DelegatingHandler
 {
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
+        api.Ask(request.RequestUri!.AbsolutePath);
         if (api.UnreachableCalls > 0)
         {
             api.UnreachableCalls--;

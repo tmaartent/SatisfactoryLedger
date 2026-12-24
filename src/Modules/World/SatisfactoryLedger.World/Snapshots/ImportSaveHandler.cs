@@ -31,7 +31,6 @@ internal sealed class ImportSaveHandler(IDbContextOutbox<WorldDbContext> outbox,
         };
 
         outbox.DbContext.Snapshots.Add(snapshot);
-        outbox.DbContext.Analyses.Add(StoredAnalysis.PendingFor(snapshot.Id));
         outbox.DbContext.Results.AddRange(ResultKinds.All.Select(kind => StoredResult.PendingFor(snapshot.Id, kind)));
         await outbox.PublishAsync(new SnapshotImported(snapshot.Id));
         await outbox.SaveChangesAndFlushMessagesAsync(cancellationToken);

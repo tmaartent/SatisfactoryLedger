@@ -16,6 +16,7 @@ export interface ConcernedList {
 export interface ShownRisk extends DesignRiskDetails {
   sticksOut?: string | null;
   about?: string | null;
+  numbers?: readonly string[];
   concerned?: ConcernedList;
 }
 
@@ -23,9 +24,13 @@ export interface ShownRisk extends DesignRiskDetails {
   selector: 'app-risk-details',
   template: `
     @let shown = details();
-    <p class="muted">{{ shown.order }}</p>
+    @if (shown.order) {
+      <p class="muted">{{ shown.order }}</p>
+    }
     <h3>{{ shown.title }}</h3>
-    <p>{{ shown.summary }}</p>
+    @if (shown.summary) {
+      <p>{{ shown.summary }}</p>
+    }
     <p>
       <strong>{{ shown.place }}</strong>
       @if (shown.about; as about) {
@@ -34,6 +39,9 @@ export interface ShownRisk extends DesignRiskDetails {
     </p>
     @if (shown.sticksOut; as sticksOut) {
       <p>{{ sticksOut }}</p>
+    }
+    @for (number of shown.numbers ?? []; track $index) {
+      <p>{{ number }}</p>
     }
     @if (shown.concerned; as concerned) {
       <ul class="concerned" [attr.aria-label]="concerned.label">
@@ -60,16 +68,6 @@ export interface ShownRisk extends DesignRiskDetails {
 
     :host-context(.panel) p {
       margin: 0;
-    }
-
-    :host-context(.chosen-risk) {
-      h3 {
-        margin: 8px 0 4px;
-      }
-
-      p {
-        margin: 2px 0;
-      }
     }
 
     :host-context(.risk-card) {

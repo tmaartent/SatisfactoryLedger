@@ -2,6 +2,8 @@ namespace SatisfactoryLedger.World.Domain.Flow.Objects;
 
 public sealed class FlowNetwork
 {
+    private readonly Carries[] _carried;
+
     public FlowNetwork(IEnumerable<FlowNode> nodes, IEnumerable<Connection> connections, IEnumerable<ItemId>? fluids = null)
     {
         Nodes = nodes.ToList();
@@ -22,6 +24,18 @@ public sealed class FlowNetwork
             To: index.TryGetValue(connection.To, out int to) ? to : throw new ArgumentException($"{connection} ends outside the network", nameof(connections))))];
         IndexOf = index;
         Ports = [.. all.Select(connection => (connection.FromPort, connection.ToPort))];
+
+        List<int>[] into = [.. Nodes.Select(_ => new List<int>())];
+        List<int>[] outOf = [.. Nodes.Select(_ => new List<int>())];
+        for (int edge = 0; edge < Edges.Count; edge++)
+        {
+            outOf[Edges[edge].From].Add(edge);
+            into[Edges[edge].To].Add(edge);
+        }
+
+        Into = into;
+        OutOf = outOf;
+        _carried = [.. Edges.Select(edge => CarriedBetween(CarriesOf(edge.From), CarriesOf(edge.To)))];
     }
 
     public IReadOnlyList<FlowNode> Nodes { get; }
@@ -33,6 +47,40 @@ public sealed class FlowNetwork
     public IReadOnlySet<ItemId> Fluids { get; }
 
     public IReadOnlyList<(int? From, int? To)> Ports { get; }
+
+    internal IReadOnlyList<IReadOnlyList<int>> Into { get; }
+
+    public IReadOnlyList<IReadOnlyList<int>> OutOf { get; }
+
+    internal bool IsFluid(ItemId item) => Fluids.Contains(item);
+
+    public bool CanCarry(int edge, ItemId item) => CanCarry(edge, IsFluid(item));
+
+    internal bool CanCarry(int edge, bool fluid) => _carried[edge] switch
+    {
+        Carries.Solids => !fluid,
+        Carries.Fluids => fluid,
+        _ => true,
+    };
+
+    internal IEnumerable<int> ReachedFrom(int node)
+    {
+        HashSet<int> seen = [node];
+        Queue<int> next = new([node]);
+        while (next.TryDequeue(out int current))
+        {
+            foreach (int edge in OutOf[current].Where(edge => seen.Add(Edges[edge].To)))
+            {
+                int to = Edges[edge].To;
+                if (Nodes[to] is FlowConduit or FlowSplitter or FlowMerger)
+                {
+                    next.Enqueue(to);
+                }
+
+                yield return edge;
+            }
+        }
+    }
 
     public IReadOnlyList<NetworkPart> Parts()
     {
@@ -81,4 +129,16 @@ public sealed class FlowNetwork
             return node;
         }
     }
+
+    private static Carries CarriedBetween(Carries from, Carries to) => from == Carries.Anything ? to : from;
+
+    private Carries CarriesOf(int node) => Nodes[node] switch
+    {
+        FlowConduit conduit => conduit.Carries,
+        FlowSplitter splitter => splitter.Carries,
+        FlowMerger merger => merger.Carries,
+        FlowUnknownSource source => source.Carries,
+        FlowProvider provider => IsFluid(provider.Item) ? Carries.Fluids : Carries.Solids,
+        _ => Carries.Anything,
+    };
 }

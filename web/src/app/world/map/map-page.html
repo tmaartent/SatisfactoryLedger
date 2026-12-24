@@ -270,137 +270,62 @@
 
   <ng-template appSidebarTab="trains" label="Trains" icon="train" [order]="-0.9">
     <section class="trains">
-      @if (rails.answer.error(); as error) {
-        <p class="muted">The rails couldn't be worked out: {{ problem(error) }}</p>
-      } @else if (loaded(rails.answer); as shown) {
-        @if (!shown.holdsRails) {
-          <p class="muted">This snapshot doesn't hold the rails.</p>
-        } @else if (shown.trains.length === 0) {
-          <p class="muted">No trains run in this snapshot.</p>
-        } @else {
-          <app-trains-tab
-            [trains]="shown.trains"
-            [riskKinds]="shown.trainRiskKinds"
-            [notChecked]="shown.trainRisksNotCheckedBecause"
-            [(chosen)]="rails.choice.chosen"
-            [(picked)]="rails.choice.pickedRisk"
-            [seeIn3d]="rails.choice.riskIn3d()"
-          >
-            <p class="muted">Choose a train to see how it's built and where it stops.</p>
-          </app-trains-tab>
-        }
-      } @else {
-        <mat-progress-bar mode="indeterminate" />
-        <p class="muted">The analysis service is working out the trains' routes and risks.</p>
-      }
+      <app-train-risks-tab
+        [choice]="rails.choice"
+        [report]="rails.trainReport()"
+        [failed]="rails.trainsFailed()"
+        none="No trains run in this snapshot."
+        [seeIn3d]="true"
+      >
+        <p class="muted">Choose a train to see how it's built and where it stops.</p>
+      </app-train-risks-tab>
     </section>
   </ng-template>
 
   @if (vehicles.offersTab()) {
     <ng-template appSidebarTab="vehicles" label="Vehicles" icon="local_shipping" [order]="-0.85">
       <section class="vehicles">
-        @if (vehicles.choice.riskFacts(); as chosen) {
-          <app-chosen-risk
-            class="chosen-risk"
-            kind="vehicle risk"
-            [details]="chosen"
-            (cleared)="vehicles.choice.pickedRisk.set(null)"
-          />
-        }
-        <app-vehicles-tab [choice]="vehicles.choice" />
+        <app-vehicles-tab [choice]="vehicles.choice" [seeIn3d]="true" />
       </section>
     </ng-template>
   }
 
   <ng-template appSidebarTab="pipe-design" label="Pipe design" icon="plumbing" [order]="-0.5">
     <section class="pipe-design">
-      @if (pipeRisks.answer.error(); as error) {
-        <p class="muted">The design risks couldn't be worked out: {{ problem(error) }}</p>
-      } @else if (loaded(pipeRisks.answer); as report) {
-        <app-pipe-design-tab
-          [kinds]="report.kinds"
-          [listing]="pipeRisks.listing()"
-          [names]="pipeRisks.names()"
-          [partsLinkToPlace]="true"
-          [(showUnconnected)]="pipeRisks.showUnconnected"
-          [(unticked)]="pipeRisks.unticked"
-          [(focused)]="pipeRisks.chosen"
-        >
-          @if (pipeRisks.chosenRisk(); as chosen) {
-            <section class="chosen-risk" aria-label="Chosen pipe design risk">
-              <h3>{{ chosen.title }}</h3>
-              <p>
-                <strong>{{ chosen.piece }}</strong>
-                <span class="muted"> · {{ chosen.machines }}</span>
-              </p>
-              @for (number of chosen.numbers; track $index) {
-                <p>{{ number }}</p>
-              }
-              @if (chosen.seeIn3d; as link) {
-                <a mat-stroked-button [routerLink]="link.route" [queryParams]="link.query"
-                  >See in 3D</a
-                >
-              }
-              <button mat-button type="button" (click)="pipeRisks.chosen.set(null)">Clear</button>
-            </section>
-          } @else {
-            <p class="muted">
-              What the Pipeline Manual advises against. Tick a kind to show it on the map; click a
-              part to go to its place.
-            </p>
-          }
-        </app-pipe-design-tab>
-      } @else {
-        <mat-progress-bar mode="indeterminate" />
-        <p class="muted">The analysis service is working out the pipe design risks.</p>
-      }
+      <app-pipe-risks-tab [choice]="pipeRisks.choice" [partsLinkToPlace]="true" [seeIn3d]="true">
+        <p class="muted">
+          What the Pipeline Manual advises against. Tick a kind to show it on the map; click a part
+          to go to its place.
+        </p>
+      </app-pipe-risks-tab>
     </section>
   </ng-template>
 
   <ng-template appSidebarTab="rail-design" label="Rail design" icon="rail_track" [order]="-0.4">
     <section class="rail-design">
-      <app-design-risks-tab
-        [family]="railDesign"
+      <app-rail-design-tab
+        [choice]="rails.choice"
         [report]="rails.designReport()"
         [failed]="rails.designRisksFailed()"
-        [(picked)]="rails.choice.pickedDesignRisk"
-        [(showUnused)]="rails.choice.showUnusedDesignRisks"
-        [seeIn3d]="rails.choice.designRiskIn3d()"
+        [seeIn3d]="true"
       >
         <p class="muted">
           What will stop trains, lock them or let them collide, found from the tracks and signals
           alone. Click a risk to see it on the map.
         </p>
-      </app-design-risks-tab>
+      </app-rail-design-tab>
     </section>
   </ng-template>
 
   @if (vehicles.offersDesignTab()) {
     <ng-template appSidebarTab="path-design" label="Path design" icon="road" [order]="-0.35">
       <section class="path-design">
-        <app-design-risks-tab
-          [family]="pathDesign"
-          [report]="vehicles.design.report()"
-          [failed]="vehicles.design.failed()"
-          [(picked)]="vehicles.design.picked"
-          [(showUnused)]="vehicles.design.showUnused"
-          [(unticked)]="vehicles.design.unticked"
-        >
-          @if (vehicles.design.details(); as chosen) {
-            <app-chosen-risk
-              class="chosen-risk"
-              kind="vehicle path design risk"
-              [details]="chosen"
-              [seeIn3d]="vehicles.design.in3d()"
-              (cleared)="vehicles.design.picked.set(null)"
-            />
-          } @else {
-            <p class="muted">
-              What will stop vehicles, found from the vehicle paths and truck stations alone. Ticked
-              kinds are shown on the map. Click a risk to see it there.
-            </p>
-          }
-        </app-design-risks-tab>
+        <app-path-design-tab [design]="vehicles.design" [seeIn3d]="true">
+          <p class="muted">
+            What will stop vehicles, found from the vehicle paths and truck stations alone. Ticked
+            kinds are shown on the map. Click a risk to see it there.
+          </p>
+        </app-path-design-tab>
       </section>
     </ng-template>
   }

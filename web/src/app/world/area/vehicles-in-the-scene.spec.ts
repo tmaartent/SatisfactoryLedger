@@ -111,7 +111,21 @@ function inScene(
     await TestBed.inject(ApplicationRef).whenStable();
     TestBed.tick();
   };
-  return { vehicles, scene, clips, press, pressed, hover, framed, card, text, openTab, settled };
+  const pressedPath = () => vehicles.layer.pieces.pressed()?.path ?? null;
+  return {
+    vehicles,
+    scene,
+    clips,
+    press,
+    pressed,
+    pressedPath,
+    hover,
+    framed,
+    card,
+    text,
+    openTab,
+    settled,
+  };
 }
 
 const meshes = (scene: THREE.Object3D, name: string): THREE.Mesh[] => {
@@ -168,10 +182,10 @@ describe('the marks on the vehicle paths in an area', () => {
   });
 
   it('draws a legacy path and an unused one dashed, leaving gaps a press goes through', () => {
-    const { vehicles, press } = inScene({ paths: marked });
+    const { pressedPath, press } = inScene({ paths: marked });
     const pickedAt = (metres: number) => {
       press(sceneX(metres));
-      return vehicles.picked()?.facts.id;
+      return pressedPath()?.facts.id;
     };
     expect(pickedAt(62)).toBe('legacy');
     expect(pickedAt(65)).toBeUndefined();
@@ -215,10 +229,31 @@ describe("the vehicle paths in a factory's 3D view", () => {
 });
 
 describe('pressing a vehicle path', () => {
-  it('shows the path in the Info panel, as on the map', () => {
+  it('names a vehicle path to see what it is, and a vehicle to see its route', () => {
+    const { vehicles } = inScene();
+    expect(vehicles.layer.pieces.names()).toEqual([
+      { inTheHint: ['vehicle path'], inTheInfo: 'a vehicle path', toSee: 'what it is' },
+      { inTheHint: ['vehicle'], inTheInfo: 'a vehicle', toSee: 'its route' },
+    ]);
+  });
+
+  it("names no vehicle in a factory's view, where none is drawn", () => {
+    const { vehicles } = inScene({ factoryView: true });
+    expect(vehicles.layer.pieces.names()).toEqual([
+      { inTheHint: ['vehicle path'], inTheInfo: 'a vehicle path', toSee: 'what it is' },
+    ]);
+  });
+
+  it('says it is a vehicle path, for the Info tab to lay it out as one', () => {
     const { vehicles, press } = inScene({ paths: marked });
     press(sceneX(70));
-    expect(vehicles.picked()?.facts).toEqual({
+    expect(vehicles.layer.pieces.pressed()?.kind).toBe('vehicle path');
+  });
+
+  it('shows the path in the Info panel, as on the map', () => {
+    const { pressedPath, press } = inScene({ paths: marked });
+    press(sceneX(70));
+    expect(pressedPath()?.facts).toEqual({
       id: 'legacy',
       type: 'Universal vehicle path',
       lines: [
@@ -228,7 +263,7 @@ describe('pressing a vehicle path', () => {
       ],
     });
     press(sceneX(70), 30);
-    expect(vehicles.picked()).toBeNull();
+    expect(pressedPath()).toBeNull();
   });
 
   it('lights the pressed path in yellow on top of the others, as on the map, until let go', () => {
@@ -405,14 +440,14 @@ describe("choosing a vehicle in an area's 3D view", () => {
   });
 
   it('leaves the route out of what a press hits, so a press still picks the path under it', async () => {
-    const { vehicles, press, settled } = inScene({ fleet: aFleet });
+    const { pressedPath, vehicles, press, settled } = inScene({ fleet: aFleet });
     await settled();
     vehicles.choice.chosen.set('id of drives here');
     TestBed.tick();
 
     press(sceneX(25));
 
-    expect(vehicles.picked()?.facts.id).toBe('here');
+    expect(pressedPath()?.facts.id).toBe('here');
   });
 });
 
@@ -441,47 +476,47 @@ const isFaded = (mesh: THREE.Mesh) =>
 
 describe('the vehicles of a pressed path in 3D', () => {
   it('are those whose route drives over it, as in the popup of the map', async () => {
-    const { vehicles, press, settled } = inScene({ fleet: aFleet });
+    const { pressedPath, press, settled } = inScene({ fleet: aFleet });
     await settled();
 
     press(sceneX(25));
 
-    expect(vehicles.picked()?.vehicles).toMatchObject([
+    expect(pressedPath()?.vehicles).toMatchObject([
       { id: 'id of drives here', name: 'drives here', kind: 'Truck', colour: '#26c6da' },
     ]);
   });
 
   it("aren't known while their answer is pending, and are listed once it is there", async () => {
-    const { vehicles, press, settled } = inScene({ fleet: aFleet });
+    const { pressedPath, press, settled } = inScene({ fleet: aFleet });
 
     press(sceneX(25));
-    expect(vehicles.picked()?.vehicles).toBeNull();
+    expect(pressedPath()?.vehicles).toBeNull();
 
     await settled();
-    expect(vehicles.picked()?.vehicles).toHaveLength(1);
+    expect(pressedPath()?.vehicles).toHaveLength(1);
   });
 
   it('are none on a path no route drives', async () => {
-    const { vehicles, press, settled } = inScene({ fleet: aFleet, paths: marked });
+    const { pressedPath, press, settled } = inScene({ fleet: aFleet, paths: marked });
     await settled();
 
     press(sceneX(70));
 
-    expect(vehicles.picked()?.vehicles).toEqual([]);
+    expect(pressedPath()?.vehicles).toEqual([]);
   });
 
   it("are left out in a factory's view, which has no list to select them in", async () => {
-    const { vehicles, press, settled } = inScene({ fleet: aFleet, factoryView: true });
+    const { pressedPath, press, settled } = inScene({ fleet: aFleet, factoryView: true });
     await settled();
 
     press(sceneX(25));
 
-    expect(vehicles.picked()?.facts.id).toBe('here');
-    expect(vehicles.picked()?.vehicles).toBeUndefined();
+    expect(pressedPath()?.facts.id).toBe('here');
+    expect(pressedPath()?.vehicles).toBeUndefined();
   });
 
   it('are selected by their name as by pressing them, and the path stays pressed', async () => {
-    const { vehicles, press, pressed, settled } = inScene({ fleet: aFleet });
+    const { pressedPath, vehicles, press, pressed, settled } = inScene({ fleet: aFleet });
     await settled();
     press(sceneX(25));
 
@@ -490,7 +525,7 @@ describe('the vehicles of a pressed path in 3D', () => {
     expect(vehicles.choice.details()?.name).toBe('drives here');
     expect(vehicles.choice.asksToShowTheRow()).toBe(true);
     expect(pressed).toHaveBeenCalledOnce();
-    expect(vehicles.picked()?.facts.id).toBe('here');
+    expect(pressedPath()?.facts.id).toBe('here');
   });
 });
 
@@ -607,13 +642,13 @@ describe("the vehicles in an area's 3D view", () => {
 
 describe('pressing a vehicle in 3D', () => {
   it('selects it, tells the page and the list, and lets go of a pressed path', async () => {
-    const { vehicles, press, pressed, settled } = inScene({
+    const { pressedPath, vehicles, press, pressed, settled } = inScene({
       fleet: aFleet,
       stood: whereTheFleetStood,
     });
     await settled();
     press(sceneX(25));
-    expect(vehicles.picked()?.facts.id).toBe('here');
+    expect(pressedPath()?.facts.id).toBe('here');
     expect(pressed).not.toHaveBeenCalled();
 
     press(sceneX(100));
@@ -621,7 +656,7 @@ describe('pressing a vehicle in 3D', () => {
     expect(vehicles.choice.details()?.name).toBe('drives past the edge');
     expect(vehicles.choice.asksToShowTheRow()).toBe(true);
     expect(pressed).toHaveBeenCalledOnce();
-    expect(vehicles.picked()).toBeNull();
+    expect(pressedPath()).toBeNull();
   });
 
   it('keeps it selected when it is pressed again', async () => {
@@ -848,7 +883,7 @@ describe("the Path design tab of an area's 3D view", () => {
       openTab: 'path-design',
       paths: marked,
     });
-    vehicles.design.choose({ kind: 'deadEnd', sitsAt: 'half-built end' });
+    vehicles.choose({ tab: 'path-design', kind: 'deadEnd', sitsAt: 'half-built end' });
     await settled();
     TestBed.tick();
 
@@ -878,13 +913,13 @@ describe("the Path design tab of an area's 3D view", () => {
   });
 
   it('gives the card of the lit risk when it is tapped', async () => {
-    const { vehicles, press, card } = await withRisks();
+    const { pressedPath, vehicles, press, card } = await withRisks();
     vehicles.design.picked.set(roadEnd);
     TestBed.tick();
 
     press(sceneX(25), 0, 'touch');
     expect(card()?.details).toEqual(aDeadEnd);
-    expect(vehicles.picked()).toBeNull();
+    expect(pressedPath()).toBeNull();
   });
 
   it("doesn't frame a chosen vehicle's route again when the risk is let go of", async () => {
@@ -1054,7 +1089,7 @@ describe("the vehicle risks in an area's 3D view", () => {
 
   it('chooses the vehicle and the risk a See in 3D link names, and frames the risk', async () => {
     const { vehicles, framed, settled } = inScene({ fleet: fleetAtRisk, openTab: 'vehicles' });
-    vehicles.choice.choose({ ...theyWait, chosen: 'id of second' });
+    vehicles.choose({ ...theyWait, tab: 'vehicles', chosen: 'id of second' });
     await settled();
     TestBed.tick();
 

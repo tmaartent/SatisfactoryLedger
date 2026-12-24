@@ -1,12 +1,14 @@
 import { computed, effect, Signal, signal, untracked, WritableSignal } from '@angular/core';
 import * as L from 'leaflet';
 
+import { TruckStationFinding } from '../../api/models/truck-station-finding';
 import { sameContent } from '../../shared/same-content';
 import { PathLooks, pathLooks } from './path-looks';
-import { FitVisible } from '../route-on-the-map';
-import { PathDesignChoice, pathDesignChoice, PathDesignTabKey } from './path-design-choice';
-import { VehicleChoice, vehicleChoice, VehicleShapes, VehiclesTabKey } from './vehicle-choice';
+import { MapView } from '../map/map-view';
+import { PathDesignChoice } from './path-design-choice';
+import { VehicleChoice, VehicleShapes, VehiclesTabKey } from './vehicle-choice';
 import { atAStationOrNot, VehicleMarkers } from './vehicle-markers';
+import { vehicleRiskChoice } from './vehicle-risk-choice';
 import { vehiclePathFacts } from './vehicle-path-facts';
 import { ClickedPath, VehiclePathLayer } from './vehicle-path-layer';
 import { PathInThePopup, VehiclePathPopup } from './vehicle-path-popup';
@@ -28,7 +30,8 @@ export function vehiclesOnTheMap(
   shapes: () => VehicleShapes | undefined,
   openTab: () => string | undefined,
   itemName: (item: string) => string,
-  fitVisible: FitVisible,
+  stationsInTheModel: () => readonly TruckStationFinding[] | undefined,
+  view: Pick<MapView, 'highlight'>,
   vehicleClicked: () => void,
   choosesAnArea: () => boolean,
 ): VehiclesOnTheMap {
@@ -42,25 +45,27 @@ export function vehiclesOnTheMap(
     (clicked) => clickedPath.set(clicked),
     choosesAnArea,
   );
-  const choice = vehicleChoice({ snapshot, shapes, itemName });
-  const design = pathDesignChoice({ snapshot });
-  const showsDesign = computed(() => openTab() === PathDesignTabKey);
+  const risks = vehicleRiskChoice({ snapshot, shapes, itemName, openTab });
+  const { choice, design } = risks;
   const riskOfTheVehicle = computed(() =>
-    openTab() === VehiclesTabKey ? choice.riskFacts() : null,
+    risks.lit()?.tab === VehiclesTabKey ? choice.riskFacts() : null,
   );
   const draw = () =>
-    layer.draw(paths(), stations(), looks(), shown(), {
-      chosen: choice.route(),
-      atRisk: riskOfTheVehicle()?.vehicles ?? [],
-    });
-  const drawRisks = () =>
-    layer.drawRisks(showsDesign() ? design.shown() : [], (risk) => design.picked.set(risk));
-  const vehicleRisk = computed(() => riskOfTheVehicle()?.risk);
+    layer.draw(
+      paths(),
+      stations(),
+      looks(),
+      shown(),
+      { chosen: choice.route(), atRisk: riskOfTheVehicle()?.vehicles ?? [] },
+      stationFindings(),
+    );
+  const stationFindings = computed(
+    () => new Map((stationsInTheModel() ?? []).map((finding) => [finding.id, finding])),
+  );
+  const drawRisks = () => layer.drawRisks(risks.drawn(), (risk) => design.picked.set(risk));
   const highlight = () => {
-    const risk = vehicleRisk();
-    const place = showsDesign() ? design.picked() : risk && { paths: [], position: risk.position };
-    const bounds = layer.highlight(paths(), place ?? null);
-    if (bounds) fitVisible(bounds, 48, 1);
+    const bounds = layer.highlight(paths(), risks.lit()?.place ?? null);
+    if (bounds) view.highlight({ bounds, margin: 48, maxZoom: 1 });
   };
   const selections = signal(0);
   const select = (vehicle: string) => {
@@ -97,7 +102,7 @@ export function vehiclesOnTheMap(
     selections();
     if (!routedVehicle()) return;
     const bounds = layer.routeBounds(untracked(paths), untracked(choice.route));
-    if (bounds) fitVisible(bounds, 48, 1);
+    if (bounds) view.highlight({ bounds, margin: 48, maxZoom: 1 });
   });
 
   const holdsPaths = computed(() => paths().length > 0 || stations().length > 0);

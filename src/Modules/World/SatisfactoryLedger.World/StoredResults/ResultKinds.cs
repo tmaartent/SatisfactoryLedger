@@ -1,3 +1,4 @@
+using SatisfactoryLedger.World.Contracts.Analysis;
 using SatisfactoryLedger.World.Contracts.Pipes;
 using SatisfactoryLedger.World.Contracts.Rails;
 using SatisfactoryLedger.World.Contracts.VehiclePaths;
@@ -10,6 +11,7 @@ internal static class ResultKinds
 
     public static int CurrentVersion(this ResultKind kind) => kind switch
     {
+        ResultKind.Analysis => AnalysisDocument.CurrentVersion,
         ResultKind.Rails => RailsResult.CurrentVersion,
         ResultKind.Pipes => PipeResult.CurrentVersion,
         ResultKind.Vehicles => VehiclePathsResult.CurrentVersion,

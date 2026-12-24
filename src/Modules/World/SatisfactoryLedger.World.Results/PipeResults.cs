@@ -2,6 +2,7 @@ using SatisfactoryLedger.SharedKernel;
 using SatisfactoryLedger.World.Contracts.Pipes;
 using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.Domain.Pipes;
+using SatisfactoryLedger.World.Domain.Risks;
 
 using Wire = SatisfactoryLedger.World.Contracts.Pipes;
 
@@ -17,7 +18,7 @@ public static class PipeResults
         {
             ArgumentNullException.ThrowIfNull(layout);
             PipeLayout pipes = LayoutOf(layout);
-            DesignRiskReport report = DesignRisks.Find(pipes);
+            RiskReport<Domain.Pipes.DesignRiskKind, DesignRisk> report = DesignRisks.Find(pipes);
             Dictionary<string, PipePartDocument> parts = layout.Parts.ToDictionary(part => part.Id, StringComparer.Ordinal);
             Dictionary<string, PipeBuildingDocument> buildings = layout.Buildings.ToDictionary(building => building.Id, StringComparer.Ordinal);
             return new PipeResult(
@@ -32,7 +33,7 @@ public static class PipeResults
                         [.. risk.Numbers.Select(NumberOf)],
                         risk.Placement is { } placement ? placement.As<Wire.SecondaryOutputPlacement>() : null)),
                 ],
-                [.. Enum.GetValues<Domain.Pipes.DesignRiskKind>().Select(kind => KindOf(kind, report))],
+                [.. report.Kinds.Select(KindOf)],
                 HeadLiftsOf(layout, pipes));
         }
     }
@@ -49,18 +50,17 @@ public static class PipeResults
         };
     }
 
-    private static DesignRiskKindDocument KindOf(Domain.Pipes.DesignRiskKind kind, DesignRiskReport report)
+    private static DesignRiskKindDocument KindOf(RiskKindCount<Domain.Pipes.DesignRiskKind> kind)
     {
-        DesignRiskKindRow row = DesignRiskKinds.Of(kind);
-        string? notCheckedBecause = report.Unchecked.TryGetValue(kind, out Domain.Pipes.KnownPipeFacts missing) ? DesignRiskKinds.NotCheckedBecause(missing) : null;
+        DesignRiskKindRow row = DesignRiskKinds.Of(kind.Kind);
         return new DesignRiskKindDocument(
-            kind.As<Wire.DesignRiskKind>(),
+            kind.Kind.As<Wire.DesignRiskKind>(),
             row.Title,
             row.Summary,
             row.Pages,
-            report.Risks.Count(risk => risk.Kind == kind),
-            notCheckedBecause is null,
-            notCheckedBecause);
+            kind.Count,
+            kind.NotCheckedBecause is null,
+            kind.NotCheckedBecause);
     }
 
     private static List<PipeHeadLiftDocument> HeadLiftsOf(PipeLayoutDocument layout, PipeLayout pipes)

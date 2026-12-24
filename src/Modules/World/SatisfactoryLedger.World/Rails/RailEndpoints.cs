@@ -55,6 +55,7 @@ internal static class RailEndpoints
         Guid id, [FromServices] IDbContextOutbox<WorldDbContext> outbox, CancellationToken cancellationToken) =>
         outbox.AnswerAsync(id, OfTheRails("rail-design-risks", RailDesignRisksResponse.From), cancellationToken);
 
-    private static StoredAnswer<T> OfTheRails<T>(string path, Func<Wire.RailsResult, T> from) =>
+    private static StoredAnswer<T> OfTheRails<T>(string path, Func<Wire.RailsResult, T> from)
+        where T : class =>
         new(ResultKind.Rails, path, "The rails of this snapshot couldn't be worked out", RailsFailedCode, content => from(Wire.RailsResult.FromJson(content)));
 }

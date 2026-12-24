@@ -8,8 +8,6 @@ import {
   input,
   model,
 } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { RouterLink } from '@angular/router';
 
 import { LegProblem } from '../../api/models/leg-problem';
 import { StopResponse } from '../../api/models/stop-response';
@@ -19,7 +17,6 @@ import { CarResponse } from '../../api/models/car-response';
 import { TrainRiskKind } from '../../api/models/train-risk-kind';
 import { TrainRiskOrder } from '../../api/models/train-risk-order';
 import { numberText } from '../risk-number';
-import { SeeIn3dLink } from '../area/see-in-3d';
 import { KindsNotChecked } from '../risks/kinds-not-checked';
 import { RiskKind, kindOf } from '../risks/risk-kind';
 import { routeColours } from '../route-colours';
@@ -37,7 +34,7 @@ const PixelsPerMetre = 3;
 
 @Component({
   selector: 'app-trains-tab',
-  imports: [KindsNotChecked, MatButtonModule, RouterLink],
+  imports: [KindsNotChecked],
   templateUrl: './trains-tab.html',
   styleUrl: './trains-tab.scss',
 })
@@ -48,7 +45,6 @@ export class TrainsTab {
   readonly allTrains = input<TrainResponse[] | null>(null);
   readonly chosen = model<string | null>(null);
   readonly picked = model<TrainRiskResponse | null>(null);
-  readonly seeIn3d = input<SeeIn3dLink | null>(null);
 
   protected readonly shown = computed(
     () => this.trains().find((train) => train.id === this.chosen()) ?? null,

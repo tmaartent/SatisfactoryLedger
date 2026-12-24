@@ -9,14 +9,14 @@ import { getVehicles } from '../../api/fn/world/get-vehicles';
 import { MapTruckStation } from '../../api/models/map-truck-station';
 import { MapVehicle } from '../../api/models/map-vehicle';
 import { MapVehiclePath } from '../../api/models/map-vehicle-path';
+import { TruckStationFinding } from '../../api/models/truck-station-finding';
 import { VehiclePathDesignRiskResponse } from '../../api/models/vehicle-path-design-risk-response';
 import { VehiclePathDesignRisksResponse } from '../../api/models/vehicle-path-design-risks-response';
 import { VehicleResponse } from '../../api/models/vehicle-response';
 import { VehicleRiskResponse } from '../../api/models/vehicle-risk-response';
 import { VehiclesResponse } from '../../api/models/vehicles-response';
-import { choiceFrom } from '../area/see-in-3d';
 import { removeMapWorkingAroundLeafletZoomTimer } from '../map/leaflet-zoom-timer-workaround';
-import { FitVisible } from '../route-on-the-map';
+import { MapView } from '../map/map-view';
 import { VehicleShapes } from './vehicle-choice';
 import { vehiclesOnTheMap } from './vehicles-on-the-map';
 
@@ -169,7 +169,7 @@ function onAMap(
     | VehiclesResponse
     | Promise<VehiclesResponse>
     | (() => Promise<VehiclesResponse>) = neverAnswered,
-  fitVisible: FitVisible = () => undefined,
+  highlighted: MapView['highlight'] = () => undefined,
   designRisks: VehiclePathDesignRisksResponse = noDesignRisks,
   savedPlaces: Pick<VehicleShapes, 'vehicles' | 'holdsSavedPlaces'> = {
     vehicles: [],
@@ -190,13 +190,15 @@ function onAMap(
   const shapes = signal({ vehiclePaths: paths, truckStations: stations, ...savedPlaces });
   const openTab = signal('path-design');
   const choosingAnArea = signal(false);
+  const stationFindings = signal<TruckStationFinding[] | undefined>(undefined);
   const onTheMap = TestBed.runInInjectionContext(() =>
     vehiclesOnTheMap(
       () => ({ id: 's1' }),
       shapes,
       openTab,
       (item) => (item === 'Desc_Coal_C' ? 'Coal' : item),
-      fitVisible,
+      stationFindings,
+      { highlight: highlighted },
       () => openTab.set('vehicles'),
       choosingAnArea,
     ),
@@ -208,7 +210,17 @@ function onAMap(
   const drawn = (selector: string) =>
     element.querySelectorAll(`.leaflet-vehicle-paths-pane ${selector}`);
   const settled = () => TestBed.inject(ApplicationRef).whenStable();
-  return { onTheMap, map, element, drawn, shapes, openTab, choosingAnArea, settled };
+  return {
+    onTheMap,
+    map,
+    element,
+    drawn,
+    shapes,
+    openTab,
+    choosingAnArea,
+    stationFindings,
+    settled,
+  };
 }
 
 const click = (element: Element) =>
@@ -423,6 +435,51 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
       'No vehicle refuels here',
       'No vehicle that drives by itself stops here',
     ]);
+  });
+
+  it('tells in a truck stations tooltip what its vehicles burn in the model, once the analysis is worked out', () => {
+    const { map, drawn, stationFindings } = onAMap();
+
+    stationFindings.set([
+      {
+        id: 'Ore in',
+        className: 'Build_TruckStation_C',
+        fuel: 'Desc_Coal_C',
+        approximate: false,
+        burns: 0.0451,
+        supplied: 0.04,
+        noVehicleRefuels: false,
+        position: null,
+      },
+    ]);
+    TestBed.tick();
+
+    const tooltip = tooltipOver(map, drawn('.truck-station.refuels')[0]);
+    expect(tooltip).toContain('Vehicles burn Coal 0.0451/min · gets 0.04');
+    expect(tooltip).not.toContain('Hands out 0.0451 Coal a minute');
+  });
+
+  it("keeps a truck station's open tooltip open, once, with what the analysis says when it arrives", () => {
+    const { map, drawn, stationFindings } = onAMap();
+    tooltipOver(map, drawn('.truck-station.refuels')[0]);
+
+    stationFindings.set([
+      {
+        id: 'Ore in',
+        className: 'Build_TruckStation_C',
+        fuel: 'Desc_Coal_C',
+        approximate: false,
+        burns: 0.0451,
+        supplied: 0.04,
+        noVehicleRefuels: false,
+        position: null,
+      },
+    ]);
+    TestBed.tick();
+
+    const open = [...map.getContainer().querySelectorAll('.leaflet-tooltip')];
+    expect(open).toHaveLength(1);
+    expect(open[0].innerHTML).toContain('Vehicles burn Coal 0.0451/min · gets 0.04');
   });
 
   it('names the fuel in a truck stations slot when how much it hands out is not known', () => {
@@ -1133,25 +1190,25 @@ describe('vehiclesOnTheMap: choosing a vehicle', () => {
   });
 
   it('frames the chosen vehicles route', async () => {
-    const fitVisible = vi.fn<FitVisible>();
-    const { onTheMap, settled } = onAMap(aRoad, itsStations, runs, fitVisible);
+    const highlighted = vi.fn<MapView['highlight']>();
+    const { onTheMap, settled } = onAMap(aRoad, itsStations, runs, highlighted);
     await settled();
 
     onTheMap.choice.chosen.set('id of f1');
     TestBed.tick();
 
-    expect(fitVisible).toHaveBeenCalledOnce();
-    const [bounds] = fitVisible.mock.calls[0];
+    expect(highlighted).toHaveBeenCalledOnce();
+    const [{ bounds }] = highlighted.mock.calls[0];
     expect([bounds.getWest(), bounds.getEast()]).toEqual([0, 50]);
   });
 
   it('frames the route of the selected vehicle again when its marker or its name on a path is clicked', async () => {
-    const fitVisible = vi.fn<FitVisible>();
+    const highlighted = vi.fn<MapView['highlight']>();
     const { onTheMap, drawn, element, settled } = onAMap(
       aRoad,
       itsStations,
       runs,
-      fitVisible,
+      highlighted,
       undefined,
       { vehicles: [stood('f1', 100)], holdsSavedPlaces: true },
     );
@@ -1167,10 +1224,10 @@ describe('vehiclesOnTheMap: choosing a vehicle', () => {
     ];
 
     const framed = clicks.map((clickIt) => {
-      fitVisible.mockClear();
+      highlighted.mockClear();
       clickIt();
       TestBed.tick();
-      return fitVisible.mock.calls.map(([bounds]) => [bounds.getWest(), bounds.getEast()]);
+      return highlighted.mock.calls.map(([{ bounds }]) => [bounds.getWest(), bounds.getEast()]);
     });
 
     expect(framed).toEqual([[[0, 50]], [[0, 50]], [[0, 50]]]);
@@ -1334,8 +1391,8 @@ const atRisk: VehiclesResponse = {
 };
 
 describe('vehiclesOnTheMap: the vehicle risks (BR-A30)', () => {
-  const choosing = async (name: string, fitVisible?: FitVisible) => {
-    const shown = onAMap(aRoad, itsStations, atRisk, fitVisible);
+  const choosing = async (name: string, highlighted?: MapView['highlight']) => {
+    const shown = onAMap(aRoad, itsStations, atRisk, highlighted);
     shown.openTab.set('vehicles');
     await shown.settled();
     shown.onTheMap.choice.chosen.set(`id of ${name}`);
@@ -1457,44 +1514,6 @@ describe('vehiclesOnTheMap: the vehicle risks (BR-A30)', () => {
     ]);
   });
 
-  describe('two legs of one vehicle that reach the same stop from different ones', () => {
-    const fromWater = unreachable;
-    const fromCoal = { ...unreachable, from: stop('Coal in') };
-    const shown = async () => {
-      const { onTheMap, settled } = onAMap(aRoad, itsStations, {
-        ...atRisk,
-        vehicles: [cutOff('cut off', [fromWater, incompatible, fromCoal])],
-      });
-      await settled();
-      return onTheMap.choice;
-    };
-
-    it.each([
-      { leg: 'the first', risk: fromWater },
-      { leg: 'the second', risk: fromCoal },
-    ])('opens $leg in 3D when that is the chosen one', async ({ risk }) => {
-      const choice = await shown();
-      choice.chosen.set('id of cut off');
-      choice.pickedRisk.set(risk);
-      const requested = choiceFrom(choice.riskIn3d()!.query);
-      choice.chosen.set(null);
-
-      if (requested?.tab === 'vehicles') choice.choose(requested);
-      TestBed.tick();
-
-      expect(choice.pickedRisk()).toBe(risk);
-    });
-
-    it('opens the first for a link that does not say which', async () => {
-      const choice = await shown();
-      const { kind, sitsAt } = fromCoal;
-      choice.choose({ kind, sitsAt, chosen: 'id of cut off' });
-      TestBed.tick();
-
-      expect(choice.pickedRisk()).toBe(fromWater);
-    });
-  });
-
   it('says a vehicle without stops has no place', async () => {
     const { choice } = await choosing('cut off');
 
@@ -1502,16 +1521,16 @@ describe('vehiclesOnTheMap: the vehicle risks (BR-A30)', () => {
   });
 
   it('rings the place of the chosen risk and frames it', async () => {
-    const fitVisible = vi.fn<FitVisible>();
-    const { choice, drawn } = await choosing('cut off', fitVisible);
-    fitVisible.mockClear();
+    const highlighted = vi.fn<MapView['highlight']>();
+    const { choice, drawn } = await choosing('cut off', highlighted);
+    highlighted.mockClear();
 
     choice.pickedRisk.set(unreachable);
     TestBed.tick();
 
     expect(drawn('path.picked-risk-place')).toHaveLength(1);
-    expect(fitVisible).toHaveBeenCalledOnce();
-    expect(fitVisible.mock.calls[0][0].getCenter().equals(L.latLng(0, 0))).toBe(true);
+    expect(highlighted).toHaveBeenCalledOnce();
+    expect(highlighted.mock.calls[0][0].bounds.getCenter().equals(L.latLng(0, 0))).toBe(true);
   });
 
   it('dashes the routes of the vehicles the chosen risk concerns in their colours, side by side where they share a path', async () => {
@@ -1615,15 +1634,15 @@ describe('vehiclesOnTheMap: while the flow analysis is still being worked out', 
       if (answer instanceof Error) throw answer;
       return answer;
     });
-    const fitVisible = vi.fn<FitVisible>();
-    const { onTheMap, openTab } = onAMap(aRoad, itsStations, ask, fitVisible);
+    const highlighted = vi.fn<MapView['highlight']>();
+    const { onTheMap, openTab } = onAMap(aRoad, itsStations, ask, highlighted);
     openTab.set('vehicles');
     const after = async (milliseconds: number) => {
       await vi.advanceTimersByTimeAsync(milliseconds);
       TestBed.tick();
     };
     await after(0);
-    return { choice: onTheMap.choice, ask, after, fitVisible };
+    return { choice: onTheMap.choice, ask, after, highlighted };
   };
 
   it('asks again and shows the fuel stops once they are worked out, then asks no more', async () => {
@@ -1641,18 +1660,18 @@ describe('vehiclesOnTheMap: while the flow analysis is still being worked out', 
   });
 
   it('keeps the chosen vehicle and its picked risk, and leaves the map where it is', async () => {
-    const { choice, after, fitVisible } = await waiting(pending, analysed);
+    const { choice, after, highlighted } = await waiting(pending, analysed);
     choice.chosen.set('id of cut off');
     TestBed.tick();
     choice.pickedRisk.set(choice.details()!.risks[1].risk);
     TestBed.tick();
-    fitVisible.mockClear();
+    highlighted.mockClear();
 
     await after(2000);
 
     expect(choice.details()?.risks).toHaveLength(3);
     expect(choice.riskFacts()?.risk.kind).toBe('incompatibleStation');
-    expect(fitVisible).not.toHaveBeenCalled();
+    expect(highlighted).not.toHaveBeenCalled();
   });
 
   it('says why when asking again fails, and asks no more', async () => {
@@ -1734,8 +1753,8 @@ const aReport: VehiclePathDesignRisksResponse = {
 };
 
 describe('vehiclesOnTheMap: the vehicle path design risks (BR-A29)', () => {
-  const withRisks = async (fitVisible?: FitVisible) => {
-    const shown = onAMap(aRoad, itsStations, runs, fitVisible, aReport);
+  const withRisks = async (highlighted?: MapView['highlight']) => {
+    const shown = onAMap(aRoad, itsStations, runs, highlighted, aReport);
     await shown.settled();
     const dots = () =>
       [...shown.element.querySelectorAll('.design-risk')].map((dot) => dot.getAttribute('title'));
@@ -1761,8 +1780,8 @@ describe('vehiclesOnTheMap: the vehicle path design risks (BR-A29)', () => {
   });
 
   it('lights the chosen risks paths, rings its place and frames both, while the tab is open', async () => {
-    const fitVisible = vi.fn<FitVisible>();
-    const { onTheMap, openTab, drawn } = await withRisks(fitVisible);
+    const highlighted = vi.fn<MapView['highlight']>();
+    const { onTheMap, openTab, drawn } = await withRisks(highlighted);
 
     onTheMap.design.picked.set(roadEnd);
     TestBed.tick();
@@ -1770,8 +1789,8 @@ describe('vehiclesOnTheMap: the vehicle path design risks (BR-A29)', () => {
     expect(drawn('path.picked-risk')).toHaveLength(1);
     expect(drawn('path.picked-risk')[0].getAttribute('stroke')).toBe('#ffeb3b');
     expect(drawn('path.picked-risk-place')).toHaveLength(1);
-    expect(fitVisible).toHaveBeenCalledOnce();
-    const [bounds] = fitVisible.mock.calls[0];
+    expect(highlighted).toHaveBeenCalledOnce();
+    const [{ bounds }] = highlighted.mock.calls[0];
     expect([bounds.getWest(), bounds.getEast()]).toEqual([0, 50]);
 
     openTab.set('vehicles');

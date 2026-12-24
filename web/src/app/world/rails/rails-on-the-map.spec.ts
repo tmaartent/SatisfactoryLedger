@@ -121,12 +121,9 @@ async function onAMap(
   const openTab = signal<string | undefined>(undefined);
   const fits: Fit[] = [];
   const onTheMap = TestBed.runInInjectionContext(() =>
-    railsOnTheMap(
-      params,
-      () => shapes,
-      openTab,
-      (bounds, margin, maxZoom) => fits.push({ bounds, margin, maxZoom }),
-    ),
+    railsOnTheMap(params, () => shapes, openTab, {
+      highlight: (asked) => fits.push(asked),
+    }),
   );
   const map = mapOnPage();
   onTheMap.attach(map);

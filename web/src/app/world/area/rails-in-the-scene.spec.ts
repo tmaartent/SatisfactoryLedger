@@ -154,7 +154,8 @@ function inScene(
     }),
   );
   const settled = () => TestBed.inject(ApplicationRef).whenStable();
-  return { ...layersFromAbove(rails.layer), rails, clips, settled, openTab };
+  const pressed = () => rails.layer.pieces.pressed()?.piece ?? null;
+  return { ...layersFromAbove(rails.layer), rails, pressed, clips, settled, openTab };
 }
 
 const named = (scene: THREE.Object3D, name: string): THREE.Mesh[] => {
@@ -399,11 +400,28 @@ describe('framing the rails', () => {
 });
 
 describe('pressing a rail piece', () => {
+  it.each([false, true])(
+    'names a rail as what can be pressed to see what it is (in a factory view: %s)',
+    (factoryView) => {
+      const { rails } = inScene({ factoryView });
+      expect(rails.layer.pieces.names()).toEqual([
+        { inTheHint: ['rail'], inTheInfo: 'a rail piece', toSee: 'what it is' },
+      ]);
+    },
+  );
+
+  it('says it is a rail piece, for the Info tab to lay it out as one', async () => {
+    const { rails, press, settled } = inScene();
+    await settled();
+    press(-45, 2.5);
+    expect(rails.layer.pieces.pressed()?.kind).toBe('rail piece');
+  });
+
   it("shows a track's rail network, that its block is being worked out, and its length", () => {
-    const { rails, press } = inScene({ rails: stillWorkingOut() });
+    const { pressed, press } = inScene({ rails: stillWorkingOut() });
     TestBed.tick();
     press(-70);
-    expect(rails.picked()).toEqual({
+    expect(pressed()).toEqual({
       title: 'Track',
       status: null,
       lines: ['50 m long', 'Blocks: being worked out', 'Rail network 1 of 1'],
@@ -413,29 +431,29 @@ describe('pressing a rail piece', () => {
 
   it("shows a picked track's block once the blocks arrive", async () => {
     let answer: (rails: RailsResponse) => void = () => undefined;
-    const { rails, press, settled } = inScene({
+    const { pressed, press, settled } = inScene({
       rails: new Promise<RailsResponse>((resolve) => (answer = resolve)),
     });
     TestBed.tick();
     press(0);
     answer(blocksOf);
     await settled();
-    expect(rails.picked()?.lines).toEqual(['70 m long', 'Path block 2', 'Rail network 1 of 1']);
+    expect(pressed()?.lines).toEqual(['70 m long', 'Path block 2', 'Rail network 1 of 1']);
   });
 
   it('says a track lies on an unused rail network', async () => {
     const shapes = { ...aLine, tracks: [track('main', 0, 50), track('abandoned', 50, 120, true)] };
-    const { rails, press, settled } = inScene({ shapes });
+    const { pressed, press, settled } = inScene({ shapes });
     await settled();
     press(0);
-    expect(rails.picked()?.lines[2]).toBe('Rail network 2 of 2, unused: no train stops on it');
+    expect(pressed()?.lines[2]).toBe('Rail network 2 of 2, unused: no train stops on it');
   });
 
   it("shows a signal's kind, and nothing more when it has no signal error", async () => {
-    const { rails, press, settled } = inScene();
+    const { pressed, press, settled } = inScene();
     await settled();
     press(-45, 2.5);
-    expect(rails.picked()).toEqual({
+    expect(pressed()).toEqual({
       title: 'Block signal',
       status: null,
       lines: [],
@@ -444,10 +462,10 @@ describe('pressing a rail piece', () => {
   });
 
   it('names the signal error of a signal in error as its status', async () => {
-    const { rails, press, settled } = inScene({ designRisks: inError(['entry'], false) });
+    const { pressed, press, settled } = inScene({ designRisks: inError(['entry'], false) });
     await settled();
     press(-45, 2.5);
-    expect(rails.picked()).toEqual({
+    expect(pressed()).toEqual({
       title: 'Block signal',
       status: 'No exit signal: see Rail design',
       lines: [],
@@ -456,10 +474,10 @@ describe('pressing a rail piece', () => {
   });
 
   it('shows which track end a buffer stop closes: the end of its track, its block and rail network', async () => {
-    const { rails, press, settled } = inScene();
+    const { pressed, press, settled } = inScene();
     await settled();
     press(25);
-    expect(rails.picked()).toEqual({
+    expect(pressed()).toEqual({
       title: 'Buffer stop',
       status: null,
       lines: ['Closes the end of a 70 m track', 'Path block 2', 'Rail network 1 of 1'],
@@ -468,10 +486,10 @@ describe('pressing a rail piece', () => {
   });
 
   it("says a buffer stop's track block is being worked out until the blocks arrive", () => {
-    const { rails, press } = inScene({ rails: stillWorkingOut() });
+    const { pressed, press } = inScene({ rails: stillWorkingOut() });
     TestBed.tick();
     press(25);
-    expect(rails.picked()?.lines).toEqual([
+    expect(pressed()?.lines).toEqual([
       'Closes the end of a 70 m track',
       'Blocks: being worked out',
       'Rail network 1 of 1',
@@ -479,19 +497,19 @@ describe('pressing a rail piece', () => {
   });
 
   it("shows a train station's name and platforms, and an empty platform's place in their row, each with its own class and id for the icon and the map", async () => {
-    const { rails, press, settled } = inScene();
+    const { pressed, press, settled } = inScene();
     await settled();
     press(-90);
-    expect(rails.picked()).toEqual({
+    expect(pressed()).toEqual({
       title: 'Train station',
       status: null,
       lines: ['Goes', 'Platforms in their row: freight, empty'],
       buildable: { id: 'station', className: 'Build_TrainStation_C' },
     });
     press(-90, 60);
-    expect(rails.picked()).toBeNull();
+    expect(pressed()).toBeNull();
     press(-55);
-    expect(rails.picked()).toEqual({
+    expect(pressed()).toEqual({
       title: 'Empty platform 2 of 2 of Goes',
       status: null,
       lines: ['Platforms in their row: freight, empty'],
@@ -501,10 +519,10 @@ describe('pressing a rail piece', () => {
 
   it('gives a station from an older snapshot no class name, but still its id for the map', async () => {
     const station = { ...aLine.stations[0], building: null, platforms: [] };
-    const { rails, press, settled } = inScene({ shapes: { ...aLine, stations: [station] } });
+    const { pressed, press, settled } = inScene({ shapes: { ...aLine, stations: [station] } });
     await settled();
     press(-90);
-    expect(rails.picked()?.buildable).toEqual({ id: 'station', className: null });
+    expect(pressed()?.buildable).toEqual({ id: 'station', className: null });
   });
 });
 
@@ -585,12 +603,15 @@ describe('the rail design risks of an area', () => {
   });
 
   it('picks the track below when the lit chosen risk is pressed', async () => {
-    const { rails, press, settled } = inScene({ designRisks: report, openTab: 'rail-design' });
+    const { rails, pressed, press, settled } = inScene({
+      designRisks: report,
+      openTab: 'rail-design',
+    });
     await settled();
     rails.choice.pickedDesignRisk.set(junction);
     TestBed.tick();
     press(-70);
-    expect(rails.picked()?.title).toBe('Track');
+    expect(pressed()?.title).toBe('Track');
   });
 
   it('lights nothing while another tab is open', async () => {
@@ -646,16 +667,16 @@ describe('the rail design risks of an area', () => {
   it("says the chosen risk's order, title, summary and place, and nothing once let go", async () => {
     const { rails, settled } = inScene({ designRisks: report });
     await settled();
-    expect(rails.chosenDesignRisk()).toBeNull();
+    expect(rails.choice.designDetails()).toBeNull();
     rails.choice.pickedDesignRisk.set(junction);
-    expect(rails.chosenDesignRisk()).toEqual({
+    expect(rails.choice.designDetails()).toEqual({
       order: 'Can lock or collide',
       title: 'Junction guarded by block signals',
       summary: 'Trains can lock up in the junction.',
       place: 'Block at 40, 0',
     });
     rails.choice.pickedDesignRisk.set(null);
-    expect(rails.chosenDesignRisk()).toBeNull();
+    expect(rails.choice.designDetails()).toBeNull();
   });
 });
 
@@ -860,9 +881,9 @@ describe('the train risks of an area', () => {
   it("says the chosen train risk's order, title, summary, place and its trains with their colours", async () => {
     const { rails, settled } = inScene({ rails: withTrains });
     await settled();
-    expect(rails.chosenTrainRisk()).toBeNull();
+    expect(rails.choice.riskDetails()).toBeNull();
     rails.choice.pickedRisk.set(throughLine);
-    expect(rails.chosenTrainRisk()).toEqual({
+    expect(rails.choice.riskDetails()).toEqual({
       order: 'Minor',
       title: 'Train station on a through line',
       summary: 'Train station on a through line, in short.',
@@ -877,7 +898,7 @@ describe('the train risks of an area', () => {
       },
     });
     rails.choice.pickedRisk.set(doesNotFit);
-    expect(rails.chosenTrainRisk()?.sticksOut).toBe('16 m of the train sticks out');
+    expect(rails.choice.riskDetails()?.sticksOut).toBe('16 m of the train sticks out');
   });
 
   it("shows the lit-up train risk's card with its trains, over its place but not over a train's route", async () => {

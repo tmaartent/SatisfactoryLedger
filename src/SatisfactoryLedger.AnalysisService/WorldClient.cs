@@ -16,6 +16,9 @@ public sealed class WorldClient(HttpClient http)
     public Task<FlowNetworkDocument?> GetFlowNetworkAsync(Guid snapshotId, CancellationToken cancellationToken) =>
         GetToWorkOutAsync($"/internal/world/snapshots/{snapshotId}/flow-network", FlowNetworkDocument.FromJson, cancellationToken);
 
+    public Task PutAnalysisAsync(Guid snapshotId, WorkedOut<AnalysisDocument> analysis, CancellationToken cancellationToken) =>
+        PutWorkedOutAsync($"/internal/world/snapshots/{snapshotId}/analysis", analysis, cancellationToken);
+
     public Task<RailsDocument?> GetRailsDocumentAsync(Guid snapshotId, CancellationToken cancellationToken) =>
         GetToWorkOutAsync($"/internal/world/snapshots/{snapshotId}/rails-document", RailsDocument.FromJson, cancellationToken);
 
@@ -59,13 +62,6 @@ public sealed class WorldClient(HttpClient http)
 
         response.EnsureSuccessStatusCode();
         return fromJson(await response.Content.ReadAsStringAsync(cancellationToken));
-    }
-
-    public async Task PutAnalysisAsync(Guid snapshotId, AnalysisResult result, CancellationToken cancellationToken)
-    {
-        using var content = new StringContent(JsonSerializer.Serialize(result, SimulationJson.Options), Encoding.UTF8, "application/json");
-        using HttpResponseMessage response = await http.PutAsync(new Uri($"/internal/world/snapshots/{snapshotId}/analysis", UriKind.Relative), content, cancellationToken);
-        EnsureStoredOrGone(response);
     }
 
     public async Task<ArrangementProblemDocument?> GetArrangementProblemAsync(Guid arrangementId, CancellationToken cancellationToken)

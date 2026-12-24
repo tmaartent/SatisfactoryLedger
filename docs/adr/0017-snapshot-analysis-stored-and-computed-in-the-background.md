@@ -1,6 +1,6 @@
 # ADR-0017: A snapshot's analysis is stored, and computed in the background after import
 
-- **Status:** Accepted, amended by [ADR-0018](0018-analysis-as-a-separate-service-over-rabbitmq.md): the worker is now a separate service
+- **Status:** Accepted, amended by [ADR-0018](0018-analysis-as-a-separate-service-over-rabbitmq.md): the worker is now a separate service, and by [ADR-0037](0037-pipe-and-rail-results-worked-out-in-the-analysis-service-and-stored.md) (2026-12-24): its row is now a kind in `snapshot_results`
 - **Date:** 2026-11-06
 
 ## Context

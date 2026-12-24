@@ -532,6 +532,11 @@ test.describe('the rail layer on the world map', () => {
     }).toPass();
     if (!tabLiesOverPage(page)) await expect(pickedPlace).toBeInViewport();
     await expectStandingTrain(page, PassingLaneCars, '28 m of the train sticks out');
+    const chosenRisk = trainsTab(page).getByRole('region', { name: 'Chosen train risk' });
+    await expect(chosenRisk).toContainText('Signal at 2,830, -1,488');
+    await expect(chosenRisk).toContainText('28 m of the train sticks out');
+    await expect(chosenRisk.getByRole('link', { name: 'See in 3D' })).toBeVisible();
+    await expect(trainsTab(page).getByRole('link', { name: 'See in 3D' })).toHaveCount(1);
     await evidence(page, 'train-risk-picked', trainsTab(page), page.locator('.map'));
 
     await twoWrong.click();
@@ -612,7 +617,7 @@ test.describe('the rail layer on the world map', () => {
     await expect(tracks(page)).toHaveCount(0);
     await openTrains(page);
     await expect(page.locator('section.trains')).toContainText(
-      "This snapshot doesn't hold the rails.",
+      "The train risks weren't checked: The snapshot doesn't hold the rails: import the save again to check this.",
     );
   });
 
@@ -702,7 +707,7 @@ test.describe('the rail layer on the world map', () => {
     );
     await openTrains(page);
     await expect(page.locator('section.trains')).toContainText(
-      `The rails couldn't be worked out: ${reason}`,
+      `The trains' routes and risks couldn't be worked out: ${reason}`,
     );
     await page.locator('app-sidebar nav.rail button[aria-label="Rail design"]').click();
     const railDesign = page.locator('section.rail-design');

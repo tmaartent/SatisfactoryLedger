@@ -8,8 +8,9 @@ using SatisfactoryLedger.Catalog.Contracts;
 using SatisfactoryLedger.World.Analysis;
 using SatisfactoryLedger.World.Persistence;
 using SatisfactoryLedger.World.Snapshots;
+using SatisfactoryLedger.World.StoredResults;
 
-using Wolverine;
+using Wolverine.EntityFrameworkCore;
 
 namespace SatisfactoryLedger.World.Tracing;
 
@@ -33,32 +34,27 @@ internal static class TraceEndpoints
     }
 
     private static Task<Results<Ok<TraceResponse>, Accepted<AnalysisPendingResponse>, NotFound, ProblemHttpResult>> ShortageAsync(
-        Guid id, string building, string? recipe, WorldDbContext db, ICatalogQueries catalog, [FromServices] IMessageBus bus, CancellationToken cancellationToken) =>
-        TraceAsync(id, db, catalog, bus, (snapshot, analysis, tiers) => SnapshotTraces.Shortage(snapshot, analysis, building, recipe, tiers), cancellationToken);
+        Guid id, string building, string? recipe, [FromServices] IDbContextOutbox<WorldDbContext> outbox, ICatalogQueries catalog, CancellationToken cancellationToken) =>
+        TraceAsync(id, outbox, catalog, (snapshot, analysis, tiers) => SnapshotTraces.Shortage(snapshot, analysis, building, recipe, tiers), cancellationToken);
 
     private static Task<Results<Ok<TraceResponse>, Accepted<AnalysisPendingResponse>, NotFound, ProblemHttpResult>> BlockageAsync(
-        Guid id, string building, string? recipe, WorldDbContext db, ICatalogQueries catalog, [FromServices] IMessageBus bus, CancellationToken cancellationToken) =>
-        TraceAsync(id, db, catalog, bus, (snapshot, analysis, tiers) => SnapshotTraces.Blockage(snapshot, analysis, building, recipe, tiers), cancellationToken);
+        Guid id, string building, string? recipe, [FromServices] IDbContextOutbox<WorldDbContext> outbox, ICatalogQueries catalog, CancellationToken cancellationToken) =>
+        TraceAsync(id, outbox, catalog, (snapshot, analysis, tiers) => SnapshotTraces.Blockage(snapshot, analysis, building, recipe, tiers), cancellationToken);
 
     private static async Task<Results<Ok<TraceResponse>, Accepted<AnalysisPendingResponse>, NotFound, ProblemHttpResult>> TraceAsync(
         Guid id,
-        WorldDbContext db,
+        IDbContextOutbox<WorldDbContext> outbox,
         ICatalogQueries catalog,
-        IMessageBus bus,
         Func<SnapshotDocument, Contracts.Analysis.AnalysisDocument, IReadOnlyCollection<Domain.Tracing.TransportTier>, TraceResponse> trace,
         CancellationToken cancellationToken)
     {
-        var snapshot = await db.LoadSnapshotAsync(id, cancellationToken);
+        var snapshot = await outbox.DbContext.LoadSnapshotAsync(id, cancellationToken);
         if (snapshot is null)
         {
             return TypedResults.NotFound();
         }
 
-        return await AnalysisEndpoints.StoredAsync(id, db, bus, cancellationToken) switch
-        {
-            { Document: { } analysis } => TypedResults.Ok(trace(snapshot.Value.Document, analysis, SnapshotTraces.Tiers(await catalog.GetAllTransportTiersAsync(cancellationToken)))),
-            { Error: { } error } => AnalysisEndpoints.Failed(error),
-            _ => AnalysisEndpoints.Pending(id),
-        };
+        IReadOnlyCollection<Domain.Tracing.TransportTier> tiers = SnapshotTraces.Tiers(await catalog.GetAllTransportTiersAsync(cancellationToken));
+        return await outbox.AnswerAsync(id, AnalysisEndpoints.OfTheFlow(analysis => trace(snapshot.Value.Document, analysis, tiers)), cancellationToken);
     }
 }

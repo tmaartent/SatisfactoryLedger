@@ -40,21 +40,11 @@ public sealed class WorldGraph
 
     public IEnumerable<Buildable> Downstream(BuildableId id) => _downstream[id];
 
-    public IReadOnlyList<Logistics> LinesInto(BuildableId id, bool pastSorters)
-    {
-        List<Logistics> lines = [];
-        HashSet<BuildableId> visited = [id];
-        Queue<BuildableId> queue = new([id]);
-        while (queue.TryDequeue(out BuildableId? current))
-        {
-            foreach (Logistics logistics in Upstream(current).OfType<Logistics>()
-                         .Where(logistics => (pastSorters || logistics.SortRules.Count == 0) && visited.Add(logistics.Id)))
-            {
-                lines.Add(logistics);
-                queue.Enqueue(logistics.Id);
-            }
-        }
-
-        return lines;
-    }
+    public IReadOnlyList<Logistics> LinesInto(BuildableId id, bool pastSorters) =>
+        LinesUpstream.Into(
+            id,
+            current => Upstream(current).OfType<Logistics>(),
+            logistics => logistics.Id,
+            logistics => logistics.SortRules.Count > 0,
+            pastSorters);
 }

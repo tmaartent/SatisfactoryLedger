@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-using SatisfactoryLedger.World.Analysis;
 using SatisfactoryLedger.World.Persistence;
 using SatisfactoryLedger.World.Snapshots;
 using SatisfactoryLedger.World.StoredResults;
@@ -15,7 +14,6 @@ internal static class StoredCopies
         await using AsyncServiceScope scope = api.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<WorldDbContext>();
         StoredSnapshot source = await db.Snapshots.AsNoTracking().SingleAsync(snapshot => snapshot.Id == original, TestContext.Current.CancellationToken);
-        StoredAnalysis analysis = await db.Analyses.AsNoTracking().SingleAsync(stored => stored.SnapshotId == original, TestContext.Current.CancellationToken);
         List<StoredResult> results = await db.Results.AsNoTracking().Where(stored => stored.SnapshotId == original).ToListAsync(TestContext.Current.CancellationToken);
         var copy = new StoredSnapshot
         {
@@ -24,10 +22,6 @@ internal static class StoredCopies
             Content = source.Content,
         };
         db.Snapshots.Add(copy);
-        db.Analyses.Add(new StoredAnalysis
-        {
-            SnapshotId = copy.Id, Status = analysis.Status, Version = analysis.Version, Content = analysis.Content, Duration = analysis.Duration,
-        });
         List<StoredResult> chosen = [.. resultsFor.Select(resultFor => resultFor(copy.Id))];
         db.Results.AddRange(chosen);
         db.Results.AddRange(results

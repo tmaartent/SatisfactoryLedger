@@ -3,7 +3,8 @@ import { TestBed } from '@angular/core/testing';
 
 import { SeeIn3dLink } from '../area/see-in-3d';
 import { DesignRisk, Risk } from './design-listing';
-import { designRiskChoice, riskChoice } from './risk-choice';
+import { designRiskChoice, riskChoice, riskOfTheOpenTab } from './risk-choice';
+import { RiskPick } from './risk-pick';
 
 const pathRisk = (sitsAt: string, unused = false): DesignRisk => ({
   kind: 'narrowPath',
@@ -82,6 +83,20 @@ describe('the risk choice of any family', () => {
 
       openTab.set('paths');
       expect(choice.lit()?.risk).toBe(bend);
+    });
+
+    it('draws the design risks of the ticked kinds while the design tab is open, and none behind another tab', () => {
+      const { choice, openTab } = chosen({ openTab: 'paths', paths });
+      expect(choice.drawn()).toEqual([bend]);
+      expect(choice.shownDesignRisks()).toEqual([bend]);
+
+      choice.untickedDesignRisks.set(new Set(['narrowPath']));
+      expect(choice.drawn()).toEqual([]);
+
+      choice.untickedDesignRisks.set(new Set());
+      openTab.set('trucks');
+      expect(choice.drawn()).toEqual([]);
+      expect(choice.shownDesignRisks()).toEqual([bend]);
     });
   });
 
@@ -295,5 +310,95 @@ describe('the choice of a design risk by itself', () => {
 
     expect(choice.unticked()).toEqual(new Set(['narrowPath']));
     expect(choice.picked()).toBe(steep);
+  });
+});
+
+describe('the risk of the open tab, for families chosen apart', () => {
+  const families = (openTab: () => string | undefined) => {
+    const pickedPath = signal<DesignRisk | null>(null);
+    const pickedTruckRisk = signal<Risk | null>(null);
+    const pathRequests: RiskPick[] = [];
+    const truckRequests: RiskPick[] = [];
+    const ofTheOpenTab = riskOfTheOpenTab({
+      openTab,
+      design: {
+        tab: 'paths',
+        picked: pickedPath,
+        shown: () => [],
+        placeOf: (risk: DesignRisk) => `path ${risk.sitsAt}`,
+        choose: (risk) => pathRequests.push(risk),
+      },
+      underOne: {
+        tab: 'trucks',
+        picked: pickedTruckRisk,
+        placeOf: (risk: Risk) => `truck ${risk.sitsAt}`,
+        choose: (risk) => truckRequests.push(risk),
+      },
+    });
+    return { ofTheOpenTab, pickedPath, pickedTruckRisk, pathRequests, truckRequests };
+  };
+
+  it("lights the open tab's pick at its place, and nothing while another tab is open", () => {
+    const openTab = signal<string | undefined>('paths');
+    const { ofTheOpenTab, pickedPath, pickedTruckRisk } = families(openTab);
+    pickedPath.set(bend);
+    pickedTruckRisk.set(waiting);
+    expect(ofTheOpenTab.lit()).toEqual({ tab: 'paths', risk: bend, place: 'path bend' });
+
+    openTab.set('trucks');
+    expect(ofTheOpenTab.lit()).toEqual({ tab: 'trucks', risk: waiting, place: 'truck dock' });
+
+    openTab.set('info');
+    expect(ofTheOpenTab.lit()).toBeNull();
+  });
+
+  it('hands a link to the family of the tab it names', () => {
+    const { ofTheOpenTab, pathRequests, truckRequests } = families(() => undefined);
+
+    ofTheOpenTab.choose({ tab: 'trucks', kind: 'waiting', sitsAt: 'dock', chosen: 'second' });
+    ofTheOpenTab.choose({ tab: 'paths', kind: 'narrowPath', sitsAt: 'bend' });
+
+    expect(truckRequests).toEqual([
+      { tab: 'trucks', kind: 'waiting', sitsAt: 'dock', chosen: 'second' },
+    ]);
+    expect(pathRequests).toEqual([{ tab: 'paths', kind: 'narrowPath', sitsAt: 'bend' }]);
+  });
+
+  it('lights the pick of a family with design risks only', () => {
+    const openTab = signal<string | undefined>('pipes');
+    const picked = signal<DesignRisk | null>(bend);
+    const ofTheOpenTab = riskOfTheOpenTab({
+      openTab,
+      design: {
+        tab: 'pipes',
+        picked,
+        shown: () => [],
+        placeOf: (risk: DesignRisk) => risk.sitsAt,
+        choose: () => 0,
+      },
+    });
+    expect(ofTheOpenTab.lit()).toEqual({ tab: 'pipes', risk: bend, place: 'bend' });
+
+    openTab.set('info');
+    expect(ofTheOpenTab.lit()).toBeNull();
+  });
+
+  it('draws the design risks it shows while their tab is open, and none behind another tab', () => {
+    const openTab = signal<string | undefined>('pipes');
+    const shown = signal<DesignRisk[]>([bend]);
+    const ofTheOpenTab = riskOfTheOpenTab({
+      openTab,
+      design: {
+        tab: 'pipes',
+        picked: signal(null),
+        shown,
+        placeOf: (risk: DesignRisk) => risk.sitsAt,
+        choose: () => 0,
+      },
+    });
+    expect(ofTheOpenTab.drawn()).toEqual([bend]);
+
+    openTab.set('info');
+    expect(ofTheOpenTab.drawn()).toEqual([]);
   });
 });

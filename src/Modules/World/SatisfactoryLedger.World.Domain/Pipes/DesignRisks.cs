@@ -1,4 +1,5 @@
 using SatisfactoryLedger.SharedKernel;
+using SatisfactoryLedger.World.Domain.Risks;
 
 namespace SatisfactoryLedger.World.Domain.Pipes;
 
@@ -16,7 +17,7 @@ public static class DesignRisks
 
     private static readonly Rate FullMk2 = Rate.PerMinute(600);
 
-    public static DesignRiskReport Find(PipeLayout layout)
+    public static RiskReport<DesignRiskKind, DesignRisk> Find(PipeLayout layout)
     {
         Dictionary<DesignRiskKind, KnownPipeFacts> leftOut = Enum.GetValues<DesignRiskKind>()
             .Select(kind => (Kind: kind, Missing: DesignRiskKinds.Of(kind).Needs & ~layout.Known))
@@ -33,7 +34,9 @@ public static class DesignRisks
                 .Select(risk => new DesignRisk(risk.Kind, risk.Piece, network.Machines, network.IsUnconnected, risk.Numbers, risk.Placement)));
         }
 
-        return new DesignRiskReport(risks, leftOut);
+        return DeclaredRiskOrder.Checked(
+            risks,
+            leftOut.ToDictionary(kind => kind.Key, kind => DesignRiskKinds.NotCheckedBecause(kind.Value)));
     }
 
     private static IEnumerable<RiskFound> PartRisks(PipeNetwork network, Reaches lifted)

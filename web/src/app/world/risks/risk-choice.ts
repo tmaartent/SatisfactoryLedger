@@ -62,12 +62,15 @@ export interface RiskChoice<
   Place,
 > {
   readonly showUnusedDesignRisks: WritableSignal<boolean>;
+  readonly untickedDesignRisks: WritableSignal<ReadonlySet<Design['kind']>>;
+  readonly shownDesignRisks: Signal<readonly Design[]>;
   readonly pickedDesignRisk: WritableSignal<Design | null>;
   readonly designRiskIn3d: Signal<SeeIn3dLink | null>;
   readonly chosen: WritableSignal<string | null>;
   readonly pickedRisk: WritableSignal<UnderOne | null>;
   readonly riskIn3d: Signal<SeeIn3dLink | null>;
   readonly lit: Signal<LitRisk<DesignTab, Design, Place> | LitRisk<Tab, UnderOne, Place> | null>;
+  readonly drawn: Signal<readonly Design[]>;
   choose(requested: RequestedRisk<DesignTab | Tab>): void;
 }
 
@@ -96,31 +99,83 @@ export function riskChoice<
   const { design, underOne } = view;
   const designChoice = designRiskChoice({ snapshot: view.snapshot, ...design });
   const underOneChoice = underOneRiskChoice({ snapshot: view.snapshot, ...underOne });
+  const ofTheOpenTab = riskOfTheOpenTab({
+    openTab: view.openTab,
+    design: { tab: design.tab, placeOf: design.placeOf, ...designChoice },
+    underOne: { tab: underOne.tab, placeOf: underOne.placeOf, ...underOneChoice },
+  });
 
   return {
     showUnusedDesignRisks: designChoice.showUnused,
+    untickedDesignRisks: designChoice.unticked,
+    shownDesignRisks: designChoice.shown,
     pickedDesignRisk: designChoice.picked,
     designRiskIn3d: designChoice.in3d,
     chosen: underOneChoice.chosen,
     pickedRisk: underOneChoice.picked,
     riskIn3d: underOneChoice.in3d,
+    ...ofTheOpenTab,
+  };
+}
+
+interface FamilyOfATab<Tab extends string, R extends Risk, Place> {
+  readonly tab: Tab;
+  readonly picked: () => R | null;
+  readonly placeOf: (risk: R) => Place;
+  choose(requested: RiskUnderOne): void;
+}
+
+interface DesignFamilyOfATab<Tab extends string, R extends Risk, Place> extends FamilyOfATab<
+  Tab,
+  R,
+  Place
+> {
+  readonly shown: () => readonly R[];
+}
+
+export interface RiskOfTheOpenTab<
+  DesignTab extends string,
+  Design extends Risk,
+  Tab extends string,
+  UnderOne extends Risk,
+  Place,
+> {
+  readonly lit: Signal<LitRisk<DesignTab, Design, Place> | LitRisk<Tab, UnderOne, Place> | null>;
+  readonly drawn: Signal<readonly Design[]>;
+  choose(requested: RequestedRisk<DesignTab | Tab>): void;
+}
+
+export function riskOfTheOpenTab<
+  DesignTab extends string,
+  Design extends Risk,
+  Place,
+  Tab extends string = never,
+  UnderOne extends Risk = never,
+>(view: {
+  readonly openTab: () => string | undefined;
+  readonly design: DesignFamilyOfATab<DesignTab, Design, Place>;
+  readonly underOne?: FamilyOfATab<Tab, UnderOne, Place>;
+}): RiskOfTheOpenTab<DesignTab, Design, Tab, UnderOne, Place> {
+  const { design, underOne } = view;
+  return {
     lit: computed(() => {
       const tab = view.openTab();
       if (tab === design.tab) {
-        const risk = designChoice.picked();
+        const risk = design.picked();
         return risk && { tab: design.tab, risk, place: design.placeOf(risk) };
       }
-      const risk = tab === underOne.tab ? underOneChoice.picked() : null;
-      return risk && { tab: underOne.tab, risk, place: underOne.placeOf(risk) };
+      const risk = underOne && tab === underOne.tab ? underOne.picked() : null;
+      return risk && underOne ? { tab: underOne.tab, risk, place: underOne.placeOf(risk) } : null;
     }),
+    drawn: computed(() => (view.openTab() === design.tab ? design.shown() : [])),
     choose: (choice) => {
-      if (choice.tab === design.tab) designChoice.choose(choice);
-      else underOneChoice.choose(choice);
+      if (choice.tab === design.tab) design.choose(choice);
+      else underOne?.choose(choice);
     },
   };
 }
 
-export interface UnderOneRiskChoice<R extends Risk> {
+interface UnderOneRiskChoice<R extends Risk> {
   readonly chosen: WritableSignal<string | null>;
   readonly picked: WritableSignal<R | null>;
   readonly in3d: Signal<SeeIn3dLink | null>;
@@ -131,7 +186,7 @@ interface UnderOneRiskChoiceView<R extends Risk> extends ListedUnderOne<R> {
   readonly snapshot: () => { id: string } | undefined;
 }
 
-export function underOneRiskChoice<R extends Risk>(
+function underOneRiskChoice<R extends Risk>(
   view: UnderOneRiskChoiceView<R>,
 ): UnderOneRiskChoice<R> {
   const chosen = signal<string | null>(null);

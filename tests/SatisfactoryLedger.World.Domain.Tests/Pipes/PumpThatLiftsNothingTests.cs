@@ -1,4 +1,5 @@
 using SatisfactoryLedger.World.Domain.Pipes;
+using SatisfactoryLedger.World.Domain.Risks;
 
 namespace SatisfactoryLedger.World.Domain.Tests.Pipes;
 
@@ -76,7 +77,7 @@ public class PumpThatLiftsNothingTests
     [Fact]
     public void An_unpowered_pump_on_a_level_line_lifts_nothing_and_is_a_pump_without_power()
     {
-        DesignRiskReport report = LevelLine(outlet: "to the refinery", powered: false).Risks();
+        RiskReport<DesignRiskKind, DesignRisk> report = LevelLine(outlet: "to the refinery", powered: false).Risks();
 
         Assert.Contains(report.Risks, risk => risk is { Kind: DesignRiskKind.PumpWithoutPower, Piece.Id: "pump" });
         Assert.Contains(report.Risks, risk => risk is { Kind: DesignRiskKind.PumpThatLiftsNothing, Piece.Id: "pump" });
@@ -103,9 +104,9 @@ public class PumpThatLiftsNothingTests
     [Fact]
     public void A_snapshot_that_does_not_say_which_way_pumps_push_leaves_the_kind_not_checked()
     {
-        DesignRiskReport report = LevelLine(outlet: "to the refinery").Without(KnownPipeFacts.PumpDirection).Risks();
+        RiskReport<DesignRiskKind, DesignRisk> report = LevelLine(outlet: "to the refinery").Without(KnownPipeFacts.PumpDirection).Risks();
 
         Assert.DoesNotContain(report.Risks, risk => risk.Kind == DesignRiskKind.PumpThatLiftsNothing);
-        Assert.Equal(KnownPipeFacts.PumpDirection, report.Unchecked[DesignRiskKind.PumpThatLiftsNothing]);
+        Assert.Equal(DesignRiskKinds.NotCheckedBecause(KnownPipeFacts.PumpDirection), report.KindOf(DesignRiskKind.PumpThatLiftsNothing).NotCheckedBecause);
     }
 }

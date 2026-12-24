@@ -30,36 +30,25 @@ import { traceFactories } from '../../api/fn/world/trace-factories';
 import { getWorldMap } from '../../api/fn/world/get-world-map';
 import { previewFactory } from '../../api/fn/world/preview-factory';
 import { FootprintDocument } from '../../api/models/footprint-document';
-import { GeneratorFinding } from '../../api/models/generator-finding';
-import { MapHeadLift } from '../../api/models/map-head-lift';
-import { MachineFinding } from '../../api/models/machine-finding';
-import { PipeFlowFinding } from '../../api/models/pipe-flow-finding';
 import { CatalogNames } from '../../shared/catalog-names';
 import { megawatts, percent, perMinute, positionInMetres } from '../../shared/display';
 import { problemMessage, whenAnalysed } from '../../shared/problem';
-import { LimitFacts, LimitParts, limitParts } from '../limit-text';
+import { buildableText } from '../buildable-text';
 import {
   contentEntries,
   Contents,
   conveyorColours,
-  headLiftLook,
-  describeRefuelling,
-  refuellingFindings,
-  RefuellingFinding,
-  describePipeFlow,
   statusColours,
   statusLabels,
   MachineStatus,
 } from '../map/map-model';
 import { Area, areaAround, buildingBoxes, inArea, attachmentArrows } from './area-model';
 import { ScreenPoint, Stage } from '../stage/stage';
-import { PipeDesignTab } from '../design-risks/pipe-design-tab';
-import { railDesign } from '../rails/rail-design';
-import { pathDesign } from '../vehicles/path-design';
-import { DesignRisksTab } from '../risks/design-risks-tab';
-import { ChosenRisk } from '../risks/chosen-risk';
+import { PipeRisksTab } from '../design-risks/pipe-risks-tab';
+import { RailDesignTab } from '../rails/rail-design-tab';
+import { PathDesignTab } from '../vehicles/path-design-tab';
 import { RiskDetails, ShownRisk } from '../risks/risk-details';
-import { TrainsTab } from '../rails/trains-tab';
+import { TrainRisksTab } from '../rails/train-risks-tab';
 import { DesignRiskCount } from '../findings-summary';
 import { SidebarTab } from '../../sidebar/sidebar-tab';
 import { SidebarTabs } from '../../sidebar/sidebar-tabs';
@@ -68,13 +57,12 @@ import { ScreenBox, seenPart } from '../seen-part';
 import { Explainer } from '../explain/explainer';
 import { FactoryDeletion } from '../factory-deletion';
 import { FactoryDraft, ownDraftOrThePages } from '../factory-draft';
-import { factoriesInArea, factoriesOf, machineOwners, OutlinedFactory } from './factory-outlines';
+import { factoriesInArea, OutlinedFactory } from './factory-outlines';
 import { AreaBuilding, areaInTheScene, FocusedPartMinimumAcrossMetres } from './area-in-the-scene';
 import { layersInTheScene } from './layers-in-the-scene';
 import { pipeRisksInTheScene } from './pipe-risks-in-the-scene';
-import { railsInTheScene } from './rails-in-the-scene';
-import { vehiclesInTheScene } from './vehicles-in-the-scene';
-import { truckStationLines } from '../vehicles/vehicle-path-facts';
+import { PressedRailPiece, railsInTheScene } from './rails-in-the-scene';
+import { PressedVehiclePath, vehiclesInTheScene } from './vehicles-in-the-scene';
 import { VehiclesTabKey } from '../vehicles/vehicle-choice';
 import { VehiclePathInfo } from '../vehicles/vehicle-path-info';
 import { VehiclesTab } from '../vehicles/vehicles-tab';
@@ -96,11 +84,11 @@ const factoryViewMarginCentimetres = 1500;
     MatIconModule,
     MatProgressBarModule,
     MatSliderModule,
-    PipeDesignTab,
-    DesignRisksTab,
-    ChosenRisk,
+    PipeRisksTab,
+    RailDesignTab,
+    PathDesignTab,
     RiskDetails,
-    TrainsTab,
+    TrainRisksTab,
     SidebarTab,
     VehiclePathInfo,
     VehiclesTab,
@@ -191,8 +179,6 @@ export class AreaPage {
   });
   protected readonly problem = problemMessage;
   protected readonly loaded = loaded;
-  protected readonly railDesign = railDesign;
-  protected readonly pathDesign = pathDesign;
 
   protected readonly buildings = computed<AreaBuilding[]>(() => {
     const world = loaded(this.world);
@@ -209,20 +195,10 @@ export class AreaPage {
     () => this.buildings().filter((b) => b.kind === 'machine').length,
   );
 
-  private readonly findings = computed(() => {
-    const analysis = loaded(this.analysis);
-    const all: (MachineFinding | GeneratorFinding)[] = [
-      ...(analysis?.machines ?? []),
-      ...(analysis?.generators ?? []),
-    ];
-    return new Map(all.map((finding) => [finding.id, finding]));
-  });
-
   protected readonly factories = resource({
     params: () => ({ id: this.id() }),
     loader: ({ params }) => this.api.invoke(traceFactories, params),
   });
-  private readonly owners = computed(() => machineOwners(loaded(this.factories) ?? []));
   protected readonly factoriesShown = computed(() =>
     factoriesInArea(loaded(this.factories) ?? [], new Set(this.buildings().map((b) => b.id))),
   );
@@ -233,56 +209,28 @@ export class AreaPage {
     ),
   );
 
-  protected readonly selectedFinding = computed(() => {
-    const building = this.inTheScene.selected();
-    return building ? this.findings().get(building.id) : undefined;
-  });
-  protected readonly selectedRefuelling = computed(() => {
-    const building = this.inTheScene.selected();
-    const refuelled = refuellingFindings(loaded(this.analysis));
-    return building ? refuelled.get(building.id) : undefined;
-  });
-  protected readonly selectedTruckStation = computed(() => {
-    const id = this.inTheScene.selected()?.id;
-    const station = loaded(this.world)?.truckStations.find((station) => station.id === id);
-    if (!station) return null;
-    const port = this.selectedRefuelling();
-    return {
-      name: station.name,
-      lines: truckStationLines(
-        station,
-        (item) => this.names.item(item),
-        port && this.refuelling(port),
-      ),
-    };
-  });
-  private readonly bottlenecks = computed(
-    () =>
-      new Map(
-        (loaded(this.analysis)?.bottlenecks ?? []).map((bottleneck) => [bottleneck.id, bottleneck]),
-      ),
+  private readonly says = computed(() =>
+    buildableText(
+      {
+        analysis: loaded(this.analysis),
+        truckStations: loaded(this.world)?.truckStations ?? [],
+        factories: loaded(this.factories) ?? [],
+      },
+      this.names,
+    ),
   );
-  protected readonly selectedBottleneck = computed(() => {
-    const conveyor = this.inTheScene.selectedConveyor();
-    return conveyor ? this.bottlenecks().get(conveyor.id) : undefined;
+  protected readonly selectedSays = computed(() => {
+    const building = this.inTheScene.selected();
+    return building ? this.says().building(building) : null;
   });
-  protected readonly selectedPipeFlow = computed(() => {
+  protected readonly selectedConveyorSays = computed(() => {
     const conveyor = this.inTheScene.selectedConveyor();
-    const flows = loaded(this.analysis)?.pipeFlows ?? [];
-    return conveyor ? flows.find((flow) => flow.id === conveyor.id) : undefined;
+    return conveyor ? this.says().conveyor(conveyor) : null;
   });
   protected readonly headLiftColour = conveyorColours.headLift;
   protected readonly clickedMachine = computed(() => {
     const building = this.inTheScene.selected();
     return choosableAsFactoryMachine(building) ? building : null;
-  });
-  protected readonly selectedOwner = computed(() => {
-    const building = this.inTheScene.selected();
-    return building ? this.owners().get(building.id) : undefined;
-  });
-  protected readonly selectedOwners = computed(() => {
-    const owner = this.selectedOwner();
-    return owner ? factoriesOf(owner) : [];
   });
 
   protected readonly dragBox = signal<ScreenBox | null>(null);
@@ -302,10 +250,9 @@ export class AreaPage {
     world: () => loaded(this.world),
     area: this.area,
     buildings: this.buildings,
-    findings: this.findings,
-    owners: this.owners,
+    analysis: () => loaded(this.analysis),
+    factories: () => loaded(this.factories),
     connected: this.connected,
-    bottlenecks: () => new Set(this.bottlenecks().keys()),
     defining: this.draft.defining,
     chosen: this.draft.chosen,
     preview: () => loaded(this.draft.preview),
@@ -343,7 +290,7 @@ export class AreaPage {
     itemName: (item) => this.names.item(item),
     vehiclePressed: () => this.sidebar.show(VehiclesTabKey),
   });
-  protected readonly layers = layersInTheScene<ShownRisk>({
+  protected readonly layers = layersInTheScene<ShownRisk, PressedRailPiece | PressedVehiclePath>({
     layers: [this.pipeRisks.layer, this.rails.layer, this.vehicles.layer, this.vehicles.riskLayer],
     area: this.inTheScene,
     defining: this.draft.defining,
@@ -381,8 +328,8 @@ export class AreaPage {
       this.sidebar.show(choice.tab);
       if (choice.tab === 'pipe-design') this.pipeRisks.choose(choice);
       else if (choice.tab === 'info') this.inTheScene.select(choice.piece);
-      else if (choice.tab === 'path-design') this.vehicles.design.choose(choice);
-      else if (choice.tab === 'vehicles') this.vehicles.choice.choose(choice);
+      else if (choice.tab === 'path-design' || choice.tab === 'vehicles')
+        this.vehicles.choose(choice);
       else this.rails.choice.choose(choice);
     }
     this.sidebar.closeWhereItCovers();
@@ -426,25 +373,8 @@ export class AreaPage {
     this.dragBox.set(null);
   }
 
-  protected why(finding: LimitFacts): LimitParts | null {
-    const parts = limitParts(finding);
-    return parts.before || parts.items.length > 0 ? parts : null;
-  }
-
-  protected statusLabel(finding: { limit: MachineStatus }): string {
-    return statusLabels[finding.limit];
-  }
-
-  protected refuelling(port: RefuellingFinding): string {
-    return describeRefuelling(port, (item) => this.names.item(item));
-  }
-
-  protected pipeFlow(flow: PipeFlowFinding): string {
-    return describePipeFlow(flow, (item) => this.names.item(item));
-  }
-
-  protected headLift(headLift: MapHeadLift | null | undefined): string {
-    return headLift ? headLiftLook(headLift).sentence : '';
+  protected sentence(words: string): string {
+    return `${words.charAt(0).toUpperCase()}${words.slice(1)}.`;
   }
 
   protected entries(contents: Contents): { item: string; count: number }[] {
