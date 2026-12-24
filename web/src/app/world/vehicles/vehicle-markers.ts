@@ -1,6 +1,7 @@
 import * as L from 'leaflet';
 
 import { MapTruckStation } from '../../api/models/map-truck-station';
+import { touchScreen } from '../../shared/touch-screen';
 import { escapeHtml, fromMetres } from '../map/map-model';
 import { tooltipOf } from '../marks-on-the-map';
 import { savedVehicleText, VehicleAtItsSavedPlace } from './vehicle-listing';
@@ -65,7 +66,10 @@ export class VehicleMarkers {
           direction: 'top',
           offset: AboveAMarker,
         })
-        .on('click', () => this.clicked(vehicle.id))
+        .on('click', () => {
+          if (touchScreen()) marker.closeTooltip();
+          this.clicked(vehicle.id);
+        })
         .addTo(this.markers);
       this.byVehicle.set(vehicle.id, marker);
       if (vehicle.atAStation) this.atTheStations.add(marker);

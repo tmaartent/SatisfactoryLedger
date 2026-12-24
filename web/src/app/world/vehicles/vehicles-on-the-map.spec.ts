@@ -734,6 +734,31 @@ describe('vehiclesOnTheMap: selecting a vehicle on the map', () => {
 
     expect(map.getContainer().querySelectorAll('.leaflet-tooltip')).toHaveLength(1);
   });
+
+  it('closes the tooltip of a tapped vehicle on a touch screen, where no mouse leaves it', async () => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn((query: string) => ({ matches: query === '(hover: none)' })),
+    );
+    onTestFinished(() => void vi.unstubAllGlobals());
+    const { map, marker } = await aFleetOnTheMap();
+
+    click(marker('f1'));
+    TestBed.tick();
+
+    expect(map.getContainer().querySelectorAll('.leaflet-tooltip')).toHaveLength(0);
+  });
+
+  it('says in the details of a selected vehicle that its marker shows where it stood at the save', async () => {
+    const { onTheMap, marker } = await aFleetOnTheMap();
+
+    click(marker('f1'));
+    TestBed.tick();
+
+    expect(onTheMap.choice.details()?.savedPlace).toBe(
+      'Its marker shows where it stood when the game was saved',
+    );
+  });
 });
 
 describe('vehiclesOnTheMap: the Vehicles tab', () => {

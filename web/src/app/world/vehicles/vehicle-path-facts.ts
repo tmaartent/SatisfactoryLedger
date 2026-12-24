@@ -34,9 +34,10 @@ export const vehicleTypeNames: Record<VehicleType, string> = {
 
 export const vehicleName = ({ name }: { name: string }): string => name || 'Unnamed';
 
-export type WhereItStood = 'inTheArea' | 'outsideTheArea' | 'notTold';
+export type WhereItStood = 'atItsMarker' | 'inTheArea' | 'outsideTheArea' | 'notTold';
 
 export const savedPlaceTexts: Record<WhereItStood, string | null> = {
+  atItsMarker: 'Its marker shows where it stood when the game was saved',
   inTheArea: 'Stood in this area when the game was saved',
   outsideTheArea: 'Stood outside this area when the game was saved',
   notTold: null,

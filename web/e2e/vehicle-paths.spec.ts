@@ -392,12 +392,16 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(itsRow).toHaveAttribute('aria-expanded', 'true');
     await expect(itsRow).toBeInViewport({ ratio: WholeButForHalfAPixel });
     await expect(chosenVehicle(page)).toContainText('B1 WRONG LOOP 2');
+    await expect(chosenVehicle(page)).toContainText(
+      'Its marker shows where it stood when the game was saved',
+    );
     await expect(atAStation).toHaveClass(/chosen/);
     await expect(vehiclesOnTheMap(page, '.faded')).toHaveCount(27);
     await expect(routeOutline(page)).toHaveCount(pathsOf(fleet[itsIndex]).size);
     await mapStoppedMoving(page);
     await clearOfTheTab(page, routeOutline(page));
     if (!tabLiesOverPage(page)) await clearOfTheLegendAndTheFocus(page, atAStation);
+    if (await touch(page)) await expect(tooltip(page)).toHaveCount(0);
     await evidence(page, 'vehicle-selected-on-the-map', page.locator('.map'), vehiclesTab(page));
 
     await press(page, atAStation);

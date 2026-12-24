@@ -98,6 +98,7 @@ import { FindingsSummary } from '../findings-summary';
 import { ShownStatus } from '../shown-status';
 import { WhatItHolds } from '../what-it-holds';
 import { loaded } from '../../shared/loaded';
+import { touchScreen } from '../../shared/touch-screen';
 
 const GridStep = 1000;
 const GridExtent = { from: -5000, to: 5000 };
@@ -956,10 +957,6 @@ export class MapPage {
     this.fitted = true;
     this.shapes.get(id)?.openTooltip(point);
   }
-}
-
-function touchScreen(): boolean {
-  return window.matchMedia?.('(hover: none)').matches ?? false;
 }
 
 const TrainPlatforms = new Set([

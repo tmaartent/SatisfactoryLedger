@@ -147,8 +147,15 @@ test.describe('the vehicle paths in the 3D view of an area', () => {
     await expect(chosen).toHaveCount(0);
     if (viewUncovered) await expect.poll(litInColour).toBeLessThan(withRoute - 300);
 
-    await tab.locator('button.vehicle', { hasText: 'Unable to reach station' }).click();
-    await expect(chosen).toContainText('Stood outside this area when the game was saved');
+    const outside = listed.filter({ hasText: 'Unable to reach station' });
+    const itsColour = rgbOf(await outside.evaluate((li) => li.style.getPropertyValue('--vehicle')));
+    const litInItsColour = async () => (await lit(page, itsColour, masks(page))).count;
+    const withoutItsRoute = await litInItsColour();
+    await outside.locator('button.vehicle').click();
+    const itStoodOutside = chosen.getByText('Stood outside this area when the game was saved');
+    await itStoodOutside.scrollIntoViewIfNeeded();
+    await expect(itStoodOutside).toBeInViewport({ ratio: 0.99 });
+    await expect.poll(litInItsColour).toBeGreaterThan(withoutItsRoute + 300);
     await evidence(page, 'vehicle-that-stood-outside', chosen);
   });
 
