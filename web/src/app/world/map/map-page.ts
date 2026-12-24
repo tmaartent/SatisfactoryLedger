@@ -92,6 +92,8 @@ import { FindingsSummary } from '../findings-summary';
 import { ShownStatus } from '../shown-status';
 import { WhatItHolds } from '../what-it-holds';
 import { loaded } from '../../shared/loaded';
+import { PrototypeSwitcher } from '../../shared/prototype-switcher';
+import { DronePrototype, DroneVariant, DroneVariants } from './drone-prototype';
 import { touchScreen } from '../../shared/touch-screen';
 
 const GridStep = 1000;
@@ -112,6 +114,8 @@ const SmallestAreaSideCentimetres = 200;
     PathDesignTab,
     TrainRisksTab,
     VehiclesTab,
+    DronePrototype,
+    PrototypeSwitcher,
     FindingsSummary,
     WhatItHolds,
     SidebarTab,
@@ -134,6 +138,15 @@ export class MapPage {
     return id ? { id } : undefined;
   });
   readonly focus = input<string>();
+  // PROTOTYPE (#466)
+  readonly variant = input<string>();
+  protected readonly droneVariants = DroneVariants;
+  protected readonly droneVariant = computed<DroneVariant>(
+    () => DroneVariants.find(({ key }) => key === this.variant())?.key ?? 'A',
+  );
+  protected readonly droneMap = signal<L.Map | undefined>(undefined);
+  protected readonly fitDrones = (bounds: L.LatLngBounds) =>
+    this.view.highlight({ bounds, margin: 64, maxZoom: 0 });
 
   protected readonly snapshot = resource({
     params: () => this.snapshotParams(),
@@ -399,6 +412,7 @@ export class MapPage {
     this.drawNodes();
     this.drawMapArt();
     this.view.attach(this.map);
+    this.droneMap.set(this.map);
     this.markLinkedBuildable();
   }
 

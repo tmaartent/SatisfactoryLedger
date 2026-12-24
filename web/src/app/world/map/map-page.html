@@ -39,8 +39,15 @@
       <mat-icon>{{ selection.selecting() ? 'close' : 'highlight_alt' }}</mat-icon>
     </button>
   }
-  @if (rails.holdsRails() || vehicles.offersToggle()) {
+  @if (id()) {
     <div class="layer-toggles">
+      <app-drone-prototype
+        [map]="droneMap()"
+        [variant]="droneVariant()"
+        [world]="loaded(world)"
+        [analysis]="loaded(analysis)"
+        [fit]="fitDrones"
+      />
       @if (vehicles.offersToggle()) {
         <button
           mat-mini-fab
@@ -488,4 +495,7 @@
       </ul>
     </section>
   </ng-template>
+}
+@if (id()) {
+  <app-prototype-switcher [variants]="droneVariants" [current]="droneVariant()" />
 }

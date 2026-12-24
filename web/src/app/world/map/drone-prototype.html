@@ -1,0 +1,133 @@
+<!-- PROTOTYPE (#466), throwaway: see drone-prototype.ts -->
+<button
+  mat-mini-fab
+  class="drone-toggle"
+  [attr.aria-pressed]="layerOn()"
+  aria-label="Drone layer"
+  title="Drone layer"
+  (click)="layerOn.set(!layerOn())"
+>
+  <mat-icon>flight</mat-icon>
+</button>
+
+<ng-template #details let-drone>
+  <dl>
+    <dt>Flies</dt>
+    <dd>{{ drone.home.name }} → {{ drone.paired.name }}</dd>
+    <dt>Distance</dt>
+    <dd>{{ kilometres(drone.distance) }}</dd>
+    <dt>Round trip</dt>
+    <dd>{{ minutes(drone.roundTrip) }}</dd>
+  </dl>
+  @for (risk of drone.risks; track risk.id) {
+    <p class="risk">
+      <strong>{{ nameOf(risk) }}</strong> · {{ risk.text }}
+    </p>
+  } @empty {
+    <p class="muted">No drone risks found.</p>
+  }
+</ng-template>
+
+<ng-template #droneRow let-drone>
+  <button
+    type="button"
+    class="row"
+    [attr.aria-expanded]="drone.id === chosenDrone()"
+    (click)="chooseDrone(drone)"
+  >
+    <span class="name">{{ drone.name }}</span>
+    <span class="muted">{{ drone.cargo }} · {{ kilometres(drone.distance) }}</span>
+    <span class="count" [class.none]="drone.risks.length === 0">{{ drone.risks.length }}</span>
+  </button>
+  @if (drone.id === chosenDrone()) {
+    <ng-container *ngTemplateOutlet="details; context: { $implicit: drone }" />
+  }
+</ng-template>
+
+@if (variant() === 'A') {
+  <ng-template appSidebarTab="drones" label="Drones" icon="flight" [order]="-0.8">
+    <section class="tab">
+      <p class="muted">Made-up pairings. Choose a drone to light its flight line.</p>
+      @for (drone of drones(); track drone.id) {
+        <ng-container *ngTemplateOutlet="droneRow; context: { $implicit: drone }" />
+      }
+      <h3>Ports with a drone but no pairing</h3>
+      @for (risk of ofKind('noPairing'); track risk.id) {
+        <button type="button" class="row" (click)="pickRisk(risk)">
+          <span class="name">{{ risk.port.name }}</span
+          ><span class="count">1</span>
+        </button>
+      }
+    </section>
+  </ng-template>
+}
+
+@if (variant() === 'B') {
+  <ng-template appSidebarTab="drones" label="Drone ports" icon="flight" [order]="-0.8">
+    <section class="tab">
+      <p class="muted">
+        Made-up pairings. How busy each port's dock is, the busiest first. Choose a port to see its
+        flight lines.
+      </p>
+      @for (port of ports(); track port.id) {
+        <button
+          type="button"
+          class="row"
+          [attr.aria-expanded]="port.id === chosenPort()"
+          (click)="choosePort(port)"
+        >
+          <span class="name">{{ port.name }}</span>
+          <span class="muted">Drones: {{ at(port).length }} · dock {{ percent(port.load) }}</span>
+          <span class="count" [class.none]="port.risks.length === 0">{{ port.risks.length }}</span>
+          <span class="bar">
+            <span
+              [style.width.%]="port.load > 1 ? 100 : port.load * 100"
+              [style.background]="dockColour(port.load)"
+            ></span>
+          </span>
+        </button>
+        @if (port.id === chosenPort()) {
+          @for (risk of port.risks; track risk.id) {
+            <p class="risk">
+              <strong>{{ riskNames[risk.kind] }}</strong> · {{ risk.text }}
+            </p>
+          }
+          <ul>
+            @for (drone of at(port); track drone.id) {
+              <li>
+                {{ drone.home === port ? 'to ' + drone.paired.name : 'from ' + drone.home.name }}
+                <span class="muted">{{ drone.cargo }} · every {{ minutes(drone.roundTrip) }}</span>
+              </li>
+            }
+          </ul>
+        }
+      }
+    </section>
+  </ng-template>
+}
+
+@if (variant() === 'C') {
+  <ng-template appSidebarTab="drones" label="Drones" icon="flight" [order]="-0.8">
+    <section class="tab">
+      <p class="muted">Made-up pairings. A flight line takes the colour of its drone's risk.</p>
+      @for (kind of kinds; track kind) {
+        <h3>
+          <label>
+            <input type="checkbox" [checked]="!unticked().has(kind)" (change)="tick(kind)" />
+            <span class="swatch" [style.background]="riskColours[kind]"></span>
+            {{ riskNames[kind] }} <span class="muted">{{ ofKind(kind).length }}</span>
+          </label>
+        </h3>
+        @for (risk of ofKind(kind); track risk.id) {
+          <button type="button" class="row" (click)="pickRisk(risk)">{{ risk.text }}</button>
+        }
+      }
+      <details>
+        <summary>All {{ drones().length }} drones</summary>
+        @for (drone of drones(); track drone.id) {
+          <ng-container *ngTemplateOutlet="droneRow; context: { $implicit: drone }" />
+        }
+      </details>
+    </section>
+  </ng-template>
+}

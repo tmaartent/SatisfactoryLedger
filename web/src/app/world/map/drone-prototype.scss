@@ -1,0 +1,116 @@
+/* PROTOTYPE (#466), throwaway */
+.drone-toggle[aria-pressed='false'] {
+  opacity: 0.7;
+}
+
+.tab {
+  padding: 4px 16px 16px;
+}
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+h3 {
+  margin: 16px 0 4px;
+  font: var(--mat-sys-title-small);
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  width: 100%;
+  padding: 6px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover,
+  &[aria-expanded='true'] {
+    background: var(--mat-sys-surface-container-high);
+  }
+}
+
+.name {
+  font-weight: 500;
+}
+
+.count {
+  min-width: 20px;
+  margin-left: auto;
+  border-radius: 10px;
+  background: var(--mat-sys-error);
+  color: var(--mat-sys-on-error);
+  font: var(--mat-sys-label-small);
+  line-height: 18px;
+  text-align: center;
+
+  &.none {
+    background: none;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.bar {
+  flex-basis: 100%;
+  height: 4px;
+  background: var(--mat-sys-surface-container-highest);
+
+  > span {
+    display: block;
+    height: 100%;
+  }
+}
+
+.swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 12px;
+  margin: 8px 4px;
+}
+
+dd {
+  margin: 0;
+}
+
+.risk {
+  margin: 4px;
+}
+
+ul {
+  margin: 4px 0 8px;
+  padding-left: 20px;
+}
+
+details {
+  margin-top: 16px;
+}
+
+/* Leaflet draws the lines outside this component. */
+::ng-deep .flight-line-moving {
+  animation: drone-prototype-fly 1s linear infinite;
+}
+
+@keyframes drone-prototype-fly {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
