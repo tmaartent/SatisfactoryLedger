@@ -1,10 +1,12 @@
 import { holdToExtent } from './hold-to-extent';
 
 describe('holding a map to the map picture', () => {
-  function map(size = { x: 800, y: 600 }) {
+  function map(size = { x: 800, y: 600 }, zoom = -2) {
     return {
       getSize: () => size,
       getBoundsZoom: vi.fn(() => -2.5),
+      getZoom: () => zoom,
+      setZoom: vi.fn(),
       setMinZoom: vi.fn(),
       setMaxBounds: vi.fn(),
     };
@@ -23,6 +25,23 @@ describe('holding a map to the map picture', () => {
     expect(held.setMaxBounds).toHaveBeenCalledWith(
       expect.objectContaining({ _southWest: expect.anything() }),
     );
+  });
+
+  it('zooms in at once when further out than the whole picture, so the next view is not undone by an animation', () => {
+    const held = map(undefined, -3);
+
+    holdToExtent(held, extent, -4);
+
+    expect(held.setZoom).toHaveBeenCalledWith(-2.5, { animate: false });
+    expect(held.setZoom).toHaveBeenCalledBefore(held.setMinZoom);
+  });
+
+  it('keeps the zoom when it is already closer than the whole picture', () => {
+    const held = map();
+
+    holdToExtent(held, extent, -4);
+
+    expect(held.setZoom).not.toHaveBeenCalled();
   });
 
   it('lets go without a picture: the whole world can be seen, down to the least zoom', () => {

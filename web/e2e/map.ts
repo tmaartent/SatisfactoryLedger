@@ -45,6 +45,12 @@ export async function zoomIn(page: Page): Promise<void> {
   await page.waitForTimeout(LeafletZoomAnimation);
 }
 
+export async function zoomInUntilShown(page: Page, shownFromCloseBy: Locator): Promise<void> {
+  await mapStoppedMoving(page);
+  while ((await shownFromCloseBy.count()) === 0) await zoomIn(page);
+  await mapStoppedMoving(page);
+}
+
 export async function zoomAllTheWayOut(page: Page): Promise<void> {
   const zoomOut = page.getByRole('button', { name: 'Zoom out' });
   while (await zoomOut.isEnabled()) {

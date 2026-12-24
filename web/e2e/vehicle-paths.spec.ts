@@ -264,17 +264,16 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(page.locator('.legend .vehicle-paths-legend')).toHaveText(
       /^189 vehicle paths and 51 truck stations in \d+ vehicle path networks, 3 unused$/,
     );
-    await zoomAllTheWayOut(page);
-    await expect(stations(page)).toHaveCount(0);
-    await toThe(page, paths(page), 2);
     await page.getByRole('heading', { name: 'Truck Test World' }).hover();
     await expect(page.locator('.leaflet-tooltip')).toHaveCount(0);
     await evidence(page, 'vehicle-path-layer', page.locator('.map'));
 
+    await zoomAllTheWayOut(page);
+    await expect(stations(page)).toHaveCount(0);
     const crossing = paths(page, '.intersecting').nth(
       inIntersections.findIndex((path) => path.id === B2Crossing),
     );
-    await toThe(page, crossing, 8, false);
+    await toThe(page, crossing, 8);
     await expect(wayMarks(page)).toHaveCount(shapes.length);
     const recordedStations = truckStations();
     await expect(stations(page)).toHaveCount(recordedStations.length);

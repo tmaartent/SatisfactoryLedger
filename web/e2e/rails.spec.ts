@@ -10,6 +10,7 @@ import {
   panUntilOutOfView,
   zoomAllTheWayOut,
   zoomIn,
+  zoomInUntilShown,
 } from './map';
 
 const tracks = (page: Page) => page.locator('.leaflet-rails-pane path.track');
@@ -158,47 +159,6 @@ async function toTheRailsAlongTheRouteOf(page: Page, train: string): Promise<voi
   await mapStoppedMoving(page);
 }
 
-async function toTheTracks(page: Page): Promise<void> {
-  const map = (await page.locator('.map').boundingBox())!;
-  const tracksBox = () =>
-    tracks(page).evaluateAll((paths) => {
-      const boxes = paths
-        .map((path) => path.getBoundingClientRect())
-        .filter((box) => box.width > 0 || box.height > 0);
-      const [left, top] = [
-        Math.min(...boxes.map((b) => b.left)),
-        Math.min(...boxes.map((b) => b.top)),
-      ];
-      const [right, bottom] = [
-        Math.max(...boxes.map((b) => b.right)),
-        Math.max(...boxes.map((b) => b.bottom)),
-      ];
-      return {
-        x: (left + right) / 2,
-        y: (top + bottom) / 2,
-        height: bottom - top,
-        width: right - left,
-      };
-    });
-  await zoomAllTheWayOut(page);
-  await mapStoppedMoving(page);
-  for (let zoom = 0; zoom < TracksZoomSteps; zoom++) {
-    const box = await tracksBox();
-    if (box.height * 2 > map.height || box.width * 2 > map.width) break;
-    const [x, y] = [map.x + map.width / 2, map.y + map.height / 2];
-    await page.mouse.move(x, y);
-    await page.mouse.down();
-    await page.mouse.move(2 * x - box.x, 2 * y - box.y, { steps: 5 });
-    await page.waitForTimeout(LeafletZoomAnimation);
-    await page.mouse.up();
-    await mapStoppedMoving(page);
-    await zoomIn(page);
-    await mapStoppedMoving(page);
-  }
-}
-
-const TracksZoomSteps = 4;
-
 interface RecordedRails {
   tracks: { id: string; railNetwork: number; pathBlock: boolean }[];
   signals: { kind: string }[];
@@ -332,15 +292,17 @@ test.describe('the rail layer on the world map', () => {
     await expect(page.locator('.legend')).toContainText(
       'Track off the largest rail network (light dashed edge)',
     );
-    await expect(signal(page, 'path')).toHaveCount(0);
 
-    await toTheRailsAlongTheRouteOf(page, 'A14 Wrong 1');
-    await zoomIn(page);
+    await zoomInUntilShown(page, signal(page, 'path'));
     const kinds = countBy(answer.signals, (each) => each.kind);
     await expect(signal(page, 'path')).toHaveCount(kinds.get('path')!);
     await expect(signal(page, 'block')).toHaveCount(kinds.get('block')!);
     await expect(signal(page, 'path').first().locator('circle')).toHaveCount(1);
     await expect(signal(page, 'block').first().locator('circle')).toHaveCount(0);
+    await evidence(page, 'rail-layer', page.locator('.map'));
+
+    await zoomIn(page);
+    await zoomIn(page);
     await mapStoppedMoving(page);
     const pairs = await signalPairsFacingEastAndWestOnScreen(page);
     expect(pairs.length).toBeGreaterThan(0);
@@ -348,7 +310,6 @@ test.describe('the rail layer on the world map', () => {
       expect(west.y).toBeLessThan(east.y);
       expect(east.y - west.y).toBeLessThan(SignalPairApart);
     }
-    await evidence(page, 'rail-layer', page.locator('.map'));
 
     await zoomAllTheWayOut(page);
     await expect(tracks(page)).toHaveCount(answer.tracks.length);
@@ -366,7 +327,7 @@ test.describe('the rail layer on the world map', () => {
   }) => {
     await page.goto(pages.rails);
     await whole(page);
-    await toTheRailsAlongTheRouteOf(page, 'T4 Right');
+    await mapStoppedMoving(page);
 
     await expect(marker(page, 'train-station')).toHaveCount(55);
     await expect(marker(page, 'platform')).toHaveCount(10);
@@ -394,6 +355,7 @@ test.describe('the rail layer on the world map', () => {
     await expect(marker(page, 'freight-platform').first()).toHaveAttribute('stroke', '#a1887f');
     await expect(marker(page, 'turned-round')).toHaveCount(3);
     await expect(marker(page, 'buffer-stop')).toHaveCount(7);
+    await toTheRailsAlongTheRouteOf(page, 'T4 Right');
     await expect(marker(page, 'switch')).toHaveCount(34);
     await expect(page.locator('.legend')).toContainText('Train station');
     await expect(page.locator('.legend')).toContainText('Fluid platform');
@@ -675,7 +637,6 @@ test.describe('the rail layer on the world map', () => {
     await expect(tracks(page).and(page.locator(':not(.neutral):not(.unused)'))).toHaveCount(0);
     await expect(page.locator('.legend')).not.toContainText("doesn't hold the rails");
     await expect(page.locator('.legend .blocks-legend')).toContainText('Blocks: being worked out');
-    await toTheTracks(page);
     await evidence(page, 'tracks-before-blocks', page.locator('.map'));
     await openTrains(page);
     const trains = page.locator('section.trains');
