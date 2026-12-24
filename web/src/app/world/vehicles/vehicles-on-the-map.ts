@@ -5,7 +5,7 @@ import { TruckStationFinding } from '../../api/models/truck-station-finding';
 import { sameContent } from '../../shared/same-content';
 import { PathLooks, pathLooks } from './path-looks';
 import { MapView } from '../map/map-view';
-import { PathDesignChoice, pathDesignChoice, PathDesignTabKey } from './path-design-choice';
+import { PathDesignChoice, pathDesignChoice } from './path-design-choice';
 import { VehicleChoice, vehicleChoice, VehicleShapes, VehiclesTabKey } from './vehicle-choice';
 import { atAStationOrNot, VehicleMarkers } from './vehicle-markers';
 import { vehicleRisks } from './vehicle-risks';
@@ -47,7 +47,6 @@ export function vehiclesOnTheMap(
   );
   const choice = vehicleChoice({ snapshot, shapes, itemName });
   const design = pathDesignChoice({ snapshot });
-  const showsDesign = computed(() => openTab() === PathDesignTabKey);
   const risks = vehicleRisks({ openTab, design, choice });
   const riskOfTheVehicle = computed(() =>
     risks.lit()?.tab === VehiclesTabKey ? choice.riskFacts() : null,
@@ -64,8 +63,7 @@ export function vehiclesOnTheMap(
   const stationFindings = computed(
     () => new Map((stationsInTheModel() ?? []).map((finding) => [finding.id, finding])),
   );
-  const drawRisks = () =>
-    layer.drawRisks(showsDesign() ? design.shown() : [], (risk) => design.picked.set(risk));
+  const drawRisks = () => layer.drawRisks(risks.drawn(), (risk) => design.picked.set(risk));
   const highlight = () => {
     const bounds = layer.highlight(paths(), risks.lit()?.place ?? null);
     if (bounds) view.highlight(bounds, 48, 1);

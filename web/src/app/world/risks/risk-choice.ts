@@ -120,6 +120,14 @@ interface FamilyOfATab<Tab extends string, R extends Risk, Place> {
   choose(requested: RiskUnderOne): void;
 }
 
+interface DesignFamilyOfATab<Tab extends string, R extends Risk, Place> extends FamilyOfATab<
+  Tab,
+  R,
+  Place
+> {
+  readonly shown?: () => readonly R[];
+}
+
 export interface RiskOfTheOpenTab<
   DesignTab extends string,
   Design extends Risk,
@@ -128,6 +136,7 @@ export interface RiskOfTheOpenTab<
   Place,
 > {
   readonly lit: Signal<LitRisk<DesignTab, Design, Place> | LitRisk<Tab, UnderOne, Place> | null>;
+  readonly drawn: Signal<readonly Design[]>;
   choose(requested: RequestedRisk<DesignTab | Tab>): void;
 }
 
@@ -139,7 +148,7 @@ export function riskOfTheOpenTab<
   UnderOne extends Risk = never,
 >(view: {
   readonly openTab: () => string | undefined;
-  readonly design: FamilyOfATab<DesignTab, Design, Place>;
+  readonly design: DesignFamilyOfATab<DesignTab, Design, Place>;
   readonly underOne?: FamilyOfATab<Tab, UnderOne, Place>;
 }): RiskOfTheOpenTab<DesignTab, Design, Tab, UnderOne, Place> {
   const { design, underOne } = view;
@@ -153,6 +162,7 @@ export function riskOfTheOpenTab<
       const risk = underOne && tab === underOne.tab ? underOne.picked() : null;
       return risk && underOne ? { tab: underOne.tab, risk, place: underOne.placeOf(risk) } : null;
     }),
+    drawn: computed(() => (view.openTab() === design.tab ? (design.shown?.() ?? []) : [])),
     choose: (choice) => {
       if (choice.tab === design.tab) design.choose(choice);
       else underOne?.choose(choice);

@@ -20,7 +20,7 @@ export type VehicleRisks = RiskOfTheOpenTab<
 
 export function vehicleRisks(view: {
   openTab: () => string | undefined;
-  design: Pick<PathDesignChoice, 'picked' | 'choose'>;
+  design: Pick<PathDesignChoice, 'picked' | 'shown' | 'choose'>;
   choice: Pick<VehicleChoice, 'pickedRisk' | 'choose'>;
 }): VehicleRisks {
   return riskOfTheOpenTab({
@@ -28,6 +28,7 @@ export function vehicleRisks(view: {
     design: {
       tab: PathDesignTabKey,
       picked: view.design.picked,
+      shown: view.design.shown,
       placeOf: ({ paths, position }): VehicleRiskPlace => ({ paths, position }),
       choose: (requested) => view.design.choose(requested),
     },

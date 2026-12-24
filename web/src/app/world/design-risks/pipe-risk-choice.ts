@@ -41,6 +41,13 @@ export const PipeDesignTabKey = 'pipe-design';
 
 export interface PipeRiskChoice extends DesignRiskChoice<PipeRisk> {
   readonly lit: RiskOfTheOpenTab<typeof PipeDesignTabKey, PipeRisk, never, never, PipeRisk>['lit'];
+  readonly drawn: RiskOfTheOpenTab<
+    typeof PipeDesignTabKey,
+    PipeRisk,
+    never,
+    never,
+    PipeRisk
+  >['drawn'];
   readonly answer: ResourceRef<DesignRisksResponse | undefined>;
   readonly report: Signal<PipeRiskReport | undefined>;
   readonly listing: Signal<DesignRiskListing>;
@@ -74,13 +81,14 @@ export function pipeRiskChoice({
     linkTo: (pipeDesignRisk, snapshot) => linkTo({ snapshot, pipeDesignRisk }),
   });
   const names = computed(() => designRiskNames(loaded(world), buildingName));
-  const { lit } = riskOfTheOpenTab({
+  const { lit, drawn } = riskOfTheOpenTab({
     openTab,
     design: { tab: PipeDesignTabKey, placeOf: (risk: PipeRisk) => risk, ...choice },
   });
   return {
     ...choice,
     lit,
+    drawn,
     answer,
     report,
     listing: computed(() => designRiskListing(report()?.risks ?? [], choice.showUnused())),

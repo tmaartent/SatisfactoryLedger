@@ -21,11 +21,7 @@ public sealed class RiskKindRanking<TKind, TOrder>
     {
         IOrderedEnumerable<TRisk> byKind = risks.OrderBy(risk => rank[risk.Kind]);
         List<TRisk> ranked = [.. withinAKind is null ? byKind : byKind.ThenBy(risk => risk, withinAKind)];
-        Dictionary<TKind, int> countOf = ranked.CountBy(risk => risk.Kind).ToDictionary();
-        return new RiskReport<TKind, TRisk>(
-            NotCheckedBecause: null,
-            [.. inOrder.Select(kind => new RiskKindCount<TKind>(kind, countOf.GetValueOrDefault(kind), notChecked?.GetValueOrDefault(kind)))],
-            ranked);
+        return DeclaredRiskOrder.Counted(inOrder, ranked, notChecked);
     }
 
     public RiskReport<TKind, TRisk> NotChecked<TRisk>(string because)

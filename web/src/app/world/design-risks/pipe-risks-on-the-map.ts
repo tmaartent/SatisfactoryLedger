@@ -1,10 +1,10 @@
-import { computed, effect, ResourceRef, untracked } from '@angular/core';
+import { effect, ResourceRef, untracked } from '@angular/core';
 import * as L from 'leaflet';
 
 import { WorldMapResponse } from '../../api/models/world-map-response';
 import { fromMetres } from '../map/map-model';
 import { designRiskPopup, pipeDesignLooks } from './design-risk-list';
-import { PipeDesignTabKey, PipeRiskChoice, pipeRiskChoice } from './pipe-risk-choice';
+import { PipeRiskChoice, pipeRiskChoice } from './pipe-risk-choice';
 
 const DesignRiskDot = 10;
 const AutoPanMargin = 5;
@@ -23,11 +23,10 @@ export function pipeRisksOnTheMap(
 ): PipeRisksOnTheMap {
   const layer = L.layerGroup();
   const choice = pipeRiskChoice({ snapshot: params, openTab, world, buildingName });
-  const onTheMap = computed(() => (openTab() === PipeDesignTabKey ? choice.shown() : []));
   let map: L.Map | undefined;
 
   const draw = () => {
-    const risks = onTheMap();
+    const risks = choice.drawn();
     const titles = new Map((choice.report()?.kinds ?? []).map((kind) => [kind.kind, kind.title]));
     const riskNames = choice.names();
     if (!map) return;

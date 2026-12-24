@@ -38,7 +38,7 @@ function chosen(tab: string | undefined) {
   const vehicleRequests: unknown[] = [];
   const risks = vehicleRisks({
     openTab,
-    design: { picked, choose: (requested) => designRequests.push(requested) },
+    design: { picked, shown: signal([]), choose: (requested) => designRequests.push(requested) },
     choice: { pickedRisk, choose: (requested) => vehicleRequests.push(requested) },
   });
   return { risks, openTab, designRequests, vehicleRequests };
