@@ -15,20 +15,22 @@ internal static class TruckStationsInTheFlow
 
         Dictionary<string, BuildableDocument> buildables = snapshot.Buildables.ToDictionary(buildable => buildable.Id, StringComparer.Ordinal);
         ILookup<BuildableId, BuildableDocument> linesInto = snapshot.Connections
-            .Where(connection => buildables.TryGetValue(connection.From, out BuildableDocument? from) && IsLineBeforeASorter(from))
+            .Where(connection => buildables.TryGetValue(connection.From, out BuildableDocument? from) && from.Role == BuildableDocumentRole.Logistics)
             .ToLookup(connection => BuildableId.Of(connection.To), connection => buildables[connection.From]);
         return paths.Stations
             .Where(station => buildables.ContainsKey(station.Id))
             .ToDictionary(station => BuildableId.Of(station.Id), station => StationOf(buildables[station.Id], linesInto));
     }
 
-    private static bool IsLineBeforeASorter(BuildableDocument buildable) =>
-        buildable.Role == BuildableDocumentRole.Logistics && buildable.SortRules is not { Count: > 0 };
-
     private static StationInTheFlow StationOf(BuildableDocument station, ILookup<BuildableId, BuildableDocument> linesInto) => new(
         station.Burns?.Select(ItemId.Of).ToList(),
         station.Stock?.ToDictionary(entry => ItemId.Of(entry.Key), entry => entry.Value),
-        LinesUpstream.Into(BuildableId.Of(station.Id), current => linesInto[current], line => BuildableId.Of(line.Id))
+        LinesUpstream.Into(
+                BuildableId.Of(station.Id),
+                current => linesInto[current],
+                line => BuildableId.Of(line.Id),
+                line => line.SortRules is { Count: > 0 },
+                pastSorters: false)
             .Where(line => line.Kind is not (LogisticsKind.Pipe or LogisticsKind.PipeJunction))
             .SelectMany(line => (line.Contents ?? new Dictionary<string, decimal>()).Where(entry => entry.Value > 0))
             .Select(entry => ItemId.Of(entry.Key))

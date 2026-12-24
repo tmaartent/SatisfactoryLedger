@@ -46,7 +46,6 @@ function opened() {
     shown: signal([roadEnd]),
     picked: signal<VehiclePathDesignRiskResponse | null>(null),
     in3d: signal<SeeIn3dLink | null>({ route: ['/there'], query: { at: 'the end' } }),
-    choose: () => undefined,
     report: signal<VehiclePathDesignRisksResponse | undefined>(report),
     failed: signal<string | null>(null),
     details: signal<DesignRiskDetails | null>(null),

@@ -1,15 +1,14 @@
 import { Component, input } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { RouterLink } from '@angular/router';
 
 import { problemMessage } from '../../shared/problem';
+import { ChosenRisk } from '../risks/chosen-risk';
 import { PipeDesignTab } from './pipe-design-tab';
 import { PipeRiskChoice } from './pipe-risk-choice';
 
 @Component({
   selector: 'app-pipe-risks-tab',
-  imports: [MatButtonModule, MatProgressBarModule, PipeDesignTab, RouterLink],
+  imports: [ChosenRisk, MatProgressBarModule, PipeDesignTab],
   template: `
     @let shown = choice();
     @if (shown.answer.error(); as error) {
@@ -25,22 +24,12 @@ import { PipeRiskChoice } from './pipe-risk-choice';
         [(picked)]="shown.picked"
       >
         @if (shown.details(); as chosen) {
-          <section class="chosen-risk" aria-label="Chosen pipe design risk">
-            <h3>{{ chosen.title }}</h3>
-            <p>
-              <strong>{{ chosen.piece }}</strong>
-              <span class="muted"> · {{ chosen.machines }}</span>
-            </p>
-            @for (number of chosen.numbers; track $index) {
-              <p>{{ number }}</p>
-            }
-            @if (seeIn3d() && chosen.seeIn3d; as link) {
-              <a mat-stroked-button [routerLink]="link.route" [queryParams]="link.query"
-                >See in 3D</a
-              >
-            }
-            <button mat-button type="button" (click)="shown.picked.set(null)">Clear</button>
-          </section>
+          <app-chosen-risk
+            kind="pipe design risk"
+            [details]="chosen"
+            [seeIn3d]="seeIn3d() ? shown.in3d() : null"
+            (cleared)="shown.picked.set(null)"
+          />
         } @else {
           <ng-content />
         }
@@ -58,24 +47,6 @@ import { PipeRiskChoice } from './pipe-risk-choice';
 
     .waiting {
       margin: 4px 16px;
-    }
-
-    .chosen-risk {
-      margin-bottom: 8px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid rgb(128 128 128 / 25%);
-
-      h3 {
-        margin: 8px 0 4px;
-      }
-
-      p {
-        margin: 2px 0;
-      }
-
-      a {
-        margin: 6px 8px 0 0;
-      }
     }
   `,
 })

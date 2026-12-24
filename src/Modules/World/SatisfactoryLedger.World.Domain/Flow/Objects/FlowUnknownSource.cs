@@ -22,5 +22,5 @@ public sealed record FlowUnknownSource(
         return held.Overlaps(wanted) ? [.. wanted.Where(held.Contains)] : [.. wanted];
     }
 
-    internal HashSet<ItemId> Holds() => [.. Stock.Where(stock => stock.Value > 0).Select(stock => stock.Key)];
+    internal HashSet<ItemId> Holds() => Holding.Of(Stock);
 }

@@ -43,8 +43,7 @@ public sealed class StationCargo
     private HashSet<ItemId> UnloadedAt(TruckStation station) =>
         [.. HeldAt(station), .. _layout.Vehicles.SelectMany(vehicle => BroughtBy(vehicle, station))];
 
-    private HashSet<ItemId> HeldAt(TruckStation station) =>
-        [.. (_inTheFlow.GetValueOrDefault(station.Id)?.Stock ?? new Dictionary<ItemId, decimal>()).Where(entry => entry.Value > 0).Select(entry => entry.Key)];
+    private HashSet<ItemId> HeldAt(TruckStation station) => Holding.Of(_inTheFlow.GetValueOrDefault(station.Id)?.Stock);
 
     private HashSet<ItemId> BroughtBy(Vehicle vehicle, TruckStation station)
     {

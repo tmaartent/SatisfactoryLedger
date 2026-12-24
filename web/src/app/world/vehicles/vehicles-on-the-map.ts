@@ -5,10 +5,10 @@ import { TruckStationFinding } from '../../api/models/truck-station-finding';
 import { sameContent } from '../../shared/same-content';
 import { PathLooks, pathLooks } from './path-looks';
 import { MapView } from '../map/map-view';
-import { PathDesignChoice, pathDesignChoice } from './path-design-choice';
-import { VehicleChoice, vehicleChoice, VehicleShapes, VehiclesTabKey } from './vehicle-choice';
+import { PathDesignChoice } from './path-design-choice';
+import { VehicleChoice, VehicleShapes, VehiclesTabKey } from './vehicle-choice';
 import { atAStationOrNot, VehicleMarkers } from './vehicle-markers';
-import { vehicleRisks } from './vehicle-risks';
+import { vehicleRiskChoice } from './vehicle-risk-choice';
 import { vehiclePathFacts } from './vehicle-path-facts';
 import { ClickedPath, VehiclePathLayer } from './vehicle-path-layer';
 import { PathInThePopup, VehiclePathPopup } from './vehicle-path-popup';
@@ -45,9 +45,8 @@ export function vehiclesOnTheMap(
     (clicked) => clickedPath.set(clicked),
     choosesAnArea,
   );
-  const choice = vehicleChoice({ snapshot, shapes, itemName });
-  const design = pathDesignChoice({ snapshot });
-  const risks = vehicleRisks({ openTab, design, choice });
+  const risks = vehicleRiskChoice({ snapshot, shapes, itemName, openTab });
+  const { choice, design } = risks;
   const riskOfTheVehicle = computed(() =>
     risks.lit()?.tab === VehiclesTabKey ? choice.riskFacts() : null,
   );
@@ -66,7 +65,7 @@ export function vehiclesOnTheMap(
   const drawRisks = () => layer.drawRisks(risks.drawn(), (risk) => design.picked.set(risk));
   const highlight = () => {
     const bounds = layer.highlight(paths(), risks.lit()?.place ?? null);
-    if (bounds) view.highlight(bounds, 48, 1);
+    if (bounds) view.highlight({ bounds, margin: 48, maxZoom: 1 });
   };
   const selections = signal(0);
   const select = (vehicle: string) => {
@@ -103,7 +102,7 @@ export function vehiclesOnTheMap(
     selections();
     if (!routedVehicle()) return;
     const bounds = layer.routeBounds(untracked(paths), untracked(choice.route));
-    if (bounds) view.highlight(bounds, 48, 1);
+    if (bounds) view.highlight({ bounds, margin: 48, maxZoom: 1 });
   });
 
   const holdsPaths = computed(() => paths().length > 0 || stations().length > 0);

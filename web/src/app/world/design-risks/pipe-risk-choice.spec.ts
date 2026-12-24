@@ -164,20 +164,22 @@ describe('the choice of a pipe design risk, one for the map and the 3D view (BR-
       await settled();
 
       expect(choice.details()).toEqual({
+        order: '',
         title: 'A pump without power',
-        piece: 'named Build_PipelinePump_C',
-        machines: 'named Build_Blender_C ×2, named Build_WaterPump_C',
+        summary: '',
+        place: 'named Build_PipelinePump_C',
+        about: 'named Build_Blender_C ×2, named Build_WaterPump_C',
         numbers: ['3 pipes only unpowered pumps lift'],
-        seeIn3d: {
-          route: ['/snapshots', 's1', 'area'],
-          query: {
-            x0: '-3000',
-            y0: '4000',
-            x1: '3000',
-            y1: '10000',
-            pipeDesign: 'pumpWithoutPower',
-            piece: 'pump-1',
-          },
+      });
+      expect(choice.in3d()).toEqual({
+        route: ['/snapshots', 's1', 'area'],
+        query: {
+          x0: '-3000',
+          y0: '4000',
+          x1: '3000',
+          y1: '10000',
+          pipeDesign: 'pumpWithoutPower',
+          piece: 'pump-1',
         },
       });
     });

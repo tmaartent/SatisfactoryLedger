@@ -546,6 +546,8 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(
       chosenVehicleRisk(page).locator('ul[aria-label="Vehicles it concerns"] li'),
     ).toHaveCount(1);
+    await expect(chosenVehicleRisk(page).getByRole('link', { name: 'See in 3D' })).toBeVisible();
+    await expect(vehiclesTab(page).getByRole('link', { name: 'See in 3D' })).toHaveCount(1);
     await expect(page.locator('path.picked-risk-place')).toHaveCount(1);
     await expect(routeOutline(page)).toHaveCount(1);
     await expect(routeOutline(page)).not.toHaveClass(/dashed/);

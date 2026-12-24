@@ -15,7 +15,6 @@ import { VehiclePathDesignRisksResponse } from '../../api/models/vehicle-path-de
 import { VehicleResponse } from '../../api/models/vehicle-response';
 import { VehicleRiskResponse } from '../../api/models/vehicle-risk-response';
 import { VehiclesResponse } from '../../api/models/vehicles-response';
-import { choiceFrom } from '../area/see-in-3d';
 import { removeMapWorkingAroundLeafletZoomTimer } from '../map/leaflet-zoom-timer-workaround';
 import { MapView } from '../map/map-view';
 import { VehicleShapes } from './vehicle-choice';
@@ -1199,7 +1198,7 @@ describe('vehiclesOnTheMap: choosing a vehicle', () => {
     TestBed.tick();
 
     expect(highlighted).toHaveBeenCalledOnce();
-    const [bounds] = highlighted.mock.calls[0];
+    const [{ bounds }] = highlighted.mock.calls[0];
     expect([bounds.getWest(), bounds.getEast()]).toEqual([0, 50]);
   });
 
@@ -1228,7 +1227,7 @@ describe('vehiclesOnTheMap: choosing a vehicle', () => {
       highlighted.mockClear();
       clickIt();
       TestBed.tick();
-      return highlighted.mock.calls.map(([bounds]) => [bounds.getWest(), bounds.getEast()]);
+      return highlighted.mock.calls.map(([{ bounds }]) => [bounds.getWest(), bounds.getEast()]);
     });
 
     expect(framed).toEqual([[[0, 50]], [[0, 50]], [[0, 50]]]);
@@ -1515,44 +1514,6 @@ describe('vehiclesOnTheMap: the vehicle risks (BR-A30)', () => {
     ]);
   });
 
-  describe('two legs of one vehicle that reach the same stop from different ones', () => {
-    const fromWater = unreachable;
-    const fromCoal = { ...unreachable, from: stop('Coal in') };
-    const shown = async () => {
-      const { onTheMap, settled } = onAMap(aRoad, itsStations, {
-        ...atRisk,
-        vehicles: [cutOff('cut off', [fromWater, incompatible, fromCoal])],
-      });
-      await settled();
-      return onTheMap.choice;
-    };
-
-    it.each([
-      { leg: 'the first', risk: fromWater },
-      { leg: 'the second', risk: fromCoal },
-    ])('opens $leg in 3D when that is the chosen one', async ({ risk }) => {
-      const choice = await shown();
-      choice.chosen.set('id of cut off');
-      choice.pickedRisk.set(risk);
-      const requested = choiceFrom(choice.riskIn3d()!.query);
-      choice.chosen.set(null);
-
-      if (requested?.tab === 'vehicles') choice.choose(requested);
-      TestBed.tick();
-
-      expect(choice.pickedRisk()).toBe(risk);
-    });
-
-    it('opens the first for a link that does not say which', async () => {
-      const choice = await shown();
-      const { kind, sitsAt } = fromCoal;
-      choice.choose({ kind, sitsAt, chosen: 'id of cut off' });
-      TestBed.tick();
-
-      expect(choice.pickedRisk()).toBe(fromWater);
-    });
-  });
-
   it('says a vehicle without stops has no place', async () => {
     const { choice } = await choosing('cut off');
 
@@ -1569,7 +1530,7 @@ describe('vehiclesOnTheMap: the vehicle risks (BR-A30)', () => {
 
     expect(drawn('path.picked-risk-place')).toHaveLength(1);
     expect(highlighted).toHaveBeenCalledOnce();
-    expect(highlighted.mock.calls[0][0].getCenter().equals(L.latLng(0, 0))).toBe(true);
+    expect(highlighted.mock.calls[0][0].bounds.getCenter().equals(L.latLng(0, 0))).toBe(true);
   });
 
   it('dashes the routes of the vehicles the chosen risk concerns in their colours, side by side where they share a path', async () => {
@@ -1829,7 +1790,7 @@ describe('vehiclesOnTheMap: the vehicle path design risks (BR-A29)', () => {
     expect(drawn('path.picked-risk')[0].getAttribute('stroke')).toBe('#ffeb3b');
     expect(drawn('path.picked-risk-place')).toHaveLength(1);
     expect(highlighted).toHaveBeenCalledOnce();
-    const [bounds] = highlighted.mock.calls[0];
+    const [{ bounds }] = highlighted.mock.calls[0];
     expect([bounds.getWest(), bounds.getEast()]).toEqual([0, 50]);
 
     openTab.set('vehicles');

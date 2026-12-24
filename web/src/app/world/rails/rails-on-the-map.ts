@@ -78,12 +78,12 @@ export function railsOnTheMap(
       untracked(() => loaded(answer)),
       choice.chosen(),
     );
-    if (bounds) view.highlight(bounds, 48, 1);
+    if (bounds) view.highlight({ bounds, margin: 48, maxZoom: 1 });
   };
   const highlight = () => {
     const risk = choice.lit()?.place ?? null;
     const bounds = layer.highlight(shapes(), risk);
-    if (bounds) view.highlight(bounds, 48, risk?.standing ? CarsApartZoom : 1);
+    if (bounds) view.highlight({ bounds, margin: 48, maxZoom: risk?.standing ? CarsApartZoom : 1 });
   };
   effect(draw);
   effect(highlight);

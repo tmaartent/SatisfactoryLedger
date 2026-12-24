@@ -6,52 +6,71 @@ import { VehiclePathDesignRiskResponse } from '../../api/models/vehicle-path-des
 import { VehiclePathDesignRisksResponse } from '../../api/models/vehicle-path-design-risks-response';
 import { loaded } from '../../shared/loaded';
 import { problemMessage, whenAnalysed } from '../../shared/problem';
-import { linkTo } from '../area/see-in-3d';
 import { DesignRiskDetails, designRiskDetails } from '../risks/design-listing';
-import { DesignRiskChoice, designRiskChoice } from '../risks/risk-choice';
+import { DesignRiskChoice, RiskChoice } from '../risks/risk-choice';
 import { pathDesign } from './path-design';
 
 export const PathDesignTabKey = 'path-design';
 
-export interface PathDesignChoice extends DesignRiskChoice<VehiclePathDesignRiskResponse> {
+export interface PathDesignChoice extends Omit<
+  DesignRiskChoice<VehiclePathDesignRiskResponse>,
+  'choose'
+> {
   readonly report: Signal<VehiclePathDesignRisksResponse | undefined>;
   readonly failed: Signal<string | null>;
   readonly details: Signal<DesignRiskDetails | null>;
 }
 
-interface PathDesignView {
-  snapshot: () => { id: string } | undefined;
-  listed?: (risk: VehiclePathDesignRiskResponse) => boolean;
+export interface PathDesignRisks {
+  readonly report: Signal<VehiclePathDesignRisksResponse | undefined>;
+  readonly failed: Signal<string | null>;
 }
 
-export function pathDesignChoice({
-  snapshot,
-  listed = () => true,
-}: PathDesignView): PathDesignChoice {
+export function pathDesignRisks(
+  snapshot: () => { id: string } | undefined,
+  listed: (risk: VehiclePathDesignRiskResponse) => boolean,
+): PathDesignRisks {
   const api = inject(Api);
   const answer = resource({
     params: snapshot,
     loader: ({ params, abortSignal }) =>
       whenAnalysed(() => api.invoke$Response(getVehiclePathDesignRisks, params), abortSignal),
   });
-  const report = computed(() => {
-    const whole = loaded(answer);
-    return whole && { ...whole, risks: whole.risks.filter(listed) };
-  });
-  const choice = designRiskChoice({
-    snapshot,
-    report,
-    linkTo: (pathDesignRisk, snapshot) => linkTo({ snapshot, pathDesignRisk }),
-  });
   return {
-    ...choice,
-    report,
+    report: computed(() => {
+      const whole = loaded(answer);
+      return whole && { ...whole, risks: whole.risks.filter(listed) };
+    }),
     failed: computed(() => {
       const error = answer.error();
       return error ? problemMessage(error) : null;
     }),
+  };
+}
+
+type DesignOfTheChoice = Pick<
+  RiskChoice<typeof PathDesignTabKey, VehiclePathDesignRiskResponse, string, never, unknown>,
+  | 'showUnusedDesignRisks'
+  | 'untickedDesignRisks'
+  | 'shownDesignRisks'
+  | 'pickedDesignRisk'
+  | 'designRiskIn3d'
+>;
+
+export function pathDesignChoice(
+  { report, failed }: PathDesignRisks,
+  risks: DesignOfTheChoice,
+): PathDesignChoice {
+  return {
+    report,
+    failed,
+    showUnused: risks.showUnusedDesignRisks,
+    unticked: risks.untickedDesignRisks,
+    shown: risks.shownDesignRisks,
+    picked: risks.pickedDesignRisk,
+    in3d: risks.designRiskIn3d,
     details: computed(() => {
-      const [within, risk] = [report(), choice.picked()];
+      const [within, risk] = [report(), risks.pickedDesignRisk()];
       return within && risk ? designRiskDetails(pathDesign, within, risk) : null;
     }),
   };

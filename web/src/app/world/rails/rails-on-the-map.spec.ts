@@ -122,7 +122,7 @@ async function onAMap(
   const fits: Fit[] = [];
   const onTheMap = TestBed.runInInjectionContext(() =>
     railsOnTheMap(params, () => shapes, openTab, {
-      highlight: (bounds, margin, maxZoom) => fits.push({ bounds, margin, maxZoom }),
+      highlight: (asked) => fits.push(asked),
     }),
   );
   const map = mapOnPage();

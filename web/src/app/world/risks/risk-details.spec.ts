@@ -60,6 +60,23 @@ describe('RiskDetails: a chosen risk, said one way in its tab and on the card', 
     expect(vehicles?.textContent?.trim()).toBe('B1 WRONG LOOP 2');
   });
 
+  it('leaves out an order or summary the risk has none of, and says each of its numbers on a line', () => {
+    const element = render({
+      order: '',
+      title: 'A pump without power',
+      summary: '',
+      place: 'Pump 1',
+      about: 'Blender ×2',
+      numbers: ['3 pipes only unpowered pumps lift', '12 m of head short'],
+    });
+
+    expect([...element.querySelectorAll('p')].map((p) => p.textContent?.trim())).toEqual([
+      'Pump 1 · Blender ×2',
+      '3 pipes only unpowered pumps lift',
+      '12 m of head short',
+    ]);
+  });
+
   it('adds what sticks out and its trains, saying which are held up', () => {
     const element = render(aTailInTheJunction);
 

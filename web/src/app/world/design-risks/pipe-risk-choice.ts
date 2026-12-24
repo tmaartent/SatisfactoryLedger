@@ -5,7 +5,8 @@ import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { DesignRisksResponse } from '../../api/models/design-risks-response';
 import { WorldMapResponse } from '../../api/models/world-map-response';
 import { loaded } from '../../shared/loaded';
-import { linkTo, SeeIn3dLink } from '../area/see-in-3d';
+import { linkTo } from '../area/see-in-3d';
+import { ShownRisk } from '../risks/risk-details';
 import {
   DesignRiskChoice,
   designRiskChoice,
@@ -23,14 +24,6 @@ import {
   pipeRisksOf,
 } from './design-risk-list';
 import { storedDesignRisks } from './stored-design-risks';
-
-export interface ChosenPipeRisk {
-  title: string;
-  piece: string;
-  machines: string;
-  numbers: string[];
-  seeIn3d: SeeIn3dLink | null;
-}
 
 export interface PipeRiskReport {
   readonly kinds: DesignRiskKindResponse[];
@@ -52,7 +45,7 @@ export interface PipeRiskChoice extends DesignRiskChoice<PipeRisk> {
   readonly report: Signal<PipeRiskReport | undefined>;
   readonly listing: Signal<DesignRiskListing>;
   readonly names: Signal<DesignRiskNames>;
-  readonly details: Signal<ChosenPipeRisk | null>;
+  readonly details: Signal<ShownRisk | null>;
 }
 
 interface PipeRiskChoiceView {
@@ -97,11 +90,12 @@ export function pipeRiskChoice({
       const [risk, within] = [choice.picked(), report()];
       if (!risk || !within) return null;
       return {
+        order: '',
         title: within.kinds.find((kind) => kind.kind === risk.kind)?.title ?? risk.kind,
-        piece: names().piece(risk.piece),
-        machines: machineSummary(risk.machines, names().building),
+        summary: '',
+        place: names().piece(risk.piece),
+        about: machineSummary(risk.machines, names().building),
         numbers: risk.numbers.map(numberText),
-        seeIn3d: choice.in3d(),
       };
     }),
   };

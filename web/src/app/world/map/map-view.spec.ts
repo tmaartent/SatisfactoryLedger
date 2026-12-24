@@ -117,7 +117,7 @@ describe("the map's view", () => {
   it('shows a highlight the rails or the vehicles ask for at once', () => {
     const { view, map } = aView();
 
-    view.highlight(route, 48, 3);
+    view.highlight({ bounds: route, margin: 48, maxZoom: 3 });
 
     expect(map.fitBounds).toHaveBeenCalledExactlyOnceWith(route, {
       paddingTopLeft: [48, 48],
@@ -129,7 +129,7 @@ describe("the map's view", () => {
   it('keeps clear of the sides the sidebar covers', () => {
     const { view, map } = aView({ left: 0, top: 0, right: 500, bottom: 600 });
 
-    view.highlight(route, 48, 1);
+    view.highlight({ bounds: route, margin: 48, maxZoom: 1 });
 
     expect(map.fitBounds).toHaveBeenCalledWith(route, {
       paddingTopLeft: [48, 48],
@@ -153,7 +153,7 @@ describe("the map's view", () => {
 
   it('shows the view again, clear of the sidebar, when the part of the map that is seen changes', () => {
     const { view, seenPart, map, fitted } = aView();
-    view.highlight(route, 48, 1);
+    view.highlight({ bounds: route, margin: 48, maxZoom: 1 });
 
     seenPart.set({ left: 0, top: 0, right: 500, bottom: 600 });
     settle();
@@ -164,7 +164,7 @@ describe("the map's view", () => {
 
   it('lets go of the view once the map is dragged, so a change of the seen part keeps where it is', () => {
     const { view, seenPart, fire, fitted, map } = aView();
-    view.highlight(route, 48, 1);
+    view.highlight({ bounds: route, margin: 48, maxZoom: 1 });
 
     fire('dragstart');
     seenPart.set({ left: 0, top: 0, right: 500, bottom: 600 });
@@ -176,7 +176,7 @@ describe("the map's view", () => {
 
   it('lets go of the view once the map is zoomed by hand, but not when it zooms to show it', () => {
     const { view, seenPart, fire, fitted } = aView();
-    view.highlight(route, 48, 1);
+    view.highlight({ bounds: route, margin: 48, maxZoom: 1 });
     fire('zoomstart');
     fire('moveend');
 
@@ -206,7 +206,7 @@ describe("the map's view", () => {
   it('ends a fling before it shows a view, so the fling does not carry the view away', () => {
     const { view, map } = aView();
 
-    view.highlight(route, 48, 1);
+    view.highlight({ bounds: route, margin: 48, maxZoom: 1 });
 
     expect(map._stop).toHaveBeenCalledBefore(map.fitBounds);
   });
@@ -215,7 +215,7 @@ describe("the map's view", () => {
     const { view, map, fire, fitted } = aView();
     map._animatingZoom = true;
 
-    view.highlight(route, 48, 1);
+    view.highlight({ bounds: route, margin: 48, maxZoom: 1 });
     expect(fitted()).toEqual([]);
     map._animatingZoom = false;
     fire('moveend');
