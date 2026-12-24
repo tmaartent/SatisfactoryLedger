@@ -94,7 +94,8 @@ export function vehicleChoice(of: VehicleChoiceOf): VehicleChoice {
   );
   const whereItStood = (vehicle: string): WhereItStood => {
     const stood = of.shapes()?.vehicles.find(({ id }) => id === vehicle);
-    if (!area || !stood) return 'notTold';
+    if (!stood) return 'notTold';
+    if (!area) return 'atItsMarker';
     return area.holds(stood.place) ? 'inTheArea' : 'outsideTheArea';
   };
   const details = computed(() => {

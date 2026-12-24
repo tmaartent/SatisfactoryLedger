@@ -10,6 +10,7 @@ The fixes for the review of the pull request (#446) of the spec about vehicles a
 - **A selection outside the list scrolls the list once.** Opening the Vehicles tab again later no longer scrolls to the chosen vehicle (`vehicles/vehicles-tab.ts`).
 - **In an area the others fade whenever a vehicle is chosen**, also when the chosen one stood outside the area (`area/vehicle-boxes.ts`).
 - **The layer toggle and the Vehicles tab are there for vehicles alone**, in a world without vehicle paths or truck stations.
+- **On a touch screen a tapped vehicle's tooltip closes**, as no mouse leaves the marker to close it: it stayed open over the map, cut off at the edge. The details in the Vehicles tab say on the map too that the vehicle stood there when the game was saved (`vehicles/vehicle-markers.ts`, `vehicles/vehicle-path-facts.ts`). Found while looking through the pull request's screenshots.
 - **While an area is being chosen on the map**, a click on a vehicle, on a vehicle path or on a name in a path's popup does nothing.
 
 ## .NET points worth noticing
@@ -18,7 +19,7 @@ No .NET changed. Three points of Angular and TypeScript:
 
 - **A signal holds a state, not an event.** Setting `chosen` to the vehicle it already holds tells nobody, so the zoom didn't run again. A counter that goes up with every selection makes the repeat a change. In Reactor terms a signal is a `BehaviorSubject` with `distinctUntilChanged`, and what was needed is a plain event such as a Spring `ApplicationEvent`.
 - **A request that must be carried out once is cleared by whoever carries it out.** `asksToShowTheRow` is set by the selection and set back to `false` by the tab after it scrolled. The tab may not exist yet when the request is made, so an event would be missed: this is a message on a queue that the consumer acknowledges, not a listener.
-- **A union of string literals** (`'inTheArea' | 'outsideTheArea' | 'notTold'`) is TypeScript's enum for a case like this. A `Record<WhereItStood, …>` has to have an entry for every case, as a Java `switch` expression over an enum has.
+- **A union of string literals** (`'atItsMarker' | 'inTheArea' | 'outsideTheArea' | 'notTold'`) is TypeScript's enum for a case like this. A `Record<WhereItStood, …>` has to have an entry for every case, as a Java `switch` expression over an enum has.
 
 ## Design
 
@@ -46,4 +47,5 @@ None.
 - **Fading in an area when the chosen vehicle stood outside it** follows the map, where the others fade as soon as a vehicle is chosen. It leaves every box in the area faded and none outlined; the details say that the vehicle stood outside.
 - **The legend's vehicle paths and the Path design tab still need paths or stations** (or, for the tab, an answer that failed or wasn't read), since both are about paths.
 - **A click on a vehicle path while an area is being chosen doesn't outline it either**, besides opening no popup. Clicks on truck stations, rails and risk dots are as they were.
+- **The sentence in the details on the map** is "Its marker shows where it stood when the game was saved". It's there with a mouse too, beside the tooltip.
 - **The toggle keeps its name "Vehicle path layer"** in a world with vehicles only.
