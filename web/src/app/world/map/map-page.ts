@@ -84,6 +84,7 @@ import {
   mapExtent,
   mapArtTiles,
   machineStatuses,
+  placesInTheWorld,
   purityColours,
   sampleCurve,
   statusColours,
@@ -323,6 +324,7 @@ export class MapPage {
     effect(() => this.drawNodes());
     effect(() => this.drawMapArt());
     effect(() => this.holdToMapArt());
+    effect(() => this.openOnEverythingInTheWorld());
     effect(() => this.fitToHighlighted());
     effect(() => this.focusOnBuildable());
     effect(() => {
@@ -388,6 +390,7 @@ export class MapPage {
     this.drawLogisticsAndConsumers();
     this.drawNodes();
     this.drawMapArt();
+    this.openOnEverythingInTheWorld();
     this.focusOnBuildable();
   }
 
@@ -475,13 +478,10 @@ export class MapPage {
     if (!this.map) return;
 
     this.machineLayer.clearLayers();
-    const points: L.LatLngExpression[] = [];
     for (const machine of machines) {
       const status: MachineStatus = statuses.get(machine.id) ?? 'unknown';
       const inFactory = highlighted?.has(machine.id) ?? false;
       const owner = owners.get(machine.id)?.owner;
-      const point = toMapPoint(machine.position);
-      points.push(point);
       const utilisation = utilisations.get(machine.id);
       const finding = findings.get(machine.id);
       const explains = !owner && finding !== undefined && this.explainer.explainable(finding);
@@ -512,11 +512,16 @@ export class MapPage {
         });
       this.shapes.set(machine.id, shape);
     }
+  }
 
-    if (!this.fitted && points.length > 0) {
-      this.fitVisible(L.latLngBounds(points), 24);
-      this.fitted = true;
-    }
+  private openOnEverythingInTheWorld(): void {
+    const world = loaded(this.world);
+    if (!this.map || !world || this.fitted) return;
+
+    const places = placesInTheWorld(world);
+    if (places.length === 0) return;
+    this.fitVisible(L.latLngBounds(places), 24);
+    this.fitted = true;
   }
 
   private keepingItsTooltipOpen(redraw: () => void): void {

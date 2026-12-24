@@ -45,30 +45,48 @@ export function mapArtExtent(
     : null;
 }
 
+type EverythingInTheWorld = Pick<
+  WorldMapResponse,
+  | 'machines'
+  | 'providers'
+  | 'logistics'
+  | 'consumers'
+  | 'conveyors'
+  | 'rails'
+  | 'vehiclePaths'
+  | 'truckStations'
+  | 'vehicles'
+>;
+
+export function placesInTheWorld(world: EverythingInTheWorld): [number, number][] {
+  const inCentimetres = [
+    ...[...world.machines, ...world.providers, ...world.logistics, ...world.consumers].map(
+      (building) => building.position,
+    ),
+    ...world.conveyors.flatMap(({ curve }) => curve.map((point) => point.location)),
+  ];
+  const inMetres = [
+    ...[...world.rails.tracks, ...world.vehiclePaths].flatMap(({ curve }) =>
+      curve.map((point) => point.location),
+    ),
+    ...world.rails.stations
+      .flatMap((station) => [station, ...station.platforms])
+      .flatMap(({ from, to }) => [from, to]),
+    ...[...world.truckStations, ...world.vehicles].map(({ place }) => place),
+  ];
+  return [...inCentimetres.map(toMapPoint), ...inMetres.map(fromMetres)];
+}
+
 export const MapMargin = 50;
 
 export function mapExtent(
   art: { x0: number; y0: number; x1: number; y1: number } | null | undefined,
-  world:
-    | Pick<WorldMapResponse, 'machines' | 'providers' | 'logistics' | 'consumers' | 'conveyors'>
-    | null
-    | undefined,
+  world: EverythingInTheWorld | null | undefined,
 ): [[number, number], [number, number]] | null {
   const extent = mapArtExtent(art);
   if (!extent) return null;
 
-  const points = [
-    ...[
-      ...(world?.machines ?? []),
-      ...(world?.providers ?? []),
-      ...(world?.logistics ?? []),
-      ...(world?.consumers ?? []),
-    ].map((b) => toMapPoint(b.position)),
-    ...(world?.conveyors ?? []).flatMap((conveyor) =>
-      conveyor.curve.map((point) => toMapPoint(point.location)),
-    ),
-  ];
-  const furthest = points.reduce(
+  const furthest = (world ? placesInTheWorld(world) : []).reduce(
     (far, [lat, lng]) => ({
       south: Math.min(far.south, lat),
       west: Math.min(far.west, lng),

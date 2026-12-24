@@ -1,0 +1,183 @@
+import { Page } from '@playwright/test';
+
+import { factory, pipes, rails, snapshot, trucks } from './api';
+import recorded from './fixtures/api.json' with { type: 'json' };
+import { mapStoppedMoving } from './map';
+import { evidence, expect, test, whole } from './test';
+
+interface Point {
+  x: number;
+  y: number;
+}
+
+interface Building {
+  id: string;
+  position: Point;
+}
+
+interface Curved {
+  curve: { location: Point }[];
+}
+
+interface RecordedWorld {
+  machines: Building[];
+  providers: Building[];
+  logistics: Building[];
+  consumers: Building[];
+  conveyors: Curved[];
+  rails: {
+    tracks: Curved[];
+    signals: unknown[];
+    bufferStops: unknown[];
+    stations: { from: Point; to: Point; platforms: { from: Point; to: Point }[] }[];
+  };
+  vehiclePaths: Curved[];
+  truckStations: { place: Point }[];
+  vehicles: { place: Point }[];
+}
+
+interface RecordedFactory {
+  factoryId: string;
+  machines: { id: string }[];
+}
+
+const answers: Record<string, { body: unknown }> = recorded.answers;
+
+const answerOf = <T>(world: string, path: string): T =>
+  JSON.parse(JSON.stringify(answers[`GET /api/v1/world/snapshots/${world}/${path}`].body));
+
+const mapOf = (world: string) => `/snapshots/${world}/map`;
+
+const inMetres = ({ position }: Building): Point => ({
+  x: position.x / 100,
+  y: position.y / 100,
+});
+
+const everythingIn = (world: RecordedWorld): Point[] => [
+  ...[world.machines, world.providers, world.logistics, world.consumers].flat().map(inMetres),
+  ...world.conveyors
+    .flatMap(({ curve }) => curve)
+    .map(({ location }) => ({ x: location.x / 100, y: location.y / 100 })),
+  ...[...world.rails.tracks, ...world.vehiclePaths].flatMap(({ curve }) =>
+    curve.map(({ location }) => location),
+  ),
+  ...world.rails.stations.flatMap((station) =>
+    [station, ...station.platforms].flatMap(({ from, to }) => [from, to]),
+  ),
+  ...[...world.truckStations, ...world.vehicles].map(({ place }) => place),
+];
+
+function boxAround(points: Point[]) {
+  const [xs, ys] = [points.map(({ x }) => x), points.map(({ y }) => y)];
+  const [left, right] = [Math.min(...xs), Math.max(...xs)];
+  const [top, bottom] = [Math.min(...ys), Math.max(...ys)];
+  return { left, right, top, bottom, x: (left + right) / 2, y: (top + bottom) / 2 };
+}
+
+async function placeUnder(page: Page, x: number, y: number): Promise<Point> {
+  await page.mouse.move(x, y);
+  const readout = page.locator('.pointer');
+  await expect(readout).toHaveText(/^−?\d+, −?\d+ m$/);
+  const [east, south] = (await readout.textContent())!.replaceAll('−', '-').split(',');
+  return { x: parseInt(east), y: parseInt(south) };
+}
+
+async function openingView(page: Page) {
+  await whole(page);
+  await mapStoppedMoving(page);
+  const map = (await page.locator('.leaflet-container').boundingBox())!;
+  const [near, far] = [
+    { x: map.x + map.width * 0.2, y: map.y + map.height * 0.2 },
+    { x: map.x + map.width * 0.8, y: map.y + map.height * 0.6 },
+  ];
+  const from = await placeUnder(page, near.x, near.y);
+  await page.mouse.move(near.x + 1, near.y + 1);
+  await expect(async () => {
+    const to = await placeUnder(page, far.x, far.y);
+    expect(to.x).toBeGreaterThan(from.x);
+    expect(to.y).toBeGreaterThan(from.y);
+  }).toPass();
+  const to = await placeUnder(page, far.x, far.y);
+  const pixelsPerMetre = (far.x - near.x) / (to.x - from.x);
+  const middle = {
+    x: from.x + (map.x + map.width / 2 - near.x) / pixelsPerMetre,
+    y: from.y + (map.y + map.height / 2 - near.y) / pixelsPerMetre,
+  };
+  return { map, middle, pixelsPerMetre };
+}
+
+const FillsMoreThanAZoomStepLess = 0.8;
+
+const FitMargin = 24;
+
+const RoundedPixels = 6;
+
+async function expectFittedTo(page: Page, points: Point[]): Promise<void> {
+  const { map, middle, pixelsPerMetre } = await openingView(page);
+  const shown = boxAround(points);
+  const [width, height] = [shown.right - shown.left, shown.bottom - shown.top].map(
+    (metres) => metres * pixelsPerMetre,
+  );
+  expect(Math.abs(shown.x - middle.x) * pixelsPerMetre).toBeLessThan(RoundedPixels);
+  expect(Math.abs(shown.y - middle.y) * pixelsPerMetre).toBeLessThan(RoundedPixels);
+  expect(width).toBeLessThan(map.width);
+  expect(height).toBeLessThan(map.height);
+  expect(
+    Math.max(width / (map.width - 2 * FitMargin), height / (map.height - 2 * FitMargin)),
+  ).toBeGreaterThan(FillsMoreThanAZoomStepLess);
+}
+
+const WholeWorldPixelsPerMetre = 1 / 8;
+
+const LinkedPixelsPerMetre = 2;
+
+test('the map opens fitted to everything the snapshot places, also with only rails or without machines, on the whole world when it places nothing, and on the building or factory a link names', async ({
+  page,
+}) => {
+  for (const world of [rails, trucks, pipes, snapshot]) {
+    await page.goto(mapOf(world));
+    await expectFittedTo(page, everythingIn(answerOf<RecordedWorld>(world, 'map')));
+  }
+  await page.mouse.move(0, 0);
+  await evidence(page, 'world-opens-on-everything', page.locator('.map'));
+
+  const world = answerOf<RecordedWorld>(snapshot, 'map');
+  const expectLinkedTo = async (link: string, machines: Building[]) => {
+    await page.goto(`${mapOf(snapshot)}?${link}`);
+    const { middle, pixelsPerMetre } = await openingView(page);
+    const linked = boxAround(machines.map(inMetres));
+    expect(pixelsPerMetre).toBeCloseTo(LinkedPixelsPerMetre, 1);
+    expect(Math.abs(linked.x - middle.x) * pixelsPerMetre).toBeLessThan(RoundedPixels);
+    expect(Math.abs(linked.y - middle.y) * pixelsPerMetre).toBeLessThan(RoundedPixels);
+  };
+  await expectLinkedTo(`focus=${world.machines[0].id}`, [world.machines[0]]);
+  const ofTheFactory = answerOf<RecordedFactory[]>(snapshot, 'factories')
+    .find(({ factoryId }) => factoryId === factory)!
+    .machines.map(({ id }) => id);
+  await expectLinkedTo(
+    `factory=${factory}`,
+    world.machines.filter(({ id }) => ofTheFactory.includes(id)),
+  );
+
+  await page.route(`**/api/v1/world/snapshots/${snapshot}/map`, (route) =>
+    route.fulfill({
+      json: {
+        ...world,
+        machines: [],
+        providers: [],
+        logistics: [],
+        consumers: [],
+        conveyors: [],
+        rails: { tracks: [], signals: [], stations: [], bufferStops: [] },
+        vehiclePaths: [],
+        truckStations: [],
+        vehicles: [],
+      },
+    }),
+  );
+  await page.goto(mapOf(snapshot));
+  const { middle, pixelsPerMetre } = await openingView(page);
+  expect(pixelsPerMetre).toBeCloseTo(WholeWorldPixelsPerMetre, 2);
+  expect(Math.abs(middle.x) * pixelsPerMetre).toBeLessThan(RoundedPixels);
+  expect(Math.abs(middle.y) * pixelsPerMetre).toBeLessThan(RoundedPixels);
+});

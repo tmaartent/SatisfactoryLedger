@@ -75,6 +75,11 @@ const worldWithRubbersMachine = {
   consumers: [],
   conveyors: [],
   footprints: [],
+  rails: { tracks: [], signals: [], stations: [], bufferStops: [] },
+  vehiclePaths: [],
+  truckStations: [],
+  vehicles: [],
+  holdsSavedPlaces: true,
 };
 
 const rubber = {

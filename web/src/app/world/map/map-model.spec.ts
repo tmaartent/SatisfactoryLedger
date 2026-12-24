@@ -9,6 +9,7 @@ import {
   buildingsShown,
   iconTag,
   nodeTakers,
+  placesInTheWorld,
   nodeMarkerHtml,
   nodeMarkerSize,
   contentEntries,
@@ -124,6 +125,147 @@ describe('map model', () => {
     location: { x, y, z: 0 },
     arriveTangent: { x: arrive[0], y: arrive[1], z: 0 },
     leaveTangent: { x: leave[0], y: leave[1], z: 0 },
+  });
+
+  describe('where everything in the world stands (#329)', () => {
+    const at = (x: number, y: number) => ({ x, y, z: 0 });
+    const empty: WorldMapResponse = {
+      machines: [],
+      providers: [],
+      logistics: [],
+      consumers: [],
+      conveyors: [],
+      footprints: [],
+      rails: { tracks: [], signals: [], stations: [], bufferStops: [] },
+      vehiclePaths: [],
+      truckStations: [],
+      vehicles: [],
+      holdsSavedPlaces: true,
+    };
+    const building = { id: 'b', className: 'Build_B_C', yaw: 0 };
+    const other = { ...building, contents: null, isGenerator: false };
+
+    it('is nowhere in a world with nothing in it', () => {
+      expect(placesInTheWorld(empty)).toEqual([]);
+    });
+
+    it('counts the machines and all other buildings, saved in centimetres', () => {
+      const world: WorldMapResponse = {
+        ...empty,
+        machines: [
+          {
+            ...building,
+            recipe: null,
+            inputContents: null,
+            outputContents: null,
+            position: at(100, 200),
+          },
+        ],
+        providers: [
+          { ...building, node: null, resource: null, purity: null, position: at(300, 400) },
+        ],
+        logistics: [{ ...other, position: at(500, 600) }],
+        consumers: [{ ...other, position: at(700, 800) }],
+      };
+
+      expect(placesInTheWorld(world)).toEqual([
+        [-2, 1],
+        [-4, 3],
+        [-6, 5],
+        [-8, 7],
+      ]);
+    });
+
+    it('counts where a conveyor runs, not the tangents of its curve', () => {
+      const curve = [point(100, 200, [9000, 0], [9000, 0]), point(300, 400, [0, 9000], [0, 9000])];
+      const conveyor = {
+        id: 'c',
+        className: 'Build_ConveyorBeltMk1_C',
+        kind: 'belt' as const,
+        contents: null,
+        looseEnds: 0,
+        curve,
+      };
+
+      expect(placesInTheWorld({ ...empty, conveyors: [conveyor] })).toEqual([
+        [-2, 1],
+        [-4, 3],
+      ]);
+    });
+
+    it('counts the tracks and the train stations with their platforms, in metres', () => {
+      const curve = [point(1, 2, [900, 0], [900, 0]), point(3, 4, [900, 0], [900, 0])];
+      const platform = {
+        id: 'p',
+        building: null,
+        kind: 'freight' as const,
+        turnedRound: false,
+        from: at(9, 10),
+        to: at(11, 12),
+      };
+      const station = {
+        id: 's',
+        building: null,
+        name: 'Hamburg',
+        from: at(5, 6),
+        to: at(7, 8),
+        platforms: [platform],
+      };
+      const track = { id: 't', curve, lengthMetres: 3, railNetwork: 0, unused: false };
+      const rails = { ...empty.rails, tracks: [track], stations: [station] };
+
+      expect(placesInTheWorld({ ...empty, rails })).toEqual([
+        [-2, 1],
+        [-4, 3],
+        [-6, 5],
+        [-8, 7],
+        [-10, 9],
+        [-12, 11],
+      ]);
+    });
+
+    it('counts the vehicle paths, truck stations and vehicles, in metres', () => {
+      const world: WorldMapResponse = {
+        ...empty,
+        vehiclePaths: [
+          {
+            id: 'path',
+            condition: 'connected',
+            curve: [point(1, 2, [900, 0], [900, 0])],
+            legacy: false,
+            type: 'universal',
+            unused: false,
+            vehiclePathNetwork: 0,
+            verdicts: [],
+          },
+        ],
+        truckStations: [
+          {
+            id: 'station',
+            name: 'IO IN',
+            cargo: [],
+            fluid: false,
+            fuel: null,
+            fuelInSlot: null,
+            fuelPerMinute: null,
+            holds: null,
+            place: at(3, 4),
+            refuelling: 'noVehicleRefuels',
+            unloads: false,
+            unused: false,
+            vehiclePathNetwork: 0,
+            vehicles: [],
+          },
+        ],
+        vehicles: [{ id: 'truck', type: 'truck', place: at(5, 6), yaw: 0 }],
+      };
+
+      expect(placesInTheWorld(world)).toEqual([
+        [-2, 1],
+        [-4, 3],
+        [-6, 5],
+      ]);
+    });
   });
 
   it('draws a straight belt as a line between its two ends', () => {
@@ -577,6 +719,18 @@ describe('map model', () => {
         ).toEqual([
           [-40 - MapMargin, -10],
           [5, 10],
+        ]);
+      });
+
+      it('reaches as far as the rails and vehicle paths too, so the map can open on them', () => {
+        const world = off([]);
+        const curve = [point(0, 40, [0, 0], [0, 0])];
+        world.rails.tracks = [{ id: 't', curve, lengthMetres: 1, railNetwork: 0, unused: false }];
+        world.vehicles = [{ id: 'truck', type: 'truck', place: { x: 30, y: 0, z: 0 }, yaw: 0 }];
+
+        expect(mapExtent(art, world)).toEqual([
+          [-40 - MapMargin, -10],
+          [5, 30 + MapMargin],
         ]);
       });
 
