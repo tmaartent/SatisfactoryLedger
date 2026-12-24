@@ -13,7 +13,7 @@ import { MapRails } from '../../api/models/map-rails';
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
 import { RailsResponse } from '../../api/models/rails-response';
 import { loaded } from '../../shared/loaded';
-import { FitVisible } from '../route-on-the-map';
+import { MapView } from '../map/map-view';
 import { railAnalysis } from './rail-analysis';
 import { RailLayer } from './rail-layer';
 import { RailRiskChoice, railRiskChoice } from './rail-risk-choice';
@@ -37,7 +37,7 @@ export function railsOnTheMap(
   params: () => { id: string } | undefined,
   shapes: () => MapRails | undefined,
   openTab: () => string | undefined,
-  fitVisible: FitVisible,
+  view: Pick<MapView, 'highlight'>,
 ): RailsOnTheMap {
   const layer = new RailLayer();
   const analysis = railAnalysis(params);
@@ -64,12 +64,12 @@ export function railsOnTheMap(
       untracked(() => loaded(answer)),
       choice.chosen(),
     );
-    if (bounds) fitVisible(bounds, 48, 1);
+    if (bounds) view.highlight(bounds, 48, 1);
   };
   const highlight = () => {
     const risk = choice.lit()?.place ?? null;
     const bounds = layer.highlight(shapes(), risk);
-    if (bounds) fitVisible(bounds, 48, risk?.standing ? CarsApartZoom : 1);
+    if (bounds) view.highlight(bounds, 48, risk?.standing ? CarsApartZoom : 1);
   };
   effect(draw);
   effect(highlight);

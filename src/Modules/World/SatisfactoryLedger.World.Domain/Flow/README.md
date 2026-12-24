@@ -77,7 +77,7 @@ Why **offered** next to **flow**? Back-pressure lowers the flow on *both* sides 
 
 ### 2b. Solids and fluids
 
-A connection carries what both its ends allow: a belt only solids, a pipe only fluids. A machine, a sink or a station allows anything, so its line decides (`Both` in the solver). That matters in four places:
+A connection carries what both its ends allow: a belt only solids, a pipe only fluids. A machine, a sink or a station allows anything, so its line decides (`Carries.Anything`; `FlowNetwork` works out what each connection carries). That matters in four places:
 - **`Send` divides solids and fluids separately.** Each form goes over the outputs that carry it. A refinery's plastic goes on its belt and its residue in its pipe.
 - **`OutputRoom` takes the tighter form.** A refinery whose residue has no pipe to leave by can't run: *output blocked* on the residue.
 - **`AcceptForMachine`** only expects the items its line can bring.
@@ -93,8 +93,8 @@ A drone port or truck station burns fuel, but the save doesn't say how much (ste
 
 Rocket fuel split between a generator burning 40 and a drone port: the generator gets its 40, the port the 20 left. With accept ∞ for the port, they'd get 30 each.
 
-**What a truck station's belts could bring** (BR-A30) is a different question: not what the station gets, but what it would get if it took everything. Once the sweeps have settled, `WhatBeltsCouldBring` runs one more forward pass and reads what is *offered* on the station's fuel belt (`FuelBelt`):
-- **An unknown source** also offers the fuels a station down its line burns, with all its belts have left (`FuelsFrom`, `RoomForFuel`).
+**What a truck station's belts could bring** (BR-A30) is a different question: not what the station gets, but what it would get if it took everything. `FuelBelts`, beside the solver, works it out once the sweeps have settled: it finds the fuel stops, has the solver run one more forward pass (`OfferedInTurn`) and reads what is *offered* on each station's fuel belt (`FuelBelt`):
+- **An unknown source** also offers the fuels a station down its line burns, with all its belts have left (`FuelBelts.FuelsFrom` hands them to the pass, the solver's `RoomForFuel` offers them).
 - **A splitter** offers each output its **turn** (`EvenTurn`, with `Offering.TheTurnOfEach`): what it would get if it alone took everything. A normal pass offers what the others leave, which is nothing beside a sink that takes all.
 - The settled flow is copied first, so no other finding sees this pass.
 
@@ -300,22 +300,22 @@ All findings are read from the settled state, in `FlowResult`:
 
 ## 8. Where to look in the code
 
-| Concept | `SteadyState.Solver` method |
+| Concept | Where (`Solver` unless named) |
 |---|---|
 | Splitting into parts, merging the results | `Of`, `PartsOf` |
 | Sweeps until settled | `Run` |
 | Backward pass, per kind of node | `Backward` |
 | What a machine can take | `AcceptForMachine`, `OutputRoom`, `ScarcestOtherThan` |
-| Solids and fluids | `CanCarry`, `CarriesOf`, `Both`, `OfForm` |
+| Solids and fluids | `FlowNetwork.CanCarry`, `FlowNetwork.CarriesOf`, `OfForm` |
 | Inputs sharing what a node passes on | `ShareInputs`, `Share` |
 | Spare: fuel for stations | `TakeEverything`, `Room`, `Left`, `SpareDownstream` |
-| What a truck station's belts could bring | `WhatBeltsCouldBring`, `WhyUnreliable`, `FuelStops`, `FuelsFrom`, `Offering`, `EvenTurn` |
+| What a truck station's belts could bring | `FuelBelts` (`WhatTheyCouldBring`, `WhyUnreliable`, `FuelStops`, `FuelsFrom`); in the solver `OfferedInTurn`, `Offering`, `EvenTurn` |
 | Forward pass, per kind of node | `Forward` |
 | A machine's utilisation and cause | `Run(int, FlowMachine, Offering)`, `Scarcest` |
 | Dividing over outputs, flow and offered | `Send`, `Waterfill` |
 | Smart splitters | `SendSorted`, `RulesAt` |
 | Damping a part that flip-flops | `Damp`, `DampAfter` |
-| What an unknown source supplies | `SendAsked`, `AskedItems`, `CanCarryAtMost` |
+| What an unknown source supplies | `SendAsked`, `AskedItems`, `CanCarryAtMost`, `FlowUnknownSource.Supplies` |
 | The findings | `Bottlenecks`, `Saturated`, `Unused`, `Unknown` |
 | The order of the passes | `ForwardOrder` |
 | Buildable to node | `WorldFlow.NodeOf`, `WorldFlow.Container` |

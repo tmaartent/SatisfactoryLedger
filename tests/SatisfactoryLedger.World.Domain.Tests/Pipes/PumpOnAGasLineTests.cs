@@ -1,4 +1,5 @@
 using SatisfactoryLedger.World.Domain.Pipes;
+using SatisfactoryLedger.World.Domain.Risks;
 
 namespace SatisfactoryLedger.World.Domain.Tests.Pipes;
 
@@ -11,7 +12,7 @@ public class PumpOnAGasLineTests
         .Output("extractor", "from the extractor", at: 0)
         .Input("refinery", "to the refinery", at: 0);
 
-    private static List<DesignRisk> OnAGasLine(DesignRiskReport report) =>
+    private static List<DesignRisk> OnAGasLine(RiskReport<DesignRiskKind, DesignRisk> report) =>
         [.. report.Risks.Where(risk => risk.Kind == DesignRiskKind.PumpOnAGasLine)];
 
     [Fact]
@@ -23,7 +24,7 @@ public class PumpOnAGasLineTests
     [Fact]
     public void An_unpowered_pump_on_a_gas_line_is_reported_and_is_no_pump_without_power()
     {
-        DesignRiskReport report = Line(gas: true, powered: false).Risks();
+        RiskReport<DesignRiskKind, DesignRisk> report = Line(gas: true, powered: false).Risks();
 
         Assert.Single(OnAGasLine(report));
         Assert.DoesNotContain(report.Risks, risk => risk.Kind == DesignRiskKind.PumpWithoutPower);
@@ -50,9 +51,9 @@ public class PumpOnAGasLineTests
     [Fact]
     public void Without_the_gas_facts_the_kind_is_not_checked()
     {
-        DesignRiskReport report = Line(gas: true).Without(KnownPipeFacts.Gases).Risks();
+        RiskReport<DesignRiskKind, DesignRisk> report = Line(gas: true).Without(KnownPipeFacts.Gases).Risks();
 
         Assert.Empty(OnAGasLine(report));
-        Assert.Equal(KnownPipeFacts.Gases, report.Unchecked[DesignRiskKind.PumpOnAGasLine]);
+        Assert.Equal(DesignRiskKinds.NotCheckedBecause(KnownPipeFacts.Gases), report.KindOf(DesignRiskKind.PumpOnAGasLine).NotCheckedBecause);
     }
 }

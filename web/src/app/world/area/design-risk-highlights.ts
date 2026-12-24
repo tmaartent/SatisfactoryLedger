@@ -25,7 +25,7 @@ export interface RiskPieces {
 }
 
 export function designRiskHighlights(
-  parts: DesignRiskResponse[],
+  parts: readonly DesignRiskResponse[],
   focused: DesignRiskResponse | null,
   { conveyors, buildings, footprints, at }: RiskPieces,
 ): DesignRiskHighlight[] {
