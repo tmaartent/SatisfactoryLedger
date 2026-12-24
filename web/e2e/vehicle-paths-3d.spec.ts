@@ -345,6 +345,7 @@ test.describe('the vehicle paths in the 3D view of an area', () => {
     await expect(seeIn3d).toHaveCount(0);
     await tab.locator('ol.risks button.place').click();
     await expect(seeIn3d).toBeVisible();
+    await expect(chosen.getByRole('link', { name: 'See in 3D' })).toBeVisible();
     await seeIn3d.scrollIntoViewIfNeeded();
     await evidence(page, 'vehicle-risk-see-in-3d', seeIn3d, tab.locator('ol.risks'));
     await seeIn3d.click();
@@ -363,6 +364,7 @@ test.describe('the vehicle paths in the 3D view of an area', () => {
       await expect(chosen.getByRole('list', { name: 'Vehicles it concerns' })).toContainText(
         'B1 WRONG LOOP 2',
       );
+      await expect(seeIn3d).toHaveCount(0);
     };
     await expectChosenAndLit();
     if (phone(page)) await expectInTheMiddleOfTheSeenPart(page, litPickedRisk);

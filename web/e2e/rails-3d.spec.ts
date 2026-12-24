@@ -137,6 +137,7 @@ test.describe('the rails in the 3D view of an area (ADR-0024)', () => {
     await expect(chosen).toContainText('Can lock or collide');
     await expect(chosen).toContainText('Junction guarded by block signals');
     await expect(chosen).toContainText('Block at 3,047, -1,576');
+    await expect(railDesign.getByRole('link', { name: 'See in 3D' })).toHaveCount(0);
     if (viewUncovered) await expect.poll(() => litPixels(page, litPickedRisk)).toBeGreaterThan(300);
     await chosen.scrollIntoViewIfNeeded();
     await evidence(page, 'rail-design-risk-in-3d', page.locator('.stage'), chosen);
@@ -181,6 +182,7 @@ test.describe('the rails in the 3D view of an area (ADR-0024)', () => {
     await expect(chosenTrainRisk.getByRole('list', { name: 'Its trains' })).toHaveText(
       'T1 Wrong 1',
     );
+    await expect(trains.getByRole('link', { name: 'See in 3D' })).toHaveCount(0);
     if (viewUncovered) {
       await expect.poll(() => litPixels(page, litT1Wrong1)).toBeGreaterThan(100);
       expect(await litPixels(page, litLocomotive)).toBeGreaterThan(20);
