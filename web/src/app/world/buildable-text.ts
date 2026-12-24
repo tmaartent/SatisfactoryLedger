@@ -99,6 +99,7 @@ export function buildableText(facts: BuildableFacts, names: BuildableNames): Bui
   ]);
   const refuelled = refuellingFindings(facts.analysis);
   const truckStations = byId(facts.truckStations);
+  const truckStationFindings = byId(facts.analysis?.truckStations ?? []);
   const owners = machineOwners(facts.factories);
   return {
     building: (building) => {
@@ -129,7 +130,7 @@ export function buildableText(facts: BuildableFacts, names: BuildableNames): Bui
         station: station
           ? [
               ...(station.name ? [station.name] : []),
-              ...truckStationLines(station, itemName, refuels),
+              ...truckStationLines(station, itemName, truckStationFindings.get(id)),
             ]
           : [],
         inTheModel: station ? null : inTheModelSays(refuels),

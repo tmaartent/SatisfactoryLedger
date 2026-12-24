@@ -3,7 +3,8 @@ import { MapVehiclePath } from '../../api/models/map-vehicle-path';
 import { PathVerdictResponse } from '../../api/models/path-verdict-response';
 import { VehiclePathType } from '../../api/models/vehicle-path-type';
 import { VehicleType } from '../../api/models/vehicle-type';
-import { describeContents } from '../map/map-model';
+import { TruckStationFinding } from '../../api/models/truck-station-finding';
+import { describeContents, describeRefuelling } from '../map/map-model';
 import { TooltipText } from '../marks-on-the-map';
 
 export interface VehiclePathFacts {
@@ -106,10 +107,18 @@ function fuelInSlotText(fuels: string[], itemName: (item: string) => string): st
     : 'No fuel in its slot';
 }
 
+export function stationFuel(
+  station: MapTruckStation,
+  finding: TruckStationFinding | undefined,
+  itemName: (item: string) => string,
+): string {
+  return finding ? describeRefuelling(finding, itemName) : fuelText(station, itemName);
+}
+
 export function truckStationLines(
   station: MapTruckStation,
   itemName: (item: string) => string,
-  burns = fuelText(station, itemName),
+  finding?: TruckStationFinding,
 ): string[] {
   const vehicles = station.vehicles.map(
     (vehicle) => vehicle.name || vehicleTypeNames[vehicle.type],
@@ -122,7 +131,7 @@ export function truckStationLines(
         ]
       : []),
     ...(station.fuelInSlot ? [fuelInSlotText(station.fuelInSlot, itemName)] : []),
-    burns,
+    stationFuel(station, finding, itemName),
     vehicles.length > 0
       ? `Vehicles that stop here: ${vehicles.join(', ')}`
       : 'No vehicle that drives by itself stops here',
@@ -132,10 +141,11 @@ export function truckStationLines(
 export function truckStationText(
   station: MapTruckStation,
   itemName: (item: string) => string,
+  finding?: TruckStationFinding,
 ): TooltipText {
   return {
     title: truckStationName(station),
     status: null,
-    lines: truckStationLines(station, itemName),
+    lines: truckStationLines(station, itemName, finding),
   };
 }

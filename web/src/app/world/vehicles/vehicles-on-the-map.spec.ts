@@ -9,6 +9,7 @@ import { getVehicles } from '../../api/fn/world/get-vehicles';
 import { MapTruckStation } from '../../api/models/map-truck-station';
 import { MapVehicle } from '../../api/models/map-vehicle';
 import { MapVehiclePath } from '../../api/models/map-vehicle-path';
+import { TruckStationFinding } from '../../api/models/truck-station-finding';
 import { VehiclePathDesignRiskResponse } from '../../api/models/vehicle-path-design-risk-response';
 import { VehiclePathDesignRisksResponse } from '../../api/models/vehicle-path-design-risks-response';
 import { VehicleResponse } from '../../api/models/vehicle-response';
@@ -190,12 +191,14 @@ function onAMap(
   const shapes = signal({ vehiclePaths: paths, truckStations: stations, ...savedPlaces });
   const openTab = signal('path-design');
   const choosingAnArea = signal(false);
+  const stationFindings = signal<TruckStationFinding[] | undefined>(undefined);
   const onTheMap = TestBed.runInInjectionContext(() =>
     vehiclesOnTheMap(
       () => ({ id: 's1' }),
       shapes,
       openTab,
       (item) => (item === 'Desc_Coal_C' ? 'Coal' : item),
+      stationFindings,
       { highlight: highlighted },
       () => openTab.set('vehicles'),
       choosingAnArea,
@@ -208,7 +211,17 @@ function onAMap(
   const drawn = (selector: string) =>
     element.querySelectorAll(`.leaflet-vehicle-paths-pane ${selector}`);
   const settled = () => TestBed.inject(ApplicationRef).whenStable();
-  return { onTheMap, map, element, drawn, shapes, openTab, choosingAnArea, settled };
+  return {
+    onTheMap,
+    map,
+    element,
+    drawn,
+    shapes,
+    openTab,
+    choosingAnArea,
+    stationFindings,
+    settled,
+  };
 }
 
 const click = (element: Element) =>
@@ -423,6 +436,51 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
       'No vehicle refuels here',
       'No vehicle that drives by itself stops here',
     ]);
+  });
+
+  it('tells in a truck stations tooltip what its vehicles burn in the model, once the analysis is worked out', () => {
+    const { map, drawn, stationFindings } = onAMap();
+
+    stationFindings.set([
+      {
+        id: 'Ore in',
+        className: 'Build_TruckStation_C',
+        fuel: 'Desc_Coal_C',
+        approximate: false,
+        burns: 0.0451,
+        supplied: 0.04,
+        noVehicleRefuels: false,
+        position: null,
+      },
+    ]);
+    TestBed.tick();
+
+    const tooltip = tooltipOver(map, drawn('.truck-station.refuels')[0]);
+    expect(tooltip).toContain('Vehicles burn Coal 0.0451/min · gets 0.04');
+    expect(tooltip).not.toContain('Hands out 0.0451 Coal a minute');
+  });
+
+  it("keeps a truck station's open tooltip open, once, with what the analysis says when it arrives", () => {
+    const { map, drawn, stationFindings } = onAMap();
+    tooltipOver(map, drawn('.truck-station.refuels')[0]);
+
+    stationFindings.set([
+      {
+        id: 'Ore in',
+        className: 'Build_TruckStation_C',
+        fuel: 'Desc_Coal_C',
+        approximate: false,
+        burns: 0.0451,
+        supplied: 0.04,
+        noVehicleRefuels: false,
+        position: null,
+      },
+    ]);
+    TestBed.tick();
+
+    const open = [...map.getContainer().querySelectorAll('.leaflet-tooltip')];
+    expect(open).toHaveLength(1);
+    expect(open[0].innerHTML).toContain('Vehicles burn Coal 0.0451/min · gets 0.04');
   });
 
   it('names the fuel in a truck stations slot when how much it hands out is not known', () => {
