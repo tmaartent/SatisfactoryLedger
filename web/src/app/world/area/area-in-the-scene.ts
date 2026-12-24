@@ -22,7 +22,7 @@ import {
   UnconnectedToFactoryOpacity,
 } from './area-model';
 import { boxGeometry, tubeGeometry } from './box-geometry';
-import { MachineOwner } from './factory-outlines';
+import { MachineOwner, machineOwners, TracedFactory } from './factory-outlines';
 import { handoverPoint } from './factory-preview';
 import { pointsToFrame } from './framing';
 import { mergedPieceHit, mergedPieces } from './merged-pieces';
@@ -69,14 +69,24 @@ export interface AreaInTheScene {
   dispose(): void;
 }
 
+interface Finding {
+  readonly id: string;
+  readonly limit: MachineStatus;
+}
+
+export interface AnalysisOfTheArea {
+  readonly machines: readonly Finding[];
+  readonly generators: readonly Finding[];
+  readonly bottlenecks: readonly { readonly id: string }[];
+}
+
 export interface AreaView {
   world: () => WorldMapResponse | undefined;
   area: () => Area;
   buildings: () => AreaBuilding[];
-  findings: () => ReadonlyMap<string, { limit: MachineStatus }>;
-  owners: () => ReadonlyMap<string, MachineOwner>;
+  analysis: () => AnalysisOfTheArea | undefined;
+  factories: () => readonly TracedFactory[] | undefined;
   connected: () => ReadonlySet<string> | null;
-  bottlenecks: () => ReadonlySet<string>;
   defining: () => boolean;
   chosen: () => ReadonlySet<string>;
   preview: () => FactoryPreview | undefined;
@@ -97,6 +107,15 @@ export function areaInTheScene(view: AreaView): AreaInTheScene {
   const selectedConveyor = signal<MapConveyor | null>(null);
   const glowing = computed(() => (view.defining() ? null : (selected()?.id ?? null)));
   let stage: Pick<Stage, 'scene' | 'onScreen'> | undefined;
+  const findings = computed(() => {
+    const analysis = view.analysis();
+    const all = [...(analysis?.machines ?? []), ...(analysis?.generators ?? [])];
+    return new Map(all.map((finding) => [finding.id, finding]));
+  });
+  const owners = computed(() => machineOwners(view.factories() ?? []));
+  const bottlenecks = computed(
+    () => new Set((view.analysis()?.bottlenecks ?? []).map((bottleneck) => bottleneck.id)),
+  );
 
   const draw = () => {
     const world = view.world();
@@ -104,9 +123,9 @@ export function areaInTheScene(view: AreaView): AreaInTheScene {
     const connected = view.connected();
     const faded = (id: string) => connected !== null && !connected.has(id);
     const looks = {
-      findings: view.findings(),
-      owners: view.owners(),
-      bottlenecks: view.bottlenecks(),
+      findings: findings(),
+      owners: owners(),
+      bottlenecks: bottlenecks(),
       faded,
     };
     const buildings = view.buildings();

@@ -5,9 +5,10 @@ import * as THREE from 'three';
 import { FactoryPreview } from '../../api/models/factory-preview';
 import { MapConveyor } from '../../api/models/map-conveyor';
 import { WorldMapResponse } from '../../api/models/world-map-response';
-import { MachineStatus, statusColours } from '../map/map-model';
-import { AreaBuilding, areaInTheScene } from './area-in-the-scene';
+import { conveyorColours, statusColours } from '../map/map-model';
+import { AnalysisOfTheArea, AreaBuilding, areaInTheScene } from './area-in-the-scene';
 import { Area, UnconnectedToFactoryOpacity } from './area-model';
+import { outlineColours, TracedFactory } from './factory-outlines';
 
 const smelter: AreaBuilding = {
   id: 'smelter',
@@ -62,6 +63,12 @@ const anArea: Area = { x0: -5000, y0: -5000, x1: 5000, y1: 5000 };
 
 function inTheScene(buildings = [smelter, constructor, container]) {
   const loadedWorld = signal<WorldMapResponse | undefined>(undefined);
+  const analysis = signal<AnalysisOfTheArea | undefined>({
+    machines: [{ id: 'smelter', limit: 'starved' }],
+    generators: [],
+    bottlenecks: [],
+  });
+  const factories = signal<readonly TracedFactory[] | undefined>(undefined);
   const connected = signal<ReadonlySet<string> | null>(null);
   const defining = signal(false);
   const besideBuildingsAndBelts = vi.fn<() => THREE.Box3[]>(() => []);
@@ -73,11 +80,9 @@ function inTheScene(buildings = [smelter, constructor, container]) {
       world: loadedWorld,
       area: () => anArea,
       buildings: () => buildings,
-      findings: () =>
-        new Map<string, { limit: MachineStatus }>([['smelter', { limit: 'starved' }]]),
-      owners: () => new Map(),
+      analysis,
+      factories,
       connected,
-      bottlenecks: () => new Set(),
       defining,
       chosen,
       preview,
@@ -106,6 +111,8 @@ function inTheScene(buildings = [smelter, constructor, container]) {
     area,
     scene,
     loadedWorld,
+    analysis,
+    factories,
     connected,
     defining,
     press,
@@ -153,6 +160,37 @@ describe('the area in the 3D view', () => {
     expect(drawn('smelter').material.color.getHexString()).toBe(statusColours.starved.slice(1));
     expect(drawn('constructor').material.color.getHexString()).toBe(statusColours.unknown.slice(1));
     expect(tubes()).toHaveLength(1);
+  });
+
+  it('colours a belt the analysis names a bottleneck in the bottleneck colour', () => {
+    const { analysis, tubes, settled } = drawnInTheScene();
+    const colour = () =>
+      ((tubes()[0] as THREE.Mesh).material as THREE.MeshLambertMaterial).color.getHexString();
+    expect(colour()).not.toBe(conveyorColours.bottleneck.slice(1));
+
+    analysis.set({ machines: [], generators: [], bottlenecks: [{ id: 'belt' }] });
+    settled();
+
+    expect(colour()).toBe(conveyorColours.bottleneck.slice(1));
+  });
+
+  it('outlines a machine in the colour of the factory that owns it', () => {
+    const { factories, scene, settled } = drawnInTheScene();
+    const outline = () =>
+      scene
+        .getObjectByName('area')!
+        .children.find((object) => object.userData['building']?.id === 'smelter')
+        ?.children.find((child) => child instanceof THREE.LineSegments) as
+        | THREE.LineSegments<THREE.BufferGeometry, THREE.LineBasicMaterial>
+        | undefined;
+    expect(outline()).toBeUndefined();
+
+    factories.set([
+      { factoryId: 'f1', name: 'Iron', machines: [{ id: 'smelter', owner: 'f1' }] },
+    ]);
+    settled();
+
+    expect(outline()?.material.color.getHexString()).toBe(outlineColours[0].slice(1));
   });
 
   it('draws a truck station once, from its footprint, and nothing for the marker /map carries for it', () => {

@@ -30,8 +30,6 @@ import { traceFactories } from '../../api/fn/world/trace-factories';
 import { getWorldMap } from '../../api/fn/world/get-world-map';
 import { previewFactory } from '../../api/fn/world/preview-factory';
 import { FootprintDocument } from '../../api/models/footprint-document';
-import { GeneratorFinding } from '../../api/models/generator-finding';
-import { MachineFinding } from '../../api/models/machine-finding';
 import { CatalogNames } from '../../shared/catalog-names';
 import { megawatts, percent, perMinute, positionInMetres } from '../../shared/display';
 import { problemMessage, whenAnalysed } from '../../shared/problem';
@@ -59,7 +57,7 @@ import { ScreenBox, seenPart } from '../seen-part';
 import { Explainer } from '../explain/explainer';
 import { FactoryDeletion } from '../factory-deletion';
 import { FactoryDraft, ownDraftOrThePages } from '../factory-draft';
-import { factoriesInArea, machineOwners, OutlinedFactory } from './factory-outlines';
+import { factoriesInArea, OutlinedFactory } from './factory-outlines';
 import { AreaBuilding, areaInTheScene, FocusedPartMinimumAcrossMetres } from './area-in-the-scene';
 import { layersInTheScene } from './layers-in-the-scene';
 import { pipeRisksInTheScene } from './pipe-risks-in-the-scene';
@@ -197,20 +195,10 @@ export class AreaPage {
     () => this.buildings().filter((b) => b.kind === 'machine').length,
   );
 
-  private readonly findings = computed(() => {
-    const analysis = loaded(this.analysis);
-    const all: (MachineFinding | GeneratorFinding)[] = [
-      ...(analysis?.machines ?? []),
-      ...(analysis?.generators ?? []),
-    ];
-    return new Map(all.map((finding) => [finding.id, finding]));
-  });
-
   protected readonly factories = resource({
     params: () => ({ id: this.id() }),
     loader: ({ params }) => this.api.invoke(traceFactories, params),
   });
-  private readonly owners = computed(() => machineOwners(loaded(this.factories) ?? []));
   protected readonly factoriesShown = computed(() =>
     factoriesInArea(loaded(this.factories) ?? [], new Set(this.buildings().map((b) => b.id))),
   );
@@ -239,9 +227,6 @@ export class AreaPage {
     const conveyor = this.inTheScene.selectedConveyor();
     return conveyor ? this.says().conveyor(conveyor) : null;
   });
-  private readonly bottlenecks = computed(
-    () => new Set((loaded(this.analysis)?.bottlenecks ?? []).map((bottleneck) => bottleneck.id)),
-  );
   protected readonly headLiftColour = conveyorColours.headLift;
   protected readonly clickedMachine = computed(() => {
     const building = this.inTheScene.selected();
@@ -265,10 +250,9 @@ export class AreaPage {
     world: () => loaded(this.world),
     area: this.area,
     buildings: this.buildings,
-    findings: this.findings,
-    owners: this.owners,
+    analysis: () => loaded(this.analysis),
+    factories: () => loaded(this.factories),
     connected: this.connected,
-    bottlenecks: this.bottlenecks,
     defining: this.draft.defining,
     chosen: this.draft.chosen,
     preview: () => loaded(this.draft.preview),
