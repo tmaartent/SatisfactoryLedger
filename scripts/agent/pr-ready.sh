@@ -25,9 +25,14 @@ if [ "$(git -C "$tree" rev-parse HEAD)" != "$(git rev-parse "origin/$branch")" ]
   sleep 15
 fi
 
-if ! gh pr checks "$pr" --watch --interval 30 > /dev/null 2>&1; then
-  echo "checks failed on #$pr:"
-  gh pr checks "$pr" 2>&1 | grep -v -E '\s(pass|skipping)\s'
+# gh's exit code alone won't do: it's 0 when a check was cancelled, which is how a job past its timeout-minutes ends.
+watched=0
+gh pr checks "$pr" --watch --interval 30 > /dev/null 2>&1 || watched=$?
+checks=$(gh pr checks "$pr" --json name,bucket,link --jq '.[] | [.bucket, .name, .link] | @tsv') || true
+not_green=$(grep -v -E '^(pass|skipping)\s' <<< "$checks" || true)
+if [ $watched -ne 0 ] || [ -z "$checks" ] || [ -n "$not_green" ]; then
+  echo "checks not green on #$pr:"
+  echo "${not_green:-gh pr checks exited $watched}"
   exit 1
 fi
 gh pr ready "$pr" > /dev/null 2>&1 || true
