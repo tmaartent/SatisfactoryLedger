@@ -34,16 +34,9 @@ public static class DesignRisks
                 .Select(risk => new DesignRisk(risk.Kind, risk.Piece, network.Machines, network.IsUnconnected, risk.Numbers, risk.Placement)));
         }
 
-        Dictionary<DesignRiskKind, int> countOf = risks.CountBy(risk => risk.Kind).ToDictionary();
-        return new RiskReport<DesignRiskKind, DesignRisk>(
-            NotCheckedBecause: null,
-            [
-                .. Enum.GetValues<DesignRiskKind>().Select(kind => new RiskKindCount<DesignRiskKind>(
-                    kind,
-                    countOf.GetValueOrDefault(kind),
-                    leftOut.TryGetValue(kind, out KnownPipeFacts missing) ? DesignRiskKinds.NotCheckedBecause(missing) : null)),
-            ],
-            risks);
+        return DeclaredRiskOrder.Checked(
+            risks,
+            leftOut.ToDictionary(kind => kind.Key, kind => DesignRiskKinds.NotCheckedBecause(kind.Value)));
     }
 
     private static IEnumerable<RiskFound> PartRisks(PipeNetwork network, Reaches lifted)

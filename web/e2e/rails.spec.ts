@@ -538,8 +538,6 @@ test.describe('the rail layer on the world map', () => {
     await expect(chosenRisk.getByRole('link', { name: 'See in 3D' })).toBeVisible();
     await expect(trainsTab(page).getByRole('link', { name: 'See in 3D' })).toHaveCount(1);
     await evidence(page, 'train-risk-picked', trainsTab(page), page.locator('.map'));
-    await chosenRisk.getByRole('button', { name: 'Clear' }).scrollIntoViewIfNeeded();
-    await evidence(page, 'train-risk-card', trainsTab(page));
 
     await twoWrong.click();
     const oneWrong = pill(page, 'T1 Wrong 1');

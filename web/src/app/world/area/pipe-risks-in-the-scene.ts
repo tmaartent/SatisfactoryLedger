@@ -3,7 +3,7 @@ import * as THREE from 'three';
 
 import { WorldMapResponse } from '../../api/models/world-map-response';
 import { loaded } from '../../shared/loaded';
-import { PipeDesignTabKey, PipeRiskChoice, pipeRiskChoice } from '../design-risks/pipe-risk-choice';
+import { PipeRiskChoice, pipeRiskChoice } from '../design-risks/pipe-risk-choice';
 import { DesignRiskCount } from '../findings-summary';
 import { Position } from '../../shared/display';
 import { Area, middleOf, risksStandingIn, toScene } from './area-model';
@@ -41,9 +41,7 @@ export function pipeRisksInTheScene(view: PipeRisksView): PipeRisksInTheScene {
     buildingName: view.buildingName,
     kept: (risks) => risksStandingIn(risks, view.area()),
   });
-  const lit = computed(() =>
-    view.openTab() === PipeDesignTabKey && !view.defining() ? choice.shown() : [],
-  );
+  const lit = computed(() => (view.defining() ? [] : choice.drawn()));
   const highlights = new DesignRiskHighlights();
   const litFocused = signal<LitInTheScene | null>(null);
   effect(() => {

@@ -361,4 +361,23 @@ describe('the risk of the open tab, for families chosen apart', () => {
     openTab.set('info');
     expect(ofTheOpenTab.lit()).toBeNull();
   });
+
+  it('draws the design risks it shows while their tab is open, and none behind another tab', () => {
+    const openTab = signal<string | undefined>('pipes');
+    const shown = signal<DesignRisk[]>([bend]);
+    const ofTheOpenTab = riskOfTheOpenTab({
+      openTab,
+      design: {
+        tab: 'pipes',
+        picked: signal(null),
+        shown,
+        placeOf: (risk: DesignRisk) => risk.sitsAt,
+        choose: () => 0,
+      },
+    });
+    expect(ofTheOpenTab.drawn()).toEqual([bend]);
+
+    openTab.set('info');
+    expect(ofTheOpenTab.drawn()).toEqual([]);
+  });
 });

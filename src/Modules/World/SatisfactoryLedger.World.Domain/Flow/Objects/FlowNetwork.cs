@@ -50,11 +50,11 @@ public sealed class FlowNetwork
 
     internal IReadOnlyList<IReadOnlyList<int>> Into { get; }
 
-    internal IReadOnlyList<IReadOnlyList<int>> OutOf { get; }
+    public IReadOnlyList<IReadOnlyList<int>> OutOf { get; }
 
     internal bool IsFluid(ItemId item) => Fluids.Contains(item);
 
-    internal bool CanCarry(int edge, ItemId item) => CanCarry(edge, IsFluid(item));
+    public bool CanCarry(int edge, ItemId item) => CanCarry(edge, IsFluid(item));
 
     internal bool CanCarry(int edge, bool fluid) => _carried[edge] switch
     {
