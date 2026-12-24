@@ -64,8 +64,21 @@ const masks = (page: Page) => [
   page.locator('app-sidebar .tab'),
 ];
 
+const vehiclePathInfo = (page: Page) => page.getByRole('region', { name: 'Vehicle path' });
+
+const vehiclesTab = (page: Page) => page.locator('app-sidebar section.vehicles');
+
+const chosenVehicle = (page: Page) =>
+  vehiclesTab(page).getByRole('region', { name: 'Chosen vehicle' });
+
+async function placeInside(page: Page, colour: number[], reach: number) {
+  const find = async () => (await lit(page, colour, masks(page), reach)).inside;
+  await expect.poll(find).not.toBeNull();
+  return (await find())!;
+}
+
 test.describe('the vehicle paths in the 3D view of an area', () => {
-  test('draws the paths lying in the area as flat ribbons, in the colour of their condition, marking legacy paths and an unused network as on the map, with their key in the legend; a pressed path lights up white and shows in the Info panel with the vehicles whose route drives over it, a name pressed there selects its vehicle in the Vehicles tab, a vehicle that stood in the area is drawn there and pressing it selects it in the Vehicles tab, and a pressed truck station with whether vehicles refuel there', async ({
+  test('draws the paths lying in the area as flat ribbons, in the colour of their condition, marking legacy paths and an unused network as on the map, with their key in the legend; a pressed path lights up white and shows in the Info panel, and the Vehicles tab lists the vehicles of the area, drawing the route of the chosen one and saying when it stood outside the area', async ({
     page,
   }) => {
     await page.route(`**/api/v1/world/snapshots/${trucks}/map`, (route) =>
@@ -96,7 +109,7 @@ test.describe('the vehicle paths in the 3D view of an area', () => {
     const { inside: onThePath } = await lit(page, litPath, masks(page), 1);
     expect(onThePath).not.toBeNull();
     await page.locator('.stage canvas').click({ position: onThePath! });
-    const info = page.getByRole('region', { name: 'Vehicle path' });
+    const info = vehiclePathInfo(page);
     await expect(info).toBeVisible();
     await expect(info).toContainText('Vehicles that can drive it: ');
     await expect(info).toContainText(/Average length: \d+\.\d m/);
@@ -109,7 +122,7 @@ test.describe('the vehicle paths in the 3D view of an area', () => {
     } else await evidence(page, 'vehicle-path-in-3d-info', info);
 
     await page.locator('app-sidebar nav.rail button[aria-label="Vehicles"]').click();
-    const tab = page.locator('app-sidebar section.vehicles');
+    const tab = vehiclesTab(page);
     const listed = tab.locator('ul[aria-label="Vehicles"] > li');
     const ofTheArea = vehiclesOfTheArea();
     expect(ofTheArea.length).toBeGreaterThan(0);
@@ -120,7 +133,7 @@ test.describe('the vehicle paths in the 3D view of an area', () => {
     const colour = rgbOf(await row.evaluate((li) => li.style.getPropertyValue('--vehicle')));
     const litInColour = async () => (await lit(page, colour, masks(page))).count;
     await row.locator('button.vehicle').click();
-    const chosen = tab.getByRole('region', { name: 'Chosen vehicle' });
+    const chosen = chosenVehicle(page);
     await expect(chosen.getByRole('heading', { level: 3 })).toContainText(ofTheArea[named].name);
     await expect(chosen).toContainText('Route length');
     let withRoute = 0;
@@ -137,17 +150,18 @@ test.describe('the vehicle paths in the 3D view of an area', () => {
     await tab.locator('button.vehicle', { hasText: 'Unable to reach station' }).click();
     await expect(chosen).toContainText('Stood outside this area when the game was saved');
     await evidence(page, 'vehicle-that-stood-outside', chosen);
+  });
+
+  test('lists in the Info panel the vehicles whose route drives over a pressed path, and a name pressed there selects its vehicle in the Vehicles tab', async ({
+    page,
+  }) => {
+    const info = vehiclePathInfo(page);
 
     await page.goto(areaWhereTwoTrucksStoodStuck);
     await whole(page);
-    const itsRow = tab.locator('button.vehicle', { hasText: 'B1 WRONG LOOP 2' });
-    const inside = async (colour: number[], reach: number) => {
-      const find = async () => (await lit(page, colour, masks(page), reach)).inside;
-      await expect.poll(find).not.toBeNull();
-      return (await find())!;
-    };
-    const onTheTruck = () => inside(litTruck, 1);
-    await page.locator('.stage canvas').click({ position: await inside(litCrossing, 4) });
+    await page
+      .locator('.stage canvas')
+      .click({ position: await placeInside(page, litCrossing, 4) });
     const names = info.getByRole('list', { name: 'Vehicles whose route drives here' });
     await expect(names.locator('.name').first()).toBeVisible();
     await expect(info).toContainText(/Average length: \d+\.\d m/);
@@ -159,10 +173,20 @@ test.describe('the vehicle paths in the 3D view of an area', () => {
     await page.getByRole('button', { name: 'Collapse the sidebar' }).click({ trial: true });
     const nameInTheCard = await last.locator('.name').innerText();
     await last.click();
-    const selectedRow = tab.locator('button.vehicle[aria-expanded="true"]');
+    const selectedRow = vehiclesTab(page).locator('button.vehicle[aria-expanded="true"]');
     await expect(selectedRow.locator('.name')).toHaveText(nameInTheCard);
     await expect(selectedRow).toBeInViewport();
-    await expect(chosen.getByRole('heading', { level: 3 })).toContainText(nameInTheCard);
+    await expect(chosenVehicle(page).getByRole('heading', { level: 3 })).toContainText(
+      nameInTheCard,
+    );
+  });
+
+  test('draws a vehicle that stood in the area, and pressing it selects it in the Vehicles tab; a pressed truck station shows in the Info panel whether vehicles refuel there', async ({
+    page,
+  }) => {
+    const itsRow = vehiclesTab(page).locator('button.vehicle', { hasText: 'B1 WRONG LOOP 2' });
+    const chosen = chosenVehicle(page);
+    const onTheTruck = () => placeInside(page, litTruck, 1);
 
     await page.goto(areaWhereTwoTrucksStoodStuck);
     await whole(page);

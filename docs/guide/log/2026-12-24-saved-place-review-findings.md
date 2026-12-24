@@ -6,6 +6,7 @@ The fixes for the review of the pull request (#446) of the spec about vehicles a
 
 - **A second click zooms again.** A click on the chosen vehicle's marker, or on its name in a path's popup, zooms to its route again, for instance after panning away. It stays chosen (`vehicles/vehicles-on-the-map.ts`).
 - **A marker moves aside only for a mark that is drawn.** A vehicle at a truck station stands beside the station's mark at the zooms where the marks are drawn, and at its saved place when zoomed out further. Both read `TruckStationsFromZoom` in `vehicles/vehicle-path-layer.ts`.
+- **The longest Playwright test of the vehicle paths in 3D is now three**, split where it opened another page: on a slow CI runner it came to the limit of 60 s (`web/e2e/vehicle-paths-3d.spec.ts`).
 - **A selection outside the list scrolls the list once.** Opening the Vehicles tab again later no longer scrolls to the chosen vehicle (`vehicles/vehicles-tab.ts`).
 - **In an area the others fade whenever a vehicle is chosen**, also when the chosen one stood outside the area (`area/vehicle-boxes.ts`).
 - **The layer toggle and the Vehicles tab are there for vehicles alone**, in a world without vehicle paths or truck stations.
