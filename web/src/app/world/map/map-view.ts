@@ -88,9 +88,7 @@ export function mapView(asks: MapViewAsks): MapView {
     if (lastAsked.highlight && !now.highlight) remembered = null;
     const strongest = strongestFirst.find(
       (ask) =>
-        now[ask] !== null &&
-        now[ask] !== lastAsked[ask] &&
-        (ask !== 'everything' || !shownAny),
+        now[ask] !== null && now[ask] !== lastAsked[ask] && (ask !== 'everything' || !shownAny),
     );
     lastAsked = now;
     const view = strongest && now[strongest];

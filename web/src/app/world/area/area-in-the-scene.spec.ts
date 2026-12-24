@@ -164,8 +164,12 @@ describe('the area in the 3D view', () => {
 
   it('colours a belt the analysis names a bottleneck in the bottleneck colour', () => {
     const { analysis, tubes, settled } = drawnInTheScene();
-    const colour = () =>
-      ((tubes()[0] as THREE.Mesh).material as THREE.MeshLambertMaterial).color.getHexString();
+    const colour = () => {
+      const [tube] = tubes();
+      if (!(tube instanceof THREE.Mesh) || !(tube.material instanceof THREE.MeshLambertMaterial))
+        throw new Error('the belt is not drawn');
+      return tube.material.color.getHexString();
+    };
     expect(colour()).not.toBe(conveyorColours.bottleneck.slice(1));
 
     analysis.set({ machines: [], generators: [], bottlenecks: [{ id: 'belt' }] });
@@ -176,21 +180,22 @@ describe('the area in the 3D view', () => {
 
   it('outlines a machine in the colour of the factory that owns it', () => {
     const { factories, scene, settled } = drawnInTheScene();
-    const outline = () =>
-      scene
+    const outline = () => {
+      const edges = scene
         .getObjectByName('area')!
         .children.find((object) => object.userData['building']?.id === 'smelter')
-        ?.children.find((child) => child instanceof THREE.LineSegments) as
-        | THREE.LineSegments<THREE.BufferGeometry, THREE.LineBasicMaterial>
-        | undefined;
-    expect(outline()).toBeUndefined();
+        ?.children.find((child) => child instanceof THREE.LineSegments);
+      return edges instanceof THREE.LineSegments &&
+        edges.material instanceof THREE.LineBasicMaterial
+        ? edges.material.color.getHexString()
+        : null;
+    };
+    expect(outline()).toBeNull();
 
-    factories.set([
-      { factoryId: 'f1', name: 'Iron', machines: [{ id: 'smelter', owner: 'f1' }] },
-    ]);
+    factories.set([{ factoryId: 'f1', name: 'Iron', machines: [{ id: 'smelter', owner: 'f1' }] }]);
     settled();
 
-    expect(outline()?.material.color.getHexString()).toBe(outlineColours[0].slice(1));
+    expect(outline()).toBe(outlineColours[0].slice(1));
   });
 
   it('draws a truck station once, from its footprint, and nothing for the marker /map carries for it', () => {
