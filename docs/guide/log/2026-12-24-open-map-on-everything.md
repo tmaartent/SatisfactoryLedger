@@ -9,7 +9,7 @@ Issue #329. The map opened fitted to the machines only, so a world with only rai
 - **The map page** (`map-page.ts`) fits to those places once, in `openOnEverythingInTheWorld`, apart from drawing the machines. A link to a building and a highlighted factory still decide the view.
 - **A tall screen:** there the map picture raises the least zoom, and Leaflet's `setMinZoom` zoomed in with an animation that undid the opening view. `holdToExtent` (`hold-to-extent.ts`) now zooms in at once.
 - **Tests:** the places are tested in `map-model.spec.ts`. The new `web/e2e/opening-view.spec.ts` reads the view back through the pointer's coordinates in the legend, for the rail, truck, pipe and development worlds, an empty world, a link to a building and a highlighted factory, and on a tall screen with a map picture. It lists what should be in view itself, on purpose: it checks `placesInTheWorld` rather than repeating its answer.
-- **Tidied tests:** the `rail-layer`, `tracks-before-blocks` and `vehicle-path-layer` shots now show the opening view or one step closer. `rails.spec.ts` and `vehicle-paths.spec.ts` no longer look for the tracks and paths first. One pick of a train stays: the platforms built turned round are at the edge of the rail world, so a close-up of them needs a place whatever the opening view is.
+- **Tidied tests:** the `rail-layer`, `tracks-before-blocks` and `vehicle-path-layer` shots now show the opening view or one step closer. `rails.spec.ts` and `vehicle-paths.spec.ts` no longer look for the tracks and paths first. One pick of a train stays, after the counts that the opening view now shows: switches only show close by, and the close-up of the platforms built turned round, at the edge of the rail world, needs a place whatever the opening view is.
 
 ## Framework points
 
@@ -22,7 +22,7 @@ No .NET in this step. In Angular, **effects run in the order they were made**, s
 
 ## Shortcuts
 
-- **The order of the effects decides who wins the view.** The deep version is one function that answers the opening view from the link, the highlight and the world. Left, since the order was already how the link and the highlight worked.
+- **The order of the effects decides who wins the view.** The deep version is one function that answers the opening view from the link, the highlight and the world. Carded for the next architecture review, since the order was already how the link and the highlight worked; the page test catches a change of order.
 
 ## Technical choices to overrule
 
