@@ -41,19 +41,17 @@ import { MapArt } from './map-art';
 import { removeMapWorkingAroundLeafletZoomTimer } from './leaflet-zoom-timer-workaround';
 import { HiddenNodes } from './hidden-nodes';
 import { pipeRisksOnTheMap } from '../design-risks/pipe-risks-on-the-map';
-import { PipeDesignTab } from '../design-risks/pipe-design-tab';
+import { PipeRisksTab } from '../design-risks/pipe-risks-tab';
 import { markerColours } from '../rails/rail-layer';
 import { railsOnTheMap } from '../rails/rails-on-the-map';
 import { trackKeyColours } from '../rails/track-looks';
-import { pathDesign } from '../vehicles/path-design';
+import { PathDesignTab } from '../vehicles/path-design-tab';
 import { VehiclesTabKey } from '../vehicles/vehicle-choice';
 import { truckStationLines } from '../vehicles/vehicle-path-facts';
 import { vehiclesOnTheMap } from '../vehicles/vehicles-on-the-map';
 import { VehiclesTab } from '../vehicles/vehicles-tab';
-import { railDesign } from '../rails/rail-design';
-import { DesignRisksTab } from '../risks/design-risks-tab';
-import { ChosenRisk } from '../risks/chosen-risk';
-import { TrainsTab } from '../rails/trains-tab';
+import { RailDesignTab } from '../rails/rail-design-tab';
+import { TrainRisksTab } from '../rails/train-risks-tab';
 import { nodeKey, nodeKinds, Purities, shownNodes } from './node-filter';
 import { CatalogNames } from '../../shared/catalog-names';
 import { perMinute, percent, positionInMetres } from '../../shared/display';
@@ -114,10 +112,10 @@ const SmallestAreaSideCentimetres = 200;
     GameIcon,
     DatePipe,
     DecimalPipe,
-    PipeDesignTab,
-    DesignRisksTab,
-    ChosenRisk,
-    TrainsTab,
+    PipeRisksTab,
+    RailDesignTab,
+    PathDesignTab,
+    TrainRisksTab,
     VehiclesTab,
     FindingsSummary,
     WhatItHolds,
@@ -287,8 +285,6 @@ export class MapPage {
   }));
   protected readonly problem = problemMessage;
   protected readonly loaded = loaded;
-  protected readonly railDesign = railDesign;
-  protected readonly pathDesign = pathDesign;
 
   private readonly container = viewChild.required<ElementRef<HTMLElement>>('map');
   private readonly seen = seenPart(() => this.container().nativeElement);

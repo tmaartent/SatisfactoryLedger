@@ -222,7 +222,12 @@ test.describe('the Pipe design tab in the 3D view (BR-A24, BR-A25)', () => {
     await expect(railButton(page, 'Pipe design')).toHaveAttribute('aria-pressed', 'true');
     if (viewUncovered(page))
       await expect.poll(() => litFocused(page)).toBeGreaterThan(3 * litFromAfar);
-    await evidence(page, 'risk-framed-in-3d', page.locator('.stage'));
+    const chosenRisk = tab(page).getByRole('region', { name: 'Chosen pipe design risk' });
+    await expect(chosenRisk.getByRole('heading')).toHaveText('A feed pipe below the input');
+    await expect(chosenRisk).toContainText('Clean Pipeline Mk.2');
+    await expect(chosenRisk).toContainText('dips below the input: 2 m');
+    await expect(chosenRisk.getByRole('link', { name: 'See in 3D' })).toHaveCount(0);
+    await evidence(page, 'risk-framed-in-3d', page.locator('.stage'), tab(page));
 
     if (viewUncovered(page)) {
       const view = (await page.locator('.stage canvas').boundingBox())!;

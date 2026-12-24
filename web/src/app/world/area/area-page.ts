@@ -53,13 +53,11 @@ import {
 } from '../map/map-model';
 import { Area, areaAround, buildingBoxes, inArea, attachmentArrows } from './area-model';
 import { ScreenPoint, Stage } from '../stage/stage';
-import { PipeDesignTab } from '../design-risks/pipe-design-tab';
-import { railDesign } from '../rails/rail-design';
-import { pathDesign } from '../vehicles/path-design';
-import { DesignRisksTab } from '../risks/design-risks-tab';
-import { ChosenRisk } from '../risks/chosen-risk';
+import { PipeRisksTab } from '../design-risks/pipe-risks-tab';
+import { RailDesignTab } from '../rails/rail-design-tab';
+import { PathDesignTab } from '../vehicles/path-design-tab';
 import { RiskDetails, ShownRisk } from '../risks/risk-details';
-import { TrainsTab } from '../rails/trains-tab';
+import { TrainRisksTab } from '../rails/train-risks-tab';
 import { DesignRiskCount } from '../findings-summary';
 import { SidebarTab } from '../../sidebar/sidebar-tab';
 import { SidebarTabs } from '../../sidebar/sidebar-tabs';
@@ -96,11 +94,11 @@ const factoryViewMarginCentimetres = 1500;
     MatIconModule,
     MatProgressBarModule,
     MatSliderModule,
-    PipeDesignTab,
-    DesignRisksTab,
-    ChosenRisk,
+    PipeRisksTab,
+    RailDesignTab,
+    PathDesignTab,
     RiskDetails,
-    TrainsTab,
+    TrainRisksTab,
     SidebarTab,
     VehiclePathInfo,
     VehiclesTab,
@@ -191,8 +189,6 @@ export class AreaPage {
   });
   protected readonly problem = problemMessage;
   protected readonly loaded = loaded;
-  protected readonly railDesign = railDesign;
-  protected readonly pathDesign = pathDesign;
 
   protected readonly buildings = computed<AreaBuilding[]>(() => {
     const world = loaded(this.world);
@@ -381,8 +377,8 @@ export class AreaPage {
       this.sidebar.show(choice.tab);
       if (choice.tab === 'pipe-design') this.pipeRisks.choose(choice);
       else if (choice.tab === 'info') this.inTheScene.select(choice.piece);
-      else if (choice.tab === 'path-design') this.vehicles.design.choose(choice);
-      else if (choice.tab === 'vehicles') this.vehicles.choice.choose(choice);
+      else if (choice.tab === 'path-design' || choice.tab === 'vehicles')
+        this.vehicles.choose(choice);
       else this.rails.choice.choose(choice);
     }
     this.sidebar.closeWhereItCovers();

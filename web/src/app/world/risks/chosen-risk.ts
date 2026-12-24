@@ -20,6 +20,9 @@ import { RiskDetails, ShownRisk } from './risk-details';
   styles: `
     :host {
       display: block;
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgb(128 128 128 / 25%);
     }
 
     a {

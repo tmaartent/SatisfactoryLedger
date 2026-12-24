@@ -1,6 +1,14 @@
 @let shown = choice().listing();
 @let chosen = choice().chosen();
 @let picked = choice().pickedRisk();
+@if (choice().riskFacts(); as facts) {
+  <app-chosen-risk
+    kind="vehicle risk"
+    [details]="facts"
+    [seeIn3d]="seeIn3d() ? choice().riskIn3d() : null"
+    (cleared)="choice().pickedRisk.set(null)"
+  />
+}
 @if (shown.state === 'pending') {
   <mat-progress-bar mode="indeterminate" />
   <p class="muted">The vehicles' routes are being worked out by the analysis service.</p>
@@ -100,15 +108,6 @@
                     }
                     @if (facts.sharedBy) {
                       <span class="muted"> · vehicles: {{ facts.sharedBy }}</span>
-                    }
-                    @if (picked === facts.risk && choice().riskIn3d(); as link) {
-                      <a
-                        mat-stroked-button
-                        class="see-in-3d"
-                        [routerLink]="link.route"
-                        [queryParams]="link.query"
-                        >See in 3D</a
-                      >
                     }
                   </li>
                 }

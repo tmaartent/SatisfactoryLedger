@@ -4,11 +4,7 @@ import * as THREE from 'three';
 import { MapVehiclePath } from '../../api/models/map-vehicle-path';
 import { TrackPosition } from '../../api/models/track-position';
 import { ShownRisk } from '../risks/risk-details';
-import {
-  PathDesignChoice,
-  pathDesignChoice,
-  PathDesignTabKey,
-} from '../vehicles/path-design-choice';
+import { PathDesignChoice, pathDesignChoice } from '../vehicles/path-design-choice';
 import { PathKey, PathLook, pathLooks, PathLooks } from '../vehicles/path-looks';
 import { savedVehicleText } from '../vehicles/vehicle-listing';
 import { vehiclePathFacts } from '../vehicles/vehicle-path-facts';
@@ -19,6 +15,7 @@ import {
   VehicleShapes,
   VehiclesTabKey,
 } from '../vehicles/vehicle-choice';
+import { VehicleRisks, vehicleRisks } from '../vehicles/vehicle-risks';
 import { VehicleRoute } from '../vehicles/vehicle-route';
 import { pickedPathColour } from '../route-colours';
 import { disposeGeometry } from '../stage/stage';
@@ -44,6 +41,7 @@ export interface VehiclesInTheScene {
   readonly choice: VehicleChoice;
   readonly offersDesignTab: Signal<boolean>;
   readonly design: PathDesignChoice;
+  readonly choose: VehicleRisks['choose'];
   readonly layer: PressableLayer<never, PressedVehiclePath>;
   readonly riskLayer: SceneLayer<ShownRisk>;
   select(vehicle: string): void;
@@ -115,8 +113,17 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
     choice.select(vehicle);
     view.vehiclePressed();
   };
+  const design = pathDesignChoice({
+    snapshot: view.snapshot,
+    listed: ({ position }) => inTheArea(position),
+  });
+  const risks = vehicleRisks({
+    openTab: () => (view.factoryView() ? undefined : view.openTab()),
+    design,
+    choice,
+  });
   const riskOfTheVehicle = computed(() =>
-    !view.factoryView() && view.openTab() === VehiclesTabKey ? choice.riskFacts() : null,
+    risks.lit()?.tab === VehiclesTabKey ? choice.riskFacts() : null,
   );
   const routeDrawing = new RouteDrawing('vehicle-route');
   effect(() => {
@@ -130,28 +137,14 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
     const onRoute = inView().filter((path) => route.paths.has(path.id));
     return onRoute.length > 0 ? { what, bounds: boundsOf(onRoute), pointerOver: [] } : null;
   });
-  const design = pathDesignChoice({
-    snapshot: view.snapshot,
-    listed: ({ position }) => inTheArea(position),
-  });
-  const designRisk = computed(() =>
-    !view.factoryView() && view.openTab() === PathDesignTabKey ? design.picked() : null,
-  );
   const litRisk = litRiskInTheScene({
     risk: () => {
-      const chosen = riskOfTheVehicle()?.risk;
-      if (chosen)
-        return {
-          what: chosen,
-          lines: [],
-          position: inTheArea(chosen.position) ? chosen.position : null,
-        };
-      const what = designRisk();
+      const lit = risks.lit();
       return (
-        what && {
-          what,
-          lines: inView().filter((path) => what.paths.includes(path.id)),
-          position: what.position,
+        lit && {
+          what: lit.risk,
+          lines: inView().filter((path) => lit.place.paths.includes(path.id)),
+          position: inTheArea(lit.place.position) ? lit.place.position : null,
         }
       );
     },
@@ -174,6 +167,7 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
     }),
     design,
     choice,
+    choose: risks.choose,
     select,
     bounds: () => {
       const bounds = boundsOf(inView());

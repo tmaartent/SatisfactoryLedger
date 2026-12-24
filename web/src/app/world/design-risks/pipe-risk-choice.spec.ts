@@ -1,4 +1,4 @@
-import { ApplicationRef, resource } from '@angular/core';
+import { ApplicationRef, resource, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { Api } from '../../api/api';
@@ -81,15 +81,17 @@ type Answer = { status: 200; body: DesignRisksResponse } | { status: 202; body: 
 function aChoice(answer: Promise<Answer> = Promise.resolve({ status: 200, body: designRisks })) {
   const api = { invoke$Response: vi.fn(() => answer) };
   TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
+  const openTab = signal<string | undefined>(undefined);
   const choice = TestBed.runInInjectionContext(() =>
     pipeRiskChoice({
       snapshot: () => ({ id: 's1' }),
+      openTab,
       world: resource({ loader: () => Promise.resolve(world) }),
       buildingName: (className) => `named ${className}`,
     }),
   );
   const settled = () => TestBed.inject(ApplicationRef).whenStable();
-  return { choice, settled };
+  return { choice, settled, openTab };
 }
 
 async function aSettledChoice() {
@@ -135,6 +137,7 @@ describe('the choice of a pipe design risk, one for the map and the 3D view (BR-
     const choice = TestBed.runInInjectionContext(() =>
       pipeRiskChoice({
         snapshot: () => ({ id: 's1' }),
+        openTab: () => undefined,
         world: resource({ loader: () => Promise.resolve(world) }),
         buildingName: (className) => className,
         kept: (risks) => risks.filter((kept) => kept.kind === 'pumpWithoutPower'),
@@ -177,6 +180,17 @@ describe('the choice of a pipe design risk, one for the map and the 3D view (BR-
           },
         },
       });
+    });
+
+    it('is lit while the Pipe design tab is open', async () => {
+      const { choice, settled, openTab } = await aSettledChoice();
+      const risk = choice.listing().listed[0];
+      choice.picked.set(risk);
+      await settled();
+      expect(choice.lit()).toBeNull();
+
+      openTab.set('pipe-design');
+      expect(choice.lit()).toEqual({ tab: 'pipe-design', risk, place: risk });
     });
 
     it('is nothing until a risk is picked', async () => {

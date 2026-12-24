@@ -780,23 +780,6 @@ describe('the world map of a snapshot', () => {
         'No trains run in this snapshot.',
       );
     });
-
-    it("says a snapshot imported before rails were read doesn't hold the rails", async () => {
-      const { tabs, open } = await render(
-        's1',
-        null,
-        undefined,
-        undefined,
-        undefined,
-        rails([], false),
-      );
-
-      await open('Trains');
-
-      expect(tabs.querySelector('.trains')?.textContent).toContain(
-        "This snapshot doesn't hold the rails.",
-      );
-    });
   });
 
   it('lists the unused supply in a tab: each source, its item, what it gives of what it could, linked to it on the map', async () => {

@@ -270,10 +270,12 @@ test.describe('the vehicle paths in the 3D view of an area', () => {
         /Station off the paths\s*· 0/,
         /Dead end\s*· 1/,
       ]);
+      await expect(tab.getByRole('checkbox', { name: 'Show Dead end' })).toBeChecked();
+      await expect(seeIn3d).toHaveCount(0);
     };
     await expectChosenAndLit();
     if (phone(page)) await expectInTheMiddleOfTheSeenPart(page, litPickedRisk);
-    await evidence(page, 'path-design-risk-in-3d', page.locator('.stage'), chosen);
+    await evidence(page, 'path-design-risk-in-3d', page.locator('.stage'), chosen, tab);
 
     await page.reload();
     await expectChosenAndLit();
