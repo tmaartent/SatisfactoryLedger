@@ -470,6 +470,16 @@ describe('the vehicles of a pressed path in 3D', () => {
     expect(vehicles.picked()?.vehicles).toEqual([]);
   });
 
+  it("are left out in a factory's view, which has no list to select them in", async () => {
+    const { vehicles, press, settled } = inScene({ fleet: aFleet, factoryView: true });
+    await settled();
+
+    press(sceneX(25));
+
+    expect(vehicles.picked()?.facts.id).toBe('here');
+    expect(vehicles.picked()?.vehicles).toBeUndefined();
+  });
+
   it('are selected by their name as by pressing them, and the path stays pressed', async () => {
     const { vehicles, press, pressed, settled } = inScene({ fleet: aFleet });
     await settled();

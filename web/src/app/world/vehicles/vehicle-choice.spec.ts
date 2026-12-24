@@ -1,10 +1,10 @@
-import { ApplicationRef } from '@angular/core';
+import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { Api } from '../../api/api';
 import { VehicleResponse } from '../../api/models/vehicle-response';
 import { VehiclesResponse } from '../../api/models/vehicles-response';
-import { vehicleChoice } from './vehicle-choice';
+import { VehicleChoiceOf, vehicleChoice, VehicleShapes } from './vehicle-choice';
 
 const vehicle = (id: string): VehicleResponse => ({
   id,
@@ -29,16 +29,29 @@ const twoTrucks: VehiclesResponse = {
   flowAnalysisPending: false,
 };
 
+const nowhere: VehicleShapes = {
+  vehiclePaths: [],
+  truckStations: [],
+  vehicles: [],
+  holdsSavedPlaces: true,
+};
+
 async function choiceOfTwoTrucks(
   answer: () => Promise<{ status: number; body: VehiclesResponse }> = async () => ({
     status: 200,
     body: twoTrucks,
   }),
+  of: Partial<VehicleChoiceOf> = {},
 ) {
   const api = { invoke$Response: answer };
   TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
   const choice = TestBed.runInInjectionContext(() =>
-    vehicleChoice({ snapshot: () => ({ id: 's1' }), stations: () => [], itemName: (item) => item }),
+    vehicleChoice({
+      snapshot: () => ({ id: 's1' }),
+      shapes: () => nowhere,
+      itemName: (item) => item,
+      ...of,
+    }),
   );
   await TestBed.inject(ApplicationRef).whenStable();
   return choice;
@@ -121,7 +134,7 @@ describe('vehicleChoice: the vehicles whose route drives over a path', () => {
     const choice = TestBed.runInInjectionContext(() =>
       vehicleChoice({
         snapshot: () => ({ id: 's1' }),
-        stations: () => [],
+        shapes: () => nowhere,
         itemName: (item) => item,
       }),
     );
@@ -146,5 +159,71 @@ describe('vehicleChoice: the vehicles whose route drives over a path', () => {
     );
 
     expect(choice.vehiclesOver('road')).toBeNull();
+  });
+});
+
+describe('vehicleChoice: where the vehicles stood', () => {
+  const stood = (id: string, x: number): VehicleShapes['vehicles'][number] => ({
+    id,
+    type: 'truck',
+    place: { x, y: 0, z: 10 },
+    yaw: 90,
+  });
+  const bothStood: VehicleShapes = {
+    ...nowhere,
+    vehicles: [stood('ore truck', 500), stood('coal truck', 20)],
+  };
+  const answeredTwoTrucks = async () => ({ status: 200, body: twoTrucks });
+  const nearby = { lists: () => true, holds: ({ x }: { x: number }) => x < 100 };
+
+  it('gives each listed vehicle its saved place, with its name, type and colour in the list', async () => {
+    const choice = await choiceOfTwoTrucks(answeredTwoTrucks, { shapes: () => bothStood });
+
+    const listing = choice.listing();
+    const colours = listing.state === 'ready' ? listing.vehicles.map(({ colour }) => colour) : [];
+    expect(choice.standing()).toMatchObject([
+      { id: 'coal truck', kind: 'Truck', colour: colours[0], place: { x: 20 }, yaw: 90 },
+      { id: 'ore truck', kind: 'Truck', colour: colours[1], place: { x: 500 }, yaw: 90 },
+    ]);
+  });
+
+  it('leaves out the vehicles that stood outside its area, and says so in their details', async () => {
+    const choice = await choiceOfTwoTrucks(answeredTwoTrucks, {
+      shapes: () => bothStood,
+      area: nearby,
+    });
+
+    expect(choice.standing().map(({ id }) => id)).toEqual(['coal truck']);
+    choice.select('ore truck');
+    expect(choice.details()?.savedPlace).toBe('Stood outside this area when the game was saved');
+  });
+
+  it('knows none when the vehicles could not be worked out', async () => {
+    const choice = await choiceOfTwoTrucks(() => Promise.reject(new Error('no connection')), {
+      shapes: () => bothStood,
+    });
+
+    expect(choice.standing()).toEqual([]);
+  });
+
+  it('asks to import the save again only for a snapshot from before saved places were read', async () => {
+    const shapes = signal<VehicleShapes | undefined>(undefined);
+    const choice = await choiceOfTwoTrucks(answeredTwoTrucks, { shapes });
+    expect(choice.asksToImportAgain()).toBe(false);
+
+    shapes.set(nowhere);
+    expect(choice.asksToImportAgain()).toBe(false);
+
+    shapes.set({ ...nowhere, holdsSavedPlaces: false });
+    expect(choice.asksToImportAgain()).toBe(true);
+  });
+
+  it("doesn't ask to import the save again in an area", async () => {
+    const choice = await choiceOfTwoTrucks(answeredTwoTrucks, {
+      shapes: () => ({ ...nowhere, holdsSavedPlaces: false }),
+      area: nearby,
+    });
+
+    expect(choice.asksToImportAgain()).toBe(false);
   });
 });

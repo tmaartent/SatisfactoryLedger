@@ -307,15 +307,7 @@
             (cleared)="vehicles.choice.pickedRisk.set(null)"
           />
         }
-        <app-vehicles-tab
-          [listing]="vehicles.choice.listing()"
-          [details]="vehicles.choice.details()"
-          [(chosen)]="vehicles.choice.chosen"
-          [(picked)]="vehicles.choice.pickedRisk"
-          [selectedOutside]="vehicles.choice.selectedOutside()"
-          [seeIn3d]="vehicles.choice.riskIn3d()"
-          [lacksSavedPlaces]="vehicles.lacksSavedPlaces()"
-        />
+        <app-vehicles-tab [choice]="vehicles.choice" />
       </section>
     </ng-template>
   }

@@ -1,23 +1,37 @@
 import { computed, signal, Signal, WritableSignal } from '@angular/core';
 
-import { MapTruckStation } from '../../api/models/map-truck-station';
+import { TrackPosition } from '../../api/models/track-position';
 import { VehicleResponse } from '../../api/models/vehicle-response';
 import { VehicleRiskResponse } from '../../api/models/vehicle-risk-response';
+import { WorldMapResponse } from '../../api/models/world-map-response';
 import { loaded } from '../../shared/loaded';
 import { problemMessage } from '../../shared/problem';
+import { sameContent } from '../../shared/same-content';
 import { linkTo, SeeIn3dLink } from '../area/see-in-3d';
 import { UnderOneRiskChoice, underOneRiskChoice } from '../risks/risk-choice';
 import { fleetOf } from './fleet';
-import { stopNames } from './stop-name';
 import { VehicleDetails, vehicleDetails } from './vehicle-details';
-import { ListedVehicle, VehicleListing, vehicleListing } from './vehicle-listing';
-import { VehicleRiskFacts, vehicleRiskFacts } from './vehicle-risk-facts';
+import {
+  atTheirSavedPlaces,
+  ListedVehicle,
+  VehicleAtItsSavedPlace,
+  VehicleListing,
+  vehicleListing,
+} from './vehicle-listing';
+import { VehicleRiskFacts } from './vehicle-risk-facts';
 import { routesOf, VehicleRoute } from './vehicle-route';
 
 export const VehiclesTabKey = 'vehicles';
 
+export type VehicleShapes = Pick<
+  WorldMapResponse,
+  'vehiclePaths' | 'truckStations' | 'vehicles' | 'holdsSavedPlaces'
+>;
+
 export interface VehicleChoice {
   readonly listing: Signal<VehicleListing>;
+  readonly asksToImportAgain: Signal<boolean>;
+  readonly standing: Signal<readonly VehicleAtItsSavedPlace[]>;
   readonly chosen: WritableSignal<string | null>;
   readonly route: Signal<VehicleRoute | null>;
   readonly details: Signal<VehicleDetails | null>;
@@ -34,24 +48,29 @@ export interface SelectedOutside {
   readonly vehicle: string;
 }
 
+export interface AreaOfTheChoice {
+  lists(vehicle: VehicleResponse): boolean;
+  holds(place: TrackPosition): boolean;
+}
+
 export interface VehicleChoiceOf {
   snapshot: () => { id: string } | undefined;
-  stations: () => readonly MapTruckStation[];
+  shapes: () => VehicleShapes | undefined;
   itemName: (item: string) => string;
-  listed?: (vehicle: VehicleResponse) => boolean;
-  stoodInTheArea?: (vehicle: string) => boolean | null;
+  area?: AreaOfTheChoice;
 }
 
 export function vehicleChoice(of: VehicleChoiceOf): VehicleChoice {
-  const { listed = () => true, stoodInTheArea = () => null } = of;
+  const { area } = of;
+  const inTheList = (vehicle: VehicleResponse) => area?.lists(vehicle) ?? true;
   const answer = fleetOf(of.snapshot);
   const listing = computed(() => {
     const error = answer.error();
-    return vehicleListing(loaded(answer), error ? problemMessage(error) : null, listed);
+    return vehicleListing(loaded(answer), error ? problemMessage(error) : null, inTheList);
   });
   const { chosen, picked, in3d, choose } = underOneRiskChoice({
     snapshot: of.snapshot,
-    listed: () => loaded(answer)?.vehicles.filter(listed),
+    listed: () => loaded(answer)?.vehicles.filter(inTheList),
     linkTo: (vehicleRisk: VehicleRiskResponse, snapshot, vehicle) =>
       linkTo({ snapshot, vehicleRisk, vehicle }),
   });
@@ -64,24 +83,38 @@ export function vehicleChoice(of: VehicleChoiceOf): VehicleChoice {
     const vehicle = fleet?.vehicles.find((one) => one.id === id);
     return listed && vehicle && fleet ? { listed, vehicle, fleet } : null;
   });
+  const standing = computed(
+    () => {
+      const shown = listing();
+      if (shown.state !== 'ready') return [];
+      const stood = of.shapes()?.vehicles ?? [];
+      return atTheirSavedPlaces(
+        shown.vehicles,
+        area ? stood.filter(({ place }) => area.holds(place)) : stood,
+      );
+    },
+    { equal: sameContent },
+  );
+  const stoodInTheArea = (vehicle: string) => {
+    const stood = of.shapes()?.vehicles.find(({ id }) => id === vehicle);
+    return area && stood ? area.holds(stood.place) : null;
+  };
   const details = computed(() => {
     const one = chosenOne();
-    if (!one) return null;
-    const stopName = stopNames(of.stations());
-    const risks = one.vehicle.risks.map((risk) =>
-      vehicleRiskFacts(one.fleet, risk, stopName, of.itemName),
-    );
-    return vehicleDetails(
-      one.vehicle,
-      one.listed,
-      risks,
-      of.stations(),
-      of.itemName,
-      stoodInTheArea(one.vehicle.id),
+    return (
+      one &&
+      vehicleDetails({
+        ...one,
+        stations: of.shapes()?.truckStations ?? [],
+        itemName: of.itemName,
+        stoodInTheArea: stoodInTheArea(one.vehicle.id),
+      })
     );
   });
   return {
     listing,
+    asksToImportAgain: computed(() => !area && of.shapes()?.holdsSavedPlaces === false),
+    standing,
     chosen,
     route: computed(() => {
       const one = chosenOne();

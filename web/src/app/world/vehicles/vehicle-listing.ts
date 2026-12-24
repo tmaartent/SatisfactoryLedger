@@ -14,16 +14,19 @@ export interface ListedVehicle {
   readonly riskCount: number;
 }
 
-export type VehicleAtItsSavedPlace = ListedVehicle & Pick<MapVehicle, 'type' | 'place' | 'yaw'>;
+export type VehicleAtItsSavedPlace = Omit<ListedVehicle, 'riskCount'> &
+  Pick<MapVehicle, 'type' | 'place' | 'yaw'>;
 
 export function atTheirSavedPlaces(
   listed: readonly ListedVehicle[],
   stood: readonly MapVehicle[],
 ): VehicleAtItsSavedPlace[] {
   const byId = new Map(stood.map((vehicle) => [vehicle.id, vehicle]));
-  return listed.flatMap((vehicle) => {
-    const there = byId.get(vehicle.id);
-    return there ? { ...vehicle, type: there.type, place: there.place, yaw: there.yaw } : [];
+  return listed.flatMap(({ id, name, kind, colour, error }) => {
+    const there = byId.get(id);
+    if (!there) return [];
+    const { type, place, yaw } = there;
+    return { id, name, kind, colour, error, type, place, yaw };
   });
 }
 

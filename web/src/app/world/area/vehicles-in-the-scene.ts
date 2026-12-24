@@ -10,11 +10,14 @@ import {
   PathDesignTabKey,
 } from '../vehicles/path-design-choice';
 import { PathKey, PathLook, pathLooks, PathLooks } from '../vehicles/path-looks';
-import { atTheirSavedPlaces } from '../vehicles/vehicle-listing';
 import { savedVehicleText, vehiclePathFacts } from '../vehicles/vehicle-path-facts';
 import { PressedPath } from '../vehicles/vehicle-path-info';
-import { VehicleShapes } from '../vehicles/vehicles-on-the-map';
-import { VehicleChoice, vehicleChoice, VehiclesTabKey } from '../vehicles/vehicle-choice';
+import {
+  VehicleChoice,
+  vehicleChoice,
+  VehicleShapes,
+  VehiclesTabKey,
+} from '../vehicles/vehicle-choice';
 import { VehicleRoute } from '../vehicles/vehicle-route';
 import { pickedPathColour } from '../route-colours';
 import { disposeGeometry } from '../stage/stage';
@@ -76,29 +79,31 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
   const pickedPath = computed(() => inView().find((path) => path.id === pickedId()));
   effect(() => drawing.highlight(pickedPath(), middleOf(view.area())));
   const drawnIds = computed(() => new Set(inView().map((path) => path.id)));
-  const savedPlaces = computed(
-    () => new Map(view.shapes()?.vehicles.map(({ id, place }) => [id, place])),
+  const placesInTheArea = computed(
+    () =>
+      new Map(
+        view
+          .shapes()
+          ?.vehicles.filter(({ place }) => inTheArea(place))
+          .map(({ id, place }) => [id, place]),
+      ),
   );
-  const stoodInTheArea = (vehicle: string) => inTheArea(savedPlaces().get(vehicle) ?? null);
   const choice = vehicleChoice({
     snapshot: view.snapshot,
-    stations: () => view.shapes()?.truckStations ?? [],
+    shapes: view.shapes,
     itemName: view.itemName,
-    listed: (vehicle) =>
-      vehicle.legs.some((leg) => leg.paths.some((path) => drawnIds().has(path))) ||
-      vehicle.risks.some(({ position }) => inTheArea(position)) ||
-      stoodInTheArea(vehicle.id),
-    stoodInTheArea: (vehicle) => (savedPlaces().has(vehicle) ? stoodInTheArea(vehicle) : null),
+    area: {
+      lists: (vehicle) =>
+        vehicle.legs.some((leg) => leg.paths.some((path) => drawnIds().has(path))) ||
+        vehicle.risks.some(({ position }) => inTheArea(position)) ||
+        placesInTheArea().has(vehicle.id),
+      holds: inTheArea,
+    },
   });
-  const standing = computed(() => {
-    const listing = choice.listing();
-    if (view.factoryView() || listing.state !== 'ready') return [];
-    return atTheirSavedPlaces(listing.vehicles, view.shapes()?.vehicles ?? []).filter(({ place }) =>
-      inTheArea(place),
-    );
-  });
+  const standing = computed(() => (view.factoryView() ? [] : choice.standing()));
   const boxes = new VehicleBoxes(view.clips);
-  effect(() => boxes.place(standing(), choice.chosen(), middleOf(view.area())));
+  effect(() => boxes.place(standing(), middleOf(view.area())));
+  effect(() => boxes.standOut(choice.chosen()));
   const vehicleAt = ({ object }: THREE.Intersection) =>
     standing().find(({ id }) => id === object.userData['vehicle']);
   const select = (vehicle: string) => {
@@ -152,9 +157,9 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
     key: computed(() => pathLooks(inView()).keys),
     picked: computed(() => {
       const path = pickedPath();
-      return path
-        ? { facts: vehiclePathFacts(path), vehicles: choice.vehiclesOver(path.id) }
-        : null;
+      if (!path) return null;
+      const facts = vehiclePathFacts(path);
+      return view.factoryView() ? { facts } : { facts, vehicles: choice.vehiclesOver(path.id) };
     }),
     offersTab: computed(() => {
       const listing = choice.listing();
@@ -174,7 +179,7 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
     bounds: () => {
       const bounds = boundsOf(inView());
       if (view.factoryView()) return bounds;
-      for (const place of [...savedPlaces().values()].filter(inTheArea))
+      for (const place of placesInTheArea().values())
         bounds.expandByPoint(
           new THREE.Vector3(...toScene(inCentimetres(place), middleOf(view.area()))),
         );

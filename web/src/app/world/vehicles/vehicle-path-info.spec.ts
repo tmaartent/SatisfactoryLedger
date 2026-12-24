@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { ListedVehicle } from './vehicle-listing';
-import { VehiclePathInfo } from './vehicle-path-info';
+import { PressedPath, VehiclePathInfo } from './vehicle-path-info';
 
 describe('VehiclePathInfo', () => {
   const listed = (id: string, marks: Partial<ListedVehicle> = {}): ListedVehicle => ({
@@ -14,7 +14,7 @@ describe('VehiclePathInfo', () => {
     ...marks,
   });
 
-  function card(vehicles: readonly ListedVehicle[] | null, listsVehicles = true) {
+  function card(vehicles: PressedPath['vehicles']) {
     const fixture = TestBed.createComponent(VehiclePathInfo);
     const pressed: string[] = [];
     fixture.componentInstance.vehiclePressed.subscribe((vehicle) => pressed.push(vehicle));
@@ -25,8 +25,7 @@ describe('VehiclePathInfo', () => {
         lines: ['Vehicles that can drive it: Truck', 'Average length: 40.0 m'],
       },
       vehicles,
-    });
-    fixture.componentRef.setInput('listsVehicles', listsVehicles);
+    } satisfies PressedPath);
     fixture.detectChanges();
     const panel: HTMLElement = fixture.nativeElement;
     return { panel, pressed, names: () => [...panel.querySelectorAll('button')] };
@@ -83,7 +82,7 @@ describe('VehiclePathInfo', () => {
   });
 
   it('says nothing about vehicles in a view that has no list of them', () => {
-    const { panel, names } = card([listed('coal')], false);
+    const { panel, names } = card(undefined);
 
     expect(panel.querySelectorAll('p')).toHaveLength(2);
     expect(names()).toEqual([]);

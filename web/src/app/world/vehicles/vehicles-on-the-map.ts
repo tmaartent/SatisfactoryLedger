@@ -1,29 +1,20 @@
 import { computed, effect, Signal, signal, untracked, WritableSignal } from '@angular/core';
 import * as L from 'leaflet';
 
-import { WorldMapResponse } from '../../api/models/world-map-response';
+import { sameContent } from '../../shared/same-content';
 import { PathLooks, pathLooks } from './path-looks';
 import { FitVisible } from '../route-on-the-map';
 import { PathDesignChoice, pathDesignChoice, PathDesignTabKey } from './path-design-choice';
-import { VehicleChoice, vehicleChoice, VehiclesTabKey } from './vehicle-choice';
-import { VehicleMarkers, vehiclesWhereTheyStood } from './vehicle-markers';
+import { VehicleChoice, vehicleChoice, VehicleShapes, VehiclesTabKey } from './vehicle-choice';
+import { dockedOrNot, VehicleMarkers } from './vehicle-markers';
 import { vehiclePathFacts } from './vehicle-path-facts';
 import { ClickedPath, VehiclePathLayer } from './vehicle-path-layer';
 import { PathInThePopup, VehiclePathPopup } from './vehicle-path-popup';
-
-const sameContent = (before: unknown, now: unknown): boolean =>
-  JSON.stringify(before) === JSON.stringify(now);
-
-export type VehicleShapes = Pick<
-  WorldMapResponse,
-  'vehiclePaths' | 'truckStations' | 'vehicles' | 'holdsSavedPlaces'
->;
 
 export interface VehiclesOnTheMap {
   readonly holdsPaths: Signal<boolean>;
   readonly shown: WritableSignal<boolean>;
   readonly looks: Signal<PathLooks>;
-  readonly lacksSavedPlaces: Signal<boolean>;
   readonly offersTab: Signal<boolean>;
   readonly choice: VehicleChoice;
   readonly design: PathDesignChoice;
@@ -44,7 +35,7 @@ export function vehiclesOnTheMap(
   const shown = signal(true);
   const clickedPath = signal<ClickedPath | null>(null);
   const layer = new VehiclePathLayer(itemName, (clicked) => clickedPath.set(clicked));
-  const choice = vehicleChoice({ snapshot, stations, itemName });
+  const choice = vehicleChoice({ snapshot, shapes, itemName });
   const design = pathDesignChoice({ snapshot });
   const showsDesign = computed(() => openTab() === PathDesignTabKey);
   const riskOfTheVehicle = computed(() =>
@@ -86,15 +77,9 @@ export function vehiclesOnTheMap(
     { equal: sameContent },
   );
   const markers = new VehicleMarkers(select);
-  const standing = computed(
-    () => {
-      const listing = choice.listing();
-      return shown() && listing.state === 'ready'
-        ? vehiclesWhereTheyStood(shapes()?.vehicles ?? [], stations(), listing.vehicles)
-        : [];
-    },
-    { equal: sameContent },
-  );
+  const standing = computed(() => (shown() ? dockedOrNot(choice.standing(), stations()) : []), {
+    equal: sameContent,
+  });
   const drawVehicles = () => markers.draw(standing());
   effect(draw);
   effect(drawVehicles);
@@ -114,7 +99,6 @@ export function vehiclesOnTheMap(
     holdsPaths,
     shown,
     looks,
-    lacksSavedPlaces: computed(() => shapes()?.holdsSavedPlaces === false),
     offersTab: computed(
       () => holdsPaths() || ['notRead', 'failed'].includes(choice.listing().state),
     ),
