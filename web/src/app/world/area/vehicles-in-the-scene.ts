@@ -103,7 +103,7 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
   const standing = computed(() => (view.factoryView() ? [] : choice.standing()));
   const boxes = new VehicleBoxes(view.clips);
   effect(() => boxes.place(standing(), middleOf(view.area())));
-  effect(() => boxes.standOut(choice.chosen()));
+  effect(() => boxes.standOut(choice.details()?.id ?? null));
   const vehicleAt = ({ object }: THREE.Intersection) =>
     standing().find(({ id }) => id === object.userData['vehicle']);
   const select = (vehicle: string) => {

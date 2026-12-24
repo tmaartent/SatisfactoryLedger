@@ -4,7 +4,7 @@ import { provideRouter } from '@angular/router';
 
 import { VehicleRiskResponse } from '../../api/models/vehicle-risk-response';
 import { SeeIn3dLink } from '../area/see-in-3d';
-import { SelectedOutside, VehicleChoice } from './vehicle-choice';
+import { VehicleChoice } from './vehicle-choice';
 import { VehicleDetails } from './vehicle-details';
 import { VehicleListing } from './vehicle-listing';
 import { VehicleRiskFacts } from './vehicle-risk-facts';
@@ -22,15 +22,19 @@ function tabOf(listing: VehicleListing) {
     riskIn3d: signal<SeeIn3dLink | null>(null),
     riskFacts: signal(null),
     choose: () => undefined,
-    selectedOutside: signal<SelectedOutside | null>(null),
+    asksToShowTheRow: signal(false),
     select: () => undefined,
     vehiclesOver: () => null,
   } satisfies VehicleChoice;
+  return { ...opened(choice), choice };
+}
+
+function opened(choice: VehicleChoice) {
   const fixture = TestBed.createComponent(VehiclesTab);
   fixture.componentRef.setInput('choice', choice);
   fixture.detectChanges();
   const tab: HTMLElement = fixture.nativeElement;
-  return { tab, fixture, choice };
+  return { tab, fixture };
 }
 
 const tabShowing = (listing: VehicleListing): HTMLElement => tabOf(listing).tab;
@@ -192,20 +196,35 @@ describe('VehiclesTab', () => {
 
       choice.chosen.set('f1');
       choice.details.set(f1Details);
-      choice.selectedOutside.set({ vehicle: 'f1' });
+      choice.asksToShowTheRow.set(true);
       fixture.detectChanges();
 
       expect(scrolledTo).toEqual([tab.querySelector('section.vehicle-details'), itsRow(tab)]);
     });
 
+    it('has its row scrolled into view when the selection opens the tab, and not when the tab is opened again', () => {
+      const { fixture, choice } = tabChoosing();
+      fixture.destroy();
+      choice.chosen.set('f1');
+      choice.asksToShowTheRow.set(true);
+
+      const first = opened(choice);
+      expect(scrolledTo).toEqual([itsRow(first.tab)]);
+
+      first.fixture.destroy();
+      scrolledTo.length = 0;
+      opened(choice);
+      expect(scrolledTo).toEqual([]);
+    });
+
     it('has its row scrolled into view again when it is selected again', () => {
       const { tab, fixture, choice } = tabChoosing();
       choice.chosen.set('f1');
-      choice.selectedOutside.set({ vehicle: 'f1' });
+      choice.asksToShowTheRow.set(true);
       fixture.detectChanges();
       scrolledTo.length = 0;
 
-      choice.selectedOutside.set({ vehicle: 'f1' });
+      choice.asksToShowTheRow.set(true);
       fixture.detectChanges();
 
       expect(scrolledTo).toEqual([itsRow(tab)]);
@@ -213,7 +232,7 @@ describe('VehiclesTab', () => {
 
     it('moves nothing in the list once it was let go there', () => {
       const { fixture, choice } = tabChoosing();
-      choice.selectedOutside.set({ vehicle: 'f1' });
+      choice.asksToShowTheRow.set(true);
       fixture.detectChanges();
 
       expect(scrolledTo).toEqual([]);

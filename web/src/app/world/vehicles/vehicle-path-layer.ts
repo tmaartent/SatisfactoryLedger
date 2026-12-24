@@ -26,7 +26,7 @@ const WayMarkSize = 14;
 const WayMarksFromZoom = 1;
 const StationSize = 16;
 const RouteOutlineWeight = 15;
-const TruckStationsFromZoom = 0;
+export const TruckStationsFromZoom = 0;
 const RiskDot = 10;
 const PickedRiskRadius = 22;
 const riskDotOffsets: Record<VehiclePathDesignRiskKind, [number, number]> = {
@@ -66,6 +66,7 @@ export class VehiclePathLayer {
   constructor(
     private readonly itemName: (item: string) => string,
     private readonly pathClicked: (clicked: ClickedPath | null) => void,
+    private readonly choosesAnArea: () => boolean,
   ) {}
 
   attach(map: L.Map): HTMLElement {
@@ -269,6 +270,7 @@ export class VehiclePathLayer {
   }
 
   private click(id: string, at: L.LatLng): void {
+    if (this.choosesAnArea()) return;
     this.pick(id);
     this.pathClicked({ id, at });
   }

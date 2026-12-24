@@ -5,13 +5,14 @@ import { escapeHtml, fromMetres } from '../map/map-model';
 import { tooltipOf } from '../marks-on-the-map';
 import { VehicleAtItsSavedPlace } from './vehicle-listing';
 import { savedVehicleText } from './vehicle-path-facts';
+import { TruckStationsFromZoom } from './vehicle-path-layer';
 
 const VehiclePane = 'vehicles';
 const AboveTheTruckStations = '202';
 const AboveTheOtherVehicles = 10_000;
 const DockedWithinMetres = 3;
 const AboveAMarker: L.PointTuple = [0, -16];
-const AboveADockedMarker: L.PointTuple = [-20, -16];
+const AboveAMarkerAside: L.PointTuple = [-20, -16];
 
 export type VehicleOnTheMap = VehicleAtItsSavedPlace & { readonly docked: boolean };
 
@@ -31,7 +32,9 @@ export function dockedOrNot(
 export class VehicleMarkers {
   private readonly markers = L.layerGroup();
   private readonly byVehicle = new Map<string, L.Marker>();
+  private readonly atTheStations = new Set<L.Marker>();
   private chosen: string | null = null;
+  private map?: L.Map;
 
   constructor(private readonly clicked: (vehicle: string) => void) {}
 
@@ -43,12 +46,15 @@ export class VehicleMarkers {
     size(map.getZoom());
     map.on('zoomanim', ({ zoom }: L.ZoomAnimEvent) => size(zoom));
     map.on('zoom', () => size(map.getZoom()));
+    map.on('zoomend', () => this.moveAsideOfTheStations());
+    this.map = map;
     this.markers.addTo(map);
   }
 
   draw(vehicles: readonly VehicleOnTheMap[]): void {
     this.markers.clearLayers();
     this.byVehicle.clear();
+    this.atTheStations.clear();
     for (const vehicle of vehicles) {
       const marker = L.marker(fromMetres(vehicle.place), {
         pane: VehiclePane,
@@ -58,13 +64,27 @@ export class VehicleMarkers {
         .bindTooltip(tooltipOf(savedVehicleText(vehicle)), {
           className: 'vehicle-tooltip',
           direction: 'top',
-          offset: vehicle.docked ? AboveADockedMarker : AboveAMarker,
+          offset: AboveAMarker,
         })
         .on('click', () => this.clicked(vehicle.id))
         .addTo(this.markers);
       this.byVehicle.set(vehicle.id, marker);
+      if (vehicle.docked) this.atTheStations.add(marker);
     }
+    this.moveAsideOfTheStations();
     this.standOut(this.chosen);
+  }
+
+  private moveAsideOfTheStations(): void {
+    if (!this.map) return;
+    const aside = this.map.getZoom() >= TruckStationsFromZoom;
+    for (const marker of this.atTheStations) {
+      marker.getElement()?.firstElementChild?.classList.toggle('aside', aside);
+      const tooltip = marker.getTooltip();
+      if (!tooltip) continue;
+      tooltip.options.offset = aside ? AboveAMarkerAside : AboveAMarker;
+      if (tooltip.isOpen()) tooltip.update();
+    }
   }
 
   standOut(chosen: string | null): void {
@@ -81,9 +101,8 @@ export class VehicleMarkers {
 const vehicleMarkerSize = (zoom: number): number =>
   Math.round(Math.min(24, Math.max(12, 20 * 2 ** (zoom / 2))));
 
-const markerHtml = ({ name, colour, error, yaw, docked }: VehicleOnTheMap): string =>
-  `<button type="button" tabindex="-1" ` +
-  `class="vehicle-marker${error ? ' with-error' : ''}${docked ? ' docked' : ''}" ` +
+const markerHtml = ({ name, colour, error, yaw }: VehicleAtItsSavedPlace): string =>
+  `<button type="button" tabindex="-1" class="vehicle-marker${error ? ' with-error' : ''}" ` +
   `aria-label="${escapeHtml(name)}" style="--vehicle: ${colour}">` +
   `<svg viewBox="0 0 16 16" style="transform: rotate(${Math.round(yaw)}deg)">` +
   `<path d="M1.5 2.5 15 8 1.5 13.5 5 8Z"/></svg></button>`;

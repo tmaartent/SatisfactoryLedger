@@ -13,10 +13,12 @@ import { PathInThePopup, VehiclePathPopup } from './vehicle-path-popup';
 
 export interface VehiclesOnTheMap {
   readonly holdsPaths: Signal<boolean>;
+  readonly offersToggle: Signal<boolean>;
   readonly shown: WritableSignal<boolean>;
   readonly looks: Signal<PathLooks>;
   readonly offersTab: Signal<boolean>;
   readonly choice: VehicleChoice;
+  readonly offersDesignTab: Signal<boolean>;
   readonly design: PathDesignChoice;
   attach(map: L.Map): void;
 }
@@ -28,13 +30,18 @@ export function vehiclesOnTheMap(
   itemName: (item: string) => string,
   fitVisible: FitVisible,
   vehicleClicked: () => void,
+  choosesAnArea: () => boolean,
 ): VehiclesOnTheMap {
   const paths = computed(() => shapes()?.vehiclePaths ?? []);
   const stations = computed(() => shapes()?.truckStations ?? []);
   const looks = computed(() => pathLooks(paths(), stations()));
   const shown = signal(true);
   const clickedPath = signal<ClickedPath | null>(null);
-  const layer = new VehiclePathLayer(itemName, (clicked) => clickedPath.set(clicked));
+  const layer = new VehiclePathLayer(
+    itemName,
+    (clicked) => clickedPath.set(clicked),
+    choosesAnArea,
+  );
   const choice = vehicleChoice({ snapshot, shapes, itemName });
   const design = pathDesignChoice({ snapshot });
   const showsDesign = computed(() => openTab() === PathDesignTabKey);
@@ -55,17 +62,15 @@ export function vehiclesOnTheMap(
     const bounds = layer.highlight(paths(), place ?? null);
     if (bounds) fitVisible(bounds, 48, 1);
   };
+  const selections = signal(0);
   const select = (vehicle: string) => {
+    if (choosesAnArea()) return;
+    clickedPath.set(null);
     choice.select(vehicle);
+    selections.update((count) => count + 1);
     vehicleClicked();
   };
-  const popup = new VehiclePathPopup(
-    (vehicle) => {
-      clickedPath.set(null);
-      select(vehicle);
-    },
-    () => clickedPath.set(null),
-  );
+  const popup = new VehiclePathPopup(select, () => clickedPath.set(null));
   const inThePopup = computed<PathInThePopup | null>(
     () => {
       const clicked = clickedPath();
@@ -89,20 +94,27 @@ export function vehiclesOnTheMap(
   effect(highlight);
   const routedVehicle = computed(() => choice.route() && choice.chosen());
   effect(() => {
+    selections();
     if (!routedVehicle()) return;
     const bounds = layer.routeBounds(untracked(paths), untracked(choice.route));
     if (bounds) fitVisible(bounds, 48, 1);
   });
 
   const holdsPaths = computed(() => paths().length > 0 || stations().length > 0);
+  const offersDesignTab = computed(
+    () => holdsPaths() || ['notRead', 'failed'].includes(choice.listing().state),
+  );
   return {
     holdsPaths,
+    offersToggle: computed(() => holdsPaths() || choice.standing().length > 0),
     shown,
     looks,
-    offersTab: computed(
-      () => holdsPaths() || ['notRead', 'failed'].includes(choice.listing().state),
-    ),
+    offersTab: computed(() => {
+      const listing = choice.listing();
+      return offersDesignTab() || (listing.state === 'ready' && listing.vehicles.length > 0);
+    }),
     choice,
+    offersDesignTab,
     design,
     attach: (map) => {
       markers.attach(map, layer.attach(map));

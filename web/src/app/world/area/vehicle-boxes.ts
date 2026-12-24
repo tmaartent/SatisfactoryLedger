@@ -91,7 +91,7 @@ export class VehicleBoxes implements LayerDrawing {
     empty(this.outlines);
     const outlined = this.drawn.find(({ vehicle }) => vehicle.id === chosen);
     for (const one of this.drawn) {
-      const faded = outlined !== undefined && one !== outlined;
+      const faded = chosen !== null && one !== outlined;
       one.box.material = this.materials.shadedIn(one.vehicle.colour, faded, FadedOpacity);
       if (one.errorMark)
         one.errorMark.material = this.materials.shadedIn(ErrorColour, faded, FadedOpacity);
