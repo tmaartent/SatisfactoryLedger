@@ -2,6 +2,7 @@ import * as L from 'leaflet';
 
 import { MapTruckStation } from '../../api/models/map-truck-station';
 import { MapVehiclePath } from '../../api/models/map-vehicle-path';
+import { TruckStationFinding } from '../../api/models/truck-station-finding';
 import { VehiclePathDesignRiskKind } from '../../api/models/vehicle-path-design-risk-kind';
 import { VehiclePathDesignRiskResponse } from '../../api/models/vehicle-path-design-risk-response';
 import { escapeHtml, fromMetres, sampleCurve } from '../map/map-model';
@@ -91,6 +92,7 @@ export class VehiclePathLayer {
     looks: PathLooks,
     shown: boolean,
     { chosen, atRisk }: RoutesOnTheMap,
+    stationFindings: ReadonlyMap<string, TruckStationFinding>,
   ): void {
     if (!this.map) return;
     const groups = [
@@ -102,6 +104,7 @@ export class VehiclePathLayer {
       this.stations,
       this.routeStops,
     ];
+    const told = [...this.stationMarkers].find(([, marker]) => marker.isTooltipOpen())?.[0];
     for (const group of groups) group.clearLayers();
     this.lines.clear();
     this.stationMarkers.clear();
@@ -116,7 +119,8 @@ export class VehiclePathLayer {
     for (const path of paths) this.drawTouchTarget(path);
     for (const path of paths)
       this.drawPath(path, looks, routes.length === 0 || routesAlong(path).length > 0);
-    for (const station of stations) this.drawStation(station, looks);
+    for (const station of stations)
+      this.drawStation(station, looks, stationFindings.get(station.id));
     if (chosen) this.drawRouteStops(chosen, stations);
     this.routeOutlines.addTo(this.map);
     this.pickedPath.addTo(this.map);
@@ -124,6 +128,7 @@ export class VehiclePathLayer {
     this.paths.addTo(this.map);
     this.routeStops.addTo(this.map);
     this.showMarksWhenZoomedIn();
+    if (told) this.stationMarkers.get(told)?.openTooltip();
   }
 
   drawRisks(
@@ -202,7 +207,11 @@ export class VehiclePathLayer {
     this.routeOutlines.invoke('bringToBack');
   }
 
-  private drawStation(station: MapTruckStation, looks: PathLooks): void {
+  private drawStation(
+    station: MapTruckStation,
+    looks: PathLooks,
+    finding: TruckStationFinding | undefined,
+  ): void {
     const look = looks.station(station.id);
     const marker = L.marker(fromMetres(station.place), {
       pane: StationPane,
@@ -217,7 +226,7 @@ export class VehiclePathLayer {
         iconAnchor: [StationSize / 2, StationSize / 2],
       }),
     })
-      .bindTooltip(tooltipOf(truckStationText(station, this.itemName)), {
+      .bindTooltip(tooltipOf(truckStationText(station, this.itemName, finding)), {
         className: TooltipClass,
       })
       .on('click', () => this.pick(station.id))

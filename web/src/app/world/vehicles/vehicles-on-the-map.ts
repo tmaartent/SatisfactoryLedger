@@ -1,6 +1,7 @@
 import { computed, effect, Signal, signal, untracked, WritableSignal } from '@angular/core';
 import * as L from 'leaflet';
 
+import { TruckStationFinding } from '../../api/models/truck-station-finding';
 import { sameContent } from '../../shared/same-content';
 import { PathLooks, pathLooks } from './path-looks';
 import { MapView } from '../map/map-view';
@@ -29,6 +30,7 @@ export function vehiclesOnTheMap(
   shapes: () => VehicleShapes | undefined,
   openTab: () => string | undefined,
   itemName: (item: string) => string,
+  stationsInTheModel: () => readonly TruckStationFinding[] | undefined,
   view: Pick<MapView, 'highlight'>,
   vehicleClicked: () => void,
   choosesAnArea: () => boolean,
@@ -51,10 +53,17 @@ export function vehiclesOnTheMap(
     risks.lit()?.tab === VehiclesTabKey ? choice.riskFacts() : null,
   );
   const draw = () =>
-    layer.draw(paths(), stations(), looks(), shown(), {
-      chosen: choice.route(),
-      atRisk: riskOfTheVehicle()?.vehicles ?? [],
-    });
+    layer.draw(
+      paths(),
+      stations(),
+      looks(),
+      shown(),
+      { chosen: choice.route(), atRisk: riskOfTheVehicle()?.vehicles ?? [] },
+      stationFindings(),
+    );
+  const stationFindings = computed(
+    () => new Map((stationsInTheModel() ?? []).map((finding) => [finding.id, finding])),
+  );
   const drawRisks = () =>
     layer.drawRisks(showsDesign() ? design.shown() : [], (risk) => design.picked.set(risk));
   const highlight = () => {

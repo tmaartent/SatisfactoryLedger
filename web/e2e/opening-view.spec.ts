@@ -74,12 +74,19 @@ function boxAround(points: Point[]) {
   return { left, right, top, bottom, x: (left + right) / 2, y: (top + bottom) / 2 };
 }
 
-async function placeUnder(page: Page, x: number, y: number): Promise<Point> {
+async function placeUnder(
+  page: Page,
+  x: number,
+  y: number,
+  notWhatItSaidBefore: string[] = [],
+): Promise<Point & { said: string }> {
   await page.mouse.move(x, y);
   const readout = page.locator('.pointer');
   await expect(readout).toHaveText(/^−?\d+, −?\d+ m$/);
-  const [east, south] = (await readout.textContent())!.replaceAll('−', '-').split(',');
-  return { x: parseInt(east), y: parseInt(south) };
+  for (const before of notWhatItSaidBefore) await expect(readout).not.toHaveText(before);
+  const said = (await readout.textContent())!;
+  const [east, south] = said.replaceAll('−', '-').split(',');
+  return { x: parseInt(east), y: parseInt(south), said };
 }
 
 async function openingView(page: Page) {
@@ -91,13 +98,13 @@ async function openingView(page: Page) {
     { x: map.x + map.width * 0.8, y: map.y + map.height * 0.6 },
   ];
   const from = await placeUnder(page, near.x, near.y);
-  await page.mouse.move(near.x + 1, near.y + 1);
+  const nudged = await placeUnder(page, near.x + 1, near.y + 1);
   await expect(async () => {
-    const to = await placeUnder(page, far.x, far.y);
+    const to = await placeUnder(page, far.x, far.y, [from.said, nudged.said]);
     expect(to.x).toBeGreaterThan(from.x);
     expect(to.y).toBeGreaterThan(from.y);
   }).toPass();
-  const to = await placeUnder(page, far.x, far.y);
+  const to = await placeUnder(page, far.x, far.y, [from.said, nudged.said]);
   const pixelsPerMetre = (far.x - near.x) / (to.x - from.x);
   const middle = {
     x: from.x + (map.x + map.width / 2 - near.x) / pixelsPerMetre,

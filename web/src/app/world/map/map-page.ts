@@ -190,6 +190,7 @@ export class MapPage {
     () => loaded(this.world),
     () => this.openTab(),
     (item) => this.names.item(item),
+    () => loaded(this.analysis)?.truckStations,
     this.view,
     () => this.sidebar.show(VehiclesTabKey),
     () => this.choosesAnArea(),

@@ -59,6 +59,8 @@ const truckStations = (): RecordedStation[] => recordedMap().truckStations;
 
 const truckWorldsVehicles = `**/api/v1/world/snapshots/${trucks}/vehicles`;
 
+const truckWorldsAnalysis = `**/api/v1/world/snapshots/${trucks}/analysis`;
+
 const vehiclesTab = (page: Page) => page.locator('section.vehicles');
 
 const listed = (page: Page) => vehiclesTab(page).locator('ul[aria-label="Vehicles"] > li');
@@ -236,6 +238,10 @@ test.describe('the vehicle path layer on the world map', () => {
   }) => {
     const shapes = vehiclePaths();
     const inIntersections = shapes.filter((path) => path.condition === 'intersecting');
+    let analysed = false;
+    await page.route(truckWorldsAnalysis, (route) =>
+      analysed ? route.fallback() : route.fulfill({ status: 202, json: { status: 'pending' } }),
+    );
     await page.goto(truckWorld);
     await whole(page);
 
@@ -316,6 +322,7 @@ test.describe('the vehicle path layer on the world map', () => {
     const iosFirstPath = recordedFleet().find((vehicle) => vehicle.name === 'IO')!.legs[0].paths[0];
     await toThe(page, paths(page).nth(shapes.findIndex((path) => path.id === iosFirstPath)), 8);
     await toThe(page, io, 3, false);
+    await aboveTheLegend(page, ioOut);
     await ioOut.click();
     await expect(tooltip(page)).toHaveCount(1);
     await expect(tooltip(page)).toContainText('IO OUT');
@@ -329,6 +336,19 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(page.locator('.leaflet-vehicle-paths-pane path.picked-vehicle-path')).toHaveCount(
       0,
     );
+
+    const analysis = page.waitForResponse(
+      (response) => response.url().endsWith('/analysis') && response.status() === 200,
+    );
+    analysed = true;
+    await analysis;
+    await expect(
+      tooltip(page).filter({ hasText: 'Vehicles burn Packaged Ionized Fuel 0/min · gets 0' }),
+    ).toBeVisible();
+    await expect(tooltip(page)).toHaveCount(1);
+    await expect(tooltip(page)).toContainText('IO OUT');
+    await expect(tooltip(page)).not.toContainText('Hands out');
+    await expect(stations(page, '.picked')).toHaveCount(1);
     await evidence(page, 'truck-station-info', page.locator('.map'), tooltip(page));
 
     const ioInMarker = stations(page, '[aria-label="IO IN"]');
