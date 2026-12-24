@@ -41,8 +41,8 @@ public sealed class WorldVehiclesApiTests(LedgerApiFactory api) : IAsyncLifetime
     private async Task StoreTheFlowAsync(Guid id, AnalysisStatus status, string? content = null, string? error = null)
     {
         await using AsyncServiceScope scope = api.Services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<WorldDbContext>().Analyses
-            .Where(analysis => analysis.SnapshotId == id)
+        await scope.ServiceProvider.GetRequiredService<WorldDbContext>().Results
+            .Where(result => result.SnapshotId == id && result.Kind == ResultKind.Analysis)
             .ExecuteUpdateAsync(
                 analysis => analysis.SetProperty(stored => stored.Status, status).SetProperty(stored => stored.Content, content).SetProperty(stored => stored.Error, error),
                 TestContext.Current.CancellationToken);
@@ -51,8 +51,8 @@ public sealed class WorldVehiclesApiTests(LedgerApiFactory api) : IAsyncLifetime
     private async Task<AnalysisDocument> FlowOfAsync(Guid id)
     {
         await using AsyncServiceScope scope = api.Services.CreateAsyncScope();
-        StoredAnalysis stored = await scope.ServiceProvider.GetRequiredService<WorldDbContext>().Analyses
-            .SingleAsync(analysis => analysis.SnapshotId == id, TestContext.Current.CancellationToken);
+        StoredResult stored = await scope.ServiceProvider.GetRequiredService<WorldDbContext>().Results
+            .SingleAsync(result => result.SnapshotId == id && result.Kind == ResultKind.Analysis, TestContext.Current.CancellationToken);
         return AnalysisDocument.FromJson(stored.Content!);
     }
 

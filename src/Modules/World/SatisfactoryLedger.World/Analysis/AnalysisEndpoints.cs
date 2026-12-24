@@ -8,8 +8,10 @@ using Microsoft.EntityFrameworkCore;
 using SatisfactoryLedger.World.Persistence;
 using SatisfactoryLedger.World.Contracts.Analysis;
 using SatisfactoryLedger.World.Snapshots;
+using SatisfactoryLedger.World.StoredResults;
 
-using Wolverine;
+using Wolverine.EntityFrameworkCore;
+
 namespace SatisfactoryLedger.World.Analysis;
 
 internal static class AnalysisEndpoints
@@ -34,25 +36,21 @@ internal static class AnalysisEndpoints
     }
 
     private static async Task<Results<Ok<AnalysisResponse>, Accepted<AnalysisPendingResponse>, NotFound, ProblemHttpResult>> AnalyseAsync(
-        Guid id, WorldDbContext db, [FromServices] IMessageBus bus, CancellationToken cancellationToken)
+        Guid id, [FromServices] IDbContextOutbox<WorldDbContext> outbox, CancellationToken cancellationToken)
     {
-        var snapshot = await db.LoadSnapshotAsync(id, cancellationToken);
+        var snapshot = await outbox.DbContext.LoadSnapshotAsync(id, cancellationToken);
         if (snapshot is null)
         {
             return TypedResults.NotFound();
         }
 
-        return await StoredAsync(id, db, bus, cancellationToken) switch
-        {
-            { Document: { } analysis } => TypedResults.Ok(SnapshotAnalysis.For(snapshot.Value.Document, analysis)),
-            { Error: { } error } => Failed(error),
-            _ => Pending(id),
-        };
+        return await outbox.AnswerAsync(id, OfTheFlow(analysis => SnapshotAnalysis.For(snapshot.Value.Document, analysis)), cancellationToken);
     }
 
     private static async Task<Results<Ok<FactoryAnalysisResponse>, Accepted<AnalysisPendingResponse>, NotFound, ProblemHttpResult>> AnalyseFactoryAsync(
-        Guid id, Guid factoryId, WorldDbContext db, [FromServices] IMessageBus bus, CancellationToken cancellationToken)
+        Guid id, Guid factoryId, [FromServices] IDbContextOutbox<WorldDbContext> outbox, CancellationToken cancellationToken)
     {
+        WorldDbContext db = outbox.DbContext;
         var snapshot = await db.LoadSnapshotAsync(id, cancellationToken);
         Factories.StoredFactory? factory = await db.Factories.FindAsync([factoryId], cancellationToken);
         if (snapshot is null || factory is null || factory.World != snapshot.Value.World)
@@ -60,50 +58,17 @@ internal static class AnalysisEndpoints
             return TypedResults.NotFound();
         }
 
-        switch (await StoredAsync(id, db, bus, cancellationToken))
-        {
-            case { Document: { } analysis }:
-                List<Factories.StoredFactory> factories = await db.Factories.AsNoTracking()
-                    .Where(other => other.World == factory.World)
-                    .OrderBy(other => other.Id)
-                    .ToListAsync(cancellationToken);
-                FactoryAnalysisResponse? findings = SnapshotAnalysis.ForFactory(snapshot.Value.Document, factory, analysis, factories);
-                return findings is null ? TypedResults.NotFound() : TypedResults.Ok(findings);
-            case { Error: { } error }:
-                return Failed(error);
-            default:
-                return Pending(id);
-        }
+        List<Factories.StoredFactory> factories = await db.Factories.AsNoTracking()
+            .Where(other => other.World == factory.World)
+            .OrderBy(other => other.Id)
+            .ToListAsync(cancellationToken);
+        return await outbox.AnswerAsync(
+            id,
+            OfTheFlow(analysis => SnapshotAnalysis.ForFactory(snapshot.Value.Document, factory, analysis, factories)),
+            cancellationToken);
     }
 
-    internal static async Task<(AnalysisDocument? Document, string? Error)> StoredAsync(
-        Guid id, WorldDbContext db, IMessageBus bus, CancellationToken cancellationToken)
-    {
-        StoredAnalysis? stored = await db.Analyses.AsNoTracking().SingleOrDefaultAsync(analysis => analysis.SnapshotId == id, cancellationToken);
-        if (stored is { IsCurrent: true, Content: { } content })
-        {
-            return (AnalysisDocument.FromJson(content), null);
-        }
-
-        if (stored is { Status: AnalysisStatus.Failed, Version: 0 or AnalysisDocument.CurrentVersion } && stored.Error is not null)
-        {
-            return (null, stored.Error);
-        }
-
-        if (stored is null || (stored.Status != AnalysisStatus.Pending && stored.Version != AnalysisDocument.CurrentVersion))
-        {
-            await bus.PublishAsync(new SnapshotImported(id));
-        }
-
-        return (null, null);
-    }
-
-    internal static Accepted<AnalysisPendingResponse> Pending(Guid id) =>
-        TypedResults.Accepted($"/api/v1/world/snapshots/{id}/analysis", new AnalysisPendingResponse(AnalysisStatus.Pending));
-
-    internal static ProblemHttpResult Failed(string error) => TypedResults.Problem(
-        title: "The analysis of this snapshot failed",
-        detail: error,
-        statusCode: StatusCodes.Status500InternalServerError,
-        extensions: new Dictionary<string, object?> { ["code"] = AnalysisFailedCode });
+    internal static StoredAnswer<T> OfTheFlow<T>(Func<AnalysisDocument, T?> from)
+        where T : class =>
+        new(ResultKind.Analysis, "analysis", "The analysis of this snapshot failed", AnalysisFailedCode, content => from(AnalysisDocument.FromJson(content)));
 }

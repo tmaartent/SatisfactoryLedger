@@ -10,6 +10,7 @@ using SatisfactoryLedger.World.Domain.Arrangement;
 using SatisfactoryLedger.World.Factories;
 using SatisfactoryLedger.World.Persistence;
 using SatisfactoryLedger.World.Snapshots;
+using SatisfactoryLedger.World.StoredResults;
 
 using Wolverine.EntityFrameworkCore;
 
@@ -118,8 +119,7 @@ internal static class ArrangementEndpoints
             return TypedResults.NotFound();
         }
 
-        bool analysed = await db.Analyses.AsNoTracking().AnyAsync(analysis => analysis.SnapshotId == id && analysis.Status == Analysis.AnalysisStatus.Ready, cancellationToken);
-        if (!analysed)
+        if (await db.ReadyContentAsync(id, ResultKind.Analysis, cancellationToken) is null)
         {
             return TypedResults.Problem(
                 title: "The snapshot isn't analysed yet",
