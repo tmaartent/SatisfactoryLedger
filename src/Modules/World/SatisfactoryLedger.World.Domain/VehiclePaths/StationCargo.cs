@@ -3,15 +3,21 @@ namespace SatisfactoryLedger.World.Domain.VehiclePaths;
 public sealed class StationCargo
 {
     private readonly VehiclePathLayout _layout;
-    private readonly WorldGraph _world;
+    private readonly IReadOnlyDictionary<BuildableId, StationInTheFlow> _inTheFlow;
+    private readonly IReadOnlyDictionary<BuildableId, TruckStationRefuelling> _refuelling;
     private readonly Dictionary<BuildableId, HashSet<ItemId>> _loadedAt;
 
-    public StationCargo(VehiclePathLayout layout, WorldGraph world)
+    public StationCargo(
+        VehiclePathLayout layout,
+        IReadOnlyDictionary<BuildableId, StationInTheFlow> inTheFlow,
+        IReadOnlyDictionary<BuildableId, TruckStationRefuelling> refuelling)
     {
         ArgumentNullException.ThrowIfNull(layout);
-        ArgumentNullException.ThrowIfNull(world);
+        ArgumentNullException.ThrowIfNull(inTheFlow);
+        ArgumentNullException.ThrowIfNull(refuelling);
         _layout = layout;
-        _world = world;
+        _inTheFlow = inTheFlow;
+        _refuelling = refuelling;
         _loadedAt = layout.Stations.Where(station => !station.Unloads).ToDictionary(station => station.Id, LoadedAt);
     }
 
@@ -23,34 +29,22 @@ public sealed class StationCargo
 
     private HashSet<ItemId> LoadedAt(TruckStation station)
     {
-        IReadOnlySet<ItemId> burns = _world.Find(station.Id) switch
+        if (_inTheFlow.GetValueOrDefault(station.Id) is not { } inTheFlow)
         {
-            Consumer consumer => consumer.Burns,
-            Provider provider => provider.Burns,
-            _ => new HashSet<ItemId>(),
-        };
-        return [.. HeldAt(station), .. OnTheLinesInto(station).Where(item => !burns.Contains(item))];
-    }
+            return [];
+        }
 
-    private IEnumerable<ItemId> OnTheLinesInto(TruckStation station) =>
-        _world.LinesInto(station.Id, pastSorters: false)
-            .SelectMany(line => line.Carrying)
-            .Where(entry => entry.Value > 0)
-            .Select(entry => entry.Key);
+        HashSet<ItemId> fuel = inTheFlow.InSlot is { Count: > 0 } inSlot ? [.. inSlot]
+            : _refuelling.GetValueOrDefault(station.Id)?.FuelWithAnEmptySlot is { } only ? [only]
+            : [];
+        return [.. HeldAt(station), .. inTheFlow.BeltsBring.Where(item => !fuel.Contains(item))];
+    }
 
     private HashSet<ItemId> UnloadedAt(TruckStation station) =>
         [.. HeldAt(station), .. _layout.Vehicles.SelectMany(vehicle => BroughtBy(vehicle, station))];
 
-    private HashSet<ItemId> HeldAt(TruckStation station)
-    {
-        IReadOnlyDictionary<ItemId, decimal>? holds = _world.Find(station.Id) switch
-        {
-            Consumer consumer => consumer.Inventory?.Holds,
-            Provider provider => provider.Stock,
-            _ => null,
-        };
-        return [.. (holds ?? new Dictionary<ItemId, decimal>()).Where(entry => entry.Value > 0).Select(entry => entry.Key)];
-    }
+    private HashSet<ItemId> HeldAt(TruckStation station) =>
+        [.. (_inTheFlow.GetValueOrDefault(station.Id)?.Stock ?? new Dictionary<ItemId, decimal>()).Where(entry => entry.Value > 0).Select(entry => entry.Key)];
 
     private HashSet<ItemId> BroughtBy(Vehicle vehicle, TruckStation station)
     {
