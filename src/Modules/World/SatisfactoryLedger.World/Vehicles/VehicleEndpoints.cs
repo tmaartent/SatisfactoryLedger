@@ -59,17 +59,18 @@ internal static class VehicleEndpoints
     }
 
     private static async Task<Results<Ok<VehiclesResponse>, Accepted<AnalysisPendingResponse>, NotFound, ProblemHttpResult>> GetAsync(
-        Guid id, [FromServices] IDbContextOutbox<WorldDbContext> outbox, [FromServices] IMessageBus bus, CancellationToken cancellationToken)
+        Guid id, [FromServices] IDbContextOutbox<WorldDbContext> outbox, CancellationToken cancellationToken)
     {
-        if (!await outbox.DbContext.Snapshots.AnyAsync(snapshot => snapshot.Id == id, cancellationToken))
+        StoredOfSnapshot flow = await outbox.StoredOfSnapshotAsync(id, ResultKind.Analysis, cancellationToken);
+        if (!flow.Found)
         {
             return TypedResults.NotFound();
         }
 
-        (AnalysisDocument? analysis, string? error) = await AnalysisEndpoints.StoredAsync(id, outbox.DbContext, bus, cancellationToken);
+        AnalysisDocument? analysis = flow.Content is { } content ? AnalysisDocument.FromJson(content) : null;
         return await outbox.AnswerAsync(
             id,
-            OfTheVehicles("vehicles", vehicles => VehiclesResponse.From(vehicles.WithTheFlow(analysis, error))),
+            OfTheVehicles("vehicles", vehicles => VehiclesResponse.From(vehicles.WithTheFlow(analysis, flow.Error))),
             cancellationToken);
     }
 
@@ -77,6 +78,7 @@ internal static class VehicleEndpoints
         Guid id, [FromServices] IDbContextOutbox<WorldDbContext> outbox, CancellationToken cancellationToken) =>
         outbox.AnswerAsync(id, OfTheVehicles("vehicle-path-design-risks", VehiclePathDesignRisksResponse.From), cancellationToken);
 
-    private static StoredAnswer<T> OfTheVehicles<T>(string path, Func<VehiclePathsResult, T> from) =>
+    private static StoredAnswer<T> OfTheVehicles<T>(string path, Func<VehiclePathsResult, T> from)
+        where T : class =>
         new(ResultKind.Vehicles, path, "The vehicles of this snapshot couldn't be worked out", VehiclesFailedCode, content => from(VehiclePathsResult.FromJson(content)));
 }

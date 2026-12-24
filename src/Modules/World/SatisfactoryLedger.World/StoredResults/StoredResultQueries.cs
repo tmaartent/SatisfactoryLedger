@@ -65,6 +65,24 @@ internal static class StoredResultQueries
     public static Task<bool> IsCurrentAsync(this WorldDbContext db, Guid snapshotId, ResultKind kind, CancellationToken cancellationToken) =>
         db.Results.Where(StoredResult.CurrentOf(kind)).AnyAsync(result => result.SnapshotId == snapshotId, cancellationToken);
 
+    public static Task<string?> CurrentContentAsync(this WorldDbContext db, Guid snapshotId, ResultKind kind, CancellationToken cancellationToken) =>
+        db.Results.AsNoTracking().Where(StoredResult.CurrentOf(kind))
+            .Where(result => result.SnapshotId == snapshotId)
+            .Select(result => result.Content)
+            .SingleOrDefaultAsync(cancellationToken);
+
+    public static Task<string?> ReadyContentAsync(this WorldDbContext db, Guid snapshotId, ResultKind kind, CancellationToken cancellationToken) =>
+        db.Results.AsNoTracking()
+            .Where(result => result.SnapshotId == snapshotId && result.Kind == kind && result.Status == AnalysisStatus.Ready)
+            .Select(result => result.Content)
+            .SingleOrDefaultAsync(cancellationToken);
+
+    public static IQueryable<StoredResult> AtCurrentVersion(this WorldDbContext db, ResultKind kind)
+    {
+        int version = kind.CurrentVersion();
+        return db.Results.Where(result => result.Kind == kind && result.Version == version);
+    }
+
     public static IQueryable<StoredSnapshot> WithoutCurrent(this WorldDbContext db, ResultKind kind)
     {
         IQueryable<StoredResult> current = db.Results.Where(StoredResult.CurrentOf(kind));

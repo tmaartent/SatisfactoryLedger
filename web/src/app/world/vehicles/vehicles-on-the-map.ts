@@ -3,7 +3,7 @@ import * as L from 'leaflet';
 
 import { sameContent } from '../../shared/same-content';
 import { PathLooks, pathLooks } from './path-looks';
-import { FitVisible } from '../route-on-the-map';
+import { MapView } from '../map/map-view';
 import { PathDesignChoice, pathDesignChoice, PathDesignTabKey } from './path-design-choice';
 import { VehicleChoice, vehicleChoice, VehicleShapes, VehiclesTabKey } from './vehicle-choice';
 import { atAStationOrNot, VehicleMarkers } from './vehicle-markers';
@@ -29,7 +29,7 @@ export function vehiclesOnTheMap(
   shapes: () => VehicleShapes | undefined,
   openTab: () => string | undefined,
   itemName: (item: string) => string,
-  fitVisible: FitVisible,
+  view: Pick<MapView, 'highlight'>,
   vehicleClicked: () => void,
   choosesAnArea: () => boolean,
 ): VehiclesOnTheMap {
@@ -59,7 +59,7 @@ export function vehiclesOnTheMap(
     layer.drawRisks(showsDesign() ? design.shown() : [], (risk) => design.picked.set(risk));
   const highlight = () => {
     const bounds = layer.highlight(paths(), risks.lit()?.place ?? null);
-    if (bounds) fitVisible(bounds, 48, 1);
+    if (bounds) view.highlight(bounds, 48, 1);
   };
   const selections = signal(0);
   const select = (vehicle: string) => {
@@ -96,7 +96,7 @@ export function vehiclesOnTheMap(
     selections();
     if (!routedVehicle()) return;
     const bounds = layer.routeBounds(untracked(paths), untracked(choice.route));
-    if (bounds) fitVisible(bounds, 48, 1);
+    if (bounds) view.highlight(bounds, 48, 1);
   });
 
   const holdsPaths = computed(() => paths().length > 0 || stations().length > 0);

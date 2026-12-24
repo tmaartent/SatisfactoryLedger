@@ -9,6 +9,7 @@ using SatisfactoryLedger.World.Contracts.Arrangement;
 using SatisfactoryLedger.World.Domain.Arrangement;
 using SatisfactoryLedger.World.Persistence;
 using SatisfactoryLedger.World.Snapshots;
+using SatisfactoryLedger.World.StoredResults;
 
 namespace SatisfactoryLedger.World.Arrangement;
 
@@ -39,8 +40,7 @@ internal static class InternalArrangementEndpoints
             return TypedResults.NotFound();
         }
 
-        Analysis.StoredAnalysis? stored = await db.Analyses.AsNoTracking().SingleOrDefaultAsync(analysis => analysis.SnapshotId == run.SnapshotId, cancellationToken);
-        if (stored is not { Status: Analysis.AnalysisStatus.Ready, Content: { } content })
+        if (await db.ReadyContentAsync(run.SnapshotId, ResultKind.Analysis, cancellationToken) is not { } content)
         {
             return TypedResults.Conflict();
         }

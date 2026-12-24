@@ -44,14 +44,9 @@ internal sealed partial class AnalysisRequeue(IServiceScopeFactory scopes, IHost
 
     public static async Task<List<Guid>> ToAnalyseAsync(WorldDbContext db, CancellationToken cancellationToken)
     {
-        IQueryable<StoredSnapshot> toAnalyse = db.Snapshots
-            .Where(snapshot => !db.Analyses.Any(analysis =>
-                analysis.SnapshotId == snapshot.Id && analysis.Status == AnalysisStatus.Ready && analysis.Version == AnalysisDocument.CurrentVersion));
-        foreach (ResultKind kind in ResultKinds.All)
-        {
-            toAnalyse = toAnalyse.Union(db.WithoutCurrent(kind));
-        }
-
+        IQueryable<StoredSnapshot> toAnalyse = ResultKinds.All
+            .Select(db.WithoutCurrent)
+            .Aggregate((some, others) => some.Union(others));
         return await toAnalyse.AsNoTracking()
             .OrderBy(snapshot => snapshot.ImportedAt)
             .Select(snapshot => snapshot.Id)

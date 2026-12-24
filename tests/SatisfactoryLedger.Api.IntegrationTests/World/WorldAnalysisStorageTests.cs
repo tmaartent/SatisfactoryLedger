@@ -10,6 +10,7 @@ using SatisfactoryLedger.Api.IntegrationTests.Catalog;
 using SatisfactoryLedger.World.Analysis;
 using SatisfactoryLedger.World.Persistence;
 using SatisfactoryLedger.World.Contracts.Analysis;
+using SatisfactoryLedger.World.StoredResults;
 
 namespace SatisfactoryLedger.Api.IntegrationTests.World;
 
@@ -27,28 +28,11 @@ public sealed class WorldAnalysisStorageTests(LedgerApiFactory api) : IAsyncLife
         return await _client.ImportSaveAsync(WorldClient.TestWorld);
     }
 
-    private async Task<Guid> CopyWithAnalysisAsync(Guid original, Func<Guid, StoredAnalysis> analysisFor)
-    {
-        await using AsyncServiceScope scope = api.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<WorldDbContext>();
-        StoredSnapshot source = await db.Snapshots.AsNoTracking().SingleAsync(snapshot => snapshot.Id == original, TestContext.Current.CancellationToken);
-        var copy = new StoredSnapshot
+    private Task<Guid> CopyWithAnalysisAsync(Guid original, AnalysisStatus status, int version = AnalysisDocument.CurrentVersion, string? content = null, string? error = null) =>
+        api.CopyWithResultsAsync(original, id => new StoredResult
         {
-            Id = Guid.CreateVersion7(),
-            SessionName = source.SessionName,
-            GameBuild = source.GameBuild,
-            SavedAt = source.SavedAt,
-            ImportedAt = source.ImportedAt,
-            Counts = source.Counts,
-            UnknownRecipes = source.UnknownRecipes,
-            Unsupported = source.Unsupported,
-            Content = source.Content,
-        };
-        db.Snapshots.Add(copy);
-        db.Analyses.Add(analysisFor(copy.Id));
-        await db.SaveChangesAsync(TestContext.Current.CancellationToken);
-        return copy.Id;
-    }
+            SnapshotId = id, Kind = ResultKind.Analysis, Status = status, Version = version, Content = content, Error = error,
+        });
 
     [Fact]
     public async Task A_new_snapshot_says_its_analysis_is_pending()
@@ -66,8 +50,8 @@ public sealed class WorldAnalysisStorageTests(LedgerApiFactory api) : IAsyncLife
         await _client.WaitForAnalysisAsync(snapshot.Id);
 
         await using AsyncServiceScope scope = api.Services.CreateAsyncScope();
-        StoredAnalysis stored = await scope.ServiceProvider.GetRequiredService<WorldDbContext>().Analyses
-            .SingleAsync(analysis => analysis.SnapshotId == snapshot.Id, TestContext.Current.CancellationToken);
+        StoredResult stored = await scope.ServiceProvider.GetRequiredService<WorldDbContext>().Results
+            .SingleAsync(result => result.SnapshotId == snapshot.Id && result.Kind == ResultKind.Analysis, TestContext.Current.CancellationToken);
         Assert.Equal((AnalysisStatus.Ready, AnalysisDocument.CurrentVersion), (stored.Status, stored.Version));
         Assert.NotNull(stored.Content);
         Assert.NotNull(stored.Duration);
@@ -77,7 +61,7 @@ public sealed class WorldAnalysisStorageTests(LedgerApiFactory api) : IAsyncLife
     public async Task While_the_analysis_is_pending_the_api_says_so_with_202()
     {
         Snapshot imported = await ImportTestWorldAsync();
-        Guid pending = await CopyWithAnalysisAsync(imported.Id, StoredAnalysis.PendingFor);
+        Guid pending = await CopyWithAnalysisAsync(imported.Id, AnalysisStatus.Pending);
 
         HttpResponseMessage response = await _client.GetAsync($"/api/v1/world/snapshots/{pending}/analysis", TestContext.Current.CancellationToken);
 
@@ -90,13 +74,7 @@ public sealed class WorldAnalysisStorageTests(LedgerApiFactory api) : IAsyncLife
     public async Task A_failed_analysis_is_a_problem_with_its_reason()
     {
         Snapshot imported = await ImportTestWorldAsync();
-        Guid failed = await CopyWithAnalysisAsync(imported.Id, id => new StoredAnalysis
-        {
-            SnapshotId = id,
-            Status = AnalysisStatus.Failed,
-            Version = AnalysisDocument.CurrentVersion,
-            Error = "Something went wrong",
-        });
+        Guid failed = await CopyWithAnalysisAsync(imported.Id, AnalysisStatus.Failed, error: "Something went wrong");
 
         HttpResponseMessage response = await _client.GetAsync($"/api/v1/world/snapshots/{failed}/analysis", TestContext.Current.CancellationToken);
 
@@ -106,15 +84,27 @@ public sealed class WorldAnalysisStorageTests(LedgerApiFactory api) : IAsyncLife
     }
 
     [Fact]
+    public async Task Two_reads_of_an_outdated_analysis_ask_for_it_once()
+    {
+        Snapshot imported = await ImportTestWorldAsync();
+        await _client.WaitUntilEverythingIsWorkedOutAsync(imported.Id);
+        Guid outdated = await CopyWithAnalysisAsync(imported.Id, AnalysisStatus.Ready, AnalysisDocument.CurrentVersion - 1, "{}");
+
+        HttpResponseMessage first = await _client.GetAsync($"/api/v1/world/snapshots/{outdated}/analysis", TestContext.Current.CancellationToken);
+        await _client.GetAsync($"/api/v1/world/snapshots/{outdated}/analysis", TestContext.Current.CancellationToken);
+        await WaitUntilCurrentAsync(outdated);
+
+        Assert.Equal(HttpStatusCode.Accepted, first.StatusCode);
+        Assert.Equal(1, api.TimesAsked($"/internal/world/snapshots/{outdated}/flow-network"));
+    }
+
+    [Fact]
     public async Task At_startup_every_snapshot_without_a_current_analysis_is_analysed_again()
     {
         Snapshot imported = await ImportTestWorldAsync();
         await _client.WaitUntilEverythingIsWorkedOutAsync(imported.Id);
-        Guid outdated = await CopyWithAnalysisAsync(imported.Id, id => new StoredAnalysis
-        {
-            SnapshotId = id, Status = AnalysisStatus.Ready, Version = AnalysisDocument.CurrentVersion - 1, Content = "{}",
-        });
-        Guid failed = await CopyWithAnalysisAsync(imported.Id, id => new StoredAnalysis { SnapshotId = id, Status = AnalysisStatus.Failed, Error = "Restart" });
+        Guid outdated = await CopyWithAnalysisAsync(imported.Id, AnalysisStatus.Ready, AnalysisDocument.CurrentVersion - 1, "{}");
+        Guid failed = await CopyWithAnalysisAsync(imported.Id, AnalysisStatus.Failed, version: 0, error: "Restart");
 
         await using AsyncServiceScope scope = api.Services.CreateAsyncScope();
         List<Guid> toAnalyse = await AnalysisRequeue.ToAnalyseAsync(scope.ServiceProvider.GetRequiredService<WorldDbContext>(), TestContext.Current.CancellationToken);
@@ -127,11 +117,8 @@ public sealed class WorldAnalysisStorageTests(LedgerApiFactory api) : IAsyncLife
     {
         Snapshot imported = await ImportTestWorldAsync();
         await _client.WaitForAnalysisAsync(imported.Id);
-        Guid outdated = await CopyWithAnalysisAsync(imported.Id, id => new StoredAnalysis
-        {
-            SnapshotId = id, Status = AnalysisStatus.Ready, Version = AnalysisDocument.CurrentVersion - 1, Content = "{}",
-        });
-        Guid failed = await CopyWithAnalysisAsync(imported.Id, id => new StoredAnalysis { SnapshotId = id, Status = AnalysisStatus.Failed, Error = "Restart" });
+        Guid outdated = await CopyWithAnalysisAsync(imported.Id, AnalysisStatus.Ready, AnalysisDocument.CurrentVersion - 1, "{}");
+        Guid failed = await CopyWithAnalysisAsync(imported.Id, AnalysisStatus.Failed, version: 0, error: "Restart");
 
         await using WebApplicationFactory<Program> restarted = api.WithWebHostBuilder(_ => { });
         HttpClient client = restarted.CreateClient();
@@ -148,8 +135,8 @@ public sealed class WorldAnalysisStorageTests(LedgerApiFactory api) : IAsyncLife
         {
             await using AsyncServiceScope scope = api.Services.CreateAsyncScope();
             var db = scope.ServiceProvider.GetRequiredService<WorldDbContext>();
-            List<StoredAnalysis> analyses = await db.Analyses.AsNoTracking()
-                .Where(analysis => snapshots.Contains(analysis.SnapshotId)).ToListAsync(TestContext.Current.CancellationToken);
+            List<StoredResult> analyses = await db.Results.AsNoTracking()
+                .Where(result => result.Kind == ResultKind.Analysis && snapshots.Contains(result.SnapshotId)).ToListAsync(TestContext.Current.CancellationToken);
             if (analyses.Count == snapshots.Length && analyses.All(analysis => analysis.IsCurrent))
             {
                 return;
