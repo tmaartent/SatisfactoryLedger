@@ -460,8 +460,9 @@
     } @else {
       <p class="muted">
         Click a machine to see its recipe, what it holds, and why it runs as it does; a belt, pipe
-        or lift to see what's on it; a rail piece or a vehicle path to see what it is; a vehicle to
-        see its route.
+        or lift to see what's on it; a rail piece or a vehicle path to see what it is{{
+          factory() ? '' : '; a vehicle to see its route'
+        }}.
       </p>
     }
   </div>
