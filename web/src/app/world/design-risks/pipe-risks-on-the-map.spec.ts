@@ -176,7 +176,7 @@ describe('the pipe risks on the map (BR-A24)', () => {
     await vi.advanceTimersByTimeAsync(2000);
     await settled();
 
-    expect(onTheMap.listing().listed).toHaveLength(3);
+    expect(onTheMap.choice.listing().listed).toHaveLength(3);
     expect(worldMapLoader).toHaveBeenCalledTimes(2);
   });
 
@@ -184,34 +184,6 @@ describe('the pipe risks on the map (BR-A24)', () => {
     const { worldMapLoader } = await onAMap();
 
     expect(worldMapLoader).toHaveBeenCalledTimes(1);
-  });
-
-  it('lists the risks of connected networks, and counts the unconnected ones', async () => {
-    const { onTheMap } = await onAMap();
-
-    expect(onTheMap.listing().listed.map((listed) => listed.piece)).toEqual([
-      'pump-1',
-      'pipe-1',
-      'pump-3',
-    ]);
-    expect(onTheMap.listing().unconnected).toBe(1);
-  });
-
-  it('lists the unconnected risks too once they are shown', async () => {
-    const { onTheMap, settled } = await onAMap();
-
-    onTheMap.showUnconnected.set(true);
-    await settled();
-
-    expect(onTheMap.listing().listed).toHaveLength(4);
-  });
-
-  it('names a piece by the building the world map says it is, and any other building by the given name', async () => {
-    const { onTheMap } = await onAMap();
-
-    expect(onTheMap.names().piece('pump-1')).toBe('named Build_PipelinePump_C');
-    expect(onTheMap.names().piece('unknown')).toBe('unknown');
-    expect(onTheMap.names().building('Build_Blender_C')).toBe('named Build_Blender_C');
   });
 
   it('puts one marker per listed risk on the map only while the Pipe design tab is open', async () => {
@@ -257,7 +229,7 @@ describe('the pipe risks on the map (BR-A24)', () => {
     const { onTheMap, markers, openTab, settled } = await onAMap();
     openTab.set('pipe-design');
 
-    onTheMap.showUnconnected.set(true);
+    onTheMap.choice.showUnused.set(true);
     await settled();
 
     expect(markers()).toHaveLength(4);
@@ -267,11 +239,11 @@ describe('the pipe risks on the map (BR-A24)', () => {
     const { onTheMap, markers, openTab, settled } = await onAMap();
     openTab.set('pipe-design');
 
-    onTheMap.unticked.set(new Set(['pumpThatLiftsNothing']));
+    onTheMap.choice.unticked.set(new Set(['pumpThatLiftsNothing']));
     await settled();
     expect(markers()).toHaveLength(2);
 
-    onTheMap.unticked.set(new Set());
+    onTheMap.choice.unticked.set(new Set());
     await settled();
     expect(markers()).toHaveLength(3);
   });
@@ -289,51 +261,5 @@ describe('the pipe risks on the map (BR-A24)', () => {
     expect(popup).toContain('named Build_PipelinePump_C');
     expect(popup).toContain('named Build_Blender_C ×2, named Build_WaterPump_C');
     expect(popup).toContain('3 pipes only unpowered pumps lift');
-  });
-  describe('the chosen risk', () => {
-    it('says what it is, where and with which machines, and opens the area around it in 3D with it chosen', async () => {
-      const { onTheMap, settled } = await onAMap();
-
-      onTheMap.chosen.set(onTheMap.listing().listed[0]);
-      await settled();
-
-      expect(onTheMap.chosenRisk()).toEqual({
-        title: 'A pump without power',
-        piece: 'named Build_PipelinePump_C',
-        machines: 'named Build_Blender_C ×2, named Build_WaterPump_C',
-        numbers: ['3 pipes only unpowered pumps lift'],
-        seeIn3d: {
-          route: ['/snapshots', 's1', 'area'],
-          query: {
-            x0: '-3000',
-            y0: '4000',
-            x1: '3000',
-            y1: '10000',
-            pipeDesign: 'pumpWithoutPower',
-            piece: 'pump-1',
-          },
-        },
-      });
-    });
-
-    it('is nothing until a risk is chosen', async () => {
-      const { onTheMap } = await onAMap();
-
-      expect(onTheMap.chosenRisk()).toBeNull();
-    });
-
-    it('is let go of once the list no longer holds it', async () => {
-      const { onTheMap, settled } = await onAMap();
-      onTheMap.showUnconnected.set(true);
-      await settled();
-      onTheMap.chosen.set(onTheMap.listing().listed.find((listed) => listed.unconnected)!);
-      await settled();
-
-      onTheMap.showUnconnected.set(false);
-      await settled();
-
-      expect(onTheMap.chosen()).toBeNull();
-      expect(onTheMap.chosenRisk()).toBeNull();
-    });
   });
 });

@@ -92,13 +92,16 @@ describe('the pipe risks in the 3D view of an area', () => {
   it('lists the risks standing in the area, the unconnected ones only once shown', async () => {
     const { risks, settled } = await settledInTheScene();
 
-    expect(risks.listing().listed.map((listed) => listed.piece)).toEqual(['pump-1', 'pump-3']);
+    expect(risks.choice.listing().listed.map((listed) => listed.piece)).toEqual([
+      'pump-1',
+      'pump-3',
+    ]);
     expect(risks.count()).toBe(2);
 
-    risks.showUnconnected.set(true);
+    risks.choice.showUnused.set(true);
     await settled();
 
-    expect(risks.listing().listed.map((listed) => listed.piece)).toEqual([
+    expect(risks.choice.listing().listed.map((listed) => listed.piece)).toEqual([
       'pump-1',
       'pump-2',
       'pump-3',
@@ -122,7 +125,7 @@ describe('the pipe risks in the 3D view of an area', () => {
     const { risks, openTab, defining, settled, lit } = await settledInTheScene();
     openTab.set('pipe-design');
 
-    risks.unticked.set(new Set(['pumpThatLiftsNothing']));
+    risks.choice.unticked.set(new Set(['pumpThatLiftsNothing']));
     await settled();
     expect(lit()).toBe(1);
 
@@ -131,24 +134,9 @@ describe('the pipe risks in the 3D view of an area', () => {
     expect(lit()).toBe(0);
   });
 
-  it('lets go of the focused risk once it is no longer listed', async () => {
-    const { risks, settled } = await settledInTheScene();
-    risks.showUnconnected.set(true);
-    await settled();
-    const unconnected = risks.listing().listed.find((listed) => listed.piece === 'pump-2')!;
-
-    risks.focused.set(unconnected);
-    await settled();
-    expect(risks.focused()).toBe(unconnected);
-
-    risks.showUnconnected.set(false);
-    await settled();
-    expect(risks.focused()).toBeNull();
-  });
-
-  it('frames the focused risk around its place, only while it is lit', async () => {
+  it('frames the picked risk around its place, only while it is lit', async () => {
     const { risks, openTab, framed, settled } = await settledInTheScene();
-    risks.focused.set(risks.listing().listed[1]);
+    risks.choice.picked.set(risks.choice.listing().listed[1]);
     await settled();
     expect(framed).toEqual([]);
 
@@ -158,7 +146,7 @@ describe('the pipe risks in the 3D view of an area', () => {
     expect(framed[0].getCenter(new THREE.Vector3()).x).toBeCloseTo(30);
   });
 
-  it('focuses the risk a link names once the risks are worked out, showing the unconnected ones for it', async () => {
+  it('picks the risk a See in 3D link names by its piece once the risks are worked out', async () => {
     let answer: (answered: Answer) => void = () => undefined;
     const { risks, settled } = inTheScene(new Promise((resolve) => (answer = resolve)));
 
@@ -166,20 +154,8 @@ describe('the pipe risks in the 3D view of an area', () => {
     answer({ status: 200, body: designRisks });
     await settled();
 
-    expect(risks.focused()?.piece).toBe('pump-2');
-    expect(risks.showUnconnected()).toBe(true);
-  });
-
-  it('chooses only once, so a later listing leaves the focus as the player set it', async () => {
-    const { risks, settled } = await settledInTheScene();
-
-    risks.choose({ kind: 'pumpThatLiftsNothing', piece: 'pump-3' });
-    await settled();
-    risks.focused.set(null);
-    risks.showUnconnected.set(true);
-    await settled();
-
-    expect(risks.focused()).toBeNull();
+    expect(risks.choice.picked()?.piece).toBe('pump-2');
+    expect(risks.choice.showUnused()).toBe(true);
   });
 
   it('counts the risks as pending while the analysis service works them out', () => {

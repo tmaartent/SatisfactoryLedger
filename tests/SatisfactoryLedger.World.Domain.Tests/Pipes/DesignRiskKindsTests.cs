@@ -1,4 +1,5 @@
 using SatisfactoryLedger.World.Domain.Pipes;
+using SatisfactoryLedger.World.Domain.Risks;
 
 namespace SatisfactoryLedger.World.Domain.Tests.Pipes;
 
@@ -63,20 +64,52 @@ public class DesignRiskKindsTests
     [MemberData(nameof(KindsThatNeedEachFact))]
     public void A_snapshot_that_lacks_a_fact_leaves_out_exactly_the_kinds_that_need_it(KnownPipeFacts missing, DesignRiskKind[] needIt)
     {
-        DesignRiskReport report = PumpedLine().Without(missing).Risks();
+        RiskReport<DesignRiskKind, DesignRisk> report = PumpedLine().Without(missing).Risks();
 
-        Assert.Equal(needIt.Order(), report.Unchecked.Keys.Order());
-        Assert.All(report.Unchecked.Values, fact => Assert.Equal(missing, fact));
+        Assert.Equal(needIt.Order(), report.Kinds.Where(kind => kind.NotCheckedBecause is not null).Select(kind => kind.Kind).Order());
+        Assert.All(needIt, kind => Assert.Equal(DesignRiskKinds.NotCheckedBecause(missing), report.KindOf(kind).NotCheckedBecause));
         Assert.DoesNotContain(report.Risks, risk => needIt.Contains(risk.Kind));
     }
 
     [Fact]
-    public void A_kind_lacking_several_facts_stores_each_one_and_no_fact_it_has()
+    public void A_kind_lacking_several_facts_names_each_one_and_no_fact_it_has()
     {
-        DesignRiskReport report = PumpedLine().Without(KnownPipeFacts.PumpDirection | KnownPipeFacts.Gases).Risks();
+        RiskReport<DesignRiskKind, DesignRisk> report = PumpedLine().Without(KnownPipeFacts.PumpDirection | KnownPipeFacts.Gases).Risks();
 
-        Assert.Equal(KnownPipeFacts.PumpDirection | KnownPipeFacts.Gases, report.Unchecked[DesignRiskKind.NearTheLimit]);
-        Assert.Equal(KnownPipeFacts.Gases, report.Unchecked[DesignRiskKind.PumpWithoutPower]);
+        Assert.Equal(DesignRiskKinds.NotCheckedBecause(KnownPipeFacts.PumpDirection | KnownPipeFacts.Gases), report.KindOf(DesignRiskKind.NearTheLimit).NotCheckedBecause);
+        Assert.Equal(DesignRiskKinds.NotCheckedBecause(KnownPipeFacts.Gases), report.KindOf(DesignRiskKind.PumpWithoutPower).NotCheckedBecause);
+    }
+
+    [Fact]
+    public void The_report_counts_each_kind_and_lists_every_kind_in_the_kinds_own_order()
+    {
+        RiskReport<DesignRiskKind, DesignRisk> report = new HandMadeLayout()
+            .Pipe("from the extractor", bottom: 0).Pump("dead pump", at: 0, outlet: "to the refinery", powered: false).Pipe("to the refinery", bottom: 0)
+            .Line("from the extractor", "dead pump", "to the refinery")
+            .Output("extractor", "from the extractor", at: 0)
+            .Input("refinery", "to the refinery", at: 0)
+            .Risks();
+
+        Assert.Equal(Enum.GetValues<DesignRiskKind>(), report.Kinds.Select(kind => kind.Kind));
+        Assert.Equal(1, report.Kinds.Single(kind => kind.Kind == DesignRiskKind.PumpWithoutPower).Count);
+        Assert.Equal(0, report.Kinds.Single(kind => kind.Kind == DesignRiskKind.BufferOnAGasLine).Count);
+        Assert.All(report.Kinds, kind => Assert.Null(kind.NotCheckedBecause));
+        Assert.Null(report.NotCheckedBecause);
+    }
+
+    [Fact]
+    public void The_report_keeps_the_risks_in_the_order_they_are_found_not_by_kind()
+    {
+        RiskReport<DesignRiskKind, DesignRisk> report = new HandMadeLayout()
+            .Pipe("from the extractor", bottom: 0).Pump("needless pump", at: 0, outlet: "to the refinery").Pipe("to the refinery", bottom: 0)
+            .Line("from the extractor", "needless pump", "to the refinery")
+            .Output("extractor", "from the extractor", at: 0)
+            .Input("refinery", "to the refinery", at: 0)
+            .Pipe("gas in", bottom: 0, gas: true).Buffer("gas buffer", at: 0, top: 5, gas: true)
+            .Line("gas in", "gas buffer")
+            .Risks();
+
+        Assert.Equal([DesignRiskKind.PumpThatLiftsNothing, DesignRiskKind.BufferOnAGasLine], report.Risks.Select(risk => risk.Kind));
     }
 
     [Theory]

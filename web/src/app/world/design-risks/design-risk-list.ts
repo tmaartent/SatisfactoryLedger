@@ -5,6 +5,7 @@ import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { SecondaryOutputPlacement } from '../../api/models/secondary-output-placement';
 import { WorldMapResponse } from '../../api/models/world-map-response';
 import { escapeHtml } from '../map/map-model';
+import { DesignRisk } from '../risks/design-listing';
 import { numberText } from '../risk-number';
 
 const MostMachinesNamed = 3;
@@ -33,18 +34,24 @@ export const pipeDesignLooks: Record<DesignRiskKind, PipeDesignLook> = {
   pumpOnAGasLine: { colour: '#b0bec5', offset: [-5, 20] },
 };
 
+export type PipeRisk = DesignRiskResponse & DesignRisk;
+
+export function pipeRisksOf(risks: readonly DesignRiskResponse[]): PipeRisk[] {
+  return risks.map((risk) => ({ ...risk, sitsAt: risk.piece, unused: risk.unconnected }));
+}
+
 export interface PipeDesignGroup {
   kind: DesignRiskKindResponse;
-  parts: DesignRiskResponse[];
+  parts: PipeRisk[];
 }
 
 export interface DesignRiskListing {
-  listed: DesignRiskResponse[];
+  listed: PipeRisk[];
   unconnected: number;
 }
 
 export function designRiskListing(
-  risks: DesignRiskResponse[],
+  risks: readonly PipeRisk[],
   showUnconnected: boolean,
 ): DesignRiskListing {
   return {
@@ -53,10 +60,7 @@ export function designRiskListing(
   };
 }
 
-export function kindGroups(
-  kinds: DesignRiskKindResponse[],
-  listed: DesignRiskResponse[],
-): PipeDesignGroup[] {
+export function kindGroups(kinds: DesignRiskKindResponse[], listed: PipeRisk[]): PipeDesignGroup[] {
   return kinds
     .map((kind) => ({ kind, parts: listed.filter((part) => part.kind === kind.kind) }))
     .sort((one, other) => rankInTheList(one) - rankInTheList(other));

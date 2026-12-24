@@ -465,16 +465,16 @@
   </div>
 </ng-template>
 <ng-template appSidebarTab="pipe-design" label="Pipe design" icon="plumbing" [order]="0.5">
-  @if (pipeRisks.answer.error(); as error) {
+  @if (pipeRisks.choice.answer.error(); as error) {
     <p class="panel muted">The design risks couldn't be worked out: {{ problem(error) }}</p>
-  } @else if (loaded(pipeRisks.answer); as report) {
+  } @else if (pipeRisks.choice.report(); as report) {
     <app-pipe-design-tab
       [kinds]="report.kinds"
-      [listing]="pipeRisks.listing()"
-      [names]="pipeRisks.names()"
-      [(showUnconnected)]="pipeRisks.showUnconnected"
-      [(unticked)]="pipeRisks.unticked"
-      [(focused)]="pipeRisks.focused"
+      [listing]="pipeRisks.choice.listing()"
+      [names]="pipeRisks.choice.names()"
+      [(showUnconnected)]="pipeRisks.choice.showUnused"
+      [(unticked)]="pipeRisks.choice.unticked"
+      [(picked)]="pipeRisks.choice.picked"
     >
       <p class="muted">
         What the Pipeline Manual advises against here, lit up in the view while this tab is open.

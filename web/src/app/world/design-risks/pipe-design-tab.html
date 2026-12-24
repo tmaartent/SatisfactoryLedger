@@ -14,7 +14,7 @@
 }
 <div class="design-risks">
   @for (group of groups(); track group.kind.kind) {
-    <details [class.quiet]="group.parts.length === 0" [open]="holdsFocused(group.parts)">
+    <details [class.quiet]="group.parts.length === 0" [open]="holdsPicked(group.parts)">
       <summary>
         @if (group.parts.length > 0) {
           <input
@@ -44,16 +44,16 @@
                 [routerLink]="[]"
                 [queryParams]="{ focus: part.piece }"
                 queryParamsHandling="merge"
-                [attr.aria-current]="focused() === part ? 'true' : null"
-                (click)="focused.set(part)"
+                [attr.aria-current]="picked() === part ? 'true' : null"
+                (click)="picked.set(part)"
               >
                 <ng-container *ngTemplateOutlet="partText; context: { $implicit: part }" />
               </a>
             } @else {
               <button
                 type="button"
-                [attr.aria-pressed]="focused() === part"
-                (click)="focused.set(part)"
+                [attr.aria-pressed]="picked() === part"
+                (click)="picked.set(part)"
               >
                 <ng-container *ngTemplateOutlet="partText; context: { $implicit: part }" />
               </button>

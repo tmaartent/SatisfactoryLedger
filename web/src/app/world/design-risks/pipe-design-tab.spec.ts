@@ -6,7 +6,7 @@ import { DesignRiskKind } from '../../api/models/design-risk-kind';
 import { DesignRiskKindResponse } from '../../api/models/design-risk-kind-response';
 import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { DesignRisksResponse } from '../../api/models/design-risks-response';
-import { designRiskListing, DesignRiskNames } from './design-risk-list';
+import { designRiskListing, DesignRiskNames, PipeRisk, pipeRisksOf } from './design-risk-list';
 import { PipeDesignTab } from './pipe-design-tab';
 
 const kind = (
@@ -91,7 +91,7 @@ const names: DesignRiskNames = {
     [partsLinkToPlace]="partsLinkToPlace()"
     [(showUnconnected)]="showUnconnected"
     [(unticked)]="unticked"
-    [(focused)]="focused"
+    [(picked)]="picked"
   >
     <p class="first">What the page says first.</p>
   </app-pipe-design-tab>`,
@@ -99,12 +99,16 @@ const names: DesignRiskNames = {
 class Host {
   readonly report = report;
   readonly names = names;
-  readonly risks = signal(report.risks);
+  readonly risks = signal(pipeRisksOf(report.risks));
   readonly partsLinkToPlace = signal(false);
   readonly showUnconnected = signal(false);
   readonly listing = computed(() => designRiskListing(this.risks(), this.showUnconnected()));
   readonly unticked = signal<ReadonlySet<DesignRiskKind>>(new Set());
-  readonly focused = signal<DesignRiskResponse | null>(null);
+  readonly picked = signal<PipeRisk | null>(null);
+
+  pipeRisk(piece: string): PipeRisk | undefined {
+    return this.risks().find((risk) => risk.piece === piece);
+  }
 }
 
 async function render() {
@@ -208,7 +212,7 @@ describe('PipeDesignTab: the design risks by kind, one row per kind (BR-A24, BR-
     expect(row('Near the limit').querySelector('summary input')).toBeNull();
   });
 
-  it('focuses a part when it is clicked, pressed until another is', async () => {
+  it('picks a part when it is clicked, pressed until another is', async () => {
     const { host, row, settle } = await render();
     const button = () =>
       row('A pump that lifts nothing').querySelector<HTMLButtonElement>('li button')!;
@@ -216,7 +220,7 @@ describe('PipeDesignTab: the design risks by kind, one row per kind (BR-A24, BR-
     button().click();
     await settle();
 
-    expect(host.focused()).toBe(needless);
+    expect(host.picked()).toBe(host.pipeRisk('pump-3'));
     expect(button().getAttribute('aria-pressed')).toBe('true');
   });
 
@@ -231,10 +235,10 @@ describe('PipeDesignTab: the design risks by kind, one row per kind (BR-A24, BR-
     expect(row('A pump that lifts nothing').querySelector('li button')).toBeNull();
   });
 
-  it('opens the kind of a part focused from outside, such as a See in 3D link', async () => {
+  it('opens the kind of a part picked from outside, such as a See in 3D link', async () => {
     const { host, row, settle } = await render();
 
-    host.focused.set(needless);
+    host.picked.set(host.pipeRisk('pump-3')!);
     await settle();
 
     expect(row('A pump that lifts nothing').open).toBe(true);
@@ -250,7 +254,7 @@ describe('PipeDesignTab: the design risks by kind, one row per kind (BR-A24, BR-
     link().click();
     await settle();
 
-    expect(host.focused()).toBe(needless);
+    expect(host.picked()).toBe(host.pipeRisk('pump-3'));
     expect(link().getAttribute('aria-current')).toBe('true');
     expect(row('A pump without power').querySelector('li a')?.hasAttribute('aria-current')).toBe(
       false,
@@ -283,7 +287,7 @@ describe('PipeDesignTab: the design risks by kind, one row per kind (BR-A24, BR-
 
     it('has no toggle when no part stands on an unconnected network', async () => {
       const { host, element, settle } = await render();
-      host.risks.set([pumpOne, output]);
+      host.risks.set(pipeRisksOf([pumpOne, output]));
       await settle();
 
       expect(toggle(element)).toBeNull();
@@ -292,7 +296,7 @@ describe('PipeDesignTab: the design risks by kind, one row per kind (BR-A24, BR-
 
   it('says no design risk stands here when none is listed', async () => {
     const { host, element, settle } = await render();
-    host.risks.set([pumpTwo]);
+    host.risks.set(pipeRisksOf([pumpTwo]));
     await settle();
 
     expect(element.textContent).toContain('No design risks stand here.');
