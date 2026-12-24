@@ -9,7 +9,7 @@ Run `scripts/agent/check.sh <target>` from the repo or worktree root (the Bash t
 |---|---|
 | `spec <path>` | the red-green loop on a web spec, e.g. `spec src/app/world/map/map-page.spec.ts` |
 | `dotnet <filter>` | the red-green loop on .NET tests, e.g. `dotnet FullyQualifiedName~DesignRisks` |
-| `web` | before a commit that touches `web/`: test, lint, typecheck, format |
+| `web` | before a commit that touches `web/`: test, lint, typecheck, production build (the only step that checks the stylesheet budgets), format |
 | `e2e` | before a commit that changes what a page calls or shows; it clears and retakes the `evidence()` screenshots |
 | `dotnet` | before a commit that touches `src/` or `tests/` (starts Docker Desktop for the integration tests, or says it left them out) |
 | `all` | once per spec run, on the integration branch after the review's fixes are merged (`spec-run`); a branch outside a spec run: once, before reporting it done |

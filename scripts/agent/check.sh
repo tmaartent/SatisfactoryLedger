@@ -2,7 +2,7 @@
 # Runs the checks quietly: one line per check, and only the failing lines when one fails. The full log stays on disk.
 # Usage: scripts/agent/check.sh <target> [arg]
 #   spec <path>       one web spec, e.g. src/app/world/map/map-page.spec.ts
-#   web               npm test, lint, typecheck, format
+#   web               npm test, lint, typecheck, production build, format
 #   e2e               the Playwright page tests on recorded answers, then the near-duplicate check pr-evidence.sh
 #                     makes on this branch's screenshots
 #   dotnet [filter]   build (a note when it changes the API contract in api/), then dotnet test (with --filter when
@@ -35,6 +35,7 @@ web() {
   run web-test bash -c 'cd web && npm test --silent -- --watch=false'
   run web-lint bash -c 'cd web && npm run -s lint'
   run web-typecheck bash -c 'cd web && npm run -s typecheck'
+  run web-build bash -c 'cd web && npm run -s build'
   local before
   before=$(fingerprint web)
   run web-format bash -c 'cd web && npm run -s format'
