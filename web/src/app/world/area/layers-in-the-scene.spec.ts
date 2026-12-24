@@ -4,13 +4,19 @@ import * as THREE from 'three';
 
 import { stageFromAbove } from '../stage/stage-from-above.testing';
 import { PressedPiece } from './area-in-the-scene';
-import { layersInTheScene, LitInTheScene, SceneLayer } from './layers-in-the-scene';
+import { layersInTheScene, LitInTheScene, NamedPieces, SceneLayer } from './layers-in-the-scene';
 
 const slab = (x: number, height: number) => {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(10, 1, 10));
   mesh.position.set(x + 0.3, height, 0.2);
   return mesh;
 };
+
+const named = (inTheHint: string[], toSee = 'what it is'): NamedPieces => ({
+  inTheHint,
+  inTheInfo: `a ${inTheHint.join(' or ')}`,
+  toSee,
+});
 
 function aLayer(name: string, height: number, at = { piece: 0, lit: 100 }) {
   const group = new THREE.Group();
@@ -20,12 +26,15 @@ function aLayer(name: string, height: number, at = { piece: 0, lit: 100 }) {
   const picked = signal<string | null>(null);
   const lit = signal<LitInTheScene | null>(null);
   const dispose = vi.fn();
-  const layer: SceneLayer<string> = {
+  const names = signal<readonly NamedPieces[]>([named([name])]);
+  const layer: SceneLayer<string, string> = {
     drawing: [{ group, dispose }],
     pieces: {
       pressable: () => [piece],
       pickAt: () => () => picked.set(name),
       letGo: () => picked.set(null),
+      names,
+      pressed: picked,
     },
     lit,
     card: signal(`card of ${name}`),
@@ -36,10 +45,10 @@ function aLayer(name: string, height: number, at = { piece: 0, lit: 100 }) {
         ? null
         : { what, bounds: new THREE.Box3().setFromObject(litPiece), pointerOver: [litPiece] },
     );
-  return { layer, group, picked, light, dispose };
+  return { layer, group, picked, names, light, dispose };
 }
 
-function inTheScene(...layers: SceneLayer<string>[]) {
+function inTheScene(...layers: SceneLayer<string, string>[]) {
   const from = stageFromAbove();
   const roof = new THREE.Plane(new THREE.Vector3(0, -1, 0), Infinity);
   const framed = signal(true);
@@ -51,6 +60,9 @@ function inTheScene(...layers: SceneLayer<string>[]) {
     framed,
     hitBy: vi.fn<() => PressedPiece | null>(() => null),
     letGo: vi.fn(),
+    selected: signal<object | null>(null),
+    selectedConveyor: signal<object | null>(null),
+    names: [named(['building'], 'its recipe'), named(['belt', 'pipe'], "what's on it")],
   };
   const inScene = TestBed.runInInjectionContext(() =>
     layersInTheScene({
@@ -218,6 +230,71 @@ describe('pressing in the 3D view', () => {
 
     expect(high.picked()).toBeNull();
     expect(machine.pick).toHaveBeenCalledOnce();
+  });
+});
+
+describe('what the Info tab says of the pressed piece', () => {
+  it("is what the pressed piece's layer says of it", () => {
+    const [low, high] = [aLayer('low', 10), aLayer('high', 20)];
+    const { inScene, from } = inTheScene(low.layer, high.layer);
+    expect(inScene.pressed()).toBeNull();
+
+    from.press(0);
+
+    expect(inScene.pressed()).toBe('high');
+  });
+
+  it("is the first layer's piece when two layers have one pressed", () => {
+    const [low, high] = [aLayer('low', 10), aLayer('high', 20)];
+    const { inScene } = inTheScene(low.layer, high.layer);
+
+    high.picked.set('high');
+    low.picked.set('low');
+
+    expect(inScene.pressed()).toBe('low');
+  });
+
+  it("is the area's building or belt before any layer's piece", () => {
+    const low = aLayer('low', 10);
+    const { inScene, area } = inTheScene(low.layer);
+    low.picked.set('low');
+
+    area.selected.set({ building: 'a smelter' });
+    expect(inScene.pressed()).toBe('area');
+
+    area.selected.set(null);
+    area.selectedConveyor.set({ conveyor: 'a belt' });
+    expect(inScene.pressed()).toBe('area');
+
+    area.selectedConveyor.set(null);
+    expect(inScene.pressed()).toBe('low');
+  });
+});
+
+describe('what can be pressed', () => {
+  it("names the area's pieces, then each layer's, in the hint and in the empty Info tab", () => {
+    const [low, high] = [aLayer('low', 10), aLayer('high', 20)];
+    high.names.set([named(['high path']), named(['high car'], 'its route')]);
+    const { inScene } = inTheScene(low.layer, high.layer);
+
+    expect(inScene.canBePressed()).toEqual({
+      hint: 'Click a building, belt, pipe, low, high path or high car to see it.',
+      info:
+        "Click a building to see its recipe; a belt or pipe to see what's on it; " +
+        'a low or a high path to see what it is; a high car to see its route.',
+    });
+  });
+
+  it('follows what a layer shows now, and leaves out a layer without pieces', () => {
+    const low = aLayer('low', 10);
+    const { inScene } = inTheScene(low.layer, { drawing: [], lit: signal(null) });
+
+    low.names.set([]);
+
+    expect(inScene.canBePressed()).toEqual({
+      hint: 'Click a building, belt or pipe to see it.',
+      info: "Click a building to see its recipe; a belt or pipe to see what's on it.",
+    });
   });
 });
 

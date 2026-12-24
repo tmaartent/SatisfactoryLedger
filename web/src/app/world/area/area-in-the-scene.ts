@@ -9,6 +9,7 @@ import { WorldMapResponse } from '../../api/models/world-map-response';
 import { Position } from '../../shared/display';
 import { MachineStatus, statusColours } from '../map/map-model';
 import { disposeGeometry, Press, ScreenPoint, Stage } from '../stage/stage';
+import { NamedPieces } from './layers-in-the-scene';
 import {
   Area,
   buildingBoxes,
@@ -58,6 +59,7 @@ export interface AreaInTheScene {
   readonly cutOff: WritableSignal<number | null>;
   readonly selected: Signal<AreaBuilding | null>;
   readonly selectedConveyor: Signal<MapConveyor | null>;
+  readonly names: readonly NamedPieces[];
   at(position: Position): THREE.Vector3;
   machinesOnScreen(): (ScreenPoint & { id: string })[];
   hitBy(press: Pick<Press, 'hits'>): PressedPiece | null;
@@ -177,6 +179,18 @@ export function areaInTheScene(view: AreaView): AreaInTheScene {
     cutOff,
     selected,
     selectedConveyor,
+    names: [
+      {
+        inTheHint: ['building'],
+        inTheInfo: 'a machine',
+        toSee: 'its recipe, what it holds, and why it runs as it does',
+      },
+      {
+        inTheHint: ['belt', 'pipe', 'lift'],
+        inTheInfo: 'a belt, pipe or lift',
+        toSee: "what's on it",
+      },
+    ],
     at: (position) => sceneAt(view.area(), position),
     machinesOnScreen: () => (stage ? drawing.machinesOnScreen(stage) : []),
     hitBy: (press) => {

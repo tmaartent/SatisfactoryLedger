@@ -12,12 +12,24 @@ export interface LayerDrawing {
   dispose(): void;
 }
 
-export interface LayerPieces {
+export interface NamedPieces {
+  readonly inTheHint: readonly string[];
+  readonly inTheInfo: string;
+  readonly toSee: string;
+}
+
+export interface LayerPieces<Says = never> {
+  readonly names: Signal<readonly NamedPieces[]>;
+  readonly pressed: Signal<Says | null>;
   pressable(): readonly THREE.Object3D[];
   pickAt(hit: THREE.Intersection): (() => void) | null;
   textAt?(hit: THREE.Intersection): TooltipText | null;
   letGo(): void;
 }
+
+export type PressableLayer<Card, Says> = SceneLayer<Card, Says> & {
+  readonly pieces: LayerPieces<Says>;
+};
 
 export interface LitInTheScene {
   what: object | string;
@@ -25,9 +37,9 @@ export interface LitInTheScene {
   pointerOver: readonly THREE.Object3D[];
 }
 
-export interface SceneLayer<Card = never> {
+export interface SceneLayer<Card = never, Says = never> {
   readonly drawing: readonly LayerDrawing[];
-  readonly pieces?: LayerPieces;
+  readonly pieces?: LayerPieces<Says>;
   readonly lit: Signal<LitInTheScene | null>;
   readonly card?: Signal<Card | null>;
 }
@@ -40,16 +52,24 @@ export interface CardAtThePointer<Details> {
   above: boolean;
 }
 
-export interface LayersInTheScene<Card> {
+export interface CanBePressed {
+  hint: string;
+  info: string;
+}
+
+export interface LayersInTheScene<Card, Says> {
   readonly card: Signal<CardAtThePointer<Card> | null>;
   readonly text: Signal<CardAtThePointer<TooltipText> | null>;
+  readonly pressed: Signal<Says | 'area' | null>;
+  readonly canBePressed: Signal<CanBePressed>;
   attach(stage: Pick<Stage, 'scene' | 'canvas' | 'onPress' | 'hitsAt'>): void;
   dispose(): void;
 }
 
-export interface LayersView<Card> {
-  layers: readonly SceneLayer<Card>[];
-  area: Pick<AreaInTheScene, 'clips' | 'framed' | 'hitBy' | 'letGo'>;
+export interface LayersView<Card, Says> {
+  layers: readonly SceneLayer<Card, Says>[];
+  area: Pick<AreaInTheScene, 'clips' | 'framed' | 'hitBy' | 'letGo' | 'names'> &
+    Record<'selected' | 'selectedConveyor', () => object | null>;
   defining: () => boolean;
   frame: (box: THREE.Box3) => void;
   seen: () => ScreenBox;
@@ -57,7 +77,7 @@ export interface LayersView<Card> {
 }
 
 interface PointedAt<Card> extends ScreenPoint {
-  layer: SceneLayer<Card>;
+  layer: SceneLayer<Card, unknown>;
   lit: LitInTheScene['what'] | undefined;
   text: TooltipText | null;
   metresFromCamera: number;
@@ -66,7 +86,7 @@ interface PointedAt<Card> extends ScreenPoint {
 type Pointer = ScreenPoint & Pick<Press, 'hits'>;
 
 interface PieceUnder<Card> extends PressedPiece {
-  of?: { layer: SceneLayer<Card>; text: TooltipText | null };
+  of?: { layer: SceneLayer<Card, unknown>; text: TooltipText | null };
 }
 
 interface Pressable<Card> {
@@ -77,11 +97,13 @@ interface Pressable<Card> {
 
 const CardWidthPixels = 280;
 
-export function layersInTheScene<Card>(view: LayersView<Card>): LayersInTheScene<Card> {
+export function layersInTheScene<Card, Says>(
+  view: LayersView<Card, Says>,
+): LayersInTheScene<Card, Says> {
   for (const layer of view.layers) frameOnce(layer, view);
 
   const pointedAt = linkedSignal<
-    { defining: boolean; lit: Map<SceneLayer<Card>, LitInTheScene['what'] | undefined> },
+    { defining: boolean; lit: Map<SceneLayer<Card, unknown>, LitInTheScene['what'] | undefined> },
     PointedAt<Card> | null
   >({
     source: () => ({
@@ -160,6 +182,18 @@ export function layersInTheScene<Card>(view: LayersView<Card>): LayersInTheScene
   return {
     card: besideThePointer(({ layer, text }) => (text ? null : layer.card?.())),
     text: besideThePointer(({ text }) => text),
+    pressed: computed(() =>
+      view.area.selected() || view.area.selectedConveyor()
+        ? 'area'
+        : (view.layers.map((layer) => layer.pieces?.pressed()).find((says) => says != null) ??
+          null),
+    ),
+    canBePressed: computed(() =>
+      whatCanBePressed([
+        ...view.area.names,
+        ...view.layers.flatMap((layer) => layer.pieces?.names() ?? []),
+      ]),
+    ),
     attach: (stage) => {
       for (const { group } of view.layers.flatMap((layer) => layer.drawing)) stage.scene.add(group);
       stage.onPress(press);
@@ -186,9 +220,28 @@ export function layersInTheScene<Card>(view: LayersView<Card>): LayersInTheScene
   };
 }
 
-function frameOnce<Card>(
-  layer: SceneLayer<Card>,
-  { area, frame }: Pick<LayersView<Card>, 'area' | 'frame'>,
+function whatCanBePressed(named: readonly NamedPieces[]): CanBePressed {
+  const clauses: { names: string[]; toSee: string }[] = [];
+  for (const { inTheInfo, toSee } of named) {
+    const last = clauses.at(-1);
+    if (last?.toSee === toSee) last.names.push(inTheInfo);
+    else clauses.push({ names: [inTheInfo], toSee });
+  }
+  return {
+    hint: `Click a ${oneOf(named.flatMap(({ inTheHint }) => inTheHint))} to see it.`,
+    info: `Click ${clauses.map(({ names, toSee }) => `${oneOf(names)} to see ${toSee}`).join('; ')}.`,
+  };
+}
+
+function oneOf(names: readonly string[]): string {
+  return names.length < 2
+    ? (names[0] ?? '')
+    : `${names.slice(0, -1).join(', ')} or ${names.at(-1)}`;
+}
+
+function frameOnce<Card, Says>(
+  layer: SceneLayer<Card, Says>,
+  { area, frame }: Pick<LayersView<Card, Says>, 'area' | 'frame'>,
 ): void {
   let framed: LitInTheScene['what'] | null = null;
   effect(() => {
@@ -199,7 +252,10 @@ function frameOnce<Card>(
   });
 }
 
-function litUnder<Card>(pointer: Pointer, layer: SceneLayer<Card>): PointedAt<Card> | null {
+function litUnder<Card>(
+  pointer: Pointer,
+  layer: SceneLayer<Card, unknown>,
+): PointedAt<Card> | null {
   const lit = layer.lit();
   if (!lit || !layer.card?.()) return null;
   standWhereDrawn(layer);
@@ -218,8 +274,8 @@ function litUnder<Card>(pointer: Pointer, layer: SceneLayer<Card>): PointedAt<Ca
 
 function pieceUnder<Card>(
   pointer: Pick<Press, 'hits'>,
-  layer: SceneLayer<Card>,
-  pieces: LayerPieces,
+  layer: SceneLayer<Card, unknown>,
+  pieces: LayerPieces<unknown>,
   clips: readonly THREE.Plane[],
 ): PieceUnder<Card> | null {
   standWhereDrawn(layer);
@@ -232,7 +288,7 @@ function pieceUnder<Card>(
     : null;
 }
 
-function standWhereDrawn<Card>(layer: SceneLayer<Card>): void {
+function standWhereDrawn<Card>(layer: SceneLayer<Card, unknown>): void {
   for (const { group } of layer.drawing) group.updateMatrixWorld(true);
 }
 

@@ -72,8 +72,8 @@ import { factoriesInArea, factoriesOf, machineOwners, OutlinedFactory } from './
 import { AreaBuilding, areaInTheScene, FocusedPartMinimumAcrossMetres } from './area-in-the-scene';
 import { layersInTheScene } from './layers-in-the-scene';
 import { pipeRisksInTheScene } from './pipe-risks-in-the-scene';
-import { railsInTheScene } from './rails-in-the-scene';
-import { vehiclesInTheScene } from './vehicles-in-the-scene';
+import { PressedRailPiece, railsInTheScene } from './rails-in-the-scene';
+import { PressedVehiclePath, vehiclesInTheScene } from './vehicles-in-the-scene';
 import { truckStationLines } from '../vehicles/vehicle-path-facts';
 import { VehiclesTabKey } from '../vehicles/vehicle-choice';
 import { VehiclePathInfo } from '../vehicles/vehicle-path-info';
@@ -343,7 +343,7 @@ export class AreaPage {
     itemName: (item) => this.names.item(item),
     vehiclePressed: () => this.sidebar.show(VehiclesTabKey),
   });
-  protected readonly layers = layersInTheScene<ShownRisk>({
+  protected readonly layers = layersInTheScene<ShownRisk, PressedRailPiece | PressedVehiclePath>({
     layers: [this.pipeRisks.layer, this.rails.layer, this.vehicles.layer, this.vehicles.riskLayer],
     area: this.inTheScene,
     defining: this.draft.defining,
