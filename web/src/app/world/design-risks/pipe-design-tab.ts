@@ -4,7 +4,6 @@ import { RouterLink } from '@angular/router';
 
 import { DesignRiskKind } from '../../api/models/design-risk-kind';
 import { DesignRiskKindResponse } from '../../api/models/design-risk-kind-response';
-import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { SecondaryOutputPlacement } from '../../api/models/secondary-output-placement';
 import {
   DesignRiskListing,
@@ -12,6 +11,7 @@ import {
   kindGroups,
   machineSummary,
   pipeDesignLooks,
+  PipeRisk,
   placementTexts,
 } from './design-risk-list';
 import { numberText } from '../risk-number';
@@ -29,7 +29,7 @@ export class PipeDesignTab {
   readonly partsLinkToPlace = input(false);
   readonly showUnconnected = model(false);
   readonly unticked = model<ReadonlySet<DesignRiskKind>>(new Set());
-  readonly focused = model<DesignRiskResponse | null>(null);
+  readonly picked = model<PipeRisk | null>(null);
 
   protected readonly groups = computed(() => kindGroups(this.kinds(), this.listing().listed));
 
@@ -51,12 +51,12 @@ export class PipeDesignTab {
     });
   }
 
-  protected holdsFocused(parts: DesignRiskResponse[]): boolean {
-    const focused = this.focused();
-    return focused !== null && parts.includes(focused);
+  protected holdsPicked(parts: PipeRisk[]): boolean {
+    const picked = this.picked();
+    return picked !== null && parts.includes(picked);
   }
 
-  protected machines(part: DesignRiskResponse): string {
+  protected machines(part: PipeRisk): string {
     return machineSummary(part.machines, this.names().building);
   }
 }

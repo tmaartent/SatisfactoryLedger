@@ -1,3 +1,5 @@
+using SatisfactoryLedger.World.Domain.Risks;
+
 namespace SatisfactoryLedger.World.Domain.Pipes;
 
 public sealed record DesignRisk(
@@ -6,4 +8,4 @@ public sealed record DesignRisk(
     IReadOnlyList<BuildableId> Machines,
     bool Unconnected,
     IReadOnlyList<DesignRiskNumber> Numbers,
-    SecondaryOutputPlacement? Placement = null);
+    SecondaryOutputPlacement? Placement = null) : IRisk<DesignRiskKind>;

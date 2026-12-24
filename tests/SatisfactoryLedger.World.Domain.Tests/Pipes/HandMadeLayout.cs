@@ -1,5 +1,6 @@
 using SatisfactoryLedger.SharedKernel;
 using SatisfactoryLedger.World.Domain.Pipes;
+using SatisfactoryLedger.World.Domain.Risks;
 
 namespace SatisfactoryLedger.World.Domain.Tests.Pipes;
 
@@ -93,7 +94,7 @@ internal sealed class HandMadeLayout
 
     public PipeLayout Build() => new(parts, links, Networks(), ends, known, heights, outputs, endHeights);
 
-    public DesignRiskReport Risks() => DesignRisks.Find(Build());
+    public RiskReport<DesignRiskKind, DesignRisk> Risks() => DesignRisks.Find(Build());
 
     private void CarryGas(string id, bool gas)
     {

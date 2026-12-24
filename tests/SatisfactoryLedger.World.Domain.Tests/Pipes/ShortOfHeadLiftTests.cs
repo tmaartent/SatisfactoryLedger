@@ -1,4 +1,5 @@
 using SatisfactoryLedger.World.Domain.Pipes;
+using SatisfactoryLedger.World.Domain.Risks;
 
 namespace SatisfactoryLedger.World.Domain.Tests.Pipes;
 
@@ -11,7 +12,7 @@ public class ShortOfHeadLiftTests
         .Output("extractor", "from the extractor", at: 0)
         .Input("refinery", "to the refinery", at: 0);
 
-    private static List<DesignRisk> Short(DesignRiskReport report) =>
+    private static List<DesignRisk> Short(RiskReport<DesignRiskKind, DesignRisk> report) =>
         [.. report.Risks.Where(risk => risk.Kind == DesignRiskKind.ShortOfHeadLift)];
 
     [Fact]
@@ -28,7 +29,7 @@ public class ShortOfHeadLiftTests
     [Fact]
     public void A_pipe_near_the_limit_is_not_short_of_head_lift()
     {
-        DesignRiskReport report = Climb(top: 10.5).Risks();
+        RiskReport<DesignRiskKind, DesignRisk> report = Climb(top: 10.5).Risks();
 
         Assert.Empty(Short(report));
         Assert.Contains(report.Risks, risk => risk.Kind == DesignRiskKind.NearTheLimit);
@@ -43,9 +44,10 @@ public class ShortOfHeadLiftTests
     [Fact]
     public void Without_the_facts_near_the_limit_needs_the_kind_is_not_checked_for_the_same_reason()
     {
-        DesignRiskReport report = Climb(top: 15).Without(KnownPipeFacts.PumpDirection).Risks();
+        RiskReport<DesignRiskKind, DesignRisk> report = Climb(top: 15).Without(KnownPipeFacts.PumpDirection).Risks();
 
         Assert.Empty(Short(report));
-        Assert.Equal(report.Unchecked[DesignRiskKind.NearTheLimit], report.Unchecked[DesignRiskKind.ShortOfHeadLift]);
+        Assert.NotNull(report.KindOf(DesignRiskKind.ShortOfHeadLift).NotCheckedBecause);
+        Assert.Equal(report.KindOf(DesignRiskKind.NearTheLimit).NotCheckedBecause, report.KindOf(DesignRiskKind.ShortOfHeadLift).NotCheckedBecause);
     }
 }
