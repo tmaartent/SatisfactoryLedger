@@ -43,6 +43,8 @@ public sealed class WorldGraph
     public IReadOnlyList<Logistics> LinesInto(BuildableId id, bool pastSorters) =>
         LinesUpstream.Into(
             id,
-            current => Upstream(current).OfType<Logistics>().Where(logistics => pastSorters || logistics.SortRules.Count == 0),
-            logistics => logistics.Id);
+            current => Upstream(current).OfType<Logistics>(),
+            logistics => logistics.Id,
+            logistics => logistics.SortRules.Count > 0,
+            pastSorters);
 }

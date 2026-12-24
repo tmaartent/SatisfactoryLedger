@@ -39,6 +39,27 @@ public class TruckStationsInTheFlowTests
     }
 
     [Fact]
+    public void What_a_pipe_into_a_truck_station_holds_is_not_brought_but_what_lies_behind_it_is()
+    {
+        ItemId water = ItemId.Of("Desc_Water_C");
+        string into = StationNamed("IO IN").Id;
+        BuildableDocument line = Document.Buildables.First(buildable =>
+            buildable.Role == BuildableDocumentRole.Logistics && Document.Connections.Any(connection => connection.From == buildable.Id && connection.To == into));
+        BuildableDocument pipe = line with { Id = "pipe into IO IN", Kind = LogisticsKind.Pipe, Contents = new Dictionary<string, decimal> { [water.Id] = 5m } };
+        BuildableDocument behind = line with { Id = "belt behind the pipe", Contents = new Dictionary<string, decimal> { ["Desc_Coal_C"] = 3m } };
+        SnapshotDocument piped = Document with
+        {
+            Buildables = [.. Document.Buildables, pipe, behind],
+            Connections = [.. Document.Connections, new ConnectionDocument(pipe.Id, into), new ConnectionDocument(behind.Id, pipe.Id)],
+        };
+
+        IReadOnlySet<ItemId> brought = TruckStationsInTheFlow.Of(piped)[StationNamed("IO IN")].BeltsBring;
+
+        Assert.DoesNotContain(water, brought);
+        Assert.Contains(ItemId.Of("Desc_Coal_C"), brought);
+    }
+
+    [Fact]
     public void A_truck_station_off_the_belts_and_pipes_is_not_in_the_flow()
     {
         Assert.False(TruckStationsInTheFlow.Of(Document).ContainsKey(StationNamed("E1 BUILT BEFORE")));
