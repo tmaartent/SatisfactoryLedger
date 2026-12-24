@@ -1,8 +1,8 @@
 import { Page } from '@playwright/test';
 
-import { trucks } from './api';
+import { factory, trucks } from './api';
 import recorded from './fixtures/api.json' with { type: 'json' };
-import { evidence, expect, phone, tabLiesOverPage, test, touch, whole } from './test';
+import { evidence, expect, pages, phone, tabLiesOverPage, test, touch, whole } from './test';
 import { expectInTheMiddleOfTheSeenPart, lit, pointAtTheLitRisk } from './scene';
 
 const areaAroundB2sCrossingsAndTheHalfBuiltNetwork = `/snapshots/${trucks}/area?x0=228000&y0=-178000&x1=246000&y1=-158000`;
@@ -257,6 +257,21 @@ test.describe('the vehicle paths in the 3D view of an area', () => {
       await expect(card).toContainText(deadEnd);
       await evidence(page, 'path-design-card-in-3d', card);
     });
+  });
+
+  test("names a vehicle in the empty Info tab only where vehicles are drawn: not in a factory's view", async ({
+    page,
+  }) => {
+    test.skip(await touch(page), 'the sidebar starts collapsed on a touch screen');
+    const info = page.locator('app-sidebar section.tab');
+
+    await page.goto(pages.area);
+    await expect(info).toContainText(
+      'a rail piece or a vehicle path to see what it is; a vehicle to see its route.',
+    );
+
+    await page.goto(`${pages.area}&factory=${factory}`);
+    await expect(info).toContainText('a rail piece or a vehicle path to see what it is.');
   });
 
   test('says in the Vehicles tab why a kind of vehicle risk was not checked, or not in full', async ({

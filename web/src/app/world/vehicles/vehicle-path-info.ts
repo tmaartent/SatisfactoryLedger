@@ -5,7 +5,7 @@ import { VehiclePathFacts } from './vehicle-path-facts';
 
 export interface PressedPath {
   readonly facts: VehiclePathFacts;
-  readonly vehicles: readonly ListedVehicle[] | null;
+  readonly vehicles?: readonly ListedVehicle[] | null;
 }
 
 @Component({
@@ -17,7 +17,7 @@ export interface PressedPath {
       @for (line of shown.facts.lines; track line) {
         <p>{{ line }}</p>
       }
-      @if (listsVehicles()) {
+      @if (shown.vehicles !== undefined) {
         @if (!shown.vehicles) {
           <p class="driven-by">Which vehicles drive here isn't known</p>
         } @else if (shown.vehicles.length === 0) {
@@ -106,6 +106,5 @@ export interface PressedPath {
 })
 export class VehiclePathInfo {
   readonly path = input.required<PressedPath>();
-  readonly listsVehicles = input(true);
   readonly vehiclePressed = output<string>();
 }

@@ -1,10 +1,11 @@
 import { MapTruckStation } from '../../api/models/map-truck-station';
 import { VehicleLegProblem } from '../../api/models/vehicle-leg-problem';
 import { VehicleResponse } from '../../api/models/vehicle-response';
+import { VehiclesResponse } from '../../api/models/vehicles-response';
 import { ListedVehicle } from './vehicle-listing';
 import { stopNames } from './stop-name';
 import { fuelHandedOut, savedPlaceText } from './vehicle-path-facts';
-import { VehicleRiskFacts } from './vehicle-risk-facts';
+import { VehicleRiskFacts, vehicleRiskFacts } from './vehicle-risk-facts';
 
 export interface VehicleDetails {
   readonly id: string;
@@ -32,14 +33,17 @@ function routeLengthText(vehicle: VehicleResponse): string {
   return 'not known: a leg has no predicted way';
 }
 
-export function vehicleDetails(
-  vehicle: VehicleResponse,
-  listed: ListedVehicle,
-  risks: readonly VehicleRiskFacts[],
-  stations: readonly MapTruckStation[],
-  itemName: (item: string) => string,
-  stoodInTheArea: boolean | null,
-): VehicleDetails {
+export interface VehicleDetailsOf {
+  vehicle: VehicleResponse;
+  listed: ListedVehicle;
+  fleet: VehiclesResponse;
+  stations: readonly MapTruckStation[];
+  itemName: (item: string) => string;
+  stoodInTheArea: boolean | null;
+}
+
+export function vehicleDetails(of: VehicleDetailsOf): VehicleDetails {
+  const { vehicle, listed, fleet, stations, itemName, stoodInTheArea } = of;
   const byId = new Map(stations.map((station) => [station.id, station]));
   const stationName = stopNames(stations);
   const stops = vehicle.stops.map((stop) => stationName(stop.station));
@@ -57,7 +61,7 @@ export function vehicleDetails(
           ]
         : [],
     ),
-    risks,
+    risks: vehicle.risks.map((risk) => vehicleRiskFacts(fleet, risk, stationName, itemName)),
     routeLength: routeLengthText(vehicle),
     roundTrip:
       vehicle.roundTripSeconds === null

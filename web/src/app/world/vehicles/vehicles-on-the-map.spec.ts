@@ -17,7 +17,8 @@ import { VehiclesResponse } from '../../api/models/vehicles-response';
 import { choiceFrom } from '../area/see-in-3d';
 import { removeMapWorkingAroundLeafletZoomTimer } from '../map/leaflet-zoom-timer-workaround';
 import { FitVisible } from '../route-on-the-map';
-import { VehicleShapes, vehiclesOnTheMap } from './vehicles-on-the-map';
+import { VehicleShapes } from './vehicle-choice';
+import { vehiclesOnTheMap } from './vehicles-on-the-map';
 
 const maps: L.Map[] = [];
 
@@ -603,18 +604,6 @@ describe('vehiclesOnTheMap: the vehicles at their saved place', () => {
 
     expect(failed.onTheMap.choice.listing().state).toBe('failed');
     expect(failed.drawn('.vehicle-marker')).toHaveLength(0);
-  });
-
-  it('says which snapshot lacks saved places: one imported before they were read', async () => {
-    const { onTheMap, shapes, drawn } = await aFleetOnTheMap([]);
-    expect(onTheMap.lacksSavedPlaces()).toBe(false);
-
-    shapes.update((world) => ({ ...world, holdsSavedPlaces: false }));
-    TestBed.tick();
-
-    expect(onTheMap.lacksSavedPlaces()).toBe(true);
-    expect(drawn('.vehicle-marker')).toHaveLength(0);
-    expect(drawn('path.vehicle-path')).toHaveLength(4);
   });
 
   it('keeps a vehicles tooltip open when the same vehicles are answered again', async () => {

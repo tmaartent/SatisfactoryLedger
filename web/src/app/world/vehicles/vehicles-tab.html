@@ -1,4 +1,6 @@
-@let shown = listing();
+@let shown = choice().listing();
+@let chosen = choice().chosen();
+@let picked = choice().pickedRisk();
 @if (shown.state === 'pending') {
   <mat-progress-bar mode="indeterminate" />
   <p class="muted">The vehicles' routes are being worked out by the analysis service.</p>
@@ -14,7 +16,7 @@
 } @else if (shown.vehicles.length === 0) {
   <p class="muted">{{ none() }}</p>
 } @else {
-  @if (lacksSavedPlaces()) {
+  @if (choice().asksToImportAgain()) {
     <p class="muted">Import the save again to see where the vehicles stood on the map.</p>
   }
   <app-kinds-not-checked [kinds]="shown.riskKinds" />
@@ -24,8 +26,8 @@
         <button
           type="button"
           class="vehicle"
-          [attr.aria-expanded]="vehicle.id === chosen()"
-          [attr.aria-controls]="vehicle.id === chosen() ? detailsId(index) : null"
+          [attr.aria-expanded]="vehicle.id === chosen"
+          [attr.aria-controls]="vehicle.id === chosen ? detailsId(index) : null"
           (click)="choose(vehicle)"
         >
           <span class="swatch"></span>
@@ -37,14 +39,14 @@
             [attr.aria-label]="vehicle.riskCount + (vehicle.riskCount === 1 ? ' risk' : ' risks')"
             >{{ vehicle.riskCount }}</span
           >
-          <span class="fold" aria-hidden="true">{{ vehicle.id === chosen() ? '▾' : '▸' }}</span>
+          <span class="fold" aria-hidden="true">{{ vehicle.id === chosen ? '▾' : '▸' }}</span>
           @if (vehicle.error) {
             <span class="error"
               ><mat-icon inline aria-hidden="true">error</mat-icon>{{ vehicle.error }}</span
             >
           }
         </button>
-        @if (vehicle.id === chosen() && details(); as chosenOne) {
+        @if (vehicle.id === chosen && choice().details(); as chosenOne) {
           <section class="vehicle-details" [id]="detailsId(index)" aria-label="Chosen vehicle">
             <h3>
               {{ chosenOne.name }} <span class="muted">· {{ chosenOne.kind }}</span>
@@ -88,8 +90,8 @@
                       type="button"
                       class="place"
                       [attr.title]="facts.risk.position ? 'Show where it is' : null"
-                      [attr.aria-pressed]="picked() === facts.risk"
-                      (click)="picked.set(picked() === facts.risk ? null : facts.risk)"
+                      [attr.aria-pressed]="picked === facts.risk"
+                      (click)="choice().pickedRisk.set(picked === facts.risk ? null : facts.risk)"
                     >
                       {{ facts.place }}
                     </button>
@@ -99,7 +101,7 @@
                     @if (facts.sharedBy) {
                       <span class="muted"> · vehicles: {{ facts.sharedBy }}</span>
                     }
-                    @if (picked() === facts.risk && seeIn3d(); as link) {
+                    @if (picked === facts.risk && choice().riskIn3d(); as link) {
                       <a
                         mat-stroked-button
                         class="see-in-3d"

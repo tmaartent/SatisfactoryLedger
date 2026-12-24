@@ -429,11 +429,7 @@
         <p>{{ text }}</p>
       }
     } @else if (vehicles.picked(); as path) {
-      <app-vehicle-path-info
-        [path]="path"
-        [listsVehicles]="vehicles.offersTab()"
-        (vehiclePressed)="vehicles.select($event)"
-      />
+      <app-vehicle-path-info [path]="path" (vehiclePressed)="vehicles.select($event)" />
     } @else if (rails.picked(); as piece) {
       <h2 class="rail-piece">
         @if (piece.buildable?.className; as className) {
@@ -460,8 +456,9 @@
     } @else {
       <p class="muted">
         Click a machine to see its recipe, what it holds, and why it runs as it does; a belt, pipe
-        or lift to see what's on it; a rail piece or a vehicle path to see what it is; a vehicle to
-        see its route.
+        or lift to see what's on it; a rail piece or a vehicle path to see what it is{{
+          factory() ? '' : '; a vehicle to see its route'
+        }}.
       </p>
     }
   </div>
@@ -536,11 +533,7 @@
           />
         }
         <app-vehicles-tab
-          [listing]="vehicles.choice.listing()"
-          [details]="vehicles.choice.details()"
-          [(chosen)]="vehicles.choice.chosen"
-          [(picked)]="vehicles.choice.pickedRisk"
-          [selectedOutside]="vehicles.choice.selectedOutside()"
+          [choice]="vehicles.choice"
           none="No vehicle's route passes through this area, and none is known to have stood in it."
         />
       </section>
