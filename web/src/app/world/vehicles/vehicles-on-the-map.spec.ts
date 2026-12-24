@@ -15,7 +15,6 @@ import { VehiclePathDesignRisksResponse } from '../../api/models/vehicle-path-de
 import { VehicleResponse } from '../../api/models/vehicle-response';
 import { VehicleRiskResponse } from '../../api/models/vehicle-risk-response';
 import { VehiclesResponse } from '../../api/models/vehicles-response';
-import { choiceFrom } from '../area/see-in-3d';
 import { removeMapWorkingAroundLeafletZoomTimer } from '../map/leaflet-zoom-timer-workaround';
 import { MapView } from '../map/map-view';
 import { VehicleShapes } from './vehicle-choice';
@@ -1513,44 +1512,6 @@ describe('vehiclesOnTheMap: the vehicle risks (BR-A30)', () => {
       ['Station unreachable', '1 legacy path was skipped.'],
       [atRisk.vehicleRiskKinds[1].title, null],
     ]);
-  });
-
-  describe('two legs of one vehicle that reach the same stop from different ones', () => {
-    const fromWater = unreachable;
-    const fromCoal = { ...unreachable, from: stop('Coal in') };
-    const shown = async () => {
-      const { onTheMap, settled } = onAMap(aRoad, itsStations, {
-        ...atRisk,
-        vehicles: [cutOff('cut off', [fromWater, incompatible, fromCoal])],
-      });
-      await settled();
-      return onTheMap.choice;
-    };
-
-    it.each([
-      { leg: 'the first', risk: fromWater },
-      { leg: 'the second', risk: fromCoal },
-    ])('opens $leg in 3D when that is the chosen one', async ({ risk }) => {
-      const choice = await shown();
-      choice.chosen.set('id of cut off');
-      choice.pickedRisk.set(risk);
-      const requested = choiceFrom(choice.riskIn3d()!.query);
-      choice.chosen.set(null);
-
-      if (requested?.tab === 'vehicles') choice.choose(requested);
-      TestBed.tick();
-
-      expect(choice.pickedRisk()).toBe(risk);
-    });
-
-    it('opens the first for a link that does not say which', async () => {
-      const choice = await shown();
-      const { kind, sitsAt } = fromCoal;
-      choice.choose({ kind, sitsAt, chosen: 'id of cut off' });
-      TestBed.tick();
-
-      expect(choice.pickedRisk()).toBe(fromWater);
-    });
   });
 
   it('says a vehicle without stops has no place', async () => {

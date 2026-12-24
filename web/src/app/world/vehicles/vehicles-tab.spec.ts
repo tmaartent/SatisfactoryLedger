@@ -21,7 +21,6 @@ function tabOf(listing: VehicleListing) {
     pickedRisk: signal<VehicleRiskResponse | null>(null),
     riskIn3d: signal<SeeIn3dLink | null>(null),
     riskFacts: signal<VehicleRiskFacts | null>(null),
-    choose: () => undefined,
     asksToShowTheRow: signal(false),
     select: () => undefined,
     vehiclesOver: () => null,

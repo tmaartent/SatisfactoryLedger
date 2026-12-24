@@ -1,15 +1,14 @@
-import { computed, signal, Signal, WritableSignal } from '@angular/core';
+import { computed, Resource, signal, Signal, WritableSignal } from '@angular/core';
 
 import { TrackPosition } from '../../api/models/track-position';
 import { VehicleResponse } from '../../api/models/vehicle-response';
 import { VehicleRiskResponse } from '../../api/models/vehicle-risk-response';
+import { VehiclesResponse } from '../../api/models/vehicles-response';
 import { WorldMapResponse } from '../../api/models/world-map-response';
 import { loaded } from '../../shared/loaded';
 import { problemMessage } from '../../shared/problem';
 import { sameContent } from '../../shared/same-content';
-import { linkTo, SeeIn3dLink } from '../area/see-in-3d';
-import { UnderOneRiskChoice, underOneRiskChoice } from '../risks/risk-choice';
-import { fleetOf } from './fleet';
+import { SeeIn3dLink } from '../area/see-in-3d';
 import { VehicleDetails, vehicleDetails } from './vehicle-details';
 import {
   atTheirSavedPlaces,
@@ -39,7 +38,6 @@ export interface VehicleChoice {
   readonly pickedRisk: WritableSignal<VehicleRiskResponse | null>;
   readonly riskIn3d: Signal<SeeIn3dLink | null>;
   readonly riskFacts: Signal<VehicleRiskFacts | null>;
-  readonly choose: UnderOneRiskChoice<VehicleRiskResponse>['choose'];
   readonly asksToShowTheRow: WritableSignal<boolean>;
   select(vehicle: string): void;
   vehiclesOver(path: string): readonly ListedVehicle[] | null;
@@ -57,20 +55,28 @@ export interface VehicleChoiceOf {
   area?: AreaOfTheChoice;
 }
 
-export function vehicleChoice(of: VehicleChoiceOf): VehicleChoice {
+export function listedIn(area: AreaOfTheChoice | undefined): (vehicle: VehicleResponse) => boolean {
+  return (vehicle) => area?.lists(vehicle) ?? true;
+}
+
+export interface RiskOfTheChoice {
+  readonly chosen: WritableSignal<string | null>;
+  readonly pickedRisk: WritableSignal<VehicleRiskResponse | null>;
+  readonly riskIn3d: Signal<SeeIn3dLink | null>;
+}
+
+export function vehicleChoice(
+  of: VehicleChoiceOf,
+  answer: Resource<VehiclesResponse | undefined>,
+  risks: RiskOfTheChoice,
+): VehicleChoice {
   const { area } = of;
-  const inTheList = (vehicle: VehicleResponse) => area?.lists(vehicle) ?? true;
-  const answer = fleetOf(of.snapshot);
+  const inTheList = listedIn(area);
   const listing = computed(() => {
     const error = answer.error();
     return vehicleListing(loaded(answer), error ? problemMessage(error) : null, inTheList);
   });
-  const { chosen, picked, in3d, choose } = underOneRiskChoice({
-    snapshot: of.snapshot,
-    listed: () => loaded(answer)?.vehicles.filter(inTheList),
-    linkTo: (vehicleRisk: VehicleRiskResponse, snapshot, vehicle) =>
-      linkTo({ snapshot, vehicleRisk, vehicle }),
-  });
+  const { chosen, pickedRisk: picked, riskIn3d: in3d } = risks;
   const asksToShowTheRow = signal(false);
   const chosenOne = computed(() => {
     const id = chosen();
@@ -123,7 +129,6 @@ export function vehicleChoice(of: VehicleChoiceOf): VehicleChoice {
     pickedRisk: picked,
     riskIn3d: in3d,
     riskFacts: computed(() => details()?.risks.find(({ risk }) => risk === picked()) ?? null),
-    choose,
     asksToShowTheRow,
     select: (vehicle) => {
       chosen.set(vehicle);

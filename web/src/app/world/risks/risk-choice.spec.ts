@@ -84,6 +84,20 @@ describe('the risk choice of any family', () => {
       openTab.set('paths');
       expect(choice.lit()?.risk).toBe(bend);
     });
+
+    it('draws the design risks of the ticked kinds while the design tab is open, and none behind another tab', () => {
+      const { choice, openTab } = chosen({ openTab: 'paths', paths });
+      expect(choice.drawn()).toEqual([bend]);
+      expect(choice.shownDesignRisks()).toEqual([bend]);
+
+      choice.untickedDesignRisks.set(new Set(['narrowPath']));
+      expect(choice.drawn()).toEqual([]);
+
+      choice.untickedDesignRisks.set(new Set());
+      openTab.set('trucks');
+      expect(choice.drawn()).toEqual([]);
+      expect(choice.shownDesignRisks()).toEqual([bend]);
+    });
   });
 
   describe('letting go', () => {
@@ -310,6 +324,7 @@ describe('the risk of the open tab, for families chosen apart', () => {
       design: {
         tab: 'paths',
         picked: pickedPath,
+        shown: () => [],
         placeOf: (risk: DesignRisk) => `path ${risk.sitsAt}`,
         choose: (risk) => pathRequests.push(risk),
       },
@@ -354,7 +369,13 @@ describe('the risk of the open tab, for families chosen apart', () => {
     const picked = signal<DesignRisk | null>(bend);
     const ofTheOpenTab = riskOfTheOpenTab({
       openTab,
-      design: { tab: 'pipes', picked, placeOf: (risk: DesignRisk) => risk.sitsAt, choose: () => 0 },
+      design: {
+        tab: 'pipes',
+        picked,
+        shown: () => [],
+        placeOf: (risk: DesignRisk) => risk.sitsAt,
+        choose: () => 0,
+      },
     });
     expect(ofTheOpenTab.lit()).toEqual({ tab: 'pipes', risk: bend, place: 'bend' });
 

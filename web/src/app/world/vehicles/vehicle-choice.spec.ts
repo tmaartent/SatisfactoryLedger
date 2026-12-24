@@ -2,9 +2,16 @@ import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { Api } from '../../api/api';
+import { getVehicles } from '../../api/fn/world/get-vehicles';
 import { VehicleResponse } from '../../api/models/vehicle-response';
 import { VehiclesResponse } from '../../api/models/vehicles-response';
-import { VehicleChoiceOf, vehicleChoice, VehicleShapes } from './vehicle-choice';
+import { VehicleChoiceOf, VehicleShapes } from './vehicle-choice';
+import { vehicleRiskChoice } from './vehicle-risk-choice';
+
+const noDesign = async () => ({
+  status: 200,
+  body: { risks: [], kinds: [], notCheckedBecause: null },
+});
 
 const vehicle = (id: string): VehicleResponse => ({
   id,
@@ -43,13 +50,14 @@ async function choiceOfTwoTrucks(
   }),
   of: Partial<VehicleChoiceOf> = {},
 ) {
-  const api = { invoke$Response: answer };
+  const api = { invoke$Response: (fn: unknown) => (fn === getVehicles ? answer() : noDesign()) };
   TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
-  const choice = TestBed.runInInjectionContext(() =>
-    vehicleChoice({
+  const { choice } = TestBed.runInInjectionContext(() =>
+    vehicleRiskChoice({
       snapshot: () => ({ id: 's1' }),
       shapes: () => nowhere,
       itemName: (item) => item,
+      openTab: () => undefined,
       ...of,
     }),
   );
@@ -130,11 +138,12 @@ describe('vehicleChoice: the vehicles whose route drives over a path', () => {
   it("doesn't know the vehicles while their answer is pending", () => {
     const api = { invoke$Response: () => new Promise(() => undefined) };
     TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
-    const choice = TestBed.runInInjectionContext(() =>
-      vehicleChoice({
+    const { choice } = TestBed.runInInjectionContext(() =>
+      vehicleRiskChoice({
         snapshot: () => ({ id: 's1' }),
         shapes: () => nowhere,
         itemName: (item) => item,
+        openTab: () => undefined,
       }),
     );
     TestBed.tick();

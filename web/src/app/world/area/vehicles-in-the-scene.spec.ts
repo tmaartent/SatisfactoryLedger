@@ -883,7 +883,7 @@ describe("the Path design tab of an area's 3D view", () => {
       openTab: 'path-design',
       paths: marked,
     });
-    vehicles.design.choose({ kind: 'deadEnd', sitsAt: 'half-built end' });
+    vehicles.choose({ tab: 'path-design', kind: 'deadEnd', sitsAt: 'half-built end' });
     await settled();
     TestBed.tick();
 
@@ -1089,7 +1089,7 @@ describe("the vehicle risks in an area's 3D view", () => {
 
   it('chooses the vehicle and the risk a See in 3D link names, and frames the risk', async () => {
     const { vehicles, framed, settled } = inScene({ fleet: fleetAtRisk, openTab: 'vehicles' });
-    vehicles.choice.choose({ ...theyWait, chosen: 'id of second' });
+    vehicles.choose({ ...theyWait, tab: 'vehicles', chosen: 'id of second' });
     await settled();
     TestBed.tick();
 
