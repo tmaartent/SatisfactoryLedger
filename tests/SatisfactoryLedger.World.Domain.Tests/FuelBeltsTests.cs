@@ -5,7 +5,7 @@ using static SatisfactoryLedger.World.Domain.Tests.TestFlow;
 namespace SatisfactoryLedger.World.Domain.Tests;
 
 [Trait("Rule", "BR-A30")]
-public class FuelBeltFlowTests
+public class FuelBeltsTests
 {
     private const int Precision = 3;
     private static readonly ItemId Coal = Items.Coal;

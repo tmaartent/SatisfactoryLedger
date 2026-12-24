@@ -33,7 +33,8 @@ public static class SteadyState
 
         foreach ((FlowNetwork part, IReadOnlyList<int> edges) in network.Parts())
         {
-            PartResult result = new Solver(part, start is null ? null : [.. edges.Select(edge => start[edge])]).Run(maxSweeps);
+            Solver solver = new(part, start is null ? null : [.. edges.Select(edge => start[edge])]);
+            PartResult result = solver.Run(maxSweeps);
 
             for (int k = 0; k < edges.Count; k++)
             {
@@ -45,7 +46,7 @@ public static class SteadyState
                 machines[id] = state;
             }
 
-            foreach ((BuildableId station, CouldBring fuels) in result.CouldBring)
+            foreach ((BuildableId station, CouldBring fuels) in FuelBelts.WhatTheyCouldBring(part, solver, result.Settled))
             {
                 couldBring[station] = fuels;
             }
