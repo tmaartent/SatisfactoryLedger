@@ -36,6 +36,7 @@ import { GameIcon } from '../../shared/game-icon';
 import { buildingShape } from './building-shape';
 import { seenPart } from '../seen-part';
 import { holdToExtent } from './hold-to-extent';
+import { mapView, ViewAsked } from './map-view';
 import { MapArt } from './map-art';
 import { removeMapWorkingAroundLeafletZoomTimer } from './leaflet-zoom-timer-workaround';
 import { HiddenNodes } from './hidden-nodes';
@@ -163,6 +164,17 @@ export class MapPage {
     loader: ({ params }) => this.api.invoke(getArrangements, params),
   });
   protected readonly runSummary = runSummary;
+  private readonly container = viewChild.required<ElementRef<HTMLElement>>('map');
+  private readonly view = mapView({
+    link: () => this.linkedBuildable(),
+    highlight: () => this.highlightedView(),
+    everything: () => this.everythingInTheWorld(),
+    seen: seenPart(() => this.container().nativeElement),
+    size: () => {
+      const { clientWidth: width, clientHeight: height } = this.container().nativeElement;
+      return { width, height };
+    },
+  });
   protected readonly pipeRisks = pipeRisksOnTheMap(
     () => this.snapshotParams(),
     () => this.openTab(),
@@ -173,14 +185,14 @@ export class MapPage {
     () => this.snapshotParams(),
     () => loaded(this.world)?.rails,
     () => this.openTab(),
-    (bounds, margin, maxZoom) => this.fitVisible(bounds, margin, maxZoom),
+    this.view,
   );
   protected readonly vehicles = vehiclesOnTheMap(
     () => this.snapshotParams(),
     () => loaded(this.world),
     () => this.openTab(),
     (item) => this.names.item(item),
-    (bounds, margin, maxZoom) => this.fitVisible(bounds, margin, maxZoom),
+    this.view,
     () => this.sidebar.show(VehiclesTabKey),
     () => this.choosesAnArea(),
   );
@@ -263,8 +275,6 @@ export class MapPage {
   protected readonly railDesign = railDesign;
   protected readonly pathDesign = pathDesign;
 
-  private readonly container = viewChild.required<ElementRef<HTMLElement>>('map');
-  private readonly seen = seenPart(() => this.container().nativeElement);
   private map?: L.Map;
   private readonly machineLayer = L.layerGroup();
   private readonly conveyorLayer = L.layerGroup();
@@ -275,14 +285,52 @@ export class MapPage {
   private readonly focusLayer = L.layerGroup();
   private readonly shownLayer = L.layerGroup();
   private readonly shapes = new Map<string, L.Path>();
-  private fitted = false;
   private readonly sidebar = inject(SidebarTabs);
   private readonly openTab = computed(() => this.sidebar.current()?.key);
   private readonly showsNodes = computed(
     () => !this.id() || this.openTab() === 'nodes' || this.openTab() === 'arrangements',
   );
-  private lastZoomedTo: { bounds: L.LatLngBounds; margin: number; maxZoom?: number } | null = null;
-  private zoomStartedByThePage = false;
+  private readonly nodesShown = computed(() =>
+    this.showsNodes() ? shownNodes(loaded(this.nodes) ?? [], this.hiddenNodes.hidden()) : [],
+  );
+  private readonly everythingInTheWorld = computed((): ViewAsked | null => {
+    if (!this.id()) {
+      const nodes = this.nodesShown();
+      return nodes.length > 0
+        ? { bounds: L.latLngBounds(nodes.map((node) => toMapPoint(node.position))), margin: 24 }
+        : null;
+    }
+    const world = loaded(this.world);
+    const places = world ? placesInTheWorld(world) : [];
+    return places.length > 0 ? { bounds: L.latLngBounds(places), margin: 24 } : null;
+  });
+  private readonly highlightedPoints = computed(() => {
+    const highlighted = this.highlighted();
+    const world = loaded(this.world);
+    if (!highlighted || !world) return [];
+    return [
+      ...[...world.machines, ...world.consumers]
+        .filter((building) => highlighted.has(building.id))
+        .map((building) => toMapPoint(building.position)),
+      ...world.conveyors
+        .filter((conveyor) => highlighted.has(conveyor.id))
+        .map((conveyor) => locate(world, conveyor.id))
+        .filter((point) => point !== null),
+    ];
+  });
+  private readonly highlightedView = computed((): ViewAsked | null => {
+    const points = this.highlightedPoints();
+    return points.length > 0 ? { bounds: L.latLngBounds(points), margin: 48, maxZoom: 1 } : null;
+  });
+  private readonly linkedPoint = computed(() => {
+    const world = loaded(this.world);
+    const id = this.focus();
+    return world && id ? locate(world, id) : null;
+  });
+  private readonly linkedBuildable = computed((): ViewAsked | null => {
+    const point = this.linkedPoint();
+    return point ? { bounds: L.latLngBounds([point, point]), margin: 0, maxZoom: 1 } : null;
+  });
 
   constructor() {
     afterNextRender(() => this.createMap());
@@ -297,13 +345,8 @@ export class MapPage {
     effect(() => this.drawNodes());
     effect(() => this.drawMapArt());
     effect(() => this.holdToMapArt());
-    effect(() => this.openOnEverythingInTheWorld());
-    effect(() => this.fitToHighlighted());
-    effect(() => this.focusOnBuildable());
-    effect(() => {
-      this.seen();
-      untracked(() => this.fitAgain());
-    });
+    effect(() => this.ringShown());
+    effect(() => this.markLinkedBuildable());
   }
 
   private createMap(): void {
@@ -326,11 +369,6 @@ export class MapPage {
     });
     const sizeNodes = (zoom = this.map!.getZoom()) =>
       this.container().nativeElement.style.setProperty('--node-size', `${nodeMarkerSize(zoom)}px`);
-    this.map.on('dragstart', () => (this.lastZoomedTo = null));
-    this.map.on('zoomstart', () => {
-      if (!this.zoomStartedByThePage) this.lastZoomedTo = null;
-    });
-    this.map.on('moveend', () => (this.zoomStartedByThePage = false));
     this.map.on('zoomanim', (event: L.ZoomAnimEvent) => sizeNodes(event.zoom));
     this.map.on('zoom', () => sizeNodes());
     this.artLayer.addTo(this.map);
@@ -363,8 +401,8 @@ export class MapPage {
     this.drawLogisticsAndConsumers();
     this.drawNodes();
     this.drawMapArt();
-    this.openOnEverythingInTheWorld();
-    this.focusOnBuildable();
+    this.view.attach(this.map);
+    this.markLinkedBuildable();
   }
 
   private drawMapArt(): void {
@@ -482,16 +520,6 @@ export class MapPage {
         });
       this.shapes.set(machine.id, shape);
     }
-  }
-
-  private openOnEverythingInTheWorld(): void {
-    const world = loaded(this.world);
-    if (!this.map || !world || this.fitted) return;
-
-    const places = placesInTheWorld(world);
-    if (places.length === 0) return;
-    this.fitVisible(L.latLngBounds(places), 24);
-    this.fitted = true;
   }
 
   private keepingItsTooltipOpen(redraw: () => void): void {
@@ -767,17 +795,11 @@ export class MapPage {
   }
 
   private drawNodes(): void {
-    const nodes = this.showsNodes()
-      ? shownNodes(loaded(this.nodes) ?? [], this.hiddenNodes.hidden())
-      : [];
+    const nodes = this.nodesShown();
     const takers = nodeTakers(loaded(this.world)?.providers ?? []);
     if (!this.map) return;
 
     this.nodeLayer.clearLayers();
-    if (!this.id() && !this.fitted && nodes.length > 0) {
-      this.fitVisible(L.latLngBounds(nodes.map((node) => toMapPoint(node.position))), 24);
-      this.fitted = true;
-    }
     for (const node of nodes) {
       const purity = purityColours[node.purity] ?? '#bdbdbd';
       const icon = this.names.icon(node.resource);
@@ -812,88 +834,26 @@ export class MapPage {
     }
   }
 
-  private fitToHighlighted(): void {
-    const highlighted = this.highlighted();
-    const world = loaded(this.world);
+  private ringShown(): void {
+    const points = this.shownStatus() ? this.highlightedPoints() : [];
     if (!this.map) return;
 
     this.shownLayer.clearLayers();
-    if (!highlighted) this.lastZoomedTo = null;
-    if (!highlighted || !world) return;
-    const points = [
-      ...[...world.machines, ...world.consumers]
-        .filter((building) => highlighted.has(building.id))
-        .map((building) => toMapPoint(building.position)),
-      ...world.conveyors
-        .filter((conveyor) => highlighted.has(conveyor.id))
-        .map((conveyor) => locate(world, conveyor.id))
-        .filter((point) => point !== null),
-    ];
-    if (this.shownStatus()) {
-      for (const point of points)
-        L.circleMarker(point, {
-          radius: 12,
-          color: '#ffeb3b',
-          weight: 2,
-          fill: false,
-          interactive: false,
-        }).addTo(this.shownLayer);
-    }
-    if (points.length > 0) this.fitVisible(L.latLngBounds(points), 48, 1);
+    for (const point of points)
+      L.circleMarker(point, {
+        radius: 12,
+        color: '#ffeb3b',
+        weight: 2,
+        fill: false,
+        interactive: false,
+      }).addTo(this.shownLayer);
   }
 
-  private fitVisible(bounds: L.LatLngBounds, margin: number, maxZoom?: number): void {
-    if (!this.map) return;
-    const covered = this.coveredSides();
-    this.lastZoomedTo = { bounds, margin, maxZoom };
-    this.endAFlingWithItsMoveendBeforeThePageZooms(this.map);
-    const leafletDropsANewViewWhileZooming = this.map._animatingZoom;
-    if (leafletDropsANewViewWhileZooming) {
-      this.map.once('moveend', () => this.fitAgain());
-      return;
-    }
-    this.zoomStartedByThePage = true;
-    this.map.fitBounds(bounds, {
-      paddingTopLeft: [margin + covered.left, margin + covered.top],
-      paddingBottomRight: [margin + covered.right, margin + covered.bottom],
-      maxZoom,
-    });
-  }
-
-  private coveredSides(): { top: number; right: number; bottom: number; left: number } {
-    const seen = untracked(this.seen);
-    const { clientWidth: width, clientHeight: height } = this.container().nativeElement;
-    if (seen.right <= seen.left || seen.bottom <= seen.top)
-      return { top: 0, right: 0, bottom: 0, left: 0 };
-    return {
-      top: seen.top,
-      right: width - seen.right,
-      bottom: height - seen.bottom,
-      left: seen.left,
-    };
-  }
-
-  private endAFlingWithItsMoveendBeforeThePageZooms(map: L.Map): void {
-    map._stop();
-  }
-
-  private fitAgain(): void {
-    if (!this.map) return;
-    if (!this.lastZoomedTo) {
-      this.map.invalidateSize();
-      return;
-    }
-    this.map.invalidateSize({ pan: false });
-    const { bounds, margin, maxZoom } = this.lastZoomedTo;
-    this.fitVisible(bounds, margin, maxZoom);
-  }
-
-  private focusOnBuildable(): void {
-    const world = loaded(this.world);
+  private markLinkedBuildable(): void {
     const id = this.focus();
-    if (!this.map || !world || !id) return;
+    const point = this.linkedPoint();
+    if (!this.map || !loaded(this.world) || !id) return;
 
-    const point = locate(world, id);
     this.focusLayer.clearLayers();
     if (!point) return;
 
@@ -904,8 +864,6 @@ export class MapPage {
       fill: false,
       interactive: false,
     }).addTo(this.focusLayer);
-    this.fitVisible(L.latLngBounds([point, point]), 0, 1);
-    this.fitted = true;
     this.shapes.get(id)?.openTooltip(point);
   }
 }
