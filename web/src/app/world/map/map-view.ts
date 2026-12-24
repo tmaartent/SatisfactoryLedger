@@ -27,20 +27,20 @@ export interface MapViewAsks {
 }
 
 export interface MapView {
-  highlight(bounds: L.LatLngBounds, margin: number, maxZoom?: number): void;
+  highlight(view: ViewAsked): void;
   attach(map: ViewableMap): void;
 }
 
-type Why = 'link' | 'highlight' | 'everything';
+type Ask = 'link' | 'highlight' | 'everything';
 
-const strongestFirst: readonly Why[] = ['link', 'highlight', 'everything'];
+const strongestFirst: readonly Ask[] = ['link', 'highlight', 'everything'];
 
 export function mapView(asks: MapViewAsks): MapView {
   let map: ViewableMap | undefined;
   let remembered: ViewAsked | null = null;
   let zoomStartedHere = false;
   let shownAny = false;
-  let before: Record<Why, ViewAsked | null> = { link: null, highlight: null, everything: null };
+  let lastAsked: Record<Ask, ViewAsked | null> = { link: null, highlight: null, everything: null };
 
   const coveredSides = () => {
     const seen = untracked(asks.seen);
@@ -83,17 +83,17 @@ export function mapView(asks: MapViewAsks): MapView {
     show(remembered);
   }
 
-  const showWhatWasAsked = (now: Record<Why, ViewAsked | null>) => {
+  const showWhatWasAsked = (now: Record<Ask, ViewAsked | null>) => {
     if (!map) return;
-    if (before.highlight && !now.highlight) remembered = null;
-    const why = strongestFirst.find(
-      (reason) =>
-        now[reason] !== null &&
-        now[reason] !== before[reason] &&
-        (reason !== 'everything' || !shownAny),
+    if (lastAsked.highlight && !now.highlight) remembered = null;
+    const strongest = strongestFirst.find(
+      (ask) =>
+        now[ask] !== null &&
+        now[ask] !== lastAsked[ask] &&
+        (ask !== 'everything' || !shownAny),
     );
-    before = now;
-    const view = why && now[why];
+    lastAsked = now;
+    const view = strongest && now[strongest];
     if (!view) return;
     shownAny = true;
     show(view);
@@ -114,7 +114,7 @@ export function mapView(asks: MapViewAsks): MapView {
   });
 
   return {
-    highlight: (bounds, margin, maxZoom) => show({ bounds, margin, maxZoom }),
+    highlight: show,
     attach: (attached) => {
       map = attached;
       map.on('dragstart', () => (remembered = null));

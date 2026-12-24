@@ -12,7 +12,7 @@ internal static class ResultKinds
     public static int CurrentVersion(this ResultKind kind) => kind switch
     {
         ResultKind.Analysis => AnalysisDocument.CurrentVersion,
-        ResultKind.Rails =>RailsResult.CurrentVersion,
+        ResultKind.Rails => RailsResult.CurrentVersion,
         ResultKind.Pipes => PipeResult.CurrentVersion,
         ResultKind.Vehicles => VehiclePathsResult.CurrentVersion,
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A result kind without a version"),

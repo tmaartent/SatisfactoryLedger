@@ -1198,7 +1198,7 @@ describe('vehiclesOnTheMap: choosing a vehicle', () => {
     TestBed.tick();
 
     expect(highlighted).toHaveBeenCalledOnce();
-    const [bounds] = highlighted.mock.calls[0];
+    const [{ bounds }] = highlighted.mock.calls[0];
     expect([bounds.getWest(), bounds.getEast()]).toEqual([0, 50]);
   });
 
@@ -1227,7 +1227,7 @@ describe('vehiclesOnTheMap: choosing a vehicle', () => {
       highlighted.mockClear();
       clickIt();
       TestBed.tick();
-      return highlighted.mock.calls.map(([bounds]) => [bounds.getWest(), bounds.getEast()]);
+      return highlighted.mock.calls.map(([{ bounds }]) => [bounds.getWest(), bounds.getEast()]);
     });
 
     expect(framed).toEqual([[[0, 50]], [[0, 50]], [[0, 50]]]);
@@ -1530,7 +1530,7 @@ describe('vehiclesOnTheMap: the vehicle risks (BR-A30)', () => {
 
     expect(drawn('path.picked-risk-place')).toHaveLength(1);
     expect(highlighted).toHaveBeenCalledOnce();
-    expect(highlighted.mock.calls[0][0].getCenter().equals(L.latLng(0, 0))).toBe(true);
+    expect(highlighted.mock.calls[0][0].bounds.getCenter().equals(L.latLng(0, 0))).toBe(true);
   });
 
   it('dashes the routes of the vehicles the chosen risk concerns in their colours, side by side where they share a path', async () => {
@@ -1790,7 +1790,7 @@ describe('vehiclesOnTheMap: the vehicle path design risks (BR-A29)', () => {
     expect(drawn('path.picked-risk')[0].getAttribute('stroke')).toBe('#ffeb3b');
     expect(drawn('path.picked-risk-place')).toHaveLength(1);
     expect(highlighted).toHaveBeenCalledOnce();
-    const [bounds] = highlighted.mock.calls[0];
+    const [{ bounds }] = highlighted.mock.calls[0];
     expect([bounds.getWest(), bounds.getEast()]).toEqual([0, 50]);
 
     openTab.set('vehicles');

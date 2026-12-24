@@ -65,7 +65,7 @@ export function vehiclesOnTheMap(
   const drawRisks = () => layer.drawRisks(risks.drawn(), (risk) => design.picked.set(risk));
   const highlight = () => {
     const bounds = layer.highlight(paths(), risks.lit()?.place ?? null);
-    if (bounds) view.highlight(bounds, 48, 1);
+    if (bounds) view.highlight({ bounds, margin: 48, maxZoom: 1 });
   };
   const selections = signal(0);
   const select = (vehicle: string) => {
@@ -102,7 +102,7 @@ export function vehiclesOnTheMap(
     selections();
     if (!routedVehicle()) return;
     const bounds = layer.routeBounds(untracked(paths), untracked(choice.route));
-    if (bounds) view.highlight(bounds, 48, 1);
+    if (bounds) view.highlight({ bounds, margin: 48, maxZoom: 1 });
   });
 
   const holdsPaths = computed(() => paths().length > 0 || stations().length > 0);
