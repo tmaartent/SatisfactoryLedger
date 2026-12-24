@@ -165,9 +165,7 @@
         </span>
       } @else {
         <span class="mouse"
-          >Drag to turn, scroll to zoom, right-drag to move. Click a building, belt, pipe, lift,
-          {{ factory() ? 'rail or vehicle path' : 'rail, vehicle path or vehicle' }} to see
-          it.</span
+          >Drag to turn, scroll to zoom, right-drag to move. {{ layers.canBePressed().hint }}</span
         >
         <span class="touch"
           >Drag to look, pinch to zoom, two-finger drag to move. Click any object to inspect
@@ -288,178 +286,181 @@
       </section>
     }
     @if (draft.defining()) {
-    } @else if (inTheScene.selected(); as building) {
-      <h2>
-        <app-game-icon [of]="building.className" [size]="48" />{{
-          names.building(building.className)
-        }}
-      </h2>
-      @if (building.recipe) {
-        <p class="recipe">{{ names.recipe(building.recipe) }}</p>
-      }
-      @if (selectedFinding(); as finding) {
-        <p class="status {{ finding.limit }}">
-          {{ statusLabel(finding) }} · {{ percent(finding.utilisation) }}
-        </p>
-        @if (why(finding); as reason) {
-          <p>
-            {{ reason.before }}
-            @for (part of reason.items; track part.item; let last = $last) {
-              <span class="item"
-                ><app-game-icon [of]="part.item" [size]="20" />{{ names.item(part.item)
-                }}{{ part.share ? ' (' + part.share + ')' : '' }}</span
-              >{{ last ? '' : ', ' }}
+    } @else if (layers.pressed(); as pressed) {
+      @if (pressed === 'area') {
+        @if (inTheScene.selected(); as building) {
+          <h2>
+            <app-game-icon [of]="building.className" [size]="48" />{{
+              names.building(building.className)
+            }}
+          </h2>
+          @if (building.recipe) {
+            <p class="recipe">{{ names.recipe(building.recipe) }}</p>
+          }
+          @if (selectedFinding(); as finding) {
+            <p class="status {{ finding.limit }}">
+              {{ statusLabel(finding) }} · {{ percent(finding.utilisation) }}
+            </p>
+            @if (why(finding); as reason) {
+              <p>
+                {{ reason.before }}
+                @for (part of reason.items; track part.item; let last = $last) {
+                  <span class="item"
+                    ><app-game-icon [of]="part.item" [size]="20" />{{ names.item(part.item)
+                    }}{{ part.share ? ' (' + part.share + ')' : '' }}</span
+                  >{{ last ? '' : ', ' }}
+                }
+                {{ reason.after }}
+              </p>
             }
-            {{ reason.after }}
-          </p>
+            @if (building.kind === 'machine' && explainer.explainable(finding)) {
+              <button
+                mat-stroked-button
+                class="explain"
+                (click)="
+                  explainer.explain(
+                    {
+                      className: building.className,
+                      recipe: building.recipe,
+                      limit: finding.limit,
+                    },
+                    id()
+                  )
+                "
+              >
+                <mat-icon>lightbulb</mat-icon> Explain why
+              </button>
+            }
+          } @else if (building.kind === 'machine') {
+            <p class="muted">Not analysed yet</p>
+          }
+          @if (selectedTruckStation(); as station) {
+            @if (station.name) {
+              <p>{{ station.name }}</p>
+            }
+            @for (line of station.lines; track line) {
+              <p>{{ line }}</p>
+            }
+          } @else if (selectedRefuelling(); as port) {
+            <dl>
+              <dt>In the model</dt>
+              <dd>{{ refuelling(port) }}</dd>
+            </dl>
+          }
+          <dl>
+            @if (building.inputContents) {
+              <dt>Holds</dt>
+              <dd>
+                <ng-container
+                  *ngTemplateOutlet="held; context: { $implicit: building.inputContents }"
+                />
+              </dd>
+            }
+            @if (building.outputContents) {
+              <dt>Waiting to leave</dt>
+              <dd>
+                <ng-container
+                  *ngTemplateOutlet="held; context: { $implicit: building.outputContents }"
+                />
+              </dd>
+            }
+            @if (building.contents) {
+              <dt>Holds</dt>
+              <dd>
+                <ng-container *ngTemplateOutlet="held; context: { $implicit: building.contents }" />
+              </dd>
+            }
+            @if (selectedOwners().length > 0 && !embedded()) {
+              <dt>Factory</dt>
+              <dd>
+                @for (owner of selectedOwners(); track owner.factoryId; let last = $last) {
+                  <a [routerLink]="['/snapshots', id(), 'factories', owner.factoryId]">{{
+                    owner.name
+                  }}</a
+                  >{{ last ? '' : ' and ' }}
+                }
+                @if (selectedOwners().length > 1) {
+                  <span class="error"> · a machine belongs to one factory at most</span>
+                }
+              </dd>
+            }
+            @if (!embedded()) {
+              <dt>Where</dt>
+              <dd>{{ position(building.position) }}</dd>
+            }
+          </dl>
+          @if (!embedded()) {
+            <a
+              mat-stroked-button
+              [routerLink]="['/snapshots', id(), 'map']"
+              [queryParams]="{ focus: building.id }"
+              >Show on the map</a
+            >
+          }
+        } @else if (inTheScene.selectedConveyor(); as conveyor) {
+          <h2>
+            <app-game-icon [of]="conveyor.className" [size]="48" />{{
+              names.building(conveyor.className)
+            }}
+          </h2>
+          @if (selectedBottleneck(); as bottleneck) {
+            <p class="status bottleneck">Bottleneck</p>
+            <p>
+              Carries {{ perMinute(bottleneck.flow) }} of {{ perMinute(bottleneck.capacity) }},
+              {{ perMinute(bottleneck.offeredMore) }} more offered.
+            </p>
+          }
+          @if (conveyor.looseEnds > 0) {
+            <p class="status bottleneck">
+              {{ conveyor.looseEnds === 1 ? 'One end' : 'Both ends' }} connected to nothing
+            </p>
+          }
+          @if (conveyor.contents) {
+            <dl>
+              <dt>{{ conveyor.kind === 'pipe' ? 'In it (m³)' : 'On it' }}</dt>
+              <dd>
+                <ng-container *ngTemplateOutlet="held; context: { $implicit: conveyor.contents }" />
+              </dd>
+            </dl>
+          }
+          @if (selectedPipeFlow(); as flow) {
+            <dl>
+              <dt>In the model</dt>
+              <dd>{{ pipeFlow(flow) }}</dd>
+            </dl>
+          }
+          @if (headLift(conveyor.headLift); as text) {
+            <p>{{ text }}</p>
+          }
         }
-        @if (building.kind === 'machine' && explainer.explainable(finding)) {
-          <button
-            mat-stroked-button
-            class="explain"
-            (click)="
-              explainer.explain(
-                { className: building.className, recipe: building.recipe, limit: finding.limit },
-                id()
-              )
-            "
-          >
-            <mat-icon>lightbulb</mat-icon> Explain why
-          </button>
+      } @else if (pressed.kind === 'vehicle path') {
+        <app-vehicle-path-info [path]="pressed.path" (vehiclePressed)="vehicles.select($event)" />
+      } @else {
+        <h2 class="rail-piece">
+          @if (pressed.piece.buildable?.className; as className) {
+            <app-game-icon [of]="className" [size]="48" />
+          }
+          {{ pressed.piece.title }}
+        </h2>
+        @if (pressed.piece.status; as status) {
+          <p class="status bottleneck">{{ status }}</p>
         }
-      } @else if (building.kind === 'machine') {
-        <p class="muted">Not analysed yet</p>
-      }
-      @if (selectedTruckStation(); as station) {
-        @if (station.name) {
-          <p>{{ station.name }}</p>
-        }
-        @for (line of station.lines; track line) {
+        @for (line of pressed.piece.lines; track $index) {
           <p>{{ line }}</p>
         }
-      } @else if (selectedRefuelling(); as port) {
-        <dl>
-          <dt>In the model</dt>
-          <dd>{{ refuelling(port) }}</dd>
-        </dl>
-      }
-      <dl>
-        @if (building.inputContents) {
-          <dt>Holds</dt>
-          <dd>
-            <ng-container
-              *ngTemplateOutlet="held; context: { $implicit: building.inputContents }"
-            />
-          </dd>
-        }
-        @if (building.outputContents) {
-          <dt>Waiting to leave</dt>
-          <dd>
-            <ng-container
-              *ngTemplateOutlet="held; context: { $implicit: building.outputContents }"
-            />
-          </dd>
-        }
-        @if (building.contents) {
-          <dt>Holds</dt>
-          <dd>
-            <ng-container *ngTemplateOutlet="held; context: { $implicit: building.contents }" />
-          </dd>
-        }
-        @if (selectedOwners().length > 0 && !embedded()) {
-          <dt>Factory</dt>
-          <dd>
-            @for (owner of selectedOwners(); track owner.factoryId; let last = $last) {
-              <a [routerLink]="['/snapshots', id(), 'factories', owner.factoryId]">{{
-                owner.name
-              }}</a
-              >{{ last ? '' : ' and ' }}
-            }
-            @if (selectedOwners().length > 1) {
-              <span class="error"> · a machine belongs to one factory at most</span>
-            }
-          </dd>
-        }
-        @if (!embedded()) {
-          <dt>Where</dt>
-          <dd>{{ position(building.position) }}</dd>
-        }
-      </dl>
-      @if (!embedded()) {
-        <a
-          mat-stroked-button
-          [routerLink]="['/snapshots', id(), 'map']"
-          [queryParams]="{ focus: building.id }"
-          >Show on the map</a
-        >
-      }
-    } @else if (inTheScene.selectedConveyor(); as conveyor) {
-      <h2>
-        <app-game-icon [of]="conveyor.className" [size]="48" />{{
-          names.building(conveyor.className)
-        }}
-      </h2>
-      @if (selectedBottleneck(); as bottleneck) {
-        <p class="status bottleneck">Bottleneck</p>
-        <p>
-          Carries {{ perMinute(bottleneck.flow) }} of {{ perMinute(bottleneck.capacity) }},
-          {{ perMinute(bottleneck.offeredMore) }} more offered.
-        </p>
-      }
-      @if (conveyor.looseEnds > 0) {
-        <p class="status bottleneck">
-          {{ conveyor.looseEnds === 1 ? 'One end' : 'Both ends' }} connected to nothing
-        </p>
-      }
-      @if (conveyor.contents) {
-        <dl>
-          <dt>{{ conveyor.kind === 'pipe' ? 'In it (m³)' : 'On it' }}</dt>
-          <dd>
-            <ng-container *ngTemplateOutlet="held; context: { $implicit: conveyor.contents }" />
-          </dd>
-        </dl>
-      }
-      @if (selectedPipeFlow(); as flow) {
-        <dl>
-          <dt>In the model</dt>
-          <dd>{{ pipeFlow(flow) }}</dd>
-        </dl>
-      }
-      @if (headLift(conveyor.headLift); as text) {
-        <p>{{ text }}</p>
-      }
-    } @else if (vehicles.picked(); as path) {
-      <app-vehicle-path-info [path]="path" (vehiclePressed)="vehicles.select($event)" />
-    } @else if (rails.picked(); as piece) {
-      <h2 class="rail-piece">
-        @if (piece.buildable?.className; as className) {
-          <app-game-icon [of]="className" [size]="48" />
-        }
-        {{ piece.title }}
-      </h2>
-      @if (piece.status; as status) {
-        <p class="status bottleneck">{{ status }}</p>
-      }
-      @for (line of piece.lines; track $index) {
-        <p>{{ line }}</p>
-      }
-      @if (piece.buildable; as buildable) {
-        @if (!embedded()) {
-          <a
-            mat-stroked-button
-            [routerLink]="['/snapshots', id(), 'map']"
-            [queryParams]="{ focus: buildable.id }"
-            >Show on the map</a
-          >
+        @if (pressed.piece.buildable; as buildable) {
+          @if (!embedded()) {
+            <a
+              mat-stroked-button
+              [routerLink]="['/snapshots', id(), 'map']"
+              [queryParams]="{ focus: buildable.id }"
+              >Show on the map</a
+            >
+          }
         }
       }
     } @else {
-      <p class="muted">
-        Click a machine to see its recipe, what it holds, and why it runs as it does; a belt, pipe
-        or lift to see what's on it; a rail piece or a vehicle path to see what it is{{
-          factory() ? '' : '; a vehicle to see its route'
-        }}.
-      </p>
+      <p class="muted">{{ layers.canBePressed().info }}</p>
     }
   </div>
 </ng-template>

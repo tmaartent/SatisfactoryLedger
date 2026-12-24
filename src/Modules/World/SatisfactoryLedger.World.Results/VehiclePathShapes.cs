@@ -15,12 +15,12 @@ public sealed record VehiclePathShapes(
 
     private const int DecimalsOfARate = 4;
 
-    public static VehiclePathShapes Of(Wire.VehiclePathLayoutDocument? document) =>
+    public static VehiclePathShapes Of(Wire.VehiclePathLayoutDocument? document, IReadOnlyDictionary<BuildableId, StationInTheFlow> inTheFlow) =>
         document is null
             ? new VehiclePathShapes([], [], [], false)
-            : Of(DocumentToVehiclePathLayout.LayoutOf(document), document.HoldsSavedPlaces ?? false);
+            : Of(DocumentToVehiclePathLayout.LayoutOf(document), inTheFlow, document.HoldsSavedPlaces ?? false);
 
-    private static VehiclePathShapes Of(VehiclePathLayout layout, bool holdsSavedPlaces)
+    private static VehiclePathShapes Of(VehiclePathLayout layout, IReadOnlyDictionary<BuildableId, StationInTheFlow> inTheFlow, bool holdsSavedPlaces)
     {
         List<(VehiclePathNetwork Network, int Number, bool Unused)> networks =
             [.. layout.Networks.Select((network, number) => (network, number, layout.IsUnused(network)))];
@@ -29,6 +29,7 @@ public sealed record VehiclePathShapes(
                 .Select(id => (Id: id, Network: (entry.Number, entry.Unused))))
             .ToDictionary(entry => entry.Id, entry => entry.Network);
         IReadOnlyDictionary<BuildableId, TruckStationRefuelling> refuelling = Refuelling.OfTruckStations(layout.Stations, layout.Vehicles);
+        var cargo = new StationCargo(layout, inTheFlow, refuelling);
         return new VehiclePathShapes(
         [
             .. layout.Paths.Select(path => new VehiclePathShape(
@@ -42,7 +43,8 @@ public sealed record VehiclePathShapes(
                 [.. path.Curve.Select(RailShapes.Answered)])),
         ],
         [
-            .. layout.Stations.Select(station => StationOf(station, networkOf[station.Id], refuelling[station.Id], layout.Vehicles)),
+            .. layout.Stations.Select(station => StationOf(
+                station, networkOf[station.Id], refuelling[station.Id], cargo.Of(station), inTheFlow.GetValueOrDefault(station.Id), layout.Vehicles)),
         ],
         [
             .. layout.Vehicles.Where(vehicle => vehicle.SavedPlace is not null).Select(vehicle => new VehicleShape(
@@ -55,7 +57,12 @@ public sealed record VehiclePathShapes(
     }
 
     private static TruckStationShape StationOf(
-        TruckStation station, (int Number, bool Unused) network, TruckStationRefuelling refuelling, IReadOnlyCollection<Vehicle> vehicles) => new(
+        TruckStation station,
+        (int Number, bool Unused) network,
+        TruckStationRefuelling refuelling,
+        IReadOnlySet<ItemId> cargo,
+        StationInTheFlow? inTheFlow,
+        IReadOnlyCollection<Vehicle> vehicles) => new(
             station.Id.Id,
             station.Name,
             RailShapes.Answered(station.Place),
@@ -71,5 +78,8 @@ public sealed record VehiclePathShapes(
             },
             refuelling.Burn is FuelBurn.Known known ? Math.Round(known.PerMinute.ToDouble(), DecimalsOfARate) : null,
             refuelling.OnlyKnownFuel?.Id,
+            [.. cargo.Select(item => item.Id).Order(StringComparer.Ordinal)],
+            inTheFlow?.InSlot?.Select(item => item.Id).ToList(),
+            inTheFlow?.Stock?.ToDictionary(entry => entry.Key.Id, entry => entry.Value, StringComparer.Ordinal),
             [.. vehicles.Where(vehicle => vehicle.StopsAt(station)).Select(vehicle => new Wire.StoppingVehicle(vehicle.Name, vehicle.Type.As<Wire.VehicleType>()))]);
 }

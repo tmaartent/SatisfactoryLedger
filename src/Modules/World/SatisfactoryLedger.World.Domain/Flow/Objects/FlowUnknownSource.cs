@@ -10,4 +10,17 @@ public sealed record FlowUnknownSource(
     IReadOnlySet<ItemId>? Cargo = null) : FlowNode(Id)
 {
     public BuildableId? FuelBelt { get; init; }
+
+    internal HashSet<ItemId> Supplies(IReadOnlyCollection<ItemId> wanted)
+    {
+        if (Cargo is { } cargo)
+        {
+            return [.. wanted.Where(cargo.Contains)];
+        }
+
+        HashSet<ItemId> held = Holds();
+        return held.Overlaps(wanted) ? [.. wanted.Where(held.Contains)] : [.. wanted];
+    }
+
+    internal HashSet<ItemId> Holds() => [.. Stock.Where(stock => stock.Value > 0).Select(stock => stock.Key)];
 }
