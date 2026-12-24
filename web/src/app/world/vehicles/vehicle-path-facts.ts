@@ -34,18 +34,13 @@ export const vehicleTypeNames: Record<VehicleType, string> = {
 
 export const vehicleName = ({ name }: { name: string }): string => name || 'Unnamed';
 
-export const savedVehicleText = (vehicle: {
-  name: string;
-  kind: string;
-  error: string | null;
-}): TooltipText => ({
-  title: vehicle.name,
-  status: null,
-  lines: [vehicle.kind, vehicle.error ?? [], 'Stood here when the game was saved'].flat(),
-});
+export type WhereItStood = 'inTheArea' | 'outsideTheArea' | 'notTold';
 
-export const savedPlaceText = (stoodInTheArea: boolean): string =>
-  `Stood ${stoodInTheArea ? 'in' : 'outside'} this area when the game was saved`;
+export const savedPlaceTexts: Record<WhereItStood, string | null> = {
+  inTheArea: 'Stood in this area when the game was saved',
+  outsideTheArea: 'Stood outside this area when the game was saved',
+  notTold: null,
+};
 
 function averageLength(verdicts: PathVerdictResponse[]): string {
   const total = verdicts.reduce((sum, { virtualLengthMetres }) => sum + virtualLengthMetres, 0);

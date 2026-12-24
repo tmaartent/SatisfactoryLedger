@@ -18,6 +18,7 @@ import {
   VehicleListing,
   vehicleListing,
 } from './vehicle-listing';
+import { WhereItStood } from './vehicle-path-facts';
 import { VehicleRiskFacts } from './vehicle-risk-facts';
 import { routesOf, VehicleRoute } from './vehicle-route';
 
@@ -39,13 +40,9 @@ export interface VehicleChoice {
   readonly riskIn3d: Signal<SeeIn3dLink | null>;
   readonly riskFacts: Signal<VehicleRiskFacts | null>;
   readonly choose: UnderOneRiskChoice<VehicleRiskResponse>['choose'];
-  readonly selectedOutside: Signal<SelectedOutside | null>;
+  readonly asksToShowTheRow: WritableSignal<boolean>;
   select(vehicle: string): void;
   vehiclesOver(path: string): readonly ListedVehicle[] | null;
-}
-
-export interface SelectedOutside {
-  readonly vehicle: string;
 }
 
 export interface AreaOfTheChoice {
@@ -74,7 +71,7 @@ export function vehicleChoice(of: VehicleChoiceOf): VehicleChoice {
     linkTo: (vehicleRisk: VehicleRiskResponse, snapshot, vehicle) =>
       linkTo({ snapshot, vehicleRisk, vehicle }),
   });
-  const selectedOutside = signal<SelectedOutside | null>(null);
+  const asksToShowTheRow = signal(false);
   const chosenOne = computed(() => {
     const id = chosen();
     const shown = listing();
@@ -95,9 +92,10 @@ export function vehicleChoice(of: VehicleChoiceOf): VehicleChoice {
     },
     { equal: sameContent },
   );
-  const stoodInTheArea = (vehicle: string) => {
+  const whereItStood = (vehicle: string): WhereItStood => {
     const stood = of.shapes()?.vehicles.find(({ id }) => id === vehicle);
-    return area && stood ? area.holds(stood.place) : null;
+    if (!area || !stood) return 'notTold';
+    return area.holds(stood.place) ? 'inTheArea' : 'outsideTheArea';
   };
   const details = computed(() => {
     const one = chosenOne();
@@ -107,7 +105,7 @@ export function vehicleChoice(of: VehicleChoiceOf): VehicleChoice {
         ...one,
         stations: of.shapes()?.truckStations ?? [],
         itemName: of.itemName,
-        stoodInTheArea: stoodInTheArea(one.vehicle.id),
+        stood: whereItStood(one.vehicle.id),
       })
     );
   });
@@ -125,10 +123,10 @@ export function vehicleChoice(of: VehicleChoiceOf): VehicleChoice {
     riskIn3d: in3d,
     riskFacts: computed(() => details()?.risks.find(({ risk }) => risk === picked()) ?? null),
     choose,
-    selectedOutside: selectedOutside.asReadonly(),
+    asksToShowTheRow,
     select: (vehicle) => {
       chosen.set(vehicle);
-      selectedOutside.set({ vehicle });
+      asksToShowTheRow.set(true);
     },
     vehiclesOver: (path) => {
       const shown = listing();

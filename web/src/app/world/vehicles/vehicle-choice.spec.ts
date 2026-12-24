@@ -85,17 +85,16 @@ describe('vehicleChoice: selecting a vehicle from outside the list', () => {
     expect(choice.chosen()).toBe('ore truck');
   });
 
-  it('tells the list of every selection, also of the vehicle already chosen', async () => {
+  it('asks the list to show the row at every selection, also of the vehicle already chosen', async () => {
     const choice = await choiceOfTwoTrucks();
-    expect(choice.selectedOutside()).toBeNull();
+    expect(choice.asksToShowTheRow()).toBe(false);
 
     choice.select('ore truck');
-    const first = choice.selectedOutside();
-    choice.select('ore truck');
+    expect(choice.asksToShowTheRow()).toBe(true);
 
-    expect(first).toEqual({ vehicle: 'ore truck' });
-    expect(choice.selectedOutside()).toEqual({ vehicle: 'ore truck' });
-    expect(choice.selectedOutside()).not.toBe(first);
+    choice.asksToShowTheRow.set(false);
+    choice.select('ore truck');
+    expect(choice.asksToShowTheRow()).toBe(true);
   });
 });
 

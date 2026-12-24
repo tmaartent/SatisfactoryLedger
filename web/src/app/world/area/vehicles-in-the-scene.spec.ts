@@ -488,7 +488,7 @@ describe('the vehicles of a pressed path in 3D', () => {
     vehicles.select('id of drives here');
 
     expect(vehicles.choice.details()?.name).toBe('drives here');
-    expect(vehicles.choice.selectedOutside()).toEqual({ vehicle: 'id of drives here' });
+    expect(vehicles.choice.asksToShowTheRow()).toBe(true);
     expect(pressed).toHaveBeenCalledOnce();
     expect(vehicles.picked()?.facts.id).toBe('here');
   });
@@ -619,7 +619,7 @@ describe('pressing a vehicle in 3D', () => {
     press(sceneX(100));
 
     expect(vehicles.choice.details()?.name).toBe('drives past the edge');
-    expect(vehicles.choice.selectedOutside()).toEqual({ vehicle: 'id of drives past the edge' });
+    expect(vehicles.choice.asksToShowTheRow()).toBe(true);
     expect(pressed).toHaveBeenCalledOnce();
     expect(vehicles.picked()).toBeNull();
   });
@@ -630,6 +630,17 @@ describe('pressing a vehicle in 3D', () => {
     press(sceneX(100));
     press(sceneX(100));
     expect(vehicles.choice.chosen()).toBe('id of drives past the edge');
+  });
+
+  it('fades every vehicle drawn when the chosen one stood outside the area', async () => {
+    const { vehicles, scene, settled } = inScene({ fleet: aFleet, stood: whereTheFleetStood });
+    await settled();
+
+    vehicles.choice.chosen.set('id of drives here');
+    TestBed.tick();
+
+    expect(meshes(scene, 'vehicle').map(isFaded)).toEqual([true, true]);
+    expect(meshes(scene, 'chosen-vehicle')).toEqual([]);
   });
 
   it('outlines it and fades the others, which can still be pressed', async () => {

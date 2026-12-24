@@ -10,7 +10,8 @@ import {
   PathDesignTabKey,
 } from '../vehicles/path-design-choice';
 import { PathKey, PathLook, pathLooks, PathLooks } from '../vehicles/path-looks';
-import { savedVehicleText, vehiclePathFacts } from '../vehicles/vehicle-path-facts';
+import { savedVehicleText } from '../vehicles/vehicle-listing';
+import { vehiclePathFacts } from '../vehicles/vehicle-path-facts';
 import { PressedPath } from '../vehicles/vehicle-path-info';
 import {
   VehicleChoice,
@@ -103,7 +104,7 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
   const standing = computed(() => (view.factoryView() ? [] : choice.standing()));
   const boxes = new VehicleBoxes(view.clips);
   effect(() => boxes.place(standing(), middleOf(view.area())));
-  effect(() => boxes.standOut(choice.chosen()));
+  effect(() => boxes.standOut(choice.details()?.id ?? null));
   const vehicleAt = ({ object }: THREE.Intersection) =>
     standing().find(({ id }) => id === object.userData['vehicle']);
   const select = (vehicle: string) => {

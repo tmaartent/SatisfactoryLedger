@@ -31,7 +31,10 @@ export class VehiclesTab {
 
   constructor() {
     afterRenderEffect(() => {
-      if (this.choice().selectedOutside()) this.scrollToTheChosen();
+      const { asksToShowTheRow } = this.choice();
+      if (!asksToShowTheRow()) return;
+      this.scrollToTheChosen();
+      asksToShowTheRow.set(false);
     });
   }
 
