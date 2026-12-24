@@ -65,15 +65,6 @@
                     <span class="concerns">{{ concerns }}</span>
                   }
                 </button>
-                @if (picked() === risk && seeIn3d(); as link) {
-                  <a
-                    mat-stroked-button
-                    class="see-in-3d"
-                    [routerLink]="link.route"
-                    [queryParams]="link.query"
-                    >See in 3D</a
-                  >
-                }
               </li>
             }
           </ul>

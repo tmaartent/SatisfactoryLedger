@@ -465,74 +465,34 @@
   </div>
 </ng-template>
 <ng-template appSidebarTab="pipe-design" label="Pipe design" icon="plumbing" [order]="0.5">
-  @if (pipeRisks.choice.answer.error(); as error) {
-    <p class="panel muted">The design risks couldn't be worked out: {{ problem(error) }}</p>
-  } @else if (pipeRisks.choice.report(); as report) {
-    <app-pipe-design-tab
-      [kinds]="report.kinds"
-      [listing]="pipeRisks.choice.listing()"
-      [names]="pipeRisks.choice.names()"
-      [(showUnconnected)]="pipeRisks.choice.showUnused"
-      [(unticked)]="pipeRisks.choice.unticked"
-      [(picked)]="pipeRisks.choice.picked"
-    >
+  <section class="pipe-design">
+    <app-pipe-risks-tab [choice]="pipeRisks.choice">
       <p class="muted">
         What the Pipeline Manual advises against here, lit up in the view while this tab is open.
         Click a part to frame it.
       </p>
-    </app-pipe-design-tab>
-  } @else {
-    <mat-progress-bar mode="indeterminate" />
-    <p class="panel muted">The analysis service is working out the pipe design risks.</p>
-  }
+    </app-pipe-risks-tab>
+  </section>
 </ng-template>
 @if (factory() === undefined) {
   <ng-template appSidebarTab="trains" label="Trains" icon="train" [order]="0.55">
-    <section class="panel trains">
-      @if (rails.trainsFailed(); as reason) {
-        <p class="muted">The trains' routes and risks couldn't be worked out: {{ reason }}</p>
-      } @else if (rails.trainReport(); as report) {
-        <app-trains-tab
-          [trains]="report.trains"
-          [riskKinds]="report.riskKinds"
-          [notChecked]="report.notChecked"
-          [allTrains]="report.allTrains"
-          [(chosen)]="rails.choice.chosen"
-          [(picked)]="rails.choice.pickedRisk"
-        >
-          @if (rails.chosenTrainRisk(); as chosen) {
-            <app-chosen-risk
-              kind="train risk"
-              [details]="chosen"
-              (cleared)="rails.choice.pickedRisk.set(null)"
-            />
-          } @else if (report.notChecked; as reason) {
-            <p class="muted">The train risks weren't checked: {{ reason }}</p>
-          } @else if (report.trains.length === 0) {
-            <p class="muted">No train risk lies in this area.</p>
-          } @else {
-            <p class="muted">
-              The trains with a risk here. Choose a train, then a risk's place to light it up with
-              the routes of the trains it concerns.
-            </p>
-          }
-        </app-trains-tab>
-      } @else {
-        <mat-progress-bar mode="indeterminate" />
-        <p class="muted">The analysis service is working out the trains' routes and risks.</p>
-      }
+    <section class="trains">
+      <app-train-risks-tab
+        [choice]="rails.choice"
+        [report]="rails.trainReport()"
+        [failed]="rails.trainsFailed()"
+        none="No train risk lies in this area."
+      >
+        <p class="muted">
+          The trains with a risk here. Choose a train, then a risk's place to light it up with the
+          routes of the trains it concerns.
+        </p>
+      </app-train-risks-tab>
     </section>
   </ng-template>
   @if (vehicles.offersTab()) {
     <ng-template appSidebarTab="vehicles" label="Vehicles" icon="local_shipping" [order]="0.57">
-      <section class="panel vehicles">
-        @if (vehicles.choice.riskFacts(); as chosen) {
-          <app-chosen-risk
-            kind="vehicle risk"
-            [details]="chosen"
-            (cleared)="vehicles.choice.pickedRisk.set(null)"
-          />
-        }
+      <section class="vehicles">
         <app-vehicles-tab
           [choice]="vehicles.choice"
           none="No vehicle's route passes through this area, and none is known to have stood in it."
@@ -542,54 +502,28 @@
   }
   @if (vehicles.offersDesignTab()) {
     <ng-template appSidebarTab="path-design" label="Path design" icon="road" [order]="0.65">
-      <section class="panel path-design">
-        <app-design-risks-tab
-          [family]="pathDesign"
-          [report]="vehicles.design.report()"
-          [failed]="vehicles.design.failed()"
-          [(picked)]="vehicles.design.picked"
-          [(showUnused)]="vehicles.design.showUnused"
-        >
-          @if (vehicles.design.details(); as chosen) {
-            <app-chosen-risk
-              kind="vehicle path design risk"
-              [details]="chosen"
-              (cleared)="vehicles.design.picked.set(null)"
-            />
-          } @else {
-            <p class="muted">
-              What will stop vehicles here, found from the vehicle paths and truck stations alone.
-              Click a risk to light it up in the view.
-            </p>
-          }
-        </app-design-risks-tab>
+      <section class="path-design">
+        <app-path-design-tab [design]="vehicles.design">
+          <p class="muted">
+            What will stop vehicles here, found from the vehicle paths and truck stations alone.
+            Click a risk to light it up in the view.
+          </p>
+        </app-path-design-tab>
       </section>
     </ng-template>
   }
   <ng-template appSidebarTab="rail-design" label="Rail design" icon="rail_track" [order]="0.6">
-    <section class="panel rail-design">
-      <app-design-risks-tab
-        [family]="railDesign"
+    <section class="rail-design">
+      <app-rail-design-tab
+        [choice]="rails.choice"
         [report]="rails.designReport()"
         [failed]="rails.designRisksFailed()"
-        [(picked)]="rails.choice.pickedDesignRisk"
-        [(showUnused)]="rails.choice.showUnusedDesignRisks"
       >
-        @if (rails.chosenDesignRisk(); as chosen) {
-          <app-chosen-risk
-            kind="rail design risk"
-            [details]="chosen"
-            (cleared)="rails.choice.pickedDesignRisk.set(null)"
-          />
-        } @else if (rails.designReport()?.notCheckedBecause; as reason) {
-          <p class="muted">The rail design risks weren't checked: {{ reason }}</p>
-        } @else {
-          <p class="muted">
-            What will stop trains, lock them or let them collide here, found from the tracks and
-            signals alone. Click a risk to light it up in the view.
-          </p>
-        }
-      </app-design-risks-tab>
+        <p class="muted">
+          What will stop trains, lock them or let them collide here, found from the tracks and
+          signals alone. Click a risk to light it up in the view.
+        </p>
+      </app-rail-design-tab>
     </section>
   </ng-template>
 }

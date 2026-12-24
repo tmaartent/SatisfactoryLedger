@@ -3,7 +3,7 @@ import * as THREE from 'three';
 
 import { WorldMapResponse } from '../../api/models/world-map-response';
 import { loaded } from '../../shared/loaded';
-import { PipeRiskChoice, pipeRiskChoice } from '../design-risks/pipe-risk-choice';
+import { PipeDesignTabKey, PipeRiskChoice, pipeRiskChoice } from '../design-risks/pipe-risk-choice';
 import { DesignRiskCount } from '../findings-summary';
 import { Position } from '../../shared/display';
 import { Area, middleOf, risksStandingIn, toScene } from './area-model';
@@ -33,23 +33,22 @@ export interface PipeRisksView {
   defining: () => boolean;
 }
 
-const PipeDesignTab = 'pipe-design';
-
 export function pipeRisksInTheScene(view: PipeRisksView): PipeRisksInTheScene {
   const choice = pipeRiskChoice({
     snapshot: view.snapshot,
+    openTab: view.openTab,
     world: view.world,
     buildingName: view.buildingName,
     kept: (risks) => risksStandingIn(risks, view.area()),
   });
   const lit = computed(() =>
-    view.openTab() === PipeDesignTab && !view.defining() ? choice.shown() : [],
+    view.openTab() === PipeDesignTabKey && !view.defining() ? choice.shown() : [],
   );
   const highlights = new DesignRiskHighlights();
   const litFocused = signal<LitInTheScene | null>(null);
   effect(() => {
     const risks = lit();
-    const part = choice.picked();
+    const part = choice.lit()?.risk ?? null;
     const world = loaded(view.world);
     if (!world) return;
     const area = view.area();

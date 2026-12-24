@@ -18,6 +18,7 @@ import { railAnalysis } from './rail-analysis';
 import { RailLayer } from './rail-layer';
 import { RailRiskChoice, railRiskChoice } from './rail-risk-choice';
 import { trackLooks } from './track-looks';
+import { TrainReport } from './train-risk-details';
 
 const CarsApartZoom = 3;
 
@@ -25,6 +26,8 @@ export interface RailsOnTheMap {
   readonly answer: ResourceRef<RailsResponse | undefined>;
   readonly designReport: Signal<RailDesignRisksResponse | undefined>;
   readonly designRisksFailed: Signal<string | null>;
+  readonly trainReport: Signal<TrainReport | undefined>;
+  readonly trainsFailed: Signal<string | null>;
   readonly holdsRails: Signal<boolean | undefined>;
   readonly blocksLegend: Signal<string | null>;
   readonly shown: WritableSignal<boolean>;
@@ -48,10 +51,21 @@ export function railsOnTheMap(
   );
   const looks = computed(() => trackLooks(shapes()?.tracks ?? [], analysis.blocks()));
   const shown = signal(true);
+  const trainReport = computed((): TrainReport | undefined => {
+    const rails = loaded(answer);
+    return (
+      rails && {
+        trains: rails.trains,
+        riskKinds: rails.trainRiskKinds,
+        notChecked: rails.trainRisksNotCheckedBecause,
+        allTrains: rails.trains,
+      }
+    );
+  });
   const choice = railRiskChoice({
     snapshot: params,
     designRisks: designReport,
-    trains: () => loaded(answer)?.trains,
+    trainReport,
     openTab,
   });
   const signalErrors = analysis.signalErrors(choice.showUnusedDesignRisks);
@@ -79,6 +93,8 @@ export function railsOnTheMap(
     answer,
     designReport,
     designRisksFailed: analysis.designRisksFailed,
+    trainReport,
+    trainsFailed: analysis.trainsFailed,
     holdsRails,
     blocksLegend: computed(() => (holdsRails() ? looks().legend : null)),
     shown,

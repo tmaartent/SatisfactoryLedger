@@ -394,36 +394,6 @@ button.active {
   }
 }
 
-.pipe-design > .muted,
-.trains > .muted {
-  margin: 4px 16px;
-}
-
-.vehicles {
-  padding: 4px 16px;
-}
-
-.pipe-design {
-  overflow-anchor: none;
-}
-
-.chosen-risk {
-  padding-bottom: 8px;
-  border-bottom: 1px solid rgb(128 128 128 / 25%);
-
-  h3 {
-    margin: 8px 0 4px;
-  }
-
-  p {
-    margin: 2px 0;
-  }
-
-  a {
-    margin: 6px 8px 0 0;
-  }
-}
-
 .legend-toggle {
   display: none;
 }

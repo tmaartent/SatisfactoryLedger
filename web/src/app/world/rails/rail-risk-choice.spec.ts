@@ -96,7 +96,13 @@ function chosen(
     railRiskChoice({
       snapshot: () => ({ id: 'snap-1' }),
       designRisks: () => given.designRisks,
-      trains: () => given.trains,
+      trainReport: () =>
+        given.trains && {
+          trains: given.trains,
+          riskKinds: [],
+          notChecked: null,
+          allTrains: given.trains,
+        },
       openTab,
     }),
   );

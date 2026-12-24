@@ -7,6 +7,7 @@ import { MapView } from '../map/map-view';
 import { PathDesignChoice, pathDesignChoice, PathDesignTabKey } from './path-design-choice';
 import { VehicleChoice, vehicleChoice, VehicleShapes, VehiclesTabKey } from './vehicle-choice';
 import { atAStationOrNot, VehicleMarkers } from './vehicle-markers';
+import { vehicleRisks } from './vehicle-risks';
 import { vehiclePathFacts } from './vehicle-path-facts';
 import { ClickedPath, VehiclePathLayer } from './vehicle-path-layer';
 import { PathInThePopup, VehiclePathPopup } from './vehicle-path-popup';
@@ -45,8 +46,9 @@ export function vehiclesOnTheMap(
   const choice = vehicleChoice({ snapshot, shapes, itemName });
   const design = pathDesignChoice({ snapshot });
   const showsDesign = computed(() => openTab() === PathDesignTabKey);
+  const risks = vehicleRisks({ openTab, design, choice });
   const riskOfTheVehicle = computed(() =>
-    openTab() === VehiclesTabKey ? choice.riskFacts() : null,
+    risks.lit()?.tab === VehiclesTabKey ? choice.riskFacts() : null,
   );
   const draw = () =>
     layer.draw(paths(), stations(), looks(), shown(), {
@@ -55,11 +57,8 @@ export function vehiclesOnTheMap(
     });
   const drawRisks = () =>
     layer.drawRisks(showsDesign() ? design.shown() : [], (risk) => design.picked.set(risk));
-  const vehicleRisk = computed(() => riskOfTheVehicle()?.risk);
   const highlight = () => {
-    const risk = vehicleRisk();
-    const place = showsDesign() ? design.picked() : risk && { paths: [], position: risk.position };
-    const bounds = layer.highlight(paths(), place ?? null);
+    const bounds = layer.highlight(paths(), risks.lit()?.place ?? null);
     if (bounds) view.highlight(bounds, 48, 1);
   };
   const selections = signal(0);

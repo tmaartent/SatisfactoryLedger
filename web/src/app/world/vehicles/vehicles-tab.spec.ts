@@ -20,7 +20,7 @@ function tabOf(listing: VehicleListing) {
     details: signal<VehicleDetails | null>(null),
     pickedRisk: signal<VehicleRiskResponse | null>(null),
     riskIn3d: signal<SeeIn3dLink | null>(null),
-    riskFacts: signal(null),
+    riskFacts: signal<VehicleRiskFacts | null>(null),
     choose: () => undefined,
     asksToShowTheRow: signal(false),
     select: () => undefined,
@@ -311,23 +311,36 @@ describe('VehiclesTab', () => {
     expect(choice.pickedRisk()).toBeNull();
   });
 
-  it('links to 3D from the chosen risk only', () => {
+  it("shows the picked risk's card above the vehicles, with See in 3D only where the page asks for it", () => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const { tab, fixture, choice } = tabChoosing();
-    const other = { ...unreachable, risk: { ...unreachable.risk, sitsAt: 'elsewhere' } };
-    choice.chosen.set('f1');
-    choice.details.set({ ...f1Details, risks: [other, unreachable] });
+    const card = () => tab.querySelector('section[aria-label="Chosen vehicle risk"]');
     choice.riskIn3d.set({ route: ['/there'], query: { at: 'In' } });
     fixture.detectChanges();
-    expect(tab.querySelector('a.see-in-3d')).toBeNull();
+    expect(card()).toBeNull();
 
+    choice.riskFacts.set(unreachable);
+    fixture.detectChanges();
+    expect(card()?.querySelector('h3')?.textContent).toBe('Station unreachable');
+    expect(card()?.querySelector('a')).toBeNull();
+
+    fixture.componentRef.setInput('seeIn3d', true);
+    fixture.detectChanges();
+    expect(card()?.querySelector('a')?.getAttribute('href')).toBe('/there?at=In');
+  });
+
+  it('lets go of the picked risk on Clear', () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const { tab, fixture, choice } = tabChoosing();
     choice.pickedRisk.set(unreachable.risk);
+    choice.riskFacts.set(unreachable);
     fixture.detectChanges();
 
-    const links = [...tab.querySelectorAll('ol.risks li')].map((risk) =>
-      risk.querySelector('a.see-in-3d')?.getAttribute('href'),
-    );
-    expect(links).toEqual([undefined, '/there?at=In']);
+    tab
+      .querySelector<HTMLButtonElement>('section[aria-label="Chosen vehicle risk"] button')
+      ?.click();
+
+    expect(choice.pickedRisk()).toBeNull();
   });
 
   it('says why the vehicle risks were not checked', () => {

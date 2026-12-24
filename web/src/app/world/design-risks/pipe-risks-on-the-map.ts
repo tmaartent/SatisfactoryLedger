@@ -4,9 +4,8 @@ import * as L from 'leaflet';
 import { WorldMapResponse } from '../../api/models/world-map-response';
 import { fromMetres } from '../map/map-model';
 import { designRiskPopup, pipeDesignLooks } from './design-risk-list';
-import { PipeRiskChoice, pipeRiskChoice } from './pipe-risk-choice';
+import { PipeDesignTabKey, PipeRiskChoice, pipeRiskChoice } from './pipe-risk-choice';
 
-const PipeDesignTab = 'pipe-design';
 const DesignRiskDot = 10;
 const AutoPanMargin = 5;
 const ClearOfTheAreaButton = 64;
@@ -23,8 +22,8 @@ export function pipeRisksOnTheMap(
   buildingName: (className: string) => string,
 ): PipeRisksOnTheMap {
   const layer = L.layerGroup();
-  const choice = pipeRiskChoice({ snapshot: params, world, buildingName });
-  const onTheMap = computed(() => (openTab() === PipeDesignTab ? choice.shown() : []));
+  const choice = pipeRiskChoice({ snapshot: params, openTab, world, buildingName });
+  const onTheMap = computed(() => (openTab() === PipeDesignTabKey ? choice.shown() : []));
   let map: L.Map | undefined;
 
   const draw = () => {

@@ -667,16 +667,16 @@ describe('the rail design risks of an area', () => {
   it("says the chosen risk's order, title, summary and place, and nothing once let go", async () => {
     const { rails, settled } = inScene({ designRisks: report });
     await settled();
-    expect(rails.chosenDesignRisk()).toBeNull();
+    expect(rails.choice.designDetails()).toBeNull();
     rails.choice.pickedDesignRisk.set(junction);
-    expect(rails.chosenDesignRisk()).toEqual({
+    expect(rails.choice.designDetails()).toEqual({
       order: 'Can lock or collide',
       title: 'Junction guarded by block signals',
       summary: 'Trains can lock up in the junction.',
       place: 'Block at 40, 0',
     });
     rails.choice.pickedDesignRisk.set(null);
-    expect(rails.chosenDesignRisk()).toBeNull();
+    expect(rails.choice.designDetails()).toBeNull();
   });
 });
 
@@ -881,9 +881,9 @@ describe('the train risks of an area', () => {
   it("says the chosen train risk's order, title, summary, place and its trains with their colours", async () => {
     const { rails, settled } = inScene({ rails: withTrains });
     await settled();
-    expect(rails.chosenTrainRisk()).toBeNull();
+    expect(rails.choice.riskDetails()).toBeNull();
     rails.choice.pickedRisk.set(throughLine);
-    expect(rails.chosenTrainRisk()).toEqual({
+    expect(rails.choice.riskDetails()).toEqual({
       order: 'Minor',
       title: 'Train station on a through line',
       summary: 'Train station on a through line, in short.',
@@ -898,7 +898,7 @@ describe('the train risks of an area', () => {
       },
     });
     rails.choice.pickedRisk.set(doesNotFit);
-    expect(rails.chosenTrainRisk()?.sticksOut).toBe('16 m of the train sticks out');
+    expect(rails.choice.riskDetails()?.sticksOut).toBe('16 m of the train sticks out');
   });
 
   it("shows the lit-up train risk's card with its trains, over its place but not over a train's route", async () => {

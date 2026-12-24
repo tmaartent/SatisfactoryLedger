@@ -6,7 +6,12 @@ import { DesignRisksResponse } from '../../api/models/design-risks-response';
 import { WorldMapResponse } from '../../api/models/world-map-response';
 import { loaded } from '../../shared/loaded';
 import { linkTo, SeeIn3dLink } from '../area/see-in-3d';
-import { DesignRiskChoice, designRiskChoice } from '../risks/risk-choice';
+import {
+  DesignRiskChoice,
+  designRiskChoice,
+  RiskOfTheOpenTab,
+  riskOfTheOpenTab,
+} from '../risks/risk-choice';
 import { numberText } from '../risk-number';
 import {
   DesignRiskListing,
@@ -32,7 +37,10 @@ export interface PipeRiskReport {
   readonly risks: PipeRisk[];
 }
 
+export const PipeDesignTabKey = 'pipe-design';
+
 export interface PipeRiskChoice extends DesignRiskChoice<PipeRisk> {
+  readonly lit: RiskOfTheOpenTab<typeof PipeDesignTabKey, PipeRisk, never, never, PipeRisk>['lit'];
   readonly answer: ResourceRef<DesignRisksResponse | undefined>;
   readonly report: Signal<PipeRiskReport | undefined>;
   readonly listing: Signal<DesignRiskListing>;
@@ -42,6 +50,7 @@ export interface PipeRiskChoice extends DesignRiskChoice<PipeRisk> {
 
 interface PipeRiskChoiceView {
   readonly snapshot: () => { id: string } | undefined;
+  readonly openTab: () => string | undefined;
   readonly world: ResourceRef<WorldMapResponse | undefined>;
   readonly buildingName: (className: string) => string;
   readonly kept?: (risks: DesignRiskResponse[]) => DesignRiskResponse[];
@@ -49,6 +58,7 @@ interface PipeRiskChoiceView {
 
 export function pipeRiskChoice({
   snapshot,
+  openTab,
   world,
   buildingName,
   kept = (risks) => risks,
@@ -64,8 +74,13 @@ export function pipeRiskChoice({
     linkTo: (pipeDesignRisk, snapshot) => linkTo({ snapshot, pipeDesignRisk }),
   });
   const names = computed(() => designRiskNames(loaded(world), buildingName));
+  const { lit } = riskOfTheOpenTab({
+    openTab,
+    design: { tab: PipeDesignTabKey, placeOf: (risk: PipeRisk) => risk, ...choice },
+  });
   return {
     ...choice,
+    lit,
     answer,
     report,
     listing: computed(() => designRiskListing(report()?.risks ?? [], choice.showUnused())),

@@ -7,24 +7,24 @@ import {
   inject,
   input,
 } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { RouterLink } from '@angular/router';
 
+import { ChosenRisk } from '../risks/chosen-risk';
 import { KindsNotChecked } from '../risks/kinds-not-checked';
 import { VehicleChoice } from './vehicle-choice';
 import { ListedVehicle } from './vehicle-listing';
 
 @Component({
   selector: 'app-vehicles-tab',
-  imports: [KindsNotChecked, MatButtonModule, RouterLink, MatIconModule, MatProgressBarModule],
+  imports: [ChosenRisk, KindsNotChecked, MatIconModule, MatProgressBarModule],
   templateUrl: './vehicles-tab.html',
   styleUrl: './vehicles-tab.scss',
 })
 export class VehiclesTab {
   readonly choice = input.required<VehicleChoice>();
   readonly none = input('No vehicle drives by itself in this snapshot.');
+  readonly seeIn3d = input(false);
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
