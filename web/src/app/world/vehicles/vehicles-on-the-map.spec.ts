@@ -7,6 +7,7 @@ import { Api } from '../../api/api';
 import { getVehiclePathDesignRisks } from '../../api/fn/world/get-vehicle-path-design-risks';
 import { getVehicles } from '../../api/fn/world/get-vehicles';
 import { MapTruckStation } from '../../api/models/map-truck-station';
+import { MapVehicle } from '../../api/models/map-vehicle';
 import { MapVehiclePath } from '../../api/models/map-vehicle-path';
 import { VehiclePathDesignRiskResponse } from '../../api/models/vehicle-path-design-risk-response';
 import { VehiclePathDesignRisksResponse } from '../../api/models/vehicle-path-design-risks-response';
@@ -16,6 +17,7 @@ import { VehiclesResponse } from '../../api/models/vehicles-response';
 import { choiceFrom } from '../area/see-in-3d';
 import { removeMapWorkingAroundLeafletZoomTimer } from '../map/leaflet-zoom-timer-workaround';
 import { FitVisible } from '../route-on-the-map';
+import { VehicleShapes } from './vehicle-choice';
 import { vehiclesOnTheMap } from './vehicles-on-the-map';
 
 const maps: L.Map[] = [];
@@ -169,6 +171,10 @@ function onAMap(
     | (() => Promise<VehiclesResponse>) = neverAnswered,
   fitVisible: FitVisible = () => undefined,
   designRisks: VehiclePathDesignRisksResponse = noDesignRisks,
+  savedPlaces: Pick<VehicleShapes, 'vehicles' | 'holdsSavedPlaces'> = {
+    vehicles: [],
+    holdsSavedPlaces: true,
+  },
 ) {
   const answers = new Map<unknown, unknown>([
     [getVehicles, vehicles],
@@ -181,8 +187,9 @@ function onAMap(
     }),
   };
   TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
-  const shapes = signal({ vehiclePaths: paths, truckStations: stations });
+  const shapes = signal({ vehiclePaths: paths, truckStations: stations, ...savedPlaces });
   const openTab = signal('path-design');
+  const choosingAnArea = signal(false);
   const onTheMap = TestBed.runInInjectionContext(() =>
     vehiclesOnTheMap(
       () => ({ id: 's1' }),
@@ -190,6 +197,8 @@ function onAMap(
       openTab,
       (item) => (item === 'Desc_Coal_C' ? 'Coal' : item),
       fitVisible,
+      () => openTab.set('vehicles'),
+      choosingAnArea,
     ),
   );
   const map = mapOnPage();
@@ -199,7 +208,7 @@ function onAMap(
   const drawn = (selector: string) =>
     element.querySelectorAll(`.leaflet-vehicle-paths-pane ${selector}`);
   const settled = () => TestBed.inject(ApplicationRef).whenStable();
-  return { onTheMap, map, element, drawn, shapes, openTab, settled };
+  return { onTheMap, map, element, drawn, shapes, openTab, choosingAnArea, settled };
 }
 
 const click = (element: Element) =>
@@ -315,7 +324,7 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
     );
   });
 
-  it('highlights a clicked path beneath the paths, and keeps its tooltip open', () => {
+  it('highlights a clicked path beneath the paths, its tooltip making way for the popup', () => {
     const { map, drawn } = onAMap();
     const legacy = drawn('path.vehicle-path.legacy')[0];
     tooltipOver(map, legacy);
@@ -327,7 +336,30 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
     expect(highlight[0].getAttribute('stroke')).toBe('#ffffff');
     expect(highlight[0].getAttribute('d')).toBe(legacy.getAttribute('d'));
     expect(highlight[0].previousElementSibling).toBeNull();
-    expect(map.getContainer().querySelectorAll('.leaflet-tooltip')).toHaveLength(1);
+    expect(map.getContainer().querySelectorAll('.leaflet-tooltip')).toHaveLength(0);
+  });
+
+  it('highlights a path tapped beside its thin line', () => {
+    const { drawn } = onAMap();
+    const line = drawn('path.vehicle-path')[2].getAttribute('d');
+
+    click(drawn('path.vehicle-path-touch')[2]);
+
+    expect(drawn('path.picked-vehicle-path')[0].getAttribute('d')).toBe(line);
+  });
+
+  it('draws the touch targets beneath every line, so that a tap on a line is for that line', () => {
+    const { drawn } = onAMap();
+
+    const targets = [...drawn('path.vehicle-path-touch')];
+    const firstLine = drawn('path.vehicle-path-casing')[0];
+
+    expect(targets).toHaveLength(4);
+    expect(
+      targets.every(
+        (target) => target.compareDocumentPosition(firstLine) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ),
+    ).toBe(true);
   });
 
   it('keeps a clicked path highlighted when the layer is drawn again', () => {
@@ -457,6 +489,278 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
   });
 });
 
+const stood = (name: string, x: number, y = 0, yaw = 0): MapVehicle => ({
+  id: `id of ${name}`,
+  type: 'truck',
+  place: { x, y, z: 0 },
+  yaw,
+});
+
+async function aFleetOnTheMap(
+  vehicles: MapVehicle[] = [stood('', 20), stood('f1', 100, 40, 90), stood('v1', 140)],
+  fleet: VehiclesResponse | (() => Promise<VehiclesResponse>) = aFleet,
+) {
+  const page = onAMap(aRoad, itsStations, fleet, undefined, undefined, {
+    vehicles,
+    holdsSavedPlaces: true,
+  });
+  await page.settled();
+  const marker = (name: string) => page.drawn(`.vehicle-marker[aria-label="${name}"]`)[0];
+  return { ...page, marker };
+}
+
+describe('vehiclesOnTheMap: the vehicles at their saved place', () => {
+  it('draws every vehicle that drives by itself at its saved place', async () => {
+    const { drawn, marker } = await aFleetOnTheMap();
+
+    expect(drawn('.vehicle-marker')).toHaveLength(3);
+    const placed = marker('f1').parentElement?.style;
+    expect([placed?.left, placed?.top]).toEqual(['100px', '40px']);
+  });
+
+  it('gives each vehicle its colour of the list', async () => {
+    const { marker, onTheMap } = await aFleetOnTheMap();
+
+    const listing = onTheMap.choice.listing();
+    const listed = listing.state === 'ready' ? listing.vehicles : [];
+    expect(listed).toHaveLength(3);
+    for (const { name, colour } of listed)
+      expect(marker(name).getAttribute('style')).toContain(`--vehicle: ${colour}`);
+  });
+
+  it('points a vehicle the way it faced, clockwise from east', async () => {
+    const { marker } = await aFleetOnTheMap();
+
+    expect(marker('f1').querySelector('svg')?.style.transform).toBe('rotate(90deg)');
+    expect(marker('v1').querySelector('svg')?.style.transform).toBe('rotate(0deg)');
+  });
+
+  it('puts a red mark on a vehicle with a saved vehicle error only', async () => {
+    const { drawn, marker } = await aFleetOnTheMap();
+
+    expect(drawn('.vehicle-marker.with-error')).toHaveLength(1);
+    expect(marker('v1').classList).toContain('with-error');
+  });
+
+  it('tells a vehicles name, type and error in its tooltip, and that it stood here when the game was saved', async () => {
+    const { map, marker } = await aFleetOnTheMap();
+
+    expect(tooltipOver(map, marker('v1'))).toEqual([
+      '<b>v1</b>',
+      'Fluid truck',
+      'Unable to reach station',
+      'Stood here when the game was saved',
+    ]);
+    expect(tooltipOver(map, marker('f1'))).toEqual([
+      '<b>f1</b>',
+      'Truck',
+      'Stood here when the game was saved',
+    ]);
+  });
+
+  it('draws the vehicles at every zoom level, smaller when zoomed out', async () => {
+    const { map, drawn } = await aFleetOnTheMap();
+    const sizes = [-3, -1, 1].map((zoom) => {
+      map.setZoom(zoom, { animate: false });
+      expect(drawn('.vehicle-marker')).toHaveLength(3);
+      return map.getPane('vehicles')?.style.getPropertyValue('--vehicle-size');
+    });
+
+    expect(sizes).toEqual(['12px', '14px', '24px']);
+  });
+
+  const oneAtAStation = [stood('', 25), stood('f1', 49, 0.8), stood('v1', 69)];
+
+  it('moves a vehicle at a truck station aside of its mark, and leaves one waiting for it at its own place', async () => {
+    const { drawn, marker } = await aFleetOnTheMap(oneAtAStation);
+
+    expect(drawn('.vehicle-marker.aside')).toHaveLength(1);
+    expect(marker('f1').classList).toContain('aside');
+  });
+
+  it('leaves a vehicle at a truck station at its saved place where the stations are not drawn', async () => {
+    const { map, drawn, marker } = await aFleetOnTheMap(oneAtAStation);
+
+    map.setZoom(-1, { animate: false });
+    expect(drawn('.truck-station')).toHaveLength(0);
+    expect(drawn('.vehicle-marker.aside')).toHaveLength(0);
+
+    map.setZoom(0, { animate: false });
+    expect(drawn('.truck-station')).toHaveLength(3);
+    expect(marker('f1').classList).toContain('aside');
+  });
+
+  it('offers to hide the vehicles of a snapshot without vehicle paths or truck stations', async () => {
+    const page = onAMap([], [], aFleet, undefined, undefined, {
+      vehicles: [stood('f1', 100)],
+      holdsSavedPlaces: true,
+    });
+    await page.settled();
+    expect(page.drawn('.vehicle-marker')).toHaveLength(1);
+    expect(page.onTheMap.offersToggle()).toBe(true);
+
+    page.onTheMap.shown.set(false);
+    TestBed.tick();
+    expect(page.drawn('.vehicle-marker')).toHaveLength(0);
+    expect(page.onTheMap.offersToggle()).toBe(true);
+  });
+
+  it('offers nothing to hide in a world without roads or vehicles', async () => {
+    const { onTheMap, settled } = onAMap([], [], { ...aFleet, vehicles: [] });
+    await settled();
+
+    expect(onTheMap.offersToggle()).toBe(false);
+  });
+
+  it('hides and shows the vehicles with the vehicle paths', async () => {
+    const { onTheMap, drawn } = await aFleetOnTheMap();
+
+    onTheMap.shown.set(false);
+    TestBed.tick();
+    expect(drawn('.vehicle-marker')).toHaveLength(0);
+
+    onTheMap.shown.set(true);
+    TestBed.tick();
+    expect(drawn('.vehicle-marker')).toHaveLength(3);
+  });
+
+  it('draws no vehicle while the vehicles are worked out, nor when that failed', async () => {
+    const places = { vehicles: [stood('f1', 100)], holdsSavedPlaces: true };
+    const pending = onAMap(aRoad, itsStations, neverAnswered, undefined, undefined, places);
+
+    expect(pending.drawn('path.vehicle-path')).toHaveLength(4);
+    expect(pending.drawn('.vehicle-marker')).toHaveLength(0);
+
+    TestBed.resetTestingModule();
+    const failed = await aFleetOnTheMap(undefined, () =>
+      Promise.reject(new HttpErrorResponse({ status: 500 })),
+    );
+
+    expect(failed.onTheMap.choice.listing().state).toBe('failed');
+    expect(failed.drawn('.vehicle-marker')).toHaveLength(0);
+  });
+
+  it('keeps a vehicles tooltip open when the same vehicles are answered again', async () => {
+    const { map, shapes, marker } = await aFleetOnTheMap();
+    tooltipOver(map, marker('f1'));
+
+    shapes.update((same) => ({ ...same, vehicles: [...same.vehicles] }));
+    TestBed.tick();
+
+    expect(map.getContainer().querySelectorAll('.leaflet-tooltip')).toHaveLength(1);
+  });
+});
+
+describe('vehiclesOnTheMap: selecting a vehicle on the map', () => {
+  it('selects a clicked vehicle in the list and has the page open the Vehicles tab', async () => {
+    const { marker, onTheMap, openTab } = await aFleetOnTheMap();
+    expect(openTab()).toBe('path-design');
+
+    click(marker('f1'));
+
+    expect(onTheMap.choice.asksToShowTheRow()).toBe(true);
+    expect(onTheMap.choice.chosen()).toBe('id of f1');
+    expect(openTab()).toBe('vehicles');
+  });
+
+  it('does nothing for a clicked vehicle while an area is being chosen', async () => {
+    const { marker, onTheMap, openTab, choosingAnArea } = await aFleetOnTheMap();
+    choosingAnArea.set(true);
+
+    click(marker('f1'));
+
+    expect(onTheMap.choice.chosen()).toBeNull();
+    expect(openTab()).toBe('path-design');
+  });
+
+  it('keeps a vehicle selected that is clicked twice', async () => {
+    const { marker, onTheMap } = await aFleetOnTheMap();
+
+    click(marker('f1'));
+    TestBed.tick();
+    click(marker('f1'));
+    TestBed.tick();
+
+    expect(onTheMap.choice.chosen()).toBe('id of f1');
+  });
+
+  it('lets a vehicle selected in the list stand out, fades the others, and undoes both when it is let go', async () => {
+    const { drawn, marker, onTheMap } = await aFleetOnTheMap();
+
+    onTheMap.choice.chosen.set('id of f1');
+    TestBed.tick();
+    expect(drawn('.vehicle-marker.chosen')).toHaveLength(1);
+    expect(marker('f1').classList).toContain('chosen');
+    expect(drawn('.vehicle-marker.faded')).toHaveLength(2);
+
+    onTheMap.choice.chosen.set(null);
+    TestBed.tick();
+    expect(drawn('.vehicle-marker.chosen, .vehicle-marker.faded')).toHaveLength(0);
+  });
+
+  it('goes to a faded vehicle that is clicked', async () => {
+    const { marker, onTheMap } = await aFleetOnTheMap();
+    click(marker('f1'));
+    TestBed.tick();
+
+    click(marker('v1'));
+    TestBed.tick();
+
+    expect(onTheMap.choice.chosen()).toBe('id of v1');
+    expect(marker('v1').classList).toContain('chosen');
+    expect(marker('f1').classList).toContain('faded');
+  });
+
+  it('still lets the selected vehicle stand out after hiding and showing the vehicle paths', async () => {
+    const { drawn, marker, onTheMap } = await aFleetOnTheMap();
+    click(marker('f1'));
+    TestBed.tick();
+
+    onTheMap.shown.set(false);
+    TestBed.tick();
+    onTheMap.shown.set(true);
+    TestBed.tick();
+
+    expect(marker('f1').classList).toContain('chosen');
+    expect(drawn('.vehicle-marker.faded')).toHaveLength(2);
+  });
+
+  it('keeps the tooltip of a clicked vehicle open', async () => {
+    const { map, marker } = await aFleetOnTheMap();
+    tooltipOver(map, marker('f1'));
+
+    click(marker('f1'));
+    TestBed.tick();
+
+    expect(map.getContainer().querySelectorAll('.leaflet-tooltip')).toHaveLength(1);
+  });
+
+  it('closes the tooltip of a tapped vehicle on a touch screen, where no mouse leaves it', async () => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn((query: string) => ({ matches: query === '(hover: none)' })),
+    );
+    onTestFinished(() => void vi.unstubAllGlobals());
+    const { map, marker } = await aFleetOnTheMap();
+
+    click(marker('f1'));
+    TestBed.tick();
+
+    expect(map.getContainer().querySelectorAll('.leaflet-tooltip')).toHaveLength(0);
+  });
+
+  it('says in the details of a selected vehicle that its marker shows where it stood at the save', async () => {
+    const { onTheMap, marker } = await aFleetOnTheMap();
+
+    click(marker('f1'));
+    TestBed.tick();
+
+    expect(onTheMap.choice.details()?.savedPlace).toBe(
+      'Its marker shows where it stood when the game was saved',
+    );
+  });
+});
+
 describe('vehiclesOnTheMap: the Vehicles tab', () => {
   it('lists each vehicle with its swatch, kind, name and the games error in its wording', async () => {
     const { onTheMap, settled } = onAMap(aRoad, itsStations, aFleet);
@@ -534,6 +838,14 @@ describe('vehiclesOnTheMap: the Vehicles tab', () => {
     expect(withoutRoads.onTheMap.offersTab()).toBe(false);
   });
 
+  it('is offered for vehicles in a world without roads, where the Path design tab is not', async () => {
+    const { onTheMap, settled } = onAMap([], [], aFleet);
+    await settled();
+
+    expect(onTheMap.offersTab()).toBe(true);
+    expect(onTheMap.offersDesignTab()).toBe(false);
+  });
+
   it('says no vehicle drives by itself when the snapshot holds paths but no such vehicle', async () => {
     const { onTheMap, settled } = onAMap(aRoad, itsStations, {
       ...noVehicleRisks,
@@ -579,6 +891,181 @@ const runs: VehiclesResponse = {
   holdsVehiclePaths: true,
   vehicles: [aRun, aBrokenRun],
 };
+
+describe('vehiclesOnTheMap: the vehicles of a clicked path', () => {
+  function clickingPaths(
+    fleet: VehiclesResponse | Promise<VehiclesResponse> | (() => Promise<VehiclesResponse>) = runs,
+  ) {
+    const page = onAMap(aRoad, itsStations, fleet);
+    const clickPath = (marks: string) => {
+      click(page.drawn(`path.vehicle-path${marks}`)[0]);
+      TestBed.tick();
+    };
+    const popup = () => page.element.querySelector('.leaflet-popup-content');
+    const names = () => [...(popup()?.querySelectorAll('button') ?? [])];
+    return { ...page, clickPath, popup, names };
+  }
+
+  async function clickedPath(
+    marks: string,
+    fleet: VehiclesResponse | (() => Promise<VehiclesResponse>) = runs,
+  ) {
+    const page = clickingPaths(fleet);
+    await page.settled();
+    page.clickPath(marks);
+    return page;
+  }
+
+  it('lists every vehicle whose route drives over it, with its name, type and colour', async () => {
+    const { names } = await clickedPath('.connected');
+
+    expect(
+      names().map((button) => [
+        button.querySelector('.name')?.textContent,
+        button.querySelector('.kind')?.textContent,
+        button.querySelector<HTMLElement>('.swatch')?.style.getPropertyValue('--vehicle'),
+      ]),
+    ).toEqual([
+      ['f1', 'Truck', '#26c6da'],
+      ['v1', 'Fluid truck', expect.stringMatching(/^#/)],
+    ]);
+  });
+
+  it('tells the facts of the paths tooltip above the vehicles', async () => {
+    const { popup } = await clickedPath('.legacy');
+
+    expect(popup()?.textContent).toContain('Universal vehicle path');
+    expect(popup()?.textContent).toContain('Average length: 40.0 m');
+  });
+
+  it('says so when no vehicles route drives over the path', async () => {
+    const { popup, names } = await clickedPath('.legacy');
+
+    expect(popup()?.textContent).toContain("No vehicle's route drives here");
+    expect(names()).toEqual([]);
+  });
+
+  it("doesn't claim that no route drives there while the vehicles are pending, and lists them once known", async () => {
+    let answer: (fleet: VehiclesResponse) => void = () => undefined;
+    const { clickPath, popup, names, settled } = clickingPaths(
+      new Promise((resolve) => (answer = resolve)),
+    );
+
+    clickPath('.connected');
+    expect(popup()?.textContent).toContain("Which vehicles drive here isn't known");
+    expect(popup()?.textContent).not.toContain("No vehicle's route drives here");
+
+    answer(runs);
+    await settled();
+    expect(names()).toHaveLength(2);
+  });
+
+  it("doesn't claim that no route drives there when asking for the vehicles failed", async () => {
+    const { popup } = await clickedPath('.legacy', async () => {
+      throw new HttpErrorResponse({ status: 500 });
+    });
+
+    expect(popup()?.textContent).toContain("Which vehicles drive here isn't known");
+    expect(popup()?.textContent).not.toContain("No vehicle's route drives here");
+  });
+
+  it('selects no vehicle and opens no tab for a clicked path', async () => {
+    const { onTheMap, openTab } = await clickedPath('.connected');
+
+    expect(onTheMap.choice.chosen()).toBeNull();
+    expect(openTab()).toBe('path-design');
+  });
+
+  it('selects the vehicle whose name is clicked in the Vehicles tab, and closes the popup over its route', async () => {
+    const { onTheMap, openTab, names, popup } = await clickedPath('.connected');
+
+    names()[1].click();
+    TestBed.tick();
+
+    expect(onTheMap.choice.chosen()).toBe('id of v1');
+    expect(onTheMap.choice.asksToShowTheRow()).toBe(true);
+    expect(openTab()).toBe('vehicles');
+    expect(popup()).toBeNull();
+  });
+
+  it('opens for no path while an area is being chosen, nor outlines it', async () => {
+    const { clickPath, choosingAnArea, drawn, popup, settled } = clickingPaths();
+    await settled();
+    choosingAnArea.set(true);
+
+    clickPath('.connected');
+
+    expect(popup()).toBeNull();
+    expect(drawn('path.picked-vehicle-path')).toHaveLength(0);
+  });
+
+  it('selects no vehicle by its name while an area is being chosen', async () => {
+    const { onTheMap, openTab, choosingAnArea, names } = await clickedPath('.connected');
+    choosingAnArea.set(true);
+
+    names()[0].click();
+    TestBed.tick();
+
+    expect(onTheMap.choice.chosen()).toBeNull();
+    expect(openTab()).toBe('path-design');
+    expect(names()).toHaveLength(2);
+  });
+
+  it('goes to the path clicked next', async () => {
+    const { clickPath, element, names } = await clickedPath('.connected');
+
+    clickPath('.intersecting');
+
+    expect(element.querySelectorAll('.leaflet-popup')).toHaveLength(1);
+    expect(names().map((button) => button.querySelector('.name')?.textContent)).toEqual(['f1']);
+  });
+
+  it('stays open when the same place on the path is clicked again', async () => {
+    const { clickPath, drawn, popup } = await clickedPath('.connected');
+
+    click(drawn('path.vehicle-path.connected')[0]);
+    clickPath('.connected');
+
+    expect(popup()).not.toBeNull();
+  });
+
+  it('opens again on a path whose popup was closed', async () => {
+    const { clickPath, map, popup } = await clickedPath('.connected');
+
+    map.closePopup();
+    TestBed.tick();
+    expect(popup()).toBeNull();
+
+    clickPath('.connected');
+    expect(popup()).not.toBeNull();
+  });
+
+  it('closes when a truck station is clicked', async () => {
+    const { drawn, popup } = await clickedPath('.connected');
+
+    click(drawn('.truck-station')[0]);
+    TestBed.tick();
+
+    expect(popup()).toBeNull();
+  });
+
+  it('closes when the vehicle paths are hidden', async () => {
+    const { onTheMap, popup } = await clickedPath('.connected');
+
+    onTheMap.shown.set(false);
+    TestBed.tick();
+    expect(popup()).toBeNull();
+  });
+
+  it('stays open when the map is drawn again', async () => {
+    const { onTheMap, names } = await clickedPath('.connected');
+
+    onTheMap.choice.chosen.set('id of f1');
+    TestBed.tick();
+
+    expect(names()).toHaveLength(2);
+  });
+});
 
 describe('vehiclesOnTheMap: choosing a vehicle', () => {
   it('outlines the chosen vehicles route in its colour and fades the other paths', async () => {
@@ -658,6 +1145,38 @@ describe('vehiclesOnTheMap: choosing a vehicle', () => {
     expect([bounds.getWest(), bounds.getEast()]).toEqual([0, 50]);
   });
 
+  it('frames the route of the selected vehicle again when its marker or its name on a path is clicked', async () => {
+    const fitVisible = vi.fn<FitVisible>();
+    const { onTheMap, drawn, element, settled } = onAMap(
+      aRoad,
+      itsStations,
+      runs,
+      fitVisible,
+      undefined,
+      { vehicles: [stood('f1', 100)], holdsSavedPlaces: true },
+    );
+    await settled();
+    const clicks = [
+      () => click(drawn('.vehicle-marker')[0]),
+      () => click(drawn('.vehicle-marker')[0]),
+      () => {
+        click(drawn('path.vehicle-path.connected')[0]);
+        TestBed.tick();
+        element.querySelector<HTMLButtonElement>('.leaflet-popup-content button')?.click();
+      },
+    ];
+
+    const framed = clicks.map((clickIt) => {
+      fitVisible.mockClear();
+      clickIt();
+      TestBed.tick();
+      return fitVisible.mock.calls.map(([bounds]) => [bounds.getWest(), bounds.getEast()]);
+    });
+
+    expect(framed).toEqual([[[0, 50]], [[0, 50]], [[0, 50]]]);
+    expect(onTheMap.choice.chosen()).toBe('id of f1');
+  });
+
   it('draws no outline for a leg without a predicted way', async () => {
     const { onTheMap, drawn, settled } = onAMap(aRoad, itsStations, runs);
     await settled();
@@ -695,6 +1214,7 @@ describe('vehiclesOnTheMap: choosing a vehicle', () => {
       name: 'f1',
       kind: 'Truck',
       error: null,
+      savedPlace: null,
       stops: ['Ore in', 'Water out'],
       unpredictable: [],
       risks: [],

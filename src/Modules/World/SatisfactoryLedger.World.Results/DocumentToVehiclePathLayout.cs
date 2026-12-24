@@ -48,6 +48,7 @@ public static class DocumentToVehiclePathLayout
             {
                 Error = vehicle.Error,
                 Fuel = vehicle.Fuel is { } fuel ? ItemId.Of(fuel) : null,
+                SavedPlace = vehicle.SavedPlace is { } stood ? new SavedPlace(DocumentToLayout.Metres(stood.Place), stood.Yaw) : null,
             }),
         ])
         {

@@ -1,23 +1,50 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { VehicleRiskResponse } from '../../api/models/vehicle-risk-response';
+import { SeeIn3dLink } from '../area/see-in-3d';
+import { VehicleChoice } from './vehicle-choice';
 import { VehicleDetails } from './vehicle-details';
 import { VehicleListing } from './vehicle-listing';
 import { VehicleRiskFacts } from './vehicle-risk-facts';
 import { VehiclesTab } from './vehicles-tab';
 
-function tabShowing(listing: VehicleListing): HTMLElement {
-  const fixture = TestBed.createComponent(VehiclesTab);
-  fixture.componentRef.setInput('listing', listing);
-  fixture.detectChanges();
-  return fixture.nativeElement;
+function tabOf(listing: VehicleListing) {
+  const choice = {
+    listing: signal(listing),
+    asksToImportAgain: signal(false),
+    standing: signal([]),
+    chosen: signal<string | null>(null),
+    route: signal(null),
+    details: signal<VehicleDetails | null>(null),
+    pickedRisk: signal<VehicleRiskResponse | null>(null),
+    riskIn3d: signal<SeeIn3dLink | null>(null),
+    riskFacts: signal(null),
+    choose: () => undefined,
+    asksToShowTheRow: signal(false),
+    select: () => undefined,
+    vehiclesOver: () => null,
+  } satisfies VehicleChoice;
+  return { ...opened(choice), choice };
 }
+
+function opened(choice: VehicleChoice) {
+  const fixture = TestBed.createComponent(VehiclesTab);
+  fixture.componentRef.setInput('choice', choice);
+  fixture.detectChanges();
+  const tab: HTMLElement = fixture.nativeElement;
+  return { tab, fixture };
+}
+
+const tabShowing = (listing: VehicleListing): HTMLElement => tabOf(listing).tab;
 
 const f1Details: VehicleDetails = {
   id: 'f1',
   name: 'f1',
   kind: 'Truck',
   error: null,
+  savedPlace: 'Stood outside this area when the game was saved',
   stops: ['f1 coal fuel limited', 'far off station'],
   unpredictable: ['far off station → f1 coal fuel limited: no way there'],
   risks: [],
@@ -58,21 +85,29 @@ const unreachable: VehicleRiskFacts = {
   concerned: { label: 'Vehicles it concerns', those: [] },
 };
 
-function tabChoosing() {
-  const fixture = TestBed.createComponent(VehiclesTab);
-  fixture.componentRef.setInput('listing', {
+const tabChoosing = () =>
+  tabOf({
     state: 'ready',
     riskKinds: [],
     vehicles: [
       { id: 'f1', colour: '#26c6da', kind: 'Truck', name: 'f1', error: null, riskCount: 0 },
     ],
-  } satisfies VehicleListing);
-  fixture.detectChanges();
-  const tab: HTMLElement = fixture.nativeElement;
-  return { tab, fixture };
-}
+  });
+
+const ImportAgain = 'Import the save again to see where the vehicles stood';
 
 describe('VehiclesTab', () => {
+  it('says that importing the save again shows where the vehicles stood when the snapshot lacks their saved places', () => {
+    const { tab, fixture, choice } = tabChoosing();
+    expect(tab.textContent).not.toContain(ImportAgain);
+
+    choice.asksToImportAgain.set(true);
+    fixture.detectChanges();
+
+    expect(tab.textContent).toContain(ImportAgain);
+    expect(tab.querySelectorAll('ul.fleet > li')).toHaveLength(1);
+  });
+
   it('lists each vehicle with its swatch, name and kind', () => {
     const tab = tabShowing({
       state: 'ready',
@@ -129,21 +164,85 @@ describe('VehiclesTab', () => {
   });
 
   it('chooses a vehicle, and lets go when it is chosen again', () => {
-    const { tab, fixture } = tabChoosing();
+    const { tab, fixture, choice } = tabChoosing();
 
     tab.querySelector<HTMLButtonElement>('button.vehicle')!.click();
     fixture.detectChanges();
-    expect(fixture.componentInstance.chosen()).toBe('f1');
+    expect(choice.chosen()).toBe('f1');
 
     tab.querySelector<HTMLButtonElement>('button.vehicle')!.click();
     fixture.detectChanges();
-    expect(fixture.componentInstance.chosen()).toBeNull();
+    expect(choice.chosen()).toBeNull();
+  });
+
+  describe('a vehicle selected outside the list', () => {
+    const scrolledTo: Element[] = [];
+    const itsRow = (tab: HTMLElement) => tab.querySelector('button.vehicle');
+
+    beforeEach(() => {
+      scrolledTo.length = 0;
+      Element.prototype.scrollIntoView = function () {
+        scrolledTo.push(this);
+      };
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+    });
+
+    it('has the details it unfolds scrolled into view, and then its row', () => {
+      const { tab, fixture, choice } = tabChoosing();
+      expect(scrolledTo).toEqual([]);
+
+      choice.chosen.set('f1');
+      choice.details.set(f1Details);
+      choice.asksToShowTheRow.set(true);
+      fixture.detectChanges();
+
+      expect(scrolledTo).toEqual([tab.querySelector('section.vehicle-details'), itsRow(tab)]);
+    });
+
+    it('has its row scrolled into view when the selection opens the tab, and not when the tab is opened again', () => {
+      const { fixture, choice } = tabChoosing();
+      fixture.destroy();
+      choice.chosen.set('f1');
+      choice.asksToShowTheRow.set(true);
+
+      const first = opened(choice);
+      expect(scrolledTo).toEqual([itsRow(first.tab)]);
+
+      first.fixture.destroy();
+      scrolledTo.length = 0;
+      opened(choice);
+      expect(scrolledTo).toEqual([]);
+    });
+
+    it('has its row scrolled into view again when it is selected again', () => {
+      const { tab, fixture, choice } = tabChoosing();
+      choice.chosen.set('f1');
+      choice.asksToShowTheRow.set(true);
+      fixture.detectChanges();
+      scrolledTo.length = 0;
+
+      choice.asksToShowTheRow.set(true);
+      fixture.detectChanges();
+
+      expect(scrolledTo).toEqual([itsRow(tab)]);
+    });
+
+    it('moves nothing in the list once it was let go there', () => {
+      const { fixture, choice } = tabChoosing();
+      choice.asksToShowTheRow.set(true);
+      fixture.detectChanges();
+
+      expect(scrolledTo).toEqual([]);
+    });
   });
 
   it('shows the chosen vehicles details under it', () => {
-    const { tab, fixture } = tabChoosing();
-    fixture.componentInstance.chosen.set('f1');
-    fixture.componentRef.setInput('details', f1Details);
+    const { tab, fixture, choice } = tabChoosing();
+    choice.chosen.set('f1');
+    choice.details.set(f1Details);
     fixture.detectChanges();
 
     const details = tab.querySelector<HTMLElement>('section.vehicle-details')!;
@@ -151,6 +250,7 @@ describe('VehiclesTab', () => {
       'f1 coal fuel limited',
       'far off station',
     ]);
+    expect(details.textContent).toContain('Stood outside this area when the game was saved');
     expect(details.textContent).toContain('1486.8 m');
     expect(details.textContent).toContain('166.3 s');
     expect(details.textContent).toContain('Coal');
@@ -178,9 +278,9 @@ describe('VehiclesTab', () => {
   });
 
   it('lists the risks of the chosen vehicle, with its saved error still shown', () => {
-    const { tab, fixture } = tabChoosing();
-    fixture.componentInstance.chosen.set('f1');
-    fixture.componentRef.setInput('details', {
+    const { tab, fixture, choice } = tabChoosing();
+    choice.chosen.set('f1');
+    choice.details.set({
       ...f1Details,
       error: 'Vehicle has spent too long waiting for a junction',
       risks: [unreachable],
@@ -196,32 +296,32 @@ describe('VehiclesTab', () => {
   });
 
   it('chooses a risk by its place, and lets go of it on a second click', () => {
-    const { tab, fixture } = tabChoosing();
-    fixture.componentInstance.chosen.set('f1');
-    fixture.componentRef.setInput('details', { ...f1Details, risks: [unreachable] });
+    const { tab, fixture, choice } = tabChoosing();
+    choice.chosen.set('f1');
+    choice.details.set({ ...f1Details, risks: [unreachable] });
     fixture.detectChanges();
     const place = tab.querySelector<HTMLButtonElement>('ol.risks button.place')!;
 
     place.click();
     fixture.detectChanges();
-    expect(fixture.componentInstance.picked()).toBe(unreachable.risk);
+    expect(choice.pickedRisk()).toBe(unreachable.risk);
     expect(place.getAttribute('aria-pressed')).toBe('true');
 
     place.click();
-    expect(fixture.componentInstance.picked()).toBeNull();
+    expect(choice.pickedRisk()).toBeNull();
   });
 
   it('links to 3D from the chosen risk only', () => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
-    const { tab, fixture } = tabChoosing();
+    const { tab, fixture, choice } = tabChoosing();
     const other = { ...unreachable, risk: { ...unreachable.risk, sitsAt: 'elsewhere' } };
-    fixture.componentInstance.chosen.set('f1');
-    fixture.componentRef.setInput('details', { ...f1Details, risks: [other, unreachable] });
-    fixture.componentRef.setInput('seeIn3d', { route: ['/there'], query: { at: 'In' } });
+    choice.chosen.set('f1');
+    choice.details.set({ ...f1Details, risks: [other, unreachable] });
+    choice.riskIn3d.set({ route: ['/there'], query: { at: 'In' } });
     fixture.detectChanges();
     expect(tab.querySelector('a.see-in-3d')).toBeNull();
 
-    fixture.componentInstance.picked.set(unreachable.risk);
+    choice.pickedRisk.set(unreachable.risk);
     fixture.detectChanges();
 
     const links = [...tab.querySelectorAll('ol.risks li')].map((risk) =>
@@ -270,11 +370,10 @@ describe('VehiclesTab', () => {
   });
 
   it('says what the page asks it to when no vehicle is listed', () => {
-    const fixture = TestBed.createComponent(VehiclesTab);
-    fixture.componentRef.setInput('listing', { state: 'ready', vehicles: [], riskKinds: [] });
+    const { tab, fixture } = tabOf({ state: 'ready', vehicles: [], riskKinds: [] });
     fixture.componentRef.setInput('none', 'No vehicle drives through this area.');
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.textContent).toContain('No vehicle drives through this area.');
+    expect(tab.textContent).toContain('No vehicle drives through this area.');
   });
 });

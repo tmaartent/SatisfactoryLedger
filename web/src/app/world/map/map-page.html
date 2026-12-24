@@ -39,9 +39,9 @@
       <mat-icon>{{ selection.selecting() ? 'close' : 'highlight_alt' }}</mat-icon>
     </button>
   }
-  @if (rails.holdsRails() || vehicles.holdsPaths()) {
+  @if (rails.holdsRails() || vehicles.offersToggle()) {
     <div class="layer-toggles">
-      @if (vehicles.holdsPaths()) {
+      @if (vehicles.offersToggle()) {
         <button
           mat-mini-fab
           class="vehicle-path-toggle"
@@ -307,13 +307,7 @@
             (cleared)="vehicles.choice.pickedRisk.set(null)"
           />
         }
-        <app-vehicles-tab
-          [listing]="vehicles.choice.listing()"
-          [details]="vehicles.choice.details()"
-          [(chosen)]="vehicles.choice.chosen"
-          [(picked)]="vehicles.choice.pickedRisk"
-          [seeIn3d]="vehicles.choice.riskIn3d()"
-        />
+        <app-vehicles-tab [choice]="vehicles.choice" />
       </section>
     </ng-template>
   }
@@ -381,7 +375,7 @@
     </section>
   </ng-template>
 
-  @if (vehicles.offersTab()) {
+  @if (vehicles.offersDesignTab()) {
     <ng-template appSidebarTab="path-design" label="Path design" icon="road" [order]="-0.35">
       <section class="path-design">
         <app-design-risks-tab

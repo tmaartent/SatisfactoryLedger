@@ -46,6 +46,7 @@ import { markerColours } from '../rails/rail-layer';
 import { railsOnTheMap } from '../rails/rails-on-the-map';
 import { trackKeyColours } from '../rails/track-looks';
 import { pathDesign } from '../vehicles/path-design';
+import { VehiclesTabKey } from '../vehicles/vehicle-choice';
 import { truckStationLines } from '../vehicles/vehicle-path-facts';
 import { vehiclesOnTheMap } from '../vehicles/vehicles-on-the-map';
 import { VehiclesTab } from '../vehicles/vehicles-tab';
@@ -97,6 +98,7 @@ import { FindingsSummary } from '../findings-summary';
 import { ShownStatus } from '../shown-status';
 import { WhatItHolds } from '../what-it-holds';
 import { loaded } from '../../shared/loaded';
+import { touchScreen } from '../../shared/touch-screen';
 
 const GridStep = 1000;
 const GridExtent = { from: -5000, to: 5000 };
@@ -184,6 +186,8 @@ export class MapPage {
     () => this.openTab(),
     (item) => this.names.item(item),
     (bounds, margin, maxZoom) => this.fitVisible(bounds, margin, maxZoom),
+    () => this.sidebar.show(VehiclesTabKey),
+    () => this.choosesAnArea(),
   );
   protected readonly trackKeyColours = trackKeyColours;
   protected readonly markerColours = markerColours;
@@ -214,6 +218,7 @@ export class MapPage {
     weight: 2,
     fillOpacity: 0.1,
   });
+  private readonly choosesAnArea = () => !!this.drawing() || this.selection.selecting();
 
   private readonly statuses = computed(() => machineStatuses(loaded(this.analysis)?.machines));
   private readonly generatorFindings = computed(
@@ -339,7 +344,7 @@ export class MapPage {
     });
     this.map.on('resize', () => this.holdToMapArt());
     this.map.on('click', () => {
-      if (this.drawing() || this.selection.selecting()) return;
+      if (this.choosesAnArea()) return;
       this.tapped.set(null);
       this.factoryId.set(null);
       this.shownStatus.set(null);
@@ -713,7 +718,7 @@ export class MapPage {
   private opensFactory(shape: L.Path, id: string, owner: OutlinedFactory | undefined): void {
     if (!owner) return;
     shape.on('click', (event: L.LeafletMouseEvent) => {
-      if (this.drawing() || this.selection.selecting()) return;
+      if (this.choosesAnArea()) return;
       L.DomEvent.stopPropagation(event);
       if (touchScreen() && (this.tapped() !== id || this.factoryId() !== owner.factoryId)) {
         this.shownStatus.set(null);
@@ -747,7 +752,7 @@ export class MapPage {
 
   private explainsWhy(shape: L.Path, machine: HeldBackMachine): void {
     shape.on('click', (event: L.LeafletMouseEvent) => {
-      if (this.drawing() || this.selection.selecting()) return;
+      if (this.choosesAnArea()) return;
       L.DomEvent.stopPropagation(event);
       this.explainer.explain(machine, this.id()!);
     });
@@ -952,10 +957,6 @@ export class MapPage {
     this.fitted = true;
     this.shapes.get(id)?.openTooltip(point);
   }
-}
-
-function touchScreen(): boolean {
-  return window.matchMedia?.('(hover: none)').matches ?? false;
 }
 
 const TrainPlatforms = new Set([

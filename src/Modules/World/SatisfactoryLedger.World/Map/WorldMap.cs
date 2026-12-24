@@ -55,7 +55,9 @@ internal static class WorldMap
             snapshot.Footprints ?? [],
             MapRails.From(RailShapes.Of(snapshot.Rails)),
             VehiclePathShapesToMap.PathsOf(vehiclePaths),
-            VehiclePathShapesToMap.TruckStationsOf(vehiclePaths, snapshot));
+            VehiclePathShapesToMap.TruckStationsOf(vehiclePaths, snapshot),
+            VehiclePathShapesToMap.VehiclesOf(vehiclePaths),
+            vehiclePaths.HoldsSavedPlaces);
     }
 
     private static List<TruckStationDocument> UnconnectedTruckStations(SnapshotDocument snapshot)

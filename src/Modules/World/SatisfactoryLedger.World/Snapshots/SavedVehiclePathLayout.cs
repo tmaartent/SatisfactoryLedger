@@ -59,10 +59,17 @@ internal static class SavedVehiclePathLayout
             ],
             [
                 .. saved.Vehicles.Select(vehicle => new Wire.VehicleDocument(
-                    vehicle.Id.Id, vehicle.Type.As<Wire.VehicleType>(), vehicle.Name, [.. vehicle.Stops.Select(stop => stop.Id)], vehicle.Error, vehicle.Fuel?.Id)),
+                    vehicle.Id.Id,
+                    vehicle.Type.As<Wire.VehicleType>(),
+                    vehicle.Name,
+                    [.. vehicle.Stops.Select(stop => stop.Id)],
+                    vehicle.Error,
+                    vehicle.Fuel?.Id,
+                    vehicle.SavedPlace is { } stood ? new Wire.SavedPlaceDocument(SavedRailLayout.Centimetres(stood.Place), Math.Round(stood.Yaw, DecimalsOfAYaw)) : null)),
             ],
             items.Where(item => item.EnergyMegajoules > 0 && fuels.Contains(item.Id))
                 .OrderBy(item => item.Id, StringComparer.Ordinal)
-                .ToDictionary(item => item.Id, item => item.EnergyMegajoules, StringComparer.Ordinal));
+                .ToDictionary(item => item.Id, item => item.EnergyMegajoules, StringComparer.Ordinal),
+            HoldsSavedPlaces: true);
     }
 }

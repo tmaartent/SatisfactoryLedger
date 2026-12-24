@@ -20,12 +20,13 @@ const AboveLeafletsSvgAt200 = '201';
 const Casing = '#111111';
 const CasingWeight = 6;
 const PathWeight = 3;
+const TouchWeight = 28;
 const PickedWeight = 13;
 const WayMarkSize = 14;
 const WayMarksFromZoom = 1;
 const StationSize = 16;
 const RouteOutlineWeight = 15;
-const TruckStationsFromZoom = 0;
+export const TruckStationsFromZoom = 0;
 const RiskDot = 10;
 const PickedRiskRadius = 22;
 const riskDotOffsets: Record<VehiclePathDesignRiskKind, [number, number]> = {
@@ -41,7 +42,13 @@ export interface RoutesOnTheMap {
   readonly atRisk: readonly VehicleRoute[];
 }
 
+export interface ClickedPath {
+  readonly id: string;
+  readonly at: L.LatLng;
+}
+
 export class VehiclePathLayer {
+  private readonly touchTargets = L.layerGroup();
   private readonly paths = L.layerGroup();
   private readonly wayMarks = L.layerGroup();
   private readonly routeOutlines = L.layerGroup();
@@ -56,9 +63,13 @@ export class VehiclePathLayer {
   private map?: L.Map;
   private renderer?: L.Renderer;
 
-  constructor(private readonly itemName: (item: string) => string) {}
+  constructor(
+    private readonly itemName: (item: string) => string,
+    private readonly pathClicked: (clicked: ClickedPath | null) => void,
+    private readonly choosesAnArea: () => boolean,
+  ) {}
 
-  attach(map: L.Map): void {
+  attach(map: L.Map): HTMLElement {
     const pane = map.createPane(Pane);
     pane.style.zIndex = BelowTheRails;
     map.createPane(StationPane, pane).style.zIndex = AboveLeafletsSvgAt200;
@@ -67,7 +78,11 @@ export class VehiclePathLayer {
     this.risks.addTo(map);
     this.pickedRisk.addTo(map);
     map.on('zoomend', () => this.showMarksWhenZoomedIn());
-    map.on('preclick', () => this.pick(null));
+    map.on('preclick', () => {
+      this.pick(null);
+      this.pathClicked(null);
+    });
+    return pane;
   }
 
   draw(
@@ -81,6 +96,7 @@ export class VehiclePathLayer {
     const groups = [
       this.routeOutlines,
       this.pickedPath,
+      this.touchTargets,
       this.paths,
       this.wayMarks,
       this.stations,
@@ -97,12 +113,14 @@ export class VehiclePathLayer {
     const routesAlong = (path: MapVehiclePath) =>
       routes.filter((route) => route.paths.has(path.id));
     for (const path of paths) this.drawRouteOutlines(path, routesAlong(path), atRisk.length > 1);
+    for (const path of paths) this.drawTouchTarget(path);
     for (const path of paths)
       this.drawPath(path, looks, routes.length === 0 || routesAlong(path).length > 0);
     for (const station of stations) this.drawStation(station, looks);
     if (chosen) this.drawRouteStops(chosen, stations);
     this.routeOutlines.addTo(this.map);
     this.pickedPath.addTo(this.map);
+    this.touchTargets.addTo(this.map);
     this.paths.addTo(this.map);
     this.routeStops.addTo(this.map);
     this.showMarksWhenZoomedIn();
@@ -251,6 +269,26 @@ export class VehiclePathLayer {
     }
   }
 
+  private click(id: string, at: L.LatLng): void {
+    if (this.choosesAnArea()) return;
+    this.pick(id);
+    this.pathClicked({ id, at });
+  }
+
+  private drawTouchTarget({ id, curve }: MapVehiclePath): void {
+    const line = sampleCurve(curve, fromMetres);
+    if (line.length < 2) return;
+    L.polyline(line, {
+      pane: Pane,
+      renderer: this.renderer,
+      weight: TouchWeight,
+      opacity: 0,
+      className: 'vehicle-path-touch',
+    })
+      .on('click', ({ latlng }: L.LeafletMouseEvent) => this.click(id, latlng))
+      .addTo(this.touchTargets);
+  }
+
   private drawPath(path: MapVehiclePath, looks: PathLooks, onRoute: boolean): void {
     const look = looks.of(path.id);
     const line = sampleCurve(path.curve, fromMetres);
@@ -265,7 +303,7 @@ export class VehiclePathLayer {
       interactive: false,
       className: 'vehicle-path-casing',
     }).addTo(this.paths);
-    L.polyline(line, {
+    const drawn = L.polyline(line, {
       ...style,
       color: look.colour,
       weight: PathWeight,
@@ -279,7 +317,10 @@ export class VehiclePathLayer {
         sticky: true,
         className: TooltipClass,
       })
-      .on('click', () => this.pick(path.id))
+      .on('click', ({ latlng }: L.LeafletMouseEvent) => {
+        drawn.closeTooltip();
+        this.click(path.id, latlng);
+      })
       .addTo(this.paths);
     this.drawWayMark(line, look.colour);
   }

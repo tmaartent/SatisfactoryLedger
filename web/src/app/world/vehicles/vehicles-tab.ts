@@ -3,20 +3,18 @@ import {
   ElementRef,
   Injector,
   afterNextRender,
+  afterRenderEffect,
   inject,
   input,
-  model,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
 
-import { VehicleRiskResponse } from '../../api/models/vehicle-risk-response';
-import { SeeIn3dLink } from '../area/see-in-3d';
 import { KindsNotChecked } from '../risks/kinds-not-checked';
-import { VehicleDetails } from './vehicle-details';
-import { ListedVehicle, VehicleListing } from './vehicle-listing';
+import { VehicleChoice } from './vehicle-choice';
+import { ListedVehicle } from './vehicle-listing';
 
 @Component({
   selector: 'app-vehicles-tab',
@@ -25,25 +23,29 @@ import { ListedVehicle, VehicleListing } from './vehicle-listing';
   styleUrl: './vehicles-tab.scss',
 })
 export class VehiclesTab {
-  readonly listing = input.required<VehicleListing>();
-  readonly details = input<VehicleDetails | null>(null);
-  readonly chosen = model<string | null>(null);
-  readonly picked = model<VehicleRiskResponse | null>(null);
-  readonly seeIn3d = input<SeeIn3dLink | null>(null);
+  readonly choice = input.required<VehicleChoice>();
   readonly none = input('No vehicle drives by itself in this snapshot.');
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
 
+  constructor() {
+    afterRenderEffect(() => {
+      const { asksToShowTheRow } = this.choice();
+      if (!asksToShowTheRow()) return;
+      this.scrollToTheChosen();
+      asksToShowTheRow.set(false);
+    });
+  }
+
   protected choose(vehicle: ListedVehicle): void {
-    this.chosen.update((chosen) => (chosen === vehicle.id ? null : vehicle.id));
-    afterNextRender(
-      () =>
-        this.host.nativeElement
-          .querySelector('section.vehicle-details')
-          ?.scrollIntoView?.({ block: 'nearest' }),
-      { injector: this.injector },
-    );
+    this.choice().chosen.update((chosen) => (chosen === vehicle.id ? null : vehicle.id));
+    afterNextRender(() => this.scrollToTheChosen(), { injector: this.injector });
+  }
+
+  private scrollToTheChosen(): void {
+    for (const part of ['section.vehicle-details', 'button.vehicle[aria-expanded="true"]'])
+      this.host.nativeElement.querySelector(part)?.scrollIntoView?.({ block: 'nearest' });
   }
 
   protected detailsId(index: number): string {

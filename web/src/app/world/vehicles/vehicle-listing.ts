@@ -1,5 +1,7 @@
+import { MapVehicle } from '../../api/models/map-vehicle';
 import { VehicleResponse } from '../../api/models/vehicle-response';
 import { VehiclesResponse } from '../../api/models/vehicles-response';
+import { TooltipText } from '../marks-on-the-map';
 import { routeColours } from '../route-colours';
 import { RiskKind } from '../risks/risk-kind';
 import { vehicleName, vehicleTypeNames } from './vehicle-path-facts';
@@ -12,6 +14,26 @@ export interface ListedVehicle {
   readonly error: string | null;
   readonly riskCount: number;
 }
+
+export type VehicleAtItsSavedPlace = Omit<ListedVehicle, 'riskCount'> &
+  Pick<MapVehicle, 'type' | 'place' | 'yaw'>;
+
+export function atTheirSavedPlaces(
+  listed: readonly ListedVehicle[],
+  stood: readonly MapVehicle[],
+): VehicleAtItsSavedPlace[] {
+  const byId = new Map(stood.map((vehicle) => [vehicle.id, vehicle]));
+  return listed.flatMap(({ riskCount, ...vehicle }) => {
+    const there = byId.get(vehicle.id);
+    return there ? { ...vehicle, ...there } : [];
+  });
+}
+
+export const savedVehicleText = (vehicle: VehicleAtItsSavedPlace): TooltipText => ({
+  title: vehicle.name,
+  status: null,
+  lines: [vehicle.kind, vehicle.error ?? [], 'Stood here when the game was saved'].flat(),
+});
 
 export type VehicleListing =
   | { readonly state: 'pending' }

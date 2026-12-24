@@ -8,6 +8,8 @@ public sealed partial record Vehicle(BuildableId Id, VehicleType Type, string Na
 
     public ItemId? Fuel { get; init; }
 
+    public SavedPlace? SavedPlace { get; init; }
+
     public bool CarriesFluid => Type is VehicleType.FluidTruck;
 
     public string? ErrorWording => Error switch

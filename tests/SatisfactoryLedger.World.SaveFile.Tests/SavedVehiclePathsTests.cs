@@ -5,6 +5,9 @@ using SatisfactorySaveNet;
 using SatisfactorySaveNet.Abstracts.Model;
 using SatisfactorySaveNet.Abstracts.Model.Properties;
 
+using CurvePoint = SatisfactoryLedger.World.Domain.Rails.CurvePoint;
+using PointInMetres = SatisfactoryLedger.World.Domain.Rails.PointInMetres;
+
 using static SatisfactoryLedger.World.SaveFile.Tests.HandBuiltSave;
 using static SatisfactoryLedger.World.SaveFile.Tests.TestWorldSave;
 
@@ -17,6 +20,21 @@ public class SavedVehiclePathsTests
     private static VehiclePath PathNamed(string name) => Assert.Single(Saved.Paths, path => path.Id == Id(name));
 
     private static TruckStation StationNamed(string name) => Assert.Single(Saved.Stations, station => station.Name == name);
+
+    private static Vehicle VehicleNamed(string name) => Assert.Single(Saved.Vehicles, vehicle => vehicle.Name == name);
+
+    private static IEnumerable<PointInMetres> PointsAlong(IReadOnlyList<CurvePoint> curve) =>
+        curve.Zip(curve.Skip(1)).SelectMany(piece => Enumerable.Range(0, 201).Select(step => PointOn(piece.First, piece.Second, step / 200.0)));
+
+    private static PointInMetres PointOn(CurvePoint from, CurvePoint to, double t)
+    {
+        double Along(Func<PointInMetres, double> axis) =>
+            (((2 * t * t * t) - (3 * t * t) + 1) * axis(from.Location))
+            + (((t * t * t) - (2 * t * t) + t) * axis(from.LeaveTangent))
+            + (((-2 * t * t * t) + (3 * t * t)) * axis(to.Location))
+            + (((t * t * t) - (t * t)) * axis(to.ArriveTangent));
+        return new PointInMetres(Along(point => point.X), Along(point => point.Y), Along(point => point.Z));
+    }
 
     [Fact]
     public void The_Truck_Test_World_holds_its_vehicle_paths_over_the_five_types()
@@ -166,6 +184,34 @@ public class SavedVehiclePathsTests
         Vehicle vehicle = Assert.Single(VehiclePathsFromSave.Of(SavedObjects([node, truck, identifier])).Vehicles);
 
         Assert.Equal([Id("Build_VehiclePathNode_Universal_C_1"), BuildableId.Of(GoneNode)], vehicle.Stops);
+    }
+
+    [Fact]
+    public void Every_vehicle_that_drives_by_itself_has_a_saved_place_on_a_vehicle_path()
+    {
+        List<PointInMetres> alongThePaths = [.. Saved.Paths.SelectMany(path => PointsAlong(path.Curve))];
+
+        Assert.Equal(28, Saved.Vehicles.Count(vehicle => vehicle.SavedPlace is not null));
+        Assert.All(Saved.Vehicles, vehicle => Assert.InRange(alongThePaths.Min(vehicle.SavedPlace!.Place.DistanceTo), 0, 0.5));
+    }
+
+    [Fact]
+    public void A_vehicles_saved_place_is_in_metres_in_the_world()
+    {
+        PointInMetres place = VehicleNamed("E1").SavedPlace!.Place;
+
+        Assert.Equal((2340.62, -1493.48, 76.38), (Math.Round(place.X, 2), Math.Round(place.Y, 2), Math.Round(place.Z, 2)));
+    }
+
+    [Theory]
+    [InlineData("E1", 1, 0)]
+    [InlineData("v1", 0, 1)]
+    [InlineData("E2 WRONG TRACTOR", -1, 0)]
+    public void A_vehicle_on_a_straight_path_faced_the_way_the_path_runs(string name, double east, double south)
+    {
+        double yaw = VehicleNamed(name).SavedPlace!.Yaw * Math.PI / 180;
+
+        Assert.Equal((east, south), (Math.Round(Math.Cos(yaw), 2) + 0.0, Math.Round(Math.Sin(yaw), 2) + 0.0));
     }
 
     [Fact]

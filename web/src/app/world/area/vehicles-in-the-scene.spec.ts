@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { Api } from '../../api/api';
 import { getVehiclePathDesignRisks } from '../../api/fn/world/get-vehicle-path-design-risks';
 import { getVehicles } from '../../api/fn/world/get-vehicles';
+import { MapVehicle } from '../../api/models/map-vehicle';
 import { MapVehiclePath } from '../../api/models/map-vehicle-path';
 import { MapTruckStation } from '../../api/models/map-truck-station';
 import { VehiclePathDesignRiskResponse } from '../../api/models/vehicle-path-design-risk-response';
@@ -66,6 +67,8 @@ function inScene(
     stations?: MapTruckStation[];
     designRisks?: VehiclePathDesignRisksResponse;
     openTab?: string;
+    stood?: MapVehicle[];
+    holdsSavedPlaces?: boolean;
   } = {},
 ) {
   const answers = new Map<unknown, unknown>([
@@ -81,27 +84,34 @@ function inScene(
   const openTab = signal(options.openTab);
   TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
   const clips = [new THREE.Plane(new THREE.Vector3(0, -1, 0), Infinity)];
+  const pressed = vi.fn();
   const vehicles = TestBed.runInInjectionContext(() =>
     vehiclesInTheScene({
       snapshot: () => ({ id: 'a snapshot' }),
       shapes: signal({
         vehiclePaths: options.paths ?? aRoad,
         truckStations: options.stations ?? [],
+        vehicles: options.stood ?? [],
+        holdsSavedPlaces: options.holdsSavedPlaces ?? true,
       }),
       area: signal(anArea),
       factoryView: signal(options.factoryView ?? false),
       openTab,
       clips,
       itemName: (item) => `name of ${item}`,
+      vehiclePressed: pressed,
     }),
   );
-  const { scene, press, hover, framed, card } = layersFromAbove(vehicles.layer, vehicles.riskLayer);
+  const { scene, press, hover, framed, card, text } = layersFromAbove(
+    vehicles.layer,
+    vehicles.riskLayer,
+  );
   TestBed.tick();
   const settled = async () => {
     await TestBed.inject(ApplicationRef).whenStable();
     TestBed.tick();
   };
-  return { vehicles, scene, clips, press, hover, framed, card, openTab, settled };
+  return { vehicles, scene, clips, press, pressed, hover, framed, card, text, openTab, settled };
 }
 
 const meshes = (scene: THREE.Object3D, name: string): THREE.Mesh[] => {
@@ -161,7 +171,7 @@ describe('the marks on the vehicle paths in an area', () => {
     const { vehicles, press } = inScene({ paths: marked });
     const pickedAt = (metres: number) => {
       press(sceneX(metres));
-      return vehicles.picked()?.id;
+      return vehicles.picked()?.facts.id;
     };
     expect(pickedAt(62)).toBe('legacy');
     expect(pickedAt(65)).toBeUndefined();
@@ -208,7 +218,7 @@ describe('pressing a vehicle path', () => {
   it('shows the path in the Info panel, as on the map', () => {
     const { vehicles, press } = inScene({ paths: marked });
     press(sceneX(70));
-    expect(vehicles.picked()).toEqual({
+    expect(vehicles.picked()?.facts).toEqual({
       id: 'legacy',
       type: 'Universal vehicle path',
       lines: [
@@ -402,7 +412,280 @@ describe("choosing a vehicle in an area's 3D view", () => {
 
     press(sceneX(25));
 
-    expect(vehicles.picked()?.id).toBe('here');
+    expect(vehicles.picked()?.facts.id).toBe('here');
+  });
+});
+
+const stood = (name: string, x: number, marks: Partial<MapVehicle> = {}): MapVehicle => ({
+  id: `id of ${name}`,
+  type: 'truck',
+  place: { x, y: 0, z: 10 },
+  yaw: 0,
+  ...marks,
+});
+
+const whereTheFleetStood = [
+  stood('drives here', 5000),
+  stood('drives past the edge', 100),
+  stood('drives elsewhere', 60),
+];
+
+const vehiclesDrawn = (scene: THREE.Object3D) =>
+  meshes(scene, 'vehicle').map((mesh) => mesh.userData['vehicle']);
+
+const sizeOf = (mesh: THREE.Mesh) =>
+  new THREE.Box3().setFromObject(mesh).getSize(new THREE.Vector3());
+
+const isFaded = (mesh: THREE.Mesh) =>
+  mesh.material instanceof THREE.MeshLambertMaterial && mesh.material.transparent;
+
+describe('the vehicles of a pressed path in 3D', () => {
+  it('are those whose route drives over it, as in the popup of the map', async () => {
+    const { vehicles, press, settled } = inScene({ fleet: aFleet });
+    await settled();
+
+    press(sceneX(25));
+
+    expect(vehicles.picked()?.vehicles).toMatchObject([
+      { id: 'id of drives here', name: 'drives here', kind: 'Truck', colour: '#26c6da' },
+    ]);
+  });
+
+  it("aren't known while their answer is pending, and are listed once it is there", async () => {
+    const { vehicles, press, settled } = inScene({ fleet: aFleet });
+
+    press(sceneX(25));
+    expect(vehicles.picked()?.vehicles).toBeNull();
+
+    await settled();
+    expect(vehicles.picked()?.vehicles).toHaveLength(1);
+  });
+
+  it('are none on a path no route drives', async () => {
+    const { vehicles, press, settled } = inScene({ fleet: aFleet, paths: marked });
+    await settled();
+
+    press(sceneX(70));
+
+    expect(vehicles.picked()?.vehicles).toEqual([]);
+  });
+
+  it("are left out in a factory's view, which has no list to select them in", async () => {
+    const { vehicles, press, settled } = inScene({ fleet: aFleet, factoryView: true });
+    await settled();
+
+    press(sceneX(25));
+
+    expect(vehicles.picked()?.facts.id).toBe('here');
+    expect(vehicles.picked()?.vehicles).toBeUndefined();
+  });
+
+  it('are selected by their name as by pressing them, and the path stays pressed', async () => {
+    const { vehicles, press, pressed, settled } = inScene({ fleet: aFleet });
+    await settled();
+    press(sceneX(25));
+
+    vehicles.select('id of drives here');
+
+    expect(vehicles.choice.details()?.name).toBe('drives here');
+    expect(vehicles.choice.asksToShowTheRow()).toBe(true);
+    expect(pressed).toHaveBeenCalledOnce();
+    expect(vehicles.picked()?.facts.id).toBe('here');
+  });
+});
+
+describe("the vehicles in an area's 3D view", () => {
+  it('are those that stood in the area, each where it stood and in its colour in the list', async () => {
+    const { scene, settled } = inScene({ fleet: aFleet, stood: whereTheFleetStood });
+    await settled();
+
+    expect(vehiclesDrawn(scene)).toEqual(['id of drives past the edge', 'id of drives elsewhere']);
+    const [vehicle] = meshes(scene, 'vehicle');
+    expect(colourOf(vehicle)).toBe('#ffca28');
+    const box = new THREE.Box3().setFromObject(vehicle);
+    expect((box.min.x + box.max.x) / 2).toBeCloseTo(sceneX(100));
+    expect((box.min.z + box.max.z) / 2).toBeCloseTo(0);
+    expect(box.min.y).toBeCloseTo(10);
+  });
+
+  it('are about the size of their type', async () => {
+    const { scene, settled } = inScene({
+      fleet: { ...aFleet, vehicles: ['truck', 'cart'].map((name) => vehicle(name, [['here']])) },
+      stood: [stood('truck', 50), stood('cart', 100, { type: 'factoryCart' })],
+    });
+    await settled();
+
+    const [truck, cart] = meshes(scene, 'vehicle').map(sizeOf);
+    expect(truck.x).toBeGreaterThan(2 * cart.x);
+    expect(truck.y).toBeGreaterThan(cart.y);
+  });
+
+  it('face the way they faced, with the cab in front', async () => {
+    const { scene, settled } = inScene({
+      fleet: { ...aFleet, vehicles: [vehicle('southward', [['here']])] },
+      stood: [stood('southward', 100, { yaw: 90 })],
+    });
+    await settled();
+
+    const [mesh] = meshes(scene, 'vehicle');
+    const size = sizeOf(mesh);
+    expect(size.z).toBeGreaterThan(size.x);
+    const heightAt = (z: number) =>
+      new THREE.Raycaster(
+        new THREE.Vector3(sceneX(100), 100, z),
+        new THREE.Vector3(0, -1, 0),
+      ).intersectObject(mesh)[0].point.y;
+    expect(heightAt(size.z / 2 - 0.5)).toBeGreaterThan(heightAt(0.5 - size.z / 2));
+  });
+
+  it('have a red mark when the save holds an error of theirs', async () => {
+    const { scene, settled } = inScene({
+      fleet: {
+        ...aFleet,
+        vehicles: [vehicle('stuck', [['here']], { error: 'Stuck' }), vehicle('fine', [['here']])],
+      },
+      stood: [stood('stuck', 50), stood('fine', 100)],
+    });
+    await settled();
+
+    const marks = meshes(scene, 'vehicle-error');
+    expect(marks.map((mark) => mark.userData['vehicle'])).toEqual(['id of stuck']);
+    expect(colourOf(marks[0])).toBe('#e53935');
+  });
+
+  it("aren't drawn in the view of a factory", async () => {
+    const { scene, settled } = inScene({
+      fleet: aFleet,
+      stood: whereTheFleetStood,
+      factoryView: true,
+    });
+    await settled();
+    expect(vehiclesDrawn(scene)).toEqual([]);
+  });
+
+  it("aren't drawn while their answer is pending", () => {
+    const { scene } = inScene({ fleet: aFleet, stood: whereTheFleetStood });
+    expect(vehiclesDrawn(scene)).toEqual([]);
+  });
+
+  it('are listed when they stood in the area, also without a route there, and can be framed', async () => {
+    const { vehicles, settled } = inScene({
+      fleet: aFleet,
+      stood: whereTheFleetStood,
+      paths: [path('far away', 5000, 5100)],
+    });
+    await settled();
+
+    const listing = vehicles.choice.listing();
+    expect(listing.state === 'ready' && listing.vehicles.map(({ name }) => name)).toEqual([
+      'drives past the edge',
+      'drives elsewhere',
+    ]);
+    expect(vehicles.offersTab()).toBe(true);
+    expect(vehicles.bounds().min.x).toBeCloseTo(sceneX(60));
+    expect(vehicles.bounds().max.x).toBeCloseTo(sceneX(100));
+  });
+
+  it('show the text of the map under the pointer: name, type, error and that they stood there at the save', async () => {
+    const { text, hover, settled } = inScene({
+      fleet: { ...aFleet, vehicles: [vehicle('stuck', [['here']], { error: 'Stuck' })] },
+      stood: [stood('stuck', 50)],
+    });
+    await settled();
+
+    hover(sceneX(50));
+    expect(text()?.details).toEqual({
+      title: 'stuck',
+      status: null,
+      lines: ['Truck', 'Stuck', 'Stood here when the game was saved'],
+    });
+
+    hover(sceneX(20));
+    expect(text()).toBeNull();
+  });
+});
+
+describe('pressing a vehicle in 3D', () => {
+  it('selects it, tells the page and the list, and lets go of a pressed path', async () => {
+    const { vehicles, press, pressed, settled } = inScene({
+      fleet: aFleet,
+      stood: whereTheFleetStood,
+    });
+    await settled();
+    press(sceneX(25));
+    expect(vehicles.picked()?.facts.id).toBe('here');
+    expect(pressed).not.toHaveBeenCalled();
+
+    press(sceneX(100));
+
+    expect(vehicles.choice.details()?.name).toBe('drives past the edge');
+    expect(vehicles.choice.asksToShowTheRow()).toBe(true);
+    expect(pressed).toHaveBeenCalledOnce();
+    expect(vehicles.picked()).toBeNull();
+  });
+
+  it('keeps it selected when it is pressed again', async () => {
+    const { vehicles, press, settled } = inScene({ fleet: aFleet, stood: whereTheFleetStood });
+    await settled();
+    press(sceneX(100));
+    press(sceneX(100));
+    expect(vehicles.choice.chosen()).toBe('id of drives past the edge');
+  });
+
+  it('fades every vehicle drawn when the chosen one stood outside the area', async () => {
+    const { vehicles, scene, settled } = inScene({ fleet: aFleet, stood: whereTheFleetStood });
+    await settled();
+
+    vehicles.choice.chosen.set('id of drives here');
+    TestBed.tick();
+
+    expect(meshes(scene, 'vehicle').map(isFaded)).toEqual([true, true]);
+    expect(meshes(scene, 'chosen-vehicle')).toEqual([]);
+  });
+
+  it('outlines it and fades the others, which can still be pressed', async () => {
+    const { vehicles, scene, press, settled } = inScene({
+      fleet: aFleet,
+      stood: whereTheFleetStood,
+    });
+    await settled();
+    expect(meshes(scene, 'vehicle').map(isFaded)).toEqual([false, false]);
+
+    press(sceneX(100));
+    TestBed.tick();
+    expect(meshes(scene, 'vehicle').map(isFaded)).toEqual([false, true]);
+    const outlined = () =>
+      meshes(scene, 'chosen-vehicle').map((outline) => outline.userData['vehicle']);
+    expect(outlined()).toEqual(['id of drives past the edge']);
+
+    press(sceneX(60));
+    TestBed.tick();
+    expect(vehicles.choice.chosen()).toBe('id of drives elsewhere');
+    expect(meshes(scene, 'vehicle').map(isFaded)).toEqual([true, false]);
+    expect(outlined()).toEqual(['id of drives elsewhere']);
+  });
+});
+
+describe("where a vehicle stood, in its details in an area's list", () => {
+  const savedPlaceOf = async (name: string, options: Parameters<typeof inScene>[0] = {}) => {
+    const { vehicles, settled } = inScene({ fleet: aFleet, stood: whereTheFleetStood, ...options });
+    await settled();
+    vehicles.choice.chosen.set(`id of ${name}`);
+    return vehicles.choice.details()!.savedPlace;
+  };
+
+  it('is said to be outside the area, or in it', async () => {
+    expect(await savedPlaceOf('drives here')).toBe(
+      'Stood outside this area when the game was saved',
+    );
+    TestBed.resetTestingModule();
+    expect(await savedPlaceOf('drives past the edge')).toBe(
+      'Stood in this area when the game was saved',
+    );
+  });
+
+  it("isn't mentioned in a snapshot without saved places", async () => {
+    expect(await savedPlaceOf('drives here', { stood: [], holdsSavedPlaces: false })).toBeNull();
   });
 });
 

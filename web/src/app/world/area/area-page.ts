@@ -75,6 +75,7 @@ import { pipeRisksInTheScene } from './pipe-risks-in-the-scene';
 import { railsInTheScene } from './rails-in-the-scene';
 import { vehiclesInTheScene } from './vehicles-in-the-scene';
 import { truckStationLines } from '../vehicles/vehicle-path-facts';
+import { VehiclesTabKey } from '../vehicles/vehicle-choice';
 import { VehiclePathInfo } from '../vehicles/vehicle-path-info';
 import { VehiclesTab } from '../vehicles/vehicles-tab';
 import { choiceFrom } from './see-in-3d';
@@ -340,6 +341,7 @@ export class AreaPage {
     openTab: () => this.sidebar.current()?.key,
     clips: this.inTheScene.clips,
     itemName: (item) => this.names.item(item),
+    vehiclePressed: () => this.sidebar.show(VehiclesTabKey),
   });
   protected readonly layers = layersInTheScene<ShownRisk>({
     layers: [this.pipeRisks.layer, this.rails.layer, this.vehicles.layer, this.vehicles.riskLayer],

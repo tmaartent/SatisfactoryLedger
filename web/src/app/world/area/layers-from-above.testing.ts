@@ -19,5 +19,5 @@ export function layersFromAbove<Card>(...layers: SceneLayer<Card>[]) {
     }),
   );
   inTheScene.attach(stage);
-  return { ...pointer, framed, card: inTheScene.card };
+  return { ...pointer, framed, card: inTheScene.card, text: inTheScene.text };
 }

@@ -52,7 +52,7 @@ internal static class VehiclePathsFromSave
                     BuildableId.Of(LinkedPath(station.Actor, "mDockingPathNode")!),
                     station.Actor.Properties.OfType<BoolProperty>().Any(property => property.Name == "mIsInLoadMode" && property.Value == 0),
                     station.Fluid!.Value,
-                    Metres(new SavedPosition(station.Actor.Position.X, station.Actor.Position.Y, station.Actor.Position.Z)))
+                    PlaceOf(station.Actor))
                 {
                     Records = RecordsOf(station.Actor),
                     ClassName = ShortName(station.Actor.TypePath),
@@ -160,6 +160,7 @@ internal static class VehiclePathsFromSave
             {
                 Error = EnumIn(vehicle.Identifier.Properties, "mCurrentAutopilotErrorStatus"),
                 Fuel = FuelOf(vehicle.Owner!, vehicle.Identifier, byPath),
+                SavedPlace = vehicle.Owner is ActorObject actor ? new SavedPlace(PlaceOf(actor), SaveFileReader.YawOf(actor.Rotation)) : null,
             })
             .OrderBy(vehicle => vehicle.Name, StringComparer.Ordinal)
             .ThenBy(vehicle => vehicle.Id.Id, StringComparer.Ordinal),
@@ -183,6 +184,9 @@ internal static class VehiclePathsFromSave
         saved.Properties.OfType<StructProperty>().FirstOrDefault(property => property.Name == name)?.Value is SatisfactorySaveNet.Abstracts.Model.Typed.Guid guid
             ? guid.Value
             : null;
+
+    private static PointInMetres PlaceOf(ActorObject actor) =>
+        Metres(new SavedPosition(actor.Position.X, actor.Position.Y, actor.Position.Z));
 
     private static PointInMetres Metres(SavedPosition position) => PointInMetres.OfCentimetres(position.X, position.Y, position.Z);
 }
