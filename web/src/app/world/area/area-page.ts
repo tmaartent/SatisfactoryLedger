@@ -31,22 +31,15 @@ import { getWorldMap } from '../../api/fn/world/get-world-map';
 import { previewFactory } from '../../api/fn/world/preview-factory';
 import { FootprintDocument } from '../../api/models/footprint-document';
 import { GeneratorFinding } from '../../api/models/generator-finding';
-import { MapHeadLift } from '../../api/models/map-head-lift';
 import { MachineFinding } from '../../api/models/machine-finding';
-import { PipeFlowFinding } from '../../api/models/pipe-flow-finding';
 import { CatalogNames } from '../../shared/catalog-names';
 import { megawatts, percent, perMinute, positionInMetres } from '../../shared/display';
 import { problemMessage, whenAnalysed } from '../../shared/problem';
-import { LimitFacts, LimitParts, limitParts } from '../limit-text';
+import { buildableText } from '../buildable-text';
 import {
   contentEntries,
   Contents,
   conveyorColours,
-  headLiftLook,
-  describeRefuelling,
-  refuellingFindings,
-  RefuellingFinding,
-  describePipeFlow,
   statusColours,
   statusLabels,
   MachineStatus,
@@ -66,13 +59,12 @@ import { ScreenBox, seenPart } from '../seen-part';
 import { Explainer } from '../explain/explainer';
 import { FactoryDeletion } from '../factory-deletion';
 import { FactoryDraft, ownDraftOrThePages } from '../factory-draft';
-import { factoriesInArea, factoriesOf, machineOwners, OutlinedFactory } from './factory-outlines';
+import { factoriesInArea, machineOwners, OutlinedFactory } from './factory-outlines';
 import { AreaBuilding, areaInTheScene, FocusedPartMinimumAcrossMetres } from './area-in-the-scene';
 import { layersInTheScene } from './layers-in-the-scene';
 import { pipeRisksInTheScene } from './pipe-risks-in-the-scene';
 import { PressedRailPiece, railsInTheScene } from './rails-in-the-scene';
 import { PressedVehiclePath, vehiclesInTheScene } from './vehicles-in-the-scene';
-import { truckStationLines } from '../vehicles/vehicle-path-facts';
 import { VehiclesTabKey } from '../vehicles/vehicle-choice';
 import { VehiclePathInfo } from '../vehicles/vehicle-path-info';
 import { VehiclesTab } from '../vehicles/vehicles-tab';
@@ -229,56 +221,31 @@ export class AreaPage {
     ),
   );
 
-  protected readonly selectedFinding = computed(() => {
+  private readonly says = computed(() =>
+    buildableText(
+      {
+        analysis: loaded(this.analysis),
+        truckStations: loaded(this.world)?.truckStations ?? [],
+        factories: loaded(this.factories) ?? [],
+      },
+      this.names,
+    ),
+  );
+  protected readonly selectedSays = computed(() => {
     const building = this.inTheScene.selected();
-    return building ? this.findings().get(building.id) : undefined;
+    return building ? this.says().building(building) : null;
   });
-  protected readonly selectedRefuelling = computed(() => {
-    const building = this.inTheScene.selected();
-    const refuelled = refuellingFindings(loaded(this.analysis));
-    return building ? refuelled.get(building.id) : undefined;
-  });
-  protected readonly selectedTruckStation = computed(() => {
-    const id = this.inTheScene.selected()?.id;
-    const station = loaded(this.world)?.truckStations.find((station) => station.id === id);
-    if (!station) return null;
-    const port = this.selectedRefuelling();
-    return {
-      name: station.name,
-      lines: truckStationLines(
-        station,
-        (item) => this.names.item(item),
-        port && this.refuelling(port),
-      ),
-    };
+  protected readonly selectedConveyorSays = computed(() => {
+    const conveyor = this.inTheScene.selectedConveyor();
+    return conveyor ? this.says().conveyor(conveyor) : null;
   });
   private readonly bottlenecks = computed(
-    () =>
-      new Map(
-        (loaded(this.analysis)?.bottlenecks ?? []).map((bottleneck) => [bottleneck.id, bottleneck]),
-      ),
+    () => new Set((loaded(this.analysis)?.bottlenecks ?? []).map((bottleneck) => bottleneck.id)),
   );
-  protected readonly selectedBottleneck = computed(() => {
-    const conveyor = this.inTheScene.selectedConveyor();
-    return conveyor ? this.bottlenecks().get(conveyor.id) : undefined;
-  });
-  protected readonly selectedPipeFlow = computed(() => {
-    const conveyor = this.inTheScene.selectedConveyor();
-    const flows = loaded(this.analysis)?.pipeFlows ?? [];
-    return conveyor ? flows.find((flow) => flow.id === conveyor.id) : undefined;
-  });
   protected readonly headLiftColour = conveyorColours.headLift;
   protected readonly clickedMachine = computed(() => {
     const building = this.inTheScene.selected();
     return choosableAsFactoryMachine(building) ? building : null;
-  });
-  protected readonly selectedOwner = computed(() => {
-    const building = this.inTheScene.selected();
-    return building ? this.owners().get(building.id) : undefined;
-  });
-  protected readonly selectedOwners = computed(() => {
-    const owner = this.selectedOwner();
-    return owner ? factoriesOf(owner) : [];
   });
 
   protected readonly dragBox = signal<ScreenBox | null>(null);
@@ -301,7 +268,7 @@ export class AreaPage {
     findings: this.findings,
     owners: this.owners,
     connected: this.connected,
-    bottlenecks: () => new Set(this.bottlenecks().keys()),
+    bottlenecks: this.bottlenecks,
     defining: this.draft.defining,
     chosen: this.draft.chosen,
     preview: () => loaded(this.draft.preview),
@@ -422,25 +389,8 @@ export class AreaPage {
     this.dragBox.set(null);
   }
 
-  protected why(finding: LimitFacts): LimitParts | null {
-    const parts = limitParts(finding);
-    return parts.before || parts.items.length > 0 ? parts : null;
-  }
-
-  protected statusLabel(finding: { limit: MachineStatus }): string {
-    return statusLabels[finding.limit];
-  }
-
-  protected refuelling(port: RefuellingFinding): string {
-    return describeRefuelling(port, (item) => this.names.item(item));
-  }
-
-  protected pipeFlow(flow: PipeFlowFinding): string {
-    return describePipeFlow(flow, (item) => this.names.item(item));
-  }
-
-  protected headLift(headLift: MapHeadLift | null | undefined): string {
-    return headLift ? headLiftLook(headLift).sentence : '';
+  protected sentence(words: string): string {
+    return `${words.charAt(0).toUpperCase()}${words.slice(1)}.`;
   }
 
   protected entries(contents: Contents): { item: string; count: number }[] {

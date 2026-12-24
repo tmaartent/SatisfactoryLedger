@@ -261,7 +261,7 @@
         @if (clickedMachine(); as building) {
           <p class="clicked">
             <app-game-icon [of]="building.className" />{{ names.building(building.className) }}
-            @if (selectedOwner(); as owned) {
+            @if (selectedSays()?.owner; as owned) {
               <span class="muted"> · already in {{ owned.owner.name }}</span>
             }
           </p>
@@ -289,113 +289,95 @@
     } @else if (layers.pressed(); as pressed) {
       @if (pressed === 'area') {
         @if (inTheScene.selected(); as building) {
-          <h2>
-            <app-game-icon [of]="building.className" [size]="48" />{{
-              names.building(building.className)
-            }}
-          </h2>
-          @if (building.recipe) {
-            <p class="recipe">{{ names.recipe(building.recipe) }}</p>
-          }
-          @if (selectedFinding(); as finding) {
-            <p class="status {{ finding.limit }}">
-              {{ statusLabel(finding) }} · {{ percent(finding.utilisation) }}
-            </p>
-            @if (why(finding); as reason) {
-              <p>
-                {{ reason.before }}
-                @for (part of reason.items; track part.item; let last = $last) {
-                  <span class="item"
-                    ><app-game-icon [of]="part.item" [size]="20" />{{ names.item(part.item)
-                    }}{{ part.share ? ' (' + part.share + ')' : '' }}</span
-                  >{{ last ? '' : ', ' }}
-                }
-                {{ reason.after }}
+          @if (selectedSays(); as says) {
+            <h2>
+              <app-game-icon [of]="building.className" [size]="48" />{{
+                names.building(building.className)
+              }}
+            </h2>
+            @if (says.recipe; as recipe) {
+              <p class="recipe">{{ recipe }}</p>
+            }
+            @if (says.finding; as finding) {
+              <p class="status {{ finding.limit }}">
+                {{ says.status }}
               </p>
+              @if (says.why; as reason) {
+                <p>
+                  {{ reason.before }}
+                  @for (part of reason.items; track part.item; let last = $last) {
+                    <span class="item"
+                      ><app-game-icon [of]="part.item" [size]="20" />{{ names.item(part.item)
+                      }}{{ part.share ? ' (' + part.share + ')' : '' }}</span
+                    >{{ last ? '' : ', ' }}
+                  }
+                  {{ reason.after }}
+                </p>
+              }
+              @if (building.kind === 'machine' && explainer.explainable(finding)) {
+                <button
+                  mat-stroked-button
+                  class="explain"
+                  (click)="
+                    explainer.explain(
+                      {
+                        className: building.className,
+                        recipe: building.recipe,
+                        limit: finding.limit,
+                      },
+                      id()
+                    )
+                  "
+                >
+                  <mat-icon>lightbulb</mat-icon> Explain why
+                </button>
+              }
+            } @else if (says.status; as status) {
+              <p class="muted">{{ status }}</p>
             }
-            @if (building.kind === 'machine' && explainer.explainable(finding)) {
-              <button
-                mat-stroked-button
-                class="explain"
-                (click)="
-                  explainer.explain(
-                    {
-                      className: building.className,
-                      recipe: building.recipe,
-                      limit: finding.limit,
-                    },
-                    id()
-                  )
-                "
-              >
-                <mat-icon>lightbulb</mat-icon> Explain why
-              </button>
-            }
-          } @else if (building.kind === 'machine') {
-            <p class="muted">Not analysed yet</p>
-          }
-          @if (selectedTruckStation(); as station) {
-            @if (station.name) {
-              <p>{{ station.name }}</p>
-            }
-            @for (line of station.lines; track line) {
+            @for (line of says.station; track line) {
               <p>{{ line }}</p>
             }
-          } @else if (selectedRefuelling(); as port) {
+            @if (says.inTheModel; as inTheModel) {
+              <dl>
+                <dt>{{ inTheModel.label }}</dt>
+                <dd>{{ inTheModel.text }}</dd>
+              </dl>
+            }
             <dl>
-              <dt>In the model</dt>
-              <dd>{{ refuelling(port) }}</dd>
+              @for (holds of says.holds; track $index) {
+                <dt>{{ holds.label }}</dt>
+                <dd>
+                  <ng-container *ngTemplateOutlet="held; context: { $implicit: holds.contents }" />
+                </dd>
+              }
+              @if (says.factories.length > 0 && !embedded()) {
+                <dt>Factory</dt>
+                <dd>
+                  @for (owner of says.factories; track owner.factoryId; let last = $last) {
+                    <a [routerLink]="['/snapshots', id(), 'factories', owner.factoryId]">{{
+                      owner.name
+                    }}</a
+                    >{{ last ? '' : ' and ' }}
+                  }
+                  @if (says.oneFactoryAtMost; as atMost) {
+                    <span class="error"> · {{ atMost }}</span>
+                  }
+                </dd>
+              }
+              @if (!embedded()) {
+                <dt>Where</dt>
+                <dd>{{ position(building.position) }}</dd>
+              }
             </dl>
-          }
-          <dl>
-            @if (building.inputContents) {
-              <dt>Holds</dt>
-              <dd>
-                <ng-container
-                  *ngTemplateOutlet="held; context: { $implicit: building.inputContents }"
-                />
-              </dd>
-            }
-            @if (building.outputContents) {
-              <dt>Waiting to leave</dt>
-              <dd>
-                <ng-container
-                  *ngTemplateOutlet="held; context: { $implicit: building.outputContents }"
-                />
-              </dd>
-            }
-            @if (building.contents) {
-              <dt>Holds</dt>
-              <dd>
-                <ng-container *ngTemplateOutlet="held; context: { $implicit: building.contents }" />
-              </dd>
-            }
-            @if (selectedOwners().length > 0 && !embedded()) {
-              <dt>Factory</dt>
-              <dd>
-                @for (owner of selectedOwners(); track owner.factoryId; let last = $last) {
-                  <a [routerLink]="['/snapshots', id(), 'factories', owner.factoryId]">{{
-                    owner.name
-                  }}</a
-                  >{{ last ? '' : ' and ' }}
-                }
-                @if (selectedOwners().length > 1) {
-                  <span class="error"> · a machine belongs to one factory at most</span>
-                }
-              </dd>
-            }
             @if (!embedded()) {
-              <dt>Where</dt>
-              <dd>{{ position(building.position) }}</dd>
+              <a
+                mat-stroked-button
+                [routerLink]="['/snapshots', id(), 'map']"
+                [queryParams]="{ focus: building.id }"
+                >Show on the map</a
+              >
             }
-          </dl>
-          @if (!embedded()) {
-            <a
-              mat-stroked-button
-              [routerLink]="['/snapshots', id(), 'map']"
-              [queryParams]="{ focus: building.id }"
-              >Show on the map</a
-            >
           }
         } @else if (inTheScene.selectedConveyor(); as conveyor) {
           <h2>
@@ -403,34 +385,33 @@
               names.building(conveyor.className)
             }}
           </h2>
-          @if (selectedBottleneck(); as bottleneck) {
-            <p class="status bottleneck">Bottleneck</p>
-            <p>
-              Carries {{ perMinute(bottleneck.flow) }} of {{ perMinute(bottleneck.capacity) }},
-              {{ perMinute(bottleneck.offeredMore) }} more offered.
-            </p>
-          }
-          @if (conveyor.looseEnds > 0) {
-            <p class="status bottleneck">
-              {{ conveyor.looseEnds === 1 ? 'One end' : 'Both ends' }} connected to nothing
-            </p>
-          }
-          @if (conveyor.contents) {
-            <dl>
-              <dt>{{ conveyor.kind === 'pipe' ? 'In it (m³)' : 'On it' }}</dt>
-              <dd>
-                <ng-container *ngTemplateOutlet="held; context: { $implicit: conveyor.contents }" />
-              </dd>
-            </dl>
-          }
-          @if (selectedPipeFlow(); as flow) {
-            <dl>
-              <dt>In the model</dt>
-              <dd>{{ pipeFlow(flow) }}</dd>
-            </dl>
-          }
-          @if (headLift(conveyor.headLift); as text) {
-            <p>{{ text }}</p>
+          @if (selectedConveyorSays(); as says) {
+            @if (says.bottleneck; as bottleneck) {
+              <p class="status bottleneck">{{ bottleneck.title }}</p>
+              <p>{{ sentence(bottleneck.carries) }}</p>
+            }
+            @if (says.looseEnds; as looseEnds) {
+              <p class="status bottleneck">{{ looseEnds }}</p>
+            }
+            @if (says.contents; as contents) {
+              <dl>
+                <dt>{{ contents.label }}</dt>
+                <dd>
+                  <ng-container
+                    *ngTemplateOutlet="held; context: { $implicit: contents.contents }"
+                  />
+                </dd>
+              </dl>
+            }
+            @if (says.inTheModel; as inTheModel) {
+              <dl>
+                <dt>{{ inTheModel.label }}</dt>
+                <dd>{{ inTheModel.text }}</dd>
+              </dl>
+            }
+            @if (says.headLift; as text) {
+              <p>{{ text }}</p>
+            }
           }
         }
       } @else if (pressed.kind === 'vehicle path') {

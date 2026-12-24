@@ -232,7 +232,7 @@ export class MapPage {
         truckStations: loaded(this.world)?.truckStations ?? [],
         factories: loaded(this.factories) ?? [],
       },
-      (item) => this.names.item(item),
+      this.names,
     ),
   );
   protected readonly headLiftColour = conveyorColours.headLift;
@@ -483,7 +483,7 @@ export class MapPage {
 
     this.machineLayer.clearLayers();
     for (const machine of machines) {
-      const it = says.building(machine.id);
+      const it = says.building({ id: machine.id, kind: 'machine' });
       const { finding } = it;
       const status: MachineStatus = finding?.limit ?? 'unknown';
       const inFactory = highlighted?.has(machine.id) ?? false;
@@ -497,7 +497,7 @@ export class MapPage {
       const shape = this.shape(machine.position, machine.yaw, machine.className, style)
         .bindTooltip(
           `${this.icon(machine.className)}<b>${this.names.building(machine.className)}</b> · ${this.names.recipe(machine.recipe)}<br>` +
-            `${it.status ?? statusLabels.unknown}<br>` +
+            `${it.status}<br>` +
             (finding ? this.limitLine(finding) : '') +
             (machine.inputContents ? `In: ${this.contents(machine.inputContents)}<br>` : '') +
             (machine.outputContents ? `Out: ${this.contents(machine.outputContents)}<br>` : '') +
@@ -548,8 +548,8 @@ export class MapPage {
       });
       line.bindTooltip(
         (bottleneck
-          ? `<b>Bottleneck</b> · ${this.icon(conveyor.className)}${this.names.building(conveyor.className)}<br>` +
-            bottleneck
+          ? `<b>${bottleneck.title}</b> · ${this.icon(conveyor.className)}${this.names.building(conveyor.className)}<br>` +
+            bottleneck.carries
           : `${this.icon(conveyor.className)}<b>${this.names.building(conveyor.className)}</b>`) +
           (it.contents ? `<br>${it.contents.label}: ${this.contents(it.contents.contents)}` : '') +
           (it.inTheModel ? `<br>${it.inTheModel.label}: ${it.inTheModel.text}` : '') +
@@ -567,7 +567,7 @@ export class MapPage {
     const popup = document.createElement('div');
     popup.innerHTML = [
       `${this.icon(conveyor.className)}<b>${this.names.building(conveyor.className)}</b>`,
-      ...(says.bottleneck ? [`<b>Bottleneck</b>: ${says.bottleneck}`] : []),
+      ...(says.bottleneck ? [`<b>${says.bottleneck.title}</b>: ${says.bottleneck.carries}`] : []),
       ...(says.looseEnds ? [`<b>${says.looseEnds}</b>`] : []),
     ].join('<br>');
     const snapshot = this.id();
@@ -616,7 +616,7 @@ export class MapPage {
               : '') +
             (provider.purity ? ` · ${provider.purity}` : '') +
             '<br>' +
-            this.stationLines(says.building(provider.id)) +
+            this.stationLines(says.building({ id: provider.id, kind: 'provider' })) +
             positionInMetres(provider.position),
         );
       this.shapes.set(provider.id, shape);
@@ -643,7 +643,7 @@ export class MapPage {
       [world?.consumers ?? [], true],
     ] as const) {
       for (const building of buildings) {
-        const it = says.building(building.id);
+        const it = says.building({ id: building.id, kind: consumer ? 'consumer' : 'logistics' });
         const generator = consumer && it.burns !== null ? it.finding : undefined;
         const colour = generator ? statusColours[generator.limit] : undefined;
         const owner = it.owner?.owner;
