@@ -21,7 +21,7 @@ public static partial class SnapshotImportedHandler
                 id,
                 () => world.GetFlowNetworkAsync(id, cancellationToken),
                 network => AnalysisDocument.Compute(network.ToNetwork()),
-                analysis => world.PutAnalysisAsync(id, new AnalysisResult(analysis.Duration, analysis.Result), cancellationToken),
+                analysis => world.PutAnalysisAsync(id, analysis, cancellationToken),
                 world,
                 logger,
                 cancellationToken),

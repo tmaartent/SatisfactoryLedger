@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using SatisfactoryLedger.World.Analysis;
 using SatisfactoryLedger.World.Persistence;
 using SatisfactoryLedger.World.SaveFile;
+using SatisfactoryLedger.World.StoredResults;
 
 using SatisfactoryLedger.World.Contracts.Analysis;
 namespace SatisfactoryLedger.World.Snapshots;
@@ -76,11 +77,12 @@ internal static class SnapshotEndpoints
 
     private static async Task<Ok<List<SnapshotSummaryResponse>>> ListAsync(WorldDbContext db, CancellationToken cancellationToken)
     {
+        IQueryable<StoredResult> analyses = db.AtCurrentVersion(ResultKind.Analysis);
         List<SnapshotSummaryResponse> snapshots = await db.Snapshots.AsNoTracking()
             .OrderByDescending(snapshot => snapshot.ImportedAt)
             .Select(snapshot => new SnapshotSummaryResponse(
                 snapshot.Id, snapshot.SessionName, snapshot.GameBuild, snapshot.SavedAt, snapshot.ImportedAt, snapshot.Counts,
-                db.Analyses.Where(analysis => analysis.SnapshotId == snapshot.Id && analysis.Version == AnalysisDocument.CurrentVersion)
+                analyses.Where(analysis => analysis.SnapshotId == snapshot.Id)
                     .Select(analysis => (AnalysisStatus?)analysis.Status).FirstOrDefault() ?? AnalysisStatus.Pending))
             .ToListAsync(cancellationToken);
 
@@ -90,6 +92,7 @@ internal static class SnapshotEndpoints
     private static async Task<Results<Ok<SnapshotResponse>, NotFound>> GetAsync(
         Guid id, WorldDbContext db, CancellationToken cancellationToken)
     {
+        IQueryable<StoredResult> analyses = db.AtCurrentVersion(ResultKind.Analysis);
         var found = await db.Snapshots.AsNoTracking()
             .Where(snapshot => snapshot.Id == id)
             .Select(snapshot => new
@@ -102,7 +105,7 @@ internal static class SnapshotEndpoints
                 snapshot.Counts,
                 snapshot.UnknownRecipes,
                 snapshot.Unsupported,
-                Analysis = db.Analyses.Where(analysis => analysis.SnapshotId == snapshot.Id && analysis.Version == AnalysisDocument.CurrentVersion)
+                Analysis = analyses.Where(analysis => analysis.SnapshotId == snapshot.Id)
                     .Select(analysis => (AnalysisStatus?)analysis.Status).FirstOrDefault() ?? AnalysisStatus.Pending,
             })
             .SingleOrDefaultAsync(cancellationToken);

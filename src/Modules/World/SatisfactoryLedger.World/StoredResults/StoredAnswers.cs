@@ -11,11 +11,12 @@ namespace SatisfactoryLedger.World.StoredResults;
 internal static class StoredAnswers
 {
     public static async Task<Results<Ok<T>, Accepted<AnalysisPendingResponse>, NotFound, ProblemHttpResult>> AnswerAsync<T>(
-        this IDbContextOutbox<WorldDbContext> outbox, Guid snapshotId, StoredAnswer<T> answer, CancellationToken cancellationToken) =>
+        this IDbContextOutbox<WorldDbContext> outbox, Guid snapshotId, StoredAnswer<T> answer, CancellationToken cancellationToken)
+        where T : class =>
         await outbox.StoredOfSnapshotAsync(snapshotId, answer.Kind, cancellationToken) switch
         {
             { Found: false } => TypedResults.NotFound(),
-            { Content: { } content } => TypedResults.Ok(answer.From(content)),
+            { Content: { } content } => answer.From(content) is { } found ? TypedResults.Ok(found) : TypedResults.NotFound(),
             { Error: { } error } => TypedResults.Problem(
                 title: answer.FailedTitle,
                 detail: error,

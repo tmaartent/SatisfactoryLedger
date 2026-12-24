@@ -2,14 +2,10 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
 
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-
 using SatisfactoryLedger.Api.IntegrationTests.Catalog;
-using SatisfactoryLedger.World.Analysis;
-using SatisfactoryLedger.World.Persistence;
 using SatisfactoryLedger.World.Contracts.Analysis;
 using SatisfactoryLedger.World.Simulation;
+using SatisfactoryLedger.World.StoredResults;
 
 namespace SatisfactoryLedger.Api.IntegrationTests.World;
 
@@ -25,20 +21,7 @@ public sealed class WorldInternalApiTests(LedgerApiFactory api) : IAsyncLifetime
     {
         await _client.ImportAsync(CatalogClient.GameFile);
         Snapshot imported = await _client.ImportSaveAsync(WorldClient.TestWorld);
-
-        await using AsyncServiceScope scope = api.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<WorldDbContext>();
-        StoredSnapshot source = await db.Snapshots.AsNoTracking().SingleAsync(snapshot => snapshot.Id == imported.Id, TestContext.Current.CancellationToken);
-        var copy = new StoredSnapshot
-        {
-            Id = Guid.CreateVersion7(), SessionName = source.SessionName, GameBuild = source.GameBuild, SavedAt = source.SavedAt,
-            ImportedAt = source.ImportedAt, Counts = source.Counts, UnknownRecipes = source.UnknownRecipes, Unsupported = source.Unsupported,
-            Content = source.Content,
-        };
-        db.Snapshots.Add(copy);
-        db.Analyses.Add(StoredAnalysis.PendingFor(copy.Id));
-        await db.SaveChangesAsync(TestContext.Current.CancellationToken);
-        return copy.Id;
+        return await api.CopyWithResultsAsync(imported.Id, id => StoredResult.PendingFor(id, ResultKind.Analysis));
     }
 
     private async Task<FlowNetworkDocument> FlowNetworkAsync(Guid id)
@@ -64,7 +47,7 @@ public sealed class WorldInternalApiTests(LedgerApiFactory api) : IAsyncLifetime
     {
         Guid id = await PendingSnapshotAsync();
         AnalysisDocument analysis = AnalysisDocument.Compute((await FlowNetworkAsync(id)).ToNetwork());
-        string result = System.Text.Json.JsonSerializer.Serialize(new AnalysisResult(TimeSpan.FromSeconds(1), analysis), SimulationJson.Options);
+        string result = System.Text.Json.JsonSerializer.Serialize(new WorkedOut<AnalysisDocument>(TimeSpan.FromSeconds(1), analysis), SimulationJson.Options);
 
         HttpResponseMessage stored = await _client.PutAsync(
             $"/internal/world/snapshots/{id}/analysis", new StringContent(result, System.Text.Encoding.UTF8, "application/json"),

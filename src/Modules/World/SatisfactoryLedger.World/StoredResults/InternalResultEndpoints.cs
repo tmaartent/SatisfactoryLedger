@@ -21,6 +21,13 @@ internal static class InternalResultEndpoints
 {
     public static RouteGroupBuilder MapInternalResultEndpoints(this RouteGroupBuilder world)
     {
+        world.MapGet("/snapshots/{id:guid}/flow-network", (Guid id, WorldDbContext db, CancellationToken cancellationToken) =>
+            GetDocumentAsync(id, ResultKind.Analysis, snapshot => FlowNetworkDocument.From(snapshot.ToFlowNetwork()).ToJson(), db, cancellationToken));
+        world.MapPut("/snapshots/{id:guid}/analysis", (Guid id, WorkedOut<AnalysisDocument> analysis, StoreResultHandler handler, CancellationToken cancellationToken) =>
+            StoreAsync(id, ResultKind.Analysis, analysis.Result.Version, analysis.Result.ToJson(), analysis.Duration, handler, cancellationToken));
+        world.MapPut("/snapshots/{id:guid}/analysis/failure", (Guid id, AnalysisFailureRequest failure, StoreResultHandler handler, CancellationToken cancellationToken) =>
+            StoreFailureAsync(id, ResultKind.Analysis, failure, handler, cancellationToken));
+
         world.MapGet("/snapshots/{id:guid}/rails-document", (Guid id, WorldDbContext db, CancellationToken cancellationToken) =>
             GetDocumentAsync(id, ResultKind.Rails, snapshot => Wire.RailsDocument.From(snapshot).ToJson(), db, cancellationToken));
         world.MapPut("/snapshots/{id:guid}/rails", (Guid id, WorkedOut<Wire.RailsResult> rails, StoreResultHandler handler, CancellationToken cancellationToken) =>

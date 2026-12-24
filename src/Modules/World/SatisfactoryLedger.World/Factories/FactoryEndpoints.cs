@@ -8,6 +8,7 @@ using SatisfactoryLedger.World.Analysis;
 using SatisfactoryLedger.World.Contracts.Analysis;
 using SatisfactoryLedger.World.Persistence;
 using SatisfactoryLedger.World.Snapshots;
+using SatisfactoryLedger.World.StoredResults;
 
 namespace SatisfactoryLedger.World.Factories;
 
@@ -66,8 +67,7 @@ internal static class FactoryEndpoints
             return TypedResults.NotFound();
         }
 
-        StoredAnalysis? stored = await db.Analyses.AsNoTracking().SingleOrDefaultAsync(analysis => analysis.SnapshotId == id, cancellationToken);
-        AnalysisDocument? analysis = stored is { IsCurrent: true, Content: { } content } ? AnalysisDocument.FromJson(content) : null;
+        AnalysisDocument? analysis = await db.CurrentContentAsync(id, ResultKind.Analysis, cancellationToken) is { } content ? AnalysisDocument.FromJson(content) : null;
         return TypedResults.Ok(FactoryTraces.Preview(snapshot.Value.Document, request.Machines ?? [], analysis));
     }
 

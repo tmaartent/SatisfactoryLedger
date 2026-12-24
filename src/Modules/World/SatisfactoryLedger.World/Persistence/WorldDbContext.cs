@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 
-using SatisfactoryLedger.World.Analysis;
 using SatisfactoryLedger.World.Factories;
 
 namespace SatisfactoryLedger.World.Persistence;
@@ -14,8 +13,6 @@ internal sealed class WorldDbContext(DbContextOptions<WorldDbContext> options) :
     public DbSet<StoredSnapshot> Snapshots => Set<StoredSnapshot>();
 
     public DbSet<StoredFactory> Factories => Set<StoredFactory>();
-
-    public DbSet<StoredAnalysis> Analyses => Set<StoredAnalysis>();
 
     public DbSet<StoredResults.StoredResult> Results => Set<StoredResults.StoredResult>();
 
