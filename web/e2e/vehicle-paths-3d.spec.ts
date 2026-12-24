@@ -32,6 +32,8 @@ const litLegacyPath = [155, 122, 214];
 
 const litUnusedPath = [45, 94, 139];
 
+const litCrossing = [79, 231, 107];
+
 const litPickedPath = [255, 255, 255];
 
 const litPickedRisk = [255, 235, 59];
@@ -63,7 +65,7 @@ const masks = (page: Page) => [
 ];
 
 test.describe('the vehicle paths in the 3D view of an area', () => {
-  test('draws the paths lying in the area as flat ribbons, in the colour of their condition, marking legacy paths and an unused network as on the map, with their key in the legend; a pressed path lights up white and shows in the Info panel, a vehicle that stood in the area is drawn there and pressing it selects it in the Vehicles tab, and a pressed truck station with whether vehicles refuel there', async ({
+  test('draws the paths lying in the area as flat ribbons, in the colour of their condition, marking legacy paths and an unused network as on the map, with their key in the legend; a pressed path lights up white and shows in the Info panel with the vehicles whose route drives over it, a name pressed there selects its vehicle in the Vehicles tab, a vehicle that stood in the area is drawn there and pressing it selects it in the Vehicles tab, and a pressed truck station with whether vehicles refuel there', async ({
     page,
   }) => {
     await page.route(`**/api/v1/world/snapshots/${trucks}/map`, (route) =>
@@ -91,9 +93,9 @@ test.describe('the vehicle paths in the 3D view of an area', () => {
     }
     expect((await lit(page, litLegacyPath, masks(page))).count).toBeGreaterThan(30);
     expect((await lit(page, litUnusedPath, masks(page))).count).toBeGreaterThan(30);
-    const { inside } = await lit(page, litPath, masks(page), 1);
-    expect(inside).not.toBeNull();
-    await page.locator('.stage canvas').click({ position: inside! });
+    const { inside: onThePath } = await lit(page, litPath, masks(page), 1);
+    expect(onThePath).not.toBeNull();
+    await page.locator('.stage canvas').click({ position: onThePath! });
     const info = page.getByRole('region', { name: 'Vehicle path' });
     await expect(info).toBeVisible();
     await expect(info).toContainText('Vehicles that can drive it: ');
@@ -139,12 +141,31 @@ test.describe('the vehicle paths in the 3D view of an area', () => {
     await page.goto(areaWhereTwoTrucksStoodStuck);
     await whole(page);
     const itsRow = tab.locator('button.vehicle', { hasText: 'B1 WRONG LOOP 2' });
-    const onTheTruck = async () => {
-      await expect
-        .poll(async () => (await lit(page, litTruck, masks(page), 1)).inside)
-        .not.toBeNull();
-      return (await lit(page, litTruck, masks(page), 1)).inside!;
+    const inside = async (colour: number[], reach: number) => {
+      const find = async () => (await lit(page, colour, masks(page), reach)).inside;
+      await expect.poll(find).not.toBeNull();
+      return (await find())!;
     };
+    const onTheTruck = () => inside(litTruck, 1);
+    await page.locator('.stage canvas').click({ position: await inside(litCrossing, 4) });
+    const names = info.getByRole('list', { name: 'Vehicles whose route drives here' });
+    await expect(names.locator('.name').first()).toBeVisible();
+    await expect(info).toContainText(/Average length: \d+\.\d m/);
+    const last = names.getByRole('button').last();
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport({ ratio: 0.99 });
+    await evidence(page, 'vehicles-of-a-path-in-3d', page.locator('.stage'), last);
+    await last.click({ trial: true });
+    await page.getByRole('button', { name: 'Collapse the sidebar' }).click({ trial: true });
+    const nameInTheCard = await last.locator('.name').innerText();
+    await last.click();
+    const selectedRow = tab.locator('button.vehicle[aria-expanded="true"]');
+    await expect(selectedRow.locator('.name')).toHaveText(nameInTheCard);
+    await expect(selectedRow).toBeInViewport();
+    await expect(chosen.getByRole('heading', { level: 3 })).toContainText(nameInTheCard);
+
+    await page.goto(areaWhereTwoTrucksStoodStuck);
+    await whole(page);
     const itsPlace = await onTheTruck();
     await evidence(page, 'vehicles-in-3d', page.locator('.stage'));
     if (!(await touch(page))) {
