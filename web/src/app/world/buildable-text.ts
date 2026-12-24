@@ -4,7 +4,14 @@ import { MachineFinding } from '../api/models/machine-finding';
 import { MapConveyor } from '../api/models/map-conveyor';
 import { MapTruckStation } from '../api/models/map-truck-station';
 import { percent, perMinute } from '../shared/display';
-import { MachineOwner, TracedFactory, machineOwners } from './area/factory-outlines';
+import {
+  MachineOwner,
+  OutlinedFactory,
+  TracedFactory,
+  factoriesOf,
+  machineOwners,
+} from './area/factory-outlines';
+import { LimitFacts, LimitParts, limitParts } from './limit-text';
 import {
   Contents,
   describePipeFlow,
@@ -36,8 +43,27 @@ export interface InTheModel {
   text: string;
 }
 
+export interface BuildableNames {
+  item(id: string): string;
+  recipe(id: string): string;
+}
+
+export interface BuildingPiece {
+  id: string;
+  kind: 'machine' | 'provider' | 'logistics' | 'consumer';
+  recipe?: string | null;
+  inputContents?: Contents | null;
+  outputContents?: Contents | null;
+  contents?: Contents | null;
+}
+
+export interface Held {
+  label: 'Holds' | 'Waiting to leave';
+  contents: Contents;
+}
+
 export interface ConveyorText {
-  bottleneck: string | null;
+  bottleneck: { title: 'Bottleneck'; carries: string } | null;
   looseEnds: string | null;
   contents: { label: 'In it (m³)' | 'On it'; contents: Contents } | null;
   inTheModel: InTheModel | null;
@@ -46,22 +72,25 @@ export interface ConveyorText {
 
 export interface BuildingText {
   finding: MachineFinding | GeneratorFinding | undefined;
+  recipe: string | null;
   status: string | null;
+  why: LimitParts | null;
   burns: string | null;
+  holds: Held[];
   station: string[];
   inTheModel: InTheModel | null;
   owner: MachineOwner | undefined;
+  factories: OutlinedFactory[];
+  oneFactoryAtMost: string | null;
 }
 
 export interface BuildableText {
-  building(id: string): BuildingText;
+  building(building: BuildingPiece): BuildingText;
   conveyor(conveyor: ConveyorPiece): ConveyorText;
 }
 
-export function buildableText(
-  facts: BuildableFacts,
-  itemName: (item: string) => string,
-): BuildableText {
+export function buildableText(facts: BuildableFacts, names: BuildableNames): BuildableText {
+  const itemName = (item: string) => names.item(item);
   const bottlenecks = byId(facts.analysis?.bottlenecks ?? []);
   const pipeFlows = byId(facts.analysis?.pipeFlows ?? []);
   const findings = byId<MachineFinding | GeneratorFinding>([
@@ -72,15 +101,31 @@ export function buildableText(
   const truckStations = byId(facts.truckStations);
   const owners = machineOwners(facts.factories);
   return {
-    building: (id) => {
+    building: (building) => {
+      const { id } = building;
       const finding = findings.get(id);
       const refuelling = refuelled.get(id);
       const refuels = refuelling ? describeRefuelling(refuelling, itemName) : undefined;
       const station = truckStations.get(id);
+      const owner = owners.get(id);
+      const factories = owner ? factoriesOf(owner) : [];
       return {
         finding,
-        status: finding ? `${statusLabels[finding.limit]} · ${percent(finding.utilisation)}` : null,
+        recipe: building.recipe ? names.recipe(building.recipe) : null,
+        status: finding
+          ? `${statusLabels[finding.limit]} · ${percent(finding.utilisation)}`
+          : building.kind === 'machine'
+            ? statusLabels.unknown
+            : null,
+        why: finding ? why(finding) : null,
         burns: finding && 'fuel' in finding ? finding.fuel : null,
+        holds: [
+          ...held('Holds', building.inputContents),
+          ...held('Waiting to leave', building.outputContents),
+          ...held('Holds', building.contents),
+        ],
+        factories,
+        oneFactoryAtMost: factories.length > 1 ? 'a machine belongs to one factory at most' : null,
         station: station
           ? [
               ...(station.name ? [station.name] : []),
@@ -88,7 +133,7 @@ export function buildableText(
             ]
           : [],
         inTheModel: station ? null : inTheModelSays(refuels),
-        owner: owners.get(id),
+        owner,
       };
     },
     conveyor: (conveyor) => {
@@ -96,7 +141,10 @@ export function buildableText(
       const flow = pipeFlows.get(conveyor.id);
       return {
         bottleneck: bottleneck
-          ? `carries ${perMinute(bottleneck.flow)} of ${perMinute(bottleneck.capacity)}, ${perMinute(bottleneck.offeredMore)} more offered`
+          ? {
+              title: 'Bottleneck',
+              carries: `carries ${perMinute(bottleneck.flow)} of ${perMinute(bottleneck.capacity)}, ${perMinute(bottleneck.offeredMore)} more offered`,
+            }
           : null,
         looseEnds:
           conveyor.looseEnds > 0
@@ -113,6 +161,15 @@ export function buildableText(
       };
     },
   };
+}
+
+function why(finding: LimitFacts): LimitParts | null {
+  const parts = limitParts(finding);
+  return parts.before || parts.items.length > 0 ? parts : null;
+}
+
+function held(label: Held['label'], contents: Contents | null | undefined): Held[] {
+  return contents ? [{ label, contents }] : [];
 }
 
 function inTheModelSays(text: string | undefined): InTheModel | null {
