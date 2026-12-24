@@ -24,7 +24,7 @@ import { pickedPathColour } from '../route-colours';
 import { disposeGeometry } from '../stage/stage';
 import { Area, curveInArea, inArea, inCentimetres, middleOf, toScene } from './area-model';
 import { LayerMaterials } from './layer-materials';
-import { LitInTheScene, SceneLayer } from './layers-in-the-scene';
+import { LitInTheScene, NamedPieces, PressableLayer, SceneLayer } from './layers-in-the-scene';
 import { litRibbon } from './lit-meshes';
 import { litRiskInTheScene } from './lit-risk-in-the-scene';
 import { mergedPieceHit, mergedPieces } from './merged-pieces';
@@ -33,14 +33,18 @@ import { curvePoints, dashedRibbon, inLane, ribbon } from './ribbon';
 import { DrawnRoute, RouteDrawing } from './route-drawing';
 import { VehicleBoxes } from './vehicle-boxes';
 
+export interface PressedVehiclePath {
+  kind: 'vehicle path';
+  path: PressedPath;
+}
+
 export interface VehiclesInTheScene {
   readonly key: Signal<readonly PathKey[]>;
-  readonly picked: Signal<PressedPath | null>;
   readonly offersTab: Signal<boolean>;
   readonly choice: VehicleChoice;
   readonly offersDesignTab: Signal<boolean>;
   readonly design: PathDesignChoice;
-  readonly layer: SceneLayer;
+  readonly layer: PressableLayer<never, PressedVehiclePath>;
   readonly riskLayer: SceneLayer<ShownRisk>;
   select(vehicle: string): void;
   bounds(): THREE.Box3;
@@ -156,12 +160,6 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
 
   return {
     key: computed(() => pathLooks(inView()).keys),
-    picked: computed(() => {
-      const path = pickedPath();
-      if (!path) return null;
-      const facts = vehiclePathFacts(path);
-      return view.factoryView() ? { facts } : { facts, vehicles: choice.vehiclesOver(path.id) };
-    }),
     offersTab: computed(() => {
       const listing = choice.listing();
       const listsVehicles = listing.state === 'ready' && listing.vehicles.length > 0;
@@ -189,6 +187,23 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
     layer: {
       drawing: [drawing, routeDrawing, boxes],
       pieces: {
+        names: computed((): readonly NamedPieces[] => [
+          { inTheHint: ['vehicle path'], inTheInfo: 'a vehicle path', toSee: 'what it is' },
+          ...(view.factoryView()
+            ? []
+            : [{ inTheHint: ['vehicle'], inTheInfo: 'a vehicle', toSee: 'its route' }]),
+        ]),
+        pressed: computed((): PressedVehiclePath | null => {
+          const path = pickedPath();
+          if (!path) return null;
+          const facts = vehiclePathFacts(path);
+          return {
+            kind: 'vehicle path',
+            path: view.factoryView()
+              ? { facts }
+              : { facts, vehicles: choice.vehiclesOver(path.id) },
+          };
+        }),
         pressable: () => [...drawing.pressable(), ...boxes.pressable()],
         pickAt: (hit) => {
           const vehicle = vehicleAt(hit);
