@@ -29,7 +29,6 @@ import { getArrangements } from '../../api/fn/world/get-arrangements';
 import { getSnapshot } from '../../api/fn/world/get-snapshot';
 import { getWorldMap } from '../../api/fn/world/get-world-map';
 import { traceFactories } from '../../api/fn/world/trace-factories';
-import { BottleneckFinding } from '../../api/models/bottleneck-finding';
 import { FootprintDocument } from '../../api/models/footprint-document';
 import { MapConveyor } from '../../api/models/map-conveyor';
 import { PositionDocument } from '../../api/models/position-document';
@@ -47,7 +46,6 @@ import { railsOnTheMap } from '../rails/rails-on-the-map';
 import { trackKeyColours } from '../rails/track-looks';
 import { pathDesign } from '../vehicles/path-design';
 import { VehiclesTabKey } from '../vehicles/vehicle-choice';
-import { truckStationLines } from '../vehicles/vehicle-path-facts';
 import { vehiclesOnTheMap } from '../vehicles/vehicles-on-the-map';
 import { VehiclesTab } from '../vehicles/vehicles-tab';
 import { railDesign } from '../rails/rail-design';
@@ -56,12 +54,13 @@ import { ChosenRisk } from '../risks/chosen-risk';
 import { TrainsTab } from '../rails/trains-tab';
 import { nodeKey, nodeKinds, Purities, shownNodes } from './node-filter';
 import { CatalogNames } from '../../shared/catalog-names';
-import { perMinute, percent, positionInMetres } from '../../shared/display';
+import { perMinute, positionInMetres } from '../../shared/display';
 import { problemMessage, whenAnalysed } from '../../shared/problem';
 import { runSummary } from '../arrangement/run-settings';
 import { AreaDrag, AreaSelection, ctrlOrCommand } from './area-selection';
 import { Area } from '../area/area-model';
-import { OutlinedFactory, factoryColour, machineOwners } from '../area/factory-outlines';
+import { OutlinedFactory, factoryColour } from '../area/factory-outlines';
+import { BuildingText, ConveyorText, buildableText } from '../buildable-text';
 import { linkTo } from '../area/see-in-3d';
 import {
   MachineStatus,
@@ -69,10 +68,6 @@ import {
   conveyorColours,
   describeContents,
   dragColours,
-  describeRefuelling,
-  refuellingFindings,
-  RefuellingFinding,
-  describePipeFlow,
   headLiftLook,
   escapeHtml,
   locate,
@@ -83,7 +78,6 @@ import {
   nodeTakers,
   mapExtent,
   mapArtTiles,
-  machineStatuses,
   placesInTheWorld,
   purityColours,
   sampleCurve,
@@ -221,37 +215,17 @@ export class MapPage {
   });
   private readonly choosesAnArea = () => !!this.drawing() || this.selection.selecting();
 
-  private readonly statuses = computed(() => machineStatuses(loaded(this.analysis)?.machines));
-  private readonly generatorFindings = computed(
-    () =>
-      new Map(
-        (loaded(this.analysis)?.generators ?? []).map((generator) => [generator.id, generator]),
-      ),
-  );
-  private readonly utilisations = computed(
-    () =>
-      new Map(
-        (loaded(this.analysis)?.machines ?? []).map((machine) => [machine.id, machine.utilisation]),
-      ),
-  );
-  private readonly machineFindings = computed(
-    () => new Map((loaded(this.analysis)?.machines ?? []).map((machine) => [machine.id, machine])),
-  );
-  private readonly truckStations = computed(
-    () =>
-      new Map((loaded(this.world)?.truckStations ?? []).map((station) => [station.id, station])),
-  );
-  private readonly refuelled = computed(() => refuellingFindings(loaded(this.analysis)));
-  private readonly pipeFlows = computed(
-    () => new Map((loaded(this.analysis)?.pipeFlows ?? []).map((flow) => [flow.id, flow])),
+  private readonly says = computed(() =>
+    buildableText(
+      {
+        analysis: loaded(this.analysis),
+        truckStations: loaded(this.world)?.truckStations ?? [],
+        factories: loaded(this.factories) ?? [],
+      },
+      (item) => this.names.item(item),
+    ),
   );
   protected readonly headLiftColour = conveyorColours.headLift;
-  private readonly bottlenecks = computed(
-    () =>
-      new Map(
-        (loaded(this.analysis)?.bottlenecks ?? []).map((bottleneck) => [bottleneck.id, bottleneck]),
-      ),
-  );
   private readonly footprints = computed(
     () =>
       new Map(
@@ -270,7 +244,6 @@ export class MapPage {
   private readonly highlighted = computed(
     () => buildingsShown(loaded(this.analysis), this.shownStatus()) ?? this.factoryMachines(),
   );
-  private readonly owners = computed(() => machineOwners(loaded(this.factories) ?? []));
   protected readonly factoryOptions = computed(() => {
     const factories = loaded(this.factories) ?? [];
     return factories
@@ -470,20 +443,17 @@ export class MapPage {
 
   private drawMachines(): void {
     const machines = loaded(this.world)?.machines ?? [];
-    const statuses = this.statuses();
-    const utilisations = this.utilisations();
-    const findings = this.machineFindings();
+    const says = this.says();
     const highlighted = this.highlighted();
-    const owners = this.owners();
     if (!this.map) return;
 
     this.machineLayer.clearLayers();
     for (const machine of machines) {
-      const status: MachineStatus = statuses.get(machine.id) ?? 'unknown';
+      const it = says.building(machine.id);
+      const { finding } = it;
+      const status: MachineStatus = finding?.limit ?? 'unknown';
       const inFactory = highlighted?.has(machine.id) ?? false;
-      const owner = owners.get(machine.id)?.owner;
-      const utilisation = utilisations.get(machine.id);
-      const finding = findings.get(machine.id);
+      const owner = it.owner?.owner;
       const explains = !owner && finding !== undefined && this.explainer.explainable(finding);
       const style = buildingStyle(
         statusColours[status],
@@ -493,7 +463,7 @@ export class MapPage {
       const shape = this.shape(machine.position, machine.yaw, machine.className, style)
         .bindTooltip(
           `${this.icon(machine.className)}<b>${this.names.building(machine.className)}</b> · ${this.names.recipe(machine.recipe)}<br>` +
-            `${statusLabels[status]}${utilisation !== undefined ? ` · ${percent(utilisation)}` : ''}<br>` +
+            `${it.status ?? statusLabels.unknown}<br>` +
             (finding ? this.limitLine(finding) : '') +
             (machine.inputContents ? `In: ${this.contents(machine.inputContents)}<br>` : '') +
             (machine.outputContents ? `Out: ${this.contents(machine.outputContents)}<br>` : '') +
@@ -535,13 +505,13 @@ export class MapPage {
 
   private drawConveyors(): void {
     const conveyors = loaded(this.world)?.conveyors ?? [];
-    const bottlenecks = this.bottlenecks();
-    const flows = this.pipeFlows();
+    const says = this.says();
     if (!this.map) return;
 
     this.conveyorLayer.clearLayers();
     for (const conveyor of conveyors) {
-      const bottleneck = bottlenecks.get(conveyor.id);
+      const it = says.conveyor(conveyor);
+      const bottleneck = it.bottleneck;
       const headLift = conveyor.headLift ? headLiftLook(conveyor.headLift) : null;
       const short = headLift?.shortOfHeadLift === true;
       const colour = bottleneck
@@ -552,40 +522,29 @@ export class MapPage {
         weight: bottleneck ? 4 : short ? 3.5 : conveyor.kind === 'pipe' ? 2.5 : 1.5,
         opacity: bottleneck || short ? 1 : 0.6,
       });
-      const carries = this.contents(conveyor.contents);
-      const modelFlow = flows.get(conveyor.id);
       line.bindTooltip(
         (bottleneck
           ? `<b>Bottleneck</b> · ${this.icon(conveyor.className)}${this.names.building(conveyor.className)}<br>` +
-            `carries ${perMinute(bottleneck.flow)} of ${perMinute(bottleneck.capacity)}, ${perMinute(bottleneck.offeredMore)} more offered`
+            bottleneck
           : `${this.icon(conveyor.className)}<b>${this.names.building(conveyor.className)}</b>`) +
-          (carries ? `<br>${conveyor.kind === 'pipe' ? 'In it (m³)' : 'On it'}: ${carries}` : '') +
-          (modelFlow
-            ? `<br>In the model: ${describePipeFlow(modelFlow, (item) => this.names.item(item))}`
-            : '') +
-          (headLift ? `<br>${headLift.sentence}` : ''),
+          (it.contents ? `<br>${it.contents.label}: ${this.contents(it.contents.contents)}` : '') +
+          (it.inTheModel ? `<br>${it.inTheModel.label}: ${it.inTheModel.text}` : '') +
+          (it.headLift ? `<br>${it.headLift}` : ''),
       );
-      const trouble = this.troublePopup(conveyor, bottleneck);
+      const trouble = this.troublePopup(conveyor, it);
       if (trouble) line.bindPopup(trouble).on('popupopen', () => line.closeTooltip());
       line.addTo(this.conveyorLayer);
       this.shapes.set(conveyor.id, line);
     }
   }
 
-  private troublePopup(conveyor: MapConveyor, bottleneck?: BottleneckFinding): HTMLElement | null {
-    if (!bottleneck && conveyor.looseEnds === 0) return null;
+  private troublePopup(conveyor: MapConveyor, says: ConveyorText): HTMLElement | null {
+    if (!says.bottleneck && !says.looseEnds) return null;
     const popup = document.createElement('div');
     popup.innerHTML = [
       `${this.icon(conveyor.className)}<b>${this.names.building(conveyor.className)}</b>`,
-      ...(bottleneck
-        ? [
-            `<b>Bottleneck</b>: carries ${perMinute(bottleneck.flow)} of ${perMinute(bottleneck.capacity)}, ` +
-              `${perMinute(bottleneck.offeredMore)} more offered`,
-          ]
-        : []),
-      ...(conveyor.looseEnds > 0
-        ? [`<b>${conveyor.looseEnds === 1 ? 'One end' : 'Both ends'} connected to nothing</b>`]
-        : []),
+      ...(says.bottleneck ? [`<b>Bottleneck</b>: ${says.bottleneck}`] : []),
+      ...(says.looseEnds ? [`<b>${says.looseEnds}</b>`] : []),
     ].join('<br>');
     const snapshot = this.id();
     const link = snapshot && linkTo({ snapshot, conveyor });
@@ -607,7 +566,7 @@ export class MapPage {
 
   private drawProviders(): void {
     const providers = loaded(this.world)?.providers ?? [];
-    const refuelled = this.refuelled();
+    const says = this.says();
     const platformTooltipsOnTheRailLayer = this.rails.showsPlatforms();
     if (!this.map) return;
 
@@ -633,7 +592,7 @@ export class MapPage {
               : '') +
             (provider.purity ? ` · ${provider.purity}` : '') +
             '<br>' +
-            this.stationLines(provider.id, refuelled.get(provider.id)) +
+            this.stationLines(says.building(provider.id)) +
             positionInMetres(provider.position),
         );
       this.shapes.set(provider.id, shape);
@@ -642,13 +601,11 @@ export class MapPage {
 
   private drawLogisticsAndConsumers(): void {
     const world = loaded(this.world);
-    const generators = this.generatorFindings();
-    const refuelled = this.refuelled();
+    const says = this.says();
     const platformTooltipsOnTheRailLayer = this.rails.showsPlatforms();
     if (!this.map) return;
 
     this.otherLayer.clearLayers();
-    const owners = this.owners();
     const highlighted = this.highlighted();
     const consumerColour = '#ab47bc';
     const style = (consumer: boolean): L.PathOptions => ({
@@ -662,9 +619,10 @@ export class MapPage {
       [world?.consumers ?? [], true],
     ] as const) {
       for (const building of buildings) {
-        const generator = consumer ? generators.get(building.id) : undefined;
+        const it = says.building(building.id);
+        const generator = consumer && it.burns !== null ? it.finding : undefined;
         const colour = generator ? statusColours[generator.limit] : undefined;
-        const owner = owners.get(building.id)?.owner;
+        const owner = it.owner?.owner;
         const shape = this.shape(
           building.position,
           building.yaw,
@@ -681,11 +639,11 @@ export class MapPage {
         if (!(platformTooltipsOnTheRailLayer && trainPlatform(building.className)))
           shape.bindTooltip(
             `${this.icon(building.className)}<b>${this.names.building(building.className)}</b><br>` +
-              (generator
-                ? `Burns ${this.icon(generator.fuel)}${this.names.item(generator.fuel)} · ${statusLabels[generator.limit]} · ${percent(generator.utilisation)}<br>` +
+              (generator && it.burns
+                ? `Burns ${this.icon(it.burns)}${this.names.item(it.burns)} · ${it.status}<br>` +
                   this.limitLine(generator)
                 : '') +
-              this.stationLines(building.id, refuelled.get(building.id)) +
+              this.stationLines(it) +
               (building.contents ? `Holds: ${this.contents(building.contents)}<br>` : '') +
               this.factoryLine(owner) +
               positionInMetres(building.position),
@@ -697,22 +655,10 @@ export class MapPage {
     }
   }
 
-  private stationLines(id: string, port: RefuellingFinding | undefined): string {
-    const station = this.truckStations().get(id);
-    if (!station) return this.refuellingLine(port);
-    const itemName = (item: string) => this.names.item(item);
-    return [
-      ...(station.name ? [station.name] : []),
-      ...truckStationLines(station, itemName, port && describeRefuelling(port, itemName)),
-    ]
+  private stationLines({ station, inTheModel }: BuildingText): string {
+    return [...station, ...(inTheModel ? [inTheModel.text] : [])]
       .map((line) => `${escapeHtml(line)}<br>`)
       .join('');
-  }
-
-  private refuellingLine(port: RefuellingFinding | undefined): string {
-    return port
-      ? `${escapeHtml(describeRefuelling(port, (item) => this.names.item(item)))}<br>`
-      : '';
   }
 
   private factoryLine(owner: OutlinedFactory | undefined): string {
