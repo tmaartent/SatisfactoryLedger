@@ -18,6 +18,7 @@ import {
   VehicleListing,
   vehicleListing,
 } from './vehicle-listing';
+import { WhereItStood } from './vehicle-path-facts';
 import { VehicleRiskFacts } from './vehicle-risk-facts';
 import { routesOf, VehicleRoute } from './vehicle-route';
 
@@ -91,9 +92,10 @@ export function vehicleChoice(of: VehicleChoiceOf): VehicleChoice {
     },
     { equal: sameContent },
   );
-  const stoodInTheArea = (vehicle: string) => {
+  const whereItStood = (vehicle: string): WhereItStood => {
     const stood = of.shapes()?.vehicles.find(({ id }) => id === vehicle);
-    return area && stood ? area.holds(stood.place) : null;
+    if (!area || !stood) return 'notTold';
+    return area.holds(stood.place) ? 'inTheArea' : 'outsideTheArea';
   };
   const details = computed(() => {
     const one = chosenOne();
@@ -103,7 +105,7 @@ export function vehicleChoice(of: VehicleChoiceOf): VehicleChoice {
         ...one,
         stations: of.shapes()?.truckStations ?? [],
         itemName: of.itemName,
-        stoodInTheArea: stoodInTheArea(one.vehicle.id),
+        stood: whereItStood(one.vehicle.id),
       })
     );
   });

@@ -10,7 +10,8 @@ import {
   PathDesignTabKey,
 } from '../vehicles/path-design-choice';
 import { PathKey, PathLook, pathLooks, PathLooks } from '../vehicles/path-looks';
-import { savedVehicleText, vehiclePathFacts } from '../vehicles/vehicle-path-facts';
+import { savedVehicleText } from '../vehicles/vehicle-listing';
+import { vehiclePathFacts } from '../vehicles/vehicle-path-facts';
 import { PressedPath } from '../vehicles/vehicle-path-info';
 import {
   VehicleChoice,

@@ -4,7 +4,7 @@ import { VehicleResponse } from '../../api/models/vehicle-response';
 import { VehiclesResponse } from '../../api/models/vehicles-response';
 import { ListedVehicle } from './vehicle-listing';
 import { stopNames } from './stop-name';
-import { fuelHandedOut, savedPlaceText } from './vehicle-path-facts';
+import { fuelHandedOut, savedPlaceTexts, WhereItStood } from './vehicle-path-facts';
 import { VehicleRiskFacts, vehicleRiskFacts } from './vehicle-risk-facts';
 
 export interface VehicleDetails {
@@ -39,11 +39,11 @@ export interface VehicleDetailsOf {
   fleet: VehiclesResponse;
   stations: readonly MapTruckStation[];
   itemName: (item: string) => string;
-  stoodInTheArea: boolean | null;
+  stood: WhereItStood;
 }
 
 export function vehicleDetails(of: VehicleDetailsOf): VehicleDetails {
-  const { vehicle, listed, fleet, stations, itemName, stoodInTheArea } = of;
+  const { vehicle, listed, fleet, stations, itemName, stood } = of;
   const byId = new Map(stations.map((station) => [station.id, station]));
   const stationName = stopNames(stations);
   const stops = vehicle.stops.map((stop) => stationName(stop.station));
@@ -52,7 +52,7 @@ export function vehicleDetails(of: VehicleDetailsOf): VehicleDetails {
     name: listed.name,
     kind: listed.kind,
     error: listed.error,
-    savedPlace: stoodInTheArea === null ? null : savedPlaceText(stoodInTheArea),
+    savedPlace: savedPlaceTexts[stood],
     stops,
     unpredictable: vehicle.legs.flatMap((leg, index) =>
       leg.problem

@@ -3,28 +3,27 @@ import * as L from 'leaflet';
 import { MapTruckStation } from '../../api/models/map-truck-station';
 import { escapeHtml, fromMetres } from '../map/map-model';
 import { tooltipOf } from '../marks-on-the-map';
-import { VehicleAtItsSavedPlace } from './vehicle-listing';
-import { savedVehicleText } from './vehicle-path-facts';
+import { savedVehicleText, VehicleAtItsSavedPlace } from './vehicle-listing';
 import { TruckStationsFromZoom } from './vehicle-path-layer';
 
 const VehiclePane = 'vehicles';
 const AboveTheTruckStations = '202';
 const AboveTheOtherVehicles = 10_000;
-const DockedWithinMetres = 3;
+const AtAStationWithinMetres = 3;
 const AboveAMarker: L.PointTuple = [0, -16];
 const AboveAMarkerAside: L.PointTuple = [-20, -16];
 
-export type VehicleOnTheMap = VehicleAtItsSavedPlace & { readonly docked: boolean };
+export type VehicleOnTheMap = VehicleAtItsSavedPlace & { readonly atAStation: boolean };
 
-export function dockedOrNot(
+export function atAStationOrNot(
   vehicles: readonly VehicleAtItsSavedPlace[],
   stations: readonly MapTruckStation[],
 ): VehicleOnTheMap[] {
   return vehicles.map((vehicle) => ({
     ...vehicle,
-    docked: stations.some(
+    atAStation: stations.some(
       ({ place }) =>
-        Math.hypot(place.x - vehicle.place.x, place.y - vehicle.place.y) <= DockedWithinMetres,
+        Math.hypot(place.x - vehicle.place.x, place.y - vehicle.place.y) <= AtAStationWithinMetres,
     ),
   }));
 }
@@ -69,7 +68,7 @@ export class VehicleMarkers {
         .on('click', () => this.clicked(vehicle.id))
         .addTo(this.markers);
       this.byVehicle.set(vehicle.id, marker);
-      if (vehicle.docked) this.atTheStations.add(marker);
+      if (vehicle.atAStation) this.atTheStations.add(marker);
     }
     this.moveAsideOfTheStations();
     this.standOut(this.chosen);

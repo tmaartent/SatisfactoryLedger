@@ -6,7 +6,7 @@ import { PathLooks, pathLooks } from './path-looks';
 import { FitVisible } from '../route-on-the-map';
 import { PathDesignChoice, pathDesignChoice, PathDesignTabKey } from './path-design-choice';
 import { VehicleChoice, vehicleChoice, VehicleShapes, VehiclesTabKey } from './vehicle-choice';
-import { dockedOrNot, VehicleMarkers } from './vehicle-markers';
+import { atAStationOrNot, VehicleMarkers } from './vehicle-markers';
 import { vehiclePathFacts } from './vehicle-path-facts';
 import { ClickedPath, VehiclePathLayer } from './vehicle-path-layer';
 import { PathInThePopup, VehiclePathPopup } from './vehicle-path-popup';
@@ -82,7 +82,7 @@ export function vehiclesOnTheMap(
     { equal: sameContent },
   );
   const markers = new VehicleMarkers(select);
-  const standing = computed(() => (shown() ? dockedOrNot(choice.standing(), stations()) : []), {
+  const standing = computed(() => (shown() ? atAStationOrNot(choice.standing(), stations()) : []), {
     equal: sameContent,
   });
   const drawVehicles = () => markers.draw(standing());
