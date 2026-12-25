@@ -115,13 +115,14 @@ async function onAMap(answer: DronesResponse = aFleet) {
 
 const everyMark = '.leaflet-flight-lines-pane :is(path, .flight-line-arrow)';
 
-const thinAndWhite = ['#ffffff', '1.5', '0.85', null];
+const [ofNorthsDrone, ofSouthsDrone] = ['#26c6da', '#ffca28'];
+const unchosen = [ofNorthsDrone, ofSouthsDrone].map((colour) => [colour, '2.5', '0.85', null]);
 
 describe('dronesOnTheMap', () => {
-  it('draws a thin, solid, white line with an arrow per flight, and none for a port without one', async () => {
+  it('draws a solid line with an arrow per flight, in the colour of its drone, and none for a port without one', async () => {
     const { drones, drawn, look } = await onAMap();
 
-    expect(look('path.flight-line')).toEqual([thinAndWhite, thinAndWhite]);
+    expect(look('path.flight-line')).toEqual(unchosen);
     expect(drawn('.flight-line-arrow')).toHaveLength(2);
     expect(drones.offersToggle()).toBe(true);
   });
@@ -148,15 +149,15 @@ describe('dronesOnTheMap', () => {
     expect(drawn('path.flight-line')).toHaveLength(2);
   });
 
-  it('makes the chosen line thick and yellow, on top and in view, and puts the others at half strength', async () => {
+  it('makes the chosen line thick in its own colour, on top and in view, and puts the others at half strength', async () => {
     const { drones, look, highlight } = await onAMap();
 
     drones.choice.chosen.set(ofNorth);
     TestBed.tick();
 
     expect(look('path.flight-line')).toEqual([
-      ['#ffffff', '1.5', '0.5', null],
-      ['#ffeb3b', '5', '1', null],
+      [ofSouthsDrone, '2.5', '0.5', null],
+      [ofNorthsDrone, '5', '1', null],
     ]);
     const { bounds } = highlight.mock.calls[0][0];
     expect(
@@ -170,7 +171,7 @@ describe('dronesOnTheMap', () => {
     drones.choice.chosen.set(null);
     TestBed.tick();
 
-    expect(look('path.flight-line')).toEqual([thinAndWhite, thinAndWhite]);
+    expect(look('path.flight-line')).toEqual(unchosen);
     expect(highlight).toHaveBeenCalledOnce();
   });
 
@@ -210,7 +211,6 @@ describe('dronesOnTheMap', () => {
   });
 
   describe('BR-A31: the drone risks', () => {
-    const [ofTheRisk, inItsColour] = ['#18ffff', ['#18ffff', '2.5', '0.85', null]];
     const pick = (choice: DroneChoice, row: number) => {
       const listing = choice.listing();
       if (listing.state !== 'ready') throw new Error(listing.state);
@@ -218,15 +218,15 @@ describe('dronesOnTheMap', () => {
       TestBed.tick();
     };
 
-    it("draws a line in the colour of its drone's first risk, somewhat thicker, and keeps the colour when it is chosen", async () => {
+    it("draws the line of a drone with a risk in the drone's own colour, chosen or not", async () => {
       const { drones, look, drawn } = await onAMap(withRisks);
-      expect(look('path.flight-line')).toEqual([inItsColour, thinAndWhite]);
+      expect(look('path.flight-line')).toEqual(unchosen);
       expect(drawn('.port-without-a-flight')).toHaveLength(0);
 
       drones.choice.chosen.set(ofNorth);
       TestBed.tick();
 
-      expect(look('path.flight-line.chosen')).toEqual([[ofTheRisk, '5', '1', null]]);
+      expect(look('path.flight-line.chosen')).toEqual([[ofNorthsDrone, '5', '1', null]]);
     });
 
     it('moves to the line again when a risk of the chosen drone is chosen, and stays when it is let go', async () => {
@@ -244,14 +244,14 @@ describe('dronesOnTheMap', () => {
       expect(highlight).toHaveBeenCalledTimes(2);
     });
 
-    it('marks a chosen port without a flight with a ring in the colour of its risk, moves to it for its risk too, and takes the ring away with the lines', async () => {
+    it('marks a chosen port without a flight with a ring in its own colour, moves to it for its risk too, and takes the ring away with the lines', async () => {
       const { drones, highlight, look, drawn } = await onAMap(withRisks);
 
       drones.choice.chosen.set(alone.id);
       TestBed.tick();
       pick(drones.choice, 1);
 
-      expect(look('.port-without-a-flight')).toEqual([['#ce93d8', '3', '1', null]]);
+      expect(look('.port-without-a-flight')).toEqual([['#f06292', '3', '1', null]]);
       expect(highlight.mock.calls.map(([{ bounds }]) => bounds.getCenter())).toEqual([
         { lat: -0, lng: 80 },
         { lat: -0, lng: 80 },

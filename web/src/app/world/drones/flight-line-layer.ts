@@ -2,7 +2,6 @@ import * as L from 'leaflet';
 
 import { turnedMark } from '../marks-on-the-map';
 import { TouchLines } from '../touch-lines';
-import { droneColour } from './drone-colours';
 import { ListedDrone, PortWithoutAFlight } from './drone-listing';
 
 const Pane = 'flight-lines';
@@ -10,7 +9,7 @@ const AboveTheRailsBelowTheTrains = '450';
 const TouchLook = { pane: Pane, weight: 14, className: 'flight-line-touch' };
 const ArrowOverItsLine = 0.1;
 const Opacities = { noneChosen: 0.85, chosen: 1, anotherChosen: 0.5 };
-const Weights = { withoutARisk: 1.5, withARisk: 2.5, chosen: 5 };
+const Weights = { notChosen: 2.5, chosen: 5 };
 const Ring = { radius: 13, weight: 3, fillOpacity: 0.15 };
 const Arrows = {
   thin: { size: 32, outline: 'M6.5 8 L1.5 5.5 L1.5 10.5 Z' },
@@ -47,7 +46,7 @@ export class FlightLineLayer {
   private drawRing(port: PortWithoutAFlight): void {
     L.circleMarker(port.at, {
       ...Ring,
-      color: droneColour(port, true),
+      color: port.colour,
       pane: Pane,
       renderer: this.renderer,
       interactive: false,
@@ -56,9 +55,8 @@ export class FlightLineLayer {
   }
 
   private drawLine(drone: ListedDrone, oneIsChosen: boolean, chosen = false): void {
-    const { line, risks } = drone;
-    const color = droneColour(drone, chosen);
-    const weight = Weights[chosen ? 'chosen' : risks.length > 0 ? 'withARisk' : 'withoutARisk'];
+    const { line, colour: color } = drone;
+    const weight = Weights[chosen ? 'chosen' : 'notChosen'];
     const opacity = Opacities[chosen ? 'chosen' : oneIsChosen ? 'anotherChosen' : 'noneChosen'];
     const arrow = chosen ? Arrows.coveringTheEndOfAThickLine : Arrows.thin;
     L.polyline(line.points, {

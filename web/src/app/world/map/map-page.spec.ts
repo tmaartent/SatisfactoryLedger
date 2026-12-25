@@ -759,7 +759,7 @@ describe('the world map of a snapshot', () => {
         .querySelector('path.flight-line-touch')
         ?.dispatchEvent(new MouseEvent(type, { bubbles: true }));
     await fixture.whenStable();
-    expect(names(tabs, '.drones button[aria-pressed="true"] .flight')).toEqual([
+    expect(names(tabs, '.drones button[aria-expanded="true"] .flight')).toEqual([
       'Copper Outpost → Iron Hub',
     ]);
 

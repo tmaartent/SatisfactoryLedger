@@ -1,22 +1,22 @@
 import { DronePortResponse } from '../../api/models/drone-port-response';
-import { DroneRiskKind } from '../../api/models/drone-risk-kind';
 import { DroneRiskOrder } from '../../api/models/drone-risk-order';
 import { DroneRiskResponse } from '../../api/models/drone-risk-response';
 import { DronesResponse } from '../../api/models/drones-response';
 import { QueueingResponse } from '../../api/models/queueing-response';
 import { fromMetres } from '../map/map-model';
 import { numberText } from '../risk-number';
+import { routeColours } from '../route-colours';
 import { DesignRiskDetails, Risk } from '../risks/design-listing';
 import { kindOf } from '../risks/risk-kind';
 import { FlightLine, flightLine, MapPoint } from './flight-line';
 
 export interface ListedDroneRisk extends Risk, DesignRiskDetails {
-  readonly kind: DroneRiskKind;
   readonly numbers: readonly string[];
 }
 
 interface DroneRow {
   readonly id: string;
+  readonly colour: string;
   readonly name: string;
   readonly risks: readonly ListedDroneRisk[];
   readonly wasQueueing: string | null;
@@ -60,6 +60,8 @@ export function droneListing(
 
   const risks = answer.risks.map((risk) => listedRisk(answer, risk));
   const risksAt = (indexes: readonly number[]) => indexes.map((index) => risks[index]);
+  const colours = routeColours([...answer.drones, ...answer.ports.map(({ port }) => port)]);
+  const colourOf = (id: string) => colours.get(id) ?? '';
   const drones = answer.drones.flatMap(({ id, home, pairedWith, queueing, riskIndexes }) =>
     pairedWith
       ? {
@@ -68,6 +70,7 @@ export function droneListing(
           row: {
             kind: 'flight',
             id,
+            colour: colourOf(id),
             name: `${portName(home)} → ${portName(pairedWith)}`,
             risks: risksAt(riskIndexes),
             wasQueueing: queueing && wasQueueing(queueing),
@@ -90,6 +93,7 @@ export function droneListing(
       row: {
         kind: 'portWithoutAFlight',
         id: port.id,
+        colour: colourOf(port.id),
         name: portName(port),
         risks: risksAt(riskIndexes),
         wasQueueing: queueingFactOfItsDrone(port),

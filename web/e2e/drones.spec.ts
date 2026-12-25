@@ -176,13 +176,10 @@ const itsRows = [
   'Quartz Ridge → Coal Valley',
 ];
 
-const [withoutPower, withoutPairing, withoutFuel, crowded, withoutCargo] = [
-  '#18ffff',
-  '#ce93d8',
-  '#ff9800',
-  '#ff5252',
-  '#ffca28',
-];
+const itsColours = ['#26c6da', '#ffca28', '#9ccc65', '#f06292', '#9575cd', '#26c6da'];
+const ofTheNamelessPort = '#f06292';
+
+const colourOf = (flight: string) => itsColours[itsFlights.indexOf(flight)];
 
 const backToIronHub = itsFlights.indexOf('Steel Yard → Iron Hub');
 
@@ -210,7 +207,7 @@ const risksOfTheChosenRow = (page: Page) =>
 const chosenRisk = (page: Page) =>
   dronesTab(page).getByRole('region', { name: 'Chosen drone risk' });
 
-const chosenRow = (page: Page) => dronesTab(page).locator('button.row[aria-pressed="true"]');
+const chosenRow = (page: Page) => dronesTab(page).locator('button.row[aria-expanded="true"]');
 
 const endsUnderTheSidebarOrAButton = (page: Page) =>
   lines(page, '.chosen').evaluate((line: SVGPathElement) =>
@@ -303,7 +300,7 @@ test.describe('The Drones tab', () => {
 });
 
 test.describe('The flight lines on the map', () => {
-  test('are drawn thin and white, or in the colour of their first risk, with their arrow, are chosen from the map and from their row, are lit by a risk, as a port without a flight is, are let go again, and hidden with their button', async ({
+  test('are drawn each in the colour of its drone, with their arrow, are chosen from the map and from their row, are lit by a risk, as a port without a flight is, are let go again, and hidden with their button', async ({
     page,
   }) => {
     await page.route(itsDrones, (route) => route.fulfill({ json: aFleet }));
@@ -312,18 +309,17 @@ test.describe('The flight lines on the map', () => {
     await expect(lines(page)).toHaveCount(itsFlights.length);
     await expect(arrows(page)).toHaveCount(itsFlights.length);
     await expect(toggle(page)).toHaveAttribute('aria-pressed', 'true');
-    await expect(lines(page, '[stroke="#ffffff"][stroke-width="1.5"]')).toHaveCount(1);
-    await expect(lines(page, `[stroke="${withoutPower}"][stroke-width="2.5"]`)).toHaveCount(2);
-    await expect(lines(page, `[stroke="${withoutFuel}"][stroke-width="2.5"]`)).toHaveCount(1);
-    await expect(lines(page, `[stroke="${crowded}"][stroke-width="2.5"]`)).toHaveCount(1);
-    await expect(lines(page, `[stroke="${withoutCargo}"][stroke-width="2.5"]`)).toHaveCount(1);
+    for (const [index, colour] of itsColours.entries()) {
+      await expect(lines(page).nth(index)).toHaveAttribute('stroke', colour);
+      await expect(lines(page).nth(index)).toHaveAttribute('stroke-width', '2.5');
+    }
     await mapStoppedMoving(page);
     await evidence(page, 'flight-lines', page.locator('.map'));
 
     await clickHalfwayAlong(page, lines(page).nth(backToIronHub));
     await expect(chosenRow(page).locator('.flight')).toHaveText(itsFlights[backToIronHub]);
     await expect(chosenRow(page)).toBeInViewport();
-    await expect(lines(page, '.chosen')).toHaveAttribute('stroke', withoutPower);
+    await expect(lines(page, '.chosen')).toHaveAttribute('stroke', itsColours[backToIronHub]);
     await expect(lines(page, '.chosen')).toHaveAttribute('stroke-width', '5');
     await expect(lines(page, ':not(.chosen)[stroke-opacity="0.5"]')).toHaveCount(
       itsFlights.length - 1,
@@ -340,7 +336,10 @@ test.describe('The flight lines on the map', () => {
     await expect(lines(page, '.chosen')).toHaveCount(1);
 
     await rowOf(page, 'Copper Outpost → Iron Hub').click();
-    await expect(lines(page, '.chosen')).toHaveAttribute('stroke', crowded);
+    await expect(lines(page, '.chosen')).toHaveAttribute(
+      'stroke',
+      colourOf('Copper Outpost → Iron Hub'),
+    );
     await risksOfTheChosenRow(page).click();
     await expect(chosenRisk(page)).toContainText('so they queue there');
     await expect(chosenRisk(page).getByText('3 drones')).toBeVisible();
@@ -350,7 +349,10 @@ test.describe('The flight lines on the map', () => {
     await evidence(page, 'drone-crowded-port', page.locator('.map'), dronesTab(page));
 
     await rowOf(page, 'Coal Valley → Copper Outpost').click();
-    await expect(lines(page, '.chosen')).toHaveAttribute('stroke', withoutFuel);
+    await expect(lines(page, '.chosen')).toHaveAttribute(
+      'stroke',
+      colourOf('Coal Valley → Copper Outpost'),
+    );
     await risksOfTheChosenRow(page).nth(0).click();
     await expect(chosenRisk(page)).toContainText('Stops it later');
     await expect(chosenRisk(page)).toContainText('stays home once the energy it has left');
@@ -368,7 +370,7 @@ test.describe('The flight lines on the map', () => {
     await expect(chosenRisk(page)).toContainText("the port isn't paired with another one");
     await expect(chosenRisk(page).getByRole('heading')).toBeInViewport({ ratio: 1 });
     await expect(lines(page, '.chosen')).toHaveCount(0);
-    await expect(ring(page)).toHaveAttribute('stroke', withoutPairing);
+    await expect(ring(page)).toHaveAttribute('stroke', ofTheNamelessPort);
     await mapStoppedMoving(page);
     await expect(ring(page)).toBeInViewport({ ratio: 1 });
     expect(await liesUnderTheLegend(ring(page))).toBe(false);
@@ -388,7 +390,8 @@ test.describe('The flight lines on the map', () => {
     const before = await itsWay.boundingBox();
     await rowOf(page, withoutARisk).click();
     await expect(chosenRow(page).locator('.flight')).toHaveText(withoutARisk);
-    await expect(lines(page, '.chosen')).toHaveAttribute('stroke', '#ffeb3b');
+    await expect(dronesTab(page)).toContainText('No drone risks found.');
+    await expect(lines(page, '.chosen')).toHaveAttribute('stroke', colourOf(withoutARisk));
     await mapStoppedMoving(page);
     await expect(lines(page, '.chosen')).toBeInViewport({ ratio: 1 });
     expect(await itsWay.boundingBox()).not.toEqual(before);

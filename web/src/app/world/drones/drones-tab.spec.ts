@@ -46,9 +46,9 @@ function tabOf(listing: DroneListing) {
     fixture.detectChanges();
   };
   const rows = () =>
-    [...tab.querySelectorAll('button')].map((row) => [
-      row.getAttribute('aria-pressed'),
-      row.querySelector<HTMLElement>('.swatch')?.style.background,
+    [...tab.querySelectorAll<HTMLElement>('ul[aria-label="Drones"] > li')].map((row) => [
+      row.querySelector('.row')?.getAttribute('aria-expanded'),
+      row.style.getPropertyValue('--drone'),
     ]);
   return { fixture, tab, choice, rows, press };
 }
@@ -102,22 +102,31 @@ describe('DronesTab', () => {
     expect(rowsOf(listing)).toEqual(['Copper Outpost → Iron Hub', 'Iron Hub → Unnamed']);
   });
 
-  it('chooses a drone on its row and lets it go on the same row, its swatch in the colour of its line', () => {
-    const { fixture, tab, choice, rows } = tabOf(
+  it('gives each drone a colour of its own, opens a chosen one on its row and folds it on the same row, in the same colour', () => {
+    const { tab, choice, rows, press } = tabOf(
       answered([flying('c', copper, ironHub), flying('i', ironHub, copper)]),
     );
-    const white = ['false', 'rgb(255, 255, 255)'];
-    expect(rows()).toEqual([white, white]);
+    const [ofCopper, ofIron] = ['#26c6da', '#ffca28'];
+    const folded = [
+      ['false', ofCopper],
+      ['false', ofIron],
+    ];
+    const folds = () => [...tab.querySelectorAll('.fold')].map((fold) => fold.textContent);
+    expect(rows()).toEqual(folded);
+    expect(folds()).toEqual(['▸', '▸']);
 
-    tab.querySelectorAll('button')[1].click();
-    fixture.detectChanges();
+    press('.row', 1);
     expect(choice.chosen()).toBe('i');
-    expect(rows()).toEqual([white, ['true', 'rgb(255, 235, 59)']]);
+    expect(rows()).toEqual([folded[0], ['true', ofIron]]);
+    expect(folds()).toEqual(['▸', '▾']);
+    const details = tab.querySelector('section[aria-label="Chosen drone"]');
+    expect(details?.textContent).toContain('No drone risks found.');
+    expect(tab.querySelectorAll('.row')[1].getAttribute('aria-controls')).toBe(details?.id);
 
-    tab.querySelectorAll('button')[1].click();
-    fixture.detectChanges();
+    press('.row', 1);
     expect(choice.chosen()).toBeNull();
-    expect(rows()).toEqual([white, white]);
+    expect(rows()).toEqual(folded);
+    expect(tab.querySelector('section')).toBeNull();
   });
 
   it('scrolls to the row of a drone chosen on the map, once', () => {
@@ -261,26 +270,17 @@ describe('DronesTab', () => {
       expect(tab.querySelector('.risk-count')?.getAttribute('aria-label')).toBe('1 risk');
     });
 
-    it.each([
-      ['portWithoutPower' as const, 'rgb(24, 255, 255)'],
-      ['droneWithoutPairing' as const, 'rgb(206, 147, 216)'],
-      ['pairingWithoutDrone' as const, 'rgb(68, 138, 255)'],
-      ['noFuelAtEitherPort' as const, 'rgb(255, 152, 0)'],
-      ['crowdedPort' as const, 'rgb(255, 82, 82)'],
-      ['nothingToCarry' as const, 'rgb(255, 202, 40)'],
-    ])(
-      'gives the swatch the colour of the first risk, %s, and keeps it when chosen',
-      (kind, colour) => {
-        const { rows, press } = tabOf(
-          answered([], [riskAt(kind, copper)], [{ port: copper, riskIndexes: [0] }]),
-        );
-        expect(rows()).toEqual([['false', colour]]);
+    it('gives a drone with a risk and a port without a flight a colour of their own too', () => {
+      const { rows } = tabOf(
+        answered(
+          [flying('c', copper, ironHub, [0]), flying('i', ironHub, copper)],
+          [powerAt(copper), unpaired(nameless)],
+          [{ port: nameless, riskIndexes: [1] }],
+        ),
+      );
 
-        press('.row');
-
-        expect(rows()[0]).toEqual(['true', colour]);
-      },
-    );
+      expect(rows().map(([, colour]) => colour)).toEqual(['#26c6da', '#9ccc65', '#ffca28']);
+    });
 
     it.each([
       ['noFuelAtEitherPort' as const, 'Stops it later'],
@@ -343,9 +343,10 @@ describe('DronesTab', () => {
       expect(tab.querySelector('.risks')).toBeNull();
 
       press('.row');
-      const risks = [...tab.querySelectorAll('.risks button')].map((risk) =>
-        risk.textContent?.trim(),
+      const risks = [...tab.querySelectorAll('.risks li')].map((risk) =>
+        risk.textContent?.replace(/\s+/g, ' ').trim(),
       );
+      expect(tab.querySelector('.first-risk')).toBeNull();
       expect(risks).toEqual([
         'Port without power · Copper Outpost',
         'Port without power · Iron Hub',
