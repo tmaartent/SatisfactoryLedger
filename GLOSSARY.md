@@ -166,6 +166,9 @@ What a provider can deliver: an item and a rate per minute. For an extractor, it
 **Demand / Production**:
 What a buildable asks and makes per minute at 100%, when that's known (BR-A1, BR-A8, BR-A16). What it **consumes** are the items it takes, rate known or not.
 
+**Drone layout**:
+A snapshot's drone ports, with the port each is paired with, and its drones, as read from its save: kept next to the **world graph**, not in it, as the **rail layout** and the **vehicle path layout** are. A drone port stays a **Station** in the flow as well. Never changed after import.
+
 **Drone route**:
 A drone's round trip between its home port and the port it's paired with: the flat distance between them, and how long its latest trip took (BR-A16).
 _Avoid_: route (a **train**'s or a **vehicle**'s way over rails or roads)

@@ -36,17 +36,20 @@ public class DronePortFindingsTests
                 new SavedConsumer(BuildableId.Of(Home), "Build_DroneStation_C")
                 {
                     Burns = new HashSet<string>(),
-                    Drone = new SavedDroneRoute(BuildableId.Of(Hub), 3_000, 300),
                 },
                 new SavedConsumer(BuildableId.Of(Lonely), "Build_DroneStation_C")
                 {
                     Burns = Fuel(),
-                    Drone = new SavedDroneRoute(BuildableId.Of(Hub), 3_000, 300),
                 },
                 new SavedConsumer(BuildableId.Of(Idle), "Build_DroneStation_C") { Burns = Fuel() },
             ],
             [new Connection(BuildableId.Of(Container), BuildableId.Of(Belt)), new Connection(BuildableId.Of(Belt), BuildableId.Of(Hub))],
-            []);
+            [])
+        {
+            Drones = TestDrones.EachWithADrone(
+                TestDrones.Port(BuildableId.Of(Home)) with { Route = new SavedDroneRoute(BuildableId.Of(Hub), 3_000, 300) },
+                TestDrones.Port(BuildableId.Of(Lonely)) with { Route = new SavedDroneRoute(BuildableId.Of(Hub), 3_000, 300) }),
+        };
         CatalogCopy catalog = TestWorldSnapshot.Catalog with
         {
             DronePorts = [new CatalogDronePort("Build_DroneStation_C", 24_000, 6, [new(RocketFuel, 7_200)])],

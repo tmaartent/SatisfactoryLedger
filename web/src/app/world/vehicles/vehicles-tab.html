@@ -41,12 +41,7 @@
           <span class="swatch"></span>
           <span class="name">{{ vehicle.name }}</span>
           <span class="kind muted">{{ vehicle.kind }}</span>
-          <span
-            class="risk-count"
-            [class.none]="vehicle.riskCount === 0"
-            [attr.aria-label]="vehicle.riskCount + (vehicle.riskCount === 1 ? ' risk' : ' risks')"
-            >{{ vehicle.riskCount }}</span
-          >
+          <app-risk-count [count]="vehicle.riskCount" />
           <span class="fold" aria-hidden="true">{{ vehicle.id === chosen ? '▾' : '▸' }}</span>
           @if (vehicle.error) {
             <span class="error"

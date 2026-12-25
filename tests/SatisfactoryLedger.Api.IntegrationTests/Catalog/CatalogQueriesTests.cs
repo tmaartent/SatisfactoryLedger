@@ -142,7 +142,8 @@ public sealed class CatalogQueriesTests(LedgerApiFactory api) : IAsyncLifetime
 
         Contracts.CatalogDronePort port = Assert.Single(ports);
         Assert.Equal((24_000m, 6m), (port.TripEnergyMegajoules, port.TripEnergyPerMetreMegajoules));
-        Assert.Contains(new Contracts.CatalogDroneFuel("Desc_PackagedRocketFuel_C", 7_200), port.Fuels);
+        Assert.Contains(new Contracts.CatalogDroneFuel("Desc_PackagedRocketFuel_C", 7_200, 75), port.Fuels);
+        Assert.Null(port.Fuels.Single(fuel => fuel.Fuel == "Desc_Coal_C").MetresPerSecond);
     }
 
     [Trait("Rule", "BR-A7")]

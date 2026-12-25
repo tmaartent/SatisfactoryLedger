@@ -1,0 +1,361 @@
+{
+  "version": 5,
+  "holdsDrones": true,
+  "drones": [
+    {
+      "id": "copper\u0027s drone",
+      "home": {
+        "id": "copper",
+        "name": "Copper Outpost",
+        "position": {
+          "x": -500,
+          "y": 12.35,
+          "z": 0
+        }
+      },
+      "pairedWith": {
+        "id": "iron",
+        "name": "Iron Hub",
+        "position": {
+          "x": 100,
+          "y": 200,
+          "z": 3
+        }
+      },
+      "queueing": {
+        "port": {
+          "id": "iron",
+          "name": "Iron Hub",
+          "position": {
+            "x": 100,
+            "y": 200,
+            "z": 3
+          }
+        },
+        "seconds": 594.96
+      },
+      "riskIndexes": [
+        0,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "iron\u0027s drone",
+      "home": {
+        "id": "iron",
+        "name": "Iron Hub",
+        "position": {
+          "x": 100,
+          "y": 200,
+          "z": 3
+        }
+      },
+      "riskIndexes": []
+    },
+    {
+      "id": "steel\u0027s drone",
+      "home": {
+        "id": "steel",
+        "name": "Steel Yard",
+        "position": {
+          "x": 1000,
+          "y": 0,
+          "z": 0
+        }
+      },
+      "pairedWith": {
+        "id": "iron",
+        "name": "Iron Hub",
+        "position": {
+          "x": 100,
+          "y": 200,
+          "z": 3
+        }
+      },
+      "riskIndexes": [
+        0,
+        4
+      ]
+    },
+    {
+      "id": "zinc\u0027s drone",
+      "home": {
+        "id": "zinc",
+        "name": "Zinc Works",
+        "position": {
+          "x": 0,
+          "y": 2000,
+          "z": 0
+        }
+      },
+      "pairedWith": {
+        "id": "iron",
+        "name": "Iron Hub",
+        "position": {
+          "x": 100,
+          "y": 200,
+          "z": 3
+        }
+      },
+      "riskIndexes": [
+        0,
+        4
+      ]
+    },
+    {
+      "id": "nameless\u0027s drone",
+      "home": {
+        "id": "nameless",
+        "name": "",
+        "position": {
+          "x": 0,
+          "y": 900,
+          "z": 0
+        }
+      },
+      "pairedWith": {
+        "id": "iron",
+        "name": "Iron Hub",
+        "position": {
+          "x": 100,
+          "y": 200,
+          "z": 3
+        }
+      },
+      "riskIndexes": [
+        0,
+        3,
+        4
+      ]
+    }
+  ],
+  "ports": [
+    {
+      "port": {
+        "id": "copper",
+        "name": "Copper Outpost",
+        "position": {
+          "x": -500,
+          "y": 12.35,
+          "z": 0
+        }
+      },
+      "riskIndexes": []
+    },
+    {
+      "port": {
+        "id": "iron",
+        "name": "Iron Hub",
+        "position": {
+          "x": 100,
+          "y": 200,
+          "z": 3
+        }
+      },
+      "riskIndexes": [
+        0,
+        1
+      ]
+    },
+    {
+      "port": {
+        "id": "spare",
+        "name": "Spare",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      "riskIndexes": [
+        2
+      ]
+    },
+    {
+      "port": {
+        "id": "steel",
+        "name": "Steel Yard",
+        "position": {
+          "x": 1000,
+          "y": 0,
+          "z": 0
+        }
+      },
+      "riskIndexes": []
+    },
+    {
+      "port": {
+        "id": "zinc",
+        "name": "Zinc Works",
+        "position": {
+          "x": 0,
+          "y": 2000,
+          "z": 0
+        }
+      },
+      "riskIndexes": []
+    },
+    {
+      "port": {
+        "id": "nameless",
+        "name": "",
+        "position": {
+          "x": 0,
+          "y": 900,
+          "z": 0
+        }
+      },
+      "riskIndexes": []
+    }
+  ],
+  "droneRisks": {
+    "kinds": [
+      {
+        "kind": "portWithoutPower",
+        "title": "Port without power",
+        "summary": "No power line runs to this drone port, so it docks no drone: not its own, and none that flies there. Connect it to the power grid.",
+        "source": "The drone risks settled for the ledger, checked against a real save",
+        "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+        "order": "stopsTheDrone",
+        "count": 1
+      },
+      {
+        "kind": "droneWithoutPairing",
+        "title": "Drone without a pairing",
+        "summary": "A drone has its home at this port, but the port isn\u0027t paired with another one, so the drone has nowhere to fly to. Pair the port.",
+        "source": "The drone risks settled for the ledger, checked against a real save",
+        "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+        "order": "stopsTheDrone",
+        "count": 1
+      },
+      {
+        "kind": "pairingWithoutDrone",
+        "title": "Pairing without a drone",
+        "summary": "This port is paired with another one, but it has no drone and no other port\u0027s drone flies to it, so nothing is carried. Give it a drone.",
+        "source": "The drone risks settled for the ledger, checked against a real save",
+        "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+        "order": "stopsTheDrone",
+        "count": 1
+      },
+      {
+        "kind": "noFuelAtEitherPort",
+        "title": "No fuel at either port",
+        "summary": "Neither of the two ports has fuel in its slot or on a belt into its fuel input, so the drone stays home once the energy it has left is used up. Bring fuel to one of them.",
+        "source": "The drone risks settled for the ledger, checked against a real save",
+        "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+        "order": "stopsItLater",
+        "count": 1
+      },
+      {
+        "kind": "crowdedPort",
+        "title": "Crowded port",
+        "summary": "The drones using this port, its own included, need its dock for more time than there is, so they queue there. The times of docking and flying are lowest estimates, so the dock can be busier than this. Pair some of the drones with another port.",
+        "source": "The drone risks settled for the ledger, checked against a real save",
+        "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+        "order": "delaysOrWastes",
+        "count": 1,
+        "notCheckedBecause": "Not checked at a port without a name: no fuel is known for the drone from a port without a name."
+      },
+      {
+        "kind": "nothingToCarry",
+        "title": "Nothing to carry",
+        "summary": "Neither of the two ports has anything to send, in its inventory, or on a belt or in a container on the line into its cargo input, so the drone burns fuel for nothing. Bring cargo to one of them.",
+        "source": "The drone risks settled for the ledger, checked against a real save",
+        "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+        "order": "delaysOrWastes",
+        "count": 1
+      }
+    ],
+    "risks": [
+      {
+        "kind": "portWithoutPower",
+        "port": {
+          "id": "iron",
+          "name": "Iron Hub",
+          "position": {
+            "x": 100,
+            "y": 200,
+            "z": 3
+          }
+        },
+        "numbers": []
+      },
+      {
+        "kind": "droneWithoutPairing",
+        "port": {
+          "id": "iron",
+          "name": "Iron Hub",
+          "position": {
+            "x": 100,
+            "y": 200,
+            "z": 3
+          }
+        },
+        "numbers": []
+      },
+      {
+        "kind": "pairingWithoutDrone",
+        "port": {
+          "id": "spare",
+          "name": "Spare",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        },
+        "numbers": []
+      },
+      {
+        "kind": "noFuelAtEitherPort",
+        "port": {
+          "id": "nameless",
+          "name": "",
+          "position": {
+            "x": 0,
+            "y": 900,
+            "z": 0
+          }
+        },
+        "numbers": []
+      },
+      {
+        "kind": "crowdedPort",
+        "port": {
+          "id": "iron",
+          "name": "Iron Hub",
+          "position": {
+            "x": 100,
+            "y": 200,
+            "z": 3
+          }
+        },
+        "numbers": [
+          {
+            "name": "drones",
+            "value": 4
+          },
+          {
+            "name": "dock busy, at least",
+            "value": 118.9,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "kind": "nothingToCarry",
+        "port": {
+          "id": "copper",
+          "name": "Copper Outpost",
+          "position": {
+            "x": -500,
+            "y": 12.35,
+            "z": 0
+          }
+        },
+        "numbers": []
+      }
+    ]
+  }
+}

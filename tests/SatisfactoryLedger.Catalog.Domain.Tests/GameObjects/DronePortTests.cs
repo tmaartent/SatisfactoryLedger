@@ -18,6 +18,13 @@ public class DronePortTests
     }
 
     [Fact]
+    public void A_drone_fuel_has_a_speed_above_zero_or_none()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new DroneFuel(RocketFuel, 7_200, 0));
+        Assert.Null(new DroneFuel(RocketFuel, 7_200).MetresPerSecond);
+    }
+
+    [Fact]
     public void A_trip_costs_energy()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() =>
@@ -31,9 +38,9 @@ public class DronePortTests
         stored.MarkNoLongerInGame();
 
         stored.UpdateFromGame(Domain.GameObjects.DronePort.Create(DronePortId.Of("Build_DroneStation_C"), "Drone Port", 20_000, 5,
-            [new DroneFuel(Battery, 6_000)]));
+            [new DroneFuel(Battery, 6_000, 75)]));
 
         Assert.Equal((20_000m, 5m, true), (stored.TripEnergyMegajoules, stored.TripEnergyPerMetreMegajoules, stored.IsInGame));
-        Assert.Equal([new DroneFuel(Battery, 6_000)], stored.Fuels);
+        Assert.Equal([new DroneFuel(Battery, 6_000, 75)], stored.Fuels);
     }
 }

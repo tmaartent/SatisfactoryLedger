@@ -1289,7 +1289,7 @@
           "World"
         ],
         "summary": "What the world map draws of a snapshot: its machines and providers, where they stand, its rail layout, its vehicle paths, its truck stations and its vehicles",
-        "description": "Positions are in the game's units (centimetres), except the rail layout's and the vehicle paths', which are in metres. How each machine runs comes from the snapshot's analysis. The rail layout is every track with its curve, length, rail network and whether that network is unused (no train stops on it), every signal with its kind, place and the way it faces, every buffer stop with the way its track end runs out, and every train station with its ends and its platforms; spare pieces are left out, and a snapshot imported before rails were read has none. The tracks' blocks come from the rails, worked out in the background. The vehicle paths are every path piece with its curve, vehicle path type, vehicle path network, whether that network is unused (no vehicle has a stop on it), whether it is legacy, whether it is part of an intersection, and the game's verdict and virtual length per vehicle type. The truck stations are every truck station with its name, place, whether it loads or unloads, whether it is a fluid truck station, its vehicle path network (a station whose docking node joins no path is a network of its own), whether vehicles refuel there with the fuel handed out per minute and which fuel when it is the only one, and the vehicles that stop there. The vehicle paths and truck stations are worked out from the snapshot on request, and a snapshot imported before vehicle paths were read has neither. The vehicles are every vehicle that drives by itself, at its saved place: where it stood when the game was saved, with the way it faced as a yaw in degrees, clockwise from east. A snapshot imported before saved places were read has no vehicles here, and says that it doesn't hold saved places. A pipe's head lift comes from the pipes worked out in the background after the import (ADR-0037): the map answers without head lifts until they're ready, so ask for the design risks to know when they are.",
+        "description": "Positions are in the game's units (centimetres), except the rail layout's and the vehicle paths', which are in metres. How each machine runs comes from the snapshot's analysis. The rail layout is every track with its curve, length, rail network and whether that network is unused (no train stops on it), every signal with its kind, place and the way it faces, every buffer stop with the way its track end runs out, and every train station with its ends and its platforms; spare pieces are left out, and a snapshot imported before rails were read has none. The tracks' blocks come from the rails, worked out in the background. The vehicle paths are every path piece with its curve, vehicle path type, vehicle path network, whether that network is unused (no vehicle has a stop on it), whether it is legacy, whether it is part of an intersection, and the game's verdict and virtual length per vehicle type. The truck stations are every truck station with its name, place, whether it loads or unloads, whether it is a fluid truck station, its vehicle path network (a station whose docking node joins no path is a network of its own), whether vehicles refuel there with the fuel handed out per minute and which fuel when it is the only one, and the vehicles that stop there. The vehicle paths and truck stations are worked out from the snapshot on request, and a snapshot imported before vehicle paths were read has neither. A drone port without belts is among the consumers, as a building; a snapshot imported before drones were read leaves it out. The vehicles are every vehicle that drives by itself, at its saved place: where it stood when the game was saved, with the way it faced as a yaw in degrees, clockwise from east. A snapshot imported before saved places were read has no vehicles here, and says that it doesn't hold saved places. A pipe's head lift comes from the pipes worked out in the background after the import (ADR-0037): the map answers without head lifts until they're ready, so ask for the design risks to know when they are.",
         "operationId": "GetWorldMap",
         "parameters": [
           {
@@ -1569,6 +1569,62 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/VehiclePathDesignRisksResponse"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisPendingResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/world/snapshots/{id}/drones": {
+      "get": {
+        "tags": [
+          "World"
+        ],
+        "summary": "What the analysis works out of a snapshot's drones: the two ports each one flies between and where it was queueing, every drone port, and the drone risks",
+        "description": "Every drone with its home port and the port that one is paired with, each with its name and place in metres, ordered by the home port's name and then the paired port's, a port without a name last. A drone whose home port has no pairing has no paired port. A drone that was queueing when the save was made says at which port and for how many seconds. The ports are all drone ports of the snapshot, one without a drone too, by name. The drone risks (BR-A31) are one list, first what stops a drone, and within a kind by the name of the port each is about. A drone points into it with riskIndexes; one port's risk is pointed at by every drone using that port. A port points at the risks of its own that no flight of its own shows: its drone has no pairing, or its pairing no drone. Worked out in the background after the import and stored (ADR-0037): 202 with status pending until the drones are ready, a problem with the reason when they failed. A snapshot imported before drones were read doesn't hold them, and answers so with no drones and no ports, and says why its risks weren't checked.",
+        "operationId": "GetDrones",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DronesResponse"
                 }
               }
             }
@@ -2923,6 +2979,155 @@
           },
           "noDroneRefuels": {
             "type": "boolean"
+          }
+        }
+      },
+      "DronePortResponse": {
+        "required": [
+          "id",
+          "name",
+          "position"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "position": {
+            "$ref": "#/components/schemas/DesignRiskPosition"
+          }
+        }
+      },
+      "DroneResponse": {
+        "required": [
+          "id",
+          "home",
+          "pairedWith",
+          "queueing",
+          "riskIndexes"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "home": {
+            "$ref": "#/components/schemas/DronePortResponse"
+          },
+          "pairedWith": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DronePortResponse"
+              }
+            ]
+          },
+          "queueing": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/QueueingResponse"
+              }
+            ]
+          },
+          "riskIndexes": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        }
+      },
+      "DroneRiskKind": {
+        "enum": [
+          "portWithoutPower",
+          "droneWithoutPairing",
+          "pairingWithoutDrone",
+          "noFuelAtEitherPort",
+          "crowdedPort",
+          "nothingToCarry"
+        ]
+      },
+      "DroneRiskOrder": {
+        "enum": [
+          "stopsTheDrone",
+          "stopsItLater",
+          "delaysOrWastes"
+        ]
+      },
+      "DroneRiskResponse": {
+        "required": [
+          "kind",
+          "port",
+          "numbers"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/DroneRiskKind"
+          },
+          "port": {
+            "$ref": "#/components/schemas/DronePortResponse"
+          },
+          "numbers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DesignRiskNumber"
+            }
+          }
+        }
+      },
+      "DronesResponse": {
+        "required": [
+          "holdsDrones",
+          "drones",
+          "ports",
+          "risks",
+          "riskKinds",
+          "risksNotCheckedBecause"
+        ],
+        "type": "object",
+        "properties": {
+          "holdsDrones": {
+            "type": "boolean"
+          },
+          "drones": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DroneResponse"
+            }
+          },
+          "ports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PortRisksResponse"
+            }
+          },
+          "risks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DroneRiskResponse"
+            }
+          },
+          "riskKinds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RiskKindResponseOfDroneRiskKindAndDroneRiskOrder"
+            }
+          },
+          "risksNotCheckedBecause": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -4698,6 +4903,25 @@
           }
         }
       },
+      "PortRisksResponse": {
+        "required": [
+          "port",
+          "riskIndexes"
+        ],
+        "type": "object",
+        "properties": {
+          "port": {
+            "$ref": "#/components/schemas/DronePortResponse"
+          },
+          "riskIndexes": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        }
+      },
       "PositionDocument": {
         "required": [
           "x",
@@ -4803,6 +5027,22 @@
           "normal",
           "pure"
         ]
+      },
+      "QueueingResponse": {
+        "required": [
+          "port",
+          "seconds"
+        ],
+        "type": "object",
+        "properties": {
+          "port": {
+            "$ref": "#/components/schemas/DronePortResponse"
+          },
+          "seconds": {
+            "type": "number",
+            "format": "double"
+          }
+        }
       },
       "RailBuildingResponse": {
         "required": [
@@ -5097,6 +5337,49 @@
           },
           "inGame": {
             "type": "boolean"
+          }
+        }
+      },
+      "RiskKindResponseOfDroneRiskKindAndDroneRiskOrder": {
+        "required": [
+          "kind",
+          "title",
+          "summary",
+          "source",
+          "sourceUrl",
+          "order",
+          "count",
+          "notCheckedBecause"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/DroneRiskKind"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "order": {
+            "$ref": "#/components/schemas/DroneRiskOrder"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "notCheckedBecause": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

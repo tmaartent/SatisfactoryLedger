@@ -1,6 +1,10 @@
+using SatisfactoryLedger.World.Domain;
+
 using SatisfactorySaveNet.Abstracts.Model;
 using SatisfactorySaveNet.Abstracts.Model.Properties;
 using SatisfactorySaveNet.Abstracts.Model.Typed;
+
+using PointInMetres = SatisfactoryLedger.World.Domain.Rails.PointInMetres;
 
 namespace SatisfactoryLedger.World.SaveFile;
 
@@ -13,6 +17,47 @@ internal static class SavedProperties
         ObjectPath(saved, name) is { Length: > 0 } path ? path : null;
 
     public static string ShortName(string path) => path[(path.LastIndexOf('.') + 1)..];
+
+    public static string TextIn(ComponentObject saved, string name) =>
+        saved.Properties.FirstOrDefault(property => property.Name == name) switch
+        {
+            StrProperty text => text.Value,
+            TextProperty { TableId: not null } => "",
+            TextProperty text => text.Value ?? text.SourceText?.Value ?? text.TextKey ?? "",
+            _ => "",
+        };
+
+    public static string? EnumIn(IEnumerable<Property> properties, string name)
+    {
+        string? saved = properties.FirstOrDefault(property => property.Name == name) switch
+        {
+            EnumProperty value => value.Value,
+            ByteProperty value => value.StringData,
+            _ => null,
+        };
+        return string.IsNullOrEmpty(saved) ? null : saved[(saved.LastIndexOf(':') + 1)..];
+    }
+
+    public static IEnumerable<ArrayProperties> StructsIn(IEnumerable<Property> properties, string name) =>
+        properties.OfType<ArrayProperty>().FirstOrDefault(property => property.Name == name)?.Property is ArrayStructProperty array
+            ? array.Values.OfType<ArrayProperties>()
+            : [];
+
+    public static bool HasPowerLine(ActorObject actor, Dictionary<string, ComponentObject> byPath) =>
+        actor.Components
+            .Select(reference => byPath.GetValueOrDefault(reference.PathName))
+            .OfType<ComponentObject>()
+            .Where(component => ShortName(component.TypePath) == "FGPowerConnectionComponent")
+            .Any(component => component.Properties.OfType<ArrayProperty>().FirstOrDefault(property => property.Name == "mWires")?.Property
+                is ArrayObjectProperty { Values.Count: > 0 });
+
+    public static BuildableId? JoinedTo(string port, Dictionary<string, ComponentObject> byPath) =>
+        byPath.GetValueOrDefault(port) is { } saved && LinkedPath(saved, "mConnectedComponent") is { } joined
+            ? BuildableId.Of(joined[..joined.LastIndexOf('.')])
+            : null;
+
+    public static PointInMetres PlaceOf(ActorObject actor) =>
+        PointInMetres.OfCentimetres(actor.Position.X, actor.Position.Y, actor.Position.Z);
 
     public static Dictionary<string, decimal> ItemsIn(ComponentObject? component, bool litres = false)
     {

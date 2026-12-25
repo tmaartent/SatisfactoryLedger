@@ -22,6 +22,7 @@ internal sealed class DronePortConfiguration : IEntityTypeConfiguration<DronePor
             fuel.ToJson("fuels");
             fuel.Property(f => f.Fuel).HasConversion(id => id.Id, value => ItemId.Of(value));
             fuel.Property(f => f.EnergyMegajoules);
+            fuel.Property(f => f.MetresPerSecond);
         });
     }
 }

@@ -45,6 +45,8 @@ import { PipeRisksTab } from '../design-risks/pipe-risks-tab';
 import { markerColours } from '../rails/rail-layer';
 import { railsOnTheMap } from '../rails/rails-on-the-map';
 import { trackKeyColours } from '../rails/track-looks';
+import { dronesOnTheMap, DronesTabKey } from '../drones/drones-on-the-map';
+import { DronesTab } from '../drones/drones-tab';
 import { PathDesignTab } from '../vehicles/path-design-tab';
 import { VehiclesTabKey } from '../vehicles/vehicle-choice';
 import { vehiclesOnTheMap } from '../vehicles/vehicles-on-the-map';
@@ -111,6 +113,7 @@ const SmallestAreaSideCentimetres = 200;
     RailDesignTab,
     PathDesignTab,
     TrainRisksTab,
+    DronesTab,
     VehiclesTab,
     FindingsSummary,
     WhatItHolds,
@@ -193,6 +196,13 @@ export class MapPage {
     () => loaded(this.analysis)?.truckStations,
     this.view,
     () => this.sidebar.show(VehiclesTabKey),
+    () => this.choosesAnArea(),
+  );
+  protected readonly drones = dronesOnTheMap(
+    () => this.snapshotParams(),
+    () => this.openTab(),
+    this.view,
+    () => this.sidebar.show(DronesTabKey),
     () => this.choosesAnArea(),
   );
   protected readonly trackKeyColours = trackKeyColours;
@@ -380,6 +390,7 @@ export class MapPage {
     this.focusLayer.addTo(this.map);
     this.vehicles.attach(this.map);
     this.rails.attach(this.map);
+    this.drones.attach(this.map);
     this.map.setView([0, 0], -3);
     sizeNodes();
     this.areaDrag.attach(this.map);

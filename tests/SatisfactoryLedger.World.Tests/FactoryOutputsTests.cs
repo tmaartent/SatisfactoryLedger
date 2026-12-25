@@ -214,7 +214,6 @@ public class FactoryOutputsTests
                 new SavedConsumer(BuildableId.Of(home), "Build_DroneStation_C")
                 {
                     Burns = new HashSet<string>(),
-                    Drone = new SavedDroneRoute(BuildableId.Of(port), 3_000, 300),
                 },
             ],
             [
@@ -222,7 +221,10 @@ public class FactoryOutputsTests
                 new Connection(BuildableId.Of(canisters), BuildableId.Of(canisterBelt)), new Connection(BuildableId.Of(canisterBelt), BuildableId.Of(packager)),
                 new Connection(BuildableId.Of(packager), BuildableId.Of(fuelBelt)), new Connection(BuildableId.Of(fuelBelt), BuildableId.Of(port)),
             ],
-            []);
+            [])
+        {
+            Drones = TestDrones.EachWithADrone(TestDrones.Port(BuildableId.Of(home)) with { Route = new SavedDroneRoute(BuildableId.Of(port), 3_000, 300) }),
+        };
         CatalogCopy catalog = TestWorldSnapshot.Catalog with
         {
             Recipes = [.. TestWorldSnapshot.Catalog.Recipes, new CatalogRecipe(

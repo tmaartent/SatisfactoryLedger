@@ -1,4 +1,4 @@
-using SatisfactoryLedger.World.Domain.Pipes;
+using SatisfactoryLedger.World.Domain.Risks;
 using SatisfactoryLedger.World.Domain.Rails;
 
 namespace SatisfactoryLedger.World.Domain.Tests.Rails;

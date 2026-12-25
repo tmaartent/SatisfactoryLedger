@@ -1,4 +1,4 @@
-using SatisfactoryLedger.World.Contracts.Pipes;
+using SatisfactoryLedger.World.Contracts.Risks;
 using SatisfactoryLedger.World.Contracts.Rails;
 
 namespace SatisfactoryLedger.World.Contracts.VehiclePaths;

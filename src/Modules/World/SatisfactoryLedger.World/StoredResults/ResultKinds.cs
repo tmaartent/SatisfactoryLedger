@@ -1,4 +1,5 @@
 using SatisfactoryLedger.World.Contracts.Analysis;
+using SatisfactoryLedger.World.Contracts.Drones;
 using SatisfactoryLedger.World.Contracts.Pipes;
 using SatisfactoryLedger.World.Contracts.Rails;
 using SatisfactoryLedger.World.Contracts.VehiclePaths;
@@ -15,6 +16,7 @@ internal static class ResultKinds
         ResultKind.Rails => RailsResult.CurrentVersion,
         ResultKind.Pipes => PipeResult.CurrentVersion,
         ResultKind.Vehicles => VehiclePathsResult.CurrentVersion,
+        ResultKind.Drones => DronesResult.CurrentVersion,
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A result kind without a version"),
     };
 }

@@ -1,0 +1,80 @@
+@let shown = choice().listing();
+@let chosen = choice().chosen();
+@let picked = choice().pickedRisk();
+@if (picked) {
+  <app-chosen-risk kind="drone risk" [details]="picked" (cleared)="choice().pickedRisk.set(null)" />
+}
+@if (shown.state === 'pending') {
+  <mat-progress-bar mode="indeterminate" />
+  <p class="muted">The drones are being worked out by the analysis service.</p>
+} @else if (shown.state === 'notRead') {
+  <p class="muted">
+    This snapshot's drones weren't read: it was imported before drones were read. Import the save
+    again to see them.
+  </p>
+  @if (shown.risksNotChecked; as reason) {
+    <p class="muted">Drone risks not checked: {{ reason }}</p>
+  }
+} @else if (shown.state === 'failed') {
+  <p class="muted">The drones couldn't be worked out: {{ shown.reason }}</p>
+} @else if (shown.rows.length === 0) {
+  <p class="muted">No drone flies between two ports in this snapshot.</p>
+} @else {
+  <app-kinds-not-checked [kinds]="shown.riskKinds" />
+  <ul aria-label="Drones">
+    @for (row of shown.rows; track row.id; let index = $index) {
+      <li [style.--drone]="row.colour">
+        <button
+          type="button"
+          class="row"
+          [attr.aria-expanded]="row.id === chosen"
+          [attr.aria-controls]="row.id === chosen ? detailsId(index) : null"
+          (click)="choose(row)"
+        >
+          <span class="swatch"></span>
+          <span class="flight">{{ row.name }}</span>
+          <app-risk-count [count]="row.risks.length" />
+          <span class="fold" aria-hidden="true">{{ row.id === chosen ? '▾' : '▸' }}</span>
+          @if (row.kind === 'portWithoutAFlight') {
+            <span class="no-flight muted">no flight</span>
+          }
+          @if (row.id !== chosen && row.risks.at(0); as first) {
+            <span class="first-risk">{{ first.title }} · {{ first.place }}</span>
+          }
+          @if (row.wasQueueing) {
+            <span class="queueing muted">{{ row.wasQueueing }}</span>
+          }
+        </button>
+        @if (row.id === chosen) {
+          <section class="drone-details" [id]="detailsId(index)" aria-label="Chosen drone">
+            <h4>Risks</h4>
+            @if (row.risks.length > 0) {
+              <ol class="risks" aria-label="Its risks">
+                @for (risk of row.risks; track $index) {
+                  <li [title]="risk.summary">
+                    <strong>{{ risk.title }}</strong>
+                    <span class="muted"> · </span>
+                    <button
+                      type="button"
+                      class="place"
+                      title="Show where it is"
+                      [attr.aria-pressed]="picked === risk"
+                      (click)="pick(risk)"
+                    >
+                      {{ risk.place }}
+                    </button>
+                    @for (number of risk.numbers; track $index) {
+                      <span class="muted"> · {{ number }}</span>
+                    }
+                  </li>
+                }
+              </ol>
+            } @else {
+              <p class="muted">No drone risks found.</p>
+            }
+          </section>
+        }
+      </li>
+    }
+  </ul>
+}

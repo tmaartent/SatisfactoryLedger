@@ -13,7 +13,7 @@ internal static class WorldMap
         Dictionary<string, ResourceNodeDocument> nodes = snapshot.ResourceNodes.ToDictionary(node => node.Name, StringComparer.Ordinal);
         List<BuildableDocument> placed = [.. snapshot.Buildables.Where(buildable => buildable.Position is not null)];
         IEnumerable<BuildableDocument> Having(BuildableDocumentRole role) => placed.Where(buildable => buildable.Role == role);
-        List<TruckStationDocument> unconnected = UnconnectedTruckStations(snapshot);
+        ILookup<bool, MapBuilding> outsideTheFlow = OutsideTheFlow(snapshot);
         VehiclePathShapes vehiclePaths = VehiclePathShapes.Of(snapshot.VehiclePaths, TruckStationsInTheFlow.Of(snapshot));
         Dictionary<string, MapHeadLift> headLifts = (pipes?.HeadLifts ?? [])
             .ToDictionary(lift => lift.Pipe, lift => new MapHeadLift(lift.Status, lift.Metres), StringComparer.Ordinal);
@@ -32,8 +32,8 @@ internal static class WorldMap
                         return new MapProvider(
                             provider.Id, provider.ClassName, provider.Resource ?? node?.Resource, provider.Node, node?.Purity, provider.Position!, provider.Yaw ?? 0);
                     }),
-                .. unconnected.Where(station => station.Unloads)
-                    .Select(station => new MapProvider(station.Id, station.ClassName!, null, null, null, PlaceOf(station), station.Yaw ?? 0)),
+                .. outsideTheFlow[true]
+                    .Select(station => new MapProvider(station.Id, station.ClassName, null, null, null, station.Position, station.Yaw)),
             ],
             [
                 .. snapshot.Buildables.Where(buildable => buildable.Curve is { Count: > 0 })
@@ -49,8 +49,7 @@ internal static class WorldMap
             [.. Having(BuildableDocumentRole.Logistics).Where(logistics => logistics.Curve is not { Count: > 0 }).Select(buildable => Building(buildable))],
             [
                 .. Having(BuildableDocumentRole.Consumer).Select(buildable => Building(buildable)),
-                .. unconnected.Where(station => !station.Unloads)
-                    .Select(station => new MapBuilding(station.Id, station.ClassName!, PlaceOf(station), station.Yaw ?? 0, null, false)),
+                .. outsideTheFlow[false],
             ],
             snapshot.Footprints ?? [],
             MapRails.From(RailShapes.Of(snapshot.Rails)),
@@ -60,13 +59,19 @@ internal static class WorldMap
             vehiclePaths.HoldsSavedPlaces);
     }
 
-    private static List<TruckStationDocument> UnconnectedTruckStations(SnapshotDocument snapshot)
+    private static ILookup<bool, MapBuilding> OutsideTheFlow(SnapshotDocument snapshot)
     {
         HashSet<string> inTheFlow = [.. snapshot.Buildables.Select(buildable => buildable.Id)];
-        return [.. (snapshot.VehiclePaths?.Stations ?? []).Where(station => station.ClassName is not null && !inTheFlow.Contains(station.Id))];
+        return (snapshot.VehiclePaths?.Stations ?? [])
+            .Where(station => station.ClassName is not null)
+            .Select(station => (station.Unloads, Building: new MapBuilding(station.Id, station.ClassName!, PlaceOf(station.Place), station.Yaw ?? 0, null, false)))
+            .Concat((snapshot.Drones?.Ports ?? [])
+                .Select(port => (Unloads: false, Building: new MapBuilding(port.Id, port.ClassName, PlaceOf(port.Place), port.Yaw, null, false))))
+            .Where(station => !inTheFlow.Contains(station.Building.Id))
+            .ToLookup(station => station.Unloads, station => station.Building);
     }
 
-    private static PositionDocument PlaceOf(TruckStationDocument station) => new(station.Place.X, station.Place.Y, station.Place.Z);
+    private static PositionDocument PlaceOf(Contracts.Rails.PositionDocument place) => new(place.X, place.Y, place.Z);
 
     private static MapBuilding Building(BuildableDocument buildable) =>
         new(buildable.Id, buildable.ClassName, buildable.Position!, buildable.Yaw ?? 0, buildable.Contents,

@@ -117,7 +117,7 @@ public static class SaveFileReader
                     Contents = GameClasses.LogisticsKindOf(className) is LogisticsKind.Pipe or LogisticsKind.PipeJunction
                         ? FluidStockOf(actor, byPath, fluidOfNetwork)
                         : onConveyors.GetValueOrDefault(actor.ObjectReference.PathName) ?? InventoryOf(actor, "mBufferInventory", byPath),
-                    PumpsInto = GameClasses.IsPump(className) || GameClasses.IsValve(className) ? PumpOutletOf(ports) : null,
+                    PumpsInto = GameClasses.IsPump(className) || GameClasses.IsValve(className) ? JoinedTo($"{actor.ObjectReference.PathName}.{GameClasses.PumpOutletPort}", byPath) : null,
                     HasPowerConnection = GameClasses.IsPump(className) ? HasPowerLine(actor, byPath) : null,
                     FlowLimit = GameClasses.IsValve(className) && Float(actor, "mUserFlowLimit") is float limit and >= 0 ? (decimal)limit : null,
                     Stock = GameClasses.LogisticsKindOf(className) == LogisticsKind.FluidBuffer
@@ -133,7 +133,6 @@ public static class SaveFileReader
                 {
                     Position = new SavedPosition(actor.Position.X, actor.Position.Y, actor.Position.Z),
                     Yaw = YawOf(actor.Rotation),
-                    Drone = GameClasses.IsDronePort(className) ? DroneRouteOf(actor, byPath) : null,
                 });
                 connectors.AddRange(ports.Select(port =>
                     new Connector(id, port.Path, GameClasses.DirectionOf(port.Port, className), port.LinkedTo, GameClasses.PortIndexOf(port.Port, className))));
@@ -160,6 +159,7 @@ public static class SaveFileReader
             Signs = SignsOf(byPath.Values),
             Rails = RailsOf(byPath),
             VehiclePaths = VehiclePathsFromSave.Of(byPath),
+            Drones = DronesFromSave.Of(byPath),
         };
     }
 
@@ -483,19 +483,6 @@ public static class SaveFileReader
         return fluids;
     }
 
-    private static BuildableId? PumpOutletOf(List<(string Path, string Port, string? LinkedTo)> ports) =>
-        ports.FirstOrDefault(port => port.Port == GameClasses.PumpOutletPort).LinkedTo is { } linked
-            ? BuildableId.Of(linked[..linked.LastIndexOf('.')])
-            : null;
-
-    private static bool HasPowerLine(ActorObject actor, Dictionary<string, ComponentObject> byPath) =>
-        actor.Components
-            .Select(reference => byPath.GetValueOrDefault(reference.PathName))
-            .OfType<ComponentObject>()
-            .Where(component => ShortName(component.TypePath) == "FGPowerConnectionComponent")
-            .Any(component => component.Properties.OfType<ArrayProperty>().FirstOrDefault(property => property.Name == "mWires")?.Property
-                is ArrayObjectProperty { Values.Count: > 0 });
-
     private static Dictionary<string, decimal> FluidStockOf(ActorObject actor, Dictionary<string, ComponentObject> byPath, Dictionary<int, string> fluidOfNetwork)
     {
         float content = actor.Properties.OfType<StructProperty>().FirstOrDefault(property => property.Name == "mFluidBox")?.Value is FluidBox box ? box.Value : 0;
@@ -580,33 +567,6 @@ public static class SaveFileReader
         }
 
         return onConveyors;
-    }
-
-    private static SavedDroneRoute? DroneRouteOf(ActorObject port, Dictionary<string, ComponentObject> byPath)
-    {
-        if (ObjectPath(port, "mStationDrone") is null
-            || ObjectPath(port, "mInfo") is not { } infoPath || !byPath.TryGetValue(infoPath, out ComponentObject? info))
-        {
-            return null;
-        }
-
-        ActorObject? paired = ObjectPath(info, "mPairedStation") is { } pairedInfoPath
-            && byPath.TryGetValue(pairedInfoPath, out ComponentObject? pairedInfo)
-            && ObjectPath(pairedInfo, "mStation") is { } pairedPath
-            && byPath.TryGetValue(pairedPath, out ComponentObject? pairedPort)
-                ? pairedPort as ActorObject
-                : null;
-        List<float> trips = info.Properties.OfType<ArrayProperty>().FirstOrDefault(property => property.Name == "mLatestDroneTrips")?.Property
-            is ArrayStructProperty { Values: var values }
-                ? [.. values.OfType<ArrayProperties>()
-                    .Select(trip => trip.Values.OfType<FloatProperty>().FirstOrDefault(property => property.Name == "TripDuration")?.Value)
-                    .OfType<float>()]
-                : [];
-
-        return DroneRoutes.Of(
-            new SavedPosition(port.Position.X, port.Position.Y, port.Position.Z),
-            paired is null ? null : (BuildableId.Of(paired.ObjectReference.PathName), new SavedPosition(paired.Position.X, paired.Position.Y, paired.Position.Z)),
-            trips);
     }
 
     private static ClockSpeed ClockSpeedOf(ComponentObject buildable)

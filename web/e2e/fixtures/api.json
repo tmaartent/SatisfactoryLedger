@@ -15774,6 +15774,78 @@
         ]
       }
     },
+    "GET /api/v1/world/snapshots/01a2a49e-c4fe-7033-9469-3ea1c4da2d4c/drones": {
+      "status": 200,
+      "body": {
+        "holdsDrones": true,
+        "drones": [],
+        "ports": [],
+        "risks": [],
+        "riskKinds": [
+          {
+            "kind": "portWithoutPower",
+            "title": "Port without power",
+            "summary": "No power line runs to this drone port, so it docks no drone: not its own, and none that flies there. Connect it to the power grid.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "stopsTheDrone",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "droneWithoutPairing",
+            "title": "Drone without a pairing",
+            "summary": "A drone has its home at this port, but the port isn't paired with another one, so the drone has nowhere to fly to. Pair the port.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "stopsTheDrone",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "pairingWithoutDrone",
+            "title": "Pairing without a drone",
+            "summary": "This port is paired with another one, but it has no drone and no other port's drone flies to it, so nothing is carried. Give it a drone.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "stopsTheDrone",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "noFuelAtEitherPort",
+            "title": "No fuel at either port",
+            "summary": "Neither of the two ports has fuel in its slot or on a belt into its fuel input, so the drone stays home once the energy it has left is used up. Bring fuel to one of them.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "stopsItLater",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "crowdedPort",
+            "title": "Crowded port",
+            "summary": "The drones using this port, its own included, need its dock for more time than there is, so they queue there. The times of docking and flying are lowest estimates, so the dock can be busier than this. Pair some of the drones with another port.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "delaysOrWastes",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "nothingToCarry",
+            "title": "Nothing to carry",
+            "summary": "Neither of the two ports has anything to send, in its inventory, or on a belt or in a container on the line into its cargo input, so the drone burns fuel for nothing. Bring cargo to one of them.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "delaysOrWastes",
+            "count": 0,
+            "notCheckedBecause": null
+          }
+        ],
+        "risksNotCheckedBecause": null
+      }
+    },
     "GET /api/v1/world/snapshots/01a2a49e-c4fe-7033-9469-3ea1c4da2d4c/factories": {
       "status": 200,
       "body": []
@@ -42288,6 +42360,91 @@
         ]
       }
     },
+    "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df/drones": {
+      "status": 200,
+      "body": {
+        "holdsDrones": true,
+        "drones": [],
+        "ports": [
+          {
+            "port": {
+              "id": "Persistent_Level:PersistentLevel.Build_DroneStation_C_2147399058",
+              "name": "Arlanda",
+              "position": {
+                "x": 2495,
+                "y": -1899,
+                "z": 41
+              }
+            },
+            "riskIndexes": []
+          }
+        ],
+        "risks": [],
+        "riskKinds": [
+          {
+            "kind": "portWithoutPower",
+            "title": "Port without power",
+            "summary": "No power line runs to this drone port, so it docks no drone: not its own, and none that flies there. Connect it to the power grid.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "stopsTheDrone",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "droneWithoutPairing",
+            "title": "Drone without a pairing",
+            "summary": "A drone has its home at this port, but the port isn't paired with another one, so the drone has nowhere to fly to. Pair the port.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "stopsTheDrone",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "pairingWithoutDrone",
+            "title": "Pairing without a drone",
+            "summary": "This port is paired with another one, but it has no drone and no other port's drone flies to it, so nothing is carried. Give it a drone.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "stopsTheDrone",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "noFuelAtEitherPort",
+            "title": "No fuel at either port",
+            "summary": "Neither of the two ports has fuel in its slot or on a belt into its fuel input, so the drone stays home once the energy it has left is used up. Bring fuel to one of them.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "stopsItLater",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "crowdedPort",
+            "title": "Crowded port",
+            "summary": "The drones using this port, its own included, need its dock for more time than there is, so they queue there. The times of docking and flying are lowest estimates, so the dock can be busier than this. Pair some of the drones with another port.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "delaysOrWastes",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "nothingToCarry",
+            "title": "Nothing to carry",
+            "summary": "Neither of the two ports has anything to send, in its inventory, or on a belt or in a container on the line into its cargo input, so the drone burns fuel for nothing. Bring cargo to one of them.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "delaysOrWastes",
+            "count": 0,
+            "notCheckedBecause": null
+          }
+        ],
+        "risksNotCheckedBecause": null
+      }
+    },
     "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df/factories": {
       "status": 200,
       "body": [
@@ -56246,6 +56403,78 @@
             "notCheckedBecause": null
           }
         ]
+      }
+    },
+    "GET /api/v1/world/snapshots/01a2a49e-cbf5-7cbf-af82-7d121ac4ea66/drones": {
+      "status": 200,
+      "body": {
+        "holdsDrones": true,
+        "drones": [],
+        "ports": [],
+        "risks": [],
+        "riskKinds": [
+          {
+            "kind": "portWithoutPower",
+            "title": "Port without power",
+            "summary": "No power line runs to this drone port, so it docks no drone: not its own, and none that flies there. Connect it to the power grid.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "stopsTheDrone",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "droneWithoutPairing",
+            "title": "Drone without a pairing",
+            "summary": "A drone has its home at this port, but the port isn't paired with another one, so the drone has nowhere to fly to. Pair the port.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "stopsTheDrone",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "pairingWithoutDrone",
+            "title": "Pairing without a drone",
+            "summary": "This port is paired with another one, but it has no drone and no other port's drone flies to it, so nothing is carried. Give it a drone.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "stopsTheDrone",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "noFuelAtEitherPort",
+            "title": "No fuel at either port",
+            "summary": "Neither of the two ports has fuel in its slot or on a belt into its fuel input, so the drone stays home once the energy it has left is used up. Bring fuel to one of them.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "stopsItLater",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "crowdedPort",
+            "title": "Crowded port",
+            "summary": "The drones using this port, its own included, need its dock for more time than there is, so they queue there. The times of docking and flying are lowest estimates, so the dock can be busier than this. Pair some of the drones with another port.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "delaysOrWastes",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "nothingToCarry",
+            "title": "Nothing to carry",
+            "summary": "Neither of the two ports has anything to send, in its inventory, or on a belt or in a container on the line into its cargo input, so the drone burns fuel for nothing. Bring cargo to one of them.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "delaysOrWastes",
+            "count": 0,
+            "notCheckedBecause": null
+          }
+        ],
+        "risksNotCheckedBecause": null
       }
     },
     "GET /api/v1/world/snapshots/01a2a49e-cbf5-7cbf-af82-7d121ac4ea66/factories": {
@@ -117503,6 +117732,78 @@
             "notCheckedBecause": null
           }
         ]
+      }
+    },
+    "GET /api/v1/world/snapshots/01a2a49e-cf2a-755f-9834-505d91bddbd3/drones": {
+      "status": 200,
+      "body": {
+        "holdsDrones": true,
+        "drones": [],
+        "ports": [],
+        "risks": [],
+        "riskKinds": [
+          {
+            "kind": "portWithoutPower",
+            "title": "Port without power",
+            "summary": "No power line runs to this drone port, so it docks no drone: not its own, and none that flies there. Connect it to the power grid.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "stopsTheDrone",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "droneWithoutPairing",
+            "title": "Drone without a pairing",
+            "summary": "A drone has its home at this port, but the port isn't paired with another one, so the drone has nowhere to fly to. Pair the port.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "stopsTheDrone",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "pairingWithoutDrone",
+            "title": "Pairing without a drone",
+            "summary": "This port is paired with another one, but it has no drone and no other port's drone flies to it, so nothing is carried. Give it a drone.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "stopsTheDrone",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "noFuelAtEitherPort",
+            "title": "No fuel at either port",
+            "summary": "Neither of the two ports has fuel in its slot or on a belt into its fuel input, so the drone stays home once the energy it has left is used up. Bring fuel to one of them.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "stopsItLater",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "crowdedPort",
+            "title": "Crowded port",
+            "summary": "The drones using this port, its own included, need its dock for more time than there is, so they queue there. The times of docking and flying are lowest estimates, so the dock can be busier than this. Pair some of the drones with another port.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "delaysOrWastes",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "nothingToCarry",
+            "title": "Nothing to carry",
+            "summary": "Neither of the two ports has anything to send, in its inventory, or on a belt or in a container on the line into its cargo input, so the drone burns fuel for nothing. Bring cargo to one of them.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "delaysOrWastes",
+            "count": 0,
+            "notCheckedBecause": null
+          }
+        ],
+        "risksNotCheckedBecause": null
       }
     },
     "GET /api/v1/world/snapshots/01a2a49e-cf2a-755f-9834-505d91bddbd3/factories": {
