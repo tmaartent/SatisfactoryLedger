@@ -48,7 +48,8 @@ export async function holdBack(page: Page, answer: RegExp): Promise<() => Promis
   const held: (() => Promise<void>)[] = [];
   let released = false;
   await page.route(answer, async (route) => {
-    if (released) await route.fallback();
+    const isAnAnswer = new URL(route.request().url()).pathname.startsWith('/api/');
+    if (released || !isAnAnswer) await route.fallback();
     else held.push(() => route.fallback());
   });
   return async () => {

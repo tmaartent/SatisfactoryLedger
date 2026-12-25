@@ -9,7 +9,7 @@ The retro on the pipe risk fix (`2026-12-25-pipe-risks-before-the-map.md`) found
 | `check.sh dotnet <filter>` said `ok` when the filter matched no test | It fails, and an `ok` shows how many tests passed |
 | With the AppHost running, the build failed with 40 long lines, and the tests then ran on the build before it | One line names the programs that lock the files, and the tests don't run |
 | `check.sh e2e` ran everything, about 10 minutes | `check.sh e2e pipe-design` runs some tests, on the same port and lock as a full run |
-| A raw id on a page went unnoticed | Every page test fails on one, at its end and at each `evidence()` |
+| A raw id on a page went unnoticed | Every page test fails on one, at its end and at each `evidence()`; not on the catalog, which has a column of class names |
 | Holding an answer back was written out in each test | `holdBack(page, /\/map$/)` in `web/e2e/api.ts` |
 | Reproducing a slow phone was a script thrown away afterwards | `scripts/agent/slow-phone.sh` |
 
@@ -24,7 +24,7 @@ The skills `check` and `page-evidence` say when to use these.
 
 ## Design
 
-No production code changed. `holdBack` hides that a page can ask for an answer more than once, and that a request after the release goes straight through.
+No production code changed. `holdBack` hides that a page can ask for an answer more than once, that a request after the release goes straight through, and that the page itself can have an address that ends like the answer's (`/snapshots/<id>/map`).
 
 ## Shortcuts
 

@@ -28,6 +28,8 @@ export const ownOriginOnly = base.extend<{ outside: string[] }>({
 const rawId = /Persistent_Level:\S*|\b(?:Build|BP|Desc|Recipe)_\w+_C\b\S*/g;
 
 async function namesNoRawId(page: Page): Promise<void> {
+  const hasAColumnOfClassNames = new URL(page.url()).pathname === pages.catalog;
+  if (hasAColumnOfClassNames) return;
   const shown = await page.locator('body').innerText();
   expect(shown.match(rawId) ?? [], 'Raw ids on the page').toEqual([]);
 }

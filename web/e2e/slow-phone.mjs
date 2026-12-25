@@ -62,6 +62,8 @@ mkdirSync(shots, { recursive: true });
 const problems = [];
 const look = async (name) => {
   await page.screenshot({ path: join(shots, `${name}.png`) });
+  const hasAColumnOfClassNames = new URL(page.url()).pathname === '/catalog';
+  if (hasAColumnOfClassNames) return;
   const shown = await page.locator('body').innerText();
   for (const id of new Set(shown.match(rawId) ?? []))
     problems.push(`raw id on the page (${name}): ${id}`);
