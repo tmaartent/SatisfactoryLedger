@@ -229,6 +229,43 @@ const designRisks: DesignRisksResponse = {
   ],
 };
 
+const withASideTrack: RailsResponse = {
+  holdsRails: true,
+  tracks: [{ id: 'side', block: 0, blockColour: 0, pathBlock: false }],
+  switches: [],
+  trains: [],
+  trainRiskKinds: [],
+  trainRisksNotCheckedBecause: null,
+};
+
+const sideTrackShapes: MapRails = {
+  tracks: [
+    {
+      id: 'side',
+      railNetwork: 0,
+      unused: false,
+      lengthMetres: 70,
+      curve: [
+        {
+          location: { x: 50, y: 0, z: 0 },
+          arriveTangent: { x: 70, y: 0, z: 0 },
+          leaveTangent: { x: 70, y: 0, z: 0 },
+        },
+        {
+          location: { x: 120, y: 0, z: 0 },
+          arriveTangent: { x: 70, y: 0, z: 0 },
+          leaveTangent: { x: 70, y: 0, z: 0 },
+        },
+      ],
+    },
+  ],
+  signals: [],
+  stations: [],
+  bufferStops: [],
+};
+
+const noRails: MapRails = { tracks: [], signals: [], stations: [], bufferStops: [] };
+
 async function render(
   id?: string,
   mapArt: unknown = null,
@@ -242,15 +279,8 @@ async function render(
     run('run-2', '2026-11-25T14:30:00Z', 1),
     run('run-1', '2026-11-24T09:05:00Z'),
   ],
-  rails: RailsResponse = {
-    holdsRails: true,
-    tracks: [],
-    switches: [],
-    trains: [],
-    trainRiskKinds: [],
-    trainRisksNotCheckedBecause: null,
-  },
-  mapRails: MapRails = { tracks: [], signals: [], stations: [], bufferStops: [] },
+  rails: RailsResponse = withASideTrack,
+  mapRails: MapRails = sideTrackShapes,
 ) {
   const answers = new Map<unknown, unknown>([
     [
@@ -727,19 +757,41 @@ describe('the world map of a snapshot', () => {
     });
 
     it("says a snapshot imported before rails were read doesn't hold the rails, with no toggle", async () => {
-      const { element } = await render('s1', null, undefined, undefined, undefined, {
-        holdsRails: false,
-        tracks: [],
-        switches: [],
-        trains: [],
-        trainRiskKinds: [],
-        trainRisksNotCheckedBecause: null,
-      });
+      const { element } = await render(
+        's1',
+        null,
+        undefined,
+        undefined,
+        undefined,
+        { ...withASideTrack, holdsRails: false, tracks: [] },
+        noRails,
+      );
 
       expect(toggle(element)).toBeNull();
       expect(element.querySelector('.legend')?.textContent).toContain(
         "This snapshot doesn't hold the rails",
       );
+    });
+
+    it('has no toggle, no rails key and no Trains or Rail design tab in a world without rails', async () => {
+      const { element, tabs } = await render(
+        's1',
+        null,
+        undefined,
+        undefined,
+        undefined,
+        { ...withASideTrack, tracks: [] },
+        noRails,
+      );
+
+      expect(toggle(element)).toBeNull();
+      expect(element.querySelector('.legend')?.textContent).not.toMatch(/rails/i);
+      const labels = [...tabs.querySelectorAll('.rail button')].map((button) =>
+        button.getAttribute('aria-label'),
+      );
+      expect(labels).toContain('Pipe design');
+      expect(labels).not.toContain('Trains');
+      expect(labels).not.toContain('Rail design');
     });
   });
 
@@ -847,51 +899,8 @@ describe('the world map of a snapshot', () => {
   });
 
   describe('the Rail design tab (BR-A26)', () => {
-    const withASideTrack: RailsResponse = {
-      holdsRails: true,
-      tracks: [{ id: 'side', block: 0, blockColour: 0, pathBlock: false }],
-      switches: [],
-      trains: [],
-      trainRiskKinds: [],
-      trainRisksNotCheckedBecause: null,
-    };
-
-    const sideTrackShapes: MapRails = {
-      tracks: [
-        {
-          id: 'side',
-          railNetwork: 0,
-          unused: false,
-          lengthMetres: 70,
-          curve: [
-            {
-              location: { x: 50, y: 0, z: 0 },
-              arriveTangent: { x: 70, y: 0, z: 0 },
-              leaveTangent: { x: 70, y: 0, z: 0 },
-            },
-            {
-              location: { x: 120, y: 0, z: 0 },
-              arriveTangent: { x: 70, y: 0, z: 0 },
-              leaveTangent: { x: 70, y: 0, z: 0 },
-            },
-          ],
-        },
-      ],
-      signals: [],
-      stations: [],
-      bufferStops: [],
-    };
-
     it("lists the snapshot's rail design risks and highlights the picked one's tracks on the map", async () => {
-      const { fixture, element, tabs, open } = await render(
-        's1',
-        null,
-        undefined,
-        undefined,
-        undefined,
-        withASideTrack,
-        sideTrackShapes,
-      );
+      const { fixture, element, tabs, open } = await render('s1');
 
       await open('Rail design');
       expect(element.querySelector('.picked-risk')).toBeNull();
@@ -1405,14 +1414,15 @@ describe('the world map of a snapshot', () => {
     });
 
     it("gives a platform its building's tooltip in a snapshot that doesn't hold the rails", async () => {
-      const rendered = await render('snapshot-1', null, undefined, undefined, undefined, {
-        holdsRails: false,
-        tracks: [],
-        switches: [],
-        trains: [],
-        trainRiskKinds: [],
-        trainRisksNotCheckedBecause: null,
-      });
+      const rendered = await render(
+        'snapshot-1',
+        null,
+        undefined,
+        undefined,
+        undefined,
+        { ...withASideTrack, holdsRails: false, tracks: [] },
+        noRails,
+      );
 
       expect(tooltip(rendered, 'platform-1') === undefined).toBe(false);
     });

@@ -59,6 +59,7 @@ export interface PressedRailPiece {
 
 export interface RailsInTheScene {
   readonly key: Signal<RailKey | null>;
+  readonly offersTabs: Signal<boolean>;
   readonly designReport: Signal<RailDesignRisksResponse | undefined>;
   readonly designRisksFailed: Signal<string | null>;
   readonly choice: RailRiskChoice;
@@ -96,7 +97,7 @@ const PickedSignalRadius = 1.2;
 const noRails: MapRails = { tracks: [], signals: [], bufferStops: [], stations: [] };
 
 export function railsInTheScene(view: RailsView): RailsInTheScene {
-  const analysis = railAnalysis(view.snapshot);
+  const analysis = railAnalysis(view.snapshot, view.shapes);
   const { answer, designRisks } = analysis;
   const inView = computed(() => railsInArea(view.shapes() ?? noRails, view.area()));
   const looks = computed(() => trackLooks(view.shapes()?.tracks ?? [], analysis.blocks()));
@@ -162,6 +163,7 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
     choice.lit()?.tab === RailDesignTabKey ? choice.designDetails() : choice.riskDetails(),
   );
   return {
+    offersTabs: analysis.offersTabs,
     designReport,
     designRisksFailed: analysis.designRisksFailed,
     choice,
