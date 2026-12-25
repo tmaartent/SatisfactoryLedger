@@ -25,7 +25,16 @@ export const ownOriginOnly = base.extend<{ outside: string[] }>({
   ],
 });
 
-export const test = ownOriginOnly.extend<{ api: string[]; thrown: string[] }>({
+const rawId = /Persistent_Level:\S*|\b(?:Build|BP|Desc|Recipe)_\w+_C\b\S*/g;
+
+async function namesNoRawId(page: Page): Promise<void> {
+  const hasAColumnOfClassNames = new URL(page.url()).pathname === pages.catalog;
+  if (hasAColumnOfClassNames) return;
+  const shown = await page.locator('body').innerText();
+  expect(shown.match(rawId) ?? [], 'Raw ids on the page').toEqual([]);
+}
+
+export const test = ownOriginOnly.extend<{ api: string[]; thrown: string[]; namesOnly: void }>({
   api: [
     async ({ page }, use) => {
       const unanswered = await answerFromRecording(page);
@@ -44,6 +53,13 @@ export const test = ownOriginOnly.extend<{ api: string[]; thrown: string[] }>({
       });
       await use(thrown);
       expect(thrown, 'Errors the page threw').toEqual([]);
+    },
+    { auto: true },
+  ],
+  namesOnly: [
+    async ({ page }, use) => {
+      await use();
+      if (!page.isClosed()) await namesNoRawId(page);
     },
     { auto: true },
   ],
@@ -80,6 +96,7 @@ export async function evidence(
   name: string,
   ...comparedOnlyWhereTheseShow: Locator[]
 ): Promise<void> {
+  await namesNoRawId(page);
   const { project } = base.info();
   const dir = join(project.testDir, 'evidence', project.name);
   await page.screenshot({ path: join(dir, `${name}.png`) });

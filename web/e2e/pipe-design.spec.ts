@@ -1,6 +1,6 @@
 import { Locator, Page } from '@playwright/test';
 
-import { pipes, snapshot } from './api';
+import { holdBack, pipes, snapshot } from './api';
 import recorded from './fixtures/api.json' with { type: 'json' };
 import {
   evidence,
@@ -340,15 +340,11 @@ test.describe("a pipe's head lift status on the map (BR-A22)", () => {
     await expect(tooltip).toContainText('Head lift: 10 m to spare');
     expect(await orangeAtTheFocus(page)).toBe(0);
 
-    const heldAnalyses: (() => Promise<void>)[] = [];
-    await page.route('**/analysis', (route) => {
-      heldAnalyses.push(() => route.fallback());
-    });
+    const letTheAnalysisIn = await holdBack(page, /\/analysis$/);
     await page.goto(`${pages.pipes}?focus=${pipeId('Build_PipelineMK2_C_2147264909')}`);
     await expect(tooltip).toContainText('Head lift: near the limit, 0 m left under the max');
     const analysis = page.waitForResponse('**/analysis');
-    await page.unroute('**/analysis');
-    await Promise.all(heldAnalyses.map((answer) => answer()));
+    await letTheAnalysisIn();
     await analysis;
     await page.evaluate(() => new Promise((drawn) => setTimeout(drawn, 500)));
     await expect(tooltip).toContainText('Head lift: near the limit, 0 m left under the max');
@@ -450,10 +446,7 @@ test.describe('the pipes while the analysis service works them out (BR-A22, BR-A
   test('names a risk by its building and focuses the map on it while the map is still loading', async ({
     page,
   }) => {
-    const heldMaps: (() => Promise<void>)[] = [];
-    await page.route(new RegExp(`/api/v1/world/snapshots/${pipes}/map$`), (route) => {
-      heldMaps.push(() => route.fallback());
-    });
+    const letTheMapIn = await holdBack(page, new RegExp(`/snapshots/${pipes}/map$`));
     await page.goto(pages.pipes);
     await open(page, 'Pipe design');
     const pump = kind(page, 'A pump without power');
@@ -470,7 +463,7 @@ test.describe('the pipes while the analysis service works them out (BR-A22, BR-A
     expect(Math.abs(focused.x - (await map.boundingBox())!.width / 2)).toBeLessThan(FocusRing);
     await evidence(page, 'risk-focus-before-the-map', map);
 
-    await Promise.all(heldMaps.map((answer) => answer()));
+    await letTheMapIn();
     await expect(page.locator('.leaflet-tooltip')).toContainText('Pipeline Pump Mk.1');
     await mapStoppedMoving(page);
     expect(await placeOnTheMap(page, marker)).toEqual(focused);
@@ -479,10 +472,7 @@ test.describe('the pipes while the analysis service works them out (BR-A22, BR-A
   test('keeps the map where it is when the map comes in with another middle for the pipe in focus', async ({
     page,
   }) => {
-    const heldMaps: (() => Promise<void>)[] = [];
-    await page.route(new RegExp(`/api/v1/world/snapshots/${pipes}/map$`), (route) => {
-      heldMaps.push(() => route.fallback());
-    });
+    const letTheMapIn = await holdBack(page, new RegExp(`/snapshots/${pipes}/map$`));
     await page.goto(pages.pipes);
     await open(page, 'Pipe design');
     const line = kind(page, 'A full line with no loop back');
@@ -494,7 +484,7 @@ test.describe('the pipes while the analysis service works them out (BR-A22, BR-A
     await expect(marker).toBeVisible();
     const focused = await placeOnTheMap(page, marker);
 
-    await Promise.all(heldMaps.map((answer) => answer()));
+    await letTheMapIn();
     await expect(page.locator('.leaflet-tooltip')).toContainText('Pipeline Mk.2');
     await mapStoppedMoving(page);
     expect(await placeOnTheMap(page, marker)).toEqual(focused);

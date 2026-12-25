@@ -284,7 +284,7 @@ test.describe('the Pipe design tab in the 3D view (BR-A24, BR-A25)', () => {
     const betweenTheSmelters = { x: 2522, y: -1976, z: 41 };
     const feedPipe = body.risks.find((risk) => risk.kind === 'feedPipeBelowTheInput')!;
     feedPipe.position = betweenTheSmelters;
-    body.risks.push({ ...feedPipe, piece: `${feedPipe.piece}-unconnected`, unconnected: true });
+    body.risks.push({ ...feedPipe, piece: `${feedPipe.piece}1`, unconnected: true });
     let ready = false;
     await page.route(`**${designRisks}`, (route) =>
       route.fulfill(ready ? { json: body } : { status: 202, json: { status: 'pending' } }),

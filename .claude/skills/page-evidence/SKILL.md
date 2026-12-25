@@ -20,9 +20,14 @@ A changed feature gets its test updated, keeping its shot's name.
 - Every project (Android, iPhone, tablet, desktop) runs the test and saves its own shot. Gate a step with `phone(page)`, `touch(page)` or `tabLiesOverPage(page)` when it exists on some devices only; a skipped project shows as "–" in the table. A phone layout needs no shot of its own: the phone columns of the other shots already show it.
 - Show rails and pipes on the **test worlds**' recorded answers in `web/e2e/fixtures/api.json` (`rails` for the Rail Test World and `pipes` for the Pipe Test World, in `web/e2e/api.ts`): the shot then shows what the owner built by sign. A state a fresh import never produces (pending, failed) is a route in the test, its body valid against the contract and a failure's reason a real error message (`Response status code does not indicate success: 500 (Internal Server Error).`), never an invented finding.
 - **Recording anew** (a test world's save changed, or an answer's shape): `scripts/agent/record-e2e.sh` against this worktree's AppHost (skill `apphost`) imports the worlds, records, and names the answers that changed. A test world built by sign is checked against the game with `scripts/agent/save-trains.sh` (its trains beside their nearest signs), and a truck test world with `scripts/agent/save-trucks.sh` (its truck stations with their per-vehicle fuel records, and its vehicles with their stops); a save is only read, so a name or a train is changed by the owner in the game.
+- **A view that reads two answers** is also tested with the slower one (nearly always the map's) held back: `holdBack(page, /\/map$/)` in `web/e2e/api.ts` returns the function that lets it in. Assert what the view shows and does before and after. The recorded answers come at once, the owner's take seconds.
 - Map helpers for a test (`mapStoppedMoving`, `panUntilOutOfView`, `clearOfTheLegendAndTheFocus`, `zoomIn`, …) are in `web/e2e/map.ts`.
 - Any other state the recorded answers can't show: edit the answer in `api.json` so it stays valid against the contract, and name that in the step log.
 - Prior art: `web/e2e/layout.spec.ts`.
+
+## The owner's world on a phone
+
+`scripts/agent/slow-phone.sh [path]` opens a page of the running AppHost as a phone at 10 Mbit/s, and lists each API answer with its size and when it was in. It fails on a large answer that isn't compressed and on a raw id on the page. Run it when an API answer's shape changes or a view waits for another answer, and put the sizes in the step log.
 
 ## The PR's evidence
 

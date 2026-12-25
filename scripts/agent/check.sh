@@ -3,10 +3,11 @@
 # Usage: scripts/agent/check.sh <target> [arg]
 #   spec <path>       one web spec, e.g. src/app/world/map/map-page.spec.ts
 #   web               npm test, lint, typecheck, production build, format
-#   e2e               the Playwright page tests on recorded answers, then the near-duplicate check pr-evidence.sh
-#                     makes on this branch's screenshots
-#   dotnet [filter]   build (a note when it changes the API contract in api/), then dotnet test (with --filter when
-#                     given; the integration tests need Docker)
+#   e2e [args]        the Playwright page tests on recorded answers, then the near-duplicate check pr-evidence.sh
+#                     makes on this branch's screenshots; with arguments for `playwright test` (pipe-design, a
+#                     <spec>:<line>, --project=<project>) only those tests, and no near-duplicate check
+#   dotnet [filter]   build (a note when it changes the API contract in api/), then, once it builds, dotnet test (with
+#                     --filter when given; the integration tests need Docker)
 #   all               web, dotnet, e2e
 #   stop              stop this worktree's own test processes (a stuck or killed run), never a neighbour's or the AppHost
 set -uo pipefail
@@ -20,11 +21,22 @@ run() {
   shift
   local log="$logs/$name.log"
   if (cd "$root" && "$@") > "$log" 2>&1; then
-    echo "ok   $name  $(grep -E -o 'Tests +[0-9]+ passed[^|]*|Passed! +- Failed: +[0-9]+, Passed: +[0-9]+|[0-9]+ passed|[0-9]+ skipped' "$log" | tr '\n' ' ' | head -c 160)"
+    # dotnet test passes with a filter that matches nothing: --ignore-exit-code 8 lets the other projects run none.
+    if grep -q -E '^ *succeeded: 0[[:space:]]*$' "$log"; then
+      echo "FAIL $name  no test ran and passed: check the filter  (full log: $log)"
+      status=1
+      return 1
+    fi
+    echo "ok   $name  $(grep -E -o 'Tests +[0-9]+ passed[^|]*|(succeeded|skipped): [0-9]+|[0-9]+ passed|[0-9]+ skipped' "$log" | tr '\n' ' ' | head -c 160)"
+  elif grep -q 'The file is locked by: ' "$log"; then
+    echo "FAIL $name  the files to write are locked by $(grep -o 'The file is locked by: "[^"]*"' "$log" | cut -d'"' -f2 | sort -u | paste -sd, | sed 's/,/, /g'): stop this checkout's AppHost (skill apphost), or its test processes with check.sh stop  (full log: $log)"
+    status=1
+    return 1
   else
     echo "FAIL $name  (full log: $log)"
     grep -E -v '^\[[0-9]+/[0-9]+\]' "$log" | grep -E -i -n 'fail|error|expected|received|^ +[0-9]+\) ' | grep -v -E 'Failed: +0|0 failed' | head -40
     status=1
+    return 1
   fi
 }
 
@@ -64,15 +76,16 @@ take_e2e_lock() {
 }
 
 e2e() {
-  rm -rf "$root/web/e2e/evidence"
+  # A run of some tests keeps the other tests' screenshots.
+  [ $# -gt 0 ] || rm -rf "$root/web/e2e/evidence"
   # A port of this worktree's own, from its path, and the next free one if that's taken.
   local port=$((4400 + $(printf '%s' "$root" | cksum | cut -d' ' -f1) % 500))
   while port_in_use $port; do port=$((port + 1)); done
   take_e2e_lock
   local before=$status
-  run e2e env E2E_PORT=$port bash -c 'cd web && npm run -s e2e -- --reporter=line'
+  run e2e env E2E_PORT=$port bash -c 'cd web && npx playwright test --reporter=line "$@"' e2e "$@"
   rm -rf "$e2e_lock"
-  [ $status = "$before" ] && evidence_alike
+  [ $# -eq 0 ] && [ $status = "$before" ] && evidence_alike
 }
 
 # A near-duplicate pair pr-evidence.sh would refuse shows now, not after another full run; only after a passing run, whose
@@ -115,7 +128,8 @@ start_docker() {
 dotnet_checks() {
   local before
   before=$(fingerprint api)
-  run dotnet-build dotnet build SatisfactoryLedger.slnx -v q -nologo
+  # After a failed build the tests would run on the build before it.
+  run dotnet-build dotnet build SatisfactoryLedger.slnx -v q -nologo || return
   [ "$before" = "$(fingerprint api)" ] || echo "note the build changed the API contract in api/; commit it, or undo what changed it"
   local filter=${1:-}
   if ! start_docker; then
@@ -139,10 +153,10 @@ stop() {
 case "${1:-}" in
   spec) run spec bash -c "cd web && npx ng test --include '${2:?spec path}' --watch=false" ;;
   web) web ;;
-  e2e) e2e ;;
+  e2e) shift; e2e "$@" ;;
   dotnet) dotnet_checks "${2:-}" ;;
   all) web; dotnet_checks; e2e ;;
   stop) stop ;;
-  *) sed -n '2,11p' "$0"; exit 2 ;;
+  *) sed -n '2,13p' "$0"; exit 2 ;;
 esac
 exit $status
