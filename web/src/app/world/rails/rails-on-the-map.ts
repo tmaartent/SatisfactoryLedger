@@ -21,7 +21,9 @@ export interface RailsOnTheMap {
   readonly designRisksFailed: Signal<string | null>;
   readonly trainReport: Signal<TrainReport | undefined>;
   readonly trainsFailed: Signal<string | null>;
-  readonly holdsRails: Signal<boolean | undefined>;
+  readonly holdsRails: Signal<boolean>;
+  readonly railsNotRead: Signal<boolean>;
+  readonly offersTabs: Signal<boolean>;
   readonly blocksLegend: Signal<string | null>;
   readonly shown: WritableSignal<boolean>;
   readonly showsPlatforms: Signal<boolean>;
@@ -36,12 +38,9 @@ export function railsOnTheMap(
   view: Pick<MapView, 'highlight'>,
 ): RailsOnTheMap {
   const layer = new RailLayer();
-  const analysis = railAnalysis(params);
-  const { answer } = analysis;
+  const analysis = railAnalysis(params, shapes);
+  const { answer, holdsRails } = analysis;
   const designReport = computed(() => loaded(analysis.designRisks));
-  const holdsRails = computed(
-    () => loaded(answer)?.holdsRails ?? ((shapes()?.tracks.length ?? 0) > 0 ? true : undefined),
-  );
   const looks = computed(() => trackLooks(shapes()?.tracks ?? [], analysis.blocks()));
   const trainReport = computed((): TrainReport | undefined => {
     const rails = loaded(answer);
@@ -89,9 +88,11 @@ export function railsOnTheMap(
     trainReport,
     trainsFailed: analysis.trainsFailed,
     holdsRails,
+    railsNotRead: analysis.railsNotRead,
+    offersTabs: analysis.offersTabs,
     blocksLegend: computed(() => (holdsRails() ? looks().legend : null)),
     shown,
-    showsPlatforms: computed(() => holdsRails() === true && shown()),
+    showsPlatforms: computed(() => holdsRails() && shown()),
     choice,
     attach: (map) => {
       layer.attach(map);

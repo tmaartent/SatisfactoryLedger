@@ -12,6 +12,12 @@
   position: relative;
 }
 
+.map-loading {
+  position: absolute;
+  top: 0;
+  z-index: 1000;
+}
+
 .info {
   padding: 0 16px 16px;
 

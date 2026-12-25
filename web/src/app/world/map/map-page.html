@@ -13,14 +13,14 @@
   }
 </div>
 
-@if (world.isLoading()) {
-  <mat-progress-bar mode="indeterminate" />
-}
 @if (world.error(); as error) {
   <p>The map couldn't be loaded: {{ problem(error) }}</p>
 }
 
 <div class="map-frame">
+  @if (world.isLoading()) {
+    <mat-progress-bar class="map-loading" mode="indeterminate" />
+  }
   <div
     #map
     class="map"
@@ -128,7 +128,7 @@
           <span class="dot consumer"></span>Consumer (sink, loading station; a generator in the
           machines' colours)
         </div>
-        @if (rails.holdsRails() === true) {
+        @if (rails.holdsRails()) {
           <details class="rails-key">
             <summary>Rails</summary>
             <div>
@@ -191,7 +191,7 @@
               >{{ blocks }}
             </div>
           }
-        } @else if (rails.holdsRails() === false) {
+        } @else if (rails.railsNotRead()) {
           <div class="no-rails">This snapshot doesn't hold the rails</div>
         }
         @if (vehicles.holdsPaths()) {
@@ -279,19 +279,21 @@
     </section>
   </ng-template>
 
-  <ng-template appSidebarTab="trains" label="Trains" icon="train" [order]="-0.9">
-    <section class="trains">
-      <app-train-risks-tab
-        [choice]="rails.choice"
-        [report]="rails.trainReport()"
-        [failed]="rails.trainsFailed()"
-        none="No trains run in this snapshot."
-        [seeIn3d]="true"
-      >
-        <p class="muted">Choose a train to see how it's built and where it stops.</p>
-      </app-train-risks-tab>
-    </section>
-  </ng-template>
+  @if (rails.offersTabs()) {
+    <ng-template appSidebarTab="trains" label="Trains" icon="train" [order]="-0.9">
+      <section class="trains">
+        <app-train-risks-tab
+          [choice]="rails.choice"
+          [report]="rails.trainReport()"
+          [failed]="rails.trainsFailed()"
+          none="No trains run in this snapshot."
+          [seeIn3d]="true"
+        >
+          <p class="muted">Choose a train to see how it's built and where it stops.</p>
+        </app-train-risks-tab>
+      </section>
+    </ng-template>
+  }
 
   @if (vehicles.offersTab()) {
     <ng-template appSidebarTab="vehicles" label="Vehicles" icon="local_shipping" [order]="-0.85">
@@ -318,21 +320,23 @@
     </section>
   </ng-template>
 
-  <ng-template appSidebarTab="rail-design" label="Rail design" icon="rail_track" [order]="-0.4">
-    <section class="rail-design">
-      <app-rail-design-tab
-        [choice]="rails.choice"
-        [report]="rails.designReport()"
-        [failed]="rails.designRisksFailed()"
-        [seeIn3d]="true"
-      >
-        <p class="muted">
-          What will stop trains, lock them or let them collide, found from the tracks and signals
-          alone. Click a risk to see it on the map.
-        </p>
-      </app-rail-design-tab>
-    </section>
-  </ng-template>
+  @if (rails.offersTabs()) {
+    <ng-template appSidebarTab="rail-design" label="Rail design" icon="rail_track" [order]="-0.4">
+      <section class="rail-design">
+        <app-rail-design-tab
+          [choice]="rails.choice"
+          [report]="rails.designReport()"
+          [failed]="rails.designRisksFailed()"
+          [seeIn3d]="true"
+        >
+          <p class="muted">
+            What will stop trains, lock them or let them collide, found from the tracks and signals
+            alone. Click a risk to see it on the map.
+          </p>
+        </app-rail-design-tab>
+      </section>
+    </ng-template>
+  }
 
   @if (vehicles.offersDesignTab()) {
     <ng-template appSidebarTab="path-design" label="Path design" icon="road" [order]="-0.35">

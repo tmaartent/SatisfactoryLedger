@@ -14,6 +14,7 @@ import { TrainResponse } from '../../api/models/train-response';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { linkTo } from '../area/see-in-3d';
 import { removeMapWorkingAroundLeafletZoomTimer } from '../map/leaflet-zoom-timer-workaround';
+import { noRails } from './rail-analysis';
 import { railsOnTheMap } from './rails-on-the-map';
 
 const maps: L.Map[] = [];
@@ -68,6 +69,19 @@ const aSideTrack: MapRails = {
   ],
   stations: [],
   bufferStops: [],
+};
+
+const aStation: MapRails['stations'][number] = {
+  id: 'station',
+  name: 'Coal',
+  from: { x: 0, y: 0, z: 0 },
+  to: { x: 16, y: 0, z: 0 },
+  building: {
+    className: 'Build_TrainStation_C',
+    position: { x: 8, y: 0, z: 0 },
+    yaw: 0,
+  },
+  platforms: [],
 };
 
 const withASideTrack: RailsResponse = {
@@ -237,15 +251,35 @@ describe('the rails on the map', () => {
     expect(onTheMap.showsPlatforms()).toBe(false);
   });
 
-  it("says a snapshot imported before rails were read doesn't hold them, and shows no platforms", async () => {
+  it("says a snapshot imported before rails were read doesn't hold them, offers the tabs that say so, and shows no platforms", async () => {
     const { onTheMap } = await onAMap(
       { ...withASideTrack, holdsRails: false, tracks: [] },
       aDeadEnd,
-      { tracks: [], signals: [], stations: [], bufferStops: [] },
+      noRails,
     );
 
+    expect(onTheMap.railsNotRead()).toBe(true);
+    expect(onTheMap.offersTabs()).toBe(true);
     expect(onTheMap.holdsRails()).toBe(false);
     expect(onTheMap.showsPlatforms()).toBe(false);
+  });
+
+  it('offers no toggle, key or tabs in a world without a track or a train station', async () => {
+    const { onTheMap } = await onAMap({ ...withASideTrack, tracks: [] }, aDeadEnd, noRails);
+
+    expect(onTheMap.holdsRails()).toBe(false);
+    expect(onTheMap.offersTabs()).toBe(false);
+    expect(onTheMap.railsNotRead()).toBe(false);
+  });
+
+  it('offers them in a world with only a train station', async () => {
+    const { onTheMap } = await onAMap({ ...withASideTrack, tracks: [] }, aDeadEnd, {
+      ...noRails,
+      stations: [aStation],
+    });
+
+    expect(onTheMap.holdsRails()).toBe(true);
+    expect(onTheMap.offersTabs()).toBe(true);
   });
 });
 

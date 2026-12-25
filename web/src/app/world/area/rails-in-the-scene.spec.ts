@@ -16,6 +16,7 @@ import { TrainResponse } from '../../api/models/train-response';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { Area } from './area-model';
 import { layersFromAbove } from './layers-from-above.testing';
+import { noRails } from '../rails/rail-analysis';
 import { railsInTheScene } from './rails-in-the-scene';
 
 const track = (id: string, from: number, to: number, unused = false): MapTrack => ({
@@ -220,6 +221,27 @@ describe('the tracks in the scene before their blocks are worked out', () => {
     await settled();
     expect(tracksBy(scene)).toEqual({ '#9e9e9e': ['main', 'side'] });
     expect(rails.key()?.tracks.text).toBe('Blocks: not worked out, the rails could not be read');
+  });
+});
+
+describe('the rail tabs in the 3D view', () => {
+  it('are offered while the rails are being worked out', () => {
+    expect(inScene({ rails: stillWorkingOut() }).rails.offersTabs()).toBe(true);
+  });
+
+  it('are offered for a snapshot whose rails were not read', async () => {
+    const { rails, settled } = inScene({
+      rails: { ...blocksOf, holdsRails: false, tracks: [] },
+      shapes: noRails,
+    });
+    await settled();
+    expect(rails.offersTabs()).toBe(true);
+  });
+
+  it('are not offered in a world without rails', async () => {
+    const { rails, settled } = inScene({ rails: { ...blocksOf, tracks: [] }, shapes: noRails });
+    await settled();
+    expect(rails.offersTabs()).toBe(false);
   });
 });
 

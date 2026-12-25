@@ -456,21 +456,23 @@
   </section>
 </ng-template>
 @if (factory() === undefined) {
-  <ng-template appSidebarTab="trains" label="Trains" icon="train" [order]="0.55">
-    <section class="trains">
-      <app-train-risks-tab
-        [choice]="rails.choice"
-        [report]="rails.trainReport()"
-        [failed]="rails.trainsFailed()"
-        none="No train risk lies in this area."
-      >
-        <p class="muted">
-          The trains with a risk here. Choose a train, then a risk's place to light it up with the
-          routes of the trains it concerns.
-        </p>
-      </app-train-risks-tab>
-    </section>
-  </ng-template>
+  @if (rails.offersTabs()) {
+    <ng-template appSidebarTab="trains" label="Trains" icon="train" [order]="0.55">
+      <section class="trains">
+        <app-train-risks-tab
+          [choice]="rails.choice"
+          [report]="rails.trainReport()"
+          [failed]="rails.trainsFailed()"
+          none="No train risk lies in this area."
+        >
+          <p class="muted">
+            The trains with a risk here. Choose a train, then a risk's place to light it up with the
+            routes of the trains it concerns.
+          </p>
+        </app-train-risks-tab>
+      </section>
+    </ng-template>
+  }
   @if (vehicles.offersTab()) {
     <ng-template appSidebarTab="vehicles" label="Vehicles" icon="local_shipping" [order]="0.57">
       <section class="vehicles">
@@ -493,20 +495,22 @@
       </section>
     </ng-template>
   }
-  <ng-template appSidebarTab="rail-design" label="Rail design" icon="rail_track" [order]="0.6">
-    <section class="rail-design">
-      <app-rail-design-tab
-        [choice]="rails.choice"
-        [report]="rails.designReport()"
-        [failed]="rails.designRisksFailed()"
-      >
-        <p class="muted">
-          What will stop trains, lock them or let them collide here, found from the tracks and
-          signals alone. Click a risk to light it up in the view.
-        </p>
-      </app-rail-design-tab>
-    </section>
-  </ng-template>
+  @if (rails.offersTabs()) {
+    <ng-template appSidebarTab="rail-design" label="Rail design" icon="rail_track" [order]="0.6">
+      <section class="rail-design">
+        <app-rail-design-tab
+          [choice]="rails.choice"
+          [report]="rails.designReport()"
+          [failed]="rails.designRisksFailed()"
+        >
+          <p class="muted">
+            What will stop trains, lock them or let them collide here, found from the tracks and
+            signals alone. Click a risk to light it up in the view.
+          </p>
+        </app-rail-design-tab>
+      </section>
+    </ng-template>
+  }
 }
 @if (!embedded()) {
   <ng-template appSidebarTab="factories" label="Factories" icon="factory" [order]="1">

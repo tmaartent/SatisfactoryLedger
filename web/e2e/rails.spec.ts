@@ -1,6 +1,6 @@
 import { Page } from '@playwright/test';
 
-import { rails as railWorld, snapshot } from './api';
+import { rails as railWorld, snapshot, trucks as worldWithoutRails } from './api';
 import recorded from './fixtures/api.json' with { type: 'json' };
 import { evidence, expect, pages, phone, tabLiesOverPage, test, touch, whole } from './test';
 import {
@@ -633,6 +633,38 @@ test.describe('the rail layer on the world map', () => {
     await expect(page.locator('section.trains')).toContainText(
       "The train risks weren't checked: The snapshot doesn't hold the rails: import the save again to check this.",
     );
+  });
+
+  test('offers no rail toggle, rails key, Trains tab or Rail design tab in a world without rails, on the map and in 3D', async ({
+    page,
+  }) => {
+    const tab = (name: string) => page.locator(`app-sidebar nav.rail button[aria-label="${name}"]`);
+    await page.goto(`/snapshots/${worldWithoutRails}/map`);
+    await whole(page);
+
+    await expect(page.getByRole('button', { name: 'Vehicle path layer' })).toBeVisible();
+    await expect(toggle(page)).toHaveCount(0);
+    await expect(page.locator('.legend')).not.toContainText('Rails');
+    await expect(page.locator('.legend')).not.toContainText('hold the rails');
+    await expect(tab('Pipe design')).toBeVisible();
+    await expect(tab('Trains')).toHaveCount(0);
+    await expect(tab('Rail design')).toHaveCount(0);
+    await expect(page.locator('path.vehicle-path').first()).toBeAttached();
+    await mapStoppedMoving(page);
+    await evidence(
+      page,
+      'world-without-rails',
+      page.locator('.layer-toggles'),
+      page.locator('app-sidebar nav.rail'),
+    );
+
+    await page.goto(
+      `/snapshots/${worldWithoutRails}/area?x0=228000&y0=-178000&x1=246000&y1=-158000`,
+    );
+    await whole(page);
+    await expect(tab('Vehicles')).toBeVisible();
+    await expect(tab('Trains')).toHaveCount(0);
+    await expect(tab('Rail design')).toHaveCount(0);
   });
 
   const railWorldsRails = new RegExp(
