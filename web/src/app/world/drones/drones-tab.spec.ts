@@ -151,6 +151,21 @@ describe('DronesTab', () => {
     expect(tab.querySelector('li .muted')?.textContent?.trim()).toBe(fact);
   });
 
+  it('says on the row of a port without a pairing that its drone was queueing', () => {
+    const tab = tabShowing(
+      answered(
+        [{ ...flying('i', ironHub, null), queueing: { port: copper, seconds: 12.2 } }],
+        [{ kind: 'droneWithoutPairing', port: ironHub, numbers: [] }],
+        [{ port: ironHub, riskIndexes: [0] }],
+      ),
+    );
+
+    expect(tab.querySelector('li .flight')?.textContent?.trim()).toBe('Iron Hub');
+    expect(tab.querySelector('li .queueing')?.textContent?.trim()).toBe(
+      'Was queueing at Copper Outpost for 12 s',
+    );
+  });
+
   it('says so when no drone flies between two ports', () => {
     const tab = tabShowing(answered([flying('i', ironHub, null)]));
 

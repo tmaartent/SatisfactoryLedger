@@ -112,7 +112,7 @@ public class SavedDronesTests
     [Fact]
     public void A_drone_belongs_to_its_home_port_and_burns_a_fuel()
     {
-        SavedDrone read = Assert.Single(Read(Drone(fuel: RocketFuel, energyLeft: 68_264.81f)).Drones);
+        SavedDrone read = Assert.Single(ReadWithBothPorts(Drone(fuel: RocketFuel, energyLeft: 68_264.81f)).Drones);
 
         Assert.Equal((Id("BP_DroneTransport_C_1"), BuildableId.Of(Home), RocketFuel), (read.Id, read.Home, read.Fuel));
     }
@@ -120,7 +120,7 @@ public class SavedDronesTests
     [Fact]
     public void A_drone_without_a_fuel_can_have_energy_left()
     {
-        SavedDrone read = Assert.Single(Read(Drone(fuel: null, energyLeft: 66_174.58f)).Drones);
+        SavedDrone read = Assert.Single(ReadWithBothPorts(Drone(fuel: null, energyLeft: 66_174.58f)).Drones);
 
         Assert.Null(read.Fuel);
         Assert.Equal(new Dictionary<string, decimal> { [RocketFuel] = 66_174.58m }, read.EnergyLeftMegajoules);
@@ -129,7 +129,7 @@ public class SavedDronesTests
     [Fact]
     public void A_drone_that_circles_a_port_until_it_may_dock_is_queueing_there()
     {
-        SavedDrone read = Assert.Single(Read(Drone(active: RequestDocking("SFlyToQueueLocation", seconds: 594.95966f))).Drones);
+        SavedDrone read = Assert.Single(ReadWithBothPorts(Drone(active: RequestDocking("SFlyToQueueLocation", seconds: 594.95966f))).Drones);
 
         Assert.Equal(new SavedQueueing(BuildableId.Of(Hub), 594.96m), read.Queueing);
     }
@@ -137,7 +137,7 @@ public class SavedDronesTests
     [Fact]
     public void A_drone_that_comes_down_to_dock_is_not_queueing()
     {
-        SavedDrone read = Assert.Single(Read(Drone(active: RequestDocking("SDescendToDockingLocation", seconds: 3.8967f))).Drones);
+        SavedDrone read = Assert.Single(ReadWithBothPorts(Drone(active: RequestDocking("SDescendToDockingLocation", seconds: 3.8967f))).Drones);
 
         Assert.Null(read.Queueing);
     }
@@ -145,7 +145,25 @@ public class SavedDronesTests
     [Fact]
     public void A_drone_still_on_its_way_to_a_port_is_not_queueing()
     {
-        SavedDrone read = Assert.Single(Read(Drone(queued: RequestDocking("STravelToQueueLocation", seconds: 0))).Drones);
+        SavedDrone read = Assert.Single(ReadWithBothPorts(Drone(queued: RequestDocking("STravelToQueueLocation", seconds: 0))).Drones);
+
+        Assert.Null(read.Queueing);
+    }
+
+    [Fact]
+    [Trait("Rule", "BR-A31")]
+    public void A_drone_whose_home_port_the_save_does_not_hold_is_left_out()
+    {
+        SavedDrones read = Read(Port(Hub), Info(Hub), Drone());
+
+        Assert.Empty(read.Drones);
+    }
+
+    [Fact]
+    [Trait("Rule", "BR-A31")]
+    public void A_drone_that_asks_to_dock_at_a_port_the_save_does_not_hold_is_not_queueing()
+    {
+        SavedDrone read = Assert.Single(Read(Port(Home), Info(Home), Drone(active: RequestDocking("SFlyToQueueLocation", seconds: 60))).Drones);
 
         Assert.Null(read.Queueing);
     }
@@ -153,6 +171,8 @@ public class SavedDronesTests
     private static IEnumerable<string> BroughtBy(BuildableId belt) => Get<SavedLogistics>(belt).Contents!.Keys;
 
     private static SavedDrones Read(params ComponentObject[] objects) => DronesFromSave.Of(SavedObjects(objects));
+
+    private static SavedDrones ReadWithBothPorts(ActorObject drone) => Read(Port(Home), Info(Home), Port(Hub), Info(Hub), drone);
 
     private static SavedDronePort PortOf(SavedDrones drones, string path) => Assert.Single(drones.Ports, port => port.Id.Id == path);
 

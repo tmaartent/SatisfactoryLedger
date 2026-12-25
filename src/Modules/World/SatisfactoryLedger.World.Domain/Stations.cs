@@ -9,13 +9,20 @@ public sealed class Stations(WorldGraph world)
             || (fuel.Belt is { } belt && LinesInto(belt, pastSorters: true).Prepend(world.Find(belt)).OfType<Logistics>().SelectMany(HeldOn).Any());
     }
 
+    public bool HasCargoToSend(Station.DronePort port)
+    {
+        ArgumentNullException.ThrowIfNull(port);
+        return port.ToSend.Count > 0 || BeltsBring(port).Count > 0;
+    }
+
     public IReadOnlySet<ItemId> BeltsBring(Station station)
     {
         ArgumentNullException.ThrowIfNull(station);
         return station switch
         {
-            Station.DronePort port => LinesInto(port.Id, pastSorters: true, except: port.FuelBelt).SelectMany(HeldOn).ToHashSet(),
-            _ => LinesInto(station.Id, pastSorters: false).SelectMany(line => Holding.Of(line.Carrying)).Except(FuelOf(station.Id)).ToHashSet(),
+            Station.DronePort port => LinesInto(port.Id, pastSorters: true, except: port.Fuel.Belt).SelectMany(HeldOn).ToHashSet(),
+            Station.Truck truck => LinesInto(truck.Id, pastSorters: false).SelectMany(line => Holding.Of(line.Carrying)).Except(FuelOf(truck.Id)).ToHashSet(),
+            _ => throw new ArgumentOutOfRangeException(nameof(station), station, "A kind of station without what its belts bring."),
         };
     }
 

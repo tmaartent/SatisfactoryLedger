@@ -19,14 +19,16 @@ interface DroneRow {
   readonly id: string;
   readonly name: string;
   readonly risks: readonly ListedDroneRisk[];
-}
-
-export interface ListedDrone extends DroneRow {
-  readonly line: FlightLine;
   readonly wasQueueing: string | null;
 }
 
+export interface ListedDrone extends DroneRow {
+  readonly kind: 'flight';
+  readonly line: FlightLine;
+}
+
 export interface PortWithoutAFlight extends DroneRow {
+  readonly kind: 'portWithoutAFlight';
   readonly at: MapPoint;
 }
 
@@ -64,26 +66,35 @@ export function droneListing(
           home: home.name,
           firstRisk: riskIndexes.at(0),
           row: {
+            kind: 'flight',
             id,
             name: `${portName(home)} → ${portName(pairedWith)}`,
             risks: risksAt(riskIndexes),
-            line: flightLine(home.position, pairedWith.position),
             wasQueueing: queueing && wasQueueing(queueing),
-          },
+            line: flightLine(home.position, pairedWith.position),
+          } satisfies ListedDrone,
         }
       : [],
   );
+  const queueingFactOfItsDrone = ({ id }: DronePortResponse): string | null => {
+    const queueing = answer.drones.find(
+      ({ home, queueing }) => home.id === id && queueing,
+    )?.queueing;
+    return queueing ? wasQueueing(queueing) : null;
+  };
   const portsWithoutAFlight = answer.ports
     .filter(({ riskIndexes }) => riskIndexes.length > 0)
     .map(({ port, riskIndexes }) => ({
       home: port.name,
       firstRisk: riskIndexes.at(0),
       row: {
+        kind: 'portWithoutAFlight',
         id: port.id,
         name: portName(port),
         risks: risksAt(riskIndexes),
+        wasQueueing: queueingFactOfItsDrone(port),
         at: fromMetres(port.position),
-      },
+      } satisfies PortWithoutAFlight,
     }));
   return {
     state: 'ready',
