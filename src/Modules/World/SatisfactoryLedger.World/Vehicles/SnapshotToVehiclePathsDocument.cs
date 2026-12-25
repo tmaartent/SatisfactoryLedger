@@ -19,7 +19,7 @@ internal static class SnapshotToVehiclePathsDocument
 
     private static VehiclePathLayoutDocument WithWhereVehiclesCanRefuel(VehiclePathLayoutDocument paths, SnapshotDocument snapshot)
     {
-        WorldGraph world = snapshot.ToWorldGraph();
+        var stations = new Stations(snapshot.ToWorldGraph());
         Dictionary<string, StationFuel?> fuelAt = DocumentToVehiclePathLayout.LayoutOf(paths).Stations.ToDictionary(station => station.Id.Id, station => station.Fuel);
         return paths with
         {
@@ -27,7 +27,7 @@ internal static class SnapshotToVehiclePathsDocument
             [
                 .. paths.Stations.Select(station => station with
                 {
-                    CanRefuel = fuelAt[station.Id] is { } fuel ? fuel.CanRefuel(world) : CanRefuelInAnOlderSnapshot(station.Id, snapshot),
+                    CanRefuel = fuelAt[station.Id] is { } fuel ? stations.CanRefuel(fuel) : CanRefuelInAnOlderSnapshot(station.Id, snapshot),
                 }),
             ],
         };

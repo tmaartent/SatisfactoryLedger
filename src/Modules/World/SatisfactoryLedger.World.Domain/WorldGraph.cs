@@ -39,12 +39,4 @@ public sealed class WorldGraph
     public IEnumerable<Buildable> Upstream(BuildableId id) => _upstream[id];
 
     public IEnumerable<Buildable> Downstream(BuildableId id) => _downstream[id];
-
-    public IReadOnlyList<Logistics> LinesInto(BuildableId id, bool pastSorters) =>
-        LinesUpstream.Into(
-            id,
-            current => Upstream(current).OfType<Logistics>(),
-            logistics => logistics.Id,
-            logistics => logistics.SortRules.Count > 0,
-            pastSorters);
 }
