@@ -12,12 +12,13 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 
 import { ChosenRisk } from '../risks/chosen-risk';
 import { KindsNotChecked } from '../risks/kinds-not-checked';
+import { RiskCount } from '../risks/risk-count';
 import { VehicleChoice } from './vehicle-choice';
 import { ListedVehicle } from './vehicle-listing';
 
 @Component({
   selector: 'app-vehicles-tab',
-  imports: [ChosenRisk, KindsNotChecked, MatIconModule, MatProgressBarModule],
+  imports: [ChosenRisk, KindsNotChecked, MatIconModule, MatProgressBarModule, RiskCount],
   templateUrl: './vehicles-tab.html',
   styleUrl: './vehicles-tab.scss',
 })

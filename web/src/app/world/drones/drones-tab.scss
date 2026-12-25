@@ -45,22 +45,6 @@ li > button {
   grid-column: 2 / -1;
 }
 
-.risk-count {
-  min-width: 20px;
-  padding: 0 6px;
-  border-radius: 10px;
-  background: var(--mat-sys-error);
-  color: var(--mat-sys-on-error);
-  font: var(--mat-sys-label-small);
-  line-height: 18px;
-  text-align: center;
-
-  &.none {
-    background: none;
-    color: var(--mat-sys-on-surface-variant);
-  }
-}
-
 .risks {
   margin: 0;
   padding: 4px 4px 8px 42px;
