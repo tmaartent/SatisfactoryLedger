@@ -24,10 +24,10 @@ internal static class SnapshotToDronesDocument
         {
             Ports =
             [
-                .. drones.Ports.Select(port => port with
+                .. drones.Ports.Select(port => (Document: port, Station: StationOf(port))).Select(port => port.Document with
                 {
-                    CanRefuel = stations.CanRefuel(new StationFuel([.. port.FuelInSlot.Select(ItemId.Of)], FuelBeltOf(port))),
-                    HasCargoToSend = port.ToSend.Count > 0 || stations.BeltsBring(new Station.DronePort(BuildableId.Of(port.Id), FuelBeltOf(port))).Count > 0,
+                    CanRefuel = stations.CanRefuel(port.Station.Fuel),
+                    HasCargoToSend = stations.HasCargoToSend(port.Station),
                 }),
             ],
             FuelMetresPerSecond = snapshot.DronePorts?
@@ -37,5 +37,8 @@ internal static class SnapshotToDronesDocument
         };
     }
 
-    private static BuildableId? FuelBeltOf(DronePortDocument port) => port.FuelBelt is { } belt ? BuildableId.Of(belt) : null;
+    private static Station.DronePort StationOf(DronePortDocument port) => new(
+        BuildableId.Of(port.Id),
+        new StationFuel([.. port.FuelInSlot.Select(ItemId.Of)], port.FuelBelt is { } belt ? BuildableId.Of(belt) : null),
+        [.. port.ToSend.Keys.Select(ItemId.Of)]);
 }

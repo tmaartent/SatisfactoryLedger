@@ -8,5 +8,5 @@ public abstract record Station
 
     public sealed record Truck(BuildableId Id) : Station(Id);
 
-    public sealed record DronePort(BuildableId Id, BuildableId? FuelBelt) : Station(Id);
+    public sealed record DronePort(BuildableId Id, StationFuel Fuel, IReadOnlyCollection<ItemId> ToSend) : Station(Id);
 }

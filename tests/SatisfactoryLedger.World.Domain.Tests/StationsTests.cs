@@ -160,7 +160,7 @@ public class StationsTests
 
     private static IReadOnlySet<ItemId> BeltsBring(WorldGraph world) => new Stations(world).BeltsBring(new Station.Truck(Stop));
 
-    private static IReadOnlySet<ItemId> BeltsBringToThePort(WorldGraph world) => new Stations(world).BeltsBring(new Station.DronePort(Stop, FuelBelt: Last.Id));
+    private static IReadOnlySet<ItemId> BeltsBringToThePort(WorldGraph world) => new Stations(world).BeltsBring(new Station.DronePort(Stop, new StationFuel([], Last.Id), ToSend: []));
 
     private static Logistics Carrying(string id, params ItemId[] items) =>
         new(BuildableId.Of(id), LogisticsKind.Belt, null) { Carrying = items.ToDictionary(item => item, _ => 1m) };
