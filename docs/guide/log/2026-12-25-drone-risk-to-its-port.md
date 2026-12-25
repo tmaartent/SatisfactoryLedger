@@ -25,6 +25,7 @@ None.
 
 - **The port gets no ring of its own.** It stands where the thick line starts or ends. A port without a flight keeps its ring, as it has no line.
 - **The zoom is the one a port without a flight gets**, so the rest of a long flight falls outside the view. A click on the line shows the whole flight again.
+- **A second click on the same risk still lets it go**, and doesn't move the map. So after moving the map away, it takes two clicks to come back to the port.
 
 ## Tests
 

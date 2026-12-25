@@ -211,20 +211,23 @@ const chosenRisk = (page: Page) =>
 
 const chosenRow = (page: Page) => dronesTab(page).locator('button.row[aria-expanded="true"]');
 
-const endOfTheChosenLine = (page: Page, end: 'home' | 'pairedWith') =>
-  lines(page, '.chosen').evaluate((line: SVGPathElement, end) => {
-    const { x, y } = line.getPointAtLength(end === 'home' ? 0 : line.getTotalLength());
-    const { x: left, y: top } = new DOMPoint(x, y).matrixTransform(line.getScreenCTM()!);
-    return { left, top };
-  }, end);
-
-const endsUnderTheSidebarOrAButton = (page: Page) =>
-  lines(page, '.chosen').evaluate((line: SVGPathElement) =>
-    [0, line.getTotalLength()].filter((along) => {
+const endsOfTheChosenLine = (page: Page) =>
+  lines(page, '.chosen').evaluate((line: SVGPathElement) => {
+    const [home, pairedWith] = [0, line.getTotalLength()].map((along) => {
       const { x, y } = line.getPointAtLength(along);
       const end = new DOMPoint(x, y).matrixTransform(line.getScreenCTM()!);
-      return document.elementFromPoint(end.x, end.y)?.closest('app-sidebar, .layer-toggles');
-    }),
+      return { x: end.x, y: end.y };
+    });
+    return { home, pairedWith };
+  });
+
+const endsUnderTheSidebarOrAButton = async (page: Page) =>
+  page.evaluate(
+    (ends) =>
+      ends.filter(({ x, y }) =>
+        document.elementFromPoint(x, y)?.closest('app-sidebar, .layer-toggles'),
+      ),
+    Object.values(await endsOfTheChosenLine(page)),
   );
 
 async function openDrones(page: Page): Promise<void> {
@@ -344,13 +347,14 @@ test.describe('The flight lines on the map', () => {
     await expect(chosenRisk(page).getByRole('link')).toHaveCount(0);
     await expect(lines(page, '.chosen')).toHaveCount(1);
     await mapStoppedMoving(page);
-    const steelYardInFocus = await endOfTheChosenLine(page, 'home');
+    const { home: steelYardInFocus } = await endsOfTheChosenLine(page);
     await risksOfTheChosenRow(page).nth(1).click();
     await expect(chosenRisk(page)).toContainText('so they queue there');
     await mapStoppedMoving(page);
-    const ironHubInFocus = await endOfTheChosenLine(page, 'pairedWith');
-    expect(Math.abs(ironHubInFocus.left - steelYardInFocus.left)).toBeLessThan(PixelsOffByRounding);
-    expect(Math.abs(ironHubInFocus.top - steelYardInFocus.top)).toBeLessThan(PixelsOffByRounding);
+    const { pairedWith: ironHubInFocus } = await endsOfTheChosenLine(page);
+    expect(
+      Math.hypot(ironHubInFocus.x - steelYardInFocus.x, ironHubInFocus.y - steelYardInFocus.y),
+    ).toBeLessThan(PixelsOffByRounding);
 
     await rowOf(page, 'Copper Outpost → Iron Hub').click();
     await expect(lines(page, '.chosen')).toHaveAttribute(
