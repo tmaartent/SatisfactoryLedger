@@ -67,6 +67,8 @@ internal static class HandBuiltSave
         Property = new ArrayObjectProperty { Values = [.. paths.Select(Reference)] },
     };
 
+    public static ObjectProperty Link(string name, string path) => new() { Name = name, Value = Reference(path) };
+
     public static ObjectReference Reference(string path) => new() { LevelName = "Persistent_Level", PathName = path };
 
 }

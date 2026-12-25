@@ -33,7 +33,7 @@ internal static class WorldMap
                             provider.Id, provider.ClassName, provider.Resource ?? node?.Resource, provider.Node, node?.Purity, provider.Position!, provider.Yaw ?? 0);
                     }),
                 .. unconnected.Where(station => station.Unloads)
-                    .Select(station => new MapProvider(station.Id, station.ClassName!, null, null, null, PlaceOf(station), station.Yaw ?? 0)),
+                    .Select(station => new MapProvider(station.Id, station.ClassName!, null, null, null, PlaceOf(station.Place), station.Yaw ?? 0)),
             ],
             [
                 .. snapshot.Buildables.Where(buildable => buildable.Curve is { Count: > 0 })
@@ -50,7 +50,9 @@ internal static class WorldMap
             [
                 .. Having(BuildableDocumentRole.Consumer).Select(buildable => Building(buildable)),
                 .. unconnected.Where(station => !station.Unloads)
-                    .Select(station => new MapBuilding(station.Id, station.ClassName!, PlaceOf(station), station.Yaw ?? 0, null, false)),
+                    .Select(station => new MapBuilding(station.Id, station.ClassName!, PlaceOf(station.Place), station.Yaw ?? 0, null, false)),
+                .. DronePortsWithoutBelts(snapshot)
+                    .Select(port => new MapBuilding(port.Id, port.ClassName, PlaceOf(port.Place), port.Yaw, null, false)),
             ],
             snapshot.Footprints ?? [],
             MapRails.From(RailShapes.Of(snapshot.Rails)),
@@ -66,7 +68,13 @@ internal static class WorldMap
         return [.. (snapshot.VehiclePaths?.Stations ?? []).Where(station => station.ClassName is not null && !inTheFlow.Contains(station.Id))];
     }
 
-    private static PositionDocument PlaceOf(TruckStationDocument station) => new(station.Place.X, station.Place.Y, station.Place.Z);
+    private static IEnumerable<Contracts.Drones.DronePortDocument> DronePortsWithoutBelts(SnapshotDocument snapshot)
+    {
+        HashSet<string> inTheFlow = [.. snapshot.Buildables.Select(buildable => buildable.Id)];
+        return (snapshot.Drones?.Ports ?? []).Where(port => !inTheFlow.Contains(port.Id));
+    }
+
+    private static PositionDocument PlaceOf(Contracts.Rails.PositionDocument place) => new(place.X, place.Y, place.Z);
 
     private static MapBuilding Building(BuildableDocument buildable) =>
         new(buildable.Id, buildable.ClassName, buildable.Position!, buildable.Yaw ?? 0, buildable.Contents,

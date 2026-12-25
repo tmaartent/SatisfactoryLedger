@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 
 using SatisfactoryLedger.SharedKernel;
+using SatisfactoryLedger.World.Contracts.Drones;
 using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.SaveFile;
 
@@ -29,7 +30,7 @@ internal sealed record BuildableDocument(
     IReadOnlyDictionary<string, decimal>? OutputContents = null,
     string? Fuel = null,
     bool TakesLeftoversOnly = false,
-    DroneDocument? Drone = null,
+    DroneRouteDocument? Drone = null,
     int? LooseEnds = null,
     string? PumpsInto = null,
     bool? HasPowerConnection = null,
@@ -60,7 +61,6 @@ internal sealed record BuildableDocument(
         Yaw = Math.Round(saved.Yaw, 2),
         Stock = saved.Stock,
         Burns = saved.Burns?.Order(StringComparer.Ordinal).ToList(),
-        Drone = saved.Drone is { } route ? new DroneDocument(route.Paired.Id, route.DistanceMetres, route.LatestTripSeconds) : null,
     };
 
     private static Dictionary<string, decimal>? CubicMetres(IReadOnlyDictionary<string, decimal>? contents, IReadOnlySet<string> fluids) =>

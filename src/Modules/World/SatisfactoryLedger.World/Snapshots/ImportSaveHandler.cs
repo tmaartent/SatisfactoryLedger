@@ -43,7 +43,7 @@ internal sealed class ImportSaveHandler(IDbContextOutbox<WorldDbContext> outbox,
         string[] extractors = [.. saved.Buildables.OfType<SavedProvider>().Select(provider => provider.ClassName).Distinct()];
         string[] tiers = [.. saved.Buildables.OfType<SavedLogistics>().Select(logistics => logistics.ClassName).Distinct()];
         string[] nodes = [.. saved.Buildables.OfType<SavedProvider>().Select(provider => provider.Node).OfType<string>().Distinct()];
-        string[] classes = [.. saved.Buildables.Select(buildable => buildable.ClassName).Distinct()];
+        string[] classes = [.. saved.Buildables.Select(buildable => buildable.ClassName).Union(SavedDroneLayout.PortClassesOf(saved.Drones))];
 
         IReadOnlyList<CatalogRecipe> recipesKnown = await catalog.GetRecipesAsync(recipes, cancellationToken);
         IReadOnlyList<CatalogResourceNode> nodesKnown = await catalog.GetResourceNodesAsync(nodes, cancellationToken);

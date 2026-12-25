@@ -114,6 +114,10 @@ internal static class GameClasses
 
     public static bool IsDronePort(string className) => className == "Build_DroneStation_C";
 
+    public static bool IsDrone(string className) => className == "BP_DroneTransport_C";
+
+    public const string DronePortCargoInput = "Input1";
+
     public static string? FuelInventoryOf(string className) =>
         className is "Build_DroneStation_C" or "Build_TruckStation_C" or "Build_FluidTruckStation_C" ? "FuelInventory" : null;
 
