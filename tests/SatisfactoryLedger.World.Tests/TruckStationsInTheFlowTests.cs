@@ -13,11 +13,21 @@ public class TruckStationsInTheFlowTests
     private static BuildableId StationNamed(string name) => Assert.Single(Layout.Stations, station => station.Name == name).Id;
 
     [Fact]
-    public void A_truck_station_in_the_flow_gets_what_the_belts_into_it_carry_its_fuel_belt_too()
+    public void A_truck_station_in_the_flow_gets_what_the_belts_into_it_carry_without_its_fuel()
     {
-        StationInTheFlow station = TruckStationsInTheFlow.Of(Document)[StationNamed("IO IN")];
+        Assert.Equal([IronOre], TruckStationsInTheFlow.Of(Document)[StationNamed("IO IN")].BeltsBring);
+    }
 
-        Assert.Equivalent(new[] { IronOre, ItemId.Of("Desc_PackagedIonizedFuel_C") }, station.BeltsBring, strict: true);
+    [Fact]
+    public void The_fuel_every_refuelling_vehicle_burns_is_not_the_cargo_of_a_station_with_an_empty_slot()
+    {
+        BuildableId station = StationNamed("IO IN");
+        SnapshotDocument emptySlot = Document with
+        {
+            Buildables = [.. Document.Buildables.Select(buildable => buildable.Id == station.Id ? buildable with { Burns = [] } : buildable)],
+        };
+
+        Assert.Equal([IronOre], TruckStationsInTheFlow.Of(emptySlot)[station].BeltsBring);
     }
 
     [Fact]

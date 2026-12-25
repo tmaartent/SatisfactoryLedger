@@ -4,20 +4,14 @@ public sealed class StationCargo
 {
     private readonly VehiclePathLayout _layout;
     private readonly IReadOnlyDictionary<BuildableId, StationInTheFlow> _inTheFlow;
-    private readonly IReadOnlyDictionary<BuildableId, TruckStationRefuelling> _refuelling;
     private readonly Dictionary<BuildableId, HashSet<ItemId>> _loadedAt;
 
-    public StationCargo(
-        VehiclePathLayout layout,
-        IReadOnlyDictionary<BuildableId, StationInTheFlow> inTheFlow,
-        IReadOnlyDictionary<BuildableId, TruckStationRefuelling> refuelling)
+    public StationCargo(VehiclePathLayout layout, IReadOnlyDictionary<BuildableId, StationInTheFlow> inTheFlow)
     {
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(inTheFlow);
-        ArgumentNullException.ThrowIfNull(refuelling);
         _layout = layout;
         _inTheFlow = inTheFlow;
-        _refuelling = refuelling;
         _loadedAt = layout.Stations.Where(station => !station.Unloads).ToDictionary(station => station.Id, LoadedAt);
     }
 
@@ -27,18 +21,8 @@ public sealed class StationCargo
         return station.Unloads ? UnloadedAt(station) : _loadedAt[station.Id];
     }
 
-    private HashSet<ItemId> LoadedAt(TruckStation station)
-    {
-        if (_inTheFlow.GetValueOrDefault(station.Id) is not { } inTheFlow)
-        {
-            return [];
-        }
-
-        HashSet<ItemId> fuel = inTheFlow.InSlot is { Count: > 0 } inSlot ? [.. inSlot]
-            : _refuelling.GetValueOrDefault(station.Id)?.FuelWithAnEmptySlot is { } only ? [only]
-            : [];
-        return [.. HeldAt(station), .. inTheFlow.BeltsBring.Where(item => !fuel.Contains(item))];
-    }
+    private HashSet<ItemId> LoadedAt(TruckStation station) =>
+        _inTheFlow.GetValueOrDefault(station.Id) is { } inTheFlow ? [.. HeldAt(station), .. inTheFlow.BeltsBring] : [];
 
     private HashSet<ItemId> UnloadedAt(TruckStation station) =>
         [.. HeldAt(station), .. _layout.Vehicles.SelectMany(vehicle => BroughtBy(vehicle, station))];
