@@ -12,6 +12,8 @@ internal static class DocumentToDroneLayout
             .. drones.Ports.Select(port => new DronePort(BuildableId.Of(port.Id), port.Name, DocumentToLayout.Metres(port.Place))
             {
                 HasPowerLine = port.HasPowerLine,
+                CanRefuel = port.CanRefuel is true,
+                HasCargoToSend = port.HasCargoToSend is true,
                 Route = port.Route is { } route ? new DroneRoute(BuildableId.Of(route.Paired), route.DistanceMetres, route.LatestTripSeconds) : null,
             }),
         ],

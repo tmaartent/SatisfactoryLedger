@@ -15,6 +15,8 @@ public class DroneRisksTests
         new(id, name ?? id.Id, new PointInMetres(0, 0, 0))
         {
             HasPowerLine = power,
+            CanRefuel = true,
+            HasCargoToSend = true,
             Route = pairedWith is { } paired ? new DroneRoute(paired, 3_000, 300) : null,
         };
 
@@ -89,6 +91,79 @@ public class DroneRisksTests
         Assert.Empty(Find([Port(Home, Hub), Port(Hub, Home)], Home).Risks);
     }
 
+    [Theory]
+    [InlineData(false, false, true)]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]
+    [InlineData(true, true, false)]
+    public void A_flight_is_without_fuel_only_when_neither_of_its_ports_can_refuel(bool atHome, bool atTheHub, bool isARisk)
+    {
+        var report = Find([Port(Home, Hub) with { CanRefuel = atHome }, Port(Hub) with { CanRefuel = atTheHub }], Home);
+
+        ExpectOnlyWhen(isARisk, report, DroneRiskKind.NoFuelAtEitherPort);
+    }
+
+    [Theory]
+    [InlineData(false, false, true)]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]
+    [InlineData(true, true, false)]
+    public void A_flight_has_nothing_to_carry_only_when_neither_of_its_ports_has_cargo_to_send(bool atHome, bool atTheHub, bool isARisk)
+    {
+        var report = Find([Port(Home, Hub) with { HasCargoToSend = atHome }, Port(Hub) with { HasCargoToSend = atTheHub }], Home);
+
+        ExpectOnlyWhen(isARisk, report, DroneRiskKind.NothingToCarry);
+    }
+
+    [Fact]
+    public void A_risk_of_a_flight_is_shown_on_every_drone_that_flies_it_and_not_on_others_at_the_same_port()
+    {
+        DronePort empty = Port(Home, Hub) with { CanRefuel = false }, emptyHub = Port(Hub) with { CanRefuel = false };
+        Drone[] two = [DroneOf(Home), new Drone(BuildableId.Of("the second drone"), Home), DroneOf(OtherHome)];
+
+        var report = DroneRisks.Find(new DroneLayout([empty, emptyHub, Port(OtherHome, Hub)], two));
+
+        DroneRisk risk = Assert.Single(report.Risks);
+        Assert.Equal((DroneRiskKind.NoFuelAtEitherPort, Home, false), (risk.Kind, risk.Port, risk.UnderThePort));
+        Assert.Equal([two[0].Id, two[1].Id], risk.Drones);
+    }
+
+    [Fact]
+    public void A_port_without_a_flight_has_no_risk_of_a_flight()
+    {
+        DronePort empty = Port(Home) with { CanRefuel = false, HasCargoToSend = false };
+
+        Assert.Equal([DroneRiskKind.DroneWithoutPairing], Find([empty], Home).Risks.Select(risk => risk.Kind));
+        Assert.Equal([DroneRiskKind.PairingWithoutDrone], Find([empty with { Route = new DroneRoute(Hub, 1, null) }, empty with { Id = Hub }]).Risks.Select(risk => risk.Kind));
+    }
+
+    [Fact]
+    public void Missing_fuel_comes_after_what_stops_the_drone_now_and_before_a_flight_for_nothing()
+    {
+        DronePort[] ports = [Port(Home, Hub), Port(Hub, power: false)];
+
+        var report = Find([.. ports.Select(port => port with { CanRefuel = false, HasCargoToSend = false })], Home);
+
+        Assert.Equal(
+            [
+                (DroneRiskKind.PortWithoutPower, DroneRiskOrder.StopsTheDrone),
+                (DroneRiskKind.NoFuelAtEitherPort, DroneRiskOrder.StopsItLater),
+                (DroneRiskKind.NothingToCarry, DroneRiskOrder.DelaysOrWastes),
+            ],
+            report.Risks.Select(risk => (risk.Kind, DroneRiskKinds.Of(risk.Kind).Order)));
+    }
+
+    private static void ExpectOnlyWhen(bool isARisk, RiskReport<DroneRiskKind, DroneRisk> report, DroneRiskKind kind)
+    {
+        if (!isARisk)
+        {
+            Assert.Empty(report.Risks);
+            return;
+        }
+
+        Expect(Assert.Single(report.Risks), kind, Home, [Home], underThePort: false);
+    }
+
     [Fact]
     public void Risks_are_in_the_rules_order_and_within_a_kind_by_the_name_of_the_port_they_are_about()
     {
@@ -116,6 +191,6 @@ public class DroneRisksTests
                 (DroneRiskKind.PairingWithoutDrone, OtherHome),
             ],
             report.Risks.Select(risk => (risk.Kind, risk.Port)));
-        Assert.Equal([3, 3, 1], report.Kinds.Select(kind => kind.Count));
+        Assert.Equal([3, 3, 1, 0, 0], report.Kinds.Select(kind => kind.Count));
     }
 }

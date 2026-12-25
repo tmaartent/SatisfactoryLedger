@@ -15811,6 +15811,26 @@
             "order": "stopsTheDrone",
             "count": 0,
             "notCheckedBecause": null
+          },
+          {
+            "kind": "noFuelAtEitherPort",
+            "title": "No fuel at either port",
+            "summary": "Neither of the two ports has fuel in its slot or on a belt into its fuel input, so the drone stays home once the energy it has left is used up. Bring fuel to one of them.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "stopsItLater",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "nothingToCarry",
+            "title": "Nothing to carry",
+            "summary": "Neither of the two ports has anything to send, in its inventory or on a belt into its cargo input, so the drone burns fuel for nothing. Bring cargo to one of them.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "delaysOrWastes",
+            "count": 0,
+            "notCheckedBecause": null
           }
         ],
         "risksNotCheckedBecause": null
@@ -42380,6 +42400,26 @@
             "order": "stopsTheDrone",
             "count": 0,
             "notCheckedBecause": null
+          },
+          {
+            "kind": "noFuelAtEitherPort",
+            "title": "No fuel at either port",
+            "summary": "Neither of the two ports has fuel in its slot or on a belt into its fuel input, so the drone stays home once the energy it has left is used up. Bring fuel to one of them.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "stopsItLater",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "nothingToCarry",
+            "title": "Nothing to carry",
+            "summary": "Neither of the two ports has anything to send, in its inventory or on a belt into its cargo input, so the drone burns fuel for nothing. Bring cargo to one of them.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "delaysOrWastes",
+            "count": 0,
+            "notCheckedBecause": null
           }
         ],
         "risksNotCheckedBecause": null
@@ -56380,6 +56420,26 @@
             "source": "The drone risks settled for the ledger, checked against a real save",
             "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
             "order": "stopsTheDrone",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "noFuelAtEitherPort",
+            "title": "No fuel at either port",
+            "summary": "Neither of the two ports has fuel in its slot or on a belt into its fuel input, so the drone stays home once the energy it has left is used up. Bring fuel to one of them.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "stopsItLater",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "nothingToCarry",
+            "title": "Nothing to carry",
+            "summary": "Neither of the two ports has anything to send, in its inventory or on a belt into its cargo input, so the drone burns fuel for nothing. Bring cargo to one of them.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "delaysOrWastes",
             "count": 0,
             "notCheckedBecause": null
           }
@@ -117679,6 +117739,26 @@
             "source": "The drone risks settled for the ledger, checked against a real save",
             "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
             "order": "stopsTheDrone",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "noFuelAtEitherPort",
+            "title": "No fuel at either port",
+            "summary": "Neither of the two ports has fuel in its slot or on a belt into its fuel input, so the drone stays home once the energy it has left is used up. Bring fuel to one of them.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "stopsItLater",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "nothingToCarry",
+            "title": "Nothing to carry",
+            "summary": "Neither of the two ports has anything to send, in its inventory or on a belt into its cargo input, so the drone burns fuel for nothing. Bring cargo to one of them.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "delaysOrWastes",
             "count": 0,
             "notCheckedBecause": null
           }

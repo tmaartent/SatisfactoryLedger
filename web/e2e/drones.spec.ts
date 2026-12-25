@@ -24,13 +24,15 @@ const nameless = port('', 2050, -1700);
 const steelYard = port('Steel Yard', 2540, -1700);
 const remoteMine = port('Remote Mine', 2040, -1900);
 
-const kind = (kind: string, title: string, summary: string) => ({
+const coalValley = port('Coal Valley', 2300, -1450);
+
+const kind = (kind: string, title: string, summary: string, order = 'stopsTheDrone') => ({
   kind,
   title,
   summary,
   source: 'The drone risks settled for the ledger',
   sourceUrl: 'https://github.com/tmaartent/SatisfactoryLedger/issues/467',
-  order: 'stopsTheDrone',
+  order,
   count: 1,
   notCheckedBecause: null,
 });
@@ -64,7 +66,14 @@ const aFleet = {
       home: remoteMine,
       pairedWith: nameless,
       queueing: null,
-      riskIndexes: [],
+      riskIndexes: [4],
+    },
+    {
+      id: 'drone of Coal Valley',
+      home: coalValley,
+      pairedWith: copperOutpost,
+      queueing: null,
+      riskIndexes: [2, 3],
     },
     {
       id: 'drone of the nameless port',
@@ -81,6 +90,9 @@ const aFleet = {
   risks: [
     { kind: 'portWithoutPower', port: steelYard },
     { kind: 'droneWithoutPairing', port: nameless },
+    { kind: 'noFuelAtEitherPort', port: coalValley },
+    { kind: 'nothingToCarry', port: coalValley },
+    { kind: 'nothingToCarry', port: remoteMine },
   ],
   riskKinds: [
     kind(
@@ -92,6 +104,18 @@ const aFleet = {
       'droneWithoutPairing',
       'Drone without a pairing',
       "A drone has its home at this port, but the port isn't paired with another one, so the drone has nowhere to fly to. Pair the port.",
+    ),
+    kind(
+      'noFuelAtEitherPort',
+      'No fuel at either port',
+      'Neither of the two ports has fuel in its slot or on a belt into its fuel input, so the drone stays home once the energy it has left is used up. Bring fuel to one of them.',
+      'stopsItLater',
+    ),
+    kind(
+      'nothingToCarry',
+      'Nothing to carry',
+      'Neither of the two ports has anything to send, in its inventory or on a belt into its cargo input, so the drone burns fuel for nothing. Bring cargo to one of them.',
+      'delaysOrWastes',
     ),
   ],
   risksNotCheckedBecause: null,
@@ -112,17 +136,24 @@ const itsFlights = [
   'Iron Hub → Steel Yard',
   'Steel Yard → Iron Hub',
   'Remote Mine → Unnamed',
+  'Coal Valley → Copper Outpost',
 ];
 
 const itsRows = [
   'Iron Hub → Steel Yard',
   'Steel Yard → Iron Hub',
   'Unnamed',
-  'Copper Outpost → Iron Hub',
+  'Coal Valley → Copper Outpost',
   'Remote Mine → Unnamed',
+  'Copper Outpost → Iron Hub',
 ];
 
-const [withoutPower, withoutPairing] = ['#18ffff', '#ce93d8'];
+const [withoutPower, withoutPairing, withoutFuel, withoutCargo] = [
+  '#18ffff',
+  '#ce93d8',
+  '#ff9800',
+  '#ffca28',
+];
 
 const backToIronHub = itsFlights.indexOf('Steel Yard → Iron Hub');
 
@@ -188,11 +219,13 @@ test.describe('The Drones tab', () => {
     ready = true;
     await expect(listed(page).locator('.flight')).toHaveText(itsRows, { timeout: 10_000 });
     await expect(dronesTab(page).locator('mat-progress-bar')).toHaveCount(0);
-    await expect(listed(page).locator('.risk-count')).toHaveText(['1', '1', '1', '0', '0']);
+    await expect(listed(page).locator('.risk-count')).toHaveText(['1', '1', '1', '2', '1', '0']);
     await expect(listed(page).locator('.first-risk')).toHaveText([
       'Port without power · Steel Yard',
       'Port without power · Steel Yard',
       'Drone without a pairing · Unnamed',
+      'No fuel at either port · Coal Valley',
+      'Nothing to carry · Remote Mine',
     ]);
     await expect(listed(page).locator('.no-flight')).toHaveText(['no flight']);
     await expect(listed(page).locator('.queueing')).toHaveText([
@@ -235,8 +268,10 @@ test.describe('The flight lines on the map', () => {
     await expect(lines(page)).toHaveCount(itsFlights.length);
     await expect(arrows(page)).toHaveCount(itsFlights.length);
     await expect(toggle(page)).toHaveAttribute('aria-pressed', 'true');
-    await expect(lines(page, '[stroke="#ffffff"][stroke-width="1.5"]')).toHaveCount(2);
+    await expect(lines(page, '[stroke="#ffffff"][stroke-width="1.5"]')).toHaveCount(1);
     await expect(lines(page, `[stroke="${withoutPower}"][stroke-width="2.5"]`)).toHaveCount(2);
+    await expect(lines(page, `[stroke="${withoutFuel}"][stroke-width="2.5"]`)).toHaveCount(1);
+    await expect(lines(page, `[stroke="${withoutCargo}"][stroke-width="2.5"]`)).toHaveCount(1);
     await mapStoppedMoving(page);
     await evidence(page, 'flight-lines', page.locator('.map'));
 
@@ -258,6 +293,19 @@ test.describe('The flight lines on the map', () => {
     await expect(chosenRisk(page)).toContainText('No power line runs to this drone port');
     await expect(chosenRisk(page).getByRole('link')).toHaveCount(0);
     await expect(lines(page, '.chosen')).toHaveCount(1);
+
+    await rowOf(page, 'Coal Valley → Copper Outpost').click();
+    await expect(lines(page, '.chosen')).toHaveAttribute('stroke', withoutFuel);
+    await risksOfTheChosenRow(page).nth(0).click();
+    await expect(chosenRisk(page)).toContainText('Stops it later');
+    await expect(chosenRisk(page)).toContainText('stays home once the energy it has left');
+    await risksOfTheChosenRow(page).nth(1).click();
+    await expect(chosenRisk(page)).toContainText('Delays or wastes');
+    await expect(chosenRisk(page)).toContainText('burns fuel for nothing');
+    await expect(chosenRisk(page).getByRole('heading')).toBeInViewport({ ratio: 1 });
+    await noSidewaysScroll(page);
+    await mapStoppedMoving(page);
+    await evidence(page, 'drone-risks-of-a-flight', page.locator('.map'), dronesTab(page));
 
     await rowOf(page, 'Unnamed').click();
     await expect(chosenRisk(page)).toHaveCount(0);

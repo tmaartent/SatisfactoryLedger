@@ -42,6 +42,9 @@ public sealed class DroneLayout
     public IReadOnlyList<Drone> DronesUsing(BuildableId port) =>
         [.. Drones.Where(drone => drone.Home == port || FlightOf(drone)?.Paired == port)];
 
+    public IReadOnlyList<Drone> DronesFlyingFrom(BuildableId home) =>
+        [.. Drones.Where(drone => drone.Home == home && FlightOf(drone) is not null)];
+
     public IReadOnlyDictionary<BuildableId, FuelBurn> FuelBurns(DroneTripCost cost, Func<ItemId, decimal?> energyOf)
     {
         ArgumentNullException.ThrowIfNull(energyOf);

@@ -3050,12 +3050,16 @@
         "enum": [
           "portWithoutPower",
           "droneWithoutPairing",
-          "pairingWithoutDrone"
+          "pairingWithoutDrone",
+          "noFuelAtEitherPort",
+          "nothingToCarry"
         ]
       },
       "DroneRiskOrder": {
         "enum": [
-          "stopsTheDrone"
+          "stopsTheDrone",
+          "stopsItLater",
+          "delaysOrWastes"
         ]
       },
       "DroneRiskResponse": {

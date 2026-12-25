@@ -13,4 +13,6 @@ public sealed record DronePortDocument(
     string? FuelBelt,
     string? CargoBelt,
     IReadOnlyDictionary<string, decimal> ToSend,
-    DroneRouteDocument? Route);
+    DroneRouteDocument? Route,
+    bool? CanRefuel = null,
+    bool? HasCargoToSend = null);

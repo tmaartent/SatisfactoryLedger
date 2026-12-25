@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "holdsDrones": true,
   "drones": [
     {
@@ -35,7 +35,8 @@
         "seconds": 594.96
       },
       "riskIndexes": [
-        0
+        0,
+        4
       ]
     },
     {
@@ -72,7 +73,8 @@
         }
       },
       "riskIndexes": [
-        0
+        0,
+        3
       ]
     }
   ],
@@ -159,6 +161,24 @@
         "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
         "order": "stopsTheDrone",
         "count": 1
+      },
+      {
+        "kind": "noFuelAtEitherPort",
+        "title": "No fuel at either port",
+        "summary": "Neither of the two ports has fuel in its slot or on a belt into its fuel input, so the drone stays home once the energy it has left is used up. Bring fuel to one of them.",
+        "source": "The drone risks settled for the ledger, checked against a real save",
+        "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+        "order": "stopsItLater",
+        "count": 1
+      },
+      {
+        "kind": "nothingToCarry",
+        "title": "Nothing to carry",
+        "summary": "Neither of the two ports has anything to send, in its inventory or on a belt into its cargo input, so the drone burns fuel for nothing. Bring cargo to one of them.",
+        "source": "The drone risks settled for the ledger, checked against a real save",
+        "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+        "order": "delaysOrWastes",
+        "count": 1
       }
     ],
     "risks": [
@@ -194,6 +214,30 @@
           "position": {
             "x": 0,
             "y": 0,
+            "z": 0
+          }
+        }
+      },
+      {
+        "kind": "noFuelAtEitherPort",
+        "port": {
+          "id": "nameless",
+          "name": "",
+          "position": {
+            "x": 0,
+            "y": 900,
+            "z": 0
+          }
+        }
+      },
+      {
+        "kind": "nothingToCarry",
+        "port": {
+          "id": "copper",
+          "name": "Copper Outpost",
+          "position": {
+            "x": -500,
+            "y": 12.35,
             "z": 0
           }
         }

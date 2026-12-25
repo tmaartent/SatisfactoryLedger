@@ -17,8 +17,8 @@ public class DronesResultTests
 {
     private const string HandBuiltDronesFixture = "Fixtures/HandBuiltDrones.json";
 
-    private static DronePortDocument Port(string id, string name, PositionDocument place, string? pairedWith = null, bool power = true) =>
-        new(id, TestDrones.PortClass, name, place, 0, power, [], null, null, new Dictionary<string, decimal>(), pairedWith is null ? null : new DroneRouteDocument(pairedWith, 1_000, null));
+    private static DronePortDocument Port(string id, string name, PositionDocument place, string? pairedWith = null, bool power = true, bool fuel = false, bool cargo = false) =>
+        new(id, TestDrones.PortClass, name, place, 0, power, [], null, null, new Dictionary<string, decimal>(), pairedWith is null ? null : new DroneRouteDocument(pairedWith, 1_000, null), fuel, cargo);
 
     private static DroneDocument Drone(string id, string home, QueueingDocument? queueing = null) =>
         new(id, home, null, new Dictionary<string, decimal>(), queueing);
@@ -26,8 +26,8 @@ public class DronesResultTests
     private static readonly DroneLayoutDocument HandBuilt = new(
         [
             Port("iron", "Iron Hub", new PositionDocument(10_000, 20_000, 300), power: false),
-            Port("copper", "Copper Outpost", new PositionDocument(-50_000, 1_234.567, 0), pairedWith: "iron"),
-            Port("nameless", "", new PositionDocument(0, 90_000, 0), pairedWith: "iron"),
+            Port("copper", "Copper Outpost", new PositionDocument(-50_000, 1_234.567, 0), pairedWith: "iron", fuel: true),
+            Port("nameless", "", new PositionDocument(0, 90_000, 0), pairedWith: "iron", cargo: true),
             Port("spare", "Spare", new PositionDocument(0, 0, 0), pairedWith: "copper"),
         ],
         [
@@ -75,14 +75,30 @@ public class DronesResultTests
         DronesResult result = Compute(HandBuilt);
 
         Assert.Equal(
-            [(DroneRiskKind.PortWithoutPower, "iron"), (DroneRiskKind.DroneWithoutPairing, "iron"), (DroneRiskKind.PairingWithoutDrone, "spare")],
+            [
+                (DroneRiskKind.PortWithoutPower, "iron"),
+                (DroneRiskKind.DroneWithoutPairing, "iron"),
+                (DroneRiskKind.PairingWithoutDrone, "spare"),
+                (DroneRiskKind.NoFuelAtEitherPort, "nameless"),
+                (DroneRiskKind.NothingToCarry, "copper"),
+            ],
             result.DroneRisks.Risks.Select(risk => (risk.Kind, risk.Port.Id)));
         Assert.Equal(
-            [("copper's drone", "0"), ("iron's drone", ""), ("nameless's drone", "0")],
+            [("copper's drone", "0,4"), ("iron's drone", ""), ("nameless's drone", "0,3")],
             result.Drones.Select(drone => (drone.Id, string.Join(",", drone.RiskIndexes))));
         Assert.Equal(
             [("copper", ""), ("iron", "0,1"), ("spare", "2"), ("nameless", "")],
             result.Ports.Select(entry => (entry.Port.Id, string.Join(",", entry.RiskIndexes))));
+    }
+
+    [Fact]
+    [Trait("Rule", "BR-A31")]
+    public void Energy_left_in_a_drone_doesnt_cancel_that_neither_port_has_fuel()
+    {
+        DroneDocument flying = Drone("the drone", "home") with { Fuel = "Desc_Battery_C", EnergyLeftMegajoules = new Dictionary<string, decimal> { ["Desc_Battery_C"] = 66_000 } };
+        DronePortDocument[] ports = [Port("home", "Home", new PositionDocument(0, 0, 0), pairedWith: "hub", cargo: true), Port("hub", "Hub", new PositionDocument(0, 0, 0))];
+
+        Assert.Equal(DroneRiskKind.NoFuelAtEitherPort, Assert.Single(Compute(new DroneLayoutDocument(ports, [flying])).DroneRisks.Risks).Kind);
     }
 
     [Fact]

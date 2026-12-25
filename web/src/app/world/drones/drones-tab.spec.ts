@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { DronePortResponse } from '../../api/models/drone-port-response';
 import { DroneResponse } from '../../api/models/drone-response';
 import { DroneRiskKind } from '../../api/models/drone-risk-kind';
+import { DroneRiskOrder } from '../../api/models/drone-risk-order';
 import { DronesResponse } from '../../api/models/drones-response';
 import { DroneListing, droneListing, ListedDroneRisk } from './drone-listing';
 import { DronesTab } from './drones-tab';
@@ -52,13 +53,17 @@ function tabOf(listing: DroneListing) {
   return { fixture, tab, choice, rows, press };
 }
 
-const titled = (kind: DroneRiskKind, title: string): DronesResponse['riskKinds'][number] => ({
+const titled = (
+  kind: DroneRiskKind,
+  title: string,
+  order: DroneRiskOrder = 'stopsTheDrone',
+): DronesResponse['riskKinds'][number] => ({
   kind,
   title,
   summary: `What a ${title.toLowerCase()} means.`,
   source: 'the owner',
   sourceUrl: 'https://example.org',
-  order: 'stopsTheDrone',
+  order,
   count: 1,
   notCheckedBecause: null,
 });
@@ -67,6 +72,8 @@ const everyKind = [
   titled('portWithoutPower', 'Port without power'),
   titled('droneWithoutPairing', 'Drone without a pairing'),
   titled('pairingWithoutDrone', 'Pairing without a drone'),
+  titled('noFuelAtEitherPort', 'No fuel at either port', 'stopsItLater'),
+  titled('nothingToCarry', 'Nothing to carry', 'delaysOrWastes'),
 ];
 
 const flying = (
@@ -240,6 +247,8 @@ describe('DronesTab', () => {
       ['portWithoutPower' as const, 'rgb(24, 255, 255)'],
       ['droneWithoutPairing' as const, 'rgb(206, 147, 216)'],
       ['pairingWithoutDrone' as const, 'rgb(68, 138, 255)'],
+      ['noFuelAtEitherPort' as const, 'rgb(255, 152, 0)'],
+      ['nothingToCarry' as const, 'rgb(255, 202, 40)'],
     ])(
       'gives the swatch the colour of the first risk, %s, and keeps it when chosen',
       (kind, colour) => {
@@ -253,6 +262,22 @@ describe('DronesTab', () => {
         expect(rows()[0]).toEqual(['true', colour]);
       },
     );
+
+    it.each([
+      ['noFuelAtEitherPort' as const, 'Stops it later'],
+      ['nothingToCarry' as const, 'Delays or wastes'],
+    ])('says of a chosen risk of the kind %s: %s', (kind, order) => {
+      const { tab, press } = tabOf(
+        answered([flying('c', copper, ironHub, [0])], [{ kind, port: copper }]),
+      );
+
+      press('.row');
+      press('.risks button');
+
+      expect(tab.querySelector('section[aria-label="Chosen drone risk"]')?.textContent).toContain(
+        order,
+      );
+    });
 
     it('lists all risks of the chosen row, tells of a chosen one what it means, without See in 3D, and lets go of it on Clear or the same risk', () => {
       const { tab, choice, press } = tabOf(
