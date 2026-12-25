@@ -488,14 +488,6 @@ public static class SaveFileReader
             ? BuildableId.Of(linked[..linked.LastIndexOf('.')])
             : null;
 
-    private static bool HasPowerLine(ActorObject actor, Dictionary<string, ComponentObject> byPath) =>
-        actor.Components
-            .Select(reference => byPath.GetValueOrDefault(reference.PathName))
-            .OfType<ComponentObject>()
-            .Where(component => ShortName(component.TypePath) == "FGPowerConnectionComponent")
-            .Any(component => component.Properties.OfType<ArrayProperty>().FirstOrDefault(property => property.Name == "mWires")?.Property
-                is ArrayObjectProperty { Values.Count: > 0 });
-
     private static Dictionary<string, decimal> FluidStockOf(ActorObject actor, Dictionary<string, ComponentObject> byPath, Dictionary<int, string> fluidOfNetwork)
     {
         float content = actor.Properties.OfType<StructProperty>().FirstOrDefault(property => property.Name == "mFluidBox")?.Value is FluidBox box ? box.Value : 0;
