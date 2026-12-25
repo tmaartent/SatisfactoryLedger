@@ -1,15 +1,8 @@
-import {
-  Component,
-  ElementRef,
-  Injector,
-  afterNextRender,
-  afterRenderEffect,
-  inject,
-  input,
-} from '@angular/core';
+import { Component, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 
+import { rowInView } from '../row-in-view';
 import { ChosenRisk } from '../risks/chosen-risk';
 import { KindsNotChecked } from '../risks/kinds-not-checked';
 import { RiskCount } from '../risks/risk-count';
@@ -27,26 +20,14 @@ export class VehiclesTab {
   readonly none = input('No vehicle drives by itself in this snapshot.');
   readonly seeIn3d = input(false);
 
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly injector = inject(Injector);
-
-  constructor() {
-    afterRenderEffect(() => {
-      const { asksToShowTheRow } = this.choice();
-      if (!asksToShowTheRow()) return;
-      this.scrollToTheChosen();
-      asksToShowTheRow.set(false);
-    });
-  }
+  private readonly showInView = rowInView({
+    row: ['section.vehicle-details', 'button.vehicle[aria-expanded="true"]'],
+    asksToShowTheRow: () => this.choice().asksToShowTheRow,
+  });
 
   protected choose(vehicle: ListedVehicle): void {
     this.choice().chosen.update((chosen) => (chosen === vehicle.id ? null : vehicle.id));
-    afterNextRender(() => this.scrollToTheChosen(), { injector: this.injector });
-  }
-
-  private scrollToTheChosen(): void {
-    for (const part of ['section.vehicle-details', 'button.vehicle[aria-expanded="true"]'])
-      this.host.nativeElement.querySelector(part)?.scrollIntoView?.({ block: 'nearest' });
+    this.showInView();
   }
 
   protected detailsId(index: number): string {

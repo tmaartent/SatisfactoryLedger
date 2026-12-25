@@ -1,13 +1,4 @@
-import {
-  Component,
-  ElementRef,
-  Injector,
-  afterNextRender,
-  computed,
-  inject,
-  input,
-  model,
-} from '@angular/core';
+import { Component, computed, input, model } from '@angular/core';
 
 import { LegProblem } from '../../api/models/leg-problem';
 import { StopResponse } from '../../api/models/stop-response';
@@ -17,6 +8,7 @@ import { CarResponse } from '../../api/models/car-response';
 import { TrainRiskKind } from '../../api/models/train-risk-kind';
 import { TrainRiskOrder } from '../../api/models/train-risk-order';
 import { numberText } from '../risk-number';
+import { rowInView } from '../row-in-view';
 import { KindsNotChecked } from '../risks/kinds-not-checked';
 import { RiskCount } from '../risks/risk-count';
 import { RiskKind, kindOf } from '../risks/risk-kind';
@@ -78,18 +70,11 @@ export class TrainsTab {
     return `train-details-${index}`;
   }
 
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly injector = inject(Injector);
+  private readonly showInView = rowInView({ row: ['[aria-expanded="true"]'] });
 
   protected choose(train: TrainResponse): void {
     this.chosen.update((chosen) => (chosen === train.id ? null : train.id));
-    afterNextRender(
-      () =>
-        this.host.nativeElement
-          .querySelector('[aria-expanded="true"]')
-          ?.scrollIntoView?.({ block: 'nearest' }),
-      { injector: this.injector },
-    );
+    this.showInView();
   }
 
   protected readonly whyNotPredicted = whyNotPredicted;
