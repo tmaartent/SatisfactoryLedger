@@ -2,6 +2,15 @@
 
 **Throwaway.** It answers [How flight lines look on the map (#466)](https://github.com/tmaartent/SatisfactoryLedger/issues/466) and is never merged.
 
+## The verdict
+
+The owner chose **A with C's risk colours** (2026-12-25), and wanted the unselected lines easier to see. Variant A now shows that; the screenshots under *The variants* are from before it.
+
+![](learning-verdict.png)
+![](learning-verdict-chosen.png)
+![](desert-verdict.png)
+![](desert-verdict-chosen.png)
+
 ## The question
 
 What does a flight line look like, how does a drone risk light it up from the sidebar, and does the map stay readable with many lines over the rails and vehicle paths?

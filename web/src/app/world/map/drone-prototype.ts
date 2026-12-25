@@ -15,7 +15,7 @@ import { Drone, droneWorld, Port, Risk, RiskKind, RiskNames } from './drone-prot
 export type DroneVariant = 'A' | 'B' | 'C';
 
 export const DroneVariants: { key: DroneVariant; name: string }[] = [
-  { key: 'A', name: 'Sibling of the vehicles' },
+  { key: 'A', name: 'Chosen: with risk colours' },
   { key: 'B', name: 'Ports first' },
   { key: 'C', name: 'Risks first' },
 ];
@@ -171,10 +171,13 @@ export class DronePrototype {
     for (const drone of drones) {
       const chosen = lit?.has(drone.id) ?? false;
       if (variant === 'B' && !chosen) continue;
-      const risk = variant === 'C' ? drone.risks.find((r) => !unticked.has(r.kind)) : undefined;
+      const risk =
+        variant === 'B'
+          ? undefined
+          : drone.risks.find((r) => variant === 'A' || !unticked.has(r.kind));
       const colour = risk ? RiskColours[risk.kind] : chosen ? ChosenColour : LineColour;
-      const weight = chosen ? 3.5 : risk ? 2.5 : 1.5;
-      const opacity = lit && !chosen ? 0.12 : variant === 'C' && !risk && !chosen ? 0.35 : 0.85;
+      const weight = chosen ? 5 : risk ? 2.5 : 1.5;
+      const opacity = lit && !chosen ? 0.5 : variant === 'C' && !risk && !chosen ? 0.35 : 0.85;
       this.flightLine(drone, colour, weight, opacity, variant === 'C');
     }
 
