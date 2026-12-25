@@ -12,7 +12,7 @@ public sealed record DronesResult(
     IReadOnlyList<PortRisksResult> Ports,
     RiskReportResult<DroneRiskKind, DroneRiskOrder, DroneRiskResult> DroneRisks)
 {
-    public const int CurrentVersion = 4;
+    public const int CurrentVersion = 5;
 
     public string ToJson() => JsonSerializer.Serialize(this, SimulationJson.Options);
 

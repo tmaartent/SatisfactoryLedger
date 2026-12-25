@@ -59,7 +59,7 @@ public static class DroneRiskKinds
             WhichDroneRisks),
         DroneRiskKind.NothingToCarry => new(
             "Nothing to carry",
-            "Neither of the two ports has anything to send, in its inventory or on a belt into its cargo input, so the drone burns fuel for nothing. Bring cargo to one of them.",
+            "Neither of the two ports has anything to send, in its inventory, or on a belt or in a container on the line into its cargo input, so the drone burns fuel for nothing. Bring cargo to one of them.",
             TheOwnersRule,
             DroneRiskOrder.DelaysOrWastes,
             WhichDroneRisks),
