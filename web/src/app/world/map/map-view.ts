@@ -1,4 +1,4 @@
-import { effect, Signal, untracked } from '@angular/core';
+import { DestroyRef, effect, inject, Signal, untracked } from '@angular/core';
 import * as L from 'leaflet';
 
 import { ScreenBox } from '../seen-part';
@@ -39,6 +39,8 @@ export function mapView(asks: MapViewAsks): MapView {
   let map: ViewableMap | undefined;
   let remembered: ViewAsked | null = null;
   let zoomStartedHere = false;
+  let fitsThisFrame = 0;
+  let frame = 0;
   let shownAny = false;
   let lastAsked: Record<Ask, ViewAsked | null> = { link: null, highlight: null, everything: null };
 
@@ -53,6 +55,16 @@ export function mapView(asks: MapViewAsks): MapView {
       bottom: height - seen.bottom,
       left: seen.left,
     };
+  };
+
+  const correctTheZoomLeafletStartsLateForAnEarlierFit = () => {
+    fitsThisFrame += 1;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      const overtaken = fitsThisFrame > 1;
+      fitsThisFrame = 0;
+      if (overtaken) showAgain();
+    });
   };
 
   const show = (view: ViewAsked) => {
@@ -71,6 +83,7 @@ export function mapView(asks: MapViewAsks): MapView {
       paddingBottomRight: [view.margin + covered.right, view.margin + covered.bottom],
       maxZoom: view.maxZoom,
     });
+    correctTheZoomLeafletStartsLateForAnEarlierFit();
   };
 
   function showAgain(): void {
@@ -97,6 +110,8 @@ export function mapView(asks: MapViewAsks): MapView {
     show(view);
   };
 
+  inject(DestroyRef).onDestroy(() => cancelAnimationFrame(frame));
+
   const asked = () => ({
     link: asks.link(),
     highlight: asks.highlight(),
@@ -117,7 +132,7 @@ export function mapView(asks: MapViewAsks): MapView {
       map = attached;
       map.on('dragstart', () => (remembered = null));
       map.on('zoomstart', () => {
-        if (!zoomStartedHere) remembered = null;
+        if (!zoomStartedHere && fitsThisFrame <= 1) remembered = null;
       });
       map.on('moveend', () => (zoomStartedHere = false));
       untracked(() => showWhatWasAsked(asked()));
