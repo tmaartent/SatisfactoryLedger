@@ -394,7 +394,7 @@ test.describe('the Pipe design tab in the 3D view (BR-A24, BR-A25)', () => {
       await expect.poll(() => litNeedless(page)).toBeGreaterThan(before + 50);
     const litFromAfar = viewUncovered(page) ? await litNeedless(page) : 0;
 
-    const part = pump.getByRole('button', { name: /WaterPump_C_2147271168/ });
+    const part = pump.getByRole('button', { name: /Water Extractor/ });
     await part.click();
     await expect(part).toHaveAttribute('aria-pressed', 'true');
     await expect(railButton(page, 'Pipe design')).toHaveAttribute('aria-pressed', 'true');

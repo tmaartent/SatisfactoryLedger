@@ -88,11 +88,15 @@ export function designRiskNames(
   );
   return {
     piece: (id) => {
-      const className = classes.get(id);
+      const className = classes.get(id) ?? classInTheId(id);
       return className ? building(className) : id;
     },
     building,
   };
+}
+
+function classInTheId(id: string): string | undefined {
+  return /\.(Build_\w+_C)_\d+$/.exec(id)?.[1];
 }
 
 export function machineSummary(

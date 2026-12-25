@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -5,6 +6,7 @@ using System.Text.Json.Serialization;
 using SatisfactoryLedger.Catalog;
 using SatisfactoryLedger.World;
 
+using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.OpenApi;
 
 using Scalar.AspNetCore;
@@ -18,6 +20,8 @@ builder.AddCatalogModule();
 builder.AddWorldModule();
 
 builder.Services.AddProblemDetails();
+builder.Services.AddResponseCompression(options => options.EnableForHttps = true);
+builder.Services.Configure<BrotliCompressionProviderOptions>(options => options.Level = CompressionLevel.Optimal);
 builder.Services.AddOpenApi(options => options.AddDocumentTransformer((document, _, _) =>
 {
     foreach (OpenApiSchema schema in document.Components?.Schemas?.Values.OfType<OpenApiSchema>() ?? [])
@@ -43,6 +47,7 @@ if (!generatingOpenApiWithoutDatabaseOrRabbitMq)
 
 var app = builder.Build();
 
+app.UseResponseCompression();
 app.UseExceptionHandler(new ExceptionHandlerOptions
 {
     StatusCodeSelector = exception => exception is BadHttpRequestException clientMistakeThrownInDevelopment
