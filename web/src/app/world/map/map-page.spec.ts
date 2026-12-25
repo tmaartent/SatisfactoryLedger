@@ -118,8 +118,11 @@ const ironHub = { id: 'iron', name: 'Iron Hub', position: { x: 0, y: 0, z: 0 } }
 const copperOutpost = { id: 'copper', name: 'Copper Outpost', position: { x: 90, y: 0, z: 0 } };
 const drones: DronesResponse = {
   holdsDrones: true,
-  drones: [{ id: 'd1', home: copperOutpost, pairedWith: ironHub, queueing: null }],
-  ports: [ironHub, copperOutpost],
+  drones: [{ id: 'd1', home: copperOutpost, pairedWith: ironHub, queueing: null, riskIndexes: [] }],
+  ports: [],
+  risks: [],
+  riskKinds: [],
+  risksNotCheckedBecause: null,
 };
 
 const railDesignRisks: RailDesignRisksResponse = {
@@ -745,7 +748,7 @@ describe('the world map of a snapshot', () => {
 
     await open('Drones');
 
-    expect(names(tabs, '.drones li')).toEqual(['Copper Outpost → Iron Hub']);
+    expect(names(tabs, '.drones li .flight')).toEqual(['Copper Outpost → Iron Hub']);
   });
 
   it('opens the Drones tab on the drone of a clicked flight line, and hides the lines on their button', async () => {
@@ -756,7 +759,7 @@ describe('the world map of a snapshot', () => {
         .querySelector('path.flight-line-touch')
         ?.dispatchEvent(new MouseEvent(type, { bubbles: true }));
     await fixture.whenStable();
-    expect(names(tabs, '.drones button[aria-pressed="true"]')).toEqual([
+    expect(names(tabs, '.drones button[aria-pressed="true"] .flight')).toEqual([
       'Copper Outpost → Iron Hub',
     ]);
 

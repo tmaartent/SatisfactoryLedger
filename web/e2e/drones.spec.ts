@@ -1,4 +1,4 @@
-import { Page } from '@playwright/test';
+import { Locator, Page } from '@playwright/test';
 
 import { trucks } from './api';
 import { clickHalfwayAlong, mapStoppedMoving } from './map';
@@ -24,6 +24,17 @@ const nameless = port('', 2050, -1700);
 const steelYard = port('Steel Yard', 2540, -1700);
 const remoteMine = port('Remote Mine', 2040, -1900);
 
+const kind = (kind: string, title: string, summary: string) => ({
+  kind,
+  title,
+  summary,
+  source: 'The drone risks settled for the ledger',
+  sourceUrl: 'https://github.com/tmaartent/SatisfactoryLedger/issues/467',
+  order: 'stopsTheDrone',
+  count: 1,
+  notCheckedBecause: null,
+});
+
 const aFleet = {
   holdsDrones: true,
   drones: [
@@ -32,18 +43,68 @@ const aFleet = {
       home: copperOutpost,
       pairedWith: ironHub,
       queueing: { port: ironHub, seconds: 594.96 },
+      riskIndexes: [],
     },
-    { id: 'drone of Iron Hub', home: ironHub, pairedWith: steelYard, queueing: null },
-    { id: 'drone of Steel Yard', home: steelYard, pairedWith: ironHub, queueing: null },
+    {
+      id: 'drone of Iron Hub',
+      home: ironHub,
+      pairedWith: steelYard,
+      queueing: null,
+      riskIndexes: [0],
+    },
+    {
+      id: 'drone of Steel Yard',
+      home: steelYard,
+      pairedWith: ironHub,
+      queueing: null,
+      riskIndexes: [0],
+    },
     {
       id: 'drone of the remote port',
       home: remoteMine,
       pairedWith: nameless,
       queueing: null,
+      riskIndexes: [],
     },
-    { id: 'drone of the nameless port', home: nameless, pairedWith: null, queueing: null },
+    {
+      id: 'drone of the nameless port',
+      home: nameless,
+      pairedWith: null,
+      queueing: null,
+      riskIndexes: [],
+    },
   ],
-  ports: [copperOutpost, ironHub, nameless, remoteMine, steelYard],
+  ports: [
+    { port: steelYard, riskIndexes: [] },
+    { port: nameless, riskIndexes: [1] },
+  ],
+  risks: [
+    { kind: 'portWithoutPower', port: steelYard },
+    { kind: 'droneWithoutPairing', port: nameless },
+  ],
+  riskKinds: [
+    kind(
+      'portWithoutPower',
+      'Port without power',
+      'No power line runs to this drone port, so it docks no drone: not its own, and none that flies there. Connect it to the power grid.',
+    ),
+    kind(
+      'droneWithoutPairing',
+      'Drone without a pairing',
+      "A drone has its home at this port, but the port isn't paired with another one, so the drone has nowhere to fly to. Pair the port.",
+    ),
+  ],
+  risksNotCheckedBecause: null,
+};
+
+const fromBeforeDronesWereRead = {
+  ...aFleet,
+  holdsDrones: false,
+  drones: [],
+  ports: [],
+  risks: [],
+  risksNotCheckedBecause:
+    "The snapshot doesn't hold its drones: import the save again to check this.",
 };
 
 const itsFlights = [
@@ -53,15 +114,43 @@ const itsFlights = [
   'Remote Mine → Unnamed',
 ];
 
+const itsRows = [
+  'Iron Hub → Steel Yard',
+  'Steel Yard → Iron Hub',
+  'Unnamed',
+  'Copper Outpost → Iron Hub',
+  'Remote Mine → Unnamed',
+];
+
+const [withoutPower, withoutPairing] = ['#18ffff', '#ce93d8'];
+
 const backToIronHub = itsFlights.indexOf('Steel Yard → Iron Hub');
 
 const lines = (page: Page, marks = '') => page.locator(`path.flight-line${marks}`);
+
+const ring = (page: Page) => page.locator('path.port-without-a-flight');
+
+const liesUnderTheLegend = (shape: Locator) =>
+  shape.evaluate((element) => {
+    const { x, y, width, height } = element.getBoundingClientRect();
+    const onTop = document.elementFromPoint(x + width / 2, y + height / 2);
+    return Boolean(onTop?.closest('.legend'));
+  });
 
 const arrows = (page: Page) => page.locator('.flight-line-arrow');
 
 const toggle = (page: Page) => page.getByRole('button', { name: 'Flight line layer' });
 
-const chosenRow = (page: Page) => dronesTab(page).locator('button[aria-pressed="true"]');
+const rowOf = (page: Page, name: string) =>
+  listed(page).nth(itsRows.indexOf(name)).locator('button.row');
+
+const risksOfTheChosenRow = (page: Page) =>
+  dronesTab(page).getByRole('list', { name: 'Its risks' }).getByRole('button');
+
+const chosenRisk = (page: Page) =>
+  dronesTab(page).getByRole('region', { name: 'Chosen drone risk' });
+
+const chosenRow = (page: Page) => dronesTab(page).locator('button.row[aria-pressed="true"]');
 
 const endsUnderTheSidebarOrAButton = (page: Page) =>
   lines(page, '.chosen').evaluate((line: SVGPathElement) =>
@@ -80,7 +169,7 @@ async function openDrones(page: Page): Promise<void> {
 }
 
 test.describe('The Drones tab', () => {
-  test('says no drone flies in a world without them, that the drones are being worked out, then lists each flight with where and how long a drone was queueing, why they could not be worked out, and that a snapshot from before drones were read has to be imported again', async ({
+  test('says no drone flies in a world without them, that the drones are being worked out, then lists those with a risk first, each with its number of risks and its first one, and where and how long a drone was queueing, why they could not be worked out, and that a snapshot from before drones were read has to be imported again', async ({
     page,
   }) => {
     await openDrones(page);
@@ -97,9 +186,16 @@ test.describe('The Drones tab', () => {
     await expect(dronesTab(page).locator('mat-progress-bar')).toBeVisible();
 
     ready = true;
-    await expect(listed(page).locator('.flight')).toHaveText(itsFlights, { timeout: 10_000 });
+    await expect(listed(page).locator('.flight')).toHaveText(itsRows, { timeout: 10_000 });
     await expect(dronesTab(page).locator('mat-progress-bar')).toHaveCount(0);
-    await expect(listed(page).locator('.muted')).toHaveText([
+    await expect(listed(page).locator('.risk-count')).toHaveText(['1', '1', '1', '0', '0']);
+    await expect(listed(page).locator('.first-risk')).toHaveText([
+      'Port without power · Steel Yard',
+      'Port without power · Steel Yard',
+      'Drone without a pairing · Unnamed',
+    ]);
+    await expect(listed(page).locator('.no-flight')).toHaveText(['no flight']);
+    await expect(listed(page).locator('.queueing')).toHaveText([
       'Was queueing at Iron Hub for 9 min 55 s',
     ]);
     await noSidewaysScroll(page);
@@ -119,11 +215,10 @@ test.describe('The Drones tab', () => {
     await openDrones(page);
     await expect(dronesTab(page)).toHaveText(`The drones couldn't be worked out: ${reason}`);
 
-    await page.route(itsDrones, (route) =>
-      route.fulfill({ json: { holdsDrones: false, drones: [], ports: [] } }),
-    );
+    await page.route(itsDrones, (route) => route.fulfill({ json: fromBeforeDronesWereRead }));
     await openDrones(page);
     await expect(dronesTab(page)).toContainText('Import the save again to see them.');
+    await expect(dronesTab(page)).toContainText('Drone risks not checked:');
     await expect(listed(page)).toHaveCount(0);
     await expect(lines(page)).toHaveCount(0);
     await expect(toggle(page)).toHaveCount(0);
@@ -131,7 +226,7 @@ test.describe('The Drones tab', () => {
 });
 
 test.describe('The flight lines on the map', () => {
-  test('are drawn thin and white with their arrow, two apart for two ports flying to each other, are chosen from the map and from their row, let go again, and hidden with their button', async ({
+  test('are drawn thin and white, or in the colour of their first risk, with their arrow, are chosen from the map and from their row, are lit by a risk, as a port without a flight is, are let go again, and hidden with their button', async ({
     page,
   }) => {
     await page.route(itsDrones, (route) => route.fulfill({ json: aFleet }));
@@ -140,17 +235,15 @@ test.describe('The flight lines on the map', () => {
     await expect(lines(page)).toHaveCount(itsFlights.length);
     await expect(arrows(page)).toHaveCount(itsFlights.length);
     await expect(toggle(page)).toHaveAttribute('aria-pressed', 'true');
-    for (const line of await lines(page).all()) {
-      await expect(line).toHaveAttribute('stroke', '#ffffff');
-      await expect(line).toHaveAttribute('stroke-width', '1.5');
-    }
+    await expect(lines(page, '[stroke="#ffffff"][stroke-width="1.5"]')).toHaveCount(2);
+    await expect(lines(page, `[stroke="${withoutPower}"][stroke-width="2.5"]`)).toHaveCount(2);
     await mapStoppedMoving(page);
     await evidence(page, 'flight-lines', page.locator('.map'));
 
     await clickHalfwayAlong(page, lines(page).nth(backToIronHub));
-    await expect(chosenRow(page)).toHaveText(itsFlights[backToIronHub]);
+    await expect(chosenRow(page).locator('.flight')).toHaveText(itsFlights[backToIronHub]);
     await expect(chosenRow(page)).toBeInViewport();
-    await expect(lines(page, '.chosen')).toHaveAttribute('stroke', '#ffeb3b');
+    await expect(lines(page, '.chosen')).toHaveAttribute('stroke', withoutPower);
     await expect(lines(page, '.chosen')).toHaveAttribute('stroke-width', '5');
     await expect(lines(page, ':not(.chosen)[stroke-opacity="0.5"]')).toHaveCount(
       itsFlights.length - 1,
@@ -161,17 +254,37 @@ test.describe('The flight lines on the map', () => {
     await noSidewaysScroll(page);
     await evidence(page, 'flight-line-chosen', page.locator('.map'), dronesTab(page));
 
+    await risksOfTheChosenRow(page).click();
+    await expect(chosenRisk(page)).toContainText('No power line runs to this drone port');
+    await expect(chosenRisk(page).getByRole('link')).toHaveCount(0);
+    await expect(lines(page, '.chosen')).toHaveCount(1);
+
+    await rowOf(page, 'Unnamed').click();
+    await expect(chosenRisk(page)).toHaveCount(0);
+    await risksOfTheChosenRow(page).click();
+    await expect(chosenRisk(page)).toContainText("the port isn't paired with another one");
+    await expect(chosenRisk(page).getByRole('heading')).toBeInViewport({ ratio: 1 });
+    await expect(lines(page, '.chosen')).toHaveCount(0);
+    await expect(ring(page)).toHaveAttribute('stroke', withoutPairing);
+    await mapStoppedMoving(page);
+    await expect(ring(page)).toBeInViewport({ ratio: 1 });
+    expect(await liesUnderTheLegend(ring(page))).toBe(false);
+    await noSidewaysScroll(page);
+    await evidence(page, 'drone-risk-of-a-port', page.locator('.map'), dronesTab(page));
+    await chosenRisk(page).getByRole('button', { name: 'Clear' }).click();
+    await expect(chosenRisk(page)).toHaveCount(0);
+    await expect(ring(page)).toHaveCount(1);
+
     await chosenRow(page).click();
     await expect(chosenRow(page)).toHaveCount(0);
-    await expect(lines(page, '[stroke="#ffffff"][stroke-opacity="0.85"]')).toHaveCount(
-      itsFlights.length,
-    );
+    await expect(ring(page)).toHaveCount(0);
+    await expect(lines(page, '[stroke-opacity="0.85"]')).toHaveCount(itsFlights.length);
 
     const itsWay = page.locator('path.flight-line-touch').first();
     const before = await itsWay.boundingBox();
-    await listed(page).nth(0).getByRole('button').click();
+    await rowOf(page, itsFlights[0]).click();
     await expect(chosenRow(page).locator('.flight')).toHaveText(itsFlights[0]);
-    await expect(lines(page, '.chosen')).toHaveCount(1);
+    await expect(lines(page, '.chosen')).toHaveAttribute('stroke', '#ffeb3b');
     await mapStoppedMoving(page);
     await expect(lines(page, '.chosen')).toBeInViewport({ ratio: 1 });
     expect(await itsWay.boundingBox()).not.toEqual(before);

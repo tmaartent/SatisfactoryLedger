@@ -1,20 +1,46 @@
 import { DronePortResponse } from '../../api/models/drone-port-response';
+import { DroneRiskKind } from '../../api/models/drone-risk-kind';
+import { DroneRiskOrder } from '../../api/models/drone-risk-order';
+import { DroneRiskResponse } from '../../api/models/drone-risk-response';
 import { DronesResponse } from '../../api/models/drones-response';
 import { QueueingResponse } from '../../api/models/queueing-response';
-import { FlightLine, flightLine } from './flight-line';
+import { fromMetres } from '../map/map-model';
+import { DesignRiskDetails, Risk } from '../risks/design-listing';
+import { kindOf } from '../risks/risk-kind';
+import { FlightLine, flightLine, MapPoint } from './flight-line';
 
-export interface ListedDrone {
+export interface ListedDroneRisk extends Risk, DesignRiskDetails {
+  readonly kind: DroneRiskKind;
+}
+
+interface DroneRow {
   readonly id: string;
-  readonly flight: string;
+  readonly name: string;
+  readonly risks: readonly ListedDroneRisk[];
+}
+
+export interface ListedDrone extends DroneRow {
   readonly line: FlightLine;
   readonly wasQueueing: string | null;
+}
+
+export interface PortWithoutAFlight extends DroneRow {
+  readonly at: MapPoint;
 }
 
 export type DroneListing =
   | { readonly state: 'pending' }
   | { readonly state: 'failed'; readonly reason: string }
-  | { readonly state: 'notRead' }
-  | { readonly state: 'ready'; readonly drones: readonly ListedDrone[] };
+  | { readonly state: 'notRead'; readonly risksNotChecked: string | null }
+  | {
+      readonly state: 'ready';
+      readonly drones: readonly ListedDrone[];
+      readonly rows: readonly (ListedDrone | PortWithoutAFlight)[];
+    };
+
+const orderTitles: Record<DroneRiskOrder, string> = {
+  stopsTheDrone: 'Stops the drone',
+};
 
 export function droneListing(
   answer: DronesResponse | undefined,
@@ -22,21 +48,68 @@ export function droneListing(
 ): DroneListing {
   if (failed !== null) return { state: 'failed', reason: failed };
   if (!answer) return { state: 'pending' };
-  if (!answer.holdsDrones) return { state: 'notRead' };
-  return {
-    state: 'ready',
-    drones: answer.drones.flatMap(({ id, home, pairedWith, queueing }) =>
-      pairedWith
-        ? {
+  if (!answer.holdsDrones)
+    return { state: 'notRead', risksNotChecked: answer.risksNotCheckedBecause };
+
+  const risks = answer.risks.map((risk) => listedRisk(answer, risk));
+  const risksAt = (indexes: readonly number[]) => indexes.map((index) => risks[index]);
+  const drones = answer.drones.flatMap(({ id, home, pairedWith, queueing, riskIndexes }) =>
+    pairedWith
+      ? {
+          home: home.name,
+          firstRisk: riskIndexes.at(0),
+          row: {
             id,
-            flight: `${portName(home)} → ${portName(pairedWith)}`,
+            name: `${portName(home)} → ${portName(pairedWith)}`,
+            risks: risksAt(riskIndexes),
             line: flightLine(home.position, pairedWith.position),
             wasQueueing: queueing && wasQueueing(queueing),
-          }
-        : [],
-    ),
+          },
+        }
+      : [],
+  );
+  const portsWithoutAFlight = answer.ports
+    .filter(({ riskIndexes }) => riskIndexes.length > 0)
+    .map(({ port, riskIndexes }) => ({
+      home: port.name,
+      firstRisk: riskIndexes.at(0),
+      row: {
+        id: port.id,
+        name: portName(port),
+        risks: risksAt(riskIndexes),
+        at: fromMetres(port.position),
+      },
+    }));
+  return {
+    state: 'ready',
+    drones: drones.map(({ row }) => row),
+    rows: [...drones, ...portsWithoutAFlight].sort(byFirstRiskThenHome).map(({ row }) => row),
   };
 }
+
+function listedRisk({ riskKinds }: DronesResponse, risk: DroneRiskResponse): ListedDroneRisk {
+  const kind = kindOf(riskKinds, risk);
+  return {
+    kind: risk.kind,
+    sitsAt: risk.port.id,
+    order: kind ? orderTitles[kind.order] : '',
+    title: kind?.title ?? risk.kind,
+    summary: kind?.summary ?? '',
+    place: portName(risk.port),
+  };
+}
+
+interface InTheOrderOfTheRisks {
+  readonly home: string;
+  readonly firstRisk: number | undefined;
+}
+
+const AfterEveryRisk = Number.MAX_VALUE;
+
+const byFirstRiskThenHome = (a: InTheOrderOfTheRisks, b: InTheOrderOfTheRisks): number =>
+  (a.firstRisk ?? AfterEveryRisk) - (b.firstRisk ?? AfterEveryRisk) ||
+  Number(!a.home) - Number(!b.home) ||
+  a.home.localeCompare(b.home);
 
 const portName = ({ name }: DronePortResponse): string => name || 'Unnamed';
 

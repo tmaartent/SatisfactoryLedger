@@ -11,7 +11,7 @@ public sealed class DroneLayout
         ArgumentNullException.ThrowIfNull(ports);
         ArgumentNullException.ThrowIfNull(drones);
         portById = ports.ToDictionary(port => port.Id);
-        Ports = ports;
+        Ports = [.. ports.OrderBy(port => port.Name, ByName).ThenBy(port => port.Id.Id, StringComparer.Ordinal)];
         Drones =
         [
             .. drones
@@ -26,7 +26,7 @@ public sealed class DroneLayout
             ? nameless
             : StringComparer.OrdinalIgnoreCase.Compare(a, b));
 
-    public IReadOnlyCollection<DronePort> Ports { get; }
+    public IReadOnlyList<DronePort> Ports { get; }
 
     public IReadOnlyList<Drone> Drones { get; }
 

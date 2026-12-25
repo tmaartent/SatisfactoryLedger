@@ -7,7 +7,7 @@ import { DroneResponse } from '../../api/models/drone-response';
 import { DronesResponse } from '../../api/models/drones-response';
 import { removeMapWorkingAroundLeafletZoomTimer } from '../map/leaflet-zoom-timer-workaround';
 import { ViewAsked } from '../map/map-view';
-import { dronesOnTheMap } from './drones-on-the-map';
+import { DroneChoice, dronesOnTheMap } from './drones-on-the-map';
 
 const maps: L.Map[] = [];
 
@@ -29,12 +29,32 @@ const [north, south, alone] = [port('North', 0, -100), port('South', 0, 100), po
 const drone = (
   home: DroneResponse['home'],
   pairedWith: DroneResponse['pairedWith'],
-): DroneResponse => ({ id: `drone of ${home.name}`, home, pairedWith, queueing: null });
+  riskIndexes: number[] = [],
+): DroneResponse => ({
+  id: `drone of ${home.name}`,
+  home,
+  pairedWith,
+  queueing: null,
+  riskIndexes,
+});
 
 const aFleet: DronesResponse = {
   holdsDrones: true,
   drones: [drone(north, south), drone(south, north), drone(alone, null)],
-  ports: [north, south, alone],
+  ports: [],
+  risks: [],
+  riskKinds: [],
+  risksNotCheckedBecause: null,
+};
+
+const withRisks: DronesResponse = {
+  ...aFleet,
+  drones: [drone(north, south, [0]), drone(south, north), drone(alone, null)],
+  ports: [{ port: alone, riskIndexes: [1] }],
+  risks: [
+    { kind: 'portWithoutPower', port: north },
+    { kind: 'droneWithoutPairing', port: alone },
+  ],
 };
 
 const [ofNorth, ofSouth] = aFleet.drones.map(({ id }) => id);
@@ -43,10 +63,11 @@ async function onAMap(answer: DronesResponse = aFleet) {
   const api = { invoke$Response: async () => ({ status: 200, body: answer }) };
   TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
   const choosingAnArea = signal(false);
+  const openTab = signal('drones');
   const highlight = vi.fn<(view: ViewAsked) => void>();
   const droneClicked = vi.fn();
   const drones = TestBed.runInInjectionContext(() =>
-    dronesOnTheMap(() => ({ id: 's1' }), { highlight }, droneClicked, choosingAnArea),
+    dronesOnTheMap(() => ({ id: 's1' }), openTab, { highlight }, droneClicked, choosingAnArea),
   );
   const container = document.createElement('div');
   document.body.append(container);
@@ -106,7 +127,7 @@ describe('dronesOnTheMap', () => {
   });
 
   it.each([
-    ['from before drones were read', { holdsDrones: false, drones: [], ports: [] }],
+    ['from before drones were read', { ...aFleet, holdsDrones: false, drones: [] }],
     ['in which no drone flies', { ...aFleet, drones: [drone(alone, null)] }],
   ])('draws no line and offers no button for a snapshot %s', async (_, answer) => {
     const { drones, drawn } = await onAMap(answer);
@@ -186,5 +207,64 @@ describe('dronesOnTheMap', () => {
 
     expect(drones.choice.chosen()).toBeNull();
     expect(droneClicked).not.toHaveBeenCalled();
+  });
+
+  describe('BR-A31: the drone risks', () => {
+    const [ofTheRisk, inItsColour] = ['#18ffff', ['#18ffff', '2.5', '0.85', null]];
+    const pick = (choice: DroneChoice, row: number) => {
+      const listing = choice.listing();
+      if (listing.state !== 'ready') throw new Error(listing.state);
+      choice.pickedRisk.set(listing.rows[row].risks[0]);
+      TestBed.tick();
+    };
+
+    it("draws a line in the colour of its drone's first risk, somewhat thicker, and keeps the colour when it is chosen", async () => {
+      const { drones, look, drawn } = await onAMap(withRisks);
+      expect(look('path.flight-line')).toEqual([inItsColour, thinAndWhite]);
+      expect(drawn('.port-without-a-flight')).toHaveLength(0);
+
+      drones.choice.chosen.set(ofNorth);
+      TestBed.tick();
+
+      expect(look('path.flight-line.chosen')).toEqual([[ofTheRisk, '5', '1', null]]);
+    });
+
+    it('moves to the line again when a risk of the chosen drone is chosen, and stays when it is let go', async () => {
+      const { drones, highlight, look } = await onAMap(withRisks);
+      drones.choice.chosen.set(ofNorth);
+      TestBed.tick();
+
+      pick(drones.choice, 0);
+      expect(highlight).toHaveBeenCalledTimes(2);
+      expect(highlight.mock.calls[1][0].bounds.contains([-100, 0])).toBe(true);
+      expect(look('path.flight-line.chosen')).toHaveLength(1);
+
+      drones.choice.pickedRisk.set(null);
+      TestBed.tick();
+      expect(highlight).toHaveBeenCalledTimes(2);
+    });
+
+    it('marks a chosen port without a flight with a ring in the colour of its risk, moves to it for its risk too, and takes the ring away with the lines', async () => {
+      const { drones, highlight, look, drawn } = await onAMap(withRisks);
+
+      drones.choice.chosen.set(alone.id);
+      TestBed.tick();
+      pick(drones.choice, 1);
+
+      expect(look('.port-without-a-flight')).toEqual([['#ce93d8', '3', '1', null]]);
+      expect(highlight.mock.calls.map(([{ bounds }]) => bounds.getCenter())).toEqual([
+        { lat: -0, lng: 80 },
+        { lat: -0, lng: 80 },
+      ]);
+
+      drones.shown.set(false);
+      TestBed.tick();
+      expect(drawn('.port-without-a-flight')).toHaveLength(0);
+
+      drones.shown.set(true);
+      drones.choice.chosen.set(null);
+      TestBed.tick();
+      expect(drawn('.port-without-a-flight')).toHaveLength(0);
+    });
   });
 });

@@ -15,7 +15,8 @@ import { getDrones } from '../../api/fn/world/get-drones';
 import { loaded } from '../../shared/loaded';
 import { problemMessage, whenAnalysed } from '../../shared/problem';
 import { MapView } from '../map/map-view';
-import { DroneListing, droneListing } from './drone-listing';
+import { riskChoice } from '../risks/risk-choice';
+import { DroneListing, droneListing, ListedDroneRisk } from './drone-listing';
 import { FlightLineLayer } from './flight-line-layer';
 
 export const DronesTabKey = 'drones';
@@ -24,6 +25,7 @@ const UnderTheLayerButtonsOnAPhone = 112;
 export interface DroneChoice {
   readonly listing: Signal<DroneListing>;
   readonly chosen: WritableSignal<string | null>;
+  readonly pickedRisk: WritableSignal<ListedDroneRisk | null>;
   readonly asksToShowTheRow: WritableSignal<boolean>;
 }
 
@@ -36,6 +38,7 @@ export interface DronesOnTheMap {
 
 export function dronesOnTheMap(
   snapshot: () => { id: string } | undefined,
+  openTab: () => string | undefined,
   view: Pick<MapView, 'highlight'>,
   droneClicked: () => void,
   choosesAnArea: () => boolean,
@@ -50,12 +53,25 @@ export function dronesOnTheMap(
     const error = answer.error();
     return droneListing(loaded(answer), error ? problemMessage(error) : null);
   });
-  const flights = computed(() => {
+  const ready = computed(() => {
     const listed = listing();
-    return listed.state === 'ready' ? listed.drones : [];
+    return listed.state === 'ready' ? listed : undefined;
   });
-  const chosen = signal<string | null>(null);
-  const chosenOne = computed(() => flights().find(({ id }) => id === chosen()) ?? null);
+  const flights = computed(() => ready()?.drones ?? []);
+  const { chosen, pickedRisk, lit } = riskChoice({
+    snapshot,
+    openTab,
+    underOne: {
+      tab: DronesTabKey,
+      listed: () => ready()?.rows,
+      placeOf: () => placeOfTheChosenOne(),
+    },
+  });
+  const chosenOne = computed(() => ready()?.rows.find(({ id }) => id === chosen()) ?? null);
+  const placeOfTheChosenOne = computed((): L.LatLngBounds | null => {
+    const row = chosenOne();
+    return row && L.latLngBounds('line' in row ? row.line.points : [row.at]);
+  });
   const asksToShowTheRow = signal(false);
   const shown = signal(true);
   const clicks = signal(0);
@@ -66,22 +82,22 @@ export function dronesOnTheMap(
     clicks.update((count) => count + 1);
     droneClicked();
   });
-  const draw = () => layer.draw(shown() ? flights() : [], chosenOne());
+  const draw = () => (shown() ? layer.draw(flights(), chosenOne()) : layer.draw([], null));
+  const moveTo = (bounds: L.LatLngBounds | null | undefined) => {
+    if (!bounds) return;
+    const isAPort = bounds.getSouthWest().equals(bounds.getNorthEast());
+    const topMargin = isAPort ? undefined : UnderTheLayerButtonsOnAPhone;
+    view.highlight({ bounds, margin: 24, topMargin, maxZoom: 1 });
+  };
   effect(draw);
   effect(() => {
     clicks();
-    const flight = chosenOne();
-    if (flight)
-      view.highlight({
-        bounds: L.latLngBounds(flight.line.points),
-        margin: 24,
-        topMargin: UnderTheLayerButtonsOnAPhone,
-        maxZoom: 1,
-      });
+    moveTo(placeOfTheChosenOne());
   });
+  effect(() => moveTo(lit()?.place));
 
   return {
-    choice: { listing, chosen, asksToShowTheRow },
+    choice: { listing, chosen, pickedRisk, asksToShowTheRow },
     offersToggle: computed(() => flights().length > 0),
     shown,
     attach: (map) => {

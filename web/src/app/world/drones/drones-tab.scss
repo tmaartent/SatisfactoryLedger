@@ -13,17 +13,11 @@ ul {
   list-style: none;
 }
 
-li {
+ul > li {
   border-bottom: 1px solid var(--mat-sys-outline-variant);
 }
 
-button {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 2px 8px;
-  width: 100%;
-  padding: 6px 4px;
+li > button {
   border: none;
   background: none;
   color: inherit;
@@ -34,9 +28,48 @@ button {
   &[aria-pressed='true'] {
     background: var(--mat-sys-surface-container-high);
   }
+}
 
-  .muted {
-    grid-column: 2;
+.row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 2px 8px;
+  width: 100%;
+  padding: 6px 4px;
+}
+
+.no-flight,
+.first-risk,
+.queueing {
+  grid-column: 2 / -1;
+}
+
+.risk-count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--mat-sys-error);
+  color: var(--mat-sys-on-error);
+  font: var(--mat-sys-label-small);
+  line-height: 18px;
+  text-align: center;
+
+  &.none {
+    background: none;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.risks {
+  margin: 0;
+  padding: 4px 4px 8px 42px;
+
+  button {
+    padding: 2px 4px;
+    border-radius: 4px;
+    color: var(--mat-sys-primary);
+    text-decoration: underline dotted;
   }
 }
 

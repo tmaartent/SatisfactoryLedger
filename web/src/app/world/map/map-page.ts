@@ -200,6 +200,7 @@ export class MapPage {
   );
   protected readonly drones = dronesOnTheMap(
     () => this.snapshotParams(),
+    () => this.openTab(),
     this.view,
     () => this.sidebar.show(DronesTabKey),
     () => this.choosesAnArea(),

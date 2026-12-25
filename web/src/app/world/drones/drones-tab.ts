@@ -1,29 +1,47 @@
-import { Component, ElementRef, afterRenderEffect, inject, input } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  afterRenderEffect,
+  inject,
+  input,
+} from '@angular/core';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 
+import { ChosenRisk } from '../risks/chosen-risk';
 import { DroneChoice } from './drones-on-the-map';
-import { flightLineColour } from './flight-line';
+import { droneColour } from './drone-colours';
+import { ListedDroneRisk } from './drone-listing';
 
 @Component({
   selector: 'app-drones-tab',
-  imports: [MatProgressBarModule],
+  imports: [ChosenRisk, MatProgressBarModule],
   templateUrl: './drones-tab.html',
   styleUrl: './drones-tab.scss',
 })
 export class DronesTab {
   readonly choice = input.required<DroneChoice>();
-  protected readonly lineColour = flightLineColour;
+  protected readonly colour = droneColour;
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
 
   constructor() {
     afterRenderEffect(() => {
       const { asksToShowTheRow } = this.choice();
       if (!asksToShowTheRow()) return;
-      this.host.nativeElement
-        .querySelector('button[aria-pressed="true"]')
-        ?.scrollIntoView?.({ block: 'nearest' });
+      this.scrollTo('button[aria-pressed="true"]');
       asksToShowTheRow.set(false);
     });
+  }
+
+  protected pick(risk: ListedDroneRisk): void {
+    this.choice().pickedRisk.update((picked) => (picked === risk ? null : risk));
+    afterNextRender(() => this.scrollTo('app-chosen-risk h3'), { injector: this.injector });
+  }
+
+  private scrollTo(part: string): void {
+    this.host.nativeElement.querySelector(part)?.scrollIntoView?.({ block: 'nearest' });
   }
 }

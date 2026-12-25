@@ -1604,8 +1604,8 @@
         "tags": [
           "World"
         ],
-        "summary": "What the analysis works out of a snapshot's drones: the two ports each one flies between and where it was queueing, and every drone port",
-        "description": "Every drone with its home port and the port that one is paired with, each with its name and place in metres, ordered by the home port's name and then the paired port's, a port without a name last. A drone whose home port has no pairing has no paired port. A drone that was queueing when the save was made says at which port and for how many seconds. The ports are all drone ports of the snapshot, one without a drone too. Worked out in the background after the import and stored (ADR-0037): 202 with status pending until the drones are ready, a problem with the reason when they failed. A snapshot imported before drones were read doesn't hold them, and answers so with no drones and no ports.",
+        "summary": "What the analysis works out of a snapshot's drones: the two ports each one flies between and where it was queueing, every drone port, and the drone risks",
+        "description": "Every drone with its home port and the port that one is paired with, each with its name and place in metres, ordered by the home port's name and then the paired port's, a port without a name last. A drone whose home port has no pairing has no paired port. A drone that was queueing when the save was made says at which port and for how many seconds. The ports are all drone ports of the snapshot, one without a drone too, by name. The drone risks (BR-A31) are one list, first what stops a drone, and within a kind by the name of the port each is about. A drone points into it with riskIndexes; one port's risk is pointed at by every drone using that port. A port points at the risks of its own that no flight of its own shows: its drone has no pairing, or its pairing no drone. Worked out in the background after the import and stored (ADR-0037): 202 with status pending until the drones are ready, a problem with the reason when they failed. A snapshot imported before drones were read doesn't hold them, and answers so with no drones and no ports, and says why its risks weren't checked.",
         "operationId": "GetDrones",
         "parameters": [
           {
@@ -3006,7 +3006,8 @@
           "id",
           "home",
           "pairedWith",
-          "queueing"
+          "queueing",
+          "riskIndexes"
         ],
         "type": "object",
         "properties": {
@@ -3035,6 +3036,40 @@
                 "$ref": "#/components/schemas/QueueingResponse"
               }
             ]
+          },
+          "riskIndexes": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        }
+      },
+      "DroneRiskKind": {
+        "enum": [
+          "portWithoutPower",
+          "droneWithoutPairing",
+          "pairingWithoutDrone"
+        ]
+      },
+      "DroneRiskOrder": {
+        "enum": [
+          "stopsTheDrone"
+        ]
+      },
+      "DroneRiskResponse": {
+        "required": [
+          "kind",
+          "port"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/DroneRiskKind"
+          },
+          "port": {
+            "$ref": "#/components/schemas/DronePortResponse"
           }
         }
       },
@@ -3042,7 +3077,10 @@
         "required": [
           "holdsDrones",
           "drones",
-          "ports"
+          "ports",
+          "risks",
+          "riskKinds",
+          "risksNotCheckedBecause"
         ],
         "type": "object",
         "properties": {
@@ -3058,8 +3096,26 @@
           "ports": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/DronePortResponse"
+              "$ref": "#/components/schemas/PortRisksResponse"
             }
+          },
+          "risks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DroneRiskResponse"
+            }
+          },
+          "riskKinds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RiskKindResponseOfDroneRiskKindAndDroneRiskOrder"
+            }
+          },
+          "risksNotCheckedBecause": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -4835,6 +4891,25 @@
           }
         }
       },
+      "PortRisksResponse": {
+        "required": [
+          "port",
+          "riskIndexes"
+        ],
+        "type": "object",
+        "properties": {
+          "port": {
+            "$ref": "#/components/schemas/DronePortResponse"
+          },
+          "riskIndexes": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        }
+      },
       "PositionDocument": {
         "required": [
           "x",
@@ -5250,6 +5325,49 @@
           },
           "inGame": {
             "type": "boolean"
+          }
+        }
+      },
+      "RiskKindResponseOfDroneRiskKindAndDroneRiskOrder": {
+        "required": [
+          "kind",
+          "title",
+          "summary",
+          "source",
+          "sourceUrl",
+          "order",
+          "count",
+          "notCheckedBecause"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/DroneRiskKind"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "order": {
+            "$ref": "#/components/schemas/DroneRiskOrder"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "notCheckedBecause": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

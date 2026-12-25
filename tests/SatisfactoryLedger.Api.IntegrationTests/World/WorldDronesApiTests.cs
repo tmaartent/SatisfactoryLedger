@@ -79,6 +79,12 @@ public sealed class WorldDronesApiTests(LedgerApiFactory api) : IAsyncLifetime
         Assert.Equal(("Iron Hub", 594.96), (queueing["queueing"]!["port"]!["name"]!.GetValue<string>(), queueing["queueing"]!["seconds"]!.GetValue<double>()));
         Assert.Null(answer["drones"]![1]!["pairedWith"]);
         Assert.Equal(4, answer["ports"]!.AsArray().Count);
+        JsonNode risk = answer["risks"]![queueing["riskIndexes"]![0]!.GetValue<int>()]!;
+        Assert.Equal(("portWithoutPower", "Iron Hub"), (risk["kind"]!.GetValue<string>(), risk["port"]!["name"]!.GetValue<string>()));
+        Assert.Equal([0, 1], answer["ports"]!.AsArray().Single(port => port!["port"]!["id"]!.GetValue<string>() == "iron")!["riskIndexes"]!.AsArray().Select(index => index!.GetValue<int>()));
+        Assert.Equal(
+            [("Port without power", "stopsTheDrone", 1), ("Drone without a pairing", "stopsTheDrone", 1), ("Pairing without a drone", "stopsTheDrone", 1)],
+            answer["riskKinds"]!.AsArray().Select(kind => (kind!["title"]!.GetValue<string>(), kind["order"]!.GetValue<string>(), kind["count"]!.GetValue<int>())));
     }
 
     [Fact]
@@ -123,6 +129,7 @@ public sealed class WorldDronesApiTests(LedgerApiFactory api) : IAsyncLifetime
         Assert.Equal(wereRead, answer["holdsDrones"]!.GetValue<bool>());
         Assert.Empty(answer["drones"]!.AsArray());
         Assert.Empty(answer["ports"]!.AsArray());
+        Assert.Equal(!wereRead, answer["risksNotCheckedBecause"] is not null);
     }
 
     [Fact]

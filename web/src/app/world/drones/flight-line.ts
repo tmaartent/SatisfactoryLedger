@@ -1,8 +1,7 @@
 import { Position } from '../../shared/display';
 import { fromMetres } from '../map/map-model';
-import { pickedColour } from '../route-colours';
 
-type MapPoint = [number, number];
+export type MapPoint = [number, number];
 
 export interface FlightLine {
   readonly points: MapPoint[];
@@ -11,7 +10,6 @@ export interface FlightLine {
 
 const BowOfTheLength = 0.15;
 const Steps = 32;
-const WithoutARisk = '#ffffff';
 
 export function flightLine(home: Position, pairedWith: Position): FlightLine {
   const [from, to] = [fromMetres(home), fromMetres(pairedWith)];
@@ -29,5 +27,3 @@ export function flightLine(home: Position, pairedWith: Position): FlightLine {
     arrow: { at: to, towards: { x: to[1] - control[1], y: control[0] - to[0] } },
   };
 }
-
-export const flightLineColour = (chosen: boolean): string => (chosen ? pickedColour : WithoutARisk);
