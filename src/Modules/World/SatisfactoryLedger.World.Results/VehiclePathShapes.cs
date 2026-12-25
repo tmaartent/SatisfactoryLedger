@@ -29,7 +29,7 @@ public sealed record VehiclePathShapes(
                 .Select(id => (Id: id, Network: (entry.Number, entry.Unused))))
             .ToDictionary(entry => entry.Id, entry => entry.Network);
         IReadOnlyDictionary<BuildableId, TruckStationRefuelling> refuelling = Refuelling.OfTruckStations(layout.Stations, layout.Vehicles);
-        var cargo = new StationCargo(layout, inTheFlow, refuelling);
+        var cargo = new StationCargo(layout, inTheFlow);
         return new VehiclePathShapes(
         [
             .. layout.Paths.Select(path => new VehiclePathShape(

@@ -39,28 +39,6 @@ public class StationCargoTests
     }
 
     [Fact]
-    public void The_fuel_in_a_stations_slot_is_not_its_cargo()
-    {
-        TruckStation loading = Loading("in");
-        StationCargo cargo = CargoOf([loading], new() { ["in"] = BeltsBring(Ore, Coal) with { InSlot = [Coal] } });
-
-        Assert.Equal([Ore], cargo.Of(loading));
-    }
-
-    [Fact]
-    public void The_fuel_every_refuelling_vehicle_burns_is_not_the_cargo_of_a_station_with_an_empty_slot()
-    {
-        TruckStation loading = Loading("in");
-        var refuelling = new TruckStationRefuelling(new FuelBurn.Known(SharedKernel.Rate.Zero), Coal, EveryFuelKnown: true);
-        var cargo = new StationCargo(
-            new VehiclePathLayout([], [loading], []),
-            new Dictionary<BuildableId, StationInTheFlow> { [loading.Id] = BeltsBring(Ore, Coal) },
-            new Dictionary<BuildableId, TruckStationRefuelling> { [loading.Id] = refuelling });
-
-        Assert.Equal([Ore], cargo.Of(loading));
-    }
-
-    [Fact]
     public void A_station_that_loads_but_is_not_in_the_flow_has_no_cargo()
     {
         TruckStation loading = Loading("in");
@@ -81,7 +59,6 @@ public class StationCargoTests
         var layout = new VehiclePathLayout([], stops, [vehicle]);
         return new StationCargo(
             layout,
-            inTheFlow.ToDictionary(entry => BuildableId.Of(entry.Key), entry => entry.Value),
-            Refuelling.OfTruckStations(layout.Stations, layout.Vehicles));
+            inTheFlow.ToDictionary(entry => BuildableId.Of(entry.Key), entry => entry.Value));
     }
 }
