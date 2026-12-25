@@ -138,7 +138,7 @@ async function orangeAtTheFocus(page: Page): Promise<number> {
 const pipeId = (name: string) => `Persistent_Level:PersistentLevel.${name}`;
 
 test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
-  test("lists the risks by kind in one list, a needless kind last among those found, shows the unconnected networks' on the toggle, folds a kind open and focuses the map on its piece", async ({
+  test("lists the risks by kind in one list, a needless kind last among those found, shows the unconnected networks' on the toggle, folds a kind open, focuses the map on its piece and brings it back there on a second tap", async ({
     page,
   }) => {
     await openPipeDesign(page, pages.pipes);
@@ -195,16 +195,8 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
     await expect(chosen).toContainText('A pump without power');
     await expect(chosen).toBeInViewport();
     await evidence(page, 'risk-focus', page.locator('.map'), chosen);
-  });
 
-  test('brings the map back to a risk tapped again after the map was moved, and lowers a sheet at full height to show it', async ({
-    page,
-  }) => {
-    await openPipeDesign(page, pages.pipes);
-    const pump = kind(page, 'A pump without power');
     const marker = markers(page, 'A pump without power');
-    await pump.locator('summary strong').click();
-    await pump.locator('li a').click();
     await expect(page.locator('.leaflet-tooltip')).toContainText('Pipeline Pump Mk.1');
     await mapStoppedMoving(page);
     const focused = await placeOnTheMap(page, marker);
@@ -212,14 +204,14 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
     const before = (await marker.boundingBox())!;
     await panUntilAt(page, marker, { x: before.x + 60, y: before.y + 40 });
     expect(await placeOnTheMap(page, marker)).not.toEqual(focused);
+    const sheet = page.locator('app-sidebar');
     if (phone(page)) {
-      await tab(page).getByRole('button', { name: 'Full height' }).click();
-      await expect(tab(page).getByRole('button', { name: 'Half height' })).toBeVisible();
+      await sheet.getByRole('button', { name: 'Full height' }).click();
+      await expect(sheet.getByRole('button', { name: 'Half height' })).toBeVisible();
     }
     await pump.locator('li a').click();
 
-    if (phone(page))
-      await expect(tab(page).getByRole('button', { name: 'Full height' })).toBeVisible();
+    if (phone(page)) await expect(sheet.getByRole('button', { name: 'Full height' })).toBeVisible();
     await mapStoppedMoving(page);
     const again = await placeOnTheMap(page, marker);
     expect(Math.abs(again.x - focused.x)).toBeLessThanOrEqual(1);

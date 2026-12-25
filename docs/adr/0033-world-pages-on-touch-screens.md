@@ -17,7 +17,7 @@ The World pages were made for a mouse and a wide screen:
   - a swipe up on its handle raises it to full height, but never over the toolbar;
   - a swipe down lowers it to half height, or from there closes it;
   - a tap on the handle switches between half and full height;
-  - a pick that moves the map to something lowers a sheet at full height to half, as it would hide what was picked *(amended 2026-12-25)*;
+  - whatever moves the map to one thing (a link, a factory, a train, a risk) lowers a sheet at full height to half, as the sheet would hide it *(amended 2026-12-25)*;
   - what the shell puts above the tabs (the snapshot picker) stays above the bar with no tab open *(amended 2026-11-24, asked: it was hidden then, but the snapshot is worth seeing always)*; the map ends above the two.
 
   Tablets keep the sidebar on the right, its open tab over the map below 960 pixels (ADR-0031).
