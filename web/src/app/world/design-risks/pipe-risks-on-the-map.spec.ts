@@ -248,6 +248,13 @@ describe('the pipe risks on the map (BR-A24)', () => {
     expect(markers()).toHaveLength(3);
   });
 
+  it('says where the piece of a risk lies on the map, and nothing of another piece', async () => {
+    const { onTheMap } = await onAMap();
+
+    expect(onTheMap.placeOf('pipe-1')).toEqual([-0, 45]);
+    expect(onTheMap.placeOf('smelter-1')).toBeNull();
+  });
+
   it('opens a popup with the kind, the piece, the machines and the numbers with their units', async () => {
     const { element, markers, openTab, settled } = await onAMap();
     openTab.set('pipe-design');

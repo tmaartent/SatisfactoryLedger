@@ -12,6 +12,7 @@ const ClearOfTheAreaButton = 64;
 
 export interface PipeRisksOnTheMap {
   readonly choice: PipeRiskChoice;
+  placeOf(piece: string): [number, number] | null;
   attach(map: L.Map): void;
 }
 
@@ -54,6 +55,10 @@ export function pipeRisksOnTheMap(
 
   return {
     choice,
+    placeOf: (piece) => {
+      const risk = choice.report()?.risks.find((found) => found.piece === piece);
+      return risk ? fromMetres(risk.position) : null;
+    },
     attach: (target) => {
       map = target;
       layer.addTo(target);

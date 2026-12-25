@@ -442,6 +442,39 @@ test.describe('the pipes while the analysis service works them out (BR-A22, BR-A
     });
   });
 
+  test('names a risk by its building and focuses the map on it while the map is still loading', async ({
+    page,
+  }) => {
+    const heldMaps: (() => Promise<void>)[] = [];
+    await page.route(new RegExp(`/api/v1/world/snapshots/${pipes}/map$`), (route) => {
+      heldMaps.push(() => route.fallback());
+    });
+    await page.goto(pages.pipes);
+    await open(page, 'Pipe design');
+    const pump = kind(page, 'A pump without power');
+    await pump.locator('summary strong').click();
+
+    await expect(pump.locator('li strong')).toHaveText('Pipeline Pump Mk.1');
+    await pump.locator('li a').click();
+    await uncoverTheMap(page);
+    await mapStoppedMoving(page);
+    await expect(() => inView(page, '.design-risk[title="A pump without power"]')).toPass();
+    const marker = markers(page, 'A pump without power');
+    const map = page.locator('.map');
+    const onTheMap = async () => {
+      const [at, around] = [(await marker.boundingBox())!, (await map.boundingBox())!];
+      return { x: at.x - around.x, y: at.y - around.y };
+    };
+    const focused = await onTheMap();
+    expect(Math.abs(focused.x - (await map.boundingBox())!.width / 2)).toBeLessThan(FocusRing);
+    await evidence(page, 'risk-focus-before-the-map', map);
+
+    await Promise.all(heldMaps.map((answer) => answer()));
+    await expect(page.locator('.leaflet-tooltip')).toContainText('Pipeline Pump Mk.1');
+    await mapStoppedMoving(page);
+    expect(await onTheMap()).toEqual(focused);
+  });
+
   test('says in the Pipe design tab why the pipes could not be worked out, and still shows the map without head lifts', async ({
     page,
   }) => {

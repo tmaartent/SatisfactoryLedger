@@ -63,6 +63,19 @@ public sealed class WorldMapApiTests(LedgerApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task The_map_is_compressed_for_a_browser_that_takes_it()
+    {
+        await _client.ImportAsync(CatalogClient.GameFile);
+        Snapshot snapshot = await _client.ImportSaveAsync(WorldClient.TestWorld);
+        using var request = new HttpRequestMessage(HttpMethod.Get, $"/api/v1/world/snapshots/{snapshot.Id}/map");
+        request.Headers.AcceptEncoding.ParseAdd("gzip");
+
+        HttpResponseMessage response = await _client.SendAsync(request, TestContext.Current.CancellationToken);
+
+        Assert.Equal(["gzip"], response.Content.Headers.ContentEncoding);
+    }
+
+    [Fact]
     public async Task An_unknown_snapshot_has_no_map()
     {
         HttpResponseMessage response = await _client.GetAsync($"/api/v1/world/snapshots/{Guid.NewGuid()}/map", TestContext.Current.CancellationToken);
