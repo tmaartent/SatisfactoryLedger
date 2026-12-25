@@ -15774,6 +15774,14 @@
         ]
       }
     },
+    "GET /api/v1/world/snapshots/01a2a49e-c4fe-7033-9469-3ea1c4da2d4c/drones": {
+      "status": 200,
+      "body": {
+        "holdsDrones": true,
+        "drones": [],
+        "ports": []
+      }
+    },
     "GET /api/v1/world/snapshots/01a2a49e-c4fe-7033-9469-3ea1c4da2d4c/factories": {
       "status": 200,
       "body": []
@@ -42288,6 +42296,24 @@
         ]
       }
     },
+    "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df/drones": {
+      "status": 200,
+      "body": {
+        "holdsDrones": true,
+        "drones": [],
+        "ports": [
+          {
+            "id": "Persistent_Level:PersistentLevel.Build_DroneStation_C_2147399058",
+            "name": "Arlanda",
+            "position": {
+              "x": 2495,
+              "y": -1899,
+              "z": 41
+            }
+          }
+        ]
+      }
+    },
     "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df/factories": {
       "status": 200,
       "body": [
@@ -56246,6 +56272,14 @@
             "notCheckedBecause": null
           }
         ]
+      }
+    },
+    "GET /api/v1/world/snapshots/01a2a49e-cbf5-7cbf-af82-7d121ac4ea66/drones": {
+      "status": 200,
+      "body": {
+        "holdsDrones": true,
+        "drones": [],
+        "ports": []
       }
     },
     "GET /api/v1/world/snapshots/01a2a49e-cbf5-7cbf-af82-7d121ac4ea66/factories": {
@@ -117503,6 +117537,14 @@
             "notCheckedBecause": null
           }
         ]
+      }
+    },
+    "GET /api/v1/world/snapshots/01a2a49e-cf2a-755f-9834-505d91bddbd3/drones": {
+      "status": 200,
+      "body": {
+        "holdsDrones": true,
+        "drones": [],
+        "ports": []
       }
     },
     "GET /api/v1/world/snapshots/01a2a49e-cf2a-755f-9834-505d91bddbd3/factories": {

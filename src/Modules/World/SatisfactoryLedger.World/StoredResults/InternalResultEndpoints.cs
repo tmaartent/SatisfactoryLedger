@@ -5,8 +5,10 @@ using Microsoft.AspNetCore.Routing;
 
 using SatisfactoryLedger.World.Analysis;
 using SatisfactoryLedger.World.Contracts.Analysis;
+using SatisfactoryLedger.World.Contracts.Drones;
 using SatisfactoryLedger.World.Contracts.Pipes;
 using SatisfactoryLedger.World.Contracts.VehiclePaths;
+using SatisfactoryLedger.World.Drones;
 using SatisfactoryLedger.World.Persistence;
 using SatisfactoryLedger.World.Pipes;
 using SatisfactoryLedger.World.Rails;
@@ -48,6 +50,13 @@ internal static class InternalResultEndpoints
             StoreAsync(id, ResultKind.Vehicles, vehicles.Result.Version, vehicles.Result.ToJson(), vehicles.Duration, handler, cancellationToken));
         world.MapPut("/snapshots/{id:guid}/vehicles/failure", (Guid id, AnalysisFailureRequest failure, StoreResultHandler handler, CancellationToken cancellationToken) =>
             StoreFailureAsync(id, ResultKind.Vehicles, failure, handler, cancellationToken));
+
+        world.MapGet("/snapshots/{id:guid}/drones-document", (Guid id, WorldDbContext db, CancellationToken cancellationToken) =>
+            GetDocumentAsync(id, ResultKind.Drones, snapshot => DronesDocument.From(snapshot).ToJson(), db, cancellationToken));
+        world.MapPut("/snapshots/{id:guid}/drones", (Guid id, WorkedOut<DronesResult> drones, StoreResultHandler handler, CancellationToken cancellationToken) =>
+            StoreAsync(id, ResultKind.Drones, drones.Result.Version, drones.Result.ToJson(), drones.Duration, handler, cancellationToken));
+        world.MapPut("/snapshots/{id:guid}/drones/failure", (Guid id, AnalysisFailureRequest failure, StoreResultHandler handler, CancellationToken cancellationToken) =>
+            StoreFailureAsync(id, ResultKind.Drones, failure, handler, cancellationToken));
         return world;
     }
 

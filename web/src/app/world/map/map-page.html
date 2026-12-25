@@ -290,6 +290,12 @@
     </ng-template>
   }
 
+  <ng-template appSidebarTab="drones" label="Drones" icon="flight" [order]="-0.8">
+    <section class="drones">
+      <app-drones-tab [listing]="drones.listing()" />
+    </section>
+  </ng-template>
+
   <ng-template appSidebarTab="pipe-design" label="Pipe design" icon="plumbing" [order]="-0.5">
     <section class="pipe-design">
       <app-pipe-risks-tab [choice]="pipeRisks.choice" [partsLinkToPlace]="true" [seeIn3d]="true">

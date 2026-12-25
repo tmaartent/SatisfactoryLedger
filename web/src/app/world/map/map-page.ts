@@ -45,6 +45,8 @@ import { PipeRisksTab } from '../design-risks/pipe-risks-tab';
 import { markerColours } from '../rails/rail-layer';
 import { railsOnTheMap } from '../rails/rails-on-the-map';
 import { trackKeyColours } from '../rails/track-looks';
+import { dronesOnTheMap } from '../drones/drones-on-the-map';
+import { DronesTab } from '../drones/drones-tab';
 import { PathDesignTab } from '../vehicles/path-design-tab';
 import { VehiclesTabKey } from '../vehicles/vehicle-choice';
 import { vehiclesOnTheMap } from '../vehicles/vehicles-on-the-map';
@@ -111,6 +113,7 @@ const SmallestAreaSideCentimetres = 200;
     RailDesignTab,
     PathDesignTab,
     TrainRisksTab,
+    DronesTab,
     VehiclesTab,
     FindingsSummary,
     WhatItHolds,
@@ -195,6 +198,7 @@ export class MapPage {
     () => this.sidebar.show(VehiclesTabKey),
     () => this.choosesAnArea(),
   );
+  protected readonly drones = dronesOnTheMap(() => this.snapshotParams());
   protected readonly trackKeyColours = trackKeyColours;
   protected readonly markerColours = markerColours;
 

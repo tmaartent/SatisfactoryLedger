@@ -1599,6 +1599,62 @@
         }
       }
     },
+    "/api/v1/world/snapshots/{id}/drones": {
+      "get": {
+        "tags": [
+          "World"
+        ],
+        "summary": "What the analysis works out of a snapshot's drones: the two ports each one flies between and where it was queueing, and every drone port",
+        "description": "Every drone with its home port and the port that one is paired with, each with its name and place in metres, ordered by the home port's name and then the paired port's, a port without a name last. A drone whose home port has no pairing has no paired port. A drone that was queueing when the save was made says at which port and for how many seconds. The ports are all drone ports of the snapshot, one without a drone too. Worked out in the background after the import and stored (ADR-0037): 202 with status pending until the drones are ready, a problem with the reason when they failed. A snapshot imported before drones were read doesn't hold them, and answers so with no drones and no ports.",
+        "operationId": "GetDrones",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DronesResponse"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisPendingResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/world/snapshots/{id}/arrangements": {
       "post": {
         "tags": [
@@ -2923,6 +2979,87 @@
           },
           "noDroneRefuels": {
             "type": "boolean"
+          }
+        }
+      },
+      "DronePortResponse": {
+        "required": [
+          "id",
+          "name",
+          "position"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "position": {
+            "$ref": "#/components/schemas/DesignRiskPosition"
+          }
+        }
+      },
+      "DroneResponse": {
+        "required": [
+          "id",
+          "home",
+          "pairedWith",
+          "queueing"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "home": {
+            "$ref": "#/components/schemas/DronePortResponse"
+          },
+          "pairedWith": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DronePortResponse"
+              }
+            ]
+          },
+          "queueing": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/QueueingResponse"
+              }
+            ]
+          }
+        }
+      },
+      "DronesResponse": {
+        "required": [
+          "holdsDrones",
+          "drones",
+          "ports"
+        ],
+        "type": "object",
+        "properties": {
+          "holdsDrones": {
+            "type": "boolean"
+          },
+          "drones": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DroneResponse"
+            }
+          },
+          "ports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DronePortResponse"
+            }
           }
         }
       },
@@ -4803,6 +4940,22 @@
           "normal",
           "pure"
         ]
+      },
+      "QueueingResponse": {
+        "required": [
+          "port",
+          "seconds"
+        ],
+        "type": "object",
+        "properties": {
+          "port": {
+            "$ref": "#/components/schemas/DronePortResponse"
+          },
+          "seconds": {
+            "type": "number",
+            "format": "double"
+          }
+        }
       },
       "RailBuildingResponse": {
         "required": [

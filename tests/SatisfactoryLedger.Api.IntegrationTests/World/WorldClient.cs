@@ -86,6 +86,7 @@ internal static class WorldClient
         (await client.WaitUntilWorkedOutAsync($"/api/v1/world/snapshots/{snapshotId}/rails")).Dispose();
         (await client.WaitUntilWorkedOutAsync($"/api/v1/world/snapshots/{snapshotId}/design-risks")).Dispose();
         (await client.WaitUntilWorkedOutAsync($"/api/v1/world/snapshots/{snapshotId}/vehicles")).Dispose();
+        (await client.WaitUntilWorkedOutAsync($"/api/v1/world/snapshots/{snapshotId}/drones")).Dispose();
     }
 
     public static async Task<Snapshot> ImportSaveAsync(this HttpClient client, string fixture)

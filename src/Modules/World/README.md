@@ -37,7 +37,7 @@ It's the *core* subdomain ([context map](../../../docs/domain/context-map.md), [
                                SnapshotAnalysis → findings over the API → web app
 ```
 
-The flow analysis runs in a separate process, `SatisfactoryLedger.AnalysisService` (ADR-0018), because a big world takes seconds. It owns no data: it fetches the flow network and sends the analysis back. It works out the rails and the pipes the same way, each as a job of its own (ADR-0037): it fetches the rails document or the pipe layout document and sends the rails result or the pipe result back, stored in `snapshot_results` (`StoredResults/`).
+The flow analysis runs in a separate process, `SatisfactoryLedger.AnalysisService` (ADR-0018), because a big world takes seconds. It owns no data: it fetches the flow network and sends the analysis back. It works out the pipes, the rails, the vehicles and the drones the same way, each as a job of its own (ADR-0037): it fetches the document of that kind and sends its result back, stored in `snapshot_results` (`StoredResults/`).
 
 ## Worth reading
 

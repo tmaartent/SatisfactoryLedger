@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Net;
 
 using SatisfactoryLedger.World.Contracts.Analysis;
+using SatisfactoryLedger.World.Contracts.Drones;
 using SatisfactoryLedger.World.Contracts.Pipes;
 using SatisfactoryLedger.World.Contracts.Rails;
 using SatisfactoryLedger.World.Contracts.VehiclePaths;
@@ -49,6 +50,15 @@ public static partial class SnapshotImportedHandler
                 () => world.GetVehiclePathsDocumentAsync(id, cancellationToken),
                 VehiclePathsResult.Compute,
                 vehicles => world.PutVehiclesAsync(id, vehicles, cancellationToken),
+                world,
+                logger,
+                cancellationToken),
+            WorkOutAsync(
+                "drones",
+                id,
+                () => world.GetDronesDocumentAsync(id, cancellationToken),
+                DronesResult.Compute,
+                drones => world.PutDronesAsync(id, drones, cancellationToken),
                 world,
                 logger,
                 cancellationToken));
