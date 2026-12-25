@@ -32,6 +32,9 @@ interface DesignRisks<
 
 interface ListedUnderOne<R extends Risk> {
   readonly listed: () => readonly (Risks<R> & { readonly id: string })[] | undefined;
+}
+
+interface LinkedUnderOne<R extends Risk> {
   readonly linkTo: (risk: R & RiskPick, snapshot: string, chosen: string) => SeeIn3dLink | null;
 }
 
@@ -74,6 +77,18 @@ export interface RiskChoice<
   choose(requested: RequestedRisk<DesignTab | Tab>): void;
 }
 
+export type RiskChoiceWithoutDesign<Tab extends string, UnderOne extends Risk, Place> = Pick<
+  RiskChoice<never, never, Tab, UnderOne, Place>,
+  'chosen' | 'pickedRisk' | 'lit' | 'choose'
+>;
+
+interface RiskChoiceWithoutDesignView<Tab extends string, UnderOne extends Risk, Place> {
+  readonly snapshot: () => { id: string } | undefined;
+  readonly openTab: () => string | undefined;
+  readonly design?: undefined;
+  readonly underOne: RisksUnderOne<Tab, UnderOne, Place>;
+}
+
 interface RiskChoiceView<
   DesignTab extends string,
   Design extends DesignRisk,
@@ -84,7 +99,7 @@ interface RiskChoiceView<
   readonly snapshot: () => { id: string } | undefined;
   readonly openTab: () => string | undefined;
   readonly design: DesignRisks<DesignTab, Design, Place>;
-  readonly underOne: RisksUnderOne<Tab, UnderOne, Place>;
+  readonly underOne: RisksUnderOne<Tab, UnderOne, Place> & LinkedUnderOne<UnderOne>;
 }
 
 export function riskChoice<
@@ -95,14 +110,36 @@ export function riskChoice<
   Place,
 >(
   view: RiskChoiceView<DesignTab, Design, Tab, UnderOne, Place>,
-): RiskChoice<DesignTab, Design, Tab, UnderOne, Place> {
-  const { design, underOne } = view;
-  const designChoice = designRiskChoice({ snapshot: view.snapshot, ...design });
-  const underOneChoice = underOneRiskChoice({ snapshot: view.snapshot, ...underOne });
+): RiskChoice<DesignTab, Design, Tab, UnderOne, Place>;
+export function riskChoice<Tab extends string, UnderOne extends Risk, Place>(
+  view: RiskChoiceWithoutDesignView<Tab, UnderOne, Place>,
+): RiskChoiceWithoutDesign<Tab, UnderOne, Place>;
+export function riskChoice<
+  DesignTab extends string,
+  Design extends DesignRisk,
+  Tab extends string,
+  UnderOne extends Risk,
+  Place,
+>(
+  view:
+    | RiskChoiceView<DesignTab, Design, Tab, UnderOne, Place>
+    | RiskChoiceWithoutDesignView<Tab, UnderOne, Place>,
+):
+  | RiskChoice<DesignTab, Design, Tab, UnderOne, Place>
+  | RiskChoiceWithoutDesign<Tab, UnderOne, Place> {
+  const { snapshot, openTab, design, underOne } = view;
+  const underOneChoice = underOneRiskChoice({ snapshot, ...underOne });
+  const underOneOfATab = { tab: underOne.tab, placeOf: underOne.placeOf, ...underOneChoice };
+  if (!design) {
+    const { lit, choose } = riskOfTheOpenTab({ openTab, underOne: underOneOfATab });
+    return { chosen: underOneChoice.chosen, pickedRisk: underOneChoice.picked, lit, choose };
+  }
+
+  const designChoice = designRiskChoice({ snapshot, ...design });
   const ofTheOpenTab = riskOfTheOpenTab({
-    openTab: view.openTab,
+    openTab,
     design: { tab: design.tab, placeOf: design.placeOf, ...designChoice },
-    underOne: { tab: underOne.tab, placeOf: underOne.placeOf, ...underOneChoice },
+    underOne: underOneOfATab,
   });
 
   return {
@@ -146,30 +183,30 @@ export interface RiskOfTheOpenTab<
 }
 
 export function riskOfTheOpenTab<
-  DesignTab extends string,
-  Design extends Risk,
   Place,
+  DesignTab extends string = never,
+  Design extends Risk = never,
   Tab extends string = never,
   UnderOne extends Risk = never,
 >(view: {
   readonly openTab: () => string | undefined;
-  readonly design: DesignFamilyOfATab<DesignTab, Design, Place>;
+  readonly design?: DesignFamilyOfATab<DesignTab, Design, Place>;
   readonly underOne?: FamilyOfATab<Tab, UnderOne, Place>;
 }): RiskOfTheOpenTab<DesignTab, Design, Tab, UnderOne, Place> {
   const { design, underOne } = view;
   return {
     lit: computed(() => {
       const tab = view.openTab();
-      if (tab === design.tab) {
+      if (design && tab === design.tab) {
         const risk = design.picked();
         return risk && { tab: design.tab, risk, place: design.placeOf(risk) };
       }
       const risk = underOne && tab === underOne.tab ? underOne.picked() : null;
       return risk && underOne ? { tab: underOne.tab, risk, place: underOne.placeOf(risk) } : null;
     }),
-    drawn: computed(() => (view.openTab() === design.tab ? design.shown() : [])),
+    drawn: computed(() => (design && view.openTab() === design.tab ? design.shown() : [])),
     choose: (choice) => {
-      if (choice.tab === design.tab) design.choose(choice);
+      if (design && choice.tab === design.tab) design.choose(choice);
       else underOne?.choose(choice);
     },
   };
@@ -182,7 +219,8 @@ interface UnderOneRiskChoice<R extends Risk> {
   choose(requested: RiskUnderOne): void;
 }
 
-interface UnderOneRiskChoiceView<R extends Risk> extends ListedUnderOne<R> {
+interface UnderOneRiskChoiceView<R extends Risk>
+  extends ListedUnderOne<R>, Partial<LinkedUnderOne<R>> {
   readonly snapshot: () => { id: string } | undefined;
 }
 
@@ -224,7 +262,7 @@ function underOneRiskChoice<R extends Risk>(
     picked,
     in3d: computed(() => {
       const [risk, holder, snapshot] = [picked(), chosenOne(), view.snapshot()?.id];
-      return risk && holder && snapshot
+      return risk && holder && snapshot && view.linkTo
         ? view.linkTo(pickOf(risk, holder.risks), snapshot, holder.id)
         : null;
     }),

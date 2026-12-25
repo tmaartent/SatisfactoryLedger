@@ -237,6 +237,76 @@ describe('the risk choice of any family', () => {
   });
 });
 
+describe('the choice of a family without a design tab or See in 3D', () => {
+  const noPower: Risk = { kind: 'portWithoutPower', sitsAt: 'hub' };
+  const crowded: Risk = { kind: 'crowdedPort', sitsAt: 'hub' };
+  const rows = [
+    { id: 'drone', risks: [noPower, crowded] },
+    { id: 'port without a flight', risks: [noPower] },
+  ];
+
+  function chosenRow() {
+    const openTab = signal('drones');
+    const listed = signal<typeof rows | undefined>(rows);
+    const choice = TestBed.runInInjectionContext(() =>
+      riskChoice({
+        snapshot: signal({ id: 'snap-1' }),
+        openTab,
+        underOne: { tab: 'drones', listed, placeOf: (risk: Risk) => `port ${risk.sitsAt}` },
+      }),
+    );
+    return { choice, openTab, listed };
+  }
+
+  it('lights the risk picked under the chosen row while its tab is open', () => {
+    const { choice, openTab } = chosenRow();
+    choice.chosen.set('port without a flight');
+    choice.pickedRisk.set(noPower);
+    expect(choice.lit()).toEqual({ tab: 'drones', risk: noPower, place: 'port hub' });
+
+    openTab.set('info');
+    expect(choice.lit()).toBeNull();
+  });
+
+  it('lets go of the picked risk and keeps the row chosen', () => {
+    const { choice } = chosenRow();
+    choice.chosen.set('drone');
+    choice.pickedRisk.set(crowded);
+
+    choice.pickedRisk.set(null);
+    expect(choice.lit()).toBeNull();
+    expect(choice.chosen()).toBe('drone');
+  });
+
+  it('lets go of the picked risk with the row it was picked under', () => {
+    const { choice } = chosenRow();
+    choice.chosen.set('drone');
+    choice.pickedRisk.set(crowded);
+
+    choice.chosen.set(null);
+    expect(choice.pickedRisk()).toBeNull();
+    expect(choice.lit()).toBeNull();
+  });
+
+  it('waits for the list, then picks the named risk under the row it names', () => {
+    const { choice, listed } = chosenRow();
+    listed.set(undefined);
+    choice.choose({
+      tab: 'drones',
+      kind: noPower.kind,
+      sitsAt: noPower.sitsAt,
+      chosen: 'port without a flight',
+    });
+    TestBed.tick();
+    expect(choice.chosen()).toBeNull();
+
+    listed.set(rows);
+    TestBed.tick();
+    expect(choice.chosen()).toBe('port without a flight');
+    expect(choice.pickedRisk()).toBe(noPower);
+  });
+});
+
 describe('the choice of a design risk by itself', () => {
   const steep: DesignRisk = { ...pathRisk('hill'), kind: 'steepPath' };
   const roads = { risks: [bend, abandoned, steep] };
