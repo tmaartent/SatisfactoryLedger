@@ -37,7 +37,7 @@ internal static class VehiclePathsFromSave
     {
         Dictionary<string, string> nameOf = byPath.Values
             .Where(saved => VehiclePathClasses.IsStationIdentifier(ShortName(saved.TypePath)))
-            .Select(identifier => (Station: LinkedPath(identifier, "mStation"), Name: NameOf(identifier, "mStationName")))
+            .Select(identifier => (Station: LinkedPath(identifier, "mStation"), Name: TextIn(identifier, "mStationName")))
             .Where(identifier => identifier.Station is not null)
             .GroupBy(identifier => identifier.Station!, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.First().Name, StringComparer.Ordinal);
@@ -65,9 +65,7 @@ internal static class VehiclePathsFromSave
 
     private static StationFuel FuelAt(string station, bool fluid, Dictionary<string, ComponentObject> byPath) => new(
         [.. ItemsIn(byPath.GetValueOrDefault($"{station}.FuelInventory")).Keys.Order(StringComparer.Ordinal).Select(ItemId.Of)],
-        byPath.GetValueOrDefault($"{station}.{GameClasses.FuelPortOf(fluid)}") is { } port && LinkedPath(port, "mConnectedComponent") is { } joined
-            ? BuildableId.Of(joined[..joined.LastIndexOf('.')])
-            : null);
+        JoinedTo($"{station}.{GameClasses.FuelPortOf(fluid)}", byPath));
 
     private static List<StationRecord> RecordsOf(ActorObject station) =>
     [
@@ -113,17 +111,6 @@ internal static class VehiclePathsFromSave
                 (verdict.Info!.Values.OfType<FloatProperty>().FirstOrDefault(property => property.Name == "VirtualPathLength")?.Value ?? 0) / PointInMetres.CentimetresPerMetre)),
     ];
 
-    private static string? EnumIn(IEnumerable<Property> properties, string name)
-    {
-        string? saved = properties.FirstOrDefault(property => property.Name == name) switch
-        {
-            EnumProperty value => value.Value,
-            ByteProperty value => value.StringData,
-            _ => null,
-        };
-        return string.IsNullOrEmpty(saved) ? null : saved[(saved.LastIndexOf(':') + 1)..];
-    }
-
     private static List<BlockOverlap> OverlapsOf(ActorObject path) =>
     [
         .. StructsIn(path.Properties, "mPathBlocks").SelectMany((block, index) => StructsIn(block.Values, "OverlappingBlocks")
@@ -150,7 +137,7 @@ internal static class VehiclePathsFromSave
             .Select(vehicle => new Vehicle(
                 BuildableId.Of(vehicle.Owner!.ObjectReference.PathName),
                 vehicle.Type!.Value,
-                NameOf(vehicle.Identifier, "mVehicleName"),
+                TextIn(vehicle.Identifier, "mVehicleName"),
                 [
                     .. (vehicle.Identifier.Properties.OfType<ArrayProperty>().FirstOrDefault(property => property.Name == "mVehicleRoute")?.Property is ArrayStructProperty route
                             ? route.Values.OfType<SatisfactorySaveNet.Abstracts.Model.Typed.Guid>().Select(guid => guid.Value)
@@ -166,27 +153,10 @@ internal static class VehiclePathsFromSave
             .ThenBy(vehicle => vehicle.Id.Id, StringComparer.Ordinal),
     ];
 
-    private static string NameOf(ComponentObject identifier, string property) =>
-        identifier.Properties.FirstOrDefault(saved => saved.Name == property) switch
-        {
-            StrProperty name => name.Value,
-            TextProperty { TableId: not null } => "",
-            TextProperty name => name.Value ?? name.SourceText?.Value ?? name.TextKey ?? "",
-            _ => "",
-        };
-
-    private static IEnumerable<ArrayProperties> StructsIn(IEnumerable<Property> properties, string name) =>
-        properties.OfType<ArrayProperty>().FirstOrDefault(property => property.Name == name)?.Property is ArrayStructProperty array
-            ? array.Values.OfType<ArrayProperties>()
-            : [];
-
     private static string? GuidOf(ComponentObject saved, string name) =>
         saved.Properties.OfType<StructProperty>().FirstOrDefault(property => property.Name == name)?.Value is SatisfactorySaveNet.Abstracts.Model.Typed.Guid guid
             ? guid.Value
             : null;
-
-    private static PointInMetres PlaceOf(ActorObject actor) =>
-        Metres(new SavedPosition(actor.Position.X, actor.Position.Y, actor.Position.Z));
 
     private static PointInMetres Metres(SavedPosition position) => PointInMetres.OfCentimetres(position.X, position.Y, position.Z);
 }

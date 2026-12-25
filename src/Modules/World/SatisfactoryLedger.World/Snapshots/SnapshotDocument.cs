@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 
 using SatisfactoryLedger.SharedKernel;
+using SatisfactoryLedger.World.Contracts.Drones;
 using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.Domain.Flow;
 using SatisfactoryLedger.World.Domain.Flow.Objects;
@@ -34,9 +35,10 @@ internal sealed record SnapshotDocument(
     IReadOnlyList<PumpDocument>? Pumps = null,
     IReadOnlyList<string>? Gases = null,
     Wire.RailLayoutDocument? Rails = null,
-    Contracts.VehiclePaths.VehiclePathLayoutDocument? VehiclePaths = null)
+    Contracts.VehiclePaths.VehiclePathLayoutDocument? VehiclePaths = null,
+    DroneLayoutDocument? Drones = null)
 {
-    public const int CurrentVersion = 21;
+    public const int CurrentVersion = 22;
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
@@ -50,7 +52,7 @@ internal sealed record SnapshotDocument(
         List<RecipeDocument> known = [.. catalog.Recipes.Where(recipe => used.Contains(recipe.Id)).Select(RecipeDocument.From)];
         HashSet<string> knownIds = [.. known.Select(recipe => recipe.Id)];
 
-        HashSet<string> classes = [.. saved.Buildables.Select(buildable => buildable.ClassName)];
+        HashSet<string> classes = [.. saved.Buildables.Select(buildable => buildable.ClassName), .. SavedDroneLayout.PortClassesOf(saved.Drones)];
         IReadOnlySet<string> drawn = saved.DrawnClasses;
         HashSet<string> nodes = [.. saved.Buildables.OfType<SavedProvider>().Select(provider => provider.Node).OfType<string>()];
         List<ResourceNodeDocument> nodesUsed = [.. catalog.ResourceNodes.Where(node => nodes.Contains(node.Name))
@@ -59,7 +61,7 @@ internal sealed record SnapshotDocument(
             .OrderBy(generator => generator.Id, StringComparer.Ordinal).Select(GeneratorDocument.From)];
         HashSet<string> items = ItemsUsed(saved, known, nodesUsed, generators);
         HashSet<string> fluids = [.. catalog.Items.Where(item => item.IsFluid).Select(item => item.Id)];
-        HashSet<string> fuelsHeld = [.. saved.Buildables.SelectMany(buildable => buildable.Burns ?? new HashSet<string>())];
+        HashSet<string> fuelsHeld = [.. saved.Buildables.SelectMany(buildable => buildable.Burns ?? new HashSet<string>()), .. SavedDroneLayout.FuelsOf(saved.Drones)];
         List<DronePortDocument> dronePorts = [.. (catalog.DronePorts ?? []).Where(port => classes.Contains(port.Id))
             .OrderBy(port => port.Id, StringComparer.Ordinal).Select(port => DronePortDocument.From(port, fuelsHeld))];
         HashSet<string> held = ItemsHeld(saved);
@@ -93,7 +95,8 @@ internal sealed record SnapshotDocument(
                 .Select(pump => new PumpDocument(pump.Id, pump.DesignHeadLiftMetres))],
             [.. catalog.Items.Where(item => item.IsGas && items.Contains(item.Id)).Select(item => item.Id).Order(StringComparer.Ordinal)],
             SavedRailLayout.From(saved.Rails),
-            SavedVehiclePathLayout.From(saved.VehiclePaths, catalog.Items));
+            SavedVehiclePathLayout.From(saved.VehiclePaths, catalog.Items),
+            SavedDroneLayout.From(saved.Drones));
     }
 
     public ILookup<string, string> PipeNeighbours() =>
@@ -152,7 +155,7 @@ internal sealed record SnapshotDocument(
         return document.Version switch
         {
             CurrentVersion => document,
-            2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13 or 14 or 15 or 16 or 17 or 18 or 19 or 20 => document with { Version = CurrentVersion },
+            2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13 or 14 or 15 or 16 or 17 or 18 or 19 or 20 or 21 => document with { Version = CurrentVersion },
             1 => document with { Version = CurrentVersion, Extractors = [], TransportTiers = [], ResourceNodes = [], Fluids = [] },
             _ => throw new NotSupportedException($"Snapshot document version {document.Version} is not supported"),
         };
@@ -234,18 +237,29 @@ internal sealed record SnapshotDocument(
         }
 
         DronePortDocument port = ports.Values.First();
-        List<BuildableDocument> homes = [.. Buildables.Where(buildable => buildable.Drone is not null && ports.ContainsKey(buildable.ClassName))];
         Dictionary<BuildableId, ItemId> fuelInSlot = Buildables
             .Where(buildable => ports.ContainsKey(buildable.ClassName) && buildable.Burns is { Count: > 0 })
             .ToDictionary(buildable => BuildableId.Of(buildable.Id), buildable => ItemId.Of(buildable.Burns![0]));
 
         return Refuelling.OfDronePorts(
-            homes.Select(home => new Drone(
-                BuildableId.Of(home.Id),
-                BuildableId.Of(home.Drone!.Paired),
-                home.Drone.LatestTripSeconds is { } seconds ? new DroneRoute(home.Drone.DistanceMetres, seconds) : null)),
+            RoutesFlown().Select(flown => new Drone(
+                BuildableId.Of(flown.Home),
+                BuildableId.Of(flown.Route.Paired),
+                flown.Route.LatestTripSeconds is { } seconds ? new DroneRoute(flown.Route.DistanceMetres, seconds) : null)),
             fuelInSlot,
             new DroneTripCost(port.TripEnergyMegajoules, port.TripEnergyPerMetreMegajoules),
             fuel => port.Fuels.TryGetValue(fuel.Id, out decimal energy) ? energy : null);
+    }
+
+    private IEnumerable<(string Home, DroneRouteDocument Route)> RoutesFlown()
+    {
+        if (Drones is not { } drones)
+        {
+            return Buildables.Where(buildable => buildable.Drone is not null).Select(buildable => (buildable.Id, buildable.Drone!));
+        }
+
+        HashSet<string> homes = [.. drones.Drones.Select(drone => drone.Home)];
+        homes.IntersectWith(Buildables.Select(buildable => buildable.Id));
+        return drones.Ports.Where(port => port.Route is not null && homes.Contains(port.Id)).Select(port => (port.Id, port.Route!));
     }
 }

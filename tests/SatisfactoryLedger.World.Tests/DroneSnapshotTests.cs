@@ -26,7 +26,6 @@ public class DroneSnapshotTests
                 new SavedConsumer(Home, "Build_DroneStation_C")
                 {
                     Burns = fuelAtHome ? new HashSet<string> { RocketFuel } : new HashSet<string>(),
-                    Drone = new SavedDroneRoute(Hub, 3_000, latestTripSeconds),
                 },
                 new SavedProvider(Hub, "Build_DroneStation_C", Node: null, ClockSpeed.Percent(100))
                 {
@@ -35,7 +34,10 @@ public class DroneSnapshotTests
                 },
             ],
             [],
-            []);
+            [])
+        {
+            Drones = TestDrones.EachWithADrone(TestDrones.Port(Home) with { Route = new SavedDroneRoute(Hub, 3_000, latestTripSeconds) }),
+        };
         return SnapshotDocument.FromJson(SnapshotDocument.Create(saved, Catalog).ToJson());
     }
 
@@ -86,10 +88,10 @@ public class DroneSnapshotTests
     }
 
     [Fact]
-    public void A_fuelled_port_in_a_world_without_drones_is_a_port_where_no_drone_refuels()
+    public void A_fuelled_port_whose_pairing_has_no_drone_is_a_port_where_no_drone_refuels()
     {
         SnapshotDocument snapshot = World(fuelAtHome: true, fuelAtHub: true);
-        SnapshotDocument withoutDrones = snapshot with { Buildables = [.. snapshot.Buildables.Select(buildable => buildable with { Drone = null })] };
+        SnapshotDocument withoutDrones = snapshot with { Drones = snapshot.Drones! with { Drones = [] } };
 
         Assert.Equal(new FuelBurn.NoOneRefuels.NoDroneRefuels(), FuelBurnOf(withoutDrones, Home));
     }
@@ -108,11 +110,27 @@ public class DroneSnapshotTests
         Assert.Equal(new FuelBurn.NotKnown(), FuelBurnOf(saved, Home));
     }
 
-    [Fact]
-    public void A_snapshot_keeps_each_drones_route()
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void A_snapshot_from_before_drones_were_read_says_the_same_about_what_its_drones_burn(bool fuelAtHome, bool fuelAtHub)
     {
-        BuildableDocument home = World(fuelAtHome: true, fuelAtHub: false).Buildables.Single(buildable => buildable.Id == Home.Id);
+        SnapshotDocument snapshot = World(fuelAtHome, fuelAtHub);
+        SnapshotDocument before = TestDrones.AsBeforeDronesWereRead(snapshot);
 
-        Assert.Equal(new DroneDocument(Hub.Id, 3_000, 300), home.Drone);
+        Assert.Equal(
+            (FuelBurnOf(snapshot, fuelAtHome ? Home : Hub), new FuelBurn.Known(Rate.Of(5, 3))),
+            (FuelBurnOf(before, fuelAtHome ? Home : Hub), FuelBurnOf(before, fuelAtHome ? Home : Hub)));
+    }
+
+    [Fact]
+    public void Two_drones_at_one_port_burn_what_the_ports_one_route_takes()
+    {
+        SnapshotDocument snapshot = World(fuelAtHome: true, fuelAtHub: false);
+        Contracts.Drones.DroneDocument drone = Assert.Single(snapshot.Drones!.Drones);
+        SnapshotDocument withTwo = snapshot with { Drones = snapshot.Drones with { Drones = [drone, drone with { Id = "another" }] } };
+
+        Assert.Equal(new FuelBurn.Known(Rate.Of(5, 3)), FuelBurnOf(withTwo, Home));
     }
 }

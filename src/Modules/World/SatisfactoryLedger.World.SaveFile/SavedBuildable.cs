@@ -11,6 +11,4 @@ public abstract record SavedBuildable(BuildableId Id, string ClassName)
     public IReadOnlyDictionary<string, decimal>? Stock { get; init; }
 
     public IReadOnlySet<string>? Burns { get; init; }
-
-    public SavedDroneRoute? Drone { get; init; }
 }

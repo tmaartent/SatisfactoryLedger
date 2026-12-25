@@ -29,6 +29,7 @@ internal static class WorldMapEndpoints
                 + "The truck stations are every truck station with its name, place, whether it loads or unloads, whether it is a fluid truck station, its vehicle path network (a station whose docking node joins no path is a network of its own), "
                 + "whether vehicles refuel there with the fuel handed out per minute and which fuel when it is the only one, and the vehicles that stop there. "
                 + "The vehicle paths and truck stations are worked out from the snapshot on request, and a snapshot imported before vehicle paths were read has neither. "
+                + "A drone port without belts is among the consumers, as a building; a snapshot imported before drones were read leaves it out. "
                 + "The vehicles are every vehicle that drives by itself, at its saved place: where it stood when the game was saved, with the way it faced as a yaw in degrees, clockwise from east. "
                 + "A snapshot imported before saved places were read has no vehicles here, and says that it doesn't hold saved places. "
                 + "A pipe's head lift comes from the pipes worked out in the background after the import (ADR-0037): "

@@ -29,6 +29,7 @@ The big world also showed that **10 of the 16 home ports have an empty fuel slot
 
 ## Consequences
 - Snapshot version 8 keeps each home port's route and the Catalog's drone port. Older snapshots treat drone ports as before.
+- *(2026-12-25, #475)* Snapshot version 22 keeps every drone and drone port in a part of its own, `drones`, and the route is read from there. The route on the port's buildable is written no more, and read only from versions 8 to 21, so those keep what they say about the fuel their drones burn.
 - Analysis version stays 4: the new rule only applies to snapshots that carry routes, and those are new.
 - One sample is jumpy: a drone that waited for hours shows a tiny rate. The game shows the same. Averaging needs more samples than the save has (enhancements pile).
 - Without a fixture that has a drone flying between two ports, the save reader's route is tested on the save's values directly, and checked by hand on the big world.
