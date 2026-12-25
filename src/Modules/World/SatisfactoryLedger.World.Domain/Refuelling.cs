@@ -1,42 +1,18 @@
 using SatisfactoryLedger.SharedKernel;
+using SatisfactoryLedger.World.Domain.Drones;
 using SatisfactoryLedger.World.Domain.VehiclePaths;
 
 namespace SatisfactoryLedger.World.Domain;
 
 public static class Refuelling
 {
-    public static IReadOnlyDictionary<BuildableId, FuelBurn> OfDronePorts(
-        IEnumerable<Drone> drones,
-        IReadOnlyDictionary<BuildableId, ItemId> fuelInSlot,
-        DroneTripCost cost,
-        Func<ItemId, decimal?> energyOf)
+    public static BuildableId? RefuelsAt(DroneFlight flight, Func<BuildableId, bool> hasFuel)
     {
-        ArgumentNullException.ThrowIfNull(drones);
-        ArgumentNullException.ThrowIfNull(fuelInSlot);
-
-        Dictionary<BuildableId, FuelBurn> burns = fuelInSlot.Keys.ToDictionary(port => port, FuelBurn (_) => new FuelBurn.NoOneRefuels.NoDroneRefuels());
-        foreach (Drone drone in drones)
-        {
-            BuildableId? port = fuelInSlot.ContainsKey(drone.Home) ? drone.Home
-                : fuelInSlot.ContainsKey(drone.Paired) ? drone.Paired
-                : null;
-            if (port is not { } refuelsAt)
-            {
-                continue;
-            }
-
-            Rate? burnt = drone.Route is { } route && energyOf(fuelInSlot[refuelsAt]) is { } energy
-                ? route.FuelPerMinute(cost, energy)
-                : null;
-            burns[refuelsAt] = (burns[refuelsAt], burnt) switch
-            {
-                (FuelBurn.NoOneRefuels, { } rate) => new FuelBurn.Known(rate),
-                (FuelBurn.Known sofar, { } rate) => new FuelBurn.Known(sofar.PerMinute + rate),
-                _ => new FuelBurn.NotKnown(),
-            };
-        }
-
-        return burns;
+        ArgumentNullException.ThrowIfNull(flight);
+        ArgumentNullException.ThrowIfNull(hasFuel);
+        return hasFuel(flight.Home) ? flight.Home
+            : hasFuel(flight.Paired) ? flight.Paired
+            : null;
     }
 
     public static IReadOnlyDictionary<BuildableId, TruckStationRefuelling> OfTruckStations(IEnumerable<TruckStation> stations, IReadOnlyCollection<Vehicle> vehicles)
