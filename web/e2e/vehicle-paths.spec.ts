@@ -807,6 +807,15 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(page.locator('path.picked-risk-place')).toHaveCount(1);
     await chosenRisk(page).getByRole('button', { name: 'Clear' }).click();
     await expect(page.locator('path.picked-risk-place')).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Collapse the sidebar' }).click();
+    await toggle(page).click();
+    await expect(paths(page)).toHaveCount(0);
+    await page.locator('app-sidebar nav.rail button[aria-label="Path design"]').click();
+    await offThePaths.locator('summary strong').click();
+    await offThePaths.locator('li button').first().click();
+    await expect(toggle(page)).toHaveAttribute('aria-pressed', 'true');
+    await expect(paths(page)).not.toHaveCount(0);
   });
 
   test('shows no vehicle path layer or toggle for a snapshot without vehicle paths', async ({

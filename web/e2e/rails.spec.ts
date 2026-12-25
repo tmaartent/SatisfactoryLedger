@@ -320,6 +320,20 @@ test.describe('the rail layer on the world map', () => {
     await expect(toggle(page)).toHaveAttribute('aria-pressed', 'false');
     await expect(tracks(page)).toHaveCount(0);
     await expect(signal(page, 'path')).toHaveCount(0);
+
+    await openTrains(page);
+    await pill(page, 'T1 Wrong 1').click();
+    await expect(toggle(page)).toHaveAttribute('aria-pressed', 'false');
+    await trainsTab(page)
+      .locator('.risks li')
+      .first()
+      .getByRole('button', { name: 'Signal at 2,810, -1,739' })
+      .click();
+    await expect(toggle(page)).toHaveAttribute('aria-pressed', 'true');
+    await expect(tracks(page)).toHaveCount(answer.tracks.length);
+    await expect(standingCars(page)).not.toHaveCount(0);
+    await mapStoppedMoving(page);
+    await evidence(page, 'picked-risk-shows-the-rails', page.locator('.map'));
   });
 
   test('marks each train station with its platforms in their row and their kind, a platform built turned round, buffer stops, switches only when zoomed in, and a clicked track highlighted instead of boxed in', async ({

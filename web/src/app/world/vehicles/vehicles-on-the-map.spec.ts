@@ -1604,6 +1604,19 @@ describe('vehiclesOnTheMap: the vehicle risks (BR-A30)', () => {
     ]);
   });
 
+  it('switches the vehicle paths on again for a chosen vehicle risk', async () => {
+    const { onTheMap, choice, drawn } = await choosing('cut off');
+    onTheMap.shown.set(false);
+    TestBed.tick();
+    expect(drawn('path.vehicle-path')).toHaveLength(0);
+
+    choice.pickedRisk.set(unreachable);
+    TestBed.tick();
+
+    expect(onTheMap.shown()).toBe(true);
+    expect(drawn('path.vehicle-path')).toHaveLength(aRoad.length);
+  });
+
   it('shows the chosen risk on the map only while the Vehicles tab is open', async () => {
     const { choice, drawn, openTab } = await choosing('cut off');
     choice.pickedRisk.set(unreachable);
@@ -1812,6 +1825,18 @@ describe('vehiclesOnTheMap: the vehicle path design risks (BR-A29)', () => {
     TestBed.tick();
     expect(drawn('path.picked-risk')).toHaveLength(0);
     expect(drawn('path.picked-risk-place')).toHaveLength(0);
+  });
+
+  it('switches the vehicle paths on again for a chosen path design risk', async () => {
+    const { onTheMap, drawn } = await withRisks();
+    onTheMap.shown.set(false);
+    TestBed.tick();
+
+    onTheMap.design.picked.set(roadEnd);
+    TestBed.tick();
+
+    expect(onTheMap.shown()).toBe(true);
+    expect(drawn('path.vehicle-path')).toHaveLength(aRoad.length);
   });
 
   it('rings a station off the paths, with no path to light', async () => {

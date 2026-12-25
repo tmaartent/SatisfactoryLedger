@@ -439,6 +439,35 @@ describe('a chosen train on the map', () => {
   });
 });
 
+describe('a rail layer that was switched off', () => {
+  it('is switched on by a picked rail design risk, with its tracks', async () => {
+    const { onTheMap, element, openTab, settled } = await onAMap();
+    openTab.set('rail-design');
+    onTheMap.shown.set(false);
+    await settled();
+
+    onTheMap.choice.pickedDesignRisk.set(aDeadEnd.risks[0]);
+    await settled();
+
+    expect(onTheMap.shown()).toBe(true);
+    expect(element.querySelectorAll('path.track')).toHaveLength(2);
+  });
+
+  it('is switched on by a picked train risk, with its tracks', async () => {
+    const { onTheMap, element, openTab, settled } = await onAMap(withATrain);
+    openTab.set('trains');
+    onTheMap.choice.chosen.set('coal');
+    onTheMap.shown.set(false);
+    await settled();
+
+    onTheMap.choice.pickedRisk.set(trainRisk);
+    await settled();
+
+    expect(onTheMap.shown()).toBe(true);
+    expect(element.querySelectorAll('path.track')).toHaveLength(2);
+  });
+});
+
 describe('See in 3D from a picked rail risk on the map', () => {
   it('links the picked rail design risk to the area around it, and nothing while none is picked', async () => {
     const { onTheMap, settled } = await onAMap();

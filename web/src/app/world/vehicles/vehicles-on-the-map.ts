@@ -5,6 +5,7 @@ import { TruckStationFinding } from '../../api/models/truck-station-finding';
 import { sameContent } from '../../shared/same-content';
 import { PathLooks, pathLooks } from './path-looks';
 import { MapView } from '../map/map-view';
+import { layerToggle } from '../risks/layer-toggle';
 import { PathDesignChoice } from './path-design-choice';
 import { VehicleChoice, VehicleShapes, VehiclesTabKey } from './vehicle-choice';
 import { atAStationOrNot, VehicleMarkers } from './vehicle-markers';
@@ -38,7 +39,6 @@ export function vehiclesOnTheMap(
   const paths = computed(() => shapes()?.vehiclePaths ?? []);
   const stations = computed(() => shapes()?.truckStations ?? []);
   const looks = computed(() => pathLooks(paths(), stations()));
-  const shown = signal(true);
   const clickedPath = signal<ClickedPath | null>(null);
   const layer = new VehiclePathLayer(
     itemName,
@@ -47,6 +47,7 @@ export function vehiclesOnTheMap(
   );
   const risks = vehicleRiskChoice({ snapshot, shapes, itemName, openTab });
   const { choice, design } = risks;
+  const shown = layerToggle(risks.lit);
   const riskOfTheVehicle = computed(() =>
     risks.lit()?.tab === VehiclesTabKey ? choice.riskFacts() : null,
   );
