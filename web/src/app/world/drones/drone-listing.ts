@@ -12,6 +12,7 @@ import { FlightLine, flightLine, MapPoint } from './flight-line';
 
 export interface ListedDroneRisk extends Risk, DesignRiskDetails {
   readonly numbers: readonly string[];
+  readonly at: MapPoint;
 }
 
 interface DroneRow {
@@ -118,6 +119,7 @@ function listedRisk({ riskKinds }: DronesResponse, risk: DroneRiskResponse): Lis
     summary: kind?.summary ?? '',
     place: portName(risk.port),
     numbers: risk.numbers.map(numberText),
+    at: fromMetres(risk.port.position),
   };
 }
 
