@@ -635,6 +635,8 @@ test.describe('the rail layer on the world map', () => {
     await expect(tab('Pipe design')).toBeVisible();
     await expect(tab('Trains')).toHaveCount(0);
     await expect(tab('Rail design')).toHaveCount(0);
+    await expect(page.locator('path.vehicle-path').first()).toBeAttached();
+    await mapStoppedMoving(page);
     await evidence(
       page,
       'world-without-rails',
