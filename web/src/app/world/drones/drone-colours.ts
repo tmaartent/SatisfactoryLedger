@@ -8,6 +8,7 @@ const riskColours: Record<DroneRiskKind, string> = {
   droneWithoutPairing: '#ce93d8',
   pairingWithoutDrone: '#448aff',
   noFuelAtEitherPort: '#ff9800',
+  crowdedPort: '#ff5252',
   nothingToCarry: '#ffca28',
 };
 

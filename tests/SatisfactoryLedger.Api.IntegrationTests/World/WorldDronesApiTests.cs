@@ -71,16 +71,20 @@ public sealed class WorldDronesApiTests(LedgerApiFactory api) : IAsyncLifetime
 
         JsonNode answer = await DronesOfAsync(copy);
 
-        Assert.Equal(["copper's drone", "iron's drone", "nameless's drone"], answer["drones"]!.AsArray().Select(drone => drone!["id"]!.GetValue<string>()));
+        Assert.Equal(["copper's drone", "iron's drone", "steel's drone", "zinc's drone", "nameless's drone"], answer["drones"]!.AsArray().Select(drone => drone!["id"]!.GetValue<string>()));
         JsonNode queueing = answer["drones"]![0]!;
         Assert.Equal(
             ("Copper Outpost", "Iron Hub", 100),
             (queueing["home"]!["name"]!.GetValue<string>(), queueing["pairedWith"]!["name"]!.GetValue<string>(), queueing["pairedWith"]!["position"]!["x"]!.GetValue<double>()));
         Assert.Equal(("Iron Hub", 594.96), (queueing["queueing"]!["port"]!["name"]!.GetValue<string>(), queueing["queueing"]!["seconds"]!.GetValue<double>()));
         Assert.Null(answer["drones"]![1]!["pairedWith"]);
-        Assert.Equal(4, answer["ports"]!.AsArray().Count);
+        Assert.Equal(6, answer["ports"]!.AsArray().Count);
         JsonNode risk = answer["risks"]![queueing["riskIndexes"]![0]!.GetValue<int>()]!;
         Assert.Equal(("portWithoutPower", "Iron Hub"), (risk["kind"]!.GetValue<string>(), risk["port"]!["name"]!.GetValue<string>()));
+        JsonNode crowded = Assert.Single(answer["risks"]!.AsArray(), found => found!["kind"]!.GetValue<string>() == "crowdedPort")!;
+        Assert.Equal(
+            [("drones", 4, null), ("dock busy, at least", 118.9, "%")],
+            crowded["numbers"]!.AsArray().Select(number => (number!["name"]!.GetValue<string>(), number["value"]!.GetValue<double>(), number["unit"]?.GetValue<string>())));
         Assert.Equal([0, 1], answer["ports"]!.AsArray().Single(port => port!["port"]!["id"]!.GetValue<string>() == "iron")!["riskIndexes"]!.AsArray().Select(index => index!.GetValue<int>()));
         Assert.Equal(
             [
@@ -88,6 +92,7 @@ public sealed class WorldDronesApiTests(LedgerApiFactory api) : IAsyncLifetime
                 ("Drone without a pairing", "stopsTheDrone", 1),
                 ("Pairing without a drone", "stopsTheDrone", 1),
                 ("No fuel at either port", "stopsItLater", 1),
+                ("Crowded port", "delaysOrWastes", 1),
                 ("Nothing to carry", "delaysOrWastes", 1),
             ],
             answer["riskKinds"]!.AsArray().Select(kind => (kind!["title"]!.GetValue<string>(), kind["order"]!.GetValue<string>(), kind["count"]!.GetValue<int>())));

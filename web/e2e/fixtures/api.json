@@ -15823,6 +15823,16 @@
             "notCheckedBecause": null
           },
           {
+            "kind": "crowdedPort",
+            "title": "Crowded port",
+            "summary": "The drones using this port, its own included, need its dock for more time than there is, so they queue there. The times of docking and flying are lowest estimates, so the dock can be busier than this. Pair some of the drones with another port.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "delaysOrWastes",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
             "kind": "nothingToCarry",
             "title": "Nothing to carry",
             "summary": "Neither of the two ports has anything to send, in its inventory or on a belt into its cargo input, so the drone burns fuel for nothing. Bring cargo to one of them.",
@@ -42412,6 +42422,16 @@
             "notCheckedBecause": null
           },
           {
+            "kind": "crowdedPort",
+            "title": "Crowded port",
+            "summary": "The drones using this port, its own included, need its dock for more time than there is, so they queue there. The times of docking and flying are lowest estimates, so the dock can be busier than this. Pair some of the drones with another port.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "delaysOrWastes",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
             "kind": "nothingToCarry",
             "title": "Nothing to carry",
             "summary": "Neither of the two ports has anything to send, in its inventory or on a belt into its cargo input, so the drone burns fuel for nothing. Bring cargo to one of them.",
@@ -56430,6 +56450,16 @@
             "source": "The drone risks settled for the ledger, checked against a real save",
             "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
             "order": "stopsItLater",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "crowdedPort",
+            "title": "Crowded port",
+            "summary": "The drones using this port, its own included, need its dock for more time than there is, so they queue there. The times of docking and flying are lowest estimates, so the dock can be busier than this. Pair some of the drones with another port.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "delaysOrWastes",
             "count": 0,
             "notCheckedBecause": null
           },
@@ -117749,6 +117779,16 @@
             "source": "The drone risks settled for the ledger, checked against a real save",
             "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
             "order": "stopsItLater",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "crowdedPort",
+            "title": "Crowded port",
+            "summary": "The drones using this port, its own included, need its dock for more time than there is, so they queue there. The times of docking and flying are lowest estimates, so the dock can be busier than this. Pair some of the drones with another port.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "delaysOrWastes",
             "count": 0,
             "notCheckedBecause": null
           },

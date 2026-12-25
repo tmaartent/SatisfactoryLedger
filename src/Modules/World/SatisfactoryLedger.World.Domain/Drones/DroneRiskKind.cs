@@ -6,5 +6,6 @@ public enum DroneRiskKind
     DroneWithoutPairing,
     PairingWithoutDrone,
     NoFuelAtEitherPort,
+    CrowdedPort,
     NothingToCarry,
 }

@@ -2,7 +2,9 @@ using SatisfactoryLedger.Catalog.Contracts;
 using SatisfactoryLedger.World.Contracts.Drones;
 using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.Domain.Rails;
+using SatisfactoryLedger.World.Drones;
 using SatisfactoryLedger.World.Map;
+using SatisfactoryLedger.World.Results;
 using SatisfactoryLedger.World.SaveFile;
 using SatisfactoryLedger.World.Snapshots;
 
@@ -24,7 +26,7 @@ public class DronesInTheSnapshotTests
         var saved = new SavedWorld(new SaveInfo("Drones", 517554, new DateTime(2026, 12, 25, 0, 0, 0, DateTimeKind.Utc)), buildables, [], []) { Drones = drones };
         CatalogCopy catalog = TestWorldSnapshot.Catalog with
         {
-            DronePorts = [new CatalogDronePort(TestDrones.PortClass, 24_000, 6, [new(RocketFuel, 7_200), new(Battery, 6_000), new(Turbofuel, 1_500)])],
+            DronePorts = [new CatalogDronePort(TestDrones.PortClass, 24_000, 6, [new(RocketFuel, 7_200, 75), new(Battery, 6_000, 75), new(Turbofuel, 1_500), new("Desc_PackagedIonizedFuel_C", 10_000, 100)])],
         };
         return SnapshotDocument.FromJson(SnapshotDocument.Create(saved, catalog).ToJson());
     }
@@ -86,7 +88,7 @@ public class DronesInTheSnapshotTests
     }
 
     [Fact]
-    public void A_snapshot_copies_the_energy_of_every_fuel_a_drone_or_a_port_without_belts_holds()
+    public void A_snapshot_copies_the_energy_and_the_known_speed_of_every_fuel_a_drone_or_a_port_without_belts_holds()
     {
         SavedDrones drones = new(
             [TestDrones.Port(Home) with { FuelInSlot = [RocketFuel] }],
@@ -95,7 +97,27 @@ public class DronesInTheSnapshotTests
         var port = Assert.Single(World(drones).DronePorts!);
 
         Assert.Equal(new Dictionary<string, decimal> { [Battery] = 6_000, [RocketFuel] = 7_200, [Turbofuel] = 1_500 }, port.Fuels);
+        Assert.Equal(new Dictionary<string, decimal> { [Battery] = 75, [RocketFuel] = 75 }, port.FuelMetresPerSecond);
     }
+
+    [Fact]
+    [Trait("Rule", "BR-A31")]
+    public void The_speeds_in_a_snapshot_reach_the_job_and_one_that_copied_none_leaves_its_ports_not_checked()
+    {
+        SavedDrones drones = new(
+            [TestDrones.Port(Home) with { Route = new SavedDroneRoute(Hub, 3_000, 300) }, TestDrones.Port(Hub)],
+            [new SavedDrone(Drone, Home) { Fuel = Battery }]);
+        SnapshotDocument snapshot = World(drones);
+        SnapshotDocument withoutSpeeds = snapshot with { DronePorts = [.. snapshot.DronePorts!.Select(port => port with { FuelMetresPerSecond = null })] };
+
+        Assert.Null(WhyCrowdingIsntChecked(snapshot));
+        Assert.Contains("import it and then the save again", WhyCrowdingIsntChecked(withoutSpeeds), StringComparison.Ordinal);
+        Assert.Contains("import it and then the save again", WhyCrowdingIsntChecked(snapshot with { DronePorts = null }), StringComparison.Ordinal);
+    }
+
+    private static string? WhyCrowdingIsntChecked(SnapshotDocument snapshot) =>
+        DronesResult.Compute(DronesDocument.From(SnapshotDocument.FromJson(snapshot.ToJson())))
+            .DroneRisks.Kinds.Single(kind => kind.Kind == DroneRiskKind.CrowdedPort).NotCheckedBecause;
 
     [Fact]
     public void A_drone_port_without_belts_is_a_building_on_the_map()

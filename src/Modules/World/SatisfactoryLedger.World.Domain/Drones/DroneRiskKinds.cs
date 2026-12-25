@@ -6,11 +6,24 @@ public static class DroneRiskKinds
 {
     public const string NotCheckedWithoutDrones = "The snapshot doesn't hold its drones: import the save again to check this.";
 
+    private const string WhenToImportTheGameFile = "If the game file was imported before drone speeds were read, import it and then the save again.";
+
     private const string TheOwnersRule = "The drone risks settled for the ledger, checked against a real save";
 
     private static readonly Uri WhichDroneRisks = new("https://github.com/tmaartent/SatisfactoryLedger/issues/467");
 
     public static RiskKindRanking<DroneRiskKind, DroneRiskOrder> Ranking { get; } = new(Of);
+
+    public static string? NotCheckedWithoutASpeedAt(IReadOnlyCollection<(DronePort Port, IReadOnlyList<DroneWithoutASpeed> Drones)> ports)
+    {
+        ArgumentNullException.ThrowIfNull(ports);
+        string[] lines =
+        [
+            .. ports.Select(port => $"Not checked at {NameOf(port.Port)}: {string.Join(", and ", port.Drones.Select(WhyItHasNoSpeed).Distinct())}."),
+            .. ports.Any(port => port.Drones.Any(drone => drone.Fuel is not null)) ? [WhenToImportTheGameFile] : Array.Empty<string>(),
+        ];
+        return lines.Length > 0 ? string.Join('\n', lines) : null;
+    }
 
     public static RiskKindRow<DroneRiskOrder> Of(DroneRiskKind kind) => kind switch
     {
@@ -38,6 +51,12 @@ public static class DroneRiskKinds
             TheOwnersRule,
             DroneRiskOrder.StopsItLater,
             WhichDroneRisks),
+        DroneRiskKind.CrowdedPort => new(
+            "Crowded port",
+            "The drones using this port, its own included, need its dock for more time than there is, so they queue there. The times of docking and flying are lowest estimates, so the dock can be busier than this. Pair some of the drones with another port.",
+            TheOwnersRule,
+            DroneRiskOrder.DelaysOrWastes,
+            WhichDroneRisks),
         DroneRiskKind.NothingToCarry => new(
             "Nothing to carry",
             "Neither of the two ports has anything to send, in its inventory or on a belt into its cargo input, so the drone burns fuel for nothing. Bring cargo to one of them.",
@@ -46,4 +65,10 @@ public static class DroneRiskKinds
             WhichDroneRisks),
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A drone risk kind without its row."),
     };
+
+    private static string WhyItHasNoSpeed(DroneWithoutASpeed drone) => drone.Fuel is null
+        ? $"no fuel is known for the drone from {NameOf(drone.Home)}"
+        : $"no speed is known for the fuel of the drone from {NameOf(drone.Home)}";
+
+    private static string NameOf(DronePort port) => port.Name.Length > 0 ? port.Name : "a port without a name";
 }

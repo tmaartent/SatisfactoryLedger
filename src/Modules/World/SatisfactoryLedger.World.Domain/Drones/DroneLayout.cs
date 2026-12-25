@@ -30,6 +30,8 @@ public sealed class DroneLayout
 
     public IReadOnlyList<Drone> Drones { get; }
 
+    public IReadOnlyDictionary<ItemId, decimal> FuelMetresPerSecond { get; init; } = new Dictionary<ItemId, decimal>();
+
     public DronePort PortOf(BuildableId id) =>
         portById.GetValueOrDefault(id) ?? throw new ArgumentException($"The layout holds no drone port {id.Id}", nameof(id));
 
@@ -45,6 +47,25 @@ public sealed class DroneLayout
     public IReadOnlyList<Drone> DronesFlyingFrom(BuildableId home) =>
         [.. Drones.Where(drone => drone.Home == home && FlightOf(drone) is not null)];
 
+    public DockUse DockUseOf(BuildableId port)
+    {
+        (DroneFlight Flight, ItemId? Fuel, decimal? MetresPerSecond)[] flying =
+        [
+            .. DronesUsing(port)
+                .Select(drone => (Flight: FlightOf(drone), Drone: drone))
+                .Where(visitor => visitor.Flight is not null)
+                .Select(visitor => (Flight: visitor.Flight!, Fuel: FuelOf(visitor.Drone, visitor.Flight!)))
+                .Select(visitor => (visitor.Flight, visitor.Fuel, MetresPerSecond: visitor.Fuel is null ? null : SpeedOn(visitor.Fuel))),
+        ];
+        return new DockUse(
+            flying.Length,
+            flying
+                .Where(visitor => visitor.MetresPerSecond is not null)
+                .Select(visitor => DockUse.DockedSecondsPerMinuteOf(visitor.Flight.Route, visitor.MetresPerSecond!.Value))
+                .Aggregate(Rate.Zero, (sum, docked) => sum + docked),
+            [.. flying.Where(visitor => visitor.MetresPerSecond is null).Select(visitor => new DroneWithoutASpeed(PortOf(visitor.Flight.Home), visitor.Fuel))]);
+    }
+
     public IReadOnlyDictionary<BuildableId, FuelBurn> FuelBurns(DroneTripCost cost, Func<ItemId, decimal?> energyOf)
     {
         ArgumentNullException.ThrowIfNull(energyOf);
@@ -52,6 +73,18 @@ public sealed class DroneLayout
             .Where(port => port.FuelInSlot is not null)
             .ToDictionary(port => port.Id, port => BurnAt(port.Id, cost, energyOf(port.FuelInSlot!)));
     }
+
+    private decimal? SpeedOn(ItemId fuel) => FuelMetresPerSecond.TryGetValue(fuel, out decimal speed) ? speed : null;
+
+    private ItemId? FuelOf(Drone drone, DroneFlight flight) =>
+        drone.Fuel
+        ?? drone.EnergyLeftMegajoules
+            .Where(left => left.Value > 0)
+            .OrderByDescending(left => left.Value)
+            .ThenBy(left => left.Key.Id, StringComparer.Ordinal)
+            .Select(left => left.Key)
+            .FirstOrDefault()
+        ?? (Refuelling.RefuelsAt(flight, HasFuel) is { } port ? PortOf(port).FuelInSlot : null);
 
     private FuelBurn BurnAt(BuildableId port, DroneTripCost cost, decimal? fuelEnergy)
     {

@@ -30,6 +30,10 @@ internal static class SnapshotToDronesDocument
                     HasCargoToSend = port.ToSend.Count > 0 || stations.BeltsBring(new Station.DronePort(BuildableId.Of(port.Id), FuelBeltOf(port))).Count > 0,
                 }),
             ],
+            FuelMetresPerSecond = snapshot.DronePorts?
+                .SelectMany(port => port.FuelMetresPerSecond ?? new Dictionary<string, decimal>())
+                .DistinctBy(fuel => fuel.Key, StringComparer.Ordinal)
+                .ToDictionary(StringComparer.Ordinal),
         };
     }
 

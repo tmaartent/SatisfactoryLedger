@@ -13,6 +13,7 @@ internal static class DocumentToDroneLayout
             {
                 HasPowerLine = port.HasPowerLine,
                 CanRefuel = port.CanRefuel is true,
+                FuelInSlot = port.FuelInSlot is [var fuel, ..] ? ItemId.Of(fuel) : null,
                 HasCargoToSend = port.HasCargoToSend is true,
                 Route = port.Route is { } route ? new DroneRoute(BuildableId.Of(route.Paired), route.DistanceMetres, route.LatestTripSeconds) : null,
             }),
@@ -20,7 +21,15 @@ internal static class DocumentToDroneLayout
         [
             .. drones.Drones.Select(drone => new Drone(BuildableId.Of(drone.Id), BuildableId.Of(drone.Home))
             {
+                Fuel = drone.Fuel is { } fuel ? ItemId.Of(fuel) : null,
+                EnergyLeftMegajoules = ByItem(drone.EnergyLeftMegajoules),
                 Queueing = drone.Queueing is { } queueing ? new Queueing(BuildableId.Of(queueing.Port), queueing.Seconds) : null,
             }),
-        ]);
+        ])
+    {
+        FuelMetresPerSecond = ByItem(drones.FuelMetresPerSecond ?? new Dictionary<string, decimal>()),
+    };
+
+    private static Dictionary<ItemId, decimal> ByItem(IReadOnlyDictionary<string, decimal> amounts) =>
+        amounts.ToDictionary(amount => ItemId.Of(amount.Key), amount => amount.Value);
 }

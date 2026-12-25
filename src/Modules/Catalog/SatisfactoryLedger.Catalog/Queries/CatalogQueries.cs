@@ -166,7 +166,7 @@ internal sealed class CatalogQueries(CatalogDbContext db) : ICatalogQueries
                     port.Id.Id,
                     port.TripEnergyMegajoules,
                     port.TripEnergyPerMetreMegajoules,
-                    [.. port.Fuels.Select(fuel => new CatalogDroneFuel(fuel.Fuel.Id, fuel.EnergyMegajoules))]))
+                    [.. port.Fuels.Select(fuel => new CatalogDroneFuel(fuel.Fuel.Id, fuel.EnergyMegajoules, fuel.MetresPerSecond))]))
         ];
     }
 }

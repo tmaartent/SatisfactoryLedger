@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "holdsDrones": true,
   "drones": [
     {
@@ -36,7 +36,8 @@
       },
       "riskIndexes": [
         0,
-        4
+        4,
+        5
       ]
     },
     {
@@ -51,6 +52,56 @@
         }
       },
       "riskIndexes": []
+    },
+    {
+      "id": "steel\u0027s drone",
+      "home": {
+        "id": "steel",
+        "name": "Steel Yard",
+        "position": {
+          "x": 1000,
+          "y": 0,
+          "z": 0
+        }
+      },
+      "pairedWith": {
+        "id": "iron",
+        "name": "Iron Hub",
+        "position": {
+          "x": 100,
+          "y": 200,
+          "z": 3
+        }
+      },
+      "riskIndexes": [
+        0,
+        4
+      ]
+    },
+    {
+      "id": "zinc\u0027s drone",
+      "home": {
+        "id": "zinc",
+        "name": "Zinc Works",
+        "position": {
+          "x": 0,
+          "y": 2000,
+          "z": 0
+        }
+      },
+      "pairedWith": {
+        "id": "iron",
+        "name": "Iron Hub",
+        "position": {
+          "x": 100,
+          "y": 200,
+          "z": 3
+        }
+      },
+      "riskIndexes": [
+        0,
+        4
+      ]
     },
     {
       "id": "nameless\u0027s drone",
@@ -74,7 +125,8 @@
       },
       "riskIndexes": [
         0,
-        3
+        3,
+        4
       ]
     }
   ],
@@ -119,6 +171,30 @@
       "riskIndexes": [
         2
       ]
+    },
+    {
+      "port": {
+        "id": "steel",
+        "name": "Steel Yard",
+        "position": {
+          "x": 1000,
+          "y": 0,
+          "z": 0
+        }
+      },
+      "riskIndexes": []
+    },
+    {
+      "port": {
+        "id": "zinc",
+        "name": "Zinc Works",
+        "position": {
+          "x": 0,
+          "y": 2000,
+          "z": 0
+        }
+      },
+      "riskIndexes": []
     },
     {
       "port": {
@@ -172,6 +248,16 @@
         "count": 1
       },
       {
+        "kind": "crowdedPort",
+        "title": "Crowded port",
+        "summary": "The drones using this port, its own included, need its dock for more time than there is, so they queue there. The times of docking and flying are lowest estimates, so the dock can be busier than this. Pair some of the drones with another port.",
+        "source": "The drone risks settled for the ledger, checked against a real save",
+        "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+        "order": "delaysOrWastes",
+        "count": 1,
+        "notCheckedBecause": "Not checked at a port without a name: no fuel is known for the drone from a port without a name."
+      },
+      {
         "kind": "nothingToCarry",
         "title": "Nothing to carry",
         "summary": "Neither of the two ports has anything to send, in its inventory or on a belt into its cargo input, so the drone burns fuel for nothing. Bring cargo to one of them.",
@@ -192,7 +278,8 @@
             "y": 200,
             "z": 3
           }
-        }
+        },
+        "numbers": []
       },
       {
         "kind": "droneWithoutPairing",
@@ -204,7 +291,8 @@
             "y": 200,
             "z": 3
           }
-        }
+        },
+        "numbers": []
       },
       {
         "kind": "pairingWithoutDrone",
@@ -216,7 +304,8 @@
             "y": 0,
             "z": 0
           }
-        }
+        },
+        "numbers": []
       },
       {
         "kind": "noFuelAtEitherPort",
@@ -228,7 +317,31 @@
             "y": 900,
             "z": 0
           }
-        }
+        },
+        "numbers": []
+      },
+      {
+        "kind": "crowdedPort",
+        "port": {
+          "id": "iron",
+          "name": "Iron Hub",
+          "position": {
+            "x": 100,
+            "y": 200,
+            "z": 3
+          }
+        },
+        "numbers": [
+          {
+            "name": "drones",
+            "value": 4
+          },
+          {
+            "name": "dock busy, at least",
+            "value": 118.9,
+            "unit": "%"
+          }
+        ]
       },
       {
         "kind": "nothingToCarry",
@@ -240,7 +353,8 @@
             "y": 12.35,
             "z": 0
           }
-        }
+        },
+        "numbers": []
       }
     ]
   }

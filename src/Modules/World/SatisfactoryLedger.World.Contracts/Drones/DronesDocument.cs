@@ -6,7 +6,7 @@ namespace SatisfactoryLedger.World.Contracts.Drones;
 
 public sealed record DronesDocument(int Version, DroneLayoutDocument? Layout)
 {
-    public const int CurrentVersion = 2;
+    public const int CurrentVersion = 3;
 
     public string ToJson() => JsonSerializer.Serialize(this, SimulationJson.Options);
 
