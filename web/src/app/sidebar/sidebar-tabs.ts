@@ -35,6 +35,10 @@ export class SidebarTabs {
     this.collapsed.set(false);
   }
 
+  lowerTheSheet(): void {
+    this.sheet.set('half');
+  }
+
   closeWhereItCovers(): void {
     if (window.matchMedia?.('(max-width: 960px)').matches) this.collapsed.set(true);
   }

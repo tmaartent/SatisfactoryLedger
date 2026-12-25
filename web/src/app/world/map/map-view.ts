@@ -24,6 +24,7 @@ export interface MapViewAsks {
   highlight: () => ViewAsked | null;
   everything: () => ViewAsked | null;
   seen: Signal<ScreenBox>;
+  uncover: () => void;
   size: () => { width: number; height: number };
 }
 
@@ -97,6 +98,11 @@ export function mapView(asks: MapViewAsks): MapView {
     show(remembered);
   }
 
+  const showUncovered = (view: ViewAsked) => {
+    asks.uncover();
+    show(view);
+  };
+
   const showWhatWasAsked = (now: Record<Ask, ViewAsked | null>) => {
     if (!map) return;
     if (lastAsked.highlight && !now.highlight) remembered = null;
@@ -108,7 +114,8 @@ export function mapView(asks: MapViewAsks): MapView {
     const view = strongest && now[strongest];
     if (!view) return;
     shownAny = true;
-    show(view);
+    if (strongest === 'everything') show(view);
+    else showUncovered(view);
   };
 
   inject(DestroyRef).onDestroy(() => cancelAnimationFrame(frame));
@@ -128,7 +135,7 @@ export function mapView(asks: MapViewAsks): MapView {
   });
 
   return {
-    highlight: show,
+    highlight: showUncovered,
     attach: (attached) => {
       map = attached;
       map.on('dragstart', () => (remembered = null));

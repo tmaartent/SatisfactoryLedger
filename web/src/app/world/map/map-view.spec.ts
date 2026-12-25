@@ -38,19 +38,21 @@ function aView(seen = wholeScreen) {
     everything: signal<ViewAsked | null>(null),
   };
   const seenPart = signal(seen);
+  const uncover = vi.fn();
   const view = TestBed.runInInjectionContext(() =>
     mapView({
       link: asked.link,
       highlight: asked.highlight,
       everything: asked.everything,
       seen: seenPart,
+      uncover,
       size: () => ({ width: 800, height: 600 }),
     }),
   );
   const { map, fire, fitted } = aMap();
   view.attach(map);
   TestBed.tick();
-  return { view, asked, seenPart, map, fire, fitted };
+  return { view, asked, seenPart, uncover, map, fire, fitted };
 }
 
 const settle = () => TestBed.tick();
@@ -125,6 +127,29 @@ describe("the map's view", () => {
       paddingBottomRight: [48, 48],
       maxZoom: 3,
     });
+  });
+
+  it('uncovers the map for a link and for a highlight, but not for everything or for a view it shows again', () => {
+    const { view, asked, seenPart, uncover } = aView();
+
+    asked.everything.set({ bounds: everything, margin: 24 });
+    settle();
+    expect(uncover).not.toHaveBeenCalled();
+
+    asked.link.set({ bounds: building, margin: 0, maxZoom: 1 });
+    settle();
+    expect(uncover).toHaveBeenCalledTimes(1);
+
+    asked.highlight.set({ bounds: factory, margin: 48, maxZoom: 1 });
+    settle();
+    expect(uncover).toHaveBeenCalledTimes(2);
+
+    view.highlight({ bounds: route, margin: 48, maxZoom: 1 });
+    expect(uncover).toHaveBeenCalledTimes(3);
+
+    seenPart.set({ left: 0, top: 0, right: 800, bottom: 250 });
+    settle();
+    expect(uncover).toHaveBeenCalledTimes(3);
   });
 
   it('keeps clear of the sides the sidebar covers', () => {
