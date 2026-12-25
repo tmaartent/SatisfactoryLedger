@@ -16,6 +16,7 @@ import { TrainResponse } from '../../api/models/train-response';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { Area } from './area-model';
 import { layersFromAbove } from './layers-from-above.testing';
+import { noRails } from '../rails/rail-analysis';
 import { railsInTheScene } from './rails-in-the-scene';
 
 const track = (id: string, from: number, to: number, unused = false): MapTrack => ({
@@ -78,8 +79,6 @@ const aLine: MapRails = {
     },
   ],
 };
-
-const noRails: MapRails = { tracks: [], signals: [], stations: [], bufferStops: [] };
 
 const trainStationFootprint: FootprintDocument = {
   id: 'Build_TrainStation_C',

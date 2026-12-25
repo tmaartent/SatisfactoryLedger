@@ -12,6 +12,8 @@ import { listedRisks } from '../risks/design-listing';
 import { kindOf } from '../risks/risk-kind';
 import { Blocks } from './track-looks';
 
+export const noRails: MapRails = { tracks: [], signals: [], stations: [], bufferStops: [] };
+
 export interface RailAnalysis {
   readonly answer: ResourceRef<RailsResponse | undefined>;
   readonly designRisks: ResourceRef<RailDesignRisksResponse | undefined>;
@@ -45,8 +47,8 @@ export function railAnalysis(
       return error ? problemMessage(error) : null;
     });
   const holdsRails = computed(() => {
-    const rails = shapes();
-    return rails !== undefined && (rails.tracks.length > 0 || rails.stations.length > 0);
+    const { tracks, stations } = shapes() ?? noRails;
+    return tracks.length > 0 || stations.length > 0;
   });
   const railsNotRead = computed(() => loaded(answer)?.holdsRails === false);
   return {

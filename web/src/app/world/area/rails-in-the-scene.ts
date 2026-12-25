@@ -13,7 +13,7 @@ import { TrackPosition } from '../../api/models/track-position';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { Position } from '../../shared/display';
 import { loaded } from '../../shared/loaded';
-import { railAnalysis } from '../rails/rail-analysis';
+import { noRails, railAnalysis } from '../rails/rail-analysis';
 import { RailPiece, RailPieceFacts, railPieceText } from '../rails/rail-piece-text';
 import { TrackLooks, trackKeyColours, trackLooks } from '../rails/track-looks';
 import { markerColours, signalColours } from '../rails/rail-layer';
@@ -93,8 +93,6 @@ const PlatformHeight = 2;
 const SlabDepth = 7;
 const SlabLift = 0.3;
 const PickedSignalRadius = 1.2;
-
-const noRails: MapRails = { tracks: [], signals: [], bufferStops: [], stations: [] };
 
 export function railsInTheScene(view: RailsView): RailsInTheScene {
   const analysis = railAnalysis(view.snapshot, view.shapes);

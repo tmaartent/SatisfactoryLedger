@@ -14,6 +14,7 @@ import { TrainResponse } from '../../api/models/train-response';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { linkTo } from '../area/see-in-3d';
 import { removeMapWorkingAroundLeafletZoomTimer } from '../map/leaflet-zoom-timer-workaround';
+import { noRails } from './rail-analysis';
 import { railsOnTheMap } from './rails-on-the-map';
 
 const maps: L.Map[] = [];
@@ -69,8 +70,6 @@ const aSideTrack: MapRails = {
   stations: [],
   bufferStops: [],
 };
-
-const noRails: MapRails = { tracks: [], signals: [], stations: [], bufferStops: [] };
 
 const aStation: MapRails['stations'][number] = {
   id: 'station',

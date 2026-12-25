@@ -26,6 +26,7 @@ import { MapRails } from '../../api/models/map-rails';
 import { RailsResponse } from '../../api/models/rails-response';
 import { CatalogNames } from '../../shared/catalog-names';
 import { Sidebar } from '../../sidebar/sidebar';
+import { noRails } from '../rails/rail-analysis';
 import { MapPage } from './map-page';
 
 const factory = (factoryId: string, name: string, traceable = true): FactoryTrace => ({
@@ -263,8 +264,6 @@ const sideTrackShapes: MapRails = {
   stations: [],
   bufferStops: [],
 };
-
-const noRails: MapRails = { tracks: [], signals: [], stations: [], bufferStops: [] };
 
 async function render(
   id?: string,

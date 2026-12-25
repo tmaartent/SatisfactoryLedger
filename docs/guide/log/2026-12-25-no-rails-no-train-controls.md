@@ -27,6 +27,7 @@ None.
 
 - **The two tabs appear once the map is in,** since only the map says whether there are tracks. They used to be there at once. The vehicles' tabs do the same.
 - **The 3D view looks at the world, not at the area:** an area without rails in a world with rails keeps the two tabs, as before. The vehicles' tabs look at the area.
+- **An older snapshot whose rails answer fails** hides the two tabs too: until the answer is in, it can't be told from a world without rails.
 
 ## Tests
 
