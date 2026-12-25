@@ -77,9 +77,7 @@ public static class VehiclePathResults
 
     private static List<Wire.VehicleResult> PointingAt(IReadOnlyList<Wire.VehicleRiskResult> risks, IEnumerable<Wire.VehicleResult> vehicles)
     {
-        ILookup<string, int> risksOf = risks
-            .SelectMany((risk, index) => risk.Vehicles.Select(vehicle => (Vehicle: vehicle, Index: index)))
-            .ToLookup(concerned => concerned.Vehicle, concerned => concerned.Index, StringComparer.Ordinal);
+        ILookup<string, int> risksOf = RiskReports.IndexesBy(risks, risk => risk.Vehicles);
         return [.. vehicles.Select(vehicle => vehicle with { RiskIndexes = [.. risksOf[vehicle.Id]] })];
     }
 

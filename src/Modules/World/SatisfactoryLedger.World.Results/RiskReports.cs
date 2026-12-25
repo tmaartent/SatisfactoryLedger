@@ -43,6 +43,11 @@ internal static class RiskReports
         };
     }
 
+    public static ILookup<TConcerned, int> IndexesBy<TRisk, TConcerned>(IReadOnlyList<TRisk> risks, Func<TRisk, IReadOnlyList<TConcerned>> concernedBy) =>
+        risks
+            .SelectMany((risk, index) => concernedBy(risk).Select(concerned => (Concerned: concerned, Index: index)))
+            .ToLookup(entry => entry.Concerned, entry => entry.Index);
+
     public static DesignRiskNumberDocument NumberOf(DesignRiskNumber number)
     {
         ArgumentNullException.ThrowIfNull(number);
