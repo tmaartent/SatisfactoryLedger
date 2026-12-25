@@ -224,7 +224,6 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
     const again = await placeOnTheMap(page, marker);
     expect(Math.abs(again.x - focused.x)).toBeLessThanOrEqual(1);
     expect(Math.abs(again.y - focused.y)).toBeLessThanOrEqual(1);
-    await evidence(page, 'risk-tapped-again', page.locator('.map'));
   });
 
   test('greys out the kinds with no risks, and below them those not checked, with the reason', async ({
