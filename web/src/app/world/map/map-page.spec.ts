@@ -26,6 +26,7 @@ import { MapRails } from '../../api/models/map-rails';
 import { RailsResponse } from '../../api/models/rails-response';
 import { CatalogNames } from '../../shared/catalog-names';
 import { Sidebar } from '../../sidebar/sidebar';
+import { SidebarTabs } from '../../sidebar/sidebar-tabs';
 import { noRails } from '../rails/rail-analysis';
 import { MapPage } from './map-page';
 
@@ -883,6 +884,25 @@ describe('the world map of a snapshot', () => {
     expect(entries[0].textContent).toContain('Desc_OreIron_C');
     expect(entries[0].textContent).toMatch(/120.*of.*480/);
     expect(entries[0].querySelector('a')?.getAttribute('href')).toContain('focus=miner-1');
+  });
+
+  it('brings the map back to a place whose link is clicked again, and lowers a sheet at full height to show it', async () => {
+    const { fixture, sidebar, tabs, open } = await render('s1', null, 'miner-1');
+    await open('Unused supply');
+    const link = tabs.querySelector<HTMLAnchorElement>('.supply li a')!;
+    link.click();
+    await fixture.whenStable();
+    const fitBounds = vi.spyOn(L.Map.prototype, 'fitBounds');
+    const sheet = TestBed.inject(SidebarTabs).sheet;
+    sheet.set('full');
+    await sidebar.whenStable();
+    expect(fitBounds).not.toHaveBeenCalled();
+
+    link.click();
+    await fixture.whenStable();
+
+    expect(fitBounds).toHaveBeenCalled();
+    expect(sheet()).toBe('half');
   });
 
   it('lists the unknown supply in a tab: each source and what it is assumed to give', async () => {

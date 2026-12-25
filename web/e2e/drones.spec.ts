@@ -4,6 +4,8 @@ import { trucks } from './api';
 import { clickHalfwayAlong, mapStoppedMoving } from './map';
 import { evidence, expect, noSidewaysScroll, test, whole } from './test';
 
+const PixelsOffByRounding = 2;
+
 const worldsMap = `/snapshots/${trucks}/map`;
 
 const itsDrones = `**/api/v1/world/snapshots/${trucks}/drones`;
@@ -209,13 +211,23 @@ const chosenRisk = (page: Page) =>
 
 const chosenRow = (page: Page) => dronesTab(page).locator('button.row[aria-expanded="true"]');
 
-const endsUnderTheSidebarOrAButton = (page: Page) =>
-  lines(page, '.chosen').evaluate((line: SVGPathElement) =>
-    [0, line.getTotalLength()].filter((along) => {
+const endsOfTheChosenLine = (page: Page) =>
+  lines(page, '.chosen').evaluate((line: SVGPathElement) => {
+    const [home, pairedWith] = [0, line.getTotalLength()].map((along) => {
       const { x, y } = line.getPointAtLength(along);
       const end = new DOMPoint(x, y).matrixTransform(line.getScreenCTM()!);
-      return document.elementFromPoint(end.x, end.y)?.closest('app-sidebar, .layer-toggles');
-    }),
+      return { x: end.x, y: end.y };
+    });
+    return { home, pairedWith };
+  });
+
+const endsUnderTheSidebarOrAButton = async (page: Page) =>
+  page.evaluate(
+    (ends) =>
+      ends.filter(({ x, y }) =>
+        document.elementFromPoint(x, y)?.closest('app-sidebar, .layer-toggles'),
+      ),
+    Object.values(await endsOfTheChosenLine(page)),
   );
 
 async function openDrones(page: Page): Promise<void> {
@@ -300,7 +312,7 @@ test.describe('The Drones tab', () => {
 });
 
 test.describe('The flight lines on the map', () => {
-  test('are drawn each in the colour of its drone, with their arrow, are chosen from the map and from their row, are lit by a risk, as a port without a flight is, are let go again, and hidden with their button', async ({
+  test('are drawn each in the colour of its drone, with their arrow, are chosen from the map and from their row, show the port a risk is about, as a port without a flight is shown, are let go again, and hidden with their button', async ({
     page,
   }) => {
     await page.route(itsDrones, (route) => route.fulfill({ json: aFleet }));
@@ -334,6 +346,15 @@ test.describe('The flight lines on the map', () => {
     await expect(chosenRisk(page)).toContainText('No power line runs to this drone port');
     await expect(chosenRisk(page).getByRole('link')).toHaveCount(0);
     await expect(lines(page, '.chosen')).toHaveCount(1);
+    await mapStoppedMoving(page);
+    const { home: steelYardInFocus } = await endsOfTheChosenLine(page);
+    await risksOfTheChosenRow(page).nth(1).click();
+    await expect(chosenRisk(page)).toContainText('so they queue there');
+    await mapStoppedMoving(page);
+    const { pairedWith: ironHubInFocus } = await endsOfTheChosenLine(page);
+    expect(
+      Math.hypot(ironHubInFocus.x - steelYardInFocus.x, ironHubInFocus.y - steelYardInFocus.y),
+    ).toBeLessThan(PixelsOffByRounding);
 
     await rowOf(page, 'Copper Outpost → Iron Hub').click();
     await expect(lines(page, '.chosen')).toHaveAttribute(
@@ -402,6 +423,14 @@ test.describe('The flight lines on the map', () => {
     await expect(lines(page)).toHaveCount(0);
     await expect(arrows(page)).toHaveCount(0);
     await toggle(page).click();
+    await expect(lines(page)).toHaveCount(itsFlights.length);
+
+    await toggle(page).click();
+    await expect(lines(page)).toHaveCount(0);
+    await page.locator('app-sidebar nav.rail button[aria-label="Drones"]').click();
+    await dronesTab(page).locator('button.row').first().click();
+    await risksOfTheChosenRow(page).first().click();
+    await expect(toggle(page)).toHaveAttribute('aria-pressed', 'true');
     await expect(lines(page)).toHaveCount(itsFlights.length);
   });
 });

@@ -15,6 +15,7 @@ import { getDrones } from '../../api/fn/world/get-drones';
 import { loaded } from '../../shared/loaded';
 import { problemMessage, whenAnalysed } from '../../shared/problem';
 import { MapView } from '../map/map-view';
+import { layerToggle } from '../risks/layer-toggle';
 import { riskChoice } from '../risks/risk-choice';
 import { DroneListing, droneListing, ListedDroneRisk } from './drone-listing';
 import { FlightLineLayer } from './flight-line-layer';
@@ -64,7 +65,7 @@ export function dronesOnTheMap(
     underOne: {
       tab: DronesTabKey,
       listed: () => ready()?.rows,
-      placeOf: () => placeOfTheChosenOne(),
+      placeOf: ({ at }) => L.latLngBounds([at]),
     },
   });
   const chosenOne = computed(() => ready()?.rows.find(({ id }) => id === chosen()) ?? null);
@@ -73,7 +74,7 @@ export function dronesOnTheMap(
     return row && L.latLngBounds(row.kind === 'flight' ? row.line.points : [row.at]);
   });
   const asksToShowTheRow = signal(false);
-  const shown = signal(true);
+  const shown = layerToggle(lit);
   const clicks = signal(0);
   const layer = new FlightLineLayer((drone) => {
     if (choosesAnArea()) return;
