@@ -223,8 +223,13 @@ function onAMap(
   };
 }
 
-const click = (element: Element) =>
+const press = (element: Element) =>
+  element.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+
+const click = (element: Element) => {
+  press(element);
   element.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+};
 
 const tooltipOver = (map: L.Map, drawn: Element): string[] => {
   drawn.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
@@ -358,6 +363,16 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
     click(drawn('path.vehicle-path-touch')[2]);
 
     expect(drawn('path.picked-vehicle-path')[0].getAttribute('d')).toBe(line);
+  });
+
+  it('highlights the path pressed, also when the browser puts the click beside it', () => {
+    const { map, drawn } = onAMap();
+    const line = drawn('path.vehicle-path')[2].getAttribute('d');
+
+    press(drawn('path.vehicle-path-touch')[2]);
+    map.getContainer().dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    expect(drawn('path.picked-vehicle-path')[0]?.getAttribute('d')).toBe(line);
   });
 
   it('draws the touch targets beneath every line, so that a tap on a line is for that line', () => {
