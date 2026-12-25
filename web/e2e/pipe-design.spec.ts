@@ -468,6 +468,30 @@ test.describe('the pipes while the analysis service works them out (BR-A22, BR-A
     expect(await onTheMap()).toEqual(focused);
   });
 
+  test('keeps the map where it is when the map comes in with another middle for the pipe in focus', async ({
+    page,
+  }) => {
+    const heldMaps: (() => Promise<void>)[] = [];
+    await page.route(new RegExp(`/api/v1/world/snapshots/${pipes}/map$`), (route) => {
+      heldMaps.push(() => route.fallback());
+    });
+    await page.goto(pages.pipes);
+    await open(page, 'Pipe design');
+    const line = kind(page, 'A full line with no loop back');
+    await line.locator('summary strong').click();
+    await line.locator('li a').click();
+    await uncoverTheMap(page);
+    await mapStoppedMoving(page);
+    const marker = markers(page, 'A full line with no loop back');
+    await expect(marker).toBeVisible();
+    const focused = await marker.boundingBox();
+
+    await Promise.all(heldMaps.map((answer) => answer()));
+    await expect(page.locator('.leaflet-tooltip')).toContainText('Pipeline Mk.2');
+    await mapStoppedMoving(page);
+    expect(await marker.boundingBox()).toEqual(focused);
+  });
+
   test('says in the Pipe design tab why the pipes could not be worked out, and still shows the map without head lifts', async ({
     page,
   }) => {

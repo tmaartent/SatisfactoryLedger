@@ -8,7 +8,7 @@ Both had one cause. The names and the places came from the map's answer, which i
 
 - **The name** comes from the class in the id while the map is loading (`designRiskNames` in `design-risk-list.ts`).
 - **The focus** uses the risk's own position while the map is loading (`linkedPoint` in `map-page.ts`, `placeOf` in `pipe-risks-on-the-map.ts`). The yellow ring is there at once; the tooltip follows with the map.
-- **The view stays put** when the map comes in and the place is the same, so it no longer jumps back after the reader has moved it.
+- **The view stays put** when the map comes in, so it no longer jumps back after the reader has moved it: the first place found for a piece holds until another piece or snapshot is chosen.
 - **The API compresses its answers** (`Program.cs`).
 
 Measured on the owner's world as a phone at 10 Mbit/s:
@@ -36,10 +36,11 @@ Measured on the owner's world as a phone at 10 Mbit/s:
 ## Technical choices to overrule
 
 - **Compression over HTTPS.** It can leak a secret that stands next to text an attacker chooses (BREACH). This API has no login and no secrets; look at it again if it gets them.
-- **A long pipe's focus can shift a little** when the map comes in: the risk stands on the middle point of its curve, the map takes the middle between its two ends.
+- **A pipe's ring can stand a little off its middle** when it was chosen before the map was in: the risk stands on the middle point of its curve, the map takes the middle between its two ends. The review of the PR found that the view moved to the second one.
 
 ## Tests
 
-- `e2e/pipe-design.spec.ts`: the name and the focus with the map held back, and no move when it comes in. It failed on the raw id before the fix.
+- `e2e/pipe-design.spec.ts`: the name and the focus with the map held back, and no move when it comes in, for a pump and for a pipe with two middles. It failed on the raw id before the fix.
+- Without a test: a ring left behind when the next piece chosen has no place until the map is in (`markLinkedBuildable`).
 - `e2e/pipe-design-3d.spec.ts` looked for a part by its raw id; it now looks for *Water Extractor*.
 - `pipe-risk-choice.spec.ts`, `pipe-risks-on-the-map.spec.ts`, `WorldMapApiTests`: the name from the id, the place of a piece, the compressed map.
