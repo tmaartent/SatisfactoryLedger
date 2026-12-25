@@ -329,15 +329,21 @@ export class MapPage {
     const points = this.highlightedPoints();
     return points.length > 0 ? { bounds: L.latLngBounds(points), margin: 48, maxZoom: 1 } : null;
   });
-  private readonly linkedPoint = computed(
-    () => {
+  private readonly linkedPoint = linkedSignal<
+    { snapshot?: string; piece?: string; place: [number, number] | null },
+    [number, number] | null
+  >({
+    source: () => {
       const world = loaded(this.world);
-      const id = this.focus();
-      if (!id) return null;
-      return world ? locate(world, id) : this.pipeRisks.placeOf(id);
+      const piece = this.focus();
+      const place = !piece ? null : world ? locate(world, piece) : this.pipeRisks.placeOf(piece);
+      return { snapshot: this.id(), piece, place };
     },
-    { equal: (one, other) => one?.[0] === other?.[0] && one?.[1] === other?.[1] },
-  );
+    computation: ({ snapshot, piece, place }, before) =>
+      before?.value && before.source.snapshot === snapshot && before.source.piece === piece
+        ? before.value
+        : place,
+  });
   private readonly linkedBuildable = computed((): ViewAsked | null => {
     const point = this.linkedPoint();
     return point ? { bounds: L.latLngBounds([point, point]), margin: 0, maxZoom: 1 } : null;
@@ -865,7 +871,7 @@ export class MapPage {
     const id = this.focus();
     const point = this.linkedPoint();
     const mapIsIn = loaded(this.world) !== undefined;
-    if (!this.map || !id || (!point && !mapIsIn)) return;
+    if (!this.map || !id) return;
 
     this.focusLayer.clearLayers();
     if (!point) return;
@@ -877,7 +883,7 @@ export class MapPage {
       fill: false,
       interactive: false,
     }).addTo(this.focusLayer);
-    this.shapes.get(id)?.openTooltip(point);
+    if (mapIsIn) this.shapes.get(id)?.openTooltip(point);
   }
 }
 
