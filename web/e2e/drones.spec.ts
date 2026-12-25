@@ -4,6 +4,8 @@ import { trucks } from './api';
 import { clickHalfwayAlong, mapStoppedMoving } from './map';
 import { evidence, expect, noSidewaysScroll, test, whole } from './test';
 
+const PixelsOffByRounding = 2;
+
 const worldsMap = `/snapshots/${trucks}/map`;
 
 const itsDrones = `**/api/v1/world/snapshots/${trucks}/drones`;
@@ -209,6 +211,13 @@ const chosenRisk = (page: Page) =>
 
 const chosenRow = (page: Page) => dronesTab(page).locator('button.row[aria-expanded="true"]');
 
+const endOfTheChosenLine = (page: Page, end: 'home' | 'pairedWith') =>
+  lines(page, '.chosen').evaluate((line: SVGPathElement, end) => {
+    const { x, y } = line.getPointAtLength(end === 'home' ? 0 : line.getTotalLength());
+    const { x: left, y: top } = new DOMPoint(x, y).matrixTransform(line.getScreenCTM()!);
+    return { left, top };
+  }, end);
+
 const endsUnderTheSidebarOrAButton = (page: Page) =>
   lines(page, '.chosen').evaluate((line: SVGPathElement) =>
     [0, line.getTotalLength()].filter((along) => {
@@ -300,7 +309,7 @@ test.describe('The Drones tab', () => {
 });
 
 test.describe('The flight lines on the map', () => {
-  test('are drawn each in the colour of its drone, with their arrow, are chosen from the map and from their row, are lit by a risk, as a port without a flight is, are let go again, and hidden with their button', async ({
+  test('are drawn each in the colour of its drone, with their arrow, are chosen from the map and from their row, show the port a risk is about, as a port without a flight is shown, are let go again, and hidden with their button', async ({
     page,
   }) => {
     await page.route(itsDrones, (route) => route.fulfill({ json: aFleet }));
@@ -334,6 +343,14 @@ test.describe('The flight lines on the map', () => {
     await expect(chosenRisk(page)).toContainText('No power line runs to this drone port');
     await expect(chosenRisk(page).getByRole('link')).toHaveCount(0);
     await expect(lines(page, '.chosen')).toHaveCount(1);
+    await mapStoppedMoving(page);
+    const steelYardInFocus = await endOfTheChosenLine(page, 'home');
+    await risksOfTheChosenRow(page).nth(1).click();
+    await expect(chosenRisk(page)).toContainText('so they queue there');
+    await mapStoppedMoving(page);
+    const ironHubInFocus = await endOfTheChosenLine(page, 'pairedWith');
+    expect(Math.abs(ironHubInFocus.left - steelYardInFocus.left)).toBeLessThan(PixelsOffByRounding);
+    expect(Math.abs(ironHubInFocus.top - steelYardInFocus.top)).toBeLessThan(PixelsOffByRounding);
 
     await rowOf(page, 'Copper Outpost → Iron Hub').click();
     await expect(lines(page, '.chosen')).toHaveAttribute(

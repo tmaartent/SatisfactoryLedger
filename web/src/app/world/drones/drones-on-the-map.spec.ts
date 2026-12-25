@@ -229,14 +229,18 @@ describe('dronesOnTheMap', () => {
       expect(look('path.flight-line.chosen')).toEqual([[ofNorthsDrone, '5', '1', null]]);
     });
 
-    it('moves to the line again when a risk of the chosen drone is chosen, and stays when it is let go', async () => {
+    it('moves to the port a risk of the chosen drone is about, and stays when the risk is let go', async () => {
       const { drones, highlight, look } = await onAMap(withRisks);
       drones.choice.chosen.set(ofNorth);
       TestBed.tick();
 
       pick(drones.choice, 0);
       expect(highlight).toHaveBeenCalledTimes(2);
-      expect(highlight.mock.calls[1][0].bounds.contains([-100, 0])).toBe(true);
+      const { bounds } = highlight.mock.calls[1][0];
+      expect([bounds.getSouthWest(), bounds.getNorthEast()]).toEqual([
+        { lat: 100, lng: 0 },
+        { lat: 100, lng: 0 },
+      ]);
       expect(look('path.flight-line.chosen')).toHaveLength(1);
 
       drones.choice.pickedRisk.set(null);

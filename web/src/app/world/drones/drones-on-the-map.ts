@@ -64,7 +64,7 @@ export function dronesOnTheMap(
     underOne: {
       tab: DronesTabKey,
       listed: () => ready()?.rows,
-      placeOf: () => placeOfTheChosenOne(),
+      placeOf: ({ at }) => L.latLngBounds([at]),
     },
   });
   const chosenOne = computed(() => ready()?.rows.find(({ id }) => id === chosen()) ?? null);
