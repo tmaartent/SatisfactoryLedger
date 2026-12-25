@@ -12,7 +12,11 @@ internal static class DronesFromSave
 {
     private const int DecimalsOfASecond = 2;
 
-    public static SavedDrones Of(Dictionary<string, ComponentObject> byPath) => new(PortsOf(byPath), DronesOf(byPath));
+    public static SavedDrones Of(Dictionary<string, ComponentObject> byPath)
+    {
+        List<SavedDronePort> ports = PortsOf(byPath);
+        return new SavedDrones(ports, DronesOf(byPath, [.. ports.Select(port => port.Id)]));
+    }
 
     private static List<SavedDronePort> PortsOf(Dictionary<string, ComponentObject> byPath) =>
     [
@@ -51,7 +55,7 @@ internal static class DronesFromSave
             ]);
     }
 
-    private static List<SavedDrone> DronesOf(Dictionary<string, ComponentObject> byPath) =>
+    private static List<SavedDrone> DronesOf(Dictionary<string, ComponentObject> byPath, HashSet<BuildableId> ports) =>
     [
         .. byPath.Values
             .Where(saved => GameClasses.IsDrone(ShortName(saved.TypePath)) && LinkedPath(saved, "mHomeStation") is not null)
@@ -59,8 +63,9 @@ internal static class DronesFromSave
             {
                 Fuel = NameIn(drone.Properties, "mActiveFuelName"),
                 EnergyLeftMegajoules = EnergyLeftIn(drone),
-                Queueing = QueueingOf(drone),
+                Queueing = QueueingOf(drone) is { } queueing && ports.Contains(queueing.Port) ? queueing : null,
             })
+            .Where(drone => ports.Contains(drone.Home))
             .OrderBy(drone => drone.Id.Id, StringComparer.Ordinal),
     ];
 
