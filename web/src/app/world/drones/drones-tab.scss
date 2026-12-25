@@ -1,0 +1,27 @@
+:host {
+  display: block;
+  padding: 4px 16px 16px;
+}
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.flight {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}

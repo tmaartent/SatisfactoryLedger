@@ -7,6 +7,7 @@ using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.Domain.Flow;
 using SatisfactoryLedger.World.Domain.Flow.Objects;
 using SatisfactoryLedger.World.Domain.VehiclePaths;
+using SatisfactoryLedger.World.Drones;
 using SatisfactoryLedger.World.Results;
 using SatisfactoryLedger.World.SaveFile;
 
@@ -184,7 +185,7 @@ internal sealed record SnapshotDocument(
             Depot = DepotStock is { Count: > 0 } depot ? DepotOf(depot) : null,
         };
 
-        IReadOnlyDictionary<BuildableId, FuelBurn> droneFuelBurns = DroneFuelBurns();
+        IReadOnlyDictionary<BuildableId, FuelBurn> droneFuelBurns = DroneFuelBurns.Of(this);
         IReadOnlyDictionary<BuildableId, TruckStationRefuelling> refuelling = RefuellingAtTruckStations();
         Dictionary<string, BuildableId?> fuelBelts = (VehiclePaths?.Stations ?? [])
             .ToDictionary(station => station.Id, station => station.Fuel?.Belt is { } belt ? BuildableId.Of(belt) : null, StringComparer.Ordinal);
@@ -226,40 +227,5 @@ internal sealed record SnapshotDocument(
 
         VehiclePathLayout layout = DocumentToVehiclePathLayout.LayoutOf(paths);
         return Refuelling.OfTruckStations(layout.Stations, [.. layout.Vehicles]);
-    }
-
-    private IReadOnlyDictionary<BuildableId, FuelBurn> DroneFuelBurns()
-    {
-        Dictionary<string, DronePortDocument> ports = (DronePorts ?? []).ToDictionary(port => port.Id, StringComparer.Ordinal);
-        if (ports.Count == 0)
-        {
-            return new Dictionary<BuildableId, FuelBurn>();
-        }
-
-        DronePortDocument port = ports.Values.First();
-        Dictionary<BuildableId, ItemId> fuelInSlot = Buildables
-            .Where(buildable => ports.ContainsKey(buildable.ClassName) && buildable.Burns is { Count: > 0 })
-            .ToDictionary(buildable => BuildableId.Of(buildable.Id), buildable => ItemId.Of(buildable.Burns![0]));
-
-        return Refuelling.OfDronePorts(
-            RoutesFlown().Select(flown => new Drone(
-                BuildableId.Of(flown.Home),
-                BuildableId.Of(flown.Route.Paired),
-                flown.Route.LatestTripSeconds is { } seconds ? new DroneRoute(flown.Route.DistanceMetres, seconds) : null)),
-            fuelInSlot,
-            new DroneTripCost(port.TripEnergyMegajoules, port.TripEnergyPerMetreMegajoules),
-            fuel => port.Fuels.TryGetValue(fuel.Id, out decimal energy) ? energy : null);
-    }
-
-    private IEnumerable<(string Home, DroneRouteDocument Route)> RoutesFlown()
-    {
-        if (Drones is not { } drones)
-        {
-            return Buildables.Where(buildable => buildable.Drone is not null).Select(buildable => (buildable.Id, buildable.Drone!));
-        }
-
-        HashSet<string> homes = [.. drones.Drones.Select(drone => drone.Home)];
-        homes.IntersectWith(Buildables.Select(buildable => buildable.Id));
-        return drones.Ports.Where(port => port.Route is not null && homes.Contains(port.Id)).Select(port => (port.Id, port.Route!));
     }
 }

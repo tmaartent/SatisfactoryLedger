@@ -1,0 +1,25 @@
+@let shown = listing();
+@if (shown.state === 'pending') {
+  <mat-progress-bar mode="indeterminate" />
+  <p class="muted">The drones are being worked out by the analysis service.</p>
+} @else if (shown.state === 'notRead') {
+  <p class="muted">
+    This snapshot's drones weren't read: it was imported before drones were read. Import the save
+    again to see them.
+  </p>
+} @else if (shown.state === 'failed') {
+  <p class="muted">The drones couldn't be worked out: {{ shown.reason }}</p>
+} @else if (shown.drones.length === 0) {
+  <p class="muted">No drone flies between two ports in this snapshot.</p>
+} @else {
+  <ul aria-label="Drones">
+    @for (drone of shown.drones; track drone.id) {
+      <li>
+        <span class="flight">{{ drone.flight }}</span>
+        @if (drone.wasQueueing) {
+          <span class="muted">{{ drone.wasQueueing }}</span>
+        }
+      </li>
+    }
+  </ul>
+}

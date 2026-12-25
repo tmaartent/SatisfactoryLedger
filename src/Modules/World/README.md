@@ -8,7 +8,7 @@ It's the *core* subdomain ([context map](../../../docs/domain/context-map.md), [
 
 | Project | What's in it | May reference |
 |---|---|---|
-| `SatisfactoryLedger.World.Domain` | The world graph (`WorldGraph`, `Machine`, `Provider`, `Consumer`, `Logistics`, `Connection`), factory definitions and their members, drones (`DroneRoute`, `DroneRefuelling`), and in `Flow/` the flow network and the solver (`SteadyState`). No framework references. See [`Flow/README.md`](SatisfactoryLedger.World.Domain/Flow/README.md). | SharedKernel |
+| `SatisfactoryLedger.World.Domain` | The world graph (`WorldGraph`, `Machine`, `Provider`, `Consumer`, `Logistics`, `Connection`), factory definitions and their members, in `Drones/` the drone ports, their drones and flights (`DroneLayout`), and in `Flow/` the flow network and the solver (`SteadyState`). No framework references. See [`Flow/README.md`](SatisfactoryLedger.World.Domain/Flow/README.md). | SharedKernel |
 | `SatisfactoryLedger.World.SaveFile` | Reads a `.sav` file into a `SavedWorld`. The anti-corruption layer for the save format ([ADR-0013](../../../docs/adr/0013-read-the-save-with-satisfactorysavenet.md)): the SatisfactorySaveNet library and the game's class names stay in here. It also turns the save's links into directed connections, and each pipe network into one hub (ADR-0023). | its own Domain, SatisfactorySaveNet |
 | `SatisfactoryLedger.World.Simulation` | What the analysis service runs ([ADR-0026](../../../docs/adr/0026-steady-state-as-a-sequence-of-linear-programmes.md)): reads the flow network document into the domain's network, finds a running start with a linear programme on OR-Tools (`RunningStart`, `LinearProgramme`), runs the sweeps from it and writes the `AnalysisDocument` (`Compute`). Only the analysis service references it. | its own Domain and Contracts, Google.OrTools |
 | `SatisfactoryLedger.World` | Everything around the domain: importing saves, the endpoints, persistence, the findings, the map. | its own projects, `Catalog.Contracts` |
@@ -37,7 +37,7 @@ It's the *core* subdomain ([context map](../../../docs/domain/context-map.md), [
                                SnapshotAnalysis → findings over the API → web app
 ```
 
-The flow analysis runs in a separate process, `SatisfactoryLedger.AnalysisService` (ADR-0018), because a big world takes seconds. It owns no data: it fetches the flow network and sends the analysis back. It works out the rails and the pipes the same way, each as a job of its own (ADR-0037): it fetches the rails document or the pipe layout document and sends the rails result or the pipe result back, stored in `snapshot_results` (`StoredResults/`).
+The flow analysis runs in a separate process, `SatisfactoryLedger.AnalysisService` (ADR-0018), because a big world takes seconds. It owns no data: it fetches the flow network and sends the analysis back. It works out the pipes, the rails, the vehicles and the drones the same way, each as a job of its own (ADR-0037): it fetches the document of that kind and sends its result back, stored in `snapshot_results` (`StoredResults/`).
 
 ## Worth reading
 

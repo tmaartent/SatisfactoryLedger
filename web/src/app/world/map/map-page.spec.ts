@@ -10,6 +10,7 @@ import { getDesignRisks } from '../../api/fn/world/get-design-risks';
 import { getRailDesignRisks } from '../../api/fn/world/get-rail-design-risks';
 import { getRails } from '../../api/fn/world/get-rails';
 import { getVehiclePathDesignRisks } from '../../api/fn/world/get-vehicle-path-design-risks';
+import { getDrones } from '../../api/fn/world/get-drones';
 import { getVehicles } from '../../api/fn/world/get-vehicles';
 import { getResourceNodes } from '../../api/fn/catalog/get-resource-nodes';
 import { getSnapshot } from '../../api/fn/world/get-snapshot';
@@ -18,6 +19,7 @@ import { traceFactories } from '../../api/fn/world/trace-factories';
 import { ArrangementSummary } from '../../api/models/arrangement-summary';
 import { DesignRiskKindResponse } from '../../api/models/design-risk-kind-response';
 import { DesignRisksResponse } from '../../api/models/design-risks-response';
+import { DronesResponse } from '../../api/models/drones-response';
 import { FactoryTrace } from '../../api/models/factory-trace';
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
 import { MapRails } from '../../api/models/map-rails';
@@ -111,6 +113,14 @@ const kind = (
   checked: true,
   notCheckedBecause: null,
 });
+
+const ironHub = { id: 'iron', name: 'Iron Hub', position: { x: 0, y: 0, z: 0 } };
+const copperOutpost = { id: 'copper', name: 'Copper Outpost', position: { x: 90, y: 0, z: 0 } };
+const drones: DronesResponse = {
+  holdsDrones: true,
+  drones: [{ id: 'd1', home: copperOutpost, pairedWith: ironHub, queueing: null }],
+  ports: [ironHub, copperOutpost],
+};
 
 const railDesignRisks: RailDesignRisksResponse = {
   risks: [
@@ -431,6 +441,7 @@ async function render(
     [getRailDesignRisks, railDesignRisks],
     [getVehicles, { holdsVehiclePaths: true, vehicles: [], vehicleRiskKinds: [] }],
     [getVehiclePathDesignRisks, { risks: [], kinds: [], notCheckedBecause: null }],
+    [getDrones, drones],
   ]);
   const api = {
     invoke: vi.fn((fn: unknown) =>
@@ -729,6 +740,14 @@ describe('the world map of a snapshot', () => {
     });
   });
 
+  it('lists the drones of the snapshot in the Drones tab', async () => {
+    const { tabs, open } = await render('s1');
+
+    await open('Drones');
+
+    expect(names(tabs, '.drones li')).toEqual(['Copper Outpost → Iron Hub']);
+  });
+
   describe('the Trains tab', () => {
     const rails = (trains: RailsResponse['trains'], holdsRails = true): RailsResponse => ({
       holdsRails,
@@ -989,6 +1008,7 @@ describe('the world map of a snapshot', () => {
     ).toEqual([
       'Info',
       'Trains',
+      'Drones',
       'Pipe design',
       'Rail design',
       'Factories',
