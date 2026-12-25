@@ -1,12 +1,13 @@
 import * as L from 'leaflet';
 
 import { turnedMark } from '../marks-on-the-map';
+import { TouchLines } from '../touch-lines';
 import { droneColour } from './drone-colours';
 import { ListedDrone, PortWithoutAFlight } from './drone-listing';
 
 const Pane = 'flight-lines';
 const AboveTheRailsBelowTheTrains = '450';
-const TouchWeight = 14;
+const TouchLook = { pane: Pane, weight: 14, className: 'flight-line-touch' };
 const ArrowOverItsLine = 0.1;
 const Opacities = { noneChosen: 0.85, chosen: 1, anotherChosen: 0.5 };
 const Weights = { withoutARisk: 1.5, withARisk: 2.5, chosen: 5 };
@@ -18,54 +19,29 @@ const Arrows = {
 
 export class FlightLineLayer {
   private readonly lines = L.layerGroup();
-  private readonly touchTargets = new Map<EventTarget, string>();
+  private readonly touchLines: TouchLines;
   private renderer?: L.Renderer;
-  private pressed?: string;
 
-  constructor(private readonly clicked: (drone: string) => void) {}
+  constructor(clicked: (drone: string) => void) {
+    this.touchLines = new TouchLines(TouchLook, clicked);
+  }
 
   attach(map: L.Map): void {
     map.createPane(Pane).style.zIndex = AboveTheRailsBelowTheTrains;
     this.renderer = L.svg({ pane: Pane }) ?? undefined;
+    this.touchLines.attach(map, this.renderer);
     this.lines.addTo(map);
-    this.chooseThePressedLineWhereverWebKitPutsTheClick(map);
   }
 
   draw(drones: readonly ListedDrone[], chosen: ListedDrone | PortWithoutAFlight | null): void {
     this.lines.clearLayers();
-    this.touchTargets.clear();
+    this.touchLines.clear();
     if (!this.renderer) return;
-    for (const drone of drones) this.drawTouchTarget(drone);
+    for (const drone of drones) this.touchLines.draw(drone.id, drone.line.points);
     for (const drone of drones) if (drone !== chosen) this.drawLine(drone, chosen !== null);
     if (!chosen) return;
     if ('line' in chosen) this.drawLine(chosen, true, true);
     else this.drawRing(chosen);
-  }
-
-  private chooseThePressedLineWhereverWebKitPutsTheClick(map: L.Map): void {
-    map
-      .getContainer()
-      .addEventListener(
-        'pointerdown',
-        ({ target }) => (this.pressed = target ? this.touchTargets.get(target) : undefined),
-        { capture: true },
-      );
-    map.on('click', () => {
-      if (this.pressed !== undefined) this.clicked(this.pressed);
-    });
-  }
-
-  private drawTouchTarget({ id, line }: ListedDrone): void {
-    const target = L.polyline(line.points, {
-      pane: Pane,
-      renderer: this.renderer,
-      weight: TouchWeight,
-      opacity: 0,
-      className: 'flight-line-touch',
-    })
-      .addTo(this.lines)
-      .getElement();
-    if (target) this.touchTargets.set(target, id);
   }
 
   private drawRing(port: PortWithoutAFlight): void {

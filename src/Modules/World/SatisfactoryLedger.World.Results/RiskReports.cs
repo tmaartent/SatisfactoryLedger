@@ -5,6 +5,9 @@ namespace SatisfactoryLedger.World.Results;
 
 internal static class RiskReports
 {
+    private const int MetreDecimals = 1;
+    private const int PercentDecimals = 1;
+
     public static RiskReportResult<TWireKind, TWireOrder, TStored> DocumentOf<TKind, TOrder, TRisk, TWireKind, TWireOrder, TStored>(
         RiskReport<TKind, TRisk> report, Func<TKind, RiskKindRow<TOrder>> rowOf, Func<TRisk, TStored> riskOf)
         where TKind : struct, Enum
@@ -37,6 +40,24 @@ internal static class RiskReports
         {
             Kinds = [.. report.Kinds.Select(kind => kind.Kind.Equals(added) ? kind with { Count = found.Count, NotCheckedBecause = notCheckedBecause } : kind)],
             Risks = [.. report.Risks.Concat(found).OrderBy(risk => rank[kindOf(risk)])],
+        };
+    }
+
+    public static ILookup<TConcerned, int> IndexesBy<TRisk, TConcerned>(IReadOnlyList<TRisk> risks, Func<TRisk, IReadOnlyList<TConcerned>> concernedBy) =>
+        risks
+            .SelectMany((risk, index) => concernedBy(risk).Select(concerned => (Concerned: concerned, Index: index)))
+            .ToLookup(entry => entry.Concerned, entry => entry.Index);
+
+    public static DesignRiskNumberDocument NumberOf(DesignRiskNumber number)
+    {
+        ArgumentNullException.ThrowIfNull(number);
+        return number switch
+        {
+            { PerMinute: { } rate } => new DesignRiskNumberDocument(number.Name, rate.ToDouble(), "m³/min"),
+            { Count: { } count } => new DesignRiskNumberDocument(number.Name, count, null),
+            { Metres: { } metres } => new DesignRiskNumberDocument(number.Name, Math.Round(metres, MetreDecimals), "m"),
+            { Percent: { } percent } => new DesignRiskNumberDocument(number.Name, Math.Round(percent, PercentDecimals), "%"),
+            _ => throw new ArgumentOutOfRangeException(nameof(number), number, "A number without a value."),
         };
     }
 }

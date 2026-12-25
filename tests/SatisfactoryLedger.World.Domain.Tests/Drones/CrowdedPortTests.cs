@@ -1,5 +1,4 @@
 using SatisfactoryLedger.World.Domain.Drones;
-using SatisfactoryLedger.World.Domain.Pipes;
 using SatisfactoryLedger.World.Domain.Rails;
 using SatisfactoryLedger.World.Domain.Risks;
 

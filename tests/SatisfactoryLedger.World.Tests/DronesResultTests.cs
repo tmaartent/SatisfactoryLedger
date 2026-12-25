@@ -3,7 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 
 using SatisfactoryLedger.World.Contracts.Drones;
-using SatisfactoryLedger.World.Contracts.Pipes;
+using SatisfactoryLedger.World.Contracts.Risks;
 using SatisfactoryLedger.World.Contracts.Rails;
 using SatisfactoryLedger.World.Drones;
 using SatisfactoryLedger.World.Results;

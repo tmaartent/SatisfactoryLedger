@@ -40,9 +40,7 @@ public static class RailResults
                 ? TrainRiskKinds.Ranking.NotChecked<TrainRisk>(TrainRiskKinds.NotCheckedWithoutTrains)
                 : TrainRisks.Find(layout);
             RiskReport<RailDesignRiskKind, RailDesignRisk> designRisks = RailDesignRisks.Find(layout);
-            ILookup<BuildableId, int> risksOf = risks.Risks
-                .SelectMany((risk, index) => risk.Trains.Select(train => (Train: train, Index: index)))
-                .ToLookup(entry => entry.Train, entry => entry.Index);
+            ILookup<BuildableId, int> risksOf = RiskReports.IndexesBy(risks.Risks, risk => risk.Trains);
             IReadOnlyDictionary<Block, int> colourOf = layout.BlockColours(BlockPalette);
             Dictionary<Block, int> numberOf = layout.Blocks
                 .Select((block, number) => (block, number))
@@ -97,7 +95,7 @@ public static class RailResults
         risk.SitsAt.Id,
         [.. risk.Tracks.Select(track => track.Id)],
         PositionOf(risk.Place),
-        [.. risk.Numbers.Select(PipeResults.NumberOf)],
+        [.. risk.Numbers.Select(RiskReports.NumberOf)],
         [.. risk.HeldUp.Select(train => train.Id)],
         risk.Standing is null ? null : StandingOf(risk.Standing));
 
@@ -108,7 +106,7 @@ public static class RailResults
         [.. risk.Tracks.Select(track => track.Id)],
         [.. risk.SignalsInError.Select(signal => signal.Id)],
         PositionOf(risk.Place),
-        [.. risk.Numbers.Select(PipeResults.NumberOf)],
+        [.. risk.Numbers.Select(RiskReports.NumberOf)],
         risk.Unused,
         risk.Trains,
         [.. risk.Signals.Select(signal => signal.Id)]);

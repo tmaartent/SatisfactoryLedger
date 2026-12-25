@@ -77,9 +77,7 @@ public static class VehiclePathResults
 
     private static List<Wire.VehicleResult> PointingAt(IReadOnlyList<Wire.VehicleRiskResult> risks, IEnumerable<Wire.VehicleResult> vehicles)
     {
-        ILookup<string, int> risksOf = risks
-            .SelectMany((risk, index) => risk.Vehicles.Select(vehicle => (Vehicle: vehicle, Index: index)))
-            .ToLookup(concerned => concerned.Vehicle, concerned => concerned.Index, StringComparer.Ordinal);
+        ILookup<string, int> risksOf = RiskReports.IndexesBy(risks, risk => risk.Vehicles);
         return [.. vehicles.Select(vehicle => vehicle with { RiskIndexes = [.. risksOf[vehicle.Id]] })];
     }
 
@@ -115,7 +113,7 @@ public static class VehiclePathResults
         risk.SitsAt.Id,
         [.. risk.Paths.Select(path => path.Id)],
         risk.Place is { } place ? RailShapes.Answered(place) : null,
-        [.. risk.Numbers.Select(PipeResults.NumberOf)],
+        [.. risk.Numbers.Select(RiskReports.NumberOf)],
         risk.Unused,
         risk.Station,
         risk.Way?.As<Wire.DeadEndWay>());
@@ -127,7 +125,7 @@ public static class VehiclePathResults
         risk.From is { } from ? StopOf(layout, from) : null,
         risk.Stop is { } stop ? StopOf(layout, stop) : null,
         risk.Place is { } place ? RailShapes.Answered(place) : null,
-        [.. risk.Numbers.Select(PipeResults.NumberOf)],
+        [.. risk.Numbers.Select(RiskReports.NumberOf)],
         risk.FluidStation,
         [.. risk.Waits.Select(wait => new Wire.VehicleWaitResult(StopOf(layout, wait.Stop), [.. wait.Vehicles.Select(vehicle => vehicle.Id)]))],
         [.. risk.Docking.Select(vehicle => vehicle.Id)],

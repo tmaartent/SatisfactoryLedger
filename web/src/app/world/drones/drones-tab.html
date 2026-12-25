@@ -32,12 +32,7 @@
         >
           <span class="swatch" [style.background]="colour(row, row.id === chosen)"></span>
           <span class="flight">{{ row.name }}</span>
-          <span
-            class="risk-count"
-            [class.none]="row.risks.length === 0"
-            [attr.aria-label]="row.risks.length + (row.risks.length === 1 ? ' risk' : ' risks')"
-            >{{ row.risks.length }}</span
-          >
+          <app-risk-count [count]="row.risks.length" />
           @if (!('line' in row)) {
             <span class="no-flight muted">no flight</span>
           }

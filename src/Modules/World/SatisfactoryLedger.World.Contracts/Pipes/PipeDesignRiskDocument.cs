@@ -1,3 +1,5 @@
+using SatisfactoryLedger.World.Contracts.Risks;
+
 namespace SatisfactoryLedger.World.Contracts.Pipes;
 
 public sealed record PipeDesignRiskDocument(

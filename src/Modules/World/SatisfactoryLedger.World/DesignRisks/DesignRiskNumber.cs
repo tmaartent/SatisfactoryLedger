@@ -1,4 +1,4 @@
-using SatisfactoryLedger.World.Contracts.Pipes;
+using SatisfactoryLedger.World.Contracts.Risks;
 
 namespace SatisfactoryLedger.World.DesignRisks;
 
