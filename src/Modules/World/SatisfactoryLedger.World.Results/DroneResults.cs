@@ -26,7 +26,7 @@ public static class DroneResults
                 [.. layout.Drones.Select(drone => ResultOf(layout, drone, [.. onDrones[drone.Id]]))],
                 [.. layout.Ports.Select(port => new Wire.PortRisksResult(ResultOf(port), [.. underPorts[port.Id]]))],
                 RiskReports.DocumentOf<DroneRiskKind, DroneRiskOrder, DroneRisk, Wire.DroneRiskKind, Wire.DroneRiskOrder, Wire.DroneRiskResult>(
-                    report, DroneRiskKinds.Of, risk => new Wire.DroneRiskResult(risk.Kind.As<Wire.DroneRiskKind>(), PortOf(layout, risk.Port), [.. risk.Numbers.Select(PipeResults.NumberOf)])));
+                    report, DroneRiskKinds.Of, risk => new Wire.DroneRiskResult(risk.Kind.As<Wire.DroneRiskKind>(), PortOf(layout, risk.Port), [.. risk.Numbers.Select(RiskReports.NumberOf)])));
         }
     }
 

@@ -11,7 +11,6 @@ namespace SatisfactoryLedger.World.Results;
 public static class PipeResults
 {
     private const int MetreDecimals = 1;
-    private const int PercentDecimals = 1;
 
     extension(PipeResult)
     {
@@ -31,25 +30,12 @@ public static class PipeResults
                         parts[risk.Piece.Id].Position ?? throw new InvalidOperationException($"The pipe piece {risk.Piece.Id} has no place in the world."),
                         [.. risk.Machines.Select(machine => buildings[machine.Id]).Select(machine => new DesignRiskMachineDocument(machine.Id, machine.ClassName, machine.Recipe))],
                         risk.Unconnected,
-                        [.. risk.Numbers.Select(NumberOf)],
+                        [.. risk.Numbers.Select(RiskReports.NumberOf)],
                         risk.Placement is { } placement ? placement.As<Wire.SecondaryOutputPlacement>() : null)),
                 ],
                 [.. report.Kinds.Select(KindOf)],
                 HeadLiftsOf(layout, pipes));
         }
-    }
-
-    internal static DesignRiskNumberDocument NumberOf(Domain.Pipes.DesignRiskNumber number)
-    {
-        ArgumentNullException.ThrowIfNull(number);
-        return number switch
-        {
-            { PerMinute: { } rate } => new DesignRiskNumberDocument(number.Name, rate.ToDouble(), "m³/min"),
-            { Count: { } count } => new DesignRiskNumberDocument(number.Name, count, null),
-            { Metres: { } metres } => new DesignRiskNumberDocument(number.Name, Math.Round(metres, MetreDecimals), "m"),
-            { Percent: { } percent } => new DesignRiskNumberDocument(number.Name, Math.Round(percent, PercentDecimals), "%"),
-            _ => throw new ArgumentOutOfRangeException(nameof(number), number, "A number without a value."),
-        };
     }
 
     private static DesignRiskKindDocument KindOf(RiskKindCount<Domain.Pipes.DesignRiskKind> kind)

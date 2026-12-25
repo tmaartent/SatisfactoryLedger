@@ -1,6 +1,6 @@
 using SatisfactoryLedger.SharedKernel;
 
-namespace SatisfactoryLedger.World.Domain.Pipes;
+namespace SatisfactoryLedger.World.Domain.Risks;
 
 public sealed record DesignRiskNumber(string Name, Rate? PerMinute = null, int? Count = null, double? Metres = null, double? Percent = null)
 {

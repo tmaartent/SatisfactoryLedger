@@ -97,7 +97,7 @@ public static class RailResults
         risk.SitsAt.Id,
         [.. risk.Tracks.Select(track => track.Id)],
         PositionOf(risk.Place),
-        [.. risk.Numbers.Select(PipeResults.NumberOf)],
+        [.. risk.Numbers.Select(RiskReports.NumberOf)],
         [.. risk.HeldUp.Select(train => train.Id)],
         risk.Standing is null ? null : StandingOf(risk.Standing));
 
@@ -108,7 +108,7 @@ public static class RailResults
         [.. risk.Tracks.Select(track => track.Id)],
         [.. risk.SignalsInError.Select(signal => signal.Id)],
         PositionOf(risk.Place),
-        [.. risk.Numbers.Select(PipeResults.NumberOf)],
+        [.. risk.Numbers.Select(RiskReports.NumberOf)],
         risk.Unused,
         risk.Trains,
         [.. risk.Signals.Select(signal => signal.Id)]);
