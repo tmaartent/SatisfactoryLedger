@@ -175,7 +175,11 @@ The line the map draws for a drone, from its home port to the port it's paired w
 _Avoid_: bearing line (a bearing is an angle)
 
 **Drone risk**:
-A **design risk** of one drone's flight between its two ports, listed per drone on the Drones tab. A risk of the port it flies to, like too many drones docking there in turn, shows on every drone flying there; a port with a drone but no pairing has no flight, so its risk is listed under the port (the owner 2026-12-25). A drone port whose output is full isn't one: that is the flow backing up. Neither is a drone too slow for its line: that is the flow's.
+A **design risk** of one drone's flight between its two ports, listed per drone on the Drones tab. A risk of the port it flies to, like too many drones docking there in turn, shows on every drone using that port; a port without a flight, with a drone but no pairing or the reverse, has its risk listed under the port (BR-A31). A drone port whose output is full isn't one: that is the flow backing up. Neither is a drone too slow for its line: that is the flow's.
+
+**Crowded port**:
+A drone port whose one dock is asked for more than all of the time by the drones using it, its own included, so the others queue above it (BR-A31). A queue behind a drone that can't unload is not one: that is the flow backing up.
+_Avoid_: busy port, full port (a port whose output is full)
 
 **Trip cost**:
 The energy a drone's round trip costs: 24,000 MJ plus 6 MJ per metre there and back.
