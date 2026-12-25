@@ -1604,7 +1604,7 @@ describe('vehiclesOnTheMap: the vehicle risks (BR-A30)', () => {
     ]);
   });
 
-  it('switches the vehicle paths on again for a chosen risk', async () => {
+  it('switches the vehicle paths on again for a chosen vehicle risk', async () => {
     const { onTheMap, choice, drawn } = await choosing('cut off');
     onTheMap.shown.set(false);
     TestBed.tick();
@@ -1827,7 +1827,7 @@ describe('vehiclesOnTheMap: the vehicle path design risks (BR-A29)', () => {
     expect(drawn('path.picked-risk-place')).toHaveLength(0);
   });
 
-  it('switches the vehicle paths on again for a chosen risk', async () => {
+  it('switches the vehicle paths on again for a chosen path design risk', async () => {
     const { onTheMap, drawn } = await withRisks();
     onTheMap.shown.set(false);
     TestBed.tick();

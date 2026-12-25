@@ -6,7 +6,7 @@ With the rails switched off on the map, a picked train risk or rail design risk 
 
 - **`layerToggle`** (`web/src/app/world/risks/layer-toggle.ts`): whether a map layer is shown. It is on at first, goes on when a risk is lit, and is otherwise what the player set.
 - **The three layers** use it in place of a plain `signal(true)`: `rails-on-the-map.ts` (train risks and rail design risks), `drones-on-the-map.ts` (drone risks) and `vehicles-on-the-map.ts` (vehicle risks and path design risks).
-- **The toggle still works while a risk is picked:** switched off, the layer stays off until another risk is picked, or the same one again.
+- **The toggle still works while a risk is picked:** switched off, the layer stays off until another risk is picked, or the same one after it was let go.
 
 ## .NET points worth noticing
 
