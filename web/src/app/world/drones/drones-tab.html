@@ -33,7 +33,7 @@
           <span class="swatch" [style.background]="colour(row, row.id === chosen)"></span>
           <span class="flight">{{ row.name }}</span>
           <app-risk-count [count]="row.risks.length" />
-          @if (!('line' in row)) {
+          @if (row.kind === 'portWithoutAFlight') {
             <span class="no-flight muted">no flight</span>
           }
           @if (row.risks.at(0); as first) {

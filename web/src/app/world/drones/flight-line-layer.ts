@@ -40,7 +40,7 @@ export class FlightLineLayer {
     for (const drone of drones) this.touchLines.draw(drone.id, drone.line.points);
     for (const drone of drones) if (drone !== chosen) this.drawLine(drone, chosen !== null);
     if (!chosen) return;
-    if ('line' in chosen) this.drawLine(chosen, true, true);
+    if (chosen.kind === 'flight') this.drawLine(chosen, true, true);
     else this.drawRing(chosen);
   }
 

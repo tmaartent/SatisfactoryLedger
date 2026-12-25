@@ -70,7 +70,7 @@ export function dronesOnTheMap(
   const chosenOne = computed(() => ready()?.rows.find(({ id }) => id === chosen()) ?? null);
   const placeOfTheChosenOne = computed((): L.LatLngBounds | null => {
     const row = chosenOne();
-    return row && L.latLngBounds('line' in row ? row.line.points : [row.at]);
+    return row && L.latLngBounds(row.kind === 'flight' ? row.line.points : [row.at]);
   });
   const asksToShowTheRow = signal(false);
   const shown = signal(true);
