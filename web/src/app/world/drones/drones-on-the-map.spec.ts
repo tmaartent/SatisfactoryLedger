@@ -244,6 +244,18 @@ describe('dronesOnTheMap', () => {
       expect(highlight).toHaveBeenCalledTimes(2);
     });
 
+    it('switches the flight lines on again for a picked risk', async () => {
+      const { drones, drawn } = await onAMap(withRisks);
+      drones.choice.chosen.set(ofNorth);
+      drones.shown.set(false);
+      TestBed.tick();
+
+      pick(drones.choice, 0);
+
+      expect(drones.shown()).toBe(true);
+      expect(drawn('path.flight-line')).toHaveLength(2);
+    });
+
     it('marks a chosen port without a flight with a ring in its own colour, moves to it for its risk too, and takes the ring away with the lines', async () => {
       const { drones, highlight, look, drawn } = await onAMap(withRisks);
 

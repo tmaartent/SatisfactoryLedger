@@ -1,12 +1,4 @@
-import {
-  computed,
-  effect,
-  ResourceRef,
-  Signal,
-  signal,
-  untracked,
-  WritableSignal,
-} from '@angular/core';
+import { computed, effect, ResourceRef, Signal, untracked, WritableSignal } from '@angular/core';
 import * as L from 'leaflet';
 
 import { MapRails } from '../../api/models/map-rails';
@@ -14,6 +6,7 @@ import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-resp
 import { RailsResponse } from '../../api/models/rails-response';
 import { loaded } from '../../shared/loaded';
 import { MapView } from '../map/map-view';
+import { layerToggle } from '../risks/layer-toggle';
 import { railAnalysis } from './rail-analysis';
 import { RailLayer } from './rail-layer';
 import { RailRiskChoice, railRiskChoice } from './rail-risk-choice';
@@ -50,7 +43,6 @@ export function railsOnTheMap(
     () => loaded(answer)?.holdsRails ?? ((shapes()?.tracks.length ?? 0) > 0 ? true : undefined),
   );
   const looks = computed(() => trackLooks(shapes()?.tracks ?? [], analysis.blocks()));
-  const shown = signal(true);
   const trainReport = computed((): TrainReport | undefined => {
     const rails = loaded(answer);
     return (
@@ -68,6 +60,7 @@ export function railsOnTheMap(
     trainReport,
     openTab,
   });
+  const shown = layerToggle(choice.lit);
   const signalErrors = analysis.signalErrors(choice.showUnusedDesignRisks);
 
   const draw = () =>

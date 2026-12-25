@@ -403,5 +403,13 @@ test.describe('The flight lines on the map', () => {
     await expect(arrows(page)).toHaveCount(0);
     await toggle(page).click();
     await expect(lines(page)).toHaveCount(itsFlights.length);
+
+    await toggle(page).click();
+    await expect(lines(page)).toHaveCount(0);
+    await page.locator('app-sidebar nav.rail button[aria-label="Drones"]').click();
+    await dronesTab(page).locator('button.row').first().click();
+    await risksOfTheChosenRow(page).first().click();
+    await expect(toggle(page)).toHaveAttribute('aria-pressed', 'true');
+    await expect(lines(page)).toHaveCount(itsFlights.length);
   });
 });
