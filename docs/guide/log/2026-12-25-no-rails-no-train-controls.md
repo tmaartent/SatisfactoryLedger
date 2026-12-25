@@ -9,6 +9,7 @@ The *Learning* save has no track, train station or train, and still showed the r
 - **The map** (`rails-on-the-map.ts`, `map-page.html`): the toggle and the *Rails* legend show with `holdsRails`, the two tabs with `offersTabs`.
 - **The 3D view of an area** (`rails-in-the-scene.ts`, `area-page.html`): the two tabs show with `offersTabs`.
 - **An older snapshot keeps its tabs** and *This snapshot doesn't hold the rails*: there the rails are unknown, and the tabs say to import the save again.
+- **The loading bar lies over the map** (`map-page.html`, `map-page.scss`) instead of above it. It pushed the map down 4 px while the map was loading. The two tabs now arrive when the bar goes, which makes the map measure itself again, so a risk in focus moved 2 px.
 
 ## .NET points worth noticing
 
@@ -35,3 +36,4 @@ None.
 - `rails-in-the-scene.spec.ts`: the tabs while the rails are being worked out, for an older snapshot and in a world without rails.
 - `map-page.spec.ts`: no toggle, legend or tabs in a world without rails. Its default world now has a track; it had none while claiming to hold rails.
 - `web/e2e/rails.spec.ts`: the recorded truck world, which has no rails, on the map and in 3D.
+- `web/e2e/pipe-design.spec.ts`: its two tests of a risk in focus before the map is in caught the 2 px.

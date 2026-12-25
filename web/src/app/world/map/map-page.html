@@ -13,14 +13,14 @@
   }
 </div>
 
-@if (world.isLoading()) {
-  <mat-progress-bar mode="indeterminate" />
-}
 @if (world.error(); as error) {
   <p>The map couldn't be loaded: {{ problem(error) }}</p>
 }
 
 <div class="map-frame">
+  @if (world.isLoading()) {
+    <mat-progress-bar class="map-loading" mode="indeterminate" />
+  }
   <div
     #map
     class="map"
