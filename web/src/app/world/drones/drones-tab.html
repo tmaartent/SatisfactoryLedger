@@ -39,7 +39,7 @@
           @if (row.risks.at(0); as first) {
             <span class="first-risk">{{ first.title }} · {{ first.place }}</span>
           }
-          @if ('line' in row && row.wasQueueing) {
+          @if (row.wasQueueing) {
             <span class="queueing muted">{{ row.wasQueueing }}</span>
           }
         </button>
