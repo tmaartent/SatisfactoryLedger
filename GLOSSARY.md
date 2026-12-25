@@ -168,6 +168,14 @@ What a buildable asks and makes per minute at 100%, when that's known (BR-A1, BR
 
 **Drone route**:
 A drone's round trip between its home port and the port it's paired with: the flat distance between them, and how long its latest trip took (BR-A16).
+_Avoid_: route (a **train**'s or a **vehicle**'s way over rails or roads)
+
+**Flight line**:
+The line the map draws for a drone, from its home port to the port it's paired with: an arc bowing to the right of its way, with an arrow at the paired port, so two ports flying to each other get two arcs apart (the owner 2026-12-25). Only a drone whose home port is paired is drawn; nothing is drawn in 3D, nor its **saved place**.
+_Avoid_: bearing line (a bearing is an angle)
+
+**Drone risk**:
+A **design risk** of one drone's flight between its two ports, listed per drone on the Drones tab. A risk of the port it flies to, like too many drones docking there in turn, shows on every drone flying there; a port with a drone but no pairing has no flight, so its risk is listed under the port (the owner 2026-12-25). A drone port whose output is full isn't one: that is the flow backing up. Neither is a drone too slow for its line: that is the flow's.
 
 **Trip cost**:
 The energy a drone's round trip costs: 24,000 MJ plus 6 MJ per metre there and back.
