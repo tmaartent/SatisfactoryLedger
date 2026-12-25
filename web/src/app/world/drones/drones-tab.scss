@@ -14,11 +14,38 @@ ul {
 }
 
 li {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 6px 4px;
   border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 2px 8px;
+  width: 100%;
+  padding: 6px 4px;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    background: var(--mat-sys-surface-container-high);
+  }
+
+  .muted {
+    grid-column: 2;
+  }
+}
+
+.swatch {
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 1px solid #000;
+  border-radius: 50%;
 }
 
 .flight {

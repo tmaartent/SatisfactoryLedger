@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { DronePortResponse } from '../../api/models/drone-port-response';
@@ -21,10 +22,25 @@ function rowsOf(listing: DroneListing): (string | undefined)[] {
 }
 
 function tabShowing(listing: DroneListing): HTMLElement {
+  return tabOf(listing).tab;
+}
+
+function tabOf(listing: DroneListing) {
+  const choice = {
+    listing: signal(listing),
+    chosen: signal<string | null>(null),
+    asksToShowTheRow: signal(false),
+  };
   const fixture = TestBed.createComponent(DronesTab);
-  fixture.componentRef.setInput('listing', listing);
+  fixture.componentRef.setInput('choice', choice);
   fixture.detectChanges();
-  return fixture.nativeElement;
+  const tab: HTMLElement = fixture.nativeElement;
+  const rows = () =>
+    [...tab.querySelectorAll('button')].map((row) => [
+      row.getAttribute('aria-pressed'),
+      row.querySelector<HTMLElement>('.swatch')?.style.background,
+    ]);
+  return { fixture, tab, choice, rows };
 }
 
 const answered = (drones: DronesResponse['drones']): DroneListing =>
@@ -38,6 +54,42 @@ describe('DronesTab', () => {
     ]);
 
     expect(rowsOf(listing)).toEqual(['Copper Outpost → Iron Hub', 'Iron Hub → Unnamed']);
+  });
+
+  it('chooses a drone on its row and lets it go on the same row, its swatch in the colour of its line', () => {
+    const { fixture, tab, choice, rows } = tabOf(
+      answered([
+        { id: 'c', home: copper, pairedWith: ironHub, queueing: null },
+        { id: 'i', home: ironHub, pairedWith: copper, queueing: null },
+      ]),
+    );
+    const white = ['false', 'rgb(255, 255, 255)'];
+    expect(rows()).toEqual([white, white]);
+
+    tab.querySelectorAll('button')[1].click();
+    fixture.detectChanges();
+    expect(choice.chosen()).toBe('i');
+    expect(rows()).toEqual([white, ['true', 'rgb(255, 235, 59)']]);
+
+    tab.querySelectorAll('button')[1].click();
+    fixture.detectChanges();
+    expect(choice.chosen()).toBeNull();
+    expect(rows()).toEqual([white, white]);
+  });
+
+  it('scrolls to the row of a drone chosen on the map, once', () => {
+    const { fixture, tab, choice } = tabOf(
+      answered([{ id: 'c', home: copper, pairedWith: ironHub, queueing: null }]),
+    );
+    const scrolled = vi.fn();
+    tab.querySelector('button')!.scrollIntoView = scrolled;
+
+    choice.chosen.set('c');
+    choice.asksToShowTheRow.set(true);
+    fixture.detectChanges();
+
+    expect(scrolled).toHaveBeenCalledOnce();
+    expect(choice.asksToShowTheRow()).toBe(false);
   });
 
   it('leaves out a drone whose port has no pairing: it has no flight', () => {

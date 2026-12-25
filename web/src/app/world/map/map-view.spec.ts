@@ -54,6 +54,7 @@ function aView(seen = wholeScreen) {
 }
 
 const settle = () => TestBed.tick();
+const nextFrame = () => new Promise((done) => requestAnimationFrame(done));
 
 describe("the map's view", () => {
   it('opens on everything in the world once the world is there', () => {
@@ -174,7 +175,7 @@ describe("the map's view", () => {
     expect(map.invalidateSize).toHaveBeenLastCalledWith();
   });
 
-  it('lets go of the view once the map is zoomed by hand, but not when it zooms to show it', () => {
+  it('lets go of the view once the map is zoomed by hand, but not when it zooms to show it', async () => {
     const { view, seenPart, fire, fitted } = aView();
     view.highlight({ bounds: route, margin: 48, maxZoom: 1 });
     fire('zoomstart');
@@ -182,12 +183,16 @@ describe("the map's view", () => {
 
     seenPart.set({ left: 0, top: 0, right: 500, bottom: 600 });
     settle();
+    await nextFrame();
+    await nextFrame();
     fire('moveend');
+    const shown = fitted();
     fire('zoomstart');
     seenPart.set(wholeScreen);
     settle();
 
-    expect(fitted()).toEqual([route, route]);
+    expect(shown.at(-1)).toBe(route);
+    expect(fitted()).toEqual(shown);
   });
 
   it('lets go of the view once the highlight is let go', () => {
@@ -209,6 +214,23 @@ describe("the map's view", () => {
     view.highlight({ bounds: route, margin: 48, maxZoom: 1 });
 
     expect(map._stop).toHaveBeenCalledBefore(map.fitBounds);
+  });
+
+  it('shows the view once more when Leaflet starts the zoom of an earlier fit after a later one', async () => {
+    const { view, seenPart, map, fire } = aView();
+    view.highlight({ bounds: route, margin: 48 });
+    seenPart.set({ ...wholeScreen, bottom: 300 });
+    settle();
+    fire('moveend');
+
+    fire('zoomstart');
+    await nextFrame();
+
+    expect(map.fitBounds).toHaveBeenCalledTimes(3);
+    expect(map.fitBounds.mock.lastCall?.[1].paddingBottomRight).toEqual([48, 348]);
+
+    await nextFrame();
+    expect(map.fitBounds).toHaveBeenCalledTimes(3);
   });
 
   it('shows a view asked for while a zoom is still running once that zoom ends, as the map would drop it', () => {

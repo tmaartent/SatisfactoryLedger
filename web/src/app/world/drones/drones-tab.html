@@ -1,4 +1,5 @@
-@let shown = listing();
+@let shown = choice().listing();
+@let chosen = choice().chosen();
 @if (shown.state === 'pending') {
   <mat-progress-bar mode="indeterminate" />
   <p class="muted">The drones are being worked out by the analysis service.</p>
@@ -15,10 +16,17 @@
   <ul aria-label="Drones">
     @for (drone of shown.drones; track drone.id) {
       <li>
-        <span class="flight">{{ drone.flight }}</span>
-        @if (drone.wasQueueing) {
-          <span class="muted">{{ drone.wasQueueing }}</span>
-        }
+        <button
+          type="button"
+          [attr.aria-pressed]="drone.id === chosen"
+          (click)="choice().chosen.set(drone.id === chosen ? null : drone.id)"
+        >
+          <span class="swatch" [style.background]="lineColour(drone.id === chosen)"></span>
+          <span class="flight">{{ drone.flight }}</span>
+          @if (drone.wasQueueing) {
+            <span class="muted">{{ drone.wasQueueing }}</span>
+          }
+        </button>
       </li>
     }
   </ul>

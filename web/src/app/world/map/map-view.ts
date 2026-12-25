@@ -1,4 +1,4 @@
-import { effect, Signal, untracked } from '@angular/core';
+import { DestroyRef, effect, inject, Signal, untracked } from '@angular/core';
 import * as L from 'leaflet';
 
 import { ScreenBox } from '../seen-part';
@@ -6,6 +6,7 @@ import { ScreenBox } from '../seen-part';
 export interface ViewAsked {
   bounds: L.LatLngBounds;
   margin: number;
+  topMargin?: number;
   maxZoom?: number;
 }
 
@@ -39,6 +40,8 @@ export function mapView(asks: MapViewAsks): MapView {
   let map: ViewableMap | undefined;
   let remembered: ViewAsked | null = null;
   let zoomStartedHere = false;
+  let fitsThisFrame = 0;
+  let frame = 0;
   let shownAny = false;
   let lastAsked: Record<Ask, ViewAsked | null> = { link: null, highlight: null, everything: null };
 
@@ -55,6 +58,16 @@ export function mapView(asks: MapViewAsks): MapView {
     };
   };
 
+  const correctTheZoomLeafletStartsLateForAnEarlierFit = () => {
+    fitsThisFrame += 1;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      const overtaken = fitsThisFrame > 1;
+      fitsThisFrame = 0;
+      if (overtaken) showAgain();
+    });
+  };
+
   const show = (view: ViewAsked) => {
     if (!map) return;
     const shown = map;
@@ -67,10 +80,11 @@ export function mapView(asks: MapViewAsks): MapView {
     }
     zoomStartedHere = true;
     shown.fitBounds(view.bounds, {
-      paddingTopLeft: [view.margin + covered.left, view.margin + covered.top],
+      paddingTopLeft: [view.margin + covered.left, (view.topMargin ?? view.margin) + covered.top],
       paddingBottomRight: [view.margin + covered.right, view.margin + covered.bottom],
       maxZoom: view.maxZoom,
     });
+    correctTheZoomLeafletStartsLateForAnEarlierFit();
   };
 
   function showAgain(): void {
@@ -97,6 +111,8 @@ export function mapView(asks: MapViewAsks): MapView {
     show(view);
   };
 
+  inject(DestroyRef).onDestroy(() => cancelAnimationFrame(frame));
+
   const asked = () => ({
     link: asks.link(),
     highlight: asks.highlight(),
@@ -117,7 +133,7 @@ export function mapView(asks: MapViewAsks): MapView {
       map = attached;
       map.on('dragstart', () => (remembered = null));
       map.on('zoomstart', () => {
-        if (!zoomStartedHere) remembered = null;
+        if (!zoomStartedHere && fitsThisFrame <= 1) remembered = null;
       });
       map.on('moveend', () => (zoomStartedHere = false));
       untracked(() => showWhatWasAsked(asked()));

@@ -1,10 +1,12 @@
 import { DronePortResponse } from '../../api/models/drone-port-response';
 import { DronesResponse } from '../../api/models/drones-response';
 import { QueueingResponse } from '../../api/models/queueing-response';
+import { FlightLine, flightLine } from './flight-line';
 
 export interface ListedDrone {
   readonly id: string;
   readonly flight: string;
+  readonly line: FlightLine;
   readonly wasQueueing: string | null;
 }
 
@@ -28,6 +30,7 @@ export function droneListing(
         ? {
             id,
             flight: `${portName(home)} → ${portName(pairedWith)}`,
+            line: flightLine(home.position, pairedWith.position),
             wasQueueing: queueing && wasQueueing(queueing),
           }
         : [],
