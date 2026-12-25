@@ -6,6 +6,7 @@ import { ScreenBox } from '../seen-part';
 export interface ViewAsked {
   bounds: L.LatLngBounds;
   margin: number;
+  topMargin?: number;
   maxZoom?: number;
 }
 
@@ -79,7 +80,7 @@ export function mapView(asks: MapViewAsks): MapView {
     }
     zoomStartedHere = true;
     shown.fitBounds(view.bounds, {
-      paddingTopLeft: [view.margin + covered.left, view.margin + covered.top],
+      paddingTopLeft: [view.margin + covered.left, (view.topMargin ?? view.margin) + covered.top],
       paddingBottomRight: [view.margin + covered.right, view.margin + covered.bottom],
       maxZoom: view.maxZoom,
     });

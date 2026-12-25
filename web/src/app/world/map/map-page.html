@@ -39,8 +39,19 @@
       <mat-icon>{{ selection.selecting() ? 'close' : 'highlight_alt' }}</mat-icon>
     </button>
   }
-  @if (rails.holdsRails() || vehicles.offersToggle()) {
+  @if (rails.holdsRails() || vehicles.offersToggle() || drones.offersToggle()) {
     <div class="layer-toggles">
+      @if (drones.offersToggle()) {
+        <button
+          mat-mini-fab
+          [attr.aria-pressed]="drones.shown()"
+          aria-label="Flight line layer"
+          title="Flight line layer"
+          (click)="drones.shown.set(!drones.shown())"
+        >
+          <mat-icon>flight</mat-icon>
+        </button>
+      }
       @if (vehicles.offersToggle()) {
         <button
           mat-mini-fab
@@ -292,7 +303,7 @@
 
   <ng-template appSidebarTab="drones" label="Drones" icon="flight" [order]="-0.8">
     <section class="drones">
-      <app-drones-tab [listing]="drones.listing()" />
+      <app-drones-tab [choice]="drones.choice" />
     </section>
   </ng-template>
 

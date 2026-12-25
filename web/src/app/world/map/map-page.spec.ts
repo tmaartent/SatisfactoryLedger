@@ -748,6 +748,23 @@ describe('the world map of a snapshot', () => {
     expect(names(tabs, '.drones li')).toEqual(['Copper Outpost → Iron Hub']);
   });
 
+  it('opens the Drones tab on the drone of a clicked flight line, and hides the lines on their button', async () => {
+    const { element, tabs, fixture } = await render('s1');
+
+    for (const type of ['pointerdown', 'click'])
+      element
+        .querySelector('path.flight-line-touch')
+        ?.dispatchEvent(new MouseEvent(type, { bubbles: true }));
+    await fixture.whenStable();
+    expect(names(tabs, '.drones button[aria-pressed="true"]')).toEqual([
+      'Copper Outpost → Iron Hub',
+    ]);
+
+    element.querySelector<HTMLButtonElement>('[aria-label="Flight line layer"]')?.click();
+    await fixture.whenStable();
+    expect(element.querySelectorAll('path.flight-line')).toHaveLength(0);
+  });
+
   describe('the Trains tab', () => {
     const rails = (trains: RailsResponse['trains'], holdsRails = true): RailsResponse => ({
       holdsRails,
