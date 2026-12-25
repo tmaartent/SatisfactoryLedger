@@ -7,6 +7,8 @@ const riskColours: Record<DroneRiskKind, string> = {
   portWithoutPower: '#18ffff',
   droneWithoutPairing: '#ce93d8',
   pairingWithoutDrone: '#448aff',
+  noFuelAtEitherPort: '#ff9800',
+  nothingToCarry: '#ffca28',
 };
 
 export function droneColour(

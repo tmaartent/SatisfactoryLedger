@@ -40,6 +40,8 @@ export type DroneListing =
 
 const orderTitles: Record<DroneRiskOrder, string> = {
   stopsTheDrone: 'Stops the drone',
+  stopsItLater: 'Stops it later',
+  delaysOrWastes: 'Delays or wastes',
 };
 
 export function droneListing(

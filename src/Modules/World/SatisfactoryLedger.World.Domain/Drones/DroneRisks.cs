@@ -28,5 +28,29 @@ public static class DroneRisks
         {
             yield return new DroneRisk(DroneRiskKind.PairingWithoutDrone, port.Id, [], UnderThePort: true);
         }
+
+        foreach (DroneRiskKind kind in KindsOfItsFlight(layout, port))
+        {
+            yield return new DroneRisk(kind, port.Id, [.. layout.DronesFlyingFrom(port.Id).Select(drone => drone.Id)], UnderThePort: false);
+        }
+    }
+
+    private static IEnumerable<DroneRiskKind> KindsOfItsFlight(DroneLayout layout, DronePort home)
+    {
+        if (home.Route is not { } route || layout.DronesFlyingFrom(home.Id).Count == 0)
+        {
+            yield break;
+        }
+
+        DronePort paired = layout.PortOf(route.Paired);
+        if (!home.CanRefuel && !paired.CanRefuel)
+        {
+            yield return DroneRiskKind.NoFuelAtEitherPort;
+        }
+
+        if (!home.HasCargoToSend && !paired.HasCargoToSend)
+        {
+            yield return DroneRiskKind.NothingToCarry;
+        }
     }
 }

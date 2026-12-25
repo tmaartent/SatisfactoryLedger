@@ -45,7 +45,7 @@ Decided with the owner in the architecture review of 2026-12-24, card 4. The flo
 
 ## Amendment (2026-12-25, #477): a fifth kind, the drones
 The drones follow the rails and the vehicles:
-- **A fifth job and kind, `drones`:** World serves a **drones document** (`DronesDocument`, the snapshot's ports and drones) under `/internal/world/…`; the job reaches the rules through `World.Results` and stores a `DronesResult` in `snapshot_results`, with its own version and the same startup re-queue. `SnapshotImported` now starts five independent jobs, and the drones wait for none of the others.
+- **A fifth job and kind, `drones`:** World serves a **drones document** (`DronesDocument`, the snapshot's ports and drones, with for each port whether it can refuel and has cargo to send, which World works out from the lines into it) under `/internal/world/…`; the job reaches the rules through `World.Results` and stores a `DronesResult` in `snapshot_results`, with its own version and the same startup re-queue. `SnapshotImported` now starts five independent jobs, and the drones wait for none of the others.
 - **The endpoint reads only the stored row:** `GET …/snapshots/{id}/drones` answers 202 while pending and a problem when failed. It holds the drones with both ends of their flight, the ports, and where a drone was queueing and for how long. Since #479 it also holds the drone risks (BR-A31), one list that the drones and ports point into.
 - **A snapshot from before version 22** has no drones part: its result says the drones weren't read, and the page asks to import the save again.
 - **What a drone port burns stays in the flow network** (BR-A16), worked out on request by the same `DroneLayout` the job uses, so the flow analysis doesn't wait for the drones either.

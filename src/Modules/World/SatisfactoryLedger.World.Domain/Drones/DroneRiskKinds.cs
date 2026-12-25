@@ -32,6 +32,18 @@ public static class DroneRiskKinds
             TheOwnersRule,
             DroneRiskOrder.StopsTheDrone,
             WhichDroneRisks),
+        DroneRiskKind.NoFuelAtEitherPort => new(
+            "No fuel at either port",
+            "Neither of the two ports has fuel in its slot or on a belt into its fuel input, so the drone stays home once the energy it has left is used up. Bring fuel to one of them.",
+            TheOwnersRule,
+            DroneRiskOrder.StopsItLater,
+            WhichDroneRisks),
+        DroneRiskKind.NothingToCarry => new(
+            "Nothing to carry",
+            "Neither of the two ports has anything to send, in its inventory or on a belt into its cargo input, so the drone burns fuel for nothing. Bring cargo to one of them.",
+            TheOwnersRule,
+            DroneRiskOrder.DelaysOrWastes,
+            WhichDroneRisks),
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A drone risk kind without its row."),
     };
 }
