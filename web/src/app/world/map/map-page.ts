@@ -14,12 +14,14 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { Router, RouterLink } from '@angular/router';
+import { NavigationSkipped, Router, RouterLink } from '@angular/router';
 import * as L from 'leaflet';
+import { filter } from 'rxjs';
 
 import { Api } from '../../api/api';
 
@@ -171,6 +173,7 @@ export class MapPage {
     highlight: () => this.highlightedView(),
     everything: () => this.everythingInTheWorld(),
     seen: seenPart(() => this.container().nativeElement),
+    uncover: () => this.sidebar.lowerTheSheet(),
     size: () => {
       const { clientWidth: width, clientHeight: height } = this.container().nativeElement;
       return { width, height };
@@ -344,7 +347,11 @@ export class MapPage {
         ? before.value
         : place,
   });
+  private readonly linkClickedAgain = toSignal(
+    this.router.events.pipe(filter((event) => event instanceof NavigationSkipped)),
+  );
   private readonly linkedBuildable = computed((): ViewAsked | null => {
+    this.linkClickedAgain();
     const point = this.linkedPoint();
     return point ? { bounds: L.latLngBounds([point, point]), margin: 0, maxZoom: 1 } : null;
   });

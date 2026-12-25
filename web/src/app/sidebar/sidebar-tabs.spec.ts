@@ -45,6 +45,17 @@ describe('the tabs of the sidebar', () => {
     ).toEqual(['info', 'factories', 'explanation']);
   });
 
+  it('lowers a sheet at full height to half, with its tab still open', () => {
+    tabs().add(tab('info'));
+    tabs().show('info');
+    tabs().sheet.set('full');
+
+    tabs().lowerTheSheet();
+
+    expect(tabs().sheet()).toBe('half');
+    expect(tabs().collapsed()).toBe(false);
+  });
+
   it('shows a tab asked for, and opens the sidebar for it when it was collapsed', () => {
     tabs().add(tab('info'));
     tabs().add(tab('explanation', 9));

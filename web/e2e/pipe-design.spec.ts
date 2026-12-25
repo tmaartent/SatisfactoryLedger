@@ -57,19 +57,23 @@ async function placeOnTheMap(page: Page, marker: Locator): Promise<{ x: number; 
 
 const LeafletInertiaWindow = 100;
 
-async function panBack(page: Page, marker: Locator, was: { x: number; y: number }): Promise<void> {
+async function panUntilAt(
+  page: Page,
+  marker: Locator,
+  there: { x: number; y: number },
+): Promise<void> {
   await expect(async () => {
     const now = (await marker.boundingBox())!;
-    if (Math.hypot(now.x - was.x, now.y - was.y) < 2) return;
+    if (Math.hypot(now.x - there.x, now.y - there.y) < 2) return;
     const map = (await page.locator('.map').boundingBox())!;
     const [x, y] = [map.x + map.width / 4, map.y + map.height / 4];
     await page.mouse.move(x, y);
     await page.mouse.down();
-    await page.mouse.move(x + was.x - now.x, y + was.y - now.y, { steps: 8 });
+    await page.mouse.move(x + there.x - now.x, y + there.y - now.y, { steps: 8 });
     await page.waitForTimeout(LeafletInertiaWindow);
     await page.mouse.up();
-    const back = (await marker.boundingBox())!;
-    expect(Math.hypot(back.x - was.x, back.y - was.y)).toBeLessThan(2);
+    const moved = (await marker.boundingBox())!;
+    expect(Math.hypot(moved.x - there.x, moved.y - there.y)).toBeLessThan(2);
   }).toPass();
 }
 
@@ -193,6 +197,36 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
     await evidence(page, 'risk-focus', page.locator('.map'), chosen);
   });
 
+  test('brings the map back to a risk tapped again after the map was moved, and lowers a sheet at full height to show it', async ({
+    page,
+  }) => {
+    await openPipeDesign(page, pages.pipes);
+    const pump = kind(page, 'A pump without power');
+    const marker = markers(page, 'A pump without power');
+    await pump.locator('summary strong').click();
+    await pump.locator('li a').click();
+    await expect(page.locator('.leaflet-tooltip')).toContainText('Pipeline Pump Mk.1');
+    await mapStoppedMoving(page);
+    const focused = await placeOnTheMap(page, marker);
+
+    const before = (await marker.boundingBox())!;
+    await panUntilAt(page, marker, { x: before.x + 60, y: before.y + 40 });
+    expect(await placeOnTheMap(page, marker)).not.toEqual(focused);
+    if (phone(page)) {
+      await tab(page).getByRole('button', { name: 'Full height' }).click();
+      await expect(tab(page).getByRole('button', { name: 'Half height' })).toBeVisible();
+    }
+    await pump.locator('li a').click();
+
+    if (phone(page))
+      await expect(tab(page).getByRole('button', { name: 'Full height' })).toBeVisible();
+    await mapStoppedMoving(page);
+    const again = await placeOnTheMap(page, marker);
+    expect(Math.abs(again.x - focused.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(again.y - focused.y)).toBeLessThanOrEqual(1);
+    await evidence(page, 'risk-tapped-again', page.locator('.map'));
+  });
+
   test('greys out the kinds with no risks, and below them those not checked, with the reason', async ({
     page,
   }) => {
@@ -289,7 +323,7 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
 
     await page.locator('.leaflet-popup-close-button').click();
     await expect(page.locator('.leaflet-popup')).toHaveCount(0);
-    await panBack(page, pump, one);
+    await panUntilAt(page, pump, one);
     await pipe.click();
     await evidence(
       page,
