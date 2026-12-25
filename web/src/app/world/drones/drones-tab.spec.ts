@@ -2,8 +2,10 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { DronePortResponse } from '../../api/models/drone-port-response';
+import { DroneResponse } from '../../api/models/drone-response';
+import { DroneRiskKind } from '../../api/models/drone-risk-kind';
 import { DronesResponse } from '../../api/models/drones-response';
-import { DroneListing, droneListing } from './drone-listing';
+import { DroneListing, droneListing, ListedDroneRisk } from './drone-listing';
 import { DronesTab } from './drones-tab';
 
 const port = (id: string, name: string): DronePortResponse => ({
@@ -18,7 +20,9 @@ const nameless = port('nameless', '');
 
 function rowsOf(listing: DroneListing): (string | undefined)[] {
   const list = tabShowing(listing).querySelector('ul[aria-label="Drones"]');
-  return [...(list?.children ?? [])].map((row) => row.textContent?.trim());
+  return [...(list?.children ?? [])].map((row) =>
+    row.querySelector('.flight')?.textContent?.trim(),
+  );
 }
 
 function tabShowing(listing: DroneListing): HTMLElement {
@@ -29,39 +33,69 @@ function tabOf(listing: DroneListing) {
   const choice = {
     listing: signal(listing),
     chosen: signal<string | null>(null),
+    pickedRisk: signal<ListedDroneRisk | null>(null),
     asksToShowTheRow: signal(false),
   };
   const fixture = TestBed.createComponent(DronesTab);
   fixture.componentRef.setInput('choice', choice);
   fixture.detectChanges();
   const tab: HTMLElement = fixture.nativeElement;
+  const press = (button: string, index = 0) => {
+    tab.querySelectorAll<HTMLButtonElement>(button)[index].click();
+    fixture.detectChanges();
+  };
   const rows = () =>
     [...tab.querySelectorAll('button')].map((row) => [
       row.getAttribute('aria-pressed'),
       row.querySelector<HTMLElement>('.swatch')?.style.background,
     ]);
-  return { fixture, tab, choice, rows };
+  return { fixture, tab, choice, rows, press };
 }
 
-const answered = (drones: DronesResponse['drones']): DroneListing =>
-  droneListing({ holdsDrones: true, drones, ports: [ironHub, copper, nameless] }, null);
+const titled = (kind: DroneRiskKind, title: string): DronesResponse['riskKinds'][number] => ({
+  kind,
+  title,
+  summary: `What a ${title.toLowerCase()} means.`,
+  source: 'the owner',
+  sourceUrl: 'https://example.org',
+  order: 'stopsTheDrone',
+  count: 1,
+  notCheckedBecause: null,
+});
+
+const everyKind = [
+  titled('portWithoutPower', 'Port without power'),
+  titled('droneWithoutPairing', 'Drone without a pairing'),
+  titled('pairingWithoutDrone', 'Pairing without a drone'),
+];
+
+const flying = (
+  id: string,
+  home: DronePortResponse,
+  pairedWith: DronePortResponse | null,
+  riskIndexes: number[] = [],
+): DroneResponse => ({ id, home, pairedWith, queueing: null, riskIndexes });
+
+const answered = (
+  drones: DroneResponse[],
+  risks: DronesResponse['risks'] = [],
+  ports: DronesResponse['ports'] = [],
+): DroneListing =>
+  droneListing(
+    { holdsDrones: true, drones, ports, risks, riskKinds: everyKind, risksNotCheckedBecause: null },
+    null,
+  );
 
 describe('DronesTab', () => {
   it('lists a row per drone, from its home port to the port it flies to, in the order of the answer', () => {
-    const listing = answered([
-      { id: 'c', home: copper, pairedWith: ironHub, queueing: null },
-      { id: 'i', home: ironHub, pairedWith: nameless, queueing: null },
-    ]);
+    const listing = answered([flying('c', copper, ironHub), flying('i', ironHub, nameless)]);
 
     expect(rowsOf(listing)).toEqual(['Copper Outpost → Iron Hub', 'Iron Hub → Unnamed']);
   });
 
   it('chooses a drone on its row and lets it go on the same row, its swatch in the colour of its line', () => {
     const { fixture, tab, choice, rows } = tabOf(
-      answered([
-        { id: 'c', home: copper, pairedWith: ironHub, queueing: null },
-        { id: 'i', home: ironHub, pairedWith: copper, queueing: null },
-      ]),
+      answered([flying('c', copper, ironHub), flying('i', ironHub, copper)]),
     );
     const white = ['false', 'rgb(255, 255, 255)'];
     expect(rows()).toEqual([white, white]);
@@ -78,9 +112,7 @@ describe('DronesTab', () => {
   });
 
   it('scrolls to the row of a drone chosen on the map, once', () => {
-    const { fixture, tab, choice } = tabOf(
-      answered([{ id: 'c', home: copper, pairedWith: ironHub, queueing: null }]),
-    );
+    const { fixture, tab, choice } = tabOf(answered([flying('c', copper, ironHub)]));
     const scrolled = vi.fn();
     tab.querySelector('button')!.scrollIntoView = scrolled;
 
@@ -93,10 +125,7 @@ describe('DronesTab', () => {
   });
 
   it('leaves out a drone whose port has no pairing: it has no flight', () => {
-    const listing = answered([
-      { id: 'c', home: copper, pairedWith: ironHub, queueing: null },
-      { id: 'i', home: ironHub, pairedWith: null, queueing: null },
-    ]);
+    const listing = answered([flying('c', copper, ironHub), flying('i', ironHub, null)]);
 
     expect(rowsOf(listing)).toEqual(['Copper Outpost → Iron Hub']);
   });
@@ -107,18 +136,14 @@ describe('DronesTab', () => {
     [12.2, 'Was queueing at Iron Hub for 12 s'],
   ])('says of a drone that was queueing for %d s where and how long, muted', (seconds, fact) => {
     const tab = tabShowing(
-      answered([
-        { id: 'c', home: copper, pairedWith: ironHub, queueing: { port: ironHub, seconds } },
-      ]),
+      answered([{ ...flying('c', copper, ironHub), queueing: { port: ironHub, seconds } }]),
     );
 
     expect(tab.querySelector('li .muted')?.textContent?.trim()).toBe(fact);
   });
 
   it('says so when no drone flies between two ports', () => {
-    const tab = tabShowing(
-      answered([{ id: 'i', home: ironHub, pairedWith: null, queueing: null }]),
-    );
+    const tab = tabShowing(answered([flying('i', ironHub, null)]));
 
     expect(tab.textContent?.trim()).toBe('No drone flies between two ports in this snapshot.');
   });
@@ -138,9 +163,126 @@ describe('DronesTab', () => {
     );
   });
 
-  it('asks to import the save again for a snapshot from before drones were read', () => {
-    const tab = tabShowing(droneListing({ holdsDrones: false, drones: [], ports: [] }, null));
+  it('asks to import the save again for a snapshot from before drones were read, whose risks are not checked', () => {
+    const notRead = droneListing(
+      {
+        holdsDrones: false,
+        drones: [],
+        ports: [],
+        risks: [],
+        riskKinds: everyKind,
+        risksNotCheckedBecause: "The snapshot doesn't hold its drones",
+      },
+      null,
+    );
+    const tab = tabShowing(notRead);
 
     expect(tab.textContent).toContain('Import the save again');
+    expect(tab.textContent).toContain(
+      "Drone risks not checked: The snapshot doesn't hold its drones",
+    );
+  });
+
+  describe('BR-A31: the drone risks', () => {
+    const powerAt = (port: DronePortResponse) => ({ kind: 'portWithoutPower' as const, port });
+    const unpaired = (port: DronePortResponse) => ({ kind: 'droneWithoutPairing' as const, port });
+    const aluminium = port('aluminium', 'Aluminium Works');
+
+    it('puts the rows with a risk first, by first risk, then the port it is about, then the home port, a nameless one last, and the others after them by name', () => {
+      const listing = answered(
+        [
+          flying('a', aluminium, copper),
+          flying('c', copper, ironHub, [1]),
+          flying('i', ironHub, copper, [1]),
+          flying('u', nameless, copper, [0, 1]),
+          flying('n', nameless, ironHub, [1]),
+        ],
+        [powerAt(copper), powerAt(ironHub), unpaired(aluminium)],
+        [
+          { port: aluminium, riskIndexes: [2] },
+          { port: ironHub, riskIndexes: [] },
+        ],
+      );
+
+      expect(rowsOf(listing)).toEqual([
+        'Unnamed → Copper Outpost',
+        'Copper Outpost → Iron Hub',
+        'Iron Hub → Copper Outpost',
+        'Unnamed → Iron Hub',
+        'Aluminium Works',
+        'Aluminium Works → Copper Outpost',
+      ]);
+    });
+
+    it('says of each row its number of risks, its first risk with the port it is about, and of a port that it has no flight', () => {
+      const { tab } = tabOf(
+        answered(
+          [flying('c', copper, ironHub, [0]), flying('i', ironHub, copper, [])],
+          [powerAt(ironHub), powerAt(nameless), unpaired(nameless)],
+          [{ port: nameless, riskIndexes: [1, 2] }],
+        ),
+      );
+
+      const said = [...tab.querySelectorAll('li')].map((row) =>
+        ['.flight', '.risk-count', '.first-risk', '.no-flight'].map((part) =>
+          row.querySelector(part)?.textContent?.trim(),
+        ),
+      );
+      expect(said).toEqual([
+        ['Copper Outpost → Iron Hub', '1', 'Port without power · Iron Hub', undefined],
+        ['Unnamed', '2', 'Port without power · Unnamed', 'no flight'],
+        ['Iron Hub → Copper Outpost', '0', undefined, undefined],
+      ]);
+      expect(tab.querySelector('.risk-count')?.getAttribute('aria-label')).toBe('1 risk');
+    });
+
+    it.each([
+      ['portWithoutPower' as const, 'rgb(24, 255, 255)'],
+      ['droneWithoutPairing' as const, 'rgb(206, 147, 216)'],
+      ['pairingWithoutDrone' as const, 'rgb(68, 138, 255)'],
+    ])(
+      'gives the swatch the colour of the first risk, %s, and keeps it when chosen',
+      (kind, colour) => {
+        const { rows, press } = tabOf(
+          answered([], [{ kind, port: copper }], [{ port: copper, riskIndexes: [0] }]),
+        );
+        expect(rows()).toEqual([['false', colour]]);
+
+        press('.row');
+
+        expect(rows()[0]).toEqual(['true', colour]);
+      },
+    );
+
+    it('lists all risks of the chosen row, tells of a chosen one what it means, without See in 3D, and lets go of it on Clear or the same risk', () => {
+      const { tab, choice, press } = tabOf(
+        answered([flying('c', copper, ironHub, [0, 1])], [powerAt(copper), powerAt(ironHub)], []),
+      );
+      expect(tab.querySelector('.risks')).toBeNull();
+
+      press('.row');
+      const risks = [...tab.querySelectorAll('.risks button')].map((risk) =>
+        risk.textContent?.trim(),
+      );
+      expect(risks).toEqual([
+        'Port without power · Copper Outpost',
+        'Port without power · Iron Hub',
+      ]);
+
+      press('.risks button', 1);
+      const chosenRisk = tab.querySelector('section[aria-label="Chosen drone risk"]');
+      expect(chosenRisk?.textContent).toContain('Stops the drone');
+      expect(chosenRisk?.textContent).toContain('What a port without power means.');
+      expect(chosenRisk?.querySelector('strong')?.textContent).toBe('Iron Hub');
+      expect(tab.querySelector('a')).toBeNull();
+      expect(tab.querySelectorAll('.risks button[aria-pressed="true"]')).toHaveLength(1);
+
+      press('.risks button', 1);
+      expect(choice.pickedRisk()).toBeNull();
+
+      press('.risks button', 0);
+      press('section[aria-label="Chosen drone risk"] button');
+      expect(choice.pickedRisk()).toBeNull();
+    });
   });
 });

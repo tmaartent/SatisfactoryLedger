@@ -15779,7 +15779,41 @@
       "body": {
         "holdsDrones": true,
         "drones": [],
-        "ports": []
+        "ports": [],
+        "risks": [],
+        "riskKinds": [
+          {
+            "kind": "portWithoutPower",
+            "title": "Port without power",
+            "summary": "No power line runs to this drone port, so it docks no drone: not its own, and none that flies there. Connect it to the power grid.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "stopsTheDrone",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "droneWithoutPairing",
+            "title": "Drone without a pairing",
+            "summary": "A drone has its home at this port, but the port isn't paired with another one, so the drone has nowhere to fly to. Pair the port.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "stopsTheDrone",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "pairingWithoutDrone",
+            "title": "Pairing without a drone",
+            "summary": "This port is paired with another one, but it has no drone and no other port's drone flies to it, so nothing is carried. Give it a drone.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "stopsTheDrone",
+            "count": 0,
+            "notCheckedBecause": null
+          }
+        ],
+        "risksNotCheckedBecause": null
       }
     },
     "GET /api/v1/world/snapshots/01a2a49e-c4fe-7033-9469-3ea1c4da2d4c/factories": {
@@ -42303,15 +42337,52 @@
         "drones": [],
         "ports": [
           {
-            "id": "Persistent_Level:PersistentLevel.Build_DroneStation_C_2147399058",
-            "name": "Arlanda",
-            "position": {
-              "x": 2495,
-              "y": -1899,
-              "z": 41
-            }
+            "port": {
+              "id": "Persistent_Level:PersistentLevel.Build_DroneStation_C_2147399058",
+              "name": "Arlanda",
+              "position": {
+                "x": 2495,
+                "y": -1899,
+                "z": 41
+              }
+            },
+            "riskIndexes": []
           }
-        ]
+        ],
+        "risks": [],
+        "riskKinds": [
+          {
+            "kind": "portWithoutPower",
+            "title": "Port without power",
+            "summary": "No power line runs to this drone port, so it docks no drone: not its own, and none that flies there. Connect it to the power grid.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "stopsTheDrone",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "droneWithoutPairing",
+            "title": "Drone without a pairing",
+            "summary": "A drone has its home at this port, but the port isn't paired with another one, so the drone has nowhere to fly to. Pair the port.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "stopsTheDrone",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "pairingWithoutDrone",
+            "title": "Pairing without a drone",
+            "summary": "This port is paired with another one, but it has no drone and no other port's drone flies to it, so nothing is carried. Give it a drone.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "stopsTheDrone",
+            "count": 0,
+            "notCheckedBecause": null
+          }
+        ],
+        "risksNotCheckedBecause": null
       }
     },
     "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df/factories": {
@@ -56279,7 +56350,41 @@
       "body": {
         "holdsDrones": true,
         "drones": [],
-        "ports": []
+        "ports": [],
+        "risks": [],
+        "riskKinds": [
+          {
+            "kind": "portWithoutPower",
+            "title": "Port without power",
+            "summary": "No power line runs to this drone port, so it docks no drone: not its own, and none that flies there. Connect it to the power grid.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "stopsTheDrone",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "droneWithoutPairing",
+            "title": "Drone without a pairing",
+            "summary": "A drone has its home at this port, but the port isn't paired with another one, so the drone has nowhere to fly to. Pair the port.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "stopsTheDrone",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "pairingWithoutDrone",
+            "title": "Pairing without a drone",
+            "summary": "This port is paired with another one, but it has no drone and no other port's drone flies to it, so nothing is carried. Give it a drone.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "stopsTheDrone",
+            "count": 0,
+            "notCheckedBecause": null
+          }
+        ],
+        "risksNotCheckedBecause": null
       }
     },
     "GET /api/v1/world/snapshots/01a2a49e-cbf5-7cbf-af82-7d121ac4ea66/factories": {
@@ -117544,7 +117649,41 @@
       "body": {
         "holdsDrones": true,
         "drones": [],
-        "ports": []
+        "ports": [],
+        "risks": [],
+        "riskKinds": [
+          {
+            "kind": "portWithoutPower",
+            "title": "Port without power",
+            "summary": "No power line runs to this drone port, so it docks no drone: not its own, and none that flies there. Connect it to the power grid.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "stopsTheDrone",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "droneWithoutPairing",
+            "title": "Drone without a pairing",
+            "summary": "A drone has its home at this port, but the port isn't paired with another one, so the drone has nowhere to fly to. Pair the port.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "stopsTheDrone",
+            "count": 0,
+            "notCheckedBecause": null
+          },
+          {
+            "kind": "pairingWithoutDrone",
+            "title": "Pairing without a drone",
+            "summary": "This port is paired with another one, but it has no drone and no other port's drone flies to it, so nothing is carried. Give it a drone.",
+            "source": "The drone risks settled for the ledger, checked against a real save",
+            "sourceUrl": "https://github.com/tmaartent/SatisfactoryLedger/issues/467",
+            "order": "stopsTheDrone",
+            "count": 0,
+            "notCheckedBecause": null
+          }
+        ],
+        "risksNotCheckedBecause": null
       }
     },
     "GET /api/v1/world/snapshots/01a2a49e-cf2a-755f-9834-505d91bddbd3/factories": {

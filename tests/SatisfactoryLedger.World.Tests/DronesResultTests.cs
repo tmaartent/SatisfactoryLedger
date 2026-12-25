@@ -17,15 +17,15 @@ public class DronesResultTests
 {
     private const string HandBuiltDronesFixture = "Fixtures/HandBuiltDrones.json";
 
-    private static DronePortDocument Port(string id, string name, PositionDocument place, string? pairedWith = null) =>
-        new(id, TestDrones.PortClass, name, place, 0, true, [], null, null, new Dictionary<string, decimal>(), pairedWith is null ? null : new DroneRouteDocument(pairedWith, 1_000, null));
+    private static DronePortDocument Port(string id, string name, PositionDocument place, string? pairedWith = null, bool power = true) =>
+        new(id, TestDrones.PortClass, name, place, 0, power, [], null, null, new Dictionary<string, decimal>(), pairedWith is null ? null : new DroneRouteDocument(pairedWith, 1_000, null));
 
     private static DroneDocument Drone(string id, string home, QueueingDocument? queueing = null) =>
         new(id, home, null, new Dictionary<string, decimal>(), queueing);
 
     private static readonly DroneLayoutDocument HandBuilt = new(
         [
-            Port("iron", "Iron Hub", new PositionDocument(10_000, 20_000, 300)),
+            Port("iron", "Iron Hub", new PositionDocument(10_000, 20_000, 300), power: false),
             Port("copper", "Copper Outpost", new PositionDocument(-50_000, 1_234.567, 0), pairedWith: "iron"),
             Port("nameless", "", new PositionDocument(0, 90_000, 0), pairedWith: "iron"),
             Port("spare", "Spare", new PositionDocument(0, 0, 0), pairedWith: "copper"),
@@ -65,7 +65,40 @@ public class DronesResultTests
     [Fact]
     public void Every_port_is_answered_one_without_a_drone_too()
     {
-        Assert.Equal(["iron", "copper", "nameless", "spare"], Compute(HandBuilt).Ports.Select(port => port.Id));
+        Assert.Equal(["copper", "iron", "spare", "nameless"], Compute(HandBuilt).Ports.Select(entry => entry.Port.Id));
+    }
+
+    [Fact]
+    [Trait("Rule", "BR-A31")]
+    public void A_drone_points_at_the_risks_it_shows_and_a_port_at_those_without_a_flight()
+    {
+        DronesResult result = Compute(HandBuilt);
+
+        Assert.Equal(
+            [(DroneRiskKind.PortWithoutPower, "iron"), (DroneRiskKind.DroneWithoutPairing, "iron"), (DroneRiskKind.PairingWithoutDrone, "spare")],
+            result.DroneRisks.Risks.Select(risk => (risk.Kind, risk.Port.Id)));
+        Assert.Equal(
+            [("copper's drone", "0"), ("iron's drone", ""), ("nameless's drone", "0")],
+            result.Drones.Select(drone => (drone.Id, string.Join(",", drone.RiskIndexes))));
+        Assert.Equal(
+            [("copper", ""), ("iron", "0,1"), ("spare", "2"), ("nameless", "")],
+            result.Ports.Select(entry => (entry.Port.Id, string.Join(",", entry.RiskIndexes))));
+    }
+
+    [Fact]
+    [Trait("Rule", "BR-A31")]
+    public void The_drone_risks_of_a_snapshot_from_before_drones_were_read_are_not_checked_and_say_why()
+    {
+        Assert.Contains("import the save again", Compute(null).DroneRisks.NotCheckedBecause, StringComparison.Ordinal);
+        Assert.Null(Compute(new DroneLayoutDocument([], [])).DroneRisks.NotCheckedBecause);
+    }
+
+    [Theory]
+    [InlineData(typeof(Domain.Drones.DroneRiskKind), typeof(DroneRiskKind))]
+    [InlineData(typeof(Domain.Drones.DroneRiskOrder), typeof(DroneRiskOrder))]
+    public void Every_kind_and_order_of_the_drone_risks_is_in_the_stored_result_by_the_same_name(Type domain, Type wire)
+    {
+        Assert.Equal(Enum.GetNames(domain), Enum.GetNames(wire));
     }
 
     [Fact]
