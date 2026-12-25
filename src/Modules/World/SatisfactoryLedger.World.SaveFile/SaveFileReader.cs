@@ -117,7 +117,7 @@ public static class SaveFileReader
                     Contents = GameClasses.LogisticsKindOf(className) is LogisticsKind.Pipe or LogisticsKind.PipeJunction
                         ? FluidStockOf(actor, byPath, fluidOfNetwork)
                         : onConveyors.GetValueOrDefault(actor.ObjectReference.PathName) ?? InventoryOf(actor, "mBufferInventory", byPath),
-                    PumpsInto = GameClasses.IsPump(className) || GameClasses.IsValve(className) ? PumpOutletOf(ports) : null,
+                    PumpsInto = GameClasses.IsPump(className) || GameClasses.IsValve(className) ? JoinedTo($"{actor.ObjectReference.PathName}.{GameClasses.PumpOutletPort}", byPath) : null,
                     HasPowerConnection = GameClasses.IsPump(className) ? HasPowerLine(actor, byPath) : null,
                     FlowLimit = GameClasses.IsValve(className) && Float(actor, "mUserFlowLimit") is float limit and >= 0 ? (decimal)limit : null,
                     Stock = GameClasses.LogisticsKindOf(className) == LogisticsKind.FluidBuffer
@@ -482,11 +482,6 @@ public static class SaveFileReader
 
         return fluids;
     }
-
-    private static BuildableId? PumpOutletOf(List<(string Path, string Port, string? LinkedTo)> ports) =>
-        ports.FirstOrDefault(port => port.Port == GameClasses.PumpOutletPort).LinkedTo is { } linked
-            ? BuildableId.Of(linked[..linked.LastIndexOf('.')])
-            : null;
 
     private static Dictionary<string, decimal> FluidStockOf(ActorObject actor, Dictionary<string, ComponentObject> byPath, Dictionary<int, string> fluidOfNetwork)
     {
