@@ -63,7 +63,7 @@ public sealed class DroneLayout
                 .Where(visitor => visitor.MetresPerSecond is not null)
                 .Select(visitor => DockUse.DockedSecondsPerMinuteOf(visitor.Flight.Route, visitor.MetresPerSecond!.Value))
                 .Aggregate(Rate.Zero, (sum, docked) => sum + docked),
-            [.. flying.Where(visitor => visitor.MetresPerSecond is null).Select(visitor => new DroneWithoutASpeed(PortOf(visitor.Flight.Home), visitor.Fuel))]);
+            [.. flying.Where(visitor => visitor.MetresPerSecond is null).Select(visitor => new DroneSpeedNotKnown(PortOf(visitor.Flight.Home), visitor.Fuel))]);
     }
 
     public IReadOnlyDictionary<BuildableId, FuelBurn> FuelBurns(DroneTripCost cost, Func<ItemId, decimal?> energyOf)

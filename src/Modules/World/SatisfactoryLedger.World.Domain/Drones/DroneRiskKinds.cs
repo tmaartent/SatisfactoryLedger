@@ -14,7 +14,7 @@ public static class DroneRiskKinds
 
     public static RiskKindRanking<DroneRiskKind, DroneRiskOrder> Ranking { get; } = new(Of);
 
-    public static string? NotCheckedWithoutASpeedAt(IReadOnlyCollection<(DronePort Port, IReadOnlyList<DroneWithoutASpeed> Drones)> ports)
+    public static string? NotCheckedWithoutASpeedAt(IReadOnlyCollection<(DronePort Port, IReadOnlyList<DroneSpeedNotKnown> Drones)> ports)
     {
         ArgumentNullException.ThrowIfNull(ports);
         string[] lines =
@@ -66,7 +66,7 @@ public static class DroneRiskKinds
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A drone risk kind without its row."),
     };
 
-    private static string WhyItHasNoSpeed(DroneWithoutASpeed drone) => drone.Fuel is null
+    private static string WhyItHasNoSpeed(DroneSpeedNotKnown drone) => drone.Fuel is null
         ? $"no fuel is known for the drone from {NameOf(drone.Home)}"
         : $"no speed is known for the fuel of the drone from {NameOf(drone.Home)}";
 

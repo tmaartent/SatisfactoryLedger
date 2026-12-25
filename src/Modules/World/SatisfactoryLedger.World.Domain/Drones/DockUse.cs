@@ -2,7 +2,7 @@ using SatisfactoryLedger.SharedKernel;
 
 namespace SatisfactoryLedger.World.Domain.Drones;
 
-public sealed record DockUse(int Drones, Rate DockedSecondsPerMinute, IReadOnlyList<DroneWithoutASpeed> WithoutASpeed)
+public sealed record DockUse(int Drones, Rate DockedSecondsPerMinute, IReadOnlyList<DroneSpeedNotKnown> WithoutASpeed)
 {
     private const decimal DockedSecondsPerVisit = 51;
     private const decimal RoundTripSecondsBesidesCruising = 102;
