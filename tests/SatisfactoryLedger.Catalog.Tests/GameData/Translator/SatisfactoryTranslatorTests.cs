@@ -478,10 +478,33 @@ public class SatisfactoryTranslatorTests
 
         DronePort port = Assert.Single(SatisfactoryTranslator.TranslateToDronePorts(resources));
 
-        Assert.Contains(new DroneFuel(ItemId.Of("Desc_PackagedRocketFuel_C"), 7_200), port.Fuels);
-        Assert.Contains(new DroneFuel(ItemId.Of("Desc_Battery_C"), 6_000), port.Fuels);
-        Assert.Contains(new DroneFuel(ItemId.Of("Desc_NuclearFuelRod_C"), 750_000), port.Fuels);
+        Assert.Contains(new DroneFuel(ItemId.Of("Desc_PackagedRocketFuel_C"), 7_200, 75), port.Fuels);
+        Assert.Contains(new DroneFuel(ItemId.Of("Desc_Battery_C"), 6_000, 75), port.Fuels);
+        Assert.Contains(new DroneFuel(ItemId.Of("Desc_NuclearFuelRod_C"), 750_000, 90), port.Fuels);
         Assert.DoesNotContain(port.Fuels, fuel => fuel.Fuel == ItemId.Of("Desc_LiquidFuel_C"));
+    }
+
+    [Trait("Rule", "BR-A31")]
+    [Fact]
+    public async Task The_seven_fuels_in_the_drones_blueprint_have_its_speed_and_another_fuel_in_the_game_file_has_none()
+    {
+        var resources = await DocsFixture.Import("Fixtures/en-US.json");
+
+        DronePort port = Assert.Single(SatisfactoryTranslator.TranslateToDronePorts(resources));
+
+        Assert.Equal(
+            new Dictionary<string, decimal?>
+            {
+                ["Desc_Fuel_C"] = 50,
+                ["Desc_TurboFuel_C"] = 60,
+                ["Desc_Battery_C"] = 75,
+                ["Desc_PackagedRocketFuel_C"] = 75,
+                ["Desc_NuclearFuelRod_C"] = 90,
+                ["Desc_PackagedIonizedFuel_C"] = 100,
+                ["Desc_PlutoniumFuelRod_C"] = 100,
+            },
+            port.Fuels.Where(fuel => fuel.MetresPerSecond is not null).ToDictionary(fuel => fuel.Fuel.Id, fuel => fuel.MetresPerSecond));
+        Assert.Null(port.Fuels.Single(fuel => fuel.Fuel == ItemId.Of("Desc_Coal_C")).MetresPerSecond);
     }
 
     [Trait("Rule", "BR-A7")]

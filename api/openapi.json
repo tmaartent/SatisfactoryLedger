@@ -3052,6 +3052,7 @@
           "droneWithoutPairing",
           "pairingWithoutDrone",
           "noFuelAtEitherPort",
+          "crowdedPort",
           "nothingToCarry"
         ]
       },
@@ -3065,7 +3066,8 @@
       "DroneRiskResponse": {
         "required": [
           "kind",
-          "port"
+          "port",
+          "numbers"
         ],
         "type": "object",
         "properties": {
@@ -3074,6 +3076,12 @@
           },
           "port": {
             "$ref": "#/components/schemas/DronePortResponse"
+          },
+          "numbers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DesignRiskNumber"
+            }
           }
         }
       },

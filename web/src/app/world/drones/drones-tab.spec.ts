@@ -73,6 +73,7 @@ const everyKind = [
   titled('droneWithoutPairing', 'Drone without a pairing'),
   titled('pairingWithoutDrone', 'Pairing without a drone'),
   titled('noFuelAtEitherPort', 'No fuel at either port', 'stopsItLater'),
+  titled('crowdedPort', 'Crowded port', 'delaysOrWastes'),
   titled('nothingToCarry', 'Nothing to carry', 'delaysOrWastes'),
 ];
 
@@ -87,9 +88,10 @@ const answered = (
   drones: DroneResponse[],
   risks: DronesResponse['risks'] = [],
   ports: DronesResponse['ports'] = [],
+  riskKinds = everyKind,
 ): DroneListing =>
   droneListing(
-    { holdsDrones: true, drones, ports, risks, riskKinds: everyKind, risksNotCheckedBecause: null },
+    { holdsDrones: true, drones, ports, risks, riskKinds, risksNotCheckedBecause: null },
     null,
   );
 
@@ -191,8 +193,9 @@ describe('DronesTab', () => {
   });
 
   describe('BR-A31: the drone risks', () => {
-    const powerAt = (port: DronePortResponse) => ({ kind: 'portWithoutPower' as const, port });
-    const unpaired = (port: DronePortResponse) => ({ kind: 'droneWithoutPairing' as const, port });
+    const riskAt = (kind: DroneRiskKind, port: DronePortResponse) => ({ kind, port, numbers: [] });
+    const powerAt = (port: DronePortResponse) => riskAt('portWithoutPower', port);
+    const unpaired = (port: DronePortResponse) => riskAt('droneWithoutPairing', port);
     const aluminium = port('aluminium', 'Aluminium Works');
 
     it('puts the rows with a risk first, by first risk, then the port it is about, then the home port, a nameless one last, and the others after them by name', () => {
@@ -248,12 +251,13 @@ describe('DronesTab', () => {
       ['droneWithoutPairing' as const, 'rgb(206, 147, 216)'],
       ['pairingWithoutDrone' as const, 'rgb(68, 138, 255)'],
       ['noFuelAtEitherPort' as const, 'rgb(255, 152, 0)'],
+      ['crowdedPort' as const, 'rgb(255, 82, 82)'],
       ['nothingToCarry' as const, 'rgb(255, 202, 40)'],
     ])(
       'gives the swatch the colour of the first risk, %s, and keeps it when chosen',
       (kind, colour) => {
         const { rows, press } = tabOf(
-          answered([], [{ kind, port: copper }], [{ port: copper, riskIndexes: [0] }]),
+          answered([], [riskAt(kind, copper)], [{ port: copper, riskIndexes: [0] }]),
         );
         expect(rows()).toEqual([['false', colour]]);
 
@@ -265,10 +269,11 @@ describe('DronesTab', () => {
 
     it.each([
       ['noFuelAtEitherPort' as const, 'Stops it later'],
+      ['crowdedPort' as const, 'Delays or wastes'],
       ['nothingToCarry' as const, 'Delays or wastes'],
     ])('says of a chosen risk of the kind %s: %s', (kind, order) => {
       const { tab, press } = tabOf(
-        answered([flying('c', copper, ironHub, [0])], [{ kind, port: copper }]),
+        answered([flying('c', copper, ironHub, [0])], [riskAt(kind, copper)]),
       );
 
       press('.row');
@@ -277,6 +282,43 @@ describe('DronesTab', () => {
       expect(tab.querySelector('section[aria-label="Chosen drone risk"]')?.textContent).toContain(
         order,
       );
+    });
+
+    it('says of a chosen crowded port how many drones use it and how busy its dock is', () => {
+      const numbers = [
+        { name: 'drones', value: 4, unit: null },
+        { name: 'dock busy, at least', value: 118.9, unit: '%' },
+      ];
+      const { tab, press } = tabOf(
+        answered(
+          [flying('c', copper, ironHub, [0])],
+          [{ ...riskAt('crowdedPort', ironHub), numbers }],
+        ),
+      );
+
+      press('.row');
+      press('.risks button');
+
+      const figures = [...tab.querySelectorAll('app-chosen-risk p')].map((p) =>
+        p.textContent?.trim(),
+      );
+      expect(figures).toEqual(expect.arrayContaining(['4 drones', 'dock busy, at least: 118.9 %']));
+    });
+
+    it('names a kind that was not checked at some ports above the rows, with a line per port', () => {
+      const why = 'Not checked at Iron Hub: no fuel is known for the drone from Copper Outpost.';
+      const kinds = everyKind.map((kind) =>
+        kind.kind === 'crowdedPort' ? { ...kind, notCheckedBecause: `${why}\n${why}` } : kind,
+      );
+      const flights = [flying('c', copper, ironHub)];
+
+      const notChecked = tabShowing(answered(flights, [], [], kinds)).querySelector('details');
+      expect(notChecked?.querySelector('summary')?.textContent).toContain('Crowded port');
+      expect([...notChecked!.querySelectorAll('li')].map((li) => li.textContent)).toEqual([
+        why,
+        why,
+      ]);
+      expect(tabShowing(answered(flights)).querySelector('details')).toBeNull();
     });
 
     it('lists all risks of the chosen row, tells of a chosen one what it means, without See in 3D, and lets go of it on Clear or the same risk', () => {

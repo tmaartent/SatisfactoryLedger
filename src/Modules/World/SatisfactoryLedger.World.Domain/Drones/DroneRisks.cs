@@ -1,3 +1,4 @@
+using SatisfactoryLedger.World.Domain.Pipes;
 using SatisfactoryLedger.World.Domain.Risks;
 
 namespace SatisfactoryLedger.World.Domain.Drones;
@@ -7,7 +8,14 @@ public static class DroneRisks
     public static RiskReport<DroneRiskKind, DroneRisk> Find(DroneLayout layout)
     {
         ArgumentNullException.ThrowIfNull(layout);
-        return DroneRiskKinds.Ranking.Checked(layout.Ports.SelectMany(port => RisksOf(layout, port)));
+        (DronePort Port, DockUse Use)[] docks = [.. layout.Ports.Select(port => (port, layout.DockUseOf(port.Id)))];
+        string? whyNotChecked = DroneRiskKinds.NotCheckedWithoutASpeedAt([.. docks.Where(dock => !dock.Use.IsChecked).Select(dock => (dock.Port, dock.Use.WithoutASpeed))]);
+        return DroneRiskKinds.Ranking.Checked(
+            [
+                .. layout.Ports.SelectMany(port => RisksOf(layout, port)),
+                .. docks.Where(dock => dock.Use.IsCrowded).Select(dock => Crowded(layout, dock.Port, dock.Use)),
+            ],
+            notChecked: whyNotChecked is null ? null : new Dictionary<DroneRiskKind, string> { [DroneRiskKind.CrowdedPort] = whyNotChecked });
     }
 
     private static IEnumerable<DroneRisk> RisksOf(DroneLayout layout, DronePort port)
@@ -34,6 +42,19 @@ public static class DroneRisks
             yield return new DroneRisk(kind, port.Id, [.. layout.DronesFlyingFrom(port.Id).Select(drone => drone.Id)], UnderThePort: false);
         }
     }
+
+    private static DroneRisk Crowded(DroneLayout layout, DronePort port, DockUse use) => new(
+        DroneRiskKind.CrowdedPort,
+        port.Id,
+        [.. layout.DronesUsing(port.Id).Where(drone => layout.FlightOf(drone) is not null).Select(drone => drone.Id)],
+        UnderThePort: false)
+    {
+        Numbers =
+        [
+            new DesignRiskNumber("drones", Count: use.Drones),
+            new DesignRiskNumber(use.WithoutASpeed.Count == 0 ? "dock busy" : "dock busy, at least", Percent: use.Percent),
+        ],
+    };
 
     private static IEnumerable<DroneRiskKind> KindsOfItsFlight(DroneLayout layout, DronePort home)
     {

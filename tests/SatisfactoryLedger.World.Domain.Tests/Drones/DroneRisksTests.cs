@@ -191,6 +191,6 @@ public class DroneRisksTests
                 (DroneRiskKind.PairingWithoutDrone, OtherHome),
             ],
             report.Risks.Select(risk => (risk.Kind, risk.Port)));
-        Assert.Equal([3, 3, 1, 0, 0], report.Kinds.Select(kind => kind.Count));
+        Assert.Equal([3, 3, 1, 0, 0, 0], report.Kinds.Select(kind => kind.Count));
     }
 }

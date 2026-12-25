@@ -179,7 +179,8 @@ internal class SatisfactoryTranslator
                 .DistinctBy(item => item.ClassName, StringComparer.Ordinal)
                 .Where(item => !item.IsFluid && EnergyOf(item) > 0)
                 .OrderBy(item => item.ClassName, StringComparer.Ordinal)
-                .Select(item => new DroneFuel(ItemId.Of(item.ClassName), EnergyOf(item)))
+                .Select(item => (Item: item, Fuel: ItemId.Of(item.ClassName)))
+                .Select(fuel => new DroneFuel(fuel.Fuel, EnergyOf(fuel.Item), SpeedsInTheDronesBlueprint.Of(fuel.Fuel)))
         ];
 
         return

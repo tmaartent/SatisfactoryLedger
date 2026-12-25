@@ -5,12 +5,14 @@ import { DroneRiskResponse } from '../../api/models/drone-risk-response';
 import { DronesResponse } from '../../api/models/drones-response';
 import { QueueingResponse } from '../../api/models/queueing-response';
 import { fromMetres } from '../map/map-model';
+import { numberText } from '../risk-number';
 import { DesignRiskDetails, Risk } from '../risks/design-listing';
 import { kindOf } from '../risks/risk-kind';
 import { FlightLine, flightLine, MapPoint } from './flight-line';
 
 export interface ListedDroneRisk extends Risk, DesignRiskDetails {
   readonly kind: DroneRiskKind;
+  readonly numbers: readonly string[];
 }
 
 interface DroneRow {
@@ -36,6 +38,7 @@ export type DroneListing =
       readonly state: 'ready';
       readonly drones: readonly ListedDrone[];
       readonly rows: readonly (ListedDrone | PortWithoutAFlight)[];
+      readonly riskKinds: DronesResponse['riskKinds'];
     };
 
 const orderTitles: Record<DroneRiskOrder, string> = {
@@ -86,6 +89,7 @@ export function droneListing(
     state: 'ready',
     drones: drones.map(({ row }) => row),
     rows: [...drones, ...portsWithoutAFlight].sort(byFirstRiskThenHome).map(({ row }) => row),
+    riskKinds: answer.riskKinds,
   };
 }
 
@@ -98,6 +102,7 @@ function listedRisk({ riskKinds }: DronesResponse, risk: DroneRiskResponse): Lis
     title: kind?.title ?? risk.kind,
     summary: kind?.summary ?? '',
     place: portName(risk.port),
+    numbers: risk.numbers.map(numberText),
   };
 }
 

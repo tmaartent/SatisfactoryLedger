@@ -52,8 +52,8 @@ const withRisks: DronesResponse = {
   drones: [drone(north, south, [0]), drone(south, north), drone(alone, null)],
   ports: [{ port: alone, riskIndexes: [1] }],
   risks: [
-    { kind: 'portWithoutPower', port: north },
-    { kind: 'droneWithoutPairing', port: alone },
+    { kind: 'portWithoutPower', port: north, numbers: [] },
+    { kind: 'droneWithoutPairing', port: alone, numbers: [] },
   ],
 };
 

@@ -25,6 +25,7 @@ const steelYard = port('Steel Yard', 2540, -1700);
 const remoteMine = port('Remote Mine', 2040, -1900);
 
 const coalValley = port('Coal Valley', 2300, -1450);
+const quartzRidge = port('Quartz Ridge', 2060, -1430);
 
 const kind = (kind: string, title: string, summary: string, order = 'stopsTheDrone') => ({
   kind,
@@ -45,35 +46,42 @@ const aFleet = {
       home: copperOutpost,
       pairedWith: ironHub,
       queueing: { port: ironHub, seconds: 594.96 },
-      riskIndexes: [],
+      riskIndexes: [3],
     },
     {
       id: 'drone of Iron Hub',
       home: ironHub,
       pairedWith: steelYard,
       queueing: null,
-      riskIndexes: [0],
+      riskIndexes: [0, 3],
     },
     {
       id: 'drone of Steel Yard',
       home: steelYard,
       pairedWith: ironHub,
       queueing: null,
-      riskIndexes: [0],
+      riskIndexes: [0, 3],
     },
     {
       id: 'drone of the remote port',
       home: remoteMine,
       pairedWith: nameless,
       queueing: null,
-      riskIndexes: [4],
+      riskIndexes: [5],
     },
     {
       id: 'drone of Coal Valley',
       home: coalValley,
       pairedWith: copperOutpost,
       queueing: null,
-      riskIndexes: [2, 3],
+      riskIndexes: [2, 4],
+    },
+    {
+      id: 'drone of Quartz Ridge',
+      home: quartzRidge,
+      pairedWith: coalValley,
+      queueing: null,
+      riskIndexes: [],
     },
     {
       id: 'drone of the nameless port',
@@ -88,11 +96,19 @@ const aFleet = {
     { port: nameless, riskIndexes: [1] },
   ],
   risks: [
-    { kind: 'portWithoutPower', port: steelYard },
-    { kind: 'droneWithoutPairing', port: nameless },
-    { kind: 'noFuelAtEitherPort', port: coalValley },
-    { kind: 'nothingToCarry', port: coalValley },
-    { kind: 'nothingToCarry', port: remoteMine },
+    { kind: 'portWithoutPower', port: steelYard, numbers: [] },
+    { kind: 'droneWithoutPairing', port: nameless, numbers: [] },
+    { kind: 'noFuelAtEitherPort', port: coalValley, numbers: [] },
+    {
+      kind: 'crowdedPort',
+      port: ironHub,
+      numbers: [
+        { name: 'drones', value: 3, unit: null },
+        { name: 'dock busy', value: 137.4, unit: '%' },
+      ],
+    },
+    { kind: 'nothingToCarry', port: coalValley, numbers: [] },
+    { kind: 'nothingToCarry', port: remoteMine, numbers: [] },
   ],
   riskKinds: [
     kind(
@@ -111,6 +127,16 @@ const aFleet = {
       'Neither of the two ports has fuel in its slot or on a belt into its fuel input, so the drone stays home once the energy it has left is used up. Bring fuel to one of them.',
       'stopsItLater',
     ),
+    {
+      ...kind(
+        'crowdedPort',
+        'Crowded port',
+        'The drones using this port, its own included, need its dock for more time than there is, so they queue there. The times of docking and flying are lowest estimates, so the dock can be busier than this. Pair some of the drones with another port.',
+        'delaysOrWastes',
+      ),
+      notCheckedBecause:
+        'Not checked at Coal Valley: no speed is known for the fuel of the drone from Quartz Ridge.\nIf the game file was imported before drone speeds were read, import it and then the save again.',
+    },
     kind(
       'nothingToCarry',
       'Nothing to carry',
@@ -137,6 +163,7 @@ const itsFlights = [
   'Steel Yard → Iron Hub',
   'Remote Mine → Unnamed',
   'Coal Valley → Copper Outpost',
+  'Quartz Ridge → Coal Valley',
 ];
 
 const itsRows = [
@@ -144,14 +171,16 @@ const itsRows = [
   'Steel Yard → Iron Hub',
   'Unnamed',
   'Coal Valley → Copper Outpost',
-  'Remote Mine → Unnamed',
   'Copper Outpost → Iron Hub',
+  'Remote Mine → Unnamed',
+  'Quartz Ridge → Coal Valley',
 ];
 
-const [withoutPower, withoutPairing, withoutFuel, withoutCargo] = [
+const [withoutPower, withoutPairing, withoutFuel, crowded, withoutCargo] = [
   '#18ffff',
   '#ce93d8',
   '#ff9800',
+  '#ff5252',
   '#ffca28',
 ];
 
@@ -219,18 +248,33 @@ test.describe('The Drones tab', () => {
     ready = true;
     await expect(listed(page).locator('.flight')).toHaveText(itsRows, { timeout: 10_000 });
     await expect(dronesTab(page).locator('mat-progress-bar')).toHaveCount(0);
-    await expect(listed(page).locator('.risk-count')).toHaveText(['1', '1', '1', '2', '1', '0']);
+    await expect(listed(page).locator('.risk-count')).toHaveText([
+      '2',
+      '2',
+      '1',
+      '2',
+      '1',
+      '1',
+      '0',
+    ]);
     await expect(listed(page).locator('.first-risk')).toHaveText([
       'Port without power · Steel Yard',
       'Port without power · Steel Yard',
       'Drone without a pairing · Unnamed',
       'No fuel at either port · Coal Valley',
+      'Crowded port · Iron Hub',
       'Nothing to carry · Remote Mine',
     ]);
     await expect(listed(page).locator('.no-flight')).toHaveText(['no flight']);
     await expect(listed(page).locator('.queueing')).toHaveText([
       'Was queueing at Iron Hub for 9 min 55 s',
     ]);
+    await dronesTab(page).getByText('Not fully checked: Crowded port').click();
+    await expect(dronesTab(page).locator('details li')).toHaveText([
+      'Not checked at Coal Valley: no speed is known for the fuel of the drone from Quartz Ridge.',
+      'If the game file was imported before drone speeds were read, import it and then the save again.',
+    ]);
+    await evidence(page, 'drone-risks-not-checked', dronesTab(page));
     await noSidewaysScroll(page);
 
     const reason = 'Response status code does not indicate success: 500 (Internal Server Error).';
@@ -271,6 +315,7 @@ test.describe('The flight lines on the map', () => {
     await expect(lines(page, '[stroke="#ffffff"][stroke-width="1.5"]')).toHaveCount(1);
     await expect(lines(page, `[stroke="${withoutPower}"][stroke-width="2.5"]`)).toHaveCount(2);
     await expect(lines(page, `[stroke="${withoutFuel}"][stroke-width="2.5"]`)).toHaveCount(1);
+    await expect(lines(page, `[stroke="${crowded}"][stroke-width="2.5"]`)).toHaveCount(1);
     await expect(lines(page, `[stroke="${withoutCargo}"][stroke-width="2.5"]`)).toHaveCount(1);
     await mapStoppedMoving(page);
     await evidence(page, 'flight-lines', page.locator('.map'));
@@ -289,10 +334,20 @@ test.describe('The flight lines on the map', () => {
     await noSidewaysScroll(page);
     await evidence(page, 'flight-line-chosen', page.locator('.map'), dronesTab(page));
 
-    await risksOfTheChosenRow(page).click();
+    await risksOfTheChosenRow(page).nth(0).click();
     await expect(chosenRisk(page)).toContainText('No power line runs to this drone port');
     await expect(chosenRisk(page).getByRole('link')).toHaveCount(0);
     await expect(lines(page, '.chosen')).toHaveCount(1);
+
+    await rowOf(page, 'Copper Outpost → Iron Hub').click();
+    await expect(lines(page, '.chosen')).toHaveAttribute('stroke', crowded);
+    await risksOfTheChosenRow(page).click();
+    await expect(chosenRisk(page)).toContainText('so they queue there');
+    await expect(chosenRisk(page).getByText('3 drones')).toBeVisible();
+    await expect(chosenRisk(page).getByText('dock busy: 137.4 %')).toBeVisible();
+    await noSidewaysScroll(page);
+    await mapStoppedMoving(page);
+    await evidence(page, 'drone-crowded-port', page.locator('.map'), dronesTab(page));
 
     await rowOf(page, 'Coal Valley → Copper Outpost').click();
     await expect(lines(page, '.chosen')).toHaveAttribute('stroke', withoutFuel);
@@ -328,10 +383,11 @@ test.describe('The flight lines on the map', () => {
     await expect(ring(page)).toHaveCount(0);
     await expect(lines(page, '[stroke-opacity="0.85"]')).toHaveCount(itsFlights.length);
 
-    const itsWay = page.locator('path.flight-line-touch').first();
+    const withoutARisk = 'Quartz Ridge → Coal Valley';
+    const itsWay = page.locator('path.flight-line-touch').nth(itsFlights.indexOf(withoutARisk));
     const before = await itsWay.boundingBox();
-    await rowOf(page, itsFlights[0]).click();
-    await expect(chosenRow(page).locator('.flight')).toHaveText(itsFlights[0]);
+    await rowOf(page, withoutARisk).click();
+    await expect(chosenRow(page).locator('.flight')).toHaveText(withoutARisk);
     await expect(lines(page, '.chosen')).toHaveAttribute('stroke', '#ffeb3b');
     await mapStoppedMoving(page);
     await expect(lines(page, '.chosen')).toBeInViewport({ ratio: 1 });

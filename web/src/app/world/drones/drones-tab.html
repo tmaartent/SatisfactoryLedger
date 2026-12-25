@@ -20,6 +20,7 @@
 } @else if (shown.rows.length === 0) {
   <p class="muted">No drone flies between two ports in this snapshot.</p>
 } @else {
+  <app-kinds-not-checked [kinds]="shown.riskKinds" />
   <ul aria-label="Drones">
     @for (row of shown.rows; track row.id) {
       <li>

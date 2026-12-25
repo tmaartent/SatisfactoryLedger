@@ -11,6 +11,7 @@ namespace SatisfactoryLedger.World.Results;
 public static class PipeResults
 {
     private const int MetreDecimals = 1;
+    private const int PercentDecimals = 1;
 
     extension(PipeResult)
     {
@@ -46,7 +47,8 @@ public static class PipeResults
             { PerMinute: { } rate } => new DesignRiskNumberDocument(number.Name, rate.ToDouble(), "m³/min"),
             { Count: { } count } => new DesignRiskNumberDocument(number.Name, count, null),
             { Metres: { } metres } => new DesignRiskNumberDocument(number.Name, Math.Round(metres, MetreDecimals), "m"),
-            _ => throw new ArgumentOutOfRangeException(nameof(number), number, "A number with neither a rate nor a count."),
+            { Percent: { } percent } => new DesignRiskNumberDocument(number.Name, Math.Round(percent, PercentDecimals), "%"),
+            _ => throw new ArgumentOutOfRangeException(nameof(number), number, "A number without a value."),
         };
     }
 
