@@ -36,6 +36,20 @@ import { Router } from '@angular/router';
       font-weight: 600;
       box-shadow: 0 4px 16px rgb(0 0 0 / 50%);
     }
+    /* On a phone the sidebar covers the bottom of the screen. */
+    @media (max-width: 959px) {
+      .bar {
+        top: 64px;
+        right: 8px;
+        bottom: auto;
+        left: auto;
+        transform: none;
+        z-index: 2000;
+      }
+      button {
+        padding: 8px;
+      }
+    }
     button {
       display: flex;
       border: 0;
