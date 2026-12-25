@@ -43,3 +43,16 @@ export async function answerFromRecording(page: Page): Promise<string[]> {
   });
   return unanswered;
 }
+
+export async function holdBack(page: Page, answer: RegExp): Promise<() => Promise<void>> {
+  const held: (() => Promise<void>)[] = [];
+  let released = false;
+  await page.route(answer, async (route) => {
+    if (released) await route.fallback();
+    else held.push(() => route.fallback());
+  });
+  return async () => {
+    released = true;
+    await Promise.all(held.map((letGo) => letGo()));
+  };
+}
