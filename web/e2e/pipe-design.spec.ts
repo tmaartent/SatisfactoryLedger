@@ -471,10 +471,7 @@ test.describe('the pipes while the analysis service works them out (BR-A22, BR-A
   test('keeps the map where it is when the map comes in with another middle for the pipe in focus', async ({
     page,
   }) => {
-    const heldMaps: (() => Promise<void>)[] = [];
-    await page.route(new RegExp(`/api/v1/world/snapshots/${pipes}/map$`), (route) => {
-      heldMaps.push(() => route.fallback());
-    });
+    const letTheMapIn = await holdBack(page, new RegExp(`/snapshots/${pipes}/map$`));
     await page.goto(pages.pipes);
     await open(page, 'Pipe design');
     const line = kind(page, 'A full line with no loop back');
@@ -486,7 +483,7 @@ test.describe('the pipes while the analysis service works them out (BR-A22, BR-A
     await expect(marker).toBeVisible();
     const focused = await marker.boundingBox();
 
-    await Promise.all(heldMaps.map((answer) => answer()));
+    await letTheMapIn();
     await expect(page.locator('.leaflet-tooltip')).toContainText('Pipeline Mk.2');
     await mapStoppedMoving(page);
     expect(await marker.boundingBox()).toEqual(focused);
