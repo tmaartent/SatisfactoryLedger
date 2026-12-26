@@ -25,15 +25,15 @@ internal static partial class IronWorld
         drones:
         [
             Drone("drone-1", PortFour, CoalPort, 0, 2),
-            Drone("drone-2", OilPort, PortFour, 2),
+            QueueingDrone("drone-2", OilPort, PortFour, 75.5, 2),
             Drone("drone-3", PortWithoutAName, pairedWith: null),
         ],
         ports:
         [
-            RisksUnder(PortFour),
-            RisksUnder(CoalPort),
-            RisksUnder(OilPort),
-            RisksUnder(PortWithoutAName, 1),
+            Port(PortFour, CoalPort, 812.5, canRefuel: true),
+            Port(CoalPort, pairedWith: null, flatDistanceMetres: null, canRefuel: false),
+            Port(OilPort, PortFour, 1500, canRefuel: false),
+            Port(PortWithoutAName, pairedWith: null, flatDistanceMetres: null, canRefuel: true, 1),
         ],
         risks:
         [
@@ -62,8 +62,11 @@ internal static partial class IronWorld
 
     private static object DronePort(string id, string name) => new { id, name, position = new { x = 400.5, y = 20, z = 8 } };
 
-    private static object RisksUnder(object port, params int[] riskIndexes) =>
-        new { port, pairedWith = (object?)null, flatDistanceMetres = (double?)null, canRefuel = true, riskIndexes };
+    private static object Port(object port, object? pairedWith, double? flatDistanceMetres, bool canRefuel, params int[] riskIndexes) =>
+        new { port, pairedWith, flatDistanceMetres, canRefuel, riskIndexes };
+
+    private static object QueueingDrone(string id, object home, object pairedWith, double seconds, params int[] riskIndexes) =>
+        new { id, home, pairedWith, queueing = new { port = pairedWith, seconds }, riskIndexes };
 
     private static object Drone(string id, object home, object? pairedWith, params int[] riskIndexes) =>
         new { id, home, pairedWith, queueing = (object?)null, riskIndexes };

@@ -24,7 +24,7 @@ public class LedgerMcpServerTests
 
         Assert.Equal(
             [
-                "find_items", "find_machines", "get_design_risks_summary", "get_factory_findings", "get_findings_summary", "get_recipes",
+                "find_drone_ports", "find_items", "find_machines", "find_trains", "find_vehicles", "get_design_risks_summary", "get_factory_findings", "get_findings_summary", "get_recipes",
                 "get_transport_tiers", "list_design_risks", "list_factories", "list_findings", "list_snapshots", "trace_downstream", "trace_upstream",
             ],
             tools.Select(tool => tool.Name).Order(StringComparer.Ordinal));

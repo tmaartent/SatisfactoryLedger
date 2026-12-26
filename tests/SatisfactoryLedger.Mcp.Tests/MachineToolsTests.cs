@@ -32,6 +32,16 @@ public class MachineToolsTests
     }
 
     [Fact]
+    public async Task Names_the_closest_items_when_no_name_holds_the_words()
+    {
+        await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.Api());
+
+        string error = await server.CallFailingAsync("find_machines", new() { ["makes"] = "Iron Plaet" });
+
+        Assert.Contains("No item is called \"Iron Plaet\". The closest names: Iron Plate, ", error, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Suggests_items_with_a_like_name_when_none_is_called_that()
     {
         await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.Api());

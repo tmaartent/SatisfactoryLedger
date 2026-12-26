@@ -1,6 +1,6 @@
 using SatisfactoryLedger.Mcp.LedgerApi;
 
-namespace SatisfactoryLedger.Mcp.DesignRisks;
+namespace SatisfactoryLedger.Mcp.Answers;
 
 internal static class Wording
 {
@@ -15,6 +15,12 @@ internal static class Wording
         List([.. names.CountBy(name => name).OrderByDescending(name => name.Value).Select(name => name.Value == 1 ? name.Key : $"{name.Key} ×{name.Value}")]);
 
     public static string Station(string name) => string.IsNullOrWhiteSpace(name) ? "a station without a name" : name;
+
+    public static string TruckStop(string? name) => name is null ? "a stop without a truck station" : Station(name);
+
+    public static string Vehicle(string name) => string.IsNullOrWhiteSpace(name) ? "a vehicle without a name" : name;
+
+    public static string DronePort(string name) => string.IsNullOrWhiteSpace(name) ? "a port without a name" : name;
 
     public static string Place(NearestStationResponse? nearest, DesignRiskPosition? position) => (nearest, position) switch
     {

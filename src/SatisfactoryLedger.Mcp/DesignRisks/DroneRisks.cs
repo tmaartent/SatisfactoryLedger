@@ -5,12 +5,11 @@ namespace SatisfactoryLedger.Mcp.DesignRisks;
 
 internal sealed class DroneRisks(LedgerClient ledger) : IDesignRiskFamily
 {
-    public string Name => "drone";
+    private const string Family = "drone";
 
-    public async Task<WorkedOut<FamilyRisks>> ReadAsync(string snapshotId, CancellationToken cancellationToken) =>
-        (await ledger.GetDronesAsync(snapshotId, cancellationToken)).Map(Of);
+    public string Name => Family;
 
-    private FamilyRisks Of(DronesResponse drones)
+    public static FamilyRisks Of(DronesResponse drones, IEnumerable<int> of)
     {
         Dictionary<string, RiskKindResponse> kindOf = drones.RiskKinds.ToDictionary(kind => kind.Kind);
         ILookup<int, DroneResponse> dronesOf = drones.Drones
@@ -19,18 +18,21 @@ internal sealed class DroneRisks(LedgerClient ledger) : IDesignRiskFamily
         return new FamilyRisks(
             drones.RiskKinds,
             drones.RisksNotCheckedBecause,
-            [.. drones.Risks.Select((risk, index) => AnswerOf(risk, kindOf[risk.Kind], [.. dronesOf[index]]))]);
+            [.. of.Distinct().Order().Select(index => AnswerOf(drones.Risks[index], kindOf[drones.Risks[index].Kind], [.. dronesOf[index]]))]);
     }
 
-    private DesignRiskAnswer AnswerOf(DroneRiskResponse risk, RiskKindResponse kind, IReadOnlyList<DroneResponse> drones)
+    public async Task<WorkedOut<FamilyRisks>> ReadAsync(string snapshotId, CancellationToken cancellationToken) =>
+        (await ledger.GetDronesAsync(snapshotId, cancellationToken)).Map(drones => Of(drones, Enumerable.Range(0, drones.Risks.Count)));
+
+    private static DesignRiskAnswer AnswerOf(DroneRiskResponse risk, RiskKindResponse kind, IReadOnlyList<DroneResponse> drones)
     {
         string[] flights =
         [
             .. drones
-                .Select(drone => drone.PairedWith is { } paired ? $"from {NameOf(drone.Home)} to {NameOf(paired)}" : null)
+                .Select(drone => drone.PairedWith is { } paired ? $"from {Wording.DronePort(drone.Home.Name)} to {Wording.DronePort(paired.Name)}" : null)
                 .OfType<string>(),
         ];
-        string where = Wording.Sentence(NameOf(risk.Port))
+        string where = Wording.Sentence(Wording.DronePort(risk.Port.Name))
             + flights.Length switch
             {
                 0 => "",
@@ -38,8 +40,6 @@ internal sealed class DroneRisks(LedgerClient ledger) : IDesignRiskFamily
                 _ => $", with the drones {Wording.List(flights)}",
             };
         IEnumerable<DronePortResponse> ports = [risk.Port, .. drones.SelectMany(drone => new[] { drone.Home, drone.PairedWith }).OfType<DronePortResponse>()];
-        return DesignRiskAnswer.Of(Name, kind, where, ports.Select(port => port.Name), risk.Port.Position, risk.Numbers);
+        return DesignRiskAnswer.Of(Family, kind, where, ports.Select(port => port.Name), risk.Port.Position, risk.Numbers);
     }
-
-    private static string NameOf(DronePortResponse port) => port.Name.Length > 0 ? port.Name : "a port without a name";
 }

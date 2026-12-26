@@ -1,6 +1,7 @@
 using ModelContextProtocol;
 
 using SatisfactoryLedger.Mcp.Answers;
+using SatisfactoryLedger.Mcp.Catalog;
 using SatisfactoryLedger.Mcp.LedgerApi;
 
 namespace SatisfactoryLedger.Mcp.DesignRisks;
@@ -10,6 +11,14 @@ internal sealed class DesignRiskFamilies(IEnumerable<IDesignRiskFamily> families
     private const string Ready = "ready";
 
     private readonly IReadOnlyList<IDesignRiskFamily> _families = [.. families];
+
+    public static IReadOnlyList<DesignRiskAnswer> RisksOf(TrainResponse train, RailsResponse rails) => [.. Ranked(TrainRisks.Of(rails, train.Risks))];
+
+    public static IReadOnlyList<DesignRiskAnswer> RisksOf(VehicleResponse vehicle, VehiclesResponse vehicles, GameData game) =>
+        [.. Ranked(VehicleRisks.Of(vehicles, vehicle.Risks, game))];
+
+    public static IReadOnlyList<DesignRiskAnswer> RisksOf(PortRisksResponse port, DronesResponse drones) =>
+        [.. Ranked(DroneRisks.Of(drones, [.. port.RiskIndexes, .. drones.BasedAt(port.Port).Concat(drones.FlyingInto(port.Port)).SelectMany(drone => drone.RiskIndexes)]))];
 
     public async Task<DesignRisksSummary> SummaryAsync(string snapshotId, CancellationToken cancellationToken)
     {
@@ -42,12 +51,7 @@ internal sealed class DesignRiskFamilies(IEnumerable<IDesignRiskFamily> families
     {
         IDesignRiskFamily named = _families.FirstOrDefault(candidate => candidate.Name == family)
             ?? throw new McpException($"There's no family of design risk called \"{family}\": ask for {Names(_families.Select(f => f.Name))}.");
-        FamilyRisks risks = await named.ReadAsync(snapshotId, cancellationToken) switch
-        {
-            WorkedOut<FamilyRisks>.Ready ready => ready.Answer,
-            WorkedOut<FamilyRisks>.Failed failed => throw new McpException($"The {family} risks of this snapshot couldn't be worked out: {failed.Reason}"),
-            _ => throw new McpException($"The {family} risks of this snapshot are still being worked out. Ask again in a little while."),
-        };
+        FamilyRisks risks = (await named.ReadAsync(snapshotId, cancellationToken)).OrThrow($"{family} risks");
         if (kind is not null && risks.Kinds.All(candidate => candidate.Kind != kind))
         {
             throw new McpException($"There's no kind of {family} risk called \"{kind}\": ask for {Names(risks.Kinds.Select(k => k.Kind))}, or leave it out.");
