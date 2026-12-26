@@ -5,16 +5,18 @@
 #   web               npm test, lint, typecheck, production build, format
 #   e2e [args]        the Playwright page tests on recorded answers, then the near-duplicate check pr-evidence.sh
 #                     makes on this branch's screenshots; with arguments for `playwright test` (pipe-design, a
-#                     <spec>:<line>, --project=<project>) only those tests, and no near-duplicate check
+#                     <spec>:<line>, --project=<project>) only those tests
 #   dotnet [filter]   build (a note when it changes the API contract in api/), then, once it builds, dotnet test (with
 #                     --filter when given; the integration tests need Docker)
-#   all               web, dotnet, e2e
+#   all               web, dotnet, and the page tests in the spec files changed since origin/main; CI runs them all
 #   stop              stop this worktree's own test processes (a stuck or killed run), never a neighbour's or the AppHost
 set -uo pipefail
 root=$(git rev-parse --show-toplevel)
 logs="$(git rev-parse --absolute-git-dir)/check-logs"
 mkdir -p "$logs"
 status=0
+# shellcheck source=scripts/agent/heavy-run.sh
+. "$root/scripts/agent/heavy-run.sh"
 
 run() {
   local name=$1
@@ -56,36 +58,17 @@ web() {
 
 port_in_use() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
 
-# One e2e run on the machine at a time: parallel runs starve each other's browsers of WebGL and time.
-e2e_lock="$(cd "$root" && git rev-parse --path-format=absolute --git-common-dir)/e2e.lock"
-take_e2e_lock() {
-  local waited=0
-  until mkdir "$e2e_lock" 2>/dev/null; do
-    local holder
-    holder=$(cat "$e2e_lock/pid" 2>/dev/null)
-    if [ -n "$holder" ] && ! kill -0 "$holder" 2>/dev/null || [ $waited -ge 2700 ]; then
-      rm -rf "$e2e_lock"
-      continue
-    fi
-    [ $waited -eq 0 ] && echo "wait e2e  another worktree's e2e run holds $e2e_lock"
-    sleep 15
-    waited=$((waited + 15))
-  done
-  echo $$ > "$e2e_lock/pid"
-  trap 'rm -rf "$e2e_lock"' EXIT
-}
-
 e2e() {
   # A run of some tests keeps the other tests' screenshots.
   [ $# -gt 0 ] || rm -rf "$root/web/e2e/evidence"
   # A port of this worktree's own, from its path, and the next free one if that's taken.
   local port=$((4400 + $(printf '%s' "$root" | cksum | cut -d' ' -f1) % 500))
   while port_in_use $port; do port=$((port + 1)); done
-  take_e2e_lock
+  start_heavy_run e2e 3
   local before=$status
   run e2e env E2E_PORT=$port bash -c 'cd web && npx playwright test --reporter=line "$@"' e2e "$@"
-  rm -rf "$e2e_lock"
-  [ $# -eq 0 ] && [ $status = "$before" ] && evidence_alike
+  end_heavy_run
+  [ $status = "$before" ] && evidence_alike
 }
 
 # A near-duplicate pair pr-evidence.sh would refuse shows now, not after another full run; only after a passing run, whose
@@ -95,6 +78,11 @@ evidence_alike() {
   (cd "$root" && git fetch -q origin 2> /dev/null) || true
   names=$("$root/scripts/agent/evidence-names.sh" | tr '\n' ' ')
   [ -n "${names// /}" ] || return 0
+  # A run of some tests may not have taken them all.
+  local name
+  for name in $names; do
+    [ -n "$(find "$root/web/e2e/evidence" -name "$name.png" 2> /dev/null)" ] || return 0
+  done
   # shellcheck disable=SC2086
   if alike=$(cd "$root/web" && node e2e/evidence-alike.mjs e2e/evidence "${EVIDENCE_ALIKE_LIMIT:-7}" $names 2>&1); then
     echo "ok   evidence-alike  $names"
@@ -126,10 +114,12 @@ start_docker() {
 }
 
 dotnet_checks() {
+  # A filter is the red-green loop: small, so it never waits.
+  [ -n "${1:-}" ] || start_heavy_run dotnet 2
   local before
   before=$(fingerprint api)
   # After a failed build the tests would run on the build before it.
-  run dotnet-build dotnet build SatisfactoryLedger.slnx -v q -nologo || return
+  run dotnet-build dotnet build SatisfactoryLedger.slnx -v q -nologo || { end_heavy_run; return; }
   [ "$before" = "$(fingerprint api)" ] || echo "note the build changed the API contract in api/; commit it, or undo what changed it"
   local filter=${1:-}
   if ! start_docker; then
@@ -142,9 +132,10 @@ dotnet_checks() {
   else
     run dotnet-test dotnet test SatisfactoryLedger.slnx --no-build -v q --nologo
   fi
+  end_heavy_run
 }
 
-# Also what a run killed for low memory leaves behind: its e2e dev server and Playwright with their browsers. Only test
+# Also what a run killed for low memory leaves behind: its e2e server and Playwright with their browsers. Only test
 # processes: the AppHost has `apphost.ps1 stop`.
 stop() {
   (cd "$root" && powershell.exe -NoProfile -File "$(cygpath -w "$root/scripts/agent/checkout-processes.ps1")" stop-tests)
@@ -155,7 +146,7 @@ case "${1:-}" in
   web) web ;;
   e2e) shift; e2e "$@" ;;
   dotnet) dotnet_checks "${2:-}" ;;
-  all) web; dotnet_checks; e2e ;;
+  all) web; dotnet_checks; e2e --only-changed=origin/main --pass-with-no-tests ;;
   stop) stop ;;
   *) sed -n '2,13p' "$0"; exit 2 ;;
 esac

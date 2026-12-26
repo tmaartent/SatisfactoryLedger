@@ -1,12 +1,12 @@
 # The processes a checkout (the repo or a worktree) runs, told apart by the path in their command line or executable:
-# its test hosts, its e2e dev server (`ng serve --port`) and Playwright, its AppHost and the services (from src\'s bin
+# its test hosts, its e2e server (`e2e\serve.mjs`) and Playwright, its AppHost and the services (from src\'s bin
 # folders) and dev server (`ng serve --host`) the AppHost started. The main checkout's path also starts every worktree's under
 # .claude/worktrees, so those are left out of the main checkout's.
 # Usage: powershell -NoProfile -File scripts/agent/checkout-processes.ps1 <action> [port]
-#   stop-tests     stop this checkout's test hosts, e2e dev server and Playwright (with the browsers under them)
+#   stop-tests     stop this checkout's test hosts, e2e server and Playwright (with the browsers under them)
 #   stop-apphost   stop this checkout's AppHost and what it started, also one apphost.ps1 didn't start
 #   holder <port>  the checkout whose process listens on the port, or nothing
-#   running        one line per checkout with an AppHost or an e2e dev server up, for the session-start note
+#   running        one line per checkout with an AppHost or an e2e server up, for the session-start note
 param(
     [Parameter(Mandatory)][ValidateSet('stop-tests', 'stop-apphost', 'holder', 'running')][string]$Action,
     [int]$Port
@@ -28,11 +28,13 @@ function Get-Own([scriptblock]$isKind) {
     @(Get-CimInstance Win32_Process | Where-Object { (Get-Checkout $_) -eq $root -and (& $isKind $_) })
 }
 
-$e2eDevServer = 'ng\.js"? serve --port'
+# The page tests' server and the build before it, and a dev server someone started by hand.
+$e2eServer = 'e2e.serve[.]mjs|ng[.]js"? serve --port'
+$e2eBuild = 'ng\.js"? build --output-path dist/e2e'
 $isTest = {
     param($p)
     ($p.Name -match '^(dotnet|testhost)' -and $p.CommandLine -like '*testhost*') -or
-    ($p.Name -eq 'node.exe' -and ($p.CommandLine -match $e2eDevServer -or $p.CommandLine -like '*playwright*'))
+    ($p.Name -eq 'node.exe' -and ($p.CommandLine -match $e2eServer -or $p.CommandLine -match $e2eBuild -or $p.CommandLine -like '*playwright*'))
 }
 # The services the AppHost built and started run from src\'s bin folders; a build or an editor naming a file under src\
 # in its command line isn't one of them.
@@ -62,7 +64,7 @@ switch ($Action) {
             $checkout = Get-Checkout $_
             if (-not $checkout) { return }
             $what = if ($_.Name -like 'SatisfactoryLedger.AppHost*') { 'AppHost' }
-                    elseif ($_.CommandLine -match $e2eDevServer) { 'e2e dev server' }
+                    elseif ($_.CommandLine -match $e2eServer) { 'e2e server' }
                     else { return }
             $since = $_.CreationDate.ToString('yyyy-MM-dd HH:mm', [Globalization.CultureInfo]::InvariantCulture)
             "$what of $(Split-Path $checkout -Leaf) since $since, holds port $(($listening[[int]$_.ProcessId] | Sort-Object -Unique) -join ', ')"

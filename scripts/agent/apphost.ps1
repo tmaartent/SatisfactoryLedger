@@ -67,7 +67,8 @@ switch ($Action) {
             else { "FAIL  port $port is held by $by, $((Get-Process -Id $listener.OwningProcess -ErrorAction SilentlyContinue).ProcessName), no checkout's" }
             exit 1
         }
-        $command = "cmd.exe /c cd /d `"$root`" && dotnet run --project src\SatisfactoryLedger.AppHost > `"$log`" 2>&1"
+        # Its build leaves no idle workers behind: about 1 GB, for 10 to 15 minutes.
+        $command = "cmd.exe /c cd /d `"$root`" && set MSBUILDDISABLENODEREUSE=1&& dotnet run --project src\SatisfactoryLedger.AppHost > `"$log`" 2>&1"
         $hidden = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{ ShowWindow = [uint16]0 }
         $started = Invoke-CimMethod -ClassName Win32_Process -MethodName Create `
             -Arguments @{ CommandLine = $command; CurrentDirectory = $root; ProcessStartupInformation = $hidden }
