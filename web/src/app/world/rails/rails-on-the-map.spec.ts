@@ -188,6 +188,7 @@ const coalExpress: TrainResponse = {
       to: { station: 'works', name: 'Steel Works' },
       tracks: ['main'],
       blocks: [0],
+      lengthMetres: 100,
     },
   ],
   unpredictableLegs: [],

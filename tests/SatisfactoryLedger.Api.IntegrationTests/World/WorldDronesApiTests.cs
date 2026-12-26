@@ -78,7 +78,15 @@ public sealed class WorldDronesApiTests(LedgerApiFactory api) : IAsyncLifetime
             (queueing["home"]!["name"]!.GetValue<string>(), queueing["pairedWith"]!["name"]!.GetValue<string>(), queueing["pairedWith"]!["position"]!["x"]!.GetValue<double>()));
         Assert.Equal(("Iron Hub", 594.96), (queueing["queueing"]!["port"]!["name"]!.GetValue<string>(), queueing["queueing"]!["seconds"]!.GetValue<double>()));
         Assert.Null(answer["drones"]![1]!["pairedWith"]);
+        Assert.Equal(
+            [("iron", null, null), ("spare", "Copper Outpost", 1_000)],
+            answer["ports"]!.AsArray()
+                .Select(port => (Id: port!["port"]!["id"]!.GetValue<string>(), PairedWith: port["pairedWith"]?["name"]?.GetValue<string>(), Metres: port["flatDistanceMetres"]?.GetValue<double>()))
+                .Where(port => port.Id is "iron" or "spare"));
         Assert.Equal(6, answer["ports"]!.AsArray().Count);
+        Assert.Equal(
+            ["copper", "steel", "zinc"],
+            answer["ports"]!.AsArray().Where(port => port!["canRefuel"]!.GetValue<bool>()).Select(port => port!["port"]!["id"]!.GetValue<string>()));
         JsonNode risk = answer["risks"]![queueing["riskIndexes"]![0]!.GetValue<int>()]!;
         Assert.Equal(("portWithoutPower", "Iron Hub"), (risk["kind"]!.GetValue<string>(), risk["port"]!["name"]!.GetValue<string>()));
         JsonNode crowded = Assert.Single(answer["risks"]!.AsArray(), found => found!["kind"]!.GetValue<string>() == "crowdedPort")!;

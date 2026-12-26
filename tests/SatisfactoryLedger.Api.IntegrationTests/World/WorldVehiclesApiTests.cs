@@ -94,6 +94,21 @@ public sealed class WorldVehiclesApiTests(LedgerApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_vehicles_stops_and_the_stops_of_its_risks_name_their_truck_station()
+    {
+        Snapshot snapshot = await ImportTruckTestWorldAsync();
+
+        JsonNode vehicles = await _client.GetWorkedOutAsync($"/api/v1/world/snapshots/{snapshot.Id}/vehicles");
+
+        JsonNode f1 = Assert.Single(vehicles["vehicles"]!.AsArray(), vehicle => vehicle!["name"]!.GetValue<string>() == "f1")!;
+        Assert.Equal(["f1 coal fuel limited", "far off station"], f1["stops"]!.AsArray().Select(stop => stop!["name"]!.GetValue<string>()));
+        JsonNode unreachable = Assert.Single(
+            vehicles["vehicles"]!.AsArray().SelectMany(vehicle => vehicle!["risks"]!.AsArray()),
+            risk => risk!["kind"]!.GetValue<string>() == "stationUnreachable" && risk["stop"]!["name"]!.GetValue<string>() == "E2 Wrong In")!;
+        Assert.Equal("E2 Wrong Out", unreachable["from"]!["name"]!.GetValue<string>());
+    }
+
+    [Fact]
     public async Task A_fuel_stop_whose_belts_bring_too_little_shows_its_need_and_each_vehicles_share()
     {
         Snapshot snapshot = await ImportTruckTestWorldAsync();

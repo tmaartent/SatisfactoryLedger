@@ -318,7 +318,7 @@ const vehicle = (name: string, legs: string[][], marks: Partial<VehicleResponse>
     name,
     error: null,
     fuel: 'Desc_Coal_C',
-    stops: legs.map((_, index) => ({ node: `node ${index}`, station: null })),
+    stops: legs.map((_, index) => ({ node: `node ${index}`, station: null, name: null })),
     legs: legs.map((paths) => ({
       paths,
       lengthMetres: paths.length > 0 ? 1 : null,
@@ -942,7 +942,7 @@ const vehicleRisk = (marks: Partial<VehicleRiskResponse>): VehicleRiskResponse =
   vehicles: [],
   sitsAt: 'a crossing',
   from: null,
-  stop: { node: 'crossing', station: null },
+  stop: { node: 'crossing', station: null, name: null },
   position: { x: 25, y: 0, z: 10 },
   numbers: [],
   fluidStation: null,

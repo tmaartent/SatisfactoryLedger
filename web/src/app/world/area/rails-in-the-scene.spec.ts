@@ -762,6 +762,7 @@ describe('the train risks of an area', () => {
         to: { station: 'b', name: 'B' },
         tracks: route,
         blocks: [],
+        lengthMetres: 100,
       },
     ],
     unpredictableLegs: [],

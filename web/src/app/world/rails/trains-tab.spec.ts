@@ -75,6 +75,7 @@ const coalExpress: TrainResponse = {
       to: stop('Copper Hill'),
       tracks: tracks.map((track) => track.id),
       blocks: tracks.map((track) => track.block),
+      lengthMetres: 100,
     },
   ],
 };

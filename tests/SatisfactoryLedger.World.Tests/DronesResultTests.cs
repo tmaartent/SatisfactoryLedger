@@ -76,6 +76,34 @@ public class DronesResultTests
     }
 
     [Fact]
+    public void A_port_says_which_port_it_is_paired_with_and_how_far_that_is_without_a_drone_too()
+    {
+        PortRisksResult[] ports = [.. Compute(HandBuilt).Ports.Where(entry => entry.Port.Id is "iron" or "spare")];
+
+        Assert.Equal([(null, null), ("Copper Outpost", 1_000m)], ports.Select(entry => (entry.PairedWith?.Name, entry.FlatDistanceMetres)));
+    }
+
+    [Fact]
+    public void Each_port_of_a_pairing_says_its_own_which_the_other_need_not_return()
+    {
+        DronesResult result = Compute(new DroneLayoutDocument(
+            [
+                Port("a", "A", new PositionDocument(0, 0, 0), pairedWith: "b"),
+                Port("b", "B", new PositionDocument(100_000, 0, 0), pairedWith: "a"),
+                Port("c", "C", new PositionDocument(0, 100_000, 0), pairedWith: "a"),
+            ],
+            []));
+
+        Assert.Equal([("A", "B"), ("B", "A"), ("C", "A")], result.Ports.Select(entry => (entry.Port.Name, entry.PairedWith?.Name)));
+    }
+
+    [Fact]
+    public void A_port_says_whether_a_drone_can_refuel_there()
+    {
+        Assert.Equal(["copper", "steel", "zinc"], Compute(HandBuilt).Ports.Where(entry => entry.CanRefuel).Select(entry => entry.Port.Id));
+    }
+
+    [Fact]
     [Trait("Rule", "BR-A31")]
     public void A_drone_points_at_the_risks_it_shows_and_a_port_at_those_without_a_flight()
     {

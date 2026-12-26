@@ -4079,7 +4079,8 @@
           "from",
           "to",
           "tracks",
-          "blocks"
+          "blocks",
+          "lengthMetres"
         ],
         "type": "object",
         "properties": {
@@ -4101,6 +4102,10 @@
               "type": "integer",
               "format": "int32"
             }
+          },
+          "lengthMetres": {
+            "type": "number",
+            "format": "double"
           }
         }
       },
@@ -4922,12 +4927,35 @@
       "PortRisksResponse": {
         "required": [
           "port",
+          "pairedWith",
+          "flatDistanceMetres",
+          "canRefuel",
           "riskIndexes"
         ],
         "type": "object",
         "properties": {
           "port": {
             "$ref": "#/components/schemas/DronePortResponse"
+          },
+          "pairedWith": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DronePortResponse"
+              }
+            ]
+          },
+          "flatDistanceMetres": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "canRefuel": {
+            "type": "boolean"
           },
           "riskIndexes": {
             "type": "array",
@@ -7075,7 +7103,8 @@
       "VehicleStopResponse": {
         "required": [
           "node",
-          "station"
+          "station",
+          "name"
         ],
         "type": "object",
         "properties": {
@@ -7083,6 +7112,12 @@
             "type": "string"
           },
           "station": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
             "type": [
               "null",
               "string"
