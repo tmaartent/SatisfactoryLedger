@@ -26,6 +26,20 @@ internal static partial class IronWorld
         notCheckedBecause = (string?)null,
     });
 
+    public static FakeLedgerApi WithOnlyUnnamedVehicles()
+    {
+        FakeLedgerApi api = Api();
+        api.Answer(VehiclesPath, new
+        {
+            holdsVehiclePaths = true,
+            vehicles = new[] { Vehicle("v-1", "", [CoalYard, SteelYard]), Vehicle("v-2", "", [CoalYard, SteelYard]) },
+            vehicleRiskKinds = Array.Empty<object>(),
+            vehicleRisksNotCheckedBecause = (string?)null,
+            flowAnalysisPending = false,
+        });
+        return api;
+    }
+
     private static void Vehicles(FakeLedgerApi api)
     {
         object noWay = VehicleRisk("stationUnreachable", ["v-1", "v-2"], CoalYard, SteelYard);
@@ -42,7 +56,7 @@ internal static partial class IronWorld
             vehicles = new[]
             {
                 Vehicle("v-1", "Coal Truck", [CoalYard, SteelYard], VehicleRisk("noFuelOnTheRoute", ["v-1"], from: null, CoalYard), noWay, waitCycle, throughPath, cantKeepUp),
-                Vehicle("v-2", "Plate Tractor", [CoalYard, SteelYard], noWay, waitCycle, throughPath),
+                TractorThatCannotDrive("v-2", "Plate Tractor", noWay, waitCycle, throughPath),
                 Vehicle("v-3", "", [], VehicleRisk("notEnoughStations", ["v-3"], from: null, VehicleStop("node-3", station: null, name: null))),
             },
             vehicleRiskKinds = new[]
@@ -87,13 +101,31 @@ internal static partial class IronWorld
         error = (string?)null,
         fuel = "Desc_Coal_C",
         stops,
-        legs = Array.Empty<object>(),
+        legs = stops.Length == 0 ? [] : new[] { VehicleLeg(310.5, problem: null), VehicleLeg(290, problem: null) },
+        routeLengthMetres = stops.Length == 0 ? (double?)null : 600.5,
+        roundTripSeconds = stops.Length == 0 ? (double?)null : 95.5,
+        refuelsAt = stops.Length == 0 ? [] : new[] { "station-1" },
+        risks,
+        riskCount = risks.Length,
+    };
+
+    private static object TractorThatCannotDrive(string id, string name, params object[] risks) => new
+    {
+        id,
+        type = "tractor",
+        name,
+        error = "Unable to reach station",
+        fuel = (string?)null,
+        stops = new[] { CoalYard, SteelYard, VehicleStop("node-3", station: null, name: null) },
+        legs = new[] { VehicleLeg(lengthMetres: null, "noWay"), VehicleLeg(lengthMetres: null, "tie"), VehicleLeg(45, problem: null) },
         routeLengthMetres = (double?)null,
         roundTripSeconds = (double?)null,
         refuelsAt = Array.Empty<string>(),
         risks,
         riskCount = risks.Length,
     };
+
+    private static object VehicleLeg(double? lengthMetres, string? problem) => new { paths = new[] { "path-9" }, lengthMetres, problem };
 
     private static object VehicleRisk(
         string kind, string[] vehicles, object? from, object stop, object[]? waits = null, string[]? docking = null, string[]? heldUp = null, object? fuelStop = null) => new

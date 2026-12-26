@@ -8,20 +8,31 @@ internal sealed class VehicleRisks(LedgerClient ledger, GameDataSource gameData)
 {
     private const string AboutTheWholeRoute = "noFuelOnTheRoute";
 
-    public string Name => "vehicle";
+    private const string Family = "vehicle";
+
+    public string Name => Family;
+
+    public static FamilyRisks Of(VehiclesResponse vehicles, IEnumerable<VehicleRiskResponse> of, GameData game)
+    {
+        Dictionary<string, VehicleResponse> vehicleOf = vehicles.Vehicles.ToDictionary(vehicle => vehicle.Id);
+        Dictionary<string, RiskKindResponse> kindOf = vehicles.VehicleRiskKinds.ToDictionary(kind => kind.Kind);
+        return new FamilyRisks(
+            vehicles.VehicleRiskKinds,
+            vehicles.VehicleRisksNotCheckedBecause,
+            [.. of.DistinctBy(KeyOf).Select(risk => AnswerOf(risk, kindOf[risk.Kind], ids => [.. ids.Select(id => vehicleOf[id])], game))]);
+    }
 
     public async Task<WorkedOut<FamilyRisks>> ReadAsync(string snapshotId, CancellationToken cancellationToken)
     {
         GameData game = await gameData.GetAsync(cancellationToken);
-        return (await ledger.GetVehiclesAsync(snapshotId, cancellationToken)).Map(vehicles => Of(vehicles, game));
+        return (await ledger.GetVehiclesAsync(snapshotId, cancellationToken))
+            .Map(vehicles => Of(vehicles, vehicles.Vehicles.SelectMany(vehicle => vehicle.Risks), game));
     }
 
     private static string KeyOf(VehicleRiskResponse risk) => string.Join(
         '\n', [risk.Kind, risk.SitsAt, risk.From?.Node, risk.Stop?.Node, "vehicles", .. risk.Vehicles, "waits", .. risk.Waits.Select(wait => wait.Stop.Node)]);
 
-    private static string NameOf(VehicleResponse vehicle) => string.IsNullOrWhiteSpace(vehicle.Name) ? "a vehicle without a name" : vehicle.Name;
-
-    private static string NameOf(VehicleStopResponse stop) => stop.Name is null ? "a stop without a truck station" : Wording.Station(stop.Name);
+    private static string NameOf(VehicleStopResponse stop) => Wording.TruckStop(stop.Name);
 
     private static IEnumerable<DesignRiskNumber> FuelOf(FuelStopResponse stop, GameData game) =>
     [
@@ -29,22 +40,7 @@ internal sealed class VehicleRisks(LedgerClient ledger, GameDataSource gameData)
         new($"{game.Item(stop.Fuel)} its belts could bring", stop.CouldBringPerMinute, "items/min"),
     ];
 
-    private FamilyRisks Of(VehiclesResponse vehicles, GameData game)
-    {
-        Dictionary<string, VehicleResponse> vehicleOf = vehicles.Vehicles.ToDictionary(vehicle => vehicle.Id);
-        Dictionary<string, RiskKindResponse> kindOf = vehicles.VehicleRiskKinds.ToDictionary(kind => kind.Kind);
-        return new FamilyRisks(
-            vehicles.VehicleRiskKinds,
-            vehicles.VehicleRisksNotCheckedBecause,
-            [
-                .. vehicles.Vehicles
-                    .SelectMany(vehicle => vehicle.Risks)
-                    .DistinctBy(KeyOf)
-                    .Select(risk => AnswerOf(risk, kindOf[risk.Kind], ids => [.. ids.Select(id => vehicleOf[id])], game)),
-            ]);
-    }
-
-    private DesignRiskAnswer AnswerOf(
+    private static DesignRiskAnswer AnswerOf(
         VehicleRiskResponse risk, RiskKindResponse kind, Func<IReadOnlyList<string>, IReadOnlyList<VehicleResponse>> vehiclesOf, GameData game)
     {
         IReadOnlyList<VehicleResponse> vehicles = vehiclesOf(risk.Vehicles);
@@ -63,7 +59,7 @@ internal sealed class VehicleRisks(LedgerClient ledger, GameDataSource gameData)
             + (risk.HeldUp.Count > 0 ? $", holding up {VehicleNames(vehiclesOf(risk.HeldUp))}" : "");
         IEnumerable<VehicleStopResponse> named = [.. new[] { risk.From, risk.Stop }.OfType<VehicleStopResponse>(), .. route, .. waits];
         return DesignRiskAnswer.Of(
-            Name,
+            Family,
             kind,
             where,
             [.. vehicles.Select(vehicle => vehicle.Name), .. named.Select(stop => stop.Name).OfType<string>()],
@@ -72,6 +68,6 @@ internal sealed class VehicleRisks(LedgerClient ledger, GameDataSource gameData)
 
         static string StopNames(IEnumerable<VehicleStopResponse> all) => Wording.List([.. all.DistinctBy(stop => stop.Node).Select(NameOf)]);
 
-        static string VehicleNames(IEnumerable<VehicleResponse> all) => Wording.Counted(all.Select(NameOf));
+        static string VehicleNames(IEnumerable<VehicleResponse> all) => Wording.Counted(all.Select(vehicle => Wording.Vehicle(vehicle.Name)));
     }
 }

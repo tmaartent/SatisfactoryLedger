@@ -1,6 +1,7 @@
 using ModelContextProtocol;
 
 using SatisfactoryLedger.Mcp.Answers;
+using SatisfactoryLedger.Mcp.Catalog;
 using SatisfactoryLedger.Mcp.LedgerApi;
 
 namespace SatisfactoryLedger.Mcp.DesignRisks;
@@ -12,6 +13,9 @@ internal sealed class DesignRiskFamilies(IEnumerable<IDesignRiskFamily> families
     private readonly IReadOnlyList<IDesignRiskFamily> _families = [.. families];
 
     public static IReadOnlyList<DesignRiskAnswer> RisksOf(TrainResponse train, RailsResponse rails) => [.. Ranked(TrainRisks.Of(rails, train.Risks))];
+
+    public static IReadOnlyList<DesignRiskAnswer> RisksOf(VehicleResponse vehicle, VehiclesResponse vehicles, GameData game) =>
+        [.. Ranked(VehicleRisks.Of(vehicles, vehicle.Risks, game))];
 
     public async Task<DesignRisksSummary> SummaryAsync(string snapshotId, CancellationToken cancellationToken)
     {

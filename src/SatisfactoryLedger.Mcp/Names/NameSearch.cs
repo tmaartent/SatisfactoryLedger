@@ -39,9 +39,15 @@ internal static class NameSearch
     public static McpException NoneCalled(IEnumerable<string> names, string words, string what, string? whyNone = null)
     {
         string wanted = words.Trim();
+        List<string> all = [.. names];
+        if (all.Count == 0)
+        {
+            return new McpException($"There's no {what} to look among. {whyNone}".TrimEnd());
+        }
+
         string[] closest =
         [
-            .. names
+            .. all
                 .Where(name => !string.IsNullOrWhiteSpace(name))
                 .Distinct()
                 .OrderBy(name => Distance(name, wanted))
@@ -49,7 +55,7 @@ internal static class NameSearch
                 .Take(NamesSuggested),
         ];
         return new McpException(closest.Length == 0
-            ? $"There's no {what} to look among. {whyNone}".TrimEnd()
+            ? $"No {what} has a name. Ask with an empty name to get them all."
             : $"No {what} is called \"{wanted}\". The closest names: {string.Join(", ", closest)}.");
     }
 
