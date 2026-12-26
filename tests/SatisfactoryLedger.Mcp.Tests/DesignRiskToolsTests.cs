@@ -127,17 +127,26 @@ public class DesignRiskToolsTests
     }
 
     [Fact]
-    public async Task Sums_up_the_train_risks_of_the_newest_snapshot_per_kind_with_why_a_kind_was_not_checked()
+    public async Task Sums_up_the_families_of_the_newest_snapshot_with_the_total_of_all_of_them()
     {
         await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.Api());
 
         JsonElement summary = await server.CallAsync("get_design_risks_summary");
 
         Assert.Equal(IronWorld.Newest, summary.GetProperty("snapshotId").GetString());
-        Assert.Equal(3, summary.GetProperty("total").GetInt32());
-        JsonElement trains = Assert.Single(summary.GetProperty("families").EnumerateArray());
-        Assert.Equal("train", trains.GetProperty("family").GetString());
+        Assert.Equal(["pipe", "train"], summary.GetProperty("families").EnumerateArray().Select(family => family.GetProperty("family").GetString()));
+        Assert.Equal(5, summary.GetProperty("total").GetInt32());
+    }
+
+    [Fact]
+    public async Task Sums_up_the_train_risks_of_the_newest_snapshot_per_kind_with_why_a_kind_was_not_checked()
+    {
+        await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.Api());
+
+        JsonElement trains = await server.SummaryOfFamilyAsync("train");
+
         Assert.Equal("ready", trains.GetProperty("status").GetString());
+        Assert.Equal(3, trains.GetProperty("total").GetInt32());
         JsonElement[] kinds = [.. trains.GetProperty("kinds").EnumerateArray()];
         Assert.Equal(8, kinds.Length);
         JsonElement waitCycle = kinds.Single(k => k.GetProperty("kind").GetString() == "waitCycle");
@@ -154,7 +163,7 @@ public class DesignRiskToolsTests
     {
         await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.WithTrainRisksPending());
 
-        JsonElement trains = (await server.CallAsync("get_design_risks_summary")).GetProperty("families")[0];
+        JsonElement trains = await server.SummaryOfFamilyAsync("train");
 
         Assert.Equal("pending", trains.GetProperty("status").GetString());
     }
@@ -164,7 +173,7 @@ public class DesignRiskToolsTests
     {
         await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.WithTrainRisksFailed());
 
-        JsonElement trains = (await server.CallAsync("get_design_risks_summary")).GetProperty("families")[0];
+        JsonElement trains = await server.SummaryOfFamilyAsync("train");
 
         Assert.Equal("failed", trains.GetProperty("status").GetString());
         Assert.Equal("A track joins itself.", trains.GetProperty("reason").GetString());

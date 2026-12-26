@@ -12,6 +12,7 @@ internal static partial class IronWorld
     {
         var api = new FakeLedgerApi();
         Catalog(api);
+        Pipes(api);
         Rails(api);
         api.Answer("/api/v1/world/snapshots", new[]
         {
@@ -165,6 +166,10 @@ internal static partial class IronWorld
             new { id = "Build_ConveyorBeltMk3_C", name = "Conveyor Belt Mk.3", inGame = true },
             new { id = "Build_ConveyorBeltMk4_C", name = "Conveyor Belt Mk.4", inGame = true },
             new { id = "Build_MinerMk2_C", name = "Miner Mk.2", inGame = true },
+            new { id = "Build_GeneratorCoal_C", name = "Coal-Powered Generator", inGame = true },
+            new { id = "Build_WaterPump_C", name = "Water Extractor", inGame = true },
+            new { id = "Build_PipelinePump_C", name = "Pipeline Pump Mk.1", inGame = true },
+            new { id = "Build_PipeStorageTank_C", name = "Fluid Buffer", inGame = true },
         });
         object[] recipes =
         [
