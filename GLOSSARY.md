@@ -489,7 +489,10 @@ Whether a snapshot's analysis is ready: *pending* until it's computed, *ready*, 
 Something the analysis reports about a snapshot, with where it stands in the game: every machine and why one runs below 100%, a bottleneck, unused supply, or a source of unknown rate and how long its stock lasts (BR-A9, BR-A11 to A13).
 
 **Design Risk**:
-A pattern in a pipe network or a **rail network** that will fail, or a **needless part**, whether or not it fails in this snapshot. Named by a title and a summary of its source's advice: for a pipe network the Pipeline Manual and its page, for a rail network the game's own signal error or the wiki's page. Not a **Finding**: a finding says how the snapshot runs.
+A pattern that will fail, or a **needless part**, whether or not it fails in this snapshot. Six families: of a pipe network, of a **rail network** (a **rail design risk**), of a **train**'s route (a **train risk**), of the **vehicle path layout** (a **vehicle path design risk**), of a **vehicle**'s route (a **vehicle risk**) and of a drone's flight (a **drone risk**). Named by a title and a summary of its source's advice: for a pipe network the Pipeline Manual and its page, for a rail network the game's own signal error or the wiki's page. Not a **Finding**: a finding says how the snapshot runs.
+
+**Nearest station** (of a design risk):
+For a **rail design risk** or a **vehicle path design risk**, the train or truck station on the same network that lies closest to it in a straight line, and how far: how a player finds the risk without a map ("a dead end 340 m from Coal Mine"). A network with no station has none; the risk is then placed by its position alone.
 
 **Needless Part**:
 A design risk whose part does nothing where it's built: it costs a build or power and changes nothing about how the network runs, like a pump on a gas line, or a pump the fluid reaches past without, within the design **head lift**. Minor, since nothing fails, but still a design risk: one more part to build, power and get wrong.
