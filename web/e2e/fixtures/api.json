@@ -1,9 +1,9 @@
 {
-  "snapshot": "01a2a49e-c88e-73ec-834c-b5a6214070df",
-  "pipes": "01a2a49e-cbf5-7cbf-af82-7d121ac4ea66",
-  "rails": "01a2a49e-c4fe-7033-9469-3ea1c4da2d4c",
-  "trucks": "01a2a49e-cf2a-755f-9834-505d91bddbd3",
-  "factory": "01a2a49f-249d-7592-86e4-f0ad998c3621",
+  "snapshot": "01a2b46c-e172-7226-9885-a64fe894f542",
+  "pipes": "01a2b46c-e82d-79bd-8a22-0f35f4c9129a",
+  "rails": "01a2b46c-dabd-7a24-b97d-4a32b76a0b08",
+  "trucks": "01a2b46c-ecbe-713f-be3d-b942c9fecb3d",
+  "factory": "01a2b46d-6b76-7537-8a7a-aeb7db56b4fd",
   "answers": {
     "GET /api/v1/catalog/buildables": {
       "status": 200,
@@ -15512,11 +15512,11 @@
       "status": 200,
       "body": [
         {
-          "id": "01a2a49e-cf2a-755f-9834-505d91bddbd3",
+          "id": "01a2b46c-ecbe-713f-be3d-b942c9fecb3d",
           "sessionName": "Truck Test World",
           "gameBuild": 588266,
           "savedAt": "2026-12-21T19:24:04.69+00:00",
-          "importedAt": "2026-12-23T20:36:40.874658+00:00",
+          "importedAt": "2026-12-26T22:16:07.102666+00:00",
           "counts": {
             "machines": 0,
             "providers": 4,
@@ -15527,11 +15527,11 @@
           "analysis": "ready"
         },
         {
-          "id": "01a2a49e-cbf5-7cbf-af82-7d121ac4ea66",
+          "id": "01a2b46c-e82d-79bd-8a22-0f35f4c9129a",
           "sessionName": "Pipe Test World",
           "gameBuild": 523335,
           "savedAt": "2026-12-08T15:38:18.423+00:00",
-          "importedAt": "2026-12-23T20:36:40.053589+00:00",
+          "importedAt": "2026-12-26T22:16:05.933227+00:00",
           "counts": {
             "machines": 71,
             "providers": 65,
@@ -15542,11 +15542,11 @@
           "analysis": "ready"
         },
         {
-          "id": "01a2a49e-c88e-73ec-834c-b5a6214070df",
+          "id": "01a2b46c-e172-7226-9885-a64fe894f542",
           "sessionName": "Development",
           "gameBuild": 517554,
           "savedAt": "2026-11-06T08:07:28.721+00:00",
-          "importedAt": "2026-12-23T20:36:39.182411+00:00",
+          "importedAt": "2026-12-26T22:16:04.210635+00:00",
           "counts": {
             "machines": 5,
             "providers": 7,
@@ -15557,11 +15557,11 @@
           "analysis": "ready"
         },
         {
-          "id": "01a2a49e-c4fe-7033-9469-3ea1c4da2d4c",
+          "id": "01a2b46c-dabd-7a24-b97d-4a32b76a0b08",
           "sessionName": "Train Test World",
           "gameBuild": 588266,
           "savedAt": "2026-12-16T11:34:27.845+00:00",
-          "importedAt": "2026-12-23T20:36:38.27029+00:00",
+          "importedAt": "2026-12-26T22:16:02.493952+00:00",
           "counts": {
             "machines": 0,
             "providers": 0,
@@ -15573,14 +15573,14 @@
         }
       ]
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c4fe-7033-9469-3ea1c4da2d4c": {
+    "GET /api/v1/world/snapshots/01a2b46c-dabd-7a24-b97d-4a32b76a0b08": {
       "status": 200,
       "body": {
-        "id": "01a2a49e-c4fe-7033-9469-3ea1c4da2d4c",
+        "id": "01a2b46c-dabd-7a24-b97d-4a32b76a0b08",
         "sessionName": "Train Test World",
         "gameBuild": 588266,
         "savedAt": "2026-12-16T11:34:27.845+00:00",
-        "importedAt": "2026-12-23T20:36:38.27029+00:00",
+        "importedAt": "2026-12-26T22:16:02.493952+00:00",
         "counts": {
           "machines": 0,
           "providers": 0,
@@ -15593,7 +15593,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c4fe-7033-9469-3ea1c4da2d4c/analysis": {
+    "GET /api/v1/world/snapshots/01a2b46c-dabd-7a24-b97d-4a32b76a0b08/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -15622,7 +15622,7 @@
         "truckStations": []
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c4fe-7033-9469-3ea1c4da2d4c/design-risks": {
+    "GET /api/v1/world/snapshots/01a2b46c-dabd-7a24-b97d-4a32b76a0b08/design-risks": {
       "status": 200,
       "body": {
         "risks": [],
@@ -15774,7 +15774,7 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c4fe-7033-9469-3ea1c4da2d4c/drones": {
+    "GET /api/v1/world/snapshots/01a2b46c-dabd-7a24-b97d-4a32b76a0b08/drones": {
       "status": 200,
       "body": {
         "holdsDrones": true,
@@ -15846,11 +15846,11 @@
         "risksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c4fe-7033-9469-3ea1c4da2d4c/factories": {
+    "GET /api/v1/world/snapshots/01a2b46c-dabd-7a24-b97d-4a32b76a0b08/factories": {
       "status": 200,
       "body": []
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c4fe-7033-9469-3ea1c4da2d4c/map": {
+    "GET /api/v1/world/snapshots/01a2b46c-dabd-7a24-b97d-4a32b76a0b08/map": {
       "status": 200,
       "body": {
         "machines": [],
@@ -33845,7 +33845,7 @@
         "holdsSavedPlaces": true
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c4fe-7033-9469-3ea1c4da2d4c/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a2b46c-dabd-7a24-b97d-4a32b76a0b08/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -33865,7 +33865,8 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": null
           },
           {
             "kind": "noExitSignal",
@@ -33883,7 +33884,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Skövde",
+              "metres": 20
+            }
           },
           {
             "kind": "noExitSignal",
@@ -33906,7 +33911,8 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": null
           },
           {
             "kind": "signalLoopsIntoItself",
@@ -33930,7 +33936,8 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": null
           },
           {
             "kind": "mixedEntrySignals",
@@ -33969,7 +33976,8 @@
             ],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": null
           },
           {
             "kind": "stationInAPathBlock",
@@ -33993,7 +34001,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Rotterdam",
+              "metres": 34.3
+            }
           },
           {
             "kind": "deadEnd",
@@ -34011,7 +34023,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 35",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34029,7 +34045,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 34",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34047,7 +34067,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 33",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34065,7 +34089,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 56",
+              "metres": 24
+            }
           },
           {
             "kind": "deadEnd",
@@ -34083,7 +34111,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 55",
+              "metres": 24
+            }
           },
           {
             "kind": "deadEnd",
@@ -34101,7 +34133,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 54",
+              "metres": 24
+            }
           },
           {
             "kind": "deadEnd",
@@ -34119,7 +34155,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 56",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34137,7 +34177,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 55",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34155,7 +34199,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 54",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34173,7 +34221,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 32",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34191,7 +34243,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 45",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34209,7 +34265,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Gare",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34227,7 +34287,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 46",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34245,7 +34309,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Smedjebacken",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34263,7 +34331,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Balti Jaam",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34281,7 +34353,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 44",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34299,7 +34375,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 43",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34317,7 +34397,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Ludvika",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34335,7 +34419,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Milano",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34353,7 +34441,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Wuppertal",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34371,7 +34463,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Borlänge",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34387,7 +34483,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Novosibirsk",
+              "metres": 33
+            }
           },
           {
             "kind": "deadEnd",
@@ -34403,7 +34503,8 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": null
           },
           {
             "kind": "deadEnd",
@@ -34419,7 +34520,8 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": null
           },
           {
             "kind": "deadEnd",
@@ -34435,7 +34537,8 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": null
           },
           {
             "kind": "deadEnd",
@@ -34451,7 +34554,8 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": null
           },
           {
             "kind": "deadEnd",
@@ -34467,7 +34571,8 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": null
           },
           {
             "kind": "deadEnd",
@@ -34483,7 +34588,8 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": null
           },
           {
             "kind": "deadEnd",
@@ -34499,7 +34605,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Gare",
+              "metres": 32
+            }
           },
           {
             "kind": "deadEnd",
@@ -34515,7 +34625,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Smedjebacken",
+              "metres": 33
+            }
           },
           {
             "kind": "deadEnd",
@@ -34531,7 +34645,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Balti Jaam",
+              "metres": 57
+            }
           },
           {
             "kind": "stationReachedOnlyBackwards",
@@ -34549,7 +34667,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Balti Jaam",
+              "metres": 8
+            }
           },
           {
             "kind": "stationReachedOnlyBackwards",
@@ -34567,7 +34689,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Ludvika",
+              "metres": 8
+            }
           },
           {
             "kind": "stationReachedOnlyBackwards",
@@ -34585,7 +34711,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Milano",
+              "metres": 8
+            }
           },
           {
             "kind": "twoWayTrackSignalledOneWay",
@@ -34604,7 +34734,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Milano",
+              "metres": 8
+            }
           },
           {
             "kind": "twoWayTrackSignalledOneWay",
@@ -34623,7 +34757,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Ludvika",
+              "metres": 8
+            }
           },
           {
             "kind": "junctionGuardedByBlockSignals",
@@ -34653,7 +34791,11 @@
             "signals": [
               "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2147028655",
               "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2147029699"
-            ]
+            ],
+            "nearestStation": {
+              "name": "Train Station 52",
+              "metres": 25.8
+            }
           },
           {
             "kind": "junctionGuardedByBlockSignals",
@@ -34684,7 +34826,11 @@
             "signals": [
               "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2147174069",
               "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2147174772"
-            ]
+            ],
+            "nearestStation": {
+              "name": "Train Station 45",
+              "metres": 60.8
+            }
           },
           {
             "kind": "junctionGuardedByBlockSignals",
@@ -34713,7 +34859,8 @@
             "signals": [
               "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2147288270",
               "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2147288814"
-            ]
+            ],
+            "nearestStation": null
           },
           {
             "kind": "deadEndStation",
@@ -34731,7 +34878,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 35",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEndStation",
@@ -34749,7 +34900,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 34",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEndStation",
@@ -34767,7 +34922,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 33",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEndStation",
@@ -34785,7 +34944,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 32",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEndStation",
@@ -34803,7 +34966,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 45",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEndStation",
@@ -34821,7 +34988,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 46",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEndStation",
@@ -34839,7 +35010,11 @@
             "numbers": [],
             "unused": false,
             "trains": ["A13 Wrong"],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Hamburg",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEndStation",
@@ -34857,7 +35032,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 44",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEndStation",
@@ -34875,7 +35054,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 43",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEndStation",
@@ -34893,7 +35076,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Ludvika",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEndStation",
@@ -34911,7 +35098,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Milano",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEndStation",
@@ -34929,7 +35120,11 @@
             "numbers": [],
             "unused": false,
             "trains": ["T6 Wrong 1", "T6 Wrong 2"],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 49",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEndStation",
@@ -34947,7 +35142,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Wuppertal",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEndStation",
@@ -34965,7 +35164,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Borlänge",
+              "metres": 8
+            }
           },
           {
             "kind": "twoWayTrackSplitIntoBlocks",
@@ -34997,7 +35200,11 @@
             ],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Lund",
+              "metres": 52
+            }
           },
           {
             "kind": "twoWayTrackSplitIntoBlocks",
@@ -35030,7 +35237,11 @@
             ],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Milano",
+              "metres": 8
+            }
           },
           {
             "kind": "twoWayTrackSplitIntoBlocks",
@@ -35066,7 +35277,11 @@
             ],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Wuppertal",
+              "metres": 57.2
+            }
           },
           {
             "kind": "twoWayTrackSplitIntoBlocks",
@@ -35097,7 +35312,11 @@
             ],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "'s-Hertogenbosch",
+              "metres": 46.8
+            }
           },
           {
             "kind": "ringOfBlocks",
@@ -35134,7 +35353,11 @@
             ],
             "unused": false,
             "trains": ["A15 Wrong 1", "A15 Wrong 2", "A15 Wrong 3"],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 21",
+              "metres": 30.2
+            }
           },
           {
             "kind": "signalOnNoTrack",
@@ -35152,7 +35375,8 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": null
           },
           {
             "kind": "pathSignalWhereABlockSignalWouldDo",
@@ -35172,7 +35396,8 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": ["Persistent_Level:PersistentLevel.Build_RailroadPathSignal_C_2147265790"]
+            "signals": ["Persistent_Level:PersistentLevel.Build_RailroadPathSignal_C_2147265790"],
+            "nearestStation": null
           }
         ],
         "kinds": [
@@ -35320,7 +35545,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c4fe-7033-9469-3ea1c4da2d4c/rails": {
+    "GET /api/v1/world/snapshots/01a2b46c-dabd-7a24-b97d-4a32b76a0b08/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,
@@ -41676,7 +41901,7 @@
         "trainRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c4fe-7033-9469-3ea1c4da2d4c/vehicle-path-design-risks": {
+    "GET /api/v1/world/snapshots/01a2b46c-dabd-7a24-b97d-4a32b76a0b08/vehicle-path-design-risks": {
       "status": 200,
       "body": {
         "risks": [],
@@ -41705,7 +41930,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c4fe-7033-9469-3ea1c4da2d4c/vehicles": {
+    "GET /api/v1/world/snapshots/01a2b46c-dabd-7a24-b97d-4a32b76a0b08/vehicles": {
       "status": 200,
       "body": {
         "holdsVehiclePaths": true,
@@ -41786,14 +42011,14 @@
         "flowAnalysisPending": false
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df": {
+    "GET /api/v1/world/snapshots/01a2b46c-e172-7226-9885-a64fe894f542": {
       "status": 200,
       "body": {
-        "id": "01a2a49e-c88e-73ec-834c-b5a6214070df",
+        "id": "01a2b46c-e172-7226-9885-a64fe894f542",
         "sessionName": "Development",
         "gameBuild": 517554,
         "savedAt": "2026-11-06T08:07:28.721+00:00",
-        "importedAt": "2026-12-23T20:36:39.182411+00:00",
+        "importedAt": "2026-12-26T22:16:04.210635+00:00",
         "counts": {
           "machines": 5,
           "providers": 7,
@@ -41806,7 +42031,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df/analysis": {
+    "GET /api/v1/world/snapshots/01a2b46c-e172-7226-9885-a64fe894f542/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -42142,7 +42367,7 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df/design-risks": {
+    "GET /api/v1/world/snapshots/01a2b46c-e172-7226-9885-a64fe894f542/design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -42360,7 +42585,7 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df/drones": {
+    "GET /api/v1/world/snapshots/01a2b46c-e172-7226-9885-a64fe894f542/drones": {
       "status": 200,
       "body": {
         "holdsDrones": true,
@@ -42445,11 +42670,11 @@
         "risksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df/factories": {
+    "GET /api/v1/world/snapshots/01a2b46c-e172-7226-9885-a64fe894f542/factories": {
       "status": 200,
       "body": [
         {
-          "factoryId": "01a2a49f-249d-7592-86e4-f0ad998c3621",
+          "factoryId": "01a2b46d-6b76-7537-8a7a-aeb7db56b4fd",
           "name": "Iron Plates",
           "traceable": true,
           "machines": [
@@ -42457,19 +42682,19 @@
               "id": "Persistent_Level:PersistentLevel.Build_ConstructorMk1_C_2147291547",
               "className": "Build_ConstructorMk1_C",
               "recipe": "Recipe_IronPlate_C",
-              "owner": "01a2a49f-249d-7592-86e4-f0ad998c3621"
+              "owner": "01a2b46d-6b76-7537-8a7a-aeb7db56b4fd"
             },
             {
               "id": "Persistent_Level:PersistentLevel.Build_SmelterMk1_C_2147301226",
               "className": "Build_SmelterMk1_C",
               "recipe": "Recipe_IngotIron_C",
-              "owner": "01a2a49f-249d-7592-86e4-f0ad998c3621"
+              "owner": "01a2b46d-6b76-7537-8a7a-aeb7db56b4fd"
             },
             {
               "id": "Persistent_Level:PersistentLevel.Build_SmelterMk1_C_2147301500",
               "className": "Build_SmelterMk1_C",
               "recipe": "Recipe_IngotIron_C",
-              "owner": "01a2a49f-249d-7592-86e4-f0ad998c3621"
+              "owner": "01a2b46d-6b76-7537-8a7a-aeb7db56b4fd"
             }
           ],
           "logistics": 15,
@@ -42511,10 +42736,10 @@
         }
       ]
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df/factories/01a2a49f-249d-7592-86e4-f0ad998c3621/analysis": {
+    "GET /api/v1/world/snapshots/01a2b46c-e172-7226-9885-a64fe894f542/factories/01a2b46d-6b76-7537-8a7a-aeb7db56b4fd/analysis": {
       "status": 200,
       "body": {
-        "factoryId": "01a2a49f-249d-7592-86e4-f0ad998c3621",
+        "factoryId": "01a2b46d-6b76-7537-8a7a-aeb7db56b4fd",
         "name": "Iron Plates",
         "settled": true,
         "summary": {
@@ -42647,7 +42872,7 @@
         "unknownSupply": []
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df/map": {
+    "GET /api/v1/world/snapshots/01a2b46c-e172-7226-9885-a64fe894f542/map": {
       "status": 200,
       "body": {
         "machines": [
@@ -47630,7 +47855,7 @@
             "refuelling": "noVehicleRefuels",
             "fuelPerMinute": null,
             "fuel": null,
-            "cargo": [],
+            "cargo": ["Desc_Water_C"],
             "fuelInSlot": ["Desc_PackagedRocketFuel_C"],
             "holds": {
               "Desc_Water_C": 110.109
@@ -47708,7 +47933,7 @@
         "holdsSavedPlaces": true
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a2b46c-e172-7226-9885-a64fe894f542/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -47728,7 +47953,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Skövde",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -47746,7 +47975,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Skövde",
+              "metres": 56
+            }
           }
         ],
         "kinds": [
@@ -47894,7 +48127,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df/rails": {
+    "GET /api/v1/world/snapshots/01a2b46c-e172-7226-9885-a64fe894f542/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,
@@ -48011,7 +48244,7 @@
         "trainRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df/vehicle-path-design-risks": {
+    "GET /api/v1/world/snapshots/01a2b46c-e172-7226-9885-a64fe894f542/vehicle-path-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -48027,7 +48260,8 @@
             "numbers": [],
             "unused": false,
             "station": "",
-            "way": null
+            "way": null,
+            "nearestStation": null
           },
           {
             "kind": "stationOffThePaths",
@@ -48041,7 +48275,8 @@
             "numbers": [],
             "unused": false,
             "station": "",
-            "way": null
+            "way": null,
+            "nearestStation": null
           },
           {
             "kind": "stationOffThePaths",
@@ -48055,7 +48290,8 @@
             "numbers": [],
             "unused": false,
             "station": "",
-            "way": null
+            "way": null,
+            "nearestStation": null
           },
           {
             "kind": "stationOffThePaths",
@@ -48069,7 +48305,8 @@
             "numbers": [],
             "unused": false,
             "station": "",
-            "way": null
+            "way": null,
+            "nearestStation": null
           }
         ],
         "kinds": [
@@ -48097,7 +48334,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df/vehicles": {
+    "GET /api/v1/world/snapshots/01a2b46c-e172-7226-9885-a64fe894f542/vehicles": {
       "status": 200,
       "body": {
         "holdsVehiclePaths": true,
@@ -48178,14 +48415,14 @@
         "flowAnalysisPending": false
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cbf5-7cbf-af82-7d121ac4ea66": {
+    "GET /api/v1/world/snapshots/01a2b46c-e82d-79bd-8a22-0f35f4c9129a": {
       "status": 200,
       "body": {
-        "id": "01a2a49e-cbf5-7cbf-af82-7d121ac4ea66",
+        "id": "01a2b46c-e82d-79bd-8a22-0f35f4c9129a",
         "sessionName": "Pipe Test World",
         "gameBuild": 523335,
         "savedAt": "2026-12-08T15:38:18.423+00:00",
-        "importedAt": "2026-12-23T20:36:40.053589+00:00",
+        "importedAt": "2026-12-26T22:16:05.933227+00:00",
         "counts": {
           "machines": 71,
           "providers": 65,
@@ -48198,7 +48435,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cbf5-7cbf-af82-7d121ac4ea66/analysis": {
+    "GET /api/v1/world/snapshots/01a2b46c-e82d-79bd-8a22-0f35f4c9129a/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -52940,7 +53177,7 @@
         "truckStations": []
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cbf5-7cbf-af82-7d121ac4ea66/design-risks": {
+    "GET /api/v1/world/snapshots/01a2b46c-e82d-79bd-8a22-0f35f4c9129a/design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -56405,7 +56642,7 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cbf5-7cbf-af82-7d121ac4ea66/drones": {
+    "GET /api/v1/world/snapshots/01a2b46c-e82d-79bd-8a22-0f35f4c9129a/drones": {
       "status": 200,
       "body": {
         "holdsDrones": true,
@@ -56477,11 +56714,11 @@
         "risksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cbf5-7cbf-af82-7d121ac4ea66/factories": {
+    "GET /api/v1/world/snapshots/01a2b46c-e82d-79bd-8a22-0f35f4c9129a/factories": {
       "status": 200,
       "body": []
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cbf5-7cbf-af82-7d121ac4ea66/map": {
+    "GET /api/v1/world/snapshots/01a2b46c-e82d-79bd-8a22-0f35f4c9129a/map": {
       "status": 200,
       "body": {
         "machines": [
@@ -116767,7 +117004,7 @@
         "holdsSavedPlaces": true
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cbf5-7cbf-af82-7d121ac4ea66/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a2b46c-e82d-79bd-8a22-0f35f4c9129a/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -116787,7 +117024,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Timmersdala",
+              "metres": 24
+            }
           },
           {
             "kind": "deadEnd",
@@ -116805,7 +117046,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Timmersdala",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -116823,7 +117068,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Tilburg",
+              "metres": 24
+            }
           },
           {
             "kind": "deadEnd",
@@ -116841,7 +117090,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Tilburg",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -116859,7 +117112,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Skövde",
+              "metres": 24
+            }
           },
           {
             "kind": "deadEnd",
@@ -116877,7 +117134,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Skövde",
+              "metres": 8
+            }
           }
         ],
         "kinds": [
@@ -117025,7 +117286,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cbf5-7cbf-af82-7d121ac4ea66/rails": {
+    "GET /api/v1/world/snapshots/01a2b46c-e82d-79bd-8a22-0f35f4c9129a/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,
@@ -117154,7 +117415,7 @@
         "trainRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cbf5-7cbf-af82-7d121ac4ea66/vehicle-path-design-risks": {
+    "GET /api/v1/world/snapshots/01a2b46c-e82d-79bd-8a22-0f35f4c9129a/vehicle-path-design-risks": {
       "status": 200,
       "body": {
         "risks": [],
@@ -117183,7 +117444,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cbf5-7cbf-af82-7d121ac4ea66/vehicles": {
+    "GET /api/v1/world/snapshots/01a2b46c-e82d-79bd-8a22-0f35f4c9129a/vehicles": {
       "status": 200,
       "body": {
         "holdsVehiclePaths": true,
@@ -117264,14 +117525,14 @@
         "flowAnalysisPending": false
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cf2a-755f-9834-505d91bddbd3": {
+    "GET /api/v1/world/snapshots/01a2b46c-ecbe-713f-be3d-b942c9fecb3d": {
       "status": 200,
       "body": {
-        "id": "01a2a49e-cf2a-755f-9834-505d91bddbd3",
+        "id": "01a2b46c-ecbe-713f-be3d-b942c9fecb3d",
         "sessionName": "Truck Test World",
         "gameBuild": 588266,
         "savedAt": "2026-12-21T19:24:04.69+00:00",
-        "importedAt": "2026-12-23T20:36:40.874658+00:00",
+        "importedAt": "2026-12-26T22:16:07.102666+00:00",
         "counts": {
           "machines": 0,
           "providers": 4,
@@ -117284,7 +117545,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cf2a-755f-9834-505d91bddbd3/analysis": {
+    "GET /api/v1/world/snapshots/01a2b46c-ecbe-713f-be3d-b942c9fecb3d/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -117582,7 +117843,7 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cf2a-755f-9834-505d91bddbd3/design-risks": {
+    "GET /api/v1/world/snapshots/01a2b46c-ecbe-713f-be3d-b942c9fecb3d/design-risks": {
       "status": 200,
       "body": {
         "risks": [],
@@ -117734,7 +117995,7 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cf2a-755f-9834-505d91bddbd3/drones": {
+    "GET /api/v1/world/snapshots/01a2b46c-ecbe-713f-be3d-b942c9fecb3d/drones": {
       "status": 200,
       "body": {
         "holdsDrones": true,
@@ -117806,11 +118067,11 @@
         "risksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cf2a-755f-9834-505d91bddbd3/factories": {
+    "GET /api/v1/world/snapshots/01a2b46c-ecbe-713f-be3d-b942c9fecb3d/factories": {
       "status": 200,
       "body": []
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cf2a-755f-9834-505d91bddbd3/map": {
+    "GET /api/v1/world/snapshots/01a2b46c-ecbe-713f-be3d-b942c9fecb3d/map": {
       "status": 200,
       "body": {
         "machines": [],
@@ -179996,7 +180257,7 @@
         "holdsSavedPlaces": true
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cf2a-755f-9834-505d91bddbd3/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a2b46c-ecbe-713f-be3d-b942c9fecb3d/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [],
@@ -180145,7 +180406,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cf2a-755f-9834-505d91bddbd3/rails": {
+    "GET /api/v1/world/snapshots/01a2b46c-ecbe-713f-be3d-b942c9fecb3d/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,
@@ -180237,7 +180498,7 @@
         "trainRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cf2a-755f-9834-505d91bddbd3/vehicle-path-design-risks": {
+    "GET /api/v1/world/snapshots/01a2b46c-ecbe-713f-be3d-b942c9fecb3d/vehicle-path-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -180259,7 +180520,8 @@
             ],
             "unused": false,
             "station": "Not connected station",
-            "way": null
+            "way": null,
+            "nearestStation": null
           },
           {
             "kind": "stationOffThePaths",
@@ -180279,7 +180541,8 @@
             ],
             "unused": false,
             "station": "E1 BUILT BEFORE",
-            "way": null
+            "way": null,
+            "nearestStation": null
           },
           {
             "kind": "deadEnd",
@@ -180293,7 +180556,11 @@
             "numbers": [],
             "unused": false,
             "station": null,
-            "way": "onlyArrive"
+            "way": "onlyArrive",
+            "nearestStation": {
+              "name": "B3 1",
+              "metres": 41.3
+            }
           },
           {
             "kind": "deadEnd",
@@ -180307,7 +180574,11 @@
             "numbers": [],
             "unused": false,
             "station": null,
-            "way": "onlyArrive"
+            "way": "onlyArrive",
+            "nearestStation": {
+              "name": "E2 Wrong Out",
+              "metres": 15.3
+            }
           },
           {
             "kind": "deadEnd",
@@ -180321,7 +180592,11 @@
             "numbers": [],
             "unused": false,
             "station": null,
-            "way": "onlyLeave"
+            "way": "onlyLeave",
+            "nearestStation": {
+              "name": "E2 Wrong In",
+              "metres": 26.1
+            }
           }
         ],
         "kinds": [
@@ -180349,7 +180624,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cf2a-755f-9834-505d91bddbd3/vehicles": {
+    "GET /api/v1/world/snapshots/01a2b46c-ecbe-713f-be3d-b942c9fecb3d/vehicles": {
       "status": 200,
       "body": {
         "holdsVehiclePaths": true,

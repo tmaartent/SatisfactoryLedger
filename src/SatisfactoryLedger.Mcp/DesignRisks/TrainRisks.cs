@@ -38,14 +38,6 @@ internal sealed class TrainRisks(LedgerClient ledger) : IDesignRiskFamily
             }
             + (heldUp.Count > 0 ? $", holding up {Wording.List(heldUp)}" : "");
         string[] stations = [.. new[] { risk.From?.Name, risk.To?.Name }.OfType<string>()];
-        return new DesignRiskAnswer(
-            Name,
-            kind.Kind,
-            kind.Title,
-            kind.Order,
-            where,
-            [.. trains.Concat(heldUp).Concat(stations).Distinct()],
-            risk.Position is { } at ? new Metres(at.X, at.Y, at.Z) : null,
-            [.. risk.Numbers.Select(number => new RiskNumber(number.Name, number.Value, number.Unit))]);
+        return DesignRiskAnswer.Of(Name, kind, where, [.. trains, .. heldUp, .. stations], risk.Position, risk.Numbers);
     }
 }

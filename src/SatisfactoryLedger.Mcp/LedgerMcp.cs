@@ -38,6 +38,7 @@ public static class LedgerMcp
         builder.Services.AddMemoryCache();
         builder.Services.AddScoped<SnapshotChoice>();
         builder.Services.AddScoped<GameDataSource>();
+        builder.Services.AddScoped<IDesignRiskFamily, PipeRisks>();
         builder.Services.AddScoped<IDesignRiskFamily, TrainRisks>();
         builder.Services.AddScoped<DesignRiskFamilies>();
 
