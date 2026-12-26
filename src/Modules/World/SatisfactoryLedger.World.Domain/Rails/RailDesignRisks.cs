@@ -12,10 +12,26 @@ public static class RailDesignRisks
     public static RiskReport<RailDesignRiskKind, RailDesignRisk> Find(RailLayout layout)
     {
         HashSet<BuildableId> onUnused = [.. layout.Networks.Where(layout.IsUnused).SelectMany(network => network.Tracks).Select(track => track.Id)];
+        Dictionary<BuildableId, RailNetwork> networkOf = layout.Networks
+            .SelectMany(network => network.Tracks.Select(track => (track.Id, Network: network)))
+            .ToDictionary(track => track.Id, track => track.Network);
         return RailDesignRiskKinds.Ranking.Checked(
-            SignalErrors.Of(layout).Concat(TrackEndRisks(layout)).Concat(SignalPatterns.Of(layout)).Concat(StationRisks.Of(layout)).Concat(StructuralDeadlocks.Of(layout)).Select(risk => risk with { Unused = risk.Tracks.Any(onUnused.Contains) }),
+            SignalErrors.Of(layout).Concat(TrackEndRisks(layout)).Concat(SignalPatterns.Of(layout)).Concat(StationRisks.Of(layout)).Concat(StructuralDeadlocks.Of(layout))
+                .Select(risk => risk with
+                {
+                    Unused = risk.Tracks.Any(onUnused.Contains),
+                    NearestStation = NearestStation.To(risk.Place, StationsOn(risk, networkOf, layout)),
+                }),
             ByTheBuildableItSitsAt);
     }
+
+    private static IEnumerable<(string Name, PointInMetres At)> StationsOn(RailDesignRisk risk, Dictionary<BuildableId, RailNetwork> networkOf, RailLayout layout) =>
+        risk.Tracks
+            .Select(track => networkOf.GetValueOrDefault(track))
+            .OfType<RailNetwork>()
+            .Take(1)
+            .SelectMany(network => network.Stations)
+            .Select(station => (station.Name, layout.PlaceOf(station)));
 
     private static IEnumerable<RailDesignRisk> TrackEndRisks(RailLayout layout)
     {

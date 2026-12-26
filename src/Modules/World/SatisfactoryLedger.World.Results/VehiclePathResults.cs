@@ -116,7 +116,8 @@ public static class VehiclePathResults
         [.. risk.Numbers.Select(RiskReports.NumberOf)],
         risk.Unused,
         risk.Station,
-        risk.Way?.As<Wire.DeadEndWay>());
+        risk.Way?.As<Wire.DeadEndWay>(),
+        RiskReports.NearestStationOf(risk.NearestStation));
 
     private static Wire.VehicleRiskResult RiskOf(VehiclePathLayout layout, VehicleRisk risk) => new(
         risk.Kind.As<Wire.VehicleRiskKind>(),

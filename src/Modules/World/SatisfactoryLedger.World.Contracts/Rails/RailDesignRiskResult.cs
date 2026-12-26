@@ -12,4 +12,5 @@ public sealed record RailDesignRiskResult(
     IReadOnlyList<DesignRiskNumberDocument> Numbers,
     bool Unused,
     IReadOnlyList<string> Trains,
-    IReadOnlyList<string> Signals);
+    IReadOnlyList<string> Signals,
+    NearestStationDocument? NearestStation);

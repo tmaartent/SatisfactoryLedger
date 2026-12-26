@@ -14,4 +14,6 @@ public sealed record VehiclePathDesignRisk(
     public string? Station { get; init; }
 
     public DeadEndWay? Way { get; init; }
+
+    public NearestStation? NearestStation { get; init; }
 }

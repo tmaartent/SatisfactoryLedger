@@ -17,6 +17,7 @@ const junction: RailDesignRiskResponse = {
   unused: false,
   trains: [],
   signals: [],
+  nearestStation: null,
 };
 
 const doesNotFit: TrainRiskResponse = {
@@ -52,6 +53,7 @@ const roadEnd: VehiclePathDesignRiskResponse = {
   unused: true,
   station: null,
   way: 'onlyArrive',
+  nearestStation: null,
 };
 
 const unreachable: VehicleRiskResponse = {

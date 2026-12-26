@@ -140,6 +140,7 @@ const railDesignRisks: RailDesignRisksResponse = {
       unused: false,
       trains: [],
       signals: [],
+      nearestStation: null,
     },
   ],
   kinds: [

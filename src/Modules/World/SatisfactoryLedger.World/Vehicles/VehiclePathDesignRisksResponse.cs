@@ -18,7 +18,8 @@ internal sealed record VehiclePathDesignRisksResponse(
                 [.. risk.Numbers.Select(DesignRiskNumber.From)],
                 risk.Unused,
                 risk.Station,
-                risk.Way)),
+                risk.Way,
+                NearestStationResponse.From(risk.NearestStation))),
         ],
         [.. vehicles.DesignRisks.Kinds.Select(kind => kind.ToResponse())],
         vehicles.DesignRisks.NotCheckedBecause);
