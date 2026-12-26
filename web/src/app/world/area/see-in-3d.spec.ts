@@ -53,6 +53,7 @@ const roadEnd: VehiclePathDesignRiskResponse = {
   unused: true,
   station: null,
   way: 'onlyArrive',
+  nearestStation: null,
 };
 
 const unreachable: VehicleRiskResponse = {

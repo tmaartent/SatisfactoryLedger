@@ -754,6 +754,7 @@ const designRisk = (
   unused: false,
   station: null,
   way: null,
+  nearestStation: null,
   ...marks,
 });
 

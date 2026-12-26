@@ -6734,7 +6734,8 @@
           "numbers",
           "unused",
           "station",
-          "way"
+          "way",
+          "nearestStation"
         ],
         "type": "object",
         "properties": {
@@ -6782,6 +6783,16 @@
               },
               {
                 "$ref": "#/components/schemas/DeadEndWay"
+              }
+            ]
+          },
+          "nearestStation": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/NearestStationResponse"
               }
             ]
           }

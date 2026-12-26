@@ -1,5 +1,5 @@
 {
-  "version": 8,
+  "version": 9,
   "holdsVehiclePaths": true,
   "vehicles": [
     {
@@ -1251,7 +1251,11 @@
         },
         "numbers": [],
         "unused": false,
-        "way": "onlyArrive"
+        "way": "onlyArrive",
+        "nearestStation": {
+          "name": "B3 1",
+          "metres": 41.3
+        }
       },
       {
         "kind": "deadEnd",
@@ -1266,7 +1270,11 @@
         },
         "numbers": [],
         "unused": false,
-        "way": "onlyArrive"
+        "way": "onlyArrive",
+        "nearestStation": {
+          "name": "E2 Wrong Out",
+          "metres": 15.3
+        }
       },
       {
         "kind": "deadEnd",
@@ -1281,7 +1289,11 @@
         },
         "numbers": [],
         "unused": false,
-        "way": "onlyLeave"
+        "way": "onlyLeave",
+        "nearestStation": {
+          "name": "E2 Wrong In",
+          "metres": 26.1
+        }
       }
     ]
   },
