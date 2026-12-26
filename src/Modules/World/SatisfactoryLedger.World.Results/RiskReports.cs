@@ -48,6 +48,9 @@ internal static class RiskReports
             .SelectMany((risk, index) => concernedBy(risk).Select(concerned => (Concerned: concerned, Index: index)))
             .ToLookup(entry => entry.Concerned, entry => entry.Index);
 
+    public static NearestStationDocument? NearestStationOf(NearestStation? station) =>
+        station is { } nearest ? new NearestStationDocument(nearest.Name, Math.Round(nearest.Metres, MetreDecimals)) : null;
+
     public static DesignRiskNumberDocument NumberOf(DesignRiskNumber number)
     {
         ArgumentNullException.ThrowIfNull(number);

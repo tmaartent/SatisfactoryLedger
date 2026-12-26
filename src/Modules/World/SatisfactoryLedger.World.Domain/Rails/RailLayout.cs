@@ -157,6 +157,12 @@ public sealed class RailLayout
         return new TrackEndPlace(EndAt(end), Inward(end).Negated());
     }
 
+    public PointInMetres PlaceOf(TrainStation station)
+    {
+        ArgumentNullException.ThrowIfNull(station);
+        return EndAt(new TrackEnd(station.Track, 0)).MidwayTo(EndAt(new TrackEnd(station.Track, 1)));
+    }
+
     public IReadOnlyDictionary<BuildableId, Track> TracksById => byId;
 
     public Block BlockOf(Track track) => blockOf[track.Id];

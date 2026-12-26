@@ -16,6 +16,8 @@ public sealed record RailDesignRisk(
 
     public IReadOnlyList<BuildableId> Signals { get; init; } = [];
 
+    public NearestStation? NearestStation { get; init; }
+
     internal static RailDesignRisk Found(
         RailDesignRiskKind kind,
         RailRiskSite site,

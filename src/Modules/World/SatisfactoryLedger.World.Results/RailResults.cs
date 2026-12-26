@@ -109,7 +109,8 @@ public static class RailResults
         [.. risk.Numbers.Select(RiskReports.NumberOf)],
         risk.Unused,
         risk.Trains,
-        [.. risk.Signals.Select(signal => signal.Id)]);
+        [.. risk.Signals.Select(signal => signal.Id)],
+        RiskReports.NearestStationOf(risk.NearestStation));
 
     private static RiskReportResult<Wire.TrainRiskKind, Wire.TrainRiskOrder, TrainRiskResult> ReportDocumentOf(RiskReport<TrainRiskKind, TrainRisk> report) =>
         RiskReports.DocumentOf<TrainRiskKind, TrainRiskOrder, TrainRisk, Wire.TrainRiskKind, Wire.TrainRiskOrder, TrainRiskResult>(report, TrainRiskKinds.Of, RiskOf);

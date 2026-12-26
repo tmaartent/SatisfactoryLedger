@@ -106,6 +106,7 @@ const aDeadEnd: RailDesignRisksResponse = {
       unused: false,
       trains: [],
       signals: [],
+      nearestStation: null,
     },
   ],
   kinds: [],

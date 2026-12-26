@@ -18,6 +18,7 @@ const designRisk = (more: Partial<RailDesignRiskResponse>): RailDesignRiskRespon
   unused: false,
   trains: [],
   signals: [],
+  nearestStation: null,
   ...more,
 });
 const deadEnd = designRisk({});

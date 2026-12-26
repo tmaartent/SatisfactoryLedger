@@ -156,6 +156,22 @@ public sealed class WorldVehiclesApiTests(LedgerApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_vehicle_path_design_risk_names_its_nearest_station_and_how_far_it_is()
+    {
+        Snapshot snapshot = await ImportTruckTestWorldAsync();
+
+        HttpResponseMessage response = await _client.WaitUntilWorkedOutAsync($"/api/v1/world/snapshots/{snapshot.Id}/vehicle-path-design-risks");
+
+        JsonNode report = (await response.Content.ReadFromJsonAsync<JsonNode>(TestContext.Current.CancellationToken))!;
+        Assert.Contains(
+            ("E2 Wrong Out", 15.3),
+            report["risks"]!.AsArray()
+                .Select(risk => risk!["nearestStation"])
+                .OfType<JsonNode>()
+                .Select(nearest => (nearest["name"]!.GetValue<string>(), nearest["metres"]!.GetValue<double>())));
+    }
+
+    [Fact]
     public async Task The_vehicles_are_stored_as_a_kind_of_their_own_with_their_version()
     {
         Snapshot snapshot = await ImportTruckTestWorldAsync();

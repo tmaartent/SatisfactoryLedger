@@ -4759,6 +4759,22 @@
           }
         }
       },
+      "NearestStationResponse": {
+        "required": [
+          "name",
+          "metres"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "metres": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "OutputDestination": {
         "required": [
           "kind",
@@ -5100,7 +5116,8 @@
           "numbers",
           "unused",
           "trains",
-          "signals"
+          "signals",
+          "nearestStation"
         ],
         "type": "object",
         "properties": {
@@ -5155,6 +5172,16 @@
             "items": {
               "type": "string"
             }
+          },
+          "nearestStation": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/NearestStationResponse"
+              }
+            ]
           }
         }
       },
@@ -6707,7 +6734,8 @@
           "numbers",
           "unused",
           "station",
-          "way"
+          "way",
+          "nearestStation"
         ],
         "type": "object",
         "properties": {
@@ -6755,6 +6783,16 @@
               },
               {
                 "$ref": "#/components/schemas/DeadEndWay"
+              }
+            ]
+          },
+          "nearestStation": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/NearestStationResponse"
               }
             ]
           }

@@ -21,6 +21,7 @@ const deadEnd: VehiclePathDesignRiskResponse = {
   station: null,
   unused: false,
   way: null,
+  nearestStation: null,
 };
 
 const farAway: VehiclePathDesignRiskResponse = {

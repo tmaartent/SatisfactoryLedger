@@ -11,4 +11,5 @@ internal sealed record VehiclePathDesignRiskResponse(
     IReadOnlyList<DesignRiskNumber> Numbers,
     bool Unused,
     string? Station,
-    DeadEndWay? Way);
+    DeadEndWay? Way,
+    NearestStationResponse? NearestStation);
