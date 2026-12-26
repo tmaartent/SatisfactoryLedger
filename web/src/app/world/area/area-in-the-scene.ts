@@ -8,7 +8,7 @@ import { MapConveyor } from '../../api/models/map-conveyor';
 import { WorldMapResponse } from '../../api/models/world-map-response';
 import { Position } from '../../shared/display';
 import { MachineStatus, statusColours } from '../map/map-model';
-import { disposeGeometry, Press, ScreenPoint, Stage } from '../stage/stage';
+import { emptyGroup, Press, ScreenPoint, Stage } from '../stage/stage';
 import { NamedPieces } from './layers-in-the-scene';
 import {
   Area,
@@ -306,7 +306,7 @@ class AreaDrawing {
   private readonly markerGeometry = new THREE.SphereGeometry(1.2, 12, 8);
 
   draw(world: WorldMapResponse, area: Area, buildings: AreaBuilding[], looks: Looks): void {
-    this.content.clear();
+    emptyGroup(this.content);
     this.clipToArea(area, middleOf(area));
     const footprints = new Map(
       world.footprints.map((footprint): [string, FootprintDocument] => [footprint.id, footprint]),
@@ -369,7 +369,7 @@ class AreaDrawing {
     area: Area,
     buildings: AreaBuilding[],
   ): void {
-    this.previewLayer.clear();
+    emptyGroup(this.previewLayer, this.markerGeometry);
     if (!preview || !world) return;
 
     const at = (p: Position) => sceneAt(area, p);
@@ -410,8 +410,7 @@ class AreaDrawing {
   }
 
   drawSelected(conveyor: MapConveyor | null, area: Area): void {
-    this.selectionLayer.traverse(disposeGeometry);
-    this.selectionLayer.clear();
+    emptyGroup(this.selectionLayer);
     if (!conveyor || conveyor.curve.length < 2) return;
     const at = (p: Position) => sceneAt(area, p);
     this.selectionLayer.add(
@@ -487,7 +486,8 @@ class AreaDrawing {
   }
 
   dispose(): void {
-    this.content.traverse(disposeGeometry);
+    [this.content, this.previewLayer, this.selectionLayer].forEach((layer) => emptyGroup(layer));
+    this.markerGeometry.dispose();
     this.materials.forEach((material) => material.dispose());
     this.outlineMaterials.forEach((material) => material.dispose());
   }

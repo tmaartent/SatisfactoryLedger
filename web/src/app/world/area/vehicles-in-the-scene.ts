@@ -13,7 +13,7 @@ import { VehicleChoice, VehicleShapes, VehiclesTabKey } from '../vehicles/vehicl
 import { VehicleRiskChoice, vehicleRiskChoice } from '../vehicles/vehicle-risk-choice';
 import { VehicleRoute } from '../vehicles/vehicle-route';
 import { pickedPathColour } from '../route-colours';
-import { disposeGeometry } from '../stage/stage';
+import { emptyGroup } from '../stage/stage';
 import { Area, curveInArea, inArea, inCentimetres, middleOf, toScene } from './area-model';
 import { LayerMaterials } from './layer-materials';
 import { LitInTheScene, NamedPieces, PressableLayer, SceneLayer } from './layers-in-the-scene';
@@ -225,7 +225,7 @@ class PathDrawing {
   }
 
   highlight(path: MapVehiclePath | undefined, middle: { x: number; y: number }): void {
-    empty(this.picked);
+    emptyGroup(this.picked);
     if (!path) return;
     const mesh = litRibbon(
       [curvePoints(path.curve, middle)],
@@ -241,7 +241,7 @@ class PathDrawing {
     middle: { x: number; y: number },
     faded: boolean,
   ): void {
-    empty(this.drawn);
+    emptyGroup(this.drawn);
     this.faded = faded;
     const points = new Map(paths.map((path) => [path.id, curvePoints(path.curve, middle)]));
     const byLook = new Map<string, { look: PathLook; ids: string[] }>();
@@ -265,8 +265,8 @@ class PathDrawing {
   }
 
   dispose(): void {
-    empty(this.drawn);
-    empty(this.picked);
+    emptyGroup(this.drawn);
+    emptyGroup(this.picked);
     this.materials.dispose();
   }
 
@@ -281,11 +281,6 @@ class PathDrawing {
     pieces.forEach((piece) => piece.dispose());
     this.drawn.add(mesh);
   }
-}
-
-function empty(group: THREE.Group): void {
-  group.traverse(disposeGeometry);
-  group.clear();
 }
 
 function sideBySide(

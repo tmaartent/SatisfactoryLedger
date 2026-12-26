@@ -33,6 +33,14 @@ export function disposeGeometry(object: THREE.Object3D): void {
     object.geometry.dispose();
 }
 
+export function emptyGroup(group: THREE.Group, shared?: THREE.BufferGeometry): void {
+  group.traverse((object) => {
+    if (!shared || !(object instanceof THREE.Mesh) || object.geometry !== shared)
+      disposeGeometry(object);
+  });
+  group.clear();
+}
+
 function webGl(): StageRenderer {
   return new THREE.WebGLRenderer({ antialias: true });
 }

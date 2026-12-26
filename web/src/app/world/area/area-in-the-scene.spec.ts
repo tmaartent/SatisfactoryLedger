@@ -146,6 +146,17 @@ function previewOwning(logistics: string[]): FactoryPreview {
   };
 }
 
+function shapesIn(scene: THREE.Scene, layer: string) {
+  const shapes: THREE.BufferGeometry[] = [];
+  scene.getObjectByName(layer)!.traverse((object) => {
+    if (object instanceof THREE.Mesh || object instanceof THREE.LineSegments)
+      shapes.push(object.geometry);
+  });
+  const letGo = new Set<THREE.BufferGeometry>();
+  for (const shape of shapes) shape.addEventListener('dispose', () => letGo.add(shape));
+  return { shapes, kept: () => shapes.filter((shape) => !letGo.has(shape)) };
+}
+
 function drawnInTheScene() {
   const placed = inTheScene();
   placed.loadedWorld.set(world);
@@ -288,6 +299,51 @@ describe('the area in the 3D view', () => {
     settled();
 
     expect(scene.getObjectByName('factory-preview')!.children).toHaveLength(1);
+  });
+
+  it('lets go of the shapes of the drawing before when the area is drawn again', () => {
+    const { factories, analysis, scene, settled } = drawnInTheScene();
+    factories.set([{ factoryId: 'f1', name: 'Iron', machines: [{ id: 'smelter', owner: 'f1' }] }]);
+    settled();
+    const before = shapesIn(scene, 'area');
+    expect(before.kept()).toHaveLength(5);
+
+    analysis.set({ machines: [], generators: [], bottlenecks: [] });
+    settled();
+
+    expect(before.kept()).toEqual([]);
+    expect(shapesIn(scene, 'area').shapes).toHaveLength(5);
+  });
+
+  it('lets go of the preview before, and keeps the ball its handovers share', () => {
+    const { preview, scene, settled } = drawnInTheScene();
+    const inside = { id: 'smelter', className: smelter.className };
+    preview.set({ ...previewOwning(['belt']), outputs: [{ inside, items: [], outside: null }] });
+    settled();
+    const before = shapesIn(scene, 'factory-preview');
+    const [, ball] = before.shapes;
+    expect(before.kept()).toHaveLength(2);
+
+    preview.set(undefined);
+    settled();
+
+    expect(before.kept()).toEqual([ball]);
+  });
+
+  it('lets go of everything drawn once the view is closed', () => {
+    const { area, preview, press, scene, settled } = drawnInTheScene();
+    const inside = { id: 'smelter', className: smelter.className };
+    preview.set({ ...previewOwning(['belt']), outputs: [{ inside, items: [], outside: null }] });
+    press(5, 5);
+    settled();
+    const drawn = ['area', 'factory-preview', 'selected-conveyor'].map((layer) =>
+      shapesIn(scene, layer),
+    );
+    expect(drawn.map(({ shapes }) => shapes.length)).toEqual([4, 2, 1]);
+
+    area.dispose();
+
+    expect(drawn.flatMap(({ kept }) => kept())).toEqual([]);
   });
 
   it('places on screen the machines that can be chosen and are shown', () => {
