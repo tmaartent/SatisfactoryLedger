@@ -50,4 +50,21 @@ internal sealed class LookupTools(LedgerClient ledger, SnapshotChoice snapshots,
         return NameSearch.Find(vehicles.Vehicles, vehicle => vehicle.Name, name, limit, "vehicle", vehicles.VehicleRisksNotCheckedBecause)
             .Map(vehicle => VehicleAnswer.Of(vehicle, game, DesignRiskFamilies.RisksOf(vehicle, vehicles, game)));
     }
+
+    [McpServerTool(Name = "find_drone_ports", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [Description(
+        "The drone ports in a snapshot by name. Each with the port it's paired with and the flat distance to it in metres, how many drones are " +
+        "based there, the home port of each drone flying in, the drones queueing there and for how many seconds, whether it can refuel drones, " +
+        "and its drone risks with those of the drones using it. A pairing needn't be mutual.")]
+    public async Task<Found<DronePortAnswer>> FindDronePortsAsync(
+        [Description("The port's name as the game shows it, or part of it, e.g. \"Coal Port\"; empty for all of them, also those without a name.")] string name,
+        [Description(LimitHelp)] int limit = 5,
+        [Description(SnapshotIdHelp)] string? snapshotId = null,
+        CancellationToken cancellationToken = default)
+    {
+        SnapshotSummaryResponse snapshot = await snapshots.ChooseAsync(snapshotId, cancellationToken);
+        DronesResponse drones = (await ledger.GetDronesAsync(snapshot.Id, cancellationToken)).OrThrow("drones");
+        return NameSearch.Find(drones.Ports, port => port.Port.Name, name, limit, "drone port", drones.RisksNotCheckedBecause)
+            .Map(port => DronePortAnswer.Of(port, drones, DesignRiskFamilies.RisksOf(port, drones)));
+    }
 }

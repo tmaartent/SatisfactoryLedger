@@ -17,6 +17,9 @@ internal sealed class DesignRiskFamilies(IEnumerable<IDesignRiskFamily> families
     public static IReadOnlyList<DesignRiskAnswer> RisksOf(VehicleResponse vehicle, VehiclesResponse vehicles, GameData game) =>
         [.. Ranked(VehicleRisks.Of(vehicles, vehicle.Risks, game))];
 
+    public static IReadOnlyList<DesignRiskAnswer> RisksOf(PortRisksResponse port, DronesResponse drones) =>
+        [.. Ranked(DroneRisks.Of(drones, [.. port.RiskIndexes, .. drones.BasedAt(port.Port).Concat(drones.FlyingInto(port.Port)).SelectMany(drone => drone.RiskIndexes)]))];
+
     public async Task<DesignRisksSummary> SummaryAsync(string snapshotId, CancellationToken cancellationToken)
     {
         List<DesignRiskFamilySummary> summaries = [];
