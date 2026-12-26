@@ -30,7 +30,7 @@ internal sealed class DroneRisks(LedgerClient ledger) : IDesignRiskFamily
                 .Select(drone => drone.PairedWith is { } paired ? $"from {NameOf(drone.Home)} to {NameOf(paired)}" : null)
                 .OfType<string>(),
         ];
-        string where = (risk.Port.Name.Length > 0 ? risk.Port.Name : "A port without a name")
+        string where = Wording.Sentence(NameOf(risk.Port))
             + flights.Length switch
             {
                 0 => "",
@@ -38,8 +38,7 @@ internal sealed class DroneRisks(LedgerClient ledger) : IDesignRiskFamily
                 _ => $", with the drones {Wording.List(flights)}",
             };
         IEnumerable<DronePortResponse> ports = [risk.Port, .. drones.SelectMany(drone => new[] { drone.Home, drone.PairedWith }).OfType<DronePortResponse>()];
-        return DesignRiskAnswer.Of(
-            Name, kind, where, ports.Select(port => port.Name).Where(name => name.Length > 0), risk.Port.Position, risk.Numbers);
+        return DesignRiskAnswer.Of(Name, kind, where, ports.Select(port => port.Name), risk.Port.Position, risk.Numbers);
     }
 
     private static string NameOf(DronePortResponse port) => port.Name.Length > 0 ? port.Name : "a port without a name";

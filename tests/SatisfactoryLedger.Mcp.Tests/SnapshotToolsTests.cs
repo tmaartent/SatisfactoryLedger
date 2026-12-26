@@ -102,7 +102,7 @@ public class SnapshotToolsTests
 
         JsonElement designRisks = (await server.CallAsync("get_findings_summary")).GetProperty("designRisks");
 
-        Assert.Equal(11, designRisks.GetProperty("total").GetInt32());
+        Assert.Equal(19, designRisks.GetProperty("total").GetInt32());
         Assert.Contains("get_design_risks_summary", designRisks.GetProperty("more").GetString(), StringComparison.Ordinal);
         Assert.False(designRisks.TryGetProperty("risks", out _));
     }

@@ -25,12 +25,9 @@ internal sealed partial class PipeRisks(LedgerClient ledger, GameDataSource game
     private DesignRiskAnswer AnswerOf(PipeRiskResponse risk, RiskKindResponse kind, GameData game)
     {
         string piece = ClassInAnId().Match(risk.Piece) is { Success: true } match ? game.Building(match.Groups["class"].Value) : "Pipe piece";
-        List<KeyValuePair<string, int>> machines = [.. risk.Machines.CountBy(machine => game.Building(machine.ClassName)).OrderByDescending(building => building.Value)];
-        string network = machines.Count == 0
-            ? "a pipe network with no machines"
-            : $"the pipe network of {Wording.List([.. machines.Select(building => building.Value == 1 ? building.Key : $"{building.Key} ×{building.Value}")])}";
-        return DesignRiskAnswer.Of(
-            Name, kind, $"{piece}, on {network}", [piece, .. machines.Select(building => building.Key)], risk.Position, risk.Numbers, risk.Unconnected);
+        string[] machines = [.. risk.Machines.Select(machine => game.Building(machine.ClassName))];
+        string network = machines.Length == 0 ? "a pipe network with no machines" : $"the pipe network of {Wording.Counted(machines)}";
+        return DesignRiskAnswer.Of(Name, kind, $"{piece}, on {network}", [piece, .. machines], risk.Position, risk.Numbers, risk.Unconnected);
     }
 
     [GeneratedRegex(@"\.(?<class>Build_\w+_C)_\d+$")]

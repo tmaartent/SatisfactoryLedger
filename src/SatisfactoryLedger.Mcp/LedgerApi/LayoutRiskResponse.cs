@@ -6,4 +6,5 @@ internal sealed record LayoutRiskResponse(
     IReadOnlyList<DesignRiskNumber> Numbers,
     bool Unused,
     IReadOnlyList<string>? Trains,
+    string? Station,
     NearestStationResponse? NearestStation);

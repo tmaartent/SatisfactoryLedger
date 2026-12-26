@@ -62,7 +62,8 @@ internal static partial class IronWorld
 
     private static object DronePort(string id, string name) => new { id, name, position = new { x = 400.5, y = 20, z = 8 } };
 
-    private static object RisksUnder(object port, params int[] riskIndexes) => new { port, riskIndexes };
+    private static object RisksUnder(object port, params int[] riskIndexes) =>
+        new { port, pairedWith = (object?)null, flatDistanceMetres = (double?)null, canRefuel = true, riskIndexes };
 
     private static object Drone(string id, object home, object? pairedWith, params int[] riskIndexes) =>
         new { id, home, pairedWith, queueing = (object?)null, riskIndexes };

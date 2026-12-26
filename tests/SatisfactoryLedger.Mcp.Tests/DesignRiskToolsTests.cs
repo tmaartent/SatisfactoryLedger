@@ -134,8 +134,10 @@ public class DesignRiskToolsTests
         JsonElement summary = await server.CallAsync("get_design_risks_summary");
 
         Assert.Equal(IronWorld.Newest, summary.GetProperty("snapshotId").GetString());
-        Assert.Equal(["pipe", "rail", "train", "drone"], summary.GetProperty("families").EnumerateArray().Select(family => family.GetProperty("family").GetString()));
-        Assert.Equal(11, summary.GetProperty("total").GetInt32());
+        Assert.Equal(
+            ["pipe", "rail", "train", "vehiclePath", "vehicle", "drone"],
+            summary.GetProperty("families").EnumerateArray().Select(family => family.GetProperty("family").GetString()));
+        Assert.Equal(19, summary.GetProperty("total").GetInt32());
     }
 
     [Fact]

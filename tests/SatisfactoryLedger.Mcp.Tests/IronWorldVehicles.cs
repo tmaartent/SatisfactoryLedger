@@ -1,0 +1,114 @@
+namespace SatisfactoryLedger.Mcp.Tests;
+
+internal static partial class IronWorld
+{
+    public const string VehiclePathDesignRisksPath = $"/api/v1/world/snapshots/{Newest}/vehicle-path-design-risks";
+
+    public const string VehiclesPath = $"/api/v1/world/snapshots/{Newest}/vehicles";
+
+    private static readonly object CoalYard = VehicleStop("node-1", "station-1", "Coal Yard");
+
+    private static readonly object SteelYard = VehicleStop("node-2", "station-2", "Steel Yard");
+
+    private static void VehiclePathDesign(FakeLedgerApi api) => api.Answer(VehiclePathDesignRisksPath, new
+    {
+        risks = new[]
+        {
+            VehiclePathDesignRisk("stationOffThePaths", [Number("nearest path node", 12.5, "m")], station: "Depot"),
+            VehiclePathDesignRisk("deadEnd", [], nearestStation: new { name = "Coal Yard", metres = 120.2 }),
+            VehiclePathDesignRisk("deadEnd", [], unused: true),
+        },
+        kinds = new[]
+        {
+            Kind("stationOffThePaths", [], "Station off the paths", "stopsVehicles"),
+            Kind("deadEnd", [], "Dead end", "stopsVehicles"),
+        },
+        notCheckedBecause = (string?)null,
+    });
+
+    private static void Vehicles(FakeLedgerApi api)
+    {
+        object noWay = VehicleRisk("stationUnreachable", ["v-1", "v-2"], CoalYard, SteelYard);
+        object waitCycle = VehicleRisk(
+            "waitCycleAtIntersections", ["v-1", "v-2"], from: null, CoalYard,
+            waits: [Wait(CoalYard, "v-1"), Wait(SteelYard, "v-2")]);
+        object throughPath = VehicleRisk("stationOnThroughPath", ["v-1", "v-2"], from: null, SteelYard, docking: ["v-1"], heldUp: ["v-2"]);
+        object cantKeepUp = VehicleRisk(
+            "fuelStopCantKeepUp", ["v-1"], from: null, CoalYard,
+            fuelStop: new { fuel = "Desc_Coal_C", neededPerMinute = 7.5, couldBringPerMinute = 3, shares = new[] { new { vehicle = "v-1", perMinute = 7.5 } } });
+        api.Answer(VehiclesPath, new
+        {
+            holdsVehiclePaths = true,
+            vehicles = new[]
+            {
+                Vehicle("v-1", "Coal Truck", [CoalYard, SteelYard], VehicleRisk("noFuelOnTheRoute", ["v-1"], from: null, CoalYard), noWay, waitCycle, throughPath, cantKeepUp),
+                Vehicle("v-2", "Plate Tractor", [CoalYard, SteelYard], noWay, waitCycle, throughPath),
+                Vehicle("v-3", "", [], VehicleRisk("notEnoughStations", ["v-3"], from: null, VehicleStop("node-3", station: null, name: null))),
+            },
+            vehicleRiskKinds = new[]
+            {
+                Kind("notEnoughStations", [], "Not enough stations", "stopsTheVehicle"),
+                Kind("stationUnreachable", [], "Station unreachable", "stopsTheVehicle"),
+                Kind("noFuelOnTheRoute", [], "No fuel on the route", "stopsTheVehicle"),
+                Kind(
+                    "fuelStopCantKeepUp", [], "Fuel stop can't keep up", "stopsLaterOrCanLock",
+                    notCheckedBecause: "Not checked at Oil Yard: a plain splitter on the way of its fuel carries mixed items."),
+                Kind("waitCycleAtIntersections", [], "Wait cycle at intersections", "stopsLaterOrCanLock"),
+                Kind("stationOnThroughPath", [], "Station on a through path", "delays"),
+            },
+            vehicleRisksNotCheckedBecause = (string?)null,
+            flowAnalysisPending = false,
+        });
+    }
+
+    private static object VehiclePathDesignRisk(
+        string kind, object[] numbers, string? station = null, object? nearestStation = null, bool unused = false) => new
+        {
+            kind,
+            sitsAt = "node-9",
+            paths = new[] { "path-9" },
+            position = new { x = 60, y = 70, z = 8 },
+            numbers,
+            unused,
+            station,
+            way = station is null ? "onlyArrive" : null,
+            nearestStation,
+        };
+
+    private static object VehicleStop(string node, string? station, string? name) => new { node, station, name };
+
+    private static object Wait(object stop, params string[] vehicles) => new { stop, vehicles };
+
+    private static object Vehicle(string id, string name, object[] stops, params object[] risks) => new
+    {
+        id,
+        type = "truck",
+        name,
+        error = (string?)null,
+        fuel = "Desc_Coal_C",
+        stops,
+        legs = Array.Empty<object>(),
+        routeLengthMetres = (double?)null,
+        roundTripSeconds = (double?)null,
+        refuelsAt = Array.Empty<string>(),
+        risks,
+        riskCount = risks.Length,
+    };
+
+    private static object VehicleRisk(
+        string kind, string[] vehicles, object? from, object stop, object[]? waits = null, string[]? docking = null, string[]? heldUp = null, object? fuelStop = null) => new
+        {
+            kind,
+            vehicles,
+            sitsAt = "station-1",
+            from,
+            stop,
+            position = new { x = 90.5, y = 70, z = 8 },
+            numbers = Array.Empty<object>(),
+            fluidStation = (bool?)null,
+            waits = waits ?? [],
+            docking = docking ?? [],
+            heldUp = heldUp ?? [],
+            fuelStop,
+        };
+}

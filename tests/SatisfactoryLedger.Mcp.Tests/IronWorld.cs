@@ -15,6 +15,8 @@ internal static partial class IronWorld
         Pipes(api);
         RailDesign(api);
         Rails(api);
+        VehiclePathDesign(api);
+        Vehicles(api);
         Drones(api);
         api.Answer("/api/v1/world/snapshots", new[]
         {
@@ -160,6 +162,7 @@ internal static partial class IronWorld
             Item("Desc_IronPlate_C", "Iron Plate"),
             Item("Desc_IronRod_C", "Iron Rod"),
             Item("Desc_Water_C", "Water", form: "fluid", raw: true),
+            Item("Desc_Coal_C", "Coal", raw: true),
         });
         api.Answer("/api/v1/catalog/buildables", new[]
         {
