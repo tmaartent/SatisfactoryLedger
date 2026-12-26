@@ -27,7 +27,7 @@ internal sealed record DesignRiskAnswer(
             kind.Title,
             kind.Order,
             where,
-            [.. names.Distinct()],
+            [.. names.Where(name => !string.IsNullOrWhiteSpace(name)).Distinct()],
             position is { } at ? new Metres(at.X, at.Y, at.Z) : null,
             [.. numbers.Select(number => new RiskNumber(number.Name, number.Value, number.Unit))],
             unused ? true : null);

@@ -1,3 +1,5 @@
+using SatisfactoryLedger.Mcp.LedgerApi;
+
 namespace SatisfactoryLedger.Mcp.DesignRisks;
 
 internal static class Wording
@@ -8,4 +10,21 @@ internal static class Wording
         1 => names[0],
         _ => string.Join(", ", names.Take(names.Count - 1)) + $" {conjunction} " + names[^1],
     };
+
+    public static string Counted(IEnumerable<string> names) =>
+        List([.. names.CountBy(name => name).OrderByDescending(name => name.Value).Select(name => name.Value == 1 ? name.Key : $"{name.Key} ×{name.Value}")]);
+
+    public static string Station(string name) => string.IsNullOrWhiteSpace(name) ? "a station without a name" : name;
+
+    public static string Place(NearestStationResponse? nearest, DesignRiskPosition? position) => (nearest, position) switch
+    {
+        ({ } station, _) when Whole(station.Metres) == 0 => $" at {Station(station.Name)}",
+        ({ } station, _) => $" {Whole(station.Metres)} m from {Station(station.Name)}",
+        (null, { } at) => $" at x {Whole(at.X)} m, y {Whole(at.Y)} m, z {Whole(at.Z)} m",
+        _ => "",
+    };
+
+    public static string Sentence(string words) => words.Length == 0 ? words : char.ToUpperInvariant(words[0]) + words[1..];
+
+    private static int Whole(double metres) => (int)Math.Round(metres);
 }

@@ -13,7 +13,11 @@ internal static partial class IronWorld
         var api = new FakeLedgerApi();
         Catalog(api);
         Pipes(api);
+        RailDesign(api);
         Rails(api);
+        VehiclePathDesign(api);
+        Vehicles(api);
+        Drones(api);
         api.Answer("/api/v1/world/snapshots", new[]
         {
             Snapshot(Newest, "2026-11-20T09:00:00Z", "ready"),
@@ -158,6 +162,7 @@ internal static partial class IronWorld
             Item("Desc_IronPlate_C", "Iron Plate"),
             Item("Desc_IronRod_C", "Iron Rod"),
             Item("Desc_Water_C", "Water", form: "fluid", raw: true),
+            Item("Desc_Coal_C", "Coal", raw: true),
         });
         api.Answer("/api/v1/catalog/buildables", new[]
         {

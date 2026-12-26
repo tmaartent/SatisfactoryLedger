@@ -39,7 +39,11 @@ public static class LedgerMcp
         builder.Services.AddScoped<SnapshotChoice>();
         builder.Services.AddScoped<GameDataSource>();
         builder.Services.AddScoped<IDesignRiskFamily, PipeRisks>();
+        builder.Services.AddScoped<IDesignRiskFamily>(services => new LayoutRisks("rail", services.GetRequiredService<LedgerClient>().GetRailDesignRisksAsync));
         builder.Services.AddScoped<IDesignRiskFamily, TrainRisks>();
+        builder.Services.AddScoped<IDesignRiskFamily>(services => new LayoutRisks("vehiclePath", services.GetRequiredService<LedgerClient>().GetVehiclePathDesignRisksAsync));
+        builder.Services.AddScoped<IDesignRiskFamily, VehicleRisks>();
+        builder.Services.AddScoped<IDesignRiskFamily, DroneRisks>();
         builder.Services.AddScoped<DesignRiskFamilies>();
 
         builder.Services.AddMcpServer(options =>

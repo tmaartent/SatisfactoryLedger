@@ -31,8 +31,20 @@ internal sealed class LedgerClient(HttpClient http)
     public Task<WorkedOut<PipeRisksResponse>> GetPipeRisksAsync(string snapshotId, CancellationToken cancellationToken) =>
         GetWorkedOutAsync<PipeRisksResponse>($"/api/v1/world/snapshots/{Uri.EscapeDataString(snapshotId)}/design-risks", cancellationToken);
 
+    public Task<WorkedOut<LayoutRisksResponse>> GetRailDesignRisksAsync(string snapshotId, CancellationToken cancellationToken) =>
+        GetWorkedOutAsync<LayoutRisksResponse>($"/api/v1/world/snapshots/{Uri.EscapeDataString(snapshotId)}/rail-design-risks", cancellationToken);
+
     public Task<WorkedOut<RailsResponse>> GetRailsAsync(string snapshotId, CancellationToken cancellationToken) =>
         GetWorkedOutAsync<RailsResponse>($"/api/v1/world/snapshots/{Uri.EscapeDataString(snapshotId)}/rails", cancellationToken);
+
+    public Task<WorkedOut<LayoutRisksResponse>> GetVehiclePathDesignRisksAsync(string snapshotId, CancellationToken cancellationToken) =>
+        GetWorkedOutAsync<LayoutRisksResponse>($"/api/v1/world/snapshots/{Uri.EscapeDataString(snapshotId)}/vehicle-path-design-risks", cancellationToken);
+
+    public Task<WorkedOut<VehiclesResponse>> GetVehiclesAsync(string snapshotId, CancellationToken cancellationToken) =>
+        GetWorkedOutAsync<VehiclesResponse>($"/api/v1/world/snapshots/{Uri.EscapeDataString(snapshotId)}/vehicles", cancellationToken);
+
+    public Task<WorkedOut<DronesResponse>> GetDronesAsync(string snapshotId, CancellationToken cancellationToken) =>
+        GetWorkedOutAsync<DronesResponse>($"/api/v1/world/snapshots/{Uri.EscapeDataString(snapshotId)}/drones", cancellationToken);
 
     public Task<IReadOnlyList<ItemResponse>> GetItemsAsync(CancellationToken cancellationToken) =>
         GetListAsync<ItemResponse>("/api/v1/catalog/items", cancellationToken);
