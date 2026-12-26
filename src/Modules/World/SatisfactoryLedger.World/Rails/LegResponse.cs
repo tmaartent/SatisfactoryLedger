@@ -1,3 +1,3 @@
 namespace SatisfactoryLedger.World.Rails;
 
-internal sealed record LegResponse(StopResponse From, StopResponse To, IReadOnlyList<string> Tracks, IReadOnlyList<int> Blocks);
+internal sealed record LegResponse(StopResponse From, StopResponse To, IReadOnlyList<string> Tracks, IReadOnlyList<int> Blocks, double LengthMetres);

@@ -17,7 +17,7 @@ internal sealed record DronesResponse(
         return new DronesResponse(
             result.HoldsDrones,
             [.. result.Drones.Select(DroneResponse.From)],
-            [.. result.Ports.Select(port => new PortRisksResponse(DronePortResponse.From(port.Port), port.RiskIndexes))],
+            [.. result.Ports.Select(port => new PortRisksResponse(DronePortResponse.From(port.Port), port.CanRefuel, port.RiskIndexes))],
             [.. result.DroneRisks.Risks.Select(risk => new DroneRiskResponse(risk.Kind, DronePortResponse.From(risk.Port), [.. risk.Numbers.Select(DesignRiskNumber.From)]))],
             [.. result.DroneRisks.Kinds.Select(kind => kind.ToResponse())],
             result.DroneRisks.NotCheckedBecause);

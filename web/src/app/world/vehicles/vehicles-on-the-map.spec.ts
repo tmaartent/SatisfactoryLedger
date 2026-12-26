@@ -934,7 +934,7 @@ describe('vehiclesOnTheMap: the Vehicles tab', () => {
   });
 });
 
-const stop = (station: string | null) => ({ node: `node of ${station}`, station });
+const stop = (station: string | null) => ({ node: `node of ${station}`, station, name: station });
 
 const aRun = vehicle('f1', {
   stops: [stop('Ore in'), stop('Water out')],

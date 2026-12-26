@@ -120,7 +120,16 @@ const ironHub = { id: 'iron', name: 'Iron Hub', position: { x: 0, y: 0, z: 0 } }
 const copperOutpost = { id: 'copper', name: 'Copper Outpost', position: { x: 90, y: 0, z: 0 } };
 const drones: DronesResponse = {
   holdsDrones: true,
-  drones: [{ id: 'd1', home: copperOutpost, pairedWith: ironHub, queueing: null, riskIndexes: [] }],
+  drones: [
+    {
+      id: 'd1',
+      home: copperOutpost,
+      pairedWith: ironHub,
+      flatDistanceMetres: 90,
+      queueing: null,
+      riskIndexes: [],
+    },
+  ],
   ports: [],
   risks: [],
   riskKinds: [],

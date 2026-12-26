@@ -52,6 +52,19 @@ public class RouteTests
     }
 
     [Fact]
+    public void A_leg_is_as_long_as_its_tracks_without_the_100_m_a_train_station_passed_adds()
+    {
+        RailLayout layout = new RailLayoutBuilder()
+            .Track("a", metres: 16).Track("past the station", metres: 250.5).Track("b", metres: 20)
+            .Line("a", "past the station", "b")
+            .Station("Copper Hill", "a").Station("Halfway", "past the station").Station("Coal Mine", "b")
+            .Train("Coal Express", "L> F", "Copper Hill", "Coal Mine")
+            .Build();
+
+        Assert.Equal(286.5, RouteOf(layout).Legs[0].LengthMetres, precision: 6);
+    }
+
+    [Fact]
     public void Each_train_station_passed_adds_100_m_to_a_way()
     {
         RailLayout layout = new RailLayoutBuilder()

@@ -28,6 +28,18 @@ public class VehiclesResultTests
     }
 
     [Fact]
+    public void A_stop_whose_truck_station_is_gone_has_no_name()
+    {
+        string gone = Named("f1").Stops[1].Station!;
+        VehiclePathLayoutDocument paths = TruckTestWorld.Document.VehiclePaths!;
+        var document = TruckTestWorld.Document with { VehiclePaths = paths with { Stations = [.. paths.Stations.Where(station => station.Id != gone)] } };
+
+        VehicleResult f1 = Assert.Single(VehiclePathsResult.Compute(VehiclePathsDocument.From(document)).Vehicles, vehicle => vehicle.Name == "f1");
+
+        Assert.Equal(["f1 coal fuel limited", null], f1.Stops.Select(stop => stop.Name));
+    }
+
+    [Fact]
     public void A_vehicle_keeps_its_route_leg_by_leg_and_its_length()
     {
         VehicleResult r1 = Named("R1");

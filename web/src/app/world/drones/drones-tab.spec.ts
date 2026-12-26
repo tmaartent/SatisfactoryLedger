@@ -82,7 +82,14 @@ const flying = (
   home: DronePortResponse,
   pairedWith: DronePortResponse | null,
   riskIndexes: number[] = [],
-): DroneResponse => ({ id, home, pairedWith, queueing: null, riskIndexes });
+): DroneResponse => ({
+  id,
+  home,
+  pairedWith,
+  flatDistanceMetres: pairedWith && 200,
+  queueing: null,
+  riskIndexes,
+});
 
 const answered = (
   drones: DroneResponse[],
@@ -165,7 +172,7 @@ describe('DronesTab', () => {
       answered(
         [{ ...flying('i', ironHub, null), queueing: { port: copper, seconds: 12.2 } }],
         [{ kind: 'droneWithoutPairing', port: ironHub, numbers: [] }],
-        [{ port: ironHub, riskIndexes: [0] }],
+        [{ port: ironHub, canRefuel: true, riskIndexes: [0] }],
       ),
     );
 
@@ -233,8 +240,8 @@ describe('DronesTab', () => {
         ],
         [powerAt(copper), powerAt(ironHub), unpaired(aluminium)],
         [
-          { port: aluminium, riskIndexes: [2] },
-          { port: ironHub, riskIndexes: [] },
+          { port: aluminium, canRefuel: true, riskIndexes: [2] },
+          { port: ironHub, canRefuel: true, riskIndexes: [] },
         ],
       );
 
@@ -253,7 +260,7 @@ describe('DronesTab', () => {
         answered(
           [flying('c', copper, ironHub, [0]), flying('i', ironHub, copper, [])],
           [powerAt(ironHub), powerAt(nameless), unpaired(nameless)],
-          [{ port: nameless, riskIndexes: [1, 2] }],
+          [{ port: nameless, canRefuel: true, riskIndexes: [1, 2] }],
         ),
       );
 
@@ -275,7 +282,7 @@ describe('DronesTab', () => {
         answered(
           [flying('c', copper, ironHub, [0]), flying('i', ironHub, copper)],
           [powerAt(copper), unpaired(nameless)],
-          [{ port: nameless, riskIndexes: [1] }],
+          [{ port: nameless, canRefuel: true, riskIndexes: [1] }],
         ),
       );
 

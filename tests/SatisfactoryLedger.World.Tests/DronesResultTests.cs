@@ -76,6 +76,20 @@ public class DronesResultTests
     }
 
     [Fact]
+    public void A_drone_with_a_pairing_is_answered_with_the_flat_distance_to_the_port_it_flies_to()
+    {
+        IReadOnlyList<DroneResult> drones = Compute(HandBuilt).Drones;
+
+        Assert.Equal([1_000, null], drones.Take(2).Select(drone => drone.FlatDistanceMetres));
+    }
+
+    [Fact]
+    public void A_port_says_whether_a_drone_can_refuel_there()
+    {
+        Assert.Equal(["copper", "steel", "zinc"], Compute(HandBuilt).Ports.Where(entry => entry.CanRefuel).Select(entry => entry.Port.Id));
+    }
+
+    [Fact]
     [Trait("Rule", "BR-A31")]
     public void A_drone_points_at_the_risks_it_shows_and_a_port_at_those_without_a_flight()
     {
