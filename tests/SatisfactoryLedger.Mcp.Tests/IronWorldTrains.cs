@@ -28,6 +28,13 @@ internal static partial class IronWorld
         return api;
     }
 
+    public static FakeLedgerApi WithTrainsNotRead()
+    {
+        FakeLedgerApi api = Api();
+        api.Answer(RailsPath, RailsWith([], [], notChecked: "The snapshot doesn't hold its trains: import the save again to check this."));
+        return api;
+    }
+
     private static void Rails(FakeLedgerApi api)
     {
         object waitCycle = Risk(
@@ -39,7 +46,14 @@ internal static partial class IronWorld
             [
                 Train("t-1", "Iron Express", TooLong("t-1"), throughLine),
                 Train("t-2", "Coal Runner", waitCycle, throughLine),
-                Train("t-3", "Ore Hauler", waitCycle),
+                Train(
+                    "t-3", "Ore Hauler", [CoalMine, SteelWorks, null], legs: [],
+                    [
+                        UnpredictableLeg(CoalMine, SteelWorks, "equalRoutes"),
+                        UnpredictableLeg(SteelWorks, null, "noTrainStation"),
+                        UnpredictableLeg(SteelWorks, CoalMine, "noWay"),
+                    ],
+                    [waitCycle]),
             ],
             new() { ["waitCycle"] = 1, ["longerThanItsPlatforms"] = 1, ["trainStationOnAThroughLine"] = 1 }));
     }
@@ -52,7 +66,7 @@ internal static partial class IronWorld
         "longerThanItsPlatforms", [train], CoalMine, SteelWorks, "station", (100.5, 200, 10),
         numbers: [Number("train length", 120.5, "m"), Number("station length", 80, "m")]);
 
-    private static object RailsWith(object[] trains, Dictionary<string, int> counts) => new
+    private static object RailsWith(object[] trains, Dictionary<string, int> counts, string? notChecked = null) => new
     {
         holdsRails = true,
         tracks = Array.Empty<object>(),
@@ -69,22 +83,36 @@ internal static partial class IronWorld
             Kind("longerThanItsPlatforms", counts, "Longer than its platforms", "worksBadly"),
             Kind("trainStationOnAThroughLine", counts, "A station on a through line", "minor"),
         },
-        trainRisksNotCheckedBecause = (string?)null,
+        trainRisksNotCheckedBecause = notChecked,
     };
 
-    private static object Train(string id, string name, params object[] risks) => new
+    private static object Train(string id, string name, params object[] risks) =>
+        Train(id, name, [CoalMine, SteelWorks], [Leg(CoalMine, SteelWorks, 812.5), Leg(SteelWorks, CoalMine, 790)], [], risks);
+
+    private static object Train(string id, string name, object?[] stops, object[] legs, object[] unpredictableLegs, object[] risks) => new
     {
         id,
         name,
         length = 120.5,
-        twoHeaded = false,
-        cars = Array.Empty<object>(),
-        stops = new[] { new { trainStation = CoalMine }, new { trainStation = SteelWorks } },
-        legs = Array.Empty<object>(),
-        unpredictableLegs = Array.Empty<object>(),
+        twoHeaded = true,
+        cars = new[]
+        {
+            new { id = id + "-1", kind = "locomotive", facesBackwards = false },
+            new { id = id + "-2", kind = "freightWagon", facesBackwards = false },
+            new { id = id + "-3", kind = "freightWagon", facesBackwards = false },
+            new { id = id + "-4", kind = "locomotive", facesBackwards = true },
+        },
+        stops = stops.Select(trainStation => new { trainStation }),
+        legs,
+        unpredictableLegs,
         risks,
         riskCount = risks.Length,
     };
+
+    private static object Leg(object from, object to, double lengthMetres) =>
+        new { from, to, tracks = new[] { "track-7" }, blocks = new[] { 4 }, lengthMetres };
+
+    private static object UnpredictableLeg(object? from, object? to, string why) => new { from, to, why };
 
     private static object Risk(
         string kind, string[] trains, object? from, object? to, string site, (double X, double Y, double Z)? position, object[] numbers, string[]? heldUp = null) => new

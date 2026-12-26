@@ -1,6 +1,6 @@
 using SatisfactoryLedger.Mcp.LedgerApi;
 
-namespace SatisfactoryLedger.Mcp.DesignRisks;
+namespace SatisfactoryLedger.Mcp.Answers;
 
 internal static class Wording
 {

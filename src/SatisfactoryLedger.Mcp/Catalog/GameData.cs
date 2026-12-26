@@ -1,13 +1,12 @@
 using ModelContextProtocol;
 
 using SatisfactoryLedger.Mcp.LedgerApi;
+using SatisfactoryLedger.Mcp.Names;
 
 namespace SatisfactoryLedger.Mcp.Catalog;
 
 internal sealed class GameData(IReadOnlyList<ItemResponse> items, IReadOnlyList<BuildableResponse> buildables, IReadOnlyList<RecipeResponse> recipes)
 {
-    private const int NamesSuggestedOnAMiss = 10;
-
     private readonly Dictionary<string, string> _items = items.ToDictionary(item => item.Id, item => item.Name, StringComparer.Ordinal);
     private readonly Dictionary<string, string> _buildings = buildables.ToDictionary(building => building.Id, building => building.Name, StringComparer.Ordinal);
     private readonly Dictionary<string, string> _recipes = recipes.ToDictionary(recipe => recipe.Id, recipe => recipe.Name, StringComparer.Ordinal);
@@ -23,8 +22,7 @@ internal sealed class GameData(IReadOnlyList<ItemResponse> items, IReadOnlyList<
     public IReadOnlySet<string> RecipesMaking(string itemId) =>
         recipes.Where(recipe => recipe.Outputs.Any(output => output.ItemId == itemId)).Select(recipe => recipe.Id).ToHashSet(StringComparer.Ordinal);
 
-    public IReadOnlyList<ItemResponse> ItemsLike(string words) =>
-        [.. Items.Where(item => item.Name.Contains(words.Trim(), StringComparison.OrdinalIgnoreCase)).OrderBy(item => item.Name, StringComparer.Ordinal)];
+    public IReadOnlyList<ItemResponse> ItemsLike(string words) => NameSearch.Like(Items, item => item.Name, words);
 
     public ItemResponse FindItem(string name) => Find(Items, name, item => item.Id, item => item.Name, "item");
 
@@ -49,13 +47,12 @@ internal sealed class GameData(IReadOnlyList<ItemResponse> items, IReadOnlyList<
             return exact;
         }
 
-        List<T> like = [.. candidates.Where(c => name(c).Contains(wanted, StringComparison.OrdinalIgnoreCase)).OrderBy(name, StringComparer.Ordinal)];
+        IReadOnlyList<T> like = NameSearch.Like(candidates, name, wanted);
         return like.Count switch
         {
             1 => like[0],
-            0 => throw new McpException($"No {what} is called \"{wanted}\". Use its name as the game shows it."),
-            _ => throw new McpException(
-                $"\"{wanted}\" could be several: {string.Join(", ", like.Take(NamesSuggestedOnAMiss).Select(name))}{(like.Count > NamesSuggestedOnAMiss ? ", …" : "")}. Ask again with the full name."),
+            0 => throw NameSearch.NoneCalled(candidates.Select(name), wanted, what),
+            _ => throw NameSearch.SeveralCalled([.. like.Select(name)], wanted),
         };
     }
 }
