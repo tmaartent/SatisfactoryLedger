@@ -34,7 +34,7 @@ internal static class RailsResultToResponse
         train.TwoHeaded,
         [.. train.Cars.Select(CarOf)],
         [.. train.Stops.Select(stop => new TimetableStopResponse(stop is null ? null : StopOf(stop)))],
-        [.. train.Legs.Select(leg => new LegResponse(StopOf(leg.From), StopOf(leg.To), leg.Tracks, leg.Blocks))],
+        [.. train.Legs.Select(leg => new LegResponse(StopOf(leg.From), StopOf(leg.To), leg.Tracks, leg.Blocks, leg.LengthMetres))],
         [
             .. train.UnpredictableLegs.Select(leg => new UnpredictableLegResponse(
                 leg.From is null ? null : StopOf(leg.From),

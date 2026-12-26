@@ -297,7 +297,7 @@ _Avoid_: vehicle (a **vehicle** drives on **vehicle paths**), wagon (for a locom
 A train's **stops** in order, each at a **train station**.
 
 **Route** (of a train):
-The tracks a train takes from one **stop** of its **timetable** to the next, last to first included: the shortest, with 100 m added per **train station** passed, as the game chooses. Worked out from the layout; a leg the game's tie-breaks don't settle is **unpredictable** and left out. Not where the train is now.
+The tracks a train takes from one **stop** of its **timetable** to the next, last to first included: the shortest, with 100 m added per **train station** passed, as the game chooses. A leg is as long as its tracks together, its two train stations' included, without those 100 m. Worked out from the layout; a leg the game's tie-breaks don't settle is **unpredictable** and left out. Not where the train is now.
 
 **Room**:
 The length along a train's **route** from a signal to the next place it may stop: a signal, or its own stop. A train longer than the room leaves its tail behind the signal.

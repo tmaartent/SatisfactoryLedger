@@ -136,6 +136,16 @@ public class RailsTests
     }
 
     [Fact]
+    public void A_train_is_answered_with_the_length_of_each_leg_to_a_tenth_of_a_metre()
+    {
+        SnapshotDocument document = WithTrain(southMetres: 20.26);
+
+        TrainResponse train = Assert.Single(RailsResponse.From(RailsOf(document)).Trains);
+
+        Assert.Equal(36.3, Assert.Single(train.Legs).LengthMetres);
+    }
+
+    [Fact]
     public void A_train_is_answered_with_the_legs_it_has_no_route_for_and_why()
     {
         Wire.UnpredictableLegResult leg = Assert.Single(Assert.Single(RailsOf(WithTrain()).Trains).UnpredictableLegs);

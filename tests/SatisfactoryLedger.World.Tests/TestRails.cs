@@ -15,11 +15,11 @@ internal static class TestRails
 {
     public static Wire.RailsResult RailsOf(SnapshotDocument snapshot) => Wire.RailsResult.Compute(Wire.RailsDocument.From(snapshot));
 
-    public static SnapshotDocument WithTrain()
+    public static SnapshotDocument WithTrain(double southMetres = 16)
     {
         PointInMetres dockedTravellingEast = new(-1, 0, 0);
         SavedRails rails = new(
-            [Straight("north", 0, 16), Straight("south", 16, 32)],
+            [Straight("north", 0, 16), Straight("south", 16, 16 + southMetres)],
             [new TrackJoin(new TrackEnd(BuildableId.Of("north"), 1), new TrackEnd(BuildableId.Of("south"), 0))])
         {
             Signals = [new Signal(BuildableId.Of("signal"), SignalKind.Block, [new TrackEnd(BuildableId.Of("north"), 1)], [new TrackEnd(BuildableId.Of("south"), 0)], IsTwoWay: false)],

@@ -59,7 +59,7 @@ public static class VehiclePathResults
             .Where(stop => FuelNeeds.CantKeepUp(Rate.FromExactString(stop.Need.PerMinute), stop.PerMinute))
             .ToList();
         string? unreliable = VehicleRiskKinds.NotCheckedWithoutAReliableFigureAt(
-            tooLittle.Where(stop => stop.Unreliable is not null).Select(stop => (stop.Need.StationName, stop.Unreliable!.Value.As<Domain.Flow.Objects.CouldBringUnreliable>())));
+            tooLittle.Where(stop => stop.Unreliable is not null).Select(stop => (stop.Need.Stop.Name!, stop.Unreliable!.Value.As<Domain.Flow.Objects.CouldBringUnreliable>())));
         string[] notChecked = [.. new[] { result.FuelNeedsNotKnownBecause, unreliable }.OfType<string>()];
         return WithFuelStops(
             result,
@@ -82,8 +82,7 @@ public static class VehiclePathResults
     }
 
     private static Wire.FuelNeedResult NeedOf(FuelNeed.Known need) => new(
-        new Wire.VehicleStopResult(need.Station.DockingNode.Id, need.Station.Id.Id),
-        need.Station.Name,
+        new Wire.VehicleStopResult(need.Station.DockingNode.Id, need.Station.Id.Id, need.Station.Name),
         RailShapes.Answered(need.Station.Place),
         need.Fuel.Id,
         need.PerMinute.ToExactString(),
@@ -132,7 +131,11 @@ public static class VehiclePathResults
         [.. risk.Docking.Select(vehicle => vehicle.Id)],
         [.. risk.HeldUp.Select(vehicle => vehicle.Id)]);
 
-    private static Wire.VehicleStopResult StopOf(VehiclePathLayout layout, BuildableId stop) => new(stop.Id, layout.StationAt(stop)?.Id.Id);
+    private static Wire.VehicleStopResult StopOf(VehiclePathLayout layout, BuildableId stop)
+    {
+        TruckStation? station = layout.StationAt(stop);
+        return new(stop.Id, station?.Id.Id, station?.Name);
+    }
 
     private static Wire.VehicleResult ResultOf(VehiclePathLayout layout, Vehicle vehicle)
     {

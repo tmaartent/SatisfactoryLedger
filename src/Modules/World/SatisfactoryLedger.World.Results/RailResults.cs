@@ -16,6 +16,8 @@ public static class RailResults
 {
     private const int DecimalsOfACentimetre = 2;
 
+    private const int DecimalsOfALeg = 1;
+
     private const int BlockPalette = 8;
 
     extension(RailsResult)
@@ -70,7 +72,8 @@ public static class RailResults
                                     StopAt(leg.From),
                                     StopAt(leg.To),
                                     [.. leg.Tracks.Select(track => track.Id.Id)],
-                                    [.. leg.Blocks.Select(block => numberOf[block])])),
+                                    [.. leg.Blocks.Select(block => numberOf[block])],
+                                    Math.Round(leg.LengthMetres, DecimalsOfALeg))),
                             ],
                             [
                                 .. train.Route.Unpredictable.Select(leg => new UnpredictableLegResult(
