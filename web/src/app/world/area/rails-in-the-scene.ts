@@ -26,7 +26,7 @@ import {
   railRiskChoice,
 } from '../rails/rail-risk-choice';
 import { pickedColour } from '../route-colours';
-import { disposeGeometry } from '../stage/stage';
+import { emptyGroup } from '../stage/stage';
 import { Area, buildingBoxes, inArea, inCentimetres, middleOf, toScene } from './area-model';
 import { boxGeometry } from './box-geometry';
 import { LayerMaterials } from './layer-materials';
@@ -447,8 +447,7 @@ class RailDrawing {
     this.clearTracks();
     this.ribbons.forEach(({ track, mark }) => (track.dispose(), mark.dispose()));
     this.ribbons.clear();
-    this.pieces.traverse(disposeGeometry);
-    this.pieces.clear();
+    emptyGroup(this.pieces);
     this.markers = [];
   }
 
@@ -457,8 +456,7 @@ class RailDrawing {
   }
 
   private clearTracks(): void {
-    this.tracks.traverse(disposeGeometry);
-    this.tracks.clear();
+    emptyGroup(this.tracks);
   }
 
   private bufferStop(

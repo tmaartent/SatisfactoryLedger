@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-import { disposeGeometry } from '../stage/stage';
+import { emptyGroup } from '../stage/stage';
 import { LayerMaterials } from './layer-materials';
 import { LayerDrawing } from './layers-in-the-scene';
 import { routeRibbon } from './ribbon';
@@ -38,7 +38,6 @@ export class RouteDrawing implements LayerDrawing {
   }
 
   private clear(): void {
-    this.group.traverse(disposeGeometry);
-    this.group.clear();
+    emptyGroup(this.group);
   }
 }

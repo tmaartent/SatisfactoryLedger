@@ -18,8 +18,10 @@ Before, each redraw left all 28 behind, so a larger area leaks more per redraw. 
 
 ## What was built
 
-- **`AreaDrawing.empty`** (`web/src/app/world/area/area-in-the-scene.ts`): lets go of the shapes in a layer and takes them out of the scene. The area, the factory preview and the selected conveyor are all emptied through it. It spares the ball that marks a preview's handovers, which every marker shares.
+- **`emptyGroup`** (`web/src/app/world/stage/stage.ts`): lets go of the shapes in a group and takes them out of the scene. It can spare one shape that several objects share, such as the ball that marks a preview's handovers.
+- **The area's 3D view** (`area-in-the-scene.ts`) empties its three layers through it: the area, the factory preview and the selected conveyor. The first two are the fix.
 - **Closing the view** empties all three layers, and lets go of the ball. Before, it did so for the area only.
+- **The rails, vehicles, vehicle boxes, routes and design risk highlights** already did both steps, each in its own copy. They use `emptyGroup` now, and behave as before.
 - **The material caches stay as they are:** they are keyed by colour, so they don't grow with the redraws.
 
 ## .NET points worth noticing
@@ -28,15 +30,16 @@ No .NET in this step. A three.js geometry is like a Java `AutoCloseable` or a .N
 
 ## Design
 
-- **`AreaDrawing` owns its layers,** and its interface doesn't change.
-- **Deletion test:** without `empty`, four places have to remember both steps and the shared ball, which is how two of them came to forget.
+- **`stage/stage.ts` owns it,** beside `disposeGeometry`: what the graphics card holds is the stage's concern. Its interface grows by one function; no drawing's interface changes.
+- **Deletion test:** without `emptyGroup`, six drawings have to remember both steps, which is how the area's came to forget one.
 
 ## Shortcuts
 
-- **The same two steps in other drawings:** `rails-in-the-scene.ts`, `vehicles-in-the-scene.ts`, `route-drawing.ts`, `vehicle-boxes.ts` and `design-risk-highlights.ts` each let go of their shapes and then clear their group. The deep version is one function beside `disposeGeometry` in `stage/stage.ts`, which takes the group and the shapes to spare. Not now, because those drawings already let go of their shapes.
+- **Two drawings keep their own clean-up,** `lit-risk-in-the-scene.ts` and `arrangement/belt-floor-3d.ts`, because they let go of materials of their own in the same walk. A deeper `emptyGroup` would take those in as well; two different cases are too few to say what its interface should be.
 
 ## Technical choices to overrule
 
+- **A shared shape is named by the caller,** as `emptyGroup`'s second argument, rather than marked on the shape itself.
 - **The probe isn't kept.** It reached into the page through Angular's and three.js's debugging hooks. The unit tests check the same thing by listening for each shape's `dispose` event.
 
 ## Tests

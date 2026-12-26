@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 import { VehicleType } from '../../api/models/vehicle-type';
 import { pickedColour } from '../route-colours';
-import { disposeGeometry } from '../stage/stage';
+import { emptyGroup } from '../stage/stage';
 import { VehicleAtItsSavedPlace } from '../vehicles/vehicle-listing';
 import { inCentimetres, toScene } from './area-model';
 import { LayerMaterials } from './layer-materials';
@@ -56,7 +56,7 @@ export class VehicleBoxes implements LayerDrawing {
   }
 
   place(vehicles: readonly VehicleAtItsSavedPlace[], middle: { x: number; y: number }): void {
-    empty(this.pieces);
+    emptyGroup(this.pieces);
     this.drawn = vehicles.map((vehicle) => {
       const size = SizesInMetres[vehicle.type];
       const add = (name: string, geometry: THREE.BufferGeometry) => {
@@ -88,7 +88,7 @@ export class VehicleBoxes implements LayerDrawing {
 
   standOut(chosen: string | null): void {
     this.chosen = chosen;
-    empty(this.outlines);
+    emptyGroup(this.outlines);
     const outlined = this.drawn.find(({ vehicle }) => vehicle.id === chosen);
     for (const one of this.drawn) {
       const faded = chosen !== null && one !== outlined;
@@ -104,8 +104,8 @@ export class VehicleBoxes implements LayerDrawing {
   }
 
   dispose(): void {
-    empty(this.pieces);
-    empty(this.outlines);
+    emptyGroup(this.pieces);
+    emptyGroup(this.outlines);
     this.materials.dispose();
     this.outline.dispose();
   }
@@ -119,11 +119,6 @@ export class VehicleBoxes implements LayerDrawing {
     mesh.rotation.copy(box.rotation);
     return mesh;
   }
-}
-
-function empty(group: THREE.Group): void {
-  group.traverse(disposeGeometry);
-  group.clear();
 }
 
 function loadAndCab({ long, wide, high }: Size, around: number): THREE.BufferGeometry {

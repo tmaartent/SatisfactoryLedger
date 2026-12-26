@@ -6,7 +6,7 @@ import { MapConveyor } from '../../api/models/map-conveyor';
 import { Position } from '../../shared/display';
 import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { pipeDesignLooks } from '../design-risks/design-risk-list';
-import { disposeGeometry } from '../stage/stage';
+import { emptyGroup } from '../stage/stage';
 import { buildingBoxes, riskInCentimetres } from './area-model';
 import { boxGeometry, tubeGeometry } from './box-geometry';
 
@@ -90,9 +90,7 @@ export class DesignRiskHighlights {
   }
 
   private clear(): void {
-    for (const child of this.group.children)
-      if (child instanceof THREE.Mesh && child.geometry !== this.marker) disposeGeometry(child);
-    this.group.clear();
+    emptyGroup(this.group, this.marker);
   }
 
   private drawnThrough(mesh: THREE.Mesh, focused: boolean): THREE.Mesh {

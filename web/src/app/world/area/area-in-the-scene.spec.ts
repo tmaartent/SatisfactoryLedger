@@ -332,13 +332,14 @@ describe('the area in the 3D view', () => {
 
   it('lets go of everything drawn once the view is closed', () => {
     const { area, preview, press, scene, settled } = drawnInTheScene();
-    preview.set(previewOwning(['belt']));
+    const inside = { id: 'smelter', className: smelter.className };
+    preview.set({ ...previewOwning(['belt']), outputs: [{ inside, items: [], outside: null }] });
     press(5, 5);
     settled();
     const drawn = ['area', 'factory-preview', 'selected-conveyor'].map((layer) =>
       shapesIn(scene, layer),
     );
-    expect(drawn.map(({ shapes }) => shapes.length)).toEqual([4, 1, 1]);
+    expect(drawn.map(({ shapes }) => shapes.length)).toEqual([4, 2, 1]);
 
     area.dispose();
 
