@@ -11,4 +11,5 @@ public sealed record VehiclePathDesignRiskResult(
     IReadOnlyList<DesignRiskNumberDocument> Numbers,
     bool Unused,
     string? Station,
-    DeadEndWay? Way);
+    DeadEndWay? Way,
+    NearestStationDocument? NearestStation);

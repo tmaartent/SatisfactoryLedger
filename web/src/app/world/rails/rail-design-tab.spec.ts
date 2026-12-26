@@ -18,6 +18,7 @@ const deadEnd: RailDesignRiskResponse = {
   unused: false,
   trains: [],
   signals: [],
+  nearestStation: null,
 };
 
 const checked: RailDesignRisksResponse = {

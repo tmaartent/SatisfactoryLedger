@@ -13,4 +13,5 @@ internal sealed record RailDesignRiskResponse(
     IReadOnlyList<DesignRiskNumber> Numbers,
     bool Unused,
     IReadOnlyList<string> Trains,
-    IReadOnlyList<string> Signals);
+    IReadOnlyList<string> Signals,
+    NearestStationResponse? NearestStation);

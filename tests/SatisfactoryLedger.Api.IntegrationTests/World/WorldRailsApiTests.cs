@@ -79,6 +79,18 @@ public sealed class WorldRailsApiTests(LedgerApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_rail_design_risk_names_its_nearest_station_and_how_far_it_is()
+    {
+        Snapshot snapshot = await ImportTestWorldAsync();
+
+        HttpResponseMessage response = await _client.WaitUntilWorkedOutAsync($"/api/v1/world/snapshots/{snapshot.Id}/rail-design-risks");
+
+        JsonNode risks = (await response.Content.ReadFromJsonAsync<JsonNode>(TestContext.Current.CancellationToken))!;
+        JsonNode nearest = risks["risks"]![0]!["nearestStation"]!;
+        Assert.Equal(("Skövde", 8.0), (nearest["name"]!.GetValue<string>(), nearest["metres"]!.GetValue<double>()));
+    }
+
+    [Fact]
     public async Task The_rails_are_stored_apart_from_the_analysis_with_their_version()
     {
         Snapshot snapshot = await ImportTestWorldAsync();

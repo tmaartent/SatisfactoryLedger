@@ -14,7 +14,7 @@ public sealed record RailsResult(
     RiskReportResult<TrainRiskKind, TrainRiskOrder, TrainRiskResult> TrainRisks,
     RiskReportResult<RailDesignRiskKind, RailDesignRiskOrder, RailDesignRiskResult> RailDesignRisks)
 {
-    public const int CurrentVersion = 4;
+    public const int CurrentVersion = 5;
 
     public string ToJson() => JsonSerializer.Serialize(this, SimulationJson.Options);
 
