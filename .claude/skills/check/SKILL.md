@@ -26,9 +26,10 @@ An e2e `FAIL` that a second run passes is a **flake** or a starved machine, neve
 ```bash
 dotnet build SatisfactoryLedger.slnx
 dotnet test SatisfactoryLedger.slnx   # the integration tests need Docker Desktop running (Testcontainers)
-cd web && npm start | npm test | npm run build | npm run lint | npm run format
+cd web && npm test | npm run build | npm run lint | npm run format
+cd web && npm start   # the dev server with live reload, on 4200 while the AppHost is stopped; the app itself: skill apphost
 cd web && npm run typecheck   # templates, specs and e2e: tsc --noEmit alone skips the templates
-npm run e2e:stack   # the journeys, against the running AppHost
+npm run e2e:stack   # the journeys, against the running AppHost's API; they build the web app themselves
 ```
 
 **The test worlds' stored analyses** are written anew only after a deliberate change to the solver or the analysis version, and then the diff is read: `REGENERATE_ANALYSIS_FIXTURES=1 dotnet test tests/SatisfactoryLedger.World.Simulation.Tests`. Never to make a failing test pass.
