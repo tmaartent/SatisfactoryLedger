@@ -13,6 +13,7 @@ internal static partial class IronWorld
         var api = new FakeLedgerApi();
         Catalog(api);
         Pipes(api);
+        RailDesign(api);
         Rails(api);
         api.Answer("/api/v1/world/snapshots", new[]
         {
