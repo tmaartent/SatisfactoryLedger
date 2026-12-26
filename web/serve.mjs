@@ -6,6 +6,7 @@ import { createServer, request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
 import { isIP } from 'node:net';
 import { extname, join, resolve, sep } from 'node:path';
+import { pipeline } from 'node:stream';
 import { parseArgs } from 'node:util';
 
 const { values, positionals } = parseArgs({
@@ -39,8 +40,20 @@ const known = (host = '') => {
   return name === 'localhost' || name.endsWith('.ts.net') || isIP(name) !== 0;
 };
 
-const passOn = (request, response, { target, secure }) => {
-  const to = new URL(request.url, target);
+// Null for a path that can't be read. Only a path: `//elsewhere/api` or a whole URL would name another server.
+const pathOf = (url) => {
+  try {
+    const { pathname, search } = new URL(`http://localhost${url.startsWith('/') ? '' : '/'}${url}`);
+    return { pathname, search, file: decodeURIComponent(pathname) };
+  } catch {
+    return null;
+  }
+};
+
+const passOn = (request, response, path, { target, secure }) => {
+  const to = new URL(target);
+  to.pathname = path.pathname;
+  to.search = path.search;
   const send = to.protocol === 'https:' ? httpsRequest : httpRequest;
   const onward = send(
     to,
@@ -68,13 +81,18 @@ createServer((request, response) => {
     response.writeHead(403).end();
     return;
   }
-  const { pathname } = new URL(request.url, 'http://localhost');
-  const service = proxied.find(([prefix]) => pathname.startsWith(prefix));
-  if (service) {
-    passOn(request, response, service[1]);
+  const path = pathOf(request.url);
+  if (!path) {
+    response.writeHead(400).end();
     return;
   }
-  const asked = join(root, decodeURIComponent(pathname));
+  const { pathname } = path;
+  const service = proxied.find(([prefix]) => pathname.startsWith(prefix));
+  if (service) {
+    passOn(request, response, path, service[1]);
+    return;
+  }
+  const asked = join(root, path.file);
   const found = asked.startsWith(root + sep) && existsSync(asked) && statSync(asked).isFile();
   const file = found ? asked : join(root, 'index.html');
   if (pathname.startsWith('/api/') || (!found && extname(pathname)) || !existsSync(file)) {
@@ -85,7 +103,5 @@ createServer((request, response) => {
     'Content-Type': types[extname(file)] ?? 'application/octet-stream',
     'Cache-Control': 'no-cache',
   });
-  createReadStream(file)
-    .on('error', () => response.destroy())
-    .pipe(response);
+  pipeline(createReadStream(file), response, () => {});
 }).listen(port, values.host);

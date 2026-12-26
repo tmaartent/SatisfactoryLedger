@@ -16,6 +16,10 @@ const listening = (server) =>
 
 const aService = (name) =>
   createServer((asked, answer) => {
+    if (asked.url.endsWith('/endless')) {
+      answer.write('first part');
+      return;
+    }
     let size = 0;
     asked.on('data', (part) => (size += part.length));
     asked.on('end', () =>
@@ -72,8 +76,10 @@ before(async () => {
 
 after(() => {
   servers.forEach((server) => server.kill());
-  api.close();
-  assistant.close();
+  for (const service of [api, assistant]) {
+    service.closeAllConnections();
+    service.close();
+  }
   rmSync(folder, { recursive: true });
 });
 
@@ -97,6 +103,35 @@ test('the API and the Assistant each get their calls, with the body', async () =
     (await ask(withProxy, '/api/v1/assistant/x')).text,
     'assistant GET /api/v1/assistant/x 0',
   );
+});
+
+test('a streamed answer comes in while the API is still writing it', async () => {
+  const first = await new Promise((done, failed) => {
+    const path = '/api/v1/endless';
+    const asking = request({ host: '127.0.0.1', port: withProxy, path }, (answer) =>
+      answer.once('data', (part) => {
+        done(String(part));
+        asking.destroy();
+      }),
+    );
+    asking.on('error', failed);
+    asking.end();
+  });
+  assert.equal(first, 'first part');
+});
+
+test('a call never goes to another server than the API or the Assistant', async () => {
+  const elsewhere = aService('elsewhere');
+  const port = await listening(elsewhere);
+  for (const path of [`//127.0.0.1:${port}/api/x`, `http://127.0.0.1:${port}/api/x`])
+    assert.doesNotMatch((await ask(withProxy, path)).text, /elsewhere/, path);
+  elsewhere.close();
+});
+
+test('a malformed path is refused, and the server goes on', async () => {
+  assert.equal((await ask(withProxy, '/%')).status, 400);
+  assert.notEqual((await ask(withProxy, '//')).status, 500);
+  assert.equal((await ask(withProxy, '/')).status, 200);
 });
 
 test('without the proxy an API call is a 404', async () => {

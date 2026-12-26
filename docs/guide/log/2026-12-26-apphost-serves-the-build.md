@@ -13,11 +13,11 @@ Both on the owner's laptop, with 5.4 GB and 4.9 GB free before the start. The st
 
 ## What was built
 
-- **`web/serve.mjs`**, the page tests' server moved up from `web/e2e/`. With `--proxy` it passes `/api` on to the API and the Assistant, to the addresses `proxy.conf.js` gives the dev server too. It refuses a host name it doesn't know, as the dev server did: only `localhost`, an address and the tailnet's `.ts.net` (ADR-0033). `web/serve.test.mjs` runs with `npm run lint`, beside the lint rules' tests.
+- **`web/serve.mjs`**, the page tests' server moved up from `web/e2e/`. With `--proxy` it passes `/api` on to the API and the Assistant, to the addresses `proxy.conf.js` gives the dev server too. It refuses a host name it doesn't know, as the dev server did: only `localhost`, an address and the tailnet's `.ts.net` (ADR-0033). A call only ever goes to those two addresses, and a path it can't read is a 400. `web/serve.test.mjs` runs with `npm run lint`, beside the lint rules' tests.
 - **`npm run app`** builds into `web/dist/app` and serves it; the AppHost runs it on port 4200. `npm start` is still the dev server.
 - **`apphost.ps1 build`** builds the app anew while the AppHost runs; a refresh shows it.
-- **The journeys** run on the build as well, through the same proxy, so they cover it.
-- **`checkout-processes.ps1`** tells the AppHost's web app from a page test server by the folder it serves, `dist\app` or `dist\e2e`.
+- **The journeys** run on the build as well, through the same proxy, so they cover it. They always start a server of their own: one that runs already would serve an older build.
+- **`checkout-processes.ps1`** tells the AppHost's web app from a page test server by the folder it serves: `dist\app`, or `dist\e2e` and `dist\stack` (the journeys).
 
 ## .NET points worth noticing
 
