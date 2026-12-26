@@ -12,14 +12,12 @@ internal sealed class TrainRisks(LedgerClient ledger) : IDesignRiskFamily
     public static FamilyRisks Of(RailsResponse rails, IEnumerable<TrainRiskResponse> of)
     {
         Dictionary<string, string> nameOf = rails.Trains.ToDictionary(train => train.Id, train => train.Name);
-        Dictionary<string, RiskKindResponse> kindOf = rails.TrainRiskKinds.ToDictionary(kind => kind.Kind);
-        List<DesignRiskAnswer> risks =
-        [
-            .. of
-                .DistinctBy(risk => (risk.Kind, risk.SitsAt, string.Join('\n', risk.Trains), risk.From?.Station, risk.To?.Station))
-                .Select(risk => AnswerOf(risk, kindOf[risk.Kind], train => nameOf.GetValueOrDefault(train, train))),
-        ];
-        return new FamilyRisks(rails.TrainRiskKinds, rails.TrainRisksNotCheckedBecause, risks);
+        return FamilyRisks.Of(
+            rails.TrainRiskKinds,
+            rails.TrainRisksNotCheckedBecause,
+            of.DistinctBy(risk => (risk.Kind, risk.SitsAt, string.Join('\n', risk.Trains), risk.From?.Station, risk.To?.Station)),
+            risk => risk.Kind,
+            (risk, kind) => AnswerOf(risk, kind, train => nameOf.GetValueOrDefault(train, train)));
     }
 
     public async Task<WorkedOut<FamilyRisks>> ReadAsync(string snapshotId, CancellationToken cancellationToken) =>

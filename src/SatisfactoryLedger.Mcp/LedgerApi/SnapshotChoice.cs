@@ -4,6 +4,8 @@ namespace SatisfactoryLedger.Mcp.LedgerApi;
 
 internal sealed class SnapshotChoice(LedgerClient ledger)
 {
+    public const string IdHelp = "The snapshot's id from list_snapshots; leave it out for the newest.";
+
     public async Task<SnapshotSummaryResponse> ChooseAsync(string? snapshotId, CancellationToken cancellationToken)
     {
         IReadOnlyList<SnapshotSummaryResponse> newestFirst = await ledger.GetSnapshotsAsync(cancellationToken);

@@ -32,6 +32,7 @@ function mapOnPage(): L.Map {
 const risk = (
   overrides: Partial<DesignRiskResponse> & Pick<DesignRiskResponse, 'kind' | 'piece'>,
 ): DesignRiskResponse => ({
+  pieceClassName: 'Build_PipelinePump_C',
   position: { x: 0, y: 0, z: 0 },
   machines: [],
   unconnected: false,
@@ -109,16 +110,7 @@ const world: WorldMapResponse = {
   vehicles: [],
   holdsSavedPlaces: true,
   conveyors: [],
-  logistics: [
-    {
-      id: 'pump-1',
-      className: 'Build_PipelinePump_C',
-      contents: null,
-      isGenerator: false,
-      position: { x: 0, y: 70, z: 0 },
-      yaw: 0,
-    },
-  ],
+  logistics: [],
 };
 
 type Answer = { status: 200; body: DesignRisksResponse } | { status: 202; body: undefined };

@@ -3,7 +3,6 @@ import { DesignRiskKindResponse } from '../../api/models/design-risk-kind-respon
 import { DesignRiskMachine } from '../../api/models/design-risk-machine';
 import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { SecondaryOutputPlacement } from '../../api/models/secondary-output-placement';
-import { WorldMapResponse } from '../../api/models/world-map-response';
 import { escapeHtml } from '../map/map-model';
 import { DesignRisk } from '../risks/design-listing';
 import { numberText } from '../risk-number';
@@ -71,34 +70,6 @@ function rankInTheList(group: PipeDesignGroup): number {
   return group.parts.length > 0 ? 0 : 1;
 }
 
-export interface DesignRiskNames {
-  piece: (id: string) => string;
-  building: (className: string) => string;
-}
-
-export function designRiskNames(
-  world: WorldMapResponse | undefined,
-  building: (className: string) => string,
-): DesignRiskNames {
-  const classes = new Map(
-    [...(world?.conveyors ?? []), ...(world?.logistics ?? [])].map((piece) => [
-      piece.id,
-      piece.className,
-    ]),
-  );
-  return {
-    piece: (id) => {
-      const className = classes.get(id) ?? classInTheId(id);
-      return className ? building(className) : id;
-    },
-    building,
-  };
-}
-
-function classInTheId(id: string): string | undefined {
-  return /\.(Build_\w+_C)_\d+$/.exec(id)?.[1];
-}
-
 export function machineSummary(
   machines: DesignRiskMachine[],
   name: (className: string) => string,
@@ -126,14 +97,14 @@ export const placementTexts: Record<SecondaryOutputPlacement, string> = {
 export function designRiskPopup(
   part: DesignRiskResponse,
   title: string,
-  names: DesignRiskNames,
+  buildingName: (className: string) => string,
 ): string {
   const placement = part.placement ? [placementTexts[part.placement]] : [];
   return [
     `<strong>${escapeHtml(title)}</strong>`,
     ...[
-      names.piece(part.piece),
-      machineSummary(part.machines, names.building),
+      buildingName(part.pieceClassName),
+      machineSummary(part.machines, buildingName),
       ...part.numbers.map(numberText),
       ...placement,
     ].map(escapeHtml),

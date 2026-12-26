@@ -11,15 +11,13 @@ namespace SatisfactoryLedger.Mcp.Tools;
 [McpServerToolType]
 internal sealed class DesignRiskTools(SnapshotChoice snapshots, DesignRiskFamilies designRisks)
 {
-    private const string SnapshotIdHelp = "The snapshot's id from list_snapshots; leave it out for the newest.";
-
     [McpServerTool(Name = "get_design_risks_summary", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description(
         "A snapshot's design risks in brief: what will fail by design, apart from the findings. Per family (pipe, rail, train, vehiclePath, vehicle, drone), whether its risks " +
         "are ready, still being worked out or failed with the reason; per kind its title, its order (the worst first) and how many there " +
         "are, and why it wasn't checked if it wasn't: not checked is not none. Then use list_design_risks for one family.")]
     public async Task<DesignRisksSummary> GetDesignRisksSummaryAsync(
-        [Description(SnapshotIdHelp)] string? snapshotId = null,
+        [Description(SnapshotChoice.IdHelp)] string? snapshotId = null,
         CancellationToken cancellationToken = default)
     {
         SnapshotSummaryResponse snapshot = await snapshots.ChooseAsync(snapshotId, cancellationToken);
@@ -35,7 +33,7 @@ internal sealed class DesignRiskTools(SnapshotChoice snapshots, DesignRiskFamili
         [Description("One kind of the family, as get_design_risks_summary names it; leave it out for all.")] string? kind = null,
         [Description("Also the risks on unused or unconnected networks, marked unused.")] bool includeUnused = false,
         [Description("How many to give at most; 20 when left out.")] int limit = 20,
-        [Description(SnapshotIdHelp)] string? snapshotId = null,
+        [Description(SnapshotChoice.IdHelp)] string? snapshotId = null,
         CancellationToken cancellationToken = default)
     {
         SnapshotSummaryResponse snapshot = await snapshots.ChooseAsync(snapshotId, cancellationToken);

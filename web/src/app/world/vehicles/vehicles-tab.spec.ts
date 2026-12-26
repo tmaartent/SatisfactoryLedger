@@ -60,6 +60,7 @@ const unreachable: VehicleRiskFacts = {
     sitsAt: 'In',
     from: { node: 'node of Out', station: 'Out', name: 'Out' },
     stop: { node: 'node of In', station: 'In', name: 'In' },
+    routeStops: [],
     position: { x: 0, y: 0, z: 0 },
     numbers: [],
     fluidStation: null,

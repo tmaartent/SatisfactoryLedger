@@ -2,6 +2,7 @@ namespace SatisfactoryLedger.World.Contracts.Pipes;
 
 public sealed record PipePartDocument(
     string Id,
+    string ClassName,
     PipePartKind Kind,
     PipePositionDocument? Position = null,
     bool? HasPower = null,

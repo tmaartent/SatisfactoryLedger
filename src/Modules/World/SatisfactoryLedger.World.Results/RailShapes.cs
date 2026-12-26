@@ -63,9 +63,9 @@ public sealed record RailShapes(
                                     platform.Ends.From,
                                     platform.Ends.To,
                                     station.Station.IsTurnedRound(platform.Platform),
-                                    BuildingOf(platform.Platform.ClassName, platform.Ends, platform.Platform.Facing))),
+                                    BuildingOf(platform.Platform.ClassName, layout.PlaceOf(platform.Platform), platform.Platform.Facing))),
                         ],
-                        BuildingOf(station.Station.ClassName, station.Ends, station.Station.Facing))),
+                        BuildingOf(station.Station.ClassName, layout.PlaceOf(station.Station), station.Station.Facing))),
             ],
             [
                 .. layout.BufferStops
@@ -74,16 +74,10 @@ public sealed record RailShapes(
             ]);
     }
 
-    private static RailBuildingShape? BuildingOf(string? className, (PointResult From, PointResult To) ends, PointInMetres facing) =>
+    private static RailBuildingShape? BuildingOf(string? className, PointInMetres place, PointInMetres facing) =>
         className is null
             ? null
-            : new RailBuildingShape(
-                className,
-                new PointResult(
-                    Math.Round((ends.From.X + ends.To.X) / 2, DecimalsOfACentimetre),
-                    Math.Round((ends.From.Y + ends.To.Y) / 2, DecimalsOfACentimetre),
-                    Math.Round((ends.From.Z + ends.To.Z) / 2, DecimalsOfACentimetre)),
-                Math.Round(Math.Atan2(facing.Y, facing.X) * 180 / Math.PI, DecimalsOfAYaw));
+            : new RailBuildingShape(className, Answered(place), Math.Round(Math.Atan2(facing.Y, facing.X) * 180 / Math.PI, DecimalsOfAYaw));
 
     private static (PointResult From, PointResult To) EndsOf(RailLayout layout, BuildableId track) =>
         (Answered(layout.PlaceOf(new TrackEnd(track, 0)).At), Answered(layout.PlaceOf(new TrackEnd(track, 1)).At));

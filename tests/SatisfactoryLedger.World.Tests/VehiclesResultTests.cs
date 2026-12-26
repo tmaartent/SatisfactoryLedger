@@ -73,6 +73,7 @@ public class VehiclesResultTests
         VehicleLegResult back = e2.Legs[1];
 
         Assert.Equal((VehicleLegProblem.NoWay, null, 0), (back.Problem, back.LengthMetres, back.Paths.Count));
+        Assert.Equal((e2.Stops[1], e2.Stops[0]), (back.From, back.To));
         Assert.Null(e2.RouteLengthMetres);
     }
 
@@ -85,6 +86,7 @@ public class VehiclesResultTests
         Assert.Equal(2, wrong.RiskIndexes.Count);
         Assert.Equal([VehicleRiskKind.NotEnoughStations, VehicleRiskKind.NoFuelOnTheRoute], risks.Select(risk => risk.Kind));
         Assert.All(risks, risk => Assert.Equal(wrong.Id, Assert.Single(risk.Vehicles)));
+        Assert.Equal(wrong.Stops, risks[1].RouteStops);
     }
 
     [Fact]

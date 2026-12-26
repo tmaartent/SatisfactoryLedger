@@ -29,22 +29,22 @@ internal sealed class LedgerClient(HttpClient http)
             cancellationToken);
 
     public Task<WorkedOut<PipeRisksResponse>> GetPipeRisksAsync(string snapshotId, CancellationToken cancellationToken) =>
-        GetWorkedOutAsync<PipeRisksResponse>($"/api/v1/world/snapshots/{Uri.EscapeDataString(snapshotId)}/design-risks", cancellationToken);
+        GetWorkedOutAsync<PipeRisksResponse>(snapshotId, "design-risks", cancellationToken);
 
     public Task<WorkedOut<LayoutRisksResponse>> GetRailDesignRisksAsync(string snapshotId, CancellationToken cancellationToken) =>
-        GetWorkedOutAsync<LayoutRisksResponse>($"/api/v1/world/snapshots/{Uri.EscapeDataString(snapshotId)}/rail-design-risks", cancellationToken);
+        GetWorkedOutAsync<LayoutRisksResponse>(snapshotId, "rail-design-risks", cancellationToken);
 
     public Task<WorkedOut<RailsResponse>> GetRailsAsync(string snapshotId, CancellationToken cancellationToken) =>
-        GetWorkedOutAsync<RailsResponse>($"/api/v1/world/snapshots/{Uri.EscapeDataString(snapshotId)}/rails", cancellationToken);
+        GetWorkedOutAsync<RailsResponse>(snapshotId, "rails", cancellationToken);
 
     public Task<WorkedOut<LayoutRisksResponse>> GetVehiclePathDesignRisksAsync(string snapshotId, CancellationToken cancellationToken) =>
-        GetWorkedOutAsync<LayoutRisksResponse>($"/api/v1/world/snapshots/{Uri.EscapeDataString(snapshotId)}/vehicle-path-design-risks", cancellationToken);
+        GetWorkedOutAsync<LayoutRisksResponse>(snapshotId, "vehicle-path-design-risks", cancellationToken);
 
     public Task<WorkedOut<VehiclesResponse>> GetVehiclesAsync(string snapshotId, CancellationToken cancellationToken) =>
-        GetWorkedOutAsync<VehiclesResponse>($"/api/v1/world/snapshots/{Uri.EscapeDataString(snapshotId)}/vehicles", cancellationToken);
+        GetWorkedOutAsync<VehiclesResponse>(snapshotId, "vehicles", cancellationToken);
 
     public Task<WorkedOut<DronesResponse>> GetDronesAsync(string snapshotId, CancellationToken cancellationToken) =>
-        GetWorkedOutAsync<DronesResponse>($"/api/v1/world/snapshots/{Uri.EscapeDataString(snapshotId)}/drones", cancellationToken);
+        GetWorkedOutAsync<DronesResponse>(snapshotId, "drones", cancellationToken);
 
     public Task<IReadOnlyList<ItemResponse>> GetItemsAsync(CancellationToken cancellationToken) =>
         GetListAsync<ItemResponse>("/api/v1/catalog/items", cancellationToken);
@@ -66,9 +66,10 @@ internal sealed class LedgerClient(HttpClient http)
         return await response.Content.ReadFromJsonAsync<List<T>>(JsonSerializerOptions.Web, cancellationToken) ?? [];
     }
 
-    private async Task<WorkedOut<T>> GetWorkedOutAsync<T>(string path, CancellationToken cancellationToken)
+    private async Task<WorkedOut<T>> GetWorkedOutAsync<T>(string snapshotId, string result, CancellationToken cancellationToken)
     {
-        using HttpResponseMessage response = await http.GetAsync(new Uri(path, UriKind.Relative), cancellationToken);
+        Uri path = new($"/api/v1/world/snapshots/{Uri.EscapeDataString(snapshotId)}/{result}", UriKind.Relative);
+        using HttpResponseMessage response = await http.GetAsync(path, cancellationToken);
         switch (response.StatusCode)
         {
             case HttpStatusCode.Accepted:

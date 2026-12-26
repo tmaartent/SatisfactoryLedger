@@ -9,6 +9,7 @@ public sealed record VehicleRiskResult(
     string SitsAt,
     VehicleStopResult? From,
     VehicleStopResult? Stop,
+    IReadOnlyList<VehicleStopResult> RouteStops,
     PointResult? Position,
     IReadOnlyList<DesignRiskNumberDocument> Numbers,
     bool? FluidStation,

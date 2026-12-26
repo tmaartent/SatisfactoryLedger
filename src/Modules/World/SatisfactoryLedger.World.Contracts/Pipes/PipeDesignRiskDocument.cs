@@ -5,6 +5,7 @@ namespace SatisfactoryLedger.World.Contracts.Pipes;
 public sealed record PipeDesignRiskDocument(
     DesignRiskKind Kind,
     string Piece,
+    string PieceClassName,
     PipePositionDocument Position,
     IReadOnlyList<DesignRiskMachineDocument> Machines,
     bool Unconnected,

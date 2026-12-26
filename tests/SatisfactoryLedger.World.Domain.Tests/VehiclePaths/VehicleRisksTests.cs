@@ -121,6 +121,16 @@ public class VehicleRisksTests
         Assert.Equal([new DesignRiskNumber("stops", Count: 3)], risk.Numbers);
     }
 
+    [Fact]
+    public void No_fuel_on_the_route_concerns_every_stop_of_the_vehicle_and_another_risk_only_the_stops_it_names()
+    {
+        VehicleRisk noFuel = Assert.Single(RisksOf(OutAndBack(atA: false, atB: false).Vehicle("hauler", "a", "b", "a")));
+        VehicleRisk oneStop = Assert.Single(RisksBesidesFuelOf(OutAndBack(atA: false, atB: false).Vehicle("hauler", "a")));
+
+        Assert.Equal([Id("a"), Id("b"), Id("a")], noFuel.RouteStops);
+        Assert.Empty(oneStop.RouteStops);
+    }
+
     [Theory]
     [InlineData(true, false)]
     [InlineData(false, true)]

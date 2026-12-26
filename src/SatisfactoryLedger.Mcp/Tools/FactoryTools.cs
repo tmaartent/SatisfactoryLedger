@@ -17,7 +17,7 @@ internal sealed class FactoryTools(LedgerClient ledger, SnapshotChoice snapshots
     [McpServerTool(Name = "list_factories", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description("The factories the player defined in a snapshot's world: their id, name and how many machines. Untraceable ones lost machines since.")]
     public async Task<IReadOnlyList<FactoryAnswer>> ListFactoriesAsync(
-        [Description("The snapshot's id from list_snapshots; leave it out for the newest.")] string? snapshotId = null,
+        [Description(SnapshotChoice.IdHelp)] string? snapshotId = null,
         CancellationToken cancellationToken = default)
     {
         SnapshotSummaryResponse snapshot = await snapshots.ChooseAsync(snapshotId, cancellationToken);
@@ -30,7 +30,7 @@ internal sealed class FactoryTools(LedgerClient ledger, SnapshotChoice snapshots
         "of machines losing the most output with the items they're short of or blocked on.")]
     public async Task<FactoryFindings> GetFactoryFindingsAsync(
         [Description("The factory's name or id, from list_factories.")] string factory,
-        [Description("The snapshot's id from list_snapshots; leave it out for the newest.")] string? snapshotId = null,
+        [Description(SnapshotChoice.IdHelp)] string? snapshotId = null,
         CancellationToken cancellationToken = default)
     {
         SnapshotSummaryResponse snapshot = await snapshots.ChooseAsync(snapshotId, cancellationToken);

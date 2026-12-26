@@ -65,7 +65,7 @@
   }
 </div>
 <ng-template #partText let-part>
-  <strong>{{ names().piece(part.piece) }}</strong>
+  <strong>{{ buildingName()(part.pieceClassName) }}</strong>
   <span class="muted">
     · {{ machines(part) }}
     @if (part.unconnected) {

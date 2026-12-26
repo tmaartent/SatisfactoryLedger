@@ -100,6 +100,7 @@ function withAFuelStopThatCantKeepUp(): RecordedVehicles {
     sitsAt: station.id,
     from: null,
     stop: io.stops.find((stop) => stop.station === station.id)!,
+    routeStops: [],
     position: station.place,
     numbers: [],
     fluidStation: null,

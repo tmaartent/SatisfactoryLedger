@@ -160,7 +160,13 @@ public sealed class RailLayout
     public PointInMetres PlaceOf(TrainStation station)
     {
         ArgumentNullException.ThrowIfNull(station);
-        return EndAt(new TrackEnd(station.Track, 0)).MidwayTo(EndAt(new TrackEnd(station.Track, 1)));
+        return MiddleOf(station.Track);
+    }
+
+    public PointInMetres PlaceOf(Platform platform)
+    {
+        ArgumentNullException.ThrowIfNull(platform);
+        return MiddleOf(platform.Track);
     }
 
     public IReadOnlyDictionary<BuildableId, Track> TracksById => byId;
@@ -215,6 +221,8 @@ public sealed class RailLayout
         bool arrivesAtTheStart = Inward(new TrackEnd(station.Track, 0)).Dot(station.Facing) <= 0;
         return new TrackEnd(station.Track, arrivesAtTheStart ? 0 : 1);
     }
+
+    private PointInMetres MiddleOf(BuildableId track) => EndAt(new TrackEnd(track, 0)).MidwayTo(EndAt(new TrackEnd(track, 1)));
 
     private PointInMetres EndAt(TrackEnd end)
     {

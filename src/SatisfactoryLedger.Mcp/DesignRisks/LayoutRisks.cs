@@ -10,11 +10,8 @@ internal sealed class LayoutRisks(string name, Func<string, CancellationToken, T
     public async Task<WorkedOut<FamilyRisks>> ReadAsync(string snapshotId, CancellationToken cancellationToken) =>
         (await readAsync(snapshotId, cancellationToken)).Map(Of);
 
-    private FamilyRisks Of(LayoutRisksResponse layout)
-    {
-        Dictionary<string, RiskKindResponse> kindOf = layout.Kinds.ToDictionary(kind => kind.Kind);
-        return new FamilyRisks(layout.Kinds, layout.NotCheckedBecause, [.. layout.Risks.Select(risk => AnswerOf(risk, kindOf[risk.Kind]))]);
-    }
+    private FamilyRisks Of(LayoutRisksResponse layout) =>
+        FamilyRisks.Of(layout.Kinds, layout.NotCheckedBecause, layout.Risks, risk => risk.Kind, AnswerOf);
 
     private DesignRiskAnswer AnswerOf(LayoutRiskResponse risk, RiskKindResponse kind)
     {

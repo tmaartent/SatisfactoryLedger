@@ -2,7 +2,7 @@ namespace SatisfactoryLedger.Mcp.LedgerApi;
 
 internal sealed record PipeRiskResponse(
     string Kind,
-    string Piece,
+    string PieceClassName,
     DesignRiskPosition Position,
     IReadOnlyList<PipeRiskMachine> Machines,
     bool Unconnected,
