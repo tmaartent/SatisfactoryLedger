@@ -37,6 +37,9 @@ internal sealed class LedgerClient(HttpClient http)
     public Task<WorkedOut<RailsResponse>> GetRailsAsync(string snapshotId, CancellationToken cancellationToken) =>
         GetWorkedOutAsync<RailsResponse>($"/api/v1/world/snapshots/{Uri.EscapeDataString(snapshotId)}/rails", cancellationToken);
 
+    public Task<WorkedOut<DronesResponse>> GetDronesAsync(string snapshotId, CancellationToken cancellationToken) =>
+        GetWorkedOutAsync<DronesResponse>($"/api/v1/world/snapshots/{Uri.EscapeDataString(snapshotId)}/drones", cancellationToken);
+
     public Task<IReadOnlyList<ItemResponse>> GetItemsAsync(CancellationToken cancellationToken) =>
         GetListAsync<ItemResponse>("/api/v1/catalog/items", cancellationToken);
 

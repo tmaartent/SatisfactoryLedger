@@ -41,6 +41,7 @@ public static class LedgerMcp
         builder.Services.AddScoped<IDesignRiskFamily, PipeRisks>();
         builder.Services.AddScoped<IDesignRiskFamily, RailDesignRisks>();
         builder.Services.AddScoped<IDesignRiskFamily, TrainRisks>();
+        builder.Services.AddScoped<IDesignRiskFamily, DroneRisks>();
         builder.Services.AddScoped<DesignRiskFamilies>();
 
         builder.Services.AddMcpServer(options =>

@@ -15,6 +15,7 @@ internal static partial class IronWorld
         Pipes(api);
         RailDesign(api);
         Rails(api);
+        Drones(api);
         api.Answer("/api/v1/world/snapshots", new[]
         {
             Snapshot(Newest, "2026-11-20T09:00:00Z", "ready"),
