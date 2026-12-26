@@ -28,6 +28,9 @@ internal sealed class LedgerClient(HttpClient http)
             "snapshot",
             cancellationToken);
 
+    public Task<WorkedOut<RailsResponse>> GetRailsAsync(string snapshotId, CancellationToken cancellationToken) =>
+        GetWorkedOutAsync<RailsResponse>($"/api/v1/world/snapshots/{Uri.EscapeDataString(snapshotId)}/rails", cancellationToken);
+
     public Task<IReadOnlyList<ItemResponse>> GetItemsAsync(CancellationToken cancellationToken) =>
         GetListAsync<ItemResponse>("/api/v1/catalog/items", cancellationToken);
 
@@ -46,6 +49,26 @@ internal sealed class LedgerClient(HttpClient http)
         using HttpResponseMessage response = await http.GetAsync(new Uri(path, UriKind.Relative), cancellationToken);
         response.EnsureSuccessStatusCode();
         return await response.Content.ReadFromJsonAsync<List<T>>(JsonSerializerOptions.Web, cancellationToken) ?? [];
+    }
+
+    private async Task<WorkedOut<T>> GetWorkedOutAsync<T>(string path, CancellationToken cancellationToken)
+    {
+        using HttpResponseMessage response = await http.GetAsync(new Uri(path, UriKind.Relative), cancellationToken);
+        switch (response.StatusCode)
+        {
+            case HttpStatusCode.Accepted:
+                return new WorkedOut<T>.Pending();
+            case HttpStatusCode.NotFound:
+                throw new McpException("No such snapshot.");
+            case HttpStatusCode.InternalServerError:
+                ProblemResponse? problem = await response.Content.ReadFromJsonAsync<ProblemResponse>(JsonSerializerOptions.Web, cancellationToken);
+                return new WorkedOut<T>.Failed(problem?.Detail ?? "The ledger gave no reason.");
+            default:
+                response.EnsureSuccessStatusCode();
+                T answer = await response.Content.ReadFromJsonAsync<T>(JsonSerializerOptions.Web, cancellationToken)
+                    ?? throw new McpException("The ledger gave an empty answer.");
+                return new WorkedOut<T>.Ready(answer);
+        }
     }
 
     private async Task<T> GetAnalysedAsync<T>(string path, string what, CancellationToken cancellationToken)

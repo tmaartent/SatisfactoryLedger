@@ -5,12 +5,13 @@ using ModelContextProtocol.Server;
 
 using SatisfactoryLedger.Mcp.Answers;
 using SatisfactoryLedger.Mcp.Catalog;
+using SatisfactoryLedger.Mcp.DesignRisks;
 using SatisfactoryLedger.Mcp.LedgerApi;
 
 namespace SatisfactoryLedger.Mcp.Tools;
 
 [McpServerToolType]
-internal sealed class SnapshotTools(LedgerClient ledger, SnapshotChoice snapshots, GameDataSource gameData)
+internal sealed class SnapshotTools(LedgerClient ledger, SnapshotChoice snapshots, GameDataSource gameData, DesignRiskFamilies designRisks)
 {
     private const int SummaryGroups = 15;
 
@@ -25,7 +26,8 @@ internal sealed class SnapshotTools(LedgerClient ledger, SnapshotChoice snapshot
     [Description(
         "Start here. A snapshot's findings in brief: how many machines run at full speed, are starved (short of an input) or output blocked " +
         "(a product can't all leave), and the groups of machines losing the most output, with the items they're short of or blocked on " +
-        "(shares in percent). Rates are per minute. Then use list_findings, find_machines or get_factory_findings for detail.")]
+        "(shares in percent). Rates are per minute. Then use list_findings, find_machines or get_factory_findings for detail. " +
+        "It ends with how many design risks there are, which get_design_risks_summary gives.")]
     public async Task<FindingsSummary> GetFindingsSummaryAsync(
         [Description(SnapshotIdHelp)] string? snapshotId = null,
         CancellationToken cancellationToken = default)
@@ -41,7 +43,8 @@ internal sealed class SnapshotTools(LedgerClient ledger, SnapshotChoice snapshot
             analysis.Bottlenecks.Count,
             analysis.UnusedSupply.Count,
             analysis.UnknownSupply.Count,
-            MachineFacts.BelowFullSpeed(analysis.Machines, game, SummaryGroups));
+            MachineFacts.BelowFullSpeed(analysis.Machines, game, SummaryGroups),
+            await designRisks.InBriefAsync(snapshot.Id, cancellationToken));
     }
 
     [McpServerTool(Name = "list_findings", ReadOnly = true, Idempotent = true, OpenWorld = false)]

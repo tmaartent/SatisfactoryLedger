@@ -2,7 +2,7 @@ using System.Net;
 
 namespace SatisfactoryLedger.Mcp.Tests;
 
-internal static class IronWorld
+internal static partial class IronWorld
 {
     public const string Newest = "11111111-1111-1111-1111-111111111111";
     public const string Older = "22222222-2222-2222-2222-222222222222";
@@ -12,6 +12,7 @@ internal static class IronWorld
     {
         var api = new FakeLedgerApi();
         Catalog(api);
+        Rails(api);
         api.Answer("/api/v1/world/snapshots", new[]
         {
             Snapshot(Newest, "2026-11-20T09:00:00Z", "ready"),
