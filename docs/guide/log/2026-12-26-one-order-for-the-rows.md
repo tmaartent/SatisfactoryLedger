@@ -8,7 +8,7 @@ Builds #472 (BR-A27, BR-A30, BR-A31). `web/` only: the server's answers already 
 - **Trains tab:** `trains-tab.ts` lists `rows()` in that order. The colours still follow the answer's order, so no train changes colour.
 - **Vehicles tab:** `vehicle-listing.ts` orders the listed vehicles, with their colours from the answer's order.
 - **Drones tab:** `drone-listing.ts` drops its own order, which went by the port of the risk before the home port. A row no longer names its first risk.
-- **The chosen row stays chosen** when a risk found later moves it: the choice is an id, not a position. A test in `trains-tab.spec.ts` holds that.
+- **The chosen row stays chosen** when a risk found later moves it: the choice is an id, not a position. Tests in `trains-tab.spec.ts` and `vehicles-on-the-map.spec.ts` hold that, the second with a fuel stop found after the flow analysis.
 
 The page tests found a vehicle's row by its place in the recorded answer; they now find it by its name.
 

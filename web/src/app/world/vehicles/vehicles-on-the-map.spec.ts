@@ -1702,6 +1702,36 @@ describe('vehiclesOnTheMap: while the flow analysis is still being worked out', 
     expect(highlighted).not.toHaveBeenCalled();
   });
 
+  it('keeps the chosen vehicle chosen when a fuel stop found for it moves its row up', async () => {
+    const fleet = (risks: VehicleRiskResponse[]): VehiclesResponse => ({
+      ...atRisk,
+      vehicles: [vehicle('a1'), cutOff('cut off', risks)],
+      vehicleRiskKinds: [
+        {
+          ...atRisk.vehicleRiskKinds[0],
+          kind: 'fuelStopCantKeepUp',
+          title: "Fuel stop can't keep up",
+        },
+      ],
+    });
+    const { choice, after } = await waiting(
+      { ...fleet([]), flowAnalysisPending: true },
+      fleet([fuelStop]),
+    );
+    const names = () => {
+      const listing = choice.listing();
+      return listing.state === 'ready' ? listing.vehicles.map(({ name }) => name) : [];
+    };
+    choice.chosen.set('id of cut off');
+    expect(names()).toEqual(['a1', 'cut off']);
+
+    await after(2000);
+
+    expect(names()).toEqual(['cut off', 'a1']);
+    expect(choice.chosen()).toBe('id of cut off');
+    expect(choice.details()?.risks).toHaveLength(1);
+  });
+
   it('says why when asking again fails, and asks no more', async () => {
     const { choice, ask, after } = await waiting(pending, new Error('The API is gone'));
 

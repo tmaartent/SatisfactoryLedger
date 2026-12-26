@@ -196,6 +196,21 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
     expect(element.querySelector('.train')).toBeNull();
   });
 
+  it('lists the trains by name when their risks were not checked', async () => {
+    const { pills, fixture, host } = await render();
+    host.trains.set([shuttle, nameless, { ...oreRun, risks: [], riskCount: 0 }, coalExpress]);
+    host.riskKinds.set([]);
+    host.notChecked.set('Read before trains were read.');
+    await fixture.whenStable();
+
+    expect(pills().map((pill) => pill.querySelector('.name')?.textContent?.trim())).toEqual([
+      'Coal Express',
+      'Ore Run',
+      'Shuttle',
+      'Unnamed train',
+    ]);
+  });
+
   it('colours each train as it is coloured among all the trains, when it lists only some', async () => {
     const { pills, fixture, host } = await render();
     const all = [coalExpress, shunter, shuttle, ghostRun, nameless, oreRun];

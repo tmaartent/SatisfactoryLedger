@@ -1,6 +1,6 @@
 import { RiskKind } from './risk-kind';
 
-export interface RowWithRisks {
+interface RowWithRisks {
   readonly name: string;
   readonly risks: readonly { readonly kind: string }[];
   readonly error?: string | null;
