@@ -238,7 +238,7 @@ async function openDrones(page: Page): Promise<void> {
 }
 
 test.describe('The Drones tab', () => {
-  test('says no drone flies in a world without them, that the drones are being worked out, then lists those with a risk first, each with its number of risks and its first one, and where and how long a drone was queueing, why they could not be worked out, and that a snapshot from before drones were read has to be imported again', async ({
+  test('says no drone flies in a world without them, that the drones are being worked out, then lists those with a risk first, each with its number of risks, and where and how long a drone was queueing, why they could not be worked out, and that a snapshot from before drones were read has to be imported again', async ({
     page,
   }) => {
     await openDrones(page);
@@ -266,14 +266,7 @@ test.describe('The Drones tab', () => {
       '1',
       '0',
     ]);
-    await expect(listed(page).locator('.first-risk')).toHaveText([
-      'Port without power · Steel Yard',
-      'Port without power · Steel Yard',
-      'Drone without a pairing · Unnamed',
-      'No fuel at either port · Coal Valley',
-      'Crowded port · Iron Hub',
-      'Nothing to carry · Remote Mine',
-    ]);
+    await expect(listed(page).filter({ hasText: 'Port without power' })).toHaveCount(0);
     await expect(listed(page).locator('.no-flight')).toHaveText(['no flight']);
     await expect(listed(page).locator('.queueing')).toHaveText([
       'Was queueing at Iron Hub for 9 min 55 s',

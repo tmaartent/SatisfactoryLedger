@@ -12,6 +12,7 @@ import { rowInView } from '../row-in-view';
 import { KindsNotChecked } from '../risks/kinds-not-checked';
 import { RiskCount } from '../risks/risk-count';
 import { RiskKind, kindOf } from '../risks/risk-kind';
+import { risksFirst } from '../risks/risks-first';
 import { routeColours } from '../route-colours';
 import { trainRiskPlace } from './train-risk-details';
 import { trainName } from './train-name';
@@ -38,6 +39,8 @@ export class TrainsTab {
   readonly allTrains = input<TrainResponse[] | null>(null);
   readonly chosen = model<string | null>(null);
   readonly picked = model<TrainRiskResponse | null>(null);
+
+  protected readonly rows = computed(() => risksFirst(this.trains(), this.riskKinds()));
 
   protected readonly shown = computed(
     () => this.trains().find((train) => train.id === this.chosen()) ?? null,

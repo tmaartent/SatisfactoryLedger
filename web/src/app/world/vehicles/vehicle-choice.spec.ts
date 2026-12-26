@@ -4,6 +4,9 @@ import { TestBed } from '@angular/core/testing';
 import { Api } from '../../api/api';
 import { getVehicles } from '../../api/fn/world/get-vehicles';
 import { VehicleResponse } from '../../api/models/vehicle-response';
+import { VehicleRiskKind } from '../../api/models/vehicle-risk-kind';
+import { VehicleRiskOrder } from '../../api/models/vehicle-risk-order';
+import { VehicleRiskResponse } from '../../api/models/vehicle-risk-response';
 import { VehiclesResponse } from '../../api/models/vehicles-response';
 import { VehicleChoiceOf, VehicleShapes } from './vehicle-choice';
 import { vehicleRiskChoice } from './vehicle-risk-choice';
@@ -106,6 +109,64 @@ describe('vehicleChoice: selecting a vehicle from outside the list', () => {
   });
 });
 
+const riskOf = (kind: VehicleRiskKind, id: string): VehicleRiskResponse => ({
+  kind,
+  vehicles: [id],
+  sitsAt: 'mine',
+  from: null,
+  stop: null,
+  position: null,
+  numbers: [],
+  fluidStation: null,
+  waits: [],
+  docking: [],
+  heldUp: [],
+  fuelStop: null,
+});
+
+const kindOfRisk = (
+  kind: VehicleRiskKind,
+  order: VehicleRiskOrder,
+): VehiclesResponse['vehicleRiskKinds'][number] => ({
+  kind,
+  title: kind,
+  summary: '',
+  source: '',
+  sourceUrl: '',
+  order,
+  count: 1,
+  notCheckedBecause: null,
+});
+
+const mixedFleet: VehiclesResponse = {
+  ...twoTrucks,
+  vehicles: [
+    vehicle('ant'),
+    { ...vehicle('bee'), error: 'Out of fuel' },
+    { ...vehicle('cat'), risks: [riskOf('stationOnThroughPath', 'cat')], riskCount: 1 },
+    { ...vehicle('dog'), risks: [riskOf('stationUnreachable', 'dog')], riskCount: 1 },
+  ],
+  vehicleRiskKinds: [
+    kindOfRisk('stationUnreachable', 'stopsTheVehicle'),
+    kindOfRisk('stationOnThroughPath', 'delays'),
+  ],
+};
+
+describe('vehicleChoice: the order of the vehicles', () => {
+  it('lists the vehicles with a risk first, then the ones with a saved error, each in its own colour', async () => {
+    const choice = await choiceOfTwoTrucks(async () => ({ status: 200, body: mixedFleet }));
+
+    const listing = choice.listing();
+    const listed = listing.state === 'ready' ? listing.vehicles : [];
+    expect(listed.map(({ name, colour }) => [name, colour])).toEqual([
+      ['dog', '#f06292'],
+      ['cat', '#9ccc65'],
+      ['bee', '#ffca28'],
+      ['ant', '#26c6da'],
+    ]);
+  });
+});
+
 describe('vehicleChoice: the vehicles whose route drives over a path', () => {
   const leg = (...paths: string[]) => ({ paths, lengthMetres: 10, problem: null });
   const onOneRoad: VehiclesResponse = {
@@ -127,6 +188,18 @@ describe('vehicleChoice: the vehicles whose route drives over a path', () => {
       { id: 'coal truck', name: 'coal truck', kind: 'Truck', colour: colours[0] },
       { id: 'water', name: 'Unnamed', kind: 'Fluid truck', colour: colours[2] },
     ]);
+  });
+
+  it('names them in the order of the answer, whatever risks they have', async () => {
+    const legs = [leg('road')];
+    const choice = await choiceOfTwoTrucks(
+      answering({
+        ...mixedFleet,
+        vehicles: mixedFleet.vehicles.map((vehicle) => ({ ...vehicle, legs })),
+      }),
+    );
+
+    expect(choice.vehiclesOver('road')?.map(({ id }) => id)).toEqual(['ant', 'bee', 'cat', 'dog']);
   });
 
   it('knows no vehicle for a path none drives', async () => {
@@ -190,8 +263,8 @@ describe('vehicleChoice: where the vehicles stood', () => {
     const listing = choice.listing();
     const colours = listing.state === 'ready' ? listing.vehicles.map(({ colour }) => colour) : [];
     expect(choice.standing()).toMatchObject([
-      { id: 'coal truck', kind: 'Truck', colour: colours[0], place: { x: 20 }, yaw: 90 },
       { id: 'ore truck', kind: 'Truck', colour: colours[1], place: { x: 500 }, yaw: 90 },
+      { id: 'coal truck', kind: 'Truck', colour: colours[0], place: { x: 20 }, yaw: 90 },
     ]);
   });
 
