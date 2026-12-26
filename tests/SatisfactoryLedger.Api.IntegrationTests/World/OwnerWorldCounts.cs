@@ -49,7 +49,7 @@ public sealed class OwnerWorldCounts(LedgerApiFactory api) : IAsyncLifetime
     private static IEnumerable<string> RailDesignCounts(JsonNode report) =>
         report["kinds"]!.AsArray().Select(kind =>
         {
-            string state = kind!["checked"]!.GetValue<bool>() ? "" : "  not checked";
+            string state = kind!["notCheckedBecause"] is null ? "" : "  not checked";
             return $"{kind["kind"]!.GetValue<string>(),-34} {kind["count"]!.GetValue<int>(),5}{state}";
         });
 
@@ -59,7 +59,7 @@ public sealed class OwnerWorldCounts(LedgerApiFactory api) : IAsyncLifetime
         return rails["trainRiskKinds"]!.AsArray().Select(kind =>
         {
             string name = kind!["kind"]!.GetValue<string>();
-            string state = kind["checked"]!.GetValue<bool>() ? "" : "  not checked";
+            string state = kind["notCheckedBecause"] is null ? "" : "  not checked";
             return $"{name,-34} {found.Count(risk => risk == name),5}{state}";
         });
     }

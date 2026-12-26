@@ -1,6 +1,7 @@
-// The dev server's proxy (ADR-0019): the app calls /api/..., and the dev server passes it on to the API.
+// Where /api/... goes (ADR-0019): the app calls relative URLs, and its server passes them on to the API. Read by
+// serve.mjs, which serves the build under the AppHost, and by the dev server (`npm start`).
 // Under Aspire, the AppHost's WithReference(api) gives the API's address as services__api__https__0 (or http);
-// started on its own, the dev server falls back to the address Aspire publishes the API on.
+// started on its own, it falls back to the address Aspire publishes the API on.
 const target =
   process.env['services__api__https__0'] ??
   process.env['services__api__http__0'] ??

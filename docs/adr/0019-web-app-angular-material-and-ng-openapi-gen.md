@@ -23,3 +23,6 @@ The web app (`web/`, Angular 22) is the first real client of the API. It's data-
 - The AppHost uses `Aspire.Hosting.JavaScript` (13.6.4), the successor of `Aspire.Hosting.NodeJs` (which stops at 9.5.2): `AddJavaScriptApp("web", "../../web", "start")`. The dev server runs on its fixed port 4200, and `web/proxy.conf.js` reads the API's address from `services__api__https__0`.
 - Started without Aspire, `npm start` proxies to `https://localhost:7044`, where Aspire publishes the API.
 - Publishing the web app (a static build behind the API or YARP) is for later: `PublishAsStaticWebsite` exists for it.
+
+## Amendment (2026-12-26, #494): the AppHost serves the build
+The dev server held about 2 GB for a live reload the owner doesn't use when reviewing. The AppHost now runs the npm script `app`: a production build, served by `web/serve.mjs` on the same port 4200. It passes `/api` on to the addresses in `web/proxy.conf.js`, and knows the same host names as the dev server (ADR-0033). `npm start` keeps the dev server.

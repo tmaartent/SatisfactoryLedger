@@ -31,7 +31,7 @@ Change files with Edit and Write, a commit message too (Write it, then `git comm
 2. Skill `mattpocock-skills:tdd`. In the loop use skill `check` (`check.sh spec <path>` / `check.sh dotnet <filter>`), never the full suites. A stuck test run: `check.sh stop`, which stops this worktree's processes and leaves the other worktrees' runs going.
 3. A visible change: skill `page-evidence` (features asserted in one journey test per page, a screenshot per view that looks different).
 4. Step log docs/guide/log/<today, YYYY-MM-DD>-<slug>.md; quirks into docs/guide/primer.md. Name technical choices under "Technical choices to overrule".
-5. Run only the checks the ticket's changes touch: `check.sh dotnet` for .NET, `check.sh web` for web/src, `check.sh e2e` for anything the pages show; none for docs only. Each worktree gets its own e2e port and e2e runs wait their turn, so a failure is real: fix it, don't rerun it away. Then commit (Conventional Commits, no AI attribution).
+5. Run only the checks the ticket's changes touch: `check.sh dotnet` for .NET, `check.sh web` for web/src, `check.sh e2e <spec files>` for the pages it changes; none for docs only. Each worktree gets its own e2e port, and e2e runs wait for each other, so a failure is real: fix it, don't rerun it away. Then commit (Conventional Commits, no AI attribution).
 6. `git fetch origin && git merge origin/<integration branch>`; if the merge brought code, rerun the checks of step 5.
 Report in under 15 lines: branch, commits, check results, choices named, each test moved (old name → new file), and each user story the ticket names: met, or why not.
 ```
@@ -52,7 +52,7 @@ Review the whole PR: the fixed point is `origin/main`, so a docs commit the inte
 
 ## Evidence
 
-Once the review's fixes are merged, run `scripts/agent/check.sh all` once on the integration branch, with no agent running beside it: the only full run of the spec.
+Once the review's fixes are merged, run `scripts/agent/check.sh all` once on the integration branch, with no agent running beside it. The full page test run is CI's, on the PR.
 
 When the spec asks for the owner's-world counts, take them after the last merge with `scripts/agent/owner-counts.sh <save>` (Docker; one line per kind), in a worktree on `origin/main` for before and on the integration branch for after, and record both in the last ticket's step log. Copy the save to the scratchpad first and pass that copy both times: the game rotates its autosaves, so the newest one can change between the two runs.
 

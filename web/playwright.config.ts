@@ -1,6 +1,8 @@
+import { resolve } from 'node:path';
+
 import { defineConfig, devices } from '@playwright/test';
 
-// scripts/agent/check.sh gives each worktree a port of its own, so parallel runs never share a dev server.
+// scripts/agent/check.sh gives each worktree a port of its own, so parallel runs never share a server.
 const port = Number(process.env['E2E_PORT'] ?? 4300);
 
 /**
@@ -18,7 +20,7 @@ export default defineConfig({
   forbidOnly: !!process.env['CI'],
   retries: process.env['CI'] ? 1 : 0,
   reporter: process.env['CI'] ? [['github'], ['html', { open: 'never' }]] : 'list',
-  // Pages load slowly while the dev server serves four browsers at once: give an expectation time to come true. One
+  // Pages load slowly with four browsers at once: give an expectation time to come true. One
   // that holds passes at once, so this only costs time when it fails.
   expect: { timeout: 15_000 },
   use: {
@@ -39,11 +41,13 @@ export default defineConfig({
       },
     ].map((project) => ({ ...project, testIgnore: [/recording\.spec\.ts/, /[/]stack[/]/] })),
   ],
-  // Its own port, beside the app the AppHost serves on 4200.
+  // The production build, on a port of its own beside the app the AppHost serves on 4200. No dev server: it holds about
+  // 2 GB, for a live reload the tests don't use.
   webServer: {
-    command: `npx ng serve --port ${port}`,
+    command: `npx ng build --output-path dist/e2e && node serve.mjs "${resolve('dist/e2e/browser')}" ${port}`,
     url: `http://localhost:${port}`,
-    reuseExistingServer: !process.env['CI'] && !process.env['E2E_PORT'],
+    // One that already runs serves an older build.
+    reuseExistingServer: false,
     timeout: 180_000,
   },
 });

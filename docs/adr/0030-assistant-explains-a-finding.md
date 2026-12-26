@@ -51,6 +51,6 @@ The enhancements doc planned an *Assistant module* in the API, using the other m
 - **The Assistant needs the MCP server, which needs the API.** One more hop per explanation, all local.
 - **No retries for the model's HTTP client:** ServiceDefaults gives every client retries and a 10-second attempt timeout. A model's first answer takes longer while the model loads, and a retry would ask it all again. Removing them for one client needs `RemoveAllResilienceHandlers`, experimental in 10.10 (EXTEXP0001).
 - **The dashboard shows the prompts** in development: `Experimental.Microsoft.Extensions.AI` is traced, with sensitive data on.
-- **The web app calls the Assistant by hand,** not through the generated client: `api/openapi.json` is the API's contract. The dev server's proxy sends `/api/v1/assistant` to the Assistant.
+- **The web app calls the Assistant by hand,** not through the generated client: `api/openapi.json` is the API's contract. The proxy of the web app's server sends `/api/v1/assistant` to the Assistant.
 - **Explanations aren't stored or cached:** each click asks the model again. Storing them is for the evals.
 - **An explanation covers one building and recipe at a time,** like the trace it stands on.
