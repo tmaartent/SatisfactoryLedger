@@ -1,3 +1,5 @@
+import { resolve } from 'node:path';
+
 import { defineConfig, devices } from '@playwright/test';
 
 /**
@@ -23,9 +25,10 @@ export default defineConfig({
   // Its own port, beside the AppHost's 4200 and the layout tests' 4300. Its proxy finds the API as under the AppHost
   // (proxy.conf.js): CI gives its address as services__api__http__0.
   webServer: {
-    command: 'npx ng serve --port 4301',
+    command: `npx ng build --output-path dist/stack && node serve.mjs --proxy "${resolve('dist/stack/browser')}" 4301`,
     url: 'http://localhost:4301',
-    reuseExistingServer: !process.env['CI'],
+    // One that already runs serves an older build.
+    reuseExistingServer: false,
     timeout: 180_000,
   },
 });

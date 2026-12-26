@@ -1,6 +1,6 @@
 # The processes a checkout (the repo or a worktree) runs, told apart by the path in their command line or executable:
-# its test hosts, its e2e server (`e2e\serve.mjs`) and Playwright, its AppHost and the services (from src\'s bin
-# folders) and dev server (`ng serve --host`) the AppHost started. The main checkout's path also starts every worktree's under
+# its test hosts, its e2e server (`serve.mjs` on dist\e2e, or dist\stack for the journeys) and Playwright, its AppHost and the services (from src\'s bin
+# folders) and web app (`serve.mjs` on dist\app) the AppHost started. The main checkout's path also starts every worktree's under
 # .claude/worktrees, so those are left out of the main checkout's.
 # Usage: powershell -NoProfile -File scripts/agent/checkout-processes.ps1 <action> [port]
 #   stop-tests     stop this checkout's test hosts, e2e server and Playwright (with the browsers under them)
@@ -28,9 +28,9 @@ function Get-Own([scriptblock]$isKind) {
     @(Get-CimInstance Win32_Process | Where-Object { (Get-Checkout $_) -eq $root -and (& $isKind $_) })
 }
 
-# The page tests' server and the build before it, and a dev server someone started by hand.
-$e2eServer = 'e2e.serve[.]mjs|ng[.]js"? serve --port'
-$e2eBuild = 'ng\.js"? build --output-path dist/e2e'
+# The page tests' and the journeys' server and the build before it, and a dev server someone started by hand.
+$e2eServer = 'serve[.]mjs.*dist.(e2e|stack)|ng[.]js"? serve --port'
+$e2eBuild = 'ng\.js"? build --output-path dist/(e2e|stack)'
 $isTest = {
     param($p)
     ($p.Name -match '^(dotnet|testhost)' -and $p.CommandLine -like '*testhost*') -or
@@ -41,13 +41,13 @@ $isTest = {
 $isAppHost = {
     param($p)
     "$($p.ExecutablePath)".StartsWith("$root\src\", [StringComparison]::OrdinalIgnoreCase) -or
-    ($p.Name -eq 'node.exe' -and $p.CommandLine -match 'ng\.js"? serve --host')
+    ($p.Name -eq 'node.exe' -and $p.CommandLine -match 'serve[.]mjs.*dist.app|ng[.]js"? build --output-path dist/app')
 }
 
 function Stop-Tree($processes) {
     # The whole tree, so a Playwright worker's browsers go with it; a child already gone with its parent is no error.
     $processes | ForEach-Object { taskkill /T /F /PID $_.ProcessId 2>$null | Out-Null }
-    $processes.Count
+    @($processes).Count
 }
 
 switch ($Action) {
