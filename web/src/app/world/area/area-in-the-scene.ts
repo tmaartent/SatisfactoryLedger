@@ -306,7 +306,7 @@ class AreaDrawing {
   private readonly markerGeometry = new THREE.SphereGeometry(1.2, 12, 8);
 
   draw(world: WorldMapResponse, area: Area, buildings: AreaBuilding[], looks: Looks): void {
-    this.content.clear();
+    this.empty(this.content);
     this.clipToArea(area, middleOf(area));
     const footprints = new Map(
       world.footprints.map((footprint): [string, FootprintDocument] => [footprint.id, footprint]),
@@ -369,7 +369,7 @@ class AreaDrawing {
     area: Area,
     buildings: AreaBuilding[],
   ): void {
-    this.previewLayer.clear();
+    this.empty(this.previewLayer);
     if (!preview || !world) return;
 
     const at = (p: Position) => sceneAt(area, p);
@@ -410,8 +410,7 @@ class AreaDrawing {
   }
 
   drawSelected(conveyor: MapConveyor | null, area: Area): void {
-    this.selectionLayer.traverse(disposeGeometry);
-    this.selectionLayer.clear();
+    this.empty(this.selectionLayer);
     if (!conveyor || conveyor.curve.length < 2) return;
     const at = (p: Position) => sceneAt(area, p);
     this.selectionLayer.add(
@@ -487,9 +486,18 @@ class AreaDrawing {
   }
 
   dispose(): void {
-    this.content.traverse(disposeGeometry);
+    [this.content, this.previewLayer, this.selectionLayer].forEach((layer) => this.empty(layer));
+    this.markerGeometry.dispose();
     this.materials.forEach((material) => material.dispose());
     this.outlineMaterials.forEach((material) => material.dispose());
+  }
+
+  private empty(layer: THREE.Group): void {
+    layer.traverse((object) => {
+      if (object instanceof THREE.Mesh && object.geometry === this.markerGeometry) return;
+      disposeGeometry(object);
+    });
+    layer.clear();
   }
 
   private clipToArea(area: Area, middle: { x: number; y: number }): void {
