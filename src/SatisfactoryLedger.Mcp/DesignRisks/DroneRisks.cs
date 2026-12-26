@@ -11,14 +11,15 @@ internal sealed class DroneRisks(LedgerClient ledger) : IDesignRiskFamily
 
     public static FamilyRisks Of(DronesResponse drones, IEnumerable<int> of)
     {
-        Dictionary<string, RiskKindResponse> kindOf = drones.RiskKinds.ToDictionary(kind => kind.Kind);
         ILookup<int, DroneResponse> dronesOf = drones.Drones
             .SelectMany(drone => drone.RiskIndexes.Select(index => (Index: index, Drone: drone)))
             .ToLookup(entry => entry.Index, entry => entry.Drone);
-        return new FamilyRisks(
+        return FamilyRisks.Of(
             drones.RiskKinds,
             drones.RisksNotCheckedBecause,
-            [.. of.Distinct().Order().Select(index => AnswerOf(drones.Risks[index], kindOf[drones.Risks[index].Kind], [.. dronesOf[index]]))]);
+            of.Distinct().Order(),
+            index => drones.Risks[index].Kind,
+            (index, kind) => AnswerOf(drones.Risks[index], kind, [.. dronesOf[index]]));
     }
 
     public async Task<WorkedOut<FamilyRisks>> ReadAsync(string snapshotId, CancellationToken cancellationToken) =>

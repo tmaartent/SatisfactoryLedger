@@ -14,11 +14,8 @@ internal sealed class PipeRisks(LedgerClient ledger, GameDataSource gameData) : 
         return (await ledger.GetPipeRisksAsync(snapshotId, cancellationToken)).Map(pipes => Of(pipes, game));
     }
 
-    private FamilyRisks Of(PipeRisksResponse pipes, GameData game)
-    {
-        Dictionary<string, RiskKindResponse> kindOf = pipes.Kinds.ToDictionary(kind => kind.Kind);
-        return new FamilyRisks(pipes.Kinds, NotCheckedBecause: null, [.. pipes.Risks.Select(risk => AnswerOf(risk, kindOf[risk.Kind], game))]);
-    }
+    private FamilyRisks Of(PipeRisksResponse pipes, GameData game) =>
+        FamilyRisks.Of(pipes.Kinds, notCheckedBecause: null, pipes.Risks, risk => risk.Kind, (risk, kind) => AnswerOf(risk, kind, game));
 
     private DesignRiskAnswer AnswerOf(PipeRiskResponse risk, RiskKindResponse kind, GameData game)
     {

@@ -13,11 +13,12 @@ internal sealed class VehicleRisks(LedgerClient ledger, GameDataSource gameData)
     public static FamilyRisks Of(VehiclesResponse vehicles, IEnumerable<VehicleRiskResponse> of, GameData game)
     {
         Dictionary<string, VehicleResponse> vehicleOf = vehicles.Vehicles.ToDictionary(vehicle => vehicle.Id);
-        Dictionary<string, RiskKindResponse> kindOf = vehicles.VehicleRiskKinds.ToDictionary(kind => kind.Kind);
-        return new FamilyRisks(
+        return FamilyRisks.Of(
             vehicles.VehicleRiskKinds,
             vehicles.VehicleRisksNotCheckedBecause,
-            [.. of.DistinctBy(KeyOf).Select(risk => AnswerOf(risk, kindOf[risk.Kind], ids => [.. ids.Select(id => vehicleOf[id])], game))]);
+            of.DistinctBy(KeyOf),
+            risk => risk.Kind,
+            (risk, kind) => AnswerOf(risk, kind, ids => [.. ids.Select(id => vehicleOf[id])], game));
     }
 
     public async Task<WorkedOut<FamilyRisks>> ReadAsync(string snapshotId, CancellationToken cancellationToken)

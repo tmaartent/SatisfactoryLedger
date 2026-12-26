@@ -15,8 +15,6 @@ internal sealed class LookupTools(LedgerClient ledger, SnapshotChoice snapshots,
 {
     private const string LimitHelp = "How many to give at most; 5 when left out.";
 
-    private const string SnapshotIdHelp = "The snapshot's id from list_snapshots; leave it out for the newest.";
-
     [McpServerTool(Name = "find_trains", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description(
         "The trains in a snapshot by name. Each with its locomotives, freight wagons and length, whether it's two-headed, its timetable stops " +
@@ -24,7 +22,7 @@ internal sealed class LookupTools(LedgerClient ledger, SnapshotChoice snapshots,
     public async Task<Found<TrainAnswer>> FindTrainsAsync(
         [Description("The train's name as the game shows it, or part of it, e.g. \"Iron Express\".")] string name,
         [Description(LimitHelp)] int limit = 5,
-        [Description(SnapshotIdHelp)] string? snapshotId = null,
+        [Description(SnapshotChoice.IdHelp)] string? snapshotId = null,
         CancellationToken cancellationToken = default)
     {
         SnapshotSummaryResponse snapshot = await snapshots.ChooseAsync(snapshotId, cancellationToken);
@@ -41,7 +39,7 @@ internal sealed class LookupTools(LedgerClient ledger, SnapshotChoice snapshots,
     public async Task<Found<VehicleAnswer>> FindVehiclesAsync(
         [Description("The vehicle's name as the game shows it, or part of it, e.g. \"Coal Truck\"; empty for all of them, also those without a name.")] string name,
         [Description(LimitHelp)] int limit = 5,
-        [Description(SnapshotIdHelp)] string? snapshotId = null,
+        [Description(SnapshotChoice.IdHelp)] string? snapshotId = null,
         CancellationToken cancellationToken = default)
     {
         SnapshotSummaryResponse snapshot = await snapshots.ChooseAsync(snapshotId, cancellationToken);
@@ -59,7 +57,7 @@ internal sealed class LookupTools(LedgerClient ledger, SnapshotChoice snapshots,
     public async Task<Found<DronePortAnswer>> FindDronePortsAsync(
         [Description("The port's name as the game shows it, or part of it, e.g. \"Coal Port\"; empty for all of them, also those without a name.")] string name,
         [Description(LimitHelp)] int limit = 5,
-        [Description(SnapshotIdHelp)] string? snapshotId = null,
+        [Description(SnapshotChoice.IdHelp)] string? snapshotId = null,
         CancellationToken cancellationToken = default)
     {
         SnapshotSummaryResponse snapshot = await snapshots.ChooseAsync(snapshotId, cancellationToken);
