@@ -19,11 +19,11 @@ internal static class TruckTestWorld
     private static readonly Lazy<SnapshotDocument> LazyDocument =
         new(() => SnapshotDocument.FromJson(SnapshotDocument.Create(LazySaved.Value, TestWorldSnapshot.Catalog).ToJson()));
 
-    private static readonly Lazy<VehiclePathLayout> LazyLayout = new(() => DocumentToVehiclePathLayout.LayoutOf(VehiclePathsDocument.From(Document).Layout!));
+    private static readonly ThreadLocal<VehiclePathLayout> LayoutOfThisThread = new(() => DocumentToVehiclePathLayout.LayoutOf(VehiclePathsDocument.From(Document).Layout!));
 
     public static SnapshotDocument Document => LazyDocument.Value;
 
-    public static VehiclePathLayout Layout => LazyLayout.Value;
+    public static VehiclePathLayout Layout => LayoutOfThisThread.Value!;
 
     public static BuildableId Path(string number) => BuildableId.Of($"Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_{number}");
 

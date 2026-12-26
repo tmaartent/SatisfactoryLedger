@@ -23,13 +23,13 @@ internal static class RailTestWorld
     private static readonly Lazy<SnapshotDocument> LazyDocument =
         new(() => SnapshotDocument.FromJson(SnapshotDocument.Create(LazySaved.Value, TestWorldSnapshot.Catalog).ToJson()));
 
-    private static readonly Lazy<RailLayout> LazyLayout = new(() => DocumentToLayout.LayoutOf(Wire.RailsDocument.From(Document).Layout!));
+    private static readonly ThreadLocal<RailLayout> LayoutOfThisThread = new(() => DocumentToLayout.LayoutOf(Wire.RailsDocument.From(Document).Layout!));
 
     public static SavedWorld Saved => LazySaved.Value;
 
     public static SnapshotDocument Document => LazyDocument.Value;
 
-    public static RailLayout Layout => LazyLayout.Value;
+    public static RailLayout Layout => LayoutOfThisThread.Value!;
 
     public static RailNetwork Network(string sign)
     {
