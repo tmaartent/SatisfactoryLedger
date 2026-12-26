@@ -1,8 +1,9 @@
 # Starts, stops or shows the AppHost of the checkout this script runs in, outside the shell that runs it.
 # Claude Code stops the background commands it started when memory runs low; a process Windows' WMI service started
 # has no parent in that shell, so it is left alone and Windows handles the low memory as for any other program.
-# Usage: powershell -NoProfile -File scripts/agent/apphost.ps1 start | stop | status
-param([ValidateSet('start', 'stop', 'status')][string]$Action = 'status')
+# Usage: powershell -NoProfile -File scripts/agent/apphost.ps1 start | stop | status | build
+#   build   builds the web app anew for the running AppHost, which serves it at the next refresh of the page
+param([ValidateSet('start', 'stop', 'status', 'build')][string]$Action = 'status')
 
 $root = (git rev-parse --show-toplevel).Trim()
 $gitDir = (git rev-parse --absolute-git-dir).Trim()
@@ -41,6 +42,12 @@ switch ($Action) {
     'status' {
         $id = Get-Running
         if ($id) { Write-Status $id } else { 'stopped' }
+    }
+    'build' {
+        $buildLog = Join-Path $gitDir 'web-app-build.log'
+        cmd.exe /c "cd /d `"$root\web`" && npm run app:build > `"$buildLog`" 2>&1"
+        if ($LASTEXITCODE -ne 0) { "FAIL  build  the end of $($buildLog):"; Get-Content $buildLog -Tail 25; exit 1 }
+        'ok   build  refresh the page to see it'
     }
     'stop' {
         $id = Get-Running

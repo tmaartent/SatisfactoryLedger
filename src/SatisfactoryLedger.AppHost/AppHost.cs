@@ -1,9 +1,12 @@
 const string contextTokensForALargeTrace = "16384";
 const string npmScriptArguments = "--";
 const string allInterfaces = "0.0.0.0";
+const int webPort = 4200;
 const string ollamaModelsSharedByEveryCheckout = "satisfactory-ledger-ollama";
 
 var builder = DistributedApplication.CreateBuilder(args);
+
+string builtWebApp = Path.GetFullPath("../../web/dist/app/browser", builder.AppHostDirectory);
 
 var ledger = builder.AddPostgres("postgres")
     .WithDataVolume()
@@ -46,12 +49,12 @@ if (!string.IsNullOrEmpty(builder.Configuration["Parameters:anthropic-api-key"])
     assistant.WithEnvironment("Anthropic__ApiKey", anthropicApiKey);
 }
 
-builder.AddJavaScriptApp("web", "../../web", "start")
-    .WithRunScript("start", [npmScriptArguments, "--host", allInterfaces])
+builder.AddJavaScriptApp("web", "../../web", "app")
+    .WithRunScript("app", [npmScriptArguments, "--host", allInterfaces, builtWebApp, $"{webPort}"])
     .WithReference(api)
     .WithReference(assistant)
     .WaitFor(api)
-    .WithHttpEndpoint(port: 4200, isProxied: false)
+    .WithHttpEndpoint(port: webPort, isProxied: false)
     .WithExternalHttpEndpoints();
 
 builder.Build().Run();

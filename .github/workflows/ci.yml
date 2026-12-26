@@ -188,7 +188,7 @@ jobs:
       DOTNET_CLI_TELEMETRY_OPTOUT: true
       ConnectionStrings__ledger: Host=localhost;Port=5432;Database=ledger;Username=postgres;Password=postgres
       ConnectionStrings__rabbitmq: amqp://guest:guest@localhost:5672
-      # Where the analysis service and the dev server's proxy find the API, as the AppHost's WithReference(api) says.
+      # Where the analysis service and the web app's proxy find the API, as the AppHost's WithReference(api) says.
       services__api__http__0: http://localhost:5219
     steps:
       - uses: actions/checkout@v7

@@ -44,7 +44,7 @@ export default defineConfig({
   // The production build, on a port of its own beside the app the AppHost serves on 4200. No dev server: it holds about
   // 2 GB, for a live reload the tests don't use.
   webServer: {
-    command: `npx ng build --output-path dist/e2e && node "${resolve('e2e/serve.mjs')}" dist/e2e/browser ${port}`,
+    command: `npx ng build --output-path dist/e2e && node serve.mjs "${resolve('dist/e2e/browser')}" ${port}`,
     url: `http://localhost:${port}`,
     // One that already runs serves an older build.
     reuseExistingServer: false,

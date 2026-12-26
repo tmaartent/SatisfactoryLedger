@@ -16,7 +16,7 @@ catalog=$root/tests/SatisfactoryLedger.Catalog.Tests/Fixtures
 catalog_version=1.1
 
 known=$(curl -s -f "$api/world/snapshots") || { echo "no app at $base: start this checkout's AppHost first (skill apphost)" >&2; exit 1; }
-# The dev server answers a path it doesn't proxy with its page, which names no world either.
+# The app's server answers a path it doesn't proxy with its page, which names no world either.
 [ "${known:0:1}" = "[" ] || { echo "$api/world/snapshots answered with no list of snapshots: is $base the app?" >&2; exit 1; }
 # Another worktree's AppHost can hold the port with only test worlds in its database; recording there changes its data
 # and records its code, not this checkout's.
