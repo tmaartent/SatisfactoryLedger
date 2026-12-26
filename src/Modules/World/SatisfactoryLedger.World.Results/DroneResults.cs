@@ -24,23 +24,25 @@ public static class DroneResults
                 Wire.DronesResult.CurrentVersion,
                 holdsDrones,
                 [.. layout.Drones.Select(drone => ResultOf(layout, drone, [.. onDrones[drone.Id]]))],
-                [.. layout.Ports.Select(port => new Wire.PortRisksResult(ResultOf(port), port.CanRefuel, [.. underPorts[port.Id]]))],
+                [.. layout.Ports.Select(port => ResultOf(layout, port, [.. underPorts[port.Id]]))],
                 RiskReports.DocumentOf<DroneRiskKind, DroneRiskOrder, DroneRisk, Wire.DroneRiskKind, Wire.DroneRiskOrder, Wire.DroneRiskResult>(
                     report, DroneRiskKinds.Of, risk => new Wire.DroneRiskResult(risk.Kind.As<Wire.DroneRiskKind>(), PortOf(layout, risk.Port), [.. risk.Numbers.Select(RiskReports.NumberOf)])));
         }
     }
 
-    private static Wire.DroneResult ResultOf(DroneLayout layout, Drone drone, IReadOnlyList<int> riskIndexes)
-    {
-        DroneFlight? flight = layout.FlightOf(drone);
-        return new(
-            drone.Id.Id,
-            PortOf(layout, drone.Home),
-            flight is null ? null : PortOf(layout, flight.Paired),
-            flight?.Route.DistanceMetres,
-            drone.Queueing is { } queueing ? new Wire.QueueingResult(PortOf(layout, queueing.Port), queueing.Seconds) : null,
-            riskIndexes);
-    }
+    private static Wire.DroneResult ResultOf(DroneLayout layout, Drone drone, IReadOnlyList<int> riskIndexes) => new(
+        drone.Id.Id,
+        PortOf(layout, drone.Home),
+        layout.FlightOf(drone) is { } flight ? PortOf(layout, flight.Paired) : null,
+        drone.Queueing is { } queueing ? new Wire.QueueingResult(PortOf(layout, queueing.Port), queueing.Seconds) : null,
+        riskIndexes);
+
+    private static Wire.PortRisksResult ResultOf(DroneLayout layout, DronePort port, IReadOnlyList<int> riskIndexes) => new(
+        ResultOf(port),
+        port.Route is { } route ? PortOf(layout, route.Paired) : null,
+        port.Route?.DistanceMetres,
+        port.CanRefuel,
+        riskIndexes);
 
     private static Wire.DronePortResult PortOf(DroneLayout layout, BuildableId port) => ResultOf(layout.PortOf(port));
 

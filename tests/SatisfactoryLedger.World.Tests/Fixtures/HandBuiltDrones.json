@@ -22,7 +22,6 @@
           "z": 3
         }
       },
-      "flatDistanceMetres": 1000,
       "queueing": {
         "port": {
           "id": "iron",
@@ -74,7 +73,6 @@
           "z": 3
         }
       },
-      "flatDistanceMetres": 1000,
       "riskIndexes": [
         0,
         4
@@ -100,7 +98,6 @@
           "z": 3
         }
       },
-      "flatDistanceMetres": 1000,
       "riskIndexes": [
         0,
         4
@@ -126,7 +123,6 @@
           "z": 3
         }
       },
-      "flatDistanceMetres": 1000,
       "riskIndexes": [
         0,
         3,
@@ -145,6 +141,16 @@
           "z": 0
         }
       },
+      "pairedWith": {
+        "id": "iron",
+        "name": "Iron Hub",
+        "position": {
+          "x": 100,
+          "y": 200,
+          "z": 3
+        }
+      },
+      "flatDistanceMetres": 1000,
       "canRefuel": true,
       "riskIndexes": []
     },
@@ -174,6 +180,16 @@
           "z": 0
         }
       },
+      "pairedWith": {
+        "id": "copper",
+        "name": "Copper Outpost",
+        "position": {
+          "x": -500,
+          "y": 12.35,
+          "z": 0
+        }
+      },
+      "flatDistanceMetres": 1000,
       "canRefuel": false,
       "riskIndexes": [
         2
@@ -189,6 +205,16 @@
           "z": 0
         }
       },
+      "pairedWith": {
+        "id": "iron",
+        "name": "Iron Hub",
+        "position": {
+          "x": 100,
+          "y": 200,
+          "z": 3
+        }
+      },
+      "flatDistanceMetres": 1000,
       "canRefuel": true,
       "riskIndexes": []
     },
@@ -202,6 +228,16 @@
           "z": 0
         }
       },
+      "pairedWith": {
+        "id": "iron",
+        "name": "Iron Hub",
+        "position": {
+          "x": 100,
+          "y": 200,
+          "z": 3
+        }
+      },
+      "flatDistanceMetres": 1000,
       "canRefuel": true,
       "riskIndexes": []
     },
@@ -215,6 +251,16 @@
           "z": 0
         }
       },
+      "pairedWith": {
+        "id": "iron",
+        "name": "Iron Hub",
+        "position": {
+          "x": 100,
+          "y": 200,
+          "z": 3
+        }
+      },
+      "flatDistanceMetres": 1000,
       "canRefuel": false,
       "riskIndexes": []
     }

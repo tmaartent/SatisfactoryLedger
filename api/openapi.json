@@ -3006,7 +3006,6 @@
           "id",
           "home",
           "pairedWith",
-          "flatDistanceMetres",
           "queueing",
           "riskIndexes"
         ],
@@ -3027,13 +3026,6 @@
                 "$ref": "#/components/schemas/DronePortResponse"
               }
             ]
-          },
-          "flatDistanceMetres": {
-            "type": [
-              "null",
-              "number"
-            ],
-            "format": "double"
           },
           "queueing": {
             "oneOf": [
@@ -4935,6 +4927,8 @@
       "PortRisksResponse": {
         "required": [
           "port",
+          "pairedWith",
+          "flatDistanceMetres",
           "canRefuel",
           "riskIndexes"
         ],
@@ -4942,6 +4936,23 @@
         "properties": {
           "port": {
             "$ref": "#/components/schemas/DronePortResponse"
+          },
+          "pairedWith": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DronePortResponse"
+              }
+            ]
+          },
+          "flatDistanceMetres": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
           },
           "canRefuel": {
             "type": "boolean"
