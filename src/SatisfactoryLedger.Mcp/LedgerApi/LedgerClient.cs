@@ -28,6 +28,9 @@ internal sealed class LedgerClient(HttpClient http)
             "snapshot",
             cancellationToken);
 
+    public Task<WorkedOut<PipeRisksResponse>> GetPipeRisksAsync(string snapshotId, CancellationToken cancellationToken) =>
+        GetWorkedOutAsync<PipeRisksResponse>($"/api/v1/world/snapshots/{Uri.EscapeDataString(snapshotId)}/design-risks", cancellationToken);
+
     public Task<WorkedOut<RailsResponse>> GetRailsAsync(string snapshotId, CancellationToken cancellationToken) =>
         GetWorkedOutAsync<RailsResponse>($"/api/v1/world/snapshots/{Uri.EscapeDataString(snapshotId)}/rails", cancellationToken);
 
