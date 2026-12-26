@@ -5,6 +5,7 @@ using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 
 using SatisfactoryLedger.Mcp.Catalog;
+using SatisfactoryLedger.Mcp.DesignRisks;
 using SatisfactoryLedger.Mcp.LedgerApi;
 using SatisfactoryLedger.Mcp.Tools;
 
@@ -16,7 +17,8 @@ public static class LedgerMcp
 
     private const string Instructions =
         "Investigates a Satisfactory world the player imported: why machines run below full speed, where belts are full, what supply goes " +
-        "unused. Start with get_findings_summary, then follow up with find_machines, list_findings or get_factory_findings; trace_upstream and trace_downstream find where a shortage or blockage starts. Rates are per " +
+        "unused. Start with get_findings_summary, then follow up with find_machines, list_findings or get_factory_findings; trace_upstream and trace_downstream find where a shortage or blockage starts. " +
+        "Design risks, what will fail by design, are apart from the findings: get_design_risks_summary, then list_design_risks. Rates are per " +
         "minute, shares and utilisation in percent, positions in metres. Use the in-game names (\"Iron Plate\"); get_recipes and " +
         "get_transport_tiers give the game's numbers, so check against them rather than recalling them. The tools only read.";
 
@@ -36,6 +38,8 @@ public static class LedgerMcp
         builder.Services.AddMemoryCache();
         builder.Services.AddScoped<SnapshotChoice>();
         builder.Services.AddScoped<GameDataSource>();
+        builder.Services.AddScoped<IDesignRiskFamily, TrainRisks>();
+        builder.Services.AddScoped<DesignRiskFamilies>();
 
         builder.Services.AddMcpServer(options =>
             {
@@ -47,7 +51,8 @@ public static class LedgerMcp
             .WithTools<FactoryTools>(AnswerJson)
             .WithTools<MachineTools>(AnswerJson)
             .WithTools<TraceTools>(AnswerJson)
-            .WithTools<CatalogTools>(AnswerJson);
+            .WithTools<CatalogTools>(AnswerJson)
+            .WithTools<DesignRiskTools>(AnswerJson);
 
         return builder;
     }

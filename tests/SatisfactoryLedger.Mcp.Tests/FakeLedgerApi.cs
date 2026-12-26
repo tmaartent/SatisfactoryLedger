@@ -30,7 +30,7 @@ internal sealed class FakeLedgerApi
         string asked = request.RequestUri!.PathAndQuery;
         Asked.Add(asked);
         return _answers.TryGetValue(asked, out var answer)
-            ? new HttpResponseMessage(answer.Status) { Content = new StringContent(answer.Json, Encoding.UTF8, "application/json") }
+            ? new HttpResponseMessage(answer.Status) { Content = new StringContent(answer.Json, Encoding.UTF8, ApiDescription.MediaTypeOf(answer.Status)) }
             : new HttpResponseMessage(HttpStatusCode.NotFound);
     }
 

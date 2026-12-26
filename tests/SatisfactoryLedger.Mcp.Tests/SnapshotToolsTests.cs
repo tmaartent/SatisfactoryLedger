@@ -94,4 +94,16 @@ public class SnapshotToolsTests
         Assert.Equal("Iron Ore", supply.GetProperty("item").GetString());
         Assert.Equal(60, supply.GetProperty("unusedPerMinute").GetDouble());
     }
+
+    [Fact]
+    public async Task Points_at_the_design_risks_with_their_total_and_none_of_them()
+    {
+        await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.Api());
+
+        JsonElement designRisks = (await server.CallAsync("get_findings_summary")).GetProperty("designRisks");
+
+        Assert.Equal(3, designRisks.GetProperty("total").GetInt32());
+        Assert.Contains("get_design_risks_summary", designRisks.GetProperty("more").GetString(), StringComparison.Ordinal);
+        Assert.False(designRisks.TryGetProperty("risks", out _));
+    }
 }
