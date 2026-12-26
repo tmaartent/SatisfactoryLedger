@@ -137,12 +137,11 @@ export function vehicleChoice(
     vehiclesOver: (path) => {
       const shown = listing();
       if (shown.state !== 'ready') return null;
-      const over = new Set(
-        loaded(answer)
-          ?.vehicles.filter(({ legs }) => legs.some(({ paths }) => paths.includes(path)))
-          .map(({ id }) => id),
+      const byId = new Map(shown.vehicles.map((vehicle) => [vehicle.id, vehicle]));
+      const over = loaded(answer)?.vehicles.filter(({ legs }) =>
+        legs.some(({ paths }) => paths.includes(path)),
       );
-      return shown.vehicles.filter(({ id }) => over.has(id));
+      return (over ?? []).flatMap(({ id }) => byId.get(id) ?? []);
     },
   };
 }

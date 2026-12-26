@@ -843,20 +843,20 @@ describe('vehiclesOnTheMap: the Vehicles tab', () => {
       riskKinds: [],
       vehicles: [
         {
-          id: 'id of ',
-          colour: '#26c6da',
-          kind: 'Truck',
-          name: 'Unnamed',
-          error: null,
-          riskCount: 0,
-        },
-        { id: 'id of f1', colour: '#ffca28', kind: 'Truck', name: 'f1', error: null, riskCount: 0 },
-        {
           id: 'id of v1',
           colour: '#9ccc65',
           kind: 'Fluid truck',
           name: 'v1',
           error: 'Unable to reach station',
+          riskCount: 0,
+        },
+        { id: 'id of f1', colour: '#ffca28', kind: 'Truck', name: 'f1', error: null, riskCount: 0 },
+        {
+          id: 'id of ',
+          colour: '#26c6da',
+          kind: 'Truck',
+          name: 'Unnamed',
+          error: null,
           riskCount: 0,
         },
       ],
@@ -1430,7 +1430,7 @@ describe('vehiclesOnTheMap: the vehicle risks (BR-A30)', () => {
 
     const listing = choice.listing();
     expect(listing.state === 'ready' && listing.vehicles.map((one) => one.riskCount)).toEqual([
-      0, 3, 1,
+      3, 1, 0,
     ]);
   });
 

@@ -222,7 +222,7 @@ describe('DronesTab', () => {
     const unpaired = (port: DronePortResponse) => riskAt('droneWithoutPairing', port);
     const aluminium = port('aluminium', 'Aluminium Works');
 
-    it('puts the rows with a risk first, by first risk, then the port it is about, then the home port, a nameless one last, and the others after them by name', () => {
+    it('puts the rows with a risk first, by the kind of the first risk, then by home port whichever port the risk is about, a nameless one last, and the others after them by name', () => {
       const listing = answered(
         [
           flying('a', aluminium, copper),
@@ -239,16 +239,16 @@ describe('DronesTab', () => {
       );
 
       expect(rowsOf(listing)).toEqual([
-        'Unnamed → Copper Outpost',
         'Copper Outpost → Iron Hub',
         'Iron Hub → Copper Outpost',
+        'Unnamed → Copper Outpost',
         'Unnamed → Iron Hub',
         'Aluminium Works',
         'Aluminium Works → Copper Outpost',
       ]);
     });
 
-    it('says of each row its number of risks, its first risk with the port it is about, and of a port that it has no flight', () => {
+    it('says of each row its number of risks but not which, and of a port that it has no flight', () => {
       const { tab } = tabOf(
         answered(
           [flying('c', copper, ironHub, [0]), flying('i', ironHub, copper, [])],
@@ -258,15 +258,18 @@ describe('DronesTab', () => {
       );
 
       const said = [...tab.querySelectorAll('li')].map((row) =>
-        ['.flight', '.risk-count', '.first-risk', '.no-flight'].map((part) =>
+        ['.flight', '.risk-count', '.no-flight'].map((part) =>
           row.querySelector(part)?.textContent?.trim(),
         ),
       );
       expect(said).toEqual([
-        ['Copper Outpost → Iron Hub', '1', 'Port without power · Iron Hub', undefined],
-        ['Unnamed', '2', 'Port without power · Unnamed', 'no flight'],
-        ['Iron Hub → Copper Outpost', '0', undefined, undefined],
+        ['Copper Outpost → Iron Hub', '1', undefined],
+        ['Unnamed', '2', 'no flight'],
+        ['Iron Hub → Copper Outpost', '0', undefined],
       ]);
+      expect(tab.querySelector('ul[aria-label="Drones"]')?.textContent).not.toContain(
+        'Port without power',
+      );
       expect(tab.querySelector('.risk-count')?.getAttribute('aria-label')).toBe('1 risk');
     });
 
