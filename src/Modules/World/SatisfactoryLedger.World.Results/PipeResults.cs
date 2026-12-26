@@ -27,6 +27,7 @@ public static class PipeResults
                     .. report.Risks.Select(risk => new PipeDesignRiskDocument(
                         risk.Kind.As<Wire.DesignRiskKind>(),
                         risk.Piece.Id,
+                        parts[risk.Piece.Id].ClassName,
                         parts[risk.Piece.Id].Position ?? throw new InvalidOperationException($"The pipe piece {risk.Piece.Id} has no place in the world."),
                         [.. risk.Machines.Select(machine => buildings[machine.Id]).Select(machine => new DesignRiskMachineDocument(machine.Id, machine.ClassName, machine.Recipe))],
                         risk.Unconnected,

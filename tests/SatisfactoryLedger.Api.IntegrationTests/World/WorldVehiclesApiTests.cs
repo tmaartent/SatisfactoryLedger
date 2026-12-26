@@ -102,6 +102,9 @@ public sealed class WorldVehiclesApiTests(LedgerApiFactory api) : IAsyncLifetime
 
         JsonNode f1 = Assert.Single(vehicles["vehicles"]!.AsArray(), vehicle => vehicle!["name"]!.GetValue<string>() == "f1")!;
         Assert.Equal(["f1 coal fuel limited", "far off station"], f1["stops"]!.AsArray().Select(stop => stop!["name"]!.GetValue<string>()));
+        Assert.Equal(
+            [("f1 coal fuel limited", "far off station"), ("far off station", "f1 coal fuel limited")],
+            f1["legs"]!.AsArray().Select(leg => (leg!["from"]!["name"]!.GetValue<string>(), leg["to"]!["name"]!.GetValue<string>())));
         JsonNode unreachable = Assert.Single(
             vehicles["vehicles"]!.AsArray().SelectMany(vehicle => vehicle!["risks"]!.AsArray()),
             risk => risk!["kind"]!.GetValue<string>() == "stationUnreachable" && risk["stop"]!["name"]!.GetValue<string>() == "E2 Wrong In")!;

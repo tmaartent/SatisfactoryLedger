@@ -40,6 +40,7 @@ const noFuel: VehicleRiskResponse = {
   kind: 'noFuelOnTheRoute',
   numbers: [],
   position: { x: 30, y: 40, z: 0 },
+  routeStops: [],
   sitsAt: 'depot',
   stop: null,
   vehicles: ['truck'],

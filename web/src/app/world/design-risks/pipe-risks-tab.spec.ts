@@ -13,6 +13,7 @@ const designRisks: DesignRisksResponse = {
     {
       kind: 'pumpWithoutPower',
       piece: 'pump-1',
+      pieceClassName: 'Build_PipelinePump_C',
       position: { x: 0, y: 70, z: 0 },
       machines: [],
       unconnected: false,

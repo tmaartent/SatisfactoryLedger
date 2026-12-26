@@ -37,6 +37,7 @@ public class PipeRisksTests
         Assert.Equal(
             ["pumpWithoutPower", "pumpThatLiftsNothing"],
             page.GetProperty("risks").EnumerateArray().Select(risk => risk.GetProperty("kind").GetString()));
+        Assert.DoesNotContain("piece-", page.GetRawText(), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -68,16 +69,5 @@ public class PipeRisksTests
         Assert.Equal(
             "The snapshot doesn't say which way its valves point.",
             kinds.Single(kind => kind.GetProperty("kind").GetString() == "valveBuiltBackwards").GetProperty("notCheckedBecause").GetString());
-    }
-
-    [Fact]
-    public async Task Calls_a_piece_a_pipe_piece_when_its_id_does_not_say_which_building_it_is()
-    {
-        await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.WithAPipeRiskOn("piece-7"));
-
-        JsonElement page = await server.CallAsync("list_design_risks", new() { ["family"] = "pipe" });
-
-        Assert.StartsWith("Pipe piece, on", Assert.Single(page.GetProperty("risks").EnumerateArray()).GetProperty("where").GetString(), StringComparison.Ordinal);
-        Assert.DoesNotContain("piece-7", page.GetRawText(), StringComparison.Ordinal);
     }
 }

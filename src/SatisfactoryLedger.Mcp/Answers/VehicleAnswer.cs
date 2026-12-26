@@ -17,21 +17,20 @@ internal sealed record VehicleAnswer(
 {
     public static VehicleAnswer Of(VehicleResponse vehicle, GameData game, IReadOnlyList<DesignRiskAnswer> risks)
     {
-        List<string> stops = [.. vehicle.Stops.Select(stop => Wording.TruckStop(stop.Name))];
-        List<(string From, string To, VehicleLegResponse Leg)> legs =
-            [.. vehicle.Legs.Select((leg, index) => (stops[index], stops[(index + 1) % stops.Count], leg))];
         List<LegItCannotDrive> cannotDrive =
-            [.. legs.Where(leg => leg.Leg.Problem is not null).Select(leg => LegItCannotDrive.Of(leg.From, leg.To, leg.Leg.Problem!))];
+            [.. vehicle.Legs.Where(leg => leg.Problem is not null).Select(leg => LegItCannotDrive.Of(NameOf(leg.From), NameOf(leg.To), leg.Problem!))];
         return new VehicleAnswer(
             Wording.Vehicle(vehicle.Name),
             vehicle.Type,
             vehicle.Error,
             vehicle.Fuel is null ? null : game.Item(vehicle.Fuel),
-            [.. vehicle.Stops.Where(stop => stop.Station is not null && vehicle.RefuelsAt.Contains(stop.Station)).DistinctBy(stop => stop.Station).Select(stop => Wording.TruckStop(stop.Name))],
+            [.. vehicle.Stops.Where(stop => stop.Station is not null && vehicle.RefuelsAt.Contains(stop.Station)).DistinctBy(stop => stop.Station).Select(NameOf)],
             vehicle.RoundTripSeconds,
-            stops,
-            [.. legs.Where(leg => leg.Leg.LengthMetres is not null).Select(leg => new LegAnswer(leg.From, leg.To, leg.Leg.LengthMetres!.Value))],
+            [.. vehicle.Stops.Select(NameOf)],
+            [.. vehicle.Legs.Where(leg => leg.LengthMetres is not null).Select(leg => new LegAnswer(NameOf(leg.From), NameOf(leg.To), leg.LengthMetres!.Value))],
             cannotDrive.Count == 0 ? null : cannotDrive,
             risks);
     }
+
+    private static string NameOf(VehicleStopResponse stop) => Wording.TruckStop(stop.Name);
 }

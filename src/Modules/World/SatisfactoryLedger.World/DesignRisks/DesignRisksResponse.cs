@@ -9,6 +9,7 @@ internal sealed record DesignRisksResponse(IReadOnlyList<DesignRiskResponse> Ris
             .. result.Risks.Select(risk => new DesignRiskResponse(
                 risk.Kind,
                 risk.Piece,
+                risk.PieceClassName,
                 new DesignRiskPosition(risk.Position.X, risk.Position.Y, risk.Position.Z),
                 [.. risk.Machines.Select(machine => new DesignRiskMachine(machine.Id, machine.ClassName, machine.Recipe))],
                 risk.Unconnected,

@@ -17,8 +17,6 @@ import { numberText } from '../risk-number';
 import {
   DesignRiskListing,
   designRiskListing,
-  DesignRiskNames,
-  designRiskNames,
   machineSummary,
   PipeRisk,
   pipeRisksOf,
@@ -44,7 +42,7 @@ export interface PipeRiskChoice extends DesignRiskChoice<PipeRisk> {
   readonly answer: ResourceRef<DesignRisksResponse | undefined>;
   readonly report: Signal<PipeRiskReport | undefined>;
   readonly listing: Signal<DesignRiskListing>;
-  readonly names: Signal<DesignRiskNames>;
+  readonly buildingName: (className: string) => string;
   readonly details: Signal<ShownRisk | null>;
 }
 
@@ -73,7 +71,6 @@ export function pipeRiskChoice({
     report,
     linkTo: (pipeDesignRisk, snapshot) => linkTo({ snapshot, pipeDesignRisk }),
   });
-  const names = computed(() => designRiskNames(loaded(world), buildingName));
   const { lit, drawn } = riskOfTheOpenTab({
     openTab,
     design: { tab: PipeDesignTabKey, placeOf: (risk: PipeRisk) => risk, ...choice },
@@ -85,7 +82,7 @@ export function pipeRiskChoice({
     answer,
     report,
     listing: computed(() => designRiskListing(report()?.risks ?? [], choice.showUnused())),
-    names,
+    buildingName,
     details: computed(() => {
       const [risk, within] = [choice.picked(), report()];
       if (!risk || !within) return null;
@@ -93,8 +90,8 @@ export function pipeRiskChoice({
         order: '',
         title: within.kinds.find((kind) => kind.kind === risk.kind)?.title ?? risk.kind,
         summary: '',
-        place: names().piece(risk.piece),
-        about: machineSummary(risk.machines, names().building),
+        place: buildingName(risk.pieceClassName),
+        about: machineSummary(risk.machines, buildingName),
         numbers: risk.numbers.map(numberText),
       };
     }),

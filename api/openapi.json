@@ -2866,6 +2866,7 @@
         "required": [
           "kind",
           "piece",
+          "pieceClassName",
           "position",
           "machines",
           "unconnected",
@@ -2878,6 +2879,9 @@
             "$ref": "#/components/schemas/DesignRiskKind"
           },
           "piece": {
+            "type": "string"
+          },
+          "pieceClassName": {
             "type": "string"
           },
           "position": {
@@ -6703,12 +6707,20 @@
       },
       "VehicleLegResponse": {
         "required": [
+          "from",
+          "to",
           "paths",
           "lengthMetres",
           "problem"
         ],
         "type": "object",
         "properties": {
+          "from": {
+            "$ref": "#/components/schemas/VehicleStopResponse"
+          },
+          "to": {
+            "$ref": "#/components/schemas/VehicleStopResponse"
+          },
           "paths": {
             "type": "array",
             "items": {
@@ -6970,6 +6982,7 @@
           "sitsAt",
           "from",
           "stop",
+          "routeStops",
           "position",
           "numbers",
           "fluidStation",
@@ -7011,6 +7024,12 @@
                 "$ref": "#/components/schemas/VehicleStopResponse"
               }
             ]
+          },
+          "routeStops": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VehicleStopResponse"
+            }
           },
           "position": {
             "oneOf": [

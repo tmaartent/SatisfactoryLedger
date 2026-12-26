@@ -29,6 +29,7 @@ public sealed class WorldDesignRiskApiTests(LedgerApiFactory api) : IAsyncLifeti
 
         JsonNode pump = report["risks"]!.AsArray().Single(risk => risk!["kind"]!.GetValue<string>() == "pumpWithoutPower")!;
         Assert.NotNull(pump["position"]!["x"]);
+        Assert.StartsWith("Build_PipelinePump", pump["pieceClassName"]!.GetValue<string>(), StringComparison.Ordinal);
         Assert.Equal(2, pump["machines"]!.AsArray().Count);
         Assert.False(pump["unconnected"]!.GetValue<bool>());
         JsonNode kind = report["kinds"]!.AsArray().Single(kind => kind!["kind"]!.GetValue<string>() == "pumpWithoutPower")!;

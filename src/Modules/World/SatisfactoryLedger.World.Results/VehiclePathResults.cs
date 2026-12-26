@@ -94,6 +94,7 @@ public static class VehiclePathResults
         need.Stop.Station!,
         From: null,
         need.Stop,
+        RouteStops: [],
         need.Position,
         Numbers: [],
         FluidStation: null,
@@ -124,6 +125,7 @@ public static class VehiclePathResults
         risk.SitsAt.Id,
         risk.From is { } from ? StopOf(layout, from) : null,
         risk.Stop is { } stop ? StopOf(layout, stop) : null,
+        [.. risk.RouteStops.Select(routeStop => StopOf(layout, routeStop))],
         risk.Place is { } place ? RailShapes.Answered(place) : null,
         [.. risk.Numbers.Select(RiskReports.NumberOf)],
         risk.FluidStation,
@@ -149,6 +151,8 @@ public static class VehiclePathResults
             [.. vehicle.Stops.Select(stop => StopOf(layout, stop))],
             [
                 .. route.Legs.Select(leg => new Wire.VehicleLegResult(
+                    StopOf(layout, leg.From),
+                    StopOf(layout, leg.To),
                     [.. leg.Paths.Select(path => path.Id.Id)],
                     leg.Problem is null ? Math.Round(leg.LengthMetres, DecimalsOfAMillimetre) : null,
                     leg.Problem?.As<Wire.VehicleLegProblem>())),

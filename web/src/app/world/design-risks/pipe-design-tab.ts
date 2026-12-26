@@ -7,7 +7,6 @@ import { DesignRiskKindResponse } from '../../api/models/design-risk-kind-respon
 import { SecondaryOutputPlacement } from '../../api/models/secondary-output-placement';
 import {
   DesignRiskListing,
-  DesignRiskNames,
   kindGroups,
   machineSummary,
   pipeDesignLooks,
@@ -25,7 +24,7 @@ import { numberText } from '../risk-number';
 export class PipeDesignTab {
   readonly kinds = input.required<DesignRiskKindResponse[]>();
   readonly listing = input.required<DesignRiskListing>();
-  readonly names = input.required<DesignRiskNames>();
+  readonly buildingName = input.required<(className: string) => string>();
   readonly partsLinkToPlace = input(false);
   readonly showUnconnected = model(false);
   readonly unticked = model<ReadonlySet<DesignRiskKind>>(new Set());
@@ -57,6 +56,6 @@ export class PipeDesignTab {
   }
 
   protected machines(part: PipeRisk): string {
-    return machineSummary(part.machines, this.names().building);
+    return machineSummary(part.machines, this.buildingName());
   }
 }

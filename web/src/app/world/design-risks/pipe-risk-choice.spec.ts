@@ -5,12 +5,12 @@ import { Api } from '../../api/api';
 import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { DesignRisksResponse } from '../../api/models/design-risks-response';
 import { WorldMapResponse } from '../../api/models/world-map-response';
-import { designRiskNames } from './design-risk-list';
 import { pipeRiskChoice } from './pipe-risk-choice';
 
 const risk = (
   overrides: Partial<DesignRiskResponse> & Pick<DesignRiskResponse, 'kind' | 'piece'>,
 ): DesignRiskResponse => ({
+  pieceClassName: 'Build_PipelinePump_C',
   position: { x: 0, y: 0, z: 0 },
   machines: [],
   unconnected: false,
@@ -65,16 +65,7 @@ const world: WorldMapResponse = {
   vehicles: [],
   holdsSavedPlaces: true,
   conveyors: [],
-  logistics: [
-    {
-      id: 'pump-1',
-      className: 'Build_PipelinePump_C',
-      contents: null,
-      isGenerator: false,
-      position: { x: 0, y: 70, z: 0 },
-      yaw: 0,
-    },
-  ],
+  logistics: [],
 };
 
 type Answer = { status: 200; body: DesignRisksResponse } | { status: 202; body: undefined };
@@ -147,22 +138,6 @@ describe('the choice of a pipe design risk, one for the map and the 3D view (BR-
     await TestBed.inject(ApplicationRef).whenStable();
 
     expect(pieces(choice.listing().listed)).toEqual(['pump-1']);
-  });
-
-  it('names a piece by the building the world map says it is, and any other building by the given name', async () => {
-    const { choice } = await aSettledChoice();
-
-    expect(choice.names().piece('pump-1')).toBe('named Build_PipelinePump_C');
-    expect(choice.names().piece('unknown')).toBe('unknown');
-    expect(choice.names().building('Build_Blender_C')).toBe('named Build_Blender_C');
-  });
-
-  it('names a piece by the class in its id while the world map is still loading', () => {
-    const names = designRiskNames(undefined, (className) => `named ${className}`);
-
-    expect(names.piece('Persistent_Level:PersistentLevel.Build_IndustrialTank_C_2146813668')).toBe(
-      'named Build_IndustrialTank_C',
-    );
   });
 
   describe('the picked risk', () => {

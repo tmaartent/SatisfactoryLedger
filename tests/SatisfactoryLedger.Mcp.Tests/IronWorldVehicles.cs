@@ -10,6 +10,8 @@ internal static partial class IronWorld
 
     private static readonly object SteelYard = VehicleStop("node-2", "station-2", "Steel Yard");
 
+    private static readonly object NoStation = VehicleStop("node-3", station: null, name: null);
+
     private static void VehiclePathDesign(FakeLedgerApi api) => api.Answer(VehiclePathDesignRisksPath, new
     {
         risks = new[]
@@ -55,9 +57,9 @@ internal static partial class IronWorld
             holdsVehiclePaths = true,
             vehicles = new[]
             {
-                Vehicle("v-1", "Coal Truck", [CoalYard, SteelYard], VehicleRisk("noFuelOnTheRoute", ["v-1"], from: null, CoalYard), noWay, waitCycle, throughPath, cantKeepUp),
+                Vehicle("v-1", "Coal Truck", [CoalYard, SteelYard], VehicleRisk("noFuelOnTheRoute", ["v-1"], from: null, CoalYard, routeStops: [CoalYard, SteelYard]), noWay, waitCycle, throughPath, cantKeepUp),
                 TractorThatCannotDrive("v-2", "Plate Tractor", noWay, waitCycle, throughPath),
-                Vehicle("v-3", "", [], VehicleRisk("notEnoughStations", ["v-3"], from: null, VehicleStop("node-3", station: null, name: null))),
+                Vehicle("v-3", "", [], VehicleRisk("notEnoughStations", ["v-3"], from: null, NoStation)),
             },
             vehicleRiskKinds = new[]
             {
@@ -101,7 +103,7 @@ internal static partial class IronWorld
         error = (string?)null,
         fuel = "Desc_Coal_C",
         stops,
-        legs = stops.Length == 0 ? [] : new[] { VehicleLeg(310.5, problem: null), VehicleLeg(290, problem: null) },
+        legs = stops.Length == 0 ? [] : new[] { VehicleLeg(stops[0], stops[1], 310.5, problem: null), VehicleLeg(stops[1], stops[0], 290, problem: null) },
         routeLengthMetres = stops.Length == 0 ? (double?)null : 600.5,
         roundTripSeconds = stops.Length == 0 ? (double?)null : 95.5,
         refuelsAt = stops.Length == 0 ? [] : new[] { "station-1" },
@@ -116,8 +118,13 @@ internal static partial class IronWorld
         name,
         error = "Unable to reach station",
         fuel = (string?)null,
-        stops = new[] { CoalYard, SteelYard, VehicleStop("node-3", station: null, name: null) },
-        legs = new[] { VehicleLeg(lengthMetres: null, "noWay"), VehicleLeg(lengthMetres: null, "tie"), VehicleLeg(45, problem: null) },
+        stops = new[] { CoalYard, SteelYard, NoStation },
+        legs = new[]
+        {
+            VehicleLeg(CoalYard, SteelYard, lengthMetres: null, "noWay"),
+            VehicleLeg(SteelYard, NoStation, lengthMetres: null, "tie"),
+            VehicleLeg(NoStation, CoalYard, 45, problem: null),
+        },
         routeLengthMetres = (double?)null,
         roundTripSeconds = (double?)null,
         refuelsAt = Array.Empty<string>(),
@@ -125,16 +132,17 @@ internal static partial class IronWorld
         riskCount = risks.Length,
     };
 
-    private static object VehicleLeg(double? lengthMetres, string? problem) => new { paths = new[] { "path-9" }, lengthMetres, problem };
+    private static object VehicleLeg(object from, object to, double? lengthMetres, string? problem) => new { from, to, paths = new[] { "path-9" }, lengthMetres, problem };
 
     private static object VehicleRisk(
-        string kind, string[] vehicles, object? from, object stop, object[]? waits = null, string[]? docking = null, string[]? heldUp = null, object? fuelStop = null) => new
+        string kind, string[] vehicles, object? from, object stop, object[]? routeStops = null, object[]? waits = null, string[]? docking = null, string[]? heldUp = null, object? fuelStop = null) => new
         {
             kind,
             vehicles,
             sitsAt = "station-1",
             from,
             stop,
+            routeStops = routeStops ?? [],
             position = new { x = 90.5, y = 70, z = 8 },
             numbers = Array.Empty<object>(),
             fluidStation = (bool?)null,
