@@ -4759,6 +4759,22 @@
           }
         }
       },
+      "NearestStationResponse": {
+        "required": [
+          "name",
+          "metres"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "metres": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "OutputDestination": {
         "required": [
           "kind",
@@ -5100,7 +5116,8 @@
           "numbers",
           "unused",
           "trains",
-          "signals"
+          "signals",
+          "nearestStation"
         ],
         "type": "object",
         "properties": {
@@ -5155,6 +5172,16 @@
             "items": {
               "type": "string"
             }
+          },
+          "nearestStation": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/NearestStationResponse"
+              }
+            ]
           }
         }
       },

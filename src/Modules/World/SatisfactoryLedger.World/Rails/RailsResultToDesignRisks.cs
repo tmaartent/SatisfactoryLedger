@@ -23,7 +23,8 @@ internal static class RailsResultToDesignRisks
                         [.. risk.Numbers.Select(DesignRiskNumber.From)],
                         risk.Unused,
                         risk.Trains,
-                        risk.Signals)),
+                        risk.Signals,
+                        NearestStationResponse.From(risk.NearestStation))),
                 ],
                 [.. rails.RailDesignRisks.Kinds.Select(kind => kind.ToResponse())],
                 rails.RailDesignRisks.NotCheckedBecause);

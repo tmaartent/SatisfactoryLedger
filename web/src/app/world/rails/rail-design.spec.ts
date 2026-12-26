@@ -35,6 +35,7 @@ const risk = (more: Partial<RailDesignRiskResponse>): RailDesignRiskResponse => 
   unused: false,
   trains: [],
   signals: [],
+  nearestStation: null,
   ...more,
 });
 const gap = risk({

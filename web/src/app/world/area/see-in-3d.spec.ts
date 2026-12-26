@@ -17,6 +17,7 @@ const junction: RailDesignRiskResponse = {
   unused: false,
   trains: [],
   signals: [],
+  nearestStation: null,
 };
 
 const doesNotFit: TrainRiskResponse = {
