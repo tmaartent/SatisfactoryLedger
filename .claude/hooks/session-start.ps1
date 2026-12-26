@@ -78,7 +78,7 @@ try {
             $lines += "- Architecture review due: $logsSinceReview step logs since the last one (/improve-codebase-architecture; propose it before new work)"
         }
     }
-    # A neighbour's AppHost holds the ports this session's would need, and a killed run's dev server holds memory.
+    # A neighbour's AppHost holds the ports this session's would need, and a killed run's server and browsers hold memory.
     try {
         $running = @(& "$PSScriptRoot/../../scripts/agent/checkout-processes.ps1" running)
         if ($running) { $lines += '- Running on this machine: ' + ($running -join '; ') }

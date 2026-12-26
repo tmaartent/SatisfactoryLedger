@@ -22,7 +22,7 @@ With all of it in place, the desktop page tests and all .NET tests ran side by s
 ## What was built
 
 - **Page tests run on the production build.** Playwright builds the app into `dist/e2e` and serves it with `web/e2e/serve.mjs`, locally and in CI.
-- **The full page test run is CI's.** Locally the spec files of the changed pages run, on all four devices, which also takes the PR's screenshots. `check.sh all` runs the spec files changed since `origin/main`.
+- **The full page test run is CI's.** Locally the spec files of the changed pages run, on all four devices, which also takes the PR's screenshots. `check.sh all` runs the spec files the branch changed, and says so when `web/src` changed too, because Playwright can't tell which pages that touches.
 - **`scripts/agent/heavy-run.sh`**, sourced by `check.sh` and `owner-counts.sh`. `start_heavy_run <name> <GB>` waits only beside another heavy run, and only when that leaves too little memory, started under a minute ago, or both are e2e. When memory is low with nothing to wait for, it starts and says `low  memory`, with what could be stopped.
 - **No idle MSBuild workers** after a build by these scripts or by `apphost.ps1`. The compiler server stays warm.
 - **Fixed on the way:** `owner-counts.sh` failed since the rail and train risk kinds lost `checked` in the API; it reads `notCheckedBecause` now.
@@ -43,6 +43,8 @@ None.
 ## Technical choices to overrule
 
 - **Page test runs still take turns with each other:** two at once starve each other's browsers of WebGL.
+- **A heavy run waits up to a minute for one that just started,** also with memory to spare: what that one will take doesn't show yet.
+- **The journeys keep `ng serve`:** they run only in CI after a merge, and need its proxy to the API.
 - **Low memory is said, not refused,** because the figures are rough and a smaller run may fit.
 - **The levels:** 3 GB for e2e, 2 GB for .NET and the owner's-world counts.
 - **A filtered `dotnet` run never waits.**

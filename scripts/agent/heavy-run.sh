@@ -24,7 +24,7 @@ start_heavy_run() {
     done
     reason=$(reason_to_wait "$1" "$2")
     [ -n "$reason" ] || echo "$1 of $(basename "$heavy_root")" > "$heavy_runs/$$"
-    rmdir "$heavy_runs/deciding"
+    rmdir "$heavy_runs/deciding" 2> /dev/null || true
     [ -n "$reason" ] || break
     [ -n "$said" ] || echo "wait $1  $reason"
     said=yes

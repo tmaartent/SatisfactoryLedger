@@ -56,23 +56,32 @@ web() {
   [ "$before" = "$(fingerprint web)" ] || echo "note format changed files in web; commit them"
 }
 
-port_in_use() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
+port_in_use() { (exec 3<>"/dev/tcp/localhost/$1") 2>/dev/null; }
 
 e2e() {
   # A run of some tests keeps the other tests' screenshots.
   [ $# -gt 0 ] || rm -rf "$root/web/e2e/evidence"
   # A port of this worktree's own, from its path, and the next free one if that's taken.
   local port=$((4400 + $(printf '%s' "$root" | cksum | cut -d' ' -f1) % 500))
-  while port_in_use $port; do port=$((port + 1)); done
   start_heavy_run e2e 3
+  while port_in_use $port; do port=$((port + 1)); done
   local before=$status
   run e2e env E2E_PORT=$port bash -c 'cd web && npx playwright test --reporter=line "$@"' e2e "$@"
   end_heavy_run
   [ $status = "$before" ] && evidence_alike
 }
 
-# A near-duplicate pair pr-evidence.sh would refuse shows now, not after another full run; only after a passing run, whose
-# screenshots are all there. EVIDENCE_ALIKE_LIMIT overrides the limit there too.
+# Playwright sees which spec files changed, not which pages: no spec imports web/src.
+e2e_of_the_branch() {
+  local base
+  base=$(cd "$root" && git merge-base origin/main HEAD)
+  e2e --only-changed="$base" --pass-with-no-tests
+  [ -z "$(cd "$root" && git diff --name-only "$base" -- web/src)" ] ||
+    echo "note e2e ran only the changed spec files, and web/src changed too: run check.sh e2e <spec files> for those pages, unless that was done"
+}
+
+# A near-duplicate pair pr-evidence.sh would refuse shows now, not after another run; only after a passing one, once
+# all their screenshots are there. EVIDENCE_ALIKE_LIMIT overrides the limit there too.
 evidence_alike() {
   local names alike
   (cd "$root" && git fetch -q origin 2> /dev/null) || true
@@ -146,7 +155,7 @@ case "${1:-}" in
   web) web ;;
   e2e) shift; e2e "$@" ;;
   dotnet) dotnet_checks "${2:-}" ;;
-  all) web; dotnet_checks; e2e --only-changed=origin/main --pass-with-no-tests ;;
+  all) web; dotnet_checks; e2e_of_the_branch ;;
   stop) stop ;;
   *) sed -n '2,13p' "$0"; exit 2 ;;
 esac
