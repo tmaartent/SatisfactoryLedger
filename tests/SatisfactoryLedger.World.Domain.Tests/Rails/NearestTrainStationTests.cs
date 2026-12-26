@@ -48,6 +48,18 @@ public class NearestTrainStationTests
         Assert.Null(DeadEndOn("a", layout).NearestStation);
     }
 
+    [Theory]
+    [InlineData("a")]
+    [InlineData("b")]
+    public void Track_ends_not_joined_between_two_rail_networks_name_the_closest_train_station_on_either(string withTheStation)
+    {
+        RailLayout layout = new RailLayoutBuilder().Track("a").Track("b").Station("Depot", withTheStation).Build();
+
+        RailDesignRisk gap = Assert.Single(RailDesignRisks.Find(layout).Risks, risk => risk.Kind == RailDesignRiskKind.TrackEndsNotJoined);
+
+        Assert.Equal(new NearestStation("Depot", 50), gap.NearestStation);
+    }
+
     private static RailDesignRisk DeadEndOn(string track, RailLayout layout) =>
         Assert.Single(RailDesignRisks.Find(layout).Risks, risk => risk.Kind == RailDesignRiskKind.DeadEnd && risk.SitsAt.Id == track);
 
