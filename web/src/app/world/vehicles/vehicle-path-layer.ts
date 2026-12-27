@@ -154,7 +154,7 @@ export class VehiclePathLayer {
         title: place,
         alt: place,
       })
-        .on('click', () => choose(risk))
+        .on('click', () => this.click(() => choose(risk)))
         .addTo(this.risks);
     }
   }
@@ -233,7 +233,7 @@ export class VehiclePathLayer {
       .bindTooltip(tooltipOf(truckStationText(station, this.itemName, finding)), {
         className: TooltipClass,
       })
-      .on('click', () => this.pick(station.id))
+      .on('click', () => this.click(() => this.pick(station.id)))
       .addTo(this.stations);
     this.stationMarkers.set(station.id, marker);
   }
