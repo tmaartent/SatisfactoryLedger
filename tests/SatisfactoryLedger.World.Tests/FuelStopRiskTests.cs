@@ -41,7 +41,8 @@ public class FuelStopRiskTests
         VehicleRiskResponse risk = Assert.Single(answer.Vehicles.Single(vehicle => vehicle.Id == Fast).Risks);
         Assert.Equal((Kind.FuelStopCantKeepUp, Mine, Mine), (risk.Kind, risk.SitsAt, risk.Stop?.Station));
         Assert.Equal([Fast, Slow], risk.Vehicles);
-        Assert.Equal((Coal, 15.0, 14.0), (risk.FuelStop?.Fuel, risk.FuelStop?.NeededPerMinute, risk.FuelStop?.CouldBringPerMinute));
+        Assert.Equal([("needed", 15, "items/min"), ("the belts could bring", 14, "items/min")], risk.Numbers.Select(number => (number.Name, number.Value, number.Unit)));
+        Assert.Equal(Coal, risk.FuelStop?.Fuel);
         Assert.Equal([new FuelShareResponse(Fast, 10), new FuelShareResponse(Slow, 5)], risk.FuelStop!.Shares);
         Assert.NotNull(risk.Position);
     }
@@ -78,7 +79,8 @@ public class FuelStopRiskTests
     {
         VehiclePathsResult result = Stored.WithTheFlow(new TestAnalysis().CouldBring(Smelter, Coal, 60).Build(), error: null);
 
-        Assert.Equal(0, Assert.Single(result.VehicleRisks.Risks, risk => risk.Kind == Kind.FuelStopCantKeepUp).FuelStop?.CouldBringPerMinute);
+        VehicleRiskResult risk = Assert.Single(result.VehicleRisks.Risks, risk => risk.Kind == Kind.FuelStopCantKeepUp);
+        Assert.Equal(0, Assert.Single(risk.Numbers, number => number.Name == "the belts could bring").Value);
     }
 
     [Fact]

@@ -58,6 +58,19 @@ public class TrainErrorTests
     }
 
     [Fact]
+    public void A_stop_twice_in_a_row_is_reached_by_driving_round_the_loop()
+    {
+        RailLayout layout = new RailLayoutBuilder()
+            .Track("a").Track("east").Track("b").Track("west")
+            .Line("a", "east", "b", "west").Join("west", 1, "a", 0)
+            .Station("Copper Hill", "a").Station("Coal Mine", "b")
+            .Train("Coal Express", "L> F", "Copper Hill", "Copper Hill", "Coal Mine")
+            .Build();
+
+        Assert.Empty(TrainRisks.Find(layout).Risks);
+    }
+
+    [Fact]
     public void A_signal_passed_from_the_front_keeps_the_stop_reachable()
     {
         RailLayout layout = Loop(builder => builder.Signal("facing on", SignalKind.Block, "east", "b"));

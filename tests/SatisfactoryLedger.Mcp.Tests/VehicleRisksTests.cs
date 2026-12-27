@@ -44,9 +44,9 @@ public class VehicleRisksTests
         JsonElement page = await server.CallAsync("list_design_risks", new() { ["family"] = "vehicle", ["kind"] = "fuelStopCantKeepUp" });
 
         JsonElement risk = Assert.Single(page.GetProperty("risks").EnumerateArray());
-        Assert.Equal("Coal Truck, at Coal Yard", risk.GetProperty("where").GetString());
+        Assert.Equal("Coal Truck, refuelling with Coal at Coal Yard", risk.GetProperty("where").GetString());
         Assert.Equal(
-            [("Coal needed", 7.5, "items/min"), ("Coal its belts could bring", 3, "items/min")],
+            [("needed", 7.5, "items/min"), ("the belts could bring", 3, "items/min")],
             risk.GetProperty("numbers").EnumerateArray().Select(number =>
                 (number.GetProperty("name").GetString(), number.GetProperty("value").GetDouble(), number.GetProperty("unit").GetString())));
     }

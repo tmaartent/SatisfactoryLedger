@@ -11,17 +11,13 @@ public static class VehiclePathDesignRisks
     public static RiskReport<VehiclePathDesignRiskKind, VehiclePathDesignRisk> Find(VehiclePathLayout layout)
     {
         ArgumentNullException.ThrowIfNull(layout);
-        Dictionary<BuildableId, VehiclePathNetwork> networkOf = layout.Networks
-            .SelectMany(network => network.Nodes.Concat(network.Stations.Select(station => station.Id)).Select(sitsAt => (SitsAt: sitsAt, Network: network)))
-            .DistinctBy(entry => entry.SitsAt)
-            .ToDictionary(entry => entry.SitsAt, entry => entry.Network);
         return VehiclePathDesignRiskKinds.Ranking.Checked(
-            [.. StationsOffThePaths(layout).Concat(DeadEnds(layout)).Select(risk => risk with { NearestStation = NearestStation.To(risk.Place, StationsBeside(risk, networkOf)) })],
+            [.. StationsOffThePaths(layout).Concat(DeadEnds(layout)).Select(risk => risk with { NearestStation = NearestStation.To(risk.Place, StationsBeside(risk, layout)) })],
             ByWhatItSitsAt);
     }
 
-    private static IEnumerable<(string Name, PointInMetres At)> StationsBeside(VehiclePathDesignRisk risk, Dictionary<BuildableId, VehiclePathNetwork> networkOf) =>
-        networkOf.TryGetValue(risk.SitsAt, out VehiclePathNetwork? network)
+    private static IEnumerable<(string Name, PointInMetres At)> StationsBeside(VehiclePathDesignRisk risk, VehiclePathLayout layout) =>
+        layout.NetworkOf(risk.SitsAt) is { } network
             ? network.Stations.Where(station => station.Id != risk.SitsAt).Select(station => (station.Name, station.Place))
             : [];
 

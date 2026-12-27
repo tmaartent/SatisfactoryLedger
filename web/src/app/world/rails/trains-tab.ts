@@ -18,10 +18,14 @@ import { trainName } from './train-name';
 
 const CarLengthMetres = 16;
 
-const whyNotPredicted: Record<LegProblem, string> = {
+const shownByItsRisk = null;
+
+const whyNotPredicted: Record<LegProblem, string | typeof shownByItsRisk> = {
   equalRoutes: 'two routes of equal length',
   noWay: 'no way there',
   noTrainStation: 'its train station is gone',
+  stationUnreachableWithSignals: shownByItsRisk,
+  invalidLocomotivePlacement: shownByItsRisk,
 };
 const PixelsPerMetre = 3;
 
@@ -77,7 +81,12 @@ export class TrainsTab {
     this.showInView();
   }
 
-  protected readonly whyNotPredicted = whyNotPredicted;
+  protected readonly notPredicted = computed(() =>
+    (this.shown()?.unpredictableLegs ?? []).flatMap(({ from, to, why }) => {
+      const words = whyNotPredicted[why];
+      return words === shownByItsRisk ? [] : [{ from, to, why: words }];
+    }),
+  );
 
   protected titleOf(risk: TrainRiskResponse): string {
     return kindOf(this.riskKinds(), risk)?.title ?? risk.kind;

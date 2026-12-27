@@ -5,4 +5,6 @@ public enum LegProblem
     EqualRoutes,
     NoWay,
     NoTrainStation,
+    StationUnreachableWithSignals,
+    InvalidLocomotivePlacement,
 }

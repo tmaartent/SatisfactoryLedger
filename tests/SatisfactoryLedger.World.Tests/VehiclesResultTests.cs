@@ -57,7 +57,9 @@ public class VehiclesResultTests
     [Fact]
     public void A_vehicle_refuels_at_the_stations_whose_records_say_it_refuelled_there()
     {
-        Assert.Equal(["f1 coal fuel limited"], Named("f1").RefuelsAt.Select(StationName));
+        VehicleResult f1 = Named("f1");
+
+        Assert.Equal(("f1 coal fuel limited", f1.Stops[0]), (Assert.Single(f1.RefuelsAt).Name, f1.RefuelsAt[0]));
     }
 
     [Fact]

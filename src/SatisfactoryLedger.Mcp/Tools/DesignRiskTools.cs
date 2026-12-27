@@ -27,7 +27,8 @@ internal sealed class DesignRiskTools(SnapshotChoice snapshots, DesignRiskFamili
     [McpServerTool(Name = "list_design_risks", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description(
         "The design risks of one family in a snapshot, the worst order first. Each says where it sits in names (\"Iron Express, between " +
-        "Coal Mine and Steel Works\"), the trains, vehicles, stations, ports or machines involved, its position in metres and the numbers the ledger worked out.")]
+        "Coal Mine and Steel Works\"), the trains, vehicles, stations, ports or machines involved, its position in metres and the numbers the ledger worked out. " +
+        "risksNotChecked says why the family, or a kind of it, wasn't checked: not checked is not none.")]
     public async Task<DesignRisksPage> ListDesignRisksAsync(
         [Description("The family: pipe, rail, train, vehiclePath, vehicle or drone.")] string family,
         [Description("One kind of the family, as get_design_risks_summary names it; leave it out for all.")] string? kind = null,

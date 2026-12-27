@@ -11,13 +11,13 @@ internal sealed class TrainRisks(LedgerClient ledger) : IDesignRiskFamily
 
     public static FamilyRisks Of(RailsResponse rails, IEnumerable<TrainRiskResponse> of)
     {
-        Dictionary<string, string> nameOf = rails.Trains.ToDictionary(train => train.Id, train => train.Name);
+        Dictionary<string, string> nameOf = rails.Trains.ToDictionary(train => train.Id, train => Wording.Train(train.Name));
         return FamilyRisks.Of(
             rails.TrainRiskKinds,
             rails.TrainRisksNotCheckedBecause,
-            of.DistinctBy(risk => (risk.Kind, risk.SitsAt, string.Join('\n', risk.Trains), risk.From?.Station, risk.To?.Station)),
+            FamilyRisks.EachOnce(of),
             risk => risk.Kind,
-            (risk, kind) => AnswerOf(risk, kind, train => nameOf.GetValueOrDefault(train, train)));
+            (risk, kind) => AnswerOf(risk, kind, train => nameOf[train]));
     }
 
     public async Task<WorkedOut<FamilyRisks>> ReadAsync(string snapshotId, CancellationToken cancellationToken) =>
@@ -27,16 +27,16 @@ internal sealed class TrainRisks(LedgerClient ledger) : IDesignRiskFamily
     {
         List<string> trains = [.. risk.Trains.Except(risk.HeldUp).Select(nameOf)];
         List<string> heldUp = [.. risk.HeldUp.Select(nameOf)];
-        string where = Wording.List(trains)
+        string where = Wording.Sentence(Wording.Counted(trains))
             + (risk.From, risk.To) switch
             {
-                ({ } from, { } to) => $", between {from.Name} and {to.Name}",
-                (null, { } to) => $", at {to.Name}",
-                ({ } from, null) => $", from {from.Name}",
+                ({ } from, { } to) => $", between {Wording.Station(from.Name)} and {Wording.Station(to.Name)}",
+                (null, { } to) => $", at {Wording.Station(to.Name)}",
+                ({ } from, null) => $", from {Wording.Station(from.Name)}",
                 _ => "",
             }
-            + (heldUp.Count > 0 ? $", holding up {Wording.List(heldUp)}" : "");
-        string[] stations = [.. new[] { risk.From?.Name, risk.To?.Name }.OfType<string>()];
+            + (heldUp.Count > 0 ? $", holding up {Wording.Counted(heldUp)}" : "");
+        IEnumerable<string> stations = new[] { risk.From?.Name, risk.To?.Name }.OfType<string>().Select(Wording.Station);
         return DesignRiskAnswer.Of(Family, kind, where, [.. trains, .. heldUp, .. stations], risk.Position, risk.Numbers);
     }
 }

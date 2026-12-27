@@ -134,9 +134,8 @@ public sealed class WorldVehiclesApiTests(LedgerApiFactory api) : IAsyncLifetime
             risk => risk!["kind"]!.GetValue<string>() == "fuelStopCantKeepUp")!;
         Assert.Equal(station, risk["sitsAt"]!.GetValue<string>());
         JsonNode stop = risk["fuelStop"]!;
-        Assert.Equal(
-            ("Desc_PackagedIonizedFuel_C", 0.1259, 0.05),
-            (stop["fuel"]!.GetValue<string>(), stop["neededPerMinute"]!.GetValue<double>(), stop["couldBringPerMinute"]!.GetValue<double>()));
+        Assert.Equal("Desc_PackagedIonizedFuel_C", stop["fuel"]!.GetValue<string>());
+        Assert.Equal([0.1259, 0.05], risk["numbers"]!.AsArray().Select(number => number!["value"]!.GetValue<double>()));
         Assert.Equal(risk["vehicles"]!.AsArray().Select(vehicle => vehicle!.GetValue<string>()), stop["shares"]!.AsArray().Select(share => share!["vehicle"]!.GetValue<string>()));
     }
 

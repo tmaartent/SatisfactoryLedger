@@ -951,7 +951,7 @@ const aRun = vehicle('f1', {
   ],
   routeLengthMetres: 100.25,
   roundTripSeconds: 41.72425,
-  refuelsAt: ['Ore in'],
+  refuelsAt: [stop('Ore in')],
 });
 
 const aBrokenRun = vehicle('v1', {
@@ -1503,10 +1503,12 @@ describe('vehiclesOnTheMap: the vehicle risks (BR-A30)', () => {
       kind: 'fuelStopCantKeepUp',
       vehicles: ['id of a', 'id of b'],
       stop: stop('Ore in'),
+      numbers: [
+        { name: 'needed', value: 52.25, unit: 'items/min' },
+        { name: 'the belts could bring', value: 45, unit: 'items/min' },
+      ],
       fuelStop: {
         fuel: 'Coal',
-        neededPerMinute: 52.25,
-        couldBringPerMinute: 45,
         shares: [
           { vehicle: 'id of a', perMinute: 30 },
           { vehicle: 'id of b', perMinute: 22.25 },
@@ -1514,9 +1516,12 @@ describe('vehiclesOnTheMap: the vehicle risks (BR-A30)', () => {
       },
     });
 
-    expect((await riskShownOn('a', ['a', 'b'], short)).about).toBe(
+    const shown = await riskShownOn('a', ['a', 'b'], short);
+
+    expect(shown.about).toBe(
       'Coal: needed 52.25/min, the belts could bring 45/min; shares: a 30/min, b 22.25/min',
     );
+    expect(shown.numbers).toEqual([]);
   });
 
   it('lists the kinds of vehicle risk, each with why it was not checked, or not in full', async () => {

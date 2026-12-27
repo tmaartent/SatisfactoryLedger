@@ -24,7 +24,7 @@ internal sealed record VehicleAnswer(
             vehicle.Type,
             vehicle.Error,
             vehicle.Fuel is null ? null : game.Item(vehicle.Fuel),
-            [.. vehicle.Stops.Where(stop => stop.Station is not null && vehicle.RefuelsAt.Contains(stop.Station)).DistinctBy(stop => stop.Station).Select(NameOf)],
+            [.. vehicle.RefuelsAt.Select(NameOf)],
             vehicle.RoundTripSeconds,
             [.. vehicle.Stops.Select(NameOf)],
             [.. vehicle.Legs.Where(leg => leg.LengthMetres is not null).Select(leg => new LegAnswer(NameOf(leg.From), NameOf(leg.To), leg.LengthMetres!.Value))],

@@ -22,6 +22,18 @@ internal static partial class IronWorld
         notCheckedBecause = (string?)null,
     });
 
+    public static FakeLedgerApi WithARailDesignRiskOfUnnamedTrains()
+    {
+        FakeLedgerApi api = Api();
+        api.Answer(RailDesignRisksPath, new
+        {
+            risks = new[] { RailDesignRisk("ringOfBlocks", "block", new { name = "", metres = 12 }, [], trains: ["Iron Express", ""]) },
+            kinds = new[] { Kind("ringOfBlocks", [], "Ring of blocks", "canLockOrCollide") },
+            notCheckedBecause = (string?)null,
+        });
+        return api;
+    }
+
     private static object CoalMineAt(double metres) => new { name = "Coal Mine", metres };
 
     private static object RailDesignRisk(

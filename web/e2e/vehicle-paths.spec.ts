@@ -102,15 +102,16 @@ function withAFuelStopThatCantKeepUp(): RecordedVehicles {
     stop: io.stops.find((stop) => stop.station === station.id)!,
     routeStops: [],
     position: station.place,
-    numbers: [],
+    numbers: [
+      { name: 'needed', value: 0.062, unit: 'items/min' },
+      { name: 'the belts could bring', value: 0.05, unit: 'items/min' },
+    ],
     fluidStation: null,
     waits: [],
     docking: [],
     heldUp: [],
     fuelStop: {
       fuel: 'Desc_PackagedIonizedFuel_C',
-      neededPerMinute: 0.062,
-      couldBringPerMinute: 0.05,
       shares: [{ vehicle: io.id, perMinute: 0.062 }],
     },
   };

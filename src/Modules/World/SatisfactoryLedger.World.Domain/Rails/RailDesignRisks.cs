@@ -12,16 +12,13 @@ public static class RailDesignRisks
     public static RiskReport<RailDesignRiskKind, RailDesignRisk> Find(RailLayout layout)
     {
         HashSet<RailNetwork> unused = [.. layout.Networks.Where(layout.IsUnused)];
-        Dictionary<BuildableId, RailNetwork> networkOf = layout.Networks
-            .SelectMany(network => network.Tracks.Select(track => (track.Id, Network: network)))
-            .ToDictionary(track => track.Id, track => track.Network);
         return RailDesignRiskKinds.Ranking.Checked(
             SignalErrors.Of(layout).Concat(TrackEndRisks(layout)).Concat(SignalPatterns.Of(layout)).Concat(StationRisks.Of(layout)).Concat(StructuralDeadlocks.Of(layout))
-                .Select(risk => (Risk: risk, Networks: risk.Tracks.Select(track => networkOf.GetValueOrDefault(track)).OfType<RailNetwork>().Distinct().ToList()))
+                .Select(risk => (Risk: risk, Networks: risk.Tracks.Select(layout.NetworkOf).OfType<RailNetwork>().Distinct().ToList()))
                 .Select(found => found.Risk with
                 {
                     Unused = found.Networks.Exists(unused.Contains),
-                    NearestStation = NearestStation.To(
+                    NearestStation = found.Risk.NearestStation ?? NearestStation.To(
                         found.Risk.Place,
                         found.Networks.SelectMany(network => network.Stations).Select(station => (station.Name, layout.PlaceOf(station)))),
                 }),

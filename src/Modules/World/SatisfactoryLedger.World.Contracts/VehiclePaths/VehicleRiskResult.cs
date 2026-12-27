@@ -16,4 +16,4 @@ public sealed record VehicleRiskResult(
     IReadOnlyList<VehicleWaitResult> Waits,
     IReadOnlyList<string> Docking,
     IReadOnlyList<string> HeldUp,
-    FuelStopResult? FuelStop = null);
+    FuelNeedResult? FuelStop = null);

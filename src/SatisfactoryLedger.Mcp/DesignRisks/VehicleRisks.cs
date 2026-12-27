@@ -16,7 +16,7 @@ internal sealed class VehicleRisks(LedgerClient ledger, GameDataSource gameData)
         return FamilyRisks.Of(
             vehicles.VehicleRiskKinds,
             vehicles.VehicleRisksNotCheckedBecause,
-            of.DistinctBy(KeyOf),
+            FamilyRisks.EachOnce(of),
             risk => risk.Kind,
             (risk, kind) => AnswerOf(risk, kind, ids => [.. ids.Select(id => vehicleOf[id])], game));
     }
@@ -28,16 +28,7 @@ internal sealed class VehicleRisks(LedgerClient ledger, GameDataSource gameData)
             .Map(vehicles => Of(vehicles, vehicles.Vehicles.SelectMany(vehicle => vehicle.Risks), game));
     }
 
-    private static string KeyOf(VehicleRiskResponse risk) => string.Join(
-        '\n', [risk.Kind, risk.SitsAt, risk.From?.Node, risk.Stop?.Node, "vehicles", .. risk.Vehicles, "waits", .. risk.Waits.Select(wait => wait.Stop.Node)]);
-
     private static string NameOf(VehicleStopResponse stop) => Wording.TruckStop(stop.Name);
-
-    private static IEnumerable<DesignRiskNumber> FuelOf(FuelStopResponse stop, GameData game) =>
-    [
-        new($"{game.Item(stop.Fuel)} needed", stop.NeededPerMinute, "items/min"),
-        new($"{game.Item(stop.Fuel)} its belts could bring", stop.CouldBringPerMinute, "items/min"),
-    ];
 
     private static DesignRiskAnswer AnswerOf(
         VehicleRiskResponse risk, RiskKindResponse kind, Func<IReadOnlyList<string>, IReadOnlyList<VehicleResponse>> vehiclesOf, GameData game)
@@ -49,6 +40,7 @@ internal sealed class VehicleRisks(LedgerClient ledger, GameDataSource gameData)
             _ when risk.RouteStops.Count > 0 => $", on its route along {StopNames(risk.RouteStops)}",
             _ when waits.Count > 0 => $", waiting at {StopNames(waits)}",
             ({ } from, { } to) => $", between {NameOf(from)} and {NameOf(to)}",
+            (null, { } at) when risk.FuelStop is { } fuelStop => $", refuelling with {game.Item(fuelStop.Fuel)} at {NameOf(at)}",
             (null, { } at) => $", at {NameOf(at)}",
             _ => "",
         };
@@ -60,9 +52,9 @@ internal sealed class VehicleRisks(LedgerClient ledger, GameDataSource gameData)
             Family,
             kind,
             where,
-            [.. vehicles.Select(vehicle => vehicle.Name), .. named.Select(stop => stop.Name).OfType<string>()],
+            [.. vehicles.Select(vehicle => Wording.Vehicle(vehicle.Name)), .. named.Select(stop => stop.Name).OfType<string>().Select(Wording.Station)],
             risk.Position,
-            risk.FuelStop is { } fuelStop ? [.. risk.Numbers, .. FuelOf(fuelStop, game)] : risk.Numbers);
+            risk.Numbers);
 
         static string StopNames(IEnumerable<VehicleStopResponse> all) => Wording.List([.. all.DistinctBy(stop => stop.Node).Select(NameOf)]);
 

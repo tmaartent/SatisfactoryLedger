@@ -1111,7 +1111,7 @@ describe("the vehicle risks in an area's 3D view", () => {
       kind: 'fuelStopCantKeepUp',
       vehicles: ['id of first', 'id of second'],
       sitsAt: 'Ore in',
-      fuelStop: { fuel: 'Coal', neededPerMinute: 52, couldBringPerMinute: 45, shares: [] },
+      fuelStop: { fuel: 'Coal', shares: [] },
     });
     const refuelling = { risks: [tooLittle], riskCount: 1 };
     const fleet = {

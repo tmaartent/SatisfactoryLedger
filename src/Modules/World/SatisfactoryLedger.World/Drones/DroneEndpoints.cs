@@ -26,6 +26,7 @@ internal static class DroneEndpoints
                 + "ordered by the home port's name and then the paired port's, a port without a name last. "
                 + "A drone whose home port has no pairing has no paired port. A drone that was queueing when the save was made says at which port and for how many seconds. "
                 + "The ports are all drone ports of the snapshot, one without a drone too, by name. "
+                + "A port points into the drones with basedIndexes (those whose home it is), flyingInIndexes (those whose home is paired with it) and queueingIndexes (those that were queueing there). "
                 + "The drone risks (BR-A31) are one list, first what stops a drone, and within a kind by the name of the port each is about. "
                 + "A drone points into it with riskIndexes; one port's risk is pointed at by every drone using that port. "
                 + "A port points at the risks of its own that no flight of its own shows: its drone has no pairing, or its pairing no drone. "
