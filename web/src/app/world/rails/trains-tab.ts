@@ -16,6 +16,7 @@ import { routeColours } from '../route-colours';
 import { Train } from './rails';
 import { trainRiskPlace } from './train-risk-details';
 import { trainName } from './train-name';
+import { tracksOf } from './train-route';
 
 const CarLengthMetres = 16;
 
@@ -54,7 +55,7 @@ export class TrainsTab {
     const train = this.shown();
     if (!train) return [];
     const order = this.riskKinds().map((kind) => kind.kind);
-    const route = train.legs.flatMap((leg) => leg.tracks);
+    const route = [...tracksOf(train)];
     const alongTheRoute = (risk: TrainRiskResponse) => {
       const at = route.findIndex((track) => risk.tracks.includes(track));
       return at < 0 ? route.length : at;

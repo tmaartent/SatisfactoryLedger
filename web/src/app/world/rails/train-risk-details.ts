@@ -3,13 +3,12 @@ import { TrainRiskOrder } from '../../api/models/train-risk-order';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { TrainRiskSite } from '../../api/models/train-risk-site';
 import { place } from '../risks/place';
-import { Concerned, ShownRisk } from '../risks/risk-details';
+import { ShownRisk } from '../risks/risk-details';
 import { RiskKind, kindOf } from '../risks/risk-kind';
 import { onNoTrack } from './rail-design';
 import { Train } from './rails';
 import { sticksOutText } from './standing-train';
-import { routeColours } from '../route-colours';
-import { trainName } from './train-name';
+import { routesOf } from './train-route';
 
 const siteTitles: Record<TrainRiskSite, string> = {
   train: 'The train',
@@ -36,24 +35,10 @@ export interface TrainReport {
   allTrains: Train[];
 }
 
-export function trainsOf(
-  { allTrains }: Pick<TrainReport, 'allTrains'>,
-  risk: TrainRiskResponse,
-): (Concerned & { id: string })[] {
-  const colours = routeColours(allTrains);
-  return [
-    ...risk.trains.map((id) => ({ id, heldUp: false })),
-    ...risk.heldUp.map((id) => ({ id, heldUp: true })),
-  ].flatMap(({ id, heldUp }) => {
-    const train = allTrains.find((train) => train.id === id);
-    return train
-      ? [{ id, name: trainName(train.name), colour: colours.get(id) ?? '', heldUp }]
-      : [];
-  });
-}
-
 export function trainRiskDetails(report: TrainReport, risk: TrainRiskResponse): ShownRisk {
   const kind = kindOf(report.riskKinds, risk);
+  const those = (trains: string[], heldUp: boolean) =>
+    routesOf(report.allTrains, trains).map(({ name, colour }) => ({ name, colour, heldUp }));
   return {
     order: kind ? orderTitles[kind.order] : '',
     title: kind?.title ?? risk.kind,
@@ -62,7 +47,7 @@ export function trainRiskDetails(report: TrainReport, risk: TrainRiskResponse): 
     sticksOut: risk.standing && risk.standing.tail.length > 0 ? sticksOutText(risk.standing) : null,
     concerned: {
       label: 'Its trains',
-      those: trainsOf(report, risk).map(({ name, colour, heldUp }) => ({ name, colour, heldUp })),
+      those: [...those(risk.trains, false), ...those(risk.heldUp, true)],
     },
   };
 }

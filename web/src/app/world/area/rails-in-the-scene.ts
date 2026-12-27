@@ -10,20 +10,21 @@ import { RailBuildingResponse } from '../../api/models/rail-building-response';
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
 import { SignalResponse } from '../../api/models/signal-response';
 import { TrackPosition } from '../../api/models/track-position';
-import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { Position } from '../../shared/display';
 import { loaded } from '../../shared/loaded';
 import { noRails, railAnalysis } from '../rails/rail-analysis';
 import { RailPiece, RailPieceFacts, railPieceText } from '../rails/rail-piece-text';
 import { TrackLooks, trackKeyColours, trackLooks } from '../rails/track-looks';
 import { markerColours, signalColours } from '../rails/rail-layer';
-import { TrainReport, trainsOf } from '../rails/train-risk-details';
+import { TrainReport } from '../rails/train-risk-details';
+import { TrainRoute } from '../rails/train-route';
 import { ShownRisk } from '../risks/risk-details';
 import {
   LitPlace,
   RailDesignTabKey,
   RailRiskChoice,
   railRiskChoice,
+  TrainsTabKey,
 } from '../rails/rail-risk-choice';
 import { pickedColour } from '../route-colours';
 import { emptyGroup } from '../stage/stage';
@@ -149,13 +150,8 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
   });
   const routes = new RouteDrawing('train-route');
   effect(() => {
-    const chosen = choice.lit();
-    const report = trainReport();
-    routes.place(
-      chosen && chosen.tab !== RailDesignTabKey && report
-        ? routesOf(chosen.risk, report, inView(), middleOf(view.area()))
-        : [],
-    );
+    const ofARisk = choice.lit()?.tab === TrainsTabKey;
+    routes.place(ofARisk ? cutAtTheEdge(choice.litRoutes(), inView(), middleOf(view.area())) : []);
   });
   const card = computed((): ShownRisk | null =>
     choice.lit()?.tab === RailDesignTabKey ? choice.designDetails() : choice.riskDetails(),
@@ -246,23 +242,19 @@ function litSignal(
   return Object.assign(mesh, { name: 'picked-signal' });
 }
 
-function routesOf(
-  risk: TrainRiskResponse,
-  report: TrainReport,
+function cutAtTheEdge(
+  routes: readonly TrainRoute[],
   drawn: MapRails,
   middle: { x: number; y: number },
 ): DrawnRoute[] {
   const inView = new Map(drawn.tracks.map((track) => [track.id, track]));
-  return trainsOf(report, risk).map(({ id, colour }) => {
-    const route = report.allTrains.find((train) => train.id === id)?.legs ?? [];
-    return {
-      of: id,
-      colour,
-      lines: [...new Set(route.flatMap((leg) => leg.tracks))]
-        .flatMap((track) => inView.get(track) ?? [])
-        .map((track) => ({ id: track.id, points: pointsOf(track, middle) })),
-    };
-  });
+  return routes.map(({ id, colour, tracks }) => ({
+    of: id,
+    colour,
+    lines: [...tracks]
+      .flatMap((track) => inView.get(track) ?? [])
+      .map((track) => ({ id: track.id, points: pointsOf(track, middle) })),
+  }));
 }
 
 interface PieceRef {
