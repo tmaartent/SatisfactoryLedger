@@ -39,7 +39,13 @@ internal static class VehiclePathsOnTheMap
                 networkOf[path.Id].Unused,
                 path.Legacy,
                 layout.ConditionOf(path).As<Wire.VehiclePathCondition>(),
-                [.. path.Verdicts.Select(verdict => new PathVerdictResponse(verdict.For.As<Wire.VehicleType>(), verdict.Verdict, Math.Round(verdict.VirtualLengthMetres, DecimalsOfACentimetre)))],
+                [
+                    .. path.Verdicts.Select(verdict => new PathVerdictResponse(
+                        verdict.For.As<Wire.VehicleType>(),
+                        verdict.For.Name,
+                        verdict.Verdict,
+                        Math.Round(verdict.VirtualLengthMetres, DecimalsOfACentimetre))),
+                ],
                 [.. path.Curve.Select(MapPositions.Of)])),
         ],
         [
@@ -81,5 +87,8 @@ internal static class VehiclePathsOnTheMap
             [.. cargo.Select(item => item.Id).Order(StringComparer.Ordinal)],
             inTheFlow?.InSlot?.Select(item => item.Id).ToList(),
             inTheFlow?.Stock?.ToDictionary(entry => entry.Key.Id, entry => entry.Value, StringComparer.Ordinal),
-            [.. vehicles.Where(vehicle => vehicle.StopsAt(station)).Select(vehicle => new Wire.StoppingVehicle(vehicle.Name, vehicle.Type.As<Wire.VehicleType>()))]);
+            [
+                .. vehicles.Where(vehicle => vehicle.StopsAt(station))
+                    .Select(vehicle => new Wire.StoppingVehicle(vehicle.Name, vehicle.Type.As<Wire.VehicleType>(), vehicle.Type.Name)),
+            ]);
 }

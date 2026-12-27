@@ -87,6 +87,28 @@ public sealed class WorldRailsApiTests(LedgerApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_leg_a_train_cant_drive_as_predicted_says_why_in_words_beside_the_code()
+    {
+        await _client.ImportAsync(CatalogClient.GameFile);
+        Snapshot snapshot = await _client.ImportSaveAsync(WorldClient.RailTestWorld);
+
+        JsonNode rails = await _client.GetWorkedOutAsync($"/api/v1/world/snapshots/{snapshot.Id}/rails");
+
+        JsonNode[] legs = [.. rails["trains"]!.AsArray().SelectMany(train => train!["legs"]!.AsArray()).Select(leg => leg!)];
+        Assert.Equal(
+            [(null, null), ("stationUnreachableWithSignals", "station unreachable with signals: there is a way, but the signals don't let the train take it")],
+            legs.Select(leg => (leg["problem"]?.GetValue<string>(), leg["problemText"]?.GetValue<string>())).Distinct().Order());
+        Assert.Equal(
+            [
+                ("equalRoutes", "two routes of equal length, so not predicted"),
+                ("invalidLocomotivePlacement", "invalid locomotive placement: the train can't drive itself"),
+                ("noWay", "no path"),
+            ],
+            rails["trains"]!.AsArray().SelectMany(train => train!["unpredictableLegs"]!.AsArray())
+                .Select(leg => (leg!["why"]!.GetValue<string>(), leg["whyText"]?.GetValue<string>())).Distinct().Order());
+    }
+
+    [Fact]
     public async Task After_an_import_the_rail_design_risks_are_answered_from_the_stored_rails()
     {
         Snapshot snapshot = await ImportTestWorldAsync();

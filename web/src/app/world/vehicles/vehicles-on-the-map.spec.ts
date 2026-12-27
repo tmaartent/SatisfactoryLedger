@@ -52,8 +52,18 @@ const path = (
   legacy: false,
   condition: 'connected',
   verdicts: [
-    { vehicle: 'truck', verdict: 'Valid', virtualLengthMetres: Math.abs(to - from) },
-    { vehicle: 'tractor', verdict: 'TooSteep', virtualLengthMetres: Math.abs(to - from) + 0.25 },
+    {
+      vehicle: 'truck',
+      vehicleTypeName: 'Truck',
+      verdict: 'Valid',
+      virtualLengthMetres: Math.abs(to - from),
+    },
+    {
+      vehicle: 'tractor',
+      vehicleTypeName: 'Tractor',
+      verdict: 'TooSteep',
+      virtualLengthMetres: Math.abs(to - from) + 0.25,
+    },
   ],
   curve: [
     {
@@ -104,8 +114,8 @@ const itsStations = [
     fuelInSlot: ['Desc_Coal_C'],
     holds: { Desc_Coal_C: 200 },
     vehicles: [
-      { name: 'f1', type: 'truck' },
-      { name: '', type: 'fluidTruck' },
+      { name: 'f1', type: 'truck', typeName: 'Truck' },
+      { name: '', type: 'fluidTruck', typeName: 'Fluid truck' },
     ],
   }),
   station('Water out', 50, { unloads: true, fluid: true, fuelInSlot: [], holds: {} }),
@@ -115,6 +125,7 @@ const itsStations = [
 const vehicle = (name: string, marks: Partial<Vehicle> = {}): Vehicle => ({
   id: `id of ${name}`,
   type: 'truck',
+  typeName: 'Truck',
   name,
   error: null,
   fuel: 'Desc_Coal_C',
@@ -142,7 +153,11 @@ const aFleet: Fleet = {
   vehicles: [
     vehicle(''),
     vehicle('f1'),
-    vehicle('v1', { type: 'fluidTruck', error: 'Unable to reach station' }),
+    vehicle('v1', {
+      type: 'fluidTruck',
+      typeName: 'Fluid truck',
+      error: 'Unable to reach station',
+    }),
   ],
 };
 
@@ -304,9 +319,19 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
     const { map, drawn } = onAMap([
       path('main', 0, 50, {
         verdicts: [
-          { vehicle: 'truck', verdict: 'Valid', virtualLengthMetres: 40 },
-          { vehicle: 'explorer', verdict: 'Valid', virtualLengthMetres: 43 },
-          { vehicle: 'tractor', verdict: 'TooSteep', virtualLengthMetres: 90 },
+          { vehicle: 'truck', vehicleTypeName: 'Truck', verdict: 'Valid', virtualLengthMetres: 40 },
+          {
+            vehicle: 'explorer',
+            vehicleTypeName: 'Explorer',
+            verdict: 'Valid',
+            virtualLengthMetres: 43,
+          },
+          {
+            vehicle: 'tractor',
+            vehicleTypeName: 'Tractor',
+            verdict: 'TooSteep',
+            virtualLengthMetres: 90,
+          },
         ],
       }),
     ]);
@@ -321,8 +346,18 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
     const { map, drawn } = onAMap([
       path('steep', 0, 50, {
         verdicts: [
-          { vehicle: 'truck', verdict: 'TooSteep', virtualLengthMetres: 40 },
-          { vehicle: 'tractor', verdict: 'TooSteep', virtualLengthMetres: 42 },
+          {
+            vehicle: 'truck',
+            vehicleTypeName: 'Truck',
+            verdict: 'TooSteep',
+            virtualLengthMetres: 40,
+          },
+          {
+            vehicle: 'tractor',
+            vehicleTypeName: 'Tractor',
+            verdict: 'TooSteep',
+            virtualLengthMetres: 42,
+          },
         ],
       }),
     ]);
@@ -944,14 +979,24 @@ const stop = (station: string | null) => ({
 const leg = (
   from: string | null,
   to: string | null,
-  driven: Pick<VehicleLegResponse, 'paths' | 'lengthMetres' | 'problem'>,
+  driven: Pick<VehicleLegResponse, 'paths' | 'lengthMetres' | 'problem' | 'problemText'>,
 ): VehicleLegResponse => ({ from: stop(from), to: stop(to), ...driven });
 
 const aRun = vehicle('f1', {
   stops: [stop('Ore in'), stop('Water out')],
   legs: [
-    leg('Ore in', 'Water out', { paths: ['there'], lengthMetres: 50, problem: null }),
-    leg('Water out', 'Ore in', { paths: ['back'], lengthMetres: 50.25, problem: null }),
+    leg('Ore in', 'Water out', {
+      paths: ['there'],
+      lengthMetres: 50,
+      problem: null,
+      problemText: null,
+    }),
+    leg('Water out', 'Ore in', {
+      paths: ['back'],
+      lengthMetres: 50.25,
+      problem: null,
+      problemText: null,
+    }),
   ],
   routeLengthMetres: 100.25,
   roundTripSeconds: 41.72425,
@@ -960,12 +1005,28 @@ const aRun = vehicle('f1', {
 
 const aBrokenRun = vehicle('v1', {
   type: 'fluidTruck',
+  typeName: 'Fluid truck',
   error: 'Unable to reach station',
   stops: [stop('Ore in'), stop('Water out'), stop(null)],
   legs: [
-    leg('Ore in', 'Water out', { paths: ['there'], lengthMetres: 50, problem: null }),
-    leg('Water out', null, { paths: [], lengthMetres: null, problem: 'tie' }),
-    leg(null, 'Ore in', { paths: [], lengthMetres: null, problem: 'noWay' }),
+    leg('Ore in', 'Water out', {
+      paths: ['there'],
+      lengthMetres: 50,
+      problem: null,
+      problemText: null,
+    }),
+    leg('Water out', null, {
+      paths: [],
+      lengthMetres: null,
+      problem: 'tie',
+      problemText: 'two routes of equal length, so not predicted',
+    }),
+    leg(null, 'Ore in', {
+      paths: [],
+      lengthMetres: null,
+      problem: 'noWay',
+      problemText: 'no path',
+    }),
   ],
 });
 
@@ -1316,8 +1377,8 @@ describe('vehiclesOnTheMap: choosing a vehicle', () => {
         error: 'Unable to reach station',
         stops: ['Ore in', 'Water out', 'a path node without a truck station'],
         unpredictable: [
-          'Water out → a path node without a truck station: two ways of equal length, so not predicted',
-          'a path node without a truck station → Ore in: no way there',
+          'Water out → a path node without a truck station: two routes of equal length, so not predicted',
+          'a path node without a truck station → Ore in: no path',
         ],
         routeLength: 'not known: a leg has no predicted way',
         roundTrip: 'not known: no truck station on its route has timed two of its docks',
@@ -1372,8 +1433,18 @@ const cutOff = (name: string, risks: VehicleRiskResponse[]) =>
   vehicle(name, {
     stops: [stop('Ore in'), stop('Water out')],
     legs: [
-      leg('Ore in', 'Water out', { paths: ['there'], lengthMetres: 50, problem: null }),
-      leg('Water out', 'Ore in', { paths: [], lengthMetres: null, problem: 'noWay' }),
+      leg('Ore in', 'Water out', {
+        paths: ['there'],
+        lengthMetres: 50,
+        problem: null,
+        problemText: null,
+      }),
+      leg('Water out', 'Ore in', {
+        paths: [],
+        lengthMetres: null,
+        problem: 'noWay',
+        problemText: 'no path',
+      }),
     ],
     risks,
   });
@@ -1597,7 +1668,14 @@ describe('vehiclesOnTheMap: the vehicle risks (BR-A30)', () => {
     const drivesThere = (name: string) =>
       vehicle(name, {
         stops: [stop('Ore in')],
-        legs: [leg('Ore in', 'Ore in', { paths: ['short'], lengthMetres: 3, problem: null })],
+        legs: [
+          leg('Ore in', 'Ore in', {
+            paths: ['short'],
+            lengthMetres: 3,
+            problem: null,
+            problemText: null,
+          }),
+        ],
         risks: [shared],
       });
     const shared = vehicleRisk({ vehicles: ['id of a', 'id of b', 'id of c'] });

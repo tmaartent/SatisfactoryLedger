@@ -45,7 +45,7 @@ const f1Details: VehicleDetails = {
   error: null,
   savedPlace: 'Stood outside this area when the game was saved',
   stops: ['f1 coal fuel limited', 'far off station'],
-  unpredictable: ['far off station → f1 coal fuel limited: no way there'],
+  unpredictable: ['far off station → f1 coal fuel limited: no path'],
   risks: [],
   routeLength: '1486.8 m',
   roundTrip: '166.3 s',
@@ -258,7 +258,7 @@ describe('VehiclesTab', () => {
       'f1 coal fuel limited, which hands out 0.0451 Coal a minute',
     );
     expect(details.querySelector('.unpredictable')?.textContent).toContain(
-      'far off station → f1 coal fuel limited: no way there',
+      'far off station → f1 coal fuel limited: no path',
     );
     expect(tab.querySelector('button.vehicle')?.getAttribute('aria-expanded')).toBe('true');
   });

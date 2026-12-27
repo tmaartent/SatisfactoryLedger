@@ -29,7 +29,14 @@ const path = (
   unused: false,
   legacy: false,
   condition: 'connected',
-  verdicts: [{ vehicle: 'truck', verdict: 'Valid', virtualLengthMetres: Math.abs(to - from) }],
+  verdicts: [
+    {
+      vehicle: 'truck',
+      vehicleTypeName: 'Truck',
+      verdict: 'Valid',
+      virtualLengthMetres: Math.abs(to - from),
+    },
+  ],
   curve: [from, to].map((x) => ({
     location: { x, y: 0, z: 10 },
     arriveTangent: { x: to - from, y: 0, z: 0 },
@@ -322,6 +329,7 @@ const vehicle = (name: string, legs: string[][], marks: Partial<Vehicle> = {}) =
   ({
     id: `id of ${name}`,
     type: 'truck',
+    typeName: 'Truck',
     name,
     error: null,
     fuel: 'Desc_Coal_C',
@@ -332,6 +340,7 @@ const vehicle = (name: string, legs: string[][], marks: Partial<Vehicle> = {}) =
       paths,
       lengthMetres: paths.length > 0 ? 1 : null,
       problem: paths.length > 0 ? null : 'noWay',
+      problemText: paths.length > 0 ? null : 'no path',
     })),
     routeLengthMetres: null,
     roundTripSeconds: null,

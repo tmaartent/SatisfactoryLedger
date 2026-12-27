@@ -2,7 +2,6 @@ import { MapTruckStation } from '../../api/models/map-truck-station';
 import { MapVehiclePath } from '../../api/models/map-vehicle-path';
 import { PathVerdictResponse } from '../../api/models/path-verdict-response';
 import { VehiclePathType } from '../../api/models/vehicle-path-type';
-import { VehicleType } from '../../api/models/vehicle-type';
 import { TruckStationFinding } from '../../api/models/truck-station-finding';
 import { describeContents, describeRefuelling } from '../map/map-model';
 import { TooltipText } from '../marks-on-the-map';
@@ -25,14 +24,6 @@ const typeNames: Record<VehiclePathType, string> = {
   factoryCart: 'Factory cart vehicle path',
 };
 
-export const vehicleTypeNames: Record<VehicleType, string> = {
-  truck: 'Truck',
-  fluidTruck: 'Fluid truck',
-  tractor: 'Tractor',
-  explorer: 'Explorer',
-  factoryCart: 'Factory cart',
-};
-
 export const vehicleName = ({ name }: { name: string }): string => name || 'Unnamed';
 
 export type WhereItStood = 'atItsMarker' | 'inTheArea' | 'outsideTheArea' | 'notTold';
@@ -53,7 +44,7 @@ function drivableText(verdicts: PathVerdictResponse[]): string[] {
   if (verdicts.length === 0) return [notJudgedText];
   const drivable = verdicts.filter(({ verdict }) => verdict === 'Valid');
   if (drivable.length === 0) return ['No vehicle can drive it', averageLength(verdicts)];
-  const vehicles = drivable.map(({ vehicle }) => vehicleTypeNames[vehicle]);
+  const vehicles = drivable.map(({ vehicleTypeName }) => vehicleTypeName);
   return [`Vehicles that can drive it: ${vehicles.join(', ')}`, averageLength(drivable)];
 }
 
@@ -120,9 +111,7 @@ export function truckStationLines(
   itemName: (item: string) => string,
   finding?: TruckStationFinding,
 ): string[] {
-  const vehicles = station.vehicles.map(
-    (vehicle) => vehicle.name || vehicleTypeNames[vehicle.type],
-  );
+  const vehicles = station.vehicles.map((vehicle) => vehicle.name || vehicle.typeName);
   return [
     cargoText(station, itemName),
     ...(station.holds

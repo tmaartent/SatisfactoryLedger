@@ -50,6 +50,7 @@ const noFuel: VehicleRiskResponse = {
 const truck: Vehicle = {
   id: 'truck',
   type: 'truck',
+  typeName: 'Truck',
   name: 'truck',
   error: null,
   fuel: null,

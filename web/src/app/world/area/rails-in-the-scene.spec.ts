@@ -766,6 +766,7 @@ describe('the train risks of an area', () => {
         blocks: [],
         lengthMetres: 100,
         problem: null,
+        problemText: null,
       },
     ],
     unpredictableLegs: [],
