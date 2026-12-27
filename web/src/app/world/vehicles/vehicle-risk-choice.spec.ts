@@ -126,6 +126,28 @@ describe('the vehicle risk choice, one for the map and the 3D view (BR-A29)', ()
     });
   });
 
+  it("lights the chosen vehicle's route, until a risk of it is picked in the open Vehicles tab: then those of all the risk's vehicles", async () => {
+    const shared: VehicleRiskResponse = { ...noFuel, vehicles: ['truck', 'tractor'] };
+    const { risks, openTab } = await chosen('vehicles', undefined, [
+      { ...truck, risks: [shared] },
+      { ...truck, id: 'tractor', name: 'tractor', risks: [shared] },
+    ]);
+    const lit = () => risks.litRoutes().map(({ name, colour }) => [name, colour]);
+    expect(lit()).toEqual([]);
+
+    risks.choice.chosen.set('tractor');
+    expect(lit()).toEqual([['tractor', '#ffca28']]);
+
+    risks.choice.pickedRisk.set(risks.choice.details()!.risks[0].risk);
+    expect(lit()).toEqual([
+      ['truck', '#26c6da'],
+      ['tractor', '#ffca28'],
+    ]);
+
+    openTab.set('trains');
+    expect(lit()).toEqual([['tractor', '#ffca28']]);
+  });
+
   it('lights nothing while another tab is open, and draws the design risks only behind their tab', async () => {
     const { risks, openTab } = await chosen('path-design');
     risks.design.picked.set(deadEnd);

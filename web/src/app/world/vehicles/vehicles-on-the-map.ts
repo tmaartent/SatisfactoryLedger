@@ -7,7 +7,7 @@ import { PathLooks, pathLooks } from './path-looks';
 import { MapView } from '../map/map-view';
 import { layerToggle } from '../risks/layer-toggle';
 import { PathDesignChoice } from './path-design-choice';
-import { VehicleChoice, VehicleShapes, VehiclesTabKey } from './vehicle-choice';
+import { VehicleChoice, VehicleShapes } from './vehicle-choice';
 import { atAStationOrNot, VehicleMarkers } from './vehicle-markers';
 import { vehicleRiskChoice } from './vehicle-risk-choice';
 import { vehiclePathFacts } from './vehicle-path-facts';
@@ -48,16 +48,13 @@ export function vehiclesOnTheMap(
   const risks = vehicleRiskChoice({ snapshot, shapes, itemName, openTab });
   const { choice, design } = risks;
   const shown = layerToggle(risks.lit);
-  const riskOfTheVehicle = computed(() =>
-    risks.lit()?.tab === VehiclesTabKey ? choice.riskFacts() : null,
-  );
   const draw = () =>
     layer.draw(
       paths(),
       stations(),
       looks(),
       shown(),
-      { chosen: choice.route(), atRisk: riskOfTheVehicle()?.vehicles ?? [] },
+      { chosen: choice.route(), lit: risks.litRoutes() },
       stationFindings(),
     );
   const stationFindings = computed(

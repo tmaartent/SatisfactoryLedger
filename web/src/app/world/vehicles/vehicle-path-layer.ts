@@ -41,7 +41,7 @@ const OffRoute = { casing: 0.35, path: 0.4 };
 
 export interface RoutesOnTheMap {
   readonly chosen: VehicleRoute | null;
-  readonly atRisk: readonly VehicleRoute[];
+  readonly lit: readonly VehicleRoute[];
 }
 
 export interface ClickedPath {
@@ -93,7 +93,7 @@ export class VehiclePathLayer {
     stations: readonly MapTruckStation[],
     looks: PathLooks,
     shown: boolean,
-    { chosen, atRisk }: RoutesOnTheMap,
+    { chosen, lit }: RoutesOnTheMap,
     stationFindings: ReadonlyMap<string, TruckStationFinding>,
   ): void {
     if (!this.map) return;
@@ -114,13 +114,11 @@ export class VehiclePathLayer {
       for (const group of groups) group.remove();
       return;
     }
-    const routes = atRisk.length === 0 && chosen ? [chosen] : atRisk;
-    const routesAlong = (path: MapVehiclePath) =>
-      routes.filter((route) => route.paths.has(path.id));
-    for (const path of paths) this.drawRouteOutlines(path, routesAlong(path), atRisk.length > 1);
+    const routesAlong = (path: MapVehiclePath) => lit.filter((route) => route.paths.has(path.id));
+    for (const path of paths) this.drawRouteOutlines(path, routesAlong(path), lit.length > 1);
     for (const { id, curve } of paths) this.touchLines.draw(id, sampleCurve(curve, fromMetres));
     for (const path of paths)
-      this.drawPath(path, looks, routes.length === 0 || routesAlong(path).length > 0);
+      this.drawPath(path, looks, lit.length === 0 || routesAlong(path).length > 0);
     for (const station of stations)
       this.drawStation(station, looks, stationFindings.get(station.id));
     if (chosen) this.drawRouteStops(chosen, stations);
