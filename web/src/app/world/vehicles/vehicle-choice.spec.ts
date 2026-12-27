@@ -116,6 +116,7 @@ const riskOf = (kind: VehicleRiskKind, id: string): VehicleRiskResponse => ({
   from: null,
   stop: null,
   position: null,
+  routeStops: [],
   numbers: [],
   fluidStation: null,
   waits: [],
