@@ -1178,6 +1178,65 @@ describe('the world map of a snapshot', () => {
     });
   });
 
+  describe('a click while an area is being chosen', () => {
+    async function whileChoosingAnArea(tab?: string) {
+      const width = vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(800);
+      const height = vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(600);
+      onTestFinished(() => {
+        width.mockRestore();
+        height.mockRestore();
+      });
+      const rendered = await render('snapshot-1');
+      if (tab) await rendered.open(tab);
+      const { element, fixture } = rendered;
+      const chooseAnArea = async () => {
+        element.querySelector<HTMLButtonElement>('button.area-select')!.click();
+        await fixture.whenStable();
+      };
+      const popup = () => element.querySelector('.leaflet-popup-content');
+      return { ...rendered, chooseAnArea, popup };
+    }
+    const click = (target: Element, x = 0, y = 0) =>
+      target.dispatchEvent(
+        new MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y }),
+      );
+
+    it('opens no popup of a loose belt, which it opens once the choosing is over', async () => {
+      const { fixture, element, chooseAnArea, popup } = await whileChoosingAnArea();
+      const beltInTheMiddle = L.latLng(-200, 110);
+      fixture.componentInstance['map']!.setView(beltInTheMiddle, 0, { animate: false });
+      await leafletDrewItsCanvas();
+      const clickTheBelt = () =>
+        click(element.querySelector('.leaflet-overlay-pane canvas')!, 400, 300);
+      await chooseAnArea();
+
+      clickTheBelt();
+      expect(popup()).toBeNull();
+
+      await chooseAnArea();
+      clickTheBelt();
+      expect(popup()?.textContent).toContain('One end connected to nothing');
+    });
+
+    it("opens no popup of a pipe risk's mark", async () => {
+      const { element, chooseAnArea, popup } = await whileChoosingAnArea('Pipe design');
+      await chooseAnArea();
+
+      click(element.querySelector('.design-risk')!);
+
+      expect(popup()).toBeNull();
+    });
+
+    it('highlights no track', async () => {
+      const { element, chooseAnArea } = await whileChoosingAnArea();
+      await chooseAnArea();
+
+      click(element.querySelector('path.track')!);
+
+      expect(element.querySelectorAll('path.picked-track')).toHaveLength(0);
+    });
+  });
+
   it('opens the area dragged over with shift held in 3D', async () => {
     const { fixture, element } = await render('snapshot-1');
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);

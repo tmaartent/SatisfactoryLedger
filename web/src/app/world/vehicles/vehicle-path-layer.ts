@@ -50,12 +50,10 @@ export interface ClickedPath {
 }
 
 export class VehiclePathLayer {
-  private readonly touchLines = new TouchLines(TouchLook, (id, at) =>
-    this.click(() => {
-      this.pick(id);
-      this.pathClicked({ id, at });
-    }),
-  );
+  private readonly touchLines = new TouchLines(TouchLook, (id, at) => {
+    this.pick(id);
+    this.pathClicked({ id, at });
+  });
   private readonly paths = L.layerGroup();
   private readonly wayMarks = L.layerGroup();
   private readonly routeOutlines = L.layerGroup();
@@ -73,7 +71,6 @@ export class VehiclePathLayer {
   constructor(
     private readonly itemName: (item: string) => string,
     private readonly pathClicked: (clicked: ClickedPath | null) => void,
-    private readonly click: (choose: () => void) => void,
   ) {}
 
   attach(map: L.Map): HTMLElement {
@@ -154,7 +151,7 @@ export class VehiclePathLayer {
         title: place,
         alt: place,
       })
-        .on('click', () => this.click(() => choose(risk)))
+        .on('click', () => choose(risk))
         .addTo(this.risks);
     }
   }
@@ -233,7 +230,7 @@ export class VehiclePathLayer {
       .bindTooltip(tooltipOf(truckStationText(station, this.itemName, finding)), {
         className: TooltipClass,
       })
-      .on('click', () => this.click(() => this.pick(station.id)))
+      .on('click', () => this.pick(station.id))
       .addTo(this.stations);
     this.stationMarkers.set(station.id, marker);
   }

@@ -174,7 +174,6 @@ function onAMap(factories: readonly TracedFactory[] = []) {
   const found = signal<BuildableFacts['analysis']>(analysis);
   const highlight = signal<Highlight | null>(null);
   const platformsAreOnTheRailLayer = signal(false);
-  const choosingAnArea = signal(false);
   const explained: HeldBackMachine[] = [];
   const opened: string[] = [];
   const buildings = TestBed.runInInjectionContext(() =>
@@ -186,7 +185,6 @@ function onAMap(factories: readonly TracedFactory[] = []) {
       ),
       highlight,
       platformsAreOnTheRailLayer,
-      choosesAnArea: choosingAnArea,
       explainable: ({ limit }) => limit === 'starved',
       explain: (machine) => explained.push(machine),
       highlightFactory: (factoryId) =>
@@ -247,7 +245,6 @@ function onAMap(factories: readonly TracedFactory[] = []) {
     analysis: found,
     highlight,
     platformsAreOnTheRailLayer,
-    choosingAnArea,
     explained,
     opened,
     look,
@@ -534,19 +531,6 @@ describe('the buildings and belts on the map', () => {
       click('smelter');
 
       expect([opened, explained]).toEqual([['iron'], []]);
-    });
-
-    it('opens and explains nothing while an area is being chosen', () => {
-      const owned = onAMap([ironHub]);
-      owned.choosingAnArea.set(true);
-      owned.click('smelter');
-      expect(owned.opened).toEqual([]);
-
-      TestBed.resetTestingModule();
-      const ofNoFactory = onAMap();
-      ofNoFactory.choosingAnArea.set(true);
-      ofNoFactory.click('smelter');
-      expect(ofNoFactory.explained).toEqual([]);
     });
   });
 

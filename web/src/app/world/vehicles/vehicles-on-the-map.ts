@@ -35,17 +35,12 @@ export function vehiclesOnTheMap(
   stationsInTheModel: () => readonly TruckStationFinding[] | undefined,
   view: Pick<MapView, 'highlight'>,
   vehicleClicked: () => void,
-  choosesAnArea: () => boolean,
 ): VehiclesOnTheMap {
   const paths = computed(() => shapes()?.vehiclePaths ?? []);
   const stations = computed(() => shapes()?.truckStations ?? []);
   const looks = computed(() => pathLooks(paths(), stations()));
   const clickedPath = signal<ClickedPath | null>(null);
-  const drawing = new VehiclePathLayer(
-    itemName,
-    (clicked) => clickedPath.set(clicked),
-    (choose) => pathLayer.click(choose),
-  );
+  const drawing = new VehiclePathLayer(itemName, (clicked) => clickedPath.set(clicked));
   const risks = vehicleRiskChoice({ snapshot, shapes, itemName, openTab });
   const { choice, design } = risks;
   const shown = layerToggle(risks.lit);
@@ -93,7 +88,6 @@ export function vehiclesOnTheMap(
       view,
       litRisk: () => viewOf(drawing.highlight(paths(), risks.lit()?.place ?? null)),
     },
-    choosesAnArea,
   });
   const vehicleLayer = layerOnTheMap({
     add: (map) => popup.attach(map),
@@ -109,7 +103,6 @@ export function vehiclesOnTheMap(
           ? viewOf(drawing.routeBounds(untracked(paths), untracked(choice.route)))
           : null,
     },
-    choosesAnArea,
   });
 
   const holdsPaths = computed(() => paths().length > 0 || stations().length > 0);

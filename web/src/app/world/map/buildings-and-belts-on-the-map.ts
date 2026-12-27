@@ -55,7 +55,6 @@ export interface BuildingsAndBeltsView {
   readonly says: () => BuildableText;
   readonly highlight: () => Highlight | null;
   readonly platformsAreOnTheRailLayer: () => boolean;
-  readonly choosesAnArea: () => boolean;
   readonly explainable: (machine: Pick<HeldBackMachine, 'limit'>) => boolean;
   readonly explain: (machine: HeldBackMachine) => void;
   readonly highlightFactory: (factoryId: string) => void;
@@ -129,12 +128,10 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
     return highlight?.of === 'factory' && highlight.factoryId === factoryId;
   };
   const onClick = (shape: L.Path, act: () => void) =>
-    shape.on('click', (event: L.LeafletMouseEvent) =>
-      layer.click(() => {
-        L.DomEvent.stopPropagation(event);
-        act();
-      }),
-    );
+    shape.on('click', (event: L.LeafletMouseEvent) => {
+      L.DomEvent.stopPropagation(event);
+      act();
+    });
   const opensFactory = (shape: L.Path, id: string, owner: OutlinedFactory) => {
     onClick(shape, () => {
       if (!touchScreen() || (tapped() === id && factoryIsHighlighted(owner))) {
@@ -310,7 +307,7 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
   const layer = layerOnTheMap({
     add: (map) => {
       for (const group of Object.values(groups)) group.addTo(map);
-      map.on('click', () => layer.click(() => tapped.set(null)));
+      map.on('click', () => tapped.set(null));
     },
     draws: [
       redrawing(groups.conveyors, ({ conveyors }) => conveyors.forEach(drawConveyor)),
@@ -326,7 +323,6 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
         for (const place of highlightedPlaces()) L.circleMarker(place, Ring).addTo(groups.rings);
       },
     ],
-    choosesAnArea: view.choosesAnArea,
   });
 
   return {

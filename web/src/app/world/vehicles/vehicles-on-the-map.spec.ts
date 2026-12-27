@@ -204,7 +204,6 @@ function onAMap(
   TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
   const shapes = signal({ vehiclePaths: paths, truckStations: stations, ...savedPlaces });
   const openTab = signal('path-design');
-  const choosingAnArea = signal(false);
   const stationFindings = signal<TruckStationFinding[] | undefined>(undefined);
   const onTheMap = TestBed.runInInjectionContext(() =>
     vehiclesOnTheMap(
@@ -215,7 +214,6 @@ function onAMap(
       stationFindings,
       { highlight: highlighted },
       () => openTab.set('vehicles'),
-      choosingAnArea,
     ),
   );
   const map = mapOnPage();
@@ -232,7 +230,6 @@ function onAMap(
     drawn,
     shapes,
     openTab,
-    choosingAnArea,
     stationFindings,
     settled,
   };
@@ -594,15 +591,6 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
     expect(drawn('.truck-station.picked')).toHaveLength(0);
     expect(drawn('path.picked-vehicle-path')).toHaveLength(1);
   });
-
-  it('highlights no clicked truck station while an area is being chosen', () => {
-    const { drawn, choosingAnArea } = onAMap();
-    choosingAnArea.set(true);
-
-    click(drawn('.truck-station.fluid')[0]);
-
-    expect(drawn('.truck-station.picked')).toHaveLength(0);
-  });
 });
 
 const stood = (name: string, x: number, y = 0, yaw = 0): MapVehicle => ({
@@ -777,16 +765,6 @@ describe('vehiclesOnTheMap: selecting a vehicle on the map', () => {
     expect(onTheMap.choice.asksToShowTheRow()).toBe(true);
     expect(onTheMap.choice.chosen()).toBe('id of f1');
     expect(openTab()).toBe('vehicles');
-  });
-
-  it('does nothing for a clicked vehicle while an area is being chosen', async () => {
-    const { marker, onTheMap, openTab, choosingAnArea } = await aFleetOnTheMap();
-    choosingAnArea.set(true);
-
-    click(marker('f1'));
-
-    expect(onTheMap.choice.chosen()).toBeNull();
-    expect(openTab()).toBe('path-design');
   });
 
   it('keeps a vehicle selected that is clicked twice', async () => {
@@ -1134,29 +1112,6 @@ describe('vehiclesOnTheMap: the vehicles of a clicked path', () => {
     expect(onTheMap.choice.asksToShowTheRow()).toBe(true);
     expect(openTab()).toBe('vehicles');
     expect(popup()).toBeNull();
-  });
-
-  it('opens for no path while an area is being chosen, nor outlines it', async () => {
-    const { clickPath, choosingAnArea, drawn, popup, settled } = clickingPaths();
-    await settled();
-    choosingAnArea.set(true);
-
-    clickPath('.connected');
-
-    expect(popup()).toBeNull();
-    expect(drawn('path.picked-vehicle-path')).toHaveLength(0);
-  });
-
-  it('selects no vehicle by its name while an area is being chosen', async () => {
-    const { onTheMap, openTab, choosingAnArea, names } = await clickedPath('.connected');
-    choosingAnArea.set(true);
-
-    names()[0].click();
-    TestBed.tick();
-
-    expect(onTheMap.choice.chosen()).toBeNull();
-    expect(openTab()).toBe('path-design');
-    expect(names()).toHaveLength(2);
   });
 
   it('goes to the path clicked next', async () => {
@@ -2016,16 +1971,6 @@ describe('vehiclesOnTheMap: the vehicle path design risks (BR-A29)', () => {
       summary: 'Paths end here.',
       place: 'Path node at 50, 0: paths only arrive',
     });
-  });
-
-  it('chooses no risk whose mark is clicked while an area is being chosen', async () => {
-    const { onTheMap, element, choosingAnArea } = await withRisks();
-    choosingAnArea.set(true);
-
-    click(element.querySelectorAll('.design-risk')[1]);
-    TestBed.tick();
-
-    expect(onTheMap.design.picked()).toBeNull();
   });
 
   it('unlights a risk on an unused network when those are hidden again', async () => {

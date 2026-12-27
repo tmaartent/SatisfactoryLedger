@@ -33,7 +33,7 @@ import { GameIcon } from '../../shared/game-icon';
 import { buildingsAndBeltsOnTheMap, Highlight } from './buildings-and-belts-on-the-map';
 import { seenPart } from '../seen-part';
 import { holdToExtent } from './hold-to-extent';
-import { layerOnTheMap } from './layer-on-the-map';
+import { ignoreClicksOn, layerOnTheMap } from './layer-on-the-map';
 import { mapView, ViewAsked } from './map-view';
 import { MapArt } from './map-art';
 import { removeMapWorkingAroundLeafletZoomTimer } from './leaflet-zoom-timer-workaround';
@@ -186,14 +186,12 @@ export class MapPage {
     () => loaded(this.analysis)?.truckStations,
     this.view,
     () => this.sidebar.show(VehiclesTabKey),
-    () => this.choosesAnArea(),
   );
   protected readonly drones = dronesOnTheMap(
     () => this.snapshotParams(),
     () => this.openTab(),
     this.view,
     () => this.sidebar.show(DronesTabKey),
-    () => this.choosesAnArea(),
   );
   protected readonly trackKeyColours = trackKeyColours;
   protected readonly markerColours = markerColours;
@@ -224,7 +222,6 @@ export class MapPage {
     weight: 2,
     fillOpacity: 0.1,
   });
-  private readonly choosesAnArea = () => !!this.drawing() || this.selection.selecting();
 
   private readonly says = computed(() =>
     buildableText(
@@ -256,7 +253,6 @@ export class MapPage {
     says: this.says,
     highlight: this.highlight,
     platformsAreOnTheRailLayer: () => this.rails.showsPlatforms(),
-    choosesAnArea: this.choosesAnArea,
     explainable: (machine) => this.explainer.explainable(machine),
     explain: (machine) => this.explainer.explain(machine, this.id()!),
     highlightFactory: (factoryId) => {
@@ -336,7 +332,6 @@ export class MapPage {
       (map) => this.holdToMapArt(map),
       () => this.markLinkedBuildable(),
     ],
-    choosesAnArea: () => this.choosesAnArea(),
   });
 
   constructor() {
@@ -359,12 +354,11 @@ export class MapPage {
     });
     this.map = map;
     map.on('resize', () => this.holdToMapArt(map));
-    map.on('click', () =>
-      this.ownLayer.click(() => {
-        this.factoryId.set(null);
-        this.shownStatus.set(null);
-      }),
-    );
+    ignoreClicksOn(map, () => !!this.drawing() || this.selection.selecting());
+    map.on('click', () => {
+      this.factoryId.set(null);
+      this.shownStatus.set(null);
+    });
     const sizeNodes = (zoom = map.getZoom()) =>
       this.container().nativeElement.style.setProperty('--node-size', `${nodeMarkerSize(zoom)}px`);
     map.on('zoomanim', (event: L.ZoomAnimEvent) => sizeNodes(event.zoom));

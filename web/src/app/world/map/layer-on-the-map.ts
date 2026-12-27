@@ -11,7 +11,6 @@ export interface DrawnOnTheMap {
     readonly litRisk?: () => ViewAsked | null;
     readonly chosen?: () => ViewAsked | null;
   };
-  readonly choosesAnArea?: () => boolean;
 }
 
 export interface LayerOnTheMap {
@@ -19,12 +18,24 @@ export interface LayerOnTheMap {
   click(choose: () => void): void;
 }
 
-export function layerOnTheMap({
-  add,
-  draws,
-  moves,
-  choosesAnArea = () => false,
-}: DrawnOnTheMap): LayerOnTheMap {
+const WorksWhileClicksAreIgnored = '.leaflet-control-container, .leaflet-popup-close-button';
+
+export function ignoreClicksOn(map: L.Map, choosesAnArea: () => boolean): void {
+  const beforeAnyLayerHearsIt = { capture: true };
+  map.getContainer().addEventListener(
+    'click',
+    (event) => {
+      const { target } = event;
+      if (!choosesAnArea()) return;
+      if (target instanceof Element && target.closest(WorksWhileClicksAreIgnored)) return;
+      event.stopPropagation();
+      event.preventDefault();
+    },
+    beforeAnyLayerHearsIt,
+  );
+}
+
+export function layerOnTheMap({ add, draws, moves }: DrawnOnTheMap): LayerOnTheMap {
   const map = signal<L.Map | undefined>(undefined);
   const clicks = signal(0);
   for (const draw of draws)
@@ -53,7 +64,6 @@ export function layerOnTheMap({
       map.set(attached);
     },
     click: (choose) => {
-      if (choosesAnArea()) return;
       choose();
       clicks.update((count) => count + 1);
     },

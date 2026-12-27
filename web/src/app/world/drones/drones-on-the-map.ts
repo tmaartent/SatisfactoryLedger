@@ -34,7 +34,6 @@ export function dronesOnTheMap(
   openTab: () => string | undefined,
   view: Pick<MapView, 'highlight'>,
   droneClicked: () => void,
-  choosesAnArea: () => boolean,
 ): DronesOnTheMap {
   const api = inject(Api);
   const answer = resource({
@@ -88,7 +87,6 @@ export function dronesOnTheMap(
       litRisk: () => viewOf(lit()?.place),
       chosen: () => viewOf(placeOfTheChosenOne()),
     },
-    choosesAnArea,
   });
 
   return {
