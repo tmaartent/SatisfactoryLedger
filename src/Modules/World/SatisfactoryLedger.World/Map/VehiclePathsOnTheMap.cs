@@ -1,26 +1,26 @@
 using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.Domain.VehiclePaths;
+using SatisfactoryLedger.World.Results;
 
 using Wire = SatisfactoryLedger.World.Contracts.VehiclePaths;
 
-namespace SatisfactoryLedger.World.Results;
+namespace SatisfactoryLedger.World.Map;
 
-public sealed record VehiclePathShapes(
-    IReadOnlyList<VehiclePathShape> Paths,
-    IReadOnlyList<TruckStationShape> TruckStations,
-    IReadOnlyList<VehicleShape> Vehicles,
-    bool HoldsSavedPlaces)
+internal static class VehiclePathsOnTheMap
 {
     private const int DecimalsOfACentimetre = 2;
 
     private const int DecimalsOfARate = 4;
 
-    public static VehiclePathShapes Of(Wire.VehiclePathLayoutDocument? document, IReadOnlyDictionary<BuildableId, StationInTheFlow> inTheFlow) =>
-        document is null
-            ? new VehiclePathShapes([], [], [], false)
-            : Of(DocumentToVehiclePathLayout.LayoutOf(document), inTheFlow, document.HoldsSavedPlaces ?? false);
+    extension(MapVehiclePaths)
+    {
+        public static MapVehiclePaths From(Wire.VehiclePathLayoutDocument? document, IReadOnlyDictionary<BuildableId, StationInTheFlow> inTheFlow) =>
+            document is null
+                ? new MapVehiclePaths([], [], [], false)
+                : From(DocumentToVehiclePathLayout.LayoutOf(document), inTheFlow, document.HoldsSavedPlaces ?? false);
+    }
 
-    private static VehiclePathShapes Of(VehiclePathLayout layout, IReadOnlyDictionary<BuildableId, StationInTheFlow> inTheFlow, bool holdsSavedPlaces)
+    private static MapVehiclePaths From(VehiclePathLayout layout, IReadOnlyDictionary<BuildableId, StationInTheFlow> inTheFlow, bool holdsSavedPlaces)
     {
         List<(VehiclePathNetwork Network, int Number, bool Unused)> networks =
             [.. layout.Networks.Select((network, number) => (network, number, layout.IsUnused(network)))];
@@ -30,33 +30,33 @@ public sealed record VehiclePathShapes(
             .ToDictionary(entry => entry.Id, entry => entry.Network);
         IReadOnlyDictionary<BuildableId, TruckStationRefuelling> refuelling = Refuelling.OfTruckStations(layout.Stations, layout.Vehicles);
         var cargo = new StationCargo(layout, inTheFlow);
-        return new VehiclePathShapes(
+        return new MapVehiclePaths(
         [
-            .. layout.Paths.Select(path => new VehiclePathShape(
+            .. layout.Paths.Select(path => new MapVehiclePath(
                 path.Id.Id,
                 path.Type.As<Wire.VehiclePathType>(),
                 networkOf[path.Id].Number,
                 networkOf[path.Id].Unused,
                 path.Legacy,
                 layout.ConditionOf(path).As<Wire.VehiclePathCondition>(),
-                [.. path.Verdicts.Select(verdict => new Wire.PathVerdictDocument(verdict.For.As<Wire.VehicleType>(), verdict.Verdict, Math.Round(verdict.VirtualLengthMetres, DecimalsOfACentimetre)))],
-                [.. path.Curve.Select(RailShapes.Answered)])),
+                [.. path.Verdicts.Select(verdict => new PathVerdictResponse(verdict.For.As<Wire.VehicleType>(), verdict.Verdict, Math.Round(verdict.VirtualLengthMetres, DecimalsOfACentimetre)))],
+                [.. path.Curve.Select(MapPositions.Of)])),
         ],
         [
             .. layout.Stations.Select(station => StationOf(
                 station, networkOf[station.Id], refuelling[station.Id], cargo.Of(station), inTheFlow.GetValueOrDefault(station.Id), layout.Vehicles)),
         ],
         [
-            .. layout.Vehicles.Where(vehicle => vehicle.SavedPlace is not null).Select(vehicle => new VehicleShape(
+            .. layout.Vehicles.Where(vehicle => vehicle.SavedPlace is not null).Select(vehicle => new MapVehicle(
                 vehicle.Id.Id,
                 vehicle.Type.As<Wire.VehicleType>(),
-                RailShapes.Answered(vehicle.SavedPlace!.Place),
+                MapPositions.Of(vehicle.SavedPlace!.Place),
                 vehicle.SavedPlace.Yaw)),
         ],
         holdsSavedPlaces);
     }
 
-    private static TruckStationShape StationOf(
+    private static MapTruckStation StationOf(
         TruckStation station,
         (int Number, bool Unused) network,
         TruckStationRefuelling refuelling,
@@ -65,7 +65,7 @@ public sealed record VehiclePathShapes(
         IReadOnlyCollection<Vehicle> vehicles) => new(
             station.Id.Id,
             station.Name,
-            RailShapes.Answered(station.Place),
+            MapPositions.Of(station.Place),
             station.Unloads,
             station.Fluid,
             network.Number,

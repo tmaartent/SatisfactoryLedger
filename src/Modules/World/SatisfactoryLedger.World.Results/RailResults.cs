@@ -56,7 +56,7 @@ public static class RailResults
                         .Select(track => (track.Id.Id, Block: layout.BlockOf(track)))
                         .Select(track => new TrackResult(track.Id, numberOf[track.Block], colourOf[track.Block], track.Block.IsPathBlock)),
                 ],
-                [.. layout.Switches.Select(junction => new SwitchResult(RailShapes.Answered(layout.PlaceOf(junction.End).At), junction.Branches.Count))],
+                [.. layout.Switches.Select(junction => new SwitchResult(RoundedPoint.Of(layout.PlaceOf(junction.End).At), junction.Branches.Count))],
                 [
                     .. layout.Trains
                         .Select(train => (Train: train, Route: layout.RouteOf(train)))
@@ -138,5 +138,5 @@ public static class RailResults
 
     private static StopResult StopAt(TrainStation station) => new(station.Id.Id, station.Name);
 
-    private static PointResult? PositionOf(PointInMetres? place) => place is { } at ? RailShapes.Answered(at) : null;
+    private static PointResult? PositionOf(PointInMetres? place) => place is { } at ? RoundedPoint.Of(at) : null;
 }
