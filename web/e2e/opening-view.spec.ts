@@ -3,7 +3,7 @@ import { Page } from '@playwright/test';
 import { factory, pipes, rails, snapshot, trucks } from './api';
 import recorded from './fixtures/api.json' with { type: 'json' };
 import { mapStoppedMoving } from './map';
-import { evidence, expect, phone, test, touch, whole } from './test';
+import { evidence, expect, phone, tabLiesOverPage, test, touch, whole } from './test';
 
 interface Point {
   x: number;
@@ -190,6 +190,85 @@ test('the map opens fitted to everything the snapshot places, also with only rai
   expect(pixelsPerMetre).toBeCloseTo(WholeWorldPixelsPerMetre, 2);
   expect(Math.abs(middle.x) * pixelsPerMetre).toBeLessThan(PixelsOffByRounding);
   expect(Math.abs(middle.y) * pixelsPerMetre).toBeLessThan(PixelsOffByRounding);
+});
+
+test('a second visit to the map reaches a building beyond the map picture too', async ({
+  page,
+}) => {
+  const world = answerOf<RecordedWorld>(snapshot, 'map');
+  const eastEndOfThePicture = 200_000;
+  const farBeyond = {
+    ...world.logistics[0],
+    id: 'far-beyond-the-picture',
+    position: { ...world.logistics[0].position, x: 800_000 },
+  };
+  await page.route('**/api/v1/catalog/map-art', (route) =>
+    route.fulfill({ json: { ...wholeMapPicture, x1: eastEndOfThePicture } }),
+  );
+  await page.route(`**/api/v1/world/snapshots/${snapshot}/map`, (route) =>
+    route.fulfill({ json: { ...world, logistics: [...world.logistics, farBeyond] } }),
+  );
+  await page.goto(mapOf(snapshot));
+  await whole(page);
+  await mapStoppedMoving(page);
+  await page.getByRole('link', { name: 'Catalog' }).click();
+  await expect(page.locator('.leaflet-container')).toHaveCount(0);
+  await page.goBack();
+  await whole(page);
+  await mapStoppedMoving(page);
+
+  const map = (await page.locator('.leaflet-container').boundingBox())!;
+  const [near, far, y] = [
+    map.x + map.width * 0.2,
+    map.x + map.width * 0.7,
+    map.y + map.height * 0.4,
+  ];
+  await expect(async () => {
+    await page.mouse.move(far, y);
+    await page.mouse.down();
+    await page.mouse.move(near, y, { steps: 5 });
+    await page.mouse.up();
+    await mapStoppedMoving(page);
+    const { x } = await placeUnder(page, far, y);
+    expect(x).toBeGreaterThan(eastEndOfThePicture / 100 + 100);
+  }).toPass({ timeout: 15_000 });
+});
+
+const FaintestDrawn = 30;
+
+const purplePixels = (page: Page) =>
+  page
+    .locator('.leaflet-overlay-pane canvas')
+    .first()
+    .evaluate((canvas: HTMLCanvasElement, faintest) => {
+      const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height);
+      let purple = 0;
+      for (let at = 0; at < data.length; at += 4)
+        if (data[at + 3] >= faintest && data[at] > data[at + 1] + 50 && data[at + 2] > data[at])
+          purple++;
+      return purple;
+    }, FaintestDrawn);
+
+test('logistics are never drawn in the purple of consumers while the starved machines are highlighted', async ({
+  page,
+}) => {
+  const world = answerOf<RecordedWorld>(snapshot, 'map');
+  await page.route(`**/api/v1/world/snapshots/${snapshot}/map`, (route) =>
+    route.fulfill({ json: { ...world, consumers: [] } }),
+  );
+  await page.goto(mapOf(snapshot));
+  await whole(page);
+  await mapStoppedMoving(page);
+  const starved = page.locator('.info mat-card', { hasText: 'starved' }).first();
+  const info = page.locator('app-sidebar nav.rail button[aria-label="Info"]');
+  if ((await info.getAttribute('aria-pressed')) !== 'true') await info.click();
+  await starved.click();
+  await expect(starved).toHaveAttribute('aria-pressed', 'true');
+  if (tabLiesOverPage(page)) await info.click();
+  await mapStoppedMoving(page);
+
+  expect(await purplePixels(page)).toBe(0);
+  await evidence(page, 'logistics-while-starved-highlighted', page.locator('.map'));
 });
 
 const wholeMapPicture = {
