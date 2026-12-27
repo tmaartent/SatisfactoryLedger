@@ -65,11 +65,11 @@ export function vehicleDetails(of: VehicleDetailsOf): VehicleDetails {
         ? 'not known: no truck station on its route has timed two of its docks'
         : `${vehicle.roundTripSeconds.toFixed(1)} s`,
     fuel: vehicle.fuel ? itemName(vehicle.fuel) : 'none',
-    refuelsAt: vehicle.refuelsAt.map((id) => {
-      const station = byId.get(id);
+    refuelsAt: vehicle.refuelsAt.map((stop) => {
+      const station = stop.station === null ? undefined : byId.get(stop.station);
       return station?.refuelling === 'known'
-        ? `${stationName(id)}, which hands out ${fuelHandedOut(station, itemName)}`
-        : stationName(id);
+        ? `${stationName(stop.station)}, which hands out ${fuelHandedOut(station, itemName)}`
+        : stationName(stop.station);
     }),
   };
 }

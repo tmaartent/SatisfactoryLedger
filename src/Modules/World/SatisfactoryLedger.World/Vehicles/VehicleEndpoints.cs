@@ -32,7 +32,7 @@ internal static class VehicleEndpoints
                 + "Each vehicle lists its vehicle risks with their count: not enough stations, a station it can't reach (with the stop it comes from), "
                 + "no fuel on the route (none of its stops can refuel it), "
                 + "a truck station of the other form, solid or fluid, a wait cycle at intersections (with each stop where a vehicle stands in an intersection and the vehicles that wait there), "
-                + "a fuel stop that can't keep up (its fuel, what its vehicles need a minute, what its belts could bring a minute and each vehicle's share), "
+                + "a fuel stop that can't keep up (its fuel and each vehicle's share, and as its numbers what its vehicles need a minute and what its belts could bring), "
                 + "and a truck station on a through path (with the vehicles docking there and those held up). A risk of several vehicles is listed on each of them. "
                 + "Each kind comes once, in the order of the risks, with a title, a one-line summary, its source, its order, how many there are, "
                 + "and why it wasn't checked, or not fully: a snapshot without the paths' blocks or the fuel at a stop, a legacy path on a route, "

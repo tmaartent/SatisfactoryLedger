@@ -13,6 +13,8 @@ public static class VehiclePathResults
 {
     private const int DecimalsOfAMillimetre = 3;
 
+    private const int DecimalsOfAFuelRate = 4;
+
     extension(Wire.VehiclePathsResult)
     {
         public static Wire.VehiclePathsResult Compute(Wire.VehiclePathsDocument document)
@@ -82,7 +84,7 @@ public static class VehiclePathResults
     }
 
     private static Wire.FuelNeedResult NeedOf(FuelNeed.Known need) => new(
-        new Wire.VehicleStopResult(need.Station.DockingNode.Id, need.Station.Id.Id, need.Station.Name),
+        StopAt(need.Station),
         RailShapes.Answered(need.Station.Place),
         need.Fuel.Id,
         need.PerMinute.ToExactString(),
@@ -96,12 +98,18 @@ public static class VehiclePathResults
         need.Stop,
         RouteStops: [],
         need.Position,
-        Numbers: [],
+        Numbers:
+        [
+            FuelPerMinute("needed", Rate.FromExactString(need.PerMinute).ToDouble()),
+            FuelPerMinute("the belts could bring", couldBring),
+        ],
         FluidStation: null,
         Waits: [],
         Docking: [],
         HeldUp: [],
-        new Wire.FuelStopResult(need, couldBring));
+        FuelStop: need);
+
+    private static DesignRiskNumberDocument FuelPerMinute(string name, double items) => new(name, Math.Round(items, DecimalsOfAFuelRate), "items/min");
 
     private static RiskReportResult<Wire.VehiclePathDesignRiskKind, Wire.VehiclePathDesignRiskOrder, Wire.VehiclePathDesignRiskResult> ReportDocumentOf(
         RiskReport<VehiclePathDesignRiskKind, VehiclePathDesignRisk> report) =>
@@ -133,11 +141,10 @@ public static class VehiclePathResults
         [.. risk.Docking.Select(vehicle => vehicle.Id)],
         [.. risk.HeldUp.Select(vehicle => vehicle.Id)]);
 
-    private static Wire.VehicleStopResult StopOf(VehiclePathLayout layout, BuildableId stop)
-    {
-        TruckStation? station = layout.StationAt(stop);
-        return new(stop.Id, station?.Id.Id, station?.Name);
-    }
+    private static Wire.VehicleStopResult StopOf(VehiclePathLayout layout, BuildableId stop) =>
+        layout.StationAt(stop) is { } station ? StopAt(station) : new Wire.VehicleStopResult(stop.Id, null, null);
+
+    private static Wire.VehicleStopResult StopAt(TruckStation station) => new(station.DockingNode.Id, station.Id.Id, station.Name);
 
     private static Wire.VehicleResult ResultOf(VehiclePathLayout layout, Vehicle vehicle)
     {
@@ -159,7 +166,7 @@ public static class VehiclePathResults
             ],
             route.LengthMetres is { } length ? Math.Round(length, DecimalsOfAMillimetre) : null,
             layout.RoundTripSecondsOf(vehicle),
-            [.. layout.Stations.Where(station => Refuelling.RefuelsAt(vehicle, station)).Select(station => station.Id.Id)],
+            [.. layout.Stations.Where(station => Refuelling.RefuelsAt(vehicle, station)).Select(StopAt)],
             RiskIndexes: []);
     }
 }

@@ -152,6 +152,11 @@
       },
       "flatDistanceMetres": 1000,
       "canRefuel": true,
+      "basedIndexes": [
+        0
+      ],
+      "flyingInIndexes": [],
+      "queueingIndexes": [],
       "riskIndexes": []
     },
     {
@@ -165,6 +170,18 @@
         }
       },
       "canRefuel": false,
+      "basedIndexes": [
+        1
+      ],
+      "flyingInIndexes": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "queueingIndexes": [
+        0
+      ],
       "riskIndexes": [
         0,
         1
@@ -191,6 +208,9 @@
       },
       "flatDistanceMetres": 1000,
       "canRefuel": false,
+      "basedIndexes": [],
+      "flyingInIndexes": [],
+      "queueingIndexes": [],
       "riskIndexes": [
         2
       ]
@@ -216,6 +236,11 @@
       },
       "flatDistanceMetres": 1000,
       "canRefuel": true,
+      "basedIndexes": [
+        2
+      ],
+      "flyingInIndexes": [],
+      "queueingIndexes": [],
       "riskIndexes": []
     },
     {
@@ -239,6 +264,11 @@
       },
       "flatDistanceMetres": 1000,
       "canRefuel": true,
+      "basedIndexes": [
+        3
+      ],
+      "flyingInIndexes": [],
+      "queueingIndexes": [],
       "riskIndexes": []
     },
     {
@@ -262,6 +292,11 @@
       },
       "flatDistanceMetres": 1000,
       "canRefuel": false,
+      "basedIndexes": [
+        4
+      ],
+      "flyingInIndexes": [],
+      "queueingIndexes": [],
       "riskIndexes": []
     }
   ],

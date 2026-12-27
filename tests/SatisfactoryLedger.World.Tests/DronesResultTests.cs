@@ -98,6 +98,21 @@ public class DronesResultTests
     }
 
     [Fact]
+    public void A_port_points_at_the_drones_based_there_those_flying_in_and_those_queueing_there()
+    {
+        DronesResult result = Compute(HandBuilt);
+        string[] Named(IReadOnlyList<int> drones) => [.. drones.Select(drone => result.Drones[drone].Id)];
+
+        PortRisksResult iron = Assert.Single(result.Ports, entry => entry.Port.Id == "iron");
+        PortRisksResult copper = Assert.Single(result.Ports, entry => entry.Port.Id == "copper");
+
+        Assert.Equal(["iron's drone"], Named(iron.BasedIndexes));
+        Assert.Equal(["copper's drone", "steel's drone", "zinc's drone", "nameless's drone"], Named(iron.FlyingInIndexes));
+        Assert.Equal(["copper's drone"], Named(iron.QueueingIndexes));
+        Assert.Equal((1, 0, 0), (copper.BasedIndexes.Count, copper.FlyingInIndexes.Count, copper.QueueingIndexes.Count));
+    }
+
+    [Fact]
     public void A_port_says_whether_a_drone_can_refuel_there()
     {
         Assert.Equal(["copper", "steel", "zinc"], Compute(HandBuilt).Ports.Where(entry => entry.CanRefuel).Select(entry => entry.Port.Id));
