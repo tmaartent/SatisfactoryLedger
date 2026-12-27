@@ -93,16 +93,13 @@ describe('the pipe risks in the 3D view of an area', () => {
   it('lists the risks standing in the area, the unconnected ones only once shown', async () => {
     const { risks, settled } = await settledInTheScene();
 
-    expect(risks.choice.listing().listed.map((listed) => listed.piece)).toEqual([
-      'pump-1',
-      'pump-3',
-    ]);
+    expect(risks.choice.shown().map((listed) => listed.piece)).toEqual(['pump-1', 'pump-3']);
     expect(risks.count()).toBe(2);
 
     risks.choice.showUnused.set(true);
     await settled();
 
-    expect(risks.choice.listing().listed.map((listed) => listed.piece)).toEqual([
+    expect(risks.choice.shown().map((listed) => listed.piece)).toEqual([
       'pump-1',
       'pump-2',
       'pump-3',
@@ -137,7 +134,7 @@ describe('the pipe risks in the 3D view of an area', () => {
 
   it('frames the picked risk around its place, only while it is lit', async () => {
     const { risks, openTab, framed, settled } = await settledInTheScene();
-    risks.choice.picked.set(risks.choice.listing().listed[1]);
+    risks.choice.picked.set(risks.choice.shown()[1]);
     await settled();
     expect(framed).toEqual([]);
 

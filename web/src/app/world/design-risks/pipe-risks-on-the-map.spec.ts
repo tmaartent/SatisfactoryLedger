@@ -171,7 +171,7 @@ describe('the pipe risks on the map (BR-A24)', () => {
     await vi.advanceTimersByTimeAsync(2000);
     await settled();
 
-    expect(onTheMap.choice.listing().listed).toHaveLength(3);
+    expect(onTheMap.choice.shown()).toHaveLength(3);
     expect(worldMapLoader).toHaveBeenCalledTimes(2);
   });
 

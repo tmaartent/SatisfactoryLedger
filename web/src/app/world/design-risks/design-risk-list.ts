@@ -1,11 +1,8 @@
 import { DesignRiskKind } from '../../api/models/design-risk-kind';
 import { DesignRiskMachine } from '../../api/models/design-risk-machine';
-import { DesignRiskOrder } from '../../api/models/design-risk-order';
 import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { SecondaryOutputPlacement } from '../../api/models/secondary-output-placement';
 import { escapeHtml } from '../map/map-model';
-import { DesignRisk } from '../risks/design-listing';
-import { RiskKind } from '../risks/risk-kind';
 import { numberText } from '../risk-number';
 
 const MostMachinesNamed = 3;
@@ -33,38 +30,6 @@ export const pipeDesignLooks: Record<DesignRiskKind, PipeDesignLook> = {
   pumpThatLiftsNothing: { colour: '#90a4ae', offset: [-15, 20] },
   pumpOnAGasLine: { colour: '#b0bec5', offset: [-5, 20] },
 };
-
-export type PipeRisk = DesignRiskResponse & DesignRisk;
-
-export type PipeRiskKind = RiskKind<DesignRiskKind, DesignRiskOrder>;
-
-export function pipeRisksOf(risks: readonly DesignRiskResponse[]): PipeRisk[] {
-  return risks.map((risk) => ({ ...risk, sitsAt: risk.piece }));
-}
-
-export interface PipeDesignGroup {
-  kind: PipeRiskKind;
-  parts: PipeRisk[];
-}
-
-export interface DesignRiskListing {
-  listed: PipeRisk[];
-  unconnected: number;
-}
-
-export function designRiskListing(
-  risks: readonly PipeRisk[],
-  showUnconnected: boolean,
-): DesignRiskListing {
-  return {
-    listed: risks.filter((risk) => showUnconnected || !risk.unused),
-    unconnected: risks.filter((risk) => risk.unused).length,
-  };
-}
-
-export function kindGroups(kinds: PipeRiskKind[], listed: PipeRisk[]): PipeDesignGroup[] {
-  return kinds.map((kind) => ({ kind, parts: listed.filter((part) => part.kind === kind.kind) }));
-}
 
 export function machineSummary(
   machines: DesignRiskMachine[],

@@ -47,14 +47,14 @@ const colourLeftOf = (page: Page, x: number, y: number) =>
       [x - HalfTheBeltClearOfTheMachine, y],
     );
 
-const tab = (page: Page) => page.locator('app-pipe-design-tab');
+const tab = (page: Page) => page.locator('app-pipe-risks-tab');
 
 const kind = (page: Page, title: string) =>
   tab(page)
     .locator('details')
     .filter({ has: page.locator('summary strong', { hasText: title }) });
 
-const found = (page: Page) => tab(page).locator('.design-risks details:not(.quiet)');
+const found = (page: Page) => tab(page).locator('details:not(.quiet)');
 
 async function open(page: Page, label: string): Promise<void> {
   const button = page.locator(`app-sidebar nav.rail button[aria-label="${label}"]`);
@@ -220,7 +220,7 @@ test.describe('the Pipe design tab in the 3D view (BR-A24, BR-A25)', () => {
     await expect(feedPipe.locator('.dot')).toHaveCSS('background-color', 'rgb(124, 179, 66)');
     await expect(kind(page, 'A pump without power')).toHaveClass(/quiet/);
     await expect(kind(page, 'A pump without power').locator('summary')).toContainText('· 0');
-    await expect(tab(page).locator('.unconnected')).toHaveCount(0);
+    await expect(tab(page).locator('.unused')).toHaveCount(0);
     if (viewUncovered(page)) await expect.poll(() => lit(page)).toBeGreaterThan(before + 50);
     if (phone(page)) await noSidewaysScroll(page);
 
@@ -245,6 +245,8 @@ test.describe('the Pipe design tab in the 3D view (BR-A24, BR-A25)', () => {
       await expect.poll(() => litFocused(page)).toBeGreaterThan(3 * litFromAfar);
     const chosenRisk = tab(page).getByRole('region', { name: 'Chosen pipe design risk' });
     await expect(chosenRisk.getByRole('heading')).toHaveText('A feed pipe below the input');
+    await expect(chosenRisk).toContainText('Works badly');
+    await expect(chosenRisk).toContainText('runs more than 1 m below their inputs');
     await expect(chosenRisk).toContainText('Clean Pipeline Mk.2');
     await expect(chosenRisk).toContainText('dips below the input: 2 m');
     await expect(chosenRisk.getByRole('link', { name: 'See in 3D' })).toHaveCount(0);
@@ -280,7 +282,7 @@ test.describe('the Pipe design tab in the 3D view (BR-A24, BR-A25)', () => {
     await open(page, 'Pipe design');
     const gasLine = kind(page, 'A fluid buffer on a gas line');
 
-    await expect(tab(page)).toContainText('No design risks stand here.');
+    await expect(tab(page)).toContainText('No pipe design risks stand here.');
     await expect(found(page)).toHaveCount(0);
     await expect(kind(page, 'A feed pipe below the input').locator('summary')).toContainText('· 0');
     await expect(gasLine.locator('summary')).toContainText('· not checked');
@@ -363,11 +365,11 @@ test.describe('the Pipe design tab in the 3D view (BR-A24, BR-A25)', () => {
     await expect(failedTile).not.toHaveAttribute('role', 'button');
     await open(page, 'Pipe design');
     await expect(page.locator('app-sidebar')).toContainText(
-      "The design risks couldn't be worked out: A pipe ran uphill forever",
+      "The pipe design risks couldn't be worked out: A pipe ran uphill forever",
     );
   });
 
-  test('lists a needless kind in the one list, last among the kinds found, lights it up in its calmer colour, frames its part on a click without leaving the tab (BR-A25)', async ({
+  test('lists a needless kind under the last heading, lights it up in its calmer colour, frames its part on a click without leaving the tab (BR-A25)', async ({
     page,
   }) => {
     const insideTheArea = { x: 2439.6549, y: -1941.5029, z: 19.1073 };
@@ -382,7 +384,12 @@ test.describe('the Pipe design tab in the 3D view (BR-A24, BR-A25)', () => {
     await open(page, 'Pipe design');
     const pump = kind(page, 'A pump that lifts nothing');
 
-    await expect(tab(page).getByRole('heading', { name: 'Needless parts' })).toHaveCount(0);
+    await expect(tab(page).getByRole('heading')).toHaveText([
+      'Stops the flow',
+      'Can stop a machine later',
+      'Works badly',
+      'Needless',
+    ]);
     await expect(found(page)).toHaveCount(2);
     await expect(found(page).last().locator('summary strong')).toHaveText(
       'A pump that lifts nothing',
