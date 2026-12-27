@@ -56,8 +56,16 @@ internal static partial class IronWorld
             [
                 Train(
                     "t-1", "Kept Off", [CoalMine, SteelWorks],
-                    [Leg(CoalMine, SteelWorks, 812.5), Leg(SteelWorks, CoalMine, 790, problem: "stationUnreachableWithSignals")], [], []),
-                Train("t-2", "Pushed", [CoalMine, SteelWorks], [], [UnpredictableLeg(CoalMine, SteelWorks, "invalidLocomotivePlacement")], []),
+                    [
+                        Leg(CoalMine, SteelWorks, 812.5),
+                        Leg(
+                            SteelWorks, CoalMine, 790, "stationUnreachableWithSignals",
+                            "station unreachable with signals: there is a way, but the signals don't let the train take it"),
+                    ],
+                    [], []),
+                Train(
+                    "t-2", "Pushed", [CoalMine, SteelWorks], [],
+                    [UnpredictableLeg(CoalMine, SteelWorks, "invalidLocomotivePlacement", "invalid locomotive placement: the train can't drive itself")], []),
             ],
             []));
         return api;
@@ -88,9 +96,9 @@ internal static partial class IronWorld
                 Train(
                     "t-3", "Ore Hauler", [CoalMine, SteelWorks, null], legs: [],
                     [
-                        UnpredictableLeg(CoalMine, SteelWorks, "equalRoutes"),
-                        UnpredictableLeg(SteelWorks, null, "noTrainStation"),
-                        UnpredictableLeg(SteelWorks, CoalMine, "noWay"),
+                        UnpredictableLeg(CoalMine, SteelWorks, "equalRoutes", "two routes of equal length, so not predicted"),
+                        UnpredictableLeg(SteelWorks, null, "noTrainStation", "the train station is gone"),
+                        UnpredictableLeg(SteelWorks, CoalMine, "noWay", "no path"),
                     ],
                     [waitCycle]),
             ],
@@ -154,10 +162,10 @@ internal static partial class IronWorld
         riskIndexes,
     });
 
-    private static object Leg(object from, object to, double lengthMetres, string? problem = null) =>
-        new { from, to, tracks = new[] { "track-7" }, blocks = new[] { 4 }, lengthMetres, problem };
+    private static object Leg(object from, object to, double lengthMetres, string? problem = null, string? problemText = null) =>
+        new { from, to, tracks = new[] { "track-7" }, blocks = new[] { 4 }, lengthMetres, problem, problemText };
 
-    private static object UnpredictableLeg(object? from, object? to, string why) => new { from, to, why };
+    private static object UnpredictableLeg(object? from, object? to, string why, string whyText) => new { from, to, why, whyText };
 
     private static object Risk(
         string kind, string[] trains, object? from, object? to, string site, (double X, double Y, double Z)? position, object[] numbers, string[]? heldUp = null, string track = "track-7") => new

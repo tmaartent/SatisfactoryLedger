@@ -197,6 +197,7 @@ describe('the rail risk choice', () => {
         blocks: [],
         lengthMetres: 100,
         problem: null,
+        problemText: null,
       });
       const stop = (trainStation: typeof a | null) => ({ name: 'stop', trainStation });
       const shuttle: Train = {

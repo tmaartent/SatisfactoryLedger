@@ -1,5 +1,4 @@
 import { MapTruckStation } from '../../api/models/map-truck-station';
-import { VehicleLegProblem } from '../../api/models/vehicle-leg-problem';
 import { Fleet, Vehicle } from './fleet';
 import { ListedVehicle } from './vehicle-listing';
 import { stopName } from './stop-name';
@@ -20,11 +19,6 @@ export interface VehicleDetails {
   readonly fuel: string;
   readonly refuelsAt: readonly string[];
 }
-
-const whyNotPredicted: Record<VehicleLegProblem, string> = {
-  tie: 'two ways of equal length, so not predicted',
-  noWay: 'no way there',
-};
 
 function routeLengthText(vehicle: Vehicle): string {
   if (vehicle.routeLengthMetres !== null) return `${vehicle.routeLengthMetres.toFixed(1)} m`;
@@ -51,8 +45,8 @@ export function vehicleDetails(of: VehicleDetailsOf): VehicleDetails {
     error: listed.error,
     savedPlace: savedPlaceTexts[stood],
     stops: vehicle.stops.map(stopName),
-    unpredictable: vehicle.legs.flatMap(({ from, to, problem }) =>
-      problem ? [`${stopName(from)} → ${stopName(to)}: ${whyNotPredicted[problem]}`] : [],
+    unpredictable: vehicle.legs.flatMap(({ from, to, problemText }) =>
+      problemText ? [`${stopName(from)} → ${stopName(to)}: ${problemText}`] : [],
     ),
     risks: vehicle.risks.map((risk) => vehicleRiskFacts(fleet, risk, itemName)),
     routeLength: routeLengthText(vehicle),

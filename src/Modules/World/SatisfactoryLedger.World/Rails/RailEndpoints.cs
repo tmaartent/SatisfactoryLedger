@@ -26,7 +26,7 @@ internal static class RailEndpoints
             .WithSummary("What the analysis works out of a snapshot's rails: the blocks, the trains and their risks")
             .WithDescription("Every track's block by its id, the block's colour and whether it is a path block (the tracks' curves, signals, buffer stops and stations are on the map), "
                 + "every switch, and every train with its cars, its timetable stops, "
-                + "its route predicted leg by leg (the tracks and blocks in order, with a problem when signals keep the train from the station and the route ignores them), and the legs it has no route for, with why. "
+                + "its route predicted leg by leg (the tracks and blocks in order, with a problem when signals keep the train from the station and the route ignores them), and the legs it has no route for, with why; a leg's problem comes as a code with its text beside it. "
                 + "The train risks (BR-A27) are one list, in the order of their kinds. "
                 + "A train points into it with riskIndexes; a risk of several trains is listed once and pointed at by each of them. "
                 + "Every train risk kind comes with its title, summary, source, order and how many there are. "

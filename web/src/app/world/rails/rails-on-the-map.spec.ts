@@ -191,6 +191,7 @@ const coalExpress: TrainResponse = {
       blocks: [0],
       lengthMetres: 100,
       problem: null,
+      problemText: null,
     },
   ],
   unpredictableLegs: [],
