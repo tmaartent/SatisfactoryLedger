@@ -15,7 +15,7 @@ public sealed record VehiclePathsResult(
     string? FuelNeedsNotKnownBecause,
     bool FlowAnalysisPending)
 {
-    public const int CurrentVersion = 9;
+    public const int CurrentVersion = 10;
 
     public string ToJson() => JsonSerializer.Serialize(this, SimulationJson.Options);
 

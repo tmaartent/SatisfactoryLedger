@@ -168,8 +168,61 @@ describe('vehicleChoice: the order of the vehicles', () => {
   });
 });
 
+describe('vehicleChoice: the names of the stops', () => {
+  const coalIn = { node: 'node of a', station: 'station a', name: 'Coal in', fluid: false };
+  const oreOut = { node: 'node of b', station: 'station b', name: 'Ore out', fluid: false };
+
+  it('names them while the map is still loading, in its legs, its risks and where it refuels too', async () => {
+    const between = { ...riskOf('stationUnreachable', 'ore truck'), from: coalIn, stop: oreOut };
+    const fleet: VehiclesResponse = {
+      ...twoTrucks,
+      vehicles: [
+        {
+          ...vehicle('ore truck'),
+          stops: [coalIn, oreOut],
+          legs: [{ from: coalIn, to: oreOut, paths: [], lengthMetres: null, problem: 'noWay' }],
+          refuelsAt: [coalIn],
+          risks: [between],
+          riskCount: 1,
+        },
+      ],
+      vehicleRiskKinds: [kindOfRisk('stationUnreachable', 'stopsTheVehicle')],
+    };
+    const choice = await choiceOfTwoTrucks(async () => ({ status: 200, body: fleet }), {
+      shapes: () => undefined,
+    });
+
+    choice.select('ore truck');
+
+    expect(choice.details()).toMatchObject({
+      stops: ['Coal in', 'Ore out'],
+      unpredictable: ['Coal in → Ore out: no way there'],
+      refuelsAt: ['Coal in'],
+      risks: [{ about: 'Coal in → Ore out' }],
+    });
+  });
+
+  it('calls a truck station without a name by its form, and says where there is none', async () => {
+    const stops = [
+      { ...coalIn, name: '' },
+      { ...oreOut, name: '', fluid: true },
+      { node: 'crossing', station: null, name: null, fluid: null },
+    ];
+    const fleet = { ...twoTrucks, vehicles: [{ ...vehicle('ore truck'), stops }] };
+    const choice = await choiceOfTwoTrucks(async () => ({ status: 200, body: fleet }));
+
+    choice.select('ore truck');
+
+    expect(choice.details()?.stops).toEqual([
+      'Truck station',
+      'Fluid truck station',
+      'a path node without a truck station',
+    ]);
+  });
+});
+
 describe('vehicleChoice: the vehicles whose route drives over a path', () => {
-  const stop = { node: 'node', station: null, name: null };
+  const stop = { node: 'node', station: null, name: null, fluid: null };
   const leg = (...paths: string[]) => ({
     from: stop,
     to: stop,
