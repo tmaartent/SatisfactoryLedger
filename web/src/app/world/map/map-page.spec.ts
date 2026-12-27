@@ -63,12 +63,11 @@ beforeEach(() => {
   vi.stubGlobal('ResizeObserver', ResizeObserverThatNeverCallsBackInJsdom);
 });
 
-afterEach(
-  () =>
-    new Promise((leafletDrewItsCanvasBeforeTheMapIsRemoved) =>
-      requestAnimationFrame(leafletDrewItsCanvasBeforeTheMapIsRemoved),
-    ),
-);
+const leafletDrewItsCanvas = () => new Promise((drawn) => requestAnimationFrame(drawn));
+
+afterEach(function beforeTheMapIsRemoved() {
+  return leafletDrewItsCanvas();
+});
 
 const run = (id: string, requestedAt: string, unroutedBelts = 0): ArrangementSummary => ({
   id,
@@ -1644,6 +1643,27 @@ describe("the game's map picture under the world map", () => {
     const { element } = await render('snapshot-1', art);
 
     expect(images(element)).toHaveLength(2);
+  });
+
+  it('holds the map to the buildings beyond the picture too, on a second visit, when the picture is there before the world', async () => {
+    const width = vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(800);
+    const height = vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(600);
+    onTestFinished(() => {
+      width.mockRestore();
+      height.mockRestore();
+    });
+    const firstVisit = await render('snapshot-1', art);
+    await leafletDrewItsCanvas();
+    firstVisit.fixture.destroy();
+
+    const secondVisit = TestBed.createComponent(MapPage);
+    secondVisit.componentRef.setInput('id', 'snapshot-1');
+    await secondVisit.whenStable();
+
+    const heldTo = secondVisit.componentInstance['map']!.options.maxBounds;
+    const liftBeyondThePicture = L.latLng(-200, 300);
+    expect(heldTo).toBeInstanceOf(L.LatLngBounds);
+    expect(heldTo instanceof L.LatLngBounds && heldTo.contains(liftBeyondThePicture)).toBe(true);
   });
 
   it('shows the map without a picture before the map art is imported', async () => {

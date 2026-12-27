@@ -441,8 +441,8 @@ export class MapPage {
   }
 
   private holdToMapArt(): void {
-    if (!this.map) return;
     const extent = mapExtent(loaded(this.mapArt) ?? null, loaded(this.world) ?? null);
+    if (!this.map) return;
     holdToExtent(this.map, extent, MinZoomWithoutMapPicture);
   }
 
