@@ -24,7 +24,6 @@ import {
   RailDesignTabKey,
   RailRiskChoice,
   railRiskChoice,
-  TrainsTabKey,
 } from '../rails/rail-risk-choice';
 import { pickedColour } from '../route-colours';
 import { emptyGroup } from '../stage/stage';
@@ -150,8 +149,8 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
   });
   const routes = new RouteDrawing('train-route');
   effect(() => {
-    const ofARisk = choice.lit()?.tab === TrainsTabKey;
-    routes.place(ofARisk ? cutAtTheEdge(choice.litRoutes(), inView(), middleOf(view.area())) : []);
+    const lit = view.factoryView() ? [] : choice.litRoutes();
+    routes.place(cutAtTheEdge(lit, inView(), middleOf(view.area())));
   });
   const card = computed((): ShownRisk | null =>
     choice.lit()?.tab === RailDesignTabKey ? choice.designDetails() : choice.riskDetails(),

@@ -173,6 +173,16 @@ test.describe('the rails in the 3D view of an area (ADR-0024)', () => {
       '#9ccc65',
     );
     await train.click();
+    const trainsButton = page.locator('app-sidebar nav.rail button[aria-label="Trains"]');
+    if (!viewUncovered) {
+      await trainsButton.click();
+      await expect(trains).toBeHidden();
+    }
+    await expect.poll(() => litPixels(page, litT1Wrong1)).toBeGreaterThan(100);
+    expect(await litPixels(page, litPickedRisk)).toBe(0);
+    await evidence(page, 'train-route-in-3d', page.locator('.stage'));
+    if (!viewUncovered) await trainsButton.click();
+
     await trains.getByRole('button', { name: 'Signal at 2,810, -1,739' }).click();
     const chosenTrainRisk = trains.getByRole('region', { name: 'Chosen train risk' });
     await expect(chosenTrainRisk).toContainText('Can lock');
@@ -192,7 +202,6 @@ test.describe('the rails in the 3D view of an area (ADR-0024)', () => {
     if (phone(page)) await expectInTheMiddleOfTheSeenPart(page, litPickedRisk);
     await evidence(page, 'train-risk-in-3d', page.locator('.stage'), chosenTrainRisk);
 
-    const trainsButton = page.locator('app-sidebar nav.rail button[aria-label="Trains"]');
     if (!viewUncovered) {
       await trainsButton.click();
       await expect(trains).toBeHidden();
