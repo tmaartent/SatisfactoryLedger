@@ -155,6 +155,68 @@ describe('the rail risk choice', () => {
     });
   });
 
+  describe('which routes are lit', () => {
+    const running = [...trains, train('held', [])];
+
+    it("lights the chosen train's route, in its colour, until a risk of it is picked: then those of the risk's trains, the ones held up last", () => {
+      const { choice } = chosen({ openTab: 'trains', trains: running });
+      expect(choice.litRoutes()).toEqual([]);
+
+      choice.chosen.set('coal');
+      expect(choice.litRoutes().map(({ id, colour }) => [id, colour])).toEqual([
+        ['coal', '#26c6da'],
+      ]);
+
+      choice.chosen.set('ore');
+      choice.pickedRisk.set(throughLine);
+      expect(choice.litRoutes().map(({ id, colour }) => [id, colour])).toEqual([
+        ['ore', '#ffca28'],
+        ['held', '#9ccc65'],
+      ]);
+    });
+
+    it("lights the chosen train's route again while its risk's tab is closed", () => {
+      const { choice, openTab } = chosen({ openTab: 'trains', trains: running });
+      choice.chosen.set('ore');
+      choice.pickedRisk.set(throughLine);
+
+      openTab.set('info');
+
+      expect(choice.litRoutes().map(({ id }) => id)).toEqual(['ore']);
+    });
+
+    it('takes the tracks and the numbered stops of a route from its train', () => {
+      const [a, b] = [
+        { station: 'a', name: 'A' },
+        { station: 'b', name: 'B' },
+      ];
+      const leg = (from: typeof a, to: typeof a, tracks: string[]) => ({
+        from,
+        to,
+        tracks,
+        blocks: [],
+        lengthMetres: 100,
+        problem: null,
+      });
+      const stop = (trainStation: typeof a | null) => ({ name: 'stop', trainStation });
+      const shuttle: Train = {
+        ...train('shuttle', []),
+        stops: [stop(a), stop(b), stop(null), stop(a)],
+        legs: [leg(a, b, ['main', 'side']), leg(b, a, ['side', 'loop'])],
+      };
+      const { choice } = chosen({ trains: [shuttle] });
+      choice.chosen.set('shuttle');
+
+      const [route] = choice.litRoutes();
+
+      expect([...route.tracks]).toEqual(['main', 'side', 'loop']);
+      expect([...route.stops]).toEqual([
+        ['a', [1, 4]],
+        ['b', [2]],
+      ]);
+    });
+  });
+
   describe('a See in 3D link', () => {
     it('links to the picked rail design risk', () => {
       const { choice } = chosen({ designRisks: report });

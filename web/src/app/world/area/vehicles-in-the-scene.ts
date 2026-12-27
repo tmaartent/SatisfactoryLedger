@@ -9,7 +9,7 @@ import { PathKey, PathLook, pathLooks, PathLooks } from '../vehicles/path-looks'
 import { savedVehicleText } from '../vehicles/vehicle-listing';
 import { vehiclePathFacts } from '../vehicles/vehicle-path-facts';
 import { PressedPath } from '../vehicles/vehicle-path-info';
-import { VehicleChoice, VehicleShapes, VehiclesTabKey } from '../vehicles/vehicle-choice';
+import { VehicleChoice, VehicleShapes } from '../vehicles/vehicle-choice';
 import { VehicleRiskChoice, vehicleRiskChoice } from '../vehicles/vehicle-risk-choice';
 import { VehicleRoute } from '../vehicles/vehicle-route';
 import { pickedPathColour } from '../route-colours';
@@ -110,13 +110,9 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
     choice.select(vehicle);
     view.vehiclePressed();
   };
-  const riskOfTheVehicle = computed(() =>
-    risks.lit()?.tab === VehiclesTabKey ? choice.riskFacts() : null,
-  );
   const routeDrawing = new RouteDrawing('vehicle-route');
   effect(() => {
-    const chosen = view.factoryView() ? null : choice.route();
-    const routes = riskOfTheVehicle()?.vehicles ?? (chosen ? [chosen] : []);
+    const routes = view.factoryView() ? [] : risks.litRoutes();
     routeDrawing.place(sideBySide(routes, inView(), middleOf(view.area())));
   });
   const lit = computed((): LitInTheScene | null => {
@@ -207,7 +203,7 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
     },
     riskLayer: {
       ...litRisk,
-      card: computed(() => riskOfTheVehicle() ?? design.details()),
+      card: computed(() => risks.litRisk() ?? design.details()),
     },
   };
 }

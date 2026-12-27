@@ -13,14 +13,14 @@ import { Position } from '../../shared/display';
 import { fromMetres, sampleCurve } from '../map/map-model';
 import { RailPiece, RailPieceFacts, railPieceText } from './rail-piece-text';
 import { LitPlace } from './rail-risk-choice';
-import { Rails, Train } from './rails';
+import { Rails } from './rails';
 import { carColours, standingCars, sticksOutText } from './standing-train';
 import { spanLine } from './track-span';
 import { TrackLooks, trackLooks } from './track-looks';
 import { showFromZoom, tooltipOf, turnedMark } from '../marks-on-the-map';
-import { pickedColour, routeColours } from '../route-colours';
+import { pickedColour } from '../route-colours';
 import { pickedOutline, routeOutline, routeStopMarker } from '../route-on-the-map';
-import { trainName } from './train-name';
+import { TrainRoute } from './train-route';
 
 export const signalColours = { block: '#fafafa', path: '#ffb300', inError: '#e53935' };
 
@@ -106,15 +106,9 @@ export class RailLayer {
     this.pickedTrack.addTo(map);
   }
 
-  routeBounds(
-    shapes: MapRails | undefined,
-    rails: Rails | undefined,
-    trainId: string | null,
-  ): L.LatLngBounds | null {
-    const train = rails?.trains.find((train) => train.id === trainId);
-    const onRoute = new Set(train?.legs.flatMap((leg) => leg.tracks) ?? []);
+  routeBounds(shapes: MapRails | undefined, route: TrainRoute | null): L.LatLngBounds | null {
     const points = (shapes?.tracks ?? [])
-      .filter((track) => onRoute.has(track.id))
+      .filter((track) => route?.tracks.has(track.id))
       .flatMap((track) => sampleCurve(track.curve, fromMetres));
     return points.length > 0 ? L.latLngBounds(points) : null;
   }
@@ -196,7 +190,7 @@ export class RailLayer {
     rails: Rails | undefined,
     looks: TrackLooks,
     shown: boolean,
-    chosenTrain: string | null = null,
+    route: TrainRoute | null = null,
     signalErrors: ReadonlyMap<string, readonly string[]> = new Map(),
   ): void {
     if (!this.map) return;
@@ -211,26 +205,25 @@ export class RailLayer {
       this.closeUp.remove();
       return;
     }
-    const trains = rails?.trains ?? [];
-    const train = trains.find((train) => train.id === chosenTrain);
-    const colour = train && routeColours(trains).get(train.id);
-    const onRoute = new Set(train?.legs.flatMap((leg) => leg.tracks) ?? []);
-    if (train) {
-      for (const track of shapes.tracks.filter((track) => onRoute.has(track.id)))
-        this.drawRouteOutline(track, colour!);
+    if (route) {
+      for (const track of shapes.tracks.filter((track) => route.tracks.has(track.id)))
+        this.drawRouteOutline(track, route.colour);
       const inWaitCycles = new Set(
-        train.risks.filter((risk) => risk.kind === 'waitCycle').flatMap((risk) => risk.tracks),
+        rails?.trains
+          .find((train) => train.id === route.id)
+          ?.risks.filter((risk) => risk.kind === 'waitCycle')
+          .flatMap((risk) => risk.tracks),
       );
       for (const track of shapes.tracks.filter((track) => inWaitCycles.has(track.id)))
         this.drawPicked(sampleCurve(track.curve, fromMetres), 'wait-cycle', this.tracks);
     }
     for (const station of shapes.stations) this.drawStation(station);
     for (const track of shapes.tracks)
-      this.drawTrack(track, looks, !train || onRoute.has(track.id));
+      this.drawTrack(track, looks, !route || route.tracks.has(track.id));
     for (const stop of shapes.bufferStops) this.drawBufferStop(stop);
     for (const junction of rails?.switches ?? []) this.drawSwitch(junction);
     for (const signal of shapes.signals) this.drawSignal(signal);
-    if (train) this.drawRouteStops(train, shapes.stations, colour!);
+    if (route) this.drawRouteStops(route, shapes.stations);
     this.tracks.addTo(this.map);
     this.outlinePickedTrack();
     this.showCloseUpWhenZoomedIn();
@@ -270,14 +263,9 @@ export class RailLayer {
     }).addTo(this.routeOutlines);
   }
 
-  private drawRouteStops(train: Train, stations: StationResponse[], colour: string): void {
-    const numbers = new Map<string, number[]>();
-    train.stops.forEach(({ trainStation }, i) => {
-      if (trainStation)
-        numbers.set(trainStation.station, [...(numbers.get(trainStation.station) ?? []), i + 1]);
-    });
+  private drawRouteStops(route: TrainRoute, stations: StationResponse[]): void {
     for (const station of stations) {
-      const stops = numbers.get(station.id);
+      const stops = route.stops.get(station.id);
       if (!stops) continue;
       const middle: Position = {
         x: (station.from.x + station.to.x) / 2,
@@ -288,8 +276,8 @@ export class RailLayer {
         at: fromMetres(middle),
         numbers: stops,
         station: station.name,
-        route: trainName(train.name),
-        colour,
+        route: route.name,
+        colour: route.colour,
       }).addTo(this.tracks);
     }
   }

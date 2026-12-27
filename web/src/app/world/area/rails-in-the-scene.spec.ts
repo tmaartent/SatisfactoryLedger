@@ -838,6 +838,31 @@ describe('the train risks of an area', () => {
     ]);
   });
 
+  it("draws the chosen train's route, in its colour on the map and cut at the area's edge, until none is chosen", async () => {
+    const { rails, scene, settled } = inScene({ rails: withTrains, openTab: 'trains' });
+    await settled();
+    const routes = () =>
+      shown(scene, 'train-route').map((mesh) => [mesh.userData['ids'], basicColour(mesh)]);
+    expect(routes()).toEqual([]);
+
+    rails.choice.chosen.set('coal');
+    TestBed.tick();
+    expect(routes()).toEqual([[['main', 'side'], '#26c6da']]);
+    expect(rails.layer.lit()).toBeNull();
+
+    rails.choice.chosen.set(null);
+    TestBed.tick();
+    expect(routes()).toEqual([]);
+  });
+
+  it("draws no chosen train's route in a factory's view", async () => {
+    const { rails, scene, settled } = inScene({ rails: withTrains, factoryView: true });
+    await settled();
+    rails.choice.chosen.set('coal');
+    TestBed.tick();
+    expect(shown(scene, 'train-route')).toEqual([]);
+  });
+
   it('draws the routes of every train in a wait cycle', async () => {
     const { rails, scene, settled } = inScene({ rails: withTrains, openTab: 'trains' });
     await settled();
