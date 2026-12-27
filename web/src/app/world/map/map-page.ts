@@ -661,8 +661,9 @@ export class MapPage {
     this.otherLayer.clearLayers();
     const highlighted = this.highlighted();
     const consumerColour = '#ab47bc';
+    const logisticsColour = '#78909c';
     const style = (consumer: boolean): L.PathOptions => ({
-      color: consumer ? consumerColour : '#78909c',
+      color: consumer ? consumerColour : logisticsColour,
       weight: 1,
       fillColor: consumer ? consumerColour : '#546e7a',
       fillOpacity: 0.5,
@@ -682,7 +683,7 @@ export class MapPage {
           building.className,
           colour || owner || highlighted
             ? buildingStyle(
-                colour ?? consumerColour,
+                colour ?? (consumer ? consumerColour : logisticsColour),
                 owner?.colour,
                 highlighted ? highlighted.has(building.id) : null,
               )

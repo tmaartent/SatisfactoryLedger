@@ -28,6 +28,7 @@ import { CatalogNames } from '../../shared/catalog-names';
 import { Sidebar } from '../../sidebar/sidebar';
 import { SidebarTabs } from '../../sidebar/sidebar-tabs';
 import { noRails } from '../rails/rail-analysis';
+import { statusColours } from './map-model';
 import { MapPage } from './map-page';
 
 const factory = (factoryId: string, name: string, traceable = true): FactoryTrace => ({
@@ -1477,6 +1478,26 @@ describe('the world map of a snapshot', () => {
       expect(element.querySelector('.leaflet-tooltip')?.textContent).toContain(
         'Build_ResourceSink_C',
       );
+    });
+
+    it.each([
+      ['a splitter grey-blue', 'splitter-1', '#78909c'],
+      ['a consumer purple', 'sink-1', '#ab47bc'],
+      ["a generator in its status's colour", 'generator-1', statusColours.starved],
+    ])('keeps %s while a factory is highlighted', async (_, id, colour) => {
+      const { fixture, tabs, open } = await render('snapshot-1');
+      await open('Factories');
+      factoryButton(tabs, 'Rubber').click();
+      await fixture.whenStable();
+
+      const { color, fillColor, fillOpacity } =
+        fixture.componentInstance['shapes'].get(id)!.options;
+
+      expect({ color, fillColor, fillOpacity }).toEqual({
+        color: colour,
+        fillColor: colour,
+        fillOpacity: 0.15,
+      });
     });
   });
 
