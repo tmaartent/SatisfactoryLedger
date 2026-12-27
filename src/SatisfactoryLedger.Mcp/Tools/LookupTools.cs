@@ -67,7 +67,7 @@ internal sealed class LookupTools(LedgerClient ledger, SnapshotChoice snapshots,
     {
         SnapshotSummaryResponse snapshot = await snapshots.ChooseAsync(snapshotId, cancellationToken);
         DronesResponse drones = (await ledger.GetDronesAsync(snapshot.Id, cancellationToken)).OrThrow("drones");
-        return NameSearch.Find(drones.Ports, port => port.Port.Name, name, limit, "drone port", RisksNotChecked.Of(drones.RiskKinds, drones.RisksNotCheckedBecause))
+        return NameSearch.Find(drones.Ports, port => port.Name, name, limit, "drone port", RisksNotChecked.Of(drones.RiskKinds, drones.RisksNotCheckedBecause))
             .Map(port => DronePortAnswer.Of(port, drones, DesignRiskFamilies.RisksOf(port, drones)));
     }
 }

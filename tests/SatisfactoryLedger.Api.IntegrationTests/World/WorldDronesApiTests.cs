@@ -81,19 +81,21 @@ public sealed class WorldDronesApiTests(LedgerApiFactory api) : IAsyncLifetime
         Assert.Equal(
             [("iron", null, null), ("spare", "Copper Outpost", 1_000)],
             answer["ports"]!.AsArray()
-                .Select(port => (Id: port!["port"]!["id"]!.GetValue<string>(), PairedWith: port["pairedWith"]?["name"]?.GetValue<string>(), Metres: port["flatDistanceMetres"]?.GetValue<double>()))
+                .Select(port => (Id: port!["id"]?.GetValue<string>(), PairedWith: port["pairedWith"]?["name"]?.GetValue<string>(), Metres: port["flatDistanceMetres"]?.GetValue<double>()))
                 .Where(port => port.Id is "iron" or "spare"));
         Assert.Equal(6, answer["ports"]!.AsArray().Count);
+        JsonNode iron = answer["ports"]![1]!;
+        Assert.Equal(("Iron Hub", 100.0, 200.0, 3.0), (iron["name"]!.GetValue<string>(), iron["position"]!["x"]!.GetValue<double>(), iron["position"]!["y"]!.GetValue<double>(), iron["position"]!["z"]!.GetValue<double>()));
         Assert.Equal(
             ["copper", "steel", "zinc"],
-            answer["ports"]!.AsArray().Where(port => port!["canRefuel"]!.GetValue<bool>()).Select(port => port!["port"]!["id"]!.GetValue<string>()));
+            answer["ports"]!.AsArray().Where(port => port!["canRefuel"]!.GetValue<bool>()).Select(port => port!["id"]?.GetValue<string>()));
         JsonNode risk = answer["risks"]![queueing["riskIndexes"]![0]!.GetValue<int>()]!;
         Assert.Equal(("portWithoutPower", "Iron Hub"), (risk["kind"]!.GetValue<string>(), risk["port"]!["name"]!.GetValue<string>()));
         JsonNode crowded = Assert.Single(answer["risks"]!.AsArray(), found => found!["kind"]!.GetValue<string>() == "crowdedPort")!;
         Assert.Equal(
             [("drones", 4, null), ("dock busy, at least", 118.9, "%")],
             crowded["numbers"]!.AsArray().Select(number => (number!["name"]!.GetValue<string>(), number["value"]!.GetValue<double>(), number["unit"]?.GetValue<string>())));
-        Assert.Equal([0, 1], answer["ports"]!.AsArray().Single(port => port!["port"]!["id"]!.GetValue<string>() == "iron")!["riskIndexes"]!.AsArray().Select(index => index!.GetValue<int>()));
+        Assert.Equal([0, 1], answer["ports"]!.AsArray().Single(port => port!["id"]?.GetValue<string>() == "iron")!["riskIndexes"]!.AsArray().Select(index => index!.GetValue<int>()));
         Assert.Equal(
             [
                 ("Port without power", "stopsTheDrone", 1),

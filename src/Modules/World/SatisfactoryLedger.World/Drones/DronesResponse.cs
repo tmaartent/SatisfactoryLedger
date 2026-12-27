@@ -6,7 +6,7 @@ namespace SatisfactoryLedger.World.Drones;
 internal sealed record DronesResponse(
     bool HoldsDrones,
     IReadOnlyList<DroneResponse> Drones,
-    IReadOnlyList<PortRisksResponse> Ports,
+    IReadOnlyList<DronePortResponse> Ports,
     IReadOnlyList<DroneRiskResponse> Risks,
     IReadOnlyList<RiskKindResponse<DroneRiskKind, DroneRiskOrder>> RiskKinds,
     string? RisksNotCheckedBecause)
@@ -17,8 +17,8 @@ internal sealed record DronesResponse(
         return new DronesResponse(
             result.HoldsDrones,
             [.. result.Drones.Select(DroneResponse.From)],
-            [.. result.Ports.Select(PortRisksResponse.From)],
-            [.. result.DroneRisks.Risks.Select(risk => new DroneRiskResponse(risk.Kind, DronePortResponse.From(risk.Port), [.. risk.Numbers.Select(DesignRiskNumber.From)]))],
+            [.. result.Ports.Select(DronePortResponse.From)],
+            [.. result.DroneRisks.Risks.Select(risk => new DroneRiskResponse(risk.Kind, DronePortReferenceResponse.From(risk.Port), [.. risk.Numbers.Select(DesignRiskNumber.From)]))],
             [.. result.DroneRisks.Kinds.Select(kind => kind.ToResponse())],
             result.DroneRisks.NotCheckedBecause);
     }

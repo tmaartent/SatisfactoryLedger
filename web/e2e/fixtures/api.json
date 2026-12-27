@@ -42264,14 +42264,12 @@
         "drones": [],
         "ports": [
           {
-            "port": {
-              "id": "Persistent_Level:PersistentLevel.Build_DroneStation_C_2147399058",
-              "name": "Arlanda",
-              "position": {
-                "x": 2495,
-                "y": -1899,
-                "z": 41
-              }
+            "id": "Persistent_Level:PersistentLevel.Build_DroneStation_C_2147399058",
+            "name": "Arlanda",
+            "position": {
+              "x": 2495,
+              "y": -1899,
+              "z": 41
             },
             "pairedWith": null,
             "flatDistanceMetres": null,

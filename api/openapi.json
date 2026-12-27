@@ -2986,7 +2986,7 @@
           }
         }
       },
-      "DronePortResponse": {
+      "DronePortReferenceResponse": {
         "required": [
           "id",
           "name",
@@ -3005,6 +3005,80 @@
           }
         }
       },
+      "DronePortResponse": {
+        "required": [
+          "id",
+          "name",
+          "position",
+          "pairedWith",
+          "flatDistanceMetres",
+          "canRefuel",
+          "basedIndexes",
+          "flyingInIndexes",
+          "queueingIndexes",
+          "riskIndexes"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "position": {
+            "$ref": "#/components/schemas/DesignRiskPosition"
+          },
+          "pairedWith": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DronePortReferenceResponse"
+              }
+            ]
+          },
+          "flatDistanceMetres": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "canRefuel": {
+            "type": "boolean"
+          },
+          "basedIndexes": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "flyingInIndexes": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "queueingIndexes": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "riskIndexes": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        }
+      },
       "DroneResponse": {
         "required": [
           "id",
@@ -3019,7 +3093,7 @@
             "type": "string"
           },
           "home": {
-            "$ref": "#/components/schemas/DronePortResponse"
+            "$ref": "#/components/schemas/DronePortReferenceResponse"
           },
           "pairedWith": {
             "oneOf": [
@@ -3027,7 +3101,7 @@
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/DronePortResponse"
+                "$ref": "#/components/schemas/DronePortReferenceResponse"
               }
             ]
           },
@@ -3079,7 +3153,7 @@
             "$ref": "#/components/schemas/DroneRiskKind"
           },
           "port": {
-            "$ref": "#/components/schemas/DronePortResponse"
+            "$ref": "#/components/schemas/DronePortReferenceResponse"
           },
           "numbers": {
             "type": "array",
@@ -3112,7 +3186,7 @@
           "ports": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/PortRisksResponse"
+              "$ref": "#/components/schemas/DronePortResponse"
             }
           },
           "risks": {
@@ -4931,72 +5005,6 @@
           }
         }
       },
-      "PortRisksResponse": {
-        "required": [
-          "port",
-          "pairedWith",
-          "flatDistanceMetres",
-          "canRefuel",
-          "basedIndexes",
-          "flyingInIndexes",
-          "queueingIndexes",
-          "riskIndexes"
-        ],
-        "type": "object",
-        "properties": {
-          "port": {
-            "$ref": "#/components/schemas/DronePortResponse"
-          },
-          "pairedWith": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/DronePortResponse"
-              }
-            ]
-          },
-          "flatDistanceMetres": {
-            "type": [
-              "null",
-              "number"
-            ],
-            "format": "double"
-          },
-          "canRefuel": {
-            "type": "boolean"
-          },
-          "basedIndexes": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          "flyingInIndexes": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          "queueingIndexes": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          "riskIndexes": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        }
-      },
       "PositionDocument": {
         "required": [
           "x",
@@ -5111,7 +5119,7 @@
         "type": "object",
         "properties": {
           "port": {
-            "$ref": "#/components/schemas/DronePortResponse"
+            "$ref": "#/components/schemas/DronePortReferenceResponse"
           },
           "seconds": {
             "type": "number",

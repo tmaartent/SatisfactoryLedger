@@ -19,7 +19,7 @@ internal sealed class DesignRiskFamilies(IEnumerable<IDesignRiskFamily> families
     public static IReadOnlyList<DesignRiskAnswer> RisksOf(VehicleResponse vehicle, VehiclesResponse vehicles, GameData game) =>
         VehicleRisks.Of(vehicles, vehicle.Risks, game).WorstFirst;
 
-    public static IReadOnlyList<DesignRiskAnswer> RisksOf(PortRisksResponse port, DronesResponse drones) =>
+    public static IReadOnlyList<DesignRiskAnswer> RisksOf(DronePortResponse port, DronesResponse drones) =>
         DroneRisks.Of(drones, [.. port.RiskIndexes, .. port.BasedIndexes.Concat(port.FlyingInIndexes).SelectMany(index => drones.Drones[index].RiskIndexes)]).WorstFirst;
 
     public async Task<DesignRisksSummary> SummaryAsync(string snapshotId, CancellationToken cancellationToken)

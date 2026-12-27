@@ -52,7 +52,7 @@ const withRisks: DronesResponse = {
   drones: [drone(north, south, [0]), drone(south, north), drone(alone, null)],
   ports: [
     {
-      port: alone,
+      ...alone,
       pairedWith: null,
       flatDistanceMetres: null,
       canRefuel: true,
