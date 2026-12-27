@@ -11,6 +11,7 @@ import { RiskChoice, riskChoice } from '../risks/risk-choice';
 import { ShownRisk } from '../risks/risk-details';
 import { railDesign } from './rail-design';
 import { TrainReport, trainRiskDetails } from './train-risk-details';
+import { routesOf, TrainRoute } from './train-route';
 
 export const RailDesignTabKey = 'rail-design';
 export const TrainsTabKey = 'trains';
@@ -31,6 +32,8 @@ export interface RailRiskChoice extends RiskChoice<
 > {
   readonly designDetails: Signal<DesignRiskDetails | null>;
   readonly riskDetails: Signal<ShownRisk | null>;
+  readonly chosenRoute: Signal<TrainRoute | null>;
+  readonly litRoutes: Signal<readonly TrainRoute[]>;
 }
 
 export interface RailRiskChoiceView {
@@ -67,8 +70,23 @@ export function railRiskChoice(view: RailRiskChoiceView): RailRiskChoice {
       linkTo: (trainRisk, snapshot, train) => linkTo({ snapshot, trainRisk, train }),
     },
   });
+  const chosenRoute = computed(() => {
+    const report = view.trainReport();
+    const listed = report?.trains.find(({ id }) => id === choice.chosen());
+    return report && listed ? routesOf(report.allTrains, [listed.id])[0] : null;
+  });
   return {
     ...choice,
+    chosenRoute,
+    litRoutes: computed(() => {
+      const [lit, chosen] = [choice.lit(), chosenRoute()];
+      if (lit?.tab === TrainsTabKey)
+        return routesOf(view.trainReport()?.allTrains ?? [], [
+          ...lit.risk.trains,
+          ...lit.risk.heldUp,
+        ]);
+      return chosen ? [chosen] : [];
+    }),
     designDetails: computed(() => {
       const [report, risk] = [view.designRisks(), choice.pickedDesignRisk()];
       return report && risk ? designRiskDetails(railDesign, report, risk) : null;
