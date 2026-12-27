@@ -9,4 +9,4 @@ internal sealed record TrainResponse(
     IReadOnlyList<TimetableStopResponse> Stops,
     IReadOnlyList<LegResponse> Legs,
     IReadOnlyList<UnpredictableLegResponse> UnpredictableLegs,
-    IReadOnlyList<TrainRiskResponse> Risks);
+    IReadOnlyList<int> RiskIndexes);

@@ -1,4 +1,3 @@
-import { TrainResponse } from '../../api/models/train-response';
 import { TrainRiskKind } from '../../api/models/train-risk-kind';
 import { TrainRiskOrder } from '../../api/models/train-risk-order';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
@@ -7,6 +6,7 @@ import { place } from '../risks/place';
 import { Concerned, ShownRisk } from '../risks/risk-details';
 import { RiskKind, kindOf } from '../risks/risk-kind';
 import { onNoTrack } from './rail-design';
+import { Train } from './rails';
 import { sticksOutText } from './standing-train';
 import { routeColours } from '../route-colours';
 import { trainName } from './train-name';
@@ -30,10 +30,10 @@ export function trainRiskPlace(risk: TrainRiskResponse): string {
 }
 
 export interface TrainReport {
-  trains: TrainResponse[];
+  trains: Train[];
   riskKinds: RiskKind<TrainRiskKind, TrainRiskOrder>[];
   notChecked: string | null;
-  allTrains: TrainResponse[];
+  allTrains: Train[];
 }
 
 export function trainsOf(

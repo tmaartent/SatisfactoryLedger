@@ -3,20 +3,20 @@ import * as L from 'leaflet';
 
 import { MapRails } from '../../api/models/map-rails';
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
-import { RailsResponse } from '../../api/models/rails-response';
 import { loaded } from '../../shared/loaded';
 import { MapView } from '../map/map-view';
 import { layerToggle } from '../risks/layer-toggle';
 import { railAnalysis } from './rail-analysis';
 import { RailLayer } from './rail-layer';
 import { RailRiskChoice, railRiskChoice } from './rail-risk-choice';
+import { Rails } from './rails';
 import { trackLooks } from './track-looks';
 import { TrainReport } from './train-risk-details';
 
 const CarsApartZoom = 3;
 
 export interface RailsOnTheMap {
-  readonly answer: ResourceRef<RailsResponse | undefined>;
+  readonly answer: ResourceRef<Rails | undefined>;
   readonly designReport: Signal<RailDesignRisksResponse | undefined>;
   readonly designRisksFailed: Signal<string | null>;
   readonly trainReport: Signal<TrainReport | undefined>;

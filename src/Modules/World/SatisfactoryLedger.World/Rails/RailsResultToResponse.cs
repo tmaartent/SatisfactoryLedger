@@ -19,15 +19,14 @@ internal static class RailsResultToResponse
                     .. rails.Tracks.Select(track => new TrackResponse(track.Id, track.Block, track.BlockColour, track.PathBlock)),
                 ],
                 [.. rails.Switches.Select(junction => new SwitchResponse(PositionOf(junction.At), junction.Tracks))],
-                [
-                    .. rails.Trains.Select(train => TrainOf(train, rails.TrainRisks.Risks)),
-                ],
+                [.. rails.Trains.Select(TrainOf)],
+                [.. rails.TrainRisks.Risks.Select(RiskOf)],
                 [.. rails.TrainRisks.Kinds.Select(kind => kind.ToResponse())],
                 rails.TrainRisks.NotCheckedBecause);
         }
     }
 
-    private static TrainResponse TrainOf(Wire.TrainResult train, IReadOnlyList<Wire.TrainRiskResult> risks) => new(
+    private static TrainResponse TrainOf(Wire.TrainResult train) => new(
         train.Id,
         train.Name,
         train.Length,
@@ -41,8 +40,7 @@ internal static class RailsResultToResponse
                 leg.To is null ? null : StopOf(leg.To),
                 leg.Why.As<LegProblem>())),
         ],
-        [.. train.RiskIndexes.Select(index => RiskOf(risks[index]))],
-        train.RiskCount);
+        train.RiskIndexes);
 
     private static TrainRiskResponse RiskOf(Wire.TrainRiskResult risk) => new(
         risk.Kind,
