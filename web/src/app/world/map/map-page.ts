@@ -4,7 +4,6 @@ import {
   Component,
   computed,
   DestroyRef,
-  effect,
   ElementRef,
   inject,
   input,
@@ -38,6 +37,7 @@ import { GameIcon } from '../../shared/game-icon';
 import { buildingShape } from './building-shape';
 import { seenPart } from '../seen-part';
 import { holdToExtent } from './hold-to-extent';
+import { layerOnTheMap } from './layer-on-the-map';
 import { mapView, ViewAsked } from './map-view';
 import { MapArt } from './map-art';
 import { removeMapWorkingAroundLeafletZoomTimer } from './leaflet-zoom-timer-workaround';
@@ -355,26 +355,30 @@ export class MapPage {
     const point = this.linkedPoint();
     return point ? { bounds: L.latLngBounds([point, point]), margin: 0, maxZoom: 1 } : null;
   });
+  private readonly ownLayer = layerOnTheMap({
+    draws: [
+      () => this.keepingItsTooltipOpen(() => this.drawConveyors()),
+      () => this.keepingItsTooltipOpen(() => this.drawMachines()),
+      () => this.keepingItsTooltipOpen(() => this.drawProviders()),
+      () => this.keepingItsTooltipOpen(() => this.drawLogisticsAndConsumers()),
+      () => this.drawNodes(),
+      () => this.drawMapArt(),
+      (map) => this.holdToMapArt(map),
+      () => this.ringShown(),
+      () => this.markLinkedBuildable(),
+    ],
+    choosesAnArea: () => this.choosesAnArea(),
+  });
 
   constructor() {
     afterNextRender(() => this.createMap());
     inject(DestroyRef).onDestroy(() => {
       if (this.map) removeMapWorkingAroundLeafletZoomTimer(this.map);
     });
-
-    effect(() => this.keepingItsTooltipOpen(() => this.drawConveyors()));
-    effect(() => this.keepingItsTooltipOpen(() => this.drawMachines()));
-    effect(() => this.keepingItsTooltipOpen(() => this.drawProviders()));
-    effect(() => this.keepingItsTooltipOpen(() => this.drawLogisticsAndConsumers()));
-    effect(() => this.drawNodes());
-    effect(() => this.drawMapArt());
-    effect(() => this.holdToMapArt());
-    effect(() => this.ringShown());
-    effect(() => this.markLinkedBuildable());
   }
 
   private createMap(): void {
-    this.map = L.map(this.container().nativeElement, {
+    const map = L.map(this.container().nativeElement, {
       crs: L.CRS.Simple,
       preferCanvas: true,
       minZoom: MinZoomWithoutMapPicture,
@@ -384,35 +388,37 @@ export class MapPage {
       maxBoundsViscosity: 1,
       attributionControl: false,
     });
-    this.map.on('resize', () => this.holdToMapArt());
-    this.map.on('click', () => {
-      if (this.choosesAnArea()) return;
-      this.tapped.set(null);
-      this.factoryId.set(null);
-      this.shownStatus.set(null);
-    });
-    const sizeNodes = (zoom = this.map!.getZoom()) =>
+    this.map = map;
+    map.on('resize', () => this.holdToMapArt(map));
+    map.on('click', () =>
+      this.ownLayer.click(() => {
+        this.tapped.set(null);
+        this.factoryId.set(null);
+        this.shownStatus.set(null);
+      }),
+    );
+    const sizeNodes = (zoom = map.getZoom()) =>
       this.container().nativeElement.style.setProperty('--node-size', `${nodeMarkerSize(zoom)}px`);
-    this.map.on('zoomanim', (event: L.ZoomAnimEvent) => sizeNodes(event.zoom));
-    this.map.on('zoom', () => sizeNodes());
-    this.artLayer.addTo(this.map);
-    this.gridLayer().addTo(this.map);
-    this.nodeLayer.addTo(this.map);
-    this.otherLayer.addTo(this.map);
-    this.conveyorLayer.addTo(this.map);
-    this.providerLayer.addTo(this.map);
-    this.machineLayer.addTo(this.map);
-    this.shownLayer.addTo(this.map);
-    this.pipeRisks.attach(this.map);
-    this.focusLayer.addTo(this.map);
-    this.vehicles.attach(this.map);
-    this.rails.attach(this.map);
-    this.drones.attach(this.map);
-    this.map.setView([0, 0], -3);
+    map.on('zoomanim', (event: L.ZoomAnimEvent) => sizeNodes(event.zoom));
+    map.on('zoom', () => sizeNodes());
+    this.artLayer.addTo(map);
+    this.gridLayer().addTo(map);
+    this.nodeLayer.addTo(map);
+    this.otherLayer.addTo(map);
+    this.conveyorLayer.addTo(map);
+    this.providerLayer.addTo(map);
+    this.machineLayer.addTo(map);
+    this.shownLayer.addTo(map);
+    this.pipeRisks.attach(map);
+    this.focusLayer.addTo(map);
+    this.vehicles.attach(map);
+    this.rails.attach(map);
+    this.drones.attach(map);
+    map.setView([0, 0], -3);
     sizeNodes();
-    this.areaDrag.attach(this.map);
-    this.selection.attach(this.map);
-    this.map.on('mousemove', (event: L.LeafletMouseEvent) =>
+    this.areaDrag.attach(map);
+    this.selection.attach(map);
+    map.on('mousemove', (event: L.LeafletMouseEvent) =>
       this.pointer.set(
         positionInMetres({ x: event.latlng.lng * 100, y: -event.latlng.lat * 100, z: 0 }).replace(
           /, 0 m$/,
@@ -420,30 +426,20 @@ export class MapPage {
         ),
       ),
     );
-    this.drawConveyors();
-    this.drawMachines();
-    this.drawProviders();
-    this.drawLogisticsAndConsumers();
-    this.drawNodes();
-    this.drawMapArt();
-    this.view.attach(this.map);
-    this.markLinkedBuildable();
+    this.view.attach(map);
+    this.ownLayer.attach(map);
   }
 
   private drawMapArt(): void {
     const art = loaded(this.mapArt) ?? null;
-    if (!this.map) return;
-
     this.artLayer.clearLayers();
     for (const tile of mapArtTiles(art))
       L.imageOverlay(tile.url, tile.bounds, { interactive: false }).addTo(this.artLayer);
-    this.holdToMapArt();
   }
 
-  private holdToMapArt(): void {
+  private holdToMapArt(map: L.Map): void {
     const extent = mapExtent(loaded(this.mapArt) ?? null, loaded(this.world) ?? null);
-    if (!this.map) return;
-    holdToExtent(this.map, extent, MinZoomWithoutMapPicture);
+    holdToExtent(map, extent, MinZoomWithoutMapPicture);
   }
 
   protected toggleFactory(factoryId: string): void {
@@ -508,7 +504,6 @@ export class MapPage {
     const machines = loaded(this.world)?.machines ?? [];
     const says = this.says();
     const highlighted = this.highlighted();
-    if (!this.map) return;
 
     this.machineLayer.clearLayers();
     for (const machine of machines) {
@@ -559,7 +554,6 @@ export class MapPage {
   private drawConveyors(): void {
     const conveyors = loaded(this.world)?.conveyors ?? [];
     const says = this.says();
-    if (!this.map) return;
 
     this.conveyorLayer.clearLayers();
     for (const conveyor of conveyors) {
@@ -621,7 +615,6 @@ export class MapPage {
     const providers = loaded(this.world)?.providers ?? [];
     const says = this.says();
     const platformTooltipsOnTheRailLayer = this.rails.showsPlatforms();
-    if (!this.map) return;
 
     this.providerLayer.clearLayers();
     for (const provider of providers) {
@@ -656,10 +649,9 @@ export class MapPage {
     const world = loaded(this.world);
     const says = this.says();
     const platformTooltipsOnTheRailLayer = this.rails.showsPlatforms();
-    if (!this.map) return;
+    const highlighted = this.highlighted();
 
     this.otherLayer.clearLayers();
-    const highlighted = this.highlighted();
     const consumerColour = '#ab47bc';
     const logisticsColour = '#78909c';
     const style = (consumer: boolean): L.PathOptions => ({
@@ -722,18 +714,19 @@ export class MapPage {
 
   private opensFactory(shape: L.Path, id: string, owner: OutlinedFactory | undefined): void {
     if (!owner) return;
-    shape.on('click', (event: L.LeafletMouseEvent) => {
-      if (this.choosesAnArea()) return;
-      L.DomEvent.stopPropagation(event);
-      if (touchScreen() && (this.tapped() !== id || this.factoryId() !== owner.factoryId)) {
-        this.shownStatus.set(null);
-        this.factoryId.set(owner.factoryId);
-        this.tapped.set(id);
-        this.openLabel(shape, owner);
-        return;
-      }
-      this.openFactory(owner);
-    });
+    shape.on('click', (event: L.LeafletMouseEvent) =>
+      this.ownLayer.click(() => {
+        L.DomEvent.stopPropagation(event);
+        if (touchScreen() && (this.tapped() !== id || this.factoryId() !== owner.factoryId)) {
+          this.shownStatus.set(null);
+          this.factoryId.set(owner.factoryId);
+          this.tapped.set(id);
+          this.openLabel(shape, owner);
+          return;
+        }
+        this.openFactory(owner);
+      }),
+    );
   }
 
   private reopenTapped(id: string, shape: L.Path, owner: OutlinedFactory | undefined): void {
@@ -756,11 +749,12 @@ export class MapPage {
   }
 
   private explainsWhy(shape: L.Path, machine: HeldBackMachine): void {
-    shape.on('click', (event: L.LeafletMouseEvent) => {
-      if (this.choosesAnArea()) return;
-      L.DomEvent.stopPropagation(event);
-      this.explainer.explain(machine, this.id()!);
-    });
+    shape.on('click', (event: L.LeafletMouseEvent) =>
+      this.ownLayer.click(() => {
+        L.DomEvent.stopPropagation(event);
+        this.explainer.explain(machine, this.id()!);
+      }),
+    );
   }
 
   private limitLine(finding: LimitFacts): string {
@@ -823,7 +817,6 @@ export class MapPage {
   private drawNodes(): void {
     const nodes = this.nodesShown();
     const takers = nodeTakers(loaded(this.world)?.providers ?? []);
-    if (!this.map) return;
 
     this.nodeLayer.clearLayers();
     for (const node of nodes) {
@@ -862,7 +855,6 @@ export class MapPage {
 
   private ringShown(): void {
     const points = this.shownStatus() ? this.highlightedPoints() : [];
-    if (!this.map) return;
 
     this.shownLayer.clearLayers();
     for (const point of points)
@@ -879,7 +871,7 @@ export class MapPage {
     const id = this.focus();
     const point = this.linkedPoint();
     const mapIsIn = loaded(this.world) !== undefined;
-    if (!this.map || !id) return;
+    if (!id) return;
 
     this.focusLayer.clearLayers();
     if (!point) return;
