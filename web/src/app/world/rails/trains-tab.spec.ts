@@ -172,28 +172,43 @@ async function render() {
 }
 
 describe('TrainsTab: every train, and the chosen one to scale with its timetable', () => {
-  it('lists every train as a row with a dot in its own colour, none chosen at first', async () => {
+  it('lists every train as a row with a dot in its own colour, the ones with a risk first, none chosen at first', async () => {
     const { pills, element } = await render();
 
     expect(pills().map((pill) => pill.querySelector('.name')?.textContent?.trim())).toEqual([
+      'Ore Run',
       'Coal Express',
+      'Ghost Run',
       'Shunter',
       'Shuttle',
-      'Ghost Run',
       'Unnamed train',
-      'Ore Run',
     ]);
     expect(pills().map((pill) => pill.style.getPropertyValue('--train'))).toEqual([
       '#26c6da',
+      '#26c6da',
+      '#f06292',
       '#ffca28',
       '#9ccc65',
-      '#f06292',
       '#9575cd',
-      '#26c6da',
     ]);
     expect(pills().every((pill) => pill.querySelector('.swatch'))).toBe(true);
     expect(pills().every((pill) => pill.getAttribute('aria-expanded') === 'false')).toBe(true);
     expect(element.querySelector('.train')).toBeNull();
+  });
+
+  it('lists the trains by name when their risks were not checked', async () => {
+    const { pills, fixture, host } = await render();
+    host.trains.set([shuttle, nameless, { ...oreRun, risks: [], riskCount: 0 }, coalExpress]);
+    host.riskKinds.set([]);
+    host.notChecked.set('Read before trains were read.');
+    await fixture.whenStable();
+
+    expect(pills().map((pill) => pill.querySelector('.name')?.textContent?.trim())).toEqual([
+      'Coal Express',
+      'Ore Run',
+      'Shuttle',
+      'Unnamed train',
+    ]);
   });
 
   it('colours each train as it is coloured among all the trains, when it lists only some', async () => {
@@ -205,8 +220,8 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
 
     const colours = routeColours(all);
     expect(pills().map((pill) => pill.style.getPropertyValue('--train'))).toEqual([
-      colours.get(shuttle.id),
       colours.get(oreRun.id),
+      colours.get(shuttle.id),
     ]);
     expect(colours.get(shuttle.id)).not.toBe(routeColours([shuttle, oreRun]).get(shuttle.id));
   });
@@ -231,10 +246,26 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
 
     await pick('Shunter');
     expect(host.chosen()).toBe('shunter');
-    expect(pills()[1].getAttribute('aria-expanded')).toBe('true');
+    expect(pills()[3].getAttribute('aria-expanded')).toBe('true');
 
     await pick('Shunter');
     expect(host.chosen()).toBeNull();
+  });
+
+  it('keeps a chosen train chosen when a risk found for it moves its row up', async () => {
+    const { pick, pills, host, fixture, text } = await render();
+    await pick('Shuttle');
+    expect(pills()[4].getAttribute('aria-expanded')).toBe('true');
+
+    host.trains.update((trains) =>
+      trains.map((train) =>
+        train.id === shuttle.id ? { ...train, risks: oreRun.risks, riskCount: 2 } : train,
+      ),
+    );
+    await fixture.whenStable();
+
+    expect(pills()[1].getAttribute('aria-expanded')).toBe('true');
+    expect(text('.train h3')).toMatch(/^Shuttle/);
   });
 
   it("folds a chosen train's details open right below its row, and folds them back when another is chosen", async () => {
@@ -242,13 +273,13 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
 
     await pick('Coal Express');
     const opened = element.querySelector('.train');
-    expect(opened?.previousElementSibling).toBe(pills()[0]);
-    expect(pills()[0].getAttribute('aria-controls')).toBe(opened?.id);
+    expect(opened?.previousElementSibling).toBe(pills()[1]);
+    expect(pills()[1].getAttribute('aria-controls')).toBe(opened?.id);
 
     await pick('Shunter');
     expect(element.querySelectorAll('.train').length).toBe(1);
-    expect(element.querySelector('.train')?.previousElementSibling).toBe(pills()[1]);
-    expect(pills()[0].getAttribute('aria-expanded')).toBe('false');
+    expect(element.querySelector('.train')?.previousElementSibling).toBe(pills()[3]);
+    expect(pills()[1].getAttribute('aria-expanded')).toBe('false');
 
     await pick('Shunter');
     expect(element.querySelector('.train')).toBeNull();
@@ -366,8 +397,8 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
 
     expect(
       pills().map((pill) => pill.querySelector('.risk-count')?.getAttribute('aria-label')),
-    ).toEqual(['0 risks', '0 risks', '0 risks', '0 risks', '0 risks', '2 risks']);
-    expect(pills()[5].querySelector('.risk-count')?.textContent?.trim()).toBe('2');
+    ).toEqual(['2 risks', '0 risks', '0 risks', '0 risks', '0 risks', '0 risks']);
+    expect(pills()[0].querySelector('.risk-count')?.textContent?.trim()).toBe('2');
   });
 
   it("lists the chosen train's risks in order, each with its leg and where it sits", async () => {

@@ -45,6 +45,42 @@ const marker = (page: Page, kind: string) => page.locator(`.leaflet-rails-pane p
 
 const trainsTab = (page: Page) => page.locator('app-trains-tab');
 
+const theTrainsRisksFirst = [
+  'A13 Wrong',
+  'T6 Wrong 2',
+  'A9 Wrong',
+  'T6 Wrong 1',
+  'A14 Wrong 1',
+  'A14 Wrong 2',
+  'A15 Wrong 1',
+  'A15 Wrong 2',
+  'A15 Wrong 3',
+  'T1 Wrong 1',
+  'T2 Wrong 1',
+  'T2 Wrong 2',
+  'T2 Right 1',
+  'T2 Right 2',
+  'T4 Wrong',
+  'T5 Wrong 1',
+  'T5 Wrong 2',
+  'A13 Right',
+  'A14 Right',
+  'A15 Right 1',
+  'A15 Right 2',
+  'A9 Right',
+  'G3 1',
+  'G3 2',
+  'T1 Right 1',
+  'T1 Right 2',
+  'T1 Right 3',
+  'T1 Wrong 2',
+  'T4 Right',
+  'T5 Right 1',
+  'T5 Right 2',
+  'T7',
+  'T8',
+];
+
 const routeOutline = (page: Page) => page.locator('.leaflet-rails-pane path.route-outline');
 
 const standingCars = (page: Page) => page.locator('.leaflet-rails-standing-pane path.standing-car');
@@ -420,7 +456,7 @@ test.describe('the rail layer on the world map', () => {
 
     const pills = trainsTab(page).locator('.picker > li > button');
     await expect(pills).toHaveCount(33);
-    await expect(pills.locator('.name').first()).toHaveText('A13 Right');
+    await expect(pills.locator('.name')).toHaveText(theTrainsRisksFirst);
     await expect(pill(page, 'T2 Wrong 1').locator('.risk-count')).toHaveText('4');
     await expect(pill(page, 'T8').locator('.risk-count')).toHaveText('0');
     await expect(pills.first()).toHaveAttribute('aria-expanded', 'false');

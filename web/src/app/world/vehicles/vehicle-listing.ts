@@ -4,6 +4,7 @@ import { VehiclesResponse } from '../../api/models/vehicles-response';
 import { TooltipText } from '../marks-on-the-map';
 import { routeColours } from '../route-colours';
 import { RiskKind } from '../risks/risk-kind';
+import { risksFirst } from '../risks/risks-first';
 import { vehicleName, vehicleTypeNames } from './vehicle-path-facts';
 
 export interface ListedVehicle {
@@ -22,10 +23,10 @@ export function atTheirSavedPlaces(
   listed: readonly ListedVehicle[],
   stood: readonly MapVehicle[],
 ): VehicleAtItsSavedPlace[] {
-  const byId = new Map(stood.map((vehicle) => [vehicle.id, vehicle]));
-  return listed.flatMap(({ riskCount, ...vehicle }) => {
-    const there = byId.get(vehicle.id);
-    return there ? { ...vehicle, ...there } : [];
+  const byId = new Map(listed.map(({ riskCount, ...vehicle }) => [vehicle.id, vehicle]));
+  return stood.flatMap((there) => {
+    const vehicle = byId.get(there.id);
+    return vehicle ? { ...vehicle, ...there } : [];
   });
 }
 
@@ -57,14 +58,16 @@ export function vehicleListing(
   const colours = routeColours(answer.vehicles);
   return {
     state: 'ready',
-    vehicles: answer.vehicles.filter(listed).map((vehicle) => ({
-      id: vehicle.id,
-      colour: colours.get(vehicle.id) ?? '',
-      kind: vehicleTypeNames[vehicle.type],
-      name: vehicleName(vehicle),
-      error: vehicle.error,
-      riskCount: vehicle.riskCount,
-    })),
+    vehicles: risksFirst(answer.vehicles.filter(listed), answer.vehicleRiskKinds).map(
+      (vehicle) => ({
+        id: vehicle.id,
+        colour: colours.get(vehicle.id) ?? '',
+        kind: vehicleTypeNames[vehicle.type],
+        name: vehicleName(vehicle),
+        error: vehicle.error,
+        riskCount: vehicle.riskCount,
+      }),
+    ),
     riskKinds: answer.vehicleRiskKinds,
   };
 }

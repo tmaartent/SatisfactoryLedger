@@ -8,6 +8,7 @@ import { numberText } from '../risk-number';
 import { routeColours } from '../route-colours';
 import { DesignRiskDetails, Risk } from '../risks/design-listing';
 import { kindOf } from '../risks/risk-kind';
+import { risksFirst } from '../risks/risks-first';
 import { FlightLine, flightLine, MapPoint } from './flight-line';
 
 export interface ListedDroneRisk extends Risk, DesignRiskDetails {
@@ -66,8 +67,8 @@ export function droneListing(
   const drones = answer.drones.flatMap(({ id, home, pairedWith, queueing, riskIndexes }) =>
     pairedWith
       ? {
-          home: home.name,
-          firstRisk: riskIndexes.at(0),
+          name: home.name,
+          risks: risksAt(riskIndexes),
           row: {
             kind: 'flight',
             id,
@@ -89,8 +90,8 @@ export function droneListing(
   const portsWithoutAFlight = answer.ports
     .filter(({ riskIndexes }) => riskIndexes.length > 0)
     .map(({ port, riskIndexes }) => ({
-      home: port.name,
-      firstRisk: riskIndexes.at(0),
+      name: port.name,
+      risks: risksAt(riskIndexes),
       row: {
         kind: 'portWithoutAFlight',
         id: port.id,
@@ -104,7 +105,7 @@ export function droneListing(
   return {
     state: 'ready',
     drones: drones.map(({ row }) => row),
-    rows: [...drones, ...portsWithoutAFlight].sort(byFirstRiskThenHome).map(({ row }) => row),
+    rows: risksFirst([...drones, ...portsWithoutAFlight], answer.riskKinds).map(({ row }) => row),
     riskKinds: answer.riskKinds,
   };
 }
@@ -122,18 +123,6 @@ function listedRisk({ riskKinds }: DronesResponse, risk: DroneRiskResponse): Lis
     at: fromMetres(risk.port.position),
   };
 }
-
-interface InTheOrderOfTheRisks {
-  readonly home: string;
-  readonly firstRisk: number | undefined;
-}
-
-const AfterEveryRisk = Number.MAX_VALUE;
-
-const byFirstRiskThenHome = (a: InTheOrderOfTheRisks, b: InTheOrderOfTheRisks): number =>
-  (a.firstRisk ?? AfterEveryRisk) - (b.firstRisk ?? AfterEveryRisk) ||
-  Number(!a.home) - Number(!b.home) ||
-  a.home.localeCompare(b.home);
 
 const portName = ({ name }: DronePortResponse): string => name || 'Unnamed';
 

@@ -843,20 +843,20 @@ describe('vehiclesOnTheMap: the Vehicles tab', () => {
       riskKinds: [],
       vehicles: [
         {
-          id: 'id of ',
-          colour: '#26c6da',
-          kind: 'Truck',
-          name: 'Unnamed',
-          error: null,
-          riskCount: 0,
-        },
-        { id: 'id of f1', colour: '#ffca28', kind: 'Truck', name: 'f1', error: null, riskCount: 0 },
-        {
           id: 'id of v1',
           colour: '#9ccc65',
           kind: 'Fluid truck',
           name: 'v1',
           error: 'Unable to reach station',
+          riskCount: 0,
+        },
+        { id: 'id of f1', colour: '#ffca28', kind: 'Truck', name: 'f1', error: null, riskCount: 0 },
+        {
+          id: 'id of ',
+          colour: '#26c6da',
+          kind: 'Truck',
+          name: 'Unnamed',
+          error: null,
           riskCount: 0,
         },
       ],
@@ -1430,7 +1430,7 @@ describe('vehiclesOnTheMap: the vehicle risks (BR-A30)', () => {
 
     const listing = choice.listing();
     expect(listing.state === 'ready' && listing.vehicles.map((one) => one.riskCount)).toEqual([
-      0, 3, 1,
+      3, 1, 0,
     ]);
   });
 
@@ -1700,6 +1700,36 @@ describe('vehiclesOnTheMap: while the flow analysis is still being worked out', 
     expect(choice.details()?.risks).toHaveLength(3);
     expect(choice.riskFacts()?.risk.kind).toBe('incompatibleStation');
     expect(highlighted).not.toHaveBeenCalled();
+  });
+
+  it('keeps the chosen vehicle chosen when a fuel stop found for it moves its row up', async () => {
+    const fleet = (risks: VehicleRiskResponse[]): VehiclesResponse => ({
+      ...atRisk,
+      vehicles: [vehicle('a1'), cutOff('cut off', risks)],
+      vehicleRiskKinds: [
+        {
+          ...atRisk.vehicleRiskKinds[0],
+          kind: 'fuelStopCantKeepUp',
+          title: "Fuel stop can't keep up",
+        },
+      ],
+    });
+    const { choice, after } = await waiting(
+      { ...fleet([]), flowAnalysisPending: true },
+      fleet([fuelStop]),
+    );
+    const names = () => {
+      const listing = choice.listing();
+      return listing.state === 'ready' ? listing.vehicles.map(({ name }) => name) : [];
+    };
+    choice.chosen.set('id of cut off');
+    expect(names()).toEqual(['a1', 'cut off']);
+
+    await after(2000);
+
+    expect(names()).toEqual(['cut off', 'a1']);
+    expect(choice.chosen()).toBe('id of cut off');
+    expect(choice.details()?.risks).toHaveLength(1);
   });
 
   it('says why when asking again fails, and asks no more', async () => {

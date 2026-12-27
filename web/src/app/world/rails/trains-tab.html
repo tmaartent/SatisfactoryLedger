@@ -4,7 +4,7 @@
 }
 @if (trains().length > 0) {
   <ul class="picker" aria-label="Trains">
-    @for (train of trains(); track train.id; let index = $index) {
+    @for (train of rows(); track train.id; let index = $index) {
       <li>
         <button
           type="button"

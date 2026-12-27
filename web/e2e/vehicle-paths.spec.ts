@@ -49,7 +49,11 @@ interface RecordedStation {
   refuelling: string;
 }
 
-function recordedMap(): { vehiclePaths: RecordedPath[]; truckStations: RecordedStation[] } {
+function recordedMap(): {
+  vehiclePaths: RecordedPath[];
+  truckStations: RecordedStation[];
+  vehicles: { id: string }[];
+} {
   return JSON.parse(JSON.stringify(answers[`GET /api/v1/world/snapshots/${trucks}/map`].body));
 }
 
@@ -121,8 +125,32 @@ function withAFuelStopThatCantKeepUp(): RecordedVehicles {
 
 const pathsOf = (vehicle: RecordedVehicle) => new Set(vehicle.legs.flatMap((leg) => leg.paths));
 
-const vehicleButton = (page: Page, index: number) =>
-  listed(page).nth(index).locator('button.vehicle');
+const theFleetRisksFirst = [
+  ['E1 Wrong', '2'],
+  ['Unnamed', '1'],
+  ['Unnamed', '1'],
+  ['B3 Through', '2'],
+  ['f1', '1'],
+  ['Unnamed', '3'],
+  ['B1 WRONG LOOP 2', '1'],
+  ['Unnamed', '1'],
+  ['b3 sll', '1'],
+  ['B1 RIGHT LOOP 1', '0'],
+  ['B1 RIGHT LOOP 2', '0'],
+  ['E1', '0'],
+  ['E2 WRONG TRACTOR', '0'],
+  ['IO', '0'],
+  ['R1', '0'],
+  ['r2', '0'],
+  ['T1 Truck path', '0'],
+  ['v1', '0'],
+  ...Array.from({ length: 10 }, () => ['Unnamed', '0']),
+];
+
+const vehicleButton = (page: Page, name: string) =>
+  listed(page)
+    .filter({ has: page.locator('.name').getByText(name, { exact: true }) })
+    .locator('button.vehicle');
 
 const chosenVehicle = (page: Page) => page.getByRole('region', { name: 'Chosen vehicle' });
 
@@ -404,8 +432,8 @@ test.describe('the vehicle path layer on the world map', () => {
     await evidence(page, 'vehicle-at-its-saved-place', page.locator('.map'), tooltip(page));
 
     const fleet = recordedFleet();
-    const itsIndex = fleet.findIndex((vehicle) => vehicle.name === 'B1 WRONG LOOP 2');
-    const itsRow = vehicleButton(page, itsIndex);
+    const itself = fleet.find((vehicle) => vehicle.name === 'B1 WRONG LOOP 2')!;
+    const itsRow = vehicleButton(page, itself.name);
     await expect(vehiclesTab(page)).toHaveCount(0);
     await press(page, atAStation);
     await expect(itsRow).toHaveAttribute('aria-expanded', 'true');
@@ -416,7 +444,7 @@ test.describe('the vehicle path layer on the world map', () => {
     );
     await expect(atAStation).toHaveClass(/chosen/);
     await expect(vehiclesOnTheMap(page, '.faded')).toHaveCount(27);
-    await expect(routeOutline(page)).toHaveCount(pathsOf(fleet[itsIndex]).size);
+    await expect(routeOutline(page)).toHaveCount(pathsOf(itself).size);
     await mapStoppedMoving(page);
     await clearOfTheTab(page, routeOutline(page));
     if (!tabLiesOverPage(page)) await clearOfTheLegendAndTheFocus(page, atAStation);
@@ -427,13 +455,17 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(itsRow).toHaveAttribute('aria-expanded', 'true');
     await mapStoppedMoving(page);
 
-    const beside = fleet.findIndex((vehicle) => vehicle.id === UnnamedBesideB1WrongLoop2);
+    const beside = vehiclesOnTheMap(page).nth(
+      recordedMap().vehicles.findIndex((vehicle) => vehicle.id === UnnamedBesideB1WrongLoop2),
+    );
+    const besidesRow = vehiclesTab(page).locator('button.vehicle[aria-expanded="true"]');
     await page.locator('app-sidebar nav.rail button[aria-label="Path design"]').click();
     await expect(pathDesignTab(page)).toBeVisible();
     await expect(vehiclesTab(page)).toHaveCount(0);
-    await press(page, vehiclesOnTheMap(page).nth(beside));
-    await expect(vehicleButton(page, beside)).toHaveAttribute('aria-expanded', 'true');
-    await expect(vehicleButton(page, beside)).toBeInViewport({ ratio: WholeButForHalfAPixel });
+    await press(page, beside);
+    await expect(beside).toHaveClass(/chosen/);
+    await expect(besidesRow.locator('.name')).toHaveText('Unnamed');
+    await expect(besidesRow).toBeInViewport({ ratio: WholeButForHalfAPixel });
     await expect(itsRow).toHaveAttribute('aria-expanded', 'false');
     await expect(atAStation).toHaveClass(/faded/);
 
@@ -494,15 +526,17 @@ test.describe('the vehicle path layer on the world map', () => {
     const e1Wrong = listed(page).filter({ has: page.getByText('E1 Wrong', { exact: true }) });
     await expect(e1Wrong.locator('.error')).toContainText('Too few stations');
     await expect(e1Wrong.locator('.risk-count')).toHaveText('2');
+    await expect(listed(page).locator('.name')).toHaveText(
+      theFleetRisksFirst.map(([name]) => name),
+    );
     await expect(listed(page).locator('.risk-count')).toHaveText(
-      fleet.map((vehicle) => `${vehicle.riskCount}`),
+      theFleetRisksFirst.map(([, risks]) => risks),
     );
     await expect(listed(page).locator('.name', { hasText: 'Unnamed' }).first()).toBeVisible();
     await evidence(page, 'vehicles-tab', vehiclesTab(page));
 
-    const io = fleet.findIndex((vehicle) => vehicle.name === 'IO');
-    const ioRoute = pathsOf(fleet[io]).size;
-    await vehicleButton(page, io).click();
+    const ioRoute = pathsOf(fleet.find((vehicle) => vehicle.name === 'IO')!).size;
+    await vehicleButton(page, 'IO').click();
     await expect(routeOutline(page)).toHaveCount(ioRoute);
     await expect(paths(page, ':not(.off-route)')).toHaveCount(ioRoute);
     await expect(paths(page, '.off-route')).toHaveCount(vehiclePaths().length - ioRoute);
@@ -523,11 +557,12 @@ test.describe('the vehicle path layer on the world map', () => {
     if (!tabLiesOverPage(page)) await clearOfTheLegendAndTheFocus(page, routeOutline(page));
     await evidence(page, 'vehicle-route', details, page.locator('.map'));
 
-    const e2Wrong = fleet.findIndex(
-      (vehicle) => vehicle.legs.length === 2 && vehicle.legs.some((leg) => leg.problem === 'noWay'),
-    );
-    await vehicleButton(page, e2Wrong).click();
-    await expect(vehicleButton(page, io)).toHaveAttribute('aria-expanded', 'false');
+    await listed(page)
+      .filter({ hasText: 'Unable to reach station' })
+      .last()
+      .locator('button.vehicle')
+      .click();
+    await expect(vehicleButton(page, 'IO')).toHaveAttribute('aria-expanded', 'false');
     await expect(details).toContainText('E2 Wrong Out → E2 Wrong In: no way there');
     await expect(details).toContainText('not known: a leg has no predicted way');
     await expect(details.locator('.error')).toContainText('Unable to reach station');
@@ -560,12 +595,13 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(chosenVehicleRisk(page)).toHaveCount(0);
     await expect(page.locator('path.picked-risk-place')).toHaveCount(0);
 
-    const b1Loop2 = fleet.findIndex((vehicle) => vehicle.name === 'B1 WRONG LOOP 2');
+    const b1Loop2 = fleet.find((vehicle) => vehicle.name === 'B1 WRONG LOOP 2')!;
     const lockedWithIt = fleet.find(
-      (vehicle, index) =>
-        index !== b1Loop2 && vehicle.risks.some((risk) => risk.kind === 'waitCycleAtIntersections'),
+      (vehicle) =>
+        vehicle !== b1Loop2 &&
+        vehicle.risks.some((risk) => risk.kind === 'waitCycleAtIntersections'),
     )!;
-    await vehicleButton(page, b1Loop2).click();
+    await vehicleButton(page, b1Loop2.name).click();
     await expect(details.locator('.error')).toContainText('waiting for a junction');
     await expect(details.locator('ol.risks li')).toHaveText([
       /Wait cycle at intersections · .*, which waits for .*2 stops · 2 vehicles · vehicles: /,
@@ -579,7 +615,7 @@ test.describe('the vehicle path layer on the world map', () => {
       chosenVehicleRisk(page).locator('ul[aria-label="Vehicles it concerns"] li'),
     ).toHaveCount(2);
     await expect(routeOutline(page)).toHaveCount(
-      pathsOf(fleet[b1Loop2]).size + pathsOf(lockedWithIt).size,
+      pathsOf(b1Loop2).size + pathsOf(lockedWithIt).size,
     );
     await expect(page.locator('path.route-outline:not(.dashed)')).toHaveCount(0);
     await mapStoppedMoving(page);
@@ -587,8 +623,7 @@ test.describe('the vehicle path layer on the world map', () => {
     await chosenVehicleRisk(page).scrollIntoViewIfNeeded();
     await evidence(page, 'vehicle-wait-cycle', chosenVehicleRisk(page), page.locator('.map'));
 
-    const f1Index = fleet.findIndex((vehicle) => vehicle.name === 'f1');
-    await vehicleButton(page, f1Index).click();
+    await vehicleButton(page, 'f1').click();
     await expect(details.locator('ol.risks li')).toHaveText([
       /No fuel on the route · fuel: Coal; stops: f1 coal fuel limited, far off station · \s*f1 coal fuel limited at .*2 stops/,
     ]);
@@ -600,8 +635,7 @@ test.describe('the vehicle path layer on the world map', () => {
     await chosenVehicleRisk(page).scrollIntoViewIfNeeded();
     await evidence(page, 'vehicle-no-fuel', chosenVehicleRisk(page), page.locator('.map'));
 
-    const b3Through = fleet.findIndex((vehicle) => vehicle.name === 'B3 Through');
-    await vehicleButton(page, b3Through).click();
+    await vehicleButton(page, 'B3 Through').click();
     await expect(details.locator('ol.risks li')).toHaveText([
       /No fuel on the route/,
       /Station on a through path · docking there: b3 sll; held up: B3 Through · \s*B3 2 at /,
@@ -612,7 +646,7 @@ test.describe('the vehicle path layer on the world map', () => {
       chosenVehicleRisk(page).locator('ul[aria-label="Vehicles it concerns"] li'),
     ).toHaveCount(2);
 
-    await vehicleButton(page, b3Through).click();
+    await vehicleButton(page, 'B3 Through').click();
     await expect(details).toHaveCount(0);
     await expect(routeOutline(page)).toHaveCount(0);
     await expect(paths(page, '.off-route')).toHaveCount(0);
@@ -727,10 +761,7 @@ test.describe('the vehicle path layer on the world map', () => {
       /^Not checked at B1 WRONG IN LOOP 1/,
       "Not checked at E2 Wrong In: a vehicle that stops there has a leg that can't be predicted.",
     ]);
-    await vehicleButton(
-      page,
-      short.vehicles.findIndex(({ name }) => name === 'IO'),
-    ).click();
+    await vehicleButton(page, 'IO').click();
     await expect(chosenVehicle(page).locator('ol.risks li')).toHaveText([
       /Fuel stop can't keep up · Packaged Ionized Fuel: needed 0\.06\/min, the belts could bring 0\.05\/min; shares: IO 0\.06\/min · \s*IO IN at /,
     ]);

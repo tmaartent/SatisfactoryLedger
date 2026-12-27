@@ -127,14 +127,20 @@ test.describe('the vehicle paths in the 3D view of an area', () => {
     const ofTheArea = vehiclesOfTheArea();
     expect(ofTheArea.length).toBeGreaterThan(0);
     expect(ofTheArea.length).toBeLessThan(recordedFleet().length);
-    await expect(listed.locator('.name')).toHaveText(ofTheArea.map(nameShown));
-    const named = ofTheArea.findIndex((vehicle) => vehicle.name !== '');
-    const row = listed.nth(named);
+    await expect(listed).toHaveCount(ofTheArea.length);
+    const names = await listed.locator('.name').allInnerTexts();
+    expect([...names].sort()).toEqual(ofTheArea.map(nameShown).sort());
+    const counts = (await listed.locator('.risk-count').allInnerTexts()).map(Number);
+    const withARisk = counts.filter((count) => count > 0).length;
+    expect(withARisk).toBeGreaterThan(0);
+    expect(counts.slice(withARisk).every((count) => count === 0)).toBe(true);
+    const { name } = ofTheArea.find((vehicle) => vehicle.name !== '')!;
+    const row = listed.nth(names.indexOf(name));
     const colour = rgbOf(await row.evaluate((li) => li.style.getPropertyValue('--vehicle')));
     const litInColour = async () => (await lit(page, colour, masks(page))).count;
     await row.locator('button.vehicle').click();
     const chosen = chosenVehicle(page);
-    await expect(chosen.getByRole('heading', { level: 3 })).toContainText(ofTheArea[named].name);
+    await expect(chosen.getByRole('heading', { level: 3 })).toContainText(name);
     await expect(chosen).toContainText('Route length');
     let withRoute = 0;
     if (viewUncovered) {

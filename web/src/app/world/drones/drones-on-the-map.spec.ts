@@ -211,10 +211,10 @@ describe('dronesOnTheMap', () => {
   });
 
   describe('BR-A31: the drone risks', () => {
-    const pick = (choice: DroneChoice, row: number) => {
+    const pick = (choice: DroneChoice, row: string) => {
       const listing = choice.listing();
       if (listing.state !== 'ready') throw new Error(listing.state);
-      choice.pickedRisk.set(listing.rows[row].risks[0]);
+      choice.pickedRisk.set(listing.rows.find(({ id }) => id === row)!.risks[0]);
       TestBed.tick();
     };
 
@@ -234,7 +234,7 @@ describe('dronesOnTheMap', () => {
       drones.choice.chosen.set(ofNorth);
       TestBed.tick();
 
-      pick(drones.choice, 0);
+      pick(drones.choice, ofNorth);
       expect(highlight).toHaveBeenCalledTimes(2);
       const { bounds } = highlight.mock.calls[1][0];
       expect([bounds.getSouthWest(), bounds.getNorthEast()]).toEqual([
@@ -254,7 +254,7 @@ describe('dronesOnTheMap', () => {
       drones.shown.set(false);
       TestBed.tick();
 
-      pick(drones.choice, 0);
+      pick(drones.choice, ofNorth);
 
       expect(drones.shown()).toBe(true);
       expect(drawn('path.flight-line')).toHaveLength(2);
@@ -265,7 +265,7 @@ describe('dronesOnTheMap', () => {
 
       drones.choice.chosen.set(alone.id);
       TestBed.tick();
-      pick(drones.choice, 1);
+      pick(drones.choice, alone.id);
 
       expect(look('.port-without-a-flight')).toEqual([['#f06292', '3', '1', null]]);
       expect(highlight.mock.calls.map(([{ bounds }]) => bounds.getCenter())).toEqual([

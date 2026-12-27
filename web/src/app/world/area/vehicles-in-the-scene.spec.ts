@@ -613,8 +613,8 @@ describe("the vehicles in an area's 3D view", () => {
 
     const listing = vehicles.choice.listing();
     expect(listing.state === 'ready' && listing.vehicles.map(({ name }) => name)).toEqual([
-      'drives past the edge',
       'drives elsewhere',
+      'drives past the edge',
     ]);
     expect(vehicles.offersTab()).toBe(true);
     expect(vehicles.bounds().min.x).toBeCloseTo(sceneX(60));
