@@ -55,7 +55,7 @@ public sealed class OwnerWorldCounts(LedgerApiFactory api) : IAsyncLifetime
 
     private static IEnumerable<string> TrainCounts(JsonNode rails)
     {
-        List<string> found = [.. rails["trains"]!.AsArray().SelectMany(train => train!["risks"]!.AsArray()).Select(risk => risk!["kind"]!.GetValue<string>())];
+        List<string> found = [.. rails["trainRisks"]!.AsArray().Select(risk => risk!["kind"]!.GetValue<string>())];
         return rails["trainRiskKinds"]!.AsArray().Select(kind =>
         {
             string name = kind!["kind"]!.GetValue<string>();

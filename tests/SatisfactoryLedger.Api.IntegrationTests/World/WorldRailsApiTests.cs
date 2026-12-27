@@ -67,6 +67,26 @@ public sealed class WorldRailsApiTests(LedgerApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_risk_of_several_trains_is_answered_once_and_each_of_its_trains_points_at_it()
+    {
+        await _client.ImportAsync(CatalogClient.GameFile);
+        Snapshot snapshot = await _client.ImportSaveAsync(WorldClient.RailTestWorld);
+
+        JsonNode rails = await _client.GetWorkedOutAsync($"/api/v1/world/snapshots/{snapshot.Id}/rails");
+
+        JsonArray risks = rails["trainRisks"]!.AsArray();
+        Assert.Equal(rails["trainRiskKinds"]!.AsArray().Sum(kind => kind!["count"]!.GetValue<int>()), risks.Count);
+        int[] shared = [.. Enumerable.Range(0, risks.Count).Where(index => risks[index]!["trains"]!.AsArray().Count > 1)];
+        Assert.NotEmpty(shared);
+        Assert.All(shared, index => Assert.Equal(
+            risks[index]!["trains"]!.AsArray().Select(id => id!.GetValue<string>()).Order(),
+            rails["trains"]!.AsArray()
+                .Where(train => train!["riskIndexes"]!.AsArray().Any(pointedAt => pointedAt!.GetValue<int>() == index))
+                .Select(train => train!["id"]!.GetValue<string>()).Order()));
+        Assert.All(rails["trains"]!.AsArray(), train => Assert.Equal((null, null), (train!["risks"], train["riskCount"])));
+    }
+
+    [Fact]
     public async Task After_an_import_the_rail_design_risks_are_answered_from_the_stored_rails()
     {
         Snapshot snapshot = await ImportTestWorldAsync();

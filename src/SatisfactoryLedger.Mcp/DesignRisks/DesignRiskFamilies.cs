@@ -14,7 +14,7 @@ internal sealed class DesignRiskFamilies(IEnumerable<IDesignRiskFamily> families
 
     private readonly IReadOnlyList<IDesignRiskFamily> _families = [.. families];
 
-    public static IReadOnlyList<DesignRiskAnswer> RisksOf(TrainResponse train, RailsResponse rails) => TrainRisks.Of(rails, train.Risks).WorstFirst;
+    public static IReadOnlyList<DesignRiskAnswer> RisksOf(TrainResponse train, RailsResponse rails) => TrainRisks.Of(rails, train.RiskIndexes).WorstFirst;
 
     public static IReadOnlyList<DesignRiskAnswer> RisksOf(VehicleResponse vehicle, VehiclesResponse vehicles, GameData game) =>
         VehicleRisks.Of(vehicles, vehicle.Risks, game).WorstFirst;

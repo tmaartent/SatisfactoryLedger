@@ -2,8 +2,8 @@ import { CurvePointDocument } from '../../api/models/curve-point-document';
 import { MapRails } from '../../api/models/map-rails';
 import { TrackCurvePoint } from '../../api/models/track-curve-point';
 import { TrackPosition } from '../../api/models/track-position';
-import { TrainResponse } from '../../api/models/train-response';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
+import { Train } from '../rails/rails';
 import { Area, curveInArea, inArea, inCentimetres } from './area-model';
 
 export function curveInCentimetres(curve: readonly TrackCurvePoint[]): CurvePointDocument[] {
@@ -14,15 +14,12 @@ export function curveInCentimetres(curve: readonly TrackCurvePoint[]): CurvePoin
   }));
 }
 
-export function trainsInArea(trains: readonly TrainResponse[], area: Area): TrainResponse[] {
+export function trainsInArea(trains: readonly Train[], area: Area): Train[] {
   const inside = (risk: TrainRiskResponse) =>
     risk.position !== null && inArea(inCentimetres(risk.position), area);
   return trains
-    .map((train) => {
-      const risks = train.risks.filter(inside);
-      return { ...train, risks, riskCount: risks.length };
-    })
-    .filter((train) => train.riskCount > 0);
+    .map((train) => ({ ...train, risks: train.risks.filter(inside) }))
+    .filter((train) => train.risks.length > 0);
 }
 
 export function railsInArea(rails: MapRails, area: Area): MapRails {

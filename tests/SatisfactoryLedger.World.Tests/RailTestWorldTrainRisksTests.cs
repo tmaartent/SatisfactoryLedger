@@ -139,7 +139,8 @@ public class RailTestWorldTrainRisksTests
         return Rails.Trains.Where(train => ids.Contains(train.Id));
     }
 
-    private static IReadOnlyList<TrainRiskResponse> RisksOf(Wire.TrainResult train) => Answer.Trains.Single(answered => answered.Id == train.Id).Risks;
+    private static IEnumerable<TrainRiskResponse> RisksOf(Wire.TrainResult train) =>
+        Answer.Trains.Single(answered => answered.Id == train.Id).RiskIndexes.Select(index => Answer.TrainRisks[index]);
 
     private static string Describe(Wire.TrainResult train)
     {

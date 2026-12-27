@@ -8,5 +8,6 @@ internal sealed record RailsResponse(
     IReadOnlyList<TrackResponse> Tracks,
     IReadOnlyList<SwitchResponse> Switches,
     IReadOnlyList<TrainResponse> Trains,
+    IReadOnlyList<TrainRiskResponse> TrainRisks,
     IReadOnlyList<RiskKindResponse<TrainRiskKind, TrainRiskOrder>> TrainRiskKinds,
     string? TrainRisksNotCheckedBecause);

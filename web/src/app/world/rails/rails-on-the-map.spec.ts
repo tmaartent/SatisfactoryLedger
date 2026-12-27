@@ -89,6 +89,7 @@ const withASideTrack: RailsResponse = {
   tracks: [block('main'), block('side')],
   switches: [],
   trains: [],
+  trainRisks: [],
   trainRiskKinds: [],
   trainRisksNotCheckedBecause: null,
 };
@@ -193,13 +194,40 @@ const coalExpress: TrainResponse = {
     },
   ],
   unpredictableLegs: [],
-  risks: [trainRisk],
-  riskCount: 1,
+  riskIndexes: [0],
 };
 
-const withATrain: RailsResponse = { ...withASideTrack, trains: [coalExpress] };
+const withATrain: RailsResponse = {
+  ...withASideTrack,
+  trains: [coalExpress],
+  trainRisks: [trainRisk],
+};
 
 describe('the rails on the map', () => {
+  it('gives each train the risks it points at, a risk of several trains as one object', async () => {
+    const waitCycle: TrainRiskResponse = {
+      ...trainRisk,
+      kind: 'waitCycle',
+      trains: ['coal', 'ore'],
+      standing: null,
+    };
+    const { onTheMap } = await onAMap({
+      ...withASideTrack,
+      trains: [
+        { ...coalExpress, riskIndexes: [1, 0] },
+        { ...coalExpress, id: 'ore', riskIndexes: [1] },
+        { ...coalExpress, id: 'sand', riskIndexes: [] },
+      ],
+      trainRisks: [trainRisk, waitCycle],
+    });
+
+    const [coal, ore, sand] = onTheMap.trainReport()?.trains ?? [];
+    expect(coal.risks).toEqual([waitCycle, trainRisk]);
+    expect(ore.risks).toEqual([waitCycle]);
+    expect(ore.risks[0]).toBe(coal.risks[0]);
+    expect(sand.risks).toEqual([]);
+  });
+
   it("draws the snapshot's tracks once it is on a map", async () => {
     const { element } = await onAMap();
 
