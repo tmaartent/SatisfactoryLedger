@@ -92,7 +92,7 @@ internal static partial class IronWorld
             nearestStation,
         };
 
-    private static object VehicleStop(string node, string? station, string? name) => new { node, station, name };
+    private static object VehicleStop(string node, string? station, string? name) => new { node, station, name, fluid = station is null ? (bool?)null : false };
 
     private static object Wait(object stop, params string[] vehicles) => new { stop, vehicles };
 

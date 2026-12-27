@@ -3,7 +3,7 @@ import { VehicleLegProblem } from '../../api/models/vehicle-leg-problem';
 import { VehicleResponse } from '../../api/models/vehicle-response';
 import { VehiclesResponse } from '../../api/models/vehicles-response';
 import { ListedVehicle } from './vehicle-listing';
-import { stopNames } from './stop-name';
+import { stopName } from './stop-name';
 import { fuelHandedOut, savedPlaceTexts, WhereItStood } from './vehicle-path-facts';
 import { VehicleRiskFacts, vehicleRiskFacts } from './vehicle-risk-facts';
 
@@ -45,20 +45,17 @@ export interface VehicleDetailsOf {
 export function vehicleDetails(of: VehicleDetailsOf): VehicleDetails {
   const { vehicle, listed, fleet, stations, itemName, stood } = of;
   const byId = new Map(stations.map((station) => [station.id, station]));
-  const stationName = stopNames(stations);
   return {
     id: vehicle.id,
     name: listed.name,
     kind: listed.kind,
     error: listed.error,
     savedPlace: savedPlaceTexts[stood],
-    stops: vehicle.stops.map((stop) => stationName(stop.station)),
+    stops: vehicle.stops.map(stopName),
     unpredictable: vehicle.legs.flatMap(({ from, to, problem }) =>
-      problem
-        ? [`${stationName(from.station)} → ${stationName(to.station)}: ${whyNotPredicted[problem]}`]
-        : [],
+      problem ? [`${stopName(from)} → ${stopName(to)}: ${whyNotPredicted[problem]}`] : [],
     ),
-    risks: vehicle.risks.map((risk) => vehicleRiskFacts(fleet, risk, stationName, itemName)),
+    risks: vehicle.risks.map((risk) => vehicleRiskFacts(fleet, risk, itemName)),
     routeLength: routeLengthText(vehicle),
     roundTrip:
       vehicle.roundTripSeconds === null
@@ -68,8 +65,8 @@ export function vehicleDetails(of: VehicleDetailsOf): VehicleDetails {
     refuelsAt: vehicle.refuelsAt.map((stop) => {
       const station = stop.station === null ? undefined : byId.get(stop.station);
       return station?.refuelling === 'known'
-        ? `${stationName(stop.station)}, which hands out ${fuelHandedOut(station, itemName)}`
-        : stationName(stop.station);
+        ? `${stopName(stop)}, which hands out ${fuelHandedOut(station, itemName)}`
+        : stopName(stop);
     }),
   };
 }

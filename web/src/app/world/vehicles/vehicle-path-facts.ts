@@ -90,7 +90,7 @@ function fuelText(station: MapTruckStation, itemName: (item: string) => string):
   }
 }
 
-export const truckStationName = (station: MapTruckStation): string =>
+export const truckStationName = (station: { name: string | null; fluid: boolean | null }): string =>
   station.name || (station.fluid ? 'Fluid truck station' : 'Truck station');
 
 function cargoText(station: MapTruckStation, itemName: (item: string) => string): string {

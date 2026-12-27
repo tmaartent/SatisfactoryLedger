@@ -37,6 +37,16 @@ public class VehiclesResultTests
         VehicleResult f1 = Assert.Single(VehiclePathsResult.Compute(VehiclePathsDocument.From(document)).Vehicles, vehicle => vehicle.Name == "f1");
 
         Assert.Equal(["f1 coal fuel limited", null], f1.Stops.Select(stop => stop.Name));
+        Assert.Null(f1.Stops[1].Fluid);
+    }
+
+    [Fact]
+    public void A_stop_says_whether_its_truck_station_is_for_fluids()
+    {
+        VehicleResult[] fluidTrucks = [.. Result.Vehicles.Where(vehicle => vehicle.Type == VehicleType.FluidTruck)];
+
+        Assert.Equal([false, false], Named("f1").Stops.Select(stop => stop.Fluid));
+        Assert.Contains(fluidTrucks.SelectMany(vehicle => vehicle.Stops), stop => stop.Fluid == true);
     }
 
     [Fact]

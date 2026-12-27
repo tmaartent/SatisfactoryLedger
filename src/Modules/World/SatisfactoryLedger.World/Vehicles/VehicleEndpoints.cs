@@ -27,7 +27,7 @@ internal static class VehicleEndpoints
             .WithName("GetVehicles")
             .WithSummary("What the analysis works out of a snapshot's vehicles: their routes, round trips, where they refuel and their vehicle risks")
             .WithDescription("Every vehicle that drives by itself with its type, name, the game's saved error in its wording, its fuel, "
-                + "its stops (the path node and the truck station docking there), its route leg by leg (the vehicle paths in order and the virtual length, "
+                + "its stops (the path node and the truck station docking there, with its name and whether it is for fluids), its route leg by leg (the vehicle paths in order and the virtual length, "
                 + "or why the leg has none: no way, or an exact tie), its route's virtual length, its round trip in seconds and the truck stations where it refuels. "
                 + "Each vehicle lists its vehicle risks with their count: not enough stations, a station it can't reach (with the stop it comes from), "
                 + "no fuel on the route (none of its stops can refuel it), "

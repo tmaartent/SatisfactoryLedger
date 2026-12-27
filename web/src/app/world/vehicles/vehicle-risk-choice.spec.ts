@@ -151,11 +151,11 @@ describe('the vehicle risk choice, one for the map and the 3D view (BR-A29)', ()
   describe('two risks of one vehicle alike but for where they come from', () => {
     const fromWater = {
       ...noFuel,
-      from: { node: 'node of Water in', station: 'Water in', name: 'Water in' },
+      from: { node: 'node of Water in', station: 'Water in', name: 'Water in', fluid: false },
     };
     const fromCoal = {
       ...noFuel,
-      from: { node: 'node of Coal in', station: 'Coal in', name: 'Coal in' },
+      from: { node: 'node of Coal in', station: 'Coal in', name: 'Coal in', fluid: false },
     };
     const twice = { ...truck, risks: [fromWater, fromCoal], riskCount: 2 };
 

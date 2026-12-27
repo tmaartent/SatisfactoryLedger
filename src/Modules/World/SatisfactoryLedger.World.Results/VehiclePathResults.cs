@@ -142,9 +142,9 @@ public static class VehiclePathResults
         [.. risk.HeldUp.Select(vehicle => vehicle.Id)]);
 
     private static Wire.VehicleStopResult StopOf(VehiclePathLayout layout, BuildableId stop) =>
-        layout.StationAt(stop) is { } station ? StopAt(station) : new Wire.VehicleStopResult(stop.Id, null, null);
+        layout.StationAt(stop) is { } station ? StopAt(station) : new Wire.VehicleStopResult(stop.Id, Station: null, Name: null, Fluid: null);
 
-    private static Wire.VehicleStopResult StopAt(TruckStation station) => new(station.DockingNode.Id, station.Id.Id, station.Name);
+    private static Wire.VehicleStopResult StopAt(TruckStation station) => new(station.DockingNode.Id, station.Id.Id, station.Name, station.Fluid);
 
     private static Wire.VehicleResult ResultOf(VehiclePathLayout layout, Vehicle vehicle)
     {
