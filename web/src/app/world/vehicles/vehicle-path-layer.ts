@@ -146,7 +146,7 @@ export class VehiclePathLayer {
       const place = pathDesign.placeOf(risk);
       L.marker(fromMetres(risk.position), {
         icon: L.divIcon({
-          html: `<span style="background-color: ${pathDesign.colours[risk.kind]}"></span>`,
+          html: `<span style="background-color: ${pathDesign.colourOf(risk.kind)}"></span>`,
           className: 'design-risk',
           iconSize: [RiskDot, RiskDot],
           iconAnchor: [RiskDot / 2 - x, RiskDot / 2 - y],
