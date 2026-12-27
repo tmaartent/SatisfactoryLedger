@@ -1,10 +1,11 @@
-import { computed, effect, ResourceRef, Signal, untracked, WritableSignal } from '@angular/core';
+import { computed, ResourceRef, Signal, untracked, WritableSignal } from '@angular/core';
 import * as L from 'leaflet';
 
 import { MapRails } from '../../api/models/map-rails';
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
 import { loaded } from '../../shared/loaded';
-import { MapView } from '../map/map-view';
+import { layerOnTheMap } from '../map/layer-on-the-map';
+import { MapView, ViewAsked } from '../map/map-view';
 import { layerToggle } from '../risks/layer-toggle';
 import { railAnalysis } from './rail-analysis';
 import { RailLayer } from './rail-layer';
@@ -37,7 +38,7 @@ export function railsOnTheMap(
   openTab: () => string | undefined,
   view: Pick<MapView, 'highlight'>,
 ): RailsOnTheMap {
-  const layer = new RailLayer();
+  const drawing = new RailLayer();
   const analysis = railAnalysis(params, shapes);
   const { answer, holdsRails } = analysis;
   const designReport = computed(() => loaded(analysis.designRisks));
@@ -63,23 +64,25 @@ export function railsOnTheMap(
   const signalErrors = analysis.signalErrors(choice.showUnusedDesignRisks);
 
   const draw = () =>
-    layer.draw(shapes(), loaded(answer), looks(), shown(), choice.chosenRoute(), signalErrors());
-  const fitToChosenTrain = () => {
+    drawing.draw(shapes(), loaded(answer), looks(), shown(), choice.chosenRoute(), signalErrors());
+  const routeOfTheChosenTrain = (): ViewAsked | null => {
     choice.chosen();
-    const bounds = layer.routeBounds(
+    const bounds = drawing.routeBounds(
       untracked(() => shapes()),
       untracked(choice.chosenRoute),
     );
-    if (bounds) view.highlight({ bounds, margin: 48, maxZoom: 1 });
+    return bounds && { bounds, margin: 48, maxZoom: 1 };
   };
-  const highlight = () => {
+  const highlightedRisk = (): ViewAsked | null => {
     const risk = choice.lit()?.place ?? null;
-    const bounds = layer.highlight(shapes(), risk);
-    if (bounds) view.highlight({ bounds, margin: 48, maxZoom: risk?.standing ? CarsApartZoom : 1 });
+    const bounds = drawing.highlight(shapes(), risk);
+    return bounds && { bounds, margin: 48, maxZoom: risk?.standing ? CarsApartZoom : 1 };
   };
-  effect(draw);
-  effect(highlight);
-  effect(fitToChosenTrain);
+  const layer = layerOnTheMap({
+    add: (map) => drawing.attach(map),
+    draws: [draw],
+    moves: { view, litRisk: highlightedRisk, chosen: routeOfTheChosenTrain },
+  });
 
   return {
     answer,
@@ -94,12 +97,6 @@ export function railsOnTheMap(
     shown,
     showsPlatforms: computed(() => holdsRails() && shown()),
     choice,
-    attach: (map) => {
-      layer.attach(map);
-      untracked(() => {
-        draw();
-        highlight();
-      });
-    },
+    attach: layer.attach,
   };
 }

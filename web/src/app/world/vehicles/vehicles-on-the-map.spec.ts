@@ -1316,6 +1316,21 @@ describe('vehiclesOnTheMap: choosing a vehicle', () => {
     expect(onTheMap.choice.chosen()).toBe('id of f1');
   });
 
+  it('leaves the map where it is when a path is clicked while a vehicle is selected', async () => {
+    const highlighted = vi.fn<MapView['highlight']>();
+    const { onTheMap, drawn, settled } = onAMap(aRoad, itsStations, runs, highlighted);
+    await settled();
+    onTheMap.choice.chosen.set('id of f1');
+    TestBed.tick();
+    highlighted.mockClear();
+
+    click(drawn('path.vehicle-path.connected')[0]);
+    TestBed.tick();
+
+    expect(drawn('path.picked-vehicle-path')).toHaveLength(1);
+    expect(highlighted).not.toHaveBeenCalled();
+  });
+
   it('draws no outline for a leg without a predicted way', async () => {
     const { onTheMap, drawn, settled } = onAMap(aRoad, itsStations, runs);
     await settled();
