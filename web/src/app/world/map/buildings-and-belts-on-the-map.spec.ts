@@ -11,7 +11,7 @@ import { HeldBackMachine } from '../explain/explainer';
 import { TracedFactory, outlineColours } from '../area/factory-outlines';
 import { Highlight, buildingsAndBeltsOnTheMap } from './buildings-and-belts-on-the-map';
 import { removeMapWorkingAroundLeafletZoomTimer } from './leaflet-zoom-timer-workaround';
-import { conveyorColours, purityColours, statusColours } from './map-model';
+import { purityColours, statusColours } from '../piece-colour';
 
 const maps: L.Map[] = [];
 
@@ -174,7 +174,6 @@ function onAMap(factories: readonly TracedFactory[] = []) {
   const found = signal<BuildableFacts['analysis']>(analysis);
   const highlight = signal<Highlight | null>(null);
   const platformsAreOnTheRailLayer = signal(false);
-  const choosingAnArea = signal(false);
   const explained: HeldBackMachine[] = [];
   const opened: string[] = [];
   const buildings = TestBed.runInInjectionContext(() =>
@@ -186,7 +185,6 @@ function onAMap(factories: readonly TracedFactory[] = []) {
       ),
       highlight,
       platformsAreOnTheRailLayer,
-      choosesAnArea: choosingAnArea,
       explainable: ({ limit }) => limit === 'starved',
       explain: (machine) => explained.push(machine),
       highlightFactory: (factoryId) =>
@@ -247,7 +245,6 @@ function onAMap(factories: readonly TracedFactory[] = []) {
     analysis: found,
     highlight,
     platformsAreOnTheRailLayer,
-    choosingAnArea,
     explained,
     opened,
     look,
@@ -297,20 +294,27 @@ describe('the buildings and belts on the map', () => {
       ]);
     });
 
+    const lineOf = ({
+      outline,
+      weight,
+      opacity,
+    }: ReturnType<ReturnType<typeof onAMap>['look']>) => [outline, weight, opacity];
+
     it('draws a bottleneck, and a pipe short of head lift, thicker and in a colour of their own', () => {
       const { look } = onAMap();
 
-      expect(
-        ['belt', 'pipe', 'full belt', 'short pipe'].map((id) => {
-          const { outline, weight, opacity } = look(id);
-          return [outline, weight, opacity];
-        }),
-      ).toEqual([
-        [conveyorColours.belt, 1.5, 0.6],
-        [conveyorColours.pipe, 2.5, 0.6],
-        [conveyorColours.bottleneck, 4, 1],
-        [conveyorColours.headLift, 3.5, 1],
+      expect(['belt', 'pipe', 'full belt', 'short pipe'].map((id) => lineOf(look(id)))).toEqual([
+        ['#90a4ae', 1.5, 0.6],
+        ['#4dd0e1', 2.5, 0.6],
+        ['#ef5350', 4, 1],
+        ['#ffa726', 3.5, 1],
       ]);
+    });
+
+    it('draws a belt with a loose end as a bottleneck', () => {
+      const { look } = onAMap();
+
+      expect(lineOf(look('loose belt'))).toEqual(lineOf(look('full belt')));
     });
   });
 
@@ -534,19 +538,6 @@ describe('the buildings and belts on the map', () => {
       click('smelter');
 
       expect([opened, explained]).toEqual([['iron'], []]);
-    });
-
-    it('opens and explains nothing while an area is being chosen', () => {
-      const owned = onAMap([ironHub]);
-      owned.choosingAnArea.set(true);
-      owned.click('smelter');
-      expect(owned.opened).toEqual([]);
-
-      TestBed.resetTestingModule();
-      const ofNoFactory = onAMap();
-      ofNoFactory.choosingAnArea.set(true);
-      ofNoFactory.click('smelter');
-      expect(ofNoFactory.explained).toEqual([]);
     });
   });
 

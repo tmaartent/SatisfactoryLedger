@@ -16,28 +16,34 @@ import { linkTo } from '../area/see-in-3d';
 import { BuildableText, BuildingText, ConveyorText } from '../buildable-text';
 import { HeldBackMachine } from '../explain/explainer';
 import { LimitFacts, limitText } from '../limit-text';
+import {
+  ConveyorLook,
+  LogisticsFillOnTheMap,
+  buildingColour,
+  conveyorColours,
+  conveyorLook,
+  providerEdgeOnTheMap,
+} from '../piece-colour';
 import { buildingShape } from './building-shape';
 import { layerOnTheMap } from './layer-on-the-map';
 import {
   buildingStyle,
   Contents,
-  conveyorColours,
   describeContents,
   escapeHtml,
-  headLiftLook,
   iconTag,
   locate,
-  purityColours,
   sampleCurve,
-  statusColours,
   toMapPoint,
 } from './map-model';
 import { ViewAsked } from './map-view';
 
-const ConsumerColour = '#ab47bc';
-const LogisticsColour = '#78909c';
-const LogisticsFill = '#546e7a';
-const ProviderColour = '#42a5f5';
+const ConveyorLines: Record<ConveyorLook, { weight: number; opacity: number }> = {
+  trouble: { weight: 4, opacity: 1 },
+  shortOfHeadLift: { weight: 3.5, opacity: 1 },
+  belt: { weight: 1.5, opacity: 0.6 },
+  pipe: { weight: 2.5, opacity: 0.6 },
+};
 const Ring = { radius: 12, color: '#ffeb3b', weight: 2, fill: false, interactive: false };
 const Dots = { provider: 5, logisticsOrConsumer: 2 };
 const TrainPlatforms = new Set([
@@ -55,7 +61,6 @@ export interface BuildingsAndBeltsView {
   readonly says: () => BuildableText;
   readonly highlight: () => Highlight | null;
   readonly platformsAreOnTheRailLayer: () => boolean;
-  readonly choosesAnArea: () => boolean;
   readonly explainable: (machine: Pick<HeldBackMachine, 'limit'>) => boolean;
   readonly explain: (machine: HeldBackMachine) => void;
   readonly highlightFactory: (factoryId: string) => void;
@@ -129,12 +134,10 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
     return highlight?.of === 'factory' && highlight.factoryId === factoryId;
   };
   const onClick = (shape: L.Path, act: () => void) =>
-    shape.on('click', (event: L.LeafletMouseEvent) =>
-      layer.click(() => {
-        L.DomEvent.stopPropagation(event);
-        act();
-      }),
-    );
+    shape.on('click', (event: L.LeafletMouseEvent) => {
+      L.DomEvent.stopPropagation(event);
+      act();
+    });
   const opensFactory = (shape: L.Path, id: string, owner: OutlinedFactory) => {
     onClick(shape, () => {
       if (!touchScreen() || (tapped() === id && factoryIsHighlighted(owner))) {
@@ -158,7 +161,7 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
       machine,
       footprints(),
       buildingStyle(
-        statusColours[finding?.limit ?? 'unknown'],
+        buildingColour('machine', finding?.limit, 'map'),
         owner?.colour,
         pieces ? pieces.has(machine.id) : null,
       ),
@@ -189,14 +192,10 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
   const drawConveyor = (conveyor: MapConveyor) => {
     const it = view.says().conveyor(conveyor);
     const { bottleneck } = it;
-    const headLift = conveyor.headLift ? headLiftLook(conveyor.headLift) : null;
-    const short = headLift?.shortOfHeadLift === true;
+    const look = conveyorLook(conveyor, bottleneck !== null);
     const line = L.polyline(sampleCurve(conveyor.curve), {
-      color: bottleneck
-        ? conveyorColours.bottleneck
-        : (headLift?.colour ?? conveyorColours[conveyor.kind]),
-      weight: bottleneck ? 4 : short ? 3.5 : conveyor.kind === 'pipe' ? 2.5 : 1.5,
-      opacity: bottleneck || short ? 1 : 0.6,
+      color: conveyorColours[look],
+      ...ConveyorLines[look],
     });
     line.bindTooltip(
       (bottleneck
@@ -232,9 +231,9 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
       provider,
       footprints(),
       {
-        color: provider.purity ? purityColours[provider.purity] : ProviderColour,
+        color: providerEdgeOnTheMap(provider.purity),
         weight: 2,
-        fillColor: ProviderColour,
+        fillColor: buildingColour('provider', undefined, 'map'),
         fillOpacity: 0.6,
       },
       Dots.provider,
@@ -256,23 +255,18 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
   const drawLogisticsOrConsumer = (building: MapBuilding, kind: 'logistics' | 'consumer') => {
     const it = view.says().building({ id: building.id, kind });
     const generator = kind === 'consumer' && it.burns !== null ? it.finding : undefined;
-    const statusColour = generator && statusColours[generator.limit];
-    const ownColour = kind === 'consumer' ? ConsumerColour : LogisticsColour;
+    const colour = buildingColour(kind, generator?.limit, 'map');
     const owner = it.owner?.owner;
     const pieces = view.highlight()?.pieces;
     const shape = buildingShape(
       building,
       footprints(),
-      statusColour || owner || pieces
-        ? buildingStyle(
-            statusColour ?? ownColour,
-            owner?.colour,
-            pieces ? pieces.has(building.id) : null,
-          )
+      generator || owner || pieces
+        ? buildingStyle(colour, owner?.colour, pieces ? pieces.has(building.id) : null)
         : {
-            color: ownColour,
+            color: colour,
             weight: 1,
-            fillColor: kind === 'consumer' ? ConsumerColour : LogisticsFill,
+            fillColor: kind === 'consumer' ? colour : LogisticsFillOnTheMap,
             fillOpacity: 0.5,
           },
       Dots.logisticsOrConsumer,
@@ -310,7 +304,7 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
   const layer = layerOnTheMap({
     add: (map) => {
       for (const group of Object.values(groups)) group.addTo(map);
-      map.on('click', () => layer.click(() => tapped.set(null)));
+      map.on('click', () => tapped.set(null));
     },
     draws: [
       redrawing(groups.conveyors, ({ conveyors }) => conveyors.forEach(drawConveyor)),
@@ -326,7 +320,6 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
         for (const place of highlightedPlaces()) L.circleMarker(place, Ring).addTo(groups.rings);
       },
     ],
-    choosesAnArea: view.choosesAnArea,
   });
 
   return {

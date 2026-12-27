@@ -15,7 +15,7 @@ import {
   contentEntries,
   describeContents,
   dragColours,
-  headLiftLook,
+  describeHeadLift,
   describeRefuelling,
   refuellingFindings,
   describePipeFlow,
@@ -426,29 +426,21 @@ describe('map model', () => {
 
   describe("a pipe's head lift status (BR-A22)", () => {
     it('says how much head lift a pipe within head lift has to spare', () => {
-      expect(headLiftLook({ status: 'withinHeadLift', metres: 3.2 }).sentence).toBe(
+      expect(describeHeadLift({ status: 'withinHeadLift', metres: 3.2 })).toBe(
         'Head lift: 3.2 m to spare',
       );
     });
 
     it('says how much height a pipe near the limit has left under the max', () => {
-      expect(headLiftLook({ status: 'nearTheLimit', metres: 0.6 }).sentence).toBe(
+      expect(describeHeadLift({ status: 'nearTheLimit', metres: 0.6 })).toBe(
         'Head lift: near the limit, 0.6 m left under the max',
       );
     });
 
     it('says how far a pipe short of head lift climbs above the max', () => {
-      expect(headLiftLook({ status: 'shortOfHeadLift', metres: 4.3 }).sentence).toBe(
+      expect(describeHeadLift({ status: 'shortOfHeadLift', metres: 4.3 })).toBe(
         'Head lift: 4.3 m short: fluid may not get across',
       );
-    });
-
-    it('draws only a pipe short of head lift in a colour of its own', () => {
-      expect([
-        headLiftLook({ status: 'withinHeadLift', metres: 3.2 }).colour,
-        headLiftLook({ status: 'nearTheLimit', metres: 0.6 }).colour,
-        headLiftLook({ status: 'shortOfHeadLift', metres: 4.3 }).colour,
-      ]).toEqual(['#4dd0e1', '#4dd0e1', '#ffa726']);
     });
   });
 

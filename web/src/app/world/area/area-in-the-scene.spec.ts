@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { FactoryPreview } from '../../api/models/factory-preview';
 import { MapConveyor } from '../../api/models/map-conveyor';
 import { WorldMapResponse } from '../../api/models/world-map-response';
-import { conveyorColours, statusColours } from '../map/map-model';
+import { conveyorColours, statusColours } from '../piece-colour';
 import { AnalysisOfTheArea, AreaBuilding, areaInTheScene } from './area-in-the-scene';
 import { Area, UnconnectedToFactoryOpacity } from './area-model';
 import { outlineColours, TracedFactory } from './factory-outlines';
@@ -181,12 +181,12 @@ describe('the area in the 3D view', () => {
         throw new Error('the belt is not drawn');
       return tube.material.color.getHexString();
     };
-    expect(colour()).not.toBe(conveyorColours.bottleneck.slice(1));
+    expect(colour()).not.toBe(conveyorColours.trouble.slice(1));
 
     analysis.set({ machines: [], generators: [], bottlenecks: [{ id: 'belt' }] });
     settled();
 
-    expect(colour()).toBe(conveyorColours.bottleneck.slice(1));
+    expect(colour()).toBe(conveyorColours.trouble.slice(1));
   });
 
   it('outlines a machine in the colour of the factory that owns it', () => {

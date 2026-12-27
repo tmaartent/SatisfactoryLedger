@@ -73,12 +73,11 @@ const [ofNorth, ofSouth] = aFleet.drones.map(({ id }) => id);
 async function onAMap(answer: DronesResponse = aFleet) {
   const api = { invoke$Response: async () => ({ status: 200, body: answer }) };
   TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
-  const choosingAnArea = signal(false);
   const openTab = signal('drones');
   const highlight = vi.fn<(view: ViewAsked) => void>();
   const droneClicked = vi.fn();
   const drones = TestBed.runInInjectionContext(() =>
-    dronesOnTheMap(() => ({ id: 's1' }), openTab, { highlight }, droneClicked, choosingAnArea),
+    dronesOnTheMap(() => ({ id: 's1' }), openTab, { highlight }, droneClicked),
   );
   const container = document.createElement('div');
   document.body.append(container);
@@ -118,7 +117,6 @@ async function onAMap(answer: DronesResponse = aFleet) {
     clickLine,
     pressBesideTheLines,
     clickBesideTheLines,
-    choosingAnArea,
     highlight,
     droneClicked,
   };
@@ -209,16 +207,6 @@ describe('dronesOnTheMap', () => {
     pressBesideTheLines();
     clickBesideTheLines();
     expect(droneClicked).toHaveBeenCalledOnce();
-  });
-
-  it('leaves a line alone while an area is being chosen', async () => {
-    const { drones, clickLine, choosingAnArea, droneClicked } = await onAMap();
-    choosingAnArea.set(true);
-
-    clickLine(0);
-
-    expect(drones.choice.chosen()).toBeNull();
-    expect(droneClicked).not.toHaveBeenCalled();
   });
 
   describe('BR-A31: the drone risks', () => {

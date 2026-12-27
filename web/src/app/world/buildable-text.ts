@@ -14,9 +14,9 @@ import {
 import { LimitFacts, LimitParts, limitParts } from './limit-text';
 import {
   Contents,
+  describeHeadLift,
   describePipeFlow,
   describeRefuelling,
-  headLiftLook,
   refuellingFindings,
   statusLabels,
 } from './map/map-model';
@@ -158,7 +158,7 @@ export function buildableText(facts: BuildableFacts, names: BuildableNames): Bui
             }
           : null,
         inTheModel: inTheModelSays(flow && describePipeFlow(flow, itemName)),
-        headLift: conveyor.headLift ? headLiftLook(conveyor.headLift).sentence : null,
+        headLift: conveyor.headLift ? describeHeadLift(conveyor.headLift) : null,
       };
     },
   };
