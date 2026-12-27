@@ -23,6 +23,7 @@ Each family of things on the map had to ask for that rule itself, and three had 
 - `piece-colour.spec.ts` is new, and takes over the colour tests of `area-model.spec.ts` and `map-model.spec.ts`.
 - The families' tests of a click while an area is chosen gave way to one set in `layer-on-the-map.spec.ts`. The page has three: a loose belt, a pipe risk's mark and a track. Those three failed before the fix.
 - `web/e2e/pipe-design-3d.spec.ts` zooms in on the loose belt, reads its colour from the map's canvas, away from the starved machine beside it that is the same red, and reads the legend. Its shot keeps its name, `loose-end-popup`.
+- `web/e2e/pipe-design.spec.ts` looks for the orange of a pipe short of head lift. The Pipe Test World's pipe it looked at has a loose end too, so it's red now; the tests look at another pipe, 4 m short as well, that is connected at both ends.
 
 ## Points worth noticing
 
@@ -45,4 +46,4 @@ No .NET this time. One point about the browser:
 
 - **A link in a popup that was already open isn't followed either** while an area is being chosen.
 - **How thick and opaque a belt is stays with the map,** in a table by `ConveyorLook`: the 3D view draws every tube alike.
-- **A pipe that is both loose and short of head lift is red,** as in 3D.
+- **A pipe that is both loose and short of head lift is red and no longer orange on the map,** as in 3D. One pipe in the Pipe Test World is. Its tooltip and its design risk's mark still say it's short of head lift.

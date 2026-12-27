@@ -17,6 +17,8 @@ import { mapStoppedMoving } from './map';
 
 const pumpWithoutPower = 'Persistent_Level:PersistentLevel.Build_PipelinePump_C_2147177183';
 
+const shortPipeConnectedAtBothEnds = 'Build_PipelineMK2_C_2146429506';
+
 const tab = (page: Page) => page.locator('section.pipe-design');
 
 const kind = (page: Page, title: string) =>
@@ -363,14 +365,16 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
     );
     await short.locator('summary strong').click();
     await expect(short.locator('.about').first()).toContainText('Pipeline Manual, p. 5.');
-    const part = short.locator('li').filter({ has: page.locator('a[href*="2147135140"]') });
+    const part = short
+      .locator('li')
+      .filter({ has: page.locator(`a[href*="${shortPipeConnectedAtBothEnds}"]`) });
     await expect(part).toContainText('how far short: 4 m');
     await evidence(page, 'short-of-head-lift', tab(page));
 
     await part.locator('a').click();
     await expect
       .poll(() => new URL(page.url()).searchParams.get('focus'))
-      .toBe(pipeId('Build_PipelineMK2_C_2147135140'));
+      .toBe(pipeId(shortPipeConnectedAtBothEnds));
     await short.getByLabel('Show Short of head lift').uncheck();
     await expect(markers(page, 'Short of head lift')).toHaveCount(0);
     await expect(markers(page)).toHaveCount(64);
@@ -401,7 +405,7 @@ test.describe("a pipe's head lift status on the map (BR-A22)", () => {
     await evidence(page, 'head-lift-near-the-limit', tooltip);
     expect(await orangeAtTheFocus(page)).toBe(0);
 
-    await page.goto(`${pages.pipes}?focus=${pipeId('Build_PipelineMK2_C_2147135140')}`);
+    await page.goto(`${pages.pipes}?focus=${pipeId(shortPipeConnectedAtBothEnds)}`);
     await expect(tooltip).toContainText('Head lift: 4 m short: fluid may not get across');
     await expect.poll(() => orangeAtTheFocus(page)).toBeGreaterThan(0);
   });
@@ -409,7 +413,7 @@ test.describe("a pipe's head lift status on the map (BR-A22)", () => {
 
 test.describe('the pipes while the analysis service works them out (BR-A22, BR-A24)', () => {
   const designRisks = new RegExp(`/api/v1/world/snapshots/${pipes}/design-risks$`);
-  const shortPipe = pipeId('Build_PipelineMK2_C_2147135140');
+  const shortPipe = pipeId(shortPipeConnectedAtBothEnds);
 
   test('shows the map at once without head lifts, says so in the Pipe design tab, and adds both when they are ready', async ({
     page,
