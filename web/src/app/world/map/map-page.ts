@@ -60,9 +60,8 @@ import { AreaDrag, AreaSelection, ctrlOrCommand } from './area-selection';
 import { Area } from '../area/area-model';
 import { factoryColour } from '../area/factory-outlines';
 import { buildableText } from '../buildable-text';
+import { MachineStatus, conveyorColours, purityColours, statusColours } from '../piece-colour';
 import {
-  MachineStatus,
-  conveyorColours,
   dragColours,
   buildingsShown,
   iconTag,
@@ -72,8 +71,6 @@ import {
   mapExtent,
   mapArtTiles,
   placesInTheWorld,
-  purityColours,
-  statusColours,
   statusLabels,
   toMapPoint,
 } from './map-model';
@@ -233,7 +230,7 @@ export class MapPage {
       this.names,
     ),
   );
-  protected readonly headLiftColour = conveyorColours.headLift;
+  protected readonly headLiftColour = conveyorColours.shortOfHeadLift;
   protected readonly shownStatus = signal<ShownStatus | null>(null);
   private readonly highlight = computed((): Highlight | null => {
     const shown = buildingsShown(loaded(this.analysis), this.shownStatus());

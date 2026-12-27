@@ -148,7 +148,6 @@ describe('a layer on the map', () => {
 
     expect(movedTo).toEqual([north, north, south]);
   });
-
 });
 
 describe('a click on the map while an area is being chosen', () => {

@@ -14,7 +14,6 @@ import {
   sampleCurve3d,
   middleOf,
   toScene,
-  tubeColour,
   volumeCorners,
 } from './area-model';
 
@@ -218,52 +217,6 @@ describe('area model', () => {
       [0, 0, 0],
       [1000, 0, 1000],
     ]);
-  });
-
-  describe('the colour of a belt, lift or pipe in 3D (BR-A12, BR-A22)', () => {
-    const belt = { id: 'belt', kind: 'belt' as const, looseEnds: 0 };
-
-    it("is its kind's, when nothing is wrong with it", () => {
-      expect([
-        tubeColour(belt, new Set()),
-        tubeColour({ ...belt, kind: 'pipe' }, new Set()),
-      ]).toEqual(['#90a4ae', '#4dd0e1']);
-    });
-
-    it('is red for a bottleneck', () => {
-      expect(tubeColour(belt, new Set(['belt']))).toBe('#ef5350');
-    });
-
-    it('is red for one with an end connected to nothing (asked 2026-11-23)', () => {
-      expect(tubeColour({ ...belt, looseEnds: 1 }, new Set())).toBe('#ef5350');
-    });
-
-    it('is orange for a pipe short of head lift (BR-A22)', () => {
-      expect(
-        tubeColour(
-          { ...belt, kind: 'pipe', headLift: { status: 'shortOfHeadLift', metres: 2 } },
-          new Set(),
-        ),
-      ).toBe('#ffa726');
-    });
-
-    it("is a pipe's for a pipe near the limit, which its design risk marks", () => {
-      expect(
-        tubeColour(
-          { ...belt, kind: 'pipe', headLift: { status: 'nearTheLimit', metres: 0.6 } },
-          new Set(),
-        ),
-      ).toBe('#4dd0e1');
-    });
-
-    it("is a pipe's for a pipe within head lift", () => {
-      expect(
-        tubeColour(
-          { ...belt, kind: 'pipe', headLift: { status: 'withinHeadLift', metres: 2 } },
-          new Set(),
-        ),
-      ).toBe('#4dd0e1');
-    });
   });
 
   describe("a splitter's or merger's ways in and out, as built (asked 2026-11-26)", () => {

@@ -12,9 +12,8 @@ import { PipeFlowFinding } from '../../api/models/pipe-flow-finding';
 import { TruckStationFinding } from '../../api/models/truck-station-finding';
 import { WorldMapResponse } from '../../api/models/world-map-response';
 import { Position } from '../../shared/display';
+import { MachineStatus } from '../piece-colour';
 import { ShownStatus } from '../shown-status';
-
-export type MachineStatus = MachineLimit | 'unknown';
 
 export function toMapPoint(position: Position): [number, number] {
   return [-position.y / 100, position.x / 100];
@@ -223,14 +222,6 @@ export function nodeTakers(providers: MapProvider[]): Map<string, MapProvider> {
   );
 }
 
-export const statusColours: Record<MachineStatus, string> = {
-  none: '#4caf50',
-  starved: '#ef5350',
-  outputBlocked: '#ffa726',
-  noRecipe: '#9e9e9e',
-  unknown: '#78909c',
-};
-
 export const statusLabels: Record<MachineStatus, string> = {
   none: 'Running',
   starved: 'Starved',
@@ -258,42 +249,16 @@ export function describeContents(
     : entries.map(({ item, count }) => `${name(item)} × ${count}`).join(', ');
 }
 
-export const conveyorColours = {
-  belt: '#90a4ae',
-  pipe: '#4dd0e1',
-  bottleneck: '#ef5350',
-  headLift: '#ffa726',
-};
-
 export const dragColours = { '3d': '#ffeb3b', arrangement: '#448aff' } as const;
 
-const headLiftLooks: Record<HeadLiftStatus, { colour: string; says: (metres: number) => string }> =
-  {
-    withinHeadLift: {
-      colour: conveyorColours.pipe,
-      says: (metres) => `${metres} m to spare`,
-    },
-    nearTheLimit: {
-      colour: conveyorColours.pipe,
-      says: (metres) => `near the limit, ${metres} m left under the max`,
-    },
-    shortOfHeadLift: {
-      colour: conveyorColours.headLift,
-      says: (metres) => `${metres} m short: fluid may not get across`,
-    },
-  };
+const headLiftSays: Record<HeadLiftStatus, (metres: number) => string> = {
+  withinHeadLift: (metres) => `${metres} m to spare`,
+  nearTheLimit: (metres) => `near the limit, ${metres} m left under the max`,
+  shortOfHeadLift: (metres) => `${metres} m short: fluid may not get across`,
+};
 
-export function headLiftLook(headLift: MapHeadLift): {
-  colour: string;
-  shortOfHeadLift: boolean;
-  sentence: string;
-} {
-  const look = headLiftLooks[headLift.status];
-  return {
-    colour: look.colour,
-    shortOfHeadLift: headLift.status === 'shortOfHeadLift',
-    sentence: `Head lift: ${look.says(headLift.metres)}`,
-  };
+export function describeHeadLift({ status, metres }: MapHeadLift): string {
+  return `Head lift: ${headLiftSays[status](metres)}`;
 }
 
 export function describePipeFlow(flow: PipeFlowFinding, name: (item: string) => string): string {
@@ -327,12 +292,6 @@ export function describeRefuelling(
     ? `No ${vehicles ? 'vehicle' : 'drone'} refuels here: its ${name(finding.fuel)} burns nothing`
     : `${vehicles ? 'Vehicles' : 'Drones'} burn ${name(finding.fuel)} ${finding.burns}/min · gets ${finding.supplied}`;
 }
-
-export const purityColours: Record<string, string> = {
-  impure: '#e53935',
-  normal: '#fdd835',
-  pure: '#43a047',
-};
 
 export function iconTag(url: string | null): string {
   return url

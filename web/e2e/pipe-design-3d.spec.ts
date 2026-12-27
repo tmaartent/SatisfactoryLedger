@@ -2,7 +2,7 @@ import { Locator, Page } from '@playwright/test';
 
 import { snapshot } from './api';
 import recorded from './fixtures/api.json' with { type: 'json' };
-import { mapStoppedMoving } from './map';
+import { mapStoppedMoving, zoomIn } from './map';
 import {
   evidence,
   expect,
@@ -19,6 +19,8 @@ const feedPipeGreen = [0x7c, 0xb3, 0x42];
 
 const feedPipeGreenFocused = [190, 217, 161];
 
+const bottleneckRed = [0xef, 0x53, 0x50, 0xff];
+
 const ColourTolerance = 12;
 
 const LegendClear = 20;
@@ -26,6 +28,24 @@ const LegendClear = 20;
 const BeltHitTries = [0, -0.5, 0.5, -1, 1];
 
 const looseBelt = 'Persistent_Level:PersistentLevel.Build_ConveyorBeltMk6_C_2147274025';
+
+const HalfTheBeltClearOfTheMachine = 15;
+
+const colourLeftOf = (page: Page, x: number, y: number) =>
+  page
+    .locator('.leaflet-overlay-pane canvas')
+    .first()
+    .evaluate(
+      (canvas: HTMLCanvasElement, [x, y]) => {
+        const shown = canvas.getBoundingClientRect();
+        const scale = canvas.width / shown.width;
+        const { data } = canvas
+          .getContext('2d')!
+          .getImageData((x - shown.x) * scale, (y - shown.y) * scale, 1, 1);
+        return [...data];
+      },
+      [x - HalfTheBeltClearOfTheMachine, y],
+    );
 
 const tab = (page: Page) => page.locator('app-pipe-design-tab');
 
@@ -505,6 +525,11 @@ test.describe('the Pipe design tab in the 3D view (BR-A24, BR-A25)', () => {
     const popup = page.locator('.leaflet-popup');
     const map = (await page.locator('.leaflet-container').boundingBox())!;
     const [x, y] = [map.x + map.width / 2, map.y + map.height / 2];
+    await zoomIn(page);
+    await zoomIn(page);
+    await mapStoppedMoving(page);
+    await expect.poll(() => colourLeftOf(page, x, y)).toEqual(bottleneckRed);
+    await expect(page.locator('.legend')).toContainText('Bottleneck or loose end');
     for (const across of BeltHitTries) {
       await page.mouse.click(x, y + across);
       if (await popup.isVisible()) break;
