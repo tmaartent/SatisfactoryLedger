@@ -41605,6 +41605,7 @@
       "body": {
         "holdsVehiclePaths": true,
         "vehicles": [],
+        "vehicleRisks": [],
         "vehicleRiskKinds": [
           {
             "kind": "notEnoughStations",
@@ -42264,14 +42265,12 @@
         "drones": [],
         "ports": [
           {
-            "port": {
-              "id": "Persistent_Level:PersistentLevel.Build_DroneStation_C_2147399058",
-              "name": "Arlanda",
-              "position": {
-                "x": 2495,
-                "y": -1899,
-                "z": 41
-              }
+            "id": "Persistent_Level:PersistentLevel.Build_DroneStation_C_2147399058",
+            "name": "Arlanda",
+            "position": {
+              "x": 2495,
+              "y": -1899,
+              "z": 41
             },
             "pairedWith": null,
             "flatDistanceMetres": null,
@@ -48018,6 +48017,7 @@
       "body": {
         "holdsVehiclePaths": true,
         "vehicles": [],
+        "vehicleRisks": [],
         "vehicleRiskKinds": [
           {
             "kind": "notEnoughStations",
@@ -117204,6 +117204,7 @@
       "body": {
         "holdsVehiclePaths": true,
         "vehicles": [],
+        "vehicleRisks": [],
         "vehicleRiskKinds": [
           {
             "kind": "notEnoughStations",
@@ -180478,8 +180479,7 @@
             "routeLengthMetres": 214.3,
             "roundTripSeconds": null,
             "refuelsAt": [],
-            "risks": [],
-            "riskCount": 0
+            "riskIndexes": []
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Explorer_C_2147386090",
@@ -180554,8 +180554,7 @@
                 "fluid": false
               }
             ],
-            "risks": [],
-            "riskCount": 0
+            "riskIndexes": []
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_FluidTruck_C_2146984567",
@@ -180622,100 +180621,7 @@
             "routeLengthMetres": 136.939,
             "roundTripSeconds": 42.50433,
             "refuelsAt": [],
-            "risks": [
-              {
-                "kind": "noFuelOnTheRoute",
-                "vehicles": ["Persistent_Level:PersistentLevel.BP_FluidTruck_C_2146984567"],
-                "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146986946",
-                "from": null,
-                "stop": {
-                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146986945",
-                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146986946",
-                  "name": "",
-                  "fluid": false
-                },
-                "routeStops": [
-                  {
-                    "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146986945",
-                    "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146986946",
-                    "name": "",
-                    "fluid": false
-                  },
-                  {
-                    "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146988389",
-                    "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146988390",
-                    "name": "",
-                    "fluid": false
-                  }
-                ],
-                "position": {
-                  "x": 2257.62,
-                  "y": -1820.48,
-                  "z": 76.38
-                },
-                "numbers": [
-                  {
-                    "name": "stops",
-                    "value": 2,
-                    "unit": null
-                  }
-                ],
-                "fluidStation": null,
-                "waits": [],
-                "docking": [],
-                "heldUp": [],
-                "fuelStop": null
-              },
-              {
-                "kind": "incompatibleStation",
-                "vehicles": ["Persistent_Level:PersistentLevel.BP_FluidTruck_C_2146984567"],
-                "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146986946",
-                "from": null,
-                "stop": {
-                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146986945",
-                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146986946",
-                  "name": "",
-                  "fluid": false
-                },
-                "routeStops": [],
-                "position": {
-                  "x": 2257.62,
-                  "y": -1820.48,
-                  "z": 76.38
-                },
-                "numbers": [],
-                "fluidStation": false,
-                "waits": [],
-                "docking": [],
-                "heldUp": [],
-                "fuelStop": null
-              },
-              {
-                "kind": "incompatibleStation",
-                "vehicles": ["Persistent_Level:PersistentLevel.BP_FluidTruck_C_2146984567"],
-                "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146988390",
-                "from": null,
-                "stop": {
-                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146988389",
-                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146988390",
-                  "name": "",
-                  "fluid": false
-                },
-                "routeStops": [],
-                "position": {
-                  "x": 2257.62,
-                  "y": -1797.48,
-                  "z": 76.38
-                },
-                "numbers": [],
-                "fluidStation": false,
-                "waits": [],
-                "docking": [],
-                "heldUp": [],
-                "fuelStop": null
-              }
-            ],
-            "riskCount": 3
+            "riskIndexes": [3, 7, 8]
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Golfcart_C_2147341059",
@@ -180789,8 +180695,7 @@
                 "fluid": false
               }
             ],
-            "risks": [],
-            "riskCount": 0
+            "riskIndexes": []
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2146887078",
@@ -180859,66 +180764,7 @@
             "routeLengthMetres": 121.075,
             "roundTripSeconds": null,
             "refuelsAt": [],
-            "risks": [
-              {
-                "kind": "waitCycleAtIntersections",
-                "vehicles": [
-                  "Persistent_Level:PersistentLevel.BP_Truck_C_2146887078",
-                  "Persistent_Level:PersistentLevel.BP_Truck_C_2147036105"
-                ],
-                "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029084",
-                "from": null,
-                "stop": {
-                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147029083",
-                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029084",
-                  "name": "B1 WRONG OUT LOOP 1",
-                  "fluid": false
-                },
-                "routeStops": [],
-                "position": {
-                  "x": 2380.33,
-                  "y": -1690.47,
-                  "z": 76.38
-                },
-                "numbers": [
-                  {
-                    "name": "stops",
-                    "value": 2,
-                    "unit": null
-                  },
-                  {
-                    "name": "vehicles",
-                    "value": 2,
-                    "unit": null
-                  }
-                ],
-                "fluidStation": null,
-                "waits": [
-                  {
-                    "stop": {
-                      "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147029083",
-                      "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029084",
-                      "name": "B1 WRONG OUT LOOP 1",
-                      "fluid": false
-                    },
-                    "vehicles": ["Persistent_Level:PersistentLevel.BP_Truck_C_2146887078"]
-                  },
-                  {
-                    "stop": {
-                      "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147028453",
-                      "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147028454",
-                      "name": "B1 WRONG IN LOOP 2",
-                      "fluid": false
-                    },
-                    "vehicles": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147036105"]
-                  }
-                ],
-                "docking": [],
-                "heldUp": [],
-                "fuelStop": null
-              }
-            ],
-            "riskCount": 1
+            "riskIndexes": [9]
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147092613",
@@ -181000,8 +180846,7 @@
                 "fluid": false
               }
             ],
-            "risks": [],
-            "riskCount": 0
+            "riskIndexes": []
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147092905",
@@ -181083,8 +180928,7 @@
                 "fluid": false
               }
             ],
-            "risks": [],
-            "riskCount": 0
+            "riskIndexes": []
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147093645",
@@ -181166,8 +181010,7 @@
                 "fluid": false
               }
             ],
-            "risks": [],
-            "riskCount": 0
+            "riskIndexes": []
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147094199",
@@ -181242,8 +181085,7 @@
             "routeLengthMetres": 334.114,
             "roundTripSeconds": null,
             "refuelsAt": [],
-            "risks": [],
-            "riskCount": 0
+            "riskIndexes": []
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147124598",
@@ -181325,8 +181167,7 @@
                 "fluid": false
               }
             ],
-            "risks": [],
-            "riskCount": 0
+            "riskIndexes": []
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147272515",
@@ -181417,38 +181258,7 @@
             "routeLengthMetres": null,
             "roundTripSeconds": null,
             "refuelsAt": [],
-            "risks": [
-              {
-                "kind": "stationUnreachable",
-                "vehicles": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147272515"],
-                "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147292361",
-                "from": {
-                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147285620",
-                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147285621",
-                  "name": "Only explorer",
-                  "fluid": false
-                },
-                "stop": {
-                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147292360",
-                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147292361",
-                  "name": "",
-                  "fluid": false
-                },
-                "routeStops": [],
-                "position": {
-                  "x": 2256.62,
-                  "y": -1712.48,
-                  "z": 76.38
-                },
-                "numbers": [],
-                "fluidStation": null,
-                "waits": [],
-                "docking": [],
-                "heldUp": [],
-                "fuelStop": null
-              }
-            ],
-            "riskCount": 1
+            "riskIndexes": [1]
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147325330",
@@ -181511,38 +181321,7 @@
             "routeLengthMetres": null,
             "roundTripSeconds": null,
             "refuelsAt": [],
-            "risks": [
-              {
-                "kind": "stationUnreachable",
-                "vehicles": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147325330"],
-                "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147321297",
-                "from": {
-                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147331590",
-                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147331591",
-                  "name": "E2 Wrong Out",
-                  "fluid": false
-                },
-                "stop": {
-                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147321296",
-                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147321297",
-                  "name": "E2 Wrong In",
-                  "fluid": false
-                },
-                "routeStops": [],
-                "position": {
-                  "x": 2351.56,
-                  "y": -1556.48,
-                  "z": 76.38
-                },
-                "numbers": [],
-                "fluidStation": null,
-                "waits": [],
-                "docking": [],
-                "heldUp": [],
-                "fuelStop": null
-              }
-            ],
-            "riskCount": 1
+            "riskIndexes": [2]
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147365016",
@@ -181622,8 +181401,7 @@
                 "fluid": false
               }
             ],
-            "risks": [],
-            "riskCount": 0
+            "riskIndexes": []
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147456778",
@@ -181699,8 +181477,7 @@
                 "fluid": false
               }
             ],
-            "risks": [],
-            "riskCount": 0
+            "riskIndexes": []
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2146918151",
@@ -181777,8 +181554,7 @@
                 "fluid": false
               }
             ],
-            "risks": [],
-            "riskCount": 0
+            "riskIndexes": []
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2146910929",
@@ -181858,8 +181634,7 @@
                 "fluid": false
               }
             ],
-            "risks": [],
-            "riskCount": 0
+            "riskIndexes": []
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147036105",
@@ -181928,66 +181703,7 @@
             "routeLengthMetres": 156.11,
             "roundTripSeconds": null,
             "refuelsAt": [],
-            "risks": [
-              {
-                "kind": "waitCycleAtIntersections",
-                "vehicles": [
-                  "Persistent_Level:PersistentLevel.BP_Truck_C_2146887078",
-                  "Persistent_Level:PersistentLevel.BP_Truck_C_2147036105"
-                ],
-                "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029084",
-                "from": null,
-                "stop": {
-                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147029083",
-                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029084",
-                  "name": "B1 WRONG OUT LOOP 1",
-                  "fluid": false
-                },
-                "routeStops": [],
-                "position": {
-                  "x": 2380.33,
-                  "y": -1690.47,
-                  "z": 76.38
-                },
-                "numbers": [
-                  {
-                    "name": "stops",
-                    "value": 2,
-                    "unit": null
-                  },
-                  {
-                    "name": "vehicles",
-                    "value": 2,
-                    "unit": null
-                  }
-                ],
-                "fluidStation": null,
-                "waits": [
-                  {
-                    "stop": {
-                      "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147029083",
-                      "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029084",
-                      "name": "B1 WRONG OUT LOOP 1",
-                      "fluid": false
-                    },
-                    "vehicles": ["Persistent_Level:PersistentLevel.BP_Truck_C_2146887078"]
-                  },
-                  {
-                    "stop": {
-                      "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147028453",
-                      "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147028454",
-                      "name": "B1 WRONG IN LOOP 2",
-                      "fluid": false
-                    },
-                    "vehicles": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147036105"]
-                  }
-                ],
-                "docking": [],
-                "heldUp": [],
-                "fuelStop": null
-              }
-            ],
-            "riskCount": 1
+            "riskIndexes": [9]
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147088923",
@@ -182058,79 +181774,7 @@
             "routeLengthMetres": 199.126,
             "roundTripSeconds": 63.98997,
             "refuelsAt": [],
-            "risks": [
-              {
-                "kind": "noFuelOnTheRoute",
-                "vehicles": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147088923"],
-                "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110104",
-                "from": null,
-                "stop": {
-                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147110103",
-                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110104",
-                  "name": "B3 1",
-                  "fluid": false
-                },
-                "routeStops": [
-                  {
-                    "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147110103",
-                    "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110104",
-                    "name": "B3 1",
-                    "fluid": false
-                  },
-                  {
-                    "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147105816",
-                    "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147105817",
-                    "name": "B3 3",
-                    "fluid": false
-                  }
-                ],
-                "position": {
-                  "x": 2245.79,
-                  "y": -1767.48,
-                  "z": 76.38
-                },
-                "numbers": [
-                  {
-                    "name": "stops",
-                    "value": 2,
-                    "unit": null
-                  }
-                ],
-                "fluidStation": null,
-                "waits": [],
-                "docking": [],
-                "heldUp": [],
-                "fuelStop": null
-              },
-              {
-                "kind": "stationOnThroughPath",
-                "vehicles": [
-                  "Persistent_Level:PersistentLevel.BP_Truck_C_2147081835",
-                  "Persistent_Level:PersistentLevel.BP_Truck_C_2147088923"
-                ],
-                "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110915",
-                "from": null,
-                "stop": {
-                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147110914",
-                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110915",
-                  "name": "B3 2",
-                  "fluid": false
-                },
-                "routeStops": [],
-                "position": {
-                  "x": 2276.62,
-                  "y": -1767.48,
-                  "z": 76.38
-                },
-                "numbers": [],
-                "fluidStation": null,
-                "waits": [],
-                "docking": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147081835"],
-                "heldUp": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147088923"],
-                "fuelStop": null
-              }
-            ],
-            "riskCount": 2
+            "riskIndexes": [4, 10]
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147226962",
@@ -182207,8 +181851,7 @@
                 "fluid": false
               }
             ],
-            "risks": [],
-            "riskCount": 0
+            "riskIndexes": []
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147259632",
@@ -182228,76 +181871,7 @@
             "routeLengthMetres": null,
             "roundTripSeconds": null,
             "refuelsAt": [],
-            "risks": [
-              {
-                "kind": "notEnoughStations",
-                "vehicles": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147259632"],
-                "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147260705",
-                "from": null,
-                "stop": {
-                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147260704",
-                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147260705",
-                  "name": "E1 Wrong IN",
-                  "fluid": false
-                },
-                "routeStops": [],
-                "position": {
-                  "x": 2354.58,
-                  "y": -1429.48,
-                  "z": 76.38
-                },
-                "numbers": [
-                  {
-                    "name": "stop",
-                    "value": 1,
-                    "unit": null
-                  }
-                ],
-                "fluidStation": null,
-                "waits": [],
-                "docking": [],
-                "heldUp": [],
-                "fuelStop": null
-              },
-              {
-                "kind": "noFuelOnTheRoute",
-                "vehicles": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147259632"],
-                "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147260705",
-                "from": null,
-                "stop": {
-                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147260704",
-                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147260705",
-                  "name": "E1 Wrong IN",
-                  "fluid": false
-                },
-                "routeStops": [
-                  {
-                    "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147260704",
-                    "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147260705",
-                    "name": "E1 Wrong IN",
-                    "fluid": false
-                  }
-                ],
-                "position": {
-                  "x": 2354.58,
-                  "y": -1429.48,
-                  "z": 76.38
-                },
-                "numbers": [
-                  {
-                    "name": "stop",
-                    "value": 1,
-                    "unit": null
-                  }
-                ],
-                "fluidStation": null,
-                "waits": [],
-                "docking": [],
-                "heldUp": [],
-                "fuelStop": null
-              }
-            ],
-            "riskCount": 2
+            "riskIndexes": [0, 6]
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Tractor_C_2147449639",
@@ -182373,8 +181947,7 @@
                 "fluid": false
               }
             ],
-            "risks": [],
-            "riskCount": 0
+            "riskIndexes": []
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147377532",
@@ -182454,8 +182027,7 @@
                 "fluid": false
               }
             ],
-            "risks": [],
-            "riskCount": 0
+            "riskIndexes": []
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147403983",
@@ -182537,8 +182109,7 @@
                 "fluid": false
               }
             ],
-            "risks": [],
-            "riskCount": 0
+            "riskIndexes": []
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147415502",
@@ -182614,8 +182185,7 @@
                 "fluid": false
               }
             ],
-            "risks": [],
-            "riskCount": 0
+            "riskIndexes": []
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147081835",
@@ -182717,36 +182287,7 @@
                 "fluid": false
               }
             ],
-            "risks": [
-              {
-                "kind": "stationOnThroughPath",
-                "vehicles": [
-                  "Persistent_Level:PersistentLevel.BP_Truck_C_2147081835",
-                  "Persistent_Level:PersistentLevel.BP_Truck_C_2147088923"
-                ],
-                "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110915",
-                "from": null,
-                "stop": {
-                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147110914",
-                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110915",
-                  "name": "B3 2",
-                  "fluid": false
-                },
-                "routeStops": [],
-                "position": {
-                  "x": 2276.62,
-                  "y": -1767.48,
-                  "z": 76.38
-                },
-                "numbers": [],
-                "fluidStation": null,
-                "waits": [],
-                "docking": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147081835"],
-                "heldUp": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147088923"],
-                "fuelStop": null
-              }
-            ],
-            "riskCount": 1
+            "riskIndexes": [10]
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147222630",
@@ -182840,52 +182381,7 @@
                 "fluid": false
               }
             ],
-            "risks": [
-              {
-                "kind": "noFuelOnTheRoute",
-                "vehicles": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147222630"],
-                "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147237434",
-                "from": null,
-                "stop": {
-                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147237433",
-                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147237434",
-                  "name": "f1 coal fuel limited",
-                  "fluid": false
-                },
-                "routeStops": [
-                  {
-                    "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147237433",
-                    "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147237434",
-                    "name": "f1 coal fuel limited",
-                    "fluid": false
-                  },
-                  {
-                    "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147216250",
-                    "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147216251",
-                    "name": "far off station",
-                    "fluid": false
-                  }
-                ],
-                "position": {
-                  "x": 2257.62,
-                  "y": -1920.48,
-                  "z": 76.38
-                },
-                "numbers": [
-                  {
-                    "name": "stops",
-                    "value": 2,
-                    "unit": null
-                  }
-                ],
-                "fluidStation": null,
-                "waits": [],
-                "docking": [],
-                "heldUp": [],
-                "fuelStop": null
-              }
-            ],
-            "riskCount": 1
+            "riskIndexes": [5]
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_Truck_C_2147353858",
@@ -182965,8 +182461,7 @@
                 "fluid": false
               }
             ],
-            "risks": [],
-            "riskCount": 0
+            "riskIndexes": []
           },
           {
             "id": "Persistent_Level:PersistentLevel.BP_FluidTruck_C_2147170488",
@@ -183040,8 +182535,395 @@
                 "fluid": true
               }
             ],
-            "risks": [],
-            "riskCount": 0
+            "riskIndexes": []
+          }
+        ],
+        "vehicleRisks": [
+          {
+            "kind": "notEnoughStations",
+            "vehicles": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147259632"],
+            "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147260705",
+            "from": null,
+            "stop": {
+              "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147260704",
+              "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147260705",
+              "name": "E1 Wrong IN",
+              "fluid": false
+            },
+            "routeStops": [],
+            "position": {
+              "x": 2354.58,
+              "y": -1429.48,
+              "z": 76.38
+            },
+            "numbers": [
+              {
+                "name": "stop",
+                "value": 1,
+                "unit": null
+              }
+            ],
+            "fluidStation": null,
+            "waits": [],
+            "docking": [],
+            "heldUp": [],
+            "fuelStop": null
+          },
+          {
+            "kind": "stationUnreachable",
+            "vehicles": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147272515"],
+            "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147292361",
+            "from": {
+              "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147285620",
+              "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147285621",
+              "name": "Only explorer",
+              "fluid": false
+            },
+            "stop": {
+              "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147292360",
+              "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147292361",
+              "name": "",
+              "fluid": false
+            },
+            "routeStops": [],
+            "position": {
+              "x": 2256.62,
+              "y": -1712.48,
+              "z": 76.38
+            },
+            "numbers": [],
+            "fluidStation": null,
+            "waits": [],
+            "docking": [],
+            "heldUp": [],
+            "fuelStop": null
+          },
+          {
+            "kind": "stationUnreachable",
+            "vehicles": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147325330"],
+            "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147321297",
+            "from": {
+              "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147331590",
+              "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147331591",
+              "name": "E2 Wrong Out",
+              "fluid": false
+            },
+            "stop": {
+              "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147321296",
+              "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147321297",
+              "name": "E2 Wrong In",
+              "fluid": false
+            },
+            "routeStops": [],
+            "position": {
+              "x": 2351.56,
+              "y": -1556.48,
+              "z": 76.38
+            },
+            "numbers": [],
+            "fluidStation": null,
+            "waits": [],
+            "docking": [],
+            "heldUp": [],
+            "fuelStop": null
+          },
+          {
+            "kind": "noFuelOnTheRoute",
+            "vehicles": ["Persistent_Level:PersistentLevel.BP_FluidTruck_C_2146984567"],
+            "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146986946",
+            "from": null,
+            "stop": {
+              "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146986945",
+              "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146986946",
+              "name": "",
+              "fluid": false
+            },
+            "routeStops": [
+              {
+                "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146986945",
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146986946",
+                "name": "",
+                "fluid": false
+              },
+              {
+                "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146988389",
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146988390",
+                "name": "",
+                "fluid": false
+              }
+            ],
+            "position": {
+              "x": 2257.62,
+              "y": -1820.48,
+              "z": 76.38
+            },
+            "numbers": [
+              {
+                "name": "stops",
+                "value": 2,
+                "unit": null
+              }
+            ],
+            "fluidStation": null,
+            "waits": [],
+            "docking": [],
+            "heldUp": [],
+            "fuelStop": null
+          },
+          {
+            "kind": "noFuelOnTheRoute",
+            "vehicles": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147088923"],
+            "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110104",
+            "from": null,
+            "stop": {
+              "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147110103",
+              "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110104",
+              "name": "B3 1",
+              "fluid": false
+            },
+            "routeStops": [
+              {
+                "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147110103",
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110104",
+                "name": "B3 1",
+                "fluid": false
+              },
+              {
+                "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147105816",
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147105817",
+                "name": "B3 3",
+                "fluid": false
+              }
+            ],
+            "position": {
+              "x": 2245.79,
+              "y": -1767.48,
+              "z": 76.38
+            },
+            "numbers": [
+              {
+                "name": "stops",
+                "value": 2,
+                "unit": null
+              }
+            ],
+            "fluidStation": null,
+            "waits": [],
+            "docking": [],
+            "heldUp": [],
+            "fuelStop": null
+          },
+          {
+            "kind": "noFuelOnTheRoute",
+            "vehicles": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147222630"],
+            "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147237434",
+            "from": null,
+            "stop": {
+              "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147237433",
+              "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147237434",
+              "name": "f1 coal fuel limited",
+              "fluid": false
+            },
+            "routeStops": [
+              {
+                "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147237433",
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147237434",
+                "name": "f1 coal fuel limited",
+                "fluid": false
+              },
+              {
+                "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147216250",
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147216251",
+                "name": "far off station",
+                "fluid": false
+              }
+            ],
+            "position": {
+              "x": 2257.62,
+              "y": -1920.48,
+              "z": 76.38
+            },
+            "numbers": [
+              {
+                "name": "stops",
+                "value": 2,
+                "unit": null
+              }
+            ],
+            "fluidStation": null,
+            "waits": [],
+            "docking": [],
+            "heldUp": [],
+            "fuelStop": null
+          },
+          {
+            "kind": "noFuelOnTheRoute",
+            "vehicles": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147259632"],
+            "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147260705",
+            "from": null,
+            "stop": {
+              "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147260704",
+              "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147260705",
+              "name": "E1 Wrong IN",
+              "fluid": false
+            },
+            "routeStops": [
+              {
+                "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147260704",
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147260705",
+                "name": "E1 Wrong IN",
+                "fluid": false
+              }
+            ],
+            "position": {
+              "x": 2354.58,
+              "y": -1429.48,
+              "z": 76.38
+            },
+            "numbers": [
+              {
+                "name": "stop",
+                "value": 1,
+                "unit": null
+              }
+            ],
+            "fluidStation": null,
+            "waits": [],
+            "docking": [],
+            "heldUp": [],
+            "fuelStop": null
+          },
+          {
+            "kind": "incompatibleStation",
+            "vehicles": ["Persistent_Level:PersistentLevel.BP_FluidTruck_C_2146984567"],
+            "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146986946",
+            "from": null,
+            "stop": {
+              "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146986945",
+              "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146986946",
+              "name": "",
+              "fluid": false
+            },
+            "routeStops": [],
+            "position": {
+              "x": 2257.62,
+              "y": -1820.48,
+              "z": 76.38
+            },
+            "numbers": [],
+            "fluidStation": false,
+            "waits": [],
+            "docking": [],
+            "heldUp": [],
+            "fuelStop": null
+          },
+          {
+            "kind": "incompatibleStation",
+            "vehicles": ["Persistent_Level:PersistentLevel.BP_FluidTruck_C_2146984567"],
+            "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146988390",
+            "from": null,
+            "stop": {
+              "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146988389",
+              "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146988390",
+              "name": "",
+              "fluid": false
+            },
+            "routeStops": [],
+            "position": {
+              "x": 2257.62,
+              "y": -1797.48,
+              "z": 76.38
+            },
+            "numbers": [],
+            "fluidStation": false,
+            "waits": [],
+            "docking": [],
+            "heldUp": [],
+            "fuelStop": null
+          },
+          {
+            "kind": "waitCycleAtIntersections",
+            "vehicles": [
+              "Persistent_Level:PersistentLevel.BP_Truck_C_2146887078",
+              "Persistent_Level:PersistentLevel.BP_Truck_C_2147036105"
+            ],
+            "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029084",
+            "from": null,
+            "stop": {
+              "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147029083",
+              "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029084",
+              "name": "B1 WRONG OUT LOOP 1",
+              "fluid": false
+            },
+            "routeStops": [],
+            "position": {
+              "x": 2380.33,
+              "y": -1690.47,
+              "z": 76.38
+            },
+            "numbers": [
+              {
+                "name": "stops",
+                "value": 2,
+                "unit": null
+              },
+              {
+                "name": "vehicles",
+                "value": 2,
+                "unit": null
+              }
+            ],
+            "fluidStation": null,
+            "waits": [
+              {
+                "stop": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147029083",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029084",
+                  "name": "B1 WRONG OUT LOOP 1",
+                  "fluid": false
+                },
+                "vehicles": ["Persistent_Level:PersistentLevel.BP_Truck_C_2146887078"]
+              },
+              {
+                "stop": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147028453",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147028454",
+                  "name": "B1 WRONG IN LOOP 2",
+                  "fluid": false
+                },
+                "vehicles": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147036105"]
+              }
+            ],
+            "docking": [],
+            "heldUp": [],
+            "fuelStop": null
+          },
+          {
+            "kind": "stationOnThroughPath",
+            "vehicles": [
+              "Persistent_Level:PersistentLevel.BP_Truck_C_2147081835",
+              "Persistent_Level:PersistentLevel.BP_Truck_C_2147088923"
+            ],
+            "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110915",
+            "from": null,
+            "stop": {
+              "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147110914",
+              "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110915",
+              "name": "B3 2",
+              "fluid": false
+            },
+            "routeStops": [],
+            "position": {
+              "x": 2276.62,
+              "y": -1767.48,
+              "z": 76.38
+            },
+            "numbers": [],
+            "fluidStation": null,
+            "waits": [],
+            "docking": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147081835"],
+            "heldUp": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147088923"],
+            "fuelStop": null
           }
         ],
         "vehicleRiskKinds": [

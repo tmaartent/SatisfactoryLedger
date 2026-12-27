@@ -59,6 +59,14 @@ public sealed class WorldVehiclesApiTests(LedgerApiFactory api) : IAsyncLifetime
     private static JsonNode FuelStops(JsonNode vehicles) =>
         Assert.Single(vehicles["vehicleRiskKinds"]!.AsArray(), kind => kind!["kind"]!.GetValue<string>() == "fuelStopCantKeepUp")!;
 
+    private static IEnumerable<JsonNode> RisksOf(JsonNode vehicle, JsonNode answer) =>
+        (vehicle["riskIndexes"]?.AsArray() ?? []).Select(index => answer["vehicleRisks"]![index!.GetValue<int>()]!);
+
+    private static IEnumerable<string> VehiclesPointingAt(int risk, JsonNode answer) =>
+        answer["vehicles"]!.AsArray()
+            .Where(vehicle => (vehicle!["riskIndexes"]?.AsArray() ?? []).Any(index => index!.GetValue<int>() == risk))
+            .Select(vehicle => vehicle!["id"]!.GetValue<string>());
+
     private static StoredResult OutdatedVehicles(Guid id) => new()
     {
         SnapshotId = id, Kind = ResultKind.Vehicles, Status = AnalysisStatus.Ready, Version = VehiclePathsResult.CurrentVersion - 1, Content = "{}",
@@ -86,11 +94,28 @@ public sealed class WorldVehiclesApiTests(LedgerApiFactory api) : IAsyncLifetime
         Assert.Equal(0, FuelStops(vehicles)["count"]!.GetValue<int>());
         Assert.StartsWith("Not checked at B1 WRONG IN LOOP 1", FuelStops(vehicles)["notCheckedBecause"]!.GetValue<string>(), StringComparison.Ordinal);
         JsonNode wrong = Assert.Single(vehicles["vehicles"]!.AsArray(), vehicle => vehicle!["name"]!.GetValue<string>() == "E1 Wrong")!;
-        Assert.Equal((2, "notEnoughStations"), (wrong["riskCount"]!.GetValue<int>(), wrong["risks"]![0]!["kind"]!.GetValue<string>()));
+        Assert.Equal(["notEnoughStations", "noFuelOnTheRoute"], RisksOf(wrong, vehicles).Select(risk => risk["kind"]!.GetValue<string>()));
         VehiclePathsResult onRequest = VehiclePathsResult.Compute(VehiclePathsDocument.From(await DocumentOfAsync(snapshot.Id)))
             .WithTheFlow(await FlowOfAsync(snapshot.Id), error: null);
         var json = api.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<Microsoft.AspNetCore.Http.Json.JsonOptions>>().Value.SerializerOptions;
         Assert.True(JsonNode.DeepEquals(System.Text.Json.JsonSerializer.SerializeToNode(VehiclesResponse.From(onRequest), json), vehicles));
+    }
+
+    [Fact]
+    public async Task A_risk_of_several_vehicles_is_answered_once_and_each_of_its_vehicles_points_at_it()
+    {
+        Snapshot snapshot = await ImportTruckTestWorldAsync();
+
+        JsonNode vehicles = await _client.GetWorkedOutAsync($"/api/v1/world/snapshots/{snapshot.Id}/vehicles");
+
+        JsonArray risks = vehicles["vehicleRisks"]?.AsArray() ?? [];
+        Assert.Equal(vehicles["vehicleRiskKinds"]!.AsArray().Sum(kind => kind!["count"]!.GetValue<int>()), risks.Count);
+        int[] shared = [.. Enumerable.Range(0, risks.Count).Where(index => risks[index]!["vehicles"]!.AsArray().Count > 1)];
+        Assert.NotEmpty(shared);
+        Assert.All(shared, index => Assert.Equal(
+            risks[index]!["vehicles"]!.AsArray().Select(id => id!.GetValue<string>()).Order(),
+            VehiclesPointingAt(index, vehicles).Order()));
+        Assert.All(vehicles["vehicles"]!.AsArray(), vehicle => Assert.Equal((null, null), (vehicle!["risks"], vehicle["riskCount"])));
     }
 
     [Fact]
@@ -107,7 +132,7 @@ public sealed class WorldVehiclesApiTests(LedgerApiFactory api) : IAsyncLifetime
             [("f1 coal fuel limited", "far off station"), ("far off station", "f1 coal fuel limited")],
             f1["legs"]!.AsArray().Select(leg => (leg!["from"]!["name"]!.GetValue<string>(), leg["to"]!["name"]!.GetValue<string>())));
         JsonNode unreachable = Assert.Single(
-            vehicles["vehicles"]!.AsArray().SelectMany(vehicle => vehicle!["risks"]!.AsArray()),
+            vehicles["vehicleRisks"]!.AsArray(),
             risk => risk!["kind"]!.GetValue<string>() == "stationUnreachable" && risk["stop"]!["name"]!.GetValue<string>() == "E2 Wrong In")!;
         Assert.Equal("E2 Wrong Out", unreachable["from"]!["name"]!.GetValue<string>());
     }
@@ -131,12 +156,13 @@ public sealed class WorldVehiclesApiTests(LedgerApiFactory api) : IAsyncLifetime
 
         Assert.Equal(1, FuelStops(vehicles)["count"]!.GetValue<int>());
         JsonNode risk = Assert.Single(
-            vehicles["vehicles"]!.AsArray().SelectMany(vehicle => vehicle!["risks"]!.AsArray()),
+            vehicles["vehicleRisks"]!.AsArray(),
             risk => risk!["kind"]!.GetValue<string>() == "fuelStopCantKeepUp")!;
         Assert.Equal(station, risk["sitsAt"]!.GetValue<string>());
         JsonNode stop = risk["fuelStop"]!;
         Assert.Equal("Desc_PackagedIonizedFuel_C", stop["fuel"]!.GetValue<string>());
         Assert.Equal([0.1259, 0.05], risk["numbers"]!.AsArray().Select(number => number!["value"]!.GetValue<double>()));
+        Assert.Equal(risk["vehicles"]!.AsArray().Select(vehicle => vehicle!.GetValue<string>()), VehiclesPointingAt(vehicles["vehicleRisks"]!.AsArray().IndexOf(risk), vehicles));
         Assert.Equal(risk["vehicles"]!.AsArray().Select(vehicle => vehicle!.GetValue<string>()), stop["shares"]!.AsArray().Select(share => share!["vehicle"]!.GetValue<string>()));
     }
 

@@ -1,5 +1,5 @@
 {
-  "version": 6,
+  "version": 7,
   "holdsDrones": true,
   "drones": [
     {
@@ -132,14 +132,12 @@
   ],
   "ports": [
     {
-      "port": {
-        "id": "copper",
-        "name": "Copper Outpost",
-        "position": {
-          "x": -500,
-          "y": 12.35,
-          "z": 0
-        }
+      "id": "copper",
+      "name": "Copper Outpost",
+      "position": {
+        "x": -500,
+        "y": 12.35,
+        "z": 0
       },
       "pairedWith": {
         "id": "iron",
@@ -160,14 +158,12 @@
       "riskIndexes": []
     },
     {
-      "port": {
-        "id": "iron",
-        "name": "Iron Hub",
-        "position": {
-          "x": 100,
-          "y": 200,
-          "z": 3
-        }
+      "id": "iron",
+      "name": "Iron Hub",
+      "position": {
+        "x": 100,
+        "y": 200,
+        "z": 3
       },
       "canRefuel": false,
       "basedIndexes": [
@@ -188,14 +184,12 @@
       ]
     },
     {
-      "port": {
-        "id": "spare",
-        "name": "Spare",
-        "position": {
-          "x": 0,
-          "y": 0,
-          "z": 0
-        }
+      "id": "spare",
+      "name": "Spare",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0
       },
       "pairedWith": {
         "id": "copper",
@@ -216,14 +210,12 @@
       ]
     },
     {
-      "port": {
-        "id": "steel",
-        "name": "Steel Yard",
-        "position": {
-          "x": 1000,
-          "y": 0,
-          "z": 0
-        }
+      "id": "steel",
+      "name": "Steel Yard",
+      "position": {
+        "x": 1000,
+        "y": 0,
+        "z": 0
       },
       "pairedWith": {
         "id": "iron",
@@ -244,14 +236,12 @@
       "riskIndexes": []
     },
     {
-      "port": {
-        "id": "zinc",
-        "name": "Zinc Works",
-        "position": {
-          "x": 0,
-          "y": 2000,
-          "z": 0
-        }
+      "id": "zinc",
+      "name": "Zinc Works",
+      "position": {
+        "x": 0,
+        "y": 2000,
+        "z": 0
       },
       "pairedWith": {
         "id": "iron",
@@ -272,14 +262,12 @@
       "riskIndexes": []
     },
     {
-      "port": {
-        "id": "nameless",
-        "name": "",
-        "position": {
-          "x": 0,
-          "y": 900,
-          "z": 0
-        }
+      "id": "nameless",
+      "name": "",
+      "position": {
+        "x": 0,
+        "y": 900,
+        "z": 0
       },
       "pairedWith": {
         "id": "iron",

@@ -10,9 +10,9 @@ import { MapVehiclePath } from '../../api/models/map-vehicle-path';
 import { MapTruckStation } from '../../api/models/map-truck-station';
 import { VehiclePathDesignRiskResponse } from '../../api/models/vehicle-path-design-risk-response';
 import { VehiclePathDesignRisksResponse } from '../../api/models/vehicle-path-design-risks-response';
-import { VehicleResponse } from '../../api/models/vehicle-response';
 import { VehicleRiskResponse } from '../../api/models/vehicle-risk-response';
-import { VehiclesResponse } from '../../api/models/vehicles-response';
+import { Fleet, Vehicle } from '../vehicles/fleet';
+import { answered } from '../vehicles/fleet.testing';
 import { Area } from './area-model';
 import { layersFromAbove } from './layers-from-above.testing';
 import { vehiclesInTheScene } from './vehicles-in-the-scene';
@@ -46,7 +46,7 @@ const aRoad = [
 
 const anArea: Area = { x0: -1000, y0: -1000, x1: 20000, y1: 1000 };
 
-const noVehicles: VehiclesResponse = {
+const noVehicles: Fleet = {
   holdsVehiclePaths: true,
   vehicleRiskKinds: [],
   vehicleRisksNotCheckedBecause: null,
@@ -63,7 +63,7 @@ function inScene(
   options: {
     paths?: MapVehiclePath[];
     factoryView?: boolean;
-    fleet?: VehiclesResponse;
+    fleet?: Fleet;
     stations?: MapTruckStation[];
     designRisks?: VehiclePathDesignRisksResponse;
     openTab?: string;
@@ -72,7 +72,7 @@ function inScene(
   } = {},
 ) {
   const answers = new Map<unknown, unknown>([
-    [getVehicles, options.fleet ?? noVehicles],
+    [getVehicles, answered(options.fleet ?? noVehicles)],
     [getVehiclePathDesignRisks, options.designRisks ?? noDesignRisks],
   ]);
   const api = {
@@ -318,7 +318,7 @@ const nodeStop = (index: number) => ({
   fluid: null,
 });
 
-const vehicle = (name: string, legs: string[][], marks: Partial<VehicleResponse> = {}) =>
+const vehicle = (name: string, legs: string[][], marks: Partial<Vehicle> = {}) =>
   ({
     id: `id of ${name}`,
     type: 'truck',
@@ -337,11 +337,10 @@ const vehicle = (name: string, legs: string[][], marks: Partial<VehicleResponse>
     roundTripSeconds: null,
     refuelsAt: [],
     risks: [],
-    riskCount: 0,
     ...marks,
-  }) satisfies VehicleResponse;
+  }) satisfies Vehicle;
 
-const aFleet: VehiclesResponse = {
+const aFleet: Fleet = {
   holdsVehiclePaths: true,
   vehicleRiskKinds: [],
   vehicleRisksNotCheckedBecause: null,
@@ -983,7 +982,7 @@ const vehicleKind = {
   count: 1,
   notCheckedBecause: null,
 } as const;
-const fleetAtRisk: VehiclesResponse = {
+const fleetAtRisk: Fleet = {
   holdsVehiclePaths: true,
   vehicleRisksNotCheckedBecause: null,
   flowAnalysisPending: false,
@@ -996,10 +995,10 @@ const fleetAtRisk: VehiclesResponse = {
     },
   ],
   vehicles: [
-    vehicle('first', [['here', 'far away']], { risks: [theyWait, farRisk], riskCount: 2 }),
-    vehicle('second', [['here'], ['over the edge']], { risks: [theyWait], riskCount: 1 }),
-    vehicle('without a way', [], { risks: [itStands], riskCount: 1 }),
-    vehicle('at risk elsewhere', [['far away']], { risks: [farRisk], riskCount: 1 }),
+    vehicle('first', [['here', 'far away']], { risks: [theyWait, farRisk] }),
+    vehicle('second', [['here'], ['over the edge']], { risks: [theyWait] }),
+    vehicle('without a way', [], { risks: [itStands] }),
+    vehicle('at risk elsewhere', [['far away']], { risks: [farRisk] }),
   ],
 };
 
@@ -1118,7 +1117,7 @@ describe("the vehicle risks in an area's 3D view", () => {
       sitsAt: 'Ore in',
       fuelStop: { fuel: 'Coal', shares: [] },
     });
-    const refuelling = { risks: [tooLittle], riskCount: 1 };
+    const refuelling = { risks: [tooLittle] };
     const fleet = {
       ...fleetAtRisk,
       vehicles: [

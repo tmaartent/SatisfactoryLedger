@@ -478,7 +478,10 @@ async function render(
     [getDesignRisks, designRisks],
     [getRails, rails],
     [getRailDesignRisks, railDesignRisks],
-    [getVehicles, { holdsVehiclePaths: true, vehicles: [], vehicleRiskKinds: [] }],
+    [
+      getVehicles,
+      { holdsVehiclePaths: true, vehicles: [], vehicleRisks: [], vehicleRiskKinds: [] },
+    ],
     [getVehiclePathDesignRisks, { risks: [], kinds: [], notCheckedBecause: null }],
     [getDrones, drones],
   ]);

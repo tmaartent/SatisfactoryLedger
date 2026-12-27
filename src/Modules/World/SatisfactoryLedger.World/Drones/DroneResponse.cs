@@ -2,12 +2,12 @@ using SatisfactoryLedger.World.Contracts.Drones;
 
 namespace SatisfactoryLedger.World.Drones;
 
-internal sealed record DroneResponse(string Id, DronePortResponse Home, DronePortResponse? PairedWith, QueueingResponse? Queueing, IReadOnlyList<int> RiskIndexes)
+internal sealed record DroneResponse(string Id, DronePortReferenceResponse Home, DronePortReferenceResponse? PairedWith, QueueingResponse? Queueing, IReadOnlyList<int> RiskIndexes)
 {
     public static DroneResponse From(DroneResult drone) => new(
         drone.Id,
-        DronePortResponse.From(drone.Home),
-        drone.PairedWith is { } paired ? DronePortResponse.From(paired) : null,
-        drone.Queueing is { } queueing ? new QueueingResponse(DronePortResponse.From(queueing.Port), (double)queueing.Seconds) : null,
+        DronePortReferenceResponse.From(drone.Home),
+        drone.PairedWith is { } paired ? DronePortReferenceResponse.From(paired) : null,
+        drone.Queueing is { } queueing ? new QueueingResponse(DronePortReferenceResponse.From(queueing.Port), (double)queueing.Seconds) : null,
         drone.RiskIndexes);
 }

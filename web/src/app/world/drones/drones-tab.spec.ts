@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { DronePortResponse } from '../../api/models/drone-port-response';
+import { DronePortReferenceResponse } from '../../api/models/drone-port-reference-response';
 import { DroneResponse } from '../../api/models/drone-response';
 import { DroneRiskKind } from '../../api/models/drone-risk-kind';
 import { DroneRiskOrder } from '../../api/models/drone-risk-order';
@@ -9,7 +9,7 @@ import { DronesResponse } from '../../api/models/drones-response';
 import { DroneListing, droneListing, ListedDroneRisk } from './drone-listing';
 import { DronesTab } from './drones-tab';
 
-const port = (id: string, name: string): DronePortResponse => ({
+const port = (id: string, name: string): DronePortReferenceResponse => ({
   id,
   name,
   position: { x: 0, y: 0, z: 0 },
@@ -79,8 +79,8 @@ const everyKind = [
 
 const flying = (
   id: string,
-  home: DronePortResponse,
-  pairedWith: DronePortResponse | null,
+  home: DronePortReferenceResponse,
+  pairedWith: DronePortReferenceResponse | null,
   riskIndexes: number[] = [],
 ): DroneResponse => ({
   id,
@@ -91,11 +91,11 @@ const flying = (
 });
 
 const unpairedPort = (
-  port: DronePortResponse,
+  port: DronePortReferenceResponse,
   riskIndexes: number[],
   basedIndexes: number[] = [],
 ): DronesResponse['ports'][number] => ({
-  port,
+  ...port,
   pairedWith: null,
   flatDistanceMetres: null,
   canRefuel: true,
@@ -238,9 +238,13 @@ describe('DronesTab', () => {
   });
 
   describe('BR-A31: the drone risks', () => {
-    const riskAt = (kind: DroneRiskKind, port: DronePortResponse) => ({ kind, port, numbers: [] });
-    const powerAt = (port: DronePortResponse) => riskAt('portWithoutPower', port);
-    const unpaired = (port: DronePortResponse) => riskAt('droneWithoutPairing', port);
+    const riskAt = (kind: DroneRiskKind, port: DronePortReferenceResponse) => ({
+      kind,
+      port,
+      numbers: [],
+    });
+    const powerAt = (port: DronePortReferenceResponse) => riskAt('portWithoutPower', port);
+    const unpaired = (port: DronePortReferenceResponse) => riskAt('droneWithoutPairing', port);
     const aluminium = port('aluminium', 'Aluminium Works');
 
     it('puts the rows with a risk first, by the kind of the first risk, then by home port whichever port the risk is about, a nameless one last, and the others after them by name', () => {

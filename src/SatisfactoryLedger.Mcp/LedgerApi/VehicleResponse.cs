@@ -10,4 +10,4 @@ internal sealed record VehicleResponse(
     IReadOnlyList<VehicleLegResponse> Legs,
     double? RoundTripSeconds,
     IReadOnlyList<VehicleStopResponse> RefuelsAt,
-    IReadOnlyList<VehicleRiskResponse> Risks);
+    IReadOnlyList<int> RiskIndexes);

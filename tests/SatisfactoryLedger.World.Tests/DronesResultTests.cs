@@ -51,8 +51,8 @@ public class DronesResultTests
         DroneResult drone = Compute(HandBuilt).Drones[0];
 
         Assert.Equal("copper's drone", drone.Id);
-        Assert.Equal(new DronePortResult("copper", "Copper Outpost", new PointResult(-500, 12.35, 0)), drone.Home);
-        Assert.Equal(new DronePortResult("iron", "Iron Hub", new PointResult(100, 200, 3)), drone.PairedWith);
+        Assert.Equal(new DronePortReferenceResult("copper", "Copper Outpost", new PointResult(-500, 12.35, 0)), drone.Home);
+        Assert.Equal(new DronePortReferenceResult("iron", "Iron Hub", new PointResult(100, 200, 3)), drone.PairedWith);
     }
 
     [Fact]
@@ -72,13 +72,13 @@ public class DronesResultTests
     [Fact]
     public void Every_port_is_answered_one_without_a_drone_too()
     {
-        Assert.Equal(["copper", "iron", "spare", "steel", "zinc", "nameless"], Compute(HandBuilt).Ports.Select(entry => entry.Port.Id));
+        Assert.Equal(["copper", "iron", "spare", "steel", "zinc", "nameless"], Compute(HandBuilt).Ports.Select(entry => entry.Id));
     }
 
     [Fact]
     public void A_port_says_which_port_it_is_paired_with_and_how_far_that_is_without_a_drone_too()
     {
-        PortRisksResult[] ports = [.. Compute(HandBuilt).Ports.Where(entry => entry.Port.Id is "iron" or "spare")];
+        DronePortResult[] ports = [.. Compute(HandBuilt).Ports.Where(entry => entry.Id is "iron" or "spare")];
 
         Assert.Equal([(null, null), ("Copper Outpost", 1_000m)], ports.Select(entry => (entry.PairedWith?.Name, entry.FlatDistanceMetres)));
     }
@@ -94,7 +94,7 @@ public class DronesResultTests
             ],
             []));
 
-        Assert.Equal([("A", "B"), ("B", "A"), ("C", "A")], result.Ports.Select(entry => (entry.Port.Name, entry.PairedWith?.Name)));
+        Assert.Equal([("A", "B"), ("B", "A"), ("C", "A")], result.Ports.Select(entry => (entry.Name, entry.PairedWith?.Name)));
     }
 
     [Fact]
@@ -103,8 +103,8 @@ public class DronesResultTests
         DronesResult result = Compute(HandBuilt);
         string[] Named(IReadOnlyList<int> drones) => [.. drones.Select(drone => result.Drones[drone].Id)];
 
-        PortRisksResult iron = Assert.Single(result.Ports, entry => entry.Port.Id == "iron");
-        PortRisksResult copper = Assert.Single(result.Ports, entry => entry.Port.Id == "copper");
+        DronePortResult iron = Assert.Single(result.Ports, entry => entry.Id == "iron");
+        DronePortResult copper = Assert.Single(result.Ports, entry => entry.Id == "copper");
 
         Assert.Equal(["iron's drone"], Named(iron.BasedIndexes));
         Assert.Equal(["copper's drone", "steel's drone", "zinc's drone", "nameless's drone"], Named(iron.FlyingInIndexes));
@@ -115,7 +115,7 @@ public class DronesResultTests
     [Fact]
     public void A_port_says_whether_a_drone_can_refuel_there()
     {
-        Assert.Equal(["copper", "steel", "zinc"], Compute(HandBuilt).Ports.Where(entry => entry.CanRefuel).Select(entry => entry.Port.Id));
+        Assert.Equal(["copper", "steel", "zinc"], Compute(HandBuilt).Ports.Where(entry => entry.CanRefuel).Select(entry => entry.Id));
     }
 
     [Fact]
@@ -139,7 +139,7 @@ public class DronesResultTests
             result.Drones.Select(drone => (drone.Id, string.Join(",", drone.RiskIndexes))));
         Assert.Equal(
             [("copper", ""), ("iron", "0,1"), ("spare", "2"), ("steel", ""), ("zinc", ""), ("nameless", "")],
-            result.Ports.Select(entry => (entry.Port.Id, string.Join(",", entry.RiskIndexes))));
+            result.Ports.Select(entry => (entry.Id, string.Join(",", entry.RiskIndexes))));
     }
 
     [Fact]

@@ -5,10 +5,10 @@ import { Api } from '../../api/api';
 import { getVehicles } from '../../api/fn/world/get-vehicles';
 import { VehiclePathDesignRiskResponse } from '../../api/models/vehicle-path-design-risk-response';
 import { VehiclePathDesignRisksResponse } from '../../api/models/vehicle-path-design-risks-response';
-import { VehicleResponse } from '../../api/models/vehicle-response';
 import { VehicleRiskResponse } from '../../api/models/vehicle-risk-response';
-import { VehiclesResponse } from '../../api/models/vehicles-response';
 import { choiceFrom } from '../area/see-in-3d';
+import { Fleet, Vehicle } from './fleet';
+import { answered } from './fleet.testing';
 import { AreaOfTheChoice } from './vehicle-choice';
 import { vehicleRiskChoice } from './vehicle-risk-choice';
 
@@ -47,7 +47,7 @@ const noFuel: VehicleRiskResponse = {
   waits: [],
 };
 
-const truck: VehicleResponse = {
+const truck: Vehicle = {
   id: 'truck',
   type: 'truck',
   name: 'truck',
@@ -59,10 +59,9 @@ const truck: VehicleResponse = {
   roundTripSeconds: null,
   refuelsAt: [],
   risks: [noFuel],
-  riskCount: 1,
 };
 
-const fleet: VehiclesResponse = {
+const fleet: Fleet = {
   holdsVehiclePaths: true,
   vehicles: [truck],
   vehicleRiskKinds: [],
@@ -79,12 +78,12 @@ const pathDesign: VehiclePathDesignRisksResponse = {
 async function chosen(
   tab: string | undefined,
   area?: AreaOfTheChoice,
-  vehicles: VehicleResponse[] = [truck],
+  vehicles: Vehicle[] = [truck],
 ) {
   const api = {
     invoke$Response: async (fn: unknown) => ({
       status: 200,
-      body: fn === getVehicles ? { ...fleet, vehicles } : pathDesign,
+      body: fn === getVehicles ? answered({ ...fleet, vehicles }) : pathDesign,
     }),
   };
   TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
@@ -157,7 +156,7 @@ describe('the vehicle risk choice, one for the map and the 3D view (BR-A29)', ()
       ...noFuel,
       from: { node: 'node of Coal in', station: 'Coal in', name: 'Coal in', fluid: false },
     };
-    const twice = { ...truck, risks: [fromWater, fromCoal], riskCount: 2 };
+    const twice = { ...truck, risks: [fromWater, fromCoal] };
 
     it.each([
       { which: 'the first', risk: fromWater },

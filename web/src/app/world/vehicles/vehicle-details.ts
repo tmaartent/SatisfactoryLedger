@@ -1,7 +1,6 @@
 import { MapTruckStation } from '../../api/models/map-truck-station';
 import { VehicleLegProblem } from '../../api/models/vehicle-leg-problem';
-import { VehicleResponse } from '../../api/models/vehicle-response';
-import { VehiclesResponse } from '../../api/models/vehicles-response';
+import { Fleet, Vehicle } from './fleet';
 import { ListedVehicle } from './vehicle-listing';
 import { stopName } from './stop-name';
 import { fuelHandedOut, savedPlaceTexts, WhereItStood } from './vehicle-path-facts';
@@ -27,16 +26,16 @@ const whyNotPredicted: Record<VehicleLegProblem, string> = {
   noWay: 'no way there',
 };
 
-function routeLengthText(vehicle: VehicleResponse): string {
+function routeLengthText(vehicle: Vehicle): string {
   if (vehicle.routeLengthMetres !== null) return `${vehicle.routeLengthMetres.toFixed(1)} m`;
   if (vehicle.stops.length < 2) return 'none: it has fewer than two stops';
   return 'not known: a leg has no predicted way';
 }
 
 export interface VehicleDetailsOf {
-  vehicle: VehicleResponse;
+  vehicle: Vehicle;
   listed: ListedVehicle;
-  fleet: VehiclesResponse;
+  fleet: Fleet;
   stations: readonly MapTruckStation[];
   itemName: (item: string) => string;
   stood: WhereItStood;

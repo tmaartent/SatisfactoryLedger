@@ -10,22 +10,22 @@ internal sealed class VehicleRisks(LedgerClient ledger, GameDataSource gameData)
 
     public string Name => Family;
 
-    public static FamilyRisks Of(VehiclesResponse vehicles, IEnumerable<VehicleRiskResponse> of, GameData game)
+    public static FamilyRisks Of(VehiclesResponse vehicles, IEnumerable<int> of, GameData game)
     {
         Dictionary<string, VehicleResponse> vehicleOf = vehicles.Vehicles.ToDictionary(vehicle => vehicle.Id);
         return FamilyRisks.Of(
             vehicles.VehicleRiskKinds,
             vehicles.VehicleRisksNotCheckedBecause,
-            FamilyRisks.EachOnce(of),
-            risk => risk.Kind,
-            (risk, kind) => AnswerOf(risk, kind, ids => [.. ids.Select(id => vehicleOf[id])], game));
+            of.Order(),
+            index => vehicles.VehicleRisks[index].Kind,
+            (index, kind) => AnswerOf(vehicles.VehicleRisks[index], kind, ids => [.. ids.Select(id => vehicleOf[id])], game));
     }
 
     public async Task<WorkedOut<FamilyRisks>> ReadAsync(string snapshotId, CancellationToken cancellationToken)
     {
         GameData game = await gameData.GetAsync(cancellationToken);
         return (await ledger.GetVehiclesAsync(snapshotId, cancellationToken))
-            .Map(vehicles => Of(vehicles, vehicles.Vehicles.SelectMany(vehicle => vehicle.Risks), game));
+            .Map(vehicles => Of(vehicles, Enumerable.Range(0, vehicles.VehicleRisks.Count), game));
     }
 
     private static string NameOf(VehicleStopResponse stop) => Wording.TruckStop(stop.Name);

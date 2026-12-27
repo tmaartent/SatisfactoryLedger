@@ -77,15 +77,15 @@ async function openVehicles(page: Page): Promise<void> {
 interface RecordedVehicle {
   name: string;
   error: string | null;
-  riskCount: number;
   legs: { paths: string[]; problem: string | null }[];
   id: string;
   stops: { node: string; station: string | null }[];
-  risks: { kind: string }[];
+  riskIndexes: number[];
 }
 
 interface RecordedVehicles {
   vehicles: RecordedVehicle[];
+  vehicleRisks: { kind: string; vehicles: string[] }[];
   vehicleRiskKinds: { kind: string; count: number; notCheckedBecause: string | null }[];
 }
 
@@ -119,8 +119,7 @@ function withAFuelStopThatCantKeepUp(): RecordedVehicles {
       shares: [{ vehicle: io.id, perMinute: 0.062 }],
     },
   };
-  io.risks = [risk];
-  io.riskCount = 1;
+  io.riskIndexes = [answer.vehicleRisks.push(risk) - 1];
   answer.vehicleRiskKinds.find(({ kind }) => kind === risk.kind)!.count = 1;
   return answer;
 }
@@ -598,10 +597,11 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(page.locator('path.picked-risk-place')).toHaveCount(0);
 
     const b1Loop2 = fleet.find((vehicle) => vehicle.name === 'B1 WRONG LOOP 2')!;
+    const waitCycle = recordedVehicles().vehicleRisks.find(
+      ({ kind, vehicles }) => kind === 'waitCycleAtIntersections' && vehicles.includes(b1Loop2.id),
+    )!;
     const lockedWithIt = fleet.find(
-      (vehicle) =>
-        vehicle !== b1Loop2 &&
-        vehicle.risks.some((risk) => risk.kind === 'waitCycleAtIntersections'),
+      ({ id }) => id !== b1Loop2.id && waitCycle.vehicles.includes(id),
     )!;
     await vehicleButton(page, b1Loop2.name).click();
     await expect(details.locator('.error')).toContainText('waiting for a junction');
@@ -707,6 +707,7 @@ test.describe('the vehicle path layer on the world map', () => {
             json: {
               holdsVehiclePaths: false,
               vehicles: [],
+              vehicleRisks: [],
               vehicleRiskKinds: [],
               vehicleRisksNotCheckedBecause:
                 "The snapshot doesn't hold the vehicle paths: import the save again to check this.",

@@ -7,6 +7,7 @@ namespace SatisfactoryLedger.World.Vehicles;
 internal sealed record VehiclesResponse(
     bool HoldsVehiclePaths,
     IReadOnlyList<VehicleResponse> Vehicles,
+    IReadOnlyList<VehicleRiskResponse> VehicleRisks,
     IReadOnlyList<RiskKindResponse<VehicleRiskKind, VehicleRiskOrder>> VehicleRiskKinds,
     string? VehicleRisksNotCheckedBecause,
     bool FlowAnalysisPending)
@@ -18,13 +19,14 @@ internal sealed record VehiclesResponse(
         ArgumentNullException.ThrowIfNull(result);
         return new VehiclesResponse(
             result.HoldsVehiclePaths,
-            [.. result.Vehicles.Select(vehicle => VehicleOf(vehicle, result.VehicleRisks.Risks))],
+            [.. result.Vehicles.Select(VehicleOf)],
+            [.. result.VehicleRisks.Risks.Select(RiskOf)],
             [.. result.VehicleRisks.Kinds.Select(kind => kind.ToResponse())],
             result.VehicleRisks.NotCheckedBecause,
             result.FlowAnalysisPending);
     }
 
-    private static VehicleResponse VehicleOf(VehicleResult vehicle, IReadOnlyList<VehicleRiskResult> risks) => new(
+    private static VehicleResponse VehicleOf(VehicleResult vehicle) => new(
         vehicle.Id,
         vehicle.Type,
         vehicle.Name,
@@ -35,8 +37,7 @@ internal sealed record VehiclesResponse(
         vehicle.RouteLengthMetres,
         vehicle.RoundTripSeconds is { } seconds ? (double)seconds : null,
         [.. vehicle.RefuelsAt.Select(StopOf)],
-        [.. vehicle.RiskIndexes.Select(index => RiskOf(risks[index]))],
-        vehicle.RiskIndexes.Count);
+        vehicle.RiskIndexes);
 
     private static VehicleRiskResponse RiskOf(VehicleRiskResult risk) => new(
         risk.Kind,

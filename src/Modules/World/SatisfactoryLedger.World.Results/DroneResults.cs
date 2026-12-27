@@ -28,8 +28,10 @@ public static class DroneResults
                 holdsDrones,
                 [.. layout.Drones.Select(drone => ResultOf(layout, drone, [.. onDrones[drone.Id]]))],
                 [
-                    .. layout.Ports.Select(port => new Wire.PortRisksResult(
-                        ResultOf(port),
+                    .. layout.Ports.Select(port => new Wire.DronePortResult(
+                        port.Id.Id,
+                        port.Name,
+                        RoundedPoint.Of(port.Place),
                         port.Route is { } route ? PortOf(layout, route.Paired) : null,
                         port.Route?.DistanceMetres,
                         port.CanRefuel,
@@ -50,7 +52,9 @@ public static class DroneResults
         drone.Queueing is { } queueing ? new Wire.QueueingResult(PortOf(layout, queueing.Port), queueing.Seconds) : null,
         riskIndexes);
 
-    private static Wire.DronePortResult PortOf(DroneLayout layout, BuildableId port) => ResultOf(layout.PortOf(port));
-
-    private static Wire.DronePortResult ResultOf(DronePort port) => new(port.Id.Id, port.Name, RoundedPoint.Of(port.Place));
+    private static Wire.DronePortReferenceResult PortOf(DroneLayout layout, BuildableId id)
+    {
+        DronePort port = layout.PortOf(id);
+        return new(port.Id.Id, port.Name, RoundedPoint.Of(port.Place));
+    }
 }
