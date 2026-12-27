@@ -18,10 +18,10 @@ internal sealed record VehicleAnswer(
     public static VehicleAnswer Of(VehicleResponse vehicle, GameData game, IReadOnlyList<DesignRiskAnswer> risks)
     {
         List<LegItCannotDrive> cannotDrive =
-            [.. vehicle.Legs.Where(leg => leg.Problem is not null).Select(leg => LegItCannotDrive.Of(NameOf(leg.From), NameOf(leg.To), leg.Problem!))];
+            [.. vehicle.Legs.Where(leg => leg.ProblemText is not null).Select(leg => new LegItCannotDrive(NameOf(leg.From), NameOf(leg.To), leg.ProblemText!))];
         return new VehicleAnswer(
             Wording.Vehicle(vehicle.Name),
-            vehicle.Type,
+            vehicle.TypeName,
             vehicle.Error,
             vehicle.Fuel is null ? null : game.Item(vehicle.Fuel),
             [.. vehicle.RefuelsAt.Select(NameOf)],

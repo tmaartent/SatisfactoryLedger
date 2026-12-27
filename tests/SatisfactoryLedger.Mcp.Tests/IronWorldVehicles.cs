@@ -101,11 +101,12 @@ internal static partial class IronWorld
     {
         id,
         type = "truck",
+        typeName = "Truck",
         name,
         error = (string?)null,
         fuel = "Desc_Coal_C",
         stops,
-        legs = stops.Length == 0 ? [] : new[] { VehicleLeg(stops[0], stops[1], 310.5, problem: null), VehicleLeg(stops[1], stops[0], 290, problem: null) },
+        legs = stops.Length == 0 ? [] : new[] { VehicleLeg(stops[0], stops[1], 310.5), VehicleLeg(stops[1], stops[0], 290) },
         routeLengthMetres = stops.Length == 0 ? (double?)null : 600.5,
         roundTripSeconds = stops.Length == 0 ? (double?)null : 95.5,
         refuelsAt = stops.Length == 0 ? [] : new[] { CoalYard },
@@ -116,15 +117,16 @@ internal static partial class IronWorld
     {
         id,
         type = "tractor",
+        typeName = "Tractor",
         name,
         error = "Unable to reach station",
         fuel = (string?)null,
         stops = new[] { CoalYard, SteelYard, NoStation },
         legs = new[]
         {
-            VehicleLeg(CoalYard, SteelYard, lengthMetres: null, "noWay"),
-            VehicleLeg(SteelYard, NoStation, lengthMetres: null, "tie"),
-            VehicleLeg(NoStation, CoalYard, 45, problem: null),
+            VehicleLeg(CoalYard, SteelYard, lengthMetres: null, "noWay", "no path"),
+            VehicleLeg(SteelYard, NoStation, lengthMetres: null, "tie", "two routes of equal length, so not predicted"),
+            VehicleLeg(NoStation, CoalYard, 45),
         },
         routeLengthMetres = (double?)null,
         roundTripSeconds = (double?)null,
@@ -132,7 +134,8 @@ internal static partial class IronWorld
         riskIndexes,
     });
 
-    private static object VehicleLeg(object from, object to, double? lengthMetres, string? problem) => new { from, to, paths = new[] { "path-9" }, lengthMetres, problem };
+    private static object VehicleLeg(object from, object to, double? lengthMetres, string? problem = null, string? problemText = null) =>
+        new { from, to, paths = new[] { "path-9" }, lengthMetres, problem, problemText };
 
     private static object VehicleRisk(
         string kind, string[] vehicles, object? from, object stop, object[]? routeStops = null, object[]? waits = null, string[]? docking = null, string[]? heldUp = null, object[]? numbers = null, object? fuelStop = null) => new

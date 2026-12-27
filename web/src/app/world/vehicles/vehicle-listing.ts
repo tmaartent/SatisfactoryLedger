@@ -4,7 +4,7 @@ import { routeColours } from '../route-colours';
 import { RiskKind } from '../risks/risk-kind';
 import { risksFirst } from '../risks/risks-first';
 import { Fleet, Vehicle } from './fleet';
-import { vehicleName, vehicleTypeNames } from './vehicle-path-facts';
+import { vehicleName } from './vehicle-path-facts';
 
 export interface ListedVehicle {
   readonly id: string;
@@ -61,7 +61,7 @@ export function vehicleListing(
       (vehicle) => ({
         id: vehicle.id,
         colour: colours.get(vehicle.id) ?? '',
-        kind: vehicleTypeNames[vehicle.type],
+        kind: vehicle.typeName,
         name: vehicleName(vehicle),
         error: vehicle.error,
         riskCount: vehicle.risks.length,

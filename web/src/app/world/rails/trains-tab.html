@@ -50,9 +50,7 @@
             @if (notPredicted().length > 0) {
               <ul class="unpredictable">
                 @for (leg of notPredicted(); track $index) {
-                  <li>
-                    {{ stopName(leg.from) }} → {{ stopName(leg.to) }} not predicted: {{ leg.why }}
-                  </li>
+                  <li>{{ stopName(leg.from) }} → {{ stopName(leg.to) }}: {{ leg.whyText }}</li>
                 }
               </ul>
             }

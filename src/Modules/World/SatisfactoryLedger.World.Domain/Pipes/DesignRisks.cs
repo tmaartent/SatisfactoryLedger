@@ -20,7 +20,7 @@ public static class DesignRisks
     public static RiskReport<DesignRiskKind, DesignRisk> Find(PipeLayout layout)
     {
         Dictionary<DesignRiskKind, KnownPipeFacts> leftOut = Enum.GetValues<DesignRiskKind>()
-            .Select(kind => (Kind: kind, Missing: DesignRiskKinds.Of(kind).Needs & ~layout.Known))
+            .Select(kind => (Kind: kind, Missing: DesignRiskKinds.FactsNeededBy(kind) &~layout.Known))
             .Where(kind => kind.Missing != KnownPipeFacts.None)
             .ToDictionary(kind => kind.Kind, kind => kind.Missing);
         Reaches lifted = ReachesOf(layout);
@@ -34,9 +34,9 @@ public static class DesignRisks
                 .Select(risk => new DesignRisk(risk.Kind, risk.Piece, network.Machines, network.IsUnconnected, risk.Numbers, risk.Placement)));
         }
 
-        return DeclaredRiskOrder.Checked(
+        return DesignRiskKinds.Ranking.Checked(
             risks,
-            leftOut.ToDictionary(kind => kind.Key, kind => DesignRiskKinds.NotCheckedBecause(kind.Value)));
+            notChecked: leftOut.ToDictionary(kind => kind.Key, kind => DesignRiskKinds.NotCheckedBecause(kind.Value)));
     }
 
     private static IEnumerable<RiskFound> PartRisks(PipeNetwork network, Reaches lifted)

@@ -1,6 +1,10 @@
 using SatisfactoryLedger.SharedKernel;
 using SatisfactoryLedger.World.Contracts.VehiclePaths;
 using SatisfactoryLedger.World.DesignRisks;
+using SatisfactoryLedger.World.Results;
+
+using static SatisfactoryLedger.World.Domain.VehiclePaths.VehicleLegProblemWording;
+using static SatisfactoryLedger.World.Domain.VehiclePaths.VehicleTypeName;
 
 namespace SatisfactoryLedger.World.Vehicles;
 
@@ -29,15 +33,24 @@ internal sealed record VehiclesResponse(
     private static VehicleResponse VehicleOf(VehicleResult vehicle) => new(
         vehicle.Id,
         vehicle.Type,
+        vehicle.Type.As<Domain.VehiclePaths.VehicleType>().Name,
         vehicle.Name,
         vehicle.Error,
         vehicle.Fuel,
         [.. vehicle.Stops.Select(StopOf)],
-        [.. vehicle.Legs.Select(leg => new VehicleLegResponse(StopOf(leg.From), StopOf(leg.To), leg.Paths, leg.LengthMetres, leg.Problem))],
+        [.. vehicle.Legs.Select(LegOf)],
         vehicle.RouteLengthMetres,
         vehicle.RoundTripSeconds is { } seconds ? (double)seconds : null,
         [.. vehicle.RefuelsAt.Select(StopOf)],
         vehicle.RiskIndexes);
+
+    private static VehicleLegResponse LegOf(VehicleLegResult leg) => new(
+        StopOf(leg.From),
+        StopOf(leg.To),
+        leg.Paths,
+        leg.LengthMetres,
+        leg.Problem,
+        leg.Problem?.As<Domain.VehiclePaths.VehicleLegProblem>().Wording);
 
     private static VehicleRiskResponse RiskOf(VehicleRiskResult risk) => new(
         risk.Kind,

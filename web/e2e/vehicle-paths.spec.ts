@@ -564,7 +564,7 @@ test.describe('the vehicle path layer on the world map', () => {
       .locator('button.vehicle')
       .click();
     await expect(vehicleButton(page, 'IO')).toHaveAttribute('aria-expanded', 'false');
-    await expect(details).toContainText('E2 Wrong Out → E2 Wrong In: no way there');
+    await expect(details).toContainText('E2 Wrong Out → E2 Wrong In: no path');
     await expect(details).toContainText('not known: a leg has no predicted way');
     await expect(details.locator('.error')).toContainText('Unable to reach station');
     await expect(routeOutline(page)).toHaveCount(1);

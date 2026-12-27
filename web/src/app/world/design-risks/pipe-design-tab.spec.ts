@@ -3,31 +3,33 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { DesignRiskKind } from '../../api/models/design-risk-kind';
-import { DesignRiskKindResponse } from '../../api/models/design-risk-kind-response';
+import { DesignRiskOrder } from '../../api/models/design-risk-order';
 import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { DesignRisksResponse } from '../../api/models/design-risks-response';
-import { designRiskListing, PipeRisk, pipeRisksOf } from './design-risk-list';
+import { designRiskListing, PipeRisk, PipeRiskKind, pipeRisksOf } from './design-risk-list';
 import { PipeDesignTab } from './pipe-design-tab';
 
 const kind = (
   of: DesignRiskKind,
+  order: DesignRiskOrder,
   title: string,
   summary = '',
-  pages = 'p. 5',
-): DesignRiskKindResponse => ({
+  source = 'Pipeline Manual, p. 5',
+): PipeRiskKind => ({
   kind: of,
   title,
   summary,
-  pages,
+  source,
+  sourceUrl: 'https://example.test/Pipeline_Manual.pdf',
+  order,
   count: 0,
-  checked: true,
   notCheckedBecause: null,
 });
 
 const risk = (
   of: DesignRiskKind,
   piece: string,
-  unconnected = false,
+  unused = false,
   more: Partial<DesignRiskResponse> = {},
 ): DesignRiskResponse => ({
   kind: of,
@@ -35,7 +37,7 @@ const risk = (
   pieceClassName: 'Build_PipelinePump_C',
   position: { x: 0, y: 0, z: 0 },
   machines: [],
-  unconnected,
+  unused,
   numbers: [],
   placement: null,
   ...more,
@@ -62,19 +64,23 @@ const report: DesignRisksResponse = {
   kinds: [
     kind(
       'pumpWithoutPower',
+      'stopsTheFlow',
       'A pump without power',
       'An unpowered pump lifts nothing.',
-      'pp. 5, 7',
+      'Pipeline Manual, pp. 5, 7',
+    ),
+    kind('nearTheLimit', 'canStopAMachineLater', 'Near the limit'),
+    kind(
+      'secondaryOutputNotAtTheBottom',
+      'canStopAMachineLater',
+      'A secondary output not at the bottom',
     ),
     {
-      ...kind('bufferOnAGasLine', 'A fluid buffer on a gas line'),
-      checked: false,
+      ...kind('bufferOnAGasLine', 'worksBadly', 'A fluid buffer on a gas line'),
       notCheckedBecause: "The snapshot doesn't say which fluids are gases.",
     },
-    kind('nearTheLimit', 'Near the limit'),
-    kind('secondaryOutputNotAtTheBottom', 'A secondary output not at the bottom'),
-    kind('pumpThatLiftsNothing', 'A pump that lifts nothing', 'Head lift does not stack.', 'p. 7'),
-    kind('pumpOnAGasLine', 'A pump on a gas line'),
+    kind('pumpThatLiftsNothing', 'needless', 'A pump that lifts nothing'),
+    kind('pumpOnAGasLine', 'needless', 'A pump on a gas line'),
   ],
 };
 
@@ -131,23 +137,23 @@ describe('PipeDesignTab: the design risks by kind, one row per kind (BR-A24, BR-
     expect(element.querySelector('.first')?.textContent).toBe('What the page says first.');
   });
 
-  it('lists the kinds with risks found, then the kinds that found nothing, then the kinds not checked, each in its own order, the needless kinds last in their band', async () => {
+  it("keeps the kinds in the answer's order, whether they found risks, found nothing or weren't checked, and greys out those without risks", async () => {
     const { rows, heading } = await render();
 
     expect(rows().map(heading)).toEqual([
       'A pump without power · 1',
-      'A secondary output not at the bottom · 1',
-      'A pump that lifts nothing · 1',
       'Near the limit · 0',
-      'A pump on a gas line · 0',
+      'A secondary output not at the bottom · 1',
       'A fluid buffer on a gas line · not checked',
+      'A pump that lifts nothing · 1',
+      'A pump on a gas line · 0',
     ]);
     expect(rows().map((found) => found.classList.contains('quiet'))).toEqual([
       false,
-      false,
+      true,
       false,
       true,
-      true,
+      false,
       true,
     ]);
   });

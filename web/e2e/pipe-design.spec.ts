@@ -137,8 +137,27 @@ async function orangeAtTheFocus(page: Page): Promise<number> {
 
 const pipeId = (name: string) => `Persistent_Level:PersistentLevel.${name}`;
 
+const kindsInOrder = [
+  'Short of head lift',
+  'A pump without power',
+  'A pump built backwards',
+  'Near the limit',
+  'A secondary output not at the bottom',
+  'A secondary output fed back',
+  'A valve built backwards',
+  'A split with an unlimited branch',
+  'A full line with no loop back',
+  'A feed pipe below the input',
+  'Machines past a heap are served last',
+  'A buffer too high to fill',
+  'Buffers in a row',
+  'A fluid buffer on a gas line',
+  'A pump that lifts nothing',
+  'A pump on a gas line',
+];
+
 test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
-  test("lists the risks by kind in one list, a needless kind last among those found, shows the unconnected networks' on the toggle, folds a kind open, focuses the map on its piece and brings it back there on a second tap", async ({
+  test("lists the kinds in their fixed order, what stops the flow first and the needless ones last, shows the unconnected networks' on the toggle, folds a kind open, focuses the map on its piece and brings it back there on a second tap", async ({
     page,
   }) => {
     await openPipeDesign(page, pages.pipes);
@@ -146,7 +165,6 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
     const feedPipe = kind(page, 'A feed pipe below the input');
     const heap = kind(page, 'Machines past a heap are served last');
     const liftsNothing = kind(page, 'A pump that lifts nothing');
-    const found = tab(page).locator('.design-risks details:not(.quiet)');
     const unconnected = tab(page).getByLabel(
       'Show 1 more on unconnected networks (no machine on them yet)',
     );
@@ -156,7 +174,7 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
     await expect(heap.locator('summary')).toContainText('· 2');
     await expect(liftsNothing.locator('summary')).toContainText('· 1');
     await expect(kind(page, 'A pump on a gas line').locator('summary')).toContainText('· 0');
-    await expect(found.last().locator('summary strong')).toHaveText('A pump that lifts nothing');
+    await expect(tab(page).locator('.design-risks summary strong')).toHaveText(kindsInOrder);
     await expect(tab(page).locator('.design-risks summary .dot')).toHaveCount(16);
     await expect(tab(page).getByRole('heading', { name: 'Needless parts' })).toHaveCount(0);
     await expect(markers(page)).toHaveCount(74);
@@ -218,7 +236,7 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
     expect(Math.abs(again.y - focused.y)).toBeLessThanOrEqual(1);
   });
 
-  test('greys out the kinds with no risks, and below them those not checked, with the reason', async ({
+  test('greys out the kinds with no risks and those not checked, with the reason, each in its place in the order', async ({
     page,
   }) => {
     const designRisks = `/api/v1/world/snapshots/${snapshot}/design-risks`;
@@ -228,7 +246,6 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
     );
     const buffers = body.kinds.find((one) => one.kind === 'buffersInARow')!;
     Object.assign(buffers, {
-      checked: false,
       notCheckedBecause:
         "The snapshot doesn't say which fluids are gases: import the save again to check this.",
     });
@@ -238,7 +255,9 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
     const notChecked = kind(page, 'Buffers in a row');
 
     await expect(quiet).toHaveCount(14);
-    await expect(quiet.last().locator('summary')).toHaveText(/Buffers in a row\s*· not checked/);
+    await expect(notChecked).toHaveClass(/quiet/);
+    await expect(notChecked.locator('summary')).toHaveText(/Buffers in a row\s*· not checked/);
+    await expect(tab(page).locator('.design-risks summary strong')).toHaveText(kindsInOrder);
     await notChecked.locator('summary strong').click();
     await expect(notChecked).toContainText("doesn't say which fluids are gases");
     await evidence(page, 'kinds-greyed', tab(page));

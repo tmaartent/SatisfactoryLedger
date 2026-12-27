@@ -1,10 +1,11 @@
 import { DesignRiskKind } from '../../api/models/design-risk-kind';
-import { DesignRiskKindResponse } from '../../api/models/design-risk-kind-response';
 import { DesignRiskMachine } from '../../api/models/design-risk-machine';
+import { DesignRiskOrder } from '../../api/models/design-risk-order';
 import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { SecondaryOutputPlacement } from '../../api/models/secondary-output-placement';
 import { escapeHtml } from '../map/map-model';
 import { DesignRisk } from '../risks/design-listing';
+import { RiskKind } from '../risks/risk-kind';
 import { numberText } from '../risk-number';
 
 const MostMachinesNamed = 3;
@@ -35,12 +36,14 @@ export const pipeDesignLooks: Record<DesignRiskKind, PipeDesignLook> = {
 
 export type PipeRisk = DesignRiskResponse & DesignRisk;
 
+export type PipeRiskKind = RiskKind<DesignRiskKind, DesignRiskOrder>;
+
 export function pipeRisksOf(risks: readonly DesignRiskResponse[]): PipeRisk[] {
-  return risks.map((risk) => ({ ...risk, sitsAt: risk.piece, unused: risk.unconnected }));
+  return risks.map((risk) => ({ ...risk, sitsAt: risk.piece }));
 }
 
 export interface PipeDesignGroup {
-  kind: DesignRiskKindResponse;
+  kind: PipeRiskKind;
   parts: PipeRisk[];
 }
 
@@ -54,20 +57,13 @@ export function designRiskListing(
   showUnconnected: boolean,
 ): DesignRiskListing {
   return {
-    listed: risks.filter((risk) => showUnconnected || !risk.unconnected),
-    unconnected: risks.filter((risk) => risk.unconnected).length,
+    listed: risks.filter((risk) => showUnconnected || !risk.unused),
+    unconnected: risks.filter((risk) => risk.unused).length,
   };
 }
 
-export function kindGroups(kinds: DesignRiskKindResponse[], listed: PipeRisk[]): PipeDesignGroup[] {
-  return kinds
-    .map((kind) => ({ kind, parts: listed.filter((part) => part.kind === kind.kind) }))
-    .sort((one, other) => rankInTheList(one) - rankInTheList(other));
-}
-
-function rankInTheList(group: PipeDesignGroup): number {
-  if (!group.kind.checked) return 2;
-  return group.parts.length > 0 ? 0 : 1;
+export function kindGroups(kinds: PipeRiskKind[], listed: PipeRisk[]): PipeDesignGroup[] {
+  return kinds.map((kind) => ({ kind, parts: listed.filter((part) => part.kind === kind.kind) }));
 }
 
 export function machineSummary(

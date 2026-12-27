@@ -17,8 +17,8 @@ internal sealed record TrainAnswer(
     {
         List<LegItCannotDrive> cannotDrive =
         [
-            .. train.Legs.Where(leg => leg.Problem is not null).Select(leg => LegItCannotDrive.Of(NameOf(leg.From), NameOf(leg.To), leg.Problem!)),
-            .. train.UnpredictableLegs.Select(leg => LegItCannotDrive.Of(NameOf(leg.From), NameOf(leg.To), leg.Why)),
+            .. train.Legs.Where(leg => leg.ProblemText is not null).Select(leg => new LegItCannotDrive(NameOf(leg.From), NameOf(leg.To), leg.ProblemText!)),
+            .. train.UnpredictableLegs.Select(leg => new LegItCannotDrive(NameOf(leg.From), NameOf(leg.To), leg.WhyText)),
         ];
         return new TrainAnswer(
             Wording.Train(train.Name),
@@ -27,7 +27,7 @@ internal sealed record TrainAnswer(
             train.Length,
             train.TwoHeaded,
             [.. train.Stops.Select(stop => NameOf(stop.TrainStation))],
-            [.. train.Legs.Where(leg => leg.Problem is null).Select(leg => new LegAnswer(NameOf(leg.From), NameOf(leg.To), leg.LengthMetres))],
+            [.. train.Legs.Where(leg => leg.ProblemText is null).Select(leg => new LegAnswer(NameOf(leg.From), NameOf(leg.To), leg.LengthMetres))],
             cannotDrive.Count == 0 ? null : cannotDrive,
             risks);
     }

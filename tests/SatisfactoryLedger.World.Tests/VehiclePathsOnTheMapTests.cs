@@ -30,7 +30,7 @@ public class VehiclePathsOnTheMapTests
 
         Assert.Equal(VehiclePathType.Universal, path.Type);
         Assert.Equal(
-            [new PathVerdictResponse(VehicleType.Tractor, "Valid", 64.08), new PathVerdictResponse(VehicleType.Truck, "Valid", 64.00), new PathVerdictResponse(VehicleType.Explorer, "Valid", 64.03)],
+            [new PathVerdictResponse(VehicleType.Tractor, "Tractor", "Valid", 64.08), new PathVerdictResponse(VehicleType.Truck, "Truck", "Valid", 64.00), new PathVerdictResponse(VehicleType.Explorer, "Explorer", "Valid", 64.03)],
             path.Verdicts);
     }
 
@@ -215,7 +215,7 @@ public class VehiclePathsOnTheMapTests
     [Fact]
     public void A_truck_station_is_on_the_map_with_the_vehicles_that_stop_there()
     {
-        Assert.Equal([new StoppingVehicle("B3 Through", VehicleType.Truck), new StoppingVehicle("b3 sll", VehicleType.Truck)], StationOnTheMap("B3 1").Vehicles);
+        Assert.Equal([new StoppingVehicle("B3 Through", VehicleType.Truck, "Truck"), new StoppingVehicle("b3 sll", VehicleType.Truck, "Truck")], StationOnTheMap("B3 1").Vehicles);
     }
 
     [Fact]

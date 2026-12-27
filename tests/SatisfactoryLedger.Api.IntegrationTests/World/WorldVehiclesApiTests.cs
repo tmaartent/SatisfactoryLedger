@@ -138,6 +138,23 @@ public sealed class WorldVehiclesApiTests(LedgerApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_vehicles_type_and_why_it_cant_drive_a_leg_come_in_words_beside_the_code()
+    {
+        Snapshot snapshot = await ImportTruckTestWorldAsync();
+
+        JsonNode vehicles = await _client.GetWorkedOutAsync($"/api/v1/world/snapshots/{snapshot.Id}/vehicles");
+
+        Assert.Equal(
+            [("explorer", "Explorer"), ("factoryCart", "Factory cart"), ("fluidTruck", "Fluid truck"), ("tractor", "Tractor"), ("truck", "Truck")],
+            vehicles["vehicles"]!.AsArray()
+                .Select(vehicle => (vehicle!["type"]!.GetValue<string>(), vehicle["typeName"]?.GetValue<string>())).Distinct().Order());
+        Assert.Equal(
+            [(null, null), ("noWay", "no path")],
+            vehicles["vehicles"]!.AsArray().SelectMany(vehicle => vehicle!["legs"]!.AsArray())
+                .Select(leg => (leg!["problem"]?.GetValue<string>(), leg["problemText"]?.GetValue<string>())).Distinct().Order());
+    }
+
+    [Fact]
     public async Task A_fuel_stop_whose_belts_bring_too_little_shows_its_need_and_each_vehicles_share()
     {
         Snapshot snapshot = await ImportTruckTestWorldAsync();

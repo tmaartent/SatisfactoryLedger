@@ -472,11 +472,11 @@ test.describe('the rail layer on the world map', () => {
 
     await pill(page, 'T7').click();
     await expect(trainsTab(page).locator('.unpredictable li')).toHaveText([
-      'Train Station 51 → Train Station 50 not predicted: two routes of equal length',
+      'Train Station 51 → Train Station 50: two routes of equal length, so not predicted',
     ]);
     await pill(page, 'A13 Wrong').click();
     await expect(trainsTab(page).locator('.unpredictable li')).toHaveText([
-      'Hamburg → Novosibirsk not predicted: no way there',
+      'Hamburg → Novosibirsk: no path',
     ]);
     await expect(trainsTab(page).locator('.risks li')).toHaveText([
       'No path · Hamburg → Novosibirsk · Train station at 2,797, -2,243',

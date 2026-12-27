@@ -19,6 +19,7 @@ const noDesign = async () => ({
 const vehicle = (id: string): Vehicle => ({
   id,
   type: 'truck',
+  typeName: 'Truck',
   name: id,
   error: null,
   fuel: null,
@@ -185,7 +186,16 @@ describe('vehicleChoice: the names of the stops', () => {
         {
           ...vehicle('ore truck'),
           stops: [coalIn, oreOut],
-          legs: [{ from: coalIn, to: oreOut, paths: [], lengthMetres: null, problem: 'noWay' }],
+          legs: [
+            {
+              from: coalIn,
+              to: oreOut,
+              paths: [],
+              lengthMetres: null,
+              problem: 'noWay',
+              problemText: 'no path',
+            },
+          ],
           refuelsAt: [coalIn],
           risks: [between],
         },
@@ -200,7 +210,7 @@ describe('vehicleChoice: the names of the stops', () => {
 
     expect(choice.details()).toMatchObject({
       stops: ['Coal in', 'Ore out'],
-      unpredictable: ['Coal in → Ore out: no way there'],
+      unpredictable: ['Coal in → Ore out: no path'],
       refuelsAt: ['Coal in'],
       risks: [{ about: 'Coal in → Ore out' }],
     });
@@ -233,13 +243,20 @@ describe('vehicleChoice: the vehicles whose route drives over a path', () => {
     paths,
     lengthMetres: 10,
     problem: null,
+    problemText: null,
   });
   const onOneRoad: Fleet = {
     ...twoTrucks,
     vehicles: [
       { ...vehicle('coal truck'), legs: [leg('quarry', 'road'), leg('road')] },
       { ...vehicle('ore truck'), legs: [leg('mine')] },
-      { ...vehicle('water'), name: '', type: 'fluidTruck', legs: [leg('lake'), leg('road')] },
+      {
+        ...vehicle('water'),
+        name: '',
+        type: 'fluidTruck',
+        typeName: 'Fluid truck',
+        legs: [leg('lake'), leg('road')],
+      },
     ],
   };
   const answering = (body: Fleet) => async () => ({ status: 200, body });

@@ -23,8 +23,10 @@ public static class PipeResults
             Dictionary<string, PipeBuildingDocument> buildings = layout.Buildings.ToDictionary(building => building.Id, StringComparer.Ordinal);
             return new PipeResult(
                 PipeResult.CurrentVersion,
-                [
-                    .. report.Risks.Select(risk => new PipeDesignRiskDocument(
+                RiskReports.DocumentOf<Domain.Pipes.DesignRiskKind, Domain.Pipes.DesignRiskOrder, DesignRisk, Wire.DesignRiskKind, Wire.DesignRiskOrder, PipeDesignRiskDocument>(
+                    report,
+                    DesignRiskKinds.Of,
+                    risk => new PipeDesignRiskDocument(
                         risk.Kind.As<Wire.DesignRiskKind>(),
                         risk.Piece.Id,
                         parts[risk.Piece.Id].ClassName,
@@ -33,23 +35,8 @@ public static class PipeResults
                         risk.Unconnected,
                         [.. risk.Numbers.Select(RiskReports.NumberOf)],
                         risk.Placement is { } placement ? placement.As<Wire.SecondaryOutputPlacement>() : null)),
-                ],
-                [.. report.Kinds.Select(KindOf)],
                 HeadLiftsOf(layout, pipes));
         }
-    }
-
-    private static DesignRiskKindDocument KindOf(RiskKindCount<Domain.Pipes.DesignRiskKind> kind)
-    {
-        DesignRiskKindRow row = DesignRiskKinds.Of(kind.Kind);
-        return new DesignRiskKindDocument(
-            kind.Kind.As<Wire.DesignRiskKind>(),
-            row.Title,
-            row.Summary,
-            row.Pages,
-            kind.Count,
-            kind.NotCheckedBecause is null,
-            kind.NotCheckedBecause);
     }
 
     private static List<PipeHeadLiftDocument> HeadLiftsOf(PipeLayoutDocument layout, PipeLayout pipes)

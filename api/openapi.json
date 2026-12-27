@@ -1289,7 +1289,7 @@
           "World"
         ],
         "summary": "What the world map draws of a snapshot: its machines and providers, where they stand, its rail layout, its vehicle paths, its truck stations and its vehicles",
-        "description": "Positions are in the game's units (centimetres), except the rail layout's and the vehicle paths', which are in metres. How each machine runs comes from the snapshot's analysis. The rail layout is every track with its curve, length, rail network and whether that network is unused (no train stops on it), every signal with its kind, place and the way it faces, every buffer stop with the way its track end runs out, and every train station with its ends and its platforms; spare pieces are left out, and a snapshot imported before rails were read has none. The tracks' blocks come from the rails, worked out in the background. The vehicle paths are every path piece with its curve, vehicle path type, vehicle path network, whether that network is unused (no vehicle has a stop on it), whether it is legacy, whether it is part of an intersection, and the game's verdict and virtual length per vehicle type. The truck stations are every truck station with its name, place, whether it loads or unloads, whether it is a fluid truck station, its vehicle path network (a station whose docking node joins no path is a network of its own), whether vehicles refuel there with the fuel handed out per minute and which fuel when it is the only one, and the vehicles that stop there. The vehicle paths and truck stations are worked out from the snapshot on request, and a snapshot imported before vehicle paths were read has neither. A drone port without belts is among the consumers, as a building; a snapshot imported before drones were read leaves it out. The vehicles are every vehicle that drives by itself, at its saved place: where it stood when the game was saved, with the way it faced as a yaw in degrees, clockwise from east. A snapshot imported before saved places were read has no vehicles here, and says that it doesn't hold saved places. A pipe's head lift comes from the pipes worked out in the background after the import (ADR-0037): the map answers without head lifts until they're ready, so ask for the design risks to know when they are.",
+        "description": "Positions are in the game's units (centimetres), except the rail layout's and the vehicle paths', which are in metres. How each machine runs comes from the snapshot's analysis. The rail layout is every track with its curve, length, rail network and whether that network is unused (no train stops on it), every signal with its kind, place and the way it faces, every buffer stop with the way its track end runs out, and every train station with its ends and its platforms; spare pieces are left out, and a snapshot imported before rails were read has none. The tracks' blocks come from the rails, worked out in the background. The vehicle paths are every path piece with its curve, vehicle path type, vehicle path network, whether that network is unused (no vehicle has a stop on it), whether it is legacy, whether it is part of an intersection, and the game's verdict and virtual length per vehicle type, with the type's name. The truck stations are every truck station with its name, place, whether it loads or unloads, whether it is a fluid truck station, its vehicle path network (a station whose docking node joins no path is a network of its own), whether vehicles refuel there with the fuel handed out per minute and which fuel when it is the only one, and the vehicles that stop there with their type and its name. The vehicle paths and truck stations are worked out from the snapshot on request, and a snapshot imported before vehicle paths were read has neither. A drone port without belts is among the consumers, as a building; a snapshot imported before drones were read leaves it out. The vehicles are every vehicle that drives by itself, at its saved place: where it stood when the game was saved, with the way it faced as a yaw in degrees, clockwise from east. A snapshot imported before saved places were read has no vehicles here, and says that it doesn't hold saved places. A pipe's head lift comes from the pipes worked out in the background after the import (ADR-0037): the map answers without head lifts until they're ready, so ask for the design risks to know when they are.",
         "operationId": "GetWorldMap",
         "parameters": [
           {
@@ -1325,7 +1325,7 @@
           "World"
         ],
         "summary": "What the Pipeline Manual advises against in a snapshot's pipe networks, whether or not it fails now",
-        "description": "Design risks, not findings: each kind with a title, a summary of the manual's advice and its pages. Positions are in metres. A risk on a network with no machine or extractor on it is unconnected. Worked out in the background after the import with the head lifts and stored (ADR-0037): 202 with status pending until they're ready, a problem with the reason when they failed.",
+        "description": "Design risks, not findings: each kind with a title, a summary of the manual's advice, its pages in the manual and its order (stops the flow, can stop a machine later, works badly, needless), listed in that order, with how many there are. A kind the snapshot lacks a fact for says why it wasn't checked. Positions are in metres. A risk on an unconnected network, one with no machine or extractor on it, is unused. Worked out in the background after the import with the head lifts and stored (ADR-0037): 202 with status pending until they're ready, a problem with the reason when they failed.",
         "operationId": "GetDesignRisks",
         "parameters": [
           {
@@ -1381,7 +1381,7 @@
           "World"
         ],
         "summary": "What the analysis works out of a snapshot's rails: the blocks, the trains and their risks",
-        "description": "Every track's block by its id, the block's colour and whether it is a path block (the tracks' curves, signals, buffer stops and stations are on the map), every switch, and every train with its cars, its timetable stops, its route predicted leg by leg (the tracks and blocks in order, with a problem when signals keep the train from the station and the route ignores them), and the legs it has no route for, with why. The train risks (BR-A27) are one list, in the order of their kinds. A train points into it with riskIndexes; a risk of several trains is listed once and pointed at by each of them. Every train risk kind comes with its title, summary, source, order and how many there are. Worked out in the background after the import and stored with the kind texts (ADR-0037): 202 with status pending until the rails are ready, a problem with the reason when they failed. A snapshot read before trains were read answers why its train risks were not checked. Positions are in metres. A snapshot imported before rails were read doesn't hold the rails, and answers so with no tracks and nothing on them.",
+        "description": "Every track's block by its id, the block's colour and whether it is a path block (the tracks' curves, signals, buffer stops and stations are on the map), every switch, and every train with its cars, its timetable stops, its route predicted leg by leg (the tracks and blocks in order, with a problem when signals keep the train from the station and the route ignores them), and the legs it has no route for, with why; a leg's problem comes as a code with its text beside it. The train risks (BR-A27) are one list, in the order of their kinds. A train points into it with riskIndexes; a risk of several trains is listed once and pointed at by each of them. Every train risk kind comes with its title, summary, source, order and how many there are. Worked out in the background after the import and stored with the kind texts (ADR-0037): 202 with status pending until the rails are ready, a problem with the reason when they failed. A snapshot read before trains were read answers why its train risks were not checked. Positions are in metres. A snapshot imported before rails were read doesn't hold the rails, and answers so with no tracks and nothing on them.",
         "operationId": "GetRails",
         "parameters": [
           {
@@ -1493,7 +1493,7 @@
           "World"
         ],
         "summary": "What the analysis works out of a snapshot's vehicles: their routes, round trips, where they refuel and their vehicle risks",
-        "description": "Every vehicle that drives by itself with its type, name, the game's saved error in its wording, its fuel, its stops (the path node and the truck station docking there, with its name and whether it is for fluids), its route leg by leg (the vehicle paths in order and the virtual length, or why the leg has none: no way, or an exact tie), its route's virtual length, its round trip in seconds and the truck stations where it refuels. The vehicle risks (BR-A30) are one list, in the order of their kinds: not enough stations, a station it can't reach (with the stop it comes from), no fuel on the route (none of its stops can refuel it), a truck station of the other form, solid or fluid, a wait cycle at intersections (with each stop where a vehicle stands in an intersection and the vehicles that wait there), a fuel stop that can't keep up (its fuel and each vehicle's share, and as its numbers what its vehicles need a minute and what its belts could bring), and a truck station on a through path (with the vehicles docking there and those held up). A vehicle points into it with riskIndexes; a risk of several vehicles is listed once and pointed at by each of them. Each kind comes once, in the order of the risks, with a title, a one-line summary, its source, its order, how many there are, and why it wasn't checked, or not fully: a snapshot without the paths' blocks or the fuel at a stop, a legacy path on a route, a truck station whose fuel need isn't known, or a flow analysis that is still being worked out or failed: only the fuel stops wait for it. While flowAnalysisPending is true the flow analysis is still being worked out: ask again for the fuel stops, which join the list then, so an index can point at another risk in the next answer. Worked out in the background after the import and stored (ADR-0037): 202 with status pending until the vehicles are ready, a problem with the reason when they failed. A snapshot imported before vehicle paths were read doesn't hold them, and answers so with no vehicles and why its vehicle risks were not checked. Lengths are in metres.",
+        "description": "Every vehicle that drives by itself with its type and the type's name, its own name, the game's saved error in its wording, its fuel, its stops (the path node and the truck station docking there, with its name and whether it is for fluids), its route leg by leg (the vehicle paths in order and the virtual length, or why the leg has none, no way or an exact tie, as a code with its text beside it), its route's virtual length, its round trip in seconds and the truck stations where it refuels. The vehicle risks (BR-A30) are one list, in the order of their kinds: not enough stations, a station it can't reach (with the stop it comes from), no fuel on the route (none of its stops can refuel it), a truck station of the other form, solid or fluid, a wait cycle at intersections (with each stop where a vehicle stands in an intersection and the vehicles that wait there), a fuel stop that can't keep up (its fuel and each vehicle's share, and as its numbers what its vehicles need a minute and what its belts could bring), and a truck station on a through path (with the vehicles docking there and those held up). A vehicle points into it with riskIndexes; a risk of several vehicles is listed once and pointed at by each of them. Each kind comes once, in the order of the risks, with a title, a one-line summary, its source, its order, how many there are, and why it wasn't checked, or not fully: a snapshot without the paths' blocks or the fuel at a stop, a legacy path on a route, a truck station whose fuel need isn't known, or a flow analysis that is still being worked out or failed: only the fuel stops wait for it. While flowAnalysisPending is true the flow analysis is still being worked out: ask again for the fuel stops, which join the list then, so an index can point at another risk in the next answer. Worked out in the background after the import and stored (ADR-0037): 202 with status pending until the vehicles are ready, a problem with the reason when they failed. A snapshot imported before vehicle paths were read doesn't hold them, and answers so with no vehicles and why its vehicle risks were not checked. Lengths are in metres.",
         "operationId": "GetVehicles",
         "parameters": [
           {
@@ -2738,62 +2738,23 @@
       },
       "DesignRiskKind": {
         "enum": [
+          "shortOfHeadLift",
           "pumpWithoutPower",
           "pumpBuiltBackwards",
-          "valveBuiltBackwards",
-          "buffersInARow",
-          "splitWithAnUnlimitedBranch",
           "nearTheLimit",
-          "shortOfHeadLift",
-          "bufferTooHighToFill",
-          "fullLineWithNoLoopBack",
-          "feedPipeBelowTheInput",
-          "bufferOnAGasLine",
           "secondaryOutputNotAtTheBottom",
           "secondaryOutputFedBack",
+          "valveBuiltBackwards",
+          "splitWithAnUnlimitedBranch",
+          "fullLineWithNoLoopBack",
+          "feedPipeBelowTheInput",
           "machinesPastAHeapServedLast",
+          "bufferTooHighToFill",
+          "buffersInARow",
+          "bufferOnAGasLine",
           "pumpThatLiftsNothing",
           "pumpOnAGasLine"
         ]
-      },
-      "DesignRiskKindResponse": {
-        "required": [
-          "kind",
-          "title",
-          "summary",
-          "pages",
-          "count",
-          "checked",
-          "notCheckedBecause"
-        ],
-        "type": "object",
-        "properties": {
-          "kind": {
-            "$ref": "#/components/schemas/DesignRiskKind"
-          },
-          "title": {
-            "type": "string"
-          },
-          "summary": {
-            "type": "string"
-          },
-          "pages": {
-            "type": "string"
-          },
-          "count": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "checked": {
-            "type": "boolean"
-          },
-          "notCheckedBecause": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
       },
       "DesignRiskMachine": {
         "required": [
@@ -2840,6 +2801,14 @@
           }
         }
       },
+      "DesignRiskOrder": {
+        "enum": [
+          "stopsTheFlow",
+          "canStopAMachineLater",
+          "worksBadly",
+          "needless"
+        ]
+      },
       "DesignRiskPosition": {
         "required": [
           "x",
@@ -2869,7 +2838,7 @@
           "pieceClassName",
           "position",
           "machines",
-          "unconnected",
+          "unused",
           "numbers",
           "placement"
         ],
@@ -2893,7 +2862,7 @@
               "$ref": "#/components/schemas/DesignRiskMachine"
             }
           },
-          "unconnected": {
+          "unused": {
             "type": "boolean"
           },
           "numbers": {
@@ -2930,7 +2899,7 @@
           "kinds": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/DesignRiskKindResponse"
+              "$ref": "#/components/schemas/RiskKindResponseOfDesignRiskKindAndDesignRiskOrder"
             }
           }
         }
@@ -4151,7 +4120,8 @@
           "tracks",
           "blocks",
           "lengthMetres",
-          "problem"
+          "problem",
+          "problemText"
         ],
         "type": "object",
         "properties": {
@@ -4186,6 +4156,12 @@
               {
                 "$ref": "#/components/schemas/LegProblem"
               }
+            ]
+          },
+          "problemText": {
+            "type": [
+              "null",
+              "string"
             ]
           }
         }
@@ -4912,6 +4888,7 @@
       "PathVerdictResponse": {
         "required": [
           "vehicle",
+          "vehicleTypeName",
           "verdict",
           "virtualLengthMetres"
         ],
@@ -4919,6 +4896,9 @@
         "properties": {
           "vehicle": {
             "$ref": "#/components/schemas/VehicleType"
+          },
+          "vehicleTypeName": {
+            "type": "string"
           },
           "verdict": {
             "type": "string"
@@ -5438,6 +5418,49 @@
           },
           "inGame": {
             "type": "boolean"
+          }
+        }
+      },
+      "RiskKindResponseOfDesignRiskKindAndDesignRiskOrder": {
+        "required": [
+          "kind",
+          "title",
+          "summary",
+          "source",
+          "sourceUrl",
+          "order",
+          "count",
+          "notCheckedBecause"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/DesignRiskKind"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "order": {
+            "$ref": "#/components/schemas/DesignRiskOrder"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "notCheckedBecause": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -5961,7 +5984,8 @@
       "StoppingVehicle": {
         "required": [
           "name",
-          "type"
+          "type",
+          "typeName"
         ],
         "type": "object",
         "properties": {
@@ -5970,6 +5994,9 @@
           },
           "type": {
             "$ref": "#/components/schemas/VehicleType"
+          },
+          "typeName": {
+            "type": "string"
           }
         }
       },
@@ -6648,7 +6675,8 @@
         "required": [
           "from",
           "to",
-          "why"
+          "why",
+          "whyText"
         ],
         "type": "object",
         "properties": {
@@ -6674,6 +6702,9 @@
           },
           "why": {
             "$ref": "#/components/schemas/LegProblem"
+          },
+          "whyText": {
+            "type": "string"
           }
         }
       },
@@ -6749,7 +6780,8 @@
           "to",
           "paths",
           "lengthMetres",
-          "problem"
+          "problem",
+          "problemText"
         ],
         "type": "object",
         "properties": {
@@ -6780,6 +6812,12 @@
               {
                 "$ref": "#/components/schemas/VehicleLegProblem"
               }
+            ]
+          },
+          "problemText": {
+            "type": [
+              "null",
+              "string"
             ]
           }
         }
@@ -6917,6 +6955,7 @@
         "required": [
           "id",
           "type",
+          "typeName",
           "name",
           "error",
           "fuel",
@@ -6934,6 +6973,9 @@
           },
           "type": {
             "$ref": "#/components/schemas/VehicleType"
+          },
+          "typeName": {
+            "type": "string"
           },
           "name": {
             "type": "string"

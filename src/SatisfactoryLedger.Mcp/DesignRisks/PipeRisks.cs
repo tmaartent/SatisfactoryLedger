@@ -21,7 +21,9 @@ internal sealed class PipeRisks(LedgerClient ledger, GameDataSource gameData) : 
     {
         string piece = game.Building(risk.PieceClassName);
         string[] machines = [.. risk.Machines.Select(machine => game.Building(machine.ClassName))];
-        string network = machines.Length == 0 ? "a pipe network with no machines" : $"the pipe network of {Wording.Counted(machines)}";
-        return DesignRiskAnswer.Of(Name, kind, $"{piece}, on {network}", [piece, .. machines], risk.Position, risk.Numbers, risk.Unconnected);
+        string network = machines.Length == 0
+            ? "an unconnected pipe network with no machines"
+            : $"the {(risk.Unused ? "unconnected " : "")}pipe network of {Wording.Counted(machines)}";
+        return DesignRiskAnswer.Of(Name, kind, $"{piece}, on {network}", [piece, .. machines], risk.Position, risk.Numbers, risk.Unused);
     }
 }

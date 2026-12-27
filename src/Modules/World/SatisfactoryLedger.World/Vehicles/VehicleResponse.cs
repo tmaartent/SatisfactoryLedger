@@ -5,6 +5,7 @@ namespace SatisfactoryLedger.World.Vehicles;
 internal sealed record VehicleResponse(
     string Id,
     VehicleType Type,
+    string TypeName,
     string Name,
     string? Error,
     string? Fuel,

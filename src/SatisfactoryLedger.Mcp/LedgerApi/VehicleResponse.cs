@@ -2,7 +2,7 @@ namespace SatisfactoryLedger.Mcp.LedgerApi;
 
 internal sealed record VehicleResponse(
     string Id,
-    string Type,
+    string TypeName,
     string Name,
     string? Error,
     string? Fuel,

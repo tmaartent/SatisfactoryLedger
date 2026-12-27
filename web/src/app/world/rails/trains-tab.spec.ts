@@ -61,9 +61,19 @@ const coalExpressSansRoute = train(
   ['Coal Mine', 'Copper Hill', 'Steel Works'],
   true,
   [
-    { from: stop('Copper Hill'), to: stop('Steel Works'), why: 'equalRoutes' },
-    { from: stop('Steel Works'), to: stop('Coal Mine'), why: 'noWay' },
-    { from: stop('Coal Mine'), to: null, why: 'noTrainStation' },
+    {
+      from: stop('Copper Hill'),
+      to: stop('Steel Works'),
+      why: 'equalRoutes',
+      whyText: 'two routes of equal length, so not predicted',
+    },
+    { from: stop('Steel Works'), to: stop('Coal Mine'), why: 'noWay', whyText: 'no path' },
+    {
+      from: stop('Coal Mine'),
+      to: null,
+      why: 'noTrainStation',
+      whyText: 'the train station is gone',
+    },
   ],
 );
 const coalExpress: Train = {
@@ -76,14 +86,25 @@ const coalExpress: Train = {
       blocks: tracks.map((track) => track.block),
       lengthMetres: 100,
       problem: null,
+      problemText: null,
     },
   ],
 };
 const shunter = train('shunter', 'Shunter', [locomotive('l3')], []);
 const shuttle = train('shuttle', 'Shuttle', [locomotive('l4', true), wagon('w3')], ['Coal Mine']);
 const ghostRun = train('ghost', 'Ghost Run', [locomotive('l5')], ['Coal Mine', null], false, [
-  { from: stop('Coal Mine'), to: null, why: 'noTrainStation' },
-  { from: null, to: stop('Coal Mine'), why: 'noTrainStation' },
+  {
+    from: stop('Coal Mine'),
+    to: null,
+    why: 'noTrainStation',
+    whyText: 'the train station is gone',
+  },
+  {
+    from: null,
+    to: stop('Coal Mine'),
+    why: 'noTrainStation',
+    whyText: 'the train station is gone',
+  },
 ]);
 
 const nameless = train('nameless', '', [locomotive('l6')], []);
@@ -360,9 +381,9 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
         leg.textContent?.replace(/\s+/g, ' ').trim(),
       ),
     ).toEqual([
-      'Copper Hill → Steel Works not predicted: two routes of equal length',
-      'Steel Works → Coal Mine not predicted: no way there',
-      'Coal Mine → a stop no longer built not predicted: its train station is gone',
+      'Copper Hill → Steel Works: two routes of equal length, so not predicted',
+      'Steel Works → Coal Mine: no path',
+      'Coal Mine → a stop no longer built: the train station is gone',
     ]);
   });
 
@@ -370,7 +391,12 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
     const { pick, host, fixture, element } = await render();
     host.trains.set([
       train('pushed', 'Pushed', [locomotive('l7', true), wagon('w4')], ['Coal Mine'], false, [
-        { from: stop('Coal Mine'), to: stop('Steel Works'), why: 'invalidLocomotivePlacement' },
+        {
+          from: stop('Coal Mine'),
+          to: stop('Steel Works'),
+          why: 'invalidLocomotivePlacement',
+          whyText: "invalid locomotive placement: the train can't drive itself",
+        },
       ]),
     ]);
     await fixture.whenStable();

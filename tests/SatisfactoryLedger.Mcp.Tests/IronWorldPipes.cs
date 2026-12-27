@@ -14,18 +14,19 @@ internal static partial class IronWorld
     private static void Pipes(FakeLedgerApi api) => api.Answer(PipeRisksPath, PipeRisksWith(
         PipeRisk("pumpThatLiftsNothing", "piece-11", "Build_PipelinePump_C", CoalPlant, Number("room left without it", 4.2, "m")),
         PipeRisk("pumpWithoutPower", "piece-12", "Build_PipelinePump_C", CoalPlant, Number("pipes only unpowered pumps lift", 6, null)),
-        PipeRisk("bufferTooHighToFill", "piece-13", "Build_PipeStorageTank_C", [], Number("top above the reach", 2.5, "m"))));
+        PipeRisk("bufferTooHighToFill", "piece-13", "Build_PipeStorageTank_C", [], Number("top above the reach", 2.5, "m")),
+        PipeRisk("bufferTooHighToFill", "piece-14", "Build_PipeStorageTank_C", [PipeMachine("platform-1", "Build_TrainDockingStationLiquid_C")], Number("top above the reach", 1.5, "m"))));
 
     private static object PipeRisksWith(params object[] risks) => new
     {
         risks,
         kinds = new[]
         {
-            PipeKind("pumpWithoutPower", "A pump without power"),
-            PipeKind("valveBuiltBackwards", "A valve built backwards", notCheckedBecause: "The snapshot doesn't say which way its valves point."),
-            PipeKind("nearTheLimit", "Near the limit"),
-            PipeKind("bufferTooHighToFill", "A buffer too high to fill"),
-            PipeKind("pumpThatLiftsNothing", "A pump that lifts nothing"),
+            PipeKind("pumpWithoutPower", "stopsTheFlow", "A pump without power"),
+            PipeKind("nearTheLimit", "canStopAMachineLater", "Near the limit"),
+            PipeKind("valveBuiltBackwards", "worksBadly", "A valve built backwards", notCheckedBecause: "The snapshot doesn't say which way its valves point."),
+            PipeKind("bufferTooHighToFill", "worksBadly", "A buffer too high to fill"),
+            PipeKind("pumpThatLiftsNothing", "needless", "A pump that lifts nothing"),
         },
     };
 
@@ -36,21 +37,22 @@ internal static partial class IronWorld
         pieceClassName,
         position = new { x = 12.5, y = -30, z = 4 },
         machines,
-        unconnected = machines.Length == 0,
+        unused = machines != CoalPlant,
         numbers,
         placement = (string?)null,
     };
 
     private static object PipeMachine(string id, string className) => new { id, className, recipe = (string?)null };
 
-    private static object PipeKind(string kind, string title, string? notCheckedBecause = null) => new
+    private static object PipeKind(string kind, string order, string title, string? notCheckedBecause = null) => new
     {
         kind,
         title,
         summary = title + ".",
-        pages = "p. 5",
+        source = "Pipeline Manual, p. 5",
+        sourceUrl = "https://example.test/Pipeline_Manual.pdf",
+        order,
         count = 1,
-        @checked = notCheckedBecause is null,
         notCheckedBecause,
     };
 }

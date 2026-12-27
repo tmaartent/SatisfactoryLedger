@@ -63,6 +63,24 @@ public sealed class WorldMapApiTests(LedgerApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task The_map_names_the_vehicle_types_a_path_is_judged_for_and_those_that_stop_at_a_truck_station()
+    {
+        await _client.ImportAsync(CatalogClient.GameFile);
+        Snapshot snapshot = await _client.ImportSaveAsync(WorldClient.TruckTestWorld);
+
+        JsonNode map = (await _client.GetFromJsonAsync<JsonNode>($"/api/v1/world/snapshots/{snapshot.Id}/map", TestContext.Current.CancellationToken))!;
+
+        Assert.Equal(
+            [("explorer", "Explorer"), ("factoryCart", "Factory cart"), ("tractor", "Tractor"), ("truck", "Truck")],
+            map["vehiclePaths"]!.AsArray().SelectMany(path => path!["verdicts"]!.AsArray())
+                .Select(verdict => (verdict!["vehicle"]!.GetValue<string>(), verdict["vehicleTypeName"]?.GetValue<string>())).Distinct().Order());
+        Assert.Contains(
+            ("fluidTruck", "Fluid truck"),
+            map["truckStations"]!.AsArray().SelectMany(station => station!["vehicles"]!.AsArray())
+                .Select(vehicle => (vehicle!["type"]!.GetValue<string>(), vehicle["typeName"]?.GetValue<string>())));
+    }
+
+    [Fact]
     public async Task The_map_is_compressed_for_a_browser_that_takes_it()
     {
         await _client.ImportAsync(CatalogClient.GameFile);

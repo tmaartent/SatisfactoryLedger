@@ -33,14 +33,21 @@ internal static class RailsResultToResponse
         train.TwoHeaded,
         [.. train.Cars.Select(CarOf)],
         [.. train.Stops.Select(stop => new TimetableStopResponse(stop is null ? null : StopOf(stop)))],
-        [.. train.Legs.Select(leg => new LegResponse(StopOf(leg.From), StopOf(leg.To), leg.Tracks, leg.Blocks, leg.LengthMetres, leg.Problem?.As<LegProblem>()))],
-        [
-            .. train.UnpredictableLegs.Select(leg => new UnpredictableLegResponse(
-                leg.From is null ? null : StopOf(leg.From),
-                leg.To is null ? null : StopOf(leg.To),
-                leg.Why.As<LegProblem>())),
-        ],
+        [.. train.Legs.Select(LegOf)],
+        [.. train.UnpredictableLegs.Select(LegOf)],
         train.RiskIndexes);
+
+    private static LegResponse LegOf(Wire.LegResult leg)
+    {
+        LegProblem? problem = leg.Problem?.As<LegProblem>();
+        return new LegResponse(StopOf(leg.From), StopOf(leg.To), leg.Tracks, leg.Blocks, leg.LengthMetres, problem, problem?.Wording);
+    }
+
+    private static UnpredictableLegResponse LegOf(Wire.UnpredictableLegResult leg)
+    {
+        LegProblem why = leg.Why.As<LegProblem>();
+        return new UnpredictableLegResponse(leg.From is null ? null : StopOf(leg.From), leg.To is null ? null : StopOf(leg.To), why, why.Wording);
+    }
 
     private static TrainRiskResponse RiskOf(Wire.TrainRiskResult risk) => new(
         risk.Kind,

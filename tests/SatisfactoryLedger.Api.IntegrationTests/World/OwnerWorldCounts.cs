@@ -41,8 +41,8 @@ public sealed class OwnerWorldCounts(LedgerApiFactory api) : IAsyncLifetime
         report["kinds"]!.AsArray().Select(kind =>
         {
             string name = kind!["kind"]!.GetValue<string>();
-            int unconnected = report["risks"]!.AsArray().Count(part => part!["kind"]!.GetValue<string>() == name && part["unconnected"]!.GetValue<bool>());
-            string state = kind["checked"]!.GetValue<bool>() ? "" : "  not checked";
+            int unconnected = report["risks"]!.AsArray().Count(part => part!["kind"]!.GetValue<string>() == name && part["unused"]!.GetValue<bool>());
+            string state = kind["notCheckedBecause"] is null ? "" : "  not checked";
             return $"{name,-34} {kind["count"]!.GetValue<int>(),5}  unconnected {unconnected}{state}";
         });
 

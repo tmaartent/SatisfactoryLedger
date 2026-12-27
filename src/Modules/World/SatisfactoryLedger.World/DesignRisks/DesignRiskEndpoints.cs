@@ -25,8 +25,10 @@ internal static class DesignRiskEndpoints
         world.MapGet("/snapshots/{id:guid}/design-risks", GetAsync)
             .WithName("GetDesignRisks")
             .WithSummary("What the Pipeline Manual advises against in a snapshot's pipe networks, whether or not it fails now")
-            .WithDescription("Design risks, not findings: each kind with a title, a summary of the manual's advice and its pages. "
-                + "Positions are in metres. A risk on a network with no machine or extractor on it is unconnected. "
+            .WithDescription("Design risks, not findings: each kind with a title, a summary of the manual's advice, its pages in the manual "
+                + "and its order (stops the flow, can stop a machine later, works badly, needless), listed in that order, with how many there are. "
+                + "A kind the snapshot lacks a fact for says why it wasn't checked. "
+                + "Positions are in metres. A risk on an unconnected network, one with no machine or extractor on it, is unused. "
                 + "Worked out in the background after the import with the head lifts and stored (ADR-0037): "
                 + "202 with status pending until they're ready, a problem with the reason when they failed.")
             .ProducesProblem(StatusCodes.Status500InternalServerError);
