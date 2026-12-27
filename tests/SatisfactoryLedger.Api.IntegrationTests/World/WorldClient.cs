@@ -24,6 +24,8 @@ internal static class WorldClient
 
     public const string PipeTestWorld = "Fixtures/PipeTestWorld.sav";
 
+    public const string RailTestWorld = "Fixtures/RailTestWorld.sav";
+
     public const string TruckTestWorld = "Fixtures/TruckTestWorld.sav";
 
     public static readonly string NuclearPlant = Id("Build_GeneratorNuclear_C_2147427188");
