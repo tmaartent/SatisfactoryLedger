@@ -1,7 +1,8 @@
-import { effect, ResourceRef, untracked } from '@angular/core';
+import { ResourceRef } from '@angular/core';
 import * as L from 'leaflet';
 
 import { WorldMapResponse } from '../../api/models/world-map-response';
+import { layerOnTheMap } from '../map/layer-on-the-map';
 import { fromMetres } from '../map/map-model';
 import { designRiskPopup, pipeDesignLooks } from './design-risk-list';
 import { PipeRiskChoice, pipeRiskChoice } from './pipe-risk-choice';
@@ -22,16 +23,13 @@ export function pipeRisksOnTheMap(
   world: ResourceRef<WorldMapResponse | undefined>,
   buildingName: (className: string) => string,
 ): PipeRisksOnTheMap {
-  const layer = L.layerGroup();
+  const markers = L.layerGroup();
   const choice = pipeRiskChoice({ snapshot: params, openTab, world, buildingName });
-  let map: L.Map | undefined;
 
   const draw = () => {
     const risks = choice.drawn();
     const titles = new Map((choice.report()?.kinds ?? []).map((kind) => [kind.kind, kind.title]));
-    if (!map) return;
-
-    layer.clearLayers();
+    markers.clearLayers();
     for (const risk of risks) {
       const { colour, offset } = pipeDesignLooks[risk.kind];
       const title = titles.get(risk.kind) ?? risk.kind;
@@ -47,10 +45,10 @@ export function pipeRisksOnTheMap(
         .bindPopup(designRiskPopup(risk, title, buildingName), {
           autoPanPaddingTopLeft: [AutoPanMargin, ClearOfTheAreaButton],
         })
-        .addTo(layer);
+        .addTo(markers);
     }
   };
-  effect(draw);
+  const layer = layerOnTheMap({ add: (map) => markers.addTo(map), draws: [draw] });
 
   return {
     choice,
@@ -58,10 +56,6 @@ export function pipeRisksOnTheMap(
       const risk = choice.report()?.risks.find((found) => found.piece === piece);
       return risk ? fromMetres(risk.position) : null;
     },
-    attach: (target) => {
-      map = target;
-      layer.addTo(target);
-      untracked(draw);
-    },
+    attach: layer.attach,
   };
 }
