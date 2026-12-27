@@ -257,7 +257,24 @@ public class RouteTests
     }
 
     [Fact]
-    public void A_train_that_cannot_drive_itself_has_no_route()
+    public void A_leg_that_signals_keep_the_train_from_says_so_and_keeps_the_way_it_would_take_without_them()
+    {
+        RailLayout layout = new RailLayoutBuilder()
+            .Track("a").Track("east").Track("b").Track("west")
+            .Line("a", "east", "b", "west").Join("west", 1, "a", 0)
+            .Signal("turned round", SignalKind.Block, "b", "east")
+            .Station("Copper Hill", "a").Station("Coal Mine", "b")
+            .Train("Coal Express", "L> F", "Copper Hill", "Coal Mine")
+            .Build();
+
+        Assert.Equal(
+            [("Coal Mine", LegProblem.StationUnreachableWithSignals), ("Copper Hill", null)],
+            RouteOf(layout).Legs.Select(leg => (leg.To.Name, leg.Problem)));
+        Assert.Equal(["a", "east", "b"], Tracks(RouteOf(layout).Legs[0]));
+    }
+
+    [Fact]
+    public void A_train_that_cannot_drive_itself_has_no_route_and_says_so_of_each_leg()
     {
         RailLayout layout = new RailLayoutBuilder()
             .Track("a").Track("east").Track("b").Track("west")
@@ -266,7 +283,10 @@ public class RouteTests
             .Train("Coal Express", "F L>", "Copper Hill", "Coal Mine")
             .Build();
 
-        Assert.Equal((0, 0), (RouteOf(layout).Legs.Count, RouteOf(layout).Unpredictable.Count));
+        Assert.Empty(RouteOf(layout).Legs);
+        Assert.Equal(
+            [("Copper Hill", "Coal Mine", LegProblem.InvalidLocomotivePlacement), ("Coal Mine", "Copper Hill", LegProblem.InvalidLocomotivePlacement)],
+            RouteOf(layout).Unpredictable.Select(leg => (leg.From?.Name, leg.To?.Name, leg.Why)));
     }
 
     private static RailLayout TwoWaysToCoalMine(bool signalAgainstTheShortWay, Action<RailLayoutBuilder>? build = null)

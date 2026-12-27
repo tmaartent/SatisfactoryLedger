@@ -1,3 +1,5 @@
+using SatisfactoryLedger.World.Domain.Risks;
+
 namespace SatisfactoryLedger.World.Domain.Rails;
 
 internal static class StationRisks
@@ -27,7 +29,7 @@ internal static class StationRisks
         }
     }
 
-    internal static IEnumerable<TrackEnd> EndsReachedFrom(RailLayout layout, TrackEnd start) =>
+    private static IEnumerable<TrackEnd> EndsReachedFrom(RailLayout layout, TrackEnd start) =>
         Flood(start, entered => layout.JoinedTo(entered.Opposite).Where(into => layout.MayPass(entered.Opposite, into)));
 
     private static IEnumerable<TrackEnd> EndsLeadingTo(RailLayout layout, TrackEnd goal) =>
@@ -51,5 +53,5 @@ internal static class StationRisks
         !train.IsTwoHeaded && train.Cars.Any(car => car.Kind == CarKind.Locomotive && !car.FacesBackwards);
 
     private static RailDesignRisk AtStation(RailLayout layout, RailDesignRiskKind kind, TrainStation station, TrackEnd entry) =>
-        RailDesignRisk.Found(kind, RailRiskSite.Station, station.Id, station.Tracks, layout.PlaceOf(entry).At);
+        RailDesignRisk.Found(kind, RailRiskSite.Station, station.Id, station.Tracks, layout.PlaceOf(entry).At) with { NearestStation = new NearestStation(station.Name, 0) };
 }

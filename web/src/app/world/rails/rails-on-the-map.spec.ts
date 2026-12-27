@@ -189,6 +189,7 @@ const coalExpress: TrainResponse = {
       tracks: ['main'],
       blocks: [0],
       lengthMetres: 100,
+      problem: null,
     },
   ],
   unpredictableLegs: [],

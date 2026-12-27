@@ -13,18 +13,24 @@ internal sealed class RoutePrediction(
 
     private const int MostStepsPerSearch = 100_000;
 
-    public (IReadOnlyList<Track>? Tracks, LegProblem Why) Between(TrainStation from, TrainStation to, bool twoHeaded)
+    public (IReadOnlyList<Track>? Tracks, LegProblem? Problem) Between(TrainStation from, TrainStation to, bool twoHeaded)
     {
         if (!byId.ContainsKey(from.Track) || !byId.ContainsKey(to.Track))
         {
             return (null, LegProblem.NoWay);
         }
 
-        (IReadOnlyList<Track>? Tracks, LegProblem Why) withSignals = Between(from, to, twoHeaded, mayPassWithSignals);
-        return withSignals is (null, LegProblem.NoWay) ? Between(from, to, twoHeaded, (_, _) => true) : withSignals;
+        (IReadOnlyList<Track>? Tracks, LegProblem? Problem) withSignals = Between(from, to, twoHeaded, mayPassWithSignals);
+        if (withSignals is not (null, LegProblem.NoWay))
+        {
+            return withSignals;
+        }
+
+        (IReadOnlyList<Track>? Tracks, LegProblem? Problem) withoutSignals = Between(from, to, twoHeaded, (_, _) => true);
+        return withoutSignals.Tracks is null ? withoutSignals : (withoutSignals.Tracks, LegProblem.StationUnreachableWithSignals);
     }
 
-    private (IReadOnlyList<Track>? Tracks, LegProblem Why) Between(TrainStation from, TrainStation to, bool twoHeaded, Func<TrackEnd, TrackEnd, bool> mayPass)
+    private (IReadOnlyList<Track>? Tracks, LegProblem? Problem) Between(TrainStation from, TrainStation to, bool twoHeaded, Func<TrackEnd, TrackEnd, bool> mayPass)
     {
         TrackEnd docked = entryOf(from);
         TrackEnd goal = entryOf(to);
@@ -48,7 +54,7 @@ internal sealed class RoutePrediction(
 
         return chosen is null
             ? (null, ahead is null && behind is null ? LegProblem.NoWay : LegProblem.EqualRoutes)
-            : ([byId[from.Track], .. chosen.Entered.Select(end => byId[end.Track])], default);
+            : ([byId[from.Track], .. chosen.Entered.Select(end => byId[end.Track])], null);
     }
 
     private IEnumerable<TrackEnd> Next(TrackEnd entered, Func<TrackEnd, TrackEnd, bool> mayPass) =>

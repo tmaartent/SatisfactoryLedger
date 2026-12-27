@@ -1,3 +1,4 @@
+using SatisfactoryLedger.World.Domain.Rails;
 using SatisfactoryLedger.World.Rails;
 
 using static SatisfactoryLedger.World.Tests.TestRails;
@@ -38,7 +39,7 @@ public class RailTestWorldTrainRisksTests
         { "T4 Right", "one-headed 64m risks=[] unpredictable=[] legs=2" },
         { "T5 Wrong", "two-headed 32m risks=[TrainStationOnAThroughLine:1] unpredictable=[] legs=2 + two-headed 32m risks=[TrainStationOnAThroughLine:1] unpredictable=[] legs=3" },
         { "T5 Right", "two-headed 32m risks=[] unpredictable=[] legs=2 + two-headed 32m risks=[] unpredictable=[] legs=3" },
-        { T6Wrong, "one-headed 16m risks=[NoPath:1] unpredictable=[NoWay] legs=1 + one-headed 32m risks=[InvalidLocomotivePlacement:1] unpredictable=[] legs=0" },
+        { T6Wrong, "one-headed 16m risks=[NoPath:1] unpredictable=[NoWay] legs=1 + one-headed 32m risks=[InvalidLocomotivePlacement:1] unpredictable=[InvalidLocomotivePlacement,InvalidLocomotivePlacement] legs=0" },
         { A9Wrong, "two-headed 32m risks=[StationUnreachableWithSignals:2] unpredictable=[] legs=2" },
         { A13Wrong, "one-headed 16m risks=[NoPath:1] unpredictable=[NoWay] legs=1" },
         { A13Right, "two-headed 32m risks=[] unpredictable=[] legs=2" },
@@ -91,6 +92,14 @@ public class RailTestWorldTrainRisksTests
         Assert.NotNull(back.From);
         Assert.NotNull(back.To);
         Assert.Equal(("Train Station 49", "Train Station 48", Wire.LegProblem.NoWay), (back.From.Name, back.To.Name, back.Why));
+    }
+
+    [Fact]
+    public void A9_s_legs_keep_their_way_and_say_that_signals_keep_the_train_from_the_station()
+    {
+        TrainResponse train = Answer.Trains.Single(answered => answered.Id == Assert.Single(TrainsOn(A9Wrong)).Id);
+
+        Assert.All(train.Legs, leg => Assert.Equal((LegProblem.StationUnreachableWithSignals, true), (leg.Problem, leg.Tracks.Count > 0)));
     }
 
     [Fact]

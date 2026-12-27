@@ -3,9 +3,23 @@ using SatisfactoryLedger.World.Domain.Risks;
 
 namespace SatisfactoryLedger.World.Domain.Tests.Rails;
 
-[Trait("Rule", "BR-A26")]
+[Trait("Rule", "BR-A32")]
 public class NearestTrainStationTests
 {
+    [Fact]
+    public void A_risk_that_sits_at_a_train_station_names_that_station_even_when_another_ones_middle_lies_closer()
+    {
+        RailLayout layout = new RailLayoutBuilder()
+            .Track("before", 10).Track("last").Line("before", "last")
+            .Station("Just Before", "before").Station("Coal Mine", "last")
+            .Build();
+
+        RailDesignRisk risk = Assert.Single(
+            RailDesignRisks.Find(layout).Risks, risk => risk.Kind == RailDesignRiskKind.DeadEndStation && risk.SitsAt.Id == "Coal Mine");
+
+        Assert.Equal(new NearestStation("Coal Mine", 0), risk.NearestStation);
+    }
+
     [Fact]
     public void A_rail_design_risk_names_the_closest_train_station_on_its_network_in_a_straight_line_in_3D()
     {

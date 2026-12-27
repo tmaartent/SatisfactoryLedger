@@ -3,7 +3,7 @@ using SatisfactoryLedger.World.Domain.VehiclePaths;
 
 namespace SatisfactoryLedger.World.Domain.Tests.VehiclePaths;
 
-[Trait("Rule", "BR-A29")]
+[Trait("Rule", "BR-A32")]
 public class NearestTruckStationTests
 {
     private static VehiclePathLayoutBuilder ADeadEndAtTheOrigin() =>

@@ -73,7 +73,8 @@ public static class RailResults
                                     StopAt(leg.To),
                                     [.. leg.Tracks.Select(track => track.Id.Id)],
                                     [.. leg.Blocks.Select(block => numberOf[block])],
-                                    Math.Round(leg.LengthMetres, DecimalsOfALeg))),
+                                    Math.Round(leg.LengthMetres, DecimalsOfALeg),
+                                    leg.Problem?.As<Wire.LegProblem>())),
                             ],
                             [
                                 .. train.Route.Unpredictable.Select(leg => new UnpredictableLegResult(
