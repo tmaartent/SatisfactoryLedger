@@ -53,11 +53,13 @@ public class DesignRiskKindsTests
 
     [Theory]
     [MemberData(nameof(EveryKind))]
-    public void Every_kind_has_a_title_a_summary_and_its_pages(DesignRiskKind kind)
+    public void Every_kind_has_a_title_a_summary_and_its_pages_in_the_manual(DesignRiskKind kind)
     {
-        DesignRiskKindRow row = DesignRiskKinds.Of(kind);
+        RiskKindRow<DesignRiskOrder> row = DesignRiskKinds.Of(kind);
 
-        Assert.All([row.Title, row.Summary, row.Pages], text => Assert.False(string.IsNullOrWhiteSpace(text)));
+        Assert.All([row.Title, row.Summary], text => Assert.False(string.IsNullOrWhiteSpace(text)));
+        Assert.Matches(@"^Pipeline Manual, pp?\. \d+(, \d+)*$", row.Source);
+        Assert.EndsWith("/Pipeline_Manual.pdf", row.SourceUrl.AbsolutePath, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -81,7 +83,7 @@ public class DesignRiskKindsTests
     }
 
     [Fact]
-    public void The_report_counts_each_kind_and_lists_every_kind_in_the_kinds_own_order()
+    public void The_report_counts_each_kind_and_lists_every_kind_in_their_order_with_or_without_risks()
     {
         RiskReport<DesignRiskKind, DesignRisk> report = new HandMadeLayout()
             .Pipe("from the extractor", bottom: 0).Pump("dead pump", at: 0, outlet: "to the refinery", powered: false).Pipe("to the refinery", bottom: 0)
@@ -90,7 +92,26 @@ public class DesignRiskKindsTests
             .Input("refinery", "to the refinery", at: 0)
             .Risks();
 
-        Assert.Equal(Enum.GetValues<DesignRiskKind>(), report.Kinds.Select(kind => kind.Kind));
+        Assert.Equal(
+            [
+                (DesignRiskKind.ShortOfHeadLift, DesignRiskOrder.StopsTheFlow),
+                (DesignRiskKind.PumpWithoutPower, DesignRiskOrder.StopsTheFlow),
+                (DesignRiskKind.PumpBuiltBackwards, DesignRiskOrder.StopsTheFlow),
+                (DesignRiskKind.NearTheLimit, DesignRiskOrder.CanStopAMachineLater),
+                (DesignRiskKind.SecondaryOutputNotAtTheBottom, DesignRiskOrder.CanStopAMachineLater),
+                (DesignRiskKind.SecondaryOutputFedBack, DesignRiskOrder.CanStopAMachineLater),
+                (DesignRiskKind.ValveBuiltBackwards, DesignRiskOrder.WorksBadly),
+                (DesignRiskKind.SplitWithAnUnlimitedBranch, DesignRiskOrder.WorksBadly),
+                (DesignRiskKind.FullLineWithNoLoopBack, DesignRiskOrder.WorksBadly),
+                (DesignRiskKind.FeedPipeBelowTheInput, DesignRiskOrder.WorksBadly),
+                (DesignRiskKind.MachinesPastAHeapServedLast, DesignRiskOrder.WorksBadly),
+                (DesignRiskKind.BufferTooHighToFill, DesignRiskOrder.WorksBadly),
+                (DesignRiskKind.BuffersInARow, DesignRiskOrder.WorksBadly),
+                (DesignRiskKind.BufferOnAGasLine, DesignRiskOrder.WorksBadly),
+                (DesignRiskKind.PumpThatLiftsNothing, DesignRiskOrder.Needless),
+                (DesignRiskKind.PumpOnAGasLine, DesignRiskOrder.Needless),
+            ],
+            report.Kinds.Select(kind => (kind.Kind, DesignRiskKinds.Of(kind.Kind).Order)));
         Assert.Equal(1, report.Kinds.Single(kind => kind.Kind == DesignRiskKind.PumpWithoutPower).Count);
         Assert.Equal(0, report.Kinds.Single(kind => kind.Kind == DesignRiskKind.BufferOnAGasLine).Count);
         Assert.All(report.Kinds, kind => Assert.Null(kind.NotCheckedBecause));
@@ -98,7 +119,7 @@ public class DesignRiskKindsTests
     }
 
     [Fact]
-    public void The_report_keeps_the_risks_in_the_order_they_are_found_not_by_kind()
+    public void The_report_lists_the_risks_in_the_order_of_their_kinds_the_needless_ones_last()
     {
         RiskReport<DesignRiskKind, DesignRisk> report = new HandMadeLayout()
             .Pipe("from the extractor", bottom: 0).Pump("needless pump", at: 0, outlet: "to the refinery").Pipe("to the refinery", bottom: 0)
@@ -109,7 +130,7 @@ public class DesignRiskKindsTests
             .Line("gas in", "gas buffer")
             .Risks();
 
-        Assert.Equal([DesignRiskKind.PumpThatLiftsNothing, DesignRiskKind.BufferOnAGasLine], report.Risks.Select(risk => risk.Kind));
+        Assert.Equal([DesignRiskKind.BufferOnAGasLine, DesignRiskKind.PumpThatLiftsNothing], report.Risks.Select(risk => risk.Kind));
     }
 
     [Theory]

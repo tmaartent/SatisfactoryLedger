@@ -175,6 +175,7 @@ internal static partial class IronWorld
             new { id = "Build_WaterPump_C", name = "Water Extractor", inGame = true },
             new { id = "Build_PipelinePump_C", name = "Pipeline Pump Mk.1", inGame = true },
             new { id = "Build_PipeStorageTank_C", name = "Fluid Buffer", inGame = true },
+            new { id = "Build_TrainDockingStationLiquid_C", name = "Fluid Freight Platform", inGame = true },
         });
         object[] recipes =
         [

@@ -15,6 +15,7 @@ public class PipeRisksTests
         Assert.Equal("pipe", risk.GetProperty("family").GetString());
         Assert.Equal("pumpWithoutPower", risk.GetProperty("kind").GetString());
         Assert.Equal("A pump without power", risk.GetProperty("title").GetString());
+        Assert.Equal("stopsTheFlow", risk.GetProperty("order").GetString());
         Assert.Equal("Pipeline Pump Mk.1, on the pipe network of Coal-Powered Generator ×2 and Water Extractor", risk.GetProperty("where").GetString());
         Assert.Equal(
             ["Pipeline Pump Mk.1", "Coal-Powered Generator", "Water Extractor"],
@@ -41,16 +42,18 @@ public class PipeRisksTests
     }
 
     [Fact]
-    public async Task Lists_the_risks_on_unconnected_networks_marked_when_asked_for()
+    public async Task Lists_the_risks_on_unconnected_networks_called_unconnected_when_asked_for()
     {
         await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.Api());
 
         JsonElement page = await server.CallAsync("list_design_risks", new() { ["family"] = "pipe", ["includeUnused"] = true });
 
-        Assert.Equal(3, page.GetProperty("total").GetInt32());
-        JsonElement unconnected = Assert.Single(page.GetProperty("risks").EnumerateArray(), risk => risk.TryGetProperty("unused", out _));
-        Assert.True(unconnected.GetProperty("unused").GetBoolean());
-        Assert.Equal("Fluid Buffer, on a pipe network with no machines", unconnected.GetProperty("where").GetString());
+        Assert.Equal(4, page.GetProperty("total").GetInt32());
+        JsonElement[] unconnected = [.. page.GetProperty("risks").EnumerateArray().Where(risk => risk.TryGetProperty("unused", out _))];
+        Assert.All(unconnected, risk => Assert.True(risk.GetProperty("unused").GetBoolean()));
+        Assert.Equal(
+            ["Fluid Buffer, on an unconnected pipe network with no machines", "Fluid Buffer, on the unconnected pipe network of Fluid Freight Platform"],
+            unconnected.Select(risk => risk.GetProperty("where").GetString()));
     }
 
     [Fact]
@@ -62,8 +65,11 @@ public class PipeRisksTests
 
         Assert.Equal("ready", pipes.GetProperty("status").GetString());
         Assert.Equal(2, pipes.GetProperty("total").GetInt32());
-        Assert.Equal(1, pipes.GetProperty("unusedLeftOut").GetInt32());
+        Assert.Equal(2, pipes.GetProperty("unusedLeftOut").GetInt32());
         JsonElement[] kinds = [.. pipes.GetProperty("kinds").EnumerateArray()];
+        Assert.Equal(
+            ["stopsTheFlow", "canStopAMachineLater", "worksBadly", "worksBadly", "needless"],
+            kinds.Select(kind => kind.GetProperty("order").GetString()));
         Assert.Equal(1, kinds.Single(kind => kind.GetProperty("kind").GetString() == "pumpWithoutPower").GetProperty("count").GetInt32());
         Assert.Equal(0, kinds.Single(kind => kind.GetProperty("kind").GetString() == "bufferTooHighToFill").GetProperty("count").GetInt32());
         Assert.Equal(

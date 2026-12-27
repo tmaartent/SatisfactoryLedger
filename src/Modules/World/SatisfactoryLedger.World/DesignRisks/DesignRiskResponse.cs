@@ -8,6 +8,6 @@ internal sealed record DesignRiskResponse(
     string PieceClassName,
     DesignRiskPosition Position,
     IReadOnlyList<DesignRiskMachine> Machines,
-    bool Unconnected,
+    bool Unused,
     IReadOnlyList<DesignRiskNumber> Numbers,
     SecondaryOutputPlacement? Placement);

@@ -42,7 +42,7 @@ const pumpWithoutPower: DesignRiskResponse = {
   pieceClassName: 'Build_PipelinePump_C',
   placement: null,
   position: { x: -2974.5, y: -675.2, z: -14.3 },
-  unconnected: false,
+  unused: false,
 };
 
 const roadEnd: VehiclePathDesignRiskResponse = {

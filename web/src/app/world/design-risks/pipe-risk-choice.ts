@@ -1,6 +1,5 @@
 import { computed, ResourceRef, Signal } from '@angular/core';
 
-import { DesignRiskKindResponse } from '../../api/models/design-risk-kind-response';
 import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { DesignRisksResponse } from '../../api/models/design-risks-response';
 import { WorldMapResponse } from '../../api/models/world-map-response';
@@ -19,12 +18,13 @@ import {
   designRiskListing,
   machineSummary,
   PipeRisk,
+  PipeRiskKind,
   pipeRisksOf,
 } from './design-risk-list';
 import { storedDesignRisks } from './stored-design-risks';
 
 export interface PipeRiskReport {
-  readonly kinds: DesignRiskKindResponse[];
+  readonly kinds: PipeRiskKind[];
   readonly risks: PipeRisk[];
 }
 

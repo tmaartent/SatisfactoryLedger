@@ -13,7 +13,7 @@ const risk = (
   pieceClassName: 'Build_PipelinePump_C',
   position: { x: 0, y: 0, z: 0 },
   machines: [],
-  unconnected: false,
+  unused: false,
   numbers: [],
   placement: null,
   ...overrides,
@@ -36,7 +36,7 @@ const designRisks: DesignRisksResponse = {
       kind: 'pumpWithoutPower',
       piece: 'pump-2',
       position: { x: 0, y: 80, z: 0 },
-      unconnected: true,
+      unused: true,
     }),
     risk({ kind: 'pumpThatLiftsNothing', piece: 'pump-3', position: { x: 30, y: 0, z: 0 } }),
     risk({ kind: 'feedPipeBelowTheInput', piece: 'pipe-1', position: { x: 45, y: 0, z: 0 } }),
@@ -46,9 +46,10 @@ const designRisks: DesignRisksResponse = {
       kind: 'pumpWithoutPower',
       title: 'A pump without power',
       summary: '',
-      pages: 'p. 5',
+      source: 'Pipeline Manual, p. 5',
+      sourceUrl: 'https://example.test/Pipeline_Manual.pdf',
+      order: 'stopsTheFlow',
       count: 2,
-      checked: true,
       notCheckedBecause: null,
     },
   ],
@@ -190,7 +191,7 @@ describe('the choice of a pipe design risk, one for the map and the 3D view (BR-
       const { choice, settled } = await aSettledChoice();
       choice.showUnused.set(true);
       await settled();
-      choice.picked.set(choice.listing().listed.find((listed) => listed.unconnected)!);
+      choice.picked.set(choice.listing().listed.find((listed) => listed.unused)!);
       await settled();
 
       choice.showUnused.set(false);
