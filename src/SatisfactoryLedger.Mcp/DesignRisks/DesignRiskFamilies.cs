@@ -9,6 +9,8 @@ namespace SatisfactoryLedger.Mcp.DesignRisks;
 internal sealed class DesignRiskFamilies(IEnumerable<IDesignRiskFamily> families)
 {
     private const string Ready = "ready";
+    private const string Pending = "pending";
+    private const string Failed = "failed";
 
     private readonly IReadOnlyList<IDesignRiskFamily> _families = [.. families];
 
@@ -18,7 +20,7 @@ internal sealed class DesignRiskFamilies(IEnumerable<IDesignRiskFamily> families
         VehicleRisks.Of(vehicles, vehicle.Risks, game).WorstFirst;
 
     public static IReadOnlyList<DesignRiskAnswer> RisksOf(PortRisksResponse port, DronesResponse drones) =>
-        DroneRisks.Of(drones, [.. port.RiskIndexes, .. drones.BasedAt(port.Port).Concat(drones.FlyingInto(port.Port)).SelectMany(drone => drone.RiskIndexes)]).WorstFirst;
+        DroneRisks.Of(drones, [.. port.RiskIndexes, .. port.BasedIndexes.Concat(port.FlyingInIndexes).SelectMany(index => drones.Drones[index].RiskIndexes)]).WorstFirst;
 
     public async Task<DesignRisksSummary> SummaryAsync(string snapshotId, CancellationToken cancellationToken)
     {
@@ -28,8 +30,8 @@ internal sealed class DesignRiskFamilies(IEnumerable<IDesignRiskFamily> families
             summaries.Add(await family.ReadAsync(snapshotId, cancellationToken) switch
             {
                 WorkedOut<FamilyRisks>.Ready ready => SummaryOf(family.Name, ready.Answer),
-                WorkedOut<FamilyRisks>.Failed failed => new DesignRiskFamilySummary(family.Name, "failed", Reason: failed.Reason),
-                _ => new DesignRiskFamilySummary(family.Name, "pending", Reason: "Still being worked out: ask again in a little while."),
+                WorkedOut<FamilyRisks>.Failed failed => new DesignRiskFamilySummary(family.Name, Failed, Reason: failed.Reason),
+                _ => new DesignRiskFamilySummary(family.Name, Pending, Reason: "Still being worked out: ask again in a little while."),
             });
         }
 
@@ -39,11 +41,17 @@ internal sealed class DesignRiskFamilies(IEnumerable<IDesignRiskFamily> families
     public async Task<DesignRisksInBrief> InBriefAsync(string snapshotId, CancellationToken cancellationToken)
     {
         DesignRisksSummary summary = await SummaryAsync(snapshotId, cancellationToken);
-        string[] notReady = [.. summary.Families.Where(family => family.Status != Ready).Select(family => family.Family)];
         return new DesignRisksInBrief(
             summary.Total,
             "Design risks are not findings: they say what will fail by design. Call get_design_risks_summary for them by family and kind."
-            + (notReady.Length == 0 ? "" : $" Not counted yet: the {Wording.List(notReady)} risks."));
+            + Left(Pending, "Not counted yet")
+            + Left(Failed, "Failed, so not counted"));
+
+        string Left(string status, string words)
+        {
+            string[] families = [.. summary.Families.Where(family => family.Status == status).Select(family => family.Family)];
+            return families.Length == 0 ? "" : $" {words}: the {Wording.List(families)} risks.";
+        }
     }
 
     public async Task<DesignRisksPage> ListAsync(
@@ -58,7 +66,7 @@ internal sealed class DesignRiskFamilies(IEnumerable<IDesignRiskFamily> families
         }
 
         List<DesignRiskAnswer> chosen = [.. risks.WorstFirst.Where(risk => (kind is null || risk.Kind == kind) && (includeUnused || risk.Unused != true))];
-        return new DesignRisksPage(family, kind, chosen.Count, [.. chosen.Take(Math.Max(1, limit))]);
+        return new DesignRisksPage(family, kind, chosen.Count, risks.NotChecked(kind), [.. chosen.Take(Math.Max(1, limit))]);
     }
 
     private static DesignRiskFamilySummary SummaryOf(string family, FamilyRisks risks)

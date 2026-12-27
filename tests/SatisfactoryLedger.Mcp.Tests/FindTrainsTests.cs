@@ -59,6 +59,56 @@ public class FindTrainsTests
     }
 
     [Fact]
+    public async Task Gives_a_leg_that_signals_keep_the_train_from_as_one_it_cannot_drive()
+    {
+        await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.WithTrainsThatSignalsOrTheirLocomotivesStop());
+
+        JsonElement train = (await server.CallAsync("find_trains", new() { ["name"] = "Kept Off" })).GetProperty("matches")[0];
+
+        Assert.Equal("Coal Mine", Assert.Single(train.GetProperty("legs").EnumerateArray()).GetProperty("from").GetString());
+        JsonElement kept = Assert.Single(train.GetProperty("cannotDrive").EnumerateArray());
+        Assert.Equal(("Steel Works", "Coal Mine"), (kept.GetProperty("from").GetString(), kept.GetProperty("to").GetString()));
+        Assert.Equal("station unreachable with signals: there is a way, but the signals don't let the train take it", kept.GetProperty("why").GetString());
+    }
+
+    [Fact]
+    public async Task Says_that_a_trains_locomotives_keep_it_from_its_legs()
+    {
+        await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.WithTrainsThatSignalsOrTheirLocomotivesStop());
+
+        JsonElement train = (await server.CallAsync("find_trains", new() { ["name"] = "Pushed" })).GetProperty("matches")[0];
+
+        Assert.Equal(
+            "invalid locomotive placement: the train can't drive itself",
+            Assert.Single(train.GetProperty("cannotDrive").EnumerateArray()).GetProperty("why").GetString());
+    }
+
+    [Fact]
+    public async Task Gives_the_trains_without_a_name_when_asked_with_an_empty_one()
+    {
+        await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.WithTrainsAndStationsWithoutAName());
+
+        JsonElement found = await server.CallAsync("find_trains", new() { ["name"] = "" });
+
+        Assert.Equal(
+            ["a train without a name", "a train without a name"],
+            found.GetProperty("matches").EnumerateArray().Select(train => train.GetProperty("name").GetString()));
+    }
+
+    [Fact]
+    public async Task Says_which_kinds_of_train_risk_were_not_checked_beside_the_trains()
+    {
+        await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.Api());
+
+        JsonElement found = await server.CallAsync("find_trains", new() { ["name"] = "Iron Express" });
+
+        JsonElement kind = Assert.Single(found.GetProperty("risksNotChecked").GetProperty("kinds").EnumerateArray());
+        Assert.Equal(
+            ("doesNotFitAfterPathSignal", "No room after a path signal", "The snapshot doesn't say how long the cars are."),
+            (kind.GetProperty("kind").GetString(), kind.GetProperty("title").GetString(), kind.GetProperty("because").GetString()));
+    }
+
+    [Fact]
     public async Task Gives_a_trains_risks_in_the_one_shape_the_worst_first_also_where_it_is_held_up()
     {
         await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.Api());

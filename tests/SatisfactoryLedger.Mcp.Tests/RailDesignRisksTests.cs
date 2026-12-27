@@ -44,6 +44,18 @@ public class RailDesignRisksTests
     }
 
     [Fact]
+    public async Task Says_in_words_that_a_train_a_rail_design_risk_concerns_has_no_name()
+    {
+        await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.WithARailDesignRiskOfUnnamedTrains());
+
+        JsonElement page = await server.CallAsync("list_design_risks", new() { ["family"] = "rail" });
+
+        Assert.Equal(
+            ["a station without a name", "Iron Express", "a train without a name"],
+            page.GetProperty("risks")[0].GetProperty("names").EnumerateArray().Select(name => name.GetString()));
+    }
+
+    [Fact]
     public async Task Lists_the_risks_on_unused_rail_networks_marked_when_asked_for_and_by_position_when_there_is_no_station()
     {
         await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.Api());

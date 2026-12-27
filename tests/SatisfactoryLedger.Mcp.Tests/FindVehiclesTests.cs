@@ -71,6 +71,17 @@ public class FindVehiclesTests
     }
 
     [Fact]
+    public async Task Says_which_kinds_of_vehicle_risk_were_not_checked_beside_the_vehicles()
+    {
+        await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.Api());
+
+        JsonElement found = await server.CallAsync("find_vehicles", new() { ["name"] = "Coal Truck" });
+
+        JsonElement kind = Assert.Single(found.GetProperty("risksNotChecked").GetProperty("kinds").EnumerateArray());
+        Assert.StartsWith("Not checked at Oil Yard", kind.GetProperty("because").GetString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Stops_at_the_limit_and_says_how_many_vehicles_it_left_out()
     {
         await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.Api());

@@ -14,13 +14,15 @@ internal static class Wording
     public static string Counted(IEnumerable<string> names) =>
         List([.. names.CountBy(name => name).OrderByDescending(name => name.Value).Select(name => name.Value == 1 ? name.Key : $"{name.Key} ×{name.Value}")]);
 
-    public static string Station(string name) => string.IsNullOrWhiteSpace(name) ? "a station without a name" : name;
+    public static string Station(string name) => Named(name, "station");
 
     public static string TruckStop(string? name) => name is null ? "a stop without a truck station" : Station(name);
 
-    public static string Vehicle(string name) => string.IsNullOrWhiteSpace(name) ? "a vehicle without a name" : name;
+    public static string Train(string name) => Named(name, "train");
 
-    public static string DronePort(string name) => string.IsNullOrWhiteSpace(name) ? "a port without a name" : name;
+    public static string Vehicle(string name) => Named(name, "vehicle");
+
+    public static string DronePort(string name) => Named(name, "port");
 
     public static string Place(NearestStationResponse? nearest, DesignRiskPosition? position) => (nearest, position) switch
     {
@@ -31,6 +33,8 @@ internal static class Wording
     };
 
     public static string Sentence(string words) => words.Length == 0 ? words : char.ToUpperInvariant(words[0]) + words[1..];
+
+    private static string Named(string name, string what) => string.IsNullOrWhiteSpace(name) ? $"a {what} without a name" : name;
 
     private static int Whole(double metres) => (int)Math.Round(metres);
 }

@@ -6,6 +6,7 @@ internal sealed record TrainRiskResponse(
     StopResponse? From,
     StopResponse? To,
     string SitsAt,
+    IReadOnlyList<string> Tracks,
     DesignRiskPosition? Position,
     IReadOnlyList<DesignRiskNumber> Numbers,
     IReadOnlyList<string> HeldUp);

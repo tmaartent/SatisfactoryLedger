@@ -65,6 +65,70 @@ public class DesignRiskToolsTests
     }
 
     [Fact]
+    public async Task Tells_train_risks_at_one_place_apart_by_their_tracks_and_lists_one_of_several_trains_once()
+    {
+        await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.WithTrainRisksAtOnePlaceOnOtherTracks());
+
+        JsonElement page = await server.CallAsync("list_design_risks", new() { ["family"] = "train" });
+        JsonElement trains = await server.SummaryOfFamilyAsync("train");
+
+        Assert.Equal(
+            ["waitCycle", "waitCycle", "doesNotFitAfterPathSignal", "doesNotFitAfterPathSignal"],
+            page.GetProperty("risks").EnumerateArray().Select(risk => risk.GetProperty("kind").GetString()));
+        Assert.Equal(4, trains.GetProperty("total").GetInt32());
+    }
+
+    [Fact]
+    public async Task Says_in_words_that_a_train_or_its_station_has_no_name()
+    {
+        await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.WithTrainsAndStationsWithoutAName());
+
+        JsonElement risks = (await server.CallAsync("list_design_risks", new() { ["family"] = "train" })).GetProperty("risks");
+
+        Assert.Equal(
+            ["A train without a name ×2", "A train without a name, at a station without a name, holding up a train without a name"],
+            risks.EnumerateArray().Select(risk => risk.GetProperty("where").GetString()));
+        Assert.Equal(["a train without a name", "a station without a name"], risks[1].GetProperty("names").EnumerateArray().Select(name => name.GetString()));
+    }
+
+    [Fact]
+    public async Task Says_which_kinds_were_not_checked_beside_the_risks()
+    {
+        await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.Api());
+
+        JsonElement page = await server.CallAsync("list_design_risks", new() { ["family"] = "train" });
+
+        JsonElement kind = Assert.Single(page.GetProperty("risksNotChecked").GetProperty("kinds").EnumerateArray());
+        Assert.Equal(
+            ("doesNotFitAfterPathSignal", "No room after a path signal", "The snapshot doesn't say how long the cars are."),
+            (kind.GetProperty("kind").GetString(), kind.GetProperty("title").GetString(), kind.GetProperty("because").GetString()));
+    }
+
+    [Fact]
+    public async Task Says_of_one_kind_only_whether_that_one_was_checked()
+    {
+        await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.Api());
+
+        JsonElement checkedKind = await server.CallAsync("list_design_risks", new() { ["family"] = "train", ["kind"] = "noPath" });
+        JsonElement notChecked = await server.CallAsync("list_design_risks", new() { ["family"] = "train", ["kind"] = "doesNotFitAfterPathSignal" });
+
+        Assert.False(checkedKind.TryGetProperty("risksNotChecked", out _));
+        Assert.Equal(0, notChecked.GetProperty("total").GetInt32());
+        Assert.Single(notChecked.GetProperty("risksNotChecked").GetProperty("kinds").EnumerateArray());
+    }
+
+    [Fact]
+    public async Task Says_why_a_whole_family_was_not_checked_beside_its_empty_list()
+    {
+        await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.WithDronesNotRead());
+
+        JsonElement page = await server.CallAsync("list_design_risks", new() { ["family"] = "drone", ["kind"] = "crowdedPort" });
+
+        Assert.Empty(page.GetProperty("risks").EnumerateArray());
+        Assert.StartsWith("The snapshot doesn't hold its drones", page.GetProperty("risksNotChecked").GetProperty("because").GetString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Gives_twenty_risks_at_most_when_no_limit_is_given()
     {
         await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.WithManyTrainsTooLong(25));

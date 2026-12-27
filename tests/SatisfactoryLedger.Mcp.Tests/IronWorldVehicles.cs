@@ -51,7 +51,8 @@ internal static partial class IronWorld
         object throughPath = VehicleRisk("stationOnThroughPath", ["v-1", "v-2"], from: null, SteelYard, docking: ["v-1"], heldUp: ["v-2"]);
         object cantKeepUp = VehicleRisk(
             "fuelStopCantKeepUp", ["v-1"], from: null, CoalYard,
-            fuelStop: new { fuel = "Desc_Coal_C", neededPerMinute = 7.5, couldBringPerMinute = 3, shares = new[] { new { vehicle = "v-1", perMinute = 7.5 } } });
+            numbers: [Number("needed", 7.5, "items/min"), Number("the belts could bring", 3, "items/min")],
+            fuelStop: new { fuel = "Desc_Coal_C", shares = new[] { new { vehicle = "v-1", perMinute = 7.5 } } });
         api.Answer(VehiclesPath, new
         {
             holdsVehiclePaths = true,
@@ -106,7 +107,7 @@ internal static partial class IronWorld
         legs = stops.Length == 0 ? [] : new[] { VehicleLeg(stops[0], stops[1], 310.5, problem: null), VehicleLeg(stops[1], stops[0], 290, problem: null) },
         routeLengthMetres = stops.Length == 0 ? (double?)null : 600.5,
         roundTripSeconds = stops.Length == 0 ? (double?)null : 95.5,
-        refuelsAt = stops.Length == 0 ? [] : new[] { "station-1" },
+        refuelsAt = stops.Length == 0 ? [] : new[] { CoalYard },
         risks,
         riskCount = risks.Length,
     };
@@ -127,7 +128,7 @@ internal static partial class IronWorld
         },
         routeLengthMetres = (double?)null,
         roundTripSeconds = (double?)null,
-        refuelsAt = Array.Empty<string>(),
+        refuelsAt = Array.Empty<object>(),
         risks,
         riskCount = risks.Length,
     };
@@ -135,7 +136,7 @@ internal static partial class IronWorld
     private static object VehicleLeg(object from, object to, double? lengthMetres, string? problem) => new { from, to, paths = new[] { "path-9" }, lengthMetres, problem };
 
     private static object VehicleRisk(
-        string kind, string[] vehicles, object? from, object stop, object[]? routeStops = null, object[]? waits = null, string[]? docking = null, string[]? heldUp = null, object? fuelStop = null) => new
+        string kind, string[] vehicles, object? from, object stop, object[]? routeStops = null, object[]? waits = null, string[]? docking = null, string[]? heldUp = null, object[]? numbers = null, object? fuelStop = null) => new
         {
             kind,
             vehicles,
@@ -144,7 +145,7 @@ internal static partial class IronWorld
             stop,
             routeStops = routeStops ?? [],
             position = new { x = 90.5, y = 70, z = 8 },
-            numbers = Array.Empty<object>(),
+            numbers = numbers ?? [],
             fluidStation = (bool?)null,
             waits = waits ?? [],
             docking = docking ?? [],

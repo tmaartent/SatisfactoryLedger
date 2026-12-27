@@ -16,7 +16,8 @@ internal sealed class LayoutRisks(string name, Func<string, CancellationToken, T
     private DesignRiskAnswer AnswerOf(LayoutRiskResponse risk, RiskKindResponse kind)
     {
         string place = risk.Station is { } itself ? $" at {Wording.Station(itself)}" : Wording.Place(risk.NearestStation, risk.Position);
-        string[] stations = [.. new[] { risk.Station, risk.NearestStation?.Name }.OfType<string>()];
-        return DesignRiskAnswer.Of(Name, kind, kind.Title + place, [.. stations, .. risk.Trains ?? []], risk.Position, risk.Numbers, risk.Unused);
+        IEnumerable<string> stations = new[] { risk.Station, risk.NearestStation?.Name }.OfType<string>().Select(Wording.Station);
+        IEnumerable<string> trains = (risk.Trains ?? []).Select(Wording.Train);
+        return DesignRiskAnswer.Of(Name, kind, kind.Title + place, [.. stations, .. trains], risk.Position, risk.Numbers, risk.Unused);
     }
 }

@@ -41,6 +41,6 @@ internal sealed class DroneRisks(LedgerClient ledger) : IDesignRiskFamily
                 _ => $", with the drones {Wording.List(flights)}",
             };
         IEnumerable<DronePortResponse> ports = [risk.Port, .. drones.SelectMany(drone => new[] { drone.Home, drone.PairedWith }).OfType<DronePortResponse>()];
-        return DesignRiskAnswer.Of(Family, kind, where, ports.Select(port => port.Name), risk.Port.Position, risk.Numbers);
+        return DesignRiskAnswer.Of(Family, kind, where, ports.Select(port => Wording.DronePort(port.Name)), risk.Port.Position, risk.Numbers);
     }
 }

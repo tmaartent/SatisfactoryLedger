@@ -74,6 +74,17 @@ public class FindDronePortsTests
     }
 
     [Fact]
+    public async Task Says_which_kinds_of_drone_risk_were_not_checked_beside_the_ports()
+    {
+        await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.Api());
+
+        JsonElement found = await server.CallAsync("find_drone_ports", new() { ["name"] = "Coal Port" });
+
+        JsonElement kind = Assert.Single(found.GetProperty("risksNotChecked").GetProperty("kinds").EnumerateArray());
+        Assert.StartsWith("Not checked at Oil Port", kind.GetProperty("because").GetString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Stops_at_the_limit_and_says_how_many_ports_it_left_out()
     {
         await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.Api());

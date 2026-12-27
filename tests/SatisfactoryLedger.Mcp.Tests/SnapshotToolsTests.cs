@@ -106,4 +106,18 @@ public class SnapshotToolsTests
         Assert.Contains("get_design_risks_summary", designRisks.GetProperty("more").GetString(), StringComparison.Ordinal);
         Assert.False(designRisks.TryGetProperty("risks", out _));
     }
+
+    [Fact]
+    public async Task Says_apart_which_design_risks_are_not_counted_yet_and_which_failed()
+    {
+        await using var pending = await LedgerMcpTestServer.StartAsync(IronWorld.WithTrainRisksPending());
+        await using var failed = await LedgerMcpTestServer.StartAsync(IronWorld.WithTrainRisksFailed());
+
+        string? whilePending = (await pending.CallAsync("get_findings_summary")).GetProperty("designRisks").GetProperty("more").GetString();
+        string? whenFailed = (await failed.CallAsync("get_findings_summary")).GetProperty("designRisks").GetProperty("more").GetString();
+
+        Assert.EndsWith(" Not counted yet: the train risks.", whilePending, StringComparison.Ordinal);
+        Assert.EndsWith(" Failed, so not counted: the train risks.", whenFailed, StringComparison.Ordinal);
+        Assert.DoesNotContain("Not counted yet", whenFailed, StringComparison.Ordinal);
+    }
 }

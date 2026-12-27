@@ -35,6 +35,45 @@ internal static partial class IronWorld
         return api;
     }
 
+    public static FakeLedgerApi WithTrainRisksAtOnePlaceOnOtherTracks()
+    {
+        FakeLedgerApi api = Api();
+        object[] risks =
+        [
+            Risk("waitCycle", ["t-1", "t-2"], from: null, to: null, "blocks", position: null, numbers: [], track: "track-1"),
+            Risk("waitCycle", ["t-1", "t-2"], from: null, to: null, "blocks", position: null, numbers: [], track: "track-2"),
+            Risk("doesNotFitAfterPathSignal", ["t-1", "t-2"], CoalMine, SteelWorks, "signal", (1, 2, 3), numbers: [], track: "track-3"),
+            Risk("doesNotFitAfterPathSignal", ["t-1", "t-2"], CoalMine, SteelWorks, "signal", (1, 2, 3), numbers: [], track: "track-4"),
+        ];
+        api.Answer(RailsPath, RailsWith([Train("t-1", "Iron Express", risks), Train("t-2", "Coal Runner", risks)], []));
+        return api;
+    }
+
+    public static FakeLedgerApi WithTrainsThatSignalsOrTheirLocomotivesStop()
+    {
+        FakeLedgerApi api = Api();
+        api.Answer(RailsPath, RailsWith(
+            [
+                Train(
+                    "t-1", "Kept Off", [CoalMine, SteelWorks],
+                    [Leg(CoalMine, SteelWorks, 812.5), Leg(SteelWorks, CoalMine, 790, problem: "stationUnreachableWithSignals")], [], []),
+                Train("t-2", "Pushed", [CoalMine, SteelWorks], [], [UnpredictableLeg(CoalMine, SteelWorks, "invalidLocomotivePlacement")], []),
+            ],
+            []));
+        return api;
+    }
+
+    public static FakeLedgerApi WithTrainsAndStationsWithoutAName()
+    {
+        FakeLedgerApi api = Api();
+        object unnamedStation = new { station = "s-9", name = "" };
+        object waitCycle = Risk("waitCycle", ["t-1", "t-2"], from: null, to: null, "blocks", position: null, numbers: []);
+        object throughLine = Risk(
+            "trainStationOnAThroughLine", ["t-1", "t-2"], from: null, unnamedStation, "station", (30, 40, 5), numbers: [], heldUp: ["t-2"]);
+        api.Answer(RailsPath, RailsWith([Train("t-1", "", waitCycle, throughLine), Train("t-2", "", waitCycle, throughLine)], []));
+        return api;
+    }
+
     private static void Rails(FakeLedgerApi api)
     {
         object waitCycle = Risk(
@@ -109,13 +148,13 @@ internal static partial class IronWorld
         riskCount = risks.Length,
     };
 
-    private static object Leg(object from, object to, double lengthMetres) =>
-        new { from, to, tracks = new[] { "track-7" }, blocks = new[] { 4 }, lengthMetres };
+    private static object Leg(object from, object to, double lengthMetres, string? problem = null) =>
+        new { from, to, tracks = new[] { "track-7" }, blocks = new[] { 4 }, lengthMetres, problem };
 
     private static object UnpredictableLeg(object? from, object? to, string why) => new { from, to, why };
 
     private static object Risk(
-        string kind, string[] trains, object? from, object? to, string site, (double X, double Y, double Z)? position, object[] numbers, string[]? heldUp = null) => new
+        string kind, string[] trains, object? from, object? to, string site, (double X, double Y, double Z)? position, object[] numbers, string[]? heldUp = null, string track = "track-7") => new
     {
         kind,
         trains,
@@ -123,7 +162,7 @@ internal static partial class IronWorld
         to,
         site,
         sitsAt = "s-2",
-        tracks = new[] { "track-7" },
+        tracks = new[] { track },
         position = position is { } at ? new { x = at.X, y = at.Y, z = at.Z } : null,
         numbers,
         heldUp = heldUp ?? [],

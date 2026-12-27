@@ -8,12 +8,12 @@ internal static class NameSearch
 {
     private const int NamesSuggested = 10;
 
-    public static Found<T> Find<T>(IReadOnlyList<T> all, Func<T, string> nameOf, string words, int limit, string what, string? whyNone = null)
+    public static Found<T> Find<T>(IReadOnlyList<T> all, Func<T, string> nameOf, string words, int limit, string what, RisksNotChecked? risksNotChecked)
     {
         IReadOnlyList<T> like = Like(all, nameOf, words);
         if (like.Count == 0)
         {
-            throw NoneCalled(all.Select(nameOf), words, what, whyNone);
+            throw NoneCalled(all.Select(nameOf), words, what, risksNotChecked?.Because);
         }
 
         List<T> taken = [.. like.Take(Math.Max(1, limit))];
@@ -21,6 +21,7 @@ internal static class NameSearch
         return new Found<T>(
             like.Count,
             leftOut == 0 ? null : $"{leftOut} more {(leftOut == 1 ? "matches" : "match")}: ask for a higher limit, or for more of the name.",
+            risksNotChecked,
             taken);
     }
 
@@ -36,13 +37,13 @@ internal static class NameSearch
         ];
     }
 
-    public static McpException NoneCalled(IEnumerable<string> names, string words, string what, string? whyNone = null)
+    public static McpException NoneCalled(IEnumerable<string> names, string words, string what, string? risksNotCheckedBecause = null)
     {
         string wanted = words.Trim();
         List<string> all = [.. names];
         if (all.Count == 0)
         {
-            return new McpException($"There's no {what} to look among. {whyNone}".TrimEnd());
+            return new McpException($"There's no {what} to look among. {risksNotCheckedBecause}".TrimEnd());
         }
 
         string[] closest =
