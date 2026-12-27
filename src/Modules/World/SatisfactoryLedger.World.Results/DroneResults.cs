@@ -52,5 +52,5 @@ public static class DroneResults
 
     private static Wire.DronePortResult PortOf(DroneLayout layout, BuildableId port) => ResultOf(layout.PortOf(port));
 
-    private static Wire.DronePortResult ResultOf(DronePort port) => new(port.Id.Id, port.Name, RailShapes.Answered(port.Place));
+    private static Wire.DronePortResult ResultOf(DronePort port) => new(port.Id.Id, port.Name, RoundedPoint.Of(port.Place));
 }
