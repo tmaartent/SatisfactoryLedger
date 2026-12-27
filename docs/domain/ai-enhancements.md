@@ -52,6 +52,8 @@ The project suits this well. It has real domain data (the game's Docs file, the 
 
 **As built (step 57):** not a module but a service of its own, which gets its facts as an MCP client of idea 1's server: the trace that fits the finding, and the tool's own description. One model call through `IChatClient`, with Qwen 2.5 7B on Ollama, or Claude when an API key is set. Code checks that every number in the answer comes from the facts. *Since step 64 the model gets no numbers and writes none; the panel gives them.*
 
+**Explain a design risk too** (*raised 2026-12-26, left out of [the design risks through the MCP server](https://github.com/tmaartent/SatisfactoryLedger/issues/500)*): the same button on a design risk, saying what will go wrong there and what to change. The MCP server already gives each risk with its kind's title, where it sits in names and its numbers. What it would take: the Assistant asking `list_design_risks` for the facts, a prompt per family or one for all of them, and cases in the eval set of idea 2, which would also show whether one tool for every family is clear enough for a small model.
+
 ## 4. RAG over the docs and the game data
 *Raised 2026-11-08.*
 
