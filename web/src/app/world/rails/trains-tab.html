@@ -15,7 +15,7 @@
         >
           <span class="swatch"></span><span class="name">{{ trainName(train.name) }}</span>
           @if (notChecked() === null) {
-            <app-risk-count [count]="train.riskCount" />
+            <app-risk-count [count]="train.risks.length" />
           }
           <span class="fold" aria-hidden="true">{{ train.id === chosen() ? '▾' : '▸' }}</span>
         </button>

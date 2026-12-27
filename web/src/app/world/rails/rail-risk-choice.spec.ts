@@ -3,9 +3,9 @@ import { TestBed } from '@angular/core/testing';
 
 import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
-import { TrainResponse } from '../../api/models/train-response';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { railRiskChoice } from './rail-risk-choice';
+import { Train } from './rails';
 
 const designRisk = (more: Partial<RailDesignRiskResponse>): RailDesignRiskResponse => ({
   kind: 'deadEnd',
@@ -71,7 +71,7 @@ const throughLine = trainRisk({
   trains: ['ore'],
   heldUp: ['held'],
 });
-const train = (id: string, risks: TrainRiskResponse[]): TrainResponse => ({
+const train = (id: string, risks: TrainRiskResponse[]): Train => ({
   id,
   name: id,
   length: 48,
@@ -81,7 +81,6 @@ const train = (id: string, risks: TrainRiskResponse[]): TrainResponse => ({
   legs: [],
   unpredictableLegs: [],
   risks,
-  riskCount: risks.length,
 });
 const trains = [train('coal', [waitCycle, doesNotFit]), train('ore', [waitCycle, throughLine])];
 
@@ -89,7 +88,7 @@ function chosen(
   given: {
     openTab?: string;
     designRisks?: RailDesignRisksResponse;
-    trains?: TrainResponse[];
+    trains?: Train[];
   } = {},
 ) {
   const openTab = signal<string | undefined>(given.openTab);

@@ -5,7 +5,7 @@ using Wire = SatisfactoryLedger.World.Contracts.Rails;
 
 namespace SatisfactoryLedger.World.Results;
 
-internal static class DocumentToLayout
+public static class DocumentToLayout
 {
     public static RailLayout LayoutOf(Wire.RailLayoutDocument rails) => new(
         [

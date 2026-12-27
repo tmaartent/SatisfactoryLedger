@@ -241,6 +241,7 @@ const withASideTrack: RailsResponse = {
   tracks: [{ id: 'side', block: 0, blockColour: 0, pathBlock: false }],
   switches: [],
   trains: [],
+  trainRisks: [],
   trainRiskKinds: [],
   trainRisksNotCheckedBecause: null,
 };
@@ -831,6 +832,7 @@ describe('the world map of a snapshot', () => {
       tracks: [],
       switches: [],
       trains,
+      trainRisks: [],
       trainRiskKinds: [],
       trainRisksNotCheckedBecause: null,
     });
@@ -852,8 +854,7 @@ describe('the world map of a snapshot', () => {
             stops: [],
             legs: [],
             unpredictableLegs: [],
-            risks: [],
-            riskCount: 0,
+            riskIndexes: [],
           },
         ]),
       );

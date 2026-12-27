@@ -85,7 +85,7 @@ public static class VehiclePathResults
 
     private static Wire.FuelNeedResult NeedOf(FuelNeed.Known need) => new(
         StopAt(need.Station),
-        RailShapes.Answered(need.Station.Place),
+        RoundedPoint.Of(need.Station.Place),
         need.Fuel.Id,
         need.PerMinute.ToExactString(),
         [.. need.Shares.Select(share => new Wire.FuelShareResult(share.Vehicle.Id, share.PerMinute.ToExactString()))]);
@@ -120,7 +120,7 @@ public static class VehiclePathResults
         risk.Kind.As<Wire.VehiclePathDesignRiskKind>(),
         risk.SitsAt.Id,
         [.. risk.Paths.Select(path => path.Id)],
-        risk.Place is { } place ? RailShapes.Answered(place) : null,
+        risk.Place is { } place ? RoundedPoint.Of(place) : null,
         [.. risk.Numbers.Select(RiskReports.NumberOf)],
         risk.Unused,
         risk.Station,
@@ -134,7 +134,7 @@ public static class VehiclePathResults
         risk.From is { } from ? StopOf(layout, from) : null,
         risk.Stop is { } stop ? StopOf(layout, stop) : null,
         [.. risk.RouteStops.Select(routeStop => StopOf(layout, routeStop))],
-        risk.Place is { } place ? RailShapes.Answered(place) : null,
+        risk.Place is { } place ? RoundedPoint.Of(place) : null,
         [.. risk.Numbers.Select(RiskReports.NumberOf)],
         risk.FluidStation,
         [.. risk.Waits.Select(wait => new Wire.VehicleWaitResult(StopOf(layout, wait.Stop), [.. wait.Vehicles.Select(vehicle => vehicle.Id)]))],

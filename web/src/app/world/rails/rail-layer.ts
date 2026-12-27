@@ -4,17 +4,16 @@ import { BufferStopResponse } from '../../api/models/buffer-stop-response';
 import { MapRails } from '../../api/models/map-rails';
 import { MapTrack } from '../../api/models/map-track';
 import { PlatformResponse } from '../../api/models/platform-response';
-import { RailsResponse } from '../../api/models/rails-response';
 import { TrackSpanResponse } from '../../api/models/track-span-response';
 import { SignalResponse } from '../../api/models/signal-response';
 import { StationResponse } from '../../api/models/station-response';
 import { SwitchResponse } from '../../api/models/switch-response';
-import { TrainResponse } from '../../api/models/train-response';
 import { TrainStandingResponse } from '../../api/models/train-standing-response';
 import { Position } from '../../shared/display';
 import { fromMetres, sampleCurve } from '../map/map-model';
 import { RailPiece, RailPieceFacts, railPieceText } from './rail-piece-text';
 import { LitPlace } from './rail-risk-choice';
+import { Rails, Train } from './rails';
 import { carColours, standingCars, sticksOutText } from './standing-train';
 import { spanLine } from './track-span';
 import { TrackLooks, trackLooks } from './track-looks';
@@ -109,7 +108,7 @@ export class RailLayer {
 
   routeBounds(
     shapes: MapRails | undefined,
-    rails: RailsResponse | undefined,
+    rails: Rails | undefined,
     trainId: string | null,
   ): L.LatLngBounds | null {
     const train = rails?.trains.find((train) => train.id === trainId);
@@ -194,7 +193,7 @@ export class RailLayer {
 
   draw(
     shapes: MapRails | undefined,
-    rails: RailsResponse | undefined,
+    rails: Rails | undefined,
     looks: TrackLooks,
     shown: boolean,
     chosenTrain: string | null = null,
@@ -271,7 +270,7 @@ export class RailLayer {
     }).addTo(this.routeOutlines);
   }
 
-  private drawRouteStops(train: TrainResponse, stations: StationResponse[], colour: string): void {
+  private drawRouteStops(train: Train, stations: StationResponse[], colour: string): void {
     const numbers = new Map<string, number[]>();
     train.stops.forEach(({ trainStation }, i) => {
       if (trainStation)
