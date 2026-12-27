@@ -24,6 +24,16 @@ public class VehicleRouteTests
     }
 
     [Fact]
+    public void Each_leg_runs_from_a_stop_to_the_next_and_the_last_back_to_the_first_also_when_no_way_leads_there()
+    {
+        VehiclePathLayout layout = new VehiclePathLayoutBuilder().Path("a→b", "a", "b", 10).Vehicle("hauler", "a", "b").Build();
+
+        Assert.Equal(
+            [("a", "b", null), ("b", "a", VehicleLegProblem.NoWay)],
+            RouteOf(layout, "hauler").Legs.Select(leg => (leg.From.Id, leg.To.Id, leg.Problem)));
+    }
+
+    [Fact]
     public void A_way_of_several_paths_beats_one_path_longer_than_them_together()
     {
         VehiclePathLayout layout = new VehiclePathLayoutBuilder()

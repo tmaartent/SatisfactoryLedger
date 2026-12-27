@@ -14,6 +14,8 @@ public sealed class RailLayout
 
     private readonly Dictionary<BuildableId, Block> blockOf;
 
+    private readonly Dictionary<BuildableId, RailNetwork> networkOf;
+
     private readonly Signalling signalling;
 
     private readonly Lazy<RoutePrediction> routes;
@@ -55,6 +57,9 @@ public sealed class RailLayout
             .. signals.SelectMany(signal => signal.Guarded.SelectMany(guarded => signal.Observed.SelectMany(observed => new[] { (guarded, observed), (observed, guarded) }))),
         ];
         Networks = NetworksOf(tracks, joins, signals, stations, acrossSignals);
+        networkOf = Networks
+            .SelectMany(network => network.Tracks.Select(track => (track.Id, Network: network)))
+            .ToDictionary(entry => entry.Id, entry => entry.Network);
         Switches =
         [
             .. joins.SelectMany(join => new[] { (End: join.A, Branch: join.B), (End: join.B, Branch: join.A) })
@@ -95,6 +100,8 @@ public sealed class RailLayout
 
     public IReadOnlyCollection<Train> Trains { get; }
 
+    public RailNetwork? NetworkOf(BuildableId track) => networkOf.GetValueOrDefault(track);
+
     public IEnumerable<Train> TrainsStoppingOn(RailNetwork network) =>
         Trains.Where(train => TimetableOf(train).Any(stop => stop is not null && network.Stations.Contains(stop)));
 
@@ -129,24 +136,30 @@ public sealed class RailLayout
         List<Leg> legs = [];
         List<UnpredictableLeg> unpredictable = [];
         IReadOnlyList<TrainStation?> stops = TimetableOf(train);
-        for (int stop = 0; stops.Count > 1 && TrainErrors.CanDriveItself(train) && stop < stops.Count; stop++)
+        for (int stop = 0; stops.Count > 1 && stop < stops.Count; stop++)
         {
             TrainStation? from = stops[stop];
             TrainStation? to = stops[(stop + 1) % stops.Count];
+            if (!TrainErrors.CanDriveItself(train))
+            {
+                unpredictable.Add(new UnpredictableLeg(from, to, LegProblem.InvalidLocomotivePlacement));
+                continue;
+            }
+
             if (from is null || to is null)
             {
                 unpredictable.Add(new UnpredictableLeg(from, to, LegProblem.NoTrainStation));
                 continue;
             }
 
-            (IReadOnlyList<Track>? tracks, LegProblem why) = routes.Value.Between(from, to, train.IsTwoHeaded);
+            (IReadOnlyList<Track>? tracks, LegProblem? problem) = routes.Value.Between(from, to, train.IsTwoHeaded);
             if (tracks is null)
             {
-                unpredictable.Add(new UnpredictableLeg(from, to, why));
+                unpredictable.Add(new UnpredictableLeg(from, to, problem!.Value));
                 continue;
             }
 
-            legs.Add(new Leg(from, to, tracks, BlocksAlong(tracks)));
+            legs.Add(new Leg(from, to, tracks, BlocksAlong(tracks), problem));
         }
 
         return new Route(legs, unpredictable);
@@ -155,6 +168,18 @@ public sealed class RailLayout
     public TrackEndPlace PlaceOf(TrackEnd end)
     {
         return new TrackEndPlace(EndAt(end), Inward(end).Negated());
+    }
+
+    public PointInMetres PlaceOf(TrainStation station)
+    {
+        ArgumentNullException.ThrowIfNull(station);
+        return MiddleOf(station.Track);
+    }
+
+    public PointInMetres PlaceOf(Platform platform)
+    {
+        ArgumentNullException.ThrowIfNull(platform);
+        return MiddleOf(platform.Track);
     }
 
     public IReadOnlyDictionary<BuildableId, Track> TracksById => byId;
@@ -209,6 +234,8 @@ public sealed class RailLayout
         bool arrivesAtTheStart = Inward(new TrackEnd(station.Track, 0)).Dot(station.Facing) <= 0;
         return new TrackEnd(station.Track, arrivesAtTheStart ? 0 : 1);
     }
+
+    private PointInMetres MiddleOf(BuildableId track) => EndAt(new TrackEnd(track, 0)).MidwayTo(EndAt(new TrackEnd(track, 1)));
 
     private PointInMetres EndAt(TrackEnd end)
     {

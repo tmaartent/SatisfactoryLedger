@@ -140,6 +140,7 @@ const railDesignRisks: RailDesignRisksResponse = {
       unused: false,
       trains: [],
       signals: [],
+      nearestStation: null,
     },
   ],
   kinds: [
@@ -162,6 +163,7 @@ const designRisks: DesignRisksResponse = {
     {
       kind: 'pumpWithoutPower',
       piece: 'pump-1',
+      pieceClassName: 'Build_PipelinePump_C',
       position: { x: 0, y: 70, z: 0 },
       machines: [
         { id: 'blender-1', className: 'Build_Blender_C', recipe: null },
@@ -175,6 +177,7 @@ const designRisks: DesignRisksResponse = {
     {
       kind: 'pumpWithoutPower',
       piece: 'pump-2',
+      pieceClassName: 'Build_PipelinePump_C',
       position: { x: 0, y: 80, z: 0 },
       machines: [],
       unconnected: true,
@@ -184,6 +187,7 @@ const designRisks: DesignRisksResponse = {
     {
       kind: 'secondaryOutputNotAtTheBottom',
       piece: 'pipe-1',
+      pieceClassName: 'Build_Pipeline_C',
       position: { x: 45, y: 0, z: 0 },
       machines: [{ id: 'refinery-1', className: 'Build_OilRefinery_C', recipe: null }],
       unconnected: false,
@@ -193,6 +197,7 @@ const designRisks: DesignRisksResponse = {
     {
       kind: 'pumpThatLiftsNothing',
       piece: 'pump-3',
+      pieceClassName: 'Build_PipelinePump_C',
       position: { x: 30, y: 0, z: 0 },
       machines: [{ id: 'refinery-1', className: 'Build_OilRefinery_C', recipe: null }],
       unconnected: false,

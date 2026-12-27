@@ -82,6 +82,7 @@ const withANeedlessPump = (at: { x: number; y: number; z: number }) => {
   body.risks.push({
     kind: 'pumpThatLiftsNothing',
     piece: 'Persistent_Level:PersistentLevel.Build_WaterPump_C_2147271168',
+    pieceClassName: 'Build_WaterPump_C',
     position: at,
     machines: [],
     unconnected: false,

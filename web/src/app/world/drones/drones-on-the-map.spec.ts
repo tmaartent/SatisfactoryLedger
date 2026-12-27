@@ -50,7 +50,18 @@ const aFleet: DronesResponse = {
 const withRisks: DronesResponse = {
   ...aFleet,
   drones: [drone(north, south, [0]), drone(south, north), drone(alone, null)],
-  ports: [{ port: alone, riskIndexes: [1] }],
+  ports: [
+    {
+      port: alone,
+      pairedWith: null,
+      flatDistanceMetres: null,
+      canRefuel: true,
+      basedIndexes: [2],
+      flyingInIndexes: [],
+      queueingIndexes: [],
+      riskIndexes: [1],
+    },
+  ],
   risks: [
     { kind: 'portWithoutPower', port: north, numbers: [] },
     { kind: 'droneWithoutPairing', port: alone, numbers: [] },

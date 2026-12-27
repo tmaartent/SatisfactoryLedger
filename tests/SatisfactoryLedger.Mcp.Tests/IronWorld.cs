@@ -2,7 +2,7 @@ using System.Net;
 
 namespace SatisfactoryLedger.Mcp.Tests;
 
-internal static class IronWorld
+internal static partial class IronWorld
 {
     public const string Newest = "11111111-1111-1111-1111-111111111111";
     public const string Older = "22222222-2222-2222-2222-222222222222";
@@ -12,6 +12,12 @@ internal static class IronWorld
     {
         var api = new FakeLedgerApi();
         Catalog(api);
+        Pipes(api);
+        RailDesign(api);
+        Rails(api);
+        VehiclePathDesign(api);
+        Vehicles(api);
+        Drones(api);
         api.Answer("/api/v1/world/snapshots", new[]
         {
             Snapshot(Newest, "2026-11-20T09:00:00Z", "ready"),
@@ -156,6 +162,7 @@ internal static class IronWorld
             Item("Desc_IronPlate_C", "Iron Plate"),
             Item("Desc_IronRod_C", "Iron Rod"),
             Item("Desc_Water_C", "Water", form: "fluid", raw: true),
+            Item("Desc_Coal_C", "Coal", raw: true),
         });
         api.Answer("/api/v1/catalog/buildables", new[]
         {
@@ -164,6 +171,10 @@ internal static class IronWorld
             new { id = "Build_ConveyorBeltMk3_C", name = "Conveyor Belt Mk.3", inGame = true },
             new { id = "Build_ConveyorBeltMk4_C", name = "Conveyor Belt Mk.4", inGame = true },
             new { id = "Build_MinerMk2_C", name = "Miner Mk.2", inGame = true },
+            new { id = "Build_GeneratorCoal_C", name = "Coal-Powered Generator", inGame = true },
+            new { id = "Build_WaterPump_C", name = "Water Extractor", inGame = true },
+            new { id = "Build_PipelinePump_C", name = "Pipeline Pump Mk.1", inGame = true },
+            new { id = "Build_PipeStorageTank_C", name = "Fluid Buffer", inGame = true },
         });
         object[] recipes =
         [

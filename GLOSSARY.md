@@ -297,7 +297,7 @@ _Avoid_: vehicle (a **vehicle** drives on **vehicle paths**), wagon (for a locom
 A train's **stops** in order, each at a **train station**.
 
 **Route** (of a train):
-The tracks a train takes from one **stop** of its **timetable** to the next, last to first included: the shortest, with 100 m added per **train station** passed, as the game chooses. Worked out from the layout; a leg the game's tie-breaks don't settle is **unpredictable** and left out. Not where the train is now.
+The tracks a train takes from one **stop** of its **timetable** to the next, last to first included: the shortest, with 100 m added per **train station** passed, as the game chooses. A leg is as long as its tracks together, its two train stations' included, without those 100 m. Worked out from the layout; a leg the game's tie-breaks don't settle is **unpredictable** and left out. Not where the train is now.
 
 **Room**:
 The length along a train's **route** from a signal to the next place it may stop: a signal, or its own stop. A train longer than the room leaves its tail behind the signal.
@@ -492,7 +492,7 @@ Something the analysis reports about a snapshot, with where it stands in the gam
 A pattern that will fail, or a **needless part**, whether or not it fails in this snapshot. Six families: of a pipe network, of a **rail network** (a **rail design risk**), of a **train**'s route (a **train risk**), of the **vehicle path layout** (a **vehicle path design risk**), of a **vehicle**'s route (a **vehicle risk**) and of a drone's flight (a **drone risk**). Named by a title and a summary of its source's advice: for a pipe network the Pipeline Manual and its page, for a rail network the game's own signal error or the wiki's page. Not a **Finding**: a finding says how the snapshot runs.
 
 **Nearest station** (of a design risk):
-For a **rail design risk** or a **vehicle path design risk**, the train or truck station on the same network that lies closest to it in a straight line, and how far: how a player finds the risk without a map ("a dead end 340 m from Coal Mine"). A network with no station has none; the risk is then placed by its position alone.
+For a **rail design risk** or a **vehicle path design risk**, the train or truck station on the same network that lies closest to it in a straight line, and how far: how a player finds the risk without a map ("a dead end 340 m from Coal Mine"). A rail design risk that sits at a train station names that station, at 0 m. A network with no station has none; the risk is then placed by its position alone (BR-A32).
 
 **Needless Part**:
 A design risk whose part does nothing where it's built: it costs a build or power and changes nothing about how the network runs, like a pump on a gas line, or a pump the fluid reaches past without, within the design **head lift**. Minor, since nothing fails, but still a design risk: one more part to build, power and get wrong.

@@ -46,19 +46,16 @@ export function vehicleDetails(of: VehicleDetailsOf): VehicleDetails {
   const { vehicle, listed, fleet, stations, itemName, stood } = of;
   const byId = new Map(stations.map((station) => [station.id, station]));
   const stationName = stopNames(stations);
-  const stops = vehicle.stops.map((stop) => stationName(stop.station));
   return {
     id: vehicle.id,
     name: listed.name,
     kind: listed.kind,
     error: listed.error,
     savedPlace: savedPlaceTexts[stood],
-    stops,
-    unpredictable: vehicle.legs.flatMap((leg, index) =>
-      leg.problem
-        ? [
-            `${stops[index]} → ${stops[(index + 1) % stops.length]}: ${whyNotPredicted[leg.problem]}`,
-          ]
+    stops: vehicle.stops.map((stop) => stationName(stop.station)),
+    unpredictable: vehicle.legs.flatMap(({ from, to, problem }) =>
+      problem
+        ? [`${stationName(from.station)} → ${stationName(to.station)}: ${whyNotPredicted[problem]}`]
         : [],
     ),
     risks: vehicle.risks.map((risk) => vehicleRiskFacts(fleet, risk, stationName, itemName)),
@@ -68,11 +65,11 @@ export function vehicleDetails(of: VehicleDetailsOf): VehicleDetails {
         ? 'not known: no truck station on its route has timed two of its docks'
         : `${vehicle.roundTripSeconds.toFixed(1)} s`,
     fuel: vehicle.fuel ? itemName(vehicle.fuel) : 'none',
-    refuelsAt: vehicle.refuelsAt.map((id) => {
-      const station = byId.get(id);
+    refuelsAt: vehicle.refuelsAt.map((stop) => {
+      const station = stop.station === null ? undefined : byId.get(stop.station);
       return station?.refuelling === 'known'
-        ? `${stationName(id)}, which hands out ${fuelHandedOut(station, itemName)}`
-        : stationName(id);
+        ? `${stationName(stop.station)}, which hands out ${fuelHandedOut(station, itemName)}`
+        : stationName(stop.station);
     }),
   };
 }

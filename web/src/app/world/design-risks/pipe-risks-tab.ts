@@ -17,7 +17,7 @@ import { PipeRiskChoice } from './pipe-risk-choice';
       <app-pipe-design-tab
         [kinds]="report.kinds"
         [listing]="shown.listing()"
-        [names]="shown.names()"
+        [buildingName]="shown.buildingName"
         [partsLinkToPlace]="partsLinkToPlace()"
         [(showUnconnected)]="shown.showUnused"
         [(unticked)]="shown.unticked"

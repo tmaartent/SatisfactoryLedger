@@ -76,6 +76,49 @@ public class DronesResultTests
     }
 
     [Fact]
+    public void A_port_says_which_port_it_is_paired_with_and_how_far_that_is_without_a_drone_too()
+    {
+        PortRisksResult[] ports = [.. Compute(HandBuilt).Ports.Where(entry => entry.Port.Id is "iron" or "spare")];
+
+        Assert.Equal([(null, null), ("Copper Outpost", 1_000m)], ports.Select(entry => (entry.PairedWith?.Name, entry.FlatDistanceMetres)));
+    }
+
+    [Fact]
+    public void Each_port_of_a_pairing_says_its_own_which_the_other_need_not_return()
+    {
+        DronesResult result = Compute(new DroneLayoutDocument(
+            [
+                Port("a", "A", new PositionDocument(0, 0, 0), pairedWith: "b"),
+                Port("b", "B", new PositionDocument(100_000, 0, 0), pairedWith: "a"),
+                Port("c", "C", new PositionDocument(0, 100_000, 0), pairedWith: "a"),
+            ],
+            []));
+
+        Assert.Equal([("A", "B"), ("B", "A"), ("C", "A")], result.Ports.Select(entry => (entry.Port.Name, entry.PairedWith?.Name)));
+    }
+
+    [Fact]
+    public void A_port_points_at_the_drones_based_there_those_flying_in_and_those_queueing_there()
+    {
+        DronesResult result = Compute(HandBuilt);
+        string[] Named(IReadOnlyList<int> drones) => [.. drones.Select(drone => result.Drones[drone].Id)];
+
+        PortRisksResult iron = Assert.Single(result.Ports, entry => entry.Port.Id == "iron");
+        PortRisksResult copper = Assert.Single(result.Ports, entry => entry.Port.Id == "copper");
+
+        Assert.Equal(["iron's drone"], Named(iron.BasedIndexes));
+        Assert.Equal(["copper's drone", "steel's drone", "zinc's drone", "nameless's drone"], Named(iron.FlyingInIndexes));
+        Assert.Equal(["copper's drone"], Named(iron.QueueingIndexes));
+        Assert.Equal((1, 0, 0), (copper.BasedIndexes.Count, copper.FlyingInIndexes.Count, copper.QueueingIndexes.Count));
+    }
+
+    [Fact]
+    public void A_port_says_whether_a_drone_can_refuel_there()
+    {
+        Assert.Equal(["copper", "steel", "zinc"], Compute(HandBuilt).Ports.Where(entry => entry.CanRefuel).Select(entry => entry.Port.Id));
+    }
+
+    [Fact]
     [Trait("Rule", "BR-A31")]
     public void A_drone_points_at_the_risks_it_shows_and_a_port_at_those_without_a_flight()
     {

@@ -267,6 +267,7 @@ const inError = (signals: string[], unused: boolean): RailDesignRisksResponse =>
       unused,
       trains: [],
       signals,
+      nearestStation: null,
     },
   ],
   kinds: [
@@ -564,6 +565,7 @@ describe('the rail design risks of an area', () => {
     unused,
     trains: [],
     signals: ['entry'],
+    nearestStation: null,
   });
   const junction = risk('junctionGuardedByBlockSignals', 40);
   const unusedDeadEnd = risk('deadEnd', 60, true);
@@ -760,6 +762,8 @@ describe('the train risks of an area', () => {
         to: { station: 'b', name: 'B' },
         tracks: route,
         blocks: [],
+        lengthMetres: 100,
+        problem: null,
       },
     ],
     unpredictableLegs: [],

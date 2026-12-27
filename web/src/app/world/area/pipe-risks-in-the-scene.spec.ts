@@ -13,6 +13,7 @@ import { pipeRisksInTheScene } from './pipe-risks-in-the-scene';
 const risk = (
   overrides: Partial<DesignRiskResponse> & Pick<DesignRiskResponse, 'kind' | 'piece'>,
 ): DesignRiskResponse => ({
+  pieceClassName: 'Build_PipelinePump_C',
   position: { x: 0, y: 0, z: 0 },
   machines: [],
   unconnected: false,

@@ -19,6 +19,7 @@ const roadEnd: VehiclePathDesignRiskResponse = {
   unused: false,
   station: null,
   way: 'onlyArrive',
+  nearestStation: null,
 };
 
 const report: VehiclePathDesignRisksResponse = {

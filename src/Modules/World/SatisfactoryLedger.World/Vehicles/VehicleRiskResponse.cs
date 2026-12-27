@@ -9,6 +9,7 @@ internal sealed record VehicleRiskResponse(
     string SitsAt,
     VehicleStopResponse? From,
     VehicleStopResponse? Stop,
+    IReadOnlyList<VehicleStopResponse> RouteStops,
     DesignRiskPosition? Position,
     IReadOnlyList<DesignRiskNumber> Numbers,
     bool? FluidStation,

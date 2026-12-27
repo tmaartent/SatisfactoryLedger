@@ -13,6 +13,8 @@ public sealed class VehiclePathLayout
 
     private readonly Dictionary<BuildableId, TruckStation> stationAt;
 
+    private readonly Dictionary<BuildableId, VehiclePathNetwork> networkOf;
+
     private readonly Dictionary<BuildableId, int> pathEndsAt;
 
     private readonly HashSet<BuildableId> inIntersections;
@@ -26,6 +28,10 @@ public sealed class VehiclePathLayout
         Vehicles = vehicles;
         stationAt = stations.GroupBy(station => station.DockingNode).ToDictionary(group => group.Key, group => group.First());
         Networks = NetworksOf(paths, stations);
+        networkOf = Networks
+            .SelectMany(network => network.Nodes.Concat(network.Stations.Select(station => station.Id)).Select(id => (Id: id, Network: network)))
+            .DistinctBy(entry => entry.Id)
+            .ToDictionary(entry => entry.Id, entry => entry.Network);
         overlaps = OverlapsBetween(paths);
         IntersectionGroups = IntersectionGroupsOf(overlaps);
         pathEndsAt = paths.SelectMany(path => new[] { path.Start, path.End }).CountBy(node => node).ToDictionary();
@@ -50,6 +56,8 @@ public sealed class VehiclePathLayout
     public IReadOnlyList<IntersectionGroup> IntersectionGroups { get; }
 
     public IReadOnlyDictionary<BuildableId, PointInMetres> NodePlaces { get; }
+
+    public VehiclePathNetwork? NetworkOf(BuildableId nodeOrStation) => networkOf.GetValueOrDefault(nodeOrStation);
 
     public bool IsUnused(VehiclePathNetwork network)
     {

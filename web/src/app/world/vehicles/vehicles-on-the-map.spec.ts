@@ -10,6 +10,7 @@ import { MapTruckStation } from '../../api/models/map-truck-station';
 import { MapVehicle } from '../../api/models/map-vehicle';
 import { MapVehiclePath } from '../../api/models/map-vehicle-path';
 import { TruckStationFinding } from '../../api/models/truck-station-finding';
+import { VehicleLegResponse } from '../../api/models/vehicle-leg-response';
 import { VehiclePathDesignRiskResponse } from '../../api/models/vehicle-path-design-risk-response';
 import { VehiclePathDesignRisksResponse } from '../../api/models/vehicle-path-design-risks-response';
 import { VehicleResponse } from '../../api/models/vehicle-response';
@@ -934,17 +935,23 @@ describe('vehiclesOnTheMap: the Vehicles tab', () => {
   });
 });
 
-const stop = (station: string | null) => ({ node: `node of ${station}`, station });
+const stop = (station: string | null) => ({ node: `node of ${station}`, station, name: station });
+
+const leg = (
+  from: string | null,
+  to: string | null,
+  driven: Pick<VehicleLegResponse, 'paths' | 'lengthMetres' | 'problem'>,
+): VehicleLegResponse => ({ from: stop(from), to: stop(to), ...driven });
 
 const aRun = vehicle('f1', {
   stops: [stop('Ore in'), stop('Water out')],
   legs: [
-    { paths: ['there'], lengthMetres: 50, problem: null },
-    { paths: ['back'], lengthMetres: 50.25, problem: null },
+    leg('Ore in', 'Water out', { paths: ['there'], lengthMetres: 50, problem: null }),
+    leg('Water out', 'Ore in', { paths: ['back'], lengthMetres: 50.25, problem: null }),
   ],
   routeLengthMetres: 100.25,
   roundTripSeconds: 41.72425,
-  refuelsAt: ['Ore in'],
+  refuelsAt: [stop('Ore in')],
 });
 
 const aBrokenRun = vehicle('v1', {
@@ -952,9 +959,9 @@ const aBrokenRun = vehicle('v1', {
   error: 'Unable to reach station',
   stops: [stop('Ore in'), stop('Water out'), stop(null)],
   legs: [
-    { paths: ['there'], lengthMetres: 50, problem: null },
-    { paths: [], lengthMetres: null, problem: 'tie' },
-    { paths: [], lengthMetres: null, problem: 'noWay' },
+    leg('Ore in', 'Water out', { paths: ['there'], lengthMetres: 50, problem: null }),
+    leg('Water out', null, { paths: [], lengthMetres: null, problem: 'tie' }),
+    leg(null, 'Ore in', { paths: [], lengthMetres: null, problem: 'noWay' }),
   ],
 });
 
@@ -1327,6 +1334,7 @@ const vehicleRisk = (marks: Partial<VehicleRiskResponse>): VehicleRiskResponse =
   sitsAt: 'a station',
   from: null,
   stop: null,
+  routeStops: [],
   position: null,
   numbers: [],
   fluidStation: null,
@@ -1365,8 +1373,8 @@ const cutOff = (name: string, risks: VehicleRiskResponse[]) =>
   vehicle(name, {
     stops: [stop('Ore in'), stop('Water out')],
     legs: [
-      { paths: ['there'], lengthMetres: 50, problem: null },
-      { paths: [], lengthMetres: null, problem: 'noWay' },
+      leg('Ore in', 'Water out', { paths: ['there'], lengthMetres: 50, problem: null }),
+      leg('Water out', 'Ore in', { paths: [], lengthMetres: null, problem: 'noWay' }),
     ],
     risks,
     riskCount: risks.length,
@@ -1495,10 +1503,12 @@ describe('vehiclesOnTheMap: the vehicle risks (BR-A30)', () => {
       kind: 'fuelStopCantKeepUp',
       vehicles: ['id of a', 'id of b'],
       stop: stop('Ore in'),
+      numbers: [
+        { name: 'needed', value: 52.25, unit: 'items/min' },
+        { name: 'the belts could bring', value: 45, unit: 'items/min' },
+      ],
       fuelStop: {
         fuel: 'Coal',
-        neededPerMinute: 52.25,
-        couldBringPerMinute: 45,
         shares: [
           { vehicle: 'id of a', perMinute: 30 },
           { vehicle: 'id of b', perMinute: 22.25 },
@@ -1506,9 +1516,12 @@ describe('vehiclesOnTheMap: the vehicle risks (BR-A30)', () => {
       },
     });
 
-    expect((await riskShownOn('a', ['a', 'b'], short)).about).toBe(
+    const shown = await riskShownOn('a', ['a', 'b'], short);
+
+    expect(shown.about).toBe(
       'Coal: needed 52.25/min, the belts could bring 45/min; shares: a 30/min, b 22.25/min',
     );
+    expect(shown.numbers).toEqual([]);
   });
 
   it('lists the kinds of vehicle risk, each with why it was not checked, or not in full', async () => {
@@ -1575,7 +1588,7 @@ describe('vehiclesOnTheMap: the vehicle risks (BR-A30)', () => {
     const drivesThere = (name: string) =>
       vehicle(name, {
         stops: [stop('Ore in')],
-        legs: [{ paths: ['short'], lengthMetres: 3, problem: null }],
+        legs: [leg('Ore in', 'Ore in', { paths: ['short'], lengthMetres: 3, problem: null })],
         risks: [shared],
         riskCount: 1,
       });
@@ -1764,6 +1777,7 @@ const designRisk = (
   unused: false,
   station: null,
   way: null,
+  nearestStation: null,
   ...marks,
 });
 

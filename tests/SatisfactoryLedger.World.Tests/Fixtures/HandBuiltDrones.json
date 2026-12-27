@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "holdsDrones": true,
   "drones": [
     {
@@ -141,6 +141,22 @@
           "z": 0
         }
       },
+      "pairedWith": {
+        "id": "iron",
+        "name": "Iron Hub",
+        "position": {
+          "x": 100,
+          "y": 200,
+          "z": 3
+        }
+      },
+      "flatDistanceMetres": 1000,
+      "canRefuel": true,
+      "basedIndexes": [
+        0
+      ],
+      "flyingInIndexes": [],
+      "queueingIndexes": [],
       "riskIndexes": []
     },
     {
@@ -153,6 +169,19 @@
           "z": 3
         }
       },
+      "canRefuel": false,
+      "basedIndexes": [
+        1
+      ],
+      "flyingInIndexes": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "queueingIndexes": [
+        0
+      ],
       "riskIndexes": [
         0,
         1
@@ -168,6 +197,20 @@
           "z": 0
         }
       },
+      "pairedWith": {
+        "id": "copper",
+        "name": "Copper Outpost",
+        "position": {
+          "x": -500,
+          "y": 12.35,
+          "z": 0
+        }
+      },
+      "flatDistanceMetres": 1000,
+      "canRefuel": false,
+      "basedIndexes": [],
+      "flyingInIndexes": [],
+      "queueingIndexes": [],
       "riskIndexes": [
         2
       ]
@@ -182,6 +225,22 @@
           "z": 0
         }
       },
+      "pairedWith": {
+        "id": "iron",
+        "name": "Iron Hub",
+        "position": {
+          "x": 100,
+          "y": 200,
+          "z": 3
+        }
+      },
+      "flatDistanceMetres": 1000,
+      "canRefuel": true,
+      "basedIndexes": [
+        2
+      ],
+      "flyingInIndexes": [],
+      "queueingIndexes": [],
       "riskIndexes": []
     },
     {
@@ -194,6 +253,22 @@
           "z": 0
         }
       },
+      "pairedWith": {
+        "id": "iron",
+        "name": "Iron Hub",
+        "position": {
+          "x": 100,
+          "y": 200,
+          "z": 3
+        }
+      },
+      "flatDistanceMetres": 1000,
+      "canRefuel": true,
+      "basedIndexes": [
+        3
+      ],
+      "flyingInIndexes": [],
+      "queueingIndexes": [],
       "riskIndexes": []
     },
     {
@@ -206,6 +281,22 @@
           "z": 0
         }
       },
+      "pairedWith": {
+        "id": "iron",
+        "name": "Iron Hub",
+        "position": {
+          "x": 100,
+          "y": 200,
+          "z": 3
+        }
+      },
+      "flatDistanceMetres": 1000,
+      "canRefuel": false,
+      "basedIndexes": [
+        4
+      ],
+      "flyingInIndexes": [],
+      "queueingIndexes": [],
       "riskIndexes": []
     }
   ],

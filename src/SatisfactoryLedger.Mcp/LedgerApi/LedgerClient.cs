@@ -28,6 +28,24 @@ internal sealed class LedgerClient(HttpClient http)
             "snapshot",
             cancellationToken);
 
+    public Task<WorkedOut<PipeRisksResponse>> GetPipeRisksAsync(string snapshotId, CancellationToken cancellationToken) =>
+        GetWorkedOutAsync<PipeRisksResponse>(snapshotId, "design-risks", cancellationToken);
+
+    public Task<WorkedOut<LayoutRisksResponse>> GetRailDesignRisksAsync(string snapshotId, CancellationToken cancellationToken) =>
+        GetWorkedOutAsync<LayoutRisksResponse>(snapshotId, "rail-design-risks", cancellationToken);
+
+    public Task<WorkedOut<RailsResponse>> GetRailsAsync(string snapshotId, CancellationToken cancellationToken) =>
+        GetWorkedOutAsync<RailsResponse>(snapshotId, "rails", cancellationToken);
+
+    public Task<WorkedOut<LayoutRisksResponse>> GetVehiclePathDesignRisksAsync(string snapshotId, CancellationToken cancellationToken) =>
+        GetWorkedOutAsync<LayoutRisksResponse>(snapshotId, "vehicle-path-design-risks", cancellationToken);
+
+    public Task<WorkedOut<VehiclesResponse>> GetVehiclesAsync(string snapshotId, CancellationToken cancellationToken) =>
+        GetWorkedOutAsync<VehiclesResponse>(snapshotId, "vehicles", cancellationToken);
+
+    public Task<WorkedOut<DronesResponse>> GetDronesAsync(string snapshotId, CancellationToken cancellationToken) =>
+        GetWorkedOutAsync<DronesResponse>(snapshotId, "drones", cancellationToken);
+
     public Task<IReadOnlyList<ItemResponse>> GetItemsAsync(CancellationToken cancellationToken) =>
         GetListAsync<ItemResponse>("/api/v1/catalog/items", cancellationToken);
 
@@ -46,6 +64,27 @@ internal sealed class LedgerClient(HttpClient http)
         using HttpResponseMessage response = await http.GetAsync(new Uri(path, UriKind.Relative), cancellationToken);
         response.EnsureSuccessStatusCode();
         return await response.Content.ReadFromJsonAsync<List<T>>(JsonSerializerOptions.Web, cancellationToken) ?? [];
+    }
+
+    private async Task<WorkedOut<T>> GetWorkedOutAsync<T>(string snapshotId, string result, CancellationToken cancellationToken)
+    {
+        Uri path = new($"/api/v1/world/snapshots/{Uri.EscapeDataString(snapshotId)}/{result}", UriKind.Relative);
+        using HttpResponseMessage response = await http.GetAsync(path, cancellationToken);
+        switch (response.StatusCode)
+        {
+            case HttpStatusCode.Accepted:
+                return new WorkedOut<T>.Pending();
+            case HttpStatusCode.NotFound:
+                throw new McpException("No such snapshot.");
+            case HttpStatusCode.InternalServerError:
+                ProblemResponse? problem = await response.Content.ReadFromJsonAsync<ProblemResponse>(JsonSerializerOptions.Web, cancellationToken);
+                return new WorkedOut<T>.Failed(problem?.Detail ?? "The ledger gave no reason.");
+            default:
+                response.EnsureSuccessStatusCode();
+                T answer = await response.Content.ReadFromJsonAsync<T>(JsonSerializerOptions.Web, cancellationToken)
+                    ?? throw new McpException("The ledger gave an empty answer.");
+                return new WorkedOut<T>.Ready(answer);
+        }
     }
 
     private async Task<T> GetAnalysedAsync<T>(string path, string what, CancellationToken cancellationToken)

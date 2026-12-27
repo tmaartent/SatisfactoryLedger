@@ -29,7 +29,6 @@ export function pipeRisksOnTheMap(
   const draw = () => {
     const risks = choice.drawn();
     const titles = new Map((choice.report()?.kinds ?? []).map((kind) => [kind.kind, kind.title]));
-    const riskNames = choice.names();
     if (!map) return;
 
     layer.clearLayers();
@@ -45,7 +44,7 @@ export function pipeRisksOnTheMap(
         }),
         title,
       })
-        .bindPopup(designRiskPopup(risk, title, riskNames), {
+        .bindPopup(designRiskPopup(risk, title, buildingName), {
           autoPanPaddingTopLeft: [AutoPanMargin, ClearOfTheAreaButton],
         })
         .addTo(layer);

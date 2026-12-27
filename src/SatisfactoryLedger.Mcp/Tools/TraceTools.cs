@@ -26,7 +26,7 @@ internal sealed class TraceTools(LedgerClient ledger, SnapshotChoice snapshots, 
     public Task<TraceAnswer> TraceUpstreamAsync(
         [Description("The building, by its in-game name, e.g. \"Constructor\".")] string building,
         [Description("Its recipe, by its in-game name, e.g. \"Iron Plate\"; leave it out for every recipe of the building.")] string? recipe = null,
-        [Description("The snapshot's id from list_snapshots; leave it out for the newest.")] string? snapshotId = null,
+        [Description(SnapshotChoice.IdHelp)] string? snapshotId = null,
         CancellationToken cancellationToken = default) =>
         TraceAsync("shortage", "starved", building, recipe, snapshotId, cancellationToken);
 
@@ -44,7 +44,7 @@ internal sealed class TraceTools(LedgerClient ledger, SnapshotChoice snapshots, 
     public Task<TraceAnswer> TraceDownstreamAsync(
         [Description("The building, by its in-game name, e.g. \"Smelter\".")] string building,
         [Description("Its recipe, by its in-game name, e.g. \"Iron Ingot\"; leave it out for every recipe of the building.")] string? recipe = null,
-        [Description("The snapshot's id from list_snapshots; leave it out for the newest.")] string? snapshotId = null,
+        [Description(SnapshotChoice.IdHelp)] string? snapshotId = null,
         CancellationToken cancellationToken = default) =>
         TraceAsync("blockage", "output blocked", building, recipe, snapshotId, cancellationToken);
 

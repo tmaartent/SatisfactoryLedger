@@ -21,6 +21,7 @@ const deadEnd: VehiclePathDesignRiskResponse = {
   station: null,
   unused: false,
   way: null,
+  nearestStation: null,
 };
 
 const farAway: VehiclePathDesignRiskResponse = {
@@ -39,6 +40,7 @@ const noFuel: VehicleRiskResponse = {
   kind: 'noFuelOnTheRoute',
   numbers: [],
   position: { x: 30, y: 40, z: 0 },
+  routeStops: [],
   sitsAt: 'depot',
   stop: null,
   vehicles: ['truck'],
@@ -147,8 +149,14 @@ describe('the vehicle risk choice, one for the map and the 3D view (BR-A29)', ()
   });
 
   describe('two risks of one vehicle alike but for where they come from', () => {
-    const fromWater = { ...noFuel, from: { node: 'node of Water in', station: 'Water in' } };
-    const fromCoal = { ...noFuel, from: { node: 'node of Coal in', station: 'Coal in' } };
+    const fromWater = {
+      ...noFuel,
+      from: { node: 'node of Water in', station: 'Water in', name: 'Water in' },
+    };
+    const fromCoal = {
+      ...noFuel,
+      from: { node: 'node of Coal in', station: 'Coal in', name: 'Coal in' },
+    };
     const twice = { ...truck, risks: [fromWater, fromCoal], riskCount: 2 };
 
     it.each([

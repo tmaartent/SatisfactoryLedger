@@ -94,6 +94,24 @@ public sealed class WorldVehiclesApiTests(LedgerApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_vehicles_stops_and_the_stops_of_its_risks_name_their_truck_station()
+    {
+        Snapshot snapshot = await ImportTruckTestWorldAsync();
+
+        JsonNode vehicles = await _client.GetWorkedOutAsync($"/api/v1/world/snapshots/{snapshot.Id}/vehicles");
+
+        JsonNode f1 = Assert.Single(vehicles["vehicles"]!.AsArray(), vehicle => vehicle!["name"]!.GetValue<string>() == "f1")!;
+        Assert.Equal(["f1 coal fuel limited", "far off station"], f1["stops"]!.AsArray().Select(stop => stop!["name"]!.GetValue<string>()));
+        Assert.Equal(
+            [("f1 coal fuel limited", "far off station"), ("far off station", "f1 coal fuel limited")],
+            f1["legs"]!.AsArray().Select(leg => (leg!["from"]!["name"]!.GetValue<string>(), leg["to"]!["name"]!.GetValue<string>())));
+        JsonNode unreachable = Assert.Single(
+            vehicles["vehicles"]!.AsArray().SelectMany(vehicle => vehicle!["risks"]!.AsArray()),
+            risk => risk!["kind"]!.GetValue<string>() == "stationUnreachable" && risk["stop"]!["name"]!.GetValue<string>() == "E2 Wrong In")!;
+        Assert.Equal("E2 Wrong Out", unreachable["from"]!["name"]!.GetValue<string>());
+    }
+
+    [Fact]
     public async Task A_fuel_stop_whose_belts_bring_too_little_shows_its_need_and_each_vehicles_share()
     {
         Snapshot snapshot = await ImportTruckTestWorldAsync();
@@ -116,9 +134,8 @@ public sealed class WorldVehiclesApiTests(LedgerApiFactory api) : IAsyncLifetime
             risk => risk!["kind"]!.GetValue<string>() == "fuelStopCantKeepUp")!;
         Assert.Equal(station, risk["sitsAt"]!.GetValue<string>());
         JsonNode stop = risk["fuelStop"]!;
-        Assert.Equal(
-            ("Desc_PackagedIonizedFuel_C", 0.1259, 0.05),
-            (stop["fuel"]!.GetValue<string>(), stop["neededPerMinute"]!.GetValue<double>(), stop["couldBringPerMinute"]!.GetValue<double>()));
+        Assert.Equal("Desc_PackagedIonizedFuel_C", stop["fuel"]!.GetValue<string>());
+        Assert.Equal([0.1259, 0.05], risk["numbers"]!.AsArray().Select(number => number!["value"]!.GetValue<double>()));
         Assert.Equal(risk["vehicles"]!.AsArray().Select(vehicle => vehicle!.GetValue<string>()), stop["shares"]!.AsArray().Select(share => share!["vehicle"]!.GetValue<string>()));
     }
 
@@ -153,6 +170,22 @@ public sealed class WorldVehiclesApiTests(LedgerApiFactory api) : IAsyncLifetime
         Assert.Equal(["stationOffThePaths", "deadEnd"], report["kinds"]!.AsArray().Select(kind => kind!["kind"]!.GetValue<string>()));
         Assert.Contains(report["risks"]!.AsArray(), risk => risk!["station"]?.GetValue<string>() == "E1 BUILT BEFORE");
         Assert.Contains(report["risks"]!.AsArray(), risk => risk!["way"]?.GetValue<string>() == "onlyArrive");
+    }
+
+    [Fact]
+    public async Task A_vehicle_path_design_risk_names_its_nearest_station_and_how_far_it_is()
+    {
+        Snapshot snapshot = await ImportTruckTestWorldAsync();
+
+        HttpResponseMessage response = await _client.WaitUntilWorkedOutAsync($"/api/v1/world/snapshots/{snapshot.Id}/vehicle-path-design-risks");
+
+        JsonNode report = (await response.Content.ReadFromJsonAsync<JsonNode>(TestContext.Current.CancellationToken))!;
+        Assert.Contains(
+            ("E2 Wrong Out", 15.3),
+            report["risks"]!.AsArray()
+                .Select(risk => risk!["nearestStation"])
+                .OfType<JsonNode>()
+                .Select(nearest => (nearest["name"]!.GetValue<string>(), nearest["metres"]!.GetValue<double>())));
     }
 
     [Fact]

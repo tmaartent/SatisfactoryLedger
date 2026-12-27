@@ -311,6 +311,8 @@ describe('the vehicle path key of the legend', () => {
   });
 });
 
+const nodeStop = (index: number) => ({ node: `node ${index}`, station: null, name: null });
+
 const vehicle = (name: string, legs: string[][], marks: Partial<VehicleResponse> = {}) =>
   ({
     id: `id of ${name}`,
@@ -318,8 +320,10 @@ const vehicle = (name: string, legs: string[][], marks: Partial<VehicleResponse>
     name,
     error: null,
     fuel: 'Desc_Coal_C',
-    stops: legs.map((_, index) => ({ node: `node ${index}`, station: null })),
-    legs: legs.map((paths) => ({
+    stops: legs.map((_, index) => nodeStop(index)),
+    legs: legs.map((paths, index) => ({
+      from: nodeStop(index),
+      to: nodeStop((index + 1) % legs.length),
       paths,
       lengthMetres: paths.length > 0 ? 1 : null,
       problem: paths.length > 0 ? null : 'noWay',
@@ -754,6 +758,7 @@ const designRisk = (
   unused: false,
   station: null,
   way: null,
+  nearestStation: null,
   ...marks,
 });
 
@@ -941,7 +946,8 @@ const vehicleRisk = (marks: Partial<VehicleRiskResponse>): VehicleRiskResponse =
   vehicles: [],
   sitsAt: 'a crossing',
   from: null,
-  stop: { node: 'crossing', station: null },
+  stop: { node: 'crossing', station: null, name: null },
+  routeStops: [],
   position: { x: 25, y: 0, z: 10 },
   numbers: [],
   fluidStation: null,
@@ -1105,7 +1111,7 @@ describe("the vehicle risks in an area's 3D view", () => {
       kind: 'fuelStopCantKeepUp',
       vehicles: ['id of first', 'id of second'],
       sitsAt: 'Ore in',
-      fuelStop: { fuel: 'Coal', neededPerMinute: 52, couldBringPerMinute: 45, shares: [] },
+      fuelStop: { fuel: 'Coal', shares: [] },
     });
     const refuelling = { risks: [tooLittle], riskCount: 1 };
     const fleet = {

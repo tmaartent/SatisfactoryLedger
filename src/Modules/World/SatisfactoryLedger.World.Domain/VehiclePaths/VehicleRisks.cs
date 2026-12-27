@@ -43,10 +43,9 @@ public static class VehicleRisks
 
     private static IEnumerable<VehicleRisk> UnreachableStations(VehiclePathLayout layout, Vehicle[] vehicles) =>
         vehicles
-            .SelectMany(vehicle => layout.RouteOf(vehicle).Legs
-                .Select((leg, index) => (leg.Problem, From: vehicle.Stops[index], To: vehicle.Stops[(index + 1) % vehicle.Stops.Count], Vehicle: vehicle.Id)))
-            .Where(leg => leg.Problem == VehicleLegProblem.NoWay)
-            .GroupBy(leg => (leg.From, leg.To), leg => leg.Vehicle)
+            .SelectMany(vehicle => layout.RouteOf(vehicle).Legs.Select(leg => (Leg: leg, Vehicle: vehicle.Id)))
+            .Where(driven => driven.Leg.Problem == VehicleLegProblem.NoWay)
+            .GroupBy(driven => (driven.Leg.From, driven.Leg.To), driven => driven.Vehicle)
             .Select(leg => new VehicleRisk(VehicleRiskKind.StationUnreachable, [.. leg.Distinct()], SiteOf(layout, leg.Key.To), leg.Key.To, PlaceOf(layout, leg.Key.To), [])
             {
                 From = leg.Key.From,
@@ -61,7 +60,10 @@ public static class VehicleRisks
                 SiteOf(layout, vehicle.Stops[0]),
                 vehicle.Stops[0],
                 PlaceOf(layout, vehicle.Stops[0]),
-                [DesignRiskNumber.Counted(vehicle.Stops.Count, "stop", "stops")]));
+                [DesignRiskNumber.Counted(vehicle.Stops.Count, "stop", "stops")])
+            {
+                RouteStops = vehicle.Stops,
+            });
 
     private static bool? CanRefuelOnTheRoute(VehiclePathLayout layout, Vehicle vehicle)
     {
@@ -107,7 +109,6 @@ public static class VehicleRisks
     private static IEnumerable<VehicleRisk> StationsOnThroughPaths(VehiclePathLayout layout, Vehicle[] vehicles)
     {
         ILookup<BuildableId, BuildableId> dockingAt = VehiclesAt(vehicles, vehicle => layout.RouteOf(vehicle).Legs
-            .Select((leg, index) => (leg.Problem, To: vehicle.Stops[(index + 1) % vehicle.Stops.Count]))
             .Where(leg => leg.Problem is null)
             .Select(leg => leg.To));
         ILookup<BuildableId, BuildableId> passing = VehiclesAt(vehicles, vehicle => layout.RouteOf(vehicle).Legs

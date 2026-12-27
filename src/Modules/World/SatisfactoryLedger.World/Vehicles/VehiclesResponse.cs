@@ -31,10 +31,10 @@ internal sealed record VehiclesResponse(
         vehicle.Error,
         vehicle.Fuel,
         [.. vehicle.Stops.Select(StopOf)],
-        [.. vehicle.Legs.Select(leg => new VehicleLegResponse(leg.Paths, leg.LengthMetres, leg.Problem))],
+        [.. vehicle.Legs.Select(leg => new VehicleLegResponse(StopOf(leg.From), StopOf(leg.To), leg.Paths, leg.LengthMetres, leg.Problem))],
         vehicle.RouteLengthMetres,
         vehicle.RoundTripSeconds is { } seconds ? (double)seconds : null,
-        vehicle.RefuelsAt,
+        [.. vehicle.RefuelsAt.Select(StopOf)],
         [.. vehicle.RiskIndexes.Select(index => RiskOf(risks[index]))],
         vehicle.RiskIndexes.Count);
 
@@ -44,6 +44,7 @@ internal sealed record VehiclesResponse(
         risk.SitsAt,
         risk.From is null ? null : StopOf(risk.From),
         risk.Stop is null ? null : StopOf(risk.Stop),
+        [.. risk.RouteStops.Select(StopOf)],
         DesignRiskPosition.From(risk.Position),
         [.. risk.Numbers.Select(DesignRiskNumber.From)],
         risk.FluidStation,
@@ -52,13 +53,11 @@ internal sealed record VehiclesResponse(
         risk.HeldUp,
         risk.FuelStop is null ? null : FuelStopOf(risk.FuelStop));
 
-    private static FuelStopResponse FuelStopOf(FuelStopResult stop) => new(
-        stop.Need.Fuel,
-        PerMinute(stop.Need.PerMinute),
-        Math.Round(stop.CouldBringPerMinute, RateDecimals),
-        [.. stop.Need.Shares.Select(share => new FuelShareResponse(share.Vehicle, PerMinute(share.PerMinute)))]);
+    private static FuelStopResponse FuelStopOf(FuelNeedResult need) => new(
+        need.Fuel,
+        [.. need.Shares.Select(share => new FuelShareResponse(share.Vehicle, PerMinute(share.PerMinute)))]);
 
     private static double PerMinute(string exact) => Math.Round(Rate.FromExactString(exact).ToDouble(), RateDecimals);
 
-    private static VehicleStopResponse StopOf(VehicleStopResult stop) => new(stop.Node, stop.Station);
+    private static VehicleStopResponse StopOf(VehicleStopResult stop) => new(stop.Node, stop.Station, stop.Name);
 }

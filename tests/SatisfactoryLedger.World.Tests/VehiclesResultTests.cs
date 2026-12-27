@@ -28,6 +28,18 @@ public class VehiclesResultTests
     }
 
     [Fact]
+    public void A_stop_whose_truck_station_is_gone_has_no_name()
+    {
+        string gone = Named("f1").Stops[1].Station!;
+        VehiclePathLayoutDocument paths = TruckTestWorld.Document.VehiclePaths!;
+        var document = TruckTestWorld.Document with { VehiclePaths = paths with { Stations = [.. paths.Stations.Where(station => station.Id != gone)] } };
+
+        VehicleResult f1 = Assert.Single(VehiclePathsResult.Compute(VehiclePathsDocument.From(document)).Vehicles, vehicle => vehicle.Name == "f1");
+
+        Assert.Equal(["f1 coal fuel limited", null], f1.Stops.Select(stop => stop.Name));
+    }
+
+    [Fact]
     public void A_vehicle_keeps_its_route_leg_by_leg_and_its_length()
     {
         VehicleResult r1 = Named("R1");
@@ -45,7 +57,9 @@ public class VehiclesResultTests
     [Fact]
     public void A_vehicle_refuels_at_the_stations_whose_records_say_it_refuelled_there()
     {
-        Assert.Equal(["f1 coal fuel limited"], Named("f1").RefuelsAt.Select(StationName));
+        VehicleResult f1 = Named("f1");
+
+        Assert.Equal(("f1 coal fuel limited", f1.Stops[0]), (Assert.Single(f1.RefuelsAt).Name, f1.RefuelsAt[0]));
     }
 
     [Fact]
@@ -61,6 +75,7 @@ public class VehiclesResultTests
         VehicleLegResult back = e2.Legs[1];
 
         Assert.Equal((VehicleLegProblem.NoWay, null, 0), (back.Problem, back.LengthMetres, back.Paths.Count));
+        Assert.Equal((e2.Stops[1], e2.Stops[0]), (back.From, back.To));
         Assert.Null(e2.RouteLengthMetres);
     }
 
@@ -73,6 +88,7 @@ public class VehiclesResultTests
         Assert.Equal(2, wrong.RiskIndexes.Count);
         Assert.Equal([VehicleRiskKind.NotEnoughStations, VehicleRiskKind.NoFuelOnTheRoute], risks.Select(risk => risk.Kind));
         Assert.All(risks, risk => Assert.Equal(wrong.Id, Assert.Single(risk.Vehicles)));
+        Assert.Equal(wrong.Stops, risks[1].RouteStops);
     }
 
     [Fact]

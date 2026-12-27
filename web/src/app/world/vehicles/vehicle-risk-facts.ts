@@ -48,23 +48,25 @@ function fuelAndStops({ fuel, stops }: VehicleResponse, stopName: StopName, item
 }
 
 function needAndSupply(
-  { fuel, neededPerMinute, couldBringPerMinute, shares }: FuelStopResponse,
+  { fuel, shares }: FuelStopResponse,
+  numbers: VehicleRiskResponse['numbers'],
   itemName: ItemName,
   namesOf: NamesOf,
 ) {
   const shared = shares.map(
     (share) => `${namesOf([share.vehicle]).join()} ${perMinute(share.perMinute)}`,
   );
-  return `${itemName(fuel)}: needed ${perMinute(neededPerMinute)}, the belts could bring ${perMinute(couldBringPerMinute)}; shares: ${shared.join(', ')}`;
+  const rates = numbers.map(({ name, value }) => `${name} ${perMinute(value)}`);
+  return `${itemName(fuel)}: ${rates.join(', ')}; shares: ${shared.join(', ')}`;
 }
 
 function aboutText(
-  { from, stop, fluidStation, waits, docking, heldUp, fuelStop }: VehicleRiskResponse,
+  { from, stop, fluidStation, waits, docking, heldUp, fuelStop, numbers }: VehicleRiskResponse,
   stopName: StopName,
   itemName: ItemName,
   namesOf: NamesOf,
 ) {
-  if (fuelStop) return needAndSupply(fuelStop, itemName, namesOf);
+  if (fuelStop) return needAndSupply(fuelStop, numbers, itemName, namesOf);
   if (waits.length > 0) return waitingInTurn(waits, stopName, namesOf);
   if (heldUp.length > 0)
     return `docking there: ${namesOf(docking).join(', ')}; held up: ${namesOf(heldUp).join(', ')}`;
@@ -103,7 +105,7 @@ export function vehicleRiskFacts(
       ? fuelAndStops(withoutFuel, stopName, itemName)
       : aboutText(risk, stopName, itemName, namesOf),
     place: placeText(risk, stopName),
-    numbers: risk.numbers.map(numberText),
+    numbers: risk.fuelStop ? [] : risk.numbers.map(numberText),
     vehicles,
     concerned: { label: 'Vehicles it concerns', those: vehicles },
     sharedBy: vehicles.length > 1 ? vehicles.map(({ name }) => name).join(', ') : null,

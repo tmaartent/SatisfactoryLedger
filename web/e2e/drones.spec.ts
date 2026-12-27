@@ -94,8 +94,26 @@ const aFleet = {
     },
   ],
   ports: [
-    { port: steelYard, riskIndexes: [] },
-    { port: nameless, riskIndexes: [1] },
+    {
+      port: steelYard,
+      pairedWith: ironHub,
+      flatDistanceMetres: 197.23,
+      canRefuel: true,
+      basedIndexes: [2],
+      flyingInIndexes: [1],
+      queueingIndexes: [],
+      riskIndexes: [],
+    },
+    {
+      port: nameless,
+      pairedWith: null,
+      flatDistanceMetres: null,
+      canRefuel: false,
+      basedIndexes: [6],
+      flyingInIndexes: [3],
+      queueingIndexes: [],
+      riskIndexes: [1],
+    },
   ],
   risks: [
     { kind: 'portWithoutPower', port: steelYard, numbers: [] },

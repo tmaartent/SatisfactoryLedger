@@ -94,4 +94,30 @@ public class SnapshotToolsTests
         Assert.Equal("Iron Ore", supply.GetProperty("item").GetString());
         Assert.Equal(60, supply.GetProperty("unusedPerMinute").GetDouble());
     }
+
+    [Fact]
+    public async Task Points_at_the_design_risks_with_their_total_and_none_of_them()
+    {
+        await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.Api());
+
+        JsonElement designRisks = (await server.CallAsync("get_findings_summary")).GetProperty("designRisks");
+
+        Assert.Equal(19, designRisks.GetProperty("total").GetInt32());
+        Assert.Contains("get_design_risks_summary", designRisks.GetProperty("more").GetString(), StringComparison.Ordinal);
+        Assert.False(designRisks.TryGetProperty("risks", out _));
+    }
+
+    [Fact]
+    public async Task Says_apart_which_design_risks_are_not_counted_yet_and_which_failed()
+    {
+        await using var pending = await LedgerMcpTestServer.StartAsync(IronWorld.WithTrainRisksPending());
+        await using var failed = await LedgerMcpTestServer.StartAsync(IronWorld.WithTrainRisksFailed());
+
+        string? whilePending = (await pending.CallAsync("get_findings_summary")).GetProperty("designRisks").GetProperty("more").GetString();
+        string? whenFailed = (await failed.CallAsync("get_findings_summary")).GetProperty("designRisks").GetProperty("more").GetString();
+
+        Assert.EndsWith(" Not counted yet: the train risks.", whilePending, StringComparison.Ordinal);
+        Assert.EndsWith(" Failed, so not counted: the train risks.", whenFailed, StringComparison.Ordinal);
+        Assert.DoesNotContain("Not counted yet", whenFailed, StringComparison.Ordinal);
+    }
 }

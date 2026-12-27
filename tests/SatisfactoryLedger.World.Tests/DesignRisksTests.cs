@@ -39,6 +39,13 @@ public class DesignRisksTests
     }
 
     [Fact]
+    public void A_design_risk_says_which_building_its_piece_is()
+    {
+        Assert.All(Report.Risks, risk => Assert.Equal(
+            PipeTestWorld.Document.Buildables.Single(buildable => buildable.Id == risk.Piece).ClassName, risk.PieceClassName));
+    }
+
+    [Fact]
     public void A_design_risk_on_a_network_with_a_machine_on_it_is_connected()
     {
         Assert.False(PumpOf("6 Wrong").Unconnected);

@@ -46,6 +46,12 @@ internal sealed class LedgerMcpTestServer : IAsyncDisposable
         return JsonDocument.Parse(text).RootElement.Clone();
     }
 
+    public async Task<JsonElement> SummaryOfFamilyAsync(string family)
+    {
+        JsonElement summary = await CallAsync("get_design_risks_summary");
+        return Assert.Single(summary.GetProperty("families").EnumerateArray(), candidate => candidate.GetProperty("family").GetString() == family);
+    }
+
     public async Task<string> CallFailingAsync(string tool, Dictionary<string, object?>? arguments = null)
     {
         CallToolResult result = await Client.CallToolAsync(tool, arguments, cancellationToken: TestContext.Current.CancellationToken);

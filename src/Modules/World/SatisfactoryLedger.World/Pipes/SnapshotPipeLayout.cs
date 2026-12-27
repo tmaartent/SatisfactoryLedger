@@ -227,6 +227,7 @@ internal static class SnapshotPipeLayout
 
     private static PipePartDocument PartOf(BuildableDocument piece) => new(
         piece.Id,
+        piece.ClassName,
         piece.Kind switch
         {
             LogisticsKind.PipeJunction => PipePartKind.Junction,

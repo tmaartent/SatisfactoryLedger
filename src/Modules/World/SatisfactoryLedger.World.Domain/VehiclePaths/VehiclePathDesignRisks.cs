@@ -1,3 +1,4 @@
+using SatisfactoryLedger.World.Domain.Rails;
 using SatisfactoryLedger.World.Domain.Risks;
 
 namespace SatisfactoryLedger.World.Domain.VehiclePaths;
@@ -10,8 +11,15 @@ public static class VehiclePathDesignRisks
     public static RiskReport<VehiclePathDesignRiskKind, VehiclePathDesignRisk> Find(VehiclePathLayout layout)
     {
         ArgumentNullException.ThrowIfNull(layout);
-        return VehiclePathDesignRiskKinds.Ranking.Checked([.. StationsOffThePaths(layout), .. DeadEnds(layout)], ByWhatItSitsAt);
+        return VehiclePathDesignRiskKinds.Ranking.Checked(
+            [.. StationsOffThePaths(layout).Concat(DeadEnds(layout)).Select(risk => risk with { NearestStation = NearestStation.To(risk.Place, StationsBeside(risk, layout)) })],
+            ByWhatItSitsAt);
     }
+
+    private static IEnumerable<(string Name, PointInMetres At)> StationsBeside(VehiclePathDesignRisk risk, VehiclePathLayout layout) =>
+        layout.NetworkOf(risk.SitsAt) is { } network
+            ? network.Stations.Where(station => station.Id != risk.SitsAt).Select(station => (station.Name, station.Place))
+            : [];
 
     private static IEnumerable<VehiclePathDesignRisk> StationsOffThePaths(VehiclePathLayout layout) =>
         layout.Networks

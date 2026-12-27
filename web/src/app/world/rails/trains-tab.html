@@ -47,12 +47,11 @@
                 }
               </ol>
             }
-            @if (train.unpredictableLegs.length > 0) {
+            @if (notPredicted().length > 0) {
               <ul class="unpredictable">
-                @for (leg of train.unpredictableLegs; track $index) {
+                @for (leg of notPredicted(); track $index) {
                   <li>
-                    {{ stopName(leg.from) }} → {{ stopName(leg.to) }} not predicted:
-                    {{ whyNotPredicted[leg.why] }}
+                    {{ stopName(leg.from) }} → {{ stopName(leg.to) }} not predicted: {{ leg.why }}
                   </li>
                 }
               </ul>

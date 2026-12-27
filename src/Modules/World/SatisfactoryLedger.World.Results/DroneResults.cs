@@ -20,11 +20,24 @@ public static class DroneResults
                 : DroneRiskKinds.Ranking.NotChecked<DroneRisk>(DroneRiskKinds.NotCheckedWithoutDrones);
             ILookup<BuildableId, int> onDrones = RiskReports.IndexesBy(report.Risks, risk => risk.Drones);
             ILookup<BuildableId, int> underPorts = RiskReports.IndexesBy(report.Risks, IReadOnlyList<BuildableId> (risk) => risk.UnderThePort ? [risk.Port] : []);
+            ILookup<BuildableId, int> basedAt = RiskReports.IndexesBy(layout.Drones, IReadOnlyList<BuildableId> (drone) => [drone.Home]);
+            ILookup<BuildableId, int> flyingInto = RiskReports.IndexesBy(layout.Drones, IReadOnlyList<BuildableId> (drone) => layout.FlightOf(drone) is { } flight ? [flight.Paired] : []);
+            ILookup<BuildableId, int> queueingAt = RiskReports.IndexesBy(layout.Drones, IReadOnlyList<BuildableId> (drone) => drone.Queueing is { } queueing ? [queueing.Port] : []);
             return new Wire.DronesResult(
                 Wire.DronesResult.CurrentVersion,
                 holdsDrones,
                 [.. layout.Drones.Select(drone => ResultOf(layout, drone, [.. onDrones[drone.Id]]))],
-                [.. layout.Ports.Select(port => new Wire.PortRisksResult(ResultOf(port), [.. underPorts[port.Id]]))],
+                [
+                    .. layout.Ports.Select(port => new Wire.PortRisksResult(
+                        ResultOf(port),
+                        port.Route is { } route ? PortOf(layout, route.Paired) : null,
+                        port.Route?.DistanceMetres,
+                        port.CanRefuel,
+                        [.. basedAt[port.Id]],
+                        [.. flyingInto[port.Id]],
+                        [.. queueingAt[port.Id]],
+                        [.. underPorts[port.Id]])),
+                ],
                 RiskReports.DocumentOf<DroneRiskKind, DroneRiskOrder, DroneRisk, Wire.DroneRiskKind, Wire.DroneRiskOrder, Wire.DroneRiskResult>(
                     report, DroneRiskKinds.Of, risk => new Wire.DroneRiskResult(risk.Kind.As<Wire.DroneRiskKind>(), PortOf(layout, risk.Port), [.. risk.Numbers.Select(RiskReports.NumberOf)])));
         }

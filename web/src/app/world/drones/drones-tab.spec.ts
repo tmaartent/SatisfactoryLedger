@@ -82,7 +82,28 @@ const flying = (
   home: DronePortResponse,
   pairedWith: DronePortResponse | null,
   riskIndexes: number[] = [],
-): DroneResponse => ({ id, home, pairedWith, queueing: null, riskIndexes });
+): DroneResponse => ({
+  id,
+  home,
+  pairedWith,
+  queueing: null,
+  riskIndexes,
+});
+
+const unpairedPort = (
+  port: DronePortResponse,
+  riskIndexes: number[],
+  basedIndexes: number[] = [],
+): DronesResponse['ports'][number] => ({
+  port,
+  pairedWith: null,
+  flatDistanceMetres: null,
+  canRefuel: true,
+  basedIndexes,
+  flyingInIndexes: [],
+  queueingIndexes: [],
+  riskIndexes,
+});
 
 const answered = (
   drones: DroneResponse[],
@@ -165,7 +186,7 @@ describe('DronesTab', () => {
       answered(
         [{ ...flying('i', ironHub, null), queueing: { port: copper, seconds: 12.2 } }],
         [{ kind: 'droneWithoutPairing', port: ironHub, numbers: [] }],
-        [{ port: ironHub, riskIndexes: [0] }],
+        [unpairedPort(ironHub, [0], [0])],
       ),
     );
 
@@ -232,10 +253,7 @@ describe('DronesTab', () => {
           flying('n', nameless, ironHub, [1]),
         ],
         [powerAt(copper), powerAt(ironHub), unpaired(aluminium)],
-        [
-          { port: aluminium, riskIndexes: [2] },
-          { port: ironHub, riskIndexes: [] },
-        ],
+        [unpairedPort(aluminium, [2], [0]), unpairedPort(ironHub, [], [2])],
       );
 
       expect(rowsOf(listing)).toEqual([
@@ -253,7 +271,7 @@ describe('DronesTab', () => {
         answered(
           [flying('c', copper, ironHub, [0]), flying('i', ironHub, copper, [])],
           [powerAt(ironHub), powerAt(nameless), unpaired(nameless)],
-          [{ port: nameless, riskIndexes: [1, 2] }],
+          [unpairedPort(nameless, [1, 2])],
         ),
       );
 
@@ -278,7 +296,7 @@ describe('DronesTab', () => {
         answered(
           [flying('c', copper, ironHub, [0]), flying('i', ironHub, copper)],
           [powerAt(copper), unpaired(nameless)],
-          [{ port: nameless, riskIndexes: [1] }],
+          [unpairedPort(nameless, [1])],
         ),
       );
 

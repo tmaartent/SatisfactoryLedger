@@ -75,6 +75,8 @@ const coalExpress: TrainResponse = {
       to: stop('Copper Hill'),
       tracks: tracks.map((track) => track.id),
       blocks: tracks.map((track) => track.block),
+      lengthMetres: 100,
+      problem: null,
     },
   ],
 };
@@ -366,6 +368,20 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
       'Steel Works → Coal Mine not predicted: no way there',
       'Coal Mine → a stop no longer built not predicted: its train station is gone',
     ]);
+  });
+
+  it('leaves the legs of a train that cannot drive itself to its train risk', async () => {
+    const { pick, host, fixture, element } = await render();
+    host.trains.set([
+      train('pushed', 'Pushed', [locomotive('l7', true), wagon('w4')], ['Coal Mine'], false, [
+        { from: stop('Coal Mine'), to: stop('Steel Works'), why: 'invalidLocomotivePlacement' },
+      ]),
+    ]);
+    await fixture.whenStable();
+
+    await pick('Pushed');
+
+    expect(element.querySelector('.unpredictable')).toBeNull();
   });
 
   it('names no leg when every leg is predicted', async () => {

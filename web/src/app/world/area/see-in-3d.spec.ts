@@ -17,6 +17,7 @@ const junction: RailDesignRiskResponse = {
   unused: false,
   trains: [],
   signals: [],
+  nearestStation: null,
 };
 
 const doesNotFit: TrainRiskResponse = {
@@ -38,6 +39,7 @@ const pumpWithoutPower: DesignRiskResponse = {
   machines: [],
   numbers: [],
   piece: 'Build_PipelinePump_C_1',
+  pieceClassName: 'Build_PipelinePump_C',
   placement: null,
   position: { x: -2974.5, y: -675.2, z: -14.3 },
   unconnected: false,
@@ -52,6 +54,7 @@ const roadEnd: VehiclePathDesignRiskResponse = {
   unused: true,
   station: null,
   way: 'onlyArrive',
+  nearestStation: null,
 };
 
 const unreachable: VehicleRiskResponse = {
@@ -60,6 +63,7 @@ const unreachable: VehicleRiskResponse = {
   sitsAt: 'Ore in',
   from: null,
   stop: null,
+  routeStops: [],
   position: { x: 2258, y: -1920, z: 70 },
   numbers: [],
   fluidStation: null,

@@ -1,9 +1,9 @@
 {
-  "snapshot": "01a2a49e-c88e-73ec-834c-b5a6214070df",
-  "pipes": "01a2a49e-cbf5-7cbf-af82-7d121ac4ea66",
-  "rails": "01a2a49e-c4fe-7033-9469-3ea1c4da2d4c",
-  "trucks": "01a2a49e-cf2a-755f-9834-505d91bddbd3",
-  "factory": "01a2a49f-249d-7592-86e4-f0ad998c3621",
+  "snapshot": "01a2b4cf-57c5-7729-a6bd-0d6718904e76",
+  "pipes": "01a2b4cf-5b08-7897-b4e8-e500ba89fb5e",
+  "rails": "01a2b4cf-5458-7c53-8e31-2032062cfe50",
+  "trucks": "01a2b4cf-5e18-733a-bbfd-ae8106a8730b",
+  "factory": "01a2b4cf-b781-7e8f-a869-40ed684ee57b",
   "answers": {
     "GET /api/v1/catalog/buildables": {
       "status": 200,
@@ -15512,11 +15512,11 @@
       "status": 200,
       "body": [
         {
-          "id": "01a2a49e-cf2a-755f-9834-505d91bddbd3",
+          "id": "01a2b4cf-5e18-733a-bbfd-ae8106a8730b",
           "sessionName": "Truck Test World",
           "gameBuild": 588266,
           "savedAt": "2026-12-21T19:24:04.69+00:00",
-          "importedAt": "2026-12-23T20:36:40.874658+00:00",
+          "importedAt": "2026-12-27T00:03:38.648019+00:00",
           "counts": {
             "machines": 0,
             "providers": 4,
@@ -15527,11 +15527,11 @@
           "analysis": "ready"
         },
         {
-          "id": "01a2a49e-cbf5-7cbf-af82-7d121ac4ea66",
+          "id": "01a2b4cf-5b08-7897-b4e8-e500ba89fb5e",
           "sessionName": "Pipe Test World",
           "gameBuild": 523335,
           "savedAt": "2026-12-08T15:38:18.423+00:00",
-          "importedAt": "2026-12-23T20:36:40.053589+00:00",
+          "importedAt": "2026-12-27T00:03:37.864399+00:00",
           "counts": {
             "machines": 71,
             "providers": 65,
@@ -15542,11 +15542,11 @@
           "analysis": "ready"
         },
         {
-          "id": "01a2a49e-c88e-73ec-834c-b5a6214070df",
+          "id": "01a2b4cf-57c5-7729-a6bd-0d6718904e76",
           "sessionName": "Development",
           "gameBuild": 517554,
           "savedAt": "2026-11-06T08:07:28.721+00:00",
-          "importedAt": "2026-12-23T20:36:39.182411+00:00",
+          "importedAt": "2026-12-27T00:03:37.029774+00:00",
           "counts": {
             "machines": 5,
             "providers": 7,
@@ -15557,11 +15557,11 @@
           "analysis": "ready"
         },
         {
-          "id": "01a2a49e-c4fe-7033-9469-3ea1c4da2d4c",
+          "id": "01a2b4cf-5458-7c53-8e31-2032062cfe50",
           "sessionName": "Train Test World",
           "gameBuild": 588266,
           "savedAt": "2026-12-16T11:34:27.845+00:00",
-          "importedAt": "2026-12-23T20:36:38.27029+00:00",
+          "importedAt": "2026-12-27T00:03:36.15292+00:00",
           "counts": {
             "machines": 0,
             "providers": 0,
@@ -15573,14 +15573,14 @@
         }
       ]
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c4fe-7033-9469-3ea1c4da2d4c": {
+    "GET /api/v1/world/snapshots/01a2b4cf-5458-7c53-8e31-2032062cfe50": {
       "status": 200,
       "body": {
-        "id": "01a2a49e-c4fe-7033-9469-3ea1c4da2d4c",
+        "id": "01a2b4cf-5458-7c53-8e31-2032062cfe50",
         "sessionName": "Train Test World",
         "gameBuild": 588266,
         "savedAt": "2026-12-16T11:34:27.845+00:00",
-        "importedAt": "2026-12-23T20:36:38.27029+00:00",
+        "importedAt": "2026-12-27T00:03:36.15292+00:00",
         "counts": {
           "machines": 0,
           "providers": 0,
@@ -15593,7 +15593,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c4fe-7033-9469-3ea1c4da2d4c/analysis": {
+    "GET /api/v1/world/snapshots/01a2b4cf-5458-7c53-8e31-2032062cfe50/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -15622,7 +15622,7 @@
         "truckStations": []
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c4fe-7033-9469-3ea1c4da2d4c/design-risks": {
+    "GET /api/v1/world/snapshots/01a2b4cf-5458-7c53-8e31-2032062cfe50/design-risks": {
       "status": 200,
       "body": {
         "risks": [],
@@ -15774,7 +15774,7 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c4fe-7033-9469-3ea1c4da2d4c/drones": {
+    "GET /api/v1/world/snapshots/01a2b4cf-5458-7c53-8e31-2032062cfe50/drones": {
       "status": 200,
       "body": {
         "holdsDrones": true,
@@ -15846,11 +15846,11 @@
         "risksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c4fe-7033-9469-3ea1c4da2d4c/factories": {
+    "GET /api/v1/world/snapshots/01a2b4cf-5458-7c53-8e31-2032062cfe50/factories": {
       "status": 200,
       "body": []
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c4fe-7033-9469-3ea1c4da2d4c/map": {
+    "GET /api/v1/world/snapshots/01a2b4cf-5458-7c53-8e31-2032062cfe50/map": {
       "status": 200,
       "body": {
         "machines": [],
@@ -33845,7 +33845,7 @@
         "holdsSavedPlaces": true
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c4fe-7033-9469-3ea1c4da2d4c/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a2b4cf-5458-7c53-8e31-2032062cfe50/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -33865,7 +33865,8 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": null
           },
           {
             "kind": "noExitSignal",
@@ -33883,7 +33884,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Skövde",
+              "metres": 20
+            }
           },
           {
             "kind": "noExitSignal",
@@ -33906,7 +33911,8 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": null
           },
           {
             "kind": "signalLoopsIntoItself",
@@ -33930,7 +33936,8 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": null
           },
           {
             "kind": "mixedEntrySignals",
@@ -33969,7 +33976,8 @@
             ],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": null
           },
           {
             "kind": "stationInAPathBlock",
@@ -33993,7 +34001,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Rotterdam",
+              "metres": 34.3
+            }
           },
           {
             "kind": "deadEnd",
@@ -34011,7 +34023,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 35",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34029,7 +34045,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 34",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34047,7 +34067,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 33",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34065,7 +34089,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 56",
+              "metres": 24
+            }
           },
           {
             "kind": "deadEnd",
@@ -34083,7 +34111,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 55",
+              "metres": 24
+            }
           },
           {
             "kind": "deadEnd",
@@ -34101,7 +34133,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 54",
+              "metres": 24
+            }
           },
           {
             "kind": "deadEnd",
@@ -34119,7 +34155,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 56",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34137,7 +34177,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 55",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34155,7 +34199,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 54",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34173,7 +34221,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 32",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34191,7 +34243,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 45",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34209,7 +34265,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Gare",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34227,7 +34287,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 46",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34245,7 +34309,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Smedjebacken",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34263,7 +34331,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Balti Jaam",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34281,7 +34353,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 44",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34299,7 +34375,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 43",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34317,7 +34397,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Ludvika",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34335,7 +34419,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Milano",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34353,7 +34441,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Wuppertal",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34371,7 +34463,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Borlänge",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -34387,7 +34483,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Novosibirsk",
+              "metres": 33
+            }
           },
           {
             "kind": "deadEnd",
@@ -34403,7 +34503,8 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": null
           },
           {
             "kind": "deadEnd",
@@ -34419,7 +34520,8 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": null
           },
           {
             "kind": "deadEnd",
@@ -34435,7 +34537,8 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": null
           },
           {
             "kind": "deadEnd",
@@ -34451,7 +34554,8 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": null
           },
           {
             "kind": "deadEnd",
@@ -34467,7 +34571,8 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": null
           },
           {
             "kind": "deadEnd",
@@ -34483,7 +34588,8 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": null
           },
           {
             "kind": "deadEnd",
@@ -34499,7 +34605,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Gare",
+              "metres": 32
+            }
           },
           {
             "kind": "deadEnd",
@@ -34515,7 +34625,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Smedjebacken",
+              "metres": 33
+            }
           },
           {
             "kind": "deadEnd",
@@ -34531,7 +34645,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Balti Jaam",
+              "metres": 57
+            }
           },
           {
             "kind": "stationReachedOnlyBackwards",
@@ -34549,7 +34667,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Balti Jaam",
+              "metres": 0
+            }
           },
           {
             "kind": "stationReachedOnlyBackwards",
@@ -34567,7 +34689,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Ludvika",
+              "metres": 0
+            }
           },
           {
             "kind": "stationReachedOnlyBackwards",
@@ -34585,7 +34711,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Milano",
+              "metres": 0
+            }
           },
           {
             "kind": "twoWayTrackSignalledOneWay",
@@ -34604,7 +34734,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Milano",
+              "metres": 8
+            }
           },
           {
             "kind": "twoWayTrackSignalledOneWay",
@@ -34623,7 +34757,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Ludvika",
+              "metres": 8
+            }
           },
           {
             "kind": "junctionGuardedByBlockSignals",
@@ -34653,7 +34791,11 @@
             "signals": [
               "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2147028655",
               "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2147029699"
-            ]
+            ],
+            "nearestStation": {
+              "name": "Train Station 52",
+              "metres": 25.8
+            }
           },
           {
             "kind": "junctionGuardedByBlockSignals",
@@ -34684,7 +34826,11 @@
             "signals": [
               "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2147174069",
               "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2147174772"
-            ]
+            ],
+            "nearestStation": {
+              "name": "Train Station 45",
+              "metres": 60.8
+            }
           },
           {
             "kind": "junctionGuardedByBlockSignals",
@@ -34713,7 +34859,8 @@
             "signals": [
               "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2147288270",
               "Persistent_Level:PersistentLevel.Build_RailroadBlockSignal_C_2147288814"
-            ]
+            ],
+            "nearestStation": null
           },
           {
             "kind": "deadEndStation",
@@ -34731,7 +34878,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 35",
+              "metres": 0
+            }
           },
           {
             "kind": "deadEndStation",
@@ -34749,7 +34900,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 34",
+              "metres": 0
+            }
           },
           {
             "kind": "deadEndStation",
@@ -34767,7 +34922,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 33",
+              "metres": 0
+            }
           },
           {
             "kind": "deadEndStation",
@@ -34785,7 +34944,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 32",
+              "metres": 0
+            }
           },
           {
             "kind": "deadEndStation",
@@ -34803,7 +34966,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 45",
+              "metres": 0
+            }
           },
           {
             "kind": "deadEndStation",
@@ -34821,7 +34988,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 46",
+              "metres": 0
+            }
           },
           {
             "kind": "deadEndStation",
@@ -34839,7 +35010,11 @@
             "numbers": [],
             "unused": false,
             "trains": ["A13 Wrong"],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Hamburg",
+              "metres": 0
+            }
           },
           {
             "kind": "deadEndStation",
@@ -34857,7 +35032,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 44",
+              "metres": 0
+            }
           },
           {
             "kind": "deadEndStation",
@@ -34875,7 +35054,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 43",
+              "metres": 0
+            }
           },
           {
             "kind": "deadEndStation",
@@ -34893,7 +35076,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Ludvika",
+              "metres": 0
+            }
           },
           {
             "kind": "deadEndStation",
@@ -34911,7 +35098,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Milano",
+              "metres": 0
+            }
           },
           {
             "kind": "deadEndStation",
@@ -34929,7 +35120,11 @@
             "numbers": [],
             "unused": false,
             "trains": ["T6 Wrong 1", "T6 Wrong 2"],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 49",
+              "metres": 0
+            }
           },
           {
             "kind": "deadEndStation",
@@ -34947,7 +35142,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Wuppertal",
+              "metres": 0
+            }
           },
           {
             "kind": "deadEndStation",
@@ -34965,7 +35164,11 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Borlänge",
+              "metres": 0
+            }
           },
           {
             "kind": "twoWayTrackSplitIntoBlocks",
@@ -34997,7 +35200,11 @@
             ],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Lund",
+              "metres": 52
+            }
           },
           {
             "kind": "twoWayTrackSplitIntoBlocks",
@@ -35030,7 +35237,11 @@
             ],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Milano",
+              "metres": 8
+            }
           },
           {
             "kind": "twoWayTrackSplitIntoBlocks",
@@ -35066,7 +35277,11 @@
             ],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Wuppertal",
+              "metres": 57.2
+            }
           },
           {
             "kind": "twoWayTrackSplitIntoBlocks",
@@ -35097,7 +35312,11 @@
             ],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "'s-Hertogenbosch",
+              "metres": 46.8
+            }
           },
           {
             "kind": "ringOfBlocks",
@@ -35134,7 +35353,11 @@
             ],
             "unused": false,
             "trains": ["A15 Wrong 1", "A15 Wrong 2", "A15 Wrong 3"],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Train Station 21",
+              "metres": 30.2
+            }
           },
           {
             "kind": "signalOnNoTrack",
@@ -35152,7 +35375,8 @@
             "numbers": [],
             "unused": false,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": null
           },
           {
             "kind": "pathSignalWhereABlockSignalWouldDo",
@@ -35172,7 +35396,8 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": ["Persistent_Level:PersistentLevel.Build_RailroadPathSignal_C_2147265790"]
+            "signals": ["Persistent_Level:PersistentLevel.Build_RailroadPathSignal_C_2147265790"],
+            "nearestStation": null
           }
         ],
         "kinds": [
@@ -35320,7 +35545,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c4fe-7033-9469-3ea1c4da2d4c/rails": {
+    "GET /api/v1/world/snapshots/01a2b4cf-5458-7c53-8e31-2032062cfe50/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,
@@ -37760,7 +37985,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147126491",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147156325"
                 ],
-                "blocks": [68]
+                "blocks": [68],
+                "lengthMetres": 85.9,
+                "problem": null
               },
               {
                 "from": {
@@ -37777,7 +38004,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147125800",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147131188"
                 ],
-                "blocks": [68]
+                "blocks": [68],
+                "lengthMetres": 85.9,
+                "problem": null
               }
             ],
             "unpredictableLegs": [],
@@ -37825,7 +38054,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147103038",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147181032"
                 ],
-                "blocks": [82]
+                "blocks": [82],
+                "lengthMetres": 55,
+                "problem": null
               }
             ],
             "unpredictableLegs": [
@@ -37918,7 +38149,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147147168",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147148750"
                 ],
-                "blocks": [34, 35, 33]
+                "blocks": [34, 35, 33],
+                "lengthMetres": 236.3,
+                "problem": null
               },
               {
                 "from": {
@@ -37940,7 +38173,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147159351",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147174495"
                 ],
-                "blocks": [33, 35, 34]
+                "blocks": [33, 35, 34],
+                "lengthMetres": 243.8,
+                "problem": null
               }
             ],
             "unpredictableLegs": [],
@@ -37994,7 +38229,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147233336",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147240578"
                 ],
-                "blocks": [37, 39, 38, 36]
+                "blocks": [37, 39, 38, 36],
+                "lengthMetres": 234.2,
+                "problem": null
               },
               {
                 "from": {
@@ -38017,7 +38254,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147313000",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147318166"
                 ],
-                "blocks": [36, 38, 39, 37]
+                "blocks": [36, 38, 39, 37],
+                "lengthMetres": 246.4,
+                "problem": null
               }
             ],
             "unpredictableLegs": [],
@@ -38183,7 +38422,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147233336",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147240578"
                 ],
-                "blocks": [37, 39, 38, 36]
+                "blocks": [37, 39, 38, 36],
+                "lengthMetres": 234.2,
+                "problem": null
               },
               {
                 "from": {
@@ -38206,7 +38447,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147313000",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147318166"
                 ],
-                "blocks": [36, 38, 39, 37]
+                "blocks": [36, 38, 39, 37],
+                "lengthMetres": 246.4,
+                "problem": null
               }
             ],
             "unpredictableLegs": [],
@@ -38369,7 +38612,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147372408",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147377959"
                 ],
-                "blocks": [58, 59, 57]
+                "blocks": [58, 59, 57],
+                "lengthMetres": 140.8,
+                "problem": null
               },
               {
                 "from": {
@@ -38386,7 +38631,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147375402",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147394826"
                 ],
-                "blocks": [57, 58]
+                "blocks": [57, 58],
+                "lengthMetres": 136.1,
+                "problem": null
               }
             ],
             "unpredictableLegs": [],
@@ -38437,7 +38684,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147372408",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147377959"
                 ],
-                "blocks": [58, 59, 57]
+                "blocks": [58, 59, 57],
+                "lengthMetres": 140.8,
+                "problem": null
               },
               {
                 "from": {
@@ -38454,7 +38703,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147375402",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147394826"
                 ],
-                "blocks": [57, 58]
+                "blocks": [57, 58],
+                "lengthMetres": 136.1,
+                "problem": null
               }
             ],
             "unpredictableLegs": [],
@@ -38505,7 +38756,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147421445",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147426326"
                 ],
-                "blocks": [55, 56, 54]
+                "blocks": [55, 56, 54],
+                "lengthMetres": 167.3,
+                "problem": null
               },
               {
                 "from": {
@@ -38523,7 +38776,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147423132",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147439813"
                 ],
-                "blocks": [54, 55]
+                "blocks": [54, 55],
+                "lengthMetres": 165.7,
+                "problem": null
               }
             ],
             "unpredictableLegs": [],
@@ -38617,7 +38872,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147421445",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147426326"
                 ],
-                "blocks": [55, 56, 54]
+                "blocks": [55, 56, 54],
+                "lengthMetres": 167.3,
+                "problem": null
               },
               {
                 "from": {
@@ -38635,7 +38892,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147423132",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147439813"
                 ],
-                "blocks": [54, 55]
+                "blocks": [54, 55],
+                "lengthMetres": 165.7,
+                "problem": null
               }
             ],
             "unpredictableLegs": [],
@@ -38728,7 +38987,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147423132",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147439813"
                 ],
-                "blocks": [54, 55]
+                "blocks": [54, 55],
+                "lengthMetres": 165.7,
+                "problem": null
               },
               {
                 "from": {
@@ -38747,7 +39008,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147421445",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147426326"
                 ],
-                "blocks": [55, 56, 54]
+                "blocks": [55, 56, 54],
+                "lengthMetres": 167.3,
+                "problem": null
               }
             ],
             "unpredictableLegs": [],
@@ -38848,7 +39111,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147441230",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147436560"
                 ],
-                "blocks": [61, 62, 60]
+                "blocks": [61, 62, 60],
+                "lengthMetres": 136,
+                "problem": null
               },
               {
                 "from": {
@@ -38869,7 +39134,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147443140",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147446728"
                 ],
-                "blocks": [60, 62, 61]
+                "blocks": [60, 62, 61],
+                "lengthMetres": 136,
+                "problem": null
               }
             ],
             "unpredictableLegs": [],
@@ -38924,7 +39191,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147345140",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147368644"
                 ],
-                "blocks": [75, 79, 78, 77, 76]
+                "blocks": [75, 79, 78, 77, 76],
+                "lengthMetres": 136,
+                "problem": "stationUnreachableWithSignals"
               },
               {
                 "from": {
@@ -38942,7 +39211,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147347141",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147351317"
                 ],
-                "blocks": [76, 77, 78, 79, 75]
+                "blocks": [76, 77, 78, 79, 75],
+                "lengthMetres": 136,
+                "problem": "stationUnreachableWithSignals"
               }
             ],
             "unpredictableLegs": [],
@@ -39064,7 +39335,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147026366",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147045613"
                 ],
-                "blocks": [9, 11, 8]
+                "blocks": [9, 11, 8],
+                "lengthMetres": 217.6,
+                "problem": null
               },
               {
                 "from": {
@@ -39086,7 +39359,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147028653",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147068215"
                 ],
-                "blocks": [8, 14, 10, 12, 9]
+                "blocks": [8, 14, 10, 12, 9],
+                "lengthMetres": 253.8,
+                "problem": null
               }
             ],
             "unpredictableLegs": [],
@@ -39139,7 +39414,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147124822",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147179230"
                 ],
-                "blocks": [3, 5, 4, 0]
+                "blocks": [3, 5, 4, 0],
+                "lengthMetres": 239.9,
+                "problem": null
               },
               {
                 "from": {
@@ -39159,7 +39436,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147167141",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147241139"
                 ],
-                "blocks": [0, 7, 6, 3]
+                "blocks": [0, 7, 6, 3],
+                "lengthMetres": 235.4,
+                "problem": null
               }
             ],
             "unpredictableLegs": [],
@@ -39212,7 +39491,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147124822",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147179230"
                 ],
-                "blocks": [3, 5, 4, 0]
+                "blocks": [3, 5, 4, 0],
+                "lengthMetres": 239.9,
+                "problem": null
               },
               {
                 "from": {
@@ -39232,7 +39513,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147167141",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147241139"
                 ],
-                "blocks": [0, 7, 6, 3]
+                "blocks": [0, 7, 6, 3],
+                "lengthMetres": 235.4,
+                "problem": null
               }
             ],
             "unpredictableLegs": [],
@@ -39283,7 +39566,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147173460",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147181738"
                 ],
-                "blocks": [2, 1]
+                "blocks": [2, 1],
+                "lengthMetres": 186.9,
+                "problem": null
               },
               {
                 "from": {
@@ -39303,7 +39588,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147148553",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147233730"
                 ],
-                "blocks": [1, 6, 2]
+                "blocks": [1, 6, 2],
+                "lengthMetres": 163.1,
+                "problem": null
               }
             ],
             "unpredictableLegs": [],
@@ -39368,7 +39655,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147313541",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147316172"
                 ],
-                "blocks": [17, 16]
+                "blocks": [17, 16],
+                "lengthMetres": 124.3,
+                "problem": null
               },
               {
                 "from": {
@@ -39387,7 +39676,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147146031",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147365030"
                 ],
-                "blocks": [16, 18, 17]
+                "blocks": [16, 18, 17],
+                "lengthMetres": 122.7,
+                "problem": null
               }
             ],
             "unpredictableLegs": [],
@@ -39595,7 +39886,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147336852",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147340967"
                 ],
-                "blocks": [15]
+                "blocks": [15],
+                "lengthMetres": 164.1,
+                "problem": null
               },
               {
                 "from": {
@@ -39616,7 +39909,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147285200",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147287009"
                 ],
-                "blocks": [15, 18, 15]
+                "blocks": [15, 18, 15],
+                "lengthMetres": 219.4,
+                "problem": null
               }
             ],
             "unpredictableLegs": [],
@@ -39692,7 +39987,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145346385",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2145399407"
                 ],
-                "blocks": [25, 28, 26]
+                "blocks": [25, 28, 26],
+                "lengthMetres": 302.9,
+                "problem": null
               },
               {
                 "from": {
@@ -39716,7 +40013,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145353910",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2145356473"
                 ],
-                "blocks": [26, 27, 25]
+                "blocks": [26, 27, 25],
+                "lengthMetres": 317.6,
+                "problem": null
               }
             ],
             "unpredictableLegs": [],
@@ -39865,7 +40164,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145353910",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2145356473"
                 ],
-                "blocks": [26, 27, 25]
+                "blocks": [26, 27, 25],
+                "lengthMetres": 317.6,
+                "problem": null
               },
               {
                 "from": {
@@ -39889,7 +40190,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145346385",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2145399407"
                 ],
-                "blocks": [25, 28, 26]
+                "blocks": [25, 28, 26],
+                "lengthMetres": 302.9,
+                "problem": null
               }
             ],
             "unpredictableLegs": [],
@@ -40037,7 +40340,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145454885",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2145466671"
                 ],
-                "blocks": [30, 31, 29]
+                "blocks": [30, 31, 29],
+                "lengthMetres": 216,
+                "problem": null
               },
               {
                 "from": {
@@ -40060,7 +40365,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145486503",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147097441"
                 ],
-                "blocks": [29, 32, 30]
+                "blocks": [29, 32, 30],
+                "lengthMetres": 223.3,
+                "problem": null
               }
             ],
             "unpredictableLegs": [],
@@ -40408,7 +40715,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145486503",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147097441"
                 ],
-                "blocks": [29, 32, 30]
+                "blocks": [29, 32, 30],
+                "lengthMetres": 223.3,
+                "problem": null
               },
               {
                 "from": {
@@ -40431,7 +40740,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2145454885",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2145466671"
                 ],
-                "blocks": [30, 31, 29]
+                "blocks": [30, 31, 29],
+                "lengthMetres": 216,
+                "problem": null
               }
             ],
             "unpredictableLegs": [],
@@ -40770,7 +41081,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147401603",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147403607"
                 ],
-                "blocks": [48]
+                "blocks": [48],
+                "lengthMetres": 164.1,
+                "problem": null
               },
               {
                 "from": {
@@ -40789,7 +41102,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147410204",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147412206"
                 ],
-                "blocks": [48]
+                "blocks": [48],
+                "lengthMetres": 164.1,
+                "problem": null
               }
             ],
             "unpredictableLegs": [],
@@ -40852,7 +41167,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147433743",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147436380"
                 ],
-                "blocks": [67]
+                "blocks": [67],
+                "lengthMetres": 117.2,
+                "problem": null
               },
               {
                 "from": {
@@ -40871,7 +41188,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147442461",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147445768"
                 ],
-                "blocks": [67]
+                "blocks": [67],
+                "lengthMetres": 170.4,
+                "problem": null
               }
             ],
             "unpredictableLegs": [],
@@ -41009,7 +41328,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147152187",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147154406"
                 ],
-                "blocks": [20, 23, 21]
+                "blocks": [20, 23, 21],
+                "lengthMetres": 243.3,
+                "problem": null
               },
               {
                 "from": {
@@ -41027,7 +41348,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147175503",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147184857"
                 ],
-                "blocks": [21, 22]
+                "blocks": [21, 22],
+                "lengthMetres": 119.1,
+                "problem": null
               },
               {
                 "from": {
@@ -41046,7 +41369,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147137896",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147140220"
                 ],
-                "blocks": [22, 20]
+                "blocks": [22, 20],
+                "lengthMetres": 150.3,
+                "problem": null
               }
             ],
             "unpredictableLegs": [],
@@ -41103,7 +41428,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147137896",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147140220"
                 ],
-                "blocks": [21, 24, 20]
+                "blocks": [21, 24, 20],
+                "lengthMetres": 254.7,
+                "problem": null
               },
               {
                 "from": {
@@ -41124,7 +41451,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147152187",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147154406"
                 ],
-                "blocks": [20, 23, 21]
+                "blocks": [20, 23, 21],
+                "lengthMetres": 243.3,
+                "problem": null
               }
             ],
             "unpredictableLegs": [],
@@ -41185,7 +41514,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147277490",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147309585"
                 ],
-                "blocks": [40, 42]
+                "blocks": [40, 42],
+                "lengthMetres": 119,
+                "problem": null
               },
               {
                 "from": {
@@ -41203,7 +41534,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147281823",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147283081"
                 ],
-                "blocks": [42, 41]
+                "blocks": [42, 41],
+                "lengthMetres": 112.9,
+                "problem": null
               },
               {
                 "from": {
@@ -41223,7 +41556,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147265522",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147257304"
                 ],
-                "blocks": [41, 43, 40]
+                "blocks": [41, 43, 40],
+                "lengthMetres": 187,
+                "problem": null
               }
             ],
             "unpredictableLegs": [],
@@ -41309,7 +41644,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147265522",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147257304"
                 ],
-                "blocks": [41, 43, 40]
+                "blocks": [41, 43, 40],
+                "lengthMetres": 187,
+                "problem": null
               },
               {
                 "from": {
@@ -41331,7 +41668,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147281823",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147283081"
                 ],
-                "blocks": [40, 42, 41]
+                "blocks": [40, 42, 41],
+                "lengthMetres": 215.9,
+                "problem": null
               }
             ],
             "unpredictableLegs": [],
@@ -41399,7 +41738,30 @@
               }
             ],
             "legs": [],
-            "unpredictableLegs": [],
+            "unpredictableLegs": [
+              {
+                "from": {
+                  "station": "Persistent_Level:PersistentLevel.Build_TrainStation_C_2147437183",
+                  "name": "Train Station 48"
+                },
+                "to": {
+                  "station": "Persistent_Level:PersistentLevel.Build_TrainStation_C_2147419273",
+                  "name": "Train Station 49"
+                },
+                "why": "invalidLocomotivePlacement"
+              },
+              {
+                "from": {
+                  "station": "Persistent_Level:PersistentLevel.Build_TrainStation_C_2147419273",
+                  "name": "Train Station 49"
+                },
+                "to": {
+                  "station": "Persistent_Level:PersistentLevel.Build_TrainStation_C_2147437183",
+                  "name": "Train Station 48"
+                },
+                "why": "invalidLocomotivePlacement"
+              }
+            ],
             "risks": [
               {
                 "kind": "invalidLocomotivePlacement",
@@ -41459,7 +41821,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147416623",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147419272"
                 ],
-                "blocks": [49]
+                "blocks": [49],
+                "lengthMetres": 115.8,
+                "problem": null
               }
             ],
             "unpredictableLegs": [
@@ -41546,7 +41910,9 @@
                   "Persistent_Level:PersistentLevel.Build_RailroadTrack_C_2147127767",
                   "Persistent_Level:PersistentLevel.Build_RailroadTrackIntegrated_C_2147167161"
                 ],
-                "blocks": [19]
+                "blocks": [19],
+                "lengthMetres": 107.4,
+                "problem": null
               }
             ],
             "unpredictableLegs": [
@@ -41676,7 +42042,7 @@
         "trainRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c4fe-7033-9469-3ea1c4da2d4c/vehicle-path-design-risks": {
+    "GET /api/v1/world/snapshots/01a2b4cf-5458-7c53-8e31-2032062cfe50/vehicle-path-design-risks": {
       "status": 200,
       "body": {
         "risks": [],
@@ -41705,7 +42071,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c4fe-7033-9469-3ea1c4da2d4c/vehicles": {
+    "GET /api/v1/world/snapshots/01a2b4cf-5458-7c53-8e31-2032062cfe50/vehicles": {
       "status": 200,
       "body": {
         "holdsVehiclePaths": true,
@@ -41786,14 +42152,14 @@
         "flowAnalysisPending": false
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df": {
+    "GET /api/v1/world/snapshots/01a2b4cf-57c5-7729-a6bd-0d6718904e76": {
       "status": 200,
       "body": {
-        "id": "01a2a49e-c88e-73ec-834c-b5a6214070df",
+        "id": "01a2b4cf-57c5-7729-a6bd-0d6718904e76",
         "sessionName": "Development",
         "gameBuild": 517554,
         "savedAt": "2026-11-06T08:07:28.721+00:00",
-        "importedAt": "2026-12-23T20:36:39.182411+00:00",
+        "importedAt": "2026-12-27T00:03:37.029774+00:00",
         "counts": {
           "machines": 5,
           "providers": 7,
@@ -41806,7 +42172,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df/analysis": {
+    "GET /api/v1/world/snapshots/01a2b4cf-57c5-7729-a6bd-0d6718904e76/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -42142,13 +42508,14 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df/design-risks": {
+    "GET /api/v1/world/snapshots/01a2b4cf-57c5-7729-a6bd-0d6718904e76/design-risks": {
       "status": 200,
       "body": {
         "risks": [
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_NoIndicator_C_2147257019",
+            "pieceClassName": "Build_PipelineMK2_NoIndicator_C",
             "position": {
               "x": 2439.6549,
               "y": -1941.5029000000002,
@@ -42179,6 +42546,7 @@
           {
             "kind": "pumpWithoutPower",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelinePumpMk2_C_2147409672",
+            "pieceClassName": "Build_PipelinePumpMk2_C",
             "position": {
               "x": 2420.2403125,
               "y": -1882.5690625,
@@ -42360,7 +42728,7 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df/drones": {
+    "GET /api/v1/world/snapshots/01a2b4cf-57c5-7729-a6bd-0d6718904e76/drones": {
       "status": 200,
       "body": {
         "holdsDrones": true,
@@ -42376,6 +42744,12 @@
                 "z": 41
               }
             },
+            "pairedWith": null,
+            "flatDistanceMetres": null,
+            "canRefuel": true,
+            "basedIndexes": [],
+            "flyingInIndexes": [],
+            "queueingIndexes": [],
             "riskIndexes": []
           }
         ],
@@ -42445,11 +42819,11 @@
         "risksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df/factories": {
+    "GET /api/v1/world/snapshots/01a2b4cf-57c5-7729-a6bd-0d6718904e76/factories": {
       "status": 200,
       "body": [
         {
-          "factoryId": "01a2a49f-249d-7592-86e4-f0ad998c3621",
+          "factoryId": "01a2b4cf-b781-7e8f-a869-40ed684ee57b",
           "name": "Iron Plates",
           "traceable": true,
           "machines": [
@@ -42457,19 +42831,19 @@
               "id": "Persistent_Level:PersistentLevel.Build_ConstructorMk1_C_2147291547",
               "className": "Build_ConstructorMk1_C",
               "recipe": "Recipe_IronPlate_C",
-              "owner": "01a2a49f-249d-7592-86e4-f0ad998c3621"
+              "owner": "01a2b4cf-b781-7e8f-a869-40ed684ee57b"
             },
             {
               "id": "Persistent_Level:PersistentLevel.Build_SmelterMk1_C_2147301226",
               "className": "Build_SmelterMk1_C",
               "recipe": "Recipe_IngotIron_C",
-              "owner": "01a2a49f-249d-7592-86e4-f0ad998c3621"
+              "owner": "01a2b4cf-b781-7e8f-a869-40ed684ee57b"
             },
             {
               "id": "Persistent_Level:PersistentLevel.Build_SmelterMk1_C_2147301500",
               "className": "Build_SmelterMk1_C",
               "recipe": "Recipe_IngotIron_C",
-              "owner": "01a2a49f-249d-7592-86e4-f0ad998c3621"
+              "owner": "01a2b4cf-b781-7e8f-a869-40ed684ee57b"
             }
           ],
           "logistics": 15,
@@ -42511,10 +42885,10 @@
         }
       ]
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df/factories/01a2a49f-249d-7592-86e4-f0ad998c3621/analysis": {
+    "GET /api/v1/world/snapshots/01a2b4cf-57c5-7729-a6bd-0d6718904e76/factories/01a2b4cf-b781-7e8f-a869-40ed684ee57b/analysis": {
       "status": 200,
       "body": {
-        "factoryId": "01a2a49f-249d-7592-86e4-f0ad998c3621",
+        "factoryId": "01a2b4cf-b781-7e8f-a869-40ed684ee57b",
         "name": "Iron Plates",
         "settled": true,
         "summary": {
@@ -42647,7 +43021,7 @@
         "unknownSupply": []
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df/map": {
+    "GET /api/v1/world/snapshots/01a2b4cf-57c5-7729-a6bd-0d6718904e76/map": {
       "status": 200,
       "body": {
         "machines": [
@@ -47630,7 +48004,7 @@
             "refuelling": "noVehicleRefuels",
             "fuelPerMinute": null,
             "fuel": null,
-            "cargo": [],
+            "cargo": ["Desc_Water_C"],
             "fuelInSlot": ["Desc_PackagedRocketFuel_C"],
             "holds": {
               "Desc_Water_C": 110.109
@@ -47708,7 +48082,7 @@
         "holdsSavedPlaces": true
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a2b4cf-57c5-7729-a6bd-0d6718904e76/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -47728,7 +48102,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Skövde",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -47746,7 +48124,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Skövde",
+              "metres": 56
+            }
           }
         ],
         "kinds": [
@@ -47894,7 +48276,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df/rails": {
+    "GET /api/v1/world/snapshots/01a2b4cf-57c5-7729-a6bd-0d6718904e76/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,
@@ -48011,7 +48393,7 @@
         "trainRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df/vehicle-path-design-risks": {
+    "GET /api/v1/world/snapshots/01a2b4cf-57c5-7729-a6bd-0d6718904e76/vehicle-path-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -48027,7 +48409,8 @@
             "numbers": [],
             "unused": false,
             "station": "",
-            "way": null
+            "way": null,
+            "nearestStation": null
           },
           {
             "kind": "stationOffThePaths",
@@ -48041,7 +48424,8 @@
             "numbers": [],
             "unused": false,
             "station": "",
-            "way": null
+            "way": null,
+            "nearestStation": null
           },
           {
             "kind": "stationOffThePaths",
@@ -48055,7 +48439,8 @@
             "numbers": [],
             "unused": false,
             "station": "",
-            "way": null
+            "way": null,
+            "nearestStation": null
           },
           {
             "kind": "stationOffThePaths",
@@ -48069,7 +48454,8 @@
             "numbers": [],
             "unused": false,
             "station": "",
-            "way": null
+            "way": null,
+            "nearestStation": null
           }
         ],
         "kinds": [
@@ -48097,7 +48483,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-c88e-73ec-834c-b5a6214070df/vehicles": {
+    "GET /api/v1/world/snapshots/01a2b4cf-57c5-7729-a6bd-0d6718904e76/vehicles": {
       "status": 200,
       "body": {
         "holdsVehiclePaths": true,
@@ -48178,14 +48564,14 @@
         "flowAnalysisPending": false
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cbf5-7cbf-af82-7d121ac4ea66": {
+    "GET /api/v1/world/snapshots/01a2b4cf-5b08-7897-b4e8-e500ba89fb5e": {
       "status": 200,
       "body": {
-        "id": "01a2a49e-cbf5-7cbf-af82-7d121ac4ea66",
+        "id": "01a2b4cf-5b08-7897-b4e8-e500ba89fb5e",
         "sessionName": "Pipe Test World",
         "gameBuild": 523335,
         "savedAt": "2026-12-08T15:38:18.423+00:00",
-        "importedAt": "2026-12-23T20:36:40.053589+00:00",
+        "importedAt": "2026-12-27T00:03:37.864399+00:00",
         "counts": {
           "machines": 71,
           "providers": 65,
@@ -48198,7 +48584,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cbf5-7cbf-af82-7d121ac4ea66/analysis": {
+    "GET /api/v1/world/snapshots/01a2b4cf-5b08-7897-b4e8-e500ba89fb5e/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -52940,13 +53326,14 @@
         "truckStations": []
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cbf5-7cbf-af82-7d121ac4ea66/design-risks": {
+    "GET /api/v1/world/snapshots/01a2b4cf-5b08-7897-b4e8-e500ba89fb5e/design-risks": {
       "status": 200,
       "body": {
         "risks": [
           {
             "kind": "pumpWithoutPower",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelinePump_C_2147177183",
+            "pieceClassName": "Build_PipelinePump_C",
             "position": {
               "x": -2978.675625,
               "y": -611.517421875,
@@ -52977,6 +53364,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147177182",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -2979.6598,
               "y": -611.5193,
@@ -53007,6 +53395,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147406358",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -2983.8596999999995,
               "y": -643.5291000000001,
@@ -53037,6 +53426,7 @@
           {
             "kind": "bufferOnAGasLine",
             "piece": "Persistent_Level:PersistentLevel.Build_PipeStorageTank_C_2147332928",
+            "pieceClassName": "Build_PipeStorageTank_C",
             "position": {
               "x": -2972.675625,
               "y": -675.5290625,
@@ -53056,6 +53446,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147355299",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -2989.5563,
               "y": -710.5291000000001,
@@ -53086,6 +53477,7 @@
           {
             "kind": "nearTheLimit",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147264909",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -2983.6756,
               "y": -739.5291000000001,
@@ -53116,6 +53508,7 @@
           {
             "kind": "nearTheLimit",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147254522",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -2992.5082,
               "y": -739.5291000000001,
@@ -53146,6 +53539,7 @@
           {
             "kind": "shortOfHeadLift",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147135140",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -2982.6756,
               "y": -768.5291000000001,
@@ -53171,6 +53565,7 @@
           {
             "kind": "pumpBuiltBackwards",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelinePump_C_2147120223",
+            "pieceClassName": "Build_PipelinePump_C",
             "position": {
               "x": -2967.7509375,
               "y": -802.535703125,
@@ -53195,6 +53590,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147120221",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -2975.8759000000005,
               "y": -802.5291000000001,
@@ -53225,6 +53621,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147107335",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -2970.8758000000003,
               "y": -835.5291000000001,
@@ -53255,6 +53652,7 @@
           {
             "kind": "pumpThatLiftsNothing",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelinePump_C_2147107337",
+            "pieceClassName": "Build_PipelinePump_C",
             "position": {
               "x": -2965.8284375,
               "y": -835.5290625,
@@ -53285,6 +53683,7 @@
           {
             "kind": "bufferTooHighToFill",
             "piece": "Persistent_Level:PersistentLevel.Build_IndustrialTank_C_2147418254",
+            "pieceClassName": "Build_IndustrialTank_C",
             "position": {
               "x": -2991.675625,
               "y": -871.5290625,
@@ -53310,6 +53709,7 @@
           {
             "kind": "bufferTooHighToFill",
             "piece": "Persistent_Level:PersistentLevel.Build_PipeStorageTank_C_2147384610",
+            "pieceClassName": "Build_PipeStorageTank_C",
             "position": {
               "x": -2988.675625,
               "y": -947.5290625,
@@ -53340,6 +53740,7 @@
           {
             "kind": "shortOfHeadLift",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146429506",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3000.3774,
               "y": -947.5291000000001,
@@ -53370,6 +53771,7 @@
           {
             "kind": "shortOfHeadLift",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146424472",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3006.6756,
               "y": -947.5291000000001,
@@ -53400,6 +53802,7 @@
           {
             "kind": "shortOfHeadLift",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146422409",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3018.8756,
               "y": -949.5291000000001,
@@ -53430,6 +53833,7 @@
           {
             "kind": "shortOfHeadLift",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146413715",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -2998.6375,
               "y": -947.5291000000001,
@@ -53460,6 +53864,7 @@
           {
             "kind": "buffersInARow",
             "piece": "Persistent_Level:PersistentLevel.Build_IndustrialTank_C_2147352631",
+            "pieceClassName": "Build_IndustrialTank_C",
             "position": {
               "x": -2992.675625,
               "y": -983.5290625,
@@ -53490,6 +53895,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146809845",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3004.8656,
               "y": -983.5291000000001,
@@ -53520,6 +53926,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146820728",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3004.6856,
               "y": -1023.5291000000001,
@@ -53550,6 +53957,7 @@
           {
             "kind": "valveBuiltBackwards",
             "piece": "Persistent_Level:PersistentLevel.Build_Valve_C_2147315801",
+            "pieceClassName": "Build_Valve_C",
             "position": {
               "x": -3012.88,
               "y": -1059.5290625,
@@ -53574,6 +53982,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147312147",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3020.2559,
               "y": -1059.5291,
@@ -53604,6 +54013,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147304596",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3018.9736,
               "y": -1091.5291,
@@ -53634,6 +54044,7 @@
           {
             "kind": "splitWithAnUnlimitedBranch",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineJunction_T_C_2147293862",
+            "pieceClassName": "Build_PipelineJunction_T_C",
             "position": {
               "x": -3060.675625,
               "y": -1123.5290625,
@@ -53679,6 +54090,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147264257",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3063.0566,
               "y": -1123.5291,
@@ -53719,6 +54131,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147257941",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3062.651,
               "y": -1129.1827,
@@ -53759,6 +54172,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147200312",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3063.0566,
               "y": -1179.5291,
@@ -53799,6 +54213,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147200311",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3067.8759000000005,
               "y": -1179.5291,
@@ -53839,6 +54254,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147197982",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3062.2757,
               "y": -1184.7225,
@@ -53879,6 +54295,7 @@
           {
             "kind": "splitWithAnUnlimitedBranch",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineJunction_T_C_2147184335",
+            "pieceClassName": "Build_PipelineJunction_T_C",
             "position": {
               "x": -3060.675625,
               "y": -1219.5290625,
@@ -53924,6 +54341,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147179911",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3063.0566,
               "y": -1219.5291,
@@ -53964,6 +54382,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147156611",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3062.2415,
               "y": -1224.654,
@@ -54004,6 +54423,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147114918",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3063.0566,
               "y": -1267.5291,
@@ -54044,6 +54464,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147105591",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3062.3128,
               "y": -1272.6616000000001,
@@ -54084,6 +54505,7 @@
           {
             "kind": "fullLineWithNoLoopBack",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147050943",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3039.6756,
               "y": -1315.5291,
@@ -54149,6 +54571,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147034156",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3059.0566,
               "y": -1315.5291,
@@ -54214,6 +54637,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147028073",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3056.6756,
               "y": -1320.5191,
@@ -54279,6 +54703,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147020404",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3078.6756,
               "y": -1316.5391,
@@ -54344,6 +54769,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147019848",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3070.6756,
               "y": -1321.5291,
@@ -54409,6 +54835,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147005388",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3079.6756,
               "y": -1321.5291,
@@ -54474,6 +54901,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147004781",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3094.6756,
               "y": -1316.5391,
@@ -54539,6 +54967,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146995306",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3095.6756,
               "y": -1321.5291,
@@ -54604,6 +55033,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146994558",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3110.6756,
               "y": -1316.5391,
@@ -54669,6 +55099,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146889732",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3078.8809,
               "y": -1356.2467000000001,
@@ -54734,6 +55165,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146888264",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3093.6756,
               "y": -1360.5291,
@@ -54799,6 +55231,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146887633",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3094.8809,
               "y": -1356.2467000000001,
@@ -54864,6 +55297,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146886637",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3109.6756,
               "y": -1360.5291,
@@ -54929,6 +55363,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146886056",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3110.8809,
               "y": -1356.2467000000001,
@@ -54994,6 +55429,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146870524",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3113.6656,
               "y": -1365.5316,
@@ -55059,6 +55495,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146858124",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3063.2544,
               "y": -1355.6969,
@@ -55124,6 +55561,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146857098",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3077.6756,
               "y": -1360.5291,
@@ -55189,6 +55627,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146850144",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3060.6756,
               "y": -1366.5191,
@@ -55254,6 +55693,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146732775",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3062.8809,
               "y": -1396.2467000000001,
@@ -55319,6 +55759,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146732275",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3077.6756,
               "y": -1400.5291,
@@ -55384,6 +55825,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146731786",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3078.8809,
               "y": -1396.2467000000001,
@@ -55449,6 +55891,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146730887",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3093.6756,
               "y": -1400.5291,
@@ -55514,6 +55957,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146730389",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3094.8809,
               "y": -1396.2467000000001,
@@ -55579,6 +56023,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146729718",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3109.6756,
               "y": -1400.5291,
@@ -55644,6 +56089,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146729253",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3110.8809,
               "y": -1396.2467000000001,
@@ -55709,6 +56155,7 @@
           {
             "kind": "secondaryOutputNotAtTheBottom",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineJunction_T_C_2146505303",
+            "pieceClassName": "Build_PipelineJunction_T_C",
             "position": {
               "x": -3075.675625,
               "y": -561.5291015625,
@@ -55749,6 +56196,7 @@
           {
             "kind": "secondaryOutputFedBack",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2146504700",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3072.6656,
               "y": -558.5291000000001,
@@ -55789,6 +56237,7 @@
           {
             "kind": "secondaryOutputNotAtTheBottom",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineJunction_Cross_C_2147462519",
+            "pieceClassName": "Build_PipelineJunction_Cross_C",
             "position": {
               "x": -3084.149375,
               "y": -652.5291015625,
@@ -55829,6 +56278,7 @@
           {
             "kind": "secondaryOutputNotAtTheBottom",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineJunction_Cross_C_2147327435",
+            "pieceClassName": "Build_PipelineJunction_Cross_C",
             "position": {
               "x": -3084.640625,
               "y": -695.5290625,
@@ -55869,6 +56319,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147275364",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3149.5712,
               "y": -1262.9934,
@@ -55894,6 +56345,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147148600",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3178.6756,
               "y": -1388.5291,
@@ -55934,6 +56386,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147362223",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3175.6656,
               "y": -1449.5291,
@@ -55974,6 +56427,7 @@
           {
             "kind": "feedPipeBelowTheInput",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147332219",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3166.6756,
               "y": -1465.5191,
@@ -56014,6 +56468,7 @@
           {
             "kind": "shortOfHeadLift",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147298760",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3113.6041999999998,
               "y": -523.5291000000001,
@@ -56044,6 +56499,7 @@
           {
             "kind": "shortOfHeadLift",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147152226",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3106.072,
               "y": -525.4472000000001,
@@ -56074,6 +56530,7 @@
           {
             "kind": "machinesPastAHeapServedLast",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147076198",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3093.9941999999996,
               "y": -417.68940000000003,
@@ -56114,6 +56571,7 @@
           {
             "kind": "machinesPastAHeapServedLast",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147261910",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3094.0359999999996,
               "y": -360.81339999999994,
@@ -56154,6 +56612,7 @@
           {
             "kind": "shortOfHeadLift",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147234272",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3094.6756,
               "y": -255.5291,
@@ -56189,6 +56648,7 @@
           {
             "kind": "shortOfHeadLift",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147225620",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3107.9755999999998,
               "y": -251.5291,
@@ -56224,6 +56684,7 @@
           {
             "kind": "shortOfHeadLift",
             "piece": "Persistent_Level:PersistentLevel.Build_PipelineMK2_C_2147108696",
+            "pieceClassName": "Build_PipelineMK2_C",
             "position": {
               "x": -3073.2661,
               "y": -256.4925,
@@ -56405,7 +56866,7 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cbf5-7cbf-af82-7d121ac4ea66/drones": {
+    "GET /api/v1/world/snapshots/01a2b4cf-5b08-7897-b4e8-e500ba89fb5e/drones": {
       "status": 200,
       "body": {
         "holdsDrones": true,
@@ -56477,11 +56938,11 @@
         "risksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cbf5-7cbf-af82-7d121ac4ea66/factories": {
+    "GET /api/v1/world/snapshots/01a2b4cf-5b08-7897-b4e8-e500ba89fb5e/factories": {
       "status": 200,
       "body": []
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cbf5-7cbf-af82-7d121ac4ea66/map": {
+    "GET /api/v1/world/snapshots/01a2b4cf-5b08-7897-b4e8-e500ba89fb5e/map": {
       "status": 200,
       "body": {
         "machines": [
@@ -116767,7 +117228,7 @@
         "holdsSavedPlaces": true
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cbf5-7cbf-af82-7d121ac4ea66/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a2b4cf-5b08-7897-b4e8-e500ba89fb5e/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -116787,7 +117248,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Timmersdala",
+              "metres": 24
+            }
           },
           {
             "kind": "deadEnd",
@@ -116805,7 +117270,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Timmersdala",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -116823,7 +117292,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Tilburg",
+              "metres": 24
+            }
           },
           {
             "kind": "deadEnd",
@@ -116841,7 +117314,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Tilburg",
+              "metres": 8
+            }
           },
           {
             "kind": "deadEnd",
@@ -116859,7 +117336,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Skövde",
+              "metres": 24
+            }
           },
           {
             "kind": "deadEnd",
@@ -116877,7 +117358,11 @@
             "numbers": [],
             "unused": true,
             "trains": [],
-            "signals": []
+            "signals": [],
+            "nearestStation": {
+              "name": "Skövde",
+              "metres": 8
+            }
           }
         ],
         "kinds": [
@@ -117025,7 +117510,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cbf5-7cbf-af82-7d121ac4ea66/rails": {
+    "GET /api/v1/world/snapshots/01a2b4cf-5b08-7897-b4e8-e500ba89fb5e/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,
@@ -117154,7 +117639,7 @@
         "trainRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cbf5-7cbf-af82-7d121ac4ea66/vehicle-path-design-risks": {
+    "GET /api/v1/world/snapshots/01a2b4cf-5b08-7897-b4e8-e500ba89fb5e/vehicle-path-design-risks": {
       "status": 200,
       "body": {
         "risks": [],
@@ -117183,7 +117668,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cbf5-7cbf-af82-7d121ac4ea66/vehicles": {
+    "GET /api/v1/world/snapshots/01a2b4cf-5b08-7897-b4e8-e500ba89fb5e/vehicles": {
       "status": 200,
       "body": {
         "holdsVehiclePaths": true,
@@ -117264,14 +117749,14 @@
         "flowAnalysisPending": false
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cf2a-755f-9834-505d91bddbd3": {
+    "GET /api/v1/world/snapshots/01a2b4cf-5e18-733a-bbfd-ae8106a8730b": {
       "status": 200,
       "body": {
-        "id": "01a2a49e-cf2a-755f-9834-505d91bddbd3",
+        "id": "01a2b4cf-5e18-733a-bbfd-ae8106a8730b",
         "sessionName": "Truck Test World",
         "gameBuild": 588266,
         "savedAt": "2026-12-21T19:24:04.69+00:00",
-        "importedAt": "2026-12-23T20:36:40.874658+00:00",
+        "importedAt": "2026-12-27T00:03:38.648019+00:00",
         "counts": {
           "machines": 0,
           "providers": 4,
@@ -117284,7 +117769,7 @@
         "analysis": "ready"
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cf2a-755f-9834-505d91bddbd3/analysis": {
+    "GET /api/v1/world/snapshots/01a2b4cf-5e18-733a-bbfd-ae8106a8730b/analysis": {
       "status": 200,
       "body": {
         "settled": true,
@@ -117582,7 +118067,7 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cf2a-755f-9834-505d91bddbd3/design-risks": {
+    "GET /api/v1/world/snapshots/01a2b4cf-5e18-733a-bbfd-ae8106a8730b/design-risks": {
       "status": 200,
       "body": {
         "risks": [],
@@ -117734,7 +118219,7 @@
         ]
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cf2a-755f-9834-505d91bddbd3/drones": {
+    "GET /api/v1/world/snapshots/01a2b4cf-5e18-733a-bbfd-ae8106a8730b/drones": {
       "status": 200,
       "body": {
         "holdsDrones": true,
@@ -117806,11 +118291,11 @@
         "risksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cf2a-755f-9834-505d91bddbd3/factories": {
+    "GET /api/v1/world/snapshots/01a2b4cf-5e18-733a-bbfd-ae8106a8730b/factories": {
       "status": 200,
       "body": []
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cf2a-755f-9834-505d91bddbd3/map": {
+    "GET /api/v1/world/snapshots/01a2b4cf-5e18-733a-bbfd-ae8106a8730b/map": {
       "status": 200,
       "body": {
         "machines": [],
@@ -179996,7 +180481,7 @@
         "holdsSavedPlaces": true
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cf2a-755f-9834-505d91bddbd3/rail-design-risks": {
+    "GET /api/v1/world/snapshots/01a2b4cf-5e18-733a-bbfd-ae8106a8730b/rail-design-risks": {
       "status": 200,
       "body": {
         "risks": [],
@@ -180145,7 +180630,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cf2a-755f-9834-505d91bddbd3/rails": {
+    "GET /api/v1/world/snapshots/01a2b4cf-5e18-733a-bbfd-ae8106a8730b/rails": {
       "status": 200,
       "body": {
         "holdsRails": true,
@@ -180237,7 +180722,7 @@
         "trainRisksNotCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cf2a-755f-9834-505d91bddbd3/vehicle-path-design-risks": {
+    "GET /api/v1/world/snapshots/01a2b4cf-5e18-733a-bbfd-ae8106a8730b/vehicle-path-design-risks": {
       "status": 200,
       "body": {
         "risks": [
@@ -180259,7 +180744,8 @@
             ],
             "unused": false,
             "station": "Not connected station",
-            "way": null
+            "way": null,
+            "nearestStation": null
           },
           {
             "kind": "stationOffThePaths",
@@ -180279,7 +180765,8 @@
             ],
             "unused": false,
             "station": "E1 BUILT BEFORE",
-            "way": null
+            "way": null,
+            "nearestStation": null
           },
           {
             "kind": "deadEnd",
@@ -180293,7 +180780,11 @@
             "numbers": [],
             "unused": false,
             "station": null,
-            "way": "onlyArrive"
+            "way": "onlyArrive",
+            "nearestStation": {
+              "name": "B3 1",
+              "metres": 41.3
+            }
           },
           {
             "kind": "deadEnd",
@@ -180307,7 +180798,11 @@
             "numbers": [],
             "unused": false,
             "station": null,
-            "way": "onlyArrive"
+            "way": "onlyArrive",
+            "nearestStation": {
+              "name": "E2 Wrong Out",
+              "metres": 15.3
+            }
           },
           {
             "kind": "deadEnd",
@@ -180321,7 +180816,11 @@
             "numbers": [],
             "unused": false,
             "station": null,
-            "way": "onlyLeave"
+            "way": "onlyLeave",
+            "nearestStation": {
+              "name": "E2 Wrong In",
+              "metres": 26.1
+            }
           }
         ],
         "kinds": [
@@ -180349,7 +180848,7 @@
         "notCheckedBecause": null
       }
     },
-    "GET /api/v1/world/snapshots/01a2a49e-cf2a-755f-9834-505d91bddbd3/vehicles": {
+    "GET /api/v1/world/snapshots/01a2b4cf-5e18-733a-bbfd-ae8106a8730b/vehicles": {
       "status": 200,
       "body": {
         "holdsVehiclePaths": true,
@@ -180363,19 +180862,32 @@
             "stops": [
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147285620",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147285621"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147285621",
+                "name": "Only explorer"
               },
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147292360",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147292361"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147292361",
+                "name": ""
               },
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147293000",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147293001"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147293001",
+                "name": ""
               }
             ],
             "legs": [
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147285620",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147285621",
+                  "name": "Only explorer"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147292360",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147292361",
+                  "name": ""
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147208266",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Explorer_C_2147205130",
@@ -180385,6 +180897,16 @@
                 "problem": null
               },
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147292360",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147292361",
+                  "name": ""
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147293000",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147293001",
+                  "name": ""
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147292352",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147292999"
@@ -180393,6 +180915,16 @@
                 "problem": null
               },
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147293000",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147293001",
+                  "name": ""
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147285620",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147285621",
+                  "name": "Only explorer"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147292998",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147210879",
@@ -180417,15 +180949,27 @@
             "stops": [
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147388176",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147388177"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147388177",
+                "name": ""
               },
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147388881",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147388882"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147388882",
+                "name": ""
               }
             ],
             "legs": [
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147388176",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147388177",
+                  "name": ""
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147388881",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147388882",
+                  "name": ""
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Explorer_C_2147388174",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Explorer_C_2147388880"
@@ -180434,6 +180978,16 @@
                 "problem": null
               },
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147388881",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147388882",
+                  "name": ""
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147388176",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147388177",
+                  "name": ""
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Explorer_C_2147388839",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Explorer_C_2147391164",
@@ -180445,7 +180999,13 @@
             ],
             "routeLengthMetres": 106.608,
             "roundTripSeconds": 36.95256,
-            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147388882"],
+            "refuelsAt": [
+              {
+                "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147388881",
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147388882",
+                "name": ""
+              }
+            ],
             "risks": [],
             "riskCount": 0
           },
@@ -180458,15 +181018,27 @@
             "stops": [
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146986945",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146986946"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146986946",
+                "name": ""
               },
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146988389",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146988390"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146988390",
+                "name": ""
               }
             ],
             "legs": [
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146986945",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146986946",
+                  "name": ""
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146988389",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146988390",
+                  "name": ""
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146986899",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146989891",
@@ -180476,6 +181048,16 @@
                 "problem": null
               },
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146988389",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146988390",
+                  "name": ""
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146986945",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146986946",
+                  "name": ""
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146986944"
                 ],
@@ -180494,8 +181076,21 @@
                 "from": null,
                 "stop": {
                   "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146986945",
-                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146986946"
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146986946",
+                  "name": ""
                 },
+                "routeStops": [
+                  {
+                    "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146986945",
+                    "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146986946",
+                    "name": ""
+                  },
+                  {
+                    "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146988389",
+                    "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146988390",
+                    "name": ""
+                  }
+                ],
                 "position": {
                   "x": 2257.62,
                   "y": -1820.48,
@@ -180521,8 +181116,10 @@
                 "from": null,
                 "stop": {
                   "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146986945",
-                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146986946"
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146986946",
+                  "name": ""
                 },
+                "routeStops": [],
                 "position": {
                   "x": 2257.62,
                   "y": -1820.48,
@@ -180542,8 +181139,10 @@
                 "from": null,
                 "stop": {
                   "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146988389",
-                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146988390"
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146988390",
+                  "name": ""
                 },
+                "routeStops": [],
                 "position": {
                   "x": 2257.62,
                   "y": -1797.48,
@@ -180568,15 +181167,27 @@
             "stops": [
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147363589",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147363590"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147363590",
+                "name": ""
               },
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147364428",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147364429"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147364429",
+                "name": ""
               }
             ],
             "legs": [
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147363589",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147363590",
+                  "name": ""
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147364428",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147364429",
+                  "name": ""
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_FactoryCart_C_2147363555",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_FactoryCart_C_2147364427"
@@ -180585,6 +181196,16 @@
                 "problem": null
               },
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147364428",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147364429",
+                  "name": ""
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147363589",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147363590",
+                  "name": ""
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_FactoryCart_C_2147364394",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_FactoryCart_C_2147363588"
@@ -180595,7 +181216,13 @@
             ],
             "routeLengthMetres": 61.67,
             "roundTripSeconds": 32.19931,
-            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147364429"],
+            "refuelsAt": [
+              {
+                "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147364428",
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147364429",
+                "name": ""
+              }
+            ],
             "risks": [],
             "riskCount": 0
           },
@@ -180608,15 +181235,27 @@
             "stops": [
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147029799",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029800"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029800",
+                "name": "B1 WRONG IN LOOP 1"
               },
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147029083",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029084"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029084",
+                "name": "B1 WRONG OUT LOOP 1"
               }
             ],
             "legs": [
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147029799",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029800",
+                  "name": "B1 WRONG IN LOOP 1"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147029083",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029084",
+                  "name": "B1 WRONG OUT LOOP 1"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147029797",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147038638",
@@ -180626,6 +181265,16 @@
                 "problem": null
               },
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147029083",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029084",
+                  "name": "B1 WRONG OUT LOOP 1"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147029799",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029800",
+                  "name": "B1 WRONG IN LOOP 1"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147029081",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147037522",
@@ -180649,8 +181298,10 @@
                 "from": null,
                 "stop": {
                   "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147029083",
-                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029084"
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029084",
+                  "name": "B1 WRONG OUT LOOP 1"
                 },
+                "routeStops": [],
                 "position": {
                   "x": 2380.33,
                   "y": -1690.47,
@@ -180673,14 +181324,16 @@
                   {
                     "stop": {
                       "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147029083",
-                      "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029084"
+                      "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029084",
+                      "name": "B1 WRONG OUT LOOP 1"
                     },
                     "vehicles": ["Persistent_Level:PersistentLevel.BP_Truck_C_2146887078"]
                   },
                   {
                     "stop": {
                       "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147028453",
-                      "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147028454"
+                      "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147028454",
+                      "name": "B1 WRONG IN LOOP 2"
                     },
                     "vehicles": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147036105"]
                   }
@@ -180701,15 +181354,27 @@
             "stops": [
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147091937",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938",
+                "name": "b2 in"
               },
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147082481",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147082482"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147082482",
+                "name": "b2 out"
               }
             ],
             "legs": [
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147091937",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938",
+                  "name": "b2 in"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147082481",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147082482",
+                  "name": "b2 out"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147091935",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147104243",
@@ -180723,6 +181388,16 @@
                 "problem": null
               },
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147082481",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147082482",
+                  "name": "b2 out"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147091937",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938",
+                  "name": "b2 in"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147082479",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147099033",
@@ -180736,7 +181411,13 @@
             ],
             "routeLengthMetres": 334.114,
             "roundTripSeconds": null,
-            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938"],
+            "refuelsAt": [
+              {
+                "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147091937",
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938",
+                "name": "b2 in"
+              }
+            ],
             "risks": [],
             "riskCount": 0
           },
@@ -180749,15 +181430,27 @@
             "stops": [
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147091937",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938",
+                "name": "b2 in"
               },
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147082481",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147082482"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147082482",
+                "name": "b2 out"
               }
             ],
             "legs": [
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147091937",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938",
+                  "name": "b2 in"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147082481",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147082482",
+                  "name": "b2 out"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147091935",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147104243",
@@ -180771,6 +181464,16 @@
                 "problem": null
               },
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147082481",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147082482",
+                  "name": "b2 out"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147091937",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938",
+                  "name": "b2 in"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147082479",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147099033",
@@ -180784,7 +181487,13 @@
             ],
             "routeLengthMetres": 334.114,
             "roundTripSeconds": null,
-            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938"],
+            "refuelsAt": [
+              {
+                "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147091937",
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938",
+                "name": "b2 in"
+              }
+            ],
             "risks": [],
             "riskCount": 0
           },
@@ -180797,15 +181506,27 @@
             "stops": [
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147091937",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938",
+                "name": "b2 in"
               },
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147082481",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147082482"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147082482",
+                "name": "b2 out"
               }
             ],
             "legs": [
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147091937",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938",
+                  "name": "b2 in"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147082481",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147082482",
+                  "name": "b2 out"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147091935",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147104243",
@@ -180819,6 +181540,16 @@
                 "problem": null
               },
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147082481",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147082482",
+                  "name": "b2 out"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147091937",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938",
+                  "name": "b2 in"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147082479",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147099033",
@@ -180832,7 +181563,13 @@
             ],
             "routeLengthMetres": 334.114,
             "roundTripSeconds": null,
-            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938"],
+            "refuelsAt": [
+              {
+                "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147091937",
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938",
+                "name": "b2 in"
+              }
+            ],
             "risks": [],
             "riskCount": 0
           },
@@ -180845,15 +181582,27 @@
             "stops": [
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147091937",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938",
+                "name": "b2 in"
               },
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147082481",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147082482"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147082482",
+                "name": "b2 out"
               }
             ],
             "legs": [
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147091937",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938",
+                  "name": "b2 in"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147082481",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147082482",
+                  "name": "b2 out"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147091935",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147104243",
@@ -180867,6 +181616,16 @@
                 "problem": null
               },
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147082481",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147082482",
+                  "name": "b2 out"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147091937",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147091938",
+                  "name": "b2 in"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147082479",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147099033",
@@ -180893,15 +181652,27 @@
             "stops": [
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147135246",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147135247"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147135247",
+                "name": ""
               },
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147135845",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147135846"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147135846",
+                "name": ""
               }
             ],
             "legs": [
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147135246",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147135247",
+                  "name": ""
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147135845",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147135846",
+                  "name": ""
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147135244",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147137057",
@@ -180912,6 +181683,16 @@
                 "problem": null
               },
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147135845",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147135846",
+                  "name": ""
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147135246",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147135247",
+                  "name": ""
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147135843",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147135245"
@@ -180923,8 +181704,16 @@
             "routeLengthMetres": 208.199,
             "roundTripSeconds": 48.84436,
             "refuelsAt": [
-              "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147135247",
-              "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147135846"
+              {
+                "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147135246",
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147135247",
+                "name": ""
+              },
+              {
+                "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147135845",
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147135846",
+                "name": ""
+              }
             ],
             "risks": [],
             "riskCount": 0
@@ -180938,19 +181727,32 @@
             "stops": [
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147292360",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147292361"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147292361",
+                "name": ""
               },
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147293000",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147293001"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147293001",
+                "name": ""
               },
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147285620",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147285621"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147285621",
+                "name": "Only explorer"
               }
             ],
             "legs": [
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147292360",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147292361",
+                  "name": ""
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147293000",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147293001",
+                  "name": ""
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147292352",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147292999"
@@ -180959,6 +181761,16 @@
                 "problem": null
               },
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147293000",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147293001",
+                  "name": ""
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147285620",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147285621",
+                  "name": "Only explorer"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147292998",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147210879",
@@ -180968,6 +181780,16 @@
                 "problem": null
               },
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147285620",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147285621",
+                  "name": "Only explorer"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147292360",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147292361",
+                  "name": ""
+                },
                 "paths": [],
                 "lengthMetres": null,
                 "problem": "noWay"
@@ -180983,12 +181805,15 @@
                 "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147292361",
                 "from": {
                   "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147285620",
-                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147285621"
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147285621",
+                  "name": "Only explorer"
                 },
                 "stop": {
                   "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147292360",
-                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147292361"
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147292361",
+                  "name": ""
                 },
+                "routeStops": [],
                 "position": {
                   "x": 2256.62,
                   "y": -1712.48,
@@ -181013,15 +181838,27 @@
             "stops": [
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147321296",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147321297"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147321297",
+                "name": "E2 Wrong In"
               },
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147331590",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147331591"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147331591",
+                "name": "E2 Wrong Out"
               }
             ],
             "legs": [
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147321296",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147321297",
+                  "name": "E2 Wrong In"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147331590",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147331591",
+                  "name": "E2 Wrong Out"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147321294"
                 ],
@@ -181029,6 +181866,16 @@
                 "problem": null
               },
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147331590",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147331591",
+                  "name": "E2 Wrong Out"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147321296",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147321297",
+                  "name": "E2 Wrong In"
+                },
                 "paths": [],
                 "lengthMetres": null,
                 "problem": "noWay"
@@ -181044,12 +181891,15 @@
                 "sitsAt": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147321297",
                 "from": {
                   "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147331590",
-                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147331591"
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147331591",
+                  "name": "E2 Wrong Out"
                 },
                 "stop": {
                   "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147321296",
-                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147321297"
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147321297",
+                  "name": "E2 Wrong In"
                 },
+                "routeStops": [],
                 "position": {
                   "x": 2351.56,
                   "y": -1556.48,
@@ -181074,15 +181924,27 @@
             "stops": [
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147357030",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147357031"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147357031",
+                "name": "E3 WRONG STEEP IN"
               },
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147354803",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147354804"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147354804",
+                "name": "E3 WRONG STEEP OUT"
               }
             ],
             "legs": [
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147357030",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147357031",
+                  "name": "E3 WRONG STEEP IN"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147354803",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147354804",
+                  "name": "E3 WRONG STEEP OUT"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147354802"
                 ],
@@ -181090,6 +181952,16 @@
                 "problem": null
               },
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147354803",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147354804",
+                  "name": "E3 WRONG STEEP OUT"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147357030",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147357031",
+                  "name": "E3 WRONG STEEP IN"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147354801",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147361528",
@@ -181107,7 +181979,13 @@
             ],
             "routeLengthMetres": 275.647,
             "roundTripSeconds": 70.07428,
-            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147357031"],
+            "refuelsAt": [
+              {
+                "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147357030",
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147357031",
+                "name": "E3 WRONG STEEP IN"
+              }
+            ],
             "risks": [],
             "riskCount": 0
           },
@@ -181120,15 +181998,27 @@
             "stops": [
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147464224",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147464225"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147464225",
+                "name": "E5 Different Fuel No replace IN"
               },
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147464772",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147464773"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147464773",
+                "name": "E5 Different Fuel No replace OUT"
               }
             ],
             "legs": [
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147464224",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147464225",
+                  "name": "E5 Different Fuel No replace IN"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147464772",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147464773",
+                  "name": "E5 Different Fuel No replace OUT"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147464222",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147467478",
@@ -181138,6 +182028,16 @@
                 "problem": null
               },
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147464772",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147464773",
+                  "name": "E5 Different Fuel No replace OUT"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147464224",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147464225",
+                  "name": "E5 Different Fuel No replace IN"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147464770",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147465431",
@@ -181149,7 +182049,13 @@
             ],
             "routeLengthMetres": 141.214,
             "roundTripSeconds": 43.24583,
-            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147464225"],
+            "refuelsAt": [
+              {
+                "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147464224",
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147464225",
+                "name": "E5 Different Fuel No replace IN"
+              }
+            ],
             "risks": [],
             "riskCount": 0
           },
@@ -181162,15 +182068,27 @@
             "stops": [
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146928911",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146928912"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146928912",
+                "name": "B1 RIGHT IN LOOP 1"
               },
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146921863",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146921864"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146921864",
+                "name": "B1 RIGHT OUT LOOP 1"
               }
             ],
             "legs": [
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146928911",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146928912",
+                  "name": "B1 RIGHT IN LOOP 1"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146921863",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146921864",
+                  "name": "B1 RIGHT OUT LOOP 1"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146928907",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146921862"
@@ -181179,6 +182097,16 @@
                 "problem": null
               },
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146921863",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146921864",
+                  "name": "B1 RIGHT OUT LOOP 1"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146928911",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146928912",
+                  "name": "B1 RIGHT IN LOOP 1"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146919489",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146963122",
@@ -181192,7 +182120,13 @@
             ],
             "routeLengthMetres": 149.083,
             "roundTripSeconds": 64.15092,
-            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2146928912"],
+            "refuelsAt": [
+              {
+                "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146928911",
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146928912",
+                "name": "B1 RIGHT IN LOOP 1"
+              }
+            ],
             "risks": [],
             "riskCount": 0
           },
@@ -181205,15 +182139,27 @@
             "stops": [
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146923639",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146923640"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146923640",
+                "name": "B1 RIGHT IN LOOP 2"
               },
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146922925",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146922926"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146922926",
+                "name": "B1 RIGHT OUT LOOP 2"
               }
             ],
             "legs": [
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146923639",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146923640",
+                  "name": "B1 RIGHT IN LOOP 2"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146922925",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146922926",
+                  "name": "B1 RIGHT OUT LOOP 2"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146923637",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146922924"
@@ -181222,6 +182168,16 @@
                 "problem": null
               },
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146922925",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146922926",
+                  "name": "B1 RIGHT OUT LOOP 2"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146923639",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146923640",
+                  "name": "B1 RIGHT IN LOOP 2"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146922923",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146930158",
@@ -181238,7 +182194,13 @@
             ],
             "routeLengthMetres": 246.338,
             "roundTripSeconds": 64.1584,
-            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2146922926"],
+            "refuelsAt": [
+              {
+                "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146922925",
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146922926",
+                "name": "B1 RIGHT OUT LOOP 2"
+              }
+            ],
             "risks": [],
             "riskCount": 0
           },
@@ -181251,15 +182213,27 @@
             "stops": [
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147028453",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147028454"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147028454",
+                "name": "B1 WRONG IN LOOP 2"
               },
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147027717",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147027718"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147027718",
+                "name": "B1 WRONG OUT LOOP 2"
               }
             ],
             "legs": [
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147028453",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147028454",
+                  "name": "B1 WRONG IN LOOP 2"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147027717",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147027718",
+                  "name": "B1 WRONG OUT LOOP 2"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147028451",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147041270",
@@ -181269,6 +182243,16 @@
                 "problem": null
               },
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147027717",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147027718",
+                  "name": "B1 WRONG OUT LOOP 2"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147028453",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147028454",
+                  "name": "B1 WRONG IN LOOP 2"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147027715",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147042023",
@@ -181292,8 +182276,10 @@
                 "from": null,
                 "stop": {
                   "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147029083",
-                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029084"
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029084",
+                  "name": "B1 WRONG OUT LOOP 1"
                 },
+                "routeStops": [],
                 "position": {
                   "x": 2380.33,
                   "y": -1690.47,
@@ -181316,14 +182302,16 @@
                   {
                     "stop": {
                       "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147029083",
-                      "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029084"
+                      "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147029084",
+                      "name": "B1 WRONG OUT LOOP 1"
                     },
                     "vehicles": ["Persistent_Level:PersistentLevel.BP_Truck_C_2146887078"]
                   },
                   {
                     "stop": {
                       "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147028453",
-                      "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147028454"
+                      "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147028454",
+                      "name": "B1 WRONG IN LOOP 2"
                     },
                     "vehicles": ["Persistent_Level:PersistentLevel.BP_Truck_C_2147036105"]
                   }
@@ -181344,15 +182332,27 @@
             "stops": [
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147110103",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110104"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110104",
+                "name": "B3 1"
               },
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147105816",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147105817"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147105817",
+                "name": "B3 3"
               }
             ],
             "legs": [
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147110103",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110104",
+                  "name": "B3 1"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147105816",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147105817",
+                  "name": "B3 3"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147110101",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147110913",
@@ -181363,6 +182363,16 @@
                 "problem": null
               },
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147105816",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147105817",
+                  "name": "B3 3"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147110103",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110104",
+                  "name": "B3 1"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147105812",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147030122",
@@ -181384,8 +182394,21 @@
                 "from": null,
                 "stop": {
                   "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147110103",
-                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110104"
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110104",
+                  "name": "B3 1"
                 },
+                "routeStops": [
+                  {
+                    "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147110103",
+                    "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110104",
+                    "name": "B3 1"
+                  },
+                  {
+                    "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147105816",
+                    "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147105817",
+                    "name": "B3 3"
+                  }
+                ],
                 "position": {
                   "x": 2245.79,
                   "y": -1767.48,
@@ -181414,8 +182437,10 @@
                 "from": null,
                 "stop": {
                   "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147110914",
-                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110915"
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110915",
+                  "name": "B3 2"
                 },
+                "routeStops": [],
                 "position": {
                   "x": 2276.62,
                   "y": -1767.48,
@@ -181440,15 +182465,27 @@
             "stops": [
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147245027",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147245028"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147245028",
+                "name": "E1 IN"
               },
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147245668",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147245669"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147245669",
+                "name": "E1 OUT"
               }
             ],
             "legs": [
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147245027",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147245028",
+                  "name": "E1 IN"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147245668",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147245669",
+                  "name": "E1 OUT"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147245025",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147248404",
@@ -181459,6 +182496,16 @@
                 "problem": null
               },
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147245668",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147245669",
+                  "name": "E1 OUT"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147245027",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147245028",
+                  "name": "E1 IN"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147245666",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147181919",
@@ -181470,7 +182517,13 @@
             ],
             "routeLengthMetres": 204.11,
             "roundTripSeconds": 48.65254,
-            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147245028"],
+            "refuelsAt": [
+              {
+                "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147245027",
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147245028",
+                "name": "E1 IN"
+              }
+            ],
             "risks": [],
             "riskCount": 0
           },
@@ -181483,7 +182536,8 @@
             "stops": [
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147260704",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147260705"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147260705",
+                "name": "E1 Wrong IN"
               }
             ],
             "legs": [],
@@ -181498,8 +182552,10 @@
                 "from": null,
                 "stop": {
                   "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147260704",
-                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147260705"
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147260705",
+                  "name": "E1 Wrong IN"
                 },
+                "routeStops": [],
                 "position": {
                   "x": 2354.58,
                   "y": -1429.48,
@@ -181525,8 +182581,16 @@
                 "from": null,
                 "stop": {
                   "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147260704",
-                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147260705"
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147260705",
+                  "name": "E1 Wrong IN"
                 },
+                "routeStops": [
+                  {
+                    "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147260704",
+                    "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147260705",
+                    "name": "E1 Wrong IN"
+                  }
+                ],
                 "position": {
                   "x": 2354.58,
                   "y": -1429.48,
@@ -181557,15 +182621,27 @@
             "stops": [
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147455818",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147455819"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147455819",
+                "name": "E2 WRONG IN"
               },
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147455085",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147455086"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147455086",
+                "name": "E2 WRONG OUT"
               }
             ],
             "legs": [
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147455818",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147455819",
+                  "name": "E2 WRONG IN"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147455085",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147455086",
+                  "name": "E2 WRONG OUT"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Tractor_C_2147455816",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Tractor_C_2147457331",
@@ -181575,6 +182651,16 @@
                 "problem": null
               },
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147455085",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147455086",
+                  "name": "E2 WRONG OUT"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147455818",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147455819",
+                  "name": "E2 WRONG IN"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Tractor_C_2147455083",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Tractor_C_2147456602",
@@ -181586,7 +182672,13 @@
             ],
             "routeLengthMetres": 179.008,
             "roundTripSeconds": 44.36838,
-            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147455819"],
+            "refuelsAt": [
+              {
+                "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147455818",
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147455819",
+                "name": "E2 WRONG IN"
+              }
+            ],
             "risks": [],
             "riskCount": 0
           },
@@ -181599,15 +182691,27 @@
             "stops": [
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147372891",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147372892"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147372892",
+                "name": "IO IN"
               },
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147356364",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147356365"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147356365",
+                "name": "IO OUT"
               }
             ],
             "legs": [
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147372891",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147372892",
+                  "name": "IO IN"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147356364",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147356365",
+                  "name": "IO OUT"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147356363"
                 ],
@@ -181615,6 +182719,16 @@
                 "problem": null
               },
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147356364",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147356365",
+                  "name": "IO OUT"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147372891",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147372892",
+                  "name": "IO IN"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147356360",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147379832",
@@ -181627,8 +182741,16 @@
             "routeLengthMetres": 204.11,
             "roundTripSeconds": 49.41507,
             "refuelsAt": [
-              "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147356365",
-              "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147372892"
+              {
+                "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147356364",
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147356365",
+                "name": "IO OUT"
+              },
+              {
+                "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147372891",
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147372892",
+                "name": "IO IN"
+              }
             ],
             "risks": [],
             "riskCount": 0
@@ -181642,15 +182764,27 @@
             "stops": [
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146944130",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146944131"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146944131",
+                "name": "r1 IN"
               },
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147455154",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147455155"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147455155",
+                "name": "R1 OUT"
               }
             ],
             "legs": [
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146944130",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146944131",
+                  "name": "r1 IN"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147455154",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147455155",
+                  "name": "R1 OUT"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146937059",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2146937061",
@@ -181664,6 +182798,16 @@
                 "problem": null
               },
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147455154",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147455155",
+                  "name": "R1 OUT"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146944130",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146944131",
+                  "name": "r1 IN"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147453376",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147452627",
@@ -181677,7 +182821,13 @@
             ],
             "routeLengthMetres": 408.108,
             "roundTripSeconds": 72.24641,
-            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2146944131"],
+            "refuelsAt": [
+              {
+                "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2146944130",
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2146944131",
+                "name": "r1 IN"
+              }
+            ],
             "risks": [],
             "riskCount": 0
           },
@@ -181690,15 +182840,27 @@
             "stops": [
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147413326",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147413327"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147413327",
+                "name": ""
               },
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147414150",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147414151"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147414151",
+                "name": ""
               }
             ],
             "legs": [
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147413326",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147413327",
+                  "name": ""
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147414150",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147414151",
+                  "name": ""
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Truck_C_2147413324",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Truck_C_2147417673",
@@ -181708,6 +182870,16 @@
                 "problem": null
               },
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147414150",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147414151",
+                  "name": ""
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147413326",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147413327",
+                  "name": ""
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Truck_C_2147414148",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Truck_C_2147417125",
@@ -181719,7 +182891,13 @@
             ],
             "routeLengthMetres": 105.075,
             "roundTripSeconds": 41.84307,
-            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147413327"],
+            "refuelsAt": [
+              {
+                "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147413326",
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147413327",
+                "name": ""
+              }
+            ],
             "risks": [],
             "riskCount": 0
           },
@@ -181732,19 +182910,32 @@
             "stops": [
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147110103",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110104"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110104",
+                "name": "B3 1"
               },
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147110914",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110915"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110915",
+                "name": "B3 2"
               },
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147105816",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147105817"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147105817",
+                "name": "B3 3"
               }
             ],
             "legs": [
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147110103",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110104",
+                  "name": "B3 1"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147110914",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110915",
+                  "name": "B3 2"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147110101",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147110913"
@@ -181753,6 +182944,16 @@
                 "problem": null
               },
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147110914",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110915",
+                  "name": "B3 2"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147105816",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147105817",
+                  "name": "B3 3"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147110910",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147105815"
@@ -181761,6 +182962,16 @@
                 "problem": null
               },
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147105816",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147105817",
+                  "name": "B3 3"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147110103",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110104",
+                  "name": "B3 1"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147105812",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147030122",
@@ -181773,7 +182984,13 @@
             ],
             "routeLengthMetres": 199.126,
             "roundTripSeconds": 64.00304,
-            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110915"],
+            "refuelsAt": [
+              {
+                "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147110914",
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110915",
+                "name": "B3 2"
+              }
+            ],
             "risks": [
               {
                 "kind": "stationOnThroughPath",
@@ -181785,8 +183002,10 @@
                 "from": null,
                 "stop": {
                   "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147110914",
-                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110915"
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147110915",
+                  "name": "B3 2"
                 },
+                "routeStops": [],
                 "position": {
                   "x": 2276.62,
                   "y": -1767.48,
@@ -181811,15 +183030,27 @@
             "stops": [
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147237433",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147237434"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147237434",
+                "name": "f1 coal fuel limited"
               },
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147216250",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147216251"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147216251",
+                "name": "far off station"
               }
             ],
             "legs": [
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147237433",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147237434",
+                  "name": "f1 coal fuel limited"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147216250",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147216251",
+                  "name": "far off station"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147237421",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147257243",
@@ -181841,6 +183072,16 @@
                 "problem": null
               },
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147216250",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147216251",
+                  "name": "far off station"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147237433",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147237434",
+                  "name": "f1 coal fuel limited"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147216248",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147247544",
@@ -181858,7 +183099,13 @@
             ],
             "routeLengthMetres": 1486.783,
             "roundTripSeconds": 166.2857,
-            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147237434"],
+            "refuelsAt": [
+              {
+                "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147237433",
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147237434",
+                "name": "f1 coal fuel limited"
+              }
+            ],
             "risks": [
               {
                 "kind": "noFuelOnTheRoute",
@@ -181867,8 +183114,21 @@
                 "from": null,
                 "stop": {
                   "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147237433",
-                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147237434"
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147237434",
+                  "name": "f1 coal fuel limited"
                 },
+                "routeStops": [
+                  {
+                    "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147237433",
+                    "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147237434",
+                    "name": "f1 coal fuel limited"
+                  },
+                  {
+                    "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147216250",
+                    "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147216251",
+                    "name": "far off station"
+                  }
+                ],
                 "position": {
                   "x": 2257.62,
                   "y": -1920.48,
@@ -181899,15 +183159,27 @@
             "stops": [
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147359439",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147359440"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147359440",
+                "name": "r2 in"
               },
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147358682",
-                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147358683"
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147358683",
+                "name": "r2 out"
               }
             ],
             "legs": [
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147359439",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147359440",
+                  "name": "r2 in"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147358682",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147358683",
+                  "name": "r2 out"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147359437",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147363355",
@@ -181920,6 +183192,16 @@
                 "problem": null
               },
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147358682",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147358683",
+                  "name": "r2 out"
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147359439",
+                  "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147359440",
+                  "name": "r2 in"
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147358680",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147360832",
@@ -181932,7 +183214,13 @@
             ],
             "routeLengthMetres": 283.075,
             "roundTripSeconds": 59.76946,
-            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_TruckStation_C_2147359440"],
+            "refuelsAt": [
+              {
+                "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147359439",
+                "station": "Persistent_Level:PersistentLevel.Build_TruckStation_C_2147359440",
+                "name": "r2 in"
+              }
+            ],
             "risks": [],
             "riskCount": 0
           },
@@ -181945,15 +183233,27 @@
             "stops": [
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147179820",
-                "station": "Persistent_Level:PersistentLevel.Build_FluidTruckStation_C_2147179821"
+                "station": "Persistent_Level:PersistentLevel.Build_FluidTruckStation_C_2147179821",
+                "name": ""
               },
               {
                 "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147182396",
-                "station": "Persistent_Level:PersistentLevel.Build_FluidTruckStation_C_2147182397"
+                "station": "Persistent_Level:PersistentLevel.Build_FluidTruckStation_C_2147182397",
+                "name": ""
               }
             ],
             "legs": [
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147179820",
+                  "station": "Persistent_Level:PersistentLevel.Build_FluidTruckStation_C_2147179821",
+                  "name": ""
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147182396",
+                  "station": "Persistent_Level:PersistentLevel.Build_FluidTruckStation_C_2147182397",
+                  "name": ""
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147179816",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147182395"
@@ -181962,6 +183262,16 @@
                 "problem": null
               },
               {
+                "from": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147182396",
+                  "station": "Persistent_Level:PersistentLevel.Build_FluidTruckStation_C_2147182397",
+                  "name": ""
+                },
+                "to": {
+                  "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147179820",
+                  "station": "Persistent_Level:PersistentLevel.Build_FluidTruckStation_C_2147179821",
+                  "name": ""
+                },
                 "paths": [
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147182392",
                   "Persistent_Level:PersistentLevel.Build_VehiclePath_Universal_C_2147179819"
@@ -181972,7 +183282,13 @@
             ],
             "routeLengthMetres": 106.939,
             "roundTripSeconds": 41.72425,
-            "refuelsAt": ["Persistent_Level:PersistentLevel.Build_FluidTruckStation_C_2147179821"],
+            "refuelsAt": [
+              {
+                "node": "Persistent_Level:PersistentLevel.Build_VehiclePathNode_DockingStation_C_2147179820",
+                "station": "Persistent_Level:PersistentLevel.Build_FluidTruckStation_C_2147179821",
+                "name": ""
+              }
+            ],
             "risks": [],
             "riskCount": 0
           }

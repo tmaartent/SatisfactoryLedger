@@ -22,7 +22,7 @@ internal sealed class MachineTools(LedgerClient ledger, SnapshotChoice snapshots
         [Description("An item they make, by its in-game name, e.g. \"Iron Plate\".")] string? makes = null,
         [Description("A building, by its in-game name, e.g. \"Constructor\".")] string? building = null,
         [Description("running, starved, outputBlocked or noRecipe.")] string? status = null,
-        [Description("The snapshot's id from list_snapshots; leave it out for the newest.")] string? snapshotId = null,
+        [Description(SnapshotChoice.IdHelp)] string? snapshotId = null,
         [Description("How many to give at most; 25 when left out.")] int limit = 25,
         CancellationToken cancellationToken = default)
     {

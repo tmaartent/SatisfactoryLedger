@@ -6,7 +6,7 @@ import { DesignRiskKind } from '../../api/models/design-risk-kind';
 import { DesignRiskKindResponse } from '../../api/models/design-risk-kind-response';
 import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { DesignRisksResponse } from '../../api/models/design-risks-response';
-import { designRiskListing, DesignRiskNames, PipeRisk, pipeRisksOf } from './design-risk-list';
+import { designRiskListing, PipeRisk, pipeRisksOf } from './design-risk-list';
 import { PipeDesignTab } from './pipe-design-tab';
 
 const kind = (
@@ -32,6 +32,7 @@ const risk = (
 ): DesignRiskResponse => ({
   kind: of,
   piece,
+  pieceClassName: 'Build_PipelinePump_C',
   position: { x: 0, y: 0, z: 0 },
   machines: [],
   unconnected,
@@ -77,17 +78,12 @@ const report: DesignRisksResponse = {
   ],
 };
 
-const names: DesignRiskNames = {
-  piece: (id) => `piece ${id}`,
-  building: (className) => className,
-};
-
 @Component({
   imports: [PipeDesignTab],
   template: `<app-pipe-design-tab
     [kinds]="report.kinds"
     [listing]="listing()"
-    [names]="names"
+    [buildingName]="buildingName"
     [partsLinkToPlace]="partsLinkToPlace()"
     [(showUnconnected)]="showUnconnected"
     [(unticked)]="unticked"
@@ -98,7 +94,7 @@ const names: DesignRiskNames = {
 })
 class Host {
   readonly report = report;
-  readonly names = names;
+  readonly buildingName = (className: string) => `named ${className}`;
   readonly risks = signal(pipeRisksOf(report.risks));
   readonly partsLinkToPlace = signal(false);
   readonly showUnconnected = signal(false);
@@ -180,8 +176,8 @@ describe('PipeDesignTab: the design risks by kind, one row per kind (BR-A24, BR-
     const { row } = await render();
 
     const pump = row('A pump without power').querySelector('li')!;
-    expect(pump.textContent).toContain('piece pump-1');
-    expect(pump.textContent).toContain('Build_Blender_C ×2');
+    expect(pump.textContent).toContain('named Build_PipelinePump_C');
+    expect(pump.textContent).toContain('named Build_Blender_C ×2');
     expect(pump.textContent).toContain('3 pipes only unpowered pumps lift');
     const part = row('A secondary output not at the bottom').querySelector('li')!;
     expect(part.textContent).toContain('above the lowest other source: 1.5 m');

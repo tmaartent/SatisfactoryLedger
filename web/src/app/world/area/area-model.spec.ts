@@ -62,6 +62,7 @@ describe('area model', () => {
       const risk = (x: number): DesignRiskResponse => ({
         kind: 'feedPipeBelowTheInput',
         piece: `pipe at ${x} m`,
+        pieceClassName: 'Build_Pipeline_C',
         position: { x, y: 5, z: 0 },
         machines: [],
         unconnected: false,

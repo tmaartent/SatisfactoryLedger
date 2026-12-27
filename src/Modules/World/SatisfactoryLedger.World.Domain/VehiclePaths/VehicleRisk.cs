@@ -13,6 +13,8 @@ public sealed record VehicleRisk(
 {
     public BuildableId? From { get; init; }
 
+    public IReadOnlyList<BuildableId> RouteStops { get; init; } = [];
+
     public bool? FluidStation { get; init; }
 
     public IReadOnlyList<VehicleWait> Waits { get; init; } = [];

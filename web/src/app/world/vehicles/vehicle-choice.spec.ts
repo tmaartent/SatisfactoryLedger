@@ -168,7 +168,14 @@ describe('vehicleChoice: the order of the vehicles', () => {
 });
 
 describe('vehicleChoice: the vehicles whose route drives over a path', () => {
-  const leg = (...paths: string[]) => ({ paths, lengthMetres: 10, problem: null });
+  const stop = { node: 'node', station: null, name: null };
+  const leg = (...paths: string[]) => ({
+    from: stop,
+    to: stop,
+    paths,
+    lengthMetres: 10,
+    problem: null,
+  });
   const onOneRoad: VehiclesResponse = {
     ...twoTrucks,
     vehicles: [

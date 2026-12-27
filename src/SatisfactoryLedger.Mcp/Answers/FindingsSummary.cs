@@ -8,4 +8,5 @@ internal sealed record FindingsSummary(
     int Bottlenecks,
     int UnusedSupply,
     int UnknownSupply,
-    IReadOnlyList<MachineGroup> BelowFullSpeed);
+    IReadOnlyList<MachineGroup> BelowFullSpeed,
+    DesignRisksInBrief DesignRisks);
