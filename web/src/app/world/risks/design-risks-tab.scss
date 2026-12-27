@@ -70,6 +70,7 @@ li {
   padding: 2px 0 2px 12px;
 }
 
+li > a,
 li > button {
   display: block;
   box-sizing: border-box;
@@ -80,11 +81,18 @@ li > button {
   color: inherit;
   font: inherit;
   text-align: left;
+  text-decoration: none;
   background: none;
   cursor: pointer;
 }
 
+li > a strong {
+  color: var(--mat-sys-primary);
+}
+
+li > a:hover,
 li > button:hover,
+li > a[aria-current='true'],
 li > button[aria-pressed='true'] {
   background: var(--mat-sys-surface-container-high);
 }

@@ -17,6 +17,8 @@ import { getSnapshot } from '../../api/fn/world/get-snapshot';
 import { getWorldMap } from '../../api/fn/world/get-world-map';
 import { traceFactories } from '../../api/fn/world/trace-factories';
 import { ArrangementSummary } from '../../api/models/arrangement-summary';
+import { DesignRiskKind } from '../../api/models/design-risk-kind';
+import { DesignRiskOrder } from '../../api/models/design-risk-order';
 import { DesignRisksResponse } from '../../api/models/design-risks-response';
 import { DronesResponse } from '../../api/models/drones-response';
 import { FactoryTrace } from '../../api/models/factory-trace';
@@ -26,7 +28,7 @@ import { RailsResponse } from '../../api/models/rails-response';
 import { CatalogNames } from '../../shared/catalog-names';
 import { Sidebar } from '../../sidebar/sidebar';
 import { SidebarTabs } from '../../sidebar/sidebar-tabs';
-import { PipeRiskKind } from '../design-risks/design-risk-list';
+import { RiskKind } from '../risks/risk-kind';
 import { noRails } from '../rails/rail-analysis';
 import { statusColours } from './map-model';
 import { MapPage } from './map-page';
@@ -101,12 +103,12 @@ const run = (id: string, requestedAt: string, unroutedBelts = 0): ArrangementSum
 });
 
 const kind = (
-  of: PipeRiskKind['kind'],
-  order: PipeRiskKind['order'],
+  of: DesignRiskKind,
+  order: DesignRiskOrder,
   title: string,
   count: number,
   summary = '',
-): PipeRiskKind => ({
+): RiskKind<DesignRiskKind, DesignRiskOrder> => ({
   kind: of,
   title,
   summary,
@@ -942,9 +944,7 @@ describe('the world map of a snapshot', () => {
   });
 
   describe('the Pipe design tab (BR-A24, BR-A25)', () => {
-    const rows = (tabs: HTMLElement) => [
-      ...tabs.querySelectorAll('.pipe-design app-pipe-design-tab details'),
-    ];
+    const rows = (tabs: HTMLElement) => [...tabs.querySelectorAll('.pipe-design details')];
 
     it("lists the snapshot's design risks under their kind, a needless kind among them", async () => {
       const { tabs, open } = await render('s1');

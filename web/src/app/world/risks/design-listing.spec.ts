@@ -14,9 +14,10 @@ interface PathRisk extends DesignRisk {
 
 const family: DesignRiskFamily<PathRisk, Order> = {
   orderTitles: { stops: 'Stops trucks', slows: 'Slows trucks' },
-  colours: { gap: 'red', steep: 'orange', narrow: 'grey' },
+  colourOf: () => 'red',
   named: 'path risks',
   noneText: 'No path risks.',
+  unusedWord: 'unused',
   unusedText: (count) => `${count} on unused paths`,
   placeOf: (risk) => `Path ${risk.sitsAt}`,
   concernsOf: () => null,
