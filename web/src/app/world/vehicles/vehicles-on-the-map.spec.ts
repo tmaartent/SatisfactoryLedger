@@ -935,7 +935,12 @@ describe('vehiclesOnTheMap: the Vehicles tab', () => {
   });
 });
 
-const stop = (station: string | null) => ({ node: `node of ${station}`, station, name: station });
+const stop = (station: string | null) => ({
+  node: `node of ${station}`,
+  station,
+  name: station,
+  fluid: station === null ? null : station.startsWith('Water'),
+});
 
 const leg = (
   from: string | null,

@@ -59,5 +59,5 @@ internal sealed record VehiclesResponse(
 
     private static double PerMinute(string exact) => Math.Round(Rate.FromExactString(exact).ToDouble(), RateDecimals);
 
-    private static VehicleStopResponse StopOf(VehicleStopResult stop) => new(stop.Node, stop.Station, stop.Name);
+    private static VehicleStopResponse StopOf(VehicleStopResult stop) => new(stop.Node, stop.Station, stop.Name, stop.Fluid);
 }

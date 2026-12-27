@@ -311,7 +311,12 @@ describe('the vehicle path key of the legend', () => {
   });
 });
 
-const nodeStop = (index: number) => ({ node: `node ${index}`, station: null, name: null });
+const nodeStop = (index: number) => ({
+  node: `node ${index}`,
+  station: null,
+  name: null,
+  fluid: null,
+});
 
 const vehicle = (name: string, legs: string[][], marks: Partial<VehicleResponse> = {}) =>
   ({
@@ -946,7 +951,7 @@ const vehicleRisk = (marks: Partial<VehicleRiskResponse>): VehicleRiskResponse =
   vehicles: [],
   sitsAt: 'a crossing',
   from: null,
-  stop: { node: 'crossing', station: null, name: null },
+  stop: { node: 'crossing', station: null, name: null, fluid: null },
   routeStops: [],
   position: { x: 25, y: 0, z: 10 },
   numbers: [],

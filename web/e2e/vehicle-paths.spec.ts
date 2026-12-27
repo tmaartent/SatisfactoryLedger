@@ -1,6 +1,6 @@
 import { Locator, Page } from '@playwright/test';
 
-import { trucks } from './api';
+import { holdBack, trucks } from './api';
 import recorded from './fixtures/api.json' with { type: 'json' };
 import { evidence, expect, pages, tabLiesOverPage, test, touch, whole } from './test';
 import {
@@ -653,6 +653,19 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(routeOutline(page)).toHaveCount(0);
     await expect(paths(page, '.off-route')).toHaveCount(0);
     await expect(routeStops(page)).toHaveCount(0);
+
+    const letTheMapIn = await holdBack(page, new RegExp(`/snapshots/${trucks}/map$`));
+    await page.goto(truckWorld);
+    await openVehicles(page);
+    await vehicleButton(page, 'IO').click();
+    await expect(details.locator('ol.stops li')).toHaveText(['IO IN', 'IO OUT']);
+    await expect(details.locator('.refuels-at')).toContainText('IO OUT');
+    await expect(details).not.toContainText('hands out');
+    await details.locator('ol.stops').scrollIntoViewIfNeeded();
+    await evidence(page, 'vehicle-stops-before-the-map', details);
+    await letTheMapIn();
+    await expect(details.locator('.refuels-at')).toContainText('IO OUT, which hands out');
+    await expect(details.locator('ol.stops li')).toHaveText(['IO IN', 'IO OUT']);
   });
 
   test('says why the vehicles could not be worked out, that a snapshot imported before vehicle paths had its vehicles not read, that one imported before saved places shows where they stood after importing the save again, that legacy paths and vehicles whose stops hold unknown fuel were skipped, that the fuel stops wait for the flow analysis, and at which fuel stop the belts bring too little', async ({
