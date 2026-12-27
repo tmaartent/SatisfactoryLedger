@@ -64,8 +64,9 @@ try {
             "#$($_.number) by " + (($_.blockedBy.nodes | Where-Object { $_.state -eq 'OPEN' } | ForEach-Object { "#$($_.number)" }) -join ', ')
         }) -join '; ')
     }
-    # The review runs every ten step logs (skill step-log): counted from the commit that added the newest review, or the
-    # later one that added its "## Closed" section, so a card's Status line changing doesn't reset the count.
+    # The review runs every ten step logs of a feature or a fix, by their Kind line (skill step-log): counted from the
+    # commit that added the newest review, or the later one that added its "## Closed" section, so a card's Status line
+    # changing doesn't reset the count.
     $review = git log -1 --diff-filter=A --format=%H -- docs/architecture/reviews
     $closed = git log -1 --format=%H -G '^## Closed$' -- docs/architecture/reviews
     if ($review -and $closed -and $closed -ne $review) {
@@ -73,9 +74,10 @@ try {
         if ($LASTEXITCODE -eq 0) { $review = $closed }
     }
     if ($review) {
-        $logsSinceReview = @(git log --diff-filter=A --format= --name-only "$review..HEAD" -- docs/guide/log | Where-Object { $_ }).Count
+        $logsSinceReview = @(git log --diff-filter=A --format= --name-only "$review..HEAD" -- docs/guide/log |
+            Where-Object { $_ -and (Test-Path $_) -and (Select-String -Path $_ -Pattern '^\*\*Kind:\*\* (feature|fix)\s*$' -Quiet) }).Count
         if ($logsSinceReview -ge 10) {
-            $lines += "- Architecture review due: $logsSinceReview step logs since the last one (/improve-codebase-architecture; propose it before new work)"
+            $lines += "- Architecture review due: $logsSinceReview features and fixes since the last one (/improve-codebase-architecture; propose it before new work)"
         }
     }
     # A neighbour's AppHost holds the ports this session's would need, and a killed run's server and browsers hold memory.
