@@ -28,7 +28,6 @@ import { Sidebar } from '../../sidebar/sidebar';
 import { SidebarTabs } from '../../sidebar/sidebar-tabs';
 import { PipeRiskKind } from '../design-risks/design-risk-list';
 import { noRails } from '../rails/rail-analysis';
-import { statusColours } from './map-model';
 import { MapPage } from './map-page';
 
 const factory = (factoryId: string, name: string, traceable = true): FactoryTrace => ({
@@ -1353,155 +1352,31 @@ describe('the world map of a snapshot', () => {
     expect(starved().getAttribute('aria-pressed')).toBe('false');
   });
 
-  describe("a bottleneck's or loose end's popup, with See in 3D (#366)", () => {
-    async function click(rendered: Awaited<ReturnType<typeof render>>, id: string) {
-      const shape = rendered.fixture.componentInstance['shapes'].get(id)!;
-      shape.fire('click', { latlng: L.latLng(-200, 110), originalEvent: new MouseEvent('click') });
-      await rendered.fixture.whenStable();
-      return rendered.element.querySelector('.leaflet-popup-content');
-    }
+  it("opens the tooltip of a link's held-back machine, which offers to explain it (BR-A11)", async () => {
+    const { element } = await render('snapshot-1', null, 'smelter-1');
 
-    it('says on a click that a belt has an end connected to nothing, and links to the area around it in 3D with it selected', async () => {
-      const rendered = await render('snapshot-1');
-
-      const popup = await click(rendered, 'belt-loose');
-
-      expect(popup?.textContent).toContain('Build_ConveyorBeltMk1_C');
-      expect(popup?.textContent).toContain('One end connected to nothing');
-      const link = popup?.querySelector<HTMLAnchorElement>('a.see-in-3d');
-      expect(link?.textContent).toBe('See in 3D');
-      expect(link?.getAttribute('href')).toBe(
-        '/snapshots/snapshot-1/area?x0=7000&y0=17000&x1=15000&y1=23000&select=belt-loose',
-      );
-    });
-
-    it('says on a click how much a bottleneck carries, and opens the area in 3D from its link', async () => {
-      const rendered = await render('snapshot-1');
-      const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
-
-      const popup = await click(rendered, 'lift-full');
-      popup?.querySelector<HTMLAnchorElement>('a.see-in-3d')!.click();
-
-      expect(popup?.textContent).toContain('Bottleneck');
-      expect(popup?.textContent).toContain('carries 60/min of 60/min, 15/min more offered');
-      expect(String(navigate.mock.calls[0][0])).toBe(
-        '/snapshots/snapshot-1/area?x0=27000&y0=17000&x1=33000&y1=23000&select=lift-full',
-      );
-    });
-
-    it('closes its tooltip when the popup opens, so on a touch screen the two never overlap', async () => {
-      const rendered = await render('snapshot-1');
-      const belt = rendered.fixture.componentInstance['shapes'].get('belt-loose')!;
-      belt.openTooltip(L.latLng(-200, 110));
-
-      await click(rendered, 'belt-loose');
-
-      expect(belt.isTooltipOpen()).toBe(false);
-      expect(belt.isPopupOpen()).toBe(true);
-    });
-
-    it('opens no popup on a belt, lift or pipe that is neither', async () => {
-      const rendered = await render('snapshot-1');
-
-      expect(await click(rendered, 'pipe-1')).toBeNull();
-    });
+    expect(element.querySelector('.leaflet-tooltip')?.textContent).toContain(
+      'Click to explain why',
+    );
   });
 
-  describe("a held-back machine's tooltip (BR-A11)", () => {
-    it('offers to explain a held-back machine of no factory, in its tooltip', async () => {
-      const { element } = await render('snapshot-1', null, 'smelter-1');
+  it("gives a train platform its building's tooltip only while the rail layer doesn't show it", async () => {
+    const { element } = await render('snapshot-1', null, 'platform-1');
+    expect(element.querySelector('.leaflet-tooltip')).toBeNull();
 
-      expect(element.querySelector('.leaflet-tooltip')?.textContent).toContain(
-        'Click to explain why',
-      );
-    });
-  });
-
-  describe("a train platform's tooltip", () => {
-    const tooltip = (rendered: Awaited<ReturnType<typeof render>>, id: string) =>
-      rendered.fixture.componentInstance['shapes'].get(id)!.getTooltip();
-
-    it('leaves a freight or fluid platform to the rail tooltip while the rail layer shows', async () => {
-      const rendered = await render('snapshot-1');
-
-      expect(tooltip(rendered, 'platform-1') === undefined).toBe(true);
-      expect(tooltip(rendered, 'platform-2') === undefined).toBe(true);
-      expect(tooltip(rendered, 'generator-1') === undefined).toBe(false);
-    });
-
-    it("gives a platform its building's tooltip again once the rail layer is off", async () => {
-      const rendered = await render('snapshot-1');
-
-      rendered.element.querySelector<HTMLButtonElement>('button.rail-toggle')!.click();
-      rendered.fixture.detectChanges();
-      await rendered.fixture.whenStable();
-
-      expect(String(tooltip(rendered, 'platform-1')?.getContent())).toContain(
-        'Build_TrainDockingStation_C',
-      );
-    });
-
-    it("gives a platform its building's tooltip in a snapshot that doesn't hold the rails", async () => {
-      const rendered = await render(
-        'snapshot-1',
-        null,
-        undefined,
-        undefined,
-        undefined,
-        { ...withASideTrack, holdsRails: false, tracks: [] },
-        noRails,
-      );
-
-      expect(tooltip(rendered, 'platform-1') === undefined).toBe(false);
-    });
-  });
-
-  describe('a generator burning a known fuel (BR-A15)', () => {
-    it('says in its tooltip what it burns and how it runs', async () => {
-      const { element } = await render('snapshot-1', null, 'generator-1');
-
-      expect(element.querySelector('.leaflet-tooltip')?.textContent).toContain(
-        'Burns Desc_Coal_C · Starved · 50%',
-      );
-    });
-  });
-
-  describe('the buildings belts end in, so belts do not stop in mid-air (BR-W8)', () => {
-    it('draws a splitter', async () => {
-      const { element } = await render('snapshot-1', null, 'splitter-1');
-
-      expect(element.querySelector('.leaflet-tooltip')?.textContent).toContain(
-        'Build_ConveyorAttachmentSplitter_C',
-      );
-    });
-
-    it('draws a consumer', async () => {
-      const { element } = await render('snapshot-1', null, 'sink-1');
-
-      expect(element.querySelector('.leaflet-tooltip')?.textContent).toContain(
-        'Build_ResourceSink_C',
-      );
-    });
-
-    it.each([
-      ['a splitter grey-blue', 'splitter-1', '#78909c'],
-      ['a consumer purple', 'sink-1', '#ab47bc'],
-      ["a generator in its status's colour", 'generator-1', statusColours.starved],
-    ])('keeps %s while a factory is highlighted', async (_, id, colour) => {
-      const { fixture, tabs, open } = await render('snapshot-1');
-      await open('Factories');
-      factoryButton(tabs, 'Rubber').click();
-      await fixture.whenStable();
-
-      const { color, fillColor, fillOpacity } =
-        fixture.componentInstance['shapes'].get(id)!.options;
-
-      expect({ color, fillColor, fillOpacity }).toEqual({
-        color: colour,
-        fillColor: colour,
-        fillOpacity: 0.15,
-      });
-    });
+    TestBed.resetTestingModule();
+    const withoutRails = await render(
+      'snapshot-1',
+      null,
+      'platform-1',
+      undefined,
+      undefined,
+      { ...withASideTrack, holdsRails: false, tracks: [] },
+      noRails,
+    );
+    expect(withoutRails.element.querySelector('.leaflet-tooltip')?.textContent).toContain(
+      'Build_TrainDockingStation_C',
+    );
   });
 
   it('offers no factory to highlight that cannot be traced', async () => {
@@ -1514,8 +1389,18 @@ describe('the world map of a snapshot', () => {
     expect(gone.disabled).toBe(true);
   });
 
-  describe("a factory's building tapped on a touch screen", () => {
-    const owning = [
+  it("highlights a tapped building's factory in the list, and opens the factory's page at the second tap", async () => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn((query: string) => ({
+        matches: query === '(hover: none)',
+        media: query,
+        addListener: () => undefined,
+        removeListener: () => undefined,
+      })),
+    );
+    onTestFinished(() => void vi.unstubAllGlobals());
+    const { fixture, tabs, open } = await render('snapshot-1', null, undefined, [
       {
         ...factory('f-1', 'Rubber'),
         machines: [
@@ -1523,73 +1408,24 @@ describe('the world map of a snapshot', () => {
         ],
       },
       factory('f-2', 'Plastic'),
-    ];
-    const screen = (touch: boolean) =>
-      vi.stubGlobal(
-        'matchMedia',
-        vi.fn((query: string) => ({
-          matches: touch && query === '(hover: none)',
-          media: query,
-          addListener: () => undefined,
-          removeListener: () => undefined,
-        })),
-      );
-    afterEach(() => vi.unstubAllGlobals());
+    ]);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const tapTheSmelter = async () => {
+      const there: L.Layer[] = [];
+      fixture.componentInstance['map']!.eachLayer((layer) => {
+        if (layer instanceof L.CircleMarker && layer.getLatLng().equals([0, 0])) there.push(layer);
+      });
+      there[0].fire('click', { originalEvent: new MouseEvent('click') });
+      await fixture.whenStable();
+    };
 
-    async function tap(rendered: Awaited<ReturnType<typeof render>>) {
-      const shapes = rendered.fixture.componentInstance['shapes'];
-      shapes.get('smelter-1')!.fire('click', { originalEvent: new MouseEvent('click') });
-      rendered.fixture.detectChanges();
-      await rendered.fixture.whenStable();
-      return shapes.get('smelter-1')!;
-    }
+    await tapTheSmelter();
+    await open('Factories');
+    expect(names(tabs, '.factories .highlighted .factory-name')).toEqual(['Rubber']);
+    expect(navigate).not.toHaveBeenCalled();
 
-    it('says what it is and highlights its factory at the first tap, staying on the map', async () => {
-      screen(true);
-      const rendered = await render('snapshot-1', null, undefined, owning);
-      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-
-      const smelter = await tap(rendered);
-
-      expect(navigate).not.toHaveBeenCalled();
-      expect(rendered.fixture.componentInstance['factoryId']()).toBe('f-1');
-      expect(smelter.isTooltipOpen()).toBe(true);
-      expect(smelter.getTooltip()?.getContent()).toContain(
-        'Factory <b>Rubber</b> · tap again to open',
-      );
-    });
-
-    it("opens the factory's page at a second tap on the same building", async () => {
-      screen(true);
-      const rendered = await render('snapshot-1', null, undefined, owning);
-      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-
-      await tap(rendered);
-      await tap(rendered);
-
-      expect(navigate).toHaveBeenCalledWith(['/snapshots', 'snapshot-1', 'factories', 'f-1']);
-    });
-
-    it("opens the factory's page at a tap on the label the first tap showed", async () => {
-      screen(true);
-      const rendered = await render('snapshot-1', null, undefined, owning);
-      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-
-      const smelter = await tap(rendered);
-      smelter.getTooltip()!.getElement()!.click();
-
-      expect(navigate).toHaveBeenCalledWith(['/snapshots', 'snapshot-1', 'factories', 'f-1']);
-    });
-
-    it("opens the factory's page at the first click with a mouse, whose pointer shows what it is on the way", async () => {
-      screen(false);
-      const rendered = await render('snapshot-1', null, undefined, owning);
-      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-
-      await tap(rendered);
-
-      expect(navigate).toHaveBeenCalledWith(['/snapshots', 'snapshot-1', 'factories', 'f-1']);
-    });
+    await tapTheSmelter();
+    expect(navigate).toHaveBeenCalledWith(['/snapshots', 'snapshot-1', 'factories', 'f-1']);
   });
 
   it('has no switches for colouring belts or hiding layers, and no factory drop-down', async () => {

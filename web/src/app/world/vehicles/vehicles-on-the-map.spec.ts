@@ -594,6 +594,15 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
     expect(drawn('.truck-station.picked')).toHaveLength(0);
     expect(drawn('path.picked-vehicle-path')).toHaveLength(1);
   });
+
+  it('highlights no clicked truck station while an area is being chosen', () => {
+    const { drawn, choosingAnArea } = onAMap();
+    choosingAnArea.set(true);
+
+    click(drawn('.truck-station.fluid')[0]);
+
+    expect(drawn('.truck-station.picked')).toHaveLength(0);
+  });
 });
 
 const stood = (name: string, x: number, y = 0, yaw = 0): MapVehicle => ({
@@ -2007,6 +2016,16 @@ describe('vehiclesOnTheMap: the vehicle path design risks (BR-A29)', () => {
       summary: 'Paths end here.',
       place: 'Path node at 50, 0: paths only arrive',
     });
+  });
+
+  it('chooses no risk whose mark is clicked while an area is being chosen', async () => {
+    const { onTheMap, element, choosingAnArea } = await withRisks();
+    choosingAnArea.set(true);
+
+    click(element.querySelectorAll('.design-risk')[1]);
+    TestBed.tick();
+
+    expect(onTheMap.design.picked()).toBeNull();
   });
 
   it('unlights a risk on an unused network when those are hidden again', async () => {
