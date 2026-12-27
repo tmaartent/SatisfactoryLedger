@@ -14,7 +14,7 @@ internal static class WorldMap
         List<BuildableDocument> placed = [.. snapshot.Buildables.Where(buildable => buildable.Position is not null)];
         IEnumerable<BuildableDocument> Having(BuildableDocumentRole role) => placed.Where(buildable => buildable.Role == role);
         ILookup<bool, MapBuilding> outsideTheFlow = OutsideTheFlow(snapshot);
-        VehiclePathShapes vehiclePaths = VehiclePathShapes.Of(snapshot.VehiclePaths, TruckStationsInTheFlow.Of(snapshot));
+        MapVehiclePaths vehiclePaths = MapVehiclePaths.From(snapshot.VehiclePaths, TruckStationsInTheFlow.Of(snapshot));
         Dictionary<string, MapHeadLift> headLifts = (pipes?.HeadLifts ?? [])
             .ToDictionary(lift => lift.Pipe, lift => new MapHeadLift(lift.Status, lift.Metres), StringComparer.Ordinal);
 
@@ -52,10 +52,10 @@ internal static class WorldMap
                 .. outsideTheFlow[false],
             ],
             snapshot.Footprints ?? [],
-            MapRails.From(RailShapes.Of(snapshot.Rails)),
-            VehiclePathShapesToMap.PathsOf(vehiclePaths),
-            VehiclePathShapesToMap.TruckStationsOf(vehiclePaths),
-            VehiclePathShapesToMap.VehiclesOf(vehiclePaths),
+            MapRails.From(snapshot.Rails),
+            vehiclePaths.Paths,
+            vehiclePaths.TruckStations,
+            vehiclePaths.Vehicles,
             vehiclePaths.HoldsSavedPlaces);
     }
 
