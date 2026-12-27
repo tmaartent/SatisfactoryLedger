@@ -28,6 +28,7 @@ import { CatalogNames } from '../../shared/catalog-names';
 import { Sidebar } from '../../sidebar/sidebar';
 import { SidebarTabs } from '../../sidebar/sidebar-tabs';
 import { noRails } from '../rails/rail-analysis';
+import { statusColours } from './map-model';
 import { MapPage } from './map-page';
 
 const factory = (factoryId: string, name: string, traceable = true): FactoryTrace => ({
@@ -62,12 +63,11 @@ beforeEach(() => {
   vi.stubGlobal('ResizeObserver', ResizeObserverThatNeverCallsBackInJsdom);
 });
 
-afterEach(
-  () =>
-    new Promise((leafletDrewItsCanvasBeforeTheMapIsRemoved) =>
-      requestAnimationFrame(leafletDrewItsCanvasBeforeTheMapIsRemoved),
-    ),
-);
+const leafletDrewItsCanvas = () => new Promise((drawn) => requestAnimationFrame(drawn));
+
+afterEach(function beforeTheMapIsRemoved() {
+  return leafletDrewItsCanvas();
+});
 
 const run = (id: string, requestedAt: string, unroutedBelts = 0): ArrangementSummary => ({
   id,
@@ -1479,6 +1479,26 @@ describe('the world map of a snapshot', () => {
         'Build_ResourceSink_C',
       );
     });
+
+    it.each([
+      ['a splitter grey-blue', 'splitter-1', '#78909c'],
+      ['a consumer purple', 'sink-1', '#ab47bc'],
+      ["a generator in its status's colour", 'generator-1', statusColours.starved],
+    ])('keeps %s while a factory is highlighted', async (_, id, colour) => {
+      const { fixture, tabs, open } = await render('snapshot-1');
+      await open('Factories');
+      factoryButton(tabs, 'Rubber').click();
+      await fixture.whenStable();
+
+      const { color, fillColor, fillOpacity } =
+        fixture.componentInstance['shapes'].get(id)!.options;
+
+      expect({ color, fillColor, fillOpacity }).toEqual({
+        color: colour,
+        fillColor: colour,
+        fillOpacity: 0.15,
+      });
+    });
   });
 
   it('offers no factory to highlight that cannot be traced', async () => {
@@ -1624,6 +1644,27 @@ describe("the game's map picture under the world map", () => {
     const { element } = await render('snapshot-1', art);
 
     expect(images(element)).toHaveLength(2);
+  });
+
+  it('holds the map to the buildings beyond the picture too, on a second visit, when the picture is there before the world', async () => {
+    const width = vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(800);
+    const height = vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(600);
+    onTestFinished(() => {
+      width.mockRestore();
+      height.mockRestore();
+    });
+    const firstVisit = await render('snapshot-1', art);
+    await leafletDrewItsCanvas();
+    firstVisit.fixture.destroy();
+
+    const secondVisit = TestBed.createComponent(MapPage);
+    secondVisit.componentRef.setInput('id', 'snapshot-1');
+    await secondVisit.whenStable();
+
+    const heldTo = secondVisit.componentInstance['map']!.options.maxBounds;
+    const liftBeyondThePicture = L.latLng(-200, 300);
+    expect(heldTo).toBeInstanceOf(L.LatLngBounds);
+    expect(heldTo instanceof L.LatLngBounds && heldTo.contains(liftBeyondThePicture)).toBe(true);
   });
 
   it('shows the map without a picture before the map art is imported', async () => {
