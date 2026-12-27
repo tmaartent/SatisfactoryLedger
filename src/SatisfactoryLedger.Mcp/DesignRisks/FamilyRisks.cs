@@ -1,5 +1,3 @@
-using System.Text.Json;
-
 using SatisfactoryLedger.Mcp.Answers;
 using SatisfactoryLedger.Mcp.LedgerApi;
 
@@ -19,8 +17,6 @@ internal sealed record FamilyRisks
     public string? NotCheckedBecause { get; }
 
     public IReadOnlyList<DesignRiskAnswer> WorstFirst { get; }
-
-    public static IEnumerable<TRisk> EachOnce<TRisk>(IEnumerable<TRisk> risks) => risks.DistinctBy(risk => JsonSerializer.Serialize(risk));
 
     public RisksNotChecked? NotChecked(string? kind) => RisksNotChecked.Of(Kinds.Where(candidate => kind is null || candidate.Kind == kind), NotCheckedBecause);
 

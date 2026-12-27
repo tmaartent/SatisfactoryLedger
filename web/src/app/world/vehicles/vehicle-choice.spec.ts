@@ -3,11 +3,11 @@ import { TestBed } from '@angular/core/testing';
 
 import { Api } from '../../api/api';
 import { getVehicles } from '../../api/fn/world/get-vehicles';
-import { VehicleResponse } from '../../api/models/vehicle-response';
 import { VehicleRiskKind } from '../../api/models/vehicle-risk-kind';
 import { VehicleRiskOrder } from '../../api/models/vehicle-risk-order';
 import { VehicleRiskResponse } from '../../api/models/vehicle-risk-response';
-import { VehiclesResponse } from '../../api/models/vehicles-response';
+import { Fleet, Vehicle } from './fleet';
+import { answered } from './fleet.testing';
 import { VehicleChoiceOf, VehicleShapes } from './vehicle-choice';
 import { vehicleRiskChoice } from './vehicle-risk-choice';
 
@@ -16,7 +16,7 @@ const noDesign = async () => ({
   body: { risks: [], kinds: [], notCheckedBecause: null },
 });
 
-const vehicle = (id: string): VehicleResponse => ({
+const vehicle = (id: string): Vehicle => ({
   id,
   type: 'truck',
   name: id,
@@ -28,10 +28,9 @@ const vehicle = (id: string): VehicleResponse => ({
   roundTripSeconds: null,
   refuelsAt: [],
   risks: [],
-  riskCount: 0,
 });
 
-const twoTrucks: VehiclesResponse = {
+const twoTrucks: Fleet = {
   holdsVehiclePaths: true,
   vehicles: [vehicle('coal truck'), vehicle('ore truck')],
   vehicleRiskKinds: [],
@@ -47,13 +46,19 @@ const nowhere: VehicleShapes = {
 };
 
 async function choiceOfTwoTrucks(
-  answer: () => Promise<{ status: number; body: VehiclesResponse }> = async () => ({
+  answer: () => Promise<{ status: number; body: Fleet }> = async () => ({
     status: 200,
     body: twoTrucks,
   }),
   of: Partial<VehicleChoiceOf> = {},
 ) {
-  const api = { invoke$Response: (fn: unknown) => (fn === getVehicles ? answer() : noDesign()) };
+  const api = {
+    invoke$Response: async (fn: unknown) => {
+      if (fn !== getVehicles) return noDesign();
+      const { status, body } = await answer();
+      return { status, body: answered(body) };
+    },
+  };
   TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
   const { choice } = TestBed.runInInjectionContext(() =>
     vehicleRiskChoice({
@@ -128,7 +133,7 @@ const riskOf = (kind: VehicleRiskKind, id: string): VehicleRiskResponse => ({
 const kindOfRisk = (
   kind: VehicleRiskKind,
   order: VehicleRiskOrder,
-): VehiclesResponse['vehicleRiskKinds'][number] => ({
+): Fleet['vehicleRiskKinds'][number] => ({
   kind,
   title: kind,
   summary: '',
@@ -139,13 +144,13 @@ const kindOfRisk = (
   notCheckedBecause: null,
 });
 
-const mixedFleet: VehiclesResponse = {
+const mixedFleet: Fleet = {
   ...twoTrucks,
   vehicles: [
     vehicle('ant'),
     { ...vehicle('bee'), error: 'Out of fuel' },
-    { ...vehicle('cat'), risks: [riskOf('stationOnThroughPath', 'cat')], riskCount: 1 },
-    { ...vehicle('dog'), risks: [riskOf('stationUnreachable', 'dog')], riskCount: 1 },
+    { ...vehicle('cat'), risks: [riskOf('stationOnThroughPath', 'cat')] },
+    { ...vehicle('dog'), risks: [riskOf('stationUnreachable', 'dog')] },
   ],
   vehicleRiskKinds: [
     kindOfRisk('stationUnreachable', 'stopsTheVehicle'),
@@ -174,7 +179,7 @@ describe('vehicleChoice: the names of the stops', () => {
 
   it('names them while the map is still loading, in its legs, its risks and where it refuels too', async () => {
     const between = { ...riskOf('stationUnreachable', 'ore truck'), from: coalIn, stop: oreOut };
-    const fleet: VehiclesResponse = {
+    const fleet: Fleet = {
       ...twoTrucks,
       vehicles: [
         {
@@ -183,7 +188,6 @@ describe('vehicleChoice: the names of the stops', () => {
           legs: [{ from: coalIn, to: oreOut, paths: [], lengthMetres: null, problem: 'noWay' }],
           refuelsAt: [coalIn],
           risks: [between],
-          riskCount: 1,
         },
       ],
       vehicleRiskKinds: [kindOfRisk('stationUnreachable', 'stopsTheVehicle')],
@@ -230,7 +234,7 @@ describe('vehicleChoice: the vehicles whose route drives over a path', () => {
     lengthMetres: 10,
     problem: null,
   });
-  const onOneRoad: VehiclesResponse = {
+  const onOneRoad: Fleet = {
     ...twoTrucks,
     vehicles: [
       { ...vehicle('coal truck'), legs: [leg('quarry', 'road'), leg('road')] },
@@ -238,7 +242,7 @@ describe('vehicleChoice: the vehicles whose route drives over a path', () => {
       { ...vehicle('water'), name: '', type: 'fluidTruck', legs: [leg('lake'), leg('road')] },
     ],
   };
-  const answering = (body: VehiclesResponse) => async () => ({ status: 200, body });
+  const answering = (body: Fleet) => async () => ({ status: 200, body });
 
   it('names every vehicle of a path several routes drive once, with its type and the colour of the list', async () => {
     const choice = await choiceOfTwoTrucks(answering(onOneRoad));

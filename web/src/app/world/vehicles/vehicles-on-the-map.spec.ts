@@ -13,12 +13,12 @@ import { TruckStationFinding } from '../../api/models/truck-station-finding';
 import { VehicleLegResponse } from '../../api/models/vehicle-leg-response';
 import { VehiclePathDesignRiskResponse } from '../../api/models/vehicle-path-design-risk-response';
 import { VehiclePathDesignRisksResponse } from '../../api/models/vehicle-path-design-risks-response';
-import { VehicleResponse } from '../../api/models/vehicle-response';
 import { VehicleRiskResponse } from '../../api/models/vehicle-risk-response';
-import { VehiclesResponse } from '../../api/models/vehicles-response';
 import { removeMapWorkingAroundLeafletZoomTimer } from '../map/leaflet-zoom-timer-workaround';
 import { MapView } from '../map/map-view';
 import { VehicleShapes } from './vehicle-choice';
+import { Fleet, Vehicle } from './fleet';
+import { answered } from './fleet.testing';
 import { vehiclesOnTheMap } from './vehicles-on-the-map';
 
 const maps: L.Map[] = [];
@@ -112,7 +112,7 @@ const itsStations = [
   station('', 200, { vehiclePathNetwork: 2, unused: true }),
 ];
 
-const vehicle = (name: string, marks: Partial<VehicleResponse> = {}): VehicleResponse => ({
+const vehicle = (name: string, marks: Partial<Vehicle> = {}): Vehicle => ({
   id: `id of ${name}`,
   type: 'truck',
   name,
@@ -124,7 +124,6 @@ const vehicle = (name: string, marks: Partial<VehicleResponse> = {}): VehicleRes
   roundTripSeconds: null,
   refuelsAt: [],
   risks: [],
-  riskCount: 0,
   ...marks,
 });
 
@@ -137,7 +136,7 @@ const noVehicleRisks = {
   flowAnalysisPending: false,
 };
 
-const aFleet: VehiclesResponse = {
+const aFleet: Fleet = {
   ...noVehicleRisks,
   holdsVehiclePaths: true,
   vehicles: [
@@ -147,7 +146,7 @@ const aFleet: VehiclesResponse = {
   ],
 };
 
-const vehiclesNotRead: VehiclesResponse = {
+const vehiclesNotRead: Fleet = {
   holdsVehiclePaths: false,
   vehicles: [],
   vehicleRiskKinds: [],
@@ -155,7 +154,7 @@ const vehiclesNotRead: VehiclesResponse = {
   flowAnalysisPending: false,
 };
 
-const neverAnswered = new Promise<VehiclesResponse>(() => undefined);
+const neverAnswered = new Promise<Fleet>(() => undefined);
 
 const noDesignRisks: VehiclePathDesignRisksResponse = {
   risks: [],
@@ -166,10 +165,7 @@ const noDesignRisks: VehiclePathDesignRisksResponse = {
 function onAMap(
   paths: MapVehiclePath[] = aRoad,
   stations: MapTruckStation[] = itsStations,
-  vehicles:
-    | VehiclesResponse
-    | Promise<VehiclesResponse>
-    | (() => Promise<VehiclesResponse>) = neverAnswered,
+  vehicles: Fleet | Promise<Fleet> | (() => Promise<Fleet>) = neverAnswered,
   highlighted: MapView['highlight'] = () => undefined,
   designRisks: VehiclePathDesignRisksResponse = noDesignRisks,
   savedPlaces: Pick<VehicleShapes, 'vehicles' | 'holdsSavedPlaces'> = {
@@ -178,7 +174,10 @@ function onAMap(
   },
 ) {
   const answers = new Map<unknown, unknown>([
-    [getVehicles, vehicles],
+    [
+      getVehicles,
+      async () => answered(await (typeof vehicles === 'function' ? vehicles() : vehicles)),
+    ],
     [getVehiclePathDesignRisks, designRisks],
   ]);
   const api = {
@@ -571,7 +570,7 @@ const stood = (name: string, x: number, y = 0, yaw = 0): MapVehicle => ({
 
 async function aFleetOnTheMap(
   vehicles: MapVehicle[] = [stood('', 20), stood('f1', 100, 40, 90), stood('v1', 140)],
-  fleet: VehiclesResponse | (() => Promise<VehiclesResponse>) = aFleet,
+  fleet: Fleet | (() => Promise<Fleet>) = aFleet,
 ) {
   const page = onAMap(aRoad, itsStations, fleet, undefined, undefined, {
     vehicles,
@@ -970,16 +969,14 @@ const aBrokenRun = vehicle('v1', {
   ],
 });
 
-const runs: VehiclesResponse = {
+const runs: Fleet = {
   ...noVehicleRisks,
   holdsVehiclePaths: true,
   vehicles: [aRun, aBrokenRun],
 };
 
 describe('vehiclesOnTheMap: the vehicles of a clicked path', () => {
-  function clickingPaths(
-    fleet: VehiclesResponse | Promise<VehiclesResponse> | (() => Promise<VehiclesResponse>) = runs,
-  ) {
+  function clickingPaths(fleet: Fleet | Promise<Fleet> | (() => Promise<Fleet>) = runs) {
     const page = onAMap(aRoad, itsStations, fleet);
     const clickPath = (marks: string) => {
       click(page.drawn(`path.vehicle-path${marks}`)[0]);
@@ -990,10 +987,7 @@ describe('vehiclesOnTheMap: the vehicles of a clicked path', () => {
     return { ...page, clickPath, popup, names };
   }
 
-  async function clickedPath(
-    marks: string,
-    fleet: VehiclesResponse | (() => Promise<VehiclesResponse>) = runs,
-  ) {
+  async function clickedPath(marks: string, fleet: Fleet | (() => Promise<Fleet>) = runs) {
     const page = clickingPaths(fleet);
     await page.settled();
     page.clickPath(marks);
@@ -1030,7 +1024,7 @@ describe('vehiclesOnTheMap: the vehicles of a clicked path', () => {
   });
 
   it("doesn't claim that no route drives there while the vehicles are pending, and lists them once known", async () => {
-    let answer: (fleet: VehiclesResponse) => void = () => undefined;
+    let answer: (fleet: Fleet) => void = () => undefined;
     const { clickPath, popup, names, settled } = clickingPaths(
       new Promise((resolve) => (answer = resolve)),
     );
@@ -1382,7 +1376,6 @@ const cutOff = (name: string, risks: VehicleRiskResponse[]) =>
       leg('Water out', 'Ore in', { paths: [], lengthMetres: null, problem: 'noWay' }),
     ],
     risks,
-    riskCount: risks.length,
   });
 
 const stopsTheVehicle = {
@@ -1393,7 +1386,7 @@ const stopsTheVehicle = {
   notCheckedBecause: null,
 } as const;
 
-const atRisk: VehiclesResponse = {
+const atRisk: Fleet = {
   holdsVehiclePaths: true,
   vehicles: [
     vehicle('f1'),
@@ -1437,6 +1430,17 @@ describe('vehiclesOnTheMap: the vehicle risks (BR-A30)', () => {
     onTheMap.choice.chosen.set(`id of ${name}`);
     return onTheMap.choice.details()!.risks[0];
   };
+
+  it('gives a risk of several vehicles as one object to each of them', async () => {
+    const { choice } = await choosing('cut off');
+    const [ofCutOff] = choice.details()!.risks;
+
+    choice.chosen.set('id of cut off too');
+
+    expect(ofCutOff.risk.kind).toBe('stationUnreachable');
+    expect(choice.details()!.risks.map(({ risk }) => risk)).toEqual([ofCutOff.risk]);
+    expect(choice.details()!.risks[0].risk).toBe(ofCutOff.risk);
+  });
 
   it('counts the risks of each vehicle, one of several vehicles on each of them', async () => {
     const { choice } = await choosing('f1');
@@ -1595,7 +1599,6 @@ describe('vehiclesOnTheMap: the vehicle risks (BR-A30)', () => {
         stops: [stop('Ore in')],
         legs: [leg('Ore in', 'Ore in', { paths: ['short'], lengthMetres: 3, problem: null })],
         risks: [shared],
-        riskCount: 1,
       });
     const shared = vehicleRisk({ vehicles: ['id of a', 'id of b', 'id of c'] });
     const { onTheMap, drawn, openTab, settled } = onAMap([path('short', 0, 3)], itsStations, {
@@ -1668,13 +1671,13 @@ describe('vehiclesOnTheMap: while the flow analysis is still being worked out', 
     vehicles: ['id of cut off'],
     stop: stop('Ore in'),
   });
-  const pending: VehiclesResponse = { ...atRisk, flowAnalysisPending: true };
-  const analysed: VehiclesResponse = {
+  const pending: Fleet = { ...atRisk, flowAnalysisPending: true };
+  const analysed: Fleet = {
     ...atRisk,
-    vehicles: [cutOff('cut off', [unreachable, incompatible, fuelStop])],
+    vehicles: [cutOff('cut off', [fuelStop, unreachable, incompatible])],
   };
 
-  const waiting = async (...answers: (VehiclesResponse | Error)[]) => {
+  const waiting = async (...answers: (Fleet | Error)[]) => {
     const ask = vi.fn(async () => {
       const answer = structuredClone(answers.length > 1 ? answers.shift()! : answers[0]);
       if (answer instanceof Error) throw answer;
@@ -1705,7 +1708,7 @@ describe('vehiclesOnTheMap: while the flow analysis is still being worked out', 
     expect(ask).toHaveBeenCalledTimes(3);
   });
 
-  it('keeps the chosen vehicle and its picked risk, and leaves the map where it is', async () => {
+  it('keeps the chosen vehicle and its picked risk when a fuel stop moves the risk along the list, and leaves the map where it is', async () => {
     const { choice, after, highlighted } = await waiting(pending, analysed);
     choice.chosen.set('id of cut off');
     TestBed.tick();
@@ -1721,7 +1724,7 @@ describe('vehiclesOnTheMap: while the flow analysis is still being worked out', 
   });
 
   it('keeps the chosen vehicle chosen when a fuel stop found for it moves its row up', async () => {
-    const fleet = (risks: VehicleRiskResponse[]): VehiclesResponse => ({
+    const fleet = (risks: VehicleRiskResponse[]): Fleet => ({
       ...atRisk,
       vehicles: [vehicle('a1'), cutOff('cut off', risks)],
       vehicleRiskKinds: [

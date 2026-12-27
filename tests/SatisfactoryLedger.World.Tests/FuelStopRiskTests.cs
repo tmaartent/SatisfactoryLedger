@@ -38,7 +38,7 @@ public class FuelStopRiskTests
     {
         VehiclesResponse answer = VehiclesResponse.From(Stored.WithTheFlow(Bringing(toTheMine: 14).Build(), error: null));
 
-        VehicleRiskResponse risk = Assert.Single(answer.Vehicles.Single(vehicle => vehicle.Id == Fast).Risks);
+        VehicleRiskResponse risk = answer.VehicleRisks[Assert.Single(answer.Vehicles.Single(vehicle => vehicle.Id == Fast).RiskIndexes)];
         Assert.Equal((Kind.FuelStopCantKeepUp, Mine, Mine), (risk.Kind, risk.SitsAt, risk.Stop?.Station));
         Assert.Equal([Fast, Slow], risk.Vehicles);
         Assert.Equal([("needed", 15, "items/min"), ("the belts could bring", 14, "items/min")], risk.Numbers.Select(number => (number.Name, number.Value, number.Unit)));

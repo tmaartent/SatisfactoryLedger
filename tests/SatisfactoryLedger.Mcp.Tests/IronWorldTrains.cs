@@ -23,7 +23,7 @@ internal static partial class IronWorld
     public static FakeLedgerApi WithManyTrainsTooLong(int trains)
     {
         FakeLedgerApi api = Api();
-        FakeTrain[] tooLong = [.. Enumerable.Range(1, trains).Select(n => Train($"t-{n}", $"Train {n}", TooLong($"t-{n}")))];
+        RiskHolder[] tooLong = [.. Enumerable.Range(1, trains).Select(n => Train($"t-{n}", $"Train {n}", TooLong($"t-{n}")))];
         api.Answer(RailsPath, RailsWith(tooLong, new() { ["longerThanItsPlatforms"] = trains }));
         return api;
     }
@@ -105,12 +105,10 @@ internal static partial class IronWorld
         "longerThanItsPlatforms", [train], CoalMine, SteelWorks, "station", (100.5, 200, 10),
         numbers: [Number("train length", 120.5, "m"), Number("station length", 80, "m")]);
 
-    private sealed record FakeTrain(object[] Risks, Func<int[], object> AnswerPointingAt);
-
-    private static object RailsWith(FakeTrain[] trains, Dictionary<string, int> counts, string? notChecked = null)
+    private static object RailsWith(RiskHolder[] trains, Dictionary<string, int> counts, string? notChecked = null)
     {
-        object[] trainRisks = [.. trains.SelectMany(train => train.Risks).Distinct(ReferenceEqualityComparer.Instance).OfType<object>()];
-        return RailsWith([.. trains.Select(train => train.AnswerPointingAt([.. train.Risks.Select(risk => Array.IndexOf(trainRisks, risk))]))], trainRisks, counts, notChecked);
+        (object[] answered, object[] trainRisks) = RiskHolder.Answered(trains);
+        return RailsWith(answered, trainRisks, counts, notChecked);
     }
 
     private static object RailsWith(object[] trains, object[] trainRisks, Dictionary<string, int> counts, string? notChecked) => new
@@ -134,10 +132,10 @@ internal static partial class IronWorld
         trainRisksNotCheckedBecause = notChecked,
     };
 
-    private static FakeTrain Train(string id, string name, params object[] risks) =>
+    private static RiskHolder Train(string id, string name, params object[] risks) =>
         Train(id, name, [CoalMine, SteelWorks], [Leg(CoalMine, SteelWorks, 812.5), Leg(SteelWorks, CoalMine, 790)], [], risks);
 
-    private static FakeTrain Train(string id, string name, object?[] stops, object[] legs, object[] unpredictableLegs, object[] risks) => new(risks, riskIndexes => new
+    private static RiskHolder Train(string id, string name, object?[] stops, object[] legs, object[] unpredictableLegs, object[] risks) => new(risks, riskIndexes => new
     {
         id,
         name,

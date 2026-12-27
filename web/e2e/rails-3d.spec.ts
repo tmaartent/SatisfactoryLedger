@@ -323,6 +323,7 @@ test.describe('the rails in the 3D view of an area (ADR-0024)', () => {
           tracks: [],
           switches: [],
           trains: [],
+          trainRisks: [],
           trainRiskKinds: [],
           trainRisksNotCheckedBecause: NotCheckedWithoutRails,
         },

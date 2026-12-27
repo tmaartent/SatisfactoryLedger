@@ -1,10 +1,9 @@
 import { MapVehicle } from '../../api/models/map-vehicle';
-import { VehicleResponse } from '../../api/models/vehicle-response';
-import { VehiclesResponse } from '../../api/models/vehicles-response';
 import { TooltipText } from '../marks-on-the-map';
 import { routeColours } from '../route-colours';
 import { RiskKind } from '../risks/risk-kind';
 import { risksFirst } from '../risks/risks-first';
+import { Fleet, Vehicle } from './fleet';
 import { vehicleName, vehicleTypeNames } from './vehicle-path-facts';
 
 export interface ListedVehicle {
@@ -47,9 +46,9 @@ export type VehicleListing =
     };
 
 export function vehicleListing(
-  answer: VehiclesResponse | undefined,
+  answer: Fleet | undefined,
   failed: string | null,
-  listed: (vehicle: VehicleResponse) => boolean,
+  listed: (vehicle: Vehicle) => boolean,
 ): VehicleListing {
   if (failed !== null) return { state: 'failed', reason: failed };
   if (!answer) return { state: 'pending' };
@@ -65,7 +64,7 @@ export function vehicleListing(
         kind: vehicleTypeNames[vehicle.type],
         name: vehicleName(vehicle),
         error: vehicle.error,
-        riskCount: vehicle.riskCount,
+        riskCount: vehicle.risks.length,
       }),
     ),
     riskKinds: answer.vehicleRiskKinds,

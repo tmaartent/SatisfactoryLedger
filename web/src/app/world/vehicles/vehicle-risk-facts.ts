@@ -1,13 +1,12 @@
-import { VehicleResponse } from '../../api/models/vehicle-response';
 import { VehicleRiskOrder } from '../../api/models/vehicle-risk-order';
 import { VehicleRiskResponse } from '../../api/models/vehicle-risk-response';
 import { FuelStopResponse } from '../../api/models/fuel-stop-response';
-import { VehiclesResponse } from '../../api/models/vehicles-response';
 import { perMinute } from '../../shared/display';
 import { numberText } from '../risk-number';
 import { place } from '../risks/place';
 import { ConcernedList } from '../risks/risk-details';
 import { kindOf } from '../risks/risk-kind';
+import { Fleet, Vehicle } from './fleet';
 import { onNoPath } from './path-design';
 import { stopName } from './stop-name';
 import { routesOf, VehicleRoute } from './vehicle-route';
@@ -42,7 +41,7 @@ function waitingInTurn(waits: VehicleRiskResponse['waits'], namesOf: NamesOf) {
   return `${steps[0]} waits for ${[...steps.slice(1), steps[0]].join(', which waits for ')}`;
 }
 
-function fuelAndStops({ fuel, stops }: VehicleResponse, itemName: ItemName) {
+function fuelAndStops({ fuel, stops }: Vehicle, itemName: ItemName) {
   const names = stops.map(stopName).join(', ');
   return `fuel: ${fuel ? itemName(fuel) : 'none'}; stops: ${names}`;
 }
@@ -82,7 +81,7 @@ function placeText({ stop, position }: VehicleRiskResponse): string {
 }
 
 export function vehicleRiskFacts(
-  answer: VehiclesResponse,
+  answer: Fleet,
   risk: VehicleRiskResponse,
   itemName: ItemName,
 ): VehicleRiskFacts {

@@ -1,5 +1,5 @@
-import { VehicleResponse } from '../../api/models/vehicle-response';
 import { routeColours } from '../route-colours';
+import { Vehicle } from './fleet';
 import { vehicleName } from './vehicle-path-facts';
 
 export interface VehicleRoute {
@@ -9,7 +9,7 @@ export interface VehicleRoute {
   readonly stops: ReadonlyMap<string, readonly number[]>;
 }
 
-function routeOf(vehicle: VehicleResponse, colour: string): VehicleRoute {
+function routeOf(vehicle: Vehicle, colour: string): VehicleRoute {
   const stops = new Map<string, number[]>();
   vehicle.stops.forEach(({ station }, index) => {
     if (station) stops.set(station, [...(stops.get(station) ?? []), index + 1]);
@@ -22,10 +22,7 @@ function routeOf(vehicle: VehicleResponse, colour: string): VehicleRoute {
   };
 }
 
-export function routesOf(
-  fleet: readonly VehicleResponse[],
-  vehicles: readonly string[],
-): VehicleRoute[] {
+export function routesOf(fleet: readonly Vehicle[], vehicles: readonly string[]): VehicleRoute[] {
   const colours = routeColours(fleet);
   return vehicles.flatMap((id) =>
     fleet

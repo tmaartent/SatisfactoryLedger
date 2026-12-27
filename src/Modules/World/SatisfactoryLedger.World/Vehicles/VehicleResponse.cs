@@ -13,5 +13,4 @@ internal sealed record VehicleResponse(
     double? RouteLengthMetres,
     double? RoundTripSeconds,
     IReadOnlyList<VehicleStopResponse> RefuelsAt,
-    IReadOnlyList<VehicleRiskResponse> Risks,
-    int RiskCount);
+    IReadOnlyList<int> RiskIndexes);

@@ -1,14 +1,13 @@
 import { computed, Resource, signal, Signal, WritableSignal } from '@angular/core';
 
 import { TrackPosition } from '../../api/models/track-position';
-import { VehicleResponse } from '../../api/models/vehicle-response';
 import { VehicleRiskResponse } from '../../api/models/vehicle-risk-response';
-import { VehiclesResponse } from '../../api/models/vehicles-response';
 import { WorldMapResponse } from '../../api/models/world-map-response';
 import { loaded } from '../../shared/loaded';
 import { problemMessage } from '../../shared/problem';
 import { sameContent } from '../../shared/same-content';
 import { SeeIn3dLink } from '../area/see-in-3d';
+import { Fleet, Vehicle } from './fleet';
 import { VehicleDetails, vehicleDetails } from './vehicle-details';
 import {
   atTheirSavedPlaces,
@@ -44,7 +43,7 @@ export interface VehicleChoice {
 }
 
 export interface AreaOfTheChoice {
-  lists(vehicle: VehicleResponse): boolean;
+  lists(vehicle: Vehicle): boolean;
   holds(place: TrackPosition): boolean;
 }
 
@@ -55,7 +54,7 @@ export interface VehicleChoiceOf {
   area?: AreaOfTheChoice;
 }
 
-export function listedIn(area: AreaOfTheChoice | undefined): (vehicle: VehicleResponse) => boolean {
+export function listedIn(area: AreaOfTheChoice | undefined): (vehicle: Vehicle) => boolean {
   return (vehicle) => area?.lists(vehicle) ?? true;
 }
 
@@ -67,7 +66,7 @@ export interface RiskOfTheChoice {
 
 export function vehicleChoice(
   of: VehicleChoiceOf,
-  answer: Resource<VehiclesResponse | undefined>,
+  answer: Resource<Fleet | undefined>,
   risks: RiskOfTheChoice,
 ): VehicleChoice {
   const { area } = of;
