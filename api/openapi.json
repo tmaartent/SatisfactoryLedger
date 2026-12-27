@@ -1325,7 +1325,7 @@
           "World"
         ],
         "summary": "What the Pipeline Manual advises against in a snapshot's pipe networks, whether or not it fails now",
-        "description": "Design risks, not findings: each kind with a title, a summary of the manual's advice and its pages. Positions are in metres. A risk on a network with no machine or extractor on it is unconnected. Worked out in the background after the import with the head lifts and stored (ADR-0037): 202 with status pending until they're ready, a problem with the reason when they failed.",
+        "description": "Design risks, not findings: each kind with a title, a summary of the manual's advice, its pages in the manual and its order (stops the flow, can stop a machine later, works badly, needless), listed in that order, with how many there are. A kind the snapshot lacks a fact for says why it wasn't checked. Positions are in metres. A risk on an unconnected network, one with no machine or extractor on it, is unused. Worked out in the background after the import with the head lifts and stored (ADR-0037): 202 with status pending until they're ready, a problem with the reason when they failed.",
         "operationId": "GetDesignRisks",
         "parameters": [
           {
@@ -2738,62 +2738,23 @@
       },
       "DesignRiskKind": {
         "enum": [
+          "shortOfHeadLift",
           "pumpWithoutPower",
           "pumpBuiltBackwards",
-          "valveBuiltBackwards",
-          "buffersInARow",
-          "splitWithAnUnlimitedBranch",
           "nearTheLimit",
-          "shortOfHeadLift",
-          "bufferTooHighToFill",
-          "fullLineWithNoLoopBack",
-          "feedPipeBelowTheInput",
-          "bufferOnAGasLine",
           "secondaryOutputNotAtTheBottom",
           "secondaryOutputFedBack",
+          "valveBuiltBackwards",
+          "splitWithAnUnlimitedBranch",
+          "fullLineWithNoLoopBack",
+          "feedPipeBelowTheInput",
           "machinesPastAHeapServedLast",
+          "bufferTooHighToFill",
+          "buffersInARow",
+          "bufferOnAGasLine",
           "pumpThatLiftsNothing",
           "pumpOnAGasLine"
         ]
-      },
-      "DesignRiskKindResponse": {
-        "required": [
-          "kind",
-          "title",
-          "summary",
-          "pages",
-          "count",
-          "checked",
-          "notCheckedBecause"
-        ],
-        "type": "object",
-        "properties": {
-          "kind": {
-            "$ref": "#/components/schemas/DesignRiskKind"
-          },
-          "title": {
-            "type": "string"
-          },
-          "summary": {
-            "type": "string"
-          },
-          "pages": {
-            "type": "string"
-          },
-          "count": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "checked": {
-            "type": "boolean"
-          },
-          "notCheckedBecause": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
       },
       "DesignRiskMachine": {
         "required": [
@@ -2840,6 +2801,14 @@
           }
         }
       },
+      "DesignRiskOrder": {
+        "enum": [
+          "stopsTheFlow",
+          "canStopAMachineLater",
+          "worksBadly",
+          "needless"
+        ]
+      },
       "DesignRiskPosition": {
         "required": [
           "x",
@@ -2869,7 +2838,7 @@
           "pieceClassName",
           "position",
           "machines",
-          "unconnected",
+          "unused",
           "numbers",
           "placement"
         ],
@@ -2893,7 +2862,7 @@
               "$ref": "#/components/schemas/DesignRiskMachine"
             }
           },
-          "unconnected": {
+          "unused": {
             "type": "boolean"
           },
           "numbers": {
@@ -2930,7 +2899,7 @@
           "kinds": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/DesignRiskKindResponse"
+              "$ref": "#/components/schemas/RiskKindResponseOfDesignRiskKindAndDesignRiskOrder"
             }
           }
         }
@@ -5449,6 +5418,49 @@
           },
           "inGame": {
             "type": "boolean"
+          }
+        }
+      },
+      "RiskKindResponseOfDesignRiskKindAndDesignRiskOrder": {
+        "required": [
+          "kind",
+          "title",
+          "summary",
+          "source",
+          "sourceUrl",
+          "order",
+          "count",
+          "notCheckedBecause"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/DesignRiskKind"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "order": {
+            "$ref": "#/components/schemas/DesignRiskOrder"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "notCheckedBecause": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

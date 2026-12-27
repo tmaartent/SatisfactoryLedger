@@ -5,5 +5,5 @@ internal sealed record PipeRiskResponse(
     string PieceClassName,
     DesignRiskPosition Position,
     IReadOnlyList<PipeRiskMachine> Machines,
-    bool Unconnected,
+    bool Unused,
     IReadOnlyList<DesignRiskNumber> Numbers);

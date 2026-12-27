@@ -65,7 +65,7 @@ describe('area model', () => {
         pieceClassName: 'Build_Pipeline_C',
         position: { x, y: 5, z: 0 },
         machines: [],
-        unconnected: false,
+        unused: false,
         numbers: [],
         placement: null,
       });

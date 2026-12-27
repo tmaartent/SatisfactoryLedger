@@ -3,7 +3,6 @@ import { Component, computed, input, model } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { DesignRiskKind } from '../../api/models/design-risk-kind';
-import { DesignRiskKindResponse } from '../../api/models/design-risk-kind-response';
 import { SecondaryOutputPlacement } from '../../api/models/secondary-output-placement';
 import {
   DesignRiskListing,
@@ -11,6 +10,7 @@ import {
   machineSummary,
   pipeDesignLooks,
   PipeRisk,
+  PipeRiskKind,
   placementTexts,
 } from './design-risk-list';
 import { numberText } from '../risk-number';
@@ -22,7 +22,7 @@ import { numberText } from '../risk-number';
   styleUrl: './pipe-design-tab.scss',
 })
 export class PipeDesignTab {
-  readonly kinds = input.required<DesignRiskKindResponse[]>();
+  readonly kinds = input.required<PipeRiskKind[]>();
   readonly listing = input.required<DesignRiskListing>();
   readonly buildingName = input.required<(className: string) => string>();
   readonly partsLinkToPlace = input(false);

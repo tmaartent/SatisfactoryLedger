@@ -1,5 +1,6 @@
 using SatisfactoryLedger.Catalog.Contracts;
 using SatisfactoryLedger.World.Contracts.Pipes;
+using SatisfactoryLedger.World.Contracts.Risks;
 using SatisfactoryLedger.World.Pipes;
 using SatisfactoryLedger.World.Results;
 using SatisfactoryLedger.World.Domain;
@@ -52,6 +53,9 @@ internal static class PipeTestWorld
 
     public static PipeResult ResultOf(SnapshotDocument snapshot) =>
         PipeResult.Compute(PipeLayoutDocument.From(snapshot));
+
+    public static RiskReportResult<DesignRiskKind, DesignRiskOrder, PipeDesignRiskDocument> DesignRisksOf(SnapshotDocument snapshot) =>
+        ResultOf(snapshot).DesignRisks;
 
     public static IReadOnlySet<string> Network(string sign)
     {

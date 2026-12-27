@@ -85,7 +85,7 @@ const withANeedlessPump = (at: { x: number; y: number; z: number }) => {
     pieceClassName: 'Build_WaterPump_C',
     position: at,
     machines: [],
-    unconnected: false,
+    unused: false,
     numbers: [{ name: 'room left without it', value: 8, unit: 'm' }],
     placement: null,
   });
@@ -105,12 +105,12 @@ const designRisksTile = (page: Page) =>
 const designRisks = `/api/v1/world/snapshots/${snapshot}/design-risks`;
 
 function recordedDesignRisks(): {
-  kinds: { kind: string; checked: boolean; notCheckedBecause?: string | null }[];
+  kinds: { kind: string; notCheckedBecause: string | null }[];
   risks: {
     kind: string;
     piece: string;
     position: { x: number; y: number; z: number };
-    unconnected: boolean;
+    unused: boolean;
     [more: string]: unknown;
   }[];
 } {
@@ -249,14 +249,8 @@ test.describe('the Pipe design tab in the 3D view (BR-A24, BR-A25)', () => {
     page,
   }) => {
     const body = recordedDesignRisks();
-    Object.assign(
-      body.kinds.find((one) => one.kind === 'bufferOnAGasLine')!,
-      {
-        checked: false,
-        notCheckedBecause:
-          "The snapshot doesn't say which fluids are gases: import the save again to check this.",
-      },
-    );
+    body.kinds.find((one) => one.kind === 'bufferOnAGasLine')!.notCheckedBecause =
+      "The snapshot doesn't say which fluids are gases: import the save again to check this.";
     await page.route(`**${designRisks}`, (route) => route.fulfill({ json: body }));
     await page.goto(pages.factory);
     await expect(page.locator('h1')).toContainText('Iron Plates');
@@ -270,9 +264,6 @@ test.describe('the Pipe design tab in the 3D view (BR-A24, BR-A25)', () => {
     await expect(found(page)).toHaveCount(0);
     await expect(kind(page, 'A feed pipe below the input').locator('summary')).toContainText('· 0');
     await expect(gasLine.locator('summary')).toContainText('· not checked');
-    await expect(tab(page).locator('.design-risks details').last()).toContainText(
-      'A fluid buffer on a gas line',
-    );
     await gasLine.locator('summary strong').click();
     await expect(gasLine).toContainText("The snapshot doesn't say which fluids are gases");
     await evidence(page, 'pipe-design-in-a-factory', tab(page));
@@ -285,7 +276,7 @@ test.describe('the Pipe design tab in the 3D view (BR-A24, BR-A25)', () => {
     const betweenTheSmelters = { x: 2522, y: -1976, z: 41 };
     const feedPipe = body.risks.find((risk) => risk.kind === 'feedPipeBelowTheInput')!;
     feedPipe.position = betweenTheSmelters;
-    body.risks.push({ ...feedPipe, piece: `${feedPipe.piece}1`, unconnected: true });
+    body.risks.push({ ...feedPipe, piece: `${feedPipe.piece}1`, unused: true });
     let ready = false;
     await page.route(`**${designRisks}`, (route) =>
       route.fulfill(ready ? { json: body } : { status: 202, json: { status: 'pending' } }),

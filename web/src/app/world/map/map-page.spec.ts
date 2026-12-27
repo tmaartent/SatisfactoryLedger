@@ -17,7 +17,6 @@ import { getSnapshot } from '../../api/fn/world/get-snapshot';
 import { getWorldMap } from '../../api/fn/world/get-world-map';
 import { traceFactories } from '../../api/fn/world/trace-factories';
 import { ArrangementSummary } from '../../api/models/arrangement-summary';
-import { DesignRiskKindResponse } from '../../api/models/design-risk-kind-response';
 import { DesignRisksResponse } from '../../api/models/design-risks-response';
 import { DronesResponse } from '../../api/models/drones-response';
 import { FactoryTrace } from '../../api/models/factory-trace';
@@ -27,6 +26,7 @@ import { RailsResponse } from '../../api/models/rails-response';
 import { CatalogNames } from '../../shared/catalog-names';
 import { Sidebar } from '../../sidebar/sidebar';
 import { SidebarTabs } from '../../sidebar/sidebar-tabs';
+import { PipeRiskKind } from '../design-risks/design-risk-list';
 import { noRails } from '../rails/rail-analysis';
 import { statusColours } from './map-model';
 import { MapPage } from './map-page';
@@ -101,18 +101,19 @@ const run = (id: string, requestedAt: string, unroutedBelts = 0): ArrangementSum
 });
 
 const kind = (
-  of: DesignRiskKindResponse['kind'],
+  of: PipeRiskKind['kind'],
+  order: PipeRiskKind['order'],
   title: string,
   count: number,
   summary = '',
-  pages = 'p. 5',
-): DesignRiskKindResponse => ({
+): PipeRiskKind => ({
   kind: of,
   title,
   summary,
-  pages,
+  source: 'Pipeline Manual, p. 5',
+  sourceUrl: 'https://example.test/Pipeline_Manual.pdf',
+  order,
   count,
-  checked: true,
   notCheckedBecause: null,
 });
 
@@ -170,7 +171,7 @@ const designRisks: DesignRisksResponse = {
         { id: 'blender-2', className: 'Build_Blender_C', recipe: null },
         { id: 'extractor-1', className: 'Build_WaterPump_C', recipe: null },
       ],
-      unconnected: false,
+      unused: false,
       numbers: [{ name: 'pipes only unpowered pumps lift', value: 3, unit: null }],
       placement: null,
     },
@@ -180,7 +181,7 @@ const designRisks: DesignRisksResponse = {
       pieceClassName: 'Build_PipelinePump_C',
       position: { x: 0, y: 80, z: 0 },
       machines: [],
-      unconnected: true,
+      unused: true,
       numbers: [{ name: 'pipe only unpowered pumps lift', value: 1, unit: null }],
       placement: null,
     },
@@ -190,7 +191,7 @@ const designRisks: DesignRisksResponse = {
       pieceClassName: 'Build_Pipeline_C',
       position: { x: 45, y: 0, z: 0 },
       machines: [{ id: 'refinery-1', className: 'Build_OilRefinery_C', recipe: null }],
-      unconnected: false,
+      unused: false,
       numbers: [{ name: 'above the lowest other source', value: 1.5, unit: 'm' }],
       placement: 'comesLast',
     },
@@ -200,7 +201,7 @@ const designRisks: DesignRisksResponse = {
       pieceClassName: 'Build_PipelinePump_C',
       position: { x: 30, y: 0, z: 0 },
       machines: [{ id: 'refinery-1', className: 'Build_OilRefinery_C', recipe: null }],
-      unconnected: false,
+      unused: false,
       numbers: [{ name: 'room left without it', value: 8, unit: 'm' }],
       placement: null,
     },
@@ -208,30 +209,29 @@ const designRisks: DesignRisksResponse = {
   kinds: [
     kind(
       'pumpWithoutPower',
+      'stopsTheFlow',
       'A pump without power',
       2,
       'An unpowered pump lifts nothing.',
-      'pp. 5, 7',
     ),
-    {
-      ...kind('bufferOnAGasLine', 'A fluid buffer on a gas line', 0),
-      checked: false,
-      notCheckedBecause: "The snapshot doesn't say which fluids are gases.",
-    },
-    kind('nearTheLimit', 'Near the limit', 0),
+    kind('nearTheLimit', 'canStopAMachineLater', 'Near the limit', 0),
     kind(
       'secondaryOutputNotAtTheBottom',
+      'canStopAMachineLater',
       'A secondary output not at the bottom',
       1,
       'It should come in lowest.',
-      'p. 16',
     ),
+    {
+      ...kind('bufferOnAGasLine', 'worksBadly', 'A fluid buffer on a gas line', 0),
+      notCheckedBecause: "The snapshot doesn't say which fluids are gases.",
+    },
     kind(
       'pumpThatLiftsNothing',
+      'needless',
       'A pump that lifts nothing',
       1,
       'Head lift does not stack.',
-      'p. 7',
     ),
   ],
 };
@@ -953,10 +953,10 @@ describe('the world map of a snapshot', () => {
 
       expect(rows(tabs).map((row) => row.querySelector('summary strong')?.textContent)).toEqual([
         'A pump without power',
-        'A secondary output not at the bottom',
-        'A pump that lifts nothing',
         'Near the limit',
+        'A secondary output not at the bottom',
         'A fluid buffer on a gas line',
+        'A pump that lifts nothing',
       ]);
     });
 

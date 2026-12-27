@@ -31,9 +31,30 @@ public sealed class WorldDesignRiskApiTests(LedgerApiFactory api) : IAsyncLifeti
         Assert.NotNull(pump["position"]!["x"]);
         Assert.StartsWith("Build_PipelinePump", pump["pieceClassName"]!.GetValue<string>(), StringComparison.Ordinal);
         Assert.Equal(2, pump["machines"]!.AsArray().Count);
-        Assert.False(pump["unconnected"]!.GetValue<bool>());
+        Assert.False(pump["unused"]!.GetValue<bool>());
         JsonNode kind = report["kinds"]!.AsArray().Single(kind => kind!["kind"]!.GetValue<string>() == "pumpWithoutPower")!;
-        Assert.Equal(("A pump without power", "pp. 5, 7", 1, true), (kind["title"]!.GetValue<string>(), kind["pages"]!.GetValue<string>(), kind["count"]!.GetValue<int>(), kind["checked"]!.GetValue<bool>()));
+        Assert.Equal(
+            ("A pump without power", "Pipeline Manual, pp. 5, 7", "stopsTheFlow", 1),
+            (kind["title"]!.GetValue<string>(), kind["source"]!.GetValue<string>(), kind["order"]!.GetValue<string>(), kind["count"]!.GetValue<int>()));
+        Assert.EndsWith("/Pipeline_Manual.pdf", kind["sourceUrl"]!.GetValue<string>(), StringComparison.Ordinal);
+        Assert.Null(kind["notCheckedBecause"]);
+    }
+
+    [Fact]
+    [Trait("Rule", "BR-A24")]
+    public async Task The_kinds_and_the_risks_come_in_the_kinds_order_what_stops_the_flow_first()
+    {
+        await _client.ImportAsync(CatalogClient.GameFile);
+        await _client.ImportResourceNodesAsync();
+        Snapshot snapshot = await _client.ImportSaveAsync(WorldClient.PipeTestWorld);
+
+        JsonNode report = await _client.GetWorkedOutAsync($"/api/v1/world/snapshots/{snapshot.Id}/design-risks");
+
+        List<JsonNode> kinds = [.. report["kinds"]!.AsArray().Select(kind => kind!)];
+        Assert.Equal(["stopsTheFlow", "canStopAMachineLater", "worksBadly", "needless"], kinds.Select(kind => kind["order"]!.GetValue<string>()).Distinct());
+        Assert.Equal(
+            kinds.Where(kind => kind["count"]!.GetValue<int>() > 0).Select(kind => kind["kind"]!.GetValue<string>()),
+            report["risks"]!.AsArray().Select(risk => risk!["kind"]!.GetValue<string>()).Distinct());
     }
 
     [Fact]
@@ -50,7 +71,9 @@ public sealed class WorldDesignRiskApiTests(LedgerApiFactory api) : IAsyncLifeti
         Assert.NotNull(pump["position"]!["x"]);
         Assert.Equal("m", pump["numbers"]![0]!["unit"]!.GetValue<string>());
         JsonNode kind = report["kinds"]!.AsArray().Single(kind => kind!["kind"]!.GetValue<string>() == "pumpThatLiftsNothing")!;
-        Assert.Equal(("A pump that lifts nothing", "p. 7", 1, true), (kind["title"]!.GetValue<string>(), kind["pages"]!.GetValue<string>(), kind["count"]!.GetValue<int>(), kind["checked"]!.GetValue<bool>()));
+        Assert.Equal(
+            ("A pump that lifts nothing", "Pipeline Manual, p. 7", "needless", 1),
+            (kind["title"]!.GetValue<string>(), kind["source"]!.GetValue<string>(), kind["order"]!.GetValue<string>(), kind["count"]!.GetValue<int>()));
     }
 
     [Fact]
@@ -64,7 +87,7 @@ public sealed class WorldDesignRiskApiTests(LedgerApiFactory api) : IAsyncLifeti
 
         List<JsonNode> kinds = [.. report["kinds"]!.AsArray().Select(kind => kind!).Where(kind => kind["kind"]!.GetValue<string>() != "pumpOnAGasLine")];
         Assert.Equal(15, kinds.Count);
-        Assert.All(kinds, kind => Assert.True(kind!["count"]!.GetValue<int>() > 0 && kind["checked"]!.GetValue<bool>(), kind["kind"]!.GetValue<string>()));
+        Assert.All(kinds, kind => Assert.True(kind!["count"]!.GetValue<int>() > 0 && kind["notCheckedBecause"] is null, kind["kind"]!.GetValue<string>()));
     }
 
     [Fact]
@@ -105,7 +128,7 @@ public sealed class WorldDesignRiskApiTests(LedgerApiFactory api) : IAsyncLifeti
 
         JsonNode report = await _client.GetWorkedOutAsync($"/api/v1/world/snapshots/{withoutGases}/design-risks");
 
-        List<JsonNode> notChecked = [.. report["kinds"]!.AsArray().Select(kind => kind!).Where(kind => !kind["checked"]!.GetValue<bool>())];
+        List<JsonNode> notChecked = [.. report["kinds"]!.AsArray().Select(kind => kind!).Where(kind => kind["notCheckedBecause"] is not null)];
         Assert.Equal(
             [
                 "bufferOnAGasLine", "bufferTooHighToFill", "buffersInARow", "feedPipeBelowTheInput", "fullLineWithNoLoopBack", "machinesPastAHeapServedLast", "nearTheLimit",
