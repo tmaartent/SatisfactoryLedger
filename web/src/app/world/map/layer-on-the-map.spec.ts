@@ -189,6 +189,21 @@ describe('a click on the map while an area is being chosen', () => {
     expect(popup()).toBeNull();
   });
 
+  it('opens no popup on Enter on a focused mark, which it opens once the choosing is over', () => {
+    const { choosingAnArea, mark, popup } = whileChoosingAnArea();
+    const pressEnter = () =>
+      mark
+        .getElement()!
+        .dispatchEvent(new KeyboardEvent('keypress', { key: 'Enter', keyCode: 13, bubbles: true }));
+
+    pressEnter();
+    expect(popup()).toBeNull();
+
+    choosingAnArea.set(false);
+    pressEnter();
+    expect(popup()?.textContent).toBe('a risk');
+  });
+
   it('follows no link in a popup that was open, which its own button still closes', () => {
     const { map, container, mark, click } = whileChoosingAnArea();
     mark.setPopupContent('<a href="#area">See in 3D</a>').openPopup();

@@ -22,14 +22,19 @@ const WorksWhileClicksAreIgnored = '.leaflet-control-container, .leaflet-popup-c
 
 export function ignoreClicksOn(map: L.Map, choosesAnArea: () => boolean): void {
   const beforeAnyLayerHearsIt = { capture: true };
-  map.getContainer().addEventListener(
-    'click',
+  const ignore = (event: Event) => {
+    const { target } = event;
+    if (!choosesAnArea()) return;
+    if (target instanceof Element && target.closest(WorksWhileClicksAreIgnored)) return;
+    event.stopPropagation();
+    event.preventDefault();
+  };
+  const container = map.getContainer();
+  container.addEventListener('click', ignore, beforeAnyLayerHearsIt);
+  container.addEventListener(
+    'keypress',
     (event) => {
-      const { target } = event;
-      if (!choosesAnArea()) return;
-      if (target instanceof Element && target.closest(WorksWhileClicksAreIgnored)) return;
-      event.stopPropagation();
-      event.preventDefault();
+      if (event.key === 'Enter') ignore(event);
     },
     beforeAnyLayerHearsIt,
   );
