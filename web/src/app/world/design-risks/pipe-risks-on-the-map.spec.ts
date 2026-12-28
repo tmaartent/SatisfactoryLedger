@@ -35,7 +35,7 @@ const risk = (
   pieceClassName: 'Build_PipelinePump_C',
   position: { x: 0, y: 0, z: 0 },
   machines: [],
-  unconnected: false,
+  unused: false,
   numbers: [],
   placement: null,
   ...overrides,
@@ -58,7 +58,7 @@ const designRisks: DesignRisksResponse = {
       kind: 'pumpWithoutPower',
       piece: 'pump-2',
       position: { x: 0, y: 80, z: 0 },
-      unconnected: true,
+      unused: true,
     }),
     risk({
       kind: 'secondaryOutputNotAtTheBottom',
@@ -73,27 +73,30 @@ const designRisks: DesignRisksResponse = {
       kind: 'pumpWithoutPower',
       title: 'A pump without power',
       summary: '',
-      pages: 'p. 5',
+      source: 'Pipeline Manual, p. 5',
+      sourceUrl: 'https://example.test/Pipeline_Manual.pdf',
+      order: 'stopsTheFlow',
       count: 2,
-      checked: true,
       notCheckedBecause: null,
     },
     {
       kind: 'secondaryOutputNotAtTheBottom',
       title: 'A secondary output not at the bottom',
       summary: '',
-      pages: 'p. 16',
+      source: 'Pipeline Manual, p. 16',
+      sourceUrl: 'https://example.test/Pipeline_Manual.pdf',
+      order: 'canStopAMachineLater',
       count: 1,
-      checked: true,
       notCheckedBecause: null,
     },
     {
       kind: 'pumpThatLiftsNothing',
       title: 'A pump that lifts nothing',
       summary: '',
-      pages: 'p. 7',
+      source: 'Pipeline Manual, p. 7',
+      sourceUrl: 'https://example.test/Pipeline_Manual.pdf',
+      order: 'needless',
       count: 1,
-      checked: true,
       notCheckedBecause: null,
     },
   ],
@@ -168,7 +171,7 @@ describe('the pipe risks on the map (BR-A24)', () => {
     await vi.advanceTimersByTimeAsync(2000);
     await settled();
 
-    expect(onTheMap.choice.listing().listed).toHaveLength(3);
+    expect(onTheMap.choice.shown()).toHaveLength(3);
     expect(worldMapLoader).toHaveBeenCalledTimes(2);
   });
 
@@ -260,5 +263,22 @@ describe('the pipe risks on the map (BR-A24)', () => {
     expect(popup).toContain('named Build_PipelinePump_C');
     expect(popup).toContain('named Build_Blender_C ×2, named Build_WaterPump_C');
     expect(popup).toContain('3 pipes only unpowered pumps lift');
+  });
+
+  it("says in the popup how a secondary output comes in behind the piece's name, as the card does", async () => {
+    const { onTheMap, element, markers, openTab, settled } = await onAMap();
+    openTab.set('pipe-design');
+    await settled();
+    const { family, drawn } = onTheMap.choice;
+    const output = drawn().find(({ placement }) => placement !== null)!;
+
+    markers()
+      .find(({ title }) => title === 'A secondary output not at the bottom')!
+      .click();
+    await settled();
+
+    const popup = element.querySelector('.leaflet-popup-content')?.textContent;
+    expect(family.placeOf(output)).toMatch(/: comes last$/);
+    expect(popup).toContain(family.placeOf(output));
   });
 });

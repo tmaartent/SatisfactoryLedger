@@ -8,6 +8,6 @@ public sealed record PipeDesignRiskDocument(
     string PieceClassName,
     PipePositionDocument Position,
     IReadOnlyList<DesignRiskMachineDocument> Machines,
-    bool Unconnected,
+    bool Unused,
     IReadOnlyList<DesignRiskNumberDocument> Numbers,
     SecondaryOutputPlacement? Placement = null);

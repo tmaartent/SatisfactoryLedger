@@ -13,7 +13,7 @@ const risk = (
   pieceClassName: 'Build_PipelinePump_C',
   position: { x: 0, y: 0, z: 0 },
   machines: [],
-  unconnected: false,
+  unused: false,
   numbers: [],
   placement: null,
   ...overrides,
@@ -36,7 +36,7 @@ const designRisks: DesignRisksResponse = {
       kind: 'pumpWithoutPower',
       piece: 'pump-2',
       position: { x: 0, y: 80, z: 0 },
-      unconnected: true,
+      unused: true,
     }),
     risk({ kind: 'pumpThatLiftsNothing', piece: 'pump-3', position: { x: 30, y: 0, z: 0 } }),
     risk({ kind: 'feedPipeBelowTheInput', piece: 'pipe-1', position: { x: 45, y: 0, z: 0 } }),
@@ -45,10 +45,11 @@ const designRisks: DesignRisksResponse = {
     {
       kind: 'pumpWithoutPower',
       title: 'A pump without power',
-      summary: '',
-      pages: 'p. 5',
+      summary: 'An unpowered pump lifts nothing.',
+      source: 'Pipeline Manual, p. 5',
+      sourceUrl: 'https://example.test/Pipeline_Manual.pdf',
+      order: 'stopsTheFlow',
       count: 2,
-      checked: true,
       notCheckedBecause: null,
     },
   ],
@@ -95,20 +96,19 @@ async function aSettledChoice() {
 const pieces = (risks: readonly DesignRiskResponse[]) => risks.map((listed) => listed.piece);
 
 describe('the choice of a pipe design risk, one for the map and the 3D view (BR-A24)', () => {
-  it("lists the risks of connected networks in the answer's own order, and counts the unconnected ones", async () => {
+  it("shows the risks of connected networks in the answer's own order", async () => {
     const { choice } = await aSettledChoice();
 
-    expect(pieces(choice.listing().listed)).toEqual(['pump-1', 'pump-3', 'pipe-1']);
-    expect(choice.listing().unconnected).toBe(1);
+    expect(pieces(choice.shown())).toEqual(['pump-1', 'pump-3', 'pipe-1']);
   });
 
-  it('lists the unconnected risks too once they are shown', async () => {
+  it('shows the unconnected risks too once they are asked for', async () => {
     const { choice, settled } = await aSettledChoice();
 
     choice.showUnused.set(true);
     await settled();
 
-    expect(pieces(choice.listing().listed)).toEqual(['pump-1', 'pump-2', 'pump-3', 'pipe-1']);
+    expect(pieces(choice.shown())).toEqual(['pump-1', 'pump-2', 'pump-3', 'pipe-1']);
   });
 
   it('shows the listed risks of the kinds left ticked', async () => {
@@ -118,10 +118,9 @@ describe('the choice of a pipe design risk, one for the map and the 3D view (BR-
     await settled();
 
     expect(pieces(choice.shown())).toEqual(['pump-1', 'pipe-1']);
-    expect(pieces(choice.listing().listed)).toEqual(['pump-1', 'pump-3', 'pipe-1']);
   });
 
-  it('lists only the risks the view keeps, such as those standing in an area', async () => {
+  it('shows only the risks the view keeps, such as those standing in an area', async () => {
     const api = {
       invoke$Response: vi.fn(() => Promise.resolve({ status: 200, body: designRisks })),
     };
@@ -137,20 +136,20 @@ describe('the choice of a pipe design risk, one for the map and the 3D view (BR-
     );
     await TestBed.inject(ApplicationRef).whenStable();
 
-    expect(pieces(choice.listing().listed)).toEqual(['pump-1']);
+    expect(pieces(choice.shown())).toEqual(['pump-1']);
   });
 
   describe('the picked risk', () => {
-    it('says what it is, where and with which machines, and opens the area around it in 3D with it chosen', async () => {
+    it('says its order, its summary, where and with which machines, and opens the area around it in 3D with it chosen', async () => {
       const { choice, settled } = await aSettledChoice();
 
-      choice.picked.set(choice.listing().listed[0]);
+      choice.picked.set(choice.shown()[0]);
       await settled();
 
       expect(choice.details()).toEqual({
-        order: '',
+        order: 'Stops the flow',
         title: 'A pump without power',
-        summary: '',
+        summary: 'An unpowered pump lifts nothing.',
         place: 'named Build_PipelinePump_C',
         about: 'named Build_Blender_C ×2, named Build_WaterPump_C',
         numbers: ['3 pipes only unpowered pumps lift'],
@@ -170,7 +169,7 @@ describe('the choice of a pipe design risk, one for the map and the 3D view (BR-
 
     it('is lit while the Pipe design tab is open', async () => {
       const { choice, settled, openTab } = await aSettledChoice();
-      const risk = choice.listing().listed[0];
+      const risk = choice.shown()[0];
       choice.picked.set(risk);
       await settled();
       expect(choice.lit()).toBeNull();
@@ -190,7 +189,7 @@ describe('the choice of a pipe design risk, one for the map and the 3D view (BR-
       const { choice, settled } = await aSettledChoice();
       choice.showUnused.set(true);
       await settled();
-      choice.picked.set(choice.listing().listed.find((listed) => listed.unconnected)!);
+      choice.picked.set(choice.shown().find((listed) => listed.unused)!);
       await settled();
 
       choice.showUnused.set(false);

@@ -9,10 +9,10 @@ public sealed record DronesResult(
     int Version,
     bool HoldsDrones,
     IReadOnlyList<DroneResult> Drones,
-    IReadOnlyList<PortRisksResult> Ports,
+    IReadOnlyList<DronePortResult> Ports,
     RiskReportResult<DroneRiskKind, DroneRiskOrder, DroneRiskResult> DroneRisks)
 {
-    public const int CurrentVersion = 6;
+    public const int CurrentVersion = 7;
 
     public string ToJson() => JsonSerializer.Serialize(this, SimulationJson.Options);
 

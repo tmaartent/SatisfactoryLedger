@@ -15,7 +15,7 @@
         >
           <span class="swatch"></span><span class="name">{{ trainName(train.name) }}</span>
           @if (notChecked() === null) {
-            <app-risk-count [count]="train.riskCount" />
+            <app-risk-count [count]="train.risks.length" />
           }
           <span class="fold" aria-hidden="true">{{ train.id === chosen() ? '▾' : '▸' }}</span>
         </button>
@@ -50,9 +50,7 @@
             @if (notPredicted().length > 0) {
               <ul class="unpredictable">
                 @for (leg of notPredicted(); track $index) {
-                  <li>
-                    {{ stopName(leg.from) }} → {{ stopName(leg.to) }} not predicted: {{ leg.why }}
-                  </li>
+                  <li>{{ stopName(leg.from) }} → {{ stopName(leg.to) }}: {{ leg.whyText }}</li>
                 }
               </ul>
             }

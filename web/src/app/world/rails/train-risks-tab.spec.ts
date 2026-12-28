@@ -2,9 +2,9 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { TrainResponse } from '../../api/models/train-response';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { railRiskChoice } from './rail-risk-choice';
+import { Train } from './rails';
 import { TrainReport } from './train-risk-details';
 import { TrainRisksTab } from './train-risks-tab';
 
@@ -22,7 +22,7 @@ const waitCycle: TrainRiskResponse = {
   standing: null,
 };
 
-const coal: TrainResponse = {
+const coal: Train = {
   id: 'coal',
   name: 'Coal Run',
   length: 48,
@@ -32,7 +32,6 @@ const coal: TrainResponse = {
   legs: [],
   unpredictableLegs: [],
   risks: [waitCycle],
-  riskCount: 1,
 };
 
 const withCoal: TrainReport = {

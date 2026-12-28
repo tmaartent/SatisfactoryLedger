@@ -41,5 +41,14 @@ public class RiskKindRankingTests
             report.Kinds);
     }
 
-    private sealed record Risk(Kind Kind) : IRisk<Kind>;
+    [Fact]
+    public void Risks_are_listed_by_the_order_of_their_kind_and_within_a_kind_as_they_were_found()
+    {
+        RiskReport<Kind, Risk> report = Ranking.Checked(
+            [new Risk(Kind.Harmless, "a"), new Risk(Kind.Stops, "b"), new Risk(Kind.Harmless, "c"), new Risk(Kind.Stops, "d")]);
+
+        Assert.Equal(["b", "d", "a", "c"], report.Risks.Select(risk => risk.Piece));
+    }
+
+    private sealed record Risk(Kind Kind, string Piece = "") : IRisk<Kind>;
 }

@@ -14,8 +14,6 @@ namespace SatisfactoryLedger.World.Results;
 
 public static class RailResults
 {
-    private const int DecimalsOfACentimetre = 2;
-
     private const int DecimalsOfALeg = 1;
 
     private const int BlockPalette = 8;
@@ -56,7 +54,7 @@ public static class RailResults
                         .Select(track => (track.Id.Id, Block: layout.BlockOf(track)))
                         .Select(track => new TrackResult(track.Id, numberOf[track.Block], colourOf[track.Block], track.Block.IsPathBlock)),
                 ],
-                [.. layout.Switches.Select(junction => new SwitchResult(RailShapes.Answered(layout.PlaceOf(junction.End).At), junction.Branches.Count))],
+                [.. layout.Switches.Select(junction => new SwitchResult(RoundedPoint.Of(layout.PlaceOf(junction.End).At), junction.Branches.Count))],
                 [
                     .. layout.Trains
                         .Select(train => (Train: train, Route: layout.RouteOf(train)))
@@ -124,7 +122,7 @@ public static class RailResults
 
     private static TrainStandingResult StandingOf(TrainStanding standing) => new(
         standing.Signal.Id.Id,
-        Math.Round(standing.RoomMetres, DecimalsOfACentimetre),
+        RoundedLength.Of(standing.RoomMetres),
         [.. standing.Stands.Select(SpanOf)],
         [.. standing.Tail.Select(SpanOf)],
         [.. standing.Cars.Select(CarOf)]);
@@ -133,10 +131,10 @@ public static class RailResults
 
     private static TrackSpanResult SpanOf(TrackSpan span) => new(
         span.Track.Id,
-        Math.Round(span.FromMetres, DecimalsOfACentimetre),
-        Math.Round(span.ToMetres, DecimalsOfACentimetre));
+        RoundedLength.Of(span.FromMetres),
+        RoundedLength.Of(span.ToMetres));
 
     private static StopResult StopAt(TrainStation station) => new(station.Id.Id, station.Name);
 
-    private static PointResult? PositionOf(PointInMetres? place) => place is { } at ? RailShapes.Answered(at) : null;
+    private static PointResult? PositionOf(PointInMetres? place) => place is { } at ? RoundedPoint.Of(at) : null;
 }

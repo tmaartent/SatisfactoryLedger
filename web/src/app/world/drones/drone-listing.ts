@@ -1,4 +1,4 @@
-import { DronePortResponse } from '../../api/models/drone-port-response';
+import { DronePortReferenceResponse } from '../../api/models/drone-port-reference-response';
 import { DroneRiskOrder } from '../../api/models/drone-risk-order';
 import { DroneRiskResponse } from '../../api/models/drone-risk-response';
 import { DronesResponse } from '../../api/models/drones-response';
@@ -62,7 +62,7 @@ export function droneListing(
 
   const risks = answer.risks.map((risk) => listedRisk(answer, risk));
   const risksAt = (indexes: readonly number[]) => indexes.map((index) => risks[index]);
-  const colours = routeColours([...answer.drones, ...answer.ports.map(({ port }) => port)]);
+  const colours = routeColours([...answer.drones, ...answer.ports]);
   const colourOf = (id: string) => colours.get(id) ?? '';
   const drones = answer.drones.flatMap(({ id, home, pairedWith, queueing, riskIndexes }) =>
     pairedWith
@@ -81,7 +81,7 @@ export function droneListing(
         }
       : [],
   );
-  const queueingFactOfItsDrone = ({ id }: DronePortResponse): string | null => {
+  const queueingFactOfItsDrone = (id: string): string | null => {
     const queueing = answer.drones.find(
       ({ home, queueing }) => home.id === id && queueing,
     )?.queueing;
@@ -89,16 +89,16 @@ export function droneListing(
   };
   const portsWithoutAFlight = answer.ports
     .filter(({ riskIndexes }) => riskIndexes.length > 0)
-    .map(({ port, riskIndexes }) => ({
+    .map((port) => ({
       name: port.name,
-      risks: risksAt(riskIndexes),
+      risks: risksAt(port.riskIndexes),
       row: {
         kind: 'portWithoutAFlight',
         id: port.id,
         colour: colourOf(port.id),
         name: portName(port),
-        risks: risksAt(riskIndexes),
-        wasQueueing: queueingFactOfItsDrone(port),
+        risks: risksAt(port.riskIndexes),
+        wasQueueing: queueingFactOfItsDrone(port.id),
         at: fromMetres(port.position),
       } satisfies PortWithoutAFlight,
     }));
@@ -124,7 +124,7 @@ function listedRisk({ riskKinds }: DronesResponse, risk: DroneRiskResponse): Lis
   };
 }
 
-const portName = ({ name }: DronePortResponse): string => name || 'Unnamed';
+const portName = ({ name }: Pick<DronePortReferenceResponse, 'name'>): string => name || 'Unnamed';
 
 const wasQueueing = ({ port, seconds }: QueueingResponse): string =>
   `Was queueing at ${portName(port)} for ${minutesAndSeconds(seconds)}`;

@@ -85,7 +85,7 @@ public static class VehiclePathResults
 
     private static Wire.FuelNeedResult NeedOf(FuelNeed.Known need) => new(
         StopAt(need.Station),
-        RailShapes.Answered(need.Station.Place),
+        RoundedPoint.Of(need.Station.Place),
         need.Fuel.Id,
         need.PerMinute.ToExactString(),
         [.. need.Shares.Select(share => new Wire.FuelShareResult(share.Vehicle.Id, share.PerMinute.ToExactString()))]);
@@ -120,7 +120,7 @@ public static class VehiclePathResults
         risk.Kind.As<Wire.VehiclePathDesignRiskKind>(),
         risk.SitsAt.Id,
         [.. risk.Paths.Select(path => path.Id)],
-        risk.Place is { } place ? RailShapes.Answered(place) : null,
+        risk.Place is { } place ? RoundedPoint.Of(place) : null,
         [.. risk.Numbers.Select(RiskReports.NumberOf)],
         risk.Unused,
         risk.Station,
@@ -134,7 +134,7 @@ public static class VehiclePathResults
         risk.From is { } from ? StopOf(layout, from) : null,
         risk.Stop is { } stop ? StopOf(layout, stop) : null,
         [.. risk.RouteStops.Select(routeStop => StopOf(layout, routeStop))],
-        risk.Place is { } place ? RailShapes.Answered(place) : null,
+        risk.Place is { } place ? RoundedPoint.Of(place) : null,
         [.. risk.Numbers.Select(RiskReports.NumberOf)],
         risk.FluidStation,
         [.. risk.Waits.Select(wait => new Wire.VehicleWaitResult(StopOf(layout, wait.Stop), [.. wait.Vehicles.Select(vehicle => vehicle.Id)]))],
@@ -142,9 +142,9 @@ public static class VehiclePathResults
         [.. risk.HeldUp.Select(vehicle => vehicle.Id)]);
 
     private static Wire.VehicleStopResult StopOf(VehiclePathLayout layout, BuildableId stop) =>
-        layout.StationAt(stop) is { } station ? StopAt(station) : new Wire.VehicleStopResult(stop.Id, null, null);
+        layout.StationAt(stop) is { } station ? StopAt(station) : new Wire.VehicleStopResult(stop.Id, Station: null, Name: null, Fluid: null);
 
-    private static Wire.VehicleStopResult StopAt(TruckStation station) => new(station.DockingNode.Id, station.Id.Id, station.Name);
+    private static Wire.VehicleStopResult StopAt(TruckStation station) => new(station.DockingNode.Id, station.Id.Id, station.Name, station.Fluid);
 
     private static Wire.VehicleResult ResultOf(VehiclePathLayout layout, Vehicle vehicle)
     {

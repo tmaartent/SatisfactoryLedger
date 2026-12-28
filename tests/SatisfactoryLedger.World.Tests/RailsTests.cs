@@ -155,14 +155,14 @@ public class RailsTests
 
     [Fact]
     [Trait("Rule", "BR-A27")]
-    public void A_train_is_answered_with_its_risks_and_their_count()
+    public void A_train_is_answered_with_which_of_the_train_risks_are_its_own()
     {
-        TrainResponse train = Assert.Single(RailsResponse.From(RailsOf(WithTrain())).Trains);
+        RailsResponse rails = RailsResponse.From(RailsOf(WithTrain()));
 
-        TrainRiskResponse risk = Assert.Single(train.Risks, risk => risk.Kind == Wire.TrainRiskKind.NoPath);
+        TrainRiskResponse risk = Assert.Single(Assert.Single(rails.Trains).RiskIndexes.Select(index => rails.TrainRisks[index]), risk => risk.Kind == Wire.TrainRiskKind.NoPath);
         Assert.Equal(
-            ("Coal Mine", "Copper Hill", Wire.TrainRiskSite.Station, "north", train.Risks.Count),
-            (risk.From?.Name, risk.To?.Name, risk.Site, risk.SitsAt, train.RiskCount));
+            ("Coal Mine", "Copper Hill", Wire.TrainRiskSite.Station, "north"),
+            (risk.From?.Name, risk.To?.Name, risk.Site, risk.SitsAt));
         Assert.Equal(["train"], risk.Trains);
         Assert.Equal(["north"], risk.Tracks);
         Assert.Equal((0, 0), (risk.Position?.X, risk.Position?.Y));
@@ -265,7 +265,7 @@ public class RailsTests
     [Trait("Rule", "BR-A27")]
     public void A_train_risk_is_answered_with_where_its_train_stands()
     {
-        TrainRiskResponse risk = Assert.Single(Assert.Single(RailsResponse.From(RailsOf(WithPassingLane())).Trains).Risks, risk => risk.Kind == Wire.TrainRiskKind.DoesNotFitInPassingLane);
+        TrainRiskResponse risk = Assert.Single(RailsResponse.From(RailsOf(WithPassingLane())).TrainRisks, risk => risk.Kind == Wire.TrainRiskKind.DoesNotFitInPassingLane);
 
         Assert.Equal((Wire.TrainRiskSite.Signal, "into the lane"), (risk.Site, risk.SitsAt));
         Assert.Equal(("into the lane", 40.0, "lane"), (risk.Standing?.Signal, risk.Standing?.Room, risk.Standing?.Stands.Single().Track));

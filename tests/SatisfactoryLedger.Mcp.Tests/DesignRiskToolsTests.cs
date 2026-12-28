@@ -65,7 +65,7 @@ public class DesignRiskToolsTests
     }
 
     [Fact]
-    public async Task Tells_train_risks_at_one_place_apart_by_their_tracks_and_lists_one_of_several_trains_once()
+    public async Task Keeps_two_train_risks_at_one_place_apart_and_lists_one_of_several_trains_once()
     {
         await using var server = await LedgerMcpTestServer.StartAsync(IronWorld.WithTrainRisksAtOnePlaceOnOtherTracks());
 

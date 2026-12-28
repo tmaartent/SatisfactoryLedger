@@ -1,6 +1,6 @@
 import { Locator, Page } from '@playwright/test';
 
-import { trucks } from './api';
+import { holdBack, trucks } from './api';
 import recorded from './fixtures/api.json' with { type: 'json' };
 import { evidence, expect, pages, tabLiesOverPage, test, touch, whole } from './test';
 import {
@@ -77,15 +77,15 @@ async function openVehicles(page: Page): Promise<void> {
 interface RecordedVehicle {
   name: string;
   error: string | null;
-  riskCount: number;
   legs: { paths: string[]; problem: string | null }[];
   id: string;
   stops: { node: string; station: string | null }[];
-  risks: { kind: string }[];
+  riskIndexes: number[];
 }
 
 interface RecordedVehicles {
   vehicles: RecordedVehicle[];
+  vehicleRisks: { kind: string; vehicles: string[] }[];
   vehicleRiskKinds: { kind: string; count: number; notCheckedBecause: string | null }[];
 }
 
@@ -119,8 +119,7 @@ function withAFuelStopThatCantKeepUp(): RecordedVehicles {
       shares: [{ vehicle: io.id, perMinute: 0.062 }],
     },
   };
-  io.risks = [risk];
-  io.riskCount = 1;
+  io.riskIndexes = [answer.vehicleRisks.push(risk) - 1];
   answer.vehicleRiskKinds.find(({ kind }) => kind === risk.kind)!.count = 1;
   return answer;
 }
@@ -565,7 +564,7 @@ test.describe('the vehicle path layer on the world map', () => {
       .locator('button.vehicle')
       .click();
     await expect(vehicleButton(page, 'IO')).toHaveAttribute('aria-expanded', 'false');
-    await expect(details).toContainText('E2 Wrong Out → E2 Wrong In: no way there');
+    await expect(details).toContainText('E2 Wrong Out → E2 Wrong In: no path');
     await expect(details).toContainText('not known: a leg has no predicted way');
     await expect(details.locator('.error')).toContainText('Unable to reach station');
     await expect(routeOutline(page)).toHaveCount(1);
@@ -598,10 +597,11 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(page.locator('path.picked-risk-place')).toHaveCount(0);
 
     const b1Loop2 = fleet.find((vehicle) => vehicle.name === 'B1 WRONG LOOP 2')!;
+    const waitCycle = recordedVehicles().vehicleRisks.find(
+      ({ kind, vehicles }) => kind === 'waitCycleAtIntersections' && vehicles.includes(b1Loop2.id),
+    )!;
     const lockedWithIt = fleet.find(
-      (vehicle) =>
-        vehicle !== b1Loop2 &&
-        vehicle.risks.some((risk) => risk.kind === 'waitCycleAtIntersections'),
+      ({ id }) => id !== b1Loop2.id && waitCycle.vehicles.includes(id),
     )!;
     await vehicleButton(page, b1Loop2.name).click();
     await expect(details.locator('.error')).toContainText('waiting for a junction');
@@ -653,6 +653,19 @@ test.describe('the vehicle path layer on the world map', () => {
     await expect(routeOutline(page)).toHaveCount(0);
     await expect(paths(page, '.off-route')).toHaveCount(0);
     await expect(routeStops(page)).toHaveCount(0);
+
+    const letTheMapIn = await holdBack(page, new RegExp(`/snapshots/${trucks}/map$`));
+    await page.goto(truckWorld);
+    await openVehicles(page);
+    await vehicleButton(page, 'IO').click();
+    await expect(details.locator('ol.stops li')).toHaveText(['IO IN', 'IO OUT']);
+    await expect(details.locator('.refuels-at')).toContainText('IO OUT');
+    await expect(details).not.toContainText('hands out');
+    await details.locator('ol.stops').scrollIntoViewIfNeeded();
+    await evidence(page, 'vehicle-stops-before-the-map', details);
+    await letTheMapIn();
+    await expect(details.locator('.refuels-at')).toContainText('IO OUT, which hands out');
+    await expect(details.locator('ol.stops li')).toHaveText(['IO IN', 'IO OUT']);
   });
 
   test('says why the vehicles could not be worked out, that a snapshot imported before vehicle paths had its vehicles not read, that one imported before saved places shows where they stood after importing the save again, that legacy paths and vehicles whose stops hold unknown fuel were skipped, that the fuel stops wait for the flow analysis, and at which fuel stop the belts bring too little', async ({
@@ -694,6 +707,7 @@ test.describe('the vehicle path layer on the world map', () => {
             json: {
               holdsVehiclePaths: false,
               vehicles: [],
+              vehicleRisks: [],
               vehicleRiskKinds: [],
               vehicleRisksNotCheckedBecause:
                 "The snapshot doesn't hold the vehicle paths: import the save again to check this.",

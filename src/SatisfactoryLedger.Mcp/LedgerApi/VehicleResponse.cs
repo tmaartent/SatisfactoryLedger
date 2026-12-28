@@ -2,7 +2,7 @@ namespace SatisfactoryLedger.Mcp.LedgerApi;
 
 internal sealed record VehicleResponse(
     string Id,
-    string Type,
+    string TypeName,
     string Name,
     string? Error,
     string? Fuel,
@@ -10,4 +10,4 @@ internal sealed record VehicleResponse(
     IReadOnlyList<VehicleLegResponse> Legs,
     double? RoundTripSeconds,
     IReadOnlyList<VehicleStopResponse> RefuelsAt,
-    IReadOnlyList<VehicleRiskResponse> Risks);
+    IReadOnlyList<int> RiskIndexes);

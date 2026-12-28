@@ -2,12 +2,12 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { TrackResponse } from '../../api/models/track-response';
-import { TrainResponse } from '../../api/models/train-response';
 import { RiskKindResponseOfTrainRiskKindAndTrainRiskOrder as TrainRiskKindResponse } from '../../api/models/risk-kind-response-of-train-risk-kind-and-train-risk-order';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { UnpredictableLegResponse } from '../../api/models/unpredictable-leg-response';
 import { CarResponse } from '../../api/models/car-response';
 import { routeColours } from '../route-colours';
+import { Train } from './rails';
 import { TrainsTab } from './trains-tab';
 
 const locomotive = (id: string, facesBackwards = false): CarResponse => ({
@@ -28,7 +28,7 @@ const train = (
   stops: (string | null)[],
   twoHeaded = false,
   unpredictableLegs: UnpredictableLegResponse[] = [],
-): TrainResponse => ({
+): Train => ({
   id,
   name,
   length: cars.length * 16,
@@ -40,7 +40,6 @@ const train = (
   legs: [],
   unpredictableLegs,
   risks: [],
-  riskCount: 0,
 });
 
 const stop = (name: string) => ({ station: name.toLowerCase(), name });
@@ -62,12 +61,22 @@ const coalExpressSansRoute = train(
   ['Coal Mine', 'Copper Hill', 'Steel Works'],
   true,
   [
-    { from: stop('Copper Hill'), to: stop('Steel Works'), why: 'equalRoutes' },
-    { from: stop('Steel Works'), to: stop('Coal Mine'), why: 'noWay' },
-    { from: stop('Coal Mine'), to: null, why: 'noTrainStation' },
+    {
+      from: stop('Copper Hill'),
+      to: stop('Steel Works'),
+      why: 'equalRoutes',
+      whyText: 'two routes of equal length, so not predicted',
+    },
+    { from: stop('Steel Works'), to: stop('Coal Mine'), why: 'noWay', whyText: 'no path' },
+    {
+      from: stop('Coal Mine'),
+      to: null,
+      why: 'noTrainStation',
+      whyText: 'the train station is gone',
+    },
   ],
 );
-const coalExpress: TrainResponse = {
+const coalExpress: Train = {
   ...coalExpressSansRoute,
   legs: [
     {
@@ -77,14 +86,25 @@ const coalExpress: TrainResponse = {
       blocks: tracks.map((track) => track.block),
       lengthMetres: 100,
       problem: null,
+      problemText: null,
     },
   ],
 };
 const shunter = train('shunter', 'Shunter', [locomotive('l3')], []);
 const shuttle = train('shuttle', 'Shuttle', [locomotive('l4', true), wagon('w3')], ['Coal Mine']);
 const ghostRun = train('ghost', 'Ghost Run', [locomotive('l5')], ['Coal Mine', null], false, [
-  { from: stop('Coal Mine'), to: null, why: 'noTrainStation' },
-  { from: null, to: stop('Coal Mine'), why: 'noTrainStation' },
+  {
+    from: stop('Coal Mine'),
+    to: null,
+    why: 'noTrainStation',
+    whyText: 'the train station is gone',
+  },
+  {
+    from: null,
+    to: stop('Coal Mine'),
+    why: 'noTrainStation',
+    whyText: 'the train station is gone',
+  },
 ]);
 
 const nameless = train('nameless', '', [locomotive('l6')], []);
@@ -126,7 +146,7 @@ const riskAt = (
   heldUp: [],
   standing: null,
 });
-const oreRun: TrainResponse = {
+const oreRun: Train = {
   ...coalExpress,
   id: 'ore',
   name: 'Ore Run',
@@ -134,7 +154,6 @@ const oreRun: TrainResponse = {
     riskAt('noPath', 'Steel Works', 'Coal Mine', 't9'),
     riskAt('stationUnreachableWithSignals', 'Coal Mine', 'Copper Hill', 't5'),
   ],
-  riskCount: 2,
 };
 
 @Component({
@@ -152,7 +171,7 @@ class Host {
   readonly trains = signal([coalExpress, shunter, shuttle, ghostRun, nameless, oreRun]);
   readonly riskKinds = signal(riskKinds());
   readonly notChecked = signal<string | null>(null);
-  readonly allTrains = signal<TrainResponse[] | null>(null);
+  readonly allTrains = signal<Train[] | null>(null);
   readonly chosen = signal<string | null>(null);
   readonly picked = signal<TrainRiskResponse | null>(null);
 }
@@ -200,7 +219,7 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
 
   it('lists the trains by name when their risks were not checked', async () => {
     const { pills, fixture, host } = await render();
-    host.trains.set([shuttle, nameless, { ...oreRun, risks: [], riskCount: 0 }, coalExpress]);
+    host.trains.set([shuttle, nameless, { ...oreRun, risks: [] }, coalExpress]);
     host.riskKinds.set([]);
     host.notChecked.set('Read before trains were read.');
     await fixture.whenStable();
@@ -235,7 +254,7 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
       heldUp: ['coal'],
     };
     host.allTrains.set(host.trains());
-    host.trains.set([{ ...oreRun, risks: [throughLine], riskCount: 1 }]);
+    host.trains.set([{ ...oreRun, risks: [throughLine] }]);
     await fixture.whenStable();
 
     await pick('Ore Run');
@@ -260,9 +279,7 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
     expect(pills()[4].getAttribute('aria-expanded')).toBe('true');
 
     host.trains.update((trains) =>
-      trains.map((train) =>
-        train.id === shuttle.id ? { ...train, risks: oreRun.risks, riskCount: 2 } : train,
-      ),
+      trains.map((train) => (train.id === shuttle.id ? { ...train, risks: oreRun.risks } : train)),
     );
     await fixture.whenStable();
 
@@ -364,9 +381,9 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
         leg.textContent?.replace(/\s+/g, ' ').trim(),
       ),
     ).toEqual([
-      'Copper Hill → Steel Works not predicted: two routes of equal length',
-      'Steel Works → Coal Mine not predicted: no way there',
-      'Coal Mine → a stop no longer built not predicted: its train station is gone',
+      'Copper Hill → Steel Works: two routes of equal length, so not predicted',
+      'Steel Works → Coal Mine: no path',
+      'Coal Mine → a stop no longer built: the train station is gone',
     ]);
   });
 
@@ -374,7 +391,12 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
     const { pick, host, fixture, element } = await render();
     host.trains.set([
       train('pushed', 'Pushed', [locomotive('l7', true), wagon('w4')], ['Coal Mine'], false, [
-        { from: stop('Coal Mine'), to: stop('Steel Works'), why: 'invalidLocomotivePlacement' },
+        {
+          from: stop('Coal Mine'),
+          to: stop('Steel Works'),
+          why: 'invalidLocomotivePlacement',
+          whyText: "invalid locomotive placement: the train can't drive itself",
+        },
       ]),
     ]);
     await fixture.whenStable();
@@ -443,7 +465,6 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
           riskAt('noPath', 'Copper Hill', 'Steel Works', 't3'),
           riskAt('noPath', 'Nowhere', 'Copper Hill', 'not on the route'),
         ],
-        riskCount: 3,
       },
     ]);
     await fixture.whenStable();
@@ -480,7 +501,7 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
     };
     host.trains.update((trains) =>
       trains.map((train) =>
-        train.id === 'ore' ? { ...train, risks: [...train.risks, waitCycle], riskCount: 3 } : train,
+        train.id === 'ore' ? { ...train, risks: [...train.risks, waitCycle] } : train,
       ),
     );
     await fixture.whenStable();
@@ -503,7 +524,6 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
                 ...train.risks,
                 { ...riskAt('noPath', 'Coal Mine', 'Steel Works', 't9'), position: null },
               ],
-              riskCount: 3,
             }
           : train,
       ),
@@ -561,7 +581,7 @@ describe('TrainsTab: every train, and the chosen one to scale with its timetable
     ]);
     fixture.componentInstance.trains.update((trains) => [
       ...trains.slice(0, 5),
-      { ...oreRun, risks: [tooLong], riskCount: 1 },
+      { ...oreRun, risks: [tooLong] },
     ]);
     await fixture.whenStable();
 

@@ -7,7 +7,7 @@ import { FootprintDocument } from '../../api/models/footprint-document';
 import { MapConveyor } from '../../api/models/map-conveyor';
 import { WorldMapResponse } from '../../api/models/world-map-response';
 import { Position } from '../../shared/display';
-import { MachineStatus, statusColours } from '../map/map-model';
+import { MachineStatus, buildingColour, conveyorColours, conveyorLook } from '../piece-colour';
 import { emptyGroup, Press, ScreenPoint, Stage } from '../stage/stage';
 import { NamedPieces } from './layers-in-the-scene';
 import {
@@ -18,7 +18,6 @@ import {
   middleOf,
   sampleCurve3d,
   toScene,
-  tubeColour,
   UnconnectedToFactoryOpacity,
 } from './area-model';
 import { boxGeometry, tubeGeometry } from './box-geometry';
@@ -314,14 +313,8 @@ class AreaDrawing {
     const at = (p: Position) => sceneAt(area, p);
 
     for (const building of buildings) {
-      const finding = looks.findings.get(building.id);
-      const colour = finding
-        ? statusColours[finding.limit]
-        : building.kind === 'machine'
-          ? statusColours.unknown
-          : building.kind === 'consumer'
-            ? '#ab47bc'
-            : '#78909c';
+      const status = looks.findings.get(building.id)?.limit;
+      const colour = buildingColour(building.kind, status, '3d');
       const boxes = buildingBoxes(building, footprints);
       const geometry = mergeGeometries(boxes.map((box) => boxGeometry(box, at)));
       const material = this.material(colour, false, looks.faded(building.id));
@@ -346,7 +339,9 @@ class AreaDrawing {
     for (const conveyor of world.conveyors) {
       if (conveyor.curve.length < 2 || !curveInArea(conveyor.curve, area)) continue;
       const base = Math.floor(Math.min(...sampleCurve3d(conveyor.curve).map((p) => p.z)) / 100);
-      const key = `${tubeColour(conveyor, looks.bottlenecks)}:${base}:${looks.faded(conveyor.id)}`;
+      const tubeColour =
+        conveyorColours[conveyorLook(conveyor, looks.bottlenecks.has(conveyor.id))];
+      const key = `${tubeColour}:${base}:${looks.faded(conveyor.id)}`;
       const group = tubes.get(key) ?? { conveyors: [], geometries: [] };
       group.conveyors.push(conveyor);
       group.geometries.push(tubeGeometry(conveyor, at, 0));

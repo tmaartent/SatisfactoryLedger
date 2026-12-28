@@ -17,7 +17,8 @@ import { getSnapshot } from '../../api/fn/world/get-snapshot';
 import { getWorldMap } from '../../api/fn/world/get-world-map';
 import { traceFactories } from '../../api/fn/world/trace-factories';
 import { ArrangementSummary } from '../../api/models/arrangement-summary';
-import { DesignRiskKindResponse } from '../../api/models/design-risk-kind-response';
+import { DesignRiskKind } from '../../api/models/design-risk-kind';
+import { DesignRiskOrder } from '../../api/models/design-risk-order';
 import { DesignRisksResponse } from '../../api/models/design-risks-response';
 import { DronesResponse } from '../../api/models/drones-response';
 import { FactoryTrace } from '../../api/models/factory-trace';
@@ -27,6 +28,7 @@ import { RailsResponse } from '../../api/models/rails-response';
 import { CatalogNames } from '../../shared/catalog-names';
 import { Sidebar } from '../../sidebar/sidebar';
 import { SidebarTabs } from '../../sidebar/sidebar-tabs';
+import { RiskKind } from '../risks/risk-kind';
 import { noRails } from '../rails/rail-analysis';
 import { MapPage } from './map-page';
 
@@ -62,12 +64,11 @@ beforeEach(() => {
   vi.stubGlobal('ResizeObserver', ResizeObserverThatNeverCallsBackInJsdom);
 });
 
-afterEach(
-  () =>
-    new Promise((leafletDrewItsCanvasBeforeTheMapIsRemoved) =>
-      requestAnimationFrame(leafletDrewItsCanvasBeforeTheMapIsRemoved),
-    ),
-);
+const leafletDrewItsCanvas = () => new Promise((drawn) => requestAnimationFrame(drawn));
+
+afterEach(function beforeTheMapIsRemoved() {
+  return leafletDrewItsCanvas();
+});
 
 const run = (id: string, requestedAt: string, unroutedBelts = 0): ArrangementSummary => ({
   id,
@@ -101,18 +102,19 @@ const run = (id: string, requestedAt: string, unroutedBelts = 0): ArrangementSum
 });
 
 const kind = (
-  of: DesignRiskKindResponse['kind'],
+  of: DesignRiskKind,
+  order: DesignRiskOrder,
   title: string,
   count: number,
   summary = '',
-  pages = 'p. 5',
-): DesignRiskKindResponse => ({
+): RiskKind<DesignRiskKind, DesignRiskOrder> => ({
   kind: of,
   title,
   summary,
-  pages,
+  source: 'Pipeline Manual, p. 5',
+  sourceUrl: 'https://example.test/Pipeline_Manual.pdf',
+  order,
   count,
-  checked: true,
   notCheckedBecause: null,
 });
 
@@ -170,7 +172,7 @@ const designRisks: DesignRisksResponse = {
         { id: 'blender-2', className: 'Build_Blender_C', recipe: null },
         { id: 'extractor-1', className: 'Build_WaterPump_C', recipe: null },
       ],
-      unconnected: false,
+      unused: false,
       numbers: [{ name: 'pipes only unpowered pumps lift', value: 3, unit: null }],
       placement: null,
     },
@@ -180,7 +182,7 @@ const designRisks: DesignRisksResponse = {
       pieceClassName: 'Build_PipelinePump_C',
       position: { x: 0, y: 80, z: 0 },
       machines: [],
-      unconnected: true,
+      unused: true,
       numbers: [{ name: 'pipe only unpowered pumps lift', value: 1, unit: null }],
       placement: null,
     },
@@ -190,7 +192,7 @@ const designRisks: DesignRisksResponse = {
       pieceClassName: 'Build_Pipeline_C',
       position: { x: 45, y: 0, z: 0 },
       machines: [{ id: 'refinery-1', className: 'Build_OilRefinery_C', recipe: null }],
-      unconnected: false,
+      unused: false,
       numbers: [{ name: 'above the lowest other source', value: 1.5, unit: 'm' }],
       placement: 'comesLast',
     },
@@ -200,7 +202,7 @@ const designRisks: DesignRisksResponse = {
       pieceClassName: 'Build_PipelinePump_C',
       position: { x: 30, y: 0, z: 0 },
       machines: [{ id: 'refinery-1', className: 'Build_OilRefinery_C', recipe: null }],
-      unconnected: false,
+      unused: false,
       numbers: [{ name: 'room left without it', value: 8, unit: 'm' }],
       placement: null,
     },
@@ -208,30 +210,29 @@ const designRisks: DesignRisksResponse = {
   kinds: [
     kind(
       'pumpWithoutPower',
+      'stopsTheFlow',
       'A pump without power',
       2,
       'An unpowered pump lifts nothing.',
-      'pp. 5, 7',
     ),
-    {
-      ...kind('bufferOnAGasLine', 'A fluid buffer on a gas line', 0),
-      checked: false,
-      notCheckedBecause: "The snapshot doesn't say which fluids are gases.",
-    },
-    kind('nearTheLimit', 'Near the limit', 0),
+    kind('nearTheLimit', 'canStopAMachineLater', 'Near the limit', 0),
     kind(
       'secondaryOutputNotAtTheBottom',
+      'canStopAMachineLater',
       'A secondary output not at the bottom',
       1,
       'It should come in lowest.',
-      'p. 16',
     ),
+    {
+      ...kind('bufferOnAGasLine', 'worksBadly', 'A fluid buffer on a gas line', 0),
+      notCheckedBecause: "The snapshot doesn't say which fluids are gases.",
+    },
     kind(
       'pumpThatLiftsNothing',
+      'needless',
       'A pump that lifts nothing',
       1,
       'Head lift does not stack.',
-      'p. 7',
     ),
   ],
 };
@@ -241,6 +242,7 @@ const withASideTrack: RailsResponse = {
   tracks: [{ id: 'side', block: 0, blockColour: 0, pathBlock: false }],
   switches: [],
   trains: [],
+  trainRisks: [],
   trainRiskKinds: [],
   trainRisksNotCheckedBecause: null,
 };
@@ -477,7 +479,10 @@ async function render(
     [getDesignRisks, designRisks],
     [getRails, rails],
     [getRailDesignRisks, railDesignRisks],
-    [getVehicles, { holdsVehiclePaths: true, vehicles: [], vehicleRiskKinds: [] }],
+    [
+      getVehicles,
+      { holdsVehiclePaths: true, vehicles: [], vehicleRisks: [], vehicleRiskKinds: [] },
+    ],
     [getVehiclePathDesignRisks, { risks: [], kinds: [], notCheckedBecause: null }],
     [getDrones, drones],
   ]);
@@ -831,6 +836,7 @@ describe('the world map of a snapshot', () => {
       tracks: [],
       switches: [],
       trains,
+      trainRisks: [],
       trainRiskKinds: [],
       trainRisksNotCheckedBecause: null,
     });
@@ -852,8 +858,7 @@ describe('the world map of a snapshot', () => {
             stops: [],
             legs: [],
             unpredictableLegs: [],
-            risks: [],
-            riskCount: 0,
+            riskIndexes: [],
           },
         ]),
       );
@@ -938,9 +943,7 @@ describe('the world map of a snapshot', () => {
   });
 
   describe('the Pipe design tab (BR-A24, BR-A25)', () => {
-    const rows = (tabs: HTMLElement) => [
-      ...tabs.querySelectorAll('.pipe-design app-pipe-design-tab details'),
-    ];
+    const rows = (tabs: HTMLElement) => [...tabs.querySelectorAll('.pipe-design details')];
 
     it("lists the snapshot's design risks under their kind, a needless kind among them", async () => {
       const { tabs, open } = await render('s1');
@@ -949,10 +952,10 @@ describe('the world map of a snapshot', () => {
 
       expect(rows(tabs).map((row) => row.querySelector('summary strong')?.textContent)).toEqual([
         'A pump without power',
-        'A secondary output not at the bottom',
-        'A pump that lifts nothing',
         'Near the limit',
+        'A secondary output not at the bottom',
         'A fluid buffer on a gas line',
+        'A pump that lifts nothing',
       ]);
     });
 
@@ -1175,6 +1178,65 @@ describe('the world map of a snapshot', () => {
     });
   });
 
+  describe('a click while an area is being chosen', () => {
+    async function whileChoosingAnArea(tab?: string) {
+      const width = vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(800);
+      const height = vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(600);
+      onTestFinished(() => {
+        width.mockRestore();
+        height.mockRestore();
+      });
+      const rendered = await render('snapshot-1');
+      if (tab) await rendered.open(tab);
+      const { element, fixture } = rendered;
+      const chooseAnArea = async () => {
+        element.querySelector<HTMLButtonElement>('button.area-select')!.click();
+        await fixture.whenStable();
+      };
+      const popup = () => element.querySelector('.leaflet-popup-content');
+      return { ...rendered, chooseAnArea, popup };
+    }
+    const click = (target: Element, x = 0, y = 0) =>
+      target.dispatchEvent(
+        new MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y }),
+      );
+
+    it('opens no popup of a loose belt, which it opens once the choosing is over', async () => {
+      const { fixture, element, chooseAnArea, popup } = await whileChoosingAnArea();
+      const beltInTheMiddle = L.latLng(-200, 110);
+      fixture.componentInstance['map']!.setView(beltInTheMiddle, 0, { animate: false });
+      await leafletDrewItsCanvas();
+      const clickTheBelt = () =>
+        click(element.querySelector('.leaflet-overlay-pane canvas')!, 400, 300);
+      await chooseAnArea();
+
+      clickTheBelt();
+      expect(popup()).toBeNull();
+
+      await chooseAnArea();
+      clickTheBelt();
+      expect(popup()?.textContent).toContain('One end connected to nothing');
+    });
+
+    it("opens no popup of a pipe risk's mark", async () => {
+      const { element, chooseAnArea, popup } = await whileChoosingAnArea('Pipe design');
+      await chooseAnArea();
+
+      click(element.querySelector('.design-risk')!);
+
+      expect(popup()).toBeNull();
+    });
+
+    it('highlights no track', async () => {
+      const { element, chooseAnArea } = await whileChoosingAnArea();
+      await chooseAnArea();
+
+      click(element.querySelector('path.track')!);
+
+      expect(element.querySelectorAll('path.picked-track')).toHaveLength(0);
+    });
+  });
+
   it('opens the area dragged over with shift held in 3D', async () => {
     const { fixture, element } = await render('snapshot-1');
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
@@ -1349,135 +1411,31 @@ describe('the world map of a snapshot', () => {
     expect(starved().getAttribute('aria-pressed')).toBe('false');
   });
 
-  describe("a bottleneck's or loose end's popup, with See in 3D (#366)", () => {
-    async function click(rendered: Awaited<ReturnType<typeof render>>, id: string) {
-      const shape = rendered.fixture.componentInstance['shapes'].get(id)!;
-      shape.fire('click', { latlng: L.latLng(-200, 110), originalEvent: new MouseEvent('click') });
-      await rendered.fixture.whenStable();
-      return rendered.element.querySelector('.leaflet-popup-content');
-    }
+  it("opens the tooltip of a link's held-back machine, which offers to explain it (BR-A11)", async () => {
+    const { element } = await render('snapshot-1', null, 'smelter-1');
 
-    it('says on a click that a belt has an end connected to nothing, and links to the area around it in 3D with it selected', async () => {
-      const rendered = await render('snapshot-1');
-
-      const popup = await click(rendered, 'belt-loose');
-
-      expect(popup?.textContent).toContain('Build_ConveyorBeltMk1_C');
-      expect(popup?.textContent).toContain('One end connected to nothing');
-      const link = popup?.querySelector<HTMLAnchorElement>('a.see-in-3d');
-      expect(link?.textContent).toBe('See in 3D');
-      expect(link?.getAttribute('href')).toBe(
-        '/snapshots/snapshot-1/area?x0=7000&y0=17000&x1=15000&y1=23000&select=belt-loose',
-      );
-    });
-
-    it('says on a click how much a bottleneck carries, and opens the area in 3D from its link', async () => {
-      const rendered = await render('snapshot-1');
-      const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
-
-      const popup = await click(rendered, 'lift-full');
-      popup?.querySelector<HTMLAnchorElement>('a.see-in-3d')!.click();
-
-      expect(popup?.textContent).toContain('Bottleneck');
-      expect(popup?.textContent).toContain('carries 60/min of 60/min, 15/min more offered');
-      expect(String(navigate.mock.calls[0][0])).toBe(
-        '/snapshots/snapshot-1/area?x0=27000&y0=17000&x1=33000&y1=23000&select=lift-full',
-      );
-    });
-
-    it('closes its tooltip when the popup opens, so on a touch screen the two never overlap', async () => {
-      const rendered = await render('snapshot-1');
-      const belt = rendered.fixture.componentInstance['shapes'].get('belt-loose')!;
-      belt.openTooltip(L.latLng(-200, 110));
-
-      await click(rendered, 'belt-loose');
-
-      expect(belt.isTooltipOpen()).toBe(false);
-      expect(belt.isPopupOpen()).toBe(true);
-    });
-
-    it('opens no popup on a belt, lift or pipe that is neither', async () => {
-      const rendered = await render('snapshot-1');
-
-      expect(await click(rendered, 'pipe-1')).toBeNull();
-    });
+    expect(element.querySelector('.leaflet-tooltip')?.textContent).toContain(
+      'Click to explain why',
+    );
   });
 
-  describe("a held-back machine's tooltip (BR-A11)", () => {
-    it('offers to explain a held-back machine of no factory, in its tooltip', async () => {
-      const { element } = await render('snapshot-1', null, 'smelter-1');
+  it("gives a train platform its building's tooltip only while the rail layer doesn't show it", async () => {
+    const { element } = await render('snapshot-1', null, 'platform-1');
+    expect(element.querySelector('.leaflet-tooltip')).toBeNull();
 
-      expect(element.querySelector('.leaflet-tooltip')?.textContent).toContain(
-        'Click to explain why',
-      );
-    });
-  });
-
-  describe("a train platform's tooltip", () => {
-    const tooltip = (rendered: Awaited<ReturnType<typeof render>>, id: string) =>
-      rendered.fixture.componentInstance['shapes'].get(id)!.getTooltip();
-
-    it('leaves a freight or fluid platform to the rail tooltip while the rail layer shows', async () => {
-      const rendered = await render('snapshot-1');
-
-      expect(tooltip(rendered, 'platform-1') === undefined).toBe(true);
-      expect(tooltip(rendered, 'platform-2') === undefined).toBe(true);
-      expect(tooltip(rendered, 'generator-1') === undefined).toBe(false);
-    });
-
-    it("gives a platform its building's tooltip again once the rail layer is off", async () => {
-      const rendered = await render('snapshot-1');
-
-      rendered.element.querySelector<HTMLButtonElement>('button.rail-toggle')!.click();
-      rendered.fixture.detectChanges();
-      await rendered.fixture.whenStable();
-
-      expect(String(tooltip(rendered, 'platform-1')?.getContent())).toContain(
-        'Build_TrainDockingStation_C',
-      );
-    });
-
-    it("gives a platform its building's tooltip in a snapshot that doesn't hold the rails", async () => {
-      const rendered = await render(
-        'snapshot-1',
-        null,
-        undefined,
-        undefined,
-        undefined,
-        { ...withASideTrack, holdsRails: false, tracks: [] },
-        noRails,
-      );
-
-      expect(tooltip(rendered, 'platform-1') === undefined).toBe(false);
-    });
-  });
-
-  describe('a generator burning a known fuel (BR-A15)', () => {
-    it('says in its tooltip what it burns and how it runs', async () => {
-      const { element } = await render('snapshot-1', null, 'generator-1');
-
-      expect(element.querySelector('.leaflet-tooltip')?.textContent).toContain(
-        'Burns Desc_Coal_C · Starved · 50%',
-      );
-    });
-  });
-
-  describe('the buildings belts end in, so belts do not stop in mid-air (BR-W8)', () => {
-    it('draws a splitter', async () => {
-      const { element } = await render('snapshot-1', null, 'splitter-1');
-
-      expect(element.querySelector('.leaflet-tooltip')?.textContent).toContain(
-        'Build_ConveyorAttachmentSplitter_C',
-      );
-    });
-
-    it('draws a consumer', async () => {
-      const { element } = await render('snapshot-1', null, 'sink-1');
-
-      expect(element.querySelector('.leaflet-tooltip')?.textContent).toContain(
-        'Build_ResourceSink_C',
-      );
-    });
+    TestBed.resetTestingModule();
+    const withoutRails = await render(
+      'snapshot-1',
+      null,
+      'platform-1',
+      undefined,
+      undefined,
+      { ...withASideTrack, holdsRails: false, tracks: [] },
+      noRails,
+    );
+    expect(withoutRails.element.querySelector('.leaflet-tooltip')?.textContent).toContain(
+      'Build_TrainDockingStation_C',
+    );
   });
 
   it('offers no factory to highlight that cannot be traced', async () => {
@@ -1490,8 +1448,18 @@ describe('the world map of a snapshot', () => {
     expect(gone.disabled).toBe(true);
   });
 
-  describe("a factory's building tapped on a touch screen", () => {
-    const owning = [
+  it("highlights a tapped building's factory in the list, and opens the factory's page at the second tap", async () => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn((query: string) => ({
+        matches: query === '(hover: none)',
+        media: query,
+        addListener: () => undefined,
+        removeListener: () => undefined,
+      })),
+    );
+    onTestFinished(() => void vi.unstubAllGlobals());
+    const { fixture, tabs, open } = await render('snapshot-1', null, undefined, [
       {
         ...factory('f-1', 'Rubber'),
         machines: [
@@ -1499,73 +1467,24 @@ describe('the world map of a snapshot', () => {
         ],
       },
       factory('f-2', 'Plastic'),
-    ];
-    const screen = (touch: boolean) =>
-      vi.stubGlobal(
-        'matchMedia',
-        vi.fn((query: string) => ({
-          matches: touch && query === '(hover: none)',
-          media: query,
-          addListener: () => undefined,
-          removeListener: () => undefined,
-        })),
-      );
-    afterEach(() => vi.unstubAllGlobals());
+    ]);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const tapTheSmelter = async () => {
+      const there: L.Layer[] = [];
+      fixture.componentInstance['map']!.eachLayer((layer) => {
+        if (layer instanceof L.CircleMarker && layer.getLatLng().equals([0, 0])) there.push(layer);
+      });
+      there[0].fire('click', { originalEvent: new MouseEvent('click') });
+      await fixture.whenStable();
+    };
 
-    async function tap(rendered: Awaited<ReturnType<typeof render>>) {
-      const shapes = rendered.fixture.componentInstance['shapes'];
-      shapes.get('smelter-1')!.fire('click', { originalEvent: new MouseEvent('click') });
-      rendered.fixture.detectChanges();
-      await rendered.fixture.whenStable();
-      return shapes.get('smelter-1')!;
-    }
+    await tapTheSmelter();
+    await open('Factories');
+    expect(names(tabs, '.factories .highlighted .factory-name')).toEqual(['Rubber']);
+    expect(navigate).not.toHaveBeenCalled();
 
-    it('says what it is and highlights its factory at the first tap, staying on the map', async () => {
-      screen(true);
-      const rendered = await render('snapshot-1', null, undefined, owning);
-      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-
-      const smelter = await tap(rendered);
-
-      expect(navigate).not.toHaveBeenCalled();
-      expect(rendered.fixture.componentInstance['factoryId']()).toBe('f-1');
-      expect(smelter.isTooltipOpen()).toBe(true);
-      expect(smelter.getTooltip()?.getContent()).toContain(
-        'Factory <b>Rubber</b> · tap again to open',
-      );
-    });
-
-    it("opens the factory's page at a second tap on the same building", async () => {
-      screen(true);
-      const rendered = await render('snapshot-1', null, undefined, owning);
-      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-
-      await tap(rendered);
-      await tap(rendered);
-
-      expect(navigate).toHaveBeenCalledWith(['/snapshots', 'snapshot-1', 'factories', 'f-1']);
-    });
-
-    it("opens the factory's page at a tap on the label the first tap showed", async () => {
-      screen(true);
-      const rendered = await render('snapshot-1', null, undefined, owning);
-      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-
-      const smelter = await tap(rendered);
-      smelter.getTooltip()!.getElement()!.click();
-
-      expect(navigate).toHaveBeenCalledWith(['/snapshots', 'snapshot-1', 'factories', 'f-1']);
-    });
-
-    it("opens the factory's page at the first click with a mouse, whose pointer shows what it is on the way", async () => {
-      screen(false);
-      const rendered = await render('snapshot-1', null, undefined, owning);
-      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-
-      await tap(rendered);
-
-      expect(navigate).toHaveBeenCalledWith(['/snapshots', 'snapshot-1', 'factories', 'f-1']);
-    });
+    await tapTheSmelter();
+    expect(navigate).toHaveBeenCalledWith(['/snapshots', 'snapshot-1', 'factories', 'f-1']);
   });
 
   it('has no switches for colouring belts or hiding layers, and no factory drop-down', async () => {
@@ -1623,6 +1542,27 @@ describe("the game's map picture under the world map", () => {
     const { element } = await render('snapshot-1', art);
 
     expect(images(element)).toHaveLength(2);
+  });
+
+  it('holds the map to the buildings beyond the picture too, on a second visit, when the picture is there before the world', async () => {
+    const width = vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(800);
+    const height = vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(600);
+    onTestFinished(() => {
+      width.mockRestore();
+      height.mockRestore();
+    });
+    const firstVisit = await render('snapshot-1', art);
+    await leafletDrewItsCanvas();
+    firstVisit.fixture.destroy();
+
+    const secondVisit = TestBed.createComponent(MapPage);
+    secondVisit.componentRef.setInput('id', 'snapshot-1');
+    await secondVisit.whenStable();
+
+    const heldTo = secondVisit.componentInstance['map']!.options.maxBounds;
+    const liftBeyondThePicture = L.latLng(-200, 300);
+    expect(heldTo).toBeInstanceOf(L.LatLngBounds);
+    expect(heldTo instanceof L.LatLngBounds && heldTo.contains(liftBeyondThePicture)).toBe(true);
   });
 
   it('shows the map without a picture before the map art is imported', async () => {

@@ -1,9 +1,7 @@
 import { MapTruckStation } from '../../api/models/map-truck-station';
-import { VehicleLegProblem } from '../../api/models/vehicle-leg-problem';
-import { VehicleResponse } from '../../api/models/vehicle-response';
-import { VehiclesResponse } from '../../api/models/vehicles-response';
+import { Fleet, Vehicle } from './fleet';
 import { ListedVehicle } from './vehicle-listing';
-import { stopNames } from './stop-name';
+import { stopName } from './stop-name';
 import { fuelHandedOut, savedPlaceTexts, WhereItStood } from './vehicle-path-facts';
 import { VehicleRiskFacts, vehicleRiskFacts } from './vehicle-risk-facts';
 
@@ -22,21 +20,16 @@ export interface VehicleDetails {
   readonly refuelsAt: readonly string[];
 }
 
-const whyNotPredicted: Record<VehicleLegProblem, string> = {
-  tie: 'two ways of equal length, so not predicted',
-  noWay: 'no way there',
-};
-
-function routeLengthText(vehicle: VehicleResponse): string {
+function routeLengthText(vehicle: Vehicle): string {
   if (vehicle.routeLengthMetres !== null) return `${vehicle.routeLengthMetres.toFixed(1)} m`;
   if (vehicle.stops.length < 2) return 'none: it has fewer than two stops';
   return 'not known: a leg has no predicted way';
 }
 
 export interface VehicleDetailsOf {
-  vehicle: VehicleResponse;
+  vehicle: Vehicle;
   listed: ListedVehicle;
-  fleet: VehiclesResponse;
+  fleet: Fleet;
   stations: readonly MapTruckStation[];
   itemName: (item: string) => string;
   stood: WhereItStood;
@@ -45,20 +38,17 @@ export interface VehicleDetailsOf {
 export function vehicleDetails(of: VehicleDetailsOf): VehicleDetails {
   const { vehicle, listed, fleet, stations, itemName, stood } = of;
   const byId = new Map(stations.map((station) => [station.id, station]));
-  const stationName = stopNames(stations);
   return {
     id: vehicle.id,
     name: listed.name,
     kind: listed.kind,
     error: listed.error,
     savedPlace: savedPlaceTexts[stood],
-    stops: vehicle.stops.map((stop) => stationName(stop.station)),
-    unpredictable: vehicle.legs.flatMap(({ from, to, problem }) =>
-      problem
-        ? [`${stationName(from.station)} → ${stationName(to.station)}: ${whyNotPredicted[problem]}`]
-        : [],
+    stops: vehicle.stops.map(stopName),
+    unpredictable: vehicle.legs.flatMap(({ from, to, problemText }) =>
+      problemText ? [`${stopName(from)} → ${stopName(to)}: ${problemText}`] : [],
     ),
-    risks: vehicle.risks.map((risk) => vehicleRiskFacts(fleet, risk, stationName, itemName)),
+    risks: vehicle.risks.map((risk) => vehicleRiskFacts(fleet, risk, itemName)),
     routeLength: routeLengthText(vehicle),
     roundTrip:
       vehicle.roundTripSeconds === null
@@ -68,8 +58,8 @@ export function vehicleDetails(of: VehicleDetailsOf): VehicleDetails {
     refuelsAt: vehicle.refuelsAt.map((stop) => {
       const station = stop.station === null ? undefined : byId.get(stop.station);
       return station?.refuelling === 'known'
-        ? `${stationName(stop.station)}, which hands out ${fuelHandedOut(station, itemName)}`
-        : stationName(stop.station);
+        ? `${stopName(stop)}, which hands out ${fuelHandedOut(station, itemName)}`
+        : stopName(stop);
     }),
   };
 }

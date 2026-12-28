@@ -5,6 +5,7 @@ import { WorldMapResponse } from '../../api/models/world-map-response';
 import { loaded } from '../../shared/loaded';
 import { PipeRiskChoice, pipeRiskChoice } from '../design-risks/pipe-risk-choice';
 import { DesignRiskCount } from '../findings-summary';
+import { listedRisks } from '../risks/design-listing';
 import { Position } from '../../shared/display';
 import { Area, middleOf, risksStandingIn, toScene } from './area-model';
 import { LitInTheScene, SceneLayer } from './layers-in-the-scene';
@@ -66,8 +67,9 @@ export function pipeRisksInTheScene(view: PipeRisksView): PipeRisksInTheScene {
   return {
     choice,
     count: computed(() => {
-      if (choice.answer.error()) return 'failed';
-      return choice.report() ? choice.listing().listed.length : 'pending';
+      if (choice.failed() !== null) return 'failed';
+      const report = choice.report();
+      return report ? listedRisks(report, choice.showUnused()).length : 'pending';
     }),
     choose: ({ kind, piece }) => choice.choose({ kind, sitsAt: piece }),
     layer: { drawing: [highlights], lit: litFocused },

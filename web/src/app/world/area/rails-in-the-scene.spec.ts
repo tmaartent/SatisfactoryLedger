@@ -113,6 +113,7 @@ const blocksOf: RailsResponse = {
   ],
   switches: [],
   trains: [],
+  trainRisks: [],
   trainRiskKinds: [],
   trainRisksNotCheckedBecause: null,
 };
@@ -744,6 +745,7 @@ describe('the train risks of an area', () => {
   const throughLine = trainRisk('trainStationOnAThroughLine', 40, ['ore'], { heldUp: ['held'] });
   const noPath = trainRisk('noPath', null, ['sand']);
   const farAway = trainRisk('waitCycle', 5050, ['sand', 'ore']);
+  const trainRisks = [noPath, waitCycle, farAway, doesNotFit, throughLine];
   const train = (
     id: string,
     name: string,
@@ -764,11 +766,11 @@ describe('the train risks of an area', () => {
         blocks: [],
         lengthMetres: 100,
         problem: null,
+        problemText: null,
       },
     ],
     unpredictableLegs: [],
-    risks,
-    riskCount: risks.length,
+    riskIndexes: risks.map((risk) => trainRisks.indexOf(risk)),
   });
   const kinds = (
     [
@@ -794,6 +796,7 @@ describe('the train risks of an area', () => {
       train('sand', 'Sand Run', ['far away'], [noPath, farAway]),
       train('held', '', ['main'], []),
     ],
+    trainRisks,
     trainRiskKinds: kinds,
   };
   const shown = (scene: THREE.Object3D, name: string) =>
@@ -805,9 +808,9 @@ describe('the train risks of an area', () => {
     const { rails, settled } = inScene({ rails: withTrains });
     await settled();
     const report = rails.trainReport();
-    expect(report?.trains.map((train) => [train.id, train.risks, train.riskCount])).toEqual([
-      ['coal', [waitCycle, doesNotFit], 2],
-      ['ore', [waitCycle, throughLine], 2],
+    expect(report?.trains.map((train) => [train.id, train.risks])).toEqual([
+      ['coal', [waitCycle, doesNotFit]],
+      ['ore', [waitCycle, throughLine]],
     ]);
     expect(report?.riskKinds).toEqual(kinds);
     expect(report?.notChecked).toBeNull();
@@ -834,6 +837,31 @@ describe('the train risks of an area', () => {
       [['side'], '#ffca28'],
       [['main'], '#f06292'],
     ]);
+  });
+
+  it("draws the chosen train's route, in its colour on the map and cut at the area's edge, until none is chosen", async () => {
+    const { rails, scene, settled } = inScene({ rails: withTrains, openTab: 'trains' });
+    await settled();
+    const routes = () =>
+      shown(scene, 'train-route').map((mesh) => [mesh.userData['ids'], basicColour(mesh)]);
+    expect(routes()).toEqual([]);
+
+    rails.choice.chosen.set('coal');
+    TestBed.tick();
+    expect(routes()).toEqual([[['main', 'side'], '#26c6da']]);
+    expect(rails.layer.lit()).toBeNull();
+
+    rails.choice.chosen.set(null);
+    TestBed.tick();
+    expect(routes()).toEqual([]);
+  });
+
+  it("draws no chosen train's route in a factory's view", async () => {
+    const { rails, scene, settled } = inScene({ rails: withTrains, factoryView: true });
+    await settled();
+    rails.choice.chosen.set('coal');
+    TestBed.tick();
+    expect(shown(scene, 'train-route')).toEqual([]);
   });
 
   it('draws the routes of every train in a wait cycle', async () => {

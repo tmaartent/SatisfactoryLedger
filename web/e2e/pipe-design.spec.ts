@@ -11,11 +11,14 @@ import {
   phone,
   tabLiesOverPage,
   test,
+  touch,
   whole,
 } from './test';
 import { mapStoppedMoving } from './map';
 
 const pumpWithoutPower = 'Persistent_Level:PersistentLevel.Build_PipelinePump_C_2147177183';
+
+const shortPipeConnectedAtBothEnds = 'Build_PipelineMK2_C_2146429506';
 
 const tab = (page: Page) => page.locator('section.pipe-design');
 
@@ -137,8 +140,31 @@ async function orangeAtTheFocus(page: Page): Promise<number> {
 
 const pipeId = (name: string) => `Persistent_Level:PersistentLevel.${name}`;
 
+const kindsUnderTheirOrder = [
+  'Stops the flow',
+  'Short of head lift',
+  'A pump without power',
+  'A pump built backwards',
+  'Can stop a machine later',
+  'Near the limit',
+  'A secondary output not at the bottom',
+  'A secondary output fed back',
+  'Works badly',
+  'A valve built backwards',
+  'A split with an unlimited branch',
+  'A full line with no loop back',
+  'A feed pipe below the input',
+  'Machines past a heap are served last',
+  'A buffer too high to fill',
+  'Buffers in a row',
+  'A fluid buffer on a gas line',
+  'Needless',
+  'A pump that lifts nothing',
+  'A pump on a gas line',
+];
+
 test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
-  test("lists the risks by kind in one list, a needless kind last among those found, shows the unconnected networks' on the toggle, folds a kind open, focuses the map on its piece and brings it back there on a second tap", async ({
+  test("lists the kinds in their fixed order under its headings, what stops the flow first and the needless ones last, shows the unconnected networks' on the toggle, folds a kind open, focuses the map on its piece with the risk's order and summary on its card, and brings it back there on a second tap", async ({
     page,
   }) => {
     await openPipeDesign(page, pages.pipes);
@@ -146,7 +172,6 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
     const feedPipe = kind(page, 'A feed pipe below the input');
     const heap = kind(page, 'Machines past a heap are served last');
     const liftsNothing = kind(page, 'A pump that lifts nothing');
-    const found = tab(page).locator('.design-risks details:not(.quiet)');
     const unconnected = tab(page).getByLabel(
       'Show 1 more on unconnected networks (no machine on them yet)',
     );
@@ -156,9 +181,8 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
     await expect(heap.locator('summary')).toContainText('· 2');
     await expect(liftsNothing.locator('summary')).toContainText('· 1');
     await expect(kind(page, 'A pump on a gas line').locator('summary')).toContainText('· 0');
-    await expect(found.last().locator('summary strong')).toHaveText('A pump that lifts nothing');
-    await expect(tab(page).locator('.design-risks summary .dot')).toHaveCount(16);
-    await expect(tab(page).getByRole('heading', { name: 'Needless parts' })).toHaveCount(0);
+    await expect(tab(page).locator('h3, summary strong')).toHaveText(kindsUnderTheirOrder);
+    await expect(tab(page).locator('summary .dot')).toHaveCount(16);
     await expect(markers(page)).toHaveCount(74);
     await expect(unconnected).not.toBeChecked();
     if (phone(page)) await noSidewaysScroll(page);
@@ -192,8 +216,12 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
     await pump.locator('li a').click();
     await expect.poll(() => new URL(page.url()).searchParams.get('focus')).toBe(pumpWithoutPower);
     const chosen = tab(page).getByRole('region', { name: 'Chosen pipe design risk' });
-    await expect(chosen).toContainText('A pump without power');
+    await expect(chosen).toContainText('Stops the flow');
+    await expect(chosen.getByRole('heading')).toHaveText('A pump without power');
+    await expect(chosen).toContainText('An unpowered pump lifts nothing');
     await expect(chosen).toBeInViewport();
+    await chosen.getByText('Stops the flow').scrollIntoViewIfNeeded();
+    await mapStoppedMoving(page);
     await evidence(page, 'risk-focus', page.locator('.map'), chosen);
 
     const marker = markers(page, 'A pump without power');
@@ -218,7 +246,7 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
     expect(Math.abs(again.y - focused.y)).toBeLessThanOrEqual(1);
   });
 
-  test('greys out the kinds with no risks, and below them those not checked, with the reason', async ({
+  test('greys out the kinds with no risks and those not checked, with the reason, each in its place under its order', async ({
     page,
   }) => {
     const designRisks = `/api/v1/world/snapshots/${snapshot}/design-risks`;
@@ -228,17 +256,18 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
     );
     const buffers = body.kinds.find((one) => one.kind === 'buffersInARow')!;
     Object.assign(buffers, {
-      checked: false,
       notCheckedBecause:
         "The snapshot doesn't say which fluids are gases: import the save again to check this.",
     });
     await page.route(`**${designRisks}`, (route) => route.fulfill({ json: body }));
     await openPipeDesign(page, pages.map);
-    const quiet = tab(page).locator('.design-risks details.quiet');
+    const quiet = tab(page).locator('details.quiet');
     const notChecked = kind(page, 'Buffers in a row');
 
     await expect(quiet).toHaveCount(14);
-    await expect(quiet.last().locator('summary')).toHaveText(/Buffers in a row\s*· not checked/);
+    await expect(notChecked).toHaveClass(/quiet/);
+    await expect(notChecked.locator('summary')).toHaveText(/Buffers in a row\s*· not checked/);
+    await expect(tab(page).locator('h3, summary strong')).toHaveText(kindsUnderTheirOrder);
     await notChecked.locator('summary strong').click();
     await expect(notChecked).toContainText("doesn't say which fluids are gases");
     await evidence(page, 'kinds-greyed', tab(page));
@@ -294,7 +323,7 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
     await expect(markers(page)).toHaveCount(0);
   });
 
-  test("opens a marker's popup with the kind, the piece, the machines and the numbers, and sets two risks on one pipe side by side", async ({
+  test("opens a marker's popup with the kind, the piece, the machines and the numbers, on Enter too but not while an area is being chosen, and sets two risks on one pipe side by side", async ({
     page,
   }) => {
     await openPipeDesign(page, `${pages.pipes}?focus=${pumpWithoutPower}`);
@@ -312,8 +341,21 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
     await expect(popup).toContainText('1 pipe only unpowered pumps lift');
     await evidence(page, 'risk-popup', popup);
 
-    await page.locator('.leaflet-popup-close-button').click();
-    await expect(page.locator('.leaflet-popup')).toHaveCount(0);
+    const closeThePopup = async () => {
+      await page.locator('.leaflet-popup-close-button').click();
+      await expect(page.locator('.leaflet-popup')).toHaveCount(0);
+    };
+    await closeThePopup();
+    if (await touch(page)) {
+      const chooseAnArea = page.getByRole('button', { name: 'Select an area' });
+      await chooseAnArea.click();
+      await pump.press('Enter');
+      await expect(page.locator('.leaflet-popup')).toHaveCount(0);
+      await chooseAnArea.click();
+      await pump.press('Enter');
+      await popupOpens(page, 'A pump without power');
+      await closeThePopup();
+    }
     await panUntilAt(page, pump, one);
     await pipe.click();
     await evidence(
@@ -323,7 +365,7 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
     );
   });
 
-  test('lists a pipe short of head lift in its colour, hides its markers but not the orange tube when unticked, and focuses the map on its piece', async ({
+  test('lists a pipe short of head lift in its colour, focuses the map on its piece, and hides its markers but not the orange tube when unticked', async ({
     page,
   }) => {
     await openPipeDesign(page, pages.pipes);
@@ -338,17 +380,19 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
     );
     await short.locator('summary strong').click();
     await expect(short.locator('.about').first()).toContainText('Pipeline Manual, p. 5.');
-    const part = short.locator('li').filter({ has: page.locator('a[href*="2147135140"]') });
+    const part = short
+      .locator('li')
+      .filter({ has: page.locator(`a[href*="${shortPipeConnectedAtBothEnds}"]`) });
     await expect(part).toContainText('how far short: 4 m');
     await evidence(page, 'short-of-head-lift', tab(page));
 
-    await short.getByLabel('Show Short of head lift').uncheck();
-    await expect(markers(page, 'Short of head lift')).toHaveCount(0);
-    await expect(markers(page)).toHaveCount(64);
     await part.locator('a').click();
     await expect
       .poll(() => new URL(page.url()).searchParams.get('focus'))
-      .toBe(pipeId('Build_PipelineMK2_C_2147135140'));
+      .toBe(pipeId(shortPipeConnectedAtBothEnds));
+    await short.getByLabel('Show Short of head lift').uncheck();
+    await expect(markers(page, 'Short of head lift')).toHaveCount(0);
+    await expect(markers(page)).toHaveCount(64);
     await uncoverTheMap(page);
     if (!phone(page)) await expect.poll(() => orangeAtTheFocus(page)).toBeGreaterThan(0);
     await expect(markers(page, 'Short of head lift')).toHaveCount(0);
@@ -376,7 +420,7 @@ test.describe("a pipe's head lift status on the map (BR-A22)", () => {
     await evidence(page, 'head-lift-near-the-limit', tooltip);
     expect(await orangeAtTheFocus(page)).toBe(0);
 
-    await page.goto(`${pages.pipes}?focus=${pipeId('Build_PipelineMK2_C_2147135140')}`);
+    await page.goto(`${pages.pipes}?focus=${pipeId(shortPipeConnectedAtBothEnds)}`);
     await expect(tooltip).toContainText('Head lift: 4 m short: fluid may not get across');
     await expect.poll(() => orangeAtTheFocus(page)).toBeGreaterThan(0);
   });
@@ -384,7 +428,7 @@ test.describe("a pipe's head lift status on the map (BR-A22)", () => {
 
 test.describe('the pipes while the analysis service works them out (BR-A22, BR-A24)', () => {
   const designRisks = new RegExp(`/api/v1/world/snapshots/${pipes}/design-risks$`);
-  const shortPipe = pipeId('Build_PipelineMK2_C_2147135140');
+  const shortPipe = pipeId(shortPipeConnectedAtBothEnds);
 
   test('shows the map at once without head lifts, says so in the Pipe design tab, and adds both when they are ready', async ({
     page,
@@ -548,7 +592,9 @@ test.describe('the pipes while the analysis service works them out (BR-A22, BR-A
     ).toBeAttached();
     await expect(page.locator('.leaflet-tooltip')).toHaveCount(0);
     await open(page, 'Pipe design');
-    await expect(tab(page)).toContainText(`The design risks couldn't be worked out: ${reason}`);
+    await expect(tab(page)).toContainText(
+      `The pipe design risks couldn't be worked out: ${reason}`,
+    );
     await expect(markers(page)).toHaveCount(0);
     await mapStoppedMoving(page);
     await evidence(page, 'pipe-design-failed', tab(page));

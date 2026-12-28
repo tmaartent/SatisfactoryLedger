@@ -39,9 +39,21 @@ const riskDotOffsets: Record<VehiclePathDesignRiskKind, [number, number]> = {
 const TooltipClass = 'vehicle-tooltip';
 const OffRoute = { casing: 0.35, path: 0.4 };
 
+type LitPlace = Pick<VehiclePathDesignRiskResponse, 'paths' | 'position'>;
+
+function piecesOfRisk(paths: readonly MapVehiclePath[], risk: LitPlace) {
+  const lit = new Set(risk.paths);
+  return {
+    lines: paths
+      .filter((path) => lit.has(path.id))
+      .map((path) => sampleCurve(path.curve, fromMetres)),
+    at: risk.position ? fromMetres(risk.position) : null,
+  };
+}
+
 export interface RoutesOnTheMap {
   readonly chosen: VehicleRoute | null;
-  readonly atRisk: readonly VehicleRoute[];
+  readonly lit: readonly VehicleRoute[];
 }
 
 export interface ClickedPath {
@@ -50,7 +62,10 @@ export interface ClickedPath {
 }
 
 export class VehiclePathLayer {
-  private readonly touchLines = new TouchLines(TouchLook, (id, at) => this.click(id, at));
+  private readonly touchLines = new TouchLines(TouchLook, (id, at) => {
+    this.pick(id);
+    this.pathClicked({ id, at });
+  });
   private readonly paths = L.layerGroup();
   private readonly wayMarks = L.layerGroup();
   private readonly routeOutlines = L.layerGroup();
@@ -68,7 +83,6 @@ export class VehiclePathLayer {
   constructor(
     private readonly itemName: (item: string) => string,
     private readonly pathClicked: (clicked: ClickedPath | null) => void,
-    private readonly choosesAnArea: () => boolean,
   ) {}
 
   attach(map: L.Map): HTMLElement {
@@ -93,7 +107,7 @@ export class VehiclePathLayer {
     stations: readonly MapTruckStation[],
     looks: PathLooks,
     shown: boolean,
-    { chosen, atRisk }: RoutesOnTheMap,
+    { chosen, lit }: RoutesOnTheMap,
     stationFindings: ReadonlyMap<string, TruckStationFinding>,
   ): void {
     if (!this.map) return;
@@ -114,13 +128,11 @@ export class VehiclePathLayer {
       for (const group of groups) group.remove();
       return;
     }
-    const routes = atRisk.length === 0 && chosen ? [chosen] : atRisk;
-    const routesAlong = (path: MapVehiclePath) =>
-      routes.filter((route) => route.paths.has(path.id));
-    for (const path of paths) this.drawRouteOutlines(path, routesAlong(path), atRisk.length > 1);
+    const routesAlong = (path: MapVehiclePath) => lit.filter((route) => route.paths.has(path.id));
+    for (const path of paths) this.drawRouteOutlines(path, routesAlong(path), lit.length > 1);
     for (const { id, curve } of paths) this.touchLines.draw(id, sampleCurve(curve, fromMetres));
     for (const path of paths)
-      this.drawPath(path, looks, routes.length === 0 || routesAlong(path).length > 0);
+      this.drawPath(path, looks, lit.length === 0 || routesAlong(path).length > 0);
     for (const station of stations)
       this.drawStation(station, looks, stationFindings.get(station.id));
     if (chosen) this.drawRouteStops(chosen, stations);
@@ -143,7 +155,7 @@ export class VehiclePathLayer {
       const place = pathDesign.placeOf(risk);
       L.marker(fromMetres(risk.position), {
         icon: L.divIcon({
-          html: `<span style="background-color: ${pathDesign.colours[risk.kind]}"></span>`,
+          html: `<span style="background-color: ${pathDesign.colourOf(risk.kind)}"></span>`,
           className: 'design-risk',
           iconSize: [RiskDot, RiskDot],
           iconAnchor: [RiskDot / 2 - x, RiskDot / 2 - y],
@@ -156,36 +168,32 @@ export class VehiclePathLayer {
     }
   }
 
-  highlight(
-    paths: readonly MapVehiclePath[],
-    risk: Pick<VehiclePathDesignRiskResponse, 'paths' | 'position'> | null,
-  ): L.LatLngBounds | null {
+  boundsOfRisk(paths: readonly MapVehiclePath[], risk: LitPlace | null): L.LatLngBounds | null {
+    if (!risk) return null;
+    const { lines, at } = piecesOfRisk(paths, risk);
+    const marked = [...lines.flat(), ...(at ? [at] : [])];
+    return marked.length > 0 ? L.latLngBounds(marked) : null;
+  }
+
+  drawLitRisk(paths: readonly MapVehiclePath[], risk: LitPlace | null): void {
     this.pickedRisk.clearLayers();
-    if (!this.map || !risk) return null;
-    const lit = new Set(risk.paths);
-    const lines = paths
-      .filter((path) => lit.has(path.id))
-      .map((path) => sampleCurve(path.curve, fromMetres));
+    if (!risk) return;
+    const { lines, at } = piecesOfRisk(paths, risk);
     const look = { pane: Pane, renderer: this.renderer };
     for (const line of lines)
       pickedOutline(line, pickedColour, 'picked-risk', { ...look, weight: PickedWeight })
         .addTo(this.pickedRisk)
         .bringToBack();
-    const marked: L.LatLngTuple[] = lines.flat();
-    if (risk.position) {
-      const at = fromMetres(risk.position);
-      marked.push(at);
-      L.circleMarker(at, {
-        ...look,
-        radius: PickedRiskRadius,
-        color: pickedColour,
-        weight: 3,
-        fill: false,
-        interactive: false,
-        className: 'picked-risk-place',
-      }).addTo(this.pickedRisk);
-    }
-    return marked.length > 0 ? L.latLngBounds(marked) : null;
+    if (!at) return;
+    L.circleMarker(at, {
+      ...look,
+      radius: PickedRiskRadius,
+      color: pickedColour,
+      weight: 3,
+      fill: false,
+      interactive: false,
+      className: 'picked-risk-place',
+    }).addTo(this.pickedRisk);
   }
 
   private pick(id: string | null): void {
@@ -277,12 +285,6 @@ export class VehiclePathLayer {
         { pane: StationPane, belowBy: StationSize / 2 },
       ).addTo(this.routeStops);
     }
-  }
-
-  private click(id: string, at: L.LatLng): void {
-    if (this.choosesAnArea()) return;
-    this.pick(id);
-    this.pathClicked({ id, at });
   }
 
   private drawPath(path: MapVehiclePath, looks: PathLooks, onRoute: boolean): void {

@@ -34,14 +34,8 @@ import { CatalogNames } from '../../shared/catalog-names';
 import { megawatts, percent, perMinute, positionInMetres } from '../../shared/display';
 import { problemMessage, whenAnalysed } from '../../shared/problem';
 import { buildableText } from '../buildable-text';
-import {
-  contentEntries,
-  Contents,
-  conveyorColours,
-  statusColours,
-  statusLabels,
-  MachineStatus,
-} from '../map/map-model';
+import { contentEntries, Contents, statusLabels } from '../map/map-model';
+import { MachineStatus, conveyorColours, statusColours } from '../piece-colour';
 import { Area, areaAround, buildingBoxes, inArea, attachmentArrows } from './area-model';
 import { ScreenPoint, Stage } from '../stage/stage';
 import { PipeRisksTab } from '../design-risks/pipe-risks-tab';
@@ -115,7 +109,7 @@ export class AreaPage {
   readonly infoTop = input<TemplateRef<unknown> | null>(null);
 
   protected readonly legendOpen = signal(false);
-  protected readonly troubleColour = conveyorColours.bottleneck;
+  protected readonly troubleColour = conveyorColours.trouble;
   protected readonly statusLegend = (
     ['none', 'starved', 'outputBlocked', 'noRecipe'] satisfies MachineStatus[]
   ).map((status) => ({
@@ -227,7 +221,7 @@ export class AreaPage {
     const conveyor = this.inTheScene.selectedConveyor();
     return conveyor ? this.says().conveyor(conveyor) : null;
   });
-  protected readonly headLiftColour = conveyorColours.headLift;
+  protected readonly headLiftColour = conveyorColours.shortOfHeadLift;
   protected readonly clickedMachine = computed(() => {
     const building = this.inTheScene.selected();
     return choosableAsFactoryMachine(building) ? building : null;

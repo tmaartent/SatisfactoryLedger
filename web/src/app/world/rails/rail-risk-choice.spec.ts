@@ -3,9 +3,9 @@ import { TestBed } from '@angular/core/testing';
 
 import { RailDesignRiskResponse } from '../../api/models/rail-design-risk-response';
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
-import { TrainResponse } from '../../api/models/train-response';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { railRiskChoice } from './rail-risk-choice';
+import { Train } from './rails';
 
 const designRisk = (more: Partial<RailDesignRiskResponse>): RailDesignRiskResponse => ({
   kind: 'deadEnd',
@@ -71,7 +71,7 @@ const throughLine = trainRisk({
   trains: ['ore'],
   heldUp: ['held'],
 });
-const train = (id: string, risks: TrainRiskResponse[]): TrainResponse => ({
+const train = (id: string, risks: TrainRiskResponse[]): Train => ({
   id,
   name: id,
   length: 48,
@@ -81,7 +81,6 @@ const train = (id: string, risks: TrainRiskResponse[]): TrainResponse => ({
   legs: [],
   unpredictableLegs: [],
   risks,
-  riskCount: risks.length,
 });
 const trains = [train('coal', [waitCycle, doesNotFit]), train('ore', [waitCycle, throughLine])];
 
@@ -89,7 +88,7 @@ function chosen(
   given: {
     openTab?: string;
     designRisks?: RailDesignRisksResponse;
-    trains?: TrainResponse[];
+    trains?: Train[];
   } = {},
 ) {
   const openTab = signal<string | undefined>(given.openTab);
@@ -153,6 +152,69 @@ describe('the rail risk choice', () => {
       choice.pickedRisk.set(waitCycle);
 
       expect(choice.lit()?.place.signals).toEqual([]);
+    });
+  });
+
+  describe('which routes are lit', () => {
+    const running = [...trains, train('held', [])];
+
+    it("lights the chosen train's route, in its colour, until a risk of it is picked: then those of the risk's trains, the ones held up last", () => {
+      const { choice } = chosen({ openTab: 'trains', trains: running });
+      expect(choice.litRoutes()).toEqual([]);
+
+      choice.chosen.set('coal');
+      expect(choice.litRoutes().map(({ id, colour }) => [id, colour])).toEqual([
+        ['coal', '#26c6da'],
+      ]);
+
+      choice.chosen.set('ore');
+      choice.pickedRisk.set(throughLine);
+      expect(choice.litRoutes().map(({ id, colour }) => [id, colour])).toEqual([
+        ['ore', '#ffca28'],
+        ['held', '#9ccc65'],
+      ]);
+    });
+
+    it("lights the chosen train's route again while its risk's tab is closed", () => {
+      const { choice, openTab } = chosen({ openTab: 'trains', trains: running });
+      choice.chosen.set('ore');
+      choice.pickedRisk.set(throughLine);
+
+      openTab.set('info');
+
+      expect(choice.litRoutes().map(({ id }) => id)).toEqual(['ore']);
+    });
+
+    it('takes the tracks and the numbered stops of a route from its train', () => {
+      const [a, b] = [
+        { station: 'a', name: 'A' },
+        { station: 'b', name: 'B' },
+      ];
+      const leg = (from: typeof a, to: typeof a, tracks: string[]) => ({
+        from,
+        to,
+        tracks,
+        blocks: [],
+        lengthMetres: 100,
+        problem: null,
+        problemText: null,
+      });
+      const stop = (trainStation: typeof a | null) => ({ name: 'stop', trainStation });
+      const shuttle: Train = {
+        ...train('shuttle', []),
+        stops: [stop(a), stop(b), stop(null), stop(a)],
+        legs: [leg(a, b, ['main', 'side']), leg(b, a, ['side', 'loop'])],
+      };
+      const { choice } = chosen({ trains: [shuttle] });
+      choice.chosen.set('shuttle');
+
+      const [route] = choice.litRoutes();
+
+      expect([...route.tracks]).toEqual(['main', 'side', 'loop']);
+      expect([...route.stops]).toEqual([
+        ['a', [1, 4]],
+        ['b', [2]],
+      ]);
     });
   });
 

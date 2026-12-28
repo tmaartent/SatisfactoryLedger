@@ -50,7 +50,7 @@ public class FindTrainsTests
         Assert.Equal(["Coal Mine", "Steel Works", "a train station that is gone"], train.GetProperty("stops").EnumerateArray().Select(stop => stop.GetString()));
         Assert.Equal(
             [
-                ("Coal Mine", "Steel Works", "unpredictable: two routes of equal length"),
+                ("Coal Mine", "Steel Works", "two routes of equal length, so not predicted"),
                 ("Steel Works", "a train station that is gone", "the train station is gone"),
                 ("Steel Works", "Coal Mine", "no path"),
             ],

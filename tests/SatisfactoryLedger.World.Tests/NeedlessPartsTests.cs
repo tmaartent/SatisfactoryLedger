@@ -1,12 +1,18 @@
 using SatisfactoryLedger.World.Contracts.Pipes;
+using SatisfactoryLedger.World.Contracts.Risks;
 using SatisfactoryLedger.World.Snapshots;
+
+using PipeDesignRisks = SatisfactoryLedger.World.Contracts.Risks.RiskReportResult<
+    SatisfactoryLedger.World.Contracts.Pipes.DesignRiskKind,
+    SatisfactoryLedger.World.Contracts.Pipes.DesignRiskOrder,
+    SatisfactoryLedger.World.Contracts.Pipes.PipeDesignRiskDocument>;
 
 namespace SatisfactoryLedger.World.Tests;
 
 [Trait("Rule", "BR-A25")]
 public class NeedlessPartsTests
 {
-    private static readonly PipeResult Report = PipeTestWorld.ResultOf(PipeTestWorld.Document);
+    private static readonly PipeDesignRisks Report = PipeTestWorld.DesignRisksOf(PipeTestWorld.Document);
 
     [Theory]
     [InlineData("14 right", true)]
@@ -37,18 +43,18 @@ public class NeedlessPartsTests
 
         Assert.Equal(["m"], pump.Numbers.Select(number => number.Unit));
         Assert.Equal("room left without it", Assert.Single(pump.Numbers).Name);
-        Assert.False(pump.Unconnected);
+        Assert.False(pump.Unused);
         Assert.NotEmpty(pump.Machines);
     }
 
     [Fact]
     public void Each_needless_kind_has_a_title_a_summary_of_the_manual_and_its_page_and_how_often_it_hits()
     {
-        DesignRiskKindDocument kind = Assert.Single(Report.Kinds, kind => kind.Kind == DesignRiskKind.PumpThatLiftsNothing);
+        RiskKindDocument<DesignRiskKind, DesignRiskOrder> kind =Assert.Single(Report.Kinds, kind => kind.Kind == DesignRiskKind.PumpThatLiftsNothing);
 
         Assert.Equal(
-            (DesignRiskKind.PumpThatLiftsNothing, "A pump that lifts nothing", "p. 7", 1, true),
-            (kind.Kind, kind.Title, kind.Pages, kind.Count, kind.Checked));
+            (DesignRiskKind.PumpThatLiftsNothing, "A pump that lifts nothing", "Pipeline Manual, p. 7", DesignRiskOrder.Needless, 1, null),
+            (kind.Kind, kind.Title, kind.Source, kind.Order, kind.Count, kind.NotCheckedBecause));
         Assert.Equal(
             "Pumps don't add flow, and head lift doesn't stack: without this pump the fluid still reaches every pipe past it. A valve stops backflow without power.",
             kind.Summary);
@@ -57,13 +63,11 @@ public class NeedlessPartsTests
     [Fact]
     public void A_snapshot_that_does_not_say_which_way_pumps_push_leaves_the_kind_not_checked_with_the_design_risks_reason()
     {
-        PipeResult report = PipeTestWorld.ResultOf(PipeTestWorld.Document with { Pumps = null });
+        PipeDesignRisks report = PipeTestWorld.DesignRisksOf(PipeTestWorld.Document with { Pumps = null });
 
         Assert.DoesNotContain(report.Risks, risk => risk.Kind == DesignRiskKind.PumpThatLiftsNothing);
-        DesignRiskKindDocument kind = Assert.Single(report.Kinds, kind => kind.Kind == DesignRiskKind.PumpThatLiftsNothing);
-        Assert.Equal(
-            (false, "The snapshot doesn't say which way its pumps push: import the save again to check this."),
-            (kind.Checked, kind.NotCheckedBecause));
+        RiskKindDocument<DesignRiskKind, DesignRiskOrder> kind =Assert.Single(report.Kinds, kind => kind.Kind == DesignRiskKind.PumpThatLiftsNothing);
+        Assert.Equal("The snapshot doesn't say which way its pumps push: import the save again to check this.", kind.NotCheckedBecause);
     }
 
     private static SnapshotDocument WithGasOn(string sign)
@@ -81,11 +85,11 @@ public class NeedlessPartsTests
     [Fact]
     public void The_pipe_test_world_has_no_pump_on_a_gas_line()
     {
-        DesignRiskKindDocument kind = Assert.Single(Report.Kinds, kind => kind.Kind == DesignRiskKind.PumpOnAGasLine);
+        RiskKindDocument<DesignRiskKind, DesignRiskOrder> kind =Assert.Single(Report.Kinds, kind => kind.Kind == DesignRiskKind.PumpOnAGasLine);
 
         Assert.Equal(
-            ("A pump on a gas line", "p. 5", 0, true),
-            (kind.Title, kind.Pages, kind.Count, kind.Checked));
+            ("A pump on a gas line", "Pipeline Manual, p. 5", 0, null),
+            (kind.Title, kind.Source, kind.Count, kind.NotCheckedBecause));
         Assert.Equal("Gas has no head lift, so a pump on it does nothing but draw power.", kind.Summary);
     }
 
@@ -93,7 +97,7 @@ public class NeedlessPartsTests
     public void A_pump_on_a_network_that_carries_a_gas_is_needless_and_no_pump_without_power()
     {
         IReadOnlySet<string> network = PipeTestWorld.Network("6 Wrong");
-        PipeResult report = PipeTestWorld.ResultOf(WithGasOn("6 Wrong"));
+        PipeDesignRisks report = PipeTestWorld.DesignRisksOf(WithGasOn("6 Wrong"));
 
         Assert.Contains(report.Risks, risk => risk.Kind == DesignRiskKind.PumpOnAGasLine && network.Contains(risk.Piece));
         Assert.DoesNotContain(report.Risks, risk => risk.Kind == DesignRiskKind.PumpWithoutPower && network.Contains(risk.Piece));
@@ -103,10 +107,9 @@ public class NeedlessPartsTests
     [Fact]
     public void A_snapshot_that_does_not_say_which_fluids_are_gases_leaves_the_gas_line_kind_not_checked()
     {
-        PipeResult report = PipeTestWorld.ResultOf(PipeTestWorld.Document with { Gases = null });
+        PipeDesignRisks report = PipeTestWorld.DesignRisksOf(PipeTestWorld.Document with { Gases = null });
 
-        DesignRiskKindDocument kind = Assert.Single(report.Kinds, kind => kind.Kind == DesignRiskKind.PumpOnAGasLine);
-        Assert.False(kind.Checked);
+        RiskKindDocument<DesignRiskKind, DesignRiskOrder> kind =Assert.Single(report.Kinds, kind => kind.Kind == DesignRiskKind.PumpOnAGasLine);
         Assert.Equal("The snapshot doesn't say which fluids are gases: import the save again to check this.", kind.NotCheckedBecause);
     }
 }

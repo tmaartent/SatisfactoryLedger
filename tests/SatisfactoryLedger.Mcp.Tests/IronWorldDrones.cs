@@ -4,6 +4,8 @@ internal static partial class IronWorld
 {
     public const string DronesPath = $"/api/v1/world/snapshots/{Newest}/drones";
 
+    private static readonly object PlaceOfAPort = new { x = 400.5, y = 20, z = 8 };
+
     private static readonly object PortFour = DronePort("port-4", "Port 4");
 
     private static readonly object CoalPort = DronePort("port-5", "Coal Port");
@@ -30,10 +32,10 @@ internal static partial class IronWorld
         ],
         ports:
         [
-            Port(PortFour, CoalPort, 812.5, canRefuel: true, based: [0], flyingIn: [1], queueing: [1]),
-            Port(CoalPort, pairedWith: null, flatDistanceMetres: null, canRefuel: false, based: [], flyingIn: [0], queueing: []),
-            Port(OilPort, PortFour, 1500, canRefuel: false, based: [1], flyingIn: [], queueing: []),
-            Port(PortWithoutAName, pairedWith: null, flatDistanceMetres: null, canRefuel: true, based: [2], flyingIn: [], queueing: [], 1),
+            Port("port-4", "Port 4", CoalPort, 812.5, canRefuel: true, based: [0], flyingIn: [1], queueing: [1]),
+            Port("port-5", "Coal Port", pairedWith: null, flatDistanceMetres: null, canRefuel: false, based: [], flyingIn: [0], queueing: []),
+            Port("port-6", "Oil Port", PortFour, 1500, canRefuel: false, based: [1], flyingIn: [], queueing: []),
+            Port("port-7", "", pairedWith: null, flatDistanceMetres: null, canRefuel: true, based: [2], flyingIn: [], queueing: [], 1),
         ],
         risks:
         [
@@ -60,11 +62,11 @@ internal static partial class IronWorld
             risksNotCheckedBecause = notChecked,
         };
 
-    private static object DronePort(string id, string name) => new { id, name, position = new { x = 400.5, y = 20, z = 8 } };
+    private static object DronePort(string id, string name) => new { id, name, position = PlaceOfAPort };
 
     private static object Port(
-        object port, object? pairedWith, double? flatDistanceMetres, bool canRefuel, int[] based, int[] flyingIn, int[] queueing, params int[] riskIndexes) =>
-        new { port, pairedWith, flatDistanceMetres, canRefuel, basedIndexes = based, flyingInIndexes = flyingIn, queueingIndexes = queueing, riskIndexes };
+        string id, string name, object? pairedWith, double? flatDistanceMetres, bool canRefuel, int[] based, int[] flyingIn, int[] queueing, params int[] riskIndexes) =>
+        new { id, name, position = PlaceOfAPort, pairedWith, flatDistanceMetres, canRefuel, basedIndexes = based, flyingInIndexes = flyingIn, queueingIndexes = queueing, riskIndexes };
 
     private static object QueueingDrone(string id, object home, object pairedWith, double seconds, params int[] riskIndexes) =>
         new { id, home, pairedWith, queueing = new { port = pairedWith, seconds }, riskIndexes };

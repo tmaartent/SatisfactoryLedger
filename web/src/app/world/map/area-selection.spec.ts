@@ -81,6 +81,21 @@ describe('choosing an area with a mouse, by a drag with a key held', () => {
     expect(map.dragging.enabled()).toBe(true);
   });
 
+  it('is still choosing at the click that ends the drag, and no longer at the next one', async () => {
+    const { map, areaDrag } = chooser(200);
+    const choosingAtTheClick: boolean[] = [];
+    map
+      .getContainer()
+      .addEventListener('click', () => choosingAtTheClick.push(areaDrag.choosing()));
+
+    drag(map, [10, 10], [11, 10]);
+    map.getContainer().click();
+    await new Promise((resolve) => setTimeout(resolve));
+    map.getContainer().click();
+
+    expect(choosingAtTheClick).toEqual([true, false]);
+  });
+
   it('pans the map for a press without the key', () => {
     const { map, areaDrag } = chooser(200);
 

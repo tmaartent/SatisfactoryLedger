@@ -3,7 +3,6 @@ namespace SatisfactoryLedger.Mcp.LedgerApi;
 internal sealed record VehicleRiskResponse(
     string Kind,
     IReadOnlyList<string> Vehicles,
-    string SitsAt,
     VehicleStopResponse? From,
     VehicleStopResponse? Stop,
     IReadOnlyList<VehicleStopResponse> RouteStops,

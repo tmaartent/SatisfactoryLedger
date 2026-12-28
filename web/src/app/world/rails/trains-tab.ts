@@ -2,7 +2,6 @@ import { Component, computed, input, model } from '@angular/core';
 
 import { LegProblem } from '../../api/models/leg-problem';
 import { StopResponse } from '../../api/models/stop-response';
-import { TrainResponse } from '../../api/models/train-response';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { CarResponse } from '../../api/models/car-response';
 import { TrainRiskKind } from '../../api/models/train-risk-kind';
@@ -14,20 +13,17 @@ import { RiskCount } from '../risks/risk-count';
 import { RiskKind, kindOf } from '../risks/risk-kind';
 import { risksFirst } from '../risks/risks-first';
 import { routeColours } from '../route-colours';
+import { Train } from './rails';
 import { trainRiskPlace } from './train-risk-details';
 import { trainName } from './train-name';
+import { tracksOf } from './train-route';
 
 const CarLengthMetres = 16;
 
-const shownByItsRisk = null;
-
-const whyNotPredicted: Record<LegProblem, string | typeof shownByItsRisk> = {
-  equalRoutes: 'two routes of equal length',
-  noWay: 'no way there',
-  noTrainStation: 'its train station is gone',
-  stationUnreachableWithSignals: shownByItsRisk,
-  invalidLocomotivePlacement: shownByItsRisk,
-};
+const shownByTheirRisk: readonly LegProblem[] = [
+  'stationUnreachableWithSignals',
+  'invalidLocomotivePlacement',
+];
 const PixelsPerMetre = 3;
 
 @Component({
@@ -37,10 +33,10 @@ const PixelsPerMetre = 3;
   styleUrl: './trains-tab.scss',
 })
 export class TrainsTab {
-  readonly trains = input.required<TrainResponse[]>();
+  readonly trains = input.required<Train[]>();
   readonly riskKinds = input<RiskKind<TrainRiskKind, TrainRiskOrder>[]>([]);
   readonly notChecked = input<string | null>(null);
-  readonly allTrains = input<TrainResponse[] | null>(null);
+  readonly allTrains = input<Train[] | null>(null);
   readonly chosen = model<string | null>(null);
   readonly picked = model<TrainRiskResponse | null>(null);
 
@@ -54,7 +50,7 @@ export class TrainsTab {
     const train = this.shown();
     if (!train) return [];
     const order = this.riskKinds().map((kind) => kind.kind);
-    const route = train.legs.flatMap((leg) => leg.tracks);
+    const route = [...tracksOf(train)];
     const alongTheRoute = (risk: TrainRiskResponse) => {
       const at = route.findIndex((track) => risk.tracks.includes(track));
       return at < 0 ? route.length : at;
@@ -79,16 +75,13 @@ export class TrainsTab {
 
   private readonly showInView = rowInView({ row: ['[aria-expanded="true"]'] });
 
-  protected choose(train: TrainResponse): void {
+  protected choose(train: Train): void {
     this.chosen.update((chosen) => (chosen === train.id ? null : train.id));
     this.showInView();
   }
 
   protected readonly notPredicted = computed(() =>
-    (this.shown()?.unpredictableLegs ?? []).flatMap(({ from, to, why }) => {
-      const words = whyNotPredicted[why];
-      return words === shownByItsRisk ? [] : [{ from, to, why: words }];
-    }),
+    (this.shown()?.unpredictableLegs ?? []).filter(({ why }) => !shownByTheirRisk.includes(why)),
   );
 
   protected titleOf(risk: TrainRiskResponse): string {

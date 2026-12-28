@@ -12,8 +12,8 @@ internal sealed record DronePortAnswer(
     bool Refuels,
     IReadOnlyList<DesignRiskAnswer> Risks)
 {
-    public static DronePortAnswer Of(PortRisksResponse port, DronesResponse drones, IReadOnlyList<DesignRiskAnswer> risks) => new(
-        Wording.DronePort(port.Port.Name),
+    public static DronePortAnswer Of(DronePortResponse port, DronesResponse drones, IReadOnlyList<DesignRiskAnswer> risks) => new(
+        Wording.DronePort(port.Name),
         port.PairedWith is null ? null : Wording.DronePort(port.PairedWith.Name),
         port.FlatDistanceMetres,
         port.BasedIndexes.Count,

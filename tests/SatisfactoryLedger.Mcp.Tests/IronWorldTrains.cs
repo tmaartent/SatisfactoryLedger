@@ -23,7 +23,7 @@ internal static partial class IronWorld
     public static FakeLedgerApi WithManyTrainsTooLong(int trains)
     {
         FakeLedgerApi api = Api();
-        object[] tooLong = [.. Enumerable.Range(1, trains).Select(n => Train($"t-{n}", $"Train {n}", TooLong($"t-{n}")))];
+        RiskHolder[] tooLong = [.. Enumerable.Range(1, trains).Select(n => Train($"t-{n}", $"Train {n}", TooLong($"t-{n}")))];
         api.Answer(RailsPath, RailsWith(tooLong, new() { ["longerThanItsPlatforms"] = trains }));
         return api;
     }
@@ -56,8 +56,16 @@ internal static partial class IronWorld
             [
                 Train(
                     "t-1", "Kept Off", [CoalMine, SteelWorks],
-                    [Leg(CoalMine, SteelWorks, 812.5), Leg(SteelWorks, CoalMine, 790, problem: "stationUnreachableWithSignals")], [], []),
-                Train("t-2", "Pushed", [CoalMine, SteelWorks], [], [UnpredictableLeg(CoalMine, SteelWorks, "invalidLocomotivePlacement")], []),
+                    [
+                        Leg(CoalMine, SteelWorks, 812.5),
+                        Leg(
+                            SteelWorks, CoalMine, 790, "stationUnreachableWithSignals",
+                            "station unreachable with signals: there is a way, but the signals don't let the train take it"),
+                    ],
+                    [], []),
+                Train(
+                    "t-2", "Pushed", [CoalMine, SteelWorks], [],
+                    [UnpredictableLeg(CoalMine, SteelWorks, "invalidLocomotivePlacement", "invalid locomotive placement: the train can't drive itself")], []),
             ],
             []));
         return api;
@@ -88,9 +96,9 @@ internal static partial class IronWorld
                 Train(
                     "t-3", "Ore Hauler", [CoalMine, SteelWorks, null], legs: [],
                     [
-                        UnpredictableLeg(CoalMine, SteelWorks, "equalRoutes"),
-                        UnpredictableLeg(SteelWorks, null, "noTrainStation"),
-                        UnpredictableLeg(SteelWorks, CoalMine, "noWay"),
+                        UnpredictableLeg(CoalMine, SteelWorks, "equalRoutes", "two routes of equal length, so not predicted"),
+                        UnpredictableLeg(SteelWorks, null, "noTrainStation", "the train station is gone"),
+                        UnpredictableLeg(SteelWorks, CoalMine, "noWay", "no path"),
                     ],
                     [waitCycle]),
             ],
@@ -105,12 +113,19 @@ internal static partial class IronWorld
         "longerThanItsPlatforms", [train], CoalMine, SteelWorks, "station", (100.5, 200, 10),
         numbers: [Number("train length", 120.5, "m"), Number("station length", 80, "m")]);
 
-    private static object RailsWith(object[] trains, Dictionary<string, int> counts, string? notChecked = null) => new
+    private static object RailsWith(RiskHolder[] trains, Dictionary<string, int> counts, string? notChecked = null)
+    {
+        (object[] answered, object[] trainRisks) = RiskHolder.Answered(trains);
+        return RailsWith(answered, trainRisks, counts, notChecked);
+    }
+
+    private static object RailsWith(object[] trains, object[] trainRisks, Dictionary<string, int> counts, string? notChecked) => new
     {
         holdsRails = true,
         tracks = Array.Empty<object>(),
         switches = Array.Empty<object>(),
         trains,
+        trainRisks,
         trainRiskKinds = new[]
         {
             Kind("noPath", counts, "No path", "trainErrors"),
@@ -125,10 +140,10 @@ internal static partial class IronWorld
         trainRisksNotCheckedBecause = notChecked,
     };
 
-    private static object Train(string id, string name, params object[] risks) =>
+    private static RiskHolder Train(string id, string name, params object[] risks) =>
         Train(id, name, [CoalMine, SteelWorks], [Leg(CoalMine, SteelWorks, 812.5), Leg(SteelWorks, CoalMine, 790)], [], risks);
 
-    private static object Train(string id, string name, object?[] stops, object[] legs, object[] unpredictableLegs, object[] risks) => new
+    private static RiskHolder Train(string id, string name, object?[] stops, object[] legs, object[] unpredictableLegs, object[] risks) => new(risks, riskIndexes => new
     {
         id,
         name,
@@ -144,14 +159,13 @@ internal static partial class IronWorld
         stops = stops.Select(trainStation => new { trainStation }),
         legs,
         unpredictableLegs,
-        risks,
-        riskCount = risks.Length,
-    };
+        riskIndexes,
+    });
 
-    private static object Leg(object from, object to, double lengthMetres, string? problem = null) =>
-        new { from, to, tracks = new[] { "track-7" }, blocks = new[] { 4 }, lengthMetres, problem };
+    private static object Leg(object from, object to, double lengthMetres, string? problem = null, string? problemText = null) =>
+        new { from, to, tracks = new[] { "track-7" }, blocks = new[] { 4 }, lengthMetres, problem, problemText };
 
-    private static object UnpredictableLeg(object? from, object? to, string why) => new { from, to, why };
+    private static object UnpredictableLeg(object? from, object? to, string why, string whyText) => new { from, to, why, whyText };
 
     private static object Risk(
         string kind, string[] trains, object? from, object? to, string site, (double X, double Y, double Z)? position, object[] numbers, string[]? heldUp = null, string track = "track-7") => new

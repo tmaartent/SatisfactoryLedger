@@ -14,7 +14,7 @@ public class FindVehiclesTests
         Assert.Equal(1, found.GetProperty("total").GetInt32());
         JsonElement vehicle = Assert.Single(found.GetProperty("matches").EnumerateArray());
         Assert.Equal("Coal Truck", vehicle.GetProperty("name").GetString());
-        Assert.Equal("truck", vehicle.GetProperty("type").GetString());
+        Assert.Equal("Truck", vehicle.GetProperty("type").GetString());
         Assert.Equal("Coal", vehicle.GetProperty("fuel").GetString());
         Assert.Equal(["Coal Yard"], vehicle.GetProperty("refuelsAt").EnumerateArray().Select(station => station.GetString()));
         Assert.Equal(95.5, vehicle.GetProperty("roundTripSeconds").GetDouble());
@@ -42,7 +42,7 @@ public class FindVehiclesTests
         Assert.Equal(
             [
                 ("Coal Yard", "Steel Yard", "no path"),
-                ("Steel Yard", "a stop without a truck station", "unpredictable: two routes of equal length"),
+                ("Steel Yard", "a stop without a truck station", "two routes of equal length, so not predicted"),
             ],
             vehicle.GetProperty("cannotDrive").EnumerateArray().Select(leg =>
                 (leg.GetProperty("from").GetString(), leg.GetProperty("to").GetString(), leg.GetProperty("why").GetString())));

@@ -2,33 +2,33 @@ namespace SatisfactoryLedger.World.Domain.Pipes;
 
 public enum DesignRiskKind
 {
+    ShortOfHeadLift,
+
     PumpWithoutPower,
 
     PumpBuiltBackwards,
 
-    ValveBuiltBackwards,
-
-    BuffersInARow,
-
-    SplitWithAnUnlimitedBranch,
-
     NearTheLimit,
-
-    ShortOfHeadLift,
-
-    BufferTooHighToFill,
-
-    FullLineWithNoLoopBack,
-
-    FeedPipeBelowTheInput,
-
-    BufferOnAGasLine,
 
     SecondaryOutputNotAtTheBottom,
 
     SecondaryOutputFedBack,
 
+    ValveBuiltBackwards,
+
+    SplitWithAnUnlimitedBranch,
+
+    FullLineWithNoLoopBack,
+
+    FeedPipeBelowTheInput,
+
     MachinesPastAHeapServedLast,
+
+    BufferTooHighToFill,
+
+    BuffersInARow,
+
+    BufferOnAGasLine,
 
     PumpThatLiftsNothing,
 

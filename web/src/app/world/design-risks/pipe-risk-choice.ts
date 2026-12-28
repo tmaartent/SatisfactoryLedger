@@ -1,11 +1,12 @@
 import { computed, ResourceRef, Signal } from '@angular/core';
 
-import { DesignRiskKindResponse } from '../../api/models/design-risk-kind-response';
 import { DesignRiskResponse } from '../../api/models/design-risk-response';
-import { DesignRisksResponse } from '../../api/models/design-risks-response';
+import { DesignRiskOrder } from '../../api/models/design-risk-order';
 import { WorldMapResponse } from '../../api/models/world-map-response';
 import { loaded } from '../../shared/loaded';
+import { problemMessage } from '../../shared/problem';
 import { linkTo } from '../area/see-in-3d';
+import { DesignReport, DesignRiskFamily, designRiskDetails } from '../risks/design-listing';
 import { ShownRisk } from '../risks/risk-details';
 import {
   DesignRiskChoice,
@@ -14,19 +15,8 @@ import {
   riskOfTheOpenTab,
 } from '../risks/risk-choice';
 import { numberText } from '../risk-number';
-import {
-  DesignRiskListing,
-  designRiskListing,
-  machineSummary,
-  PipeRisk,
-  pipeRisksOf,
-} from './design-risk-list';
+import { PipeRisk, pipeDesign } from './pipe-design';
 import { storedDesignRisks } from './stored-design-risks';
-
-export interface PipeRiskReport {
-  readonly kinds: DesignRiskKindResponse[];
-  readonly risks: PipeRisk[];
-}
 
 export const PipeDesignTabKey = 'pipe-design';
 
@@ -39,10 +29,9 @@ export interface PipeRiskChoice extends DesignRiskChoice<PipeRisk> {
     never,
     PipeRisk
   >['drawn'];
-  readonly answer: ResourceRef<DesignRisksResponse | undefined>;
-  readonly report: Signal<PipeRiskReport | undefined>;
-  readonly listing: Signal<DesignRiskListing>;
-  readonly buildingName: (className: string) => string;
+  readonly family: DesignRiskFamily<PipeRisk, DesignRiskOrder>;
+  readonly report: Signal<DesignReport<PipeRisk, DesignRiskOrder> | undefined>;
+  readonly failed: Signal<string | null>;
   readonly details: Signal<ShownRisk | null>;
 }
 
@@ -61,10 +50,17 @@ export function pipeRiskChoice({
   buildingName,
   kept = (risks) => risks,
 }: PipeRiskChoiceView): PipeRiskChoice {
+  const family = pipeDesign(buildingName);
   const answer = storedDesignRisks(snapshot, world);
   const report = computed(() => {
     const whole = loaded(answer);
-    return whole && { kinds: whole.kinds, risks: pipeRisksOf(kept(whole.risks)) };
+    return (
+      whole && {
+        kinds: whole.kinds,
+        risks: kept(whole.risks).map((risk): PipeRisk => ({ ...risk, sitsAt: risk.piece })),
+        notCheckedBecause: null,
+      }
+    );
   });
   const choice = designRiskChoice({
     snapshot,
@@ -79,19 +75,18 @@ export function pipeRiskChoice({
     ...choice,
     lit,
     drawn,
-    answer,
+    family,
     report,
-    listing: computed(() => designRiskListing(report()?.risks ?? [], choice.showUnused())),
-    buildingName,
+    failed: computed(() => {
+      const error = answer.error();
+      return error ? problemMessage(error) : null;
+    }),
     details: computed(() => {
       const [risk, within] = [choice.picked(), report()];
       if (!risk || !within) return null;
       return {
-        order: '',
-        title: within.kinds.find((kind) => kind.kind === risk.kind)?.title ?? risk.kind,
-        summary: '',
-        place: buildingName(risk.pieceClassName),
-        about: machineSummary(risk.machines, buildingName),
+        ...designRiskDetails(family, within, risk),
+        about: family.concernsOf(risk),
         numbers: risk.numbers.map(numberText),
       };
     }),

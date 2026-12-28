@@ -9,19 +9,19 @@ internal sealed class TrainRisks(LedgerClient ledger) : IDesignRiskFamily
 
     public string Name => Family;
 
-    public static FamilyRisks Of(RailsResponse rails, IEnumerable<TrainRiskResponse> of)
+    public static FamilyRisks Of(RailsResponse rails, IEnumerable<int> of)
     {
         Dictionary<string, string> nameOf = rails.Trains.ToDictionary(train => train.Id, train => Wording.Train(train.Name));
         return FamilyRisks.Of(
             rails.TrainRiskKinds,
             rails.TrainRisksNotCheckedBecause,
-            FamilyRisks.EachOnce(of),
-            risk => risk.Kind,
-            (risk, kind) => AnswerOf(risk, kind, train => nameOf[train]));
+            of.Order(),
+            index => rails.TrainRisks[index].Kind,
+            (index, kind) => AnswerOf(rails.TrainRisks[index], kind, train => nameOf[train]));
     }
 
     public async Task<WorkedOut<FamilyRisks>> ReadAsync(string snapshotId, CancellationToken cancellationToken) =>
-        (await ledger.GetRailsAsync(snapshotId, cancellationToken)).Map(rails => Of(rails, rails.Trains.SelectMany(train => train.Risks)));
+        (await ledger.GetRailsAsync(snapshotId, cancellationToken)).Map(rails => Of(rails, Enumerable.Range(0, rails.TrainRisks.Count)));
 
     private static DesignRiskAnswer AnswerOf(TrainRiskResponse risk, RiskKindResponse kind, Func<string, string> nameOf)
     {

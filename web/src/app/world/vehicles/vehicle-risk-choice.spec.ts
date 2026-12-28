@@ -5,10 +5,10 @@ import { Api } from '../../api/api';
 import { getVehicles } from '../../api/fn/world/get-vehicles';
 import { VehiclePathDesignRiskResponse } from '../../api/models/vehicle-path-design-risk-response';
 import { VehiclePathDesignRisksResponse } from '../../api/models/vehicle-path-design-risks-response';
-import { VehicleResponse } from '../../api/models/vehicle-response';
 import { VehicleRiskResponse } from '../../api/models/vehicle-risk-response';
-import { VehiclesResponse } from '../../api/models/vehicles-response';
 import { choiceFrom } from '../area/see-in-3d';
+import { Fleet, Vehicle } from './fleet';
+import { answered } from './fleet.testing';
 import { AreaOfTheChoice } from './vehicle-choice';
 import { vehicleRiskChoice } from './vehicle-risk-choice';
 
@@ -47,9 +47,10 @@ const noFuel: VehicleRiskResponse = {
   waits: [],
 };
 
-const truck: VehicleResponse = {
+const truck: Vehicle = {
   id: 'truck',
   type: 'truck',
+  typeName: 'Truck',
   name: 'truck',
   error: null,
   fuel: null,
@@ -59,10 +60,9 @@ const truck: VehicleResponse = {
   roundTripSeconds: null,
   refuelsAt: [],
   risks: [noFuel],
-  riskCount: 1,
 };
 
-const fleet: VehiclesResponse = {
+const fleet: Fleet = {
   holdsVehiclePaths: true,
   vehicles: [truck],
   vehicleRiskKinds: [],
@@ -79,12 +79,12 @@ const pathDesign: VehiclePathDesignRisksResponse = {
 async function chosen(
   tab: string | undefined,
   area?: AreaOfTheChoice,
-  vehicles: VehicleResponse[] = [truck],
+  vehicles: Vehicle[] = [truck],
 ) {
   const api = {
     invoke$Response: async (fn: unknown) => ({
       status: 200,
-      body: fn === getVehicles ? { ...fleet, vehicles } : pathDesign,
+      body: fn === getVehicles ? answered({ ...fleet, vehicles }) : pathDesign,
     }),
   };
   TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
@@ -126,6 +126,28 @@ describe('the vehicle risk choice, one for the map and the 3D view (BR-A29)', ()
     });
   });
 
+  it("lights the chosen vehicle's route, until a risk of it is picked in the open Vehicles tab: then those of all the risk's vehicles", async () => {
+    const shared: VehicleRiskResponse = { ...noFuel, vehicles: ['truck', 'tractor'] };
+    const { risks, openTab } = await chosen('vehicles', undefined, [
+      { ...truck, risks: [shared] },
+      { ...truck, id: 'tractor', name: 'tractor', risks: [shared] },
+    ]);
+    const lit = () => risks.litRoutes().map(({ name, colour }) => [name, colour]);
+    expect(lit()).toEqual([]);
+
+    risks.choice.chosen.set('tractor');
+    expect(lit()).toEqual([['tractor', '#ffca28']]);
+
+    risks.choice.pickedRisk.set(risks.choice.details()!.risks[0].risk);
+    expect(lit()).toEqual([
+      ['truck', '#26c6da'],
+      ['tractor', '#ffca28'],
+    ]);
+
+    openTab.set('trains');
+    expect(lit()).toEqual([['tractor', '#ffca28']]);
+  });
+
   it('lights nothing while another tab is open, and draws the design risks only behind their tab', async () => {
     const { risks, openTab } = await chosen('path-design');
     risks.design.picked.set(deadEnd);
@@ -151,13 +173,13 @@ describe('the vehicle risk choice, one for the map and the 3D view (BR-A29)', ()
   describe('two risks of one vehicle alike but for where they come from', () => {
     const fromWater = {
       ...noFuel,
-      from: { node: 'node of Water in', station: 'Water in', name: 'Water in' },
+      from: { node: 'node of Water in', station: 'Water in', name: 'Water in', fluid: false },
     };
     const fromCoal = {
       ...noFuel,
-      from: { node: 'node of Coal in', station: 'Coal in', name: 'Coal in' },
+      from: { node: 'node of Coal in', station: 'Coal in', name: 'Coal in', fluid: false },
     };
-    const twice = { ...truck, risks: [fromWater, fromCoal], riskCount: 2 };
+    const twice = { ...truck, risks: [fromWater, fromCoal] };
 
     it.each([
       { which: 'the first', risk: fromWater },

@@ -2,7 +2,7 @@ import { Locator, Page } from '@playwright/test';
 
 import { snapshot } from './api';
 import recorded from './fixtures/api.json' with { type: 'json' };
-import { mapStoppedMoving } from './map';
+import { mapStoppedMoving, zoomIn } from './map';
 import {
   evidence,
   expect,
@@ -19,6 +19,8 @@ const feedPipeGreen = [0x7c, 0xb3, 0x42];
 
 const feedPipeGreenFocused = [190, 217, 161];
 
+const bottleneckRed = [0xef, 0x53, 0x50, 0xff];
+
 const ColourTolerance = 12;
 
 const LegendClear = 20;
@@ -27,14 +29,32 @@ const BeltHitTries = [0, -0.5, 0.5, -1, 1];
 
 const looseBelt = 'Persistent_Level:PersistentLevel.Build_ConveyorBeltMk6_C_2147274025';
 
-const tab = (page: Page) => page.locator('app-pipe-design-tab');
+const HalfTheBeltClearOfTheMachine = 15;
+
+const colourLeftOf = (page: Page, x: number, y: number) =>
+  page
+    .locator('.leaflet-overlay-pane canvas')
+    .first()
+    .evaluate(
+      (canvas: HTMLCanvasElement, [x, y]) => {
+        const shown = canvas.getBoundingClientRect();
+        const scale = canvas.width / shown.width;
+        const { data } = canvas
+          .getContext('2d')!
+          .getImageData((x - shown.x) * scale, (y - shown.y) * scale, 1, 1);
+        return [...data];
+      },
+      [x - HalfTheBeltClearOfTheMachine, y],
+    );
+
+const tab = (page: Page) => page.locator('app-pipe-risks-tab');
 
 const kind = (page: Page, title: string) =>
   tab(page)
     .locator('details')
     .filter({ has: page.locator('summary strong', { hasText: title }) });
 
-const found = (page: Page) => tab(page).locator('.design-risks details:not(.quiet)');
+const found = (page: Page) => tab(page).locator('details:not(.quiet)');
 
 async function open(page: Page, label: string): Promise<void> {
   const button = page.locator(`app-sidebar nav.rail button[aria-label="${label}"]`);
@@ -85,7 +105,7 @@ const withANeedlessPump = (at: { x: number; y: number; z: number }) => {
     pieceClassName: 'Build_WaterPump_C',
     position: at,
     machines: [],
-    unconnected: false,
+    unused: false,
     numbers: [{ name: 'room left without it', value: 8, unit: 'm' }],
     placement: null,
   });
@@ -105,12 +125,12 @@ const designRisksTile = (page: Page) =>
 const designRisks = `/api/v1/world/snapshots/${snapshot}/design-risks`;
 
 function recordedDesignRisks(): {
-  kinds: { kind: string; checked: boolean; notCheckedBecause?: string | null }[];
+  kinds: { kind: string; notCheckedBecause: string | null }[];
   risks: {
     kind: string;
     piece: string;
     position: { x: number; y: number; z: number };
-    unconnected: boolean;
+    unused: boolean;
     [more: string]: unknown;
   }[];
 } {
@@ -200,7 +220,7 @@ test.describe('the Pipe design tab in the 3D view (BR-A24, BR-A25)', () => {
     await expect(feedPipe.locator('.dot')).toHaveCSS('background-color', 'rgb(124, 179, 66)');
     await expect(kind(page, 'A pump without power')).toHaveClass(/quiet/);
     await expect(kind(page, 'A pump without power').locator('summary')).toContainText('· 0');
-    await expect(tab(page).locator('.unconnected')).toHaveCount(0);
+    await expect(tab(page).locator('.unused')).toHaveCount(0);
     if (viewUncovered(page)) await expect.poll(() => lit(page)).toBeGreaterThan(before + 50);
     if (phone(page)) await noSidewaysScroll(page);
 
@@ -225,6 +245,8 @@ test.describe('the Pipe design tab in the 3D view (BR-A24, BR-A25)', () => {
       await expect.poll(() => litFocused(page)).toBeGreaterThan(3 * litFromAfar);
     const chosenRisk = tab(page).getByRole('region', { name: 'Chosen pipe design risk' });
     await expect(chosenRisk.getByRole('heading')).toHaveText('A feed pipe below the input');
+    await expect(chosenRisk).toContainText('Works badly');
+    await expect(chosenRisk).toContainText('runs more than 1 m below their inputs');
     await expect(chosenRisk).toContainText('Clean Pipeline Mk.2');
     await expect(chosenRisk).toContainText('dips below the input: 2 m');
     await expect(chosenRisk.getByRole('link', { name: 'See in 3D' })).toHaveCount(0);
@@ -249,14 +271,8 @@ test.describe('the Pipe design tab in the 3D view (BR-A24, BR-A25)', () => {
     page,
   }) => {
     const body = recordedDesignRisks();
-    Object.assign(
-      body.kinds.find((one) => one.kind === 'bufferOnAGasLine')!,
-      {
-        checked: false,
-        notCheckedBecause:
-          "The snapshot doesn't say which fluids are gases: import the save again to check this.",
-      },
-    );
+    body.kinds.find((one) => one.kind === 'bufferOnAGasLine')!.notCheckedBecause =
+      "The snapshot doesn't say which fluids are gases: import the save again to check this.";
     await page.route(`**${designRisks}`, (route) => route.fulfill({ json: body }));
     await page.goto(pages.factory);
     await expect(page.locator('h1')).toContainText('Iron Plates');
@@ -266,13 +282,12 @@ test.describe('the Pipe design tab in the 3D view (BR-A24, BR-A25)', () => {
     await open(page, 'Pipe design');
     const gasLine = kind(page, 'A fluid buffer on a gas line');
 
-    await expect(tab(page)).toContainText('No design risks stand here.');
+    await expect(tab(page)).toContainText(
+      "Nothing was found in the kinds that were checked. 1 kind wasn't checked.",
+    );
     await expect(found(page)).toHaveCount(0);
     await expect(kind(page, 'A feed pipe below the input').locator('summary')).toContainText('· 0');
     await expect(gasLine.locator('summary')).toContainText('· not checked');
-    await expect(tab(page).locator('.design-risks details').last()).toContainText(
-      'A fluid buffer on a gas line',
-    );
     await gasLine.locator('summary strong').click();
     await expect(gasLine).toContainText("The snapshot doesn't say which fluids are gases");
     await evidence(page, 'pipe-design-in-a-factory', tab(page));
@@ -285,7 +300,7 @@ test.describe('the Pipe design tab in the 3D view (BR-A24, BR-A25)', () => {
     const betweenTheSmelters = { x: 2522, y: -1976, z: 41 };
     const feedPipe = body.risks.find((risk) => risk.kind === 'feedPipeBelowTheInput')!;
     feedPipe.position = betweenTheSmelters;
-    body.risks.push({ ...feedPipe, piece: `${feedPipe.piece}1`, unconnected: true });
+    body.risks.push({ ...feedPipe, piece: `${feedPipe.piece}1`, unused: true });
     let ready = false;
     await page.route(`**${designRisks}`, (route) =>
       route.fulfill(ready ? { json: body } : { status: 202, json: { status: 'pending' } }),
@@ -352,11 +367,11 @@ test.describe('the Pipe design tab in the 3D view (BR-A24, BR-A25)', () => {
     await expect(failedTile).not.toHaveAttribute('role', 'button');
     await open(page, 'Pipe design');
     await expect(page.locator('app-sidebar')).toContainText(
-      "The design risks couldn't be worked out: A pipe ran uphill forever",
+      "The pipe design risks couldn't be worked out: A pipe ran uphill forever",
     );
   });
 
-  test('lists a needless kind in the one list, last among the kinds found, lights it up in its calmer colour, frames its part on a click without leaving the tab (BR-A25)', async ({
+  test('lists a needless kind under the last heading, lights it up in its calmer colour, frames its part on a click without leaving the tab (BR-A25)', async ({
     page,
   }) => {
     const insideTheArea = { x: 2439.6549, y: -1941.5029, z: 19.1073 };
@@ -371,7 +386,12 @@ test.describe('the Pipe design tab in the 3D view (BR-A24, BR-A25)', () => {
     await open(page, 'Pipe design');
     const pump = kind(page, 'A pump that lifts nothing');
 
-    await expect(tab(page).getByRole('heading', { name: 'Needless parts' })).toHaveCount(0);
+    await expect(tab(page).getByRole('heading')).toHaveText([
+      'Stops the flow',
+      'Can stop a machine later',
+      'Works badly',
+      'Needless',
+    ]);
     await expect(found(page)).toHaveCount(2);
     await expect(found(page).last().locator('summary strong')).toHaveText(
       'A pump that lifts nothing',
@@ -514,6 +534,11 @@ test.describe('the Pipe design tab in the 3D view (BR-A24, BR-A25)', () => {
     const popup = page.locator('.leaflet-popup');
     const map = (await page.locator('.leaflet-container').boundingBox())!;
     const [x, y] = [map.x + map.width / 2, map.y + map.height / 2];
+    await zoomIn(page);
+    await zoomIn(page);
+    await mapStoppedMoving(page);
+    await expect.poll(() => colourLeftOf(page, x, y)).toEqual(bottleneckRed);
+    await expect(page.locator('.legend')).toContainText('Bottleneck or loose end');
     for (const across of BeltHitTries) {
       await page.mouse.click(x, y + across);
       if (await popup.isVisible()) break;

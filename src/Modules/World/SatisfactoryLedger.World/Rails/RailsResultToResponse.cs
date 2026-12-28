@@ -18,31 +18,36 @@ internal static class RailsResultToResponse
                 [
                     .. rails.Tracks.Select(track => new TrackResponse(track.Id, track.Block, track.BlockColour, track.PathBlock)),
                 ],
-                [.. rails.Switches.Select(junction => new SwitchResponse(PositionOf(junction.At), junction.Tracks))],
-                [
-                    .. rails.Trains.Select(train => TrainOf(train, rails.TrainRisks.Risks)),
-                ],
+                [.. rails.Switches.Select(junction => new SwitchResponse(TrackPosition.From(junction.At), junction.Tracks))],
+                [.. rails.Trains.Select(TrainOf)],
+                [.. rails.TrainRisks.Risks.Select(RiskOf)],
                 [.. rails.TrainRisks.Kinds.Select(kind => kind.ToResponse())],
                 rails.TrainRisks.NotCheckedBecause);
         }
     }
 
-    private static TrainResponse TrainOf(Wire.TrainResult train, IReadOnlyList<Wire.TrainRiskResult> risks) => new(
+    private static TrainResponse TrainOf(Wire.TrainResult train) => new(
         train.Id,
         train.Name,
         train.Length,
         train.TwoHeaded,
         [.. train.Cars.Select(CarOf)],
         [.. train.Stops.Select(stop => new TimetableStopResponse(stop is null ? null : StopOf(stop)))],
-        [.. train.Legs.Select(leg => new LegResponse(StopOf(leg.From), StopOf(leg.To), leg.Tracks, leg.Blocks, leg.LengthMetres, leg.Problem?.As<LegProblem>()))],
-        [
-            .. train.UnpredictableLegs.Select(leg => new UnpredictableLegResponse(
-                leg.From is null ? null : StopOf(leg.From),
-                leg.To is null ? null : StopOf(leg.To),
-                leg.Why.As<LegProblem>())),
-        ],
-        [.. train.RiskIndexes.Select(index => RiskOf(risks[index]))],
-        train.RiskCount);
+        [.. train.Legs.Select(LegOf)],
+        [.. train.UnpredictableLegs.Select(LegOf)],
+        train.RiskIndexes);
+
+    private static LegResponse LegOf(Wire.LegResult leg)
+    {
+        LegProblem? problem = leg.Problem?.As<LegProblem>();
+        return new LegResponse(StopOf(leg.From), StopOf(leg.To), leg.Tracks, leg.Blocks, leg.LengthMetres, problem, problem?.Wording);
+    }
+
+    private static UnpredictableLegResponse LegOf(Wire.UnpredictableLegResult leg)
+    {
+        LegProblem why = leg.Why.As<LegProblem>();
+        return new UnpredictableLegResponse(leg.From is null ? null : StopOf(leg.From), leg.To is null ? null : StopOf(leg.To), why, why.Wording);
+    }
 
     private static TrainRiskResponse RiskOf(Wire.TrainRiskResult risk) => new(
         risk.Kind,
@@ -69,6 +74,4 @@ internal static class RailsResultToResponse
     private static CarResponse CarOf(Wire.CarDocument car) => new(car.Id, car.Kind.As<CarKind>(), car.FacesBackwards);
 
     private static StopResponse StopOf(Wire.StopResult stop) => new(stop.Station, stop.Name);
-
-    internal static TrackPosition PositionOf(Wire.PointResult point) => new(point.X, point.Y, point.Z);
 }

@@ -5,6 +5,7 @@ namespace SatisfactoryLedger.World.Vehicles;
 internal sealed record VehicleResponse(
     string Id,
     VehicleType Type,
+    string TypeName,
     string Name,
     string? Error,
     string? Fuel,
@@ -13,5 +14,4 @@ internal sealed record VehicleResponse(
     double? RouteLengthMetres,
     double? RoundTripSeconds,
     IReadOnlyList<VehicleStopResponse> RefuelsAt,
-    IReadOnlyList<VehicleRiskResponse> Risks,
-    int RiskCount);
+    IReadOnlyList<int> RiskIndexes);

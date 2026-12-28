@@ -1,20 +1,12 @@
-import {
-  computed,
-  effect,
-  inject,
-  resource,
-  Signal,
-  signal,
-  untracked,
-  WritableSignal,
-} from '@angular/core';
+import { computed, inject, resource, Signal, signal, WritableSignal } from '@angular/core';
 import * as L from 'leaflet';
 
 import { Api } from '../../api/api';
 import { getDrones } from '../../api/fn/world/get-drones';
 import { loaded } from '../../shared/loaded';
 import { problemMessage, whenAnalysed } from '../../shared/problem';
-import { MapView } from '../map/map-view';
+import { layerOnTheMap } from '../map/layer-on-the-map';
+import { MapView, ViewAsked } from '../map/map-view';
 import { layerToggle } from '../risks/layer-toggle';
 import { riskChoice } from '../risks/risk-choice';
 import { DroneListing, droneListing, ListedDroneRisk } from './drone-listing';
@@ -42,7 +34,6 @@ export function dronesOnTheMap(
   openTab: () => string | undefined,
   view: Pick<MapView, 'highlight'>,
   droneClicked: () => void,
-  choosesAnArea: () => boolean,
 ): DronesOnTheMap {
   const api = inject(Api);
   const answer = resource({
@@ -75,35 +66,33 @@ export function dronesOnTheMap(
   });
   const asksToShowTheRow = signal(false);
   const shown = layerToggle(lit);
-  const clicks = signal(0);
-  const layer = new FlightLineLayer((drone) => {
-    if (choosesAnArea()) return;
-    chosen.set(drone);
-    asksToShowTheRow.set(true);
-    clicks.update((count) => count + 1);
-    droneClicked();
-  });
-  const draw = () => (shown() ? layer.draw(flights(), chosenOne()) : layer.draw([], null));
-  const moveTo = (bounds: L.LatLngBounds | null | undefined) => {
-    if (!bounds) return;
+  const lines = new FlightLineLayer((drone) =>
+    layer.click(() => {
+      chosen.set(drone);
+      asksToShowTheRow.set(true);
+      droneClicked();
+    }),
+  );
+  const viewOf = (bounds: L.LatLngBounds | null | undefined): ViewAsked | null => {
+    if (!bounds) return null;
     const isAPort = bounds.getSouthWest().equals(bounds.getNorthEast());
     const topMargin = isAPort ? undefined : UnderTheLayerButtonsOnAPhone;
-    view.highlight({ bounds, margin: 24, topMargin, maxZoom: 1 });
+    return { bounds, margin: 24, topMargin, maxZoom: 1 };
   };
-  effect(draw);
-  effect(() => {
-    clicks();
-    moveTo(placeOfTheChosenOne());
+  const layer = layerOnTheMap({
+    add: (map) => lines.attach(map),
+    draws: [() => (shown() ? lines.draw(flights(), chosenOne()) : lines.draw([], null))],
+    moves: {
+      view,
+      litRisk: () => viewOf(lit()?.place),
+      chosen: () => viewOf(placeOfTheChosenOne()),
+    },
   });
-  effect(() => moveTo(lit()?.place));
 
   return {
     choice: { listing, chosen, pickedRisk, asksToShowTheRow },
     offersToggle: computed(() => flights().length > 0),
     shown,
-    attach: (map) => {
-      layer.attach(map);
-      untracked(draw);
-    },
+    attach: layer.attach,
   };
 }
