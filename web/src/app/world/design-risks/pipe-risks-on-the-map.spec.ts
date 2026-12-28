@@ -264,4 +264,21 @@ describe('the pipe risks on the map (BR-A24)', () => {
     expect(popup).toContain('named Build_Blender_C ×2, named Build_WaterPump_C');
     expect(popup).toContain('3 pipes only unpowered pumps lift');
   });
+
+  it("says in the popup how a secondary output comes in behind the piece's name, as the card does", async () => {
+    const { onTheMap, element, markers, openTab, settled } = await onAMap();
+    openTab.set('pipe-design');
+    await settled();
+    const { family, drawn } = onTheMap.choice;
+    const output = drawn().find(({ placement }) => placement !== null)!;
+
+    markers()
+      .find(({ title }) => title === 'A secondary output not at the bottom')!
+      .click();
+    await settled();
+
+    const popup = element.querySelector('.leaflet-popup-content')?.textContent;
+    expect(family.placeOf(output)).toMatch(/: comes last$/);
+    expect(popup).toContain(family.placeOf(output));
+  });
 });
