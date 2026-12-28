@@ -73,15 +73,16 @@ export function railsOnTheMap(
     );
     return bounds && { bounds, margin: 48, maxZoom: 1 };
   };
-  const highlightedRisk = (): ViewAsked | null => {
-    const risk = choice.lit()?.place ?? null;
-    const bounds = drawing.highlight(shapes(), risk);
+  const litPlace = () => choice.lit()?.place ?? null;
+  const placeOfTheLitRisk = (): ViewAsked | null => {
+    const risk = litPlace();
+    const bounds = drawing.boundsOfRisk(shapes(), risk);
     return bounds && { bounds, margin: 48, maxZoom: risk?.standing ? CarsApartZoom : 1 };
   };
   const layer = layerOnTheMap({
     add: (map) => drawing.attach(map),
-    draws: [draw],
-    moves: { view, litRisk: highlightedRisk, chosen: routeOfTheChosenTrain },
+    draws: [draw, () => drawing.drawRisk(shapes(), litPlace())],
+    moves: { view, litRisk: placeOfTheLitRisk, chosen: routeOfTheChosenTrain },
   });
 
   return {

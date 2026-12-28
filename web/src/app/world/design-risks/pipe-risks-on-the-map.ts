@@ -1,15 +1,36 @@
 import { ResourceRef } from '@angular/core';
 import * as L from 'leaflet';
 
+import { DesignRiskKind } from '../../api/models/design-risk-kind';
 import { WorldMapResponse } from '../../api/models/world-map-response';
 import { layerOnTheMap } from '../map/layer-on-the-map';
-import { fromMetres } from '../map/map-model';
-import { designRiskPopup, pipeDesignLooks } from './design-risk-list';
+import { escapeHtml, fromMetres } from '../map/map-model';
+import { numberText } from '../risk-number';
+import { PipeRisk, placementTexts } from './pipe-design';
 import { PipeRiskChoice, pipeRiskChoice } from './pipe-risk-choice';
 
 const DesignRiskDot = 10;
 const AutoPanMargin = 5;
 const ClearOfTheAreaButton = 64;
+
+const dotOffsets: Record<DesignRiskKind, [x: number, y: number]> = {
+  pumpWithoutPower: [-15, -10],
+  pumpBuiltBackwards: [-5, -10],
+  valveBuiltBackwards: [5, -10],
+  buffersInARow: [15, -10],
+  splitWithAnUnlimitedBranch: [-15, 0],
+  nearTheLimit: [-5, 0],
+  shortOfHeadLift: [15, 20],
+  bufferTooHighToFill: [5, 0],
+  fullLineWithNoLoopBack: [15, 0],
+  feedPipeBelowTheInput: [-15, 10],
+  bufferOnAGasLine: [-5, 10],
+  secondaryOutputNotAtTheBottom: [5, 10],
+  secondaryOutputFedBack: [15, 10],
+  machinesPastAHeapServedLast: [0, 20],
+  pumpThatLiftsNothing: [-15, 20],
+  pumpOnAGasLine: [-5, 20],
+};
 
 export interface PipeRisksOnTheMap {
   readonly choice: PipeRiskChoice;
@@ -26,23 +47,35 @@ export function pipeRisksOnTheMap(
   const markers = L.layerGroup();
   const choice = pipeRiskChoice({ snapshot: params, openTab, world, buildingName });
 
+  const popupText = (risk: PipeRisk, title: string): string =>
+    [
+      `<strong>${escapeHtml(title)}</strong>`,
+      ...[
+        buildingName(risk.pieceClassName),
+        choice.family.concernsOf(risk),
+        ...risk.numbers.map(numberText),
+        risk.placement && placementTexts[risk.placement],
+      ]
+        .filter((line) => typeof line === 'string')
+        .map(escapeHtml),
+    ].join('<br>');
   const draw = () => {
     const risks = choice.drawn();
     const titles = new Map((choice.report()?.kinds ?? []).map((kind) => [kind.kind, kind.title]));
     markers.clearLayers();
     for (const risk of risks) {
-      const { colour, offset } = pipeDesignLooks[risk.kind];
+      const [x, y] = dotOffsets[risk.kind];
       const title = titles.get(risk.kind) ?? risk.kind;
       L.marker(fromMetres(risk.position), {
         icon: L.divIcon({
-          html: `<span style="background-color: ${colour}"></span>`,
+          html: `<span style="background-color: ${choice.family.colourOf(risk.kind)}"></span>`,
           className: 'design-risk',
           iconSize: [DesignRiskDot, DesignRiskDot],
-          iconAnchor: [DesignRiskDot / 2 - offset[0], DesignRiskDot / 2 - offset[1]],
+          iconAnchor: [DesignRiskDot / 2 - x, DesignRiskDot / 2 - y],
         }),
         title,
       })
-        .bindPopup(designRiskPopup(risk, title, buildingName), {
+        .bindPopup(popupText(risk, title), {
           autoPanPaddingTopLeft: [AutoPanMargin, ClearOfTheAreaButton],
         })
         .addTo(markers);

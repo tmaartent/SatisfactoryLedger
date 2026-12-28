@@ -5,7 +5,7 @@ import { FootprintDocument } from '../../api/models/footprint-document';
 import { MapConveyor } from '../../api/models/map-conveyor';
 import { Position } from '../../shared/display';
 import { DesignRiskResponse } from '../../api/models/design-risk-response';
-import { pipeDesignLooks } from '../design-risks/design-risk-list';
+import { pipeRiskColours } from '../design-risks/pipe-design';
 import { emptyGroup } from '../stage/stage';
 import { buildingBoxes, riskInCentimetres } from './area-model';
 import { boxGeometry, tubeGeometry } from './box-geometry';
@@ -44,7 +44,7 @@ export function designRiskHighlights(
     );
   };
   return parts.map((part) => ({
-    colour: pipeDesignLooks[part.kind].colour,
+    colour: pipeRiskColours[part.kind],
     piece: piece(part.piece),
     at: at(riskInCentimetres(part)),
     focused: part === focused,

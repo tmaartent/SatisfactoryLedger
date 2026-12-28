@@ -120,18 +120,11 @@
     vertical-align: middle;
 
     &.provider {
-      background: #42a5f5;
       box-shadow: 0 0 0 2px #fff176;
     }
 
-    &.other {
+    &.square {
       border-radius: 2px;
-      background: #546e7a;
-    }
-
-    &.consumer {
-      border-radius: 2px;
-      background: #ab47bc;
     }
   }
 
@@ -142,17 +135,8 @@
     margin-right: 6px;
     vertical-align: middle;
 
-    &.belt {
-      background: #90a4ae;
-    }
-
-    &.pipe {
-      background: #4dd0e1;
-    }
-
-    &.bottleneck {
+    &.trouble {
       height: 4px;
-      background: #ef5350;
     }
 
     &.track {

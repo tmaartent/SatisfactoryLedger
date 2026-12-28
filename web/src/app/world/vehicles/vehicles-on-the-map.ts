@@ -57,6 +57,7 @@ export function vehiclesOnTheMap(
     () => new Map((stationsInTheModel() ?? []).map((finding) => [finding.id, finding])),
   );
   const drawRisks = () => drawing.drawRisks(risks.drawn(), (risk) => design.picked.set(risk));
+  const litPlace = () => risks.lit()?.place ?? null;
   const viewOf = (bounds: L.LatLngBounds | null): ViewAsked | null =>
     bounds && { bounds, margin: 48, maxZoom: 1 };
   const select = (vehicle: string) =>
@@ -83,11 +84,8 @@ export function vehiclesOnTheMap(
   const routedVehicle = computed(() => choice.route() && choice.chosen());
   const pathLayer = layerOnTheMap({
     add: (map) => markers.attach(map, drawing.attach(map)),
-    draws: [drawPaths, drawRisks],
-    moves: {
-      view,
-      litRisk: () => viewOf(drawing.highlight(paths(), risks.lit()?.place ?? null)),
-    },
+    draws: [drawPaths, drawRisks, () => drawing.drawLitRisk(paths(), litPlace())],
+    moves: { view, litRisk: () => viewOf(drawing.boundsOfRisk(paths(), litPlace())) },
   });
   const vehicleLayer = layerOnTheMap({
     add: (map) => popup.attach(map),

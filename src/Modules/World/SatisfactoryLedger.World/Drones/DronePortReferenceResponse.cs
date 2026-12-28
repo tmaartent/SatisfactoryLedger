@@ -5,5 +5,5 @@ namespace SatisfactoryLedger.World.Drones;
 
 internal sealed record DronePortReferenceResponse(string Id, string Name, DesignRiskPosition Position)
 {
-    public static DronePortReferenceResponse From(DronePortReferenceResult port) => new(port.Id, port.Name, new DesignRiskPosition(port.Position.X, port.Position.Y, port.Position.Z));
+    public static DronePortReferenceResponse From(DronePortReferenceResult port) => new(port.Id, port.Name, DesignRiskPosition.From(port.Position));
 }

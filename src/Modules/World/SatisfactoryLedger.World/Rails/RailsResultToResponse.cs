@@ -18,7 +18,7 @@ internal static class RailsResultToResponse
                 [
                     .. rails.Tracks.Select(track => new TrackResponse(track.Id, track.Block, track.BlockColour, track.PathBlock)),
                 ],
-                [.. rails.Switches.Select(junction => new SwitchResponse(PositionOf(junction.At), junction.Tracks))],
+                [.. rails.Switches.Select(junction => new SwitchResponse(TrackPosition.From(junction.At), junction.Tracks))],
                 [.. rails.Trains.Select(TrainOf)],
                 [.. rails.TrainRisks.Risks.Select(RiskOf)],
                 [.. rails.TrainRisks.Kinds.Select(kind => kind.ToResponse())],
@@ -74,6 +74,4 @@ internal static class RailsResultToResponse
     private static CarResponse CarOf(Wire.CarDocument car) => new(car.Id, car.Kind.As<CarKind>(), car.FacesBackwards);
 
     private static StopResponse StopOf(Wire.StopResult stop) => new(stop.Station, stop.Name);
-
-    internal static TrackPosition PositionOf(Wire.PointResult point) => new(point.X, point.Y, point.Z);
 }
