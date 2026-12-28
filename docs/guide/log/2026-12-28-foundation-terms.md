@@ -22,5 +22,6 @@ None: no code.
 
 - The 5 cm the owner allowed in height is used for the gap between two edges too.
 - Machines of no factory are ignored below a slab, as the owner decided for those on it.
-- An empty slab too small for a floor is a subfloor, unless it is above the last floor: then it is part of the roof.
+- An empty subfloor stays a subfloor; an empty slab above the last floor is part of the roof.
+- Slabs are compared inside the factory footprint only, so a deck shared with other factories doesn't make a factory's floors subfloors.
 - The 60% and the 4 m of BR-W16 are the owner's, provisional until the 3D prototype (#535).

@@ -449,14 +449,14 @@ What belongs to a factory in one snapshot: its machines there, the logistics it 
 Where a factory hands over to the world, or the world to it: its machine or logistics on the inside, what lies across, and the items (BR-W4).
 
 **Floor** (of a factory):
-A storey of a factory, to show or hide in its view: it starts at a **slab** wide enough for the factory's footprint and runs up to the next one, with everything that stands in between (BR-W16). Numbered from the bottom up, with its height; the player doesn't name it. A way of looking at a factory, not a part of its definition.
+A storey of a factory, to show or hide in its view: it starts at a **slab** that is no **subfloor** and runs up to the next one, with everything that stands in between (BR-W16). Numbered from the bottom up, with its height; the player doesn't name it. A way of looking at a factory, not a part of its definition.
 _Avoid_: level (the **belt floor**'s)
 
 **Subfloor**:
-A **slab** too small to start a **floor**, such as a platform that raises a few machines: it belongs to the floor it stands over, however high, and is shown and hidden with it (BR-W16).
+A **slab** under a much bigger one, such as a platform that raises a few machines below a wide floor or roof: it starts no **floor** but belongs to the floor it stands over, however high, and is shown and hidden with it (BR-W16).
 
 **Factory footprint**:
-The outline around all of a factory's machines, seen from above (BR-W16). Not a building's own **footprint**, the ground one building covers.
+The outline around all of a factory's machines, seen from above. Only the part of a **slab** inside it counts when slabs are compared (BR-W16). Not a building's own **footprint**, the ground one building covers.
 
 **Line**:
 Logistics connected to each other, with the machines, providers and consumers at its ends. It belongs to a factory when every machine on it is the factory's; one that touches machines of several factories connects them (BR-W3).
