@@ -24,6 +24,8 @@ These tests are your safety net for ADR-0002. They're also an excellent talking 
 
 | Job | Steps |
 |---|---|
+| **changes** | Whether a PR changes code or only docs, by `.github/scripts/changes-code.sh`: `docs/`, Markdown outside `web/`, and the list of untested rules are docs. On a docs-only PR **backend**, **frontend** and **e2e** are skipped. A push to `main` always runs them: it cancels the run before it, whose code would otherwise go unchecked. |
+| **rules** | Only on a docs-only PR: the one test that reads the docs, `RuleCoverageOverTheTreeTests` (every rule in `business-rules.md` has a test, or is listed as untested). Otherwise **backend** runs it. |
 | **attribution** | checkout with the whole history → the PR's commits (base..head), or a push's (before..after), through `.github/scripts/no-ai-attribution.sh`: it fails on an AI co-author line, session link or "Generated with" line (CLAUDE.md, Project conventions). Step 123's retro. The same script runs locally as the `commit-msg` hook in `.githooks/` (`git config core.hooksPath .githooks` once per clone), so such a commit is refused before it exists (step 153). |
 | **PR description** | `pr-description.yml`, its own workflow so that editing a description runs it again (`edited` among its `pull_request` types) without re-running or cancelling CI: the description through the same script, as an environment variable, never spliced into it. A rerun of a finished job reads the description its event carried, not the edited one. |
 | **backend** | checkout → setup-dotnet (from `global.json`) → `dotnet restore` → `dotnet build --no-restore` → `dotnet test --no-build` (Testcontainers works on GitHub's Ubuntu runners) → upload test results |

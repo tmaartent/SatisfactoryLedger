@@ -18,6 +18,57 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # A PR that changes only docs skips the build and the tests; the rules job checks what the docs can break. A push to
+  # main always runs everything: it cancels the run before it, whose code would otherwise go unchecked.
+  changes:
+    name: What changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.files.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Code or only docs
+        id: files
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          code=true
+          if [ "$EVENT" = pull_request ]; then
+            files=$(git diff --name-only --no-renames "$BASE...$HEAD")
+            code=$(.github/scripts/changes-code.sh <<< "$files")
+          fi
+          echo "code=$code" | tee -a "$GITHUB_OUTPUT"
+
+  rules:
+    name: Business rules (docs only)
+    needs: changes
+    if: ${{ needs.changes.outputs.code == 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - name: Set up .NET (version from global.json)
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Every business rule has a test or is listed as untested
+        run: >
+          dotnet test --project tests/SatisfactoryLedger.ArchitectureTests --configuration Release
+          --filter-class "*RuleCoverageOverTheTreeTests"
+
   # No AI attribution in commits (CLAUDE.md): the PR's commits, or the commits a push to main brings. The description
   # is checked by pr-description.yml. The rule is in .github/scripts/no-ai-attribution.sh.
   attribution:
@@ -38,6 +89,8 @@ jobs:
 
   backend:
     name: Backend (.NET)
+    needs: changes
+    if: ${{ needs.changes.outputs.code == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -89,6 +142,8 @@ jobs:
 
   frontend:
     name: Frontend (Angular)
+    needs: changes
+    if: ${{ needs.changes.outputs.code == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -128,6 +183,8 @@ jobs:
   # Two halves at a time, by Playwright's own sharding: whole, the suite came to the 20 minutes on a slow runner.
   e2e:
     name: Layout (Playwright) ${{ matrix.shard }}/2
+    needs: changes
+    if: ${{ needs.changes.outputs.code == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
