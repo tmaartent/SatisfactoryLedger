@@ -282,7 +282,9 @@ test.describe('the Pipe design tab in the 3D view (BR-A24, BR-A25)', () => {
     await open(page, 'Pipe design');
     const gasLine = kind(page, 'A fluid buffer on a gas line');
 
-    await expect(tab(page)).toContainText('No pipe design risks stand here.');
+    await expect(tab(page)).toContainText(
+      "Nothing was found in the kinds that were checked. 1 kind wasn't checked.",
+    );
     await expect(found(page)).toHaveCount(0);
     await expect(kind(page, 'A feed pipe below the input').locator('summary')).toContainText('· 0');
     await expect(gasLine.locator('summary')).toContainText('· not checked');

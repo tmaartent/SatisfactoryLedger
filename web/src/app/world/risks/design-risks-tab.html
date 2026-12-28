@@ -13,8 +13,8 @@
         {{ family().unusedText(listing.unused) }}
       </label>
     }
-    @if (listing.listed.length === 0 && report.notCheckedBecause === null) {
-      <p>{{ family().noneText }}</p>
+    @if (listing.nothingListed; as nothingListed) {
+      <p>{{ nothingListed }}</p>
     }
     @for (order of listing.orders; track order.order) {
       <h3>{{ order.title }}</h3>
