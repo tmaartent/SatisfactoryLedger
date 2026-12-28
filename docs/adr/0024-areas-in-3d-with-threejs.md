@@ -40,7 +40,7 @@ Finding a bottleneck went: the map, a rectangle around it, the 3D view, and then
 - **So is a belt, lift or pipe with a loose end**, an end connected to nothing, in the same red: both say *look at this line*, and its Info panel says which (*Bottleneck*, *One end connected to nothing*).
   - The save stores what each connector is linked to, or that it's linked to nothing; the import used to keep only the links. It now counts each conveyor's loose ends (`SavedLogistics.LooseEnds`), the snapshot keeps them (version 14), and the map response passes them on (`MapConveyor.LooseEnds`). Working them out afterwards from the links kept would have failed on pipes, which the import folds into a network hub (BR-A6).
   - A snapshot imported before shows none: the save has to be imported again.
-- Tubes are merged per colour, not per kind, so a red belt is its own mesh (`tubeColour`). The legend says what red means.
+- Tubes are merged per colour, not per kind, so a red belt is its own mesh (`conveyorLook` in `piece-colour.ts`, the same for the map). The legend says what red means.
 
 ## Amendment 2026-11-23: shift and drag, no button
 Defining a factory in 3D with shift held worked well, so the map does the same (decided by the owner, step 81): a drag with **shift held** draws the rectangle, and letting go opens it in 3D. The *Open an area in 3D* button is gone; the map's header says *Hold shift and drag to see an area in 3D*. The map listens in the capture phase, so it switches Leaflet's panning off before Leaflet starts it; Leaflet's own shift-drag, zooming to a box (`boxZoom`), is off.
