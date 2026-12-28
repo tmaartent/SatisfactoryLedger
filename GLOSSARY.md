@@ -203,6 +203,13 @@ _Avoid_: contents (what it held at the save)
 **No vehicle refuels here**:
 A truck station with fuel in its slot where no vehicle refuels: the same state as *no drone refuels here*, for vehicles (BR-A28).
 
+**Slab**:
+Foundations whose tops are level and that touch along an edge: one piece of ground to build on, its holes included. A **ramp** is no part of it, and one lying directly on another is a slab of its own. It may belong to a factory (BR-W15).
+_Avoid_: floor for the foundations alone; **Belt Floor** (an arrangement's); platform (a train station's)
+
+**Ramp**:
+A foundation with a sloped top, a tilted foundation and foundation stairs included. It goes with the **slab** at its foot (BR-W15). An inverted ramp has a flat top, so it is part of a slab.
+
 ## Rail network
 
 **Rail layout**:
