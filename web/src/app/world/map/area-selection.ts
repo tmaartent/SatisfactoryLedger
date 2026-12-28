@@ -67,8 +67,13 @@ export interface AreaDragOptions<K extends string> {
 export class AreaDrag<K extends string> {
   private readonly current = signal<K | null>(null);
   readonly drawing = this.current.asReadonly();
+  private clickOfTheDragIsDue = false;
 
   constructor(private readonly options: AreaDragOptions<K>) {}
+
+  choosing(): boolean {
+    return this.drawing() !== null || this.clickOfTheDragIsDue;
+  }
 
   letGo(): void {
     this.current.set(null);
@@ -117,6 +122,8 @@ export class AreaDrag<K extends string> {
 
   private stop(map: L.Map): void {
     this.current.set(null);
+    this.clickOfTheDragIsDue = true;
+    setTimeout(() => (this.clickOfTheDragIsDue = false));
     map.dragging.enable();
   }
 }

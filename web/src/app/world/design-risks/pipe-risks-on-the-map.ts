@@ -6,7 +6,7 @@ import { WorldMapResponse } from '../../api/models/world-map-response';
 import { layerOnTheMap } from '../map/layer-on-the-map';
 import { escapeHtml, fromMetres } from '../map/map-model';
 import { numberText } from '../risk-number';
-import { PipeRisk, placementTexts } from './pipe-design';
+import { PipeRisk } from './pipe-design';
 import { PipeRiskChoice, pipeRiskChoice } from './pipe-risk-choice';
 
 const DesignRiskDot = 10;
@@ -51,12 +51,11 @@ export function pipeRisksOnTheMap(
     [
       `<strong>${escapeHtml(title)}</strong>`,
       ...[
-        buildingName(risk.pieceClassName),
+        choice.family.placeOf(risk),
         choice.family.concernsOf(risk),
         ...risk.numbers.map(numberText),
-        risk.placement && placementTexts[risk.placement],
       ]
-        .filter((line) => typeof line === 'string')
+        .filter((line) => line !== null)
         .map(escapeHtml),
     ].join('<br>');
   const draw = () => {

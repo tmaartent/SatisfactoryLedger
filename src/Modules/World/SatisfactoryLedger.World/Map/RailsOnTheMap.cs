@@ -9,8 +9,6 @@ namespace SatisfactoryLedger.World.Map;
 
 internal static class RailsOnTheMap
 {
-    private const int DecimalsOfACentimetre = 2;
-
     private const int DecimalsOfAYaw = 2;
 
     extension(MapRails)
@@ -30,7 +28,7 @@ internal static class RailsOnTheMap
                     track.Id.Id,
                     networkOf[track.Id].Number,
                     networkOf[track.Id].Unused,
-                    Math.Round(track.LengthMetres, DecimalsOfACentimetre),
+                    RoundedLength.Of(track.LengthMetres),
                     [.. track.Curve.Select(MapPositions.Of)])),
             ],
             [

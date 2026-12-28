@@ -363,7 +363,7 @@ export class MapPage {
     });
     this.map = map;
     map.on('resize', () => this.holdToMapArt(map));
-    ignoreClicksOn(map, () => !!this.drawing() || this.selection.selecting());
+    ignoreClicksOn(map, () => this.areaDrag.choosing() || this.selection.selecting());
     map.on('click', () => {
       this.factoryId.set(null);
       this.shownStatus.set(null);

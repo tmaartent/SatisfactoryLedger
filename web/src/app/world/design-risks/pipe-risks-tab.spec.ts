@@ -200,8 +200,9 @@ describe('the Pipe design tab, alike on the map and in 3D (BR-A24, BR-A25)', () 
     expect(toggle()).toBeUndefined();
   });
 
-  it('says no pipe design risk stands here when none is listed', async () => {
-    const { element } = await render({ ...designRisks, risks: [unconnectedPump] });
+  it('says no pipe design risk stands here when none is listed and every kind was checked', async () => {
+    const kinds = designRisks.kinds.map((kind) => ({ ...kind, notCheckedBecause: null }));
+    const { element } = await render({ kinds, risks: [unconnectedPump] });
 
     expect(element.textContent).toContain('No pipe design risks stand here.');
   });

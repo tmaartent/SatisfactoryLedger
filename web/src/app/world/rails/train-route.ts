@@ -7,6 +7,7 @@ export interface TrainRoute {
   readonly colour: string;
   readonly name: string;
   readonly tracks: ReadonlySet<string>;
+  readonly waitCycleTracks: ReadonlySet<string>;
   readonly stops: ReadonlyMap<string, readonly number[]>;
 }
 
@@ -20,7 +21,15 @@ function routeOf(train: Train, colour: string): TrainRoute {
     if (trainStation)
       stops.set(trainStation.station, [...(stops.get(trainStation.station) ?? []), index + 1]);
   });
-  return { id: train.id, colour, name: trainName(train.name), tracks: tracksOf(train), stops };
+  const waitCycles = train.risks.filter(({ kind }) => kind === 'waitCycle');
+  return {
+    id: train.id,
+    colour,
+    name: trainName(train.name),
+    tracks: tracksOf(train),
+    waitCycleTracks: new Set(waitCycles.flatMap(({ tracks }) => tracks)),
+    stops,
+  };
 }
 
 export function routesOf(allTrains: readonly Train[], trains: readonly string[]): TrainRoute[] {

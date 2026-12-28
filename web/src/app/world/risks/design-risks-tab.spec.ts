@@ -75,6 +75,38 @@ describe('DesignRisksTab', () => {
     expect(render({ report }).querySelector('summary')?.textContent).toContain('· not checked');
   });
 
+  describe('the line above the kinds when no risk is listed', () => {
+    const lineOver = (...reasons: (string | null)[]) => {
+      const [kind] = deadEnds(null).kinds;
+      const kinds = reasons.map((notCheckedBecause, at) => ({
+        ...kind,
+        kind: `kind ${at}`,
+        notCheckedBecause,
+      }));
+      const element = render({ report: { ...deadEnds(null), kinds, risks: [] } });
+      return element.querySelector('.report > p')?.textContent?.trim();
+    };
+    const lacksTheFact = 'The snapshot lacks the fact.';
+
+    it('says there are none when every kind was checked', () => {
+      expect(lineOver(null, null)).toBe('None stand here.');
+    });
+
+    it('says nothing was found in the kinds checked, and how many were not', () => {
+      expect(lineOver(null, lacksTheFact, lacksTheFact)).toBe(
+        "Nothing was found in the kinds that were checked. 2 kinds weren't checked.",
+      );
+      TestBed.resetTestingModule();
+      expect(lineOver(null, null, lacksTheFact)).toBe(
+        "Nothing was found in the kinds that were checked. 1 kind wasn't checked.",
+      );
+    });
+
+    it('says none of the kinds was checked when none was', () => {
+      expect(lineOver(lacksTheFact, lacksTheFact)).toBe('None of the kinds was checked.');
+    });
+  });
+
   it("marks a risk nothing uses with the family's own word", () => {
     const report = deadEnds(null);
     const { fixture, element } = open({

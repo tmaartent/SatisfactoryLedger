@@ -1,6 +1,8 @@
 import { mapStoppedMoving } from './map';
 import { expect, pages, test, touch, whole } from './test';
 
+const TimeToOpenAPage = 500;
+
 test.describe("a factory's building on the map", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto(pages.smelter);
@@ -44,6 +46,35 @@ test.describe("a factory's building on the map", () => {
     await label(page).tap();
 
     await expect(page).toHaveURL(/\/factories\//);
+  });
+
+  test("stays shut on the click that ends a drag for an area, and opens on the next one's", async ({
+    page,
+  }) => {
+    test.skip(await touch(page), 'With a mouse, shift and ctrl draw an area.');
+    const map = (await page.locator('.leaflet-container').boundingBox())!;
+    const { x, y } = await middle(page);
+    const dragToTheFactory = async (key: string, across: number, down: number) => {
+      await page.keyboard.down(key);
+      await page.mouse.move(map.x + x + across, map.y + y + down);
+      await page.mouse.down();
+      await page.mouse.move(map.x + x, map.y + y, { steps: 4 });
+      await page.mouse.up();
+      await page.keyboard.up(key);
+      await page.waitForTimeout(TimeToOpenAPage);
+    };
+
+    for (const key of ['Shift', 'Control']) {
+      await dragToTheFactory(key, 3, 0);
+      await expect(page).toHaveURL(/\/map/);
+    }
+    await page.locator('.leaflet-container').click({ position: { x, y } });
+    await expect(page).toHaveURL(/\/factories\//);
+
+    await page.goBack();
+    await mapStoppedMoving(page);
+    await dragToTheFactory('Shift', 80, 80);
+    await expect(page).toHaveURL(/\/area\?/);
   });
 
   test('opens the factory on a click with a mouse', async ({ page }) => {

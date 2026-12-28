@@ -8,8 +8,6 @@ namespace SatisfactoryLedger.World.Map;
 
 internal static class VehiclePathsOnTheMap
 {
-    private const int DecimalsOfACentimetre = 2;
-
     private const int DecimalsOfARate = 4;
 
     extension(MapVehiclePaths)
@@ -44,7 +42,7 @@ internal static class VehiclePathsOnTheMap
                         verdict.For.As<Wire.VehicleType>(),
                         verdict.For.Name,
                         verdict.Verdict,
-                        Math.Round(verdict.VirtualLengthMetres, DecimalsOfACentimetre))),
+                        RoundedLength.Of(verdict.VirtualLengthMetres))),
                 ],
                 [.. path.Curve.Select(MapPositions.Of)])),
         ],

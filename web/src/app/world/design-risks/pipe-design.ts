@@ -28,7 +28,7 @@ export const pipeRiskColours: Record<DesignRiskKind, string> = {
   pumpOnAGasLine: '#b0bec5',
 };
 
-export const placementTexts: Record<SecondaryOutputPlacement, string> = {
+const placementTexts: Record<SecondaryOutputPlacement, string> = {
   comesLast: 'comes last',
   sharesEvenly: 'shares evenly',
 };

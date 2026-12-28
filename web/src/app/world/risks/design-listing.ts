@@ -41,6 +41,7 @@ interface OrderGroup<R extends DesignRisk, Order extends string> {
 
 export interface DesignListing<R extends DesignRisk, Order extends string> {
   listed: R[];
+  nothingListed: string | null;
   unused: number;
   orders: OrderGroup<R, Order>[];
 }
@@ -70,7 +71,25 @@ export function designListing<R extends DesignRisk, Order extends string>(
         kinds: [{ kind, risks }],
       });
   }
-  return { listed, unused: report.risks.filter((risk) => risk.unused).length, orders };
+  return {
+    listed,
+    nothingListed: listed.length === 0 ? nothingListedText(family, report) : null,
+    unused: report.risks.filter((risk) => risk.unused).length,
+    orders,
+  };
+}
+
+function nothingListedText<R extends DesignRisk, Order extends string>(
+  family: DesignRiskFamily<R, Order>,
+  { kinds, notCheckedBecause }: DesignReport<R, Order>,
+): string | null {
+  if (notCheckedBecause !== null) return null;
+  const notChecked = kinds.filter((kind) => kind.notCheckedBecause !== null).length;
+  if (notChecked === 0) return family.noneText;
+  if (notChecked === kinds.length) return 'None of the kinds was checked.';
+  const howMany =
+    notChecked === 1 ? "1 kind wasn't checked" : `${notChecked} kinds weren't checked`;
+  return `Nothing was found in the kinds that were checked. ${howMany}.`;
 }
 
 export interface DesignRiskDetails {

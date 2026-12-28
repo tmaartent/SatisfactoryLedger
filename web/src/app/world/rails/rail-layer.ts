@@ -222,13 +222,7 @@ export class RailLayer {
     if (route) {
       for (const track of shapes.tracks.filter((track) => route.tracks.has(track.id)))
         this.drawRouteOutline(track, route.colour);
-      const inWaitCycles = new Set(
-        rails?.trains
-          .find((train) => train.id === route.id)
-          ?.risks.filter((risk) => risk.kind === 'waitCycle')
-          .flatMap((risk) => risk.tracks),
-      );
-      for (const track of shapes.tracks.filter((track) => inWaitCycles.has(track.id)))
+      for (const track of shapes.tracks.filter((track) => route.waitCycleTracks.has(track.id)))
         this.drawPicked(sampleCurve(track.curve, fromMetres), 'wait-cycle', this.tracks);
     }
     for (const station of shapes.stations) this.drawStation(station);
