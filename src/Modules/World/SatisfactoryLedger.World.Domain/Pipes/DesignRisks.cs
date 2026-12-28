@@ -20,7 +20,7 @@ public static class DesignRisks
     public static RiskReport<DesignRiskKind, DesignRisk> Find(PipeLayout layout)
     {
         Dictionary<DesignRiskKind, KnownPipeFacts> leftOut = Enum.GetValues<DesignRiskKind>()
-            .Select(kind => (Kind: kind, Missing: DesignRiskKinds.FactsNeededBy(kind) &~layout.Known))
+            .Select(kind => (Kind: kind, Missing: DesignRiskKinds.FactsNeededBy(kind) & ~layout.Known))
             .Where(kind => kind.Missing != KnownPipeFacts.None)
             .ToDictionary(kind => kind.Kind, kind => kind.Missing);
         Reaches lifted = ReachesOf(layout);

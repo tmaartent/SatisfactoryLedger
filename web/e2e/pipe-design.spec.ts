@@ -11,6 +11,7 @@ import {
   phone,
   tabLiesOverPage,
   test,
+  touch,
   whole,
 } from './test';
 import { mapStoppedMoving } from './map';
@@ -321,7 +322,7 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
     await expect(markers(page)).toHaveCount(0);
   });
 
-  test("opens a marker's popup with the kind, the piece, the machines and the numbers, and sets two risks on one pipe side by side", async ({
+  test("opens a marker's popup with the kind, the piece, the machines and the numbers, on Enter too but not while an area is being chosen, and sets two risks on one pipe side by side", async ({
     page,
   }) => {
     await openPipeDesign(page, `${pages.pipes}?focus=${pumpWithoutPower}`);
@@ -339,8 +340,21 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
     await expect(popup).toContainText('1 pipe only unpowered pumps lift');
     await evidence(page, 'risk-popup', popup);
 
-    await page.locator('.leaflet-popup-close-button').click();
-    await expect(page.locator('.leaflet-popup')).toHaveCount(0);
+    const closeThePopup = async () => {
+      await page.locator('.leaflet-popup-close-button').click();
+      await expect(page.locator('.leaflet-popup')).toHaveCount(0);
+    };
+    await closeThePopup();
+    if (await touch(page)) {
+      const chooseAnArea = page.getByRole('button', { name: 'Select an area' });
+      await chooseAnArea.click();
+      await pump.press('Enter');
+      await expect(page.locator('.leaflet-popup')).toHaveCount(0);
+      await chooseAnArea.click();
+      await pump.press('Enter');
+      await popupOpens(page, 'A pump without power');
+      await closeThePopup();
+    }
     await panUntilAt(page, pump, one);
     await pipe.click();
     await evidence(

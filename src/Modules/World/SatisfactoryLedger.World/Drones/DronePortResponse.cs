@@ -18,7 +18,7 @@ internal sealed record DronePortResponse(
     public static DronePortResponse From(DronePortResult port) => new(
         port.Id,
         port.Name,
-        new DesignRiskPosition(port.Position.X, port.Position.Y, port.Position.Z),
+        DesignRiskPosition.From(port.Position),
         port.PairedWith is { } paired ? DronePortReferenceResponse.From(paired) : null,
         (double?)port.FlatDistanceMetres,
         port.CanRefuel,

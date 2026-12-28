@@ -39,6 +39,18 @@ const riskDotOffsets: Record<VehiclePathDesignRiskKind, [number, number]> = {
 const TooltipClass = 'vehicle-tooltip';
 const OffRoute = { casing: 0.35, path: 0.4 };
 
+type LitPlace = Pick<VehiclePathDesignRiskResponse, 'paths' | 'position'>;
+
+function piecesOfRisk(paths: readonly MapVehiclePath[], risk: LitPlace) {
+  const lit = new Set(risk.paths);
+  return {
+    lines: paths
+      .filter((path) => lit.has(path.id))
+      .map((path) => sampleCurve(path.curve, fromMetres)),
+    at: risk.position ? fromMetres(risk.position) : null,
+  };
+}
+
 export interface RoutesOnTheMap {
   readonly chosen: VehicleRoute | null;
   readonly lit: readonly VehicleRoute[];
@@ -156,36 +168,32 @@ export class VehiclePathLayer {
     }
   }
 
-  highlight(
-    paths: readonly MapVehiclePath[],
-    risk: Pick<VehiclePathDesignRiskResponse, 'paths' | 'position'> | null,
-  ): L.LatLngBounds | null {
+  boundsOfRisk(paths: readonly MapVehiclePath[], risk: LitPlace | null): L.LatLngBounds | null {
+    if (!risk) return null;
+    const { lines, at } = piecesOfRisk(paths, risk);
+    const marked = [...lines.flat(), ...(at ? [at] : [])];
+    return marked.length > 0 ? L.latLngBounds(marked) : null;
+  }
+
+  drawLitRisk(paths: readonly MapVehiclePath[], risk: LitPlace | null): void {
     this.pickedRisk.clearLayers();
-    if (!this.map || !risk) return null;
-    const lit = new Set(risk.paths);
-    const lines = paths
-      .filter((path) => lit.has(path.id))
-      .map((path) => sampleCurve(path.curve, fromMetres));
+    if (!risk) return;
+    const { lines, at } = piecesOfRisk(paths, risk);
     const look = { pane: Pane, renderer: this.renderer };
     for (const line of lines)
       pickedOutline(line, pickedColour, 'picked-risk', { ...look, weight: PickedWeight })
         .addTo(this.pickedRisk)
         .bringToBack();
-    const marked: L.LatLngTuple[] = lines.flat();
-    if (risk.position) {
-      const at = fromMetres(risk.position);
-      marked.push(at);
-      L.circleMarker(at, {
-        ...look,
-        radius: PickedRiskRadius,
-        color: pickedColour,
-        weight: 3,
-        fill: false,
-        interactive: false,
-        className: 'picked-risk-place',
-      }).addTo(this.pickedRisk);
-    }
-    return marked.length > 0 ? L.latLngBounds(marked) : null;
+    if (!at) return;
+    L.circleMarker(at, {
+      ...look,
+      radius: PickedRiskRadius,
+      color: pickedColour,
+      weight: 3,
+      fill: false,
+      interactive: false,
+      className: 'picked-risk-place',
+    }).addTo(this.pickedRisk);
   }
 
   private pick(id: string | null): void {
