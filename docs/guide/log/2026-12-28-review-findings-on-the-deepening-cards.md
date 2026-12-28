@@ -45,3 +45,7 @@ The findings of the code review of spec #516's PR: three fixes, each in a commit
 - **Risks on unused networks don't change the line:** while they are hidden, the toggle above it says how many there are.
 - **The tile on a factory's page still says *0 design risks*** when kinds weren't checked; the finding was about the tab.
 - **`SavedRailLayout` keeps a constant of its own:** it rounds the save's centimetres to hundredths, which is another rounding.
+
+## On a slow phone
+
+`slow-phone.sh` on the owner's *Learning* world, at 10 Mbit/s: `/map` 808 kB sent (4.3 s), `/design-risks` 16 kB, `/drones` 5 kB, `/vehicles` 1 kB. The first visit after the update waits longer, once per snapshot: the raised result versions have the pipes, vehicles and drones worked out again, and they were in after 16 s.

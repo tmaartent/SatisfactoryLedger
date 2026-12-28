@@ -221,6 +221,7 @@ test.describe('the Pipe design tab (BR-A24, BR-A25)', () => {
     await expect(chosen).toContainText('An unpowered pump lifts nothing');
     await expect(chosen).toBeInViewport();
     await chosen.getByText('Stops the flow').scrollIntoViewIfNeeded();
+    await mapStoppedMoving(page);
     await evidence(page, 'risk-focus', page.locator('.map'), chosen);
 
     const marker = markers(page, 'A pump without power');
