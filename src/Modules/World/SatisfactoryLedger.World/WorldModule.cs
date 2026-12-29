@@ -12,6 +12,7 @@ using SatisfactoryLedger.World.Arrangement;
 using SatisfactoryLedger.World.DesignRisks;
 using SatisfactoryLedger.World.Drones;
 using SatisfactoryLedger.World.Factories;
+using SatisfactoryLedger.World.Foundations;
 using SatisfactoryLedger.World.Map;
 using SatisfactoryLedger.World.Persistence;
 using SatisfactoryLedger.World.Rails;
@@ -54,6 +55,7 @@ public static class WorldModule
             .MapAnalysisEndpoints()
             .MapTraceEndpoints()
             .MapWorldMapEndpoints()
+            .MapFoundationEndpoints()
             .MapDesignRiskEndpoints()
             .MapRailEndpoints()
             .MapVehicleEndpoints()

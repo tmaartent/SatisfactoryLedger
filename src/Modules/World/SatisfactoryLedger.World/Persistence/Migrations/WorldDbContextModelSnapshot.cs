@@ -214,6 +214,10 @@ namespace SatisfactoryLedger.World.Persistence.Migrations
                         .HasColumnType("jsonb")
                         .HasColumnName("content");
 
+                    b.Property<string>("Foundations")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("foundations");
+
                     b.Property<int>("GameBuild")
                         .HasColumnType("integer")
                         .HasColumnName("game_build");

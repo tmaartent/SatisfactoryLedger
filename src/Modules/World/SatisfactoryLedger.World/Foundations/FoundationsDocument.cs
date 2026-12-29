@@ -1,0 +1,37 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+using SatisfactoryLedger.Catalog.Contracts;
+using SatisfactoryLedger.World.SaveFile;
+
+namespace SatisfactoryLedger.World.Foundations;
+
+internal sealed record FoundationsDocument(bool UnknownToTheCatalog, IReadOnlyList<FoundationClassDocument> Classes)
+{
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
+    };
+
+    public static FoundationsDocument Create(IReadOnlyList<SavedLightweightPiece> pieces, CatalogFoundations catalog)
+    {
+        ILookup<string, FoundationPieceDocument> piecesOfClass = pieces.ToLookup(
+            piece => piece.ClassName,
+            piece => new FoundationPieceDocument(
+                piece.Position.X, piece.Position.Y, piece.Position.Z,
+                piece.Rotation.X, piece.Rotation.Y, piece.Rotation.Z, piece.Rotation.W),
+            StringComparer.Ordinal);
+
+        return new FoundationsDocument(
+            UnknownToTheCatalog: pieces.Count > 0 && !catalog.KnowsAny,
+            [
+                .. catalog.Found.Where(foundation => piecesOfClass.Contains(foundation.Id))
+                    .Select(foundation => FoundationClassDocument.From(foundation, piecesOfClass[foundation.Id])),
+            ]);
+    }
+
+    public string ToJson() => JsonSerializer.Serialize(this, Json);
+
+    public static FoundationsDocument FromJson(string json) =>
+        JsonSerializer.Deserialize<FoundationsDocument>(json, Json) ?? throw new JsonException("The foundations of a snapshot can't be empty");
+}
