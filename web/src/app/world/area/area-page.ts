@@ -57,6 +57,8 @@ import { layersInTheScene } from './layers-in-the-scene';
 import { pipeRisksInTheScene } from './pipe-risks-in-the-scene';
 import { PressedRailPiece, railsInTheScene } from './rails-in-the-scene';
 import { PressedVehiclePath, vehiclesInTheScene } from './vehicles-in-the-scene';
+import { foundationsOf } from '../foundations/foundations';
+import { foundationsInTheScene } from '../foundations/foundations-in-the-scene';
 import { VehiclesTabKey } from '../vehicles/vehicle-choice';
 import { VehiclePathInfo } from '../vehicles/vehicle-path-info';
 import { VehiclesTab } from '../vehicles/vehicles-tab';
@@ -284,8 +286,20 @@ export class AreaPage {
     itemName: (item) => this.names.item(item),
     vehiclePressed: () => this.sidebar.show(VehiclesTabKey),
   });
+  protected readonly foundations = foundationsOf(() => ({ id: this.id() }));
+  private readonly foundationLayer = foundationsInTheScene({
+    foundations: this.foundations,
+    area: this.area,
+    clips: this.inTheScene.clips,
+  }).layer;
   protected readonly layers = layersInTheScene<ShownRisk, PressedRailPiece | PressedVehiclePath>({
-    layers: [this.pipeRisks.layer, this.rails.layer, this.vehicles.layer, this.vehicles.riskLayer],
+    layers: [
+      this.pipeRisks.layer,
+      this.rails.layer,
+      this.vehicles.layer,
+      this.vehicles.riskLayer,
+      this.foundationLayer,
+    ],
     area: this.inTheScene,
     defining: this.draft.defining,
     frame: (box) => this.stage && this.frameBox(this.stage, box, FocusedPartMinimumAcrossMetres),

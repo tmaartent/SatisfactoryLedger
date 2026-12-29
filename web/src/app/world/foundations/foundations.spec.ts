@@ -3,51 +3,9 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { Api } from '../../api/api';
-import { CatalogFoundationShape } from '../../api/models/catalog-foundation-shape';
-import { FoundationPieceResponse } from '../../api/models/foundation-piece-response';
 import { FoundationsResponse } from '../../api/models/foundations-response';
-import { FoundationsStatus } from '../../api/models/foundations-status';
 import { Foundations, foundationsOf } from './foundations';
-
-const half = Math.SQRT1_2;
-const turn = {
-  none: { x: 0, y: 0, z: 0, w: 1 },
-  quarter: { x: 0, y: 0, z: half, w: half },
-  upsideDown: { x: 1, y: 0, z: 0, w: 0 },
-  tiltedDownTowardsX: { x: 0, y: Math.sin(Math.PI / 12), z: 0, w: Math.cos(Math.PI / 12) },
-};
-
-interface Piece {
-  of?: CatalogFoundationShape;
-  size?: [number, number, number];
-  at?: [number, number, number];
-  turned?: keyof typeof turn;
-  slab?: number | null;
-}
-
-function answerWith(pieces: Piece[], status: FoundationsStatus = 'held'): FoundationsResponse {
-  return {
-    status,
-    shapes: pieces.map(({ of = 'flat', size: [sizeX, sizeY, height] = [800, 800, 100] }) => ({
-      shape: of,
-      sizeX,
-      sizeY,
-      height,
-      rise: of === 'flat' ? 0 : height,
-    })),
-    rotations: pieces.map(({ turned = 'none' }) => turn[turned]),
-    pieces: pieces.map(
-      ({ at: [x, y, z] = [0, 0, 0], slab = 0 }, index): FoundationPieceResponse => ({
-        shape: index,
-        rotation: index,
-        x,
-        y,
-        z,
-        slab,
-      }),
-    ),
-  };
-}
+import { answerWith, Piece } from './foundations-answer.testing';
 
 async function loadedWith(answer: () => Promise<FoundationsResponse>): Promise<Foundations> {
   TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: { invoke: answer } }] });
@@ -175,9 +133,10 @@ describe('The slabs from above', () => {
 
 describe('The edge of a slab from above', () => {
   const metres = async (...pieces: Piece[]) => {
-    const [{ edge }] = (await holding(...pieces)).fromAbove();
+    const [slab] = (await holding(...pieces)).fromAbove();
     return (
-      edge.reduce((sum, [from, to]) => sum + Math.hypot(to.x - from.x, to.y - from.y), 0) / 100
+      slab.edge().reduce((sum, [from, to]) => sum + Math.hypot(to.x - from.x, to.y - from.y), 0) /
+      100
     );
   };
 
@@ -187,6 +146,17 @@ describe('The edge of a slab from above', () => {
 
   it('runs between no two that lie up to 5 cm apart or are turned another way round', async () => {
     expect(await metres({ at: [0, 0, 0] }, { at: [804, 0, 0], turned: 'quarter' })).toBeCloseTo(48);
+  });
+
+  it('runs between no whole foundation and the two halves against it', async () => {
+    const half: Piece = { size: [400, 400, 100] };
+    expect(
+      await metres(
+        { at: [0, 0, 0] },
+        { ...half, at: [600, -200, 0] },
+        { ...half, at: [600, 200, 0] },
+      ),
+    ).toBeCloseTo(40);
   });
 
   it('runs around a hole too', async () => {

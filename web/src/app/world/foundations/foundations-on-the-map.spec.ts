@@ -70,7 +70,7 @@ const slabAt = (x: number, y: number): SlabFromAbove => {
   const corners = outline.map((corner) => ({ x: x + corner.x, y: y + corner.y }));
   return {
     pieces: [{ x, y, outline }],
-    edge: corners.map((corner, index) => [corner, corners[(index + 1) % corners.length]]),
+    edge: () => corners.map((corner, index) => [corner, corners[(index + 1) % corners.length]]),
   };
 };
 
@@ -129,6 +129,66 @@ describe('The foundations on the map', () => {
     expect(Number(pane.style.zIndex)).toBeGreaterThan(pictureOfLeaflet);
     expect(Number(pane.style.zIndex)).toBeLessThan(canvasOfLeaflet);
     expect(pane.style.pointerEvents).toBe('none');
+  });
+
+  describe('of a world so large that each slab takes a frame', () => {
+    const frames = new Map<number, () => void>();
+    const nextFrame = () => {
+      const now = [...frames.values()];
+      frames.clear();
+      for (const draw of now) draw();
+    };
+    const slabsDrawn = () => drawn.filter(({ did }) => did === 'fill').map(({ slab }) => slab);
+
+    beforeEach(() => {
+      frames.clear();
+      let [now, asked] = [0, 0];
+      vi.spyOn(performance, 'now').mockImplementation(() => (now += 1000));
+      vi.stubGlobal('requestAnimationFrame', (draw: () => void) => {
+        frames.set(++asked, draw);
+        return asked;
+      });
+      vi.stubGlobal('cancelAnimationFrame', (frame: number) => frames.delete(frame));
+    });
+
+    it('come in slab by slab from the lowest up, so the map never stands still for them', () => {
+      shownOn(mapAt(-4), [slabAt(0, 0), slabAt(400, 0), slabAt(800, 0)]);
+      expect(slabsDrawn()).toEqual(['0 0']);
+
+      nextFrame();
+      expect(slabsDrawn()).toEqual(['0 0', '400 0']);
+
+      nextFrame();
+      expect(slabsDrawn()).toEqual(['0 0', '400 0', '800 0']);
+      expect(frames.size).toBe(0);
+    });
+
+    it('keep the ones already in while the map moves, and go on with the rest', () => {
+      const map = mapAt(-4);
+      shownOn(map, [slabAt(0, 0), slabAt(400, 0)]);
+      drawn.length = 0;
+
+      map.setView([1, 1], -4, { animate: false });
+      expect(slabsDrawn()).toEqual(['0 0']);
+
+      nextFrame();
+      expect(slabsDrawn()).toEqual(['0 0', '400 0']);
+    });
+
+    it('stop coming in when another snapshot replaces them, or the page closes', () => {
+      const slabs = shownOn(mapAt(-4), [slabAt(0, 0), slabAt(400, 0)]);
+      slabs.set([slabAt(800, 0), slabAt(1200, 0)]);
+      TestBed.tick();
+      drawn.length = 0;
+
+      nextFrame();
+      expect(slabsDrawn()).toEqual(['1200 0']);
+
+      slabs.set([slabAt(0, 0), slabAt(400, 0)]);
+      TestBed.tick();
+      TestBed.resetTestingModule();
+      expect(frames.size).toBe(0);
+    });
   });
 
   it('put nothing on the map without foundations, and are drawn once they arrive', () => {

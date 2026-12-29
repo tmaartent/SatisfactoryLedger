@@ -233,6 +233,79 @@ describe('pressing in the 3D view', () => {
   });
 });
 
+describe('a layer that only blocks a press', () => {
+  const aFloor = (height: number) => {
+    const floor = slab(0, height);
+    const group = new THREE.Group().add(floor);
+    const layer: SceneLayer<string, string> = {
+      drawing: [{ group, dispose: () => undefined }],
+      blocks: () => [floor],
+      lit: signal(null),
+    };
+    return layer;
+  };
+
+  it('stops it before what is behind, picks nothing and leaves the pick as it is', () => {
+    const low = aLayer('low', 10);
+    const { from, area, picked } = inTheScene(low.layer, aFloor(20));
+    low.picked.set('an earlier pick');
+
+    from.press(0);
+
+    expect(low.picked()).toBe('an earlier pick');
+    expect(area.letGo).not.toHaveBeenCalled();
+    expect(picked).not.toHaveBeenCalled();
+  });
+
+  it("leaves what stands in front to be pressed, a layer's piece and the area's building", () => {
+    const high = aLayer('high', 20);
+    const { from, area } = inTheScene(high.layer, aFloor(10));
+    from.press(0);
+    expect(high.picked()).toBe('high');
+
+    const building = { metresFromCamera: 50, pick: vi.fn() };
+    area.hitBy.mockReturnValue(building);
+    from.press(0);
+    expect(building.pick).toHaveBeenCalledOnce();
+  });
+
+  it('stops a press on a machine behind it also while a factory is being defined', () => {
+    const { from, area, defining, picked } = inTheScene(aFloor(20));
+    const machine = { metresFromCamera: 95, pick: vi.fn() };
+    area.hitBy.mockReturnValue(machine);
+    defining.set(true);
+
+    from.press(0);
+
+    expect(machine.pick).not.toHaveBeenCalled();
+    expect(picked).not.toHaveBeenCalled();
+  });
+
+  it('lets a press through where the clips cut it away', () => {
+    const low = aLayer('low', 10);
+    const { from, roof } = inTheScene(low.layer, aFloor(20));
+    roof.constant = 15;
+
+    from.press(0);
+
+    expect(low.picked()).toBe('low');
+  });
+
+  it('hides the text of a piece behind it', () => {
+    const low = aLayer('low', 10);
+    const text = { title: 'low', status: null, lines: [] };
+    const layer = { ...low.layer, pieces: { ...low.layer.pieces!, textAt: () => text } };
+    const { inScene, from, roof } = inTheScene(layer, aFloor(20));
+
+    from.hover(0);
+    expect(inScene.text()).toBeNull();
+
+    roof.constant = 15;
+    from.hover(0);
+    expect(inScene.text()?.details).toBe(text);
+  });
+});
+
 describe('what the Info tab says of the pressed piece', () => {
   it("is what the pressed piece's layer says of it", () => {
     const [low, high] = [aLayer('low', 10), aLayer('high', 20)];

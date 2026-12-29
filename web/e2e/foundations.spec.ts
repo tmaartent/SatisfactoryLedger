@@ -2,8 +2,9 @@ import { Page } from '@playwright/test';
 
 import { holdBack, pipes } from './api';
 import recorded from './fixtures/api.json' with { type: 'json' };
-import { LeafletZoomAnimation, mapStoppedMoving, zoomIn } from './map';
-import { evidence, expect, noSidewaysScroll, tabLiesOverPage, test, whole } from './test';
+import { clearOfTheLegendAndTheFocus, LeafletZoomAnimation, mapStoppedMoving, zoomIn } from './map';
+import { lit } from './scene';
+import { evidence, expect, noSidewaysScroll, pages, tabLiesOverPage, test, whole } from './test';
 
 interface RecordedFoundations {
   status: string;
@@ -120,6 +121,17 @@ async function zoomOutUntilTheGridIsGone(page: Page): Promise<void> {
   }
 }
 
+async function bringTheSlabsCornerUp(page: Page): Promise<void> {
+  const map = (await page.locator('.map').boundingBox())!;
+  const [x, y] = [map.x + map.width / 2, map.y + map.height / 4 + map.height / 5];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y - map.height / 5, { steps: 5 });
+  await page.waitForTimeout(LeafletZoomAnimation);
+  await page.mouse.up();
+  await mapStoppedMoving(page);
+}
+
 const view = (page: Page) => page.locator('.leaflet-map-pane').getAttribute('style');
 
 test.describe('The foundations on the map', () => {
@@ -147,6 +159,8 @@ test.describe('The foundations on the map', () => {
       [map.x + map.width / 2, map.y + map.height / 2],
     );
     expect(underAClick).toBe(false);
+    await bringTheSlabsCornerUp(page);
+    await clearOfTheLegendAndTheFocus(page, page.locator('.leaflet-tooltip'));
     await evidence(page, 'foundations-zoomed-in', page.locator('.map'));
   });
 
@@ -190,5 +204,94 @@ test.describe('The foundations on the map', () => {
       "The foundations couldn't be loaded: No database",
     );
     await expect(await says({ ...nothing, status: 'held' })).not.toContainText('oundations');
+  });
+});
+
+const towersOfSlabs = `/snapshots/${pipes}/area?x0=-303500&y0=-77000&x1=-296000&y1=-60000`;
+
+const litTop = [178, 187, 197];
+
+const litStarvedMachine = [255, 82, 79];
+
+const overTheScene = (page: Page) => [
+  page.locator('.stage > :not(canvas)'),
+  page.locator('app-sidebar'),
+];
+
+const sceneOf = (page: Page) => page.locator('.stage canvas');
+
+const seenOf = (page: Page, colour: number[], reach?: number) =>
+  lit(page, colour, overTheScene(page), reach);
+
+const topsSeen = async (page: Page) => (await seenOf(page, litTop)).count;
+
+const infoOfTheArea = (page: Page) => page.locator('app-sidebar section.tab');
+
+const pickedMachine = (page: Page) =>
+  infoOfTheArea(page).getByRole('heading', { name: 'Packager' });
+
+test.describe('The foundations in the 3D view', () => {
+  test('come in solid without moving the view; a press on one picks nothing, leaves the pick and is not for the machine behind it, the height slider cuts them, and an older snapshot says so in the Info tab', async ({
+    page,
+  }) => {
+    const letIn = await holdBack(page, /\/foundations$/);
+    await page.goto(towersOfSlabs);
+    await whole(page);
+    await expect
+      .poll(async () => (await seenOf(page, litStarvedMachine)).count)
+      .toBeGreaterThan(50);
+    if (tabLiesOverPage(page)) await showInfo(page, false);
+    const before = await seenOf(page, litStarvedMachine);
+    expect(await topsSeen(page)).toBe(0);
+    await letIn();
+    await expect.poll(() => topsSeen(page)).toBeGreaterThan(1000);
+    const after = await seenOf(page, litStarvedMachine);
+    expect(Math.abs(after.middle!.y - before.middle!.y)).toBeLessThan(10);
+    await evidence(page, 'foundations-in-3d', page.locator('.stage'));
+
+    const machine = (await seenOf(page, litStarvedMachine, 2)).inside!;
+    await sceneOf(page).click({ position: machine });
+    await expect(pickedMachine(page)).toBeVisible();
+    if (tabLiesOverPage(page)) await showInfo(page, false);
+    const foundation = (await seenOf(page, litTop, 4)).inside!;
+    await sceneOf(page).click({ position: foundation });
+    if (tabLiesOverPage(page)) await showInfo(page, true);
+    await expect(pickedMachine(page)).toBeVisible();
+    if (tabLiesOverPage(page)) await showInfo(page, false);
+
+    const uncut = await topsSeen(page);
+    const cutOff = page.getByRole('slider', { name: 'Height cut-off in metres' });
+    await cutOff.press('Home');
+    for (let metre = 0; metre < 4; metre++) await cutOff.press('ArrowRight');
+    await expect.poll(async () => Math.abs((await topsSeen(page)) - uncut)).toBeGreaterThan(200);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await evidence(page, 'foundations-cut-in-3d', page.locator('.stage'));
+
+    await page.route(itsFoundations, (route) =>
+      route.fulfill({
+        json: { status: 'olderSnapshot', shapes: [], rotations: [], pieces: [] },
+      }),
+    );
+    await page.goto(towersOfSlabs);
+    await whole(page);
+    await showInfo(page, true);
+    await expect(infoOfTheArea(page)).toContainText(
+      'This snapshot was imported before foundations were read. Import the save again to see them.',
+    );
+    await expect.poll(() => topsSeen(page)).toBe(0);
+    await noSidewaysScroll(page);
+    await evidence(
+      page,
+      'foundations-not-read-in-3d',
+      infoOfTheArea(page).getByText('Import the save again'),
+    );
+  });
+
+  test('stand under the machines of a factory too', async ({ page }) => {
+    await page.goto(pages.factory);
+    await whole(page);
+    await sceneOf(page).scrollIntoViewIfNeeded();
+    await expect.poll(() => topsSeen(page)).toBeGreaterThan(300);
+    await evidence(page, 'foundations-of-a-factory-in-3d', page.locator('.stage'));
   });
 });
