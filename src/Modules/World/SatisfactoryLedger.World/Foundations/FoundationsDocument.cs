@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 
 using SatisfactoryLedger.Catalog.Contracts;
+using SatisfactoryLedger.World.Domain.Foundations;
 using SatisfactoryLedger.World.SaveFile;
 
 namespace SatisfactoryLedger.World.Foundations;
@@ -29,6 +30,8 @@ internal sealed record FoundationsDocument(bool UnknownToTheCatalog, IReadOnlyLi
                     .Select(foundation => FoundationClassDocument.From(foundation, piecesOfClass[foundation.Id])),
             ]);
     }
+
+    public IReadOnlyList<int?> SlabOfEachPiece() => Slabs.Of([.. Classes.SelectMany(ofClass => ofClass.ToDomain())]);
 
     public string ToJson() => JsonSerializer.Serialize(this, Json);
 

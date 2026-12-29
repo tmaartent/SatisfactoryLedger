@@ -14,25 +14,28 @@ internal sealed record FoundationsResponse(
     {
         null => Without(FoundationsStatus.OlderSnapshot),
         { UnknownToTheCatalog: true } => Without(FoundationsStatus.UnknownToTheCatalog),
-        _ => Holding(foundations.Classes),
+        _ => Holding(foundations),
     };
 
     private static FoundationsResponse Without(FoundationsStatus status) => new(status, [], [], []);
 
-    private static FoundationsResponse Holding(IReadOnlyList<FoundationClassDocument> classes)
+    private static FoundationsResponse Holding(FoundationsDocument foundations)
     {
+        IReadOnlyList<int?> slabs = foundations.SlabOfEachPiece();
         var shapes = new NumberedOnce<FoundationShapeResponse>();
         var rotations = new NumberedOnce<FoundationRotationResponse>();
         List<FoundationPieceResponse> pieces = [];
-        foreach (FoundationClassDocument ofClass in classes)
+        foreach (FoundationClassDocument ofClass in foundations.Classes)
         {
             int shape = shapes.NumberOf(new FoundationShapeResponse(ofClass.Shape, ofClass.SizeX, ofClass.SizeY, ofClass.Height, ofClass.Rise));
-            pieces.AddRange(ofClass.Pieces.Select(piece => new FoundationPieceResponse(
+            int before = pieces.Count;
+            pieces.AddRange(ofClass.Pieces.Select((piece, inClass) => new FoundationPieceResponse(
                 shape,
                 Rounded(piece.X, DecimalsOfACentimetre),
                 Rounded(piece.Y, DecimalsOfACentimetre),
                 Rounded(piece.Z, DecimalsOfACentimetre),
-                rotations.NumberOf(RotationOf(piece)))));
+                rotations.NumberOf(RotationOf(piece)),
+                slabs[before + inClass])));
         }
 
         return new FoundationsResponse(FoundationsStatus.Held, shapes.Values, rotations.Values, pieces);

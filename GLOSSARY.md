@@ -208,7 +208,7 @@ Foundations whose tops are level and that touch along an edge: one piece of grou
 _Avoid_: floor for the foundations alone; **Belt Floor** (an arrangement's); platform (a train station's)
 
 **Ramp**:
-A foundation with a sloped top, a tilted foundation and foundation stairs included. It goes with the **slab** at its foot (BR-W15). An inverted ramp has a flat top, so it is part of a slab.
+A foundation with a sloped top, a tilted foundation and foundation stairs included. It goes with the **slab** at its foot, and ramps in a row with the one at the bottom (BR-W15). An inverted ramp has a flat top, so it is part of a slab.
 
 ## Rail network
 
