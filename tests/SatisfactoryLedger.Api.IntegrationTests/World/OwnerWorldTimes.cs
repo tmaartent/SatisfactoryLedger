@@ -50,6 +50,11 @@ public sealed class OwnerWorldTimes(LedgerApiFactory api) : IAsyncLifetime
             await brotli.CopyToAsync(unpacked, TestContext.Current.CancellationToken);
         }
 
+        if (Environment.GetEnvironmentVariable("OWNER_ANSWERS") is { Length: > 0 } folder)
+        {
+            await File.WriteAllBytesAsync(Path.Combine(folder, $"{answer}.json"), unpacked.ToArray(), TestContext.Current.CancellationToken);
+        }
+
         return $"{answer,-14} {times}  {sent.Length / 1e6:F2} MB sent, {unpacked.Length / 1e6:F2} MB unpacked";
     }
 
