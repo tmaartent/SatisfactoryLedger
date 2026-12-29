@@ -19,7 +19,7 @@ internal static class StoredCopies
         {
             Id = Guid.CreateVersion7(), SessionName = source.SessionName, GameBuild = source.GameBuild, SavedAt = source.SavedAt,
             ImportedAt = source.ImportedAt, Counts = source.Counts, UnknownRecipes = source.UnknownRecipes, Unsupported = source.Unsupported,
-            Content = source.Content,
+            Content = source.Content, Foundations = source.Foundations,
         };
         db.Snapshots.Add(copy);
         List<StoredResult> chosen = [.. resultsFor.Select(resultFor => resultFor(copy.Id))];

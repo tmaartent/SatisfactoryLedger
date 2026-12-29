@@ -102,6 +102,8 @@ namespace SatisfactoryLedger.Catalog.Persistence.Migrations
                             b1.Property<string>("Fuel")
                                 .IsRequired();
 
+                            b1.Property<decimal?>("MetresPerSecond");
+
                             b1
                                 .ToJson("fuels")
                                 .HasColumnType("jsonb");
@@ -212,6 +214,39 @@ namespace SatisfactoryLedger.Catalog.Persistence.Migrations
                         .HasName("pk_footprints");
 
                     b.ToTable("footprints", "catalog");
+                });
+
+            modelBuilder.Entity("SatisfactoryLedger.Catalog.Domain.GameObjects.Foundation", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Height")
+                        .HasColumnType("numeric")
+                        .HasColumnName("height");
+
+                    b.Property<bool>("IsInGame")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_in_game");
+
+                    b.Property<string>("Shape")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("shape");
+
+                    b.Property<decimal>("SizeX")
+                        .HasColumnType("numeric")
+                        .HasColumnName("size_x");
+
+                    b.Property<decimal>("SizeY")
+                        .HasColumnType("numeric")
+                        .HasColumnName("size_y");
+
+                    b.HasKey("Id")
+                        .HasName("pk_foundations");
+
+                    b.ToTable("foundations", "catalog");
                 });
 
             modelBuilder.Entity("SatisfactoryLedger.Catalog.Domain.GameObjects.Generator", b =>
@@ -636,6 +671,23 @@ namespace SatisfactoryLedger.Catalog.Persistence.Migrations
                             b1.Property<int>("Updated")
                                 .HasColumnType("integer")
                                 .HasColumnName("footprints_updated");
+                        });
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Foundations", "SatisfactoryLedger.Catalog.Domain.Import.CatalogImport.Foundations#ImportCounts", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<int>("Added")
+                                .HasColumnType("integer")
+                                .HasColumnName("foundations_added");
+
+                            b1.Property<int>("NoLongerInGame")
+                                .HasColumnType("integer")
+                                .HasColumnName("foundations_no_longer_in_game");
+
+                            b1.Property<int>("Updated")
+                                .HasColumnType("integer")
+                                .HasColumnName("foundations_updated");
                         });
 
                     b.ComplexProperty(typeof(Dictionary<string, object>), "Generators", "SatisfactoryLedger.Catalog.Domain.Import.CatalogImport.Generators#ImportCounts", b1 =>

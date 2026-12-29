@@ -162,6 +162,18 @@ public class CatalogImportTests
     }
 
     [Fact]
+    public void An_import_counts_and_lists_the_foundations_it_changed()
+    {
+        var kept = Foundation.Create(FoundationId.Of("Build_Foundation_8x4_01_C"), FoundationShape.Flat, 800, 800, 400);
+        var gone = Foundation.Create(FoundationId.Of("Build_Ramp_8x4_01_C"), FoundationShape.Ramp, 800, 800, 400);
+
+        var import = RecordImport("1.2", foundations: CatalogEntries.Reconcile([kept, gone], [kept]));
+
+        Assert.Equal(new ImportCounts(Added: 0, Updated: 1, NoLongerInGame: 1), import.Foundations);
+        Assert.Equal(["Build_Ramp_8x4_01_C"], import.NoLongerInGame);
+    }
+
+    [Fact]
     public void An_import_counts_the_buildables_it_named()
     {
         var platform = Buildable.Create(BuildableId.Of("Build_TrainDockingStation_C"), "Freight Platform");
@@ -231,7 +243,8 @@ public class CatalogImportTests
         CatalogEntryChanges<Generator>? generators = null,
         CatalogEntryChanges<DronePort>? dronePorts = null,
         CatalogEntryChanges<Buildable>? buildables = null,
-        CatalogEntryChanges<Pump>? pumps = null) =>
+        CatalogEntryChanges<Pump>? pumps = null,
+        CatalogEntryChanges<Foundation>? foundations = null) =>
         CatalogImport.RecordDocs(
             CatalogImportId.New(),
             gameVersion,
@@ -246,5 +259,6 @@ public class CatalogImportTests
             dronePorts ?? CatalogEntries.Reconcile<DronePort>([], []),
             CatalogEntries.Reconcile<Storage>([], []),
             buildables ?? CatalogEntries.Reconcile<Buildable>([], []),
-            pumps ?? CatalogEntries.Reconcile<Pump>([], []));
+            pumps ?? CatalogEntries.Reconcile<Pump>([], []),
+            foundations ?? CatalogEntries.Reconcile<Foundation>([], []));
 }

@@ -205,6 +205,31 @@ internal class SatisfactoryTranslator
         ];
     }
 
+    public static List<Foundation> TranslateToFoundations(List<GameDataGroupDto> dataList)
+    {
+        IEnumerable<(FoundationDto Dto, FoundationShape Shape)> flatOrCorner = dataList.OfType<FoundationGroupDto>()
+            .SelectMany(group => group.Foundations)
+            .Select(dto => (dto, FoundationShapes.Of(dto)));
+        IEnumerable<(FoundationDto Dto, FoundationShape Shape)> ramps = dataList.OfType<RampGroupDto>()
+            .SelectMany(group => group.Ramps)
+            .Where(dto => dto.IsRoof != "True")
+            .Select(dto => ((FoundationDto)dto, FoundationShapes.Of(dto)));
+
+        return
+        [
+            .. flatOrCorner.Concat(ramps)
+                .DistinctBy(foundation => foundation.Dto.ClassName, StringComparer.Ordinal)
+                .Select(foundation => (foundation.Dto.ClassName, foundation.Shape, Box: ClearanceDataParser.Parse(foundation.Dto.ClearanceData).FirstOrDefault()?.Volume))
+                .Where(foundation => foundation.Box is not null)
+                .Select(foundation => Foundation.Create(
+                    FoundationId.Of(foundation.ClassName),
+                    foundation.Shape,
+                    foundation.Box!.MaxX - foundation.Box.MinX,
+                    foundation.Box.MaxY - foundation.Box.MinY,
+                    foundation.Box.MaxZ - foundation.Box.MinZ))
+        ];
+    }
+
     private static decimal EnergyOf(ItemDto item) =>
         ParseGameDecimal(item.EnergyValue) * (item.IsFluid ? 1000 : 1);
 

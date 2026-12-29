@@ -382,6 +382,28 @@
             },
             "description": "The machines and providers of the snapshot, where they stand (centimetres), as the web app's map draws them (ADR-0020)."
           }
+        },
+        {
+          "name": "Foundations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/world/snapshots/{{snapshotId}}/foundations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "world",
+                "snapshots",
+                "{{snapshotId}}",
+                "foundations"
+              ]
+            },
+            "description": "The foundations and ramps of the snapshot: each shape and rotation once, and per piece its shape, place (centimetres) and rotation (ADR-0039)."
+          }
         }
       ]
     },

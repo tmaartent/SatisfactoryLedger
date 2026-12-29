@@ -152,6 +152,28 @@ internal sealed class CatalogQueries(CatalogDbContext db) : ICatalogQueries
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<CatalogFoundations> GetFoundationsAsync(IReadOnlyCollection<string> foundationIds, CancellationToken cancellationToken)
+    {
+        List<FoundationId> ids = [.. foundationIds.Select(FoundationId.Of)];
+        List<Foundation> foundations = await db.Foundations.AsNoTracking()
+            .Where(foundation => ids.Contains(foundation.Id))
+            .ToListAsync(cancellationToken);
+
+        return new CatalogFoundations(
+            foundations.Count > 0 || await db.Foundations.AnyAsync(cancellationToken),
+            [
+                .. foundations.OrderBy(foundation => foundation.Id.Id, StringComparer.Ordinal)
+                    .Select(foundation => new CatalogFoundation(
+                        foundation.Id.Id,
+                        Enum.Parse<CatalogFoundationShape>(foundation.Shape.ToString()),
+                        Enum.Parse<CatalogFoundationTop>(foundation.Top.ToString()),
+                        foundation.SizeX,
+                        foundation.SizeY,
+                        foundation.Height,
+                        foundation.Rise))
+            ]);
+    }
+
     public async Task<IReadOnlyList<CatalogDronePort>> GetDronePortsAsync(IReadOnlyCollection<string> dronePortIds, CancellationToken cancellationToken)
     {
         List<DronePortId> ids = [.. dronePortIds.Select(DronePortId.Of)];

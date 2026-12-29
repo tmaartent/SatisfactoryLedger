@@ -18,6 +18,7 @@ internal sealed record ImportResponse(
     ImportCountsResponse Storages,
     ImportCountsResponse Buildables,
     ImportCountsResponse Pumps,
+    ImportCountsResponse Foundations,
     ImportCountsResponse ResourceNodes,
     IReadOnlyList<string> NoLongerInGame)
 {
@@ -37,6 +38,7 @@ internal sealed record ImportResponse(
         ToResponse(import.Storages),
         ToResponse(import.Buildables),
         ToResponse(import.Pumps),
+        ToResponse(import.Foundations),
         ToResponse(import.ResourceNodes),
         import.NoLongerInGame);
 
