@@ -1,10 +1,10 @@
 import { FoundationPieceResponse } from '../../api/models/foundation-piece-response';
-import { FoundationRotationResponse } from '../../api/models/foundation-rotation-response';
-import { FoundationShapeResponse } from '../../api/models/foundation-shape-response';
 import { FoundationsResponse } from '../../api/models/foundations-response';
 import { Position } from '../../shared/display';
-import { fromAbove, rotate } from '../area/area-model';
-import { FoundationShape, foundationShapes } from './foundation-shapes';
+import { fromAbove } from '../area/area-model';
+import { foundationShapes } from './foundation-shapes';
+import { LongestSideThatMeetsWhole, meeting } from './meeting';
+import { eachTurnedShape, Turned } from './turned-shapes';
 
 export interface PlaceFromAbove {
   readonly x: number;
@@ -34,14 +34,10 @@ interface Together {
   lowestTop: number;
 }
 
-const Untilted = 0.001;
 const CentimetresOfHeightTogetherWithoutASlab = 100;
-const MetCentimetres = 5;
-const SquareCentimetres = 4 * MetCentimetres;
-const MoreSquaresThanTheWorldIsWide = 1_000_000;
 
 export function slabsFromAbove(answer: FoundationsResponse): SlabFromAbove[] {
-  const turned = turnedShapes(answer);
+  const turned = eachTurnedShape(answer, turnedFromAbove);
   const groups = new Map<string, Together>();
   for (const piece of answer.pieces) {
     const { outline, highest, level } = turned(piece);
@@ -66,41 +62,22 @@ const groupOf = ({ slab }: FoundationPieceResponse, top: number) =>
     ? `at ${Math.round(top / CentimetresOfHeightTogetherWithoutASlab)}`
     : `slab ${slab}`;
 
-function turnedShapes({ shapes, rotations }: FoundationsResponse) {
-  const known = shapes.map((): TurnedShape[] => []);
-  return ({ shape, rotation }: FoundationPieceResponse): TurnedShape =>
-    (known[shape][rotation] ??= turnedShape(shapes[shape], rotations[rotation]));
-}
-
-function turnedShape(
-  box: FoundationShapeResponse,
-  { x, y, z, w }: FoundationRotationResponse,
-): TurnedShape {
-  const shape = foundationShapes[box.shape];
-  const at = (a: number, b: number, up: number): Position =>
-    rotate([x, y, z, w], {
-      x: (a * box.sizeX) / 2,
-      y: (b * box.sizeY) / 2,
-      z: (up * box.height) / 2,
-    });
-  const top = shape.rim.map(([a, b]) => at(a, b, shape.top(a, b)));
-  const bottom = shape.rim.map(([a, b]) => at(a, b, shape.bottom(a, b)));
-  const tilted = Math.abs(x) > Untilted || Math.abs(y) > Untilted;
+function turnedFromAbove({ box, at, tilted }: Turned): TurnedShape {
+  const { blocks, hollowRim } = foundationShapes[box.shape];
+  const corners = blocks.flatMap((block) =>
+    block.flatMap(({ a, b, top, bottom }) => [at(a, b, top), at(a, b, bottom)]),
+  );
+  const flatOnTop = blocks.every((block) => block.every(({ top }) => top === 1));
   return {
-    outline: outlineOf(shape, top, bottom),
-    highest: Math.max(...[...top, ...bottom].map((corner) => corner.z)),
-    level: shape.flatTop && !tilted,
+    outline: hollowRim
+      ? theOneWayRound(hollowRim.map(([a, b]) => at(a, b, 1)))
+      : fromAbove(corners),
+    highest: Math.max(...corners.map((corner) => corner.z)),
+    level: flatOnTop && !tilted,
   };
 }
 
-function outlineOf(
-  { hollow }: FoundationShape,
-  top: Position[],
-  bottom: Position[],
-): PieceFromAbove['outline'] {
-  if (!hollow) return fromAbove([...top, ...bottom]);
-  return runsTheOtherWay(top) ? top.reverse() : top;
-}
+const theOneWayRound = (ring: Position[]) => (runsTheOtherWay(ring) ? ring.reverse() : ring);
 
 const runsTheOtherWay = (ring: Position[]) =>
   ring.reduce((sum, { x, y }, at) => {
@@ -108,43 +85,19 @@ const runsTheOtherWay = (ring: Position[]) =>
     return sum + x * next.y - next.x * y;
   }, 0) < 0;
 
-function edgeAround(pieces: readonly PieceFromAbove[]): Side[] {
-  const unmet = new Map<number, Side>();
-  const besideAnother: Side[] = [];
-  for (const { x, y, outline } of pieces) {
-    const corners = outline.map((corner) => ({ x: x + corner.x, y: y + corner.y }));
-    corners.forEach((from, index) => {
-      const side: Side = [from, corners[(index + 1) % corners.length]];
-      const met = squaresNearTheMiddle(side).find((square) => {
-        const other = unmet.get(square);
-        return other && meet(other, side);
-      });
-      const own = squareAt(from.x + side[1].x, from.y + side[1].y);
-      if (met !== undefined) unmet.delete(met);
-      else if (unmet.has(own)) besideAnother.push(side);
-      else unmet.set(own, side);
-    });
-  }
-  return [...unmet.values(), ...besideAnother];
-}
-
-const squareAt = (x: number, y: number) =>
-  Math.floor(x / SquareCentimetres) * MoreSquaresThanTheWorldIsWide +
-  Math.floor(y / SquareCentimetres);
-
-function squaresNearTheMiddle([from, to]: Side): number[] {
-  const [x, y] = [from.x + to.x, from.y + to.y];
-  const apart = 2 * MetCentimetres;
+function halved(from: PlaceFromAbove, to: PlaceFromAbove): Side[] {
+  if (Math.hypot(to.x - from.x, to.y - from.y) <= LongestSideThatMeetsWhole) return [[from, to]];
+  const halfway = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
   return [
-    squareAt(x - apart, y - apart),
-    squareAt(x + apart, y - apart),
-    squareAt(x - apart, y + apart),
-    squareAt(x + apart, y + apart),
+    [from, halfway],
+    [halfway, to],
   ];
 }
 
-const meet = ([from, to]: Side, [otherFrom, otherTo]: Side) =>
-  near(from, otherTo) && near(to, otherFrom);
-
-const near = (one: PlaceFromAbove, other: PlaceFromAbove) =>
-  Math.hypot(one.x - other.x, one.y - other.y) <= MetCentimetres;
+function edgeAround(pieces: readonly PieceFromAbove[]): readonly Side[] {
+  const sides = pieces.flatMap(({ x, y, outline }) => {
+    const corners = outline.map((corner) => ({ x: x + corner.x, y: y + corner.y }));
+    return corners.flatMap((from, index) => halved(from, corners[(index + 1) % corners.length]));
+  });
+  return meeting(sides).alone;
+}

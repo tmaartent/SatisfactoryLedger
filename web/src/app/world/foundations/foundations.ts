@@ -5,11 +5,14 @@ import { getFoundations } from '../../api/fn/world/get-foundations';
 import { FoundationsStatus } from '../../api/models/foundations-status';
 import { loaded } from '../../shared/loaded';
 import { problemMessage } from '../../shared/problem';
+import { Area } from '../area/area-model';
+import { SolidSlab, solidSlabsIn } from './solid-slabs';
 import { SlabFromAbove, slabsFromAbove } from './slabs-from-above';
 
 export interface Foundations {
   readonly fromAbove: Signal<readonly SlabFromAbove[]>;
   readonly missing: Signal<string | null>;
+  solidIn(area: Area): readonly SolidSlab[];
 }
 
 const whyMissing: Record<FoundationsStatus, string | null> = {
@@ -31,6 +34,10 @@ export function foundationsOf(snapshot: () => { id: string } | undefined): Found
       const held = loaded(answer);
       return held ? slabsFromAbove(held) : [];
     }),
+    solidIn: (area) => {
+      const held = loaded(answer);
+      return held ? solidSlabsIn(held, area) : [];
+    },
     missing: computed(() => {
       const error = answer.error();
       if (error) return `The foundations couldn't be loaded: ${problemMessage(error)}`;

@@ -198,6 +198,9 @@
 
 <ng-template appSidebarTab="info" label="Info" icon="info">
   <div class="panel" aria-live="polite">
+    @if (foundations.missing(); as missing) {
+      <p class="muted">{{ missing }}</p>
+    }
     @if (!draft.defining() && infoTop(); as top) {
       <ng-container *ngTemplateOutlet="top" />
     }

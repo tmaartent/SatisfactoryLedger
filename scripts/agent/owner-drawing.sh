@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Times the web app drawing a big world, with and without its foundations: the main thread's work per step, and the
-# longest frame. It builds and serves this checkout's app on a port of its own, and answers every request in the browser:
+# Times the web app drawing a big world, with and without its foundations, on the map and in the 3D view of large areas:
+# the main thread's work, the longest frame and, in 3D, the draw calls. It builds and serves this checkout's app on a port of its own, and answers every request in the browser:
 # the map and the foundations from the answers scripts/agent/owner-times.sh kept, the rest from the page tests' recording.
 # No AppHost, no database. Chromium runs without a window, on the graphics card; compare the columns rather than read
 # them as the owner's own.
 # Usage: scripts/agent/owner-drawing.sh <folder with map.json and foundations.json> [folder for screenshots]
 #   BASE=http://localhost:4200    an app that already runs, instead of building this checkout's
+#   VIEWS=scene                   only the 3D view, or only the map
 set -euo pipefail
 root=$(git rev-parse --show-toplevel)
 folder=${1:-}
@@ -20,4 +21,6 @@ if [ -z "${BASE:-}" ]; then
   trap 'kill %1' EXIT
   BASE=http://localhost:$port
 fi
-node e2e/map-drawing.mjs "${BASE%/}" "$folder" "$shots"
+for view in ${VIEWS:-map scene}; do
+  node "e2e/$view-drawing.mjs" "${BASE%/}" "$folder" "$shots"
+done
