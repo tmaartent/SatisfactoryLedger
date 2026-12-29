@@ -420,7 +420,8 @@ class AreaDrawing {
       if (object.visible && object.userData['building'])
         roof = Math.max(roof, object.userData['top']);
     }
-    this.clip.constant = limit === null ? Infinity : roof;
+    const noneLeft = roof === -Infinity;
+    this.clip.constant = limit === null ? Infinity : noneLeft ? limit : roof;
   }
 
   paint(selectedId: string | null, chosen: ReadonlySet<string>, owned: ReadonlySet<string>): void {
