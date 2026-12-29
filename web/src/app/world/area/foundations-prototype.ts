@@ -459,7 +459,7 @@ export function foundationsPrototype(view: View) {
               : 'other';
       const edge = kind === 'own' ? colourOf(owner) : kind === 'ground' ? '#c9b48f' : '#7d858c';
       const fill = kind === 'own' ? '#aab3bd' : kind === 'ground' ? '#8d7f6a' : '#7d858c';
-      const { faces, lines } = geometryOf(pieces, middle);
+      const { faces, lines, grid } = geometryOf(pieces, middle);
       const top = slab === -1 ? Math.min(...pieces.map((p) => p[2] - p[6])) : all.top(slab);
       const faded = kind === 'other';
       const body = (opacity: number) => {
@@ -482,6 +482,14 @@ export function foundationsPrototype(view: View) {
         stop: detail && slab !== -1 ? detail.stopOf(slab) : detail ? stopAt(detail.floors, top) : 0,
       };
       mesh.add(new THREE.LineSegments(lines, line));
+      // The grid: where two foundations of the slab meet, fainter than the slab's outer edge.
+      const gridLine = new THREE.LineBasicMaterial({
+        color: '#1d2329', clippingPlanes: view.areaClips, transparent: true, opacity: faded ? 0.12 : 0.4, depthWrite: false,
+      });
+      materials.push(gridLine);
+      const gridLines = new THREE.LineSegments(grid, gridLine);
+      gridLines.raycast = () => undefined;
+      mesh.add(gridLines);
       group.add(mesh);
     }
     untracked(() => {
@@ -581,7 +589,7 @@ const shapes: Record<number, Shape> = {
 };
 const roundSteps = 8;
 
-// One geometry per slab: no faces or lines where two of its foundations meet.
+// One geometry per slab: no faces where two of its foundations meet, only the lines of the grid.
 function geometryOf(pieces: Piece[], middle: { x: number; y: number }) {
   const grid = new Map<string, Piece[]>();
   for (const p of pieces) grid.set(key(p[0], p[1]), [...(grid.get(key(p[0], p[1])) ?? []), p]);
@@ -592,7 +600,7 @@ function geometryOf(pieces: Piece[], middle: { x: number; y: number }) {
           if (p !== me && (p[7] === 0 || p[9] >= 6) && p[6] >= me[6] && within(rectOf(p), x, y)) return true;
     return false;
   };
-  const [faces, lines]: number[][] = [[], []];
+  const [faces, lines, seams]: number[][] = [[], [], []];
   for (const p of pieces) {
     const turn = p[7] === 2 ? new THREE.Quaternion(p[10], p[11], p[12], p[13]) : new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), p[3]);
     const at = (a: number, b: number, up: number): [number, number, number] => {
@@ -642,12 +650,15 @@ function geometryOf(pieces: Piece[], middle: { x: number; y: number }) {
       if ((round || p[9] >= 7) && side.at[0] + side.at[1] > 0) continue;
       const c = [Math.cos(p[3]), Math.sin(p[3])];
       const [ox, oy] = [side.at[0] * (p[4] + 10), side.at[1] * (p[5] + 10)];
-      if ((p[7] === 0 || p[9] >= 6) && beside(p[0] + ox * c[0] - oy * c[1], p[1] + ox * c[1] + oy * c[0], p)) continue;
+      const meets = (p[7] === 0 || p[9] >= 6) && beside(p[0] + ox * c[0] - oy * c[1], p[1] + ox * c[1] + oy * c[0], p);
       const axis = side.at[0] === 0 ? 0 : 1;
       const cuts = shape.cuts[axis];
       for (let i = 0; i < cuts.length - 1; i++) {
         const [k, l] = [cuts[i], cuts[i + 1]];
-        if (axis === 0) wall(k, side.at[1], l, side.at[1]);
+        if (meets) {
+          const ends = axis === 0 ? [[k, side.at[1]], [l, side.at[1]]] : [[side.at[0], k], [side.at[0], l]];
+          for (const height of [shape.top, shape.bottom]) for (const [a, b] of ends) seams.push(...at(a, b, height(a, b)));
+        } else if (axis === 0) wall(k, side.at[1], l, side.at[1]);
         else wall(side.at[0], k, side.at[0], l);
       }
     }
@@ -656,5 +667,5 @@ function geometryOf(pieces: Piece[], middle: { x: number; y: number }) {
     new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   const solid = made(faces);
   solid.computeVertexNormals();
-  return { faces: solid, lines: made(lines) };
+  return { faces: solid, lines: made(lines), grid: made(seams) };
 }

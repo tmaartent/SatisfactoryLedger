@@ -192,6 +192,17 @@ export function foundationsOnTheMap(view: View) {
     const [fill, edge] = tone() === 'light' ? ['#dfe5ea', '#263238'] : ['#263238', '#cfd8dc'];
     const alpha = strength() / 100;
     const edged = pixel < 60;
+    // The grid: a thin line around each foundation, coming in as an 8 m one grows from 6 to 14 pixels.
+    const grid = Math.min(1, Math.max(0, (800 / pixel - 6) / 8)) * 0.55;
+    const gridOn = (context: CanvasRenderingContext2D, d: Drawn, colour: string) => {
+      if (grid === 0) return;
+      const before = context.globalAlpha;
+      context.globalAlpha = grid;
+      context.strokeStyle = colour;
+      context.lineWidth = pixel;
+      context.stroke(d.path);
+      context.globalAlpha = before;
+    };
 
     if (look() === 'layers') {
       main.setTransform(transform);
@@ -208,13 +219,14 @@ export function foundationsOnTheMap(view: View) {
       const back = spare.getContext('2d')!;
       back.setTransform(transform);
       back.fillStyle = fill;
-      back.strokeStyle = edge;
-      back.lineWidth = 2 * pixel;
       for (const d of visible) {
         if (own(d)) continue;
-        // The line is drawn first, so the fill leaves it only around the slab and not between its foundations.
+        // The thick line is drawn first, so the fill leaves it only around the slab and not between its foundations.
+        back.strokeStyle = edge;
+        back.lineWidth = 2 * pixel;
         if (look() === 'plan' && edged) back.stroke(d.path);
         back.fill(d.path);
+        if (look() === 'plan') gridOn(back, d, edge);
       }
       main.globalAlpha = alpha;
       main.drawImage(spare, 0, 0);
@@ -232,6 +244,7 @@ export function foundationsOnTheMap(view: View) {
       main.globalAlpha = look() === 'layers' ? 0.35 : 0.7;
       main.fillStyle = look() === 'layers' ? colour : fill;
       main.fill(d.path);
+      if (look() === 'plan') gridOn(main, d, edge);
     }
     untracked(() => took.set(`${visible.length} of ${drawn().length} slabs, drawn in ${Math.round(performance.now() - started)} ms`));
   };
