@@ -402,7 +402,7 @@
                 "foundations"
               ]
             },
-            "description": "The foundations and ramps of the snapshot: each shape and rotation once, and per piece its shape, place (centimetres) and rotation (ADR-0039)."
+            "description": "The foundations and ramps of the snapshot: each shape and rotation once, and per piece its shape, place (centimetres), rotation and slab (ADR-0039, BR-W15)."
           }
         }
       ]

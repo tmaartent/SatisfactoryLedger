@@ -55,6 +55,34 @@ public sealed class WorldFoundationsApiTests(LedgerApiFactory api) : IAsyncLifet
             rotation["x"]!.GetValue<double>(), rotation["y"]!.GetValue<double>(), rotation["z"]!.GetValue<double>(), rotation["w"]!.GetValue<double>()));
     }
 
+    [Trait("Rule", "BR-W15")]
+    [Fact]
+    public async Task A_ramp_has_the_slab_at_its_foot_and_a_foundation_the_one_it_is_part_of()
+    {
+        await _client.ImportAsync(CatalogClient.GameFile);
+        Snapshot snapshot = await _client.ImportSaveAsync(WorldClient.TruckTestWorld);
+
+        JsonNode foundations = await GetFoundationsAsync(snapshot.Id);
+
+        int[] ramps = [.. foundations["shapes"]!.AsArray().Index().Where(shape => shape.Item!["shape"]!.GetValue<string>() == "ramp").Select(shape => shape.Index)];
+        ILookup<bool, int?> slabs = PiecesOf(foundations).ToLookup(piece => ramps.Contains(piece!["shape"]!.GetValue<int>()), piece => piece!["slab"]?.GetValue<int>());
+        Assert.Equal([2, 3204], slabs[false].GroupBy(slab => slab).Select(slab => slab.Count()).Order());
+        Assert.Equal(14, slabs[true].Count());
+        Assert.All(slabs[true], slab => Assert.NotNull(slab));
+    }
+
+    [Trait("Rule", "BR-W15")]
+    [Fact]
+    public async Task Foundations_that_do_not_touch_are_separate_slabs()
+    {
+        await _client.ImportAsync(CatalogClient.GameFile);
+        Snapshot snapshot = await _client.ImportSaveAsync(WorldClient.TestWorld);
+
+        JsonNode foundations = await GetFoundationsAsync(snapshot.Id);
+
+        Assert.Equal([16, 223], PiecesOf(foundations).CountBy(piece => piece!["slab"]!.GetValue<int>()).Select(slab => slab.Value).Order());
+    }
+
     [Fact]
     public async Task A_piece_whose_class_the_catalog_does_not_know_as_a_foundation_is_left_out()
     {

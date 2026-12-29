@@ -56,6 +56,8 @@ Once the review's fixes are merged, run `scripts/agent/check.sh all` once on the
 
 When the spec asks for the owner's-world counts, take them after the last merge with `scripts/agent/owner-counts.sh <save>` (Docker; one line per kind), in a worktree on `origin/main` for before and on the integration branch for after, and record both in the last ticket's step log. Copy the save to the scratchpad first and pass that copy both times: the game rotates its autosaves, so the newest one can change between the two runs.
 
+When a spec or ticket asks how long an answer takes on the owner's world, `scripts/agent/owner-times.sh <copy of the save>` (Docker, about 2 minutes) times the map and foundations answers and the slabs alone, with each answer's size as sent. Run it on each branch for before and after, on a copy the owner allowed, and never commit the save.
+
 For a visible change, after the last merge, follow skill `page-evidence`, **The PR's evidence**, on the integration branch.
 
 The owner runs the app from the main checkout: keep it on the integration branch itself (`git switch <integration branch>`, `git pull --ff-only`), so their `git pull` brings the latest merge.

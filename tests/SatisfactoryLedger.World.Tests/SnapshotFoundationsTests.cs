@@ -58,6 +58,30 @@ public class SnapshotFoundationsTests
         Assert.Equal([0, 1, 0], answer.Pieces.Select(piece => piece.Rotation));
     }
 
+    [Trait("Rule", "BR-W15")]
+    [Theory]
+    [InlineData(CatalogFoundationShape.Ramp, 800, 0)]
+    [InlineData(CatalogFoundationShape.DoubleRamp, 800, 0)]
+    [InlineData(CatalogFoundationShape.Stairs, 800, 0)]
+    [InlineData(CatalogFoundationShape.UpCornerRamp, 0, -800)]
+    [InlineData(CatalogFoundationShape.DownCornerRamp, -800, -800)]
+    public void A_ramp_has_the_slab_at_the_foot_of_its_shape(CatalogFoundationShape shape, double footX, double footY)
+    {
+        CatalogFoundation ramp = Known("Build_Ramp_C", shape);
+        SavedLightweightPiece slab = Piece(Foundation.Id) with { Position = new SavedPosition(footX, footY, -400) };
+
+        Assert.Equal([0, 0], AnswerFor([Piece(ramp.Id), slab], ramp, Foundation).Pieces.Select(piece => piece.Slab));
+    }
+
+    [Trait("Rule", "BR-W15")]
+    [Fact]
+    public void A_quarter_pipe_is_answered_without_a_slab()
+    {
+        var pipe = new CatalogFoundation("Build_QuarterPipe_C", CatalogFoundationShape.QuarterPipe, CatalogFoundationTop.Neither, 800, 800, 400, Rise: 400);
+
+        Assert.Null(Assert.Single(AnswerFor([Piece(pipe.Id)], pipe).Pieces).Slab);
+    }
+
     [Fact]
     public void A_place_is_told_to_a_millimetre()
     {

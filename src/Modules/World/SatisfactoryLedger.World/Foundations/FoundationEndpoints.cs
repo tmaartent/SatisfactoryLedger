@@ -14,10 +14,12 @@ internal static class FoundationEndpoints
     {
         world.MapGet("/snapshots/{id:guid}/foundations", GetAsync)
             .WithName("GetFoundations")
-            .WithSummary("The foundations and ramps of a snapshot: their shapes, and where each piece lies")
+            .WithSummary("The foundations and ramps of a snapshot: their shapes, where each piece lies, and its slab")
             .WithDescription("Positions and sizes are in the game's units (centimetres); a piece's position is the middle of its box. "
                 + "Shapes and rotations are listed once each: a piece names its shape and its rotation by their place in those lists, counted from 0. "
                 + "A rotation is the whole one, as a quaternion. A shape's size is along the piece's own axes, before it is turned; its rise is how far its slope climbs, 0 without one. "
+                + "A piece's slab is the one it is part of, or for a ramp the one it goes with (BR-W15): a number that means something within this snapshot only, counted from 0. "
+                + "It is null for a quarter pipe, and for a ramp that no slab meets. Who owns a slab isn't told. "
                 + "Walls, pillars, beams and roof pieces are left out, and so is a piece whose class the Catalog didn't know at the import. "
                 + "The status says whether the snapshot holds its foundations: held (an empty list is a world without any), "
                 + "olderSnapshot (imported before foundations were read: import the save again), "
