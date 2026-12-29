@@ -39,8 +39,27 @@
       <mat-icon>{{ selection.selecting() ? 'close' : 'highlight_alt' }}</mat-icon>
     </button>
   }
-  @if (rails.holdsRails() || vehicles.offersToggle() || drones.offersToggle()) {
+  @if (id()) {
+    <app-prototype-switcher [variants]="mapVariants" [current]="variant()" />
+  }
+  @if (foundations.hasFloors() && foundations.lift() !== 'tab') {
+    <div class="floors-prototype" [class.bottom]="foundations.lift() === 'stepper'">
+      <app-floor-lift-prototype [of]="foundations" />
+    </div>
+  }
+  @if (foundations.ready() || rails.holdsRails() || vehicles.offersToggle() || drones.offersToggle()) {
     <div class="layer-toggles">
+      @if (foundations.ready() && foundations.mixes()) {
+        <button
+          mat-mini-fab
+          [attr.aria-pressed]="foundations.on()"
+          aria-label="Foundation layer"
+          title="Foundation layer"
+          (click)="foundations.on.set(!foundations.on())"
+        >
+          <mat-icon>foundation</mat-icon>
+        </button>
+      }
       @if (drones.offersToggle()) {
         <button
           mat-mini-fab
@@ -381,10 +400,38 @@
             ><mat-icon>open_in_new</mat-icon></a
           >
         </div>
+        @if (factory.factoryId === factoryId() && foundations.hasFloors() && foundations.lift() === 'tab') {
+          <app-floor-lift-prototype [of]="foundations" />
+        }
       } @empty {
         <p class="muted">None yet. Open an area in 3D to choose a factory's machines.</p>
       }
     </nav>
+  </ng-template>
+
+  <ng-template appSidebarTab="foundations" label="Foundations" icon="foundation" [order]="3">
+    <section class="info foundations-knobs">
+      <p class="muted">PROTOTYPE #536: every variant's parts can be mixed here.</p>
+      @if (foundations.missing()) {
+        <p>No slab file for this snapshot.</p>
+      }
+      <h3>Foundations</h3>
+      @for (look of mapLooks; track look.key) {
+        <label><input type="radio" name="look" [checked]="foundations.look() === look.key" (change)="foundations.look.set(look.key)" /> {{ look.name }}</label>
+      }
+      <label>Strength {{ foundations.strength() }}%
+        <input type="range" min="5" max="100" step="5" [value]="foundations.strength()" (input)="foundations.strength.set(+$any($event.target).value)" /></label>
+      <label><input type="checkbox" [checked]="foundations.tone() === 'dark'" (change)="foundations.tone.set(foundations.tone() === 'dark' ? 'light' : 'dark')" /> Dark instead of light</label>
+      <h3>Choosing floors</h3>
+      @for (place of liftPlaces; track place.key) {
+        <label><input type="radio" name="lift" [checked]="foundations.lift() === place.key" (change)="foundations.lift.set(place.key)" /> {{ place.name }}</label>
+      }
+      <label><input type="checkbox" [checked]="foundations.hidden() === 'ghost'" (change)="foundations.hidden.set(foundations.hidden() === 'ghost' ? 'gone' : 'ghost')" /> Hidden floors stay as a ghost</label>
+      <p class="muted">{{ foundations.took() }}</p>
+      @if (foundations.chosen() && !foundations.hasFloors()) {
+        <p>This factory has fewer than two floors.</p>
+      }
+    </section>
   </ng-template>
 
   <ng-template appSidebarTab="arrangements" label="Arrangements" icon="grid_view" [order]="0.1">

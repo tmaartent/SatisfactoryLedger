@@ -17,7 +17,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { NavigationSkipped, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, NavigationSkipped, Router, RouterLink } from '@angular/router';
 import * as L from 'leaflet';
 import { filter } from 'rxjs';
 
@@ -28,6 +28,7 @@ import { analyseSnapshot } from '../../api/fn/world/analyse-snapshot';
 import { getArrangements } from '../../api/fn/world/get-arrangements';
 import { getSnapshot } from '../../api/fn/world/get-snapshot';
 import { getWorldMap } from '../../api/fn/world/get-world-map';
+import { previewFactory } from '../../api/fn/world/preview-factory';
 import { traceFactories } from '../../api/fn/world/trace-factories';
 import { GameIcon } from '../../shared/game-icon';
 import { buildingsAndBeltsOnTheMap, Highlight } from './buildings-and-belts-on-the-map';
@@ -51,6 +52,8 @@ import { vehiclesOnTheMap } from '../vehicles/vehicles-on-the-map';
 import { VehiclesTab } from '../vehicles/vehicles-tab';
 import { RailDesignTab } from '../rails/rail-design-tab';
 import { TrainRisksTab } from '../rails/train-risks-tab';
+import { PrototypeSwitcher } from '../../shared/prototype-switcher';
+import { FloorLiftPrototype, foundationsOnTheMap, liftPlaces, mapLooks, mapVariants } from './foundations-on-the-map-prototype';
 import { nodeKey, nodeKinds, Purities, shownNodes } from './node-filter';
 import { CatalogNames } from '../../shared/catalog-names';
 import { perMinute, positionInMetres } from '../../shared/display';
@@ -111,6 +114,8 @@ const SmallestAreaSideCentimetres = 200;
     FindingsSummary,
     WhatItHolds,
     SidebarTab,
+    PrototypeSwitcher,
+    FloorLiftPrototype,
     MatButtonModule,
     MatIconModule,
     MatProgressBarModule,
@@ -271,6 +276,33 @@ export class MapPage {
     openFactory: (factoryId) =>
       void this.router.navigate(['/snapshots', this.id(), 'factories', factoryId]),
   });
+  // PROTOTYPE #536
+  private readonly query = toSignal(inject(ActivatedRoute).queryParamMap);
+  protected readonly variant = computed(() => this.query()?.get('variant') ?? 'D');
+  protected readonly mapVariants = mapVariants;
+  protected readonly mapLooks = mapLooks;
+  protected readonly liftPlaces = liftPlaces;
+  private readonly factoryParts = resource({
+    params: () => {
+      const machines = loaded(this.factories)?.find((one) => one.factoryId === this.factoryId())?.machines.map(({ id }) => id);
+      const id = this.id();
+      return id && machines?.length ? { id, body: { machines } } : undefined;
+    },
+    loader: ({ params }) => this.api.invoke(previewFactory, params),
+  });
+  private readonly connected = computed(() => {
+    const parts = loaded(this.factoryParts);
+    return parts ? new Set(parts.connected) : null;
+  });
+  protected readonly foundations = foundationsOnTheMap({
+    variant: this.variant,
+    id: () => this.id(),
+    world: () => loaded(this.world),
+    factories: () => loaded(this.factories),
+    factoryId: () => this.factoryId(),
+    connected: this.connected,
+    buildings: this.buildings,
+  });
   protected readonly factoryOptions = computed(() => {
     const factories = loaded(this.factories) ?? [];
     return factories
@@ -375,6 +407,7 @@ export class MapPage {
     this.artLayer.addTo(map);
     this.gridLayer().addTo(map);
     this.nodeLayer.addTo(map);
+    this.foundations.attach(map);
     this.buildings.attach(map);
     this.pipeRisks.attach(map);
     this.focusLayer.addTo(map);

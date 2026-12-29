@@ -27,8 +27,8 @@ export const looks: { key: Look; name: string }[] = [
 ];
 
 // x, y, z, yaw, half x, half y, half z, kind (0 flat, 1 slope, 2 tilted), slab (-1 none), shape (`shapes`, 1 round), and a tilted piece's quaternion
-type Piece = number[];
-interface Data {
+export type Piece = number[];
+export interface Data {
   pieces: Piece[];
   liesOn: Record<string, number>;
 }
@@ -189,7 +189,7 @@ export class Slabs {
   }
 }
 
-interface Found {
+export interface Found {
   floors: Floor[];
   stopOf(slab: number): number;
   roleOf(slab: number): string;
@@ -548,7 +548,7 @@ export function foundationsPrototype(view: View) {
   };
 }
 
-function stopAt(floors: Floor[], z: number): number {
+export function stopAt(floors: Floor[], z: number): number {
   let at = 0;
   for (const floor of floors) if (!floor.roof && floor.top <= z + 5) at = floor.index;
   return at;

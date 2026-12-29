@@ -443,3 +443,35 @@ button.active {
     display: none;
   }
 }
+
+.floors-prototype {
+  position: absolute;
+  top: 64px;
+  right: 12px;
+  z-index: 1000;
+  display: flex;
+  max-height: calc(100% - 90px);
+
+  &.bottom {
+    top: 12px;
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  @media (hover: none) {
+    &.bottom {
+      top: 116px;
+    }
+
+    &:not(.bottom) {
+      top: 116px;
+      max-height: calc(100% - 180px);
+    }
+  }
+}
+
+.foundations-knobs label {
+  display: block;
+  margin: 6px 0;
+}

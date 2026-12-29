@@ -69,6 +69,9 @@ export interface BuildingsAndBeltsView {
 
 export interface BuildingsAndBeltsOnTheMap {
   readonly highlighted: Signal<ViewAsked | null>;
+  // PROTOTYPE #536
+  readonly shapes: ReadonlyMap<string, L.Path>;
+  readonly drawn: Signal<number>;
   placeOf(piece: string): [number, number] | null;
   openTooltip(piece: string, at: [number, number]): void;
   attach(map: L.Map): void;
@@ -86,6 +89,7 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
   };
   const shapes = new Map<string, L.Path>();
   const tapped = signal<string | null>(null);
+  const drawn = signal(0);
   const footprints = computed(
     () =>
       new Map(
@@ -296,6 +300,7 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
     const world = view.world();
     group.clearLayers();
     if (world) draw(world);
+    drawn.update((count) => count + 1);
     const redrawn = open && shapes.get(open[0]);
     if (at && redrawn && redrawn !== open[1] && !redrawn.getTooltip()?.isOpen())
       redrawn.openTooltip(at);
@@ -327,6 +332,8 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
       const places = highlightedPlaces();
       return places.length > 0 ? { bounds: L.latLngBounds(places), margin: 48, maxZoom: 1 } : null;
     }),
+    shapes,
+    drawn,
     placeOf: (piece) => {
       const world = view.world();
       return world ? locate(world, piece) : null;
