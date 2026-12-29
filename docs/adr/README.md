@@ -44,5 +44,6 @@ An ADR records **one** significant decision: its context, the decision, and its 
 | [0036](0036-no-comments-in-the-code.md) | No comments in the code, enforced by the build | Accepted |
 | [0037](0037-pipe-and-rail-results-worked-out-in-the-analysis-service-and-stored.md) | Pipe and rail results worked out in the analysis service, and stored | Accepted, amended 2026-12-21 and 2026-12-24 |
 | [0038](0038-truck-fuel-from-the-stations-records.md) | A truck station burns its vehicles' fuel at the rate it saved | Accepted |
+| [0039](0039-foundations-beside-the-snapshot-slabs-and-floors-on-request.md) | Foundations beside the snapshot document, slabs and floors worked out on request | Accepted |
 
 *Proposed* ADRs are yours to decide. Read them, challenge them, then accept or change them before you start the step that needs them.
