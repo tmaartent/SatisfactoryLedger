@@ -7,7 +7,9 @@ const [base, folder, shots = ''] = process.argv.slice(2);
 const answer = (name) => readFileSync(join(folder, `${name}.json`), 'utf8');
 const [map, foundations] = [answer('map'), answer('foundations')];
 const none = JSON.stringify({ ...JSON.parse(foundations), shapes: [], rotations: [], pieces: [] });
-const [{ id }] = await fetch(`${base}/api/v1/world/snapshots`).then((response) => response.json());
+const { answers, pipes: id } = JSON.parse(
+  readFileSync(new URL('./fixtures/api.json', import.meta.url), 'utf8'),
+);
 
 const squares = new Map();
 for (const { x, y } of JSON.parse(foundations).pieces) {
@@ -33,17 +35,18 @@ async function timesOf(browser, held) {
   let release;
   const released = new Promise((resolve) => (release = resolve));
   const json = (body) => ({ body, contentType: 'application/json' });
-  await page.route(`**/snapshots/${id}/map`, (route) =>
-    new URL(route.request().url()).pathname.startsWith('/api/')
-      ? route.fulfill(json(map))
-      : route.continue(),
-  );
-  await page.route(`**/snapshots/${id}/foundations`, async (route) => {
+  await page.route('**/api/v1/**', (route) => {
+    const { pathname, search } = new URL(route.request().url());
+    const recorded = answers[`${route.request().method()} ${pathname}${search}`];
+    return route.fulfill(recorded ? { json: recorded.body } : { status: 404, json: {} });
+  });
+  await page.route(`**/api/v1/world/snapshots/${id}/map`, (route) => route.fulfill(json(map)));
+  await page.route(`**/api/v1/world/snapshots/${id}/foundations`, async (route) => {
     await released;
     await route.fulfill(json(held));
   });
   await page.goto(`${base}/snapshots/${id}/map`);
-  await page.waitForLoadState('load');
+  await page.locator('.leaflet-overlay-pane > canvas').waitFor();
   await page.waitForTimeout(8000);
   await page.evaluate(() => {
     window.frames = [];
@@ -110,6 +113,7 @@ async function timesOf(browser, held) {
 
   await time('they arrive', 1, async () => {
     release();
+    if (held === foundations) await page.locator('.leaflet-foundations-pane canvas').waitFor();
     await page.waitForTimeout(4000);
   });
   await look('from-afar');

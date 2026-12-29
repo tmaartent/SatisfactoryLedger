@@ -17,6 +17,7 @@ export type Paint = (context: CanvasRenderingContext2D, seen: SeenOnTheMap) => v
 export class CanvasUnderTheBuildings extends L.Layer {
   private readonly canvas = L.DomUtil.create('canvas', 'leaflet-zoom-animated');
   private shownOn?: L.Map;
+  private seen?: SeenOnTheMap;
   private drawnAt = { corner: L.latLng(0, 0), zoom: 0 };
 
   constructor(
@@ -84,13 +85,19 @@ export class CanvasUnderTheBuildings extends L.Layer {
     const { x, y } = map.project(this.drawnAt.corner, zoom);
     const scale = screen * pixelsPerCentimetre;
     context.setTransform(scale, 0, 0, scale, -screen * x, -screen * y);
-    this.paint(context, {
+    this.seen = {
       x0: x / pixelsPerCentimetre,
       y0: y / pixelsPerCentimetre,
       x1: (x + size.x) / pixelsPerCentimetre,
       y1: (y + size.y) / pixelsPerCentimetre,
       centimetresPerPixel: 1 / pixelsPerCentimetre,
-    });
+    };
+    this.paint(context, this.seen);
+  }
+
+  paintOnTop(paint: Paint): void {
+    const context = this.canvas.getContext('2d');
+    if (this.shownOn && this.seen && context) paint(context, this.seen);
   }
 
   private scaleTo(center: L.LatLng, zoom: number): void {

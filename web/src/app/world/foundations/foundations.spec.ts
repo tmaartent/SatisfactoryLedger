@@ -175,9 +175,10 @@ describe('The slabs from above', () => {
 
 describe('The edge of a slab from above', () => {
   const metres = async (...pieces: Piece[]) => {
-    const [{ edge }] = (await holding(...pieces)).fromAbove();
+    const [slab] = (await holding(...pieces)).fromAbove();
     return (
-      edge.reduce((sum, [from, to]) => sum + Math.hypot(to.x - from.x, to.y - from.y), 0) / 100
+      slab.edge().reduce((sum, [from, to]) => sum + Math.hypot(to.x - from.x, to.y - from.y), 0) /
+      100
     );
   };
 

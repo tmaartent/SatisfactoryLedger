@@ -19,7 +19,7 @@ export type Side = readonly [PlaceFromAbove, PlaceFromAbove];
 
 export interface SlabFromAbove {
   readonly pieces: readonly PieceFromAbove[];
-  readonly edge: readonly Side[];
+  edge(): readonly Side[];
 }
 
 interface TurnedShape {
@@ -55,7 +55,7 @@ export function slabsFromAbove(answer: FoundationsResponse): SlabFromAbove[] {
   }
   return [...groups.values()]
     .sort((one, other) => heightOf(one) - heightOf(other))
-    .map(({ pieces }) => ({ pieces, edge: edgeAround(pieces) }));
+    .map(({ pieces }) => ({ pieces, edge: () => edgeAround(pieces) }));
 }
 
 const heightOf = ({ levelTop, lowestTop }: Together) =>
