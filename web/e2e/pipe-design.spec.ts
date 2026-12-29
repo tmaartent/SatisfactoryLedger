@@ -588,7 +588,7 @@ test.describe('the pipes while the analysis service works them out (BR-A22, BR-A
 
     await expect(page.locator('app-map-page > mat-progress-bar')).toHaveCount(0);
     await expect(
-      page.locator('.leaflet-overlay-pane path, .leaflet-overlay-pane canvas').first(),
+      page.locator('.leaflet-overlay-pane path, .leaflet-overlay-pane > canvas').first(),
     ).toBeAttached();
     await expect(page.locator('.leaflet-tooltip')).toHaveCount(0);
     await open(page, 'Pipe design');

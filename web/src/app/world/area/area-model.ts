@@ -70,7 +70,7 @@ export function curveInArea(curve: CurvePointDocument[], area: Area): boolean {
 
 export type Box = Position[];
 
-function rotate(q: [number, number, number, number], v: Position): Position {
+export function rotate(q: [number, number, number, number], v: Position): Position {
   const [x, y, z, w] = q;
   const c = { x: y * v.z - z * v.y, y: z * v.x - x * v.z, z: x * v.y - y * v.x };
   const cc = { x: y * c.z - z * c.y, y: z * c.x - x * c.z, z: x * c.y - y * c.x };

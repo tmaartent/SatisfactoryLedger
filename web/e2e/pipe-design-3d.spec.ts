@@ -33,7 +33,7 @@ const HalfTheBeltClearOfTheMachine = 15;
 
 const colourLeftOf = (page: Page, x: number, y: number) =>
   page
-    .locator('.leaflet-overlay-pane canvas')
+    .locator('.leaflet-overlay-pane > canvas')
     .first()
     .evaluate(
       (canvas: HTMLCanvasElement, [x, y]) => {

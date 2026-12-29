@@ -11,6 +11,7 @@ import { getRailDesignRisks } from '../../api/fn/world/get-rail-design-risks';
 import { getRails } from '../../api/fn/world/get-rails';
 import { getVehiclePathDesignRisks } from '../../api/fn/world/get-vehicle-path-design-risks';
 import { getDrones } from '../../api/fn/world/get-drones';
+import { getFoundations } from '../../api/fn/world/get-foundations';
 import { getVehicles } from '../../api/fn/world/get-vehicles';
 import { getResourceNodes } from '../../api/fn/catalog/get-resource-nodes';
 import { getSnapshot } from '../../api/fn/world/get-snapshot';
@@ -485,6 +486,7 @@ async function render(
     ],
     [getVehiclePathDesignRisks, { risks: [], kinds: [], notCheckedBecause: null }],
     [getDrones, drones],
+    [getFoundations, { status: 'held', shapes: [], rotations: [], pieces: [] }],
   ]);
   const api = {
     invoke: vi.fn((fn: unknown) =>
@@ -1207,7 +1209,7 @@ describe('the world map of a snapshot', () => {
       fixture.componentInstance['map']!.setView(beltInTheMiddle, 0, { animate: false });
       await leafletDrewItsCanvas();
       const clickTheBelt = () =>
-        click(element.querySelector('.leaflet-overlay-pane canvas')!, 400, 300);
+        click(element.querySelector('.leaflet-overlay-pane > canvas')!, 400, 300);
       await chooseAnArea();
 
       clickTheBelt();

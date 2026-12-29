@@ -45,6 +45,8 @@ import { railsOnTheMap } from '../rails/rails-on-the-map';
 import { trackKeyColours } from '../rails/track-looks';
 import { dronesOnTheMap, DronesTabKey } from '../drones/drones-on-the-map';
 import { DronesTab } from '../drones/drones-tab';
+import { foundationsOf } from '../foundations/foundations';
+import { foundationsOnTheMap } from '../foundations/foundations-on-the-map';
 import { PathDesignTab } from '../vehicles/path-design-tab';
 import { VehiclesTabKey } from '../vehicles/vehicle-choice';
 import { vehiclesOnTheMap } from '../vehicles/vehicles-on-the-map';
@@ -197,6 +199,8 @@ export class MapPage {
     this.view,
     () => this.sidebar.show(DronesTabKey),
   );
+  protected readonly foundations = foundationsOf(() => this.snapshotParams());
+  private readonly foundationsLayer = foundationsOnTheMap(this.foundations);
   protected readonly trackKeyColours = trackKeyColours;
   protected readonly markerColours = markerColours;
 
@@ -376,6 +380,7 @@ export class MapPage {
     this.gridLayer().addTo(map);
     this.nodeLayer.addTo(map);
     this.buildings.attach(map);
+    this.foundationsLayer.attach(map);
     this.pipeRisks.attach(map);
     this.focusLayer.addTo(map);
     this.vehicles.attach(map);

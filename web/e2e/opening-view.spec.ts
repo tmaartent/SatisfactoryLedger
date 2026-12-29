@@ -238,7 +238,7 @@ const FaintestDrawn = 30;
 
 const purplePixels = (page: Page) =>
   page
-    .locator('.leaflet-overlay-pane canvas')
+    .locator('.leaflet-overlay-pane > canvas')
     .first()
     .evaluate((canvas: HTMLCanvasElement, faintest) => {
       const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height);
