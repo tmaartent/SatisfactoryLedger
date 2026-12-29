@@ -23,6 +23,7 @@ import {
 import { boxGeometry, tubeGeometry } from './box-geometry';
 import { MachineOwner, machineOwners, TracedFactory } from './factory-outlines';
 import { handoverPoint } from './factory-preview';
+import { FloorsShown } from './foundations-prototype';
 import { pointsToFrame } from './framing';
 import { mergedPieceHit, mergedPieces } from './merged-pieces';
 import { choosableAsFactoryMachine } from './selection';
@@ -56,6 +57,8 @@ export interface AreaInTheScene {
   readonly framed: Signal<boolean>;
   readonly heights: Signal<{ low: number; high: number }>;
   readonly cutOff: WritableSignal<number | null>;
+  readonly floorsShown: WritableSignal<FloorsShown | null>;
+  readonly areaClips: THREE.Plane[];
   readonly selected: Signal<AreaBuilding | null>;
   readonly selectedConveyor: Signal<MapConveyor | null>;
   readonly names: readonly NamedPieces[];
@@ -101,6 +104,7 @@ export function areaInTheScene(view: AreaView): AreaInTheScene {
   const drawing = new AreaDrawing();
   const framed = signal(false);
   const cutOff = signal<number | null>(null);
+  const floorsShown = signal<FloorsShown | null>(null);
   const owned = computed(() => new Set(view.preview()?.logistics ?? []));
   const selected = signal<AreaBuilding | null>(null);
   const selectedConveyor = signal<MapConveyor | null>(null);
@@ -133,7 +137,7 @@ export function areaInTheScene(view: AreaView): AreaInTheScene {
     drawing.draw(world, area, buildings, looks);
     if (!untracked(framed)) framed.set(frameTheArea(world.conveyors, area));
     untracked(() => {
-      drawing.cutOff(cutOff());
+      drawing.cutOff(cutOff(), floorsShown());
       drawing.paint(glowing(), view.chosen(), owned());
     });
   };
@@ -155,7 +159,7 @@ export function areaInTheScene(view: AreaView): AreaInTheScene {
   };
 
   effect(draw);
-  effect(() => drawing.cutOff(cutOff()));
+  effect(() => drawing.cutOff(cutOff(), floorsShown()));
   effect(() => drawing.paint(glowing(), view.chosen(), owned()));
   effect(() => {
     const conveyor = selectedConveyor();
@@ -195,6 +199,8 @@ export function areaInTheScene(view: AreaView): AreaInTheScene {
         : { low: 0, high: 0 };
     }),
     cutOff,
+    floorsShown,
+    areaClips: drawing.bounds,
     selected,
     selectedConveyor,
     names: [
@@ -253,7 +259,8 @@ class AreaDrawing {
   readonly previewLayer = Object.assign(new THREE.Group(), { name: 'factory-preview' });
   readonly selectionLayer = Object.assign(new THREE.Group(), { name: 'selected-conveyor' });
   private readonly clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), Infinity);
-  private readonly bounds = [
+  private readonly lowClip = new THREE.Plane(new THREE.Vector3(0, 1, 0), Infinity);
+  readonly bounds = [
     new THREE.Vector3(1, 0, 0),
     new THREE.Vector3(-1, 0, 0),
     new THREE.Vector3(0, 1, 0),
@@ -261,7 +268,7 @@ class AreaDrawing {
     new THREE.Vector3(0, 0, 1),
     new THREE.Vector3(0, 0, -1),
   ].map((normal) => new THREE.Plane(normal, Infinity));
-  readonly clips = [this.clip, ...this.bounds];
+  readonly clips = [this.clip, this.lowClip, ...this.bounds];
   private readonly materials = new Map<string, THREE.MeshLambertMaterial>();
   private readonly outlineMaterials = new Map<string, THREE.LineBasicMaterial>();
   private readonly highlightMaterial = new THREE.MeshLambertMaterial({
@@ -413,7 +420,16 @@ class AreaDrawing {
     );
   }
 
-  cutOff(limit: number | null): void {
+  cutOff(limit: number | null, floors: FloorsShown | null = null): void {
+    this.lowClip.constant = floors ? -floors.low : Infinity;
+    if (floors) {
+      for (const object of this.content.children) {
+        const z: number = object.userData['z'];
+        object.visible = object.userData['building'] ? floors.shows(z) : z < floors.low || floors.shows(z);
+      }
+      this.clip.constant = floors.high;
+      return;
+    }
     let roof = -Infinity;
     for (const object of this.content.children) {
       object.visible = limit === null || object.userData['z'] <= limit;

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Research probe for issue #532, throwaway: writes every placed piece of a save as tab-separated lines.
+       Not part of the app or the solution. See docs/research/foundations-in-a-save.md. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\external\SatisfactorySaveNet\SatisfactorySaveNet\SatisfactorySaveNet.csproj" />
+  </ItemGroup>
+
+</Project>

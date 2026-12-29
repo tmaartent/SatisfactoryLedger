@@ -149,6 +149,46 @@
         </div>
       }
     }
+    @if (foundations.hasFloors() && variant() !== 'A') {
+      <div class="lift" [class.switches]="variant() === 'C'">
+        <button type="button" class="all" (click)="foundations.showAll()">All</button>
+        <div
+          class="stops"
+          (pointerdown)="variant() !== 'C' && liftDown($event)"
+          (pointermove)="liftMove($event)"
+          (pointerup)="liftUp()"
+          (pointercancel)="liftUp()"
+          (contextmenu)="$event.preventDefault()"
+        >
+          @for (floor of foundations.floors().slice().reverse(); track floor.index) {
+            <button
+              type="button"
+              [attr.data-stop]="floor.index"
+              [class.on]="foundations.shown().has(floor.index)"
+              [title]="foundations.name(floor.index)"
+              (click)="variant() === 'C' ? foundations.toggle(floor.index) : liftTap($event, floor.index)"
+            >
+              @if (variant() === 'C') {
+                <mat-icon>{{
+                  foundations.shown().has(floor.index) ? 'visibility' : 'visibility_off'
+                }}</mat-icon>
+              }
+              <b>{{ floor.roof ? 'Roof' : floor.index + 1 }}</b>
+              <small>{{ (floor.top / 100).toFixed(0) }} m</small>
+              @if (variant() !== 'C') {
+                <mat-icon
+                  class="more"
+                  [class.none]="
+                    foundations.shown().size === 1 && foundations.shown().has(floor.index)
+                  "
+                  >{{ foundations.shown().has(floor.index) ? 'remove' : 'add' }}</mat-icon
+                >
+              }
+            </button>
+          }
+        </div>
+      </div>
+    }
     <span class="hint">
       @if (draft.defining()) {
         <span class="mouse"
@@ -174,7 +214,27 @@
       }
     </span>
   </div>
-  @if (inTheScene.heights().high > inTheScene.heights().low) {
+  @if (foundations.hasFloors()) {
+    @if (variant() === 'A') {
+      <label class="cut floors">
+        <span>{{ foundations.label() }}</span>
+        <mat-slider [min]="0" [max]="foundations.floors().length - 1" step="1" showTickMarks>
+          <input
+            matSliderStartThumb
+            [value]="foundations.range().low"
+            (valueChange)="foundations.setRange($event, foundations.range().high)"
+            aria-label="Lowest floor shown"
+          />
+          <input
+            matSliderEndThumb
+            [value]="foundations.range().high"
+            (valueChange)="foundations.setRange(foundations.range().low, $event)"
+            aria-label="Highest floor shown"
+          />
+        </mat-slider>
+      </label>
+    }
+  } @else if (inTheScene.heights().high > inTheScene.heights().low) {
     <label class="cut">
       <span>Show up to {{ inTheScene.cutOff() ?? inTheScene.heights().high }} m</span>
       <mat-slider
@@ -550,3 +610,58 @@
     </section>
   </ng-template>
 }
+<ng-template appSidebarTab="foundations" label="Foundations" icon="layers" [order]="0.1">
+  <div class="panel">
+    <p class="muted">PROTOTYPE #535. {{ foundations.took() }}</p>
+    @if (foundations.missing()) {
+      <p class="error">No foundations were extracted for this snapshot.</p>
+    }
+    <div>
+      @for (look of looks; track look.key) {
+        <label
+          ><input
+            type="radio"
+            name="look"
+            [checked]="foundations.look() === look.key"
+            (change)="foundations.look.set(look.key)"
+          />
+          {{ look.name }}</label
+        ><br />
+      }
+      <label
+        ><input
+          type="checkbox"
+          [checked]="foundations.others()"
+          (change)="foundations.others.set(!foundations.others())"
+        />
+        Slabs that aren't this factory's</label
+      >
+    </div>
+    @if (factory() !== undefined) {
+      <label
+        >Subfloor under {{ foundations.share() }}%
+        <input
+          type="range"
+          min="0"
+          max="100"
+          step="5"
+          [ngModel]="foundations.share()"
+          (ngModelChange)="foundations.share.set(+$event)"
+      /></label>
+      <label
+        >Floors at least {{ foundations.apart() }} m apart
+        <input
+          type="range"
+          min="1"
+          max="12"
+          step="1"
+          [ngModel]="foundations.apart()"
+          (ngModelChange)="foundations.apart.set(+$event)"
+      /></label>
+      @if (!foundations.hasFloors()) {
+        <p>Fewer than two floors: the height slider stays.</p>
+      }
+    }
+  </div>
+</ng-template>
+<app-prototype-switcher [variants]="foundationVariants" [current]="variant()" />

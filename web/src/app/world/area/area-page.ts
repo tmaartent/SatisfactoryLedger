@@ -64,8 +64,12 @@ import { choiceFrom } from './see-in-3d';
 import { choicesTop, choosableAsFactoryMachine, isTap, rectBetween, inBox } from './selection';
 import { GameIcon } from '../../shared/game-icon';
 import { loaded } from '../../shared/loaded';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { PrototypeSwitcher } from '../../shared/prototype-switcher';
+import { foundationsPrototype, foundationVariants, looks } from './foundations-prototype';
 
 const factoryViewMarginCentimetres = 1500;
+const onMore = (event: Event) => (event.target as Element).closest('.more') !== null;
 
 @Component({
   selector: 'app-area-page',
@@ -86,6 +90,7 @@ const factoryViewMarginCentimetres = 1500;
     SidebarTab,
     VehiclePathInfo,
     VehiclesTab,
+    PrototypeSwitcher,
   ],
   providers: [ownDraftOrThePages],
   templateUrl: './area-page.html',
@@ -198,7 +203,7 @@ export class AreaPage {
   );
 
   private readonly riskTabOpen = computed(() =>
-    ['pipe-design', 'rail-design', 'trains', 'path-design', 'vehicles'].includes(
+    ['pipe-design', 'rail-design', 'trains', 'path-design', 'vehicles', 'foundations'].includes(
       this.sidebar.current()?.key ?? '',
     ),
   );
@@ -284,8 +289,76 @@ export class AreaPage {
     itemName: (item) => this.names.item(item),
     vehiclePressed: () => this.sidebar.show(VehiclesTabKey),
   });
+  // PROTOTYPE #535
+  private readonly query = toSignal(inject(ActivatedRoute).queryParamMap);
+  protected readonly variant = computed(() => this.query()?.get('variant') ?? 'D');
+  protected readonly foundationVariants = foundationVariants;
+  protected readonly looks = looks;
+  protected readonly foundations = foundationsPrototype({
+    variant: this.variant,
+    id: () => this.id(),
+    world: () => loaded(this.world),
+    factories: () => loaded(this.factories),
+    factory: () => this.factory(),
+    connected: this.connected,
+    area: this.area,
+    cutOff: this.inTheScene.cutOff,
+    areaClips: this.inTheScene.areaClips,
+    show: (floors) => this.inTheScene.floorsShown.set(floors),
+  });
+  // The lift: pressing a floor shows only that one, its + adds the floors up to it and its − hides it.
+  // A mouse can also drag across the floors; by touch a drag scrolls.
+  private liftFrom: number | null = null;
+  private liftList: HTMLElement | null = null;
+  private liftY = 0;
+  protected liftDown(event: PointerEvent): void {
+    if (this.liftFrom !== null) return;
+    const list = event.currentTarget as HTMLElement;
+    const stop = this.stopAt(list, event.clientY);
+    if (stop === null || event.pointerType === 'touch' || onMore(event)) return;
+    this.liftFrom = stop;
+    this.liftList = list;
+    this.liftY = event.clientY;
+    list.setPointerCapture(event.pointerId);
+    this.liftPick();
+    requestAnimationFrame(this.liftScroll);
+  }
+  protected liftMove(event: PointerEvent): void {
+    if (this.liftFrom === null) return;
+    this.liftY = event.clientY;
+    this.liftPick();
+  }
+  protected liftUp(): void {
+    this.liftFrom = this.liftList = null;
+  }
+  protected liftTap(event: MouseEvent, stop: number): void {
+    if (onMore(event)) this.foundations.addOrHide(stop);
+    else if ((event as PointerEvent).pointerType !== 'mouse') this.foundations.setRange(stop, stop);
+  }
+  private liftPick(): void {
+    const stop = this.liftList && this.stopAt(this.liftList, this.liftY);
+    if (this.liftFrom !== null && stop !== null) this.foundations.setRange(this.liftFrom, stop);
+  }
+  private readonly liftScroll = (): void => {
+    const list = this.liftList;
+    if (list === null || this.liftFrom === null) return;
+    const { top, bottom } = list.getBoundingClientRect();
+    const by = this.liftY < top + 24 ? -5 : this.liftY > bottom - 24 ? 5 : 0;
+    const before = list.scrollTop;
+    list.scrollTop += by;
+    if (list.scrollTop !== before) this.liftPick();
+    requestAnimationFrame(this.liftScroll);
+  };
+  private stopAt(list: HTMLElement, y: number): number | null {
+    const { left, width, top, bottom } = list.getBoundingClientRect();
+    const stop = document
+      .elementFromPoint(left + width / 2, Math.min(bottom - 4, Math.max(top + 4, y)))
+      ?.closest('[data-stop]')
+      ?.getAttribute('data-stop');
+    return stop == null ? null : Number(stop);
+  }
   protected readonly layers = layersInTheScene<ShownRisk, PressedRailPiece | PressedVehiclePath>({
-    layers: [this.pipeRisks.layer, this.rails.layer, this.vehicles.layer, this.vehicles.riskLayer],
+    layers: [this.pipeRisks.layer, this.rails.layer, this.vehicles.layer, this.vehicles.riskLayer, this.foundations.layer],
     area: this.inTheScene,
     defining: this.draft.defining,
     frame: (box) => this.stage && this.frameBox(this.stage, box, FocusedPartMinimumAcrossMetres),
