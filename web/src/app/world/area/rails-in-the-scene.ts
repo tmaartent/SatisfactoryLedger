@@ -27,12 +27,21 @@ import {
 } from '../rails/rail-risk-choice';
 import { pickedColour } from '../route-colours';
 import { emptyGroup } from '../stage/stage';
-import { Area, buildingBoxes, inArea, inCentimetres, middleOf, toScene } from './area-model';
+import { Heights, Shown } from '../shown/what-is-shown';
+import {
+  Area,
+  buildingBoxes,
+  heightsOf,
+  inArea,
+  inCentimetres,
+  middleOf,
+  toScene,
+} from './area-model';
 import { boxGeometry } from './box-geometry';
 import { LayerMaterials, LineCuts } from './layer-materials';
 import { PressableLayer } from './layers-in-the-scene';
 import { mergedPieceHit, mergedPieces } from './merged-pieces';
-import { railsInArea, trainsInArea } from './rails-in-area';
+import { curveInCentimetres, railsInArea, trainsInArea } from './rails-in-area';
 import { litMesh } from './lit-meshes';
 import { litRiskInTheScene, RiskToLight } from './lit-risk-in-the-scene';
 import { curvePoints, ribbon } from './ribbon';
@@ -76,6 +85,7 @@ export interface RailsView {
   area: () => Area;
   factoryView: () => boolean;
   openTab: () => string | undefined;
+  shown: () => Shown;
   cuts: LineCuts;
 }
 
@@ -119,6 +129,11 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
     untracked(() => drawing.colour(looks(), signalErrors()));
   });
   effect(() => drawing.colour(looks(), signalErrors()));
+  effect(() => {
+    const ref = pickedPiece();
+    const heights = ref && heightsOfPiece(ref, inView());
+    if (heights && !view.shown().line(heights)) untracked(() => pickedPiece.set(null));
+  });
   const trainReport = computed((): TrainReport | undefined => {
     const rails = loaded(answer);
     return (
@@ -270,6 +285,21 @@ function pieceHit(hit: THREE.Intersection): PieceRef | null {
       if (piece) return { kind, id: piece.id };
     }
   return null;
+}
+
+function heightsOfPiece({ kind, id }: PieceRef, rails: MapRails): Heights | null {
+  const track = kind === 'track' && rails.tracks.find((track) => track.id === id);
+  if (track) return heightsOf(curveInCentimetres(track.curve));
+  const at = [
+    ...rails.signals.map((signal) => ({ id: signal.id, at: [signal.at] })),
+    ...rails.bufferStops.map((stop) => ({ id: stop.id, at: [stop.at] })),
+    ...rails.stations
+      .flatMap((station) => [station, ...station.platforms])
+      .map((piece) => ({ id: piece.id, at: [piece.from, piece.to] })),
+  ].find((piece) => piece.id === id)?.at;
+  if (!at) return null;
+  const heights = at.map((position) => inCentimetres(position).z);
+  return { lowest: Math.min(...heights), highest: Math.max(...heights) };
 }
 
 function described(

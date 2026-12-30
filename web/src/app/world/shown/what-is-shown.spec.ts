@@ -30,7 +30,7 @@ describe('What the height slider shows', () => {
     expect(slider()).toEqual({ low: 0, high: 20, at: 20 });
     expect(drawn().ranges).toEqual([{ from: -Infinity, to: Infinity }]);
     expect(drawn().building(container)).toBe(true);
-    expect(drawn().line(5000)).toBe(true);
+    expect(drawn().line({ lowest: 5000, highest: 5000 })).toBe(true);
   });
 
   it('is not there where all buildings stand at one height', () => {
@@ -46,8 +46,8 @@ describe('What the height slider shows', () => {
     expect(slider()?.at).toBe(0);
     expect(drawn().building(smelter)).toBe(true);
     expect(drawn().building(container)).toBe(false);
-    expect(drawn().line(0)).toBe(true);
-    expect(drawn().line(100)).toBe(false);
+    expect(drawn().line({ lowest: 0, highest: 0 })).toBe(true);
+    expect(drawn().line({ lowest: 100, highest: 100 })).toBe(false);
     expect(drawn().slab({ slab: 0, top: 5000 })).toBe('cut');
     expect(drawn().ranges).toEqual([{ from: -Infinity, to: 900 }]);
   });
@@ -218,7 +218,7 @@ describe('What the lift panel of a factory shows (BR-W16)', () => {
     expect(rangesAt(1)).toEqual([{ from: 1200, to: 2100 }]);
     expect(rangesAt(2)).toEqual([{ from: 2100, to: 3600 }]);
     expect(rangesAt(3)).toEqual([{ from: 3600, to: Infinity }]);
-    expect(drawn().line(-5000)).toBe(true);
+    expect(drawn().line({ lowest: -5000, highest: -5000 })).toBe(false);
   });
 
   it('holds for what is picked or lit up too, which the height slider leaves alone', () => {
@@ -233,5 +233,137 @@ describe('What the lift panel of a factory shows (BR-W16)', () => {
     cut.cutAt(0);
     expect(cut.lit().building(container)).toBe(true);
     expect(cut.lit().ranges).toEqual([{ from: -Infinity, to: Infinity }]);
+  });
+});
+
+describe('Several floors at once in the lift (BR-W16)', () => {
+  const on = ({ stops }: ReturnType<typeof inTheLift>) =>
+    stops()
+      .filter(({ shown }) => shown)
+      .map(({ name }) => name);
+  const named = ({ stops }: ReturnType<typeof inTheLift>, name: string) =>
+    stops().find((stop) => stop.name === name)!;
+  const fourFloors: FactoryWithFloors = {
+    floors: [100, 1300, 2500, 3700].map((height, index) => ({
+      number: index + 1,
+      height,
+      slabs: [],
+      buildings: [],
+    })),
+    roof: { height: 4900, slabs: [] },
+  };
+
+  it('adds the floors up to one, from below and from above', () => {
+    const lift = inTheLift(fourFloors);
+    lift.showOnly(named(lift, '1'));
+    lift.add(named(lift, '3'));
+    expect(on(lift)).toEqual(['1', '2', '3']);
+
+    lift.showOnly(named(lift, '4'));
+    lift.add(named(lift, '2'));
+    expect(on(lift)).toEqual(['2', '3', '4']);
+  });
+
+  it('hides one, also in the middle, and brings only that one back', () => {
+    const lift = inTheLift(fourFloors);
+
+    lift.hide(named(lift, '2'));
+    lift.hide(named(lift, '3'));
+    expect(on(lift)).toEqual(['1', '4', 'Roof']);
+
+    lift.add(named(lift, '3'));
+    expect(on(lift)).toEqual(['1', '3', '4', 'Roof']);
+  });
+
+  it('takes the roof off and puts it back on, whatever floors are shown', () => {
+    const lift = inTheLift(fourFloors);
+    lift.hide(named(lift, 'Roof'));
+    expect(on(lift)).toEqual(['1', '2', '3', '4']);
+
+    lift.showOnly(named(lift, '1'));
+    lift.add(named(lift, 'Roof'));
+    expect(on(lift)).toEqual(['1', 'Roof']);
+
+    lift.showOnly(named(lift, 'Roof'));
+    lift.add(named(lift, '2'));
+    expect(on(lift)).toEqual(['2', 'Roof']);
+  });
+
+  it('keeps the last floor shown, and the roof when it is all there is', () => {
+    const lift = inTheLift(fourFloors);
+    const canHide = () =>
+      lift
+        .stops()
+        .filter((stop) => stop.canHide)
+        .map(({ name }) => name);
+    expect(canHide()).toEqual(['1', '2', '3', '4', 'Roof']);
+
+    lift.showOnly(named(lift, '2'));
+    lift.add(named(lift, 'Roof'));
+    expect(canHide()).toEqual(['Roof']);
+    lift.hide(named(lift, '2'));
+    expect(on(lift)).toEqual(['2', 'Roof']);
+
+    lift.showOnly(named(lift, 'Roof'));
+    expect(canHide()).toEqual([]);
+    lift.hide(named(lift, 'Roof'));
+    expect(on(lift)).toEqual(['Roof']);
+  });
+
+  it('picks the floors between two, whichever comes first', () => {
+    const lift = inTheLift(fourFloors);
+
+    lift.showBetween(named(lift, '3'), named(lift, '2'));
+    expect(on(lift)).toEqual(['2', '3']);
+    lift.showBetween(named(lift, '3'), named(lift, 'Roof'));
+    expect(on(lift)).toEqual(['3', '4', 'Roof']);
+  });
+
+  it('cuts lines at every edge beside a hidden middle floor, and as one range where floors meet', () => {
+    const lift = inTheLift();
+    lift.hide(named(lift, '2'));
+    expect(lift.drawn().ranges).toEqual([
+      { from: -Infinity, to: 1200 },
+      { from: 2100, to: Infinity },
+    ]);
+
+    lift.hide(named(lift, 'Roof'));
+    expect(lift.drawn().ranges).toEqual([
+      { from: -Infinity, to: 1200 },
+      { from: 2100, to: 3600 },
+    ]);
+  });
+
+  it('shows a line when any part of it is in a range', () => {
+    const lift = inTheLift();
+    lift.hide(named(lift, '2'));
+    const shows = (lowest: number, highest: number) => lift.lit().line({ lowest, highest });
+
+    expect(shows(200, 300)).toBe(true);
+    expect(shows(1300, 2000)).toBe(false);
+    expect(shows(1300, 2600)).toBe(true);
+    expect(shows(200, 3000)).toBe(true);
+  });
+
+  it('shows the buildings of others and the slabs of no floor in every range', () => {
+    const lift = inTheLift();
+    lift.hide(named(lift, '2'));
+
+    const heights = [100, 1300, 2500, 3700];
+    expect(heights.map((z) => stands(lift.drawn(), 'other', z))).toEqual([true, false, true, true]);
+    expect(heights.map((top) => lift.drawn().slab({ slab: 20, top }))).toEqual([
+      'whole',
+      'hidden',
+      'whole',
+      'whole',
+    ]);
+  });
+
+  it('is everything again once each floor and the roof are back', () => {
+    const lift = inTheLift();
+    lift.hide(named(lift, '2'));
+    lift.add(named(lift, '2'));
+
+    expect(lift.drawn().slab({ slab: null, top: null })).toBe('whole');
   });
 });

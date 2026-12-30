@@ -3,6 +3,7 @@ import { FootprintDocument } from '../../api/models/footprint-document';
 import { VolumeDocument } from '../../api/models/volume-document';
 import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { Position } from '../../shared/display';
+import { Heights } from '../shown/what-is-shown';
 
 export const UnconnectedToFactoryOpacity = 0.18;
 
@@ -200,6 +201,11 @@ export function sampleCurve3d(curve: CurvePointDocument[]): Position[] {
     }
   }
   return points;
+}
+
+export function heightsOf(curve: CurvePointDocument[]): Heights {
+  const heights = sampleCurve3d(curve).map(({ z }) => z);
+  return { lowest: Math.min(...heights), highest: Math.max(...heights) };
 }
 
 const PortReach = { across: 150, high: 50 };

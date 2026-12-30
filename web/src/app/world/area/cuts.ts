@@ -2,9 +2,9 @@ import * as THREE from 'three';
 
 import { HeightRange } from '../shown/what-is-shown';
 import { Area, middleOf, toScene } from './area-model';
+import { HeightCut } from './height-cut';
 
 export class Cuts {
-  private readonly drawnRange = betweenTwoHeights();
   readonly around = [
     new THREE.Vector3(1, 0, 0),
     new THREE.Vector3(-1, 0, 0),
@@ -13,12 +13,12 @@ export class Cuts {
     new THREE.Vector3(0, 0, 1),
     new THREE.Vector3(0, 0, -1),
   ].map((normal) => new THREE.Plane(normal, Infinity));
-  readonly lines = [...this.drawnRange, ...this.around];
-  readonly lit = betweenTwoHeights();
+  readonly lines = new HeightCut(this.around);
+  readonly lit = new HeightCut();
 
   toRanges(drawn: readonly HeightRange[], lit: readonly HeightRange[]): void {
-    cutBetween(this.drawnRange, drawn);
-    cutBetween(this.lit, lit);
+    this.lines.to(drawn);
+    this.lit.to(lit);
   }
 
   toArea(area: Area): void {
@@ -35,8 +35,10 @@ export class Cuts {
   }
 
   leaves({ object, point }: Pick<THREE.Intersection, 'object' | 'point'>): boolean {
-    const cutBy = isWhole(object) ? this.around : this.lines;
-    return cutBy.every((plane) => plane.distanceToPoint(point) >= 0);
+    return (
+      this.around.every((plane) => plane.distanceToPoint(point) >= 0) &&
+      (isWhole(object) || this.lines.leaves(point.y))
+    );
   }
 }
 
@@ -45,13 +47,3 @@ export function showWhole(object: THREE.Object3D, whole: boolean): void {
 }
 
 const isWhole = (object: THREE.Object3D) => object.userData['whole'] === true;
-
-const betweenTwoHeights = () => [
-  new THREE.Plane(new THREE.Vector3(0, -1, 0), Infinity),
-  new THREE.Plane(new THREE.Vector3(0, 1, 0), Infinity),
-];
-
-function cutBetween([top, bottom]: THREE.Plane[], ranges: readonly HeightRange[]): void {
-  top.constant = Math.max(...ranges.map(({ to }) => to)) / 100;
-  bottom.constant = -Math.min(...ranges.map(({ from }) => from)) / 100;
-}

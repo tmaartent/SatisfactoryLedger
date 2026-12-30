@@ -15,6 +15,7 @@ import {
   Area,
   buildingBoxes,
   curveInArea,
+  heightsOf,
   inArea,
   middleOf,
   sampleCurve3d,
@@ -160,6 +161,9 @@ export function areaInTheScene(view: AreaView): AreaInTheScene {
   effect(() => {
     const building = selected();
     if (building && !view.lit().building(building)) untracked(() => selected.set(null));
+    const conveyor = selectedConveyor();
+    if (conveyor && !view.lit().line(heightsOf(conveyor.curve)))
+      untracked(() => selectedConveyor.set(null));
   });
   effect(() => drawing.paint(glowing(), view.chosen(), owned()));
   effect(() => {
@@ -259,38 +263,42 @@ class AreaDrawing {
     emissiveIntensity: 0.6,
     side: THREE.DoubleSide,
   });
-  private readonly highlightTubeMaterial = new THREE.MeshLambertMaterial({
-    color: '#ffffff',
-    emissive: '#ffd54f',
-    emissiveIntensity: 0.6,
-    side: THREE.DoubleSide,
-    clippingPlanes: this.cuts.lines,
-  });
+  private readonly highlightTubeMaterial = this.cuts.lines.applyTo(
+    new THREE.MeshLambertMaterial({
+      color: '#ffffff',
+      emissive: '#ffd54f',
+      emissiveIntensity: 0.6,
+      side: THREE.DoubleSide,
+    }),
+  );
   private readonly chosenMaterial = new THREE.MeshLambertMaterial({
     color: '#42a5f5',
     emissive: '#1565c0',
     emissiveIntensity: 0.5,
     side: THREE.DoubleSide,
   });
-  private readonly ownedMaterial = new THREE.MeshLambertMaterial({
-    color: '#26a69a',
-    emissive: '#00695c',
-    emissiveIntensity: 0.5,
-    side: THREE.DoubleSide,
-    clippingPlanes: this.cuts.lines,
-  });
-  private readonly outputMarker = new THREE.MeshLambertMaterial({
-    color: '#66bb6a',
-    emissive: '#2e7d32',
-    emissiveIntensity: 0.6,
-    clippingPlanes: this.cuts.lines,
-  });
-  private readonly inputMarker = new THREE.MeshLambertMaterial({
-    color: '#ffa726',
-    emissive: '#e65100',
-    emissiveIntensity: 0.6,
-    clippingPlanes: this.cuts.lines,
-  });
+  private readonly ownedMaterial = this.cuts.lines.applyTo(
+    new THREE.MeshLambertMaterial({
+      color: '#26a69a',
+      emissive: '#00695c',
+      emissiveIntensity: 0.5,
+      side: THREE.DoubleSide,
+    }),
+  );
+  private readonly outputMarker = this.cuts.lines.applyTo(
+    new THREE.MeshLambertMaterial({
+      color: '#66bb6a',
+      emissive: '#2e7d32',
+      emissiveIntensity: 0.6,
+    }),
+  );
+  private readonly inputMarker = this.cuts.lines.applyTo(
+    new THREE.MeshLambertMaterial({
+      color: '#ffa726',
+      emissive: '#e65100',
+      emissiveIntensity: 0.6,
+    }),
+  );
   private readonly markerGeometry = new THREE.SphereGeometry(1.2, 12, 8);
 
   draw(world: WorldMapResponse, area: Area, buildings: AreaBuilding[], looks: Looks): void {
@@ -322,24 +330,26 @@ class AreaDrawing {
 
     const tubes = new Map<
       string,
-      { conveyors: MapConveyor[]; geometries: THREE.BufferGeometry[] }
+      { conveyors: MapConveyor[]; geometries: THREE.BufferGeometry[]; highest: number }
     >();
     for (const conveyor of world.conveyors) {
       if (conveyor.curve.length < 2 || !curveInArea(conveyor.curve, area)) continue;
-      const base = Math.floor(Math.min(...sampleCurve3d(conveyor.curve).map((p) => p.z)) / 100);
+      const heights = heightsOf(conveyor.curve);
+      const base = Math.floor(heights.lowest / 100);
       const tubeColour =
         conveyorColours[conveyorLook(conveyor, looks.bottlenecks.has(conveyor.id))];
       const key = `${tubeColour}:${base}:${looks.faded(conveyor.id)}`;
-      const group = tubes.get(key) ?? { conveyors: [], geometries: [] };
+      const group = tubes.get(key) ?? { conveyors: [], geometries: [], highest: -Infinity };
+      group.highest = Math.max(group.highest, heights.highest);
       group.conveyors.push(conveyor);
       group.geometries.push(tubeGeometry(conveyor, at, 0));
       tubes.set(key, group);
     }
-    for (const [key, { conveyors, geometries }] of tubes) {
+    for (const [key, { conveyors, geometries, highest }] of tubes) {
       const [colour, base, fade] = key.split(':');
       this.content.add(
         mergedPieces(geometries, this.material(colour, true, fade === 'true'), {
-          lowest: Number(base) * 100,
+          heights: { lowest: Number(base) * 100, highest },
           conveyors,
         }),
       );
@@ -404,7 +414,7 @@ class AreaDrawing {
   show(shown: Shown, lit: Shown): void {
     for (const object of this.content.children) {
       const building: AreaBuilding | undefined = object.userData['building'];
-      object.visible = building ? shown.building(building) : shown.line(object.userData['lowest']);
+      object.visible = building ? shown.building(building) : shown.line(object.userData['heights']);
     }
     this.cuts.toRanges(shown.ranges, lit.ranges);
   }
@@ -490,8 +500,8 @@ class AreaDrawing {
       material = new THREE.MeshLambertMaterial({
         color: colour,
         side: THREE.DoubleSide,
-        clippingPlanes: clipped ? this.cuts.lines : [],
       });
+      if (clipped) this.cuts.lines.applyTo(material);
       if (faded)
         Object.assign(material, {
           transparent: true,

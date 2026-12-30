@@ -1,4 +1,4 @@
-import { computed, effect, signal, Signal } from '@angular/core';
+import { computed, effect, signal, Signal, untracked } from '@angular/core';
 import * as THREE from 'three';
 
 import { MapVehiclePath } from '../../api/models/map-vehicle-path';
@@ -14,7 +14,16 @@ import { VehicleRiskChoice, vehicleRiskChoice } from '../vehicles/vehicle-risk-c
 import { VehicleRoute } from '../vehicles/vehicle-route';
 import { pickedPathColour } from '../route-colours';
 import { emptyGroup } from '../stage/stage';
-import { Area, curveInArea, inArea, inCentimetres, middleOf, toScene } from './area-model';
+import { Shown } from '../shown/what-is-shown';
+import {
+  Area,
+  curveInArea,
+  heightsOf,
+  inArea,
+  inCentimetres,
+  middleOf,
+  toScene,
+} from './area-model';
 import { LayerMaterials, LineCuts } from './layer-materials';
 import { LitInTheScene, NamedPieces, PressableLayer, SceneLayer } from './layers-in-the-scene';
 import { litRibbon } from './lit-meshes';
@@ -49,6 +58,7 @@ export interface VehiclesView {
   area: () => Area;
   factoryView: () => boolean;
   openTab: () => string | undefined;
+  shown: () => Shown;
   cuts: LineCuts;
   itemName: (item: string) => string;
   vehiclePressed: () => void;
@@ -75,6 +85,11 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
   const pickedId = signal<string | null>(null);
   effect(() => drawing.place(inView(), looks(), middleOf(view.area()), view.factoryView()));
   const pickedPath = computed(() => inView().find((path) => path.id === pickedId()));
+  effect(() => {
+    const path = pickedPath();
+    if (path && !view.shown().line(heightsOf(curveInCentimetres(path.curve))))
+      untracked(() => pickedId.set(null));
+  });
   effect(() => drawing.highlight(pickedPath(), middleOf(view.area())));
   const drawnIds = computed(() => new Set(inView().map((path) => path.id)));
   const placesInTheArea = computed(

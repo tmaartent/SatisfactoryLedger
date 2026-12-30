@@ -15,7 +15,9 @@ import { TrackPosition } from '../../api/models/track-position';
 import { TrainResponse } from '../../api/models/train-response';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { Area } from './area-model';
+import { everything } from '../shown/what-is-shown';
 import { Cuts } from './cuts';
+import { cutDifferently, rangesDrawnBy, twoRangesInMetres } from './height-cut.testing';
 import { layersFromAbove } from './layers-from-above.testing';
 import { noRails } from '../rails/rail-analysis';
 import { railsInTheScene } from './rails-in-the-scene';
@@ -144,6 +146,7 @@ function inScene(
   };
   TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
   const cuts = new Cuts();
+  const shown = signal(everything);
   const openTab = signal<string | undefined>(options.openTab);
   const rails = TestBed.runInInjectionContext(() =>
     railsInTheScene({
@@ -154,11 +157,12 @@ function inScene(
       factoryView: signal(options.factoryView ?? false),
       openTab: () => openTab(),
       cuts,
+      shown,
     }),
   );
   const settled = () => TestBed.inject(ApplicationRef).whenStable();
   const pressed = () => rails.layer.pieces.pressed()?.piece ?? null;
-  return { ...layersFromAbove(rails.layer), rails, pressed, cuts, settled, openTab };
+  return { ...layersFromAbove(rails.layer), rails, pressed, cuts, shown, settled, openTab };
 }
 
 const named = (scene: THREE.Object3D, name: string): THREE.Mesh[] => {
@@ -385,7 +389,9 @@ describe("the rails in a factory's 3D view", () => {
     expect(materials.length).toBeGreaterThan(0);
     for (const material of materials) {
       expect(material.opacity).toBeCloseTo(0.18);
-      expect(material.clippingPlanes).toBe(cuts.lines);
+      expect(material.clippingPlanes).toBe(cuts.around);
+      cutDifferently(cuts, 'lines');
+      expect(rangesDrawnBy(material)).toEqual(twoRangesInMetres);
     }
   });
 
@@ -626,6 +632,18 @@ describe('the rail design risks of an area', () => {
       expect(
         mesh.material instanceof THREE.MeshBasicMaterial && mesh.material.color.getHexString(),
       ).toBe('ffeb3b');
+  });
+
+  it('lets the pressed piece go once it is on no floor shown', async () => {
+    const { pressed, press, shown, settled } = inScene({ factoryView: true });
+    await settled();
+    press(-70);
+    expect(pressed()?.title).toBe('Track');
+
+    shown.set({ ...everything, line: () => false });
+    TestBed.tick();
+
+    expect(pressed()).toBeNull();
   });
 
   it('picks the track below when the lit chosen risk is pressed', async () => {

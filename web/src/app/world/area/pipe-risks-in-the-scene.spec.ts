@@ -10,6 +10,7 @@ import { WorldMapResponse } from '../../api/models/world-map-response';
 import { everything } from '../shown/what-is-shown';
 import { Area } from './area-model';
 import { Cuts } from './cuts';
+import { cutDifferently, rangesDrawnBy, twoRangesInMetres } from './height-cut.testing';
 import { layersFromAbove } from './layers-from-above.testing';
 import { pipeRisksInTheScene } from './pipe-risks-in-the-scene';
 
@@ -178,7 +179,8 @@ describe('the pipe risks in the 3D view of an area', () => {
     const visible = () => meshesLit().map((mesh) => mesh.visible);
     expect(visible()).toEqual([true, true, true, true]);
     const [, , , line] = meshesLit();
-    expect(line.material).toMatchObject({ clippingPlanes: cuts.lit });
+    cutDifferently(cuts, 'lit');
+    expect(rangesDrawnBy([line.material].flat()[0])).toEqual(twoRangesInMetres);
 
     shown.set({ ...everything, building: () => false, at: (height) => height < 500 });
     await settled();

@@ -14,11 +14,16 @@ export interface HeightRange {
   readonly to: number;
 }
 
+export interface Heights {
+  readonly lowest: number;
+  readonly highest: number;
+}
+
 export interface Shown {
   readonly ranges: readonly HeightRange[];
   building(building: Pick<StandingBuilding, 'id' | 'position'>): boolean;
   slab(slab: { slab: number | null; top: number | null }): 'whole' | 'cut' | 'hidden';
-  line(lowest: number): boolean;
+  line(heights: Heights): boolean;
   at(height: number): boolean;
 }
 
@@ -33,11 +38,17 @@ export interface LiftStop {
   readonly label: string;
   readonly metres: number;
   readonly shown: boolean;
+  readonly canHide: boolean;
 }
+
+type StopName = Pick<LiftStop, 'name'>;
 
 export interface Lift {
   readonly stops: Signal<readonly LiftStop[]>;
-  showOnly(stop: Pick<LiftStop, 'name'>): void;
+  showOnly(stop: StopName): void;
+  showBetween(one: StopName, other: StopName): void;
+  add(stop: StopName): void;
+  hide(stop: StopName): void;
   showAll(): void;
 }
 
@@ -59,6 +70,7 @@ export interface WhatIsShownView {
 interface Storey {
   readonly name: string;
   readonly label: string;
+  readonly isRoof: boolean;
   readonly height: number;
   readonly slabs: readonly number[];
   readonly buildings: readonly string[];
@@ -89,9 +101,23 @@ export function whatIsShown(view: WhatIsShownView): WhatIsShown {
     source: storeys,
     computation: () => null,
   });
+  const shownNames = computed(() => chosen() ?? new Set(storeys().map(({ name }) => name)));
+  const show = (storeys: readonly Storey[]) => chosen.set(new Set(storeys.map(({ name }) => name)));
+  const canHide = ({ name, isRoof }: Storey) => {
+    const others = storeys().filter((one) => one.name !== name && shownNames().has(one.name));
+    return shownNames().has(name) && others.some((one) => isRoof || !one.isRoof);
+  };
+  const between = (one: StopName, other: StopName) => {
+    const [from, to] = [one, other]
+      .map(({ name }) => storeys().findIndex((storey) => storey.name === name))
+      .sort((a, b) => a - b);
+    return storeys().slice(from, to + 1);
+  };
   const lit = computed(() => {
-    const names = chosen();
-    return names ? onStoreys(storeys(), names, view.undersideOf) : everything;
+    const names = shownNames();
+    return names.size < storeys().length
+      ? onStoreys(storeys(), names, view.undersideOf)
+      : everything;
   });
   return {
     drawn: computed(() => {
@@ -105,14 +131,26 @@ export function whatIsShown(view: WhatIsShownView): WhatIsShown {
     }),
     cutAt: (metres) => limit.set(metres === heights().high ? null : metres),
     stops: computed(() =>
-      storeys().map(({ name, label, height }) => ({
-        name,
-        label,
-        metres: Math.round(height / 100),
-        shown: chosen()?.has(name) ?? true,
+      storeys().map((storey) => ({
+        name: storey.name,
+        label: storey.label,
+        metres: Math.round(storey.height / 100),
+        shown: shownNames().has(storey.name),
+        canHide: canHide(storey),
       })),
     ),
-    showOnly: ({ name }) => chosen.set(new Set([name])),
+    showOnly: (stop) => show(between(stop, stop)),
+    showBetween: (one, other) => show(between(one, other)),
+    add: (stop) => {
+      const added = withUpTo(storeys(), shownNames(), stop.name);
+      chosen.set(new Set([...shownNames(), ...added]));
+    },
+    hide: (stop) =>
+      show(
+        storeys().filter(
+          (one) => shownNames().has(one.name) && !(one.name === stop.name && canHide(one)),
+        ),
+      ),
     showAll: () => chosen.set(null),
   };
 }
@@ -124,9 +162,23 @@ function storeysOf(factory: FactoryWithFloors | undefined): Storey[] {
       ...floor,
       name: `${floor.number}`,
       label: `Floor ${floor.number}`,
+      isRoof: false,
     })),
-    ...(factory.roof ? [{ ...factory.roof, name: 'Roof', label: 'Roof', buildings: [] }] : []),
+    ...(factory.roof
+      ? [{ ...factory.roof, name: 'Roof', label: 'Roof', isRoof: true, buildings: [] }]
+      : []),
   ];
+}
+
+function withUpTo(storeys: readonly Storey[], shown: ReadonlySet<string>, name: string): string[] {
+  const index = storeys.findIndex((storey) => storey.name === name);
+  if (storeys[index].isRoof) return [name];
+  const floors = storeys.flatMap((one, at) => (shown.has(one.name) && !one.isRoof ? at : []));
+  const below = floors.filter((at) => at < index);
+  const above = floors.filter((at) => at > index);
+  if (floors.length === 0 || (below.length > 0 && above.length > 0)) return [name];
+  const joining = below.length > 0 ? [Math.max(...below), index] : [index, Math.min(...above)];
+  return storeys.slice(joining[0], joining[1] + 1).map((one) => one.name);
 }
 
 function upTo(limit: number, buildings: readonly StandingBuilding[]): Shown {
@@ -137,7 +189,7 @@ function upTo(limit: number, buildings: readonly StandingBuilding[]): Shown {
     ranges: [{ from: -Infinity, to: highestTop === -Infinity ? limit : highestTop }],
     building,
     slab: () => 'cut',
-    line: at,
+    line: ({ lowest }) => at(lowest),
     at,
   };
 }
@@ -152,14 +204,15 @@ function onStoreys(
   const byHeight = (height: number) =>
     storeys.filter((one) => one.height <= height + SameHeight).at(-1) ?? storeys[0];
   const isShown = ({ name }: Storey) => names.has(name);
+  const ranges = rangesOf(storeys, isShown, undersideOf);
   return {
-    ranges: rangesOf(storeys, isShown, undersideOf),
+    ranges,
     building: ({ id, position }) => isShown(ofBuilding.get(id) ?? byHeight(position.z)),
     slab: ({ slab, top }) => {
       if (slab === null || top === null) return 'cut';
       return isShown(ofSlab.get(slab) ?? byHeight(top)) ? 'whole' : 'hidden';
     },
-    line: () => true,
+    line: ({ lowest, highest }) => ranges.some(({ from, to }) => from <= highest && lowest <= to),
     at: (height) => isShown(byHeight(height)),
   };
 }
