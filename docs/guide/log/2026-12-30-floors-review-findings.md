@@ -12,6 +12,10 @@ The code review of spec #551's PR, fixed on `feat/551-review-fixes`.
 
 **On a copy of the owner's world** all 72 factories have the same floors, roof and slabs as before, building for building. The table in `2026-12-30-floors-of-a-factory.md` was made again and stands.
 
+## Time, measured last
+
+`scripts/agent/owner-times.sh` on the copy of the owner's save with their 72 factories, `origin/main` and then the finished branch, with no other check running: the factories answer has a median of **1.52 s and 2.47 s, so 0.94 s extra**, inside the 1 s of ADR-0039. The first request after a start takes 1.8 and 3.6 s. As sent it grew from 0.05 to 0.16 MB. The map and the foundations answer take as long as before. This replaces the unpaired 0.58 and 0.79 s in `2026-12-30-floors-of-a-factory.md`, measured beside other work.
+
 ## One home each
 
 - **Where a floor starts is in the factories answer:** every floor and the roof have an `underside`, and the web app's own calculation is gone (card 1 of `2026-12-30-deepen-what-the-floors-touched.md`). The foundations and the map answer didn't change. `whatIsShown` no longer needs the foundations, so choosing a floor doesn't wait for them; the test of a floor chosen before they came in is gone with that case.
