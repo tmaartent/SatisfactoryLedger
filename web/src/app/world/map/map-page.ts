@@ -263,10 +263,7 @@ export class MapPage {
   private readonly litFactory = computed(() =>
     this.highlight()?.of === 'factory' ? this.highlightedFactory() : undefined,
   );
-  protected readonly shown = whatIsShownFromAbove({
-    factory: this.litFactory,
-    undersideOf: (slab) => this.foundations.undersideOf(slab),
-  });
+  protected readonly shown = whatIsShownFromAbove(this.litFactory);
   private readonly ownSlabs = computed((): OwnSlabs | null => {
     const factory = this.litFactory();
     if (!factory || factory.slabs.length === 0) return null;

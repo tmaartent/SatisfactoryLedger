@@ -348,6 +348,28 @@ public class FloorsTests
     }
 
     [Fact]
+    public void A_floor_and_the_roof_start_at_the_underside_of_their_deck_not_at_that_of_the_layers_below_it()
+    {
+        FoundationPiece[] thickPieceInTheDeck = [.. Deck(top: 1000).Skip(1), Foundation(top: 1000, thickness: 400)];
+
+        FloorsOfAFactory floors = FloorsOf(Factory(Machine("raised", feet: 1000)), Ground, Deck(top: 900), thickPieceInTheDeck, Deck(top: 2000), Deck(top: 2100));
+
+        Assert.Equal([-100, 900], floors.FromTheBottomUp.Select(floor => floor.Underside));
+        Assert.Equal([1, 2], floors.FromTheBottomUp[1].Slabs);
+        Assert.Equal((2000, 1900), (floors.Roof!.Height, floors.Roof.Underside));
+    }
+
+    [Fact]
+    public void A_floor_starts_no_higher_for_a_platform_on_it_or_for_a_second_tower_a_little_higher()
+    {
+        FloorsOfAFactory floors = FloorsOf(
+            Factory(Machine("west", feet: 1000), Machine("east", x: 3 * Side, feet: 1300)),
+            Ground, Deck(top: 1000, along: 2), Deck(top: 1300, along: 2, x: 2 * Side));
+
+        Assert.Equal((1000, 900), (floors.FromTheBottomUp[1].Height, floors.FromTheBottomUp[1].Underside));
+    }
+
+    [Fact]
     public void A_factory_with_fewer_than_two_floors_has_none_and_no_roof()
     {
         FoundationPiece[] roof = Deck(top: 1000);

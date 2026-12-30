@@ -110,12 +110,17 @@ function handMade({ floors, metresApart, foundationsAside = 0 }: HandMadeFactory
     traced.floors.push({
       number: floor,
       height: heightOf(floor),
+      underside: heightOf(floor) - (floor === 1 ? foundations.shapes[0].height : Thickness),
       slabs: [floor === 1 ? groundSlab : deckAt(heightOf(floor), aside)],
       buildings: [...machines, ...logistics].map(({ id }) => onFloor(id, floor)),
     });
   }
   const roof = heightOf(floors + 1);
-  traced.roof = { height: roof, slabs: [deckAt(roof, asideOf(floors))] };
+  traced.roof = {
+    height: roof,
+    underside: roof - Thickness,
+    slabs: [deckAt(roof, asideOf(floors))],
+  };
   traced.slabs = [...traced.floors.slice(1).flatMap(({ slabs }) => slabs), ...traced.roof.slabs];
 
   const throughAllFloors: MapConveyor = {

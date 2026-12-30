@@ -261,7 +261,6 @@ export class AreaPage {
   protected readonly foundations = foundationsOf(() => ({ id: this.id() }));
   protected readonly shown = whatIsShown({
     factory: this.traced,
-    undersideOf: (slab) => this.foundations.undersideOf(slab),
     buildings: computed((): StandingBuilding[] =>
       this.buildings().map((building) => ({
         ...building,

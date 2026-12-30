@@ -20,7 +20,7 @@ public sealed class Slab
 
     internal IReadOnlyList<SlabPart> Parts { get; }
 
-    internal double Underside => Parts.Min(part => part.Underside);
+    internal double Underside => Parts.Max(part => part.Underside);
 
     internal bool IsWiderThanOneFoundation => isWiderThanOneFoundation.Value;
 

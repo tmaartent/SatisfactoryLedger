@@ -65,7 +65,6 @@ export type FactoryWithFloors = Pick<FactoryTrace, 'floors' | 'roof'>;
 export interface WhatIsShownView {
   buildings: () => readonly StandingBuilding[];
   factory: () => FactoryWithFloors | undefined;
-  undersideOf: (slab: number) => number | undefined;
 }
 
 export interface ShownFromAbove {
@@ -89,6 +88,7 @@ interface PlacedStop {
   readonly label: string;
   readonly isRoof: boolean;
   readonly height: number;
+  readonly underside: number;
   readonly slabs: readonly number[];
   readonly buildings: readonly string[];
 }
@@ -138,9 +138,7 @@ export function whatIsShown(view: WhatIsShownView): WhatIsShown {
   };
   const lit = computed(() => {
     const names = shownNames();
-    return names.size < allStops().length
-      ? onStops(allStops(), names, view.undersideOf)
-      : everything;
+    return names.size < allStops().length ? onStops(allStops(), names) : everything;
   });
   return {
     drawn: computed(() => {
@@ -180,14 +178,10 @@ export function whatIsShown(view: WhatIsShownView): WhatIsShown {
   };
 }
 
-export function whatIsShownFromAbove({
-  factory,
-  undersideOf,
-}: {
-  factory: () => FactoryFromAbove | undefined;
-  undersideOf: WhatIsShownView['undersideOf'];
-}): WhatIsShownFromAbove {
-  const choice = whatIsShown({ factory, undersideOf, buildings: () => [] });
+export function whatIsShownFromAbove(
+  factory: () => FactoryFromAbove | undefined,
+): WhatIsShownFromAbove {
+  const choice = whatIsShown({ factory, buildings: () => [] });
   return {
     ...choice,
     fromAbove: computed(() => {
@@ -283,17 +277,13 @@ function upTo(limit: number, buildings: readonly StandingBuilding[]): Shown {
   };
 }
 
-function onStops(
-  stops: readonly PlacedStop[],
-  names: ReadonlySet<string>,
-  undersideOf: WhatIsShownView['undersideOf'],
-): Shown {
+function onStops(stops: readonly PlacedStop[], names: ReadonlySet<string>): Shown {
   const ofBuilding = new Map(stops.flatMap((one) => one.buildings.map((id) => [id, one])));
   const ofSlab = new Map(stops.flatMap((one) => one.slabs.map((slab) => [slab, one])));
   const byHeight = (height: number) =>
     stops.filter((one) => one.height <= height + SameHeightCentimetres).at(-1) ?? stops[0];
   const isShown = ({ name }: PlacedStop) => names.has(name);
-  const ranges = rangesOf(stops, isShown, undersideOf);
+  const ranges = rangesOf(stops, isShown);
   return {
     ranges,
     building: ({ id, position }) => isShown(ofBuilding.get(id) ?? byHeight(position.z)),
@@ -309,11 +299,8 @@ function onStops(
 function rangesOf(
   stops: readonly PlacedStop[],
   isShown: (stop: PlacedStop) => boolean,
-  undersideOf: WhatIsShownView['undersideOf'],
 ): HeightRange[] {
-  const edges = stops.map(({ height, slabs }, index) =>
-    index === 0 ? -Infinity : undersideOfTheFloor(height, slabs, undersideOf),
-  );
+  const edges = stops.map(({ underside }, index) => (index === 0 ? -Infinity : underside));
   const ranges: HeightRange[] = [];
   for (const [index, stop] of stops.entries()) {
     if (!isShown(stop)) continue;
@@ -323,13 +310,4 @@ function rangesOf(
     else ranges.push({ from, to });
   }
   return ranges;
-}
-
-function undersideOfTheFloor(
-  height: number,
-  slabs: readonly number[],
-  undersideOf: WhatIsShownView['undersideOf'],
-): number {
-  const undersides = slabs.flatMap((slab) => undersideOf(slab) ?? []).filter((one) => one < height);
-  return undersides.length > 0 ? Math.max(...undersides) : height;
 }

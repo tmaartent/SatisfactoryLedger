@@ -7,14 +7,12 @@ import { loaded } from '../../shared/loaded';
 import { problemMessage } from '../../shared/problem';
 import { Area } from '../area/area-model';
 import { SolidSlab, solidSlabsIn } from './solid-slabs';
-import { undersidesOfSlabs } from './slab-undersides';
 import { SlabFromAbove, slabsFromAbove } from './slabs-from-above';
 
 export interface Foundations {
   readonly fromAbove: Signal<readonly SlabFromAbove[]>;
   readonly missing: Signal<string | null>;
   solidIn(area: Area): readonly SolidSlab[];
-  undersideOf(slab: number): number | undefined;
 }
 
 const whyMissing: Record<FoundationsStatus, string | null> = {
@@ -31,10 +29,6 @@ export function foundationsOf(snapshot: () => { id: string } | undefined): Found
     params: snapshot,
     loader: ({ params }) => api.invoke(getFoundations, params),
   });
-  const undersides = computed(() => {
-    const held = loaded(answer);
-    return held ? undersidesOfSlabs(held) : new Map<number, number>();
-  });
   return {
     fromAbove: computed(() => {
       const held = loaded(answer);
@@ -44,7 +38,6 @@ export function foundationsOf(snapshot: () => { id: string } | undefined): Found
       const held = loaded(answer);
       return held ? solidSlabsIn(held, area) : [];
     },
-    undersideOf: (slab) => undersides().get(slab),
     missing: computed(() => {
       const error = answer.error();
       if (error) return `The foundations couldn't be loaded: ${problemMessage(error)}`;

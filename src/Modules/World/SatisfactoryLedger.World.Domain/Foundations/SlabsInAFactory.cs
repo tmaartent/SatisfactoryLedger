@@ -62,16 +62,22 @@ internal sealed class SlabsInAFactory
             };
         }
 
-        ILookup<int, int> slabsOf = slabs.ToLookup(slab => floorOf[slab.Number], slab => slab.Number);
+        ILookup<int, SlabInAFactory> slabsOf = slabs.ToLookup(slab => floorOf[slab.Number]);
         ILookup<int, BuildableId> buildingsOf = factory.Machines.Select(machine => (machine.Id, Floor: FloorOf(MostOften.Of(SlabsUnder(machine)), machine.Feet)))
             .Concat(factory.Logistics.Select(piece => (piece.Id, Floor: FloorOf(SlabUnder(piece.X, piece.Y, piece.Feet), piece.Feet))))
             .OrderBy(building => building.Id.Id, StringComparer.Ordinal)
             .ToLookup(building => building.Floor, building => building.Id);
-        List<SlabInAFactory> roof = [.. slabs.Where(slab => floorOf[slab.Number] == heights.Count)];
+        Floor FloorAbove(double height, int below) => new(height, UndersideOf(slabsOf[below], height), NumbersOf(slabsOf[below]), [.. buildingsOf[below]]);
+        Roof RoofAt(double height, int above) => new(height, UndersideOf(slabsOf[above], height), NumbersOf(slabsOf[above]));
         return new FloorsOfAFactory(
-            [.. heights.Select((height, floor) => new Floor(height, [.. slabsOf[floor]], [.. buildingsOf[floor]]))],
-            roof.Count == 0 ? null : new Roof(roof.Min(slab => slab.Top), [.. roof.Select(slab => slab.Number)]));
+            [.. heights.Select(FloorAbove)],
+            slabsOf.Contains(heights.Count) ? RoofAt(slabsOf[heights.Count].Min(slab => slab.Top), heights.Count) : null);
     }
+
+    private static IReadOnlyList<int> NumbersOf(IEnumerable<SlabInAFactory> slabs) => [.. slabs.Select(slab => slab.Number)];
+
+    private static double UndersideOf(IEnumerable<SlabInAFactory> slabs, double height) =>
+        slabs.Select(slab => slab.Slab.Underside).Where(underside => underside < height).DefaultIfEmpty(height).Max();
 
     private HashSet<int> Used(FactoryFootprint footprint)
     {
