@@ -1,0 +1,151 @@
+<!-- PROTOTYPE (#565), throwaway: see power-prototype.ts -->
+<button class="toggle" type="button" [attr.aria-pressed]="layerOn()" aria-label="Power layer" title="Power layer" (click)="layerOn.set(!layerOn())">
+  <mat-icon>bolt</mat-icon>
+</button>
+
+<ng-template #switchRow let-s>
+  <button type="button" class="line" [class.chosen]="s.id === chosenSwitch()" (click)="chooseSwitch(s)">
+    <span class="diamond" [class.off]="!s.on" [style.--group]="groupColours[s.priority]">{{ s.priority || '' }}</span>
+    <span>{{ switchName(s) }}</span>
+    <span class="muted small">{{ does(s) }}</span>
+  </button>
+</ng-template>
+
+@if (variant() === 'A') {
+  <ng-template appSidebarTab="power" label="Power" icon="bolt" [order]="-0.95">
+    <section class="tab">
+      @if (!power()) { <p class="muted">No power data for this snapshot in the prototype.</p> }
+      <ng-template #gridRow let-grid>
+        <li [style.--grid]="colourOf(grid)">
+          <button type="button" class="row" [attr.aria-expanded]="grid.id === chosenGrid()" (click)="chooseGrid(grid)">
+            <span class="swatch" [class.dead]="!grid.makeAll"></span>
+            <span class="name">{{ grid.name }}</span>
+            <span class="figure">{{ watts(grid.now) }}@if (grid.makeAll) { <span class="muted"> of {{ watts(grid.makeNow) }}</span> }</span>
+            @if (grid.makeAll) { <app-balance-bar class="wide" [of]="grid" /> }
+          </button>
+          @if (grid.id === chosenGrid()) {
+            <div class="details">
+              <table>
+                <tr><th></th><th>Now</th><th>Everything running</th><th class="faint">Peak</th></tr>
+                <tr><td>Uses</td><td>{{ watts(grid.now) }}</td><td>{{ watts(grid.all) }}</td><td class="faint">{{ watts(grid.peak) }}</td></tr>
+                @if (grid.makeAll) { <tr><td>Makes</td><td>{{ watts(grid.makeNow) }}</td><td>{{ watts(grid.makeAll) }}</td><td></td></tr> }
+              </table>
+              @if (grid.standby) { <p class="muted small">{{ grid.standby }} on standby or without a recipe, not in everything running.</p> }
+              @if (grid.plants.length) {
+                <h4>Makes it</h4>
+                @for (p of grid.plants; track p.name) {
+                  <div class="line"><span>{{ p.n }} × {{ p.name }}</span><span>{{ watts(p.mnow) }}</span>@if (p.still) { <span class="warn small">{{ p.still }} stand still</span> }</div>
+                }
+                @if (grid.boost) { <div class="line"><span>Augmenter's boost, {{ share(grid.boost, 1) }}</span><span>{{ watts(grid.boostNow) }}</span></div> }
+              }
+              @if (grid.batteries; as b) {
+                <h4>Batteries</h4>
+                <div class="line"><span>{{ b.n }} × Power Storage</span><span>{{ b.store }} of {{ b.cap }} MWh</span>@if (minutesLeft(grid); as left) { <span class="warn small">empty in {{ left }}</span> }</div>
+              }
+              <h4>Uses it</h4>
+              @for (f of grid.factories.slice(0, 8); track f.id) {
+                <button type="button" class="line" [class.chosen]="f.id === chosenFactory()" (click)="chooseFactory(f.id)"><span>{{ f.name }}</span><span>{{ watts(f.now) }}</span></button>
+              }
+              @if (grid.factories.length > 8) {
+                <details><summary>{{ grid.factories.length - 8 }} more factories</summary>
+                  @for (f of grid.factories.slice(8); track f.id) { <button type="button" class="line" [class.chosen]="f.id === chosenFactory()" (click)="chooseFactory(f.id)"><span>{{ f.name }}</span><span>{{ watts(f.now) }}</span></button> }
+                </details>
+              }
+              @if (grid.others.length) {
+                <details><summary>Of no factory</summary>
+                  @for (o of grid.others; track o.name) { <div class="line"><span>{{ o.n }} × {{ o.name }}</span><span>{{ watts(o.now) }}</span></div> }
+                </details>
+              }
+              @if (switchesOf(grid); as switches) {
+                @if (switches.length) {
+                  <details [open]="switches.length < 6"><summary>{{ switches.length }} power switches</summary>
+                    @for (s of switches; track s.id) { <ng-container *ngTemplateOutlet="switchRow; context: { $implicit: s }" /> }
+                  </details>
+                }
+              }
+            </div>
+          }
+        </li>
+      </ng-template>
+      <ul>@for (grid of powered(); track grid.id) { <ng-container *ngTemplateOutlet="gridRow; context: { $implicit: grid }" /> }</ul>
+      @if (dead().length) {
+        <h3>Without power</h3>
+        <ul>@for (grid of dead(); track grid.id) { <ng-container *ngTemplateOutlet="gridRow; context: { $implicit: grid }" /> }</ul>
+      }
+      @if (pods().length) {
+        <details class="pods"><summary>{{ pods().length }} drop pods wired to nothing that makes power</summary>
+          <ul>@for (grid of pods(); track grid.id) { <ng-container *ngTemplateOutlet="gridRow; context: { $implicit: grid }" /> }</ul>
+        </details>
+      }
+    </section>
+  </ng-template>
+}
+
+@if (variant() === 'B') {
+  <ng-template appSidebarTab="power" label="Power" icon="bolt" [order]="-0.95">
+    <section class="tab">
+      @if (main(); as grid) {
+        <div class="sticky">
+          <strong>{{ grid.name }}</strong>
+          @if (sides()[0]; as rest) {
+            <div class="big">{{ watts(rest.now) }} <span class="muted">of {{ watts(rest.makeNow) }}</span></div>
+          }
+          <app-balance-bar [of]="kept()!" />
+          @if (triedOff().size) {
+            <p class="small"><span class="warn">{{ triedOff().size }} tried off: {{ watts(shedNow()) }} without power.</span> <button type="button" class="link" (click)="putBack()">Put back</button></p>
+          } @else { <p class="muted small">Untick a switch to see what the grid keeps. Nothing changes in your world.</p> }
+        </div>
+        <h3>Off by itself when power falls short, in this order</h3>
+        @for (group of groups(); track group.priority) {
+          @if (group.priority === 0) { <h3>Never off by itself</h3> }
+          <details [open]="group.priority > 0">
+            <summary>
+              <label class="tick" (click)="$event.stopPropagation()"><input type="checkbox" [checked]="!allOff(group.switches)" (change)="tryOff(group.switches)" /></label>
+              <span class="diamond" [style.--group]="groupColours[group.priority]">{{ group.priority || '' }}</span>
+              {{ group.priority ? 'Group ' + group.priority : 'No group' }} <span class="muted">· {{ group.switches.length }}</span>
+            </summary>
+            @for (s of group.switches; track s.id) {
+              <div class="tried" [class.chosen]="s.id === chosenSwitch()">
+                <input type="checkbox" [attr.aria-label]="switchName(s)" [checked]="s.on && !triedOff().has(s.id)" [disabled]="!s.on" (change)="tryOff([s])" />
+                <button type="button" class="line" (click)="chooseSwitch(s)"><span>{{ switchName(s) }}</span><span class="muted small">{{ does(s) }}</span></button>
+              </div>
+            }
+          </details>
+        }
+        <h3>Plain power switches</h3>
+        @for (s of plain(); track s.id) { <ng-container *ngTemplateOutlet="switchRow; context: { $implicit: s }" /> }
+        <h3>Other grids</h3>
+        @for (g of powered().slice(1); track g.id) { <div class="line"><span>{{ g.name }}</span><span>{{ watts(g.now) }} of {{ watts(g.makeNow) }}</span></div> }
+        @for (g of dead(); track g.id) { <div class="line"><span>{{ g.name }}</span><span class="warn">without power</span></div> }
+        @if (pods().length) { <div class="line"><span>{{ pods().length }} drop pods</span><span class="warn">without power</span></div> }
+      } @else { <p class="muted">No power data for this snapshot in the prototype.</p> }
+    </section>
+  </ng-template>
+}
+
+@if (variant() === 'C') {
+  <ng-template appSidebarTab="power" label="Power" icon="bolt" [order]="-0.95">
+    <section class="tab">
+      <div class="figures" role="group" aria-label="Figure">
+        @for (f of figures; track f.key) { <button type="button" [attr.aria-pressed]="figure() === f.key" (click)="figure.set(f.key)">{{ f.label }}</button> }
+      </div>
+      @for (g of powered(); track g.id) {
+        <div class="balance"><div class="line"><span>{{ g.name }}</span><span>{{ watts(g[figure()]) }} of {{ watts(figure() === 'now' ? g.makeNow : g.makeAll) }}</span></div><app-balance-bar [of]="g" /></div>
+      }
+      @if (dead().length + pods().length; as n) { <p class="warn small">{{ n }} grids without power</p> }
+      <h3>Factories, the largest user first</h3>
+      @for (b of users(); track b.id) {
+        <button type="button" class="ranked" [class.chosen]="b.id === chosenFactory()" (click)="chooseFactory(b.id)">
+          <span class="fill" [style.width.%]="(100 * b.use[figure()]) / most()"></span>
+          <span>{{ b.name }}</span>
+          @if (switchOf(b); as s) { <span class="diamond" [title]="switchName(s)" [style.--group]="groupColours[s.priority]">{{ s.priority || '' }}</span> }
+          <span class="figure">{{ watts(b.use[figure()]) }}</span>
+        </button>
+      }
+      <h3>Of no factory</h3>
+      @for (o of loose(); track o.name) {
+        <div class="ranked"><span class="fill" [style.width.%]="(100 * o[figure()]) / most()"></span><span>{{ o.n }} × {{ o.name }}</span><span class="figure">{{ watts(o[figure()]) }}</span></div>
+      }
+    </section>
+  </ng-template>
+}

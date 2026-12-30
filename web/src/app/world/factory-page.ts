@@ -24,6 +24,7 @@ import { FactoryDraft } from './factory-draft';
 import { FindingsSummary } from './findings-summary';
 import { GameIcon } from '../shared/game-icon';
 import { loaded } from '../shared/loaded';
+import { FactoryPowerPrototype } from './power/factory-power-prototype';
 
 @Component({
   selector: 'app-factory-page',
@@ -37,6 +38,7 @@ import { loaded } from '../shared/loaded';
     MatTooltipModule,
     FindingsSummary,
     AreaPage,
+    FactoryPowerPrototype,
   ],
   providers: [FactoryDraft],
   templateUrl: './factory-page.html',
@@ -116,6 +118,7 @@ export class FactoryPage {
 
   readonly id = input.required<string>();
   readonly factoryId = input.required<string>();
+  readonly variant = input<string>(); // PROTOTYPE (#565)
 
   protected readonly view = viewChild(AreaPage);
   private readonly viewElement = viewChild(AreaPage, { read: ElementRef });
