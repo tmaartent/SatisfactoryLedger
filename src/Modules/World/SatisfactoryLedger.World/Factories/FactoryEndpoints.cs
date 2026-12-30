@@ -50,7 +50,8 @@ internal static class FactoryEndpoints
         world.MapGet("/snapshots/{id:guid}/factories", TraceAsync)
             .WithName("TraceFactories")
             .WithSummary("Every factory of the snapshot's world, traced in this snapshot, oldest first; each machine says who owns it (BR-W3, BR-W5, BR-W11)")
-            .WithDescription("ownLogistics names every belt, lift, pipe, splitter, merger, container and other piece of logistics that belongs to the factory, with each piece of a pipe network it owns. logistics counts a pipe network as one, with the pipes at its ends, so the two can differ.");
+            .WithDescription("ownLogistics names every belt, lift, pipe, splitter, merger, container and other piece of logistics that belongs to the factory, with each piece of a pipe network it owns. logistics counts a pipe network as one, with the pipes at its ends, so the two can differ. "
+                + "slabs are the slabs that belong to the factory (BR-W15), by their number in the snapshot's foundations answer; there are none in a snapshot without its foundations.");
 
         world.MapPost("/snapshots/{id:guid}/factory-preview", PreviewAsync)
             .WithName("PreviewFactory")
@@ -193,7 +194,8 @@ internal static class FactoryEndpoints
             .ToListAsync(cancellationToken);
         factories.Sort(StoredFactory.OldestFirst);
 
-        return TypedResults.Ok(FactoryTraces.TraceAll(snapshot.Value.Document, factories));
+        return TypedResults.Ok(FactoryTraces.TraceAll(
+            snapshot.Value.Document, factories.Count == 0 ? null : await db.LoadFoundationsAsync(id, cancellationToken), factories));
     }
 
     private static ProblemHttpResult Problem(int status, string code, string title, string detail, params (string Name, object? Value)[] extra)

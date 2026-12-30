@@ -10,4 +10,6 @@ public sealed record Slabs(IReadOnlyList<Slab> ByNumber, IReadOnlyList<int?> OfE
         new RampsInARow(faces).GiveSlabs(level, slabs);
         return new Slabs(level.Slabs, slabs);
     }
+
+    public IReadOnlyList<Guid?> OwnersAmong(IEnumerable<StandingMachine> machines) => new SlabOwners(ByNumber, machines).OfEachSlab();
 }

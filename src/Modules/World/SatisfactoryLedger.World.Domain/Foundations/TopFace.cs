@@ -44,7 +44,7 @@ internal sealed class TopFace
         return new TopFace([At(1, 1), At(-1, 1), At(-1, -1), At(1, -1)], slopes, piece.Z);
     }
 
-    public SlabPart AsPartOfASlab() => new(corners, Middle(), underside);
+    public SlabPart AsPartOfASlab() => new(new GroundCovered([.. corners.Select(corner => (corner.X, corner.Y))]), Middle().Z, underside);
 
     public LevelPlace Place()
     {

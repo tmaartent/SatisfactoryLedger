@@ -2,19 +2,22 @@ using SatisfactoryLedger.World.Analysis;
 using SatisfactoryLedger.World.Contracts.Analysis;
 using SatisfactoryLedger.World.Domain;
 using SatisfactoryLedger.World.Domain.Tracing;
+using SatisfactoryLedger.World.Foundations;
 using SatisfactoryLedger.World.Snapshots;
 
 namespace SatisfactoryLedger.World.Factories;
 
 internal static class FactoryTraces
 {
-    public static IReadOnlyList<FactoryTrace> TraceAll(SnapshotDocument snapshot, IEnumerable<StoredFactory> factories)
+    public static IReadOnlyList<FactoryTrace> TraceAll(SnapshotDocument snapshot, FoundationsDocument? foundations, IEnumerable<StoredFactory> factories)
     {
         Dictionary<string, BuildableDocument> buildables = snapshot.Buildables.ToDictionary(buildable => buildable.Id, StringComparer.Ordinal);
 
         ILookup<string, string> piecesOfHub = snapshot.HubOfPipePieces().ToLookup(entry => entry.Value, entry => entry.Key, StringComparer.Ordinal);
 
         SnapshotFactories inSnapshot = SnapshotFactories.Of(snapshot, factories);
+
+        ILookup<Guid, int> slabsOf = SlabsOfFactories.In(snapshot, foundations, inSnapshot.Owners);
 
         return
         [
@@ -24,7 +27,7 @@ internal static class FactoryTraces
                 List<BuildableReference> missing = [.. traced.Missing.Select(machine => new BuildableReference(machine.Id, machine.ClassName))];
                 if (!traced.IsTraceable)
                 {
-                    return new FactoryTrace(factory.Id, factory.Name, false, [], 0, [], [], [], missing);
+                    return new FactoryTrace(factory.Id, factory.Name, false, [], 0, [], [], [], [], missing);
                 }
 
                 FactoryMembers members = traced.Members;
@@ -40,6 +43,7 @@ internal static class FactoryTraces
                     ],
                     members.Logistics.Count,
                     Drawn(members.Logistics, buildables, piecesOfHub),
+                    [.. slabsOf[factory.Id]],
                     Summaries(members.Outputs, buildables),
                     Summaries(members.Inputs, buildables),
                     missing);

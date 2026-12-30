@@ -6,7 +6,8 @@ import { layersFromAbove } from '../area/layers-from-above.testing';
 import { foundationsInTheScene } from './foundations-in-the-scene';
 import { SolidSlab } from './solid-slabs';
 
-const floorAt = (height: number): SolidSlab => ({
+const floorAt = (height: number, slab: number | null = null): SolidSlab => ({
+  slab,
   triangles: new Float32Array([-5, height, -5, -5, height, 5, 5, height, -5]),
   edge: new Float32Array([-5, height, -5, -5, height, 5]),
   grid: new Float32Array([-5, height, -5, 5, height, -5]),
@@ -17,8 +18,9 @@ function shown(...slabs: SolidSlab[]) {
   const clips = [new THREE.Plane(new THREE.Vector3(0, -1, 0), Infinity)];
   const solidIn = vi.fn(() => held());
   const area = { x0: 0, y0: 0, x1: 1, y1: 1 };
+  const colours = signal<ReadonlyMap<number, string>>(new Map());
   const { layer } = TestBed.runInInjectionContext(() =>
-    foundationsInTheScene({ foundations: { solidIn }, area: () => area, clips }),
+    foundationsInTheScene({ foundations: { solidIn }, colours, area: () => area, clips }),
   );
   layersFromAbove(layer);
   TestBed.tick();
@@ -30,7 +32,15 @@ function shown(...slabs: SolidSlab[]) {
     });
     return drawn;
   };
-  return { held, layer, clips, solidIn, area, drawn: collect };
+  return { held, colours, layer, clips, solidIn, area, drawn: collect };
+}
+
+function edgeColours(drawn: readonly (THREE.Mesh | THREE.LineSegments)[]): string[] {
+  const colours = drawn.find(({ name }) => name === 'edge')!.geometry.getAttribute('color');
+  return Array.from(
+    { length: colours.count },
+    (_, corner) => `#${new THREE.Color().fromBufferAttribute(colours, corner).getHexString()}`,
+  );
 }
 
 const materialOf = (object: THREE.Mesh | THREE.LineSegments): THREE.Material =>
@@ -55,6 +65,30 @@ describe('The foundations in the 3D view', () => {
       materialOf(lines.find((line) => line.name === name)!),
     );
     expect(grid.opacity).toBeLessThan(edge.opacity / 2);
+  });
+
+  it('have the edge of a slab in the colour of its factory, without being drawn anew (BR-W15)', () => {
+    const { drawn, colours, solidIn } = shown(floorAt(0, 7), floorAt(5, 3), floorAt(9));
+    const [plain] = edgeColours(drawn());
+    expect(edgeColours(drawn())).toEqual(Array(6).fill(plain));
+
+    colours.set(new Map([[3, '#ff4081']]));
+    TestBed.tick();
+
+    const pink = '#ff4081';
+    expect(edgeColours(drawn())).toEqual([plain, plain, pink, pink, plain, plain]);
+    expect(solidIn).toHaveBeenCalledOnce();
+  });
+
+  it('keep the colours of their edges when the slabs change', () => {
+    const { drawn, colours, held } = shown(floorAt(0, 7));
+    colours.set(new Map([[3, '#ff4081']]));
+    TestBed.tick();
+
+    held.set([floorAt(5, 3)]);
+    TestBed.tick();
+
+    expect(edgeColours(drawn())).toEqual(['#ff4081', '#ff4081']);
   });
 
   it('are all cut by the height slider and the sides of the area, and then show their inside', () => {

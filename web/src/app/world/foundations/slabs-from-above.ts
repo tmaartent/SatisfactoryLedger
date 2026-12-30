@@ -8,6 +8,7 @@ import { eachTurnedShape, Turned } from './turned-shapes';
 export type Outline = readonly Position[];
 
 export interface SlabFromAbove {
+  readonly slab: number | null;
   outlines(): readonly Outline[];
   edge(): readonly Line[];
 }
@@ -24,6 +25,7 @@ interface PlacedShape {
 }
 
 interface Together {
+  readonly slab: number | null;
   readonly pieces: PlacedShape[];
   top: number;
 }
@@ -32,12 +34,12 @@ const CentimetresOfHeightTogetherWithoutASlab = 100;
 
 export function slabsFromAbove(answer: FoundationsResponse): SlabFromAbove[] {
   const turned = eachTurnedShape(answer, turnedFromAbove);
-  const slabs = answer.slabTops.map((top): Together => ({ pieces: [], top }));
+  const slabs = answer.slabTops.map((top, slab): Together => ({ slab, pieces: [], top }));
   const withoutASlab = new Map<number, Together>();
   const togetherAt = (top: number) => {
     const height = Math.round(top / CentimetresOfHeightTogetherWithoutASlab);
     let there = withoutASlab.get(height);
-    if (!there) withoutASlab.set(height, (there = { pieces: [], top }));
+    if (!there) withoutASlab.set(height, (there = { slab: null, pieces: [], top }));
     there.top = Math.min(there.top, top);
     return there;
   };
@@ -48,7 +50,8 @@ export function slabsFromAbove(answer: FoundationsResponse): SlabFromAbove[] {
   }
   return [...slabs, ...withoutASlab.values()]
     .sort((one, other) => one.top - other.top)
-    .map(({ pieces }) => ({
+    .map(({ slab, pieces }) => ({
+      slab,
       outlines: () => pieces.map(outlineOf),
       edge: () => meeting(pieces.map(outlineOf).flatMap(sidesOf)).around,
     }));

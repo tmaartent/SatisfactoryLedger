@@ -33,9 +33,11 @@ internal sealed record FoundationsDocument(bool UnknownToTheCatalog, IReadOnlyLi
 
     public (IEnumerable<(FoundationClassDocument OfClass, IEnumerable<(FoundationPieceDocument Piece, int? Slab)> Pieces)> Classes, IReadOnlyList<double> SlabTops) WithSlabs()
     {
-        var slabs = Slabs.Of([.. Classes.SelectMany(ofClass => ofClass.ToDomain())]);
+        Slabs slabs = ToSlabs();
         return (EachPieceWithIts(slabs.OfEachPiece), [.. slabs.ByNumber.Select(slab => slab.Top)]);
     }
+
+    public Slabs ToSlabs() => Slabs.Of([.. Classes.SelectMany(ofClass => ofClass.ToDomain())]);
 
     private IEnumerable<(FoundationClassDocument OfClass, IEnumerable<(FoundationPieceDocument Piece, int? Slab)> Pieces)> EachPieceWithIts(IReadOnlyList<int?> slabs)
     {
