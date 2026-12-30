@@ -178,6 +178,20 @@ public class OwnersOfSlabsTests
         Assert.Equal([Iron, Copper, Iron], OwnersOf(pieces, Machine(Iron, x: 2000), Machine(Copper)));
     }
 
+    [Fact]
+    public void A_deck_shifted_by_half_a_foundation_counts_once_for_each_foundation_it_lies_on()
+    {
+        FoundationPiece[] below = [.. from column in Enumerable.Range(0, 8) from row in Enumerable.Range(0, 3) select Foundation(x: column * 800, y: row * 800, top: 1000)];
+        FoundationPiece[] shiftedOverNine =
+            [.. from column in Enumerable.Range(0, 2) from row in Enumerable.Range(0, 2) select Foundation(x: 400 + (column * 800), y: 400 + (row * 800), top: 1400)];
+        FoundationPiece[] alignedOverTwelve =
+            [.. from column in Enumerable.Range(4, 4) from row in Enumerable.Range(0, 3) select Foundation(x: column * 800, y: row * 800, top: 1400)];
+
+        Assert.Equal(
+            [Copper, Iron, Copper],
+            OwnersOf([.. below, .. shiftedOverNine, .. alignedOverTwelve], Machine(Iron, x: 800, y: 800), Machine(Copper, x: 4800, y: 800)));
+    }
+
     [Theory]
     [InlineData(100, 400)]
     [InlineData(400, 100)]

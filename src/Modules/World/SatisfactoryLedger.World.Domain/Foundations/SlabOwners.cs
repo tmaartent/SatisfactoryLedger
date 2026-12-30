@@ -58,8 +58,10 @@ internal sealed class SlabOwners
     private Guid? OwnerOfWhatLiesOn(int slab, Guid?[] owners) => slabs[slab].Parts
         .SelectMany(part => parts
             .InTheBoxAround(part.Ground, upper => Math.Abs(upper.Underside - part.Top) <= Tolerance.Centimetres)
-            .Where(upper => upper.Slab > slab && owners[upper.Slab] is not null && part.Ground.SharesMoreThan(Tolerance.ShortestSharedEdge, upper.Part.Ground)))
-        .CountBy(upper => upper.Slab)
+            .Where(upper => upper.Slab > slab && owners[upper.Slab] is not null && part.Ground.SharesMoreThan(Tolerance.ShortestSharedEdge, upper.Part.Ground))
+            .Select(upper => upper.Slab)
+            .Distinct())
+        .CountBy(upper => upper)
         .OrderByDescending(upper => upper.Value)
         .ThenBy(upper => upper.Key)
         .Select(upper => owners[upper.Key])
