@@ -2,7 +2,7 @@ import { FoundationsResponse } from '../../api/models/foundations-response';
 import { Position } from '../../shared/display';
 import { Area, inArea, middleOf, toScene } from '../area/area-model';
 import { Block, Corner, foundationShapes } from './foundation-shapes';
-import { LongestSideThatMeetsWhole, meeting } from './meeting';
+import { meeting, partsThatMeet } from './meeting';
 import { eachTurnedShape, Turned } from './turned-shapes';
 
 export interface SolidSlab {
@@ -88,7 +88,7 @@ function solidShape({ box, at }: Turned): SolidShape {
         surface.push([topOf(across[1]), topOf(across[0]), topOf(to), topOf(from)]);
       continue;
     }
-    for (const [start, end] of noLongerThanHalfAFoundation(from, to, box)) {
+    for (const [start, end] of partsOfASide(from, to, box)) {
       walls.push([bottomOf(start), bottomOf(end), topOf(end), topOf(start)]);
       const [top, bottom] = [topOf, bottomOf].map((spot) => [spot(start), spot(end)]);
       lines.push(top);
@@ -123,19 +123,14 @@ const samePlace = (one: Corner, other: Corner) =>
 const sameSpot = (one: Spot, other: Spot) =>
   one.every((value, index) => Math.abs(value - other[index]) < Same);
 
-function noLongerThanHalfAFoundation(from: Corner, to: Corner, box: Turned['box']): Side[] {
+function partsOfASide(from: Corner, to: Corner, box: Turned['box']): readonly Side[] {
   const long = Math.hypot(((to.a - from.a) * box.sizeX) / 2, ((to.b - from.b) * box.sizeY) / 2);
-  if (long <= LongestSideThatMeetsWhole) return [[from, to]];
-  const halfway = {
+  return partsThatMeet(from, to, long, () => ({
     a: (from.a + to.a) / 2,
     b: (from.b + to.b) / 2,
     top: (from.top + to.top) / 2,
     bottom: (from.bottom + to.bottom) / 2,
-  };
-  return [
-    [from, halfway],
-    [halfway, to],
-  ];
+  }));
 }
 
 const outwardsInTheMirroredScene = (face: Face): Position[] =>

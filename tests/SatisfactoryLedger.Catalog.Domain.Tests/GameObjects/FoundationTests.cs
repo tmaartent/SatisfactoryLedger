@@ -31,6 +31,23 @@ public class FoundationTests
     }
 
     [Theory]
+    [InlineData(FoundationShape.Ramp, FoundationSlope.DownTowardsX)]
+    [InlineData(FoundationShape.DoubleRamp, FoundationSlope.DownTowardsX)]
+    [InlineData(FoundationShape.Stairs, FoundationSlope.DownTowardsX)]
+    [InlineData(FoundationShape.UpCornerRamp, FoundationSlope.DownToTwoSides)]
+    [InlineData(FoundationShape.DownCornerRamp, FoundationSlope.DownToOneCorner)]
+    [InlineData(FoundationShape.InvertedRamp, FoundationSlope.DownTowardsX)]
+    [InlineData(FoundationShape.InvertedUpCornerRamp, FoundationSlope.DownToOneCorner)]
+    [InlineData(FoundationShape.InvertedDownCornerRamp, FoundationSlope.DownToTwoSides)]
+    [InlineData(FoundationShape.Flat, FoundationSlope.None)]
+    [InlineData(FoundationShape.OuterCornerExtension, FoundationSlope.None)]
+    [InlineData(FoundationShape.QuarterPipe, FoundationSlope.None)]
+    public void A_ramp_upright_or_inverted_slopes_down_the_way_its_shape_faces(FoundationShape shape, FoundationSlope slope)
+    {
+        Assert.Equal(slope, Of(shape).Slope);
+    }
+
+    [Theory]
     [InlineData(FoundationShape.Ramp, 400)]
     [InlineData(FoundationShape.InvertedRamp, 400)]
     [InlineData(FoundationShape.UpCornerRamp, 400)]

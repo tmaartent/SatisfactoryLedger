@@ -60,14 +60,12 @@ public class SnapshotFoundationsTests
 
     [Trait("Rule", "BR-W15")]
     [Theory]
-    [InlineData(CatalogFoundationShape.Ramp, 800, 0)]
-    [InlineData(CatalogFoundationShape.DoubleRamp, 800, 0)]
-    [InlineData(CatalogFoundationShape.Stairs, 800, 0)]
-    [InlineData(CatalogFoundationShape.UpCornerRamp, 0, -800)]
-    [InlineData(CatalogFoundationShape.DownCornerRamp, -800, -800)]
-    public void A_ramp_has_the_slab_at_the_foot_of_its_shape(CatalogFoundationShape shape, double footX, double footY)
+    [InlineData(CatalogFoundationSlope.DownTowardsX, 800, 0)]
+    [InlineData(CatalogFoundationSlope.DownToTwoSides, 0, -800)]
+    [InlineData(CatalogFoundationSlope.DownToOneCorner, -800, -800)]
+    public void A_ramp_has_the_slab_at_the_foot_of_its_slope(CatalogFoundationSlope slope, double footX, double footY)
     {
-        CatalogFoundation ramp = Known("Build_Ramp_C", shape);
+        CatalogFoundation ramp = Ramp with { Slope = slope };
         SavedLightweightPiece slab = Piece(Foundation.Id) with { Position = new SavedPosition(footX, footY, -400) };
 
         Assert.Equal([0, 0], AnswerFor([Piece(ramp.Id), slab], ramp, Foundation).Pieces.Select(piece => piece.Slab));
@@ -77,7 +75,8 @@ public class SnapshotFoundationsTests
     [Fact]
     public void A_quarter_pipe_is_answered_without_a_slab()
     {
-        var pipe = new CatalogFoundation("Build_QuarterPipe_C", CatalogFoundationShape.QuarterPipe, CatalogFoundationTop.Neither, 800, 800, 400, Rise: 400);
+        var pipe = new CatalogFoundation(
+            "Build_QuarterPipe_C", CatalogFoundationShape.QuarterPipe, CatalogFoundationTop.Neither, CatalogFoundationSlope.None, 800, 800, 400, Rise: 400);
 
         Assert.Null(Assert.Single(AnswerFor([Piece(pipe.Id)], pipe).Pieces).Slab);
     }
@@ -104,8 +103,8 @@ public class SnapshotFoundationsTests
 
     private static CatalogFoundation Known(string id, CatalogFoundationShape shape) =>
         shape == CatalogFoundationShape.Flat
-            ? new(id, shape, CatalogFoundationTop.Flat, 800, 800, 400, Rise: 0)
-            : new(id, shape, CatalogFoundationTop.Sloped, 800, 800, 400, Rise: 400);
+            ? new(id, shape, CatalogFoundationTop.Flat, CatalogFoundationSlope.None, 800, 800, 400, Rise: 0)
+            : new(id, shape, CatalogFoundationTop.Sloped, CatalogFoundationSlope.DownTowardsX, 800, 800, 400, Rise: 400);
 
     private static SavedLightweightPiece Piece(string className, SavedRotation? rotation = null) =>
         new(className, new SavedPosition(0, 0, 0), rotation ?? Level);

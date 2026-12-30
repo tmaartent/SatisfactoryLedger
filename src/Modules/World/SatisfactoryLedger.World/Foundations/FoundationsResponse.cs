@@ -21,21 +21,19 @@ internal sealed record FoundationsResponse(
 
     private static FoundationsResponse Holding(FoundationsDocument foundations)
     {
-        IReadOnlyList<int?> slabs = foundations.SlabOfEachPiece();
         var shapes = new NumberedOnce<FoundationShapeResponse>();
         var rotations = new NumberedOnce<FoundationRotationResponse>();
         List<FoundationPieceResponse> pieces = [];
-        foreach (FoundationClassDocument ofClass in foundations.Classes)
+        foreach ((FoundationClassDocument ofClass, IEnumerable<(FoundationPieceDocument Piece, int? Slab)> withSlabs) in foundations.WithSlabs())
         {
             int shape = shapes.NumberOf(new FoundationShapeResponse(ofClass.Shape, ofClass.SizeX, ofClass.SizeY, ofClass.Height, ofClass.Rise));
-            int before = pieces.Count;
-            pieces.AddRange(ofClass.Pieces.Select((piece, inClass) => new FoundationPieceResponse(
+            pieces.AddRange(withSlabs.Select(placed => new FoundationPieceResponse(
                 shape,
-                Rounded(piece.X, DecimalsOfACentimetre),
-                Rounded(piece.Y, DecimalsOfACentimetre),
-                Rounded(piece.Z, DecimalsOfACentimetre),
-                rotations.NumberOf(RotationOf(piece)),
-                slabs[before + inClass])));
+                Rounded(placed.Piece.X, DecimalsOfACentimetre),
+                Rounded(placed.Piece.Y, DecimalsOfACentimetre),
+                Rounded(placed.Piece.Z, DecimalsOfACentimetre),
+                rotations.NumberOf(RotationOf(placed.Piece)),
+                placed.Slab)));
         }
 
         return new FoundationsResponse(FoundationsStatus.Held, shapes.Values, rotations.Values, pieces);

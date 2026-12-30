@@ -3,7 +3,7 @@ import { FoundationsResponse } from '../../api/models/foundations-response';
 import { Position } from '../../shared/display';
 import { fromAbove } from '../area/area-model';
 import { foundationShapes } from './foundation-shapes';
-import { LongestSideThatMeetsWhole, meeting } from './meeting';
+import { meeting, partsThatMeet } from './meeting';
 import { eachTurnedShape, Turned } from './turned-shapes';
 
 export interface PlaceFromAbove {
@@ -85,19 +85,18 @@ const runsTheOtherWay = (ring: Position[]) =>
     return sum + x * next.y - next.x * y;
   }, 0) < 0;
 
-function halved(from: PlaceFromAbove, to: PlaceFromAbove): Side[] {
-  if (Math.hypot(to.x - from.x, to.y - from.y) <= LongestSideThatMeetsWhole) return [[from, to]];
-  const halfway = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
-  return [
-    [from, halfway],
-    [halfway, to],
-  ];
-}
+const partsOfASide = (from: PlaceFromAbove, to: PlaceFromAbove): readonly Side[] =>
+  partsThatMeet(from, to, Math.hypot(to.x - from.x, to.y - from.y), () => ({
+    x: (from.x + to.x) / 2,
+    y: (from.y + to.y) / 2,
+  }));
 
 function edgeAround(pieces: readonly PieceFromAbove[]): readonly Side[] {
   const sides = pieces.flatMap(({ x, y, outline }) => {
     const corners = outline.map((corner) => ({ x: x + corner.x, y: y + corner.y }));
-    return corners.flatMap((from, index) => halved(from, corners[(index + 1) % corners.length]));
+    return corners.flatMap((from, index) =>
+      partsOfASide(from, corners[(index + 1) % corners.length]),
+    );
   });
   return meeting(sides).alone;
 }

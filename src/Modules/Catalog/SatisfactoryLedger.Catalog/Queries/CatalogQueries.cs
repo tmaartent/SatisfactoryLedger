@@ -167,6 +167,7 @@ internal sealed class CatalogQueries(CatalogDbContext db) : ICatalogQueries
                         foundation.Id.Id,
                         Enum.Parse<CatalogFoundationShape>(foundation.Shape.ToString()),
                         Enum.Parse<CatalogFoundationTop>(foundation.Top.ToString()),
+                        Enum.Parse<CatalogFoundationSlope>(foundation.Slope.ToString()),
                         foundation.SizeX,
                         foundation.SizeY,
                         foundation.Height,

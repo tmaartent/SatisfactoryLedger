@@ -122,7 +122,17 @@ public sealed class CatalogQueriesTests(LedgerApiFactory api) : IAsyncLifetime
 
         Assert.True(foundations.KnowsAny);
         Assert.Equal(
-            [new Contracts.CatalogFoundation("Build_RampDouble_C", Contracts.CatalogFoundationShape.DoubleRamp, Contracts.CatalogFoundationTop.Sloped, 800, 800, 400, 400)],
+            [
+                new Contracts.CatalogFoundation(
+                    "Build_RampDouble_C",
+                    Contracts.CatalogFoundationShape.DoubleRamp,
+                    Contracts.CatalogFoundationTop.Sloped,
+                    Contracts.CatalogFoundationSlope.DownTowardsX,
+                    800,
+                    800,
+                    400,
+                    400),
+            ],
             foundations.Found);
     }
 
