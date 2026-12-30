@@ -157,22 +157,22 @@ public class FactoryTracesTests
 
     [Trait("Rule", "BR-W16")]
     [Fact]
-    public void A_line_shared_with_another_factory_starts_a_floor_as_the_factorys_own_lines_do()
+    public void Only_the_factorys_own_lines_start_a_floor_and_a_line_shared_with_another_factory_leaves_the_deck_empty()
     {
         StoredFactory ingots = new() { Id = Guid.Parse("019ac000-0000-7000-8000-000000000001"), World = "Development", Name = "Ingots", Machines = [Machine(SmelterA), Machine(SmelterB)] };
         PositionDocument smelter = Document.Buildables.Single(buildable => buildable.Id == SmelterA).Position!;
         IReadOnlyList<string> own = Trace(Document, ingots).OwnLogistics;
         static PositionDocument Raised(PositionDocument position) => position with { Z = position.Z + 1000 };
-        SnapshotDocument sharedLinesHigherUp = Document with
+        SnapshotDocument WithLinesHigherUp(Func<string, bool> raised) => Document with
         {
-            Buildables = [.. Document.Buildables.Select(buildable => buildable.Curve is null || own.Contains(buildable.Id) ? buildable : buildable with
+            Buildables = [.. Document.Buildables.Select(buildable => buildable.Curve is null || !raised(buildable.Id) ? buildable : buildable with
             {
                 Curve = [.. buildable.Curve.Select(point => point with { Location = Raised(point.Location) })],
             })],
         };
         FoundationsDocument decks = DecksAround(smelter, smelter.Z, smelter.Z + 1000);
 
-        Assert.Empty(FactoryTraces.TraceAll(Document, decks, [ingots]).Single().Floors);
-        Assert.Equal([0, 1000], FactoryTraces.TraceAll(sharedLinesHigherUp, decks, [ingots]).Single().Floors.Select(floor => Math.Round(floor.Height - smelter.Z)));
+        Assert.Empty(FactoryTraces.TraceAll(WithLinesHigherUp(line => !own.Contains(line)), decks, [ingots]).Single().Floors);
+        Assert.Equal([0, 1000], FactoryTraces.TraceAll(WithLinesHigherUp(own.Contains), decks, [ingots]).Single().Floors.Select(floor => Math.Round(floor.Height - smelter.Z)));
     }
 }

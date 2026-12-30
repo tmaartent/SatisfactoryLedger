@@ -33,8 +33,7 @@ internal static class FactoryTraces
 
                 FactoryMembers members = traced.Members;
                 List<string> ownLogistics = Drawn(members.Logistics, buildables, piecesOfHub);
-                FloorsOfAFactory floors = onSlabs.FloorsOf(
-                    members.Machines, ownLogistics, Drawn(traced.Connected.Where(id => buildables[id.Id].Kind is not null), buildables, piecesOfHub));
+                FloorsOfAFactory floors = onSlabs.FloorsOf(members.Machines, ownLogistics);
                 return new FactoryTrace(
                     factory.Id,
                     factory.Name,
@@ -85,7 +84,7 @@ internal static class FactoryTraces
     }
 
     private static List<string> Drawn(
-        IEnumerable<BuildableId> logistics, Dictionary<string, BuildableDocument> buildables, ILookup<string, string> piecesOfHub) =>
+        IReadOnlySet<BuildableId> logistics, Dictionary<string, BuildableDocument> buildables, ILookup<string, string> piecesOfHub) =>
     [
         .. logistics
             .SelectMany(piece => buildables[piece.Id].Kind == LogisticsKind.PipeNetwork ? piecesOfHub[piece.Id] : [piece.Id])

@@ -47,7 +47,7 @@ public class FloorsTests
     [InlineData(995)]
     public void A_floor_starts_at_a_slab_with_a_line_of_the_factory_on_it_up_to_3_metres_over_it(double height)
     {
-        FactoryInPlace factory = Factory() with { AlongItsConnections = [(100, 100, height)] };
+        FactoryInPlace factory = Factory() with { AlongItsLines = [(100, 100, height)] };
 
         Assert.Equal([0, 1000], HeightsOf(factory, Ground, Deck(top: 1000)));
     }
@@ -58,7 +58,7 @@ public class FloorsTests
     [InlineData(2900, 1050)]
     public void A_line_higher_up_under_the_slab_or_beside_it_starts_no_floor(double x, double height)
     {
-        FactoryInPlace factory = Factory(Machine("raised", feet: 2000)) with { AlongItsConnections = [(x, 100, height)] };
+        FactoryInPlace factory = Factory(Machine("raised", feet: 2000)) with { AlongItsLines = [(x, 100, height)] };
 
         Assert.Equal([0, 2000], HeightsOf(factory, Ground, Deck(top: 1000), Deck(top: 2000)));
     }
@@ -66,7 +66,7 @@ public class FloorsTests
     [Fact]
     public void A_line_is_on_the_highest_slab_under_it()
     {
-        FactoryInPlace factory = Factory() with { AlongItsConnections = [(100, 100, 1250)] };
+        FactoryInPlace factory = Factory() with { AlongItsLines = [(100, 100, 1250)] };
 
         Assert.Equal([0, 1200], HeightsOf(factory, Ground, Deck(top: 1000), Deck(top: 1200)));
     }
@@ -117,6 +117,72 @@ public class FloorsTests
         Assert.Equal([0, 2000], floors.FromTheBottomUp.Select(floor => floor.Height));
         Assert.Equal([0, 1], floors.FromTheBottomUp[0].Slabs);
         Assert.Contains("on the platform", BuildingsOf(floors.FromTheBottomUp[0]));
+    }
+
+    private static readonly StandingMachine[] InTwoTowers =
+        [.. AtTheCorners, Machine("on the platform", feet: 1500), Machine("on the east floor", x: 7 * Side, feet: 1000), Machine("west top", feet: 2500), Machine("east top", x: 7 * Side, feet: 2500)];
+
+    private static readonly FoundationPiece[][] TwoTowers =
+        [Deck(top: 0, along: 10), Deck(top: 1500, along: 2, deep: 2), Deck(top: 1000, x: 6 * Side), Deck(top: 2500), Deck(top: 2500, x: 6 * Side)];
+
+    [Fact]
+    public void A_subfloor_goes_with_the_floor_under_it_in_its_own_tower_and_its_buildings_and_lines_follow_it()
+    {
+        var factory = new FactoryInPlace(InTwoTowers, [new StandingLogistics(BuildableId.Of("splitter on the platform"), 900, 900, 1600)], []);
+
+        FloorsOfAFactory floors = FloorsOf(factory, TwoTowers);
+
+        Assert.Equal([0, 1000, 2500], floors.FromTheBottomUp.Select(floor => floor.Height));
+        Assert.Equal([[0, 2], [1], [3, 4]], floors.FromTheBottomUp.Select(floor => floor.Slabs));
+        Assert.Contains("on the platform", BuildingsOf(floors.FromTheBottomUp[0]));
+        Assert.Contains("splitter on the platform", BuildingsOf(floors.FromTheBottomUp[0]));
+        Assert.Equal(["on the east floor"], BuildingsOf(floors.FromTheBottomUp[1]));
+    }
+
+    [Fact]
+    public void A_subfloor_on_a_subfloor_goes_with_the_floor_under_both()
+    {
+        var factory = new FactoryInPlace([.. InTwoTowers, Machine("higher platform", feet: 2000)], [], []);
+
+        FloorsOfAFactory floors = FloorsOf(factory, [.. TwoTowers, Deck(top: 2000, along: 2, deep: 2)]);
+
+        Assert.Equal([[0, 2, 3], [1], [4, 5]], floors.FromTheBottomUp.Select(floor => floor.Slabs));
+        Assert.Contains("higher platform", BuildingsOf(floors.FromTheBottomUp[0]));
+    }
+
+    [Fact]
+    public void A_subfloor_over_a_floor_of_its_own_tower_goes_with_that_floor_and_not_with_a_lower_one()
+    {
+        FloorsOfAFactory floors = FloorsOf(new FactoryInPlace([.. InTwoTowers, Machine("on the west floor", x: 3 * Side, feet: 1000)], [], []), [.. TwoTowers, Deck(top: 1000)]);
+
+        Assert.Equal([[0], [1, 2, 3], [4, 5]], floors.FromTheBottomUp.Select(floor => floor.Slabs));
+        Assert.Contains("on the platform", BuildingsOf(floors.FromTheBottomUp[1]));
+    }
+
+    [Fact]
+    public void A_column_of_single_foundations_beside_a_tower_goes_by_its_height_floor_for_floor()
+    {
+        FloorsOfAFactory floors = FloorsOf(
+            new FactoryInPlace(InTwoTowers, [], []), [.. TwoTowers, Deck(top: 600, along: 1, deep: 1, x: 3 * Side), Deck(top: 1300, along: 1, deep: 1, x: 3 * Side)]);
+
+        Assert.Equal([[0, 1, 4], [2, 3], [5, 6]], floors.FromTheBottomUp.Select(floor => floor.Slabs));
+    }
+
+    [Fact]
+    public void An_empty_slab_below_the_height_of_a_floor_is_no_part_of_it_to_stand_over()
+    {
+        FloorsOfAFactory floors = FloorsOf(new FactoryInPlace(InTwoTowers, [], []), [.. TwoTowers, Deck(top: 700)]);
+
+        Assert.Equal([[0, 3], [1, 2], [4, 5]], floors.FromTheBottomUp.Select(floor => floor.Slabs));
+    }
+
+    [Fact]
+    public void A_subfloor_over_no_floor_goes_by_its_height()
+    {
+        FloorsOfAFactory floors = FloorsOf(
+            new FactoryInPlace([.. InTwoTowers, Machine("on the east ground", x: 7 * Side)], [], []), [Deck(top: 0, x: 6 * Side), .. TwoTowers[1..]]);
+
+        Assert.Equal([[0], [1, 2], [3, 4]], floors.FromTheBottomUp.Select(floor => floor.Slabs));
     }
 
     [Fact]
@@ -288,7 +354,7 @@ public class FloorsTests
         FactoryInPlace factory = Factory(Machine("low", feet: 500), Machine("west", feet: 1000), Machine("east", x: 3 * Side, feet: 1200)) with
         {
             Logistics = [new StandingLogistics(BuildableId.Of("splitter"), 100, 100, 500), new StandingLogistics(BuildableId.Of("container"), 900, 100, 2000)],
-            AlongItsConnections = [(100, 100, 2050), (900, 100, 550)],
+            AlongItsLines = [(100, 100, 2050), (900, 100, 550)],
         };
 
         static string Described(IEnumerable<FoundationPiece> of, FactoryInPlace standing)
@@ -308,7 +374,7 @@ public class FloorsTests
                 new FactoryInPlace(
                     [.. factory.Machines.OrderBy(_ => shuffle.Next())],
                     [.. factory.Logistics.OrderBy(_ => shuffle.Next())],
-                    [.. factory.AlongItsConnections.OrderBy(_ => shuffle.Next())])));
+                    [.. factory.AlongItsLines.OrderBy(_ => shuffle.Next())])));
         }
     }
 }
