@@ -52,12 +52,12 @@ internal sealed class FactoriesOnSlabs
         }
 
         List<StandingLogistics> standing = [];
-        List<(double X, double Y, double Z)> alongItsLines = [];
+        List<LineInPlace> lines = [];
         foreach (BuildableDocument piece in ownLogistics.Select(id => buildables[id]))
         {
             if (piece.Curve is { Count: > 0 } curve)
             {
-                alongItsLines.AddRange(CurvePointDocument.Along(curve).Select(place => (place.X, place.Y, place.Z)));
+                lines.Add(new LineInPlace(piece.Kind!.Value, [.. CurvePointDocument.Along(curve).Select(place => (place.X, place.Y, place.Z))]));
             }
             else if (piece.Position is { } position)
             {
@@ -66,7 +66,7 @@ internal sealed class FactoriesOnSlabs
         }
 
         return slabs.FloorsOf(new FactoryInPlace(
-            [.. itsMachines.Select(machines.GetValueOrDefault).OfType<StandingMachine>()], standing, alongItsLines));
+            [.. itsMachines.Select(machines.GetValueOrDefault).OfType<StandingMachine>()], standing, lines));
     }
 
     private static IEnumerable<StandingMachine> Machines(SnapshotDocument snapshot, IReadOnlyDictionary<BuildableId, Guid> owners)
