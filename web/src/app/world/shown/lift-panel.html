@@ -21,7 +21,7 @@
         <strong>{{ stop.name }}</strong>
         <span class="height">{{ stop.metres }} m</span>
       </button>
-      @if (!stop.shown) {
+      @if (severalAtOnce() && !stop.shown) {
         <button
           type="button"
           class="more"
@@ -30,7 +30,7 @@
         >
           <mat-icon>add</mat-icon>
         </button>
-      } @else {
+      } @else if (severalAtOnce()) {
         <button
           type="button"
           class="more"

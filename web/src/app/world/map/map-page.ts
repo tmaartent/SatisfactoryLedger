@@ -31,6 +31,8 @@ import { getWorldMap } from '../../api/fn/world/get-world-map';
 import { traceFactories } from '../../api/fn/world/trace-factories';
 import { GameIcon } from '../../shared/game-icon';
 import { buildingsAndBeltsOnTheMap, Highlight } from './buildings-and-belts-on-the-map';
+import { LiftPanel } from '../shown/lift-panel';
+import { whatIsShownFromAbove } from '../shown/what-is-shown';
 import { seenPart } from '../seen-part';
 import { holdToExtent } from './hold-to-extent';
 import { ignoreClicksOn, layerOnTheMap } from './layer-on-the-map';
@@ -113,6 +115,7 @@ const SmallestAreaSideCentimetres = 200;
     FindingsSummary,
     WhatItHolds,
     SidebarTab,
+    LiftPanel,
     MatButtonModule,
     MatIconModule,
     MatProgressBarModule,
@@ -161,11 +164,12 @@ export class MapPage {
   });
   protected readonly runSummary = runSummary;
   private readonly container = viewChild.required<ElementRef<HTMLElement>>('map');
+  protected readonly seen = seenPart(() => this.container().nativeElement);
   private readonly view = mapView({
     link: () => this.linkedBuildable(),
     highlight: () => this.buildings.highlighted(),
     everything: () => this.everythingInTheWorld(),
-    seen: seenPart(() => this.container().nativeElement),
+    seen: this.seen,
     uncover: () => this.sidebar.lowerTheSheet(),
     size: () => {
       const { clientWidth: width, clientHeight: height } = this.container().nativeElement;
@@ -177,6 +181,7 @@ export class MapPage {
     () => this.openTab(),
     this.world,
     (className) => this.names.building(className),
+    () => this.lift.shown(),
   );
   protected readonly rails = railsOnTheMap(
     () => this.snapshotParams(),
@@ -200,7 +205,11 @@ export class MapPage {
     () => this.sidebar.show(DronesTabKey),
   );
   protected readonly foundations = foundationsOf(() => this.snapshotParams());
-  private readonly foundationsLayer = foundationsOnTheMap(this.foundations, () => this.ownSlabs());
+  private readonly foundationsLayer = foundationsOnTheMap(
+    this.foundations,
+    () => this.ownSlabs(),
+    () => this.lift.shown(),
+  );
   protected readonly trackKeyColours = trackKeyColours;
   protected readonly markerColours = markerColours;
 
@@ -251,8 +260,15 @@ export class MapPage {
   private readonly highlightedFactory = computed(() =>
     loaded(this.factories)?.find((trace) => trace.factoryId === this.factoryId()),
   );
+  private readonly litFactory = computed(() =>
+    this.highlight()?.of === 'factory' ? this.highlightedFactory() : undefined,
+  );
+  protected readonly lift = whatIsShownFromAbove({
+    factory: this.litFactory,
+    undersideOf: (slab) => this.foundations.undersideOf(slab),
+  });
   private readonly ownSlabs = computed((): OwnSlabs | null => {
-    const factory = this.highlight()?.of === 'factory' ? this.highlightedFactory() : undefined;
+    const factory = this.litFactory();
     if (!factory || factory.slabs.length === 0) return null;
     const colour = factoryColour(loaded(this.factories) ?? [], factory.factoryId);
     return colour ? { slabs: new Set(factory.slabs), colour } : null;
@@ -275,6 +291,7 @@ export class MapPage {
     world: () => loaded(this.world),
     says: this.says,
     highlight: this.highlight,
+    shown: this.lift.shown,
     platformsAreOnTheRailLayer: () => this.rails.showsPlatforms(),
     explainable: (machine) => this.explainer.explainable(machine),
     explain: (machine) => this.explainer.explain(machine, this.id()!),

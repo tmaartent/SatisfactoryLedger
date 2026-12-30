@@ -15,6 +15,7 @@ const ScrollStepPixels = 12;
 })
 export class LiftPanel {
   readonly lift = input.required<Lift>();
+  readonly severalAtOnce = input(true);
 
   protected readonly fromTheTopDown = computed(() => [...this.lift().stops()].reverse());
   protected readonly all = computed(() => this.fromTheTopDown().every(({ shown }) => shown));
@@ -25,6 +26,7 @@ export class LiftPanel {
 
   protected startDrag(event: PointerEvent): void {
     const onAButtonBeside = event.target instanceof Element && event.target.closest('.more');
+    if (!this.severalAtOnce()) return;
     if (event.pointerType !== 'mouse' || event.button !== 0 || onAButtonBeside) return;
     this.pressedAt = this.stopAt(event.clientY);
     this.dragged = false;

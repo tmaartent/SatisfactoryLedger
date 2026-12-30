@@ -1,7 +1,14 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { FactoryWithFloors, Shown, StandingBuilding, whatIsShown } from './what-is-shown';
+import {
+  FactoryFromAbove,
+  FactoryWithFloors,
+  Shown,
+  StandingBuilding,
+  whatIsShown,
+  whatIsShownFromAbove,
+} from './what-is-shown';
 
 const building = (id: string, z: number, top: number): StandingBuilding => ({
   id,
@@ -365,5 +372,88 @@ describe('Several floors at once in the lift (BR-W16)', () => {
     lift.add(named(lift, '2'));
 
     expect(lift.drawn().slab({ slab: null, top: null })).toBe('whole');
+  });
+});
+
+describe('A floor of a factory seen from above, on the map (BR-W16)', () => {
+  const ownSlabs = [3, 4, 6, 8];
+  const fromAbove = () => {
+    const factory = signal<FactoryFromAbove | undefined>({
+      ...threeFloorsAndARoof,
+      slabs: ownSlabs,
+      machines: ['smelter', 'raised', 'poking out'].map((id) => ({ id })),
+      ownLogistics: ['container', 'pump', 'lift'],
+    });
+    const lift = TestBed.runInInjectionContext(() =>
+      whatIsShownFromAbove({ factory, undersideOf: (slab) => tops[slab] - thicknesses[slab] }),
+    );
+    const only = (name: string) => lift.showOnly(lift.stops().find((stop) => stop.name === name)!);
+    const has = (id: string, z: number) =>
+      lift.shown().building({ id, position: { x: 0, y: 0, z } });
+    const heightsOf = (id: string, ...heights: number[]) => {
+      const parts = lift.shown().partsOf(id, () => heights.map((z) => ({ x: z, y: 0, z })));
+      return parts === 'whole' ? parts : parts.map((part) => part.map(({ z }) => z));
+    };
+    return { ...lift, factory, only, has, heightsOf };
+  };
+
+  it('hides only what is its own on the other floors, and leaves the rest of the world', () => {
+    const { only, has } = fromAbove();
+    only('2');
+
+    expect(has('raised', 1300)).toBe(true);
+    expect(has('smelter', 100)).toBe(false);
+    expect(has('container', 2500)).toBe(false);
+    expect(has('pump', 200)).toBe(false);
+    expect(has('pump', 1400)).toBe(true);
+    expect(has('machine of another', 100)).toBe(true);
+  });
+
+  it('hides its slabs of the other floors, never the ground slab, a slab of another or one without a number', () => {
+    const { only, shown } = fromAbove();
+    only('2');
+
+    const isShown = (slab: number | null, top: number) => shown().slab({ slab, top });
+    expect(Object.entries(tops).filter(([slab, top]) => isShown(Number(slab), top))).toEqual([
+      ['0', 100],
+      ['3', 1300],
+      ['4', 1800],
+    ]);
+    expect(isShown(20, 2500)).toBe(true);
+    expect(isShown(null, 2500)).toBe(true);
+  });
+
+  it('leaves of its own lines the parts between the edges of the floor, and lines shared with others whole', () => {
+    const { only, heightsOf } = fromAbove();
+    only('2');
+
+    expect(heightsOf('shared belt', 100, 3000)).toBe('whole');
+    expect(heightsOf('lift', 200, 3000)).toEqual([[1200, 2100]]);
+    expect(heightsOf('lift', 200, 1500, 1600, 200)).toEqual([[1200, 1500, 1600, 1200]]);
+    expect(heightsOf('lift', 1500, 3000, 3000, 1500)).toEqual([
+      [1500, 2100],
+      [2100, 1500],
+    ]);
+    expect(heightsOf('lift', 200, 200)).toEqual([]);
+    expect(heightsOf('lift', 1300, 1300)).toEqual([[1300, 1300]]);
+  });
+
+  it('shows everything at first, on All, and with another factory or none', () => {
+    const { only, has, heightsOf, showAll, factory, stops } = fromAbove();
+    expect(has('smelter', 100)).toBe(true);
+    expect(heightsOf('lift', 200, 3000)).toBe('whole');
+
+    only('2');
+    showAll();
+    expect(has('smelter', 100)).toBe(true);
+
+    only('2');
+    factory.update((before) => before && { ...before });
+    expect(has('smelter', 100)).toBe(true);
+
+    only('2');
+    factory.set(undefined);
+    expect(stops()).toEqual([]);
+    expect(has('smelter', 100)).toBe(true);
   });
 });

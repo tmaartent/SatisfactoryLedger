@@ -9,6 +9,7 @@ export type Outline = readonly Position[];
 
 export interface SlabFromAbove {
   readonly slab: number | null;
+  readonly top: number;
   outlines(): readonly Outline[];
   edge(): readonly Line[];
 }
@@ -50,8 +51,9 @@ export function slabsFromAbove(answer: FoundationsResponse): SlabFromAbove[] {
   }
   return [...slabs, ...withoutASlab.values()]
     .sort((one, other) => one.top - other.top)
-    .map(({ slab, pieces }) => ({
+    .map(({ slab, pieces, top }) => ({
       slab,
+      top,
       outlines: () => pieces.map(outlineOf),
       edge: () => meeting(pieces.map(outlineOf).flatMap(sidesOf)).around,
     }));
