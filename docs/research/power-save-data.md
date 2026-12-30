@@ -47,6 +47,7 @@ Research for [#562](https://github.com/tmaartent/SatisfactoryLedger/issues/562),
 | Clock speed, somersloop boost | Yes | `mCurrentPotential`, `mCurrentProductionBoost` | Yes | Yes |
 | Standby, producing | Yes | `mIsProductionPaused`, `mIsProducing` | Yes | No |
 | The "No Power" game rule | Yes | `mCheatNoPower` on the game state | Yes | No |
+| The world's power use setting | Yes (Header) | `mEnergyCostMultiplier` on the game state, 1 by default; not in any save looked at | Not seen | No |
 
 **A missing property means its default**: no `mIsSwitchOn` is off, no `mPriority` is 0, no `mTargetConsumption` is 0. No switch holds an explicit "off" (inferred from the absence, and it fits: in the big world, each circuit fed only through such a switch has no generator).
 
@@ -127,6 +128,7 @@ By the wiki, a grid with no generators just goes dark; it doesn't trip.
 
 Checked on all 3,713 machines, pumps, stations, lights and so on in the big world, and the same in the other 7 saves where it was tried: **every one** asks for exactly this when it's producing, or 0.1 MW when it isn't. No other value occurs. For the three variable machines it lies within the recipe's range.
 
+- **The world's power use setting** (`mEnergyCostMultiplier`) is 1 in these worlds, so how it enters the formula is unverified; presumably it multiplies the result.
 - **The exponent** is 1.321929 for machines and extractors, 1.6 for the rest. The somersloop exponent is 2 everywhere.
 - **0.1 MW** is what everything idle asks for: out of inputs, blocked or on standby. The save doesn't say which, but `mIsProductionPaused` marks standby. The number itself isn't in the Docs file.
 - **So the save gives demand now, and the Docs file gives demand with everything running.** Main grid: 164,393 MW now; 200,714 MW with everything running, variable machines at their mean; 259,289 MW with every variable machine and train at its peak.
@@ -190,5 +192,6 @@ For the Power Test World:
 5. Whether a control panel with its lights turned off still joins its two sides, and whether it uses power.
 6. A light that's switched off or out by day: is its saved demand 0?
 7. A jump pad's use, and the biomass burner's fuel at part load: neither checked in a save.
+8. The world's power use setting at another value: where it shows in the save, and whether the saved demand includes it.
 
 That world must have the "No Power" rule **off**.
