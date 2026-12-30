@@ -2,6 +2,7 @@ import { DestroyRef, inject, untracked } from '@angular/core';
 import * as L from 'leaflet';
 
 import { layerOnTheMap } from '../map/layer-on-the-map';
+import { everythingFromAbove, ShownFromAbove } from '../shown/what-is-shown';
 import { CanvasUnderTheBuildings, Paint, SeenOnTheMap } from './canvas-under-the-buildings';
 import { Foundations } from './foundations';
 import { Outline, SlabFromAbove } from './slabs-from-above';
@@ -27,6 +28,7 @@ interface EdgeStyle {
 
 interface DrawnSlab {
   readonly slab: number | null;
+  readonly top: number;
   readonly foundations: Path2D;
   readonly edge: Path2D;
   readonly x0: number;
@@ -38,11 +40,13 @@ interface DrawnSlab {
 export function foundationsOnTheMap(
   { fromAbove }: Pick<Foundations, 'fromAbove'>,
   highlighted: () => OwnSlabs | null,
+  whatIsShown: () => ShownFromAbove,
 ): {
   attach(map: L.Map): void;
 } {
   const drawn: DrawnSlab[] = [];
   let own: OwnSlabs | null = null;
+  let shown = everythingFromAbove;
   const isOwn = ({ slab }: DrawnSlab) => slab !== null && !!own?.slabs.has(slab);
   const paintOthers = (slabs: readonly DrawnSlab[]) =>
     painting(
@@ -50,10 +54,13 @@ export function foundationsOnTheMap(
       { colour: Edge, pixels: EdgePixels },
     );
   const paintOwn = (slabs: readonly DrawnSlab[]) =>
-    painting(slabs.filter(isOwn), {
-      colour: own?.colour ?? Edge,
-      pixels: OfTheHighlighted.edgePixels,
-    });
+    painting(
+      slabs.filter((slab) => isOwn(slab) && shown.slab(slab)),
+      {
+        colour: own?.colour ?? Edge,
+        pixels: OfTheHighlighted.edgePixels,
+      },
+    );
   const others = new CanvasUnderTheBuildings(
     (context, seen) => paintOthers(drawn)(context, seen),
     Strength,
@@ -93,10 +100,16 @@ export function foundationsOnTheMap(
         goOnWith(slabs);
       },
       (map) => {
-        const next = highlighted();
-        if (next === own) return;
+        const [next, shownNow] = [highlighted(), whatIsShown()];
+        const isTheSameFactory = next === own;
+        if (isTheSameFactory && shownNow === shown) return;
         own = next;
+        shown = shownNow;
         if (drawn.length === 0) return;
+        if (isTheSameFactory) {
+          ownOnTop.redraw();
+          return;
+        }
         others.redraw();
         ownOnTop.remove();
         if (own) ownOnTop.addTo(map);
@@ -152,6 +165,7 @@ function drawnSlab(slab: SlabFromAbove): DrawnSlab {
   }
   return {
     slab: slab.slab,
+    top: slab.top,
     foundations: new Path2D(slab.outlines().map(svgOf).join('')),
     edge: new Path2D(edge.map(([from, to]) => `M${at(from)}L${at(to)}`).join('')),
     x0,

@@ -36,6 +36,8 @@ import {
   sampleCurve,
   toMapPoint,
 } from './map-model';
+import { ShownFromAbove } from '../shown/what-is-shown';
+import { sampleCurve3d } from '../area/area-model';
 import { ViewAsked } from './map-view';
 
 const ConveyorLines: Record<ConveyorLook, { weight: number; opacity: number }> = {
@@ -65,6 +67,7 @@ export interface BuildingsAndBeltsView {
   readonly world: () => WorldMapResponse | undefined;
   readonly says: () => BuildableText;
   readonly highlight: () => Highlight | null;
+  readonly shown: () => ShownFromAbove;
   readonly platformsAreOnTheRailLayer: () => boolean;
   readonly explainable: (machine: Pick<HeldBackMachine, 'limit'>) => boolean;
   readonly explain: (machine: HeldBackMachine) => void;
@@ -90,6 +93,7 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
     rings: L.layerGroup(),
   };
   const shapes = new Map<string, L.Path>();
+  const lines = new Map<string, L.Polyline>();
   const tapped = signal<string | null>(null);
   const footprints = computed(
     () =>
@@ -156,7 +160,14 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
     if (untracked(tapped) === id) openLabel(shape, owner);
   };
 
+  const isHidden = (building: MapBuilding | MapMachine) => {
+    const hidden = !view.shown().building(building);
+    if (hidden && untracked(tapped) === building.id) tapped.set(null);
+    return hidden;
+  };
+
   const drawMachine = (machine: MapMachine) => {
+    if (isHidden(machine)) return;
     const it = view.says().building({ id: machine.id, kind: 'machine' });
     const { finding } = it;
     const owner = it.owner?.owner;
@@ -193,6 +204,19 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
     shapes.set(machine.id, shape);
   };
 
+  const cutLines = new Set<string>();
+  const cutToWhatIsShown = (conveyor: MapConveyor, line: L.Polyline) => {
+    const parts = view.shown().partsOf(conveyor.id, () => sampleCurve3d(conveyor.curve));
+    if (parts === 'whole') {
+      if (cutLines.delete(conveyor.id)) line.setLatLngs(sampleCurve(conveyor.curve));
+      return;
+    }
+    cutLines.add(conveyor.id);
+    line.closeTooltip();
+    line.closePopup();
+    line.setLatLngs(parts.map((part) => part.map(toMapPoint)));
+  };
+
   const drawConveyor = (conveyor: MapConveyor) => {
     const it = view.says().conveyor(conveyor);
     const { bottleneck } = it;
@@ -214,6 +238,9 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
     if (trouble) line.bindPopup(trouble).on('popupopen', () => line.closeTooltip());
     line.addTo(groups.conveyors);
     shapes.set(conveyor.id, line);
+    lines.set(conveyor.id, line);
+    cutLines.delete(conveyor.id);
+    untracked(() => cutToWhatIsShown(conveyor, line));
   };
 
   const troublePopup = (conveyor: MapConveyor, says: ConveyorText): HTMLElement | null => {
@@ -257,6 +284,7 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
   };
 
   const drawLogisticsOrConsumer = (building: MapBuilding, kind: 'logistics' | 'consumer') => {
+    if (isHidden(building)) return;
     const it = view.says().building({ id: building.id, kind });
     const generator = kind === 'consumer' && it.burns !== null ? it.finding : undefined;
     const colour = buildingColour(kind, generator?.limit, 'map');
@@ -312,6 +340,13 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
     },
     draws: [
       redrawing(groups.conveyors, ({ conveyors }) => conveyors.forEach(drawConveyor)),
+      () => {
+        view.shown();
+        for (const conveyor of untracked(view.world)?.conveyors ?? []) {
+          const line = lines.get(conveyor.id);
+          if (line) cutToWhatIsShown(conveyor, line);
+        }
+      },
       redrawing(groups.machines, ({ machines }) => machines.forEach(drawMachine)),
       redrawing(groups.providers, ({ providers }) => providers.forEach(drawProvider)),
       redrawing(groups.logisticsAndConsumers, ({ logistics, consumers }) => {

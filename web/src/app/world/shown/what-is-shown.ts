@@ -67,6 +67,22 @@ export interface WhatIsShownView {
   undersideOf: (slab: number) => number | undefined;
 }
 
+export interface ShownFromAbove {
+  building(building: Pick<StandingBuilding, 'id' | 'position'>): boolean;
+  slab(slab: { slab: number | null; top: number }): boolean;
+  partsOf(
+    line: string,
+    points: () => readonly Position[],
+  ): 'whole' | readonly (readonly Position[])[];
+}
+
+export type FactoryFromAbove = FactoryWithFloors &
+  Pick<FactoryTrace, 'ownLogistics' | 'slabs'> & { machines: readonly { id: string }[] };
+
+export interface WhatIsShownFromAbove extends Lift {
+  readonly shown: Signal<ShownFromAbove>;
+}
+
 interface Storey {
   readonly name: string;
   readonly label: string;
@@ -86,6 +102,12 @@ export const everything: Shown = {
   slab: () => 'whole',
   line: () => true,
   at: () => true,
+};
+
+export const everythingFromAbove: ShownFromAbove = {
+  building: () => true,
+  slab: () => true,
+  partsOf: () => 'whole',
 };
 
 export function whatIsShown(view: WhatIsShownView): WhatIsShown {
@@ -153,6 +175,66 @@ export function whatIsShown(view: WhatIsShownView): WhatIsShown {
       ),
     showAll: () => chosen.set(null),
   };
+}
+
+export function whatIsShownFromAbove({
+  factory,
+  undersideOf,
+}: {
+  factory: () => FactoryFromAbove | undefined;
+  undersideOf: WhatIsShownView['undersideOf'];
+}): WhatIsShownFromAbove {
+  const lift = whatIsShown({ factory, undersideOf, buildings: () => [] });
+  return {
+    ...lift,
+    shown: computed(() => {
+      const [its, shown] = [factory(), lift.lit()];
+      return its && shown !== everything ? hidingOnly(its, shown) : everythingFromAbove;
+    }),
+  };
+}
+
+function hidingOnly(factory: FactoryFromAbove, shown: Shown): ShownFromAbove {
+  const slabs = new Set(factory.slabs);
+  const pieces = new Set([...factory.machines.map(({ id }) => id), ...factory.ownLogistics]);
+  return {
+    building: (building) => !pieces.has(building.id) || shown.building(building),
+    slab: ({ slab, top }) =>
+      slab === null || !slabs.has(slab) || shown.slab({ slab, top }) !== 'hidden',
+    partsOf: (line, points) => {
+      if (!pieces.has(line)) return 'whole';
+      const along = points();
+      return shown.ranges.flatMap((range) => partsWithin(range, along));
+    },
+  };
+}
+
+function partsWithin({ from, to }: HeightRange, points: readonly Position[]): Position[][] {
+  const parts: Position[][] = [];
+  for (const [index, end] of points.entries()) {
+    const start = points[index - 1];
+    if (!start) continue;
+    const rise = end.z - start.z;
+    const isFlat = rise === 0;
+    if (isFlat && (start.z < from || start.z > to)) continue;
+    const crossings = isFlat ? [0, 1] : [(from - start.z) / rise, (to - start.z) / rise];
+    const [enters, leaves] = [
+      Math.max(0, Math.min(...crossings)),
+      Math.min(1, Math.max(...crossings)),
+    ];
+    if (enters >= leaves) continue;
+    const open = parts.at(-1);
+    if (enters === 0 && open?.at(-1) === start) open.push(between(start, end, leaves));
+    else parts.push([between(start, end, enters), between(start, end, leaves)]);
+  }
+  return parts;
+}
+
+function between(start: Position, end: Position, part: number): Position {
+  if (part === 0) return start;
+  if (part === 1) return end;
+  const at = (axis: 'x' | 'y' | 'z') => start[axis] + part * (end[axis] - start[axis]);
+  return { x: at('x'), y: at('y'), z: at('z') };
 }
 
 function storeysOf(factory: FactoryWithFloors | undefined): Storey[] {

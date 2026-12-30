@@ -24,14 +24,15 @@ function copyOf<T>(path: string): T {
   return JSON.parse(JSON.stringify(answers[`GET ${inTheSnapshot}${path}`].body));
 }
 
-const onFloor = (id: string, floor: number) => (floor === 1 ? id : `${id}0${floor}`);
+export const onFloor = (id: string, floor: number) => (floor === 1 ? id : `${id}0${floor}`);
 
 export interface HandMadeFactory {
   floors: number;
   metresApart: number;
+  foundationsAside?: number;
 }
 
-function handMade({ floors, metresApart }: HandMadeFactory) {
+function handMade({ floors, metresApart, foundationsAside = 0 }: HandMadeFactory) {
   const world = copyOf<WorldMapResponse>('/map');
   const foundations = copyOf<FoundationsResponse>('/foundations');
   const factories = copyOf<FactoryTrace[]>('/factories');
@@ -45,14 +46,15 @@ function handMade({ floors, metresApart }: HandMadeFactory) {
   const heightOf = (floor: number) => GroundFloor + (floor - 1) * metresApart * 100;
 
   const thin = foundations.shapes.push({ ...foundations.shapes[0], height: Thickness }) - 1;
-  const deckAt = (height: number) => {
+  const asideOf = (floor: number) => (floor - 1) * foundationsAside * Side;
+  const deckAt = (height: number, aside: number) => {
     const slab = foundations.slabTops.push(height) - 1;
     for (const x of columns)
       for (const y of rows)
         foundations.pieces.push({
           ...foundations.pieces[0],
           shape: thin,
-          x,
+          x: x + aside,
           y,
           z: height - Thickness / 2,
           slab,
@@ -64,6 +66,7 @@ function handMade({ floors, metresApart }: HandMadeFactory) {
   traced.floors = [];
   for (let floor = 1; floor <= floors; floor++) {
     const up = heightOf(floor) - GroundFloor;
+    const aside = asideOf(floor);
     const raised = <
       T extends { id: string; position: WorldMapResponse['machines'][0]['position'] },
     >(
@@ -71,7 +74,11 @@ function handMade({ floors, metresApart }: HandMadeFactory) {
     ): T => ({
       ...building,
       id: onFloor(building.id, floor),
-      position: { ...building.position, z: building.position.z + up },
+      position: {
+        ...building.position,
+        x: building.position.x + aside,
+        z: building.position.z + up,
+      },
     });
     if (floor > 1) {
       world.machines.push(...machines.map(raised));
@@ -82,7 +89,11 @@ function handMade({ floors, metresApart }: HandMadeFactory) {
           id: onFloor(belt.id, floor),
           curve: belt.curve.map((point) => ({
             ...point,
-            location: { ...point.location, z: point.location.z + up },
+            location: {
+              ...point.location,
+              x: point.location.x + aside,
+              z: point.location.z + up,
+            },
           })),
         })),
       );
@@ -99,12 +110,12 @@ function handMade({ floors, metresApart }: HandMadeFactory) {
     traced.floors.push({
       number: floor,
       height: heightOf(floor),
-      slabs: [floor === 1 ? groundSlab : deckAt(heightOf(floor))],
+      slabs: [floor === 1 ? groundSlab : deckAt(heightOf(floor), aside)],
       buildings: [...machines, ...logistics].map(({ id }) => onFloor(id, floor)),
     });
   }
   const roof = heightOf(floors + 1);
-  traced.roof = { height: roof, slabs: [deckAt(roof)] };
+  traced.roof = { height: roof, slabs: [deckAt(roof, asideOf(floors))] };
   traced.slabs = [...traced.floors.slice(1).flatMap(({ slabs }) => slabs), ...traced.roof.slabs];
 
   const throughAllFloors: MapConveyor = {

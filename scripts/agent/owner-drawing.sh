@@ -8,6 +8,7 @@
 #   BASE=http://localhost:4200    an app that already runs, instead of building this checkout's
 #   VIEWS=scene                   only the 3D view, or only the map
 #   VIEWS=floors                  a factory's 3D view, all floors beside middle ones hidden; needs factories.json with floors
+#   VIEWS=map-floors              a floor of a factory chosen on the map; needs factories.json with floors
 set -euo pipefail
 root=$(git rev-parse --show-toplevel)
 folder=${1:-}

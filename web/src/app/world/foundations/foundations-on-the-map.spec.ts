@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import * as L from 'leaflet';
 
 import { removeMapWorkingAroundLeafletZoomTimer } from '../map/leaflet-zoom-timer-workaround';
+import { everythingFromAbove, ShownFromAbove } from '../shown/what-is-shown';
 import { foundationsOnTheMap, OwnSlabs } from './foundations-on-the-map';
 import { SlabFromAbove } from './slabs-from-above';
 
@@ -86,6 +87,7 @@ const slabAt = (x: number, y: number, slab: number | null = null): SlabFromAbove
   ];
   return {
     slab,
+    top: x,
     outlines: () => [outline],
     edge: () => outline.map((corner, index) => [corner, outline[(index + 1) % outline.length]]),
   };
@@ -97,9 +99,12 @@ function shownOn(
   map: L.Map,
   slabs: readonly SlabFromAbove[],
   highlighted: () => OwnSlabs | null = () => null,
+  whatIsShown: () => ShownFromAbove = () => everythingFromAbove,
 ) {
   const fromAbove = signal(slabs);
-  TestBed.runInInjectionContext(() => foundationsOnTheMap({ fromAbove }, highlighted)).attach(map);
+  TestBed.runInInjectionContext(() =>
+    foundationsOnTheMap({ fromAbove }, highlighted, whatIsShown),
+  ).attach(map);
   TestBed.tick();
   return fromAbove;
 }
@@ -220,13 +225,14 @@ describe('The foundations on the map', () => {
       drawn.filter(({ did, on }) => did === 'fill' && on === canvas).map(({ slab }) => slab);
     const highlightedOn = (map: L.Map) => {
       const highlighted = signal<OwnSlabs | null>(null);
-      const slabs = shownOn(map, three, highlighted);
+      const shown = signal(everythingFromAbove);
+      const slabs = shownOn(map, three, highlighted, shown);
       const highlight = (...own: number[]) => {
         drawn.length = 0;
         highlighted.set(own.length > 0 ? { slabs: new Set(own), colour: pink } : null);
         TestBed.tick();
       };
-      return { slabs, highlight };
+      return { slabs, highlight, shown };
     };
 
     it("have the factory's own slabs above the others, less faint and with a wider edge in its colour", () => {
@@ -258,6 +264,33 @@ describe('The foundations on the map', () => {
       expect(pathsMade).toBe(made);
       expect(canvases(map)).toHaveLength(1);
       expect(drawn).toEqual(before);
+    });
+
+    it('leave out its slabs on a hidden floor (BR-W16), painting only its own again, and those of others stay', () => {
+      const map = mapAt(-4);
+      const { slabs, highlight, shown } = highlightedOn(map);
+      highlight(0, 1);
+      const made = pathsMade;
+      const show = (next: ShownFromAbove) => {
+        drawn.length = 0;
+        shown.set(next);
+        TestBed.tick();
+        return canvases(map).map(slabsOn);
+      };
+      const noneAbove200 = {
+        ...everythingFromAbove,
+        slab: ({ top }: { top: number }) => top < 200,
+      };
+
+      expect(show(noneAbove200)).toEqual([[], ['0 0']]);
+      expect(show(everythingFromAbove)).toEqual([[], ['0 0', '400 0']]);
+      expect(pathsMade).toBe(made);
+
+      show(noneAbove200);
+      drawn.length = 0;
+      slabs.set([...three]);
+      TestBed.tick();
+      expect(canvases(map).map(slabsOn)).toEqual([['800 0'], ['0 0']]);
     });
 
     it('come in on the right side when the slabs arrive after the highlight', () => {
