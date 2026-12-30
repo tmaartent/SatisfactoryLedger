@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import * as THREE from 'three';
 
 import { stageFromAbove } from '../stage/stage-from-above.testing';
+import { Cuts } from './cuts';
 import { layersInTheScene, SceneLayer } from './layers-in-the-scene';
 
 export function layersFromAbove<Card, Says>(...layers: SceneLayer<Card, Says>[]) {
@@ -12,7 +13,7 @@ export function layersFromAbove<Card, Says>(...layers: SceneLayer<Card, Says>[])
     layersInTheScene({
       layers,
       area: {
-        clips: [],
+        cuts: new Cuts(),
         framed: signal(true),
         hitBy: () => null,
         letGo: () => undefined,

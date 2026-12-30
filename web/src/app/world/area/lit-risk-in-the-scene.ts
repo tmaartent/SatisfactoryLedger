@@ -6,7 +6,7 @@ import { TrackPosition } from '../../api/models/track-position';
 import { pickedColour } from '../route-colours';
 import { disposeGeometry } from '../stage/stage';
 import { Area, inCentimetres, middleOf, toScene } from './area-model';
-import { LayerMaterials } from './layer-materials';
+import { LayerMaterials, notCut } from './layer-materials';
 import { LayerDrawing, LitInTheScene, SceneLayer } from './layers-in-the-scene';
 import { litRibbon, litRing } from './lit-meshes';
 import { curvePoints } from './ribbon';
@@ -32,7 +32,7 @@ export function litRiskInTheScene(view: LitRiskView): Pick<SceneLayer, 'drawing'
 
 class LitRiskDrawing implements LayerDrawing {
   readonly group = Object.assign(new THREE.Group(), { name: 'lit-risk' });
-  private readonly materials = new LayerMaterials([]);
+  private readonly materials = new LayerMaterials(notCut);
 
   light(risk: RiskToLight | null, middle: { x: number; y: number }): LitInTheScene | null {
     this.clear();

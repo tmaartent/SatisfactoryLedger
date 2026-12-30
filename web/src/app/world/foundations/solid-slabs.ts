@@ -7,6 +7,7 @@ import { eachTurnedShape, Turned } from './turned-shapes';
 
 export interface SolidSlab {
   readonly slab: number | null;
+  readonly top: number | null;
   readonly triangles: Float32Array<ArrayBuffer>;
   readonly edge: Float32Array<ArrayBuffer>;
   readonly grid: Float32Array<ArrayBuffer>;
@@ -47,6 +48,7 @@ export function solidSlabsIn(answer: FoundationsResponse, area: Area): SolidSlab
     const outerWalls = open.map(wallOf).flatMap(outwardsInTheMirroredScene);
     return {
       slab,
+      top: slab === null ? null : answer.slabTops[slab],
       triangles: together(
         surfaces.map(({ of, at }) => ({ of, at: toScene(at, middle) })),
         inTheScene(outerWalls, middle),

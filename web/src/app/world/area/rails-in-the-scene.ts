@@ -29,7 +29,7 @@ import { pickedColour } from '../route-colours';
 import { emptyGroup } from '../stage/stage';
 import { Area, buildingBoxes, inArea, inCentimetres, middleOf, toScene } from './area-model';
 import { boxGeometry } from './box-geometry';
-import { LayerMaterials } from './layer-materials';
+import { LayerMaterials, LineCuts } from './layer-materials';
 import { PressableLayer } from './layers-in-the-scene';
 import { mergedPieceHit, mergedPieces } from './merged-pieces';
 import { railsInArea, trainsInArea } from './rails-in-area';
@@ -76,7 +76,7 @@ export interface RailsView {
   area: () => Area;
   factoryView: () => boolean;
   openTab: () => string | undefined;
-  clips: THREE.Plane[];
+  cuts: LineCuts;
 }
 
 const TrackWidth = 3;
@@ -111,7 +111,7 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
       }
     );
   });
-  const drawing = new RailDrawing(view.clips);
+  const drawing = new RailDrawing(view.cuts);
   const pickedPiece = signal<PieceRef | null>(null);
 
   effect(() => {
@@ -325,8 +325,8 @@ class RailDrawing {
   private markers: THREE.Mesh[] = [];
   private faded = false;
 
-  constructor(clips: THREE.Plane[]) {
-    this.materials = new LayerMaterials(clips);
+  constructor(cuts: LineCuts) {
+    this.materials = new LayerMaterials(cuts);
     this.group.add(this.tracks, this.pieces);
   }
 
