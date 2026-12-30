@@ -277,14 +277,13 @@ class AreaDrawing {
     emissiveIntensity: 0.5,
     side: THREE.DoubleSide,
   });
-  private readonly ownedMaterial = this.cuts.lines.applyTo(
-    new THREE.MeshLambertMaterial({
-      color: '#26a69a',
-      emissive: '#00695c',
-      emissiveIntensity: 0.5,
-      side: THREE.DoubleSide,
-    }),
-  );
+  private readonly ownedMaterial = new THREE.MeshLambertMaterial({
+    color: '#26a69a',
+    emissive: '#00695c',
+    emissiveIntensity: 0.5,
+    side: THREE.DoubleSide,
+  });
+  private readonly ownedTubeMaterial = this.cuts.lines.applyTo(this.ownedMaterial.clone());
   private readonly outputMarker = this.cuts.lines.applyTo(
     new THREE.MeshLambertMaterial({
       color: '#66bb6a',
@@ -378,7 +377,7 @@ class AreaDrawing {
       tubes.push(tubeGeometry(conveyor, at, 0.1));
     }
     if (tubes.length > 0)
-      this.previewLayer.add(new THREE.Mesh(mergeGeometries(tubes), this.ownedMaterial));
+      this.previewLayer.add(new THREE.Mesh(mergeGeometries(tubes), this.ownedTubeMaterial));
 
     const conveyors = new Map(world.conveyors.map((conveyor) => [conveyor.id, conveyor]));
     const positions = new Map(buildings.map((building) => [building.id, building.position]));

@@ -9,7 +9,7 @@ import { everything, Shown } from '../shown/what-is-shown';
 import { conveyorColours, statusColours } from '../piece-colour';
 import { AnalysisOfTheArea, AreaBuilding, areaInTheScene } from './area-in-the-scene';
 import { Area, UnconnectedToFactoryOpacity } from './area-model';
-import { oneRange, rangesDrawnBy } from './height-cut.testing';
+import { oneRange, rangesDrawnBy, twoRanges, twoRangesInMetres } from './height-cut.testing';
 import { outlineColours, TracedFactory } from './factory-outlines';
 
 const smelter: AreaBuilding = {
@@ -378,6 +378,21 @@ describe('the area in the 3D view', () => {
     chosen.set(new Set());
     settled();
     expect(drawn('constructor').material).toBe(plain);
+  });
+
+  it('draws a building the factory preview owns whole, also where a floor is cut', () => {
+    const { preview, scene, shown, settled, drawn } = drawnInTheScene();
+    preview.set(previewOwning(['container', 'belt']));
+    shown.set({ ...everything, ranges: twoRanges });
+    settled();
+
+    const { material } = drawn('container');
+    expect(material.emissive.getHexString()).toBe('00695c');
+    expect(() => rangesDrawnBy(material)).toThrow('not cut by height');
+    expect(material.clippingPlanes ?? []).toEqual([]);
+    const [ownBelts] = scene.getObjectByName('factory-preview')!.children;
+    if (!(ownBelts instanceof THREE.Mesh)) throw new Error('The preview draws no belts');
+    expect(rangesDrawnBy(ownBelts.material)).toEqual(twoRangesInMetres);
   });
 
   it("draws the factory preview's belts beside the area", () => {
