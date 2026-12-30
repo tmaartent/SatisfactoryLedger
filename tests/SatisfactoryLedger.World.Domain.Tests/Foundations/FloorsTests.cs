@@ -66,6 +66,19 @@ public class FloorsTests
     }
 
     [Fact]
+    public void A_lift_is_on_the_slabs_it_ends_on_and_a_deck_it_passes_through_stays_empty()
+    {
+        (double, double, double)[] throughTheMiddleDeck = [(100, 100, 100), (100, 100, 1100), (100, 100, 2100)];
+        FoundationPiece[][] decks = [Ground, Deck(top: 1000), Deck(top: 2000)];
+
+        FloorsOfAFactory byLift = FloorsOf(Factory() with { Lines = [new LineInPlace(LogisticsKind.Lift, throughTheMiddleDeck)] }, decks);
+
+        Assert.Equal([0, 2000], byLift.FromTheBottomUp.Select(floor => floor.Height));
+        Assert.Equal([1, 2], byLift.FromTheBottomUp[1].Slabs);
+        Assert.Equal([0, 1000, 2000], HeightsOf(Factory() with { Lines = [Belt(throughTheMiddleDeck)] }, decks));
+    }
+
+    [Fact]
     public void A_line_is_on_the_highest_slab_under_it()
     {
         FactoryInPlace factory = Factory() with { Lines = [Belt((100, 100, 1250))] };

@@ -76,7 +76,7 @@ internal sealed class SlabsInAFactory
     private HashSet<int> Used(FactoryFootprint footprint)
     {
         IEnumerable<int> underLines = factory.Lines
-            .SelectMany(line => line.Places)
+            .SelectMany(line => line.WhereItCanBeOnASlab)
             .Concat(factory.Logistics.Select(piece => (piece.X, piece.Y, Z: piece.Feet)))
             .Where(point => footprint.Covers(point.X, point.Y))
             .Select(point => SlabUnder(point.X, point.Y, point.Z))
