@@ -46,7 +46,7 @@ What made it faster, all in the domain and with the same answer on the owner's s
 
 ## Floors per factory
 
-For the owner to judge. Heights in metres. **The prototype's counts per factory were recorded nowhere,** so there is nothing to put beside them. What is known of it: at 60% Stators, Rotors, Cable and AI Limiters went wrong, and from 75 to 80% they were right; at 85% Aluminium Ingots lost a floor; 3 m instead of 4 changed nothing. 63 factories have floors, 9 have none, 46 have a roof. This is the list after the owner's answers.
+For the owner to judge. Heights in metres. **The prototype's counts per factory were recorded nowhere,** so there is nothing to put beside them. What is known of it: at 60% Stators, Rotors, Cable and AI Limiters went wrong, and from 75 to 80% they were right; at 85% Aluminium Ingots lost a floor; 3 m instead of 4 changed nothing. 63 factories have floors, 9 have none, 46 have a roof. This is the list after the owner's answers. It was made again on `feat/551-review-fixes`, once a lift counts only where it ends and a deck lying on another is counted per foundation: no factory's floors, roof or slabs changed.
 
 | Factory | Floors | Heights | Roof |
 |---|---|---|---|

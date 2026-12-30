@@ -58,7 +58,7 @@ export type Highlight =
       readonly of: 'factory';
       readonly factoryId: string;
       readonly pieces: ReadonlySet<string>;
-      readonly ownLogistics: ReadonlySet<string>;
+      readonly own: ReadonlySet<string>;
     }
   | { readonly of: 'status'; readonly pieces: ReadonlySet<string> };
 
@@ -399,7 +399,7 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
 
 function litIn(highlight: Highlight | null, id: string): boolean | null {
   if (!highlight) return null;
-  return highlight.pieces.has(id) || (highlight.of === 'factory' && highlight.ownLogistics.has(id));
+  return (highlight.of === 'factory' ? highlight.own : highlight.pieces).has(id);
 }
 
 function seeIn3d(router: Router, link: NonNullable<ReturnType<typeof linkTo>>): HTMLAnchorElement {

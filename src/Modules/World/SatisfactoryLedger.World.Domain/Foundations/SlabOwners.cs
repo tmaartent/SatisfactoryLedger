@@ -55,13 +55,12 @@ internal sealed class SlabOwners
         _ => null,
     };
 
-    private Guid? OwnerOfWhatLiesOn(int slab, Guid?[] owners) => slabs[slab].Parts
+    private Guid? OwnerOfWhatLiesOn(int slab, Guid?[] owners) => MostOften.Of(OwnedSlabsOnEachFoundationOf(slab, owners)) is { } upper ? owners[upper] : null;
+
+    private IEnumerable<int> OwnedSlabsOnEachFoundationOf(int slab, Guid?[] owners) => slabs[slab].Parts
         .SelectMany(part => parts
             .InTheBoxAround(part.Ground, upper => Math.Abs(upper.Underside - part.Top) <= Tolerance.Centimetres)
-            .Where(upper => upper.Slab > slab && owners[upper.Slab] is not null && part.Ground.SharesMoreThan(Tolerance.ShortestSharedEdge, upper.Part.Ground)))
-        .CountBy(upper => upper.Slab)
-        .OrderByDescending(upper => upper.Value)
-        .ThenBy(upper => upper.Key)
-        .Select(upper => owners[upper.Key])
-        .FirstOrDefault();
+            .Where(upper => upper.Slab > slab && owners[upper.Slab] is not null && part.Ground.SharesMoreThan(Tolerance.ShortestSharedEdge, upper.Part.Ground))
+            .Select(upper => upper.Slab)
+            .Distinct());
 }

@@ -1,4 +1,3 @@
-// Times a factory's 3D view with all floors, and with every other middle floor hidden; scripts/agent/owner-drawing.sh runs it.
 import { answer, bigWorldAt, foundations, inTheBrowser, median } from './big-world.mjs';
 
 const turns = 5;

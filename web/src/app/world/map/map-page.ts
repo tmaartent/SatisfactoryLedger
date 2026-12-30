@@ -62,7 +62,7 @@ import { problemMessage, whenAnalysed } from '../../shared/problem';
 import { runSummary } from '../arrangement/run-settings';
 import { AreaDrag, AreaSelection, ctrlOrCommand } from './area-selection';
 import { Area } from '../area/area-model';
-import { factoryColour } from '../area/factory-outlines';
+import { factoryColour, ownPieces } from '../area/factory-outlines';
 import { buildableText } from '../buildable-text';
 import {
   LogisticsFillOnTheMap,
@@ -181,7 +181,7 @@ export class MapPage {
     () => this.openTab(),
     this.world,
     (className) => this.names.building(className),
-    () => this.lift.shown(),
+    () => this.shown.fromAbove(),
   );
   protected readonly rails = railsOnTheMap(
     () => this.snapshotParams(),
@@ -208,7 +208,7 @@ export class MapPage {
   private readonly foundationsLayer = foundationsOnTheMap(
     this.foundations,
     () => this.ownSlabs(),
-    () => this.lift.shown(),
+    () => this.shown.fromAbove(),
   );
   protected readonly trackKeyColours = trackKeyColours;
   protected readonly markerColours = markerColours;
@@ -263,10 +263,7 @@ export class MapPage {
   private readonly litFactory = computed(() =>
     this.highlight()?.of === 'factory' ? this.highlightedFactory() : undefined,
   );
-  protected readonly lift = whatIsShownFromAbove({
-    factory: this.litFactory,
-    undersideOf: (slab) => this.foundations.undersideOf(slab),
-  });
+  protected readonly shown = whatIsShownFromAbove(this.litFactory);
   private readonly ownSlabs = computed((): OwnSlabs | null => {
     const factory = this.litFactory();
     if (!factory || factory.slabs.length === 0) return null;
@@ -282,7 +279,7 @@ export class MapPage {
           of: 'factory',
           factoryId: factory.factoryId,
           pieces: new Set(factory.machines.map((machine) => machine.id)),
-          ownLogistics: new Set(factory.ownLogistics),
+          own: ownPieces(factory),
         }
       : null;
   });
@@ -291,7 +288,7 @@ export class MapPage {
     world: () => loaded(this.world),
     says: this.says,
     highlight: this.highlight,
-    shown: this.lift.shown,
+    shown: this.shown.fromAbove,
     platformsAreOnTheRailLayer: () => this.rails.showsPlatforms(),
     explainable: (machine) => this.explainer.explainable(machine),
     explain: (machine) => this.explainer.explain(machine, this.id()!),

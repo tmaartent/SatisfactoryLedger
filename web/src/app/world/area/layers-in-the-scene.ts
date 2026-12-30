@@ -300,7 +300,7 @@ function firstShown<Card>(
   cuts: Cuts,
 ): THREE.Intersection | undefined {
   standWhereDrawn(layer);
-  return pointer.hits(among).find((hit) => cuts.leaves(hit));
+  return pointer.hits(among).find((hit) => cuts.keepsVisible(hit));
 }
 
 function standWhereDrawn<Card>(layer: SceneLayer<Card, unknown>): void {

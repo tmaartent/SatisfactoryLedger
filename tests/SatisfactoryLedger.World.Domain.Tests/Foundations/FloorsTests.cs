@@ -26,6 +26,8 @@ public class FloorsTests
     private static StandingMachine Machine(string id, double x = 0, double y = 0, double feet = 0) => new(
         BuildableId.Of(id), Factory: null, [(x - 400, y - 400), (x + 400, y - 400), (x + 400, y + 400), (x - 400, y + 400)], feet);
 
+    private static LineInPlace Belt(params (double X, double Y, double Z)[] places) => new(LogisticsKind.Belt, places);
+
     private static FactoryInPlace Factory(params StandingMachine[] raised) => new([.. AtTheCorners, .. raised], [], []);
 
     private static FloorsOfAFactory FloorsOf(FactoryInPlace factory, params FoundationPiece[][] decks) => Slabs.Of([.. decks.SelectMany(deck => deck)]).FloorsOf(factory);
@@ -47,7 +49,7 @@ public class FloorsTests
     [InlineData(995)]
     public void A_floor_starts_at_a_slab_with_a_line_of_the_factory_on_it_up_to_3_metres_over_it(double height)
     {
-        FactoryInPlace factory = Factory() with { AlongItsLines = [(100, 100, height)] };
+        FactoryInPlace factory = Factory() with { Lines = [Belt((100, 100, height))] };
 
         Assert.Equal([0, 1000], HeightsOf(factory, Ground, Deck(top: 1000)));
     }
@@ -58,15 +60,28 @@ public class FloorsTests
     [InlineData(2900, 1050)]
     public void A_line_higher_up_under_the_slab_or_beside_it_starts_no_floor(double x, double height)
     {
-        FactoryInPlace factory = Factory(Machine("raised", feet: 2000)) with { AlongItsLines = [(x, 100, height)] };
+        FactoryInPlace factory = Factory(Machine("raised", feet: 2000)) with { Lines = [Belt((x, 100, height))] };
 
         Assert.Equal([0, 2000], HeightsOf(factory, Ground, Deck(top: 1000), Deck(top: 2000)));
     }
 
     [Fact]
+    public void A_lift_is_on_the_slabs_it_ends_on_and_a_deck_it_passes_through_stays_empty()
+    {
+        (double, double, double)[] throughTheMiddleDeck = [(100, 100, 100), (100, 100, 1100), (100, 100, 2100)];
+        FoundationPiece[][] decks = [Ground, Deck(top: 1000), Deck(top: 2000)];
+
+        FloorsOfAFactory byLift = FloorsOf(Factory() with { Lines = [new LineInPlace(LogisticsKind.Lift, throughTheMiddleDeck)] }, decks);
+
+        Assert.Equal([0, 2000], byLift.FromTheBottomUp.Select(floor => floor.Height));
+        Assert.Equal([1, 2], byLift.FromTheBottomUp[1].Slabs);
+        Assert.Equal([0, 1000, 2000], HeightsOf(Factory() with { Lines = [Belt(throughTheMiddleDeck)] }, decks));
+    }
+
+    [Fact]
     public void A_line_is_on_the_highest_slab_under_it()
     {
-        FactoryInPlace factory = Factory() with { AlongItsLines = [(100, 100, 1250)] };
+        FactoryInPlace factory = Factory() with { Lines = [Belt((100, 100, 1250))] };
 
         Assert.Equal([0, 1200], HeightsOf(factory, Ground, Deck(top: 1000), Deck(top: 1200)));
     }
@@ -277,7 +292,7 @@ public class FloorsTests
         FloorsOfAFactory FloorsOverAGroundSlabWithABelt(double lowest)
         {
             StandingMachine[] machines = [.. AtTheCorners.Select(machine => machine with { Feet = lowest }), Machine("raised", feet: lowest + 1000)];
-            return FloorsOf(new FactoryInPlace(machines, [], [(100, 100, 50)]), Ground, Deck(top: lowest), Deck(top: lowest + 1000));
+            return FloorsOf(new FactoryInPlace(machines, [], [Belt((100, 100, 50))]), Ground, Deck(top: lowest), Deck(top: lowest + 1000));
         }
 
         Assert.Equal([0, 1500, 2500], FloorsOverAGroundSlabWithABelt(lowest: 1500).FromTheBottomUp.Select(floor => floor.Height));
@@ -333,6 +348,28 @@ public class FloorsTests
     }
 
     [Fact]
+    public void A_floor_and_the_roof_start_at_the_underside_of_their_deck_not_at_that_of_the_layers_below_it()
+    {
+        FoundationPiece[] thickPieceInTheDeck = [.. Deck(top: 1000).Skip(1), Foundation(top: 1000, thickness: 400)];
+
+        FloorsOfAFactory floors = FloorsOf(Factory(Machine("raised", feet: 1000)), Ground, Deck(top: 900), thickPieceInTheDeck, Deck(top: 2000), Deck(top: 2100));
+
+        Assert.Equal([-100, 900], floors.FromTheBottomUp.Select(floor => floor.Underside));
+        Assert.Equal([1, 2], floors.FromTheBottomUp[1].Slabs);
+        Assert.Equal((2000, 1900), (floors.Roof!.Height, floors.Roof.Underside));
+    }
+
+    [Fact]
+    public void A_floor_starts_no_higher_for_a_platform_on_it_or_for_a_second_tower_a_little_higher()
+    {
+        FloorsOfAFactory floors = FloorsOf(
+            Factory(Machine("west", feet: 1000), Machine("east", x: 3 * Side, feet: 1300)),
+            Ground, Deck(top: 1000, along: 2), Deck(top: 1300, along: 2, x: 2 * Side));
+
+        Assert.Equal((1000, 900), (floors.FromTheBottomUp[1].Height, floors.FromTheBottomUp[1].Underside));
+    }
+
+    [Fact]
     public void A_factory_with_fewer_than_two_floors_has_none_and_no_roof()
     {
         FoundationPiece[] roof = Deck(top: 1000);
@@ -354,7 +391,7 @@ public class FloorsTests
         FactoryInPlace factory = Factory(Machine("low", feet: 500), Machine("west", feet: 1000), Machine("east", x: 3 * Side, feet: 1200)) with
         {
             Logistics = [new StandingLogistics(BuildableId.Of("splitter"), 100, 100, 500), new StandingLogistics(BuildableId.Of("container"), 900, 100, 2000)],
-            AlongItsLines = [(100, 100, 2050), (900, 100, 550)],
+            Lines = [Belt((100, 100, 2050)), Belt((900, 100, 550))],
         };
 
         static string Described(IEnumerable<FoundationPiece> of, FactoryInPlace standing)
@@ -374,7 +411,7 @@ public class FloorsTests
                 new FactoryInPlace(
                     [.. factory.Machines.OrderBy(_ => shuffle.Next())],
                     [.. factory.Logistics.OrderBy(_ => shuffle.Next())],
-                    [.. factory.AlongItsLines.OrderBy(_ => shuffle.Next())])));
+                    [.. factory.Lines.OrderBy(_ => shuffle.Next())])));
         }
     }
 }

@@ -1,4 +1,4 @@
-<button type="button" class="all" [attr.aria-pressed]="all()" (click)="lift().showAll()">
+<button type="button" class="all" [attr.aria-pressed]="all()" (click)="choice().showAll()">
   All
 </button>
 <div
@@ -16,7 +16,7 @@
         class="only"
         [attr.aria-pressed]="stop.shown"
         [attr.aria-label]="stop.label + ', ' + stop.metres + ' m'"
-        (click)="lift().showOnly(stop)"
+        (click)="choice().showOnly(stop)"
       >
         <strong>{{ stop.name }}</strong>
         <span class="height">{{ stop.metres }} m</span>
@@ -26,7 +26,7 @@
           type="button"
           class="more"
           [attr.aria-label]="'Add ' + stop.label"
-          (click)="lift().add(stop)"
+          (click)="choice().add(stop)"
         >
           <mat-icon>add</mat-icon>
         </button>
@@ -36,7 +36,7 @@
           class="more"
           [disabled]="!stop.canHide"
           [attr.aria-label]="'Hide ' + stop.label"
-          (click)="lift().hide(stop)"
+          (click)="choice().hide(stop)"
         >
           <mat-icon>remove</mat-icon>
         </button>

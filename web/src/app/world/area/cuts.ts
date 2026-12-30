@@ -34,10 +34,10 @@ export class Cuts {
     );
   }
 
-  leaves({ object, point }: Pick<THREE.Intersection, 'object' | 'point'>): boolean {
+  keepsVisible({ object, point }: Pick<THREE.Intersection, 'object' | 'point'>): boolean {
     return (
       this.around.every((plane) => plane.distanceToPoint(point) >= 0) &&
-      (isWhole(object) || this.lines.leaves(point.y))
+      (isWhole(object) || this.lines.keepsVisible(point.y))
     );
   }
 }

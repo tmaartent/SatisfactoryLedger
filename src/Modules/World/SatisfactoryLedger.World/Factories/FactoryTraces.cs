@@ -32,7 +32,7 @@ internal static class FactoryTraces
                 }
 
                 FactoryMembers members = traced.Members;
-                List<string> ownLogistics = Drawn(members.Logistics, buildables, piecesOfHub);
+                List<string> ownLogistics = WithEachHubOpenedIntoItsPieces(members.Logistics, buildables, piecesOfHub);
                 FloorsOfAFactory floors = onSlabs.FloorsOf(members.Machines, ownLogistics);
                 return new FactoryTrace(
                     factory.Id,
@@ -73,7 +73,7 @@ internal static class FactoryTraces
         FactoryMembers members = definition.TraceMembers(world, snapshot.Fluids.Select(ItemId.Of).ToHashSet());
         FlowReadings? readings = analysis is null ? null : AnalysisReadings.Of(world, analysis);
         return new FactoryPreview(
-            Drawn(members.Logistics, buildables, PiecesOfEachHub(snapshot)),
+            WithEachHubOpenedIntoItsPieces(members.Logistics, buildables, PiecesOfEachHub(snapshot)),
             Summaries(members.Outputs, buildables),
             Summaries(members.Inputs, buildables),
             PerItem(members.Outputs, (output, item) => FactoryHandovers.Leaving(world, readings!, output, item), readings is not null),
@@ -86,7 +86,7 @@ internal static class FactoryTraces
     private static ILookup<string, string> PiecesOfEachHub(SnapshotDocument snapshot) =>
         snapshot.HubOfPipePieces().ToLookup(entry => entry.Value, entry => entry.Key, StringComparer.Ordinal);
 
-    private static List<string> Drawn(
+    private static List<string> WithEachHubOpenedIntoItsPieces(
         IReadOnlySet<BuildableId> logistics, Dictionary<string, BuildableDocument> buildables, ILookup<string, string> piecesOfHub) =>
     [
         .. logistics

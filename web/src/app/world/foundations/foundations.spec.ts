@@ -229,19 +229,3 @@ describe('What a snapshot says about its foundations', () => {
     expect(foundations.missing()).toMatch(/^The foundations couldn't be loaded: /);
   });
 });
-
-describe('The underside of a slab', () => {
-  it('is that of its thinnest foundation, whatever ramp goes with it', async () => {
-    const foundations = await holding(
-      { size: [800, 800, 400], at: [0, 0, -200] },
-      { size: [800, 800, 100], at: [800, 0, -50] },
-      { of: 'ramp', size: [800, 800, 50], at: [1600, 0, -25] },
-    );
-
-    expect(foundations.undersideOf(0)).toBe(-100);
-  });
-
-  it('is not known for a slab without flat foundations', async () => {
-    expect((await holding({ of: 'invertedRamp' })).undersideOf(0)).toBeUndefined();
-  });
-});

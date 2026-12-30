@@ -7,8 +7,10 @@
 # Usage: scripts/agent/owner-drawing.sh <folder with map.json and foundations.json> [folder for screenshots]
 #   BASE=http://localhost:4200    an app that already runs, instead of building this checkout's
 #   VIEWS=scene                   only the 3D view, or only the map
-#   VIEWS=floors                  a factory's 3D view, all floors beside middle ones hidden; needs factories.json with floors
-#   VIEWS=map-floors              a floor of a factory chosen on the map; needs factories.json with floors
+#   VIEWS=floors                  a factory's 3D view with all floors, and with every other middle floor hidden;
+#                                 needs factories.json with floors (web/e2e/floors-drawing.mjs)
+#   VIEWS=map-floors              each floor chosen on the map in turn, for the two factories with the most floors;
+#                                 needs factories.json with floors (web/e2e/map-floors-drawing.mjs)
 set -euo pipefail
 root=$(git rev-parse --show-toplevel)
 folder=${1:-}

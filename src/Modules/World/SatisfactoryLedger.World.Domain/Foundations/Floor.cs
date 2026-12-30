@@ -1,3 +1,3 @@
 namespace SatisfactoryLedger.World.Domain.Foundations;
 
-public sealed record Floor(double Height, IReadOnlyList<int> Slabs, IReadOnlyList<BuildableId> Buildings);
+public sealed record Floor(double Height, double Underside, IReadOnlyList<int> Slabs, IReadOnlyList<BuildableId> Buildings);

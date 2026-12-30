@@ -25,7 +25,6 @@ function showing(...buildings: StandingBuilding[]) {
     whatIsShown({
       buildings: held,
       factory: () => undefined,
-      undersideOf: () => undefined,
     }),
   );
 }
@@ -81,27 +80,30 @@ describe('What the height slider shows', () => {
 
 const threeFloorsAndARoof: FactoryWithFloors = {
   floors: [
-    { number: 1, height: 100, slabs: [0], buildings: ['smelter'] },
-    { number: 2, height: 1300, slabs: [3, 4], buildings: ['raised', 'poking out'] },
-    { number: 3, height: 2500, slabs: [6], buildings: ['container'] },
+    { number: 1, height: 100, underside: 0, slabs: [0], buildings: ['smelter'] },
+    {
+      number: 2,
+      height: 1300,
+      underside: 1200,
+      slabs: [3, 4],
+      buildings: ['raised', 'poking out'],
+    },
+    { number: 3, height: 2500, underside: 2100, slabs: [6], buildings: ['container'] },
   ],
-  roof: { height: 3700, slabs: [8] },
+  roof: { height: 3700, underside: 3600, slabs: [8] },
 };
 
-const thicknesses: Record<number, number> = { 0: 100, 3: 100, 4: 500, 6: 400, 8: 100 };
 const tops: Record<number, number> = { 0: 100, 3: 1300, 4: 1800, 6: 2500, 8: 3700 };
 
-function inTheLift(first: FactoryWithFloors | undefined = threeFloorsAndARoof) {
+function inThePanel(first: FactoryWithFloors | undefined = threeFloorsAndARoof) {
   const factory = signal<FactoryWithFloors | undefined>(first);
-  const undersides = signal(true);
   const shown = TestBed.runInInjectionContext(() =>
     whatIsShown({
       buildings: () => [smelter, building('high', 2500, 3000)],
       factory,
-      undersideOf: (slab) => (undersides() ? tops[slab] - thicknesses[slab] : undefined),
     }),
   );
-  return { ...shown, factory, undersides };
+  return { ...shown, factory };
 }
 
 const stands = (shown: Shown, id: string, z: number) =>
@@ -109,7 +111,7 @@ const stands = (shown: Shown, id: string, z: number) =>
 
 describe('What the lift panel of a factory shows (BR-W16)', () => {
   it('has a stop for each floor from the bottom up with its number and height, and one for the roof', () => {
-    const { stops, slider } = inTheLift();
+    const { stops, slider } = inThePanel();
 
     expect(stops().map(({ name, label, metres }) => [name, label, metres])).toEqual([
       ['1', 'Floor 1', 1],
@@ -121,13 +123,13 @@ describe('What the lift panel of a factory shows (BR-W16)', () => {
   });
 
   it('has no stop for the roof of a factory without one', () => {
-    const { stops } = inTheLift({ ...threeFloorsAndARoof, roof: null });
+    const { stops } = inThePanel({ ...threeFloorsAndARoof, roof: null });
 
     expect(stops().map(({ name }) => name)).toEqual(['1', '2', '3']);
   });
 
   it('leaves the height slider to a view without floors: of no factory, or before the floors are in', () => {
-    const { stops, slider, factory } = inTheLift({ floors: [], roof: null });
+    const { stops, slider, factory } = inThePanel({ floors: [], roof: null });
     expect(stops()).toEqual([]);
     expect(slider()).toEqual({ low: 0, high: 25, at: 25 });
 
@@ -137,7 +139,7 @@ describe('What the lift panel of a factory shows (BR-W16)', () => {
   });
 
   it('starts at everything, shows one floor on a press, and everything again on All', () => {
-    const { stops, drawn, showOnly, showAll } = inTheLift();
+    const { stops, drawn, showOnly, showAll } = inThePanel();
     const on = () => stops().map(({ shown }) => shown);
     expect(on()).toEqual([true, true, true, true]);
 
@@ -152,7 +154,7 @@ describe('What the lift panel of a factory shows (BR-W16)', () => {
   });
 
   it('starts at everything again with another factory', () => {
-    const { stops, showOnly, factory } = inTheLift();
+    const { stops, showOnly, factory } = inThePanel();
     showOnly(stops()[1]);
 
     factory.set({ ...threeFloorsAndARoof });
@@ -160,19 +162,8 @@ describe('What the lift panel of a factory shows (BR-W16)', () => {
     expect(stops().every(({ shown }) => shown)).toBe(true);
   });
 
-  it('keeps the floor chosen when the foundations come in after it', () => {
-    const { stops, showOnly, undersides, drawn } = inTheLift();
-    undersides.set(false);
-    showOnly(stops()[1]);
-    expect(drawn().ranges).toEqual([{ from: 1300, to: 2500 }]);
-
-    undersides.set(true);
-
-    expect(drawn().ranges).toEqual([{ from: 1200, to: 2100 }]);
-  });
-
   it("shows a building of the factory whole with the floor it's on, however high it stands", () => {
-    const { stops, drawn, showOnly } = inTheLift();
+    const { stops, drawn, showOnly } = inThePanel();
 
     showOnly(stops()[1]);
 
@@ -181,7 +172,7 @@ describe('What the lift panel of a factory shows (BR-W16)', () => {
   });
 
   it('shows a building of others by the height of its feet, up to 5 cm below a floor, all under floor 2 with floor 1', () => {
-    const { stops, drawn, showOnly } = inTheLift();
+    const { stops, drawn, showOnly } = inThePanel();
     const showsAt = (...heights: number[]) => heights.map((z) => stands(drawn(), 'other', z));
 
     showOnly(stops()[0]);
@@ -193,7 +184,7 @@ describe('What the lift panel of a factory shows (BR-W16)', () => {
   });
 
   it('shows the slabs of a floor whole with it, a raised platform or an empty slab included, and the roof on its own', () => {
-    const { stops, drawn, showOnly } = inTheLift();
+    const { stops, drawn, showOnly } = inThePanel();
     const slabs = () =>
       [0, 3, 4, 6, 8].filter((slab) => drawn().slab({ slab, top: tops[slab] }) === 'whole');
 
@@ -205,7 +196,7 @@ describe('What the lift panel of a factory shows (BR-W16)', () => {
   });
 
   it('shows a slab of no floor by the height of its top, and cuts foundations without a slab', () => {
-    const { stops, drawn, showOnly } = inTheLift();
+    const { stops, drawn, showOnly } = inThePanel();
 
     showOnly(stops()[1]);
 
@@ -215,7 +206,7 @@ describe('What the lift panel of a factory shows (BR-W16)', () => {
   });
 
   it('cuts lines at the underside of its floor and of the next one, with no edge below floor 1 or above the last', () => {
-    const { stops, drawn, showOnly } = inTheLift();
+    const { stops, drawn, showOnly } = inThePanel();
     const rangesAt = (index: number) => {
       showOnly(stops()[index]);
       return drawn().ranges;
@@ -229,7 +220,7 @@ describe('What the lift panel of a factory shows (BR-W16)', () => {
   });
 
   it('holds for what is picked or lit up too, which the height slider leaves alone', () => {
-    const { stops, lit, showOnly } = inTheLift();
+    const { stops, lit, showOnly } = inThePanel();
     showOnly(stops()[1]);
     expect(stands(lit(), 'smelter', 100)).toBe(false);
     expect(lit().ranges).toEqual([{ from: 1200, to: 2100 }]);
@@ -243,108 +234,109 @@ describe('What the lift panel of a factory shows (BR-W16)', () => {
   });
 });
 
-describe('Several floors at once in the lift (BR-W16)', () => {
-  const on = ({ stops }: ReturnType<typeof inTheLift>) =>
+describe('Several floors at once in the lift panel (BR-W16)', () => {
+  const on = ({ stops }: ReturnType<typeof inThePanel>) =>
     stops()
       .filter(({ shown }) => shown)
       .map(({ name }) => name);
-  const named = ({ stops }: ReturnType<typeof inTheLift>, name: string) =>
+  const named = ({ stops }: ReturnType<typeof inThePanel>, name: string) =>
     stops().find((stop) => stop.name === name)!;
   const fourFloors: FactoryWithFloors = {
     floors: [100, 1300, 2500, 3700].map((height, index) => ({
       number: index + 1,
       height,
+      underside: height,
       slabs: [],
       buildings: [],
     })),
-    roof: { height: 4900, slabs: [] },
+    roof: { height: 4900, underside: 4900, slabs: [] },
   };
 
   it('adds the floors up to one, from below and from above', () => {
-    const lift = inTheLift(fourFloors);
-    lift.showOnly(named(lift, '1'));
-    lift.add(named(lift, '3'));
-    expect(on(lift)).toEqual(['1', '2', '3']);
+    const panel = inThePanel(fourFloors);
+    panel.showOnly(named(panel, '1'));
+    panel.add(named(panel, '3'));
+    expect(on(panel)).toEqual(['1', '2', '3']);
 
-    lift.showOnly(named(lift, '4'));
-    lift.add(named(lift, '2'));
-    expect(on(lift)).toEqual(['2', '3', '4']);
+    panel.showOnly(named(panel, '4'));
+    panel.add(named(panel, '2'));
+    expect(on(panel)).toEqual(['2', '3', '4']);
   });
 
   it('hides one, also in the middle, and brings only that one back', () => {
-    const lift = inTheLift(fourFloors);
+    const panel = inThePanel(fourFloors);
 
-    lift.hide(named(lift, '2'));
-    lift.hide(named(lift, '3'));
-    expect(on(lift)).toEqual(['1', '4', 'Roof']);
+    panel.hide(named(panel, '2'));
+    panel.hide(named(panel, '3'));
+    expect(on(panel)).toEqual(['1', '4', 'Roof']);
 
-    lift.add(named(lift, '3'));
-    expect(on(lift)).toEqual(['1', '3', '4', 'Roof']);
+    panel.add(named(panel, '3'));
+    expect(on(panel)).toEqual(['1', '3', '4', 'Roof']);
   });
 
   it('takes the roof off and puts it back on, whatever floors are shown', () => {
-    const lift = inTheLift(fourFloors);
-    lift.hide(named(lift, 'Roof'));
-    expect(on(lift)).toEqual(['1', '2', '3', '4']);
+    const panel = inThePanel(fourFloors);
+    panel.hide(named(panel, 'Roof'));
+    expect(on(panel)).toEqual(['1', '2', '3', '4']);
 
-    lift.showOnly(named(lift, '1'));
-    lift.add(named(lift, 'Roof'));
-    expect(on(lift)).toEqual(['1', 'Roof']);
+    panel.showOnly(named(panel, '1'));
+    panel.add(named(panel, 'Roof'));
+    expect(on(panel)).toEqual(['1', 'Roof']);
 
-    lift.showOnly(named(lift, 'Roof'));
-    lift.add(named(lift, '2'));
-    expect(on(lift)).toEqual(['2', 'Roof']);
+    panel.showOnly(named(panel, 'Roof'));
+    panel.add(named(panel, '2'));
+    expect(on(panel)).toEqual(['2', 'Roof']);
   });
 
   it('keeps the last floor shown, and the roof when it is all there is', () => {
-    const lift = inTheLift(fourFloors);
+    const panel = inThePanel(fourFloors);
     const canHide = () =>
-      lift
+      panel
         .stops()
         .filter((stop) => stop.canHide)
         .map(({ name }) => name);
     expect(canHide()).toEqual(['1', '2', '3', '4', 'Roof']);
 
-    lift.showOnly(named(lift, '2'));
-    lift.add(named(lift, 'Roof'));
+    panel.showOnly(named(panel, '2'));
+    panel.add(named(panel, 'Roof'));
     expect(canHide()).toEqual(['Roof']);
-    lift.hide(named(lift, '2'));
-    expect(on(lift)).toEqual(['2', 'Roof']);
+    panel.hide(named(panel, '2'));
+    expect(on(panel)).toEqual(['2', 'Roof']);
 
-    lift.showOnly(named(lift, 'Roof'));
+    panel.showOnly(named(panel, 'Roof'));
     expect(canHide()).toEqual([]);
-    lift.hide(named(lift, 'Roof'));
-    expect(on(lift)).toEqual(['Roof']);
+    panel.hide(named(panel, 'Roof'));
+    expect(on(panel)).toEqual(['Roof']);
   });
 
   it('picks the floors between two, whichever comes first', () => {
-    const lift = inTheLift(fourFloors);
+    const panel = inThePanel(fourFloors);
 
-    lift.showBetween(named(lift, '3'), named(lift, '2'));
-    expect(on(lift)).toEqual(['2', '3']);
-    lift.showBetween(named(lift, '3'), named(lift, 'Roof'));
-    expect(on(lift)).toEqual(['3', '4', 'Roof']);
+    panel.showBetween(named(panel, '3'), named(panel, '2'));
+    expect(on(panel)).toEqual(['2', '3']);
+    panel.showBetween(named(panel, '3'), named(panel, 'Roof'));
+    expect(on(panel)).toEqual(['3', '4', 'Roof']);
   });
 
   it('cuts lines at every edge beside a hidden middle floor, and as one range where floors meet', () => {
-    const lift = inTheLift();
-    lift.hide(named(lift, '2'));
-    expect(lift.drawn().ranges).toEqual([
+    const panel = inThePanel();
+    panel.hide(named(panel, '2'));
+    expect(panel.drawn().ranges).toEqual([
       { from: -Infinity, to: 1200 },
       { from: 2100, to: Infinity },
     ]);
 
-    lift.hide(named(lift, 'Roof'));
-    expect(lift.drawn().ranges).toEqual([
+    panel.hide(named(panel, 'Roof'));
+    expect(panel.drawn().ranges).toEqual([
       { from: -Infinity, to: 1200 },
       { from: 2100, to: 3600 },
     ]);
   });
 
   it('shows a line when any part of it is in a range', () => {
-    const lift = inTheLift();
-    lift.hide(named(lift, '2'));
-    const shows = (lowest: number, highest: number) => lift.lit().line({ lowest, highest });
+    const panel = inThePanel();
+    panel.hide(named(panel, '2'));
+    const shows = (lowest: number, highest: number) => panel.lit().line({ lowest, highest });
 
     expect(shows(200, 300)).toBe(true);
     expect(shows(1300, 2000)).toBe(false);
@@ -353,12 +345,17 @@ describe('Several floors at once in the lift (BR-W16)', () => {
   });
 
   it('shows the buildings of others and the slabs of no floor in every range', () => {
-    const lift = inTheLift();
-    lift.hide(named(lift, '2'));
+    const panel = inThePanel();
+    panel.hide(named(panel, '2'));
 
     const heights = [100, 1300, 2500, 3700];
-    expect(heights.map((z) => stands(lift.drawn(), 'other', z))).toEqual([true, false, true, true]);
-    expect(heights.map((top) => lift.drawn().slab({ slab: 20, top }))).toEqual([
+    expect(heights.map((z) => stands(panel.drawn(), 'other', z))).toEqual([
+      true,
+      false,
+      true,
+      true,
+    ]);
+    expect(heights.map((top) => panel.drawn().slab({ slab: 20, top }))).toEqual([
       'whole',
       'hidden',
       'whole',
@@ -367,11 +364,11 @@ describe('Several floors at once in the lift (BR-W16)', () => {
   });
 
   it('is everything again once each floor and the roof are back', () => {
-    const lift = inTheLift();
-    lift.hide(named(lift, '2'));
-    lift.add(named(lift, '2'));
+    const panel = inThePanel();
+    panel.hide(named(panel, '2'));
+    panel.add(named(panel, '2'));
 
-    expect(lift.drawn().slab({ slab: null, top: null })).toBe('whole');
+    expect(panel.drawn().slab({ slab: null, top: null })).toBe('whole');
   });
 });
 
@@ -384,17 +381,16 @@ describe('A floor of a factory seen from above, on the map (BR-W16)', () => {
       machines: ['smelter', 'raised', 'poking out'].map((id) => ({ id })),
       ownLogistics: ['container', 'pump', 'lift'],
     });
-    const lift = TestBed.runInInjectionContext(() =>
-      whatIsShownFromAbove({ factory, undersideOf: (slab) => tops[slab] - thicknesses[slab] }),
-    );
-    const only = (name: string) => lift.showOnly(lift.stops().find((stop) => stop.name === name)!);
+    const panel = TestBed.runInInjectionContext(() => whatIsShownFromAbove(factory));
+    const only = (name: string) =>
+      panel.showOnly(panel.stops().find((stop) => stop.name === name)!);
     const has = (id: string, z: number) =>
-      lift.shown().building({ id, position: { x: 0, y: 0, z } });
+      panel.fromAbove().building({ id, position: { x: 0, y: 0, z } });
     const heightsOf = (id: string, ...heights: number[]) => {
-      const parts = lift.shown().partsOf(id, () => heights.map((z) => ({ x: z, y: 0, z })));
+      const parts = panel.fromAbove().partsOf(id, () => heights.map((z) => ({ x: z, y: 0, z })));
       return parts === 'whole' ? parts : parts.map((part) => part.map(({ z }) => z));
     };
-    return { ...lift, factory, only, has, heightsOf };
+    return { ...panel, factory, only, has, heightsOf };
   };
 
   it('hides only what is its own on the other floors, and leaves the rest of the world', () => {
@@ -410,7 +406,7 @@ describe('A floor of a factory seen from above, on the map (BR-W16)', () => {
   });
 
   it('hides its slabs of the other floors, never the ground slab, a slab of another or one without a number', () => {
-    const { only, shown } = fromAbove();
+    const { only, fromAbove: shown } = fromAbove();
     only('2');
 
     const isShown = (slab: number | null, top: number) => shown().slab({ slab, top });

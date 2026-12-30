@@ -4,6 +4,16 @@ export interface TracedFactory {
   machines: { id: string; owner: string }[];
 }
 
+export function ownPieces({
+  machines,
+  ownLogistics,
+}: {
+  machines: readonly { id: string }[];
+  ownLogistics: readonly string[];
+}): ReadonlySet<string> {
+  return new Set([...machines.map(({ id }) => id), ...ownLogistics]);
+}
+
 export interface OutlinedFactory {
   factoryId: string;
   name: string;
