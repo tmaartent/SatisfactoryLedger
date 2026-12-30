@@ -439,7 +439,7 @@ class AreaDrawing {
     );
     const hit = press
       .hits(shown)
-      .find((h) => !h.object.userData['conveyors'] || this.cuts.leaves(h));
+      .find((h) => !h.object.userData['conveyors'] || this.cuts.keepsVisible(h));
     if (!hit) return null;
     return {
       building: hit.object.userData['building'] ?? null,

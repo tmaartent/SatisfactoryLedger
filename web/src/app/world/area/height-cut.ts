@@ -25,7 +25,7 @@ export class HeightCut {
     );
   }
 
-  leaves(metresUp: number): boolean {
+  keepsVisible(metresUp: number): boolean {
     return this.ranges.value
       .slice(0, this.count.value)
       .some(({ x: from, y: to }) => from <= metresUp && metresUp <= to);

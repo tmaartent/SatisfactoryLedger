@@ -62,7 +62,7 @@ import { problemMessage, whenAnalysed } from '../../shared/problem';
 import { runSummary } from '../arrangement/run-settings';
 import { AreaDrag, AreaSelection, ctrlOrCommand } from './area-selection';
 import { Area } from '../area/area-model';
-import { factoryColour } from '../area/factory-outlines';
+import { factoryColour, ownPieces } from '../area/factory-outlines';
 import { buildableText } from '../buildable-text';
 import {
   LogisticsFillOnTheMap,
@@ -282,7 +282,7 @@ export class MapPage {
           of: 'factory',
           factoryId: factory.factoryId,
           pieces: new Set(factory.machines.map((machine) => machine.id)),
-          ownLogistics: new Set(factory.ownLogistics),
+          own: ownPieces(factory),
         }
       : null;
   });

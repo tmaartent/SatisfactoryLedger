@@ -279,13 +279,13 @@ describe('the area in the 3D view', () => {
     expect(drawn('container').visible).toBe(false);
     expect(drawn('smelter').visible).toBe(true);
     expect(tubes()[0].visible).toBe(false);
-    expect(area.cuts.lines.leaves(2)).toBe(true);
-    expect(area.cuts.lines.leaves(2.01)).toBe(false);
+    expect(area.cuts.lines.keepsVisible(2)).toBe(true);
+    expect(area.cuts.lines.keepsVisible(2.01)).toBe(false);
 
     shown.set(everything);
     settled();
     expect(drawn('container').visible).toBe(true);
-    expect(area.cuts.lines.leaves(5000)).toBe(true);
+    expect(area.cuts.lines.keepsVisible(5000)).toBe(true);
   });
 
   it('lets go of the selected building once a floor hides it, and keeps it under the height slider', () => {

@@ -154,7 +154,7 @@ const highlightedIronHub = {
   of: 'factory',
   factoryId: 'iron',
   pieces: new Set(['smelter', 'sink']),
-  ownLogistics: new Set(['splitter']),
+  own: new Set(['smelter', 'sink', 'splitter']),
 } satisfies Highlight;
 
 const onScreen = (touch: boolean) =>
@@ -364,7 +364,7 @@ describe('the buildings and belts on the map', () => {
         of: 'factory',
         factoryId: 'empty',
         pieces: new Set(),
-        ownLogistics: new Set(),
+        own: new Set(),
       });
       TestBed.tick();
 

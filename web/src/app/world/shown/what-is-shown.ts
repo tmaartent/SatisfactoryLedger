@@ -2,6 +2,7 @@ import { computed, linkedSignal, signal, Signal } from '@angular/core';
 
 import { FactoryTrace } from '../../api/models/factory-trace';
 import { Position } from '../../shared/display';
+import { ownPieces } from '../area/factory-outlines';
 
 export interface StandingBuilding {
   readonly id: string;
@@ -198,7 +199,7 @@ export function whatIsShownFromAbove({
 
 function hidingOnly(factory: FactoryFromAbove, shown: Shown): ShownFromAbove {
   const slabs = new Set(factory.slabs);
-  const pieces = new Set([...factory.machines.map(({ id }) => id), ...factory.ownLogistics]);
+  const pieces = ownPieces(factory);
   return {
     building: (building) => !pieces.has(building.id) || shown.building(building),
     slab: ({ slab, top }) =>

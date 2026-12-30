@@ -63,7 +63,7 @@ internal sealed class SlabsInAFactory
         }
 
         ILookup<int, int> slabsOf = slabs.ToLookup(slab => floorOf[slab.Number], slab => slab.Number);
-        ILookup<int, BuildableId> buildingsOf = factory.Machines.Select(machine => (machine.Id, Floor: FloorOf(SlabUnder(machine), machine.Feet)))
+        ILookup<int, BuildableId> buildingsOf = factory.Machines.Select(machine => (machine.Id, Floor: FloorOf(MostOften.Of(SlabsUnder(machine)), machine.Feet)))
             .Concat(factory.Logistics.Select(piece => (piece.Id, Floor: FloorOf(SlabUnder(piece.X, piece.Y, piece.Feet), piece.Feet))))
             .OrderBy(building => building.Id.Id, StringComparer.Ordinal)
             .ToLookup(building => building.Floor, building => building.Id);
@@ -87,13 +87,6 @@ internal sealed class SlabsInAFactory
     private IEnumerable<int> SlabsUnder(StandingMachine machine) => parts
         .SharingMoreThan(Tolerance.Centimetres, new GroundCovered(machine.Footprint), part => part.CarriesFeetAt(machine.Feet))
         .Select(found => found.Slab);
-
-    private int? SlabUnder(StandingMachine machine) => SlabsUnder(machine)
-        .CountBy(slab => slab)
-        .OrderByDescending(slab => slab.Value)
-        .ThenBy(slab => slab.Key)
-        .Select(slab => (int?)slab.Key)
-        .FirstOrDefault();
 
     private int? SlabUnder(double x, double y, double height) =>
         parts.HighestSlabUnder(x, y, height - HighestLineOnASlab, height + Tolerance.Centimetres);
