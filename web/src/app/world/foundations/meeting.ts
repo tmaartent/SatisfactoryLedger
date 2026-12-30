@@ -9,11 +9,24 @@ export interface Meeting<Corners> {
   readonly alone: readonly Corners[];
 }
 
-export const LongestSideThatMeetsWhole = 401;
-
+const LongestSideThatMeetsWhole = 401;
 const MetCentimetres = 5;
 const SquareCentimetres = 2 * MetCentimetres;
 const MoreSquaresThanTheWorldIsWide = 1_000_000;
+
+export function partsThatMeet<End>(
+  from: End,
+  to: End,
+  centimetres: number,
+  halfway: () => End,
+): (readonly [End, End])[] {
+  if (centimetres <= LongestSideThatMeetsWhole) return [[from, to]];
+  const middle = halfway();
+  return [
+    [from, middle],
+    [middle, to],
+  ];
+}
 
 export function meeting<Corners extends readonly Place[]>(
   all: readonly Corners[],
