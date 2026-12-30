@@ -2,6 +2,13 @@ namespace SatisfactoryLedger.World.Domain.Foundations;
 
 internal readonly record struct LevelPlace(Corner Middle, double Cos, double Sin, double HalfX, double HalfY)
 {
+    public bool CanTouch(LevelPlace other)
+    {
+        (double x, double y) = (other.Middle.X - Middle.X, other.Middle.Y - Middle.Y);
+        double furthest = HalfX + HalfY + other.HalfX + other.HalfY + (4 * Tolerance.Centimetres);
+        return Math.Abs(other.Middle.Z - Middle.Z) <= Tolerance.Centimetres && (x * x) + (y * y) <= furthest * furthest;
+    }
+
     public double SharedWith(Edge edge)
     {
         (double fromX, double fromY) = Seen(edge.From);

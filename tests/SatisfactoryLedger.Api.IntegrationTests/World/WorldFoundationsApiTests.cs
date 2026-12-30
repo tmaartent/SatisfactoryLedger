@@ -152,8 +152,7 @@ public sealed class WorldFoundationsApiTests(LedgerApiFactory api) : IAsyncLifet
         return (snapshot, (await defined.Content.ReadFromJsonAsync<Factory>(TestContext.Current.CancellationToken))!);
     }
 
-    private async Task<int[]> SlabsOfTheFactoryAsync(Snapshot snapshot) =>
-        Assert.Single(await _client.GetAsync<FactoryTrace[]>($"/api/v1/world/snapshots/{snapshot.Id}/factories")).Slabs;
+    private async Task<int[]> SlabsOfTheFactoryAsync(Snapshot snapshot) => (await TheFactoryInAsync(snapshot)).Slabs;
 
     [Trait("Rule", "BR-W15")]
     [Fact]
@@ -182,6 +181,53 @@ public sealed class WorldFoundationsApiTests(LedgerApiFactory api) : IAsyncLifet
         await ForgetFoundationsAsync(snapshot);
 
         Assert.Empty(await SlabsOfTheFactoryAsync(snapshot));
+    }
+
+    private static readonly string[] RefineriesUnderDecks =
+        [.. new[] { "2147345760", "2147318851", "2147227986", "2147255085", "2147170572" }.Select(number => WorldClient.Id($"Build_OilRefinery_C_{number}"))];
+
+    private async Task<(Snapshot Snapshot, Factory Factory)> DefineRefiningAsync()
+    {
+        await _client.ImportAsync(CatalogClient.GameFile);
+        Snapshot snapshot = await _client.ImportSaveAsync(WorldClient.PipeTestWorld);
+        HttpResponseMessage defined = await _client.DefineFactoryAsync(snapshot.SessionName, "Refining", RefineriesUnderDecks);
+        defined.EnsureSuccessStatusCode();
+        return (snapshot, (await defined.Content.ReadFromJsonAsync<Factory>(TestContext.Current.CancellationToken))!);
+    }
+
+    private async Task<FactoryTrace> TheFactoryInAsync(Snapshot snapshot) =>
+        Assert.Single(await _client.GetAsync<FactoryTrace[]>($"/api/v1/world/snapshots/{snapshot.Id}/factories"));
+
+    [Trait("Rule", "BR-W16")]
+    [Fact]
+    public async Task A_factory_has_its_floors_from_the_ground_up_and_they_follow_its_edits_without_an_import()
+    {
+        (Snapshot snapshot, Factory factory) = await DefineRefiningAsync();
+
+        Floor[] floors = (await TheFactoryInAsync(snapshot)).Floors;
+
+        Assert.Equal([(1, -1610.7), (2, -810.7), (3, -310.7)], floors.Select(floor => (floor.Number, floor.Height)));
+        Assert.Equal([[0], [48, 49, 93, 94], [127, 133]], floors.Select(floor => floor.Slabs));
+        Assert.Subset(floors[0].Buildings.ToHashSet(), RefineriesUnderDecks.ToHashSet());
+
+        (await _client.EditFactoryAsync(factory.Id, "Refining", RefineriesUnderDecks[0])).EnsureSuccessStatusCode();
+        Assert.Empty((await TheFactoryInAsync(snapshot)).Floors);
+
+        (await _client.EditFactoryAsync(factory.Id, "Refining", RefineriesUnderDecks)).EnsureSuccessStatusCode();
+        Assert.Equal(3, (await TheFactoryInAsync(snapshot)).Floors.Length);
+    }
+
+    [Trait("Rule", "BR-W16")]
+    [Fact]
+    public async Task A_factory_has_no_floors_in_a_snapshot_from_before_foundations_were_read()
+    {
+        (Snapshot snapshot, _) = await DefineRefiningAsync();
+
+        await ForgetFoundationsAsync(snapshot);
+
+        FactoryTrace factory = await TheFactoryInAsync(snapshot);
+        Assert.Empty(factory.Floors);
+        Assert.Null(factory.Roof);
     }
 
     [Fact]

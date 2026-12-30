@@ -120,7 +120,7 @@ internal static class ExistingWays
         foreach ((BuildableDocument building, int index) in buildings.Select((building, index) => (building, index)))
         {
             List<WorldPoint> along = building.Curve is { Count: > 0 } curve
-                ? Sampled(curve)
+                ? [.. CurvePointDocument.Along(curve).Select(point => new WorldPoint(point.X, point.Y, point.Z))]
                 : building.Position is { } position ? [new WorldPoint(position.X, position.Y, position.Z)] : [];
             if ((points.Count > 0 ? points[^1] : before) is { } last && along.Count > 1 && Distance(last, along[^1]) < Distance(last, along[0]))
             {
@@ -134,30 +134,6 @@ internal static class ExistingWays
             }
 
             points.AddRange(along);
-        }
-
-        return points;
-    }
-
-    private const int StepsPerStretch = 6;
-
-    private static List<WorldPoint> Sampled(IReadOnlyList<CurvePointDocument> curve)
-    {
-        List<WorldPoint> points = [new WorldPoint(curve[0].Location.X, curve[0].Location.Y, curve[0].Location.Z)];
-        for (int i = 0; i + 1 < curve.Count; i++)
-        {
-            (PositionDocument from, PositionDocument to) = (curve[i].Location, curve[i + 1].Location);
-            (PositionDocument leave, PositionDocument arrive) = (curve[i].LeaveTangent, curve[i + 1].ArriveTangent);
-            for (int step = 1; step <= StepsPerStretch; step++)
-            {
-                double t = (double)step / StepsPerStretch;
-                (double h00, double h10, double h01, double h11) =
-                    ((2 * t * t * t) - (3 * t * t) + 1, (t * t * t) - (2 * t * t) + t, (-2 * t * t * t) + (3 * t * t), (t * t * t) - (t * t));
-                points.Add(new WorldPoint(
-                    (h00 * from.X) + (h10 * leave.X) + (h01 * to.X) + (h11 * arrive.X),
-                    (h00 * from.Y) + (h10 * leave.Y) + (h01 * to.Y) + (h11 * arrive.Y),
-                    (h00 * from.Z) + (h10 * leave.Z) + (h01 * to.Z) + (h11 * arrive.Z)));
-            }
         }
 
         return points;

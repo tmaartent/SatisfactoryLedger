@@ -1,6 +1,7 @@
 using SatisfactoryLedger.World.Analysis;
 using SatisfactoryLedger.World.Contracts.Analysis;
 using SatisfactoryLedger.World.Domain;
+using SatisfactoryLedger.World.Domain.Foundations;
 using SatisfactoryLedger.World.Domain.Tracing;
 using SatisfactoryLedger.World.Foundations;
 using SatisfactoryLedger.World.Snapshots;
@@ -17,7 +18,7 @@ internal static class FactoryTraces
 
         SnapshotFactories inSnapshot = SnapshotFactories.Of(snapshot, factories);
 
-        ILookup<Guid, int> slabsOf = SlabsOfFactories.In(snapshot, foundations, inSnapshot.Owners);
+        var onSlabs = new FactoriesOnSlabs(snapshot, buildables, foundations, inSnapshot.Owners);
 
         return
         [
@@ -27,10 +28,13 @@ internal static class FactoryTraces
                 List<BuildableReference> missing = [.. traced.Missing.Select(machine => new BuildableReference(machine.Id, machine.ClassName))];
                 if (!traced.IsTraceable)
                 {
-                    return new FactoryTrace(factory.Id, factory.Name, false, [], 0, [], [], [], [], missing);
+                    return new FactoryTrace(factory.Id, factory.Name, false, [], 0, [], [], [], Roof: null, [], [], missing);
                 }
 
                 FactoryMembers members = traced.Members;
+                List<string> ownLogistics = Drawn(members.Logistics, buildables, piecesOfHub);
+                FloorsOfAFactory floors = onSlabs.FloorsOf(
+                    members.Machines, ownLogistics, Drawn(traced.Connected.Where(id => buildables[id.Id].Kind is not null), buildables, piecesOfHub));
                 return new FactoryTrace(
                     factory.Id,
                     factory.Name,
@@ -42,8 +46,10 @@ internal static class FactoryTraces
                             .OrderBy(machine => machine.Id, StringComparer.Ordinal)
                     ],
                     members.Logistics.Count,
-                    Drawn(members.Logistics, buildables, piecesOfHub),
-                    [.. slabsOf[factory.Id]],
+                    ownLogistics,
+                    onSlabs.SlabsOf(factory.Id),
+                    FloorSummary.AllOf(floors),
+                    RoofSummary.Of(floors.Roof),
                     Summaries(members.Outputs, buildables),
                     Summaries(members.Inputs, buildables),
                     missing);
@@ -79,7 +85,7 @@ internal static class FactoryTraces
     }
 
     private static List<string> Drawn(
-        IReadOnlySet<BuildableId> logistics, Dictionary<string, BuildableDocument> buildables, ILookup<string, string> piecesOfHub) =>
+        IEnumerable<BuildableId> logistics, Dictionary<string, BuildableDocument> buildables, ILookup<string, string> piecesOfHub) =>
     [
         .. logistics
             .SelectMany(piece => buildables[piece.Id].Kind == LogisticsKind.PipeNetwork ? piecesOfHub[piece.Id] : [piece.Id])

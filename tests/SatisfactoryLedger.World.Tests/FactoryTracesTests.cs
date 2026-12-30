@@ -1,4 +1,6 @@
+using SatisfactoryLedger.Catalog.Contracts;
 using SatisfactoryLedger.World.Factories;
+using SatisfactoryLedger.World.Foundations;
 using SatisfactoryLedger.World.Snapshots;
 
 using static SatisfactoryLedger.World.Tests.TestWorldSnapshot;
@@ -140,5 +142,37 @@ public class FactoryTracesTests
         FactoryPreview preview = FactoryTraces.Preview(Document, [SmelterA, SmelterB, ConstructorC], analysis: null);
 
         Assert.Equal([new PreviewItem("Desc_IronPlate_C", null)], preview.Leaving);
+    }
+
+    private static FoundationsDocument DecksAround(PositionDocument middle, params double[] heights) => new(UnknownToTheCatalog: false,
+    [
+        new FoundationClassDocument("Build_Foundation_8x1_01_C", CatalogFoundationShape.Flat, CatalogFoundationTop.Flat, CatalogFoundationSlope.None, 800, 800, 100, 0,
+        [
+            .. from height in heights
+               from east in Enumerable.Range(-5, 11)
+               from south in Enumerable.Range(-5, 11)
+               select new FoundationPieceDocument(middle.X + (east * 800), middle.Y + (south * 800), height - 50, 0, 0, 0, 1),
+        ]),
+    ]);
+
+    [Trait("Rule", "BR-W16")]
+    [Fact]
+    public void A_line_shared_with_another_factory_starts_a_floor_as_the_factorys_own_lines_do()
+    {
+        StoredFactory ingots = new() { Id = Guid.Parse("019ac000-0000-7000-8000-000000000001"), World = "Development", Name = "Ingots", Machines = [Machine(SmelterA), Machine(SmelterB)] };
+        PositionDocument smelter = Document.Buildables.Single(buildable => buildable.Id == SmelterA).Position!;
+        IReadOnlyList<string> own = Trace(Document, ingots).OwnLogistics;
+        static PositionDocument Raised(PositionDocument position) => position with { Z = position.Z + 1000 };
+        SnapshotDocument sharedLinesHigherUp = Document with
+        {
+            Buildables = [.. Document.Buildables.Select(buildable => buildable.Curve is null || own.Contains(buildable.Id) ? buildable : buildable with
+            {
+                Curve = [.. buildable.Curve.Select(point => point with { Location = Raised(point.Location) })],
+            })],
+        };
+        FoundationsDocument decks = DecksAround(smelter, smelter.Z, smelter.Z + 1000);
+
+        Assert.Empty(FactoryTraces.TraceAll(Document, decks, [ingots]).Single().Floors);
+        Assert.Equal([0, 1000], FactoryTraces.TraceAll(sharedLinesHigherUp, decks, [ingots]).Single().Floors.Select(floor => Math.Round(floor.Height - smelter.Z)));
     }
 }

@@ -17,7 +17,7 @@ public class OwnersOfSlabsTests
     {
         (double sin, double cos) = Math.SinCos(turned * Math.PI / 180);
         (double X, double Y) Corner(double along, double across) => (x + (along * cos) - (across * sin), y + (along * sin) + (across * cos));
-        return new StandingMachine(factory, [Corner(500, 200), Corner(-500, 200), Corner(-500, -200), Corner(500, -200)], feet);
+        return new StandingMachine(BuildableId.Of("machine"), factory, [Corner(500, 200), Corner(-500, 200), Corner(-500, -200), Corner(500, -200)], feet);
     }
 
     private static IReadOnlyList<Guid?> OwnersOf(FoundationPiece[] pieces, params StandingMachine[] machines) => Slabs.Of(pieces).OwnersAmong(machines);
@@ -119,20 +119,33 @@ public class OwnersOfSlabsTests
     }
 
     [Fact]
-    public void A_slab_without_machines_on_it_belongs_to_whatever_the_slab_lying_directly_on_it_belongs_to()
+    public void A_slab_without_machines_on_it_belongs_to_the_factory_of_the_slab_lying_directly_on_it()
     {
         FoundationPiece[] twoLayers = [Foundation(top: 1000), Foundation(top: 1400)];
 
         Assert.Equal([Iron, Iron], OwnersOf(twoLayers, Machine(Iron), Machine(Copper, x: 600), Machine(Iron, feet: 1400)));
-        Assert.Equal([null, null], OwnersOf(twoLayers, Machine(Iron), Machine(Copper, feet: 1400)));
+        Assert.Equal([Iron, null], OwnersOf(twoLayers, Machine(Iron), Machine(Copper, feet: 1400)));
     }
 
     [Fact]
-    public void A_roof_under_a_slab_that_belongs_to_none_belongs_to_none_too()
+    public void A_loose_foundation_on_a_roof_belongs_to_none_and_leaves_the_roof_to_the_factory_below_it()
     {
         FoundationPiece[] roofWithAPieceOnItsFarEnd = [Foundation(top: 1000), Foundation(x: 800, top: 1000), Foundation(x: 800, top: 1100, thickness: 100)];
 
-        Assert.Equal([null, null], OwnersOf(roofWithAPieceOnItsFarEnd, Machine(Iron, x: -200)));
+        Assert.Equal([Iron, null], OwnersOf(roofWithAPieceOnItsFarEnd, Machine(Iron, x: -200)));
+    }
+
+    [Fact]
+    public void Of_the_slabs_lying_on_it_only_those_that_belong_to_a_factory_decide()
+    {
+        FoundationPiece[] underTwoSlabs =
+        [
+            Foundation(top: 1000), Foundation(x: 800, top: 1000), Foundation(x: 1600, top: 1000), Foundation(x: 2400, top: 1000),
+            Foundation(top: 1100, thickness: 100),
+            Foundation(x: 1600, top: 1100, thickness: 100), Foundation(x: 2400, top: 1100, thickness: 100),
+        ];
+
+        Assert.Equal([Iron, Iron, null], OwnersOf(underTwoSlabs, Machine(Iron), Machine(Copper, x: 800, turned: 90)));
     }
 
     [Fact]
@@ -140,7 +153,7 @@ public class OwnersOfSlabsTests
     {
         FoundationPiece[] threeLayers = [Foundation(top: 1000), Foundation(top: 1100, thickness: 100), Foundation(top: 1500)];
 
-        Assert.Equal([null, null, null], OwnersOf(threeLayers, Machine(Iron), Machine(Copper, feet: 1500)));
+        Assert.Equal([Iron, Iron, Iron], OwnersOf(threeLayers, Machine(Iron), Machine(Copper, x: 600), Machine(Iron, feet: 1500)));
     }
 
     [Theory]
@@ -162,7 +175,21 @@ public class OwnersOfSlabsTests
             Foundation(top: 1400), Foundation(x: 1600, top: 1400), Foundation(x: 2400, top: 1400),
         ];
 
-        Assert.Equal([Iron, null, Iron], OwnersOf(pieces, Machine(Iron, x: 2000), Machine(Copper, feet: 1400)));
+        Assert.Equal([Iron, Copper, Iron], OwnersOf(pieces, Machine(Iron, x: 2000), Machine(Copper)));
+    }
+
+    [Theory]
+    [InlineData(100, 400)]
+    [InlineData(400, 100)]
+    public void Of_two_slabs_lying_on_as_many_of_its_foundations_the_lowest_decides(double overIron, double overCopper)
+    {
+        FoundationPiece[] pieces =
+        [
+            Foundation(top: 1000), Foundation(x: 800, top: 1000), Foundation(x: 1600, top: 1000),
+            Foundation(top: 1000 + overIron, thickness: overIron), Foundation(x: 1600, top: 1000 + overCopper, thickness: overCopper),
+        ];
+
+        Assert.Equal(overIron < overCopper ? Iron : Copper, OwnersOf(pieces, Machine(Iron), Machine(Copper, x: 1800))[0]);
     }
 
     [Fact]
