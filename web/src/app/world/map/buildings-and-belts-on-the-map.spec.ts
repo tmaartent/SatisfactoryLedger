@@ -84,7 +84,7 @@ const world: WorldMapResponse = {
     { ...building('miner', 20), node: 'a node', resource: 'Iron Ore', purity: 'pure' },
     { ...building('drone port', 30), node: null, resource: null, purity: null },
   ],
-  logistics: [other('splitter', 40)],
+  logistics: [other('splitter', 40), other('shared splitter', 70)],
   consumers: [other('sink', 50), other('generator', 60, true), platform, fluidPlatform],
   footprints: [],
   rails: { tracks: [], signals: [], stations: [], bufferStops: [] },
@@ -149,11 +149,12 @@ const ironHub: TracedFactory = {
     { id: 'sink', owner: 'iron' },
   ],
 };
-const highlightedIronHub: Highlight = {
+const highlightedIronHub = {
   of: 'factory',
   factoryId: 'iron',
   pieces: new Set(['smelter', 'sink']),
-};
+  ownLogistics: new Set(['splitter']),
+} satisfies Highlight;
 
 const onScreen = (touch: boolean) =>
   vi.stubGlobal(
@@ -187,8 +188,7 @@ function onAMap(factories: readonly TracedFactory[] = []) {
       platformsAreOnTheRailLayer,
       explainable: ({ limit }) => limit === 'starved',
       explain: (machine) => explained.push(machine),
-      highlightFactory: (factoryId) =>
-        highlight.set({ ...highlightedIronHub, of: 'factory', factoryId }),
+      highlightFactory: (factoryId) => highlight.set({ ...highlightedIronHub, factoryId }),
       openFactory: (factoryId) => opened.push(factoryId),
     }),
   );
@@ -339,10 +339,36 @@ describe('the buildings and belts on the map', () => {
     ])('keeps %s while it fades', (_, id, colour) => {
       const { look, highlight } = onAMap();
 
-      highlight.set({ of: 'factory', factoryId: 'empty', pieces: new Set() });
+      highlight.set({
+        of: 'factory',
+        factoryId: 'empty',
+        pieces: new Set(),
+        ownLogistics: new Set(),
+      });
       TestBed.tick();
 
       expect(look(id)).toMatchObject({ outline: colour, fill: colour, fillOpacity: 0.15 });
+    });
+
+    it("lights a factory's own splitters with its machines and keeps a shared one faded, without moving the map to them (BR-W3)", () => {
+      const { buildings, look, highlight } = onAMap();
+
+      highlight.set(highlightedIronHub);
+      TestBed.tick();
+
+      expect(look('splitter')).toMatchObject({ weight: 3.5, opacity: 1, fillOpacity: 0.75 });
+      expect(look('shared splitter')).toMatchObject({ opacity: 0.15, fillOpacity: 0.15 });
+      const { bounds } = buildings.highlighted()!;
+      expect([bounds.getWest(), bounds.getEast()]).toEqual([0, 50]);
+    });
+
+    it('fades a splitter while a status is highlighted', () => {
+      const { look, highlight } = onAMap();
+
+      highlight.set({ of: 'status', pieces: new Set(['smelter']) });
+      TestBed.tick();
+
+      expect(look('splitter')).toMatchObject({ opacity: 0.15, fillOpacity: 0.15 });
     });
 
     it('asks the map to show the buildings and belts in it, and nothing without one', () => {

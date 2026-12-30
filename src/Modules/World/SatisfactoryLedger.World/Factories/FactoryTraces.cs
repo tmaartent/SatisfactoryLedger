@@ -12,6 +12,8 @@ internal static class FactoryTraces
     {
         Dictionary<string, BuildableDocument> buildables = snapshot.Buildables.ToDictionary(buildable => buildable.Id, StringComparer.Ordinal);
 
+        ILookup<string, string> piecesOfHub = snapshot.HubOfPipePieces().ToLookup(entry => entry.Value, entry => entry.Key, StringComparer.Ordinal);
+
         SnapshotFactories inSnapshot = SnapshotFactories.Of(snapshot, factories);
 
         return
@@ -22,7 +24,7 @@ internal static class FactoryTraces
                 List<BuildableReference> missing = [.. traced.Missing.Select(machine => new BuildableReference(machine.Id, machine.ClassName))];
                 if (!traced.IsTraceable)
                 {
-                    return new FactoryTrace(factory.Id, factory.Name, false, [], 0, [], [], missing);
+                    return new FactoryTrace(factory.Id, factory.Name, false, [], 0, [], [], [], missing);
                 }
 
                 FactoryMembers members = traced.Members;
@@ -37,6 +39,7 @@ internal static class FactoryTraces
                             .OrderBy(machine => machine.Id, StringComparer.Ordinal)
                     ],
                     members.Logistics.Count,
+                    Drawn(members.Logistics, buildables, piecesOfHub),
                     Summaries(members.Outputs, buildables),
                     Summaries(members.Inputs, buildables),
                     missing);
@@ -70,6 +73,15 @@ internal static class FactoryTraces
             [.. definition.SuppliesIn(world).Select(id => id.Id).Order(StringComparer.Ordinal)],
             readings is null ? null : SnapshotAnalysis.PowerOf(snapshot, members, readings));
     }
+
+    private static List<string> Drawn(
+        IReadOnlySet<BuildableId> logistics, Dictionary<string, BuildableDocument> buildables, ILookup<string, string> piecesOfHub) =>
+    [
+        .. logistics
+            .SelectMany(piece => buildables[piece.Id].Kind == LogisticsKind.PipeNetwork ? piecesOfHub[piece.Id] : [piece.Id])
+            .Distinct(StringComparer.Ordinal)
+            .Order(StringComparer.Ordinal),
+    ];
 
     private static List<PreviewItem> PerItem(IEnumerable<FactoryConnection> connections, Func<FactoryConnection, ItemId, double> crossing, bool known)
     {

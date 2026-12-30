@@ -257,6 +257,7 @@ export class MapPage {
           of: 'factory',
           factoryId: factory.factoryId,
           pieces: new Set(factory.machines.map((machine) => machine.id)),
+          ownLogistics: new Set(factory.ownLogistics),
         }
       : null;
   });

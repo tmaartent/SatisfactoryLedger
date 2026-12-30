@@ -39,6 +39,7 @@ interface RecordedWorld {
 interface RecordedFactory {
   factoryId: string;
   machines: { id: string }[];
+  ownLogistics: string[];
 }
 
 const answers: Record<string, { body: unknown }> = recorded.answers;
@@ -249,10 +250,61 @@ const purplePixels = (page: Page) =>
       return purple;
     }, FaintestDrawn);
 
-test('logistics are never drawn in the purple of consumers while the starved machines are highlighted', async ({
+async function strengthsAt(page: Page, places: Point[], middle: Point): Promise<number[]> {
+  const map = (await page.locator('.leaflet-container').boundingBox())!;
+  const onScreen = places.map(({ x, y }) => ({
+    x: map.x + map.width / 2 + (x - middle.x) * LinkedPixelsPerMetre,
+    y: map.y + map.height / 2 + (y - middle.y) * LinkedPixelsPerMetre,
+  }));
+  return page
+    .locator('.leaflet-overlay-pane > canvas')
+    .first()
+    .evaluate((canvas: HTMLCanvasElement, spots) => {
+      const { left, top, width } = canvas.getBoundingClientRect();
+      const scale = canvas.width / width;
+      const context = canvas.getContext('2d')!;
+      return spots.map(
+        ({ x, y }) =>
+          context.getImageData((x - left) * scale, (y - top) * scale, 1, 1).data[3] / 255,
+      );
+    }, onScreen);
+}
+
+const LitAtLeast = 0.7;
+
+const FadedAtMost = 0.3;
+
+test('a highlighted factory lights its own splitters, merger and storage and leaves other storage faded, and logistics are never drawn in the purple of consumers while the starved machines are highlighted', async ({
   page,
 }) => {
   const world = answerOf<RecordedWorld>(snapshot, 'map');
+  const ironPlates = answerOf<RecordedFactory[]>(snapshot, 'factories').find(
+    ({ factoryId }) => factoryId === factory,
+  )!;
+  const machines = world.machines.filter(({ id }) =>
+    ironPlates.machines.some((machine) => machine.id === id),
+  );
+  const middle = boxAround(machines.map(inMetres));
+  const own = world.logistics.filter(({ id }) => ironPlates.ownLogistics.includes(id));
+  const ofOthersNearby = world.logistics.filter(
+    (building) =>
+      building.id.includes('StorageContainer') &&
+      !own.includes(building) &&
+      Math.abs(inMetres(building).x - middle.x) < 40 &&
+      Math.abs(inMetres(building).y - middle.y) < 40,
+  );
+  expect([own.length, ofOthersNearby.length]).toEqual([4, 4]);
+  await page.goto(`${mapOf(snapshot)}?factory=${factory}`);
+  await whole(page);
+  await mapStoppedMoving(page);
+  await expect(async () => {
+    for (const strength of await strengthsAt(page, own.map(inMetres), middle))
+      expect(strength).toBeGreaterThan(LitAtLeast);
+    for (const strength of await strengthsAt(page, ofOthersNearby.map(inMetres), middle))
+      expect(strength).toBeLessThan(FadedAtMost);
+  }).toPass();
+  await evidence(page, 'factory-with-its-own-logistics-lit', page.locator('.map'));
+
   await page.route(`**/api/v1/world/snapshots/${snapshot}/map`, (route) =>
     route.fulfill({ json: { ...world, consumers: [] } }),
   );
