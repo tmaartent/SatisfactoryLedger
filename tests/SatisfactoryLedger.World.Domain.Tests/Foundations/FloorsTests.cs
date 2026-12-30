@@ -119,6 +119,72 @@ public class FloorsTests
         Assert.Contains("on the platform", BuildingsOf(floors.FromTheBottomUp[0]));
     }
 
+    private static readonly StandingMachine[] InTwoTowers =
+        [.. AtTheCorners, Machine("on the platform", feet: 1500), Machine("on the east floor", x: 7 * Side, feet: 1000), Machine("west top", feet: 2500), Machine("east top", x: 7 * Side, feet: 2500)];
+
+    private static readonly FoundationPiece[][] TwoTowers =
+        [Deck(top: 0, along: 10), Deck(top: 1500, along: 2, deep: 2), Deck(top: 1000, x: 6 * Side), Deck(top: 2500), Deck(top: 2500, x: 6 * Side)];
+
+    [Fact]
+    public void A_subfloor_goes_with_the_floor_under_it_in_its_own_tower_and_its_buildings_and_lines_follow_it()
+    {
+        var factory = new FactoryInPlace(InTwoTowers, [new StandingLogistics(BuildableId.Of("splitter on the platform"), 900, 900, 1600)], []);
+
+        FloorsOfAFactory floors = FloorsOf(factory, TwoTowers);
+
+        Assert.Equal([0, 1000, 2500], floors.FromTheBottomUp.Select(floor => floor.Height));
+        Assert.Equal([[0, 2], [1], [3, 4]], floors.FromTheBottomUp.Select(floor => floor.Slabs));
+        Assert.Contains("on the platform", BuildingsOf(floors.FromTheBottomUp[0]));
+        Assert.Contains("splitter on the platform", BuildingsOf(floors.FromTheBottomUp[0]));
+        Assert.Equal(["on the east floor"], BuildingsOf(floors.FromTheBottomUp[1]));
+    }
+
+    [Fact]
+    public void A_subfloor_on_a_subfloor_goes_with_the_floor_under_both()
+    {
+        var factory = new FactoryInPlace([.. InTwoTowers, Machine("higher platform", feet: 2000)], [], []);
+
+        FloorsOfAFactory floors = FloorsOf(factory, [.. TwoTowers, Deck(top: 2000, along: 2, deep: 2)]);
+
+        Assert.Equal([[0, 2, 3], [1], [4, 5]], floors.FromTheBottomUp.Select(floor => floor.Slabs));
+        Assert.Contains("higher platform", BuildingsOf(floors.FromTheBottomUp[0]));
+    }
+
+    [Fact]
+    public void A_subfloor_over_a_floor_of_its_own_tower_goes_with_that_floor_and_not_with_a_lower_one()
+    {
+        FloorsOfAFactory floors = FloorsOf(new FactoryInPlace([.. InTwoTowers, Machine("on the west floor", x: 3 * Side, feet: 1000)], [], []), [.. TwoTowers, Deck(top: 1000)]);
+
+        Assert.Equal([[0], [1, 2, 3], [4, 5]], floors.FromTheBottomUp.Select(floor => floor.Slabs));
+        Assert.Contains("on the platform", BuildingsOf(floors.FromTheBottomUp[1]));
+    }
+
+    [Fact]
+    public void A_column_of_single_foundations_beside_a_tower_goes_by_its_height_floor_for_floor()
+    {
+        FloorsOfAFactory floors = FloorsOf(
+            new FactoryInPlace(InTwoTowers, [], []), [.. TwoTowers, Deck(top: 600, along: 1, deep: 1, x: 3 * Side), Deck(top: 1300, along: 1, deep: 1, x: 3 * Side)]);
+
+        Assert.Equal([[0, 1, 4], [2, 3], [5, 6]], floors.FromTheBottomUp.Select(floor => floor.Slabs));
+    }
+
+    [Fact]
+    public void An_empty_slab_below_the_height_of_a_floor_is_no_part_of_it_to_stand_over()
+    {
+        FloorsOfAFactory floors = FloorsOf(new FactoryInPlace(InTwoTowers, [], []), [.. TwoTowers, Deck(top: 700)]);
+
+        Assert.Equal([[0, 3], [1, 2], [4, 5]], floors.FromTheBottomUp.Select(floor => floor.Slabs));
+    }
+
+    [Fact]
+    public void A_subfloor_over_no_floor_goes_by_its_height()
+    {
+        FloorsOfAFactory floors = FloorsOf(
+            new FactoryInPlace([.. InTwoTowers, Machine("on the east ground", x: 7 * Side)], [], []), [Deck(top: 0, x: 6 * Side), .. TwoTowers[1..]]);
+
+        Assert.Equal([[0], [1, 2], [3, 4]], floors.FromTheBottomUp.Select(floor => floor.Slabs));
+    }
+
     [Fact]
     public void A_slab_is_compared_with_the_biggest_slab_above_it_and_not_only_with_the_next()
     {
