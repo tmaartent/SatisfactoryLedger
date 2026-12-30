@@ -7,6 +7,7 @@
 # Usage: scripts/agent/owner-drawing.sh <folder with map.json and foundations.json> [folder for screenshots]
 #   BASE=http://localhost:4200    an app that already runs, instead of building this checkout's
 #   VIEWS=scene                   only the 3D view, or only the map
+#   VIEWS=floors                  a factory's 3D view, all floors beside middle ones hidden; needs factories.json with floors
 set -euo pipefail
 root=$(git rev-parse --show-toplevel)
 folder=${1:-}

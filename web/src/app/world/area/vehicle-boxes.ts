@@ -47,11 +47,12 @@ export class VehicleBoxes implements LayerDrawing {
 
   constructor(cuts: LineCuts) {
     this.materials = new LayerMaterials(cuts);
-    this.outline = new THREE.MeshBasicMaterial({
-      color: pickedColour,
-      side: THREE.BackSide,
-      clippingPlanes: cuts.lines,
-    });
+    this.outline = cuts.lines.applyTo(
+      new THREE.MeshBasicMaterial({
+        color: pickedColour,
+        side: THREE.BackSide,
+      }),
+    );
     this.group.add(this.pieces, this.outlines);
   }
 

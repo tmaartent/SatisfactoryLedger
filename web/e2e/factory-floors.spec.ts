@@ -20,9 +20,60 @@ const shown = (page: Page) => shotOf(scene(page), overTheScene(page));
 
 const topsSeen = async (page: Page) => (await lit(page, litTop, overTheScene(page))).count;
 
+const LiftRedAtLeast = 150;
+const LiftOtherColoursAtMost = 90;
+const LiftGreenAndBlueApartAtMost = 15;
+const RowsBetweenTwoParts = 4;
+
+const partsOfTheRedLift = async (page: Page): Promise<number[]> =>
+  page.evaluate(
+    async ({ shot, redAtLeast, othersAtMost, apartAtMost, between }) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${shot}`;
+      await image.decode();
+      const { width, height } = image;
+      const picture = Object.assign(document.createElement('canvas'), { width, height });
+      const context = picture.getContext('2d')!;
+      context.drawImage(image, 0, 0);
+      const { data } = context.getImageData(0, 0, width, height);
+      const parts: { from: number; to: number }[] = [];
+      for (let y = 0; y < height; y++) {
+        let inThisRow = 0;
+        for (let at = y * width * 4; at < (y + 1) * width * 4; at += 4)
+          if (
+            data[at] > redAtLeast &&
+            data[at + 1] < othersAtMost &&
+            data[at + 2] < othersAtMost &&
+            Math.abs(data[at + 1] - data[at + 2]) <= apartAtMost
+          )
+            inThisRow++;
+        if (inThisRow < 2) continue;
+        const last = parts.at(-1);
+        if (last && y - last.to <= between) last.to = y;
+        else parts.push({ from: y, to: y });
+      }
+      return parts.map(({ from, to }) => to - from + 1).filter((rows) => rows > between);
+    },
+    {
+      shot: await shown(page),
+      redAtLeast: LiftRedAtLeast,
+      othersAtMost: LiftOtherColoursAtMost,
+      apartAtMost: LiftGreenAndBlueApartAtMost,
+      between: RowsBetweenTwoParts,
+    },
+  );
+
 const lift = (page: Page) => page.getByRole('group', { name: 'Floors' });
 
-const stop = (page: Page, name: string) => lift(page).getByRole('button', { name });
+const stop = (page: Page, name: string) => lift(page).getByRole('button', { name: `${name},` });
+
+const add = (page: Page, name: string) =>
+  lift(page).getByRole('button', { name: `Add ${name}`, exact: true });
+
+const hide = (page: Page, name: string) =>
+  lift(page).getByRole('button', { name: `Hide ${name}`, exact: true });
+
+const stopsShown = (page: Page) => lift(page).locator('.stops [aria-pressed=true]');
 
 const slider = (page: Page) => page.getByRole('slider', { name: 'Height cut-off in metres' });
 
@@ -51,8 +102,7 @@ test.describe('The floors of a factory in 3D (BR-W16)', () => {
     await openTheFactory(page);
 
     await expect(slider(page)).toHaveCount(0);
-    await expect(lift(page).getByRole('button')).toHaveText([
-      'All',
+    await expect(lift(page).locator('.stops [aria-pressed]')).toHaveText([
       /Roof\s*89 m/,
       /4\s*77 m/,
       /3\s*65 m/,
@@ -95,6 +145,63 @@ test.describe('The floors of a factory in 3D (BR-W16)', () => {
     await expect.poll(() => shown(page)).toBe(everything);
   });
 
+  test('are shown together: + adds the floors up to one, − hides one in the middle, and a mouse drags over several; lines end at each edge', async ({
+    page,
+  }) => {
+    await answerWithFloors(page, { floors: 4, metresApart: 12 });
+    await openTheFactory(page);
+    await expect.poll(() => topsSeen(page)).toBeGreaterThan(1000);
+
+    await hide(page, 'Roof').click();
+    await expect(stopsShown(page)).toHaveText([/^4/, /^3/, /^2/, /^1/]);
+    await hide(page, 'Floor 2').click();
+    await hide(page, 'Floor 3').click();
+    await expect(stopsShown(page)).toHaveText([/^4/, /^1/]);
+    await page.mouse.move(0, 0);
+    await evidence(page, 'middle-floors-hidden-in-3d', page.locator('.stage'));
+
+    const besideTheHiddenFloors = await partsOfTheRedLift(page);
+    expect(besideTheHiddenFloors).toHaveLength(2);
+    const alone = [];
+    for (const floor of ['Floor 4', 'Floor 1']) {
+      await stop(page, floor).click();
+      await expect.poll(async () => (await partsOfTheRedLift(page)).length).toBe(1);
+      alone.push(...(await partsOfTheRedLift(page)));
+    }
+    expect(besideTheHiddenFloors).toEqual(alone);
+    await add(page, 'Floor 4').click();
+    await hide(page, 'Floor 2').click();
+    await hide(page, 'Floor 3').click();
+
+    await add(page, 'Floor 2').click();
+    await expect(stopsShown(page)).toHaveText([/^4/, /^2/, /^1/]);
+    await stop(page, 'Floor 1').click();
+    await expect(hide(page, 'Floor 1')).toBeHidden();
+    await add(page, 'Floor 3').click();
+    await expect(stopsShown(page)).toHaveText([/^3/, /^2/, /^1/]);
+
+    if (await touch(page)) return;
+    const middleOf = async (name: string) => {
+      const box = (await stop(page, name).boundingBox())!;
+      return [box.x + box.width / 2, box.y + box.height / 2] as const;
+    };
+    await page.mouse.move(...(await middleOf('Floor 4')));
+    await page.mouse.down();
+    await page.mouse.move(...(await middleOf('Floor 2')), { steps: 6 });
+    await expect(stopsShown(page)).toHaveText([/^4/, /^3/, /^2/]);
+    await page.mouse.move(...(await middleOf('Floor 3')), { steps: 3 });
+    await page.mouse.up();
+    await expect(stopsShown(page)).toHaveText([/^4/, /^3/]);
+
+    const [x, y] = await middleOf('Floor 1');
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - 300, y);
+    await page.mouse.up();
+    await page.mouse.move(...(await middleOf('Floor 2')), { steps: 6 });
+    await expect(stopsShown(page)).toHaveText([/^4/, /^3/]);
+  });
+
   test('scroll in the panel when there are many, each large enough to press', async ({ page }) => {
     await answerWithFloors(page, { floors: 16, metresApart: 8 });
     await openTheFactory(page);
@@ -104,7 +211,7 @@ test.describe('The floors of a factory in 3D (BR-W16)', () => {
     ];
     expect(panel.y + panel.height).toBeLessThan(stage.y + stage.height);
 
-    const lowest = stop(page, 'Floor 1,');
+    const lowest = stop(page, 'Floor 1');
     await lowest.scrollIntoViewIfNeeded();
     await lowest.click();
     await expect(lowest).toHaveAttribute('aria-pressed', 'true');

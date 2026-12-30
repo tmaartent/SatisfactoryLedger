@@ -61,15 +61,15 @@ class FoundationDrawing implements LayerDrawing {
       polygonOffsetUnits: 1,
     };
     const line = { transparent: true, depthWrite: false };
-    this.fill = wholeAndCut(() => {
+    this.fill = this.wholeAndCut(() => {
       const material = new THREE.MeshLambertMaterial({ color: Fill, ...behindItsOwnLines });
       paintTheInside(material, new THREE.Color(CutThrough));
       return material;
     });
-    this.edge = wholeAndCut(
+    this.edge = this.wholeAndCut(
       () => new THREE.LineBasicMaterial({ ...line, vertexColors: true, opacity: EdgeStrength }),
     );
-    this.grid = wholeAndCut(
+    this.grid = this.wholeAndCut(
       () => new THREE.LineBasicMaterial({ ...line, color: Line, opacity: GridStrength }),
     );
     this.group.add(this.slabs, this.lines);
@@ -142,14 +142,16 @@ class FoundationDrawing implements LayerDrawing {
     }
   }
 
+  private wholeAndCut<T extends THREE.Material>(make: () => T): Record<Cutting, T> {
+    return { whole: make(), cut: this.cuts.lines.applyTo(make()) };
+  }
+
   private cutWhereAsked<T extends THREE.Mesh | THREE.LineSegments>(drawn: T): T {
     drawn.onBeforeRender = (_renderer, _scene, _camera, _geometry, material) => {
       const isCut = [this.fill, this.edge, this.grid].some(({ cut }) => cut === material);
-      const cuts = (isCut ? this.cuts.lines : this.cuts.around).filter(
-        (plane) => plane.constant !== Infinity,
-      );
+      const cuts = this.cuts.around.filter((plane) => plane.constant !== Infinity);
       material.clippingPlanes = cuts;
-      material.side = cuts.length > 0 ? THREE.DoubleSide : THREE.FrontSide;
+      material.side = isCut || cuts.length > 0 ? THREE.DoubleSide : THREE.FrontSide;
     };
     return drawn;
   }
@@ -159,8 +161,6 @@ class FoundationDrawing implements LayerDrawing {
     emptyGroup(this.lines);
   }
 }
-
-const wholeAndCut = <T>(make: () => T): Record<Cutting, T> => ({ whole: make(), cut: make() });
 
 function showParts(
   lines: THREE.BufferGeometry,

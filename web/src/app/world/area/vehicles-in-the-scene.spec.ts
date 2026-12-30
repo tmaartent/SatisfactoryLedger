@@ -14,7 +14,9 @@ import { VehicleRiskResponse } from '../../api/models/vehicle-risk-response';
 import { Fleet, Vehicle } from '../vehicles/fleet';
 import { answered } from '../vehicles/fleet.testing';
 import { Area } from './area-model';
+import { everything } from '../shown/what-is-shown';
 import { Cuts } from './cuts';
+import { cutDifferently, rangesDrawnBy, twoRangesInMetres } from './height-cut.testing';
 import { layersFromAbove } from './layers-from-above.testing';
 import { vehiclesInTheScene } from './vehicles-in-the-scene';
 
@@ -92,6 +94,7 @@ function inScene(
   const openTab = signal(options.openTab);
   TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
   const cuts = new Cuts();
+  const shown = signal(everything);
   const pressed = vi.fn();
   const vehicles = TestBed.runInInjectionContext(() =>
     vehiclesInTheScene({
@@ -106,6 +109,7 @@ function inScene(
       factoryView: signal(options.factoryView ?? false),
       openTab,
       cuts,
+      shown,
       itemName: (item) => `name of ${item}`,
       vehiclePressed: pressed,
     }),
@@ -124,6 +128,7 @@ function inScene(
     vehicles,
     scene,
     cuts,
+    shown,
     press,
     pressed,
     pressedPath,
@@ -226,7 +231,9 @@ describe("the vehicle paths in a factory's 3D view", () => {
     expect(materials).toHaveLength(4);
     for (const material of materials) {
       expect(material.opacity).toBeCloseTo(0.18);
-      expect(material.clippingPlanes).toBe(cuts.lines);
+      expect(material.clippingPlanes).toBe(cuts.around);
+      cutDifferently(cuts, 'lines');
+      expect(rangesDrawnBy(material)).toEqual(twoRangesInMetres);
     }
   });
 
@@ -243,7 +250,19 @@ describe('pressing a vehicle path', () => {
     TestBed.tick();
 
     const [picked] = meshes(scene, 'picked-vehicle-path');
-    expect(picked.material).toMatchObject({ clippingPlanes: cuts.lit });
+    cutDifferently(cuts, 'lit');
+    expect(rangesDrawnBy([picked.material].flat()[0])).toEqual(twoRangesInMetres);
+  });
+
+  it('lets it go once no part of it is on a floor shown', () => {
+    const { pressedPath, press, shown } = inScene({ paths: marked, factoryView: true });
+    press(sceneX(70));
+    expect(pressedPath()).not.toBeNull();
+
+    shown.set({ ...everything, line: () => false });
+    TestBed.tick();
+
+    expect(pressedPath()).toBeNull();
   });
 
   it('names a vehicle path to see what it is, and a vehicle to see its route', () => {

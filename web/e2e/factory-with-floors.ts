@@ -111,6 +111,7 @@ function handMade({ floors, metresApart }: HandMadeFactory) {
     ...belts[0],
     id: 'Persistent_Level:PersistentLevel.Build_ConveyorLiftMk1_C_555',
     className: 'Build_ConveyorLiftMk1_C',
+    looseEnds: 1,
     curve: [GroundFloor + 100, heightOf(floors) + 100].map((z) => ({
       location: { x: 252_000, y: -196_600, z },
       arriveTangent: { x: 0, y: 0, z: roof - GroundFloor },

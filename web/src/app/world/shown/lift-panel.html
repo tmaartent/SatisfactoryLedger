@@ -1,16 +1,46 @@
 <button type="button" class="all" [attr.aria-pressed]="all()" (click)="lift().showAll()">
   All
 </button>
-<div class="stops">
+<div
+  #list
+  class="stops"
+  (pointerdown)="startDrag($event)"
+  (pointermove)="drag($event)"
+  (pointerup)="endDrag()"
+  (pointercancel)="endDrag()"
+>
   @for (stop of fromTheTopDown(); track stop.name) {
-    <button
-      type="button"
-      [attr.aria-pressed]="stop.shown"
-      [attr.aria-label]="stop.label + ', ' + stop.metres + ' m'"
-      (click)="lift().showOnly(stop)"
-    >
-      <strong>{{ stop.name }}</strong>
-      <span class="height">{{ stop.metres }} m</span>
-    </button>
+    <div class="stop" [class.shown]="stop.shown">
+      <button
+        type="button"
+        class="only"
+        [attr.aria-pressed]="stop.shown"
+        [attr.aria-label]="stop.label + ', ' + stop.metres + ' m'"
+        (click)="lift().showOnly(stop)"
+      >
+        <strong>{{ stop.name }}</strong>
+        <span class="height">{{ stop.metres }} m</span>
+      </button>
+      @if (!stop.shown) {
+        <button
+          type="button"
+          class="more"
+          [attr.aria-label]="'Add ' + stop.label"
+          (click)="lift().add(stop)"
+        >
+          <mat-icon>add</mat-icon>
+        </button>
+      } @else {
+        <button
+          type="button"
+          class="more"
+          [disabled]="!stop.canHide"
+          [attr.aria-label]="'Hide ' + stop.label"
+          (click)="lift().hide(stop)"
+        >
+          <mat-icon>remove</mat-icon>
+        </button>
+      }
+    </div>
   }
 </div>

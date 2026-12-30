@@ -305,6 +305,7 @@ export class AreaPage {
     area: this.area,
     factoryView: () => this.factory() !== undefined,
     openTab: () => this.sidebar.current()?.key,
+    shown: this.shown.lit,
     cuts: this.inTheScene.cuts,
   });
   protected readonly vehicles = vehiclesInTheScene({
@@ -313,6 +314,7 @@ export class AreaPage {
     area: this.area,
     factoryView: () => this.factory() !== undefined,
     openTab: () => this.sidebar.current()?.key,
+    shown: this.shown.lit,
     cuts: this.inTheScene.cuts,
     itemName: (item) => this.names.item(item),
     vehiclePressed: () => this.sidebar.show(VehiclesTabKey),

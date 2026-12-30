@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import * as THREE from 'three';
 
 import { Cuts } from '../area/cuts';
+import { rangesDrawnBy } from '../area/height-cut.testing';
 import { layersFromAbove } from '../area/layers-from-above.testing';
 import { everything } from '../shown/what-is-shown';
 import { foundationsInTheScene } from './foundations-in-the-scene';
@@ -119,8 +120,10 @@ describe('The foundations in the 3D view', () => {
     cuts.toRanges([{ from: -Infinity, to: 300 }], []);
     cuts.toArea({ x0: 0, y0: 0, x1: 1, y1: 1, z0: 0, z1: 1 });
 
-    for (const { clippingPlanes, side } of cutsWhenRendered()) {
-      expect(clippingPlanes).toEqual([cuts.lines[0], ...cuts.around]);
+    for (const material of cutsWhenRendered()) {
+      const { clippingPlanes, side } = material;
+      expect(rangesDrawnBy(material)[0][1]).toBe(3);
+      expect(clippingPlanes).toEqual(cuts.around);
       expect(side).toBe(THREE.DoubleSide);
     }
   });

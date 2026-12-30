@@ -11,6 +11,7 @@ import { buildingBoxes, riskInCentimetres } from './area-model';
 import { Shown } from '../shown/what-is-shown';
 import { boxGeometry, tubeGeometry } from './box-geometry';
 import { Cuts } from './cuts';
+import { HeightCut } from './height-cut';
 
 export interface DesignRiskHighlight {
   colour: string;
@@ -77,7 +78,7 @@ export class DesignRiskHighlights {
     this.wholeOrAbsent = [];
     for (const { colour, line, building, at, focused, shownBy } of highlights) {
       const drawnIn = focused ? brighter(colour) : colour;
-      const material = this.material(drawnIn, []);
+      const material = this.material(drawnIn, null);
       const meshes: THREE.Mesh[] = [new THREE.Mesh(this.marker, material)];
       meshes[0].position.copy(at).add(new THREE.Vector3(0, MarkerAbovePiece, 0));
       if (building) meshes.push(new THREE.Mesh(building, material));
@@ -115,8 +116,8 @@ export class DesignRiskHighlights {
     return mesh;
   }
 
-  private material(colour: string, clippingPlanes: THREE.Plane[]): THREE.MeshBasicMaterial {
-    const key = `${colour}:${clippingPlanes.length}`;
+  private material(colour: string, cut: HeightCut | null): THREE.MeshBasicMaterial {
+    const key = `${colour}:${cut ? 'cut' : 'whole'}`;
     let material = this.materials.get(key);
     if (!material) {
       material = new THREE.MeshBasicMaterial({
@@ -124,8 +125,8 @@ export class DesignRiskHighlights {
         side: THREE.DoubleSide,
         depthTest: false,
         depthWrite: false,
-        clippingPlanes,
       });
+      cut?.applyTo(material);
       this.materials.set(key, material);
     }
     return material;
