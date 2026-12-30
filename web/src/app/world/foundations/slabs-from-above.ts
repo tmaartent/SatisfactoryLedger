@@ -1,79 +1,69 @@
-import { FoundationPieceResponse } from '../../api/models/foundation-piece-response';
 import { FoundationsResponse } from '../../api/models/foundations-response';
 import { Position } from '../../shared/display';
 import { fromAbove } from '../area/area-model';
 import { foundationShapes } from './foundation-shapes';
-import { meeting, partsThatMeet } from './meeting';
+import { Line, meeting, Side } from './meeting';
 import { eachTurnedShape, Turned } from './turned-shapes';
 
-export interface PlaceFromAbove {
+export type Outline = readonly Position[];
+
+export interface SlabFromAbove {
+  outlines(): readonly Outline[];
+  edge(): readonly Line[];
+}
+
+interface TurnedShape {
+  readonly outline: Outline;
+  readonly highest: number;
+}
+
+interface PlacedShape {
+  readonly outline: Outline;
   readonly x: number;
   readonly y: number;
 }
 
-export interface PieceFromAbove extends PlaceFromAbove {
-  readonly outline: readonly PlaceFromAbove[];
-}
-
-export type Side = readonly [PlaceFromAbove, PlaceFromAbove];
-
-export interface SlabFromAbove {
-  readonly pieces: readonly PieceFromAbove[];
-  edge(): readonly Side[];
-}
-
-interface TurnedShape {
-  readonly outline: PieceFromAbove['outline'];
-  readonly highest: number;
-  readonly level: boolean;
-}
-
 interface Together {
-  readonly pieces: PieceFromAbove[];
-  levelTop: number;
-  lowestTop: number;
+  readonly pieces: PlacedShape[];
+  top: number;
 }
 
 const CentimetresOfHeightTogetherWithoutASlab = 100;
 
 export function slabsFromAbove(answer: FoundationsResponse): SlabFromAbove[] {
   const turned = eachTurnedShape(answer, turnedFromAbove);
-  const groups = new Map<string, Together>();
-  for (const piece of answer.pieces) {
-    const { outline, highest, level } = turned(piece);
-    const top = piece.z + highest;
-    const key = groupOf(piece, top);
-    let group = groups.get(key);
-    if (!group) groups.set(key, (group = { pieces: [], levelTop: Infinity, lowestTop: Infinity }));
-    group.pieces.push({ x: piece.x, y: piece.y, outline });
-    group.lowestTop = Math.min(group.lowestTop, top);
-    if (level) group.levelTop = Math.min(group.levelTop, top);
+  const slabs = answer.slabTops.map((top): Together => ({ pieces: [], top }));
+  const withoutASlab = new Map<number, Together>();
+  const togetherAt = (top: number) => {
+    const height = Math.round(top / CentimetresOfHeightTogetherWithoutASlab);
+    let there = withoutASlab.get(height);
+    if (!there) withoutASlab.set(height, (there = { pieces: [], top }));
+    there.top = Math.min(there.top, top);
+    return there;
+  };
+  for (const { x, y, z, slab, ...piece } of answer.pieces) {
+    const { outline, highest } = turned(piece);
+    const { pieces } = slab === null ? togetherAt(z + highest) : slabs[slab];
+    pieces.push({ x, y, outline });
   }
-  return [...groups.values()]
-    .sort((one, other) => heightOf(one) - heightOf(other))
-    .map(({ pieces }) => ({ pieces, edge: () => edgeAround(pieces) }));
+  return [...slabs, ...withoutASlab.values()]
+    .sort((one, other) => one.top - other.top)
+    .map(({ pieces }) => ({
+      outlines: () => pieces.map(outlineOf),
+      edge: () => meeting(pieces.map(outlineOf).flatMap(sidesOf)).around,
+    }));
 }
 
-const heightOf = ({ levelTop, lowestTop }: Together) =>
-  levelTop === Infinity ? lowestTop : levelTop;
-
-const groupOf = ({ slab }: FoundationPieceResponse, top: number) =>
-  slab === null
-    ? `at ${Math.round(top / CentimetresOfHeightTogetherWithoutASlab)}`
-    : `slab ${slab}`;
-
-function turnedFromAbove({ box, at, tilted }: Turned): TurnedShape {
+function turnedFromAbove({ box, at }: Turned): TurnedShape {
   const { blocks, hollowRim } = foundationShapes[box.shape];
   const corners = blocks.flatMap((block) =>
     block.flatMap(({ a, b, top, bottom }) => [at(a, b, top), at(a, b, bottom)]),
   );
-  const flatOnTop = blocks.every((block) => block.every(({ top }) => top === 1));
   return {
     outline: hollowRim
-      ? theOneWayRound(hollowRim.map(([a, b]) => at(a, b, 1)))
+      ? theOneWayRound(hollowRim.map(([a, b]) => ({ ...at(a, b, 1), z: 0 })))
       : fromAbove(corners),
     highest: Math.max(...corners.map((corner) => corner.z)),
-    level: flatOnTop && !tilted,
   };
 }
 
@@ -85,18 +75,11 @@ const runsTheOtherWay = (ring: Position[]) =>
     return sum + x * next.y - next.x * y;
   }, 0) < 0;
 
-const partsOfASide = (from: PlaceFromAbove, to: PlaceFromAbove): readonly Side[] =>
-  partsThatMeet(from, to, Math.hypot(to.x - from.x, to.y - from.y), () => ({
-    x: (from.x + to.x) / 2,
-    y: (from.y + to.y) / 2,
-  }));
+const outlineOf = ({ outline, x, y }: PlacedShape): Outline =>
+  outline.map((corner) => ({ x: x + corner.x, y: y + corner.y, z: 0 }));
 
-function edgeAround(pieces: readonly PieceFromAbove[]): readonly Side[] {
-  const sides = pieces.flatMap(({ x, y, outline }) => {
-    const corners = outline.map((corner) => ({ x: x + corner.x, y: y + corner.y }));
-    return corners.flatMap((from, index) =>
-      partsOfASide(from, corners[(index + 1) % corners.length]),
-    );
+const sidesOf = (outline: Outline): Side[] =>
+  outline.map((from, index) => {
+    const to = outline[(index + 1) % outline.length];
+    return { lines: [[from, to]], outwards: { x: to.y - from.y, y: from.x - to.x, z: 0 } };
   });
-  return meeting(sides).alone;
-}

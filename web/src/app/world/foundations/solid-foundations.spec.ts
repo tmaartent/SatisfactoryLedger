@@ -44,6 +44,16 @@ function cubicMetresInside({ triangles }: SolidSlab): number {
   return volume;
 }
 
+function squareMetresOfWalls({ triangles }: SolidSlab): number {
+  const corner = (index: number) => new THREE.Vector3().fromArray(triangles, index);
+  let area = 0;
+  for (let index = 0; index < triangles.length; index += 9) {
+    const triangle = new THREE.Triangle(corner(index), corner(index + 3), corner(index + 6));
+    if (Math.abs(triangle.getNormal(new THREE.Vector3()).y) < 0.01) area += triangle.getArea();
+  }
+  return area;
+}
+
 const metres = (lines: Float32Array) => {
   let sum = 0;
   for (let index = 0; index < lines.length; index += 6)
@@ -247,7 +257,7 @@ describe('A solid slab', () => {
 
   it('has no faces and only the grid where two foundations meet, and the edge around them', async () => {
     const [slab] = await slabsOf([{ at: [0, 0, 0] }, { at: [800, 0, 0] }]);
-    const topsBottomsAndSixSides = 2 * 2 * 2 + 6 * 2 * 2;
+    const topsBottomsAndSixSides = 2 * 2 * 2 + 6 * 2;
 
     expect(slab.triangles.length / 9).toBe(topsBottomsAndSixSides);
     expect(cubicMetresInside(slab)).toBeCloseTo(128);
@@ -263,6 +273,69 @@ describe('A solid slab', () => {
     ]);
 
     expect(metres(slab.edge)).toBeCloseTo(2 * 40);
+    expect(metres(slab.grid)).toBeCloseTo(2 * (8 + 4));
+    expect(squareMetresOfWalls(slab)).toBeCloseTo(40);
+  });
+
+  it.each([
+    [100, 50, 7],
+    [200, 52, 6],
+    [400, 56, 4],
+    [750, 63, 0.5],
+  ])(
+    'has the grid and no walls where two foundations %i cm out of line meet, and the edge around them',
+    async (shift, around, between) => {
+      const [slab] = await slabsOf([{ at: [0, 0, 0] }, { at: [800, shift, 0] }]);
+
+      expect(metres(slab.edge)).toBeCloseTo(2 * around);
+      expect(metres(slab.grid)).toBeCloseTo(2 * between);
+      expect(squareMetresOfWalls(slab)).toBeCloseTo(around);
+    },
+  );
+
+  it('keeps the walls where a thin foundation meets a thick one, with the grid on top', async () => {
+    const [slab] = await slabsOf([
+      { at: [0, 0, 0], size: [800, 800, 400] },
+      { at: [800, 200, 150], size: [800, 800, 100] },
+    ]);
+
+    expect(metres(slab.grid)).toBeCloseTo(6);
+    expect(metres(slab.edge)).toBeCloseTo(52 + 2 * 32);
+    expect(squareMetresOfWalls(slab)).toBeCloseTo(4 * 32 + 32);
+  });
+
+  it('looks like one foundation where two are at the same place', async () => {
+    const [alone] = await slabsOf([{ at: [0, 0, 0] }, { at: [0, 0, 0] }]);
+    expect(metres(alone.edge)).toBeCloseTo(2 * 32);
+    expect(metres(alone.grid)).toBe(0);
+    expect(squareMetresOfWalls(alone)).toBeCloseTo(32);
+
+    const [beside] = await slabsOf([
+      { at: [0, 0, 0] },
+      { at: [0, 0, 0], turned: 'upsideDown' },
+      { at: [800, 0, 0] },
+    ]);
+    expect(metres(beside.edge)).toBeCloseTo(2 * 48);
+    expect(metres(beside.grid)).toBeCloseTo(2 * 8);
+    expect(squareMetresOfWalls(beside)).toBeCloseTo(48);
+  });
+
+  it('has only the grid between a foundation and one upside down', async () => {
+    const [slab] = await slabsOf([{ at: [0, 0, 0] }, { at: [800, 200, 0], turned: 'upsideDown' }]);
+
+    expect(metres(slab.edge)).toBeCloseTo(2 * 52);
+    expect(metres(slab.grid)).toBeCloseTo(2 * 6);
+    expect(squareMetresOfWalls(slab)).toBeCloseTo(52);
+  });
+
+  it('has only the grid where a flight of ramps goes on and where it meets the slab', async () => {
+    const [slab] = await slabsOf([
+      { at: [0, 0, 0] },
+      { of: 'ramp', at: [-800, 0, 100] },
+      { of: 'ramp', at: [-1600, 0, 200] },
+    ]);
+
+    expect(metres(slab.grid)).toBeCloseTo(2 * 8);
   });
 
   it('is apart from the slab beside it, and holds only the foundations in the area', async () => {

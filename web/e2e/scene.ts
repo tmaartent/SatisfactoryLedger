@@ -17,29 +17,43 @@ export async function lit(
   reach = 2,
   of = page.locator('.stage canvas'),
 ): Promise<Lit> {
-  const shot = (await of.screenshot({ mask })).toString('base64');
+  return litInEach(page, [{ shot: await shotOf(of, mask), colour }], reach);
+}
+
+export const shotOf = async (scene: Locator, mask: Locator[] = []) =>
+  (await scene.screenshot({ mask })).toString('base64');
+
+export async function litInEach(
+  page: Page,
+  seen: { shot: string; colour: number[] }[],
+  reach = 2,
+): Promise<Lit> {
   return page.evaluate(
-    async ({ shot, colour: [red, green, blue], tolerance, reach }) => {
-      const image = new Image();
-      image.src = `data:image/png;base64,${shot}`;
-      await image.decode();
-      const canvas = Object.assign(document.createElement('canvas'), {
-        width: image.width,
-        height: image.height,
-      });
-      const context = canvas.getContext('2d')!;
-      context.drawImage(image, 0, 0);
-      const { data } = context.getImageData(0, 0, image.width, image.height);
-      const litAt = (x: number, y: number) => {
-        const at = (y * image.width + x) * 4;
-        return (
-          Math.max(
-            Math.abs(data[at] - red),
-            Math.abs(data[at + 1] - green),
-            Math.abs(data[at + 2] - blue),
-          ) <= tolerance
-        );
-      };
+    async ({ seen, tolerance, reach }) => {
+      const pictures = await Promise.all(
+        seen.map(async ({ shot, colour }) => {
+          const image = new Image();
+          image.src = `data:image/png;base64,${shot}`;
+          await image.decode();
+          const { width, height } = image;
+          const canvas = Object.assign(document.createElement('canvas'), { width, height });
+          const context = canvas.getContext('2d')!;
+          context.drawImage(image, 0, 0);
+          return { width, height, colour, data: context.getImageData(0, 0, width, height).data };
+        }),
+      );
+      const [image] = pictures;
+      const litAt = (x: number, y: number) =>
+        pictures.every(({ data, width, colour: [red, green, blue] }) => {
+          const at = (y * width + x) * 4;
+          return (
+            Math.max(
+              Math.abs(data[at] - red),
+              Math.abs(data[at + 1] - green),
+              Math.abs(data[at + 2] - blue),
+            ) <= tolerance
+          );
+        });
       let count = 0;
       const sum = { x: 0, y: 0 };
       let inside: { x: number; y: number } | null = null;
@@ -66,7 +80,7 @@ export async function lit(
           : null;
       return { count, inside, middle };
     },
-    { shot, colour, tolerance: ColourTolerance, reach },
+    { seen, tolerance: ColourTolerance, reach },
   );
 }
 

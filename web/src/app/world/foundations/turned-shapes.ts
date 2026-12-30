@@ -6,11 +6,8 @@ import { rotate } from '../area/area-model';
 
 export interface Turned {
   readonly box: FoundationShapeResponse;
-  readonly tilted: boolean;
   at(a: number, b: number, up: number): Position;
 }
-
-const Untilted = 0.001;
 
 export function eachTurnedShape<T extends object>(
   { shapes, rotations }: Pick<FoundationsResponse, 'shapes' | 'rotations'>,
@@ -27,7 +24,6 @@ function turned(
 ): Turned {
   return {
     box,
-    tilted: Math.abs(x) > Untilted || Math.abs(y) > Untilted,
     at: (a, b, up) =>
       rotate([x, y, z, w], {
         x: (a * box.sizeX) / 2,
