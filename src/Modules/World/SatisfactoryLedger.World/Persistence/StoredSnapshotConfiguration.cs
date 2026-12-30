@@ -20,5 +20,6 @@ internal sealed class StoredSnapshotConfiguration : IEntityTypeConfiguration<Sto
         snapshot.ComplexCollection(s => s.Unsupported, unsupported => unsupported.ToJson("unsupported"));
 
         snapshot.Property(s => s.Content).HasColumnType("jsonb");
+        snapshot.Property(s => s.Foundations).HasColumnType("jsonb");
     }
 }

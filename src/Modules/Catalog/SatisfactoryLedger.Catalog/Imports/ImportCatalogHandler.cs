@@ -29,6 +29,7 @@ internal sealed class ImportCatalogHandler(CatalogDbContext db, TimeProvider clo
         var storages = CatalogEntries.Reconcile(await db.Storages.ToListAsync(cancellationToken), fromGame.Storages);
         var buildables = CatalogEntries.Reconcile(await db.Buildables.ToListAsync(cancellationToken), fromGame.Buildables);
         var pumps = CatalogEntries.Reconcile(await db.Pumps.ToListAsync(cancellationToken), fromGame.Pumps);
+        var foundations = CatalogEntries.Reconcile(await db.Foundations.ToListAsync(cancellationToken), fromGame.Foundations);
 
         db.Items.AddRange(items.Added);
         db.Buildings.AddRange(buildings.Added);
@@ -41,9 +42,10 @@ internal sealed class ImportCatalogHandler(CatalogDbContext db, TimeProvider clo
         db.Storages.AddRange(storages.Added);
         db.Buildables.AddRange(buildables.Added);
         db.Pumps.AddRange(pumps.Added);
+        db.Foundations.AddRange(foundations.Added);
 
         var import = CatalogImport.RecordDocs(CatalogImportId.New(), command.GameVersion, clock.GetUtcNow(),
-            items, buildings, transportTiers, recipes, extractors, footprints, generators, dronePorts, storages, buildables, pumps);
+            items, buildings, transportTiers, recipes, extractors, footprints, generators, dronePorts, storages, buildables, pumps, foundations);
         db.Imports.Add(import);
 
         await db.SaveChangesAsync(cancellationToken);
@@ -67,7 +69,8 @@ internal sealed class ImportCatalogHandler(CatalogDbContext db, TimeProvider clo
                 SatisfactoryTranslator.TranslateToDronePorts(groups),
                 SatisfactoryTranslator.TranslateToStorages(groups),
                 SatisfactoryTranslator.TranslateToBuildables(groups),
-                SatisfactoryTranslator.TranslateToPumps(groups));
+                SatisfactoryTranslator.TranslateToPumps(groups),
+                SatisfactoryTranslator.TranslateToFoundations(groups));
         }
         catch (Exception e) when (e is JsonException or ArgumentException or KeyNotFoundException or FormatException)
         {

@@ -21,4 +21,6 @@ internal sealed class StoredSnapshot
     public required List<UnsupportedDocument> Unsupported { get; init; }
 
     public required string Content { get; init; }
+
+    public string? Foundations { get; init; }
 }

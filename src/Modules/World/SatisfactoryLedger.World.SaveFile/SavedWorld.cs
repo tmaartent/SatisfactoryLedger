@@ -20,6 +20,8 @@ public sealed record SavedWorld(
 
     public SavedDrones Drones { get; init; } = SavedDrones.None;
 
+    public IReadOnlyList<SavedLightweightPiece> LightweightPieces { get; init; } = [];
+
     public IReadOnlySet<string> DrawnClasses =>
         new HashSet<string>(
             [

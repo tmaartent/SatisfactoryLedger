@@ -40,6 +40,7 @@ export interface LitInTheScene {
 export interface SceneLayer<Card = never, Says = never> {
   readonly drawing: readonly LayerDrawing[];
   readonly pieces?: LayerPieces<Says>;
+  blocks?(): readonly THREE.Object3D[];
   readonly lit: Signal<LitInTheScene | null>;
   readonly card?: Signal<Card | null>;
 }
@@ -147,10 +148,15 @@ export function layersInTheScene<Card, Says>(
         return piece ? { owner, piece, metresFromCamera: piece.metresFromCamera } : [];
       }),
     );
+  const isBlocked = (pointer: Pick<Press, 'hits'>, metresFromCamera = Infinity) =>
+    view.layers.some((layer) => {
+      const block = layer.blocks && firstShown(pointer, layer, layer.blocks(), view.area.clips);
+      return block && block.distance < metresFromCamera;
+    });
   const textUnder = (pointer: Pointer): PointedAt<Card> | null => {
     if (!pressables.some((owner) => owner.tellsText && owner.hitBy(pointer)?.of?.text)) return null;
     const piece = nearestUnder(pointer)?.piece;
-    if (!piece?.of?.text) return null;
+    if (!piece?.of?.text || isBlocked(pointer, piece.metresFromCamera)) return null;
     const { layer, text } = piece.of;
     const { x, y } = pointer;
     return { x, y, layer, text, lit: layer.lit()?.what, metresFromCamera: piece.metresFromCamera };
@@ -158,6 +164,7 @@ export function layersInTheScene<Card, Says>(
   const press = (pressed: Press): void => {
     if (pressed.pointerType !== 'mouse' && pointAt(pressed)) return;
     const hit = nearestUnder(pressed);
+    if (isBlocked(pressed, hit?.metresFromCamera)) return;
     for (const owner of pressables) if (owner !== hit?.owner) owner.letGo();
     if (!hit) return;
     hit.piece.pick();
@@ -278,14 +285,23 @@ function pieceUnder<Card>(
   pieces: LayerPieces<unknown>,
   clips: readonly THREE.Plane[],
 ): PieceUnder<Card> | null {
-  standWhereDrawn(layer);
-  const hit = pointer
-    .hits(pieces.pressable())
-    .find((hit) => clips.every((plane) => plane.distanceToPoint(hit.point) >= 0));
+  const hit = firstShown(pointer, layer, pieces.pressable(), clips);
   const pick = hit && pieces.pickAt(hit);
   return pick
     ? { metresFromCamera: hit.distance, pick, of: { layer, text: pieces.textAt?.(hit) ?? null } }
     : null;
+}
+
+function firstShown<Card>(
+  pointer: Pick<Press, 'hits'>,
+  layer: SceneLayer<Card, unknown>,
+  among: readonly THREE.Object3D[],
+  clips: readonly THREE.Plane[],
+): THREE.Intersection | undefined {
+  standWhereDrawn(layer);
+  return pointer
+    .hits(among)
+    .find((hit) => clips.every((plane) => plane.distanceToPoint(hit.point) >= 0));
 }
 
 function standWhereDrawn<Card>(layer: SceneLayer<Card, unknown>): void {

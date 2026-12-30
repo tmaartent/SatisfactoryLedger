@@ -23,6 +23,10 @@ export interface ScreenPoint {
 
 export const PressReach = 4;
 
+const TouchesThePage = ['pointermove', 'pointerdown', 'pointerup', 'wheel', 'keydown'];
+const EveryFrameAfterATouchMilliseconds = 500;
+const BetweenFramesUntouchedMilliseconds = 100;
+
 export interface Press extends ScreenPoint {
   pointerType: string;
   hits(among: readonly THREE.Object3D[]): THREE.Intersection[];
@@ -56,6 +60,8 @@ export class Stage {
   private readonly ray = new THREE.Raycaster();
   private readonly arrows = Object.assign(new THREE.Group(), { name: 'arrows' });
   private seenMiddleShift = { x: 0, y: 0 };
+  private everyFrameUntil = 0;
+  private drawnAt = -Infinity;
 
   constructor(
     element: HTMLElement,
@@ -84,16 +90,28 @@ export class Stage {
       this.renderer.setSize(width, height, false);
       this.camera.aspect = width / height;
       this.lookAtTheSeenMiddle();
+      this.drawEveryFrame();
     };
     this.resizing = new ResizeObserver(resize);
     this.resizing.observe(element);
     resize();
 
+    for (const touch of TouchesThePage)
+      window.addEventListener(touch, this.drawEveryFrame, { capture: true, passive: true });
     this.renderer.setAnimationLoop(() => {
-      this.controls.update();
+      const now = performance.now();
+      const moved = this.controls.update();
+      const waits =
+        now >= this.everyFrameUntil && now - this.drawnAt < BetweenFramesUntouchedMilliseconds;
+      if (!moved && waits) return;
+      this.drawnAt = now;
       this.renderer.render(this.scene, this.camera);
     });
   }
+
+  private readonly drawEveryFrame = () => {
+    this.everyFrameUntil = performance.now() + EveryFrameAfterATouchMilliseconds;
+  };
 
   get orbiting(): boolean {
     return this.controls.enabled;
@@ -195,6 +213,8 @@ export class Stage {
 
   dispose(): void {
     this.renderer.setAnimationLoop(null);
+    for (const touch of TouchesThePage)
+      window.removeEventListener(touch, this.drawEveryFrame, { capture: true });
     this.resizing.disconnect();
     this.arrows.clear();
     this.controls.dispose();

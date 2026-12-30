@@ -26,7 +26,8 @@ public sealed class CatalogImport
         CatalogEntryChanges<DronePort> dronePorts,
         CatalogEntryChanges<Storage> storages,
         CatalogEntryChanges<Buildable> buildables,
-        CatalogEntryChanges<Pump> pumps)
+        CatalogEntryChanges<Pump> pumps,
+        CatalogEntryChanges<Foundation> foundations)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(gameVersion);
 
@@ -42,7 +43,8 @@ public sealed class CatalogImport
             .. dronePorts.NoLongerInGame.Select(port => port.Id.Id),
             .. storages.NoLongerInGame.Select(storage => storage.Id.Id),
             .. buildables.NoLongerInGame.Select(buildable => buildable.Id.Id),
-            .. pumps.NoLongerInGame.Select(pump => pump.Id.Id)
+            .. pumps.NoLongerInGame.Select(pump => pump.Id.Id),
+            .. foundations.NoLongerInGame.Select(foundation => foundation.Id.Id)
         ];
 
         return new CatalogImport(id, CatalogImportSource.DocsFile, gameVersion.Trim(), importedAt)
@@ -58,6 +60,7 @@ public sealed class CatalogImport
             Storages = storages.Counts,
             Buildables = buildables.Counts,
             Pumps = pumps.Counts,
+            Foundations = foundations.Counts,
             NoLongerInGame = [.. noLongerInGame.Distinct(StringComparer.Ordinal)]
         };
     }
@@ -117,6 +120,8 @@ public sealed class CatalogImport
     public ImportCounts Buildables { get; private init; } = new(0, 0, 0);
 
     public ImportCounts Pumps { get; private init; } = new(0, 0, 0);
+
+    public ImportCounts Foundations { get; private init; } = new(0, 0, 0);
 
     public ImportCounts ResourceNodes { get; private init; } = new(0, 0, 0);
 

@@ -1,5 +1,6 @@
 using SatisfactoryLedger.Catalog.Contracts;
 using SatisfactoryLedger.World.Analysis;
+using SatisfactoryLedger.World.Foundations;
 using SatisfactoryLedger.World.Persistence;
 using SatisfactoryLedger.World.SaveFile;
 using SatisfactoryLedger.World.StoredResults;
@@ -17,6 +18,9 @@ internal sealed class ImportSaveHandler(IDbContextOutbox<WorldDbContext> outbox,
 
         SnapshotDocument document = SnapshotDocument.Create(saved, await CopyCatalogAsync(saved, cancellationToken));
 
+        CatalogFoundations foundationsKnown = await catalog.GetFoundationsAsync(
+            [.. saved.LightweightPieces.Select(piece => piece.ClassName).Distinct()], cancellationToken);
+
         var snapshot = new StoredSnapshot
         {
             Id = Guid.CreateVersion7(),
@@ -28,6 +32,7 @@ internal sealed class ImportSaveHandler(IDbContextOutbox<WorldDbContext> outbox,
             UnknownRecipes = [.. document.UnknownRecipes],
             Unsupported = [.. document.Unsupported],
             Content = document.ToJson(),
+            Foundations = FoundationsDocument.Create(saved.LightweightPieces, foundationsKnown).ToJson(),
         };
 
         outbox.DbContext.Snapshots.Add(snapshot);

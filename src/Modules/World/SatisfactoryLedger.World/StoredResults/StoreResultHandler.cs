@@ -27,7 +27,7 @@ internal sealed class StoreResultHandler(WorldDbContext db, TimeProvider clock)
 
     private async Task<bool> StoreAsync(Guid snapshotId, ResultKind kind, Action<StoredResult> update, CancellationToken cancellationToken)
     {
-        if (await db.Snapshots.FindAsync([snapshotId], cancellationToken) is null)
+        if (!await db.Snapshots.AnyAsync(snapshot => snapshot.Id == snapshotId, cancellationToken))
         {
             return false;
         }

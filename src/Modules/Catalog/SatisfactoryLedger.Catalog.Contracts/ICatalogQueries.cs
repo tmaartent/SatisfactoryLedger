@@ -22,5 +22,7 @@ public interface ICatalogQueries
 
     Task<IReadOnlyList<CatalogStorage>> GetStoragesAsync(IReadOnlyCollection<string> storageIds, CancellationToken cancellationToken);
 
+    Task<CatalogFoundations> GetFoundationsAsync(IReadOnlyCollection<string> foundationIds, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<CatalogPump>> GetPumpsAsync(IReadOnlyCollection<string> pumpIds, CancellationToken cancellationToken);
 }

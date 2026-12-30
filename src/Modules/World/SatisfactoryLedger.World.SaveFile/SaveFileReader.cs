@@ -160,6 +160,7 @@ public static class SaveFileReader
             Rails = RailsOf(byPath),
             VehiclePaths = VehiclePathsFromSave.Of(byPath),
             Drones = DronesFromSave.Of(byPath),
+            LightweightPieces = LightweightPiecesFromSave.Of(byPath),
         };
     }
 

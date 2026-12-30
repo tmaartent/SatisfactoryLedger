@@ -98,15 +98,17 @@ if (nodes) {
 }
 
 const sorted = Object.fromEntries(Object.entries(answers).sort(([a], [b]) => a.localeCompare(b)));
+const recording = JSON.stringify(
+  { snapshot, pipes, rails, trucks, factory, answers: sorted },
+  null,
+  2,
+);
+// Four worlds hold 15,000 foundations: each on one line, which Prettier leaves as it is, or they'd add 3 MB of indents.
+const foundation = /\{[^{}]*"slab": [^{}]*\}/g;
+const compact = recording.replace(foundation, (piece) => piece.replace(/\s+/g, ' '));
 // Formatted as Prettier formats it, so a hand edit and npm run format keep the same shape.
 const fixture = fileURLToPath(new URL('./fixtures/api.json', import.meta.url));
 const options = { ...(await prettier.resolveConfig(fixture)), filepath: fixture };
-writeFileSync(
-  fixture,
-  await prettier.format(
-    JSON.stringify({ snapshot, pipes, rails, trucks, factory, answers: sorted }, null, 2),
-    options,
-  ),
-);
+writeFileSync(fixture, await prettier.format(compact, options));
 console.log(`Recorded ${Object.keys(sorted).length} answers:`);
 for (const key of Object.keys(sorted)) console.log(' ', key, sorted[key].status);

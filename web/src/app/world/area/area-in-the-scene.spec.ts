@@ -273,6 +273,15 @@ describe('the area in the 3D view', () => {
     expect(area.clips[0].constant).toBe(Infinity);
   });
 
+  it('brings the roof down to the cut-off itself when no building is left under it', () => {
+    const { area, settled } = drawnInTheScene();
+
+    area.cutOff.set(-3);
+    settled();
+
+    expect(area.clips[0].constant).toBe(-3);
+  });
+
   it('lights up the glowing building, the chosen machines and what the factory preview owns', () => {
     const { press, chosen, preview, settled, drawn } = drawnInTheScene();
     const plain = drawn('constructor').material;

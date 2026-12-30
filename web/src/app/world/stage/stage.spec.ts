@@ -46,6 +46,7 @@ const stages: Stage[] = [];
 afterEach(() => {
   stages.splice(0).forEach((stage) => stage.dispose());
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 function stageOn(options: Partial<StageOptions> = {}, size = { width: 800, height: 600 }) {
@@ -73,6 +74,39 @@ describe('a 3D stage', () => {
     observers[0].callback();
 
     expect(renderer.setSize).toHaveBeenLastCalledWith(400, 600, false);
+  });
+
+  it('draws every frame while someone touches the page or the size changes, and ten a second while nobody does', () => {
+    let now = 10_000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    const { renderer } = stageOn();
+    const drawnInASecond = () => {
+      renderer.render.mockClear();
+      for (let frame = 0; frame < 50; frame++) {
+        now += 20;
+        renderer.loop?.();
+      }
+      return renderer.render.mock.calls.length;
+    };
+    drawnInASecond();
+    expect(drawnInASecond()).toBe(10);
+
+    for (const touched of [
+      () => window.dispatchEvent(new Event('pointermove')),
+      () => window.dispatchEvent(new Event('keydown')),
+      () => observers[0].callback(),
+    ]) {
+      now += 20;
+      renderer.loop?.();
+      renderer.render.mockClear();
+      touched();
+      for (let frame = 0; frame < 5; frame++) {
+        now += 20;
+        renderer.loop?.();
+      }
+      expect(renderer.render).toHaveBeenCalledTimes(5);
+      drawnInASecond();
+    }
   });
 
   it('draws the scene in a loop until it is disposed, and lets go of everything then', () => {

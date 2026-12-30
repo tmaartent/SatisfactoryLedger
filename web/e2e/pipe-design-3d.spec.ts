@@ -33,7 +33,7 @@ const HalfTheBeltClearOfTheMachine = 15;
 
 const colourLeftOf = (page: Page, x: number, y: number) =>
   page
-    .locator('.leaflet-overlay-pane canvas')
+    .locator('.leaflet-overlay-pane > canvas')
     .first()
     .evaluate(
       (canvas: HTMLCanvasElement, [x, y]) => {
@@ -413,7 +413,7 @@ test.describe('the Pipe design tab in the 3D view (BR-A24, BR-A25)', () => {
     await pump.getByRole('checkbox').check();
     if (viewUncovered(page))
       await expect.poll(() => litNeedless(page)).toBeGreaterThan(before + 50);
-    const litFromAfar = viewUncovered(page) ? await litNeedless(page) : 0;
+    const litFromAfar = viewUncovered(page) ? (await litNeedless(page)) - before : 0;
 
     const part = pump.getByRole('button', { name: /Water Extractor/ });
     await part.click();

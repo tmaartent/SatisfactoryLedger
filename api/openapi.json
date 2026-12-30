@@ -1319,6 +1319,42 @@
         }
       }
     },
+    "/api/v1/world/snapshots/{id}/foundations": {
+      "get": {
+        "tags": [
+          "World"
+        ],
+        "summary": "The foundations and ramps of a snapshot: their shapes, where each piece lies, and its slab",
+        "description": "Positions and sizes are in the game's units (centimetres); a piece's position is the middle of its box. Shapes and rotations are listed once each: a piece names its shape and its rotation by their place in those lists, counted from 0. A rotation is the whole one, as a quaternion. A shape's size is along the piece's own axes, before it is turned; its rise is how far its slope climbs, 0 without one. A piece's slab is the one it is part of, or for a ramp the one it goes with (BR-W15): a number that means something within this snapshot only, counted from 0. It is null for a quarter pipe, and for a ramp that no slab meets. Who owns a slab isn't told. The slab tops are the height of each slab, by its number: the lowest level top in it, whatever ramps go with it. Walls, pillars, beams and roof pieces are left out, and so is a piece whose class the Catalog didn't know at the import. The status says whether the snapshot holds its foundations: held (an empty list is a world without any), olderSnapshot (imported before foundations were read: import the save again), or unknownToTheCatalog (the Catalog knew no foundations at the import: import the game data, then the save again).",
+        "operationId": "GetFoundations",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoundationsResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/v1/world/snapshots/{id}/design-risks": {
       "get": {
         "tags": [
@@ -2643,6 +2679,27 @@
           }
         }
       },
+      "CatalogFoundationShape": {
+        "enum": [
+          "flat",
+          "ramp",
+          "doubleRamp",
+          "invertedRamp",
+          "upCornerRamp",
+          "downCornerRamp",
+          "invertedUpCornerRamp",
+          "invertedDownCornerRamp",
+          "stairs",
+          "innerCornerExtension",
+          "outerCornerExtension",
+          "quarterPipe",
+          "innerCornerQuarterPipe",
+          "outerCornerQuarterPipe",
+          "invertedQuarterPipe",
+          "invertedInnerCornerQuarterPipe",
+          "invertedOuterCornerQuarterPipe"
+        ]
+      },
       "CatalogImportSource": {
         "enum": [
           "docsFile",
@@ -3670,6 +3727,151 @@
           }
         }
       },
+      "FoundationPieceResponse": {
+        "required": [
+          "shape",
+          "x",
+          "y",
+          "z",
+          "rotation",
+          "slab"
+        ],
+        "type": "object",
+        "properties": {
+          "shape": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "x": {
+            "type": "number",
+            "format": "double"
+          },
+          "y": {
+            "type": "number",
+            "format": "double"
+          },
+          "z": {
+            "type": "number",
+            "format": "double"
+          },
+          "rotation": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "slab": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "FoundationRotationResponse": {
+        "required": [
+          "x",
+          "y",
+          "z",
+          "w"
+        ],
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number",
+            "format": "double"
+          },
+          "y": {
+            "type": "number",
+            "format": "double"
+          },
+          "z": {
+            "type": "number",
+            "format": "double"
+          },
+          "w": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "FoundationShapeResponse": {
+        "required": [
+          "shape",
+          "sizeX",
+          "sizeY",
+          "height",
+          "rise"
+        ],
+        "type": "object",
+        "properties": {
+          "shape": {
+            "$ref": "#/components/schemas/CatalogFoundationShape"
+          },
+          "sizeX": {
+            "type": "number",
+            "format": "double"
+          },
+          "sizeY": {
+            "type": "number",
+            "format": "double"
+          },
+          "height": {
+            "type": "number",
+            "format": "double"
+          },
+          "rise": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "FoundationsResponse": {
+        "required": [
+          "status",
+          "shapes",
+          "rotations",
+          "pieces",
+          "slabTops"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/FoundationsStatus"
+          },
+          "shapes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FoundationShapeResponse"
+            }
+          },
+          "rotations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FoundationRotationResponse"
+            }
+          },
+          "pieces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FoundationPieceResponse"
+            }
+          },
+          "slabTops": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double"
+            }
+          }
+        }
+      },
+      "FoundationsStatus": {
+        "enum": [
+          "held",
+          "olderSnapshot",
+          "unknownToTheCatalog"
+        ]
+      },
       "FuelShareResponse": {
         "required": [
           "vehicle",
@@ -3928,6 +4130,7 @@
           "storages",
           "buildables",
           "pumps",
+          "foundations",
           "resourceNodes",
           "noLongerInGame"
         ],
@@ -3978,6 +4181,9 @@
             "$ref": "#/components/schemas/ImportCountsResponse"
           },
           "pumps": {
+            "$ref": "#/components/schemas/ImportCountsResponse"
+          },
+          "foundations": {
             "$ref": "#/components/schemas/ImportCountsResponse"
           },
           "resourceNodes": {

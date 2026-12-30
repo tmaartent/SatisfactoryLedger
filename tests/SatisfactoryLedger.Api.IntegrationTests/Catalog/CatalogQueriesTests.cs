@@ -115,6 +115,43 @@ public sealed class CatalogQueriesTests(LedgerApiFactory api) : IAsyncLifetime
         Assert.NotEmpty(constructor.Volumes);
     }
 
+    [Fact]
+    public async Task A_foundation_is_found_by_its_class_name_with_its_size_and_shape()
+    {
+        Contracts.CatalogFoundations foundations = await GetFoundationsAsync("Build_RampDouble_C", "Build_Wall_8x4_01_C");
+
+        Assert.True(foundations.KnowsAny);
+        Assert.Equal(
+            [
+                new Contracts.CatalogFoundation(
+                    "Build_RampDouble_C",
+                    Contracts.CatalogFoundationShape.DoubleRamp,
+                    Contracts.CatalogFoundationTop.Sloped,
+                    Contracts.CatalogFoundationSlope.DownTowardsX,
+                    800,
+                    800,
+                    400,
+                    400),
+            ],
+            foundations.Found);
+    }
+
+    [Fact]
+    public async Task The_catalog_tells_that_it_knows_foundations_when_it_knows_none_of_those_asked()
+    {
+        Contracts.CatalogFoundations foundations = await GetFoundationsAsync("Build_Wall_8x4_01_C");
+
+        Assert.True(foundations.KnowsAny);
+        Assert.Empty(foundations.Found);
+    }
+
+    private async Task<Contracts.CatalogFoundations> GetFoundationsAsync(params string[] ids)
+    {
+        await using AsyncServiceScope scope = api.Services.CreateAsyncScope();
+        var catalog = scope.ServiceProvider.GetRequiredService<Contracts.ICatalogQueries>();
+        return await catalog.GetFoundationsAsync(ids, TestContext.Current.CancellationToken);
+    }
+
     [Trait("Rule", "BR-A8")]
     [Fact]
     public async Task A_generator_is_found_by_its_class_name_with_its_power_and_fuels()

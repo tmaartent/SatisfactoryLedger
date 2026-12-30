@@ -36,6 +36,14 @@ internal static class TestWorldSave
 
     public static SavedWorld TruckTestWorldSave => TruckTests.Value;
 
+    private static readonly Lazy<SavedWorld> RailTests = new(() =>
+    {
+        using FileStream file = File.OpenRead("Fixtures/RailTestWorld.sav");
+        return SaveFileReader.Read(file);
+    });
+
+    public static SavedWorld RailTestWorldSave => RailTests.Value;
+
     public static readonly BuildableId BufferOnNetworkZero = Id("Build_PipeStorageTank_C_2147399611");
 
     public static readonly BuildableId NuclearPlant = Id("Build_GeneratorNuclear_C_2147427188");

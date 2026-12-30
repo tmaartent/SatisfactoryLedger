@@ -36,6 +36,8 @@ internal sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> option
 
     public DbSet<Pump> Pumps => Set<Pump>();
 
+    public DbSet<Foundation> Foundations => Set<Foundation>();
+
     public DbSet<ResourceNode> ResourceNodes => Set<ResourceNode>();
 
     public DbSet<MapArt> MapArts => Set<MapArt>();
