@@ -256,6 +256,7 @@ function onAMap(factories: readonly TracedFactory[] = []) {
     analysis: found,
     highlight,
     shown,
+    shapeOf,
     isDrawn: (id: string) => {
       try {
         return shapeOf(id) !== null;
@@ -614,6 +615,38 @@ describe('the buildings and belts on the map', () => {
       shown.set(everythingFromAbove);
       TestBed.tick();
       expect(isDrawn('smelter')).toBe(true);
+    });
+
+    it('leaves the other buildings as they are drawn, and brings a hidden one back in its place among them', () => {
+      const { shown, shapeOf } = onAMap([ironHub]);
+      const drawn = () => ['smelter', 'constructor', 'splitter', 'sink'].map(shapeOf);
+      const order = () => {
+        const paths = [...document.querySelectorAll('.leaflet-overlay-pane path')];
+        return drawn().map((shape) => paths.indexOf(shape.getElement()!));
+      };
+      const [before, orderBefore] = [drawn(), order()];
+
+      shown.set(withoutTheSmelter);
+      TestBed.tick();
+      expect(shapeOf('constructor')).toBe(before[1]);
+      shown.set(everythingFromAbove);
+      TestBed.tick();
+
+      expect(drawn().every((shape, index) => shape === before[index])).toBe(true);
+      expect(order()).toEqual(orderBefore);
+    });
+
+    it('keeps a building hidden, and opens no label for it, when the buildings are drawn anew', () => {
+      const { shown, isDrawn, tooltips, buildings, analysis: found } = onAMap([ironHub]);
+      shown.set(withoutTheSmelter);
+      TestBed.tick();
+
+      found.set({ ...analysis });
+      TestBed.tick();
+      buildings.openTooltip('smelter', [0, 0]);
+
+      expect(isDrawn('smelter')).toBe(false);
+      expect(tooltips()).toEqual([]);
     });
 
     it('lets go of a tapped building once it is hidden', () => {

@@ -55,6 +55,27 @@ async function openTheMap(page: Page, query = ''): Promise<void> {
   await mapStoppedMoving(page);
 }
 
+async function answerTheFactoriesBeforeTheWorldSoTheHighlightCantMoveTheMapLast(
+  page: Page,
+): Promise<void> {
+  const factories = page.waitForResponse((response) => response.url().endsWith('/factories'));
+  await page.route(
+    '**/world/snapshots/*/map',
+    async (route) => {
+      await (await factories).finished();
+      await route.fallback();
+    },
+    { times: 1 },
+  );
+}
+
+async function openTheMapWithItsSmelterOnFloor3InTheMiddle(page: Page): Promise<void> {
+  await answerTheFactoriesBeforeTheWorldSoTheHighlightCantMoveTheMapLast(page);
+  await openTheMap(page, `&focus=${onFloor(smelter, 3)}`);
+  await showATab(page, false);
+  await mapStoppedMoving(page);
+}
+
 async function pressTheMiddle(page: Page): Promise<void> {
   const map = (await page.locator('.map').boundingBox())!;
   const [x, y] = [map.x + map.width / 2, map.y + map.height / 2];
@@ -138,10 +159,7 @@ test.describe('The floors of a highlighted factory on the map (BR-W16)', () => {
     page,
   }) => {
     await answerWithFloors(page, { floors: 4, metresApart: 12, foundationsAside: 3 });
-    const itsSmelterOnFloor3 = `&focus=${onFloor(smelter, 3)}`;
-    await openTheMap(page, itsSmelterOnFloor3);
-    await showATab(page, false);
-    await mapStoppedMoving(page);
+    await openTheMapWithItsSmelterOnFloor3InTheMiddle(page);
     await press(page, stop(page, 'Floor 1'));
     await expect(smelterLabel(page)).toHaveCount(0);
 
@@ -151,9 +169,7 @@ test.describe('The floors of a highlighted factory on the map (BR-W16)', () => {
     await expect(smelterLabel(page)).toHaveCount(0);
     expect(new URL(page.url()).pathname).toBe(pages.map);
 
-    await openTheMap(page, itsSmelterOnFloor3);
-    await showATab(page, false);
-    await mapStoppedMoving(page);
+    await openTheMapWithItsSmelterOnFloor3InTheMiddle(page);
     await press(page, stop(page, 'Floor 3'));
     await pressTheMiddle(page);
     if (await touch(page)) await expect(smelterLabel(page)).toHaveCount(1);

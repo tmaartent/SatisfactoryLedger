@@ -118,6 +118,16 @@ public class FactoryTracesTests
         Assert.Contains(preview.Inputs, input => input.Items.Contains("Desc_OreIron_C"));
     }
 
+    [Trait("Rule", "BR-W3")]
+    [Fact]
+    public void A_preview_owns_the_same_pieces_as_the_factory_saved_from_it_the_pipes_in_the_middle_of_a_network_included()
+    {
+        FactoryPreview preview = FactoryTraces.Preview(PipeTestWorld.Document, PackagersOnOnePipeNetwork, analysis: null);
+
+        Assert.Subset(preview.Logistics.ToHashSet(StringComparer.Ordinal), JunctionsAndValvesOfThatNetwork.ToHashSet(StringComparer.Ordinal));
+        Assert.Equal(TraceInThePipeTestWorld(PackagersOnOnePipeNetwork).OwnLogistics, preview.Logistics);
+    }
+
     [Fact]
     public void A_preview_of_ids_that_are_no_machines_owns_and_hands_over_nothing()
     {

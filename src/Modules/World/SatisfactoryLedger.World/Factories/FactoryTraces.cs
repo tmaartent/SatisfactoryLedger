@@ -14,7 +14,7 @@ internal static class FactoryTraces
     {
         Dictionary<string, BuildableDocument> buildables = snapshot.Buildables.ToDictionary(buildable => buildable.Id, StringComparer.Ordinal);
 
-        ILookup<string, string> piecesOfHub = snapshot.HubOfPipePieces().ToLookup(entry => entry.Value, entry => entry.Key, StringComparer.Ordinal);
+        ILookup<string, string> piecesOfHub = PiecesOfEachHub(snapshot);
 
         SnapshotFactories inSnapshot = SnapshotFactories.Of(snapshot, factories);
 
@@ -73,7 +73,7 @@ internal static class FactoryTraces
         FactoryMembers members = definition.TraceMembers(world, snapshot.Fluids.Select(ItemId.Of).ToHashSet());
         FlowReadings? readings = analysis is null ? null : AnalysisReadings.Of(world, analysis);
         return new FactoryPreview(
-            [.. members.Logistics.Select(id => id.Id).Order(StringComparer.Ordinal)],
+            Drawn(members.Logistics, buildables, PiecesOfEachHub(snapshot)),
             Summaries(members.Outputs, buildables),
             Summaries(members.Inputs, buildables),
             PerItem(members.Outputs, (output, item) => FactoryHandovers.Leaving(world, readings!, output, item), readings is not null),
@@ -82,6 +82,9 @@ internal static class FactoryTraces
             [.. definition.SuppliesIn(world).Select(id => id.Id).Order(StringComparer.Ordinal)],
             readings is null ? null : SnapshotAnalysis.PowerOf(snapshot, members, readings));
     }
+
+    private static ILookup<string, string> PiecesOfEachHub(SnapshotDocument snapshot) =>
+        snapshot.HubOfPipePieces().ToLookup(entry => entry.Value, entry => entry.Key, StringComparer.Ordinal);
 
     private static List<string> Drawn(
         IReadOnlySet<BuildableId> logistics, Dictionary<string, BuildableDocument> buildables, ILookup<string, string> piecesOfHub) =>
