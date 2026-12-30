@@ -4,6 +4,8 @@ import * as THREE from 'three';
 
 import { stageFromAbove } from '../stage/stage-from-above.testing';
 import { PressedPiece } from './area-in-the-scene';
+import { everything } from '../shown/what-is-shown';
+import { Cuts, showWhole } from './cuts';
 import { layersInTheScene, LitInTheScene, NamedPieces, SceneLayer } from './layers-in-the-scene';
 
 const slab = (x: number, height: number) => {
@@ -50,13 +52,15 @@ function aLayer(name: string, height: number, at = { piece: 0, lit: 100 }) {
 
 function inTheScene(...layers: SceneLayer<string, string>[]) {
   const from = stageFromAbove();
-  const roof = new THREE.Plane(new THREE.Vector3(0, -1, 0), Infinity);
+  const cuts = new Cuts();
+  const cutAt = (metres: number) =>
+    cuts.toRanges([{ from: -Infinity, to: metres * 100 }], everything.ranges);
   const framed = signal(true);
   const defining = signal(false);
   const frame = vi.fn<(box: THREE.Box3) => void>();
   const picked = vi.fn();
   const area = {
-    clips: [roof],
+    cuts,
     framed,
     hitBy: vi.fn<() => PressedPiece | null>(() => null),
     letGo: vi.fn(),
@@ -76,7 +80,7 @@ function inTheScene(...layers: SceneLayer<string, string>[]) {
   );
   inScene.attach(from.stage);
   TestBed.tick();
-  return { inScene, from, roof, framed, defining, frame, picked, area };
+  return { inScene, from, cutAt, framed, defining, frame, picked, area };
 }
 
 describe('the layers of the 3D view', () => {
@@ -196,14 +200,14 @@ describe('pressing in the 3D view', () => {
 
   it('goes through a piece the clips cut away to the one below', () => {
     const [low, high] = [aLayer('low', 10), aLayer('high', 20)];
-    const { from, roof } = inTheScene(low.layer, high.layer);
-    roof.constant = 15;
+    const { from, cutAt } = inTheScene(low.layer, high.layer);
+    cutAt(15);
 
     from.press(0);
     expect(low.picked()).toBe('low');
     expect(high.picked()).toBeNull();
 
-    roof.constant = 5;
+    cutAt(5);
     from.press(0);
     expect(low.picked()).toBeNull();
   });
@@ -283,24 +287,36 @@ describe('a layer that only blocks a press', () => {
 
   it('lets a press through where the clips cut it away', () => {
     const low = aLayer('low', 10);
-    const { from, roof } = inTheScene(low.layer, aFloor(20));
-    roof.constant = 15;
+    const { from, cutAt } = inTheScene(low.layer, aFloor(20));
+    cutAt(15);
 
     from.press(0);
 
     expect(low.picked()).toBe('low');
   });
 
+  it('stops a press where it is shown whole, past the edge that cuts the lines', () => {
+    const low = aLayer('low', 10);
+    const floor = aFloor(20);
+    const { from, cutAt } = inTheScene(low.layer, floor);
+    cutAt(15);
+    for (const slab of floor.blocks!()) showWhole(slab, true);
+
+    from.press(0);
+
+    expect(low.picked()).toBeNull();
+  });
+
   it('hides the text of a piece behind it', () => {
     const low = aLayer('low', 10);
     const text = { title: 'low', status: null, lines: [] };
     const layer = { ...low.layer, pieces: { ...low.layer.pieces!, textAt: () => text } };
-    const { inScene, from, roof } = inTheScene(layer, aFloor(20));
+    const { inScene, from, cutAt } = inTheScene(layer, aFloor(20));
 
     from.hover(0);
     expect(inScene.text()).toBeNull();
 
-    roof.constant = 15;
+    cutAt(15);
     from.hover(0);
     expect(inScene.text()?.details).toBe(text);
   });
@@ -525,8 +541,8 @@ describe('the text of a piece under the pointer', () => {
   });
 
   it('is not there for a piece the clips cut away', () => {
-    const { inScene, from, roof } = inTheScene(named('trucks', 10).layer);
-    roof.constant = 5;
+    const { inScene, from, cutAt } = inTheScene(named('trucks', 10).layer);
+    cutAt(5);
     from.hover(0);
     expect(inScene.text()).toBeNull();
   });

@@ -2,12 +2,16 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import * as THREE from 'three';
 
+import { Cuts } from '../area/cuts';
+import { rangesDrawnBy } from '../area/height-cut.testing';
 import { layersFromAbove } from '../area/layers-from-above.testing';
+import { everything } from '../shown/what-is-shown';
 import { foundationsInTheScene } from './foundations-in-the-scene';
 import { SolidSlab } from './solid-slabs';
 
 const floorAt = (height: number, slab: number | null = null): SolidSlab => ({
   slab,
+  top: height * 100,
   triangles: new Float32Array([-5, height, -5, -5, height, 5, 5, height, -5]),
   edge: new Float32Array([-5, height, -5, -5, height, 5]),
   grid: new Float32Array([-5, height, -5, 5, height, -5]),
@@ -15,12 +19,19 @@ const floorAt = (height: number, slab: number | null = null): SolidSlab => ({
 
 function shown(...slabs: SolidSlab[]) {
   const held = signal<readonly SolidSlab[]>(slabs);
-  const clips = [new THREE.Plane(new THREE.Vector3(0, -1, 0), Infinity)];
+  const cuts = new Cuts();
+  const whatIsShown = signal(everything);
   const solidIn = vi.fn(() => held());
   const area = { x0: 0, y0: 0, x1: 1, y1: 1 };
   const colours = signal<ReadonlyMap<number, string>>(new Map());
   const { layer } = TestBed.runInInjectionContext(() =>
-    foundationsInTheScene({ foundations: { solidIn }, colours, area: () => area, clips }),
+    foundationsInTheScene({
+      foundations: { solidIn },
+      colours,
+      area: () => area,
+      shown: whatIsShown,
+      cuts,
+    }),
   );
   layersFromAbove(layer);
   TestBed.tick();
@@ -32,7 +43,7 @@ function shown(...slabs: SolidSlab[]) {
     });
     return drawn;
   };
-  return { held, colours, layer, clips, solidIn, area, drawn: collect };
+  return { held, colours, layer, cuts, whatIsShown, solidIn, area, drawn: collect };
 }
 
 function edgeColours(drawn: readonly (THREE.Mesh | THREE.LineSegments)[]): string[] {
@@ -43,8 +54,10 @@ function edgeColours(drawn: readonly (THREE.Mesh | THREE.LineSegments)[]): strin
   );
 }
 
-const materialOf = (object: THREE.Mesh | THREE.LineSegments): THREE.Material =>
-  [object.material].flat()[0];
+const materialOf = (object: THREE.Mesh | THREE.LineSegments): THREE.Material => {
+  const [{ materialIndex = 0 } = {}] = object.geometry.groups;
+  return [object.material].flat()[materialIndex];
+};
 
 describe('The foundations in the 3D view', () => {
   it('are one mesh a slab in one colour, of the area that is shown', () => {
@@ -92,7 +105,9 @@ describe('The foundations in the 3D view', () => {
   });
 
   it('are all cut by the height slider and the sides of the area, and then show their inside', () => {
-    const { drawn, clips } = shown(floorAt(0));
+    const { drawn, cuts, whatIsShown } = shown(floorAt(0));
+    whatIsShown.set({ ...everything, slab: () => 'cut' });
+    TestBed.tick();
 
     const cutsWhenRendered = () =>
       drawn().map((object) => {
@@ -102,12 +117,50 @@ describe('The foundations in the 3D view', () => {
       });
     for (const { clippingPlanes } of cutsWhenRendered()) expect(clippingPlanes).toEqual([]);
 
-    clips[0].constant = 3;
+    cuts.toRanges([{ from: -Infinity, to: 300 }], []);
+    cuts.toArea({ x0: 0, y0: 0, x1: 1, y1: 1, z0: 0, z1: 1 });
 
-    for (const { clippingPlanes, side } of cutsWhenRendered()) {
-      expect(clippingPlanes).toEqual(clips);
+    for (const material of cutsWhenRendered()) {
+      const { clippingPlanes, side } = material;
+      expect(rangesDrawnBy(material)[0][1]).toBe(3);
+      expect(clippingPlanes).toEqual(cuts.around);
       expect(side).toBe(THREE.DoubleSide);
     }
+  });
+
+  it('are shown whole with their floor and hidden with it, their lines and the press they stop included', () => {
+    const { drawn, layer, whatIsShown } = shown(floorAt(0, 1), floorAt(5, 2), floorAt(9));
+    const cornersDrawn = (name: string) =>
+      drawn()
+        .find((object) => object.name === name)!
+        .geometry.groups.map(({ start, count, materialIndex }) => [start, count, materialIndex]);
+    expect(cornersDrawn('edge')).toEqual([[0, 6, 0]]);
+
+    whatIsShown.set({
+      ...everything,
+      slab: ({ slab }) => (slab === null ? 'cut' : slab === 2 ? 'whole' : 'hidden'),
+    });
+    TestBed.tick();
+
+    const [ground, , loose] = drawn();
+    expect([ground, loose].map(({ visible }) => visible)).toEqual([false, true]);
+    expect(layer.blocks?.()).toHaveLength(2);
+    expect(cornersDrawn('edge')).toEqual([
+      [2, 2, 0],
+      [4, 2, 1],
+    ]);
+    expect(cornersDrawn('grid')).toEqual(cornersDrawn('edge'));
+  });
+
+  it('are hidden too when they come in after the floor is chosen', () => {
+    const { drawn, held, whatIsShown } = shown();
+    whatIsShown.set({ ...everything, slab: () => 'hidden' });
+    TestBed.tick();
+
+    held.set([floorAt(0, 1)]);
+    TestBed.tick();
+
+    expect(drawn()[0].visible).toBe(false);
   });
 
   it('block a press and offer nothing to pick or to light', () => {

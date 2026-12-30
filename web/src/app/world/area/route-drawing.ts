@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 import { emptyGroup } from '../stage/stage';
-import { LayerMaterials } from './layer-materials';
+import { LayerMaterials, notCut } from './layer-materials';
 import { LayerDrawing } from './layers-in-the-scene';
 import { routeRibbon } from './ribbon';
 
@@ -13,7 +13,7 @@ export interface DrawnRoute {
 
 export class RouteDrawing implements LayerDrawing {
   readonly group: THREE.Group;
-  private readonly materials = new LayerMaterials([]);
+  private readonly materials = new LayerMaterials(notCut);
 
   constructor(private readonly name: 'train-route' | 'vehicle-route') {
     this.group = Object.assign(new THREE.Group(), { name });

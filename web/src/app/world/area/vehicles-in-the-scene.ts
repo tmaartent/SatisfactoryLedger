@@ -1,4 +1,4 @@
-import { computed, effect, signal, Signal } from '@angular/core';
+import { computed, effect, signal, Signal, untracked } from '@angular/core';
 import * as THREE from 'three';
 
 import { MapVehiclePath } from '../../api/models/map-vehicle-path';
@@ -14,8 +14,17 @@ import { VehicleRiskChoice, vehicleRiskChoice } from '../vehicles/vehicle-risk-c
 import { VehicleRoute } from '../vehicles/vehicle-route';
 import { pickedPathColour } from '../route-colours';
 import { emptyGroup } from '../stage/stage';
-import { Area, curveInArea, inArea, inCentimetres, middleOf, toScene } from './area-model';
-import { LayerMaterials } from './layer-materials';
+import { Shown } from '../shown/what-is-shown';
+import {
+  Area,
+  curveInArea,
+  heightsOf,
+  inArea,
+  inCentimetres,
+  middleOf,
+  toScene,
+} from './area-model';
+import { LayerMaterials, LineCuts } from './layer-materials';
 import { LitInTheScene, NamedPieces, PressableLayer, SceneLayer } from './layers-in-the-scene';
 import { litRibbon } from './lit-meshes';
 import { litRiskInTheScene } from './lit-risk-in-the-scene';
@@ -49,7 +58,8 @@ export interface VehiclesView {
   area: () => Area;
   factoryView: () => boolean;
   openTab: () => string | undefined;
-  clips: THREE.Plane[];
+  shown: () => Shown;
+  cuts: LineCuts;
   itemName: (item: string) => string;
   vehiclePressed: () => void;
 }
@@ -71,10 +81,15 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
     const middle = middleOf(view.area());
     return new THREE.Box3().setFromPoints(paths.flatMap((path) => curvePoints(path.curve, middle)));
   };
-  const drawing = new PathDrawing(view.clips);
+  const drawing = new PathDrawing(view.cuts);
   const pickedId = signal<string | null>(null);
   effect(() => drawing.place(inView(), looks(), middleOf(view.area()), view.factoryView()));
   const pickedPath = computed(() => inView().find((path) => path.id === pickedId()));
+  effect(() => {
+    const path = pickedPath();
+    if (path && !view.shown().line(heightsOf(curveInCentimetres(path.curve))))
+      untracked(() => pickedId.set(null));
+  });
   effect(() => drawing.highlight(pickedPath(), middleOf(view.area())));
   const drawnIds = computed(() => new Set(inView().map((path) => path.id)));
   const placesInTheArea = computed(
@@ -101,7 +116,7 @@ export function vehiclesInTheScene(view: VehiclesView): VehiclesInTheScene {
   });
   const { choice, design } = risks;
   const standing = computed(() => (view.factoryView() ? [] : choice.standing()));
-  const boxes = new VehicleBoxes(view.clips);
+  const boxes = new VehicleBoxes(view.cuts);
   effect(() => boxes.place(standing(), middleOf(view.area())));
   effect(() => boxes.standOut(choice.details()?.id ?? null));
   const vehicleAt = ({ object }: THREE.Intersection) =>
@@ -215,8 +230,8 @@ class PathDrawing {
   private readonly materials: LayerMaterials;
   private faded = false;
 
-  constructor(clips: THREE.Plane[]) {
-    this.materials = new LayerMaterials(clips);
+  constructor(cuts: LineCuts) {
+    this.materials = new LayerMaterials(cuts);
     this.group.add(this.drawn, this.picked);
   }
 

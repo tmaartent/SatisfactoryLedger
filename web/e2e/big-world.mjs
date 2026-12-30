@@ -1,11 +1,11 @@
 // A page of the built app showing a big world whose map and foundations answers are files, the rest recorded; for
-// map-drawing.mjs and scene-drawing.mjs, which scripts/agent/owner-drawing.sh runs.
+// map-drawing.mjs, scene-drawing.mjs and floors-drawing.mjs, which scripts/agent/owner-drawing.sh runs.
 import { chromium } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const [base, folder, shots = ''] = process.argv.slice(2);
-const answer = (name) => readFileSync(join(folder, `${name}.json`), 'utf8');
+export const answer = (name) => readFileSync(join(folder, `${name}.json`), 'utf8');
 const { answers, pipes: id } = JSON.parse(
   readFileSync(new URL('./fixtures/api.json', import.meta.url), 'utf8'),
 );
@@ -29,7 +29,7 @@ export const inTheBrowser = async (run) => {
 };
 
 // Opens the page without its foundations; `letIn` answers them.
-export async function bigWorldAt(browser, path, held, shown) {
+export async function bigWorldAt(browser, path, held, shown, more = {}) {
   const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
   const devtools = await page.context().newCDPSession(page);
   await devtools.send('Performance.enable');
@@ -60,6 +60,10 @@ export async function bigWorldAt(browser, path, held, shown) {
     await released;
     await route.fulfill(json(held));
   });
+  for (const [name, body] of Object.entries(more))
+    await page.route(`**/api/v1/world/snapshots/${id}/${name}`, (route) =>
+      route.fulfill(json(JSON.stringify(body))),
+    );
   await page.goto(`${base}/snapshots/${id}/${path}`);
   await page.locator(shown).waitFor();
   await page.waitForTimeout(8000);

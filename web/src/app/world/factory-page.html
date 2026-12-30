@@ -79,7 +79,13 @@
       </ul>
     </section>
   </ng-template>
-  <app-area-page [id]="id()" [factory]="factoryId()" [embedded]="true" [infoTop]="totals" />
+  <app-area-page
+    [id]="id()"
+    [factory]="factoryId()"
+    [machines]="factory.machines"
+    [embedded]="true"
+    [infoTop]="totals"
+  />
 
   <h2>Input</h2>
   @if (factory.input.length === 0) {

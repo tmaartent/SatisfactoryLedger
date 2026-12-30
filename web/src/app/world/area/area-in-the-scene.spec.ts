@@ -5,9 +5,11 @@ import * as THREE from 'three';
 import { FactoryPreview } from '../../api/models/factory-preview';
 import { MapConveyor } from '../../api/models/map-conveyor';
 import { WorldMapResponse } from '../../api/models/world-map-response';
+import { everything, Shown } from '../shown/what-is-shown';
 import { conveyorColours, statusColours } from '../piece-colour';
 import { AnalysisOfTheArea, AreaBuilding, areaInTheScene } from './area-in-the-scene';
 import { Area, UnconnectedToFactoryOpacity } from './area-model';
+import { oneRange, rangesDrawnBy } from './height-cut.testing';
 import { outlineColours, TracedFactory } from './factory-outlines';
 
 const smelter: AreaBuilding = {
@@ -59,6 +61,13 @@ const world: WorldMapResponse = {
   conveyors: [belt],
 };
 
+const upToTwoMetres: Shown = {
+  ...everything,
+  ranges: [{ from: -Infinity, to: 200 }],
+  building: ({ position }) => position.z <= 0,
+  line: ({ lowest }) => lowest <= 0,
+};
+
 const anArea: Area = { x0: -5000, y0: -5000, x1: 5000, y1: 5000 };
 
 function inTheScene(buildings = [smelter, constructor, container]) {
@@ -71,6 +80,8 @@ function inTheScene(buildings = [smelter, constructor, container]) {
   const factories = signal<readonly TracedFactory[] | undefined>(undefined);
   const connected = signal<ReadonlySet<string> | null>(null);
   const defining = signal(false);
+  const shown = signal(everything);
+  const lit = signal(everything);
   const besideBuildingsAndBelts = vi.fn<() => THREE.Box3[]>(() => []);
   const chosen = signal<ReadonlySet<string>>(new Set());
   const preview = signal<FactoryPreview | undefined>(undefined);
@@ -80,6 +91,8 @@ function inTheScene(buildings = [smelter, constructor, container]) {
       world: loadedWorld,
       area: () => anArea,
       buildings: () => buildings,
+      shown,
+      lit,
       analysis,
       factories,
       connected,
@@ -115,6 +128,8 @@ function inTheScene(buildings = [smelter, constructor, container]) {
     factories,
     connected,
     defining,
+    shown,
+    lit,
     press,
     besideBuildingsAndBelts,
     chosen,
@@ -255,31 +270,95 @@ describe('the area in the 3D view', () => {
     expect(drawn('container').material.opacity).toBe(UnconnectedToFactoryOpacity);
   });
 
-  it('hides what stands above the cut-off, and brings the roof down to the highest building left', () => {
-    const { area, settled, drawn, tubes } = drawnInTheScene();
-    expect(area.heights()).toEqual({ low: 0, high: 20 });
+  it('hides the buildings and belts that are not shown, and cuts at the height it is told', () => {
+    const { area, shown, settled, drawn, tubes } = drawnInTheScene();
 
-    area.cutOff.set(0);
+    shown.set(upToTwoMetres);
     settled();
 
     expect(drawn('container').visible).toBe(false);
     expect(drawn('smelter').visible).toBe(true);
     expect(tubes()[0].visible).toBe(false);
-    expect(area.clips[0].constant).toBe(2);
+    expect(area.cuts.lines.leaves(2)).toBe(true);
+    expect(area.cuts.lines.leaves(2.01)).toBe(false);
 
-    area.cutOff.set(null);
+    shown.set(everything);
     settled();
     expect(drawn('container').visible).toBe(true);
-    expect(area.clips[0].constant).toBe(Infinity);
+    expect(area.cuts.lines.leaves(5000)).toBe(true);
   });
 
-  it('brings the roof down to the cut-off itself when no building is left under it', () => {
-    const { area, settled } = drawnInTheScene();
+  it('lets go of the selected building once a floor hides it, and keeps it under the height slider', () => {
+    const { area, press, shown, lit, settled } = drawnInTheScene();
+    press(-10, 0);
 
-    area.cutOff.set(-3);
+    shown.set(upToTwoMetres);
+    settled();
+    expect(area.selected()?.id).toBe('container');
+
+    lit.set(upToTwoMetres);
+    settled();
+    expect(area.selected()).toBeNull();
+  });
+
+  it('cuts belts at both edges of a floor, for a press too', () => {
+    const { area, shown, settled } = drawnInTheScene();
+    const between = (from: number, to: number) => {
+      shown.set({ ...everything, building: () => false, ranges: [{ from, to }] });
+      settled();
+      return area.hitBy(pressFromAbove(5, 5));
+    };
+
+    expect(between(0, 300)).not.toBeNull();
+    expect(between(300, 600)).toBeNull();
+    expect(between(-600, 0)).toBeNull();
+  });
+
+  it('draws and presses a belt in each range, and not between them', () => {
+    const { area, shown, settled, tubes } = drawnInTheScene();
+    const at = (ranges: Shown['ranges']) => {
+      shown.set({ ...everything, building: () => false, ranges });
+      settled();
+      return area.hitBy(pressFromAbove(5, 5)) !== null;
+    };
+    const [{ material }] = tubes().filter((object) => object instanceof THREE.Mesh);
+
+    expect(at([{ from: -900, to: -600 }, ...oneRange, { from: 100, to: 300 }])).toBe(true);
+    expect(rangesDrawnBy([material].flat()[0])).toEqual([
+      [-9, -6],
+      [0, 1],
+      [1, 3],
+    ]);
+    expect(
+      at([
+        { from: -900, to: 0 },
+        { from: 300, to: 900 },
+      ]),
+    ).toBe(false);
+  });
+
+  it('lets go of the selected belt once no part of it is shown', () => {
+    const { area, press, lit, settled } = drawnInTheScene();
+    press(5, 5);
+
+    lit.set({ ...everything, line: ({ highest }) => highest >= 100 });
+    settled();
+    expect(area.selectedConveyor()?.id).toBe('belt');
+
+    lit.set({ ...everything, line: ({ lowest }) => lowest > 100 });
+    settled();
+    expect(area.selectedConveyor()).toBeNull();
+  });
+
+  it('does not frame the area again when a floor is chosen', () => {
+    const { frame, shown, lit, settled } = drawnInTheScene();
+    expect(frame).toHaveBeenCalledTimes(1);
+
+    shown.set(upToTwoMetres);
+    lit.set(upToTwoMetres);
     settled();
 
-    expect(area.clips[0].constant).toBe(-3);
+    expect(frame).toHaveBeenCalledTimes(1);
   });
 
   it('lights up the glowing building, the chosen machines and what the factory preview owns', () => {
@@ -356,7 +435,7 @@ describe('the area in the 3D view', () => {
   });
 
   it('places on screen the machines that can be chosen and are shown', () => {
-    const { area, settled } = drawnInTheScene();
+    const { area, shown, settled } = drawnInTheScene();
 
     expect(area.machinesOnScreen().map((machine) => machine.id)).toEqual([
       'smelter',
@@ -364,15 +443,15 @@ describe('the area in the 3D view', () => {
     ]);
     expect(area.machinesOnScreen()[1]).toEqual({ id: 'constructor', x: 10, y: 0 });
 
-    area.cutOff.set(-1);
+    shown.set({ ...upToTwoMetres, building: () => false });
     settled();
     expect(area.machinesOnScreen()).toEqual([]);
   });
 
-  it('hits neither what stands above the cut-off nor a belt the roof cuts away', () => {
-    const { area, settled } = drawnInTheScene();
+  it('hits neither a building nor a belt that is not shown', () => {
+    const { area, shown, settled } = drawnInTheScene();
 
-    area.cutOff.set(0);
+    shown.set(upToTwoMetres);
     settled();
 
     expect(area.hitBy(pressFromAbove(-10, 0))).toBeNull();
