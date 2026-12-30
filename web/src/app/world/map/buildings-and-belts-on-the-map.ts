@@ -160,14 +160,26 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
     if (untracked(tapped) === id) openLabel(shape, owner);
   };
 
-  const isHidden = (building: MapBuilding | MapMachine) => {
-    const hidden = !view.shown().building(building);
-    if (hidden && untracked(tapped) === building.id) tapped.set(null);
-    return hidden;
+  const hidden = new Set<string>();
+  const hideOrShow = (building: MapBuilding | MapMachine, shape: L.Path) => {
+    const isShown = view.shown().building(building);
+    if (isShown !== hidden.has(building.id)) return;
+    shape.setStyle({ stroke: isShown, fill: isShown, interactive: isShown });
+    if (isShown) {
+      hidden.delete(building.id);
+      return;
+    }
+    hidden.add(building.id);
+    shape.closeTooltip();
+    if (untracked(tapped) === building.id) tapped.set(null);
+  };
+  const drawnAnew = (building: MapBuilding | MapMachine, shape: L.Path) => {
+    shapes.set(building.id, shape);
+    hidden.delete(building.id);
+    untracked(() => hideOrShow(building, shape));
   };
 
   const drawMachine = (machine: MapMachine) => {
-    if (isHidden(machine)) return;
     const it = view.says().building({ id: machine.id, kind: 'machine' });
     const { finding } = it;
     const owner = it.owner?.owner;
@@ -201,7 +213,7 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
           limit: heldBack.limit,
         }),
       );
-    shapes.set(machine.id, shape);
+    drawnAnew(machine, shape);
   };
 
   const cutLines = new Set<string>();
@@ -284,7 +296,6 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
   };
 
   const drawLogisticsOrConsumer = (building: MapBuilding, kind: 'logistics' | 'consumer') => {
-    if (isHidden(building)) return;
     const it = view.says().building({ id: building.id, kind });
     const generator = kind === 'consumer' && it.burns !== null ? it.finding : undefined;
     const colour = buildingColour(kind, generator?.limit, 'map');
@@ -316,7 +327,7 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
           positionInMetres(building.position),
       );
     if (owner) opensFactory(shape, building.id, owner);
-    shapes.set(building.id, shape);
+    drawnAnew(building, shape);
   };
 
   const saysItself = (className: string) =>
@@ -354,6 +365,15 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
         for (const building of consumers) drawLogisticsOrConsumer(building, 'consumer');
       }),
       () => {
+        view.shown();
+        const world = untracked(view.world);
+        if (!world) return;
+        for (const building of [...world.machines, ...world.logistics, ...world.consumers]) {
+          const shape = shapes.get(building.id);
+          if (shape) hideOrShow(building, shape);
+        }
+      },
+      () => {
         groups.rings.clearLayers();
         if (view.highlight()?.of !== 'status') return;
         for (const place of highlightedPlaces()) L.circleMarker(place, Ring).addTo(groups.rings);
@@ -370,7 +390,9 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
       const world = view.world();
       return world ? locate(world, piece) : null;
     },
-    openTooltip: (piece, at) => shapes.get(piece)?.openTooltip(at),
+    openTooltip: (piece, at) => {
+      if (!hidden.has(piece)) shapes.get(piece)?.openTooltip(at);
+    },
     attach: layer.attach,
   };
 }
