@@ -9,14 +9,14 @@ public class SlabsTests
 {
     private const int SeedOfTheShuffle = 546;
 
-    private static void AssertOneSlab(params FoundationPiece[] pieces) => Assert.Equal(pieces.Select(_ => (int?)0), Slabs.Of(pieces));
+    private static void AssertOneSlab(params FoundationPiece[] pieces) => Assert.Equal(pieces.Select(_ => (int?)0), SlabsOf(pieces));
 
-    private static void AssertTwoSlabs(FoundationPiece one, FoundationPiece other) => Assert.Equal([0, 1], Slabs.Of([one, other]).Order());
+    private static void AssertTwoSlabs(FoundationPiece one, FoundationPiece other) => Assert.Equal([0, 1], SlabsOf([one, other]).Order());
 
     [Fact]
     public void A_world_without_foundations_has_no_slab()
     {
-        Assert.Empty(Slabs.Of([]));
+        Assert.Empty(SlabsOf([]));
     }
 
     [Fact]
@@ -133,7 +133,7 @@ public class SlabsTests
     [Fact]
     public void A_quarter_pipe_has_no_slab_and_joins_none()
     {
-        Assert.Equal([0, null, 1], Slabs.Of([Foundation(), QuarterPipe(x: 800), Foundation(x: 1600)]));
+        Assert.Equal([0, null, 1], SlabsOf([Foundation(), QuarterPipe(x: 800), Foundation(x: 1600)]));
     }
 
     [Fact]
@@ -145,7 +145,7 @@ public class SlabsTests
     [Fact]
     public void A_foundation_more_out_of_level_makes_no_slab()
     {
-        Assert.Equal([null], Slabs.Of([Foundation().TiltedSideways(DegreesFor(5.1))]));
+        Assert.Equal([null], SlabsOf([Foundation().TiltedSideways(DegreesFor(5.1))]));
     }
 
     [Fact]
@@ -158,13 +158,26 @@ public class SlabsTests
     public void A_ramp_upside_down_shows_its_flat_side_and_an_inverted_ramp_its_slope()
     {
         AssertOneSlab(Foundation(), Ramp(x: 800, foot: -400).UpsideDown());
-        Assert.Equal([null], Slabs.Of([InvertedRamp().UpsideDown()]));
+        Assert.Equal([null], SlabsOf([InvertedRamp().UpsideDown()]));
     }
 
     [Fact]
     public void Slabs_are_numbered_from_the_lowest_up()
     {
-        Assert.Equal([2, 0, 1], Slabs.Of([Foundation(top: 800), Foundation(), Foundation(top: 400)]));
+        Assert.Equal([2, 0, 1], SlabsOf([Foundation(top: 800), Foundation(), Foundation(top: 400)]));
+    }
+
+    [Fact]
+    public void A_slab_is_as_high_as_its_lowest_level_top_whatever_ramp_goes_with_it()
+    {
+        Assert.Equal([0, 400], Slabs.Of([Foundation(top: 400), Foundation(x: 5000), Foundation(x: 5800, top: 4), Ramp(x: 4200), Ramp(x: 800)]).Tops);
+    }
+
+    [Fact]
+    public void A_foundation_upside_down_or_up_to_5_cm_out_of_level_counts_for_the_height_of_its_slab()
+    {
+        Assert.Equal([400], Slabs.Of([Foundation(top: 400).UpsideDown()]).Tops);
+        Assert.Equal([400], Slabs.Of([Foundation(top: 400).TiltedSideways(DegreesFor(4.9))]).Tops.Select(top => Math.Round(top)));
     }
 
     [Fact]
@@ -175,11 +188,11 @@ public class SlabsTests
             Foundation(), Foundation(), Foundation(x: 800), Foundation(x: 5000), Foundation(top: 400), Foundation(top: 400, thickness: 100),
             Ramp(x: -800), Ramp(x: -1600, foot: 400), Ramp(x: 9000), QuarterPipe(y: 800),
         ];
-        Dictionary<FoundationPiece, int?> slabOf = pieces.Zip(Slabs.Of(pieces)).DistinctBy(pair => pair.First).ToDictionary(pair => pair.First, pair => pair.Second);
+        Dictionary<FoundationPiece, int?> slabOf = pieces.Zip(SlabsOf(pieces)).DistinctBy(pair => pair.First).ToDictionary(pair => pair.First, pair => pair.Second);
         FoundationPiece[] shuffled = [.. pieces];
         new Random(SeedOfTheShuffle).Shuffle(shuffled);
 
-        Assert.Equal(shuffled.Select(piece => slabOf[piece]), Slabs.Of(shuffled));
+        Assert.Equal(shuffled.Select(piece => slabOf[piece]), SlabsOf(shuffled));
     }
 
     private static double DegreesFor(double centimetresOutOfLevel) => Math.Asin(centimetresOutOfLevel / 800) * 180 / Math.PI;

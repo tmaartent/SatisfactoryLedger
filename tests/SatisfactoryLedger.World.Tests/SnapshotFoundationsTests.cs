@@ -73,6 +73,15 @@ public class SnapshotFoundationsTests
 
     [Trait("Rule", "BR-W15")]
     [Fact]
+    public void The_answer_tells_how_high_each_slab_is_by_its_number()
+    {
+        SavedLightweightPiece above = Piece(Foundation.Id) with { Position = new SavedPosition(0, 0, 1000.04) };
+
+        Assert.Equal([200, 1200], AnswerFor([above, Piece(Foundation.Id)], Foundation).SlabTops);
+    }
+
+    [Trait("Rule", "BR-W15")]
+    [Fact]
     public void A_quarter_pipe_is_answered_without_a_slab()
     {
         var pipe = new CatalogFoundation(

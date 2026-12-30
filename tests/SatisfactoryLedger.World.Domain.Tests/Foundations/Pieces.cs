@@ -6,6 +6,8 @@ internal static class Pieces
 {
     public static readonly Rotation Level = new(0, 0, 0, 1);
 
+    public static IReadOnlyList<int?> SlabsOf(IReadOnlyList<FoundationPiece> pieces) => Slabs.Of(pieces).OfEachPiece;
+
     public static FoundationPiece Foundation(double x = 0, double y = 0, double top = 0, double thickness = 400) =>
         new(FoundationTop.Flat, FoundationSlope.None, 800, 800, thickness, x, y, top - (thickness / 2), Level);
 

@@ -76,7 +76,7 @@ public sealed class OwnerWorldTimes(LedgerApiFactory api) : IAsyncLifetime
         IReadOnlyList<int?> slabs = [];
         string times = await TimesOfAsync(() =>
         {
-            slabs = [.. foundations.WithSlabs().SelectMany(ofClass => ofClass.Pieces).Select(piece => piece.Slab)];
+            slabs = [.. foundations.WithSlabs().Classes.SelectMany(ofClass => ofClass.Pieces).Select(piece => piece.Slab)];
             return Task.CompletedTask;
         });
         return $"{"slabs alone",-14} {times}  {slabs.Count} pieces, {slabs.Max() + 1 ?? 0} slabs, {slabs.Count(slab => slab is null)} pieces without one";

@@ -20,6 +20,7 @@ internal static class FoundationEndpoints
                 + "A rotation is the whole one, as a quaternion. A shape's size is along the piece's own axes, before it is turned; its rise is how far its slope climbs, 0 without one. "
                 + "A piece's slab is the one it is part of, or for a ramp the one it goes with (BR-W15): a number that means something within this snapshot only, counted from 0. "
                 + "It is null for a quarter pipe, and for a ramp that no slab meets. Who owns a slab isn't told. "
+                + "The slab tops are the height of each slab, by its number: the lowest level top in it, whatever ramps go with it. "
                 + "Walls, pillars, beams and roof pieces are left out, and so is a piece whose class the Catalog didn't know at the import. "
                 + "The status says whether the snapshot holds its foundations: held (an empty list is a world without any), "
                 + "olderSnapshot (imported before foundations were read: import the save again), "

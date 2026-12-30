@@ -2,7 +2,7 @@ namespace SatisfactoryLedger.World.Domain.Foundations;
 
 internal sealed class LevelFoundations
 {
-    private readonly TopFace?[] faces;
+    private readonly TopFaces faces;
 
     private readonly LevelPlace[] places;
 
@@ -10,30 +10,33 @@ internal sealed class LevelFoundations
 
     private readonly int?[] slabs;
 
-    public LevelFoundations(TopFace?[] faces, double widestPiece)
+    private readonly List<double> tops = [];
+
+    public LevelFoundations(TopFaces faces)
     {
         this.faces = faces;
-        places = new LevelPlace[faces.Length];
-        nearby = new PlacesNearby(widestPiece);
-        List<int> level = [.. Enumerable.Range(0, faces.Length).Where(piece => faces[piece] is { IsLevel: true })];
-        foreach (int piece in level)
+        places = new LevelPlace[faces.Count];
+        nearby = faces.NoPlacesYet();
+        foreach (int piece in faces.Level)
         {
-            places[piece] = faces[piece]!.Place();
+            places[piece] = faces[piece].Place();
             nearby.Add(piece, places[piece].Middle);
         }
 
-        slabs = NumberedFromTheLowestUp(level, Joined(level));
+        slabs = NumberedFromTheLowestUp(Joined());
     }
+
+    public IReadOnlyList<double> Tops => tops;
 
     public int? SlabOf(int piece) => slabs[piece];
 
     public int? SlabAt(IEnumerable<Edge> edges) => MostShared.Of(
         edges.SelectMany(edge => nearby.Near(edge.Middle).Select(piece => (slabs[piece], places[piece].SharedWith(edge), edge.IsCorner))));
 
-    private JoinedPieces Joined(List<int> level)
+    private JoinedPieces Joined()
     {
-        var joined = new JoinedPieces(faces.Length);
-        foreach (int piece in level)
+        var joined = new JoinedPieces(faces.Count);
+        foreach (int piece in faces.Level)
         {
             foreach (int other in nearby.Near(places[piece].Middle))
             {
@@ -55,24 +58,24 @@ internal sealed class LevelFoundations
     {
         LevelPlace place = places[other];
         double height = place.Middle.Z;
-        return faces[one]!.Sides.Any(side =>
+        return faces[one].Sides.Any(side =>
             place.SharedWith(new Edge(side.From with { Z = height }, side.To with { Z = height })) >= Tolerance.ShortestSharedEdge);
     }
 
-    private int?[] NumberedFromTheLowestUp(List<int> level, JoinedPieces joined)
+    private int?[] NumberedFromTheLowestUp(JoinedPieces joined)
     {
-        var numbers = new int?[faces.Length];
-        int number = 0;
-        foreach (IGrouping<int, int> slab in level
+        var numbers = new int?[faces.Count];
+        foreach (((double top, _, _), IGrouping<int, int> slab) in faces.Level
             .GroupBy(joined.GroupOf)
-            .OrderBy(slab => slab.Min(piece => (places[piece].Middle.Z, places[piece].Middle.X, places[piece].Middle.Y))))
+            .Select(slab => (Lowest: slab.Min(piece => (places[piece].Middle.Z, places[piece].Middle.X, places[piece].Middle.Y)), slab))
+            .OrderBy(slab => slab.Lowest))
         {
             foreach (int piece in slab)
             {
-                numbers[piece] = number;
+                numbers[piece] = tops.Count;
             }
 
-            number++;
+            tops.Add(top);
         }
 
         return numbers;
