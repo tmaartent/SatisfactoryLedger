@@ -61,6 +61,7 @@ const world: WorldMapResponse = {
 };
 
 const upToTwoMetres: Shown = {
+  ...everything,
   ranges: [{ from: -Infinity, to: 200 }],
   building: ({ position }) => position.z <= 0,
   line: (lowest) => lowest <= 0,
@@ -79,6 +80,7 @@ function inTheScene(buildings = [smelter, constructor, container]) {
   const connected = signal<ReadonlySet<string> | null>(null);
   const defining = signal(false);
   const shown = signal(everything);
+  const lit = signal(everything);
   const besideBuildingsAndBelts = vi.fn<() => THREE.Box3[]>(() => []);
   const chosen = signal<ReadonlySet<string>>(new Set());
   const preview = signal<FactoryPreview | undefined>(undefined);
@@ -89,6 +91,7 @@ function inTheScene(buildings = [smelter, constructor, container]) {
       area: () => anArea,
       buildings: () => buildings,
       shown,
+      lit,
       analysis,
       factories,
       connected,
@@ -125,6 +128,7 @@ function inTheScene(buildings = [smelter, constructor, container]) {
     connected,
     defining,
     shown,
+    lit,
     press,
     besideBuildingsAndBelts,
     chosen,
@@ -274,12 +278,49 @@ describe('the area in the 3D view', () => {
     expect(drawn('container').visible).toBe(false);
     expect(drawn('smelter').visible).toBe(true);
     expect(tubes()[0].visible).toBe(false);
-    expect(area.clips[0].constant).toBe(2);
+    expect(area.cuts.lines[0].constant).toBe(2);
 
     shown.set(everything);
     settled();
     expect(drawn('container').visible).toBe(true);
-    expect(area.clips[0].constant).toBe(Infinity);
+    expect(area.cuts.lines[0].constant).toBe(Infinity);
+  });
+
+  it('lets go of the selected building once a floor hides it, and keeps it under the height slider', () => {
+    const { area, press, shown, lit, settled } = drawnInTheScene();
+    press(-10, 0);
+
+    shown.set(upToTwoMetres);
+    settled();
+    expect(area.selected()?.id).toBe('container');
+
+    lit.set(upToTwoMetres);
+    settled();
+    expect(area.selected()).toBeNull();
+  });
+
+  it('cuts belts at both edges of a floor, for a press too', () => {
+    const { area, shown, settled } = drawnInTheScene();
+    const between = (from: number, to: number) => {
+      shown.set({ ...everything, building: () => false, ranges: [{ from, to }] });
+      settled();
+      return area.hitBy(pressFromAbove(5, 5));
+    };
+
+    expect(between(0, 300)).not.toBeNull();
+    expect(between(300, 600)).toBeNull();
+    expect(between(-600, 0)).toBeNull();
+  });
+
+  it('does not frame the area again when a floor is chosen', () => {
+    const { frame, shown, lit, settled } = drawnInTheScene();
+    expect(frame).toHaveBeenCalledTimes(1);
+
+    shown.set(upToTwoMetres);
+    lit.set(upToTwoMetres);
+    settled();
+
+    expect(frame).toHaveBeenCalledTimes(1);
   });
 
   it('lights up the glowing building, the chosen machines and what the factory preview owns', () => {

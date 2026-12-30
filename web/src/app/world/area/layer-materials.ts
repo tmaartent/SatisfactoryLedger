@@ -1,12 +1,17 @@
 import * as THREE from 'three';
 
 import { UnconnectedToFactoryOpacity } from './area-model';
+import { Cuts } from './cuts';
+
+export type LineCuts = Pick<Cuts, 'lines' | 'lit'>;
+
+export const notCut: LineCuts = { lines: [], lit: [] };
 
 export class LayerMaterials {
   private readonly shaded = new Map<string, THREE.MeshLambertMaterial>();
   private readonly onTop = new Map<string, THREE.MeshBasicMaterial>();
 
-  constructor(private readonly clips: THREE.Plane[]) {}
+  constructor(private readonly cuts: LineCuts) {}
 
   shadedIn(
     colour: string,
@@ -20,7 +25,7 @@ export class LayerMaterials {
         new THREE.MeshLambertMaterial({
           color: colour,
           side: THREE.DoubleSide,
-          clippingPlanes: this.clips,
+          clippingPlanes: this.cuts.lines,
           ...(faded && {
             transparent: true,
             opacity,
@@ -35,7 +40,12 @@ export class LayerMaterials {
       this.onTop,
       colour,
       () =>
-        new THREE.MeshBasicMaterial({ color: colour, side: THREE.DoubleSide, depthTest: false }),
+        new THREE.MeshBasicMaterial({
+          color: colour,
+          side: THREE.DoubleSide,
+          depthTest: false,
+          clippingPlanes: this.cuts.lit,
+        }),
     );
   }
 

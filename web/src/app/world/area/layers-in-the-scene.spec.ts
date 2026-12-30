@@ -4,6 +4,7 @@ import * as THREE from 'three';
 
 import { stageFromAbove } from '../stage/stage-from-above.testing';
 import { PressedPiece } from './area-in-the-scene';
+import { Cuts, showWhole } from './cuts';
 import { layersInTheScene, LitInTheScene, NamedPieces, SceneLayer } from './layers-in-the-scene';
 
 const slab = (x: number, height: number) => {
@@ -50,13 +51,14 @@ function aLayer(name: string, height: number, at = { piece: 0, lit: 100 }) {
 
 function inTheScene(...layers: SceneLayer<string, string>[]) {
   const from = stageFromAbove();
-  const roof = new THREE.Plane(new THREE.Vector3(0, -1, 0), Infinity);
+  const cuts = new Cuts();
+  const [roof] = cuts.lines;
   const framed = signal(true);
   const defining = signal(false);
   const frame = vi.fn<(box: THREE.Box3) => void>();
   const picked = vi.fn();
   const area = {
-    clips: [roof],
+    cuts,
     framed,
     hitBy: vi.fn<() => PressedPiece | null>(() => null),
     letGo: vi.fn(),
@@ -289,6 +291,18 @@ describe('a layer that only blocks a press', () => {
     from.press(0);
 
     expect(low.picked()).toBe('low');
+  });
+
+  it('stops a press where it is shown whole, past the edge that cuts the lines', () => {
+    const low = aLayer('low', 10);
+    const floor = aFloor(20);
+    const { from, roof } = inTheScene(low.layer, floor);
+    roof.constant = 15;
+    for (const slab of floor.blocks!()) showWhole(slab, true);
+
+    from.press(0);
+
+    expect(low.picked()).toBeNull();
   });
 
   it('hides the text of a piece behind it', () => {

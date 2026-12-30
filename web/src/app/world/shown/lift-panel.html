@@ -1,0 +1,16 @@
+<button type="button" class="all" [attr.aria-pressed]="all()" (click)="lift().showAll()">
+  All
+</button>
+<div class="stops">
+  @for (stop of fromTheTopDown(); track stop.name) {
+    <button
+      type="button"
+      [attr.aria-pressed]="stop.shown"
+      [attr.aria-label]="stop.label + ', ' + stop.metres + ' m'"
+      (click)="lift().showOnly(stop)"
+    >
+      <strong>{{ stop.name }}</strong>
+      <span class="height">{{ stop.metres }} m</span>
+    </button>
+  }
+</div>

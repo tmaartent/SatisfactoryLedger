@@ -149,6 +149,9 @@
         </div>
       }
     }
+    @if (shown.stops().length > 0) {
+      <app-lift-panel [lift]="shown" />
+    }
     <span class="hint">
       @if (draft.defining()) {
         <span class="mouse"

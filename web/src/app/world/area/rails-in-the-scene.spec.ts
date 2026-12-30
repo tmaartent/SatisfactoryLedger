@@ -15,6 +15,7 @@ import { TrackPosition } from '../../api/models/track-position';
 import { TrainResponse } from '../../api/models/train-response';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { Area } from './area-model';
+import { Cuts } from './cuts';
 import { layersFromAbove } from './layers-from-above.testing';
 import { noRails } from '../rails/rail-analysis';
 import { railsInTheScene } from './rails-in-the-scene';
@@ -142,7 +143,7 @@ function inScene(
     invoke$Response: vi.fn(async (fn: unknown) => ({ status: 200, body: await answers.get(fn) })),
   };
   TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
-  const clips = [new THREE.Plane(new THREE.Vector3(0, -1, 0), Infinity)];
+  const cuts = new Cuts();
   const openTab = signal<string | undefined>(options.openTab);
   const rails = TestBed.runInInjectionContext(() =>
     railsInTheScene({
@@ -152,12 +153,12 @@ function inScene(
       area: signal(anArea),
       factoryView: signal(options.factoryView ?? false),
       openTab: () => openTab(),
-      clips,
+      cuts,
     }),
   );
   const settled = () => TestBed.inject(ApplicationRef).whenStable();
   const pressed = () => rails.layer.pieces.pressed()?.piece ?? null;
-  return { ...layersFromAbove(rails.layer), rails, pressed, clips, settled, openTab };
+  return { ...layersFromAbove(rails.layer), rails, pressed, cuts, settled, openTab };
 }
 
 const named = (scene: THREE.Object3D, name: string): THREE.Mesh[] => {
@@ -378,13 +379,13 @@ describe("the rails in a factory's 3D view", () => {
   };
 
   it('are faded as not connected and clipped at the box', async () => {
-    const { scene, clips, settled } = inScene({ factoryView: true });
+    const { scene, cuts, settled } = inScene({ factoryView: true });
     await settled();
     const materials = materialsIn(scene);
     expect(materials.length).toBeGreaterThan(0);
     for (const material of materials) {
       expect(material.opacity).toBeCloseTo(0.18);
-      expect(material.clippingPlanes).toBe(clips);
+      expect(material.clippingPlanes).toBe(cuts.lines);
     }
   });
 
