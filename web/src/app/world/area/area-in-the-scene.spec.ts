@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { FactoryPreview } from '../../api/models/factory-preview';
 import { MapConveyor } from '../../api/models/map-conveyor';
 import { WorldMapResponse } from '../../api/models/world-map-response';
+import { everything, Shown } from '../shown/what-is-shown';
 import { conveyorColours, statusColours } from '../piece-colour';
 import { AnalysisOfTheArea, AreaBuilding, areaInTheScene } from './area-in-the-scene';
 import { Area, UnconnectedToFactoryOpacity } from './area-model';
@@ -59,6 +60,12 @@ const world: WorldMapResponse = {
   conveyors: [belt],
 };
 
+const upToTwoMetres: Shown = {
+  ranges: [{ from: -Infinity, to: 200 }],
+  building: ({ position }) => position.z <= 0,
+  line: (lowest) => lowest <= 0,
+};
+
 const anArea: Area = { x0: -5000, y0: -5000, x1: 5000, y1: 5000 };
 
 function inTheScene(buildings = [smelter, constructor, container]) {
@@ -71,6 +78,7 @@ function inTheScene(buildings = [smelter, constructor, container]) {
   const factories = signal<readonly TracedFactory[] | undefined>(undefined);
   const connected = signal<ReadonlySet<string> | null>(null);
   const defining = signal(false);
+  const shown = signal(everything);
   const besideBuildingsAndBelts = vi.fn<() => THREE.Box3[]>(() => []);
   const chosen = signal<ReadonlySet<string>>(new Set());
   const preview = signal<FactoryPreview | undefined>(undefined);
@@ -80,6 +88,7 @@ function inTheScene(buildings = [smelter, constructor, container]) {
       world: loadedWorld,
       area: () => anArea,
       buildings: () => buildings,
+      shown,
       analysis,
       factories,
       connected,
@@ -115,6 +124,7 @@ function inTheScene(buildings = [smelter, constructor, container]) {
     factories,
     connected,
     defining,
+    shown,
     press,
     besideBuildingsAndBelts,
     chosen,
@@ -255,11 +265,10 @@ describe('the area in the 3D view', () => {
     expect(drawn('container').material.opacity).toBe(UnconnectedToFactoryOpacity);
   });
 
-  it('hides what stands above the cut-off, and brings the roof down to the highest building left', () => {
-    const { area, settled, drawn, tubes } = drawnInTheScene();
-    expect(area.heights()).toEqual({ low: 0, high: 20 });
+  it('hides the buildings and belts that are not shown, and cuts at the height it is told', () => {
+    const { area, shown, settled, drawn, tubes } = drawnInTheScene();
 
-    area.cutOff.set(0);
+    shown.set(upToTwoMetres);
     settled();
 
     expect(drawn('container').visible).toBe(false);
@@ -267,19 +276,10 @@ describe('the area in the 3D view', () => {
     expect(tubes()[0].visible).toBe(false);
     expect(area.clips[0].constant).toBe(2);
 
-    area.cutOff.set(null);
+    shown.set(everything);
     settled();
     expect(drawn('container').visible).toBe(true);
     expect(area.clips[0].constant).toBe(Infinity);
-  });
-
-  it('brings the roof down to the cut-off itself when no building is left under it', () => {
-    const { area, settled } = drawnInTheScene();
-
-    area.cutOff.set(-3);
-    settled();
-
-    expect(area.clips[0].constant).toBe(-3);
   });
 
   it('lights up the glowing building, the chosen machines and what the factory preview owns', () => {
@@ -356,7 +356,7 @@ describe('the area in the 3D view', () => {
   });
 
   it('places on screen the machines that can be chosen and are shown', () => {
-    const { area, settled } = drawnInTheScene();
+    const { area, shown, settled } = drawnInTheScene();
 
     expect(area.machinesOnScreen().map((machine) => machine.id)).toEqual([
       'smelter',
@@ -364,15 +364,15 @@ describe('the area in the 3D view', () => {
     ]);
     expect(area.machinesOnScreen()[1]).toEqual({ id: 'constructor', x: 10, y: 0 });
 
-    area.cutOff.set(-1);
+    shown.set({ ...upToTwoMetres, building: () => false });
     settled();
     expect(area.machinesOnScreen()).toEqual([]);
   });
 
-  it('hits neither what stands above the cut-off nor a belt the roof cuts away', () => {
-    const { area, settled } = drawnInTheScene();
+  it('hits neither a building nor a belt that is not shown', () => {
+    const { area, shown, settled } = drawnInTheScene();
 
-    area.cutOff.set(0);
+    shown.set(upToTwoMetres);
     settled();
 
     expect(area.hitBy(pressFromAbove(-10, 0))).toBeNull();

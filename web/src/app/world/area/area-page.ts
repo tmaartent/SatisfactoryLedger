@@ -36,7 +36,14 @@ import { problemMessage, whenAnalysed } from '../../shared/problem';
 import { buildableText } from '../buildable-text';
 import { contentEntries, Contents, statusLabels } from '../map/map-model';
 import { MachineStatus, conveyorColours, statusColours } from '../piece-colour';
-import { Area, areaAround, buildingBoxes, inArea, attachmentArrows } from './area-model';
+import {
+  Area,
+  areaAround,
+  buildingBoxes,
+  buildingTop,
+  inArea,
+  attachmentArrows,
+} from './area-model';
 import { ScreenPoint, Stage } from '../stage/stage';
 import { PipeRisksTab } from '../design-risks/pipe-risks-tab';
 import { RailDesignTab } from '../rails/rail-design-tab';
@@ -57,6 +64,7 @@ import { layersInTheScene } from './layers-in-the-scene';
 import { pipeRisksInTheScene } from './pipe-risks-in-the-scene';
 import { PressedRailPiece, railsInTheScene } from './rails-in-the-scene';
 import { PressedVehiclePath, vehiclesInTheScene } from './vehicles-in-the-scene';
+import { StandingBuilding, whatIsShown } from '../shown/what-is-shown';
 import { foundationsOf } from '../foundations/foundations';
 import { foundationsInTheScene } from '../foundations/foundations-in-the-scene';
 import { VehiclesTabKey } from '../vehicles/vehicle-choice';
@@ -120,6 +128,15 @@ export class AreaPage {
     colour: statusColours[status],
   }));
 
+  private readonly footprints = computed(
+    () =>
+      new Map(
+        loaded(this.world)?.footprints.map((footprint): [string, FootprintDocument] => [
+          footprint.id,
+          footprint,
+        ]),
+      ),
+  );
   protected readonly area = computed<Area>(() => {
     const factoryId = this.factory();
     if (factoryId === undefined)
@@ -131,12 +148,9 @@ export class AreaPage {
       };
     const members = new Set(this.factoryMachines());
     const world = loaded(this.world);
-    const footprints = new Map(
-      world?.footprints.map((footprint): [string, FootprintDocument] => [footprint.id, footprint]),
-    );
     const corners = [...(world?.machines ?? []), ...(world?.consumers ?? [])]
       .filter((b) => members.has(b.id))
-      .flatMap((b) => buildingBoxes(b, footprints).flat());
+      .flatMap((b) => buildingBoxes(b, this.footprints()).flat());
     return areaAround(corners, factoryViewMarginCentimetres) ?? { x0: 0, y0: 0, x1: 0, y1: 0 };
   });
 
@@ -242,10 +256,19 @@ export class AreaPage {
   private readonly element = viewChild.required<ElementRef<HTMLElement>>('stage');
   private readonly seen = seenPart(() => this.element().nativeElement);
   private stage?: Stage;
+  protected readonly shown = whatIsShown({
+    buildings: computed((): StandingBuilding[] =>
+      this.buildings().map((building) => ({
+        ...building,
+        top: buildingTop(building, this.footprints()),
+      })),
+    ),
+  });
   protected readonly inTheScene = areaInTheScene({
     world: () => loaded(this.world),
     area: this.area,
     buildings: this.buildings,
+    shown: this.shown.drawn,
     analysis: () => loaded(this.analysis),
     factories: () => loaded(this.factories),
     connected: this.connected,

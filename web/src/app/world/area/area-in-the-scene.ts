@@ -1,4 +1,4 @@
-import { computed, effect, signal, Signal, untracked, WritableSignal } from '@angular/core';
+import { computed, effect, signal, Signal, untracked } from '@angular/core';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -8,6 +8,7 @@ import { MapConveyor } from '../../api/models/map-conveyor';
 import { WorldMapResponse } from '../../api/models/world-map-response';
 import { Position } from '../../shared/display';
 import { MachineStatus, buildingColour, conveyorColours, conveyorLook } from '../piece-colour';
+import { Shown } from '../shown/what-is-shown';
 import { emptyGroup, Press, ScreenPoint, Stage } from '../stage/stage';
 import { NamedPieces } from './layers-in-the-scene';
 import {
@@ -54,8 +55,6 @@ export interface PressedPiece {
 export interface AreaInTheScene {
   readonly clips: THREE.Plane[];
   readonly framed: Signal<boolean>;
-  readonly heights: Signal<{ low: number; high: number }>;
-  readonly cutOff: WritableSignal<number | null>;
   readonly selected: Signal<AreaBuilding | null>;
   readonly selectedConveyor: Signal<MapConveyor | null>;
   readonly names: readonly NamedPieces[];
@@ -83,6 +82,7 @@ export interface AreaView {
   world: () => WorldMapResponse | undefined;
   area: () => Area;
   buildings: () => AreaBuilding[];
+  shown: () => Shown;
   analysis: () => AnalysisOfTheArea | undefined;
   factories: () => readonly TracedFactory[] | undefined;
   connected: () => ReadonlySet<string> | null;
@@ -100,7 +100,6 @@ export const FocusedPartMinimumAcrossMetres = 45;
 export function areaInTheScene(view: AreaView): AreaInTheScene {
   const drawing = new AreaDrawing();
   const framed = signal(false);
-  const cutOff = signal<number | null>(null);
   const owned = computed(() => new Set(view.preview()?.logistics ?? []));
   const selected = signal<AreaBuilding | null>(null);
   const selectedConveyor = signal<MapConveyor | null>(null);
@@ -133,7 +132,7 @@ export function areaInTheScene(view: AreaView): AreaInTheScene {
     drawing.draw(world, area, buildings, looks);
     if (!untracked(framed)) framed.set(frameTheArea(world.conveyors, area));
     untracked(() => {
-      drawing.cutOff(cutOff());
+      drawing.show(view.shown());
       drawing.paint(glowing(), view.chosen(), owned());
     });
   };
@@ -155,7 +154,7 @@ export function areaInTheScene(view: AreaView): AreaInTheScene {
   };
 
   effect(draw);
-  effect(() => drawing.cutOff(cutOff()));
+  effect(() => drawing.show(view.shown()));
   effect(() => drawing.paint(glowing(), view.chosen(), owned()));
   effect(() => {
     const conveyor = selectedConveyor();
@@ -188,13 +187,6 @@ export function areaInTheScene(view: AreaView): AreaInTheScene {
   return {
     clips: drawing.clips,
     framed,
-    heights: computed(() => {
-      const zs = view.buildings().map((b) => b.position.z / 100);
-      return zs.length
-        ? { low: Math.floor(Math.min(...zs)), high: Math.ceil(Math.max(...zs)) }
-        : { low: 0, high: 0 };
-    }),
-    cutOff,
     selected,
     selectedConveyor,
     names: [
@@ -319,8 +311,7 @@ class AreaDrawing {
       const geometry = mergeGeometries(boxes.map((box) => boxGeometry(box, at)));
       const material = this.material(colour, false, looks.faded(building.id));
       const mesh = new THREE.Mesh(geometry, material);
-      const top = Math.max(...boxes.flat().map((corner) => corner.z)) / 100;
-      mesh.userData = { building, material, z: building.position.z / 100, top };
+      mesh.userData = { building, material };
       const owner = looks.owners.get(building.id)?.owner;
       if (owner)
         mesh.add(
@@ -351,7 +342,7 @@ class AreaDrawing {
       const [colour, base, fade] = key.split(':');
       this.content.add(
         mergedPieces(geometries, this.material(colour, true, fade === 'true'), {
-          z: Number(base),
+          lowest: Number(base) * 100,
           conveyors,
         }),
       );
@@ -413,15 +404,12 @@ class AreaDrawing {
     );
   }
 
-  cutOff(limit: number | null): void {
-    let roof = -Infinity;
+  show(shown: Shown): void {
     for (const object of this.content.children) {
-      object.visible = limit === null || object.userData['z'] <= limit;
-      if (object.visible && object.userData['building'])
-        roof = Math.max(roof, object.userData['top']);
+      const building: AreaBuilding | undefined = object.userData['building'];
+      object.visible = building ? shown.building(building) : shown.line(object.userData['lowest']);
     }
-    const noneLeft = roof === -Infinity;
-    this.clip.constant = limit === null ? Infinity : noneLeft ? limit : roof;
+    this.clip.constant = shown.ranges[0].to / 100;
   }
 
   paint(selectedId: string | null, chosen: ReadonlySet<string>, owned: ReadonlySet<string>): void {

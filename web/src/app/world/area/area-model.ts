@@ -145,6 +145,10 @@ export function buildingBoxes(
   );
 }
 
+export function buildingTop(...of: Parameters<typeof buildingBoxes>): number {
+  return Math.max(...buildingBoxes(...of).flatMap((box) => box.map((corner) => corner.z)));
+}
+
 export function fromAbove(box: Box): Position[] {
   const points = [...box].sort((a, b) => a.x - b.x || a.y - b.y);
   const cross = (o: Position, a: Position, b: Position) =>
