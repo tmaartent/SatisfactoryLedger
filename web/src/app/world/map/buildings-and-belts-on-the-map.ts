@@ -52,7 +52,12 @@ const TrainPlatforms = new Set([
 ]);
 
 export type Highlight =
-  | { readonly of: 'factory'; readonly factoryId: string; readonly pieces: ReadonlySet<string> }
+  | {
+      readonly of: 'factory';
+      readonly factoryId: string;
+      readonly pieces: ReadonlySet<string>;
+      readonly ownLogistics: ReadonlySet<string>;
+    }
   | { readonly of: 'status'; readonly pieces: ReadonlySet<string> };
 
 export interface BuildingsAndBeltsView {
@@ -155,7 +160,6 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
     const it = view.says().building({ id: machine.id, kind: 'machine' });
     const { finding } = it;
     const owner = it.owner?.owner;
-    const pieces = view.highlight()?.pieces;
     const heldBack = !owner && finding && view.explainable(finding) ? finding : null;
     const shape = buildingShape(
       machine,
@@ -163,7 +167,7 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
       buildingStyle(
         buildingColour('machine', finding?.limit, 'map'),
         owner?.colour,
-        pieces ? pieces.has(machine.id) : null,
+        litIn(view.highlight(), machine.id),
       ),
     )
       .bindTooltip(
@@ -257,12 +261,12 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
     const generator = kind === 'consumer' && it.burns !== null ? it.finding : undefined;
     const colour = buildingColour(kind, generator?.limit, 'map');
     const owner = it.owner?.owner;
-    const pieces = view.highlight()?.pieces;
+    const lit = litIn(view.highlight(), building.id);
     const shape = buildingShape(
       building,
       footprints(),
-      generator || owner || pieces
-        ? buildingStyle(colour, owner?.colour, pieces ? pieces.has(building.id) : null)
+      generator || owner || lit !== null
+        ? buildingStyle(colour, owner?.colour, lit)
         : {
             color: colour,
             weight: 1,
@@ -334,6 +338,11 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
     openTooltip: (piece, at) => shapes.get(piece)?.openTooltip(at),
     attach: layer.attach,
   };
+}
+
+function litIn(highlight: Highlight | null, id: string): boolean | null {
+  if (!highlight) return null;
+  return highlight.pieces.has(id) || (highlight.of === 'factory' && highlight.ownLogistics.has(id));
 }
 
 function seeIn3d(router: Router, link: NonNullable<ReturnType<typeof linkTo>>): HTMLAnchorElement {

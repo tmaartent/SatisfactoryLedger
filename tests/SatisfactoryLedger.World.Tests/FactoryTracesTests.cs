@@ -54,6 +54,44 @@ public class FactoryTracesTests
         Assert.All(trace.Machines, machine => Assert.Equal(plates.Id, machine.Owner));
     }
 
+    private static readonly string[] PackagersOnOnePipeNetwork = [Id("Build_Packager_C_2147126489"), Id("Build_Packager_C_2147104946")];
+
+    private static readonly string[] JunctionsAndValvesOfThatNetwork =
+    [
+        Id("Build_PipelineJunction_T_C_2147125867"),
+        Id("Build_PipelineJunction_T_C_2147141620"),
+        Id("Build_Valve_C_2147101993"),
+        Id("Build_Valve_C_2147114919"),
+    ];
+
+    private static FactoryTrace TraceInThePipeTestWorld(params string[] machines) => Trace(PipeTestWorld.Document, new StoredFactory
+    {
+        Id = Guid.Parse("019ac000-0000-7000-8000-000000000001"),
+        World = "Pipe Test World",
+        Name = "Packaging",
+        Machines = [.. machines.Select(id => StoredMachine.From(PipeTestWorld.Document.Buildables.Single(buildable => buildable.Id == id)))],
+    });
+
+    [Fact]
+    public void A_pipe_network_that_reaches_no_other_factory_gives_every_pipe_junction_and_valve_in_it_and_not_the_network_itself()
+    {
+        FactoryTrace trace = TraceInThePipeTestWorld(PackagersOnOnePipeNetwork);
+
+        IReadOnlySet<string> network = PipeTestWorld.Document.PipeNetworks().Single(pipes => pipes.Contains(JunctionsAndValvesOfThatNetwork[0]));
+        Assert.Subset(network.ToHashSet(StringComparer.Ordinal), JunctionsAndValvesOfThatNetwork.ToHashSet(StringComparer.Ordinal));
+        Assert.Subset(trace.OwnLogistics.ToHashSet(StringComparer.Ordinal), network.ToHashSet(StringComparer.Ordinal));
+        Assert.DoesNotContain(trace.OwnLogistics, id => id.StartsWith("PipeNetwork:", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_pipe_network_shared_with_a_machine_outside_the_factory_gives_none_of_its_pipes()
+    {
+        FactoryTrace trace = TraceInThePipeTestWorld(PackagersOnOnePipeNetwork[0]);
+
+        IReadOnlySet<string> network = PipeTestWorld.Document.PipeNetworks().Single(pipes => pipes.Contains(JunctionsAndValvesOfThatNetwork[0]));
+        Assert.DoesNotContain(trace.OwnLogistics, network.Contains);
+    }
+
     [Fact]
     public void A_factory_traced_in_a_snapshot_lists_its_outputs_and_inputs_with_their_items()
     {
