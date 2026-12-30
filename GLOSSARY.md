@@ -442,6 +442,15 @@ _Avoid_: circuit (the game's word for the part joined by wires alone), power net
 **Grid without power**:
 A **grid** on which nothing makes power.
 
+**Now / Everything running / Peak** (of a grid or a factory):
+What it uses at the moment of the save; with every machine that could run running, those whose use varies at their average; and with all that varies at its highest at once. What a grid makes has the first two (BR-W18).
+
+**With the fuel it gets** (a factory's own generators):
+What they make over time by the flow analysis, their power times their **utilisation** (BR-A15); not the moment of the save, which is **now**.
+
+**Open switch**:
+A **power switch** that is off, between two **grids** it could join.
+
 **Power user**:
 Anything that draws power from a **grid**, lights included, built or not: a drop pod and a worn hover pack are power users too.
 _Avoid_: consumer (that takes items)
