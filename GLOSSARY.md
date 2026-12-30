@@ -433,6 +433,26 @@ _Avoid_: supply (what arrives, BR-A28), spare
 **Vehicle error**:
 What the game shows on a vehicle it can't drive: station unreachable, not on path, too few stations, no fuel, deadlocked. Unlike a **train error**, the save keeps it, so we read it, as the vehicle's status. It is one error at a time, and only once the vehicle runs into it, so the **vehicle risks** are worked out all the same.
 
+## Power
+
+**Grid**:
+Everything joined by wires, by **power switches** that are on and by lights control panels: what makes and uses power together, and trips together. A power switch that is off splits it in two. It holds at least one **power user** or something that makes power; loose poles aren't a grid (BR-W17).
+_Avoid_: circuit (the game's word for the part joined by wires alone), power network
+
+**Grid without power**:
+A **grid** on which nothing makes power.
+
+**Power user**:
+Anything that draws power from a **grid**, lights included, built or not: a drop pod and a worn hover pack are power users too.
+_Avoid_: consumer (that takes items)
+
+**Power switch**:
+A switch between two parts of the wiring: on, it joins them into one **grid**; off, they are two.
+_Avoid_: switch alone (that's a track's)
+
+**Priority switch**:
+A **power switch** the game turns off by itself, by its priority, when its grid falls short of power.
+
 ## Factories
 
 **Factory**:
