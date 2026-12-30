@@ -7,11 +7,12 @@ import { evidence, expect, pages, test, touch, whole } from './test';
 
 const smelter = 'Persistent_Level:PersistentLevel.Build_SmelterMk1_C_2147301500';
 
-const lift = (page: Page) => page.getByRole('group', { name: 'Floors' });
+const liftPanel = (page: Page) => page.getByRole('group', { name: 'Floors' });
 
-const stop = (page: Page, name: string) => lift(page).getByRole('button', { name: `${name},` });
+const stop = (page: Page, name: string) =>
+  liftPanel(page).getByRole('button', { name: `${name},` });
 
-const all = (page: Page) => lift(page).getByRole('button', { name: 'All' });
+const all = (page: Page) => liftPanel(page).getByRole('button', { name: 'All' });
 
 const press = async (page: Page, button: Locator) =>
   (await touch(page)) ? button.tap() : button.click();
@@ -50,7 +51,7 @@ const place = (page: Page) =>
 async function openTheMap(page: Page, query = ''): Promise<void> {
   await page.goto(`${pages.map}?factory=${factory}${query}`);
   await whole(page);
-  await expect(lift(page)).toBeVisible();
+  await expect(liftPanel(page)).toBeVisible();
   await expect(page.locator('.leaflet-foundations-pane canvas')).toHaveCount(2);
   await mapStoppedMoving(page);
 }
@@ -84,7 +85,7 @@ async function pressTheMiddle(page: Page): Promise<void> {
 }
 
 async function coversNoButton(page: Page): Promise<void> {
-  const panel = (await lift(page).boundingBox())!;
+  const panel = (await liftPanel(page).boundingBox())!;
   const beside = page.locator(
     '.map-frame button:not(app-lift-panel button), .leaflet-control-zoom a, app-sidebar',
   );
@@ -115,8 +116,8 @@ test.describe('The floors of a highlighted factory on the map (BR-W16)', () => {
     await answerWithFloors(page, { floors: 4, metresApart: 12, foundationsAside: 3 });
     await openTheMap(page);
     await showATab(page, false);
-    await expect(lift(page).getByRole('button', { name: /Add|Hide/ })).toHaveCount(0);
-    await expect(lift(page).locator('.stops [aria-pressed=true]')).toHaveCount(5);
+    await expect(liftPanel(page).getByRole('button', { name: /Add|Hide/ })).toHaveCount(0);
+    await expect(liftPanel(page).locator('.stops [aria-pressed=true]')).toHaveCount(5);
     await coversNoButton(page);
     const [before, slabs, others, buildings] = [
       await place(page),
@@ -127,7 +128,7 @@ test.describe('The floors of a highlighted factory on the map (BR-W16)', () => {
 
     await press(page, stop(page, 'Floor 3'));
 
-    await expect(lift(page).locator('.stops [aria-pressed=true]')).toHaveText([/^3/]);
+    await expect(liftPanel(page).locator('.stops [aria-pressed=true]')).toHaveText([/^3/]);
     await expect
       .poll(async () => (await picture(slabsOn(page, 'own'))).painted)
       .toBeLessThan(0.8 * slabs.painted);
@@ -143,7 +144,7 @@ test.describe('The floors of a highlighted factory on the map (BR-W16)', () => {
     await coversNoButton(page);
     await stop(page, 'Floor 1').scrollIntoViewIfNeeded();
     await press(page, stop(page, 'Floor 1'));
-    await expect(lift(page).locator('.stops [aria-pressed=true]')).toHaveText([/^1/]);
+    await expect(liftPanel(page).locator('.stops [aria-pressed=true]')).toHaveText([/^1/]);
     await evidence(page, 'one-floor-on-the-map-beside-a-tab', page.locator('.map'));
     await showATab(page, false);
 
@@ -165,7 +166,7 @@ test.describe('The floors of a highlighted factory on the map (BR-W16)', () => {
 
     await pressTheMiddle(page);
 
-    await expect(lift(page)).toHaveCount(0);
+    await expect(liftPanel(page)).toHaveCount(0);
     await expect(smelterLabel(page)).toHaveCount(0);
     expect(new URL(page.url()).pathname).toBe(pages.map);
 
@@ -180,12 +181,12 @@ test.describe('The floors of a highlighted factory on the map (BR-W16)', () => {
     await page.goto(`${pages.map}?factory=${factory}`);
     await whole(page);
     await expect(page.locator('.leaflet-foundations-pane canvas').first()).toBeVisible();
-    await expect(lift(page)).toHaveCount(0);
+    await expect(liftPanel(page)).toHaveCount(0);
 
     await answerWithFloors(page, { floors: 2, metresApart: 12 });
     await page.goto(pages.map);
     await whole(page);
     await expect(page.locator('.leaflet-foundations-pane canvas')).toHaveCount(1);
-    await expect(lift(page)).toHaveCount(0);
+    await expect(liftPanel(page)).toHaveCount(0);
   });
 });

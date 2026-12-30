@@ -1,7 +1,7 @@
 import { Component, computed, ElementRef, input, viewChild } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 
-import { Lift, LiftStop } from './what-is-shown';
+import { LiftPanelChoice, Stop } from './what-is-shown';
 
 const ScrollsWithinPixels = 24;
 const ScrollStepPixels = 12;
@@ -14,14 +14,14 @@ const ScrollStepPixels = 12;
   host: { role: 'group', 'aria-label': 'Floors' },
 })
 export class LiftPanel {
-  readonly lift = input.required<Lift>();
+  readonly choice = input.required<LiftPanelChoice>();
   readonly severalAtOnce = input(true);
 
-  protected readonly fromTheTopDown = computed(() => [...this.lift().stops()].reverse());
+  protected readonly fromTheTopDown = computed(() => [...this.choice().stops()].reverse());
   protected readonly all = computed(() => this.fromTheTopDown().every(({ shown }) => shown));
 
   private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');
-  private pressedAt: LiftStop | null = null;
+  private pressedAt: Stop | null = null;
   private dragged = false;
 
   protected startDrag(event: PointerEvent): void {
@@ -42,14 +42,14 @@ export class LiftPanel {
     if (!to || (!this.dragged && to.name === from.name)) return;
     if (!this.dragged) list.setPointerCapture(event.pointerId);
     this.dragged = true;
-    this.lift().showBetween(from, to);
+    this.choice().showBetween(from, to);
   }
 
   protected endDrag(): void {
     this.pressedAt = null;
   }
 
-  private stopAt(y: number): LiftStop | null {
+  private stopAt(y: number): Stop | null {
     const list = this.list().nativeElement;
     const { top, bottom } = list.getBoundingClientRect();
     const inTheList = Math.min(bottom - 1, Math.max(top, y));

@@ -78,9 +78,9 @@
       }
     </div>
   }
-  @if (lift.stops().length > 0) {
+  @if (shown.stops().length > 0) {
     <app-lift-panel
-      [lift]="lift"
+      [choice]="shown"
       [severalAtOnce]="false"
       [style.--seen-right.px]="seen().right"
       [style.--seen-bottom.px]="seen().bottom"

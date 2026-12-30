@@ -63,17 +63,18 @@ const partsOfTheRedLift = async (page: Page): Promise<number[]> =>
     },
   );
 
-const lift = (page: Page) => page.getByRole('group', { name: 'Floors' });
+const liftPanel = (page: Page) => page.getByRole('group', { name: 'Floors' });
 
-const stop = (page: Page, name: string) => lift(page).getByRole('button', { name: `${name},` });
+const stop = (page: Page, name: string) =>
+  liftPanel(page).getByRole('button', { name: `${name},` });
 
 const add = (page: Page, name: string) =>
-  lift(page).getByRole('button', { name: `Add ${name}`, exact: true });
+  liftPanel(page).getByRole('button', { name: `Add ${name}`, exact: true });
 
 const hide = (page: Page, name: string) =>
-  lift(page).getByRole('button', { name: `Hide ${name}`, exact: true });
+  liftPanel(page).getByRole('button', { name: `Hide ${name}`, exact: true });
 
-const stopsShown = (page: Page) => lift(page).locator('.stops [aria-pressed=true]');
+const stopsShown = (page: Page) => liftPanel(page).locator('.stops [aria-pressed=true]');
 
 const slider = (page: Page) => page.getByRole('slider', { name: 'Height cut-off in metres' });
 
@@ -102,14 +103,14 @@ test.describe('The floors of a factory in 3D (BR-W16)', () => {
     await openTheFactory(page);
 
     await expect(slider(page)).toHaveCount(0);
-    await expect(lift(page).locator('.stops [aria-pressed]')).toHaveText([
+    await expect(liftPanel(page).locator('.stops [aria-pressed]')).toHaveText([
       /Roof\s*89 m/,
       /4\s*77 m/,
       /3\s*65 m/,
       /2\s*53 m/,
       /1\s*41 m/,
     ]);
-    const pressed = lift(page).locator('[aria-pressed=true]');
+    const pressed = liftPanel(page).locator('[aria-pressed=true]');
     await expect(pressed).toHaveCount(6);
     await expect.poll(() => topsSeen(page)).toBeGreaterThan(1000);
     await expect.poll(async () => (await shown(page)) === (await shown(page))).toBe(true);
@@ -140,7 +141,7 @@ test.describe('The floors of a factory in 3D (BR-W16)', () => {
     await expect(pressed).toHaveText([/Roof/]);
     await expect.poll(() => topsSeen(page)).toBeGreaterThan(1000);
 
-    await lift(page).getByRole('button', { name: 'All' }).click();
+    await liftPanel(page).getByRole('button', { name: 'All' }).click();
     await expect(pressed).toHaveCount(6);
     await expect.poll(() => shown(page)).toBe(everything);
   });
@@ -207,7 +208,7 @@ test.describe('The floors of a factory in 3D (BR-W16)', () => {
     await openTheFactory(page);
     const [stage, panel] = [
       (await page.locator('.stage').boundingBox())!,
-      (await lift(page).boundingBox())!,
+      (await liftPanel(page).boundingBox())!,
     ];
     expect(panel.y + panel.height).toBeLessThan(stage.y + stage.height);
 
@@ -227,22 +228,22 @@ test.describe('The floors of a factory in 3D (BR-W16)', () => {
     const letIn = await holdBack(page, /\/factories$/);
     await openTheFactory(page);
     await expect(slider(page)).toBeVisible();
-    await expect(lift(page)).toHaveCount(0);
+    await expect(liftPanel(page)).toHaveCount(0);
     await expect.poll(() => topsSeen(page)).toBeGreaterThan(300);
     await letIn();
-    await expect(lift(page)).toBeVisible();
+    await expect(liftPanel(page)).toBeVisible();
     await expect(slider(page)).toHaveCount(0);
 
     await page.goto(pages.area);
     await whole(page);
     await expect(slider(page)).toBeVisible();
-    await expect(lift(page)).toHaveCount(0);
+    await expect(liftPanel(page)).toHaveCount(0);
 
     await page.route(/\/factories$/, (route) =>
       route.fulfill({ status: 500, json: { title: 'No database', status: 500 } }),
     );
     await openTheFactory(page);
     await expect(slider(page)).toBeVisible();
-    await expect(lift(page)).toHaveCount(0);
+    await expect(liftPanel(page)).toHaveCount(0);
   });
 });

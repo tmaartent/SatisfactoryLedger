@@ -181,7 +181,7 @@ export class MapPage {
     () => this.openTab(),
     this.world,
     (className) => this.names.building(className),
-    () => this.lift.shown(),
+    () => this.shown.fromAbove(),
   );
   protected readonly rails = railsOnTheMap(
     () => this.snapshotParams(),
@@ -208,7 +208,7 @@ export class MapPage {
   private readonly foundationsLayer = foundationsOnTheMap(
     this.foundations,
     () => this.ownSlabs(),
-    () => this.lift.shown(),
+    () => this.shown.fromAbove(),
   );
   protected readonly trackKeyColours = trackKeyColours;
   protected readonly markerColours = markerColours;
@@ -263,7 +263,7 @@ export class MapPage {
   private readonly litFactory = computed(() =>
     this.highlight()?.of === 'factory' ? this.highlightedFactory() : undefined,
   );
-  protected readonly lift = whatIsShownFromAbove({
+  protected readonly shown = whatIsShownFromAbove({
     factory: this.litFactory,
     undersideOf: (slab) => this.foundations.undersideOf(slab),
   });
@@ -291,7 +291,7 @@ export class MapPage {
     world: () => loaded(this.world),
     says: this.says,
     highlight: this.highlight,
-    shown: this.lift.shown,
+    shown: this.shown.fromAbove,
     platformsAreOnTheRailLayer: () => this.rails.showsPlatforms(),
     explainable: (machine) => this.explainer.explainable(machine),
     explain: (machine) => this.explainer.explain(machine, this.id()!),
