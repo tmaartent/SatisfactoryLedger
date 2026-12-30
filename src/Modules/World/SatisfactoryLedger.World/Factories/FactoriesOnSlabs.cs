@@ -44,29 +44,30 @@ internal sealed class FactoriesOnSlabs
 
     public IReadOnlyList<int> SlabsOf(Guid factory) => [.. slabsOf[factory]];
 
-    public FloorsOfAFactory FloorsOf(IEnumerable<BuildableId> itsMachines, IEnumerable<string> ownLogistics, IEnumerable<string> connectedLogistics)
+    public FloorsOfAFactory FloorsOf(IEnumerable<BuildableId> itsMachines, IEnumerable<string> ownLogistics)
     {
         if (slabs is null)
         {
             return FloorsOfAFactory.None;
         }
 
-        return slabs.FloorsOf(new FactoryInPlace(
-            [.. itsMachines.Select(machines.GetValueOrDefault).OfType<StandingMachine>()],
-            [
-                .. ownLogistics.Select(id => buildables[id])
-                    .Where(piece => piece.Curve is not { Count: > 0 } && piece.Position is not null)
-                    .Select(piece => new StandingLogistics(BuildableId.Of(piece.Id), piece.Position!.X, piece.Position.Y, piece.Position.Z)),
-            ],
-            [.. connectedLogistics.SelectMany(id => PlacesOf(buildables[id])).Select(place => (place.X, place.Y, place.Z))]));
-    }
+        List<StandingLogistics> standing = [];
+        List<(double X, double Y, double Z)> alongItsLines = [];
+        foreach (BuildableDocument piece in ownLogistics.Select(id => buildables[id]))
+        {
+            if (piece.Curve is { Count: > 0 } curve)
+            {
+                alongItsLines.AddRange(CurvePointDocument.Along(curve).Select(place => (place.X, place.Y, place.Z)));
+            }
+            else if (piece.Position is { } position)
+            {
+                standing.Add(new StandingLogistics(BuildableId.Of(piece.Id), position.X, position.Y, position.Z));
+            }
+        }
 
-    private static IEnumerable<PositionDocument> PlacesOf(BuildableDocument piece) => piece switch
-    {
-        { Curve: { Count: > 0 } curve } => CurvePointDocument.Along(curve),
-        { Position: { } position } => [position],
-        _ => [],
-    };
+        return slabs.FloorsOf(new FactoryInPlace(
+            [.. itsMachines.Select(machines.GetValueOrDefault).OfType<StandingMachine>()], standing, alongItsLines));
+    }
 
     private static IEnumerable<StandingMachine> Machines(SnapshotDocument snapshot, IReadOnlyDictionary<BuildableId, Guid> owners)
     {
