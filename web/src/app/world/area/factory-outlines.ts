@@ -21,12 +21,14 @@ export const outlineColours = [
   '#ea80fc',
 ];
 
+const colourAt = (index: number) => outlineColours[index % outlineColours.length];
+
 function outlined(
   factories: readonly TracedFactory[],
 ): (OutlinedFactory & Pick<TracedFactory, 'machines'>)[] {
   return factories.map((factory, i) => ({
     ...factory,
-    colour: outlineColours[i % outlineColours.length],
+    colour: colourAt(i),
   }));
 }
 
@@ -80,6 +82,16 @@ export function factoryColour(
   factoryId: string,
 ): string | undefined {
   return outlined(factories).find((factory) => factory.factoryId === factoryId)?.colour;
+}
+
+export function slabColours(
+  factories: readonly { slabs: readonly number[] }[],
+): ReadonlyMap<number, string> {
+  return new Map(
+    factories.flatMap(({ slabs }, index) =>
+      slabs.map((slab): [number, string] => [slab, colourAt(index)]),
+    ),
+  );
 }
 
 export function blockedMachines(

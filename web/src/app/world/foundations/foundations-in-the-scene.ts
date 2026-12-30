@@ -1,4 +1,4 @@
-import { effect, signal } from '@angular/core';
+import { computed, effect, signal } from '@angular/core';
 import * as THREE from 'three';
 
 import { Area } from '../area/area-model';
@@ -15,15 +15,18 @@ const GridStrength = 0.4;
 
 export interface FoundationsView {
   foundations: Pick<Foundations, 'solidIn'>;
+  colours: () => ReadonlyMap<number, string>;
   area: () => Area;
   clips: THREE.Plane[];
 }
 
-export function foundationsInTheScene({ foundations, area, clips }: FoundationsView): {
+export function foundationsInTheScene({ foundations, colours, area, clips }: FoundationsView): {
   readonly layer: SceneLayer;
 } {
   const drawing = new FoundationDrawing(clips);
-  effect(() => drawing.place(foundations.solidIn(area())));
+  const slabs = computed(() => foundations.solidIn(area()));
+  effect(() => drawing.place(slabs()));
+  effect(() => drawing.colourEdges(slabs(), colours()));
   return {
     layer: { drawing: [drawing], blocks: () => drawing.slabs.children, lit: signal(null) },
   };
@@ -33,6 +36,7 @@ class FoundationDrawing implements LayerDrawing {
   readonly group = Object.assign(new THREE.Group(), { name: 'foundations' });
   readonly slabs = Object.assign(new THREE.Group(), { name: 'slabs' });
   private readonly lines = Object.assign(new THREE.Group(), { name: 'slab-lines' });
+  private edges = geometryOf([]);
   private readonly fill: THREE.MeshLambertMaterial;
   private readonly edge: THREE.LineBasicMaterial;
   private readonly grid: THREE.LineBasicMaterial;
@@ -45,20 +49,15 @@ class FoundationDrawing implements LayerDrawing {
     };
     this.fill = new THREE.MeshLambertMaterial({ color: Fill, ...behindItsOwnLines });
     paintTheInside(this.fill, new THREE.Color(CutThrough));
-    const line = (opacity: number) =>
-      new THREE.LineBasicMaterial({
-        color: Line,
-        transparent: true,
-        depthWrite: false,
-        opacity,
-      });
-    this.edge = line(EdgeStrength);
-    this.grid = line(GridStrength);
+    const line = { transparent: true, depthWrite: false };
+    this.edge = new THREE.LineBasicMaterial({ ...line, vertexColors: true, opacity: EdgeStrength });
+    this.grid = new THREE.LineBasicMaterial({ ...line, color: Line, opacity: GridStrength });
     this.group.add(this.slabs, this.lines);
   }
 
   place(slabs: readonly SolidSlab[]): void {
     this.clear();
+    this.edges = geometryOf([]);
     if (slabs.length === 0) return;
     this.slabs.add(
       ...slabs.map(({ triangles }) => {
@@ -67,22 +66,25 @@ class FoundationDrawing implements LayerDrawing {
         return this.cutWhereAsked(new THREE.Mesh(solid, this.fill));
       }),
     );
-    const lines = (name: string, parts: Float32Array[], material: THREE.Material) =>
-      this.cutWhereAsked(
-        Object.assign(new THREE.LineSegments(geometryOf(parts), material), { name }),
-      );
+    const lines = (name: string, geometry: THREE.BufferGeometry, material: THREE.Material) =>
+      this.cutWhereAsked(Object.assign(new THREE.LineSegments(geometry, material), { name }));
+    this.edges = geometryOf(slabs.map((slab) => slab.edge));
     this.lines.add(
-      lines(
-        'grid',
-        slabs.map((slab) => slab.grid),
-        this.grid,
-      ),
-      lines(
-        'edge',
-        slabs.map((slab) => slab.edge),
-        this.edge,
-      ),
+      lines('grid', geometryOf(slabs.map((slab) => slab.grid)), this.grid),
+      lines('edge', this.edges, this.edge),
     );
+  }
+
+  colourEdges(slabs: readonly SolidSlab[], colours: ReadonlyMap<number, string>): void {
+    const ofEachCorner = new Float32Array(this.edges.getAttribute('position').array.length);
+    let start = 0;
+    for (const { slab, edge } of slabs) {
+      const colour = new THREE.Color((slab !== null && colours.get(slab)) || Line);
+      for (let corner = 0; corner < edge.length; corner += 3)
+        colour.toArray(ofEachCorner, start + corner);
+      start += edge.length;
+    }
+    this.edges.setAttribute('color', new THREE.BufferAttribute(ofEachCorner, 3));
   }
 
   dispose(): void {

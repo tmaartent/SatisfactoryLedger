@@ -51,7 +51,7 @@ import { ScreenBox, seenPart } from '../seen-part';
 import { Explainer } from '../explain/explainer';
 import { FactoryDeletion } from '../factory-deletion';
 import { FactoryDraft, ownDraftOrThePages } from '../factory-draft';
-import { factoriesInArea, OutlinedFactory } from './factory-outlines';
+import { factoriesInArea, OutlinedFactory, slabColours } from './factory-outlines';
 import { AreaBuilding, areaInTheScene, FocusedPartMinimumAcrossMetres } from './area-in-the-scene';
 import { layersInTheScene } from './layers-in-the-scene';
 import { pipeRisksInTheScene } from './pipe-risks-in-the-scene';
@@ -289,6 +289,7 @@ export class AreaPage {
   protected readonly foundations = foundationsOf(() => ({ id: this.id() }));
   private readonly foundationLayer = foundationsInTheScene({
     foundations: this.foundations,
+    colours: computed(() => slabColours(loaded(this.factories) ?? [])),
     area: this.area,
     clips: this.inTheScene.clips,
   }).layer;

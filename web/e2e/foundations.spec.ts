@@ -1,5 +1,6 @@
-import { Page } from '@playwright/test';
+import { Locator, Page } from '@playwright/test';
 
+import { FactoryTrace } from '../src/app/api/models/factory-trace';
 import { holdBack, pipes } from './api';
 import recorded from './fixtures/api.json' with { type: 'json' };
 import { clearOfTheLegendAndTheFocus, LeafletZoomAnimation, mapStoppedMoving, zoomIn } from './map';
@@ -135,6 +136,73 @@ async function bringTheSlabsCornerUp(page: Page): Promise<void> {
 
 const view = (page: Page) => page.locator('.leaflet-map-pane').getAttribute('style');
 
+const packaging = (number: number, name: string, packager: string, slabs: number[]) => {
+  const factoryId = `019ac000-0000-7000-8000-00000000000${number}`;
+  return {
+    factoryId,
+    name,
+    traceable: true,
+    machines: [
+      {
+        id: `Persistent_Level:PersistentLevel.Build_Packager_C_${packager}`,
+        className: 'Build_Packager_C',
+        recipe: 'Recipe_PackagedWater_C',
+        owner: factoryId,
+      },
+    ],
+    logistics: 0,
+    ownLogistics: [],
+    slabs,
+    outputs: [],
+    inputs: [],
+    missing: [],
+  } satisfies FactoryTrace;
+};
+
+const packagers = [
+  { id: '2147419112', x: -299_267.6, y: -64_352.9 },
+  { id: '2147186876', x: -298_967.6, y: -61_152.9 },
+];
+
+function withARoofOverEachPackager() {
+  const foundations = theRecordedOnes();
+  const roofs = packagers.map(({ x, y }) => {
+    const slab = foundations.slabTops.push(1450) - 1;
+    for (const right of [-1.5, -0.5, 0.5, 1.5])
+      for (const down of [-1, 0, 1])
+        foundations.pieces.push({
+          ...foundations.pieces[0],
+          x: x + right * Side,
+          y: y + down * Side,
+          z: 1400,
+          slab,
+        });
+    return slab;
+  });
+  return { foundations, roofs };
+}
+
+const [packagedWater, bottledWater] = withARoofOverEachPackager().roofs.map((roof, index) =>
+  packaging(index + 1, ['Packaged water', 'Bottled water'][index], packagers[index].id, [roof]),
+);
+
+async function answerWithRoofs(page: Page, factories: FactoryTrace[]): Promise<void> {
+  const { foundations } = withARoofOverEachPackager();
+  await page.route(itsFoundations, (route) => route.fulfill({ json: foundations }));
+  await page.route(`**/api/v1/world/snapshots/${pipes}/factories`, (route) =>
+    route.fulfill({ json: factories }),
+  );
+}
+
+const pinkDrawnOn = (drawn: Locator) =>
+  drawn.evaluate((element: HTMLCanvasElement) => {
+    const { data } = element.getContext('2d')!.getImageData(0, 0, element.width, element.height);
+    let count = 0;
+    for (let at = 0; at < data.length; at += 4)
+      if (data[at] > 240 && data[at + 1] < 90 && data[at + 2] > 100 && data[at + 2] < 160) count++;
+    return count;
+  });
+
 test.describe('The foundations on the map', () => {
   test('are a light roof plan at half strength with dark edges, without their grid from afar and with it zoomed in, under the buildings and out of the way of a click', async ({
     page,
@@ -163,6 +231,24 @@ test.describe('The foundations on the map', () => {
     await bringTheSlabsCornerUp(page);
     await clearOfTheLegendAndTheFocus(page, page.locator('.leaflet-tooltip'));
     await evidence(page, 'foundations-zoomed-in', page.locator('.map'));
+  });
+
+  test("show a highlighted factory's own slabs less faint, edged in its colour, and leave the others as they were", async ({
+    page,
+  }) => {
+    await answerWithRoofs(page, [packagedWater, bottledWater]);
+    await open(page, amidSlabsOfManyHeights);
+    await expect(canvas(page)).toHaveCount(1);
+    expect(await pinkDrawnOn(canvas(page))).toBe(0);
+
+    await open(page, `${itsMap}?factory=${packagedWater.factoryId}`);
+    await expect(canvas(page)).toHaveCount(2);
+    const [others, own] = [canvas(page).first(), canvas(page).last()];
+    await expect.poll(() => pinkDrawnOn(own)).toBeGreaterThan(50);
+    expect(await pinkDrawnOn(others)).toBe(0);
+    await expect(others).toHaveCSS('opacity', '0.5');
+    await expect(own).toHaveCSS('opacity', '0.8');
+    await evidence(page, 'slabs-of-a-highlighted-factory', page.locator('.map'));
   });
 
   test('come in on a map that already works, without moving it; an older snapshot, a Catalog without foundations and a failed answer say so in the Info tab, a world without foundations says nothing', async ({
@@ -227,6 +313,34 @@ const seenOf = (page: Page, colour: number[], reach?: number) =>
   lit(page, colour, overTheScene(page), reach);
 
 const topsSeen = async (page: Page) => (await seenOf(page, litTop)).count;
+
+const FaintestThinLine = 0.2;
+
+const tintedSeen = async (page: Page, hues: { from: number; to: number }) =>
+  page.evaluate(
+    async ({ shot, from, to, faintest }) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${shot}`;
+      await image.decode();
+      const { width, height } = image;
+      const picture = Object.assign(document.createElement('canvas'), { width, height });
+      const context = picture.getContext('2d')!;
+      context.drawImage(image, 0, 0);
+      const { data } = context.getImageData(0, 0, width, height);
+      let count = 0;
+      for (let at = 0; at < data.length; at += 4) {
+        const [red, green, blue] = data.slice(at, at + 3);
+        const strongest = Math.max(red, blue);
+        const spread = strongest - green;
+        if (strongest < 100 || green > Math.min(red, blue) || spread / strongest < faintest)
+          continue;
+        const hue = 60 * (red >= blue ? 6 - (blue - green) / spread : 4 + (red - green) / spread);
+        if (hue >= from && hue <= to) count++;
+      }
+      return count;
+    },
+    { ...hues, shot: await shotOf(sceneOf(page), overTheScene(page)), faintest: FaintestThinLine },
+  );
 
 const infoOfTheArea = (page: Page) => page.locator('app-sidebar section.tab');
 
@@ -328,6 +442,33 @@ test.describe('The foundations in the 3D view', () => {
     await showInfo(page, true);
     await expect(infoOfTheArea(page)).toContainText('Click a machine to see its recipe');
     await expect(pickedMachine(page)).toHaveCount(0);
+  });
+
+  test('have the outer edge of a slab in the colour of the factory it belongs to, in an area with slabs of two factories', async ({
+    page,
+  }) => {
+    const edgesSeen = async () => {
+      await page.goto(towersOfSlabs);
+      await whole(page);
+      if (tabLiesOverPage(page)) await showInfo(page, false);
+      await expect.poll(() => topsSeen(page)).toBeGreaterThan(1000);
+      return {
+        pink: await tintedSeen(page, { from: 325, to: 350 }),
+        purple: await tintedSeen(page, { from: 245, to: 275 }),
+      };
+    };
+    await answerWithRoofs(page, [
+      { ...packagedWater, slabs: [] },
+      { ...bottledWater, slabs: [] },
+    ]);
+    const ofTheMachinesAlone = await edgesSeen();
+
+    await answerWithRoofs(page, [packagedWater, bottledWater]);
+    const withTheSlabs = await edgesSeen();
+
+    expect(withTheSlabs.pink).toBeGreaterThan(ofTheMachinesAlone.pink + 100);
+    expect(withTheSlabs.purple).toBeGreaterThan(ofTheMachinesAlone.purple + 100);
+    await evidence(page, 'slabs-of-two-factories-in-3d', page.locator('.stage'));
   });
 
   test('stand under the machines of a factory too', async ({ page }) => {

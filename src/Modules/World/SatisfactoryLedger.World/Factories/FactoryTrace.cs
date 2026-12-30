@@ -7,6 +7,7 @@ internal sealed record FactoryTrace(
     IReadOnlyList<MachineSummary> Machines,
     int Logistics,
     IReadOnlyList<string> OwnLogistics,
+    IReadOnlyList<int> Slabs,
     IReadOnlyList<ConnectionSummary> Outputs,
     IReadOnlyList<ConnectionSummary> Inputs,
     IReadOnlyList<BuildableReference> Missing);

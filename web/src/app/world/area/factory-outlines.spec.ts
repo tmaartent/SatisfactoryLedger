@@ -4,6 +4,7 @@ import {
   factoryColour,
   machineOwners,
   outlineColours,
+  slabColours,
 } from './factory-outlines';
 
 const factory = (factoryId: string, name: string, ...machines: string[]) => ({
@@ -28,6 +29,16 @@ describe('factories in the 3D view', () => {
     it("are only the other factories' machines when editing one", () => {
       expect([...blockedMachines(machineOwners([plates, rods]), 'f1')]).toEqual(['rod maker']);
     });
+  });
+
+  it('give the slabs that belong to a factory its outline colour (BR-W15)', () => {
+    const colours = slabColours([{ slabs: [4] }, { slabs: [] }, { slabs: [9, 2] }]);
+
+    expect([...colours]).toEqual([
+      [4, outlineColours[0]],
+      [9, outlineColours[2]],
+      [2, outlineColours[2]],
+    ]);
   });
 
   describe('the owner of a machine (BR-W5)', () => {

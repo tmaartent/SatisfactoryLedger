@@ -20,7 +20,7 @@ public class FactoryToolsTests
     {
         static object Factory(string id, string name) => new
         {
-            factoryId = id, name, traceable = true, logistics = 0, ownLogistics = Array.Empty<string>(),
+            factoryId = id, name, traceable = true, logistics = 0, ownLogistics = Array.Empty<string>(), slabs = Array.Empty<int>(),
             machines = Array.Empty<object>(), outputs = Array.Empty<object>(), inputs = Array.Empty<object>(), missing = Array.Empty<string>(),
         };
         FakeLedgerApi api = IronWorld.Api().Answer(

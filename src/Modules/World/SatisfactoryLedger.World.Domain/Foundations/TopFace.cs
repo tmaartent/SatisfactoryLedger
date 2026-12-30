@@ -4,13 +4,16 @@ internal sealed class TopFace
 {
     private readonly Corner[] corners;
 
+    private readonly double underside;
+
     private readonly double lowest;
 
     private readonly double highest;
 
-    private TopFace(Corner[] corners, bool slopes)
+    private TopFace(Corner[] corners, bool slopes, double middleOfThePiece)
     {
         this.corners = corners;
+        underside = (2 * middleOfThePiece) - corners.Average(corner => corner.Z);
         lowest = corners.Min(corner => corner.Z);
         highest = corners.Max(corner => corner.Z);
         IsLevel = !slopes && highest - lowest <= Tolerance.Centimetres;
@@ -38,15 +41,19 @@ internal sealed class TopFace
             return InTheWorld(piece, alongX * piece.SizeX / 2, alongY * piece.SizeY / 2, height);
         }
 
-        return new TopFace([At(1, 1), At(-1, 1), At(-1, -1), At(1, -1)], slopes);
+        return new TopFace([At(1, 1), At(-1, 1), At(-1, -1), At(1, -1)], slopes, piece.Z);
     }
+
+    public SlabPart AsPartOfASlab() => new(new GroundCovered([.. corners.Select(corner => (corner.X, corner.Y))]), Middle().Z, underside);
 
     public LevelPlace Place()
     {
-        Corner middle = new(corners.Average(corner => corner.X), corners.Average(corner => corner.Y), corners.Average(corner => corner.Z));
         LevelPlace alongX = new Edge(corners[1], corners[0]).Place();
-        return alongX with { Middle = middle, HalfY = new Edge(corners[2], corners[1]).Place().HalfX };
+        return alongX with { Middle = Middle(), HalfY = new Edge(corners[2], corners[1]).Place().HalfX };
     }
+
+    private Corner Middle() =>
+        new(corners.Average(corner => corner.X), corners.Average(corner => corner.Y), corners.Average(corner => corner.Z));
 
     private List<Edge> At(double height)
     {

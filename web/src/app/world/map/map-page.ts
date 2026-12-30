@@ -46,7 +46,7 @@ import { trackKeyColours } from '../rails/track-looks';
 import { dronesOnTheMap, DronesTabKey } from '../drones/drones-on-the-map';
 import { DronesTab } from '../drones/drones-tab';
 import { foundationsOf } from '../foundations/foundations';
-import { foundationsOnTheMap } from '../foundations/foundations-on-the-map';
+import { foundationsOnTheMap, OwnSlabs } from '../foundations/foundations-on-the-map';
 import { PathDesignTab } from '../vehicles/path-design-tab';
 import { VehiclesTabKey } from '../vehicles/vehicle-choice';
 import { vehiclesOnTheMap } from '../vehicles/vehicles-on-the-map';
@@ -200,7 +200,7 @@ export class MapPage {
     () => this.sidebar.show(DronesTabKey),
   );
   protected readonly foundations = foundationsOf(() => this.snapshotParams());
-  private readonly foundationsLayer = foundationsOnTheMap(this.foundations);
+  private readonly foundationsLayer = foundationsOnTheMap(this.foundations, () => this.ownSlabs());
   protected readonly trackKeyColours = trackKeyColours;
   protected readonly markerColours = markerColours;
 
@@ -248,10 +248,19 @@ export class MapPage {
     consumer: buildingColour('consumer', undefined, 'map'),
   };
   protected readonly shownStatus = signal<ShownStatus | null>(null);
+  private readonly highlightedFactory = computed(() =>
+    loaded(this.factories)?.find((trace) => trace.factoryId === this.factoryId()),
+  );
+  private readonly ownSlabs = computed((): OwnSlabs | null => {
+    const factory = this.highlight()?.of === 'factory' ? this.highlightedFactory() : undefined;
+    if (!factory || factory.slabs.length === 0) return null;
+    const colour = factoryColour(loaded(this.factories) ?? [], factory.factoryId);
+    return colour ? { slabs: new Set(factory.slabs), colour } : null;
+  });
   private readonly highlight = computed((): Highlight | null => {
     const shown = buildingsShown(loaded(this.analysis), this.shownStatus());
     if (shown) return { of: 'status', pieces: shown };
-    const factory = loaded(this.factories)?.find((trace) => trace.factoryId === this.factoryId());
+    const factory = this.highlightedFactory();
     return factory
       ? {
           of: 'factory',

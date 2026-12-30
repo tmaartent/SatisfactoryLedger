@@ -23,7 +23,7 @@ public class GeneratorFactoryTests
     [Fact]
     public void A_factory_of_a_nuclear_plant_is_traced_with_the_plant_as_its_machine()
     {
-        FactoryTrace trace = FactoryTraces.TraceAll(WithGenerators, [Power]).Single();
+        FactoryTrace trace = FactoryTraces.TraceAll(WithGenerators, foundations: null, [Power]).Single();
 
         Assert.True(trace.Traceable);
         Assert.Equal([NuclearPlant], trace.Machines.Select(machine => machine.Id));

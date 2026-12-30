@@ -13,6 +13,8 @@ public class SlabsTests
 
     private static void AssertTwoSlabs(FoundationPiece one, FoundationPiece other) => Assert.Equal([0, 1], SlabsOf([one, other]).Order());
 
+    private static IEnumerable<double> TopsOf(FoundationPiece[] pieces) => Slabs.Of(pieces).ByNumber.Select(slab => slab.Top);
+
     [Fact]
     public void A_world_without_foundations_has_no_slab()
     {
@@ -170,14 +172,14 @@ public class SlabsTests
     [Fact]
     public void A_slab_is_as_high_as_its_lowest_level_top_whatever_ramp_goes_with_it()
     {
-        Assert.Equal([0, 400], Slabs.Of([Foundation(top: 400), Foundation(x: 5000), Foundation(x: 5800, top: 4), Ramp(x: 4200), Ramp(x: 800)]).Tops);
+        Assert.Equal([0, 400], TopsOf([Foundation(top: 400), Foundation(x: 5000), Foundation(x: 5800, top: 4), Ramp(x: 4200), Ramp(x: 800)]));
     }
 
     [Fact]
     public void A_foundation_upside_down_or_up_to_5_cm_out_of_level_counts_for_the_height_of_its_slab()
     {
-        Assert.Equal([400], Slabs.Of([Foundation(top: 400).UpsideDown()]).Tops);
-        Assert.Equal([400], Slabs.Of([Foundation(top: 400).TiltedSideways(DegreesFor(4.9))]).Tops.Select(top => Math.Round(top)));
+        Assert.Equal([400], TopsOf([Foundation(top: 400).UpsideDown()]));
+        Assert.Equal([400], TopsOf([Foundation(top: 400).TiltedSideways(DegreesFor(4.9))]).Select(top => Math.Round(top)));
     }
 
     [Fact]
