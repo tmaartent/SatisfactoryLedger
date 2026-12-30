@@ -47,7 +47,7 @@ public class FloorsTests
     [InlineData(995)]
     public void A_floor_starts_at_a_slab_with_a_line_of_the_factory_on_it_up_to_3_metres_over_it(double height)
     {
-        FactoryInPlace factory = Factory() with { AlongItsConnections = [(100, 100, height)] };
+        FactoryInPlace factory = Factory() with { AlongItsLines = [(100, 100, height)] };
 
         Assert.Equal([0, 1000], HeightsOf(factory, Ground, Deck(top: 1000)));
     }
@@ -58,7 +58,7 @@ public class FloorsTests
     [InlineData(2900, 1050)]
     public void A_line_higher_up_under_the_slab_or_beside_it_starts_no_floor(double x, double height)
     {
-        FactoryInPlace factory = Factory(Machine("raised", feet: 2000)) with { AlongItsConnections = [(x, 100, height)] };
+        FactoryInPlace factory = Factory(Machine("raised", feet: 2000)) with { AlongItsLines = [(x, 100, height)] };
 
         Assert.Equal([0, 2000], HeightsOf(factory, Ground, Deck(top: 1000), Deck(top: 2000)));
     }
@@ -66,7 +66,7 @@ public class FloorsTests
     [Fact]
     public void A_line_is_on_the_highest_slab_under_it()
     {
-        FactoryInPlace factory = Factory() with { AlongItsConnections = [(100, 100, 1250)] };
+        FactoryInPlace factory = Factory() with { AlongItsLines = [(100, 100, 1250)] };
 
         Assert.Equal([0, 1200], HeightsOf(factory, Ground, Deck(top: 1000), Deck(top: 1200)));
     }
@@ -288,7 +288,7 @@ public class FloorsTests
         FactoryInPlace factory = Factory(Machine("low", feet: 500), Machine("west", feet: 1000), Machine("east", x: 3 * Side, feet: 1200)) with
         {
             Logistics = [new StandingLogistics(BuildableId.Of("splitter"), 100, 100, 500), new StandingLogistics(BuildableId.Of("container"), 900, 100, 2000)],
-            AlongItsConnections = [(100, 100, 2050), (900, 100, 550)],
+            AlongItsLines = [(100, 100, 2050), (900, 100, 550)],
         };
 
         static string Described(IEnumerable<FoundationPiece> of, FactoryInPlace standing)
@@ -308,7 +308,7 @@ public class FloorsTests
                 new FactoryInPlace(
                     [.. factory.Machines.OrderBy(_ => shuffle.Next())],
                     [.. factory.Logistics.OrderBy(_ => shuffle.Next())],
-                    [.. factory.AlongItsConnections.OrderBy(_ => shuffle.Next())])));
+                    [.. factory.AlongItsLines.OrderBy(_ => shuffle.Next())])));
         }
     }
 }

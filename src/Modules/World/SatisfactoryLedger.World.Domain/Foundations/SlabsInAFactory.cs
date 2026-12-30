@@ -62,7 +62,7 @@ internal sealed class SlabsInAFactory
         IEnumerable<int> underMachines = factory.Machines.SelectMany(machine => parts
             .SharingMoreThan(Tolerance.Centimetres, new GroundCovered(machine.Footprint), part => part.CarriesFeetAt(machine.Feet))
             .Select(found => found.Slab));
-        IEnumerable<int?> underLines = factory.AlongItsConnections
+        IEnumerable<int?> underLines = factory.AlongItsLines
             .Concat(factory.Logistics.Select(piece => (piece.X, piece.Y, Z: piece.Feet)))
             .Where(point => footprint.Covers(point.X, point.Y))
             .Select(point => parts.HighestSlabUnder(point.X, point.Y, point.Z - HighestLineOnASlab, point.Z + Tolerance.Centimetres));
