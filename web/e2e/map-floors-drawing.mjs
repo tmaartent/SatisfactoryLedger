@@ -1,4 +1,3 @@
-// Times a floor chosen on the map of a big world, for its largest factories with floors; scripts/agent/owner-drawing.sh runs it.
 import { answer, bigWorldAt, foundations, inTheBrowser, median } from './big-world.mjs';
 
 const settle = 1500;
