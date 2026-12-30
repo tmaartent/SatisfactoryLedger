@@ -8,6 +8,7 @@ internal sealed class TracedFactory
     private readonly Lazy<bool> isTraceable;
     private readonly Lazy<FactoryMembers> members;
     private readonly Lazy<IReadOnlyDictionary<BuildableId, Guid>> owners;
+    private readonly Lazy<IReadOnlySet<BuildableId>> connected;
 
     internal TracedFactory(
         StoredFactory factory,
@@ -24,6 +25,7 @@ internal sealed class TracedFactory
         members = new Lazy<FactoryMembers>(() => !isTraceable.Value
             ? throw new InvalidOperationException($"Factory {factory.Id} can't be traced in this snapshot.")
             : definition!.TraceMembers(world.Value, fluids));
+        connected = new Lazy<IReadOnlySet<BuildableId>>(() => definition?.ConnectedIn(world.Value) ?? new HashSet<BuildableId>());
         this.owners = new Lazy<IReadOnlyDictionary<BuildableId, Guid>>(() => OwnersAsSeenBy(factory.Id, members.Value, owners));
     }
 
@@ -38,6 +40,8 @@ internal sealed class TracedFactory
     public FactoryMembers Members => members.Value;
 
     public IReadOnlyDictionary<BuildableId, Guid> Owners => owners.Value;
+
+    public IReadOnlySet<BuildableId> Connected => connected.Value;
 
     private static Dictionary<BuildableId, Guid> OwnersAsSeenBy(Guid id, FactoryMembers members, IReadOnlyDictionary<BuildableId, Guid> owners)
     {

@@ -1,7 +1,20 @@
 namespace SatisfactoryLedger.World.Domain.Foundations;
 
-public sealed record Slabs(IReadOnlyList<Slab> ByNumber, IReadOnlyList<int?> OfEachPiece)
+public sealed class Slabs
 {
+    private readonly Lazy<PartsByGround> parts;
+
+    private Slabs(IReadOnlyList<Slab> byNumber, IReadOnlyList<int?> ofEachPiece)
+    {
+        ByNumber = byNumber;
+        OfEachPiece = ofEachPiece;
+        parts = new Lazy<PartsByGround>(() => new PartsByGround(byNumber));
+    }
+
+    public IReadOnlyList<Slab> ByNumber { get; }
+
+    public IReadOnlyList<int?> OfEachPiece { get; }
+
     public static Slabs Of(IReadOnlyList<FoundationPiece> pieces)
     {
         var faces = new TopFaces(pieces);
@@ -11,5 +24,8 @@ public sealed record Slabs(IReadOnlyList<Slab> ByNumber, IReadOnlyList<int?> OfE
         return new Slabs(level.Slabs, slabs);
     }
 
-    public IReadOnlyList<Guid?> OwnersAmong(IEnumerable<StandingMachine> machines) => new SlabOwners(ByNumber, machines).OfEachSlab();
+    public IReadOnlyList<Guid?> OwnersAmong(IEnumerable<StandingMachine> machines) => new SlabOwners(ByNumber, parts.Value, machines).OfEachSlab();
+
+    public FloorsOfAFactory FloorsOf(FactoryInPlace factory) =>
+        factory.Machines.Count == 0 ? FloorsOfAFactory.None : new SlabsInAFactory(ByNumber, parts.Value, factory).Floors();
 }

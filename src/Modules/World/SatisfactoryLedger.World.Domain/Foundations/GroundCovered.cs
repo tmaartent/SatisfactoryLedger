@@ -1,14 +1,25 @@
 namespace SatisfactoryLedger.World.Domain.Foundations;
 
-internal sealed class GroundCovered(IReadOnlyList<(double X, double Y)> corners)
+internal sealed class GroundCovered
 {
-    public double West { get; } = corners.Min(corner => corner.X);
+    private readonly (double X, double Y)[] corners;
 
-    public double East { get; } = corners.Max(corner => corner.X);
+    private (double X, double Y)[]? acrossItsSides;
 
-    public double North { get; } = corners.Min(corner => corner.Y);
+    public GroundCovered(IReadOnlyList<(double X, double Y)> corners)
+    {
+        this.corners = corners as (double X, double Y)[] ?? [.. corners];
+        (West, East) = ReachAlong(1, 0);
+        (North, South) = ReachAlong(0, 1);
+    }
 
-    public double South { get; } = corners.Max(corner => corner.Y);
+    public double West { get; }
+
+    public double East { get; }
+
+    public double North { get; }
+
+    public double South { get; }
 
     public bool SharesMoreThan(double centimetres, GroundCovered other) =>
         Math.Min(East, other.East) - Math.Max(West, other.West) > centimetres
@@ -18,7 +29,7 @@ internal sealed class GroundCovered(IReadOnlyList<(double X, double Y)> corners)
 
     private static bool IsApartAlongASideOf(GroundCovered one, GroundCovered other, double centimetres)
     {
-        foreach ((double x, double y) in one.AcrossItsSides())
+        foreach ((double x, double y) in one.AcrossItsSides)
         {
             (double from, double to) = one.ReachAlong(x, y);
             (double otherFrom, double otherTo) = other.ReachAlong(x, y);
@@ -31,21 +42,41 @@ internal sealed class GroundCovered(IReadOnlyList<(double X, double Y)> corners)
         return false;
     }
 
-    private IEnumerable<(double X, double Y)> AcrossItsSides()
+    public bool Covers(double x, double y)
     {
-        for (int side = 0; side < corners.Count; side++)
+        (bool left, bool right) = (false, false);
+        for (int side = 0; side < corners.Length; side++)
         {
             (double fromX, double fromY) = corners[side];
-            (double toX, double toY) = corners[(side + 1) % corners.Count];
+            (double toX, double toY) = corners[(side + 1) % corners.Length];
+            double turn = ((toX - fromX) * (y - fromY)) - ((toY - fromY) * (x - fromX));
+            left |= turn < 0;
+            right |= turn > 0;
+        }
+
+        return !(left && right);
+    }
+
+    public (double X, double Y)[] AcrossItsSides => acrossItsSides ??= DirectionsAcrossItsSides();
+
+    private (double X, double Y)[] DirectionsAcrossItsSides()
+    {
+        List<(double X, double Y)> across = new(corners.Length);
+        for (int side = 0; side < corners.Length; side++)
+        {
+            (double fromX, double fromY) = corners[side];
+            (double toX, double toY) = corners[(side + 1) % corners.Length];
             double length = Math.Sqrt(((toX - fromX) * (toX - fromX)) + ((toY - fromY) * (toY - fromY)));
             if (length > 0)
             {
-                yield return ((fromY - toY) / length, (toX - fromX) / length);
+                across.Add(((fromY - toY) / length, (toX - fromX) / length));
             }
         }
+
+        return [.. across];
     }
 
-    private (double From, double To) ReachAlong(double x, double y)
+    public (double From, double To) ReachAlong(double x, double y)
     {
         (double from, double to) = (double.PositiveInfinity, double.NegativeInfinity);
         foreach ((double cornerX, double cornerY) in corners)

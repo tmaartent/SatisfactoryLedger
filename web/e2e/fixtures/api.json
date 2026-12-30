@@ -51113,6 +51113,8 @@
             "Persistent_Level:PersistentLevel.Build_StorageContainerMk2_C_2147277594"
           ],
           "slabs": [],
+          "floors": [],
+          "roof": null,
           "outputs": [
             {
               "inside": {

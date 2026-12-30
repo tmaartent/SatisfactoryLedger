@@ -153,6 +153,8 @@ const packaging = (number: number, name: string, packager: string, slabs: number
     logistics: 0,
     ownLogistics: [],
     slabs,
+    floors: [],
+    roof: null,
     outputs: [],
     inputs: [],
     missing: [],

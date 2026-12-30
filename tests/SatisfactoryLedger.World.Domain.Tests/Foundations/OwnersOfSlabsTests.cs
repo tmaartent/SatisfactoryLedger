@@ -17,7 +17,7 @@ public class OwnersOfSlabsTests
     {
         (double sin, double cos) = Math.SinCos(turned * Math.PI / 180);
         (double X, double Y) Corner(double along, double across) => (x + (along * cos) - (across * sin), y + (along * sin) + (across * cos));
-        return new StandingMachine(factory, [Corner(500, 200), Corner(-500, 200), Corner(-500, -200), Corner(500, -200)], feet);
+        return new StandingMachine(BuildableId.Of("machine"), factory, [Corner(500, 200), Corner(-500, 200), Corner(-500, -200), Corner(500, -200)], feet);
     }
 
     private static IReadOnlyList<Guid?> OwnersOf(FoundationPiece[] pieces, params StandingMachine[] machines) => Slabs.Of(pieces).OwnersAmong(machines);

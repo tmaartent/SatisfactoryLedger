@@ -44,6 +44,8 @@ const factory = (factoryId: string, name: string, traceable = true): FactoryTrac
   logistics: 0,
   ownLogistics: [],
   slabs: [],
+  floors: [],
+  roof: null,
 });
 
 class ResizeObserverThatNeverCallsBackInJsdom {

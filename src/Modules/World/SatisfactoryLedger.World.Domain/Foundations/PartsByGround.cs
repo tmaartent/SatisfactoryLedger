@@ -25,7 +25,10 @@ internal sealed class PartsByGround
         }
     }
 
-    public IEnumerable<(int Slab, SlabPart Part)> SharingMoreThan(double centimetres, GroundCovered ground, Func<SlabPart, bool> atTheHeight)
+    public IEnumerable<(int Slab, SlabPart Part)> SharingMoreThan(double centimetres, GroundCovered ground, Func<SlabPart, bool> atTheHeight) =>
+        InTheBoxAround(ground, atTheHeight).Where(found => ground.SharesMoreThan(centimetres, found.Part.Ground));
+
+    public IEnumerable<(int Slab, SlabPart Part)> InTheBoxAround(GroundCovered ground, Func<SlabPart, bool> atTheHeight)
     {
         foreach ((int X, int Y) cell in CellsUnder(ground))
         {
@@ -36,12 +39,26 @@ internal sealed class PartsByGround
 
             foreach ((int slab, SlabPart part) in parts)
             {
-                if (atTheHeight(part) && cell == FirstCellUnderBoth(ground, part.Ground) && ground.SharesMoreThan(centimetres, part.Ground))
+                if (atTheHeight(part) && cell == FirstCellUnderBoth(ground, part.Ground))
                 {
                     yield return (slab, part);
                 }
             }
         }
+    }
+
+    public int? HighestSlabUnder(double x, double y, double from, double to)
+    {
+        (int Slab, double Top)? highest = null;
+        foreach ((int slab, SlabPart part) in partsIn.GetValueOrDefault((CellOf(x), CellOf(y)), []))
+        {
+            if (part.Top >= from && part.Top <= to && (highest is not { } known || (part.Top, slab).CompareTo((known.Top, known.Slab)) > 0) && part.Ground.Covers(x, y))
+            {
+                highest = (slab, part.Top);
+            }
+        }
+
+        return highest?.Slab;
     }
 
     private static (int X, int Y) FirstCellUnderBoth(GroundCovered one, GroundCovered other) =>

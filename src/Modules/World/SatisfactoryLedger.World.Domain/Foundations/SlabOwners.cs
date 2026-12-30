@@ -10,10 +10,10 @@ internal sealed class SlabOwners
 
     private readonly HashSet<Guid>[] below;
 
-    public SlabOwners(IReadOnlyList<Slab> slabs, IEnumerable<StandingMachine> machines)
+    public SlabOwners(IReadOnlyList<Slab> slabs, PartsByGround parts, IEnumerable<StandingMachine> machines)
     {
         this.slabs = slabs;
-        parts = new PartsByGround(slabs);
+        this.parts = parts;
         on = [.. slabs.Select(_ => new HashSet<Guid>())];
         below = [.. slabs.Select(_ => new HashSet<Guid>())];
         foreach (StandingMachine machine in machines)
@@ -43,7 +43,7 @@ internal sealed class SlabOwners
             .SharingMoreThan(Tolerance.Centimetres, ground, part => part.Top >= machine.Feet - Tolerance.Centimetres)
             .GroupBy(found => found.Slab, found => found.Part))
         {
-            bool restsOnIt = slab.Any(part => part.Top <= machine.Feet + Tolerance.Centimetres);
+            bool restsOnIt = slab.Any(part => part.CarriesFeetAt(machine.Feet));
             (restsOnIt ? on : below)[slab.Key].Add(factory);
         }
     }
@@ -56,9 +56,9 @@ internal sealed class SlabOwners
     };
 
     private Guid? OwnerOfWhatLiesOn(int slab, Guid?[] owners) => slabs[slab].Parts
-        .SelectMany(part => parts.SharingMoreThan(
-            Tolerance.ShortestSharedEdge, part.Ground, upper => Math.Abs(upper.Underside - part.Top) <= Tolerance.Centimetres))
-        .Where(upper => upper.Slab > slab && owners[upper.Slab] is not null)
+        .SelectMany(part => parts
+            .InTheBoxAround(part.Ground, upper => Math.Abs(upper.Underside - part.Top) <= Tolerance.Centimetres)
+            .Where(upper => upper.Slab > slab && owners[upper.Slab] is not null && part.Ground.SharesMoreThan(Tolerance.ShortestSharedEdge, upper.Part.Ground)))
         .CountBy(upper => upper.Slab)
         .OrderByDescending(upper => upper.Value)
         .ThenBy(upper => upper.Key)

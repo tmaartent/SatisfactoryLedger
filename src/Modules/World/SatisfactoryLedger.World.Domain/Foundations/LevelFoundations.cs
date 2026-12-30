@@ -17,13 +17,7 @@ internal sealed class LevelFoundations
         this.faces = faces;
         places = new LevelPlace[faces.Count];
         nearby = faces.NoPlacesYet();
-        foreach (int piece in faces.Level)
-        {
-            places[piece] = faces[piece].Place();
-            nearby.Add(piece, places[piece].Middle);
-        }
-
-        slabOf = NumberedFromTheLowestUp(Joined());
+        slabOf = NumberedFromTheLowestUp(PlacedAndJoined());
     }
 
     public IReadOnlyList<Slab> Slabs => slabs;
@@ -33,33 +27,42 @@ internal sealed class LevelFoundations
     public int? SlabAt(IEnumerable<Edge> edges) => MostShared.Of(
         edges.SelectMany(edge => nearby.Near(edge.Middle).Select(piece => (slabOf[piece], places[piece].SharedWith(edge), edge.IsCorner))));
 
-    private JoinedPieces Joined()
+    private JoinedPieces PlacedAndJoined()
     {
         var joined = new JoinedPieces(faces.Count);
         foreach (int piece in faces.Level)
         {
+            places[piece] = faces[piece].Place();
             foreach (int other in nearby.Near(places[piece].Middle))
             {
-                if (other > piece && joined.GroupOf(piece) != joined.GroupOf(other) && ShareAnEdge(piece, other))
+                if (places[piece].CanTouch(places[other]) && joined.GroupOf(piece) != joined.GroupOf(other) && ShareAnEdge(piece, other))
                 {
                     joined.Join(piece, other);
                 }
             }
+
+            nearby.Add(piece, places[piece].Middle);
         }
 
         return joined;
     }
 
     private bool ShareAnEdge(int one, int other) =>
-        Math.Abs(places[one].Middle.Z - places[other].Middle.Z) <= Tolerance.Centimetres
-        && (HasASideAlong(one, other) || HasASideAlong(other, one));
+        HasASideAlong(one, other) || HasASideAlong(other, one);
 
     private bool HasASideAlong(int one, int other)
     {
         LevelPlace place = places[other];
         double height = place.Middle.Z;
-        return faces[one].Sides.Any(side =>
-            place.SharedWith(new Edge(side.From with { Z = height }, side.To with { Z = height })) >= Tolerance.ShortestSharedEdge);
+        foreach (Edge side in faces[one].Sides)
+        {
+            if (place.SharedWith(new Edge(side.From with { Z = height }, side.To with { Z = height })) >= Tolerance.ShortestSharedEdge)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private int?[] NumberedFromTheLowestUp(JoinedPieces joined)
