@@ -4,7 +4,7 @@ import * as L from 'leaflet';
 import { layerOnTheMap } from '../map/layer-on-the-map';
 import { CanvasUnderTheBuildings, Paint, SeenOnTheMap } from './canvas-under-the-buildings';
 import { Foundations } from './foundations';
-import { PieceFromAbove, PlaceFromAbove, SlabFromAbove } from './slabs-from-above';
+import { Outline, SlabFromAbove } from './slabs-from-above';
 
 const Fill = '#dfe5ea';
 const Edge = '#263238';
@@ -102,7 +102,7 @@ function drawnSlab(slab: SlabFromAbove): DrawnSlab {
     y1 = Math.max(y1, y);
   }
   return {
-    foundations: new Path2D(slab.pieces.map(svgOfPiece).join('')),
+    foundations: new Path2D(slab.outlines().map(svgOf).join('')),
     edge: new Path2D(edge.map(([from, to]) => `M${at(from)}L${at(to)}`).join('')),
     x0,
     y0,
@@ -111,7 +111,6 @@ function drawnSlab(slab: SlabFromAbove): DrawnSlab {
   };
 }
 
-const at = ({ x, y }: PlaceFromAbove) => `${x} ${y}`;
+const at = ({ x, y }: Outline[number]) => `${x} ${y}`;
 
-const svgOfPiece = ({ x, y, outline }: PieceFromAbove) =>
-  `M${outline.map((corner) => at({ x: x + corner.x, y: y + corner.y })).join('L')}Z`;
+const svgOf = (outline: Outline) => `M${outline.map(at).join('L')}Z`;

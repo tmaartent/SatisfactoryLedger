@@ -1,17 +1,13 @@
 namespace SatisfactoryLedger.World.Domain.Foundations;
 
-public static class Slabs
+public sealed record Slabs(IReadOnlyList<int?> OfEachPiece, IReadOnlyList<double> Tops)
 {
-    public static IReadOnlyList<int?> Of(IReadOnlyList<FoundationPiece> pieces)
+    public static Slabs Of(IReadOnlyList<FoundationPiece> pieces)
     {
-        TopFace?[] faces = [.. pieces.Select(piece => piece.Top == FoundationTop.Neither ? null : TopFace.Of(piece))];
-        double widestPiece = pieces.Select(WidestReachOf).DefaultIfEmpty().Max();
-        var level = new LevelFoundations(faces, widestPiece);
+        var faces = new TopFaces(pieces);
+        var level = new LevelFoundations(faces);
         int?[] slabs = [.. Enumerable.Range(0, pieces.Count).Select(level.SlabOf)];
-        new RampsInARow(faces, widestPiece).GiveSlabs(level, slabs);
-        return slabs;
+        new RampsInARow(faces).GiveSlabs(level, slabs);
+        return new Slabs(slabs, level.Tops);
     }
-
-    private static double WidestReachOf(FoundationPiece piece) =>
-        Math.Sqrt((piece.SizeX * piece.SizeX) + (piece.SizeY * piece.SizeY) + (piece.Height * piece.Height));
 }

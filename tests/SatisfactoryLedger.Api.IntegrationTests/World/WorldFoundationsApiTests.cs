@@ -66,9 +66,12 @@ public sealed class WorldFoundationsApiTests(LedgerApiFactory api) : IAsyncLifet
 
         int[] ramps = [.. foundations["shapes"]!.AsArray().Index().Where(shape => shape.Item!["shape"]!.GetValue<string>() == "ramp").Select(shape => shape.Index)];
         ILookup<bool, int?> slabs = PiecesOf(foundations).ToLookup(piece => ramps.Contains(piece!["shape"]!.GetValue<int>()), piece => piece!["slab"]?.GetValue<int>());
-        Assert.Equal([2, 3204], slabs[false].GroupBy(slab => slab).Select(slab => slab.Count()).Order());
-        Assert.Equal(14, slabs[true].Count());
-        Assert.All(slabs[true], slab => Assert.NotNull(slab));
+        const int ground = 0;
+        const int deckAtTheTopOfTheRamps = 1;
+        Assert.Equal(3204, slabs[false].Count(slab => slab == ground));
+        Assert.Equal(2, slabs[false].Count(slab => slab == deckAtTheTopOfTheRamps));
+        Assert.Equal([7636.9, 8436.9], foundations["slabTops"]!.AsArray().Select(top => top!.GetValue<double>()));
+        Assert.Equal(Enumerable.Repeat<int?>(ground, 14), slabs[true]);
     }
 
     [Trait("Rule", "BR-W15")]

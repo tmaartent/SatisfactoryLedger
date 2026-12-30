@@ -19,8 +19,8 @@ const holding = (...pieces: Piece[]) => loadedWith(() => Promise.resolve(answerW
 
 async function outlineOf(piece: Piece): Promise<[number, number][]> {
   const [slab] = (await holding(piece)).fromAbove();
-  const [{ x, y, outline }] = slab.pieces;
-  return outline.map((point) => [Math.round(x + point.x), Math.round(y + point.y)]);
+  const [outline] = slab.outlines();
+  return outline.map(({ x, y }) => [Math.round(x), Math.round(y)]);
 }
 
 const extent = (outline: [number, number][]) => ({
@@ -98,36 +98,38 @@ describe('A foundation from above', () => {
 });
 
 describe('The slabs from above', () => {
+  const westEndsOf = async (slabTops: number[], pieces: Piece[]) => {
+    const foundations = await loadedWith(() => Promise.resolve(answerWith(pieces, { slabTops })));
+    return foundations
+      .fromAbove()
+      .map((slab) => slab.outlines().map((outline) => Math.min(...outline.map(({ x }) => x))));
+  };
+
   it('come lowest first, each with its own pieces', async () => {
-    const foundations = await holding(
-      { at: [0, 0, 1000], slab: 1 },
-      { at: [0, 0, 0], slab: 0 },
-      { at: [800, 0, 1000], slab: 1 },
-    );
-
-    expect(foundations.fromAbove().map(({ pieces }) => pieces.length)).toEqual([1, 2]);
+    expect(
+      await westEndsOf(
+        [50, 1050],
+        [
+          { at: [400, 0, 1000], slab: 1 },
+          { at: [400, 0, 0], slab: 0 },
+          { at: [1200, 0, 1000], slab: 1 },
+        ],
+      ),
+    ).toEqual([[0], [0, 800]]);
   });
 
-  it('keep the height of their level foundations, whatever ramp goes with them up or down', async () => {
-    const foundations = await holding(
-      { of: 'ramp', size: [800, 800, 400], at: [0, 0, -600], slab: 1 },
-      { at: [800, 0, 100], slab: 1 },
-      { at: [1600, 0, 100], slab: 1 },
-      { of: 'ramp', size: [800, 800, 400], at: [8000, 0, 250], slab: 0 },
-      { at: [8800, 0, 0], slab: 0 },
-    );
-
-    expect(foundations.fromAbove().map(({ pieces }) => pieces.length)).toEqual([2, 3]);
-  });
-
-  it('have a foundation without a slab between them at its own height', async () => {
-    const foundations = await holding(
-      { at: [0, 0, 0], slab: 0 },
-      { at: [0, 0, 2000], slab: 1 },
-      { of: 'quarterPipe', size: [800, 800, 400], at: [5000, 0, 1000], slab: null },
-    );
-
-    expect(foundations.fromAbove().map(({ pieces }) => pieces[0].x)).toEqual([0, 5000, 0]);
+  it('have a foundation without a slab between them by the height the snapshot gives each slab, whatever its foundations are', async () => {
+    expect(
+      await westEndsOf(
+        [50, 1350],
+        [
+          { of: 'ramp', size: [800, 800, 4000], at: [400, 0, 2000], slab: 0 },
+          { at: [1200, 0, 0], turned: 'upsideDown', slab: 0 },
+          { of: 'ramp', size: [800, 800, 4000], at: [400, 0, -700], slab: 1 },
+          { of: 'quarterPipe', size: [800, 800, 400], at: [5400, 0, 1000], slab: null },
+        ],
+      ),
+    ).toEqual([[0, 800], [5000], [0]]);
   });
 });
 
@@ -159,6 +161,21 @@ describe('The edge of a slab from above', () => {
     ).toBeCloseTo(40);
   });
 
+  it.each([
+    [100, 50],
+    [200, 52],
+    [400, 56],
+    [750, 63],
+  ])('runs only where two foundations %i cm out of line do not meet', async (shift, around) => {
+    expect(await metres({ at: [0, 0, 0] }, { at: [800, shift, 0] })).toBeCloseTo(around);
+  });
+
+  it('runs around two foundations at the same place as around one', async () => {
+    expect(await metres({ at: [0, 0, 0] }, { at: [0, 0, 0] })).toBeCloseTo(32);
+    TestBed.resetTestingModule();
+    expect(await metres({ at: [0, 0, 0] }, { at: [2, 0, 0] }, { at: [800, 0, 0] })).toBeCloseTo(48);
+  });
+
   it('runs around a hole too', async () => {
     const around = [-800, 0, 800].flatMap((x) => [-800, 0, 800].map((y) => ({ x, y })));
     const ring = around.filter(({ x, y }) => x !== 0 || y !== 0);
@@ -175,11 +192,13 @@ describe('What a snapshot says about its foundations', () => {
   };
 
   it('is to import the save again, when it was imported before foundations were read', async () => {
-    expect(await said(answerWith([], 'olderSnapshot'))).toMatch(/Import the save again to see/);
+    expect(await said(answerWith([], { status: 'olderSnapshot' }))).toMatch(
+      /Import the save again to see/,
+    );
   });
 
   it('is to import the game data first, when the Catalog knew no foundations', async () => {
-    expect(await said(answerWith([], 'unknownToTheCatalog'))).toMatch(
+    expect(await said(answerWith([], { status: 'unknownToTheCatalog' }))).toMatch(
       /Import the game data in the Catalog first, and then the save again/,
     );
   });

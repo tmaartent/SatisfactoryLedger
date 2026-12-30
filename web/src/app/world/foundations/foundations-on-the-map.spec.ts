@@ -62,15 +62,14 @@ function mapAt(zoom: number): L.Map {
 
 const slabAt = (x: number, y: number): SlabFromAbove => {
   const outline = [
-    { x: 0, y: 0 },
-    { x: 800, y: 0 },
-    { x: 800, y: 800 },
-    { x: 0, y: 800 },
+    { x, y, z: 0 },
+    { x: x + 800, y, z: 0 },
+    { x: x + 800, y: y + 800, z: 0 },
+    { x, y: y + 800, z: 0 },
   ];
-  const corners = outline.map((corner) => ({ x: x + corner.x, y: y + corner.y }));
   return {
-    pieces: [{ x, y, outline }],
-    edge: () => corners.map((corner, index) => [corner, corners[(index + 1) % corners.length]]),
+    outlines: () => [outline],
+    edge: () => outline.map((corner, index) => [corner, outline[(index + 1) % outline.length]]),
   };
 };
 

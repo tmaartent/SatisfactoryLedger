@@ -486,7 +486,7 @@ async function render(
     ],
     [getVehiclePathDesignRisks, { risks: [], kinds: [], notCheckedBecause: null }],
     [getDrones, drones],
-    [getFoundations, { status: 'held', shapes: [], rotations: [], pieces: [] }],
+    [getFoundations, { status: 'held', shapes: [], rotations: [], pieces: [], slabTops: [] }],
   ]);
   const api = {
     invoke: vi.fn((fn: unknown) =>

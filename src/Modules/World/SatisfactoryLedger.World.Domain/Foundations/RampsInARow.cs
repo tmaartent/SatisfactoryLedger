@@ -2,58 +2,87 @@ namespace SatisfactoryLedger.World.Domain.Foundations;
 
 internal sealed class RampsInARow
 {
-    private readonly TopFace?[] faces;
+    private readonly TopFaces faces;
 
-    private readonly IReadOnlyList<int> ramps;
+    private readonly ILookup<int, RampBeside> below;
 
-    private readonly ILookup<int, RampBelow> below;
+    private readonly ILookup<int, RampBeside> above;
 
-    private readonly ILookup<int, RampBelow> above;
+    private readonly IReadOnlyList<IReadOnlyList<int>> flights;
 
-    public RampsInARow(TopFace?[] faces, double widestPiece)
+    public RampsInARow(TopFaces faces)
     {
         this.faces = faces;
-        ramps = [.. Enumerable.Range(0, faces.Length).Where(piece => faces[piece] is { IsLevel: false })];
-        var heads = new PlacesNearby(widestPiece);
-        foreach (int ramp in ramps)
+        PlacesNearby heads = faces.NoPlacesYet();
+        foreach (int ramp in faces.Sloping)
         {
-            foreach (Edge head in faces[ramp]!.Head)
+            foreach (Edge head in faces[ramp].Head)
             {
                 heads.Add(ramp, head.Middle);
             }
         }
 
-        List<RampBelow> joins = [.. ramps.SelectMany(ramp => faces[ramp]!.Foot.SelectMany(foot => heads.Near(foot.Middle).Distinct()
+        List<(int Upper, int Lower, double Shared)> joins = [.. faces.Sloping.SelectMany(ramp => faces[ramp].Foot.SelectMany(foot => heads.Near(foot.Middle).Distinct()
             .Where(lower => lower != ramp)
-            .Select(lower => new RampBelow(ramp, lower, SharedBy(foot, faces[lower]!.Head)))
+            .Select(lower => (Upper: ramp, Lower: lower, Shared: SharedBy(foot, faces[lower].Head)))
             .Where(join => join.Shared >= Tolerance.ShortestSharedEdge)))];
-        below = joins.ToLookup(join => join.Upper);
-        above = joins.ToLookup(join => join.Lower);
+        below = joins.ToLookup(join => join.Upper, join => new RampBeside(join.Lower, join.Shared));
+        above = joins.ToLookup(join => join.Lower, join => new RampBeside(join.Upper, join.Shared));
+        flights = FlightsOf(joins);
     }
 
     public void GiveSlabs(LevelFoundations level, int?[] slabs)
     {
-        Spread(slabs, ramp => below[ramp].Any() ? null : level.SlabAt(faces[ramp]!.Foot), ramp => below[ramp].Select(join => (join.Lower, join.Shared)));
-        Spread(slabs, ramp => above[ramp].Any() ? null : level.SlabAt(faces[ramp]!.Head), ramp => above[ramp].Select(join => (join.Upper, join.Shared)));
+        foreach (IReadOnlyList<int> flight in flights)
+        {
+            if (!Spread(flight, slabs, ramp => below[ramp].Any() ? null : level.SlabAt(faces[ramp].Foot), towardsTheEnd: below, awayFromIt: above))
+            {
+                Spread(flight, slabs, ramp => above[ramp].Any() ? null : level.SlabAt(faces[ramp].Head), towardsTheEnd: above, awayFromIt: below);
+            }
+        }
     }
 
-    private void Spread(int?[] slabs, Func<int, int?> atTheEnd, Func<int, IEnumerable<(int Ramp, double Shared)>> nextTowardsTheEnd)
+    private IReadOnlyList<IReadOnlyList<int>> FlightsOf(List<(int Upper, int Lower, double Shared)> joins)
     {
-        List<int> without = [.. ramps.Where(ramp => slabs[ramp] is null)];
-        List<(int Ramp, int? Slab)> found = [.. without.Select(ramp => (ramp, atTheEnd(ramp)))];
-        while (found.Exists(ramp => ramp.Slab is not null))
+        var joined = new JoinedPieces(faces.Count);
+        foreach ((int upper, int lower, _) in joins)
         {
+            joined.Join(upper, lower);
+        }
+
+        return [.. faces.Sloping.GroupBy(joined.GroupOf).Select(flight => flight.ToList())];
+    }
+
+    private static bool Spread(
+        IReadOnlyList<int> flight, int?[] slabs, Func<int, int?> atTheEnd, ILookup<int, RampBeside> towardsTheEnd, ILookup<int, RampBeside> awayFromIt)
+    {
+        List<int> without = [.. flight];
+
+        bool Give(Func<int, int?> slabOf)
+        {
+            List<(int Ramp, int? Slab)> found = [.. without.Select(ramp => (ramp, slabOf(ramp)))];
             foreach ((int ramp, int? slab) in found)
             {
                 slabs[ramp] = slab;
             }
 
-            without.RemoveAll(ramp => slabs[ramp] is not null);
-            found = [.. without.Select(ramp => (ramp, MostShared.Of(nextTowardsTheEnd(ramp).Select(next => (slabs[next.Ramp], next.Shared, AtACorner: false)))))];
+            return without.RemoveAll(ramp => slabs[ramp] is not null) > 0;
         }
+
+        int? SlabBeside(ILookup<int, RampBeside> beside, int ramp) =>
+            MostShared.Of(beside[ramp].Select(next => (slabs[next.Ramp], next.Shared, AtACorner: false)));
+
+        bool found = Give(atTheEnd);
+        bool goesOn = found;
+        while (goesOn)
+        {
+            goesOn = Give(ramp => SlabBeside(towardsTheEnd, ramp)) || Give(ramp => SlabBeside(awayFromIt, ramp));
+        }
+
+        return found;
     }
 
     private static double SharedBy(Edge foot, IReadOnlyList<Edge> heads) => heads.Max(head => head.Place().SharedWith(foot));
 
-    private sealed record RampBelow(int Upper, int Lower, double Shared);
+    private readonly record struct RampBeside(int Ramp, double Shared);
 }

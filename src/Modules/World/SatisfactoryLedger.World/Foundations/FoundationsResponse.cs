@@ -4,7 +4,8 @@ internal sealed record FoundationsResponse(
     FoundationsStatus Status,
     IReadOnlyList<FoundationShapeResponse> Shapes,
     IReadOnlyList<FoundationRotationResponse> Rotations,
-    IReadOnlyList<FoundationPieceResponse> Pieces)
+    IReadOnlyList<FoundationPieceResponse> Pieces,
+    IReadOnlyList<double> SlabTops)
 {
     private const int DecimalsOfACentimetre = 1;
 
@@ -17,14 +18,15 @@ internal sealed record FoundationsResponse(
         _ => Holding(foundations),
     };
 
-    private static FoundationsResponse Without(FoundationsStatus status) => new(status, [], [], []);
+    private static FoundationsResponse Without(FoundationsStatus status) => new(status, [], [], [], []);
 
     private static FoundationsResponse Holding(FoundationsDocument foundations)
     {
         var shapes = new NumberedOnce<FoundationShapeResponse>();
         var rotations = new NumberedOnce<FoundationRotationResponse>();
         List<FoundationPieceResponse> pieces = [];
-        foreach ((FoundationClassDocument ofClass, IEnumerable<(FoundationPieceDocument Piece, int? Slab)> withSlabs) in foundations.WithSlabs())
+        (IEnumerable<(FoundationClassDocument, IEnumerable<(FoundationPieceDocument Piece, int? Slab)>)> classes, IReadOnlyList<double> slabTops) = foundations.WithSlabs();
+        foreach ((FoundationClassDocument ofClass, IEnumerable<(FoundationPieceDocument Piece, int? Slab)> withSlabs) in classes)
         {
             int shape = shapes.NumberOf(new FoundationShapeResponse(ofClass.Shape, ofClass.SizeX, ofClass.SizeY, ofClass.Height, ofClass.Rise));
             pieces.AddRange(withSlabs.Select(placed => new FoundationPieceResponse(
@@ -36,7 +38,7 @@ internal sealed record FoundationsResponse(
                 placed.Slab)));
         }
 
-        return new FoundationsResponse(FoundationsStatus.Held, shapes.Values, rotations.Values, pieces);
+        return new FoundationsResponse(FoundationsStatus.Held, shapes.Values, rotations.Values, pieces, [.. slabTops.Select(top => Rounded(top, DecimalsOfACentimetre))]);
     }
 
     private static FoundationRotationResponse RotationOf(FoundationPieceDocument piece) => new(

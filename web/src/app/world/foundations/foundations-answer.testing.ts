@@ -23,10 +23,11 @@ export interface Piece {
 
 export function answerWith(
   pieces: Piece[],
-  status: FoundationsStatus = 'held',
+  { status = 'held', slabTops = [0] }: { status?: FoundationsStatus; slabTops?: number[] } = {},
 ): FoundationsResponse {
   return {
     status,
+    slabTops: pieces.length === 0 ? [] : slabTops,
     shapes: pieces.map(({ of = 'flat', size: [sizeX, sizeY, height] = [800, 800, 100] }) => ({
       shape: of,
       sizeX,

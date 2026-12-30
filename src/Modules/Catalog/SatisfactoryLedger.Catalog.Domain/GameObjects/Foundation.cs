@@ -33,23 +33,22 @@ public class Foundation : ICatalogEntry<Foundation>
 
     public decimal Height { get; private set; }
 
-    public decimal Rise => Shape is FoundationShape.Flat or FoundationShape.InnerCornerExtension or FoundationShape.OuterCornerExtension ? 0 : Height;
+    public decimal Rise => Form is (FoundationTop.Flat, FoundationSlope.None) ? 0 : Height;
 
-    public FoundationTop Top => Shape switch
-    {
-        FoundationShape.Flat or FoundationShape.InnerCornerExtension or FoundationShape.OuterCornerExtension
-            or FoundationShape.InvertedRamp or FoundationShape.InvertedUpCornerRamp or FoundationShape.InvertedDownCornerRamp => FoundationTop.Flat,
-        FoundationShape.Ramp or FoundationShape.DoubleRamp or FoundationShape.UpCornerRamp or FoundationShape.DownCornerRamp
-            or FoundationShape.Stairs => FoundationTop.Sloped,
-        _ => FoundationTop.Neither,
-    };
+    public FoundationTop Top => Form.Top;
 
-    public FoundationSlope Slope => Shape switch
+    public FoundationSlope Slope => Form.Slope;
+
+    private (FoundationTop Top, FoundationSlope Slope) Form => Shape switch
     {
-        FoundationShape.Ramp or FoundationShape.DoubleRamp or FoundationShape.Stairs or FoundationShape.InvertedRamp => FoundationSlope.DownTowardsX,
-        FoundationShape.UpCornerRamp or FoundationShape.InvertedDownCornerRamp => FoundationSlope.DownToTwoSides,
-        FoundationShape.DownCornerRamp or FoundationShape.InvertedUpCornerRamp => FoundationSlope.DownToOneCorner,
-        _ => FoundationSlope.None,
+        FoundationShape.Flat or FoundationShape.InnerCornerExtension or FoundationShape.OuterCornerExtension => (FoundationTop.Flat, FoundationSlope.None),
+        FoundationShape.Ramp or FoundationShape.DoubleRamp or FoundationShape.Stairs => (FoundationTop.Sloped, FoundationSlope.DownTowardsX),
+        FoundationShape.UpCornerRamp => (FoundationTop.Sloped, FoundationSlope.DownToTwoSides),
+        FoundationShape.DownCornerRamp => (FoundationTop.Sloped, FoundationSlope.DownToOneCorner),
+        FoundationShape.InvertedRamp => (FoundationTop.Flat, FoundationSlope.DownTowardsX),
+        FoundationShape.InvertedDownCornerRamp => (FoundationTop.Flat, FoundationSlope.DownToTwoSides),
+        FoundationShape.InvertedUpCornerRamp => (FoundationTop.Flat, FoundationSlope.DownToOneCorner),
+        _ => (FoundationTop.Neither, FoundationSlope.None),
     };
 
     public bool IsInGame { get; private set; } = true;

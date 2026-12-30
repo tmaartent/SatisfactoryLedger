@@ -2,7 +2,7 @@ import { FoundationsResponse } from '../../api/models/foundations-response';
 import { Position } from '../../shared/display';
 import { Area, inArea, middleOf, toScene } from '../area/area-model';
 import { Block, Corner, foundationShapes } from './foundation-shapes';
-import { meeting, partsThatMeet } from './meeting';
+import { Line, meeting, Side } from './meeting';
 import { eachTurnedShape, Turned } from './turned-shapes';
 
 export interface SolidSlab {
@@ -13,20 +13,18 @@ export interface SolidSlab {
 
 type Face = readonly Position[];
 type Spot = readonly [a: number, b: number, up: number];
-type Side = readonly [Corner, Corner];
+type SideOfABlock = readonly [Corner, Corner];
 
 interface SolidShape {
   readonly surface: Float32Array;
-  readonly walls: readonly Face[];
-  readonly lines: readonly Face[];
+  readonly sides: readonly Side[];
 }
 
 const Same = 1e-6;
 
 interface PiecesOfASlab {
   readonly surfaces: { readonly of: Float32Array; readonly at: Position }[];
-  readonly walls: Face[];
-  readonly lines: Face[];
+  readonly sides: Side[];
 }
 
 const inTheMiddle = { x: 0, y: 0 };
@@ -37,29 +35,32 @@ export function solidSlabsIn(answer: FoundationsResponse, area: Area): SolidSlab
   for (const piece of answer.pieces) {
     if (!inArea(piece, area)) continue;
     let slab = slabs.get(piece.slab);
-    if (!slab) slabs.set(piece.slab, (slab = { surfaces: [], walls: [], lines: [] }));
-    const { surface, walls, lines } = solidOf(piece);
+    if (!slab) slabs.set(piece.slab, (slab = { surfaces: [], sides: [] }));
+    const { surface, sides } = solidOf(piece);
     slab.surfaces.push({ of: surface, at: piece });
-    for (const wall of walls) slab.walls.push(movedTo(piece, wall));
-    for (const line of lines) slab.lines.push(movedTo(piece, line));
+    for (const side of sides) slab.sides.push(movedTo(piece, side));
   }
   const middle = middleOf(area);
-  return [...slabs.values()].map(({ surfaces, walls, lines }) => {
-    const { pairs, alone } = meeting(lines);
-    const outerWalls = meeting(walls).alone.flatMap(outwardsInTheMirroredScene);
+  return [...slabs.values()].map(({ surfaces, sides }) => {
+    const { between, around, open } = meeting(sides);
+    const outerWalls = open.map(wallOf).flatMap(outwardsInTheMirroredScene);
     return {
       triangles: together(
         surfaces.map(({ of, at }) => ({ of, at: toScene(at, middle) })),
         inTheScene(outerWalls, middle),
       ),
-      edge: inTheScene(alone.flat(), middle),
-      grid: inTheScene(pairs.flat(), middle),
+      edge: inTheScene(around.flat(), middle),
+      grid: inTheScene(between.flat(), middle),
     };
   });
 }
 
-const movedTo = (to: Position, face: Face): Face =>
-  face.map(({ x, y, z }) => ({ x: x + to.x, y: y + to.y, z: z + to.z }));
+const movedTo = (to: Position, { lines, outwards }: Side): Side => {
+  const moved = ({ x, y, z }: Position) => ({ x: x + to.x, y: y + to.y, z: z + to.z });
+  return { lines: lines.map(([from, end]): Line => [moved(from), moved(end)]), outwards };
+};
+
+const wallOf = ([bottom, top]: Side['lines']): Face => [...bottom, top[1], top[0]];
 
 function together(
   surfaces: readonly { of: Float32Array; at: readonly [number, number, number] }[],
@@ -77,23 +78,25 @@ function together(
 function solidShape({ box, at }: Turned): SolidShape {
   const { blocks } = foundationShapes[box.shape];
   const surface: Spot[][] = [];
-  const walls: Spot[][] = [];
-  const lines: Spot[][] = [];
-  const sides = blocks.flatMap((block) => sidesOf(block));
+  const sides: Side[] = [];
+  const sidesOfBlocks = blocks.flatMap((block) => sidesOf(block));
   for (const block of blocks) surface.push(block.map(topOf), block.map(bottomOf).reverse());
-  for (const [from, to] of sides) {
-    const across = sides.find(([start, end]) => samePlace(start, to) && samePlace(end, from));
+  for (const [from, to] of sidesOfBlocks) {
+    const across = sidesOfBlocks.find(
+      ([start, end]) => samePlace(start, to) && samePlace(end, from),
+    );
     if (across) {
       if (from.top > across[1].top + Same)
         surface.push([topOf(across[1]), topOf(across[0]), topOf(to), topOf(from)]);
       continue;
     }
-    for (const [start, end] of partsOfASide(from, to, box)) {
-      walls.push([bottomOf(start), bottomOf(end), topOf(end), topOf(start)]);
-      const [top, bottom] = [topOf, bottomOf].map((spot) => [spot(start), spot(end)]);
-      lines.push(top);
-      if (!top.every((spot, index) => sameSpot(spot, bottom[index]))) lines.push(bottom);
-    }
+    const outwards = crossProduct(at(to.a - from.a, to.b - from.b, 0), at(0, 0, 1));
+    const [bottom, top] = [bottomOf, topOf].map((spot): Line => [
+      at(...spot(from)),
+      at(...spot(to)),
+    ]);
+    const thin = [from, to].every((corner) => sameSpot(topOf(corner), bottomOf(corner)));
+    sides.push({ lines: thin ? [top] : [bottom, top], outwards });
   }
   const placed = (faces: Spot[][]) => faces.map((face) => face.map((spot) => at(...spot)));
   const withoutThinEnds = (faces: Spot[][]) =>
@@ -105,8 +108,7 @@ function solidShape({ box, at }: Turned): SolidShape {
       placed(withoutThinEnds(surface)).flatMap(outwardsInTheMirroredScene),
       inTheMiddle,
     ),
-    walls: placed(withoutThinEnds(walls)),
-    lines: placed(lines),
+    sides,
   };
 }
 
@@ -114,7 +116,7 @@ const topOf = ({ a, b, top }: Corner): Spot => [a, b, top];
 
 const bottomOf = ({ a, b, bottom }: Corner): Spot => [a, b, bottom];
 
-const sidesOf = (block: Block): Side[] =>
+const sidesOf = (block: Block): SideOfABlock[] =>
   block.map((corner, index) => [corner, block[(index + 1) % block.length]]);
 
 const samePlace = (one: Corner, other: Corner) =>
@@ -123,15 +125,11 @@ const samePlace = (one: Corner, other: Corner) =>
 const sameSpot = (one: Spot, other: Spot) =>
   one.every((value, index) => Math.abs(value - other[index]) < Same);
 
-function partsOfASide(from: Corner, to: Corner, box: Turned['box']): readonly Side[] {
-  const long = Math.hypot(((to.a - from.a) * box.sizeX) / 2, ((to.b - from.b) * box.sizeY) / 2);
-  return partsThatMeet(from, to, long, () => ({
-    a: (from.a + to.a) / 2,
-    b: (from.b + to.b) / 2,
-    top: (from.top + to.top) / 2,
-    bottom: (from.bottom + to.bottom) / 2,
-  }));
-}
+const crossProduct = (one: Position, other: Position): Position => ({
+  x: one.y * other.z - one.z * other.y,
+  y: one.z * other.x - one.x * other.z,
+  z: one.x * other.y - one.y * other.x,
+});
 
 const outwardsInTheMirroredScene = (face: Face): Position[] =>
   face.slice(2).flatMap((corner, index) => [face[0], corner, face[index + 1]]);
