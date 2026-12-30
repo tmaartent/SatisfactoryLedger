@@ -31,7 +31,17 @@ internal sealed record FoundationsDocument(bool UnknownToTheCatalog, IReadOnlyLi
             ]);
     }
 
-    public IReadOnlyList<int?> SlabOfEachPiece() => Slabs.Of([.. Classes.SelectMany(ofClass => ofClass.ToDomain())]);
+    public IEnumerable<(FoundationClassDocument OfClass, IEnumerable<(FoundationPieceDocument Piece, int? Slab)> Pieces)> WithSlabs()
+    {
+        IReadOnlyList<int?> slabs = Slabs.Of([.. Classes.SelectMany(ofClass => ofClass.ToDomain())]);
+        int before = 0;
+        foreach (FoundationClassDocument ofClass in Classes)
+        {
+            int first = before;
+            yield return (ofClass, ofClass.Pieces.Select((piece, inClass) => (piece, slabs[first + inClass])));
+            before += ofClass.Pieces.Count;
+        }
+    }
 
     public string ToJson() => JsonSerializer.Serialize(this, Json);
 

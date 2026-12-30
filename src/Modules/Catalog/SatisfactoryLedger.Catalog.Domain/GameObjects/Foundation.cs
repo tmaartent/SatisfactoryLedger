@@ -44,6 +44,14 @@ public class Foundation : ICatalogEntry<Foundation>
         _ => FoundationTop.Neither,
     };
 
+    public FoundationSlope Slope => Shape switch
+    {
+        FoundationShape.Ramp or FoundationShape.DoubleRamp or FoundationShape.Stairs or FoundationShape.InvertedRamp => FoundationSlope.DownTowardsX,
+        FoundationShape.UpCornerRamp or FoundationShape.InvertedDownCornerRamp => FoundationSlope.DownToTwoSides,
+        FoundationShape.DownCornerRamp or FoundationShape.InvertedUpCornerRamp => FoundationSlope.DownToOneCorner,
+        _ => FoundationSlope.None,
+    };
+
     public bool IsInGame { get; private set; } = true;
 
     public void UpdateFromGame(Foundation fromGame)
