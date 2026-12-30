@@ -8,9 +8,9 @@ internal sealed class LevelFoundations
 
     private readonly PlacesNearby nearby;
 
-    private readonly int?[] slabs;
+    private readonly int?[] slabOf;
 
-    private readonly List<double> tops = [];
+    private readonly List<Slab> slabs = [];
 
     public LevelFoundations(TopFaces faces)
     {
@@ -23,15 +23,15 @@ internal sealed class LevelFoundations
             nearby.Add(piece, places[piece].Middle);
         }
 
-        slabs = NumberedFromTheLowestUp(Joined());
+        slabOf = NumberedFromTheLowestUp(Joined());
     }
 
-    public IReadOnlyList<double> Tops => tops;
+    public IReadOnlyList<Slab> Slabs => slabs;
 
-    public int? SlabOf(int piece) => slabs[piece];
+    public int? SlabOf(int piece) => slabOf[piece];
 
     public int? SlabAt(IEnumerable<Edge> edges) => MostShared.Of(
-        edges.SelectMany(edge => nearby.Near(edge.Middle).Select(piece => (slabs[piece], places[piece].SharedWith(edge), edge.IsCorner))));
+        edges.SelectMany(edge => nearby.Near(edge.Middle).Select(piece => (slabOf[piece], places[piece].SharedWith(edge), edge.IsCorner))));
 
     private JoinedPieces Joined()
     {
@@ -72,10 +72,10 @@ internal sealed class LevelFoundations
         {
             foreach (int piece in slab)
             {
-                numbers[piece] = tops.Count;
+                numbers[piece] = slabs.Count;
             }
 
-            tops.Add(top);
+            slabs.Add(new Slab(top, [.. slab.Select(piece => faces[piece].AsPartOfASlab())]));
         }
 
         return numbers;

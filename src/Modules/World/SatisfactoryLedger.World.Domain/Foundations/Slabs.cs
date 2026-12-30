@@ -1,6 +1,6 @@
 namespace SatisfactoryLedger.World.Domain.Foundations;
 
-public sealed record Slabs(IReadOnlyList<int?> OfEachPiece, IReadOnlyList<double> Tops)
+public sealed record Slabs(IReadOnlyList<Slab> ByNumber, IReadOnlyList<int?> OfEachPiece)
 {
     public static Slabs Of(IReadOnlyList<FoundationPiece> pieces)
     {
@@ -8,6 +8,6 @@ public sealed record Slabs(IReadOnlyList<int?> OfEachPiece, IReadOnlyList<double
         var level = new LevelFoundations(faces);
         int?[] slabs = [.. Enumerable.Range(0, pieces.Count).Select(level.SlabOf)];
         new RampsInARow(faces).GiveSlabs(level, slabs);
-        return new Slabs(slabs, level.Tops);
+        return new Slabs(level.Slabs, slabs);
     }
 }
