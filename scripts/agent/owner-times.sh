@@ -8,7 +8,7 @@
 #   [folder]   outside the repository: the answers are the owner's world, never commit them either
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-. scripts/agent/heavy-run.sh
+. scripts/agent/owner-world.sh
 
 save=${1:-}
 [ -f "$save" ] || { echo "no save: pass the path of a copy"; exit 1; }
@@ -19,15 +19,5 @@ if [ -n "${2:-}" ]; then
   case "$answers/" in "$(cygpath -am .)"/*) echo "keep the answers outside the repository: $answers"; exit 1 ;; esac
 fi
 
-out=$(mktemp)
-log="$(git rev-parse --absolute-git-dir)/check-logs/owner-times.log"
-mkdir -p "$(dirname "$log")"
-start_heavy_run owner-times 2 >&2
-if ! OWNER_SAVE="$save" OWNER_TIMES_OUT="$out" OWNER_ANSWERS="$answers" dotnet test --project tests/SatisfactoryLedger.Api.IntegrationTests -c Release -v q --nologo \
-  --filter-class '*.OwnerWorldTimes' --explicit only > "$log" 2>&1 || [ ! -s "$out" ]; then
-  echo "FAIL owner-times  (full log: $log)"
-  grep -E -i -m 20 'error|fail|exception' "$log"
-  exit 1
-fi
-cat "$out"
-rm -f "$out"
+export OWNER_ANSWERS="$answers"
+on_owner_world owner-times OwnerWorldTimes OWNER_TIMES_OUT "$save" -c Release
