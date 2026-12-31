@@ -462,6 +462,15 @@ _Avoid_: switch alone (that's a track's)
 **Priority switch**:
 A **power switch** the game turns off by itself, by its priority, when its grid falls short of power.
 
+**Priority group**:
+The number, 1 to 8, that says when the game turns a **priority switch** off: 8 first, 1 last. Without a group it never does.
+
+**Shed**:
+To cut a part off a **grid** by turning a **power switch** off, by hand or by the game.
+
+**Power risk**:
+A **design risk** of a **grid**: it can trip, leaves something without power, can lose a power plant, or is hard to get going again (BR-A33). Not that a grid has tripped: a save doesn't record that.
+
 ## Factories
 
 **Factory**:
@@ -545,7 +554,7 @@ Whether a snapshot's analysis is ready: *pending* until it's computed, *ready*, 
 Something the analysis reports about a snapshot, with where it stands in the game: every machine and why one runs below 100%, a bottleneck, unused supply, or a source of unknown rate and how long its stock lasts (BR-A9, BR-A11 to A13).
 
 **Design Risk**:
-A pattern that will fail, or a **needless part**, whether or not it fails in this snapshot. Six families: of a pipe network, of a **rail network** (a **rail design risk**), of a **train**'s route (a **train risk**), of the **vehicle path layout** (a **vehicle path design risk**), of a **vehicle**'s route (a **vehicle risk**) and of a drone's flight (a **drone risk**). Named by a title and a summary of its source's advice: for a pipe network the Pipeline Manual and its page, for a rail network the game's own signal error or the wiki's page. Not a **Finding**: a finding says how the snapshot runs.
+A pattern that will fail, or a **needless part**, whether or not it fails in this snapshot. Seven families: of a pipe network, of a **rail network** (a **rail design risk**), of a **train**'s route (a **train risk**), of the **vehicle path layout** (a **vehicle path design risk**), of a **vehicle**'s route (a **vehicle risk**), of a drone's flight (a **drone risk**) and of a **grid** (a **power risk**). Named by a title and a summary of its source's advice: for a pipe network the Pipeline Manual and its page, for a rail network the game's own signal error or the wiki's page. Not a **Finding**: a finding says how the snapshot runs.
 
 **Nearest station** (of a design risk):
 For a **rail design risk** or a **vehicle path design risk**, the train or truck station on the same network that lies closest to it in a straight line, and how far: how a player finds the risk without a map ("a dead end 340 m from Coal Mine"). A rail design risk that sits at a train station names that station, at 0 m. A network with no station has none; the risk is then placed by its position alone (BR-A32).
