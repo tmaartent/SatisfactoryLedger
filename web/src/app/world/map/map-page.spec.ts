@@ -1644,8 +1644,6 @@ describe('where the map opens, and who may move it after that', () => {
     await settled();
     const map = fixture.componentInstance['map']!;
     return {
-      fixture,
-      map,
       arrives: async (fn: unknown) => {
         arrive.get(fn)!();
         await settled();
@@ -1703,18 +1701,5 @@ describe('where the map opens, and who may move it after that', () => {
     await arrives(getWorldMap);
 
     expect(shows(linkedLift)).toBe(true);
-  });
-
-  it('is taken down without an error while it still pans', async () => {
-    const errors = vi.fn();
-    window.addEventListener('error', errors);
-    onTestFinished(() => window.removeEventListener('error', errors));
-    const { fixture, map } = await visit({ focus: 'lift-full' });
-    map.panBy([100, 0], { animate: true, duration: 0.25 });
-
-    expect(() => fixture.destroy()).not.toThrow();
-    await new Promise((done) => setTimeout(done, 600));
-
-    expect(errors).not.toHaveBeenCalled();
   });
 });

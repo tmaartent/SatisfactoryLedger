@@ -3,7 +3,6 @@ import {
   afterNextRender,
   Component,
   computed,
-  DestroyRef,
   ElementRef,
   inject,
   input,
@@ -37,7 +36,6 @@ import { seenPart } from '../seen-part';
 import { ignoreClicksOn, layerOnTheMap } from './layer-on-the-map';
 import { mapView, ViewAsked, ViewAskedFor } from './map-view';
 import { MapArt } from './map-art';
-import { removeMapWorkingAroundLeafletZoomTimer } from './leaflet-zoom-timer-workaround';
 import { HiddenNodes } from './hidden-nodes';
 import { pipeRisksOnTheMap } from '../design-risks/pipe-risks-on-the-map';
 import { PipeRisksTab } from '../design-risks/pipe-risks-tab';
@@ -379,9 +377,6 @@ export class MapPage {
 
   constructor() {
     afterNextRender(() => this.createMap());
-    inject(DestroyRef).onDestroy(() => {
-      if (this.map) removeMapWorkingAroundLeafletZoomTimer(this.map);
-    });
   }
 
   private createMap(): void {

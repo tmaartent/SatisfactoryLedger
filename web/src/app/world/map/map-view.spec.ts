@@ -29,6 +29,7 @@ function aMap() {
     _stop: vi.fn(),
     fitBounds: vi.fn<ViewableMap['fitBounds']>(),
     invalidateSize: vi.fn(),
+    remove: vi.fn(),
     getSize: () => ({ x: 800, y: 600 }),
     getBoundsZoom: () => -2,
     getZoom: vi.fn(() => 0),
@@ -444,5 +445,18 @@ describe("the map's view", () => {
 
     expect(map.setZoom).toHaveBeenCalled();
     expect(fitted()).toEqual([route, route]);
+  });
+
+  it('moves the map no more once the page is left, not even for a view that waits for a zoom to end', () => {
+    const { view, map, fire, fitted } = aView();
+    map._animatingZoom = true;
+    view.highlight({ bounds: route, margin: 48, maxZoom: 1 });
+
+    TestBed.resetTestingModule();
+    map._animatingZoom = false;
+    fire('moveend');
+
+    expect(map.remove).toHaveBeenCalledOnce();
+    expect(fitted()).toEqual([]);
   });
 });

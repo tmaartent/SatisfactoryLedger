@@ -3,6 +3,10 @@ import * as L from 'leaflet';
 
 import { ScreenBox } from '../seen-part';
 import { HoldableLeafletMap, holdToExtent, MapExtent } from './hold-to-extent';
+import {
+  RemovableLeafletMap,
+  removeMapWorkingAroundLeafletZoomTimer,
+} from './leaflet-zoom-timer-workaround';
 
 export interface ViewAsked {
   bounds: L.LatLngBounds;
@@ -16,8 +20,7 @@ export interface ViewAskedFor {
   view: ViewAsked | null;
 }
 
-export interface ViewableMap extends HoldableLeafletMap {
-  _animatingZoom: boolean;
+export interface ViewableMap extends HoldableLeafletMap, RemovableLeafletMap {
   _stop(): unknown;
   fitBounds(bounds: L.LatLngBounds, options: L.FitBoundsOptions): unknown;
   invalidateSize(options?: { pan: boolean }): unknown;
@@ -164,7 +167,12 @@ export function mapView(asks: MapViewAsks): MapView {
     else showUncovered(view);
   };
 
-  inject(DestroyRef).onDestroy(() => cancelAnimationFrame(frame));
+  inject(DestroyRef).onDestroy(() => {
+    cancelAnimationFrame(frame);
+    const left = map;
+    map = undefined;
+    if (left) removeMapWorkingAroundLeafletZoomTimer(left);
+  });
 
   const asked = (): Asked => ({
     link: asks.link(),
