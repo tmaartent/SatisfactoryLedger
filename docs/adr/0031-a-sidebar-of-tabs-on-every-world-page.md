@@ -64,8 +64,8 @@ Decided by the owner on the prototype of #565, and in the questions before #570:
 | Factories, Arrangements | only buildings (storage and tanks included) and foundations |
 | Pipe design | only pipes with their pumps, junctions and valves, and the marks of the ticked risks |
 | Resource nodes | only the nodes and the foundations |
-| Unused supply | buildings and foundations as before; belts and pipes faded; rails, vehicle paths and flight lines hidden |
-| Unknown supply | buildings and foundations as before; all lines faded |
+| Unused supply | the listed sources as icons; buildings and foundations as before; belts and pipes faded; rails, vehicle paths and flight lines hidden |
+| Unknown supply | the listed sources as icons; buildings and foundations as before; all lines faded |
 | Any other tab, or the sidebar closed | everything |
 
 - **Fading** (to 15%) never touches buildings or foundations. The map's picture gets darker and greyer on every tab that fades, and on Pipe design. While a tab's own layer is switched off, nothing fades.
@@ -75,3 +75,5 @@ Decided by the owner on the prototype of #565, and in the questions before #570:
 - **Closing the sidebar** keeps the last tab's risk marks and the picked risk on the map, and the resource nodes when that tab was theirs; everything else is at full strength.
 - **The legend lists only what the tab shows,** not what it fades.
 - **Arrangements no longer shows the resource nodes** (#205). The page of an arrangement doesn't change, and neither does the 3D view.
+- **The icon of a source** shows its item. On Unused supply it is larger when more is left, its ring shows which part is left, and less than 0.1% left isn't drawn. On Unknown supply the ring says how long the stock lasts: 30 minutes or more, less, or not known.
+- **Icons of the same item that would overlap** are one icon with their number and total. A click on it zooms in on them; a click on a single one selects the source, as its row does.
