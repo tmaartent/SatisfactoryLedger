@@ -175,6 +175,17 @@ describe('layersByTab: the open tab decides what the map shows', () => {
     ]);
   });
 
+  it('lists a supply only under its own tab, while the sidebar is open', () => {
+    const map = onTab(undefined);
+    const listed = ['info', 'unused', 'unknown'].map((tab) => {
+      map.openTab.set(tab);
+      return map.listsSupply();
+    });
+    map.closed.set(true);
+
+    expect([...listed, map.listsSupply()]).toEqual([null, 'unused', 'unknown', null]);
+  });
+
   it('says in the legend what the square of the logistics stands for on the tab', () => {
     const map = onTab(undefined);
     const said = ['info', 'factories', 'pipe-design', 'nodes'].map((tab) => {
