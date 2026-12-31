@@ -8,6 +8,7 @@ describe('holding a map to the map picture', () => {
       getZoom: () => zoom,
       setZoom: vi.fn(),
       setMinZoom: vi.fn(),
+      panInsideBounds: vi.fn(),
       setMaxBounds: vi.fn(),
     };
   }
@@ -34,6 +35,15 @@ describe('holding a map to the map picture', () => {
 
     expect(held.setZoom).toHaveBeenCalledWith(-2.5, { animate: false });
     expect(held.setZoom).toHaveBeenCalledBefore(held.setMinZoom);
+  });
+
+  it('goes back inside the picture at once, so no pan is left that shifts the next view', () => {
+    const held = map();
+
+    holdToExtent(held, extent, -4);
+
+    expect(held.panInsideBounds).toHaveBeenCalledWith(expect.anything(), { animate: false });
+    expect(held.panInsideBounds).toHaveBeenCalledBefore(held.setMaxBounds);
   });
 
   it('keeps the zoom when it is already closer than the whole picture', () => {

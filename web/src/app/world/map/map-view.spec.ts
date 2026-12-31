@@ -36,6 +36,7 @@ function aMap() {
     getZoom: vi.fn(() => 0),
     setZoom: vi.fn<ViewableMap['setZoom']>(),
     setMinZoom: vi.fn(),
+    panInsideBounds: vi.fn(),
     setMaxBounds: vi.fn<ViewableMap['setMaxBounds']>(),
     on: (type: string, fn: () => void) => listeners.push({ type, once: false, fn }),
     once: (type: string, fn: () => void) => listeners.push({ type, once: true, fn }),
@@ -466,33 +467,52 @@ describe("the map's view", () => {
     expect(fitted()).toEqual([]);
   });
 
-  it('does not take its own zoom for the player moving the map, while Leaflet still pans back to the extent', () => {
-    const width = vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(800);
-    const height = vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(600);
-    onTestFinished(() => {
-      width.mockRestore();
-      height.mockRestore();
-    });
-    const { view, asked, extent } = whatIsAsked();
-    const map = L.map(document.createElement('div'), {
-      crs: L.CRS.Simple,
-      minZoom: -4,
-      maxZoom: 3,
-    });
-    extent.set([
-      [-9000, -1000],
-      [1000, 12_000],
-    ]);
-    asked.highlight.set(notFoundYet(theFactory));
-    view.attach(map);
-    asked.everything.set({ bounds: L.latLngBounds([-6000, 1000], [-1000, 9000]), margin: 24 });
-    settle();
-    const onEverything = map.getZoom();
+  describe('on a map Leaflet has to pan back inside its extent', () => {
+    const middleOfEverything = L.latLng(-3500, 5000);
 
-    asked.highlight.set(theFactory);
-    settle();
+    function aRealMap() {
+      const width = vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(800);
+      const height = vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(600);
+      onTestFinished(() => {
+        width.mockRestore();
+        height.mockRestore();
+      });
+      const { view, asked, extent } = whatIsAsked();
+      const map = L.map(document.createElement('div'), {
+        crs: L.CRS.Simple,
+        minZoom: -4,
+        maxZoom: 3,
+      });
+      extent.set([
+        [-9000, -1000],
+        [1000, 12_000],
+      ]);
+      asked.highlight.set(notFoundYet(theFactory));
+      view.attach(map);
+      asked.everything.set({ bounds: L.latLngBounds([-4500, 4000], [-2500, 6000]), margin: 24 });
+      settle();
+      return { map, asked };
+    }
 
-    expect(onEverything).toBeLessThan(0);
-    expect(map.getZoom()).toBe(1);
+    it('does not take its own zoom for the player moving the map', () => {
+      const { map, asked } = aRealMap();
+      const onEverything = map.getZoom();
+
+      asked.highlight.set(theFactory);
+      settle();
+
+      expect(onEverything).toBeLessThan(0);
+      expect(map.getZoom()).toBe(1);
+    });
+
+    it('opens right on its place, with no pan left over that moves it on', async () => {
+      const { map } = aRealMap();
+      await new Promise((done) => setTimeout(done, 400));
+
+      const offTheMiddle = map
+        .latLngToContainerPoint(middleOfEverything)
+        .distanceTo(map.getSize().divideBy(2));
+      expect(offTheMiddle).toBeLessThan(2);
+    });
   });
 });

@@ -209,6 +209,9 @@ test('an answer that comes late moves the map to what was asked for, but not off
   const theFactory = machines.map(inMetres);
   const elsewhere = world.machines.find(({ id }) => !ofTheFactory.includes(id))!;
 
+  await page.route('**/api/v1/catalog/map-art', (route) =>
+    route.fulfill({ json: wholeMapPicture }),
+  );
   const letTheFactoriesIn = await holdBack(page, /\/factories$/);
   await page.goto(`${mapOf(snapshot)}?factory=${factory}`);
   await expectFittedTo(page, everythingIn(world));
