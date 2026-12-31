@@ -123,6 +123,13 @@
         <div><span class="dot square" style="background: #b0bec5; scale: 0.5"></span>Wall outlet, zoomed in</div>
         <div><span class="dot" style="background: #ffca2840; outline: 2px solid #ffca28"></span>Generator (red: stands still), zoomed in</div>
         <div><span class="dot" style="background: #69f0ae40; outline: 2px solid #69f0ae"></span>Power storage, zoomed in</div>
+      } @else if (supplyTab() === 'unused') {
+        <div><span class="dot" [style.background]="supplyColours.left"></span>Still to get (the larger the icon, the more)</div>
+        <div><span class="dot" [style.background]="supplyColours.taken"></span>Already taken</div>
+      } @else if (supplyTab() === 'unknown') {
+        <div><span class="dot" [style.background]="supplyColours.confirmed"></span>Its stock lasts 30 minutes or more</div>
+        <div><span class="dot" [style.background]="supplyColours.assumed"></span>Its stock isn't known</div>
+        <div><span class="dot" [style.background]="supplyColours.short"></span>Its stock lasts less than 30 minutes</div>
       } @else if (id()) {
         @if (only() === null || only() === 'buildings') {
           @for (entry of legend; track entry.status) {

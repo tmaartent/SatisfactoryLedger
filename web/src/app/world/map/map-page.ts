@@ -91,6 +91,7 @@ import { FindingsSummary } from '../findings-summary';
 import { ShownStatus } from '../shown-status';
 import { WhatItHolds } from '../what-it-holds';
 import { loaded } from '../../shared/loaded';
+import { SuppliedPlace, supplyColours, supplyOnTheMap } from './supply-on-the-map';
 import { PowerPrototype } from '../power/power-prototype';
 import { variantOf } from '../power/power-prototype-data';
 
@@ -148,24 +149,28 @@ export class MapPage {
       case 'trains': case 'rail-design': return this.rails.shown() ? 'rails' : null;
       case 'vehicles': case 'path-design': return this.vehicles.shown() ? 'vehicles' : null;
       case 'drones': return this.drones.shown() ? 'drones' : null;
+      case 'unknown': return 'supply';
       default: return null;
     }
   });
   /** The tabs that hide the rest instead: Factories, Arrangements, Pipe design and Resource nodes. */
-  protected readonly only = computed((): 'buildings' | 'pipes' | 'nothing' | null => {
+  protected readonly only = computed((): 'buildings' | 'pipes' | 'nothing' | 'supply' | null => {
     if (!this.id() || this.sidebar.collapsed()) return null;
     switch (this.openTab()) {
       case 'factories': case 'arrangements': return 'buildings';
       case 'pipe-design': return 'pipes';
       case 'nodes': return 'nothing';
+      case 'unused': case 'unknown': return 'supply';
       default: return null;
     }
   });
   private readonly markOnly = effect(() => {
     const container = this.powerMap()?.getContainer();
     const only = this.only();
+    const unknown = this.openTab() === 'unknown';
     if (!container) return;
-    if (only) container.dataset['only'] = only;
+    // Unknown supply fades the lines instead, since most of its places are stations.
+    if (only && !unknown) container.dataset['only'] = only;
     else delete container.dataset['only'];
   });
   private readonly markInFront = effect(() => {
@@ -430,6 +435,7 @@ export class MapPage {
     this.foundationsLayer.attach(map);
     this.pipeRisks.attach(map);
     this.focusLayer.addTo(map);
+    this.supplyLayer.attach(map);
     this.vehicles.attach(map);
     this.rails.attach(map);
     this.drones.attach(map);
@@ -516,6 +522,35 @@ export class MapPage {
     ),
   );
   protected readonly unknownSupply = computed(() => loaded(this.analysis)?.unknownSupply ?? []);
+  // PROTOTYPE (#565)
+  protected readonly supplyTab = computed(() => (this.only() === 'supply' ? this.openTab() : null));
+  protected readonly supplyColours = supplyColours;
+  private readonly suppliedPlaces = computed((): SuppliedPlace[] => {
+    const named = (className: string) => `<b>${this.names.building(className)}</b>`;
+    if (this.supplyTab() === 'unused')
+      return this.unusedSupply().flatMap((s) => {
+        const rate = s.offered - s.delivered;
+        // Less than 0.1% is noise, as in BR-A12.
+        if (!s.position || rate < 0.001 * s.offered) return [];
+        return [{ id: s.id, item: s.item, icon: this.names.icon(s.item), rate, left: rate / s.offered, colour: supplyColours.left, position: s.position,
+          says: `${named(s.className)}<br>${this.names.item(s.item)} · ${perMinute(rate)} left<br>gives ${perMinute(s.delivered)} of ${perMinute(s.offered)}` }];
+      });
+    if (this.supplyTab() === 'unknown')
+      return this.unknownSupply().flatMap((s) => {
+        const [most, ...others] = this.deliveries(s.delivered).sort((a, b) => b.rate - a.rate);
+        if (!s.position || !most) return [];
+        const colour = s.confirmed ? supplyColours.confirmed : s.stockMinutes === null ? supplyColours.assumed : supplyColours.short;
+        const stock = s.stockMinutes === null ? 'Its stock isn\'t known' : `Stock lasts ${Math.round(s.stockMinutes)} min`;
+        return [{ id: s.id, item: most.item, icon: this.names.icon(most.item), rate: most.rate, left: null, colour, position: s.position,
+          says: `${named(s.className)}<br>${[most, ...others].map((d) => `${this.names.item(d.item)} · ${perMinute(d.rate)}`).join('<br>')}<br>${stock}` }];
+      });
+    return [];
+  });
+  private readonly supplyLayer = supplyOnTheMap({
+    places: this.suppliedPlaces,
+    rateText: perMinute,
+    choose: (focus) => void this.router.navigate([], { queryParams: { focus }, queryParamsHandling: 'merge' }),
+  });
   protected readonly perMinute = perMinute;
 
   protected deliveries(delivered: Record<string, number>): { item: string; rate: number }[] {

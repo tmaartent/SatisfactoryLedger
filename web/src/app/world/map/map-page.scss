@@ -258,6 +258,7 @@
     display: none;
   }
   [data-only='pipes'] .leaflet-image-layer,
+  [data-only='supply'] .leaflet-image-layer,
   [data-front] .leaflet-image-layer {
     filter: saturate(0.35) brightness(0.65);
   }

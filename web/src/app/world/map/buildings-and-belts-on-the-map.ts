@@ -51,6 +51,7 @@ const TrainPlatforms = new Set([
   'Build_TrainDockingStationLiquid_C',
 ]);
 
+type ConveyorLine = L.Polyline & { look: ConveyorLook };
 const ofPipes = (className: string) => /^Build_(Pipeline|Valve)/.test(className);
 
 export type Highlight =
@@ -64,7 +65,7 @@ export interface BuildingsAndBeltsView {
   readonly highlight: () => Highlight | null;
   readonly platformsAreOnTheRailLayer: () => boolean;
   /** PROTOTYPE (#565): the only pieces the open tab shows; null shows everything. */
-  readonly only: () => 'buildings' | 'pipes' | 'nothing' | null;
+  readonly only: () => 'buildings' | 'pipes' | 'nothing' | 'supply' | null;
   readonly explainable: (machine: Pick<HeldBackMachine, 'limit'>) => boolean;
   readonly explain: (machine: HeldBackMachine) => void;
   readonly highlightFactory: (factoryId: string) => void;
@@ -196,6 +197,8 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
     shapes.set(machine.id, shape);
   };
 
+  let faded = false;
+  const strength = (look: ConveyorLook) => (faded ? 0.15 : ConveyorLines[look].opacity);
   const drawConveyor = (conveyor: MapConveyor) => {
     const it = view.says().conveyor(conveyor);
     const { bottleneck } = it;
@@ -203,7 +206,9 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
     const line = L.polyline(sampleCurve(conveyor.curve), {
       color: conveyorColours[look],
       ...ConveyorLines[look],
-    });
+      opacity: strength(look),
+    }) as ConveyorLine;
+    line.look = look;
     line.bindTooltip(
       (bottleneck
         ? `<b>${bottleneck.title}</b> · ${icon(conveyor.className)}${names.building(conveyor.className)}<br>` +
@@ -321,9 +326,15 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
           buildings: [groups.logisticsAndConsumers, groups.providers, groups.machines, groups.rings],
           pipes: [groups.pipes, groups.alongPipes],
           nothing: [],
+          supply: [groups.belts, groups.pipes, groups.logisticsAndConsumers, groups.providers, groups.machines],
         };
         // Taken off and put back in order, since a canvas draws what was added last on top.
         for (const group of Object.values(groups)) group.remove();
+        if (faded !== (only === 'supply')) {
+          faded = only === 'supply';
+          for (const group of [groups.belts, groups.pipes])
+            group.eachLayer((line) => (line as ConveyorLine).setStyle({ opacity: strength((line as ConveyorLine).look) }));
+        }
         for (const group of only ? shown[only] : Object.values(groups)) group.addTo(map);
       },
       redrawing([groups.belts, groups.pipes], ({ conveyors }) => conveyors.forEach(drawConveyor)),
