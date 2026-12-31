@@ -64,7 +64,7 @@ A drone's latest trip (BR-A16) is one sample: a drone that waited docked for hou
 
 ### What a generator really burns
 
-Generators are assumed to run at full power (ADR-0021). In the game they throttle down to what their power grid demands. The save has the power circuits; their demand would give each generator its real load, and so its real fuel burn and waste.
+Generators are assumed to run at full power (ADR-0021). For coal, fuel and nuclear that is how the game works. Only **biomass burners** throttle down to what their grid asks for, so only their fuel burn is overstated. The save has what each power user asks for, so a grid's demand could give its burners their real load. *(Corrected 2026-12-31, #568: this said that all generators throttle.)*
 
 ### A valve's flow limit as a capacity
 *Raised 2026-12-08, ruled out of the design risks in [Pipe design risks: the second slice](https://github.com/tmaartent/SatisfactoryLedger/issues/217).*

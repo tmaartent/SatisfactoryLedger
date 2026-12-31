@@ -34,3 +34,5 @@ Only what the save uses is copied. A **version 1** snapshot is still read: it tr
 - Comparing snapshots ("which flaws are new?") happens in memory, between two loaded documents.
 - The document format is a contract with ourselves. A change needs a new `version`, and the reader has to keep understanding older versions or convert them.
 - SQL can't easily answer questions about single buildables across snapshots. If that's ever needed, a projection table can be added next to the document.
+
+**Amended 2026-12-29 and 2026-12-31:** two parts of a snapshot are stored beside its document, each in a column of its own: the foundations ([ADR-0039](0039-foundations-beside-the-snapshot-slabs-and-floors-on-request.md)) and the power part ([ADR-0040](0040-power-as-a-sixth-stored-result-that-follows-the-factories.md)).

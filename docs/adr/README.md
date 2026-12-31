@@ -42,8 +42,9 @@ An ADR records **one** significant decision: its context, the decision, and its 
 | [0034](0034-head-lift-estimated-to-show.md) | Head lift estimated, to show only | Proposed |
 | [0035](0035-an-eval-set-for-the-assistant.md) | An eval set for the Assistant, judged by code and by Claude Code | Accepted |
 | [0036](0036-no-comments-in-the-code.md) | No comments in the code, enforced by the build | Accepted |
-| [0037](0037-pipe-and-rail-results-worked-out-in-the-analysis-service-and-stored.md) | Pipe and rail results worked out in the analysis service, and stored | Accepted, amended 2026-12-21 and 2026-12-24 |
+| [0037](0037-pipe-and-rail-results-worked-out-in-the-analysis-service-and-stored.md) | Pipe and rail results worked out in the analysis service, and stored | Accepted, amended 2026-12-21, 2026-12-24 and by 0040 |
 | [0038](0038-truck-fuel-from-the-stations-records.md) | A truck station burns its vehicles' fuel at the rate it saved | Accepted |
 | [0039](0039-foundations-beside-the-snapshot-slabs-and-floors-on-request.md) | Foundations beside the snapshot document, slabs and floors worked out on request | Accepted |
+| [0040](0040-power-as-a-sixth-stored-result-that-follows-the-factories.md) | Power as a sixth stored result, which follows the factories | Accepted |
 
 *Proposed* ADRs are yours to decide. Read them, challenge them, then accept or change them before you start the step that needs them.
