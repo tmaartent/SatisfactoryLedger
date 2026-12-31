@@ -51,6 +51,8 @@ const TrainPlatforms = new Set([
   'Build_TrainDockingStationLiquid_C',
 ]);
 
+const ofPipes = (className: string) => /^Build_(Pipeline|Valve)/.test(className);
+
 export type Highlight =
   | { readonly of: 'factory'; readonly factoryId: string; readonly pieces: ReadonlySet<string> }
   | { readonly of: 'status'; readonly pieces: ReadonlySet<string> };
@@ -61,6 +63,8 @@ export interface BuildingsAndBeltsView {
   readonly says: () => BuildableText;
   readonly highlight: () => Highlight | null;
   readonly platformsAreOnTheRailLayer: () => boolean;
+  /** PROTOTYPE (#565): the only pieces the open tab shows; null shows everything. */
+  readonly only: () => 'buildings' | 'pipes' | 'nothing' | null;
   readonly explainable: (machine: Pick<HeldBackMachine, 'limit'>) => boolean;
   readonly explain: (machine: HeldBackMachine) => void;
   readonly highlightFactory: (factoryId: string) => void;
@@ -78,8 +82,11 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
   const names = inject(CatalogNames);
   const router = inject(Router);
   const groups = {
+    belts: L.layerGroup(),
+    pipes: L.layerGroup(),
+    alongBelts: L.layerGroup(),
+    alongPipes: L.layerGroup(),
     logisticsAndConsumers: L.layerGroup(),
-    conveyors: L.layerGroup(),
     providers: L.layerGroup(),
     machines: L.layerGroup(),
     rings: L.layerGroup(),
@@ -208,7 +215,7 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
     );
     const trouble = troublePopup(conveyor, it);
     if (trouble) line.bindPopup(trouble).on('popupopen', () => line.closeTooltip());
-    line.addTo(groups.conveyors);
+    line.addTo(ofPipes(conveyor.className) ? groups.pipes : groups.belts);
     shapes.set(conveyor.id, line);
   };
 
@@ -270,7 +277,9 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
             fillOpacity: 0.5,
           },
       Dots.logisticsOrConsumer,
-    ).addTo(groups.logisticsAndConsumers);
+    ).addTo(
+      ofPipes(building.className) ? groups.alongPipes : building.className.startsWith('Build_ConveyorAttachment') ? groups.alongBelts : groups.logisticsAndConsumers,
+    );
     if (saysItself(building.className))
       shape.bindTooltip(
         `${nameOf(building.className)}<br>` +
@@ -290,11 +299,11 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
   const saysItself = (className: string) =>
     !(view.platformsAreOnTheRailLayer() && TrainPlatforms.has(className));
 
-  const redrawing = (group: L.LayerGroup, draw: (world: WorldMapResponse) => void) => () => {
+  const redrawing = (drawn: L.LayerGroup[], draw: (world: WorldMapResponse) => void) => () => {
     const open = [...shapes].find(([, shape]) => shape.getTooltip()?.isOpen());
     const at = open?.[1].getTooltip()?.getLatLng();
     const world = view.world();
-    group.clearLayers();
+    for (const group of drawn) group.clearLayers();
     if (world) draw(world);
     const redrawn = open && shapes.get(open[0]);
     if (at && redrawn && redrawn !== open[1] && !redrawn.getTooltip()?.isOpen())
@@ -303,14 +312,24 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
 
   const layer = layerOnTheMap({
     add: (map) => {
-      for (const group of Object.values(groups)) group.addTo(map);
       map.on('click', () => tapped.set(null));
     },
     draws: [
-      redrawing(groups.conveyors, ({ conveyors }) => conveyors.forEach(drawConveyor)),
-      redrawing(groups.machines, ({ machines }) => machines.forEach(drawMachine)),
-      redrawing(groups.providers, ({ providers }) => providers.forEach(drawProvider)),
-      redrawing(groups.logisticsAndConsumers, ({ logistics, consumers }) => {
+      (map) => {
+        const only = view.only();
+        const shown: Record<NonNullable<typeof only>, L.LayerGroup[]> = {
+          buildings: [groups.logisticsAndConsumers, groups.providers, groups.machines, groups.rings],
+          pipes: [groups.pipes, groups.alongPipes],
+          nothing: [],
+        };
+        // Taken off and put back in order, since a canvas draws what was added last on top.
+        for (const group of Object.values(groups)) group.remove();
+        for (const group of only ? shown[only] : Object.values(groups)) group.addTo(map);
+      },
+      redrawing([groups.belts, groups.pipes], ({ conveyors }) => conveyors.forEach(drawConveyor)),
+      redrawing([groups.machines], ({ machines }) => machines.forEach(drawMachine)),
+      redrawing([groups.providers], ({ providers }) => providers.forEach(drawProvider)),
+      redrawing([groups.logisticsAndConsumers, groups.alongBelts, groups.alongPipes], ({ logistics, consumers }) => {
         for (const building of logistics) drawLogisticsOrConsumer(building, 'logistics');
         for (const building of consumers) drawLogisticsOrConsumer(building, 'consumer');
       }),

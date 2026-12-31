@@ -244,6 +244,20 @@
   .leaflet-power-pane {
     transition: opacity 0.2s;
   }
+  [data-only] {
+    .leaflet-rails-pane,
+    .leaflet-rails-standing-pane,
+    .leaflet-marker-pane > .signal,
+    .leaflet-flight-lines-pane,
+    .leaflet-vehicle-paths-pane,
+    .leaflet-power-pane {
+      display: none;
+    }
+  }
+  [data-only='pipes'] .leaflet-foundations-pane {
+    display: none;
+  }
+  [data-only='pipes'] .leaflet-image-layer,
   [data-front] .leaflet-image-layer {
     filter: saturate(0.35) brightness(0.65);
   }

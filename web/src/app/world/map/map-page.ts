@@ -151,6 +151,23 @@ export class MapPage {
       default: return null;
     }
   });
+  /** The tabs that hide the rest instead: Factories, Pipe design and Resource nodes. */
+  protected readonly only = computed((): 'buildings' | 'pipes' | 'nothing' | null => {
+    if (!this.id() || this.sidebar.collapsed()) return null;
+    switch (this.openTab()) {
+      case 'factories': return 'buildings';
+      case 'pipe-design': return 'pipes';
+      case 'nodes': return 'nothing';
+      default: return null;
+    }
+  });
+  private readonly markOnly = effect(() => {
+    const container = this.powerMap()?.getContainer();
+    const only = this.only();
+    if (!container) return;
+    if (only) container.dataset['only'] = only;
+    else delete container.dataset['only'];
+  });
   private readonly markInFront = effect(() => {
     const container = this.powerMap()?.getContainer();
     const front = this.inFront();
@@ -295,6 +312,7 @@ export class MapPage {
     says: this.says,
     highlight: this.highlight,
     platformsAreOnTheRailLayer: () => this.rails.showsPlatforms(),
+    only: () => this.only(),
     explainable: (machine) => this.explainer.explainable(machine),
     explain: (machine) => this.explainer.explain(machine, this.id()!),
     highlightFactory: (factoryId) => {
