@@ -151,11 +151,11 @@ export class MapPage {
       default: return null;
     }
   });
-  /** The tabs that hide the rest instead: Factories, Pipe design and Resource nodes. */
+  /** The tabs that hide the rest instead: Factories, Arrangements, Pipe design and Resource nodes. */
   protected readonly only = computed((): 'buildings' | 'pipes' | 'nothing' | null => {
     if (!this.id() || this.sidebar.collapsed()) return null;
     switch (this.openTab()) {
-      case 'factories': return 'buildings';
+      case 'factories': case 'arrangements': return 'buildings';
       case 'pipe-design': return 'pipes';
       case 'nodes': return 'nothing';
       default: return null;
@@ -346,7 +346,7 @@ export class MapPage {
   private readonly sidebar = inject(SidebarTabs);
   private readonly openTab = computed(() => this.sidebar.current()?.key);
   private readonly showsNodes = computed(
-    () => !this.id() || this.openTab() === 'nodes' || this.openTab() === 'arrangements',
+    () => !this.id() || this.openTab() === 'nodes',
   );
   private readonly nodesShown = computed(() =>
     this.showsNodes() ? shownNodes(loaded(this.nodes) ?? [], this.hiddenNodes.hidden()) : [],
