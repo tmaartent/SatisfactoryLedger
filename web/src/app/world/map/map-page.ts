@@ -54,6 +54,7 @@ import { VehiclesTab } from '../vehicles/vehicles-tab';
 import { RailDesignTab } from '../rails/rail-design-tab';
 import { TrainRisksTab } from '../rails/train-risks-tab';
 import { nodeKey, nodeKinds, Purities, shownNodes } from './node-filter';
+import { supplyOnTheMap } from './supply-on-the-map';
 import { CatalogNames } from '../../shared/catalog-names';
 import { perMinute, positionInMetres } from '../../shared/display';
 import { problemMessage, whenAnalysed } from '../../shared/problem';
@@ -319,6 +320,15 @@ export class MapPage {
     openFactory: (factoryId) =>
       void this.router.navigate(['/snapshots', this.id(), 'factories', factoryId]),
   });
+  protected readonly supply = supplyOnTheMap({
+    analysis: () => loaded(this.analysis),
+    listed: () => this.layers.listsSupply(),
+    chosen: this.focus,
+    choose: (focus) =>
+      void this.router.navigate([], { queryParams: { focus }, queryParamsHandling: 'merge' }),
+    names: this.names,
+    mapView: this.view,
+  });
   protected readonly factoryOptions = computed(() => {
     const factories = loaded(this.factories) ?? [];
     return factories
@@ -379,7 +389,12 @@ export class MapPage {
     const point = this.linkedPoint();
     return {
       what: [this.id(), piece, this.linkClickedAgain()?.id].join(' '),
-      view: point && { bounds: L.latLngBounds([point, point]), margin: 0, maxZoom: 1 },
+      view: point && {
+        bounds: L.latLngBounds([point, point]),
+        margin: 0,
+        maxZoom: 1,
+        keepsACloserZoom: true,
+      },
     };
   });
   private readonly extent = computed(() =>
@@ -423,6 +438,7 @@ export class MapPage {
     this.vehicles.attach(map);
     this.rails.attach(map);
     this.drones.attach(map);
+    this.supply.attach(map);
     this.view.attach(map);
     this.areaDrag.attach(map);
     this.selection.attach(map);
@@ -492,19 +508,7 @@ export class MapPage {
     return grid;
   }
 
-  protected readonly unusedSupply = computed(() =>
-    [...(loaded(this.analysis)?.unusedSupply ?? [])].sort(
-      (a, b) => b.offered - b.delivered - (a.offered - a.delivered),
-    ),
-  );
-  protected readonly unknownSupply = computed(() => loaded(this.analysis)?.unknownSupply ?? []);
   protected readonly perMinute = perMinute;
-
-  protected deliveries(delivered: Record<string, number>): { item: string; rate: number }[] {
-    return Object.entries(delivered)
-      .map(([item, rate]) => ({ item, rate }))
-      .sort((a, b) => b.rate - a.rate);
-  }
 
   protected recipeName(recipe: string): string {
     return this.names.recipe(recipe);

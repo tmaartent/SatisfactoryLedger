@@ -128,6 +128,9 @@
         @let buildings = layers.inTheLegend('buildings');
         @let belts = layers.inTheLegend('belts');
         @let pipes = layers.inTheLegend('pipes');
+        @for (part of supply.legend(); track part.label) {
+          <div><span class="ring" [style.border-color]="part.colour"></span>{{ part.label }}</div>
+        }
         @if (buildings) {
           @for (entry of legend; track entry.status) {
             <div><span class="dot" [style.background]="entry.colour"></span>{{ entry.label }}</div>
@@ -513,17 +516,17 @@
         first.
       </p>
       <ul>
-        @for (supply of unusedSupply(); track supply.id) {
+        @for (source of supply.unused(); track source.id) {
           <li>
-            <a [routerLink]="[]" [queryParams]="{ focus: supply.id }" queryParamsHandling="merge">
-              <app-game-icon [of]="supply.className" [size]="24" />{{
-                buildingName(supply.className)
+            <a [routerLink]="[]" [queryParams]="{ focus: source.id }" queryParamsHandling="merge">
+              <app-game-icon [of]="source.className" [size]="24" />{{
+                buildingName(source.className)
               }}
             </a>
             <div>
-              <app-game-icon [of]="supply.item" [size]="20" />{{ itemName(supply.item) }}
+              <app-game-icon [of]="source.item" [size]="20" />{{ itemName(source.item) }}
               <span class="muted"
-                >· gives {{ perMinute(supply.delivered) }} of {{ perMinute(supply.offered) }}</span
+                >· gives {{ perMinute(source.delivered) }} of {{ perMinute(source.offered) }}</span
               >
             </div>
           </li>
@@ -541,24 +544,24 @@
         is asked of them, up to their belts.
       </p>
       <ul>
-        @for (supply of unknownSupply(); track supply.id) {
+        @for (source of supply.unknown(); track source.id) {
           <li>
-            <a [routerLink]="[]" [queryParams]="{ focus: supply.id }" queryParamsHandling="merge">
-              <app-game-icon [of]="supply.className" [size]="24" />{{
-                buildingName(supply.className)
+            <a [routerLink]="[]" [queryParams]="{ focus: source.id }" queryParamsHandling="merge">
+              <app-game-icon [of]="source.className" [size]="24" />{{
+                buildingName(source.className)
               }}
             </a>
-            @if (supply.confirmed) {
+            @if (source.confirmed) {
               <span class="muted"> · its stock confirms it can</span>
             }
-            @for (delivery of deliveries(supply.delivered); track delivery.item) {
+            @for (delivery of source.deliveries; track delivery.item) {
               <div>
                 <app-game-icon [of]="delivery.item" [size]="20" />{{ itemName(delivery.item) }}
                 <span class="muted">· {{ perMinute(delivery.rate) }}</span>
               </div>
             }
-            @if (supply.stockMinutes !== null) {
-              <div class="muted">Stock lasts {{ supply.stockMinutes | number: '1.0-0' }} min</div>
+            @if (source.stockMinutes !== null) {
+              <div class="muted">Stock lasts {{ source.stockMinutes | number: '1.0-0' }} min</div>
             }
           </li>
         } @empty {

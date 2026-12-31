@@ -13,6 +13,7 @@ export interface ViewAsked {
   margin: number;
   topMargin?: number;
   maxZoom?: number;
+  keepsACloserZoom?: true;
 }
 
 export interface ViewRequest {
@@ -114,10 +115,12 @@ export function mapView(asks: MapViewAsks): MapView {
       return;
     }
     fitsThisFrame += 1;
+    const { maxZoom, keepsACloserZoom } = view;
     shown.fitBounds(view.bounds, {
       paddingTopLeft: [view.margin + covered.left, (view.topMargin ?? view.margin) + covered.top],
       paddingBottomRight: [view.margin + covered.right, view.margin + covered.bottom],
-      maxZoom: view.maxZoom,
+      maxZoom:
+        keepsACloserZoom && maxZoom !== undefined ? Math.max(maxZoom, shown.getZoom()) : maxZoom,
     });
     correctTheZoomLeafletStartsLateForAnEarlierFit();
   };

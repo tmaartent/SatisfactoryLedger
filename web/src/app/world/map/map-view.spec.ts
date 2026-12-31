@@ -218,6 +218,21 @@ describe("the map's view", () => {
     expect(fitted()).toEqual([factory]);
   });
 
+  it('stays as close as the player is on a linked building, and comes closer from further away', () => {
+    const { asked, map } = aView();
+    const zoomFor = (what: string, zoom: number) => {
+      map.getZoom.mockReturnValue(zoom);
+      asked.link.set({
+        what,
+        view: { bounds: building, margin: 0, maxZoom: 1, keepsACloserZoom: true },
+      });
+      settle();
+      return map.fitBounds.mock.lastCall?.[1].maxZoom;
+    };
+
+    expect([zoomFor('one', 3), zoomFor('other', -2)]).toEqual([3, 1]);
+  });
+
   it('stays on a train chosen before the world was there', () => {
     const { view, asked, fitted } = aView();
     view.highlight({ bounds: route, margin: 48, maxZoom: 1 });

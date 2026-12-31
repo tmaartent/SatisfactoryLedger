@@ -5,6 +5,7 @@ import { DronesTabKey } from '../drones/drones-on-the-map';
 import { RailDesignTabKey, TrainsTabKey } from '../rails/rail-risk-choice';
 import { PathDesignTabKey } from '../vehicles/path-design-choice';
 import { VehiclesTabKey } from '../vehicles/vehicle-choice';
+import { SupplyKind } from './supply-on-the-map';
 
 export type SwitchedLayer = 'rails' | 'vehiclePaths' | 'flightLines';
 
@@ -18,6 +19,7 @@ interface TabOnTheMap {
   readonly hides?: readonly Layer[];
   readonly dimsThePicture?: true;
   readonly keepsTheLogisticsOfAFactory?: true;
+  readonly listsSupply?: SupplyKind;
 }
 
 export interface LayersByTabView {
@@ -31,6 +33,7 @@ export interface LayersByTabView {
 export interface LayersByTab {
   readonly dimsThePicture: Signal<boolean>;
   readonly showsNodes: Signal<boolean>;
+  readonly listsSupply: Signal<SupplyKind | null>;
   readonly keepsTheLogisticsOfTheFactory: Signal<boolean>;
   readonly logisticsInTheLegend: Signal<string | null>;
   strength(layer: Layer): Strength;
@@ -80,11 +83,16 @@ const tabs = new Map<string | undefined, TabOnTheMap>([
       fades: ['belts', 'pipes'],
       hides: ['rails', 'vehiclePaths', 'flightLines'],
       dimsThePicture: true,
+      listsSupply: 'unused',
     },
   ],
   [
     'unknown',
-    { fades: ['belts', 'pipes', 'rails', 'vehiclePaths', 'flightLines'], dimsThePicture: true },
+    {
+      fades: ['belts', 'pipes', 'rails', 'vehiclePaths', 'flightLines'],
+      dimsThePicture: true,
+      listsSupply: 'unknown',
+    },
   ],
 ]);
 
@@ -112,6 +120,7 @@ export function layersByTab(view: LayersByTabView): LayersByTab {
   return {
     dimsThePicture: computed(() => !!tab().dimsThePicture),
     showsNodes: computed(() => !hasSnapshot() || openTab() === NodesTabKey),
+    listsSupply: computed(() => tab().listsSupply ?? null),
     keepsTheLogisticsOfTheFactory,
     strength: (layer) => (isSwitchedOff(layer) ? 'hidden' : strengthOnTheTab(layer)),
     offersSwitch: (layer) => strengthOnTheTab(layer) !== 'hidden',
