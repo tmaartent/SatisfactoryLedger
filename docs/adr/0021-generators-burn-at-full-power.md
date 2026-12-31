@@ -31,3 +31,10 @@ How much a generator burns depends on its power output. In the game, generators 
 - A generator takes only what it burns. Surplus fuel now backs up upstream, as it does in the game, so upstream findings change. The analysis version is 4, and stored analyses are computed again.
 - Snapshot version 7 keeps each generator's fuel and clock speed, and the Catalog's generators. Older snapshots treat generators as before.
 - **Partly-loaded power grids** look better supplied than they are: a generator at 40% load burns 40% of its fuel in the game, and the analysis assumes 100%. Reading the grid's demand (the save's power circuits) is on the enhancements pile.
+
+## Amendment (2026-12-31, #568): the reasoning corrected, the decision stands
+The research for the power grids (#562, #563) found two statements above to be wrong:
+- **Only biomass burners throttle** to what their grid asks for. Coal, fuel and nuclear generators always burn at full power (`mIsFullBlast` in the Docs file), and two saves of the big world 281 played seconds apart show the nuclear plants doing so. For those, full power is how the game works, not an assumption, and *partly-loaded power grids* above holds for biomass burners only.
+- **A grid's demand can be read from the save:** it holds what each power user asks for, and the wires that join them. ADR-0040 uses both.
+
+Generators still count at full power in the flow analysis, biomass burners included.

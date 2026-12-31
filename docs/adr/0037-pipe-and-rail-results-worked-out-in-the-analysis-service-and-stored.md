@@ -49,3 +49,6 @@ The drones follow the rails and the vehicles:
 - **The endpoint reads only the stored row:** `GET …/snapshots/{id}/drones` answers 202 while pending and a problem when failed. It holds the drones with both ends of their flight, the ports, and where a drone was queueing and for how long. Since #479 it also holds the drone risks (BR-A31), one list that the drones and ports point into. Since #481 a risk can carry numbers, and a kind says per port why it wasn't checked.
 - **A snapshot from before version 22** has no drones part: its result says the drones weren't read, and the page asks to import the save again.
 - **What a drone port burns stays in the flow network** (BR-A16), worked out on request by the same `DroneLayout` the job uses, so the flow analysis doesn't wait for the drones either.
+
+## Amendment (2026-12-31, #568): a sixth kind, power
+[ADR-0040](0040-power-as-a-sixth-stored-result-that-follows-the-factories.md) adds the kind `power`. It is the first that also depends on the factories: it is outdated when they change too, is then worked out again when it's asked for, and answers with its previous figures until that is done. The pipe and drone documents say whether a pump or port has power by its grid, not only by its wire.
