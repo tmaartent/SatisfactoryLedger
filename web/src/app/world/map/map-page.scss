@@ -235,28 +235,29 @@
 }
 
 :host ::ng-deep {
-  /* PROTOTYPE (#565): what isn't power stands back while the Power tab is open. */
+  /* PROTOTYPE (#565): the open tab's lines stay, the others and the picture stand back. Never buildings or foundations. */
   .leaflet-rails-pane,
   .leaflet-rails-standing-pane,
+  .leaflet-marker-pane > .signal,
   .leaflet-flight-lines-pane,
   .leaflet-vehicle-paths-pane,
-  .leaflet-vehicles-pane,
-  .leaflet-marker-pane {
+  .leaflet-power-pane {
     transition: opacity 0.2s;
   }
-  .power-in-front {
+  [data-front] .leaflet-image-layer {
+    filter: saturate(0.35) brightness(0.65);
+  }
+  [data-front]:not([data-front='rails']) {
     .leaflet-rails-pane,
     .leaflet-rails-standing-pane,
-    .leaflet-flight-lines-pane,
-    .leaflet-vehicle-paths-pane,
-    .leaflet-vehicles-pane,
-    .leaflet-marker-pane {
+    .leaflet-marker-pane > .signal {
       opacity: 0.15;
     }
-    .leaflet-tile-pane,
-    .leaflet-overlay-pane {
-      filter: saturate(0.35) brightness(0.65);
-    }
+  }
+  [data-front]:not([data-front='drones']) .leaflet-flight-lines-pane,
+  [data-front]:not([data-front='vehicles']) .leaflet-vehicle-paths-pane,
+  [data-front]:not([data-front='power']) .leaflet-power-pane {
+    opacity: 0.15;
   }
   .leaflet-control-layers,
   .leaflet-bar a,

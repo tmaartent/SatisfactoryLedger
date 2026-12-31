@@ -164,11 +164,6 @@ export class PowerPrototype {
       map.on('zoomend', zoomed);
       cleanup(() => map.off('zoomend', zoomed));
     });
-    effect(() => {
-      const map = this.map();
-      if (!map) return;
-      map.getContainer().classList.toggle('power-in-front', this.inFront());
-    });
     effect(() => { this.variant(); this.clear(); });
     effect(() => this.draw());
     inject(DestroyRef).onDestroy(() => this.layer.remove());

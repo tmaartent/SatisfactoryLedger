@@ -3,6 +3,7 @@ import {
   afterNextRender,
   Component,
   computed,
+  effect,
   DestroyRef,
   ElementRef,
   inject,
@@ -139,6 +140,24 @@ export class MapPage {
   readonly variant = input<string>();
   private readonly powerLayer = viewChild(PowerPrototype);
   protected readonly powerInFront = computed(() => this.powerLayer()?.inFront() ?? false);
+  /** What the open tab is about, when its layer is on: the other lines stand back. Any other tab shows everything. */
+  private readonly inFront = computed(() => {
+    if (!this.id() || this.sidebar.collapsed()) return null;
+    switch (this.openTab()) {
+      case 'power': return this.powerInFront() ? 'power' : null;
+      case 'trains': case 'rail-design': return this.rails.shown() ? 'rails' : null;
+      case 'vehicles': case 'path-design': return this.vehicles.shown() ? 'vehicles' : null;
+      case 'drones': return this.drones.shown() ? 'drones' : null;
+      default: return null;
+    }
+  });
+  private readonly markInFront = effect(() => {
+    const container = this.powerMap()?.getContainer();
+    const front = this.inFront();
+    if (!container) return;
+    if (front) container.dataset['front'] = front;
+    else delete container.dataset['front'];
+  });
   protected readonly powerVariant = computed(() => variantOf(this.variant()));
   protected readonly powerMap = signal<L.Map | undefined>(undefined);
   protected readonly fitPower = (bounds: L.LatLngBounds) => this.view.highlight({ bounds, margin: 48, maxZoom: 0 });
