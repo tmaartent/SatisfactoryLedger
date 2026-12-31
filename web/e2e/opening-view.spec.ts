@@ -1,6 +1,6 @@
 import { Page } from '@playwright/test';
 
-import { factory, pipes, rails, snapshot, trucks } from './api';
+import { factory, holdBack, pipes, rails, snapshot, trucks } from './api';
 import recorded from './fixtures/api.json' with { type: 'json' };
 import { mapStoppedMoving } from './map';
 import { evidence, expect, phone, tabLiesOverPage, test, touch, whole } from './test';
@@ -141,6 +141,14 @@ const WholeWorldPixelsPerMetre = 1 / 8;
 
 const LinkedPixelsPerMetre = 2;
 
+async function expectShownFromCloseBy(page: Page, places: Point[]): Promise<void> {
+  const { middle, pixelsPerMetre } = await openingView(page);
+  const shown = boxAround(places);
+  expect(pixelsPerMetre).toBeCloseTo(LinkedPixelsPerMetre, 1);
+  expect(Math.abs(shown.x - middle.x) * pixelsPerMetre).toBeLessThan(PixelsOffByRounding);
+  expect(Math.abs(shown.y - middle.y) * pixelsPerMetre).toBeLessThan(PixelsOffByRounding);
+}
+
 test('the map opens fitted to everything the snapshot places, also with only rails or without machines, on the whole world when it places nothing, and on the building or factory a link names', async ({
   page,
 }) => {
@@ -155,11 +163,7 @@ test('the map opens fitted to everything the snapshot places, also with only rai
   const world = answerOf<RecordedWorld>(snapshot, 'map');
   const expectLinkedTo = async (link: string, machines: Building[]) => {
     await page.goto(`${mapOf(snapshot)}?${link}`);
-    const { middle, pixelsPerMetre } = await openingView(page);
-    const linked = boxAround(machines.map(inMetres));
-    expect(pixelsPerMetre).toBeCloseTo(LinkedPixelsPerMetre, 1);
-    expect(Math.abs(linked.x - middle.x) * pixelsPerMetre).toBeLessThan(PixelsOffByRounding);
-    expect(Math.abs(linked.y - middle.y) * pixelsPerMetre).toBeLessThan(PixelsOffByRounding);
+    await expectShownFromCloseBy(page, machines.map(inMetres));
   };
   await expectLinkedTo(`focus=${world.machines[0].id}`, [world.machines[0]]);
   const ofTheFactory = answerOf<RecordedFactory[]>(snapshot, 'factories')
@@ -191,6 +195,52 @@ test('the map opens fitted to everything the snapshot places, also with only rai
   expect(pixelsPerMetre).toBeCloseTo(WholeWorldPixelsPerMetre, 2);
   expect(Math.abs(middle.x) * pixelsPerMetre).toBeLessThan(PixelsOffByRounding);
   expect(Math.abs(middle.y) * pixelsPerMetre).toBeLessThan(PixelsOffByRounding);
+});
+
+test('an answer that comes late moves the map to what was asked for, but not off the building of a link, nor once the player has panned', async ({
+  page,
+}) => {
+  test.slow();
+  const world = answerOf<RecordedWorld>(snapshot, 'map');
+  const ofTheFactory = answerOf<RecordedFactory[]>(snapshot, 'factories')
+    .find(({ factoryId }) => factoryId === factory)!
+    .machines.map(({ id }) => id);
+  const machines = world.machines.filter(({ id }) => ofTheFactory.includes(id));
+  const theFactory = machines.map(inMetres);
+  const elsewhere = world.machines.find(({ id }) => !ofTheFactory.includes(id))!;
+
+  await page.route('**/api/v1/catalog/map-art', (route) =>
+    route.fulfill({ json: wholeMapPicture }),
+  );
+  const letTheFactoriesIn = await holdBack(page, /\/factories$/);
+  await page.goto(`${mapOf(snapshot)}?factory=${factory}`);
+  await expectFittedTo(page, everythingIn(world));
+  await letTheFactoriesIn();
+  await expectShownFromCloseBy(page, theFactory);
+
+  const letThemInAfterTheBuilding = await holdBack(page, /\/factories$/);
+  await page.goto(`${mapOf(snapshot)}?factory=${factory}&focus=${elsewhere.id}`);
+  await expectShownFromCloseBy(page, [inMetres(elsewhere)]);
+  await letThemInAfterTheBuilding();
+  await expectShownFromCloseBy(page, [inMetres(elsewhere)]);
+
+  const letTheAnalysisIn = await holdBack(page, /\/analysis$/);
+  await page.goto(`${mapOf(snapshot)}?factory=${factory}`);
+  await expectShownFromCloseBy(page, theFactory);
+  const map = (await page.locator('.leaflet-container').boundingBox())!;
+  const [x, y] = [map.x + map.width / 2, map.y + map.height / 4];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - map.width / 4, y, { steps: 5 });
+  await page.mouse.up();
+  const { middle: pannedTo } = await openingView(page);
+  expect(pannedTo.x).toBeGreaterThan(boxAround(theFactory).x + map.width / 16);
+  const analysed = page.waitForResponse(/\/analysis$/);
+  await letTheAnalysisIn();
+  await analysed;
+  const { middle } = await openingView(page);
+  expect(Math.abs(middle.x - pannedTo.x)).toBeLessThan(PixelsOffByRounding);
+  expect(Math.abs(middle.y - pannedTo.y)).toBeLessThan(PixelsOffByRounding);
 });
 
 test('a second visit to the map reaches a building beyond the map picture too', async ({

@@ -14,7 +14,7 @@ import { VehicleLegResponse } from '../../api/models/vehicle-leg-response';
 import { VehiclePathDesignRiskResponse } from '../../api/models/vehicle-path-design-risk-response';
 import { VehiclePathDesignRisksResponse } from '../../api/models/vehicle-path-design-risks-response';
 import { VehicleRiskResponse } from '../../api/models/vehicle-risk-response';
-import { removeMapWorkingAroundLeafletZoomTimer } from '../map/leaflet-zoom-timer-workaround';
+import { removeMapWorkingAroundLeafletAnimations } from '../map/leaflet-animations-workaround';
 import { MapView } from '../map/map-view';
 import { VehicleShapes } from './vehicle-choice';
 import { Fleet, Vehicle } from './fleet';
@@ -26,7 +26,7 @@ const maps: L.Map[] = [];
 afterEach(() => {
   for (const map of maps.splice(0)) {
     const container = map.getContainer();
-    removeMapWorkingAroundLeafletZoomTimer(map);
+    removeMapWorkingAroundLeafletAnimations(map);
     container.remove();
   }
 });

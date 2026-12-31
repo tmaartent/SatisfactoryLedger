@@ -3,7 +3,6 @@ import {
   afterNextRender,
   Component,
   computed,
-  DestroyRef,
   ElementRef,
   inject,
   input,
@@ -34,11 +33,9 @@ import { buildingsAndBeltsOnTheMap, Highlight } from './buildings-and-belts-on-t
 import { LiftPanel } from '../shown/lift-panel';
 import { whatIsShownFromAbove } from '../shown/what-is-shown';
 import { seenPart } from '../seen-part';
-import { holdToExtent } from './hold-to-extent';
 import { ignoreClicksOn, layerOnTheMap } from './layer-on-the-map';
-import { mapView, ViewAsked } from './map-view';
+import { mapView, ViewAsked, ViewRequest } from './map-view';
 import { MapArt } from './map-art';
-import { removeMapWorkingAroundLeafletZoomTimer } from './leaflet-zoom-timer-workaround';
 import { HiddenNodes } from './hidden-nodes';
 import { pipeRisksOnTheMap } from '../design-risks/pipe-risks-on-the-map';
 import { PipeRisksTab } from '../design-risks/pipe-risks-tab';
@@ -167,8 +164,13 @@ export class MapPage {
   protected readonly seen = seenPart(() => this.container().nativeElement);
   private readonly view = mapView({
     link: () => this.linkedBuildable(),
-    highlight: () => this.buildings.highlighted(),
+    highlight: () => {
+      const what = this.shownStatus() ?? this.factoryId();
+      return what === null ? null : { what, view: this.buildings.highlighted() };
+    },
     everything: () => this.everythingInTheWorld(),
+    extent: () => this.extent(),
+    leastZoomWithoutExtent: MinZoomWithoutMapPicture,
     seen: this.seen,
     uncover: () => this.sidebar.lowerTheSheet(),
     size: () => {
@@ -316,7 +318,6 @@ export class MapPage {
   protected readonly problem = problemMessage;
   protected readonly loaded = loaded;
 
-  private map?: L.Map;
   private readonly nodeLayer = L.layerGroup();
   private readonly artLayer = L.layerGroup();
   private readonly focusLayer = L.layerGroup();
@@ -357,25 +358,24 @@ export class MapPage {
   private readonly linkClickedAgain = toSignal(
     this.router.events.pipe(filter((event) => event instanceof NavigationSkipped)),
   );
-  private readonly linkedBuildable = computed((): ViewAsked | null => {
-    this.linkClickedAgain();
+  private readonly linkedBuildable = computed((): ViewRequest | null => {
+    const piece = this.focus();
+    if (!piece) return null;
     const point = this.linkedPoint();
-    return point ? { bounds: L.latLngBounds([point, point]), margin: 0, maxZoom: 1 } : null;
+    return {
+      what: [this.id(), piece, this.linkClickedAgain()?.id].join(' '),
+      view: point && { bounds: L.latLngBounds([point, point]), margin: 0, maxZoom: 1 },
+    };
   });
+  private readonly extent = computed(() =>
+    mapExtent(loaded(this.mapArt) ?? null, loaded(this.world) ?? null),
+  );
   private readonly ownLayer = layerOnTheMap({
-    draws: [
-      () => this.drawNodes(),
-      () => this.drawMapArt(),
-      (map) => this.holdToMapArt(map),
-      () => this.markLinkedBuildable(),
-    ],
+    draws: [() => this.drawNodes(), () => this.drawMapArt(), () => this.markLinkedBuildable()],
   });
 
   constructor() {
     afterNextRender(() => this.createMap());
-    inject(DestroyRef).onDestroy(() => {
-      if (this.map) removeMapWorkingAroundLeafletZoomTimer(this.map);
-    });
   }
 
   private createMap(): void {
@@ -389,17 +389,15 @@ export class MapPage {
       maxBoundsViscosity: 1,
       attributionControl: false,
     });
-    this.map = map;
-    map.on('resize', () => this.holdToMapArt(map));
     ignoreClicksOn(map, () => this.areaDrag.choosing() || this.selection.selecting());
     map.on('click', () => {
       this.factoryId.set(null);
       this.shownStatus.set(null);
     });
-    const sizeNodes = (zoom = map.getZoom()) =>
+    const sizeNodes = (zoom: number) =>
       this.container().nativeElement.style.setProperty('--node-size', `${nodeMarkerSize(zoom)}px`);
     map.on('zoomanim', (event: L.ZoomAnimEvent) => sizeNodes(event.zoom));
-    map.on('zoom', () => sizeNodes());
+    map.on('zoom', () => sizeNodes(map.getZoom()));
     this.artLayer.addTo(map);
     this.gridLayer().addTo(map);
     this.nodeLayer.addTo(map);
@@ -410,8 +408,7 @@ export class MapPage {
     this.vehicles.attach(map);
     this.rails.attach(map);
     this.drones.attach(map);
-    map.setView([0, 0], -3);
-    sizeNodes();
+    this.view.attach(map);
     this.areaDrag.attach(map);
     this.selection.attach(map);
     map.on('mousemove', (event: L.LeafletMouseEvent) =>
@@ -422,7 +419,6 @@ export class MapPage {
         ),
       ),
     );
-    this.view.attach(map);
     this.ownLayer.attach(map);
   }
 
@@ -431,11 +427,6 @@ export class MapPage {
     this.artLayer.clearLayers();
     for (const tile of mapArtTiles(art))
       L.imageOverlay(tile.url, tile.bounds, { interactive: false }).addTo(this.artLayer);
-  }
-
-  private holdToMapArt(map: L.Map): void {
-    const extent = mapExtent(loaded(this.mapArt) ?? null, loaded(this.world) ?? null);
-    holdToExtent(map, extent, MinZoomWithoutMapPicture);
   }
 
   protected toggleFactory(factoryId: string): void {

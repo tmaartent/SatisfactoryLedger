@@ -13,7 +13,7 @@ import { TrackResponse } from '../../api/models/track-response';
 import { TrainResponse } from '../../api/models/train-response';
 import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { linkTo } from '../area/see-in-3d';
-import { removeMapWorkingAroundLeafletZoomTimer } from '../map/leaflet-zoom-timer-workaround';
+import { removeMapWorkingAroundLeafletAnimations } from '../map/leaflet-animations-workaround';
 import { noRails } from './rail-analysis';
 import { railsOnTheMap } from './rails-on-the-map';
 
@@ -22,7 +22,7 @@ const maps: L.Map[] = [];
 afterEach(() => {
   for (const map of maps.splice(0)) {
     const container = map.getContainer();
-    removeMapWorkingAroundLeafletZoomTimer(map);
+    removeMapWorkingAroundLeafletAnimations(map);
     container.remove();
   }
 });

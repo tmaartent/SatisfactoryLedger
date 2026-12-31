@@ -5,7 +5,7 @@ import * as L from 'leaflet';
 import { Api } from '../../api/api';
 import { DroneResponse } from '../../api/models/drone-response';
 import { DronesResponse } from '../../api/models/drones-response';
-import { removeMapWorkingAroundLeafletZoomTimer } from '../map/leaflet-zoom-timer-workaround';
+import { removeMapWorkingAroundLeafletAnimations } from '../map/leaflet-animations-workaround';
 import { ViewAsked } from '../map/map-view';
 import { DroneChoice, dronesOnTheMap } from './drones-on-the-map';
 
@@ -14,7 +14,7 @@ const maps: L.Map[] = [];
 afterEach(() => {
   for (const map of maps.splice(0)) {
     const container = map.getContainer();
-    removeMapWorkingAroundLeafletZoomTimer(map);
+    removeMapWorkingAroundLeafletAnimations(map);
     container.remove();
   }
 });

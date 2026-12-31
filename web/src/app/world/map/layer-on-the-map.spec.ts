@@ -4,14 +4,14 @@ import * as L from 'leaflet';
 
 import { ignoreClicksOn, layerOnTheMap } from './layer-on-the-map';
 import { ViewAsked } from './map-view';
-import { removeMapWorkingAroundLeafletZoomTimer } from './leaflet-zoom-timer-workaround';
+import { removeMapWorkingAroundLeafletAnimations } from './leaflet-animations-workaround';
 
 const maps: L.Map[] = [];
 
 afterEach(() => {
   for (const map of maps.splice(0)) {
     const container = map.getContainer();
-    removeMapWorkingAroundLeafletZoomTimer(map);
+    removeMapWorkingAroundLeafletAnimations(map);
     container.remove();
   }
 });

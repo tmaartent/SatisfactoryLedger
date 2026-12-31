@@ -16,6 +16,7 @@ import { getVehicles } from '../../api/fn/world/get-vehicles';
 import { getResourceNodes } from '../../api/fn/catalog/get-resource-nodes';
 import { getSnapshot } from '../../api/fn/world/get-snapshot';
 import { getWorldMap } from '../../api/fn/world/get-world-map';
+import { analyseSnapshot } from '../../api/fn/world/analyse-snapshot';
 import { traceFactories } from '../../api/fn/world/trace-factories';
 import { ArrangementSummary } from '../../api/models/arrangement-summary';
 import { DesignRiskKind } from '../../api/models/design-risk-kind';
@@ -67,6 +68,17 @@ beforeEach(() => {
     canvasContextThatDoesNothingInJsdom as CanvasRenderingContext2D,
   );
   vi.stubGlobal('ResizeObserver', ResizeObserverThatNeverCallsBackInJsdom);
+});
+
+const { setView } = L.Map.prototype;
+let mapsMade: L.Map[] = [];
+const lastMapMade = () => mapsMade.at(-1)!;
+beforeEach(() => {
+  mapsMade = [];
+  vi.spyOn(L.Map.prototype, 'setView').mockImplementation(function (this: L.Map, ...view) {
+    if (!mapsMade.includes(this)) mapsMade.push(this);
+    return setView.apply(this, view);
+  });
 });
 
 const leafletDrewItsCanvas = () => new Promise((drawn) => requestAnimationFrame(drawn));
@@ -1208,9 +1220,9 @@ describe('the world map of a snapshot', () => {
       );
 
     it('opens no popup of a loose belt, which it opens once the choosing is over', async () => {
-      const { fixture, element, chooseAnArea, popup } = await whileChoosingAnArea();
+      const { element, chooseAnArea, popup } = await whileChoosingAnArea();
       const beltInTheMiddle = L.latLng(-200, 110);
-      fixture.componentInstance['map']!.setView(beltInTheMiddle, 0, { animate: false });
+      lastMapMade().setView(beltInTheMiddle, 0, { animate: false });
       await leafletDrewItsCanvas();
       const clickTheBelt = () =>
         click(element.querySelector('.leaflet-overlay-pane > canvas')!, 400, 300);
@@ -1477,7 +1489,7 @@ describe('the world map of a snapshot', () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     const tapTheSmelter = async () => {
       const there: L.Layer[] = [];
-      fixture.componentInstance['map']!.eachLayer((layer) => {
+      lastMapMade().eachLayer((layer) => {
         if (layer instanceof L.CircleMarker && layer.getLatLng().equals([0, 0])) there.push(layer);
       });
       there[0].fire('click', { originalEvent: new MouseEvent('click') });
@@ -1565,7 +1577,7 @@ describe("the game's map picture under the world map", () => {
     secondVisit.componentRef.setInput('id', 'snapshot-1');
     await secondVisit.whenStable();
 
-    const heldTo = secondVisit.componentInstance['map']!.options.maxBounds;
+    const heldTo = lastMapMade().options.maxBounds;
     const liftBeyondThePicture = L.latLng(-200, 300);
     expect(heldTo).toBeInstanceOf(L.LatLngBounds);
     expect(heldTo instanceof L.LatLngBounds && heldTo.contains(liftBeyondThePicture)).toBe(true);
@@ -1576,5 +1588,129 @@ describe("the game's map picture under the world map", () => {
 
     expect(images(element)).toEqual([]);
     expect(element.textContent).not.toContain("couldn't be loaded");
+  });
+});
+
+describe('where the map opens, and who may move it after that', () => {
+  const smeltery: FactoryTrace = {
+    ...factory('f-1', 'Smeltery'),
+    machines: [{ id: 'smelter-1', className: 'Build_SmelterMk1_C', recipe: null, owner: 'f-1' }],
+  };
+  const factoryPlace = L.latLng(0, 0);
+  const linkedLift = L.latLng(-200, 300);
+  const smallPicture = {
+    gameVersion: '1.2',
+    x0: -5000,
+    y0: -5000,
+    x1: 5000,
+    y1: 5000,
+    tiles: [],
+  };
+
+  beforeEach(() => {
+    const width = vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(800);
+    const height = vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(600);
+    onTestFinished(() => {
+      width.mockRestore();
+      height.mockRestore();
+    });
+  });
+
+  async function visit(
+    link: { focus?: string; factory?: string },
+    arrivingLate: readonly unknown[] = [],
+    mapArt: unknown = null,
+  ) {
+    const first = await render('snapshot-1', mapArt, undefined, [smeltery]);
+    await leafletDrewItsCanvas();
+    first.fixture.destroy();
+    const arrive = new Map<unknown, () => void>();
+    const held = arrivingLate.map((fn) => ({
+      fn,
+      until: new Promise<void>((resolve) => arrive.set(fn, resolve)),
+    }));
+    const [answer, response] = [
+      first.api.invoke.getMockImplementation()!,
+      first.api.invoke$Response.getMockImplementation()!,
+    ];
+    const arrival = (fn: unknown) => held.find((late) => late.fn === fn)?.until;
+    first.api.invoke.mockImplementation(async (fn) => {
+      await arrival(fn);
+      return answer(fn);
+    });
+    first.api.invoke$Response.mockImplementation(async (fn) => {
+      await arrival(fn);
+      return response(fn);
+    });
+    const fixture = TestBed.createComponent(MapPage);
+    fixture.componentRef.setInput('id', 'snapshot-1');
+    for (const [name, value] of Object.entries(link)) fixture.componentRef.setInput(name, value);
+    const settled = async () => {
+      for (let turn = 0; turn < 5; turn += 1) {
+        await new Promise((done) => setTimeout(done, 0));
+        TestBed.tick();
+      }
+      await new Promise((done) => setTimeout(done, 400));
+    };
+    await settled();
+    const map = lastMapMade();
+    return {
+      arrives: async (fn: unknown) => {
+        arrive.get(fn)!();
+        await settled();
+      },
+      playerPansTo: async (place: L.LatLng) => {
+        map.fire('dragstart');
+        map.setView(place, map.getZoom(), { animate: false });
+        await settled();
+      },
+      isAt: (place: L.LatLng) =>
+        map.latLngToContainerPoint(place).distanceTo(map.getSize().divideBy(2)) < 2,
+      shows: (place: L.LatLng) => map.getBounds().contains(place),
+    };
+  }
+
+  it('stays where the player panned to when the analysis finishes', async () => {
+    const { arrives, playerPansTo, isAt } = await visit({ factory: 'f-1' }, [analyseSnapshot]);
+    expect(isAt(factoryPlace)).toBe(true);
+    const elsewhere = L.latLng(-100, 100);
+    await playerPansTo(elsewhere);
+
+    await arrives(analyseSnapshot);
+
+    expect(isAt(elsewhere)).toBe(true);
+  });
+
+  it("stays on the link's building when the link's factory arrives after it", async () => {
+    const { arrives, isAt } = await visit({ factory: 'f-1', focus: 'lift-full' }, [traceFactories]);
+    expect(isAt(linkedLift)).toBe(true);
+
+    await arrives(traceFactories);
+
+    expect(isAt(linkedLift)).toBe(true);
+  });
+
+  it('stays where the player panned to when the world of the link arrives after that', async () => {
+    const { arrives, playerPansTo, isAt } = await visit({ focus: 'lift-full' }, [getWorldMap]);
+    const elsewhere = L.latLng(-100, 100);
+    await playerPansTo(elsewhere);
+
+    await arrives(getWorldMap);
+
+    expect(isAt(elsewhere)).toBe(true);
+  });
+
+  it('opens on a linked building beyond the map picture', async () => {
+    const { shows } = await visit({ focus: 'lift-full' }, [], smallPicture);
+
+    expect(shows(linkedLift)).toBe(true);
+  });
+
+  it('opens on a linked building beyond the map picture that was there before the world', async () => {
+    const { arrives, shows } = await visit({ focus: 'lift-full' }, [getWorldMap], smallPicture);
+
+    await arrives(getWorldMap);
+
+    expect(shows(linkedLift)).toBe(true);
   });
 });

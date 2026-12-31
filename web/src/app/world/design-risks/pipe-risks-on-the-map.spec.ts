@@ -7,7 +7,7 @@ import { getDesignRisks } from '../../api/fn/world/get-design-risks';
 import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { DesignRisksResponse } from '../../api/models/design-risks-response';
 import { WorldMapResponse } from '../../api/models/world-map-response';
-import { removeMapWorkingAroundLeafletZoomTimer } from '../map/leaflet-zoom-timer-workaround';
+import { removeMapWorkingAroundLeafletAnimations } from '../map/leaflet-animations-workaround';
 import { everythingFromAbove } from '../shown/what-is-shown';
 import { pipeRisksOnTheMap } from './pipe-risks-on-the-map';
 
@@ -17,7 +17,7 @@ afterEach(() => {
   vi.useRealTimers();
   for (const map of maps.splice(0)) {
     const container = map.getContainer();
-    removeMapWorkingAroundLeafletZoomTimer(map);
+    removeMapWorkingAroundLeafletAnimations(map);
     container.remove();
   }
 });

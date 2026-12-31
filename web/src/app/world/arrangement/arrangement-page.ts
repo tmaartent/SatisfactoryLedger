@@ -49,7 +49,7 @@ import { AreaDrag, AreaSelection, ctrlOrCommand } from '../map/area-selection';
 import { buildingShape } from '../map/building-shape';
 import { holdToExtent } from '../map/hold-to-extent';
 import { MapArt } from '../map/map-art';
-import { removeMapWorkingAroundLeafletZoomTimer } from '../map/leaflet-zoom-timer-workaround';
+import { removeMapWorkingAroundLeafletAnimations } from '../map/leaflet-animations-workaround';
 import { SidebarTab } from '../../sidebar/sidebar-tab';
 import { SidebarTabs } from '../../sidebar/sidebar-tabs';
 import { BeltFloor, beltFloor } from './belt-floor';
@@ -396,7 +396,7 @@ export class ArrangementPage {
     afterNextRender(() => followsTheMapFramesSize.observe(this.container().nativeElement));
     inject(DestroyRef).onDestroy(() => {
       followsTheMapFramesSize.disconnect();
-      if (this.map) removeMapWorkingAroundLeafletZoomTimer(this.map);
+      if (this.map) removeMapWorkingAroundLeafletAnimations(this.map);
     });
     effect(() => this.fitToArea());
     effect(() => this.drawMapArt());
