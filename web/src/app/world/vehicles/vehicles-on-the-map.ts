@@ -4,7 +4,9 @@ import * as L from 'leaflet';
 import { TruckStationFinding } from '../../api/models/truck-station-finding';
 import { sameContent } from '../../shared/same-content';
 import { PathLooks, pathLooks } from './path-looks';
+import { fadePanes } from '../map/fading';
 import { layerOnTheMap } from '../map/layer-on-the-map';
+import { Strength } from '../map/layers-by-tab';
 import { MapView, ViewAsked } from '../map/map-view';
 import { layerToggle } from '../risks/layer-toggle';
 import { PathDesignChoice } from './path-design-choice';
@@ -12,13 +14,13 @@ import { VehicleChoice, VehicleShapes } from './vehicle-choice';
 import { atAStationOrNot, VehicleMarkers } from './vehicle-markers';
 import { vehicleRiskChoice } from './vehicle-risk-choice';
 import { vehiclePathFacts } from './vehicle-path-facts';
-import { ClickedPath, VehiclePathLayer } from './vehicle-path-layer';
+import { ClickedPath, VehiclePathLayer, VehiclePathsPane } from './vehicle-path-layer';
 import { PathInThePopup, VehiclePathPopup } from './vehicle-path-popup';
 
 export interface VehiclesOnTheMap {
   readonly holdsPaths: Signal<boolean>;
   readonly offersToggle: Signal<boolean>;
-  readonly shown: WritableSignal<boolean>;
+  readonly switchedOn: WritableSignal<boolean>;
   readonly looks: Signal<PathLooks>;
   readonly offersTab: Signal<boolean>;
   readonly choice: VehicleChoice;
@@ -34,6 +36,7 @@ export function vehiclesOnTheMap(
   itemName: (item: string) => string,
   stationsInTheModel: () => readonly TruckStationFinding[] | undefined,
   view: Pick<MapView, 'highlight'>,
+  strength: () => Strength,
   vehicleClicked: () => void,
 ): VehiclesOnTheMap {
   const paths = computed(() => shapes()?.vehiclePaths ?? []);
@@ -43,13 +46,14 @@ export function vehiclesOnTheMap(
   const drawing = new VehiclePathLayer(itemName, (clicked) => clickedPath.set(clicked));
   const risks = vehicleRiskChoice({ snapshot, shapes, itemName, openTab });
   const { choice, design } = risks;
-  const shown = layerToggle(risks.lit);
+  const switchedOn = layerToggle(risks.lit);
+  const isDrawn = computed(() => strength() !== 'hidden');
   const drawPaths = () =>
     drawing.draw(
       paths(),
       stations(),
       looks(),
-      shown(),
+      isDrawn(),
       { chosen: choice.route(), lit: risks.litRoutes() },
       stationFindings(),
     );
@@ -70,7 +74,7 @@ export function vehiclesOnTheMap(
   const inThePopup = computed<PathInThePopup | null>(
     () => {
       const clicked = clickedPath();
-      const path = shown() && paths().find(({ id }) => id === clicked?.id);
+      const path = isDrawn() && paths().find(({ id }) => id === clicked?.id);
       return clicked && path
         ? { at: clicked.at, facts: vehiclePathFacts(path), vehicles: choice.vehiclesOver(path.id) }
         : null;
@@ -78,13 +82,21 @@ export function vehiclesOnTheMap(
     { equal: sameContent },
   );
   const markers = new VehicleMarkers(select);
-  const standing = computed(() => (shown() ? atAStationOrNot(choice.standing(), stations()) : []), {
-    equal: sameContent,
-  });
+  const standing = computed(
+    () => (isDrawn() ? atAStationOrNot(choice.standing(), stations()) : []),
+    {
+      equal: sameContent,
+    },
+  );
   const routedVehicle = computed(() => choice.route() && choice.chosen());
   const pathLayer = layerOnTheMap({
     add: (map) => markers.attach(map, drawing.attach(map)),
-    draws: [drawPaths, drawRisks, () => drawing.drawLitRisk(paths(), litPlace())],
+    draws: [
+      drawPaths,
+      (map) => fadePanes(map, [VehiclePathsPane], strength()),
+      drawRisks,
+      () => drawing.drawLitRisk(paths(), litPlace()),
+    ],
     moves: { view, litRisk: () => viewOf(drawing.boundsOfRisk(paths(), litPlace())) },
   });
   const vehicleLayer = layerOnTheMap({
@@ -110,7 +122,7 @@ export function vehiclesOnTheMap(
   return {
     holdsPaths,
     offersToggle: computed(() => holdsPaths() || choice.standing().length > 0),
-    shown,
+    switchedOn,
     looks,
     offersTab: computed(() => {
       const listing = choice.listing();

@@ -235,6 +235,14 @@
 }
 
 :host ::ng-deep {
+  .leaflet-image-layer {
+    transition: filter 0.2s;
+  }
+
+  .dimmed-picture .leaflet-image-layer {
+    filter: saturate(0.35) brightness(0.65);
+  }
+
   .leaflet-control-layers,
   .leaflet-bar a,
   .leaflet-tooltip {

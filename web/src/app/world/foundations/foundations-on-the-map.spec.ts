@@ -100,16 +100,32 @@ function shownOn(
   slabs: readonly SlabFromAbove[],
   highlighted: () => OwnSlabs | null = () => null,
   whatIsShown: () => ShownFromAbove = () => everythingFromAbove,
+  layerIsShown: () => boolean = () => true,
 ) {
   const fromAbove = signal(slabs);
   TestBed.runInInjectionContext(() =>
-    foundationsOnTheMap({ fromAbove }, highlighted, whatIsShown),
+    foundationsOnTheMap({ fromAbove }, highlighted, whatIsShown, layerIsShown),
   ).attach(map);
   TestBed.tick();
   return fromAbove;
 }
 
 describe('The foundations on the map', () => {
+  it('are taken off while the open tab hides them, and come back without being drawn anew', () => {
+    const map = mapAt(-4);
+    const layerIsShown = signal(false);
+    shownOn(map, [slabAt(0, 0)], undefined, undefined, layerIsShown);
+    const pane = map.getPane('foundations');
+    expect(pane?.style.display).toBe('none');
+    const canvas = canvasOn(map);
+
+    layerIsShown.set(true);
+    TestBed.tick();
+
+    expect(pane?.style.display).toBe('');
+    expect(canvasOn(map)).toBe(canvas);
+  });
+
   it('draw the slabs in their order, so the last covers the ones before, each edge under its own fill', () => {
     shownOn(mapAt(-4), [slabAt(0, 0), slabAt(400, 0)]);
 

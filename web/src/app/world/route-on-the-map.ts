@@ -86,15 +86,17 @@ export interface RouteStop {
 }
 
 export interface RouteStopPlace {
-  pane?: string;
+  pane: string;
+  keyboard: boolean;
   belowBy?: number;
 }
 
-export function routeStopMarker(stop: RouteStop, place: RouteStopPlace = {}): L.Marker {
+export function routeStopMarker(stop: RouteStop, place: RouteStopPlace): L.Marker {
   const numbers = stop.numbers.join(', ');
   const title = `Stop ${numbers}: ${stop.station}`;
   return L.marker(stop.at, {
-    ...(place.pane === undefined ? {} : { pane: place.pane, keyboard: false }),
+    pane: place.pane,
+    keyboard: place.keyboard,
     icon: L.divIcon({
       className: 'route-stop',
       html:

@@ -2,6 +2,7 @@ import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import * as L from 'leaflet';
 
+import { Strength } from '../map/layers-by-tab';
 import { Api } from '../../api/api';
 import { getRailDesignRisks } from '../../api/fn/world/get-rail-design-risks';
 import { getRails } from '../../api/fn/world/get-rails';
@@ -15,7 +16,7 @@ import { TrainRiskResponse } from '../../api/models/train-risk-response';
 import { linkTo } from '../area/see-in-3d';
 import { removeMapWorkingAroundLeafletAnimations } from '../map/leaflet-animations-workaround';
 import { noRails } from './rail-analysis';
-import { railsOnTheMap } from './rails-on-the-map';
+import { RailsOnTheMap, railsOnTheMap } from './rails-on-the-map';
 
 const maps: L.Map[] = [];
 
@@ -136,10 +137,15 @@ async function onAMap(
   const params = signal<{ id: string } | undefined>({ id: 's1' });
   const openTab = signal<string | undefined>(undefined);
   const fits: Fit[] = [];
-  const onTheMap = TestBed.runInInjectionContext(() =>
-    railsOnTheMap(params, () => shapes, openTab, {
-      highlight: (asked) => fits.push(asked),
-    }),
+  const strengthOnTheTab = signal<Strength>('shown');
+  const onTheMap: RailsOnTheMap = TestBed.runInInjectionContext(() =>
+    railsOnTheMap(
+      params,
+      () => shapes,
+      openTab,
+      { highlight: (asked) => fits.push(asked) },
+      () => (onTheMap.switchedOn() ? strengthOnTheTab() : 'hidden'),
+    ),
   );
   const map = mapOnPage();
   onTheMap.attach(map);
@@ -147,7 +153,7 @@ async function onAMap(
   if (rails instanceof Promise) TestBed.tick();
   else await settled();
   const element = map.getContainer();
-  return { onTheMap, map, element, params, openTab, fits, answers, settled };
+  return { onTheMap, map, element, params, openTab, strengthOnTheTab, fits, answers, settled };
 }
 
 const trainRisk: TrainRiskResponse = {
@@ -238,10 +244,33 @@ describe('the rails on the map', () => {
   it('takes the tracks off the map while the rail layer is switched off', async () => {
     const { onTheMap, element, settled } = await onAMap();
 
-    onTheMap.shown.set(false);
+    onTheMap.switchedOn.set(false);
     await settled();
 
     expect(element.querySelectorAll('path.track')).toHaveLength(0);
+  });
+
+  it('fades its tracks and signals where the open tab fades them, and leaves the platforms to the buildings then', async () => {
+    const { onTheMap, map, element, strengthOnTheTab, settled } = await onAMap();
+    const track = element.querySelector('path.track');
+    const opacities = () =>
+      ['path.track', '.signal'].map(
+        (drawn) =>
+          element.querySelector(drawn)?.closest<HTMLElement>('.leaflet-pane')?.style.opacity,
+      );
+    expect(opacities()).toEqual(['', '']);
+
+    strengthOnTheTab.set('faded');
+    await settled();
+    expect(opacities()).toEqual(['0.15', '0.15']);
+    expect(element.querySelector('path.track')).toBe(track);
+    expect(map.getPane('markerPane')?.style.opacity).toBe('');
+    expect(onTheMap.showsPlatforms()).toBe(false);
+
+    strengthOnTheTab.set('shown');
+    await settled();
+    expect(opacities()).toEqual(['', '']);
+    expect(onTheMap.showsPlatforms()).toBe(true);
   });
 
   it('draws the signals of the rail design risks in error', async () => {
@@ -278,7 +307,7 @@ describe('the rails on the map', () => {
 
     expect(onTheMap.holdsRails()).toBe(true);
     expect(onTheMap.showsPlatforms()).toBe(true);
-    onTheMap.shown.set(false);
+    onTheMap.switchedOn.set(false);
     await settled();
     expect(onTheMap.showsPlatforms()).toBe(false);
   });
@@ -509,13 +538,13 @@ describe('a rail layer that was switched off', () => {
   it('is switched on by a picked rail design risk, with its tracks', async () => {
     const { onTheMap, element, openTab, settled } = await onAMap();
     openTab.set('rail-design');
-    onTheMap.shown.set(false);
+    onTheMap.switchedOn.set(false);
     await settled();
 
     onTheMap.choice.pickedDesignRisk.set(aDeadEnd.risks[0]);
     await settled();
 
-    expect(onTheMap.shown()).toBe(true);
+    expect(onTheMap.switchedOn()).toBe(true);
     expect(element.querySelectorAll('path.track')).toHaveLength(2);
   });
 
@@ -523,13 +552,13 @@ describe('a rail layer that was switched off', () => {
     const { onTheMap, element, openTab, settled } = await onAMap(withATrain);
     openTab.set('trains');
     onTheMap.choice.chosen.set('coal');
-    onTheMap.shown.set(false);
+    onTheMap.switchedOn.set(false);
     await settled();
 
     onTheMap.choice.pickedRisk.set(trainRisk);
     await settled();
 
-    expect(onTheMap.shown()).toBe(true);
+    expect(onTheMap.switchedOn()).toBe(true);
     expect(element.querySelectorAll('path.track')).toHaveLength(2);
   });
 });

@@ -4,11 +4,13 @@ import * as L from 'leaflet';
 import { MapRails } from '../../api/models/map-rails';
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
 import { loaded } from '../../shared/loaded';
+import { fadePanes } from '../map/fading';
 import { layerOnTheMap } from '../map/layer-on-the-map';
+import { Strength } from '../map/layers-by-tab';
 import { MapView, ViewAsked } from '../map/map-view';
 import { layerToggle } from '../risks/layer-toggle';
 import { railAnalysis } from './rail-analysis';
-import { RailLayer } from './rail-layer';
+import { RailLayer, RailPanes } from './rail-layer';
 import { RailRiskChoice, railRiskChoice } from './rail-risk-choice';
 import { Rails } from './rails';
 import { trackLooks } from './track-looks';
@@ -26,7 +28,7 @@ export interface RailsOnTheMap {
   readonly railsNotRead: Signal<boolean>;
   readonly offersTabs: Signal<boolean>;
   readonly blocksLegend: Signal<string | null>;
-  readonly shown: WritableSignal<boolean>;
+  readonly switchedOn: WritableSignal<boolean>;
   readonly showsPlatforms: Signal<boolean>;
   readonly choice: RailRiskChoice;
   attach(map: L.Map): void;
@@ -37,6 +39,7 @@ export function railsOnTheMap(
   shapes: () => MapRails | undefined,
   openTab: () => string | undefined,
   view: Pick<MapView, 'highlight'>,
+  strength: () => Strength,
 ): RailsOnTheMap {
   const drawing = new RailLayer();
   const analysis = railAnalysis(params, shapes);
@@ -60,11 +63,19 @@ export function railsOnTheMap(
     trainReport,
     openTab,
   });
-  const shown = layerToggle(choice.lit);
+  const switchedOn = layerToggle(choice.lit);
+  const isDrawn = computed(() => strength() !== 'hidden');
   const signalErrors = analysis.signalErrors(choice.showUnusedDesignRisks);
 
   const draw = () =>
-    drawing.draw(shapes(), loaded(answer), looks(), shown(), choice.chosenRoute(), signalErrors());
+    drawing.draw(
+      shapes(),
+      loaded(answer),
+      looks(),
+      isDrawn(),
+      choice.chosenRoute(),
+      signalErrors(),
+    );
   const routeOfTheChosenTrain = (): ViewAsked | null => {
     choice.chosen();
     const bounds = drawing.routeBounds(
@@ -81,7 +92,11 @@ export function railsOnTheMap(
   };
   const layer = layerOnTheMap({
     add: (map) => drawing.attach(map),
-    draws: [draw, () => drawing.drawRisk(shapes(), litPlace())],
+    draws: [
+      draw,
+      (map) => fadePanes(map, RailPanes, strength()),
+      () => drawing.drawRisk(shapes(), litPlace()),
+    ],
     moves: { view, litRisk: placeOfTheLitRisk, chosen: routeOfTheChosenTrain },
   });
 
@@ -95,8 +110,8 @@ export function railsOnTheMap(
     railsNotRead: analysis.railsNotRead,
     offersTabs: analysis.offersTabs,
     blocksLegend: computed(() => (holdsRails() ? looks().legend : null)),
-    shown,
-    showsPlatforms: computed(() => holdsRails() && shown()),
+    switchedOn,
+    showsPlatforms: computed(() => holdsRails() && strength() === 'shown'),
     choice,
     attach: layer.attach,
   };

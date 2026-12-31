@@ -25,7 +25,9 @@ import {
   providerEdgeOnTheMap,
 } from '../piece-colour';
 import { buildingShape } from './building-shape';
+import { FadedOpacity } from './fading';
 import { layerOnTheMap } from './layer-on-the-map';
+import { Strength } from './layers-by-tab';
 import {
   buildingStyle,
   Contents,
@@ -53,6 +55,10 @@ const TrainPlatforms = new Set([
   'Build_TrainDockingStationLiquid_C',
 ]);
 
+type BuildingsOrLines = 'buildings' | 'belts' | 'pipes';
+
+const strengthsApart: readonly BuildingsOrLines[] = ['belts', 'pipes', 'buildings'];
+
 export type Highlight =
   | {
       readonly of: 'factory';
@@ -68,6 +74,8 @@ export interface BuildingsAndBeltsView {
   readonly says: () => BuildableText;
   readonly highlight: () => Highlight | null;
   readonly shown: () => ShownFromAbove;
+  readonly strength: (of: BuildingsOrLines) => Strength;
+  readonly keepsTheLogisticsOfTheFactory: () => boolean;
   readonly platformsAreOnTheRailLayer: () => boolean;
   readonly explainable: (machine: Pick<HeldBackMachine, 'limit'>) => boolean;
   readonly explain: (machine: HeldBackMachine) => void;
@@ -86,12 +94,21 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
   const names = inject(CatalogNames);
   const router = inject(Router);
   const groups = {
-    logisticsAndConsumers: L.layerGroup(),
-    conveyors: L.layerGroup(),
+    belts: L.layerGroup(),
+    pipes: L.layerGroup(),
+    alongBelts: L.layerGroup(),
+    alongPipes: L.layerGroup(),
+    storageAndConsumers: L.layerGroup(),
     providers: L.layerGroup(),
     machines: L.layerGroup(),
     rings: L.layerGroup(),
   };
+  const groupsOf: Record<BuildingsOrLines, readonly L.LayerGroup[]> = {
+    belts: [groups.belts, groups.alongBelts],
+    pipes: [groups.pipes, groups.alongPipes],
+    buildings: [groups.machines, groups.providers, groups.storageAndConsumers, groups.rings],
+  };
+  const logisticsOfTheFactory = L.layerGroup();
   const shapes = new Map<string, L.Path>();
   const lines = new Map<string, L.Polyline>();
   const tapped = signal<string | null>(null);
@@ -179,6 +196,77 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
     untracked(() => hideOrShow(building, shape));
   };
 
+  const faded = new Set<BuildingsOrLines>();
+  const atFullStrength = new WeakMap<L.Path, L.PathOptions>();
+  const fadeOrNot = (shape: L.Path, isFaded: boolean) =>
+    shape.setStyle(
+      isFaded
+        ? { opacity: FadedOpacity, fillOpacity: FadedOpacity }
+        : (atFullStrength.get(shape) ?? {}),
+    );
+  const drawnAtItsStrength = (shape: L.Path, of: BuildingsOrLines) => {
+    const { opacity, fillOpacity } = shape.options;
+    atFullStrength.set(shape, { opacity, fillOpacity });
+    if (faded.has(of)) fadeOrNot(shape, true);
+  };
+  const pathsIn = (group: L.LayerGroup) =>
+    group.getLayers().filter((shape) => shape instanceof L.Path);
+  const linesUnderTheBuildings = () => {
+    for (const group of [groups.pipes, groups.belts])
+      for (const line of pathsIn(group).reverse()) line.bringToBack();
+    for (const group of [groups.alongBelts, groups.alongPipes, groups.rings])
+      for (const shape of pathsIn(group)) shape.bringToFront();
+  };
+  const showLogisticsOfTheFactory = (map: L.Map) => {
+    logisticsOfTheFactory.clearLayers();
+    const highlight = view.highlight();
+    if (!view.keepsTheLogisticsOfTheFactory() || highlight?.of !== 'factory') return;
+    logisticsOfTheFactory.addTo(map);
+    for (const piece of highlight.own) {
+      const shape = shapes.get(piece);
+      const isLogistics =
+        shape && [...groupsOf.belts, ...groupsOf.pipes].some((group) => group.hasLayer(shape));
+      if (isLogistics) logisticsOfTheFactory.addLayer(shape);
+    }
+    linesUnderTheBuildings();
+  };
+  const showAtItsStrength = (map: L.Map, of: BuildingsOrLines, strength: Strength) => {
+    if (strength === 'hidden') {
+      for (const group of groupsOf[of]) group.remove();
+      if (of === 'buildings') tapped.set(null);
+      return;
+    }
+    if (faded.has(of) !== (strength === 'faded')) {
+      if (!faded.delete(of)) faded.add(of);
+      for (const shape of groupsOf[of].flatMap(pathsIn)) fadeOrNot(shape, faded.has(of));
+    }
+    for (const group of groupsOf[of]) group.addTo(map);
+  };
+  const showAllAtTheirStrength = (map: L.Map) => {
+    const strengths = strengthsApart.map((of) => ({ of, strength: view.strength(of) }));
+    const comesBack = strengths.some(
+      ({ of, strength }) =>
+        strength !== 'hidden' && groupsOf[of].some((group) => !map.hasLayer(group)),
+    );
+    if (comesBack) logisticsOfTheFactory.clearLayers();
+    for (const { of, strength } of strengths) showAtItsStrength(map, of, strength);
+    if (comesBack) linesUnderTheBuildings();
+  };
+
+  const platformTexts = new Map<string, string>();
+  const tellOfPlatforms = () => {
+    const isSaidByTheRailLayer = view.platformsAreOnTheRailLayer();
+    for (const [platform, text] of platformTexts) {
+      const shape = shapes.get(platform);
+      if (isSaidByTheRailLayer) shape?.unbindTooltip();
+      else shape?.bindTooltip(text);
+    }
+  };
+  const tellOf = ({ id, className }: MapBuilding | MapProvider, shape: L.Path, text: string) => {
+    if (TrainPlatforms.has(className)) platformTexts.set(id, text);
+    else shape.bindTooltip(text);
+  };
+
   const drawMachine = (machine: MapMachine) => {
     const it = view.says().building({ id: machine.id, kind: 'machine' });
     const { finding } = it;
@@ -248,7 +336,8 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
     );
     const trouble = troublePopup(conveyor, it);
     if (trouble) line.bindPopup(trouble).on('popupopen', () => line.closeTooltip());
-    line.addTo(groups.conveyors);
+    line.addTo(groups[conveyor.kind === 'pipe' ? 'pipes' : 'belts']);
+    drawnAtItsStrength(line, conveyor.kind === 'pipe' ? 'pipes' : 'belts');
     shapes.set(conveyor.id, line);
     lines.set(conveyor.id, line);
     cutLines.delete(conveyor.id);
@@ -281,17 +370,16 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
       },
       Dots.provider,
     ).addTo(groups.providers);
-    if (saysItself(provider.className))
-      shape.bindTooltip(
-        nameOf(provider.className) +
-          (provider.resource
-            ? ` · ${icon(provider.resource)}${names.item(provider.resource)}`
-            : '') +
-          (provider.purity ? ` · ${provider.purity}` : '') +
-          '<br>' +
-          stationLines(view.says().building({ id: provider.id, kind: 'provider' })) +
-          positionInMetres(provider.position),
-      );
+    tellOf(
+      provider,
+      shape,
+      nameOf(provider.className) +
+        (provider.resource ? ` · ${icon(provider.resource)}${names.item(provider.resource)}` : '') +
+        (provider.purity ? ` · ${provider.purity}` : '') +
+        '<br>' +
+        stationLines(view.says().building({ id: provider.id, kind: 'provider' })) +
+        positionInMetres(provider.position),
+    );
     shapes.set(provider.id, shape);
   };
 
@@ -301,6 +389,7 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
     const colour = buildingColour(kind, generator?.limit, 'map');
     const owner = it.owner?.owner;
     const lit = litIn(view.highlight(), building.id);
+    const along = kind === 'logistics' ? logisticsAlong(building.className) : null;
     const shape = buildingShape(
       building,
       footprints(),
@@ -313,44 +402,56 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
             fillOpacity: 0.5,
           },
       Dots.logisticsOrConsumer,
-    ).addTo(groups.logisticsAndConsumers);
-    if (saysItself(building.className))
-      shape.bindTooltip(
-        `${nameOf(building.className)}<br>` +
-          (generator && it.burns
-            ? `Burns ${icon(it.burns)}${names.item(it.burns)} · ${it.status}<br>` +
-              limitLine(generator)
-            : '') +
-          stationLines(it) +
-          (building.contents ? `Holds: ${listed(building.contents)}<br>` : '') +
-          factoryLine(owner) +
-          positionInMetres(building.position),
-      );
+    ).addTo(
+      along ? groups[along === 'belts' ? 'alongBelts' : 'alongPipes'] : groups.storageAndConsumers,
+    );
+    drawnAtItsStrength(shape, along ?? 'buildings');
+    tellOf(
+      building,
+      shape,
+      `${nameOf(building.className)}<br>` +
+        (generator && it.burns
+          ? `Burns ${icon(it.burns)}${names.item(it.burns)} · ${it.status}<br>` +
+            limitLine(generator)
+          : '') +
+        stationLines(it) +
+        (building.contents ? `Holds: ${listed(building.contents)}<br>` : '') +
+        factoryLine(owner) +
+        positionInMetres(building.position),
+    );
     if (owner) opensFactory(shape, building.id, owner);
     drawnAnew(building, shape);
   };
 
-  const saysItself = (className: string) =>
-    !(view.platformsAreOnTheRailLayer() && TrainPlatforms.has(className));
-
-  const redrawing = (group: L.LayerGroup, draw: (world: WorldMapResponse) => void) => () => {
-    const open = [...shapes].find(([, shape]) => shape.getTooltip()?.isOpen());
-    const at = open?.[1].getTooltip()?.getLatLng();
-    const world = view.world();
-    group.clearLayers();
-    if (world) draw(world);
-    const redrawn = open && shapes.get(open[0]);
-    if (at && redrawn && redrawn !== open[1] && !redrawn.getTooltip()?.isOpen())
-      redrawn.openTooltip(at);
-  };
+  const redrawing =
+    (
+      drawnAnew: readonly L.LayerGroup[],
+      draw: (world: WorldMapResponse) => void,
+      andThen: (map: L.Map) => void = () => undefined,
+    ) =>
+    (map: L.Map) => {
+      const open = [...shapes].find(([, shape]) => shape.getTooltip()?.isOpen());
+      const at = open?.[1].getTooltip()?.getLatLng();
+      const world = view.world();
+      for (const group of drawnAnew) group.clearLayers();
+      if (world) draw(world);
+      untracked(() => andThen(map));
+      const redrawn = open && shapes.get(open[0]);
+      if (at && redrawn && redrawn !== open[1] && !redrawn.getTooltip()?.isOpen())
+        redrawn.openTooltip(at);
+    };
 
   const layer = layerOnTheMap({
     add: (map) => {
-      for (const group of Object.values(groups)) group.addTo(map);
       map.on('click', () => tapped.set(null));
     },
     draws: [
-      redrawing(groups.conveyors, ({ conveyors }) => conveyors.forEach(drawConveyor)),
+      showAllAtTheirStrength,
+      redrawing(
+        [groups.belts, groups.pipes],
+        ({ conveyors }) => conveyors.forEach(drawConveyor),
+        showLogisticsOfTheFactory,
+      ),
       () => {
         view.shown();
         for (const conveyor of untracked(view.world)?.conveyors ?? []) {
@@ -358,12 +459,25 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
           if (line) cutToWhatIsShown(conveyor, line);
         }
       },
-      redrawing(groups.machines, ({ machines }) => machines.forEach(drawMachine)),
-      redrawing(groups.providers, ({ providers }) => providers.forEach(drawProvider)),
-      redrawing(groups.logisticsAndConsumers, ({ logistics, consumers }) => {
-        for (const building of logistics) drawLogisticsOrConsumer(building, 'logistics');
-        for (const building of consumers) drawLogisticsOrConsumer(building, 'consumer');
-      }),
+      redrawing([groups.machines], ({ machines }) => machines.forEach(drawMachine)),
+      redrawing(
+        [groups.providers],
+        ({ providers }) => providers.forEach(drawProvider),
+        tellOfPlatforms,
+      ),
+      redrawing(
+        [groups.alongBelts, groups.alongPipes, groups.storageAndConsumers],
+        ({ logistics, consumers }) => {
+          for (const building of logistics) drawLogisticsOrConsumer(building, 'logistics');
+          for (const building of consumers) drawLogisticsOrConsumer(building, 'consumer');
+        },
+        (map) => {
+          tellOfPlatforms();
+          showLogisticsOfTheFactory(map);
+        },
+      ),
+      tellOfPlatforms,
+      showLogisticsOfTheFactory,
       () => {
         view.shown();
         const world = untracked(view.world);
@@ -395,6 +509,11 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
     },
     attach: layer.attach,
   };
+}
+
+function logisticsAlong(className: string): 'belts' | 'pipes' | null {
+  if (className.startsWith('Build_ConveyorAttachment')) return 'belts';
+  return /^Build_(Pipeline|Valve)/.test(className) ? 'pipes' : null;
 }
 
 function litIn(highlight: Highlight | null, id: string): boolean | null {

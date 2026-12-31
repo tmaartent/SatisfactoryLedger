@@ -992,7 +992,7 @@ describe('the world map of a snapshot', () => {
     });
   });
 
-  describe('the resource nodes, on the map only under their own tab and under Arrangements', () => {
+  describe('the resource nodes, on the map only under their own tab', () => {
     it('leaves the resource nodes off the map under the overview of its findings', async () => {
       const { element } = await render('s1');
 
@@ -1009,24 +1009,106 @@ describe('the world map of a snapshot', () => {
       expect(element.querySelector('.node-pin')).toBeNull();
     });
 
-    it('draws the resource nodes under Arrangements: they explain where a proposal places a factory (BR-O1)', async () => {
+    it('leaves them off the map under Arrangements, which shows only buildings and foundations', async () => {
       const { element, open } = await render('s1');
 
       await open('Arrangements');
 
-      expect(element.querySelector('.node-pin')).not.toBeNull();
+      expect(element.querySelector('.node-pin')).toBeNull();
+    });
+  });
+
+  describe('the open tab decides what the map shows', () => {
+    const entriesOf = (element: HTMLElement) =>
+      element.querySelector('.legend .entries')?.textContent?.replace(/\s+/g, ' ') ?? '';
+    const rail = (element: HTMLElement) =>
+      element.querySelector<HTMLElement>('.leaflet-rails-pane')!;
+    const railSwitch = (element: HTMLElement) =>
+      element.querySelector<HTMLButtonElement>('.rail-toggle');
+    const isDimmed = (element: HTMLElement) =>
+      element.querySelector('.map')!.classList.contains('dimmed-picture');
+
+    it('fades the rails and dims the picture under Drones, with the rail button still there, until the sidebar is closed', async () => {
+      const { element, fixture, open } = await render('s1');
+      expect([rail(element).style.opacity, isDimmed(element)]).toEqual(['', false]);
+
+      await open('Drones');
+      expect([rail(element).style.opacity, isDimmed(element)]).toEqual(['0.15', true]);
+      expect(railSwitch(element)).not.toBeNull();
+      expect(entriesOf(element)).not.toContain('Block signal');
+
+      TestBed.inject(SidebarTabs).collapsed.set(true);
+      await fixture.whenStable();
+      expect([rail(element).style.opacity, isDimmed(element)]).toEqual(['', false]);
+      expect(entriesOf(element)).toContain('Block signal');
     });
 
-    it('keeps a kind of node hidden by its switch under Arrangements too', async () => {
-      const { fixture, element, tabs, open } = await render('s1');
-      await open('Resource nodes');
-      tabs.querySelector<HTMLButtonElement>('.node-kinds button.kind')!.click();
+    it('takes the rails and their button off under Factories, and gives the button back as it was set', async () => {
+      const { element, fixture, open } = await render('s1');
+      expect(rail(element).querySelectorAll('path.track')).toHaveLength(1);
+
+      await open('Factories');
+      expect(rail(element).querySelectorAll('path.track')).toHaveLength(0);
+      expect(railSwitch(element)).toBeNull();
+
+      await open('Info');
+      expect(rail(element).querySelectorAll('path.track')).toHaveLength(1);
+      railSwitch(element)!.click();
       await fixture.whenStable();
-      expect(element.querySelector('.node-pin')).toBeNull();
+      await open('Factories');
+      await open('Info');
+      expect(railSwitch(element)?.getAttribute('aria-pressed')).toBe('false');
+    });
 
-      await open('Arrangements');
+    it('lists in the legend only what the tab shows', async () => {
+      const { element, open } = await render('s1');
+      const listed = () =>
+        ['Starved', 'Belt', 'Pipe above', 'Provider', 'Storage', 'Pump, junction', 'Rails'].filter(
+          (entry) => entriesOf(element).includes(entry),
+        );
+      expect(listed()).toEqual(['Starved', 'Belt', 'Pipe above', 'Provider', 'Rails']);
 
-      expect(element.querySelector('.node-pin')).toBeNull();
+      await open('Factories');
+      expect(listed()).toEqual(['Starved', 'Provider', 'Storage']);
+
+      await open('Pipe design');
+      expect(listed()).toEqual(['Pipe above', 'Pump, junction']);
+
+      await open('Resource nodes');
+      expect(entriesOf(element).trim()).toBe('');
+    });
+
+    it('adds belts and pipes to the legend under Factories once a factory is highlighted', async () => {
+      const { element, fixture, tabs, open } = await render('s1');
+      await open('Factories');
+
+      tabs.querySelector<HTMLButtonElement>('.factory-name:not(:disabled)')!.click();
+      await fixture.whenStable();
+
+      expect(entriesOf(element)).toContain('Pipe above its head lift');
+    });
+
+    it('hides the foundations under Pipe design', async () => {
+      const { element, open } = await render('s1');
+      const foundations = element.querySelector<HTMLElement>('.leaflet-foundations-pane')!;
+
+      await open('Pipe design');
+      expect(foundations.style.display).toBe('none');
+
+      await open('Factories');
+      expect(foundations.style.display).toBe('');
+    });
+
+    it("gives a train platform its building's tooltip where the rails are faded", async () => {
+      const { element, fixture, open } = await render('s1');
+      await open('Unknown supply');
+
+      fixture.componentRef.setInput('focus', 'platform-1');
+      await fixture.whenStable();
+
+      expect(element.querySelector('.leaflet-tooltip')?.textContent).toContain(
+        'Build_TrainDockingStation_C',
+      );
     });
   });
 

@@ -5,12 +5,14 @@ import { Api } from '../../api/api';
 import { getDrones } from '../../api/fn/world/get-drones';
 import { loaded } from '../../shared/loaded';
 import { problemMessage, whenAnalysed } from '../../shared/problem';
+import { fadePanes } from '../map/fading';
 import { layerOnTheMap } from '../map/layer-on-the-map';
+import { Strength } from '../map/layers-by-tab';
 import { MapView, ViewAsked } from '../map/map-view';
 import { layerToggle } from '../risks/layer-toggle';
 import { riskChoice } from '../risks/risk-choice';
 import { DroneListing, droneListing, ListedDroneRisk } from './drone-listing';
-import { FlightLineLayer } from './flight-line-layer';
+import { FlightLineLayer, FlightLinesPane } from './flight-line-layer';
 
 export const DronesTabKey = 'drones';
 const UnderTheLayerButtonsOnAPhone = 112;
@@ -25,7 +27,7 @@ export interface DroneChoice {
 export interface DronesOnTheMap {
   readonly choice: DroneChoice;
   readonly offersToggle: Signal<boolean>;
-  readonly shown: WritableSignal<boolean>;
+  readonly switchedOn: WritableSignal<boolean>;
   attach(map: L.Map): void;
 }
 
@@ -33,6 +35,7 @@ export function dronesOnTheMap(
   snapshot: () => { id: string } | undefined,
   openTab: () => string | undefined,
   view: Pick<MapView, 'highlight'>,
+  strength: () => Strength,
   droneClicked: () => void,
 ): DronesOnTheMap {
   const api = inject(Api);
@@ -65,7 +68,8 @@ export function dronesOnTheMap(
     return row && L.latLngBounds(row.kind === 'flight' ? row.line.points : [row.at]);
   });
   const asksToShowTheRow = signal(false);
-  const shown = layerToggle(lit);
+  const switchedOn = layerToggle(lit);
+  const isDrawn = computed(() => strength() !== 'hidden');
   const lines = new FlightLineLayer((drone) =>
     layer.click(() => {
       chosen.set(drone);
@@ -81,7 +85,10 @@ export function dronesOnTheMap(
   };
   const layer = layerOnTheMap({
     add: (map) => lines.attach(map),
-    draws: [() => (shown() ? lines.draw(flights(), chosenOne()) : lines.draw([], null))],
+    draws: [
+      () => (isDrawn() ? lines.draw(flights(), chosenOne()) : lines.draw([], null)),
+      (map) => fadePanes(map, [FlightLinesPane], strength()),
+    ],
     moves: {
       view,
       litRisk: () => viewOf(lit()?.place),
@@ -92,7 +99,7 @@ export function dronesOnTheMap(
   return {
     choice: { listing, chosen, pickedRisk, asksToShowTheRow },
     offersToggle: computed(() => flights().length > 0),
-    shown,
+    switchedOn,
     attach: layer.attach,
   };
 }

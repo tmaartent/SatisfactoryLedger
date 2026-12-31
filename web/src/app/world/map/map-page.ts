@@ -34,6 +34,7 @@ import { LiftPanel } from '../shown/lift-panel';
 import { whatIsShownFromAbove } from '../shown/what-is-shown';
 import { seenPart } from '../seen-part';
 import { ignoreClicksOn, layerOnTheMap } from './layer-on-the-map';
+import { layersByTab } from './layers-by-tab';
 import { mapView, ViewAsked, ViewRequest } from './map-view';
 import { MapArt } from './map-art';
 import { HiddenNodes } from './hidden-nodes';
@@ -178,6 +179,22 @@ export class MapPage {
       return { width, height };
     },
   });
+  protected readonly layers = layersByTab({
+    openTab: () => this.openTab(),
+    closed: () => this.sidebar.collapsed(),
+    hasSnapshot: () => !!this.id(),
+    highlightsAFactory: () => this.highlight()?.of === 'factory',
+    switchedOn: {
+      rails: () => this.rails.switchedOn(),
+      vehiclePaths: () => this.vehicles.switchedOn(),
+      flightLines: () => this.drones.switchedOn(),
+    },
+  });
+  protected readonly logisticsInTheLegend = computed(() => {
+    if (this.layers.inTheLegend('belts')) return 'Splitter, lift, storage';
+    if (this.layers.inTheLegend('buildings')) return 'Storage';
+    return this.layers.inTheLegend('pipes') ? 'Pump, junction, valve' : null;
+  });
   protected readonly pipeRisks = pipeRisksOnTheMap(
     () => this.snapshotParams(),
     () => this.openTab(),
@@ -190,6 +207,7 @@ export class MapPage {
     () => loaded(this.world)?.rails,
     () => this.openTab(),
     this.view,
+    () => this.layers.strength('rails'),
   );
   protected readonly vehicles = vehiclesOnTheMap(
     () => this.snapshotParams(),
@@ -198,12 +216,14 @@ export class MapPage {
     (item) => this.names.item(item),
     () => loaded(this.analysis)?.truckStations,
     this.view,
+    () => this.layers.strength('vehiclePaths'),
     () => this.sidebar.show(VehiclesTabKey),
   );
   protected readonly drones = dronesOnTheMap(
     () => this.snapshotParams(),
     () => this.openTab(),
     this.view,
+    () => this.layers.strength('flightLines'),
     () => this.sidebar.show(DronesTabKey),
   );
   protected readonly foundations = foundationsOf(() => this.snapshotParams());
@@ -211,6 +231,7 @@ export class MapPage {
     this.foundations,
     () => this.ownSlabs(),
     () => this.shown.fromAbove(),
+    () => this.layers.strength('foundations') === 'shown',
   );
   protected readonly trackKeyColours = trackKeyColours;
   protected readonly markerColours = markerColours;
@@ -291,6 +312,8 @@ export class MapPage {
     says: this.says,
     highlight: this.highlight,
     shown: this.shown.fromAbove,
+    strength: (of) => this.layers.strength(of),
+    keepsTheLogisticsOfTheFactory: () => this.layers.keepsTheLogisticsOfTheFactory(),
     platformsAreOnTheRailLayer: () => this.rails.showsPlatforms(),
     explainable: (machine) => this.explainer.explainable(machine),
     explain: (machine) => this.explainer.explain(machine, this.id()!),
@@ -323,11 +346,8 @@ export class MapPage {
   private readonly focusLayer = L.layerGroup();
   private readonly sidebar = inject(SidebarTabs);
   private readonly openTab = computed(() => this.sidebar.current()?.key);
-  private readonly showsNodes = computed(
-    () => !this.id() || this.openTab() === 'nodes' || this.openTab() === 'arrangements',
-  );
   private readonly nodesShown = computed(() =>
-    this.showsNodes() ? shownNodes(loaded(this.nodes) ?? [], this.hiddenNodes.hidden()) : [],
+    this.layers.showsNodes() ? shownNodes(loaded(this.nodes) ?? [], this.hiddenNodes.hidden()) : [],
   );
   private readonly everythingInTheWorld = computed((): ViewAsked | null => {
     if (!this.id()) {

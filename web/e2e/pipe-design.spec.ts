@@ -602,7 +602,7 @@ test.describe('the pipes while the analysis service works them out (BR-A22, BR-A
 });
 
 test.describe('the resource nodes on a snapshot (BR-W9)', () => {
-  test('are on the map only under Resource nodes and Arrangements', async ({ page }) => {
+  test('are on the map only under Resource nodes', async ({ page }) => {
     await page.route('**/api/v1/catalog/icons', (route) =>
       route.fulfill({ json: { gameVersion: '1.1', descriptors: ['Desc_OreIron_C'] } }),
     );
@@ -613,9 +613,9 @@ test.describe('the resource nodes on a snapshot (BR-W9)', () => {
     await expect(pins).toHaveCount(0);
     await open(page, 'Resource nodes');
     await expect(pins).not.toHaveCount(0);
-    await open(page, 'Arrangements');
-    await expect(pins).not.toHaveCount(0);
     await evidence(page, 'nodes-under-their-tab', page.locator('.map'));
+    await open(page, 'Arrangements');
+    await expect(pins).toHaveCount(0);
     await open(page, 'Pipe design');
     await expect(pins).toHaveCount(0);
   });

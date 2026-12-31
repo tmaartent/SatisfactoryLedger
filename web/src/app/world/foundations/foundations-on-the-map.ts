@@ -41,6 +41,7 @@ export function foundationsOnTheMap(
   { fromAbove }: Pick<Foundations, 'fromAbove'>,
   highlighted: () => OwnSlabs | null,
   whatIsShown: () => ShownFromAbove,
+  layerIsShown: () => boolean,
 ): {
   attach(map: L.Map): void;
 } {
@@ -90,6 +91,7 @@ export function foundationsOnTheMap(
   return layerOnTheMap({
     add: (map) => CanvasUnderTheBuildings.createPane(map),
     draws: [
+      (map) => CanvasUnderTheBuildings.showPane(map, layerIsShown()),
       (map) => {
         const slabs = fromAbove();
         startOver();

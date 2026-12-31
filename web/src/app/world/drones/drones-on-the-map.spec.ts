@@ -2,12 +2,13 @@ import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import * as L from 'leaflet';
 
+import { Strength } from '../map/layers-by-tab';
 import { Api } from '../../api/api';
 import { DroneResponse } from '../../api/models/drone-response';
 import { DronesResponse } from '../../api/models/drones-response';
 import { removeMapWorkingAroundLeafletAnimations } from '../map/leaflet-animations-workaround';
 import { ViewAsked } from '../map/map-view';
-import { DroneChoice, dronesOnTheMap } from './drones-on-the-map';
+import { DroneChoice, DronesOnTheMap, dronesOnTheMap } from './drones-on-the-map';
 
 const maps: L.Map[] = [];
 
@@ -76,8 +77,15 @@ async function onAMap(answer: DronesResponse = aFleet) {
   const openTab = signal('drones');
   const highlight = vi.fn<(view: ViewAsked) => void>();
   const droneClicked = vi.fn();
-  const drones = TestBed.runInInjectionContext(() =>
-    dronesOnTheMap(() => ({ id: 's1' }), openTab, { highlight }, droneClicked),
+  const strengthOnTheTab = signal<Strength>('shown');
+  const drones: DronesOnTheMap = TestBed.runInInjectionContext(() =>
+    dronesOnTheMap(
+      () => ({ id: 's1' }),
+      openTab,
+      { highlight },
+      () => (drones.switchedOn() ? strengthOnTheTab() : 'hidden'),
+      droneClicked,
+    ),
   );
   const container = document.createElement('div');
   document.body.append(container);
@@ -119,6 +127,8 @@ async function onAMap(answer: DronesResponse = aFleet) {
     clickBesideTheLines,
     highlight,
     droneClicked,
+    strengthOnTheTab,
+    pane: () => container.querySelector<HTMLElement>('.leaflet-flight-lines-pane'),
   };
 }
 
@@ -146,14 +156,26 @@ describe('dronesOnTheMap', () => {
     expect(drones.offersToggle()).toBe(false);
   });
 
+  it('fades the lines where the open tab fades them, and draws none where it hides them', async () => {
+    const { drawn, pane, strengthOnTheTab } = await onAMap();
+
+    strengthOnTheTab.set('faded');
+    TestBed.tick();
+    expect([pane()?.style.opacity, drawn('path.flight-line').length]).toEqual(['0.15', 2]);
+
+    strengthOnTheTab.set('hidden');
+    TestBed.tick();
+    expect(drawn(everyMark)).toHaveLength(0);
+  });
+
   it('hides the lines and their arrows when switched off and draws them again when switched on', async () => {
     const { drones, drawn } = await onAMap();
 
-    drones.shown.set(false);
+    drones.switchedOn.set(false);
     TestBed.tick();
     expect(drawn(everyMark)).toHaveLength(0);
 
-    drones.shown.set(true);
+    drones.switchedOn.set(true);
     TestBed.tick();
     expect(drawn('path.flight-line')).toHaveLength(2);
   });
@@ -250,12 +272,12 @@ describe('dronesOnTheMap', () => {
     it('switches the flight lines on again for a picked risk', async () => {
       const { drones, drawn } = await onAMap(withRisks);
       drones.choice.chosen.set(ofNorth);
-      drones.shown.set(false);
+      drones.switchedOn.set(false);
       TestBed.tick();
 
       pick(drones.choice, ofNorth);
 
-      expect(drones.shown()).toBe(true);
+      expect(drones.switchedOn()).toBe(true);
       expect(drawn('path.flight-line')).toHaveLength(2);
     });
 
@@ -272,11 +294,11 @@ describe('dronesOnTheMap', () => {
         { lat: -0, lng: 80 },
       ]);
 
-      drones.shown.set(false);
+      drones.switchedOn.set(false);
       TestBed.tick();
       expect(drawn('.port-without-a-flight')).toHaveLength(0);
 
-      drones.shown.set(true);
+      drones.switchedOn.set(true);
       drones.choice.chosen.set(null);
       TestBed.tick();
       expect(drawn('.port-without-a-flight')).toHaveLength(0);
