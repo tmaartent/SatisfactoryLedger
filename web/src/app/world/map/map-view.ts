@@ -5,8 +5,8 @@ import { ScreenBox } from '../seen-part';
 import { HoldableLeafletMap, holdToExtent, MapExtent } from './hold-to-extent';
 import {
   RemovableLeafletMap,
-  removeMapWorkingAroundLeafletZoomTimer,
-} from './leaflet-zoom-timer-workaround';
+  removeMapWorkingAroundLeafletAnimations,
+} from './leaflet-animations-workaround';
 
 export interface ViewAsked {
   bounds: L.LatLngBounds;
@@ -15,7 +15,7 @@ export interface ViewAsked {
   maxZoom?: number;
 }
 
-export interface ViewAskedFor {
+export interface ViewRequest {
   what: string | object;
   view: ViewAsked | null;
 }
@@ -30,8 +30,8 @@ export interface ViewableMap extends HoldableLeafletMap, RemovableLeafletMap {
 }
 
 export interface MapViewAsks {
-  link: () => ViewAskedFor | null;
-  highlight: () => ViewAskedFor | null;
+  link: () => ViewRequest | null;
+  highlight: () => ViewRequest | null;
   everything: () => ViewAsked | null;
   extent: () => MapExtent | null;
   leastZoomWithoutExtent: number;
@@ -47,9 +47,9 @@ export interface MapView {
 
 type Ask = 'link' | 'highlight' | 'everything';
 
-type Asked = Record<Ask, ViewAskedFor | null>;
+type Asked = Record<Ask, ViewRequest | null>;
 
-interface Request {
+interface RequestState {
   what: string | object | null;
   turn: number;
   over: boolean;
@@ -66,10 +66,10 @@ export function mapView(asks: MapViewAsks): MapView {
   let fitsThisFrame = 0;
   let frame = 0;
   let turn = 0;
-  const requests: Record<Ask, Request> = {
+  const requests: Record<Ask, RequestState> = {
     link: { what: null, turn, over: true },
     highlight: { what: null, turn, over: true },
-    everything: { what: 'everything', turn, over: false },
+    everything: { what: null, turn, over: true },
   };
 
   const coveredSides = () => {
@@ -140,8 +140,8 @@ export function mapView(asks: MapViewAsks): MapView {
   const newestThenStrongest = () =>
     [...strongestFirst].sort((one, other) => requests[other].turn - requests[one].turn);
 
-  const letGoOf = (asks: readonly Ask[]) => {
-    for (const ask of asks) requests[ask].over = true;
+  const letGoOf = (given: readonly Ask[]) => {
+    for (const ask of given) requests[ask].over = true;
   };
 
   const leaveItToThePlayer = () => {
@@ -174,7 +174,7 @@ export function mapView(asks: MapViewAsks): MapView {
     cancelAnimationFrame(frame);
     const left = map;
     map = undefined;
-    if (left) removeMapWorkingAroundLeafletZoomTimer(left);
+    if (left) removeMapWorkingAroundLeafletAnimations(left);
   });
 
   const asked = (): Asked => ({

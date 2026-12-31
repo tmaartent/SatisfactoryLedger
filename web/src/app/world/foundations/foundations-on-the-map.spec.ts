@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import * as L from 'leaflet';
 
-import { removeMapWorkingAroundLeafletZoomTimer } from '../map/leaflet-zoom-timer-workaround';
+import { removeMapWorkingAroundLeafletAnimations } from '../map/leaflet-animations-workaround';
 import { everythingFromAbove, ShownFromAbove } from '../shown/what-is-shown';
 import { foundationsOnTheMap, OwnSlabs } from './foundations-on-the-map';
 import { SlabFromAbove } from './slabs-from-above';
@@ -62,7 +62,7 @@ beforeEach(() => {
 afterEach(() => {
   for (const map of maps.splice(0)) {
     const container = map.getContainer();
-    removeMapWorkingAroundLeafletZoomTimer(map);
+    removeMapWorkingAroundLeafletAnimations(map);
     container.remove();
   }
   vi.restoreAllMocks();

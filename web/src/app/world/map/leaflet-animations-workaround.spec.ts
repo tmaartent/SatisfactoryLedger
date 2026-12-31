@@ -1,5 +1,5 @@
 import * as L from 'leaflet';
-import { removeMapWorkingAroundLeafletZoomTimer } from './leaflet-zoom-timer-workaround';
+import { removeMapWorkingAroundLeafletAnimations } from './leaflet-animations-workaround';
 
 describe("taking a map down while it zooms, around Leaflet's zoom timer", () => {
   const any3d = L.Browser.any3d;
@@ -30,7 +30,7 @@ describe("taking a map down while it zooms, around Leaflet's zoom timer", () => 
   it('leaves nothing for the zoom timer to trip over', () => {
     const map = zoomingMap();
 
-    removeMapWorkingAroundLeafletZoomTimer(map);
+    removeMapWorkingAroundLeafletAnimations(map);
 
     expect(() => vi.advanceTimersByTime(1000)).not.toThrow();
   });
@@ -63,7 +63,7 @@ describe('taking a map down while it pans back to its extent', () => {
     ]);
     map.panTo([0, 0]);
 
-    removeMapWorkingAroundLeafletZoomTimer(map);
+    removeMapWorkingAroundLeafletAnimations(map);
     await new Promise((done) => setTimeout(done, 500));
 
     expect(errors).toEqual([]);

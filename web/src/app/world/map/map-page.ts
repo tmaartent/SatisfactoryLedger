@@ -34,7 +34,7 @@ import { LiftPanel } from '../shown/lift-panel';
 import { whatIsShownFromAbove } from '../shown/what-is-shown';
 import { seenPart } from '../seen-part';
 import { ignoreClicksOn, layerOnTheMap } from './layer-on-the-map';
-import { mapView, ViewAsked, ViewAskedFor } from './map-view';
+import { mapView, ViewAsked, ViewRequest } from './map-view';
 import { MapArt } from './map-art';
 import { HiddenNodes } from './hidden-nodes';
 import { pipeRisksOnTheMap } from '../design-risks/pipe-risks-on-the-map';
@@ -358,7 +358,7 @@ export class MapPage {
   private readonly linkClickedAgain = toSignal(
     this.router.events.pipe(filter((event) => event instanceof NavigationSkipped)),
   );
-  private readonly linkedBuildable = computed((): ViewAskedFor | null => {
+  private readonly linkedBuildable = computed((): ViewRequest | null => {
     const piece = this.focus();
     if (!piece) return null;
     const point = this.linkedPoint();

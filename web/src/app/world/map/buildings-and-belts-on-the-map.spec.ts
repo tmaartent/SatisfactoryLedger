@@ -10,7 +10,7 @@ import { BuildableFacts, buildableText } from '../buildable-text';
 import { HeldBackMachine } from '../explain/explainer';
 import { TracedFactory, outlineColours } from '../area/factory-outlines';
 import { Highlight, buildingsAndBeltsOnTheMap } from './buildings-and-belts-on-the-map';
-import { removeMapWorkingAroundLeafletZoomTimer } from './leaflet-zoom-timer-workaround';
+import { removeMapWorkingAroundLeafletAnimations } from './leaflet-animations-workaround';
 import { everythingFromAbove } from '../shown/what-is-shown';
 import { purityColours, statusColours } from '../piece-colour';
 
@@ -20,7 +20,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   for (const map of maps.splice(0)) {
     const container = map.getContainer();
-    removeMapWorkingAroundLeafletZoomTimer(map);
+    removeMapWorkingAroundLeafletAnimations(map);
     container.remove();
   }
 });

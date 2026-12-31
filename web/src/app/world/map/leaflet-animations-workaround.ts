@@ -3,7 +3,6 @@ import 'leaflet';
 declare module 'leaflet' {
   interface Map {
     _animatingZoom: boolean;
-    _panAnim?: PosAnimation;
     _stop(): this;
   }
 }
@@ -14,7 +13,7 @@ export interface RemovableLeafletMap {
   remove(): unknown;
 }
 
-export function removeMapWorkingAroundLeafletZoomTimer(map: RemovableLeafletMap): void {
+export function removeMapWorkingAroundLeafletAnimations(map: RemovableLeafletMap): void {
   map._animatingZoom = false;
   map.remove();
   map._panAnim?.off();

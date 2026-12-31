@@ -1,14 +1,14 @@
 import * as L from 'leaflet';
 import { Area } from '../area/area-model';
 import { AreaDrag, AreaSelection } from './area-selection';
-import { removeMapWorkingAroundLeafletZoomTimer } from './leaflet-zoom-timer-workaround';
+import { removeMapWorkingAroundLeafletAnimations } from './leaflet-animations-workaround';
 
 const maps: L.Map[] = [];
 
 afterEach(() => {
   for (const map of maps.splice(0)) {
     const container = map.getContainer();
-    removeMapWorkingAroundLeafletZoomTimer(map);
+    removeMapWorkingAroundLeafletAnimations(map);
     container.remove();
   }
 });

@@ -4,7 +4,7 @@ import * as L from 'leaflet';
 
 import { ScreenBox } from '../seen-part';
 import { MapExtent } from './hold-to-extent';
-import { mapView, ViewAsked, ViewAskedFor, ViewableMap } from './map-view';
+import { mapView, ViewAsked, ViewRequest, ViewableMap } from './map-view';
 
 const everything = L.latLngBounds([0, 0], [100, 100]);
 const factory = L.latLngBounds([10, 10], [20, 20]);
@@ -12,15 +12,15 @@ const building = L.latLngBounds([5, 5], [5, 5]);
 const route = L.latLngBounds([50, 50], [60, 60]);
 const wholeScreen: ScreenBox = { left: 0, top: 0, right: 800, bottom: 600 };
 
-const theLinkedBuilding: ViewAskedFor = {
+const theLinkedBuilding: ViewRequest = {
   what: 'building-1',
   view: { bounds: building, margin: 0, maxZoom: 1 },
 };
-const theFactory: ViewAskedFor = {
+const theFactory: ViewRequest = {
   what: 'factory-1',
   view: { bounds: factory, margin: 48, maxZoom: 1 },
 };
-const notFoundYet = (asked: ViewAskedFor): ViewAskedFor => ({ ...asked, view: null });
+const notFoundYet = (asked: ViewRequest): ViewRequest => ({ ...asked, view: null });
 
 function aMap() {
   const listeners: { type: string; once: boolean; fn: () => void }[] = [];
@@ -52,8 +52,8 @@ function aMap() {
 
 function whatIsAsked(seen = wholeScreen) {
   const asked = {
-    link: signal<ViewAskedFor | null>(null),
-    highlight: signal<ViewAskedFor | null>(null),
+    link: signal<ViewRequest | null>(null),
+    highlight: signal<ViewRequest | null>(null),
     everything: signal<ViewAsked | null>(null),
   };
   const extent = signal<MapExtent | null>(null);
