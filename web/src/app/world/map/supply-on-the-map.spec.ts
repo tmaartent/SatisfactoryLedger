@@ -80,7 +80,7 @@ function onAMap(
         building: (id) => `building ${id}`,
         icon: () => icon,
       },
-      view: { highlight: (asked) => moves.push(asked) },
+      mapView: { highlight: (asked) => moves.push(asked) },
     }),
   );
   supply.attach(map);
@@ -233,6 +233,16 @@ describe('the supply on the map', () => {
       'unused',
     );
     expect(icons()).toHaveLength(2);
+  });
+
+  it('puts the icon of another item in the same place below the first, clear of its amount', () => {
+    const { icons } = onAMap(
+      { unusedSupply: [miner('a', 0, 0, 60), miner('b', 0, 0, 50, 'Desc_Coal_C')] },
+      'unused',
+      3,
+    );
+    const down = icons().map((icon) => icon.parentElement?.style.marginTop);
+    expect(down).toEqual(['0px', '56px']);
   });
 
   it('splits the ring of merged sources of unknown rate by how many have which stock', () => {

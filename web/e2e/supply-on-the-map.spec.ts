@@ -39,7 +39,7 @@ async function open(page: Page, tab: string): Promise<void> {
 test.describe('the sources on the map under the supply tabs', () => {
   test.beforeEach(({ page }) => drawnItemIcons(page));
 
-  test('come once the analysis is in, merge where they overlap, and go with their tab', async ({
+  test('come once the analysis is in, merge where they overlap, go with their tab, come apart on a click, and are selected on the next', async ({
     page,
   }) => {
     const letTheAnalysisIn = await holdBack(page, /\/analysis$/);
@@ -65,15 +65,8 @@ test.describe('the sources on the map under the supply tabs', () => {
 
     await open(page, 'Info');
     await expect(icons(page)).toHaveCount(0);
-  });
 
-  test('come apart on a click, and a click on a single one selects it as its row does', async ({
-    page,
-  }) => {
-    await page.goto(`/snapshots/${pipes}/map`);
-    await whole(page);
     await open(page, 'Unused supply');
-    await mapStoppedMoving(page);
     const water = page.getByRole('button', { name: /sources of Water/ }).first();
     const before = await water.getAttribute('aria-label');
 

@@ -327,7 +327,7 @@ export class MapPage {
     choose: (focus) =>
       void this.router.navigate([], { queryParams: { focus }, queryParamsHandling: 'merge' }),
     names: this.names,
-    view: this.view,
+    mapView: this.view,
   });
   protected readonly factoryOptions = computed(() => {
     const factories = loaded(this.factories) ?? [];
@@ -389,7 +389,12 @@ export class MapPage {
     const point = this.linkedPoint();
     return {
       what: [this.id(), piece, this.linkClickedAgain()?.id].join(' '),
-      view: point && { bounds: L.latLngBounds([point, point]), margin: 0, maxZoom: 1 },
+      view: point && {
+        bounds: L.latLngBounds([point, point]),
+        margin: 0,
+        maxZoom: 1,
+        keepsACloserZoom: true,
+      },
     };
   });
   private readonly extent = computed(() =>

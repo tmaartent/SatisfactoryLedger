@@ -914,6 +914,23 @@ describe('the world map of a snapshot', () => {
     expect(entries[0].querySelector('a')?.getAttribute('href')).toContain('focus=miner-1');
   });
 
+  it('draws the listed sources on the map under their tab, and selects one on a click as its row does', async () => {
+    const { fixture, element, open } = await render('s1');
+    const icons = () => element.querySelectorAll<HTMLElement>('.supply-marker');
+    expect(icons()).toHaveLength(0);
+
+    await open('Unused supply');
+    expect(icons()).toHaveLength(1);
+    expect(element.querySelector('.legend')?.textContent).toContain('Left over');
+
+    icons()[0].click();
+    await fixture.whenStable();
+    expect(TestBed.inject(Router).url).toContain('focus=miner-1');
+
+    await open('Info');
+    expect(icons()).toHaveLength(0);
+  });
+
   it('brings the map back to a place whose link is clicked again, and lowers a sheet at full height to show it', async () => {
     const { fixture, sidebar, tabs, open } = await render('s1', null, 'miner-1');
     await open('Unused supply');

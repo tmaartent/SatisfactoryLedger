@@ -33,7 +33,7 @@ export interface SupplyOnTheMapView {
   readonly chosen: () => string | undefined;
   readonly choose: (id: string) => void;
   readonly names: Pick<CatalogNames, 'item' | 'building' | 'icon'>;
-  readonly view: Pick<MapView, 'highlight'>;
+  readonly mapView: Pick<MapView, 'highlight'>;
 }
 
 interface RingPart {
@@ -57,6 +57,7 @@ const LeastPartLeft = 0.001;
 const AmountsFromZoom = -1;
 const SmallestIcon = 24;
 const LargestIcon = 38;
+const IconWithItsAmount = LargestIcon + 18;
 
 const leftOver: RingPart = { label: 'Left over', colour: '#ffca28' };
 const taken: RingPart = { label: 'Taken', colour: '#546e7a' };
@@ -153,7 +154,7 @@ export function supplyOnTheMap(view: SupplyOnTheMapView): SupplyOnTheMap {
     const comeApart = group.some((source) => !wouldOverlap(map, first, source, map.getMaxZoom()));
     if (comeApart) {
       const bounds = L.latLngBounds(group.map(({ position }) => toMapPoint(position)));
-      view.view.highlight({ bounds, margin: LargestIcon });
+      view.mapView.highlight({ bounds, margin: LargestIcon });
       return;
     }
     const at = group.findIndex(({ id }) => id === view.chosen());
@@ -164,8 +165,14 @@ export function supplyOnTheMap(view: SupplyOnTheMapView): SupplyOnTheMap {
     icons.clearLayers();
     const groups = merged(map);
     const most = Math.max(...groups.map(total));
-    for (const group of groups) {
+    const wouldNeverComeApart = (one: Source, other: Source) =>
+      wouldOverlap(map, one, other, map.getMaxZoom());
+    for (const [at, group] of groups.entries()) {
       const [first] = group;
+      const otherItemsInItsPlace = groups
+        .slice(0, at)
+        .filter(([other]) => wouldNeverComeApart(first, other)).length;
+      const down = otherItemsInItsPlace * IconWithItsAmount;
       const rate = total(group);
       const size = Math.round(
         SmallestIcon + (LargestIcon - SmallestIcon) * Math.sqrt(rate / most || 0),
@@ -183,6 +190,7 @@ export function supplyOnTheMap(view: SupplyOnTheMapView): SupplyOnTheMap {
         icon: L.divIcon({
           className: '',
           iconSize: [0, 0],
+          iconAnchor: [0, -down],
           html: iconHtml({
             name,
             size,
@@ -196,7 +204,7 @@ export function supplyOnTheMap(view: SupplyOnTheMapView): SupplyOnTheMap {
       marker
         .bindTooltip(isMerged ? `<b>${escapeHtml(name)}</b><br>${amount} together` : first.says, {
           direction: 'top',
-          offset: [0, -size / 2],
+          offset: [0, down - size / 2],
         })
         .on('click', () => {
           if (touchScreen()) marker.closeTooltip();
