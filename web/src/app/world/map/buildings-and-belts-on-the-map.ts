@@ -57,7 +57,7 @@ const TrainPlatforms = new Set([
 
 type BuildingsOrLines = 'buildings' | 'belts' | 'pipes';
 
-const strengthsApart: readonly BuildingsOrLines[] = ['belts', 'pipes', 'buildings'];
+const eachWithItsOwnStrength: readonly BuildingsOrLines[] = ['belts', 'pipes', 'buildings'];
 
 export type Highlight =
   | {
@@ -231,19 +231,19 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
     linesUnderTheBuildings();
   };
   const showAtItsStrength = (map: L.Map, of: BuildingsOrLines, strength: Strength) => {
+    if (faded.has(of) !== (strength === 'faded')) {
+      if (!faded.delete(of)) faded.add(of);
+      for (const shape of groupsOf[of].flatMap(pathsIn)) fadeOrNot(shape, faded.has(of));
+    }
     if (strength === 'hidden') {
       for (const group of groupsOf[of]) group.remove();
       if (of === 'buildings') tapped.set(null);
       return;
     }
-    if (faded.has(of) !== (strength === 'faded')) {
-      if (!faded.delete(of)) faded.add(of);
-      for (const shape of groupsOf[of].flatMap(pathsIn)) fadeOrNot(shape, faded.has(of));
-    }
     for (const group of groupsOf[of]) group.addTo(map);
   };
   const showAllAtTheirStrength = (map: L.Map) => {
-    const strengths = strengthsApart.map((of) => ({ of, strength: view.strength(of) }));
+    const strengths = eachWithItsOwnStrength.map((of) => ({ of, strength: view.strength(of) }));
     const comesBack = strengths.some(
       ({ of, strength }) =>
         strength !== 'hidden' && groupsOf[of].some((group) => !map.hasLayer(group)),
@@ -259,7 +259,7 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
     for (const [platform, text] of platformTexts) {
       const shape = shapes.get(platform);
       if (isSaidByTheRailLayer) shape?.unbindTooltip();
-      else shape?.bindTooltip(text);
+      else if (shape?.getTooltip()?.getContent() !== text) shape?.bindTooltip(text);
     }
   };
   const tellOf = ({ id, className }: MapBuilding | MapProvider, shape: L.Path, text: string) => {
@@ -336,8 +336,9 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
     );
     const trouble = troublePopup(conveyor, it);
     if (trouble) line.bindPopup(trouble).on('popupopen', () => line.closeTooltip());
-    line.addTo(groups[conveyor.kind === 'pipe' ? 'pipes' : 'belts']);
-    drawnAtItsStrength(line, conveyor.kind === 'pipe' ? 'pipes' : 'belts');
+    const of = conveyor.kind === 'pipe' ? 'pipes' : 'belts';
+    line.addTo(groups[of]);
+    drawnAtItsStrength(line, of);
     shapes.set(conveyor.id, line);
     lines.set(conveyor.id, line);
     cutLines.delete(conveyor.id);
@@ -425,17 +426,17 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
 
   const redrawing =
     (
-      drawnAnew: readonly L.LayerGroup[],
+      emptied: readonly L.LayerGroup[],
       draw: (world: WorldMapResponse) => void,
-      andThen: (map: L.Map) => void = () => undefined,
+      onceDrawn: (map: L.Map) => void = () => undefined,
     ) =>
     (map: L.Map) => {
       const open = [...shapes].find(([, shape]) => shape.getTooltip()?.isOpen());
       const at = open?.[1].getTooltip()?.getLatLng();
       const world = view.world();
-      for (const group of drawnAnew) group.clearLayers();
+      for (const group of emptied) group.clearLayers();
       if (world) draw(world);
-      untracked(() => andThen(map));
+      untracked(() => onceDrawn(map));
       const redrawn = open && shapes.get(open[0]);
       if (at && redrawn && redrawn !== open[1] && !redrawn.getTooltip()?.isOpen())
         redrawn.openTooltip(at);

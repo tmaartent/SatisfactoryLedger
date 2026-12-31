@@ -477,6 +477,19 @@ describe('the buildings and belts on the map', () => {
       expect(tooltipOf('platform')).toContain('Build_TrainDockingStation_C');
     });
 
+    it('stays open on a platform when the analysis draws the buildings again', () => {
+      const { hover, tooltips, analysis: found } = onAMap();
+      hover('platform');
+      expect(tooltips()).toHaveLength(1);
+
+      found.set({ ...analysis });
+      TestBed.tick();
+
+      expect(tooltips().map(({ textContent }) => textContent)).toEqual([
+        expect.stringContaining('Build_TrainDockingStation_C'),
+      ]);
+    });
+
     it('opens on a piece asked for, at the place it is given', () => {
       const { buildings, tooltips } = onAMap();
 
@@ -702,6 +715,19 @@ describe('the buildings and belts on the map', () => {
       keepsTheLogisticsOfTheFactory.set(false);
       TestBed.tick();
       expect(all.filter(isDrawn)).toEqual(buildings);
+    });
+
+    it('gives the belts of the highlighted factory their full strength where all others are hidden, also right after they were faded', () => {
+      const { set, look, highlight, keepsTheLogisticsOfTheFactory } = onAMapWithThem([ironHub]);
+      highlight.set({ ...highlightedIronHub, own: new Set(['belt', 'pump']) });
+      TestBed.tick();
+      const before = ['belt', 'pump'].map(look);
+      set({ belts: 'faded', pipes: 'faded' });
+
+      keepsTheLogisticsOfTheFactory.set(true);
+      set({ belts: 'hidden', pipes: 'hidden' });
+
+      expect(['belt', 'pump'].map(look)).toEqual(before);
     });
 
     it('shows every belt again once, also after those of a highlighted factory', () => {

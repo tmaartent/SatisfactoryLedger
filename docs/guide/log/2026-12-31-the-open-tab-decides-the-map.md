@@ -25,6 +25,10 @@ Files, in `web/src/app/world/`:
 
 **Speed,** on a made-up world of 41,000 lines and 20,000 buildings (the recorded Pipe Test World, 58 times), on a desktop: about 0.1 s to hide, 0.14 s to 0.4 s to bring everything back. Not measured on the owner's world.
 
+`/code-review` found three faults, now fixed: a highlighted factory's belts stayed faint on Factories right after a supply tab, a platform's open tooltip closed when the analysis arrived, and a faded platform of the rail layer still took the mouse from the building under it.
+
+**The page test's world is put together:** the recorded Truck Test World with the rails of the Rail Test World, one made-up drone, and a drawn picture instead of the game's. No recorded world has them all.
+
 ## Points worth noticing
 
 No .NET this time. In the primer:
@@ -42,9 +46,9 @@ The layers' interfaces grow by one function each. Their `shown` is now called `s
 
 ## Shortcuts
 
-- **What stands on a belt or a pipe is told from its class name** (`logisticsAlong`), as the prototype did. The deep version is the World module's answer saying so for each piece.
-- **The rails, vehicle paths and flight lines are drawn anew** when they come back, as their buttons always did. The deep version keeps them and hides their pane; card 5 of the review (*a pane of lines on the map*) is the place for it.
-- **The legend's texts** are still written out in the page.
+- **What stands on a belt or a pipe is told from its class name** (`logisticsAlong`), as the prototype did. World knows it already (`GameClasses`), so this is a second copy. The deep version is the map's answer saying so for each piece; not now, because it changes the API and this step is web only.
+- **The rails, vehicle paths and flight lines are drawn anew** when they come back, as their buttons always did. The deep version keeps them and hides their pane; card 5 of the review (*a pane of lines on the map*) is the place for it; not now, because it works as the buttons always have.
+- **The legend's other texts** are still written out in the page. The deep version is each layer giving its own keys, as the vehicle paths do; not now, because the texts didn't change.
 
 ## Technical choices to overrule
 

@@ -1,6 +1,6 @@
 import { Page } from '@playwright/test';
 
-import { factory, pipes, rails, snapshot, trucks } from './api';
+import { factory, holdBack, pipes, rails, snapshot, trucks } from './api';
 import recorded from './fixtures/api.json' with { type: 'json' };
 import { mapStoppedMoving } from './map';
 import { evidence, expect, phone, tabLiesOverPage, test, whole } from './test';
@@ -157,6 +157,7 @@ test.describe('The open tab decides what the map shows', () => {
     await expectLines(page, { ...allFaded, rails: '1', 'rail-marks': '1' });
     await expect(picture(page)).toHaveCSS('filter', 'saturate(0.35) brightness(0.65)');
     await expect(legend(page)).toContainText('Rails');
+    await expect(page.locator('path.freight-platform').first()).toHaveCSS('pointer-events', 'auto');
     await expect(legend(page)).not.toContainText('Vehicle paths');
     expect(await strengthOnTheCanvas(page)).toBe(everything);
     await evidence(page, 'other-lines-faded-under-trains', page.locator('.map'));
@@ -169,6 +170,8 @@ test.describe('The open tab decides what the map shows', () => {
 
     await open(page, 'Vehicles');
     await expectLines(page, { ...allFaded, 'vehicle-paths': '1' });
+    const platform = page.locator('path.freight-platform').first();
+    await expect(platform).toHaveCSS('pointer-events', 'none');
     await open(page, 'Drones');
     await expectLines(page, { ...allFaded, 'flight-lines': '1' });
 
@@ -228,9 +231,13 @@ test.describe('The open tab decides what the map shows', () => {
   test('keeps the belts of the highlighted factory under Factories, and no others', async ({
     page,
   }) => {
+    const letTheMapIn = await holdBack(page, /\/map$/);
     await page.goto(`${mapOf(snapshot)}?factory=${factory}`);
     await whole(page);
     await open(page, 'Factories');
+    expect(await strengthOnTheCanvas(page)).toBe(0);
+    await letTheMapIn();
+    await expect.poll(() => strengthOnTheCanvas(page)).toBeGreaterThan(0);
     await mapStoppedMoving(page);
     await expect(legend(page)).toContainText('Belt');
     const withItsBelts = await strengthOnTheCanvas(page);

@@ -175,6 +175,16 @@ describe('layersByTab: the open tab decides what the map shows', () => {
     ]);
   });
 
+  it('says in the legend what the square of the logistics stands for on the tab', () => {
+    const map = onTab(undefined);
+    const said = ['info', 'factories', 'pipe-design', 'nodes'].map((tab) => {
+      map.openTab.set(tab);
+      return map.logisticsInTheLegend();
+    });
+
+    expect(said).toEqual(['Splitter, lift, storage', 'Storage', 'Pump, junction, valve', null]);
+  });
+
   it('keeps the legend of a layer that is switched off where the tab shows it', () => {
     const map = onTab('info');
 

@@ -1,5 +1,11 @@
 import { computed, Signal } from '@angular/core';
 
+import { PipeDesignTabKey } from '../design-risks/pipe-risk-choice';
+import { DronesTabKey } from '../drones/drones-on-the-map';
+import { RailDesignTabKey, TrainsTabKey } from '../rails/rail-risk-choice';
+import { PathDesignTabKey } from '../vehicles/path-design-choice';
+import { VehiclesTabKey } from '../vehicles/vehicle-choice';
+
 export type SwitchedLayer = 'rails' | 'vehiclePaths' | 'flightLines';
 
 export type Layer = 'buildings' | 'foundations' | 'belts' | 'pipes' | SwitchedLayer;
@@ -26,6 +32,7 @@ export interface LayersByTab {
   readonly dimsThePicture: Signal<boolean>;
   readonly showsNodes: Signal<boolean>;
   readonly keepsTheLogisticsOfTheFactory: Signal<boolean>;
+  readonly logisticsInTheLegend: Signal<string | null>;
   strength(layer: Layer): Strength;
   offersSwitch(layer: SwitchedLayer): boolean;
   inTheLegend(layer: Layer): boolean;
@@ -52,15 +59,15 @@ const onlyBuildings: TabOnTheMap = {
 };
 
 const tabs = new Map<string | undefined, TabOnTheMap>([
-  ['trains', railsInFront],
-  ['rail-design', railsInFront],
-  ['vehicles', vehiclePathsInFront],
-  ['path-design', vehiclePathsInFront],
-  ['drones', { own: 'flightLines', fades: ['rails', 'vehiclePaths'], dimsThePicture: true }],
+  [TrainsTabKey, railsInFront],
+  [RailDesignTabKey, railsInFront],
+  [VehiclesTabKey, vehiclePathsInFront],
+  [PathDesignTabKey, vehiclePathsInFront],
+  [DronesTabKey, { own: 'flightLines', fades: ['rails', 'vehiclePaths'], dimsThePicture: true }],
   ['factories', { ...onlyBuildings, keepsTheLogisticsOfAFactory: true }],
   ['arrangements', onlyBuildings],
   [
-    'pipe-design',
+    PipeDesignTabKey,
     {
       hides: ['buildings', 'foundations', 'belts', 'rails', 'vehiclePaths', 'flightLines'],
       dimsThePicture: true,
@@ -98,6 +105,9 @@ export function layersByTab(view: LayersByTabView): LayersByTab {
     if (hides?.includes(layer)) return 'hidden';
     return fades?.includes(layer) ? 'faded' : 'shown';
   };
+  const inTheLegend = (layer: Layer) =>
+    strengthOnTheTab(layer) === 'shown' ||
+    ((layer === 'belts' || layer === 'pipes') && keepsTheLogisticsOfTheFactory());
 
   return {
     dimsThePicture: computed(() => !!tab().dimsThePicture),
@@ -105,8 +115,11 @@ export function layersByTab(view: LayersByTabView): LayersByTab {
     keepsTheLogisticsOfTheFactory,
     strength: (layer) => (isSwitchedOff(layer) ? 'hidden' : strengthOnTheTab(layer)),
     offersSwitch: (layer) => strengthOnTheTab(layer) !== 'hidden',
-    inTheLegend: (layer) =>
-      strengthOnTheTab(layer) === 'shown' ||
-      ((layer === 'belts' || layer === 'pipes') && keepsTheLogisticsOfTheFactory()),
+    inTheLegend,
+    logisticsInTheLegend: computed(() => {
+      if (inTheLegend('belts')) return 'Splitter, lift, storage';
+      if (inTheLegend('buildings')) return 'Storage';
+      return inTheLegend('pipes') ? 'Pump, junction, valve' : null;
+    }),
   };
 }

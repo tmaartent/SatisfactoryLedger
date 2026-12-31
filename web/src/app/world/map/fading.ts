@@ -9,6 +9,7 @@ export function fadePanes(map: L.Map, panes: readonly string[], strength: Streng
     const pane = map.getPane(name);
     if (!pane) continue;
     pane.style.transition = 'opacity 0.2s';
+    pane.classList.toggle('faded', strength === 'faded');
     pane.style.opacity = strength === 'faded' ? `${FadedOpacity}` : '';
   }
 }

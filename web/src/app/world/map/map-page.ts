@@ -190,11 +190,6 @@ export class MapPage {
       flightLines: () => this.drones.switchedOn(),
     },
   });
-  protected readonly logisticsInTheLegend = computed(() => {
-    if (this.layers.inTheLegend('belts')) return 'Splitter, lift, storage';
-    if (this.layers.inTheLegend('buildings')) return 'Storage';
-    return this.layers.inTheLegend('pipes') ? 'Pump, junction, valve' : null;
-  });
   protected readonly pipeRisks = pipeRisksOnTheMap(
     () => this.snapshotParams(),
     () => this.openTab(),
