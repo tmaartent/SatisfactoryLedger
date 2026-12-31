@@ -10,7 +10,7 @@ export interface Described extends Totals {
   factories: NamedUse[]; others: NamedUse[]; plants: Plant[];
   batteries: { n: number; store: number; cap: number } | null;
 }
-export interface Grid extends Described { id: number; name: string; parts: number[] }
+export interface Grid extends Described { id: number; name: string; mostly: string; gone: boolean; parts: number[] }
 export interface Part extends Described { id: number; grid: number }
 export interface PowerSwitch {
   id: string; name: string; priority: number; kind: 'priority' | 'plain'; on: boolean;
@@ -42,7 +42,46 @@ export const variantOf = (key: string | undefined): Variant =>
 export async function loadPower(session: string): Promise<Power | null> {
   const answer = await fetch(`/prototype-power/${encodeURIComponent(session)}.json`);
   if (!answer.ok || !answer.headers.get('content-type')?.includes('json')) return null;
-  return (await answer.json()) as Power;
+  return named(withoutDropPods((await answer.json()) as Power));
+}
+
+const Pod = 'Drop Pod';
+/** The owner, #565: drop pods are left out completely, as power users and as grids of their own. */
+function withoutDropPods(power: Power): Power {
+  for (const held of [...power.grids, ...power.parts, ...power.switches.flatMap((s) => (s.cut ? [s.cut] : []))]) {
+    for (const pod of held.others.filter((o) => o.name === Pod)) held.now -= pod.now;
+    held.others = held.others.filter((o) => o.name !== Pod);
+    held.factories.sort((a, b) => b.now - a.now);
+    held.others.sort((a, b) => b.now - a.now);
+    held.plants.sort((a, b) => b.mnow - a.mnow);
+  }
+  for (const g of power.grids) g.gone = !g.others.length && !g.factories.length && !g.plants.length && !g.batteries;
+  const gone = (part: number) => power.grids[power.parts[part].grid].gone;
+  power.points = power.points.filter((p) => p.name !== Pod && !gone(p.part));
+  power.wires = power.wires.filter((w) => !gone(w[4]));
+  power.poles = power.poles.filter((p) => !gone(p[2]));
+  return power;
+}
+
+const Kinds: [string, string][] = [['Nuclear', 'Nuclear'], ['Fuel', 'Fuel'], ['Coal', 'Coal'], ['Biomass', 'Biomass'], ['Geothermal', 'Geothermal']];
+/** Named after the kind of generator that makes the most now; without power, after what's on it. */
+function named(power: Power): Power {
+  const seen = new Map<string, number>();
+  for (const g of power.grids.filter((one) => !one.gone)) {
+    const makes = g.plants.filter((p) => p.name !== 'Alien Power Augmenter');
+    const by = (p: Plant) => (g.makeNow > 0 ? p.mnow : p.mall);
+    const top = [...makes].sort((a, b) => by(b) - by(a))[0];
+    const users = [...g.others, ...g.factories].reduce((sum, o) => sum + o.n, 0);
+    const name = top
+      ? `${Kinds.find(([has]) => top.name.startsWith(has))?.[1] ?? top.name} grid`
+      : (g.others[0] ?? g.factories[0])?.name ?? 'Batteries';
+    seen.set(name, (seen.get(name) ?? 0) + 1);
+    g.name = seen.get(name)! > 1 ? (top ? `${name} ${seen.get(name)}` : `${name} (${seen.get(name)})`) : name;
+    g.mostly = top
+      ? g.factories[0] ? `mostly ${g.factories[0].name}` : g.others.map((o) => `${o.n > 1 ? `${o.n} × ` : ''}${o.name}`).slice(0, 2).join(', ')
+      : users > 1 ? `${users} power users` : '';
+  }
+  return power;
 }
 
 export function watts(megawatts: number): string {

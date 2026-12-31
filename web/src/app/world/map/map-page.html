@@ -113,7 +113,17 @@
       <mat-icon>{{ legendOpen() ? 'close' : 'legend_toggle' }}</mat-icon>
     </button>
     <div class="entries">
-      @if (id()) {
+      @if (powerInFront()) {
+        <div><span class="line" style="background: #ffca28"></span>Wires, in the colour of their grid</div>
+        <div><span class="line" style="background: repeating-linear-gradient(90deg, #ff5252 0 4px, transparent 4px 7px)"></span>Grid without power</div>
+        <div><span class="dot square" style="background: #eceff1; transform: rotate(45deg) scale(0.8)"></span>Power switch (number: priority group)</div>
+        <div><span class="dot square" style="background: #263238; outline: 2px solid #ff5252; transform: rotate(45deg) scale(0.7)"></span>Power switch that is off</div>
+        <div><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="2" style="margin-right: 8px"><path d="M8 22 11 3h2l3 19M5 8h14M3.5 12h17M9.4 14l5.6 8M14.6 14 9 22" /></svg>Power tower</div>
+        <div><span class="dot" style="background: #fff; scale: 0.6"></span>Power pole, zoomed in</div>
+        <div><span class="dot square" style="background: #b0bec5; scale: 0.5"></span>Wall outlet, zoomed in</div>
+        <div><span class="dot" style="background: #ffca2840; outline: 2px solid #ffca28"></span>Generator (red: stands still), zoomed in</div>
+        <div><span class="dot" style="background: #69f0ae40; outline: 2px solid #69f0ae"></span>Power storage, zoomed in</div>
+      } @else if (id()) {
         @for (entry of legend; track entry.status) {
           <div><span class="dot" [style.background]="entry.colour"></span>{{ entry.label }}</div>
         }
@@ -523,7 +533,4 @@
       </ul>
     </section>
   </ng-template>
-}
-@if (id()) {
-  <app-prototype-switcher [variants]="powerVariants" [current]="powerVariant()" />
 }

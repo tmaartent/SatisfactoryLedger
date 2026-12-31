@@ -90,9 +90,8 @@ import { FindingsSummary } from '../findings-summary';
 import { ShownStatus } from '../shown-status';
 import { WhatItHolds } from '../what-it-holds';
 import { loaded } from '../../shared/loaded';
-import { PrototypeSwitcher } from '../../shared/prototype-switcher';
 import { PowerPrototype } from '../power/power-prototype';
-import { variantOf, Variants } from '../power/power-prototype-data';
+import { variantOf } from '../power/power-prototype-data';
 
 const GridStep = 1000;
 const GridExtent = { from: -5000, to: 5000 };
@@ -114,7 +113,6 @@ const SmallestAreaSideCentimetres = 200;
     DronesTab,
     VehiclesTab,
     PowerPrototype,
-    PrototypeSwitcher,
     FindingsSummary,
     WhatItHolds,
     SidebarTab,
@@ -139,7 +137,8 @@ export class MapPage {
   readonly focus = input<string>();
   // PROTOTYPE (#565)
   readonly variant = input<string>();
-  protected readonly powerVariants = Variants;
+  private readonly powerLayer = viewChild(PowerPrototype);
+  protected readonly powerInFront = computed(() => this.powerLayer()?.inFront() ?? false);
   protected readonly powerVariant = computed(() => variantOf(this.variant()));
   protected readonly powerMap = signal<L.Map | undefined>(undefined);
   protected readonly fitPower = (bounds: L.LatLngBounds) => this.view.highlight({ bounds, margin: 48, maxZoom: 0 });

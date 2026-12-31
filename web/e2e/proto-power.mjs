@@ -17,15 +17,19 @@ const tab = async (page) => {
   const t = page.getByRole('tab', { name: 'Power', exact: true }).or(page.getByRole('button', { name: 'Power', exact: true })).first();
   await t.waitFor({ timeout: 25000 });
   await t.click();
-  await page.locator('.tab :is(.row, .diamond, .ranked)').first().waitFor({ timeout: 20000 });
+  await page.locator('.tab :is(.row, .head, .diamond, .ranked)').first().waitFor({ timeout: 20000 });
   await page.locator('.map-loading').waitFor({ state: 'detached', timeout: 25000 });
   await page.waitForTimeout(2500);
 };
 const row = (page, text) => page.locator('app-power-prototype, .tab').getByRole('button', { name: text }).first();
 const jobs = {
   'A-world': [big, 'A', async () => {}],
-  'A-grid': [big, 'A', async (p) => { await p.locator('.tab .row').first().click(); }],
+  'A-grid': [big, 'A', async (p) => { await p.locator('.tab .head').first().click(); }],
   'A-learning': [learning, 'A', async () => {}],
+  'A-factory': [big, 'A', async (p) => { await p.locator('.tab .head').first().click(); await row(p, /^Rubber/).click().catch(async () => { await p.locator('.tab summary').first().click(); await row(p, /^Rubber/).click(); }); }],
+  'A-near': [learning, 'A', async (p) => { await p.locator('.tab .head').nth(4).click(); }],
+  'A-pylons': [learning, 'A', async (p) => { for (let i = 0; i < 4; i++) { await p.mouse.move(690, 480); await p.mouse.wheel(0, -120); await p.waitForTimeout(700); } }],
+  'A-phone': [learning, 'A', async () => {}, true],
   'B-world': [big, 'B', async () => {}],
   'B-switch': [big, 'B', async (p) => { await row(p, /^Rubber/).click(); }],
   'B-tried': [big, 'B', async (p) => { for (const i of [0, 1, 2]) await p.locator('.tab summary input').nth(i).click(); }],
@@ -34,7 +38,7 @@ const jobs = {
   'B-phone': [big, 'B', async () => {}, true],
   'factory-A': [big, 'A', null], 'factory-B': [big, 'B', null], 'factory-C': [big, 'C', null],
 };
-const rubber = (await (await fetch(`http://localhost:4200/api/v1/world/snapshots/${big}/factories`)).json()).find((f) => f.name === 'Rubber').factoryId;
+const rubber = (await (await fetch(`http://localhost:4201/api/v1/world/snapshots/${big}/factories`)).json()).find((f) => f.name === 'Rubber').factoryId;
 const todo = Object.entries(jobs).filter(([name]) => new RegExp(only).test(name));
 const run = async ([name, [snapshot, variant, act, phone]]) => {
   const context = await browser.newContext(phone ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 1500, height: 950 } });

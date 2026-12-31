@@ -13,10 +13,10 @@ import { Totals, watts } from './power-prototype-data';
     </div>
   `,
   styles: `
-    .track { position: relative; height: 10px; border-radius: 5px; background: var(--mat-sys-surface-container-highest); overflow: hidden; }
+    .track { position: relative; height: 8px; border-radius: 4px; background: var(--mat-sys-surface-container-highest); overflow: hidden; }
     span { position: absolute; top: 0; bottom: 0; left: 0; }
-    .make { background: #7a6420; }
-    .use { background: #ffca28; }
+    .make { background: color-mix(in srgb, var(--grid, #ffca28) 32%, transparent); }
+    .use { background: var(--grid, #ffca28); border-radius: 4px; }
     .use.over { background: #ff5252; }
     .tick { width: 2px; margin-left: -2px; background: #fff; }
     .peak { opacity: .55; }

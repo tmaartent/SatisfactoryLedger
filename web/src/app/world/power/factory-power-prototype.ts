@@ -5,12 +5,11 @@ import { inject } from '@angular/core';
 import { Api } from '../../api/api';
 import { getSnapshot } from '../../api/fn/world/get-snapshot';
 import { loaded } from '../../shared/loaded';
-import { PrototypeSwitcher } from '../../shared/prototype-switcher';
-import { loadPower, PowerSwitch, sidesWithout, switchName, variantOf, Variants, watts } from './power-prototype-data';
+import { loadPower, PowerSwitch, sidesWithout, switchName, variantOf, watts } from './power-prototype-data';
 
 @Component({
   selector: 'app-factory-power-prototype',
-  imports: [RouterLink, PrototypeSwitcher],
+  imports: [RouterLink],
   template: `
     @if (own(); as f) {
       @if (variant() === 'A') {
@@ -37,7 +36,6 @@ import { loadPower, PowerSwitch, sidesWithout, switchName, variantOf, Variants, 
         </table>
       }
     }
-    <app-prototype-switcher [variants]="variants" [current]="variant()" />
   `,
   styles: `
     .muted { color: var(--mat-sys-on-surface-variant); } .bad { color: var(--mat-sys-error); } a { color: var(--mat-sys-primary); }
@@ -52,7 +50,6 @@ export class FactoryPowerPrototype {
   readonly id = input.required<string>();
   readonly factoryId = input.required<string>();
   readonly key = input<string>();
-  protected readonly variants = Variants;
   protected readonly variant = computed(() => variantOf(this.key()));
   protected readonly watts = watts;
   protected readonly name = switchName;

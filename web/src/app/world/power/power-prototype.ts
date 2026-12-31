@@ -7,6 +7,7 @@ import * as L from 'leaflet';
 
 import { loaded } from '../../shared/loaded';
 import { SidebarTab } from '../../sidebar/sidebar-tab';
+import { SidebarTabs } from '../../sidebar/sidebar-tabs';
 import { BalanceBar } from './balance-bar';
 import { Grid, loadPower, Point, PowerSwitch, sidesWithout, switchName, Variant, watts } from './power-prototype-data';
 
@@ -16,6 +17,7 @@ const Core = '#cfd8dc';
 export const GroupColours: Record<number, string> = {
   0: '#81c784', 1: '#4dd0e1', 2: '#64b5f6', 3: '#ba68c8', 4: '#f06292', 5: '#ff8a65', 6: '#ff7043', 7: '#ff5252', 8: '#d50000',
 };
+const Bolt = 'M11 21h-1l1-7H7.5c-.88 0-.33-.75-.31-.78C8.48 10.94 10.42 7.54 13.01 3h1l-1 7h3.51c.4 0 .62.19.4.66C12.97 17.55 11 21 11 21z';
 const UseColour = '#4fc3f7';
 const MakeColour = '#ffca28';
 type Figure = 'now' | 'all' | 'peak';
@@ -36,6 +38,9 @@ export class PowerPrototype {
   private readonly file = resource({ params: () => this.session(), loader: ({ params }) => loadPower(params) });
   protected readonly power = computed(() => loaded(this.file) ?? null);
   protected readonly layerOn = signal(true);
+  private readonly tabs = inject(SidebarTabs);
+  /** The Power tab is open and its layer on: the map is about power now. */
+  readonly inFront = computed(() => this.layerOn() && !!this.power() && this.tabs.current()?.key === 'power' && !this.tabs.collapsed());
   protected readonly chosenGrid = signal<number | null>(null);
   protected readonly chosenSwitch = signal<string | null>(null);
   protected readonly chosenFactory = signal<string | null>(null);
@@ -50,8 +55,7 @@ export class PowerPrototype {
   ];
 
   protected readonly powered = computed(() => this.power()?.grids.filter((g) => g.makeAll > 0) ?? []);
-  protected readonly dead = computed(() => this.power()?.grids.filter((g) => g.makeAll === 0 && !this.lonePod(g)) ?? []);
-  protected readonly pods = computed(() => this.power()?.grids.filter((g) => this.lonePod(g)) ?? []);
+  protected readonly dead = computed(() => this.power()?.grids.filter((g) => g.makeAll === 0 && !g.gone) ?? []);
   protected readonly main = computed(() => this.powered()[0] ?? null);
 
   protected readonly byId = computed(() => new Map(this.power()?.switches.map((s) => [s.id, s]) ?? []));
@@ -160,6 +164,11 @@ export class PowerPrototype {
       map.on('zoomend', zoomed);
       cleanup(() => map.off('zoomend', zoomed));
     });
+    effect(() => {
+      const map = this.map();
+      if (!map) return;
+      map.getContainer().classList.toggle('power-in-front', this.inFront());
+    });
     effect(() => { this.variant(); this.clear(); });
     effect(() => this.draw());
     inject(DestroyRef).onDestroy(() => this.layer.remove());
@@ -236,9 +245,8 @@ export class PowerPrototype {
     const short = grid.now - grid.makeNow;
     return grid.batteries && short > 0 ? `${Math.round((60 * grid.batteries.store) / short)} min` : null;
   }
-  private lonePod(grid: Grid): boolean {
-    return grid.others.length === 1 && grid.others[0].name === 'Drop Pod' && grid.factories.length === 0 && grid.makeAll === 0;
-  }
+  protected offIn(switches: PowerSwitch[]): PowerSwitch[] { return switches.filter((s) => !s.on); }
+  protected onIn(switches: PowerSwitch[]): PowerSwitch[] { return switches.filter((s) => s.on); }
 
   private show(parts: ReadonlySet<number>, also: [number, number][] = []): void {
     const at = this.power()!.wires.filter((w) => parts.has(w[4])).flatMap((w): [number, number][] => [[-w[1], w[0]], [-w[3], w[2]]]);
@@ -266,6 +274,45 @@ export class PowerPrototype {
   private ring(x: number, y: number, radius: number, style: L.CircleMarkerOptions): L.CircleMarker {
     return L.circleMarker([-y, x], { pane: 'power', renderer: this.renderer, radius, weight: 2, ...style }).addTo(this.layer);
   }
+  private pylon(x: number, y: number): void {
+    const size = this.zoom() >= 0 ? 20 : this.zoom() >= -1 ? 15 : 11;
+    const mast = 'M8 22 11 3h2l3 19M5 8h14M3.5 12h17M9.4 14l5.6 8M14.6 14 9 22';
+    L.marker([-y, x], { pane: 'power', icon: L.divIcon({ className: '', iconSize: [size, size], html:
+      `<svg viewBox="0 0 24 24" width="${size}" height="${size}" style="display:block" fill="none" stroke-linecap="round"><path d="${mast}" stroke="#0b1114" stroke-width="6"/><path d="${mast}" stroke="#fff" stroke-width="2"/></svg>` }) })
+      .bindTooltip('Power tower').addTo(this.layer);
+  }
+  private badge(x: number, y: number, colour: string, powered: boolean, faded: boolean): L.Marker {
+    const size = powered ? 20 : 16;
+    return L.marker([-y, x], {
+      pane: 'power', opacity: faded ? 0.35 : 1,
+      icon: L.divIcon({ className: '', iconSize: [size, size], html:
+        `<svg viewBox="0 0 24 24" width="${size}" height="${size}" style="display:block;border-radius:50%;box-sizing:border-box;box-shadow:0 0 0 2px #0b1114;` +
+        (powered ? `background:${colour}"><path d="${Bolt}" fill="#0b1114"/></svg>` : `background:#0b1114;border:2px solid ${colour}"><path d="${Bolt}" fill="${colour}"/></svg>`) }),
+    }).addTo(this.layer);
+  }
+  /** Where the chosen grid's power is made: generators of a kind within 900 m of each other are one label. */
+  private plantLabels(grid: Grid): void {
+    const held = new Set(grid.parts);
+    const plants: { name: string; x: number; y: number; n: number; make: number }[] = [];
+    for (const p of this.power()!.points) {
+      if (p.k !== 'gen' || !held.has(p.part)) continue;
+      const near = plants.find((q) => q.name === p.name && Math.hypot(q.x / q.n - p.x, q.y / q.n - p.y) < 900);
+      if (near) { near.x += p.x; near.y += p.y; near.n++; near.make += p.make ?? 0; }
+      else plants.push({ name: p.name, x: p.x, y: p.y, n: 1, make: p.make ?? 0 });
+    }
+    const map = this.map()!;
+    const taken: L.Point[] = [];
+    for (const q of plants.filter((one) => one.make > 0.01 * grid.makeNow).sort((a, b) => b.make - a.make)) {
+      // Labels that would cover each other go one below the other.
+      const at = map.latLngToLayerPoint([-q.y / q.n, q.x / q.n]);
+      const spot = at.clone();
+      while (taken.some((t) => Math.abs(t.x - spot.x) < 110 && Math.abs(t.y - spot.y) < 22)) spot.y += 22;
+      taken.push(spot);
+      L.marker([-q.y / q.n, q.x / q.n], { pane: 'power', interactive: false, zIndexOffset: 500, icon: L.divIcon({ className: '', iconSize: [0, 0], html:
+        `<div style="position:absolute;transform:translate(-50%,calc(-50% + ${spot.y - at.y}px));display:flex;align-items:center;gap:3px;padding:2px 8px 2px 4px;border-radius:99px;background:#0b1114e6;border:1.5px solid ${this.colourOf(grid)};color:#fff;font:600 11px Roboto,sans-serif;white-space:nowrap">` +
+        `<svg viewBox="0 0 24 24" width="14" height="14"><path d="${Bolt}" fill="${this.colourOf(grid)}"/></svg>${q.name.split(/[- ]/)[0]} ${watts(q.make)}</div>` }) }).addTo(this.layer);
+    }
+  }
   private diamond(s: PowerSwitch, colour: string, label: string | null, faded = false): void {
     const off = !s.on || this.triedOff().has(s.id);
     L.marker([-s.y, s.x], {
@@ -283,7 +330,13 @@ export class PowerPrototype {
   private equipment(faded: (part: number) => boolean): void {
     const power = this.power()!;
     const zoom = this.zoom();
-    if (zoom >= 0) for (const [x, y, part] of power.poles) if (!faded(part)) this.ring(x, y, 1.6, { color: '#fff', weight: 1, interactive: false, fillOpacity: 1 });
+    // Each kind is one path of dots, so thousands of them stay one element.
+    const dots = (kind: number, weight: number, lineCap: 'round' | 'square', color: string) => {
+      const at = power.poles.filter((p) => p[3] === kind && !faded(p[2])).map(([x, y]): [number, number][] => [[-y, x], [-y, x + 0.01]]);
+      if (at.length) L.polyline(at, { pane: 'power', renderer: this.renderer, interactive: false, smoothFactor: 0, noClip: true, weight, lineCap, color, opacity: 1 }).addTo(this.layer);
+    };
+    if (zoom >= 0) { dots(2, 5, 'square', '#0b1114'); dots(2, 3, 'square', '#b0bec5'); dots(0, 7, 'round', '#0b1114'); dots(0, 4.5, 'round', '#fff'); }
+    if (zoom >= -2) for (const [x, y, part, kind] of power.poles) if (kind === 1 && !faded(part)) this.pylon(x, y);
     if (zoom < -1) return;
     for (const p of power.points) {
       if (p.k === 'user' || faded(p.part)) continue;
@@ -303,12 +356,15 @@ export class PowerPrototype {
     const s = this.chosenSwitch();
     const cut = s ? new Set(this.effects().get(s)?.parts ?? []) : null;
     for (const grid of power.grids) {
+      if (grid.gone) continue;
       const lit = chosen === null || chosen === grid.id;
+      const thin = (this.zoom() < -1.5 ? 1.1 : 1.8) + (chosen === grid.id ? 0.4 : 0);
       const colour = this.colourOf(grid);
       const held = new Set(grid.parts);
-      const says = `<b>${grid.name}</b><br>uses ${watts(grid.now)}` + (grid.makeAll ? ` of ${watts(grid.makeNow)}` : ' · without power');
+      const says = `<b>${grid.name}</b>${grid.mostly ? `, ${grid.mostly}` : ''}<br>${grid.makeAll ? 'uses' : 'asks for'} ${watts(grid.now)}` + (grid.makeAll ? ` of ${watts(grid.makeNow)}` : ' · without power');
+      if (lit && !cut) this.lines((p) => held.has(p), { color: '#0b1114', weight: thin + (chosen === grid.id ? 2.5 : 2), opacity: 0.75 });
       const wires = this.lines((p) => held.has(p), {
-        color: colour, weight: chosen === grid.id ? 2.5 : 1.5, opacity: !lit ? 0.2 : cut ? 0.35 : 0.8,
+        color: colour, weight: thin, opacity: !lit ? 0.2 : cut ? 0.35 : 1,
         dashArray: grid.makeAll ? undefined : '5 4', interactive: true,
       });
       wires?.bindTooltip(says, { sticky: true }).on('click', (e) => { L.DomEvent.stopPropagation(e); this.chooseGrid(grid); });
@@ -317,11 +373,12 @@ export class PowerPrototype {
       if (grid !== this.main() && at.length && this.zoom() < 0) {
         const x = at.reduce((sum, p) => sum + p.x, 0) / at.length;
         const y = at.reduce((sum, p) => sum + p.y, 0) / at.length;
-        this.ring(x, y, this.lonePod(grid) ? 4 : 9, { color: colour, opacity: lit ? 1 : 0.4, fillOpacity: 0.3 })
+        this.badge(x, y, colour, grid.makeAll > 0, !lit)
           .bindTooltip(says).on('click', (e) => { L.DomEvent.stopPropagation(e); this.chooseGrid(grid); });
       }
     }
     if (cut) this.lines((p) => cut.has(p), { color: '#fff', weight: 3, opacity: 1 });
+    if (chosen !== null && !cut && this.zoom() < -1) this.plantLabels(power.grids[chosen]);
     for (const one of power.switches) if (this.zoom() >= -1.5 || !one.on || one.id === s) this.diamond(one, '#eceff1', one.id === s ? switchName(one) : null, chosen !== null && one.grid !== chosen);
     this.equipment((p) => chosen !== null && power.parts[p].grid !== chosen);
     this.litFactory();

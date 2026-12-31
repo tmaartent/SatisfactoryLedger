@@ -15,52 +15,64 @@
   <ng-template appSidebarTab="power" label="Power" icon="bolt" [order]="-0.95">
     <section class="tab">
       @if (!power()) { <p class="muted">No power data for this snapshot in the prototype.</p> }
+      <ng-template #userRow let-u let-grid="grid">
+        <span class="fill" [style.width.%]="(100 * u.now) / (grid.factories[0]?.now || 1)"></span>
+        <span class="of">{{ u.name }}</span><span class="figure">{{ watts(u.now) }}</span>
+      </ng-template>
       <ng-template #gridRow let-grid>
-        <li [style.--grid]="colourOf(grid)">
-          <button type="button" class="row" [attr.aria-expanded]="grid.id === chosenGrid()" (click)="chooseGrid(grid)">
+        <li class="grid" [class.open]="grid.id === chosenGrid()" [style.--grid]="colourOf(grid)">
+          <button type="button" class="head" [attr.aria-expanded]="grid.id === chosenGrid()" (click)="chooseGrid(grid)">
             <span class="swatch" [class.dead]="!grid.makeAll"></span>
-            <span class="name">{{ grid.name }}</span>
-            <span class="figure">{{ watts(grid.now) }}@if (grid.makeAll) { <span class="muted"> of {{ watts(grid.makeNow) }}</span> }</span>
+            <span class="title"><span class="name">{{ grid.name }}</span>@if (grid.mostly) { <span class="muted small">{{ grid.mostly }}</span> }</span>
+            <span class="figure">@if (grid.makeAll) { <b>{{ watts(grid.now) }}</b><span class="muted small">of {{ watts(grid.makeNow) }}</span> } @else { <span><span class="muted small">asks for </span><b>{{ watts(grid.now) }}</b></span> }</span>
             @if (grid.makeAll) { <app-balance-bar class="wide" [of]="grid" /> }
           </button>
           @if (grid.id === chosenGrid()) {
             <div class="details">
-              <table>
-                <tr><th></th><th>Now</th><th>Everything running</th><th class="faint">Peak</th></tr>
-                <tr><td>Uses</td><td>{{ watts(grid.now) }}</td><td>{{ watts(grid.all) }}</td><td class="faint">{{ watts(grid.peak) }}</td></tr>
-                @if (grid.makeAll) { <tr><td>Makes</td><td>{{ watts(grid.makeNow) }}</td><td>{{ watts(grid.makeAll) }}</td><td></td></tr> }
-              </table>
+              @if (grid.makeAll) {
+                <table>
+                  <tr><th></th><th>Now</th><th>Everything running</th><th class="faint">Peak</th></tr>
+                  <tr><td>Uses</td><td>{{ watts(grid.now) }}</td><td>{{ watts(grid.all) }}</td><td class="faint">{{ watts(grid.peak) }}</td></tr>
+                  <tr><td>Makes</td><td>{{ watts(grid.makeNow) }}</td><td>{{ watts(grid.makeAll) }}</td><td></td></tr>
+                </table>
+              }
               @if (grid.standby) { <p class="muted small">{{ grid.standby }} on standby or without a recipe, not in everything running.</p> }
               @if (grid.plants.length) {
                 <h4>Makes it</h4>
                 @for (p of grid.plants; track p.name) {
-                  <div class="line"><span>{{ p.n }} × {{ p.name }}</span><span>{{ watts(p.mnow) }}</span>@if (p.still) { <span class="warn small">{{ p.still }} stand still</span> }</div>
+                  <div class="entry"><span class="of">{{ p.n }} × {{ p.name }}@if (p.still) { <span class="warn small">{{ p.still }} stand still</span> }</span><span class="figure">{{ watts(p.mnow) }}</span></div>
                 }
-                @if (grid.boost) { <div class="line"><span>Augmenter's boost, {{ share(grid.boost, 1) }}</span><span>{{ watts(grid.boostNow) }}</span></div> }
+                @if (grid.boost) { <div class="entry"><span class="of">Augmenter's boost, {{ share(grid.boost, 1) }}</span><span class="figure">{{ watts(grid.boostNow) }}</span></div> }
               }
               @if (grid.batteries; as b) {
                 <h4>Batteries</h4>
-                <div class="line"><span>{{ b.n }} × Power Storage</span><span>{{ b.store }} of {{ b.cap }} MWh</span>@if (minutesLeft(grid); as left) { <span class="warn small">empty in {{ left }}</span> }</div>
+                <div class="entry"><span class="of">{{ b.n }} × Power Storage@if (minutesLeft(grid); as left) { <span class="warn small">empty in {{ left }}</span> }</span><span class="figure">{{ b.store }} of {{ b.cap }} MWh</span></div>
               }
               <h4>Uses it</h4>
               @for (f of grid.factories.slice(0, 8); track f.id) {
-                <button type="button" class="line" [class.chosen]="f.id === chosenFactory()" (click)="chooseFactory(f.id)"><span>{{ f.name }}</span><span>{{ watts(f.now) }}</span></button>
+                <button type="button" class="entry" [class.chosen]="f.id === chosenFactory()" (click)="chooseFactory(f.id)"><ng-container *ngTemplateOutlet="userRow; context: { $implicit: f, grid }" /></button>
               }
               @if (grid.factories.length > 8) {
                 <details><summary>{{ grid.factories.length - 8 }} more factories</summary>
-                  @for (f of grid.factories.slice(8); track f.id) { <button type="button" class="line" [class.chosen]="f.id === chosenFactory()" (click)="chooseFactory(f.id)"><span>{{ f.name }}</span><span>{{ watts(f.now) }}</span></button> }
+                  @for (f of grid.factories.slice(8); track f.id) { <button type="button" class="entry" [class.chosen]="f.id === chosenFactory()" (click)="chooseFactory(f.id)"><ng-container *ngTemplateOutlet="userRow; context: { $implicit: f, grid }" /></button> }
                 </details>
               }
               @if (grid.others.length) {
-                <details><summary>Of no factory</summary>
-                  @for (o of grid.others; track o.name) { <div class="line"><span>{{ o.n }} × {{ o.name }}</span><span>{{ watts(o.now) }}</span></div> }
+                <details [open]="!grid.factories.length"><summary>Of no factory</summary>
+                  @for (o of grid.others; track o.name) { <div class="entry"><span class="of">{{ o.n }} × {{ o.name }}</span><span class="figure">{{ watts(o.now) }}</span></div> }
                 </details>
               }
               @if (switchesOf(grid); as switches) {
                 @if (switches.length) {
-                  <details [open]="switches.length < 6"><summary>{{ switches.length }} power switches</summary>
-                    @for (s of switches; track s.id) { <ng-container *ngTemplateOutlet="switchRow; context: { $implicit: s }" /> }
-                  </details>
+                  <h4>Power switches</h4>
+                  @for (s of offIn(switches); track s.id) { <ng-container *ngTemplateOutlet="switchRow; context: { $implicit: s }" /> }
+                  @if (onIn(switches); as on) {
+                    @if (on.length) {
+                      <details [open]="switches.length < 6"><summary>{{ on.length }} on</summary>
+                        @for (s of on; track s.id) { <ng-container *ngTemplateOutlet="switchRow; context: { $implicit: s }" /> }
+                      </details>
+                    }
+                  }
                 }
               }
             </div>
@@ -71,11 +83,6 @@
       @if (dead().length) {
         <h3>Without power</h3>
         <ul>@for (grid of dead(); track grid.id) { <ng-container *ngTemplateOutlet="gridRow; context: { $implicit: grid }" /> }</ul>
-      }
-      @if (pods().length) {
-        <details class="pods"><summary>{{ pods().length }} drop pods wired to nothing that makes power</summary>
-          <ul>@for (grid of pods(); track grid.id) { <ng-container *ngTemplateOutlet="gridRow; context: { $implicit: grid }" /> }</ul>
-        </details>
       }
     </section>
   </ng-template>
@@ -117,7 +124,6 @@
         <h3>Other grids</h3>
         @for (g of powered().slice(1); track g.id) { <div class="line"><span>{{ g.name }}</span><span>{{ watts(g.now) }} of {{ watts(g.makeNow) }}</span></div> }
         @for (g of dead(); track g.id) { <div class="line"><span>{{ g.name }}</span><span class="warn">without power</span></div> }
-        @if (pods().length) { <div class="line"><span>{{ pods().length }} drop pods</span><span class="warn">without power</span></div> }
       } @else { <p class="muted">No power data for this snapshot in the prototype.</p> }
     </section>
   </ng-template>
@@ -132,7 +138,7 @@
       @for (g of powered(); track g.id) {
         <div class="balance"><div class="line"><span>{{ g.name }}</span><span>{{ watts(g[figure()]) }} of {{ watts(figure() === 'now' ? g.makeNow : g.makeAll) }}</span></div><app-balance-bar [of]="g" /></div>
       }
-      @if (dead().length + pods().length; as n) { <p class="warn small">{{ n }} grids without power</p> }
+      @if (dead().length; as n) { <p class="warn small">{{ n }} grids without power</p> }
       <h3>Factories, the largest user first</h3>
       @for (b of users(); track b.id) {
         <button type="button" class="ranked" [class.chosen]="b.id === chosenFactory()" (click)="chooseFactory(b.id)">
