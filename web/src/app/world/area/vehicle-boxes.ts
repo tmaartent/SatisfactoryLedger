@@ -6,7 +6,7 @@ import { pickedColour } from '../route-colours';
 import { emptyGroup } from '../stage/stage';
 import { VehicleAtItsSavedPlace } from '../vehicles/vehicle-listing';
 import { inCentimetres, toScene } from './area-model';
-import { LayerMaterials } from './layer-materials';
+import { LayerMaterials, LineCuts } from './layer-materials';
 import { LayerDrawing } from './layers-in-the-scene';
 
 interface Size {
@@ -45,13 +45,14 @@ export class VehicleBoxes implements LayerDrawing {
   private drawn: readonly DrawnVehicle[] = [];
   private chosen: string | null = null;
 
-  constructor(clips: THREE.Plane[]) {
-    this.materials = new LayerMaterials(clips);
-    this.outline = new THREE.MeshBasicMaterial({
-      color: pickedColour,
-      side: THREE.BackSide,
-      clippingPlanes: clips,
-    });
+  constructor(cuts: LineCuts) {
+    this.materials = new LayerMaterials(cuts);
+    this.outline = cuts.lines.applyTo(
+      new THREE.MeshBasicMaterial({
+        color: pickedColour,
+        side: THREE.BackSide,
+      }),
+    );
     this.group.add(this.pieces, this.outlines);
   }
 

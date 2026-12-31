@@ -14,6 +14,9 @@ import { VehicleRiskResponse } from '../../api/models/vehicle-risk-response';
 import { Fleet, Vehicle } from '../vehicles/fleet';
 import { answered } from '../vehicles/fleet.testing';
 import { Area } from './area-model';
+import { everything } from '../shown/what-is-shown';
+import { Cuts } from './cuts';
+import { cutDifferently, rangesDrawnBy, twoRangesInMetres } from './height-cut.testing';
 import { layersFromAbove } from './layers-from-above.testing';
 import { vehiclesInTheScene } from './vehicles-in-the-scene';
 
@@ -90,7 +93,8 @@ function inScene(
   };
   const openTab = signal(options.openTab);
   TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
-  const clips = [new THREE.Plane(new THREE.Vector3(0, -1, 0), Infinity)];
+  const cuts = new Cuts();
+  const shown = signal(everything);
   const pressed = vi.fn();
   const vehicles = TestBed.runInInjectionContext(() =>
     vehiclesInTheScene({
@@ -104,7 +108,8 @@ function inScene(
       area: signal(anArea),
       factoryView: signal(options.factoryView ?? false),
       openTab,
-      clips,
+      cuts,
+      shown,
       itemName: (item) => `name of ${item}`,
       vehiclePressed: pressed,
     }),
@@ -122,7 +127,8 @@ function inScene(
   return {
     vehicles,
     scene,
-    clips,
+    cuts,
+    shown,
     press,
     pressed,
     pressedPath,
@@ -220,12 +226,14 @@ describe("the vehicle paths in a factory's 3D view", () => {
     );
 
   it('are faded as not connected and clipped at the box', () => {
-    const { scene, clips } = inScene({ paths: marked, factoryView: true });
+    const { scene, cuts } = inScene({ paths: marked, factoryView: true });
     const materials = materialsIn(scene);
     expect(materials).toHaveLength(4);
     for (const material of materials) {
       expect(material.opacity).toBeCloseTo(0.18);
-      expect(material.clippingPlanes).toBe(clips);
+      expect(material.clippingPlanes).toBe(cuts.around);
+      cutDifferently(cuts, 'lines');
+      expect(rangesDrawnBy(material)).toEqual(twoRangesInMetres);
     }
   });
 
@@ -236,6 +244,27 @@ describe("the vehicle paths in a factory's 3D view", () => {
 });
 
 describe('pressing a vehicle path', () => {
+  it('lights it up only on the floors shown', () => {
+    const { scene, cuts, press } = inScene({ paths: marked, factoryView: true });
+    press(sceneX(70));
+    TestBed.tick();
+
+    const [picked] = meshes(scene, 'picked-vehicle-path');
+    cutDifferently(cuts, 'lit');
+    expect(rangesDrawnBy([picked.material].flat()[0])).toEqual(twoRangesInMetres);
+  });
+
+  it('lets it go once no part of it is on a floor shown', () => {
+    const { pressedPath, press, shown } = inScene({ paths: marked, factoryView: true });
+    press(sceneX(70));
+    expect(pressedPath()).not.toBeNull();
+
+    shown.set({ ...everything, line: () => false });
+    TestBed.tick();
+
+    expect(pressedPath()).toBeNull();
+  });
+
   it('names a vehicle path to see what it is, and a vehicle to see its route', () => {
     const { vehicles } = inScene();
     expect(vehicles.layer.pieces.names()).toEqual([

@@ -91,6 +91,10 @@ const rubber = {
   outputs: [],
   missing: [],
   logistics: 0,
+  ownLogistics: [],
+  slabs: [],
+  floors: [],
+  roof: null,
 };
 
 const aroundRubber = { x0: '-1000', y0: '-1000', x1: '1000', y1: '1000' };

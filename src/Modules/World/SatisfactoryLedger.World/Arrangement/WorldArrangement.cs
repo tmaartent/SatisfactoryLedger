@@ -371,19 +371,9 @@ internal static class WorldArrangement
             return [];
         }
 
-        if (!footprints.TryGetValue(buildable.ClassName, out FootprintDocument? footprint))
-        {
-            return [(position.X, position.Y)];
-        }
-
-        double turn = (buildable.Yaw ?? 0) * Math.PI / 180;
-        (double cos, double sin) = (Math.Cos(turn), Math.Sin(turn));
-        (double X, double Y)[] corners =
-        [
-            ((double)footprint.MinX, (double)footprint.MinY), ((double)footprint.MaxX, (double)footprint.MinY),
-            ((double)footprint.MaxX, (double)footprint.MaxY), ((double)footprint.MinX, (double)footprint.MaxY),
-        ];
-        return corners.Select(corner => (position.X + (corner.X * cos) - (corner.Y * sin), position.Y + (corner.X * sin) + (corner.Y * cos)));
+        return footprints.TryGetValue(buildable.ClassName, out FootprintDocument? footprint)
+            ? footprint.CornersAt(position, buildable.Yaw)
+            : [(position.X, position.Y)];
     }
 
     private static (double Belt, double Pipe) TopCapacities(SnapshotDocument snapshot)

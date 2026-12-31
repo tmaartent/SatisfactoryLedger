@@ -130,6 +130,43 @@ internal sealed record SnapshotDocument(
         return networks;
     }
 
+    public IReadOnlyDictionary<string, string> HubOfPipePieces()
+    {
+        HashSet<string> hubs = Buildables
+            .Where(buildable => buildable.Kind == LogisticsKind.PipeNetwork)
+            .Select(buildable => buildable.Id)
+            .ToHashSet(StringComparer.Ordinal);
+        Dictionary<string, string> hubNextTo = new(StringComparer.Ordinal);
+        foreach (ConnectionDocument connection in Connections)
+        {
+            if (hubs.Contains(connection.To))
+            {
+                hubNextTo[connection.From] = connection.To;
+            }
+            else if (hubs.Contains(connection.From))
+            {
+                hubNextTo[connection.To] = connection.From;
+            }
+        }
+
+        Dictionary<string, IReadOnlySet<string>> networkOf = PipeNetworks()
+            .SelectMany(network => network.Select(piece => (Piece: piece, Network: network)))
+            .ToDictionary(entry => entry.Piece, entry => entry.Network, StringComparer.Ordinal);
+        Dictionary<string, string> hubOf = new(StringComparer.Ordinal);
+        foreach ((string edge, string hub) in hubNextTo)
+        {
+            if (!hubOf.ContainsKey(edge) && networkOf.TryGetValue(edge, out IReadOnlySet<string>? network))
+            {
+                foreach (string piece in network)
+                {
+                    hubOf[piece] = hub;
+                }
+            }
+        }
+
+        return hubOf;
+    }
+
     public static HashSet<string> ItemsHeld(SavedWorld saved) =>
     [
         .. saved.Buildables.SelectMany(buildable => buildable.Stock?.Keys ?? Enumerable.Empty<string>()),

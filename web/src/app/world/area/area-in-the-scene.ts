@@ -1,4 +1,4 @@
-import { computed, effect, signal, Signal, untracked, WritableSignal } from '@angular/core';
+import { computed, effect, signal, Signal, untracked } from '@angular/core';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -8,18 +8,21 @@ import { MapConveyor } from '../../api/models/map-conveyor';
 import { WorldMapResponse } from '../../api/models/world-map-response';
 import { Position } from '../../shared/display';
 import { MachineStatus, buildingColour, conveyorColours, conveyorLook } from '../piece-colour';
+import { Shown } from '../shown/what-is-shown';
 import { emptyGroup, Press, ScreenPoint, Stage } from '../stage/stage';
 import { NamedPieces } from './layers-in-the-scene';
 import {
   Area,
   buildingBoxes,
   curveInArea,
+  heightsOf,
   inArea,
   middleOf,
   sampleCurve3d,
   toScene,
   UnconnectedToFactoryOpacity,
 } from './area-model';
+import { Cuts } from './cuts';
 import { boxGeometry, tubeGeometry } from './box-geometry';
 import { MachineOwner, machineOwners, TracedFactory } from './factory-outlines';
 import { handoverPoint } from './factory-preview';
@@ -52,10 +55,8 @@ export interface PressedPiece {
 }
 
 export interface AreaInTheScene {
-  readonly clips: THREE.Plane[];
+  readonly cuts: Cuts;
   readonly framed: Signal<boolean>;
-  readonly heights: Signal<{ low: number; high: number }>;
-  readonly cutOff: WritableSignal<number | null>;
   readonly selected: Signal<AreaBuilding | null>;
   readonly selectedConveyor: Signal<MapConveyor | null>;
   readonly names: readonly NamedPieces[];
@@ -83,6 +84,8 @@ export interface AreaView {
   world: () => WorldMapResponse | undefined;
   area: () => Area;
   buildings: () => AreaBuilding[];
+  shown: () => Shown;
+  lit: () => Shown;
   analysis: () => AnalysisOfTheArea | undefined;
   factories: () => readonly TracedFactory[] | undefined;
   connected: () => ReadonlySet<string> | null;
@@ -100,7 +103,6 @@ export const FocusedPartMinimumAcrossMetres = 45;
 export function areaInTheScene(view: AreaView): AreaInTheScene {
   const drawing = new AreaDrawing();
   const framed = signal(false);
-  const cutOff = signal<number | null>(null);
   const owned = computed(() => new Set(view.preview()?.logistics ?? []));
   const selected = signal<AreaBuilding | null>(null);
   const selectedConveyor = signal<MapConveyor | null>(null);
@@ -133,7 +135,7 @@ export function areaInTheScene(view: AreaView): AreaInTheScene {
     drawing.draw(world, area, buildings, looks);
     if (!untracked(framed)) framed.set(frameTheArea(world.conveyors, area));
     untracked(() => {
-      drawing.cutOff(cutOff());
+      drawing.show(view.shown(), view.lit());
       drawing.paint(glowing(), view.chosen(), owned());
     });
   };
@@ -155,7 +157,14 @@ export function areaInTheScene(view: AreaView): AreaInTheScene {
   };
 
   effect(draw);
-  effect(() => drawing.cutOff(cutOff()));
+  effect(() => drawing.show(view.shown(), view.lit()));
+  effect(() => {
+    const building = selected();
+    if (building && !view.lit().building(building)) untracked(() => selected.set(null));
+    const conveyor = selectedConveyor();
+    if (conveyor && !view.lit().line(heightsOf(conveyor.curve)))
+      untracked(() => selectedConveyor.set(null));
+  });
   effect(() => drawing.paint(glowing(), view.chosen(), owned()));
   effect(() => {
     const conveyor = selectedConveyor();
@@ -186,15 +195,8 @@ export function areaInTheScene(view: AreaView): AreaInTheScene {
   });
 
   return {
-    clips: drawing.clips,
+    cuts: drawing.cuts,
     framed,
-    heights: computed(() => {
-      const zs = view.buildings().map((b) => b.position.z / 100);
-      return zs.length
-        ? { low: Math.floor(Math.min(...zs)), high: Math.ceil(Math.max(...zs)) }
-        : { low: 0, high: 0 };
-    }),
-    cutOff,
     selected,
     selectedConveyor,
     names: [
@@ -252,16 +254,7 @@ class AreaDrawing {
   readonly content = Object.assign(new THREE.Group(), { name: 'area' });
   readonly previewLayer = Object.assign(new THREE.Group(), { name: 'factory-preview' });
   readonly selectionLayer = Object.assign(new THREE.Group(), { name: 'selected-conveyor' });
-  private readonly clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), Infinity);
-  private readonly bounds = [
-    new THREE.Vector3(1, 0, 0),
-    new THREE.Vector3(-1, 0, 0),
-    new THREE.Vector3(0, 1, 0),
-    new THREE.Vector3(0, -1, 0),
-    new THREE.Vector3(0, 0, 1),
-    new THREE.Vector3(0, 0, -1),
-  ].map((normal) => new THREE.Plane(normal, Infinity));
-  readonly clips = [this.clip, ...this.bounds];
+  readonly cuts = new Cuts();
   private readonly materials = new Map<string, THREE.MeshLambertMaterial>();
   private readonly outlineMaterials = new Map<string, THREE.LineBasicMaterial>();
   private readonly highlightMaterial = new THREE.MeshLambertMaterial({
@@ -270,13 +263,14 @@ class AreaDrawing {
     emissiveIntensity: 0.6,
     side: THREE.DoubleSide,
   });
-  private readonly highlightTubeMaterial = new THREE.MeshLambertMaterial({
-    color: '#ffffff',
-    emissive: '#ffd54f',
-    emissiveIntensity: 0.6,
-    side: THREE.DoubleSide,
-    clippingPlanes: this.clips,
-  });
+  private readonly highlightTubeMaterial = this.cuts.lines.applyTo(
+    new THREE.MeshLambertMaterial({
+      color: '#ffffff',
+      emissive: '#ffd54f',
+      emissiveIntensity: 0.6,
+      side: THREE.DoubleSide,
+    }),
+  );
   private readonly chosenMaterial = new THREE.MeshLambertMaterial({
     color: '#42a5f5',
     emissive: '#1565c0',
@@ -288,25 +282,27 @@ class AreaDrawing {
     emissive: '#00695c',
     emissiveIntensity: 0.5,
     side: THREE.DoubleSide,
-    clippingPlanes: this.clips,
   });
-  private readonly outputMarker = new THREE.MeshLambertMaterial({
-    color: '#66bb6a',
-    emissive: '#2e7d32',
-    emissiveIntensity: 0.6,
-    clippingPlanes: this.clips,
-  });
-  private readonly inputMarker = new THREE.MeshLambertMaterial({
-    color: '#ffa726',
-    emissive: '#e65100',
-    emissiveIntensity: 0.6,
-    clippingPlanes: this.clips,
-  });
+  private readonly ownedTubeMaterial = this.cuts.lines.applyTo(this.ownedMaterial.clone());
+  private readonly outputMarker = this.cuts.lines.applyTo(
+    new THREE.MeshLambertMaterial({
+      color: '#66bb6a',
+      emissive: '#2e7d32',
+      emissiveIntensity: 0.6,
+    }),
+  );
+  private readonly inputMarker = this.cuts.lines.applyTo(
+    new THREE.MeshLambertMaterial({
+      color: '#ffa726',
+      emissive: '#e65100',
+      emissiveIntensity: 0.6,
+    }),
+  );
   private readonly markerGeometry = new THREE.SphereGeometry(1.2, 12, 8);
 
   draw(world: WorldMapResponse, area: Area, buildings: AreaBuilding[], looks: Looks): void {
     emptyGroup(this.content);
-    this.clipToArea(area, middleOf(area));
+    this.cuts.toArea(area);
     const footprints = new Map(
       world.footprints.map((footprint): [string, FootprintDocument] => [footprint.id, footprint]),
     );
@@ -319,8 +315,7 @@ class AreaDrawing {
       const geometry = mergeGeometries(boxes.map((box) => boxGeometry(box, at)));
       const material = this.material(colour, false, looks.faded(building.id));
       const mesh = new THREE.Mesh(geometry, material);
-      const top = Math.max(...boxes.flat().map((corner) => corner.z)) / 100;
-      mesh.userData = { building, material, z: building.position.z / 100, top };
+      mesh.userData = { building, material };
       const owner = looks.owners.get(building.id)?.owner;
       if (owner)
         mesh.add(
@@ -334,24 +329,26 @@ class AreaDrawing {
 
     const tubes = new Map<
       string,
-      { conveyors: MapConveyor[]; geometries: THREE.BufferGeometry[] }
+      { conveyors: MapConveyor[]; geometries: THREE.BufferGeometry[]; highest: number }
     >();
     for (const conveyor of world.conveyors) {
       if (conveyor.curve.length < 2 || !curveInArea(conveyor.curve, area)) continue;
-      const base = Math.floor(Math.min(...sampleCurve3d(conveyor.curve).map((p) => p.z)) / 100);
+      const heights = heightsOf(conveyor.curve);
+      const base = Math.floor(heights.lowest / 100);
       const tubeColour =
         conveyorColours[conveyorLook(conveyor, looks.bottlenecks.has(conveyor.id))];
       const key = `${tubeColour}:${base}:${looks.faded(conveyor.id)}`;
-      const group = tubes.get(key) ?? { conveyors: [], geometries: [] };
+      const group = tubes.get(key) ?? { conveyors: [], geometries: [], highest: -Infinity };
+      group.highest = Math.max(group.highest, heights.highest);
       group.conveyors.push(conveyor);
       group.geometries.push(tubeGeometry(conveyor, at, 0));
       tubes.set(key, group);
     }
-    for (const [key, { conveyors, geometries }] of tubes) {
+    for (const [key, { conveyors, geometries, highest }] of tubes) {
       const [colour, base, fade] = key.split(':');
       this.content.add(
         mergedPieces(geometries, this.material(colour, true, fade === 'true'), {
-          z: Number(base),
+          heights: { lowest: Number(base) * 100, highest },
           conveyors,
         }),
       );
@@ -380,7 +377,7 @@ class AreaDrawing {
       tubes.push(tubeGeometry(conveyor, at, 0.1));
     }
     if (tubes.length > 0)
-      this.previewLayer.add(new THREE.Mesh(mergeGeometries(tubes), this.ownedMaterial));
+      this.previewLayer.add(new THREE.Mesh(mergeGeometries(tubes), this.ownedTubeMaterial));
 
     const conveyors = new Map(world.conveyors.map((conveyor) => [conveyor.id, conveyor]));
     const positions = new Map(buildings.map((building) => [building.id, building.position]));
@@ -413,15 +410,12 @@ class AreaDrawing {
     );
   }
 
-  cutOff(limit: number | null): void {
-    let roof = -Infinity;
+  show(shown: Shown, lit: Shown): void {
     for (const object of this.content.children) {
-      object.visible = limit === null || object.userData['z'] <= limit;
-      if (object.visible && object.userData['building'])
-        roof = Math.max(roof, object.userData['top']);
+      const building: AreaBuilding | undefined = object.userData['building'];
+      object.visible = building ? shown.building(building) : shown.line(object.userData['heights']);
     }
-    const noneLeft = roof === -Infinity;
-    this.clip.constant = limit === null ? Infinity : noneLeft ? limit : roof;
+    this.cuts.toRanges(shown.ranges, lit.ranges);
   }
 
   paint(selectedId: string | null, chosen: ReadonlySet<string>, owned: ReadonlySet<string>): void {
@@ -445,11 +439,7 @@ class AreaDrawing {
     );
     const hit = press
       .hits(shown)
-      .find(
-        (h) =>
-          !h.object.userData['conveyors'] ||
-          this.clips.every((plane) => plane.distanceToPoint(h.point) >= 0),
-      );
+      .find((h) => !h.object.userData['conveyors'] || this.cuts.keepsVisible(h));
     if (!hit) return null;
     return {
       building: hit.object.userData['building'] ?? null,
@@ -488,18 +478,6 @@ class AreaDrawing {
     this.outlineMaterials.forEach((material) => material.dispose());
   }
 
-  private clipToArea(area: Area, middle: { x: number; y: number }): void {
-    if (area.z0 === undefined || area.z1 === undefined) {
-      this.bounds.forEach((plane) => (plane.constant = Infinity));
-      return;
-    }
-    const [west, floor, north] = toScene({ x: area.x0, y: area.y0, z: area.z0 }, middle);
-    const [east, roof, south] = toScene({ x: area.x1, y: area.y1, z: area.z1 }, middle);
-    [-west, east, -floor, roof, -north, south].forEach(
-      (constant, i) => (this.bounds[i].constant = constant),
-    );
-  }
-
   private outlineMaterial(colour: string, faded: boolean): THREE.LineBasicMaterial {
     const key = `${colour}${faded ? ':faded' : ''}`;
     let material = this.outlineMaterials.get(key);
@@ -521,8 +499,8 @@ class AreaDrawing {
       material = new THREE.MeshLambertMaterial({
         color: colour,
         side: THREE.DoubleSide,
-        clippingPlanes: clipped ? this.clips : [],
       });
+      if (clipped) this.cuts.lines.applyTo(material);
       if (faded)
         Object.assign(material, {
           transparent: true,

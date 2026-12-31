@@ -3,6 +3,7 @@ import { FootprintDocument } from '../../api/models/footprint-document';
 import { VolumeDocument } from '../../api/models/volume-document';
 import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { Position } from '../../shared/display';
+import { Heights } from '../shown/what-is-shown';
 
 export const UnconnectedToFactoryOpacity = 0.18;
 
@@ -145,6 +146,10 @@ export function buildingBoxes(
   );
 }
 
+export function buildingTop(...of: Parameters<typeof buildingBoxes>): number {
+  return Math.max(...buildingBoxes(...of).flatMap((box) => box.map((corner) => corner.z)));
+}
+
 export function fromAbove(box: Box): Position[] {
   const points = [...box].sort((a, b) => a.x - b.x || a.y - b.y);
   const cross = (o: Position, a: Position, b: Position) =>
@@ -196,6 +201,11 @@ export function sampleCurve3d(curve: CurvePointDocument[]): Position[] {
     }
   }
   return points;
+}
+
+export function heightsOf(curve: CurvePointDocument[]): Heights {
+  const heights = sampleCurve3d(curve).map(({ z }) => z);
+  return { lowest: Math.min(...heights), highest: Math.max(...heights) };
 }
 
 const PortReach = { across: 150, high: 50 };

@@ -118,6 +118,19 @@ describe('The slabs from above', () => {
     ).toEqual([[0], [0, 800]]);
   });
 
+  it('keep the number the snapshot gives them, and foundations without a slab have none', async () => {
+    const pieces: Piece[] = [
+      { at: [400, 0, 1000], slab: 0 },
+      { at: [400, 0, 0], slab: 1 },
+      { of: 'quarterPipe', size: [800, 800, 400], at: [5400, 0, 2000], slab: null },
+    ];
+    const foundations = await loadedWith(() =>
+      Promise.resolve(answerWith(pieces, { slabTops: [1050, 50] })),
+    );
+
+    expect(foundations.fromAbove().map(({ slab }) => slab)).toEqual([1, 0, null]);
+  });
+
   it('have a foundation without a slab between them by the height the snapshot gives each slab, whatever its foundations are', async () => {
     expect(
       await westEndsOf(

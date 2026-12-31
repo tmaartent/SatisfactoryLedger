@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
+using SatisfactoryLedger.World.Foundations;
 using SatisfactoryLedger.World.Persistence;
 
 namespace SatisfactoryLedger.World.Snapshots;
@@ -15,6 +16,16 @@ internal static class SnapshotQueries
             .SingleOrDefaultAsync(cancellationToken);
 
         return found is null ? null : (found.SessionName, SnapshotDocument.FromJson(found.Content));
+    }
+
+    public static async Task<FoundationsDocument?> LoadFoundationsAsync(this WorldDbContext db, Guid id, CancellationToken cancellationToken)
+    {
+        string? foundations = await db.Snapshots.AsNoTracking()
+            .Where(snapshot => snapshot.Id == id)
+            .Select(snapshot => snapshot.Foundations)
+            .SingleOrDefaultAsync(cancellationToken);
+
+        return foundations is null ? null : FoundationsDocument.FromJson(foundations);
     }
 
     public static async Task<SnapshotDocument?> LoadLatestOfWorldAsync(this WorldDbContext db, string world, CancellationToken cancellationToken)

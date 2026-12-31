@@ -28,7 +28,7 @@ internal static partial class IronWorld
         {
             new
             {
-                factoryId = PlateFactory, name = "Plates", traceable = true, logistics = 12,
+                factoryId = PlateFactory, name = "Plates", traceable = true, logistics = 12, ownLogistics = Array.Empty<string>(), slabs = Array.Empty<int>(), floors = Array.Empty<object>(), roof = (object?)null,
                 machines = new[] { PlateMachine("m-1"), PlateMachine("m-2"), PlateMachine("m-4") },
                 outputs = Array.Empty<object>(), inputs = Array.Empty<object>(), missing = Array.Empty<string>(),
             },

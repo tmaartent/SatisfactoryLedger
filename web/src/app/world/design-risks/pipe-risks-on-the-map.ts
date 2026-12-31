@@ -5,6 +5,8 @@ import { DesignRiskKind } from '../../api/models/design-risk-kind';
 import { WorldMapResponse } from '../../api/models/world-map-response';
 import { layerOnTheMap } from '../map/layer-on-the-map';
 import { escapeHtml, fromMetres } from '../map/map-model';
+import { ShownFromAbove } from '../shown/what-is-shown';
+import { inCentimetres } from '../area/area-model';
 import { numberText } from '../risk-number';
 import { PipeRisk } from './pipe-design';
 import { PipeRiskChoice, pipeRiskChoice } from './pipe-risk-choice';
@@ -43,6 +45,7 @@ export function pipeRisksOnTheMap(
   openTab: () => string | undefined,
   world: ResourceRef<WorldMapResponse | undefined>,
   buildingName: (className: string) => string,
+  shown: () => ShownFromAbove,
 ): PipeRisksOnTheMap {
   const markers = L.layerGroup();
   const choice = pipeRiskChoice({ snapshot: params, openTab, world, buildingName });
@@ -59,7 +62,10 @@ export function pipeRisksOnTheMap(
         .map(escapeHtml),
     ].join('<br>');
   const draw = () => {
-    const risks = choice.drawn();
+    const { building: isShown } = shown();
+    const risks = choice
+      .drawn()
+      .filter(({ piece, position }) => isShown({ id: piece, position: inCentimetres(position) }));
     const titles = new Map((choice.report()?.kinds ?? []).map((kind) => [kind.kind, kind.title]));
     markers.clearLayers();
     for (const risk of risks) {

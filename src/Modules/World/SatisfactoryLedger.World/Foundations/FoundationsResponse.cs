@@ -38,8 +38,10 @@ internal sealed record FoundationsResponse(
                 placed.Slab)));
         }
 
-        return new FoundationsResponse(FoundationsStatus.Held, shapes.Values, rotations.Values, pieces, [.. slabTops.Select(top => Rounded(top, DecimalsOfACentimetre))]);
+        return new FoundationsResponse(FoundationsStatus.Held, shapes.Values, rotations.Values, pieces, [.. slabTops.Select(HeightOf)]);
     }
+
+    public static double HeightOf(double top) => Rounded(top, DecimalsOfACentimetre);
 
     private static FoundationRotationResponse RotationOf(FoundationPieceDocument piece) => new(
         Rounded(piece.Qx, DecimalsOfARotation),

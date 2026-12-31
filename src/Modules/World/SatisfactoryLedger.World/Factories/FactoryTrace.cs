@@ -6,6 +6,10 @@ internal sealed record FactoryTrace(
     bool Traceable,
     IReadOnlyList<MachineSummary> Machines,
     int Logistics,
+    IReadOnlyList<string> OwnLogistics,
+    IReadOnlyList<int> Slabs,
+    IReadOnlyList<FloorSummary> Floors,
+    RoofSummary? Roof,
     IReadOnlyList<ConnectionSummary> Outputs,
     IReadOnlyList<ConnectionSummary> Inputs,
     IReadOnlyList<BuildableReference> Missing);

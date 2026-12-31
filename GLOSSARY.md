@@ -497,8 +497,16 @@ What belongs to a factory in one snapshot: its machines there, the logistics it 
 Where a factory hands over to the world, or the world to it: its machine or logistics on the inside, what lies across, and the items (BR-W4).
 
 **Floor** (of a factory):
-A storey of a factory, to show or hide in its view: it starts at a **slab** that is no **subfloor** and runs up to the next one, with everything that stands in between (BR-W16). Numbered from the bottom up, with its height; the player doesn't name it. A way of looking at a factory, not a part of its definition.
-_Avoid_: level (the **belt floor**'s)
+A part of a factory to show or hide in its view, as of a building: it starts at a **slab** that is no **subfloor** and runs up to the next one, with everything that stands in between (BR-W16). Numbered from the bottom up, with its height; the player doesn't name it. A way of looking at a factory, not a part of its definition.
+_Avoid_: level (the **belt floor**'s); storey, which said the same
+
+**Roof** (of a factory):
+The empty **slabs** above a factory's last **floor**, with nothing of the factory on them (BR-W16). It is shown and hidden on its own, and isn't a floor. A factory with fewer than two floors has none.
+_Avoid_: for the game's roof pieces, which aren't **foundations**
+
+**Lift panel**:
+The panel to choose which **floors** of a factory are shown, as in a lift: a **stop** for each floor and one for the **roof**, the highest at the top. Beside the 3D view it shows one floor, several or all; on the map one or all. An area, and a factory without floors, have the height slider instead.
+_Avoid_: lift on its own, which is the conveyor lift
 
 **Subfloor**:
 A **slab** under a much bigger one, such as a platform that raises a few machines below a wide floor or roof: it starts no **floor** but belongs to the floor it stands over, however high, and is shown and hidden with it (BR-W16).

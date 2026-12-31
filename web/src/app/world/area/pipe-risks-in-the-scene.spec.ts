@@ -5,8 +5,12 @@ import * as THREE from 'three';
 import { Api } from '../../api/api';
 import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { DesignRisksResponse } from '../../api/models/design-risks-response';
+import { MapConveyor } from '../../api/models/map-conveyor';
 import { WorldMapResponse } from '../../api/models/world-map-response';
+import { everything } from '../shown/what-is-shown';
 import { Area } from './area-model';
+import { Cuts } from './cuts';
+import { cutDifferently, rangesDrawnBy, twoRangesInMetres } from './height-cut.testing';
 import { layersFromAbove } from './layers-from-above.testing';
 import { pipeRisksInTheScene } from './pipe-risks-in-the-scene';
 
@@ -51,6 +55,26 @@ const world: WorldMapResponse = {
   logistics: [],
 };
 
+const pump = {
+  id: 'pump-on-a-floor',
+  className: 'Build_PipelinePump_C',
+  position: { x: 0, y: 0, z: 1000 },
+  yaw: 0,
+};
+
+const pipe: MapConveyor = {
+  id: 'pipe',
+  className: 'Build_Pipeline_C',
+  kind: 'pipe',
+  contents: null,
+  looseEnds: 0,
+  curve: [0, 1000].map((x) => ({
+    location: { x, y: 500, z: 100 },
+    arriveTangent: { x: 1000, y: 0, z: 0 },
+    leaveTangent: { x: 1000, y: 0, z: 0 },
+  })),
+};
+
 const aroundTheMiddle: Area = { x0: -10000, y0: -10000, x1: 10000, y1: 10000 };
 
 type Answer = { status: 200; body: DesignRisksResponse } | { status: 202; body: undefined };
@@ -60,27 +84,32 @@ function inTheScene(answer: Promise<Answer> = Promise.resolve({ status: 200, bod
   TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
   const openTab = signal<string | undefined>(undefined);
   const defining = signal(false);
+  const shown = signal(everything);
+  const cuts = new Cuts();
   const risks = TestBed.runInInjectionContext(() =>
     pipeRisksInTheScene({
       snapshot: () => ({ id: 's1' }),
-      world: resource({ loader: () => Promise.resolve(world) }),
+      world: resource({ loader: () => Promise.resolve({ ...world, conveyors: [pipe] }) }),
       buildingName: (className) => `named ${className}`,
       area: () => aroundTheMiddle,
-      buildings: () => [],
+      buildings: () => [pump],
+      shown,
+      cuts,
       openTab,
       defining,
     }),
   );
   const { scene, framed } = layersFromAbove(risks.layer);
   const settled = () => TestBed.inject(ApplicationRef).whenStable();
-  const lit = () => {
+  const meshesLit = () => {
     const meshes: THREE.Mesh[] = [];
     scene.traverse((object) => {
       if (object instanceof THREE.Mesh) meshes.push(object);
     });
-    return meshes.length;
+    return meshes;
   };
-  return { risks, openTab, defining, framed, settled, lit };
+  const lit = () => meshesLit().length;
+  return { risks, openTab, defining, shown, cuts, framed, settled, lit, meshesLit };
 }
 
 async function settledInTheScene() {
@@ -130,6 +159,32 @@ describe('the pipe risks in the 3D view of an area', () => {
     defining.set(true);
     await settled();
     expect(lit()).toBe(0);
+  });
+
+  it('lights up a risk only on the floors shown: a building and its mark whole or not at all, a pipe up to the edge', async () => {
+    const { openTab, shown, cuts, settled, meshesLit } = inTheScene(
+      Promise.resolve({
+        status: 200,
+        body: {
+          risks: [
+            risk({ kind: 'pumpWithoutPower', piece: pump.id, position: { x: 0, y: 0, z: 10 } }),
+            risk({ kind: 'pumpThatLiftsNothing', piece: 'pipe', position: { x: 0, y: 5, z: 1 } }),
+          ],
+          kinds: [],
+        },
+      }),
+    );
+    openTab.set('pipe-design');
+    await settled();
+    const visible = () => meshesLit().map((mesh) => mesh.visible);
+    expect(visible()).toEqual([true, true, true, true]);
+    const [, , , line] = meshesLit();
+    cutDifferently(cuts, 'lit');
+    expect(rangesDrawnBy([line.material].flat()[0])).toEqual(twoRangesInMetres);
+
+    shown.set({ ...everything, building: () => false, at: (height) => height < 500 });
+    await settled();
+    expect(visible()).toEqual([false, false, true, true]);
   });
 
   it('frames the picked risk around its place, only while it is lit', async () => {

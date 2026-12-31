@@ -78,6 +78,14 @@
       }
     </div>
   }
+  @if (shown.stops().length > 0) {
+    <app-lift-panel
+      [choice]="shown"
+      [severalAtOnce]="false"
+      [style.--seen-right.px]="seen().right"
+      [style.--seen-bottom.px]="seen().bottom"
+    />
+  }
   @if (selection.drawn()) {
     <div class="area-choices">
       <button mat-flat-button type="button" (click)="openSelected('area')">
