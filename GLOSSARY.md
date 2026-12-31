@@ -452,7 +452,7 @@ What they make over time by the flow analysis, their power times their **utilisa
 A **power switch** that is off, between two **grids** it could join.
 
 **Power user**:
-Anything that draws power from a **grid**, lights included, built or not: a drop pod and a worn hover pack are power users too.
+Anything that draws power from a **grid**, lights included, built or not: a worn hover pack is a power user too. A drop pod isn't: it's left out (BR-W17).
 _Avoid_: consumer (that takes items)
 
 **Power switch**:
