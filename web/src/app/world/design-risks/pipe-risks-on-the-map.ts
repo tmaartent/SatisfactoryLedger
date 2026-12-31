@@ -1,7 +1,6 @@
 import { ResourceRef } from '@angular/core';
 import * as L from 'leaflet';
 
-import { DesignRiskKind } from '../../api/models/design-risk-kind';
 import { WorldMapResponse } from '../../api/models/world-map-response';
 import { layerOnTheMap } from '../map/layer-on-the-map';
 import { escapeHtml, fromMetres } from '../map/map-model';
@@ -10,27 +9,9 @@ import { PipeRisk } from './pipe-design';
 import { PipeRiskChoice, pipeRiskChoice } from './pipe-risk-choice';
 
 const DesignRiskDot = 10;
+const SameSpotCentimetres = 100;
 const AutoPanMargin = 5;
 const ClearOfTheAreaButton = 64;
-
-const dotOffsets: Record<DesignRiskKind, [x: number, y: number]> = {
-  pumpWithoutPower: [-15, -10],
-  pumpBuiltBackwards: [-5, -10],
-  valveBuiltBackwards: [5, -10],
-  buffersInARow: [15, -10],
-  splitWithAnUnlimitedBranch: [-15, 0],
-  nearTheLimit: [-5, 0],
-  shortOfHeadLift: [15, 20],
-  bufferTooHighToFill: [5, 0],
-  fullLineWithNoLoopBack: [15, 0],
-  feedPipeBelowTheInput: [-15, 10],
-  bufferOnAGasLine: [-5, 10],
-  secondaryOutputNotAtTheBottom: [5, 10],
-  secondaryOutputFedBack: [15, 10],
-  machinesPastAHeapServedLast: [0, 20],
-  pumpThatLiftsNothing: [-15, 20],
-  pumpOnAGasLine: [-5, 20],
-};
 
 export interface PipeRisksOnTheMap {
   readonly choice: PipeRiskChoice;
@@ -62,15 +43,21 @@ export function pipeRisksOnTheMap(
     const risks = choice.drawn();
     const titles = new Map((choice.report()?.kinds ?? []).map((kind) => [kind.kind, kind.title]));
     markers.clearLayers();
+    // A dot sits on its spot; only kinds that share one stand side by side, around it.
+    const spotOf = ({ position }: PipeRisk) =>
+      [position.x, position.y].map((side) => Math.round(side / SameSpotCentimetres)).join();
+    const onSpot = new Map<string, Set<string>>();
+    for (const risk of risks) onSpot.set(spotOf(risk), (onSpot.get(spotOf(risk)) ?? new Set()).add(risk.kind));
     for (const risk of risks) {
-      const [x, y] = dotOffsets[risk.kind];
+      const shared = [...onSpot.get(spotOf(risk))!];
+      const x = (shared.indexOf(risk.kind) - (shared.length - 1) / 2) * DesignRiskDot;
       const title = titles.get(risk.kind) ?? risk.kind;
       L.marker(fromMetres(risk.position), {
         icon: L.divIcon({
           html: `<span style="background-color: ${choice.family.colourOf(risk.kind)}"></span>`,
           className: 'design-risk',
           iconSize: [DesignRiskDot, DesignRiskDot],
-          iconAnchor: [DesignRiskDot / 2 - x, DesignRiskDot / 2 - y],
+          iconAnchor: [DesignRiskDot / 2 - x, DesignRiskDot / 2],
         }),
         title,
       })
