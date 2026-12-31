@@ -10,6 +10,11 @@ export interface ViewAsked {
   maxZoom?: number;
 }
 
+export interface ViewAskedFor {
+  what: string | object;
+  view: ViewAsked | null;
+}
+
 export interface ViewableMap {
   _animatingZoom: boolean;
   _stop(): unknown;
@@ -20,8 +25,8 @@ export interface ViewableMap {
 }
 
 export interface MapViewAsks {
-  link: () => ViewAsked | null;
-  highlight: () => ViewAsked | null;
+  link: () => ViewAskedFor | null;
+  highlight: () => ViewAskedFor | null;
   everything: () => ViewAsked | null;
   seen: Signal<ScreenBox>;
   uncover: () => void;
@@ -35,6 +40,14 @@ export interface MapView {
 
 type Ask = 'link' | 'highlight' | 'everything';
 
+type Asked = Record<Ask, ViewAskedFor | null>;
+
+interface Request {
+  what: string | object | null;
+  turn: number;
+  over: boolean;
+}
+
 const strongestFirst: readonly Ask[] = ['link', 'highlight', 'everything'];
 
 export function mapView(asks: MapViewAsks): MapView {
@@ -43,8 +56,12 @@ export function mapView(asks: MapViewAsks): MapView {
   let zoomStartedHere = false;
   let fitsThisFrame = 0;
   let frame = 0;
-  let shownAny = false;
-  let lastAsked: Record<Ask, ViewAsked | null> = { link: null, highlight: null, everything: null };
+  let turn = 0;
+  const requests: Record<Ask, Request> = {
+    link: { what: null, turn, over: true },
+    highlight: { what: null, turn, over: true },
+    everything: { what: 'everything', turn, over: false },
+  };
 
   const coveredSides = () => {
     const seen = untracked(asks.seen);
@@ -103,27 +120,45 @@ export function mapView(asks: MapViewAsks): MapView {
     show(view);
   };
 
-  const showWhatWasAsked = (now: Record<Ask, ViewAsked | null>) => {
+  const newestThenStrongest = () =>
+    [...strongestFirst].sort((one, other) => requests[other].turn - requests[one].turn);
+
+  const letGoOf = (asks: readonly Ask[]) => {
+    for (const ask of asks) requests[ask].over = true;
+  };
+
+  const leaveItToThePlayer = () => {
+    remembered = null;
+    letGoOf(strongestFirst);
+  };
+
+  const takeIn = (now: Asked) => {
+    turn += 1;
+    for (const ask of strongestFirst) {
+      const what = now[ask]?.what ?? null;
+      if (what !== requests[ask].what) requests[ask] = { what, turn, over: false };
+    }
+  };
+
+  const showWhatWasAsked = (now: Asked) => {
     if (!map) return;
-    if (lastAsked.highlight && !now.highlight) remembered = null;
-    const strongest = strongestFirst.find(
-      (ask) =>
-        now[ask] !== null && now[ask] !== lastAsked[ask] && (ask !== 'everything' || !shownAny),
-    );
-    lastAsked = now;
-    const view = strongest && now[strongest];
+    if (requests.highlight.what && !now.highlight) remembered = null;
+    takeIn(now);
+    const inOrder = newestThenStrongest();
+    const next = inOrder.find((ask) => now[ask]?.view && !requests[ask].over);
+    const view = next && now[next]?.view;
     if (!view) return;
-    shownAny = true;
-    if (strongest === 'everything') show(view);
+    letGoOf(inOrder.slice(inOrder.indexOf(next)));
+    if (next === 'everything') show(view);
     else showUncovered(view);
   };
 
   inject(DestroyRef).onDestroy(() => cancelAnimationFrame(frame));
 
-  const asked = () => ({
+  const asked = (): Asked => ({
     link: asks.link(),
     highlight: asks.highlight(),
-    everything: asks.everything(),
+    everything: { what: 'everything', view: asks.everything() },
   });
   effect(() => {
     const now = asked();
@@ -135,12 +170,15 @@ export function mapView(asks: MapViewAsks): MapView {
   });
 
   return {
-    highlight: showUncovered,
+    highlight: (view) => {
+      letGoOf(strongestFirst);
+      showUncovered(view);
+    },
     attach: (attached) => {
       map = attached;
-      map.on('dragstart', () => (remembered = null));
+      map.on('dragstart', leaveItToThePlayer);
       map.on('zoomstart', () => {
-        if (!zoomStartedHere && fitsThisFrame <= 1) remembered = null;
+        if (!zoomStartedHere && fitsThisFrame <= 1) leaveItToThePlayer();
       });
       map.on('moveend', () => (zoomStartedHere = false));
       untracked(() => showWhatWasAsked(asked()));

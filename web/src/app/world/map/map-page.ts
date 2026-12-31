@@ -36,7 +36,7 @@ import { whatIsShownFromAbove } from '../shown/what-is-shown';
 import { seenPart } from '../seen-part';
 import { holdToExtent } from './hold-to-extent';
 import { ignoreClicksOn, layerOnTheMap } from './layer-on-the-map';
-import { mapView, ViewAsked } from './map-view';
+import { mapView, ViewAsked, ViewAskedFor } from './map-view';
 import { MapArt } from './map-art';
 import { removeMapWorkingAroundLeafletZoomTimer } from './leaflet-zoom-timer-workaround';
 import { HiddenNodes } from './hidden-nodes';
@@ -167,7 +167,10 @@ export class MapPage {
   protected readonly seen = seenPart(() => this.container().nativeElement);
   private readonly view = mapView({
     link: () => this.linkedBuildable(),
-    highlight: () => this.buildings.highlighted(),
+    highlight: () => {
+      const what = this.shownStatus() ?? this.factoryId();
+      return what === null ? null : { what, view: this.buildings.highlighted() };
+    },
     everything: () => this.everythingInTheWorld(),
     seen: this.seen,
     uncover: () => this.sidebar.lowerTheSheet(),
@@ -357,10 +360,14 @@ export class MapPage {
   private readonly linkClickedAgain = toSignal(
     this.router.events.pipe(filter((event) => event instanceof NavigationSkipped)),
   );
-  private readonly linkedBuildable = computed((): ViewAsked | null => {
-    this.linkClickedAgain();
+  private readonly linkedBuildable = computed((): ViewAskedFor | null => {
+    const piece = this.focus();
+    if (!piece) return null;
     const point = this.linkedPoint();
-    return point ? { bounds: L.latLngBounds([point, point]), margin: 0, maxZoom: 1 } : null;
+    return {
+      what: [this.id(), piece, this.linkClickedAgain()?.id].join(' '),
+      view: point && { bounds: L.latLngBounds([point, point]), margin: 0, maxZoom: 1 },
+    };
   });
   private readonly ownLayer = layerOnTheMap({
     draws: [

@@ -3,13 +3,23 @@ import { TestBed } from '@angular/core/testing';
 import * as L from 'leaflet';
 
 import { ScreenBox } from '../seen-part';
-import { mapView, ViewAsked, ViewableMap } from './map-view';
+import { mapView, ViewAsked, ViewAskedFor, ViewableMap } from './map-view';
 
 const everything = L.latLngBounds([0, 0], [100, 100]);
 const factory = L.latLngBounds([10, 10], [20, 20]);
 const building = L.latLngBounds([5, 5], [5, 5]);
 const route = L.latLngBounds([50, 50], [60, 60]);
 const wholeScreen: ScreenBox = { left: 0, top: 0, right: 800, bottom: 600 };
+
+const theLinkedBuilding: ViewAskedFor = {
+  what: 'building-1',
+  view: { bounds: building, margin: 0, maxZoom: 1 },
+};
+const theFactory: ViewAskedFor = {
+  what: 'factory-1',
+  view: { bounds: factory, margin: 48, maxZoom: 1 },
+};
+const notFoundYet = (asked: ViewAskedFor): ViewAskedFor => ({ ...asked, view: null });
 
 function aMap() {
   const listeners: { type: string; once: boolean; fn: () => void }[] = [];
@@ -33,8 +43,8 @@ function aMap() {
 
 function aView(seen = wholeScreen) {
   const asked = {
-    link: signal<ViewAsked | null>(null),
-    highlight: signal<ViewAsked | null>(null),
+    link: signal<ViewAskedFor | null>(null),
+    highlight: signal<ViewAskedFor | null>(null),
     everything: signal<ViewAsked | null>(null),
   };
   const seenPart = signal(seen);
@@ -76,8 +86,8 @@ describe("the map's view", () => {
     const { asked, fitted } = aView();
 
     asked.everything.set({ bounds: everything, margin: 24 });
-    asked.highlight.set({ bounds: factory, margin: 48, maxZoom: 1 });
-    asked.link.set({ bounds: building, margin: 0, maxZoom: 1 });
+    asked.highlight.set(theFactory);
+    asked.link.set(theLinkedBuilding);
     settle();
 
     expect(fitted()).toEqual([building]);
@@ -87,7 +97,7 @@ describe("the map's view", () => {
     const { asked, fitted } = aView();
 
     asked.everything.set({ bounds: everything, margin: 24 });
-    asked.highlight.set({ bounds: factory, margin: 48, maxZoom: 1 });
+    asked.highlight.set(theFactory);
     settle();
 
     expect(fitted()).toEqual([factory]);
@@ -98,7 +108,7 @@ describe("the map's view", () => {
     asked.everything.set({ bounds: everything, margin: 24 });
     settle();
 
-    asked.highlight.set({ bounds: factory, margin: 48, maxZoom: 1 });
+    asked.highlight.set(theFactory);
     settle();
 
     expect(fitted()).toEqual([everything, factory]);
@@ -106,7 +116,7 @@ describe("the map's view", () => {
 
   it('opens on everything only once, and never after something else was shown', () => {
     const { asked, fitted } = aView();
-    asked.link.set({ bounds: building, margin: 0, maxZoom: 1 });
+    asked.link.set(theLinkedBuilding);
     settle();
 
     asked.everything.set({ bounds: everything, margin: 24 });
@@ -115,6 +125,117 @@ describe("the map's view", () => {
     settle();
 
     expect(fitted()).toEqual([building]);
+  });
+
+  it('stays where it is when what it shows is only worked out again', () => {
+    const { asked, fitted } = aView();
+    asked.highlight.set(theFactory);
+    settle();
+
+    asked.highlight.set({
+      ...theFactory,
+      view: { bounds: L.latLngBounds([10, 10], [20, 20]), margin: 48, maxZoom: 1 },
+    });
+    settle();
+
+    expect(fitted()).toEqual([factory]);
+  });
+
+  it('shows the same place again when it is asked for again', () => {
+    const { asked, fitted } = aView();
+    asked.link.set(theLinkedBuilding);
+    settle();
+
+    asked.link.set({ ...theLinkedBuilding, what: 'building-1, clicked again' });
+    settle();
+
+    expect(fitted()).toEqual([building, building]);
+  });
+
+  it("stays on the link's building when the link's factory is found after it", () => {
+    const { asked, fitted } = aView();
+    asked.link.set(theLinkedBuilding);
+    asked.highlight.set(notFoundYet(theFactory));
+    settle();
+
+    asked.highlight.set(theFactory);
+    settle();
+
+    expect(fitted()).toEqual([building]);
+  });
+
+  it("goes on to the link's building when the link's factory is found before it", () => {
+    const { asked, fitted } = aView();
+    asked.link.set(notFoundYet(theLinkedBuilding));
+    asked.highlight.set(theFactory);
+    settle();
+
+    asked.link.set(theLinkedBuilding);
+    settle();
+
+    expect(fitted()).toEqual([factory, building]);
+  });
+
+  it('shows a factory chosen after the link was followed', () => {
+    const { asked, fitted } = aView();
+    asked.link.set(theLinkedBuilding);
+    settle();
+
+    asked.highlight.set(theFactory);
+    settle();
+
+    expect(fitted()).toEqual([building, factory]);
+  });
+
+  it("stays on a factory chosen while the link's building was still being looked for", () => {
+    const { asked, fitted } = aView();
+    asked.link.set(notFoundYet(theLinkedBuilding));
+    settle();
+    asked.highlight.set(theFactory);
+    settle();
+
+    asked.link.set(theLinkedBuilding);
+    settle();
+
+    expect(fitted()).toEqual([factory]);
+  });
+
+  it('stays on a train chosen before the world was there', () => {
+    const { view, asked, fitted } = aView();
+    view.highlight({ bounds: route, margin: 48, maxZoom: 1 });
+
+    asked.everything.set({ bounds: everything, margin: 24 });
+    settle();
+
+    expect(fitted()).toEqual([route]);
+  });
+
+  it.each(['dragstart', 'zoomstart'])(
+    'stays where the player moved it (%s) when what was asked for before that is found',
+    (move) => {
+      const { asked, fire, fitted } = aView();
+      asked.link.set(notFoundYet(theLinkedBuilding));
+      asked.highlight.set(notFoundYet(theFactory));
+      settle();
+
+      fire(move);
+      asked.link.set(theLinkedBuilding);
+      asked.highlight.set(theFactory);
+      asked.everything.set({ bounds: everything, margin: 24 });
+      settle();
+
+      expect(fitted()).toEqual([]);
+    },
+  );
+
+  it('shows a factory chosen after the player moved it', () => {
+    const { asked, fire, fitted } = aView();
+    fire('dragstart');
+
+    asked.highlight.set(theFactory);
+    settle();
+
+    expect(fitted()).toEqual([factory]);
   });
 
   it('shows a highlight the rails or the vehicles ask for at once', () => {
@@ -136,11 +257,11 @@ describe("the map's view", () => {
     settle();
     expect(uncover).not.toHaveBeenCalled();
 
-    asked.link.set({ bounds: building, margin: 0, maxZoom: 1 });
+    asked.link.set(theLinkedBuilding);
     settle();
     expect(uncover).toHaveBeenCalledTimes(1);
 
-    asked.highlight.set({ bounds: factory, margin: 48, maxZoom: 1 });
+    asked.highlight.set(theFactory);
     settle();
     expect(uncover).toHaveBeenCalledTimes(2);
 
@@ -222,7 +343,7 @@ describe("the map's view", () => {
 
   it('lets go of the view once the highlight is let go', () => {
     const { asked, seenPart, fitted } = aView();
-    asked.highlight.set({ bounds: factory, margin: 48, maxZoom: 1 });
+    asked.highlight.set(theFactory);
     settle();
 
     asked.highlight.set(null);
