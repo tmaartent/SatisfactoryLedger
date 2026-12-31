@@ -12,7 +12,7 @@ From the wayfinder map #561, ticket #565. Docs only; the prototype is on `protot
 
 ## Why
 
-The owner decided these on 2026-12-31, looking at the prototype on two worlds. Most grids without power were a single drop pod (12 of 18 in one world, 22 of 27 in the other), which hid the few that matter. The price: where a pod is wired to a grid that works, now is lower than what the game asks of that grid.
+The owner decided these on 2026-12-31, looking at the prototype on two worlds. Most grids without power were a single drop pod (12 of 18 in one world, 22 of 27 in the other), which hid the few that matter. A pod needs power only to be opened and serves no purpose after that, so its use is negligible, also where it's wired to a grid that works: now is then lower than what the save says is asked of that grid.
 
 ## Shortcuts
 
