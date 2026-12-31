@@ -34,7 +34,6 @@ import { buildingsAndBeltsOnTheMap, Highlight } from './buildings-and-belts-on-t
 import { LiftPanel } from '../shown/lift-panel';
 import { whatIsShownFromAbove } from '../shown/what-is-shown';
 import { seenPart } from '../seen-part';
-import { holdToExtent } from './hold-to-extent';
 import { ignoreClicksOn, layerOnTheMap } from './layer-on-the-map';
 import { mapView, ViewAsked, ViewAskedFor } from './map-view';
 import { MapArt } from './map-art';
@@ -172,6 +171,8 @@ export class MapPage {
       return what === null ? null : { what, view: this.buildings.highlighted() };
     },
     everything: () => this.everythingInTheWorld(),
+    extent: () => this.extent(),
+    leastZoomWithoutExtent: MinZoomWithoutMapPicture,
     seen: this.seen,
     uncover: () => this.sidebar.lowerTheSheet(),
     size: () => {
@@ -369,13 +370,11 @@ export class MapPage {
       view: point && { bounds: L.latLngBounds([point, point]), margin: 0, maxZoom: 1 },
     };
   });
+  private readonly extent = computed(() =>
+    mapExtent(loaded(this.mapArt) ?? null, loaded(this.world) ?? null),
+  );
   private readonly ownLayer = layerOnTheMap({
-    draws: [
-      () => this.drawNodes(),
-      () => this.drawMapArt(),
-      (map) => this.holdToMapArt(map),
-      () => this.markLinkedBuildable(),
-    ],
+    draws: [() => this.drawNodes(), () => this.drawMapArt(), () => this.markLinkedBuildable()],
   });
 
   constructor() {
@@ -397,7 +396,6 @@ export class MapPage {
       attributionControl: false,
     });
     this.map = map;
-    map.on('resize', () => this.holdToMapArt(map));
     ignoreClicksOn(map, () => this.areaDrag.choosing() || this.selection.selecting());
     map.on('click', () => {
       this.factoryId.set(null);
@@ -438,11 +436,6 @@ export class MapPage {
     this.artLayer.clearLayers();
     for (const tile of mapArtTiles(art))
       L.imageOverlay(tile.url, tile.bounds, { interactive: false }).addTo(this.artLayer);
-  }
-
-  private holdToMapArt(map: L.Map): void {
-    const extent = mapExtent(loaded(this.mapArt) ?? null, loaded(this.world) ?? null);
-    holdToExtent(map, extent, MinZoomWithoutMapPicture);
   }
 
   protected toggleFactory(factoryId: string): void {

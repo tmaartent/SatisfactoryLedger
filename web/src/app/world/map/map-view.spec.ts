@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import * as L from 'leaflet';
 
 import { ScreenBox } from '../seen-part';
+import { MapExtent } from './hold-to-extent';
 import { mapView, ViewAsked, ViewAskedFor, ViewableMap } from './map-view';
 
 const everything = L.latLngBounds([0, 0], [100, 100]);
@@ -28,6 +29,12 @@ function aMap() {
     _stop: vi.fn(),
     fitBounds: vi.fn<ViewableMap['fitBounds']>(),
     invalidateSize: vi.fn(),
+    getSize: () => ({ x: 800, y: 600 }),
+    getBoundsZoom: () => -2,
+    getZoom: vi.fn(() => 0),
+    setZoom: vi.fn<ViewableMap['setZoom']>(),
+    setMinZoom: vi.fn(),
+    setMaxBounds: vi.fn<ViewableMap['setMaxBounds']>(),
     on: (type: string, fn: () => void) => listeners.push({ type, once: false, fn }),
     once: (type: string, fn: () => void) => listeners.push({ type, once: true, fn }),
   };
@@ -47,6 +54,7 @@ function aView(seen = wholeScreen) {
     highlight: signal<ViewAskedFor | null>(null),
     everything: signal<ViewAsked | null>(null),
   };
+  const extent = signal<MapExtent | null>(null);
   const seenPart = signal(seen);
   const uncover = vi.fn();
   const view = TestBed.runInInjectionContext(() =>
@@ -54,6 +62,8 @@ function aView(seen = wholeScreen) {
       link: asked.link,
       highlight: asked.highlight,
       everything: asked.everything,
+      extent,
+      leastZoomWithoutExtent: -4,
       seen: seenPart,
       uncover,
       size: () => ({ width: 800, height: 600 }),
@@ -62,7 +72,7 @@ function aView(seen = wholeScreen) {
   const { map, fire, fitted } = aMap();
   view.attach(map);
   TestBed.tick();
-  return { view, asked, seenPart, uncover, map, fire, fitted };
+  return { view, asked, extent, seenPart, uncover, map, fire, fitted };
 }
 
 const settle = () => TestBed.tick();
@@ -389,5 +399,50 @@ describe("the map's view", () => {
     fire('moveend');
 
     expect(fitted()).toEqual([route]);
+  });
+
+  const wholeWorld: MapExtent = [
+    [-500, -500],
+    [500, 500],
+  ];
+
+  it('makes room for a place before it moves there', () => {
+    const { asked, extent, map } = aView();
+
+    asked.link.set(theLinkedBuilding);
+    extent.set(wholeWorld);
+    settle();
+
+    expect(map.setMaxBounds).toHaveBeenLastCalledWith(L.latLngBounds(wholeWorld));
+    expect(map.setMaxBounds.mock.invocationCallOrder.at(-1)).toBeLessThan(
+      map.fitBounds.mock.invocationCallOrder[0],
+    );
+  });
+
+  it('is held to the world again once the map has another size', () => {
+    const { extent, map, fire } = aView();
+    extent.set(wholeWorld);
+    settle();
+    map.setMaxBounds.mockClear();
+
+    fire('resize');
+
+    expect(map.setMaxBounds).toHaveBeenCalledExactlyOnceWith(L.latLngBounds(wholeWorld));
+  });
+
+  it('takes a zoom to stay within the world for its own, not for the player moving it', () => {
+    const { view, extent, seenPart, map, fire, fitted } = aView();
+    view.highlight({ bounds: route, margin: 48, maxZoom: 1 });
+    fire('moveend');
+    map.getZoom.mockReturnValue(-3);
+    map.setZoom.mockImplementation(() => fire('zoomstart'));
+
+    extent.set(wholeWorld);
+    settle();
+    seenPart.set({ left: 0, top: 0, right: 500, bottom: 600 });
+    settle();
+
+    expect(map.setZoom).toHaveBeenCalled();
+    expect(fitted()).toEqual([route, route]);
   });
 });

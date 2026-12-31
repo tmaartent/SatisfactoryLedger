@@ -1,6 +1,8 @@
 import * as L from 'leaflet';
 
-interface HoldableLeafletMap {
+export type MapExtent = [[number, number], [number, number]];
+
+export interface HoldableLeafletMap {
   getSize(): { x: number; y: number };
   getBoundsZoom(bounds: L.LatLngBounds): number;
   getZoom(): number;
@@ -11,7 +13,7 @@ interface HoldableLeafletMap {
 
 export function holdToExtent(
   map: HoldableLeafletMap,
-  mapPictureExtent: [[number, number], [number, number]] | null,
+  mapPictureExtent: MapExtent | null,
   leastZoom: number,
 ): void {
   if (!mapPictureExtent) {

@@ -2,6 +2,7 @@ import { DestroyRef, effect, inject, Signal, untracked } from '@angular/core';
 import * as L from 'leaflet';
 
 import { ScreenBox } from '../seen-part';
+import { HoldableLeafletMap, holdToExtent, MapExtent } from './hold-to-extent';
 
 export interface ViewAsked {
   bounds: L.LatLngBounds;
@@ -15,7 +16,7 @@ export interface ViewAskedFor {
   view: ViewAsked | null;
 }
 
-export interface ViewableMap {
+export interface ViewableMap extends HoldableLeafletMap {
   _animatingZoom: boolean;
   _stop(): unknown;
   fitBounds(bounds: L.LatLngBounds, options: L.FitBoundsOptions): unknown;
@@ -28,6 +29,8 @@ export interface MapViewAsks {
   link: () => ViewAskedFor | null;
   highlight: () => ViewAskedFor | null;
   everything: () => ViewAsked | null;
+  extent: () => MapExtent | null;
+  leastZoomWithoutExtent: number;
   seen: Signal<ScreenBox>;
   uncover: () => void;
   size: () => { width: number; height: number };
@@ -84,6 +87,14 @@ export function mapView(asks: MapViewAsks): MapView {
       fitsThisFrame = 0;
       if (overtaken) showAgain();
     });
+  };
+
+  const holdToTheExtent = () => {
+    if (!map) return;
+    const wasStartedHere = zoomStartedHere;
+    zoomStartedHere = true;
+    holdToExtent(map, untracked(asks.extent), asks.leastZoomWithoutExtent);
+    zoomStartedHere = wasStartedHere;
   };
 
   const show = (view: ViewAsked) => {
@@ -161,6 +172,10 @@ export function mapView(asks: MapViewAsks): MapView {
     everything: { what: 'everything', view: asks.everything() },
   });
   effect(() => {
+    asks.extent();
+    untracked(holdToTheExtent);
+  });
+  effect(() => {
     const now = asked();
     untracked(() => showWhatWasAsked(now));
   });
@@ -181,6 +196,8 @@ export function mapView(asks: MapViewAsks): MapView {
         if (!zoomStartedHere && fitsThisFrame <= 1) leaveItToThePlayer();
       });
       map.on('moveend', () => (zoomStartedHere = false));
+      map.on('resize', holdToTheExtent);
+      holdToTheExtent();
       untracked(() => showWhatWasAsked(asked()));
     },
   };

@@ -1587,6 +1587,14 @@ describe('where the map opens, and who may move it after that', () => {
   };
   const factoryPlace = L.latLng(0, 0);
   const linkedLift = L.latLng(-200, 300);
+  const smallPicture = {
+    gameVersion: '1.2',
+    x0: -5000,
+    y0: -5000,
+    x1: 5000,
+    y1: 5000,
+    tiles: [],
+  };
 
   beforeEach(() => {
     const width = vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(800);
@@ -1600,8 +1608,9 @@ describe('where the map opens, and who may move it after that', () => {
   async function visit(
     link: { focus?: string; factory?: string },
     arrivingLate: readonly unknown[] = [],
+    mapArt: unknown = null,
   ) {
-    const first = await render('snapshot-1', null, undefined, [smeltery]);
+    const first = await render('snapshot-1', mapArt, undefined, [smeltery]);
     await leafletDrewItsCanvas();
     first.fixture.destroy();
     const arrive = new Map<unknown, () => void>();
@@ -1635,6 +1644,8 @@ describe('where the map opens, and who may move it after that', () => {
     await settled();
     const map = fixture.componentInstance['map']!;
     return {
+      fixture,
+      map,
       arrives: async (fn: unknown) => {
         arrive.get(fn)!();
         await settled();
@@ -1646,6 +1657,7 @@ describe('where the map opens, and who may move it after that', () => {
       },
       isAt: (place: L.LatLng) =>
         map.latLngToContainerPoint(place).distanceTo(map.getSize().divideBy(2)) < 2,
+      shows: (place: L.LatLng) => map.getBounds().contains(place),
     };
   }
 
@@ -1677,5 +1689,32 @@ describe('where the map opens, and who may move it after that', () => {
     await arrives(getWorldMap);
 
     expect(isAt(elsewhere)).toBe(true);
+  });
+
+  it('opens on a linked building beyond the map picture', async () => {
+    const { shows } = await visit({ focus: 'lift-full' }, [], smallPicture);
+
+    expect(shows(linkedLift)).toBe(true);
+  });
+
+  it('opens on a linked building beyond the map picture that was there before the world', async () => {
+    const { arrives, shows } = await visit({ focus: 'lift-full' }, [getWorldMap], smallPicture);
+
+    await arrives(getWorldMap);
+
+    expect(shows(linkedLift)).toBe(true);
+  });
+
+  it('is taken down without an error while it still pans', async () => {
+    const errors = vi.fn();
+    window.addEventListener('error', errors);
+    onTestFinished(() => window.removeEventListener('error', errors));
+    const { fixture, map } = await visit({ focus: 'lift-full' });
+    map.panBy([100, 0], { animate: true, duration: 0.25 });
+
+    expect(() => fixture.destroy()).not.toThrow();
+    await new Promise((done) => setTimeout(done, 600));
+
+    expect(errors).not.toHaveBeenCalled();
   });
 });
