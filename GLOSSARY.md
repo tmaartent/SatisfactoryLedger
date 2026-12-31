@@ -468,6 +468,25 @@ The number, 1 to 8, that says when the game turns a **priority switch** off: 8 f
 **Shed**:
 To cut a part off a **grid** by turning a **power switch** off, by hand or by the game.
 
+**Power plant**:
+The generators of one kind on a **grid** whose fuel or water comes over the same lines (BR-W20).
+
+**Plant's supply**:
+Everything that needs power and that a **power plant**'s fuel or water depends on, back to the miners and extractors. Nuclear fuel rods aren't followed, and the trail stops at a station (BR-W20).
+_Avoid_: a factory's supplies (BR-W14)
+
+**Part** (of a grid):
+What is joined with no **power switch** between: the smallest piece of a **grid** that can be turned on or off.
+
+**Starter**:
+What makes power without needing any, so it can get a dead **grid** going: geothermal, the Alien Power Augmenter, a biomass burner, or another grid behind an **open switch** (BR-A34).
+
+**Spare power**:
+What the parts already on make, less their **peak**. A part is safe to join when it covers that part's peak.
+
+**Restart plan**:
+The steps that get a **grid** going again when everything on it is off, with only what's built (BR-A34).
+
 **Power risk**:
 A **design risk** of a **grid**: it can trip, leaves something without power, can lose a power plant, or is hard to get going again (BR-A33). Not that a grid has tripped: a save doesn't record that.
 
