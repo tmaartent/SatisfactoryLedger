@@ -111,9 +111,19 @@ public sealed class WorldFoundationsApiTests(LedgerApiFactory api) : IAsyncLifet
     [Fact]
     public async Task A_snapshot_from_before_foundations_were_read_stays_and_says_so()
     {
-        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         await _client.ImportAsync(CatalogClient.GameFile);
         Snapshot snapshot = await _client.ImportSaveAsync(WorldClient.TestWorld);
+
+        await ForgetFoundationsAsync(snapshot);
+
+        JsonNode foundations = await GetFoundationsAsync(snapshot.Id);
+        Assert.Equal("olderSnapshot", StatusOf(foundations));
+        Assert.Empty(PiecesOf(foundations));
+    }
+
+    private async Task ForgetFoundationsAsync(Snapshot snapshot)
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         await _client.WaitUntilEverythingIsWorkedOutAsync(snapshot.Id);
         await using AsyncServiceScope scope = api.Services.CreateAsyncScope();
         WorldDbContext db = scope.ServiceProvider.GetRequiredService<WorldDbContext>();
@@ -127,10 +137,97 @@ public sealed class WorldFoundationsApiTests(LedgerApiFactory api) : IAsyncLifet
         {
             await migrator.MigrateAsync(targetMigration: null, cancellationToken);
         }
+    }
 
+    private static readonly string PackagerUnderTwoSlabs = WorldClient.Id("Build_Packager_C_2147186876");
+
+    private static readonly string PackagerUnderTwoOthers = WorldClient.Id("Build_Packager_C_2147419112");
+
+    private async Task<(Snapshot Snapshot, Factory Factory)> DefinePackagingAsync()
+    {
+        await _client.ImportAsync(CatalogClient.GameFile);
+        Snapshot snapshot = await _client.ImportSaveAsync(WorldClient.PipeTestWorld);
+        HttpResponseMessage defined = await _client.DefineFactoryAsync(snapshot.SessionName, "Packaging", PackagerUnderTwoSlabs);
+        defined.EnsureSuccessStatusCode();
+        return (snapshot, (await defined.Content.ReadFromJsonAsync<Factory>(TestContext.Current.CancellationToken))!);
+    }
+
+    private async Task<int[]> SlabsOfTheFactoryAsync(Snapshot snapshot) => (await TheFactoryInAsync(snapshot)).Slabs;
+
+    [Trait("Rule", "BR-W15")]
+    [Fact]
+    public async Task A_factory_has_the_slabs_over_its_machines_by_their_number_and_others_once_it_is_edited()
+    {
+        (Snapshot snapshot, Factory factory) = await DefinePackagingAsync();
         JsonNode foundations = await GetFoundationsAsync(snapshot.Id);
-        Assert.Equal("olderSnapshot", StatusOf(foundations));
-        Assert.Empty(PiecesOf(foundations));
+        async Task<IEnumerable<(double Y, double Top)>> ItsSlabsAsync() =>
+            from slab in await SlabsOfTheFactoryAsync(snapshot)
+            from piece in PiecesOf(foundations)
+            where piece!["slab"]?.GetValue<int>() == slab
+            select (piece["y"]!.GetValue<double>(), foundations["slabTops"]![slab]!.GetValue<double>());
+
+        Assert.Equal([(-61152.9, 89.3), (-61152.9, 189.3)], await ItsSlabsAsync());
+
+        (await _client.EditFactoryAsync(factory.Id, "Packaging", PackagerUnderTwoOthers)).EnsureSuccessStatusCode();
+
+        Assert.Equal([(-64352.9, 89.3), (-64352.9, 189.3)], await ItsSlabsAsync());
+    }
+
+    [Fact]
+    public async Task A_factory_has_no_slabs_in_a_snapshot_from_before_foundations_were_read()
+    {
+        (Snapshot snapshot, _) = await DefinePackagingAsync();
+
+        await ForgetFoundationsAsync(snapshot);
+
+        Assert.Empty(await SlabsOfTheFactoryAsync(snapshot));
+    }
+
+    private static readonly string[] RefineriesUnderDecks =
+        [.. new[] { "2147345760", "2147318851", "2147227986", "2147255085", "2147170572" }.Select(number => WorldClient.Id($"Build_OilRefinery_C_{number}"))];
+
+    private async Task<(Snapshot Snapshot, Factory Factory)> DefineRefiningAsync()
+    {
+        await _client.ImportAsync(CatalogClient.GameFile);
+        Snapshot snapshot = await _client.ImportSaveAsync(WorldClient.PipeTestWorld);
+        HttpResponseMessage defined = await _client.DefineFactoryAsync(snapshot.SessionName, "Refining", RefineriesUnderDecks);
+        defined.EnsureSuccessStatusCode();
+        return (snapshot, (await defined.Content.ReadFromJsonAsync<Factory>(TestContext.Current.CancellationToken))!);
+    }
+
+    private async Task<FactoryTrace> TheFactoryInAsync(Snapshot snapshot) =>
+        Assert.Single(await _client.GetAsync<FactoryTrace[]>($"/api/v1/world/snapshots/{snapshot.Id}/factories"));
+
+    [Trait("Rule", "BR-W16")]
+    [Fact]
+    public async Task A_factory_has_its_floors_from_the_ground_up_and_they_follow_its_edits_without_an_import()
+    {
+        (Snapshot snapshot, Factory factory) = await DefineRefiningAsync();
+
+        Floor[] floors = (await TheFactoryInAsync(snapshot)).Floors;
+
+        Assert.Equal([(1, -1610.7), (2, -810.7), (3, -310.7)], floors.Select(floor => (floor.Number, floor.Height)));
+        Assert.Equal([[0], [48, 49, 93, 94], [127, 133]], floors.Select(floor => floor.Slabs));
+        Assert.Subset(floors[0].Buildings.ToHashSet(), RefineriesUnderDecks.ToHashSet());
+
+        (await _client.EditFactoryAsync(factory.Id, "Refining", RefineriesUnderDecks[0])).EnsureSuccessStatusCode();
+        Assert.Empty((await TheFactoryInAsync(snapshot)).Floors);
+
+        (await _client.EditFactoryAsync(factory.Id, "Refining", RefineriesUnderDecks)).EnsureSuccessStatusCode();
+        Assert.Equal(3, (await TheFactoryInAsync(snapshot)).Floors.Length);
+    }
+
+    [Trait("Rule", "BR-W16")]
+    [Fact]
+    public async Task A_factory_has_no_floors_in_a_snapshot_from_before_foundations_were_read()
+    {
+        (Snapshot snapshot, _) = await DefineRefiningAsync();
+
+        await ForgetFoundationsAsync(snapshot);
+
+        FactoryTrace factory = await TheFactoryInAsync(snapshot);
+        Assert.Empty(factory.Floors);
+        Assert.Null(factory.Roof);
     }
 
     [Fact]

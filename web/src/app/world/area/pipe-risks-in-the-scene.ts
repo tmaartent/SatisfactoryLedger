@@ -1,4 +1,4 @@
-import { computed, effect, ResourceRef, signal, Signal } from '@angular/core';
+import { computed, effect, ResourceRef, signal, Signal, untracked } from '@angular/core';
 import * as THREE from 'three';
 
 import { WorldMapResponse } from '../../api/models/world-map-response';
@@ -7,7 +7,9 @@ import { PipeRiskChoice, pipeRiskChoice } from '../design-risks/pipe-risk-choice
 import { DesignRiskCount } from '../findings-summary';
 import { listedRisks } from '../risks/design-listing';
 import { Position } from '../../shared/display';
+import { Shown } from '../shown/what-is-shown';
 import { Area, middleOf, risksStandingIn, toScene } from './area-model';
+import { Cuts } from './cuts';
 import { LitInTheScene, SceneLayer } from './layers-in-the-scene';
 import { SeeIn3dChoice } from './see-in-3d';
 import { designRiskHighlights, DesignRiskHighlights, RiskPieces } from './design-risk-highlights';
@@ -30,6 +32,8 @@ export interface PipeRisksView {
   buildingName: (className: string) => string;
   area: () => Area;
   buildings: () => RiskPieces['buildings'];
+  shown: () => Shown;
+  cuts: Pick<Cuts, 'lit'>;
   openTab: () => string | undefined;
   defining: () => boolean;
 }
@@ -43,7 +47,7 @@ export function pipeRisksInTheScene(view: PipeRisksView): PipeRisksInTheScene {
     kept: (risks) => risksStandingIn(risks, view.area()),
   });
   const lit = computed(() => (view.defining() ? [] : choice.drawn()));
-  const highlights = new DesignRiskHighlights();
+  const highlights = new DesignRiskHighlights(view.cuts);
   const litFocused = signal<LitInTheScene | null>(null);
   effect(() => {
     const risks = lit();
@@ -59,10 +63,13 @@ export function pipeRisksInTheScene(view: PipeRisksView): PipeRisksInTheScene {
         footprints: world.footprints,
         at,
       }),
+      untracked(view.shown),
     );
     const bounds = highlights.focusedBounds();
     litFocused.set(part && bounds ? { what: part, bounds, pointerOver: [] } : null);
   });
+
+  effect(() => highlights.leaveOnly(view.shown()));
 
   return {
     choice,

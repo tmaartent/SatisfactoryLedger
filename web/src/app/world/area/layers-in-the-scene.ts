@@ -5,6 +5,7 @@ import { TooltipText } from '../marks-on-the-map';
 import { ScreenBox } from '../seen-part';
 import { Press, ScreenPoint, Stage } from '../stage/stage';
 import { AreaInTheScene, PressedPiece } from './area-in-the-scene';
+import { Cuts } from './cuts';
 import { cardPlace } from './selection';
 
 export interface LayerDrawing {
@@ -69,7 +70,7 @@ export interface LayersInTheScene<Card, Says> {
 
 export interface LayersView<Card, Says> {
   layers: readonly SceneLayer<Card, Says>[];
-  area: Pick<AreaInTheScene, 'clips' | 'framed' | 'hitBy' | 'letGo' | 'names'> &
+  area: Pick<AreaInTheScene, 'cuts' | 'framed' | 'hitBy' | 'letGo' | 'names'> &
     Record<'selected' | 'selectedConveyor', () => object | null>;
   defining: () => boolean;
   frame: (box: THREE.Box3) => void;
@@ -136,7 +137,7 @@ export function layersInTheScene<Card, Says>(
       return {
         tellsText: pieces.textAt !== undefined,
         hitBy: (pointer: Pick<Press, 'hits'>) =>
-          view.defining() ? null : pieceUnder(pointer, layer, pieces, view.area.clips),
+          view.defining() ? null : pieceUnder(pointer, layer, pieces, view.area.cuts),
         letGo: () => pieces.letGo(),
       };
     }),
@@ -150,7 +151,7 @@ export function layersInTheScene<Card, Says>(
     );
   const isBlocked = (pointer: Pick<Press, 'hits'>, metresFromCamera = Infinity) =>
     view.layers.some((layer) => {
-      const block = layer.blocks && firstShown(pointer, layer, layer.blocks(), view.area.clips);
+      const block = layer.blocks && firstShown(pointer, layer, layer.blocks(), view.area.cuts);
       return block && block.distance < metresFromCamera;
     });
   const textUnder = (pointer: Pointer): PointedAt<Card> | null => {
@@ -283,9 +284,9 @@ function pieceUnder<Card>(
   pointer: Pick<Press, 'hits'>,
   layer: SceneLayer<Card, unknown>,
   pieces: LayerPieces<unknown>,
-  clips: readonly THREE.Plane[],
+  cuts: Cuts,
 ): PieceUnder<Card> | null {
-  const hit = firstShown(pointer, layer, pieces.pressable(), clips);
+  const hit = firstShown(pointer, layer, pieces.pressable(), cuts);
   const pick = hit && pieces.pickAt(hit);
   return pick
     ? { metresFromCamera: hit.distance, pick, of: { layer, text: pieces.textAt?.(hit) ?? null } }
@@ -296,12 +297,10 @@ function firstShown<Card>(
   pointer: Pick<Press, 'hits'>,
   layer: SceneLayer<Card, unknown>,
   among: readonly THREE.Object3D[],
-  clips: readonly THREE.Plane[],
+  cuts: Cuts,
 ): THREE.Intersection | undefined {
   standWhereDrawn(layer);
-  return pointer
-    .hits(among)
-    .find((hit) => clips.every((plane) => plane.distanceToPoint(hit.point) >= 0));
+  return pointer.hits(among).find((hit) => cuts.keepsVisible(hit));
 }
 
 function standWhereDrawn<Card>(layer: SceneLayer<Card, unknown>): void {

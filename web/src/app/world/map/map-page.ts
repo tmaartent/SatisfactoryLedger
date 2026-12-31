@@ -31,6 +31,8 @@ import { getWorldMap } from '../../api/fn/world/get-world-map';
 import { traceFactories } from '../../api/fn/world/trace-factories';
 import { GameIcon } from '../../shared/game-icon';
 import { buildingsAndBeltsOnTheMap, Highlight } from './buildings-and-belts-on-the-map';
+import { LiftPanel } from '../shown/lift-panel';
+import { whatIsShownFromAbove } from '../shown/what-is-shown';
 import { seenPart } from '../seen-part';
 import { holdToExtent } from './hold-to-extent';
 import { ignoreClicksOn, layerOnTheMap } from './layer-on-the-map';
@@ -46,7 +48,7 @@ import { trackKeyColours } from '../rails/track-looks';
 import { dronesOnTheMap, DronesTabKey } from '../drones/drones-on-the-map';
 import { DronesTab } from '../drones/drones-tab';
 import { foundationsOf } from '../foundations/foundations';
-import { foundationsOnTheMap } from '../foundations/foundations-on-the-map';
+import { foundationsOnTheMap, OwnSlabs } from '../foundations/foundations-on-the-map';
 import { PathDesignTab } from '../vehicles/path-design-tab';
 import { VehiclesTabKey } from '../vehicles/vehicle-choice';
 import { vehiclesOnTheMap } from '../vehicles/vehicles-on-the-map';
@@ -60,7 +62,7 @@ import { problemMessage, whenAnalysed } from '../../shared/problem';
 import { runSummary } from '../arrangement/run-settings';
 import { AreaDrag, AreaSelection, ctrlOrCommand } from './area-selection';
 import { Area } from '../area/area-model';
-import { factoryColour } from '../area/factory-outlines';
+import { factoryColour, ownPieces } from '../area/factory-outlines';
 import { buildableText } from '../buildable-text';
 import {
   LogisticsFillOnTheMap,
@@ -113,6 +115,7 @@ const SmallestAreaSideCentimetres = 200;
     FindingsSummary,
     WhatItHolds,
     SidebarTab,
+    LiftPanel,
     MatButtonModule,
     MatIconModule,
     MatProgressBarModule,
@@ -161,11 +164,12 @@ export class MapPage {
   });
   protected readonly runSummary = runSummary;
   private readonly container = viewChild.required<ElementRef<HTMLElement>>('map');
+  protected readonly seen = seenPart(() => this.container().nativeElement);
   private readonly view = mapView({
     link: () => this.linkedBuildable(),
     highlight: () => this.buildings.highlighted(),
     everything: () => this.everythingInTheWorld(),
-    seen: seenPart(() => this.container().nativeElement),
+    seen: this.seen,
     uncover: () => this.sidebar.lowerTheSheet(),
     size: () => {
       const { clientWidth: width, clientHeight: height } = this.container().nativeElement;
@@ -177,6 +181,7 @@ export class MapPage {
     () => this.openTab(),
     this.world,
     (className) => this.names.building(className),
+    () => this.shown.fromAbove(),
   );
   protected readonly rails = railsOnTheMap(
     () => this.snapshotParams(),
@@ -200,7 +205,11 @@ export class MapPage {
     () => this.sidebar.show(DronesTabKey),
   );
   protected readonly foundations = foundationsOf(() => this.snapshotParams());
-  private readonly foundationsLayer = foundationsOnTheMap(this.foundations);
+  private readonly foundationsLayer = foundationsOnTheMap(
+    this.foundations,
+    () => this.ownSlabs(),
+    () => this.shown.fromAbove(),
+  );
   protected readonly trackKeyColours = trackKeyColours;
   protected readonly markerColours = markerColours;
 
@@ -248,15 +257,29 @@ export class MapPage {
     consumer: buildingColour('consumer', undefined, 'map'),
   };
   protected readonly shownStatus = signal<ShownStatus | null>(null);
+  private readonly highlightedFactory = computed(() =>
+    loaded(this.factories)?.find((trace) => trace.factoryId === this.factoryId()),
+  );
+  private readonly litFactory = computed(() =>
+    this.highlight()?.of === 'factory' ? this.highlightedFactory() : undefined,
+  );
+  protected readonly shown = whatIsShownFromAbove(this.litFactory);
+  private readonly ownSlabs = computed((): OwnSlabs | null => {
+    const factory = this.litFactory();
+    if (!factory || factory.slabs.length === 0) return null;
+    const colour = factoryColour(loaded(this.factories) ?? [], factory.factoryId);
+    return colour ? { slabs: new Set(factory.slabs), colour } : null;
+  });
   private readonly highlight = computed((): Highlight | null => {
     const shown = buildingsShown(loaded(this.analysis), this.shownStatus());
     if (shown) return { of: 'status', pieces: shown };
-    const factory = loaded(this.factories)?.find((trace) => trace.factoryId === this.factoryId());
+    const factory = this.highlightedFactory();
     return factory
       ? {
           of: 'factory',
           factoryId: factory.factoryId,
           pieces: new Set(factory.machines.map((machine) => machine.id)),
+          own: ownPieces(factory),
         }
       : null;
   });
@@ -265,6 +288,7 @@ export class MapPage {
     world: () => loaded(this.world),
     says: this.says,
     highlight: this.highlight,
+    shown: this.shown.fromAbove,
     platformsAreOnTheRailLayer: () => this.rails.showsPlatforms(),
     explainable: (machine) => this.explainer.explainable(machine),
     explain: (machine) => this.explainer.explain(machine, this.id()!),

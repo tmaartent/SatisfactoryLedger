@@ -76,6 +76,26 @@ public sealed class WorldFactoryApiTests(LedgerApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Rule", "BR-W3")]
+    public async Task A_traced_factory_names_its_own_splitters_mergers_lifts_and_storage()
+    {
+        await DefineIronPlatesAsync();
+
+        FactoryTrace trace = Assert.Single(await _client.GetAsync<FactoryTrace[]>($"/api/v1/world/snapshots/{_snapshot.Id}/factories"));
+
+        Assert.Equal(
+            [
+                WorldClient.Id("Build_ConveyorAttachmentMergerPriority_C_2147471421"),
+                WorldClient.Id("Build_ConveyorAttachmentSplitterSmart_C_2147286684"),
+                WorldClient.Id("Build_ConveyorAttachmentSplitter_C_2147304077"),
+                WorldClient.Id("Build_ConveyorLiftMk1_C_2147312952"),
+                WorldClient.Id("Build_StorageContainerMk2_C_2147277594"),
+            ],
+            trace.OwnLogistics.Where(id => !id.Contains("ConveyorBelt", StringComparison.Ordinal)));
+        Assert.Contains(WorldClient.BeltIntoContainer, trace.OwnLogistics);
+    }
+
+    [Fact]
     [Trait("Rule", "BR-W11")]
     public async Task A_factory_is_traced_in_snapshots_imported_before_and_after_it_was_defined()
     {

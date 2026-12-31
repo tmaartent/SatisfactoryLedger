@@ -36,6 +36,8 @@ import {
   sampleCurve,
   toMapPoint,
 } from './map-model';
+import { ShownFromAbove } from '../shown/what-is-shown';
+import { sampleCurve3d } from '../area/area-model';
 import { ViewAsked } from './map-view';
 
 const ConveyorLines: Record<ConveyorLook, { weight: number; opacity: number }> = {
@@ -52,7 +54,12 @@ const TrainPlatforms = new Set([
 ]);
 
 export type Highlight =
-  | { readonly of: 'factory'; readonly factoryId: string; readonly pieces: ReadonlySet<string> }
+  | {
+      readonly of: 'factory';
+      readonly factoryId: string;
+      readonly pieces: ReadonlySet<string>;
+      readonly own: ReadonlySet<string>;
+    }
   | { readonly of: 'status'; readonly pieces: ReadonlySet<string> };
 
 export interface BuildingsAndBeltsView {
@@ -60,6 +67,7 @@ export interface BuildingsAndBeltsView {
   readonly world: () => WorldMapResponse | undefined;
   readonly says: () => BuildableText;
   readonly highlight: () => Highlight | null;
+  readonly shown: () => ShownFromAbove;
   readonly platformsAreOnTheRailLayer: () => boolean;
   readonly explainable: (machine: Pick<HeldBackMachine, 'limit'>) => boolean;
   readonly explain: (machine: HeldBackMachine) => void;
@@ -85,6 +93,7 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
     rings: L.layerGroup(),
   };
   const shapes = new Map<string, L.Path>();
+  const lines = new Map<string, L.Polyline>();
   const tapped = signal<string | null>(null);
   const footprints = computed(
     () =>
@@ -151,11 +160,29 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
     if (untracked(tapped) === id) openLabel(shape, owner);
   };
 
+  const hidden = new Set<string>();
+  const hideOrShow = (building: MapBuilding | MapMachine, shape: L.Path) => {
+    const isShown = view.shown().building(building);
+    if (isShown !== hidden.has(building.id)) return;
+    shape.setStyle({ stroke: isShown, fill: isShown, interactive: isShown });
+    if (isShown) {
+      hidden.delete(building.id);
+      return;
+    }
+    hidden.add(building.id);
+    shape.closeTooltip();
+    if (untracked(tapped) === building.id) tapped.set(null);
+  };
+  const drawnAnew = (building: MapBuilding | MapMachine, shape: L.Path) => {
+    shapes.set(building.id, shape);
+    hidden.delete(building.id);
+    untracked(() => hideOrShow(building, shape));
+  };
+
   const drawMachine = (machine: MapMachine) => {
     const it = view.says().building({ id: machine.id, kind: 'machine' });
     const { finding } = it;
     const owner = it.owner?.owner;
-    const pieces = view.highlight()?.pieces;
     const heldBack = !owner && finding && view.explainable(finding) ? finding : null;
     const shape = buildingShape(
       machine,
@@ -163,7 +190,7 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
       buildingStyle(
         buildingColour('machine', finding?.limit, 'map'),
         owner?.colour,
-        pieces ? pieces.has(machine.id) : null,
+        litIn(view.highlight(), machine.id),
       ),
     )
       .bindTooltip(
@@ -186,7 +213,20 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
           limit: heldBack.limit,
         }),
       );
-    shapes.set(machine.id, shape);
+    drawnAnew(machine, shape);
+  };
+
+  const cutLines = new Set<string>();
+  const cutToWhatIsShown = (conveyor: MapConveyor, line: L.Polyline) => {
+    const parts = view.shown().partsOf(conveyor.id, () => sampleCurve3d(conveyor.curve));
+    if (parts === 'whole') {
+      if (cutLines.delete(conveyor.id)) line.setLatLngs(sampleCurve(conveyor.curve));
+      return;
+    }
+    cutLines.add(conveyor.id);
+    line.closeTooltip();
+    line.closePopup();
+    line.setLatLngs(parts.map((part) => part.map(toMapPoint)));
   };
 
   const drawConveyor = (conveyor: MapConveyor) => {
@@ -210,6 +250,9 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
     if (trouble) line.bindPopup(trouble).on('popupopen', () => line.closeTooltip());
     line.addTo(groups.conveyors);
     shapes.set(conveyor.id, line);
+    lines.set(conveyor.id, line);
+    cutLines.delete(conveyor.id);
+    untracked(() => cutToWhatIsShown(conveyor, line));
   };
 
   const troublePopup = (conveyor: MapConveyor, says: ConveyorText): HTMLElement | null => {
@@ -257,12 +300,12 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
     const generator = kind === 'consumer' && it.burns !== null ? it.finding : undefined;
     const colour = buildingColour(kind, generator?.limit, 'map');
     const owner = it.owner?.owner;
-    const pieces = view.highlight()?.pieces;
+    const lit = litIn(view.highlight(), building.id);
     const shape = buildingShape(
       building,
       footprints(),
-      generator || owner || pieces
-        ? buildingStyle(colour, owner?.colour, pieces ? pieces.has(building.id) : null)
+      generator || owner || lit !== null
+        ? buildingStyle(colour, owner?.colour, lit)
         : {
             color: colour,
             weight: 1,
@@ -284,7 +327,7 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
           positionInMetres(building.position),
       );
     if (owner) opensFactory(shape, building.id, owner);
-    shapes.set(building.id, shape);
+    drawnAnew(building, shape);
   };
 
   const saysItself = (className: string) =>
@@ -308,12 +351,28 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
     },
     draws: [
       redrawing(groups.conveyors, ({ conveyors }) => conveyors.forEach(drawConveyor)),
+      () => {
+        view.shown();
+        for (const conveyor of untracked(view.world)?.conveyors ?? []) {
+          const line = lines.get(conveyor.id);
+          if (line) cutToWhatIsShown(conveyor, line);
+        }
+      },
       redrawing(groups.machines, ({ machines }) => machines.forEach(drawMachine)),
       redrawing(groups.providers, ({ providers }) => providers.forEach(drawProvider)),
       redrawing(groups.logisticsAndConsumers, ({ logistics, consumers }) => {
         for (const building of logistics) drawLogisticsOrConsumer(building, 'logistics');
         for (const building of consumers) drawLogisticsOrConsumer(building, 'consumer');
       }),
+      () => {
+        view.shown();
+        const world = untracked(view.world);
+        if (!world) return;
+        for (const building of [...world.machines, ...world.logistics, ...world.consumers]) {
+          const shape = shapes.get(building.id);
+          if (shape) hideOrShow(building, shape);
+        }
+      },
       () => {
         groups.rings.clearLayers();
         if (view.highlight()?.of !== 'status') return;
@@ -331,9 +390,16 @@ export function buildingsAndBeltsOnTheMap(view: BuildingsAndBeltsView): Building
       const world = view.world();
       return world ? locate(world, piece) : null;
     },
-    openTooltip: (piece, at) => shapes.get(piece)?.openTooltip(at),
+    openTooltip: (piece, at) => {
+      if (!hidden.has(piece)) shapes.get(piece)?.openTooltip(at);
+    },
     attach: layer.attach,
   };
+}
+
+function litIn(highlight: Highlight | null, id: string): boolean | null {
+  if (!highlight) return null;
+  return (highlight.of === 'factory' ? highlight.own : highlight.pieces).has(id);
 }
 
 function seeIn3d(router: Router, link: NonNullable<ReturnType<typeof linkTo>>): HTMLAnchorElement {

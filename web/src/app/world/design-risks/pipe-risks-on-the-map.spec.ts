@@ -8,6 +8,7 @@ import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { DesignRisksResponse } from '../../api/models/design-risks-response';
 import { WorldMapResponse } from '../../api/models/world-map-response';
 import { removeMapWorkingAroundLeafletZoomTimer } from '../map/leaflet-zoom-timer-workaround';
+import { everythingFromAbove } from '../shown/what-is-shown';
 import { pipeRisksOnTheMap } from './pipe-risks-on-the-map';
 
 const maps: L.Map[] = [];
@@ -127,10 +128,11 @@ function placedOnAMap(answers: Answer[] = [{ status: 200, body: designRisks }]) 
   TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
   const params = signal<{ id: string } | undefined>({ id: 's1' });
   const openTab = signal<string | undefined>(undefined);
+  const shown = signal(everythingFromAbove);
   const worldMapLoader = vi.fn(() => Promise.resolve<WorldMapResponse>(world));
   const onTheMap = TestBed.runInInjectionContext(() => {
     const worldMap = resource({ loader: worldMapLoader });
-    return pipeRisksOnTheMap(params, openTab, worldMap, (className) => `named ${className}`);
+    return pipeRisksOnTheMap(params, openTab, worldMap, (className) => `named ${className}`, shown);
   });
   const map = mapOnPage();
   onTheMap.attach(map);
@@ -139,7 +141,7 @@ function placedOnAMap(answers: Answer[] = [{ status: 200, body: designRisks }]) 
   const markers = () => [
     ...element.querySelectorAll<HTMLElement>('.leaflet-marker-pane .design-risk'),
   ];
-  return { onTheMap, map, element, markers, params, openTab, api, settled, worldMapLoader };
+  return { onTheMap, map, element, markers, params, openTab, api, settled, worldMapLoader, shown };
 }
 
 async function onAMap() {
@@ -192,6 +194,19 @@ describe('the pipe risks on the map (BR-A24)', () => {
     openTab.set('info');
     await settled();
     expect(markers()).toEqual([]);
+  });
+
+  it('marks no risk on a hidden floor of a factory, by the piece and its height (BR-W16)', async () => {
+    const { markers, openTab, settled, shown } = await onAMap();
+    openTab.set('pipe-design');
+
+    shown.set({
+      ...everythingFromAbove,
+      building: ({ id, position }) => id !== 'pump-1' || position.y !== 7000,
+    });
+    await settled();
+
+    expect(markers()).toHaveLength(2);
   });
 
   it("colours each marker in its kind's colour", async () => {

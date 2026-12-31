@@ -11,6 +11,7 @@ import { HeldBackMachine } from '../explain/explainer';
 import { TracedFactory, outlineColours } from '../area/factory-outlines';
 import { Highlight, buildingsAndBeltsOnTheMap } from './buildings-and-belts-on-the-map';
 import { removeMapWorkingAroundLeafletZoomTimer } from './leaflet-zoom-timer-workaround';
+import { everythingFromAbove } from '../shown/what-is-shown';
 import { purityColours, statusColours } from '../piece-colour';
 
 const maps: L.Map[] = [];
@@ -84,7 +85,7 @@ const world: WorldMapResponse = {
     { ...building('miner', 20), node: 'a node', resource: 'Iron Ore', purity: 'pure' },
     { ...building('drone port', 30), node: null, resource: null, purity: null },
   ],
-  logistics: [other('splitter', 40)],
+  logistics: [other('splitter', 40), other('shared splitter', 70)],
   consumers: [other('sink', 50), other('generator', 60, true), platform, fluidPlatform],
   footprints: [],
   rails: { tracks: [], signals: [], stations: [], bufferStops: [] },
@@ -149,11 +150,12 @@ const ironHub: TracedFactory = {
     { id: 'sink', owner: 'iron' },
   ],
 };
-const highlightedIronHub: Highlight = {
+const highlightedIronHub = {
   of: 'factory',
   factoryId: 'iron',
   pieces: new Set(['smelter', 'sink']),
-};
+  own: new Set(['smelter', 'sink', 'splitter']),
+} satisfies Highlight;
 
 const onScreen = (touch: boolean) =>
   vi.stubGlobal(
@@ -173,6 +175,7 @@ function onAMap(factories: readonly TracedFactory[] = []) {
   const loadedWorld = signal<WorldMapResponse | undefined>(world);
   const found = signal<BuildableFacts['analysis']>(analysis);
   const highlight = signal<Highlight | null>(null);
+  const shown = signal(everythingFromAbove);
   const platformsAreOnTheRailLayer = signal(false);
   const explained: HeldBackMachine[] = [];
   const opened: string[] = [];
@@ -184,11 +187,11 @@ function onAMap(factories: readonly TracedFactory[] = []) {
         buildableText({ analysis: found(), truckStations: [], factories }, names),
       ),
       highlight,
+      shown,
       platformsAreOnTheRailLayer,
       explainable: ({ limit }) => limit === 'starved',
       explain: (machine) => explained.push(machine),
-      highlightFactory: (factoryId) =>
-        highlight.set({ ...highlightedIronHub, of: 'factory', factoryId }),
+      highlightFactory: (factoryId) => highlight.set({ ...highlightedIronHub, factoryId }),
       openFactory: (factoryId) => opened.push(factoryId),
     }),
   );
@@ -209,6 +212,14 @@ function onAMap(factories: readonly TracedFactory[] = []) {
     });
     if (shapes.length !== 1) throw new Error(`${id} is drawn ${shapes.length} times`);
     return shapes[0];
+  };
+  const pathOf = (className: string) => {
+    const paths: string[] = [];
+    map.eachLayer((layer) => {
+      if (layer instanceof L.Polyline && `${layer.getTooltip()?.getContent()}`.includes(className))
+        paths.push(JSON.stringify(layer.getLatLngs()));
+    });
+    return paths;
   };
   const look = (id: string) => {
     const drawn = shapeOf(id).getElement();
@@ -244,6 +255,16 @@ function onAMap(factories: readonly TracedFactory[] = []) {
     loadedWorld,
     analysis: found,
     highlight,
+    shown,
+    shapeOf,
+    isDrawn: (id: string) => {
+      try {
+        return shapeOf(id) !== null;
+      } catch {
+        return false;
+      }
+    },
+    pathOf,
     platformsAreOnTheRailLayer,
     explained,
     opened,
@@ -339,10 +360,36 @@ describe('the buildings and belts on the map', () => {
     ])('keeps %s while it fades', (_, id, colour) => {
       const { look, highlight } = onAMap();
 
-      highlight.set({ of: 'factory', factoryId: 'empty', pieces: new Set() });
+      highlight.set({
+        of: 'factory',
+        factoryId: 'empty',
+        pieces: new Set(),
+        own: new Set(),
+      });
       TestBed.tick();
 
       expect(look(id)).toMatchObject({ outline: colour, fill: colour, fillOpacity: 0.15 });
+    });
+
+    it("lights a factory's own splitters with its machines and keeps a shared one faded, without moving the map to them (BR-W3)", () => {
+      const { buildings, look, highlight } = onAMap();
+
+      highlight.set(highlightedIronHub);
+      TestBed.tick();
+
+      expect(look('splitter')).toMatchObject({ weight: 3.5, opacity: 1, fillOpacity: 0.75 });
+      expect(look('shared splitter')).toMatchObject({ opacity: 0.15, fillOpacity: 0.15 });
+      const { bounds } = buildings.highlighted()!;
+      expect([bounds.getWest(), bounds.getEast()]).toEqual([0, 50]);
+    });
+
+    it('fades a splitter while a status is highlighted', () => {
+      const { look, highlight } = onAMap();
+
+      highlight.set({ of: 'status', pieces: new Set(['smelter']) });
+      TestBed.tick();
+
+      expect(look('splitter')).toMatchObject({ opacity: 0.15, fillOpacity: 0.15 });
     });
 
     it('asks the map to show the buildings and belts in it, and nothing without one', () => {
@@ -538,6 +585,116 @@ describe('the buildings and belts on the map', () => {
       click('smelter');
 
       expect([opened, explained]).toEqual([['iron'], []]);
+    });
+  });
+
+  describe('with one floor of a factory shown (BR-W16)', () => {
+    const withoutTheSmelter = {
+      ...everythingFromAbove,
+      building: ({ id }: { id: string }) => id !== 'smelter' && id !== 'splitter',
+    };
+
+    it('draws nothing of a hidden building, not even its label, and brings it back', () => {
+      const { shown, hover, tooltips, isDrawn, buildings, highlight } = onAMap([ironHub]);
+      highlight.set(highlightedIronHub);
+      TestBed.tick();
+      const framed = buildings.highlighted();
+      hover('smelter');
+      expect(tooltips()).toHaveLength(1);
+
+      shown.set(withoutTheSmelter);
+      TestBed.tick();
+
+      expect(tooltips()).toEqual([]);
+      expect(['smelter', 'splitter', 'sink', 'constructor'].filter(isDrawn)).toEqual([
+        'sink',
+        'constructor',
+      ]);
+      expect(buildings.highlighted()).toBe(framed);
+
+      shown.set(everythingFromAbove);
+      TestBed.tick();
+      expect(isDrawn('smelter')).toBe(true);
+    });
+
+    it('leaves the other buildings as they are drawn, and brings a hidden one back in its place among them', () => {
+      const { shown, shapeOf } = onAMap([ironHub]);
+      const drawn = () => ['smelter', 'constructor', 'splitter', 'sink'].map(shapeOf);
+      const order = () => {
+        const paths = [...document.querySelectorAll('.leaflet-overlay-pane path')];
+        return drawn().map((shape) => paths.indexOf(shape.getElement()!));
+      };
+      const [before, orderBefore] = [drawn(), order()];
+
+      shown.set(withoutTheSmelter);
+      TestBed.tick();
+      expect(shapeOf('constructor')).toBe(before[1]);
+      shown.set(everythingFromAbove);
+      TestBed.tick();
+
+      expect(drawn().every((shape, index) => shape === before[index])).toBe(true);
+      expect(order()).toEqual(orderBefore);
+    });
+
+    it('keeps a building hidden, and opens no label for it, when the buildings are drawn anew', () => {
+      const { shown, isDrawn, tooltips, buildings, analysis: found } = onAMap([ironHub]);
+      shown.set(withoutTheSmelter);
+      TestBed.tick();
+
+      found.set({ ...analysis });
+      TestBed.tick();
+      buildings.openTooltip('smelter', [0, 0]);
+
+      expect(isDrawn('smelter')).toBe(false);
+      expect(tooltips()).toEqual([]);
+    });
+
+    it('lets go of a tapped building once it is hidden', () => {
+      onScreen(true);
+      const { click, shown, tooltips } = onAMap([ironHub]);
+      click('smelter');
+      expect(tooltips()).toHaveLength(1);
+
+      shown.set(withoutTheSmelter);
+      TestBed.tick();
+      shown.set(everythingFromAbove);
+      TestBed.tick();
+
+      expect(tooltips()).toEqual([]);
+    });
+
+    it('draws the parts left of a line, with its popup closed, also when the lines are drawn anew, and all of it again', () => {
+      const { shown, click, popup, pathOf, analysis: found } = onAMap();
+      const [whole, other] = [pathOf('loose belt'), pathOf('full belt')];
+      click('loose belt');
+      expect(popup()).not.toBeNull();
+      const only = (...parts: { x: number; y: number; z: number }[][]) =>
+        shown.set({
+          ...everythingFromAbove,
+          partsOf: (line) => (line === 'loose belt' ? parts : 'whole'),
+        });
+
+      only([
+        { x: 20000, y: 0, z: 0 },
+        { x: 20200, y: 0, z: 0 },
+      ]);
+      TestBed.tick();
+      const left = pathOf('loose belt');
+      expect(left).not.toEqual(whole);
+      expect(popup()?.closest<HTMLElement>('.leaflet-popup')?.style.opacity ?? '0').toBe('0');
+      expect(pathOf('full belt')).toEqual(other);
+
+      found.set({ ...analysis });
+      TestBed.tick();
+      expect(pathOf('loose belt')).toEqual(left);
+
+      only();
+      TestBed.tick();
+      expect(pathOf('loose belt')).toEqual(['[]']);
+
+      shown.set(everythingFromAbove);
+      TestBed.tick();
+      expect(pathOf('loose belt')).toEqual(whole);
     });
   });
 

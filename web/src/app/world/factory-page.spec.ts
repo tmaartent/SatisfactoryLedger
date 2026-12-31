@@ -21,6 +21,7 @@ class AreaPageStub {
   readonly infoTop = input<TemplateRef<unknown> | null>(null);
   readonly id = input<string>();
   readonly factory = input<string>();
+  readonly machines = input<readonly { id: string }[]>();
   readonly embedded = input(false);
 
   constructor() {

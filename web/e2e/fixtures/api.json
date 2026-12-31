@@ -51095,6 +51095,26 @@
             }
           ],
           "logistics": 15,
+          "ownLogistics": [
+            "Persistent_Level:PersistentLevel.Build_ConveyorAttachmentMergerPriority_C_2147471421",
+            "Persistent_Level:PersistentLevel.Build_ConveyorAttachmentSplitterSmart_C_2147286684",
+            "Persistent_Level:PersistentLevel.Build_ConveyorAttachmentSplitter_C_2147304077",
+            "Persistent_Level:PersistentLevel.Build_ConveyorBeltMk1_C_2147276358",
+            "Persistent_Level:PersistentLevel.Build_ConveyorBeltMk1_C_2147281116",
+            "Persistent_Level:PersistentLevel.Build_ConveyorBeltMk1_C_2147285728",
+            "Persistent_Level:PersistentLevel.Build_ConveyorBeltMk1_C_2147294495",
+            "Persistent_Level:PersistentLevel.Build_ConveyorBeltMk1_C_2147295053",
+            "Persistent_Level:PersistentLevel.Build_ConveyorBeltMk1_C_2147298978",
+            "Persistent_Level:PersistentLevel.Build_ConveyorBeltMk1_C_2147299536",
+            "Persistent_Level:PersistentLevel.Build_ConveyorBeltMk1_C_2147303056",
+            "Persistent_Level:PersistentLevel.Build_ConveyorBeltMk1_C_2147317296",
+            "Persistent_Level:PersistentLevel.Build_ConveyorBeltMk6_C_2147290960",
+            "Persistent_Level:PersistentLevel.Build_ConveyorLiftMk1_C_2147312952",
+            "Persistent_Level:PersistentLevel.Build_StorageContainerMk2_C_2147277594"
+          ],
+          "slabs": [],
+          "floors": [],
+          "roof": null,
           "outputs": [
             {
               "inside": {

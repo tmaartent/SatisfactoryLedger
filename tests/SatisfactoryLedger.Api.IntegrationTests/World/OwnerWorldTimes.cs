@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO.Compression;
+using System.Text.Json;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -31,13 +32,36 @@ public sealed class OwnerWorldTimes(LedgerApiFactory api) : IAsyncLifetime
         await _client.WaitUntilEverythingIsWorkedOutAsync(snapshot.Id);
 
         List<string> lines = [$"save {Path.GetFileName(save)}, each {TimesAsked} times after a first one"];
-        foreach (string answer in new[] { "map", "foundations" })
+        lines.Add(await DefineTheOwnersFactoriesAsync(snapshot.SessionName));
+        foreach (string answer in new[] { "map", "foundations", "factories" })
         {
             lines.Add(await TimeOfAnswerAsync(answer, $"/api/v1/world/snapshots/{snapshot.Id}/{answer}"));
         }
 
         lines.Add(await TimeOfSlabsAsync(snapshot.Id));
         await File.WriteAllLinesAsync(output, lines, TestContext.Current.CancellationToken);
+    }
+
+    private async Task<string> DefineTheOwnersFactoriesAsync(string world)
+    {
+        if (Environment.GetEnvironmentVariable("OWNER_FACTORIES") is not { Length: > 0 } file)
+        {
+            return "no factories defined";
+        }
+
+        Factory[] factories = JsonSerializer.Deserialize<Factory[]>(
+            await File.ReadAllTextAsync(file, TestContext.Current.CancellationToken), JsonSerializerOptions.Web)!;
+        List<string> refused = [];
+        foreach (Factory factory in factories)
+        {
+            using HttpResponseMessage defined = await _client.DefineFactoryAsync(world, factory.Name, [.. factory.Machines.Select(machine => machine.Id)]);
+            if (!defined.IsSuccessStatusCode)
+            {
+                refused.Add($"{factory.Name} ({(int)defined.StatusCode})");
+            }
+        }
+
+        return $"{factories.Length - refused.Count} factories defined, {refused.Count} refused {string.Join(", ", refused)}";
     }
 
     private async Task<string> TimeOfAnswerAsync(string answer, string url)

@@ -4,21 +4,34 @@ internal sealed class TopFace
 {
     private readonly Corner[] corners;
 
+    private readonly double underside;
+
     private readonly double lowest;
 
     private readonly double highest;
 
-    private TopFace(Corner[] corners, bool slopes)
+    private readonly Corner middle;
+
+    private TopFace(Corner[] corners, bool slopes, double middleOfThePiece)
     {
         this.corners = corners;
-        lowest = corners.Min(corner => corner.Z);
-        highest = corners.Max(corner => corner.Z);
+        (double x, double y, double z) = (0, 0, 0);
+        (lowest, highest) = (double.PositiveInfinity, double.NegativeInfinity);
+        foreach (Corner corner in corners)
+        {
+            (x, y, z) = (x + corner.X, y + corner.Y, z + corner.Z);
+            (lowest, highest) = (Math.Min(lowest, corner.Z), Math.Max(highest, corner.Z));
+        }
+
+        Sides = [new(corners[0], corners[1]), new(corners[1], corners[2]), new(corners[2], corners[3]), new(corners[3], corners[0])];
+        middle = new Corner(x / corners.Length, y / corners.Length, z / corners.Length);
+        underside = (2 * middleOfThePiece) - middle.Z;
         IsLevel = !slopes && highest - lowest <= Tolerance.Centimetres;
     }
 
     public bool IsLevel { get; }
 
-    public IEnumerable<Edge> Sides => corners.Select((corner, side) => new Edge(corner, corners[(side + 1) % corners.Length]));
+    public IReadOnlyList<Edge> Sides { get; }
 
     public IReadOnlyList<Edge> Foot => At(lowest);
 
@@ -38,12 +51,13 @@ internal sealed class TopFace
             return InTheWorld(piece, alongX * piece.SizeX / 2, alongY * piece.SizeY / 2, height);
         }
 
-        return new TopFace([At(1, 1), At(-1, 1), At(-1, -1), At(1, -1)], slopes);
+        return new TopFace([At(1, 1), At(-1, 1), At(-1, -1), At(1, -1)], slopes, piece.Z);
     }
+
+    public SlabPart AsPartOfASlab() => new(new GroundCovered(Array.ConvertAll(corners, corner => (corner.X, corner.Y))), middle.Z, underside);
 
     public LevelPlace Place()
     {
-        Corner middle = new(corners.Average(corner => corner.X), corners.Average(corner => corner.Y), corners.Average(corner => corner.Z));
         LevelPlace alongX = new Edge(corners[1], corners[0]).Place();
         return alongX with { Middle = middle, HalfY = new Edge(corners[2], corners[1]).Place().HalfX };
     }
