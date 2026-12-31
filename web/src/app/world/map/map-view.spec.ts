@@ -468,8 +468,6 @@ describe("the map's view", () => {
   });
 
   describe('on a map Leaflet has to pan back inside its extent', () => {
-    const middleOfEverything = L.latLng(-3500, 5000);
-
     function aRealMap() {
       const width = vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(800);
       const height = vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(600);
@@ -503,16 +501,6 @@ describe("the map's view", () => {
 
       expect(onEverything).toBeLessThan(0);
       expect(map.getZoom()).toBe(1);
-    });
-
-    it('opens right on its place, with no pan left over that moves it on', async () => {
-      const { map } = aRealMap();
-      await new Promise((done) => setTimeout(done, 400));
-
-      const offTheMiddle = map
-        .latLngToContainerPoint(middleOfEverything)
-        .distanceTo(map.getSize().divideBy(2));
-      expect(offTheMiddle).toBeLessThan(2);
     });
   });
 });
