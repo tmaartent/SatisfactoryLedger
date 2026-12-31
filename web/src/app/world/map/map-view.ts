@@ -22,6 +22,7 @@ export interface ViewAskedFor {
 
 export interface ViewableMap extends HoldableLeafletMap, RemovableLeafletMap {
   _stop(): unknown;
+  setView(centre: [number, number], zoom: number): unknown;
   fitBounds(bounds: L.LatLngBounds, options: L.FitBoundsOptions): unknown;
   invalidateSize(options?: { pan: boolean }): unknown;
   on(type: string, fn: () => void): unknown;
@@ -53,6 +54,8 @@ interface Request {
   turn: number;
   over: boolean;
 }
+
+const ZoomBeforeAnythingIsAskedFor = -3;
 
 const strongestFirst: readonly Ask[] = ['link', 'highlight', 'everything'];
 
@@ -199,6 +202,7 @@ export function mapView(asks: MapViewAsks): MapView {
     },
     attach: (attached) => {
       map = attached;
+      map.setView([0, 0], ZoomBeforeAnythingIsAskedFor);
       map.on('dragstart', leaveItToThePlayer);
       map.on('zoomstart', () => {
         if (!zoomStartedHere && fitsThisFrame <= 1) leaveItToThePlayer();

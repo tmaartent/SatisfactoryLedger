@@ -27,6 +27,7 @@ function aMap() {
   const map = {
     _animatingZoom: false,
     _stop: vi.fn(),
+    setView: vi.fn(),
     fitBounds: vi.fn<ViewableMap['fitBounds']>(),
     invalidateSize: vi.fn(),
     remove: vi.fn(),

@@ -70,6 +70,17 @@ beforeEach(() => {
   vi.stubGlobal('ResizeObserver', ResizeObserverThatNeverCallsBackInJsdom);
 });
 
+const { setView } = L.Map.prototype;
+let mapsMade: L.Map[] = [];
+const lastMapMade = () => mapsMade.at(-1)!;
+beforeEach(() => {
+  mapsMade = [];
+  vi.spyOn(L.Map.prototype, 'setView').mockImplementation(function (this: L.Map, ...view) {
+    if (!mapsMade.includes(this)) mapsMade.push(this);
+    return setView.apply(this, view);
+  });
+});
+
 const leafletDrewItsCanvas = () => new Promise((drawn) => requestAnimationFrame(drawn));
 
 afterEach(function beforeTheMapIsRemoved() {
@@ -1209,9 +1220,9 @@ describe('the world map of a snapshot', () => {
       );
 
     it('opens no popup of a loose belt, which it opens once the choosing is over', async () => {
-      const { fixture, element, chooseAnArea, popup } = await whileChoosingAnArea();
+      const { element, chooseAnArea, popup } = await whileChoosingAnArea();
       const beltInTheMiddle = L.latLng(-200, 110);
-      fixture.componentInstance['map']!.setView(beltInTheMiddle, 0, { animate: false });
+      lastMapMade().setView(beltInTheMiddle, 0, { animate: false });
       await leafletDrewItsCanvas();
       const clickTheBelt = () =>
         click(element.querySelector('.leaflet-overlay-pane > canvas')!, 400, 300);
@@ -1478,7 +1489,7 @@ describe('the world map of a snapshot', () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     const tapTheSmelter = async () => {
       const there: L.Layer[] = [];
-      fixture.componentInstance['map']!.eachLayer((layer) => {
+      lastMapMade().eachLayer((layer) => {
         if (layer instanceof L.CircleMarker && layer.getLatLng().equals([0, 0])) there.push(layer);
       });
       there[0].fire('click', { originalEvent: new MouseEvent('click') });
@@ -1566,7 +1577,7 @@ describe("the game's map picture under the world map", () => {
     secondVisit.componentRef.setInput('id', 'snapshot-1');
     await secondVisit.whenStable();
 
-    const heldTo = secondVisit.componentInstance['map']!.options.maxBounds;
+    const heldTo = lastMapMade().options.maxBounds;
     const liftBeyondThePicture = L.latLng(-200, 300);
     expect(heldTo).toBeInstanceOf(L.LatLngBounds);
     expect(heldTo instanceof L.LatLngBounds && heldTo.contains(liftBeyondThePicture)).toBe(true);
@@ -1642,7 +1653,7 @@ describe('where the map opens, and who may move it after that', () => {
       await new Promise((done) => setTimeout(done, 400));
     };
     await settled();
-    const map = fixture.componentInstance['map']!;
+    const map = lastMapMade();
     return {
       arrives: async (fn: unknown) => {
         arrive.get(fn)!();

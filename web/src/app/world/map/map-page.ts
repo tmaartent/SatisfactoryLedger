@@ -318,7 +318,6 @@ export class MapPage {
   protected readonly problem = problemMessage;
   protected readonly loaded = loaded;
 
-  private map?: L.Map;
   private readonly nodeLayer = L.layerGroup();
   private readonly artLayer = L.layerGroup();
   private readonly focusLayer = L.layerGroup();
@@ -390,16 +389,15 @@ export class MapPage {
       maxBoundsViscosity: 1,
       attributionControl: false,
     });
-    this.map = map;
     ignoreClicksOn(map, () => this.areaDrag.choosing() || this.selection.selecting());
     map.on('click', () => {
       this.factoryId.set(null);
       this.shownStatus.set(null);
     });
-    const sizeNodes = (zoom = map.getZoom()) =>
+    const sizeNodes = (zoom: number) =>
       this.container().nativeElement.style.setProperty('--node-size', `${nodeMarkerSize(zoom)}px`);
     map.on('zoomanim', (event: L.ZoomAnimEvent) => sizeNodes(event.zoom));
-    map.on('zoom', () => sizeNodes());
+    map.on('zoom', () => sizeNodes(map.getZoom()));
     this.artLayer.addTo(map);
     this.gridLayer().addTo(map);
     this.nodeLayer.addTo(map);
@@ -410,8 +408,7 @@ export class MapPage {
     this.vehicles.attach(map);
     this.rails.attach(map);
     this.drones.attach(map);
-    map.setView([0, 0], -3);
-    sizeNodes();
+    this.view.attach(map);
     this.areaDrag.attach(map);
     this.selection.attach(map);
     map.on('mousemove', (event: L.LeafletMouseEvent) =>
@@ -422,7 +419,6 @@ export class MapPage {
         ),
       ),
     );
-    this.view.attach(map);
     this.ownLayer.attach(map);
   }
 
