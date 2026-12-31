@@ -62,7 +62,7 @@ const strongestFirst: readonly Ask[] = ['link', 'highlight', 'everything'];
 export function mapView(asks: MapViewAsks): MapView {
   let map: ViewableMap | undefined;
   let remembered: ViewAsked | null = null;
-  let zoomStartedHere = false;
+  let holding = false;
   let fitsThisFrame = 0;
   let frame = 0;
   let turn = 0;
@@ -85,8 +85,9 @@ export function mapView(asks: MapViewAsks): MapView {
     };
   };
 
+  const zoomsByItself = () => holding || fitsThisFrame > 0;
+
   const correctTheZoomLeafletStartsLateForAnEarlierFit = () => {
-    fitsThisFrame += 1;
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
       const overtaken = fitsThisFrame > 1;
@@ -97,10 +98,9 @@ export function mapView(asks: MapViewAsks): MapView {
 
   const holdToTheExtent = () => {
     if (!map) return;
-    const wasStartedHere = zoomStartedHere;
-    zoomStartedHere = true;
+    holding = true;
     holdToExtent(map, untracked(asks.extent), asks.leastZoomWithoutExtent);
-    zoomStartedHere = wasStartedHere;
+    holding = false;
   };
 
   const show = (view: ViewAsked) => {
@@ -113,7 +113,7 @@ export function mapView(asks: MapViewAsks): MapView {
       shown.once('moveend', showAgain);
       return;
     }
-    zoomStartedHere = true;
+    fitsThisFrame += 1;
     shown.fitBounds(view.bounds, {
       paddingTopLeft: [view.margin + covered.left, (view.topMargin ?? view.margin) + covered.top],
       paddingBottomRight: [view.margin + covered.right, view.margin + covered.bottom],
@@ -205,9 +205,8 @@ export function mapView(asks: MapViewAsks): MapView {
       map.setView([0, 0], ZoomBeforeAnythingIsAskedFor);
       map.on('dragstart', leaveItToThePlayer);
       map.on('zoomstart', () => {
-        if (!zoomStartedHere && fitsThisFrame <= 1) leaveItToThePlayer();
+        if (!zoomsByItself()) leaveItToThePlayer();
       });
-      map.on('moveend', () => (zoomStartedHere = false));
       map.on('resize', holdToTheExtent);
       holdToTheExtent();
       untracked(() => showWhatWasAsked(asked()));

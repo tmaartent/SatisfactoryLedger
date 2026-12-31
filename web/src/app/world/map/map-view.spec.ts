@@ -50,7 +50,7 @@ function aMap() {
   return { map, fire, fitted };
 }
 
-function aView(seen = wholeScreen) {
+function whatIsAsked(seen = wholeScreen) {
   const asked = {
     link: signal<ViewAskedFor | null>(null),
     highlight: signal<ViewAskedFor | null>(null),
@@ -71,10 +71,15 @@ function aView(seen = wholeScreen) {
       size: () => ({ width: 800, height: 600 }),
     }),
   );
+  return { view, asked, extent, seenPart, uncover };
+}
+
+function aView(seen = wholeScreen) {
+  const asking = whatIsAsked(seen);
   const { map, fire, fitted } = aMap();
-  view.attach(map);
+  asking.view.attach(map);
   TestBed.tick();
-  return { view, asked, extent, seenPart, uncover, map, fire, fitted };
+  return { ...asking, map, fire, fitted };
 }
 
 const settle = () => TestBed.tick();
@@ -459,5 +464,35 @@ describe("the map's view", () => {
 
     expect(map.remove).toHaveBeenCalledOnce();
     expect(fitted()).toEqual([]);
+  });
+
+  it('does not take its own zoom for the player moving the map, while Leaflet still pans back to the extent', () => {
+    const width = vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(800);
+    const height = vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(600);
+    onTestFinished(() => {
+      width.mockRestore();
+      height.mockRestore();
+    });
+    const { view, asked, extent } = whatIsAsked();
+    const map = L.map(document.createElement('div'), {
+      crs: L.CRS.Simple,
+      minZoom: -4,
+      maxZoom: 3,
+    });
+    extent.set([
+      [-9000, -1000],
+      [1000, 12_000],
+    ]);
+    asked.highlight.set(notFoundYet(theFactory));
+    view.attach(map);
+    asked.everything.set({ bounds: L.latLngBounds([-6000, 1000], [-1000, 9000]), margin: 24 });
+    settle();
+    const onEverything = map.getZoom();
+
+    asked.highlight.set(theFactory);
+    settle();
+
+    expect(onEverything).toBeLessThan(0);
+    expect(map.getZoom()).toBe(1);
   });
 });
