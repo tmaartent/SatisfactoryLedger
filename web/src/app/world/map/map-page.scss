@@ -235,6 +235,18 @@
 }
 
 :host ::ng-deep {
+  .leaflet-image-layer {
+    transition: filter 0.2s;
+  }
+
+  .leaflet-rails-pane.faded path.leaflet-interactive:is(.freight-platform, .fluid-platform) {
+    pointer-events: none;
+  }
+
+  .dimmed-picture .leaflet-image-layer {
+    filter: saturate(0.35) brightness(0.65);
+  }
+
   .leaflet-control-layers,
   .leaflet-bar a,
   .leaflet-tooltip {

@@ -26,6 +26,7 @@
     class="map"
     [class.drawing]="drawing() || selection.selecting()"
     [class.with-intro]="!id()"
+    [class.dimmed-picture]="layers.dimsThePicture()"
   ></div>
   @if (id()) {
     <button
@@ -39,39 +40,42 @@
       <mat-icon>{{ selection.selecting() ? 'close' : 'highlight_alt' }}</mat-icon>
     </button>
   }
-  @if (rails.holdsRails() || vehicles.offersToggle() || drones.offersToggle()) {
+  @let railSwitch = rails.holdsRails() && layers.offersSwitch('rails');
+  @let vehiclePathSwitch = vehicles.offersToggle() && layers.offersSwitch('vehiclePaths');
+  @let flightLineSwitch = drones.offersToggle() && layers.offersSwitch('flightLines');
+  @if (railSwitch || vehiclePathSwitch || flightLineSwitch) {
     <div class="layer-toggles">
-      @if (drones.offersToggle()) {
+      @if (flightLineSwitch) {
         <button
           mat-mini-fab
-          [attr.aria-pressed]="drones.shown()"
+          [attr.aria-pressed]="drones.switchedOn()"
           aria-label="Flight line layer"
           title="Flight line layer"
-          (click)="drones.shown.set(!drones.shown())"
+          (click)="drones.switchedOn.set(!drones.switchedOn())"
         >
           <mat-icon>flight</mat-icon>
         </button>
       }
-      @if (vehicles.offersToggle()) {
+      @if (vehiclePathSwitch) {
         <button
           mat-mini-fab
           class="vehicle-path-toggle"
-          [attr.aria-pressed]="vehicles.shown()"
+          [attr.aria-pressed]="vehicles.switchedOn()"
           aria-label="Vehicle path layer"
           title="Vehicle path layer"
-          (click)="vehicles.shown.set(!vehicles.shown())"
+          (click)="vehicles.switchedOn.set(!vehicles.switchedOn())"
         >
           <mat-icon>local_shipping</mat-icon>
         </button>
       }
-      @if (rails.holdsRails()) {
+      @if (railSwitch) {
         <button
           mat-mini-fab
           class="rail-toggle"
-          [attr.aria-pressed]="rails.shown()"
+          [attr.aria-pressed]="rails.switchedOn()"
           aria-label="Rail layer"
           title="Rail layer"
-          (click)="rails.shown.set(!rails.shown())"
+          (click)="rails.switchedOn.set(!rails.switchedOn())"
         >
           <mat-icon>train</mat-icon>
         </button>
@@ -121,98 +125,131 @@
     </button>
     <div class="entries">
       @if (id()) {
-        @for (entry of legend; track entry.status) {
-          <div><span class="dot" [style.background]="entry.colour"></span>{{ entry.label }}</div>
-        }
-        <div><span class="line" [style.background]="conveyorColours.belt"></span>Belt</div>
-        <div><span class="line" [style.background]="conveyorColours.pipe"></span>Pipe</div>
-        <div>
-          <span class="line trouble" [style.background]="conveyorColours.trouble"></span>Bottleneck
-          or loose end
-        </div>
-        <div>
-          <span class="line" [style.background]="conveyorColours.shortOfHeadLift"></span>Pipe above
-          its head lift
-        </div>
-        <div>
-          <span class="dot provider" [style.background]="buildingKeyColours.provider"></span
-          >Provider (ring: node purity)
-        </div>
-        <div>
-          <span class="dot square" [style.background]="buildingKeyColours.logistics"></span
-          >Splitter, lift, storage
-        </div>
-        <div>
-          <span class="dot square" [style.background]="buildingKeyColours.consumer"></span>Consumer
-          (sink, loading station; a generator in the machines' colours)
-        </div>
-        @if (rails.holdsRails()) {
-          <details class="rails-key">
-            <summary>Rails</summary>
-            <div>
-              <span class="line track" [style.background]="trackKeyColours.block"></span>Track
-              (colour: its block)
-            </div>
-            <div>
-              <span
-                class="line track path-block"
-                [style.background-color]="trackKeyColours.block"
-              ></span
-              >Path block (hatched)
-            </div>
-            <div>
-              <span
-                class="line track other-rail-network"
-                [style.background]="trackKeyColours.block"
-              ></span
-              >Track off the largest rail network (light dashed edge)
-            </div>
-            <div>
-              <span class="line track" [style.background]="trackKeyColours.unused"></span>Track on
-              an unused rail network (no train stops on it)
-            </div>
-            <div>
-              <svg class="signal-key" width="12" height="12" viewBox="0 0 16 16" aria-hidden="true">
-                <polygon
-                  points="1,1 15,8 1,15"
-                  fill="#fafafa"
-                  stroke="#000"
-                  stroke-width="1.5"
-                /></svg
-              >Block signal, facing the block it lets trains into
-            </div>
-            <div>
-              <svg class="signal-key" width="12" height="12" viewBox="0 0 16 16" aria-hidden="true">
-                <polygon points="1,1 15,8 1,15" fill="#ffb300" stroke="#000" stroke-width="1.5" />
-                <circle cx="6" cy="8" r="2.4" fill="#000" /></svg
-              >Path signal
-            </div>
-            <div>
-              <span class="line rail-marker" [style.background]="markerColours.station"></span>Train
-              station
-            </div>
-            <div>
-              <span class="line rail-marker" [style.background]="markerColours.freight"></span
-              >Freight platform
-            </div>
-            <div>
-              <span class="line rail-marker" [style.background]="markerColours.fluid"></span>Fluid
-              platform
-            </div>
-            <div><span class="line rail-marker empty-platform"></span>Empty platform</div>
-            <div><span class="line buffer-stop-key"></span>Buffer stop</div>
-            <div><span class="switch-key"></span>Switch</div>
-          </details>
-          @if (rails.blocksLegend(); as blocks) {
-            <div class="blocks-legend">
-              <span class="line track" [style.background]="trackKeyColours.neutral"></span
-              >{{ blocks }}
-            </div>
+        @let buildings = layers.inTheLegend('buildings');
+        @let belts = layers.inTheLegend('belts');
+        @let pipes = layers.inTheLegend('pipes');
+        @if (buildings) {
+          @for (entry of legend; track entry.status) {
+            <div><span class="dot" [style.background]="entry.colour"></span>{{ entry.label }}</div>
           }
-        } @else if (rails.railsNotRead()) {
-          <div class="no-rails">This snapshot doesn't hold the rails</div>
         }
-        @if (vehicles.holdsPaths()) {
+        @if (belts) {
+          <div><span class="line" [style.background]="conveyorColours.belt"></span>Belt</div>
+        }
+        @if (pipes) {
+          <div><span class="line" [style.background]="conveyorColours.pipe"></span>Pipe</div>
+        }
+        @if (belts || pipes) {
+          <div>
+            <span class="line trouble" [style.background]="conveyorColours.trouble"></span
+            >Bottleneck or loose end
+          </div>
+        }
+        @if (pipes) {
+          <div>
+            <span class="line" [style.background]="conveyorColours.shortOfHeadLift"></span>Pipe
+            above its head lift
+          </div>
+        }
+        @if (buildings) {
+          <div>
+            <span class="dot provider" [style.background]="buildingKeyColours.provider"></span
+            >Provider (ring: node purity)
+          </div>
+        }
+        @if (layers.logisticsInTheLegend(); as logistics) {
+          <div>
+            <span class="dot square" [style.background]="buildingKeyColours.logistics"></span
+            >{{ logistics }}
+          </div>
+        }
+        @if (buildings) {
+          <div>
+            <span class="dot square" [style.background]="buildingKeyColours.consumer"></span
+            >Consumer (sink, loading station; a generator in the machines' colours)
+          </div>
+        }
+        @if (layers.inTheLegend('rails')) {
+          @if (rails.holdsRails()) {
+            <details class="rails-key">
+              <summary>Rails</summary>
+              <div>
+                <span class="line track" [style.background]="trackKeyColours.block"></span>Track
+                (colour: its block)
+              </div>
+              <div>
+                <span
+                  class="line track path-block"
+                  [style.background-color]="trackKeyColours.block"
+                ></span
+                >Path block (hatched)
+              </div>
+              <div>
+                <span
+                  class="line track other-rail-network"
+                  [style.background]="trackKeyColours.block"
+                ></span
+                >Track off the largest rail network (light dashed edge)
+              </div>
+              <div>
+                <span class="line track" [style.background]="trackKeyColours.unused"></span>Track on
+                an unused rail network (no train stops on it)
+              </div>
+              <div>
+                <svg
+                  class="signal-key"
+                  width="12"
+                  height="12"
+                  viewBox="0 0 16 16"
+                  aria-hidden="true"
+                >
+                  <polygon
+                    points="1,1 15,8 1,15"
+                    fill="#fafafa"
+                    stroke="#000"
+                    stroke-width="1.5"
+                  /></svg
+                >Block signal, facing the block it lets trains into
+              </div>
+              <div>
+                <svg
+                  class="signal-key"
+                  width="12"
+                  height="12"
+                  viewBox="0 0 16 16"
+                  aria-hidden="true"
+                >
+                  <polygon points="1,1 15,8 1,15" fill="#ffb300" stroke="#000" stroke-width="1.5" />
+                  <circle cx="6" cy="8" r="2.4" fill="#000" /></svg
+                >Path signal
+              </div>
+              <div>
+                <span class="line rail-marker" [style.background]="markerColours.station"></span
+                >Train station
+              </div>
+              <div>
+                <span class="line rail-marker" [style.background]="markerColours.freight"></span
+                >Freight platform
+              </div>
+              <div>
+                <span class="line rail-marker" [style.background]="markerColours.fluid"></span>Fluid
+                platform
+              </div>
+              <div><span class="line rail-marker empty-platform"></span>Empty platform</div>
+              <div><span class="line buffer-stop-key"></span>Buffer stop</div>
+              <div><span class="switch-key"></span>Switch</div>
+            </details>
+            @if (rails.blocksLegend(); as blocks) {
+              <div class="blocks-legend">
+                <span class="line track" [style.background]="trackKeyColours.neutral"></span
+                >{{ blocks }}
+              </div>
+            }
+          } @else if (rails.railsNotRead()) {
+            <div class="no-rails">This snapshot doesn't hold the rails</div>
+          }
+        }
+        @if (vehicles.holdsPaths() && layers.inTheLegend('vehiclePaths')) {
           <details class="vehicle-paths-key">
             <summary>Vehicle paths</summary>
             @for (key of vehicles.looks().keys; track key.key) {

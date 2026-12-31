@@ -15,7 +15,8 @@ import { pickedColour, pickedPathColour } from '../route-colours';
 import { pickedOutline, routeOutline, routeStopMarker } from '../route-on-the-map';
 import { TouchLines } from '../touch-lines';
 
-const Pane = 'vehicle-paths';
+export const VehiclePathsPane = 'vehicle-paths';
+const Pane = VehiclePathsPane;
 const BelowTheRails = '449';
 const StationPane = 'truck-stations';
 const AboveLeafletsSvgAt200 = '201';
@@ -282,7 +283,7 @@ export class VehiclePathLayer {
           route: route.name,
           colour: route.colour,
         },
-        { pane: StationPane, belowBy: StationSize / 2 },
+        { pane: StationPane, keyboard: false, belowBy: StationSize / 2 },
       ).addTo(this.routeStops);
     }
   }

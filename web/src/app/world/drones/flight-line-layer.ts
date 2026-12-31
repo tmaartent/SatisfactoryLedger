@@ -4,7 +4,8 @@ import { turnedMark } from '../marks-on-the-map';
 import { TouchLines } from '../touch-lines';
 import { ListedDrone, PortWithoutAFlight } from './drone-listing';
 
-const Pane = 'flight-lines';
+export const FlightLinesPane = 'flight-lines';
+const Pane = FlightLinesPane;
 const AboveTheRailsBelowTheTrains = '450';
 const TouchLook = { pane: Pane, weight: 14, className: 'flight-line-touch' };
 const ArrowOverItsLine = 0.1;

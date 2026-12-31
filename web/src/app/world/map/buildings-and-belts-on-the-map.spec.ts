@@ -10,6 +10,7 @@ import { BuildableFacts, buildableText } from '../buildable-text';
 import { HeldBackMachine } from '../explain/explainer';
 import { TracedFactory, outlineColours } from '../area/factory-outlines';
 import { Highlight, buildingsAndBeltsOnTheMap } from './buildings-and-belts-on-the-map';
+import { Layer, Strength } from './layers-by-tab';
 import { removeMapWorkingAroundLeafletAnimations } from './leaflet-animations-workaround';
 import { everythingFromAbove } from '../shown/what-is-shown';
 import { purityColours, statusColours } from '../piece-colour';
@@ -177,6 +178,8 @@ function onAMap(factories: readonly TracedFactory[] = []) {
   const highlight = signal<Highlight | null>(null);
   const shown = signal(everythingFromAbove);
   const platformsAreOnTheRailLayer = signal(false);
+  const strengths = signal<Partial<Record<Layer, Strength>>>({});
+  const keepsTheLogisticsOfTheFactory = signal(false);
   const explained: HeldBackMachine[] = [];
   const opened: string[] = [];
   const buildings = TestBed.runInInjectionContext(() =>
@@ -188,6 +191,8 @@ function onAMap(factories: readonly TracedFactory[] = []) {
       ),
       highlight,
       shown,
+      strength: (of) => strengths()[of] ?? 'shown',
+      keepsTheLogisticsOfTheFactory,
       platformsAreOnTheRailLayer,
       explainable: ({ limit }) => limit === 'starved',
       explain: (machine) => explained.push(machine),
@@ -266,6 +271,8 @@ function onAMap(factories: readonly TracedFactory[] = []) {
     },
     pathOf,
     platformsAreOnTheRailLayer,
+    strengths,
+    keepsTheLogisticsOfTheFactory,
     explained,
     opened,
     look,
@@ -470,6 +477,19 @@ describe('the buildings and belts on the map', () => {
       expect(tooltipOf('platform')).toContain('Build_TrainDockingStation_C');
     });
 
+    it('stays open on a platform when the analysis draws the buildings again', () => {
+      const { hover, tooltips, analysis: found } = onAMap();
+      hover('platform');
+      expect(tooltips()).toHaveLength(1);
+
+      found.set({ ...analysis });
+      TestBed.tick();
+
+      expect(tooltips().map(({ textContent }) => textContent)).toEqual([
+        expect.stringContaining('Build_TrainDockingStation_C'),
+      ]);
+    });
+
     it('opens on a piece asked for, at the place it is given', () => {
       const { buildings, tooltips } = onAMap();
 
@@ -585,6 +605,142 @@ describe('the buildings and belts on the map', () => {
       click('smelter');
 
       expect([opened, explained]).toEqual([['iron'], []]);
+    });
+  });
+
+  describe('as strong as the open tab shows them', () => {
+    const withLogisticsOfEachKind: WorldMapResponse = {
+      ...world,
+      logistics: [
+        { ...other('merger', 40), className: 'Build_ConveyorAttachmentMerger_C' },
+        { ...other('pump', 70), className: 'Build_PipelinePump_C' },
+        { ...other('valve', 300), className: 'Build_Valve_C' },
+        { ...other('storage', 320), className: 'Build_StorageContainerMk1_C' },
+        { ...other('tank', 340), className: 'Build_PipeStorageTank_C' },
+      ],
+    };
+    const ofBelts = ['belt', 'full belt', 'merger'];
+    const ofPipes = ['pipe', 'short pipe', 'pump', 'valve'];
+    const buildings = ['smelter', 'miner', 'sink', 'storage', 'tank'];
+    const all = [...ofBelts, ...ofPipes, ...buildings];
+    const onAMapWithThem = (factories: readonly TracedFactory[] = []) => {
+      const shown = onAMap(factories);
+      const set = (strengths: Partial<Record<Layer, Strength>>) => {
+        shown.strengths.set(strengths);
+        TestBed.tick();
+      };
+      shown.loadedWorld.set(withLogisticsOfEachKind);
+      TestBed.tick();
+      return { ...shown, set };
+    };
+
+    it('hides belts with their mergers, pipes with their pumps and valves, and the buildings, each apart', () => {
+      const { set, isDrawn } = onAMapWithThem();
+      expect(all.filter(isDrawn)).toEqual(all);
+
+      set({ belts: 'hidden', pipes: 'hidden' });
+      expect(all.filter(isDrawn)).toEqual(buildings);
+
+      set({ belts: 'hidden', buildings: 'hidden' });
+      expect(all.filter(isDrawn)).toEqual(ofPipes);
+
+      set({});
+      expect(all.filter(isDrawn)).toEqual(all);
+    });
+
+    it('fades belts and pipes with what stands on them, never a building, and gives them their look back', () => {
+      const { set, look } = onAMapWithThem();
+      const before = all.map(look);
+
+      set({ belts: 'faded', pipes: 'faded' });
+      expect([...ofBelts, ...ofPipes].map((id) => look(id).opacity)).toEqual(
+        [...ofBelts, ...ofPipes].map(() => 0.15),
+      );
+      expect(look('pump').fillOpacity).toBe(0.15);
+      expect(buildings.map(look)).toEqual(before.slice(-buildings.length));
+
+      set({});
+      expect(all.map(look)).toEqual(before);
+    });
+
+    it('keeps belts faded, and hidden ones off the map, when they are drawn anew', () => {
+      const { set, look, isDrawn, analysis: found } = onAMapWithThem();
+      set({ belts: 'faded', pipes: 'hidden' });
+
+      found.set({ ...analysis });
+      TestBed.tick();
+
+      expect(['belt', 'merger'].map((id) => look(id).opacity)).toEqual([0.15, 0.15]);
+      expect(ofPipes.filter(isDrawn)).toEqual([]);
+    });
+
+    it('puts belts back under the buildings, and pumps and mergers over them', () => {
+      const { set, shapeOf } = onAMapWithThem();
+      const order = () => {
+        const paths = [...document.querySelectorAll('.leaflet-overlay-pane path')];
+        return ['belt', 'pipe', 'smelter', 'sink', 'merger', 'pump']
+          .map((id) => paths.indexOf(shapeOf(id).getElement()!))
+          .map((at, index, places) => index === 0 || at > places[index - 1]);
+      };
+
+      set({ belts: 'hidden', pipes: 'hidden' });
+      set({});
+      expect(order()).not.toContain(false);
+
+      set({ buildings: 'hidden' });
+      set({});
+      expect(order()).not.toContain(false);
+    });
+
+    it('keeps the belts, pipes, mergers and pumps of the highlighted factory, also when they are drawn anew, until it is let go', () => {
+      const {
+        set,
+        isDrawn,
+        highlight,
+        keepsTheLogisticsOfTheFactory,
+        analysis: found,
+      } = onAMapWithThem([ironHub]);
+      const own = ['belt', 'merger', 'pipe', 'pump'];
+      set({ belts: 'hidden', pipes: 'hidden' });
+      highlight.set({ ...highlightedIronHub, own: new Set(['smelter', 'storage', ...own]) });
+      keepsTheLogisticsOfTheFactory.set(true);
+      TestBed.tick();
+      expect(all.filter(isDrawn)).toEqual(all.filter((id) => [...own, ...buildings].includes(id)));
+
+      found.set({ ...analysis });
+      TestBed.tick();
+      expect(all.filter(isDrawn)).toEqual(all.filter((id) => [...own, ...buildings].includes(id)));
+
+      highlight.set(null);
+      keepsTheLogisticsOfTheFactory.set(false);
+      TestBed.tick();
+      expect(all.filter(isDrawn)).toEqual(buildings);
+    });
+
+    it('gives the belts of the highlighted factory their full strength where all others are hidden, also right after they were faded', () => {
+      const { set, look, highlight, keepsTheLogisticsOfTheFactory } = onAMapWithThem([ironHub]);
+      highlight.set({ ...highlightedIronHub, own: new Set(['belt', 'pump']) });
+      TestBed.tick();
+      const before = ['belt', 'pump'].map(look);
+      set({ belts: 'faded', pipes: 'faded' });
+
+      keepsTheLogisticsOfTheFactory.set(true);
+      set({ belts: 'hidden', pipes: 'hidden' });
+
+      expect(['belt', 'pump'].map(look)).toEqual(before);
+    });
+
+    it('shows every belt again once, also after those of a highlighted factory', () => {
+      const { set, isDrawn, highlight, keepsTheLogisticsOfTheFactory } = onAMapWithThem([ironHub]);
+      set({ belts: 'hidden', pipes: 'hidden' });
+      highlight.set({ ...highlightedIronHub, own: new Set(['belt', 'pump']) });
+      keepsTheLogisticsOfTheFactory.set(true);
+      TestBed.tick();
+
+      keepsTheLogisticsOfTheFactory.set(false);
+      set({});
+
+      expect(all.filter(isDrawn)).toEqual(all);
     });
   });
 

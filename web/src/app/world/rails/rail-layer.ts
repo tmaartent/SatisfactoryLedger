@@ -49,6 +49,9 @@ const Pane = 'rails';
 const AboveBuildingsBelowMarkers = '450';
 const StandingPane = 'rails-standing';
 const AboveTheRails = '451';
+const MarksPane = 'rail-marks';
+const JustBelowTheMarkers = '599';
+export const RailPanes = [Pane, StandingPane, MarksPane];
 const Casing = '#111111';
 const CasingWeight = 7;
 const TrackWeight = 4;
@@ -122,6 +125,7 @@ export class RailLayer {
     standing.style.zIndex = AboveTheRails;
     standing.style.pointerEvents = 'none';
     this.standingRenderer = L.svg({ pane: StandingPane }) ?? undefined;
+    map.createPane(MarksPane).style.zIndex = JustBelowTheMarkers;
     this.map = map;
     map.on('zoomend', () => this.showCloseUpWhenZoomedIn());
     map.on('preclick', () => this.pickTrack(null));
@@ -280,13 +284,16 @@ export class RailLayer {
         y: (station.from.y + station.to.y) / 2,
         z: station.from.z,
       };
-      routeStopMarker({
-        at: fromMetres(middle),
-        numbers: stops,
-        station: station.name,
-        route: route.name,
-        colour: route.colour,
-      }).addTo(this.tracks);
+      routeStopMarker(
+        {
+          at: fromMetres(middle),
+          numbers: stops,
+          station: station.name,
+          route: route.name,
+          colour: route.colour,
+        },
+        { pane: MarksPane, keyboard: true },
+      ).addTo(this.tracks);
     }
   }
 
@@ -404,6 +411,7 @@ export class RailLayer {
     const inError = this.facts.signalErrors.has(signal.id);
     const text = railPieceText({ kind: 'signal', signal }, this.facts);
     L.marker(fromMetres(signal.at), {
+      pane: MarksPane,
       icon: signalIcon(
         signal,
         inError ? signalColours.inError : signalColours[signal.kind],

@@ -35,6 +35,11 @@ export class CanvasUnderTheBuildings extends L.Layer {
     style.pointerEvents = 'none';
   }
 
+  static showPane(map: L.Map, shown: boolean): void {
+    const pane = map.getPane(Pane);
+    if (pane) pane.style.display = shown ? '' : 'none';
+  }
+
   override onAdd(map: L.Map): this {
     this.shownOn = map;
     this.getPane()?.append(this.canvas);

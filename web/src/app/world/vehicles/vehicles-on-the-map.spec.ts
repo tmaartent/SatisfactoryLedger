@@ -3,6 +3,7 @@ import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import * as L from 'leaflet';
 
+import { Strength } from '../map/layers-by-tab';
 import { Api } from '../../api/api';
 import { getVehiclePathDesignRisks } from '../../api/fn/world/get-vehicle-path-design-risks';
 import { getVehicles } from '../../api/fn/world/get-vehicles';
@@ -19,7 +20,7 @@ import { MapView } from '../map/map-view';
 import { VehicleShapes } from './vehicle-choice';
 import { Fleet, Vehicle } from './fleet';
 import { answered } from './fleet.testing';
-import { vehiclesOnTheMap } from './vehicles-on-the-map';
+import { VehiclesOnTheMap, vehiclesOnTheMap } from './vehicles-on-the-map';
 
 const maps: L.Map[] = [];
 
@@ -205,7 +206,8 @@ function onAMap(
   const shapes = signal({ vehiclePaths: paths, truckStations: stations, ...savedPlaces });
   const openTab = signal('path-design');
   const stationFindings = signal<TruckStationFinding[] | undefined>(undefined);
-  const onTheMap = TestBed.runInInjectionContext(() =>
+  const strengthOnTheTab = signal<Strength>('shown');
+  const onTheMap: VehiclesOnTheMap = TestBed.runInInjectionContext(() =>
     vehiclesOnTheMap(
       () => ({ id: 's1' }),
       shapes,
@@ -213,6 +215,7 @@ function onAMap(
       (item) => (item === 'Desc_Coal_C' ? 'Coal' : item),
       stationFindings,
       { highlight: highlighted },
+      () => (onTheMap.switchedOn() ? strengthOnTheTab() : 'hidden'),
       () => openTab.set('vehicles'),
     ),
   );
@@ -230,6 +233,7 @@ function onAMap(
     drawn,
     shapes,
     openTab,
+    strengthOnTheTab,
     stationFindings,
     settled,
   };
@@ -253,6 +257,26 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
   it('draws every vehicle path of the snapshot in its own pane', () => {
     const { drawn } = onAMap();
 
+    expect(drawn('path.vehicle-path')).toHaveLength(4);
+  });
+
+  it('fades its paths, stations and vehicles together where the open tab fades them, without drawing them anew', () => {
+    const { drawn, element, strengthOnTheTab } = onAMap();
+    const pane = element.querySelector<HTMLElement>('.leaflet-vehicle-paths-pane');
+    const before = drawn('path.vehicle-path')[0];
+
+    strengthOnTheTab.set('faded');
+    TestBed.tick();
+    expect(pane?.style.opacity).toBe('0.15');
+    expect(drawn('path.vehicle-path')[0]).toBe(before);
+
+    strengthOnTheTab.set('hidden');
+    TestBed.tick();
+    expect(drawn('path.vehicle-path')).toHaveLength(0);
+
+    strengthOnTheTab.set('shown');
+    TestBed.tick();
+    expect(pane?.style.opacity).toBe('');
     expect(drawn('path.vehicle-path')).toHaveLength(4);
   });
 
@@ -284,11 +308,11 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
   it('hides the layer when switched off and draws it again when switched on', () => {
     const { onTheMap, drawn } = onAMap();
 
-    onTheMap.shown.set(false);
+    onTheMap.switchedOn.set(false);
     TestBed.tick();
     expect(drawn('path.vehicle-path')).toHaveLength(0);
 
-    onTheMap.shown.set(true);
+    onTheMap.switchedOn.set(true);
     TestBed.tick();
     expect(drawn('path.vehicle-path')).toHaveLength(4);
   });
@@ -425,11 +449,11 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
     const { onTheMap, drawn } = onAMap();
     click(drawn('path.vehicle-path.legacy')[0]);
 
-    onTheMap.shown.set(false);
+    onTheMap.switchedOn.set(false);
     TestBed.tick();
     expect(drawn('path.picked-vehicle-path')).toHaveLength(0);
 
-    onTheMap.shown.set(true);
+    onTheMap.switchedOn.set(true);
     TestBed.tick();
     expect(drawn('path.picked-vehicle-path')).toHaveLength(1);
   });
@@ -556,7 +580,7 @@ describe('vehiclesOnTheMap: the vehicle path layer of the map', () => {
   it('hides the truck stations with the vehicle path layer', () => {
     const { onTheMap, drawn } = onAMap();
 
-    onTheMap.shown.set(false);
+    onTheMap.switchedOn.set(false);
     TestBed.tick();
 
     expect(drawn('.truck-station')).toHaveLength(0);
@@ -703,7 +727,7 @@ describe('vehiclesOnTheMap: the vehicles at their saved place', () => {
     expect(page.drawn('.vehicle-marker')).toHaveLength(1);
     expect(page.onTheMap.offersToggle()).toBe(true);
 
-    page.onTheMap.shown.set(false);
+    page.onTheMap.switchedOn.set(false);
     TestBed.tick();
     expect(page.drawn('.vehicle-marker')).toHaveLength(0);
     expect(page.onTheMap.offersToggle()).toBe(true);
@@ -719,11 +743,11 @@ describe('vehiclesOnTheMap: the vehicles at their saved place', () => {
   it('hides and shows the vehicles with the vehicle paths', async () => {
     const { onTheMap, drawn } = await aFleetOnTheMap();
 
-    onTheMap.shown.set(false);
+    onTheMap.switchedOn.set(false);
     TestBed.tick();
     expect(drawn('.vehicle-marker')).toHaveLength(0);
 
-    onTheMap.shown.set(true);
+    onTheMap.switchedOn.set(true);
     TestBed.tick();
     expect(drawn('.vehicle-marker')).toHaveLength(3);
   });
@@ -810,9 +834,9 @@ describe('vehiclesOnTheMap: selecting a vehicle on the map', () => {
     click(marker('f1'));
     TestBed.tick();
 
-    onTheMap.shown.set(false);
+    onTheMap.switchedOn.set(false);
     TestBed.tick();
-    onTheMap.shown.set(true);
+    onTheMap.switchedOn.set(true);
     TestBed.tick();
 
     expect(marker('f1').classList).toContain('chosen');
@@ -1155,7 +1179,7 @@ describe('vehiclesOnTheMap: the vehicles of a clicked path', () => {
   it('closes when the vehicle paths are hidden', async () => {
     const { onTheMap, popup } = await clickedPath('.connected');
 
-    onTheMap.shown.set(false);
+    onTheMap.switchedOn.set(false);
     TestBed.tick();
     expect(popup()).toBeNull();
   });
@@ -1684,14 +1708,14 @@ describe('vehiclesOnTheMap: the vehicle risks (BR-A30)', () => {
 
   it('switches the vehicle paths on again for a chosen vehicle risk', async () => {
     const { onTheMap, choice, drawn } = await choosing('cut off');
-    onTheMap.shown.set(false);
+    onTheMap.switchedOn.set(false);
     TestBed.tick();
     expect(drawn('path.vehicle-path')).toHaveLength(0);
 
     choice.pickedRisk.set(unreachable);
     TestBed.tick();
 
-    expect(onTheMap.shown()).toBe(true);
+    expect(onTheMap.switchedOn()).toBe(true);
     expect(drawn('path.vehicle-path')).toHaveLength(aRoad.length);
   });
 
@@ -1938,13 +1962,13 @@ describe('vehiclesOnTheMap: the vehicle path design risks (BR-A29)', () => {
 
   it('switches the vehicle paths on again for a chosen path design risk', async () => {
     const { onTheMap, drawn } = await withRisks();
-    onTheMap.shown.set(false);
+    onTheMap.switchedOn.set(false);
     TestBed.tick();
 
     onTheMap.design.picked.set(roadEnd);
     TestBed.tick();
 
-    expect(onTheMap.shown()).toBe(true);
+    expect(onTheMap.switchedOn()).toBe(true);
     expect(drawn('path.vehicle-path')).toHaveLength(aRoad.length);
   });
 

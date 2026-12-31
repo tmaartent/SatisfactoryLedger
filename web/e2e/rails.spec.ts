@@ -33,7 +33,7 @@ const trackNearestTheMiddle = (page: Page) =>
 const hatching = (page: Page) => page.locator('.leaflet-rails-pane path.path-block-hatching');
 
 const signal = (page: Page, kind: 'block' | 'path') =>
-  page.locator(`.leaflet-marker-pane .signal.${kind}-signal`);
+  page.locator(`.leaflet-rail-marks-pane .signal.${kind}-signal`);
 
 const toggle = (page: Page) => page.getByRole('button', { name: 'Rail layer' });
 
@@ -172,7 +172,7 @@ const waitCycleOnTheMap = (page: Page) => page.locator('.leaflet-rails-pane path
 
 const offRoute = (page: Page) => page.locator('.leaflet-rails-pane path.track.off-route');
 
-const routeStops = (page: Page) => page.locator('.leaflet-marker-pane .route-stop');
+const routeStops = (page: Page) => page.locator('.leaflet-rail-marks-pane .route-stop');
 
 async function openTrains(page: Page): Promise<void> {
   const button = page.locator('app-sidebar nav.rail button[aria-label="Trains"]');
@@ -238,7 +238,7 @@ const countBy = <T>(items: T[], key: (item: T) => unknown) =>
 const SignalPairApart = 40;
 
 const signalPairsFacingEastAndWestOnScreen = (page: Page) =>
-  page.locator('.leaflet-marker-pane .signal').evaluateAll((icons, apart) => {
+  page.locator('.leaflet-rail-marks-pane .signal').evaluateAll((icons, apart) => {
     const shown = icons.map((icon) => {
       const box = icon.getBoundingClientRect();
       const angle = Number(
